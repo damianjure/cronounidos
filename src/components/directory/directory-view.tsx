@@ -73,6 +73,9 @@ export function DirectoryView({
         ? a.name.localeCompare(b.name, "es")
         : b.name.localeCompare(a.name, "es"),
     );
+  const activePeople = people.filter((p) => p.active).length;
+  const resultCount =
+    initialView === "equipos" ? visibleTeams.length : visiblePeople.length;
   function reset() {
     setQuery("");
     setState("all");
@@ -87,21 +90,24 @@ export function DirectoryView({
       >
         <span>
           <Users size={18} />
-          <strong>{people.length}</strong> personas
+          <strong>{people.length}</strong>{" "}
+          {people.length === 1 ? "persona" : "personas"}
         </span>
         <span>
           <UserRound size={18} />
-          <strong>{people.filter((p) => p.active).length}</strong> personas
-          activas
+          <strong>{activePeople}</strong>{" "}
+          {activePeople === 1 ? "persona activa" : "personas activas"}
         </span>
         <span>
           <Users size={18} />
-          <strong>{teams.length}</strong> equipos
+          <strong>{teams.length}</strong>{" "}
+          {teams.length === 1 ? "equipo" : "equipos"}
         </span>
         {canAdmin && pendingCount !== null && (
           <span>
             <Mail size={18} />
-            <strong>{pendingCount}</strong> accesos pendientes
+            <strong>{pendingCount}</strong>{" "}
+            {pendingCount === 1 ? "acceso pendiente" : "accesos pendientes"}
           </span>
         )}
       </div>
@@ -244,10 +250,7 @@ export function DirectoryView({
           </div>
           <div className="directory-list-heading">
             <p className="muted" aria-live="polite">
-              {initialView === "equipos"
-                ? visibleTeams.length
-                : visiblePeople.length}{" "}
-              resultados
+              {resultCount} {resultCount === 1 ? "resultado" : "resultados"}
             </p>
             <button
               className="button button-ghost"

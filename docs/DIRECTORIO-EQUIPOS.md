@@ -27,4 +27,14 @@ Las personas sin cuenta no pueden recibir invitaciones automáticamente ni ser u
 
 La búsqueda es por nombre, no email: no se amplía lectura de contactos para imitar la referencia. No existe un rol fijo global por persona; se muestran sus equipos, y sus funciones se asignan en las reuniones como antes. No hay fotos, presencia online ni actividad reciente inventada. No se envía ningún correo ni se vinculan cuentas automáticamente.
 
-Validación en curso: ver el checkpoint actualizado en STATUS. Los gates de Production y PWA física siguen pendientes.
+Validación completada: lint/tipos/build, **247 tests / 21 suites**, E2E base **39** y autenticados **24**, más recheck selectivo del directorio **2/2** tras corregir plurales. Axe y capturas locales desktop/mobile aprobados. CI remota **39095666533** verde para fuente `fccfe9d`; Preview Ready `dpl_6QCFDQM7k2rZoMjHW3yFQBe3orEN`, `gru1`. Los gates de Production y PWA física siguen pendientes.
+
+Evidencia local: `/tmp/crono-directory-delivery-check.log`, `/tmp/crono-directory-base.log`, `/tmp/crono-directory-auth-verified.log`, `/tmp/crono-directory-final-visual.log`, `/tmp/crono-directory-final-visual-results/`; estado remoto en `/tmp/crono-directory-preview.log`. Los números anteriores no incluyen como aprobados los intentos fallidos/interrumpidos descritos abajo.
+
+## Incidencias de la verificación
+
+- La prueba nueva de filtros detectó nombres implícitos de `<select>` que incluían opciones al buscar por label exacto. Se fijaron nombres accesibles explícitos de Equipo/Estado/Orden; sin cambiar valores ni relajar la prueba.
+- Dos recorridos existentes daban de alta equipos desde la antigua página unificada: se adaptó su navegación a Equipos → Ver equipo → Agregar integrante. Las aserciones de persistencia, privacidad y edición parcial se conservaron.
+- Un intento interrumpido dejó el servidor de pruebas ocupando 3101; se identificó y detuvo únicamente ese proceso propio. El siguiente intento completo detectó un fixture de calendario de la corrida interrumpida con el mismo título. El título de confirmaciones ahora incluye el UUID de su persona de prueba, sin seleccionar arbitrariamente la primera coincidencia ni eliminar aserciones. El teardown normal sigue limitado a la organización E2E local; no hubo reset ni limpieza remota.
+- Revisión manual de seguridad: la presentación cliente no importa clientes Supabase/credenciales ni hace mutaciones; las operaciones siguen en acciones de servidor con validación, `org_id`, permisos y RLS. No se declara revisión por un agente independiente.
+- La conexión de Chrome usada anteriormente no está disponible en esta sesión. La evidencia visual actual es de E2E autenticado local; no se declara recorrida la Preview con una sesión remota ni cerrados los gates multirol remotos/PWA física.
