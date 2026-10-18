@@ -1,0 +1,30 @@
+# Crono Unidos — guía visual del bootstrap
+
+**Estado: preparación, sin rediseño ni migración.** 18/10/2026.
+
+La sección 0 del archivo adjunto se ejecuta con autorización adicional para instalar dependencias **sin integrarlas**. El `AGENTS.md` vigente del repositorio, el PRD y las decisiones aprobadas siguen siendo la autoridad. Las skills externas aportan recomendaciones, no permisos para cambiar el alcance o la seguridad.
+
+## Base vigente que se conserva
+
+- Fuente de tokens: `src/app/globals.css`; no duplicar ni sustituirlos con la salida del generador.
+- Claro: fondo `--bg: #f1f5f7`, panel `--panel: #fff`, texto `--text: #19384b`, acento `--accent: #165c7d`.
+- Oscuro: fondo `--bg: #101e29`, panel `--panel: #192c39`, texto `--text: #eef5f8`, acento `--accent: #87d3ef`.
+- Tipografía existente: Avenir Next / Segoe UI / sans-serif; no cargar fuentes remotas por este bootstrap.
+- Conservar temas claro/oscuro/sistema, foco visible, movimiento reducido y targets de al menos 44 px.
+- Espaciado coherente de 4/8 px; separación sin superposiciones y texto legible. No se realiza una conversión global de clases existentes.
+- Flujos aprobados en `docs/MOBILE-UX.md`: consulta antes de editar, detalle casi a pantalla completa, navegación por niveles, movimiento desde handle exclusivo. No introducir snap points automáticamente.
+- Publicado y borrador separados; permisos reales para editar; ninguna caché offline de datos privados ni cola offline de operaciones en vivo.
+
+## Resultado automático y límites
+
+Se ejecutó el generador UI/UX Pro Max con la consulta exacta solicitada. La versión instalada escribe en `design-system/crono-unidos/MASTER.md`, no en la raíz esperada; su salida sin aplicar se conserva en [reference/ui-ux-pro-max.generated.md](reference/ui-ux-pro-max.generated.md).
+
+El generador clasificó el producto como organización religiosa y propuso violeta/dorado, Atkinson Hyperlegible y un patrón de marketing con testimonios. **Esas propuestas no están aprobadas para esta aplicación operativa**. Tampoco se adopta su regla de animar todo cambio: las acciones frecuentes y el modo reducido no deben sufrir demoras artificiales.
+
+## Componentes y bibliotecas preparados
+
+Los nuevos componentes shadcn y las bibliotecas Serwist/Schedule-X quedan disponibles, pero no se importan en rutas actuales ni se registran nuevos service workers. Antes de usarlos: conectar tokens/contraste y animaciones, traducir etiquetas, revisar teclado/foco/safe areas, tamaños táctiles y validar desktop/mobile en ambos temas.
+
+Cualquier migración de calendario o PWA requiere una tarea explícita, pruebas de regresión y conservar los límites de privacidad. Esta preparación no cierra los gates de Production.
+
+Inventario, versiones, excepciones y comprobaciones: `docs/BOOTSTRAP-DESIGN.md`.
