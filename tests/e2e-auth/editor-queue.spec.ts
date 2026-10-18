@@ -1,3 +1,4 @@
+import { focusMove } from "../helpers/mobile-editor";
 import { test, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { emptyBlock } from "../../src/lib/editor/model";
@@ -90,9 +91,7 @@ for (const failure of [0, 1, 2]) {
     const names = () =>
       page.locator(".editor-block .block-select strong").allTextContents();
     try {
-      await page
-        .getByRole("button", { name: "Mover A abajo", exact: true })
-        .click();
+      await focusMove(page, "Mover A abajo");
       await started;
       await expect(
         page.getByRole("button", { name: "Guardar borrador", exact: true }),
@@ -103,12 +102,8 @@ for (const failure of [0, 1, 2]) {
           exact: true,
         }),
       ).toBeDisabled();
-      await page
-        .getByRole("button", { name: "Mover B abajo", exact: true })
-        .click();
-      await page
-        .getByRole("button", { name: "Mover C arriba", exact: true })
-        .click();
+      await focusMove(page, "Mover B abajo");
+      await focusMove(page, "Mover C arriba");
       const handle = page.getByRole("button", {
         name: "Arrastrar A",
         exact: true,
@@ -157,12 +152,7 @@ for (const failure of [0, 1, 2]) {
     // A failed batch must not poison the next save or replay discarded moves.
     if (failure) {
       await page.unroute(`**/cronograma/${id}`);
-      await page
-        .getByRole("button", {
-          name: `Mover ${expected[0]} abajo`,
-          exact: true,
-        })
-        .click();
+      await focusMove(page, `Mover ${expected[0]} abajo`);
       await expect(
         page.getByRole("button", { name: "Guardar borrador", exact: true }),
       ).toBeEnabled();

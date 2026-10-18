@@ -1,3 +1,4 @@
+import {finishMobileEdit,addMember} from "../helpers/mobile-editor";
 import { expect, request as apiRequest, test, type Page } from "@playwright/test";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
@@ -15,22 +16,18 @@ async function login(page: Page) {
 }
 
 async function addActivity(page: Page, typeName?: string) {
-  const guided = page.getByRole("button", { name: "Agregar bloque", exact: true }).first();
-  if (await guided.isVisible()) {
-    await guided.click();
-    const picker = page.getByRole("dialog", { name: "Agregar bloque" });
-    if (typeName) await picker.getByLabel("Buscar tipo de bloque").fill(typeName);
-    await picker.getByRole("button", { name: typeName ?? /Actividad personalizada/ }).click();
-    await picker.getByRole("button", { name: "Crear bloque", exact: true }).click();
-  } else {
-    if (typeName) await page.getByRole("combobox", { name: "Tipo de actividad" }).selectOption({ label: typeName });
-    await page.getByRole("button", { name: "Agregar actividad", exact: true }).click();
-  }
+  await finishMobileEdit(page);
+  const guided = page.getByRole("button",{name:"Agregar bloque",exact:true}).first();
+  if(await guided.isVisible()) await guided.click(); else await page.getByRole("button",{name:"Agregar actividad",exact:true}).click();
+  const picker = page.getByRole("dialog",{name:"Agregar bloque"});
+  if(typeName) await picker.getByLabel("Buscar tipo de bloque").fill(typeName);
+  await picker.getByRole("button",{name:typeName ?? /Actividad personalizada/}).click();
+  await picker.getByRole("button",{name:"Crear bloque",exact:true}).click();
 }
 
 test("directorio: persona, equipo, rol e integrante por UI", async ({ page }, info) => {
   await login(page);
-  await page.goto("/personas");
+  await page.goto("/personas?view=personas");
   const suffix = `${info.project.name}-${Date.now()}`;
   const personName = `Persona ${suffix}`;
   const teamName = `Equipo ${suffix}`;
@@ -53,6 +50,8 @@ test("directorio: persona, equipo, rol e integrante por UI", async ({ page }, in
 
   await page.getByRole("link", { name: `Ver equipo ${teamName}`, exact: true }).click();
   const team = page.getByRole("region", { name: `Equipo ${teamName}`, exact: true });
+  const rolesTab = team.getByRole("tab",{name:"Roles",exact:true});
+  if(info.project.name === "mobile-auth") await rolesTab.click();
   const addRole = team.locator("details").filter({ has: page.locator("summary", { hasText: "Agregar rol" }) });
   await addRole.locator("summary").click();
   await addRole.locator('input[name="name"]').fill(roleName);
@@ -60,9 +59,9 @@ test("directorio: persona, equipo, rol e integrante por UI", async ({ page }, in
   await expect(page.getByText(roleName)).toBeVisible();
 
   const updatedTeam = page.getByRole("region", { name: `Equipo ${teamName}`, exact: true });
-  await updatedTeam.locator("summary").filter({ hasText: /^Agregar integrante$/ }).click();
-  await updatedTeam.locator('select[name="personId"]').selectOption({ label: `${personName} Ficticia` });
-  await updatedTeam.getByRole("button", { name: "Agregar al equipo" }).click();
+  const membersTab = updatedTeam.getByRole("tab",{name:"Integrantes",exact:true});
+  if(info.project.name === "mobile-auth") await membersTab.click();
+  await addMember(page,updatedTeam,`${personName} Ficticia`);
   await expect(page.getByRole("status")).toContainText("Directorio actualizado");
   const finalTeam = page.getByRole("region", { name: `Equipo ${teamName}`, exact: true });
   await expect(finalTeam).toContainText(`${personName} Ficticia`);
@@ -190,6 +189,7 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({ pa
   await page.getByRole("button", { name: "Crear borrador" }).click();
   await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}$/);
   await addActivity(page, typeName);
+  await finishMobileEdit(page);
   await page.getByRole("button", { name: "Guardar borrador" }).click();
   await page.locator(".editor-secondary > summary").click();
   await expect(page.getByRole("button", { name: "Guardar como plantilla" })).toBeEnabled();
@@ -260,9 +260,7 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
   await page.getByRole("navigation", { name: "Secciones del directorio" }).getByRole("link", { name: "Equipos", exact: true }).click();
   await page.getByRole("link", { name: `Ver equipo ${teamName}`, exact: true }).click();
   const team = page.getByRole("region", { name: `Equipo ${teamName}`, exact: true });
-  await team.locator("summary").filter({ hasText: /^Agregar integrante$/ }).click();
-  await team.locator('select[name="personId"]').selectOption({ label: `${personName} Ficticio` });
-  await team.getByRole("button", { name: "Agregar al equipo" }).click();
+  await addMember(page,team,`${personName} Ficticio`);
   await expect(page.getByRole("status")).toContainText("Directorio actualizado");
 
   await page.goto("/cronograma/nueva");
@@ -284,6 +282,7 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
   await page.getByRole("textbox", { name: "Guion del equipo" }).fill("https://example.invalid/guion");
   await addActivity(page);
   await page.getByRole("textbox", { name: "Notas privadas" }).fill("Nota oculta de otro bloque");
+  await finishMobileEdit(page);
   await page.getByRole("button", { name: "Guardar borrador" }).click();
   await expect(page.locator("p.notice[role=status]")).toContainText("Borrador guardado");
 

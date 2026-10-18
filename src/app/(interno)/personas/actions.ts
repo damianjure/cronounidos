@@ -4,7 +4,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
-import { parseDirectoryInput, teamMemberInput } from "@/lib/directory-input";
+import {
+  parseDirectoryInput,
+  teamMemberInput,
+  teamMembersInput,
+} from "@/lib/directory-input";
 
 type Kind = "people" | "teams" | "roles";
 const kindSchema = z.enum(["people", "teams", "roles"]);
@@ -15,12 +19,13 @@ function fail(code: string): never {
 function done(
   view: "personas" | "equipos" = "personas",
   teamId: string | null = null,
+  section?: "roles",
 ): never {
   revalidatePath("/personas");
   revalidatePath("/cronograma");
   revalidatePath("/administracion");
   redirect(
-    `/personas?ok=1${view === "equipos" ? `&view=equipos${teamId ? `&team=${teamId}` : ""}` : ""}`,
+    `/personas?ok=1${view === "equipos" ? `&view=equipos${teamId ? `&team=${teamId}` : ""}${section === "roles" ? "&section=roles" : ""}` : "&view=personas"}`,
   );
 }
 
@@ -81,6 +86,7 @@ export async function saveDirectoryItem(form: FormData) {
       : target === "teams" && id?.success
         ? id.data
         : null,
+    target === "roles" && teamId ? "roles" : undefined,
   );
 }
 
@@ -109,6 +115,7 @@ export async function deleteDirectoryItem(form: FormData) {
   done(
     kind.data === "people" ? "personas" : "equipos",
     kind.data === "roles" ? String(teamId || "") || null : null,
+    kind.data === "roles" && teamId ? "roles" : undefined,
   );
 }
 
@@ -125,6 +132,37 @@ export async function addTeamMember(form: FormData) {
   });
   if (error) fail("guardar");
   done("equipos", values.data.team_id);
+}
+
+export async function addTeamMembers(form: FormData) {
+  const parsed = teamMembersInput.safeParse({
+    teamId: form.get("teamId"),
+    personIds: form.getAll("personIds"),
+  });
+  if (!parsed.success) fail("datos");
+  const { teamId, personIds } = parsed.data;
+  const a = await context("assign", teamId);
+  const people = await a.client
+    .from("people")
+    .select("id")
+    .eq("org_id", a.orgId)
+    .eq("active", true)
+    .in("id", personIds);
+  if (people.error || people.data?.length !== personIds.length) fail("datos");
+  // One INSERT statement is atomic. A duplicate, stale selection, RLS failure or
+  // invalid FK rejects the whole selection; never report partial success.
+  const result = await a.client
+    .from("team_memberships")
+    .insert(
+      personIds.map((person_id) => ({
+        org_id: a.orgId,
+        team_id: teamId,
+        person_id,
+      })),
+    )
+    .select("id");
+  if (result.error || result.data?.length !== personIds.length) fail("guardar");
+  done("equipos", teamId);
 }
 
 export async function removeTeamMember(form: FormData) {

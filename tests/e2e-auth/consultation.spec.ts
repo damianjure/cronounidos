@@ -1,0 +1,272 @@
+import { test, expect, type Page } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
+import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import AxeBuilder from "@axe-core/playwright";
+import { emptyBlock } from "../../src/lib/editor/model";
+const email = "e2e-admin@cronounidos.invalid";
+async function login(page: Page, address = email) {
+  await page.goto("/ingresar");
+  await page.getByRole("textbox", { name: "Correo electrónico" }).fill(address);
+  await page
+    .getByRole("textbox", { name: "Contraseña" })
+    .fill(process.env.E2E_TEST_PASSWORD!);
+  await page.getByRole("button", { name: "Ingresar a mi cuenta" }).click();
+  await expect(page).toHaveURL(/\/inicio$/);
+}
+async function session() {
+  const client = createClient(
+    process.env.E2E_SUPABASE_URL!,
+    process.env.E2E_PUBLISHABLE_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  );
+  const auth = await client.auth.signInWithPassword({
+    email,
+    password: process.env.E2E_TEST_PASSWORD!,
+  });
+  expect(auth.error).toBeNull();
+  const membership = await client
+    .from("memberships")
+    .select("org_id")
+    .eq("user_id", auth.data.user!.id)
+    .single();
+  expect(membership.error).toBeNull();
+  return { client, org: membership.data!.org_id as string };
+}
+test("consulta interna: publicado separado, detalles autorizados y lector sin edición ni notas", async ({
+  page,
+}, info) => {
+  const { client, org } = await session();
+  const suffix = randomUUID();
+  const metadata = {
+    title: `Consulta ${suffix}`,
+    date: "2026-11-20",
+    startLocalTime: "10:00",
+    timezone: "America/Argentina/Buenos_Aires",
+    meetingTypeId: null,
+    seriesId: null,
+  };
+  const created = await client.rpc("create_editor_meeting", {
+    p_org: org,
+    p_metadata: metadata,
+    p_template: null,
+  });
+  expect(created.error).toBeNull();
+  const id = created.data.meetingId as string;
+  const block = {
+    ...emptyBlock("Alabanza publicada"),
+    notes: `Nota publicada privada ${suffix}`,
+  };
+  const published = await client.rpc("publish_editor_snapshot", {
+    p_meeting: id,
+    p_expected_version: created.data.version,
+    p_metadata: metadata,
+    p_blocks: [block],
+  });
+  expect(published.error).toBeNull();
+  const draft = await client.rpc("save_editor_snapshot", {
+    p_meeting: id,
+    p_expected_version: published.data.version,
+    p_metadata: { ...metadata, title: `Borrador secreto ${suffix}` },
+    p_blocks: [
+      {
+        ...published.data.blocks[0],
+        name: "Actividad secreta sin publicar",
+        notes: `Nota borrador ${suffix}`,
+      },
+    ],
+  });
+  expect(draft.error).toBeNull();
+  await login(page);
+  await page.goto("/cronograma");
+  await page
+    .getByRole("heading", { name: metadata.title, exact: true })
+    .getByRole("link")
+    .click();
+  await expect(page).toHaveURL(new RegExp(`/cronograma/${id}/ver$`));
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    metadata.title,
+  );
+  await expect(
+    page.getByText("Hay cambios sin publicar.", { exact: false }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Editar cronograma", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("Actividad secreta sin publicar")).toHaveCount(0);
+  await page.getByRole("button", { name: /Alabanza publicada/ }).click();
+  await page
+    .getByRole("button", { name: "Indicaciones de la actividad" })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText(block.notes);
+  await page.getByRole("button", { name: "Cerrar detalles" }).click();
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+        .analyze()
+    ).violations,
+  ).toEqual([]);
+  await page.screenshot({
+    path: info.outputPath("consulta-interna.png"),
+    fullPage: true,
+  });
+  const initial = await client.rpc("create_editor_meeting", {
+    p_org: org,
+    p_metadata: { ...metadata, title: `Inicial ${suffix}` },
+    p_template: null,
+  });
+  expect(initial.error).toBeNull();
+  const service = createClient(
+    process.env.E2E_SUPABASE_URL!,
+    process.env.E2E_SERVICE_ROLE_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  );
+  const address = `e2e-reader-${suffix}@cronounidos.invalid`;
+  const user = await service.auth.admin.createUser({
+    email: address,
+    password: process.env.E2E_TEST_PASSWORD!,
+    email_confirm: true,
+  });
+  expect(user.error).toBeNull();
+  const uid = user.data.user!.id;
+  expect([org, uid].every((id) => /^[0-9a-f-]{36}$/i.test(id))).toBe(true);
+  try {
+    execFileSync(
+      "psql",
+      [
+        process.env.E2E_DB_URL!,
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-q",
+        "-c",
+        `begin;update public.profiles set approved_at=now() where user_id='${uid}';insert into public.memberships(org_id,user_id,status) values('${org}','${uid}','approved');insert into public.permission_grants(org_id,subject_user_id,permission) values('${org}','${uid}','read_agenda');commit;`,
+      ],
+      { stdio: "pipe" },
+    );
+    await page.context().clearCookies();
+    await login(page, address);
+    const response = await page.goto(`/cronograma/${id}/ver`);
+    expect(response?.status()).toBe(200);
+    const html = await response!.text();
+    expect(html).not.toContain(block.notes);
+    expect(html).not.toContain(`Nota borrador ${suffix}`);
+    expect(html).not.toContain(`Borrador secreto ${suffix}`);
+    await expect(
+      page.getByRole("link", { name: "Editar cronograma", exact: true }),
+    ).toHaveCount(0);
+    await page.getByRole("button", { name: /Alabanza publicada/ }).click();
+    await expect(
+      page.getByRole("button", { name: "Indicaciones de la actividad" }),
+    ).toHaveCount(0);
+    await page.getByRole("button", { name: "Cerrar detalles" }).click();
+    expect(
+      (await page.goto(`/cronograma/${initial.data.meetingId}/ver`))?.status(),
+    ).toBe(404);
+    expect((await page.goto(`/cronograma/${randomUUID()}/ver`))?.status()).toBe(
+      404,
+    );
+    const publicResponse = await page.request.get(`/reuniones/${id}`);
+    expect(publicResponse.status()).toBe(200);
+    expect(await publicResponse.text()).not.toContain(block.notes);
+  } finally {
+    // Only this test-created local identity; the global domain teardown remains scoped.
+    await service.auth.admin.deleteUser(uid);
+  }
+});
+test("mobile: equipos primero, pestañas y alta múltiple sin cuentas ni duplicados", async ({
+  page,
+}, info) => {
+  test.skip(
+    info.project.name !== "mobile-auth",
+    "Gestión mobile; el recorrido desktop existente se conserva.",
+  );
+  const { client, org } = await session();
+  const suffix = randomUUID();
+  const people = await client
+    .from("people")
+    .insert(
+      [1, 2].map((n) => ({
+        org_id: org,
+        first_name: `Lote ${n}`,
+        last_name: suffix,
+        active: true,
+      })),
+    )
+    .select("id,first_name,last_name");
+  const team = await client
+    .from("teams")
+    .insert({ org_id: org, name: `Equipo lote ${suffix}`, active: true })
+    .select("id,name")
+    .single();
+  expect(people.error).toBeNull();
+  expect(team.error).toBeNull();
+  const before = await client
+    .from("memberships")
+    .select("id", { count: "exact", head: true })
+    .eq("org_id", org);
+  await login(page);
+  await page.goto("/personas");
+  await expect(
+    page
+      .getByRole("navigation", { name: "Secciones del directorio" })
+      .getByRole("link", { name: "Equipos", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+  await page
+    .getByRole("link", { name: `Ver equipo ${team.data!.name}`, exact: true })
+    .click();
+  await expect(
+    page.getByRole("tab", { name: "Integrantes", exact: true }),
+  ).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("tab", { name: "Roles", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Roles del equipo", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("tab", { name: "Integrantes", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Agregar integrantes", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog", {
+    name: "Agregar integrantes",
+    exact: true,
+  });
+  for (const p of people.data!)
+    await dialog
+      .getByRole("checkbox", {
+        name: `${p.first_name} ${p.last_name}`,
+        exact: true,
+      })
+      .check();
+  await dialog.getByRole("searchbox").fill("Sin coincidencias");
+  await expect(
+    dialog.getByRole("button", { name: "Agregar 2 personas", exact: true }),
+  ).toBeEnabled();
+  await dialog
+    .getByRole("button", { name: "Agregar 2 personas", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText(
+    "Directorio actualizado",
+  );
+  const rows = await client
+    .from("team_memberships")
+    .select("person_id")
+    .eq("org_id", org)
+    .eq("team_id", team.data!.id);
+  expect(rows.data?.map((m) => m.person_id).sort()).toEqual(
+    people.data!.map((p) => p.id).sort(),
+  );
+  const after = await client
+    .from("memberships")
+    .select("id", { count: "exact", head: true })
+    .eq("org_id", org);
+  expect(after.count).toBe(before.count);
+  await page
+    .getByRole("button", { name: "Agregar integrantes", exact: true })
+    .click();
+  for (const p of people.data!)
+    await expect(
+      dialog.getByRole("checkbox", {
+        name: new RegExp(`${p.first_name} ${p.last_name}`),
+      }),
+    ).toBeDisabled();
+});

@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Search, Users, UserRound, Mail, ArrowLeft } from "lucide-react";
+import { DetailSheet, useDetailStack } from "@/components/ui/detail-sheet";
+import { useMobileLayout } from "@/components/use-mobile-layout";
 import {
   matchesDirectory,
   normalizeDirectorySearch,
@@ -28,6 +31,8 @@ type TeamCard = {
 export type DirectoryViewProps = {
   people: PersonCard[];
   teams: TeamCard[];
+  defaultView?: boolean;
+  selectedPerson?: string | null;
   initialView: "personas" | "equipos" | "invitaciones";
   selectedTeam: string | null;
   canAdmin: boolean;
@@ -39,7 +44,9 @@ export type DirectoryViewProps = {
 export function DirectoryView({
   people,
   teams,
-  initialView,
+  initialView: requestedView,
+  defaultView = false,
+  selectedPerson,
   selectedTeam,
   canAdmin,
   pendingCount,
@@ -47,6 +54,13 @@ export function DirectoryView({
   addTeam,
   generalRoles,
 }: DirectoryViewProps) {
+  const mobile = useMobileLayout();
+  const router = useRouter();
+  const initialView = defaultView && mobile ? "equipos" : requestedView;
+  const personSheet = useDetailStack<string>();
+  const currentPerson = people.find(
+    (p) => p.id === (personSheet.current ?? selectedPerson),
+  );
   const [query, setQuery] = useState("");
   const [state, setState] = useState<DirectoryState>("all");
   const [team, setTeam] = useState("");
@@ -84,6 +98,43 @@ export function DirectoryView({
   }
   return (
     <div className="directory">
+      {currentPerson && (
+        <DetailSheet
+          title={currentPerson.name}
+          onClose={() => {
+            if (personSheet.current) personSheet.close();
+            else
+              router.replace(
+                selectedTeam
+                  ? `/personas?view=equipos&team=${selectedTeam}`
+                  : "/personas?view=personas",
+              );
+          }}
+        >
+          <p>{currentPerson.active ? "Persona activa" : "Persona inactiva"}</p>
+          <p className="muted">
+            Estado en el directorio; no indica presencia ni permiso de acceso.
+          </p>
+          {currentPerson.account && <p>{currentPerson.account}</p>}
+          <h3>Equipos</h3>
+          <ul className="detail-list">
+            {currentPerson.teamIds.map((id) => {
+              const t = teams.find((t) => t.id === id);
+              return t ? (
+                <li key={id}>
+                  <Link href={`/personas?view=equipos&team=${id}`}>
+                    {t.name}
+                  </Link>
+                </li>
+              ) : null;
+            })}
+          </ul>
+          {!currentPerson.teamIds.length && (
+            <p className="muted">Sin equipo visible.</p>
+          )}
+          {currentPerson.actions}
+        </DetailSheet>
+      )}
       <div
         className="directory-stats"
         aria-label="Resumen del directorio visible"
@@ -117,7 +168,7 @@ export function DirectoryView({
       </p>
       <nav className="directory-tabs" aria-label="Secciones del directorio">
         <Link
-          href="/personas"
+          href="/personas?view=personas"
           aria-current={initialView === "personas" ? "page" : undefined}
         >
           <UserRound size={18} />
@@ -277,7 +328,13 @@ export function DirectoryView({
                         .join("")}
                     </span>
                     <div>
-                      <strong>{person.name}</strong>
+                      <button
+                        type="button"
+                        className="directory-person-link"
+                        onClick={() => personSheet.push(person.id)}
+                      >
+                        <strong>{person.name}</strong>
+                      </button>
                       <small className="muted">
                         {person.active ? "Persona activa" : "Persona inactiva"}
                       </small>
@@ -304,7 +361,7 @@ export function DirectoryView({
                       <span className="muted">Sin equipo visible</span>
                     )}
                   </div>
-                  {person.actions && (
+                  {!mobile && person.actions && (
                     <details className="directory-manage">
                       <summary aria-label={`Gestionar ${person.name}`}>
                         Gestionar

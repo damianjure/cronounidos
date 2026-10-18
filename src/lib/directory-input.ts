@@ -14,9 +14,20 @@ export const roleInput = z.object({
   team_id: id.nullable(),
   active: z.boolean(),
 });
+export const teamMembersInput = z.object({
+  teamId: id,
+  personIds: z
+    .array(id)
+    .min(1)
+    .max(100)
+    .refine((ids) => new Set(ids).size === ids.length),
+});
 export const teamMemberInput = z.object({ team_id: id, person_id: id });
 
-export function parseDirectoryInput(kind: "people" | "teams" | "roles", form: FormData) {
+export function parseDirectoryInput(
+  kind: "people" | "teams" | "roles",
+  form: FormData,
+) {
   const active = form.get("active") === "on";
   if (kind === "people") {
     return personInput.parse({
@@ -25,7 +36,8 @@ export function parseDirectoryInput(kind: "people" | "teams" | "roles", form: Fo
       active,
     });
   }
-  if (kind === "teams") return teamInput.parse({ name: form.get("name"), active });
+  if (kind === "teams")
+    return teamInput.parse({ name: form.get("name"), active });
   return roleInput.parse({
     name: form.get("name"),
     team_id: form.get("teamId") || null,

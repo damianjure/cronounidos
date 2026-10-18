@@ -16,6 +16,7 @@ import {
   Users,
 } from "lucide-react";
 import { Button } from "./ui/button";
+import { MobileLayoutContext } from "./use-mobile-layout";
 import { LinkProgress } from "./link-progress";
 const navigation = [
   { href: "/inicio", label: "Inicio", icon: Home },
@@ -106,7 +107,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </Button>
       </header>
       <main id="contenido" className="main">
-        {children}
+        <MobileLayoutContext.Provider value={!desktop || mobile}>
+          {children}
+        </MobileLayoutContext.Provider>
       </main>
       <nav className="bottom-nav" aria-label="Navegación móvil">
         {[
