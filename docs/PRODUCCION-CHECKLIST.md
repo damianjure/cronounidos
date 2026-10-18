@@ -1,0 +1,52 @@
+# Crono Unidos — cierre hacia Production
+
+Checkpoint 18/10/2026. Fuente funcional: `STATUS.md`, roadmap y documentos de cierre. **No declarar Production lista ni habilitarla solo por tener pruebas locales verdes.**
+
+## Sprints
+
+| Sprint | Estado | Falta para su alcance |
+|---|---|---|
+| 0 — Base | Cerrado | Validación física de PWA sigue como gate transversal |
+| 1 — Datos/Auth | Cerrado funcionalmente | QA remota multirol/seguridad de Auth antes de Production |
+| 2 — Editor | Cerrado funcionalmente | Repetir subida bajo CSP en Preview remota |
+| 3 — Equipos/cobertura | Cerrado funcionalmente | La matriz YA existe en `/cobertura`, no falta construirla |
+| 4 — En vivo | Cerrado funcionalmente | Operación física y muchos dispositivos en Wi-Fi compartido |
+| 5 — Feedback y salida | Feedback in-app/email Preview verificados; salida abierta | Configuración y aceptación de Production de esta lista |
+
+La matriz cruza reuniones con equipos/roles: confirmados/requeridos, críticos pendientes impiden verde, sin posiciones gris, sin nombres/notas privadas. Las pruebas de Sprint 3 y la UI existente la cubren; ahora se agrega su wireframe desktop/mobile.
+
+Google y enlaces multimedia son una **ampliación autorizada posterior**, no un incumplimiento retroactivo de los sprints originales. Las 13 pantallas nuevas del estudio visual son propuestas: no cambian automáticamente la interfaz desplegada.
+
+## Orden recomendado y evidencia para cerrar
+
+### 1. Terminar la ampliación en Preview
+
+- [ ] Aplicar migración de canciones (34.ª) al Supabase exclusivo y verificar columnas/constraints. Actualmente local solamente.
+- [ ] Push, CI y despliegue Preview del nuevo código; comprobar versión/Ready y rutas con sesión. No atribuir a esta entrega la CI remota anterior.
+- [ ] Configurar Google Cloud/Supabase/Vercel y probar ingreso/cancelación/cuenta pendiente real. [Pasos](GOOGLE-AUTH.md).
+- [ ] Probar Drive/Canva con personas del equipo, corregir enlace de edición si no se desea. [Límites](RECURSOS-Y-CANCIONES.md).
+- [ ] Revisar los nuevos wireframes y acordar su implementación gradual. No es necesario migrar todas las bibliotecas para lanzar un MVP estable.
+
+### 2. Seguridad y uso real
+
+- [ ] Activar/revisar protección de contraseñas filtradas de Supabase según disponibilidad del plan. Registrar resultado o limitación explícita.
+- [ ] QA remota con admin/planificador/responsable/integrante, denegaciones entre equipos, público mínimo, aceptación de invitación, recuperación y renovación de sesión.
+- [ ] Subida y apertura de Storage privado bajo CSP remota, incluyendo denegación sin sesión.
+- [ ] PWA física Android + iPhone: instalación, arrastre desde handle, navegación Atrás por niveles, reconexión y separación publicado/borrador. Ambos teléfonos disponibles; aún sin registro de prueba física.
+- [ ] En vivo con varios dispositivos en la misma red/IP: latencia, reloj, reconexión, cambios autorizados y cierre. Pruebas SQL de 1000 usuarios no equivalen a 1000 navegadores.
+- [ ] Resolver o aceptar con justificación la cadena high de herramientas de desarrollo (braces). Auditoría runtime de esta entrega: 0. No instalar actualizaciones incompatibles automáticamente.
+
+### 3. Preparar y aceptar Production
+
+- [ ] Dominio `crono.damianjure.com`: DNS/SSL, URLs permitidas de Auth y APP_URL.
+- [ ] Variables de Production separadas, secretos custodiados, sin NEXT_PUBLIC para valores privados. No copiar bypass/worker ni mezclarlos.
+- [ ] Remitente SMTP exclusivo para Auth. `hola@damianjure.com` solo está autorizado temporalmente en Preview. Feedback: verificar alias/bandeja de respuestas y configuración propia de Production.
+- [ ] Revisar jobs/secretos/URL del scheduler para destino de Production; prueba controlada de cierre +10 min, un solo aviso idempotente y recepción efectiva.
+- [ ] Backup/recuperación, rollback de app sin borrar datos, logs operativos y responsable de soporte; checklist de lanzamiento aprobado.
+- [ ] Usar una reunión real con 2–3 líderes y registrar aceptación antes de habilitar al resto.
+
+## Comprobación local de esta ampliación
+
+Lint, tipos, **280 tests / 25 suites** y build aprobados. Chrome: **46 base + 27 autenticadas = 73 aprobadas**, con 10 base + 1 auth no aplicables al formato de esas specs. Auth E2E conserva permisos, publicaciones, confirmaciones, matriz, feedback con scheduler real y dos dispositivos en vivo. Runtime audit 0. Últimos ajustes de callback cancelado y clasificación canva.link incluidos en el check final y la repetición completa de 73 E2E. El primer intento base falló antes de lanzar navegador por faltar Chromium descargado; repetido con Google Chrome instalado, 46 aprobadas. Integración SQL final: 46 tests aprobados.
+
+No hay despliegue, nuevas credenciales OAuth, cambios de permisos de la app, escritura de datos reales o activación de Production en este checkpoint. Con autorización se creó el proyecto Google Cloud **Crono Unidos / crono-unidos**, sin activar facturación; asistente Auth preparado, pendiente aceptación de Política de Datos por el propietario antes de crear marca/cliente. ProPresenter/APIs/MCP de operación y WhatsApp continúan fuera de esta etapa.
