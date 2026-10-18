@@ -17,6 +17,12 @@
 
 Última CI remota verde comprobada: **`c97f7cd` (run 39126610701)**, foundation y authenticated-local aprobados: lint, tipos, **251 tests / 23 suites**, build, runtime audit y **73 E2E Chrome** (46 base + 27 autenticados). Once combinaciones específicas de otro formato no aplicables (10 base / 1 auth); regresiones móviles/desktop existentes conservadas. Preview **Ready**, `dpl_38f1eNRFhk9AnzXMcs5j3pHgCyxC`, `gru1`, alias estable de rama. Smoke remoto: manifest 200, demo de consulta 200, consulta interna sin sesión 307. Capturas y QA con usuarios diferenciados de esta entrega son locales/CI; no se declara QA visual remota con sesión ni PWA física. Documentación posterior no cambia el código probado.
 
+## Bootstrap de herramientas de diseño — 18/10/2026
+
+Sección 0 del archivo adjunto ejecutada con autorización para **instalar, no integrar**: 7 skills locales fijadas por commit, guía `design-system/MASTER.md`, Serwist, Schedule-X y 12 componentes shadcn nuevos. Botón, calendario/PWA actuales y `AGENTS.md` vigente conservados. [Inventario y límites](BOOTSTRAP-DESIGN.md).
+
+Verificación local posterior: lint/tipos/build y **256 tests / 24 suites** verdes; Chrome base **46 aprobadas / 10 combinaciones no aplicables**. Suite autenticada en curso. Runtime audit 0; auditoría completa mantiene 5 entradas high de una cadena preexistente de herramientas de desarrollo (braces); reparación compatible pendiente. **Bootstrap original no 100% completo:** la skill `nextjs-pwa` no pudo instalarse porque su repositorio no está accesible. Ninguna biblioteca nueva está activada en la app y no se cierran gates de Production.
+
 ## Gates antes de Production
 
 1. **Brevo:** ~~bloqueo de IP~~ resuelto y envío aceptado en Preview (17/10). Recepción comprobada en Gmail/Promociones (Message-ID coincide con el outbox). Faltan variables de Production y confirmar bandeja/alias de respuestas (ver `EMAIL.md`).

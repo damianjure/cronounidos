@@ -5,6 +5,7 @@ export default defineConfig([
   ...next,
   ...ts,
   globalIgnores([
+    ".agents/**", // Herramientas externas versionadas, no código de la app.
     ".next/**",
     ".next-*/**",
     "coverage/**",

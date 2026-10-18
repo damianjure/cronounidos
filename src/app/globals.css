@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Las skills externas no son plantillas de la aplicación. */
+@source not "../../.agents";
 :root {
   --bg: #f1f5f7;
   --panel: #fff;
