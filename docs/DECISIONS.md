@@ -108,3 +108,9 @@ El propietario aprobó adoptar la organización de la referencia visual: Persona
 ## Consulta primero y UX mobile — autorización del 18/10/2026
 
 El propietario autorizó comenzar el código tras aprobar recorridos escritos: equipos primero con pestañas Integrantes/Roles, alta múltiple a pantalla completa y ficha de persona previa a editar; cronograma compacto con detalles casi a pantalla completa, navegación por niveles y edición separada. Mobile usa handle exclusivo sin flechas permanentes; desktop conserva flechas y se mantienen accesibilidad, cola y rollback. Tocar una reunión abre consulta interna, no el editor ni una reducción a la agenda pública; publicado y borrador permanecen separados. Acuerdo y criterios completos en `MOBILE-UX.md`. La aprobación no equivale a implementación ni habilita Production.
+
+## Ampliación autorizada — Google y enlaces multimedia, 18/10/2026
+
+El propietario autorizó incorporar acceso con Google (excepción nueva a la exclusión inicial del MVP), completar los wireframes y revisar salida a Production. Google se implementa a través de Supabase Auth/PKCE, conservando aprobación y RLS; solo identidad básica, sin pedir Drive, contactos ni acceso offline. La activación remota y prueba real requieren el cliente OAuth de Google del propietario, sin secretos por chat.
+
+Se amplía la biblioteca de canciones existente con URLs explícitas de Spotify/YouTube, validadas también en base. Drive/Canva se abren como enlaces HTTPS de recursos; no es sincronización de cuentas, importación, permisos automáticos ni subida al proveedor externo. Los archivos locales conservan Storage privado y límites actuales. APIs/MCP de ProPresenter y WhatsApp quedan expresamente para después, fuera de esta entrega. La guía visual permanece una propuesta aislada hasta aprobar la implementación en pantallas reales.
