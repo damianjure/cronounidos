@@ -21,7 +21,7 @@
 
 Sección 0 del archivo adjunto ejecutada con autorización para **instalar, no integrar**: 7 skills locales fijadas por commit, guía `design-system/MASTER.md`, Serwist, Schedule-X y 12 componentes shadcn nuevos. Botón, calendario/PWA actuales y `AGENTS.md` vigente conservados. [Inventario y límites](BOOTSTRAP-DESIGN.md).
 
-Verificación local posterior: lint/tipos/build y **256 tests / 24 suites** verdes; Chrome base **46 aprobadas / 10 combinaciones no aplicables**. Suite autenticada en curso. Runtime audit 0; auditoría completa mantiene 5 entradas high de una cadena preexistente de herramientas de desarrollo (braces); reparación compatible pendiente. **Bootstrap original no 100% completo:** la skill `nextjs-pwa` no pudo instalarse porque su repositorio no está accesible. Ninguna biblioteca nueva está activada en la app y no se cierran gates de Production.
+Verificación local posterior: lint/tipos/build y **256 tests / 24 suites** verdes; Chrome base **46 aprobadas / 10 combinaciones no aplicables**. Autenticadas **27 aprobadas / 1 combinación no aplicable**; total **73 E2E Chrome**. Generador: 26 tests propios aprobados. Runtime audit 0; auditoría completa mantiene 5 entradas high de una cadena preexistente de herramientas de desarrollo (braces); reparación compatible pendiente. **Bootstrap original no 100% completo:** la skill `nextjs-pwa` no pudo instalarse porque su repositorio no está accesible. Ninguna biblioteca nueva está activada en la app y no se cierran gates de Production. Cambios guardados en commits locales, sin push ni despliegue de este bootstrap.
 
 ## Gates antes de Production
 
