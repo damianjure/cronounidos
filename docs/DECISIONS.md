@@ -104,3 +104,7 @@ Se mantienen sensores/estrategia dnd-kit, cola/versiones/rollback y publicación
 ## Directorio y equipos — autorización del 18/10/2026
 
 El propietario aprobó adoptar la organización de la referencia visual: Personas, Equipos e Invitaciones/accesos, búsqueda/filtros, etiquetas y detalle por equipo, conservando el estilo de Crono Unidos. No cambia el alcance de identidad: las personas pueden existir sin cuenta; pertenecer a un equipo y tener un rol funcional no otorga acceso a la app. Los estados de cuenta y accesos quedan restringidos a administración y el circuito existente de invitaciones/aprobación. No hay enlace abierto, presencia online, fotos ni contactos adicionales. Los conteos son de datos visibles por RLS, no métricas globales obtenidas con privilegios. Detalle en `DIRECTORIO-EQUIPOS.md`.
+
+## Consulta primero y UX mobile — autorización del 18/10/2026
+
+El propietario autorizó comenzar el código tras aprobar recorridos escritos: equipos primero con pestañas Integrantes/Roles, alta múltiple a pantalla completa y ficha de persona previa a editar; cronograma compacto con detalles casi a pantalla completa, navegación por niveles y edición separada. Mobile usa handle exclusivo sin flechas permanentes; desktop conserva flechas y se mantienen accesibilidad, cola y rollback. Tocar una reunión abre consulta interna, no el editor ni una reducción a la agenda pública; publicado y borrador permanecen separados. Acuerdo y criterios completos en `MOBILE-UX.md`. La aprobación no equivale a implementación ni habilita Production.
