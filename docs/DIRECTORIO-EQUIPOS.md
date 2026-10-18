@@ -1,0 +1,30 @@
+# Personas y equipos — mejora autorizada, 18/10/2026
+
+## Alcance
+
+A partir de la captura de referencia y aprobación del propietario: separar Personas, Equipos e Invitaciones/accesos; sumar búsqueda, filtros, etiquetas y detalle individual de equipo, conservando la identidad visual y el modelo normalizado. No se copia el tema naranja ni se crea una organización nueva.
+
+- **Personas:** lista compacta con iniciales, activo/inactivo, etiquetas enlazadas a los equipos visibles, búsqueda por nombre sin acentos, filtros por equipo/estado y orden A–Z/Z–A. Formularios de edición/eliminación agrupados bajo Gestionar.
+- **Equipos:** tarjetas con cantidad de integrantes visibles y roles; detalle con integrantes, roles, altas y operaciones existentes. Al guardar un rol o integrante se vuelve al mismo equipo. Roles generales permanecen en Equipos, no se eliminan.
+- **Invitaciones y accesos:** solo administradores; explica la diferencia entre directorio y acceso, muestra solicitudes pendientes reales y enlaza al circuito administrativo existente. No inventa conteos de correos enviados ni agrega enlaces abiertos, reenvíos o nuevos mecanismos Auth.
+- **Resumen:** números derivados exclusivamente de filas autorizadas por RLS, rotulados como datos visibles. «Persona activa» no significa usuario aprobado. Una pertenencia a equipo no concede permisos.
+
+## Privacidad y seguridad
+
+Las consultas de personas/equipos/roles/pertenencias mantienen `org_id`, cliente de sesión y RLS. Los checks de edición/asignación siguen en servidor y en las acciones existentes. No se agregan clientes privilegiados, secretos, migraciones ni cambios de grants.
+
+Solo después de verificar `administer` global en servidor se consulta estado de membresía y `profiles(person_id,approved_at)`, para distinguir cuenta aprobada, pendiente, suspendida, sin vínculo o vínculos múltiples. El navegador recibe únicamente la etiqueta de las personas visibles: no IDs de usuario, correos, aprobaciones de perfiles ajenos ni listados Auth. Sin permiso administrativo no se consulta ni se muestra ese metadata; forzar `view=invitaciones` no habilita el panel.
+
+Las personas sin cuenta no pueden recibir invitaciones automáticamente ni ser usuarios «activos». Roles de equipo/servicio y permisos de la aplicación permanecen separados. No se escriben datos remotos durante la revisión visual.
+
+## Implementación y límites
+
+- `src/app/(interno)/personas/page.tsx`: carga autorizada y formularios de servidor; nodos RSC con operaciones ya existentes.
+- `src/components/directory/directory-view.tsx`: presentación/filtros locales sobre los datos autorizados, navegación por enlaces accesibles y detalle de equipo.
+- `src/lib/directory-presentation.ts`: búsqueda sin acentos y etiquetas de acceso; pruebas unitarias.
+- `src/app/(interno)/personas/actions.ts`: mismas mutaciones/checks; solo se conserva la vista/equipo al terminar.
+- CSS acotado a `.directory`, con container queries para no desbordar en contenido estrecho o vista Mobile.
+
+La búsqueda es por nombre, no email: no se amplía lectura de contactos para imitar la referencia. No existe un rol fijo global por persona; se muestran sus equipos, y sus funciones se asignan en las reuniones como antes. No hay fotos, presencia online ni actividad reciente inventada. No se envía ningún correo ni se vinculan cuentas automáticamente.
+
+Validación en curso: ver el checkpoint actualizado en STATUS. Los gates de Production y PWA física siguen pendientes.

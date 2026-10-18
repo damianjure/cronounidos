@@ -1,0 +1,34 @@
+export type DirectoryState = "all" | "active" | "inactive";
+export type DirectoryAccount = { status: string; approved: boolean };
+export function normalizeDirectorySearch(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLocaleLowerCase("es");
+}
+export function matchesDirectory(
+  item: { name: string; active: boolean; teamIds: string[] },
+  filter: { query: string; state: DirectoryState; team: string },
+) {
+  return (
+    normalizeDirectorySearch(item.name).includes(
+      normalizeDirectorySearch(filter.query),
+    ) &&
+    (filter.state === "all" || item.active === (filter.state === "active")) &&
+    (!filter.team ||
+      (filter.team === "none"
+        ? item.teamIds.length === 0
+        : item.teamIds.includes(filter.team)))
+  );
+}
+export function accountLabel(accounts: DirectoryAccount[] | null) {
+  if (accounts === null) return "Acceso no consultado";
+  if (!accounts.length) return "Sin cuenta vinculada";
+  if (accounts.length > 1) return "Varias cuentas vinculadas";
+  const a = accounts[0];
+  if (a.status === "suspended") return "Cuenta suspendida";
+  return a.status === "approved" && a.approved
+    ? "Cuenta aprobada"
+    : "Cuenta pendiente";
+}

@@ -44,25 +44,48 @@ test("directorio: persona, equipo, rol e integrante por UI", async ({ page }, in
   await expect(page.getByRole("status")).toContainText("Directorio actualizado");
   await expect(page.locator("strong").filter({ hasText: `${personName} Ficticia` })).toBeVisible();
 
+  await page.getByRole("navigation", { name: "Secciones del directorio" }).getByRole("link", { name: "Equipos", exact: true }).click();
   const addTeam = page.locator("details").filter({ has: page.locator("summary", { hasText: "Agregar equipo" }) });
   await addTeam.locator("summary").click();
   await addTeam.locator('input[name="name"]').fill(teamName);
   await addTeam.getByRole("button", { name: "Agregar" }).click();
   await expect(page.getByRole("heading", { name: teamName })).toBeVisible();
 
-  const team = page.locator("li").filter({ has: page.getByRole("heading", { name: teamName }) });
+  await page.getByRole("link", { name: `Ver equipo ${teamName}`, exact: true }).click();
+  const team = page.getByRole("region", { name: `Equipo ${teamName}`, exact: true });
   const addRole = team.locator("details").filter({ has: page.locator("summary", { hasText: "Agregar rol" }) });
   await addRole.locator("summary").click();
   await addRole.locator('input[name="name"]').fill(roleName);
   await addRole.getByRole("button", { name: "Agregar" }).click();
   await expect(page.getByText(roleName)).toBeVisible();
 
-  const updatedTeam = page.locator("li").filter({ has: page.getByRole("heading", { name: teamName }) });
+  const updatedTeam = page.getByRole("region", { name: `Equipo ${teamName}`, exact: true });
+  await updatedTeam.locator("summary").filter({ hasText: /^Agregar integrante$/ }).click();
   await updatedTeam.locator('select[name="personId"]').selectOption({ label: `${personName} Ficticia` });
   await updatedTeam.getByRole("button", { name: "Agregar al equipo" }).click();
   await expect(page.getByRole("status")).toContainText("Directorio actualizado");
-  const finalTeam = page.locator("li").filter({ has: page.getByRole("heading", { name: teamName }) });
+  const finalTeam = page.getByRole("region", { name: `Equipo ${teamName}`, exact: true });
   await expect(finalTeam).toContainText(`${personName} Ficticia`);
+  await expect(page).toHaveURL(/view=equipos&team=/);
+  await page.getByRole("navigation", { name: "Secciones del directorio" }).getByRole("link", { name: "Personas", exact: true }).click();
+  await page.getByRole("searchbox", { name: "Buscar persona", exact: true }).fill(personName);
+  const rows = page.getByRole("list", { name: "Personas del directorio" });
+  await expect(rows.locator(":scope > li")).toHaveCount(1);
+  await expect(rows).toContainText("Sin cuenta vinculada");
+  await expect(rows.getByRole("link", { name: teamName, exact: true })).toBeVisible();
+  await page.getByLabel("Equipo", { exact: true }).selectOption({label:teamName});
+  await expect(rows.locator(":scope > li")).toHaveCount(1);
+  await page.getByLabel("Estado", { exact: true }).selectOption("inactive");
+  await expect(rows.locator(":scope > li")).toHaveCount(0);
+  await page.getByRole("button", { name: "Limpiar filtros", exact: true }).click();
+  await expect(rows).toContainText(`${personName} Ficticia`);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  expect((await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze()).violations).toEqual([]);
+  await page.screenshot({path:info.outputPath("directorio-personas.png"),fullPage:true});
+  await page.getByRole("navigation", { name: "Secciones del directorio" }).getByRole("link", { name: "Invitaciones y accesos", exact: true }).click();
+  await expect(page.getByRole("link",{name:"Gestionar invitaciones y accesos",exact:true})).toHaveAttribute("href","/administracion");
+  await page.getByRole("navigation", { name: "Secciones del directorio" }).getByRole("link", { name: "Equipos", exact: true }).click();
+  await expect(page.getByRole("heading", { name: teamName, exact: true })).toBeVisible();
 });
 
 test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", async ({ page }, info) => {
@@ -219,13 +242,14 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
   await login(page);
   const suffix = `${info.project.name}-${Date.now()}`;
   const teamName = `Equipo notas ${suffix}`;
-  await page.goto("/personas");
+  await page.goto("/personas?view=equipos");
   const addTeam = page.locator("details").filter({ has: page.locator("summary", { hasText: "Agregar equipo" }) });
   await addTeam.locator("summary").click();
   await addTeam.locator('input[name="name"]').fill(teamName);
   await addTeam.getByRole("button", { name: "Agregar" }).click();
   await expect(page.getByRole("heading", { name: teamName })).toBeVisible();
 
+  await page.getByRole("navigation", { name: "Secciones del directorio" }).getByRole("link", { name: "Personas", exact: true }).click();
   const personName = `Responsable ${suffix}`;
   const addPerson = page.locator("details").filter({ has: page.locator("summary", { hasText: "Agregar persona" }) });
   await addPerson.locator("summary").click();
@@ -233,7 +257,10 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
   await addPerson.locator('input[name="lastName"]').fill("Ficticio");
   await addPerson.getByRole("button", { name: "Agregar" }).click();
   await expect(page.getByRole("status")).toContainText("Directorio actualizado");
-  const team = page.locator("li").filter({ has: page.getByRole("heading", { name: teamName }) });
+  await page.getByRole("navigation", { name: "Secciones del directorio" }).getByRole("link", { name: "Equipos", exact: true }).click();
+  await page.getByRole("link", { name: `Ver equipo ${teamName}`, exact: true }).click();
+  const team = page.getByRole("region", { name: `Equipo ${teamName}`, exact: true });
+  await team.locator("summary").filter({ hasText: /^Agregar integrante$/ }).click();
   await team.locator('select[name="personId"]').selectOption({ label: `${personName} Ficticio` });
   await team.getByRole("button", { name: "Agregar al equipo" }).click();
   await expect(page.getByRole("status")).toContainText("Directorio actualizado");
@@ -308,7 +335,7 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   const blocks = ["Primer rol ficticio", "Segundo rol ficticio"].map(title => ({
     ...emptyBlock(title), responsibles: [{ assignmentId: null, personId: person.data!.id, teamId: null, roleId: null }],
   }));
-  const metadata = { title: `Confirmaciones ${info.project.name}`, date: "2026-11-20", startLocalTime: "10:00", timezone: "America/Argentina/Buenos_Aires", meetingTypeId: null, seriesId: null };
+  const metadata = { title: `Confirmaciones ${info.project.name}-${person.data!.id}`, date: "2026-11-20", startLocalTime: "10:00", timezone: "America/Argentina/Buenos_Aires", meetingTypeId: null, seriesId: null };
   const created = await client.rpc("create_editor_meeting", { p_org: orgId, p_metadata: metadata, p_template: null });
   expect(created.error).toBeNull();
   const meeting = snapshotSchema.parse(created.data);
@@ -592,6 +619,11 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
           tab.locator("summary", { hasText: "Agregar puestos requeridos" }),
         ).toHaveCount(0);
       }
+      await tab.goto("/personas?view=invitaciones");
+      await expect(tab.getByRole("heading", { name: "Personas y equipos", exact: true })).toBeVisible();
+      await expect(tab.getByRole("navigation", { name: "Secciones del directorio" }).getByRole("link", { name: "Invitaciones y accesos", exact: true })).toHaveCount(0);
+      await expect(tab.locator(".directory").getByText(/Cuenta aprobada|Cuenta pendiente|Sin cuenta vinculada/)).toHaveCount(0);
+      await expect(tab.getByRole("link", { name: "Gestionar invitaciones y accesos", exact: true })).toHaveCount(0);
     } finally {
       await context.close();
     }

@@ -2,7 +2,7 @@
 
 > Documento vivo de una página. Actualizarlo en cada cambio de estado. Los `SPRINT-*.md`, `EMAIL.md` y `SETUP.md` conservan el historial y la evidencia detallada.
 
-**Última actualización:** 17/10/2026 · rama `codex/sprint-2-editor` · Production **deshabilitada** · Preview protegida en Vercel · Supabase independiente `ivmhgizuofxdvvvzdxnl` (33 migraciones; sin seed general, con dataset DEMO autorizado).
+**Última actualización:** 18/10/2026 · rama `codex/sprint-2-editor` · Production **deshabilitada** · Preview protegida en Vercel · Supabase independiente `ivmhgizuofxdvvvzdxnl` (33 migraciones; sin seed general, con dataset DEMO autorizado).
 
 ## Qué funciona (verificado en local/CI/Preview)
 
@@ -83,3 +83,10 @@ Carga terminada en Preview: **3 reuniones nuevas en borrador (12/8/4 bloques; 12
 A pedido del propietario, solo dos ajustes: controles de minutos/flechas más compactos y sin superposición, y «Opciones avanzadas» como última sección del detalle (incluido después de las paralelas). Causa reproducida: handle de mínimo 44 px dentro de una columna de 36 px invadía el horario. Columna corregida a 44 px, separación explícita, marco visual de flechas/handle de 34 px conservando área interactiva de 44 px; minutos de 60 px con unidad alineada. Sin cambios de datos, permisos ni lógica de persistencia.
 
 Verificación local: lint/typecheck/build y 245 tests aprobados; E2E base Chrome **39 aprobadas** (9 combinaciones móviles de specs desktop no aplican; regresiones móviles existentes aprobadas). Regresión nueva reproduce el solapamiento original y verifica separación a 1100/1280/1450/1600 px, título largo, última sección y enlace «Ir a avanzado». Capturas claro/oscuro revisadas. Suite autenticada local: **24/24 aprobadas**, incluidas persistencia/rollback, Storage, permisos y vivo desktop/mobile. Preview fuente `6f2788e` **Ready**, `dpl_CpZAmyQnVJRi7SVm5fJVBpZScWBF`, `gru1`; Chrome remoto confirmó ancho de minutos 60 px, handle 44 px y Avanzado como última sección, sin guardar cambios de datos. CI remota 39064796085 en curso al registrar este checkpoint (no se declara verde). Production sin cambios.
+
+
+## Personas y equipos — 18/10/2026
+
+Mejora autorizada implementada localmente: pestañas Personas/Equipos/Invitaciones y accesos (solo admin), lista compacta con etiquetas, búsqueda sin acentos/filtros/orden, detalle de equipo con formularios existentes y resumen de datos visibles. Cuenta/estado solo consultado después del check administrativo, sin exponer correos ni identidades Auth. [Alcance y límites](DIRECTORIO-EQUIPOS.md). Sin cambios de datos remotos, permisos ni migraciones.
+
+Checkpoint: lint/tipos/build y **247 tests / 21 suites** aprobados; E2E base **39 aprobadas / 9 combinaciones desktop no aplicables en móvil**. Suite autenticada, revisión visual y entrega Preview en verificación. No cierra gates de Production.

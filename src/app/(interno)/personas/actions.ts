@@ -12,14 +12,22 @@ const kindSchema = z.enum(["people", "teams", "roles"]);
 function fail(code: string): never {
   redirect(`/personas?error=${code}`);
 }
-function done(): never {
+function done(
+  view: "personas" | "equipos" = "personas",
+  teamId: string | null = null,
+): never {
   revalidatePath("/personas");
   revalidatePath("/cronograma");
   revalidatePath("/administracion");
-  redirect("/personas?ok=1");
+  redirect(
+    `/personas?ok=1${view === "equipos" ? `&view=equipos${teamId ? `&team=${teamId}` : ""}` : ""}`,
+  );
 }
 
-async function context(permission: "assign" | "edit_roles", teamId: string | null = null) {
+async function context(
+  permission: "assign" | "edit_roles",
+  teamId: string | null = null,
+) {
   const a = await requireAccess();
   if (a.state !== "approved") fail("acceso");
   const { data, error } = await a.client.rpc("has_permission", {
@@ -42,43 +50,81 @@ export async function saveDirectoryItem(form: FormData) {
   } catch {
     fail("datos");
   }
-  const teamId = "team_id" in values && typeof values.team_id === "string" ? values.team_id : null;
-  const a = await context(kind.data === "people" ? "assign" : "edit_roles", teamId);
+  const teamId =
+    "team_id" in values && typeof values.team_id === "string"
+      ? values.team_id
+      : null;
+  const a = await context(
+    kind.data === "people" ? "assign" : "edit_roles",
+    teamId,
+  );
   const target: Kind = kind.data;
   if (id?.success) {
-    const { data, error } = await a.client.from(target)
-      .update(values).eq("org_id", a.orgId).eq("id", id.data)
-      .select("id").maybeSingle();
+    const { data, error } = await a.client
+      .from(target)
+      .update(values)
+      .eq("org_id", a.orgId)
+      .eq("id", id.data)
+      .select("id")
+      .maybeSingle();
     if (error || !data) fail("guardar");
   } else {
-    const { error } = await a.client.from(target).insert({ ...values, org_id: a.orgId });
+    const { error } = await a.client
+      .from(target)
+      .insert({ ...values, org_id: a.orgId });
     if (error) fail("guardar");
   }
-  done();
+  done(
+    target === "people" ? "personas" : "equipos",
+    target === "roles"
+      ? teamId
+      : target === "teams" && id?.success
+        ? id.data
+        : null,
+  );
 }
 
 export async function deleteDirectoryItem(form: FormData) {
   const kind = kindSchema.safeParse(form.get("kind"));
   const id = z.uuid().safeParse(form.get("id"));
   const teamId = form.get("teamId") || null;
-  if (!kind.success || !id.success || (teamId && !z.uuid().safeParse(teamId).success)) fail("datos");
-  const a = await context(kind.data === "people" ? "assign" : "edit_roles", kind.data === "roles" ? String(teamId || "") || null : null);
-  const { data, error } = await a.client.from(kind.data)
-    .delete().eq("org_id", a.orgId).eq("id", id.data)
-    .select("id").maybeSingle();
+  if (
+    !kind.success ||
+    !id.success ||
+    (teamId && !z.uuid().safeParse(teamId).success)
+  )
+    fail("datos");
+  const a = await context(
+    kind.data === "people" ? "assign" : "edit_roles",
+    kind.data === "roles" ? String(teamId || "") || null : null,
+  );
+  const { data, error } = await a.client
+    .from(kind.data)
+    .delete()
+    .eq("org_id", a.orgId)
+    .eq("id", id.data)
+    .select("id")
+    .maybeSingle();
   if (error || !data) fail("uso");
-  done();
+  done(
+    kind.data === "people" ? "personas" : "equipos",
+    kind.data === "roles" ? String(teamId || "") || null : null,
+  );
 }
 
 export async function addTeamMember(form: FormData) {
-  const values = teamMemberInput.safeParse({ team_id: form.get("teamId"), person_id: form.get("personId") });
+  const values = teamMemberInput.safeParse({
+    team_id: form.get("teamId"),
+    person_id: form.get("personId"),
+  });
   if (!values.success) fail("datos");
   const a = await context("assign", values.data.team_id);
   const { error } = await a.client.from("team_memberships").insert({
-    ...values.data, org_id: a.orgId,
+    ...values.data,
+    org_id: a.orgId,
   });
   if (error) fail("guardar");
-  done();
+  done("equipos", values.data.team_id);
 }
 
 export async function removeTeamMember(form: FormData) {
@@ -86,9 +132,14 @@ export async function removeTeamMember(form: FormData) {
   const teamId = z.uuid().safeParse(form.get("teamId"));
   if (!id.success || !teamId.success) fail("datos");
   const a = await context("assign", teamId.data);
-  const { data, error } = await a.client.from("team_memberships")
-    .delete().eq("org_id", a.orgId).eq("team_id", teamId.data).eq("id", id.data)
-    .select("id").maybeSingle();
+  const { data, error } = await a.client
+    .from("team_memberships")
+    .delete()
+    .eq("org_id", a.orgId)
+    .eq("team_id", teamId.data)
+    .eq("id", id.data)
+    .select("id")
+    .maybeSingle();
   if (error || !data) fail("guardar");
-  done();
+  done("equipos", teamId.data);
 }
