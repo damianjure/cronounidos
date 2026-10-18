@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Crono Unidos · Guía visual y wireframes</title>
+    <link rel="stylesheet" href="guide.css" />
+    <script src="guide.js" defer></script>
+  </head>
+  <body>
+    <a href="#contenido" class="skip">Saltar al contenido</a>
+    <header class="guidebar">
+      <a class="guidebrand" href="?section=guia"
+        >Crono Unidos <span>Estudio visual · v1</span></a
+      >
+      <nav aria-label="Secciones de la propuesta">
+        <button data-section="guia">Guía visual</button
+        ><button data-section="cronograma">Cronograma</button
+        ><button data-section="equipos">Equipos</button
+        ><button data-section="calendario">Calendario</button
+        ><button data-section="flujo">Flujo de uso</button>
+      </nav>
+      <div class="guidecontrols">
+        <button id="device" aria-label="Cambiar entre desktop y mobile"></button
+        ><button id="theme" aria-label="Cambiar tema"></button>
+      </div>
+    </header>
+    <div class="proposal">
+      <span>Propuesta para revisar · no implementada en la app</span
+      ><span>Datos ficticios · sin conexión a Supabase</span>
+    </div>
+    <main id="contenido"></main>
+    <p id="announce" class="sr" aria-live="polite"></p>
+    <dialog id="detail" aria-labelledby="dialog-title">
+      <div id="dialog-body"></div>
+    </dialog>
+  </body>
+</html>

@@ -23,6 +23,12 @@ Sección 0 del archivo adjunto ejecutada con autorización para **instalar, no i
 
 Verificación local posterior: lint/tipos/build y **256 tests / 24 suites** verdes; Chrome base **46 aprobadas / 10 combinaciones no aplicables**. Autenticadas **27 aprobadas / 1 combinación no aplicable**; total **73 E2E Chrome**. Generador: 26 tests propios aprobados. Runtime audit 0; auditoría completa mantiene 5 entradas high de una cadena preexistente de herramientas de desarrollo (braces); reparación compatible pendiente. **Bootstrap original no 100% completo:** la skill `nextjs-pwa` no pudo instalarse porque su repositorio no está accesible. Ninguna biblioteca nueva está activada en la app y no se cierran gates de Production. Cambios guardados en commits locales, sin push ni despliegue de este bootstrap.
 
+## Guía visual y wireframes — propuesta del 18/10/2026
+
+Creado un estudio independiente para revisar **cronograma, equipos y calendario en desktop/mobile**, con colores, Source Sans 3 propuesta, tamaños/interlineado, movimiento, claro/oscuro y flujo de usabilidad. [Guía y límites](GUIA-VISUAL.md); prototipo en `docs/design/visual-guide-v1/`. Es una propuesta, no aprobación ni UI implementada en la app.
+
+QA en navegador integrado: 12 capturas principales (seis vistas × ambos temas), recorridos locales de consulta/detalle/equipo, búsqueda, calendario y borrador simulado; sin errores de consola observados. Comprobación de ancho/targets en 1280/375 px y 14 pares de contraste aprobados. Sintaxis y lint verdes. Sin nuevas pruebas funcionales de la app, publicación, migraciones, cambios de permisos, despliegue ni cierre de gates de Production. Pendiente revisar y aprobar la dirección antes de implementar.
+
 ## Gates antes de Production
 
 1. **Brevo:** ~~bloqueo de IP~~ resuelto y envío aceptado en Preview (17/10). Recepción comprobada en Gmail/Promociones (Message-ID coincide con el outbox). Faltan variables de Production y confirmar bandeja/alias de respuestas (ver `EMAIL.md`).
