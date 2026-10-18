@@ -2,7 +2,7 @@
 
 ## Autorización y estado
 
-El propietario autorizó comenzar la implementación después de revisar alternativas escritas y wireframes en el chat. Este documento conserva las elecciones aprobadas para no depender del contexto de una sesión. **Es un acuerdo de diseño, no evidencia de código implementado ni de pruebas aprobadas.** Production y los gates de STATUS permanecen sin cambios.
+El propietario autorizó comenzar la implementación después de revisar alternativas escritas y wireframes en el chat. Este documento conserva las elecciones aprobadas para no depender del contexto de una sesión. **El acuerdo se conserva como referencia; la implementación y la evidencia verificadas están al final del documento.** Production y los gates de STATUS permanecen sin cambios.
 
 ## 1. Consultar antes de editar — mobile y desktop
 
@@ -105,3 +105,10 @@ Tercera autenticada: 26 aprobadas / 1 fallida / 1 no aplicable. Esta vez el rol 
 Fuente `dacaf34` (consulta en `ec0ce05`): lint/typecheck/build y **251 tests / 23 suites** aprobados; Chrome base **46/46** y autenticados **27/27**, incluyendo el retorno a Roles después de crear un rol, alta múltiple, consulta como admin/lector sin notas, separación publicado/borrador, regresiones de cola/rollback, Storage, confirmaciones, vivo y feedback. Las 10 combinaciones base y 1 autenticada marcadas no aplicables son recorridos específicos del otro formato; no se retiró ninguna regresión anterior. Cuarta suite completa, ahora verde, sin retries locales. Los intentos fallidos anteriores se conservan como evidencia.
 
 Logs finales: `/tmp/crono-mobile-verified-check.log`, `/tmp/crono-mobile-verified-base.log`, `/tmp/crono-mobile-auth-verified.log`; capturas/reportes en `/tmp/crono-mobile-verified-base-results/` y `/tmp/crono-mobile-auth-verified-results/`. El primer intento del build del retorno a Roles falló por el literal TypeScript y se corrigió antes de esta pasada. No hay nuevas migraciones ni configuración de entorno requerida para estas pantallas. CI/Preview se verifican por separado después del push; no sustituir los gates de Production de STATUS por estos resultados locales.
+
+
+### Entrega en GitHub y Preview verificada
+
+Commits funcionales `ec0ce05` y `dacaf34`, documentación `c97f7cd`, pusheados a `codex/sprint-2-editor`. **CI 39126610701: success** en `foundation` y `authenticated-local`, incluyendo las 251 pruebas y 73 E2E; sin relajar escenarios para resolver los fallos anteriores. Persisten avisos de infraestructura de actions v4/Node 20 forzado a 24 y próxima migración de ubuntu-latest, no fallos del producto.
+
+Preview **Ready**, deployment `dpl_38f1eNRFhk9AnzXMcs5j3pHgCyxC`, fuente `c97f7cd`, funciones `gru1`; alias estable de rama. HTTP remoto con autenticación de Vercel CLI y sin sesión de aplicación: manifest 200, `/demo/cronograma` 200, consulta de la reunión DEMO sin sesión 307. No se escribió contenido remoto ni se usó una sesión administrativa para simular una prueba multirol. Capturas/axe son locales/CI, no una revisión de la Preview autenticada. Sin cambios de secretos, DNS, SMTP, migraciones ni activación de Production. La documentación posterior no modifica el código probado.

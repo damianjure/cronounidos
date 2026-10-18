@@ -42,3 +42,6 @@ Evidencia local: `/tmp/crono-directory-delivery-check.log`, `/tmp/crono-director
 ## Adaptación mobile — 18/10/2026
 
 Implementada después de la aprobación de wireframes: Equipos primero, detalle con pestañas Integrantes/Roles, alta múltiple a pantalla completa y ficha de persona antes de editar. Conserva el directorio desktop y su alta individual. Retornos de formularios explícitos (`view=personas`, `section=roles`) evitan perder la vista/pestaña al guardar. Lote único bajo RLS con 1–100 UUIDs distintos y personas activas/visibles; no hay altas Auth ni correos. Fuente `dacaf34`, lint/tipos/build/251 tests y 73 E2E Chrome locales aprobados. [Evidencia y límites](MOBILE-UX.md); QA física/remota y Production no se dan por cerrados.
+
+
+CI de la adaptación: **39126610701 / `c97f7cd` success** en ambos jobs. Preview fuente `c97f7cd` Ready (`dpl_38f1eNRFhk9AnzXMcs5j3pHgCyxC`, `gru1`). Capturas y operaciones de directorio verificadas en local/CI, no mutaciones de personas o equipos remotos. Documentación posterior sin cambios de código.
