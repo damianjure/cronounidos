@@ -144,3 +144,21 @@ QA del estudio en el navegador integrado:
 Pruebas completas anteriores de la app siguen siendo evidencia anterior, no un test automático de este nuevo diseño. Fuente y tokens de la propuesta no se aplicaron a la aplicación.
 
 **Antes de implementar:** aprobar familia tipográfica, densidad y jerarquía; decidir qué mejoras se aplican sobre las piezas actuales y cuáles justifican integración de bibliotecas; verificar tablet, zoom, teclado y lectores, Android/iPhone físicos y regresiones existentes. No prometer preparación para Production por contar con un wireframe.
+
+## 9. Continuidad de pantallas — 18/10/2026
+
+A pedido del propietario, el estudio ahora incluye **13 pantallas adicionales**, en desktop y mobile: Inicio, Confirmaciones, Matriz de cobertura, En vivo, Mi feedback, Administración, Configuración, Acceso/Google, Biblioteca de canciones, Recursos, Crear reunión, Tipos y plantillas, Puestos/reemplazos. Se eligen en **Más pantallas del estudio**; mantienen los tokens y los límites de privacidad del PRD.
+
+- Inicio prioriza consulta y pendientes; editar no es el acceso por defecto.
+- Matriz: tabla de tres reuniones en escritorio; selección de una reunión y lista de roles en mobile. En el ejemplo mobile solo está desarrollado el domingo 25. La función real ya existe; el estudio no la construye otra vez.
+- Confirmaciones y reemplazos distinguen respuesta propia, coordinación autorizada e historial conservado.
+- En vivo separa reloj real/plan/ETA y muestra restricción offline; el cronómetro es estático ilustrativo.
+- Feedback diferencia respuesta propia y panel administrativo: se muestran juntos solo para explicar ambos estados, no como permiso de lectura para integrantes.
+- Acceso contempla Google sin omitir aprobación. Se presenta dentro del marco del estudio para mantener navegación; no es una sesión autenticada ni una pantalla de acceso real.
+- Bibliotecas y recursos separan referencias externas, permisos del proveedor y archivos privados. No prometen importar contenido ni conexiones de cuentas.
+
+**Evidencia nueva:** `screenshots/continuidad/qa.json` registra 52 combinaciones: las 13 vistas en desktop/mobile claro (1440/390 px) y oscuro compacto (1280/375 px), sin overflow horizontal en esos recorridos. 26 capturas claras y 6 oscuras de matriz/acceso/bibliotecas. Láminas comparadas y dos resúmenes en `boards/continuidad-*`. Las láminas claras de las 13 vistas se revisaron visualmente; consola sin errores/advertencias capturados en el recorrido final. No equivale a auditoría WCAG, QA física ni visual completa de todos los estados oscuros.
+
+Las acciones nuevas de guardar/confirmar/Google/subida/permisos son **ilustrativas** y abren el aviso del estudio; inputs y búsquedas de esas pantallas no persisten ni prueban la funcionalidad de la app. La navegación entre pantallas sí funciona. No se aprueban ni conceden permisos desde este prototipo.
+
+Ver [lista de cierre a producción](PRODUCCION-CHECKLIST.md), [Google](GOOGLE-AUTH.md) y [recursos/canciones](RECURSOS-Y-CANCIONES.md) para distinguir propuesta de implementación y configuración pendiente.

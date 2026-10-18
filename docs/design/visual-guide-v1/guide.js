@@ -6,6 +6,21 @@ const names = {
   equipos: "Personas y equipos",
   calendario: "Calendario",
 };
+Object.assign(names, {
+  inicio: "Inicio",
+  confirmaciones: "Confirmaciones",
+  cobertura: "Matriz de cobertura",
+  vivo: "Modo en vivo",
+  feedback: "Mi feedback",
+  administracion: "Administración",
+  ajustes: "Configuración",
+  acceso: "Acceso y Google",
+  bibliotecas: "Canciones",
+  recursos: "Recursos",
+  nueva: "Crear reunión",
+  plantillas: "Tipos y plantillas",
+  puestos: "Puestos y reemplazos",
+});
 let section = params.get("section") || "guia";
 let mobile =
   params.get("device") === "mobile" ||
@@ -191,7 +206,7 @@ const navigate = (key, label, i, active) =>
 const time = (minutes) =>
   `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 function shell(content) {
-  return `<div class="app"><aside class="sidebar"><a class="brand" href="?section=guia">${icon("Clock3")}<span>Crono Unidos<small>Unidos para Servir</small></span></a><nav class="sidenav" aria-label="Navegación de la app">${navigate("flujo", "Inicio", "Home", false)}${navigate("cronograma", "Cronograma", "LayoutList", section === "cronograma")}${navigate("calendario", "Calendario", "CalendarDays", section === "calendario")}${navigate("equipos", "Personas y equipos", "Users", section === "equipos")}<a href="?section=flujo#confirmaciones">${icon("ShieldCheck")}Confirmaciones</a><a href="?section=flujo#feedback">${icon("MessageSquare")}Mi feedback</a><a href="?section=guia">${icon("Settings")}Configuración</a></nav><div class="sidebarfooter">Un mismo plan.<br>Cada equipo en su lugar.</div></aside><div class="workspace"><header class="appbar"><span class="desktoplabel muted">Unidos para Servir <span aria-hidden="true">/</span> ${names[section]}</span><span class="mobilebrand">${icon("Clock3")}Crono Unidos</span><div class="account"><span class="name muted">Coordinación · ejemplo</span>${avatar("Clara Romero")}</div></header><div class="page">${content}</div></div><nav class="bottomnav" aria-label="Navegación móvil">${navigate("flujo", "Inicio", "Home", false)}${navigate("cronograma", "Cronograma", "LayoutList", section === "cronograma")}${navigate("calendario", "Calendario", "CalendarDays", section === "calendario")}${navigate("equipos", "Más", "MoreHorizontal", section === "equipos")}</nav></div>`;
+  return `<div class="app"><aside class="sidebar"><a class="brand" href="?section=guia">${icon("Clock3")}<span>Crono Unidos<small>Unidos para Servir</small></span></a><nav class="sidenav" aria-label="Navegación de la app">${navigate("inicio", "Inicio", "Home", section === "inicio")}${navigate("cronograma", "Cronograma", "LayoutList", section === "cronograma")}${navigate("calendario", "Calendario", "CalendarDays", section === "calendario")}${navigate("equipos", "Personas y equipos", "Users", section === "equipos")}<a href="?section=confirmaciones">${icon("ShieldCheck")}Confirmaciones</a><a href="?section=feedback">${icon("MessageSquare")}Mi feedback</a><a href="?section=ajustes">${icon("Settings")}Configuración</a></nav><div class="sidebarfooter">Un mismo plan.<br>Cada equipo en su lugar.</div></aside><div class="workspace"><header class="appbar"><span class="desktoplabel muted">Unidos para Servir <span aria-hidden="true">/</span> ${names[section]}</span><span class="mobilebrand">${icon("Clock3")}Crono Unidos</span><div class="account"><span class="name muted">Coordinación · ejemplo</span>${avatar("Clara Romero")}</div></header><div class="page">${content}</div></div><nav class="bottomnav" aria-label="Navegación móvil">${navigate("inicio", "Inicio", "Home", section === "inicio")}${navigate("cronograma", "Cronograma", "LayoutList", section === "cronograma")}${navigate("calendario", "Calendario", "CalendarDays", section === "calendario")}${navigate("equipos", "Más", "MoreHorizontal", section === "equipos")}</nav></div>`;
 }
 function blockDetail(b) {
   return `<div class="eyebrow">Actividad · ${b.duration} minutos</div><h3>${b.title}</h3><div class="detailpair"><div class="label">Responsable</div><div class="row">${avatar(b.person)}<strong>${b.person}</strong></div></div><div class="detailpair"><div class="label">Equipo designado en esta actividad</div>${btn(teams[b.team].name, `assigned:${b.team}`, "Users", "ghost")}</div>${b.songs ? `<div class="detailpair"><div class="label">Canciones · ${b.songs.length}</div><ol class="songs">${b.songs.map((s, i) => `<li><span class="songnum">${String(i + 1).padStart(2, "0")}</span>${s}</li>`).join("")}</ol></div>` : ""}${b.note ? `<div class="detailpair"><div class="label">Nota de coordinación · ejemplo privado</div><p class="note">${b.note}</p></div>` : ""}${b.icon === "Video" ? btn("Ver recurso de ejemplo", "resource", "ExternalLink", "ghost") : ""}`;
@@ -383,8 +398,9 @@ function render() {
       : theme;
   document.body.classList.toggle("mock-mobile", mobile);
   document.body.classList.toggle("capture", params.get("capture") === "1");
-  $("#contenido").innerHTML =
-    section === "guia"
+  $("#contenido").innerHTML = window.CronoExtraViews?.[section]
+    ? window.CronoExtraViews[section]()
+    : section === "guia"
       ? guide()
       : section === "flujo"
         ? flow()
@@ -403,6 +419,7 @@ function render() {
   $("#theme").innerHTML =
     icon(theme === "dark" ? "Moon" : theme === "system" ? "Monitor" : "Sun") +
     (theme === "dark" ? "Oscuro" : theme === "system" ? "Sistema" : "Claro");
+  $("#more-screen").value = window.CronoExtraViews?.[section] ? section : "";
   syncUrl();
 }
 function go(s) {
@@ -738,3 +755,7 @@ document.addEventListener("keydown", (e) => {
     ?.focus();
 });
 render();
+
+document.querySelector("#more-screen").addEventListener("change", (e) => {
+  if (e.target.value) go(e.target.value);
+});

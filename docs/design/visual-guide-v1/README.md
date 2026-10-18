@@ -43,3 +43,9 @@ Los componentes reales shadcn, React, Schedule-X y Serwist instalados en la app 
 `contrast.json`: 14 pares medidos. `qa-viewports.json`: desbordamiento horizontal y controles principales visibles en 1280 y 375 px. `screenshots/`: seis vistas × claro/oscuro, guía completa, flujo y detalles. `boards/`: láminas para revisión.
 
 Documentación completa y límites: `docs/GUIA-VISUAL.md` en el repositorio. Las imágenes no sustituyen las pruebas de accesibilidad, rendimiento o PWA de una implementación real.
+
+## Continuidad — 18/10/2026
+
+**Más pantallas del estudio** agrega Inicio / Confirmaciones / Matriz / En vivo / Feedback / Administración / Configuración / Acceso Google / Canciones / Recursos / Crear reunión / Plantillas / Puestos. Sus claves son `inicio|confirmaciones|cobertura|vivo|feedback|administracion|ajustes|acceso|bibliotecas|recursos|nueva|plantillas|puestos`, combinables con formato y tema en la URL. Las acciones de esas 13 vistas son ilustrativas, no persisten ni autentican. Formularios y búsquedas nuevas no tienen integración; la navegación sí.
+
+`extra.js` conserva estas propuestas separadas del prototipo original. `screenshots/continuidad/qa.json`: 52 combinaciones sin overflow en los anchos registrados; capturas y láminas `boards/continuidad-*`. Las imágenes no muestran la app desplegada.

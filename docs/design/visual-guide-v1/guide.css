@@ -1555,3 +1555,147 @@ dialog[open] {
   align-items: center;
   min-height: 44px;
 }
+.extraheading {
+  margin: 28px 0 20px;
+}
+.metric {
+  display: block;
+  font-size: 28px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.extra3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.extra3 .padded {
+  padding: 16px;
+}
+.livetime {
+  font-size: 80px;
+  font-weight: 600;
+  letter-spacing: -2px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.matrixtable {
+  width: 100%;
+  border-collapse: collapse;
+}
+.matrixtable th,
+.matrixtable td {
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  padding: 20px 16px;
+}
+.matrixtable th small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+  margin-top: 4px;
+}
+.matrixtable caption {
+  padding: 16px;
+  text-align: left;
+  color: var(--muted);
+  font-size: 14px;
+}
+.matrixmobile {
+  display: none;
+}
+.feedbackoptions {
+  margin: 24px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.feedbackoptions label {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.feedbackoptions input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+}
+.authwire {
+  max-width: 640px;
+  margin: auto;
+}
+.authwire > .btn {
+  margin-top: 20px;
+}
+.field select {
+  display: block;
+  min-height: 44px;
+  width: 100%;
+  margin-top: 8px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  padding: 10px;
+}
+.studyselect {
+  max-width: 210px;
+  min-height: 44px;
+  border: 1px solid var(--control);
+  color: var(--text);
+  background: var(--panel);
+  padding: 8px;
+  border-radius: 8px;
+}
+.mock-mobile .matrixdesktop {
+  display: none;
+}
+.mock-mobile .matrixmobile {
+  display: block;
+}
+.mock-mobile .guidecols {
+  grid-template-columns: 1fr;
+}
+.mock-mobile .extra3 {
+  grid-template-columns: 1fr;
+}
+.mock-mobile .extra3 .panel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+.mock-mobile .extra3 .metric {
+  font-size: 22px;
+}
+.mock-mobile .member {
+  flex-wrap: wrap;
+}
+.mock-mobile .member > .grow {
+  flex-basis: 55%;
+}
+.mock-mobile .livetime {
+  font-size: 64px;
+}
+@media (max-width: 700px) {
+  .studyselect {
+    max-width: 100%;
+    width: 100%;
+  }
+  .extra3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.mock-mobile .field-grid {
+  grid-template-columns: 1fr;
+}

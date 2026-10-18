@@ -6,6 +6,7 @@
     <meta name="color-scheme" content="light dark" />
     <title>Crono Unidos · Guía visual y wireframes</title>
     <link rel="stylesheet" href="guide.css" />
+    <script src="extra.js" defer></script>
     <script src="guide.js" defer></script>
   </head>
   <body>
@@ -21,6 +22,25 @@
         ><button data-section="calendario">Calendario</button
         ><button data-section="flujo">Flujo de uso</button>
       </nav>
+      <label
+        ><span class="sr">Más pantallas del estudio</span
+        ><select class="studyselect" id="more-screen">
+          <option value="">Más pantallas…</option>
+          <option value="inicio">Inicio</option>
+          <option value="confirmaciones">Confirmaciones</option>
+          <option value="cobertura">Matriz de cobertura</option>
+          <option value="vivo">Modo en vivo</option>
+          <option value="feedback">Mi feedback</option>
+          <option value="administracion">Administración</option>
+          <option value="ajustes">Configuración</option>
+          <option value="acceso">Acceso y Google</option>
+          <option value="bibliotecas">Canciones</option>
+          <option value="recursos">Recursos</option>
+          <option value="nueva">Crear reunión</option>
+          <option value="plantillas">Tipos y plantillas</option>
+          <option value="puestos">Puestos y reemplazos</option>
+        </select></label
+      >
       <div class="guidecontrols">
         <button id="device" aria-label="Cambiar entre desktop y mobile"></button
         ><button id="theme" aria-label="Cambiar tema"></button>
