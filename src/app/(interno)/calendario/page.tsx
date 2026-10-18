@@ -26,9 +26,7 @@ function MeetingLink({
     <Link
       className="calendar-meeting"
       aria-label={`${meeting.title} · ${meeting.typeName ?? "Sin tipo"} · ${state.label}${meeting.draft ? " · Borrador" : ""}`}
-      href={
-        meeting.draft ? `/cronograma/${meeting.id}` : `/reuniones/${meeting.id}`
-      }
+      href={`/cronograma/${meeting.id}/ver`}
     >
       <span
         aria-hidden="true"

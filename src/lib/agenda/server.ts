@@ -1,0 +1,297 @@
+import "server-only";
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import { requireAccess } from "@/lib/auth";
+import {
+  consultationRevision,
+  resourceHref,
+  type Agenda,
+  type AgendaBlock,
+  type AgendaPerson,
+} from "./model";
+import { safeUrl } from "@/lib/editor/model";
+const person = z.object({
+  id: z.string(),
+  first_name: z.string(),
+  last_name: z.string(),
+});
+const team = z.object({ id: z.string(), name: z.string() });
+const title = z.object({ id: z.string(), title: z.string() });
+const one = <T extends z.ZodType>(schema: T) =>
+  z.preprocess(
+    (v) => (Array.isArray(v) ? (v[0] ?? null) : v),
+    schema.nullable(),
+  );
+const blockRows = z.array(
+  z.object({
+    id: z.string(),
+    client_key: z.string(),
+    name: z.string(),
+    duration_seconds: z.number(),
+    teams: one(team),
+    field_schema_snapshot: z.array(
+      z.object({ key: z.string(), label: z.string(), type: z.string() }),
+    ),
+    block_details: one(
+      z.object({
+        notes: z.string().nullable(),
+        custom_fields_json: z.record(z.string(), z.unknown()),
+      }),
+    ),
+    block_songs: z.array(
+      z.object({
+        sort_order: z.number(),
+        songs: one(title.extend({ artist: z.string().nullable() })),
+      }),
+    ),
+    block_announcements: z.array(
+      z.object({
+        sort_order: z.number(),
+        announcements: one(
+          title.extend({ description: z.string().nullable() }),
+        ),
+      }),
+    ),
+    block_messages: z.array(
+      z.object({ sort_order: z.number(), messages: one(title) }),
+    ),
+    resource_links: z.array(
+      z.object({
+        resources: one(
+          title.extend({
+            url: z.string().nullable(),
+            storage_path: z.string().nullable(),
+          }),
+        ),
+      }),
+    ),
+    block_assignment_links: z.array(
+      z.object({
+        assignments: one(
+          z.object({
+            people: one(person),
+            teams: one(team),
+            roles: one(z.object({ name: z.string() })),
+          }),
+        ),
+      }),
+    ),
+    block_subactivities: z.array(
+      z.object({
+        id: z.string(),
+        title: z.string(),
+        offset_seconds: z.number(),
+        duration_seconds: z.number(),
+        notes: z.string().nullable(),
+        people: one(person),
+      }),
+    ),
+  }),
+);
+export async function loadAgenda(id: string): Promise<Agenda> {
+  const a = await requireAccess();
+  if (a.state !== "approved") notFound();
+  const [meeting, edit] = await Promise.all([
+    a.client
+      .from("meetings")
+      .select("id,title,status,published_revision_id,draft_revision_id")
+      .eq("org_id", a.orgId)
+      .eq("id", id)
+      .maybeSingle(),
+    a.client.rpc("can_edit_meetings", { p_org: a.orgId }),
+  ]);
+  if (meeting.error || edit.error)
+    throw new Error("No se pudo consultar la reunión.");
+  if (!meeting.data) notFound();
+  const m = meeting.data;
+  const revisionId = consultationRevision(m);
+  if (!revisionId) notFound();
+  // Both calls use the user's SSR client. RLS filters every nested relation, not
+  // merely the page. Do not replace this projection with an editor/admin RPC.
+  const [revision, blocks] = await Promise.all([
+    a.client
+      .from("meeting_revisions")
+      .select("id,title,scheduled_start,timezone,local_date")
+      .eq("org_id", a.orgId)
+      .eq("meeting_id", id)
+      .eq("id", revisionId)
+      .maybeSingle(),
+    a.client
+      .from("meeting_blocks")
+      .select(
+        `id,client_key,name,duration_seconds,field_schema_snapshot,
+      teams(id,name),block_details(notes,custom_fields_json),
+      block_songs(sort_order,songs(id,title,artist)),
+      block_announcements(sort_order,announcements(id,title,description)),
+      block_messages(sort_order,messages(id,title)),
+      resource_links(resources(id,title,url,storage_path)),
+      block_assignment_links(assignments(people(id,first_name,last_name),teams(id,name),roles(name))),
+      block_subactivities(id,title,offset_seconds,duration_seconds,notes,people(id,first_name,last_name))
+    `,
+      )
+      .eq("org_id", a.orgId)
+      .eq("revision_id", revisionId)
+      .order("sort_order")
+      .limit(200),
+  ]);
+  if (revision.error || blocks.error)
+    throw new Error("No se pudo cargar el cronograma autorizado.");
+  if (!revision.data) notFound();
+  const r = revision.data;
+  const format = new Intl.DateTimeFormat("es-AR", {
+    timeZone: r.timezone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  let cursor = Date.parse(r.scheduled_start);
+  const projected: AgendaBlock[] = blockRows
+    .parse(blocks.data ?? [])
+    .map((b) => {
+      const start = format.format(new Date(cursor));
+      cursor += b.duration_seconds * 1000;
+      const assigned = b.block_assignment_links.flatMap((l) => {
+        const a = l.assignments;
+        return a?.people
+          ? [
+              {
+                person: {
+                  id: a.people.id,
+                  name: `${a.people.first_name} ${a.people.last_name}`,
+                  role: a.roles?.name ?? "Responsable",
+                } satisfies AgendaPerson,
+                team: a.teams,
+              },
+            ]
+          : [];
+      });
+      const teams = new Map(
+        assigned.flatMap((a) => (a.team ? [[a.team.id, a.team] as const] : [])),
+      );
+      if (b.teams) teams.set(b.teams.id, b.teams);
+      return {
+        id: b.client_key,
+        name: b.name,
+        start,
+        durationSeconds: b.duration_seconds,
+        people: assigned.map((a) => a.person),
+        teams: [...teams.values()].map((t) => ({
+          ...t,
+          people: assigned
+            .filter((a) => a.team?.id === t.id)
+            .map((a) => a.person),
+        })),
+        sections: [
+          {
+            title: "Notas",
+            items: b.block_details?.notes?.trim()
+              ? [
+                  {
+                    id: "notes",
+                    title: "Indicaciones de la actividad",
+                    text: b.block_details.notes,
+                  },
+                ]
+              : [],
+          },
+          {
+            title: "Canciones",
+            items: [...b.block_songs]
+              .sort((a, b) => a.sort_order - b.sort_order)
+              .flatMap(({ songs: s }) =>
+                s
+                  ? [{ id: s.id, title: s.title, text: s.artist ?? undefined }]
+                  : [],
+              ),
+          },
+          {
+            title: "Anuncios",
+            items: [...b.block_announcements]
+              .sort((a, b) => a.sort_order - b.sort_order)
+              .flatMap(({ announcements: s }) =>
+                s
+                  ? [
+                      {
+                        id: s.id,
+                        title: s.title,
+                        text: s.description ?? undefined,
+                      },
+                    ]
+                  : [],
+              ),
+          },
+          {
+            title: "Mensaje",
+            items: [...b.block_messages]
+              .sort((a, b) => a.sort_order - b.sort_order)
+              .flatMap(({ messages: s }) =>
+                s ? [{ id: s.id, title: s.title }] : [],
+              ),
+          },
+          {
+            title: "Recursos",
+            items: b.resource_links.flatMap(({ resources: s }) =>
+              s
+                ? [
+                    {
+                      id: s.id,
+                      title: s.title,
+                      href: resourceHref(s.id, s.url, !!s.storage_path),
+                    },
+                  ]
+                : [],
+            ),
+          },
+          {
+            title: "Actividades paralelas",
+            items: b.block_subactivities.map((s) => ({
+              id: s.id,
+              title: s.title,
+              text: `Desde +${s.offset_seconds / 60} min · ${s.duration_seconds / 60} min${s.people ? `\n${s.people.first_name} ${s.people.last_name}` : ""}${s.notes ? `\n${s.notes}` : ""}`,
+            })),
+          },
+          {
+            title: "Más información",
+            items: b.field_schema_snapshot.flatMap((f) => {
+              const value = b.block_details?.custom_fields_json[f.key];
+              return value !== undefined &&
+                value !== null &&
+                value !== "" &&
+                ["string", "number", "boolean"].includes(typeof value)
+                ? [
+                    {
+                      id: f.key,
+                      title: f.label,
+                      text:
+                        typeof value === "boolean"
+                          ? value
+                            ? "Sí"
+                            : "No"
+                          : String(value),
+                      href:
+                        f.type === "url" && safeUrl.safeParse(value).success
+                          ? String(value)
+                          : undefined,
+                    },
+                  ]
+                : [];
+            }),
+          },
+        ].filter((s) => s.items.length),
+      };
+    });
+  return {
+    meetingId: id,
+    title: r.title ?? m.title,
+    date: r.local_date ?? "",
+    status: m.status,
+    draft: !m.published_revision_id,
+    hasDraft: Boolean(
+      edit.data && m.published_revision_id && m.draft_revision_id,
+    ),
+    canEdit: Boolean(
+      edit.data && !["finished", "cancelled"].includes(m.status),
+    ),
+    blocks: projected,
+  };
+}

@@ -1,0 +1,171 @@
+import { z } from "zod";
+import {
+  safeUrl,
+  type Catalog,
+  type EditorSnapshot,
+  plannedTimes,
+} from "@/lib/editor/model";
+
+export type AgendaPerson = { id: string; name: string; role: string };
+export type AgendaSection = {
+  id: string;
+  title: string;
+  text?: string;
+  href?: string;
+};
+export type AgendaBlock = {
+  id: string;
+  name: string;
+  start: string;
+  durationSeconds: number;
+  people: AgendaPerson[];
+  teams: { id: string; name: string; people: AgendaPerson[] }[];
+  sections: { title: string; items: AgendaSection[] }[];
+};
+export type Agenda = {
+  meetingId: string;
+  title: string;
+  date: string;
+  status: string;
+  draft: boolean;
+  hasDraft: boolean;
+  canEdit: boolean;
+  blocks: AgendaBlock[];
+};
+export function consultationRevision(meeting: {
+  published_revision_id: string | null;
+  draft_revision_id: string | null;
+}) {
+  // Never prefer an editable draft to an existing published plan.
+  return meeting.published_revision_id ?? meeting.draft_revision_id;
+}
+export function resourceHref(id: string, url: string | null, hasFile: boolean) {
+  if (hasFile) return `/recursos/${z.uuid().parse(id)}`;
+  return safeUrl.safeParse(url).success ? url! : undefined;
+}
+export function editorAgenda(
+  snapshot: EditorSnapshot,
+  catalog: Catalog,
+): AgendaBlock[] {
+  const times = plannedTimes(snapshot.metadata, snapshot.blocks);
+  return snapshot.blocks.map((b, index) => {
+    const people = b.responsibles.flatMap((r) => {
+      const person = catalog.people.find((p) => p.id === r.personId);
+      return person
+        ? [
+            {
+              id: person.id,
+              name: person.name,
+              role:
+                catalog.roles.find((role) => role.id === r.roleId)?.name ??
+                "Responsable",
+            },
+          ]
+        : [];
+    });
+    const teamIds = new Set(
+      [b.teamId, ...b.responsibles.map((r) => r.teamId)].filter(
+        (id): id is string => !!id,
+      ),
+    );
+    return {
+      id: b.clientKey,
+      name: b.name,
+      start: times[index].label,
+      durationSeconds: b.durationSeconds,
+      people,
+      teams: [...teamIds].flatMap((id) => {
+        const team = catalog.teams.find((t) => t.id === id);
+        return team
+          ? [
+              {
+                id,
+                name: team.name,
+                people: people.filter((p) =>
+                  b.responsibles.some(
+                    (r) => r.personId === p.id && r.teamId === id,
+                  ),
+                ),
+              },
+            ]
+          : [];
+      }),
+      sections: [
+        {
+          title: "Notas",
+          items: b.notes.trim()
+            ? [
+                {
+                  id: "notes",
+                  title: "Indicaciones de la actividad",
+                  text: b.notes,
+                },
+              ]
+            : [],
+        },
+        ...(
+          [
+            ["Canciones", b.songIds, catalog.songs],
+            ["Mensaje", b.messageIds, catalog.messages],
+            ["Anuncios", b.announcementIds, catalog.announcements],
+          ] as const
+        ).map(([title, ids, items]) => ({
+          title,
+          items: ids.flatMap((id) => {
+            const item = items.find((i) => i.id === id);
+            return item
+              ? [{ id, title: item.name, text: item.description }]
+              : [];
+          }),
+        })),
+        {
+          title: "Recursos",
+          items: b.resourceIds.flatMap((id) => {
+            const item = catalog.resources.find((r) => r.id === id);
+            return item
+              ? [
+                  {
+                    id,
+                    title: item.name,
+                    href: resourceHref(id, item.url, !!item.storagePath),
+                  },
+                ]
+              : [];
+          }),
+        },
+        {
+          title: "Actividades paralelas",
+          items: b.subactivities.map((s) => ({
+            id: s.clientKey,
+            title: s.title,
+            text: `Desde +${s.offsetSeconds / 60} min · ${s.durationSeconds / 60} min${s.notes ? `\n${s.notes}` : ""}`,
+          })),
+        },
+        {
+          title: "Más información",
+          items: b.fieldSchema.flatMap((f) => {
+            const value = b.customFields[f.key];
+            return value !== null && value !== undefined && value !== ""
+              ? [
+                  {
+                    id: f.key,
+                    title: f.label,
+                    text:
+                      typeof value === "boolean"
+                        ? value
+                          ? "Sí"
+                          : "No"
+                        : String(value),
+                    href:
+                      f.type === "url" && safeUrl.safeParse(value).success
+                        ? String(value)
+                        : undefined,
+                  },
+                ]
+              : [];
+          }),
+        },
+      ].filter((s) => s.items.length),
+    };
+  });
+}
