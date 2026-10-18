@@ -6,6 +6,7 @@ import {
   LogIn,
   CalendarDays,
   MessageSquare,
+  Music2,
 } from "lucide-react";
 export default function More() {
   return (
@@ -14,6 +15,10 @@ export default function More() {
         <h1>Más</h1>
       </div>
       <nav className="more-links" aria-label="Más opciones">
+        <Link href="/canciones">
+          <Music2 />
+          Biblioteca de canciones
+        </Link>
         <Link href="/personas">
           <Users />
           Personas y equipos

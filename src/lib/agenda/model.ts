@@ -1,3 +1,4 @@
+import { songLinks, type MediaLink } from "@/lib/media-links";
 import { z } from "zod";
 import {
   safeUrl,
@@ -12,6 +13,7 @@ export type AgendaSection = {
   title: string;
   text?: string;
   href?: string;
+  links?: MediaLink[];
 };
 export type AgendaBlock = {
   id: string;
@@ -114,7 +116,19 @@ export function editorAgenda(
           items: ids.flatMap((id) => {
             const item = items.find((i) => i.id === id);
             return item
-              ? [{ id, title: item.name, text: item.description }]
+              ? [
+                  {
+                    id,
+                    title: item.name,
+                    text: item.description,
+                    links:
+                      title === "Canciones"
+                        ? songLinks(
+                            catalog.songs.find((s) => s.id === id) ?? {},
+                          )
+                        : [],
+                  },
+                ]
               : [];
           }),
         })),

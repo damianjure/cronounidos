@@ -184,6 +184,21 @@ export function AgendaDetails({
               {frame.item.text && (
                 <p className="detail-text">{frame.item.text}</p>
               )}
+              {!!frame.item.links?.length && (
+                <div className="editor-toolbar">
+                  {frame.item.links.map((link) => (
+                    <a
+                      key={link.label}
+                      className="button button-outline"
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Abrir en {link.label} ↗
+                    </a>
+                  ))}
+                </div>
+              )}
               {frame.item.href && (
                 <a
                   className="button button-outline"
@@ -194,9 +209,11 @@ export function AgendaDetails({
                   Abrir recurso original ↗
                 </a>
               )}
-              {!frame.item.text && !frame.item.href && (
-                <p className="muted">Sin información adicional.</p>
-              )}
+              {!frame.item.text &&
+                !frame.item.href &&
+                !frame.item.links?.length && (
+                  <p className="muted">Sin información adicional.</p>
+                )}
             </>
           )}
         </DetailSheet>

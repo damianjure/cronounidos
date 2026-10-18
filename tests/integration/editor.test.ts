@@ -1381,3 +1381,40 @@ it('un snapshot histórico no revive asignaciones reemplazadas ni sus confirmaci
  await expect(save(s,historic.blocks)).rejects.toThrow(/replaced canonical/);
  const latest=snapshotSchema.parse(await rpc(admin,'get_editor_snapshot',[s.meetingId]));expect(latest.version).toBe(s.version);expect(latest.blocks[0].responsibles[0].personId).toBe(id(102));
 });
+
+it("canciones: enlaces tipados con constraints sin ampliar lectura", async () => {
+  await actor(
+    admin,
+    `insert into public.songs(id,org_id,title,spotify_url,youtube_url) values($1,$2,'Canción multimedia ficticia',$3,$4)`,
+    [
+      id(991),
+      org,
+      "https://open.spotify.com/track/1234567890123456789012",
+      "https://www.youtube.com/watch?v=abcdefghijk",
+    ],
+  );
+  await expect(
+    actor(
+      admin,
+      `update public.songs set youtube_url='https://youtube.com.evil.test/watch?v=abcdefghijk' where id=$1`,
+      [id(991)],
+    ),
+  ).rejects.toThrow(/songs_youtube_url_check/);
+  await expect(
+    actor(
+      admin,
+      `update public.songs set spotify_url='javascript:alert(1)' where id=$1`,
+      [id(991)],
+    ),
+  ).rejects.toThrow(/songs_spotify_url_check/);
+  expect(
+    (
+      await actor(member, `select youtube_url from public.songs where id=$1`, [
+        id(991),
+      ])
+    ).rows,
+  ).toEqual([]);
+  await expect(
+    actor(null, `select youtube_url from public.songs where id=$1`, [id(991)]),
+  ).rejects.toThrow(/permission denied/);
+});

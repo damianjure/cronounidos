@@ -11,38 +11,46 @@ export const safeUrl = z
       return false;
     }
   }, "Usá un enlace HTTPS sin credenciales.");
-export const fieldDefinition = z.object({
-  key: z
-    .string()
-    .regex(
-      /^[a-z][a-z0-9_]{0,49}$/,
-      "Usá letras minúsculas, números y guion bajo; empezá con una letra.",
-    )
-    .refine(
-      (k) =>
-        ![
-          "duration",
-          "duration_seconds",
-          "team_id",
-          "person_id",
-          "song_id",
-          "role_id",
-        ].includes(k),
-      "Usá las entidades correspondientes para campos estructurales.",
-    ),
-  label: z
-    .string()
-    .trim()
-    .min(1, "Ingresá una etiqueta.")
-    .max(100, "La etiqueta admite hasta 100 caracteres."),
-  type: z.enum(["text", "number", "url", "date", "select", "checkbox"]),
-  options: z.array(z.string().trim().min(1).max(100)).max(50).optional(),
-}).superRefine((field, ctx) => {
-  if (field.type === "select" && !field.options?.length)
-    ctx.addIssue({ code: "custom", message: "Agregá opciones para el campo de selección." });
-  if (field.options && new Set(field.options).size !== field.options.length)
-    ctx.addIssue({ code: "custom", message: "Las opciones no pueden repetirse." });
-});
+export const fieldDefinition = z
+  .object({
+    key: z
+      .string()
+      .regex(
+        /^[a-z][a-z0-9_]{0,49}$/,
+        "Usá letras minúsculas, números y guion bajo; empezá con una letra.",
+      )
+      .refine(
+        (k) =>
+          ![
+            "duration",
+            "duration_seconds",
+            "team_id",
+            "person_id",
+            "song_id",
+            "role_id",
+          ].includes(k),
+        "Usá las entidades correspondientes para campos estructurales.",
+      ),
+    label: z
+      .string()
+      .trim()
+      .min(1, "Ingresá una etiqueta.")
+      .max(100, "La etiqueta admite hasta 100 caracteres."),
+    type: z.enum(["text", "number", "url", "date", "select", "checkbox"]),
+    options: z.array(z.string().trim().min(1).max(100)).max(50).optional(),
+  })
+  .superRefine((field, ctx) => {
+    if (field.type === "select" && !field.options?.length)
+      ctx.addIssue({
+        code: "custom",
+        message: "Agregá opciones para el campo de selección.",
+      });
+    if (field.options && new Set(field.options).size !== field.options.length)
+      ctx.addIssue({
+        code: "custom",
+        message: "Las opciones no pueden repetirse.",
+      });
+  });
 const fieldValues = z.record(
   z.string(),
   z.union([z.string().max(12000), z.number().finite(), z.boolean(), z.null()]),
@@ -178,10 +186,16 @@ export type Catalog = {
   people: CatalogItem[];
   roles: (CatalogItem & { teamId: string | null })[];
   blockTypes: (CatalogItem & { fieldSchema: FieldDefinition[] })[];
-  songs: CatalogItem[];
+  songs: (CatalogItem & {
+    spotifyUrl?: string | null;
+    youtubeUrl?: string | null;
+  })[];
   announcements: CatalogItem[];
   messages: CatalogItem[];
-  resources: (CatalogItem & { url: string | null; storagePath: string | null })[];
+  resources: (CatalogItem & {
+    url: string | null;
+    storagePath: string | null;
+  })[];
   meetingTypes: CatalogItem[];
   series: CatalogItem[];
 };

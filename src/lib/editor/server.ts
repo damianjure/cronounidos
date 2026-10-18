@@ -33,7 +33,7 @@ export async function loadCatalog(): Promise<Catalog> {
     ["people", "id,first_name,last_name"],
     ["roles", "id,name,team_id"],
     ["block_types", "id,name,field_schema_json"],
-    ["songs", "id,title,artist"],
+    ["songs", "id,title,artist,spotify_url,youtube_url"],
     ["announcements", "id,title"],
     ["messages", "id,title"],
     ["resources", "id,title,url,storage_path"],
@@ -72,6 +72,8 @@ export async function loadCatalog(): Promise<Catalog> {
       fieldSchema: z.array(fieldDefinition).parse(r.field_schema_json),
     })),
     songs: items(4).map((item, index) => ({
+      spotifyUrl: results[4][index].spotify_url as string | null,
+      youtubeUrl: results[4][index].youtube_url as string | null,
       ...item,
       description:
         typeof results[4][index].artist === "string"

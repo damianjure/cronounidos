@@ -96,8 +96,28 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
   const addSong = page.locator("details").filter({ has: page.locator("summary", { hasText: "Agregar canciones" }) });
   await addSong.locator("summary").click();
   await addSong.locator('input[name="title"]').fill(songName);
+  await addSong.locator('input[name="spotifyUrl"]').fill('https://open.spotify.com/track/1234567890123456789012?si=test');
+  await addSong.locator('input[name="youtubeUrl"]').fill('https://youtu.be/abcdefghijk?t=30');
   await addSong.getByRole("button", { name: "Agregar al catálogo" }).click();
   await expect(page.getByRole("heading", { name: songName })).toBeVisible();
+  const songRow=page.locator('li').filter({has:page.getByRole('heading',{name:songName,exact:true})});
+  await expect(songRow.getByRole('link',{name:'Abrir en Spotify ↗',exact:true})).toHaveAttribute('href','https://open.spotify.com/track/1234567890123456789012');
+  await expect(songRow.getByRole('link',{name:'Abrir en YouTube ↗',exact:true})).toHaveAttribute('href','https://www.youtube.com/watch?v=abcdefghijk');
+  await page.goto('/canciones?q='+encodeURIComponent(songName));
+  await expect(page.getByRole('heading',{name:songName,exact:true})).toBeVisible();
+  await expect(page.getByRole('link',{name:'Abrir en YouTube ↗',exact:true})).toHaveAttribute('target','_blank');
+  await page.goto('/cronograma/contenidos');
+  for(const [provider,url] of [['Google Drive','https://drive.google.com/file/d/ficticio/view'],['Canva','https://www.canva.com/design/ficticio/view']]){
+   const addResource=page.locator('details').filter({has:page.locator('summary',{hasText:'Agregar recursos'})});
+   await addResource.locator('summary').click();
+   await addResource.locator('input[name="title"]').fill(provider+' '+suffix);
+   await addResource.locator('input[name="url"]').fill(url);
+   await addResource.getByRole('button',{name:'Agregar al catálogo',exact:true}).click();
+   const resource=page.locator('li').filter({has:page.getByRole('heading',{name:provider+' '+suffix,exact:true})});
+   await expect(resource.getByRole('link',{name:'Abrir '+provider+' ↗',exact:true})).toHaveAttribute('href',url);
+   await expect(resource.getByRole('link',{name:'Abrir '+provider+' ↗',exact:true})).toHaveAttribute('rel','noopener noreferrer');
+  }
+
 
   const upload = page.locator("details").filter({ has: page.locator("summary", { hasText: "Subir archivo privado" }) });
   await upload.locator("summary").click();
