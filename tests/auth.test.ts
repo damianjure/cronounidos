@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   signout: vi.fn(),
   verifyOtp: vi.fn(),
   exchangeCode: vi.fn(),
+  oauth: vi.fn(),
   redirect: vi.fn((path: string) => {
     throw new Error(`redirect:${path}`);
   }),
@@ -27,13 +28,19 @@ vi.mock("@/lib/supabase/server", () => ({
       signOut: mocks.signout,
       verifyOtp: mocks.verifyOtp,
       exchangeCodeForSession: mocks.exchangeCode,
+      signInWithOAuth: mocks.oauth,
     },
     from: mocks.from,
     rpc: mocks.rpc,
   }),
 }));
 import { accessContext, requireAccess, requireAdmin } from "@/lib/auth";
-import { authAction, requestAccess, signOut } from "@/app/auth/actions";
+import {
+  googleSignIn,
+  authAction,
+  requestAccess,
+  signOut,
+} from "@/app/auth/actions";
 import { GET as confirmEmail } from "@/app/auth/confirm/route";
 import { GET as callback } from "@/app/auth/callback/route";
 import { NextRequest } from "next/server";
@@ -349,3 +356,72 @@ it.each(["", "x", "x".repeat(101)])(
     expect(mocks.signup).not.toHaveBeenCalled();
   },
 );
+
+it("Google desactivado falla cerrado y no llama al proveedor", async () => {
+  vi.stubEnv("GOOGLE_AUTH_ENABLED", "false");
+  expect(await googleSignIn({ message: "" }, new FormData())).toMatchObject({
+    message: expect.stringContaining("habilitado"),
+  });
+  expect(mocks.oauth).not.toHaveBeenCalled();
+});
+it("Google usa PKCE con callback fijo y no pide acceso a Drive", async () => {
+  vi.stubEnv("GOOGLE_AUTH_ENABLED", "true");
+  mocks.oauth.mockResolvedValue({
+    data: {
+      url: "https://example.supabase.co/auth/v1/authorize?provider=google",
+    },
+    error: null,
+  });
+  await expect(googleSignIn({ message: "" }, new FormData())).rejects.toThrow(
+    "redirect:https://example.supabase.co/auth/v1/authorize?provider=google",
+  );
+  expect(mocks.oauth).toHaveBeenCalledWith({
+    provider: "google",
+    options: {
+      redirectTo: "https://chrono.example.invalid/auth/callback",
+      skipBrowserRedirect: true,
+      queryParams: { prompt: "select_account" },
+    },
+  });
+  expect(mocks.rpc).not.toHaveBeenCalled();
+});
+it("Google rechaza destinos de autenticación ajenos al proyecto", async () => {
+  vi.stubEnv("GOOGLE_AUTH_ENABLED", "true");
+  mocks.oauth.mockResolvedValue({
+    data: { url: "https://evil.test/auth/v1/authorize?provider=google" },
+    error: null,
+  });
+  expect(await googleSignIn({ message: "" }, new FormData())).toMatchObject({
+    message: expect.stringContaining("No se pudo"),
+  });
+});
+it("Google sin APP_URL válida no inicia sesión", async () => {
+  vi.stubEnv("GOOGLE_AUTH_ENABLED", "true");
+  vi.stubEnv("APP_URL", "http://evil.test");
+  expect(await googleSignIn({ message: "" }, new FormData())).toMatchObject({
+    message: expect.stringContaining("APP_URL"),
+  });
+  expect(mocks.oauth).not.toHaveBeenCalled();
+});
+it("error del proveedor no filtra detalles técnicos", async () => {
+  vi.stubEnv("GOOGLE_AUTH_ENABLED", "true");
+  mocks.oauth.mockResolvedValue({
+    data: { url: null },
+    error: { message: "sensitive-provider-detail" },
+  });
+  expect(await googleSignIn({ message: "" }, new FormData())).toEqual({
+    message: "No se pudo iniciar Google. Intentá nuevamente o usá tu correo.",
+  });
+});
+
+it("cancelar Google vuelve al ingreso sin filtrar el error del proveedor", async () => {
+  const response = await callback(
+    new NextRequest(
+      "http://localhost/auth/callback?error=access_denied&error_description=private-detail",
+    ),
+  );
+  expect(response.headers.get("location")).toBe(
+    "https://chrono.example.invalid/ingresar?error=google",
+  );
+  expect(mocks.exchangeCode).not.toHaveBeenCalled();
+});

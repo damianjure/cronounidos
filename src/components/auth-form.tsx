@@ -1,12 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useActionState } from "react";
-import { authAction } from "@/app/auth/actions";
+import { authAction, googleSignIn } from "@/app/auth/actions";
 import { Button } from "./ui/button";
 export function AuthForm({
   mode = "login",
+  googleEnabled = false,
 }: {
   mode?: "login" | "signup" | "recover" | "update";
+  googleEnabled?: boolean;
 }) {
   const [state, action, pending] = useActionState(authAction.bind(null, mode), {
     message: "",
@@ -86,6 +88,9 @@ export function AuthForm({
                 : title}
         </Button>
       </form>
+      {googleEnabled && (mode === "login" || mode === "signup") && (
+        <GoogleSignInButton />
+      )}
       <div className="auth-links">
         {mode !== "login" && <Link href="/ingresar">Ya tengo cuenta</Link>}
         {mode === "login" && (
@@ -97,5 +102,28 @@ export function AuthForm({
         <Link href="/">Ver agenda pública</Link>
       </div>
     </section>
+  );
+}
+
+function GoogleSignInButton() {
+  const [state, action, pending] = useActionState(googleSignIn, {
+    message: "",
+  });
+  return (
+    <form action={action} style={{ marginTop: 20 }}>
+      <p className="muted">O continuá con Google</p>
+      <Button variant="outline" disabled={pending}>
+        {pending ? "Abriendo Google…" : "Continuar con Google"}
+      </Button>
+      {state.message && (
+        <p role="alert" className="notice error">
+          {state.message}
+        </p>
+      )}
+      <p className="muted">
+        Una cuenta nueva igualmente necesita aprobación. No pedimos acceso a
+        Drive.
+      </p>
+    </form>
   );
 }

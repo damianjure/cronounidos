@@ -1,4 +1,9 @@
 "use server";
+import {
+  googleAuthEnabled,
+  oauthOrigin,
+  googleAuthorizeUrl,
+} from "@/lib/google-auth";
 import { redirect } from "next/navigation";
 import { serverClient } from "@/lib/supabase/server";
 import { credentials } from "@/lib/auth-validation";
@@ -102,4 +107,40 @@ export async function requestAccess(form: FormData) {
   const { error } = await c.rpc("request_access", { p_slug: slug });
   if (error) redirect("/pendiente?error=solicitud");
   redirect("/pendiente?solicitado=1");
+}
+
+// OAuth identifica; no aprueba usuarios ni crea permisos de aplicación.
+export async function googleSignIn(
+  _previous: AuthResult,
+  _form: FormData,
+): Promise<AuthResult> {
+  void _previous; // Contrato de useActionState; no datos de identidad del formulario.
+  void _form;
+  if (!googleAuthEnabled())
+    return { message: "El acceso con Google todavía no está habilitado." };
+  const config = supabaseConfig();
+  const origin = oauthOrigin(process.env.APP_URL);
+  if (!config || !origin)
+    return { message: "Falta configurar Supabase y APP_URL para Google." };
+  const failed = {
+    message: "No se pudo iniciar Google. Intentá nuevamente o usá tu correo.",
+  };
+  let destination: string | null = null;
+  try {
+    const client = await serverClient();
+    const { data, error } = await client.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${origin}/auth/callback`,
+        skipBrowserRedirect: true,
+        queryParams: { prompt: "select_account" },
+      },
+    });
+    if (error || !data.url) return failed;
+    destination = googleAuthorizeUrl(data.url, config.url);
+  } catch {
+    return failed;
+  }
+  if (!destination) return failed;
+  redirect(destination);
 }
