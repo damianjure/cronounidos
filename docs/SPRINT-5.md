@@ -91,3 +91,9 @@ Prueba técnica autorizada, sin personas/equipos adicionales: publicación por e
 Brevo rechazó el único intento y mostró una IP de salida bloqueada coincidente. Outbox failed, attempts=1, sin aceptación. Canal nuevamente desactivado y comprobado con 503 del worker después de redeploy. Se pidió autorización para la IP puntual, sin cambios de seguridad global ni facturación; revisar estabilidad de egress antes de Production. Evidencia y limitaciones en `EMAIL.md`.
 
 CI del ajuste final de la E2E de desconexión: **38996521692 / 08a1c8f**, ambos jobs success. Sprint 5 continúa abierto por correo aceptado/recibido, QA remota restante y Production, no por falta de solicitud in-app real.
+
+## Production — 19/10/2026
+
+Aplicación operativa en **https://unidos.digital/crono/**, `main` integrado, 35 migraciones y remitente exclusivo. Prueba real: solicitud/aviso creados por scheduler a +10 min; al activar canal Production tras la pausa, Brevo aceptó un único intento y Gmail confirmó recepción con Message-ID exacto/enlace canónico. Segunda ejecución sin reenvío. Login/Storage privado bajo CSP canónica y limpieza real aprobados en IAB; las cuentas QA terminaron suspendidas/sin sesiones/blobs. CI del release: 323 tests y 83 E2E; réplica CI de main todavía en cola al registrar este checkpoint. [Registro completo](PRODUCTION-RELEASE.md).
+
+El alcance funcional y salida pública ya están implementados. No se declara cerrado todo el proceso de aceptación: quedan PWA física Android/iPhone, Wi-Fi/piloto con líderes y los límites enumerados en STATUS. Google sigue desactivado por configuración pospuesta, no es un incumplimiento retroactivo del MVP original. No se contrataron planes ni implementaron WhatsApp/ProPresenter.

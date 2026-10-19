@@ -1,6 +1,14 @@
-# Correo de feedback — Preview verificada, Production pendiente
+# Correo de feedback — Production operativa
 
-> **Estado vigente 17/10/2026:** recepción del aviso técnico verificada por metadata de Gmail (bandeja de entrada, categoría Promociones), con coincidencia exacta entre Message-ID recibido y provider_message_id del outbox accepted. SPF, DKIM y DMARC pasaron. No se envió otro correo ni se marcó como leído. Esto verifica ese envío de Preview; no configura SMTP de Auth ni variables de Production, y tampoco demuestra que el remitente tenga una bandeja/alias para recibir respuestas.
+> **Estado histórico 17/10/2026:** recepción del aviso técnico verificada por metadata de Gmail (bandeja de entrada, categoría Promociones), con coincidencia exacta entre Message-ID recibido y provider_message_id del outbox accepted. SPF, DKIM y DMARC pasaron. No se envió otro correo ni se marcó como leído. Esto verifica ese envío de Preview; no configura SMTP de Auth ni variables de Production, y tampoco demuestra que el remitente tenga una bandeja/alias para recibir respuestas.
+
+## Production — 19/10/2026
+
+Remitente exclusivo **Crono US <crono@damianjure.com>**, dominio DKIM/DMARC verificado. SMTP Auth separado usa la misma identidad exclusiva; no se usa hola en Production. Feedback activo en Vercel Production; `APP_URL=https://unidos.digital/crono`, Vault worker canónico con `/crono` y secreto exclusivo, distinto del bypass. Migración 35 corrige el allowlist del scheduler para aceptar ese prefijo sin ampliar otros destinos.
+
+Una prueba controlada: solicitud/aviso generados por scheduler real a cierre +10 min (más resolución del cron); correo retenido mientras flag apagado durante interrupción, aceptado al activar Production a **13:08:03 ART**. **Un intento**, recepción Gmail INBOX/CATEGORY_UPDATES con Message-ID exacto, sin marcar leído, enlace canónico `/crono/feedback`; segunda llamada worker procesó 0, sin duplicado. No afirmar recepción a +10 durante la pausa. [Evidencia y límites](PRODUCTION-RELEASE.md).
+
+Fuente del worker/server key: Infisical → Desarrollo IA → Production → `/crono-unidos/production`; `BREVO_API_KEY` permanece custodiada como Sensitive en Vercel Production, trasladada sin recuperar su valor (no afirmar centralización de esa API key en Infisical). Preview conserva el canal apagado. Bandeja/alias de respuestas no confirmada; el correo indica responder desde la app. No crear un valor aleatorio para sustituir una credencial emitida por Brevo.
 
 ## Checkpoint histórico al 16/10/2026
 

@@ -17,7 +17,7 @@ Confirmaciones manuales individuales/masivas, rechazo y reemplazo con historial;
 ## Sprint 4 — Publicación y Modo en vivo (cerrado funcionalmente; ver `SPRINT-4.md`)
 Mantener borrador y publicado separados; vista pública mínima. Operación con cronómetro, hora real vs prevista, ETA, estado en vivo y próximo bloque; sincronización y tolerancia a reconexiones.
 
-## Sprint 5 — Feedback y salida a producción (iniciado; ver `SPRINT-5.md`)
+## Sprint 5 — Feedback y salida a producción (implementado y Production operativa; aceptación física/piloto pendiente; ver `SPRINT-5.md`)
 Cierre de reunión, generación idempotente de feedback a +10 min, avisos in-app y email cuando esté configurado; formulario breve y panel estrictamente admin. Pruebas RLS, mobile/desktop, performance y accesibilidad. Integrar Vercel y entorno de producción.
 
 ## Definition of Done

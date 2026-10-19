@@ -11,7 +11,7 @@ Checkpoint actualizado 19/10/2026; estado detallado del corte en `PRODUCTION-REL
 | 2 — Editor | Cerrado funcionalmente | Repetir subida bajo CSP en Preview remota |
 | 3 — Equipos/cobertura | Cerrado funcionalmente | La matriz YA existe en `/cobertura`, no falta construirla |
 | 4 — En vivo | Cerrado funcionalmente | Operación física y muchos dispositivos en Wi-Fi compartido |
-| 5 — Feedback y salida | Feedback in-app/email Preview verificados; salida abierta | Configuración y aceptación de Production de esta lista |
+| 5 — Feedback y salida | Funcional y Production operativa | Aceptación física/piloto y límites de esta lista |
 
 La matriz cruza reuniones con equipos/roles: confirmados/requeridos, críticos pendientes impiden verde, sin posiciones gris, sin nombres/notas privadas. Las pruebas de Sprint 3 y la UI existente la cubren; ahora se agrega su wireframe desktop/mobile.
 
@@ -31,18 +31,18 @@ Google y enlaces multimedia son una **ampliación autorizada posterior**, no un 
 
 - [x] Revisada protección filtradas: API 402 por plan; no habilitada ni contratado upgrade. Mínimo 10, aprobación/RLS conservados; limitación explícita en release.
 - [ ] QA remota con admin/planificador/responsable/integrante, denegaciones entre equipos, público mínimo, aceptación de invitación, recuperación y renovación de sesión.
-- [ ] Subida y apertura de Storage privado bajo CSP remota, incluyendo denegación sin sesión.
+- [x] Subida por UI IAB bajo CSP del dominio final, apertura firmada/bytes idénticos, denegación anónima y limpieza física real comprobadas (19/10).
 - [ ] PWA física Android + iPhone: instalación, arrastre desde handle, navegación Atrás por niveles, reconexión y separación publicado/borrador. Ambos teléfonos disponibles; aún sin registro de prueba física.
 - [ ] En vivo con varios dispositivos en la misma red/IP: latencia, reloj, reconexión, cambios autorizados y cierre. Pruebas SQL de 1000 usuarios no equivalen a 1000 navegadores.
 - [ ] Resolver o aceptar con justificación la cadena high de herramientas de desarrollo (braces). Auditoría runtime de esta entrega: 0. No instalar actualizaciones incompatibles automáticamente.
 
 ### 3. Preparar y aceptar Production
 
-- [ ] Dominio `unidos.digital/crono`: prefijo opt-in verificado en Preview, inventario completo GoDaddy, delegación Cloudflare, asignación/SSL en Vercel y URLs de Auth/APP_URL. No reemplazar la Preview actual sin coordinar scheduler y correos. Ver `DOMINIO-UNIDOS-DIGITAL.md`.
+- [x] Dominio `unidos.digital/crono`: inventario GoDaddy, Cloudflare activo, HTTPS apex/www, redirects, APP_URL/Auth y scheduler canónicos verificados; Preview conservada aparte.
 - [x] Variables Production separadas y secretos servidor/worker custodiados en Infisical. Worker distinto de Preview, sin secretos NEXT_PUBLIC; email todavía apagado.
 - [x] SMTP Auth exclusivo `crono@damianjure.com`, verificado en Brevo y configurado en Supabase, marca Crono US. No se usa hola en Production.
 - [ ] Feedback: verificar alias/bandeja de respuestas y configuración propia de Production.
-- [ ] Revisar jobs/secretos/URL del scheduler para destino de Production; prueba controlada de cierre +10 min, un solo aviso idempotente y recepción efectiva.
+- [x] Jobs/secretos/URL Production coordinados; solicitud/aviso +10 min real, un intento aceptado y recibido Gmail al activar canal, segunda ejecución sin reenvío. El canal estuvo apagado durante la pausa; no se afirma correo recibido a +10.
 - [ ] Backup/recuperación, rollback de app sin borrar datos, logs operativos y responsable de soporte; checklist de lanzamiento aprobado.
 - [ ] Usar una reunión real con 2–3 líderes y registrar aceptación antes de habilitar al resto.
 
