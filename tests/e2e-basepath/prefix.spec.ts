@@ -143,6 +143,8 @@ test("prefijo: login, cookies acotadas, búsqueda GET nativa y logout sin borrar
     "Sin coincidencia de prueba",
   );
   await page.evaluate(async () => {
+    // Finish the initial public-shell install before testing logout cleanup.
+    await navigator.serviceWorker.ready;
     await (
       await caches.open("otra-app-prueba")
     ).put("/otra-app", new Response("ajeno"));

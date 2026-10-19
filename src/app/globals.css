@@ -1805,3 +1805,21 @@ h3 {
 .calendar-grid {
   min-width: 0;
 }
+
+/* Compact month overview; full names and coverage remain in the selected-day agenda. */
+.calendar-day-count { display: none; }
+@media (max-width: 700px) {
+  .calendar-day > details,
+  .calendar-day > .calendar-meeting { display: none; }
+  .calendar-day-count {
+    display: block;
+    width: max-content;
+    margin: 0 auto 8px;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: var(--wash);
+    color: var(--text);
+    font-size: .875rem;
+    font-variant-numeric: tabular-nums;
+  }
+}

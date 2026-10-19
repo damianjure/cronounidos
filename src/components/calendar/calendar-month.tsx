@@ -111,6 +111,11 @@ export function CalendarMonth({
                     <time dateTime={day}>{Number(day.slice(-2))}</time>
                   </button>
                 </h3>
+                {rows.length > 0 && (
+                  <span className="calendar-day-count" aria-label={`${rows.length} reuniones`}>
+                    {rows.length}
+                  </span>
+                )}
                 {rows.length > 1 ? (
                   <details>
                     <summary aria-label={`${rows.length} reuniones el ${day}`}>

@@ -390,17 +390,24 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   await page.goto("/calendario?month=2026-11");
   await expect(page.getByRole("heading", { name: "noviembre de 2026" })).toBeVisible();
   const daySelector=page.locator('section.calendar-day[aria-label="2026-11-20"] > details > summary');
-  if(await daySelector.count()) await daySelector.click();
-  await expect(page.locator(".calendar-grid").getByRole("link", { name: new RegExp(`${metadata.title}.*Sin puestos requeridos`) })).toBeVisible();
+  if(info.project.name === "desktop-auth" && await daySelector.count()) await daySelector.click();
+  if (info.project.name === "desktop-auth") {
+    await expect(page.locator(".calendar-grid").getByRole("link", { name: new RegExp(`${metadata.title}.*Sin puestos requeridos`) })).toBeVisible();
+  } else {
+    await expect(page.locator('section.calendar-day[aria-label="2026-11-20"] .calendar-day-count')).toBeVisible();
+    expect(await page.locator(".calendar-grid").evaluate(el => el.getBoundingClientRect().height)).toBeLessThan(700);
+  }
   await page.getByLabel("Día seleccionado", {exact:true}).selectOption("2026-11-20");
   await expect(page.getByRole("region", {name:"Agenda del día seleccionado"})).toContainText(metadata.title);
+  await expect(page.getByRole("region", {name:"Agenda del día seleccionado"})).toContainText("10:00");
+  await expect(page.getByRole("region", {name:"Agenda del día seleccionado"}).getByRole("link", {name:new RegExp(metadata.title)})).toHaveAttribute("href", `/cronograma/${meeting.meetingId}/ver`);
+  await page.screenshot({ path: `/tmp/crono-calendar-${info.project.name}.png`, fullPage: true });
   await page.getByRole("button", {name:"Ver reuniones del 2026-11-01",exact:true}).click();
   await expect(page.getByLabel("Día seleccionado", {exact:true})).toHaveValue("2026-11-01");
   await expect(page.getByRole("link", { name: "Mes siguiente" })).toHaveAttribute("href", "/calendario?month=2026-12");
   await expect(page.getByRole("region", { name: "Próximas tres reuniones" }).locator(".member-list > li")).toHaveCount(3);
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.screenshot({ path: `/tmp/crono-calendar-${info.project.name}.png`, fullPage: true });
 });
 
 test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante/responsable", async ({
