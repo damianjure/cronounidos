@@ -3,13 +3,13 @@ import { Providers } from "@/components/providers";
 import { Shell } from "@/components/shell";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: { default: "Crono Unidos", template: "%s · Crono Unidos" },
+  title: { default: "Crono US", template: "%s · Crono US" },
   description:
     "Planificación y coordinación de reuniones de Unidos para Servir.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "Crono Unidos",
+    title: "Crono US",
     statusBarStyle: "default",
   },
   icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },

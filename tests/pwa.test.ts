@@ -12,7 +12,11 @@ function worker() {
   const cache = { addAll: vi.fn(async () => {}) };
   const caches = {
     open: vi.fn(async () => cache),
-    keys: vi.fn(async () => ["chrono-public-shell-v1", "old-user-cache"]),
+    keys: vi.fn(async () => [
+      "chrono-public-shell-v1",
+      "chrono-public-shell-v2",
+      "old-user-cache",
+    ]),
     delete: vi.fn(async (key: string) => key.length > 0),
     match: vi.fn(async () => new Response("Offline público")),
   };
@@ -58,7 +62,8 @@ it("activación elimina versiones viejas y toma control", async () => {
   });
   await pending;
   expect(w.caches.delete).toHaveBeenCalledWith("old-user-cache");
-  expect(w.caches.delete).not.toHaveBeenCalledWith("chrono-public-shell-v1");
+  expect(w.caches.delete).toHaveBeenCalledWith("chrono-public-shell-v1");
+  expect(w.caches.delete).not.toHaveBeenCalledWith("chrono-public-shell-v2");
   expect(w.self.clients.claim).toHaveBeenCalledOnce();
 });
 it("fetch API y POST no se cachean ni interceptan", () => {
@@ -106,6 +111,7 @@ it("logout elimina todas las cachés, incluyendo cualquier caché antigua de usu
   await pending;
   expect(w.caches.delete.mock.calls.map((c) => c[0]).sort()).toEqual([
     "chrono-public-shell-v1",
+    "chrono-public-shell-v2",
     "old-user-cache",
   ]);
 });

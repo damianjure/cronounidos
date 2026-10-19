@@ -88,10 +88,10 @@ export async function sendFeedbackEmail(
         Accept: "application/json",
       },
       body: JSON.stringify({
-        sender: { name: "Crono Unidos", email: job.sender },
+        sender: { name: "Crono US", email: job.sender },
         to: [{ email: job.recipient }],
-        subject: "Tu feedback en Crono Unidos",
-        textContent: `Tenés una solicitud de feedback pendiente en Crono Unidos. Ingresá con tu cuenta para responder: ${origin.origin}/feedback\n\nLas respuestas son privadas y solo pueden consultarlas administradores.`,
+        subject: "Tu feedback en Crono US",
+        textContent: `Tenés una solicitud de feedback pendiente en Crono US. Ingresá con tu cuenta para responder: ${origin.origin}/feedback\n\nLas respuestas son privadas y solo pueden consultarlas administradores.`,
         headers: { idempotencyKey: job.requestId },
       }),
     });

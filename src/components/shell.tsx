@@ -60,7 +60,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Clock3 size={25} />
           </span>
           <span>
-            Crono Unidos<small>Unidos para Servir</small>
+            Crono US<small>Unidos para Servir</small>
           </span>
         </Link>
         <nav aria-label="Navegación principal">
@@ -87,7 +87,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <span className="brand-mark">
             <Clock3 size={23} />
           </span>
-          <span>Crono Unidos</span>
+          <span>Crono US</span>
         </Link>
         <span className="muted">Unidos para Servir</span>
         <div className="desktop-tools">

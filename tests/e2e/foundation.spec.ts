@@ -186,3 +186,12 @@ test("rutas protegidas no presentan un demo como datos reales", async ({
     page.getByRole("heading", { name: "No encontramos esta reunión" }),
   ).toBeVisible();
 });
+
+
+test("marca Crono US en título y PWA sin cambiar identidad instalada", async ({page, request}) => {
+  await page.goto("/ingresar");
+  await expect(page).toHaveTitle(/Crono US/);
+  const response = await request.get("/manifest.webmanifest");
+  expect(response.ok()).toBeTruthy();
+  expect(await response.json()).toMatchObject({name:"Crono US",short_name:"Crono US",id:"/",start_url:"/"});
+});

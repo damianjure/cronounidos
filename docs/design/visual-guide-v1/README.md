@@ -1,4 +1,4 @@
-# Crono Unidos — estudio visual v1
+# Crono US — estudio visual v1
 
 Propuesta local para revisar. No es una nueva versión de la aplicación ni se conecta con datos reales.
 

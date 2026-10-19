@@ -1,4 +1,4 @@
-# Crono Unidos
+# Crono US
 
 PWA en español para planificar y coordinar las reuniones de Unidos para Servir.
 
