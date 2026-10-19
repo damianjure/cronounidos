@@ -1,25 +1,38 @@
 import Link from "next/link";
+import { appPath } from "@/lib/app-path";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
+import { listFilters, listHref, escapeSearch } from "@/lib/schedule-list";
 import { CancelMeetingForm } from "@/components/editor/cancel-meeting-form";
 export default async function Schedule({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; cancelled?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const a = await requireAccess();
   if (a.state !== "approved") return null;
   const params = await searchParams;
+  const filters = listFilters(params);
+  const pageSize = 25;
+  let query = a.client
+    .from("meeting_list")
+    .select(
+      "id,title,date,status,version,draft_revision_id,published_revision_id",
+    )
+    .eq("org_id", a.orgId);
+  query =
+    filters.view === "history"
+      ? query.or(`date.lt.${filters.today},status.in.(finished,cancelled)`)
+      : query.gte("date", filters.today).in("status", ["draft", "published"]);
+  if (filters.status !== "all") query = query.eq("status", filters.status);
+  if (filters.q) query = query.ilike("title", `%${escapeSearch(filters.q)}%`);
+  const start = (filters.page - 1) * pageSize;
   const [rows, permission, noteTeams] = await Promise.all([
-    a.client
-      .from("meetings")
-      .select(
-        "id,title,date,status,version,draft_revision_id,published_revision_id",
-      )
-      .eq("org_id", a.orgId)
-      .order("date")
-      .limit(100),
+    query
+      .order("date", { ascending: filters.view === "upcoming" })
+      .order("id")
+      .range(start, start + pageSize),
     a.client.rpc("can_edit_meetings", { p_org: a.orgId }),
     a.client.rpc("team_note_editor_teams", { p_org: a.orgId }),
   ]);
@@ -63,9 +76,58 @@ export default async function Schedule({
           Reunión cancelada. Ya no aparece en la agenda pública.
         </p>
       )}
-      <section className="panel">
+      <section className="panel" aria-label="Listado de reuniones">
+        <nav className="schedule-periods" aria-label="Período de reuniones">
+          <Link
+            className="button button-outline"
+            aria-current={filters.view === "upcoming" ? "page" : undefined}
+            href={listHref({ ...filters, view: "upcoming" })}
+          >
+            Próximas
+          </Link>
+          <Link
+            className="button button-outline"
+            aria-current={filters.view === "history" ? "page" : undefined}
+            href={listHref({ ...filters, view: "history" })}
+          >
+            Historial
+          </Link>
+        </nav>
+        <form className="schedule-filters" action={appPath("/cronograma")}>
+          <input type="hidden" name="view" value={filters.view} />
+          <label className="field">
+            Buscar reunión
+            <input
+              name="q"
+              defaultValue={filters.q}
+              maxLength={100}
+              placeholder="Nombre de la reunión"
+            />
+          </label>
+          <label className="field">
+            Estado
+            <select name="status" defaultValue={filters.status}>
+              <option value="all">Todos los estados</option>
+              <option value="draft">Borrador</option>
+              <option value="published">Publicada</option>
+              <option value="finished">Finalizada</option>
+              <option value="cancelled">Cancelada</option>
+            </select>
+          </label>
+          <button type="submit" className="button button-primary">
+            Buscar
+          </button>
+          {(filters.q || filters.status !== "all") && (
+            <Link
+              className="button button-outline"
+              href={listHref({ ...filters, q: "", status: "all" })}
+            >
+              Limpiar filtros
+            </Link>
+          )}
+        </form>
         <ul className="member-list">
-          {rows.data?.map((m) => (
+          {rows.data?.slice(0, pageSize).map((m) => (
             <li key={m.id}>
               <h2>
                 <Link href={`/cronograma/${m.id}/ver`}>{m.title}</Link>
@@ -120,12 +182,62 @@ export default async function Schedule({
         </ul>
         {!rows.data?.length && (
           <div className="empty">
-            <h2>Todavía no hay reuniones</h2>
+            <h2>
+              {filters.q || filters.status !== "all" || filters.page > 1
+                ? "No hay resultados para estos filtros"
+                : filters.view === "upcoming"
+                  ? "No hay próximas reuniones"
+                  : "No hay reuniones en el historial"}
+            </h2>
             <p className="muted">
-              Creá un borrador para empezar a organizar el cronograma.
+              {filters.view === "upcoming"
+                ? "Podés consultar el historial o cambiar los filtros."
+                : "Probá con otro nombre, estado o página."}
             </p>
+            <Link
+              className="button button-outline"
+              href={listHref({
+                ...filters,
+                q: "",
+                status: "all",
+                view:
+                  filters.view === "upcoming" &&
+                  !filters.q &&
+                  filters.status === "all"
+                    ? "history"
+                    : filters.view,
+              })}
+            >
+              {filters.view === "upcoming" &&
+              !filters.q &&
+              filters.status === "all"
+                ? "Ver historial"
+                : "Volver a la primera página"}
+            </Link>
           </div>
         )}
+        <nav
+          className="schedule-pagination"
+          aria-label="Paginación de reuniones"
+        >
+          {filters.page > 1 && (
+            <Link
+              className="button button-outline"
+              href={listHref(filters, filters.page - 1)}
+            >
+              Página anterior
+            </Link>
+          )}
+          <span>Página {filters.page}</span>
+          {(rows.data?.length ?? 0) > pageSize && (
+            <Link
+              className="button button-outline"
+              href={listHref(filters, filters.page + 1)}
+            >
+              Página siguiente
+            </Link>
+          )}
+        </nav>
       </section>
     </>
   );
