@@ -159,7 +159,7 @@ it("publicar guarda y publica atómicamente sin duplicar confirmaciones", async 
     ).rows,
   ).toEqual([{ n: 1 }]);
   expect(
-    (await actor(null, "select activity from public.public_agenda(null)")).rows,
+    (await actor(null, "select activity from public.public_agenda($1)", [current.meetingId])).rows,
   ).toEqual([{ activity: "Alabanza ficticia" }]);
 });
 it("asignación canónica se confirma desde la revisión publicada", async () => {
@@ -191,7 +191,7 @@ it("editar metadatos no modifica fecha ni título publicado", async () => {
   );
   expect(m.rows[0]).toMatchObject({ title: "Encuentro ficticio" });
   expect(
-    (await actor(null, "select activity from public.public_agenda(null)")).rows,
+    (await actor(null, "select activity from public.public_agenda($1)", [current.meetingId])).rows,
   ).toEqual([{ activity: "Alabanza ficticia" }]);
   expect(
     (
@@ -1417,4 +1417,32 @@ it("canciones: enlaces tipados con constraints sin ampliar lectura", async () =>
   await expect(
     actor(null, `select youtube_url from public.songs where id=$1`, [id(991)]),
   ).rejects.toThrow(/permission denied/);
+});
+
+// Publication assertions use an explicit meeting; the default list intentionally
+// omits meetings older than one day. Anchor that separate contract to DB time.
+it("agenda próxima filtra por fecha real sin ocultar el enlace publicado explícito", async () => {
+  const dates = await db.query<{ past: string; future: string }>(
+    "select (current_date-3)::text past,(current_date+3)::text future",
+  );
+  const meetings: EditorSnapshot[] = [];
+  for (const [date, name] of [
+    [dates.rows[0].past, "Actividad pasada ficticia"],
+    [dates.rows[0].future, "Actividad futura ficticia"],
+  ]) {
+    const meta = { ...metadata, date };
+    const meeting = snapshotSchema.parse(
+      await rpc(admin, "create_editor_meeting", [org, meta, null]),
+    );
+    meetings.push(snapshotSchema.parse(
+      await rpc(admin, "publish_editor_snapshot", [
+        meeting.meetingId, meeting.version, meta, [emptyBlock(name)],
+      ]),
+    ));
+  }
+  const listed = (await actor(null, "select meeting_id from public.public_agenda(null)")).rows;
+  expect(listed).not.toContainEqual({ meeting_id: meetings[0].meetingId });
+  expect(listed).toContainEqual({ meeting_id: meetings[1].meetingId });
+  expect((await actor(null, "select activity from public.public_agenda($1)", [meetings[0].meetingId])).rows)
+    .toEqual([{ activity: "Actividad pasada ficticia" }]);
 });
