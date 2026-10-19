@@ -24,6 +24,9 @@ test("prefijo: navegación, assets, manifest, worker y offline aislados", async 
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  const root = await request.get("/", { maxRedirects: 0 });
+  expect(root.status()).toBe(307);
+  expect(root.headers().location).toBe("http://127.0.0.1:3102/crono/");
   await page.goto(prefix);
   await expect(page).toHaveURL(/\/crono\/$/);
   await expect(page).toHaveTitle(/Crono US/);

@@ -38,6 +38,33 @@ const config: NextConfig = {
   poweredByHeader: false,
   distDir: process.env.NEXT_BUILD_DIR || ".next",
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
+  async redirects() {
+    // Root is free today. Route it temporarily to this app without claiming
+    // any other path, so a future unidos.digital website can replace it.
+    if (!basePath || !process.env.APP_URL) return [];
+    const url = new URL(process.env.APP_URL);
+    if (
+      url.username ||
+      url.password ||
+      url.search ||
+      url.hash ||
+      ![basePath, `${basePath}/`].includes(url.pathname) ||
+      (url.protocol !== "https:" &&
+        !(
+          url.protocol === "http:" &&
+          ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)
+        ))
+    )
+      throw new Error("APP_URL no coincide con el despliegue bajo /crono.");
+    return [
+      {
+        source: "/",
+        destination: `${url.origin}${basePath}/`,
+        basePath: false,
+        permanent: false,
+      },
+    ];
+  },
   async headers() {
     return [
       {

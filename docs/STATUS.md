@@ -2,7 +2,11 @@
 
 > Documento vivo de una página. Actualizarlo en cada cambio de estado. Los `SPRINT-*.md`, `EMAIL.md` y `SETUP.md` conservan el historial y la evidencia detallada.
 
-**Última actualización:** 18/10/2026 · rama `codex/sprint-2-editor` · Production **deshabilitada** · Preview protegida en Vercel · Supabase independiente `ivmhgizuofxdvvvzdxnl` (33 migraciones; sin seed general, con dataset DEMO autorizado).
+**Última actualización:** 19/10/2026 · rama `codex/sprint-2-editor` · Production **deshabilitada** · Preview protegida en Vercel · Supabase independiente `ivmhgizuofxdvvvzdxnl` (34 migraciones; sin seed general, con dataset DEMO autorizado).
+
+## Lanzamiento autorizado en curso — 19/10/2026
+
+El propietario autoriza completar configuración y desplegar Production en `unidos.digital/crono`, incluido DNS, sin nuevas funciones fuera del alcance. Preflight remoto: Supabase exclusivo saludable; 0 tablas públicas sin RLS; migración aditiva de canciones `20261018103000` aplicada por CLI tras dry-run que mostró únicamente ese pendiente. La Preview actual permanece operativa. MCP Cloudflare requiere reautenticación; consolas Cloudflare/GoDaddy accesibles en Brave, inventario DNS revisado. Backup lógico por pooler obtenido con PostgreSQL 17 y cifrado; roundtrip verificado, clave custodiada y comprobada por CLI en Infisical Production (la respuesta MCP transforma valores). Storage remoto: 0 objetos al respaldar. Código `aec49f0` pusheado; nueva Preview Ready `dpl_HNbmedBjjH97yUo11QB1vPGFtY3u`, CI 39200710684 en curso. Variables de Production aprovisionadas; secreto worker distinto de Preview; API Brevo trasladada a Production sin leer su valor, envío de Preview desactivado en configuración. Envío Production aún apagado. Se agrega prueba /crono a CI y redirección temporal de raíz libre al prefijo. SMTP Auth ahora usa el remitente exclusivo verificado `crono@damianjure.com`, nombre Crono US y mínimo de contraseña 10; templates conservan RedirectTo. HIBP no habilitable sin cambio de plan (API 402), sin contratación. CI 39200710684 aprobada; check local final 308 tests y 8 E2E prefijo verdes con redirección raíz. Todavía sin despliegue Production ni corte DNS.
 
 ## Dominio propio — preparación sin corte, 18/10/2026
 

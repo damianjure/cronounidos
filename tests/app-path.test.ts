@@ -99,3 +99,24 @@ it("configuración de build admite solo raíz o /crono", async () => {
     "NEXT_PUBLIC_BASE_PATH",
   );
 });
+
+it("raíz libre redirige a la app solo en build prefijado y con URL canónica", async () => {
+  vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "/crono");
+  vi.stubEnv("APP_URL", "https://unidos.example.invalid/crono");
+  vi.resetModules();
+  const { default: config } = await import("../next.config");
+  expect(await config.redirects!()).toEqual([
+    {
+      source: "/",
+      destination: "https://unidos.example.invalid/crono/",
+      basePath: false,
+      permanent: false,
+    },
+  ]);
+  vi.stubEnv("APP_URL", "https://user:pass@example.invalid/crono");
+  await expect(config.redirects!()).rejects.toThrow("APP_URL");
+  vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "");
+  vi.resetModules();
+  const { default: root } = await import("../next.config");
+  expect(await root.redirects!()).toEqual([]);
+});

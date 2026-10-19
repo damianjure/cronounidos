@@ -7,6 +7,7 @@ permissions:
 jobs:
   foundation:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,6 +33,7 @@ jobs:
           retention-days: 7
   authenticated-local:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -56,11 +58,18 @@ jobs:
           fi
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e:auth:local
+      - name: Verificar despliegue bajo /crono
+        run: npm run test:e2e:subpath:local
+        env:
+          E2E_OUTPUT_DIR: /tmp/crono-subpath-e2e-results
+          E2E_REPORT_DIR: /tmp/crono-subpath-e2e-report
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: playwright-authenticated-report
-          path: /tmp/crono-auth-e2e-report/
+          path: |
+            /tmp/crono-auth-e2e-report/
+            /tmp/crono-subpath-e2e-report/
           retention-days: 7
       - name: Detener Supabase local
         if: always()
