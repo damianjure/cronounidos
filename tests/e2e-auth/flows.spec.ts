@@ -255,7 +255,9 @@ test("reunión: crea borrador y cancela conservando historial", async ({ page },
   page.once("dialog", (dialog) => dialog.accept());
   await row.getByRole("button", { name: "Cancelar reunión" }).click();
   await expect(page).toHaveURL(/\/cronograma\?cancelled=1$/);
-  await expect(page.locator("li").filter({ has: page.getByRole("heading", { name: title }) })).toContainText("Cancelada");
+  await expect(row).toHaveCount(0);
+  await page.goto(`/cronograma?view=history&q=${encodeURIComponent(title)}`);
+  await expect(row).toContainText("Cancelada");
 });
 
 test("edición parcial: notas, campos y enlaces no exponen otros bloques", async ({ page }, info) => {
@@ -389,7 +391,11 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   await expect(page.getByRole("heading", { name: "noviembre de 2026" })).toBeVisible();
   const daySelector=page.locator('section.calendar-day[aria-label="2026-11-20"] > details > summary');
   if(await daySelector.count()) await daySelector.click();
-  await expect(page.getByRole("region", { name: "Calendario mensual" }).getByRole("link", { name: new RegExp(`${metadata.title}.*Sin puestos requeridos`) })).toBeVisible();
+  await expect(page.locator(".calendar-grid").getByRole("link", { name: new RegExp(`${metadata.title}.*Sin puestos requeridos`) })).toBeVisible();
+  await page.getByLabel("Día seleccionado", {exact:true}).selectOption("2026-11-20");
+  await expect(page.getByRole("region", {name:"Agenda del día seleccionado"})).toContainText(metadata.title);
+  await page.getByRole("button", {name:"Ver reuniones del 2026-11-01",exact:true}).click();
+  await expect(page.getByLabel("Día seleccionado", {exact:true})).toHaveValue("2026-11-01");
   await expect(page.getByRole("link", { name: "Mes siguiente" })).toHaveAttribute("href", "/calendario?month=2026-12");
   await expect(page.getByRole("region", { name: "Próximas tres reuniones" }).locator(".member-list > li")).toHaveCount(3);
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
@@ -792,4 +798,37 @@ test('en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
   await page.reload();await expect(page.getByRole('heading',{name:'Reunión cerrada',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Iniciar reunión y primera actividad',exact:true})).toHaveCount(0);
   await page.screenshot({path:`/tmp/crono-live-${info.project.name}.png`,fullPage:true});
  }finally {await info.attach('realtime-packet-metadata',{body:JSON.stringify(realtimePackets),contentType:'application/json'});await page.context().setOffline(false);await other.close();}
+});
+
+
+test("listado: próximas, historial, búsqueda literal y paginación sin perder filtros", async ({ page }, info) => {
+  test.setTimeout(90000);
+  const client = createClient(process.env.E2E_SUPABASE_URL!, process.env.E2E_PUBLISHABLE_KEY!, {auth:{persistSession:false}});
+  const signed = await client.auth.signInWithPassword({email, password:process.env.E2E_TEST_PASSWORD!});
+  expect(signed.error).toBeNull();
+  const org = await client.from("organizations").select("id").eq("slug", "crono-e2e").single();
+  expect(org.error).toBeNull();
+  const prefix = `Listado UI % ${info.project.name}-${Date.now()}`;
+  const future = new Date(Date.now()+30*86400000).toISOString().slice(0,10);
+  for(let i=0;i<29;i++) {
+    const response = await client.rpc("create_editor_meeting", {p_org:org.data!.id, p_metadata:{title:`${prefix} ${String(i).padStart(2,"0")}`,date:i>0&&i<27?future:"2020-01-01",startLocalTime:"10:00",timezone:"America/Argentina/Buenos_Aires",meetingTypeId:null,seriesId:null},p_template:null});
+    expect(response.error).toBeNull();
+    if(i === 0) {
+      const meeting = snapshotSchema.parse(response.data);
+      const revised = await client.rpc("save_editor_snapshot", {p_meeting:meeting.meetingId,p_expected_version:meeting.version,p_metadata:{...meeting.metadata,title:`${prefix} revisado`,date:future},p_blocks:[]});
+      expect(revised.error).toBeNull();
+    }
+  }
+  await login(page);
+  await page.goto(`/cronograma?q=${encodeURIComponent(prefix)}&status=draft`);
+  const list = page.getByRole("region", {name:"Listado de reuniones"});
+  await expect(list.locator(".member-list > li")).toHaveCount(25);
+  await page.getByRole("link", {name:"Página siguiente",exact:true}).click();
+  await expect(list.locator(".member-list > li")).toHaveCount(2);
+  expect(new URL(page.url()).searchParams.get("q")).toBe(prefix);
+  expect(new URL(page.url()).searchParams.get("status")).toBe("draft");
+  await page.getByRole("navigation", {name:"Período de reuniones"}).getByRole("link", {name:"Historial",exact:true}).click();
+  await expect(list.locator(".member-list > li")).toHaveCount(2);
+  await expect(page.getByText("Página 1", {exact:true})).toBeVisible();
+  await client.auth.signOut();
 });

@@ -1,0 +1,103 @@
+import { test, expect } from "@playwright/test";
+test("ingreso enfocado: sin menú interno, enlaces amplios y sin regla de alta", async ({
+  page,
+}) => {
+  await page.goto("/ingresar");
+  await expect(
+    page.getByRole("navigation", {
+      name: /Navegación principal|Navegación móvil/,
+    }),
+  ).toHaveCount(0);
+  await expect(page.getByText("Al menos 10 caracteres.")).toHaveCount(0);
+  for (const name of [
+    "Crear cuenta",
+    "Olvidé mi contraseña",
+    "Ver agenda pública",
+  ]) {
+    const link = page.getByRole("link", { name, exact: true });
+    await expect(link).toBeVisible();
+    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
+  await page.getByRole("link", { name: "Crear cuenta", exact: true }).click();
+  await expect(page.getByText("Al menos 10 caracteres.")).toBeVisible();
+  await expect(page.getByText(/tu cuenta necesita aprobación/)).toBeVisible();
+});
+test("detalle: teclado retorna al equipo y escritorio conserva agenda interactiva", async ({
+  page,
+}, info) => {
+  await page.goto("/demo/cronograma");
+  const first = page.getByRole("button", {
+    name: /10:10 Alabanza y Adoración/,
+  });
+  await first.click();
+  const detail = page.getByRole(
+    info.project.name === "mobile" ? "dialog" : "region",
+    { name: "Alabanza y Adoración", exact: true },
+  );
+  const team = detail.getByRole("button", { name: /Equipo ficticio/ });
+  await team.click();
+  await page.keyboard.press("Escape");
+  await expect(detail).toBeVisible();
+  await expect(team).toBeFocused();
+  await page.screenshot({path:`/tmp/crono-ui-detail-${info.project.name}.png`, fullPage:true});
+  if (info.project.name === "desktop") {
+    await team.click();
+    await expect(
+      page.getByRole("region", { name: "Equipo ficticio", exact: true }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: /10:00 Prueba de sonido/ }).click();
+    await expect(
+      page.getByRole("region", { name: "Prueba de sonido", exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await page.goForward();
+    await expect(
+      page.getByRole("region", { name: "Prueba de sonido", exact: true }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Cerrar detalles" }).click();
+    await expect(
+      page.getByRole("region", { name: "Prueba de sonido", exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: /10:00 Prueba de sonido/ }),
+    ).toBeFocused();
+  }
+});
+
+test("campos distinguibles y tipografía de entrada legible en ambos temas", async ({
+  page,
+}, info) => {
+  function luminance(rgb: string) {
+    const numbers = rgb
+      .match(/[\d.]+/g)!
+      .slice(0, 3)
+      .map(Number)
+      .map((x) => {
+        const s = x / 255;
+        return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      });
+    return numbers[0] * 0.2126 + numbers[1] * 0.7152 + numbers[2] * 0.0722;
+  }
+  for (const theme of ["light", "dark"]) {
+    await page.goto("/configuracion");
+    await page.getByLabel("Tema", { exact: true }).selectOption(theme);
+    await page.goto("/ingresar");
+    const colors = await page
+      .getByLabel("Correo electrónico", { exact: true })
+      .evaluate((el) => {
+        const s = getComputedStyle(el);
+        return {
+          border: s.borderTopColor,
+          background: s.backgroundColor,
+          font: parseFloat(s.fontSize),
+        };
+      });
+    const a = luminance(colors.border),
+      b = luminance(colors.background);
+    expect(
+      (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
+    ).toBeGreaterThanOrEqual(3);
+    expect(colors.font).toBeGreaterThanOrEqual(16);
+    await page.screenshot({path:`/tmp/crono-ui-login-${info.project.name}-${theme}.png`, fullPage:true});
+  }
+});

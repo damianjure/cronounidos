@@ -18,6 +18,7 @@ import {
 import { Button } from "./ui/button";
 import { MobileLayoutContext } from "./use-mobile-layout";
 import { LinkProgress } from "./link-progress";
+import { isSectionActive } from "@/lib/schedule-list";
 const navigation = [
   { href: "/inicio", label: "Inicio", icon: Home },
   { href: "/cronograma", label: "Cronograma", icon: LayoutList },
@@ -45,7 +46,38 @@ export function Shell({ children }: { children: React.ReactNode }) {
     return () => query.removeEventListener("change", sync);
   }, []);
   const active = (href: string) =>
-    path === href ? ("page" as const) : undefined;
+    isSectionActive(path, href) ? ("page" as const) : undefined;
+  const authPage = [
+    "/ingresar",
+    "/registro",
+    "/recuperar",
+    "/actualizar-clave",
+  ].includes(path);
+  if (authPage)
+    return (
+      <div className="shell auth-shell">
+        <a className="skip-link" href="#contenido">
+          Saltar al contenido
+        </a>
+        <header className="auth-header">
+          <Link
+            href="/"
+            className="logo"
+            aria-label="Crono US · agenda pública"
+          >
+            <span className="brand-mark">
+              <Clock3 size={25} aria-hidden="true" />
+            </span>
+            <span>
+              Crono US<small>Unidos para Servir</small>
+            </span>
+          </Link>
+        </header>
+        <main id="contenido" className="auth-main">
+          {children}
+        </main>
+      </div>
+    );
   return (
     <div
       className="shell"

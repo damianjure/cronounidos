@@ -57,7 +57,9 @@ export function AuthForm({
               type="password"
               name="password"
               aria-label="Contraseña"
-              aria-describedby="password-requirements"
+              aria-describedby={
+                mode === "login" ? undefined : "password-requirements"
+              }
               minLength={10}
               maxLength={128}
               autoComplete={
@@ -65,9 +67,11 @@ export function AuthForm({
               }
               required
             />
-            <span id="password-requirements" className="muted">
-              Al menos 10 caracteres.
-            </span>
+            {mode !== "login" && (
+              <span id="password-requirements" className="muted">
+                Al menos 10 caracteres.
+              </span>
+            )}
           </label>
         )}
         {state.message && (
