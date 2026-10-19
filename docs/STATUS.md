@@ -1,0 +1,154 @@
+# Estado actual — Crono US
+
+> Documento vivo de una página. Actualizarlo en cada cambio de estado. Los `SPRINT-*.md`, `EMAIL.md` y `SETUP.md` conservan el historial y la evidencia detallada.
+
+**Última actualización:** 19/10/2026 · rama `codex/sprint-2-editor` · Production **Ready; dominio en propagación, aceptación pendiente** · Preview protegida en Vercel · Supabase independiente `ivmhgizuofxdvvvzdxnl` (35 migraciones; sin seed general, con dataset DEMO autorizado).
+
+## Lanzamiento autorizado en curso — 19/10/2026
+
+**Checkpoint posterior 05:20 UTC:** corregido el allowlist del scheduler, que todavía rechazaba `/crono/api/internal/feedback-email`: migración aditiva `20261019051614` aplicada tras dry-run de un único pendiente. Ahora **35 migraciones**, 0 tablas públicas sin RLS, worker privado sin EXECUTE de anon/authenticated y search_path vacío. Regresión roja primero (3 casos), luego 15 pruebas nuevas verdes; lint/tipos/build y **323 tests/30 suites** aprobados. Revisión manual por diff exacto; no independiente. PR de release [#1](https://github.com/damianjure/cronounidos/pull/1) creado y adjunto, todavía sin fusionar. Seis pruebas remotas adicionales aprobadas: OTP recovery real/cookie `/crono` y autenticación del worker (401/401/503 con email apagado). Las cinco cuentas QA ficticias quedaron suspendidas, sesiones revocadas y JWT anterior sin permisos verificado; historial aislado conservado, 0 blobs. No se cambió ninguna cuenta real. Prueba técnica de correo en la organización real creada/cerrada con autorización del propietario mediante SQL de Management acotado + RPC authenticated (no login humano/UI): un único destinatario propio, sin equipos/personas, cierre **05:15:38.777833 UTC**, sin tocar el reloj; feedback no debe existir antes de **05:25:38.777833 UTC**. Email aún apagado y Vault aún en Preview. Brevo confirma Crono US verificado. DNS sigue propagando; GoDaddy confirma proveedor Cloudflare y bloquea edición de la zona anterior. No hay lanzamiento público confirmado.
+
+
+**Checkpoint remoto 05:10 UTC:** CI **39201847455 aprobada** para `99edc18`: 308 tests, 48 E2E base +27 autenticadas +8 prefijo, 11 combinaciones no aplicables. Production corregida y promovida: **`dpl_GFAeoDn3bSaE8aTzjhVV6TxhQYeh`**, funciones `gru1`; dominios apex/www asignados y verificados por Vercel, www→apex 308. Auth Site URL y tres callbacks Production configurados, conservando Preview. **60 comprobaciones remotas** (30 autorización/publicación +20 HTTP/Auth/Storage +8 en vivo/Realtime +2 limpieza por acción real) aprobadas en organización QA ficticia aislada, sin tocar el dataset real. Login real de admin por Brave correcto. La clave secret inicialmente recuperada sin `reveal=true` fue rechazada; corregida mediante API oficial, comprobada con Auth Admin 200, custodiada en Infisical, redeploy y limpieza física del archivo QA por la app verificados. No se rotaron claves ni ampliaron permisos.
+
+**DNS en propagación, no lanzamiento confirmado:** Cloudflare conserva 5 registros DNS only; únicamente dos A cambiados a `216.198.79.1` y `64.29.17.1`, respuestas directas donna/lee verificadas. GoDaddy confirma nameservers personalizados donna/lee. A las 05:09 UTC, registro .digital y resolver público aún responden ns29/ns30 y parking: HTTPS público final todavía no validado. Feedback Production sigue apagado; Vault aún apunta a Preview. QA ficticia debe retirarse/suspenderse antes de habilitar el envío. Google apagado. Subida por API y apertura privada reales aprobadas; subida desde Brave no completada porque la extensión no permite file URLs: no se declara esa prueba UI aprobada. Detalle en `PRODUCTION-RELEASE.md`.
+
+
+El propietario autoriza completar configuración y desplegar Production en `unidos.digital/crono`, incluido DNS, sin nuevas funciones fuera del alcance. Preflight remoto: Supabase exclusivo saludable; 0 tablas públicas sin RLS; migración aditiva de canciones `20261018103000` aplicada por CLI tras dry-run que mostró únicamente ese pendiente. La Preview actual permanece operativa. MCP Cloudflare requiere reautenticación; consolas Cloudflare/GoDaddy accesibles en Brave, inventario DNS revisado. Backup lógico por pooler obtenido con PostgreSQL 17 y cifrado; roundtrip verificado, clave custodiada y comprobada por CLI en Infisical Production (la respuesta MCP transforma valores). Storage remoto: 0 objetos al respaldar. Código `aec49f0` pusheado; nueva Preview Ready `dpl_HNbmedBjjH97yUo11QB1vPGFtY3u`, CI 39200710684 en curso. Variables de Production aprovisionadas; secreto worker distinto de Preview; API Brevo trasladada a Production sin leer su valor, envío de Preview desactivado en configuración. Envío Production aún apagado. Se agrega prueba /crono a CI y redirección temporal de raíz libre al prefijo. SMTP Auth ahora usa el remitente exclusivo verificado `crono@damianjure.com`, nombre Crono US y mínimo de contraseña 10; templates conservan RedirectTo. HIBP no habilitable sin cambio de plan (API 402), sin contratación. CI 39200710684 aprobada; check local final 308 tests y 8 E2E prefijo verdes con redirección raíz. Production staged **Ready** verificada por CLI: `dpl_HFa5D2ARK5RjbYh1Zr92knVvLyxU`, fuente `99edc18`, funciones `gru1`, prefijo `/crono`; Vercel asignó el alias técnico `crono-unidos-damianjure-5692s-projects.vercel.app` pese a `--skip-domain`. No equivale al lanzamiento: sin dominio `unidos.digital`, corte DNS, QA remota final ni aceptación. CI de `99edc18` todavía en curso (`39201847455`).
+
+## Dominio propio — preparación sin corte, 18/10/2026
+
+Destino elegido: **`https://unidos.digital/crono`**; Cloudflare para DNS, GoDaddy conserva el registro. Zona Cloudflare creada en plan Free, estado **pending**, con los 5 registros existentes importados, TTL 3600 y **DNS only**. Respuestas directas de los nuevos nameservers verificadas; la delegación pública sigue en GoDaddy. No se cambió el destino web, correo, nameservers, asignación de Vercel ni Production. [Inventario, límites y plan seguro](DOMINIO-UNIDOS-DIGITAL.md).
+
+Adaptación **local implementada y verificada**: prefijo opt-in al compilar, Auth/enlaces/PWA y aislamiento de cachés/cookies. Check final: lint/tipos/**307 tests / 29 suites**/build verdes; build adicional con `/crono` verde. Chrome **48 base + 27 autenticadas raíz + 8 específicas del prefijo = 83 aprobadas**; 11 combinaciones no aplicables (10 base / 1 auth). Cobertura configurada: **98,47% líneas / 94,68% ramas**; runtime audit 0. Incluye sesión/logout, cookies acotadas, GET de canciones, Storage privado, alta/publicación, público sin notas y fallback offline dentro del scope. Revisión manual, no independiente. La Preview existente conserva raíz hasta coordinar su configuración. Sin push, deploy, migración o configuración remota de esta adaptación. Pendiente QA remota/PWA física, inventario completo GoDaddy y preparar Vercel antes del cambio DNS. MCP Vercel respondió 403 en este equipo; consulta equivalente por CLI autenticada funcionó: dominio externo, aún no apunta a Vercel, sin conflictos reportados por ese endpoint. No constituye una comprobación global de propiedad/asignación.
+
+## Cambio autorizado en curso — marca y matriz
+
+18/10/2026: nuevo nombre visible **Crono US**. Matriz aprobada implementada sobre las RPC/permisos existentes: tabla desktop con cabecera/rol fijos, selector de reunión mobile, leyenda textual y consulta primero. App/PWA/correos futuros y estudio con la nueva marca; cache offline público v2; sin cambiar IDs ni URLs de servicios. Check final: lint/tipos/build y **284 tests/27 suites** verdes; base Chrome **48 aprobadas / 10 no aplicables**. **Autenticadas completas: 27 aprobadas / 1 no aplicable; total 75 E2E Chrome**. Matriz claro/oscuro desktop/mobile con axe sin violaciones detectadas y sin overflow. Primera ejecución auth: 26 aprobadas/1 fallida por asociación de etiqueta/selector móvil; corregida con label/id explícitos y repetida la suite completa (27 verdes). Revisión manual de código y capturas, no review independiente. [Alcance](MATRIZ-UI.md). Google Cloud renombrado a Crono US; marca OAuth guardada y cliente exclusivo «Crono US · Preview» creado. Falta guardar en Supabase (dashboard pide iniciar sesión en Brave); el propietario eligió continuar ese paso después. Google sigue apagado en la app, sin prueba real, sin activar facturación o Production. Los 280 tests/73 E2E de abajo corresponden al checkpoint anterior.
+
+## Qué funciona (verificado en local/CI/Preview)
+
+| Área | Estado |
+|---|---|
+| Auth email, aprobación, permisos granulares, RLS | ✅ Sprints 0–1 |
+| Editor: crear/duplicar/publicar, drag táctil/mouse/teclado, plantillas, contenidos, archivos privados, edición acotada por equipo | ✅ Sprint 2 |
+| Confirmaciones, reemplazos, conflictos, calendario, matriz de cobertura | ✅ Sprint 3 |
+| Modo en vivo: cronómetros con reloj de servidor, ETA, Realtime + polling, sin operaciones offline | ✅ Sprint 4 |
+| Feedback +10 min in-app, panel solo admin | ✅ Sprint 5 (in-app) |
+| Correo de feedback (Brevo) | ✅ Aceptación y recepción del aviso técnico verificadas en Gmail/Promociones; Production pendiente |
+
+Última CI remota verde comprobada: **`c97f7cd` (run 39126610701)**, foundation y authenticated-local aprobados: lint, tipos, **251 tests / 23 suites**, build, runtime audit y **73 E2E Chrome** (46 base + 27 autenticados). Once combinaciones específicas de otro formato no aplicables (10 base / 1 auth); regresiones móviles/desktop existentes conservadas. Preview **Ready**, `dpl_38f1eNRFhk9AnzXMcs5j3pHgCyxC`, `gru1`, alias estable de rama. Smoke remoto: manifest 200, demo de consulta 200, consulta interna sin sesión 307. Capturas y QA con usuarios diferenciados de esta entrega son locales/CI; no se declara QA visual remota con sesión ni PWA física. Documentación posterior no cambia el código probado.
+
+## Ampliación autorizada en curso — 18/10/2026
+
+Código local: ingreso Google PKCE desactivado por defecto; biblioteca existente ampliada con Spotify/YouTube, consulta `/canciones` y enlaces en actividades; recursos con identificación Drive/Canva. No se amplían permisos ni se importan documentos. Migración `20261018103000_song_media_links.sql` aplicada **solo localmente**; aplicar a Preview antes de desplegar las nuevas consultas. [Configuración Google](GOOGLE-AUTH.md) · [Recursos y canciones](RECURSOS-Y-CANCIONES.md).
+
+**Lint/tipos/build y 280 tests/25 suites verdes; 73 E2E Chrome (46 base + 27 autenticadas), 11 combinaciones no aplicables; runtime audit 0.** Las E2E prueban guardado/lectura de URLs ficticias y Storage privado. Reconfirmación final completa: 46 E2E base + 27 autenticadas sobre el código final, incluidos ajustes de cancelación OAuth y canva.link. El primer intento base no inició navegadores por faltar el Chromium descargado; repetido con Google Chrome instalado, 46/46 aplicables verdes. Integración SQL de canciones reejecutada tras reducir ruido de formato: 46 tests verdes. Sin push/despliegue de esta ampliación ni migración remota, credenciales nuevas o activación de Production.
+
+Estudio visual ampliado con **13 pantallas restantes** desktop/mobile y láminas: Inicio, Confirmaciones, Matriz, Vivo, Feedback, Administración, Configuración, Acceso, Canciones, Recursos, Alta, Plantillas y Puestos. QA de 52 combinaciones de tamaño/tema sin overflow horizontal; 32 capturas nuevas. Es propuesta, no rediseño aplicado. La matriz real ya existe y no se duplica. [Lista consolidada de sprints y gates](PRODUCCION-CHECKLIST.md).
+
+**Brave conectado y control verificado.** Google Cloud abrió con la sesión del propietario; búsqueda inicial sin proyecto y alta autorizada completada: **Crono Unidos / `crono-unidos`**, en la organización del propietario, sin activar facturación. Sin modificar Caja Chica ni otros proyectos. Autorización recibida para cliente OAuth de identidad y secreto en Supabase. Asistente preparado con nombre/contactos y audiencia externa en modo prueba; **detenido antes de aceptar la Política de Datos de Google**, pendiente revisión/aceptación por el propietario en Brave. Todavía sin cliente ni secreto. El enlace real de Drive abrió un PDF; Canva redirigió al editor de invitado: revisar permiso de edición antes de compartir. No se modificó contenido ni se guardaron esos enlaces en datos remotos o Git.
+
+## Bootstrap de herramientas de diseño — 18/10/2026
+
+Sección 0 del archivo adjunto ejecutada con autorización para **instalar, no integrar**: 7 skills locales fijadas por commit, guía `design-system/MASTER.md`, Serwist, Schedule-X y 12 componentes shadcn nuevos. Botón, calendario/PWA actuales y `AGENTS.md` vigente conservados. [Inventario y límites](BOOTSTRAP-DESIGN.md).
+
+Verificación local posterior: lint/tipos/build y **256 tests / 24 suites** verdes; Chrome base **46 aprobadas / 10 combinaciones no aplicables**. Autenticadas **27 aprobadas / 1 combinación no aplicable**; total **73 E2E Chrome**. Generador: 26 tests propios aprobados. Runtime audit 0; auditoría completa mantiene 5 entradas high de una cadena preexistente de herramientas de desarrollo (braces); reparación compatible pendiente. **Bootstrap original no 100% completo:** la skill `nextjs-pwa` no pudo instalarse porque su repositorio no está accesible. Ninguna biblioteca nueva está activada en la app y no se cierran gates de Production. Cambios guardados en commits locales, sin push ni despliegue de este bootstrap.
+
+## Guía visual y wireframes — propuesta del 18/10/2026
+
+Creado un estudio independiente para revisar **cronograma, equipos y calendario en desktop/mobile**, con colores, Source Sans 3 propuesta, tamaños/interlineado, movimiento, claro/oscuro y flujo de usabilidad. [Guía y límites](GUIA-VISUAL.md); prototipo en `docs/design/visual-guide-v1/`. Es una propuesta, no aprobación ni UI implementada en la app.
+
+QA en navegador integrado: 12 capturas principales (seis vistas × ambos temas), recorridos locales de consulta/detalle/equipo, búsqueda, calendario y borrador simulado; sin errores de consola observados. Comprobación de ancho/targets en 1280/375 px y 14 pares de contraste aprobados. Sintaxis y lint verdes. Sin nuevas pruebas funcionales de la app, publicación, migraciones, cambios de permisos, despliegue ni cierre de gates de Production. Pendiente revisar y aprobar la dirección antes de implementar.
+
+## Gates antes de Production
+
+1. **Brevo:** ~~bloqueo de IP~~ resuelto y envío aceptado en Preview (17/10). Recepción comprobada en Gmail/Promociones (Message-ID coincide con el outbox). Faltan variables de Production y confirmar bandeja/alias de respuestas (ver `EMAIL.md`).
+2. ~~**CSP**~~ aplicada (17/10, `0f37490`): se recorrieron en Preview las páginas públicas e internas con sesión de admin (inicio, cronograma, editor, contenidos, catálogos, calendario, cobertura, confirmaciones, personas, administración, feedback, en vivo con Realtime). No hubo violaciones propias; la prueba `new Function` de zod se evita con `jitless`. Subida bajo CSP verificada nuevamente en Chrome local desktop/mobile; falta repetirla en Preview remota.
+3. **Supabase Auth:** activar protección de contraseñas filtradas (el advisor la sigue marcando el 17/10; se activa en el panel: Auth → Password security).
+4. **Scheduler:** ✅ en Preview (17/10): `pg_cron` y `pg_net` presentes, los 2 jobs activos y más de 1000 ejecuciones `succeeded` en 24 h. Repetir `scripts/check-scheduler.sql` si Production usa otro proyecto Supabase.
+5. **QA remota** de Auth/RLS con cuentas de distintos roles y aceptación de invitación.
+6. **PWA en dispositivos físicos** iOS/Android (instalación y gestos). El propietario tiene ambos teléfonos disponibles; falta ejecutar y registrar el recorrido.
+7. **Región `gru1`:** ✅ desplegada y medida (17/10, 12 pedidos espaciados por ruta): `/` p50 250 ms (antes ~700 ms en `iad1`), `/ingresar` p50 171 ms. Falta probar el modo en vivo con muchos dispositivos reales detrás de una misma IP; las lecturas en vivo ya van directo a Supabase (ver `REVIEW-2026-10-17.md`).
+8. **Reparaciones del review:** ✅ F1–F4 reparados, pusheados y desplegados/verificados en Preview; CI 39030215209 aprobada en `34aa19a`. No habilita Production mientras sigan abiertos los demás gates.
+9. **Dominio** `unidos.digital/crono` (reemplaza el destino propuesto `crono.damianjure.com`): adaptación al prefijo, DNS Cloudflare pendiente de delegación, asignación/SSL en Vercel, redirects de Auth y variables de Production. Ver `DOMINIO-UNIDOS-DIGITAL.md`.
+
+## Cambios del 17/10/2026 (CI comprobada hasta `87f67ae`)
+
+- Test de contrato `SECURITY DEFINER` (`tests/integration/security-definer.test.ts`, ver `DATABASE.md`).
+- CSP aplicada (`next.config.ts`, tras checkpoint inicial Report-Only).
+- Compensación de alta/invitación: F1 reparado localmente; ante un fallo o resultado incierto se conserva Auth y se exige revisión de membresía, nunca borrado automático.
+- Validación zod en acciones de administración (`tests/admin-input.test.ts`).
+- Editor: F2 reparado localmente; movimientos disponibles durante el guardado, edición restante bloqueada y regresiones de persistencia/rollback en desktop/mobile.
+- `scripts/check-scheduler.sql` para verificar pg_cron/pg_net y jobs.
+- Limpieza local de builds `.next-*` viejos.
+- Región `gru1`, lecturas en vivo directas a Supabase con polling adaptativo y `SubmitButton` contra doble envío (eslint/tsc/219 tests/build verdes; E2E verde en CI `ab65774`).
+
+## Review y estrés del 17/10/2026
+
+Ver `REVIEW-2026-10-17.md`. La concurrencia y los cortes pasaron sin pérdidas ni duplicados. Gates nuevos: **región de Vercel → `gru1`**, **riesgo de bloqueo del firewall de Vercel con IP compartida en modo en vivo**, **doble envío en formularios**.
+
+## Próximos pasos sugeridos
+
+**Mejora desktop autorizada:** implementada y verificada localmente (`b462517`, `33712d6`): alta guiada, cabecera/acciones compactas, detalle por secciones, búsqueda de bibliotecas/personas y feedback de movimiento/guardado. Lint/tipos/build y **245 tests**, Chrome **38 base + 24 autenticados** aprobados. [Entrega y límites](DESKTOP-EDITOR.md). Pusheada hasta `96c0f9d`; CI 39051769548 aprobada y Preview Ready verificada. Los cambios documentales posteriores no modifican el código probado. Rediseño móvil pospuesto por el propietario; sus regresiones existentes siguen pasando. Sin migraciones, cambios de secretos ni activación de Production.
+
+1. Completar instalación/recorrido de la PWA en Android e iPhone. Preview ya está desplegada; la región `gru1` no requiere otro cambio de infraestructura.
+2. Completar los gates abiertos (seguridad, QA remota, PWA física, alias de respuestas y Production) y operar **una reunión real** con 2–3 líderes antes de sumar funcionalidades.
+3. Configurar los tipos de actividad reales desde Tipos y plantillas: ahora hay 12 tipos DEMO creados a pedido del propietario; no sustituyen la configuración real ni se ejecutó el seed general. Deuda técnica: continuar la extracción del editor (plan en `IMPLEMENTATION-NOTES.md`); picker, catálogos y aviso de cambios ya se separaron.
+
+### Referencia UX desktop — 17/10/2026
+
+Se revisó Tecnoiglesia One en Brave con sesión existente: pestañas, selector de bloques, formularios de predicación/canción, biblioteca, alta de rol por área, recursos/notas, datos del servicio y selector vacío de plantillas. Primer recorrido cancelado sin guardar; sin escrituras de contenido desde Codex. [Propuesta y límites](REFERENCIA-DESKTOP-TECNOIGLESIA.md): adoptar carga guiada por tipo, toolbar compacta y detalle contextual sobre el modelo actual. **Análisis, no rediseño implementado ni ampliación del PRD.** El propietario cargó tres bloques: filas con handle/icono/título/duración/notas/acciones, total 46/90 min (44 restantes). Después se observó el cambio de orden del propietario (lectura antes de bienvenida), con duraciones intactas; no se verificaron trayectoria/animación ni persistencia. Se abrió Editar Bloque de bienvenida sin cambiar campos ni guardar; Cancelar/cierre no mostró cambio verificable y puede quedar abierto para cierre manual. Scroll/arrastre nativo sigue bloqueado con `noWindowsAvailable` incluso con Brave visible; Chrome alternativo mostró pantalla vacía. Codex no reordenó ni eliminó bloques. PWA física y gates de Production permanecen pendientes.
+
+## Segunda revisión integral — 17/10/2026
+
+**Actualización de referencia UX:** el propietario adjuntó una grabación de 24,15 s; se observaron el bloque atenuado siguiendo el puntero, desplazamiento anticipado de filas y asentamiento al soltar. La referencia visual del drag ya está revisada sin depender del control de Brave. No verifica persistencia/red/teclado/táctil ni implica cambios de código o cierre de gates de Production; detalle en `REFERENCIA-DESKTOP-TECNOIGLESIA.md`.
+
+[Informe y reproducciones](REVIEW-2026-10-17-CODEX.md). Pruebas existentes: 219/219, SQL/RLS 95/95 (incluidas en las 219), Chrome base 30/30 y autenticado 18/18. Sondas CSP + subida local 2/2; cola del editor falla 2/2 y compensación administrativa falla 1/1 al exigir el comportamiento seguro/documentado. **No está todo aprobado por el solo hecho de que CI esté verde.** Remoto: 33 migraciones, RLS en todas las tablas públicas, dos jobs activos y una fila de correo accepted; la recepción se comprobó después por Gmail (ver actualización). En ese checkpoint del review no se cambiaron funciones ni servicios.
+
+### Reparaciones verificadas en local — 17/10/2026
+
+F1 conserva Auth y exige reconciliación ante errores de membresía (14 pruebas de orquestación). F2 permite encolar movimientos: 6 E2E nuevas comprueban orden final, versión, recarga y rollback del primer/segundo guardado. F3/F4 usan directorios propios y aserciones de estrés; 6 regresiones verifican protección de rutas y fallos con exit code no cero. Estrés SQL: 200 usuarios / 121 solicitudes y 1000 usuarios / 761 solicitudes, sin duplicados y con aserciones completas, ambos exit 0. **No son 1000 navegadores ni una prueba del Wi-Fi real.** Sin cambios remotos ni activación de Production.
+
+### Avance de Preview y correo — 17/10/2026
+
+Cuatro commits hasta `34aa19a` pusheados a `codex/sprint-2-editor`. Preview **Ready**, `dpl_23o524cSA1jstjv56QxpkvpPYbK7`, funciones `gru1`; CI **39030215209 aprobada**. Smoke: manifest 200, cronograma sin sesión 307 a ingreso, worker sin secreto 401. Chrome con sesión existente muestra el nuevo aviso seguro de membresía (solo lectura; no se simuló fallo de alta remoto). Correo técnico anterior recibido en Gmail/Promociones, correlacionado por Message-ID; sin reenvío. Production no activa, rama main y sin variables; sin cambios de configuración.
+
+
+## Datos ficticios autorizados — 17/10/2026
+
+Carga terminada en Preview: **3 reuniones nuevas en borrador (12/8/4 bloques; 120/75/45 min)**, **20 personas del directorio**, **6 equipos**, **20 roles funcionales**, 12 tipos de bloque y 3 tipos de reunión. Incluye 3 tareas paralelas, 14 puestos y 51 asignaciones pendientes. No son cuentas ni roles de acceso. Las dos reuniones previas se conservaron; Auth/perfiles/membresías/grants y outbox sin cambios. Sin publicación, invitaciones, envío de correos ni activación de Production.
+
+[Manifiesto, método y verificación](DATOS-DEMO.md). Alta de los tres borradores por UI autenticada; población ficticia administrativa mediante una transacción acotada al proyecto/organización/IDs, probada antes en PGlite. No equivale a probar altas/asignaciones mediante la UI ni permisos multirol. Chrome confirmó los tres editores, horarios, responsables y directorio. Los gates de Production no cambian.
+
+
+## Alineación puntual del editor — 17/10/2026
+
+A pedido del propietario, solo dos ajustes: controles de minutos/flechas más compactos y sin superposición, y «Opciones avanzadas» como última sección del detalle (incluido después de las paralelas). Causa reproducida: handle de mínimo 44 px dentro de una columna de 36 px invadía el horario. Columna corregida a 44 px, separación explícita, marco visual de flechas/handle de 34 px conservando área interactiva de 44 px; minutos de 60 px con unidad alineada. Sin cambios de datos, permisos ni lógica de persistencia.
+
+Verificación local: lint/typecheck/build y 245 tests aprobados; E2E base Chrome **39 aprobadas** (9 combinaciones móviles de specs desktop no aplican; regresiones móviles existentes aprobadas). Regresión nueva reproduce el solapamiento original y verifica separación a 1100/1280/1450/1600 px, título largo, última sección y enlace «Ir a avanzado». Capturas claro/oscuro revisadas. Suite autenticada local: **24/24 aprobadas**, incluidas persistencia/rollback, Storage, permisos y vivo desktop/mobile. Preview fuente `6f2788e` **Ready**, `dpl_CpZAmyQnVJRi7SVm5fJVBpZScWBF`, `gru1`; Chrome remoto confirmó ancho de minutos 60 px, handle 44 px y Avanzado como última sección, sin guardar cambios de datos. CI remota 39064796085 en curso al registrar este checkpoint (no se declara verde). Production sin cambios.
+
+
+## Personas y equipos — 18/10/2026
+
+Mejora autorizada implementada localmente: pestañas Personas/Equipos/Invitaciones y accesos (solo admin), lista compacta con etiquetas, búsqueda sin acentos/filtros/orden, detalle de equipo con formularios existentes y resumen de datos visibles. Cuenta/estado solo consultado después del check administrativo, sin exponer correos ni identidades Auth. [Alcance y límites](DIRECTORIO-EQUIPOS.md). Sin cambios de datos remotos, permisos ni migraciones.
+
+Checkpoint: lint/tipos/build y **247 tests / 21 suites** aprobados; E2E base **39 aprobadas / 9 combinaciones desktop no aplicables en móvil**. Suite autenticada completa **24/24**, incluidas cuentas de integrante/responsable sin panel ni etiquetas de acceso administrativas; persistencia/rollback, Storage, confirmaciones y vivo conservados. Capturas desktop/mobile y axe local aprobados. Corrección final de plurales: check completo y recheck del directorio **2/2**. Fuente `fccfe9d` pusheada, CI **39095666533 verde** y Preview **Ready** (`dpl_6QCFDQM7k2rZoMjHW3yFQBe3orEN`, `gru1`). No se crearon ni modificaron personas/equipos/cuentas remotos durante esta entrega. QA visual remota con sesión y gates de Production permanecen pendientes; Chrome no estaba conectado en esta sesión.
+
+## Consulta interna y rediseño mobile autorizados — 18/10/2026
+
+El propietario autorizó empezar el código después de elegir los wireframes. Acuerdo preservado en [MOBILE-UX.md](MOBILE-UX.md): consulta primero en mobile/desktop, detalle por niveles, edición explícita, handle exclusivo mobile y directorio equipos primero. **Plan documentado; implementación nueva todavía no iniciada ni verificada en este checkpoint.** Primera etapa: separar consulta interna del editor respetando revisión publicada y permisos. La evidencia previa de 247 tests/63 E2E no se atribuye a este rediseño. No se cambiaron código ejecutable, datos, secretos, servicios ni Production.
+
+### Implementación mobile en verificación — 18/10/2026
+
+Implementados en el checkout: consulta interna `/cronograma/[id]/ver` (publicado primero y datos filtrados por RLS), enlaces de títulos/calendario, detalles anidados con historial/foco, edición mobile separada, selector guiado compartido, acciones de bloque con confirmación, handle exclusivo visual mobile y directorio por equipos/pestañas/alta múltiple/ficha. No se usa una RPC privilegiada del editor para la consulta. Sin migraciones, cambios de servicios, secretos, datos remotos ni Production.
+
+Checkpoint local: lint, tipos, **251 pruebas / 23 suites**, build y Chrome base **46 aprobadas**, 10 combinaciones específicas de otro formato no aplicables. Primera autenticada: 25 aprobadas / 2 fallidas / 1 no aplicable; detectó retorno de alta de persona a Equipos y una carrera del helper de alta anterior a la carga. Corregidos, segunda suite autenticada completa en curso. No se atribuye una pasada verde a esta suite hasta verificar su resultado.
+
+### Entrega local mobile y consulta — verificada, 18/10/2026
+
+Fuente **`dacaf34`**, consulta **`ec0ce05`**: implementados los recorridos acordados en [MOBILE-UX.md](MOBILE-UX.md). Títulos de reuniones y calendario abren consulta interna; publicado y borrador separados, Editar explícito según permisos. Detalles a casi pantalla completa con navegación por niveles/foco/historial; edición mobile separada y selector guiado; arrastre desde handle sin flechas permanentes (teclado/lector conservados). Equipos primero en mobile, pestañas Integrantes/Roles con retorno correcto tras guardar, ficha de persona y alta múltiple sin Auth/invitaciones.
+
+**Lint + tipos + build + 251 tests/23 suites aprobados; Chrome 73 E2E (46 base + 27 autenticados) aprobadas.** Once combinaciones específicas de otro formato no aplicables (10 base / 1 auth); regresiones existentes conservadas. Cobertura de módulos críticos seleccionados 98,88% líneas / 93,96% ramas, no cobertura integral de UI; audit runtime 0. Hubo fallos intermedios y dos retornos de navegación corregidos; detalle y logs finales en MOBILE-UX. Capturas claro/oscuro, preview Mobile y axe locales revisados.
+
+No se modificaron base remota, secretos, permisos, migraciones, infraestructura ni Production. Videos/recursos se abren por enlace seguro, **sin reproducción embebida**. Abrir edición de una actividad desde consulta selecciona el bloque; en mobile la apertura del formulario requiere la acción explícita de la actividad seleccionada. CI **39126610701 aprobada** en ambos jobs para `c97f7cd`; Preview **Ready** `dpl_38f1eNRFhk9AnzXMcs5j3pHgCyxC` (`gru1`), con smoke remoto 200/200/307 para manifest/demo/consulta sin sesión. Documentación posterior sin cambios ejecutables. PWA física, QA multirol remota y los gates de Production de arriba siguen abiertos.

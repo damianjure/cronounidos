@@ -7,3 +7,17 @@ node_modules/
 coverage/
 *.log
 .DS_Store
+
+*.tsbuildinfo
+playwright-report/
+test-results/
+supabase/.temp/
+
+.next-*/
+
+test-results-*/
+playwright-report-*/
+.playwright-mcp/
+
+next-env.d.ts
+.vercel

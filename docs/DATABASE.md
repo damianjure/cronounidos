@@ -50,3 +50,28 @@ Diseño inicial; Codex debe escribir migraciones SQL versionadas y pruebas RLS. 
 - Agenda pública consulta SOLO actividades, inicio calculado y duración de revisiones publicadas.
 - Feedback: solo administradores SELECT de respuestas; autores INSERT de feedback propio solicitado (sin lectura de comentarios ajenos).
 - No ejecutar migrations en proyectos Supabase ajenos. Seeds con datos completamente ficticios.
+
+## Extensiones Sprint 3
+- RPCs estrechas de puestos: `configure_meeting_position`, `adjust_meeting_position`, `staff_meeting_position`, `get_meeting_staffing`; sin CRUD directo de puestos para authenticated. Lock de reunión + versión esperada; reemplazo también compara ID/estado/fecha de respuesta. Eliminar solo puestos sin historial.
+- `template_position_definition` exporta requisitos agrupados; `create_editor_meeting` copia `definition_json.requiredPositions` sin asignaciones. `coverage_matrix` devuelve roles/estados agregados por reunión, no identidades.
+- `private.staffing_exceptions`: huella de ocupaciones/persona/tiempos, motivo, autor/fecha; RLS sin grants API. RPCs `get_staffing_conflicts` y `justify_staffing_conflict` controlan alcance.
+- `private.block_replacements`: propuestas de responsable anterior/sucesor, activadas al cambiar revisión publicada. RLS sin grants API; `replace_block_person` escribe borrador sin devolver contenido privado, `get_block_staffing` proyecta responsables autorizados.
+- Sustituciones: FK de sucesor diferida y constraint trigger al final de transacción validan relación y ausencia de ciclos; historial anterior permanece intacto.
+
+### Implementación física de feedback (Sprint 5, parcial)
+
+`private.live_participants` conserva la identidad capturada; `private.feedback_requests` conserva destinatario, vencimiento y estado; `private.meeting_feedback` guarda categoría/comentario/autor sin acceso de tabla para clientes. La política de SELECT de respuestas es exclusivamente administrativa, además del guard del RPC `admin_meeting_feedback`. `public.personal_notifications` expone únicamente avisos propios a miembros aprobados (RLS), sin texto de feedback. Los RPC personales son `my_feedback_requests` (solo estado) y `submit_meeting_feedback` (una respuesta, reintento idéntico permitido). Ningún cliente puede ejecutar `private.dispatch_due_feedback`.
+
+### Outbox de correo (Sprint 5)
+
+`private.feedback_email_outbox` mantiene una fila por solicitud, payload mínimo congelado, estado/lease/ventana de reintentos y resultado de proveedor. `private.feedback_email_attempts` audita cada intento y ack por lease. `private.feedback_email_dispatches` conserva IDs/fechas de llamadas HTTP del scheduler, no headers ni comentarios. RLS activo y sin grants de tabla para clientes. Los RPCs `claim_feedback_emails` / `finish_feedback_email` son exclusivamente de máquina `service_role`, no de administradores con sesión de usuario. La identidad de email viene de Auth confirmado y aprobación vigente; no de metadata editable. Ver `EMAIL.md` antes de activar el canal.
+
+## Contrato SECURITY DEFINER — 17/10/2026
+
+`tests/integration/security-definer.test.ts` (corre con `npm test` / `npm run test:rls`) audita en PGlite, tras aplicar todas las migraciones, cada función `SECURITY DEFINER` del schema `public`:
+
+1. `search_path` fijado vacío (`set search_path=''`).
+2. Sin `EXECUTE` para `anon`, salvo `public_agenda`.
+3. Si `anon` o `authenticated` pueden ejecutarla, su cuerpo llama a un helper `private.*(...)` o a `auth.uid()`. Excepción documentada: `public_agenda` (proyección pública mínima). Las funciones solo para `service_role` (worker de correo) no requieren guarda de usuario.
+
+Una función nueva que no cumpla rompe la CI. Para agregar una excepción, justificarla en el test y en este archivo. El test verifica la **presencia** de una guarda, no su corrección: la lógica de cada RPC sigue cubierta por sus pruebas RLS específicas.

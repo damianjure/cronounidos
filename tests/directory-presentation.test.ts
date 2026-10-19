@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import {
+  accountLabel,
+  matchesDirectory,
+  normalizeDirectorySearch,
+} from "../src/lib/directory-presentation";
+
+describe("presentación del directorio", () => {
+  it("busca sin acentos y filtra por equipo y estado sin mutar personas", () => {
+    const person = { name: "Álex Ejemplo", active: true, teamIds: ["media"] };
+    expect(normalizeDirectorySearch("  MÚSICA ")).toBe("musica");
+    expect(
+      matchesDirectory(person, {
+        query: "alex",
+        state: "active",
+        team: "media",
+      }),
+    ).toBe(true);
+    expect(
+      matchesDirectory(person, {
+        query: "alex",
+        state: "inactive",
+        team: "media",
+      }),
+    ).toBe(false);
+    expect(
+      matchesDirectory(person, { query: "", state: "all", team: "none" }),
+    ).toBe(false);
+    expect(
+      matchesDirectory(
+        { ...person, teamIds: [] },
+        { query: "", state: "all", team: "none" },
+      ),
+    ).toBe(true);
+    expect(person.teamIds).toEqual(["media"]);
+  });
+  it("distingue una persona sin cuenta de cuentas pendientes/aprobadas/suspendidas", () => {
+    expect(accountLabel(null)).toBe("Acceso no consultado");
+    expect(accountLabel([])).toBe("Sin cuenta vinculada");
+    expect(accountLabel([{ status: "approved", approved: true }])).toBe(
+      "Cuenta aprobada",
+    );
+    expect(accountLabel([{ status: "approved", approved: false }])).toBe(
+      "Cuenta pendiente",
+    );
+    expect(accountLabel([{ status: "pending", approved: true }])).toBe(
+      "Cuenta pendiente",
+    );
+    expect(accountLabel([{ status: "suspended", approved: true }])).toBe(
+      "Cuenta suspendida",
+    );
+    expect(
+      accountLabel([
+        { status: "approved", approved: true },
+        { status: "pending", approved: false },
+      ]),
+    ).toBe("Varias cuentas vinculadas");
+  });
+});

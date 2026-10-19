@@ -1,0 +1,444 @@
+[
+  {
+    "section": "inicio",
+    "device": "desktop",
+    "overflow": false,
+    "title": "Hola, Clara",
+    "viewport": 1440,
+    "width": 1440
+  },
+  {
+    "section": "confirmaciones",
+    "device": "desktop",
+    "overflow": false,
+    "title": "Confirmaciones",
+    "viewport": 1440,
+    "width": 1440
+  },
+  {
+    "section": "cobertura",
+    "device": "desktop",
+    "overflow": false,
+    "title": "Matriz de cobertura",
+    "viewport": 1440,
+    "width": 1440
+  },
+  {
+    "section": "vivo",
+    "device": "desktop",
+    "overflow": false,
+    "title": "Modo en vivo",
+    "viewport": 1440,
+    "width": 1440
+  },
+  {
+    "section": "feedback",
+    "device": "desktop",
+    "overflow": false,
+    "title": "Mi feedback",
+    "viewport": 1440,
+    "width": 1440
+  },
+  {
+    "section": "administracion",
+    "device": "desktop",
+    "overflow": false,
+    "title": "Accesos y permisos",
+    "viewport": 1440,
+    "width": 1440
+  },
+  {
+    "section": "ajustes",
+    "device": "desktop",
+    "overflow": false,
+    "title": "Configuración",
+    "viewport": 1440,
+    "width": 1440
+  },
+  {
+    "section": "acceso",
+    "device": "desktop",
+    "overflow": false,
+    "title": "Entrar a Crono Unidos",
+    "viewport": 1440,
+    "width": 1440
+  },
+  {
+    "section": "bibliotecas",
+    "device": "desktop",
+    "overflow": false,
+    "title": "Bibliotecas",
+    "viewport": 1440,
+    "width": 1440
+  },
+  {
+    "section": "recursos",
+    "device": "desktop",
+    "overflow": false,
+    "title": "Recursos y enlaces",
+    "viewport": 1440,
+    "width": 1440
+  },
+  {
+    "section": "nueva",
+    "device": "desktop",
+    "overflow": false,
+    "title": "Crear reunión",
+    "viewport": 1440,
+    "width": 1440
+  },
+  {
+    "section": "plantillas",
+    "device": "desktop",
+    "overflow": false,
+    "title": "Tipos y plantillas",
+    "viewport": 1440,
+    "width": 1440
+  },
+  {
+    "section": "puestos",
+    "device": "desktop",
+    "overflow": false,
+    "title": "Puestos y reemplazos",
+    "viewport": 1440,
+    "width": 1440
+  },
+  {
+    "section": "inicio",
+    "device": "mobile",
+    "overflow": false,
+    "title": "Hola, Clara",
+    "viewport": 390,
+    "width": 390
+  },
+  {
+    "section": "confirmaciones",
+    "device": "mobile",
+    "overflow": false,
+    "title": "Confirmaciones",
+    "viewport": 390,
+    "width": 390
+  },
+  {
+    "section": "cobertura",
+    "device": "mobile",
+    "overflow": false,
+    "title": "Matriz de cobertura",
+    "viewport": 390,
+    "width": 390
+  },
+  {
+    "section": "vivo",
+    "device": "mobile",
+    "overflow": false,
+    "title": "Modo en vivo",
+    "viewport": 390,
+    "width": 390
+  },
+  {
+    "section": "feedback",
+    "device": "mobile",
+    "overflow": false,
+    "title": "Mi feedback",
+    "viewport": 390,
+    "width": 390
+  },
+  {
+    "section": "administracion",
+    "device": "mobile",
+    "overflow": false,
+    "title": "Accesos y permisos",
+    "viewport": 390,
+    "width": 390
+  },
+  {
+    "section": "ajustes",
+    "device": "mobile",
+    "overflow": false,
+    "title": "Configuración",
+    "viewport": 390,
+    "width": 390
+  },
+  {
+    "section": "acceso",
+    "device": "mobile",
+    "overflow": false,
+    "title": "Entrar a Crono Unidos",
+    "viewport": 390,
+    "width": 390
+  },
+  {
+    "section": "bibliotecas",
+    "device": "mobile",
+    "overflow": false,
+    "title": "Bibliotecas",
+    "viewport": 390,
+    "width": 390
+  },
+  {
+    "section": "recursos",
+    "device": "mobile",
+    "overflow": false,
+    "title": "Recursos y enlaces",
+    "viewport": 390,
+    "width": 390
+  },
+  {
+    "section": "nueva",
+    "device": "mobile",
+    "overflow": false,
+    "title": "Crear reunión",
+    "viewport": 390,
+    "width": 390
+  },
+  {
+    "section": "plantillas",
+    "device": "mobile",
+    "overflow": false,
+    "title": "Tipos y plantillas",
+    "viewport": 390,
+    "width": 390
+  },
+  {
+    "section": "puestos",
+    "device": "mobile",
+    "overflow": false,
+    "title": "Puestos y reemplazos",
+    "viewport": 390,
+    "width": 390
+  },
+  {
+    "section": "inicio",
+    "device": "desktop",
+    "theme": "dark",
+    "overflow": false,
+    "title": "Hola, Clara",
+    "viewport": 1280,
+    "width": 1280
+  },
+  {
+    "section": "confirmaciones",
+    "device": "desktop",
+    "theme": "dark",
+    "overflow": false,
+    "title": "Confirmaciones",
+    "viewport": 1280,
+    "width": 1280
+  },
+  {
+    "section": "cobertura",
+    "device": "desktop",
+    "theme": "dark",
+    "overflow": false,
+    "title": "Matriz de cobertura",
+    "viewport": 1280,
+    "width": 1280
+  },
+  {
+    "section": "vivo",
+    "device": "desktop",
+    "theme": "dark",
+    "overflow": false,
+    "title": "Modo en vivo",
+    "viewport": 1280,
+    "width": 1280
+  },
+  {
+    "section": "feedback",
+    "device": "desktop",
+    "theme": "dark",
+    "overflow": false,
+    "title": "Mi feedback",
+    "viewport": 1280,
+    "width": 1280
+  },
+  {
+    "section": "administracion",
+    "device": "desktop",
+    "theme": "dark",
+    "overflow": false,
+    "title": "Accesos y permisos",
+    "viewport": 1280,
+    "width": 1280
+  },
+  {
+    "section": "ajustes",
+    "device": "desktop",
+    "theme": "dark",
+    "overflow": false,
+    "title": "Configuración",
+    "viewport": 1280,
+    "width": 1280
+  },
+  {
+    "section": "acceso",
+    "device": "desktop",
+    "theme": "dark",
+    "overflow": false,
+    "title": "Entrar a Crono Unidos",
+    "viewport": 1280,
+    "width": 1280
+  },
+  {
+    "section": "bibliotecas",
+    "device": "desktop",
+    "theme": "dark",
+    "overflow": false,
+    "title": "Bibliotecas",
+    "viewport": 1280,
+    "width": 1280
+  },
+  {
+    "section": "recursos",
+    "device": "desktop",
+    "theme": "dark",
+    "overflow": false,
+    "title": "Recursos y enlaces",
+    "viewport": 1280,
+    "width": 1280
+  },
+  {
+    "section": "nueva",
+    "device": "desktop",
+    "theme": "dark",
+    "overflow": false,
+    "title": "Crear reunión",
+    "viewport": 1280,
+    "width": 1280
+  },
+  {
+    "section": "plantillas",
+    "device": "desktop",
+    "theme": "dark",
+    "overflow": false,
+    "title": "Tipos y plantillas",
+    "viewport": 1280,
+    "width": 1280
+  },
+  {
+    "section": "puestos",
+    "device": "desktop",
+    "theme": "dark",
+    "overflow": false,
+    "title": "Puestos y reemplazos",
+    "viewport": 1280,
+    "width": 1280
+  },
+  {
+    "section": "inicio",
+    "device": "mobile",
+    "theme": "dark",
+    "overflow": false,
+    "title": "Hola, Clara",
+    "viewport": 375,
+    "width": 375
+  },
+  {
+    "section": "confirmaciones",
+    "device": "mobile",
+    "theme": "dark",
+    "overflow": false,
+    "title": "Confirmaciones",
+    "viewport": 375,
+    "width": 375
+  },
+  {
+    "section": "cobertura",
+    "device": "mobile",
+    "theme": "dark",
+    "overflow": false,
+    "title": "Matriz de cobertura",
+    "viewport": 375,
+    "width": 375
+  },
+  {
+    "section": "vivo",
+    "device": "mobile",
+    "theme": "dark",
+    "overflow": false,
+    "title": "Modo en vivo",
+    "viewport": 375,
+    "width": 375
+  },
+  {
+    "section": "feedback",
+    "device": "mobile",
+    "theme": "dark",
+    "overflow": false,
+    "title": "Mi feedback",
+    "viewport": 375,
+    "width": 375
+  },
+  {
+    "section": "administracion",
+    "device": "mobile",
+    "theme": "dark",
+    "overflow": false,
+    "title": "Accesos y permisos",
+    "viewport": 375,
+    "width": 375
+  },
+  {
+    "section": "ajustes",
+    "device": "mobile",
+    "theme": "dark",
+    "overflow": false,
+    "title": "Configuración",
+    "viewport": 375,
+    "width": 375
+  },
+  {
+    "section": "acceso",
+    "device": "mobile",
+    "theme": "dark",
+    "overflow": false,
+    "title": "Entrar a Crono Unidos",
+    "viewport": 375,
+    "width": 375
+  },
+  {
+    "section": "bibliotecas",
+    "device": "mobile",
+    "theme": "dark",
+    "overflow": false,
+    "title": "Bibliotecas",
+    "viewport": 375,
+    "width": 375
+  },
+  {
+    "section": "recursos",
+    "device": "mobile",
+    "theme": "dark",
+    "overflow": false,
+    "title": "Recursos y enlaces",
+    "viewport": 375,
+    "width": 375
+  },
+  {
+    "section": "nueva",
+    "device": "mobile",
+    "theme": "dark",
+    "overflow": false,
+    "title": "Crear reunión",
+    "viewport": 375,
+    "width": 375
+  },
+  {
+    "section": "plantillas",
+    "device": "mobile",
+    "theme": "dark",
+    "overflow": false,
+    "title": "Tipos y plantillas",
+    "viewport": 375,
+    "width": 375
+  },
+  {
+    "section": "puestos",
+    "device": "mobile",
+    "theme": "dark",
+    "overflow": false,
+    "title": "Puestos y reemplazos",
+    "viewport": 375,
+    "width": 375
+  }
+]

@@ -1,0 +1,85 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireAccess } from "@/lib/auth";
+import { calendarSnapshot, monthRange } from "@/lib/calendar/model";
+import { matrixRows } from "@/lib/staffing/coverage";
+import { CoverageMatrix } from "@/components/coverage-matrix";
+export default async function Coverage({
+  searchParams,
+}: {
+  searchParams: Promise<{ month?: string }>;
+}) {
+  const query = await searchParams;
+  const month =
+    query.month ??
+    new Intl.DateTimeFormat("sv-SE", {
+      timeZone: "America/Argentina/Buenos_Aires",
+      year: "numeric",
+      month: "2-digit",
+    }).format(new Date());
+  let range;
+  try {
+    range = monthRange(month);
+  } catch {
+    notFound();
+  }
+  const access = await requireAccess();
+  if (access.state !== "approved") return null;
+  const args = { p_org: access.orgId, p_from: range.from, p_to: range.to };
+  const [calendar, matrix] = await Promise.all([
+    access.client.rpc("calendar_overview", args),
+    access.client.rpc("coverage_matrix", args),
+  ]);
+  if (calendar.error || matrix.error) {
+    if ((calendar.error ?? matrix.error)?.message.includes("Forbidden"))
+      return (
+        <p className="notice">
+          Necesitás permiso global de agenda o planificación.
+        </p>
+      );
+    throw new Error("No se pudo consultar la cobertura.");
+  }
+  const meetings = calendarSnapshot.parse(calendar.data).meetings;
+  const rows = matrixRows.parse(matrix.data);
+  return (
+    <>
+      <div className="page-heading">
+        <div>
+          <h1>Matriz de cobertura</h1>
+          <p className="muted">
+            Reuniones × equipos y roles. Revisá los puestos confirmados sin
+            exponer datos personales.
+          </p>
+        </div>
+      </div>
+      <h2 className="coverage-month">
+        {new Intl.DateTimeFormat("es-AR", {
+          month: "long",
+          year: "numeric",
+          timeZone: "UTC",
+        }).format(new Date(`${month}-01T12:00:00Z`))}
+      </h2>
+      <nav className="editor-toolbar" aria-label="Mes de cobertura">
+        <Link
+          className="button button-outline"
+          href={`/cobertura?month=${range.previous}`}
+        >
+          Mes anterior
+        </Link>
+        <Link
+          className="button button-outline"
+          href={`/calendario?month=${month}`}
+        >
+          Calendario
+        </Link>
+        <Link
+          className="button button-outline"
+          href={`/cobertura?month=${range.next}`}
+        >
+          Mes siguiente
+        </Link>
+      </nav>
+      <CoverageMatrix key={month} meetings={meetings} rows={rows} />
+    </>
+  );
+}

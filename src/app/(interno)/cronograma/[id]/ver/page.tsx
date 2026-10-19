@@ -1,0 +1,65 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import { loadAgenda } from "@/lib/agenda/server";
+import { AgendaView } from "@/components/agenda/agenda-view";
+export default async function Consultation({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  if (!z.uuid().safeParse(id).success) notFound();
+  const agenda = await loadAgenda(id);
+  const state =
+    agenda.status === "cancelled"
+      ? "Cancelada"
+      : agenda.status === "finished"
+        ? "Finalizada"
+        : agenda.draft
+          ? "Borrador · No publicado"
+          : "Publicado";
+  return (
+    <>
+      <Link href="/cronograma">‹ Reuniones</Link>
+      <div className="page-heading">
+        <div>
+          <h1>{agenda.title}</h1>
+          <p className="muted">
+            {agenda.date.split("-").reverse().join("/")} · {state}
+          </p>
+        </div>
+        {agenda.canEdit && (
+          <Link className="button button-primary" href={`/cronograma/${id}`}>
+            Editar cronograma
+          </Link>
+        )}
+      </div>
+      <p className="notice">
+        Modo consulta.{" "}
+        {agenda.draft
+          ? "Este borrador no está publicado."
+          : "Estás viendo la versión publicada, no el borrador de edición."}
+      </p>
+      {agenda.hasDraft && (
+        <p className="muted">
+          Hay cambios sin publicar. Podés revisarlos desde Editar cronograma.
+        </p>
+      )}
+      {!agenda.draft && agenda.status !== "cancelled" && (
+        <p>
+          <Link href={`/en-vivo/${id}`}>
+            {agenda.status === "finished" ? "Ver ejecución" : "Modo en vivo"}
+          </Link>
+        </p>
+      )}
+      <section className="panel">
+        <h2>Cronograma</h2>
+        <AgendaView
+          blocks={agenda.blocks}
+          editHref={agenda.canEdit ? `/cronograma/${id}` : undefined}
+        />
+      </section>
+    </>
+  );
+}

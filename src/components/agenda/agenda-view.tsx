@@ -1,0 +1,223 @@
+"use client";
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
+import { DetailSheet, useDetailStack } from "@/components/ui/detail-sheet";
+import type { AgendaBlock, AgendaSection } from "@/lib/agenda/model";
+export type AgendaFrame =
+  | { kind: "block"; block: AgendaBlock }
+  | { kind: "team"; team: AgendaBlock["teams"][number] }
+  | { kind: "item"; item: AgendaSection };
+export function AgendaView({
+  blocks,
+  editHref,
+  onEdit,
+  onOpen,
+}: {
+  blocks: AgendaBlock[];
+  editHref?: string;
+  onEdit?: (id: string) => void;
+  onOpen?: (id: string) => void;
+}) {
+  const stack = useDetailStack<AgendaFrame>();
+  return (
+    <>
+      <ol className="agenda-list" aria-label="Actividades del cronograma">
+        {blocks.map((b) => (
+          <li key={b.id}>
+            <button
+              type="button"
+              className="agenda-row"
+              onClick={() => {
+                onOpen?.(b.id);
+                stack.push({ kind: "block", block: b });
+              }}
+            >
+              <time>{b.start}</time>
+              <span>
+                <strong>{b.name}</strong>
+                <small>
+                  {b.durationSeconds / 60} min
+                  {b.teams.length
+                    ? ` · ${b.teams.map((t) => t.name).join(", ")}`
+                    : ""}
+                </small>
+              </span>
+              <ChevronRight size={18} aria-hidden="true" />
+            </button>
+          </li>
+        ))}
+      </ol>
+      {!blocks.length && (
+        <p className="empty muted">
+          Todavía no hay actividades en este cronograma.
+        </p>
+      )}
+      <AgendaDetails stack={stack} editHref={editHref} onEdit={onEdit} />
+    </>
+  );
+}
+
+export function AgendaDetails({
+  stack,
+  editHref,
+  onEdit,
+}: {
+  stack: ReturnType<typeof useDetailStack<AgendaFrame>>;
+  editHref?: string;
+  onEdit?: (id: string) => void;
+}) {
+  const frame = stack.current;
+  const title =
+    frame?.kind === "block"
+      ? frame.block.name
+      : frame?.kind === "team"
+        ? frame.team.name
+        : (frame?.item.title ?? "Detalle");
+  return (
+    <>
+      {" "}
+      {frame && (
+        <DetailSheet
+          title={title}
+          onBack={stack.depth > 1 ? stack.back : undefined}
+          onClose={() => stack.close()}
+        >
+          {frame.kind === "block" ? (
+            <>
+              <p className="muted">
+                {frame.block.start} · {frame.block.durationSeconds / 60} min
+              </p>
+              {!!frame.block.people.length && (
+                <section>
+                  <h3>Responsables</h3>
+                  <ul className="detail-list">
+                    {frame.block.people.map((p, i) => (
+                      <li key={`${p.id}-${i}`}>
+                        <strong>{p.name}</strong>
+                        <small>{p.role}</small>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+              {!!frame.block.teams.length && (
+                <section>
+                  <h3>Equipo</h3>
+                  {frame.block.teams.map((team) => (
+                    <button
+                      type="button"
+                      className="detail-link"
+                      key={team.id}
+                      onClick={() => stack.push({ kind: "team", team })}
+                    >
+                      <span>
+                        {team.name}
+                        <small>
+                          {team.people.length}{" "}
+                          {team.people.length === 1
+                            ? "asignado visible"
+                            : "asignados visibles"}{" "}
+                          a esta actividad
+                        </small>
+                      </span>
+                      <ChevronRight size={18} />
+                    </button>
+                  ))}
+                </section>
+              )}
+              {frame.block.sections.map((s) => (
+                <section key={s.title}>
+                  <h3>{s.title}</h3>
+                  {s.items.map((item) => (
+                    <button
+                      type="button"
+                      className="detail-link"
+                      key={item.id}
+                      onClick={() => stack.push({ kind: "item", item })}
+                    >
+                      {item.title}
+                      <ChevronRight size={18} />
+                    </button>
+                  ))}
+                </section>
+              ))}
+              {editHref && (
+                <Link
+                  className="button button-primary"
+                  href={`${editHref}?block=${frame.block.id}`}
+                >
+                  Editar actividad
+                </Link>
+              )}
+              {onEdit && (
+                <button
+                  type="button"
+                  className="button button-primary"
+                  onClick={() => {
+                    stack.close(() => onEdit(frame.block.id));
+                  }}
+                >
+                  Editar actividad
+                </button>
+              )}
+            </>
+          ) : frame.kind === "team" ? (
+            <>
+              <p className="muted">
+                Personas asignadas a esta actividad y visibles para tu cuenta.
+                No es el directorio completo del equipo.
+              </p>
+              <ul className="detail-list">
+                {frame.team.people.map((p, i) => (
+                  <li key={`${p.id}-${i}`}>
+                    <strong>{p.name}</strong>
+                    <small>{p.role}</small>
+                  </li>
+                ))}
+              </ul>
+              {!frame.team.people.length && (
+                <p className="muted">Sin asignaciones visibles.</p>
+              )}
+            </>
+          ) : (
+            <>
+              {frame.item.text && (
+                <p className="detail-text">{frame.item.text}</p>
+              )}
+              {!!frame.item.links?.length && (
+                <div className="editor-toolbar">
+                  {frame.item.links.map((link) => (
+                    <a
+                      key={link.label}
+                      className="button button-outline"
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Abrir en {link.label} ↗
+                    </a>
+                  ))}
+                </div>
+              )}
+              {frame.item.href && (
+                <a
+                  className="button button-outline"
+                  href={frame.item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Abrir recurso original ↗
+                </a>
+              )}
+              {!frame.item.text &&
+                !frame.item.href &&
+                !frame.item.links?.length && (
+                  <p className="muted">Sin información adicional.</p>
+                )}
+            </>
+          )}
+        </DetailSheet>
+      )}
+    </>
+  );
+}
