@@ -30,7 +30,7 @@ Antes del corte se comprobará Production staged/Ready y se presentará el diff:
 
 ## Pendientes operativos del lanzamiento
 
-1. Guardar commit de release, CI y desplegar Production staged sin asignar dominios.
+1. Commit de release `99edc18` pusheado; Production staged **Ready** `dpl_HFa5D2ARK5RjbYh1Zr92knVvLyxU`, verificada por CLI (funciones `gru1`). Vercel asignó alias técnico pese a `--skip-domain`; no hay dominio propio ni corte DNS. CI `39201847455` en curso; pendiente confirmar su resultado.
 2. QA remota con cuentas ficticias aisladas por rol: auth, RLS, consulta/publicación, Storage bajo CSP y modo vivo.
 3. Asignar dominio, promover artefacto validado, actualizar Auth allowlist/Site URL, cambiar DNS y verificar HTTPS final.
 4. Cambiar Vault al worker Production con el secreto exclusivo; habilitar email tras verificar configuración y ejecutar una prueba controlada +10 min real, sin reenvíos duplicados.
@@ -40,3 +40,25 @@ Antes del corte se comprobará Production staged/Ready y se presentará el diff:
 ## Ajuste del empaquetado
 
 El primer intento CLI de Production staged falló antes de crear una versión utilizable: límite de archivo de 100 MB al incluir builds locales. Se corrigió `.vercelignore` para conservar todos los ignores de Git (su presencia reemplaza, no amplía, `.gitignore` en Vercel), además de excluir `.clauderules` y skills locales. No se considera ese intento un despliegue y no se cambiaron aliases/DNS. No se inspeccionó ni incluyó deliberadamente el archivo de instrucciones externo no rastreado.
+
+## Checkpoint remoto de lanzamiento — 19/10, 05:10 UTC
+
+- CI final `39201847455` aprobada, fuente `99edc18`: 308/29 suites, 48 base +27 autenticadas +8 prefijo; 11 combinaciones de otro formato no aplicables.
+- Production final de esta fase: `dpl_GFAeoDn3bSaE8aTzjhVV6TxhQYeh`, promovida explícitamente tras QA; target Production del proyecto comprobado. La versión staged anterior no es la candidata final.
+- La clave secret obtenida inicialmente por listado sin `reveal=true` no era utilizable (401). La API oficial con `reveal=true` devolvió el valor operativo existente; Auth Admin 200 antes de guardar en Vercel/Infisical. Sin nueva clave, rotación ni uso de legacy service_role. Nuevo build con la configuración corregida. La limpieza de un blob mediante la acción real de Next confirma el cliente secreto de servidor, no solo el render público.
+- 30 comprobaciones RPC/RLS remotas: presets de cuatro roles y cuenta pendiente, scope de equipos, editor denegado a no planificadores, público mínimo sin notas, separación publicado/borrador y conflicto de versión. Bootstrap de admin solo dentro de organización nueva ficticia; demás aprobaciones por `approve_member`. No se enviaron invitaciones/correos.
+- 20 comprobaciones HTTP: cinco logins Auth, SSR con sesión de cuatro roles, gate pendiente/anon, consulta sin notas privadas, upload privado, signed URL/bytes idénticos y denegaciones sin sesión. Reejecución reutiliza el recurso aislado, no datos reales.
+- 8 comprobaciones en vivo con dos clientes remotos: suscripción Realtime, transición autorizada, evento recibido por el segundo cliente, idempotencia, denegación al integrante, rechazo de versión vieja, mismo instante inicial y cierre explícito. Primer harness no esperaba la preparación de Postgres Changes y perdió el evento; repetido con `setAuth` y `wait:true`, como ya hace la app, aprobado. No se cambia el código de la app por ese fallo del harness.
+- 2 comprobaciones adicionales mediante el formulario/acción real del despliegue: eliminación del recurso QA y ausencia física del blob. El intento de borrado directo con JWT se deniega **intencionalmente** desde la migración de reparación de Sprint 2; no se restaura esa política ni se modifica la migración histórica. La sospecha inicial de regex se descartó al revisar toda la cadena vigente. No hay migración nueva.
+- Artefactos de QA y manifiesto recuperable en la carpeta privada del release; nunca en Git los datos de acceso. Los cinco usuarios y org QA siguen registrados para la verificación final; revocar/suspender y retirar sus datos/colas antes de activar email. Blob QA ya eliminado por la acción real.
+- Brave: ingreso real de admin aprobado. Intento de file chooser bloqueado por permiso «Allow access to file URLs» de la extensión; no se amplió ese permiso ni se declara UI de upload completada. CSP/upload local continúa aprobada; falta repetir upload por navegador integrado o permiso explícito.
+- Vercel: apex y www agregados sin force, verificados. www redirige 308 al apex. Auth Site URL `https://unidos.digital/crono`, callbacks confirm/callback/actualizar-clave añadidos manteniendo los tres de Preview.
+- DNS: snapshot previo de Cloudflare conservado privado. Dos A sustituidos por recomendados rank1 del proyecto; CNAME/TXT/TTL/DNS only conservados. Ambos NS Cloudflare responden los nuevos A. GoDaddy muestra donna/lee como nameservers personalizados después de guardar y confirmar. Registro .digital y 1.1.1.1 todavía responden GoDaddy a 05:09 UTC. **Propagación y SSL públicos pendientes**, no se afirma disponible `unidos.digital/crono`.
+
+### Trabajo que sigue abierto en esta fase
+
+1. Comprobar delegación pública, activación Cloudflare y certificado Vercel; probar URL canónica y navegación/recuperación bajo `/crono` sin bypass.
+2. Completar QA visual remota de roles y subida por navegador, retirar fixtures; preservar prueba física PWA/Wi-Fi y aceptación humana como pendientes reales.
+3. Actualizar Vault URL/worker de Production sin mezclar bypass, habilitar email en un nuevo build y probar un aviso controlado +10 min real/idempotencia/recepción.
+4. Integrar release a main sin sobrescribir cambios ajenos y registrar deployment final; completar Google únicamente con configuración/prueba real, nunca habilitar proveedor incompleto.
+5. Cerrar custodia y limpiar temporales/SQL planos una vez verificado el backup cifrado recuperable. El lanzamiento no está terminado todavía.

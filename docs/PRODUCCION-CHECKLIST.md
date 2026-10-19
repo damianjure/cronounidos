@@ -1,6 +1,6 @@
 # Crono US — cierre hacia Production
 
-Checkpoint 18/10/2026. Fuente funcional: `STATUS.md`, roadmap y documentos de cierre. **No declarar Production lista ni habilitarla solo por tener pruebas locales verdes.**
+Checkpoint actualizado 19/10/2026; estado detallado del corte en `PRODUCTION-RELEASE.md`. Fuente funcional: `STATUS.md`, roadmap y documentos de cierre. **No declarar Production lista ni habilitarla solo por tener pruebas locales verdes.**
 
 ## Sprints
 
@@ -21,15 +21,15 @@ Google y enlaces multimedia son una **ampliación autorizada posterior**, no un 
 
 ### 1. Terminar la ampliación en Preview
 
-- [ ] Aplicar migración de canciones (34.ª) al Supabase exclusivo y verificar columnas/constraints. Actualmente local solamente.
-- [ ] Push, CI y despliegue Preview del nuevo código; comprobar versión/Ready y rutas con sesión. No atribuir a esta entrega la CI remota anterior.
+- [x] Migración de canciones (34.ª) aplicada al Supabase exclusivo y columnas/constraints verificadas (19/10).
+- [x] Fuente `99edc18` pusheada, CI propia `39201847455` aprobada y Production Ready promovida con sesión real; dominio final aún propagando.
 - [ ] Google Cloud: proyecto/marca **Crono US** y cliente **Crono US · Preview** creados; falta proveedor Supabase, Vercel y prueba de ingreso/cancelación/cuenta pendiente real. El propietario decidió continuar ese setup después. [Pasos](GOOGLE-AUTH.md).
 - [ ] Probar Drive/Canva con personas del equipo, corregir enlace de edición si no se desea. [Límites](RECURSOS-Y-CANCIONES.md).
 - [ ] Revisar los nuevos wireframes y acordar su implementación gradual. No es necesario migrar todas las bibliotecas para lanzar un MVP estable.
 
 ### 2. Seguridad y uso real
 
-- [ ] Activar/revisar protección de contraseñas filtradas de Supabase según disponibilidad del plan. Registrar resultado o limitación explícita.
+- [x] Revisada protección filtradas: API 402 por plan; no habilitada ni contratado upgrade. Mínimo 10, aprobación/RLS conservados; limitación explícita en release.
 - [ ] QA remota con admin/planificador/responsable/integrante, denegaciones entre equipos, público mínimo, aceptación de invitación, recuperación y renovación de sesión.
 - [ ] Subida y apertura de Storage privado bajo CSP remota, incluyendo denegación sin sesión.
 - [ ] PWA física Android + iPhone: instalación, arrastre desde handle, navegación Atrás por niveles, reconexión y separación publicado/borrador. Ambos teléfonos disponibles; aún sin registro de prueba física.
@@ -39,8 +39,9 @@ Google y enlaces multimedia son una **ampliación autorizada posterior**, no un 
 ### 3. Preparar y aceptar Production
 
 - [ ] Dominio `unidos.digital/crono`: prefijo opt-in verificado en Preview, inventario completo GoDaddy, delegación Cloudflare, asignación/SSL en Vercel y URLs de Auth/APP_URL. No reemplazar la Preview actual sin coordinar scheduler y correos. Ver `DOMINIO-UNIDOS-DIGITAL.md`.
-- [ ] Variables de Production separadas, secretos custodiados, sin NEXT_PUBLIC para valores privados. No copiar bypass/worker ni mezclarlos.
-- [ ] Remitente SMTP exclusivo para Auth. `hola@damianjure.com` solo está autorizado temporalmente en Preview. Feedback: verificar alias/bandeja de respuestas y configuración propia de Production.
+- [x] Variables Production separadas y secretos servidor/worker custodiados en Infisical. Worker distinto de Preview, sin secretos NEXT_PUBLIC; email todavía apagado.
+- [x] SMTP Auth exclusivo `crono@damianjure.com`, verificado en Brevo y configurado en Supabase, marca Crono US. No se usa hola en Production.
+- [ ] Feedback: verificar alias/bandeja de respuestas y configuración propia de Production.
 - [ ] Revisar jobs/secretos/URL del scheduler para destino de Production; prueba controlada de cierre +10 min, un solo aviso idempotente y recepción efectiva.
 - [ ] Backup/recuperación, rollback de app sin borrar datos, logs operativos y responsable de soporte; checklist de lanzamiento aprobado.
 - [ ] Usar una reunión real con 2–3 líderes y registrar aceptación antes de habilitar al resto.
