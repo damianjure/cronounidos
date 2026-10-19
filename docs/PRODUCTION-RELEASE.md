@@ -36,3 +36,7 @@ Antes del corte se comprobará Production staged/Ready y se presentará el diff:
 4. Cambiar Vault al worker Production con el secreto exclusivo; habilitar email tras verificar configuración y ejecutar una prueba controlada +10 min real, sin reenvíos duplicados.
 5. Terminar Google solo si puede completarse la custodia existente y prueba real; no simularlo ni habilitar un proveedor incompleto.
 6. Documentar versión final, recuperación, estado de todos los gates y cualquier limitación restante. Todavía no se declara lanzamiento completado.
+
+## Ajuste del empaquetado
+
+El primer intento CLI de Production staged falló antes de crear una versión utilizable: límite de archivo de 100 MB al incluir builds locales. Se corrigió `.vercelignore` para conservar todos los ignores de Git (su presencia reemplaza, no amplía, `.gitignore` en Vercel), además de excluir `.clauderules` y skills locales. No se considera ese intento un despliegue y no se cambiaron aliases/DNS. No se inspeccionó ni incluyó deliberadamente el archivo de instrucciones externo no rastreado.
