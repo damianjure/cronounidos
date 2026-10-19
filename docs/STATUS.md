@@ -1,8 +1,12 @@
-# Estado actual — Crono Unidos
+# Estado actual — Crono US
 
 > Documento vivo de una página. Actualizarlo en cada cambio de estado. Los `SPRINT-*.md`, `EMAIL.md` y `SETUP.md` conservan el historial y la evidencia detallada.
 
 **Última actualización:** 18/10/2026 · rama `codex/sprint-2-editor` · Production **deshabilitada** · Preview protegida en Vercel · Supabase independiente `ivmhgizuofxdvvvzdxnl` (33 migraciones; sin seed general, con dataset DEMO autorizado).
+
+## Cambio autorizado en curso — marca y matriz
+
+18/10/2026: nuevo nombre visible **Crono US**. Matriz aprobada implementada sobre las RPC/permisos existentes: tabla desktop con cabecera/rol fijos, selector de reunión mobile, leyenda textual y consulta primero. App/PWA/correos futuros y estudio con la nueva marca; cache offline público v2; sin cambiar IDs ni URLs de servicios. Check final: lint/tipos/build y **284 tests/27 suites** verdes; base Chrome **48 aprobadas / 10 no aplicables**. **Autenticadas completas: 27 aprobadas / 1 no aplicable; total 75 E2E Chrome**. Matriz claro/oscuro desktop/mobile con axe sin violaciones detectadas y sin overflow. Primera ejecución auth: 26 aprobadas/1 fallida por asociación de etiqueta/selector móvil; corregida con label/id explícitos y repetida la suite completa (27 verdes). Revisión manual de código y capturas, no review independiente. [Alcance](MATRIZ-UI.md). Google Cloud renombrado a Crono US; marca OAuth guardada y cliente exclusivo «Crono US · Preview» creado. Falta guardar en Supabase (dashboard pide iniciar sesión en Brave); el propietario eligió continuar ese paso después. Google sigue apagado en la app, sin prueba real, sin activar facturación o Production. Los 280 tests/73 E2E de abajo corresponden al checkpoint anterior.
 
 ## Qué funciona (verificado en local/CI/Preview)
 

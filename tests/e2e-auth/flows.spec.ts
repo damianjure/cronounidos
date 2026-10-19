@@ -661,7 +661,25 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
     .locator("summary", { hasText: "Historial de personas" })
     .click();
   await expect(position).toContainText("Confirmado · Reemplazado");
+  const emptyMeeting = await client.rpc("create_editor_meeting", {
+    p_org: org,
+    p_metadata: { ...metadata, title: `Sin puestos ${suffix}`, date: "2029-03-19" },
+    p_template: null,
+  });
+  expect(emptyMeeting.error).toBeNull();
   await page.goto("/cobertura?month=2029-03");
+  if (info.project.name.startsWith("mobile")) {
+    const chooser = page.getByLabel("Reunión", {exact:true});
+    await chooser.selectOption(meeting.meetingId);
+    await expect(page.getByRole("region", {name:"Cobertura de la reunión seleccionada"})).toContainText(`Operador ${suffix}`);
+    await chooser.selectOption(snapshotSchema.parse(emptyMeeting.data).meetingId);
+    await expect(page.getByRole("region", {name:"Cobertura de la reunión seleccionada"})).toContainText("Sin puestos requeridos.");
+    await chooser.selectOption(meeting.meetingId);
+  } else {
+    await expect(page.getByRole("region", {name:"Cobertura por equipo, rol y reunión"})).toBeVisible();
+    await expect(page.locator(".coverage-desktop")).toContainText(`Operador ${suffix}`);
+  }
+  await expect(page.getByLabel("Referencias de cobertura")).toContainText("≥90% y críticos confirmados");
   await expect(
     page.getByRole("heading", { name: "Matriz de cobertura", exact: true }),
   ).toBeVisible();
@@ -681,6 +699,11 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
     path: `/tmp/crono-matrix-${info.project.name}.png`,
     fullPage: true,
   });
+  await page.emulateMedia({ colorScheme:"dark", reducedMotion:"reduce" });
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  expect((await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze()).violations).toEqual([]);
+  await page.screenshot({path:`/tmp/crono-matrix-${info.project.name}-dark.png`,fullPage:true});
+  await page.emulateMedia({ colorScheme:"light" });
   await page.goto("/calendario?month=2029-03");
   await page
     .getByRole("link", { name: "Crear reunión el 2029-03-01", exact: true })

@@ -1,4 +1,4 @@
-# Crono Unidos — cierre hacia Production
+# Crono US — cierre hacia Production
 
 Checkpoint 18/10/2026. Fuente funcional: `STATUS.md`, roadmap y documentos de cierre. **No declarar Production lista ni habilitarla solo por tener pruebas locales verdes.**
 
@@ -15,7 +15,7 @@ Checkpoint 18/10/2026. Fuente funcional: `STATUS.md`, roadmap y documentos de ci
 
 La matriz cruza reuniones con equipos/roles: confirmados/requeridos, críticos pendientes impiden verde, sin posiciones gris, sin nombres/notas privadas. Las pruebas de Sprint 3 y la UI existente la cubren; ahora se agrega su wireframe desktop/mobile.
 
-Google y enlaces multimedia son una **ampliación autorizada posterior**, no un incumplimiento retroactivo de los sprints originales. Las 13 pantallas nuevas del estudio visual son propuestas: no cambian automáticamente la interfaz desplegada.
+Google y enlaces multimedia son una **ampliación autorizada posterior**, no un incumplimiento retroactivo de los sprints originales. Las 13 pantallas nuevas del estudio visual son propuestas. La matriz fue aprobada e implementada localmente después; el resto no cambia automáticamente la interfaz desplegada.
 
 ## Orden recomendado y evidencia para cerrar
 
@@ -23,7 +23,7 @@ Google y enlaces multimedia son una **ampliación autorizada posterior**, no un 
 
 - [ ] Aplicar migración de canciones (34.ª) al Supabase exclusivo y verificar columnas/constraints. Actualmente local solamente.
 - [ ] Push, CI y despliegue Preview del nuevo código; comprobar versión/Ready y rutas con sesión. No atribuir a esta entrega la CI remota anterior.
-- [ ] Configurar Google Cloud/Supabase/Vercel y probar ingreso/cancelación/cuenta pendiente real. [Pasos](GOOGLE-AUTH.md).
+- [ ] Google Cloud: proyecto/marca **Crono US** y cliente **Crono US · Preview** creados; falta proveedor Supabase, Vercel y prueba de ingreso/cancelación/cuenta pendiente real. El propietario decidió continuar ese setup después. [Pasos](GOOGLE-AUTH.md).
 - [ ] Probar Drive/Canva con personas del equipo, corregir enlace de edición si no se desea. [Límites](RECURSOS-Y-CANCIONES.md).
 - [ ] Revisar los nuevos wireframes y acordar su implementación gradual. No es necesario migrar todas las bibliotecas para lanzar un MVP estable.
 
@@ -49,4 +49,4 @@ Google y enlaces multimedia son una **ampliación autorizada posterior**, no un 
 
 Lint, tipos, **280 tests / 25 suites** y build aprobados. Chrome: **46 base + 27 autenticadas = 73 aprobadas**, con 10 base + 1 auth no aplicables al formato de esas specs. Auth E2E conserva permisos, publicaciones, confirmaciones, matriz, feedback con scheduler real y dos dispositivos en vivo. Runtime audit 0. Últimos ajustes de callback cancelado y clasificación canva.link incluidos en el check final y la repetición completa de 73 E2E. El primer intento base falló antes de lanzar navegador por faltar Chromium descargado; repetido con Google Chrome instalado, 46 aprobadas. Integración SQL final: 46 tests aprobados.
 
-No hay despliegue, nuevas credenciales OAuth, cambios de permisos de la app, escritura de datos reales o activación de Production en este checkpoint. Con autorización se creó el proyecto Google Cloud **Crono Unidos / crono-unidos**, sin activar facturación; asistente Auth preparado, pendiente aceptación de Política de Datos por el propietario antes de crear marca/cliente. ProPresenter/APIs/MCP de operación y WhatsApp continúan fuera de esta etapa.
+Sin despliegue, cambios de permisos de la app, escritura de datos reales o activación de Production. Con autorización se creó y renombró el proyecto Google Cloud **Crono US / crono-unidos**, sin activar facturación; marca y cliente OAuth Preview creados. Pendiente transferencia segura a Supabase y prueba real. La verificación más reciente de marca/matriz se registra en STATUS y MATRIZ-UI. ProPresenter/APIs/MCP de operación y WhatsApp continúan fuera de esta etapa.

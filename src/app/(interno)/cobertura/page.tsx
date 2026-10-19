@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
 import { calendarSnapshot, monthRange } from "@/lib/calendar/model";
-import { matrixRows, matrixSummary } from "@/lib/staffing/coverage";
+import { matrixRows } from "@/lib/staffing/coverage";
+import { CoverageMatrix } from "@/components/coverage-matrix";
 export default async function Coverage({
   searchParams,
 }: {
@@ -40,16 +41,24 @@ export default async function Coverage({
   }
   const meetings = calendarSnapshot.parse(calendar.data).meetings;
   const rows = matrixRows.parse(matrix.data);
-  const roles = [
-    ...new Map(rows.map((r) => [`${r.teamId}:${r.roleId}`, r])).values(),
-  ];
   return (
     <>
-      <h1>Matriz de cobertura</h1>
-      <p>
-        Mes {month} · Los opcionales no cuentan para cobertura. No se muestran
-        datos personales.
-      </p>
+      <div className="page-heading">
+        <div>
+          <h1>Matriz de cobertura</h1>
+          <p className="muted">
+            Reuniones × equipos y roles. Revisá los puestos confirmados sin
+            exponer datos personales.
+          </p>
+        </div>
+      </div>
+      <h2 className="coverage-month">
+        {new Intl.DateTimeFormat("es-AR", {
+          month: "long",
+          year: "numeric",
+          timeZone: "UTC",
+        }).format(new Date(`${month}-01T12:00:00Z`))}
+      </h2>
       <nav className="editor-toolbar" aria-label="Mes de cobertura">
         <Link
           className="button button-outline"
@@ -70,87 +79,7 @@ export default async function Coverage({
           Mes siguiente
         </Link>
       </nav>
-      {!meetings.length && <p>No hay reuniones en este mes.</p>}
-      <div className="coverage-desktop calendar-scroll">
-        <table>
-          <caption>Roles por reunión</caption>
-          <thead>
-            <tr>
-              <th scope="col">Equipo / rol</th>
-              {meetings.map((m) => (
-                <th scope="col" key={m.id}>
-                  {m.title}
-                  <br />
-                  {m.date}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {roles.map((r) => (
-              <tr key={`${r.teamId}:${r.roleId}`}>
-                <th scope="row">
-                  {r.teamName} / {r.roleName}
-                </th>
-                {meetings.map((m) => {
-                  const cell = matrixSummary(
-                    rows.filter(
-                      (x) =>
-                        x.teamId === r.teamId &&
-                        x.roleId === r.roleId &&
-                        x.meetingId === m.id,
-                    ),
-                  );
-                  return (
-                    <td key={m.id} data-coverage={cell.color}>
-                      {cell.label}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div className="coverage-mobile">
-        {meetings.map((m) => (
-          <section className="panel" key={m.id}>
-            <h2>{m.title}</h2>
-            <p>{m.date}</p>
-            {[
-              ...new Set(
-                rows.filter((r) => r.meetingId === m.id).map((r) => r.teamId),
-              ),
-            ].map((team) => (
-              <section key={team}>
-                <h3>{rows.find((r) => r.teamId === team)!.teamName}</h3>
-                <ul>
-                  {roles
-                    .filter((r) => r.teamId === team)
-                    .map((r) => {
-                      const matching = rows.filter(
-                        (x) =>
-                          x.teamId === team &&
-                          x.roleId === r.roleId &&
-                          x.meetingId === m.id,
-                      );
-                      if (!matching.length) return null;
-                      const cell = matrixSummary(matching);
-                      return (
-                        <li key={r.roleId} data-coverage={cell.color}>
-                          {r.roleName}: {cell.label}
-                        </li>
-                      );
-                    })}
-                </ul>
-              </section>
-            ))}
-            {!rows.some((r) => r.meetingId === m.id) && (
-              <p>Sin puestos requeridos.</p>
-            )}
-          </section>
-        ))}
-      </div>
+      <CoverageMatrix key={month} meetings={meetings} rows={rows} />
     </>
   );
 }
