@@ -4,6 +4,12 @@
 
 **Última actualización:** 18/10/2026 · rama `codex/sprint-2-editor` · Production **deshabilitada** · Preview protegida en Vercel · Supabase independiente `ivmhgizuofxdvvvzdxnl` (33 migraciones; sin seed general, con dataset DEMO autorizado).
 
+## Dominio propio — preparación sin corte, 18/10/2026
+
+Destino elegido: **`https://unidos.digital/crono`**; Cloudflare para DNS, GoDaddy conserva el registro. Zona Cloudflare creada en plan Free, estado **pending**, con los 5 registros existentes importados, TTL 3600 y **DNS only**. Respuestas directas de los nuevos nameservers verificadas; la delegación pública sigue en GoDaddy. No se cambió el destino web, correo, nameservers, asignación de Vercel ni Production. [Inventario, límites y plan seguro](DOMINIO-UNIDOS-DIGITAL.md).
+
+Pendiente adaptar y verificar Next.js/Auth/PWA/enlaces para `/crono`, revisar inventario completo en GoDaddy y preparar Vercel antes del cambio DNS. MCP Vercel respondió 403 en este equipo; consulta equivalente por CLI autenticada funcionó: dominio externo, aún no apunta a Vercel, sin conflictos reportados por ese endpoint. No constituye una comprobación global de propiedad/asignación.
+
 ## Cambio autorizado en curso — marca y matriz
 
 18/10/2026: nuevo nombre visible **Crono US**. Matriz aprobada implementada sobre las RPC/permisos existentes: tabla desktop con cabecera/rol fijos, selector de reunión mobile, leyenda textual y consulta primero. App/PWA/correos futuros y estudio con la nueva marca; cache offline público v2; sin cambiar IDs ni URLs de servicios. Check final: lint/tipos/build y **284 tests/27 suites** verdes; base Chrome **48 aprobadas / 10 no aplicables**. **Autenticadas completas: 27 aprobadas / 1 no aplicable; total 75 E2E Chrome**. Matriz claro/oscuro desktop/mobile con axe sin violaciones detectadas y sin overflow. Primera ejecución auth: 26 aprobadas/1 fallida por asociación de etiqueta/selector móvil; corregida con label/id explícitos y repetida la suite completa (27 verdes). Revisión manual de código y capturas, no review independiente. [Alcance](MATRIZ-UI.md). Google Cloud renombrado a Crono US; marca OAuth guardada y cliente exclusivo «Crono US · Preview» creado. Falta guardar en Supabase (dashboard pide iniciar sesión en Brave); el propietario eligió continuar ese paso después. Google sigue apagado en la app, sin prueba real, sin activar facturación o Production. Los 280 tests/73 E2E de abajo corresponden al checkpoint anterior.
@@ -53,7 +59,7 @@ QA en navegador integrado: 12 capturas principales (seis vistas × ambos temas),
 6. **PWA en dispositivos físicos** iOS/Android (instalación y gestos). El propietario tiene ambos teléfonos disponibles; falta ejecutar y registrar el recorrido.
 7. **Región `gru1`:** ✅ desplegada y medida (17/10, 12 pedidos espaciados por ruta): `/` p50 250 ms (antes ~700 ms en `iad1`), `/ingresar` p50 171 ms. Falta probar el modo en vivo con muchos dispositivos reales detrás de una misma IP; las lecturas en vivo ya van directo a Supabase (ver `REVIEW-2026-10-17.md`).
 8. **Reparaciones del review:** ✅ F1–F4 reparados, pusheados y desplegados/verificados en Preview; CI 39030215209 aprobada en `34aa19a`. No habilita Production mientras sigan abiertos los demás gates.
-9. **Dominio** `crono.damianjure.com` (DNS en Cloudflare), redirects de Auth y variables de Production.
+9. **Dominio** `unidos.digital/crono` (reemplaza el destino propuesto `crono.damianjure.com`): adaptación al prefijo, DNS Cloudflare pendiente de delegación, asignación/SSL en Vercel, redirects de Auth y variables de Production. Ver `DOMINIO-UNIDOS-DIGITAL.md`.
 
 ## Cambios del 17/10/2026 (CI comprobada hasta `87f67ae`)
 

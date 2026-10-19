@@ -118,3 +118,7 @@ Se amplía la biblioteca de canciones existente con URLs explícitas de Spotify/
 ## Marca y matriz aprobadas — 18/10/2026
 
 El propietario cambia el nombre visible a **Crono US** y aprueba llevar el wireframe de matriz a la app real: tabla densa desktop, selector de reunión y roles en mobile, leyenda textual. Se conservan las reglas de cobertura, RPC, RLS y acceso existentes. Nombre visible de app/PWA/correos y estudio actualizado; identificadores inmutables, repo, dominios, slug de organización, direcciones remitentes y secretos se conservan para no romper conexiones. Historial y capturas anteriores conservan el nombre original. Google debe mostrar Crono US cuando se complete la marca OAuth.
+
+## Dominio propio y DNS — 18/10/2026
+
+El propietario elige **`https://unidos.digital/crono`** y administrar DNS en Cloudflare, conservando GoDaddy como registrador. Se prepara primero una zona Free con los registros actuales sin proxy y sin cambiar la delegación. No se usa Cloudflare como proxy inverso para evitar adaptar la app: `/crono` requiere revisar Next.js, Auth, recursos y alcance PWA antes del despliegue. El corte DNS y el apuntado a Vercel quedan pendientes de inventario completo, verificación y coordinación; no habilitan Production ni cierran los gates restantes. Evidencia y rollback en `DOMINIO-UNIDOS-DIGITAL.md`.
