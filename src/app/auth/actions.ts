@@ -1,24 +1,11 @@
 "use server";
-import {
-  googleAuthEnabled,
-  oauthOrigin,
-  googleAuthorizeUrl,
-} from "@/lib/google-auth";
+import { googleAuthEnabled, googleAuthorizeUrl } from "@/lib/google-auth";
+import { appBaseUrl } from "@/lib/app-path";
 import { redirect } from "next/navigation";
 import { serverClient } from "@/lib/supabase/server";
 import { credentials } from "@/lib/auth-validation";
 import { supabaseConfig } from "@/lib/env";
 export type AuthResult = { message: string; ok?: boolean };
-function baseUrl() {
-  const value = process.env.APP_URL;
-  if (!value) return null;
-  try {
-    const url = new URL(value);
-    return ["https:", "http:"].includes(url.protocol) ? url.origin : null;
-  } catch {
-    return null;
-  }
-}
 export async function authAction(
   mode: string,
   _previous: AuthResult,
@@ -28,7 +15,7 @@ export async function authAction(
     return { message: "Falta conectar Supabase. Consultá Configuración." };
   if (!["login", "signup", "recover", "update"].includes(mode))
     return { message: "Operación inválida." };
-  const origin = baseUrl();
+  const origin = appBaseUrl(process.env.APP_URL);
   if (["signup", "recover"].includes(mode) && !origin)
     return {
       message: "Falta configurar APP_URL para enviar enlaces de correo.",
@@ -119,7 +106,7 @@ export async function googleSignIn(
   if (!googleAuthEnabled())
     return { message: "El acceso con Google todavía no está habilitado." };
   const config = supabaseConfig();
-  const origin = oauthOrigin(process.env.APP_URL);
+  const origin = appBaseUrl(process.env.APP_URL);
   if (!config || !origin)
     return { message: "Falta configurar Supabase y APP_URL para Google." };
   const failed = {

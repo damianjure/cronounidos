@@ -35,7 +35,7 @@ Limitar primero estas variables al proyecto `crono-unidos`, entorno Preview y ra
 | `FEEDBACK_WORKER_SECRET` | Otro Secret independiente, aleatorio, 32–256 caracteres ASCII; recomendado 64 hex. Nunca reutilizar la API key ni una clave de Supabase. |
 | `FEEDBACK_FROM_EMAIL` | Remitente verificado de Brevo, explícitamente seleccionado. |
 | `FEEDBACK_EMAIL_ENABLED` | Mantener `false` hasta revisar cola, remitente, límites del proveedor y plan de prueba controlado. |
-| `APP_URL` | Origen canónico de ese entorno, sin path/query/credenciales; HTTPS salvo desarrollo local. |
+| `APP_URL` | URL canónica de ese entorno; raíz con `NEXT_PUBLIC_BASE_PATH` vacío o sufijo `/crono` cuando se compila con ese prefijo. Sin query/fragmento/credenciales; HTTPS salvo desarrollo local. El nombre técnico `origin` del outbox conserva esta URL completa. |
 | `SUPABASE_SECRET_KEY` | Clave segura de servidor ya usada en Preview; ahora también requerida por el worker. No cambiarla por una clave pública. |
 
 Redeploy para aplicar cambios. La ruta es `POST /api/internal/feedback-email`. Solo acepta `Authorization: Bearer <FEEDBACK_WORKER_SECRET>`, no cookies de administrador ni tokens en URL. Sin autenticación da 401; sin proveedor habilitado/configurado da 503. No devuelve emails ni secretos. Un resultado 200 contiene contadores, no prueba de recepción de correo. `deferred` puede incluir revisión manual, no promete reintento infinito.

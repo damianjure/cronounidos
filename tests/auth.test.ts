@@ -56,6 +56,7 @@ const form = (
 };
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "");
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "test-publishable");
   vi.stubEnv("APP_URL", "https://chrono.example.invalid");
@@ -424,4 +425,46 @@ it("cancelar Google vuelve al ingreso sin filtrar el error del proveedor", async
     "https://chrono.example.invalid/ingresar?error=google",
   );
   expect(mocks.exchangeCode).not.toHaveBeenCalled();
+});
+
+it("correo, recuperación, Google y callbacks conservan /crono", async () => {
+  vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "/crono");
+  vi.stubEnv("APP_URL", "https://chrono.example.invalid/crono");
+  await authAction("signup", { message: "" }, form());
+  expect(mocks.signup.mock.calls[0][0].options.emailRedirectTo).toBe(
+    "https://chrono.example.invalid/crono/auth/confirm",
+  );
+  await authAction("recover", { message: "" }, form());
+  expect(mocks.recover.mock.calls[0][1].redirectTo).toBe(
+    "https://chrono.example.invalid/crono/auth/confirm",
+  );
+  vi.stubEnv("GOOGLE_AUTH_ENABLED", "true");
+  mocks.oauth.mockResolvedValue({
+    data: {
+      url: "https://example.supabase.co/auth/v1/authorize?provider=google",
+    },
+    error: null,
+  });
+  await expect(googleSignIn({ message: "" }, new FormData())).rejects.toThrow(
+    "redirect:https://example.supabase.co/",
+  );
+  expect(mocks.oauth.mock.calls[0][0].options.redirectTo).toBe(
+    "https://chrono.example.invalid/crono/auth/callback",
+  );
+  expect(
+    (
+      await callback(
+        new NextRequest("http://localhost/crono/auth/callback?code=fake"),
+      )
+    ).headers.get("location"),
+  ).toBe("https://chrono.example.invalid/crono/inicio");
+  expect(
+    (
+      await confirmEmail(
+        new NextRequest(
+          "http://localhost/crono/auth/confirm?token_hash=fake&type=recovery",
+        ),
+      )
+    ).headers.get("location"),
+  ).toBe("https://chrono.example.invalid/crono/actualizar-clave");
 });

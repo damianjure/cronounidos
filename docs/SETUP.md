@@ -202,3 +202,11 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/check-scheduler.sql
 ```
 
 (o pegar `scripts/check-scheduler.sql` en el SQL Editor). Falla si falta `pg_cron`, `pg_net` o algún job activo `crono-unidos-feedback-dispatch` / `crono-unidos-feedback-email`, y lista las últimas ejecuciones para confirmar `succeeded`. Es solo lectura. No reemplaza la configuración de Vault del worker (ver `EMAIL.md`).
+
+## Despliegue bajo `/crono` (opcional, build-time)
+
+La Preview existente permanece en raíz hasta coordinar el corte. Para un build nuevo prefijado, establecer `NEXT_PUBLIC_BASE_PATH=/crono` y `APP_URL=https://HOST-DEL-ENTORNO/crono` antes de compilar. Se rechazan prefijos distintos de vacío o `/crono` y URLs canónicas ambiguas. **No basta editar APP_URL ni DNS sin reconstruir.**
+
+Prueba reproducible exclusivamente local: con el stack Supabase en 54321/54322 y sus migraciones aplicadas, `npm run test:e2e:subpath:local` construye `.next-subpath-e2e`, usa el puerto 3102 y crea/limpia únicamente el fixture ficticio E2E. No correr a la vez que la suite autenticada raíz: comparten ese fixture. No se imprimen credenciales. La suite raíz conserva `npm run test:e2e:auth:local` en 3101.
+
+[Plan de dominio, configuración Auth/scheduler, aislamiento PWA y rollback](DOMINIO-UNIDOS-DIGITAL.md).

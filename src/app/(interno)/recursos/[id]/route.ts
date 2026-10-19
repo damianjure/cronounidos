@@ -1,6 +1,7 @@
+import { appRedirectUrl } from "@/lib/app-path";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { requireAccess } from "@/lib/auth";
+import { accessContext } from "@/lib/auth";
 import { safeUrl } from "@/lib/editor/model";
 
 export async function GET(
@@ -10,7 +11,15 @@ export async function GET(
   const { id } = await params;
   if (!z.uuid().safeParse(id).success)
     return new NextResponse("No encontrado", { status: 404 });
-  const a = await requireAccess();
+  const a = await accessContext();
+  if (a.state === "anonymous" || a.state === "pending")
+    return NextResponse.redirect(
+      appRedirectUrl(
+        a.state === "anonymous" ? "/ingresar" : "/pendiente",
+        process.env.APP_URL,
+        _request.url,
+      ),
+    );
   if (a.state !== "approved")
     return new NextResponse("No encontrado", { status: 404 });
   const { data: resource, error } = await a.client
@@ -32,8 +41,7 @@ export async function GET(
   } else if (resource.url && safeUrl.safeParse(resource.url).success) {
     destination = resource.url;
   }
-  if (!destination)
-    return new NextResponse("No disponible", { status: 404 });
+  if (!destination) return new NextResponse("No disponible", { status: 404 });
   const response = NextResponse.redirect(destination);
   response.headers.set("Cache-Control", "private, no-store");
   return response;

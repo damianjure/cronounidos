@@ -1,11 +1,18 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { appBasePath, appPath } from "@/lib/app-path";
 import { supabaseConfig } from "@/lib/env";
 export async function proxy(request: NextRequest) {
+  if (appBasePath() && new URL(request.url).pathname === appBasePath()) {
+    const canonical = new URL(appPath("/"), request.url);
+    canonical.search = request.nextUrl.search;
+    return NextResponse.redirect(canonical, 308);
+  }
   let response = NextResponse.next({ request });
   const c = supabaseConfig();
   if (c) {
     const supabase = createServerClient(c.url, c.key, {
+      cookieOptions: { path: appBasePath() || "/" },
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll: (values) => {
@@ -29,6 +36,6 @@ export async function proxy(request: NextRequest) {
 }
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|icons/|sw.js|manifest.webmanifest|offline.html|favicon.ico).*)",
+    "/((?!_next/static|_next/image|icons/|sw.js|manifest.webmanifest|offline.html|favicon.ico).*)?",
   ],
 };

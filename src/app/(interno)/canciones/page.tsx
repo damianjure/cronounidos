@@ -1,3 +1,4 @@
+import { appPath } from "@/lib/app-path";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { SongLinks } from "@/components/song-links";
@@ -66,7 +67,7 @@ export default async function Songs({
           </Link>
         )}
       </div>
-      <form className="editor-toolbar" action="/canciones">
+      <form className="editor-toolbar" action={appPath("/canciones")}>
         <label className="field">
           Buscar canción o artista
           <input type="search" name="q" defaultValue={q} maxLength={200} />

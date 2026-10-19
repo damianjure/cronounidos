@@ -1,4 +1,5 @@
 "use client";
+import { appPath } from "@/lib/app-path";
 import { ThemeProvider } from "next-themes";
 import { useEffect } from "react";
 import { z } from "zod";
@@ -9,7 +10,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if ("serviceWorker" in navigator)
       navigator.serviceWorker
-        .register("/sw.js")
+        .register(appPath("/sw.js"), { scope: appPath("/") })
         .catch((error) => console.error("No se pudo registrar la PWA", error));
   }, []);
   return (

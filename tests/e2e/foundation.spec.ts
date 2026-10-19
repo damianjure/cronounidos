@@ -130,20 +130,22 @@ test("manifiesto, íconos, service worker y offline sin datos privados", async (
   ).toBeVisible();
   await context.setOffline(false);
 });
-test("logout limpia cachés y no quedan documentos privados", async ({
+test("logout limpia cachés propias sin afectar otra aplicación", async ({
   page,
 }) => {
   await page.goto("/");
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
-    const testCache = await caches.open("user-test");
+    const testCache = await caches.open("chrono-public-shell:root:test");
+    const unrelated = await caches.open("other-app-test");
+    await unrelated.put("/other-app", new Response("other app"));
     await testCache.put("/internal-test", new Response("test only"));
   });
   await page.goto("/salida");
   await expect(
     page.getByText("Ya podés volver a la agenda pública."),
   ).toBeVisible();
-  expect(await page.evaluate(() => caches.keys())).toEqual([]);
+  expect(await page.evaluate(() => caches.keys())).toEqual(["other-app-test"]);
 });
 test("login/registro con etiquetas y aviso sin backend", async ({ page }) => {
   await page.goto("/ingresar");
@@ -187,11 +189,18 @@ test("rutas protegidas no presentan un demo como datos reales", async ({
   ).toBeVisible();
 });
 
-
-test("marca Crono US en título y PWA sin cambiar identidad instalada", async ({page, request}) => {
+test("marca Crono US en título y PWA sin cambiar identidad instalada", async ({
+  page,
+  request,
+}) => {
   await page.goto("/ingresar");
   await expect(page).toHaveTitle(/Crono US/);
   const response = await request.get("/manifest.webmanifest");
   expect(response.ok()).toBeTruthy();
-  expect(await response.json()).toMatchObject({name:"Crono US",short_name:"Crono US",id:"/",start_url:"/"});
+  expect(await response.json()).toMatchObject({
+    name: "Crono US",
+    short_name: "Crono US",
+    id: "/",
+    start_url: "/",
+  });
 });

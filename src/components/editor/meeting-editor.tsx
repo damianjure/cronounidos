@@ -1,4 +1,5 @@
 "use client";
+import { appPath } from "@/lib/app-path";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -1087,7 +1088,7 @@ export function MeetingEditor({
                   const resource = catalog.resources.find((r) => r.id === id);
                   const href =
                     resource && resource.storagePath
-                      ? `/recursos/${resource.id}`
+                      ? appPath(`/recursos/${resource.id}`)
                       : resource?.url && safeUrl.safeParse(resource.url).success
                         ? resource.url
                         : null;

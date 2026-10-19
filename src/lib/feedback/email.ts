@@ -1,3 +1,4 @@
+import { appBaseUrl } from "@/lib/app-path";
 import { z } from "zod";
 export const emailJob = z.strictObject({
   requestId: z.uuid(),
@@ -38,14 +39,14 @@ export function mailConfig(env: Record<string, string | undefined>) {
       (url.protocol !== "https:" && !(local && url.protocol === "http:")) ||
       url.username ||
       url.password ||
-      url.pathname !== "/" ||
+      !appBaseUrl(env.APP_URL) ||
       url.search ||
       url.hash
     )
       return null;
     return {
       sender: sender.data,
-      origin: url.origin,
+      origin: appBaseUrl(env.APP_URL)!,
       apiKey: env.BREVO_API_KEY,
     };
   } catch {
@@ -70,7 +71,7 @@ export async function sendFeedbackEmail(
   try {
     origin = new URL(job.origin);
     if (
-      origin.origin !== job.origin ||
+      appBaseUrl(job.origin) !== job.origin ||
       !["https:", "http:"].includes(origin.protocol)
     )
       return plain("invalid_recipient");
@@ -91,7 +92,7 @@ export async function sendFeedbackEmail(
         sender: { name: "Crono US", email: job.sender },
         to: [{ email: job.recipient }],
         subject: "Tu feedback en Crono US",
-        textContent: `Tenés una solicitud de feedback pendiente en Crono US. Ingresá con tu cuenta para responder: ${origin.origin}/feedback\n\nLas respuestas son privadas y solo pueden consultarlas administradores.`,
+        textContent: `Tenés una solicitud de feedback pendiente en Crono US. Ingresá con tu cuenta para responder: ${job.origin}/feedback\n\nLas respuestas son privadas y solo pueden consultarlas administradores.`,
         headers: { idempotencyKey: job.requestId },
       }),
     });

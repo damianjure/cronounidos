@@ -1,3 +1,4 @@
+import { appPath } from "@/lib/app-path";
 import { songLinks, type MediaLink } from "@/lib/media-links";
 import { z } from "zod";
 import {
@@ -42,7 +43,7 @@ export function consultationRevision(meeting: {
   return meeting.published_revision_id ?? meeting.draft_revision_id;
 }
 export function resourceHref(id: string, url: string | null, hasFile: boolean) {
-  if (hasFile) return `/recursos/${z.uuid().parse(id)}`;
+  if (hasFile) return appPath(`/recursos/${z.uuid().parse(id)}`);
   return safeUrl.safeParse(url).success ? url! : undefined;
 }
 export function editorAgenda(

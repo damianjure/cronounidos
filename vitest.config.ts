@@ -11,6 +11,8 @@ export default defineConfig({
       provider: "v8",
       include: [
         "src/lib/domain.ts",
+        "src/lib/app-path.ts",
+        "src/lib/google-auth.ts",
         "src/lib/live/model.ts",
         "src/lib/feedback/model.ts",
         "src/lib/feedback/email.ts",

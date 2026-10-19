@@ -1,4 +1,5 @@
 "use client";
+import { ownsAppCache } from "@/lib/app-path";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 export default function Logout() {
@@ -6,7 +7,11 @@ export default function Logout() {
   useEffect(() => {
     async function clear() {
       if ("caches" in window) {
-        await Promise.all((await caches.keys()).map((k) => caches.delete(k)));
+        await Promise.all(
+          (await caches.keys())
+            .filter(ownsAppCache)
+            .map((k) => caches.delete(k)),
+        );
       }
       navigator.serviceWorker?.controller?.postMessage("LOGOUT");
       setReady(true);

@@ -38,7 +38,7 @@ Google y enlaces multimedia son una **ampliación autorizada posterior**, no un 
 
 ### 3. Preparar y aceptar Production
 
-- [ ] Dominio `crono.damianjure.com`: DNS/SSL, URLs permitidas de Auth y APP_URL.
+- [ ] Dominio `unidos.digital/crono`: prefijo opt-in verificado en Preview, inventario completo GoDaddy, delegación Cloudflare, asignación/SSL en Vercel y URLs de Auth/APP_URL. No reemplazar la Preview actual sin coordinar scheduler y correos. Ver `DOMINIO-UNIDOS-DIGITAL.md`.
 - [ ] Variables de Production separadas, secretos custodiados, sin NEXT_PUBLIC para valores privados. No copiar bypass/worker ni mezclarlos.
 - [ ] Remitente SMTP exclusivo para Auth. `hola@damianjure.com` solo está autorizado temporalmente en Preview. Feedback: verificar alias/bandeja de respuestas y configuración propia de Production.
 - [ ] Revisar jobs/secretos/URL del scheduler para destino de Production; prueba controlada de cierre +10 min, un solo aviso idempotente y recepción efectiva.

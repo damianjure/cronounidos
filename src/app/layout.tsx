@@ -1,3 +1,4 @@
+import { appPath } from "@/lib/app-path";
 import type { Metadata, Viewport } from "next";
 import { Providers } from "@/components/providers";
 import { Shell } from "@/components/shell";
@@ -6,13 +7,16 @@ export const metadata: Metadata = {
   title: { default: "Crono US", template: "%s · Crono US" },
   description:
     "Planificación y coordinación de reuniones de Unidos para Servir.",
-  manifest: "/manifest.webmanifest",
+  manifest: appPath("/manifest.webmanifest"),
   appleWebApp: {
     capable: true,
     title: "Crono US",
     statusBarStyle: "default",
   },
-  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+  icons: {
+    icon: appPath("/icons/icon-192.png"),
+    apple: appPath("/icons/apple-touch-icon.png"),
+  },
 };
 export const viewport: Viewport = {
   width: "device-width",

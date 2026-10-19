@@ -31,6 +31,7 @@ function form(mode = "invite") {
 }
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "");
   vi.stubEnv("APP_URL", "https://crono.example.invalid");
   mocks.requireAdmin.mockResolvedValue({ rpc: mocks.rpc });
   mocks.adminClient.mockReturnValue({
@@ -121,4 +122,15 @@ it("error lanzado por RPC también conserva la cuenta y se informa", async () =>
   mocks.rpc.mockRejectedValue(new Error("transport failure"));
   await expect(provisionUser(form())).rejects.toThrow("error=membresia");
   expect(mocks.deleteUser).not.toHaveBeenCalled();
+});
+
+it("invitación conserva el prefijo de la app", async () => {
+  vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "/crono");
+  vi.stubEnv("APP_URL", "https://crono.example.invalid/crono");
+  await expect(provisionUser(form())).rejects.toThrow(
+    "redirect:/administracion?ok=alta",
+  );
+  expect(mocks.invite.mock.calls[0][1].redirectTo).toBe(
+    "https://crono.example.invalid/crono/auth/confirm",
+  );
 });

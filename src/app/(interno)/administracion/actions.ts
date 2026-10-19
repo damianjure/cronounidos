@@ -1,4 +1,5 @@
 "use server";
+import { appBaseUrl } from "@/lib/app-path";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { adminClient } from "@/lib/supabase/admin";
@@ -46,19 +47,8 @@ export async function provisionUser(form: FormData) {
   } catch {
     redirect("/administracion?error=configuracion");
   }
-  let origin: string;
-  try {
-    const url = new URL(process.env.APP_URL ?? "");
-    if (
-      !["https:", "http:"].includes(url.protocol) ||
-      url.username ||
-      url.password
-    )
-      throw new Error("Invalid application origin");
-    origin = url.origin;
-  } catch {
-    redirect("/administracion?error=configuracion");
-  }
+  const origin = appBaseUrl(process.env.APP_URL);
+  if (!origin) redirect("/administracion?error=configuracion");
   const result =
     p.mode === "invite"
       ? await admin.auth.admin.inviteUserByEmail(p.email, {

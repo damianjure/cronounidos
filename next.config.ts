@@ -11,7 +11,8 @@ const supabase = (() => {
   }
 })();
 const supabaseWs = supabase.replace(/^http/, "ws");
-const toolbar = process.env.VERCEL_ENV === "preview" ? "https://vercel.live" : "";
+const toolbar =
+  process.env.VERCEL_ENV === "preview" ? "https://vercel.live" : "";
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' ${toolbar}`.trim(),
@@ -27,7 +28,13 @@ const csp = [
   "form-action 'self'",
   "frame-ancestors 'none'",
 ].join("; ");
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+if (basePath !== "" && basePath !== "/crono")
+  throw new Error("NEXT_PUBLIC_BASE_PATH debe estar vacío o ser /crono.");
 const config: NextConfig = {
+  basePath,
+  // Keep /crono/ inside the PWA scope; Next's default would strip its slash.
+  skipTrailingSlashRedirect: Boolean(basePath),
   poweredByHeader: false,
   distDir: process.env.NEXT_BUILD_DIR || ".next",
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
@@ -49,7 +56,7 @@ const config: NextConfig = {
             key: "Cache-Control",
             value: "no-cache, no-store, must-revalidate",
           },
-          { key: "Service-Worker-Allowed", value: "/" },
+          { key: "Service-Worker-Allowed", value: `${basePath}/` },
         ],
       },
     ];

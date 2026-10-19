@@ -122,3 +122,7 @@ El propietario cambia el nombre visible a **Crono US** y aprueba llevar el wiref
 ## Dominio propio y DNS — 18/10/2026
 
 El propietario elige **`https://unidos.digital/crono`** y administrar DNS en Cloudflare, conservando GoDaddy como registrador. Se prepara primero una zona Free con los registros actuales sin proxy y sin cambiar la delegación. No se usa Cloudflare como proxy inverso para evitar adaptar la app: `/crono` requiere revisar Next.js, Auth, recursos y alcance PWA antes del despliegue. El corte DNS y el apuntado a Vercel quedan pendientes de inventario completo, verificación y coordinación; no habilitan Production ni cierran los gates restantes. Evidencia y rollback en `DOMINIO-UNIDOS-DIGITAL.md`.
+
+## Prefijo opt-in sin interrumpir Preview — 18/10/2026
+
+Se implementa soporte `/crono` detrás de `NEXT_PUBLIC_BASE_PATH` de compilación, vacío por defecto para conservar la Preview raíz. APP_URL debe coincidir con esa base; no se deriva del Host enviado por el usuario si hay URL canónica válida. Next gestiona Link/router/redirect de páginas/acciones; URLs nativas y callbacks HTTP usan helpers explícitos. Manifest/worker quedan limitados a `/crono/`, sesiones a path `/crono` y cachés públicas al namespace del alcance; logout/activación no borran datos de otras apps. La barra final de inicio es necesaria para permanecer en scope PWA. Correo/outbox conserva base completa y el guard de reintentos congelados. Cambios remotos de Auth/Vault/Preview requieren coordinación antes del corte; sin cambio DNS ni habilitación Production.

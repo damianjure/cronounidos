@@ -239,3 +239,27 @@ it("un payload congelado de Preview no se envía con otro remitente/origen", asy
     p_outcome: "configuration_changed",
   });
 });
+
+it("feedback incluye /crono y bloquea reintentos congelados de otro origen", async () => {
+  vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "/crono");
+  const origin = "https://crono.example.invalid/crono";
+  const config = mailConfig({ ...env, APP_URL: origin })!;
+  expect(config.origin).toBe(origin);
+  const fetcher = vi
+    .fn<typeof fetch>()
+    .mockResolvedValue(
+      new Response(JSON.stringify({ messageId: "fake-id" }), { status: 201 }),
+    );
+  await sendFeedbackEmail({ ...job, origin }, env.BREVO_API_KEY, fetcher);
+  expect(
+    JSON.parse(fetcher.mock.calls[0][1]!.body as string).textContent,
+  ).toContain(`${origin}/feedback`);
+  fetcher.mockClear();
+  const rpc = vi
+    .fn()
+    .mockResolvedValueOnce({ data: [job], error: null })
+    .mockResolvedValue({ error: null });
+  await processFeedbackEmails(rpc, config, fetcher);
+  expect(fetcher).not.toHaveBeenCalled();
+  expect(rpc.mock.calls[1][1].p_outcome).toBe("configuration_changed");
+});
