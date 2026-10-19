@@ -6,6 +6,14 @@
 
 ## Lanzamiento autorizado en curso — 19/10/2026
 
+### Verificación final de main — 19/10/2026, 13:47 ART
+
+CI **[39286828094](https://github.com/damianjure/cronounidos/actions/runs/39286828094) aprobada**, ambos jobs, fuente **48cfbbc**: lint, tipos, **324 tests /30 suites**, audit runtime 0, build y **83 E2E** (48 base +27 auth +8 prefijo `/crono`; 11 combinaciones de otro formato no aplicables). La falla temporal anterior quedó reparada y comprobada en CI, no solo localmente. Despliegue **Ready `dpl_2sg6AvMAFJJNua7yTTdvbA3zjr3s`**, SHA 48cfbbc, dominio canónico HTTPS 200. Build y audit local final también verdes.
+
+La anotación posterior es exclusivamente documental y usa `[skip ci]` para no relanzar la misma batería por registrar su resultado; no cambia app, tests, workflow, dependencias, configuración, permisos ni datos. [Mecanismo oficial](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs). Se conserva como evidencia de CI la fuente probada anterior, sin atribuir una corrida al commit documental.
+
+**Aceptación no automatizable pendiente:** instalación/uso PWA física Android/iPhone y piloto con 2–3 líderes en Wi-Fi real. El propietario aceptó realizarlas y ya recibió los pasos de instalación; todavía no comunicó resultados. No se marca la entrega íntegra ni esos gates como cerrados. Google continúa pospuesto/desactivado; copia externa del respaldo y bandeja de respuestas no confirmadas, según los límites documentados.
+
 **Checkpoint de recuperación/CI — 19/10, 13:35 ART:** restaurado el snapshot actual en PostgreSQL 17 aislado, sin red/puertos/Auth ni emails: **79 tablas /1420 filas**, **130 FK sin violaciones**; propietarios, RLS y ACL normalizadas de **79 tablas /117 funciones /110 políticas** coinciden con origen. No equivale a PITR ni restauración de servicios administrados. **Backup cifrado verificado por roundtrip, clave versionada en Infisical; planos/temporales eliminados y contenedor retirado.** Ver [recuperación y límites](RECUPERACION.md); copia externa independiente aún no comprobada. La CI de main `39283062655` terminó fallida: **321/323**; dos aserciones de publicación usaban la lista temporal con fecha fija ya vencida (18/10). Reproducido localmente 2/46; corrección solo de tests: consultar por ID al verificar publicación y agregar regresión separada pasado/futuro anclada al reloj SQL. **324/324 y cobertura verdes**, lint/tipos verdes. Revisión manual del diff; no se alteró el filtro público ni código de Production. Pendiente nueva CI.
 
 ### Production operativa — 19/10/2026, 13:20 ART (16:20 UTC)
