@@ -130,3 +130,7 @@ Se implementa soporte `/crono` detrás de `NEXT_PUBLIC_BASE_PATH` de compilació
 ## Reparaciones UX autorizadas — 20/10/2026
 
 El propietario autoriza cerrar los cuatro P2 y dos P3 de la auditoría complementaria, documentar y commitear. Se preserva la identidad aprobada y se evita poner nombres de personas en URLs. Preferencias nominales solo de pestaña por cuenta/organización, limpiadas al salir; filtros no nominales compartibles. Guardados del directorio permanecen en contexto con feedback accesible y valores conservados. Selector de bloques tiene foco no textual móvil por cada paso y búsqueda/nombre en desktop. Meta del navegador sigue tema efectivo. No hay nuevo sprint, migración, permiso, integración o promoción de Production. [Evidencia](UX-HARDENING-2026-10-20.md).
+
+## Navegación: consultas de acceso paralelas — 20/10/2026
+
+Aprobado optimizar la demora sin quitar controles: después de `getUser`, membresía y perfil se consultan con `Promise.all`; conservan usuario, filtros, aprobación, errores cerrados y caché React solo por request. No se agrega caché compartida ni se omite validación del proxy. Test determinista de tres fases de 40 ms: 120→80 ms; prueba de concurrencia rojo/verde y 43 tests Auth aprobados, regresión autenticada 41 aprobadas/1 no aplicable. No equivale a una mejora porcentual garantizada de latencia real. Revertible solo en `src/lib/auth.ts` y su test, sin migraciones ni cambios de RLS.

@@ -123,6 +123,36 @@ it("valida usuario en servidor y devuelve membresía aprobada", async () => {
   });
   expect(mocks.getUser).toHaveBeenCalledOnce();
 });
+it("verifica identidad primero y consulta membresía/perfil en paralelo sin caché compartida", async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(0);
+  const starts: number[] = [];
+  const wait = (result: unknown) =>
+    new Promise((resolve) => setTimeout(() => resolve(result), 40));
+  mocks.getUser.mockImplementation(() =>
+    wait({ data: { user: { id: "test-id" } }, error: null }),
+  );
+  mocks.from.mockImplementation((table: string) => {
+    starts.push(Date.now());
+    const q = {
+      select: () => q,
+      eq: () => q,
+      order: () => wait({ data: [{ org_id: "org-a" }], error: null }),
+      single: () => wait({ data: { approved_at: "2026-10-14" }, error: null }),
+    };
+    expect(["memberships", "profiles"]).toContain(table);
+    return q;
+  });
+  try {
+    const request = accessContext();
+    await vi.runAllTimersAsync();
+    expect(await request).toMatchObject({ state: "approved", orgId: "org-a" });
+    expect(starts).toEqual([40, 40]);
+    expect(Date.now()).toBe(80);
+  } finally {
+    vi.useRealTimers();
+  }
+});
 it("sin usuario exige login", async () => {
   mocks.getUser.mockResolvedValue({ data: { user: null }, error: null });
   await expect(requireAccess()).rejects.toThrow("redirect:/ingresar");
@@ -155,6 +185,7 @@ it("error de RLS/schema no se silencia como lista vacía", async () => {
     select: () => q,
     eq: () => q,
     order: async () => ({ data: null, error: { message: "schema" } }),
+    single: async () => ({ data: null, error: null }),
   };
   mocks.from.mockReturnValue(q);
   await expect(accessContext()).rejects.toThrow("consultar la membresía");
@@ -231,7 +262,7 @@ it("recuperación tiene respuesta genérica y callback fijo", async () => {
 it("recuperación rechaza correo inválido", async () => {
   expect(await authAction("recover", { message: "" }, form("bad"))).toEqual({
     message: "Ingresá un correo válido.",
-    fieldErrors: {email: "Ingresá un correo válido."},
+    fieldErrors: { email: "Ingresá un correo válido." },
   });
   expect(mocks.recover).not.toHaveBeenCalled();
 });
@@ -354,7 +385,9 @@ it.each(["", "x", "x".repeat(101)])(
     f.set("displayName", name);
     expect(await authAction("signup", { message: "" }, f)).toEqual({
       message: "Ingresá tu nombre (entre 2 y 100 caracteres).",
-      fieldErrors:{displayName:"Ingresá tu nombre (entre 2 y 100 caracteres)."},
+      fieldErrors: {
+        displayName: "Ingresá tu nombre (entre 2 y 100 caracteres).",
+      },
     });
     expect(mocks.signup).not.toHaveBeenCalled();
   },
