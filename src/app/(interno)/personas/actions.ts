@@ -226,3 +226,68 @@ export async function removeTeamMember(form: FormData) {
   if (error || !data) fail("guardar");
   done("equipos", teamId.data);
 }
+
+/** Contact writes intentionally do not create or update Auth identities. */
+export async function savePersonContact(
+  _previous: FormResult,
+  form: FormData,
+): Promise<FormResult> {
+  const { contactInput } = await import("@/lib/contact-input");
+  const parsed = contactInput.safeParse({
+    personId: form.get("personId"),
+    email: form.get("email"),
+    phone: form.get("phone"),
+  });
+  if (!parsed.success)
+    return {
+      message: "Revisá los datos de contacto.",
+      fieldErrors: fieldErrors(parsed.error.issues, {
+        email: {
+          name: "email",
+          message: "Ingresá un correo válido de hasta 254 caracteres.",
+        },
+        phone: {
+          name: "phone",
+          message:
+            "Usá entre 7 y 15 dígitos, con código de país si lo conocés.",
+        },
+      }),
+    };
+  const a = await requireAccess();
+  if (a.state !== "approved")
+    return { message: "Volvé a ingresar para guardar." };
+  const permission = await a.client.rpc("has_permission", {
+    p_org: a.orgId,
+    p_permission: "plan",
+    p_team: null,
+  });
+  // has_permission also honors the global administer grant.
+  if (permission.error || !permission.data)
+    return {
+      message:
+        "No pudimos autorizar el cambio de contacto. Conservamos los datos.",
+    };
+  const { data, error } = await a.client
+    .from("person_contacts")
+    .upsert(
+      {
+        org_id: a.orgId,
+        person_id: parsed.data.personId,
+        email: parsed.data.email,
+        phone: parsed.data.phone,
+      },
+      { onConflict: "org_id,person_id" },
+    )
+    .select("person_id")
+    .maybeSingle();
+  if (error || !data)
+    return {
+      message:
+        "No se pudo guardar el contacto. Conservamos los datos; intentá nuevamente.",
+    };
+  revalidatePath("/personas");
+  return {
+    ok: true,
+    message: "Contacto actualizado. No se enviaron invitaciones.",
+  };
+}

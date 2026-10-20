@@ -20,6 +20,7 @@ type PersonCard = {
   active: boolean;
   teamIds: string[];
   account: string | null;
+  contact?: ReactNode;
   actions: ReactNode;
 };
 type TeamCard = {
@@ -128,6 +129,7 @@ export function DirectoryView({
           <p className="muted">
             Estado en el directorio; no indica presencia ni permiso de acceso.
           </p>
+          {currentPerson.contact}
           {currentPerson.account && <p>{currentPerson.account}</p>}
           <h3>Equipos</h3>
           <ul className="detail-list">
@@ -354,6 +356,7 @@ export function DirectoryView({
                       <small className="muted">
                         {person.active ? "Persona activa" : "Persona inactiva"}
                       </small>
+                      {!mobile && person.contact}
                       {person.account && (
                         <small className="muted">{person.account}</small>
                       )}

@@ -26,3 +26,9 @@ Lint + typecheck + tests + build; migraciones versionadas y pruebas RLS; pruebas
 ## Mantenimiento de UX — 20/10/2026
 
 Reparación autorizada de seis hallazgos de auditoría: recuperación de errores/foco, directorio persistente y tema/hover. No es un sprint adicional ni reabre funciones cerradas; la aceptación física/piloto del Sprint 5 sigue pendiente. [Cierre y pruebas](UX-HARDENING-2026-10-20.md).
+
+## Seguimiento autorizado — directorio y accesos, 20/10/2026
+
+- Contactos opcionales privados: implementados y probados localmente; activación en Supabase compartido y Preview pendiente de aprobación. No modifica el cierre histórico de sprints.
+- Siguiente unidad: mejorar recuperación de formularios y claridad del flujo de invitaciones/accesos; aún pendiente, sin afirmar entrega de correos a partir de membresías pendientes.
+- Detalle y evidencia: `CONTACTOS-DIRECTORIO.md` y `STATUS.md`.

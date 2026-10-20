@@ -1,3 +1,4 @@
+import { ContactForm } from "@/components/directory/contact-form";
 import {
   DirectoryForm,
   DirectoryNotice,
@@ -80,6 +81,8 @@ export default async function People({
     assignResult,
     editResult,
     adminResult,
+    contactsResult,
+    planResult,
     params,
   ] = await Promise.all([
     a.client
@@ -116,6 +119,15 @@ export default async function People({
       p_permission: "administer",
       p_team: null,
     }),
+    a.client
+      .from("person_contacts")
+      .select("person_id,email,phone")
+      .eq("org_id", a.orgId),
+    a.client.rpc("has_permission", {
+      p_org: a.orgId,
+      p_permission: "plan",
+      p_team: null,
+    }),
     searchParams,
   ]);
   if (
@@ -125,9 +137,18 @@ export default async function People({
     membersResult.error ||
     assignResult.error ||
     editResult.error ||
-    adminResult.error
+    adminResult.error ||
+    planResult.error
   )
     throw new Error("No se pudo cargar el directorio.");
+  const contacts = contactsResult.error
+    ? []
+    : ((contactsResult.data ?? []) as {
+        person_id: string;
+        email: string | null;
+        phone: string | null;
+      }[]);
+  const mayEditContacts = !contactsResult.error && Boolean(planResult.data);
   const people = (peopleResult.data ?? []) as Person[];
   const teams = (teamsResult.data ?? []) as Team[];
   const roles = (rolesResult.data ?? []) as Role[];
@@ -199,6 +220,13 @@ export default async function People({
         </div>
       </div>
       <DirectoryNotice />
+      {contactsResult.error && (
+        <p className="notice error" role="alert">
+          No se pudieron cargar los contactos. El directorio sigue disponible;
+          no se pueden editar contactos hasta restablecer la conexión y
+          verificar la configuración.
+        </p>
+      )}
       <DirectoryView
         storageScope={`${a.orgId}:${a.user.id}`}
         key={`${view}:${params.team ?? ""}`}
@@ -219,6 +247,20 @@ export default async function People({
                 teams.some((t) => t.id === m.team_id),
             )
             .map((m) => m.team_id),
+          contact: (() => {
+            const contact = contacts.find(
+              (entry) => entry.person_id === person.id,
+            );
+            return contact ? (
+              <div
+                className="editor-fields"
+                style={{ overflowWrap: "anywhere" }}
+              >
+                <span>Correo: {contact.email ?? "Sin cargar"}</span>
+                <span>Teléfono: {contact.phone ?? "Sin cargar"}</span>
+              </div>
+            ) : null;
+          })(),
           account: canAdmin
             ? accountLabel(
                 accountRows
@@ -226,15 +268,37 @@ export default async function People({
                   .map((r) => r.account),
               )
             : null,
-          actions: mayAssign ? (
-            <>
-              <details>
-                <summary>Editar persona</summary>
-                <DirectoryForm kind="people" item={person} />
-              </details>
-              <DeleteForm kind="people" id={person.id} />
-            </>
-          ) : null,
+          actions:
+            mayAssign || mayEditContacts ? (
+              <>
+                {mayAssign && (
+                  <>
+                    <details>
+                      <summary>Editar persona</summary>
+                      <DirectoryForm kind="people" item={person} />
+                    </details>
+                    <DeleteForm kind="people" id={person.id} />
+                  </>
+                )}
+                {mayEditContacts && (
+                  <details>
+                    <summary>Editar contacto</summary>
+                    <ContactForm
+                      key={person.id}
+                      personId={person.id}
+                      email={
+                        contacts.find((entry) => entry.person_id === person.id)
+                          ?.email ?? null
+                      }
+                      phone={
+                        contacts.find((entry) => entry.person_id === person.id)
+                          ?.phone ?? null
+                      }
+                    />
+                  </details>
+                )}
+              </>
+            ) : null,
         }))}
         teams={teams.map((team) => ({
           id: team.id,

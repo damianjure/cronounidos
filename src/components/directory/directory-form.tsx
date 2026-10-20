@@ -99,6 +99,12 @@ export function DirectoryForm({
           )}
         </>
       )}
+      {kind === "people" && !item && (
+        <p className="muted">
+          Primero agregá la persona. Después podés cargar su correo y teléfono
+          en Editar contacto, si tenés permiso. No se crea una cuenta.
+        </p>
+      )}
       <label>
         <input
           type="checkbox"

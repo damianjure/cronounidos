@@ -1,5 +1,9 @@
 # Personas y equipos — mejora autorizada, 18/10/2026
 
+## Ampliación autorizada — 20/10/2026
+
+Se incorporan contactos opcionales separados de Auth y del directorio general. La política vigente y activación local se detallan en [Contactos del directorio](CONTACTOS-DIRECTORIO.md). Esta ampliación sí agrega una migración/RLS propios; las restricciones históricas de la primera entrega se conservan debajo como registro.
+
 ## Alcance
 
 A partir de la captura de referencia y aprobación del propietario: separar Personas, Equipos e Invitaciones/accesos; sumar búsqueda, filtros, etiquetas y detalle individual de equipo, conservando la identidad visual y el modelo normalizado. No se copia el tema naranja ni se crea una organización nueva.

@@ -92,3 +92,7 @@ WhatsApp automático, Google OAuth, sincronización directa con ProPresenter, ch
 
 ## 15. Entregables de ingeniería
 Código Next.js desplegable, migraciones y RLS versionadas, pruebas, documentación de setup, seeds ficticios, previews Vercel y monitoreo básico. Trabajo en sprints según `docs/ROADMAP.md`. Nunca ejecutar SQL remoto en otros proyectos Supabase.
+
+## Ampliación autorizada del directorio — 20/10/2026
+
+Correo y teléfono opcionales por persona, sin crear acceso automáticamente ni enviar comunicaciones. Administración/planificación consultan toda la organización y editan; responsables consultan solo los contactos de sus equipos autorizados. Datos separados del directorio de nombres y de Auth, con RLS propio. Ver `CONTACTOS-DIRECTORIO.md` para contrato, pruebas y activación pendiente.
