@@ -1083,8 +1083,10 @@ h1 {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.block-type-option:hover {
-  border-color: var(--accent);
+@media (hover: hover) {
+  .block-type-option:hover {
+    border-color: var(--accent);
+  }
 }
 .block-type-option span {
   display: grid;
@@ -1822,4 +1824,12 @@ h3 {
     font-size: .875rem;
     font-variant-numeric: tabular-nums;
   }
+}
+
+.field-error {
+  color: var(--danger);
+  font-size: 0.875rem;
+}
+[aria-invalid="true"] {
+  border-color: var(--danger) !important;
 }

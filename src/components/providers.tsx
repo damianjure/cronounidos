@@ -1,11 +1,25 @@
 "use client";
 import { appPath } from "@/lib/app-path";
-import { ThemeProvider } from "next-themes";
+import { ThemeProvider, useTheme } from "next-themes";
 import { useEffect } from "react";
 import { z } from "zod";
 // Sin compilación JIT: zod prueba `new Function` y la CSP (sin 'unsafe-eval')
 // registraría esa prueba como violación aunque zod use su camino normal.
 z.config({ jitless: true });
+function BrowserThemeColor() {
+  const { resolvedTheme } = useTheme();
+  useEffect(() => {
+    if (!resolvedTheme) return;
+    const color = resolvedTheme === "dark" ? "#101e29" : "#f1f5f7";
+    document
+      .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+      .forEach((meta) => {
+        meta.removeAttribute("media");
+        meta.content = color;
+      });
+  }, [resolvedTheme]);
+  return null;
+}
 export function Providers({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if ("serviceWorker" in navigator)
@@ -15,6 +29,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   }, []);
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+      <BrowserThemeColor />
       {children}
     </ThemeProvider>
   );

@@ -1,4 +1,5 @@
 "use client";
+import { useMobileLayout } from "@/components/use-mobile-layout";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Catalog } from "@/lib/editor/model";
@@ -18,6 +19,7 @@ export function BlockPicker({
   const [typeId, setTypeId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [minutes, setMinutes] = useState("5");
+  const mobile = useMobileLayout();
   useEffect(() => {
     const element = dialog.current!;
     const trigger =
@@ -25,12 +27,22 @@ export function BlockPicker({
         ? document.activeElement
         : null;
     element.showModal();
-    element.querySelector<HTMLInputElement>('input[type="search"]')?.focus();
     return () => {
       element.close();
       if (trigger?.isConnected) trigger.focus();
     };
-  }, []);
+  }, [mobile]);
+  useEffect(() => {
+    const element = dialog.current;
+    const target = mobile
+      ? element?.querySelector<HTMLButtonElement>("button")
+      : element?.querySelector<HTMLInputElement>(
+          typeId === null
+            ? 'input[type="search"]'
+            : 'input:not([type="number"])',
+        );
+    target?.focus();
+  }, [mobile, typeId]);
   const options = [{ id: "", name: "Actividad personalizada" }, ...types];
   return (
     <dialog
@@ -57,7 +69,6 @@ export function BlockPicker({
           <label className="field">
             Buscar tipo de bloque
             <input
-              autoFocus
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -120,7 +131,6 @@ export function BlockPicker({
           <label className="field">
             Nombre del bloque
             <input
-              autoFocus
               value={name}
               required
               maxLength={200}
