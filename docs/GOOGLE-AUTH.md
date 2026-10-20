@@ -1,6 +1,6 @@
 # Acceso con Google — ampliación autorizada
 
-18/10/2026. **Código implementado y probado localmente; proveedor remoto no configurado ni ingreso real comprobado.** `GOOGLE_AUTH_ENABLED` permanece desactivado por defecto. Email/contraseña continúa funcionando.
+20/10/2026. **Código implementado y probado localmente; proveedor remoto guardado/habilitado por el propietario, ingreso real todavía no comprobado.** `GOOGLE_AUTH_ENABLED` permanece desactivado por defecto. Email/contraseña continúa funcionando.
 
 ## Qué hace
 
@@ -44,3 +44,11 @@ El origen autorizado del cliente todavía corresponde a una Preview antigua: rev
 Custodia opcional: Infisical, proyecto **Desarrollo IA**, entorno **Development (`dev`)**, carpeta exclusiva `/crono-unidos/preview`; no consultar ni sobrescribir secretos ajenos. Confirmar transferencia segura y recuperabilidad antes de dar la custodia por completada. Pendientes: creación humana del secreto, custodia, guardar proveedor con autorización, allowlist/orígenes, flag y despliegue Preview, ingreso/cancelación/vinculación/aprobación reales. Ninguno se declara aprobado por las pruebas locales de email/contraseña.
 
 URL Configuration leída con sesión: Site URL `https://unidos.digital/crono`; los retornos exactos Production `/auth/confirm`, `/auth/callback` y `/actualizar-clave` ya están permitidos. Los otros tres retornos son de la Preview antigua de sprint, no de la Preview actual de revisión. No se cambió la allowlist ni se agregaron comodines. La presencia del callback de Production no significa que Google esté habilitado.
+
+## Proveedor guardado por el propietario — 20/10/2026
+
+El propietario informó creación/pegado. Verificación no sensible en Brave: **Google Enabled**, Client ID coincide con el cliente existente, secreto presente (solo booleano; no leído/revelado), Save deshabilitado sin cambios pendientes. `Skip nonce checks=false`, `Allow users without an email=false`. El agente no creó ni rotó credenciales ni guardó el proveedor. No se verificó custodia en Infisical.
+
+Este checkpoint reemplaza únicamente el estado Disabled de la retoma anterior: no significa que el botón de la app esté habilitado o el login real aprobado. Solicitada autorización para flag, retornos exactos y despliegue **solo Preview**, sin activar Google en la aplicación Production ni ampliar scopes/aprobaciones.
+
+El propietario autorizó habilitar/probar **solo Preview**. Agregado y verificado el retorno exacto `https://crono-unidos-git-codex-ui-audi-78324b-damianjure-5692s-projects.vercel.app/auth/callback`, conservando Site URL y entradas Production. Preparación Vercel acotada a rama `codex/ui-audit-second-pass`: `GOOGLE_AUTH_ENABLED=true` y `APP_URL` con ese origen estable. MCP Vercel devolvió 403 de scope; CLI con equipo explícito sí pudo consultar y configurar. Despliegue/prueba real aún pendientes en este checkpoint.
