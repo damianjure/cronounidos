@@ -35,5 +35,23 @@
     "after": 80,
     "each_stage": 40
   },
-  "production_changed": false
+  "production_changed": false,
+  "preview": {
+    "source": "46bea96",
+    "id": "dpl_ERXiiaqgdBCSfyGnmXPzhMPBRQAo",
+    "ready": true,
+    "url": "https://crono-unidos-ixalqcv49-damianjure-5692s-projects.vercel.app",
+    "stable_alias": "https://crono-unidos-git-codex-ui-audi-78324b-damianjure-5692s-projects.vercel.app",
+    "header_display_control_count": 0,
+    "settings_display_control_count": 1,
+    "guide_open_close_verified": true,
+    "guide_step_count": 7,
+    "actual_native_install_requested": false
+  },
+  "live_after_click_heading_ms": {
+    "cronograma": 1529,
+    "personas": 1454,
+    "calendario": 1170
+  },
+  "latency_conclusion": "No uniform real-world improvement proven; samples nonstatistical. Auth dependency round-trip removed, backend/network latency remains."
 }

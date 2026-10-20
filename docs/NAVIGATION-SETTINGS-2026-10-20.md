@@ -42,4 +42,13 @@ La unidad de UI/configuración conserva proveedor global de eventos, controles y
 
 Después del fix SW: **348 tests /36 suites, lint/tipos/build** aprobados; **123 E2E aplicables (74 base +41 autenticadas +8 prefijo)**, 11 combinaciones no aplicables. Pasadas finales sin retries; hubo dos fallos intermedios del prefijo antes de corregir el código, no se declara historial sin fallos. Cobertura crítica configurada: **98,48% líneas /94,68% ramas**, no toda la UI. Revisión independiente de UI/Auth y delta SW aprobadas. Axe Settings/guía desktop/mobile sin violaciones, cuatro capturas locales revisadas en `qa/navigation-settings-2026-10-20/`. Datos ficticios y archivos de fixtures retirados por teardown; sin correos reales.
 
-Logs finales locales: `/tmp/crono-navigation-delivery-check.log`, `-delivery-base.log`, `-delivery-auth.log`, `-prefix-fixed.log`, `-delivery-coverage.log` (todos con prefijo `/tmp/crono-navigation`). Preview de este cambio pendiente en este checkpoint; Production no modificada. La prueba física de instalación y aceptación del usuario sigue abierta.
+Logs finales locales: `/tmp/crono-navigation-delivery-check.log`, `-delivery-base.log`, `-delivery-auth.log`, `-prefix-fixed.log`, `-delivery-coverage.log` (todos con prefijo `/tmp/crono-navigation`). Este checkpoint local antecede a la Preview documentada abajo; Production no modificada. La prueba física de instalación y aceptación del usuario sigue abierta.
+
+
+## Preview verificada
+
+Fuente `46bea96`, despliegue **Ready** `dpl_ERXiiaqgdBCSfyGnmXPzhMPBRQAo`, URL técnica `https://crono-unidos-ixalqcv49-damianjure-5692s-projects.vercel.app`. Alias estable de la rama actualizado explícitamente; Google y APP_URL conservados solo en Preview, feedback por email apagado. Sin push, promoción ni cambios de Production, secretos, scopes OAuth o base de datos.
+
+Brave con sesión real confirmó: ningún control de visualización en header, uno en Configuración, botón Instalar app, guía de siete pasos visible/cierre correcto; **no** se solicitó instalación real en el equipo. Captura `qa/navigation-settings-2026-10-20/preview-settings.png`.
+
+Misma medición observacional clic→encabezado, una pasada después: Cronograma **1529 ms**, Personas **1454 ms**, Calendario **1170 ms**. Frente a 2130/1031/996 ms, **no demuestra una mejora uniforme de latencia real** (Cronograma bajó, otras rutas no). La dependencia serial se eliminó y el feedback visual es inmediato, pero red/servidor/RPC siguen influyendo; no adjudicar 33% de mejora de usuario al microbenchmark. La latencia sostenida requiere perfilado separado antes de cambiar consultas/infraestructura o agregar cachés privadas.
