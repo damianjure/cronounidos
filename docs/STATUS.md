@@ -1,8 +1,17 @@
 # Estado actual — Crono US
 
+## Segunda pasada UI — cierre 20/10/2026, Preview lista
+
+Rama `codex/ui-audit-second-pass`, alcance visual aprobado (1B/2A): acceso enfocado, controles distinguibles, navegación activa por sección, listado próximas/historial con búsqueda y paginación, agenda del día en calendario y detalle lateral desktop con navegación anidada mobile conservada. [Cambios, pruebas y límites](UI-SECOND-PASS.md).
+
+Vista aditiva `meeting_list` (`security_invoker`, solo SELECT authenticated, sin notas/personas) probada localmente para filtrar metadatos vigentes sin filtrar borradores privados. Propietario autorizó aplicarla al Supabase compartido **después de las pruebas locales** y preparar Preview; **aplicada y verificada remotamente; Preview desplegada, sin promoción a Production**. Production app permanece sin reemplazo; `main` sigue en `3715f73`. Falta aceptación visual del propietario antes de promover.
+
+Lint/tipos/build, 328 tests /31 suites, 54 E2E base y 29 autenticadas aprobados (11 combinaciones no aplicables). Cobertura configurada: líneas 98,47%, ramas 94,68%; runtime audit 0. Revisión visual de acceso/detalle en claro/oscuro y desktop/mobile completada. Supabase: 36 migraciones, vista invoker, anon sin SELECT, authenticated sin UPDATE, 0 tablas públicas sin RLS. Prefijo 8/8 aprobado tras sincronizar instalación inicial del SW en un test de logout. Ajuste visual del calendario revalidado. Preview Ready: [abrir revisión](https://crono-unidos-b8gss5ukd-damianjure-5692s-projects.vercel.app/ingresar), fuente `db158fe`, despliegue `dpl_DjomnBv7Q59a3mzZJVw4bGh9JXBM`. [CI 39340578203 aprobada](https://github.com/damianjure/cronounidos/actions/runs/39340578203): 328 tests, 53 E2E base directas +1 aprobada al reintento, 29 autenticadas y 8 prefijo; 11 combinaciones no aplicables. El reintento fue un timeout del helper de edición en el caso de duplicación; se conserva como limitación de estabilidad, no se afirma CI sin flaky. No se realizaron cambios de DNS, secretos o cuentas reales.
+
+
 > Documento vivo de una página. Actualizarlo en cada cambio de estado. Los `SPRINT-*.md`, `EMAIL.md` y `SETUP.md` conservan el historial y la evidencia detallada.
 
-**Última actualización:** 19/10/2026 · rama `main` · **Production operativa en https://unidos.digital/crono** · aceptación física/piloto pendiente · Preview protegida en Vercel · Supabase independiente `ivmhgizuofxdvvvzdxnl` (35 migraciones; sin seed general, con dataset DEMO autorizado).
+**Checkpoint anterior (antes de esta pasada UI):** 19/10/2026 · rama `main` · **Production operativa en https://unidos.digital/crono** · aceptación física/piloto pendiente · Preview protegida en Vercel · Supabase independiente `ivmhgizuofxdvvvzdxnl` (35 migraciones; sin seed general, con dataset DEMO autorizado).
 
 ## Lanzamiento autorizado en curso — 19/10/2026
 
