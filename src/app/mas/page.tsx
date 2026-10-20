@@ -39,9 +39,9 @@ export default function More() {
           <Settings />
           Configuración
         </Link>
-        <Link href="/ingresar">
+        <Link href="/inicio">
           <LogIn />
-          Mi cuenta
+          Mi espacio
         </Link>
         <Link href="/">
           <CalendarDays />

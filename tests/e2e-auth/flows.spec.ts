@@ -109,7 +109,7 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
   await page.goto('/cronograma/contenidos');
   for(const [provider,url] of [['Google Drive','https://drive.google.com/file/d/ficticio/view'],['Canva','https://www.canva.com/design/ficticio/view']]){
    const addResource=page.locator('details').filter({has:page.locator('summary',{hasText:'Agregar recursos'})});
-   await addResource.locator('summary').click();
+   if (await addResource.getAttribute('open') === null) await addResource.locator('summary').click();
    await addResource.locator('input[name="title"]').fill(provider+' '+suffix);
    await addResource.locator('input[name="url"]').fill(url);
    await addResource.getByRole('button',{name:'Agregar al catálogo',exact:true}).click();

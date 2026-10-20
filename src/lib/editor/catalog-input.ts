@@ -14,6 +14,21 @@ export type CatalogKind = z.infer<typeof catalogKind>;
 const title = z.string().trim().min(1).max(200);
 const optionalText = z.string().trim().max(12000).nullable();
 const optionalUuid = z.uuid().nullable();
+const providerUrl = (provider: "spotify" | "youtube") =>
+  z
+    .string()
+    .nullable()
+    .transform((value, ctx) => {
+      try {
+        return songUrl(provider, value);
+      } catch {
+        ctx.addIssue({
+          code: "custom",
+          message: "Enlace de proveedor inválido.",
+        });
+        return z.NEVER;
+      }
+    });
 
 export function parseCatalogInput(kind: CatalogKind, form: FormData) {
   const text = (name: string) => String(form.get(name) || "").trim();
@@ -28,14 +43,14 @@ export function parseCatalogInput(kind: CatalogKind, form: FormData) {
           title,
           artist: optionalText,
           active: z.boolean(),
-          spotify_url: z.string().nullable(),
-          youtube_url: z.string().nullable(),
+          spotify_url: providerUrl("spotify"),
+          youtube_url: providerUrl("youtube"),
         })
         .parse({
           ...common,
           artist: nullable("artist"),
-          spotify_url: songUrl("spotify", nullable("spotifyUrl")),
-          youtube_url: songUrl("youtube", nullable("youtubeUrl")),
+          spotify_url: nullable("spotifyUrl"),
+          youtube_url: nullable("youtubeUrl"),
           active: form.get("active") === "on",
         });
     case "announcements":

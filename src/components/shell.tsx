@@ -135,7 +135,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           )}
         </div>
         <Button asChild variant="outline">
-          <Link href="/ingresar">Mi cuenta</Link>
+          <Link href="/inicio">Mi espacio</Link>
         </Button>
       </header>
       <main id="contenido" className="main">

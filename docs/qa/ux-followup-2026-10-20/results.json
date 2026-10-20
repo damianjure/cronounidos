@@ -1,0 +1,48 @@
+{
+  "date": "2026-10-20",
+  "scope": "local only; Chrome desktop and mobile emulation, not physical Safari/iOS",
+  "unit": {
+    "tests": 345,
+    "suites": 36
+  },
+  "e2e": {
+    "authenticated": {
+      "passed": 41,
+      "not_applicable": 1,
+      "retries": 0
+    },
+    "prefix_crono": {
+      "passed": 8,
+      "retries": 0
+    },
+    "base": {
+      "passed": 60,
+      "not_applicable": 10,
+      "retries": 0
+    }
+  },
+  "coverage_configured": {
+    "lines": 98.48,
+    "branches": 94.68,
+    "whole_ui": false
+  },
+  "axe": {
+    "screens": [
+      "Inicio",
+      "catalog song error"
+    ],
+    "formats": [
+      "desktop",
+      "mobile"
+    ],
+    "violations": 0
+  },
+  "code_review": "approved, no actionable findings; second delta reviewed",
+  "remote_changes": false,
+  "google_real_login_verified": false,
+  "limitations": [
+    "First attempt exposed native checkbox/select reset and harness assumptions; final full rebuilt run passed.",
+    "PWA physical devices, real Wi-Fi pilot and Preview acceptance remain pending.",
+    "Google client exists, secret creation/custody/provider enable and real login pending."
+  ]
+}

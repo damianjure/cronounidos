@@ -168,3 +168,7 @@ Ver [lista de cierre a producción](PRODUCCION-CHECKLIST.md), [Google](GOOGLE-AU
 ## Estado implementado — actualización 20/10/2026
 
 Esta guía conserva las propuestas originales; no confundir Source Sans 3 propuesta con la app actual Avenir Next/Segoe UI. La pasada implementada y sus seis ajustes de recuperación/foco/tema están en [el cierre UX](UX-HARDENING-2026-10-20.md). La identidad existente se conserva. Campos inválidos combinan texto explicativo, borde peligro y atributos accesibles: no dependen solo del color. Datos se preservan ante fallo; éxito y error se anuncian sin competir con avisos anteriores. En móvil, el teclado aparece al tocar un campo, no al abrir el selector; tema navegador alineado al fondo efectivo.
+
+### Seguimiento exploratorio — 20/10/2026
+
+El catálogo reutiliza el contrato de formularios recuperables: error junto al campo, foco al inválido, conservar título/artista/enlaces/tipo/checkbox y sección expandida; limpiar solo altas exitosas. No redirigir por validación. Los avisos de subida/eliminación y limpieza pendiente conservan su significado. «Mi espacio» lleva a Inicio protegido, no al formulario de login. Inicio prioriza una acción: preparar reunión para quien puede editar, consultar cronograma para el resto; administración solo con permiso real. Sin nueva paleta, tipografía, animaciones ni biblioteca.

@@ -87,3 +87,7 @@ Solo organización ficticia `crono-e2e` en Supabase localhost 54321/54322, guard
 Servidor temporal 3113 detenido; sesiones CLI terminadas y archivo temporal con contraseña QA eliminado. Artefactos CLI/pycache generados se retiraron del checkout. No se tocaron Docker/Bartolo, Supabase remoto, DNS, Vercel, Brevo ni Production. En la regresión se fuerza `FEEDBACK_EMAIL_ENABLED=false`.
 
 **Aceptación pendiente:** Android/iPhone físicos, teclado/gestos/barra nativa/PWA, piloto Wi-Fi con líderes y revisión de Preview antes de promover las mejoras locales. Google y permisos reales de recursos externos mantienen sus gates previos. Los dos hallazgos nuevos están documentados, no reparados.
+
+## Seguimiento autorizado
+
+El propietario autorizó reparar ambos hallazgos y mejorar el primer uso. Implementación y verificación separadas en [UX-FOLLOWUP-2026-10-20.md](UX-FOLLOWUP-2026-10-20.md); este informe conserva el resultado histórico de la exploración, no prueba la reparación por sí solo.

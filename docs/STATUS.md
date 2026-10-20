@@ -1,5 +1,9 @@
 # Estado actual — Crono US
 
+## Seguimiento autorizado — 20/10/2026, cierre local
+
+Implementados y revisados los dos hallazgos exploratorios y el primer paso de Inicio según permisos. **345 tests /36 suites, lint/tipos/build** aprobados; **109 E2E aplicables** (41 autenticadas +8 prefijo +60 base), 11 combinaciones no aplicables, pasada final completa sin retries. Axe y cuatro capturas locales revisadas. Primer intento detectó reset nativo de checkbox/select y supuestos del harness, corregidos antes de reconstruir y repetir. [Alcance y evidencia](UX-FOLLOWUP-2026-10-20.md). Google: proyecto/cliente existentes confirmados; Supabase con sesión y proveedor **Disabled**. Propietario no conserva el secreto, pendiente creación humana adicional al mismo cliente y transferencia segura. [Pasos de Google](GOOGLE-AUTH.md). Sin configuración guardada, push ni Production.
+
 ## Recorrido exploratorio — 20/10/2026, revisión local completada
 
 Impeccable Operate/primer uso + UI/UX Pro Max + CLI existente Playwright: **99 observaciones /30 rutas o variantes**, cero violaciones axe/desbordes en ese alcance. Dos mejoras verificadas pendientes: recuperación de formularios del catálogo (P2) y Mi cuenta lleva al login con sesión vigente (P3); propuesta de primer uso separada de bugs. [Informe y evidencia](UX-EXPLORATION-2026-10-20.md). Aplicación sin cambios; pruebas y datos ficticios solo locales, fixture y servidor retirados. **Build y regresión autenticada: 35 aprobadas /1 no aplicable, sin retries.** Los hallazgos nuevos no se ocultan por tener la suite verde: todavía no eran casos exigidos por esas pruebas. Sin push/despliegue/Production.

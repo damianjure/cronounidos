@@ -32,3 +32,7 @@ Inventario, versiones, excepciones y comprobaciones: `docs/BOOTSTRAP-DESIGN.md`.
 ## Actualización operativa — 20/10/2026
 
 Autoridad implementada: `src/app/globals.css` y [cierre UX](../docs/UX-HARDENING-2026-10-20.md). Se mantienen Avenir Next/Segoe UI y petróleo/celeste; el generador de referencia no reemplaza esta identidad. Formularios: mensaje por campo y foco al inválido, entradas conservadas ante fallo y botón pendiente. Selector móvil enfoca Cancelar, no abre teclado sin intención; en desktop se enfoca búsqueda/nombre por paso. Hover solo con puntero compatible. `theme-color` usa fondo resuelto claro/oscuro. Filtros compartibles sin nombres personales en URL; términos de búsqueda solo en pestaña y limpieza al salir. Sin migrar Serwist/Schedule-X ni cambiar publicado/borrador.
+
+### Seguimiento exploratorio — 20/10/2026
+
+El catálogo reutiliza el contrato de formularios recuperables: error junto al campo, foco al inválido, conservar título/artista/enlaces/tipo/checkbox y sección expandida; limpiar solo altas exitosas. No redirigir por validación. Los avisos de subida/eliminación y limpieza pendiente conservan su significado. «Mi espacio» lleva a Inicio protegido, no al formulario de login. Inicio prioriza una acción: preparar reunión para quien puede editar, consultar cronograma para el resto; administración solo con permiso real. Sin nueva paleta, tipografía, animaciones ni biblioteca.
