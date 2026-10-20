@@ -231,6 +231,7 @@ it("recuperación tiene respuesta genérica y callback fijo", async () => {
 it("recuperación rechaza correo inválido", async () => {
   expect(await authAction("recover", { message: "" }, form("bad"))).toEqual({
     message: "Ingresá un correo válido.",
+    fieldErrors: {email: "Ingresá un correo válido."},
   });
   expect(mocks.recover).not.toHaveBeenCalled();
 });
@@ -353,6 +354,7 @@ it.each(["", "x", "x".repeat(101)])(
     f.set("displayName", name);
     expect(await authAction("signup", { message: "" }, f)).toEqual({
       message: "Ingresá tu nombre (entre 2 y 100 caracteres).",
+      fieldErrors:{displayName:"Ingresá tu nombre (entre 2 y 100 caracteres)."},
     });
     expect(mocks.signup).not.toHaveBeenCalled();
   },

@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { directoryFilters, directoryFilterUrl } from "@/lib/ux-forms";
+import { useDirectorySearch } from "./use-directory-search";
+import { useSearchParams, useRouter } from "next/navigation";
+import { type ReactNode } from "react";
 import { Search, Users, UserRound, Mail, ArrowLeft } from "lucide-react";
 import { DetailSheet, useDetailStack } from "@/components/ui/detail-sheet";
 import { useMobileLayout } from "@/components/use-mobile-layout";
@@ -29,6 +31,7 @@ type TeamCard = {
   detail: ReactNode;
 };
 export type DirectoryViewProps = {
+  storageScope: string;
   people: PersonCard[];
   teams: TeamCard[];
   defaultView?: boolean;
@@ -42,6 +45,7 @@ export type DirectoryViewProps = {
   generalRoles: ReactNode;
 };
 export function DirectoryView({
+  storageScope,
   people,
   teams,
   initialView: requestedView,
@@ -61,10 +65,21 @@ export function DirectoryView({
   const currentPerson = people.find(
     (p) => p.id === (personSheet.current ?? selectedPerson),
   );
-  const [query, setQuery] = useState("");
-  const [state, setState] = useState<DirectoryState>("all");
-  const [team, setTeam] = useState("");
-  const [sort, setSort] = useState("asc");
+  const params = useSearchParams();
+  const filters = directoryFilters(params);
+  const { state, team, sort } = filters;
+  const [query, setQuery] = useDirectorySearch(storageScope, initialView);
+  function setFilter(patch: Partial<typeof filters>) {
+    // Native replaceState keeps filtering immediate and base-path safe without refetching people.
+    history.replaceState(
+      null,
+      "",
+      directoryFilterUrl(location.pathname, new URLSearchParams(params), {
+        ...filters,
+        ...patch,
+      }),
+    );
+  }
   const selected =
     initialView === "equipos" ? teams.find((t) => t.id === selectedTeam) : null;
   const visiblePeople = people
@@ -92,9 +107,7 @@ export function DirectoryView({
     initialView === "equipos" ? visibleTeams.length : visiblePeople.length;
   function reset() {
     setQuery("");
-    setState("all");
-    setTeam("");
-    setSort("asc");
+    setFilter({ state: "all", team: "", sort: "asc" });
   }
   return (
     <div className="directory">
@@ -254,6 +267,7 @@ export function DirectoryView({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Buscar por nombre…"
+                  maxLength={100}
                 />
               </span>
             </label>
@@ -263,7 +277,7 @@ export function DirectoryView({
                 <select
                   aria-label="Equipo"
                   value={team}
-                  onChange={(e) => setTeam(e.target.value)}
+                  onChange={(e) => setFilter({ team: e.target.value })}
                 >
                   <option value="">Todos los equipos</option>
                   <option value="none">Sin equipo visible</option>
@@ -280,7 +294,9 @@ export function DirectoryView({
               <select
                 aria-label="Estado"
                 value={state}
-                onChange={(e) => setState(e.target.value as DirectoryState)}
+                onChange={(e) =>
+                  setFilter({ state: e.target.value as DirectoryState })
+                }
               >
                 <option value="all">Todos los estados</option>
                 <option value="active">Activos</option>
@@ -292,7 +308,7 @@ export function DirectoryView({
               <select
                 aria-label="Orden"
                 value={sort}
-                onChange={(e) => setSort(e.target.value)}
+                onChange={(e) => setFilter({ sort: e.target.value })}
               >
                 <option value="asc">Nombre A–Z</option>
                 <option value="desc">Nombre Z–A</option>

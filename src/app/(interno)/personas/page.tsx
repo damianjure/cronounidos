@@ -1,3 +1,7 @@
+import {
+  DirectoryForm,
+  DirectoryNotice,
+} from "@/components/directory/directory-form";
 import { TeamPanels } from "@/components/directory/team-panels";
 import { AddMembers } from "@/components/directory/add-members";
 import Link from "next/link";
@@ -12,7 +16,6 @@ import {
   addTeamMember,
   deleteDirectoryItem,
   removeTeamMember,
-  saveDirectoryItem,
 } from "./actions";
 
 type Person = {
@@ -29,65 +32,6 @@ type Role = {
   active: boolean;
 };
 type Membership = { id: string; team_id: string; person_id: string };
-
-function DirectoryForm({
-  kind,
-  item,
-  teamId,
-}: {
-  kind: "people" | "teams" | "roles";
-  item?: Person | Team | Role;
-  teamId?: string | null;
-}) {
-  const active = item?.active ?? true;
-  return (
-    <form action={saveDirectoryItem} className="editor-fields">
-      <input type="hidden" name="kind" value={kind} />
-      <input type="hidden" name="id" value={item?.id ?? ""} />
-      {kind === "people" ? (
-        <div className="field-grid">
-          <label className="field">
-            Nombre
-            <input
-              name="firstName"
-              required
-              maxLength={100}
-              defaultValue={(item as Person | undefined)?.first_name ?? ""}
-            />
-          </label>
-          <label className="field">
-            Apellido
-            <input
-              name="lastName"
-              required
-              maxLength={100}
-              defaultValue={(item as Person | undefined)?.last_name ?? ""}
-            />
-          </label>
-        </div>
-      ) : (
-        <>
-          <label className="field">
-            Nombre
-            <input
-              name="name"
-              required
-              maxLength={100}
-              defaultValue={(item as Team | Role | undefined)?.name ?? ""}
-            />
-          </label>
-          {kind === "roles" && (
-            <input type="hidden" name="teamId" value={teamId ?? ""} />
-          )}
-        </>
-      )}
-      <label>
-        <input type="checkbox" name="active" defaultChecked={active} /> Activo
-      </label>
-      <SubmitButton>{item ? "Guardar cambios" : "Agregar"}</SubmitButton>
-    </form>
-  );
-}
 
 function DeleteForm({
   kind,
@@ -254,23 +198,9 @@ export default async function People({
           </p>
         </div>
       </div>
-      {params.error && (
-        <p className="notice error" role="alert">
-          {params.error === "acceso"
-            ? "No tenés permiso para ese cambio."
-            : params.error === "datos"
-              ? "Revisá los datos enviados."
-              : params.error === "uso"
-                ? "El registro está en uso o no se puede eliminar."
-                : "No se pudo guardar. Revisá si ya existe o está en uso."}
-        </p>
-      )}
-      {params.ok && (
-        <p className="notice" role="status">
-          Directorio actualizado.
-        </p>
-      )}
+      <DirectoryNotice />
       <DirectoryView
+        storageScope={`${a.orgId}:${a.user.id}`}
         key={`${view}:${params.team ?? ""}`}
         initialView={view}
         defaultView={!params.view}

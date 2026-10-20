@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { fieldErrors, type FormResult } from "@/lib/ux-forms";
 import { editorContext } from "@/lib/editor/server";
 import {
   snapshotSchema,
@@ -48,9 +49,9 @@ export async function duplicateMeeting(
   return snapshotSchema.parse(data);
 }
 export async function createMeeting(
-  _previous: { message: string },
+  _previous: FormResult,
   form: FormData,
-): Promise<{ message: string }> {
+): Promise<FormResult> {
   const parsed = metadataSchema.safeParse({
     title: form.get("title"),
     date: form.get("date"),
@@ -59,11 +60,33 @@ export async function createMeeting(
     meetingTypeId: form.get("meetingTypeId") || null,
     seriesId: form.get("seriesId") || null,
   });
-  if (!parsed.success) return { message: parsed.error.issues[0].message };
+  if (!parsed.success)
+    return {
+      message: "Revisá los campos indicados.",
+      fieldErrors: fieldErrors(
+        parsed.error.issues,
+        Object.fromEntries(
+          [
+            ["title", "Ingresá un título de hasta 200 caracteres."],
+            ["date", "Ingresá una fecha válida."],
+            ["startLocalTime", "Ingresá una hora válida."],
+            [
+              "timezone",
+              "Ingresá una zona IANA válida, por ejemplo America/Argentina/Buenos_Aires.",
+            ],
+            ["meetingTypeId", "Seleccioná un tipo válido."],
+            ["seriesId", "Seleccioná una serie válida."],
+          ].map(([name, message]) => [name, { name, message }]),
+        ),
+      ),
+    };
   const a = await editorContext();
   const template = form.get("templateId") || null;
   if (template && !z.uuid().safeParse(template).success)
-    return { message: "Plantilla inválida." };
+    return {
+      message: "Plantilla inválida.",
+      fieldErrors: { templateId: "Seleccioná una plantilla válida." },
+    };
   const { data, error } = await a.client.rpc("create_editor_meeting", {
     p_org: a.orgId,
     p_metadata: parsed.data,
@@ -76,9 +99,12 @@ export async function createMeeting(
 
 export async function cancelMeeting(form: FormData) {
   const meeting = z.uuid().safeParse(form.get("meetingId"));
-  const version = z.coerce.number().int().positive().safeParse(form.get("version"));
-  if (!meeting.success || !version.success)
-    redirect("/cronograma?error=datos");
+  const version = z.coerce
+    .number()
+    .int()
+    .positive()
+    .safeParse(form.get("version"));
+  if (!meeting.success || !version.success) redirect("/cronograma?error=datos");
   const a = await editorContext();
   const { error } = await a.client.rpc("cancel_editor_meeting", {
     p_meeting: meeting.data,

@@ -1,4 +1,5 @@
 "use client";
+import { clearDirectorySearch } from "@/components/directory/use-directory-search";
 import { ownsAppCache } from "@/lib/app-path";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -6,6 +7,11 @@ export default function Logout() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     async function clear() {
+      try {
+        clearDirectorySearch();
+      } catch {
+        /* Storage can be disabled; cache cleanup must still run. */
+      }
       if ("caches" in window) {
         await Promise.all(
           (await caches.keys())

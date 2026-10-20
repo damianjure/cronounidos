@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { serverClient } from "@/lib/supabase/server";
 import { credentials } from "@/lib/auth-validation";
 import { supabaseConfig } from "@/lib/env";
-export type AuthResult = { message: string; ok?: boolean };
+import { fieldErrors, type FormResult } from "@/lib/ux-forms";
+export type AuthResult = FormResult;
 export async function authAction(
   mode: string,
   _previous: AuthResult,
@@ -24,7 +25,10 @@ export async function authAction(
   const password = String(form.get("password") ?? "");
   if (mode === "recover") {
     if (!credentials.shape.email.safeParse(email).success)
-      return { message: "Ingresá un correo válido." };
+      return {
+        message: "Ingresá un correo válido.",
+        fieldErrors: { email: "Ingresá un correo válido." },
+      };
     const c = await serverClient();
     const { error } = await c.auth.resetPasswordForEmail(email, {
       redirectTo: `${origin}/auth/confirm`,
@@ -37,12 +41,27 @@ export async function authAction(
     };
   }
   const parsed = credentials.safeParse({ email, password });
-  if (!parsed.success) return { message: parsed.error.issues[0].message };
+  if (!parsed.success)
+    return {
+      message: "Revisá los campos indicados.",
+      fieldErrors: fieldErrors(parsed.error.issues, {
+        email: { name: "email", message: "Ingresá un correo válido." },
+        password: {
+          name: "password",
+          message: "Usá entre 10 y 128 caracteres.",
+        },
+      }),
+    };
   const client = await serverClient();
   if (mode === "signup") {
     const displayName = String(form.get("displayName") ?? "").trim();
     if (displayName.length < 2 || displayName.length > 100)
-      return { message: "Ingresá tu nombre (entre 2 y 100 caracteres)." };
+      return {
+        message: "Ingresá tu nombre (entre 2 y 100 caracteres).",
+        fieldErrors: {
+          displayName: "Ingresá tu nombre (entre 2 y 100 caracteres).",
+        },
+      };
     const { error } = await client.auth.signUp({
       email,
       password,
