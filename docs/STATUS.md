@@ -1,5 +1,9 @@
 # Estado actual — Crono US
 
+## Recorrido exploratorio — 20/10/2026, revisión local completada
+
+Impeccable Operate/primer uso + UI/UX Pro Max + CLI existente Playwright: **99 observaciones /30 rutas o variantes**, cero violaciones axe/desbordes en ese alcance. Dos mejoras verificadas pendientes: recuperación de formularios del catálogo (P2) y Mi cuenta lleva al login con sesión vigente (P3); propuesta de primer uso separada de bugs. [Informe y evidencia](UX-EXPLORATION-2026-10-20.md). Aplicación sin cambios; pruebas y datos ficticios solo locales, fixture y servidor retirados. **Build y regresión autenticada: 35 aprobadas /1 no aplicable, sin retries.** Los hallazgos nuevos no se ocultan por tener la suite verde: todavía no eran casos exigidos por esas pruebas. Sin push/despliegue/Production.
+
 ## Reparaciones UX — 20/10/2026, cierre local
 
 Seis hallazgos implementados y guías vigentes actualizadas. Formularios recuperables y errores accesibles; filtros no nominales en URL, búsqueda nominal solo en pestaña/cuenta/organización con limpieza al salir; foco por paso del selector; tema efectivo y hover compatible. [Cierre y evidencia](UX-HARDENING-2026-10-20.md). Sin migraciones ni cambios remotos.
