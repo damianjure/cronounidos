@@ -6,6 +6,8 @@ PWA en español para planificar y coordinar las reuniones de Unidos para Servir.
 
 **Estado vigente:** ver [docs/STATUS.md](docs/STATUS.md) y [registro de lanzamiento](docs/PRODUCTION-RELEASE.md).
 
+**UX actualizada (20/10/2026):** [cierre de las seis mejoras auditadas](docs/UX-HARDENING-2026-10-20.md), [guía visual](docs/GUIA-VISUAL.md) y [contrato de diseño implementado](design-system/MASTER.md). Esta pasada está verificada localmente; no modifica la versión de Production.
+
 **Estado (histórico):** Sprints 0–4 cerrados funcionalmente ([cierre del editor](docs/SPRINT-2-CLOSURE.md), [cierre de equipos y cobertura](docs/SPRINT-3-CLOSURE.md)). El MVP completo y Production siguen pendientes: Sprint 5 completa feedback y salida pública; ver [modo vivo verificado](docs/SPRINT-4.md). Preview protegida; ver [setup](docs/SETUP.md) y limitaciones del cierre.
 
 ## Ejecutar

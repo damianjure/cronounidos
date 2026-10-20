@@ -71,3 +71,7 @@ Pedido: solo compactar/alinear minutos y flechas y llevar «Opciones avanzadas»
 - Regresión a 1100/1280/1450/1600 px, incluyendo título largo, cajas sin intersección y apertura de la última sección. La primera ejecución detectó el bug original; tras arreglar, el selector de la prueba se acotó a secciones directas (no al `<details>` anidado de crear campo personalizado).
 - Lint, tipos, 245 tests y build aprobados. E2E base **39 aprobadas / 9 combinaciones no aplicables**; las regresiones móviles existentes no se omitieron. Vista ancha claro/oscuro y axe aprobados. Capturas en `/tmp/crono-ui-align-results/`; logs `/tmp/crono-ui-align-check.log` y `/tmp/crono-ui-align-e2e-final.log`.
 - Fuente: commit `6f2788e`, push a `codex/sprint-2-editor` (Preview, nunca main). Sin modificaciones de datos/secretos/migraciones/Production. Resultado de la verificación autenticada y Preview registrado en STATUS.
+
+## Validación y foco — actualización 20/10/2026
+
+Nueva reunión identifica errores de título/fecha/hora/zona/tipo/serie/plantilla con texto junto al campo y foco al primero inválido; conserva entradas al fallar. El selector enfoca búsqueda en el paso de tipos y nombre al elegir uno en desktop; volver a tipos restaura búsqueda. No confundir esta política con la móvil sin teclado incidental. Hover de tipos solo en dispositivos que lo soportan; selección y teclado conservan su énfasis. [Cierre UX](UX-HARDENING-2026-10-20.md).

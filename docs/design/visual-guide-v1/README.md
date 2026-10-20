@@ -49,3 +49,7 @@ Documentación completa y límites: `docs/GUIA-VISUAL.md` en el repositorio. Las
 **Más pantallas del estudio** agrega Inicio / Confirmaciones / Matriz / En vivo / Feedback / Administración / Configuración / Acceso Google / Canciones / Recursos / Crear reunión / Plantillas / Puestos. Sus claves son `inicio|confirmaciones|cobertura|vivo|feedback|administracion|ajustes|acceso|bibliotecas|recursos|nueva|plantillas|puestos`, combinables con formato y tema en la URL. Las acciones de esas 13 vistas son ilustrativas, no persisten ni autentican. Formularios y búsquedas nuevas no tienen integración; la navegación sí.
 
 `extra.js` conserva estas propuestas separadas del prototipo original. `screenshots/continuidad/qa.json`: 52 combinaciones sin overflow en los anchos registrados; capturas y láminas `boards/continuidad-*`. Las imágenes no muestran la app desplegada.
+
+## Contrato vigente de la aplicación — 20/10/2026
+
+Este estudio continúa siendo una propuesta, no una réplica automática de la app. Al implementar pantallas, aplicar los estados de error recuperable, foco por paso sin teclado móvil incidental y tema efectivo documentados en [el cierre UX](../../UX-HARDENING-2026-10-20.md). La búsqueda nominal del directorio permanece privada a la pestaña; los filtros no nominales son compartibles. No se editó este prototipo para simular conexiones reales ni se migraron sus fuentes a la aplicación.

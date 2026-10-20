@@ -40,3 +40,7 @@ Aplicada localmente y remotamente con autorización del propietario, tras prueba
 ## Límites
 
 El launcher Impeccable no es ejecutable (126); se leyeron sus playbooks directamente, sin reparar la instalación o declarar que su detector pasó. No se ejecutó Lighthouse en esta pasada. PWA física Android/iPhone, piloto Wi-Fi real y aceptación humana siguen pendientes. No se enviaron correos ni se tocaron personas reales. Google, WhatsApp y ProPresenter fuera de esta pasada. No se reemplaza Production sin revisión de Preview.
+
+## Continuación local — 20/10/2026
+
+El propietario autorizó reparar los seis hallazgos de la auditoría complementaria y actualizar guías. El [cierre UX posterior](UX-HARDENING-2026-10-20.md) describe esas correcciones y su verificación, independientes de la fuente `db158fe` desplegada en la Preview citada arriba. No se atribuyen a ese despliegue cambios todavía locales.

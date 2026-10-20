@@ -22,3 +22,7 @@ Cierre de reunión, generación idempotente de feedback a +10 min, avisos in-app
 
 ## Definition of Done
 Lint + typecheck + tests + build; migraciones versionadas y pruebas RLS; pruebas funcionales con demo; sin secretos o datos reales en código. Documentar cualquier decisión nueva antes de cambiar el alcance.
+
+## Mantenimiento de UX — 20/10/2026
+
+Reparación autorizada de seis hallazgos de auditoría: recuperación de errores/foco, directorio persistente y tema/hover. No es un sprint adicional ni reabre funciones cerradas; la aceptación física/piloto del Sprint 5 sigue pendiente. [Cierre y pruebas](UX-HARDENING-2026-10-20.md).

@@ -1,5 +1,11 @@
 # Estado actual — Crono US
 
+## Reparaciones UX — 20/10/2026, cierre local
+
+Seis hallazgos implementados y guías vigentes actualizadas. Formularios recuperables y errores accesibles; filtros no nominales en URL, búsqueda nominal solo en pestaña/cuenta/organización con limpieza al salir; foco por paso del selector; tema efectivo y hover compatible. [Cierre y evidencia](UX-HARDENING-2026-10-20.md). Sin migraciones ni cambios remotos.
+
+Código final: **335 tests /34 suites**, lint/tipos/build y **60 E2E base** aprobados. Autenticadas: **34 directas +1 aprobada al repetir el caso aislado** (la repetición desktop/mobile aprobó 2/2), 1 no aplicable. Un POST pendiente superó la aserción de 5 s: no se cambió la prueba ni se afirma ejecución sin flaky. Prefijo **8/8** aprobado: **103 E2E aplicables verificadas**, 11 combinaciones no aplicables; cobertura configurada **98,48% líneas /94,68% ramas**. Fuente funcional local `74ae517` + `e0030d1`, auditoría histórica `64d0d02`. Commits locales de mantenimiento; **sin push ni nueva Preview ni promoción a Production**. Teléfonos físicos, aceptación visual y piloto siguen pendientes.
+
 ## Auditoría UX complementaria — 20/10/2026, solo revisión
 
 Rauno + Web Design Guidelines completadas en el alcance documentado: **4 mejoras P2 /2 P3**, sin P0/P1 nuevos identificados en las rutas revisadas; no certificación global. **33 E2E aprobadas /1 no aplicable**. Ejecutor Impeccable reparado después de la pasada anterior; detector de fuente ahora ejecutado, dos alertas estéticas verificadas, sin overlay ni Lighthouse. [Hallazgos y estado real de cada pasada](UX-AUDIT-2026-10-20.md). No se aplicaron fixes funcionales ni se desplegó esta auditoría.

@@ -36,3 +36,7 @@ Next usa `proxy.ts` y `getUser` para verificación/renovación de sesión; acces
 3. `BlockAssignments`: persona/equipo/rol y responsables.
 4. `EditorActions`: guardar, publicar, duplicar (opciones de copia), cancelar y modo demo.
 El estado de snapshot, `persist` y la cola quedan en un hook `useEditorSnapshot`. Requisito: `npm run check` y E2E autenticada verdes antes y después, sin modificar tests.
+
+## Formularios recuperables — 20/10/2026
+
+`FormResult`/`fieldErrors` y `useFormFeedback` establecen el contrato de errores por campo. Usar controles con estado cliente para conservar valores tras server actions fallidas; nunca devolver contraseñas desde servidor. Identificadores de error únicos por formulario; labels estables, aria-invalid/describedby, resumen alert enfocable y foco al primer inválido. Validaciones de datos no sustituyen autorización/RLS. Directorio guarda in-place con revalidación, mientras alta de reunión conserva redirect al nuevo cronograma en éxito. Filtros nativos usan replaceState(null,...) para sincronizar hooks de Next; el stack privado de detalle mantiene su política de historia. [Cierre UX](UX-HARDENING-2026-10-20.md).

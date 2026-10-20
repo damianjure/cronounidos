@@ -1,5 +1,7 @@
 # Guía visual propuesta — Crono Unidos · v1
 
+> **Vigencia 20/10/2026:** los wireframes de este documento siguen siendo propuesta histórica. El contrato implementado y las mejoras actuales están en la actualización operativa al final, [MASTER](../design-system/MASTER.md) y [cierre UX](UX-HARDENING-2026-10-20.md). No se sustituyó la fuente de la app ni se migraron bibliotecas.
+
 **18/10/2026 · Propuesta para revisión, no diseño aprobado ni implementación en la app.**
 
 ## Entregables y apertura
@@ -162,3 +164,7 @@ A pedido del propietario, el estudio ahora incluye **13 pantallas adicionales**,
 Las acciones nuevas de guardar/confirmar/Google/subida/permisos son **ilustrativas** y abren el aviso del estudio; inputs y búsquedas de esas pantallas no persisten ni prueban la funcionalidad de la app. La navegación entre pantallas sí funciona. No se aprueban ni conceden permisos desde este prototipo.
 
 Ver [lista de cierre a producción](PRODUCCION-CHECKLIST.md), [Google](GOOGLE-AUTH.md) y [recursos/canciones](RECURSOS-Y-CANCIONES.md) para distinguir propuesta de implementación y configuración pendiente.
+
+## Estado implementado — actualización 20/10/2026
+
+Esta guía conserva las propuestas originales; no confundir Source Sans 3 propuesta con la app actual Avenir Next/Segoe UI. La pasada implementada y sus seis ajustes de recuperación/foco/tema están en [el cierre UX](UX-HARDENING-2026-10-20.md). La identidad existente se conserva. Campos inválidos combinan texto explicativo, borde peligro y atributos accesibles: no dependen solo del color. Datos se preservan ante fallo; éxito y error se anuncian sin competir con avisos anteriores. En móvil, el teclado aparece al tocar un campo, no al abrir el selector; tema navegador alineado al fondo efectivo.
