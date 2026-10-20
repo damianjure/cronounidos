@@ -1,5 +1,10 @@
 # Estado actual — Crono US
 
+## Auditoría UX complementaria — 20/10/2026, solo revisión
+
+Rauno + Web Design Guidelines completadas en el alcance documentado: **4 mejoras P2 /2 P3**, sin P0/P1 nuevos identificados en las rutas revisadas; no certificación global. **33 E2E aprobadas /1 no aplicable**. Ejecutor Impeccable reparado después de la pasada anterior; detector de fuente ahora ejecutado, dos alertas estéticas verificadas, sin overlay ni Lighthouse. [Hallazgos y estado real de cada pasada](UX-AUDIT-2026-10-20.md). No se aplicaron fixes funcionales ni se desplegó esta auditoría.
+
+
 ## Segunda pasada UI — cierre 20/10/2026, Preview lista
 
 Rama `codex/ui-audit-second-pass`, alcance visual aprobado (1B/2A): acceso enfocado, controles distinguibles, navegación activa por sección, listado próximas/historial con búsqueda y paginación, agenda del día en calendario y detalle lateral desktop con navegación anidada mobile conservada. [Cambios, pruebas y límites](UI-SECOND-PASS.md).
