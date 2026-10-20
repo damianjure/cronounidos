@@ -1,6 +1,6 @@
 # Acceso con Google — ampliación autorizada
 
-20/10/2026. **Código implementado y probado localmente; proveedor remoto guardado/habilitado por el propietario, ingreso real todavía no comprobado.** `GOOGLE_AUTH_ENABLED` permanece desactivado por defecto. Email/contraseña continúa funcionando.
+20/10/2026. **Código implementado y probado localmente; proveedor remoto guardado/habilitado por el propietario; ingreso real y sesión persistente comprobados en Preview para su cuenta. Production Google sigue apagado.** `GOOGLE_AUTH_ENABLED` permanece desactivado por defecto. Email/contraseña continúa funcionando.
 
 ## Qué hace
 
@@ -60,3 +60,9 @@ Fuente `7d109a7`, Vercel **Ready**, `dpl_cGoYT6J7w1Jf6qoMVxpm9zfDPoSC`, URL téc
 Brave confirmó botón **Continuar con Google** y, al pulsarlo, Google mostró **Elige una cuenta**. No se seleccionó identidad ni aceptó consentimiento por el propietario; se le dejó la pestaña para completar. **Esto valida el inicio del flujo, no el intercambio con Client Secret, callback, vinculación o sesión final.** Esos pasos requieren el ingreso humano pendiente. Captura sin datos de cuenta: `qa/google-preview-2026-10-20/login-google.png`.
 
 Production `https://unidos.digital/crono/ingresar` devuelve HTTP 200 y no contiene botón Google. No push, promoción, rotación ni lectura de secretos. No se declara QA completa de Storage/correo en esta Preview: las variables servidor históricas de otra rama no se copiaron ni se consultaron sus valores. La custodia Infisical sigue sin verificarse.
+
+## Ingreso humano real aprobado — 20/10/2026
+
+El propietario completó selección/consentimiento y confirmó ingreso al Inicio de Crono US. Brave verificó `Inicio del equipo`, `Cerrar sesión` y ausencia del formulario de ingreso; tras recargar, Inicio y sesión permanecen. **Camino exitoso Google → callback → sesión autorizada aprobado para esta cuenta en Preview.** No se consultaron valores de cookies, códigos, tokens ni el Client Secret. No se tomaron capturas de identidad ni se registraron datos personales nuevos.
+
+Quedan separados y pendientes: cancelación real, salida/reingreso, cuenta nueva pendiente sin permisos, vinculación sin duplicados y regresión multirol con Google. No afirmar toda la matriz OAuth aprobada por esta única cuenta. Custodia Infisical aún no verificada. Production conserva Google apagado; cualquier activación requiere autorización nueva. Se mantuvo la sesión del propietario, sin cerrar su cuenta para probar.
