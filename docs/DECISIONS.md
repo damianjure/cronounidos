@@ -134,3 +134,7 @@ El propietario autoriza cerrar los cuatro P2 y dos P3 de la auditoría complemen
 ## Navegación: consultas de acceso paralelas — 20/10/2026
 
 Aprobado optimizar la demora sin quitar controles: después de `getUser`, membresía y perfil se consultan con `Promise.all`; conservan usuario, filtros, aprobación, errores cerrados y caché React solo por request. No se agrega caché compartida ni se omite validación del proxy. Test determinista de tres fases de 40 ms: 120→80 ms; prueba de concurrencia rojo/verde y 43 tests Auth aprobados, regresión autenticada 41 aprobadas/1 no aplicable. No equivale a una mejora porcentual garantizada de latencia real. Revertible solo en `src/lib/auth.ts` y su test, sin migraciones ni cambios de RLS.
+
+## PWA: lectura de caché sin recreación tras logout — 20/10/2026
+
+Dos pasadas de prefijo detectaron que una lectura tardía de iconos podía recrear la caché pública borrada por logout: `caches.open` también escribe al crear el contenedor. Las lecturas de shell/fallback usan `caches.match` con `cacheName` exacto; solo instalación crea la caché. Cache miss de iconos usa red y fallback ausente devuelve 503; ninguna búsqueda en cachés de otras apps. Diez tests PWA aprobados (dos regresiones rojo/verde root y `/crono`) y prefijo completo 8/8 tras fix, sin cambiar aserciones ni timeouts. Revertible solo en `public/sw.js` y tests PWA; no cambios de scope, datos privados ni RLS.
