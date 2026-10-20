@@ -116,3 +116,7 @@ Preview **Ready**, deployment `dpl_38f1eNRFhk9AnzXMcs5j3pHgCyxC`, fuente `c97f7c
 ## Ajustes de interacción — 20/10/2026
 
 Al abrir Agregar bloque o cambiar de paso, el foco móvil va a Cancelar, no a texto; no hay autofocus nativo. Al volver del selector se conserva un destino de foco; desktop usa búsqueda/nombre. Validación tras enviar sí enfoca el primer campo inválido, porque es una corrección intencional. Formularios conservan texto y contexto ante errores; inputs/botón se deshabilitan durante envío. Estado/orden/equipo del directorio se recuperan de URL; búsqueda nominal solo en pestaña por organización/cuenta/vista y se limpia al salir. [Contrato y pruebas](UX-HARDENING-2026-10-20.md). Comportamiento del teclado físico iOS/Android sigue pendiente de aceptación, no simulado por un viewport estrecho.
+
+### Ajuste de preferencias e instalación — 20/10/2026
+
+El cambio Desktop/Mobile vive solo en Configuración desde computadora; móvil real/tablet táctil/standalone no lo ofrecen. Preferencia local por navegador/prefijo, sin modificar datos. Instalar app muestra guía por plataforma con cierre/Escape y foco; prompt nativo solo tras confirmación explícita. Donde no exista, pasos manuales (Safari iPhone/iPad, Android o desktop). Simular eventos no cierra aceptación física PWA. Barra gráfica de navegación sin texto visible, movimiento reducido sin animación espacial; no altera la consulta/edición ni el handle exclusivo.

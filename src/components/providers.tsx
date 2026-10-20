@@ -3,6 +3,8 @@ import { appPath } from "@/lib/app-path";
 import { ThemeProvider, useTheme } from "next-themes";
 import { useEffect } from "react";
 import { z } from "zod";
+import { DisplayModeProvider } from "./display-mode";
+import { InstallProvider } from "./install-app";
 // Sin compilación JIT: zod prueba `new Function` y la CSP (sin 'unsafe-eval')
 // registraría esa prueba como violación aunque zod use su camino normal.
 z.config({ jitless: true });
@@ -30,7 +32,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
       <BrowserThemeColor />
-      {children}
+      <DisplayModeProvider>
+        <InstallProvider>{children}</InstallProvider>
+      </DisplayModeProvider>
     </ThemeProvider>
   );
 }

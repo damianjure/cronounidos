@@ -1,23 +1,22 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import {
   CalendarDays,
   Clock3,
   Home,
   LayoutList,
-  Monitor,
   MoreHorizontal,
   MessageSquare,
   Settings,
   ShieldCheck,
-  Smartphone,
   Users,
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { MobileLayoutContext } from "./use-mobile-layout";
 import { LinkProgress } from "./link-progress";
+import { useDisplayMode } from "./display-mode";
+import { RouteArrival } from "./route-arrival";
 import { isSectionActive } from "@/lib/schedule-list";
 const navigation = [
   { href: "/inicio", label: "Inicio", icon: Home },
@@ -30,21 +29,7 @@ const navigation = [
 ];
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const [mobile, setMobile] = useState(false);
-  const [desktop, setDesktop] = useState(false);
-  useEffect(() => {
-    const query = matchMedia(
-      "(min-width:1024px) and (hover:hover) and (pointer:fine)",
-    );
-    const sync = () => {
-      setDesktop(
-        query.matches && !matchMedia("(display-mode: standalone)").matches,
-      );
-    };
-    sync();
-    query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
-  }, []);
+  const { mobile, desktop } = useDisplayMode();
   const active = (href: string) =>
     isSectionActive(path, href) ? ("page" as const) : undefined;
   const authPage = [
@@ -122,22 +107,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <span>Crono US</span>
         </Link>
         <span className="muted">Unidos para Servir</span>
-        <div className="desktop-tools">
-          {desktop && (
-            <button
-              className="preview-toggle"
-              aria-pressed={mobile}
-              onClick={() => setMobile(!mobile)}
-            >
-              {mobile ? <Smartphone size={18} /> : <Monitor size={18} />}Vista{" "}
-              {mobile ? "Mobile" : "Desktop"}
-            </button>
-          )}
-        </div>
         <Button asChild variant="outline">
           <Link href="/inicio">Mi espacio</Link>
         </Button>
       </header>
+      <RouteArrival />
       <main id="contenido" className="main">
         <MobileLayoutContext.Provider value={!desktop || mobile}>
           {children}

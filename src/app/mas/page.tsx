@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LinkProgress } from "@/components/link-progress";
 import {
   Settings,
   Users,
@@ -18,34 +19,42 @@ export default function More() {
         <Link href="/canciones">
           <Music2 />
           Biblioteca de canciones
+          <LinkProgress />
         </Link>
         <Link href="/personas">
           <Users />
           Personas y equipos
+          <LinkProgress />
         </Link>
         <Link href="/confirmaciones">
           <ShieldCheck />
           Confirmaciones
+          <LinkProgress />
         </Link>
         <Link href="/feedback">
           <MessageSquare />
           Mi feedback
+          <LinkProgress />
         </Link>
         <Link href="/administracion">
           <ShieldCheck />
           Administración
+          <LinkProgress />
         </Link>
         <Link href="/configuracion">
           <Settings />
           Configuración
+          <LinkProgress />
         </Link>
         <Link href="/inicio">
           <LogIn />
           Mi espacio
+          <LinkProgress />
         </Link>
         <Link href="/">
           <CalendarDays />
           Agenda pública
+          <LinkProgress />
         </Link>
       </nav>
     </>

@@ -1,3 +1,5 @@
+import { DisplayModeSelect } from "@/components/display-mode";
+import { InstallApp } from "@/components/install-app";
 import { ThemeSelect } from "@/components/theme-select";
 import { supabaseConfig } from "@/lib/env";
 export default function Settings() {
@@ -20,6 +22,7 @@ export default function Settings() {
           </div>
           <ThemeSelect />
         </div>
+        <DisplayModeSelect />
         <div className="settings-row">
           <div>
             <h3>Zona horaria predeterminada</h3>
@@ -27,15 +30,7 @@ export default function Settings() {
           </div>
           <span className="pill">Buenos Aires</span>
         </div>
-        <div className="settings-row">
-          <div>
-            <h3>Instalar la aplicación</h3>
-            <p className="muted">
-              Usá “Instalar” en Chrome o “Agregar a inicio” en Safari. Requiere
-              HTTPS o localhost.
-            </p>
-          </div>
-        </div>
+        <InstallApp />
       </section>
       <section className="panel" style={{ marginTop: 24 }}>
         <h2>Conexión y puesta en marcha</h2>

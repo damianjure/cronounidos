@@ -172,3 +172,7 @@ Esta guía conserva las propuestas originales; no confundir Source Sans 3 propue
 ### Seguimiento exploratorio — 20/10/2026
 
 El catálogo reutiliza el contrato de formularios recuperables: error junto al campo, foco al inválido, conservar título/artista/enlaces/tipo/checkbox y sección expandida; limpiar solo altas exitosas. No redirigir por validación. Los avisos de subida/eliminación y limpieza pendiente conservan su significado. «Mi espacio» lleva a Inicio protegido, no al formulario de login. Inicio prioriza una acción: preparar reunión para quien puede editar, consultar cronograma para el resto; administración solo con permiso real. Sin nueva paleta, tipografía, animaciones ni biblioteca.
+
+### Navegación y Configuración — 20/10/2026
+
+El selector de visualización ya no pertenece al header: se ubica en preferencias de Configuración únicamente en navegador desktop. Barra global de espera sin palabra «Abriendo…», transición de llegada 160 ms y versión estática con movimiento reducido. Instalación guiada inline con pasos, cancelación y confirmación nativa cuando disponible; no confundir aceptación con instalación. [Contrato y límites](NAVIGATION-SETTINGS-2026-10-20.md).

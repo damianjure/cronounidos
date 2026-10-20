@@ -11,7 +11,9 @@ test("consulta por niveles: equipo, canciones, notas, Atrás y retorno de foco",
     name: /10:10 Alabanza y Adoración/,
   });
   await trigger.click();
-  const dialog = page.getByRole(info.project.name === "mobile" ? "dialog" : "region").filter({ has: page.getByRole("button", { name: "Cerrar detalles" }) });
+  const dialog = page
+    .getByRole(info.project.name === "mobile" ? "dialog" : "region")
+    .filter({ has: page.getByRole("button", { name: "Cerrar detalles" }) });
   await expect(dialog).toHaveAccessibleName("Alabanza y Adoración");
   await dialog.getByRole("button", { name: /Equipo ficticio/ }).click();
   await expect(dialog).toHaveAccessibleName("Equipo ficticio");
@@ -49,11 +51,14 @@ test("opcional vacío no aparece y cerrar un nivel profundo vuelve a la lista", 
 }, info) => {
   await page.goto("/demo/cronograma");
   await page.getByRole("button", { name: /10:00 Prueba de sonido/ }).click();
-  const dialog = page.getByRole(info.project.name === "mobile" ? "dialog" : "region").filter({ has: page.getByRole("button", { name: "Cerrar detalles" }) });
+  const dialog = page
+    .getByRole(info.project.name === "mobile" ? "dialog" : "region")
+    .filter({ has: page.getByRole("button", { name: "Cerrar detalles" }) });
   await expect(dialog.getByRole("heading", { name: "Canciones" })).toHaveCount(
     0,
   );
   await dialog.getByRole("button", { name: "Cerrar detalles" }).click();
+  await page.goto("/demo/cronograma");
   await page
     .getByRole("button", { name: /10:10 Alabanza y Adoración/ })
     .click();
@@ -124,7 +129,6 @@ test("consulta móvil oscura y preview Mobile conservan panel, foco y contraste"
 }, info) => {
   await page.goto("/configuracion");
   await page.getByLabel("Tema").selectOption("dark");
-  await page.goto("/demo/cronograma");
   if (info.project.name === "desktop") {
     await page.getByRole("button", { name: "Vista Desktop" }).click();
     await expect(page.locator(".shell")).toHaveAttribute(
@@ -132,6 +136,7 @@ test("consulta móvil oscura y preview Mobile conservan panel, foco y contraste"
       "mobile",
     );
   }
+  await page.goto("/demo/cronograma");
   await page
     .getByRole("button", { name: /10:10 Alabanza y Adoración/ })
     .click();

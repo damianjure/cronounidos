@@ -188,12 +188,12 @@ test("la navegación muestra espera sin introducir un boundary de streaming", as
       .first()
       .click();
     await expect(
-      page.getByRole("status").filter({ hasText: "Abriendo…" }),
+      page.getByRole("status", { name: "Cargando página", exact: true }),
     ).toBeVisible();
     release();
     await expect(page).toHaveURL(/\/cronograma$/);
     await expect(
-      page.getByRole("status").filter({ hasText: "Abriendo…" }),
+      page.getByRole("status", { name: "Cargando página", exact: true }),
     ).toHaveCount(0);
   } finally {
     release();

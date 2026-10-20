@@ -36,3 +36,7 @@ Autoridad implementada: `src/app/globals.css` y [cierre UX](../docs/UX-HARDENING
 ### Seguimiento exploratorio — 20/10/2026
 
 El catálogo reutiliza el contrato de formularios recuperables: error junto al campo, foco al inválido, conservar título/artista/enlaces/tipo/checkbox y sección expandida; limpiar solo altas exitosas. No redirigir por validación. Los avisos de subida/eliminación y limpieza pendiente conservan su significado. «Mi espacio» lleva a Inicio protegido, no al formulario de login. Inicio prioriza una acción: preparar reunión para quien puede editar, consultar cronograma para el resto; administración solo con permiso real. Sin nueva paleta, tipografía, animaciones ni biblioteca.
+
+### Navegación y preferencias — 20/10/2026
+
+Sin «Abriendo…» visible junto a pestañas: barra gráfica global acotada a espera real, sin porcentaje inventado ni salto de etiquetas. Llegada por opacidad 160 ms, sin retraso artificial/salida ni remount; movimiento reducido omite llegada y conserva feedback estático. No introducir loading boundary que cambie 404 a 200. Selector Desktop/Mobile solo en Configuración y computador con puntero fino, nunca teléfono/tablet táctil/standalone; preferencia local al navegador/prefijo. Instalación: pasos numerados inline, foco y retorno, botón confirmatorio separado del de abrir guía; no mostrar instalada solo por aceptar prompt. Detalle/evidencia: [navegación y ajustes](../docs/NAVIGATION-SETTINGS-2026-10-20.md).

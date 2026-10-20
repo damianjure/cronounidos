@@ -1,0 +1,39 @@
+{
+  "date": "2026-10-20",
+  "scope": "local Chrome desktop/mobile emulation; no physical installation certification",
+  "tests": {
+    "unit": 348,
+    "suites": 36,
+    "base": 74,
+    "authenticated": 41,
+    "prefix": 8,
+    "e2e_total": 123,
+    "e2e_not_applicable": 11,
+    "final_pass_retries": 0
+  },
+  "intermediate_failures": {
+    "prefix_pre_fix": 2,
+    "cause": "SW cache reads recreated deleted public-shell container on late icon requests",
+    "fixed": true,
+    "assertions_unchanged": true
+  },
+  "coverage_configured": {
+    "lines": 98.48,
+    "branches": 94.68,
+    "whole_ui": false
+  },
+  "axe_settings_guide_violations": 0,
+  "review": "approved UI/auth and SW delta",
+  "live_before_click_heading_ms": {
+    "cronograma": 2130,
+    "personas": 1031,
+    "calendario": 996
+  },
+  "latency_limit": "single observational pass includes automation/network/cold-warm variation; not WebVitals or a speed guarantee",
+  "deterministic_auth_stages_ms": {
+    "before": 120,
+    "after": 80,
+    "each_stage": 40
+  },
+  "production_changed": false
+}
