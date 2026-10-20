@@ -138,3 +138,8 @@ Aprobado optimizar la demora sin quitar controles: después de `getUser`, membre
 ## PWA: lectura de caché sin recreación tras logout — 20/10/2026
 
 Dos pasadas de prefijo detectaron que una lectura tardía de iconos podía recrear la caché pública borrada por logout: `caches.open` también escribe al crear el contenedor. Las lecturas de shell/fallback usan `caches.match` con `cacheName` exacto; solo instalación crea la caché. Cache miss de iconos usa red y fallback ausente devuelve 503; ninguna búsqueda en cachés de otras apps. Diez tests PWA aprobados (dos regresiones rojo/verde root y `/crono`) y prefijo completo 8/8 tras fix, sin cambiar aserciones ni timeouts. Revertible solo en `public/sw.js` y tests PWA; no cambios de scope, datos privados ni RLS.
+
+
+## Contactos autorizados — 20/10/2026
+
+Correo/teléfono opcionales separados del directorio de nombres y de la identidad Auth. Administración y planificación: lectura organizacional y edición. Responsables: lectura únicamente de personas de sus equipos mediante permisos existentes; sin edición de contactos. No crear/vincular cuentas automáticamente ni enviar comunicaciones. Validación y activación descritas en `CONTACTOS-DIRECTORIO.md`.
