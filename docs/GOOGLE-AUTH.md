@@ -52,3 +52,11 @@ El propietario informó creación/pegado. Verificación no sensible en Brave: **
 Este checkpoint reemplaza únicamente el estado Disabled de la retoma anterior: no significa que el botón de la app esté habilitado o el login real aprobado. Solicitada autorización para flag, retornos exactos y despliegue **solo Preview**, sin activar Google en la aplicación Production ni ampliar scopes/aprobaciones.
 
 El propietario autorizó habilitar/probar **solo Preview**. Agregado y verificado el retorno exacto `https://crono-unidos-git-codex-ui-audi-78324b-damianjure-5692s-projects.vercel.app/auth/callback`, conservando Site URL y entradas Production. Preparación Vercel acotada a rama `codex/ui-audit-second-pass`: `GOOGLE_AUTH_ENABLED=true` y `APP_URL` con ese origen estable. MCP Vercel devolvió 403 de scope; CLI con equipo explícito sí pudo consultar y configurar. Despliegue/prueba real aún pendientes en este checkpoint.
+
+## Preview desplegada y selector real — 20/10/2026
+
+Fuente `7d109a7`, Vercel **Ready**, `dpl_cGoYT6J7w1Jf6qoMVxpm9zfDPoSC`, URL técnica `https://crono-unidos-38aite44d-damianjure-5692s-projects.vercel.app`. Alias estable de la rama reasignado explícitamente a esta Preview; el deploy CLI local no lo movió automáticamente. Build/tipos remotos aprobados. `GOOGLE_AUTH_ENABLED=true` y `APP_URL` aplicados build/runtime **solo Preview**, envío de feedback apagado para esta prueba; ninguna variable Production cambiada.
+
+Brave confirmó botón **Continuar con Google** y, al pulsarlo, Google mostró **Elige una cuenta**. No se seleccionó identidad ni aceptó consentimiento por el propietario; se le dejó la pestaña para completar. **Esto valida el inicio del flujo, no el intercambio con Client Secret, callback, vinculación o sesión final.** Esos pasos requieren el ingreso humano pendiente. Captura sin datos de cuenta: `qa/google-preview-2026-10-20/login-google.png`.
+
+Production `https://unidos.digital/crono/ingresar` devuelve HTTP 200 y no contiene botón Google. No push, promoción, rotación ni lectura de secretos. No se declara QA completa de Storage/correo en esta Preview: las variables servidor históricas de otra rama no se copiaron ni se consultaron sus valores. La custodia Infisical sigue sin verificarse.
