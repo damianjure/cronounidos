@@ -29,6 +29,6 @@ Reparación autorizada de seis hallazgos de auditoría: recuperación de errores
 
 ## Seguimiento autorizado — directorio y accesos, 20/10/2026
 
-- Contactos opcionales privados: implementados y probados localmente; activación en Supabase compartido y Preview pendiente de aprobación. No modifica el cierre histórico de sprints.
+- Contactos opcionales privados: implementados, probados y desplegados con autorización: Supabase compartido + Preview `dpl_6RkSCAnEjvFijS5rDrC9nctU58gc`. Aplicación Production sin promoción. No modifica el cierre histórico de sprints.
 - Siguiente unidad: mejorar recuperación de formularios y claridad del flujo de invitaciones/accesos; aún pendiente, sin afirmar entrega de correos a partir de membresías pendientes.
 - Detalle y evidencia: `CONTACTOS-DIRECTORIO.md` y `STATUS.md`.

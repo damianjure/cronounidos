@@ -120,3 +120,8 @@ Al abrir Agregar bloque o cambiar de paso, el foco móvil va a Cancelar, no a te
 ### Ajuste de preferencias e instalación — 20/10/2026
 
 El cambio Desktop/Mobile vive solo en Configuración desde computadora; móvil real/tablet táctil/standalone no lo ofrecen. Preferencia local por navegador/prefijo, sin modificar datos. Instalar app muestra guía por plataforma con cierre/Escape y foco; prompt nativo solo tras confirmación explícita. Donde no exista, pasos manuales (Safari iPhone/iPad, Android o desktop). Simular eventos no cierra aceptación física PWA. Barra gráfica de navegación sin texto visible, movimiento reducido sin animación espacial; no altera la consulta/edición ni el handle exclusivo.
+
+
+## Contactos del directorio — 20/10/2026
+
+El detalle de persona contiene contactos autorizados y, solo para administración/planificación, Editar contacto. Correo/teléfono opcionales; etiquetas estables, ayuda/error separados, estado de guardado y recuperación de valores. No se agregan gestos ni pantallas de Auth. E2E móvil local aprobado; comprobación Preview remota desktop, no instalación física. [Contrato](CONTACTOS-DIRECTORIO.md).

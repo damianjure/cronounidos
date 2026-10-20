@@ -25,3 +25,8 @@
 
 ## Futuro
 WhatsApp Business Platform para convocatorias y respuestas; importación/sincronización de biblioteca ProPresenter; Google OAuth y ampliación a nativo si se justifica. No bloquear estas integraciones con modelos de datos exclusivamente textuales.
+
+
+## Privacidad de contactos — 20/10/2026
+
+Los contactos opcionales viven en `person_contacts`, no en `people` ni en metadata Auth. Cliente de sesión + RLS protegen consulta y escritura; el navegador recibe solo filas autorizadas. Formulario separado del alta nominal, sin cuentas ni comunicaciones automáticas. Activado en Supabase compartido y aplicación Preview, sin promoción Production. Ver [contrato](CONTACTOS-DIRECTORIO.md).

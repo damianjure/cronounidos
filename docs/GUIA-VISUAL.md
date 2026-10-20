@@ -176,3 +176,8 @@ El catálogo reutiliza el contrato de formularios recuperables: error junto al c
 ### Navegación y Configuración — 20/10/2026
 
 El selector de visualización ya no pertenece al header: se ubica en preferencias de Configuración únicamente en navegador desktop. Barra global de espera sin palabra «Abriendo…», transición de llegada 160 ms y versión estática con movimiento reducido. Instalación guiada inline con pasos, cancelación y confirmación nativa cuando disponible; no confundir aceptación con instalación. [Contrato y límites](NAVIGATION-SETTINGS-2026-10-20.md).
+
+
+## Patrón implementado de contactos — 20/10/2026
+
+Sin cambiar paleta, fuentes ni navegación: desktop usa Gestionar → Editar contacto; móvil, detalle de persona → Editar contacto. Campos opcionales con etiqueta estable, ayuda separada, errores vinculados y foco al campo inválido. Conservar valores ante error y anunciar éxito solo tras persistencia. No presentar contacto como cuenta o invitación enviada. Implementado en Preview, evidencia en [Contactos](CONTACTOS-DIRECTORIO.md).

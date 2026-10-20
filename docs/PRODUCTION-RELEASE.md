@@ -114,3 +114,8 @@ CI **[39286828094](https://github.com/damianjure/cronounidos/actions/runs/392868
 La anotación posterior es exclusivamente documental y usa `[skip ci]` para no relanzar la misma batería por registrar su resultado; no cambia app, tests, workflow, dependencias, configuración, permisos ni datos. [Mecanismo oficial](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs). Se conserva como evidencia de CI la fuente probada anterior, sin atribuir una corrida al commit documental.
 
 **Aceptación no automatizable pendiente:** instalación/uso PWA física Android/iPhone y piloto con 2–3 líderes en Wi-Fi real. El propietario aceptó realizarlas y ya recibió los pasos de instalación; todavía no comunicó resultados. No se marca la entrega íntegra ni esos gates como cerrados. Google continúa pospuesto/desactivado; copia externa del respaldo y bandeja de respuestas no confirmadas, según los límites documentados.
+
+
+## Checkpoint posterior de Preview — 20/10/2026
+
+Contactos autorizados: migración `20261020195416_directory_contacts` aplicada al Supabase compartido y Preview `dpl_6RkSCAnEjvFijS5rDrC9nctU58gc` Ready, fuente `0bcb024`. No se promovió la app a Production ni se hizo push. Inspección actual de `unidos.digital`: Production Ready `dpl_CcLfapyb9bpE5e9nZYnmmGRLFH5a`, creado el 19/10; los IDs previos de este registro son checkpoints históricos, no el puntero actual. [Detalle](CONTACTOS-DIRECTORIO.md).

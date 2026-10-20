@@ -28,3 +28,8 @@ Custodia local privada: `/Users/damian/.local/share/crono-us/releases/2026-10-19
 - Pendiente operativo explícito: acordar copia externa cifrada y periodicidad/retención; repetir recuperación cuando cambien schema, Auth o Storage. PWA física y piloto real siguen abiertos, guiados por el propietario.
 
 Referencias: [backup/restore administrado](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore), [límites de backups/Storage](https://supabase.com/docs/guides/platform/backups). La configuración real debe comprobarse antes de seguir una receta genérica.
+
+
+## Cambio de esquema posterior al respaldo — 20/10/2026
+
+La migración aditiva `20261020195416_directory_contacts` es posterior al respaldo de release del 19/10. Ese respaldo no debe presentarse como una copia actual de contactos. La tabla estaba vacía al activar y no se guardaron datos remotos en esta pasada. Una restauración del respaldo antiguo requiere aplicar las migraciones posteriores antes de servir la versión actual; nuevos contactos reales exigirán un respaldo actualizado según el procedimiento. Rollback de UI Preview puede conservar tabla/RLS sin eliminar datos. [Detalle](CONTACTOS-DIRECTORIO.md).

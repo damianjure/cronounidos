@@ -95,4 +95,4 @@ Código Next.js desplegable, migraciones y RLS versionadas, pruebas, documentaci
 
 ## Ampliación autorizada del directorio — 20/10/2026
 
-Correo y teléfono opcionales por persona, sin crear acceso automáticamente ni enviar comunicaciones. Administración/planificación consultan toda la organización y editan; responsables consultan solo los contactos de sus equipos autorizados. Datos separados del directorio de nombres y de Auth, con RLS propio. Ver `CONTACTOS-DIRECTORIO.md` para contrato, pruebas y activación pendiente.
+Correo y teléfono opcionales por persona, sin crear acceso automáticamente ni enviar comunicaciones. Administración/planificación consultan toda la organización y editan; responsables consultan solo los contactos de sus equipos autorizados. Datos separados del directorio de nombres y de Auth, con RLS propio. Ver `CONTACTOS-DIRECTORIO.md` para contrato, pruebas y activación autorizada en Supabase compartido/Preview.

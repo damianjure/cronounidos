@@ -55,3 +55,8 @@ CI de la adaptación: **39126610701 / `c97f7cd` success** en ambos jobs. Preview
 Guardar persona/equipo/rol devuelve resultado en el formulario, sin sacar del equipo ante error. Valores y casilla Activo se conservan en errores de validación/guardado; éxito revalida y anuncia Directorio actualizado; altas exitosas quedan vacías. Permisos y RLS no cambian. Avisos antiguos de URL se retiran al iniciar un nuevo envío para no competir con feedback inline.
 
 Estado, orden y `filterTeam` se sincronizan con URL conservando selección de equipo/persona y prefijo `/crono`. La búsqueda de nombres no se coloca en URL: se conserva solo en `sessionStorage` por organización/cuenta/vista (máximo 100), con fallback efímero si está deshabilitado. Limpiar filtros borra esa búsqueda y restablece los filtros; salir limpia solo el prefijo de Crono. No es una caché del directorio ni una URL compartible por nombre. [Pruebas y límites](UX-HARDENING-2026-10-20.md).
+
+
+## Contactos activados — 20/10/2026
+
+Ampliación aprobada y desplegada: Supabase compartido con RLS y Preview Ready de `0bcb024`. Administración/planificación editan contactos; responsables consultan solo su equipo autorizado. No se cambian los permisos del directorio de nombres ni los accesos Auth. La revisión completa de invitaciones permanece pendiente. [Evidencia y límites](CONTACTOS-DIRECTORIO.md).

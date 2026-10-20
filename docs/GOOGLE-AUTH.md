@@ -66,3 +66,8 @@ Production `https://unidos.digital/crono/ingresar` devuelve HTTP 200 y no contie
 El propietario completó selección/consentimiento y confirmó ingreso al Inicio de Crono US. Brave verificó `Inicio del equipo`, `Cerrar sesión` y ausencia del formulario de ingreso; tras recargar, Inicio y sesión permanecen. **Camino exitoso Google → callback → sesión autorizada aprobado para esta cuenta en Preview.** No se consultaron valores de cookies, códigos, tokens ni el Client Secret. No se tomaron capturas de identidad ni se registraron datos personales nuevos.
 
 Quedan separados y pendientes: cancelación real, salida/reingreso, cuenta nueva pendiente sin permisos, vinculación sin duplicados y regresión multirol con Google. No afirmar toda la matriz OAuth aprobada por esta única cuenta. Custodia Infisical aún no verificada. Production conserva Google apagado; cualquier activación requiere autorización nueva. Se mantuvo la sesión del propietario, sin cerrar su cuenta para probar.
+
+
+## Preview vigente — 20/10/2026, contactos
+
+El despliegue Preview de contactos es `dpl_6RkSCAnEjvFijS5rDrC9nctU58gc`, fuente `0bcb024`, bajo el mismo alias/APP_URL autorizados y con Google habilitado solo en Preview. Brave conservó la sesión e ingresó al directorio; esto no es una repetición de todo el flujo OAuth ni cierra sus casos pendientes. No se cambió el cliente, su secreto, scopes o proveedor. Aplicación Production sin promover. [Estado](STATUS.md).

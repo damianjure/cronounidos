@@ -143,3 +143,8 @@ Dos pasadas de prefijo detectaron que una lectura tardía de iconos podía recre
 ## Contactos autorizados — 20/10/2026
 
 Correo/teléfono opcionales separados del directorio de nombres y de la identidad Auth. Administración y planificación: lectura organizacional y edición. Responsables: lectura únicamente de personas de sus equipos mediante permisos existentes; sin edición de contactos. No crear/vincular cuentas automáticamente ni enviar comunicaciones. Validación y activación descritas en `CONTACTOS-DIRECTORIO.md`.
+
+
+## Activación de contactos aprobada — 20/10/2026
+
+El propietario autorizó la migración aditiva en Supabase compartido y el despliegue Preview, más actualización documental. Aplicados y verificados; aplicación Production sin promoción. No implica permiso para enviar invitaciones o mensajes, crear cuentas ni ampliar funcionalidades. Detalle en `CONTACTOS-DIRECTORIO.md`.

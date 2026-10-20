@@ -57,3 +57,14 @@ Sin despliegue, cambios de permisos de la app, escritura de datos reales o activ
 ## Pasada UX posterior — 20/10/2026
 
 Los seis hallazgos complementarios están implementados y verificados localmente (335 tests; 103 casos E2E cubiertos con un timeout aprobado en repetición, documentado) según [el cierre UX](UX-HARDENING-2026-10-20.md). No marcar como incluidos en Production ni en la Preview anterior antes de push/despliegue. Mantener aceptación visual, teléfonos físicos y piloto como gates separados; no sustituirlos por tests de viewport.
+
+
+## Checkpoint contactos — 20/10/2026
+
+- [x] Migración aditiva en Supabase compartido: RLS y grants verificados.
+- [x] Preview de fuente `0bcb024` Ready y formulario comprobado con sesión autorizada.
+- [x] Base local: 364 tests, 125 E2E aplicables, lint/tipos/build y review.
+- [ ] Promover esta versión de la aplicación a Production: no ejecutado ni incluido en esta autorización.
+- [ ] Completar mejora de invitaciones/accesos y aceptación física PWA/piloto.
+
+[Detalle y evidencia](CONTACTOS-DIRECTORIO.md). No confundir esquema compartido aplicado con aplicación Production actualizada.

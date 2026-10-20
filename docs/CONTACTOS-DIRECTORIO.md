@@ -24,7 +24,7 @@ Nombre y contacto se guardan por separado: un fallo de contacto nunca deja una c
 
 ## Activación
 
-Migración `20261020195416_directory_contacts.sql` creada con CLI y aplicada únicamente al Supabase local. **Pendiente aprobación para la base compartida Preview/Production**, después despliegue Preview y prueba allí. No se modificaron datos remotos. No cargar datos reales en semillas.
+Migración `20261020195416_directory_contacts.sql` creada con CLI, probada localmente y posteriormente aplicada con autorización al Supabase compartido Preview/Production. No se modificaron personas ni cuentas ni se cargaron contactos remotos. No cargar datos reales en semillas.
 
 La revisión completa de invitaciones/accesos sigue pendiente: recuperación de formularios ante errores, contraseña solo en alta directa y claridad del alcance de permisos. Los conteos existentes representan membresías pendientes, no entrega de correos.
 
@@ -38,3 +38,12 @@ La revisión completa de invitaciones/accesos sigue pendiente: recuperación de 
 
 - Repetición completa autenticada: **43 aprobados /1 no aplicable**, sin retries. Regresión `/crono`: **8/8 aprobados**.
 - Suite base: **74 aprobados /10 no aplicables**. Total final de las tres suites: **125 E2E aplicables**, sin retries en las corridas finales.
+
+## Despliegue autorizado y operación
+
+- Fuente `0bcb024`; Preview Ready `dpl_6RkSCAnEjvFijS5rDrC9nctU58gc`, URL técnica `https://crono-unidos-jfnj5js45-damianjure-5692s-projects.vercel.app`; alias estable conservado.
+- Supabase `ivmhgizuofxdvvvzdxnl`, migración vigente `20261020195416_directory_contacts`. Verificado: RLS activo, cuatro políticas, anon sin SELECT y cero filas. No se tocó otro proyecto.
+- CLI enlazada no produjo resultado de dry-run y se detuvo sin mutaciones. Se usó MCP `apply_migration` con el SQL exacto. Su versión automática `20261020222212` se reconcilió mediante actualización de metadata limitada a ese ID/nombre con la versión original generada por CLI `20261020195416`; se verificó una única fila e historial final. No se renombró ni reejecutó el SQL.
+- Brave autenticado: campos y botón visibles, sin error de carga, sin guardar datos. Captura `qa/contacts-2026-10-20/preview.png`. No atribuir este smoke a una prueba remota de escritura ni a pruebas con todos los roles remotos.
+- Sin cambios de despliegue de Production, sin push, sin modificaciones de secretos ni envío de mensajes. La tabla nueva pertenece a la base compartida; no es una base aislada de Preview.
+- Rollback de aplicación: reasignar únicamente el alias Preview al despliegue previo `dpl_ERXiiaqgdBCSfyGnmXPzhMPBRQAo`. Conservar la tabla/RLS: no borrar contactos ni revertir esquema automáticamente. Cualquier eliminación requiere alcance y autorización nuevos.

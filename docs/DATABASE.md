@@ -5,6 +5,7 @@ Diseño inicial; Codex debe escribir migraciones SQL versionadas y pruebas RLS. 
 ## Organización, identidad y permisos
 - `organizations(id, name, slug, timezone)`
 - `people(id, org_id, first_name, last_name, active)`
+- `person_contacts(org_id, person_id, email nullable, phone nullable)` — PK/FK compuesta; entidad privada separada de nombres y Auth, RLS por permisos/equipo.
 - `profiles(user_id, person_id nullable, display_name, approved_at nullable)`
 - `memberships(id, org_id, user_id, status)`
 - `teams(id, org_id, name, active)`
@@ -75,3 +76,7 @@ Diseño inicial; Codex debe escribir migraciones SQL versionadas y pruebas RLS. 
 3. Si `anon` o `authenticated` pueden ejecutarla, su cuerpo llama a un helper `private.*(...)` o a `auth.uid()`. Excepción documentada: `public_agenda` (proyección pública mínima). Las funciones solo para `service_role` (worker de correo) no requieren guarda de usuario.
 
 Una función nueva que no cumpla rompe la CI. Para agregar una excepción, justificarla en el test y en este archivo. El test verifica la **presencia** de una guarda, no su corrección: la lógica de cada RPC sigue cubierta por sus pruebas RLS específicas.
+
+## Contactos — estado 20/10/2026
+
+Migración `20261020195416_directory_contacts` aplicada con autorización al proyecto compartido. Cuatro políticas: lectura admin/plan global o responsable con assign+read_people del equipo de la persona; escritura admin/plan global. Anon sin privilegios. Email no es identificador único ni crea cuentas. No se incorpora a la publicación Realtime ni DTO público. Contrato y reconciliación del historial en [Contactos](CONTACTOS-DIRECTORIO.md).

@@ -4,6 +4,8 @@ PWA en español para planificar y coordinar las reuniones de Unidos para Servir.
 
 **Aplicación:** [Crono US en Production](https://unidos.digital/crono/). Ingreso por correo, con aprobación y permisos; Google aún desactivado.
 
+**Contactos (Preview, 20/10/2026):** correo/teléfono opcionales con permisos por equipo, [desplegados aquí](https://crono-unidos-git-codex-ui-audi-78324b-damianjure-5692s-projects.vercel.app/personas?view=personas). Tabla protegida activada en Supabase compartido; aplicación Production sin actualizar en esta pasada. [Contrato y pruebas](docs/CONTACTOS-DIRECTORIO.md).
+
 **Estado vigente:** ver [docs/STATUS.md](docs/STATUS.md) y [registro de lanzamiento](docs/PRODUCTION-RELEASE.md).
 
 **UX actualizada (20/10/2026):** [cierre de las seis mejoras auditadas](docs/UX-HARDENING-2026-10-20.md), [guía visual](docs/GUIA-VISUAL.md) y [contrato de diseño implementado](design-system/MASTER.md). Esta pasada está verificada localmente; no modifica la versión de Production.

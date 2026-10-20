@@ -40,3 +40,8 @@ El catálogo reutiliza el contrato de formularios recuperables: error junto al c
 ### Navegación y preferencias — 20/10/2026
 
 Sin «Abriendo…» visible junto a pestañas: barra gráfica global acotada a espera real, sin porcentaje inventado ni salto de etiquetas. Llegada por opacidad 160 ms, sin retraso artificial/salida ni remount; movimiento reducido omite llegada y conserva feedback estático. No introducir loading boundary que cambie 404 a 200. Selector Desktop/Mobile solo en Configuración y computador con puntero fino, nunca teléfono/tablet táctil/standalone; preferencia local al navegador/prefijo. Instalación: pasos numerados inline, foco y retorno, botón confirmatorio separado del de abrir guía; no mostrar instalada solo por aceptar prompt. Detalle/evidencia: [navegación y ajustes](../docs/NAVIGATION-SETTINGS-2026-10-20.md).
+
+
+## Contacto opcional del directorio — 20/10/2026
+
+Refinamiento implementado en Preview, conservando tokens actuales. Correo/teléfono en formulario separado de nombres y Auth: etiqueta `htmlFor/id` estable; ayuda y error fuera de la etiqueta, enlazados por `aria-describedby`. Error conserva entradas; estado pendiente evita doble envío; éxito requiere persistencia comprobada. Lectura/edición según permisos, nunca solo ocultación CSS. Ver `docs/CONTACTOS-DIRECTORIO.md`.

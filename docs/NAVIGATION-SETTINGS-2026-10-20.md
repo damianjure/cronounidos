@@ -52,3 +52,8 @@ Fuente `46bea96`, despliegue **Ready** `dpl_ERXiiaqgdBCSfyGnmXPzhMPBRQAo`, URL t
 Brave con sesión real confirmó: ningún control de visualización en header, uno en Configuración, botón Instalar app, guía de siete pasos visible/cierre correcto; **no** se solicitó instalación real en el equipo. Captura `qa/navigation-settings-2026-10-20/preview-settings.png`.
 
 Misma medición observacional clic→encabezado, una pasada después: Cronograma **1529 ms**, Personas **1454 ms**, Calendario **1170 ms**. Frente a 2130/1031/996 ms, **no demuestra una mejora uniforme de latencia real** (Cronograma bajó, otras rutas no). La dependencia serial se eliminó y el feedback visual es inmediato, pero red/servidor/RPC siguen influyendo; no adjudicar 33% de mejora de usuario al microbenchmark. La latencia sostenida requiere perfilado separado antes de cambiar consultas/infraestructura o agregar cachés privadas.
+
+
+## Continuidad de Preview — contactos
+
+El alias estable ahora sirve fuente `0bcb024`, despliegue `dpl_6RkSCAnEjvFijS5rDrC9nctU58gc`, incorporando esta navegación y los contactos privados. No se repitió la medición de latencia ni la instalación física; las limitaciones anteriores siguen vigentes. Ver [checkpoint actual](CONTACTOS-DIRECTORIO.md).
