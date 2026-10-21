@@ -24,3 +24,13 @@ Prueba adicional real con dos conexiones PostgreSQL local: insertar→mover y mo
 T3 debe persistir persona/contactos/membresías/funciones en una transacción recuperable e idempotente y mostrar la selección en el formulario aprobado. T4 debe separar invitación Auth del guardado del directorio y conservar resultados parciales sin duplicar ni borrar cuentas.
 
 No ofrecer el selector como funcional hasta conectar la UI y probar su recorrido. Activar en el Supabase compartido requiere alcance explícito, porque sirve también a Production. Revertir la UI no requiere borrar esta tabla; conservar datos/RLS y no eliminar vínculos reales sin autorización.
+
+## Runner concurrente endurecido y cierre de verificación
+
+`scripts/check-team-function-concurrency.mjs` utiliza solo `E2E_DB_URL` local exacta (`127.0.0.1:54322/postgres`), sin parámetros/fragmentos; descarta overrides libpq `PG*` y no imprime credenciales en errores. Dos conexiones, timeout de sentencia/bloqueo y fixture ficticio propio eliminado al finalizar. No usa Supabase remoto ni otras bases de proyectos.
+
+Doce tests del guard (`tests/local-postgres.test.mjs`) comprueban overrides de host/hostaddr/puerto/servicio, URI inválida y entorno. Revisión detectó y corrigió un P1 del runner inicial (query libpq podía sustituir host) y P2 de errores de spawn sin sanitizar; no hubo ejecución remota. Corrida final de ambos órdenes concurrentes **PASS**. Review final aprobada.
+
+Resultado agregado final: `npm run check` **385 tests/41 suites, lint/tipos/build**; regresión de app **127 E2E aplicables** (45 autenticados +74 base +8 prefijo), 11 no aplicables, sin retries. La pareja nueva Editor se fortaleció y repitió por UI, **2/2**. Capturas ficticias inspeccionadas. Esta evidencia no incluye instalación física PWA, piloto Wi-Fi o despliegue remoto.
+
+Repetición del runner: obtener `E2E_DB_URL` de `supabase status -o json` en el bootstrap local **sin imprimir sus valores** y ejecutar `node scripts/check-team-function-concurrency.mjs`. Requiere migración T2 local y `psql`. El helper reforzado pertenece a este nuevo runner; antes de ampliar operaciones del harness histórico, reutilizar allí la misma validación estricta/limpieza libpq (sus guards actuales proceden del diseño anterior). No asumir que un guard URI por regex protege parámetros libpq o entorno.

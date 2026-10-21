@@ -1,5 +1,11 @@
 # Estado actual — Crono US
 
+## Cierre local de T1/T2 y regresión — 21/10/2026
+
+**385 tests/41 suites + lint/tipos/build; 127 E2E aplicables** (45 auth, 74 base, 8 `/crono`), 11 no aplicables, sin retries. Caso Editor fortalecido: aprobación desde UI e ingreso/denegaciones desktop/móvil, repetido **2/2**; Axe y capturas ficticias revisadas. T2: carreras PostgreSQL local insertar→mover/mover→insertar **PASS**, además de SQL/RLS PGlite. Runner nuevo endurecido frente a overrides libpq y errores; review final sin hallazgos abiertos en esas unidades. [Detalle](FUNCIONES-EQUIPO-2026-10-21.md).
+
+T1 Editor/contactos y T2 modelo de funciones están cerrados **localmente**, no el rediseño completo. **T3 alta unificada/transaccional, T4 invitaciones recuperables y T5–T8 de layout/calendario/fechas siguen pendientes.** No se enviaron invitaciones reales ni se migró Supabase compartido ni se hizo deploy/push. No activar allí sin revisar alcance compartido y orden de migraciones. PWA física/piloto reales siguen pendientes.
+
 ## Funciones habituales — T2 local, 21/10/2026
 
 Modelo normalizado `team_member_roles` implementado con RLS por equipo, múltiples funciones y validación de organización/membresía/aplicabilidad. Migración `20261021165319` aplicada solo localmente. **Todavía no conectado al formulario**; no es una UI entregada. Cuatro casos SQL/RLS y review aprobados. `npm run check`: **373 tests/40 suites**, lint/tipos/build. [Contrato y límites](FUNCIONES-EQUIPO-2026-10-21.md). No se inventaron funciones desde reuniones ni se tocaron cuentas. Siguen T3 alta transaccional/unificada y T4 invitación recuperable, más layout/calendario posterior. Sin migraciones compartidas o deploy.

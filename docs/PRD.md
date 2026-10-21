@@ -106,3 +106,10 @@ El propietario solicita cargar datos nominales/contacto, equipos, múltiples fun
 ## Estado de la propuesta UX integral — 21/10/2026
 
 [Wireframes y revisión integral](UX-WIREFRAMES-INTEGRALES-2026-10-21.md): 27 pantallas/tareas con antes/después desktop/móvil. Propuesta pendiente de revisión, no modifica requisitos aprobados ni declara implementados Alta unificada, Editor o funciones múltiples. Se conservan marca, permisos, publicación y privacidad. Sprints históricos sin cambios; no hay despliegue en esta pasada.
+
+
+## Evolución aprobada — checkpoint local 21/10/2026
+
+Dirección de alta unificada aprobada. T1 Editor/contactos separado y T2 funciones habituales normalizadas implementados **solo localmente**; [contrato Editor](EDITOR-CONTACTOS-2026-10-21.md), [funciones y pruebas](FUNCIONES-EQUIPO-2026-10-21.md). Editor puede elegir responsables existentes dentro del cronograma, no administrar directorio/contactos/cuentas/permisos; los grants anteriores no se revocan al aprobar otro preset. Planificador conserva contactos vía `manage_contacts`; responsable mantiene lectura de su equipo.
+
+Alta unificada, selector múltiple, invitación recuperable y resto de mejoras visuales aún pendientes; no hay nueva UI de funciones ni cambio de tokens. Ver `STATUS.md` para el cierre local 385 tests/41 suites y 127 E2E aplicables. Tres migraciones locales, ninguna compartida/remota; Production intacta y aceptación física PWA/piloto pendiente.

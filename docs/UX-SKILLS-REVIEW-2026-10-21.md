@@ -92,8 +92,8 @@ No se verificó ningún **P0**. Cuatro **P1** de flujo/contrato para completar l
 
 ### Alta prioridad
 
-- [ ] T1: separar el contrato de contactos de `plan` y crear Editor limitado sin revocar accesos legítimos silenciosamente.
-- [ ] T2: relación normalizada de funciones habituales por persona/equipo, con RLS y pruebas cross-org.
+- [x] T1 (local; activación compartida pendiente): separar el contrato de contactos de `plan` y crear Editor limitado sin revocar accesos legítimos silenciosamente.
+- [x] T2 (modelo local; UI pendiente): relación normalizada de funciones habituales por persona/equipo, con RLS y pruebas cross-org.
 - [ ] T3: alta unificada con transacción del directorio y pruebas de recuperación/doble envío.
 - [ ] T4: invitación explícita con perfil solicitado conservado sin aprobar, resultado parcial e idempotencia.
 
@@ -115,3 +115,8 @@ No se verificó ningún **P0**. Cuatro **P1** de flujo/contrato para completar l
 ## Veredicto
 
 **Continuar por una mejora funcional acotada, no un rediseño global.** Primero contrato Editor/contactos y funciones, luego alta/invitación y finalmente layout/calendario. El flujo propuesto está en [brief de alta unificada](briefs/ALTA-UNIFICADA-2026-10-21.md); pendiente de confirmar la composición antes de implementar. La situación actual de Production no se reclasifica como fallida por requisitos nuevos aún no implementados.
+
+
+## Seguimiento de implementación — 21/10/2026
+
+Propietario aprobó avanzar tras ver los wireframes. T1 y T2 locales verificados; no modifica la evidencia histórica de auditoría. Alta unificada/invitación/layout no están terminados. [Editor](EDITOR-CONTACTOS-2026-10-21.md), [funciones y cierre de pruebas](FUNCIONES-EQUIPO-2026-10-21.md), [estado vigente](STATUS.md).

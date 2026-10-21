@@ -96,3 +96,8 @@ No modificar el contrato de contactos (administración/planificación global; re
 ## Próximo paso
 
 Revisar visualmente Alta/Equipos/Accesos y elegir ajustes. Después implementar por unidades pequeñas: contratos/RLS y tests → formulario unificado → invitaciones → calendario/operación → contenidos/recuperación → regresión móvil/desktop/Axe/build → Preview autorizada. Production queda fuera de esta propuesta. PWA física y piloto Wi-Fi real siguen pendientes de aceptación humana.
+
+
+## Aprobación y avance — 21/10/2026
+
+El propietario aprobó avanzar con la dirección. T1/T2 base cerrados localmente: Editor/contactos y modelo de funciones, no alta/invitaciones ni rediseño completo. Se conserva la distinción entre wireframe y aplicación. [Estado y nuevas pruebas de app](STATUS.md); no confundir las 189 comprobaciones del prototipo con los 127 E2E locales actuales.

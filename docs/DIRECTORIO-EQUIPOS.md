@@ -60,3 +60,10 @@ Estado, orden y `filterTeam` se sincronizan con URL conservando selección de eq
 ## Contactos activados — 20/10/2026
 
 Ampliación aprobada y desplegada: Supabase compartido con RLS y Preview Ready de `0bcb024`. Administración/planificación editan contactos; responsables consultan solo su equipo autorizado. No se cambian los permisos del directorio de nombres ni los accesos Auth. La revisión completa de invitaciones permanece pendiente. [Evidencia y límites](CONTACTOS-DIRECTORIO.md).
+
+
+## Evolución aprobada — checkpoint local 21/10/2026
+
+Dirección de alta unificada aprobada. T1 Editor/contactos separado y T2 funciones habituales normalizadas implementados **solo localmente**; [contrato Editor](EDITOR-CONTACTOS-2026-10-21.md), [funciones y pruebas](FUNCIONES-EQUIPO-2026-10-21.md). Editor puede elegir responsables existentes dentro del cronograma, no administrar directorio/contactos/cuentas/permisos; los grants anteriores no se revocan al aprobar otro preset. Planificador conserva contactos vía `manage_contacts`; responsable mantiene lectura de su equipo.
+
+Alta unificada, selector múltiple, invitación recuperable y resto de mejoras visuales aún pendientes; no hay nueva UI de funciones ni cambio de tokens. Ver `STATUS.md` para el cierre local 385 tests/41 suites y 127 E2E aplicables. Tres migraciones locales, ninguna compartida/remota; Production intacta y aceptación física PWA/piloto pendiente.

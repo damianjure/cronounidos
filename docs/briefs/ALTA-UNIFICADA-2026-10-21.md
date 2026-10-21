@@ -1,6 +1,6 @@
 # Brief — alta unificada de personas
 
-**Estado: propuesta de interacción consolidada; no implementada.** Skills: Impeccable shape + Dashboard UX/UI Reviewer + UI/UX Pro Max + revisión del contrato Supabase. Producto confirmado en `PRODUCT.md`; PRD/decisiones mantienen autoridad.
+**Estado: dirección aprobada por el propietario el 21/10; implementación por unidades. T1 Editor y T2 modelo de funciones cerrados localmente; formulario unificado e invitación pendientes.** Skills: Impeccable shape + Dashboard UX/UI Reviewer + UI/UX Pro Max + revisión del contrato Supabase. Producto confirmado en `PRODUCT.md`; PRD/decisiones mantienen autoridad.
 
 ## Trabajo y público
 
@@ -69,3 +69,8 @@ Sin envío real durante la auditoría, sin autoaprobación, sin ampliar OAuth, s
 - [ ] Transacción de directorio, idempotencia del reintento y fallo parcial de invitación cubiertos.
 - [ ] Tests RLS, de acciones, E2E desktop/mobile, labels, foco, teclado y errores.
 - [ ] Migraciones probadas localmente y activación compartida con alcance explícito.
+
+
+## Checkpoint local — 21/10/2026
+
+Contratos base implementados y probados, aún sin activación remota: [Editor/contactos](../EDITOR-CONTACTOS-2026-10-21.md) y [funciones habituales](../FUNCIONES-EQUIPO-2026-10-21.md). No marcar completado el formulario por tener su modelo ni la transacción por tener RLS; siguientes T3/T4. La aprobación de la dirección no autoriza aplicar migraciones compartidas ni enviar correos reales.
