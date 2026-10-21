@@ -37,3 +37,8 @@ Reparación autorizada de seis hallazgos de auditoría: recuperación de errores
 ## Próxima unidad — alta unificada, 21/10/2026
 
 Auditoría enfocada completada; no cambia cierres históricos. Antes de nuevas opciones de acceso: separar Editor de contactos, modelar funciones habituales múltiples por persona/equipo, implementar alta transaccional y recuperación de invitaciones. Después: layout de acciones/calendario, fechas locales y optimización solo medida. Todas son tareas pendientes, no cambios ya entregados. [Informe y tareas](UX-SKILLS-REVIEW-2026-10-21.md).
+
+
+## Estudio UX/UI integral — 21/10/2026
+
+[Wireframes y revisión integral](UX-WIREFRAMES-INTEGRALES-2026-10-21.md): 27 pantallas/tareas con antes/después desktop/móvil. Propuesta pendiente de revisión, no modifica requisitos aprobados ni declara implementados Alta unificada, Editor o funciones múltiples. Se conservan marca, permisos, publicación y privacidad. Sprints históricos sin cambios; no hay despliegue en esta pasada.

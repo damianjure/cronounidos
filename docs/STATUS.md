@@ -1,5 +1,9 @@
 # Estado actual — Crono US
 
+## Wireframes integrales antes/después — 21/10/2026
+
+Entregada propuesta interactiva de **27 pantallas/tareas**, escritorio/móvil y estados con datos/vacío/error. «Ahora» es un esquema basado en código/evidencia, no captura exacta; «Propuesta» no implementada. Revisión integral de rutas, permisos y skills relevantes en [informe y matriz](UX-WIREFRAMES-INTEGRALES-2026-10-21.md). Prototipo: 162 combinaciones de layout +27 a 320px sin desbordamiento; detalles/retorno/perfil/instalación simulados comprobados y revisión independiente corregida. Sin modificar la app ni Supabase/Vercel. Los cuatro P1 anteriores siguen pendientes. Baseline de aplicación 364 tests/38 suites y 125 E2E previos **no repetidos en este turno**. Próximo: revisión del propietario antes de implementar. Skill webapp-testing opcional, no instalada.
+
 ## Pasada de skills y definición del alta unificada — 21/10/2026
 
 Revisión enfocada Impeccable audit/shape, Dashboard UX/UI Reviewer, UI/UX Pro Max y contrato Supabase. Nueva corrida `npm run check` aprobada: **364 tests /38 suites, lint/tipos/build**. Preview recorrida en Brave desktop sin guardar ni invitar. Sin cambios de aplicación, migraciones o despliegues; los 125 E2E anteriores no se repitieron en esta pasada.

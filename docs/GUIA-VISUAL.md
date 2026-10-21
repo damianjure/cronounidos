@@ -181,3 +181,8 @@ El selector de visualización ya no pertenece al header: se ubica en preferencia
 ## Patrón implementado de contactos — 20/10/2026
 
 Sin cambiar paleta, fuentes ni navegación: desktop usa Gestionar → Editar contacto; móvil, detalle de persona → Editar contacto. Campos opcionales con etiqueta estable, ayuda separada, errores vinculados y foco al campo inválido. Conservar valores ante error y anunciar éxito solo tras persistencia. No presentar contacto como cuenta o invitación enviada. Implementado en Preview, evidencia en [Contactos](CONTACTOS-DIRECTORIO.md).
+
+
+## Extensión visual a toda la app — 21/10/2026
+
+[Wireframes y revisión integral](UX-WIREFRAMES-INTEGRALES-2026-10-21.md): 27 pantallas/tareas con antes/después desktop/móvil. Propuesta pendiente de revisión, no modifica requisitos aprobados ni declara implementados Alta unificada, Editor o funciones múltiples. Se conservan marca, permisos, publicación y privacidad. Sprints históricos sin cambios; no hay despliegue en esta pasada.

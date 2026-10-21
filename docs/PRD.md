@@ -101,3 +101,8 @@ Correo y teléfono opcionales por persona, sin crear acceso automáticamente ni 
 ## Alta unificada y funciones — ampliación confirmada, 21/10/2026
 
 El propietario solicita cargar datos nominales/contacto, equipos, múltiples funciones por equipo y acceso opcional desde una única alta. Editor: cronogramas/contenidos sin administración de cuentas/permisos/contactos. No confundir persona con identidad Auth o función operativa con perfil de permisos. Alcance confirmado, implementación pendiente; [brief](briefs/ALTA-UNIFICADA-2026-10-21.md).
+
+
+## Estado de la propuesta UX integral — 21/10/2026
+
+[Wireframes y revisión integral](UX-WIREFRAMES-INTEGRALES-2026-10-21.md): 27 pantallas/tareas con antes/después desktop/móvil. Propuesta pendiente de revisión, no modifica requisitos aprobados ni declara implementados Alta unificada, Editor o funciones múltiples. Se conservan marca, permisos, publicación y privacidad. Sprints históricos sin cambios; no hay despliegue en esta pasada.
