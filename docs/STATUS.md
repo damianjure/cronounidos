@@ -1,5 +1,9 @@
 # Estado actual — Crono US
 
+## Funciones habituales — T2 local, 21/10/2026
+
+Modelo normalizado `team_member_roles` implementado con RLS por equipo, múltiples funciones y validación de organización/membresía/aplicabilidad. Migración `20261021165319` aplicada solo localmente. **Todavía no conectado al formulario**; no es una UI entregada. Cuatro casos SQL/RLS y review aprobados. `npm run check`: **373 tests/40 suites**, lint/tipos/build. [Contrato y límites](FUNCIONES-EQUIPO-2026-10-21.md). No se inventaron funciones desde reuniones ni se tocaron cuentas. Siguen T3 alta transaccional/unificada y T4 invitación recuperable, más layout/calendario posterior. Sin migraciones compartidas o deploy.
+
 ## Implementación aprobada — T1 local, 21/10/2026
 
 Dirección de wireframes aprobada por el propietario. Primer contrato implementado: **Editor separado de contactos y CRUD nominal**, con compatibilidad de planificadores y responsables. Migraciones `20261021164628/30` aplicadas solo al stack local de Crono; nuevo preset y checks de servidor/UI conectados. [Contrato, rollout y rollback](EDITOR-CONTACTOS-2026-10-21.md). T1: `npm run check` **369 tests/39 suites**, lint/tipos/build; regresión Chrome **127 E2E aplicables** (45 auth +74 base +8 prefijo), 11 no aplicables, sin retries. Caso nuevo Editor fortalecido y repetido **2/2** con aprobación por UI, Axe y capturas ficticias. Revisión de código/seguridad aprobada. Sin migración compartida, push, Preview ni Production. **Alta unificada y recuperación de invitaciones todavía no implementadas.**
