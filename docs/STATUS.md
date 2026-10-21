@@ -1,5 +1,11 @@
 # Estado actual — Crono US
 
+## Pasada de skills y definición del alta unificada — 21/10/2026
+
+Revisión enfocada Impeccable audit/shape, Dashboard UX/UI Reviewer, UI/UX Pro Max y contrato Supabase. Nueva corrida `npm run check` aprobada: **364 tests /38 suites, lint/tipos/build**. Preview recorrida en Brave desktop sin guardar ni invitar. Sin cambios de aplicación, migraciones o despliegues; los 125 E2E anteriores no se repitieron en esta pasada.
+
+Propietario confirmó **Editor limitado a cronogramas/contenidos, sin cuentas/permisos/contactos**, y **varias funciones por persona en cada equipo**. El actual `plan` permite contactos: no renombrar Planificador como Editor. Alta unificada, Editor y funciones habituales **todavía no implementados**. Auditoría: cuatro P1 de flujo/contrato, cuatro P2 y un P3; ningún P0 verificado ni nueva exposición actual demostrada. [Informe](UX-SKILLS-REVIEW-2026-10-21.md), [brief propuesto](briefs/ALTA-UNIFICADA-2026-10-21.md) y `PRODUCT.md` con producto confirmado. Confirmar composición del brief y luego implementar por unidades con tests; Production intacta.
+
 ## Contactos desplegados en Preview — 20/10/2026
 
 Autorización del propietario recibida. Fuente `0bcb024`, Vercel **Ready** `dpl_6RkSCAnEjvFijS5rDrC9nctU58gc`, [Preview estable](https://crono-unidos-git-codex-ui-audi-78324b-damianjure-5692s-projects.vercel.app/personas?view=personas). Migración `20261020195416_directory_contacts` aplicada al Supabase compartido `ivmhgizuofxdvvvzdxnl`: RLS activo, cuatro políticas, sin SELECT de anon y cero filas de contacto al verificar. No se modificaron personas ni cuentas ni se enviaron mensajes.

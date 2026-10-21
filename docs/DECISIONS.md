@@ -148,3 +148,8 @@ Correo/teléfono opcionales separados del directorio de nombres y de la identida
 ## Activación de contactos aprobada — 20/10/2026
 
 El propietario autorizó la migración aditiva en Supabase compartido y el despliegue Preview, más actualización documental. Aplicados y verificados; aplicación Production sin promoción. No implica permiso para enviar invitaciones o mensajes, crear cuentas ni ampliar funcionalidades. Detalle en `CONTACTOS-DIRECTORIO.md`.
+
+
+## Alcance de alta y Editor confirmado — 21/10/2026
+
+Alta en una superficie con datos/contactos, varios equipos y varias funciones por equipo, más acceso de aplicación opcional reservado a administración. Editor solo modifica cronogramas y contenidos: no administra cuentas, permisos ni contactos. No renombrar Planificador ni reutilizar su acceso a contactos para simular Editor. Equipo/función sigue independiente del acceso Auth; guardar persona no envía invitaciones ni aprueba cuentas. Confirmados los requisitos; la interacción propuesta y cambios técnicos siguen sin implementar. Ver `briefs/ALTA-UNIFICADA-2026-10-21.md` y `UX-SKILLS-REVIEW-2026-10-21.md`.

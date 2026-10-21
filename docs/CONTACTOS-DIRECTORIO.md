@@ -47,3 +47,8 @@ La revisión completa de invitaciones/accesos sigue pendiente: recuperación de 
 - Brave autenticado: campos y botón visibles, sin error de carga, sin guardar datos. Captura `qa/contacts-2026-10-20/preview.png`. No atribuir este smoke a una prueba remota de escritura ni a pruebas con todos los roles remotos.
 - Sin cambios de despliegue de Production, sin push, sin modificaciones de secretos ni envío de mensajes. La tabla nueva pertenece a la base compartida; no es una base aislada de Preview.
 - Rollback de aplicación: reasignar únicamente el alias Preview al despliegue previo `dpl_ERXiiaqgdBCSfyGnmXPzhMPBRQAo`. Conservar la tabla/RLS: no borrar contactos ni revertir esquema automáticamente. Cualquier eliminación requiere alcance y autorización nuevos.
+
+
+## Evolución solicitada — 21/10/2026
+
+El flujo de creación en dos pasos de esta entrega será reemplazado por un alta unificada, según solicitud posterior del propietario. Aún no está implementado: este documento mantiene la descripción de la versión desplegada. El nuevo Editor no podrá consultar/editar contactos y requiere separar el contrato actual de `plan`. [Brief y límites](briefs/ALTA-UNIFICADA-2026-10-21.md).

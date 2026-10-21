@@ -96,3 +96,8 @@ Código Next.js desplegable, migraciones y RLS versionadas, pruebas, documentaci
 ## Ampliación autorizada del directorio — 20/10/2026
 
 Correo y teléfono opcionales por persona, sin crear acceso automáticamente ni enviar comunicaciones. Administración/planificación consultan toda la organización y editan; responsables consultan solo los contactos de sus equipos autorizados. Datos separados del directorio de nombres y de Auth, con RLS propio. Ver `CONTACTOS-DIRECTORIO.md` para contrato, pruebas y activación autorizada en Supabase compartido/Preview.
+
+
+## Alta unificada y funciones — ampliación confirmada, 21/10/2026
+
+El propietario solicita cargar datos nominales/contacto, equipos, múltiples funciones por equipo y acceso opcional desde una única alta. Editor: cronogramas/contenidos sin administración de cuentas/permisos/contactos. No confundir persona con identidad Auth o función operativa con perfil de permisos. Alcance confirmado, implementación pendiente; [brief](briefs/ALTA-UNIFICADA-2026-10-21.md).

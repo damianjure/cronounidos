@@ -32,3 +32,8 @@ Reparación autorizada de seis hallazgos de auditoría: recuperación de errores
 - Contactos opcionales privados: implementados, probados y desplegados con autorización: Supabase compartido + Preview `dpl_6RkSCAnEjvFijS5rDrC9nctU58gc`. Aplicación Production sin promoción. No modifica el cierre histórico de sprints.
 - Siguiente unidad: mejorar recuperación de formularios y claridad del flujo de invitaciones/accesos; aún pendiente, sin afirmar entrega de correos a partir de membresías pendientes.
 - Detalle y evidencia: `CONTACTOS-DIRECTORIO.md` y `STATUS.md`.
+
+
+## Próxima unidad — alta unificada, 21/10/2026
+
+Auditoría enfocada completada; no cambia cierres históricos. Antes de nuevas opciones de acceso: separar Editor de contactos, modelar funciones habituales múltiples por persona/equipo, implementar alta transaccional y recuperación de invitaciones. Después: layout de acciones/calendario, fechas locales y optimización solo medida. Todas son tareas pendientes, no cambios ya entregados. [Informe y tareas](UX-SKILLS-REVIEW-2026-10-21.md).
