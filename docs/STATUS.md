@@ -1,5 +1,9 @@
 # Estado actual — Crono US
 
+## Implementación aprobada — T1 local, 21/10/2026
+
+Dirección de wireframes aprobada por el propietario. Primer contrato implementado: **Editor separado de contactos y CRUD nominal**, con compatibilidad de planificadores y responsables. Migraciones `20261021164628/30` aplicadas solo al stack local de Crono; nuevo preset y checks de servidor/UI conectados. [Contrato, rollout y rollback](EDITOR-CONTACTOS-2026-10-21.md). T1: `npm run check` **369 tests/39 suites**, lint/tipos/build; regresión Chrome **127 E2E aplicables** (45 auth +74 base +8 prefijo), 11 no aplicables, sin retries. Caso nuevo Editor fortalecido y repetido **2/2** con aprobación por UI, Axe y capturas ficticias. Revisión de código/seguridad aprobada. Sin migración compartida, push, Preview ni Production. **Alta unificada y recuperación de invitaciones todavía no implementadas.**
+
 ## Wireframes integrales antes/después — 21/10/2026
 
 Entregada propuesta interactiva de **27 pantallas/tareas**, escritorio/móvil y estados con datos/vacío/error. «Ahora» es un esquema basado en código/evidencia, no captura exacta; «Propuesta» no implementada. Revisión integral de rutas, permisos y skills relevantes en [informe y matriz](UX-WIREFRAMES-INTEGRALES-2026-10-21.md). Prototipo: 162 combinaciones de layout +27 a 320px sin desbordamiento; detalles/retorno/perfil/instalación simulados comprobados y revisión independiente corregida. Sin modificar la app ni Supabase/Vercel. Los cuatro P1 anteriores siguen pendientes. Baseline de aplicación 364 tests/38 suites y 125 E2E previos **no repetidos en este turno**. Próximo: revisión del propietario antes de implementar. Skill webapp-testing opcional, no instalada.

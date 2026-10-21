@@ -40,7 +40,7 @@ it("validates before accessing storage", async () => {
   expect(m.from).not.toHaveBeenCalled();
 });
 it.each([false, null])(
-  "fails closed without plan/admin permission (%s)",
+  "fails closed without contact-management/admin permission (%s)",
   async (data) => {
     m.rpc.mockResolvedValue({
       data,
@@ -65,7 +65,7 @@ it("uses server org, never Auth and confirms affected row", async () => {
   );
   expect(m.rpc).toHaveBeenCalledWith("has_permission", {
     p_org: "server-org",
-    p_permission: "plan",
+    p_permission: "manage_contacts",
     p_team: null,
   });
   expect(m.from).toHaveBeenCalledWith("person_contacts");

@@ -1,0 +1,162 @@
+import { test, expect } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
+import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import AxeBuilder from "@axe-core/playwright";
+
+test("Editor: cronograma accesible, sin gestión de directorio/contactos/cuentas", async ({
+  page,
+}, info) => {
+  const url = process.env.E2E_SUPABASE_URL!;
+  const password = process.env.E2E_TEST_PASSWORD!;
+  const options = { auth: { persistSession: false, autoRefreshToken: false } };
+  const admin = createClient(url, process.env.E2E_PUBLISHABLE_KEY!, options);
+  const service = createClient(url, process.env.E2E_SERVICE_ROLE_KEY!, options);
+  expect(
+    (
+      await admin.auth.signInWithPassword({
+        email: "e2e-admin@cronounidos.invalid",
+        password,
+      })
+    ).error,
+  ).toBeNull();
+  const membership = await admin
+    .from("memberships")
+    .select("org_id")
+    .eq("user_id", (await admin.auth.getUser()).data.user!.id)
+    .single();
+  expect(membership.error).toBeNull();
+  const org = membership.data!.org_id as string;
+  const address = `e2e-editor-${randomUUID()}@cronounidos.invalid`;
+  const created = await service.auth.admin.createUser({
+    email: address,
+    password,
+    email_confirm: true,
+    user_metadata: { display_name: "Editor DEMO" },
+  });
+  expect(created.error).toBeNull();
+  const userId = created.data.user!.id;
+  try {
+    expect(
+      (
+        await admin.rpc("register_invited_member", {
+          p_org: org,
+          p_user: userId,
+        })
+      ).error,
+    ).toBeNull();
+    await page.goto("/ingresar");
+    await page
+      .getByRole("textbox", { name: "Correo electrónico" })
+      .fill("e2e-admin@cronounidos.invalid");
+    await page.getByRole("textbox", { name: "Contraseña" }).fill(password);
+    await page.getByRole("button", { name: "Ingresar a mi cuenta" }).click();
+    await expect(page).toHaveURL(/\/inicio$/);
+    await page.goto("/administracion");
+    const pending = page
+      .getByRole("listitem")
+      .filter({ hasText: "Editor DEMO" });
+    await pending
+      .getByLabel("Permiso inicial", { exact: true })
+      .selectOption("editor");
+    await page.screenshot({
+      path: info.outputPath("editor-approval.png"),
+      fullPage: false,
+    });
+    await pending
+      .getByRole("button", { name: "Aprobar acceso", exact: true })
+      .click();
+    await expect(page.getByRole("status")).toContainText(
+      "Operación completada",
+    );
+    await page.context().clearCookies();
+    const reader = createClient(url, process.env.E2E_PUBLISHABLE_KEY!, options);
+    expect(
+      (await reader.auth.signInWithPassword({ email: address, password }))
+        .error,
+    ).toBeNull();
+    expect((await reader.rpc("can_edit_meetings", { p_org: org })).data).toBe(
+      true,
+    );
+    expect(
+      (
+        await reader.rpc("has_permission", {
+          p_org: org,
+          p_permission: "manage_contacts",
+          p_team: null,
+        })
+      ).data,
+    ).toBe(false);
+    expect(
+      (
+        await reader
+          .from("person_contacts")
+          .select("person_id")
+          .eq("org_id", org)
+      ).data,
+    ).toEqual([]);
+    expect(
+      (
+        await reader
+          .from("people")
+          .insert({ org_id: org, first_name: "No", last_name: "Permitido" })
+      ).error,
+    ).not.toBeNull();
+    await page.goto("/ingresar");
+    await page
+      .getByRole("textbox", { name: "Correo electrónico" })
+      .fill(address);
+    await page.getByRole("textbox", { name: "Contraseña" }).fill(password);
+    await page.getByRole("button", { name: "Ingresar a mi cuenta" }).click();
+    await expect(page).toHaveURL(/\/inicio$/);
+    await page.goto("/cronograma/nueva");
+    await expect(
+      page.getByRole("heading", { name: "Nueva reunión", exact: true }),
+    ).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.goto("/personas?view=personas");
+    await expect(
+      page.getByRole("heading", { name: "Personas y equipos", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Agregar persona", { exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Guardar contacto", exact: true }),
+    ).toHaveCount(0);
+    await page.goto("/administracion");
+    await expect(
+      page.getByText("Tu cuenta no tiene permiso para administrar accesos.", {
+        exact: true,
+      }),
+    ).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.screenshot({
+      path: info.outputPath("editor-access-denied.png"),
+      fullPage: true,
+    });
+  } finally {
+    // Only this freshly-created local test identity; no real account or meeting.
+    expect([org, userId].every((value) => /^[0-9a-f-]{36}$/i.test(value))).toBe(
+      true,
+    );
+    execFileSync(
+      "psql",
+      [
+        process.env.E2E_DB_URL!,
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-q",
+        "-c",
+        `begin;delete from public.permission_grants where org_id='${org}' and subject_user_id='${userId}';delete from public.memberships where org_id='${org}' and user_id='${userId}';commit;`,
+      ],
+      { stdio: "pipe" },
+    );
+    expect((await service.auth.admin.deleteUser(userId)).error).toBeNull();
+  }
+});

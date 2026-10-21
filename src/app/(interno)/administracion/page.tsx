@@ -84,6 +84,11 @@ export default async function Admin({
       <div className="grid">
         <section className="panel">
           <h2>Solicitudes pendientes</h2>
+          <p className="muted">
+            Editor permite cronogramas y contenidos, sin gestión de contactos,
+            cuentas o permisos. La aprobación agrega permisos: no revoca accesos
+            anteriores. Revisá los permisos efectivos si cambiás un perfil.
+          </p>
           <ul className="member-list">
             {data?.map((m) => (
               <li key={m.id}>
@@ -104,6 +109,9 @@ export default async function Admin({
                     <select name="role" aria-label="Permiso inicial">
                       <option value="member">Integrante</option>
                       <option value="leader">Responsable de equipo</option>
+                      <option value="editor">
+                        Editor de cronogramas y contenidos
+                      </option>
                       <option value="planner">Planificador</option>
                       <option value="admin">Administrador</option>
                     </select>
@@ -112,7 +120,7 @@ export default async function Admin({
                     Equipo{" "}
                     <select name="teamId" aria-label="Equipo">
                       <option value="">
-                        Sin equipo (solo integrante, planificador o admin)
+                        Sin equipo (integrante, editor, planificador o admin)
                       </option>
                       {teams?.map((t) => (
                         <option key={t.id} value={t.id}>
@@ -220,6 +228,11 @@ export default async function Admin({
                       ["read_people", "Consultar personas"],
                       ["read_content", "Consultar notas y contenidos"],
                       ["plan", "Planificar"],
+                      [
+                        "edit_schedule",
+                        "Editar cronogramas y responsables de bloques",
+                      ],
+                      ["manage_contacts", "Gestionar contactos privados"],
                       ["assign", "Asignar"],
                       ["edit_roles", "Editar roles"],
                       ["confirm", "Confirmar"],

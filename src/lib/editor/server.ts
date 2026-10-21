@@ -11,7 +11,7 @@ export const editorContext = cache(async function editorContext() {
   });
   if (error || !data)
     throw new Error(
-      "El editor requiere permisos de planificación, contenidos, personas y asignación.",
+      "Necesitás un perfil Editor o permisos de planificación completos para editar cronogramas.",
     );
   return a;
 });

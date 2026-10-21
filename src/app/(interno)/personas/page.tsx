@@ -82,7 +82,7 @@ export default async function People({
     editResult,
     adminResult,
     contactsResult,
-    planResult,
+    contactsPermission,
     params,
   ] = await Promise.all([
     a.client
@@ -125,7 +125,7 @@ export default async function People({
       .eq("org_id", a.orgId),
     a.client.rpc("has_permission", {
       p_org: a.orgId,
-      p_permission: "plan",
+      p_permission: "manage_contacts",
       p_team: null,
     }),
     searchParams,
@@ -138,7 +138,7 @@ export default async function People({
     assignResult.error ||
     editResult.error ||
     adminResult.error ||
-    planResult.error
+    contactsPermission.error
   )
     throw new Error("No se pudo cargar el directorio.");
   const contacts = contactsResult.error
@@ -148,7 +148,7 @@ export default async function People({
         email: string | null;
         phone: string | null;
       }[]);
-  const mayEditContacts = !contactsResult.error && Boolean(planResult.data);
+  const mayEditContacts = !contactsResult.error && Boolean(contactsPermission.data);
   const people = (peopleResult.data ?? []) as Person[];
   const teams = (teamsResult.data ?? []) as Team[];
   const roles = (rolesResult.data ?? []) as Role[];

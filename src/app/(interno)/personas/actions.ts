@@ -258,7 +258,7 @@ export async function savePersonContact(
     return { message: "Volvé a ingresar para guardar." };
   const permission = await a.client.rpc("has_permission", {
     p_org: a.orgId,
-    p_permission: "plan",
+    p_permission: "manage_contacts",
     p_team: null,
   });
   // has_permission also honors the global administer grant.

@@ -32,3 +32,11 @@ Revisión independiente de permisos y revisión de código aprobadas con el cont
 La siguiente versión de la app deberá comprobar `manage_contacts`, no `plan`, para editar contactos. **Aplicar ambas migraciones antes de desplegar esa app**; sin ellas falla cerrado por permiso desconocido. El Supabase compartido también sirve Production: su activación necesita alcance explícito, no está implícita en la aprobación del wireframe.
 
 No revertir políticas de contactos a `plan` si ya hay Editors: eso ampliaría sus contactos. Ante rollback de UI, conservar tabla, enum, backfill y políticas separadas. No borrar datos ni grants legítimos ni enum automáticamente. Cualquier rollback de esquema requiere inspección de permisos efectivos y autorización nueva.
+
+## Adaptación de la app y pruebas de navegador
+
+Checks de contactos en servidor/directorio usan `manage_contacts`. Administración ofrece el preset Editor y los dos permisos granulares nuevos, con advertencia sobre grants acumulados. La selección del perfil sigue requiriendo aprobación administrativa; el alta del directorio todavía no crea/invita cuentas.
+
+Regresión Chrome local: **45 E2E autenticados aprobados /1 no aplicable**, incluida la nueva pareja Editor desktop/móvil; suite base **74 aprobados /10 no aplicables** y prefijo `/crono` **8/8**. Total **127 aplicables**, sin retries. El caso Editor se fortaleció y repitió: **2/2**, ahora aprueba el preset por UI, inicia sesión como Editor, abre Nueva reunión y comprueba directorio sin alta/contactos y administración denegada; API directa también rechaza escritura nominal. Axe en las superficies del caso y sin overflow. Capturas ficticias revisadas en `qa/editor-functions-2026-10-21/`.
+
+No son pruebas físicas de PWA ni una validación remota. La guía de instalación y OAuth no cambiaron. El formulario unificado e invitaciones recuperables siguen pendientes.
