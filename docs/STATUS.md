@@ -1,5 +1,19 @@
 # Estado actual — Crono US
 
+## Modo en vivo v2 y puntualidad — 22/10/2026, Supabase compartido + Preview
+
+Rama `codex/live-mode-v2` ([logbook](../odd/tasks/live-mode-v2.md), wireframes aprobados en el canvas «Modo en vivo — antes y después»):
+- **Ahora/Sigue:** actividad en curso en azul y la siguiente en lila, siempre con etiqueta escrita; «Prepararse» en los últimos 2 minutos; estado «pasado de tiempo» en rojo y «demorado N min» en lo que sigue; barra fija con «Finalizar y avanzar» y «⋯»; finalizadas plegadas — `2969ad0`.
+- **Sigue con contenido:** hasta 3 personas por nombre (regla `read_people`), si son más un resumen por equipos; «Indicación para en vivo» (campo nuevo del editor, máx. 140, solo operación/planificación); archivos con permiso `read_content`; antes de iniciar, aviso de no disponibles/sin responder — `a7176b5`, `bf69222`.
+- **Mensajes en vivo:** desde la consola a la vista escenario (uno a la vez), a todos los equipos o a uno; llegan como aviso y cartel sobre cualquier pantalla a las personas asignadas con la app abierta; solo quien opera en vivo — `6bc2059`.
+- **Puntualidad:** en Reportes, por reunión cerrada, inicio y duración previstos contra reales con diferencias en minutos — `7939400`.
+
+Verificación: unit+SQL **561/74**, integración en verde, lint (1 warning preexistente) y tipos; E2E autenticada **59**/1 omitido, base **87**/15 no aplicables, `/crono` **8/8**. Verificador independiente: 1 bloqueante (archivos visibles con solo `read_agenda`) corregido y confirmado en recheck; advertencias A1/A2 aplicadas. Docker local (Colima) subido a 8 GiB/4 CPU porque las corridas fallaban por memoria.
+
+**Activación autorizada por el propietario:** 4 migraciones `20261023090000`…`20261023110000` aplicadas al Supabase compartido `ivmhgizuofxdvvvzdxnl` con verificación md5 del archivo y huellas de funciones (iguales a una base nueva desde los archivos); 0 mensajes y 0 avisos creados; `live_messages` con RLS; `assignment_notifications` agregada a Realtime; `anon` no ejecuta ninguna función nueva. Ramas `codex/ui-audit-second-pass` y `codex/live-mode-v2` pusheadas. Preview **Ready** `dpl_AkwQgKxZALG3Qi4bzsKzQZtH67tA` (target preview) con alias de rama `crono-unidos-git-codex-live-mode-v2-…`. Smoke remoto sin sesión: públicas 200, internas redirigen al ingreso, calendario 401. **Pruebas en celular y escritorio con sesión: a cargo del propietario.**
+
+Convivencia con Production (misma base): la UI de Production no muestra los campos nuevos; `write_editor_revision` acepta snapshots sin `liveNote`. Production sin cambios.
+
 ## Olas 2 y 3 — 22/10/2026, Supabase compartido + Preview
 
 **Ola 2 completa** (avisos de asignación, campana y buzón, disponibilidad con motivo obligatorio, recordatorio diario y avisos a planificación) y **Ola 3 completa** (tokens y tipografía Nunito Sans autoalojada, calendario con leyenda visible, `Field`, imprimir/PDF, `.ics` con mis asignaciones, canciones con tonalidad/BPM/letra/última vez, reuniones en serie, intercambio de turnos, reportes de administración y primeros pasos). Logbooks: [Ola 2](../odd/tasks/ola-2-avisos-disponibilidad.md) · [Ola 3](../odd/tasks/ola-3.md).
