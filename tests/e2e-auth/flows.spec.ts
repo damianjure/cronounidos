@@ -253,8 +253,11 @@ test("reunión: crea borrador y cancela conservando historial", async ({ page },
   await page.goto("/cronograma");
   const row = page.locator("li").filter({ has: page.getByRole("heading", { name: title }) });
   await expect(row).toContainText("Borrador");
-  page.once("dialog", (dialog) => dialog.accept());
   await row.getByRole("button", { name: "Cancelar reunión" }).click();
+  await page
+    .getByRole("alertdialog", { name: "¿Cancelar esta reunión?" })
+    .getByRole("button", { name: "Cancelar reunión", exact: true })
+    .click();
   await expect(page).toHaveURL(/\/cronograma\?cancelled=1$/);
   await expect(row).toHaveCount(0);
   await page.goto(`/cronograma?view=history&q=${encodeURIComponent(title)}`);

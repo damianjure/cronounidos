@@ -71,15 +71,16 @@ test("mobile: barra de acciones conserva publicación confirmada y rollback", as
   await expect(page.locator(".editor-mobile-heading")).toContainText(
     "Sin cambios pendientes",
   );
-  let confirmation = "";
-  page.once("dialog", (dialog) => {
-    confirmation = dialog.message();
-    void dialog.dismiss();
-  });
   await bar
     .getByRole("button", { name: "Simular publicación", exact: true })
     .click();
-  await expect.poll(() => confirmation).toContain("¿Simular publicación?");
+  const confirmation = page.getByRole("alertdialog", {
+    name: "¿Simular publicación?",
+  });
+  await confirmation
+    .getByRole("button", { name: "Seguir editando", exact: true })
+    .click();
+  await expect(confirmation).toHaveCount(0);
   await expect(page.locator(".editor-mobile-heading")).toContainText(
     "Sin cambios pendientes",
   );

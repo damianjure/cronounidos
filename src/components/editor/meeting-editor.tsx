@@ -18,6 +18,7 @@ import {
 } from "@dnd-kit/sortable";
 import { Plus, Trash2, Copy, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
   saveMeeting,
   duplicateMeeting,
@@ -77,6 +78,7 @@ export function MeetingEditor({
   initialBlock?: string;
 }) {
   const mobile = useMobileLayout();
+  const [confirmDialog, confirm] = useConfirm();
   const details = useDetailStack<AgendaFrame>();
   const editBefore = useRef<EditorSnapshot | null>(null);
   const [snapshot, setSnapshot] = useState(initial);
@@ -348,15 +350,27 @@ export function MeetingEditor({
     busy,
     dirty,
   });
-  function requestPublish() {
+  async function requestPublish() {
+    const current = snapshot;
     if (
-      window.confirm(
+      await confirm(
         demo
-          ? "¿Simular publicación? No se modifican datos reales."
-          : "¿Publicar estos cambios? Reemplazan la agenda visible a los lectores.",
+          ? {
+              title: "¿Simular publicación?",
+              description: "No se modifican datos reales.",
+              confirmLabel: "Simular publicación",
+              cancelLabel: "Seguir editando",
+            }
+          : {
+              title: "¿Publicar los cambios?",
+              description:
+                "Reemplazan la agenda que ven los lectores. Podés seguir editando un nuevo borrador después.",
+              confirmLabel: "Publicar cambios",
+              cancelLabel: "Seguir editando",
+            },
       )
     )
-      void persist(snapshot, snapshot, true);
+      void persist(current, current, true);
   }
   const secondaryActions = (
     <div className="secondary-content">
@@ -532,7 +546,7 @@ export function MeetingEditor({
             <Button
               disabled={busy || !snapshot.blocks.length}
               aria-label={demo ? "Simular publicación" : "Publicar cambios"}
-              onClick={requestPublish}
+              onClick={() => void requestPublish()}
             >
               {demo ? "Simular" : "Publicar"}
             </Button>
@@ -558,7 +572,7 @@ export function MeetingEditor({
               </Button>
               <Button
                 disabled={busy || !snapshot.blocks.length}
-                onClick={requestPublish}
+                onClick={() => void requestPublish()}
               >
                 {demo ? "Simular publicación" : "Publicar cambios"}
               </Button>
@@ -1354,11 +1368,16 @@ export function MeetingEditor({
                           type="button"
                           variant="outline"
                           disabled={busy}
-                          onClick={() => {
+                          onClick={async () => {
                             if (
-                              !window.confirm(
-                                "¿Aplicar la definición actual solo a esta actividad? Los valores incompatibles se quitarán del borrador. La agenda publicada no cambia hasta publicar.",
-                              )
+                              !(await confirm({
+                                title:
+                                  "¿Aplicar la definición actual a esta actividad?",
+                                description:
+                                  "Los valores incompatibles se quitarán del borrador. La agenda publicada no cambia hasta publicar.",
+                                confirmLabel: "Aplicar definición",
+                                cancelLabel: "Mantener la actual",
+                              }))
                             )
                               return;
                             const compatible = Object.fromEntries(
@@ -1480,6 +1499,7 @@ export function MeetingEditor({
           Ver agenda pública publicada
         </Link>
       )}
+      {confirmDialog}
     </>
   );
 }

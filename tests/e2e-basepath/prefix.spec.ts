@@ -234,8 +234,11 @@ test("prefijo: Storage privado y alta/edición/publicación real en Supabase loc
   await page
     .getByRole("button", { name: "Guardar borrador", exact: true })
     .click();
-  page.on("dialog", (d) => d.accept());
   await page
+    .getByRole("button", { name: "Publicar cambios", exact: true })
+    .click();
+  await page
+    .getByRole("alertdialog", { name: "¿Publicar los cambios?" })
     .getByRole("button", { name: "Publicar cambios", exact: true })
     .click();
   await expect(
