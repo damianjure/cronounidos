@@ -78,3 +78,20 @@ export function durationLabel(seconds: number) {
   const rounded = Math.floor(Math.abs(seconds));
   return `${seconds < 0 ? "−" : ""}${String(Math.floor(rounded / 3600)).padStart(2, "0")}:${String(Math.floor(rounded / 60) % 60).padStart(2, "0")}:${String(rounded % 60).padStart(2, "0")}`;
 }
+function hoursAndMinutes(minutes: number) {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (!hours) return `${rest} min`;
+  return rest ? `${hours} h ${rest} min` : `${hours} h`;
+}
+// Operators read deviations at a glance: whole minutes, sign first.
+export function deviationLabel(seconds: number) {
+  const minutes = Math.round(Math.abs(seconds) / 60);
+  if (Math.abs(seconds) < 60 || !minutes) return "a tiempo";
+  return `${seconds > 0 ? "+" : "−"}${hoursAndMinutes(minutes)}`;
+}
+export function minutesLabel(seconds: number) {
+  const total = Math.max(0, Math.round(seconds));
+  if (total > 0 && total < 60) return `${total} s`;
+  return hoursAndMinutes(Math.round(total / 60));
+}

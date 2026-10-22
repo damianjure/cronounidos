@@ -6,11 +6,14 @@ import { Button } from "@/components/ui/button";
 import { timeLabel } from "@/lib/date-label";
 import { browserClient } from "@/lib/supabase/browser";
 import {
+  deviationLabel,
   durationLabel,
   liveSnapshot,
   liveTiming,
+  minutesLabel,
   type LiveSnapshot,
 } from "@/lib/live/model";
+import { useWakeLock } from "./use-wake-lock";
 import {
   operateLive,
   type LiveResult,
@@ -31,6 +34,10 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const [online, setOnline] = useState(true);
   const [realtime, setRealtime] = useState(false);
   const [closeAcknowledged, setCloseAcknowledged] = useState(false);
+  const [stage, setStage] = useState(false);
+  const stageDialog = useRef<HTMLDialogElement>(null);
+  const stageTrigger = useRef<HTMLButtonElement>(null);
+  const screenAwake = useWakeLock(snapshot?.status === "running");
   const reference = useRef<{ server: number; local: number } | null>(null);
   const latest = useRef(initial);
   const request = useRef<{
@@ -204,6 +211,19 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       if (channel) void client.removeChannel(channel);
     };
   }, [initial.meetingId, initial.serverNow, refresh]);
+  useEffect(() => {
+    const dialog = stageDialog.current;
+    if (!stage || !dialog || dialog.open) return;
+    dialog.showModal();
+    // Full screen is a bonus: the modal view already covers the viewport.
+    document.documentElement.requestFullscreen?.().catch(() => {});
+  }, [stage]);
+  function closeStage() {
+    setStage(false);
+    if (document.fullscreenElement)
+      void document.exitFullscreen().catch(() => {});
+    stageTrigger.current?.focus();
+  }
   async function operate(command: Command) {
     if (pending || !snapshot || !navigator.onLine) return;
     setPending(true);
@@ -250,6 +270,27 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const active = timing.blocks.find((b) => b.id === snapshot.activeBlockId);
   const next = timing.blocks.find((b) => b.status === "pending");
   const clock = (instant: number) => timeLabel(instant, snapshot.timezone);
+  const heading =
+    snapshot.status === "finished"
+      ? "Reunión cerrada"
+      : active
+        ? active.name
+        : snapshot.status === "ready"
+          ? "Lista para iniciar"
+          : "En espera entre actividades";
+  const remaining =
+    active &&
+    (active.elapsedSeconds > active.durationSeconds
+      ? `Excedida ${durationLabel(active.elapsedSeconds - active.durationSeconds)}`
+      : `Restante ${durationLabel(active.durationSeconds - active.elapsedSeconds)}`);
+  const advance = snapshot.canOperate && snapshot.status === "running" && (
+    <Button
+      disabled={pending || !online || (!active && !next)}
+      onClick={() => void operate("next")}
+    >
+      {active ? "Finalizar y avanzar" : "Iniciar siguiente actividad"}
+    </Button>
+  );
   return (
     <>
       <div className="page-heading">
@@ -259,9 +300,20 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             Plan publicado congelado · versión operativa {snapshot.version}
           </p>
         </div>
-        <Link className="button button-outline" href="/cronograma">
-          Cronograma
-        </Link>
+        <div className="editor-toolbar">
+          {snapshot.status !== "finished" && (
+            <Button
+              ref={stageTrigger}
+              variant="outline"
+              onClick={() => setStage(true)}
+            >
+              Vista escenario
+            </Button>
+          )}
+          <Link className="button button-outline" href="/cronograma">
+            Cronograma
+          </Link>
+        </div>
       </div>
       <p className="notice" role="status">
         {!online
@@ -269,6 +321,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           : realtime
             ? "Sincronización Realtime activa"
             : "Sincronización por consulta periódica (respaldo cada 10 s)"}
+        {screenAwake ? " · Pantalla siempre encendida" : ""}
       </p>
       {message && (
         <p role="alert" className="notice error">
@@ -280,34 +333,17 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           Reloj de referencia del servidor:{" "}
           <time>{timeLabel(now, snapshot.timezone, { seconds: true })}</time>
         </p>
-        <h2>
-          {snapshot.status === "finished"
-            ? "Reunión cerrada"
-            : active
-              ? active.name
-              : snapshot.status === "ready"
-                ? "Lista para iniciar"
-                : "En espera entre actividades"}
-        </h2>
+        <h2>{heading}</h2>
         {active && (
           <>
             <p className="live-timer" aria-label="Tiempo transcurrido">
               {durationLabel(active.elapsedSeconds)}
             </p>
             <p>
-              Duración prevista: {durationLabel(active.durationSeconds)} ·{" "}
-              {active.elapsedSeconds > active.durationSeconds
-                ? `Excedida ${durationLabel(active.elapsedSeconds - active.durationSeconds)}`
-                : `Restante ${durationLabel(active.durationSeconds - active.elapsedSeconds)}`}
+              Duración prevista: {minutesLabel(active.durationSeconds)} ·{" "}
+              {remaining}
             </p>
-            <p>
-              {active.deviationSeconds > 0
-                ? "Demora al iniciar"
-                : active.deviationSeconds < 0
-                  ? "Adelanto al iniciar"
-                  : "Inicio puntual"}
-              : {durationLabel(Math.abs(active.deviationSeconds))}
-            </p>
+            <p>Desvío de inicio: {deviationLabel(active.deviationSeconds)}</p>
           </>
         )}
         <p>
@@ -334,14 +370,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 </Button>
               ) : (
                 <>
-                  <Button
-                    disabled={pending || !online || (!active && !next)}
-                    onClick={() => void operate("next")}
-                  >
-                    {active
-                      ? "Finalizar y avanzar"
-                      : "Iniciar siguiente actividad"}
-                  </Button>
+                  {advance}
                   <Button
                     variant="outline"
                     disabled={pending || !online || !active}
@@ -428,7 +457,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               {b.actualStart && (
                 <p>
                   Tiempo real: {durationLabel(b.elapsedSeconds)} · Desvío de
-                  inicio: {durationLabel(b.deviationSeconds)}
+                  inicio: {deviationLabel(b.deviationSeconds)}
                 </p>
               )}
               {b.status === "pending" && snapshot.status !== "finished" && (
@@ -438,6 +467,48 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           ))}
         </ol>
       </section>
+      {stage && (
+        <dialog
+          ref={stageDialog}
+          className="live-stage"
+          aria-labelledby="live-stage-now"
+          onClose={closeStage}
+        >
+          <div className="live-stage-top">
+            <span>{snapshot.title}</span>
+            <time>{timeLabel(now, snapshot.timezone, { seconds: true })}</time>
+            <Button
+              variant="outline"
+              autoFocus
+              onClick={() => stageDialog.current?.close()}
+            >
+              Salir de vista escenario
+            </Button>
+          </div>
+          <p className="live-stage-label">Ahora</p>
+          <h2 id="live-stage-now" className="live-stage-now">
+            {heading}
+          </h2>
+          {active && (
+            <>
+              <p className="live-stage-timer">
+                {durationLabel(active.elapsedSeconds)}
+              </p>
+              <p className="live-stage-meta">
+                {remaining} · Desvío de inicio:{" "}
+                {deviationLabel(active.deviationSeconds)}
+              </p>
+            </>
+          )}
+          <p className="live-stage-label">Sigue</p>
+          <p className="live-stage-next">
+            {next
+              ? `${next.name} · ${clock(next.estimatedStart)}`
+              : "Sin actividades pendientes"}
+          </p>
+          {advance && <div className="live-stage-actions">{advance}</div>}
+        </dialog>
+      )}
     </>
   );
 }

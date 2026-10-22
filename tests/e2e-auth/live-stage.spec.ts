@@ -1,0 +1,117 @@
+import { test, expect, type Page } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
+import { emptyBlock, snapshotSchema } from "../../src/lib/editor/model";
+const email = "e2e-admin@cronounidos.invalid";
+async function login(page: Page) {
+  await page.goto("/ingresar");
+  await page.getByRole("textbox", { name: "Correo electrónico" }).fill(email);
+  await page
+    .getByRole("textbox", { name: "Contraseña" })
+    .fill(process.env.E2E_TEST_PASSWORD!);
+  await page.getByRole("button", { name: "Ingresar a mi cuenta" }).click();
+  await expect(page).toHaveURL(/\/inicio$/);
+}
+test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", async ({
+  page,
+}, info) => {
+  test.setTimeout(60000);
+  // Headless Chrome may refuse a real screen lock: stub a granted one so the
+  // console's acquire/release wiring is what gets exercised.
+  await page.addInitScript(() => {
+    const target = new EventTarget();
+    Object.defineProperty(navigator, "wakeLock", {
+      configurable: true,
+      value: {
+        request: async () =>
+          Object.assign(target, {
+            released: false,
+            type: "screen",
+            release: async () => {
+              target.dispatchEvent(new Event("release"));
+            },
+          }),
+      },
+    });
+  });
+  const client = createClient(
+    process.env.E2E_SUPABASE_URL!,
+    process.env.E2E_PUBLISHABLE_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  );
+  const auth = await client.auth.signInWithPassword({
+    email,
+    password: process.env.E2E_TEST_PASSWORD!,
+  });
+  expect(auth.error).toBeNull();
+  const membership = await client
+    .from("memberships")
+    .select("org_id")
+    .eq("user_id", auth.data.user!.id)
+    .single();
+  expect(membership.error).toBeNull();
+  const metadata = {
+    title: `Escenario ${info.project.name}`,
+    date: "2029-11-04",
+    startLocalTime: "18:00",
+    timezone: "America/Argentina/Buenos_Aires",
+    meetingTypeId: null,
+    seriesId: null,
+  };
+  const created = await client.rpc("create_editor_meeting", {
+    p_org: membership.data!.org_id,
+    p_metadata: metadata,
+    p_template: null,
+  });
+  expect(created.error).toBeNull();
+  const meeting = snapshotSchema.parse(created.data);
+  const published = await client.rpc("publish_editor_snapshot", {
+    p_meeting: meeting.meetingId,
+    p_expected_version: meeting.version,
+    p_metadata: metadata,
+    p_blocks: ["Apertura escenario", "Cierre escenario"].map((name) => ({
+      ...emptyBlock(name),
+      durationSeconds: 600,
+    })),
+  });
+  expect(published.error).toBeNull();
+  await login(page);
+  await page.goto(`/en-vivo/${meeting.meetingId}`);
+  await page
+    .getByRole("button", {
+      name: "Iniciar reunión y primera actividad",
+      exact: true,
+    })
+    .click();
+  const focus = page.getByRole("region", { name: "Actividad en curso" });
+  await expect(
+    focus.getByRole("heading", { name: "Apertura escenario", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("status")).toContainText(
+    "Pantalla siempre encendida",
+  );
+  // Planned 18:00 in 2029: the real start is years early, shown in hours.
+  await expect(focus).toContainText(/Desvío de inicio: −\d+ h( \d+ min)?/);
+  await expect(focus).toContainText("Duración prevista: 10 min");
+  await expect(page.locator("body")).not.toContainText(/a\. ?m\.|p\. ?m\./);
+  const trigger = page.getByRole("button", {
+    name: "Vista escenario",
+    exact: true,
+  });
+  await trigger.click();
+  const stage = page.getByRole("dialog", { name: "Apertura escenario" });
+  await expect(stage).toBeVisible();
+  await expect(stage).toContainText("Ahora");
+  await expect(stage).toContainText(/Sigue\s*Cierre escenario · \d{2}:\d{2}/);
+  await expect(
+    stage.getByRole("button", { name: "Salir de vista escenario" }),
+  ).toBeFocused();
+  await stage
+    .getByRole("button", { name: "Finalizar y avanzar", exact: true })
+    .click();
+  await expect(
+    page.getByRole("dialog", { name: "Cierre escenario" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});

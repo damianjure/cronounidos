@@ -1,7 +1,9 @@
 import { it, expect } from "vitest";
 import {
+  deviationLabel,
   durationLabel,
   liveTiming,
+  minutesLabel,
   type LiveSnapshot,
   liveCommand,
 } from "@/lib/live/model";
@@ -78,4 +80,22 @@ it("transiciones exigen token y versión válida", () => {
   expect(
     liveCommand.safeParse({ version: -1, command: "rewind" }).success,
   ).toBe(false);
+});
+
+it("desvío de inicio legible para el operador, no un cronómetro", () => {
+  expect(deviationLabel(0)).toBe("a tiempo");
+  expect(deviationLabel(59)).toBe("a tiempo");
+  expect(deviationLabel(-59)).toBe("a tiempo");
+  expect(deviationLabel(180)).toBe("+3 min");
+  expect(deviationLabel(-150)).toBe("−3 min");
+  expect(deviationLabel(7680)).toBe("+2 h 8 min");
+  expect(deviationLabel(-460446)).toBe("−127 h 54 min");
+  expect(deviationLabel(7200)).toBe("+2 h");
+});
+it("duraciones previstas en minutos legibles", () => {
+  expect(minutesLabel(600)).toBe("10 min");
+  expect(minutesLabel(45)).toBe("45 s");
+  expect(minutesLabel(3900)).toBe("1 h 5 min");
+  expect(minutesLabel(3600)).toBe("1 h");
+  expect(minutesLabel(0)).toBe("0 min");
 });
