@@ -2,7 +2,7 @@
 
 Objetivo: que cada persona se entere de sus asignaciones dentro de la app y que planificación vea la disponibilidad antes de asignar.
 Rama: `codex/ui-audit-second-pass`; migraciones solo locales hasta autorización explícita para el Supabase compartido. Runner: Vitest + PGlite (SQL/RLS) + Playwright.
-Estado: **T1 hecho (solo Supabase local); T2–T5 pendientes.**
+Estado: **T1 y T2 hechos (solo Supabase local); T3–T5 pendientes.**
 
 ## Specs
 
@@ -45,7 +45,7 @@ Estado: **T1 hecho (solo Supabase local); T2–T5 pendientes.**
 | ID | Specs | Contenido | Riesgo |
 |----|-------|-----------|--------|
 | T1 | S1, S2 | Tabla + RLS + generación al publicar/cancelar + pruebas SQL/RLS — **hecho** `397d4d4` + endurecimiento; RED 8/8 → GREEN 8/8; unit+SQL 432/48; auth 51/1 omitido; `/crono` 8/8 | ítem 1 y 2 (persistencia, permisos) |
-| T2 | S1, S2 | Campana, buzón y confirmar desde el aviso | — |
+| T2 | S1, S2 | Campana, buzón y confirmar desde el aviso — **hecho**; RED 11/11 (`notifications`, `notice-action`) → GREEN; E2E auth `notices.spec.ts`; base 85, auth 53/1 omitido, `/crono` 8/8 | — |
 | T3 | S3, S4 | Tabla de disponibilidad + RLS + motivo obligatorio al asignar | ítem 1 y 2 |
 | T4 | S3, S4 | UI "Mi disponibilidad" e insignias en puestos/selector | — |
 | T5 | S5 | Recordatorio cron, avisos a planificación y cambio de horario | ítem 4 (cron/orden) |
@@ -58,3 +58,5 @@ Estado: **T1 hecho (solo Supabase local); T2–T5 pendientes.**
 - **L4 (T1):** Diseño final: estado privado `assignment_notice_state` (lo último que se le informó a cada usuario por asignación) en lugar de una clave de deduplicación; los avisos salen de la diferencia con el plan publicado, así reconciliar dos veces no duplica. Triggers de restricción diferidos al commit en `meetings` (status, revisión publicada), `assignments` y `block_assignment_links`: una publicación o reemplazo con estados intermedios produce solo avisos finales. Fecha/hora/título salen de la revisión publicada, nunca del borrador. Sin aviso: reuniones finalizadas, personas sin cuenta aprobada, y "te sacaron" a quien ya respondió No disponible. Límite conocido: si una cuenta se vincula a una persona después de publicar, no recibe avisos de asignaciones previas hasta el próximo cambio.
 - **L5 (T1):** migración `20261022090000` aplicada **solo al Supabase local** (`migration up --local`); verificado RLS activo, 3 triggers, sin SELECT anon, sin INSERT ni EXECUTE de funciones internas para `authenticated`. Limpieza E2E ampliada a las tablas nuevas. Supabase compartido sin tocar.
 - **L6 (verificación independiente de T1):** sin bloqueantes; privacidad, RLS, idempotencia, invariantes vs. `af79b21`, higiene `security definer` y pipeline de feedback en PASS. Advertencias corregidas en `20261022100000_assignment_notifications_hardening.sql`: (A1) suspender y reaprobar ya no genera "te sacaron"/"te asignaron" falsos; (A2) una conciliación por reunión y transacción (en PGlite, 80 asignaciones: de ~2,6 s a < 1,5 s exigido por test); (A3) lock por reunión verificado en Postgres local (misma reunión espera, otra reunión no). A4 (borrar reuniones) no aplica: ninguna ruta las borra. Pendiente aceptado: `read_at` admite cualquier valor (inocuo). Tests SQL 10/10, unit+SQL 434/48, auth 51/1 omitido, `/crono` 8/8.
+- **L7 (22/10/2026, propietario):** "Dale, seguí con T2: campana con contador, buzón de avisos y confirmar desde el aviso, con tests."
+- **L8 (T2):** Campana en la barra superior (lectura directa a Supabase bajo RLS, oculta sin sesión) con contador; `/avisos` lista los últimos 50; solo el aviso más reciente de una asignación pendiente ofrece Confirmar / No puedo, vía `respond_assignments` con la versión leída en el servidor (conflicto o asignación no vigente se informan, no se adivinan). "Marcar todo como leído"; la página sincroniza el contador de la campana por evento porque la ruta no cambia al responder. Más incluye Avisos. Fallo intermedio del E2E: el helper `psql` devolvía la etiqueta `INSERT 0 1`; corregido en el test.
