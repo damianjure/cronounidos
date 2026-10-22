@@ -1,18 +1,18 @@
 import Link from "next/link";
 import { appPath } from "@/lib/app-path";
-import { dateLabel } from "@/lib/date-label";
+import { dateLabel, timeLabel } from "@/lib/date-label";
 import { listFilters } from "@/lib/schedule-list";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { requireAccess } from "@/lib/auth";
 import { signOut } from "@/app/auth/actions";
-import { confirmationMeetingList } from "@/lib/confirmations/model";
+import { calendarAssignment } from "@/lib/calendar/ics";
 import { onboardingSteps } from "@/lib/onboarding";
 import { z } from "zod";
 export default async function Dashboard() {
   const access = await requireAccess();
   if (access.state !== "approved") return null;
-  const [notifications, edit, admin, upcoming, confirmations] =
+  const [notifications, edit, admin, upcoming, mine] =
     await Promise.all([
       access.client
         .from("personal_notifications")
@@ -33,16 +33,18 @@ export default async function Dashboard() {
         .order("date")
         .order("id")
         .limit(3),
-      access.client.rpc("confirmation_meetings", { p_org: access.orgId }),
+      // Only the caller's own published assignments, never the meetings an
+      // administrator can confirm for others.
+      access.client.rpc("my_assignment_calendar"),
     ]);
-  const toAnswer = confirmationMeetingList.safeParse(confirmations.data);
+  const own = z.array(calendarAssignment).safeParse(mine.data);
   if (
     notifications.error ||
     edit.error ||
     admin.error ||
     upcoming.error ||
-    confirmations.error ||
-    !toAnswer.success
+    mine.error ||
+    !own.success
   )
     throw new Error("No se pudo cargar tu inicio. Intentá nuevamente.");
   const count = notifications.count ?? 0;
@@ -68,7 +70,18 @@ export default async function Dashboard() {
     : null;
   const steps = counts?.success ? onboardingSteps(counts.data) : [];
   const setup = steps.some((step) => !step.done) ? steps : [];
-  const assignments = toAnswer.data
+  const zone = "America/Argentina/Buenos_Aires";
+  const assignments = [
+    ...new Map(own.data.map((row) => [row.meeting_id, row])).values(),
+  ]
+    .map((row) => ({
+      id: row.meeting_id,
+      title: row.title,
+      startsAt: row.starts_at,
+      date: new Date(row.starts_at).toLocaleDateString("en-CA", {
+        timeZone: zone,
+      }),
+    }))
     .filter((meeting) => meeting.date >= today)
     .slice(0, 3);
   return (
@@ -127,8 +140,9 @@ export default async function Dashboard() {
                 <div>
                   <strong>{meeting.title}</strong>
                   <p className="muted">
-                    <time dateTime={meeting.date}>
-                      {dateLabel(meeting.date)}
+                    <time dateTime={meeting.startsAt}>
+                      {dateLabel(meeting.date)} ·{" "}
+                      {timeLabel(meeting.startsAt, zone)}
                     </time>
                   </p>
                 </div>

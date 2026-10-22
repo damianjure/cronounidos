@@ -4,7 +4,7 @@ const m = vi.hoisted(() => ({
   access: vi.fn(),
   rpc: vi.fn(),
   upcoming: vi.fn(),
-  confirmations: vi.fn(),
+  mine: vi.fn(),
 }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/app/auth/actions", () => ({ signOut: vi.fn() }));
@@ -19,15 +19,15 @@ import Dashboard from "../src/app/(interno)/inicio/page";
 beforeEach(() => {
   vi.resetAllMocks();
   m.upcoming.mockResolvedValue({ data: [], error: null });
-  m.confirmations.mockResolvedValue({ data: [], error: null });
+  m.mine.mockResolvedValue({ data: [], error: null });
   m.access.mockResolvedValue({
     state: "approved",
     orgId: "org",
     user: { email: "qa@cronounidos.invalid" },
     client: {
       rpc: (name: string, args: unknown) =>
-        name === "confirmation_meetings"
-          ? m.confirmations(name, args)
+        name === "my_assignment_calendar"
+          ? m.mine(name, args)
           : m.rpc(name, args),
       from: (table: string) => {
         if (table === "personal_notifications")
@@ -96,50 +96,56 @@ it("sign-out and email live in the account section at the end, not the heading",
   expect(html.indexOf("Cerrar sesión")).toBeGreaterThan(account);
   expect(html.indexOf("qa@cronounidos.invalid")).toBeGreaterThan(account);
 });
-it("assignments to answer list upcoming meetings with a link to respond", async () => {
-  m.rpc.mockResolvedValue({ data: false, error: null });
-  m.confirmations.mockResolvedValue({
+const row = (meeting: string, title: string, startsAt: string, n = 1) => ({
+  assignment_id: `${meeting.slice(0, -1)}${n}`,
+  meeting_id: meeting,
+  title,
+  starts_at: startsAt,
+  ends_at: startsAt,
+  team: "Música",
+  role: null,
+  activity: null,
+  status: "pending",
+});
+it("assignments list only the caller's own meetings, once each, with a link to respond", async () => {
+  m.rpc.mockResolvedValue({ data: true, error: null });
+  m.mine.mockResolvedValue({
     data: [
-      {
-        id: "11111111-1111-4111-8111-111111111111",
-        title: "Encuentro pasado",
-        date: "2000-01-02",
-      },
-      {
-        id: "22222222-2222-4222-8222-222222222222",
-        title: "Encuentro A",
-        date: "2099-11-01",
-      },
-      {
-        id: "33333333-3333-4333-8333-333333333333",
-        title: "Encuentro B",
-        date: "2099-11-08",
-      },
-      {
-        id: "44444444-4444-4444-8444-444444444444",
-        title: "Encuentro C",
-        date: "2099-11-15",
-      },
-      {
-        id: "55555555-5555-4555-8555-555555555555",
-        title: "Encuentro D",
-        date: "2099-11-22",
-      },
+      row("22222222-2222-4222-8222-222222222222", "Encuentro A", "2099-11-01T13:30:00Z", 1),
+      row("22222222-2222-4222-8222-222222222222", "Encuentro A", "2099-11-01T13:30:00Z", 2),
+      row("33333333-3333-4333-8333-333333333333", "Encuentro B", "2099-11-08T13:30:00Z"),
+      row("44444444-4444-4444-8444-444444444444", "Encuentro C", "2099-11-15T13:30:00Z"),
+      row("55555555-5555-4555-8555-555555555555", "Encuentro D", "2099-11-22T13:30:00Z"),
     ],
     error: null,
   });
   const html = renderToStaticMarkup(await Dashboard());
-  expect(m.confirmations).toHaveBeenCalledWith("confirmation_meetings", {
-    p_org: "org",
-  });
+  // Never the meetings an administrator merely can confirm for others.
+  expect(m.rpc).not.toHaveBeenCalledWith("confirmation_meetings", expect.anything());
+  expect(m.mine).toHaveBeenCalledWith("my_assignment_calendar", undefined);
   expect(html).toContain("Tus asignaciones");
   expect(html).toContain(
     'href="/confirmaciones?meeting=22222222-2222-4222-8222-222222222222"',
   );
   expect(html).toContain("1 de noviembre de 2099");
-  expect(html).not.toContain("Encuentro pasado");
+  expect(html).toContain("10:30");
+  expect(html.match(/Encuentro A/g)).toHaveLength(2); // title + aria-label
   expect(html).not.toContain("Encuentro D");
   expect(html.match(/>Responder</g)).toHaveLength(3);
+});
+it("an administrator without own assignments sees none, even with meetings to manage", async () => {
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "confirmation_meetings"
+      ? {
+          data: [{ id: "22222222-2222-4222-8222-222222222222", title: "Ajena", date: "2099-11-01" }],
+          error: null,
+        }
+      : { data: true, error: null },
+  );
+  const html = renderToStaticMarkup(await Dashboard());
+  expect(html).not.toContain("Ajena");
+  expect(html).toContain("No tenés asignaciones para responder");
+  expect(html).not.toContain("Agregar mis asignaciones a mi calendario");
 });
 it("without assignments to answer it says so", async () => {
   m.rpc.mockResolvedValue({ data: false, error: null });
@@ -148,7 +154,7 @@ it("without assignments to answer it says so", async () => {
 });
 it("assignment lookup failure is not shown as an empty list", async () => {
   m.rpc.mockResolvedValue({ data: false, error: null });
-  m.confirmations.mockResolvedValue({ data: null, error: { message: "db" } });
+  m.mine.mockResolvedValue({ data: null, error: { message: "db" } });
   await expect(Dashboard()).rejects.toThrow("No se pudo cargar tu inicio");
 });
 it("administrators see first-use steps until the organization is set up", async () => {
