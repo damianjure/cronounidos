@@ -1,3 +1,4 @@
+import { z } from "zod";
 const isoDay = /^\d{4}-\d{2}-\d{2}$/;
 // Report period from the query, defaulting to the last 90 days.
 export function reportRange(
@@ -11,5 +12,65 @@ export function reportRange(
   return {
     from: query.desde && isoDay.test(query.desde) ? query.desde : ninety,
     to: query.hasta && isoDay.test(query.hasta) ? query.hasta : today,
+  };
+}
+// Rows returned by public.timing_report(): finished meetings, frozen plan.
+export const timingReport = z.array(
+  z.object({
+    meetingId: z.uuid(),
+    title: z.string(),
+    date: z.string(),
+    plannedStart: z.string(),
+    startedAt: z.string(),
+    closedAt: z.string(),
+    plannedSeconds: z.number(),
+    actualSeconds: z.number(),
+    blocks: z.array(
+      z.object({
+        name: z.string(),
+        plannedStart: z.string(),
+        plannedSeconds: z.number(),
+        actualStart: z.string().nullable(),
+        actualSeconds: z.number().nullable(),
+      }),
+    ),
+  }),
+);
+export type TimingMeeting = z.infer<typeof timingReport>[number];
+const minutes = (seconds: number) => Math.round(seconds / 60);
+const minutesBetween = (from: string, to: string) =>
+  Math.round((Date.parse(to) - Date.parse(from)) / 60000);
+// An activity is on time if it lasted at most one minute more than planned.
+export const ON_TIME_GRACE_SECONDS = 60;
+export function timingRows(meeting: TimingMeeting) {
+  const rows = meeting.blocks.map((b) => {
+    const executed = b.actualStart !== null && b.actualSeconds !== null;
+    return {
+      name: b.name,
+      plannedStart: b.plannedStart,
+      actualStart: b.actualStart,
+      startDiff: b.actualStart ? minutesBetween(b.plannedStart, b.actualStart) : null,
+      plannedMinutes: minutes(b.plannedSeconds),
+      actualMinutes: b.actualSeconds === null ? null : minutes(b.actualSeconds),
+      durationDiff:
+        b.actualSeconds === null
+          ? null
+          : minutes(b.actualSeconds - b.plannedSeconds),
+      onTime:
+        executed && b.actualSeconds! <= b.plannedSeconds + ON_TIME_GRACE_SECONDS,
+      executed,
+    };
+  });
+  return {
+    rows,
+    summary: {
+      executed: rows.filter((r) => r.executed).length,
+      total: rows.length,
+      onTime: rows.filter((r) => r.onTime).length,
+      startDiff: minutesBetween(meeting.plannedStart, meeting.startedAt),
+      plannedMinutes: minutes(meeting.plannedSeconds),
+      actualMinutes: minutes(meeting.actualSeconds),
+      totalDiff: minutes(meeting.actualSeconds - meeting.plannedSeconds),
+    },
   };
 }

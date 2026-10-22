@@ -1,11 +1,15 @@
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
-import { dateLabel } from "@/lib/date-label";
-import { reportRange } from "@/lib/reports";
+import { dateLabel, timeLabel } from "@/lib/date-label";
+import { reportRange, timingReport, timingRows } from "@/lib/reports";
 type Report = {
   teams: { team: string; required: number; confirmed: number }[];
   people: { person: string; assignments: number; declined: number }[];
 };
+const zone = "America/Argentina/Buenos_Aires";
+// Signed whole minutes, with a true minus sign: "+2 min", "−4 min".
+const signed = (value: number | null) =>
+  value === null ? "—" : `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value)} min`;
 const percent = (part: number, total: number) =>
   total ? `${Math.round((part / total) * 100)}%` : "—";
 export default async function Reports({
@@ -29,6 +33,15 @@ export default async function Reports({
     p_to: to,
   });
   const report = data as Report | null;
+  const timing = timingReport.safeParse(
+    (
+      await access.client.rpc("timing_report", {
+        p_org: access.orgId,
+        p_from: from,
+        p_to: to,
+      })
+    ).data,
+  );
   return (
     <>
       <div className="page-heading">
@@ -113,6 +126,73 @@ export default async function Reports({
           </section>
         </>
       )}
+      <section className="panel report-table" style={{ marginTop: 20 }}>
+        <h2>Puntualidad</h2>
+        <p className="muted">
+          Reuniones cerradas desde el modo en vivo: horario previsto contra el
+          real. Una actividad está a tiempo si duró hasta 1 minuto más de lo
+          previsto.
+        </p>
+        {!timing.success ? (
+          <p className="notice error" role="alert">
+            No se pudo calcular la puntualidad del período.
+          </p>
+        ) : !timing.data.length ? (
+          <p className="muted">
+            No hay reuniones cerradas desde el modo en vivo en el período.
+          </p>
+        ) : (
+          timing.data.map((meeting) => {
+            const { rows, summary } = timingRows(meeting);
+            return (
+              <details key={meeting.meetingId}>
+                <summary>
+                  <strong>{meeting.title}</strong> · {dateLabel(meeting.date)}{" "}
+                  — {summary.onTime} de {summary.total} actividades a tiempo ·
+                  Empezó {signed(summary.startDiff)} · Duró{" "}
+                  {summary.actualMinutes} min de {summary.plannedMinutes} (
+                  {signed(summary.totalDiff)})
+                </summary>
+                <table>
+                  <caption>Actividades de {meeting.title}</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Actividad</th>
+                      <th scope="col">Inicio previsto</th>
+                      <th scope="col">Inicio real</th>
+                      <th scope="col">Diferencia de inicio</th>
+                      <th scope="col">Duración prevista</th>
+                      <th scope="col">Duración real</th>
+                      <th scope="col">Diferencia de duración</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((row, i) => (
+                      <tr key={i}>
+                        <td>{row.name}</td>
+                        <td>{timeLabel(row.plannedStart, zone)}</td>
+                        <td>
+                          {row.actualStart
+                            ? timeLabel(row.actualStart, zone)
+                            : "No ejecutada"}
+                        </td>
+                        <td>{signed(row.startDiff)}</td>
+                        <td>{row.plannedMinutes} min</td>
+                        <td>
+                          {row.actualMinutes === null
+                            ? "—"
+                            : `${row.actualMinutes} min`}
+                        </td>
+                        <td>{signed(row.durationDiff)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </details>
+            );
+          })
+        )}
+      </section>
     </>
   );
 }

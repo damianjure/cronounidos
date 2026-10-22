@@ -18,7 +18,9 @@ beforeEach(() => {
   m.rpc.mockImplementation(async (name: string) =>
     name === "has_permission"
       ? { data: true, error: null }
-      : {
+      : name === "timing_report"
+        ? { data: [], error: null }
+        : {
           data: {
             teams: [{ team: "Media", required: 4, confirmed: 3 }],
             people: [{ person: "Ana Ficticia", assignments: 5, declined: 1 }],
@@ -66,4 +68,59 @@ it("defaults to the last 90 days and ignores malformed dates", async () => {
     from: "2029-01-01",
     to: "2029-02-01",
   });
+});
+
+const at = (minute: number) =>
+  new Date(Date.parse("2029-02-03T13:00:00Z") + minute * 60000).toISOString();
+it("shows planned against real times per finished meeting, in minutes", async () => {
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "has_permission"
+      ? { data: true, error: null }
+      : name === "timing_report"
+        ? {
+            data: [
+              {
+                meetingId: "96000000-0000-4000-8000-000000000300",
+                title: "Celebración",
+                date: "2029-02-03",
+                plannedStart: at(0),
+                startedAt: at(2),
+                closedAt: at(30),
+                plannedSeconds: 1800,
+                actualSeconds: 1680,
+                blocks: [
+                  { name: "Bienvenida", plannedStart: at(0), plannedSeconds: 600, actualStart: at(2), actualSeconds: 720 },
+                  { name: "Mensaje", plannedStart: at(10), plannedSeconds: 1200, actualStart: at(14), actualSeconds: 960 },
+                ],
+              },
+            ],
+            error: null,
+          }
+        : { data: { teams: [], people: [] }, error: null },
+  );
+  const html = renderToStaticMarkup(
+    await Reports({ searchParams: Promise.resolve({}) }),
+  );
+  expect(m.rpc).toHaveBeenCalledWith("timing_report", expect.objectContaining({ p_org: "org" }));
+  expect(html).toContain("Puntualidad");
+  expect(html).toContain("1 de 2 actividades a tiempo");
+  expect(html).toContain("Empezó +2 min");
+  expect(html).toContain("Duró 28 min de 30 (−2 min)");
+  expect(html).toContain(
+    "<td>Bienvenida</td><td>10:00</td><td>10:02</td><td>+2 min</td><td>10 min</td><td>12 min</td><td>+2 min</td>",
+  );
+});
+it("a timing report failure does not hide the rest of the reports", async () => {
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "has_permission"
+      ? { data: true, error: null }
+      : name === "timing_report"
+        ? { data: null, error: { message: "db" } }
+        : { data: { teams: [], people: [] }, error: null },
+  );
+  const html = renderToStaticMarkup(
+    await Reports({ searchParams: Promise.resolve({}) }),
+  );
+  expect(html).toContain("<caption>Cobertura por equipo</caption>");
+  expect(html).toContain("No se pudo calcular la puntualidad");
 });
