@@ -5,33 +5,48 @@ import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { requireAccess } from "@/lib/auth";
 import { signOut } from "@/app/auth/actions";
+import { confirmationMeetingList } from "@/lib/confirmations/model";
 export default async function Dashboard() {
   const access = await requireAccess();
   if (access.state !== "approved") return null;
-  const [notifications, edit, admin, upcoming] = await Promise.all([
-    access.client
-      .from("personal_notifications")
-      .select("id", { count: "exact", head: true })
-      .is("read_at", null),
-    access.client.rpc("can_edit_meetings", { p_org: access.orgId }),
-    access.client.rpc("has_permission", {
-      p_org: access.orgId,
-      p_permission: "administer",
-      p_team: null,
-    }),
-    access.client
-      .from("meeting_list")
-      .select("id,title,date,status")
-      .eq("org_id", access.orgId)
-      .gte("date", listFilters({}).today)
-      .in("status", ["draft", "published"])
-      .order("date")
-      .order("id")
-      .limit(3),
-  ]);
-  if (notifications.error || edit.error || admin.error || upcoming.error)
+  const [notifications, edit, admin, upcoming, confirmations] =
+    await Promise.all([
+      access.client
+        .from("personal_notifications")
+        .select("id", { count: "exact", head: true })
+        .is("read_at", null),
+      access.client.rpc("can_edit_meetings", { p_org: access.orgId }),
+      access.client.rpc("has_permission", {
+        p_org: access.orgId,
+        p_permission: "administer",
+        p_team: null,
+      }),
+      access.client
+        .from("meeting_list")
+        .select("id,title,date,status")
+        .eq("org_id", access.orgId)
+        .gte("date", listFilters({}).today)
+        .in("status", ["draft", "published"])
+        .order("date")
+        .order("id")
+        .limit(3),
+      access.client.rpc("confirmation_meetings", { p_org: access.orgId }),
+    ]);
+  const toAnswer = confirmationMeetingList.safeParse(confirmations.data);
+  if (
+    notifications.error ||
+    edit.error ||
+    admin.error ||
+    upcoming.error ||
+    confirmations.error ||
+    !toAnswer.success
+  )
     throw new Error("No se pudo cargar tu inicio. Intentá nuevamente.");
   const count = notifications.count ?? 0;
+  const today = listFilters({}).today;
+  const assignments = toAnswer.data
+    .filter((meeting) => meeting.date >= today)
+    .slice(0, 3);
   return (
     <>
       <div className="page-heading">
@@ -41,9 +56,6 @@ export default async function Dashboard() {
             El cronograma y tus equipos, en un mismo lugar.
           </p>
         </div>
-        <form action={signOut}>
-          <SubmitButton variant="outline">Cerrar sesión</SubmitButton>
-        </form>
       </div>
       {count > 0 && (
         <p className="notice" role="status">
@@ -53,6 +65,37 @@ export default async function Dashboard() {
           </Link>
         </p>
       )}
+      <section className="panel" aria-labelledby="assignments-title">
+        <h2 id="assignments-title">Tus asignaciones</h2>
+        {assignments.length ? (
+          <ul className="member-list">
+            {assignments.map((meeting) => (
+              <li key={meeting.id} className="home-assignment">
+                <div>
+                  <strong>{meeting.title}</strong>
+                  <p className="muted">
+                    <time dateTime={meeting.date}>
+                      {dateLabel(meeting.date)}
+                    </time>
+                  </p>
+                </div>
+                <Button asChild variant="outline">
+                  <Link
+                    href={`/confirmaciones?meeting=${meeting.id}`}
+                    aria-label={`Responder asignaciones de ${meeting.title}`}
+                  >
+                    Responder
+                  </Link>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="muted">
+            No tenés asignaciones para responder en los próximos encuentros.
+          </p>
+        )}
+      </section>
       <section className="panel" aria-labelledby="upcoming-title">
         <h2 id="upcoming-title">Próximos encuentros</h2>
         {upcoming.data?.length ? (
@@ -89,7 +132,6 @@ export default async function Dashboard() {
             </Link>
           </Button>
         </p>
-        <p className="footer-note">{access.user.email}</p>
         <div className="auth-links">
           {edit.data && <Link href="/cronograma">Ver cronograma</Link>}
           <Link href="/personas">Personas y equipos</Link>
@@ -99,6 +141,13 @@ export default async function Dashboard() {
             <Link href="/administracion">Administrar accesos</Link>
           )}
         </div>
+      </section>
+      <section className="panel" aria-labelledby="account-title">
+        <h2 id="account-title">Tu cuenta</h2>
+        <p className="muted">{access.user.email}</p>
+        <form action={signOut}>
+          <SubmitButton variant="outline">Cerrar sesión</SubmitButton>
+        </form>
       </section>
     </>
   );
