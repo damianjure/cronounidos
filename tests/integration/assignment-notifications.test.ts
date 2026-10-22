@@ -253,3 +253,23 @@ insert into public.assignments(org_id,meeting_id,block_id,person_id,team_id) sel
     ).rows[0].n,
   ).toBe(80);
 });
+it("the rollout baseline marks visible assignments as told without creating notices", async () => {
+  const before = (
+    await db.query<{ n: number }>(
+      "select count(*)::int n from public.assignment_notifications",
+    )
+  ).rows[0].n;
+  await db.exec(
+    readFileSync(
+      "supabase/migrations/20261022190000_assignment_notice_baseline.sql",
+      "utf8",
+    ),
+  );
+  expect(
+    (
+      await db.query<{ n: number }>(
+        "select count(*)::int n from public.assignment_notifications",
+      )
+    ).rows[0].n,
+  ).toBe(before);
+});
