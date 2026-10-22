@@ -2,7 +2,7 @@
 
 Objetivo: que cada persona se entere de sus asignaciones dentro de la app y que planificación vea la disponibilidad antes de asignar.
 Rama: `codex/ui-audit-second-pass`; migraciones solo locales hasta autorización explícita para el Supabase compartido. Runner: Vitest + PGlite (SQL/RLS) + Playwright.
-Estado: **T1 y T2 hechos (solo Supabase local); T3–T5 pendientes.**
+Estado: **T1–T5 hechos; activados en el Supabase compartido y Preview el 22/10/2026 (A1 de la Ola 3).**
 
 ## Specs
 
@@ -46,9 +46,9 @@ Estado: **T1 y T2 hechos (solo Supabase local); T3–T5 pendientes.**
 |----|-------|-----------|--------|
 | T1 | S1, S2 | Tabla + RLS + generación al publicar/cancelar + pruebas SQL/RLS — **hecho** `397d4d4` + endurecimiento; RED 8/8 → GREEN 8/8; unit+SQL 432/48; auth 51/1 omitido; `/crono` 8/8 | ítem 1 y 2 (persistencia, permisos) |
 | T2 | S1, S2 | Campana, buzón y confirmar desde el aviso — **hecho**; RED 11/11 (`notifications`, `notice-action`) → GREEN; E2E auth `notices.spec.ts`; base 85, auth 53/1 omitido, `/crono` 8/8 | — |
-| T3 | S3, S4 | Tabla de disponibilidad + RLS + motivo obligatorio al asignar | ítem 1 y 2 |
-| T4 | S3, S4 | UI "Mi disponibilidad" e insignias en puestos/selector | — |
-| T5 | S5 | Recordatorio cron, avisos a planificación y cambio de horario | ítem 4 (cron/orden) |
+| T3 | S3, S4 | Tabla de disponibilidad + RLS + motivo obligatorio al asignar — **hecho** `3e3bf08`; SQL RED 7/7 → GREEN | ítem 1 y 2 |
+| T4 | S3, S4 | UI "Mi disponibilidad" e insignias en puestos/selector — **hecho** `ee0237f`; unit RED 11 → GREEN; E2E auth `availability.spec.ts` | — |
+| T5 | S5 | Recordatorio cron, avisos a planificación y cambio de horario — **hecho** `f24d6cc`/`ee0237f`; SQL RED 4/5 → GREEN 5/5; cron registrado en local | ítem 4 (cron/orden) |
 
 ## Log
 
@@ -60,3 +60,4 @@ Estado: **T1 y T2 hechos (solo Supabase local); T3–T5 pendientes.**
 - **L6 (verificación independiente de T1):** sin bloqueantes; privacidad, RLS, idempotencia, invariantes vs. `af79b21`, higiene `security definer` y pipeline de feedback en PASS. Advertencias corregidas en `20261022100000_assignment_notifications_hardening.sql`: (A1) suspender y reaprobar ya no genera "te sacaron"/"te asignaron" falsos; (A2) una conciliación por reunión y transacción (en PGlite, 80 asignaciones: de ~2,6 s a < 1,5 s exigido por test); (A3) lock por reunión verificado en Postgres local (misma reunión espera, otra reunión no). A4 (borrar reuniones) no aplica: ninguna ruta las borra. Pendiente aceptado: `read_at` admite cualquier valor (inocuo). Tests SQL 10/10, unit+SQL 434/48, auth 51/1 omitido, `/crono` 8/8.
 - **L7 (22/10/2026, propietario):** "Dale, seguí con T2: campana con contador, buzón de avisos y confirmar desde el aviso, con tests."
 - **L8 (T2):** Campana en la barra superior (lectura directa a Supabase bajo RLS, oculta sin sesión) con contador; `/avisos` lista los últimos 50; solo el aviso más reciente de una asignación pendiente ofrece Confirmar / No puedo, vía `respond_assignments` con la versión leída en el servidor (conflicto o asignación no vigente se informan, no se adivinan). "Marcar todo como leído"; la página sincroniza el contador de la campana por evento porque la ruta no cambia al responder. Más incluye Avisos. Fallo intermedio del E2E: el helper `psql` devolvía la etiqueta `INSERT 0 1`; corregido en el test.
+- **L9 (22/10/2026):** T3: la guarda exige motivo solo cuando la persona entra por primera vez a la reunión en un día marcado; re-guardados del editor no se bloquean. T4: el editor pide el motivo en un diálogo antes de agregar (los mensajes de error de server actions se ocultan en producción); Puestos y equipo usan un campo de motivo. T5: recordatorio diario 09:00 ART por `pg_cron`, avisos a planificación por "No disponible" y por días marcados con asignación vigente; el cambio de horario ya lo cubría T1. Corrección propia: había afirmado que `aria-describedby` estaba en 4 archivos; el hook `useFormFeedback` ya lo aplica en 7 formularios cliente.

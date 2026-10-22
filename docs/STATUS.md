@@ -1,5 +1,15 @@
 # Estado actual — Crono US
 
+## Olas 2 y 3 — 22/10/2026, Supabase compartido + Preview
+
+**Ola 2 completa** (avisos de asignación, campana y buzón, disponibilidad con motivo obligatorio, recordatorio diario y avisos a planificación) y **Ola 3 completa** (tokens y tipografía Nunito Sans autoalojada, calendario con leyenda visible, `Field`, imprimir/PDF, `.ics` con mis asignaciones, canciones con tonalidad/BPM/letra/última vez, reuniones en serie, intercambio de turnos, reportes de administración y primeros pasos). Logbooks: [Ola 2](../odd/tasks/ola-2-avisos-disponibilidad.md) · [Ola 3](../odd/tasks/ola-3.md).
+
+Verificación local: unit+SQL **526/70**, integración **175**, lint (1 warning preexistente) y tipos; E2E base **87**/15 no aplicables, autenticada **59**/1 omitido, `/crono` **8/8**. Verificación independiente: bloqueantes B1/B2 y advertencia A4 corregidos (`73c912e`) y recheck FIXED.
+
+**Activación autorizada (S6 de Ola 3):** las **13 migraciones** `20261022090000`…`20261022190000` aplicadas al Supabase compartido `ivmhgizuofxdvvvzdxnl` en 11 transacciones. Cada archivo se ejecutó con verificación md5 del cuerpo exacto y de la huella de cada función contra la base local probada; cualquier diferencia revertía la transacción. Avisos + línea base en una sola transacción: **0 avisos creados** al activar. Job `crono-unidos-assignment-reminders` (`0 12 * * *`) presente; RLS activo en las 5 tablas nuevas; advisors sin hallazgos nuevos de exposición (`anon` solo conserva `public_agenda`). Preview **Ready** `dpl_53BBozrxZ9Bh2n2dyACUQkZihHe7` (target preview, `gru1`) desplegada por CLI desde `5bbedb2` sin push; alias estable de rama actualizado. La protección SSO de Vercel impidió el smoke anónimo (302 a `vercel.com/sso-api`): **QA remota con sesión pendiente**.
+
+Riesgos de convivencia con Production (misma base): la UI de Production no muestra avisos, disponibilidad ni intercambios; si alguien marca días no disponibles, Production recibe el error «Person unavailable» sin diálogo de motivo. Production sin cambios; nada pusheado (52 commits locales en `codex/ui-audit-second-pass`).
+
 ## Ola 2 · T1 avisos de asignación — 22/10/2026, solo local
 
 Modelo acordado con el propietario (canal solo en la app, motivo obligatorio al asignar a alguien no disponible, disponibilidad cargada por la persona y sus responsables, recordatorio/aviso a planificación/cambio de horario): [logbook](../odd/tasks/ola-2-avisos-disponibilidad.md). T1 implementado: tabla `assignment_notifications` con RLS de filas propias (solo `read_at` editable), estado privado y conciliación al commit al publicar, reemplazar, cambiar horario o cancelar; feedback intacto. **Migración `20261022090000` aplicada solo al Supabase local.** Pruebas: SQL/RLS 8/8 (RED previo 8/8), unit+SQL **432/48**, E2E autenticada **51**/1 omitido, `/crono` 8/8. **T2 (22/10):** campana con contador, buzón `/avisos` y Confirmar / No puedo desde el aviso; unit+SQL **445/50**, E2E base 85, autenticada **53**/1 omitido, `/crono` 8/8. Sin activación en el Supabase compartido, que requiere autorización explícita.
