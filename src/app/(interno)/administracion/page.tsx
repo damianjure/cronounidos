@@ -1,8 +1,11 @@
+import {
+  ProvisionAccountForm,
+  DirectoryRequestControls,
+} from "@/components/directory/access-forms";
 import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
 import {
   approveMember,
-  provisionUser,
   linkPerson,
   suspendMember,
   grantPermission,
@@ -27,6 +30,18 @@ export default async function Admin({
         <p>Tu cuenta no tiene permiso para administrar accesos.</p>
       </section>
     );
+  const requestsResult = await a.client
+    .from("directory_access_requests")
+    .select(
+      "id,person_id,email,requested_role,team_id,status,user_id,people(first_name,last_name)",
+    )
+    .eq("org_id", a.orgId)
+    .order("id");
+  if (requestsResult.error)
+    throw new Error(
+      "No se pudieron consultar las solicitudes de acceso del directorio.",
+    );
+  const accessRequests = requestsResult.data ?? [];
   const { data, error } = await a.client
     .from("memberships")
     .select("id,user_id,status,profiles(display_name,email)")
@@ -90,49 +105,56 @@ export default async function Admin({
             anteriores. Revisá los permisos efectivos si cambiás un perfil.
           </p>
           <ul className="member-list">
-            {data?.map((m) => (
-              <li key={m.id}>
-                <strong>
-                  {(m.profiles as unknown as { display_name: string } | null)
-                    ?.display_name || m.user_id}
-                </strong>
-                <p className="muted">
-                  {(m.profiles as unknown as { email: string | null })?.email ||
-                    "Correo no disponible"}
-                </p>
-                <p className="footer-note">Cuenta: {m.user_id}</p>
-                <form action={approveMember}>
-                  <input type="hidden" name="orgId" value={a.orgId} />
-                  <input type="hidden" name="userId" value={m.user_id} />
-                  <label>
-                    Permiso inicial{" "}
-                    <select name="role" aria-label="Permiso inicial">
-                      <option value="member">Integrante</option>
-                      <option value="leader">Responsable de equipo</option>
-                      <option value="editor">
-                        Editor de cronogramas y contenidos
-                      </option>
-                      <option value="planner">Planificador</option>
-                      <option value="admin">Administrador</option>
-                    </select>
-                  </label>
-                  <label>
-                    Equipo{" "}
-                    <select name="teamId" aria-label="Equipo">
-                      <option value="">
-                        Sin equipo (integrante, editor, planificador o admin)
-                      </option>
-                      {teams?.map((t) => (
-                        <option key={t.id} value={t.id}>
-                          {t.name}
+            {data
+              ?.filter(
+                (m) =>
+                  !accessRequests.some(
+                    (r) => r.user_id === m.user_id && r.status !== "approved",
+                  ),
+              )
+              .map((m) => (
+                <li key={m.id}>
+                  <strong>
+                    {(m.profiles as unknown as { display_name: string } | null)
+                      ?.display_name || m.user_id}
+                  </strong>
+                  <p className="muted">
+                    {(m.profiles as unknown as { email: string | null })
+                      ?.email || "Correo no disponible"}
+                  </p>
+                  <p className="footer-note">Cuenta: {m.user_id}</p>
+                  <form action={approveMember}>
+                    <input type="hidden" name="orgId" value={a.orgId} />
+                    <input type="hidden" name="userId" value={m.user_id} />
+                    <label>
+                      Permiso inicial{" "}
+                      <select name="role" aria-label="Permiso inicial">
+                        <option value="member">Integrante</option>
+                        <option value="leader">Responsable de equipo</option>
+                        <option value="editor">
+                          Editor de cronogramas y contenidos
                         </option>
-                      ))}
-                    </select>
-                  </label>
-                  <SubmitButton>Aprobar acceso</SubmitButton>
-                </form>
-              </li>
-            ))}
+                        <option value="planner">Planificador</option>
+                        <option value="admin">Administrador</option>
+                      </select>
+                    </label>
+                    <label>
+                      Equipo{" "}
+                      <select name="teamId" aria-label="Equipo">
+                        <option value="">
+                          Sin equipo (integrante, editor, planificador o admin)
+                        </option>
+                        {teams?.map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <SubmitButton>Aprobar acceso</SubmitButton>
+                  </form>
+                </li>
+              ))}
           </ul>
           {!data?.length && (
             <p className="muted">No hay solicitudes pendientes.</p>
@@ -143,42 +165,66 @@ export default async function Admin({
           <p className="muted">
             La cuenta queda pendiente hasta que la apruebes.
           </p>
-          <form action={provisionUser}>
-            <input type="hidden" name="orgId" value={a.orgId} />
-            <label className="field">
-              Nombre visible
-              <input
-                name="displayName"
-                required
-                minLength={2}
-                maxLength={100}
-              />
-            </label>
-            <label className="field">
-              Correo
-              <input type="email" name="email" required />
-            </label>
-            <label className="field">
-              Método
-              <select name="mode">
-                <option value="invite">Invitar por correo</option>
-                <option value="create">Crear con contraseña temporal</option>
-              </select>
-            </label>
-            <label className="field">
-              Contraseña (solo para alta directa)
-              <input
-                type="password"
-                name="password"
-                minLength={10}
-                maxLength={128}
-                autoComplete="new-password"
-              />
-            </label>
-            <SubmitButton>Crear acceso pendiente</SubmitButton>
-          </form>
+          <ProvisionAccountForm />
         </section>
       </div>
+      <section
+        className="panel"
+        aria-label="Accesos solicitados desde Personas"
+        style={{ marginTop: 24 }}
+      >
+        <h2>Accesos solicitados desde Personas</h2>
+        <p className="muted">
+          El perfil elegido se conserva sin aprobarlo. Revisá persona,
+          destinatario y alcance antes de enviar o aprobar.
+        </p>
+        <ul className="member-list">
+          {accessRequests.map((request) => {
+            const person = Array.isArray(request.people)
+              ? request.people[0]
+              : request.people;
+            const roleNames: Record<string, string> = {
+              member: "Integrante",
+              leader: "Responsable de equipo",
+              editor: "Editor",
+              planner: "Planificador",
+              admin: "Administrador",
+            };
+            const summary = `${person?.first_name ?? "Persona"} ${person?.last_name ?? ""} · ${roleNames[request.requested_role] ?? request.requested_role}${request.team_id ? ` · ${teams?.find((t) => t.id === request.team_id)?.name ?? "Equipo"}` : ""}`;
+            return (
+              <li key={request.id}>
+                <h3>{summary}</h3>
+                <p className="muted">
+                  {
+                    (
+                      {
+                        draft: "Sin invitación",
+                        sending: "Envío en curso",
+                        pending: "Pendiente de aprobación",
+                        needs_review: "Requiere revisión",
+                        approved: "Aprobado",
+                      } as Record<string, string>
+                    )[request.status]
+                  }
+                </p>
+                <DirectoryRequestControls
+                  key={`${request.id}:${request.status}`}
+                  id={request.id}
+                  email={request.email}
+                  status={request.status}
+                  userKnown={Boolean(request.user_id)}
+                  summary={summary}
+                />
+              </li>
+            );
+          })}
+        </ul>
+        {!accessRequests.length && (
+          <p className="muted">
+            No hay accesos solicitados desde el directorio.
+          </p>
+        )}
+      </section>
       <section className="panel" style={{ marginTop: 24 }}>
         <h2>Cuentas y permisos granulares</h2>
         <p className="muted">
