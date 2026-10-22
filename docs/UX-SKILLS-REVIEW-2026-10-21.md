@@ -120,3 +120,7 @@ No se verificó ningún **P0**. Cuatro **P1** de flujo/contrato para completar l
 ## Seguimiento de implementación — 21/10/2026
 
 Propietario aprobó avanzar tras ver los wireframes. T1 y T2 locales verificados; no modifica la evidencia histórica de auditoría. Alta unificada/invitación/layout no están terminados. [Editor](EDITOR-CONTACTOS-2026-10-21.md), [funciones y cierre de pruebas](FUNCIONES-EQUIPO-2026-10-21.md), [estado vigente](STATUS.md).
+
+## Cierre de implementación T3–T8 — 21/10/2026
+
+T3/T4/T5 conectados localmente; T6/T8 implementados; T7 elimina llamadas redundantes bajo permisos globales comprobados, sin afirmar latencia no medida. Funciones T2 conectadas. Búsqueda de canciones, feedback recuperable e Inicio operativo añadidos. La evidencia final y activación no se infieren de la auditoría histórica: [cierre](CIERRE-UX-2026-10-21.md) y STATUS.

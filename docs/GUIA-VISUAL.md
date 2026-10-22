@@ -193,3 +193,9 @@ Sin cambiar paleta, fuentes ni navegación: desktop usa Gestionar → Editar con
 Dirección de alta unificada aprobada. T1 Editor/contactos separado y T2 funciones habituales normalizadas implementados **solo localmente**; [contrato Editor](EDITOR-CONTACTOS-2026-10-21.md), [funciones y pruebas](FUNCIONES-EQUIPO-2026-10-21.md). Editor puede elegir responsables existentes dentro del cronograma, no administrar directorio/contactos/cuentas/permisos; los grants anteriores no se revocan al aprobar otro preset. Planificador conserva contactos vía `manage_contacts`; responsable mantiene lectura de su equipo.
 
 Alta unificada, selector múltiple, invitación recuperable y resto de mejoras visuales aún pendientes; no hay nueva UI de funciones ni cambio de tokens. Ver `STATUS.md` para el cierre local 385 tests/41 suites y 127 E2E aplicables. Tres migraciones locales, ninguna compartida/remota; Production intacta y aceptación física PWA/piloto pendiente.
+
+## Alta y recuperación — implementación 21/10/2026
+
+Ficha completa al tocar Agregar persona, agrupada en Datos y contacto / Equipos y funciones / Acceso solicitado. Funciones múltiples por equipo no equivalen a permisos. Guardar persona es la acción primaria sin correos; Guardar e invitar… abre revisión y mueve el foco a confirmación. Cancelar conserva los campos y recupera foco. Error inline vinculado; éxito impide reenviar el alta y ofrece ver persona/recuperar acceso.
+
+Calendar desktop ancho: mes + agenda lateral; móvil apilado. Acciones de reunión separadas, fechas en español. Canciones: búsqueda del catálogo completo antes de paginar. Feedback: borrador solo en memoria durante esta página, nunca en almacenamiento persistente. Consultar [contrato y evidencia](CIERRE-UX-2026-10-21.md).

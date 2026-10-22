@@ -119,3 +119,7 @@ La anotación posterior es exclusivamente documental y usa `[skip ci]` para no r
 ## Checkpoint posterior de Preview — 20/10/2026
 
 Contactos autorizados: migración `20261020195416_directory_contacts` aplicada al Supabase compartido y Preview `dpl_6RkSCAnEjvFijS5rDrC9nctU58gc` Ready, fuente `0bcb024`. No se promovió la app a Production ni se hizo push. Inspección actual de `unidos.digital`: Production Ready `dpl_CcLfapyb9bpE5e9nZYnmmGRLFH5a`, creado el 19/10; los IDs previos de este registro son checkpoints históricos, no el puntero actual. [Detalle](CONTACTOS-DIRECTORIO.md).
+
+## Preparación UX — 21/10/2026
+
+Seis migraciones posteriores a contactos y nueva UI requieren rollout coordinado: [orden y alcance](CIERRE-UX-2026-10-21.md). Probar Preview antes de promover. Base compartida implica que una migración aditiva afecta también el esquema de Production; no confundir deploy de Preview con aislamiento de DB. No retirar columnas/roles anteriores ni revocar permisos legítimos silenciosamente. Aceptación física y Google Production permanecen gates independientes.

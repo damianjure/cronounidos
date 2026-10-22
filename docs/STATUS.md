@@ -1,5 +1,15 @@
 # Estado actual — Crono US
 
+## Rollout autorizado de alta unificada — 21/10/2026, en verificación
+
+T3–T8 y complementos implementados y guardados en commits hasta `8818b64`. **409 tests/47 suites + lint/tipos/build aprobados**. Base Chrome: 74 E2E aprobadas/10 no aplicables. Regresión autenticada final en curso; feedback desktop/móvil ya pasó tras ajustar el texto esperado. [Contrato y límites](CIERRE-UX-2026-10-21.md).
+
+Seis migraciones aplicadas al Supabase compartido `ivmhgizuofxdvvvzdxnl` con autorización explícita, sin semillas/roles/Vault ni correos reales. RLS activo y anon sin SELECT en las cuatro tablas privadas del directorio verificadas; seis RPC nuevas públicas invoker y sin EXECUTE anon. Preview pendiente de despliegue/verificación; Production app no se promueve.
+
+## Cierre de pendientes solicitado — 21/10/2026, en curso
+
+Propietario solicita terminar T3–T8 y resto de pendientes implementables. Alta unificada e invitaciones recuperables en desarrollo local; contrato SQL y formularios conectándose, sin declarar entrega hasta completar regresiones. Sin cambios remotos/Production. Validación física PWA/piloto permanece humana.
+
 ## Cierre local de T1/T2 y regresión — 21/10/2026
 
 **385 tests/41 suites + lint/tipos/build; 127 E2E aplicables** (45 auth, 74 base, 8 `/crono`), 11 no aplicables, sin retries. Caso Editor fortalecido: aprobación desde UI e ingreso/denegaciones desktop/móvil, repetido **2/2**; Axe y capturas ficticias revisadas. T2: carreras PostgreSQL local insertar→mover/mover→insertar **PASS**, además de SQL/RLS PGlite. Runner nuevo endurecido frente a overrides libpq y errores; review final sin hallazgos abiertos en esas unidades. [Detalle](FUNCIONES-EQUIPO-2026-10-21.md).
