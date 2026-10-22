@@ -143,5 +143,5 @@ Aplicado sobre el layout móvil real (`useMobileLayout`), sin cambiar desktop:
 - Barra fija `Acciones del cronograma` sobre la navegación inferior: ⋯ (Más acciones, abre hacia arriba y se cierra al elegir), Guardar (nombre accesible «Guardar borrador»), Publicar/Simular (nombres accesibles completos). Publicar conserva la confirmación.
 - Flechas accesibles al enfocar: superpuestas dentro de la fila, sin desplazar el contenido inferior.
 
-Pendiente: suite autenticada y prefijo `/crono` con Supabase local; QA física iOS/Android.
+Suite autenticada (47 aprobadas /1 no aplicable) y prefijo `/crono` (8/8) verificados con Supabase local. Pendiente: QA física iOS/Android.
 
