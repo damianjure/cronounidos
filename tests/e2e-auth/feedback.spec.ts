@@ -22,6 +22,13 @@ function sql(query: string) {
     { encoding: "utf8" },
   ).trim();
 }
+// "Más acciones" holds the secondary live controls; open it only if closed.
+async function openMore(page: import("@playwright/test").Page) {
+  const more = page.locator("details.live-more");
+  if (!(await more.evaluate((d) => (d as HTMLDetailsElement).open)))
+    await more.locator("summary").first().click();
+}
+
 test("feedback: scheduler real, aviso propio, respuesta y privacidad administrativa", async ({
   page,
   browser,
@@ -111,6 +118,7 @@ test("feedback: scheduler real, aviso propio, respuesta y privacidad administrat
     `select private.capture_live_participant('${m.meetingId}',null,'${userId}');`,
   );
   // Close through the normal authorized operator UI, not by fabricating a state.
+  await openMore(page);
   await page.getByText("Cerrar reunión", { exact: true }).click();
   await page.getByRole("checkbox").check();
   await page

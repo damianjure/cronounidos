@@ -6,6 +6,7 @@ import {
   minutesLabel,
   type LiveSnapshot,
   liveCommand,
+  liveFocus,
 } from "@/lib/live/model";
 const base = Date.parse("2026-10-18T13:00:00Z");
 const time = (seconds: number) => new Date(base + seconds * 1000).toISOString();
@@ -98,4 +99,75 @@ it("duraciones previstas en minutos legibles", () => {
   expect(minutesLabel(3900)).toBe("1 h 5 min");
   expect(minutesLabel(3600)).toBe("1 h");
   expect(minutesLabel(0)).toBe("0 min");
+});
+
+function running(s: LiveSnapshot, index: number) {
+  s.status = "running";
+  s.startedAt = time(0);
+  s.blocks.slice(0, index).forEach((b, i) => {
+    b.status = "finished";
+    b.actualStart = time(i * 600);
+    b.actualEnd = time(i * 600 + b.durationSeconds);
+  });
+  const current = s.blocks[index];
+  current.status = "running";
+  current.actualStart = s.blocks[index].plannedStart;
+  s.activeBlockId = current.id;
+  return s;
+}
+it("antes de iniciar no hay Ahora y Sigue es la primera actividad", () => {
+  const s = fixture();
+  const focus = liveFocus(s, liveTiming(s, base - 60000), base - 60000);
+  expect(focus.active).toBeNull();
+  expect(focus.next?.id).toBe(s.blocks[0].id);
+  expect(focus.first).toBe(true);
+  expect(focus.prepare).toBe(false);
+});
+it("a mitad de la actividad Sigue no pide prepararse", () => {
+  const s = running(fixture(), 0);
+  const now = base + 120000;
+  const focus = liveFocus(s, liveTiming(s, now), now);
+  expect(focus.active?.id).toBe(s.blocks[0].id);
+  expect(focus.next?.id).toBe(s.blocks[1].id);
+  expect(focus.prepare).toBe(false);
+  expect(focus.remainingSeconds).toBe(480);
+  expect(focus.overtimeSeconds).toBe(0);
+});
+it("en los últimos 2 minutos Sigue pasa a Prepararse con su cuenta regresiva", () => {
+  const s = running(fixture(), 0);
+  const now = base + 540000;
+  const focus = liveFocus(s, liveTiming(s, now), now);
+  expect(focus.prepare).toBe(true);
+  expect(focus.startsInSeconds).toBe(60);
+  expect(focus.delayedSeconds).toBe(0);
+});
+it("pasado de tiempo informa el exceso y la demora de lo que sigue", () => {
+  const s = running(fixture(), 0);
+  const now = base + 780000;
+  const focus = liveFocus(s, liveTiming(s, now), now);
+  expect(focus.overtimeSeconds).toBe(180);
+  expect(focus.remainingSeconds).toBe(0);
+  expect(focus.prepare).toBe(true);
+  expect(focus.delayedSeconds).toBe(180);
+  expect(focus.startsInSeconds).toBe(0);
+});
+it("en la última actividad no hay Sigue y se anuncia el cierre", () => {
+  const s = running(fixture(), 1);
+  const now = base + 660000;
+  const focus = liveFocus(s, liveTiming(s, now), now);
+  expect(focus.next).toBeNull();
+  expect(focus.last).toBe(true);
+  expect(focus.prepare).toBe(false);
+});
+it("una reunión cerrada no tiene Ahora ni Sigue", () => {
+  const s = running(fixture(), 1);
+  s.status = "finished";
+  s.closedAt = time(900);
+  s.activeBlockId = null;
+  s.blocks[1].status = "finished";
+  s.blocks[1].actualEnd = time(900);
+  const focus = liveFocus(s, liveTiming(s, base + 960000), base + 960000);
+  expect(focus.active).toBeNull();
+  expect(focus.next).toBeNull();
+  expect(focus.last).toBe(false);
 });

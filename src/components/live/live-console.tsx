@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { MoreHorizontal } from "lucide-react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
 import { timeLabel } from "@/lib/date-label";
@@ -9,6 +10,7 @@ import {
   deviationLabel,
   durationLabel,
   liveSnapshot,
+  liveFocus,
   liveTiming,
   minutesLabel,
   type LiveSnapshot,
@@ -267,22 +269,49 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       </>
     );
   const timing = liveTiming(snapshot, now);
-  const active = timing.blocks.find((b) => b.id === snapshot.activeBlockId);
-  const next = timing.blocks.find((b) => b.status === "pending");
+  const focus = liveFocus(snapshot, timing, now);
+  const { active, next } = focus;
+  const finished = snapshot.status === "finished";
   const clock = (instant: number) => timeLabel(instant, snapshot.timezone);
-  const heading =
-    snapshot.status === "finished"
-      ? "Reunión cerrada"
-      : active
-        ? active.name
-        : snapshot.status === "ready"
-          ? "Lista para iniciar"
-          : "En espera entre actividades";
+  const heading = finished
+    ? "Reunión cerrada"
+    : active
+      ? active.name
+      : snapshot.status === "ready"
+        ? "Lista para iniciar"
+        : "En espera entre actividades";
+  const overtime = focus.overtimeSeconds > 0;
+  const nowTag = overtime
+    ? `Ahora · pasado +${minutesLabel(focus.overtimeSeconds)}`
+    : "Ahora";
+  const progress = active
+    ? Math.min(
+        100,
+        (active.elapsedSeconds / Math.max(1, active.durationSeconds)) * 100,
+      )
+    : 0;
   const remaining =
     active &&
-    (active.elapsedSeconds > active.durationSeconds
-      ? `Excedida ${durationLabel(active.elapsedSeconds - active.durationSeconds)}`
-      : `Restante ${durationLabel(active.durationSeconds - active.elapsedSeconds)}`);
+    `de ${minutesLabel(active.durationSeconds)} · ${
+      overtime
+        ? `${durationLabel(focus.overtimeSeconds)} de más`
+        : `quedan ${durationLabel(focus.remainingSeconds)}`
+    }`;
+  const nextTag = focus.first
+    ? "Primera actividad"
+    : focus.prepare
+      ? "Prepararse"
+      : "Sigue";
+  const nextWhen =
+    next &&
+    `${clock(next.estimatedStart)}${
+      focus.delayedSeconds >= 60
+        ? ` · demorado ${minutesLabel(focus.delayedSeconds)}`
+        : focus.first || !active
+          ? ""
+          : ` · en ${minutesLabel(focus.startsInSeconds)}`
+    }`;
+  const operating = snapshot.canOperate && !finished;
   const advance = snapshot.canOperate && snapshot.status === "running" && (
     <Button
       disabled={pending || !online || (!active && !next)}
@@ -291,17 +320,68 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       {active ? "Finalizar y avanzar" : "Iniciar siguiente actividad"}
     </Button>
   );
+  const done = finished
+    ? []
+    : timing.blocks.filter((b) => b.status === "finished");
+  const rest = finished
+    ? timing.blocks
+    : timing.blocks.filter((b) => b.status !== "finished");
+  const row = (b: (typeof timing.blocks)[number]) => {
+    const role =
+      b.id === active?.id ? "now" : b.id === next?.id ? "next" : undefined;
+    return (
+      <li
+        key={b.id}
+        className="live-row"
+        data-focus={role}
+        aria-current={b.id === snapshot.activeBlockId ? "step" : undefined}
+      >
+        <h3>
+          {b.name}
+          {role && (
+            <span className="live-tag">
+              {role === "now" ? "Ahora" : nextTag}
+            </span>
+          )}
+        </h3>
+        <p>
+          {b.status === "running"
+            ? "En curso"
+            : b.status === "finished"
+              ? "Finalizada"
+              : finished
+                ? "No ejecutada"
+                : "Pendiente"}
+        </p>
+        <p>
+          Previsto: {clock(Date.parse(b.plannedStart))} —{" "}
+          {clock(Date.parse(b.plannedStart) + b.durationSeconds * 1000)}
+        </p>
+        <p>
+          Real: {b.actualStart ? clock(Date.parse(b.actualStart)) : "—"} —{" "}
+          {b.actualEnd ? clock(Date.parse(b.actualEnd)) : "—"}
+          {b.actualStart &&
+            ` · ${durationLabel(b.elapsedSeconds)} · Desvío de inicio: ${deviationLabel(b.deviationSeconds)}`}
+        </p>
+        {b.status === "pending" && !finished && (
+          <p>Inicio estimado: {clock(b.estimatedStart)}</p>
+        )}
+      </li>
+    );
+  };
   return (
     <>
       <div className="page-heading">
         <div>
           <h1>En vivo · {snapshot.title}</h1>
           <p className="muted">
-            Plan publicado congelado · versión operativa {snapshot.version}
+            <time>{timeLabel(now, snapshot.timezone, { seconds: true })}</time>{" "}
+            · {finished ? "Cierre efectivo" : "Fin estimado"}{" "}
+            {clock(timing.eta)} · versión operativa {snapshot.version}
           </p>
         </div>
         <div className="editor-toolbar">
-          {snapshot.status !== "finished" && (
+          {!finished && (
             <Button
               ref={stageTrigger}
               variant="outline"
@@ -328,92 +408,25 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           {message}
         </p>
       )}
-      <section className="panel live-focus" aria-label="Actividad en curso">
-        <p>
-          Reloj de referencia del servidor:{" "}
-          <time>{timeLabel(now, snapshot.timezone, { seconds: true })}</time>
-        </p>
+      <section
+        className="panel live-card live-now"
+        data-active={!!active || undefined}
+        data-overtime={overtime || undefined}
+        aria-label="Actividad en curso"
+      >
+        {active && <p className="live-tag">{nowTag}</p>}
         <h2>{heading}</h2>
         {active && (
           <>
             <p className="live-timer" aria-label="Tiempo transcurrido">
               {durationLabel(active.elapsedSeconds)}
             </p>
-            <p>
-              Duración prevista: {minutesLabel(active.durationSeconds)} ·{" "}
-              {remaining}
-            </p>
+            <p>{remaining}</p>
+            <div className="live-progress" aria-hidden="true">
+              <span style={{ width: `${progress}%` }} />
+            </div>
             <p>Desvío de inicio: {deviationLabel(active.deviationSeconds)}</p>
           </>
-        )}
-        <p>
-          Próxima:{" "}
-          {snapshot.status === "finished"
-            ? "No corresponde"
-            : (next?.name ?? "Sin actividades pendientes")}
-        </p>
-        <p>
-          {snapshot.status === "finished"
-            ? "Cierre efectivo"
-            : "Fin estimado (ETA)"}
-          : {clock(timing.eta)}
-        </p>
-        {snapshot.canOperate && snapshot.status !== "finished" && (
-          <div className="live-controls">
-            <div className="editor-toolbar">
-              {snapshot.status === "ready" ? (
-                <Button
-                  disabled={pending || !online || !snapshot.blocks.length}
-                  onClick={() => void operate("start")}
-                >
-                  Iniciar reunión y primera actividad
-                </Button>
-              ) : (
-                <>
-                  {advance}
-                  <Button
-                    variant="outline"
-                    disabled={pending || !online || !active}
-                    onClick={() => void operate("finish_block")}
-                  >
-                    Finalizar actividad sin avanzar
-                  </Button>
-                </>
-              )}
-              <Button
-                variant="outline"
-                disabled={pending || !online}
-                onClick={() => void refresh()}
-              >
-                Sincronizar ahora
-              </Button>
-            </div>
-            {snapshot.status === "running" && (
-              <details>
-                <summary>Cerrar reunión</summary>
-                <p>
-                  El cierre es irreversible. Las actividades aún pendientes
-                  quedarán sin ejecutar. El feedback se programará desde el
-                  cierre efectivo, no desde la hora prevista.
-                </p>
-                <label className="live-close-confirm">
-                  <input
-                    type="checkbox"
-                    checked={closeAcknowledged}
-                    onChange={(e) => setCloseAcknowledged(e.target.checked)}
-                  />{" "}
-                  Confirmo el cierre definitivo de la reunión.
-                </label>
-                <Button
-                  variant="outline"
-                  disabled={pending || !online || !closeAcknowledged}
-                  onClick={() => void operate("close")}
-                >
-                  Cerrar reunión definitivamente
-                </Button>
-              </details>
-            )}
-          </div>
         )}
         {!snapshot.canOperate && (
           <p className="muted">
@@ -422,51 +435,104 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           </p>
         )}
       </section>
+      {next && (
+        <section
+          className="panel live-card live-next"
+          data-prepare={focus.prepare || undefined}
+          aria-label="Próxima actividad"
+        >
+          <p className="live-tag">
+            {nextTag} · {nextWhen}
+          </p>
+          <h2>{next.name}</h2>
+          <p className="muted">Duración prevista: {minutesLabel(next.durationSeconds)}</p>
+        </section>
+      )}
+      {focus.last && (
+        <section className="panel live-card live-after" aria-label="Después">
+          <h2>Después: cierre de la reunión</h2>
+          <p className="muted">
+            Al finalizar esta actividad, cerrá la reunión desde «Más acciones».
+          </p>
+        </section>
+      )}
       <section
-        className="panel"
-        style={{ marginTop: 24 }}
+        className="panel live-plan"
         aria-label="Ejecución de actividades"
       >
         <h2>Planificado vs. real</h2>
-        <ol className="member-list">
-          {timing.blocks.map((b) => (
-            <li
-              key={b.id}
-              aria-current={
-                b.id === snapshot.activeBlockId ? "step" : undefined
-              }
-            >
-              <h3>{b.name}</h3>
-              <p>
-                {b.status === "running"
-                  ? "En curso"
-                  : b.status === "finished"
-                    ? "Finalizada"
-                    : snapshot.status === "finished"
-                      ? "No ejecutada"
-                      : "Pendiente"}
-              </p>
-              <p>
-                Previsto: {clock(Date.parse(b.plannedStart))} —{" "}
-                {clock(Date.parse(b.plannedStart) + b.durationSeconds * 1000)}
-              </p>
-              <p>
-                Real: {b.actualStart ? clock(Date.parse(b.actualStart)) : "—"} —{" "}
-                {b.actualEnd ? clock(Date.parse(b.actualEnd)) : "—"}
-              </p>
-              {b.actualStart && (
-                <p>
-                  Tiempo real: {durationLabel(b.elapsedSeconds)} · Desvío de
-                  inicio: {deviationLabel(b.deviationSeconds)}
-                </p>
-              )}
-              {b.status === "pending" && snapshot.status !== "finished" && (
-                <p>Inicio estimado: {clock(b.estimatedStart)}</p>
-              )}
-            </li>
-          ))}
-        </ol>
+        {done.length > 0 && (
+          <details>
+            <summary>
+              {done.length} finalizada{done.length === 1 ? "" : "s"}
+            </summary>
+            <ol className="member-list">{done.map(row)}</ol>
+          </details>
+        )}
+        <ol className="member-list">{rest.map(row)}</ol>
       </section>
+      {operating && (
+        <section className="live-actionbar" aria-label="Acciones en vivo">
+          <details className="live-more">
+            <summary aria-label="Más acciones">
+              <MoreHorizontal size={20} aria-hidden="true" />
+            </summary>
+            <div className="live-more-content">
+              {snapshot.status === "running" && (
+                <Button
+                  variant="outline"
+                  disabled={pending || !online || !active}
+                  onClick={() => void operate("finish_block")}
+                >
+                  Finalizar actividad sin avanzar
+                </Button>
+              )}
+              <Button
+                variant="outline"
+                disabled={pending || !online}
+                onClick={() => void refresh()}
+              >
+                Sincronizar ahora
+              </Button>
+              {snapshot.status === "running" && (
+                <details>
+                  <summary>Cerrar reunión</summary>
+                  <p>
+                    El cierre es irreversible. Las actividades aún pendientes
+                    quedarán sin ejecutar. El feedback se programará desde el
+                    cierre efectivo, no desde la hora prevista.
+                  </p>
+                  <label className="live-close-confirm">
+                    <input
+                      type="checkbox"
+                      checked={closeAcknowledged}
+                      onChange={(e) => setCloseAcknowledged(e.target.checked)}
+                    />{" "}
+                    Confirmo el cierre definitivo de la reunión.
+                  </label>
+                  <Button
+                    variant="outline"
+                    disabled={pending || !online || !closeAcknowledged}
+                    onClick={() => void operate("close")}
+                  >
+                    Cerrar reunión definitivamente
+                  </Button>
+                </details>
+              )}
+            </div>
+          </details>
+          {snapshot.status === "ready" ? (
+            <Button
+              disabled={pending || !online || !snapshot.blocks.length}
+              onClick={() => void operate("start")}
+            >
+              Iniciar reunión y primera actividad
+            </Button>
+          ) : (
+            advance
+          )}
+        </section>
+      )}
       {stage && (
         <dialog
           ref={stageDialog}
@@ -485,27 +551,42 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               Salir de vista escenario
             </Button>
           </div>
-          <p className="live-stage-label">Ahora</p>
-          <h2 id="live-stage-now" className="live-stage-now">
-            {heading}
-          </h2>
-          {active && (
-            <>
-              <p className="live-stage-timer">
-                {durationLabel(active.elapsedSeconds)}
+          <section
+            className="live-card live-now"
+            data-active={!!active || undefined}
+            data-overtime={overtime || undefined}
+          >
+            <p className="live-tag">{active ? nowTag : "Ahora"}</p>
+            <h2 id="live-stage-now" className="live-stage-now">
+              {heading}
+            </h2>
+            {active && (
+              <>
+                <p className="live-stage-timer">
+                  {durationLabel(active.elapsedSeconds)}
+                </p>
+                <div className="live-progress" aria-hidden="true">
+                  <span style={{ width: `${progress}%` }} />
+                </div>
+                <p className="live-stage-meta">{remaining}</p>
+              </>
+            )}
+          </section>
+          {next ? (
+            <section
+              className="live-card live-next"
+              data-prepare={focus.prepare || undefined}
+            >
+              <p className="live-tag">
+                {nextTag} · {nextWhen}
               </p>
-              <p className="live-stage-meta">
-                {remaining} · Desvío de inicio:{" "}
-                {deviationLabel(active.deviationSeconds)}
-              </p>
-            </>
+              <p className="live-stage-next">{next.name}</p>
+            </section>
+          ) : (
+            <p className="live-stage-next">
+              {focus.last ? "Después: cierre de la reunión" : "Sin actividades pendientes"}
+            </p>
           )}
-          <p className="live-stage-label">Sigue</p>
-          <p className="live-stage-next">
-            {next
-              ? `${next.name} · ${clock(next.estimatedStart)}`
-              : "Sin actividades pendientes"}
-          </p>
           {advance && <div className="live-stage-actions">{advance}</div>}
         </dialog>
       )}

@@ -25,6 +25,13 @@ async function addActivity(page: Page, typeName?: string) {
   await picker.getByRole("button",{name:"Crear bloque",exact:true}).click();
 }
 
+// "Más acciones" holds the secondary live controls; open it only if closed.
+async function openMore(page: import("@playwright/test").Page) {
+  const more = page.locator("details.live-more");
+  if (!(await more.evaluate((d) => (d as HTMLDetailsElement).open)))
+    await more.locator("summary").first().click();
+}
+
 test("directorio: persona, equipo, rol e integrante por UI", async ({ page }, info) => {
   await login(page);
   await page.goto("/personas?view=personas");
@@ -783,6 +790,7 @@ test('en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
    await heldRead;
    await route.fulfill({ status: response.status(), headers, body });
   });
+  await openMore(page);
   await page.getByRole('button',{name:'Sincronizar ahora',exact:true}).click();
   await ready;
   // Deliver the late action over a healthy transport while reproducing the
@@ -809,6 +817,7 @@ test('en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
   await second.getByRole('button',{name:'Finalizar y avanzar',exact:true}).click();await expect(second.getByRole('region',{name:'Actividad en curso'}).getByRole('heading',{name:'Segunda en vivo',exact:true})).toBeVisible();
   await page.context().setOffline(false);await expect(page.getByRole('region',{name:'Actividad en curso'}).getByRole('heading',{name:'Segunda en vivo',exact:true})).toBeVisible();
   expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(await page.locator('body').innerText()).not.toContain('Texto privado');
+  await openMore(page);
   await page.locator('summary',{hasText:'Cerrar reunión'}).click();await page.getByRole('checkbox',{name:'Confirmo el cierre definitivo de la reunión.'}).check();await page.getByRole('button',{name:'Cerrar reunión definitivamente',exact:true}).click();await expect(page.getByRole('heading',{name:'Reunión cerrada',exact:true})).toBeVisible();await expect(second.getByRole('heading',{name:'Reunión cerrada',exact:true})).toBeVisible();await expect(page.getByText('No ejecutada',{exact:true})).toHaveCount(1);
   await page.reload();await expect(page.getByRole('heading',{name:'Reunión cerrada',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Iniciar reunión y primera actividad',exact:true})).toHaveCount(0);
   await page.screenshot({path:`/tmp/crono-live-${info.project.name}.png`,fullPage:true});

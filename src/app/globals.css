@@ -28,6 +28,17 @@
   --status-yellow: #8a5300;
   --status-green: #15803d;
   --status-gray: #64748b;
+  /* Live mode: Ahora (blue), Sigue (lilac), overtime (red); always labelled. */
+  --live-now-bg: #e3efff;
+  --live-now-line: #6f9be0;
+  --live-now-tag: #1d4f9c;
+  --live-next-bg: #efe9ff;
+  --live-next-line: #9b86dd;
+  --live-next-tag: #5b3fb0;
+  --live-over-bg: #ffe3e0;
+  --live-over-line: #c4372b;
+  --live-over-tag: #a1271d;
+  --live-tag-text: #ffffff;
   color-scheme: light;
 }
 .dark {
@@ -45,6 +56,16 @@
   --status-yellow: #f5b84a;
   --status-green: #5fd38a;
   --status-gray: #a4b3c2;
+  --live-now-bg: #16324d;
+  --live-now-line: #6f9be0;
+  --live-now-tag: #9cc4ff;
+  --live-next-bg: #2b2348;
+  --live-next-line: #9b86dd;
+  --live-next-tag: #c8b8ff;
+  --live-over-bg: #4a1d1d;
+  --live-over-line: #ff8a80;
+  --live-over-tag: #ffb3ab;
+  --live-tag-text: #0b1620;
   color-scheme: dark;
 }
 @theme inline {
@@ -1004,7 +1025,35 @@ h1 {
 .live-controls summary { cursor:pointer; min-height:44px; font-weight:650; }
 .live-close-confirm { display:flex; align-items:center; gap:10px; min-height:44px; margin:12px 0; }
 .live-close-confirm input { min-width:24px; min-height:24px; }
-.live-focus { overflow-wrap:anywhere; }
+.live-card { overflow-wrap:anywhere; border-width:2px; margin-top:16px; }
+.live-card h2 { margin:4px 0; }
+.live-now[data-active] { background:var(--live-now-bg); border-color:var(--live-now-line); }
+.live-now .live-tag { background:var(--live-now-tag); }
+.live-now[data-overtime] { background:var(--live-over-bg); border-color:var(--live-over-line); }
+.live-now[data-overtime] .live-tag, .live-now[data-overtime] .live-progress > span { background:var(--live-over-tag); }
+.live-next { background:var(--live-next-bg); border-color:var(--live-next-line); }
+.live-next .live-tag { background:var(--live-next-tag); }
+.live-next[data-prepare] { border-width:4px; border-color:var(--live-next-tag); }
+.live-tag { display:inline-block; margin:0; padding:4px 10px; border-radius:999px; color:var(--live-tag-text); font-size:var(--text-xs); font-weight:800; letter-spacing:0.04em; text-transform:uppercase; }
+.live-progress { height:8px; border-radius:999px; background:color-mix(in srgb, var(--live-now-tag) 22%, transparent); overflow:hidden; }
+.live-progress > span { display:block; height:100%; border-radius:inherit; background:var(--live-now-tag); }
+.live-plan { margin-top:16px; }
+.live-plan summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:650; }
+.live-row h3 { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.live-row[data-focus="now"] { background:var(--live-now-bg); border-radius:8px; padding:8px 10px; }
+.live-row[data-focus="now"] .live-tag { background:var(--live-now-tag); }
+.live-row[data-focus="next"] { background:var(--live-next-bg); border-radius:8px; padding:8px 10px; }
+.live-row[data-focus="next"] .live-tag { background:var(--live-next-tag); }
+.live-actionbar { position:sticky; bottom:calc(69px + env(safe-area-inset-bottom)); z-index:19; display:flex; gap:8px; margin-top:16px; padding:10px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:0 -4px 16px #0001; }
+.live-actionbar > button { flex:1; min-height:52px; font-size:var(--text-md); }
+.live-more { position:static; }
+.live-more > summary { list-style:none; display:flex; align-items:center; justify-content:center; min-height:52px; min-width:52px; padding:0; border:1px solid var(--control); border-radius:10px; cursor:pointer; font-weight:650; }
+.live-more > summary::-webkit-details-marker { display:none; }
+.live-more-content { position:absolute; left:16px; right:16px; bottom:calc(100% + 8px); display:grid; gap:10px; padding:16px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:0 8px 24px #0003; }
+.live-more-content summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:650; }
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .shell:not([data-preview="mobile"]) .live-actionbar { bottom:16px; }
+}
 
 /* Feedback: personal forms stay readable on touch screens and wide layouts. */
 .feedback-card { margin-block: 20px; }
@@ -2078,6 +2127,15 @@ h3 {
   font-size: clamp(1rem, 2.6vw, 1.5rem);
   color: var(--muted);
   max-width: none;
+}
+.live-stage .live-card {
+  margin-top: 0;
+  padding: clamp(14px, 3vw, 28px);
+  border-radius: 16px;
+  border-style: solid;
+}
+.live-stage .live-tag {
+  font-size: clamp(0.85rem, 2vw, 1.1rem);
 }
 .live-stage-next {
   font-size: clamp(1.4rem, 4.5vw, 2.6rem);

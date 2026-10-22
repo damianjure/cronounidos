@@ -89,9 +89,27 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
   await expect(page.getByRole("status")).toContainText(
     "Pantalla siempre encendida",
   );
+  // The fixed action bar must not widen the page on a phone.
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  // Ahora and Sigue are highlighted cards with a written label, not color only.
+  await expect(focus.locator(".live-tag")).toHaveText("Ahora");
+  const nextCard = page.getByRole("region", { name: "Próxima actividad" });
+  await expect(nextCard).toContainText("Cierre escenario");
+  await expect(nextCard.locator(".live-tag")).toContainText(
+    /Sigue · \d{2}:\d{2}/,
+  );
+  await expect(
+    page.locator('.live-row[data-focus="now"]', {
+      hasText: "Apertura escenario",
+    }),
+  ).toBeVisible();
   // Planned 18:00 in 2029: the real start is years early, shown in hours.
   await expect(focus).toContainText(/Desvío de inicio: −\d+ h( \d+ min)?/);
-  await expect(focus).toContainText("Duración prevista: 10 min");
+  await expect(focus).toContainText("de 10 min");
   await expect(page.locator("body")).not.toContainText(/a\. ?m\.|p\. ?m\./);
   const trigger = page.getByRole("button", {
     name: "Vista escenario",
@@ -101,7 +119,7 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
   const stage = page.getByRole("dialog", { name: "Apertura escenario" });
   await expect(stage).toBeVisible();
   await expect(stage).toContainText("Ahora");
-  await expect(stage).toContainText(/Sigue\s*Cierre escenario · \d{2}:\d{2}/);
+  await expect(stage).toContainText(/Sigue · \d{2}:\d{2}.*Cierre escenario/s);
   await expect(
     stage.getByRole("button", { name: "Salir de vista escenario" }),
   ).toBeFocused();

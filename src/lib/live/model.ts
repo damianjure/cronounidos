@@ -74,6 +74,40 @@ export function liveTiming(snapshot: LiveSnapshot, now: number) {
       snapshot.status === "finished" ? Date.parse(snapshot.closedAt!) : cursor,
   };
 }
+// Last stretch of the current activity in which the next team gets ready.
+export const PREPARE_SECONDS = 120;
+// What the console highlights: the running activity (Ahora) and the one
+// that follows (Sigue), with the states the operator acts on.
+export function liveFocus(
+  snapshot: LiveSnapshot,
+  timing: ReturnType<typeof liveTiming>,
+  now: number,
+) {
+  const active =
+    timing.blocks.find((b) => b.id === snapshot.activeBlockId) ?? null;
+  const next =
+    snapshot.status === "finished"
+      ? null
+      : (timing.blocks.find((b) => b.status === "pending") ?? null);
+  const remainingSeconds = active
+    ? Math.max(0, active.durationSeconds - active.elapsedSeconds)
+    : 0;
+  return {
+    active,
+    next,
+    first: snapshot.status === "ready",
+    last: !!active && !next,
+    remainingSeconds,
+    overtimeSeconds: active
+      ? Math.max(0, active.elapsedSeconds - active.durationSeconds)
+      : 0,
+    prepare: !!active && !!next && remainingSeconds <= PREPARE_SECONDS,
+    startsInSeconds: next
+      ? Math.max(0, Math.round((next.estimatedStart - now) / 1000))
+      : 0,
+    delayedSeconds: next ? Math.max(0, next.deviationSeconds) : 0,
+  };
+}
 export function durationLabel(seconds: number) {
   const rounded = Math.floor(Math.abs(seconds));
   return `${seconds < 0 ? "−" : ""}${String(Math.floor(rounded / 3600)).padStart(2, "0")}:${String(Math.floor(rounded / 60) % 60).padStart(2, "0")}:${String(rounded % 60).padStart(2, "0")}`;
