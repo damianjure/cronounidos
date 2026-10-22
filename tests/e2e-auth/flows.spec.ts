@@ -33,12 +33,13 @@ test("directorio: persona, equipo, rol e integrante por UI", async ({ page }, in
   const teamName = `Equipo ${suffix}`;
   const roleName = `Rol ${suffix}`;
 
-  const addPerson = page.locator("details").filter({ has: page.locator("summary", { hasText: "Agregar persona" }) });
-  await addPerson.locator("summary").click();
+  await page.getByRole("button", { name: "Agregar persona", exact: true }).click();
+  const addPerson = page.getByRole("dialog", { name: "Agregar persona", exact: true });
   await addPerson.locator('input[name="firstName"]').fill(personName);
   await addPerson.locator('input[name="lastName"]').fill("Ficticia");
-  await addPerson.getByRole("button", { name: "Agregar" }).click();
-  await expect(page.getByRole("status")).toContainText("Directorio actualizado");
+  await addPerson.getByRole("button", { name: "Guardar persona", exact: true }).click();
+  await expect(addPerson.getByRole("status")).toContainText("guardados");
+  await addPerson.getByRole("button", {name:"Cerrar",exact:true}).click();
   await expect(page.locator("strong").filter({ hasText: `${personName} Ficticia` })).toBeVisible();
 
   await page.getByRole("navigation", { name: "Secciones del directorio" }).getByRole("link", { name: "Equipos", exact: true }).click();
@@ -273,12 +274,13 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
 
   await page.getByRole("navigation", { name: "Secciones del directorio" }).getByRole("link", { name: "Personas", exact: true }).click();
   const personName = `Responsable ${suffix}`;
-  const addPerson = page.locator("details").filter({ has: page.locator("summary", { hasText: "Agregar persona" }) });
-  await addPerson.locator("summary").click();
+  await page.getByRole("button", { name: "Agregar persona", exact: true }).click();
+  const addPerson = page.getByRole("dialog", { name: "Agregar persona", exact: true });
   await addPerson.locator('input[name="firstName"]').fill(personName);
   await addPerson.locator('input[name="lastName"]').fill("Ficticio");
-  await addPerson.getByRole("button", { name: "Agregar" }).click();
-  await expect(page.getByRole("status")).toContainText("Directorio actualizado");
+  await addPerson.getByRole("button", { name: "Guardar persona", exact: true }).click();
+  await expect(addPerson.getByRole("status")).toContainText("guardados");
+  await addPerson.getByRole("button", {name:"Cerrar",exact:true}).click();
   await page.getByRole("navigation", { name: "Secciones del directorio" }).getByRole("link", { name: "Equipos", exact: true }).click();
   await page.getByRole("link", { name: `Ver equipo ${teamName}`, exact: true }).click();
   const team = page.getByRole("region", { name: `Equipo ${teamName}`, exact: true });

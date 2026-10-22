@@ -1839,3 +1839,21 @@ h3 {
 [aria-invalid="true"] {
   border-color: var(--danger) !important;
 }
+
+/* Unified onboarding uses the existing focused sheet, not a second wizard. */
+.person-create-form { gap: 24px; }
+.person-create-section { border: 0; padding: 0; margin: 0; min-width: 0; }
+.person-create-section > legend { font-weight: 700; font-size: 1.1rem; margin-bottom: 12px; }
+.person-create-team { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.person-create-team > label, .person-create-function { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.person-create-team fieldset { border: 0; padding: 8px 0 0 16px; margin: 0; min-width: 0; }
+.person-create-form .toolbar { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.meeting-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+.meeting-row-actions > details { flex-basis: 100%; }
+.calendar-month-layout { display: grid; gap: 24px; align-items: start; }
+.calendar-month-layout > * { min-width: 0; }
+@media (min-width: 1200px) {
+ .calendar-month-layout:not(.calendar-month-mobile) { grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); }
+ .calendar-month-layout:not(.calendar-month-mobile) .calendar-selected-day { margin-top: 18px; border-top: 0; border-left: 1px solid var(--control); padding: 0 0 0 20px; }
+}

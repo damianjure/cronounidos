@@ -1,3 +1,6 @@
+import { teamPermissions } from "@/lib/team-permissions";
+import { PersonCreatePanel } from "@/components/directory/person-create-panel";
+import { TeamFunctionsForm } from "@/components/directory/team-functions-form";
 import { ContactForm } from "@/components/directory/contact-form";
 import {
   DirectoryForm,
@@ -74,6 +77,7 @@ export default async function People({
   const a = await requireAccess();
   if (a.state !== "approved") return null;
   const [
+    functionsResult,
     peopleResult,
     teamsResult,
     rolesResult,
@@ -85,6 +89,10 @@ export default async function People({
     contactsPermission,
     params,
   ] = await Promise.all([
+    a.client
+      .from("team_member_roles")
+      .select("team_id,person_id,role_id")
+      .eq("org_id", a.orgId),
     a.client
       .from("people")
       .select("id,first_name,last_name,active")
@@ -131,6 +139,7 @@ export default async function People({
     searchParams,
   ]);
   if (
+    functionsResult.error ||
     peopleResult.error ||
     teamsResult.error ||
     rolesResult.error ||
@@ -148,33 +157,22 @@ export default async function People({
         email: string | null;
         phone: string | null;
       }[]);
-  const mayEditContacts = !contactsResult.error && Boolean(contactsPermission.data);
+  const mayEditContacts =
+    !contactsResult.error && Boolean(contactsPermission.data);
   const people = (peopleResult.data ?? []) as Person[];
   const teams = (teamsResult.data ?? []) as Team[];
   const roles = (rolesResult.data ?? []) as Role[];
   const members = (membersResult.data ?? []) as Membership[];
-  const permissions = await Promise.all(
-    teams.map(async (team) => {
-      const [assign, edit] = await Promise.all([
-        a.client.rpc("has_permission", {
-          p_org: a.orgId,
-          p_permission: "assign",
-          p_team: team.id,
-        }),
-        a.client.rpc("has_permission", {
-          p_org: a.orgId,
-          p_permission: "edit_roles",
-          p_team: team.id,
-        }),
-      ]);
-      if (assign.error || edit.error)
-        throw new Error("No se pudieron verificar los permisos del equipo.");
-      return {
-        id: team.id,
-        assign: Boolean(assign.data),
-        edit: Boolean(edit.data),
-      };
-    }),
+  const functions = functionsResult.data ?? [];
+  const permissions = await teamPermissions(
+    teams,
+    { assign: Boolean(assignResult.data), edit: Boolean(editResult.data) },
+    (teamId, permission) =>
+      a.client.rpc("has_permission", {
+        p_org: a.orgId,
+        p_permission: permission,
+        p_team: teamId,
+      }),
   );
   const mayAssign = Boolean(assignResult.data);
   const mayEditTeams = Boolean(editResult.data);
@@ -348,6 +346,22 @@ export default async function People({
                                   {person.first_name} {person.last_name}
                                 </strong>
                               </Link>
+                              <small className="muted">
+                                {functions
+                                  .filter(
+                                    (f) =>
+                                      f.team_id === team.id &&
+                                      f.person_id === person.id,
+                                  )
+                                  .map(
+                                    (f) =>
+                                      roles.find((r) => r.id === f.role_id)
+                                        ?.name,
+                                  )
+                                  .filter(Boolean)
+                                  .join(" · ") ||
+                                  "Integrante sin funciones habituales"}
+                              </small>
                               {!person.active && (
                                 <small className="muted">
                                   Persona inactiva
@@ -357,6 +371,22 @@ export default async function People({
                             {can(team.id, "assign") && (
                               <details>
                                 <summary>Gestionar integrante</summary>
+                                <TeamFunctionsForm
+                                  teamId={team.id}
+                                  personId={person.id}
+                                  roles={roles.filter(
+                                    (r) =>
+                                      r.team_id === null ||
+                                      r.team_id === team.id,
+                                  )}
+                                  selected={functions
+                                    .filter(
+                                      (f) =>
+                                        f.team_id === team.id &&
+                                        f.person_id === person.id,
+                                    )
+                                    .map((f) => f.role_id)}
+                                />
                                 <form action={removeTeamMember}>
                                   <input
                                     type="hidden"
@@ -484,10 +514,12 @@ export default async function People({
         }))}
         addPerson={
           mayAssign ? (
-            <details>
-              <summary>Agregar persona</summary>
-              <DirectoryForm kind="people" />
-            </details>
+            <PersonCreatePanel
+              teams={teams}
+              roles={roles}
+              canContact={mayEditContacts}
+              canAdmin={canAdmin}
+            />
           ) : null
         }
         addTeam={
