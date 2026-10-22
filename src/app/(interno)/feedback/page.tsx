@@ -1,12 +1,7 @@
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
-import { SubmitButton } from "@/components/submit-button";
-import {
-  feedbackLabels,
-  feedbackCategory,
-  ownFeedbackRequests,
-} from "@/lib/feedback/model";
-import { submitFeedback } from "./actions";
+import { FeedbackForm } from "@/components/feedback-form";
+import { ownFeedbackRequests } from "@/lib/feedback/model";
 export default async function Feedback({
   searchParams,
 }: {
@@ -84,37 +79,7 @@ export default async function Feedback({
           {request.submittedAt ? (
             <p role="status">Respuesta enviada</p>
           ) : (
-            <form action={submitFeedback} className="feedback-form">
-              <input type="hidden" name="requestId" value={request.id} />
-              <fieldset>
-                <legend>¿Cómo salió la reunión?</legend>
-                {feedbackCategory.options.map((category) => (
-                  <label key={category} className="feedback-choice">
-                    <input
-                      type="radio"
-                      name="category"
-                      value={category}
-                      required
-                    />
-                    {feedbackLabels[category]}
-                  </label>
-                ))}
-              </fieldset>
-              <label htmlFor={`comment-${request.id}`}>
-                Comentario opcional (máximo 500 caracteres)
-              </label>
-              <textarea
-                id={`comment-${request.id}`}
-                name="comment"
-                maxLength={500}
-                rows={4}
-                aria-describedby={`privacy-${request.id}`}
-              />
-              <p id={`privacy-${request.id}`} className="muted">
-                No incluyas contraseñas ni datos sensibles de otras personas.
-              </p>
-              <SubmitButton type="submit">Enviar feedback</SubmitButton>
-            </form>
+            <FeedbackForm requestId={request.id} />
           )}
         </section>
       ))}

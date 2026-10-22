@@ -188,7 +188,7 @@ test("feedback: scheduler real, aviso propio, respuesta y privacidad administrat
     });
     await card.getByRole("button", { name: "Enviar feedback" }).click();
     await expect(
-      own.getByRole("status").filter({ hasText: "Feedback enviado" }),
+      own.getByRole("status").filter({ hasText: "Respuesta enviada" }),
     ).toBeVisible();
     await expect(
       own.getByText("Respuesta enviada", { exact: true }),

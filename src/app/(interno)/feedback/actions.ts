@@ -22,3 +22,43 @@ export async function submitFeedback(form: FormData) {
     revalidatePath(path);
   redirect("/feedback?ok=1");
 }
+
+export async function submitFeedbackInline(
+  _previous: import("@/lib/ux-forms").FormResult,
+  form: FormData,
+): Promise<import("@/lib/ux-forms").FormResult> {
+  const parsed = feedbackSubmission.safeParse({
+    requestId: form.get("requestId"),
+    category: form.get("category"),
+    comment: form.get("comment"),
+  });
+  if (!parsed.success)
+    return {
+      message:
+        "Elegí una categoría y revisá el comentario. Conservamos el borrador.",
+    };
+  const access = await requireAccess();
+  if (access.state !== "approved")
+    return {
+      message:
+        "La sesión no está disponible. Conservamos el borrador en esta página.",
+    };
+  const result = await access.client
+    .rpc("submit_meeting_feedback", {
+      p_request: parsed.data.requestId,
+      p_category: parsed.data.category,
+      p_comment: parsed.data.comment,
+    })
+    .then(
+      (result) => result,
+      () => ({ error: true }),
+    );
+  if (result.error)
+    return {
+      message:
+        "No se pudo confirmar el envío. Conservamos el borrador; revisá conexión y estado de la solicitud antes de reintentar.",
+    };
+  for (const path of ["/feedback", "/feedback/admin", "/inicio"])
+    revalidatePath(path);
+  return { ok: true, message: "Respuesta enviada." };
+}

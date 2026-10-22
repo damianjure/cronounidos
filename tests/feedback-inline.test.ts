@@ -1,0 +1,40 @@
+import { beforeEach, expect, it, vi } from "vitest";
+const { rpc, requireAccess, revalidatePath } = vi.hoisted(() => ({
+  rpc: vi.fn(),
+  requireAccess: vi.fn(),
+  revalidatePath: vi.fn(),
+}));
+vi.mock("@/lib/auth", () => ({ requireAccess }));
+vi.mock("next/cache", () => ({ revalidatePath }));
+import { submitFeedbackInline } from "@/app/(interno)/feedback/actions";
+const form = () => {
+  const f = new FormData();
+  f.set("requestId", "90000000-0000-4000-8000-000000000001");
+  f.set("category", "all_good");
+  f.set("comment", "Comentario ficticio");
+  return f;
+};
+beforeEach(() => {
+  vi.clearAllMocks();
+  requireAccess.mockResolvedValue({ state: "approved", client: { rpc } });
+});
+it("preserves recoverable validation and provider failure results without redirects", async () => {
+  const f = form();
+  f.set("category", "bad");
+  expect((await submitFeedbackInline({ message: "" }, f)).ok).not.toBe(true);
+  expect(rpc).not.toHaveBeenCalled();
+  rpc.mockRejectedValue(new Error("transport"));
+  expect(
+    (await submitFeedbackInline({ message: "" }, form())).message,
+  ).toContain("Conservamos el borrador");
+  expect(revalidatePath).not.toHaveBeenCalled();
+});
+it("checks session and revalidates only confirmed success", async () => {
+  requireAccess.mockResolvedValueOnce({ state: "pending" });
+  expect((await submitFeedbackInline({ message: "" }, form())).ok).not.toBe(
+    true,
+  );
+  rpc.mockResolvedValue({ error: null });
+  expect((await submitFeedbackInline({ message: "" }, form())).ok).toBe(true);
+  expect(revalidatePath).toHaveBeenCalledTimes(3);
+});
