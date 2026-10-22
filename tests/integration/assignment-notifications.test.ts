@@ -162,8 +162,11 @@ it("cancelling the meeting tells current assignees it was cancelled", async () =
   });
 });
 it("RLS: own notices only, read flag is the only writable column, no inserts, anon denied", async () => {
-  expect((await notices(1)).length).toBe(0);
-  expect((await notices(3)).length).toBe(0);
+  // Admin and planner only get planning notices (T5), never someone else's own notices.
+  for (const user of [1, 3])
+    expect(
+      (await notices(user)).every((n) => n.kind.startsWith("planner_")),
+    ).toBe(true);
   expect((await notices(7)).length).toBe(0);
   await expect(
     as(null, "select * from public.assignment_notifications"),

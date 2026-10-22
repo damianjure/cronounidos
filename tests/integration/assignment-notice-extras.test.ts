@@ -1,0 +1,141 @@
+import { beforeAll, afterAll, expect, it } from "vitest";
+import { PGlite } from "@electric-sql/pglite";
+import { readFileSync, readdirSync } from "node:fs";
+let db: PGlite;
+const id = (n: number) =>
+  `92000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const org = id(100),
+  otherOrg = id(101),
+  team = id(200),
+  role = id(210),
+  ana = id(400),
+  soon = id(300),
+  later = id(301),
+  week = id(302),
+  pos1 = id(330),
+  pos2 = id(331),
+  pos3 = id(332),
+  asg1 = id(500),
+  asg2 = id(501),
+  asg3 = id(502);
+// Users: 1 admin, 3 planner, 4 Ana, 5 leader of the team, 6 leader of another team, 7 other org.
+async function as(n: number | null, sql: string) {
+  await db.exec(
+    `set role ${n === null ? "anon" : "authenticated"};select set_config('request.jwt.claim.sub','${n === null ? "" : id(n)}',false)`,
+  );
+  try {
+    return await db.query(sql);
+  } finally {
+    await db.exec("reset role");
+  }
+}
+const kinds = async (user: number, kind: string) =>
+  (
+    await db.query<{
+      assignment_id: string;
+      payload_json: Record<string, string>;
+    }>(
+      `select assignment_id,payload_json from public.assignment_notifications where user_id='${id(user)}' and kind='${kind}' order by created_at`,
+    )
+  ).rows;
+function meeting(meetingId: string, revisionId: string, offset: number) {
+  return `insert into public.meetings(id,org_id,title,date,start_local_time) values('${meetingId}','${org}','Reunión +${offset}',current_date+${offset},'10:00');
+insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time) values('${revisionId}','${org}','${meetingId}',1,'${id(3)}',now()+interval '${offset} days','Reunión +${offset}',current_date+${offset},'10:00');
+update public.meeting_revisions set published_at=now() where id='${revisionId}';
+update public.meetings set published_revision_id='${revisionId}',status='published' where id='${meetingId}';`;
+}
+beforeAll(async () => {
+  db = new PGlite();
+  await db.exec(
+    `create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text default 'ficticio@example.invalid',raw_user_meta_data jsonb not null default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
+  );
+  for (const f of readdirSync("supabase/migrations").sort())
+    await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
+  await db.exec(`insert into public.organizations(id,name,slug) values('${org}','Extras','extras-a'),('${otherOrg}','Otra','extras-b');
+insert into auth.users(id) values ${[1, 3, 4, 5, 6, 7].map((n) => `('${id(n)}')`).join(",")};
+update public.profiles set approved_at=now();
+insert into public.memberships(org_id,user_id,status) values ${[1, 3, 4, 5, 6].map((n) => `('${org}','${id(n)}','approved')`).join(",")},('${otherOrg}','${id(7)}','approved');
+insert into public.teams(id,org_id,name) values('${team}','${org}','Media'),('${id(201)}','${org}','Alabanza');
+insert into public.roles(id,org_id,team_id,name) values('${role}','${org}','${team}','Cámaras');
+insert into public.people(id,org_id,first_name,last_name) values('${ana}','${org}','Ana','Ficticia');
+update public.profiles set person_id='${ana}',org_id='${org}' where user_id='${id(4)}';
+insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${team}','${ana}');
+insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${id(1)}','administer',null),('${org}','${id(3)}','plan',null),('${org}','${id(5)}','assign','${team}'),('${org}','${id(6)}','assign','${id(201)}'),('${otherOrg}','${id(7)}','administer',null);
+${meeting(soon, id(310), 2)}
+${meeting(later, id(311), 6)}
+${meeting(week, id(312), 9)}
+insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority) values('${pos1}','${org}','${soon}','${team}','${role}','critical'),('${pos2}','${org}','${later}','${team}','${role}','critical'),('${pos3}','${org}','${week}','${team}','${role}','critical');
+insert into public.assignments(id,org_id,meeting_id,position_id,person_id) values('${asg1}','${org}','${soon}','${pos1}','${ana}'),('${asg2}','${org}','${later}','${pos2}','${ana}'),('${asg3}','${org}','${week}','${pos3}','${ana}');`);
+});
+afterAll(async () => await db.close());
+it("reminds pending assignments within three days, once", async () => {
+  await db.exec("select private.send_assignment_reminders()");
+  await db.exec("select private.send_assignment_reminders()");
+  const reminders = await kinds(4, "reminder_pending");
+  expect(reminders.map((r) => r.assignment_id)).toEqual([asg1]);
+  expect(reminders[0].payload_json).toMatchObject({
+    title: "Reunión +2",
+    role: "Cámaras",
+  });
+  await expect(
+    as(4, "select private.send_assignment_reminders()"),
+  ).rejects.toThrow(/permission denied/);
+});
+it("a confirmed assignment gets no reminder", async () => {
+  const confirmed = id(503);
+  await db.exec(`${meeting(id(303), id(313), 1)}
+insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority) values('${id(333)}','${org}','${id(303)}','${team}','${role}','critical');
+insert into public.assignments(id,org_id,meeting_id,position_id,person_id) values('${confirmed}','${org}','${id(303)}','${id(333)}','${ana}');`);
+  await as(4, `select public.confirm_assignment('${confirmed}','confirmed')`);
+  await db.exec("select private.send_assignment_reminders()");
+  expect(
+    (await kinds(4, "reminder_pending")).map((r) => r.assignment_id),
+  ).toEqual([asg1]);
+});
+it("planning hears when someone answers they cannot serve; the person does not", async () => {
+  await as(4, `select public.confirm_assignment('${asg1}','unavailable')`);
+  for (const user of [1, 3, 5]) {
+    const rows = await kinds(user, "planner_unavailable_response");
+    expect(rows.map((r) => r.assignment_id)).toEqual([asg1]);
+    expect(rows[0].payload_json).toMatchObject({
+      person: "Ana Ficticia",
+      role: "Cámaras",
+      title: "Reunión +2",
+    });
+  }
+  for (const user of [4, 6, 7])
+    expect(await kinds(user, "planner_unavailable_response")).toEqual([]);
+});
+it("planning hears when someone marks a day they are already assigned on", async () => {
+  await as(
+    4,
+    `select public.add_unavailability('${ana}',current_date+9,current_date+10,'Viaje')`,
+  );
+  await as(
+    4,
+    `select public.add_unavailability('${ana}',current_date+30,current_date+31,null)`,
+  );
+  for (const user of [1, 3, 5]) {
+    const rows = await kinds(user, "planner_unavailability_conflict");
+    expect(rows.map((r) => r.assignment_id)).toEqual([asg3]);
+    expect(JSON.stringify(rows)).not.toContain("Viaje");
+  }
+  expect(await kinds(4, "planner_unavailability_conflict")).toEqual([]);
+  expect(await kinds(6, "planner_unavailability_conflict")).toEqual([]);
+  // A second overlapping range does not repeat an unread notice.
+  await as(
+    4,
+    `select public.add_unavailability('${ana}',current_date+9,current_date+9,null)`,
+  );
+  expect(await kinds(3, "planner_unavailability_conflict")).toHaveLength(1);
+});
+it("planning notices are private to each planner", async () => {
+  expect(
+    (
+      await as(
+        4,
+        "select count(*)::int n from public.assignment_notifications where kind::text like 'planner_%'",
+      )
+    ).rows,
+  ).toEqual([{ n: 0 }]);
+});

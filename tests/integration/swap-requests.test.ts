@@ -1,0 +1,194 @@
+import { beforeAll, afterAll, expect, it } from "vitest";
+import { PGlite } from "@electric-sql/pglite";
+import { readFileSync, readdirSync } from "node:fs";
+let db: PGlite;
+const id = (n: number) =>
+  `94000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const org = id(100),
+  team = id(200),
+  otherTeam = id(201),
+  role = id(210),
+  ana = id(400),
+  beto = id(401),
+  carla = id(402),
+  meeting = id(300),
+  rev = id(310),
+  position = id(330),
+  assignment = id(500);
+// Users: 3 planner, 4 Ana (assigned), 5 leader of the team, 6 Beto, 8 Carla (other team).
+async function as(n: number | null, sql: string) {
+  await db.exec(
+    `set role ${n === null ? "anon" : "authenticated"};select set_config('request.jwt.claim.sub','${n === null ? "" : id(n)}',false)`,
+  );
+  try {
+    return await db.query(sql);
+  } finally {
+    await db.exec("reset role");
+  }
+}
+const kinds = async (user: number, kind: string) =>
+  (
+    await db.query<{ payload_json: Record<string, string> }>(
+      `select payload_json from public.assignment_notifications where user_id='${id(user)}' and kind='${kind}'`,
+    )
+  ).rows;
+beforeAll(async () => {
+  db = new PGlite();
+  await db.exec(
+    `create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text default 'ficticio@example.invalid',raw_user_meta_data jsonb not null default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
+  );
+  for (const f of readdirSync("supabase/migrations").sort())
+    await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
+  await db.exec(`insert into public.organizations(id,name,slug) values('${org}','Cambios','swap-a');
+insert into auth.users(id) values ${[3, 4, 5, 6, 8].map((n) => `('${id(n)}')`).join(",")};
+update public.profiles set approved_at=now();
+insert into public.memberships(org_id,user_id,status) values ${[3, 4, 5, 6, 8].map((n) => `('${org}','${id(n)}','approved')`).join(",")};
+insert into public.teams(id,org_id,name) values('${team}','${org}','Media'),('${otherTeam}','${org}','Alabanza');
+insert into public.roles(id,org_id,team_id,name) values('${role}','${org}','${team}','Cámaras');
+insert into public.people(id,org_id,first_name,last_name) values('${ana}','${org}','Ana','Ficticia'),('${beto}','${org}','Beto','Ficticio'),('${carla}','${org}','Carla','Ficticia');
+update public.profiles set person_id='${ana}',org_id='${org}' where user_id='${id(4)}';
+update public.profiles set person_id='${beto}',org_id='${org}' where user_id='${id(6)}';
+update public.profiles set person_id='${carla}',org_id='${org}' where user_id='${id(8)}';
+insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${team}','${ana}'),('${org}','${team}','${beto}'),('${org}','${otherTeam}','${carla}');
+insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${id(3)}','plan',null),('${org}','${id(3)}','assign',null),('${org}','${id(3)}','read_people',null),('${org}','${id(5)}','assign','${team}'),('${org}','${id(5)}','read_people','${team}');
+insert into public.meetings(id,org_id,title,date,start_local_time) values('${meeting}','${org}','Domingo',current_date+7,'10:00');
+insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time) values('${rev}','${org}','${meeting}',1,'${id(3)}',now()+interval '7 days','Domingo',current_date+7,'10:00');
+update public.meeting_revisions set published_at=now() where id='${rev}';
+update public.meetings set published_revision_id='${rev}',status='published' where id='${meeting}';
+insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority) values('${position}','${org}','${meeting}','${team}','${role}','critical');
+insert into public.assignments(id,org_id,meeting_id,position_id,person_id) values('${assignment}','${org}','${meeting}','${position}','${ana}');`);
+});
+afterAll(async () => await db.close());
+it("only the assigned person proposes someone from the same team", async () => {
+  await expect(
+    as(
+      6,
+      `select public.request_swap('${assignment}','${beto}','Me surgió un viaje')`,
+    ),
+  ).rejects.toThrow(/Forbidden/);
+  await expect(
+    as(4, `select public.request_swap('${assignment}','${carla}',null)`),
+  ).rejects.toThrow(/same team/);
+  await expect(
+    as(4, `select public.request_swap('${assignment}','${ana}',null)`),
+  ).rejects.toThrow(/same team|Invalid/);
+  await as(
+    4,
+    `select public.request_swap('${assignment}','${beto}','Me surgió un viaje')`,
+  );
+  await expect(
+    as(4, `select public.request_swap('${assignment}','${beto}',null)`),
+  ).rejects.toThrow(/pending/);
+});
+it("planning hears about the request; the request is visible to them and the requester only", async () => {
+  for (const user of [3, 5]) {
+    const rows = await kinds(user, "planner_swap_request");
+    expect(rows).toHaveLength(1);
+    expect(rows[0].payload_json).toMatchObject({
+      person: "Ana Ficticia",
+      proposedPerson: "Beto Ficticio",
+      role: "Cámaras",
+    });
+  }
+  const count = async (n: number) =>
+    (
+      (await as(n, "select count(*)::int n from public.swap_requests"))
+        .rows[0] as { n: number }
+    ).n;
+  expect([
+    await count(4),
+    await count(3),
+    await count(5),
+    await count(6),
+    await count(8),
+  ]).toEqual([1, 1, 1, 0, 0]);
+  await expect(
+    as(4, "update public.swap_requests set status='approved'"),
+  ).rejects.toThrow(/permission denied/);
+});
+it("a member cannot approve; the leader approves and the replacement follows Puestos rules", async () => {
+  const request = (
+    await db.query<{ id: string }>("select id from public.swap_requests")
+  ).rows[0].id;
+  await expect(
+    as(4, `select public.decide_swap('${request}',true)`),
+  ).rejects.toThrow(/Forbidden/);
+  await as(5, `select public.decide_swap('${request}',true)`);
+  const rows = (
+    await db.query<{
+      person_id: string;
+      replaced_by_id: string | null;
+      status: string;
+    }>(
+      `select person_id,replaced_by_id,status from public.assignments where position_id='${position}' order by replaced_by_id nulls last`,
+    )
+  ).rows;
+  expect(rows.map((r) => [r.person_id, r.replaced_by_id === null])).toEqual([
+    [ana, false],
+    [beto, true],
+  ]);
+  expect(rows[1].status).toBe("pending");
+  expect(
+    (await db.query("select status,decided_by from public.swap_requests")).rows,
+  ).toEqual([{ status: "approved", decided_by: id(5) }]);
+  expect((await kinds(6, "assigned")).length).toBe(1);
+  expect((await kinds(4, "removed")).length).toBe(1);
+  await expect(
+    as(5, `select public.decide_swap('${request}',false)`),
+  ).rejects.toThrow(/not pending/);
+});
+it("a rejected request tells the requester; a stale one cannot be approved", async () => {
+  const current = (
+    await db.query<{ id: string }>(
+      `select id from public.assignments where position_id='${position}' and replaced_by_id is null`,
+    )
+  ).rows[0].id;
+  await as(
+    6,
+    `select public.request_swap('${current}','${ana}','Cambio de turno')`,
+  );
+  const request = (
+    await db.query<{ id: string }>(
+      "select id from public.swap_requests where status='pending'",
+    )
+  ).rows[0].id;
+  await as(3, `select public.decide_swap('${request}',false)`);
+  expect((await kinds(6, "swap_rejected")).length).toBe(1);
+  await as(6, `select public.request_swap('${current}','${ana}',null)`);
+  const again = (
+    await db.query<{ id: string }>(
+      "select id from public.swap_requests where status='pending'",
+    )
+  ).rows[0].id;
+  await db.exec(
+    `update public.assignments set status='unavailable',responded_at=now() where id='${current}'`,
+  );
+  await expect(
+    as(3, `select public.decide_swap('${again}',true)`),
+  ).rejects.toThrow(/stale/i);
+  await as(6, `select public.cancel_swap('${again}')`);
+  expect(
+    (
+      await db.query(
+        `select status from public.swap_requests where id='${again}'`,
+      )
+    ).rows,
+  ).toEqual([{ status: "cancelled" }]);
+});
+it("candidates are teammates only, and only for the assignee", async () => {
+  const current = (
+    await db.query<{ id: string; person_id: string }>(
+      `select id,person_id from public.assignments where position_id='${position}' and replaced_by_id is null`,
+    )
+  ).rows[0];
+  const owner = current.person_id === beto ? 6 : 4;
+  const names = (
+    await as(owner, `select name from public.swap_candidates('${current.id}')`)
+  ).rows as { name: string }[];
+  expect(names.map((n) => n.name)).toEqual([
+    owner === 6 ? "Ana Ficticia" : "Beto Ficticio",
+  ]);
+  expect(
+    (await as(8, `select * from public.swap_candidates('${current.id}')`)).rows,
+  ).toEqual([]);
+});
