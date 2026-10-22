@@ -196,3 +196,41 @@ it("only who can manage a person removes their days", async () => {
     ).rows,
   ).toEqual([{ n: 0 }]);
 });
+it("checks the day of the revision being written, not the previous one", async () => {
+  // Same order as write_editor_revision: the new revision row exists before
+  // its assignments, while draft_revision_id still points at the old one.
+  const m3 = id(303),
+    oldRev = id(313),
+    newRev = id(314),
+    p4 = id(334);
+  await db.exec(`insert into public.meetings(id,org_id,title,date,start_local_time) values('${m3}','${org}','Mueve fecha',current_date+41,'10:00');
+insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time) values('${oldRev}','${org}','${m3}',1,'${id(3)}',now()+interval '41 days','Mueve fecha',current_date+41,'10:00');
+update public.meetings set draft_revision_id='${oldRev}' where id='${m3}';
+insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index) values('${p4}','${org}','${m3}','${team}','${role}','critical',1);`);
+  await as(3, add(beto, "current_date+50", "current_date+50"));
+  await db.exec(
+    `insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time) values('${newRev}','${org}','${m3}',2,'${id(3)}',now()+interval '50 days','Mueve fecha',current_date+50,'10:00')`,
+  );
+  await expect(
+    db.exec(
+      `insert into public.assignments(org_id,meeting_id,position_id,person_id) values('${org}','${m3}','${p4}','${beto}')`,
+    ),
+  ).rejects.toThrow(/Person unavailable/);
+});
+it("a declined or replaced row does not exempt someone from the reason", async () => {
+  const m4 = id(304),
+    rev4 = id(315),
+    p5 = id(335),
+    p6 = id(336);
+  await db.exec(`insert into public.meetings(id,org_id,title,date,start_local_time) values('${m4}','${org}','Rechazo',current_date+60,'10:00');
+insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time) values('${rev4}','${org}','${m4}',1,'${id(3)}',now()+interval '60 days','Rechazo',current_date+60,'10:00');
+update public.meetings set draft_revision_id='${rev4}' where id='${m4}';
+insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index) values('${p5}','${org}','${m4}','${team}','${role}','critical',1),('${p6}','${org}','${m4}','${team}','${role}','required',2);
+insert into public.assignments(org_id,meeting_id,position_id,person_id,status,responded_at) values('${org}','${m4}','${p5}','${ana}','unavailable',now());`);
+  await as(4, add(ana, "current_date+60", "current_date+60", "No llego"));
+  await expect(
+    db.exec(
+      `insert into public.assignments(org_id,meeting_id,position_id,person_id) values('${org}','${m4}','${p6}','${ana}')`,
+    ),
+  ).rejects.toThrow(/Person unavailable/);
+});

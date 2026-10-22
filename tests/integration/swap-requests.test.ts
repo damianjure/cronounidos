@@ -192,3 +192,26 @@ it("candidates are teammates only, and only for the assignee", async () => {
     (await as(8, `select * from public.swap_candidates('${current.id}')`)).rows,
   ).toEqual([]);
 });
+it("approval re-checks that the proposed person still belongs to the team", async () => {
+  const current = (
+    await db.query<{ id: string; person_id: string }>(
+      `select id,person_id from public.assignments where position_id='${position}' and replaced_by_id is null`,
+    )
+  ).rows[0];
+  await db.exec(
+    `update public.assignments set status='pending',responded_at=null where id='${current.id}'`,
+  );
+  const owner = current.person_id === beto ? 6 : 4;
+  const mate = current.person_id === beto ? ana : beto;
+  await as(owner, `select public.request_swap('${current.id}','${mate}',null)`);
+  const request = (
+    await db.query<{ id: string }>(
+      "select id from public.swap_requests where status='pending'",
+    )
+  ).rows[0].id;
+  await db.exec(`update public.people set active=false where id='${mate}'`);
+  await expect(
+    as(5, `select public.decide_swap('${request}',true)`),
+  ).rejects.toThrow(/stale/i);
+  await db.exec(`update public.people set active=true where id='${mate}'`);
+});
