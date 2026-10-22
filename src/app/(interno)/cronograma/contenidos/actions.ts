@@ -56,6 +56,14 @@ export async function saveCatalogItem(
                 name: "youtubeUrl",
                 message: "Pegá un enlace HTTPS a un video de YouTube.",
               },
+              bpm: {
+                name: "bpm",
+                message: "Ingresá un BPM entre 20 y 300, o dejalo vacío.",
+              },
+              lyrics_url: {
+                name: "lyricsUrl",
+                message: "Pegá un enlace HTTPS válido, sin credenciales.",
+              },
               url: {
                 name: "url",
                 message: "Pegá un enlace HTTPS válido, sin credenciales.",

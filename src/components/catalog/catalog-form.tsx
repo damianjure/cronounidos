@@ -11,6 +11,8 @@ type Values = {
   artist: string;
   spotifyUrl: string;
   youtubeUrl: string;
+  bpm: string;
+  lyricsUrl: string;
   description: string;
   seriesId: string;
   preacherPersonId: string;
@@ -24,6 +26,8 @@ const empty: Values = {
   artist: "",
   spotifyUrl: "",
   youtubeUrl: "",
+  bpm: "",
+  lyricsUrl: "",
   description: "",
   seriesId: "",
   preacherPersonId: "",
@@ -128,6 +132,33 @@ export function CatalogForm({
               <small>
                 Video o enlace corto youtu.be; no se importa el audio.
               </small>
+            </label>
+          </div>
+          <div className="field-grid">
+            <label className="field">
+              BPM (opcional)
+              <input
+                aria-label="BPM (opcional)"
+                type="number"
+                inputMode="numeric"
+                name="bpm"
+                min={20}
+                max={300}
+                {...control("bpm")}
+              />
+              {fieldError("bpm")}
+            </label>
+            <label className="field">
+              Letra o acordes (opcional)
+              <input
+                aria-label="Letra o acordes (opcional)"
+                type="url"
+                name="lyricsUrl"
+                maxLength={2048}
+                placeholder="https://…"
+                {...control("lyricsUrl")}
+              />
+              {fieldError("lyricsUrl")}
             </label>
           </div>
         </>

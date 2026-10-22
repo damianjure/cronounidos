@@ -1,5 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
+import { weeklyDates } from "@/lib/editor/series";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
@@ -87,6 +88,32 @@ export async function createMeeting(
       message: "Plantilla inválida.",
       fieldErrors: { templateId: "Seleccioná una plantilla válida." },
     };
+  const until = String(form.get("repeatUntil") || "");
+  if (until) {
+    let dates: string[];
+    try {
+      dates = weeklyDates(parsed.data.date, until);
+    } catch (problem) {
+      return {
+        message: "Revisá los campos indicados.",
+        fieldErrors: {
+          repeatUntil:
+            problem instanceof Error
+              ? problem.message
+              : "Revisá la fecha final.",
+        },
+      };
+    }
+    const { error } = await a.client.rpc("create_meeting_series", {
+      p_org: a.orgId,
+      p_metadata: parsed.data,
+      p_template: template,
+      p_dates: dates,
+    });
+    if (error) return { message: readableError(error) };
+    revalidatePath("/cronograma");
+    return redirect(`/cronograma?serie=${dates.length}`);
+  }
   const { data, error } = await a.client.rpc("create_editor_meeting", {
     p_org: a.orgId,
     p_metadata: parsed.data,

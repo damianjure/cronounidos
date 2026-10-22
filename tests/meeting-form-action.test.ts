@@ -18,3 +18,45 @@ it("identifies timezone errors before accessing the database", async () => {
   });
   expect(m.context).not.toHaveBeenCalled();
 });
+function meetingForm(extra: Record<string, string>) {
+  const f = new FormData();
+  for (const [k, v] of Object.entries({
+    title: "Serie ficticia",
+    date: "2029-11-04",
+    startLocalTime: "10:00",
+    timezone: "America/Argentina/Buenos_Aires",
+    ...extra,
+  }))
+    f.set(k, v);
+  return f;
+}
+it("a weekly series creates every date through one transactional call", async () => {
+  const rpc = vi.fn().mockResolvedValue({ data: ["a", "b", "c"], error: null });
+  m.context.mockResolvedValue({ orgId: "org", client: { rpc } });
+  await createMeeting(
+    { message: "" },
+    meetingForm({ repeatUntil: "2029-11-18" }),
+  );
+  expect(rpc).toHaveBeenCalledWith("create_meeting_series", {
+    p_org: "org",
+    p_metadata: expect.objectContaining({
+      date: "2029-11-04",
+      title: "Serie ficticia",
+    }),
+    p_template: null,
+    p_dates: ["2029-11-04", "2029-11-11", "2029-11-18"],
+  });
+});
+it("an end date that yields one meeting is a field error, not a database call", async () => {
+  const rpc = vi.fn();
+  m.context.mockResolvedValue({ orgId: "org", client: { rpc } });
+  expect(
+    await createMeeting(
+      { message: "" },
+      meetingForm({ repeatUntil: "2029-11-05" }),
+    ),
+  ).toMatchObject({
+    fieldErrors: { repeatUntil: expect.stringContaining("al menos dos") },
+  });
+  expect(rpc).not.toHaveBeenCalled();
+});

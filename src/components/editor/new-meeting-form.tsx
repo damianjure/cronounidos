@@ -27,6 +27,7 @@ export function NewMeetingForm({
     meetingTypeId: "",
     seriesId: "",
     templateId: "",
+    repeatUntil: "",
   });
   const input = (name: string) => ({
     ...attrs(name),
@@ -82,6 +83,18 @@ export function NewMeetingForm({
             required
           />
           {fieldError("timezone")}
+        </label>
+        <label className="field">
+          Repetir cada semana hasta (opcional)
+          <input
+            type="date"
+            aria-label="Repetir cada semana hasta (opcional)"
+            name="repeatUntil"
+            min={values.date || undefined}
+            {...input("repeatUntil")}
+          />
+          {fieldError("repeatUntil")}
+          <small>Crea hasta 12 reuniones iguales, una por semana.</small>
         </label>
         {[
           ["meetingTypeId", "Tipo", types],

@@ -1,4 +1,5 @@
 import { appPath } from "@/lib/app-path";
+import { dateLabel } from "@/lib/date-label";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { SongLinks } from "@/components/song-links";
@@ -52,6 +53,29 @@ export default async function Songs({
     youtube_url: string | null;
   }[];
   const filtered = rows.slice(0, 50);
+  const ids = filtered.map((s) => s.id);
+  const [details, played] = await Promise.all([
+    ids.length
+      ? a.client.from("songs").select("id,bpm,lyrics_url").in("id", ids)
+      : Promise.resolve({ data: [], error: null }),
+    a.client.rpc("song_last_played", { p_org: a.orgId }),
+  ]);
+  if (details.error || played.error)
+    throw new Error("No se pudo cargar la biblioteca de canciones.");
+  const extra = new Map(
+    (
+      (details.data ?? []) as {
+        id: string;
+        bpm: number | null;
+        lyrics_url: string | null;
+      }[]
+    ).map((row) => [row.id, row]),
+  );
+  const lastPlayed = new Map(
+    ((played.data ?? []) as { song_id: string; last_played: string }[]).map(
+      (row) => [row.song_id, row.last_played],
+    ),
+  );
   const pageLink = (n: number) =>
     `/canciones?${new URLSearchParams({ q, page: String(n) })}`;
   return (
@@ -91,7 +115,24 @@ export default async function Songs({
             <p className="muted">
               {s.artist ?? "Sin artista indicado"} ·{" "}
               {s.active ? "Activa" : "Inactiva"}
+              {extra.get(s.id)?.bpm ? ` · ${extra.get(s.id)!.bpm} BPM` : ""}
             </p>
+            <p className="muted">
+              {lastPlayed.get(s.id)
+                ? `Última vez: ${dateLabel(lastPlayed.get(s.id)!)}`
+                : "Todavía no se cantó en un cronograma publicado."}
+            </p>
+            {extra.get(s.id)?.lyrics_url && (
+              <p>
+                <a
+                  href={extra.get(s.id)!.lyrics_url!}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Letra o acordes
+                </a>
+              </p>
+            )}
             <SongLinks spotifyUrl={s.spotify_url} youtubeUrl={s.youtube_url} />
             {!s.spotify_url && !s.youtube_url && (
               <p className="muted">Sin enlaces de referencia.</p>

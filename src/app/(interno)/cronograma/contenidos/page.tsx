@@ -249,6 +249,8 @@ export default async function Contents({
                           artist: String(item.artist ?? ""),
                           spotifyUrl: String(item.spotify_url ?? ""),
                           youtubeUrl: String(item.youtube_url ?? ""),
+                          bpm: item.bpm == null ? "" : String(item.bpm),
+                          lyricsUrl: String(item.lyrics_url ?? ""),
                           description: String(item.description ?? ""),
                           seriesId: String(item.series_id ?? ""),
                           preacherPersonId: String(

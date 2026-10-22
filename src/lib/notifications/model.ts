@@ -5,6 +5,11 @@ export const noticeKind = z.enum([
   "removed",
   "schedule_changed",
   "meeting_cancelled",
+  "reminder_pending",
+  "planner_unavailable_response",
+  "planner_unavailability_conflict",
+  "planner_swap_request",
+  "swap_rejected",
 ]);
 export type NoticeKind = z.infer<typeof noticeKind>;
 // Payload frozen by the database when the notice was created.
@@ -17,6 +22,8 @@ const noticePayload = z.object({
   activity: z.string().optional(),
   previousDate: z.string().optional(),
   previousTime: z.string().optional(),
+  person: z.string().optional(),
+  proposedPerson: z.string().optional(),
 });
 export const assignmentNotice = z.object({
   id: z.uuid(),
@@ -48,6 +55,31 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
       };
     case "meeting_cancelled":
       return { title: `Se canceló ${p.title}`, detail: meeting };
+    case "reminder_pending":
+      return {
+        title: `Recordatorio: confirmá tu asignación ${what}`,
+        detail: meeting,
+      };
+    case "planner_unavailable_response":
+      return {
+        title: `${p.person ?? "Una persona"} respondió que no puede`,
+        detail: [p.role ?? p.activity, meeting].filter(Boolean).join(" · "),
+      };
+    case "planner_unavailability_conflict":
+      return {
+        title: `${p.person ?? "Una persona"} marcó que no está disponible ese día`,
+        detail: [p.role ?? p.activity, meeting].filter(Boolean).join(" · "),
+      };
+    case "planner_swap_request":
+      return {
+        title: `${p.person ?? "Una persona"} pidió un cambio con ${p.proposedPerson ?? "otra persona"}`,
+        detail: [p.role ?? p.activity, meeting].filter(Boolean).join(" · "),
+      };
+    case "swap_rejected":
+      return {
+        title: "Planificación rechazó tu pedido de cambio",
+        detail: [p.role ?? p.activity, meeting].filter(Boolean).join(" · "),
+      };
     case "schedule_changed": {
       const before = when(p.previousDate ?? p.date, p.previousTime ?? p.time);
       return {
@@ -64,4 +96,9 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
 }
 // Only notices about an assignment that is still offered can be answered.
 export const canRespond = (kind: NoticeKind) =>
-  kind === "assigned" || kind === "schedule_changed";
+  kind === "assigned" ||
+  kind === "schedule_changed" ||
+  kind === "reminder_pending";
+// Notices sent to planning about someone else's assignment.
+export const isPlannerNotice = (kind: NoticeKind) =>
+  kind.startsWith("planner_");

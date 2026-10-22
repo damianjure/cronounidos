@@ -45,12 +45,16 @@ export function parseCatalogInput(kind: CatalogKind, form: FormData) {
           active: z.boolean(),
           spotify_url: providerUrl("spotify"),
           youtube_url: providerUrl("youtube"),
+          bpm: z.coerce.number().int().min(20).max(300).nullable(),
+          lyrics_url: safeUrl.nullable(),
         })
         .parse({
           ...common,
           artist: nullable("artist"),
           spotify_url: nullable("spotifyUrl"),
           youtube_url: nullable("youtubeUrl"),
+          bpm: nullable("bpm"),
+          lyrics_url: nullable("lyricsUrl"),
           active: form.get("active") === "on",
         });
     case "announcements":

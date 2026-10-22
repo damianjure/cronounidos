@@ -79,3 +79,102 @@ export async function markAllNoticesRead() {
   refresh();
   return redirect("/avisos");
 }
+
+const swapInput = z.object({
+  noticeId: z.uuid(),
+  personId: z.uuid(),
+  note: z
+    .string()
+    .transform((value) => value.trim() || null)
+    .refine((value) => !value || value.length <= 300),
+});
+// The assigned person proposes a teammate; whoever can staff decides.
+export async function requestSwapFromNotice(form: FormData) {
+  const parsed = swapInput.safeParse({
+    noticeId: form.get("noticeId"),
+    personId: form.get("personId"),
+    note: String(form.get("note") ?? ""),
+  });
+  if (!parsed.success) return redirect("/avisos?error=datos");
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const found = await access.client
+    .from("assignment_notifications")
+    .select("id,kind,assignment_id,meeting_id")
+    .eq("id", parsed.data.noticeId)
+    .maybeSingle();
+  const notice = noticeRow.safeParse(found.data);
+  if (
+    found.error ||
+    !notice.success ||
+    !notice.data.assignment_id ||
+    !canRespond(notice.data.kind)
+  )
+    return redirect("/avisos?error=datos");
+  const { error } = await access.client.rpc("request_swap", {
+    p_assignment: notice.data.assignment_id,
+    p_person: parsed.data.personId,
+    p_note: parsed.data.note,
+  });
+  if (error)
+    return redirect(
+      `/avisos?error=${
+        error.message.includes("already pending")
+          ? "cambio-pendiente"
+          : error.message.includes("Invalid swap")
+            ? "vigente"
+            : "datos"
+      }`,
+    );
+  refresh(notice.data.meeting_id);
+  return redirect("/avisos?ok=cambio");
+}
+export async function decideSwapFromNotice(form: FormData) {
+  const noticeId = z.uuid().safeParse(form.get("noticeId"));
+  const decision = z
+    .enum(["approve", "reject"])
+    .safeParse(form.get("decision"));
+  if (!noticeId.success || !decision.success)
+    return redirect("/avisos?error=datos");
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const found = await access.client
+    .from("assignment_notifications")
+    .select("id,kind,assignment_id,meeting_id")
+    .eq("id", noticeId.data)
+    .maybeSingle();
+  const notice = noticeRow.safeParse(found.data);
+  if (
+    found.error ||
+    !notice.success ||
+    notice.data.kind !== "planner_swap_request" ||
+    !notice.data.assignment_id
+  )
+    return redirect("/avisos?error=datos");
+  const pending = await access.client
+    .from("swap_requests")
+    .select("id")
+    .eq("assignment_id", notice.data.assignment_id)
+    .eq("status", "pending")
+    .maybeSingle();
+  if (pending.error || !pending.data) return redirect("/avisos?error=resuelto");
+  const { error } = await access.client.rpc("decide_swap", {
+    p_request: pending.data.id,
+    p_approve: decision.data === "approve",
+  });
+  if (error)
+    return redirect(
+      `/avisos?error=${
+        error.message.includes("Person unavailable")
+          ? "disponibilidad"
+          : error.message.includes("stale") ||
+              error.message.includes("not pending")
+            ? "resuelto"
+            : "guardar"
+      }`,
+    );
+  refresh(notice.data.meeting_id);
+  return redirect(
+    `/avisos?ok=${decision.data === "approve" ? "aprobado" : "rechazado"}`,
+  );
+}

@@ -30,6 +30,13 @@ export async function staffPosition(form: FormData) {
   const p = value.data;
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
+  const reason = await justifyIfRequested(
+    access,
+    p.meetingId,
+    p.personId,
+    form,
+  );
+  if (reason) return finish(p.meetingId, reason);
   const { error } = await access.client.rpc("staff_meeting_position", {
     p_position: p.positionId,
     p_version: p.version,
@@ -39,6 +46,32 @@ export async function staffPosition(form: FormData) {
     p_responded_at: p.respondedAt,
   });
   finish(p.meetingId, error?.message);
+}
+// A reason typed in the form is recorded before assigning someone who marked
+// the meeting day as unavailable; without it the database refuses.
+async function justifyIfRequested(
+  access: Extract<
+    Awaited<ReturnType<typeof requireAccess>>,
+    { state: "approved" }
+  >,
+  meetingId: string,
+  personId: string,
+  form: FormData,
+) {
+  const reason = String(form.get("unavailableReason") ?? "").trim();
+  if (!reason) return null;
+  if (reason.length < 3 || reason.length > 300) return "Invalid reason";
+  const { error } = await access.client.rpc("justify_unavailable_assignment", {
+    p_meeting: meetingId,
+    p_person: personId,
+    p_reason: reason,
+  });
+  return error?.message ?? null;
+}
+function errorCode(error: string) {
+  if (error.includes("Person unavailable")) return "disponibilidad";
+  if (error.includes("Invalid reason")) return "motivo";
+  return error.toLowerCase().includes("conflict") ? "conflicto" : "guardar";
 }
 function finish(id: string, error?: string) {
   for (const path of [
@@ -50,7 +83,7 @@ function finish(id: string, error?: string) {
   ])
     revalidatePath(path);
   redirect(
-    `/cronograma/${id}/puestos${error ? `?error=${error.toLowerCase().includes("conflict") ? "conflicto" : "guardar"}` : "?ok=1"}`,
+    `/cronograma/${id}/puestos${error ? `?error=${errorCode(error)}` : "?ok=1"}`,
   );
 }
 
@@ -110,6 +143,13 @@ export async function replaceBlockPerson(form: FormData) {
   const p = value.data;
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
+  const reason = await justifyIfRequested(
+    access,
+    p.meetingId,
+    p.personId,
+    form,
+  );
+  if (reason) return finish(p.meetingId, reason);
   const { error } = await access.client.rpc("replace_block_person", {
     p_meeting: p.meetingId,
     p_version: p.version,

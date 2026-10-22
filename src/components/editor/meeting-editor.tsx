@@ -20,6 +20,9 @@ import {
 import { Plus, Trash2, Copy, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { useReasonPrompt } from "@/components/ui/reason-dialog";
+import { unavailableOn } from "@/lib/availability/model";
+import { justifyUnavailable } from "@/app/(interno)/disponibilidad/actions";
 import {
   saveMeeting,
   duplicateMeeting,
@@ -72,14 +75,18 @@ export function MeetingEditor({
   catalog,
   demo = false,
   initialBlock,
+  unavailability = [],
 }: {
   initial: EditorSnapshot;
   catalog: Catalog;
   demo?: boolean;
   initialBlock?: string;
+  // Marked days of people the session can assign (dates only, no notes).
+  unavailability?: { person_id: string; starts_on: string; ends_on: string }[];
 }) {
   const mobile = useMobileLayout();
   const [confirmDialog, confirm] = useConfirm();
+  const [reasonDialog, askReason] = useReasonPrompt();
   const details = useDetailStack<AgendaFrame>();
   const editBefore = useRef<EditorSnapshot | null>(null);
   const [snapshot, setSnapshot] = useState(initial);
@@ -359,6 +366,7 @@ export function MeetingEditor({
   useEffect(() => {
     latest.current = { requestMove };
   });
+  const unavailable = unavailableOn(unavailability, snapshot.metadata.date);
   const headingSummary = editorHeadingSummary({
     date: snapshot.metadata.date,
     startLocalTime: snapshot.metadata.startLocalTime,
@@ -1115,7 +1123,9 @@ export function MeetingEditor({
                           )
                           .map((p) => (
                             <option key={p.id} value={p.id}>
-                              {p.name}
+                              {unavailable.has(p.id)
+                                ? `${p.name} · no disponible ese día`
+                                : p.name}
                             </option>
                           ))}
                       </select>
@@ -1124,7 +1134,29 @@ export function MeetingEditor({
                   <Button
                     variant="outline"
                     disabled={busy || !person}
-                    onClick={() => {
+                    onClick={async () => {
+                      if (unavailable.has(person)) {
+                        const name =
+                          catalog.people.find((p) => p.id === person)?.name ??
+                          "Esta persona";
+                        const reason = await askReason({
+                          title: `${name} marcó que no está disponible ese día`,
+                          description:
+                            "Podés agregarla igual: el motivo queda registrado para planificación.",
+                          confirmLabel: "Agregar con motivo",
+                          cancelLabel: "Elegir a otra persona",
+                        });
+                        if (!reason) return;
+                        const justified = await justifyUnavailable(
+                          snapshot.meetingId,
+                          person,
+                          reason,
+                        );
+                        if (!justified.ok) {
+                          setError(justified.message);
+                          return;
+                        }
+                      }
                       edit({
                         responsibles: [
                           ...active.responsibles,
@@ -1155,6 +1187,32 @@ export function MeetingEditor({
                   disabled={busy}
                   onChange={(songIds) => edit({ songIds })}
                 />
+                {active.songIds.length > 0 && (
+                  <fieldset className="editor-fields song-keys" disabled={busy}>
+                    <legend>Tono de cada canción (opcional)</legend>
+                    {active.songIds.map((songId) => {
+                      const song = catalog.songs.find((s) => s.id === songId);
+                      return (
+                        <label className="field" key={songId}>
+                          {`Tono de ${song?.name ?? "la canción"}`}
+                          <input
+                            maxLength={12}
+                            placeholder="Re, Sol#m…"
+                            value={active.songKeys?.[songId] ?? ""}
+                            onChange={(e) =>
+                              edit({
+                                songKeys: {
+                                  ...active.songKeys,
+                                  [songId]: e.target.value,
+                                },
+                              })
+                            }
+                          />
+                        </label>
+                      );
+                    })}
+                  </fieldset>
+                )}
                 <Choices
                   key={`${active.clientKey}-announcements`}
                   label="Anuncios"
@@ -1541,6 +1599,7 @@ export function MeetingEditor({
         </Link>
       )}
       {confirmDialog}
+      {reasonDialog}
     </>
   );
 }

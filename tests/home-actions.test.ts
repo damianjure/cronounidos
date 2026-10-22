@@ -151,3 +151,36 @@ it("assignment lookup failure is not shown as an empty list", async () => {
   m.confirmations.mockResolvedValue({ data: null, error: { message: "db" } });
   await expect(Dashboard()).rejects.toThrow("No se pudo cargar tu inicio");
 });
+it("administrators see first-use steps until the organization is set up", async () => {
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "onboarding_counts"
+      ? {
+          data: { teams: 1, people: 0, roles: 0, meetings: 0, members: 1 },
+          error: null,
+        }
+      : { data: true, error: null },
+  );
+  const html = renderToStaticMarkup(await Dashboard());
+  expect(html).toContain("Primeros pasos");
+  expect(html).toContain(
+    '<span class="visually-hidden">Hecho: </span>Crear los equipos',
+  );
+  expect(html).toContain('href="/personas?view=personas"');
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "onboarding_counts"
+      ? {
+          data: { teams: 1, people: 1, roles: 1, meetings: 1, members: 2 },
+          error: null,
+        }
+      : { data: true, error: null },
+  );
+  expect(renderToStaticMarkup(await Dashboard())).not.toContain(
+    "Primeros pasos",
+  );
+});
+it("non-administrators never see the first-use steps", async () => {
+  m.rpc.mockResolvedValue({ data: false, error: null });
+  expect(renderToStaticMarkup(await Dashboard())).not.toContain(
+    "Primeros pasos",
+  );
+});

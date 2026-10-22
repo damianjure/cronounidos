@@ -72,6 +72,12 @@ export default async function Schedule({
             : "Datos inválidos."}
         </p>
       )}
+      {typeof params.serie === "string" && /^\d{1,2}$/.test(params.serie) && (
+        <p className="notice" role="status">
+          Se crearon {params.serie} reuniones como borrador. Revisalas y
+          publicalas cuando estén listas.
+        </p>
+      )}
       {params.cancelled && (
         <p className="notice" role="status">
           Reunión cancelada. Ya no aparece en la agenda pública.

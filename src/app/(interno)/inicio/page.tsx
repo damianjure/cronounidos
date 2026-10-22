@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { appPath } from "@/lib/app-path";
 import { dateLabel } from "@/lib/date-label";
 import { listFilters } from "@/lib/schedule-list";
 import { SubmitButton } from "@/components/submit-button";
@@ -6,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { requireAccess } from "@/lib/auth";
 import { signOut } from "@/app/auth/actions";
 import { confirmationMeetingList } from "@/lib/confirmations/model";
+import { onboardingSteps } from "@/lib/onboarding";
+import { z } from "zod";
 export default async function Dashboard() {
   const access = await requireAccess();
   if (access.state !== "approved") return null;
@@ -44,6 +47,27 @@ export default async function Dashboard() {
     throw new Error("No se pudo cargar tu inicio. Intentá nuevamente.");
   const count = notifications.count ?? 0;
   const today = listFilters({}).today;
+  // First-use checklist: administrators only, hidden once complete or if
+  // the counts cannot be read (never blocks the page).
+  const counts = admin.data
+    ? z
+        .object({
+          teams: z.number(),
+          people: z.number(),
+          roles: z.number(),
+          meetings: z.number(),
+          members: z.number(),
+        })
+        .safeParse(
+          (
+            await access.client.rpc("onboarding_counts", {
+              p_org: access.orgId,
+            })
+          ).data,
+        )
+    : null;
+  const steps = counts?.success ? onboardingSteps(counts.data) : [];
+  const setup = steps.some((step) => !step.done) ? steps : [];
   const assignments = toAnswer.data
     .filter((meeting) => meeting.date >= today)
     .slice(0, 3);
@@ -65,8 +89,37 @@ export default async function Dashboard() {
           </Link>
         </p>
       )}
+      {setup.length > 0 && (
+        <section className="panel" aria-labelledby="setup-title">
+          <h2 id="setup-title">Primeros pasos</h2>
+          <p className="muted">
+            Lo mínimo para que tu equipo empiece a usar Crono US.
+          </p>
+          <ol className="setup-steps">
+            {setup.map((step) => (
+              <li key={step.label} data-done={step.done}>
+                {step.done ? (
+                  <span>
+                    <span className="visually-hidden">Hecho: </span>
+                    {step.label}
+                  </span>
+                ) : (
+                  <Link href={step.href}>{step.label}</Link>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
       <section className="panel" aria-labelledby="assignments-title">
         <h2 id="assignments-title">Tus asignaciones</h2>
+        {assignments.length > 0 && (
+          <p>
+            <a href={appPath("/api/calendario/mis-asignaciones")} download>
+              Agregar mis asignaciones a mi calendario
+            </a>
+          </p>
+        )}
         {assignments.length ? (
           <ul className="member-list">
             {assignments.map((meeting) => (
@@ -145,6 +198,9 @@ export default async function Dashboard() {
       <section className="panel" aria-labelledby="account-title">
         <h2 id="account-title">Tu cuenta</h2>
         <p className="muted">{access.user.email}</p>
+        <p>
+          <Link href="/disponibilidad">Mi disponibilidad</Link>
+        </p>
         <form action={signOut}>
           <SubmitButton variant="outline">Cerrar sesión</SubmitButton>
         </form>

@@ -66,3 +66,22 @@ describe("consulta interna", () => {
     );
   });
 });
+describe("tonalidad por interpretación", () => {
+  it("la consulta muestra el tono elegido junto a la canción", () => {
+    const { snapshot, catalog } = demoEditor();
+    const block = snapshot.blocks[0];
+    const song = catalog.songs[0];
+    block.songIds = [song.id];
+    block.songKeys = { [song.id]: "Re" };
+    const songs = editorAgenda(snapshot, catalog)[0].sections.find(
+      (s) => s.title === "Canciones",
+    );
+    expect(songs?.items[0].title).toBe(`${song.name} (Re)`);
+    block.songKeys = {};
+    expect(
+      editorAgenda(snapshot, catalog)[0].sections.find(
+        (s) => s.title === "Canciones",
+      )?.items[0].title,
+    ).toBe(song.name);
+  });
+});
