@@ -1857,3 +1857,144 @@ h3 {
  .calendar-month-layout:not(.calendar-month-mobile) { grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); }
  .calendar-month-layout:not(.calendar-month-mobile) .calendar-selected-day { margin-top: 18px; border-top: 0; border-left: 1px solid var(--control); padding: 0 0 0 20px; }
 }
+
+/* Editor mobile compacto: actividades en la primera pantalla y acciones fijas
+   sobre la navegación inferior. Se activa con el layout móvil real (JS), igual
+   que el resto de ramas móviles del editor. */
+.editor-mobile-heading {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+.editor-mobile-heading h1 {
+  font-size: 1.45rem;
+  line-height: 1.2;
+}
+.editor-mobile-heading p {
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.editor-mobile-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 4px;
+  font-size: 13px;
+}
+.editor-status-chip {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--wash);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.editor-actionbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(69px + env(safe-area-inset-bottom));
+  z-index: 19;
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+}
+.shell[data-preview="mobile"] .editor-actionbar {
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 430px;
+  width: 100%;
+}
+.editor-actionbar > button {
+  flex: 1;
+  min-height: 48px;
+}
+.editor-actionbar .editor-secondary {
+  position: static;
+}
+.editor-actionbar .editor-secondary > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  min-height: 48px;
+  padding: 0;
+  border-color: var(--control);
+}
+.editor-actionbar .editor-secondary > summary::-webkit-details-marker {
+  display: none;
+}
+.editor-actionbar .secondary-content {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: calc(100% + 8px);
+  box-shadow: 0 8px 24px #0003;
+}
+.shell:has(.editor-actionbar) .main {
+  padding-bottom: calc(115px + 70px + env(safe-area-inset-bottom));
+}
+.shell:has(.editor-actionbar) .timeline-panel {
+  padding: 16px 12px;
+}
+.shell:has(.editor-actionbar) .editor-timeline {
+  margin: 12px 0;
+}
+.shell:has(.editor-actionbar) .editor-block {
+  grid-template-columns: 44px 46px minmax(0, 1fr) auto;
+  gap: 6px;
+  padding: 8px;
+  margin-bottom: 8px;
+}
+.shell:has(.editor-actionbar) .editor-block .duration-field {
+  grid-column: 4;
+  grid-row: 1;
+  position: relative;
+  gap: 0;
+}
+.shell:has(.editor-actionbar) .editor-block .duration-field input {
+  width: 76px;
+  padding: 6px 34px 6px 10px;
+  appearance: textfield;
+}
+.shell:has(.editor-actionbar)
+  .editor-block
+  .duration-field
+  input::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.shell:has(.editor-actionbar) .editor-block .duration-field > span:last-child {
+  position: absolute;
+  right: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  pointer-events: none;
+}
+/* Las flechas accesibles aparecen al enfocar sin empujar el layout: si
+   ocuparan una fila nueva, al perder el foco todo lo de abajo subiría y un
+   toque posterior caería sobre otro control. */
+.shell:has(.editor-actionbar) .editor-block {
+  position: relative;
+}
+.shell:has(.editor-actionbar) .editor-block .move-actions:focus-within {
+  position: absolute;
+  top: 50%;
+  right: 92px;
+  transform: translateY(-50%);
+  z-index: 1;
+  gap: 4px;
+  margin: 0;
+  padding: 4px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 4px 12px #0002;
+}

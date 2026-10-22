@@ -1,5 +1,11 @@
 # Estado actual — Crono US
 
+## Editor mobile compacto — 21/10/2026, cierre local
+
+Implementado el wireframe «después» del editor mobile: cabecera compacta (título, fecha·horario·duración en una línea, chip de estado de edición y estado de publicación), **actividades en la primera pantalla** (4 de 4 en el demo a 390×844, antes 0), duración editable inline en la misma fila, aviso demo y «Datos de la reunión» debajo de la lista, y barra fija Más/Guardar/Publicar sobre la navegación inferior. Desktop sin cambios. Las flechas accesibles que aparecen al enfocar ahora se superponen en la fila: antes empujaban el layout y, al perder el foco, un toque posterior caía sobre otro control. Contratos de persistencia, rollback, confirmación de publicación, handle exclusivo y teclado conservados.
+
+Verificación: `npm run check` **415 tests/47 suites**, lint (1 warning preexistente ajeno) /tipos/build; **E2E base 78 aprobadas**, 14 no aplicables por proyecto, sin retries, incluidas 4 nuevas (`editor-mobile.spec.ts`: primera pantalla, barra fija, orden DOM, Axe claro/oscuro, desktop intacto). Primera corrida detectó la regresión de desplazamiento de las flechas en 2 casos existentes; corregida en CSS, no en los tests. **No ejecutadas**: suite autenticada y `/crono` (Supabase local no disponible). Sin commit, push, Preview ni Production. Ver [MOBILE-UX](MOBILE-UX.md#6-editor-mobile-compacto--21102026).
+
 ## Alta unificada y UX — Preview verificada, 21/10/2026
 
 **T1–T8 cerrados en esta tanda**: alta completa de personas/contactos/equipos/funciones/perfil solicitado, invitación explícita recuperable, controles de accesos, calendario/acciones/fechas y consultas por equipo sin redundancias. Complementos: Inicio operativo, canciones paginadas y borrador de feedback recuperable. [Contrato, límites y rollback](CIERRE-UX-2026-10-21.md).
