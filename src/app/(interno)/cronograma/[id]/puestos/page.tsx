@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { dateTimeLabel } from "@/lib/date-label";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
 import { staffing, conflicts, blockStaffing } from "@/lib/staffing/model";
@@ -104,13 +105,8 @@ export default async function Positions({
               <h3>{c.personName}</h3>
               <p>{c.description}</p>
               <p>
-                {new Date(c.startsAt).toLocaleString("es-AR", {
-                  timeZone: "America/Argentina/Buenos_Aires",
-                })}{" "}
-                —{" "}
-                {new Date(c.endsAt).toLocaleString("es-AR", {
-                  timeZone: "America/Argentina/Buenos_Aires",
-                })}
+                {dateTimeLabel(c.startsAt, "America/Argentina/Buenos_Aires")} —{" "}
+                {dateTimeLabel(c.endsAt, "America/Argentina/Buenos_Aires")}
               </p>
               {c.justification ? (
                 <p>Excepción registrada: {c.justification}</p>

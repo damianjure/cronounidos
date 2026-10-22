@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { dateLabel } from "@/lib/date-label";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/submit-button";
@@ -89,7 +90,7 @@ export default async function Catalogos({
                   <select name="meetingId" required defaultValue="">
                     <option value="" disabled>Elegí una reunión</option>
                     {meetings.data?.map((meeting) => (
-                      <option key={meeting.id} value={meeting.id}>{meeting.date} · {meeting.title}</option>
+                      <option key={meeting.id} value={meeting.id}>{dateLabel(meeting.date)} · {meeting.title}</option>
                     ))}
                   </select>
                 </label>
@@ -108,7 +109,7 @@ export default async function Catalogos({
                       !(meeting.published_revision_id && meeting.draft_revision_id),
                     ).map((meeting) => (
                       <label className="field" key={meeting.id}>
-                        <span><input type="checkbox" name="targets" value={`${meeting.id}:${meeting.version}`} /> {meeting.date} · {meeting.title} {meeting.published_revision_id ? "(publicada; crea borrador)" : "(borrador)"}</span>
+                        <span><input type="checkbox" name="targets" value={`${meeting.id}:${meeting.version}`} /> {dateLabel(meeting.date)} · {meeting.title} {meeting.published_revision_id ? "(publicada; crea borrador)" : "(borrador)"}</span>
                       </label>
                     ))}
                   </div>

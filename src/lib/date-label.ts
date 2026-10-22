@@ -11,3 +11,42 @@ export function dateLabel(iso: string) {
     ? iso
     : formatter.format(date);
 }
+// Times are always 24h: es-AR defaults to "10:05 a. m.", which clashes with
+// the editor and the published plan.
+const timeFormatters = new Map<string, Intl.DateTimeFormat>();
+function timeFormatter(timeZone: string, seconds: boolean, withDate: boolean) {
+  const key = `${timeZone}|${seconds}|${withDate}`;
+  let formatter = timeFormatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat("es-AR", {
+      timeZone,
+      hour: "2-digit",
+      minute: "2-digit",
+      second: seconds ? "2-digit" : undefined,
+      hourCycle: "h23",
+      ...(withDate
+        ? { day: "2-digit", month: "2-digit", year: "numeric" }
+        : {}),
+    });
+    timeFormatters.set(key, formatter);
+  }
+  return formatter;
+}
+function instant(value: string | number | Date) {
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+export function timeLabel(
+  value: string | number | Date,
+  timeZone: string,
+  { seconds = false }: { seconds?: boolean } = {},
+) {
+  const date = instant(value);
+  return date ? timeFormatter(timeZone, seconds, false).format(date) : "—";
+}
+export function dateTimeLabel(value: string | number | Date, timeZone: string) {
+  const date = instant(value);
+  return date
+    ? timeFormatter(timeZone, false, true).format(date).replace(", ", " ")
+    : "—";
+}

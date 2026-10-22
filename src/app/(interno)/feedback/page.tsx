@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { dateTimeLabel } from "@/lib/date-label";
 import { requireAccess } from "@/lib/auth";
 import { FeedbackForm } from "@/components/feedback-form";
 import { ownFeedbackRequests } from "@/lib/feedback/model";
@@ -70,11 +71,7 @@ export default async function Feedback({
           <h2>{request.title}</h2>
           <p className="muted">
             Disponible desde{" "}
-            {new Intl.DateTimeFormat("es-AR", {
-              dateStyle: "short",
-              timeStyle: "short",
-              timeZone: "America/Argentina/Buenos_Aires",
-            }).format(new Date(request.dueAt))}
+            {dateTimeLabel(request.dueAt, "America/Argentina/Buenos_Aires")}
           </p>
           {request.submittedAt ? (
             <p role="status">Respuesta enviada</p>

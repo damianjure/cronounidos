@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
+import { timeLabel } from "@/lib/date-label";
 import { browserClient } from "@/lib/supabase/browser";
 import {
   durationLabel,
@@ -73,9 +74,12 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
     const started = performance.now();
     try {
       lastRead.current = Date.now();
-      const { data, error } = await (supabase.current ??= browserClient()).rpc("get_live_snapshot", {
-        p_meeting: initial.meetingId,
-      });
+      const { data, error } = await (supabase.current ??= browserClient()).rpc(
+        "get_live_snapshot",
+        {
+          p_meeting: initial.meetingId,
+        },
+      );
       // supabase-js reports transport failures as errors without a PostgREST
       // code: treat them like a thrown network error (offline handling below).
       if (error && !error.code) throw new Error("network");
@@ -245,11 +249,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const timing = liveTiming(snapshot, now);
   const active = timing.blocks.find((b) => b.id === snapshot.activeBlockId);
   const next = timing.blocks.find((b) => b.status === "pending");
-  const clock = (instant: number) =>
-    new Intl.DateTimeFormat("es-AR", {
-      timeStyle: "medium",
-      timeZone: snapshot.timezone,
-    }).format(new Date(instant));
+  const clock = (instant: number) => timeLabel(instant, snapshot.timezone);
   return (
     <>
       <div className="page-heading">
@@ -277,7 +277,8 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       )}
       <section className="panel live-focus" aria-label="Actividad en curso">
         <p>
-          Reloj de referencia del servidor: <time>{clock(now)}</time>
+          Reloj de referencia del servidor:{" "}
+          <time>{timeLabel(now, snapshot.timezone, { seconds: true })}</time>
         </p>
         <h2>
           {snapshot.status === "finished"
