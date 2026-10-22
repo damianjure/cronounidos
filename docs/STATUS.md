@@ -1,5 +1,11 @@
 # Estado actual — Crono US
 
+## Release a Production — 22/10/2026, unidos.digital/crono
+
+Autorizado por el propietario («Llevá todo esto a unidos.digital/crono»). [PR #2](https://github.com/damianjure/cronounidos/pull/2) fusionado en `main` como **`243087c`**: Olas 1–3, «Tus asignaciones» propias, modo en vivo v2, Puntualidad y Next.js 16.4.2. CI de la misma fuente en verde ([39857450356](https://github.com/damianjure/cronounidos/actions/runs/39857450356)). Despliegue automático de `main` **Ready** `dpl_BfZP6uPsaKUaNkmS9BiG5pnfMZ6N`, apuntado por `unidos.digital`. Smoke sin sesión: `/crono/`, manifiesto e ingreso 200; Avisos, Disponibilidad y Reportes redirigen al ingreso (existen); calendario 401; ruta inexistente 404. Migraciones ya estaban aplicadas en la base compartida (17), sin cambios en este paso. **Rollback:** promover `dpl_CcLfapyb9bpE5e9nZYnmmGRLFH5a` (Production anterior, 19/10); el esquema es aditivo y compatible. Pruebas con sesión en celular y escritorio: a cargo del propietario.
+
+Cargado a pedido del propietario: «ENP 2026 · Viernes 6 de noviembre» (13 actividades, 08:50–19:00) y «ENP 2026 · Sábado 7 de noviembre» (11, 09:00–19:00), **en borrador**, desde el PDF del programa. Dos huecos del programa se absorbieron en la actividad anterior (anotado en sus notas) porque el cronograma aún no admite huecos.
+
 ## Modo en vivo v2 y puntualidad — 22/10/2026, Supabase compartido + Preview
 
 Rama `codex/live-mode-v2` ([guía y permisos](MODO-EN-VIVO-V2.md), [logbook](../odd/tasks/live-mode-v2.md), wireframes aprobados en el canvas «Modo en vivo — antes y después»):

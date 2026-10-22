@@ -8,7 +8,7 @@ PWA en español para planificar y coordinar las reuniones de Unidos para Servir.
 
 **Estado vigente:** ver [docs/STATUS.md](docs/STATUS.md) y [registro de lanzamiento](docs/PRODUCTION-RELEASE.md).
 
-**Modo en vivo v2 (Preview, 22/10/2026):** Ahora/Sigue resaltados, personas e indicación de la próxima actividad, mensajes a escenario o equipos y puntualidad en Reportes. Activado en el Supabase compartido; Production sin actualizar. [Guía y permisos](docs/MODO-EN-VIVO-V2.md).
+**Modo en vivo v2 (Production, 22/10/2026):** Ahora/Sigue resaltados, personas e indicación de la próxima actividad, mensajes a escenario o equipos y puntualidad en Reportes. En Production desde el 22/10/2026. [Guía y permisos](docs/MODO-EN-VIVO-V2.md).
 
 **Repositorio público:** no subir claves, `.env*` ni datos reales de personas; las semillas y pruebas usan datos ficticios.
 

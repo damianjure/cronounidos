@@ -123,3 +123,6 @@ Contactos autorizados: migración `20261020195416_directory_contacts` aplicada a
 ## Preparación UX — 21/10/2026
 
 Seis migraciones posteriores a contactos y nueva UI requieren rollout coordinado: [orden y alcance](CIERRE-UX-2026-10-21.md). Probar Preview antes de promover. Base compartida implica que una migración aditiva afecta también el esquema de Production; no confundir deploy de Preview con aislamiento de DB. No retirar columnas/roles anteriores ni revocar permisos legítimos silenciosamente. Aceptación física y Google Production permanecen gates independientes.
+
+## Release 22/10/2026 — Olas 1–3, modo en vivo v2 y Next.js 16.4.2
+PR #2 fusionado en `main` (`243087c`); despliegue automático Production **Ready** `dpl_BfZP6uPsaKUaNkmS9BiG5pnfMZ6N` en `unidos.digital/crono`. Las 17 migraciones ya estaban en la base compartida con verificación de huellas. Rollback: promover `dpl_CcLfapyb9bpE5e9nZYnmmGRLFH5a`. Detalle en `STATUS.md` y `MODO-EN-VIVO-V2.md`.

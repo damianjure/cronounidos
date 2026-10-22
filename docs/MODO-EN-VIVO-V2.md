@@ -4,10 +4,10 @@
 
 | Dónde | Estado |
 |---|---|
-| Código | Rama `codex/live-mode-v2` (sobre `codex/ui-audit-second-pass`), pusheada. Sin merge a `main`. |
+| Código | En `main` desde el 22/10/2026 (PR #2, `243087c`). |
 | Base de datos | 4 migraciones aplicadas al Supabase compartido `ivmhgizuofxdvvvzdxnl` (también lo usa Production). |
 | Preview | [Alias estable de la rama](https://crono-unidos-git-codex-live-mode-v2-damianjure-5692s-projects.vercel.app/inicio), protegido por Vercel. |
-| Production | Sin cambios: sigue en `main`. |
+| Production | En `unidos.digital/crono` desde el 22/10/2026 (`dpl_BfZP6uPsaKUaNkmS9BiG5pnfMZ6N`). |
 | Pruebas en celular y escritorio con sesión | A cargo del propietario. |
 
 Especificación y bitácora: [`odd/tasks/live-mode-v2.md`](../odd/tasks/live-mode-v2.md). Wireframes aprobados: canvas «Modo en vivo — antes y después» (fila «Propuesta final»).

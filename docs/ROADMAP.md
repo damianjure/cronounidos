@@ -60,7 +60,9 @@ Implementadas, activadas en el Supabase compartido y en Preview (sin Production)
 Implementado, activado en el Supabase compartido y en Preview; pendiente de pruebas del propietario y de merge a `main`. [Guía](MODO-EN-VIVO-V2.md).
 
 ## Pendientes posteriores
-- Llevar `codex/ui-audit-second-pass` y `codex/live-mode-v2` a `main` y a Production (incluye Next.js 16.4.2).
+- ~~Llevar `codex/ui-audit-second-pass` y `codex/live-mode-v2` a `main` y a Production~~ — hecho el 22/10/2026 (`243087c`).
+- **Huecos entre actividades** (pedido del propietario, 22/10/2026): poder dejar tiempo «libre» o «sin actividad» en el cronograma, sobre todo para programas de eventos, sin afectar las reuniones que hoy son continuas.
+- **Invitados de una sola vez** (pedido del propietario, 22/10/2026): cargar oradores, predicadores o conferencistas como responsables de una actividad sin que sean usuarios ni personas permanentes del directorio.
 - Tablero de puntualidad entre reuniones.
 - Actualizaciones mayores por separado: TypeScript 7, ESLint 10, temporal-polyfill 1.0.
 - Notificaciones push para mensajes en vivo (hoy solo con la app abierta).
