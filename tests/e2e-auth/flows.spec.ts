@@ -310,8 +310,11 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
   await addActivity(page);
   await page.getByRole("textbox", { name: "Notas privadas" }).fill("Nota oculta de otro bloque");
   await finishMobileEdit(page);
+  // A previous save toast can still be on screen: wait for this save's server action.
+  const saved = page.waitForResponse((response) => response.request().method() === "POST" && response.url().endsWith(`/cronograma/${meetingId}`));
   await page.getByRole("button", { name: "Guardar borrador" }).click();
-  await expect(page.locator("p.notice[role=status]")).toContainText("Borrador guardado");
+  expect((await saved).ok()).toBe(true);
+  await expect(page.locator("[data-sonner-toast]").filter({ hasText: "Borrador guardado" })).toBeVisible();
 
   await page.goto(`/cronograma/${meetingId}/equipos/${teamId}`);
   await expect(page.getByRole("heading", { name: "Contenido de tu equipo" })).toBeVisible();

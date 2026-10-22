@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { z } from "zod";
 import { DisplayModeProvider } from "./display-mode";
 import { InstallProvider } from "./install-app";
+import { Toaster } from "./ui/sonner";
 // Sin compilación JIT: zod prueba `new Function` y la CSP (sin 'unsafe-eval')
 // registraría esa prueba como violación aunque zod use su camino normal.
 z.config({ jitless: true });
@@ -34,6 +35,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <BrowserThemeColor />
       <DisplayModeProvider>
         <InstallProvider>{children}</InstallProvider>
+        {/* Top center keeps toasts clear of the mobile navigation and action bars. */}
+        <Toaster position="top-center" closeButton />
       </DisplayModeProvider>
     </ThemeProvider>
   );

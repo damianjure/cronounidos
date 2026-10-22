@@ -1,7 +1,8 @@
 "use client";
 import { appPath } from "@/lib/app-path";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import {
   DndContext,
@@ -223,6 +224,7 @@ export function MeetingEditor({
     next: EditorSnapshot,
     before = snapshot,
     publish = false,
+    undo?: () => void,
   ): Promise<boolean> {
     if (pending.current) return false;
     const validated = snapshotSchema.safeParse(next);
@@ -234,6 +236,8 @@ export function MeetingEditor({
     setBusy(true);
     setError("");
     setMessage("");
+    // The save toast reflects the save in flight, never a previous success.
+    toast.loading("Guardando…", { id: "editor-save" });
     const result = await optimisticSave(
       before,
       next,
@@ -255,14 +259,21 @@ export function MeetingEditor({
     );
     if (result.ok) {
       setLastSaved(result.snapshot);
-      setMessage(
+      // Success is transient; errors stay inline next to the work.
+      toast.success(
         demo
           ? "Cambio simulado. No se guardaron datos reales."
           : publish
             ? "Cambios publicados."
             : "Borrador guardado. La agenda publicada no cambió.",
+        // One save toast at a time: a newer save replaces the previous one.
+        {
+          id: "editor-save",
+          action: undo ? { label: "Deshacer", onClick: undo } : undefined,
+        },
       );
     } else {
+      toast.dismiss("editor-save");
       setError(result.error);
     }
     pending.current = false;
@@ -286,7 +297,7 @@ export function MeetingEditor({
     );
     return persist({ ...base, blocks }, base);
   }
-  function requestMove(key: string, target: number) {
+  function requestMove(key: string, target: number, undoable = true) {
     if (pending.current) {
       queuedMoves.current.push({ key, target });
       setSnapshot((s) => ({ ...s, blocks: reorder(s.blocks, key, target) }));
@@ -295,10 +306,13 @@ export function MeetingEditor({
       );
       return;
     }
-    void persist({
-      ...snapshot,
-      blocks: reorder(snapshot.blocks, key, target),
-    });
+    const from = snapshot.blocks.findIndex((b) => b.clientKey === key);
+    void persist(
+      { ...snapshot, blocks: reorder(snapshot.blocks, key, target) },
+      snapshot,
+      false,
+      undoable ? () => latest.current.requestMove(key, from, false) : undefined,
+    );
   }
   async function move(key: string, offset: number) {
     const index = snapshot.blocks.findIndex((b) => b.clientKey === key);
@@ -340,6 +354,11 @@ export function MeetingEditor({
     requestMove(String(event.active.id), target);
   }
 
+  // Toast actions run after later renders: read the current handlers.
+  const latest = useRef({ requestMove });
+  useEffect(() => {
+    latest.current = { requestMove };
+  });
   const headingSummary = editorHeadingSummary({
     date: snapshot.metadata.date,
     startLocalTime: snapshot.metadata.startLocalTime,
@@ -647,7 +666,7 @@ export function MeetingEditor({
               returnToBlock.current = null;
               editStack.push(block.clientKey);
             }
-            setMessage("Bloque agregado al borrador. Guardá para conservarlo.");
+            toast("Bloque agregado al borrador. Guardá para conservarlo.");
           }}
         />
       )}
@@ -872,22 +891,44 @@ export function MeetingEditor({
                       aria-label={`Eliminar ${active.name}`}
                       disabled={busy}
                       onClick={() => {
-                        if (
-                          !window.confirm(
-                            `¿Eliminar ${active.name} del borrador?`,
-                          )
-                        )
-                          return;
+                        const index = snapshot.blocks.findIndex(
+                          (b) => b.clientKey === selected,
+                        );
+                        const removed = snapshot.blocks[index];
+                        if (!removed) return;
                         setSnapshot((s) => ({
                           ...s,
                           blocks: s.blocks.filter(
-                            (b) => b.clientKey !== selected,
+                            (b) => b.clientKey !== removed.clientKey,
                           ),
                         }));
                         setSelected(
-                          snapshot.blocks.find((b) => b.clientKey !== selected)
-                            ?.clientKey ?? "",
+                          snapshot.blocks.find(
+                            (b) => b.clientKey !== removed.clientKey,
+                          )?.clientKey ?? "",
                         );
+                        toast(`${removed.name} se quitó del borrador.`, {
+                          action: {
+                            label: "Deshacer",
+                            onClick: () => {
+                              setSnapshot((s) =>
+                                s.blocks.some(
+                                  (b) => b.clientKey === removed.clientKey,
+                                )
+                                  ? s
+                                  : {
+                                      ...s,
+                                      blocks: [
+                                        ...s.blocks.slice(0, index),
+                                        removed,
+                                        ...s.blocks.slice(index),
+                                      ],
+                                    },
+                              );
+                              setSelected(removed.clientKey);
+                            },
+                          },
+                        });
                       }}
                     >
                       <Trash2 size={18} />
