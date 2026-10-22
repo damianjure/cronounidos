@@ -1,5 +1,16 @@
 # Estado actual — Crono US
 
+## Ola 1 UX — 22/10/2026, cierre local
+
+Cinco mejoras del plan aprobado, una por commit y con tests ([logbook](../odd/tasks/ola-1-ux.md)):
+- Horas en 24 h y fechas localizadas en toda la app, incluida la agenda pública (antes «10:05 a. m.») — `96e6e67`.
+- Modo vivo: vista escenario Ahora/Sigue a pantalla completa, Wake Lock mientras corre la reunión y desvíos «+3 min» — `11cc2ba`.
+- Diálogo de confirmación accesible con botones de acción (publicar, aplicar tipo, cancelar reunión), foco de retorno al botón que lo abrió; las 3 guardas sincrónicas de navegación conservan el diálogo nativo — `f71aba0`.
+- Editor: un único aviso de guardado «Guardando…» → resultado, errores en línea, y deshacer al mover o quitar actividades — `8bbf01c`.
+- Inicio: «Tus asignaciones» con Responder; «Cerrar sesión» y correo pasan a «Tu cuenta» al final, y también a Más — `ab49ad2`.
+
+Verificación final: **424 tests/47 suites** + lint/tipos/build; **E2E base 85** (15 no aplicables), **autenticada 51**/1 omitido, **`/crono` 8/8**, sin retries. Fallos intermedios corregidos en el código (foco del diálogo, avisos de guardado obsoletos) o en la sincronización del harness (hoja reabierta tras guardar; esperar el server action real), nunca relajando aserciones. Sin migraciones, push, Preview ni Production. Pendiente: QA física de Wake Lock y vista escenario.
+
 ## Editor mobile compacto — 21/10/2026, cierre local
 
 Implementado el wireframe «después» del editor mobile: cabecera compacta (título, fecha·horario·duración en una línea, chip de estado de edición y estado de publicación), **actividades en la primera pantalla** (4 de 4 en el demo a 390×844, antes 0), duración editable inline en la misma fila, aviso demo y «Datos de la reunión» debajo de la lista, y barra fija Más/Guardar/Publicar sobre la navegación inferior. Desktop sin cambios. Las flechas accesibles que aparecen al enfocar ahora se superponen en la fila: antes empujaban el layout y, al perder el foco, un toque posterior caía sobre otro control. Contratos de persistencia, rollback, confirmación de publicación, handle exclusivo y teclado conservados.
