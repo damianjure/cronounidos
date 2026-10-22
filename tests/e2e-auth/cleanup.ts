@@ -93,6 +93,8 @@ delete from private.feedback_email_outbox where request_id in(select id from pri
 delete from public.personal_notifications where org_id='${orgId}'::uuid;
 delete from public.assignment_notifications where org_id='${orgId}'::uuid;
 delete from private.assignment_notice_state where org_id='${orgId}'::uuid;
+delete from private.assignment_unavailability_overrides where org_id='${orgId}'::uuid;
+delete from public.person_unavailability where org_id='${orgId}'::uuid;
 delete from private.meeting_feedback where org_id='${orgId}'::uuid;
 delete from private.feedback_requests where org_id='${orgId}'::uuid;
 delete from private.live_participants where meeting_id in(select id from public.meetings where org_id='${orgId}'::uuid);
