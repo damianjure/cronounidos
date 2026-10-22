@@ -17,7 +17,13 @@ export function LiveMessageBanner() {
   useEffect(() => {
     let active = true;
     let channel: RealtimeChannel | null = null;
-    const client = browserClient();
+    let client: ReturnType<typeof browserClient>;
+    // Without Supabase configured (public demo) there is nothing to show.
+    try {
+      client = browserClient();
+    } catch {
+      return;
+    }
     async function load() {
       const since = new Date(
         Date.now() - LIVE_BANNER_MINUTES * 60000,
