@@ -54,7 +54,7 @@ insert into public.roles(id,org_id,team_id,name) values('${role}','${org}','${te
 insert into public.people(id,org_id,first_name,last_name) values('${ana}','${org}','Ana','Ficticia'),('${beto}','${org}','Beto','Ficticio'),('${caro}','${org}','Caro','Ficticia');
 update public.profiles set person_id='${ana}',org_id='${org}' where user_id='${id(4)}';
 insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values
- ('${org}','${id(3)}','plan',null),('${org}','${id(3)}','read_people',null),('${org}','${id(4)}','read_agenda',null);
+ ('${org}','${id(3)}','plan',null),('${org}','${id(3)}','read_people',null),('${org}','${id(3)}','read_content',null),('${org}','${id(4)}','read_agenda',null);
 insert into public.meetings(id,org_id,title,date,start_local_time) values('${meeting}','${org}','Celebración',current_date+3,'10:00');
 insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time) values('${rev}','${org}','${meeting}',1,'${id(3)}',now()+interval '3 days','Celebración',current_date+3,'10:00');
 insert into public.meeting_blocks(id,org_id,revision_id,team_id,sort_order,name,duration_seconds,live_note) values
@@ -92,9 +92,11 @@ it("people exclude declines and follow the read_people rule for names", async ()
   ]);
   expect(member.blocks[1].people).toEqual([]);
 });
-it("files linked to the activity are listed for readers of the agenda", async () => {
-  const member = await snapshot(4);
-  expect(member.blocks[0].files).toEqual([
+it("linked files follow the resources rule: read_content, not just the agenda", async () => {
+  // Reading the agenda never implies reading content (foundation rule).
+  expect((await snapshot(4)).blocks[0].files).toEqual([]);
+  const planner = await snapshot(3);
+  expect(planner.blocks[0].files).toEqual([
     {
       id: id(600),
       title: "Setlist",
@@ -102,7 +104,7 @@ it("files linked to the activity are listed for readers of the agenda", async ()
       hasFile: false,
     },
   ]);
-  expect(member.blocks[1].files).toEqual([]);
+  expect(planner.blocks[1].files).toEqual([]);
 });
 it("before the start, planning sees declined and unanswered counts; after, nobody", async () => {
   expect((await snapshot(3)).confirmations).toEqual({

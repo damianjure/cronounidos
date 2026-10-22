@@ -3,7 +3,7 @@
 --   planning for the operator; never the private block notes.
 -- * get_live_snapshot adds, per block, the people taking part (names only
 --   under the existing read_people rule), the linked files the caller can
---   read, the live note (operators and planning only), and, before the
+--   read (read_content, as the resources RLS), the live note (operators and planning only), and, before the
 --   start, how many assignments are declined or unanswered.
 -- The two editor functions are their current definitions (20261022140000)
 -- with only `liveNote` added on write and read.
@@ -98,17 +98,18 @@ begin
  'actualStart',e.actual_started_at,'actualEnd',e.actual_ended_at,'status',case when e.actual_ended_at is not null then 'finished' when e.actual_started_at is not null then 'running' else 'pending' end,
  'liveNote',case when operator then b.live_note end,
  'people',coalesce((select jsonb_agg(jsonb_build_object(
-     'name',case when private.my_person(a.org_id,a.person_id) or private.can(a.org_id,'read_people',coalesce(a.team_id,b.team_id)) then concat(pe.first_name,' ',pe.last_name) end,
+     'name',case when private.my_person(a.org_id,a.person_id) or private.can(a.org_id,'read_people',coalesce(pos.team_id,a.team_id,b.team_id)) then concat(pe.first_name,' ',pe.last_name) end,
      'team',t.name,'role',ro.name) order by t.name nulls last,ro.name nulls last,pe.first_name,pe.last_name)
    from public.assignments a
    join public.people pe on pe.id=a.person_id
-   left join public.teams t on t.id=coalesce(a.team_id,b.team_id)
+   left join public.meeting_required_positions pos on pos.id=a.position_id
+   left join public.teams t on t.id=coalesce(pos.team_id,a.team_id,b.team_id)
    left join public.roles ro on ro.id=a.role_id
    where a.meeting_id=m.id and a.replaced_by_id is null and a.status<>'unavailable'
      and (a.block_id=b.id or exists(select 1 from public.block_assignment_links l where l.assignment_id=a.id and l.block_id=b.id))),'[]'::jsonb),
  'files',coalesce((select jsonb_agg(jsonb_build_object('id',rs.id,'title',rs.title,'url',rs.url,'hasFile',rs.storage_path is not null) order by rs.title)
    from public.resource_links rl join public.resources rs on rs.id=rl.resource_id
-   where rl.block_id=b.id and (private.can(rs.org_id,'read_content') or private.block_can(b.id,'read_agenda'))),'[]'::jsonb)
+   where rl.block_id=b.id and (private.can(rs.org_id,'read_content') or private.block_can(b.id,'read_content'))),'[]'::jsonb)
  ) order by b.sort_order,b.id) from planned b left join private.block_executions e on e.block_id=b.id),'[]'::jsonb)) into result;
  return result;
 end $$;
