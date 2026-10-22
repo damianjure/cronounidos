@@ -42,6 +42,7 @@ const blockRows = z.array(
     block_songs: z.array(
       z.object({
         sort_order: z.number(),
+        musical_key: z.string().nullable().optional(),
         songs: one(
           title.extend({
             artist: z.string().nullable(),
@@ -128,7 +129,7 @@ export async function loadAgenda(id: string): Promise<Agenda> {
       .select(
         `id,client_key,name,duration_seconds,field_schema_snapshot,
       teams(id,name),block_details(notes,custom_fields_json),
-      block_songs(sort_order,songs(id,title,artist,spotify_url,youtube_url)),
+      block_songs(sort_order,musical_key,songs(id,title,artist,spotify_url,youtube_url)),
       block_announcements(sort_order,announcements(id,title,description)),
       block_messages(sort_order,messages(id,title)),
       resource_links(resources(id,title,url,storage_path)),
@@ -205,12 +206,12 @@ export async function loadAgenda(id: string): Promise<Agenda> {
             title: "Canciones",
             items: [...b.block_songs]
               .sort((a, b) => a.sort_order - b.sort_order)
-              .flatMap(({ songs: s }) =>
+              .flatMap(({ songs: s, musical_key: key }) =>
                 s
                   ? [
                       {
                         id: s.id,
-                        title: s.title,
+                        title: key ? `${s.title} (${key})` : s.title,
                         text: s.artist ?? undefined,
                         links: songLinks({
                           spotifyUrl: s.spotify_url,

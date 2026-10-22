@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { timeLabel } from "@/lib/date-label";
 export type PublicRow = {
   meeting_id: string;
   activity: string;
@@ -31,11 +32,7 @@ export function PublicAgenda({
             {blocks.map((r, i) => (
               <div className="agenda-row" key={`${id}-${i}`}>
                 <time dateTime={r.starts_at}>
-                  {new Intl.DateTimeFormat("es-AR", {
-                    timeZone: r.timezone,
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  }).format(new Date(r.starts_at))}
+                  {timeLabel(r.starts_at, r.timezone)}
                 </time>
                 <span>{r.activity}</span>
                 <span className="muted">

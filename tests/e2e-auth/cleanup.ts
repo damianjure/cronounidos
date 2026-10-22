@@ -1,8 +1,10 @@
+import { localPostgresEnvironment } from "../../scripts/lib/local-postgres.mjs";
 import { execFileSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
 
 export default async function cleanup() {
   const dbUrl = process.env.E2E_DB_URL!;
+  const localEnv = localPostgresEnvironment(dbUrl);
   if (
     !/^postgresql?:\/\/[^@]+@127\.0\.0\.1:54322\/postgres(?:\?.*)?$/.test(
       dbUrl,
@@ -17,13 +19,14 @@ export default async function cleanup() {
     orgId = execFileSync(
       "psql",
       [
+        "--no-psqlrc",
         dbUrl,
         "-v",
         "ON_ERROR_STOP=1",
         "-Atc",
         "select id from public.organizations where slug='crono-e2e'",
       ],
-      { encoding: "utf8" },
+      { encoding: "utf8", env: localEnv },
     ).trim();
   } catch {
     throw new Error(
@@ -51,6 +54,9 @@ export default async function cleanup() {
     if (error) throw error;
   }
   const tables = [
+    "directory_access_requests",
+    "directory_create_receipts",
+    "team_member_roles",
     "assignment_conflict_exceptions",
     "assignment_events",
     "block_assignment_links",
@@ -85,6 +91,11 @@ set local session_replication_role=replica;
 delete from private.feedback_email_attempts where request_id in(select id from private.feedback_requests where org_id='${orgId}'::uuid);
 delete from private.feedback_email_outbox where request_id in(select id from private.feedback_requests where org_id='${orgId}'::uuid);
 delete from public.personal_notifications where org_id='${orgId}'::uuid;
+delete from public.assignment_notifications where org_id='${orgId}'::uuid;
+delete from private.assignment_notice_state where org_id='${orgId}'::uuid;
+delete from private.assignment_unavailability_overrides where org_id='${orgId}'::uuid;
+delete from public.person_unavailability where org_id='${orgId}'::uuid;
+delete from public.swap_requests where org_id='${orgId}'::uuid;
 delete from private.meeting_feedback where org_id='${orgId}'::uuid;
 delete from private.feedback_requests where org_id='${orgId}'::uuid;
 delete from private.live_participants where meeting_id in(select id from public.meetings where org_id='${orgId}'::uuid);
@@ -99,9 +110,14 @@ delete from public.permission_grants where org_id='${orgId}'::uuid and subject_u
 ${tables.map((table) => `delete from public.${table} where org_id='${orgId}'::uuid;`).join("\n")}
 commit;`;
   try {
-    execFileSync("psql", [dbUrl, "-v", "ON_ERROR_STOP=1", "-q", "-c", sql], {
-      stdio: "pipe",
-    });
+    execFileSync(
+      "psql",
+      ["--no-psqlrc", dbUrl, "-v", "ON_ERROR_STOP=1", "-q", "-c", sql],
+      {
+        stdio: "pipe",
+        env: localEnv,
+      },
+    );
   } catch {
     throw new Error(
       "No se pudo limpiar el fixture E2E local; revisá las dependencias de los registros ficticios.",

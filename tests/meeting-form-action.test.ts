@@ -1,0 +1,62 @@
+import { it, expect, vi } from "vitest";
+const m = vi.hoisted(() => ({ context: vi.fn() }));
+vi.mock("@/lib/editor/server", () => ({ editorContext: m.context }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
+import { createMeeting } from "../src/app/(interno)/cronograma/actions";
+it("identifies timezone errors before accessing the database", async () => {
+  const f = new FormData();
+  for (const [k, v] of Object.entries({
+    title: "Reunión ficticia",
+    date: "2026-11-01",
+    startLocalTime: "10:00",
+    timezone: "INVALID",
+  }))
+    f.set(k, v);
+  expect(await createMeeting({ message: "" }, f)).toMatchObject({
+    fieldErrors: { timezone: expect.stringContaining("IANA") },
+  });
+  expect(m.context).not.toHaveBeenCalled();
+});
+function meetingForm(extra: Record<string, string>) {
+  const f = new FormData();
+  for (const [k, v] of Object.entries({
+    title: "Serie ficticia",
+    date: "2029-11-04",
+    startLocalTime: "10:00",
+    timezone: "America/Argentina/Buenos_Aires",
+    ...extra,
+  }))
+    f.set(k, v);
+  return f;
+}
+it("a weekly series creates every date through one transactional call", async () => {
+  const rpc = vi.fn().mockResolvedValue({ data: ["a", "b", "c"], error: null });
+  m.context.mockResolvedValue({ orgId: "org", client: { rpc } });
+  await createMeeting(
+    { message: "" },
+    meetingForm({ repeatUntil: "2029-11-18" }),
+  );
+  expect(rpc).toHaveBeenCalledWith("create_meeting_series", {
+    p_org: "org",
+    p_metadata: expect.objectContaining({
+      date: "2029-11-04",
+      title: "Serie ficticia",
+    }),
+    p_template: null,
+    p_dates: ["2029-11-04", "2029-11-11", "2029-11-18"],
+  });
+});
+it("an end date that yields one meeting is a field error, not a database call", async () => {
+  const rpc = vi.fn();
+  m.context.mockResolvedValue({ orgId: "org", client: { rpc } });
+  expect(
+    await createMeeting(
+      { message: "" },
+      meetingForm({ repeatUntil: "2029-11-05" }),
+    ),
+  ).toMatchObject({
+    fieldErrors: { repeatUntil: expect.stringContaining("al menos dos") },
+  });
+  expect(rpc).not.toHaveBeenCalled();
+});

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadSnapshot, loadCatalog } from "@/lib/editor/server";
 import { MeetingEditor } from "@/components/editor/meeting-editor";
+import { requireAccess } from "@/lib/auth";
 export default async function Editor({
   params,
   searchParams,
@@ -12,10 +13,20 @@ export default async function Editor({
   const { id } = await params;
   const query = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const [snapshot, catalog] = await Promise.all([
+  const [snapshot, catalog, access] = await Promise.all([
     loadSnapshot(id),
     loadCatalog(),
+    requireAccess(),
   ]);
+  // Future marked days only; RLS limits rows to people this session can assign.
+  const away =
+    access.state === "approved"
+      ? await access.client
+          .from("person_unavailability")
+          .select("person_id,starts_on,ends_on")
+          .gte("ends_on", new Date().toISOString().slice(0, 10))
+      : { data: [], error: null };
+  if (away.error) throw new Error("No se pudo consultar la disponibilidad.");
   return (
     <>
       <p>
@@ -31,6 +42,7 @@ export default async function Editor({
         initial={snapshot}
         catalog={catalog}
         initialBlock={query.block}
+        unavailability={away.data ?? []}
       />
     </>
   );

@@ -1,0 +1,80 @@
+"use client";
+import { useCallback, useRef, useState } from "react";
+import { AlertDialog } from "radix-ui";
+import { Button } from "@/components/ui/button";
+export type ConfirmOptions = {
+  title: string;
+  description?: string;
+  confirmLabel: string;
+  cancelLabel: string;
+};
+// Promise-based replacement for window.confirm with action-named buttons.
+// Use it only where the caller can await: synchronous navigation guards
+// (back gesture, link interception) still need the native dialog.
+export function useConfirm() {
+  const [options, setOptions] = useState<ConfirmOptions | null>(null);
+  const resolver = useRef<((value: boolean) => void) | null>(null);
+  // Radix returns focus to its Trigger; this dialog opens imperatively, so
+  // focus goes back to whatever opened it.
+  const opener = useRef<HTMLElement | null>(null);
+  const settle = useCallback((value: boolean) => {
+    resolver.current?.(value);
+    resolver.current = null;
+    setOptions(null);
+  }, []);
+  const confirm = useCallback(
+    (next: ConfirmOptions) =>
+      new Promise<boolean>((resolve) => {
+        resolver.current?.(false);
+        resolver.current = resolve;
+        opener.current =
+          document.activeElement instanceof HTMLElement
+            ? document.activeElement
+            : null;
+        setOptions(next);
+      }),
+    [],
+  );
+  const dialog = (
+    <AlertDialog.Root
+      open={Boolean(options)}
+      onOpenChange={(open) => {
+        if (!open) settle(false);
+      }}
+    >
+      <AlertDialog.Portal>
+        <AlertDialog.Overlay className="confirm-overlay" />
+        <AlertDialog.Content
+          className="confirm-dialog"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            opener.current?.focus();
+            opener.current = null;
+          }}
+        >
+          <AlertDialog.Title>{options?.title}</AlertDialog.Title>
+          {options?.description ? (
+            <AlertDialog.Description>
+              {options.description}
+            </AlertDialog.Description>
+          ) : (
+            <AlertDialog.Description className="visually-hidden">
+              {options?.title}
+            </AlertDialog.Description>
+          )}
+          <div className="confirm-actions">
+            <AlertDialog.Cancel asChild>
+              <Button variant="outline">{options?.cancelLabel}</Button>
+            </AlertDialog.Cancel>
+            <AlertDialog.Action asChild>
+              <Button onClick={() => settle(true)}>
+                {options?.confirmLabel}
+              </Button>
+            </AlertDialog.Action>
+          </div>
+        </AlertDialog.Content>
+      </AlertDialog.Portal>
+    </AlertDialog.Root>
+  );
+  return [dialog, confirm] as const;
+}

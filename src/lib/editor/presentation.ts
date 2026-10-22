@@ -33,3 +33,41 @@ export function blockPresentation(name: string) {
     description: "Actividad con duración, equipo y detalles propios",
   } as const;
 }
+const displayDate = (isoDate: string) => isoDate.split("-").reverse().join("/");
+// One-line schedule plus independent publication and edit states for headings.
+export function editorHeadingSummary({
+  date,
+  startLocalTime,
+  endLabel,
+  endDate,
+  totalMinutes,
+  published,
+  busy,
+  dirty,
+}: {
+  date: string;
+  startLocalTime: string;
+  endLabel: string;
+  endDate: string;
+  totalMinutes: number;
+  published: boolean;
+  busy: boolean;
+  dirty: boolean;
+}) {
+  const minutes = new Intl.NumberFormat("es-AR", {
+    maximumFractionDigits: 2,
+  }).format(totalMinutes);
+  const otherDay =
+    endDate && endDate !== date ? ` (${displayDate(endDate)})` : "";
+  return {
+    schedule: `${displayDate(date)} · ${startLocalTime}–${endLabel}${otherDay} · ${minutes} min`,
+    publication: published
+      ? "Editás un borrador separado de la agenda publicada."
+      : "La reunión todavía no está publicada.",
+    status: busy
+      ? "Guardando…"
+      : dirty
+        ? "Cambios sin guardar"
+        : "Sin cambios pendientes",
+  };
+}

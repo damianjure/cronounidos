@@ -23,12 +23,21 @@ export async function editTeamResponsible(form: FormData) {
   const path = `/cronograma/${value.meetingId}/equipos/${value.teamId}`;
   const a = await requireAccess();
   if (a.state !== "approved") redirect("/pendiente");
+  // Optional reason to add someone who marked the meeting day as unavailable.
+  const reason = String(form.get("unavailableReason") ?? "").trim();
+  if (value.action === "add" && value.personId && reason) {
+    if (reason.length < 3 || reason.length > 300) redirect(`${path}?error=motivo`);
+    const justified = await a.client.rpc("justify_unavailable_assignment", {
+      p_meeting: value.meetingId, p_person: value.personId, p_reason: reason,
+    });
+    if (justified.error) redirect(`${path}?error=guardar`);
+  }
   const { error } = await a.client.rpc("edit_team_block_responsible", {
     p_meeting: value.meetingId, p_team: value.teamId, p_block: value.blockId,
     p_expected_version: value.version, p_action: value.action,
     p_person: value.personId, p_role: value.roleId, p_assignment: value.assignmentId,
   });
-  if (error) redirect(`${path}?error=${/conflict/i.test(error.message) ? "conflicto" : "guardar"}`);
+  if (error) redirect(`${path}?error=${/conflict/i.test(error.message) ? "conflicto" : error.message.includes("Person unavailable") ? "disponibilidad" : "guardar"}`);
   revalidatePath(path);
   revalidatePath("/cronograma");
   redirect(`${path}?ok=responsables`);

@@ -1,0 +1,80 @@
+"use server";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { requireAccess } from "@/lib/auth";
+import { availabilityRequest } from "@/lib/availability/model";
+const back = (personId: unknown) =>
+  `/disponibilidad?persona=${z.uuid().safeParse(personId).success ? personId : ""}`;
+function databaseError(message: string) {
+  if (message.includes("Invalid range") || message.includes("Invalid note"))
+    return "rango";
+  if (message.includes("Forbidden")) return "permiso";
+  return "guardar";
+}
+function refresh() {
+  for (const path of ["/disponibilidad", "/cronograma", "/inicio"])
+    revalidatePath(path);
+}
+export async function addUnavailability(form: FormData) {
+  const parsed = availabilityRequest.safeParse(Object.fromEntries(form));
+  const url = back(form.get("personId"));
+  if (!parsed.success) return redirect(`${url}&error=rango`);
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const value = parsed.data;
+  const { error } = await access.client.rpc("add_unavailability", {
+    p_person: value.personId,
+    p_starts: value.startsOn,
+    p_ends: value.endsOn,
+    p_note: value.note,
+  });
+  if (error) return redirect(`${url}&error=${databaseError(error.message)}`);
+  refresh();
+  return redirect(`${url}&ok=agregado`);
+}
+export async function removeUnavailability(form: FormData) {
+  const id = z.uuid().safeParse(form.get("id"));
+  const url = back(form.get("personId"));
+  if (!id.success) return redirect(`${url}&error=guardar`);
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const { error } = await access.client.rpc("remove_unavailability", {
+    p_id: id.data,
+  });
+  if (error) return redirect(`${url}&error=${databaseError(error.message)}`);
+  refresh();
+  return redirect(`${url}&ok=quitado`);
+}
+// Called by the editor before adding someone who marked the meeting day as
+// unavailable. Returns a result: thrown messages are hidden in production.
+export async function justifyUnavailable(
+  meetingId: string,
+  personId: string,
+  reason: string,
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const text = reason.trim();
+  if (text.length < 3 || text.length > 300)
+    return { ok: false, message: "Escribí un motivo de 3 a 300 caracteres." };
+  if (
+    !z.uuid().safeParse(meetingId).success ||
+    !z.uuid().safeParse(personId).success
+  )
+    return { ok: false, message: "No se pudo registrar el motivo." };
+  const access = await requireAccess();
+  if (access.state !== "approved")
+    return { ok: false, message: "Tu sesión no está activa." };
+  const { error } = await access.client.rpc("justify_unavailable_assignment", {
+    p_meeting: meetingId,
+    p_person: personId,
+    p_reason: text,
+  });
+  if (error)
+    return {
+      ok: false,
+      message: error.message.includes("Forbidden")
+        ? "No tenés permiso para asignar a esta persona."
+        : "No se pudo registrar el motivo.",
+    };
+  return { ok: true };
+}

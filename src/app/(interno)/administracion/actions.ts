@@ -1,8 +1,7 @@
 "use server";
-import { appBaseUrl } from "@/lib/app-path";
+import { provisionAccount } from "@/lib/account-provisioning";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { adminClient } from "@/lib/supabase/admin";
 import {
   adminInput,
   approveMemberInput,
@@ -41,42 +40,8 @@ export async function provisionUser(form: FormData) {
   if (!parsed.success) redirect("/administracion?error=datos");
   const p = parsed.data;
   const c = await requireAdmin(p.orgId);
-  let admin;
-  try {
-    admin = adminClient();
-  } catch {
-    redirect("/administracion?error=configuracion");
-  }
-  const origin = appBaseUrl(process.env.APP_URL);
-  if (!origin) redirect("/administracion?error=configuracion");
-  const result =
-    p.mode === "invite"
-      ? await admin.auth.admin.inviteUserByEmail(p.email, {
-          redirectTo: `${origin}/auth/confirm`,
-          data: { display_name: p.displayName },
-        })
-      : await admin.auth.admin.createUser({
-          email: p.email,
-          password: p.password,
-          email_confirm: true,
-          user_metadata: { display_name: p.displayName },
-        });
-  if (result.error || !result.data.user) redirect("/administracion?error=alta");
-  let membershipFailed = false;
-  try {
-    const { error } = await c.rpc("register_invited_member", {
-      p_org: p.orgId,
-      p_user: result.data.user.id,
-    });
-    membershipFailed = !!error;
-  } catch {
-    membershipFailed = true;
-  }
-  // Invitation may return an EXISTING unconfirmed account. Even for create,
-  // a lost RPC response does not prove that membership creation rolled back.
-  // Preserve identity in both cases; do not compensate an uncertain outcome
-  // with a global Auth delete. An administrator must reconcile membership.
-  if (membershipFailed) redirect("/administracion?error=membresia");
+  const result = await provisionAccount(p, c);
+  if (result.code !== "ok") redirect(`/administracion?error=${result.code}`);
   redirect("/administracion?ok=alta");
 }
 

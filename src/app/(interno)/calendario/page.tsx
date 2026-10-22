@@ -1,54 +1,16 @@
+import { dateLabel } from "@/lib/date-label";
 import Link from "next/link";
+import { z } from "zod";
+import {
+  CalendarLegend,
+  CalendarMonth,
+  MeetingLink,
+} from "@/components/calendar/calendar-month";
+import { argentinaDate } from "@/lib/schedule-list";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { requireAccess } from "@/lib/auth";
-import {
-  calendarSnapshot,
-  monthRange,
-  summary,
-  type CalendarMeeting,
-} from "@/lib/calendar/model";
-const coverageColors = {
-  gray: "#64748b",
-  red: "#b42318",
-  yellow: "#ad6500",
-  green: "#15803d",
-};
-function MeetingLink({
-  meeting,
-  compact = false,
-}: {
-  meeting: CalendarMeeting;
-  compact?: boolean;
-}) {
-  const state = summary(meeting);
-  return (
-    <Link
-      className="calendar-meeting"
-      aria-label={`${meeting.title} · ${meeting.typeName ?? "Sin tipo"} · ${state.label}${meeting.draft ? " · Borrador" : ""}`}
-      href={`/cronograma/${meeting.id}/ver`}
-    >
-      <span
-        aria-hidden="true"
-        className="calendar-indicator"
-        style={{
-          background: `conic-gradient(${meeting.typeColor} 0deg 180deg, ${coverageColors[state.color]} 180deg 360deg)`,
-        }}
-      />
-      <span>
-        <strong>{meeting.title}</strong>
-        <small>
-          {compact
-            ? state.percentage === null
-              ? "Sin puestos"
-              : `${Math.floor(state.percentage)}%`
-            : `${meeting.typeName ?? "Sin tipo"} · ${state.label}`}
-          {meeting.draft ? " · Borrador" : ""}
-        </small>
-      </span>
-    </Link>
-  );
-}
+import { calendarSnapshot, monthRange } from "@/lib/calendar/model";
 export default async function Calendar({
   searchParams,
 }: {
@@ -90,6 +52,40 @@ export default async function Calendar({
     throw new Error("No se pudo consultar el calendario.");
   }
   const data = calendarSnapshot.parse(response.data);
+  // Same caller/RLS and published-first projection as the list; no notes or draft
+  // revisions are fetched just to show a clock. Batch IDs to keep URLs bounded.
+  const ids = [
+    ...new Set(
+      [...data.meetings, ...data.upcoming].map((meeting) => meeting.id),
+    ),
+  ];
+  const times = new Map<string, string>();
+  for (let index = 0; index < ids.length; index += 100) {
+    const result = await access.client
+      .from("meeting_list")
+      .select("id,start_local_time")
+      .eq("org_id", access.orgId)
+      .in("id", ids.slice(index, index + 100));
+    if (result.error)
+      throw new Error("No se pudieron consultar los horarios del calendario.");
+    const rows = z
+      .array(
+        z.object({
+          id: z.uuid(),
+          start_local_time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d/),
+        }),
+      )
+      .parse(result.data);
+    for (const row of rows) times.set(row.id, row.start_local_time.slice(0, 5));
+  }
+  data.meetings = data.meetings.map((meeting) => ({
+    ...meeting,
+    startLocalTime: times.get(meeting.id),
+  }));
+  data.upcoming = data.upcoming.map((meeting) => ({
+    ...meeting,
+    startLocalTime: times.get(meeting.id),
+  }));
   const { data: canCreate, error: permissionError } = await access.client.rpc(
     "can_edit_meetings",
     { p_org: access.orgId },
@@ -134,70 +130,18 @@ export default async function Calendar({
             </Button>
           </nav>
         </div>
-        <details>
-          <summary>Cómo leer los indicadores</summary>
-          <p className="muted">
-            Círculo: mitad izquierda = cobertura, mitad derecha = tipo. Gris:
-            sin puestos; rojo: menos de 60%; amarillo: 60–89% o falta un
-            crítico; verde: ≥90% y todos los críticos confirmados.
-          </p>
-        </details>
-        <div className="calendar-scroll">
-          <div className="calendar-grid">
-            {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((day) => (
-              <div className="calendar-weekday" key={day}>
-                {day}
-              </div>
-            ))}
-            {Array.from({ length: range.padding }, (_, index) => (
-              <div key={`pad-${index}`} aria-hidden="true" />
-            ))}
-            {range.days.map((day) => {
-              const meetings = data.meetings.filter(
-                (meeting) => meeting.date === day,
-              );
-              return (
-                <section className="calendar-day" key={day} aria-label={day}>
-                  <h3>
-                    <time dateTime={day}>{Number(day.slice(-2))}</time>
-                  </h3>
-                  {meetings.length > 1 ? (
-                    <details>
-                      <summary
-                        aria-label={`${meetings.length} reuniones el ${day}`}
-                      >
-                        {meetings.length} reuniones
-                      </summary>
-                      {meetings.map((meeting) => (
-                        <MeetingLink
-                          key={meeting.id}
-                          meeting={meeting}
-                          compact
-                        />
-                      ))}
-                    </details>
-                  ) : (
-                    meetings.map((meeting) => (
-                      <MeetingLink key={meeting.id} meeting={meeting} compact />
-                    ))
-                  )}
-                  {!meetings.length &&
-                    (canCreate ? (
-                      <Link
-                        className="calendar-add"
-                        aria-label={`Crear reunión el ${day}`}
-                        href={`/cronograma/nueva?date=${day}`}
-                      >
-                        +
-                      </Link>
-                    ) : (
-                      <span className="visually-hidden">Sin reuniones</span>
-                    ))}
-                </section>
-              );
-            })}
-          </div>
-        </div>
+        <CalendarLegend />
+        <CalendarMonth
+          key={month}
+          meetings={data.meetings}
+          range={range}
+          canCreate={Boolean(canCreate)}
+          initialDay={
+            range.days.includes(argentinaDate())
+              ? argentinaDate()
+              : (data.meetings[0]?.date ?? range.from)
+          }
+        />
       </section>
       <section
         className="panel"
@@ -212,7 +156,7 @@ export default async function Calendar({
           {data.upcoming.map((meeting) => (
             <li key={meeting.id}>
               <p>
-                <time dateTime={meeting.date}>{meeting.date}</time>
+                <time dateTime={meeting.date}>{dateLabel(meeting.date)}</time>
               </p>
               <MeetingLink meeting={meeting} />
               <p className="muted">

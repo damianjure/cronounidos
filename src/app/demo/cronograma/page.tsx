@@ -1,4 +1,5 @@
 import { AgendaView } from "@/components/agenda/agenda-view";
+import { PrintButton, PrintSheet } from "@/components/agenda/print-sheet";
 import { demoEditor } from "@/lib/editor/demo";
 import { editorAgenda } from "@/lib/agenda/model";
 export const dynamic = "force-dynamic";
@@ -19,7 +20,14 @@ export default function DemoAgenda() {
   block.resourceIds = [catalog.resources[0].id];
   return (
     <>
-      <h1>Cronograma de demostración</h1>
+      <div className="page-heading">
+        <h1>Cronograma de demostración</h1>
+        <PrintButton />
+      </div>
+      <PrintSheet
+        title="Cronograma de demostración"
+        blocks={editorAgenda(snapshot, catalog)}
+      />
       <p className="notice">
         Datos ficticios. Modo consulta, sin conexión ni modificaciones a
         Supabase.

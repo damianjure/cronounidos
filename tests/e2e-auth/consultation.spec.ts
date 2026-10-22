@@ -78,7 +78,7 @@ test("consulta interna: publicado separado, detalles autorizados y lector sin ed
   });
   expect(draft.error).toBeNull();
   await login(page);
-  await page.goto("/cronograma");
+  await page.goto(`/cronograma?q=${encodeURIComponent(metadata.title)}`);
   await page
     .getByRole("heading", { name: metadata.title, exact: true })
     .getByRole("link")
@@ -98,7 +98,7 @@ test("consulta interna: publicado separado, detalles autorizados y lector sin ed
   await page
     .getByRole("button", { name: "Indicaciones de la actividad" })
     .click();
-  await expect(page.getByRole("dialog")).toContainText(block.notes);
+  await expect(page.getByRole(info.project.name === "mobile-auth" ? "dialog" : "region", { name: "Indicaciones de la actividad", exact: true })).toContainText(block.notes);
   await page.getByRole("button", { name: "Cerrar detalles" }).click();
   expect(
     (

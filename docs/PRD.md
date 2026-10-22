@@ -92,3 +92,24 @@ WhatsApp automático, Google OAuth, sincronización directa con ProPresenter, ch
 
 ## 15. Entregables de ingeniería
 Código Next.js desplegable, migraciones y RLS versionadas, pruebas, documentación de setup, seeds ficticios, previews Vercel y monitoreo básico. Trabajo en sprints según `docs/ROADMAP.md`. Nunca ejecutar SQL remoto en otros proyectos Supabase.
+
+## Ampliación autorizada del directorio — 20/10/2026
+
+Correo y teléfono opcionales por persona, sin crear acceso automáticamente ni enviar comunicaciones. Administración/planificación consultan toda la organización y editan; responsables consultan solo los contactos de sus equipos autorizados. Datos separados del directorio de nombres y de Auth, con RLS propio. Ver `CONTACTOS-DIRECTORIO.md` para contrato, pruebas y activación autorizada en Supabase compartido/Preview.
+
+
+## Alta unificada y funciones — ampliación confirmada, 21/10/2026
+
+El propietario solicita cargar datos nominales/contacto, equipos, múltiples funciones por equipo y acceso opcional desde una única alta. Editor: cronogramas/contenidos sin administración de cuentas/permisos/contactos. No confundir persona con identidad Auth o función operativa con perfil de permisos. Alcance confirmado, implementación pendiente; [brief](briefs/ALTA-UNIFICADA-2026-10-21.md).
+
+
+## Estado de la propuesta UX integral — 21/10/2026
+
+[Wireframes y revisión integral](UX-WIREFRAMES-INTEGRALES-2026-10-21.md): 27 pantallas/tareas con antes/después desktop/móvil. Propuesta pendiente de revisión, no modifica requisitos aprobados ni declara implementados Alta unificada, Editor o funciones múltiples. Se conservan marca, permisos, publicación y privacidad. Sprints históricos sin cambios; no hay despliegue en esta pasada.
+
+
+## Evolución aprobada — checkpoint local 21/10/2026
+
+Dirección de alta unificada aprobada. T1 Editor/contactos separado y T2 funciones habituales normalizadas implementados **solo localmente**; [contrato Editor](EDITOR-CONTACTOS-2026-10-21.md), [funciones y pruebas](FUNCIONES-EQUIPO-2026-10-21.md). Editor puede elegir responsables existentes dentro del cronograma, no administrar directorio/contactos/cuentas/permisos; los grants anteriores no se revocan al aprobar otro preset. Planificador conserva contactos vía `manage_contacts`; responsable mantiene lectura de su equipo.
+
+Alta unificada, selector múltiple, invitación recuperable y resto de mejoras visuales aún pendientes; no hay nueva UI de funciones ni cambio de tokens. Ver `STATUS.md` para el cierre local 385 tests/41 suites y 127 E2E aplicables. Tres migraciones locales, ninguna compartida/remota; Production intacta y aceptación física PWA/piloto pendiente.

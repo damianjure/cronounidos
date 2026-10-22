@@ -1,0 +1,57 @@
+{
+  "date": "2026-10-20",
+  "scope": "local Chrome desktop/mobile emulation; no physical installation certification",
+  "tests": {
+    "unit": 348,
+    "suites": 36,
+    "base": 74,
+    "authenticated": 41,
+    "prefix": 8,
+    "e2e_total": 123,
+    "e2e_not_applicable": 11,
+    "final_pass_retries": 0
+  },
+  "intermediate_failures": {
+    "prefix_pre_fix": 2,
+    "cause": "SW cache reads recreated deleted public-shell container on late icon requests",
+    "fixed": true,
+    "assertions_unchanged": true
+  },
+  "coverage_configured": {
+    "lines": 98.48,
+    "branches": 94.68,
+    "whole_ui": false
+  },
+  "axe_settings_guide_violations": 0,
+  "review": "approved UI/auth and SW delta",
+  "live_before_click_heading_ms": {
+    "cronograma": 2130,
+    "personas": 1031,
+    "calendario": 996
+  },
+  "latency_limit": "single observational pass includes automation/network/cold-warm variation; not WebVitals or a speed guarantee",
+  "deterministic_auth_stages_ms": {
+    "before": 120,
+    "after": 80,
+    "each_stage": 40
+  },
+  "production_changed": false,
+  "preview": {
+    "source": "46bea96",
+    "id": "dpl_ERXiiaqgdBCSfyGnmXPzhMPBRQAo",
+    "ready": true,
+    "url": "https://crono-unidos-ixalqcv49-damianjure-5692s-projects.vercel.app",
+    "stable_alias": "https://crono-unidos-git-codex-ui-audi-78324b-damianjure-5692s-projects.vercel.app",
+    "header_display_control_count": 0,
+    "settings_display_control_count": 1,
+    "guide_open_close_verified": true,
+    "guide_step_count": 7,
+    "actual_native_install_requested": false
+  },
+  "live_after_click_heading_ms": {
+    "cronograma": 1529,
+    "personas": 1454,
+    "calendario": 1170
+  },
+  "latency_conclusion": "No uniform real-world improvement proven; samples nonstatistical. Auth dependency round-trip removed, backend/network latency remains."
+}

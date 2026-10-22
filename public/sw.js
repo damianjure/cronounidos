@@ -20,9 +20,10 @@ self.addEventListener('fetch', event => {
  const url = new URL(event.request.url);
  if (url.origin !== SCOPE.origin || !url.pathname.startsWith(SCOPE.pathname)) return;
  // No API, authenticated document, RSC response or user data is ever cached.
+ // Read without opening: a late icon request after LOGOUT must not recreate a deleted cache.
  if (SHELL.includes(url.pathname)) {
-  event.respondWith(caches.open(CACHE).then(cache => cache.match(event.request)).then(hit => hit || fetch(event.request)));
+  event.respondWith(caches.match(event.request, { cacheName: CACHE }).then(hit => hit || fetch(event.request)));
   return;
  }
- if (event.request.mode === 'navigate') event.respondWith(fetch(event.request).catch(() => caches.open(CACHE).then(cache => cache.match(path('offline.html'))).then(hit => hit || new Response('Sin conexión', { status: 503 }))));
+ if (event.request.mode === 'navigate') event.respondWith(fetch(event.request).catch(() => caches.match(path('offline.html'), { cacheName: CACHE }).then(hit => hit || new Response('Sin conexión', { status: 503 }))));
 });

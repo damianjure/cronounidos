@@ -6,7 +6,11 @@ import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/submit-button";
 import { editorContext } from "@/lib/editor/server";
 import type { CatalogKind } from "@/lib/editor/catalog-input";
-import { saveCatalogItem, deleteCatalogItem } from "./actions";
+import { deleteCatalogItem } from "./actions";
+import {
+  CatalogForm as ItemForm,
+  CatalogNotice,
+} from "@/components/catalog/catalog-form";
 import {
   uploadResource,
   replaceResourceFile,
@@ -18,7 +22,6 @@ function valueOrNull(value: unknown) {
   return typeof value === "string" ? value : null;
 }
 type Item = Record<string, unknown> & { id: string; title: string };
-type Option = { id: string; title: string };
 const sections: { kind: CatalogKind; label: string }[] = [
   { kind: "series", label: "Series" },
   { kind: "songs", label: "Canciones" },
@@ -26,152 +29,6 @@ const sections: { kind: CatalogKind; label: string }[] = [
   { kind: "messages", label: "Mensajes" },
   { kind: "resources", label: "Recursos" },
 ];
-
-function ItemForm({
-  kind,
-  item,
-  series,
-  people,
-}: {
-  kind: CatalogKind;
-  item?: Item;
-  series: Option[];
-  people: Option[];
-}) {
-  const value = (key: string) => String(item?.[key] ?? "");
-  return (
-    <form action={saveCatalogItem} className="editor-fields">
-      <input type="hidden" name="kind" value={kind} />
-      <input type="hidden" name="id" value={item?.id ?? ""} />
-      <label className="field">
-        Título
-        <input
-          name="title"
-          defaultValue={item?.title ?? ""}
-          required
-          maxLength={200}
-        />
-      </label>
-      {kind === "songs" && (
-        <label className="field">
-          Artista{" "}
-          <input
-            name="artist"
-            defaultValue={value("artist")}
-            maxLength={12000}
-          />
-        </label>
-      )}
-      {kind === "songs" && (
-        <div className="field-grid">
-          <label className="field">
-            Spotify (opcional)
-            <input
-              type="url"
-              name="spotifyUrl"
-              defaultValue={value("spotify_url")}
-              maxLength={2048}
-              placeholder="https://open.spotify.com/track/…"
-            />
-            <small>Enlace a una canción, no a una playlist.</small>
-          </label>
-          <label className="field">
-            YouTube (opcional)
-            <input
-              type="url"
-              name="youtubeUrl"
-              defaultValue={value("youtube_url")}
-              maxLength={2048}
-              placeholder="https://www.youtube.com/watch?v=…"
-            />
-            <small>
-              Video o enlace corto youtu.be; no se importa el audio.
-            </small>
-          </label>
-        </div>
-      )}
-      {kind === "announcements" && (
-        <label className="field">
-          Descripción{" "}
-          <textarea
-            name="description"
-            defaultValue={value("description")}
-            maxLength={12000}
-            rows={3}
-          />
-        </label>
-      )}
-      {(kind === "songs" || kind === "announcements") && (
-        <label>
-          <input
-            type="checkbox"
-            name="active"
-            defaultChecked={item ? item.active === true : true}
-          />{" "}
-          Activo en el catálogo
-        </label>
-      )}
-      {kind === "messages" && (
-        <div className="field-grid">
-          <label className="field">
-            Serie
-            <select name="seriesId" defaultValue={value("series_id")}>
-              <option value="">Sin serie</option>
-              {series.map((entry) => (
-                <option key={entry.id} value={entry.id}>
-                  {entry.title}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field">
-            Predicador
-            <select
-              name="preacherPersonId"
-              defaultValue={value("preacher_person_id")}
-            >
-              <option value="">Sin predicador</option>
-              {people.map((entry) => (
-                <option key={entry.id} value={entry.id}>
-                  {entry.title}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-      )}
-      {kind === "resources" && (
-        <div className="field-grid">
-          <label className="field">
-            URL HTTPS (Drive, Canva u otro recurso){" "}
-            <input
-              type="url"
-              name="url"
-              defaultValue={value("url")}
-              required
-              maxLength={2048}
-            />
-          </label>
-          <label className="field">
-            Tipo de recurso
-            <select
-              name="resourceType"
-              defaultValue={value("resource_type") || "link"}
-            >
-              <option value="link">Enlace</option>
-              <option value="image">Imagen</option>
-              <option value="slide">Placa</option>
-              <option value="document">Documento</option>
-            </select>
-          </label>
-        </div>
-      )}
-      <SubmitButton>
-        {item ? "Guardar cambios" : "Agregar al catálogo"}
-      </SubmitButton>
-    </form>
-  );
-}
 
 export default async function Contents({
   searchParams,
@@ -224,26 +81,7 @@ export default async function Contents({
           <Link href="/cronograma">Volver al cronograma</Link>
         </Button>
       </div>
-      {params.error && (
-        <p className="notice error" role="alert">
-          {params.error === "uso"
-            ? "El recurso está en uso. Cambiá primero sus vínculos en un borrador."
-            : params.error === "conflicto"
-              ? "El recurso cambió. Recargá la página antes de intentar de nuevo."
-              : params.error === "datos"
-                ? "Revisá los datos enviados."
-                : params.error === "archivo"
-                  ? "Elegí una imagen PNG/JPEG/WebP o PDF de hasta 5 MB."
-                  : params.error === "subida"
-                    ? "No se pudo subir el archivo privado."
-                    : "No se pudo guardar el cambio."}
-        </p>
-      )}
-      {params.ok && (
-        <p className="notice" role="status">
-          Catálogo actualizado.
-        </p>
-      )}
+      <CatalogNotice />
       {params.cleanup && (
         <div className="notice" role="status">
           El catálogo se actualizó, pero quedó una limpieza de archivo
@@ -405,7 +243,23 @@ export default async function Contents({
                       <summary>Editar</summary>
                       <ItemForm
                         kind={kind}
-                        item={item}
+                        item={{
+                          id: item.id,
+                          title: item.title,
+                          artist: String(item.artist ?? ""),
+                          spotifyUrl: String(item.spotify_url ?? ""),
+                          youtubeUrl: String(item.youtube_url ?? ""),
+                          bpm: item.bpm == null ? "" : String(item.bpm),
+                          lyricsUrl: String(item.lyrics_url ?? ""),
+                          description: String(item.description ?? ""),
+                          seriesId: String(item.series_id ?? ""),
+                          preacherPersonId: String(
+                            item.preacher_person_id ?? "",
+                          ),
+                          url: String(item.url ?? ""),
+                          resourceType: String(item.resource_type ?? "link"),
+                          active: item.active === true,
+                        }}
                         series={series}
                         people={people}
                       />

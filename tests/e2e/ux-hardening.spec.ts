@@ -1,0 +1,81 @@
+import { test, expect } from "@playwright/test";
+test("selector de bloques no abre teclado móvil y conserva búsqueda desktop", async ({
+  page,
+}, info) => {
+  await page.goto("/demo/editor");
+  const add = page
+    .getByRole("button", { name: "Agregar bloque", exact: true })
+    .first();
+  if (await add.isVisible()) await add.click();
+  else
+    await page
+      .getByRole("button", { name: "Agregar actividad", exact: true })
+      .click();
+  const picker = page.getByRole("dialog", { name: "Agregar bloque" });
+  await expect(picker).toBeVisible();
+  await expect(
+    picker.getByRole(info.project.name === "mobile" ? "button" : "searchbox", {
+      name:
+        info.project.name === "mobile" ? "Cancelar" : "Buscar tipo de bloque",
+      exact: true,
+    }),
+  ).toBeFocused();
+  await picker
+    .getByRole("button", { name: /Actividad personalizada Actividad/ })
+    .click();
+  await expect(
+    info.project.name === "mobile"
+      ? picker.getByRole("button", { name: "Cancelar", exact: true })
+      : picker.getByLabel("Nombre del bloque", { exact: true }),
+  ).toBeFocused();
+  await picker
+    .getByRole("button", { name: "Cambiar tipo", exact: true })
+    .click();
+  await expect(
+    info.project.name === "mobile"
+      ? picker.getByRole("button", { name: "Cancelar", exact: true })
+      : picker.getByRole("searchbox", {
+          name: "Buscar tipo de bloque",
+          exact: true,
+        }),
+  ).toBeFocused();
+});
+test("color del navegador sigue tema manual y no el sistema", async ({
+  page,
+}) => {
+  await page.goto("/configuracion");
+  for (const [theme, color] of [
+    ["dark", "#101e29"],
+    ["light", "#f1f5f7"],
+  ]) {
+    await page.getByLabel("Tema", { exact: true }).selectOption(theme);
+    await expect
+      .poll(() =>
+        page
+          .locator('meta[name="theme-color"]')
+          .evaluateAll((nodes) => nodes.map((n) => n.getAttribute("content"))),
+      )
+      .toEqual([color, color]);
+  }
+});
+test("logout borra búsqueda privada del directorio sin tocar otra app", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    sessionStorage.setItem("crono:directory:qa:personas", "Nombre ficticio");
+    sessionStorage.setItem("otra-app", "conservar");
+  });
+  await page.goto("/salida");
+  await expect(
+    page.getByText("Ya podés volver a la agenda pública."),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() =>
+      sessionStorage.getItem("crono:directory:qa:personas"),
+    ),
+  ).toBeNull();
+  expect(await page.evaluate(() => sessionStorage.getItem("otra-app"))).toBe(
+    "conservar",
+  );
+});

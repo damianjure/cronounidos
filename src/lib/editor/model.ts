@@ -82,9 +82,13 @@ export const blockSchema = z.object({
   durationSeconds: z.number().int().min(0).max(86400),
   visibility: z.enum(["public", "internal"]),
   notes: z.string().max(12000),
+  // "Indicación para en vivo": shown to the operator in the Sigue card.
+  liveNote: z.string().trim().max(140).default(""),
   fieldSchema: z.array(fieldDefinition).max(50),
   customFields: fieldValues,
   songIds: z.array(uuid).max(100),
+  // Musical key per performance, by song id (e.g. "Re", "Sol#m").
+  songKeys: z.record(uuid, z.string().trim().max(12)).default({}),
   announcementIds: z.array(uuid).max(100),
   messageIds: z.array(uuid).max(100),
   resourceIds: z.array(uuid).max(100),
@@ -242,9 +246,11 @@ export function emptyBlock(
     durationSeconds: 300,
     visibility: "public",
     notes: "",
+    liveNote: "",
     fieldSchema: type?.fieldSchema ?? [],
     customFields: {},
     songIds: [],
+    songKeys: {},
     announcementIds: [],
     messageIds: [],
     resourceIds: [],
@@ -355,6 +361,7 @@ export function copyForPreview(
           notes: options.notes ? b.notes : "",
           customFields: options.notes ? { ...b.customFields } : {},
           songIds: options.songs ? [...b.songIds] : [],
+          songKeys: options.songs ? { ...b.songKeys } : {},
           announcementIds: options.announcements ? [...b.announcementIds] : [],
           messageIds: options.notes ? [...b.messageIds] : [],
           resourceIds: options.resources ? [...b.resourceIds] : [],
@@ -380,5 +387,7 @@ export function readableError(
     return "Otra persona modificó la reunión. Recargá antes de volver a guardar.";
   if (error.message?.includes("Forbidden"))
     return "No tenés permisos suficientes para editar esta reunión.";
+  if (error.message?.includes("Person unavailable"))
+    return "Una persona marcó que no está disponible ese día. Registrá el motivo al agregarla o quitala.";
   return "No se pudo guardar. Se restauró el estado anterior; revisá los datos o intentá nuevamente.";
 }

@@ -25,6 +25,13 @@ async function addActivity(page: Page, typeName?: string) {
   await picker.getByRole("button",{name:"Crear bloque",exact:true}).click();
 }
 
+// "Más acciones" holds the secondary live controls; open it only if closed.
+async function openMore(page: import("@playwright/test").Page) {
+  const more = page.locator("details.live-more");
+  if (!(await more.evaluate((d) => (d as HTMLDetailsElement).open)))
+    await more.locator("summary").first().click();
+}
+
 test("directorio: persona, equipo, rol e integrante por UI", async ({ page }, info) => {
   await login(page);
   await page.goto("/personas?view=personas");
@@ -33,12 +40,13 @@ test("directorio: persona, equipo, rol e integrante por UI", async ({ page }, in
   const teamName = `Equipo ${suffix}`;
   const roleName = `Rol ${suffix}`;
 
-  const addPerson = page.locator("details").filter({ has: page.locator("summary", { hasText: "Agregar persona" }) });
-  await addPerson.locator("summary").click();
+  await page.getByRole("button", { name: "Agregar persona", exact: true }).click();
+  const addPerson = page.getByRole("dialog", { name: "Agregar persona", exact: true });
   await addPerson.locator('input[name="firstName"]').fill(personName);
   await addPerson.locator('input[name="lastName"]').fill("Ficticia");
-  await addPerson.getByRole("button", { name: "Agregar" }).click();
-  await expect(page.getByRole("status")).toContainText("Directorio actualizado");
+  await addPerson.getByRole("button", { name: "Guardar persona", exact: true }).click();
+  await expect(addPerson.getByRole("status")).toContainText("guardados");
+  await addPerson.getByRole("button", {name:"Cerrar",exact:true}).click();
   await expect(page.locator("strong").filter({ hasText: `${personName} Ficticia` })).toBeVisible();
 
   await page.getByRole("navigation", { name: "Secciones del directorio" }).getByRole("link", { name: "Equipos", exact: true }).click();
@@ -109,7 +117,7 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
   await page.goto('/cronograma/contenidos');
   for(const [provider,url] of [['Google Drive','https://drive.google.com/file/d/ficticio/view'],['Canva','https://www.canva.com/design/ficticio/view']]){
    const addResource=page.locator('details').filter({has:page.locator('summary',{hasText:'Agregar recursos'})});
-   await addResource.locator('summary').click();
+   if (await addResource.getAttribute('open') === null) await addResource.locator('summary').click();
    await addResource.locator('input[name="title"]').fill(provider+' '+suffix);
    await addResource.locator('input[name="url"]').fill(url);
    await addResource.getByRole('button',{name:'Agregar al catálogo',exact:true}).click();
@@ -252,10 +260,15 @@ test("reunión: crea borrador y cancela conservando historial", async ({ page },
   await page.goto("/cronograma");
   const row = page.locator("li").filter({ has: page.getByRole("heading", { name: title }) });
   await expect(row).toContainText("Borrador");
-  page.once("dialog", (dialog) => dialog.accept());
   await row.getByRole("button", { name: "Cancelar reunión" }).click();
+  await page
+    .getByRole("alertdialog", { name: "¿Cancelar esta reunión?" })
+    .getByRole("button", { name: "Cancelar reunión", exact: true })
+    .click();
   await expect(page).toHaveURL(/\/cronograma\?cancelled=1$/);
-  await expect(page.locator("li").filter({ has: page.getByRole("heading", { name: title }) })).toContainText("Cancelada");
+  await expect(row).toHaveCount(0);
+  await page.goto(`/cronograma?view=history&q=${encodeURIComponent(title)}`);
+  await expect(row).toContainText("Cancelada");
 });
 
 test("edición parcial: notas, campos y enlaces no exponen otros bloques", async ({ page }, info) => {
@@ -271,12 +284,13 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
 
   await page.getByRole("navigation", { name: "Secciones del directorio" }).getByRole("link", { name: "Personas", exact: true }).click();
   const personName = `Responsable ${suffix}`;
-  const addPerson = page.locator("details").filter({ has: page.locator("summary", { hasText: "Agregar persona" }) });
-  await addPerson.locator("summary").click();
+  await page.getByRole("button", { name: "Agregar persona", exact: true }).click();
+  const addPerson = page.getByRole("dialog", { name: "Agregar persona", exact: true });
   await addPerson.locator('input[name="firstName"]').fill(personName);
   await addPerson.locator('input[name="lastName"]').fill("Ficticio");
-  await addPerson.getByRole("button", { name: "Agregar" }).click();
-  await expect(page.getByRole("status")).toContainText("Directorio actualizado");
+  await addPerson.getByRole("button", { name: "Guardar persona", exact: true }).click();
+  await expect(addPerson.getByRole("status")).toContainText("guardados");
+  await addPerson.getByRole("button", {name:"Cerrar",exact:true}).click();
   await page.getByRole("navigation", { name: "Secciones del directorio" }).getByRole("link", { name: "Equipos", exact: true }).click();
   await page.getByRole("link", { name: `Ver equipo ${teamName}`, exact: true }).click();
   const team = page.getByRole("region", { name: `Equipo ${teamName}`, exact: true });
@@ -303,8 +317,11 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
   await addActivity(page);
   await page.getByRole("textbox", { name: "Notas privadas" }).fill("Nota oculta de otro bloque");
   await finishMobileEdit(page);
+  // A previous save toast can still be on screen: wait for this save's server action.
+  const saved = page.waitForResponse((response) => response.request().method() === "POST" && response.url().endsWith(`/cronograma/${meetingId}`));
   await page.getByRole("button", { name: "Guardar borrador" }).click();
-  await expect(page.locator("p.notice[role=status]")).toContainText("Borrador guardado");
+  expect((await saved).ok()).toBe(true);
+  await expect(page.locator("[data-sonner-toast]").filter({ hasText: "Borrador guardado" })).toBeVisible();
 
   await page.goto(`/cronograma/${meetingId}/equipos/${teamId}`);
   await expect(page.getByRole("heading", { name: "Contenido de tu equipo" })).toBeVisible();
@@ -388,13 +405,24 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   await page.goto("/calendario?month=2026-11");
   await expect(page.getByRole("heading", { name: "noviembre de 2026" })).toBeVisible();
   const daySelector=page.locator('section.calendar-day[aria-label="2026-11-20"] > details > summary');
-  if(await daySelector.count()) await daySelector.click();
-  await expect(page.getByRole("region", { name: "Calendario mensual" }).getByRole("link", { name: new RegExp(`${metadata.title}.*Sin puestos requeridos`) })).toBeVisible();
+  if(info.project.name === "desktop-auth" && await daySelector.count()) await daySelector.click();
+  if (info.project.name === "desktop-auth") {
+    await expect(page.locator(".calendar-grid").getByRole("link", { name: new RegExp(`${metadata.title}.*Sin puestos requeridos`) })).toBeVisible();
+  } else {
+    await expect(page.locator('section.calendar-day[aria-label="2026-11-20"] .calendar-day-count')).toBeVisible();
+    expect(await page.locator(".calendar-grid").evaluate(el => el.getBoundingClientRect().height)).toBeLessThan(700);
+  }
+  await page.getByLabel("Día seleccionado", {exact:true}).selectOption("2026-11-20");
+  await expect(page.getByRole("region", {name:"Agenda del día seleccionado"})).toContainText(metadata.title);
+  await expect(page.getByRole("region", {name:"Agenda del día seleccionado"})).toContainText("10:00");
+  await expect(page.getByRole("region", {name:"Agenda del día seleccionado"}).getByRole("link", {name:new RegExp(metadata.title)})).toHaveAttribute("href", `/cronograma/${meeting.meetingId}/ver`);
+  await page.screenshot({ path: `/tmp/crono-calendar-${info.project.name}.png`, fullPage: true });
+  await page.getByRole("button", {name:"Ver reuniones del 2026-11-01",exact:true}).click();
+  await expect(page.getByLabel("Día seleccionado", {exact:true})).toHaveValue("2026-11-01");
   await expect(page.getByRole("link", { name: "Mes siguiente" })).toHaveAttribute("href", "/calendario?month=2026-12");
   await expect(page.getByRole("region", { name: "Próximas tres reuniones" }).locator(".member-list > li")).toHaveCount(3);
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.screenshot({ path: `/tmp/crono-calendar-${info.project.name}.png`, fullPage: true });
 });
 
 test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante/responsable", async ({
@@ -762,6 +790,7 @@ test('en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
    await heldRead;
    await route.fulfill({ status: response.status(), headers, body });
   });
+  await openMore(page);
   await page.getByRole('button',{name:'Sincronizar ahora',exact:true}).click();
   await ready;
   // Deliver the late action over a healthy transport while reproducing the
@@ -788,8 +817,42 @@ test('en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
   await second.getByRole('button',{name:'Finalizar y avanzar',exact:true}).click();await expect(second.getByRole('region',{name:'Actividad en curso'}).getByRole('heading',{name:'Segunda en vivo',exact:true})).toBeVisible();
   await page.context().setOffline(false);await expect(page.getByRole('region',{name:'Actividad en curso'}).getByRole('heading',{name:'Segunda en vivo',exact:true})).toBeVisible();
   expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(await page.locator('body').innerText()).not.toContain('Texto privado');
+  await openMore(page);
   await page.locator('summary',{hasText:'Cerrar reunión'}).click();await page.getByRole('checkbox',{name:'Confirmo el cierre definitivo de la reunión.'}).check();await page.getByRole('button',{name:'Cerrar reunión definitivamente',exact:true}).click();await expect(page.getByRole('heading',{name:'Reunión cerrada',exact:true})).toBeVisible();await expect(second.getByRole('heading',{name:'Reunión cerrada',exact:true})).toBeVisible();await expect(page.getByText('No ejecutada',{exact:true})).toHaveCount(1);
   await page.reload();await expect(page.getByRole('heading',{name:'Reunión cerrada',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Iniciar reunión y primera actividad',exact:true})).toHaveCount(0);
   await page.screenshot({path:`/tmp/crono-live-${info.project.name}.png`,fullPage:true});
  }finally {await info.attach('realtime-packet-metadata',{body:JSON.stringify(realtimePackets),contentType:'application/json'});await page.context().setOffline(false);await other.close();}
+});
+
+
+test("listado: próximas, historial, búsqueda literal y paginación sin perder filtros", async ({ page }, info) => {
+  test.setTimeout(90000);
+  const client = createClient(process.env.E2E_SUPABASE_URL!, process.env.E2E_PUBLISHABLE_KEY!, {auth:{persistSession:false}});
+  const signed = await client.auth.signInWithPassword({email, password:process.env.E2E_TEST_PASSWORD!});
+  expect(signed.error).toBeNull();
+  const org = await client.from("organizations").select("id").eq("slug", "crono-e2e").single();
+  expect(org.error).toBeNull();
+  const prefix = `Listado UI % ${info.project.name}-${Date.now()}`;
+  const future = new Date(Date.now()+30*86400000).toISOString().slice(0,10);
+  for(let i=0;i<29;i++) {
+    const response = await client.rpc("create_editor_meeting", {p_org:org.data!.id, p_metadata:{title:`${prefix} ${String(i).padStart(2,"0")}`,date:i>0&&i<27?future:"2020-01-01",startLocalTime:"10:00",timezone:"America/Argentina/Buenos_Aires",meetingTypeId:null,seriesId:null},p_template:null});
+    expect(response.error).toBeNull();
+    if(i === 0) {
+      const meeting = snapshotSchema.parse(response.data);
+      const revised = await client.rpc("save_editor_snapshot", {p_meeting:meeting.meetingId,p_expected_version:meeting.version,p_metadata:{...meeting.metadata,title:`${prefix} revisado`,date:future},p_blocks:[]});
+      expect(revised.error).toBeNull();
+    }
+  }
+  await login(page);
+  await page.goto(`/cronograma?q=${encodeURIComponent(prefix)}&status=draft`);
+  const list = page.getByRole("region", {name:"Listado de reuniones"});
+  await expect(list.locator(".member-list > li")).toHaveCount(25);
+  await page.getByRole("link", {name:"Página siguiente",exact:true}).click();
+  await expect(list.locator(".member-list > li")).toHaveCount(2);
+  expect(new URL(page.url()).searchParams.get("q")).toBe(prefix);
+  expect(new URL(page.url()).searchParams.get("status")).toBe("draft");
+  await page.getByRole("navigation", {name:"Período de reuniones"}).getByRole("link", {name:"Historial",exact:true}).click();
+  await expect(list.locator(".member-list > li")).toHaveCount(2);
+  await expect(page.getByText("Página 1", {exact:true})).toBeVisible();
+  await client.auth.signOut();
 });

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { dateLabel } from "@/lib/date-label";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
@@ -91,7 +92,7 @@ export default async function AdminFeedback({
             href={`/feedback/admin?meeting=${m.id}`}
             aria-current={m.id === selected ? "page" : undefined}
           >
-            {m.date} · {m.title}
+            {dateLabel(m.date)} · {m.title}
           </Link>
         ))}
       </nav>

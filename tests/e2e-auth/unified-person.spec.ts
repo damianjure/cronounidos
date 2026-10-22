@@ -1,0 +1,91 @@
+import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+test("alta unificada: datos y perfil conservados sin enviar; revisión explícita por teclado", async ({
+  page,
+}, info) => {
+  await page.goto("/ingresar");
+  await page
+    .getByLabel("Correo electrónico", { exact: true })
+    .fill("e2e-admin@cronounidos.invalid");
+  await page
+    .getByLabel("Contraseña", { exact: true })
+    .fill(process.env.E2E_TEST_PASSWORD!);
+  await page
+    .getByRole("button", { name: "Ingresar a mi cuenta", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/inicio$/);
+  await page.goto("/personas?view=personas");
+  await page
+    .getByRole("button", { name: "Agregar persona", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog", {
+    name: "Agregar persona",
+    exact: true,
+  });
+  const name = `Unificada ${info.project.name}-${Date.now()}`;
+  await dialog.getByLabel("Nombre", { exact: true }).fill(name);
+  await dialog.getByLabel("Apellido", { exact: true }).fill("Ficticia");
+  await dialog
+    .getByLabel("Correo de contacto", { exact: true })
+    .fill("contacto@example.invalid");
+  await dialog
+    .getByLabel("Teléfono de contacto", { exact: true })
+    .fill("+54 11 5555 0100");
+  await dialog
+    .getByLabel("Perfil solicitado", { exact: true })
+    .selectOption("editor");
+  await dialog
+    .getByLabel("Correo para invitar", { exact: true })
+    .fill("sin-envio@example.invalid");
+  await dialog
+    .getByRole("button", { name: "Guardar e invitar…", exact: true })
+    .click();
+  const confirm = dialog.getByRole("button", {
+    name: "Confirmar y guardar e invitar",
+    exact: true,
+  });
+  await page.screenshot({path:info.outputPath("alta-revision.png")});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  // Summary review must focus the explicit action; cancel must not discard fields.
+  await expect(confirm).toBeFocused();
+  await dialog
+    .getByRole("button", { name: "Volver sin enviar", exact: true })
+    .click();
+  await expect(dialog.getByLabel("Nombre", { exact: true })).toHaveValue(name);
+  await dialog
+    .getByRole("button", { name: "Guardar persona", exact: true })
+    .click();
+  await expect(dialog.getByRole("status")).toContainText(
+    "sin crear cuenta ni enviar correo",
+  );
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.screenshot({ path: info.outputPath("alta-unificada.png") });
+  await dialog.getByRole("button", { name: "Cerrar", exact: true }).click();
+  await page.goto("/administracion");
+  const request = page
+    .getByRole("listitem")
+    .filter({
+      has: page.getByRole("heading", {
+        name: name + " Ficticia · Editor",
+        exact: true,
+      }),
+    });
+  // Enter on the single email field opens review but must not POST an invitation.
+  const email = request.getByLabel("Correo para invitar", { exact: true });
+  let posts = 0;
+  page.on("request", (r) => {
+    if (r.method() === "POST") posts++;
+  });
+  await email.press("Enter");
+  await expect(
+    request.getByRole("button", {
+      name: "Confirmar envío de invitación",
+      exact: true,
+    }),
+  ).toBeFocused();
+  expect(posts).toBe(0);
+  await request.getByRole("button", { name: "Cancelar", exact: true }).click();
+  await expect(
+    request.getByRole("button", { name: "Revisar invitación…", exact: true }),
+  ).toBeFocused();
+});

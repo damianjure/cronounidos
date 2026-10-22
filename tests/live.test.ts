@@ -1,9 +1,13 @@
 import { it, expect } from "vitest";
 import {
+  deviationLabel,
   durationLabel,
   liveTiming,
+  minutesLabel,
   type LiveSnapshot,
   liveCommand,
+  liveFocus,
+  liveSnapshot,
 } from "@/lib/live/model";
 const base = Date.parse("2026-10-18T13:00:00Z");
 const time = (seconds: number) => new Date(base + seconds * 1000).toISOString();
@@ -28,7 +32,13 @@ function fixture(): LiveSnapshot {
       actualStart: null,
       actualEnd: null,
       status: "pending",
+      liveNote: null,
+      people: [],
+      files: [],
     })),
+    confirmations: null,
+    stageMessage: null,
+    messageTeams: [],
   };
 }
 it("antes de iniciar conserva horarios planificados aunque el servidor consulte antes", () => {
@@ -78,4 +88,186 @@ it("transiciones exigen token y versión válida", () => {
   expect(
     liveCommand.safeParse({ version: -1, command: "rewind" }).success,
   ).toBe(false);
+});
+
+it("desvío de inicio legible para el operador, no un cronómetro", () => {
+  expect(deviationLabel(0)).toBe("a tiempo");
+  expect(deviationLabel(59)).toBe("a tiempo");
+  expect(deviationLabel(-59)).toBe("a tiempo");
+  expect(deviationLabel(180)).toBe("+3 min");
+  expect(deviationLabel(-150)).toBe("−3 min");
+  expect(deviationLabel(7680)).toBe("+2 h 8 min");
+  expect(deviationLabel(-460446)).toBe("−127 h 54 min");
+  expect(deviationLabel(7200)).toBe("+2 h");
+});
+it("duraciones previstas en minutos legibles", () => {
+  expect(minutesLabel(600)).toBe("10 min");
+  expect(minutesLabel(45)).toBe("45 s");
+  expect(minutesLabel(3900)).toBe("1 h 5 min");
+  expect(minutesLabel(3600)).toBe("1 h");
+  expect(minutesLabel(0)).toBe("0 min");
+});
+
+function running(s: LiveSnapshot, index: number) {
+  s.status = "running";
+  s.startedAt = time(0);
+  s.blocks.slice(0, index).forEach((b, i) => {
+    b.status = "finished";
+    b.actualStart = time(i * 600);
+    b.actualEnd = time(i * 600 + b.durationSeconds);
+  });
+  const current = s.blocks[index];
+  current.status = "running";
+  current.actualStart = s.blocks[index].plannedStart;
+  s.activeBlockId = current.id;
+  return s;
+}
+it("antes de iniciar no hay Ahora y Sigue es la primera actividad", () => {
+  const s = fixture();
+  const focus = liveFocus(s, liveTiming(s, base - 60000), base - 60000);
+  expect(focus.active).toBeNull();
+  expect(focus.next?.id).toBe(s.blocks[0].id);
+  expect(focus.first).toBe(true);
+  expect(focus.prepare).toBe(false);
+});
+it("a mitad de la actividad Sigue no pide prepararse", () => {
+  const s = running(fixture(), 0);
+  const now = base + 120000;
+  const focus = liveFocus(s, liveTiming(s, now), now);
+  expect(focus.active?.id).toBe(s.blocks[0].id);
+  expect(focus.next?.id).toBe(s.blocks[1].id);
+  expect(focus.prepare).toBe(false);
+  expect(focus.remainingSeconds).toBe(480);
+  expect(focus.overtimeSeconds).toBe(0);
+});
+it("en los últimos 2 minutos Sigue pasa a Prepararse con su cuenta regresiva", () => {
+  const s = running(fixture(), 0);
+  const now = base + 540000;
+  const focus = liveFocus(s, liveTiming(s, now), now);
+  expect(focus.prepare).toBe(true);
+  expect(focus.startsInSeconds).toBe(60);
+  expect(focus.delayedSeconds).toBe(0);
+});
+it("pasado de tiempo informa el exceso y la demora de lo que sigue", () => {
+  const s = running(fixture(), 0);
+  const now = base + 780000;
+  const focus = liveFocus(s, liveTiming(s, now), now);
+  expect(focus.overtimeSeconds).toBe(180);
+  expect(focus.remainingSeconds).toBe(0);
+  expect(focus.prepare).toBe(true);
+  expect(focus.delayedSeconds).toBe(180);
+  expect(focus.startsInSeconds).toBe(0);
+});
+it("en la última actividad no hay Sigue y se anuncia el cierre", () => {
+  const s = running(fixture(), 1);
+  const now = base + 660000;
+  const focus = liveFocus(s, liveTiming(s, now), now);
+  expect(focus.next).toBeNull();
+  expect(focus.last).toBe(true);
+  expect(focus.prepare).toBe(false);
+});
+it("una reunión cerrada no tiene Ahora ni Sigue", () => {
+  const s = running(fixture(), 1);
+  s.status = "finished";
+  s.closedAt = time(900);
+  s.activeBlockId = null;
+  s.blocks[1].status = "finished";
+  s.blocks[1].actualEnd = time(900);
+  const focus = liveFocus(s, liveTiming(s, base + 960000), base + 960000);
+  expect(focus.active).toBeNull();
+  expect(focus.next).toBeNull();
+  expect(focus.last).toBe(false);
+});
+it("hasta 3 personas se nombran; con más se resume por equipo", async () => {
+  const { peopleSummary } = await import("@/lib/live/model");
+  const person = (name: string | null, team: string | null, role: string) => ({
+    name,
+    team,
+    role,
+  });
+  expect(
+    peopleSummary([
+      person("Ana Ficticia", "Música", "Batería"),
+      person(null, "Música", "Voz"),
+    ]),
+  ).toEqual({
+    mode: "names",
+    people: ["Ana Ficticia · Batería", "Persona asignada · Voz"],
+  });
+  const band = [
+    ...Array.from({ length: 8 }, (_, i) =>
+      person(`Músico ${i + 1}`, "Música", "Instrumento"),
+    ),
+    person("Voz 1", "Voces", "Voz"),
+    person("Voz 2", "Voces", "Coro"),
+    person("Sonido 1", "Sonido", "Consola"),
+  ];
+  const summary = peopleSummary(band);
+  expect(summary.mode).toBe("teams");
+  expect(summary).toMatchObject({
+    total: 11,
+    teams: "Música (8) · Voces (2) · Sonido (1)",
+  });
+  expect(peopleSummary([])).toEqual({ mode: "names", people: [] });
+});
+it("un snapshot sin detalles nuevos sigue siendo válido", () => {
+  // An older server response without the new fields.
+  const { confirmations: _c, ...raw } = fixture();
+  void _c;
+  const legacy = {
+    ...raw,
+    blocks: raw.blocks.map(({ liveNote: _n, people: _p, files: _f, ...b }) => {
+      void [_n, _p, _f];
+      return b;
+    }),
+  };
+  const parsed = liveSnapshot.parse(legacy);
+  expect(parsed.confirmations).toBeNull();
+  expect(parsed.blocks[0]).toMatchObject({
+    liveNote: null,
+    people: [],
+    files: [],
+  });
+});
+it("mensajes en vivo: destino válido y hasta 80 caracteres", async () => {
+  const { liveMessageInput } = await import("@/lib/live/model");
+  const meetingId = crypto.randomUUID();
+  const team = crypto.randomUUID();
+  expect(
+    liveMessageInput.parse({
+      meetingId,
+      target: "stage",
+      teamId: null,
+      body: "  Estirar 2 min  ",
+    }).body,
+  ).toBe("Estirar 2 min");
+  expect(
+    liveMessageInput.safeParse({ meetingId, target: "team", teamId: team, body: "Hola" })
+      .success,
+  ).toBe(true);
+  for (const bad of [
+    { meetingId, target: "team", teamId: null, body: "Hola" },
+    { meetingId, target: "all", teamId: team, body: "Hola" },
+    { meetingId, target: "stage", teamId: null, body: "   " },
+    { meetingId, target: "stage", teamId: null, body: "x".repeat(81) },
+    { meetingId, target: "escenario", teamId: null, body: "Hola" },
+  ])
+    expect(liveMessageInput.safeParse(bad).success).toBe(false);
+});
+it("el snapshot trae el mensaje de escenario y los equipos para escribir", () => {
+  const parsed = liveSnapshot.parse({
+    ...fixture(),
+    stageMessage: {
+      id: crypto.randomUUID(),
+      body: "Ir cerrando",
+      at: time(30),
+    },
+    messageTeams: [{ id: crypto.randomUUID(), name: "Música" }],
+  });
+  expect(parsed.stageMessage?.body).toBe("Ir cerrando");
+  expect(parsed.messageTeams[0].name).toBe("Música");
+  expect(liveSnapshot.parse(fixture())).toMatchObject({
+    stageMessage: null,
+    messageTeams: [],
+  });
 });

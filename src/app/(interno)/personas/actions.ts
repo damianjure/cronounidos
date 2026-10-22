@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { fieldErrors, type FormResult } from "@/lib/ux-forms";
 import { requireAccess } from "@/lib/auth";
 import {
   parseDirectoryInput,
@@ -44,25 +45,66 @@ async function context(
   return a;
 }
 
-export async function saveDirectoryItem(form: FormData) {
+export async function saveDirectoryItem(
+  _previous: FormResult,
+  form: FormData,
+): Promise<FormResult> {
   const kind = kindSchema.safeParse(form.get("kind"));
   const rawId = form.get("id") || null;
   const id = rawId ? z.uuid().safeParse(rawId) : null;
-  if (!kind.success || (id && !id.success)) fail("datos");
+  if (!kind.success || (id && !id.success))
+    return { message: "Datos inválidos. Volvé a abrir el formulario." };
   let values;
   try {
     values = parseDirectoryInput(kind.data, form);
-  } catch {
-    fail("datos");
+  } catch (error) {
+    return {
+      message: "Revisá los campos indicados.",
+      fieldErrors:
+        error instanceof z.ZodError
+          ? fieldErrors(error.issues, {
+              first_name: {
+                name: "firstName",
+                message: "Ingresá un nombre de hasta 100 caracteres.",
+              },
+              last_name: {
+                name: "lastName",
+                message: "Ingresá un apellido de hasta 100 caracteres.",
+              },
+              name: {
+                name: "name",
+                message: "Ingresá un nombre de hasta 100 caracteres.",
+              },
+              team_id: {
+                name: "teamId",
+                message: "Volvé a abrir el equipo e intentá nuevamente.",
+              },
+            })
+          : undefined,
+    };
   }
   const teamId =
     "team_id" in values && typeof values.team_id === "string"
       ? values.team_id
       : null;
-  const a = await context(
-    kind.data === "people" ? "assign" : "edit_roles",
-    teamId,
-  );
+  const a = await requireAccess();
+  if (a.state !== "approved")
+    return { message: "Tu sesión no permite guardar. Volvé a ingresar." };
+  const permission = await a.client.rpc("has_permission", {
+    p_org: a.orgId,
+    p_permission: kind.data === "people" ? "assign" : "edit_roles",
+    p_team: teamId,
+  });
+  if (permission.error)
+    return {
+      message:
+        "No pudimos verificar permisos. Conservamos los datos; intentá nuevamente.",
+    };
+  if (!permission.data)
+    return {
+      message:
+        "No tenés permiso para guardar este cambio. Consultá con administración.",
+    };
   const target: Kind = kind.data;
   if (id?.success) {
     const { data, error } = await a.client
@@ -72,22 +114,25 @@ export async function saveDirectoryItem(form: FormData) {
       .eq("id", id.data)
       .select("id")
       .maybeSingle();
-    if (error || !data) fail("guardar");
+    if (error || !data)
+      return {
+        message:
+          "No se pudo guardar. Conservamos los datos; revisá tu conexión o permisos e intentá nuevamente.",
+      };
   } else {
     const { error } = await a.client
       .from(target)
       .insert({ ...values, org_id: a.orgId });
-    if (error) fail("guardar");
+    if (error)
+      return {
+        message:
+          "No se pudo guardar. Conservamos los datos; revisá tu conexión o permisos e intentá nuevamente.",
+      };
   }
-  done(
-    target === "people" ? "personas" : "equipos",
-    target === "roles"
-      ? teamId
-      : target === "teams" && id?.success
-        ? id.data
-        : null,
-    target === "roles" && teamId ? "roles" : undefined,
-  );
+  revalidatePath("/personas");
+  revalidatePath("/cronograma");
+  revalidatePath("/administracion");
+  return { ok: true, message: "Directorio actualizado." };
 }
 
 export async function deleteDirectoryItem(form: FormData) {
@@ -180,4 +225,69 @@ export async function removeTeamMember(form: FormData) {
     .maybeSingle();
   if (error || !data) fail("guardar");
   done("equipos", teamId.data);
+}
+
+/** Contact writes intentionally do not create or update Auth identities. */
+export async function savePersonContact(
+  _previous: FormResult,
+  form: FormData,
+): Promise<FormResult> {
+  const { contactInput } = await import("@/lib/contact-input");
+  const parsed = contactInput.safeParse({
+    personId: form.get("personId"),
+    email: form.get("email"),
+    phone: form.get("phone"),
+  });
+  if (!parsed.success)
+    return {
+      message: "Revisá los datos de contacto.",
+      fieldErrors: fieldErrors(parsed.error.issues, {
+        email: {
+          name: "email",
+          message: "Ingresá un correo válido de hasta 254 caracteres.",
+        },
+        phone: {
+          name: "phone",
+          message:
+            "Usá entre 7 y 15 dígitos, con código de país si lo conocés.",
+        },
+      }),
+    };
+  const a = await requireAccess();
+  if (a.state !== "approved")
+    return { message: "Volvé a ingresar para guardar." };
+  const permission = await a.client.rpc("has_permission", {
+    p_org: a.orgId,
+    p_permission: "manage_contacts",
+    p_team: null,
+  });
+  // has_permission also honors the global administer grant.
+  if (permission.error || !permission.data)
+    return {
+      message:
+        "No pudimos autorizar el cambio de contacto. Conservamos los datos.",
+    };
+  const { data, error } = await a.client
+    .from("person_contacts")
+    .upsert(
+      {
+        org_id: a.orgId,
+        person_id: parsed.data.personId,
+        email: parsed.data.email,
+        phone: parsed.data.phone,
+      },
+      { onConflict: "org_id,person_id" },
+    )
+    .select("person_id")
+    .maybeSingle();
+  if (error || !data)
+    return {
+      message:
+        "No se pudo guardar el contacto. Conservamos los datos; intentá nuevamente.",
+    };
+  revalidatePath("/personas");
+  return {
+    ok: true,
+    message: "Contacto actualizado. No se enviaron invitaciones.",
+  };
 }

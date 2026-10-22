@@ -17,15 +17,17 @@ export async function finishMobileEdit(page: Page) {
     name: "Editar actividad",
     exact: true,
   });
+  const close = page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Cerrar detalles" });
   if (await editor.isVisible()) {
     await editor
       .getByRole("button", { name: "Guardar actividad", exact: true })
       .click();
     await expect(editor).toHaveCount(0);
+    // Saving reopens the activity's consultation sheet asynchronously.
+    await close.waitFor({ state: "visible", timeout: 5000 }).catch(() => {});
   }
-  const close = page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Cerrar detalles" });
   if (await close.isVisible()) {
     await close.click();
     await expect(page.getByRole("dialog")).toHaveCount(0);

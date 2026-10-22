@@ -143,6 +143,8 @@ test("prefijo: login, cookies acotadas, búsqueda GET nativa y logout sin borrar
     "Sin coincidencia de prueba",
   );
   await page.evaluate(async () => {
+    // Finish the initial public-shell install before testing logout cleanup.
+    await navigator.serviceWorker.ready;
     await (
       await caches.open("otra-app-prueba")
     ).put("/otra-app", new Response("ajeno"));
@@ -202,6 +204,18 @@ test("prefijo: Storage privado y alta/edición/publicación real en Supabase loc
   await page.getByRole("button", { name: "Crear borrador" }).click();
   await expect(page).toHaveURL(/\/crono\/cronograma\/[0-9a-f-]{36}$/);
   const meetingId = page.url().split("/").at(-1)!;
+  await page.goto(`${prefix}/cronograma`);
+  await page.getByRole("textbox", { name: "Buscar reunión" }).fill(meeting);
+  await page.getByRole("button", { name: "Buscar", exact: true }).click();
+  await expect(page).toHaveURL(/\/crono\/cronograma\?/);
+  expect(new URL(page.url()).searchParams.get("q")).toBe(meeting);
+  await expect(
+    page.getByRole("heading", { name: meeting, exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Historial", exact: true }),
+  ).toHaveAttribute("href", new RegExp("^/crono/cronograma\\?"));
+  await page.goto(`${prefix}/cronograma/${meetingId}`);
   const addBlock = page
     .getByRole("button", { name: "Agregar bloque", exact: true })
     .first();
@@ -224,12 +238,17 @@ test("prefijo: Storage privado y alta/edición/publicación real en Supabase loc
   await page
     .getByRole("button", { name: "Guardar borrador", exact: true })
     .click();
-  page.on("dialog", (d) => d.accept());
   await page
     .getByRole("button", { name: "Publicar cambios", exact: true })
     .click();
+  await page
+    .getByRole("alertdialog", { name: "¿Publicar los cambios?" })
+    .getByRole("button", { name: "Publicar cambios", exact: true })
+    .click();
   await expect(
-    page.getByRole("status").filter({ hasText: "Cambios publicados." }),
+    page
+      .locator("[data-sonner-toast]")
+      .filter({ hasText: "Cambios publicados." }),
   ).toBeVisible();
   const publicResponse = await context.request.get(
     `${prefix}/reuniones/${meetingId}`,

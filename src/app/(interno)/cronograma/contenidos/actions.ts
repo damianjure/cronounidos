@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { fieldErrors, type FormResult } from "@/lib/ux-forms";
 import { editorContext } from "@/lib/editor/server";
 import { catalogKind, parseCatalogInput } from "@/lib/editor/catalog-input";
 
@@ -11,29 +12,97 @@ function done() {
   redirect("/cronograma/contenidos?ok=1");
 }
 
-export async function saveCatalogItem(form: FormData) {
+function catalogSaveFailure(): FormResult {
+  return {
+    message:
+      "No se pudo guardar. Conservamos los datos; revisá tu conexión, permisos o vínculos del recurso e intentá nuevamente.",
+  };
+}
+
+export async function saveCatalogItem(
+  _previous: FormResult,
+  form: FormData,
+): Promise<FormResult> {
   const kind = catalogKind.safeParse(form.get("kind"));
-  if (!kind.success) redirect("/cronograma/contenidos?error=datos");
+  if (!kind.success)
+    return { message: "Datos inválidos. Volvé a abrir el formulario." };
   let values;
   try {
     values = parseCatalogInput(kind.data, form);
-  } catch {
-    redirect("/cronograma/contenidos?error=datos");
+  } catch (error) {
+    return {
+      message: "Revisá los campos indicados.",
+      fieldErrors:
+        error instanceof z.ZodError
+          ? fieldErrors(error.issues, {
+              title: {
+                name: "title",
+                message: "Ingresá un título de hasta 200 caracteres.",
+              },
+              artist: {
+                name: "artist",
+                message: "Revisá el artista (hasta 12000 caracteres).",
+              },
+              description: {
+                name: "description",
+                message: "Revisá la descripción (hasta 12000 caracteres).",
+              },
+              spotify_url: {
+                name: "spotifyUrl",
+                message:
+                  "Pegá un enlace HTTPS a una canción de Spotify, no a una playlist.",
+              },
+              youtube_url: {
+                name: "youtubeUrl",
+                message: "Pegá un enlace HTTPS a un video de YouTube.",
+              },
+              bpm: {
+                name: "bpm",
+                message: "Ingresá un BPM entre 20 y 300, o dejalo vacío.",
+              },
+              lyrics_url: {
+                name: "lyricsUrl",
+                message: "Pegá un enlace HTTPS válido, sin credenciales.",
+              },
+              url: {
+                name: "url",
+                message: "Pegá un enlace HTTPS válido, sin credenciales.",
+              },
+              series_id: {
+                name: "seriesId",
+                message: "Volvé a seleccionar la serie.",
+              },
+              preacher_person_id: {
+                name: "preacherPersonId",
+                message: "Volvé a seleccionar la persona.",
+              },
+              resource_type: {
+                name: "resourceType",
+                message: "Elegí un tipo de recurso válido.",
+              },
+            })
+          : undefined,
+    };
   }
   const a = await editorContext();
   const id = String(form.get("id") || "");
   if (id) {
     const validId = z.uuid().safeParse(id);
-    if (!validId.success) redirect("/cronograma/contenidos?error=datos");
+    if (!validId.success)
+      return { message: "Registro inválido. Volvé a abrir el formulario." };
     if (kind.data === "resources") {
-      const resource = values as { title: string; url: string; resource_type: string };
+      const resource = values as {
+        title: string;
+        url: string;
+        resource_type: string;
+      };
       const { error } = await a.client.rpc("update_unlinked_url_resource", {
         p_resource: validId.data,
         p_title: resource.title,
         p_url: resource.url,
         p_resource_type: resource.resource_type,
       });
-      if (error) redirect("/cronograma/contenidos?error=guardar");
+      if (error) return catalogSaveFailure();
     } else {
       const { data, error } = await a.client
         .from(kind.data)
@@ -42,16 +111,18 @@ export async function saveCatalogItem(form: FormData) {
         .eq("id", validId.data)
         .select("id")
         .maybeSingle();
-      if (error || !data) redirect("/cronograma/contenidos?error=guardar");
+      if (error || !data) return catalogSaveFailure();
     }
   } else {
     const { error } = await a.client.from(kind.data).insert({
       ...values,
       org_id: a.orgId,
     });
-    if (error) redirect("/cronograma/contenidos?error=guardar");
+    if (error) return catalogSaveFailure();
   }
-  done();
+  revalidatePath("/cronograma/contenidos");
+  revalidatePath("/canciones");
+  return { ok: true, message: "Catálogo actualizado." };
 }
 
 export async function deleteCatalogItem(form: FormData) {

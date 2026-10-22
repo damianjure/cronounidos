@@ -120,7 +120,10 @@ export function editorAgenda(
               ? [
                   {
                     id,
-                    title: item.name,
+                    title:
+                      title === "Canciones" && b.songKeys?.[id]
+                        ? `${item.name} (${b.songKeys[id]})`
+                        : item.name,
                     text: item.description,
                     links:
                       title === "Canciones"

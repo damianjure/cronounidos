@@ -1,11 +1,12 @@
 import { appPath } from "@/lib/app-path";
+import { dateLabel } from "@/lib/date-label";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { SongLinks } from "@/components/song-links";
 export default async function Songs({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; page?: string }>;
 }) {
   const a = await requireAccess();
   if (a.state !== "approved") return null;
@@ -26,28 +27,57 @@ export default async function Songs({
         </p>
       </>
     );
-  const [{ data: songs, error }, { data: canEdit, error: editError }, query] =
+  const query = await searchParams;
+  const q = (query.q ?? "").slice(0, 200);
+  const page = Math.max(
+    1,
+    Math.min(100000, Number.parseInt(query.page ?? "1", 10) || 1),
+  );
+  const [{ data: songs, error }, { data: canEdit, error: editError }] =
     await Promise.all([
-      a.client
-        .from("songs")
-        .select("id,title,artist,active,spotify_url,youtube_url")
-        .eq("org_id", a.orgId)
-        .order("title")
-        .limit(500),
+      a.client.rpc("search_song_library", {
+        p_org: a.orgId,
+        p_query: q,
+        p_page: page,
+      }),
       a.client.rpc("can_edit_meetings", { p_org: a.orgId }),
-      searchParams,
     ]);
   if (error || editError)
     throw new Error("No se pudo cargar la biblioteca de canciones.");
-  const q = (query.q ?? "").slice(0, 200),
-    fold = (s: string) =>
-      s
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase();
-  const filtered = (songs ?? []).filter((s) =>
-    fold(`${s.title} ${s.artist ?? ""}`).includes(fold(q)),
+  const rows = (songs ?? []) as {
+    id: string;
+    title: string;
+    artist: string | null;
+    active: boolean;
+    spotify_url: string | null;
+    youtube_url: string | null;
+  }[];
+  const filtered = rows.slice(0, 50);
+  const ids = filtered.map((s) => s.id);
+  const [details, played] = await Promise.all([
+    ids.length
+      ? a.client.from("songs").select("id,bpm,lyrics_url").in("id", ids)
+      : Promise.resolve({ data: [], error: null }),
+    a.client.rpc("song_last_played", { p_org: a.orgId }),
+  ]);
+  if (details.error || played.error)
+    throw new Error("No se pudo cargar la biblioteca de canciones.");
+  const extra = new Map(
+    (
+      (details.data ?? []) as {
+        id: string;
+        bpm: number | null;
+        lyrics_url: string | null;
+      }[]
+    ).map((row) => [row.id, row]),
   );
+  const lastPlayed = new Map(
+    ((played.data ?? []) as { song_id: string; last_played: string }[]).map(
+      (row) => [row.song_id, row.last_played],
+    ),
+  );
+  const pageLink = (n: number) =>
+    `/canciones?${new URLSearchParams({ q, page: String(n) })}`;
   return (
     <>
       <div className="page-heading">
@@ -75,8 +105,8 @@ export default async function Songs({
         <button className="button button-outline">Buscar</button>
       </form>
       <p className="muted">
-        Hasta 500 canciones visibles. El acceso a Spotify o YouTube depende de
-        su disponibilidad y permisos.
+        Página {page}, hasta 50 canciones por página. El acceso a Spotify o
+        YouTube depende de su disponibilidad y permisos.
       </p>
       <ul className="member-list">
         {filtered.map((s) => (
@@ -85,7 +115,24 @@ export default async function Songs({
             <p className="muted">
               {s.artist ?? "Sin artista indicado"} ·{" "}
               {s.active ? "Activa" : "Inactiva"}
+              {extra.get(s.id)?.bpm ? ` · ${extra.get(s.id)!.bpm} BPM` : ""}
             </p>
+            <p className="muted">
+              {lastPlayed.get(s.id)
+                ? `Última vez: ${dateLabel(lastPlayed.get(s.id)!)}`
+                : "Todavía no se cantó en un cronograma publicado."}
+            </p>
+            {extra.get(s.id)?.lyrics_url && (
+              <p>
+                <a
+                  href={extra.get(s.id)!.lyrics_url!}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Letra o acordes
+                </a>
+              </p>
+            )}
             <SongLinks spotifyUrl={s.spotify_url} youtubeUrl={s.youtube_url} />
             {!s.spotify_url && !s.youtube_url && (
               <p className="muted">Sin enlaces de referencia.</p>
@@ -93,6 +140,10 @@ export default async function Songs({
           </li>
         ))}
       </ul>
+      <nav aria-label="Páginas de canciones" className="toolbar">
+        {page > 1 && <Link href={pageLink(page - 1)}>Anterior</Link>}
+        {rows.length > 50 && <Link href={pageLink(page + 1)}>Siguiente</Link>}
+      </nav>
       {!filtered.length && (
         <p className="empty">
           No hay canciones que coincidan. Probá otra búsqueda o pedí a

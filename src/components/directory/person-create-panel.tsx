@@ -1,0 +1,421 @@
+"use client";
+import { useReviewFocus } from "@/components/use-review-focus";
+import Link from "next/link";
+import { useActionState, useEffect, useId, useState } from "react";
+import { DetailSheet, useDetailStack } from "@/components/ui/detail-sheet";
+import { Button } from "@/components/ui/button";
+import { useFormFeedback } from "@/components/form-feedback";
+import { createPerson } from "@/app/(interno)/personas/create-actions";
+import type { PersonCreateResult } from "@/lib/person-create-input";
+export type PersonCreateOptions = {
+  teams: { id: string; name: string; active: boolean }[];
+  roles: {
+    id: string;
+    name: string;
+    team_id: string | null;
+    active: boolean;
+  }[];
+  canContact: boolean;
+  canAdmin: boolean;
+};
+export function PersonCreatePanel(options: PersonCreateOptions) {
+  const [dirty, setDirty] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [version, setVersion] = useState(0);
+  const sheet = useDetailStack<string>(
+    () =>
+      !busy &&
+      (!dirty ||
+        window.confirm("Hay cambios sin guardar. ¿Querés descartarlos?")),
+    () => {
+      setDirty(false);
+      setBusy(false);
+    },
+  );
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+  return (
+    <>
+      <Button variant="outline" onClick={() => sheet.openRoot("create")}>
+        Agregar persona
+      </Button>
+      {sheet.current && (
+        <DetailSheet title="Agregar persona" onClose={() => sheet.close()}>
+          <PersonCreateForm
+            key={version}
+            {...options}
+            onDirty={setDirty}
+            onBusy={setBusy}
+            onCancel={() => sheet.close()}
+            onAnother={() => {
+              setDirty(false);
+              setVersion((v) => v + 1);
+            }}
+          />
+        </DetailSheet>
+      )}
+    </>
+  );
+}
+function PersonCreateForm({
+  teams,
+  roles,
+  canContact,
+  canAdmin,
+  onDirty,
+  onBusy,
+  onCancel,
+  onAnother,
+}: PersonCreateOptions & {
+  onDirty: (dirty: boolean) => void;
+  onBusy: (busy: boolean) => void;
+  onCancel: () => void;
+  onAnother: () => void;
+}) {
+  const id = useId();
+  const [key] = useState(() => crypto.randomUUID());
+  const [values, setValues] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+    active: true,
+    accessRole: "none",
+    accessEmail: "",
+    accessTeam: "",
+  });
+  const [selected, setSelected] = useState<
+    { teamId: string; roleIds: string[] }[]
+  >([]);
+  const [confirm, setConfirm] = useState(false);
+  const { trigger: reviewTrigger, confirm: reviewConfirm } =
+    useReviewFocus(confirm);
+  const [state, action, pending] = useActionState(
+    async (previous: PersonCreateResult, form: FormData) => {
+      onBusy(true);
+      try {
+        const result = await createPerson(previous, form);
+        if (result.ok) onDirty(false);
+        return result;
+      } finally {
+        onBusy(false);
+      }
+    },
+    { message: "" },
+  );
+  const { ref, attrs, error } = useFormFeedback(state);
+  const update = (name: keyof typeof values, value: string | boolean) => {
+    setValues((v) => ({ ...v, [name]: value }));
+    setConfirm(false);
+    onDirty(true);
+    setConfirm(false);
+  };
+  const text = (
+    name: "firstName" | "lastName" | "email" | "phone" | "accessEmail",
+    label: string,
+    type = "text",
+    required = false,
+  ) => (
+    <div className="field">
+      <label htmlFor={`${id}-${name}`}>{label}</label>
+      <input
+        id={`${id}-${name}`}
+        name={name}
+        type={type}
+        required={required}
+        maxLength={name === "phone" ? 30 : name.includes("mail") ? 254 : 100}
+        autoComplete="off"
+        value={values[name]}
+        {...attrs(name === "accessEmail" ? "access" : name)}
+        onChange={(e) => update(name, e.target.value)}
+      />
+      {error(name === "accessEmail" ? "access" : name)}
+    </div>
+  );
+  return (
+    <form
+      ref={ref}
+      action={action}
+      className="editor-fields person-create-form"
+      onReset={(e) => e.preventDefault()}
+    >
+      <input type="hidden" name="requestId" value={key} />
+      <input type="hidden" name="teams" value={JSON.stringify(selected)} />
+      {state.ok ? (
+        <section aria-label="Resultado del alta">
+          <p role="status">{state.message}</p>
+          <div className="toolbar">
+            <Link
+              className="button button-outline"
+              href={`/personas?view=personas&person=${state.personId}`}
+            >
+              Ver persona guardada
+            </Link>
+            {canAdmin && state.requestId && (
+              <Link className="button button-outline" href="/administracion">
+                Revisar o recuperar acceso
+              </Link>
+            )}
+            <Button type="button" onClick={onAnother}>
+              Agregar otra persona
+            </Button>
+            <Button type="button" variant="outline" onClick={onCancel}>
+              Cerrar
+            </Button>
+          </div>
+        </section>
+      ) : (
+        <>
+          <fieldset disabled={pending} className="person-create-section">
+            <legend>Datos personales</legend>
+            <div className="field-grid">
+              {text("firstName", "Nombre", "text", true)}
+              {text("lastName", "Apellido", "text", true)}
+              {canContact && text("email", "Correo de contacto", "email")}
+              {canContact && text("phone", "Teléfono de contacto", "tel")}
+            </div>
+            <p className="muted">
+              Los contactos son opcionales y privados. No crean una cuenta ni
+              envían mensajes.
+            </p>
+            <label>
+              <input
+                type="checkbox"
+                name="active"
+                checked={values.active}
+                onChange={(e) => update("active", e.target.checked)}
+              />{" "}
+              Persona activa
+            </label>
+          </fieldset>
+          <fieldset disabled={pending} className="person-create-section">
+            <legend>Equipos y funciones</legend>
+            <p className="muted">
+              Una persona puede cumplir varias funciones en el mismo equipo. No
+              cambian sus permisos de acceso.
+            </p>
+            {!teams.some((t) => t.active) && (
+              <p>
+                No hay equipos disponibles. Podés guardar la persona sin equipo.
+              </p>
+            )}
+            {teams
+              .filter(
+                (t) => t.active || selected.some((s) => s.teamId === t.id),
+              )
+              .map((team) => {
+                const entry = selected.find((s) => s.teamId === team.id);
+                return (
+                  <section key={team.id} className="person-create-team">
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={Boolean(entry)}
+                        disabled={!team.active && !entry}
+                        onChange={(e) => {
+                          setSelected((list) =>
+                            e.target.checked
+                              ? [...list, { teamId: team.id, roleIds: [] }]
+                              : list.filter((s) => s.teamId !== team.id),
+                          );
+                          onDirty(true);
+                          setConfirm(false);
+                        }}
+                      />{" "}
+                      {team.name}
+                      {!team.active ? " (inactivo)" : ""}
+                    </label>
+                    {entry && (
+                      <fieldset>
+                        <legend>Funciones en {team.name}</legend>
+                        {roles
+                          .filter(
+                            (r) =>
+                              (r.team_id === null || r.team_id === team.id) &&
+                              (r.active || entry.roleIds.includes(r.id)),
+                          )
+                          .map((role) => (
+                            <label
+                              key={role.id}
+                              className="person-create-function"
+                            >
+                              <input
+                                type="checkbox"
+                                checked={entry.roleIds.includes(role.id)}
+                                onChange={(e) => {
+                                  setSelected((list) =>
+                                    list.map((s) =>
+                                      s.teamId === team.id
+                                        ? {
+                                            ...s,
+                                            roleIds: e.target.checked
+                                              ? [...s.roleIds, role.id]
+                                              : s.roleIds.filter(
+                                                  (r) => r !== role.id,
+                                                ),
+                                          }
+                                        : s,
+                                    ),
+                                  );
+                                  onDirty(true);
+                                  setConfirm(false);
+                                }}
+                              />{" "}
+                              {role.name}
+                              {!role.active ? " (inactiva)" : ""}
+                            </label>
+                          ))}
+                        {!roles.some(
+                          (r) =>
+                            r.active &&
+                            (r.team_id === null || r.team_id === team.id),
+                        ) && (
+                          <p className="muted">
+                            Sin funciones activas. Podés agregarlo como
+                            integrante.
+                          </p>
+                        )}
+                      </fieldset>
+                    )}
+                  </section>
+                );
+              })}
+            {error("teams")}
+          </fieldset>
+          {canAdmin && (
+            <fieldset disabled={pending} className="person-create-section">
+              <legend>Acceso a Crono US</legend>
+              <label className="field" htmlFor={`${id}-role`}>
+                Perfil solicitado
+              </label>
+              <select
+                id={`${id}-role`}
+                name="accessRole"
+                value={values.accessRole}
+                onChange={(e) => {
+                  update("accessRole", e.target.value);
+                  setConfirm(false);
+                }}
+              >
+                <option value="none">Sin acceso</option>
+                <option value="member">Integrante</option>
+                <option value="leader">Responsable de equipo</option>
+                <option value="editor">Editor</option>
+                <option value="planner">Planificador</option>
+                <option value="admin">Administrador</option>
+              </select>
+              <p className="muted">
+                {values.accessRole === "editor"
+                  ? "Editor: cronogramas y contenidos, incluidos responsables existentes. Sin administrar directorio, contactos, cuentas ni permisos."
+                  : "Guardar persona no envía invitaciones ni aprueba cuentas. El perfil queda solicitado hasta la aprobación administrativa."}
+              </p>
+              {values.accessRole !== "none" && (
+                <>
+                  {text("accessEmail", "Correo para invitar", "email")}
+                  {values.accessRole === "leader" && (
+                    <label className="field">
+                      Equipo del responsable
+                      <select
+                        name="accessTeam"
+                        required
+                        value={values.accessTeam}
+                        onChange={(e) => update("accessTeam", e.target.value)}
+                      >
+                        <option value="">Elegí un equipo seleccionado</option>
+                        {teams
+                          .filter((t) =>
+                            selected.some((s) => s.teamId === t.id),
+                          )
+                          .map((t) => (
+                            <option key={t.id} value={t.id}>
+                              {t.name}
+                            </option>
+                          ))}
+                      </select>
+                    </label>
+                  )}
+                </>
+              )}
+            </fieldset>
+          )}
+          {state.message && (
+            <p className="form-message error" role="alert" tabIndex={-1}>
+              {state.message}
+            </p>
+          )}
+          {confirm ? (
+            <section className="notice" aria-label="Confirmar invitación">
+              <h3>Revisar antes de invitar</h3>
+              <p>
+                Persona: {values.firstName} {values.lastName}. Destinatario:{" "}
+                {values.accessEmail}. Perfil solicitado: {values.accessRole}. La
+                cuenta seguirá pendiente; no se vinculan cuentas existentes
+                automáticamente.
+              </p>
+              <div className="toolbar">
+                <Button
+                  ref={reviewConfirm}
+                  type="submit"
+                  name="intent"
+                  value="invite"
+                  disabled={pending}
+                >
+                  {pending ? "Guardando…" : "Confirmar y guardar e invitar"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={pending}
+                  onClick={() => setConfirm(false)}
+                >
+                  Volver sin enviar
+                </Button>
+              </div>
+            </section>
+          ) : (
+            <div className="toolbar">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={pending}
+                onClick={onCancel}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="submit"
+                name="intent"
+                value="save"
+                disabled={pending}
+              >
+                {pending ? "Guardando…" : "Guardar persona"}
+              </Button>
+              {canAdmin && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={
+                    pending ||
+                    values.accessRole === "none" ||
+                    !values.accessEmail
+                  }
+                  ref={reviewTrigger}
+                  onClick={() => setConfirm(true)}
+                >
+                  Guardar e invitar…
+                </Button>
+              )}
+            </div>
+          )}
+        </>
+      )}
+    </form>
+  );
+}

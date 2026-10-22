@@ -1,3 +1,11 @@
+import { teamPermissions } from "@/lib/team-permissions";
+import { PersonCreatePanel } from "@/components/directory/person-create-panel";
+import { TeamFunctionsForm } from "@/components/directory/team-functions-form";
+import { ContactForm } from "@/components/directory/contact-form";
+import {
+  DirectoryForm,
+  DirectoryNotice,
+} from "@/components/directory/directory-form";
 import { TeamPanels } from "@/components/directory/team-panels";
 import { AddMembers } from "@/components/directory/add-members";
 import Link from "next/link";
@@ -12,7 +20,6 @@ import {
   addTeamMember,
   deleteDirectoryItem,
   removeTeamMember,
-  saveDirectoryItem,
 } from "./actions";
 
 type Person = {
@@ -29,65 +36,6 @@ type Role = {
   active: boolean;
 };
 type Membership = { id: string; team_id: string; person_id: string };
-
-function DirectoryForm({
-  kind,
-  item,
-  teamId,
-}: {
-  kind: "people" | "teams" | "roles";
-  item?: Person | Team | Role;
-  teamId?: string | null;
-}) {
-  const active = item?.active ?? true;
-  return (
-    <form action={saveDirectoryItem} className="editor-fields">
-      <input type="hidden" name="kind" value={kind} />
-      <input type="hidden" name="id" value={item?.id ?? ""} />
-      {kind === "people" ? (
-        <div className="field-grid">
-          <label className="field">
-            Nombre
-            <input
-              name="firstName"
-              required
-              maxLength={100}
-              defaultValue={(item as Person | undefined)?.first_name ?? ""}
-            />
-          </label>
-          <label className="field">
-            Apellido
-            <input
-              name="lastName"
-              required
-              maxLength={100}
-              defaultValue={(item as Person | undefined)?.last_name ?? ""}
-            />
-          </label>
-        </div>
-      ) : (
-        <>
-          <label className="field">
-            Nombre
-            <input
-              name="name"
-              required
-              maxLength={100}
-              defaultValue={(item as Team | Role | undefined)?.name ?? ""}
-            />
-          </label>
-          {kind === "roles" && (
-            <input type="hidden" name="teamId" value={teamId ?? ""} />
-          )}
-        </>
-      )}
-      <label>
-        <input type="checkbox" name="active" defaultChecked={active} /> Activo
-      </label>
-      <SubmitButton>{item ? "Guardar cambios" : "Agregar"}</SubmitButton>
-    </form>
-  );
-}
 
 function DeleteForm({
   kind,
@@ -129,6 +77,7 @@ export default async function People({
   const a = await requireAccess();
   if (a.state !== "approved") return null;
   const [
+    functionsResult,
     peopleResult,
     teamsResult,
     rolesResult,
@@ -136,8 +85,14 @@ export default async function People({
     assignResult,
     editResult,
     adminResult,
+    contactsResult,
+    contactsPermission,
     params,
   ] = await Promise.all([
+    a.client
+      .from("team_member_roles")
+      .select("team_id,person_id,role_id")
+      .eq("org_id", a.orgId),
     a.client
       .from("people")
       .select("id,first_name,last_name,active")
@@ -172,44 +127,52 @@ export default async function People({
       p_permission: "administer",
       p_team: null,
     }),
+    a.client
+      .from("person_contacts")
+      .select("person_id,email,phone")
+      .eq("org_id", a.orgId),
+    a.client.rpc("has_permission", {
+      p_org: a.orgId,
+      p_permission: "manage_contacts",
+      p_team: null,
+    }),
     searchParams,
   ]);
   if (
+    functionsResult.error ||
     peopleResult.error ||
     teamsResult.error ||
     rolesResult.error ||
     membersResult.error ||
     assignResult.error ||
     editResult.error ||
-    adminResult.error
+    adminResult.error ||
+    contactsPermission.error
   )
     throw new Error("No se pudo cargar el directorio.");
+  const contacts = contactsResult.error
+    ? []
+    : ((contactsResult.data ?? []) as {
+        person_id: string;
+        email: string | null;
+        phone: string | null;
+      }[]);
+  const mayEditContacts =
+    !contactsResult.error && Boolean(contactsPermission.data);
   const people = (peopleResult.data ?? []) as Person[];
   const teams = (teamsResult.data ?? []) as Team[];
   const roles = (rolesResult.data ?? []) as Role[];
   const members = (membersResult.data ?? []) as Membership[];
-  const permissions = await Promise.all(
-    teams.map(async (team) => {
-      const [assign, edit] = await Promise.all([
-        a.client.rpc("has_permission", {
-          p_org: a.orgId,
-          p_permission: "assign",
-          p_team: team.id,
-        }),
-        a.client.rpc("has_permission", {
-          p_org: a.orgId,
-          p_permission: "edit_roles",
-          p_team: team.id,
-        }),
-      ]);
-      if (assign.error || edit.error)
-        throw new Error("No se pudieron verificar los permisos del equipo.");
-      return {
-        id: team.id,
-        assign: Boolean(assign.data),
-        edit: Boolean(edit.data),
-      };
-    }),
+  const functions = functionsResult.data ?? [];
+  const permissions = await teamPermissions(
+    teams,
+    { assign: Boolean(assignResult.data), edit: Boolean(editResult.data) },
+    (teamId, permission) =>
+      a.client.rpc("has_permission", {
+        p_org: a.orgId,
+        p_permission: permission,
+        p_team: teamId,
+      }),
   );
   const mayAssign = Boolean(assignResult.data);
   const mayEditTeams = Boolean(editResult.data);
@@ -254,23 +217,16 @@ export default async function People({
           </p>
         </div>
       </div>
-      {params.error && (
+      <DirectoryNotice />
+      {contactsResult.error && (
         <p className="notice error" role="alert">
-          {params.error === "acceso"
-            ? "No tenés permiso para ese cambio."
-            : params.error === "datos"
-              ? "Revisá los datos enviados."
-              : params.error === "uso"
-                ? "El registro está en uso o no se puede eliminar."
-                : "No se pudo guardar. Revisá si ya existe o está en uso."}
-        </p>
-      )}
-      {params.ok && (
-        <p className="notice" role="status">
-          Directorio actualizado.
+          No se pudieron cargar los contactos. El directorio sigue disponible;
+          no se pueden editar contactos hasta restablecer la conexión y
+          verificar la configuración.
         </p>
       )}
       <DirectoryView
+        storageScope={`${a.orgId}:${a.user.id}`}
         key={`${view}:${params.team ?? ""}`}
         initialView={view}
         defaultView={!params.view}
@@ -289,6 +245,20 @@ export default async function People({
                 teams.some((t) => t.id === m.team_id),
             )
             .map((m) => m.team_id),
+          contact: (() => {
+            const contact = contacts.find(
+              (entry) => entry.person_id === person.id,
+            );
+            return contact ? (
+              <div
+                className="editor-fields"
+                style={{ overflowWrap: "anywhere" }}
+              >
+                <span>Correo: {contact.email ?? "Sin cargar"}</span>
+                <span>Teléfono: {contact.phone ?? "Sin cargar"}</span>
+              </div>
+            ) : null;
+          })(),
           account: canAdmin
             ? accountLabel(
                 accountRows
@@ -296,15 +266,37 @@ export default async function People({
                   .map((r) => r.account),
               )
             : null,
-          actions: mayAssign ? (
-            <>
-              <details>
-                <summary>Editar persona</summary>
-                <DirectoryForm kind="people" item={person} />
-              </details>
-              <DeleteForm kind="people" id={person.id} />
-            </>
-          ) : null,
+          actions:
+            mayAssign || mayEditContacts ? (
+              <>
+                {mayAssign && (
+                  <>
+                    <details>
+                      <summary>Editar persona</summary>
+                      <DirectoryForm kind="people" item={person} />
+                    </details>
+                    <DeleteForm kind="people" id={person.id} />
+                  </>
+                )}
+                {mayEditContacts && (
+                  <details>
+                    <summary>Editar contacto</summary>
+                    <ContactForm
+                      key={person.id}
+                      personId={person.id}
+                      email={
+                        contacts.find((entry) => entry.person_id === person.id)
+                          ?.email ?? null
+                      }
+                      phone={
+                        contacts.find((entry) => entry.person_id === person.id)
+                          ?.phone ?? null
+                      }
+                    />
+                  </details>
+                )}
+              </>
+            ) : null,
         }))}
         teams={teams.map((team) => ({
           id: team.id,
@@ -354,6 +346,22 @@ export default async function People({
                                   {person.first_name} {person.last_name}
                                 </strong>
                               </Link>
+                              <small className="muted">
+                                {functions
+                                  .filter(
+                                    (f) =>
+                                      f.team_id === team.id &&
+                                      f.person_id === person.id,
+                                  )
+                                  .map(
+                                    (f) =>
+                                      roles.find((r) => r.id === f.role_id)
+                                        ?.name,
+                                  )
+                                  .filter(Boolean)
+                                  .join(" · ") ||
+                                  "Integrante sin funciones habituales"}
+                              </small>
                               {!person.active && (
                                 <small className="muted">
                                   Persona inactiva
@@ -363,6 +371,22 @@ export default async function People({
                             {can(team.id, "assign") && (
                               <details>
                                 <summary>Gestionar integrante</summary>
+                                <TeamFunctionsForm
+                                  teamId={team.id}
+                                  personId={person.id}
+                                  roles={roles.filter(
+                                    (r) =>
+                                      r.team_id === null ||
+                                      r.team_id === team.id,
+                                  )}
+                                  selected={functions
+                                    .filter(
+                                      (f) =>
+                                        f.team_id === team.id &&
+                                        f.person_id === person.id,
+                                    )
+                                    .map((f) => f.role_id)}
+                                />
                                 <form action={removeTeamMember}>
                                   <input
                                     type="hidden"
@@ -490,10 +514,12 @@ export default async function People({
         }))}
         addPerson={
           mayAssign ? (
-            <details>
-              <summary>Agregar persona</summary>
-              <DirectoryForm kind="people" />
-            </details>
+            <PersonCreatePanel
+              teams={teams}
+              roles={roles}
+              canContact={mayEditContacts}
+              canAdmin={canAdmin}
+            />
           ) : null
         }
         addTeam={

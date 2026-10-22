@@ -58,7 +58,7 @@ export default async function TeamNotes({
         </div>
         <Button asChild variant="outline"><Link href="/cronograma">Volver al cronograma</Link></Button>
       </div>
-      {query.error && <p className="notice error" role="alert">{query.error === "conflicto" ? "La reunión cambió. Revisá el contenido actual antes de guardar otra vez." : "No se pudo guardar. Revisá los valores, tus permisos y el estado de la reunión."}</p>}
+      {query.error && <p className="notice error" role="alert">{query.error === "conflicto" ? "La reunión cambió. Revisá el contenido actual antes de guardar otra vez." : query.error === "disponibilidad" ? "Esa persona marcó que no está disponible ese día. Elegila de nuevo y escribí el motivo para agregarla igual." : query.error === "motivo" ? "El motivo debe tener entre 3 y 300 caracteres." : "No se pudo guardar. Revisá los valores, tus permisos y el estado de la reunión."}</p>}
       {query.ok && <p className="notice" role="status">{query.ok === "responsables" ? "Responsables actualizados en borrador." : query.ok === "campos" ? "Campos guardados en borrador." : query.ok === "enlace" ? "Enlace agregado al borrador." : query.ok === "desvinculado" ? "Recurso desvinculado del borrador." : "Nota guardada en borrador."}</p>}
       <p className="notice">Guardar crea un borrador nuevo; si la reunión está publicada, su versión visible sigue intacta hasta que alguien con permiso global publique los cambios. No se envían datos de otros equipos a esta página.</p>
       <section className="panel">

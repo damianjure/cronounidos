@@ -1,0 +1,93 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import type { RealtimeChannel } from "@supabase/supabase-js";
+import { Button } from "@/components/ui/button";
+import { browserClient } from "@/lib/supabase/browser";
+import {
+  LIVE_BANNER_MINUTES,
+  assignmentNoticeList,
+  latestLiveMessage,
+  type AssignmentNotice,
+} from "@/lib/notifications/model";
+// Live messages from the console reach assigned people over any screen of the
+// app while it is open. Reads only the signed-in member's own notices (RLS).
+export function LiveMessageBanner() {
+  const [notice, setNotice] = useState<AssignmentNotice | null>(null);
+  useEffect(() => {
+    let active = true;
+    let channel: RealtimeChannel | null = null;
+    let client: ReturnType<typeof browserClient>;
+    // Without Supabase configured (public demo) there is nothing to show.
+    try {
+      client = browserClient();
+    } catch {
+      return;
+    }
+    async function load() {
+      const since = new Date(
+        Date.now() - LIVE_BANNER_MINUTES * 60000,
+      ).toISOString();
+      const { data } = await client
+        .from("assignment_notifications")
+        .select("id,kind,assignment_id,meeting_id,payload_json,created_at,read_at")
+        .eq("kind", "live_message")
+        .is("read_at", null)
+        .gte("created_at", since)
+        .order("created_at", { ascending: false })
+        .limit(5);
+      const parsed = assignmentNoticeList.safeParse(data ?? []);
+      if (active && parsed.success)
+        setNotice(latestLiveMessage(parsed.data, Date.now()));
+    }
+    async function connect() {
+      const { data } = await client.auth.getSession();
+      if (!active || !data.session) return;
+      await load();
+      await client.realtime.setAuth(data.session.access_token);
+      if (!active) return;
+      channel = client
+        .channel(`live-messages:${data.session.user.id}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "assignment_notifications",
+            filter: `user_id=eq.${data.session.user.id}`,
+          },
+          () => void load(),
+        )
+        .subscribe();
+    }
+    void connect().catch(() => {});
+    return () => {
+      active = false;
+      if (channel) void client.removeChannel(channel);
+    };
+  }, []);
+  if (!notice) return null;
+  async function acknowledge() {
+    const id = notice!.id;
+    setNotice(null);
+    await browserClient()
+      .from("assignment_notifications")
+      .update({ read_at: new Date().toISOString() })
+      .eq("id", id);
+  }
+  const p = notice.payload_json;
+  return (
+    <section className="live-message-banner" role="alert">
+      <p className="live-message-banner-meta">
+        Mensaje en vivo · para {p.audience ?? "tu equipo"} · {p.title}
+      </p>
+      <p className="live-message-banner-text">{p.message}</p>
+      <div className="live-message-banner-actions">
+        <Button onClick={() => void acknowledge()}>Entendido</Button>
+        <Button asChild variant="outline">
+          <Link href={`/en-vivo/${notice.meeting_id}`}>Ver en vivo</Link>
+        </Button>
+      </div>
+    </section>
+  );
+}

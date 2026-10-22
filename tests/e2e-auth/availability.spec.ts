@@ -1,0 +1,212 @@
+import { test, expect, type Page } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
+import { execFileSync } from "node:child_process";
+import AxeBuilder from "@axe-core/playwright";
+import { emptyBlock, snapshotSchema } from "../../src/lib/editor/model";
+async function login(page: Page, email: string) {
+  await page.goto("/ingresar");
+  await page.getByRole("textbox", { name: "Correo electrónico" }).fill(email);
+  await page
+    .getByRole("textbox", { name: "Contraseña" })
+    .fill(process.env.E2E_TEST_PASSWORD!);
+  await page.getByRole("button", { name: "Ingresar a mi cuenta" }).click();
+  await expect(page).toHaveURL(/\/inicio$/);
+}
+function sql(query: string) {
+  const db = process.env.E2E_DB_URL!;
+  if (!/^postgresql?:\/\/[^@]+@127\.0\.0\.1:54322\/postgres(?:\?.*)?$/.test(db))
+    throw Error("Solo fixtures locales");
+  return execFileSync(
+    "psql",
+    [db, "-X", "-v", "ON_ERROR_STOP=1", "-Atc", query],
+    { encoding: "utf8" },
+  ).trim();
+}
+const uuid = (text: string) => text.match(/[0-9a-f-]{36}/g)!;
+test("disponibilidad: la persona marca días y planificación asigna solo con motivo", async ({
+  page,
+  browser,
+}, info) => {
+  test.setTimeout(120000);
+  const orgId = sql(
+    "select id from public.organizations where slug='crono-e2e'",
+  );
+  const suffix = `${info.project.name}-${Date.now()}`;
+  const email = `e2e-member-disp-${suffix}@cronounidos.invalid`;
+  const service = createClient(
+    process.env.E2E_SUPABASE_URL!,
+    process.env.E2E_SERVICE_ROLE_KEY!,
+    { auth: { autoRefreshToken: false, persistSession: false } },
+  );
+  const member = await service.auth.admin.createUser({
+    email,
+    password: process.env.E2E_TEST_PASSWORD!,
+    email_confirm: true,
+  });
+  expect(member.error).toBeNull();
+  const userId = member.data.user!.id;
+  const [personId, teamId, roleId] = uuid(
+    sql(`insert into public.memberships(org_id,user_id,status) values('${orgId}','${userId}','approved');
+update public.profiles set approved_at=now() where user_id='${userId}';
+with p as (insert into public.people(org_id,first_name,last_name) values('${orgId}','Disponible','Ficticia ${suffix}') returning id),
+t as (insert into public.teams(org_id,name) values('${orgId}','Equipo disp ${suffix}') returning id),
+r as (insert into public.roles(org_id,team_id,name) select '${orgId}',t.id,'Rol disp ${suffix}' from t returning id),
+m as (insert into public.team_memberships(org_id,team_id,person_id) select '${orgId}',t.id,p.id from t,p returning person_id)
+select p.id||','||t.id||','||r.id from p,t,r,m;`),
+  );
+  sql(
+    `update public.profiles set person_id='${personId}',org_id='${orgId}' where user_id='${userId}';`,
+  );
+  const day = "2029-12-16";
+
+  await login(page, email);
+  await page.goto("/disponibilidad");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Mi disponibilidad",
+  );
+  await page.getByLabel("Desde").fill(day);
+  await page.getByLabel("Nota (opcional)").fill("Viaje familiar");
+  await page.getByRole("button", { name: "Guardar días", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Días guardados");
+  await expect(page.getByText("16 de diciembre de 2029")).toBeVisible();
+  await expect(page.getByText("Viaje familiar")).toBeVisible();
+  const axe = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(axe.violations).toEqual([]);
+
+  const admin = createClient(
+    process.env.E2E_SUPABASE_URL!,
+    process.env.E2E_PUBLISHABLE_KEY!,
+    { auth: { autoRefreshToken: false, persistSession: false } },
+  );
+  expect(
+    (
+      await admin.auth.signInWithPassword({
+        email: "e2e-admin@cronounidos.invalid",
+        password: process.env.E2E_TEST_PASSWORD!,
+      })
+    ).error,
+  ).toBeNull();
+  const metadata = {
+    title: `Disponibilidad ${suffix}`,
+    date: day,
+    startLocalTime: "10:00",
+    timezone: "America/Argentina/Buenos_Aires",
+    meetingTypeId: null,
+    seriesId: null,
+  };
+  const created = await admin.rpc("create_editor_meeting", {
+    p_org: orgId,
+    p_metadata: metadata,
+    p_template: null,
+  });
+  expect(created.error).toBeNull();
+  const meeting = snapshotSchema.parse(created.data);
+  expect(
+    (
+      await admin.rpc("publish_editor_snapshot", {
+        p_meeting: meeting.meetingId,
+        p_expected_version: meeting.version,
+        p_metadata: metadata,
+        p_blocks: [emptyBlock("Actividad disponibilidad")],
+      })
+    ).error,
+  ).toBeNull();
+  sql(
+    `insert into public.meeting_required_positions(org_id,meeting_id,team_id,role_id,priority) values('${orgId}','${meeting.meetingId}','${teamId}','${roleId}','critical');`,
+  );
+
+  const planner = await browser.newContext({
+    baseURL: new URL(page.url()).origin,
+    viewport: page.viewportSize()!,
+  });
+  try {
+    const p = await planner.newPage();
+    await login(p, "e2e-admin@cronounidos.invalid");
+    await p.goto(`/cronograma/${meeting.meetingId}/puestos`);
+    const position = p
+      .locator("details")
+      .filter({ has: p.locator("summary", { hasText: "Asignar persona" }) })
+      .first();
+    await position.locator("summary").click();
+    const option = position.getByRole("option", {
+      name: `Disponible Ficticia ${suffix} · no disponible ese día`,
+    });
+    await expect(option).toBeAttached();
+    await position
+      .getByRole("combobox", { name: "Persona del equipo" })
+      .selectOption({ value: personId });
+    await position.getByRole("checkbox").check();
+    await position.getByRole("button", { name: /Asignar|Guardar/ }).click();
+    await expect(p.locator("p.error[role=alert]")).toContainText(
+      "marcó que no está disponible ese día",
+    );
+    expect(
+      sql(
+        `select count(*) from public.assignments where meeting_id='${meeting.meetingId}' and person_id='${personId}'`,
+      ),
+    ).toBe("0");
+    const again = p
+      .locator("details")
+      .filter({ has: p.locator("summary", { hasText: "Asignar persona" }) })
+      .first();
+    await again.locator("summary").click();
+    await again
+      .getByRole("combobox", { name: "Persona del equipo" })
+      .selectOption({ value: personId });
+    await again
+      .getByLabel("Motivo, si la persona marcó que no está disponible ese día")
+      .fill("Es la única persona capacitada para este rol");
+    await again.getByRole("checkbox").check();
+    await again.getByRole("button", { name: /Asignar|Guardar/ }).click();
+    await expect(p.getByRole("status")).toContainText("Cambios guardados");
+    expect(
+      sql(
+        `select reason from private.assignment_unavailability_overrides where meeting_id='${meeting.meetingId}' and person_id='${personId}'`,
+      ),
+    ).toBe("Es la única persona capacitada para este rol");
+  } finally {
+    await planner.close();
+  }
+
+  await page.goto("/disponibilidad");
+  await page
+    .getByRole("button", {
+      name: "Quitar 16 de diciembre de 2029",
+      exact: true,
+    })
+    .click();
+  await expect(page.getByRole("status")).toContainText("Días quitados");
+  await expect(page.getByText("No hay días marcados.")).toBeVisible();
+
+  // The person answers from the notice; planning hears about it.
+  await page.goto("/avisos");
+  await page
+    .getByRole("listitem", {
+      name: `Sin leer: Te asignaron como Rol disp ${suffix}`,
+    })
+    .getByRole("button", { name: "No puedo", exact: true })
+    .click();
+  await expect(page.locator("p.notice[role=status]")).toContainText(
+    "Respondiste que no estás disponible",
+  );
+  const planning = await browser.newContext({
+    baseURL: new URL(page.url()).origin,
+    viewport: page.viewportSize()!,
+  });
+  try {
+    const p = await planning.newPage();
+    await login(p, "e2e-admin@cronounidos.invalid");
+    await p.goto("/avisos");
+    const notice = p.getByRole("listitem", {
+      name: `Sin leer: Disponible Ficticia ${suffix} respondió que no puede`,
+    });
+    await expect(notice).toBeVisible();
+    await expect(
+      notice.getByRole("link", { name: "Gestionar puestos", exact: true }),
+    ).toHaveAttribute("href", `/cronograma/${meeting.meetingId}/puestos`);
+  } finally {
+    await planning.close();
+  }
+});

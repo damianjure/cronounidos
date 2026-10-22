@@ -1446,3 +1446,19 @@ it("agenda próxima filtra por fecha real sin ocultar el enlace publicado explí
   expect((await actor(null, "select activity from public.public_agenda($1)", [meetings[0].meetingId])).rows)
     .toEqual([{ activity: "Actividad pasada ficticia" }]);
 });
+
+it("listado invoker: borrador reprogramado, publicado inmutable y aislamiento RLS", async () => {
+  const initial = snapshotSchema.parse(await rpc(admin, "create_editor_meeting", [org, { ...metadata, date:"2020-01-01", title:"Título inicial de listado" }, null]));
+  const date = (await db.query<{date:string}>("select (current_date+2)::text date")).rows[0].date;
+  const changed = await save(initial, [emptyBlock("Actividad de listado")], { ...initial.metadata, date, title:"Título revisado de listado" });
+  expect((await actor(admin, "select title,date::text from public.meeting_list where id=$1", [changed.meetingId])).rows).toEqual([{title:"Título revisado de listado",date}]);
+  for (const user of [member,pending,otherAdmin]) expect((await actor(user,"select id from public.meeting_list where id=$1",[changed.meetingId])).rows).toEqual([]);
+  await expect(actor(null,"select * from public.meeting_list")).rejects.toThrow(/permission denied/);
+  const published = snapshotSchema.parse(await rpc(admin, "publish_editor_snapshot", [changed.meetingId,changed.version,changed.metadata,changed.blocks]));
+  await save(published,published.blocks,{...published.metadata,title:"No filtrar este borrador",date:"2020-01-01"});
+  for(const user of [admin,member]) expect((await actor(user,"select title,date::text from public.meeting_list where id=$1",[changed.meetingId])).rows).toEqual([{title:"Título revisado de listado",date}]);
+  const view = await db.query<{reloptions:string[]}>("select reloptions from pg_class where oid='public.meeting_list'::regclass");
+  expect(view.rows[0].reloptions).toContain("security_invoker=true");
+  expect((await db.query<{allowed:boolean}>("select has_table_privilege('authenticated','public.meeting_list','UPDATE') allowed")).rows[0].allowed).toBe(false);
+  await expect(actor(admin,"update public.meeting_list set title='No permitido' where id=$1",[changed.meetingId])).rejects.toThrow(/permission denied|cannot update view/);
+});

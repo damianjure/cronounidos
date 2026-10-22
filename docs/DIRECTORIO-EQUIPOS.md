@@ -1,5 +1,9 @@
 # Personas y equipos — mejora autorizada, 18/10/2026
 
+## Ampliación autorizada — 20/10/2026
+
+Se incorporan contactos opcionales separados de Auth y del directorio general. La política vigente y activación local se detallan en [Contactos del directorio](CONTACTOS-DIRECTORIO.md). Esta ampliación sí agrega una migración/RLS propios; las restricciones históricas de la primera entrega se conservan debajo como registro.
+
 ## Alcance
 
 A partir de la captura de referencia y aprobación del propietario: separar Personas, Equipos e Invitaciones/accesos; sumar búsqueda, filtros, etiquetas y detalle individual de equipo, conservando la identidad visual y el modelo normalizado. No se copia el tema naranja ni se crea una organización nueva.
@@ -45,3 +49,25 @@ Implementada después de la aprobación de wireframes: Equipos primero, detalle 
 
 
 CI de la adaptación: **39126610701 / `c97f7cd` success** en ambos jobs. Preview fuente `c97f7cd` Ready (`dpl_38f1eNRFhk9AnzXMcs5j3pHgCyxC`, `gru1`). Capturas y operaciones de directorio verificadas en local/CI, no mutaciones de personas o equipos remotos. Documentación posterior sin cambios de código.
+
+## Recuperación y filtros — actualización 20/10/2026
+
+Guardar persona/equipo/rol devuelve resultado en el formulario, sin sacar del equipo ante error. Valores y casilla Activo se conservan en errores de validación/guardado; éxito revalida y anuncia Directorio actualizado; altas exitosas quedan vacías. Permisos y RLS no cambian. Avisos antiguos de URL se retiran al iniciar un nuevo envío para no competir con feedback inline.
+
+Estado, orden y `filterTeam` se sincronizan con URL conservando selección de equipo/persona y prefijo `/crono`. La búsqueda de nombres no se coloca en URL: se conserva solo en `sessionStorage` por organización/cuenta/vista (máximo 100), con fallback efímero si está deshabilitado. Limpiar filtros borra esa búsqueda y restablece los filtros; salir limpia solo el prefijo de Crono. No es una caché del directorio ni una URL compartible por nombre. [Pruebas y límites](UX-HARDENING-2026-10-20.md).
+
+
+## Contactos activados — 20/10/2026
+
+Ampliación aprobada y desplegada: Supabase compartido con RLS y Preview Ready de `0bcb024`. Administración/planificación editan contactos; responsables consultan solo su equipo autorizado. No se cambian los permisos del directorio de nombres ni los accesos Auth. La revisión completa de invitaciones permanece pendiente. [Evidencia y límites](CONTACTOS-DIRECTORIO.md).
+
+
+## Evolución aprobada — checkpoint local 21/10/2026
+
+Dirección de alta unificada aprobada. T1 Editor/contactos separado y T2 funciones habituales normalizadas implementados **solo localmente**; [contrato Editor](EDITOR-CONTACTOS-2026-10-21.md), [funciones y pruebas](FUNCIONES-EQUIPO-2026-10-21.md). Editor puede elegir responsables existentes dentro del cronograma, no administrar directorio/contactos/cuentas/permisos; los grants anteriores no se revocan al aprobar otro preset. Planificador conserva contactos vía `manage_contacts`; responsable mantiene lectura de su equipo.
+
+Alta unificada, selector múltiple, invitación recuperable y resto de mejoras visuales aún pendientes; no hay nueva UI de funciones ni cambio de tokens. Ver `STATUS.md` para el cierre local 385 tests/41 suites y 127 E2E aplicables. Tres migraciones locales, ninguna compartida/remota; Production intacta y aceptación física PWA/piloto pendiente.
+
+## Alta unificada — 21/10/2026, local
+
+Agregar persona abre ficha completa con contactos privados, equipos y varias funciones habituales. El perfil de app es una solicitud separada que no concede acceso. Guardar no envía; invitación y aprobación son explícitas, recuperables y no recrean la persona. Las funciones habituales no cambian asignaciones de reuniones ni permisos. [Contrato, rollout y límites](CIERRE-UX-2026-10-21.md).

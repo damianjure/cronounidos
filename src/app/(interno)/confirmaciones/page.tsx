@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { dateLabel, dateTimeLabel } from "@/lib/date-label";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
@@ -48,10 +49,10 @@ export default async function Confirmations({ searchParams }: {
     {query.error && <p role="alert" className="notice error">{query.error === "conflicto" ? "La respuesta cambió. Revisá el estado actualizado antes de volver a guardar." : "No se pudo guardar. Revisá los datos, tus permisos y el estado de la reunión."}</p>}
     {query.ok && <p role="status" className="notice">Respuestas guardadas. Los cambios anteriores permanecen en el historial.</p>}
     <nav className="auth-links" aria-label="Reuniones para confirmar">{meetings.map(meeting =>
-      <Link key={meeting.id} href={`/confirmaciones?meeting=${meeting.id}`} aria-current={meeting.id === selected ? "page" : undefined}>{meeting.date} · {meeting.title}</Link>)}</nav>
+      <Link key={meeting.id} href={`/confirmaciones?meeting=${meeting.id}`} aria-current={meeting.id === selected ? "page" : undefined}>{dateLabel(meeting.date)} · {meeting.title}</Link>)}</nav>
     {!snapshot && <section className="panel empty"><h2>No hay asignaciones para responder</h2><p className="muted">Solo se muestran asignaciones vigentes y autorizadas. Las de un borrador inicial requieren permiso de planificación; después de publicar, integrantes pueden responder sus propias asignaciones.</p></section>}
     {snapshot && <>
-      <h2>{snapshot.title} · {snapshot.date}</h2>
+      <h2>{snapshot.title} · {dateLabel(snapshot.date)}</h2>
       {canStaff&&<p><Link href={`/cronograma/${snapshot.meetingId}/puestos`}>Gestionar puestos, reemplazos y solapamientos</Link></p>}
       <p className="notice">Las respuestas corresponden al plan vigente. Si la reunión ya está publicada, un borrador de edición no cambia ese plan. “No disponible” conserva el rechazo y deja el puesto sin cubrir; no asigna un reemplazo automáticamente.</p>
       {groupByPerson(snapshot.assignments).map(person => <section key={person.personId} className="panel" style={{ marginBottom: 20 }} aria-label={`Asignaciones de ${person.name}`}>
@@ -63,7 +64,7 @@ export default async function Confirmations({ searchParams }: {
           <ResponseForm meetingId={snapshot.meetingId} personId={person.personId} rows={[row]} />
           <details><summary>Historial de respuestas</summary>
             <ol>{row.history.map((event,index) => <li key={`${event.at}-${index}`}>
-              {new Intl.DateTimeFormat("es-AR", { dateStyle: "short", timeStyle: "short", timeZone: "America/Argentina/Buenos_Aires" }).format(new Date(event.at))}
+              {dateTimeLabel(event.at, "America/Argentina/Buenos_Aires")}
               {" · "}{event.status ? confirmationLabels[event.status] : event.event === "removed_from_published_plan" ? "Retirada del plan publicado" : "Cambio registrado"}
               {event.previousStatus && ` (antes: ${confirmationLabels[event.previousStatus]})`}
             </li>)}</ol>

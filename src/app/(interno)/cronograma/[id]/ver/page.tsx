@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { loadAgenda } from "@/lib/agenda/server";
 import { AgendaView } from "@/components/agenda/agenda-view";
+import { PrintButton, PrintSheet } from "@/components/agenda/print-sheet";
 export default async function Consultation({
   params,
 }: {
@@ -29,12 +30,20 @@ export default async function Consultation({
             {agenda.date.split("-").reverse().join("/")} · {state}
           </p>
         </div>
-        {agenda.canEdit && (
-          <Link className="button button-primary" href={`/cronograma/${id}`}>
-            Editar cronograma
-          </Link>
-        )}
+        <div className="editor-toolbar">
+          <PrintButton />
+          {agenda.canEdit && (
+            <Link className="button button-primary" href={`/cronograma/${id}`}>
+              Editar cronograma
+            </Link>
+          )}
+        </div>
       </div>
+      <PrintSheet
+        title={agenda.title}
+        date={agenda.date}
+        blocks={agenda.blocks}
+      />
       <p className="notice">
         Modo consulta.{" "}
         {agenda.draft

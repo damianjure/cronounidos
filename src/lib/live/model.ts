@@ -21,10 +21,64 @@ export const liveSnapshot = z.object({
       actualStart: instant.nullable(),
       actualEnd: instant.nullable(),
       status: z.enum(["pending", "running", "finished"]),
+      // Short indication for the operator; null for other readers.
+      liveNote: z.string().nullable().default(null),
+      // Names only under the read_people rule; declines excluded.
+      people: z
+        .array(
+          z.object({
+            name: z.string().nullable(),
+            team: z.string().nullable(),
+            role: z.string().nullable(),
+          }),
+        )
+        .default([]),
+      files: z
+        .array(
+          z.object({
+            id: z.uuid(),
+            title: z.string(),
+            url: z.string().nullable(),
+            hasFile: z.boolean(),
+          }),
+        )
+        .default([]),
     }),
   ),
+  // One message on the stage at a time; visible to every live reader.
+  stageMessage: z
+    .object({ id: z.uuid(), body: z.string(), at: instant })
+    .nullable()
+    .default(null),
+  // Teams an operator can address; empty for everyone else.
+  messageTeams: z.array(z.object({ id: z.uuid(), name: z.string() })).default([]),
+  // Before the start only, and only for planning or operators.
+  confirmations: z
+    .object({
+      unavailable: z.number().int().nonnegative(),
+      pending: z.number().int().nonnegative(),
+    })
+    .nullable()
+    .default(null),
 });
 export type LiveSnapshot = z.infer<typeof liveSnapshot>;
+export const liveMessageInput = z
+  .object({
+    meetingId: z.uuid(),
+    target: z.enum(["stage", "all", "team"]),
+    teamId: z.uuid().nullable(),
+    body: z.string().trim().min(1).max(80),
+  })
+  .refine((m) => (m.target === "team") === (m.teamId !== null), {
+    path: ["teamId"],
+  });
+// Quick messages offered in the console; any text up to 80 characters works.
+export const QUICK_MESSAGES = [
+  "Estirar 2 min",
+  "Ir cerrando",
+  "Cortar ya",
+  "Subir al escenario",
+];
 export const liveCommand = z.object({
   meetingId: z.uuid(),
   version: z.number().int().nonnegative(),
@@ -74,7 +128,84 @@ export function liveTiming(snapshot: LiveSnapshot, now: number) {
       snapshot.status === "finished" ? Date.parse(snapshot.closedAt!) : cursor,
   };
 }
+type LivePerson = LiveSnapshot["blocks"][number]["people"][number];
+// Up to three people are named; a bigger group is summarised by team so the
+// Sigue card keeps the same size for 2 or 30 people.
+export function peopleSummary(people: LivePerson[]) {
+  if (people.length <= 3)
+    return {
+      mode: "names" as const,
+      people: people.map(
+        (p) =>
+          `${p.name ?? "Persona asignada"}${p.role ? ` · ${p.role}` : ""}`,
+      ),
+    };
+  const counts = new Map<string, number>();
+  for (const p of people) {
+    const team = p.team ?? "Sin equipo";
+    counts.set(team, (counts.get(team) ?? 0) + 1);
+  }
+  return {
+    mode: "teams" as const,
+    total: people.length,
+    teams: [...counts]
+      .sort((a, b) => b[1] - a[1])
+      .map(([team, count]) => `${team} (${count})`)
+      .join(" · "),
+  };
+}
+// Last stretch of the current activity in which the next team gets ready.
+export const PREPARE_SECONDS = 120;
+// What the console highlights: the running activity (Ahora) and the one
+// that follows (Sigue), with the states the operator acts on.
+export function liveFocus(
+  snapshot: LiveSnapshot,
+  timing: ReturnType<typeof liveTiming>,
+  now: number,
+) {
+  const active =
+    timing.blocks.find((b) => b.id === snapshot.activeBlockId) ?? null;
+  const next =
+    snapshot.status === "finished"
+      ? null
+      : (timing.blocks.find((b) => b.status === "pending") ?? null);
+  const remainingSeconds = active
+    ? Math.max(0, active.durationSeconds - active.elapsedSeconds)
+    : 0;
+  return {
+    active,
+    next,
+    first: snapshot.status === "ready",
+    last: !!active && !next,
+    remainingSeconds,
+    overtimeSeconds: active
+      ? Math.max(0, active.elapsedSeconds - active.durationSeconds)
+      : 0,
+    prepare: !!active && !!next && remainingSeconds <= PREPARE_SECONDS,
+    startsInSeconds: next
+      ? Math.max(0, Math.round((next.estimatedStart - now) / 1000))
+      : 0,
+    delayedSeconds: next ? Math.max(0, next.deviationSeconds) : 0,
+  };
+}
 export function durationLabel(seconds: number) {
   const rounded = Math.floor(Math.abs(seconds));
   return `${seconds < 0 ? "−" : ""}${String(Math.floor(rounded / 3600)).padStart(2, "0")}:${String(Math.floor(rounded / 60) % 60).padStart(2, "0")}:${String(rounded % 60).padStart(2, "0")}`;
+}
+function hoursAndMinutes(minutes: number) {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (!hours) return `${rest} min`;
+  return rest ? `${hours} h ${rest} min` : `${hours} h`;
+}
+// Operators read deviations at a glance: whole minutes, sign first.
+export function deviationLabel(seconds: number) {
+  const minutes = Math.round(Math.abs(seconds) / 60);
+  if (Math.abs(seconds) < 60 || !minutes) return "a tiempo";
+  return `${seconds > 0 ? "+" : "−"}${hoursAndMinutes(minutes)}`;
+}
+export function minutesLabel(seconds: number) {
+  const total = Math.max(0, Math.round(seconds));
+  if (total > 0 && total < 60) return `${total} s`;
+  return hoursAndMinutes(Math.round(total / 60));
 }

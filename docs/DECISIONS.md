@@ -126,3 +126,47 @@ El propietario elige **`https://unidos.digital/crono`** y administrar DNS en Clo
 ## Prefijo opt-in sin interrumpir Preview — 18/10/2026
 
 Se implementa soporte `/crono` detrás de `NEXT_PUBLIC_BASE_PATH` de compilación, vacío por defecto para conservar la Preview raíz. APP_URL debe coincidir con esa base; no se deriva del Host enviado por el usuario si hay URL canónica válida. Next gestiona Link/router/redirect de páginas/acciones; URLs nativas y callbacks HTTP usan helpers explícitos. Manifest/worker quedan limitados a `/crono/`, sesiones a path `/crono` y cachés públicas al namespace del alcance; logout/activación no borran datos de otras apps. La barra final de inicio es necesaria para permanecer en scope PWA. Correo/outbox conserva base completa y el guard de reintentos congelados. Cambios remotos de Auth/Vault/Preview requieren coordinación antes del corte; sin cambio DNS ni habilitación Production.
+
+## Reparaciones UX autorizadas — 20/10/2026
+
+El propietario autoriza cerrar los cuatro P2 y dos P3 de la auditoría complementaria, documentar y commitear. Se preserva la identidad aprobada y se evita poner nombres de personas en URLs. Preferencias nominales solo de pestaña por cuenta/organización, limpiadas al salir; filtros no nominales compartibles. Guardados del directorio permanecen en contexto con feedback accesible y valores conservados. Selector de bloques tiene foco no textual móvil por cada paso y búsqueda/nombre en desktop. Meta del navegador sigue tema efectivo. No hay nuevo sprint, migración, permiso, integración o promoción de Production. [Evidencia](UX-HARDENING-2026-10-20.md).
+
+## Navegación: consultas de acceso paralelas — 20/10/2026
+
+Aprobado optimizar la demora sin quitar controles: después de `getUser`, membresía y perfil se consultan con `Promise.all`; conservan usuario, filtros, aprobación, errores cerrados y caché React solo por request. No se agrega caché compartida ni se omite validación del proxy. Test determinista de tres fases de 40 ms: 120→80 ms; prueba de concurrencia rojo/verde y 43 tests Auth aprobados, regresión autenticada 41 aprobadas/1 no aplicable. No equivale a una mejora porcentual garantizada de latencia real. Revertible solo en `src/lib/auth.ts` y su test, sin migraciones ni cambios de RLS.
+
+## PWA: lectura de caché sin recreación tras logout — 20/10/2026
+
+Dos pasadas de prefijo detectaron que una lectura tardía de iconos podía recrear la caché pública borrada por logout: `caches.open` también escribe al crear el contenedor. Las lecturas de shell/fallback usan `caches.match` con `cacheName` exacto; solo instalación crea la caché. Cache miss de iconos usa red y fallback ausente devuelve 503; ninguna búsqueda en cachés de otras apps. Diez tests PWA aprobados (dos regresiones rojo/verde root y `/crono`) y prefijo completo 8/8 tras fix, sin cambiar aserciones ni timeouts. Revertible solo en `public/sw.js` y tests PWA; no cambios de scope, datos privados ni RLS.
+
+
+## Contactos autorizados — 20/10/2026
+
+Correo/teléfono opcionales separados del directorio de nombres y de la identidad Auth. Administración y planificación: lectura organizacional y edición. Responsables: lectura únicamente de personas de sus equipos mediante permisos existentes; sin edición de contactos. No crear/vincular cuentas automáticamente ni enviar comunicaciones. Validación y activación descritas en `CONTACTOS-DIRECTORIO.md`.
+
+
+## Activación de contactos aprobada — 20/10/2026
+
+El propietario autorizó la migración aditiva en Supabase compartido y el despliegue Preview, más actualización documental. Aplicados y verificados; aplicación Production sin promoción. No implica permiso para enviar invitaciones o mensajes, crear cuentas ni ampliar funcionalidades. Detalle en `CONTACTOS-DIRECTORIO.md`.
+
+
+## Alcance de alta y Editor confirmado — 21/10/2026
+
+Alta en una superficie con datos/contactos, varios equipos y varias funciones por equipo, más acceso de aplicación opcional reservado a administración. Editor solo modifica cronogramas y contenidos: no administra cuentas, permisos ni contactos. No renombrar Planificador ni reutilizar su acceso a contactos para simular Editor. Equipo/función sigue independiente del acceso Auth; guardar persona no envía invitaciones ni aprueba cuentas. Confirmados los requisitos; la interacción propuesta y cambios técnicos siguen sin implementar. Ver `briefs/ALTA-UNIFICADA-2026-10-21.md` y `UX-SKILLS-REVIEW-2026-10-21.md`.
+
+
+## Evolución aprobada — checkpoint local 21/10/2026
+
+Dirección de alta unificada aprobada. T1 Editor/contactos separado y T2 funciones habituales normalizadas implementados **solo localmente**; [contrato Editor](EDITOR-CONTACTOS-2026-10-21.md), [funciones y pruebas](FUNCIONES-EQUIPO-2026-10-21.md). Editor puede elegir responsables existentes dentro del cronograma, no administrar directorio/contactos/cuentas/permisos; los grants anteriores no se revocan al aprobar otro preset. Planificador conserva contactos vía `manage_contacts`; responsable mantiene lectura de su equipo.
+
+Alta unificada, selector múltiple, invitación recuperable y resto de mejoras visuales aún pendientes; no hay nueva UI de funciones ni cambio de tokens. Ver `STATUS.md` para el cierre local 385 tests/41 suites y 127 E2E aplicables. Tres migraciones locales, ninguna compartida/remota; Production intacta y aceptación física PWA/piloto pendiente.
+
+## Modo en vivo v2 — aprobado por el propietario el 22/10/2026
+- «Ahora» en azul claro y «Sigue» en lila claro, siempre con etiqueta escrita; el ámbar queda para alertas de cobertura.
+- Durante la reunión no se muestran estados de confirmación; solo antes de iniciar, un aviso con no disponibles y sin responder.
+- Hasta 3 personas se nombran; con más, resumen por equipos.
+- La nota destacada es un campo nuevo y corto («Indicación para en vivo», máx. 140), no las notas privadas.
+- La vista escenario no muestra notas, indicaciones, archivos ni confirmaciones.
+- Mensajes en vivo solo dentro de la app (sin push), enviados por quien opera en vivo, a escenario, a todos los equipos o a uno, destinados a las personas asignadas en esa reunión.
+- Archivos visibles solo con `read_content`: ver la agenda no implica ver contenidos.
+- Puntualidad: una actividad está a tiempo si duró hasta 1 minuto más de lo previsto; el tablero entre reuniones queda para después.

@@ -49,6 +49,7 @@ export function TeamResponsibles({ meetingId, teamId, blockId, data }: {
         <option value="">Sin rol</option>
         {data.roles.map((role) => <option key={role.id} value={role.id}>{role.name}</option>)}
       </select></label>
+      <label className="field">Motivo, si la persona marcó que no está disponible ese día<input name="unavailableReason" maxLength={300} /></label>
       <Button variant="outline" disabled={!data.people.length}>Agregar responsable del equipo</Button>
     </form>
     {!data.people.length && <p className="muted">Agregá integrantes activos a este equipo desde Personas antes de asignarlos.</p>}

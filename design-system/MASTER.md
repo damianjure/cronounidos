@@ -28,3 +28,20 @@ Los nuevos componentes shadcn y las bibliotecas Serwist/Schedule-X quedan dispon
 Cualquier migración de calendario o PWA requiere una tarea explícita, pruebas de regresión y conservar los límites de privacidad. Esta preparación no cierra los gates de Production.
 
 Inventario, versiones, excepciones y comprobaciones: `docs/BOOTSTRAP-DESIGN.md`.
+
+## Actualización operativa — 20/10/2026
+
+Autoridad implementada: `src/app/globals.css` y [cierre UX](../docs/UX-HARDENING-2026-10-20.md). Se mantienen Avenir Next/Segoe UI y petróleo/celeste; el generador de referencia no reemplaza esta identidad. Formularios: mensaje por campo y foco al inválido, entradas conservadas ante fallo y botón pendiente. Selector móvil enfoca Cancelar, no abre teclado sin intención; en desktop se enfoca búsqueda/nombre por paso. Hover solo con puntero compatible. `theme-color` usa fondo resuelto claro/oscuro. Filtros compartibles sin nombres personales en URL; términos de búsqueda solo en pestaña y limpieza al salir. Sin migrar Serwist/Schedule-X ni cambiar publicado/borrador.
+
+### Seguimiento exploratorio — 20/10/2026
+
+El catálogo reutiliza el contrato de formularios recuperables: error junto al campo, foco al inválido, conservar título/artista/enlaces/tipo/checkbox y sección expandida; limpiar solo altas exitosas. No redirigir por validación. Los avisos de subida/eliminación y limpieza pendiente conservan su significado. «Mi espacio» lleva a Inicio protegido, no al formulario de login. Inicio prioriza una acción: preparar reunión para quien puede editar, consultar cronograma para el resto; administración solo con permiso real. Sin nueva paleta, tipografía, animaciones ni biblioteca.
+
+### Navegación y preferencias — 20/10/2026
+
+Sin «Abriendo…» visible junto a pestañas: barra gráfica global acotada a espera real, sin porcentaje inventado ni salto de etiquetas. Llegada por opacidad 160 ms, sin retraso artificial/salida ni remount; movimiento reducido omite llegada y conserva feedback estático. No introducir loading boundary que cambie 404 a 200. Selector Desktop/Mobile solo en Configuración y computador con puntero fino, nunca teléfono/tablet táctil/standalone; preferencia local al navegador/prefijo. Instalación: pasos numerados inline, foco y retorno, botón confirmatorio separado del de abrir guía; no mostrar instalada solo por aceptar prompt. Detalle/evidencia: [navegación y ajustes](../docs/NAVIGATION-SETTINGS-2026-10-20.md).
+
+
+## Contacto opcional del directorio — 20/10/2026
+
+Refinamiento implementado en Preview, conservando tokens actuales. Correo/teléfono en formulario separado de nombres y Auth: etiqueta `htmlFor/id` estable; ayuda y error fuera de la etiqueta, enlazados por `aria-describedby`. Error conserva entradas; estado pendiente evita doble envío; éxito requiere persistencia comprobada. Lectura/edición según permisos, nunca solo ocultación CSS. Ver `docs/CONTACTOS-DIRECTORIO.md`.

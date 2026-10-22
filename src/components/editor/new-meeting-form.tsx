@@ -1,5 +1,6 @@
 "use client";
-import { useActionState } from "react";
+import { useFormFeedback } from "@/components/form-feedback";
+import { useState, useActionState } from "react";
 import { createMeeting } from "@/app/(interno)/cronograma/actions";
 import { Button } from "@/components/ui/button";
 import type { CatalogItem } from "@/lib/editor/model";
@@ -17,34 +18,83 @@ export function NewMeetingForm({
   const [state, action, pending] = useActionState(createMeeting, {
     message: "",
   });
+  const { ref: formRef, attrs, error: fieldError } = useFormFeedback(state);
+  const [values, setValues] = useState<Record<string, string>>({
+    title: "",
+    date: defaultDate ?? "",
+    startLocalTime: "10:00",
+    timezone: "America/Argentina/Buenos_Aires",
+    meetingTypeId: "",
+    seriesId: "",
+    templateId: "",
+    repeatUntil: "",
+  });
+  const input = (name: string) => ({
+    ...attrs(name),
+    disabled: pending,
+    value: values[name],
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+      setValues((v) => ({ ...v, [name]: e.target.value })),
+  });
   return (
     <section className="panel auth-form">
       <h1>Nueva reunión</h1>
-      <form action={action}>
+      <form action={action} ref={formRef}>
         <label className="field">
           Título
-          <input name="title" required maxLength={200} />
+          <input
+            aria-label="Título"
+            name="title"
+            {...input("title")}
+            required
+            maxLength={200}
+          />
+          {fieldError("title")}
         </label>
         <label className="field">
           Fecha
-          <input type="date" name="date" required defaultValue={defaultDate} />
+          <input
+            type="date"
+            aria-label="Fecha"
+            name="date"
+            {...input("date")}
+            required
+          />
+          {fieldError("date")}
         </label>
         <label className="field">
           Hora de inicio
           <input
             type="time"
+            aria-label="Hora de inicio"
             name="startLocalTime"
+            {...input("startLocalTime")}
             required
-            defaultValue="10:00"
           />
+          {fieldError("startLocalTime")}
         </label>
         <label className="field">
           Zona horaria
           <input
+            aria-label="Zona horaria"
             name="timezone"
-            defaultValue="America/Argentina/Buenos_Aires"
+            {...input("timezone")}
+
             required
           />
+          {fieldError("timezone")}
+        </label>
+        <label className="field">
+          Repetir cada semana hasta (opcional)
+          <input
+            type="date"
+            aria-label="Repetir cada semana hasta (opcional)"
+            name="repeatUntil"
+            min={values.date || undefined}
+            {...input("repeatUntil")}
+          />
+          {fieldError("repeatUntil")}
+          <small>Crea hasta 12 reuniones iguales, una por semana.</small>
         </label>
         {[
           ["meetingTypeId", "Tipo", types],
@@ -53,7 +103,11 @@ export function NewMeetingForm({
         ].map(([name, label, items]) => (
           <label className="field" key={name as string}>
             {label as string}
-            <select name={name as string}>
+            <select
+              aria-label={String(label)}
+              name={name as string}
+              {...input(String(name))}
+            >
               <option value="">Sin {String(label).toLowerCase()}</option>
               {(items as CatalogItem[]).map((item) => (
                 <option key={item.id} value={item.id}>
@@ -61,10 +115,11 @@ export function NewMeetingForm({
                 </option>
               ))}
             </select>
+            {fieldError(String(name))}
           </label>
         ))}
         {state.message && (
-          <p className="form-message error" role="alert">
+          <p className="form-message error" role="alert" tabIndex={-1}>
             {state.message}
           </p>
         )}

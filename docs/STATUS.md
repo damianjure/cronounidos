@@ -1,8 +1,143 @@
 # Estado actual — Crono US
 
+## Modo en vivo v2 y puntualidad — 22/10/2026, Supabase compartido + Preview
+
+Rama `codex/live-mode-v2` ([guía y permisos](MODO-EN-VIVO-V2.md), [logbook](../odd/tasks/live-mode-v2.md), wireframes aprobados en el canvas «Modo en vivo — antes y después»):
+- **Ahora/Sigue:** actividad en curso en azul y la siguiente en lila, siempre con etiqueta escrita; «Prepararse» en los últimos 2 minutos; estado «pasado de tiempo» en rojo y «demorado N min» en lo que sigue; barra fija con «Finalizar y avanzar» y «⋯»; finalizadas plegadas — `2969ad0`.
+- **Sigue con contenido:** hasta 3 personas por nombre (regla `read_people`), si son más un resumen por equipos; «Indicación para en vivo» (campo nuevo del editor, máx. 140, solo operación/planificación); archivos con permiso `read_content`; antes de iniciar, aviso de no disponibles/sin responder — `a7176b5`, `bf69222`.
+- **Mensajes en vivo:** desde la consola a la vista escenario (uno a la vez), a todos los equipos o a uno; llegan como aviso y cartel sobre cualquier pantalla a las personas asignadas con la app abierta; solo quien opera en vivo — `6bc2059`.
+- **Puntualidad:** en Reportes, por reunión cerrada, inicio y duración previstos contra reales con diferencias en minutos — `7939400`.
+
+Verificación: unit+SQL **561/74**, integración en verde, lint (1 warning preexistente) y tipos; E2E autenticada **59**/1 omitido, base **87**/15 no aplicables, `/crono` **8/8**. Verificador independiente: 1 bloqueante (archivos visibles con solo `read_agenda`) corregido y confirmado en recheck; advertencias A1/A2 aplicadas. Docker local (Colima) subido a 8 GiB/4 CPU porque las corridas fallaban por memoria.
+
+**Activación autorizada por el propietario:** 4 migraciones `20261023090000`…`20261023110000` aplicadas al Supabase compartido `ivmhgizuofxdvvvzdxnl` con verificación md5 del archivo y huellas de funciones (iguales a una base nueva desde los archivos); 0 mensajes y 0 avisos creados; `live_messages` con RLS; `assignment_notifications` agregada a Realtime; `anon` no ejecuta ninguna función nueva. Ramas `codex/ui-audit-second-pass` y `codex/live-mode-v2` pusheadas. Preview **Ready** `dpl_G7884SesifntZBBystjy4CDCFi5B` (target preview, ya con Next.js 16.4.2) con alias de rama `crono-unidos-git-codex-live-mode-v2-…`. Smoke remoto sin sesión: públicas 200, internas redirigen al ingreso, calendario 401. **Pruebas en celular y escritorio con sesión: a cargo del propietario.**
+
+Convivencia con Production (misma base): la UI de Production no muestra los campos nuevos; `write_editor_revision` acepta snapshots sin `liveNote`. Production sin cambios.
+
+**Dependencias (22/10/2026, `15f2ffc`):** Next.js 16.4.0 → **16.4.2** y `eslint-config-next` 16.4.2 por una vulnerabilidad crítica publicada ese día (ejecución remota en optimización de imágenes SVG, DoS en server actions); además React/react-dom 19.3.1 y parches de `@supabase/supabase-js`, `lucide-react`, Vitest, Playwright, PGlite y axe. `npm audit --omit=dev`: **0**. Queda `braces` solo en herramientas de lint (no llega a la app; sin corrección sin cambios mayores). Pendientes aparte: TypeScript 7, ESLint 10 y temporal-polyfill 1.0. **Production sigue en Next.js 16.4.0 hasta llevar esta rama a `main`.**
+
+**CI:** `foundation` fallaba en E2E base porque la CI arma la app sin Supabase y el cartel de mensajes en vivo lanzaba un error al no tener cliente; reproducido con el mismo build y corregido en `7878a1d` (base 87/87 con build sin configuración). `authenticated-local` falló tres veces al iniciar Supabase dentro de GitHub (paso previo a los tests; la corrida de `7939400` con las mismas migraciones lo pasó).
+
+**Repositorio:** `damianjure/cronounidos` es **público**. Revisado el diff de esta tanda: sin claves ni datos reales; las claves se leen de variables de entorno.
+
+## Olas 2 y 3 — 22/10/2026, Supabase compartido + Preview
+
+**Ola 2 completa** (avisos de asignación, campana y buzón, disponibilidad con motivo obligatorio, recordatorio diario y avisos a planificación) y **Ola 3 completa** (tokens y tipografía Nunito Sans autoalojada, calendario con leyenda visible, `Field`, imprimir/PDF, `.ics` con mis asignaciones, canciones con tonalidad/BPM/letra/última vez, reuniones en serie, intercambio de turnos, reportes de administración y primeros pasos). Logbooks: [Ola 2](../odd/tasks/ola-2-avisos-disponibilidad.md) · [Ola 3](../odd/tasks/ola-3.md).
+
+Verificación local: unit+SQL **526/70**, integración **175**, lint (1 warning preexistente) y tipos; E2E base **87**/15 no aplicables, autenticada **59**/1 omitido, `/crono` **8/8**. Verificación independiente: bloqueantes B1/B2 y advertencia A4 corregidos (`73c912e`) y recheck FIXED.
+
+**Activación autorizada (S6 de Ola 3):** las **13 migraciones** `20261022090000`…`20261022190000` aplicadas al Supabase compartido `ivmhgizuofxdvvvzdxnl` en 11 transacciones. Cada archivo se ejecutó con verificación md5 del cuerpo exacto y de la huella de cada función contra la base local probada; cualquier diferencia revertía la transacción. Avisos + línea base en una sola transacción: **0 avisos creados** al activar. Job `crono-unidos-assignment-reminders` (`0 12 * * *`) presente; RLS activo en las 5 tablas nuevas; advisors sin hallazgos nuevos de exposición (`anon` solo conserva `public_agenda`). Preview **Ready** `dpl_53BBozrxZ9Bh2n2dyACUQkZihHe7` (target preview, `gru1`) desplegada por CLI desde `5bbedb2` sin push; alias estable de rama actualizado. La protección SSO de Vercel impidió el smoke anónimo (302 a `vercel.com/sso-api`): **QA remota con sesión pendiente**.
+
+Riesgos de convivencia con Production (misma base): la UI de Production no muestra avisos, disponibilidad ni intercambios; si alguien marca días no disponibles, Production recibe el error «Person unavailable» sin diálogo de motivo. Production sin cambios; nada pusheado (52 commits locales en `codex/ui-audit-second-pass`).
+
+## Ola 2 · T1 avisos de asignación — 22/10/2026, solo local
+
+Modelo acordado con el propietario (canal solo en la app, motivo obligatorio al asignar a alguien no disponible, disponibilidad cargada por la persona y sus responsables, recordatorio/aviso a planificación/cambio de horario): [logbook](../odd/tasks/ola-2-avisos-disponibilidad.md). T1 implementado: tabla `assignment_notifications` con RLS de filas propias (solo `read_at` editable), estado privado y conciliación al commit al publicar, reemplazar, cambiar horario o cancelar; feedback intacto. **Migración `20261022090000` aplicada solo al Supabase local.** Pruebas: SQL/RLS 8/8 (RED previo 8/8), unit+SQL **432/48**, E2E autenticada **51**/1 omitido, `/crono` 8/8. **T2 (22/10):** campana con contador, buzón `/avisos` y Confirmar / No puedo desde el aviso; unit+SQL **445/50**, E2E base 85, autenticada **53**/1 omitido, `/crono` 8/8. Sin activación en el Supabase compartido, que requiere autorización explícita.
+
+## Ola 1 UX — 22/10/2026, cierre local
+
+Cinco mejoras del plan aprobado, una por commit y con tests ([logbook](../odd/tasks/ola-1-ux.md)):
+- Horas en 24 h y fechas localizadas en toda la app, incluida la agenda pública (antes «10:05 a. m.») — `96e6e67`.
+- Modo vivo: vista escenario Ahora/Sigue a pantalla completa, Wake Lock mientras corre la reunión y desvíos «+3 min» — `11cc2ba`.
+- Diálogo de confirmación accesible con botones de acción (publicar, aplicar tipo, cancelar reunión), foco de retorno al botón que lo abrió; las 3 guardas sincrónicas de navegación conservan el diálogo nativo — `f71aba0`.
+- Editor: un único aviso de guardado «Guardando…» → resultado, errores en línea, y deshacer al mover o quitar actividades — `8bbf01c`.
+- Inicio: «Tus asignaciones» con Responder; «Cerrar sesión» y correo pasan a «Tu cuenta» al final, y también a Más — `ab49ad2`.
+
+Verificación final: **424 tests/47 suites** + lint/tipos/build; **E2E base 85** (15 no aplicables), **autenticada 51**/1 omitido, **`/crono` 8/8**, sin retries. Fallos intermedios corregidos en el código (foco del diálogo, avisos de guardado obsoletos) o en la sincronización del harness (hoja reabierta tras guardar; esperar el server action real), nunca relajando aserciones. Sin migraciones, push, Preview ni Production. Pendiente: QA física de Wake Lock y vista escenario.
+
+## Editor mobile compacto — 21/10/2026, cierre local
+
+Implementado el wireframe «después» del editor mobile: cabecera compacta (título, fecha·horario·duración en una línea, chip de estado de edición y estado de publicación), **actividades en la primera pantalla** (4 de 4 en el demo a 390×844, antes 0), duración editable inline en la misma fila, aviso demo y «Datos de la reunión» debajo de la lista, y barra fija Más/Guardar/Publicar sobre la navegación inferior. Desktop sin cambios. Las flechas accesibles que aparecen al enfocar ahora se superponen en la fila: antes empujaban el layout y, al perder el foco, un toque posterior caía sobre otro control. Contratos de persistencia, rollback, confirmación de publicación, handle exclusivo y teclado conservados.
+
+Verificación: `npm run check` **415 tests/47 suites**, lint (1 warning preexistente ajeno) /tipos/build; **E2E base 78 aprobadas**, 14 no aplicables por proyecto, sin retries, incluidas 4 nuevas (`editor-mobile.spec.ts`: primera pantalla, barra fija, orden DOM, Axe claro/oscuro, desktop intacto). Primera corrida detectó la regresión de desplazamiento de las flechas en 2 casos existentes; corregida en CSS, no en los tests. Luego, con Supabase local: **autenticada 47 aprobadas /1 no aplicable** y **`/crono` 8/8**, sin retries (antes bloqueadas por la CLI de Homebrew 2.101.0 con firma inválida, reinstalada a 2.121.0). Commit local `9947d21`; sin push, Preview ni Production. Ver [MOBILE-UX](MOBILE-UX.md#6-editor-mobile-compacto--21102026).
+
+## Alta unificada y UX — Preview verificada, 21/10/2026
+
+**T1–T8 cerrados en esta tanda**: alta completa de personas/contactos/equipos/funciones/perfil solicitado, invitación explícita recuperable, controles de accesos, calendario/acciones/fechas y consultas por equipo sin redundancias. Complementos: Inicio operativo, canciones paginadas y borrador de feedback recuperable. [Contrato, límites y rollback](CIERRE-UX-2026-10-21.md).
+
+Verificación final: **409 tests/47 suites + lint/tipos/build; 129 E2E aplicables** (47 autenticadas +74 base +8 prefijo), 11 combinaciones no aplicables, sin retries en la pasada final. Los dos fallos intermedios de feedback eran aserciones del texto anterior; corregidas y repetida la suite completa. Review de aplicación/SQL/harness cerrado; prueba PostgreSQL de concurrencia aprobada.
+
+Fuente **`8b348af`**, Vercel **Ready** `dpl_5usr8Chgj8fSV2b86Z44gjADgXCA`, target **Preview**, funciones `gru1`. [Abrir Preview estable](https://crono-unidos-git-codex-ui-audi-78324b-damianjure-5692s-projects.vercel.app/inicio). Alias actualizado explícitamente. Brave autenticado verificó Inicio con próximos encuentros, ficha completa de persona, biblioteca paginada y administración; sin guardar datos ni enviar invitaciones remotas. [Captura](../qa/unified-2026-10-21/preview-persona.png).
+
+Seis migraciones aplicadas al Supabase compartido `ivmhgizuofxdvvvzdxnl` con autorización explícita, sin semillas/roles/Vault. RLS activo y anon sin SELECT en las cuatro tablas privadas del directorio verificadas; seis RPC nuevas públicas invoker y sin EXECUTE anon. Smoke por CLI autorizado detrás de protección: manifest **200**, worker POST sin credencial de aplicación **401**. Login Production **200**, alias de aplicación anterior conservado, sin promoción ni activación de Google allí.
+
+Pendientes externos: aceptación PWA Android/iPhone y Wi-Fi con líderes, Google Production y protección de contraseñas filtradas/configuración de plan; no se declara cerrada esa aceptación humana por pasar E2E. `.clauderules` ajeno quedó intacto/excluido. Commits del código y documentación guardados localmente; despliegue CLI, sin push nuevo a GitHub en esta tanda.
+
+## Cierre de pendientes solicitado — 21/10/2026, en curso
+
+Propietario solicita terminar T3–T8 y resto de pendientes implementables. Alta unificada e invitaciones recuperables en desarrollo local; contrato SQL y formularios conectándose, sin declarar entrega hasta completar regresiones. Sin cambios remotos/Production. Validación física PWA/piloto permanece humana.
+
+## Cierre local de T1/T2 y regresión — 21/10/2026
+
+**385 tests/41 suites + lint/tipos/build; 127 E2E aplicables** (45 auth, 74 base, 8 `/crono`), 11 no aplicables, sin retries. Caso Editor fortalecido: aprobación desde UI e ingreso/denegaciones desktop/móvil, repetido **2/2**; Axe y capturas ficticias revisadas. T2: carreras PostgreSQL local insertar→mover/mover→insertar **PASS**, además de SQL/RLS PGlite. Runner nuevo endurecido frente a overrides libpq y errores; review final sin hallazgos abiertos en esas unidades. [Detalle](FUNCIONES-EQUIPO-2026-10-21.md).
+
+T1 Editor/contactos y T2 modelo de funciones están cerrados **localmente**, no el rediseño completo. **T3 alta unificada/transaccional, T4 invitaciones recuperables y T5–T8 de layout/calendario/fechas siguen pendientes.** No se enviaron invitaciones reales ni se migró Supabase compartido ni se hizo deploy/push. No activar allí sin revisar alcance compartido y orden de migraciones. PWA física/piloto reales siguen pendientes.
+
+## Funciones habituales — T2 local, 21/10/2026
+
+Modelo normalizado `team_member_roles` implementado con RLS por equipo, múltiples funciones y validación de organización/membresía/aplicabilidad. Migración `20261021165319` aplicada solo localmente. **Todavía no conectado al formulario**; no es una UI entregada. Cuatro casos SQL/RLS y review aprobados. `npm run check`: **373 tests/40 suites**, lint/tipos/build. [Contrato y límites](FUNCIONES-EQUIPO-2026-10-21.md). No se inventaron funciones desde reuniones ni se tocaron cuentas. Siguen T3 alta transaccional/unificada y T4 invitación recuperable, más layout/calendario posterior. Sin migraciones compartidas o deploy.
+
+## Implementación aprobada — T1 local, 21/10/2026
+
+Dirección de wireframes aprobada por el propietario. Primer contrato implementado: **Editor separado de contactos y CRUD nominal**, con compatibilidad de planificadores y responsables. Migraciones `20261021164628/30` aplicadas solo al stack local de Crono; nuevo preset y checks de servidor/UI conectados. [Contrato, rollout y rollback](EDITOR-CONTACTOS-2026-10-21.md). T1: `npm run check` **369 tests/39 suites**, lint/tipos/build; regresión Chrome **127 E2E aplicables** (45 auth +74 base +8 prefijo), 11 no aplicables, sin retries. Caso nuevo Editor fortalecido y repetido **2/2** con aprobación por UI, Axe y capturas ficticias. Revisión de código/seguridad aprobada. Sin migración compartida, push, Preview ni Production. **Alta unificada y recuperación de invitaciones todavía no implementadas.**
+
+## Wireframes integrales antes/después — 21/10/2026
+
+Entregada propuesta interactiva de **27 pantallas/tareas**, escritorio/móvil y estados con datos/vacío/error. «Ahora» es un esquema basado en código/evidencia, no captura exacta; «Propuesta» no implementada. Revisión integral de rutas, permisos y skills relevantes en [informe y matriz](UX-WIREFRAMES-INTEGRALES-2026-10-21.md). Prototipo: 162 combinaciones de layout +27 a 320px sin desbordamiento; detalles/retorno/perfil/instalación simulados comprobados y revisión independiente corregida. Sin modificar la app ni Supabase/Vercel. Los cuatro P1 anteriores siguen pendientes. Baseline de aplicación 364 tests/38 suites y 125 E2E previos **no repetidos en este turno**. Próximo: revisión del propietario antes de implementar. Skill webapp-testing opcional, no instalada.
+
+## Pasada de skills y definición del alta unificada — 21/10/2026
+
+Revisión enfocada Impeccable audit/shape, Dashboard UX/UI Reviewer, UI/UX Pro Max y contrato Supabase. Nueva corrida `npm run check` aprobada: **364 tests /38 suites, lint/tipos/build**. Preview recorrida en Brave desktop sin guardar ni invitar. Sin cambios de aplicación, migraciones o despliegues; los 125 E2E anteriores no se repitieron en esta pasada.
+
+Propietario confirmó **Editor limitado a cronogramas/contenidos, sin cuentas/permisos/contactos**, y **varias funciones por persona en cada equipo**. El actual `plan` permite contactos: no renombrar Planificador como Editor. Alta unificada, Editor y funciones habituales **todavía no implementados**. Auditoría: cuatro P1 de flujo/contrato, cuatro P2 y un P3; ningún P0 verificado ni nueva exposición actual demostrada. [Informe](UX-SKILLS-REVIEW-2026-10-21.md), [brief propuesto](briefs/ALTA-UNIFICADA-2026-10-21.md) y `PRODUCT.md` con producto confirmado. Confirmar composición del brief y luego implementar por unidades con tests; Production intacta.
+
+## Contactos desplegados en Preview — 20/10/2026
+
+Autorización del propietario recibida. Fuente `0bcb024`, Vercel **Ready** `dpl_6RkSCAnEjvFijS5rDrC9nctU58gc`, [Preview estable](https://crono-unidos-git-codex-ui-audi-78324b-damianjure-5692s-projects.vercel.app/personas?view=personas). Migración `20261020195416_directory_contacts` aplicada al Supabase compartido `ivmhgizuofxdvvvzdxnl`: RLS activo, cuatro políticas, sin SELECT de anon y cero filas de contacto al verificar. No se modificaron personas ni cuentas ni se enviaron mensajes.
+
+Brave autenticado confirmó directorio, campos Correo/Teléfono de contacto y Guardar contacto, sin alerta de carga. Evidencia `qa/contacts-2026-10-20/preview.png`. Esta comprobación remota fue de lectura/UI: no se guardaron contactos de prueba en la base compartida. Guardar/recargar/corregir/vaciar y permisos se verificaron localmente con **364 tests /38 suites y 125 E2E aplicables** (74 base +43 auth +8 prefijo), lint/tipos/build y review aprobados.
+
+Alias Preview actualizado explícitamente; Google y APP_URL conservados en Preview, feedback email apagado. Sin push ni promoción de la aplicación a Production. Inspección actual de `unidos.digital`: Production **Ready** `dpl_CcLfapyb9bpE5e9nZYnmmGRLFH5a`, creado el 19/10; no fue desplegado en esta pasada. La base compartida sí recibió la ampliación aditiva autorizada. **Siguiente pendiente:** mejora completa de invitaciones/accesos; aceptación PWA física y piloto real continúan pendientes. Ver [contrato de contactos](CONTACTOS-DIRECTORIO.md).
+
+## Contactos del directorio — 20/10/2026, verificación local
+
+Política confirmada por el propietario: administración/planificación ven todos los contactos; responsables solo los de su equipo. Implementada tabla separada con RLS y correo/teléfono opcionales, formulario independiente y acción autorizada sin crear cuentas ni enviar correos. En este checkpoint inicial la migración se había aplicado solo localmente; la activación posterior está registrada arriba. `npm run check` verde: 364 pruebas/38 suites, lint/tipos/build. Revisión independiente sin hallazgos abiertos; E2E autenticado Chrome **43 aprobados /1 no aplicable**, incluidos guardar/recargar/corregir/vaciar contactos desktop/mobile y Axe. Primera corrida detectó dos fallos de los casos nuevos, corregidos y verificados en repetición completa sin retries. Regresión `/crono`: **8/8 aprobados**; suite base: **74 aprobados /10 no aplicables**. Total final: **125 E2E aplicables**, sin retries. La activación de migración/Preview se completó en el checkpoint superior. Sigue pendiente la revisión completa de invitaciones/accesos. Ver [detalle](CONTACTOS-DIRECTORIO.md).
+
+## Navegación y Configuración — 20/10/2026, cierre local
+
+Implementado: barra gráfica sin «Abriendo…» visible, llegada breve/reduced motion, selector Desktop/Mobile solo en Configuración/navegador desktop y preferencia local; instalación con pasos y confirmación (nativa si disponible, manual por plataforma en caso contrario). Consultas de acceso paralelas después de validar identidad, mismos guards. Dos fallos intermedios de caché al cerrar sesión detectaron lectura SW que recreaba contenedor; fix de lectura sin crear, sin relajar tests. **348 tests /36 suites + lint/tipos/build; 123 E2E aplicables (74 base +41 auth +8 prefijo), 11 no aplicables**, pasadas finales sin retries; axe/capturas y review aprobados. [Detalle, evidencia y límites](NAVIGATION-SETTINGS-2026-10-20.md). Preview **Ready** `dpl_ERXiiaqgdBCSfyGnmXPzhMPBRQAo`, fuente `46bea96`; Brave confirmó selector solo en Configuración y guía de instalación. Sin Production ni push. Latencia real aún variable (medición antes/después sin mejora uniforme); no se promete velocidad por el microbenchmark. Instalación física PWA sigue pendiente.
+
+## Seguimiento autorizado — 20/10/2026, cierre local
+
+Implementados y revisados los dos hallazgos exploratorios y el primer paso de Inicio según permisos. **345 tests /36 suites, lint/tipos/build** aprobados; **109 E2E aplicables** (41 autenticadas +8 prefijo +60 base), 11 combinaciones no aplicables, pasada final completa sin retries. Axe y cuatro capturas locales revisadas. Primer intento detectó reset nativo de checkbox/select y supuestos del harness, corregidos antes de reconstruir y repetir. [Alcance y evidencia](UX-FOLLOWUP-2026-10-20.md). Google: propietario guardó/habilitó el proveedor; **Enabled** verificado con el mismo cliente, secreto presente sin revelar y controles seguros conservados. Preview Google **Ready** (`dpl_cGoYT6J7w1Jf6qoMVxpm9zfDPoSC`, fuente `7d109a7`), retorno exacto/flag de rama configurados con autorización; Brave llegó a «Elige una cuenta». Ingreso humano Google/callback e Inicio autorizado verificados, sesión conservada al recargar. Pendientes cancelación/salida/reingreso, cuenta nueva sin permisos y vinculación sin duplicados; custodia Infisical no verificada. [Pasos de Google](GOOGLE-AUTH.md). Agente configuró únicamente retorno/flag/alias de Preview con autorización. Sin push/promoción de la app a Production; login Production 200 sin botón Google.
+
+## Recorrido exploratorio — 20/10/2026, revisión local completada
+
+Impeccable Operate/primer uso + UI/UX Pro Max + CLI existente Playwright: **99 observaciones /30 rutas o variantes**, cero violaciones axe/desbordes en ese alcance. Dos mejoras verificadas pendientes: recuperación de formularios del catálogo (P2) y Mi cuenta lleva al login con sesión vigente (P3); propuesta de primer uso separada de bugs. [Informe y evidencia](UX-EXPLORATION-2026-10-20.md). Aplicación sin cambios; pruebas y datos ficticios solo locales, fixture y servidor retirados. **Build y regresión autenticada: 35 aprobadas /1 no aplicable, sin retries.** Los hallazgos nuevos no se ocultan por tener la suite verde: todavía no eran casos exigidos por esas pruebas. Sin push/despliegue/Production.
+
+## Reparaciones UX — 20/10/2026, cierre local
+
+Seis hallazgos implementados y guías vigentes actualizadas. Formularios recuperables y errores accesibles; filtros no nominales en URL, búsqueda nominal solo en pestaña/cuenta/organización con limpieza al salir; foco por paso del selector; tema efectivo y hover compatible. [Cierre y evidencia](UX-HARDENING-2026-10-20.md). Sin migraciones ni cambios remotos.
+
+Código final: **335 tests /34 suites**, lint/tipos/build y **60 E2E base** aprobados. Autenticadas: **34 directas +1 aprobada al repetir el caso aislado** (la repetición desktop/mobile aprobó 2/2), 1 no aplicable. Un POST pendiente superó la aserción de 5 s: no se cambió la prueba ni se afirma ejecución sin flaky. Prefijo **8/8** aprobado: **103 E2E aplicables verificadas**, 11 combinaciones no aplicables; cobertura configurada **98,48% líneas /94,68% ramas**. Fuente funcional local `74ae517` + `e0030d1`, auditoría histórica `64d0d02`. Commits locales de mantenimiento; **sin push ni nueva Preview ni promoción a Production**. Teléfonos físicos, aceptación visual y piloto siguen pendientes.
+
+## Auditoría UX complementaria — 20/10/2026, solo revisión
+
+Rauno + Web Design Guidelines completadas en el alcance documentado: **4 mejoras P2 /2 P3**, sin P0/P1 nuevos identificados en las rutas revisadas; no certificación global. **33 E2E aprobadas /1 no aplicable**. Ejecutor Impeccable reparado después de la pasada anterior; detector de fuente ahora ejecutado, dos alertas estéticas verificadas, sin overlay ni Lighthouse. [Hallazgos y estado real de cada pasada](UX-AUDIT-2026-10-20.md). No se aplicaron fixes funcionales ni se desplegó esta auditoría.
+
+
+## Segunda pasada UI — cierre 20/10/2026, Preview lista
+
+Rama `codex/ui-audit-second-pass`, alcance visual aprobado (1B/2A): acceso enfocado, controles distinguibles, navegación activa por sección, listado próximas/historial con búsqueda y paginación, agenda del día en calendario y detalle lateral desktop con navegación anidada mobile conservada. [Cambios, pruebas y límites](UI-SECOND-PASS.md).
+
+Vista aditiva `meeting_list` (`security_invoker`, solo SELECT authenticated, sin notas/personas) probada localmente para filtrar metadatos vigentes sin filtrar borradores privados. Propietario autorizó aplicarla al Supabase compartido **después de las pruebas locales** y preparar Preview; **aplicada y verificada remotamente; Preview desplegada, sin promoción a Production**. Production app permanece sin reemplazo; `main` sigue en `3715f73`. Falta aceptación visual del propietario antes de promover.
+
+Lint/tipos/build, 328 tests /31 suites, 54 E2E base y 29 autenticadas aprobados (11 combinaciones no aplicables). Cobertura configurada: líneas 98,47%, ramas 94,68%; runtime audit 0. Revisión visual de acceso/detalle en claro/oscuro y desktop/mobile completada. Supabase: 36 migraciones, vista invoker, anon sin SELECT, authenticated sin UPDATE, 0 tablas públicas sin RLS. Prefijo 8/8 aprobado tras sincronizar instalación inicial del SW en un test de logout. Ajuste visual del calendario revalidado. Preview Ready: [abrir revisión](https://crono-unidos-b8gss5ukd-damianjure-5692s-projects.vercel.app/ingresar), fuente `db158fe`, despliegue `dpl_DjomnBv7Q59a3mzZJVw4bGh9JXBM`. [CI 39340578203 aprobada](https://github.com/damianjure/cronounidos/actions/runs/39340578203): 328 tests, 53 E2E base directas +1 aprobada al reintento, 29 autenticadas y 8 prefijo; 11 combinaciones no aplicables. El reintento fue un timeout del helper de edición en el caso de duplicación; se conserva como limitación de estabilidad, no se afirma CI sin flaky. No se realizaron cambios de DNS, secretos o cuentas reales.
+
+
 > Documento vivo de una página. Actualizarlo en cada cambio de estado. Los `SPRINT-*.md`, `EMAIL.md` y `SETUP.md` conservan el historial y la evidencia detallada.
 
-**Última actualización:** 19/10/2026 · rama `main` · **Production operativa en https://unidos.digital/crono** · aceptación física/piloto pendiente · Preview protegida en Vercel · Supabase independiente `ivmhgizuofxdvvvzdxnl` (35 migraciones; sin seed general, con dataset DEMO autorizado).
+**Checkpoint anterior (antes de esta pasada UI):** 19/10/2026 · rama `main` · **Production operativa en https://unidos.digital/crono** · aceptación física/piloto pendiente · Preview protegida en Vercel · Supabase independiente `ivmhgizuofxdvvvzdxnl` (35 migraciones; sin seed general, con dataset DEMO autorizado).
 
 ## Lanzamiento autorizado en curso — 19/10/2026
 

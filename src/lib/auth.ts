@@ -13,22 +13,25 @@ export const accessContext = cache(async function accessContext() {
   if (error && error.status && error.status >= 500)
     throw new Error("No se pudo verificar la sesión.");
   if (!user) return { state: "anonymous" as const };
-  const { data, error: membershipError } = await client
-    .from("memberships")
-    .select("org_id,status,organizations(name)")
-    .eq("user_id", user.id)
-    .eq("status", "approved")
-    .order("org_id");
-  if (membershipError)
+  const [membership, profileResult] = await Promise.all([
+    client
+      .from("memberships")
+      .select("org_id,status,organizations(name)")
+      .eq("user_id", user.id)
+      .eq("status", "approved")
+      .order("org_id"),
+    client
+      .from("profiles")
+      .select("approved_at")
+      .eq("user_id", user.id)
+      .single(),
+  ]);
+  if (membership.error)
     throw new Error(
       "No se pudo consultar la membresía. Verificá las migraciones.",
     );
-  const org = data?.[0];
-  const { data: profile, error: profileError } = await client
-    .from("profiles")
-    .select("approved_at")
-    .eq("user_id", user.id)
-    .single();
+  const org = membership.data?.[0];
+  const { data: profile, error: profileError } = profileResult;
   if (profileError) throw new Error("No se pudo consultar el perfil.");
   if (!org || !profile?.approved_at) return { state: "pending" as const, user };
   return {

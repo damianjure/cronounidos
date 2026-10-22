@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { blockPresentation, searchText } from "../src/lib/editor/presentation";
+import {
+  blockPresentation,
+  editorHeadingSummary,
+  searchText,
+} from "../src/lib/editor/presentation";
 describe("presentation only: configurable types and search", () => {
   it("ignores case, accents and edge spaces without modifying catalog identities", () => {
     expect(searchText("  CANCIÓN Ágil ")).toBe("cancion agil");
@@ -20,5 +24,47 @@ describe("presentation only: configurable types and search", () => {
       "description",
       "kind",
     ]);
+  });
+});
+describe("editor heading summary", () => {
+  const base = {
+    date: "2026-10-18",
+    startLocalTime: "10:00",
+    endLabel: "11:05",
+    endDate: "2026-10-18",
+    totalMinutes: 65,
+    published: false,
+    busy: false,
+    dirty: false,
+  };
+  it("condenses date, time range and duration into one line", () => {
+    expect(editorHeadingSummary(base).schedule).toBe(
+      "18/10/2026 · 10:00–11:05 · 65 min",
+    );
+  });
+  it("marks an end on another day without hiding the planned time", () => {
+    expect(
+      editorHeadingSummary({
+        ...base,
+        endLabel: "00:30",
+        endDate: "2026-10-19",
+        totalMinutes: 870.5,
+      }).schedule,
+    ).toBe("18/10/2026 · 10:00–00:30 (19/10/2026) · 870,5 min");
+  });
+  it("keeps the publication state separate from the edit state", () => {
+    expect(editorHeadingSummary(base).publication).toBe(
+      "La reunión todavía no está publicada.",
+    );
+    expect(editorHeadingSummary({ ...base, published: true }).publication).toBe(
+      "Editás un borrador separado de la agenda publicada.",
+    );
+  });
+  it.each([
+    [{ busy: false, dirty: false }, "Sin cambios pendientes"],
+    [{ busy: false, dirty: true }, "Cambios sin guardar"],
+    [{ busy: true, dirty: true }, "Guardando…"],
+  ])("reports edit state %o as %s", (state, label) => {
+    expect(editorHeadingSummary({ ...base, ...state }).status).toBe(label);
   });
 });

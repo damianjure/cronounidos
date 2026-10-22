@@ -1,0 +1,157 @@
+"use client";
+import { useSearchParams } from "next/navigation";
+import { useActionState, useState } from "react";
+import { saveDirectoryItem } from "@/app/(interno)/personas/actions";
+import { useFormFeedback } from "@/components/form-feedback";
+import { Button } from "@/components/ui/button";
+export function DirectoryForm({
+  kind,
+  item,
+  teamId,
+}: {
+  kind: "people" | "teams" | "roles";
+  item?: {
+    id: string;
+    active: boolean;
+    first_name?: string;
+    last_name?: string;
+    name?: string;
+  };
+  teamId?: string | null;
+}) {
+  const [values, setValues] = useState({
+    firstName: item?.first_name ?? "",
+    lastName: item?.last_name ?? "",
+    name: item?.name ?? "",
+    active: item?.active ?? true,
+  });
+  const [state, action, pending] = useActionState(
+    async (previous: import("@/lib/ux-forms").FormResult, form: FormData) => {
+      const result = await saveDirectoryItem(previous, form);
+      if (result.ok && !item)
+        setValues({ firstName: "", lastName: "", name: "", active: true });
+      return result;
+    },
+    { message: "" },
+  );
+  const { ref: formRef, attrs, error: fieldError } = useFormFeedback(state);
+  const input = (name: "firstName" | "lastName" | "name") => ({
+    ...attrs(name),
+    disabled: pending,
+    value: values[name],
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+      setValues((v) => ({ ...v, [name]: e.target.value })),
+  });
+  return (
+    <form
+      action={action}
+      ref={formRef}
+      className="editor-fields"
+      onSubmit={() => {
+        const url = new URL(location.href);
+        url.searchParams.delete("ok");
+        url.searchParams.delete("error");
+        history.replaceState(null, "", url.pathname + url.search);
+      }}
+    >
+      <input type="hidden" name="kind" value={kind} />
+      <input type="hidden" name="id" value={item?.id ?? ""} />
+      {kind === "people" ? (
+        <div className="field-grid">
+          <label className="field">
+            Nombre
+            <input
+              aria-label="Nombre"
+              name="firstName"
+              required
+              maxLength={100}
+              {...input("firstName")}
+            />
+            {fieldError("firstName")}
+          </label>
+          <label className="field">
+            Apellido
+            <input
+              aria-label="Apellido"
+              name="lastName"
+              required
+              maxLength={100}
+              {...input("lastName")}
+            />
+            {fieldError("lastName")}
+          </label>
+        </div>
+      ) : (
+        <>
+          <label className="field">
+            Nombre
+            <input
+              aria-label="Nombre"
+              name="name"
+              required
+              maxLength={100}
+              {...input("name")}
+            />
+            {fieldError("name")}
+          </label>
+          {kind === "roles" && (
+            <input type="hidden" name="teamId" value={teamId ?? ""} />
+          )}
+        </>
+      )}
+      {kind === "people" && !item && (
+        <p className="muted">
+          Primero agregá la persona. Después podés cargar su correo y teléfono
+          en Editar contacto, si tenés permiso. No se crea una cuenta.
+        </p>
+      )}
+      <label>
+        <input
+          type="checkbox"
+          disabled={pending}
+          name="active"
+          checked={values.active}
+          onChange={(e) =>
+            setValues((v) => ({ ...v, active: e.target.checked }))
+          }
+        />{" "}
+        Activo
+      </label>
+      {state.message && (
+        <p
+          className={`form-message ${state.ok ? "" : "error"}`}
+          role={state.ok ? "status" : "alert"}
+          tabIndex={-1}
+        >
+          {state.message}
+        </p>
+      )}
+      <Button type="submit" disabled={pending}>
+        {pending ? "Guardando…" : item ? "Guardar cambios" : "Agregar"}
+      </Button>
+    </form>
+  );
+}
+
+// Reflect native URL updates too, so feedback from an older operation cannot
+// compete with the inline result of the current form.
+export function DirectoryNotice() {
+  const params = useSearchParams();
+  if (params.get("error"))
+    return (
+      <p className="notice error" role="alert">
+        {params.get("error") === "acceso"
+          ? "No tenés permiso para ese cambio."
+          : params.get("error") === "datos"
+            ? "Revisá los datos enviados."
+            : params.get("error") === "uso"
+              ? "El registro está en uso o no se puede eliminar."
+              : "No se pudo guardar. Revisá si ya existe o está en uso."}
+      </p>
+    );
+  return params.get("ok") ? (
+    <p className="notice" role="status">
+      Directorio actualizado.
+    </p>
+  ) : null;
+}

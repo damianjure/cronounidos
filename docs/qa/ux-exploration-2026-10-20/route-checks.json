@@ -1,0 +1,918 @@
+{
+  "source": "a3335cd",
+  "environment": "localhost only; fictional crono-e2e organization",
+  "tool": "existing playwright1.64.0 CLI; no new installation",
+  "browser": "Chrome155.0.8059.85",
+  "desktop_viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "mobile_viewport": {
+    "width": 390,
+    "height": 664
+  },
+  "mobile_note": "iPhone13 preset in Chrome; not Safari or a physical phone",
+  "axe_tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21aa",
+    "wcag22aa"
+  ],
+  "observations": 99,
+  "route_variants": 30,
+  "pageerrors": [],
+  "same_origin_http_errors_during_valid_route_sweeps": [],
+  "rows": [
+    {
+      "batch": "sweep-empty-desktop",
+      "route": "/inicio",
+      "final_path": "/inicio",
+      "status": 200,
+      "title": "Inicio del equipo",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-empty-desktop",
+      "route": "/cronograma",
+      "final_path": "/cronograma",
+      "status": 200,
+      "title": "Cronograma",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-empty-desktop",
+      "route": "/cronograma/nueva",
+      "final_path": "/cronograma/nueva",
+      "status": 200,
+      "title": "Nueva reunión",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-empty-desktop",
+      "route": "/cronograma/catalogos",
+      "final_path": "/cronograma/catalogos",
+      "status": 200,
+      "title": "Tipos y plantillas",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-empty-desktop",
+      "route": "/cronograma/contenidos",
+      "final_path": "/cronograma/contenidos",
+      "status": 200,
+      "title": "Contenidos reutilizables",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-empty-desktop",
+      "route": "/canciones",
+      "final_path": "/canciones",
+      "status": 200,
+      "title": "Biblioteca de canciones",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-empty-desktop",
+      "route": "/calendario",
+      "final_path": "/calendario",
+      "status": 200,
+      "title": "Calendario",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-empty-desktop",
+      "route": "/cobertura",
+      "final_path": "/cobertura",
+      "status": 200,
+      "title": "Matriz de cobertura",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-empty-desktop",
+      "route": "/personas?view=equipos",
+      "final_path": "/personas?view=equipos",
+      "status": 200,
+      "title": "Personas y equipos",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-empty-desktop",
+      "route": "/personas?view=personas",
+      "final_path": "/personas?view=personas",
+      "status": 200,
+      "title": "Personas y equipos",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-empty-desktop",
+      "route": "/personas?view=invitaciones",
+      "final_path": "/personas?view=invitaciones",
+      "status": 200,
+      "title": "Personas y equipos",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-empty-desktop",
+      "route": "/confirmaciones",
+      "final_path": "/confirmaciones",
+      "status": 200,
+      "title": "Confirmaciones",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-empty-desktop",
+      "route": "/feedback",
+      "final_path": "/feedback",
+      "status": 200,
+      "title": "Mi feedback",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-empty-desktop",
+      "route": "/feedback/admin",
+      "final_path": "/feedback/admin",
+      "status": 200,
+      "title": "Feedback del equipo",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-empty-desktop",
+      "route": "/administracion",
+      "final_path": "/administracion",
+      "status": 200,
+      "title": "Accesos al equipo",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-empty-desktop",
+      "route": "/configuracion",
+      "final_path": "/configuracion",
+      "status": 200,
+      "title": "Configuración",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-empty-desktop",
+      "route": "/mas",
+      "final_path": "/mas",
+      "status": 200,
+      "title": "Más",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile",
+      "route": "/inicio",
+      "final_path": "/inicio",
+      "status": 200,
+      "title": "Inicio del equipo",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile",
+      "route": "/cronograma",
+      "final_path": "/cronograma",
+      "status": 200,
+      "title": "Cronograma",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile",
+      "route": "/cronograma/nueva",
+      "final_path": "/cronograma/nueva",
+      "status": 200,
+      "title": "Nueva reunión",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile",
+      "route": "/cronograma/catalogos",
+      "final_path": "/cronograma/catalogos",
+      "status": 200,
+      "title": "Tipos y plantillas",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile",
+      "route": "/cronograma/contenidos",
+      "final_path": "/cronograma/contenidos",
+      "status": 200,
+      "title": "Contenidos reutilizables",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile",
+      "route": "/canciones",
+      "final_path": "/canciones",
+      "status": 200,
+      "title": "Biblioteca de canciones",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile",
+      "route": "/calendario",
+      "final_path": "/calendario",
+      "status": 200,
+      "title": "Calendario",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile",
+      "route": "/cobertura",
+      "final_path": "/cobertura",
+      "status": 200,
+      "title": "Matriz de cobertura",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile",
+      "route": "/personas?view=equipos",
+      "final_path": "/personas?view=equipos",
+      "status": 200,
+      "title": "Personas y equipos",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile",
+      "route": "/personas?view=personas",
+      "final_path": "/personas?view=personas",
+      "status": 200,
+      "title": "Personas y equipos",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile",
+      "route": "/personas?view=invitaciones",
+      "final_path": "/personas?view=invitaciones",
+      "status": 200,
+      "title": "Personas y equipos",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile",
+      "route": "/confirmaciones",
+      "final_path": "/confirmaciones",
+      "status": 200,
+      "title": "Confirmaciones",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile",
+      "route": "/feedback",
+      "final_path": "/feedback",
+      "status": 200,
+      "title": "Mi feedback",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile",
+      "route": "/feedback/admin",
+      "final_path": "/feedback/admin",
+      "status": 200,
+      "title": "Feedback del equipo",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile",
+      "route": "/administracion",
+      "final_path": "/administracion",
+      "status": 200,
+      "title": "Accesos al equipo",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile",
+      "route": "/configuracion",
+      "final_path": "/configuracion",
+      "status": 200,
+      "title": "Configuración",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile",
+      "route": "/mas",
+      "final_path": "/mas",
+      "status": 200,
+      "title": "Más",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile-dark",
+      "route": "/inicio",
+      "final_path": "/inicio",
+      "status": 200,
+      "title": "Inicio del equipo",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile-dark",
+      "route": "/cronograma",
+      "final_path": "/cronograma",
+      "status": 200,
+      "title": "Cronograma",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile-dark",
+      "route": "/cronograma/nueva",
+      "final_path": "/cronograma/nueva",
+      "status": 200,
+      "title": "Nueva reunión",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile-dark",
+      "route": "/cronograma/catalogos",
+      "final_path": "/cronograma/catalogos",
+      "status": 200,
+      "title": "Tipos y plantillas",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile-dark",
+      "route": "/cronograma/contenidos",
+      "final_path": "/cronograma/contenidos",
+      "status": 200,
+      "title": "Contenidos reutilizables",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile-dark",
+      "route": "/canciones",
+      "final_path": "/canciones",
+      "status": 200,
+      "title": "Biblioteca de canciones",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile-dark",
+      "route": "/calendario",
+      "final_path": "/calendario",
+      "status": 200,
+      "title": "Calendario",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile-dark",
+      "route": "/cobertura",
+      "final_path": "/cobertura",
+      "status": 200,
+      "title": "Matriz de cobertura",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile-dark",
+      "route": "/personas?view=equipos",
+      "final_path": "/personas?view=equipos",
+      "status": 200,
+      "title": "Personas y equipos",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile-dark",
+      "route": "/personas?view=personas",
+      "final_path": "/personas?view=personas",
+      "status": 200,
+      "title": "Personas y equipos",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile-dark",
+      "route": "/personas?view=invitaciones",
+      "final_path": "/personas?view=invitaciones",
+      "status": 200,
+      "title": "Personas y equipos",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile-dark",
+      "route": "/confirmaciones",
+      "final_path": "/confirmaciones",
+      "status": 200,
+      "title": "Confirmaciones",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile-dark",
+      "route": "/feedback",
+      "final_path": "/feedback",
+      "status": 200,
+      "title": "Mi feedback",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile-dark",
+      "route": "/feedback/admin",
+      "final_path": "/feedback/admin",
+      "status": 200,
+      "title": "Feedback del equipo",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile-dark",
+      "route": "/administracion",
+      "final_path": "/administracion",
+      "status": 200,
+      "title": "Accesos al equipo",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile-dark",
+      "route": "/configuracion",
+      "final_path": "/configuracion",
+      "status": 200,
+      "title": "Configuración",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-mobile-dark",
+      "route": "/mas",
+      "final_path": "/mas",
+      "status": 200,
+      "title": "Más",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-desktop-dark",
+      "route": "/inicio",
+      "final_path": "/inicio",
+      "status": 200,
+      "title": "Inicio del equipo",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-desktop-dark",
+      "route": "/cronograma",
+      "final_path": "/cronograma",
+      "status": 200,
+      "title": "Cronograma",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-desktop-dark",
+      "route": "/cronograma/nueva",
+      "final_path": "/cronograma/nueva",
+      "status": 200,
+      "title": "Nueva reunión",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-desktop-dark",
+      "route": "/cronograma/catalogos",
+      "final_path": "/cronograma/catalogos",
+      "status": 200,
+      "title": "Tipos y plantillas",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-desktop-dark",
+      "route": "/cronograma/contenidos",
+      "final_path": "/cronograma/contenidos",
+      "status": 200,
+      "title": "Contenidos reutilizables",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-desktop-dark",
+      "route": "/canciones",
+      "final_path": "/canciones",
+      "status": 200,
+      "title": "Biblioteca de canciones",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-desktop-dark",
+      "route": "/calendario",
+      "final_path": "/calendario",
+      "status": 200,
+      "title": "Calendario",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-desktop-dark",
+      "route": "/cobertura",
+      "final_path": "/cobertura",
+      "status": 200,
+      "title": "Matriz de cobertura",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-desktop-dark",
+      "route": "/personas?view=equipos",
+      "final_path": "/personas?view=equipos",
+      "status": 200,
+      "title": "Personas y equipos",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-desktop-dark",
+      "route": "/personas?view=personas",
+      "final_path": "/personas?view=personas",
+      "status": 200,
+      "title": "Personas y equipos",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-desktop-dark",
+      "route": "/personas?view=invitaciones",
+      "final_path": "/personas?view=invitaciones",
+      "status": 200,
+      "title": "Personas y equipos",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-desktop-dark",
+      "route": "/confirmaciones",
+      "final_path": "/confirmaciones",
+      "status": 200,
+      "title": "Confirmaciones",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-desktop-dark",
+      "route": "/feedback",
+      "final_path": "/feedback",
+      "status": 200,
+      "title": "Mi feedback",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-desktop-dark",
+      "route": "/feedback/admin",
+      "final_path": "/feedback/admin",
+      "status": 200,
+      "title": "Feedback del equipo",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-desktop-dark",
+      "route": "/administracion",
+      "final_path": "/administracion",
+      "status": 200,
+      "title": "Accesos al equipo",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-desktop-dark",
+      "route": "/configuracion",
+      "final_path": "/configuracion",
+      "status": 200,
+      "title": "Configuración",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "sweep-desktop-dark",
+      "route": "/mas",
+      "final_path": "/mas",
+      "status": 200,
+      "title": "Más",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "dynamic-mobile",
+      "route": "/cronograma/bc4e2733-bee0-4ffc-a5a9-918f608d0454",
+      "final_path": "/cronograma/bc4e2733-bee0-4ffc-a5a9-918f608d0454",
+      "status": 200,
+      "title": "QA local · Reunión de equipos y multimedia",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "dynamic-mobile",
+      "route": "/cronograma/bc4e2733-bee0-4ffc-a5a9-918f608d0454/ver",
+      "final_path": "/cronograma/bc4e2733-bee0-4ffc-a5a9-918f608d0454/ver",
+      "status": 200,
+      "title": "QA local · Reunión de equipos y multimedia",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "dynamic-mobile",
+      "route": "/cronograma/bc4e2733-bee0-4ffc-a5a9-918f608d0454/puestos",
+      "final_path": "/cronograma/bc4e2733-bee0-4ffc-a5a9-918f608d0454/puestos",
+      "status": 200,
+      "title": "Puestos · QA local · Reunión de equipos y multimedia",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "dynamic-mobile",
+      "route": "/en-vivo/bc4e2733-bee0-4ffc-a5a9-918f608d0454",
+      "final_path": "/en-vivo/bc4e2733-bee0-4ffc-a5a9-918f608d0454",
+      "status": 200,
+      "title": "En vivo · QA local · Reunión de equipos y multimedia",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "dynamic-mobile",
+      "route": "/reuniones/bc4e2733-bee0-4ffc-a5a9-918f608d0454",
+      "final_path": "/reuniones/bc4e2733-bee0-4ffc-a5a9-918f608d0454",
+      "status": 200,
+      "title": "Agenda de la reunión",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "dynamic-mobile",
+      "route": "/demo/editor",
+      "final_path": "/demo/editor",
+      "status": 200,
+      "title": "Reunión ficticia de demostración",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "dynamic-mobile",
+      "route": "/demo/cronograma",
+      "final_path": "/demo/cronograma",
+      "status": 200,
+      "title": "Cronograma de demostración",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "dynamic-desktop",
+      "route": "/cronograma/bc4e2733-bee0-4ffc-a5a9-918f608d0454",
+      "final_path": "/cronograma/bc4e2733-bee0-4ffc-a5a9-918f608d0454",
+      "status": 200,
+      "title": "QA local · Reunión de equipos y multimedia",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "dynamic-desktop",
+      "route": "/cronograma/bc4e2733-bee0-4ffc-a5a9-918f608d0454/ver",
+      "final_path": "/cronograma/bc4e2733-bee0-4ffc-a5a9-918f608d0454/ver",
+      "status": 200,
+      "title": "QA local · Reunión de equipos y multimedia",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "dynamic-desktop",
+      "route": "/cronograma/bc4e2733-bee0-4ffc-a5a9-918f608d0454/puestos",
+      "final_path": "/cronograma/bc4e2733-bee0-4ffc-a5a9-918f608d0454/puestos",
+      "status": 200,
+      "title": "Puestos · QA local · Reunión de equipos y multimedia",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "dynamic-desktop",
+      "route": "/en-vivo/bc4e2733-bee0-4ffc-a5a9-918f608d0454",
+      "final_path": "/en-vivo/bc4e2733-bee0-4ffc-a5a9-918f608d0454",
+      "status": 200,
+      "title": "En vivo · QA local · Reunión de equipos y multimedia",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "dynamic-desktop",
+      "route": "/reuniones/bc4e2733-bee0-4ffc-a5a9-918f608d0454",
+      "final_path": "/reuniones/bc4e2733-bee0-4ffc-a5a9-918f608d0454",
+      "status": 200,
+      "title": "Agenda de la reunión",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "dynamic-desktop",
+      "route": "/demo/editor",
+      "final_path": "/demo/editor",
+      "status": 200,
+      "title": "Reunión ficticia de demostración",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "dynamic-desktop",
+      "route": "/demo/cronograma",
+      "final_path": "/demo/cronograma",
+      "status": 200,
+      "title": "Cronograma de demostración",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "dynamic-mobile-light",
+      "route": "/cronograma/bc4e2733-bee0-4ffc-a5a9-918f608d0454",
+      "final_path": "/cronograma/bc4e2733-bee0-4ffc-a5a9-918f608d0454",
+      "status": 200,
+      "title": "QA local · Reunión de equipos y multimedia",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "dynamic-mobile-light",
+      "route": "/cronograma/bc4e2733-bee0-4ffc-a5a9-918f608d0454/ver",
+      "final_path": "/cronograma/bc4e2733-bee0-4ffc-a5a9-918f608d0454/ver",
+      "status": 200,
+      "title": "QA local · Reunión de equipos y multimedia",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "dynamic-mobile-light",
+      "route": "/cronograma/bc4e2733-bee0-4ffc-a5a9-918f608d0454/puestos",
+      "final_path": "/cronograma/bc4e2733-bee0-4ffc-a5a9-918f608d0454/puestos",
+      "status": 200,
+      "title": "Puestos · QA local · Reunión de equipos y multimedia",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "dynamic-mobile-light",
+      "route": "/en-vivo/bc4e2733-bee0-4ffc-a5a9-918f608d0454",
+      "final_path": "/en-vivo/bc4e2733-bee0-4ffc-a5a9-918f608d0454",
+      "status": 200,
+      "title": "En vivo · QA local · Reunión de equipos y multimedia",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "dynamic-mobile-light",
+      "route": "/reuniones/bc4e2733-bee0-4ffc-a5a9-918f608d0454",
+      "final_path": "/reuniones/bc4e2733-bee0-4ffc-a5a9-918f608d0454",
+      "status": 200,
+      "title": "Agenda de la reunión",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "dynamic-mobile-light",
+      "route": "/demo/editor",
+      "final_path": "/demo/editor",
+      "status": 200,
+      "title": "Reunión ficticia de demostración",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "dynamic-mobile-light",
+      "route": "/demo/cronograma",
+      "final_path": "/demo/cronograma",
+      "status": 200,
+      "title": "Cronograma de demostración",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "public",
+      "route": "/",
+      "final_path": "/",
+      "status": 200,
+      "title": "Nos encontramos.Nos organizamos.",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "public",
+      "route": "/reuniones/bc4e2733-bee0-4ffc-a5a9-918f608d0454",
+      "final_path": "/reuniones/bc4e2733-bee0-4ffc-a5a9-918f608d0454",
+      "status": 200,
+      "title": "Agenda de la reunión",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "public",
+      "route": "/ingresar",
+      "final_path": "/ingresar",
+      "status": 200,
+      "title": "Ingresar a mi cuenta",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "public",
+      "route": "/registro",
+      "final_path": "/registro",
+      "status": 200,
+      "title": "Crear una cuenta",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "public",
+      "route": "/recuperar",
+      "final_path": "/recuperar",
+      "status": 200,
+      "title": "Recuperar contraseña",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "public",
+      "route": "/actualizar-clave",
+      "final_path": "/actualizar-clave",
+      "status": 200,
+      "title": "Elegir nueva contraseña",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "public",
+      "route": "/pendiente",
+      "final_path": "/ingresar",
+      "status": 200,
+      "title": "Ingresar a mi cuenta",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "public",
+      "route": "/cronograma",
+      "final_path": "/ingresar",
+      "status": 200,
+      "title": "Ingresar a mi cuenta",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "public",
+      "route": "/administracion",
+      "final_path": "/ingresar",
+      "status": 200,
+      "title": "Ingresar a mi cuenta",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    },
+    {
+      "batch": "public",
+      "route": "/feedback/admin",
+      "final_path": "/ingresar",
+      "status": 200,
+      "title": "Ingresar a mi cuenta",
+      "horizontal_overflow": false,
+      "axe_violations": []
+    }
+  ]
+}

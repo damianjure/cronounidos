@@ -112,3 +112,36 @@ Logs finales: `/tmp/crono-mobile-verified-check.log`, `/tmp/crono-mobile-verifie
 Commits funcionales `ec0ce05` y `dacaf34`, documentación `c97f7cd`, pusheados a `codex/sprint-2-editor`. **CI 39126610701: success** en `foundation` y `authenticated-local`, incluyendo las 251 pruebas y 73 E2E; sin relajar escenarios para resolver los fallos anteriores. Persisten avisos de infraestructura de actions v4/Node 20 forzado a 24 y próxima migración de ubuntu-latest, no fallos del producto.
 
 Preview **Ready**, deployment `dpl_38f1eNRFhk9AnzXMcs5j3pHgCyxC`, fuente `c97f7cd`, funciones `gru1`; alias estable de rama. HTTP remoto con autenticación de Vercel CLI y sin sesión de aplicación: manifest 200, `/demo/cronograma` 200, consulta de la reunión DEMO sin sesión 307. No se escribió contenido remoto ni se usó una sesión administrativa para simular una prueba multirol. Capturas/axe son locales/CI, no una revisión de la Preview autenticada. Sin cambios de secretos, DNS, SMTP, migraciones ni activación de Production. La documentación posterior no modifica el código probado.
+
+## Ajustes de interacción — 20/10/2026
+
+Al abrir Agregar bloque o cambiar de paso, el foco móvil va a Cancelar, no a texto; no hay autofocus nativo. Al volver del selector se conserva un destino de foco; desktop usa búsqueda/nombre. Validación tras enviar sí enfoca el primer campo inválido, porque es una corrección intencional. Formularios conservan texto y contexto ante errores; inputs/botón se deshabilitan durante envío. Estado/orden/equipo del directorio se recuperan de URL; búsqueda nominal solo en pestaña por organización/cuenta/vista y se limpia al salir. [Contrato y pruebas](UX-HARDENING-2026-10-20.md). Comportamiento del teclado físico iOS/Android sigue pendiente de aceptación, no simulado por un viewport estrecho.
+
+### Ajuste de preferencias e instalación — 20/10/2026
+
+El cambio Desktop/Mobile vive solo en Configuración desde computadora; móvil real/tablet táctil/standalone no lo ofrecen. Preferencia local por navegador/prefijo, sin modificar datos. Instalar app muestra guía por plataforma con cierre/Escape y foco; prompt nativo solo tras confirmación explícita. Donde no exista, pasos manuales (Safari iPhone/iPad, Android o desktop). Simular eventos no cierra aceptación física PWA. Barra gráfica de navegación sin texto visible, movimiento reducido sin animación espacial; no altera la consulta/edición ni el handle exclusivo.
+
+
+## Contactos del directorio — 20/10/2026
+
+El detalle de persona contiene contactos autorizados y, solo para administración/planificación, Editar contacto. Correo/teléfono opcionales; etiquetas estables, ayuda/error separados, estado de guardado y recuperación de valores. No se agregan gestos ni pantallas de Auth. E2E móvil local aprobado; comprobación Preview remota desktop, no instalación física. [Contrato](CONTACTOS-DIRECTORIO.md).
+
+
+## Evolución aprobada — checkpoint local 21/10/2026
+
+Dirección de alta unificada aprobada. T1 Editor/contactos separado y T2 funciones habituales normalizadas implementados **solo localmente**; [contrato Editor](EDITOR-CONTACTOS-2026-10-21.md), [funciones y pruebas](FUNCIONES-EQUIPO-2026-10-21.md). Editor puede elegir responsables existentes dentro del cronograma, no administrar directorio/contactos/cuentas/permisos; los grants anteriores no se revocan al aprobar otro preset. Planificador conserva contactos vía `manage_contacts`; responsable mantiene lectura de su equipo.
+
+Alta unificada, selector múltiple, invitación recuperable y resto de mejoras visuales aún pendientes; no hay nueva UI de funciones ni cambio de tokens. Ver `STATUS.md` para el cierre local 385 tests/41 suites y 127 E2E aplicables. Tres migraciones locales, ninguna compartida/remota; Production intacta y aceptación física PWA/piloto pendiente.
+
+## 6. Editor mobile compacto — 21/10/2026
+
+Aplicado sobre el layout móvil real (`useMobileLayout`), sin cambiar desktop:
+
+- Cabecera: título, `fecha · inicio–fin · duración` en una línea (`editorHeadingSummary`), chip con estado de edición y texto de publicación separado.
+- Las actividades son lo primero después de la cabecera; aviso demo y «Datos de la reunión» van debajo de la lista, también en orden DOM (foco y lector siguen el orden visual).
+- Duración: sigue siendo input numérico inline (misma fila, unidad «min» dentro del campo) para conservar guardado inmediato y rollback; no se convirtió en chip que abra otro nivel.
+- Barra fija `Acciones del cronograma` sobre la navegación inferior: ⋯ (Más acciones, abre hacia arriba y se cierra al elegir), Guardar (nombre accesible «Guardar borrador»), Publicar/Simular (nombres accesibles completos). Publicar conserva la confirmación.
+- Flechas accesibles al enfocar: superpuestas dentro de la fila, sin desplazar el contenido inferior.
+
+Suite autenticada (47 aprobadas /1 no aplicable) y prefijo `/crono` (8/8) verificados con Supabase local. Pendiente: QA física iOS/Android.
+

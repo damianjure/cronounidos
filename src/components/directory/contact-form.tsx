@@ -1,0 +1,96 @@
+"use client";
+
+import { useActionState, useId, useState } from "react";
+import { savePersonContact } from "@/app/(interno)/personas/actions";
+import { useFormFeedback } from "@/components/form-feedback";
+import { Button } from "@/components/ui/button";
+
+export function ContactForm({
+  personId,
+  email,
+  phone,
+}: {
+  personId: string;
+  email: string | null;
+  phone: string | null;
+}) {
+  const id = useId();
+  const [values, setValues] = useState({
+    email: email ?? "",
+    phone: phone ?? "",
+  });
+  const [state, action, pending] = useActionState(savePersonContact, {
+    message: "",
+  });
+  const { ref, attrs, error } = useFormFeedback(state);
+  return (
+    <form
+      action={action}
+      ref={ref}
+      className="editor-fields"
+      onReset={(event) => event.preventDefault()}
+    >
+      <input type="hidden" name="personId" value={personId} />
+      <p className="muted">
+        Opcional. Estos datos no crean una cuenta ni envían correos.
+        Administración y planificación pueden editarlos; responsables solo
+        pueden consultar los de su equipo.
+      </p>
+      <div className="field">
+        <label htmlFor={`${id}-email`}>Correo de contacto</label>
+        <input
+          name="email"
+          id={`${id}-email`}
+          type="email"
+          autoComplete="off"
+          maxLength={254}
+          value={values.email}
+          disabled={pending}
+          {...attrs("email")}
+          onChange={(event) =>
+            setValues({ ...values, email: event.target.value })
+          }
+        />
+        {error("email")}
+      </div>
+      <div className="field">
+        <label htmlFor={`${id}-phone`}>Teléfono de contacto</label>
+        <input
+          name="phone"
+          id={`${id}-phone`}
+          type="tel"
+          autoComplete="off"
+          maxLength={30}
+          value={values.phone}
+          disabled={pending}
+          {...attrs("phone")}
+          aria-describedby={[
+            attrs("phone")["aria-describedby"],
+            `${id}-phone-help`,
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          onChange={(event) =>
+            setValues({ ...values, phone: event.target.value })
+          }
+        />
+        <small id={`${id}-phone-help`}>
+          Incluí el código de país, por ejemplo +54. No se enviarán mensajes.
+        </small>
+        {error("phone")}
+      </div>
+      {state.message && (
+        <p
+          className={`form-message ${state.ok ? "" : "error"}`}
+          role={state.ok ? "status" : "alert"}
+          tabIndex={-1}
+        >
+          {state.message}
+        </p>
+      )}
+      <Button type="submit" disabled={pending}>
+        {pending ? "Guardando…" : "Guardar contacto"}
+      </Button>
+    </form>
+  );
+}

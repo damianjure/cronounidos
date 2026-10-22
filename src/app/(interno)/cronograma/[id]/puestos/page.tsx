@@ -1,8 +1,11 @@
 import Link from "next/link";
+import { dateTimeLabel } from "@/lib/date-label";
+import { unavailableOn } from "@/lib/availability/model";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
 import { staffing, conflicts, blockStaffing } from "@/lib/staffing/model";
 import { SubmitButton } from "@/components/submit-button";
+import { Field } from "@/components/ui/field";
 import {
   configurePosition,
   staffPosition,
@@ -52,6 +55,41 @@ export default async function Positions({
   if (blockResult.error)
     throw new Error("No se pudieron consultar los responsables.");
   const blockPeople = blockStaffing.parse(blockResult.data);
+  // Same day the database checks: draft, else published, else the meeting row.
+  const meetingRow = await access.client
+    .from("meetings")
+    .select("date,draft_revision_id,published_revision_id")
+    .eq("id", id)
+    .maybeSingle();
+  const revisionId =
+    meetingRow.data?.draft_revision_id ??
+    meetingRow.data?.published_revision_id;
+  const revision = revisionId
+    ? await access.client
+        .from("meeting_revisions")
+        .select("local_date")
+        .eq("id", revisionId)
+        .maybeSingle()
+    : null;
+  const day: string | undefined =
+    revision?.data?.local_date ?? meetingRow.data?.date ?? undefined;
+  const away = day
+    ? await access.client
+        .from("person_unavailability")
+        .select("person_id,starts_on,ends_on")
+        .lte("starts_on", day)
+        .gte("ends_on", day)
+    : { data: [], error: null };
+  if (away.error) throw new Error("No se pudo consultar la disponibilidad.");
+  const unavailable = day
+    ? unavailableOn(away.data ?? [], day)
+    : new Set<string>();
+  const byAvailability = <T extends { id: string }>(people: T[]) =>
+    [...people].sort(
+      (a, b) => Number(unavailable.has(a.id)) - Number(unavailable.has(b.id)),
+    );
+  const personLabel = (p: { id: string; name: string }) =>
+    unavailable.has(p.id) ? `${p.name} · no disponible ese día` : p.name;
   let unscopedPeople: { id: string; name: string }[] = [];
   if (blockPeople.some((a) => a.teamId === null)) {
     const people = await access.client
@@ -83,7 +121,11 @@ export default async function Positions({
         <p role="alert" className="error">
           {query.error === "conflicto"
             ? "La reunión cambió. Revisá los datos actualizados antes de reintentar."
-            : "No se pudo guardar. Revisá permisos y pertenencia al equipo."}
+            : query.error === "disponibilidad"
+              ? "Esa persona marcó que no está disponible ese día. Elegila de nuevo y escribí el motivo para asignarla igual."
+              : query.error === "motivo"
+                ? "El motivo debe tener entre 3 y 300 caracteres."
+                : "No se pudo guardar. Revisá permisos y pertenencia al equipo."}
         </p>
       )}
       {query.ok && <p role="status">Cambios guardados.</p>}
@@ -104,13 +146,8 @@ export default async function Positions({
               <h3>{c.personName}</h3>
               <p>{c.description}</p>
               <p>
-                {new Date(c.startsAt).toLocaleString("es-AR", {
-                  timeZone: "America/Argentina/Buenos_Aires",
-                })}{" "}
-                —{" "}
-                {new Date(c.endsAt).toLocaleString("es-AR", {
-                  timeZone: "America/Argentina/Buenos_Aires",
-                })}
+                {dateTimeLabel(c.startsAt, "America/Argentina/Buenos_Aires")} —{" "}
+                {dateTimeLabel(c.endsAt, "America/Argentina/Buenos_Aires")}
               </p>
               {c.justification ? (
                 <p>Excepción registrada: {c.justification}</p>
@@ -181,13 +218,31 @@ export default async function Positions({
                           ).values(),
                         ]
                           .filter((p) => p.id !== a.personId)
+                          .sort(
+                            (x, y) =>
+                              Number(unavailable.has(x.id)) -
+                              Number(unavailable.has(y.id)),
+                          )
                           .map((p) => (
                             <option key={p.id} value={p.id}>
-                              {p.name}
+                              {personLabel(p)}
                             </option>
                           ))}
                       </select>
                     </label>
+                    <Field
+                      id={`motivo-${a.id}`}
+                      label="Motivo, si la persona marcó que no está disponible ese día"
+                      hint="Queda registrado para planificación. Entre 3 y 300 caracteres."
+                    >
+                      {(attrs) => (
+                        <input
+                          name="unavailableReason"
+                          maxLength={300}
+                          {...attrs}
+                        />
+                      )}
+                    </Field>
                     <label>
                       <input type="checkbox" name="ack" value="yes" required />{" "}
                       Confirmo el reemplazo en borrador; no transfiere
@@ -340,15 +395,28 @@ export default async function Positions({
                           <option value="" disabled>
                             Elegir persona
                           </option>
-                          {team.people
+                          {byAvailability(team.people)
                             .filter((pe) => pe.id !== p.assignment?.personId)
                             .map((pe) => (
                               <option value={pe.id} key={pe.id}>
-                                {pe.name}
+                                {personLabel(pe)}
                               </option>
                             ))}
                         </select>
                       </label>
+                      <Field
+                        id={`motivo-${p.id}`}
+                        label="Motivo, si la persona marcó que no está disponible ese día"
+                        hint="Queda registrado para planificación. Entre 3 y 300 caracteres."
+                      >
+                        {(attrs) => (
+                          <input
+                            name="unavailableReason"
+                            maxLength={300}
+                            {...attrs}
+                          />
+                        )}
+                      </Field>
                       <label>
                         <input
                           type="checkbox"

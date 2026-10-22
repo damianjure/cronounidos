@@ -42,7 +42,7 @@ insert into public.people(id,org_id,first_name,last_name) values('${person}','${
 update public.profiles set person_id='${person}',org_id='${org}' where user_id='${uid(4)}';
 insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${team}','${person}');
 insert into public.roles(id,org_id,team_id,name) values('${uid(901)}','${org}','${team}','Streaming');
-insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values ('${org}','${uid(1)}','administer',null),('${org}','${uid(3)}','plan',null),('${org}','${uid(3)}','read_content',null),('${org}','${uid(4)}','read_agenda',null),('${org}','${uid(5)}','read_agenda',null),('${org}','${uid(5)}','assign','${team}'),('${org}','${uid(5)}','edit_roles','${team}'),('${org}','${uid(5)}','confirm','${team}'),('${org}','${uid(5)}','read_people','${team}'),('${org}','${uid(5)}','read_content','${team}'),('${org}','${uid(6)}','read_agenda',null),('${org}','${uid(6)}','read_content','${otherTeam}'),('${otherOrg}','${uid(7)}','administer',null);
+insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values ('${org}','${uid(1)}','administer',null),('${org}','${uid(3)}','plan',null),('${org}','${uid(3)}','manage_contacts',null),('${org}','${uid(3)}','read_content',null),('${org}','${uid(4)}','read_agenda',null),('${org}','${uid(5)}','read_agenda',null),('${org}','${uid(5)}','assign','${team}'),('${org}','${uid(5)}','edit_roles','${team}'),('${org}','${uid(5)}','confirm','${team}'),('${org}','${uid(5)}','read_people','${team}'),('${org}','${uid(5)}','read_content','${team}'),('${org}','${uid(6)}','read_agenda',null),('${org}','${uid(6)}','read_content','${otherTeam}'),('${otherOrg}','${uid(7)}','administer',null);
 insert into public.meetings(id,org_id,title,date,start_local_time) values('${meeting}','${org}','Titulo privado',current_date+1,'10:00');
 insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start) values('${revision}','${org}','${meeting}',1,'${uid(3)}',now()+interval '1 day'),('${draft}','${org}','${meeting}',2,'${uid(3)}',now()+interval '1 day');
 insert into public.meeting_blocks(id,org_id,revision_id,sort_order,name,duration_seconds,team_id) values('${block}','${org}','${revision}',0,'Actividad pública',600,'${team}'),('${draftBlock}','${org}','${draft}',0,'Borrador secreto',100,'${team}');
@@ -57,6 +57,79 @@ afterAll(async () => {
   await db.close();
 });
 describe("SQL real y RLS con auth.uid simulado (no servicio Auth)", () => {
+  it("contacts: admins/planners global, leaders own team, no member/pending/other-org access", async () => {
+    await db.exec(
+      `insert into public.person_contacts(org_id,person_id,email,phone) values('${org}','${person}','demo@example.invalid','+54 11 5555 0100'),('${otherOrg}','${uid(802)}','other@example.invalid',null)`,
+    );
+    for (const n of [1, 3, 5])
+      expect(
+        (
+          await asUser(
+            n,
+            `select email from public.person_contacts where org_id='${org}'`,
+          )
+        ).rows,
+      ).toEqual([{ email: "demo@example.invalid" }]);
+    for (const n of [2, 4, 6, 7])
+      expect(
+        (
+          await asUser(
+            n,
+            `select * from public.person_contacts where org_id='${org}'`,
+          )
+        ).rows,
+      ).toEqual([]);
+    await expect(
+      asUser(null, "select * from public.person_contacts"),
+    ).rejects.toThrow(/permission denied/);
+    expect(
+      (
+        await asUser(
+          5,
+          `update public.person_contacts set phone=null where person_id='${person}' returning person_id`,
+        )
+      ).rows,
+    ).toEqual([]);
+    expect(
+      (
+        await asUser(
+          5,
+          `delete from public.person_contacts returning person_id`,
+        )
+      ).rows,
+    ).toEqual([]);
+    await expect(
+      asUser(
+        5,
+        `insert into public.person_contacts(org_id,person_id) values('${org}','${person}')`,
+      ),
+    ).rejects.toThrow();
+    // Moving a person out of the team immediately removes leader contact visibility.
+    await db.exec(
+      `delete from public.team_memberships where org_id='${org}' and person_id='${person}'`,
+    );
+    expect(
+      (await asUser(5, "select * from public.person_contacts")).rows,
+    ).toEqual([]);
+    await db.exec(
+      `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${team}','${person}')`,
+    );
+    expect(
+      (
+        await asUser(
+          3,
+          `update public.person_contacts set phone=null where person_id='${person}' returning person_id`,
+        )
+      ).rows,
+    ).toHaveLength(1);
+    await expect(
+      asUser(
+        1,
+        `update public.person_contacts set org_id='${otherOrg}' where person_id='${person}'`,
+      ),
+    ).rejects.toThrow();
+  });
+
   it("cada tabla pública tiene RLS activo", async () => {
     const r = await db.query<{ name: string }>(
       "select relname as name from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and not c.relrowsecurity",

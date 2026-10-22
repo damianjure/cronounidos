@@ -1,7 +1,8 @@
 "use client";
 import { appPath } from "@/lib/app-path";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import {
   DndContext,
@@ -16,8 +17,12 @@ import {
   SortableContext,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { Plus, Trash2, Copy } from "lucide-react";
+import { Plus, Trash2, Copy, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
+import { useReasonPrompt } from "@/components/ui/reason-dialog";
+import { unavailableOn } from "@/lib/availability/model";
+import { justifyUnavailable } from "@/app/(interno)/disponibilidad/actions";
 import {
   saveMeeting,
   duplicateMeeting,
@@ -45,7 +50,11 @@ import { EditorDetail } from "./editor-detail";
 import { BlockPicker } from "./block-picker";
 import { CatalogChoices as Choices } from "./catalog-choices";
 import { useUnsavedChanges } from "./use-unsaved-changes";
-import { blockPresentation, searchText } from "@/lib/editor/presentation";
+import {
+  blockPresentation,
+  editorHeadingSummary,
+  searchText,
+} from "@/lib/editor/presentation";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import { useDetailStack } from "@/components/ui/detail-sheet";
 import {
@@ -66,13 +75,18 @@ export function MeetingEditor({
   catalog,
   demo = false,
   initialBlock,
+  unavailability = [],
 }: {
   initial: EditorSnapshot;
   catalog: Catalog;
   demo?: boolean;
   initialBlock?: string;
+  // Marked days of people the session can assign (dates only, no notes).
+  unavailability?: { person_id: string; starts_on: string; ends_on: string }[];
 }) {
   const mobile = useMobileLayout();
+  const [confirmDialog, confirm] = useConfirm();
+  const [reasonDialog, askReason] = useReasonPrompt();
   const details = useDetailStack<AgendaFrame>();
   const editBefore = useRef<EditorSnapshot | null>(null);
   const [snapshot, setSnapshot] = useState(initial);
@@ -217,6 +231,7 @@ export function MeetingEditor({
     next: EditorSnapshot,
     before = snapshot,
     publish = false,
+    undo?: () => void,
   ): Promise<boolean> {
     if (pending.current) return false;
     const validated = snapshotSchema.safeParse(next);
@@ -228,6 +243,8 @@ export function MeetingEditor({
     setBusy(true);
     setError("");
     setMessage("");
+    // The save toast reflects the save in flight, never a previous success.
+    toast.loading("Guardando…", { id: "editor-save" });
     const result = await optimisticSave(
       before,
       next,
@@ -249,14 +266,21 @@ export function MeetingEditor({
     );
     if (result.ok) {
       setLastSaved(result.snapshot);
-      setMessage(
+      // Success is transient; errors stay inline next to the work.
+      toast.success(
         demo
           ? "Cambio simulado. No se guardaron datos reales."
           : publish
             ? "Cambios publicados."
             : "Borrador guardado. La agenda publicada no cambió.",
+        // One save toast at a time: a newer save replaces the previous one.
+        {
+          id: "editor-save",
+          action: undo ? { label: "Deshacer", onClick: undo } : undefined,
+        },
       );
     } else {
+      toast.dismiss("editor-save");
       setError(result.error);
     }
     pending.current = false;
@@ -280,7 +304,7 @@ export function MeetingEditor({
     );
     return persist({ ...base, blocks }, base);
   }
-  function requestMove(key: string, target: number) {
+  function requestMove(key: string, target: number, undoable = true) {
     if (pending.current) {
       queuedMoves.current.push({ key, target });
       setSnapshot((s) => ({ ...s, blocks: reorder(s.blocks, key, target) }));
@@ -289,10 +313,13 @@ export function MeetingEditor({
       );
       return;
     }
-    void persist({
-      ...snapshot,
-      blocks: reorder(snapshot.blocks, key, target),
-    });
+    const from = snapshot.blocks.findIndex((b) => b.clientKey === key);
+    void persist(
+      { ...snapshot, blocks: reorder(snapshot.blocks, key, target) },
+      snapshot,
+      false,
+      undoable ? () => latest.current.requestMove(key, from, false) : undefined,
+    );
   }
   async function move(key: string, offset: number) {
     const index = snapshot.blocks.findIndex((b) => b.clientKey === key);
@@ -334,130 +361,295 @@ export function MeetingEditor({
     requestMove(String(event.active.id), target);
   }
 
+  // Toast actions run after later renders: read the current handlers.
+  const latest = useRef({ requestMove });
+  useEffect(() => {
+    latest.current = { requestMove };
+  });
+  const unavailable = unavailableOn(unavailability, snapshot.metadata.date);
+  const headingSummary = editorHeadingSummary({
+    date: snapshot.metadata.date,
+    startLocalTime: snapshot.metadata.startLocalTime,
+    endLabel,
+    endDate,
+    totalMinutes,
+    published: Boolean(snapshot.publishedRevisionId),
+    busy,
+    dirty,
+  });
+  async function requestPublish() {
+    const current = snapshot;
+    if (
+      await confirm(
+        demo
+          ? {
+              title: "¿Simular publicación?",
+              description: "No se modifican datos reales.",
+              confirmLabel: "Simular publicación",
+              cancelLabel: "Seguir editando",
+            }
+          : {
+              title: "¿Publicar los cambios?",
+              description:
+                "Reemplazan la agenda que ven los lectores. Podés seguir editando un nuevo borrador después.",
+              confirmLabel: "Publicar cambios",
+              cancelLabel: "Seguir editando",
+            },
+      )
+    )
+      void persist(current, current, true);
+  }
+  const secondaryActions = (
+    <div className="secondary-content">
+      <a
+        className="button button-ghost"
+        href="#duplicar-reunion"
+        onClick={(event) => {
+          event.currentTarget.closest("details")?.removeAttribute("open");
+          const target = document.getElementById("duplicar-reunion");
+          if (target instanceof HTMLDetailsElement) target.open = true;
+        }}
+      >
+        Opciones para duplicar
+      </a>
+      {!demo && (
+        <form action={saveTemplate}>
+          <input type="hidden" name="meetingId" value={snapshot.meetingId} />
+          <input type="hidden" name="version" value={snapshot.version} />
+          <label className="field">
+            Nombre de la plantilla
+            <input
+              name="name"
+              defaultValue={snapshot.metadata.title}
+              minLength={2}
+              maxLength={120}
+              required
+            />
+          </label>
+          <Button disabled={busy || dirty} variant="outline">
+            Guardar como plantilla
+          </Button>
+        </form>
+      )}
+    </div>
+  );
+  const demoNotice = demo && (
+    <div className="notice editor-demo-notice">
+      <strong>Demostración con datos ficticios</strong>
+      <p>
+        No está conectada a Supabase. No se guardan ni publican datos reales.
+      </p>
+      <label>
+        <input
+          type="checkbox"
+          checked={failDemo}
+          onChange={(e) => setFailDemo(e.target.checked)}
+        />{" "}
+        Simular fallo al guardar para probar rollback
+      </label>
+    </div>
+  );
+  const metadataPanel = (
+    <details className="panel editor-metadata">
+      <summary>Datos de la reunión</summary>
+      <fieldset disabled={busy} className="field-grid">
+        <label className="field">
+          Título
+          <input
+            value={snapshot.metadata.title}
+            maxLength={200}
+            onChange={(e) =>
+              setSnapshot((s) => ({
+                ...s,
+                metadata: { ...s.metadata, title: e.target.value },
+              }))
+            }
+          />
+        </label>
+        <label className="field">
+          Fecha
+          <input
+            type="date"
+            value={snapshot.metadata.date}
+            onChange={(e) =>
+              setSnapshot((s) => ({
+                ...s,
+                metadata: { ...s.metadata, date: e.target.value },
+              }))
+            }
+          />
+        </label>
+        <label className="field">
+          Hora de inicio
+          <input
+            type="time"
+            value={snapshot.metadata.startLocalTime}
+            onChange={(e) =>
+              setSnapshot((s) => ({
+                ...s,
+                metadata: { ...s.metadata, startLocalTime: e.target.value },
+              }))
+            }
+          />
+        </label>
+        <label className="field">
+          Zona horaria
+          <input
+            value={snapshot.metadata.timezone}
+            onChange={(e) =>
+              setSnapshot((s) => ({
+                ...s,
+                metadata: { ...s.metadata, timezone: e.target.value },
+              }))
+            }
+          />
+        </label>
+        {[
+          ["meetingTypeId", "Tipo", catalog.meetingTypes],
+          ["seriesId", "Serie", catalog.series],
+        ].map(([key, label, items]) => (
+          <label className="field" key={key as string}>
+            {label as string}
+            <select
+              value={
+                snapshot.metadata[key as "meetingTypeId" | "seriesId"] ?? ""
+              }
+              onChange={(e) =>
+                setSnapshot((s) => ({
+                  ...s,
+                  metadata: {
+                    ...s.metadata,
+                    [key as string]: e.target.value || null,
+                  },
+                }))
+              }
+            >
+              <option value="">Sin seleccionar</option>
+              {(items as CatalogItem[]).map((i) => (
+                <option key={i.id} value={i.id}>
+                  {i.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+      </fieldset>
+    </details>
+  );
   return (
     <>
-      <div className="page-heading editor-heading">
-        <div>
-          <h1>{snapshot.metadata.title}</h1>
-          <p className="muted">
-            {snapshot.publishedRevisionId
-              ? "Editás un borrador separado de la agenda publicada."
-              : "La reunión todavía no está publicada."}{" "}
-            {dirty ? "Hay cambios sin guardar." : ""}
-          </p>
-        </div>
-        <div className="editor-toolbar">
-          <Button
-            disabled={busy}
-            variant="outline"
-            onClick={() => void persist(snapshot)}
-          >
-            Guardar borrador
-          </Button>
-          <Button
-            disabled={busy || !snapshot.blocks.length}
-            onClick={() => {
-              if (
-                window.confirm(
-                  demo
-                    ? "¿Simular publicación? No se modifican datos reales."
-                    : "¿Publicar estos cambios? Reemplazan la agenda visible a los lectores.",
-                )
-              )
-                void persist(snapshot, snapshot, true);
-            }}
-          >
-            {demo ? "Simular publicación" : "Publicar cambios"}
-          </Button>
-          <details className="editor-secondary">
-            <summary>Más acciones</summary>
-            <div className="secondary-content">
-              <a
-                className="button button-ghost"
-                href="#duplicar-reunion"
-                onClick={() => {
-                  const target = document.getElementById("duplicar-reunion");
-                  if (target instanceof HTMLDetailsElement) target.open = true;
-                }}
-              >
-                Opciones para duplicar
-              </a>
-              {!demo && (
-                <form action={saveTemplate}>
-                  <input
-                    type="hidden"
-                    name="meetingId"
-                    value={snapshot.meetingId}
-                  />
-                  <input
-                    type="hidden"
-                    name="version"
-                    value={snapshot.version}
-                  />
-                  <label className="field">
-                    Nombre de la plantilla
-                    <input
-                      name="name"
-                      defaultValue={snapshot.metadata.title}
-                      minLength={2}
-                      maxLength={120}
-                      required
-                    />
-                  </label>
-                  <Button disabled={busy || dirty} variant="outline">
-                    Guardar como plantilla
-                  </Button>
-                </form>
-              )}
+      {mobile ? (
+        <>
+          <div className="editor-mobile-heading">
+            <h1>{snapshot.metadata.title}</h1>
+            <p>{headingSummary.schedule}</p>
+            <div className="editor-mobile-state">
+              <span className="editor-status-chip">
+                {headingSummary.status}
+              </span>
+              <span className="muted">{headingSummary.publication}</span>
             </div>
-          </details>
-        </div>
-      </div>
+          </div>
+          {/* Fixed above the bottom navigation; first in DOM so focus order
+              follows the visual priority of the primary actions. */}
+          <section
+            className="editor-actionbar"
+            aria-label="Acciones del cronograma"
+          >
+            <details className="editor-secondary">
+              <summary aria-label="Más acciones">
+                <MoreHorizontal size={20} aria-hidden="true" />
+              </summary>
+              {secondaryActions}
+            </details>
+            <Button
+              disabled={busy}
+              variant="outline"
+              aria-label="Guardar borrador"
+              onClick={() => void persist(snapshot)}
+            >
+              Guardar
+            </Button>
+            <Button
+              disabled={busy || !snapshot.blocks.length}
+              aria-label={demo ? "Simular publicación" : "Publicar cambios"}
+              onClick={() => void requestPublish()}
+            >
+              {demo ? "Simular" : "Publicar"}
+            </Button>
+          </section>
+        </>
+      ) : (
+        <>
+          <div className="page-heading editor-heading">
+            <div>
+              <h1>{snapshot.metadata.title}</h1>
+              <p className="muted">
+                {headingSummary.publication}{" "}
+                {dirty ? "Hay cambios sin guardar." : ""}
+              </p>
+            </div>
+            <div className="editor-toolbar">
+              <Button
+                disabled={busy}
+                variant="outline"
+                onClick={() => void persist(snapshot)}
+              >
+                Guardar borrador
+              </Button>
+              <Button
+                disabled={busy || !snapshot.blocks.length}
+                onClick={() => void requestPublish()}
+              >
+                {demo ? "Simular publicación" : "Publicar cambios"}
+              </Button>
+              <details className="editor-secondary">
+                <summary>Más acciones</summary>
+                {secondaryActions}
+              </details>
+            </div>
+          </div>
+          <div className="editor-summary" aria-label="Resumen del cronograma">
+            <span>
+              <small>Fecha</small>
+              <strong>
+                {snapshot.metadata.date.split("-").reverse().join("/")}
+              </strong>
+            </span>
+            <span>
+              <small>Inicio</small>
+              <strong>{snapshot.metadata.startLocalTime}</strong>
+            </span>
+            <span>
+              <small>Duración</small>
+              <strong>
+                {new Intl.NumberFormat("es-AR", {
+                  maximumFractionDigits: 2,
+                }).format(totalMinutes)}{" "}
+                min
+              </strong>
+            </span>
+            <span>
+              <small>Fin planificado</small>
+              <strong>
+                {endLabel}
+                {endDate && endDate !== snapshot.metadata.date
+                  ? ` (${endDate})`
+                  : ""}
+              </strong>
+            </span>
+            <span>
+              <small>Estado de edición</small>
+              <strong>{headingSummary.status}</strong>
+            </span>
+          </div>
+        </>
+      )}
       {mobile && initialBlock && (
         <Button variant="outline" onClick={() => openEdit(selected)}>
           Editar actividad seleccionada
         </Button>
       )}
-      <div className="editor-summary" aria-label="Resumen del cronograma">
-        <span>
-          <small>Fecha</small>
-          <strong>
-            {snapshot.metadata.date.split("-").reverse().join("/")}
-          </strong>
-        </span>
-        <span>
-          <small>Inicio</small>
-          <strong>{snapshot.metadata.startLocalTime}</strong>
-        </span>
-        <span>
-          <small>Duración</small>
-          <strong>
-            {new Intl.NumberFormat("es-AR", {
-              maximumFractionDigits: 2,
-            }).format(totalMinutes)}{" "}
-            min
-          </strong>
-        </span>
-        <span>
-          <small>Fin planificado</small>
-          <strong>
-            {endLabel}
-            {endDate && endDate !== snapshot.metadata.date
-              ? ` (${endDate})`
-              : ""}
-          </strong>
-        </span>
-        <span>
-          <small>Estado de edición</small>
-          <strong>
-            {busy
-              ? "Guardando…"
-              : dirty
-                ? "Cambios sin guardar"
-                : "Sin cambios pendientes"}
-          </strong>
-        </span>
-      </div>
       {pickerOpen && (
         <BlockPicker
           types={catalog.blockTypes}
@@ -482,27 +674,11 @@ export function MeetingEditor({
               returnToBlock.current = null;
               editStack.push(block.clientKey);
             }
-            setMessage("Bloque agregado al borrador. Guardá para conservarlo.");
+            toast("Bloque agregado al borrador. Guardá para conservarlo.");
           }}
         />
       )}
-      {demo && (
-        <div className="notice">
-          <strong>Demostración con datos ficticios</strong>
-          <p>
-            No está conectada a Supabase. No se guardan ni publican datos
-            reales.
-          </p>
-          <label>
-            <input
-              type="checkbox"
-              checked={failDemo}
-              onChange={(e) => setFailDemo(e.target.checked)}
-            />{" "}
-            Simular fallo al guardar para probar rollback
-          </label>
-        </div>
-      )}
+      {!mobile && demoNotice}
       {error && (
         <p className="notice error" role="alert">
           {error}
@@ -513,91 +689,7 @@ export function MeetingEditor({
           {message}
         </p>
       )}
-      <details className="panel editor-metadata">
-        <summary>Datos de la reunión</summary>
-        <fieldset disabled={busy} className="field-grid">
-          <label className="field">
-            Título
-            <input
-              value={snapshot.metadata.title}
-              maxLength={200}
-              onChange={(e) =>
-                setSnapshot((s) => ({
-                  ...s,
-                  metadata: { ...s.metadata, title: e.target.value },
-                }))
-              }
-            />
-          </label>
-          <label className="field">
-            Fecha
-            <input
-              type="date"
-              value={snapshot.metadata.date}
-              onChange={(e) =>
-                setSnapshot((s) => ({
-                  ...s,
-                  metadata: { ...s.metadata, date: e.target.value },
-                }))
-              }
-            />
-          </label>
-          <label className="field">
-            Hora de inicio
-            <input
-              type="time"
-              value={snapshot.metadata.startLocalTime}
-              onChange={(e) =>
-                setSnapshot((s) => ({
-                  ...s,
-                  metadata: { ...s.metadata, startLocalTime: e.target.value },
-                }))
-              }
-            />
-          </label>
-          <label className="field">
-            Zona horaria
-            <input
-              value={snapshot.metadata.timezone}
-              onChange={(e) =>
-                setSnapshot((s) => ({
-                  ...s,
-                  metadata: { ...s.metadata, timezone: e.target.value },
-                }))
-              }
-            />
-          </label>
-          {[
-            ["meetingTypeId", "Tipo", catalog.meetingTypes],
-            ["seriesId", "Serie", catalog.series],
-          ].map(([key, label, items]) => (
-            <label className="field" key={key as string}>
-              {label as string}
-              <select
-                value={
-                  snapshot.metadata[key as "meetingTypeId" | "seriesId"] ?? ""
-                }
-                onChange={(e) =>
-                  setSnapshot((s) => ({
-                    ...s,
-                    metadata: {
-                      ...s.metadata,
-                      [key as string]: e.target.value || null,
-                    },
-                  }))
-                }
-              >
-                <option value="">Sin seleccionar</option>
-                {(items as CatalogItem[]).map((i) => (
-                  <option key={i.id} value={i.id}>
-                    {i.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ))}
-        </fieldset>
-      </details>
+      {!mobile && metadataPanel}
       <div className="editor-layout">
         <section className="panel timeline-panel">
           <div className="section-title">
@@ -807,22 +899,44 @@ export function MeetingEditor({
                       aria-label={`Eliminar ${active.name}`}
                       disabled={busy}
                       onClick={() => {
-                        if (
-                          !window.confirm(
-                            `¿Eliminar ${active.name} del borrador?`,
-                          )
-                        )
-                          return;
+                        const index = snapshot.blocks.findIndex(
+                          (b) => b.clientKey === selected,
+                        );
+                        const removed = snapshot.blocks[index];
+                        if (!removed) return;
                         setSnapshot((s) => ({
                           ...s,
                           blocks: s.blocks.filter(
-                            (b) => b.clientKey !== selected,
+                            (b) => b.clientKey !== removed.clientKey,
                           ),
                         }));
                         setSelected(
-                          snapshot.blocks.find((b) => b.clientKey !== selected)
-                            ?.clientKey ?? "",
+                          snapshot.blocks.find(
+                            (b) => b.clientKey !== removed.clientKey,
+                          )?.clientKey ?? "",
                         );
+                        toast(`${removed.name} se quitó del borrador.`, {
+                          action: {
+                            label: "Deshacer",
+                            onClick: () => {
+                              setSnapshot((s) =>
+                                s.blocks.some(
+                                  (b) => b.clientKey === removed.clientKey,
+                                )
+                                  ? s
+                                  : {
+                                      ...s,
+                                      blocks: [
+                                        ...s.blocks.slice(0, index),
+                                        removed,
+                                        ...s.blocks.slice(index),
+                                      ],
+                                    },
+                              );
+                              setSelected(removed.clientKey);
+                            },
+                          },
+                        });
                       }}
                     >
                       <Trash2 size={18} />
@@ -911,6 +1025,20 @@ export function MeetingEditor({
                       onChange={(e) => edit({ notes: e.target.value })}
                     />
                   </label>
+                  <label className="field">
+                    Indicación para en vivo
+                    <input
+                      maxLength={140}
+                      aria-describedby="live-note-help"
+                      placeholder="Ej.: entrar por el costado del escenario"
+                      value={active.liveNote}
+                      onChange={(e) => edit({ liveNote: e.target.value })}
+                    />
+                  </label>
+                  <p id="live-note-help" className="muted">
+                    La ve quien opera el modo en vivo cuando esta actividad es
+                    la que sigue. Máximo 140 caracteres.
+                  </p>
                 </fieldset>
                 <details className="editor-choices" data-detail-section="team">
                   <summary>Responsables ({active.responsibles.length})</summary>
@@ -1009,7 +1137,9 @@ export function MeetingEditor({
                           )
                           .map((p) => (
                             <option key={p.id} value={p.id}>
-                              {p.name}
+                              {unavailable.has(p.id)
+                                ? `${p.name} · no disponible ese día`
+                                : p.name}
                             </option>
                           ))}
                       </select>
@@ -1018,7 +1148,29 @@ export function MeetingEditor({
                   <Button
                     variant="outline"
                     disabled={busy || !person}
-                    onClick={() => {
+                    onClick={async () => {
+                      if (unavailable.has(person)) {
+                        const name =
+                          catalog.people.find((p) => p.id === person)?.name ??
+                          "Esta persona";
+                        const reason = await askReason({
+                          title: `${name} marcó que no está disponible ese día`,
+                          description:
+                            "Podés agregarla igual: el motivo queda registrado para planificación.",
+                          confirmLabel: "Agregar con motivo",
+                          cancelLabel: "Elegir a otra persona",
+                        });
+                        if (!reason) return;
+                        const justified = await justifyUnavailable(
+                          snapshot.meetingId,
+                          person,
+                          reason,
+                        );
+                        if (!justified.ok) {
+                          setError(justified.message);
+                          return;
+                        }
+                      }
                       edit({
                         responsibles: [
                           ...active.responsibles,
@@ -1049,6 +1201,32 @@ export function MeetingEditor({
                   disabled={busy}
                   onChange={(songIds) => edit({ songIds })}
                 />
+                {active.songIds.length > 0 && (
+                  <fieldset className="editor-fields song-keys" disabled={busy}>
+                    <legend>Tono de cada canción (opcional)</legend>
+                    {active.songIds.map((songId) => {
+                      const song = catalog.songs.find((s) => s.id === songId);
+                      return (
+                        <label className="field" key={songId}>
+                          {`Tono de ${song?.name ?? "la canción"}`}
+                          <input
+                            maxLength={12}
+                            placeholder="Re, Sol#m…"
+                            value={active.songKeys?.[songId] ?? ""}
+                            onChange={(e) =>
+                              edit({
+                                songKeys: {
+                                  ...active.songKeys,
+                                  [songId]: e.target.value,
+                                },
+                              })
+                            }
+                          />
+                        </label>
+                      );
+                    })}
+                  </fieldset>
+                )}
                 <Choices
                   key={`${active.clientKey}-announcements`}
                   label="Anuncios"
@@ -1303,11 +1481,16 @@ export function MeetingEditor({
                           type="button"
                           variant="outline"
                           disabled={busy}
-                          onClick={() => {
+                          onClick={async () => {
                             if (
-                              !window.confirm(
-                                "¿Aplicar la definición actual solo a esta actividad? Los valores incompatibles se quitarán del borrador. La agenda publicada no cambia hasta publicar.",
-                              )
+                              !(await confirm({
+                                title:
+                                  "¿Aplicar la definición actual a esta actividad?",
+                                description:
+                                  "Los valores incompatibles se quitarán del borrador. La agenda publicada no cambia hasta publicar.",
+                                confirmLabel: "Aplicar definición",
+                                cancelLabel: "Mantener la actual",
+                              }))
                             )
                               return;
                             const compatible = Object.fromEntries(
@@ -1358,6 +1541,8 @@ export function MeetingEditor({
           }}
         />
       </div>
+      {mobile && demoNotice}
+      {mobile && metadataPanel}
       <details className="panel duplicate-panel" id="duplicar-reunion">
         <summary>Duplicar reunión</summary>
         <p className="muted">
@@ -1427,6 +1612,8 @@ export function MeetingEditor({
           Ver agenda pública publicada
         </Link>
       )}
+      {confirmDialog}
+      {reasonDialog}
     </>
   );
 }

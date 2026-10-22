@@ -15,6 +15,7 @@ export function useDetailStack<T>(
   }, [onClosed]);
   const guard = useRef(beforeBack);
   const afterClose = useRef<(() => void) | undefined>(undefined);
+  const travelling = useRef(false);
   useEffect(() => {
     guard.current = beforeBack;
   }, [beforeBack]);
@@ -23,14 +24,17 @@ export function useDetailStack<T>(
   const depthRef = useRef(0);
   const [depth, setDepth] = useState(0);
   const [current, setCurrent] = useState<T | null>(null);
+  const [root, setRoot] = useState<T | null>(null);
   useEffect(() => {
     const pop = () => {
+      travelling.current = false;
       const marker = window.history.state?.cronoDetail;
       const next =
         marker?.owner === owner
           ? Math.min(marker.depth, frames.current.length)
           : 0;
       if (next < depthRef.current && guard.current && !guard.current()) {
+        travelling.current = true;
         history.go(depthRef.current - next);
         afterClose.current = undefined;
         return;
@@ -39,6 +43,7 @@ export function useDetailStack<T>(
       depthRef.current = next;
       setDepth(next);
       setCurrent(next ? frames.current[next - 1] : null);
+      setRoot(next ? frames.current[0] : null);
       if (
         !next &&
         previousDepth > 0 &&
@@ -53,6 +58,7 @@ export function useDetailStack<T>(
     return () => window.removeEventListener("popstate", pop);
   }, [owner]);
   function push(frame: T) {
+    if (travelling.current) return;
     const next = depthRef.current + 1;
     frames.current = [...frames.current.slice(0, depthRef.current), frame];
     history.pushState(
@@ -63,69 +69,105 @@ export function useDetailStack<T>(
     depthRef.current = next;
     setDepth(next);
     setCurrent(frame);
+    if (next === 1) setRoot(frame);
   }
   return {
     current,
+    root,
     depth,
     push,
+    openRoot: (frame: T) => {
+      if (travelling.current) return;
+      if (depthRef.current) {
+        const nextTrigger =
+          document.activeElement instanceof HTMLElement
+            ? document.activeElement
+            : null;
+        afterClose.current = () => {
+          nextTrigger?.focus({ preventScroll: true });
+          push(frame); // Starting at zero truncates obsolete Forward entries.
+        };
+        travelling.current = true;
+        history.go(-depthRef.current);
+      } else push(frame);
+    },
     back: () => {
-      if (depthRef.current) history.back();
+      if (depthRef.current && !travelling.current) {
+        travelling.current = true;
+        history.back();
+      }
     },
     close: (after?: () => void) => {
+      if (travelling.current) return;
       afterClose.current = after;
-      if (depthRef.current) history.go(-depthRef.current);
+      if (depthRef.current) {
+        travelling.current = true;
+        history.go(-depthRef.current);
+      }
     },
   };
 }
 export function DetailSheet({
   title,
+  frameKey = title,
+  side = false,
   onBack,
   onClose,
   children,
 }: {
   title: string;
+  frameKey?: string;
+  side?: boolean;
   onBack?: () => void;
   onClose: () => void;
   children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  const trigger = useRef<HTMLElement | null>(null);
   const heading = useId();
   const scroll = useRef<HTMLDivElement>(null);
   const positions = useRef(new Map<string, number>());
+  const focused = useRef(new Map<string, number>());
+  const focusable =
+    "button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled])";
   useEffect(() => {
-    const element = dialog.current!;
-    const trigger =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
+    const element = side ? panel.current! : dialog.current!;
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && !element.contains(active))
+      trigger.current = active;
     const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    element.showModal();
+    if (!side) {
+      document.body.style.overflow = "hidden";
+      dialog.current!.showModal();
+    }
     return () => {
-      element.close();
-      document.body.style.overflow = overflow;
-      if (trigger?.isConnected) trigger.focus();
+      if (!side) {
+        (element as HTMLDialogElement).close();
+        document.body.style.overflow = overflow;
+      }
+      if (trigger.current?.isConnected) trigger.current.focus();
     };
-  }, []);
+  }, [side]);
   useEffect(() => {
     const element = scroll.current!;
+    const surface = side ? panel.current! : dialog.current!;
+    element.scrollTop = positions.current.get(frameKey) ?? 0;
+    const index = focused.current.get(frameKey);
+    const target =
+      index === undefined
+        ? undefined
+        : element.querySelectorAll<HTMLElement>(focusable)[index];
+    (target ?? surface.querySelector<HTMLButtonElement>("button"))?.focus({
+      preventScroll: true,
+    });
     const savedPositions = positions.current;
-    element.scrollTop = savedPositions.get(title) ?? 0;
-    dialog.current?.querySelector<HTMLButtonElement>("button")?.focus();
     return () => {
-      savedPositions.set(title, element.scrollTop);
+      savedPositions.set(frameKey, element.scrollTop);
     };
-  }, [title]);
-  return (
-    <dialog
-      ref={dialog}
-      className="detail-sheet"
-      aria-labelledby={heading}
-      onCancel={(event) => {
-        event.preventDefault();
-        (onBack ?? onClose)();
-      }}
-    >
+  }, [frameKey, side]);
+  const content = (
+    <>
       <header className="detail-sheet-header">
         {onBack && (
           <button
@@ -147,9 +189,47 @@ export function DetailSheet({
           <X size={20} />
         </button>
       </header>
-      <div className="detail-sheet-body" ref={scroll}>
+      <div
+        className="detail-sheet-body"
+        ref={scroll}
+        onFocusCapture={(event) => {
+          const index = Array.from(
+            event.currentTarget.querySelectorAll(focusable),
+          ).indexOf(event.target);
+          if (index >= 0) focused.current.set(frameKey, index);
+        }}
+      >
         {children}
       </div>
+    </>
+  );
+  return side ? (
+    <aside
+      ref={panel}
+      className="detail-sheet detail-sheet-side"
+      role="region"
+      aria-labelledby={heading}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          (onBack ?? onClose)();
+        }
+      }}
+    >
+      {content}
+    </aside>
+  ) : (
+    <dialog
+      ref={dialog}
+      className="detail-sheet"
+      aria-labelledby={heading}
+      onCancel={(event) => {
+        event.preventDefault();
+        (onBack ?? onClose)();
+      }}
+    >
+      {content}
     </dialog>
   );
 }

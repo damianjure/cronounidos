@@ -1,0 +1,129 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import type { SupabaseClient } from "@supabase/supabase-js";
+const { adminClient, invite } = vi.hoisted(() => ({
+  adminClient: vi.fn(),
+  invite: vi.fn(),
+}));
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/supabase/admin", () => ({ adminClient }));
+import { sendDirectoryInvitation } from "@/lib/directory-invitation";
+const requestId = "90000000-0000-4000-8000-000000000001";
+const org = "90000000-0000-4000-8000-000000000002";
+const person = "90000000-0000-4000-8000-000000000003";
+const attempt = "90000000-0000-4000-8000-000000000004";
+function fixture(status = "draft", user_id: string | null = null) {
+  const rpc = vi.fn(),
+    personResult = {
+      data: { first_name: "Ana", last_name: "Demo" },
+      error: null,
+    };
+  const from = vi.fn((table: string) => {
+    const result =
+      table === "people"
+        ? personResult
+        : {
+            data: {
+              status,
+              user_id,
+              person_id: person,
+              email: "demo@example.invalid",
+            },
+            error: null,
+          };
+    const chain = {
+      select: () => chain,
+      eq: () => chain,
+      single: async () => result,
+      maybeSingle: async () => result,
+    };
+    return chain;
+  });
+  return {
+    client: { from, rpc } as unknown as SupabaseClient,
+    rpc,
+    personResult,
+  };
+}
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.stubEnv("APP_URL", "http://127.0.0.1:3101");
+  adminClient.mockReturnValue({
+    auth: { admin: { inviteUserByEmail: invite } },
+  });
+});
+it("pending or unknown-review never resends and known identity recovers membership only", async () => {
+  for (const status of ["pending", "needs_review"]) {
+    const f = fixture(status);
+    await sendDirectoryInvitation(f.client, org, requestId);
+    expect(invite).not.toHaveBeenCalled();
+  }
+  const f = fixture("needs_review", person);
+  f.rpc.mockResolvedValue({ error: null });
+  expect((await sendDirectoryInvitation(f.client, org, requestId)).ok).toBe(
+    true,
+  );
+  expect(f.rpc).toHaveBeenCalledWith("resume_directory_membership", {
+    p_org: org,
+    p_request: requestId,
+  });
+  expect(invite).not.toHaveBeenCalled();
+});
+it("claims exactly once and preserves known user after membership failure", async () => {
+  const f = fixture();
+  f.rpc.mockImplementation(async (name: string) =>
+    name === "claim_directory_invitation"
+      ? {
+          data: {
+            ready: true,
+            status: "sending",
+            attemptId: attempt,
+            email: "demo@example.invalid",
+            personId: person,
+          },
+          error: null,
+        }
+      : name === "register_invited_member"
+        ? { error: true }
+        : { data: true, error: null },
+  );
+  invite.mockResolvedValue({ data: { user: { id: person } }, error: null });
+  const result = await sendDirectoryInvitation(f.client, org, requestId);
+  expect(result.ok).not.toBe(true);
+  expect(invite).toHaveBeenCalledTimes(1);
+  expect(f.rpc).toHaveBeenCalledWith("finish_directory_invitation", {
+    p_org: org,
+    p_request: requestId,
+    p_attempt: attempt,
+    p_user: person,
+    p_registered: false,
+  });
+});
+it("unavailable person never claims; timeout is recorded uncertain without retry", async () => {
+  const f = fixture();
+  f.personResult.error = {} as never;
+  await sendDirectoryInvitation(f.client, org, requestId);
+  expect(f.rpc).not.toHaveBeenCalled();
+  expect(invite).not.toHaveBeenCalled();
+  const g = fixture();
+  g.rpc.mockImplementation(async (name: string) =>
+    name === "claim_directory_invitation"
+      ? {
+          data: {
+            ready: true,
+            status: "sending",
+            attemptId: attempt,
+            email: "demo@example.invalid",
+            personId: person,
+          },
+          error: null,
+        }
+      : { data: true, error: null },
+  );
+  invite.mockRejectedValue(new Error("transport"));
+  await sendDirectoryInvitation(g.client, org, requestId);
+  expect(invite).toHaveBeenCalledTimes(1);
+  expect(g.rpc).toHaveBeenCalledWith(
+    "finish_directory_invitation",
+    expect.objectContaining({ p_user: null, p_registered: false }),
+  );
+});

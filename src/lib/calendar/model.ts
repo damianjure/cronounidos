@@ -1,6 +1,7 @@
 import { z } from "zod";
 export const calendarMeeting = z.object({
   id: z.uuid(), title: z.string(), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  startLocalTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
   draft: z.boolean(), hasDraftChanges: z.boolean(), typeName: z.string().nullable(),
   typeColor: z.string().regex(/^#[a-fA-F0-9]{6}$/),
   total: z.number().int().nonnegative(), confirmed: z.number().int().nonnegative(),

@@ -22,3 +22,46 @@ Cierre de reunión, generación idempotente de feedback a +10 min, avisos in-app
 
 ## Definition of Done
 Lint + typecheck + tests + build; migraciones versionadas y pruebas RLS; pruebas funcionales con demo; sin secretos o datos reales en código. Documentar cualquier decisión nueva antes de cambiar el alcance.
+
+## Mantenimiento de UX — 20/10/2026
+
+Reparación autorizada de seis hallazgos de auditoría: recuperación de errores/foco, directorio persistente y tema/hover. No es un sprint adicional ni reabre funciones cerradas; la aceptación física/piloto del Sprint 5 sigue pendiente. [Cierre y pruebas](UX-HARDENING-2026-10-20.md).
+
+## Seguimiento autorizado — directorio y accesos, 20/10/2026
+
+- Contactos opcionales privados: implementados, probados y desplegados con autorización: Supabase compartido + Preview `dpl_6RkSCAnEjvFijS5rDrC9nctU58gc`. Aplicación Production sin promoción. No modifica el cierre histórico de sprints.
+- Siguiente unidad: mejorar recuperación de formularios y claridad del flujo de invitaciones/accesos; aún pendiente, sin afirmar entrega de correos a partir de membresías pendientes.
+- Detalle y evidencia: `CONTACTOS-DIRECTORIO.md` y `STATUS.md`.
+
+
+## Próxima unidad — alta unificada, 21/10/2026
+
+Auditoría enfocada completada; no cambia cierres históricos. Antes de nuevas opciones de acceso: separar Editor de contactos, modelar funciones habituales múltiples por persona/equipo, implementar alta transaccional y recuperación de invitaciones. Después: layout de acciones/calendario, fechas locales y optimización solo medida. Todas son tareas pendientes, no cambios ya entregados. [Informe y tareas](UX-SKILLS-REVIEW-2026-10-21.md).
+
+
+## Estudio UX/UI integral — 21/10/2026
+
+[Wireframes y revisión integral](UX-WIREFRAMES-INTEGRALES-2026-10-21.md): 27 pantallas/tareas con antes/después desktop/móvil. Propuesta pendiente de revisión, no modifica requisitos aprobados ni declara implementados Alta unificada, Editor o funciones múltiples. Se conservan marca, permisos, publicación y privacidad. Sprints históricos sin cambios; no hay despliegue en esta pasada.
+
+
+## Evolución aprobada — checkpoint local 21/10/2026
+
+Dirección de alta unificada aprobada. T1 Editor/contactos separado y T2 funciones habituales normalizadas implementados **solo localmente**; [contrato Editor](EDITOR-CONTACTOS-2026-10-21.md), [funciones y pruebas](FUNCIONES-EQUIPO-2026-10-21.md). Editor puede elegir responsables existentes dentro del cronograma, no administrar directorio/contactos/cuentas/permisos; los grants anteriores no se revocan al aprobar otro preset. Planificador conserva contactos vía `manage_contacts`; responsable mantiene lectura de su equipo.
+
+Alta unificada, selector múltiple, invitación recuperable y resto de mejoras visuales aún pendientes; no hay nueva UI de funciones ni cambio de tokens. Ver `STATUS.md` para el cierre local 385 tests/41 suites y 127 E2E aplicables. Tres migraciones locales, ninguna compartida/remota; Production intacta y aceptación física PWA/piloto pendiente.
+
+## Seguimiento UX post-MVP — 21/10/2026
+T1–T8 del informe UX completados y verificados en Preview, con seis migraciones compartidas autorizadas. No es una promoción automática a Production ni reemplaza aceptación física. [Cierre](CIERRE-UX-2026-10-21.md).
+
+## Olas de mejora 1–3 — 22/10/2026
+Implementadas, activadas en el Supabase compartido y en Preview (sin Production). Detalle en `STATUS.md` y en los logbooks `odd/tasks/ola-1-ux.md`, `odd/tasks/ola-2-avisos-disponibilidad.md` y `odd/tasks/ola-3.md`.
+
+## Modo en vivo v2 y puntualidad — 22/10/2026
+Implementado, activado en el Supabase compartido y en Preview; pendiente de pruebas del propietario y de merge a `main`. [Guía](MODO-EN-VIVO-V2.md).
+
+## Pendientes posteriores
+- Llevar `codex/ui-audit-second-pass` y `codex/live-mode-v2` a `main` y a Production (incluye Next.js 16.4.2).
+- Tablero de puntualidad entre reuniones.
+- Actualizaciones mayores por separado: TypeScript 7, ESLint 10, temporal-polyfill 1.0.
+- Notificaciones push para mensajes en vivo (hoy solo con la app abierta).
+- Aceptación física de la PWA en Android e iPhone.

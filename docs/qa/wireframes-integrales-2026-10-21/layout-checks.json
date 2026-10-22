@@ -1,0 +1,1418 @@
+{
+  "scope": "Wireframe ficticio; no E2E de aplicación",
+  "checks": [
+    {
+      "device": "desktop",
+      "screen": "alta",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "alta",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "alta",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "personas",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "personas",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "personas",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "equipos",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "equipos",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "equipos",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "accesos",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "accesos",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "accesos",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "inicio",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "inicio",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "inicio",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "listado",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "listado",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "listado",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "consulta",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "consulta",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "consulta",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "editor",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "editor",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "editor",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "nueva",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "nueva",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "nueva",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "calendario",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "calendario",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "calendario",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "cobertura",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "cobertura",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "cobertura",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "puestos",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "puestos",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "puestos",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "confirmaciones",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "confirmaciones",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "confirmaciones",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "vivo",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "vivo",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "vivo",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "canciones",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "canciones",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "canciones",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "recursos",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "recursos",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "recursos",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "anuncios",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "anuncios",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "anuncios",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "plantillas",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "plantillas",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "plantillas",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "feedback",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "feedback",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "feedback",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "feedbackadmin",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "feedbackadmin",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "feedbackadmin",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "configuracion",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "configuracion",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "configuracion",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "mas",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "mas",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "mas",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "ingreso",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "ingreso",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "ingreso",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "registro",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "registro",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "registro",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "pendiente",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "pendiente",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "pendiente",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "recuperar",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "recuperar",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "recuperar",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "publica",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "publica",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "desktop",
+      "screen": "publica",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "alta",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "alta",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "alta",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "personas",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "personas",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "personas",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "equipos",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "equipos",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "equipos",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "accesos",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "accesos",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "accesos",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "inicio",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "inicio",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "inicio",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "listado",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "listado",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "listado",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "consulta",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "consulta",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "consulta",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "editor",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "editor",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "editor",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "nueva",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "nueva",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "nueva",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "calendario",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "calendario",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "calendario",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "cobertura",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "cobertura",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "cobertura",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "puestos",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "puestos",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "puestos",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "confirmaciones",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "confirmaciones",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "confirmaciones",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "vivo",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "vivo",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "vivo",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "canciones",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "canciones",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "canciones",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "recursos",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "recursos",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "recursos",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "anuncios",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "anuncios",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "anuncios",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "plantillas",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "plantillas",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "plantillas",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "feedback",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "feedback",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "feedback",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "feedbackadmin",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "feedbackadmin",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "feedbackadmin",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "configuracion",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "configuracion",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "configuracion",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "mas",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "mas",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "mas",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "ingreso",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "ingreso",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "ingreso",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "registro",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "registro",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "registro",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "pendiente",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "pendiente",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "pendiente",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "recuperar",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "recuperar",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "recuperar",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "publica",
+      "state": "normal",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "publica",
+      "state": "empty",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    },
+    {
+      "device": "mobile",
+      "screen": "publica",
+      "state": "error",
+      "outside": [],
+      "overflow": false,
+      "panels": 2
+    }
+  ],
+  "narrow320": [
+    {
+      "screen": "alta",
+      "overflow": false
+    },
+    {
+      "screen": "personas",
+      "overflow": false
+    },
+    {
+      "screen": "equipos",
+      "overflow": false
+    },
+    {
+      "screen": "accesos",
+      "overflow": false
+    },
+    {
+      "screen": "inicio",
+      "overflow": false
+    },
+    {
+      "screen": "listado",
+      "overflow": false
+    },
+    {
+      "screen": "consulta",
+      "overflow": false
+    },
+    {
+      "screen": "editor",
+      "overflow": false
+    },
+    {
+      "screen": "nueva",
+      "overflow": false
+    },
+    {
+      "screen": "calendario",
+      "overflow": false
+    },
+    {
+      "screen": "cobertura",
+      "overflow": false
+    },
+    {
+      "screen": "puestos",
+      "overflow": false
+    },
+    {
+      "screen": "confirmaciones",
+      "overflow": false
+    },
+    {
+      "screen": "vivo",
+      "overflow": false
+    },
+    {
+      "screen": "canciones",
+      "overflow": false
+    },
+    {
+      "screen": "recursos",
+      "overflow": false
+    },
+    {
+      "screen": "anuncios",
+      "overflow": false
+    },
+    {
+      "screen": "plantillas",
+      "overflow": false
+    },
+    {
+      "screen": "feedback",
+      "overflow": false
+    },
+    {
+      "screen": "feedbackadmin",
+      "overflow": false
+    },
+    {
+      "screen": "configuracion",
+      "overflow": false
+    },
+    {
+      "screen": "mas",
+      "overflow": false
+    },
+    {
+      "screen": "ingreso",
+      "overflow": false
+    },
+    {
+      "screen": "registro",
+      "overflow": false
+    },
+    {
+      "screen": "pendiente",
+      "overflow": false
+    },
+    {
+      "screen": "recuperar",
+      "overflow": false
+    },
+    {
+      "screen": "publica",
+      "overflow": false
+    }
+  ],
+  "interactions": {
+    "rolePreservesFields": true,
+    "detailMessage30min": true,
+    "teamBackAndClose": true,
+    "existingInstallGuide": true
+  },
+  "consoleErrors": []
+}

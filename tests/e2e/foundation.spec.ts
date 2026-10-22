@@ -47,6 +47,10 @@ test("vista Mobile de previsualización solo desktop", async ({
   isMobile,
 }) => {
   await page.goto("/");
+  await expect(
+    page.getByRole("banner").getByRole("button", { name: /Vista/ }),
+  ).toHaveCount(0);
+  await page.goto("/configuracion");
   const switcher = page.getByRole("button", { name: "Vista Desktop" });
   if (isMobile) {
     await expect(switcher).toHaveCount(0);
@@ -60,6 +64,11 @@ test("vista Mobile de previsualización solo desktop", async ({
   await expect(
     page.getByRole("navigation", { name: "Navegación móvil" }),
   ).toBeVisible();
+  await page.reload();
+  await expect(page.locator(".shell")).toHaveAttribute(
+    "data-preview",
+    "mobile",
+  );
   await page.getByRole("button", { name: "Vista Mobile" }).click();
   await expect(
     page.getByRole("navigation", { name: "Navegación principal" }),
@@ -81,7 +90,7 @@ test("tablet táctil no ofrece selector desktop", async ({ page }) => {
     };
   });
   await page.setViewportSize({ width: 1024, height: 768 });
-  await page.goto("/");
+  await page.goto("/configuracion");
   await expect(page.getByRole("button", { name: /Vista/ })).toHaveCount(0);
 });
 test("manifiesto, íconos, service worker y offline sin datos privados", async ({

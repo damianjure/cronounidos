@@ -1,0 +1,235 @@
+"use client";
+import Link from "next/link";
+import { useMobileLayout } from "@/components/use-mobile-layout";
+import { useMemo, useState } from "react";
+import {
+  monthRange,
+  summary,
+  type CalendarMeeting,
+} from "@/lib/calendar/model";
+// Theme-aware tokens from globals.css; the label always accompanies the color.
+const coverageColors = {
+  gray: "var(--status-gray)",
+  red: "var(--status-red)",
+  yellow: "var(--status-yellow)",
+  green: "var(--status-green)",
+};
+const legend: { color: keyof typeof coverageColors; label: string }[] = [
+  { color: "gray", label: "Sin puestos" },
+  { color: "red", label: "Menos de 60%" },
+  { color: "yellow", label: "60–89% o falta un crítico" },
+  { color: "green", label: "90% o más y críticos confirmados" },
+];
+// Always visible: the circle's colors are explained in words, never by color alone.
+export function CalendarLegend() {
+  return (
+    <div className="calendar-legend">
+      <p className="muted">
+        Mitad izquierda: cobertura · mitad derecha: tipo de reunión
+      </p>
+      <ul aria-label="Cómo leer los indicadores">
+        {legend.map(({ color, label }) => (
+          <li key={color}>
+            <span
+              aria-hidden="true"
+              className="calendar-legend-swatch"
+              style={{ background: coverageColors[color] }}
+            />
+            {label}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+export function MeetingLink({
+  meeting,
+  compact = false,
+}: {
+  meeting: CalendarMeeting;
+  compact?: boolean;
+}) {
+  const state = summary(meeting);
+  return (
+    <Link
+      className="calendar-meeting"
+      title={meeting.title}
+      aria-label={`${meeting.title}${meeting.startLocalTime ? ` · ${meeting.startLocalTime}` : ""} · ${meeting.typeName ?? "Sin tipo"} · ${state.label}${meeting.draft ? " · Borrador" : ""}`}
+      href={`/cronograma/${meeting.id}/ver`}
+    >
+      <span
+        aria-hidden="true"
+        className="calendar-indicator"
+        style={{
+          background: `conic-gradient(${meeting.typeColor} 0deg 180deg, ${coverageColors[state.color]} 180deg 360deg)`,
+        }}
+      />
+      <span>
+        <strong>
+          {meeting.startLocalTime && <time>{meeting.startLocalTime} · </time>}
+          {meeting.title}
+        </strong>
+        <small>
+          {compact
+            ? state.percentage === null
+              ? "Sin puestos"
+              : `${Math.floor(state.percentage)}%`
+            : `${meeting.typeName ?? "Sin tipo"} · ${state.label}`}
+          {meeting.draft ? " · Borrador" : ""}
+        </small>
+      </span>
+    </Link>
+  );
+}
+
+export function CalendarMonth({
+  meetings,
+  range,
+  canCreate,
+  initialDay,
+}: {
+  meetings: CalendarMeeting[];
+  range: ReturnType<typeof monthRange>;
+  canCreate: boolean;
+  initialDay: string;
+}) {
+  const mobile = useMobileLayout();
+  const [selected, setSelected] = useState(initialDay);
+  const grouped = useMemo(() => {
+    const days = new Map<string, CalendarMeeting[]>();
+    for (const meeting of meetings) {
+      const list = days.get(meeting.date) ?? [];
+      list.push(meeting);
+      days.set(meeting.date, list);
+    }
+    return days;
+  }, [meetings]);
+  const dayTitle = new Intl.DateTimeFormat("es-AR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  }).format(new Date(`${selected}T12:00:00Z`));
+  const dayMeetings = grouped.get(selected) ?? [];
+  return (
+    <div
+      className={`calendar-month-layout${mobile ? " calendar-month-mobile" : ""}`}
+    >
+      <div className="calendar-scroll">
+        <div className="calendar-grid">
+          {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((day) => (
+            <div className="calendar-weekday" key={day}>
+              {day}
+            </div>
+          ))}
+          {Array.from({ length: range.padding }, (_, index) => (
+            <div key={`pad-${index}`} aria-hidden="true" />
+          ))}
+          {range.days.map((day) => {
+            const rows = grouped.get(day) ?? [];
+            return (
+              <section
+                className="calendar-day"
+                key={day}
+                aria-label={day}
+                data-selected={day === selected}
+              >
+                <h3>
+                  <button
+                    className="calendar-day-select"
+                    type="button"
+                    aria-label={`Ver reuniones del ${day}`}
+                    aria-pressed={day === selected}
+                    onClick={() => setSelected(day)}
+                  >
+                    <time dateTime={day}>{Number(day.slice(-2))}</time>
+                  </button>
+                </h3>
+                {rows.length > 0 && (
+                  <span
+                    className="calendar-day-count"
+                    aria-label={`${rows.length} reuniones`}
+                  >
+                    {rows.length}
+                  </span>
+                )}
+                {rows.length > 1 ? (
+                  <details>
+                    <summary aria-label={`${rows.length} reuniones el ${day}`}>
+                      {rows.length} reuniones
+                    </summary>
+                    {rows.map((meeting) => (
+                      <MeetingLink key={meeting.id} meeting={meeting} compact />
+                    ))}
+                  </details>
+                ) : (
+                  rows.map((meeting) => (
+                    <MeetingLink key={meeting.id} meeting={meeting} compact />
+                  ))
+                )}
+                {!rows.length &&
+                  (canCreate ? (
+                    <Link
+                      className="calendar-add"
+                      aria-label={`Crear reunión el ${day}`}
+                      href={`/cronograma/nueva?date=${day}`}
+                    >
+                      +
+                    </Link>
+                  ) : (
+                    <span className="visually-hidden">Sin reuniones</span>
+                  ))}
+              </section>
+            );
+          })}
+        </div>
+      </div>
+      <section
+        className="calendar-selected-day"
+        aria-label="Agenda del día seleccionado"
+      >
+        <label className="field">
+          Día seleccionado
+          <select
+            aria-label="Día seleccionado"
+            value={selected}
+            onChange={(event) => setSelected(event.target.value)}
+          >
+            {range.days.map((day) => (
+              <option value={day} key={day}>
+                {day.split("-").reverse().join("/")}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div aria-live="polite" aria-atomic="true">
+          <h3>{dayTitle}</h3>
+          {dayMeetings.length ? (
+            <ul className="member-list">
+              {dayMeetings.map((meeting) => (
+                <li key={meeting.id}>
+                  <MeetingLink meeting={meeting} />
+                  {meeting.hasDraftChanges && (
+                    <p className="muted">
+                      Hay cambios sin publicar; se muestra el plan vigente.
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">No hay reuniones para este día.</p>
+          )}
+        </div>
+        {canCreate && (
+          <Link
+            className="button button-outline"
+            href={`/cronograma/nueva?date=${selected}`}
+          >
+            Crear reunión para este día
+          </Link>
+        )}
+      </section>
+    </div>
+  );
+}

@@ -53,3 +53,18 @@ Google y enlaces multimedia son una **ampliación autorizada posterior**, no un 
 Lint, tipos, **280 tests / 25 suites** y build aprobados. Chrome: **46 base + 27 autenticadas = 73 aprobadas**, con 10 base + 1 auth no aplicables al formato de esas specs. Auth E2E conserva permisos, publicaciones, confirmaciones, matriz, feedback con scheduler real y dos dispositivos en vivo. Runtime audit 0. Últimos ajustes de callback cancelado y clasificación canva.link incluidos en el check final y la repetición completa de 73 E2E. El primer intento base falló antes de lanzar navegador por faltar Chromium descargado; repetido con Google Chrome instalado, 46 aprobadas. Integración SQL final: 46 tests aprobados.
 
 Sin despliegue, cambios de permisos de la app, escritura de datos reales o activación de Production. Con autorización se creó y renombró el proyecto Google Cloud **Crono US / crono-unidos**, sin activar facturación; marca y cliente OAuth Preview creados. Pendiente transferencia segura a Supabase y prueba real. La verificación más reciente de marca/matriz se registra en STATUS y MATRIZ-UI. ProPresenter/APIs/MCP de operación y WhatsApp continúan fuera de esta etapa.
+
+## Pasada UX posterior — 20/10/2026
+
+Los seis hallazgos complementarios están implementados y verificados localmente (335 tests; 103 casos E2E cubiertos con un timeout aprobado en repetición, documentado) según [el cierre UX](UX-HARDENING-2026-10-20.md). No marcar como incluidos en Production ni en la Preview anterior antes de push/despliegue. Mantener aceptación visual, teléfonos físicos y piloto como gates separados; no sustituirlos por tests de viewport.
+
+
+## Checkpoint contactos — 20/10/2026
+
+- [x] Migración aditiva en Supabase compartido: RLS y grants verificados.
+- [x] Preview de fuente `0bcb024` Ready y formulario comprobado con sesión autorizada.
+- [x] Base local: 364 tests, 125 E2E aplicables, lint/tipos/build y review.
+- [ ] Promover esta versión de la aplicación a Production: no ejecutado ni incluido en esta autorización.
+- [ ] Completar mejora de invitaciones/accesos y aceptación física PWA/piloto.
+
+[Detalle y evidencia](CONTACTOS-DIRECTORIO.md). No confundir esquema compartido aplicado con aplicación Production actualizada.

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useActionState } from "react";
+import { useFormFeedback } from "./form-feedback";
+import { useState, useActionState } from "react";
 import { authAction, googleSignIn } from "@/app/auth/actions";
 import { Button } from "./ui/button";
 export function AuthForm({
@@ -12,6 +13,19 @@ export function AuthForm({
 }) {
   const [state, action, pending] = useActionState(authAction.bind(null, mode), {
     message: "",
+  });
+  const { ref: formRef, attrs, error: fieldError } = useFormFeedback(state);
+  const [values, setValues] = useState({
+    displayName: "",
+    email: "",
+    password: "",
+  });
+  const input = (name: keyof typeof values) => ({
+    ...attrs(name),
+    disabled: pending,
+    value: values[name],
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+      setValues((v) => ({ ...v, [name]: e.target.value })),
   });
   const title = {
     login: "Ingresar a mi cuenta",
@@ -27,28 +41,34 @@ export function AuthForm({
           ? "El registro no habilita acceso interno: tu cuenta necesita aprobación."
           : "Usá el correo de tu cuenta de Crono US."}
       </p>
-      <form action={action}>
+      <form action={action} ref={formRef}>
         {mode === "signup" && (
           <label className="field">
             Nombre visible
             <input
+              aria-label="Nombre visible"
               name="displayName"
+              {...input("displayName")}
               autoComplete="name"
               required
               minLength={2}
               maxLength={100}
             />
+            {fieldError("displayName")}
           </label>
         )}
         <label className="field">
           Correo electrónico
           <input
             type="email"
+            aria-label="Correo electrónico"
             name="email"
+            {...input("email")}
             autoComplete="email"
             required
             maxLength={254}
           />
+          {fieldError("email")}
         </label>
         {mode !== "recover" && (
           <label className="field">
@@ -56,8 +76,16 @@ export function AuthForm({
             <input
               type="password"
               name="password"
+              {...input("password")}
               aria-label="Contraseña"
-              aria-describedby="password-requirements"
+              aria-describedby={
+                [
+                  attrs("password")["aria-describedby"],
+                  mode === "login" ? undefined : "password-requirements",
+                ]
+                  .filter(Boolean)
+                  .join(" ") || undefined
+              }
               minLength={10}
               maxLength={128}
               autoComplete={
@@ -65,14 +93,18 @@ export function AuthForm({
               }
               required
             />
-            <span id="password-requirements" className="muted">
-              Al menos 10 caracteres.
-            </span>
+            {fieldError("password")}
+            {mode !== "login" && (
+              <span id="password-requirements" className="muted">
+                Al menos 10 caracteres.
+              </span>
+            )}
           </label>
         )}
         {state.message && (
           <p
             className={`form-message ${state.ok ? "" : "error"}`}
+            tabIndex={-1}
             role={state.ok ? "status" : "alert"}
           >
             {state.message}

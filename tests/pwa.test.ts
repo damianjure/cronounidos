@@ -108,7 +108,9 @@ it("navegación usa red; si falla usa fallback público, nunca documento autenti
   });
   const response = (await pending) as Response;
   expect(await response.text()).toBe("Offline público");
-  expect(w.cache.match).toHaveBeenCalledWith("/offline.html");
+  expect(w.caches.match).toHaveBeenCalledWith("/offline.html", {
+    cacheName: "chrono-public-shell:root:v3",
+  });
 });
 it("logout elimina solo las cachés propias, sin afectar otras aplicaciones", async () => {
   const w = worker();
@@ -183,6 +185,44 @@ it("/crono usa su fallback público sin cachear navegación privada", async () =
     },
   });
   expect(await ((await pending) as Response).text()).toBe("Offline público");
-  expect(w.cache.match).toHaveBeenCalledWith("/crono/offline.html");
+  expect(w.caches.match).toHaveBeenCalledWith("/crono/offline.html", {
+    cacheName: "chrono-public-shell:crono:v3",
+  });
   expect(w.cache.addAll).not.toHaveBeenCalled();
 });
+
+it.each(["", "/crono"])(
+  "%s: leer iconos o fallback después de logout no recrea la caché borrada",
+  async (prefix) => {
+    const w = worker(prefix);
+    w.caches.match.mockResolvedValue(undefined as unknown as Response);
+    let pending: Promise<unknown> | undefined;
+    const respondWith = (p: Promise<unknown>) => {
+      pending = p;
+    };
+    w.handlers.get("fetch")!({
+      request: {
+        method: "GET",
+        url: `https://chrono.example.invalid${prefix}/icons/icon-192.png`,
+        mode: "cors",
+      },
+      respondWith,
+    });
+    expect(await ((await pending) as Response).text()).toBe("Respuesta de red");
+    expect(w.caches.open).not.toHaveBeenCalled();
+    w.fetch.mockRejectedValue(new Error("offline"));
+    w.handlers.get("fetch")!({
+      request: {
+        method: "GET",
+        url: `https://chrono.example.invalid${prefix}/inicio`,
+        mode: "navigate",
+      },
+      respondWith,
+    });
+    expect(((await pending) as Response).status).toBe(503);
+    expect(w.caches.open).not.toHaveBeenCalled();
+    expect(w.caches.match).toHaveBeenLastCalledWith(`${prefix}/offline.html`, {
+      cacheName: `chrono-public-shell:${prefix ? "crono" : "root"}:v3`,
+    });
+  },
+);

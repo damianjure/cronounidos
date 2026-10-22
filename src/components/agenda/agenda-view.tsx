@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { DetailSheet, useDetailStack } from "@/components/ui/detail-sheet";
+import { useMobileLayout } from "@/components/use-mobile-layout";
 import type { AgendaBlock, AgendaSection } from "@/lib/agenda/model";
 export type AgendaFrame =
   | { kind: "block"; block: AgendaBlock }
@@ -19,17 +20,24 @@ export function AgendaView({
   onOpen?: (id: string) => void;
 }) {
   const stack = useDetailStack<AgendaFrame>();
+  const mobile = useMobileLayout();
+  const side = !mobile;
   return (
-    <>
+    <div
+      className={`agenda-workspace${side && stack.current ? " with-detail" : ""}`}
+    >
       <ol className="agenda-list" aria-label="Actividades del cronograma">
         {blocks.map((b) => (
           <li key={b.id}>
             <button
               type="button"
               className="agenda-row"
+              aria-expanded={
+                stack.root?.kind === "block" && stack.root.block.id === b.id
+              }
               onClick={() => {
                 onOpen?.(b.id);
-                stack.push({ kind: "block", block: b });
+                stack.openRoot({ kind: "block", block: b });
               }}
             >
               <time>{b.start}</time>
@@ -52,8 +60,13 @@ export function AgendaView({
           Todavía no hay actividades en este cronograma.
         </p>
       )}
-      <AgendaDetails stack={stack} editHref={editHref} onEdit={onEdit} />
-    </>
+      <AgendaDetails
+        stack={stack}
+        editHref={editHref}
+        onEdit={onEdit}
+        side={side}
+      />
+    </div>
   );
 }
 
@@ -61,7 +74,9 @@ export function AgendaDetails({
   stack,
   editHref,
   onEdit,
+  side = false,
 }: {
+  side?: boolean;
   stack: ReturnType<typeof useDetailStack<AgendaFrame>>;
   editHref?: string;
   onEdit?: (id: string) => void;
@@ -79,6 +94,14 @@ export function AgendaDetails({
       {frame && (
         <DetailSheet
           title={title}
+          frameKey={
+            frame.kind === "block"
+              ? `block:${frame.block.id}`
+              : frame.kind === "team"
+                ? `team:${frame.team.id}`
+                : `item:${frame.item.id}`
+          }
+          side={side}
           onBack={stack.depth > 1 ? stack.back : undefined}
           onClose={() => stack.close()}
         >

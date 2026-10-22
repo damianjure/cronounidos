@@ -1,6 +1,6 @@
 # Acceso con Google — ampliación autorizada
 
-18/10/2026. **Código implementado y probado localmente; proveedor remoto no configurado ni ingreso real comprobado.** `GOOGLE_AUTH_ENABLED` permanece desactivado por defecto. Email/contraseña continúa funcionando.
+20/10/2026. **Código implementado y probado localmente; proveedor remoto guardado/habilitado por el propietario; ingreso real y sesión persistente comprobados en Preview para su cuenta. Production Google sigue apagado.** `GOOGLE_AUTH_ENABLED` permanece desactivado por defecto. Email/contraseña continúa funcionando.
 
 ## Qué hace
 
@@ -32,3 +32,42 @@ Nombre vigente **Crono US**. Proyecto Google y marca OAuth renombrados; ID técn
 El propietario eligió **continuar Supabase después**. No activar Google ni recrear credenciales mientras esté pendiente la transferencia/custodia segura y la prueba real.
 
 Al finalizar, Brave pidió actualizar la extensión para continuar. No se pudo verificar la conservación de las pestañas pendientes; **la custodia segura del secreto no está completada**. Si ya no está disponible en el diálogo original, revisar las opciones del cliente existente con el propietario, sin crear clientes duplicados ni afirmar que quedó configurado. No se guardaron valores en código/Git ni archivos del proyecto.
+
+## Retoma verificada — 20/10/2026
+
+Se revisó el cliente existente **Crono US · Preview**, sin duplicarlo ni rotarlo. Google no permite recuperar el secreto original; el propietario confirmó que no lo conserva. Hace falta **agregar un secreto al mismo cliente mediante intervención del propietario**, conservar el anterior hasta verificar el nuevo y transferirlo directamente a Supabase/gestor, nunca al chat o Git. Infisical custodia secretos: no genera credenciales OAuth válidas de Google.
+
+Sesión del propietario en Supabase verificada; proyecto `ivmhgizuofxdvvvzdxnl`. **Google Disabled** confirmado en el dashboard. Formulario abierto con Client ID público preparado, sin guardar ni habilitar. `Skip nonce checks` y `Allow users without an email` se mantienen apagados; no cambiar registro, confirmación de email ni aprobación de la app. No se leyó/creó/rotó/transfirió un secreto ni se modificó configuración remota en esta retoma.
+
+El origen autorizado del cliente todavía corresponde a una Preview antigua: revisar el origen HTTPS estable actual antes de la prueba. Callback Google→Supabase coincide con el proyecto. Retorno Supabase→app: `<APP_URL>/auth/callback`; Production requiere `https://unidos.digital/crono/auth/callback`, mientras los orígenes JavaScript no incluyen `/crono`. La base Auth compartida obliga a separar la habilitación de proveedor del flag de la app: primero Preview y prueba humana; **no activar Production automáticamente**.
+
+Custodia opcional: Infisical, proyecto **Desarrollo IA**, entorno **Development (`dev`)**, carpeta exclusiva `/crono-unidos/preview`; no consultar ni sobrescribir secretos ajenos. Confirmar transferencia segura y recuperabilidad antes de dar la custodia por completada. Pendientes: creación humana del secreto, custodia, guardar proveedor con autorización, allowlist/orígenes, flag y despliegue Preview, ingreso/cancelación/vinculación/aprobación reales. Ninguno se declara aprobado por las pruebas locales de email/contraseña.
+
+URL Configuration leída con sesión: Site URL `https://unidos.digital/crono`; los retornos exactos Production `/auth/confirm`, `/auth/callback` y `/actualizar-clave` ya están permitidos. Los otros tres retornos son de la Preview antigua de sprint, no de la Preview actual de revisión. No se cambió la allowlist ni se agregaron comodines. La presencia del callback de Production no significa que Google esté habilitado.
+
+## Proveedor guardado por el propietario — 20/10/2026
+
+El propietario informó creación/pegado. Verificación no sensible en Brave: **Google Enabled**, Client ID coincide con el cliente existente, secreto presente (solo booleano; no leído/revelado), Save deshabilitado sin cambios pendientes. `Skip nonce checks=false`, `Allow users without an email=false`. El agente no creó ni rotó credenciales ni guardó el proveedor. No se verificó custodia en Infisical.
+
+Este checkpoint reemplaza únicamente el estado Disabled de la retoma anterior: no significa que el botón de la app esté habilitado o el login real aprobado. Solicitada autorización para flag, retornos exactos y despliegue **solo Preview**, sin activar Google en la aplicación Production ni ampliar scopes/aprobaciones.
+
+El propietario autorizó habilitar/probar **solo Preview**. Agregado y verificado el retorno exacto `https://crono-unidos-git-codex-ui-audi-78324b-damianjure-5692s-projects.vercel.app/auth/callback`, conservando Site URL y entradas Production. Preparación Vercel acotada a rama `codex/ui-audit-second-pass`: `GOOGLE_AUTH_ENABLED=true` y `APP_URL` con ese origen estable. MCP Vercel devolvió 403 de scope; CLI con equipo explícito sí pudo consultar y configurar. Despliegue/prueba real aún pendientes en este checkpoint.
+
+## Preview desplegada y selector real — 20/10/2026
+
+Fuente `7d109a7`, Vercel **Ready**, `dpl_cGoYT6J7w1Jf6qoMVxpm9zfDPoSC`, URL técnica `https://crono-unidos-38aite44d-damianjure-5692s-projects.vercel.app`. Alias estable de la rama reasignado explícitamente a esta Preview; el deploy CLI local no lo movió automáticamente. Build/tipos remotos aprobados. `GOOGLE_AUTH_ENABLED=true` y `APP_URL` aplicados build/runtime **solo Preview**, envío de feedback apagado para esta prueba; ninguna variable Production cambiada.
+
+Brave confirmó botón **Continuar con Google** y, al pulsarlo, Google mostró **Elige una cuenta**. No se seleccionó identidad ni aceptó consentimiento por el propietario; se le dejó la pestaña para completar. **Esto valida el inicio del flujo, no el intercambio con Client Secret, callback, vinculación o sesión final.** Esos pasos requieren el ingreso humano pendiente. Captura sin datos de cuenta: `qa/google-preview-2026-10-20/login-google.png`.
+
+Production `https://unidos.digital/crono/ingresar` devuelve HTTP 200 y no contiene botón Google. No push, promoción, rotación ni lectura de secretos. No se declara QA completa de Storage/correo en esta Preview: las variables servidor históricas de otra rama no se copiaron ni se consultaron sus valores. La custodia Infisical sigue sin verificarse.
+
+## Ingreso humano real aprobado — 20/10/2026
+
+El propietario completó selección/consentimiento y confirmó ingreso al Inicio de Crono US. Brave verificó `Inicio del equipo`, `Cerrar sesión` y ausencia del formulario de ingreso; tras recargar, Inicio y sesión permanecen. **Camino exitoso Google → callback → sesión autorizada aprobado para esta cuenta en Preview.** No se consultaron valores de cookies, códigos, tokens ni el Client Secret. No se tomaron capturas de identidad ni se registraron datos personales nuevos.
+
+Quedan separados y pendientes: cancelación real, salida/reingreso, cuenta nueva pendiente sin permisos, vinculación sin duplicados y regresión multirol con Google. No afirmar toda la matriz OAuth aprobada por esta única cuenta. Custodia Infisical aún no verificada. Production conserva Google apagado; cualquier activación requiere autorización nueva. Se mantuvo la sesión del propietario, sin cerrar su cuenta para probar.
+
+
+## Preview vigente — 20/10/2026, contactos
+
+El despliegue Preview de contactos es `dpl_6RkSCAnEjvFijS5rDrC9nctU58gc`, fuente `0bcb024`, bajo el mismo alias/APP_URL autorizados y con Google habilitado solo en Preview. Brave conservó la sesión e ingresó al directorio; esto no es una repetición de todo el flujo OAuth ni cierra sus casos pendientes. No se cambió el cliente, su secreto, scopes o proveedor. Aplicación Production sin promover. [Estado](STATUS.md).

@@ -119,7 +119,7 @@ test("salir con cambios advierte, guardar elimina el aviso y las notas no se pie
     .getByRole("button", { name: "Guardar borrador", exact: true })
     .click();
   await expect(
-    page.getByRole("status").filter({ hasText: "Cambio simulado" }),
+    page.locator("[data-sonner-toast]").filter({ hasText: "Cambio simulado" }),
   ).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("Notas privadas", { exact: true })).toHaveValue(
@@ -188,12 +188,12 @@ test("la navegación muestra espera sin introducir un boundary de streaming", as
       .first()
       .click();
     await expect(
-      page.getByRole("status").filter({ hasText: "Abriendo…" }),
+      page.getByRole("status", { name: "Cargando página", exact: true }),
     ).toBeVisible();
     release();
     await expect(page).toHaveURL(/\/cronograma$/);
     await expect(
-      page.getByRole("status").filter({ hasText: "Abriendo…" }),
+      page.getByRole("status", { name: "Cargando página", exact: true }),
     ).toHaveCount(0);
   } finally {
     release();
