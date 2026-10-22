@@ -7,6 +7,7 @@ import {
   type LiveSnapshot,
   liveCommand,
   liveFocus,
+  liveSnapshot,
 } from "@/lib/live/model";
 const base = Date.parse("2026-10-18T13:00:00Z");
 const time = (seconds: number) => new Date(base + seconds * 1000).toISOString();
@@ -31,7 +32,11 @@ function fixture(): LiveSnapshot {
       actualStart: null,
       actualEnd: null,
       status: "pending",
+      liveNote: null,
+      people: [],
+      files: [],
     })),
+    confirmations: null,
   };
 }
 it("antes de iniciar conserva horarios planificados aunque el servidor consulte antes", () => {
@@ -170,4 +175,55 @@ it("una reunión cerrada no tiene Ahora ni Sigue", () => {
   expect(focus.active).toBeNull();
   expect(focus.next).toBeNull();
   expect(focus.last).toBe(false);
+});
+it("hasta 3 personas se nombran; con más se resume por equipo", async () => {
+  const { peopleSummary } = await import("@/lib/live/model");
+  const person = (name: string | null, team: string | null, role: string) => ({
+    name,
+    team,
+    role,
+  });
+  expect(
+    peopleSummary([
+      person("Ana Ficticia", "Música", "Batería"),
+      person(null, "Música", "Voz"),
+    ]),
+  ).toEqual({
+    mode: "names",
+    people: ["Ana Ficticia · Batería", "Persona asignada · Voz"],
+  });
+  const band = [
+    ...Array.from({ length: 8 }, (_, i) =>
+      person(`Músico ${i + 1}`, "Música", "Instrumento"),
+    ),
+    person("Voz 1", "Voces", "Voz"),
+    person("Voz 2", "Voces", "Coro"),
+    person("Sonido 1", "Sonido", "Consola"),
+  ];
+  const summary = peopleSummary(band);
+  expect(summary.mode).toBe("teams");
+  expect(summary).toMatchObject({
+    total: 11,
+    teams: "Música (8) · Voces (2) · Sonido (1)",
+  });
+  expect(peopleSummary([])).toEqual({ mode: "names", people: [] });
+});
+it("un snapshot sin detalles nuevos sigue siendo válido", () => {
+  // An older server response without the new fields.
+  const { confirmations: _c, ...raw } = fixture();
+  void _c;
+  const legacy = {
+    ...raw,
+    blocks: raw.blocks.map(({ liveNote: _n, people: _p, files: _f, ...b }) => {
+      void [_n, _p, _f];
+      return b;
+    }),
+  };
+  const parsed = liveSnapshot.parse(legacy);
+  expect(parsed.confirmations).toBeNull();
+  expect(parsed.blocks[0]).toMatchObject({
+    liveNote: null,
+    people: [],
+    files: [],
+  });
 });

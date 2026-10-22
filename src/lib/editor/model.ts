@@ -82,6 +82,8 @@ export const blockSchema = z.object({
   durationSeconds: z.number().int().min(0).max(86400),
   visibility: z.enum(["public", "internal"]),
   notes: z.string().max(12000),
+  // "Indicación para en vivo": shown to the operator in the Sigue card.
+  liveNote: z.string().trim().max(140).default(""),
   fieldSchema: z.array(fieldDefinition).max(50),
   customFields: fieldValues,
   songIds: z.array(uuid).max(100),
@@ -244,6 +246,7 @@ export function emptyBlock(
     durationSeconds: 300,
     visibility: "public",
     notes: "",
+    liveNote: "",
     fieldSchema: type?.fieldSchema ?? [],
     customFields: {},
     songIds: [],

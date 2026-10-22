@@ -1025,6 +1025,20 @@ export function MeetingEditor({
                       onChange={(e) => edit({ notes: e.target.value })}
                     />
                   </label>
+                  <label className="field">
+                    Indicación para en vivo
+                    <input
+                      maxLength={140}
+                      aria-describedby="live-note-help"
+                      placeholder="Ej.: entrar por el costado del escenario"
+                      value={active.liveNote}
+                      onChange={(e) => edit({ liveNote: e.target.value })}
+                    />
+                  </label>
+                  <p id="live-note-help" className="muted">
+                    La ve quien opera el modo en vivo cuando esta actividad es
+                    la que sigue. Máximo 140 caracteres.
+                  </p>
                 </fieldset>
                 <details className="editor-choices" data-detail-section="team">
                   <summary>Responsables ({active.responsibles.length})</summary>

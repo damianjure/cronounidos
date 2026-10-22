@@ -71,6 +71,7 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
     p_blocks: ["Apertura escenario", "Cierre escenario"].map((name) => ({
       ...emptyBlock(name),
       durationSeconds: 600,
+      liveNote: name === "Cierre escenario" ? "Agradecer y despedir" : "",
     })),
   });
   expect(published.error).toBeNull();
@@ -102,6 +103,9 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
   await expect(nextCard.locator(".live-tag")).toContainText(
     /Sigue · \d{2}:\d{2}/,
   );
+  // Planning sees the short live indication; nobody is assigned here yet.
+  await expect(nextCard).toContainText("Agradecer y despedir");
+  await expect(nextCard).toContainText("Sin responsables asignados.");
   await expect(
     page.locator('.live-row[data-focus="now"]', {
       hasText: "Apertura escenario",
@@ -119,6 +123,8 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
   const stage = page.getByRole("dialog", { name: "Apertura escenario" });
   await expect(stage).toBeVisible();
   await expect(stage).toContainText("Ahora");
+  // The stage is visible to everyone: no live indication there.
+  await expect(stage).not.toContainText("Agradecer y despedir");
   await expect(stage).toContainText(/Sigue · \d{2}:\d{2}.*Cierre escenario/s);
   await expect(
     stage.getByRole("button", { name: "Salir de vista escenario" }),

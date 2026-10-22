@@ -13,8 +13,10 @@ import {
   liveFocus,
   liveTiming,
   minutesLabel,
+  peopleSummary,
   type LiveSnapshot,
 } from "@/lib/live/model";
+import { resourceHref } from "@/lib/agenda/model";
 import { useWakeLock } from "./use-wake-lock";
 import {
   operateLive,
@@ -312,6 +314,10 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           : ` · en ${minutesLabel(focus.startsInSeconds)}`
     }`;
   const operating = snapshot.canOperate && !finished;
+  const nextPeople = next && peopleSummary(next.people);
+  const pendingAnswers = snapshot.confirmations
+    ? snapshot.confirmations.unavailable + snapshot.confirmations.pending
+    : 0;
   const advance = snapshot.canOperate && snapshot.status === "running" && (
     <Button
       disabled={pending || !online || (!active && !next)}
@@ -408,6 +414,14 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           {message}
         </p>
       )}
+      {snapshot.status === "ready" && pendingAnswers > 0 && (
+        <p className="notice live-prestart">
+          <Link href={`/confirmaciones?meeting=${snapshot.meetingId}`}>
+            Antes de empezar: {snapshot.confirmations!.unavailable} no
+            disponible · {snapshot.confirmations!.pending} sin responder · Ver
+          </Link>
+        </p>
+      )}
       <section
         className="panel live-card live-now"
         data-active={!!active || undefined}
@@ -445,7 +459,58 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             {nextTag} · {nextWhen}
           </p>
           <h2>{next.name}</h2>
-          <p className="muted">Duración prevista: {minutesLabel(next.durationSeconds)}</p>
+          {nextPeople && (
+            <div className="live-people">
+              <h3>Quiénes intervienen</h3>
+              {nextPeople.mode === "names" ? (
+                nextPeople.people.length ? (
+                  <ul>
+                    {nextPeople.people.map((p, i) => (
+                      <li key={i}>{p}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="muted">Sin responsables asignados.</p>
+                )
+              ) : (
+                <>
+                  <p className="live-teams">{nextPeople.teams}</p>
+                  <details>
+                    <summary>Ver los {nextPeople.total}</summary>
+                    <ul>
+                      {next.people.map((p, i) => (
+                        <li key={i}>
+                          {p.name ?? "Persona asignada"}
+                          {p.role ? ` · ${p.role}` : ""}
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                </>
+              )}
+            </div>
+          )}
+          {next.liveNote && (
+            <div className="live-note">
+              <h3>Indicación para en vivo</h3>
+              <p>{next.liveNote}</p>
+            </div>
+          )}
+          {next.files.map((file) => {
+            const href = resourceHref(file.id, file.url, file.hasFile);
+            return href ? (
+              <a
+                key={file.id}
+                className="live-file"
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {file.title}
+                <span className="muted"> · abre en otra pestaña</span>
+              </a>
+            ) : null;
+          })}
         </section>
       )}
       {focus.last && (
@@ -581,6 +646,21 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 {nextTag} · {nextWhen}
               </p>
               <p className="live-stage-next">{next.name}</p>
+              {nextPeople &&
+                (nextPeople.mode === "names" ? (
+                  nextPeople.people.length > 0 && (
+                    <p className="live-stage-meta">
+                      {next.people
+                        .map((p) => p.name ?? p.role ?? "Persona asignada")
+                        .join(" · ")}
+                    </p>
+                  )
+                ) : (
+                  <p className="live-stage-meta">
+                    {nextPeople.teams.replace(/ \(\d+\)/g, "")} ·{" "}
+                    {nextPeople.total} personas
+                  </p>
+                ))}
             </section>
           ) : (
             <p className="live-stage-next">

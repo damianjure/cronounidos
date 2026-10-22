@@ -1,0 +1,144 @@
+import { beforeAll, afterAll, expect, it } from "vitest";
+import { PGlite } from "@electric-sql/pglite";
+import { readFileSync, readdirSync } from "node:fs";
+let db: PGlite;
+const id = (n: number) =>
+  `94000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const org = id(100),
+  team = id(200),
+  role = id(210),
+  ana = id(400),
+  beto = id(401),
+  caro = id(402),
+  meeting = id(300),
+  rev = id(310),
+  block = id(320),
+  other = id(321),
+  draft = id(350);
+async function as(n: number, sql: string) {
+  await db.exec(
+    `set role authenticated;select set_config('request.jwt.claim.sub','${id(n)}',false)`,
+  );
+  try {
+    return await db.query(sql);
+  } finally {
+    await db.exec("reset role");
+  }
+}
+type Block = {
+  id: string;
+  liveNote: string | null;
+  people: { name: string | null; team: string | null; role: string | null }[];
+  files: { title: string; url: string | null; hasFile: boolean }[];
+};
+async function snapshot(n: number) {
+  const row = (
+    await as(n, `select public.get_live_snapshot('${meeting}') as s`)
+  ).rows[0] as { s: { confirmations: unknown; blocks: Block[] } };
+  return row.s;
+}
+beforeAll(async () => {
+  db = new PGlite();
+  await db.exec(
+    `create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text default 'ficticio@example.invalid',raw_user_meta_data jsonb not null default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
+  );
+  for (const f of readdirSync("supabase/migrations").sort())
+    await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
+  // 3 = planning (plan + read_people), 4 = Ana, a member who reads the agenda.
+  await db.exec(`insert into public.organizations(id,name,slug) values('${org}','En vivo','live-v2');
+insert into auth.users(id) values ${[3, 4].map((n) => `('${id(n)}')`).join(",")};
+update public.profiles set approved_at=now();
+insert into public.memberships(org_id,user_id,status) values ${[3, 4].map((n) => `('${org}','${id(n)}','approved')`).join(",")};
+insert into public.teams(id,org_id,name) values('${team}','${org}','Música');
+insert into public.roles(id,org_id,team_id,name) values('${role}','${org}','${team}','Batería');
+insert into public.people(id,org_id,first_name,last_name) values('${ana}','${org}','Ana','Ficticia'),('${beto}','${org}','Beto','Ficticio'),('${caro}','${org}','Caro','Ficticia');
+update public.profiles set person_id='${ana}',org_id='${org}' where user_id='${id(4)}';
+insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values
+ ('${org}','${id(3)}','plan',null),('${org}','${id(3)}','read_people',null),('${org}','${id(4)}','read_agenda',null);
+insert into public.meetings(id,org_id,title,date,start_local_time) values('${meeting}','${org}','Celebración',current_date+3,'10:00');
+insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time) values('${rev}','${org}','${meeting}',1,'${id(3)}',now()+interval '3 days','Celebración',current_date+3,'10:00');
+insert into public.meeting_blocks(id,org_id,revision_id,team_id,sort_order,name,duration_seconds,live_note) values
+ ('${block}','${org}','${rev}','${team}',0,'Alabanza',1200,'Entrar por el costado'),
+ ('${other}','${org}','${rev}',null,1,'Mensaje',1800,null);
+insert into public.resources(id,org_id,title,url,resource_type) values('${id(600)}','${org}','Setlist','https://example.invalid/setlist','link');
+insert into public.resource_links(org_id,resource_id,block_id) values('${org}','${id(600)}','${block}');
+insert into public.assignments(id,org_id,meeting_id,block_id,person_id,team_id,role_id,status) values
+ ('${id(500)}','${org}','${meeting}','${block}','${ana}','${team}','${role}','confirmed'),
+ ('${id(501)}','${org}','${meeting}','${block}','${beto}','${team}','${role}','pending'),
+ ('${id(502)}','${org}','${meeting}','${block}','${caro}','${team}','${role}','unavailable');
+update public.meeting_revisions set published_at=now() where id='${rev}';
+update public.meetings set published_revision_id='${rev}',status='published' where id='${meeting}';
+insert into public.meetings(id,org_id,title,date,start_local_time) values('${draft}','${org}','Borrador',current_date+5,'10:00');`);
+});
+afterAll(async () => await db.close());
+it("the live indication reaches planning and operators, never other readers", async () => {
+  const planner = await snapshot(3);
+  expect(planner.blocks[0].liveNote).toBe("Entrar por el costado");
+  expect(planner.blocks[1].liveNote).toBeNull();
+  const member = await snapshot(4);
+  expect(member.blocks[0].liveNote).toBeNull();
+});
+it("people exclude declines and follow the read_people rule for names", async () => {
+  const planner = await snapshot(3);
+  expect(planner.blocks[0].people).toEqual([
+    { name: "Ana Ficticia", team: "Música", role: "Batería" },
+    { name: "Beto Ficticio", team: "Música", role: "Batería" },
+  ]);
+  // A member sees their own name, and only the role for the others.
+  const member = await snapshot(4);
+  expect(member.blocks[0].people).toEqual([
+    { name: "Ana Ficticia", team: "Música", role: "Batería" },
+    { name: null, team: "Música", role: "Batería" },
+  ]);
+  expect(member.blocks[1].people).toEqual([]);
+});
+it("files linked to the activity are listed for readers of the agenda", async () => {
+  const member = await snapshot(4);
+  expect(member.blocks[0].files).toEqual([
+    {
+      id: id(600),
+      title: "Setlist",
+      url: "https://example.invalid/setlist",
+      hasFile: false,
+    },
+  ]);
+  expect(member.blocks[1].files).toEqual([]);
+});
+it("before the start, planning sees declined and unanswered counts; after, nobody", async () => {
+  expect((await snapshot(3)).confirmations).toEqual({
+    unavailable: 1,
+    pending: 1,
+  });
+  expect((await snapshot(4)).confirmations).toBeNull();
+  await db.exec(
+    `insert into public.meeting_live_state(meeting_id,org_id,revision_id,active_block_id,status,started_at,version) values('${meeting}','${org}','${rev}','${block}','running',now(),1);`,
+  );
+  expect((await snapshot(3)).confirmations).toBeNull();
+});
+it("the editor saves and returns the live indication, max 140 characters", async () => {
+  const blocks = (liveNote: string) =>
+    JSON.stringify([
+      {
+        name: "Bienvenida",
+        durationSeconds: 300,
+        visibility: "public",
+        notes: "",
+        liveNote,
+      },
+    ]).replace(/'/g, "''");
+  const metadata = `'{"title":"Borrador","date":"2030-01-01","startLocalTime":"10:00","timezone":"America/Argentina/Buenos_Aires"}'`;
+  await db.exec(
+    `select set_config('request.jwt.claim.sub','${id(3)}',false);update public.meetings set draft_revision_id=private.write_editor_revision('${draft}',${metadata},'${blocks("  Abrir la puerta lateral  ")}') where id='${draft}'`,
+  );
+  const saved = (
+    await db.query(
+      `select private.editor_snapshot('${draft}') -> 'blocks' -> 0 ->> 'liveNote' as note`,
+    )
+  ).rows[0] as { note: string };
+  expect(saved.note).toBe("Abrir la puerta lateral");
+  await expect(
+    db.exec(
+      `select private.write_editor_revision('${draft}',${metadata},'${blocks("x".repeat(141))}')`,
+    ),
+  ).rejects.toThrow("Invalid block");
+});

@@ -19,7 +19,7 @@ Branch: `codex/live-mode-v2` (from `codex/ui-audit-second-pass`). Delivery: work
 | ID | Specs | Content | Route | Status |
 |----|-------|---------|-------|--------|
 | T1 | S1, S4, S5, S6 | Visual: Ahora/Sigue cards, prepararse, overtime, ready/last states, fixed bar, collapsed list, stage view | inline | done · unit RED 6 → GREEN (`liveFocus`); E2E auth 59/1 skipped |
-| T2 | S2, S3 | Snapshot: people/teams, files, live indication (editor field), pre-start confirmation summary | inline | pending |
+| T2 | S2, S3 | Snapshot: people/teams, files, live indication (editor field), pre-start confirmation summary | inline | done · SQL RED (missing column) → GREEN 5/5; unit 544/71; E2E auth 59/1 skipped. Risk items 1 and 3 |
 | T3 | S7 | Live messages: table + RPCs + RLS, stage banner, recipient banner and Avisos | inline | pending |
 | T4 | S8 | Timing report per finished meeting (planned vs actual, minutes) in Reportes | inline | pending |
 
@@ -34,3 +34,4 @@ Route evidence: one owner-approved design, sequential units on the same files (`
 - **L5 (owner):** "me gustaría que exista la posibilidad de que yo, desde la consola, pueda enviar un mensaje que se vea en la vista de escenario. Hoy por hoy, tenés ahora, prepárense. Y me gustaría que pueda mandar un mensaje a la vista de escenario o un mensaje a todos los que estén usuarios o a equipos particulares." Then "ok vamos".
 - **L6 (owner):** "Otra cosa que puede quedar pendiente y para verlo después es hacer un log o unas estadísticas de cada reunión para ver si se cumplieron los tiempos estipulados. Poner el tiempo que se calculó al principio y el tiempo real en el cual pasó la situación, el evento y ver cuánto se cumple y las diferencias en minutos. Por ahí el día de mañana ponerlo en un dashboard o en un coso de estadísticas para poder ajustar eso más adelante." Owner chose to do it in this session; queued after T3. Real starts/ends already exist in `private.block_executions`.
 - **L7:** T1 verified: unit 537/70, lint/types, E2E auth 59 passed/1 skipped. Fixed during T1: closed meeting highlighted as Ahora, action bar overflowing the phone width (new scrollWidth assertion), "Más acciones" moved to a ⋯ icon. Earlier E2E failures came from the local Docker VM (Colima, 3 GiB with two Supabase stacks); raised to 8 GiB/4 CPUs at the owner's request.
+- **L8:** T2 verified: integration 180/17, unit 544/71, lint/types, E2E auth 59 passed/1 skipped. Migration `20261023090000_live_snapshot_details.sql` applied locally only. Risk: item 1 (new column) and item 3 (`write_editor_revision`/`editor_snapshot` contract gains `liveNote`); independent verifier planned at feature end.

@@ -21,8 +21,38 @@ export const liveSnapshot = z.object({
       actualStart: instant.nullable(),
       actualEnd: instant.nullable(),
       status: z.enum(["pending", "running", "finished"]),
+      // Short indication for the operator; null for other readers.
+      liveNote: z.string().nullable().default(null),
+      // Names only under the read_people rule; declines excluded.
+      people: z
+        .array(
+          z.object({
+            name: z.string().nullable(),
+            team: z.string().nullable(),
+            role: z.string().nullable(),
+          }),
+        )
+        .default([]),
+      files: z
+        .array(
+          z.object({
+            id: z.uuid(),
+            title: z.string(),
+            url: z.string().nullable(),
+            hasFile: z.boolean(),
+          }),
+        )
+        .default([]),
     }),
   ),
+  // Before the start only, and only for planning or operators.
+  confirmations: z
+    .object({
+      unavailable: z.number().int().nonnegative(),
+      pending: z.number().int().nonnegative(),
+    })
+    .nullable()
+    .default(null),
 });
 export type LiveSnapshot = z.infer<typeof liveSnapshot>;
 export const liveCommand = z.object({
@@ -72,6 +102,32 @@ export function liveTiming(snapshot: LiveSnapshot, now: number) {
     blocks,
     eta:
       snapshot.status === "finished" ? Date.parse(snapshot.closedAt!) : cursor,
+  };
+}
+type LivePerson = LiveSnapshot["blocks"][number]["people"][number];
+// Up to three people are named; a bigger group is summarised by team so the
+// Sigue card keeps the same size for 2 or 30 people.
+export function peopleSummary(people: LivePerson[]) {
+  if (people.length <= 3)
+    return {
+      mode: "names" as const,
+      people: people.map(
+        (p) =>
+          `${p.name ?? "Persona asignada"}${p.role ? ` · ${p.role}` : ""}`,
+      ),
+    };
+  const counts = new Map<string, number>();
+  for (const p of people) {
+    const team = p.team ?? "Sin equipo";
+    counts.set(team, (counts.get(team) ?? 0) + 1);
+  }
+  return {
+    mode: "teams" as const,
+    total: people.length,
+    teams: [...counts]
+      .sort((a, b) => b[1] - a[1])
+      .map(([team, count]) => `${team} (${count})`)
+      .join(" · "),
   };
 }
 // Last stretch of the current activity in which the next team gets ready.
