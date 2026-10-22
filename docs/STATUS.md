@@ -1,10 +1,16 @@
 # Estado actual — Crono US
 
-## Rollout autorizado de alta unificada — 21/10/2026, en verificación
+## Alta unificada y UX — Preview verificada, 21/10/2026
 
-T3–T8 y complementos implementados y guardados en commits hasta `8818b64`. **409 tests/47 suites + lint/tipos/build aprobados**. Base Chrome: 74 E2E aprobadas/10 no aplicables. Regresión autenticada final en curso; feedback desktop/móvil ya pasó tras ajustar el texto esperado. [Contrato y límites](CIERRE-UX-2026-10-21.md).
+**T1–T8 cerrados en esta tanda**: alta completa de personas/contactos/equipos/funciones/perfil solicitado, invitación explícita recuperable, controles de accesos, calendario/acciones/fechas y consultas por equipo sin redundancias. Complementos: Inicio operativo, canciones paginadas y borrador de feedback recuperable. [Contrato, límites y rollback](CIERRE-UX-2026-10-21.md).
 
-Seis migraciones aplicadas al Supabase compartido `ivmhgizuofxdvvvzdxnl` con autorización explícita, sin semillas/roles/Vault ni correos reales. RLS activo y anon sin SELECT en las cuatro tablas privadas del directorio verificadas; seis RPC nuevas públicas invoker y sin EXECUTE anon. Preview pendiente de despliegue/verificación; Production app no se promueve.
+Verificación final: **409 tests/47 suites + lint/tipos/build; 129 E2E aplicables** (47 autenticadas +74 base +8 prefijo), 11 combinaciones no aplicables, sin retries en la pasada final. Los dos fallos intermedios de feedback eran aserciones del texto anterior; corregidas y repetida la suite completa. Review de aplicación/SQL/harness cerrado; prueba PostgreSQL de concurrencia aprobada.
+
+Fuente **`8b348af`**, Vercel **Ready** `dpl_5usr8Chgj8fSV2b86Z44gjADgXCA`, target **Preview**, funciones `gru1`. [Abrir Preview estable](https://crono-unidos-git-codex-ui-audi-78324b-damianjure-5692s-projects.vercel.app/inicio). Alias actualizado explícitamente. Brave autenticado verificó Inicio con próximos encuentros, ficha completa de persona, biblioteca paginada y administración; sin guardar datos ni enviar invitaciones remotas. [Captura](../qa/unified-2026-10-21/preview-persona.png).
+
+Seis migraciones aplicadas al Supabase compartido `ivmhgizuofxdvvvzdxnl` con autorización explícita, sin semillas/roles/Vault. RLS activo y anon sin SELECT en las cuatro tablas privadas del directorio verificadas; seis RPC nuevas públicas invoker y sin EXECUTE anon. Smoke por CLI autorizado detrás de protección: manifest **200**, worker POST sin credencial de aplicación **401**. Login Production **200**, alias de aplicación anterior conservado, sin promoción ni activación de Google allí.
+
+Pendientes externos: aceptación PWA Android/iPhone y Wi-Fi con líderes, Google Production y protección de contraseñas filtradas/configuración de plan; no se declara cerrada esa aceptación humana por pasar E2E. `.clauderules` ajeno quedó intacto/excluido. Commits del código y documentación guardados localmente; despliegue CLI, sin push nuevo a GitHub en esta tanda.
 
 ## Cierre de pendientes solicitado — 21/10/2026, en curso
 
