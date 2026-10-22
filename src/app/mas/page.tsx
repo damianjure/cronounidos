@@ -1,3 +1,4 @@
+import { accessContext } from "@/lib/auth";
 import Link from "next/link";
 import { LinkProgress } from "@/components/link-progress";
 import {
@@ -9,7 +10,18 @@ import {
   MessageSquare,
   Music2,
 } from "lucide-react";
-export default function More() {
+export default async function More() {
+  const access = await accessContext();
+  const admin =
+    access.state === "approved"
+      ? await access.client.rpc("has_permission", {
+          p_org: access.orgId,
+          p_permission: "administer",
+          p_team: null,
+        })
+      : { data: false, error: null };
+  if (admin.error)
+    throw new Error("No se pudieron verificar los destinos disponibles.");
   return (
     <>
       <div className="page-heading">
@@ -36,11 +48,13 @@ export default function More() {
           Mi feedback
           <LinkProgress />
         </Link>
-        <Link href="/administracion">
-          <ShieldCheck />
-          Administración
-          <LinkProgress />
-        </Link>
+        {admin.data && (
+          <Link href="/administracion">
+            <ShieldCheck />
+            Administración
+            <LinkProgress />
+          </Link>
+        )}
         <Link href="/configuracion">
           <Settings />
           Configuración

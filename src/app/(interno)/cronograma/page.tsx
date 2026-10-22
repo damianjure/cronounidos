@@ -1,3 +1,4 @@
+import { dateLabel } from "@/lib/date-label";
 import Link from "next/link";
 import { appPath } from "@/lib/app-path";
 import { z } from "zod";
@@ -133,7 +134,7 @@ export default async function Schedule({
                 <Link href={`/cronograma/${m.id}/ver`}>{m.title}</Link>
               </h2>
               <p className="muted">
-                {m.date} ·{" "}
+                <time dateTime={m.date}>{dateLabel(m.date)}</time> ·{" "}
                 {m.status === "published"
                   ? "Publicada"
                   : m.status === "cancelled"
@@ -145,38 +146,42 @@ export default async function Schedule({
                   ? " · Con cambios sin publicar"
                   : ""}
               </p>
-              <Button asChild variant="outline">
-                <Link href={`/cronograma/${m.id}/ver`}>Ver cronograma</Link>
-              </Button>
-              {permission.data &&
-                m.status !== "cancelled" &&
-                m.status !== "finished" && (
+              <div className="meeting-row-actions">
+                <Button asChild variant="outline">
+                  <Link href={`/cronograma/${m.id}/ver`}>Ver cronograma</Link>
+                </Button>
+                {permission.data &&
+                  m.status !== "cancelled" &&
+                  m.status !== "finished" && (
+                    <Button asChild variant="outline">
+                      <Link href={`/cronograma/${m.id}`}>Abrir editor</Link>
+                    </Button>
+                  )}
+                {!permission.data &&
+                  m.status !== "cancelled" &&
+                  m.status !== "finished" &&
+                  editableTeams.map((team) => (
+                    <Button asChild variant="outline" key={team.id}>
+                      <Link href={`/cronograma/${m.id}/equipos/${team.id}`}>
+                        Contenido de {team.name}
+                      </Link>
+                    </Button>
+                  ))}
+                {m.published_revision_id && m.status !== "cancelled" && (
                   <Button asChild variant="outline">
-                    <Link href={`/cronograma/${m.id}`}>Abrir editor</Link>
-                  </Button>
-                )}
-              {!permission.data &&
-                m.status !== "cancelled" &&
-                m.status !== "finished" &&
-                editableTeams.map((team) => (
-                  <Button asChild variant="outline" key={team.id}>
-                    <Link href={`/cronograma/${m.id}/equipos/${team.id}`}>
-                      Contenido de {team.name}
+                    <Link href={`/en-vivo/${m.id}`}>
+                      {m.status === "finished"
+                        ? "Ver ejecución"
+                        : "Modo en vivo"}
                     </Link>
                   </Button>
-                ))}
-              {m.published_revision_id && m.status !== "cancelled" && (
-                <Button asChild variant="outline">
-                  <Link href={`/en-vivo/${m.id}`}>
-                    {m.status === "finished" ? "Ver ejecución" : "Modo en vivo"}
-                  </Link>
-                </Button>
-              )}
-              {permission.data &&
-                m.status !== "cancelled" &&
-                m.status !== "finished" && (
-                  <CancelMeetingForm id={m.id} version={m.version} />
                 )}
+                {permission.data &&
+                  m.status !== "cancelled" &&
+                  m.status !== "finished" && (
+                    <CancelMeetingForm id={m.id} version={m.version} />
+                  )}
+              </div>
             </li>
           ))}
         </ul>

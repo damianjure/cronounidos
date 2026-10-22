@@ -1,3 +1,4 @@
+import { dateLabel } from "@/lib/date-label";
 import Link from "next/link";
 import { z } from "zod";
 import {
@@ -161,7 +162,7 @@ export default async function Calendar({
           {data.upcoming.map((meeting) => (
             <li key={meeting.id}>
               <p>
-                <time dateTime={meeting.date}>{meeting.date}</time>
+                <time dateTime={meeting.date}>{dateLabel(meeting.date)}</time>
               </p>
               <MeetingLink meeting={meeting} />
               <p className="muted">

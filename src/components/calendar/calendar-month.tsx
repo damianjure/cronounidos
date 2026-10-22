@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useMobileLayout } from "@/components/use-mobile-layout";
 import { useMemo, useState } from "react";
 import {
   monthRange,
@@ -62,6 +63,7 @@ export function CalendarMonth({
   canCreate: boolean;
   initialDay: string;
 }) {
+  const mobile = useMobileLayout();
   const [selected, setSelected] = useState(initialDay);
   const grouped = useMemo(() => {
     const days = new Map<string, CalendarMeeting[]>();
@@ -80,7 +82,9 @@ export function CalendarMonth({
   }).format(new Date(`${selected}T12:00:00Z`));
   const dayMeetings = grouped.get(selected) ?? [];
   return (
-    <>
+    <div
+      className={`calendar-month-layout${mobile ? " calendar-month-mobile" : ""}`}
+    >
       <div className="calendar-scroll">
         <div className="calendar-grid">
           {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((day) => (
@@ -112,7 +116,10 @@ export function CalendarMonth({
                   </button>
                 </h3>
                 {rows.length > 0 && (
-                  <span className="calendar-day-count" aria-label={`${rows.length} reuniones`}>
+                  <span
+                    className="calendar-day-count"
+                    aria-label={`${rows.length} reuniones`}
+                  >
                     {rows.length}
                   </span>
                 )}
@@ -193,6 +200,6 @@ export function CalendarMonth({
           </Link>
         )}
       </section>
-    </>
+    </div>
   );
 }
