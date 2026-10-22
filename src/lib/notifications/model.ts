@@ -10,6 +10,7 @@ export const noticeKind = z.enum([
   "planner_unavailability_conflict",
   "planner_swap_request",
   "swap_rejected",
+  "live_message",
 ]);
 export type NoticeKind = z.infer<typeof noticeKind>;
 // Payload frozen by the database when the notice was created.
@@ -24,6 +25,9 @@ const noticePayload = z.object({
   previousTime: z.string().optional(),
   person: z.string().optional(),
   proposedPerson: z.string().optional(),
+  // Live messages: the text and who it was addressed to.
+  message: z.string().optional(),
+  audience: z.string().optional(),
 });
 export const assignmentNotice = z.object({
   id: z.uuid(),
@@ -80,6 +84,13 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
         title: "Planificación rechazó tu pedido de cambio",
         detail: [p.role ?? p.activity, meeting].filter(Boolean).join(" · "),
       };
+    case "live_message":
+      return {
+        title: p.message ?? "Mensaje en vivo",
+        detail: [`Mensaje en vivo para ${p.audience ?? "tu equipo"}`, p.title]
+          .filter(Boolean)
+          .join(" · "),
+      };
     case "schedule_changed": {
       const before = when(p.previousDate ?? p.date, p.previousTime ?? p.time);
       return {
@@ -102,3 +113,19 @@ export const canRespond = (kind: NoticeKind) =>
 // Notices sent to planning about someone else's assignment.
 export const isPlannerNotice = (kind: NoticeKind) =>
   kind.startsWith("planner_");
+// A live message is only urgent for a short while: older or read ones stay
+// in Avisos but no longer interrupt the screen.
+export const LIVE_BANNER_MINUTES = 15;
+export function latestLiveMessage(notices: AssignmentNotice[], now: number) {
+  return (
+    notices
+      .filter(
+        (n) =>
+          n.kind === "live_message" &&
+          !n.read_at &&
+          now - Date.parse(n.created_at) <= LIVE_BANNER_MINUTES * 60000,
+      )
+      .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0] ??
+    null
+  );
+}

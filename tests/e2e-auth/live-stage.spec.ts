@@ -119,10 +119,25 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
     name: "Vista escenario",
     exact: true,
   });
+  // A message to the stage from the console, shown until removed.
+  await page.locator("details.live-compose > summary").click();
+  await page.getByRole("button", { name: "Ir cerrando", exact: true }).click();
+  await expect(
+    page.getByRole("textbox", { name: "Mensaje", exact: true }),
+  ).toHaveValue("Ir cerrando");
+  await page
+    .getByRole("button", { name: "Mostrar en escenario", exact: true })
+    .click();
+  await expect(page.locator(".live-stage-message")).toContainText(
+    "Mensaje en escenario: «Ir cerrando»",
+  );
   await trigger.click();
   const stage = page.getByRole("dialog", { name: "Apertura escenario" });
   await expect(stage).toBeVisible();
   await expect(stage).toContainText("Ahora");
+  await expect(
+    stage.getByRole("status", { name: "Mensaje de la consola" }),
+  ).toContainText("Ir cerrando");
   // The stage is visible to everyone: no live indication there.
   await expect(stage).not.toContainText("Agradecer y despedir");
   await expect(stage).toContainText(/Sigue · \d{2}:\d{2}.*Cierre escenario/s);
@@ -138,4 +153,8 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(trigger).toBeFocused();
+  await page
+    .getByRole("button", { name: "Quitar del escenario", exact: true })
+    .click();
+  await expect(page.locator(".live-stage-message")).toHaveCount(0);
 });

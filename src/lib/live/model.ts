@@ -45,6 +45,13 @@ export const liveSnapshot = z.object({
         .default([]),
     }),
   ),
+  // One message on the stage at a time; visible to every live reader.
+  stageMessage: z
+    .object({ id: z.uuid(), body: z.string(), at: instant })
+    .nullable()
+    .default(null),
+  // Teams an operator can address; empty for everyone else.
+  messageTeams: z.array(z.object({ id: z.uuid(), name: z.string() })).default([]),
   // Before the start only, and only for planning or operators.
   confirmations: z
     .object({
@@ -55,6 +62,23 @@ export const liveSnapshot = z.object({
     .default(null),
 });
 export type LiveSnapshot = z.infer<typeof liveSnapshot>;
+export const liveMessageInput = z
+  .object({
+    meetingId: z.uuid(),
+    target: z.enum(["stage", "all", "team"]),
+    teamId: z.uuid().nullable(),
+    body: z.string().trim().min(1).max(80),
+  })
+  .refine((m) => (m.target === "team") === (m.teamId !== null), {
+    path: ["teamId"],
+  });
+// Quick messages offered in the console; any text up to 80 characters works.
+export const QUICK_MESSAGES = [
+  "Estirar 2 min",
+  "Ir cerrando",
+  "Cortar ya",
+  "Subir al escenario",
+];
 export const liveCommand = z.object({
   meetingId: z.uuid(),
   version: z.number().int().nonnegative(),

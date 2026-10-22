@@ -128,3 +128,38 @@ it("swap notices name who asked, who would cover, and the outcome", () => {
   );
   expect(canRespond("swap_rejected")).toBe(false);
 });
+it("a live message shows its text and who it was for, without actions", () => {
+  const n = notice("live_message", {
+    message: "Subir al escenario",
+    audience: "Música",
+  });
+  expect(noticeText(n)).toEqual({
+    title: "Subir al escenario",
+    detail: "Mensaje en vivo para Música · Reunión pública",
+  });
+  expect(canRespond(n.kind)).toBe(false);
+  expect(isPlannerNotice(n.kind)).toBe(false);
+});
+it("the live banner shows the newest unread live message from the last 15 minutes", async () => {
+  const { latestLiveMessage } = await import("@/lib/notifications/model");
+  const at = (minutesAgo: number) =>
+    new Date(Date.parse("2099-10-20T12:00:00Z") - minutesAgo * 60000).toISOString();
+  const base = {
+    assignment_id: null,
+    meeting_id: "00000000-0000-4000-8000-000000000003",
+    payload_json: { ...payload, message: "Cortar ya", audience: "Música" },
+    read_at: null,
+  };
+  const list = assignmentNoticeList.parse([
+    { ...base, id: "00000000-0000-4000-8000-000000000011", kind: "live_message", created_at: at(20) },
+    { ...base, id: "00000000-0000-4000-8000-000000000012", kind: "live_message", created_at: at(2) },
+    { ...base, id: "00000000-0000-4000-8000-000000000013", kind: "assigned", created_at: at(1) },
+    { ...base, id: "00000000-0000-4000-8000-000000000014", kind: "live_message", created_at: at(5), read_at: at(4) },
+  ]);
+  const now = Date.parse("2099-10-20T12:00:00Z");
+  expect(latestLiveMessage(list, now)?.id).toBe(
+    "00000000-0000-4000-8000-000000000012",
+  );
+  expect(latestLiveMessage(list, now + 30 * 60000)).toBeNull();
+  expect(latestLiveMessage([], now)).toBeNull();
+});

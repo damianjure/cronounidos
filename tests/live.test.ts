@@ -37,6 +37,8 @@ function fixture(): LiveSnapshot {
       files: [],
     })),
     confirmations: null,
+    stageMessage: null,
+    messageTeams: [],
   };
 }
 it("antes de iniciar conserva horarios planificados aunque el servidor consulte antes", () => {
@@ -225,5 +227,47 @@ it("un snapshot sin detalles nuevos sigue siendo válido", () => {
     liveNote: null,
     people: [],
     files: [],
+  });
+});
+it("mensajes en vivo: destino válido y hasta 80 caracteres", async () => {
+  const { liveMessageInput } = await import("@/lib/live/model");
+  const meetingId = crypto.randomUUID();
+  const team = crypto.randomUUID();
+  expect(
+    liveMessageInput.parse({
+      meetingId,
+      target: "stage",
+      teamId: null,
+      body: "  Estirar 2 min  ",
+    }).body,
+  ).toBe("Estirar 2 min");
+  expect(
+    liveMessageInput.safeParse({ meetingId, target: "team", teamId: team, body: "Hola" })
+      .success,
+  ).toBe(true);
+  for (const bad of [
+    { meetingId, target: "team", teamId: null, body: "Hola" },
+    { meetingId, target: "all", teamId: team, body: "Hola" },
+    { meetingId, target: "stage", teamId: null, body: "   " },
+    { meetingId, target: "stage", teamId: null, body: "x".repeat(81) },
+    { meetingId, target: "escenario", teamId: null, body: "Hola" },
+  ])
+    expect(liveMessageInput.safeParse(bad).success).toBe(false);
+});
+it("el snapshot trae el mensaje de escenario y los equipos para escribir", () => {
+  const parsed = liveSnapshot.parse({
+    ...fixture(),
+    stageMessage: {
+      id: crypto.randomUUID(),
+      body: "Ir cerrando",
+      at: time(30),
+    },
+    messageTeams: [{ id: crypto.randomUUID(), name: "Música" }],
+  });
+  expect(parsed.stageMessage?.body).toBe("Ir cerrando");
+  expect(parsed.messageTeams[0].name).toBe("Música");
+  expect(liveSnapshot.parse(fixture())).toMatchObject({
+    stageMessage: null,
+    messageTeams: [],
   });
 });

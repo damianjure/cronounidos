@@ -17,6 +17,7 @@ import {
   type LiveSnapshot,
 } from "@/lib/live/model";
 import { resourceHref } from "@/lib/agenda/model";
+import { LiveMessageComposer } from "./live-message-composer";
 import { useWakeLock } from "./use-wake-lock";
 import {
   operateLive,
@@ -414,6 +415,20 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           {message}
         </p>
       )}
+      {snapshot.stageMessage && (
+        <p className="notice live-stage-message" role="status">
+          Mensaje en escenario: «{snapshot.stageMessage.body}»
+        </p>
+      )}
+      {operating && (
+        <LiveMessageComposer
+          meetingId={snapshot.meetingId}
+          teams={snapshot.messageTeams}
+          stageMessage={snapshot.stageMessage?.body ?? null}
+          disabled={!online}
+          onChange={() => void refresh()}
+        />
+      )}
       {snapshot.status === "ready" && pendingAnswers > 0 && (
         <p className="notice live-prestart">
           <Link href={`/confirmaciones?meeting=${snapshot.meetingId}`}>
@@ -616,6 +631,16 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               Salir de vista escenario
             </Button>
           </div>
+          {snapshot.stageMessage && (
+            <section
+              className="live-card live-message"
+              role="status"
+              aria-label="Mensaje de la consola"
+            >
+              <p className="live-tag">Mensaje</p>
+              <p className="live-stage-next">{snapshot.stageMessage.body}</p>
+            </section>
+          )}
           <section
             className="live-card live-now"
             data-active={!!active || undefined}

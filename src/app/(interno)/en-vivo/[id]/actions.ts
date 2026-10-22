@@ -2,7 +2,12 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { requireAccess } from "@/lib/auth";
-import { liveCommand, liveSnapshot, type LiveSnapshot } from "@/lib/live/model";
+import {
+  liveCommand,
+  liveMessageInput,
+  liveSnapshot,
+  type LiveSnapshot,
+} from "@/lib/live/model";
 export type LiveResult =
   | { ok: true; snapshot: LiveSnapshot }
   | { ok: false; message: string; denied: boolean };
@@ -56,4 +61,50 @@ export async function operateLive(input: unknown): Promise<LiveResult> {
   ])
     revalidatePath(path);
   return { ok: true, snapshot: liveSnapshot.parse(data) };
+}
+export type LiveMessageResult = { ok: true } | { ok: false; message: string };
+export async function sendLiveMessage(
+  input: unknown,
+): Promise<LiveMessageResult> {
+  const parsed = liveMessageInput.safeParse(input);
+  if (!parsed.success)
+    return {
+      ok: false,
+      message: "Escribí un mensaje de hasta 80 caracteres y elegí a quién.",
+    };
+  const access = await requireAccess();
+  if (access.state !== "approved")
+    return { ok: false, message: "Sesión no autorizada." };
+  const m = parsed.data;
+  const { error } = await access.client.rpc("send_live_message", {
+    p_meeting: m.meetingId,
+    p_target: m.target,
+    p_team: m.teamId,
+    p_body: m.body,
+  });
+  if (error)
+    return {
+      ok: false,
+      message: error.message.includes("Forbidden")
+        ? "Solo quien opera en vivo puede enviar mensajes."
+        : error.message.includes("not live")
+          ? "La reunión ya se cerró: no se pueden enviar mensajes."
+          : "No se pudo enviar el mensaje. Revisá tu conexión e intentá de nuevo.",
+    };
+  return { ok: true };
+}
+export async function clearLiveMessage(
+  meetingId: string,
+): Promise<LiveMessageResult> {
+  if (!z.uuid().safeParse(meetingId).success)
+    return { ok: false, message: "Reunión inválida." };
+  const access = await requireAccess();
+  if (access.state !== "approved")
+    return { ok: false, message: "Sesión no autorizada." };
+  const { error } = await access.client.rpc("clear_live_message", {
+    p_meeting: meetingId,
+  });
+  return error
+    ? { ok: false, message: "No se pudo quitar el mensaje del escenario." }
+    : { ok: true };
 }
