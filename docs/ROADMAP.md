@@ -52,3 +52,16 @@ Alta unificada, selector múltiple, invitación recuperable y resto de mejoras v
 
 ## Seguimiento UX post-MVP — 21/10/2026
 T1–T8 del informe UX completados y verificados en Preview, con seis migraciones compartidas autorizadas. No es una promoción automática a Production ni reemplaza aceptación física. [Cierre](CIERRE-UX-2026-10-21.md).
+
+## Olas de mejora 1–3 — 22/10/2026
+Implementadas, activadas en el Supabase compartido y en Preview (sin Production). Detalle en `STATUS.md` y en los logbooks `odd/tasks/ola-1-ux.md`, `odd/tasks/ola-2-avisos-disponibilidad.md` y `odd/tasks/ola-3.md`.
+
+## Modo en vivo v2 y puntualidad — 22/10/2026
+Implementado, activado en el Supabase compartido y en Preview; pendiente de pruebas del propietario y de merge a `main`. [Guía](MODO-EN-VIVO-V2.md).
+
+## Pendientes posteriores
+- Llevar `codex/ui-audit-second-pass` y `codex/live-mode-v2` a `main` y a Production (incluye Next.js 16.4.2).
+- Tablero de puntualidad entre reuniones.
+- Actualizaciones mayores por separado: TypeScript 7, ESLint 10, temporal-polyfill 1.0.
+- Notificaciones push para mensajes en vivo (hoy solo con la app abierta).
+- Aceptación física de la PWA en Android e iPhone.

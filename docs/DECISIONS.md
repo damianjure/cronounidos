@@ -160,3 +160,13 @@ Alta en una superficie con datos/contactos, varios equipos y varias funciones po
 Dirección de alta unificada aprobada. T1 Editor/contactos separado y T2 funciones habituales normalizadas implementados **solo localmente**; [contrato Editor](EDITOR-CONTACTOS-2026-10-21.md), [funciones y pruebas](FUNCIONES-EQUIPO-2026-10-21.md). Editor puede elegir responsables existentes dentro del cronograma, no administrar directorio/contactos/cuentas/permisos; los grants anteriores no se revocan al aprobar otro preset. Planificador conserva contactos vía `manage_contacts`; responsable mantiene lectura de su equipo.
 
 Alta unificada, selector múltiple, invitación recuperable y resto de mejoras visuales aún pendientes; no hay nueva UI de funciones ni cambio de tokens. Ver `STATUS.md` para el cierre local 385 tests/41 suites y 127 E2E aplicables. Tres migraciones locales, ninguna compartida/remota; Production intacta y aceptación física PWA/piloto pendiente.
+
+## Modo en vivo v2 — aprobado por el propietario el 22/10/2026
+- «Ahora» en azul claro y «Sigue» en lila claro, siempre con etiqueta escrita; el ámbar queda para alertas de cobertura.
+- Durante la reunión no se muestran estados de confirmación; solo antes de iniciar, un aviso con no disponibles y sin responder.
+- Hasta 3 personas se nombran; con más, resumen por equipos.
+- La nota destacada es un campo nuevo y corto («Indicación para en vivo», máx. 140), no las notas privadas.
+- La vista escenario no muestra notas, indicaciones, archivos ni confirmaciones.
+- Mensajes en vivo solo dentro de la app (sin push), enviados por quien opera en vivo, a escenario, a todos los equipos o a uno, destinados a las personas asignadas en esa reunión.
+- Archivos visibles solo con `read_content`: ver la agenda no implica ver contenidos.
+- Puntualidad: una actividad está a tiempo si duró hasta 1 minuto más de lo previsto; el tablero entre reuniones queda para después.

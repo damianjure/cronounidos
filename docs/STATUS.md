@@ -2,7 +2,7 @@
 
 ## Modo en vivo v2 y puntualidad — 22/10/2026, Supabase compartido + Preview
 
-Rama `codex/live-mode-v2` ([logbook](../odd/tasks/live-mode-v2.md), wireframes aprobados en el canvas «Modo en vivo — antes y después»):
+Rama `codex/live-mode-v2` ([guía y permisos](MODO-EN-VIVO-V2.md), [logbook](../odd/tasks/live-mode-v2.md), wireframes aprobados en el canvas «Modo en vivo — antes y después»):
 - **Ahora/Sigue:** actividad en curso en azul y la siguiente en lila, siempre con etiqueta escrita; «Prepararse» en los últimos 2 minutos; estado «pasado de tiempo» en rojo y «demorado N min» en lo que sigue; barra fija con «Finalizar y avanzar» y «⋯»; finalizadas plegadas — `2969ad0`.
 - **Sigue con contenido:** hasta 3 personas por nombre (regla `read_people`), si son más un resumen por equipos; «Indicación para en vivo» (campo nuevo del editor, máx. 140, solo operación/planificación); archivos con permiso `read_content`; antes de iniciar, aviso de no disponibles/sin responder — `a7176b5`, `bf69222`.
 - **Mensajes en vivo:** desde la consola a la vista escenario (uno a la vez), a todos los equipos o a uno; llegan como aviso y cartel sobre cualquier pantalla a las personas asignadas con la app abierta; solo quien opera en vivo — `6bc2059`.
@@ -10,9 +10,15 @@ Rama `codex/live-mode-v2` ([logbook](../odd/tasks/live-mode-v2.md), wireframes a
 
 Verificación: unit+SQL **561/74**, integración en verde, lint (1 warning preexistente) y tipos; E2E autenticada **59**/1 omitido, base **87**/15 no aplicables, `/crono` **8/8**. Verificador independiente: 1 bloqueante (archivos visibles con solo `read_agenda`) corregido y confirmado en recheck; advertencias A1/A2 aplicadas. Docker local (Colima) subido a 8 GiB/4 CPU porque las corridas fallaban por memoria.
 
-**Activación autorizada por el propietario:** 4 migraciones `20261023090000`…`20261023110000` aplicadas al Supabase compartido `ivmhgizuofxdvvvzdxnl` con verificación md5 del archivo y huellas de funciones (iguales a una base nueva desde los archivos); 0 mensajes y 0 avisos creados; `live_messages` con RLS; `assignment_notifications` agregada a Realtime; `anon` no ejecuta ninguna función nueva. Ramas `codex/ui-audit-second-pass` y `codex/live-mode-v2` pusheadas. Preview **Ready** `dpl_AkwQgKxZALG3Qi4bzsKzQZtH67tA` (target preview) con alias de rama `crono-unidos-git-codex-live-mode-v2-…`. Smoke remoto sin sesión: públicas 200, internas redirigen al ingreso, calendario 401. **Pruebas en celular y escritorio con sesión: a cargo del propietario.**
+**Activación autorizada por el propietario:** 4 migraciones `20261023090000`…`20261023110000` aplicadas al Supabase compartido `ivmhgizuofxdvvvzdxnl` con verificación md5 del archivo y huellas de funciones (iguales a una base nueva desde los archivos); 0 mensajes y 0 avisos creados; `live_messages` con RLS; `assignment_notifications` agregada a Realtime; `anon` no ejecuta ninguna función nueva. Ramas `codex/ui-audit-second-pass` y `codex/live-mode-v2` pusheadas. Preview **Ready** `dpl_G7884SesifntZBBystjy4CDCFi5B` (target preview, ya con Next.js 16.4.2) con alias de rama `crono-unidos-git-codex-live-mode-v2-…`. Smoke remoto sin sesión: públicas 200, internas redirigen al ingreso, calendario 401. **Pruebas en celular y escritorio con sesión: a cargo del propietario.**
 
 Convivencia con Production (misma base): la UI de Production no muestra los campos nuevos; `write_editor_revision` acepta snapshots sin `liveNote`. Production sin cambios.
+
+**Dependencias (22/10/2026, `15f2ffc`):** Next.js 16.4.0 → **16.4.2** y `eslint-config-next` 16.4.2 por una vulnerabilidad crítica publicada ese día (ejecución remota en optimización de imágenes SVG, DoS en server actions); además React/react-dom 19.3.1 y parches de `@supabase/supabase-js`, `lucide-react`, Vitest, Playwright, PGlite y axe. `npm audit --omit=dev`: **0**. Queda `braces` solo en herramientas de lint (no llega a la app; sin corrección sin cambios mayores). Pendientes aparte: TypeScript 7, ESLint 10 y temporal-polyfill 1.0. **Production sigue en Next.js 16.4.0 hasta llevar esta rama a `main`.**
+
+**CI:** `foundation` fallaba en E2E base porque la CI arma la app sin Supabase y el cartel de mensajes en vivo lanzaba un error al no tener cliente; reproducido con el mismo build y corregido en `7878a1d` (base 87/87 con build sin configuración). `authenticated-local` falló tres veces al iniciar Supabase dentro de GitHub (paso previo a los tests; la corrida de `7939400` con las mismas migraciones lo pasó).
+
+**Repositorio:** `damianjure/cronounidos` es **público**. Revisado el diff de esta tanda: sin claves ni datos reales; las claves se leen de variables de entorno.
 
 ## Olas 2 y 3 — 22/10/2026, Supabase compartido + Preview
 
