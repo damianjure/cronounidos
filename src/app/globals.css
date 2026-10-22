@@ -13,6 +13,21 @@
   --sidebar: #163c53;
   --danger: #a82b3a;
   --radius: 12px;
+  /* Spacing (4px grid) and type scale; 13px is the floor for secondary text. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --text-xs: 13px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  /* Coverage and status colors, paired with text labels (never color alone). */
+  --status-red: #b42318;
+  --status-yellow: #8a5300;
+  --status-green: #15803d;
+  --status-gray: #64748b;
   color-scheme: light;
 }
 .dark {
@@ -26,6 +41,10 @@
   --wash: #213c4d;
   --sidebar: #0e283a;
   --danger: #ffa2b0;
+  --status-red: #ff8a80;
+  --status-yellow: #f5b84a;
+  --status-green: #5fd38a;
+  --status-gray: #a4b3c2;
   color-scheme: dark;
 }
 @theme inline {
@@ -41,7 +60,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  font-family: var(--font-sans), "Avenir Next", "Segoe UI", sans-serif;
   font-size: 16px;
   line-height: 1.55;
 }
@@ -148,7 +167,7 @@ p {
 }
 .logo small {
   display: block;
-  font-size: 12px;
+  font-size: var(--text-xs);
   letter-spacing: 0;
   font-weight: 400;
   opacity: 0.8;
@@ -291,7 +310,7 @@ p {
   justify-content: center;
   gap: 4px;
   min-height: 52px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--muted);
   border-radius: 8px;
 }
@@ -400,7 +419,7 @@ p {
   padding: 4px 10px;
   background: var(--wash);
   border-radius: 6px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--accent);
 }
 .member-list {
@@ -505,8 +524,13 @@ p {
   }
   .sidebar-footer {
     margin-top: auto;
-    font-size: 13px;
+    font-size: var(--text-xs);
     color: #b0cad8;
+  }
+  .sidebar-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
   .shell:not([data-preview="mobile"]) .bottom-nav {
     display: none;
@@ -721,7 +745,7 @@ p {
 .planned-time small {
   display: block;
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--text-xs);
 }
 .block-select {
   text-align: left;
@@ -735,7 +759,7 @@ p {
 }
 .block-select small {
   display: block;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--muted);
 }
 .duration-field {
@@ -1221,7 +1245,7 @@ h1 {
 .catalog-description {
   display: block;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 .detail-context {
   margin-bottom: 12px;
@@ -1353,7 +1377,7 @@ h1 {
 .directory-person small,
 .directory-team-member small {
   display: block;
-  font-size: 12px;
+  font-size: var(--text-xs);
   margin-top: 3px;
 }
 .directory-avatar {
@@ -1378,7 +1402,7 @@ h1 {
   display: inline-flex;
   align-items: center;
   padding: 5px 10px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--text);
@@ -2162,7 +2186,7 @@ h3 {
   border-radius: 999px;
   background: var(--danger);
   color: var(--panel);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 700;
   line-height: 22px;
   text-align: center;
@@ -2183,4 +2207,151 @@ h3 {
 }
 .notice-item.unread {
   border-left: 4px solid var(--accent);
+}
+.reason-input {
+  width: 100%;
+  min-height: 90px;
+  padding: 10px 12px;
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+
+/* Calendario: crear solo donde hay intención, leyenda siempre visible. */
+.calendar-day .calendar-add {
+  opacity: 0;
+  transition: opacity 120ms;
+}
+.calendar-day[data-selected="true"] .calendar-add,
+.calendar-day .calendar-add:focus-visible {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .calendar-day:hover .calendar-add {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .calendar-day .calendar-add {
+    transition: none;
+  }
+}
+.calendar-legend {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 var(--space-4);
+}
+.calendar-legend ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.calendar-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.calendar-legend-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+.field-group {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* Impresión / PDF del cronograma: solo la hoja, sin la interfaz. */
+.print-only {
+  display: none;
+}
+@media print {
+  .sidebar,
+  .topbar,
+  .bottom-nav,
+  .skip-link,
+  .no-print,
+  .route-progress,
+  .main > :not(.print-only) {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .shell,
+  .main {
+    display: block;
+    max-width: none;
+    padding: 0 !important;
+    margin: 0;
+    border: 0;
+  }
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 11pt;
+  }
+  .print-sheet h1 {
+    font-size: 16pt;
+    margin-bottom: 12pt;
+  }
+  .print-sheet ol {
+    padding-left: 0;
+    list-style: none;
+  }
+  .print-sheet > ol > li {
+    padding: 6pt 0;
+    border-bottom: 1px solid #999;
+    break-inside: avoid;
+  }
+  .print-section {
+    font-weight: 700;
+    margin-top: 4pt;
+  }
+  @page {
+    margin: 14mm;
+  }
+}
+.report-table {
+  overflow-x: auto;
+}
+.report-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.report-table caption {
+  text-align: left;
+  font-weight: 650;
+  font-size: 1.2rem;
+  margin-bottom: var(--space-3);
+}
+.report-table th,
+.report-table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.setup-steps {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding-left: var(--space-5);
+}
+.setup-steps li[data-done="true"] {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.setup-steps a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }

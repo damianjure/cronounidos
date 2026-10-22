@@ -7,12 +7,41 @@ import {
   summary,
   type CalendarMeeting,
 } from "@/lib/calendar/model";
+// Theme-aware tokens from globals.css; the label always accompanies the color.
 const coverageColors = {
-  gray: "#64748b",
-  red: "#b42318",
-  yellow: "#ad6500",
-  green: "#15803d",
+  gray: "var(--status-gray)",
+  red: "var(--status-red)",
+  yellow: "var(--status-yellow)",
+  green: "var(--status-green)",
 };
+const legend: { color: keyof typeof coverageColors; label: string }[] = [
+  { color: "gray", label: "Sin puestos" },
+  { color: "red", label: "Menos de 60%" },
+  { color: "yellow", label: "60–89% o falta un crítico" },
+  { color: "green", label: "90% o más y críticos confirmados" },
+];
+// Always visible: the circle's colors are explained in words, never by color alone.
+export function CalendarLegend() {
+  return (
+    <div className="calendar-legend">
+      <p className="muted">
+        Mitad izquierda: cobertura · mitad derecha: tipo de reunión
+      </p>
+      <ul aria-label="Cómo leer los indicadores">
+        {legend.map(({ color, label }) => (
+          <li key={color}>
+            <span
+              aria-hidden="true"
+              className="calendar-legend-swatch"
+              style={{ background: coverageColors[color] }}
+            />
+            {label}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 export function MeetingLink({
   meeting,
   compact = false,
@@ -24,6 +53,7 @@ export function MeetingLink({
   return (
     <Link
       className="calendar-meeting"
+      title={meeting.title}
       aria-label={`${meeting.title}${meeting.startLocalTime ? ` · ${meeting.startLocalTime}` : ""} · ${meeting.typeName ?? "Sin tipo"} · ${state.label}${meeting.draft ? " · Borrador" : ""}`}
       href={`/cronograma/${meeting.id}/ver`}
     >

@@ -2,6 +2,7 @@ import { dateLabel } from "@/lib/date-label";
 import Link from "next/link";
 import { z } from "zod";
 import {
+  CalendarLegend,
   CalendarMonth,
   MeetingLink,
 } from "@/components/calendar/calendar-month";
@@ -129,14 +130,7 @@ export default async function Calendar({
             </Button>
           </nav>
         </div>
-        <details>
-          <summary>Cómo leer los indicadores</summary>
-          <p className="muted">
-            Círculo: mitad izquierda = cobertura, mitad derecha = tipo. Gris:
-            sin puestos; rojo: menos de 60%; amarillo: 60–89% o falta un
-            crítico; verde: ≥90% y todos los críticos confirmados.
-          </p>
-        </details>
+        <CalendarLegend />
         <CalendarMonth
           key={month}
           meetings={data.meetings}

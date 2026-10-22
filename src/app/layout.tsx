@@ -1,8 +1,16 @@
 import { appPath } from "@/lib/app-path";
 import type { Metadata, Viewport } from "next";
+import { Nunito_Sans } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { Shell } from "@/components/shell";
 import "./globals.css";
+// Self-hosted at build time: same type on Apple, Android and Windows, with no
+// runtime request to a third party (keeps the CSP and privacy unchanged).
+const sans = Nunito_Sans({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-sans",
+});
 export const metadata: Metadata = {
   title: { default: "Crono US", template: "%s · Crono US" },
   description:
@@ -28,7 +36,7 @@ export const viewport: Viewport = {
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-AR" suppressHydrationWarning>
+    <html lang="es-AR" className={sans.variable} suppressHydrationWarning>
       <body>
         <Providers>
           <Shell>{children}</Shell>
