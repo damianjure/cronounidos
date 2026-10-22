@@ -15,6 +15,7 @@ import {
 import { Button } from "./ui/button";
 import { MobileLayoutContext } from "./use-mobile-layout";
 import { LinkProgress } from "./link-progress";
+import { NoticeBell } from "./notice-bell";
 import { useDisplayMode } from "./display-mode";
 import { RouteArrival } from "./route-arrival";
 import { isSectionActive } from "@/lib/schedule-list";
@@ -107,9 +108,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <span>Crono US</span>
         </Link>
         <span className="muted">Unidos para Servir</span>
-        <Button asChild variant="outline">
-          <Link href="/inicio">Mi espacio</Link>
-        </Button>
+        <div className="topbar-actions">
+          <NoticeBell />
+          <Button asChild variant="outline">
+            <Link href="/inicio">Mi espacio</Link>
+          </Button>
+        </div>
       </header>
       <RouteArrival />
       <main id="contenido" className="main">

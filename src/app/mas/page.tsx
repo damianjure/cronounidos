@@ -11,6 +11,7 @@ import {
   CalendarDays,
   MessageSquare,
   Music2,
+  Bell,
 } from "lucide-react";
 export default async function More() {
   const access = await accessContext();
@@ -38,6 +39,11 @@ export default async function More() {
         <Link href="/personas">
           <Users />
           Personas y equipos
+          <LinkProgress />
+        </Link>
+        <Link href="/avisos">
+          <Bell />
+          Avisos
           <LinkProgress />
         </Link>
         <Link href="/confirmaciones">

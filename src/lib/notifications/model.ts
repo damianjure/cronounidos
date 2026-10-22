@@ -1,0 +1,67 @@
+import { z } from "zod";
+import { dateLabel } from "@/lib/date-label";
+export const noticeKind = z.enum([
+  "assigned",
+  "removed",
+  "schedule_changed",
+  "meeting_cancelled",
+]);
+export type NoticeKind = z.infer<typeof noticeKind>;
+// Payload frozen by the database when the notice was created.
+const noticePayload = z.object({
+  title: z.string(),
+  date: z.string(),
+  time: z.string().optional(),
+  team: z.string().optional(),
+  role: z.string().optional(),
+  activity: z.string().optional(),
+  previousDate: z.string().optional(),
+  previousTime: z.string().optional(),
+});
+export const assignmentNotice = z.object({
+  id: z.uuid(),
+  kind: noticeKind,
+  assignment_id: z.uuid().nullable(),
+  meeting_id: z.uuid(),
+  payload_json: noticePayload,
+  created_at: z.string(),
+  read_at: z.string().nullable(),
+});
+export const assignmentNoticeList = z.array(assignmentNotice);
+export type AssignmentNotice = z.infer<typeof assignmentNotice>;
+const when = (date: string, time?: string) =>
+  [dateLabel(date), time].filter(Boolean).join(" · ");
+export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
+  const what = p.role ? `como ${p.role}` : `en ${p.activity ?? "una reunión"}`;
+  const meeting = [p.title, when(p.date, p.time), p.team]
+    .filter(Boolean)
+    .join(" · ");
+  switch (kind) {
+    case "assigned":
+      return { title: `Te asignaron ${what}`, detail: meeting };
+    case "removed":
+      return {
+        title: p.role
+          ? `Ya no tenés la asignación de ${p.role}`
+          : `Ya no tenés una asignación en ${p.title}`,
+        detail: meeting,
+      };
+    case "meeting_cancelled":
+      return { title: `Se canceló ${p.title}`, detail: meeting };
+    case "schedule_changed": {
+      const before = when(p.previousDate ?? p.date, p.previousTime ?? p.time);
+      return {
+        title: `Cambió el horario de ${p.title}`,
+        detail: [
+          `Ahora ${when(p.date, p.time)} (antes ${before})`,
+          p.role ?? p.activity,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      };
+    }
+  }
+}
+// Only notices about an assignment that is still offered can be answered.
+export const canRespond = (kind: NoticeKind) =>
+  kind === "assigned" || kind === "schedule_changed";
