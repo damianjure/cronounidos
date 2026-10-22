@@ -202,3 +202,51 @@ it("internal notice state and reconcile function are not callable by clients", a
     as(4, `select private.reconcile_assignment_notices('${meeting}')`),
   ).rejects.toThrow(/permission denied/);
 });
+it("suspending and re-approving a member never fakes a removal or a new assignment", async () => {
+  const m2 = id(600),
+    r2 = id(610),
+    p2 = id(630),
+    a2 = id(640);
+  await db.exec(`insert into public.meetings(id,org_id,title,date,start_local_time) values('${m2}','${org}','Segunda reunión',current_date+9,'09:00');
+insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time,published_at) values('${r2}','${org}','${m2}',1,'${id(3)}','2099-11-01T12:00:00Z','Segunda reunión','2099-11-01','09:00',now());
+insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority) values('${p2}','${org}','${m2}','${team}','${role}','critical');
+insert into public.assignments(id,org_id,meeting_id,position_id,person_id) values('${a2}','${org}','${m2}','${p2}','${ana}');
+update public.meetings set published_revision_id='${r2}',status='published' where id='${m2}';`);
+  const count = async () =>
+    (
+      await db.query<{ n: number }>(
+        `select count(*)::int n from public.assignment_notifications where meeting_id='${m2}'`,
+      )
+    ).rows[0].n;
+  expect(await count()).toBe(1);
+  await db.exec(
+    `update public.memberships set status='suspended' where user_id='${id(4)}';update public.meetings set status='published' where id='${m2}';`,
+  );
+  expect(await count()).toBe(1);
+  await db.exec(
+    `update public.memberships set status='approved' where user_id='${id(4)}';update public.meetings set status='published' where id='${m2}';`,
+  );
+  expect(await count()).toBe(1);
+});
+it("publishing many assignments reconciles once per meeting, not once per row", async () => {
+  const m3 = id(700),
+    r3 = id(710);
+  const blocks = Array.from({ length: 40 }, (_, i) => id(720 + i));
+  await db.exec(`insert into public.meetings(id,org_id,title,date,start_local_time) values('${m3}','${org}','Reunión grande',current_date+12,'09:00');
+insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time,published_at) values('${r3}','${org}','${m3}',1,'${id(3)}','2099-11-08T12:00:00Z','Reunión grande','2099-11-08','09:00',null);
+insert into public.meeting_blocks(id,org_id,revision_id,sort_order,name,duration_seconds,team_id) values ${blocks.map((b, i) => `('${b}','${org}','${r3}',${i},'Bloque ${i}',60,'${team}')`).join(",")};
+insert into public.assignments(org_id,meeting_id,block_id,person_id,team_id) select '${org}','${m3}',b.id,p.id,'${team}' from public.meeting_blocks b cross join (values('${ana}'::uuid),('${beto}'::uuid)) p(id) where b.revision_id='${r3}';`);
+  const started = performance.now();
+  await db.exec(
+    `update public.meeting_revisions set published_at=now() where id='${r3}';update public.meetings set published_revision_id='${r3}',status='published' where id='${m3}';update public.assignments set responded_at=null where meeting_id='${m3}';`,
+  );
+  // 80 row triggers: one reconcile per meeting keeps this well under a second.
+  expect(performance.now() - started).toBeLessThan(1500);
+  expect(
+    (
+      await db.query<{ n: number }>(
+        `select count(*)::int n from public.assignment_notifications where meeting_id='${m3}'`,
+      )
+    ).rows[0].n,
+  ).toBe(80);
+});
