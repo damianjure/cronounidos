@@ -63,6 +63,7 @@ export const responsibleSchema = z.object({
   teamId: uuid.nullable(),
   roleId: uuid.nullable(),
 });
+export const MAX_BLOCK_GUESTS = 20;
 // One-time guest (speaker, preacher): not a person, not an assignment.
 export const guestSchema = z.object({
   name: z.string().trim().min(1).max(120),
@@ -102,7 +103,7 @@ export const blockSchema = z.object({
   messageIds: z.array(uuid).max(100),
   resourceIds: z.array(uuid).max(100),
   responsibles: z.array(responsibleSchema).max(100),
-  guests: z.array(guestSchema).max(20).default([]),
+  guests: z.array(guestSchema).max(MAX_BLOCK_GUESTS).default([]),
   subactivities: z.array(subactivitySchema).max(100),
 });
 export const metadataSchema = z.object({
@@ -296,6 +297,24 @@ export function matchPeople<T extends { name: string }>(
   const q = searchText(query);
   if (!q) return [];
   return people.filter((p) => searchText(p.name).includes(q)).slice(0, limit);
+}
+export type AddGuestResult =
+  | { ok: true; guests: z.infer<typeof guestSchema>[] }
+  | { ok: false; reason: "full" | "duplicate" };
+// Same limits as guestSchema, checked before the snapshot is saved.
+export function addGuest(
+  guests: z.infer<typeof guestSchema>[],
+  name: string,
+  role: string,
+): AddGuestResult {
+  const clean = name.trim().slice(0, 120);
+  if (guests.length >= MAX_BLOCK_GUESTS) return { ok: false, reason: "full" };
+  if (guests.some((g) => searchText(g.name) === searchText(clean)))
+    return { ok: false, reason: "duplicate" };
+  return {
+    ok: true,
+    guests: [...guests, { name: clean, role: role.trim().slice(0, 80) }],
+  };
 }
 export const FREE_TIME_NAME = "Tiempo libre";
 export function isFreeBlock(block: Pick<EditorBlock, "kind">) {

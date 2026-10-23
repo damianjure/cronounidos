@@ -1,5 +1,6 @@
 import { it, expect } from "vitest";
 import {
+  addGuest,
   emptyBlock,
   freeBlock,
   isFreeBlock,
@@ -407,4 +408,25 @@ it("los invitados son nombre y rol de la actividad, sin persona", async () => {
   expect(matchPeople(people, "jua").map((p) => p.id)).toEqual(["2", "3"]);
   expect(matchPeople(people, "  ")).toEqual([]);
   expect(matchPeople(people, "a", 2)).toHaveLength(2);
+});
+
+it("addGuest respeta el tope de 20 y no repite nombres", () => {
+  const guests = [{ name: "Pr. Juan Ficticio", role: "Predicador" }];
+  expect(addGuest(guests, " Ana Ficticia ", "Oradora")).toEqual({
+    ok: true,
+    guests: [...guests, { name: "Ana Ficticia", role: "Oradora" }],
+  });
+  expect(addGuest(guests, "pr. juan ficticio", "")).toEqual({
+    ok: false,
+    reason: "duplicate",
+  });
+  const full = Array.from({ length: 20 }, (_, i) => ({
+    name: `G${i}`,
+    role: "",
+  }));
+  expect(addGuest(full, "Otro", "")).toEqual({ ok: false, reason: "full" });
+  expect(addGuest([], "x".repeat(130), "")).toEqual({
+    ok: true,
+    guests: [{ name: "x".repeat(120), role: "" }],
+  });
 });

@@ -30,6 +30,7 @@ import {
 } from "@/app/(interno)/cronograma/actions";
 import { saveTemplate } from "@/app/(interno)/cronograma/catalogos/actions";
 import {
+  addGuest,
   safeUrl,
   emptyBlock,
   freeBlock,
@@ -1323,19 +1324,21 @@ export function MeetingEditor({
                         canCreatePerson={canCreatePerson}
                         disabled={busy}
                         onSelect={setPerson}
-                        onGuest={(name) =>
-                          edit({
-                            guests: [
-                              ...active.guests,
-                              {
-                                name,
-                                role:
-                                  catalog.roles.find((r) => r.id === role)
-                                    ?.name ?? "",
-                              },
-                            ],
-                          })
-                        }
+                        onGuest={(name) => {
+                          const added = addGuest(
+                            active.guests,
+                            name,
+                            catalog.roles.find((r) => r.id === role)?.name ??
+                              "",
+                          );
+                          if (added.ok) edit({ guests: added.guests });
+                          else
+                            toast(
+                              added.reason === "full"
+                                ? "Una actividad admite hasta 20 invitados."
+                                : "Ese invitado ya está en la actividad.",
+                            );
+                        }}
                         onCreatePerson={async (firstName, lastName) => {
                           const created = await createPerson(
                             firstName,
