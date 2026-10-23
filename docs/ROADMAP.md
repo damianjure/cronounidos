@@ -1,5 +1,7 @@
 # Roadmap de desarrollo para Codex
 
+> **Evolución posterior — 23/10/2026:** ver [Roadmap v2](ROADMAP-V2.md). Dirección prioritaria aprobada; plan documentado sin implementación. Este archivo conserva los sprints y checkpoints históricos; el estado vigente está en [STATUS.md](STATUS.md).
+
 Cada sprint termina con código ejecutable, commits, migraciones reproducibles y pruebas.
 
 ## Sprint 0 — Proyecto base (cerrado)
