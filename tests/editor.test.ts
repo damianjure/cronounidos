@@ -368,3 +368,43 @@ it("el tiempo libre no admite responsables ni paralelas", () => {
     }).success,
   ).toBe(false);
 });
+it("los invitados son nombre y rol de la actividad, sin persona", async () => {
+  const { splitFullName, matchPeople } = await import("@/lib/editor/model");
+  const block = {
+    ...emptyBlock("Plenaria"),
+    guests: [{ name: "Pr. Juan Ficticio", role: "Predicador" }],
+  };
+  expect(
+    snapshotSchema.safeParse({ ...fixture(), blocks: [block] }).success,
+  ).toBe(true);
+  expect(emptyBlock("Otra").guests).toEqual([]);
+  for (const guests of [
+    [{ name: " ", role: "" }],
+    [{ name: "x".repeat(121), role: "" }],
+    Array.from({ length: 21 }, (_, i) => ({ name: `G${i}`, role: "" })),
+  ])
+    expect(
+      snapshotSchema.safeParse({ ...fixture(), blocks: [{ ...block, guests }] })
+        .success,
+    ).toBe(false);
+  expect(
+    snapshotSchema.safeParse({
+      ...fixture(),
+      blocks: [{ ...freeBlock(), guests: block.guests }],
+    }).success,
+  ).toBe(false);
+  expect(splitFullName("  Juan  Carlos Pérez ")).toEqual({
+    firstName: "Juan Carlos",
+    lastName: "Pérez",
+  });
+  expect(splitFullName("Juan")).toEqual({ firstName: "Juan", lastName: "" });
+  const people = [
+    { id: "1", name: "Ángela Ruiz" },
+    { id: "2", name: "Juan Pérez" },
+    { id: "3", name: "Juana Gómez" },
+  ];
+  expect(matchPeople(people, "angela").map((p) => p.id)).toEqual(["1"]);
+  expect(matchPeople(people, "jua").map((p) => p.id)).toEqual(["2", "3"]);
+  expect(matchPeople(people, "  ")).toEqual([]);
+  expect(matchPeople(people, "a", 2)).toHaveLength(2);
+});

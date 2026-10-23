@@ -1,7 +1,7 @@
 "use client";
 import { appPath } from "@/lib/app-path";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import {
@@ -26,6 +26,7 @@ import { justifyUnavailable } from "@/app/(interno)/disponibilidad/actions";
 import {
   saveMeeting,
   duplicateMeeting,
+  quickCreatePerson,
 } from "@/app/(interno)/cronograma/actions";
 import { saveTemplate } from "@/app/(interno)/cronograma/catalogos/actions";
 import {
@@ -47,6 +48,7 @@ import {
   type CopyOptions,
 } from "@/lib/editor/model";
 import { optimisticSave } from "@/lib/editor/transaction";
+import { ResponsiblePicker } from "./responsible-picker";
 import { CustomFields } from "./custom-fields";
 import { SortableBlock } from "./sortable-block";
 import { EditorDetail } from "./editor-detail";
@@ -56,7 +58,6 @@ import { useUnsavedChanges } from "./use-unsaved-changes";
 import {
   blockPresentation,
   editorHeadingSummary,
-  searchText,
 } from "@/lib/editor/presentation";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import { useDetailStack } from "@/components/ui/detail-sheet";
@@ -75,19 +76,31 @@ const copyLabels: Record<keyof CopyOptions, string> = {
 };
 export function MeetingEditor({
   initial,
-  catalog,
+  catalog: baseCatalog,
   demo = false,
   initialBlock,
   unavailability = [],
+  canCreatePerson = demo,
 }: {
   initial: EditorSnapshot;
   catalog: Catalog;
   demo?: boolean;
   initialBlock?: string;
+  // «Crear persona» needs the directory create permission (`assign`).
+  canCreatePerson?: boolean;
   // Marked days of people the session can assign (dates only, no notes).
   unavailability?: { person_id: string; starts_on: string; ends_on: string }[];
 }) {
   const mobile = useMobileLayout();
+  // People created from the editor join the catalog without a reload.
+  const [createdPeople, setCreatedPeople] = useState<CatalogItem[]>([]);
+  const catalog = useMemo(
+    () => ({
+      ...baseCatalog,
+      people: [...baseCatalog.people, ...createdPeople],
+    }),
+    [baseCatalog, createdPeople],
+  );
   const [confirmDialog, confirm] = useConfirm();
   const [reasonDialog, askReason] = useReasonPrompt();
   const details = useDetailStack<AgendaFrame>();
@@ -110,7 +123,6 @@ export function MeetingEditor({
   const [failDemo, setFailDemo] = useState(false);
   const [copyOptions, setCopyOptions] = useState(defaultCopyOptions);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [peopleQuery, setPeopleQuery] = useState("");
   const detailPanel = useRef<HTMLElement>(null);
   const [person, setPerson] = useState("");
   const [team, setTeam] = useState("");
@@ -196,7 +208,6 @@ export function MeetingEditor({
     setPerson("");
     setTeam("");
     setRole("");
-    setPeopleQuery("");
   }
   function addBlock(block: EditorBlock) {
     setSnapshot((current) => ({
@@ -1106,8 +1117,39 @@ export function MeetingEditor({
                       data-detail-section="team"
                     >
                       <summary>
-                        Responsables ({active.responsibles.length})
+                        Responsables (
+                        {active.responsibles.length + active.guests.length})
                       </summary>
+                      {active.guests.map((g, index) => (
+                        <div
+                          className="selection-row"
+                          key={`guest-${index}-${g.name}`}
+                        >
+                          <span>
+                            {g.name}
+                            <small>
+                              <span className="guest-tag">Invitado</span>
+                              {g.role ? ` · ${g.role}` : ""} · Solo esta
+                              actividad, sin confirmación
+                            </small>
+                          </span>
+                          <button
+                            type="button"
+                            className="icon-button"
+                            disabled={busy}
+                            aria-label={`Quitar invitado ${g.name}`}
+                            onClick={() =>
+                              edit({
+                                guests: active.guests.filter(
+                                  (_, i) => i !== index,
+                                ),
+                              })
+                            }
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+                      ))}
                       {active.responsibles.map((r, index) => (
                         <div
                           className="selection-row"
@@ -1179,41 +1221,56 @@ export function MeetingEditor({
                               ))}
                           </select>
                         </label>
-                        <label className="field">
-                          Buscar persona
-                          <input
-                            type="search"
-                            value={peopleQuery}
-                            onChange={(event) =>
-                              setPeopleQuery(event.target.value)
-                            }
-                          />
-                        </label>
-                        <label className="field">
-                          Persona
-                          <select
-                            value={person}
-                            onChange={(e) => setPerson(e.target.value)}
-                            disabled={busy}
-                          >
-                            <option value="">Seleccionar</option>
-                            {catalog.people
-                              .filter(
-                                (p) =>
-                                  searchText(p.name).includes(
-                                    searchText(peopleQuery),
-                                  ) || p.id === person,
-                              )
-                              .map((p) => (
-                                <option key={p.id} value={p.id}>
-                                  {unavailable.has(p.id)
-                                    ? `${p.name} · no disponible ese día`
-                                    : p.name}
-                                </option>
-                              ))}
-                          </select>
-                        </label>
                       </div>
+                      <ResponsiblePicker
+                        key={active.clientKey}
+                        people={catalog.people}
+                        unavailable={unavailable}
+                        selected={person}
+                        canCreatePerson={canCreatePerson}
+                        disabled={busy}
+                        onSelect={setPerson}
+                        onGuest={(name) =>
+                          edit({
+                            guests: [
+                              ...active.guests,
+                              {
+                                name,
+                                role:
+                                  catalog.roles.find((r) => r.id === role)
+                                    ?.name ?? "",
+                              },
+                            ],
+                          })
+                        }
+                        onCreatePerson={async (firstName, lastName) => {
+                          const created = demo
+                            ? {
+                                ok: true as const,
+                                personId: crypto.randomUUID(),
+                                name: `${firstName} ${lastName}`,
+                              }
+                            : await quickCreatePerson({
+                                requestId: crypto.randomUUID(),
+                                firstName,
+                                lastName,
+                                teamId: team || null,
+                              });
+                          if (!created.ok) {
+                            setError(created.message);
+                            return false;
+                          }
+                          setCreatedPeople((list) => [
+                            ...list,
+                            { id: created.personId, name: created.name },
+                          ]);
+                          setPerson(created.personId);
+                          toast(
+                            `${created.name} quedó en el directorio. Tocá «Agregar responsable» para sumarla.`,
+                          );
+                          return true;
+                        }}
+                      />
                       <Button
                         variant="outline"
                         disabled={busy || !person}

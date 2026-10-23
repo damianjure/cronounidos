@@ -2464,3 +2464,38 @@ h3 {
   align-items: center;
   min-height: 44px;
 }
+
+/* Responsible field: directory suggestions, guest and create options. */
+.responsible-picker {
+  position: relative;
+}
+.responsible-options {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  max-height: 280px;
+  overflow-y: auto;
+}
+.responsible-options li {
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.responsible-options li[aria-selected="true"] {
+  background: var(--wash);
+}
+.responsible-options li[data-kind="guest"],
+.responsible-options li[data-kind="create"] {
+  font-weight: 600;
+}
+.guest-tag {
+  font-weight: 700;
+}
+.quick-person {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+}

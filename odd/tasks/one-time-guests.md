@@ -18,7 +18,7 @@ Assumption (to confirm): guest names are visible to whoever can read the activit
 | ID | Specs | Content | Route | Status |
 |----|-------|---------|-------|--------|
 | T1 | S1, S4 | SQL: `block_guests` per revision, editor write/read, duplication, live snapshot, RLS | inline | done (local only) |
-| T2 | S2, S3 | Editor: single responsible field with suggestions, «Agregar como invitado», «Crear persona» | inline | pending |
+| T2 | S2, S3 | Editor: single responsible field with suggestions, «Agregar como invitado», «Crear persona» | inline | done |
 | T3 | S4 | Internal agenda, print and live console show «Invitado» | inline | pending |
 | T4 | S5 | «Pasar a persona» from a guest | inline | pending |
 
@@ -32,3 +32,4 @@ Route evidence: sequential units over the same editor and snapshot model; no wri
 - **L4 (owner):** "¿la aplicación, a medida que voy escribiendo un nombre, me va ofreciendo los nombres que ya están en el directorio?" — today: a «Buscar persona» box filters a separate «Persona» select.
 - **L5 (owner):** "ok" — replace both with one field with live suggestions.
 - **L6 (22/10/2026):** T1 done. `block_guests` (name 1–120, role ≤80, ≤20 per activity, none on free time), select-only for `authenticated` under `block_can(read_agenda)`, frozen like other block parts. Editor snapshot and live snapshot carry `guests`; duplication copies them only with the responsibles (in-place rewrite like 20261016024704, after a first copy of the old definition broke the parallel-person clause — caught by `editor.test.ts`). Readers never see draft guests. RED 4/4 then GREEN; unit+SQL 577/76. Migration local only.
+- **L7 (22/10/2026):** T2 done. Model: `guests` (≤20, name 1–120, role ≤80, none on free time), `splitFullName`, `matchPeople`. `ResponsiblePicker` replaces «Buscar persona» + «Persona»: accessible combobox with directory suggestions (accent-insensitive, unavailable marked), «+ Agregar “<nombre>” como invitado» (role taken from the «Rol» select) and, only with `assign`, «+ Crear persona “<nombre>”» → inline first/last name form → `quickCreatePerson` (same `create_directory_person` and validation as /personas, via `editorContext`); the new person joins the editor catalog and is selected. Guests list with «Invitado» tag and remove. Checks: unit+SQL 579/76 (RED then GREEN for model and action), base E2E 89 passed incl. new picker test with Axe. A first version imported `@/lib/auth` into the actions and broke `meeting-form-action.test.ts`; fixed by using `editorContext`.
