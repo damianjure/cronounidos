@@ -72,7 +72,7 @@ it("the live snapshot tells free time apart", async () => {
     "activity",
   ]);
 });
-it("Puntualidad leaves free time out but keeps real start times", async () => {
+it("Puntualidad lists free time flagged and plans it in the total", async () => {
   await db.exec(`insert into public.meeting_live_state(meeting_id,org_id,revision_id,active_block_id,status,started_at,closed_at,version) values('${meeting}','${org}','${rev}',null,'finished','2099-11-06 14:00+00','2099-11-06 15:50+00',6);
 insert into private.block_executions(meeting_id,block_id,actual_started_at,actual_ended_at) values
  ('${meeting}','${id(320)}','2099-11-06 14:00+00','2099-11-06 14:30+00'),
@@ -87,17 +87,32 @@ insert into private.block_executions(meeting_id,block_id,actual_started_at,actua
         `select public.timing_report('${org}','2099-11-01','2099-11-30') as r`,
       )
     ).rows[0] as {
-      r: { blocks: { name: string; plannedStart: string }[] }[];
+      r: {
+        plannedSeconds: number;
+        blocks: {
+          name: string;
+          free: boolean;
+          plannedStart: string;
+          plannedSeconds: number;
+        }[];
+      }[];
     }
   ).r;
-  expect(report[0].blocks.map((b) => b.name)).toEqual([
-    "Café",
-    "Foro",
-    "Cierre",
+  expect(report[0].blocks.map((b) => [b.name, b.free])).toEqual([
+    ["Café", false],
+    ["Cambio de panel", true],
+    ["Foro", false],
+    ["Preparación interna", true],
+    ["Cierre", false],
   ]);
-  expect(new Date(report[0].blocks[2].plannedStart).toISOString()).toBe(
+  expect(new Date(report[0].blocks[4].plannedStart).toISOString()).toBe(
     "2099-11-06T15:30:00.000Z",
   );
+  // The total is the sum of the listed blocks, free time included.
+  expect(report[0].plannedSeconds).toBe(6600);
+  expect(
+    report[0].blocks.reduce((sum, b) => sum + b.plannedSeconds, 0),
+  ).toBe(report[0].plannedSeconds);
 });
 it("the editor saves and returns the kind; free time takes no responsibles", async () => {
   const metadata = `'{"title":"Borrador","date":"2099-11-07","startLocalTime":"10:00","timezone":"America/Argentina/Buenos_Aires"}'`;
