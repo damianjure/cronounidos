@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { freeTimeLabel } from "@/lib/agenda/model";
 const isoDay = /^\d{4}-\d{2}-\d{2}$/;
 // Report period from the query, defaulting to the last 90 days.
 export function reportRange(
@@ -28,6 +29,8 @@ export const timingReport = z.array(
     blocks: z.array(
       z.object({
         name: z.string(),
+        // Absent in reports from before free time was listed.
+        free: z.boolean().default(false),
         plannedStart: z.string(),
         plannedSeconds: z.number(),
         actualStart: z.string().nullable(),
@@ -46,7 +49,8 @@ export function timingRows(meeting: TimingMeeting) {
   const rows = meeting.blocks.map((b) => {
     const executed = b.actualStart !== null && b.actualSeconds !== null;
     return {
-      name: b.name,
+      name: b.free ? freeTimeLabel(b.name) : b.name,
+      free: b.free,
       plannedStart: b.plannedStart,
       actualStart: b.actualStart,
       startDiff: b.actualStart ? minutesBetween(b.plannedStart, b.actualStart) : null,
@@ -61,12 +65,14 @@ export function timingRows(meeting: TimingMeeting) {
       executed,
     };
   });
+  // Free time is listed but is not an activity that can be on time or missed.
+  const activities = rows.filter((r) => !r.free);
   return {
     rows,
     summary: {
-      executed: rows.filter((r) => r.executed).length,
-      total: rows.length,
-      onTime: rows.filter((r) => r.onTime).length,
+      executed: activities.filter((r) => r.executed).length,
+      total: activities.length,
+      onTime: activities.filter((r) => r.onTime).length,
       startDiff: minutesBetween(meeting.plannedStart, meeting.startedAt),
       plannedMinutes: minutes(meeting.plannedSeconds),
       actualMinutes: minutes(meeting.actualSeconds),
