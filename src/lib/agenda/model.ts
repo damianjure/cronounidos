@@ -6,9 +6,15 @@ import {
   type Catalog,
   type EditorSnapshot,
   plannedTimes,
+  isFreeBlock,
+  FREE_TIME_NAME,
 } from "@/lib/editor/model";
 
 export type AgendaPerson = { id: string; name: string; role: string };
+export type AgendaGuest = { name: string; role: string };
+export function guestLabel(guest: AgendaGuest) {
+  return guest.role ? `${guest.name} · ${guest.role}` : guest.name;
+}
 export type AgendaSection = {
   id: string;
   title: string;
@@ -20,8 +26,14 @@ export type AgendaBlock = {
   id: string;
   name: string;
   start: string;
+  // Planned end, shown for free time ("14:30–14:35").
+  end?: string;
   durationSeconds: number;
+  // Free time: no activity, shown as «Libre».
+  free?: boolean;
   people: AgendaPerson[];
+  // One-time guests: name and role, not directory people.
+  guests?: AgendaGuest[];
   teams: { id: string; name: string; people: AgendaPerson[] }[];
   sections: { title: string; items: AgendaSection[] }[];
 };
@@ -45,6 +57,10 @@ export function consultationRevision(meeting: {
 export function resourceHref(id: string, url: string | null, hasFile: boolean) {
   if (hasFile) return appPath(`/recursos/${z.uuid().parse(id)}`);
   return safeUrl.safeParse(url).success ? url! : undefined;
+}
+export function freeTimeLabel(name: string) {
+  const own = name.trim();
+  return own && own !== FREE_TIME_NAME ? `Libre · ${own}` : "Libre";
 }
 export function editorAgenda(
   snapshot: EditorSnapshot,
@@ -75,7 +91,10 @@ export function editorAgenda(
       id: b.clientKey,
       name: b.name,
       start: times[index].label,
+      end: times[index].endLabel,
       durationSeconds: b.durationSeconds,
+      free: isFreeBlock(b),
+      guests: b.guests,
       people,
       teams: [...teamIds].flatMap((id) => {
         const team = catalog.teams.find((t) => t.id === id);

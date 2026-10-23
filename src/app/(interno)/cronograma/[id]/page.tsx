@@ -27,6 +27,16 @@ export default async function Editor({
           .gte("ends_on", new Date().toISOString().slice(0, 10))
       : { data: [], error: null };
   if (away.error) throw new Error("No se pudo consultar la disponibilidad.");
+  // «Crear persona» is offered only to who can already create people.
+  const canCreatePerson =
+    access.state === "approved" &&
+    (
+      await access.client.rpc("has_permission", {
+        p_org: access.orgId,
+        p_permission: "assign",
+        p_team: null,
+      })
+    ).data === true;
   return (
     <>
       <p>
@@ -43,6 +53,7 @@ export default async function Editor({
         catalog={catalog}
         initialBlock={query.block}
         unavailability={away.data ?? []}
+        canCreatePerson={canCreatePerson}
       />
     </>
   );

@@ -3,7 +3,11 @@ import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { dateLabel } from "@/lib/date-label";
 import { minutesLabel } from "@/lib/live/model";
-import type { AgendaBlock } from "@/lib/agenda/model";
+import {
+  freeTimeLabel,
+  guestLabel,
+  type AgendaBlock,
+} from "@/lib/agenda/model";
 // Printable run sheet built only from the blocks this session may already see.
 export function PrintSheet({
   title,
@@ -22,10 +26,14 @@ export function PrintSheet({
           <li key={block.id}>
             <p>
               <strong>
-                {block.start} · {block.name}
+                {block.start} ·{" "}
+                {block.free ? freeTimeLabel(block.name) : block.name}
               </strong>{" "}
               · {minutesLabel(block.durationSeconds)}
             </p>
+            {!!block.guests?.length && (
+              <p>Invitado: {block.guests.map(guestLabel).join(", ")}</p>
+            )}
             {block.teams.map((team) => (
               <p key={team.id}>
                 {team.name}

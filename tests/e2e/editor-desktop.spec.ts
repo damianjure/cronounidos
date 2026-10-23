@@ -309,3 +309,163 @@ test("controles no se superponen y opciones avanzadas es la última sección", a
     .click();
   await expect(sections.last()).toHaveAttribute("open", "");
 });
+
+test("tiempo libre: fila gris «LIBRE», suma su duración y panel acotado", async ({
+  page,
+}) => {
+  const rows = page.locator(".editor-timeline > li");
+  await expect(rows).toHaveCount(4);
+  await page
+    .getByRole("button", { name: "Tiempo libre", exact: true })
+    .first()
+    .click();
+  await expect(rows).toHaveCount(5);
+  const free = rows.last();
+  await expect(free).toHaveClass(/is-free/);
+  await expect(free).toContainText("LIBRE · Tiempo libre");
+  await expect(free).toContainText("Sin actividad");
+  // It counts like any activity: 65 + 5 minutes.
+  await expect(page.locator(".editor-summary")).toContainText("70 min");
+  await expect(page.locator(".editor-summary")).toContainText("11:10");
+  await expect(page.getByLabel("Nombre (opcional)")).toHaveValue(
+    "Tiempo libre",
+  );
+  const show = page.getByLabel("Mostrar en la agenda pública como «Libre»");
+  await expect(show).toBeChecked();
+  for (const hidden of [
+    "Equipo principal",
+    "Notas privadas",
+    "Indicación para en vivo",
+  ])
+    await expect(page.getByLabel(hidden, { exact: true })).toHaveCount(0);
+  await expect(page.getByText(/^Responsables \(/)).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Ir a canciones", exact: true }),
+  ).toBeHidden();
+  // Hidden from the public agenda, still timed.
+  await show.uncheck();
+  await expect(free).toContainText("Sin actividad · Interna");
+  // A blank name falls back to «Tiempo libre».
+  await page.getByLabel("Nombre (opcional)").fill("");
+  await page.getByLabel("Nombre (opcional)").blur();
+  await expect(page.getByLabel("Nombre (opcional)")).toHaveValue(
+    "Tiempo libre",
+  );
+  // It moves like any activity.
+  await page
+    .getByRole("button", { name: "Mover Tiempo libre arriba", exact: true })
+    .click();
+  await expect(rows.nth(3)).toHaveClass(/is-free/);
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .include(".editor-timeline")
+        .withTags(["wcag2a", "wcag2aa"])
+        .analyze()
+    ).violations,
+  ).toEqual([]);
+});
+
+test("responsables: sugerencias al escribir, invitado de una sola vez y crear persona", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "Ir a equipo", exact: true }).click();
+  const field = page.getByRole("combobox", { name: "Persona o invitado" });
+  // Directory suggestions while typing, accent and case insensitive.
+  await field.fill("ALEX");
+  const options = page.getByRole("listbox").getByRole("option");
+  await expect(options.first()).toHaveText("Alex Ejemplo");
+  await expect(options.nth(1)).toHaveText("+ Agregar “ALEX” como invitado");
+  await expect(options.nth(2)).toHaveText("+ Crear persona “ALEX”");
+  await field.press("Enter");
+  await expect(
+    page.getByRole("status").filter({ hasText: "Elegida" }),
+  ).toContainText("Alex Ejemplo");
+  await page
+    .getByRole("button", { name: "Agregar responsable", exact: true })
+    .click();
+  const section = page.locator('[data-detail-section="team"]');
+  await expect(section.locator("summary")).toContainText("Responsables (1)");
+  // A one-time guest: no person, labelled «Invitado».
+  await field.fill("Pr. Juan Ficticio");
+  await page
+    .getByRole("option", {
+      name: "+ Agregar “Pr. Juan Ficticio” como invitado",
+    })
+    .click();
+  await expect(section).toContainText("Pr. Juan Ficticio");
+  await expect(section).toContainText("Invitado");
+  await expect(section.locator("summary")).toContainText("Responsables (2)");
+  // The guest role is free text, not limited to team roles.
+  await page.getByLabel("Rol de Pr. Juan Ficticio").fill("Expositor");
+  await expect(page.getByLabel("Rol de Pr. Juan Ficticio")).toHaveValue(
+    "Expositor",
+  );
+  // Keyboard reaches the create option too.
+  await field.fill("Rocío Nueva Persona");
+  // No directory match: the guest option comes first, create second.
+  await field.press("ArrowDown");
+  await field.press("Enter");
+  await expect(page.getByLabel("Nombre", { exact: true })).toHaveValue(
+    "Rocío Nueva",
+  );
+  await expect(page.getByLabel("Apellido", { exact: true })).toHaveValue(
+    "Persona",
+  );
+  await page
+    .getByRole("button", { name: "Crear y elegir", exact: true })
+    .click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Elegida" }),
+  ).toContainText("Rocío Nueva Persona");
+  // The new person is now a directory suggestion.
+  await field.fill("rocio");
+  await expect(options.first()).toHaveText("Rocío Nueva Persona");
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .include('[data-detail-section="team"]')
+        .withTags(["wcag2a", "wcag2aa"])
+        .analyze()
+    ).violations,
+  ).toEqual([]);
+});
+
+test("invitado: «Pasar a persona» lo reemplaza por un responsable del directorio", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "Ir a equipo", exact: true }).click();
+  const field = page.getByRole("combobox", { name: "Persona o invitado" });
+  await field.fill("Pr. Juan Ficticio");
+  await page
+    .getByRole("option", {
+      name: "+ Agregar “Pr. Juan Ficticio” como invitado",
+    })
+    .click();
+  const section = page.locator('[data-detail-section="team"]');
+  await expect(section.getByText("Invitado", { exact: true })).toBeVisible();
+  await page
+    .getByRole("button", {
+      name: "Pasar Pr. Juan Ficticio a persona del directorio",
+    })
+    .click();
+  await expect(page.getByLabel("Nombre", { exact: true })).toHaveValue(
+    "Pr. Juan",
+  );
+  await expect(page.getByLabel("Apellido", { exact: true })).toHaveValue(
+    "Ficticio",
+  );
+  await page
+    .getByRole("button", { name: "Crear y reemplazar", exact: true })
+    .click();
+  // Same count: the guest became a responsible person.
+  await expect(section.locator("summary")).toContainText("Responsables (1)");
+  await expect(section.getByText("Invitado", { exact: true })).toHaveCount(0);
+  await expect(section).toContainText("Pr. Juan Ficticio");
+  await expect(section).toContainText("Confirmación pendiente al guardar");
+  // Now a directory suggestion.
+  await field.fill("juan fic");
+  await expect(
+    page.getByRole("listbox").getByRole("option").first(),
+  ).toHaveText("Pr. Juan Ficticio");
+});

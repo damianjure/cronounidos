@@ -51,9 +51,10 @@ for (const [command, args] of [
       "playwright",
       "test",
       "--config",
-      prefix
-        ? "playwright.basepath.config.ts"
-        : "playwright.authenticated.config.ts",
+      process.env.E2E_PLAYWRIGHT_CONFIG ||
+        (prefix
+          ? "playwright.basepath.config.ts"
+          : "playwright.authenticated.config.ts"),
     ],
   ],
 ]) {

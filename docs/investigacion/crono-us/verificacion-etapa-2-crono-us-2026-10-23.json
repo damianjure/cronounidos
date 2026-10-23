@@ -1,0 +1,131 @@
+{
+  "date": "2026-10-23",
+  "scope": "Control de documentos; no pruebas de aplicación ni QA remota.",
+  "documents": [
+    {
+      "markdown": "docs/investigacion/crono-us/00-indice-crono-us-2026-10-23.md",
+      "pdf": "output/pdf/00-indice-crono-us-2026-10-23.pdf",
+      "markdown_sha256": "6d16a6cd80f8cece8fb97dfe044845b4c70a2cdf780b60390021270491278664",
+      "pdf_sha256": "e7a4213a0907b0ae52349c1955fd40e8972285f23450f12ae106811126813e8e",
+      "pages": 3,
+      "expected_word_tokens": 990,
+      "missing_semantic_segments": {},
+      "text_parity_pass": true,
+      "out_of_bounds_characters": [],
+      "bounds_pass": true
+    },
+    {
+      "markdown": "docs/investigacion/crono-us/02-procedimientos-y-herramientas-crono-us-2026-10-23.md",
+      "pdf": "output/pdf/02-procedimientos-y-herramientas-crono-us-2026-10-23.pdf",
+      "markdown_sha256": "13dee109e0891c0b27c52a7012d50de7bbdfce4d0975eb2be6f8d16287a6ff7d",
+      "pdf_sha256": "b55d30b36749f6d901249644f62fb9a592f21d61dac7bde420e231439379bad0",
+      "pages": 6,
+      "expected_word_tokens": 2978,
+      "missing_semantic_segments": {},
+      "text_parity_pass": true,
+      "out_of_bounds_characters": [],
+      "bounds_pass": true
+    }
+  ],
+  "local_links": [
+    {
+      "source": "guia-revision-crono-us-2026-10-23.md",
+      "label": "guia-revision-crono-us-2026-10-23.md",
+      "target": "/Users/damian/Documents/ChatGPT/Crono Unidos/docs/investigacion/crono-us/guia-revision-crono-us-2026-10-23.md",
+      "exists": true
+    },
+    {
+      "source": "guia-revision-crono-us-2026-10-23.md",
+      "label": "guia-revision-crono-us-2026-10-23.pdf",
+      "target": "/Users/damian/Documents/ChatGPT/Crono Unidos/output/pdf/guia-revision-crono-us-2026-10-23.pdf",
+      "exists": true
+    },
+    {
+      "source": "guia-revision-crono-us-2026-10-23.md",
+      "label": "contexto inicial",
+      "target": "/Users/damian/Documents/ChatGPT/Crono Unidos/docs/investigacion/crono-us/01-contexto-y-alcance-crono-us-2026-10-23.md",
+      "exists": true
+    },
+    {
+      "source": "00-indice-crono-us-2026-10-23.md",
+      "label": "00-indice-crono-us-2026-10-23.md",
+      "target": "/Users/damian/Documents/ChatGPT/Crono Unidos/docs/investigacion/crono-us/00-indice-crono-us-2026-10-23.md",
+      "exists": true
+    },
+    {
+      "source": "00-indice-crono-us-2026-10-23.md",
+      "label": "00-indice-crono-us-2026-10-23.pdf",
+      "target": "/Users/damian/Documents/ChatGPT/Crono Unidos/output/pdf/00-indice-crono-us-2026-10-23.pdf",
+      "exists": true
+    },
+    {
+      "source": "00-indice-crono-us-2026-10-23.md",
+      "label": "contexto y primer diagnóstico",
+      "target": "/Users/damian/Documents/ChatGPT/Crono Unidos/docs/investigacion/crono-us/01-contexto-y-alcance-crono-us-2026-10-23.md",
+      "exists": true
+    },
+    {
+      "source": "00-indice-crono-us-2026-10-23.md",
+      "label": "guía adaptada",
+      "target": "/Users/damian/Documents/ChatGPT/Crono Unidos/docs/investigacion/crono-us/guia-revision-crono-us-2026-10-23.md",
+      "exists": true
+    },
+    {
+      "source": "00-indice-crono-us-2026-10-23.md",
+      "label": "procedimientos y herramientas",
+      "target": "/Users/damian/Documents/ChatGPT/Crono Unidos/docs/investigacion/crono-us/02-procedimientos-y-herramientas-crono-us-2026-10-23.md",
+      "exists": true
+    },
+    {
+      "source": "00-indice-crono-us-2026-10-23.md",
+      "label": "02-procedimientos-y-herramientas-crono-us-2026-10-23.md",
+      "target": "/Users/damian/Documents/ChatGPT/Crono Unidos/docs/investigacion/crono-us/02-procedimientos-y-herramientas-crono-us-2026-10-23.md",
+      "exists": true
+    },
+    {
+      "source": "01-contexto-y-alcance-crono-us-2026-10-23.md",
+      "label": "01-contexto-y-alcance-crono-us-2026-10-23.md",
+      "target": "/Users/damian/Documents/ChatGPT/Crono Unidos/docs/investigacion/crono-us/01-contexto-y-alcance-crono-us-2026-10-23.md",
+      "exists": true
+    },
+    {
+      "source": "01-contexto-y-alcance-crono-us-2026-10-23.md",
+      "label": "01-contexto-y-alcance-crono-us-2026-10-23.pdf",
+      "target": "/Users/damian/Documents/ChatGPT/Crono Unidos/output/pdf/01-contexto-y-alcance-crono-us-2026-10-23.pdf",
+      "exists": true
+    },
+    {
+      "source": "02-procedimientos-y-herramientas-crono-us-2026-10-23.md",
+      "label": "02-procedimientos-y-herramientas-crono-us-2026-10-23.md",
+      "target": "/Users/damian/Documents/ChatGPT/Crono Unidos/docs/investigacion/crono-us/02-procedimientos-y-herramientas-crono-us-2026-10-23.md",
+      "exists": true
+    },
+    {
+      "source": "02-procedimientos-y-herramientas-crono-us-2026-10-23.md",
+      "label": "02-procedimientos-y-herramientas-crono-us-2026-10-23.pdf",
+      "target": "/Users/damian/Documents/ChatGPT/Crono Unidos/output/pdf/02-procedimientos-y-herramientas-crono-us-2026-10-23.pdf",
+      "exists": true
+    }
+  ],
+  "all_local_links_pass": true,
+  "visual_review": {
+    "status": "passed",
+    "pages_inspected": 9,
+    "method": "Poppler rendering at 95 dpi; all final pages inspected in three contact sheets after correcting almost-empty final page.",
+    "render_directory": "/Users/damian/Documents/ChatGPT/Crono Unidos/tmp/pdfs/crono-etapa-2-2026-10-23/final-v2"
+  },
+  "application_tests_executed": false,
+  "stage": 2,
+  "baseline_changed_files": [
+    "docs/STATUS.md",
+    "docs/investigacion/crono-us/00-indice-crono-us-2026-10-23.md",
+    "output/pdf/00-indice-crono-us-2026-10-23.pdf"
+  ],
+  "initial_index_archived_and_hash_verified": true,
+  "status_outside_research_block_unchanged": true,
+  "other_existing_docs_and_pdfs_unchanged": true,
+  "remote_application_checks": false,
+  "actors_or_datasets_accessed": false,
+  "extraction_authorized": false,
+  "external_sources_scope": "Two public methodology sources only; no competitor study or review dataset."
+}

@@ -3,7 +3,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, ArrowUp, ArrowDown } from "lucide-react";
 import { BlockIcon } from "./block-icon";
-import type { EditorBlock } from "@/lib/editor/model";
+import { isFreeBlock, type EditorBlock } from "@/lib/editor/model";
 export function SortableBlock({
   block,
   typeName,
@@ -50,6 +50,7 @@ export function SortableBlock({
     transition,
     isDragging,
   } = useSortable({ id: block.clientKey });
+  const free = isFreeBlock(block);
   return (
     <li
       ref={setNodeRef}
@@ -59,7 +60,7 @@ export function SortableBlock({
       }}
       data-drag-key={block.clientKey}
       data-dragging={isDragging || undefined}
-      className={`editor-block ${selected ? "selected" : ""} ${keyboardTarget ? "keyboard-target" : ""}`}
+      className={`editor-block ${free ? "is-free" : ""} ${selected ? "selected" : ""} ${keyboardTarget ? "keyboard-target" : ""}`}
     >
       <button
         ref={setActivatorNodeRef}
@@ -100,14 +101,24 @@ export function SortableBlock({
         aria-pressed={selected}
         onClick={onSelect}
       >
-        <span className="block-name-line">
-          <BlockIcon name={typeName ?? block.name} />
-          <strong>{block.name}</strong>
-        </span>
+        {free ? (
+          <span className="block-name-line">
+            <strong>
+              <span className="free-label">LIBRE</span> · {block.name}
+            </strong>
+          </span>
+        ) : (
+          <span className="block-name-line">
+            <BlockIcon name={typeName ?? block.name} />
+            <strong>{block.name}</strong>
+          </span>
+        )}
         <small>
-          {block.subactivities.length
-            ? `${block.subactivities.length} paralela(s)`
-            : (typeName ?? "Actividad principal")}
+          {free
+            ? "Sin actividad"
+            : block.subactivities.length
+              ? `${block.subactivities.length} paralela(s)`
+              : (typeName ?? "Actividad principal")}
           {block.visibility === "internal" ? " · Interna" : ""}
         </small>
         {(block.responsibles.length > 0 || block.resourceIds.length > 0) && (

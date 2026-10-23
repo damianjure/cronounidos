@@ -3,7 +3,10 @@ const m = vi.hoisted(() => ({ context: vi.fn() }));
 vi.mock("@/lib/editor/server", () => ({ editorContext: m.context }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
-import { createMeeting } from "../src/app/(interno)/cronograma/actions";
+import {
+  createMeeting,
+  quickCreatePerson,
+} from "../src/app/(interno)/cronograma/actions";
 it("identifies timezone errors before accessing the database", async () => {
   const f = new FormData();
   for (const [k, v] of Object.entries({
@@ -59,4 +62,54 @@ it("an end date that yields one meeting is a field error, not a database call", 
     fieldErrors: { repeatUntil: expect.stringContaining("al menos dos") },
   });
   expect(rpc).not.toHaveBeenCalled();
+});
+
+it("«Crear persona» valida el nombre y usa el alta del directorio", async () => {
+  m.context.mockReset();
+  const requestId = crypto.randomUUID();
+  expect(
+    await quickCreatePerson({
+      requestId,
+      firstName: "Ana",
+      lastName: " ",
+      teamId: null,
+    }),
+  ).toEqual({ ok: false, message: "Completá nombre y apellido." });
+  expect(m.context).not.toHaveBeenCalled();
+  const personId = crypto.randomUUID();
+  const teamId = crypto.randomUUID();
+  const rpc = vi.fn().mockResolvedValue({ data: personId, error: null });
+  m.context.mockResolvedValue({ client: { rpc }, orgId: "org" });
+  expect(
+    await quickCreatePerson({
+      requestId,
+      firstName: "Rocío",
+      lastName: "Ficticia",
+      teamId,
+    }),
+  ).toEqual({ ok: true, personId, name: "Rocío Ficticia" });
+  expect(rpc).toHaveBeenCalledWith("create_directory_person", {
+    p_org: "org",
+    p_request: requestId,
+    p_data: {
+      firstName: "Rocío",
+      lastName: "Ficticia",
+      active: true,
+      // Same normalisation as the /personas create: empty contacts are null.
+      email: null,
+      phone: null,
+      teams: [{ teamId, roleIds: [] }],
+      access: null,
+    },
+  });
+  // Without the create permission the RPC refuses: nothing is invented.
+  rpc.mockResolvedValue({ data: null, error: { message: "Forbidden" } });
+  expect(
+    await quickCreatePerson({
+      requestId: crypto.randomUUID(),
+      firstName: "Rocío",
+      lastName: "Ficticia",
+      teamId: null,
+    }),
+  ).toMatchObject({ ok: false });
 });

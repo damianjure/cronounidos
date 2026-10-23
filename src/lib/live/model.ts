@@ -16,6 +16,12 @@ export const liveSnapshot = z.object({
     z.object({
       id: z.uuid(),
       name: z.string(),
+      // "free" is time without an activity («Libre»).
+      kind: z.enum(["activity", "free"]).optional(),
+      // One-time guests (not directory people).
+      guests: z
+        .array(z.object({ name: z.string(), role: z.string() }))
+        .default([]),
       durationSeconds: z.number().int().nonnegative(),
       plannedStart: instant,
       actualStart: instant.nullable(),
@@ -51,7 +57,9 @@ export const liveSnapshot = z.object({
     .nullable()
     .default(null),
   // Teams an operator can address; empty for everyone else.
-  messageTeams: z.array(z.object({ id: z.uuid(), name: z.string() })).default([]),
+  messageTeams: z
+    .array(z.object({ id: z.uuid(), name: z.string() }))
+    .default([]),
   // Before the start only, and only for planning or operators.
   confirmations: z
     .object({
@@ -136,8 +144,7 @@ export function peopleSummary(people: LivePerson[]) {
     return {
       mode: "names" as const,
       people: people.map(
-        (p) =>
-          `${p.name ?? "Persona asignada"}${p.role ? ` · ${p.role}` : ""}`,
+        (p) => `${p.name ?? "Persona asignada"}${p.role ? ` · ${p.role}` : ""}`,
       ),
     };
   const counts = new Map<string, number>();
@@ -172,15 +179,21 @@ export function liveFocus(
   const remainingSeconds = active
     ? Math.max(0, active.durationSeconds - active.elapsedSeconds)
     : 0;
+  // Free time is never "pasado de tiempo": it only delays what follows.
+  const free = active?.kind === "free";
   return {
     active,
     next,
     first: snapshot.status === "ready",
     last: !!active && !next,
     remainingSeconds,
-    overtimeSeconds: active
-      ? Math.max(0, active.elapsedSeconds - active.durationSeconds)
-      : 0,
+    free,
+    // When the program resumes after free time.
+    resumesAt: free ? (next?.estimatedStart ?? active.estimatedEnd) : null,
+    overtimeSeconds:
+      active && !free
+        ? Math.max(0, active.elapsedSeconds - active.durationSeconds)
+        : 0,
     prepare: !!active && !!next && remainingSeconds <= PREPARE_SECONDS,
     startsInSeconds: next
       ? Math.max(0, Math.round((next.estimatedStart - now) / 1000))

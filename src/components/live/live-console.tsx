@@ -16,7 +16,7 @@ import {
   peopleSummary,
   type LiveSnapshot,
 } from "@/lib/live/model";
-import { resourceHref } from "@/lib/agenda/model";
+import { freeTimeLabel, guestLabel, resourceHref } from "@/lib/agenda/model";
 import { LiveMessageComposer } from "./live-message-composer";
 import { useWakeLock } from "./use-wake-lock";
 import {
@@ -279,14 +279,18 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const heading = finished
     ? "Reunión cerrada"
     : active
-      ? active.name
+      ? focus.free
+        ? freeTimeLabel(active.name)
+        : active.name
       : snapshot.status === "ready"
         ? "Lista para iniciar"
         : "En espera entre actividades";
   const overtime = focus.overtimeSeconds > 0;
-  const nowTag = overtime
-    ? `Ahora · pasado +${minutesLabel(focus.overtimeSeconds)}`
-    : "Ahora";
+  const nowTag = focus.free
+    ? "Libre"
+    : overtime
+      ? `Ahora · pasado +${minutesLabel(focus.overtimeSeconds)}`
+      : "Ahora";
   const progress = active
     ? Math.min(
         100,
@@ -299,7 +303,9 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       overtime
         ? `${durationLabel(focus.overtimeSeconds)} de más`
         : `quedan ${durationLabel(focus.remainingSeconds)}`
-    }`;
+    }${focus.resumesAt ? ` · se retoma a las ${clock(focus.resumesAt)}` : ""}`;
+  const nextName =
+    next && (next.kind === "free" ? freeTimeLabel(next.name) : next.name);
   const nextTag = focus.first
     ? "Primera actividad"
     : focus.prepare
@@ -324,7 +330,11 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       disabled={pending || !online || (!active && !next)}
       onClick={() => void operate("next")}
     >
-      {active ? "Finalizar y avanzar" : "Iniciar siguiente actividad"}
+      {focus.free && nextName
+        ? `Empezar ${nextName}`
+        : active
+          ? "Finalizar y avanzar"
+          : "Iniciar siguiente actividad"}
     </Button>
   );
   const done = finished
@@ -344,7 +354,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         aria-current={b.id === snapshot.activeBlockId ? "step" : undefined}
       >
         <h3>
-          {b.name}
+          {b.kind === "free" ? freeTimeLabel(b.name) : b.name}
           {role && (
             <span className="live-tag">
               {role === "now" ? "Ahora" : nextTag}
@@ -441,6 +451,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         className="panel live-card live-now"
         data-active={!!active || undefined}
         data-overtime={overtime || undefined}
+        data-free={focus.free || undefined}
         aria-label="Actividad en curso"
       >
         {active && <p className="live-tag">{nowTag}</p>}
@@ -473,13 +484,18 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           <p className="live-tag">
             {nextTag} · {nextWhen}
           </p>
-          <h2>{next.name}</h2>
+          <h2>{nextName}</h2>
           {nextPeople && (
             <div className="live-people">
               <h3>Quiénes intervienen</h3>
               {nextPeople.mode === "names" ? (
-                nextPeople.people.length ? (
+                nextPeople.people.length || next.guests.length ? (
                   <ul>
+                    {next.guests.map((g, i) => (
+                      <li key={`guest-${i}`}>
+                        {guestLabel(g)} <small>(invitado)</small>
+                      </li>
+                    ))}
                     {nextPeople.people.map((p, i) => (
                       <li key={i}>{p}</li>
                     ))}
@@ -645,6 +661,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             className="live-card live-now"
             data-active={!!active || undefined}
             data-overtime={overtime || undefined}
+            data-free={focus.free || undefined}
           >
             <p className="live-tag">{active ? nowTag : "Ahora"}</p>
             <h2 id="live-stage-now" className="live-stage-now">
@@ -670,7 +687,12 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               <p className="live-tag">
                 {nextTag} · {nextWhen}
               </p>
-              <p className="live-stage-next">{next.name}</p>
+              <p className="live-stage-next">{nextName}</p>
+              {next.guests.length > 0 && (
+                <p className="live-stage-meta">
+                  Invitado: {next.guests.map(guestLabel).join(" · ")}
+                </p>
+              )}
               {nextPeople &&
                 (nextPeople.mode === "names" ? (
                   nextPeople.people.length > 0 && (
@@ -689,7 +711,9 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             </section>
           ) : (
             <p className="live-stage-next">
-              {focus.last ? "Después: cierre de la reunión" : "Sin actividades pendientes"}
+              {focus.last
+                ? "Después: cierre de la reunión"
+                : "Sin actividades pendientes"}
             </p>
           )}
           {advance && <div className="live-stage-actions">{advance}</div>}

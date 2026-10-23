@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
 import { editorContext } from "@/lib/editor/server";
+import { personCreateInput } from "@/lib/person-create-input";
 import {
   snapshotSchema,
   metadataSchema,
@@ -142,4 +143,53 @@ export async function cancelMeeting(form: FormData) {
   revalidatePath("/");
   revalidatePath(`/reuniones/${meeting.data}`);
   redirect("/cronograma?cancelled=1");
+}
+// «Crear persona» from the editor: the same directory create as /personas,
+// with the same permission (`assign`), without contacts or access.
+export async function quickCreatePerson(input: {
+  requestId: string;
+  firstName: string;
+  lastName: string;
+  teamId: string | null;
+}): Promise<
+  { ok: true; personId: string; name: string } | { ok: false; message: string }
+> {
+  const parsed = personCreateInput.safeParse({
+    requestId: input.requestId,
+    firstName: input.firstName,
+    lastName: input.lastName,
+    active: true,
+    email: "",
+    phone: "",
+    teams: input.teamId ? [{ teamId: input.teamId, roleIds: [] }] : [],
+    access: null,
+  });
+  if (!parsed.success)
+    return { ok: false, message: "Completá nombre y apellido." };
+  const a = await editorContext().catch(() => null);
+  if (!a)
+    return { ok: false, message: "Volvé a ingresar para crear la persona." };
+  const { requestId, ...payload } = parsed.data;
+  const result = await a.client
+    .rpc("create_directory_person", {
+      p_org: a.orgId,
+      p_request: requestId,
+      p_data: payload,
+    })
+    .then(
+      (r) => r,
+      () => ({ data: null, error: true }),
+    );
+  if (result.error || !z.uuid().safeParse(result.data).success)
+    return {
+      ok: false,
+      message:
+        "No se pudo crear la persona. Revisá tus permisos y la conexión antes de reintentar.",
+    };
+  revalidatePath("/personas");
+  return {
+    ok: true,
+    personId: result.data as string,
+    name: `${payload.firstName} ${payload.lastName}`,
+  };
 }

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { searchText } from "./presentation";
 export const safeUrl = z
   .string()
   .url()
@@ -62,6 +63,11 @@ export const responsibleSchema = z.object({
   teamId: uuid.nullable(),
   roleId: uuid.nullable(),
 });
+// One-time guest (speaker, preacher): not a person, not an assignment.
+export const guestSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  role: z.string().trim().max(80).default(""),
+});
 export const subactivitySchema = z.object({
   clientKey: uuid,
   title: z.string().trim().min(1).max(200),
@@ -81,6 +87,9 @@ export const blockSchema = z.object({
   name: z.string().trim().min(1).max(200),
   durationSeconds: z.number().int().min(0).max(86400),
   visibility: z.enum(["public", "internal"]),
+  // "free" is time without an activity ("Tiempo libre"). Older snapshots
+  // have no kind: they are activities.
+  kind: z.enum(["activity", "free"]).optional(),
   notes: z.string().max(12000),
   // "Indicación para en vivo": shown to the operator in the Sigue card.
   liveNote: z.string().trim().max(140).default(""),
@@ -93,6 +102,7 @@ export const blockSchema = z.object({
   messageIds: z.array(uuid).max(100),
   resourceIds: z.array(uuid).max(100),
   responsibles: z.array(responsibleSchema).max(100),
+  guests: z.array(guestSchema).max(20).default([]),
   subactivities: z.array(subactivitySchema).max(100),
 });
 export const metadataSchema = z.object({
@@ -139,6 +149,15 @@ export const snapshotSchema = z
           path: ["blocks", index],
         });
       keys.add(b.clientKey);
+      if (
+        isFreeBlock(b) &&
+        (b.responsibles.length || b.subactivities.length || b.guests.length)
+      )
+        ctx.addIssue({
+          code: "custom",
+          message: "El tiempo libre no lleva responsables ni paralelas.",
+          path: ["blocks", index],
+        });
       validateFields(b.fieldSchema, b.customFields, (msg) =>
         ctx.addIssue({
           code: "custom",
@@ -255,8 +274,35 @@ export function emptyBlock(
     messageIds: [],
     resourceIds: [],
     responsibles: [],
+    guests: [],
     subactivities: [],
   };
+}
+// «Juan Carlos Pérez» → first name «Juan Carlos», last name «Pérez».
+export function splitFullName(full: string) {
+  const words = full.trim().split(/\s+/).filter(Boolean);
+  if (words.length < 2) return { firstName: words[0] ?? "", lastName: "" };
+  return {
+    firstName: words.slice(0, -1).join(" "),
+    lastName: words[words.length - 1],
+  };
+}
+// Directory suggestions while typing: accent and case insensitive.
+export function matchPeople<T extends { name: string }>(
+  people: T[],
+  query: string,
+  limit = 8,
+) {
+  const q = searchText(query);
+  if (!q) return [];
+  return people.filter((p) => searchText(p.name).includes(q)).slice(0, limit);
+}
+export const FREE_TIME_NAME = "Tiempo libre";
+export function isFreeBlock(block: Pick<EditorBlock, "kind">) {
+  return block.kind === "free";
+}
+export function freeBlock(): EditorBlock {
+  return { ...emptyBlock(FREE_TIME_NAME), kind: "free" };
 }
 export function reorder(blocks: EditorBlock[], key: string, target: number) {
   const source = blocks.findIndex((b) => b.clientKey === key);
@@ -307,7 +353,13 @@ export function plannedTimes(metadata: Metadata, blocks: EditorBlock[]) {
       .success ||
     !metadataSchema.shape.timezone.safeParse(metadata.timezone).success
   )
-    return blocks.map(() => ({ start: 0, end: 0, dayOffset: 0, label: "—" }));
+    return blocks.map(() => ({
+      start: 0,
+      end: 0,
+      dayOffset: 0,
+      label: "—",
+      endLabel: "—",
+    }));
   let cursor = zonedStart(metadata);
   const format = new Intl.DateTimeFormat("es-AR", {
     timeZone: metadata.timezone,
@@ -339,6 +391,7 @@ export function plannedTimes(metadata: Metadata, blocks: EditorBlock[]) {
         (localDay - Date.parse(metadata.date + "T00:00:00Z")) / 86400000,
       ),
       label: format.format(new Date(start)),
+      endLabel: format.format(new Date(cursor)),
     };
   });
 }

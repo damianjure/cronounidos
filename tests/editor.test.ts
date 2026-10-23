@@ -1,6 +1,8 @@
 import { it, expect } from "vitest";
 import {
   emptyBlock,
+  freeBlock,
+  isFreeBlock,
   reorder,
   plannedTimes,
   snapshotSchema,
@@ -57,12 +59,14 @@ it("snapshot valida fecha real y zona IANA", () => {
 it("plantilla separa IDs físicos y confirmaciones del origen", () => {
   const source = snapshotSchema.parse(fixture());
   source.blocks[0].id = crypto.randomUUID();
-  source.blocks[0].responsibles = [{
-    assignmentId: crypto.randomUUID(),
-    personId: crypto.randomUUID(),
-    teamId: null,
-    roleId: null,
-  }];
+  source.blocks[0].responsibles = [
+    {
+      assignmentId: crypto.randomUUID(),
+      personId: crypto.randomUUID(),
+      teamId: null,
+      roleId: null,
+    },
+  ];
   const blocks = templateBlocks(source);
   expect(blocks[0].id).toBeNull();
   expect(blocks[0].clientKey).not.toBe(source.blocks[0].clientKey);
@@ -70,8 +74,22 @@ it("plantilla separa IDs físicos y confirmaciones del origen", () => {
   expect(source.blocks[0].responsibles[0].assignmentId).not.toBeNull();
 });
 it("campo de selección exige opciones útiles y únicas", () => {
-  expect(fieldDefinition.safeParse({ key: "modo", label: "Modo", type: "select", options: [] }).success).toBe(false);
-  expect(fieldDefinition.safeParse({ key: "modo", label: "Modo", type: "select", options: ["A", "A"] }).success).toBe(false);
+  expect(
+    fieldDefinition.safeParse({
+      key: "modo",
+      label: "Modo",
+      type: "select",
+      options: [],
+    }).success,
+  ).toBe(false);
+  expect(
+    fieldDefinition.safeParse({
+      key: "modo",
+      label: "Modo",
+      type: "select",
+      options: ["A", "A"],
+    }).success,
+  ).toBe(false);
 });
 it("catálogo de recursos rechaza enlaces inseguros", () => {
   const form = new FormData();
@@ -86,10 +104,30 @@ it("catálogo de recursos rechaza enlaces inseguros", () => {
   });
 });
 it("subidas privadas validan firmas, no solo MIME declarado", () => {
-  expect(hasResourceSignature("image/png", new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]))).toBe(true);
-  expect(hasResourceSignature("image/png", new TextEncoder().encode("<script>alert(1)</script>"))).toBe(false);
-  expect(hasResourceSignature("image/webp", new TextEncoder().encode("RIFF1234WEBP"))).toBe(true);
-  expect(hasResourceSignature("application/pdf", new TextEncoder().encode("%PDF-1.7"))).toBe(true);
+  expect(
+    hasResourceSignature(
+      "image/png",
+      new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]),
+    ),
+  ).toBe(true);
+  expect(
+    hasResourceSignature(
+      "image/png",
+      new TextEncoder().encode("<script>alert(1)</script>"),
+    ),
+  ).toBe(false);
+  expect(
+    hasResourceSignature(
+      "image/webp",
+      new TextEncoder().encode("RIFF1234WEBP"),
+    ),
+  ).toBe(true);
+  expect(
+    hasResourceSignature(
+      "application/pdf",
+      new TextEncoder().encode("%PDF-1.7"),
+    ),
+  ).toBe(true);
 });
 it("no permite actividades paralelas fuera de su padre", () => {
   const s = fixture();
@@ -271,12 +309,102 @@ it("duplicación de vista previa no copia responsables de paralelas", () => {
   const personId = crypto.randomUUID();
   const teamId = crypto.randomUUID();
   source.blocks[0].subactivities.push({
-    clientKey: crypto.randomUUID(), title: "Paralela ficticia",
-    teamId, personId, offsetSeconds: 0, durationSeconds: 60,
-    notes: "", fieldSchema: [], customFields: {},
+    clientKey: crypto.randomUUID(),
+    title: "Paralela ficticia",
+    teamId,
+    personId,
+    offsetSeconds: 0,
+    durationSeconds: 60,
+    notes: "",
+    fieldSchema: [],
+    customFields: {},
   });
-  const copy = copyForPreview(source, { ...defaultCopyOptions, responsibles: false });
+  const copy = copyForPreview(source, {
+    ...defaultCopyOptions,
+    responsibles: false,
+  });
   expect(copy.blocks[0].subactivities[0].personId).toBeNull();
   expect(copy.blocks[0].subactivities[0].teamId).toBe(teamId);
   expect(source.blocks[0].subactivities[0].personId).toBe(personId);
+});
+
+it("el tiempo libre es un bloque sin responsables que suma su duración", () => {
+  const free = freeBlock();
+  expect(free).toMatchObject({
+    name: "Tiempo libre",
+    kind: "free",
+    durationSeconds: 300,
+    visibility: "public",
+    responsibles: [],
+    subactivities: [],
+  });
+  expect(isFreeBlock(free)).toBe(true);
+  // Older snapshots have no kind: they are activities.
+  expect(isFreeBlock(emptyBlock("Uno"))).toBe(false);
+  const snapshot = { ...fixture(), blocks: [emptyBlock("Uno"), free] };
+  expect(snapshotSchema.safeParse(snapshot).success).toBe(true);
+  expect(plannedTimes(snapshot.metadata, snapshot.blocks)[1].label).toBe(
+    "00:00",
+  );
+});
+it("el tiempo libre no admite responsables ni paralelas", () => {
+  const free = {
+    ...freeBlock(),
+    responsibles: [
+      {
+        assignmentId: null,
+        personId: crypto.randomUUID(),
+        teamId: null,
+        roleId: null,
+      },
+    ],
+  };
+  const result = snapshotSchema.safeParse({ ...fixture(), blocks: [free] });
+  expect(result.success).toBe(false);
+  expect(
+    snapshotSchema.safeParse({
+      ...fixture(),
+      blocks: [{ ...freeBlock(), kind: "pausa" }],
+    }).success,
+  ).toBe(false);
+});
+it("los invitados son nombre y rol de la actividad, sin persona", async () => {
+  const { splitFullName, matchPeople } = await import("@/lib/editor/model");
+  const block = {
+    ...emptyBlock("Plenaria"),
+    guests: [{ name: "Pr. Juan Ficticio", role: "Predicador" }],
+  };
+  expect(
+    snapshotSchema.safeParse({ ...fixture(), blocks: [block] }).success,
+  ).toBe(true);
+  expect(emptyBlock("Otra").guests).toEqual([]);
+  for (const guests of [
+    [{ name: " ", role: "" }],
+    [{ name: "x".repeat(121), role: "" }],
+    Array.from({ length: 21 }, (_, i) => ({ name: `G${i}`, role: "" })),
+  ])
+    expect(
+      snapshotSchema.safeParse({ ...fixture(), blocks: [{ ...block, guests }] })
+        .success,
+    ).toBe(false);
+  expect(
+    snapshotSchema.safeParse({
+      ...fixture(),
+      blocks: [{ ...freeBlock(), guests: block.guests }],
+    }).success,
+  ).toBe(false);
+  expect(splitFullName("  Juan  Carlos Pérez ")).toEqual({
+    firstName: "Juan Carlos",
+    lastName: "Pérez",
+  });
+  expect(splitFullName("Juan")).toEqual({ firstName: "Juan", lastName: "" });
+  const people = [
+    { id: "1", name: "Ángela Ruiz" },
+    { id: "2", name: "Juan Pérez" },
+    { id: "3", name: "Juana Gómez" },
+  ];
+  expect(matchPeople(people, "angela").map((p) => p.id)).toEqual(["1"]);
+  expect(matchPeople(people, "jua").map((p) => p.id)).toEqual(["2", "3"]);
+  expect(matchPeople(people, "  ")).toEqual([]);
+  expect(matchPeople(people, "a", 2)).toHaveLength(2);
 });

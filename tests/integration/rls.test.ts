@@ -147,6 +147,7 @@ describe("SQL real y RLS con auth.uid simulado (no servicio Auth)", () => {
     expect(Object.keys(r.rows[0] as object).sort()).toEqual([
       "activity",
       "duration_seconds",
+      "is_free",
       "meeting_id",
       "sort_order",
       "starts_at",

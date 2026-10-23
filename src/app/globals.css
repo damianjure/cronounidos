@@ -740,6 +740,31 @@ p {
   border-color: var(--accent);
   background: var(--wash);
 }
+/* Tiempo libre: time without an activity, grey and dashed. */
+.agenda-row.is-free,
+.agenda-row.is-free:last-child {
+  border: 1px dashed var(--line);
+  padding-inline: 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--muted) 8%, transparent);
+  color: var(--muted);
+}
+.editor-block.is-free {
+  border-style: dashed;
+  background: color-mix(in srgb, var(--muted) 8%, transparent);
+  color: var(--muted);
+}
+.editor-block.is-free.selected {
+  border-color: var(--muted);
+}
+.free-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.editor-add-actions {
+  gap: 8px;
+}
 .icon-button {
   display: inline-flex;
   align-items: center;
@@ -1031,6 +1056,9 @@ h1 {
 .live-now .live-tag { background:var(--live-now-tag); }
 .live-now[data-overtime] { background:var(--live-over-bg); border-color:var(--live-over-line); }
 .live-now[data-overtime] .live-tag, .live-now[data-overtime] .live-progress > span { background:var(--live-over-tag); }
+/* Tiempo libre in progress: grey, never the red overtime state. */
+.live-now[data-free] { background:color-mix(in srgb, var(--muted) 10%, var(--panel)); border-color:var(--line); border-style:dashed; }
+.live-now[data-free] .live-tag, .live-now[data-free] .live-progress > span { background:var(--muted); color:var(--panel); }
 .live-next { background:var(--live-next-bg); border-color:var(--live-next-line); }
 .live-next .live-tag { background:var(--live-next-tag); }
 .live-next[data-prepare] { border-width:4px; border-color:var(--live-next-tag); }
@@ -2435,4 +2463,46 @@ h3 {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+}
+
+/* Responsible field: directory suggestions, guest and create options. */
+.responsible-picker {
+  position: relative;
+}
+.responsible-options {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  max-height: 280px;
+  overflow-y: auto;
+}
+.responsible-options li {
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.responsible-options li[aria-selected="true"] {
+  background: var(--wash);
+}
+.responsible-options li[data-kind="guest"],
+.responsible-options li[data-kind="create"] {
+  font-weight: 600;
+}
+.guest-tag {
+  font-weight: 700;
+}
+.quick-person {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.guest-role {
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+  max-width: 320px;
 }
