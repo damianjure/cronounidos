@@ -15,7 +15,7 @@ PWA en español para planificar y coordinar las reuniones de Unidos para Servir.
 | Montar un entorno | [docs/SETUP.md](docs/SETUP.md) |
 | Cualquier otro documento | [docs/README.md](docs/README.md) (índice por tema) |
 
-**Repositorio público:** no subir claves, `.env*` ni datos reales de personas; las semillas y pruebas usan datos ficticios.
+**Repositorio privado (desde el 23/10/2026):** no subir claves, `.env*` ni datos reales de personas; las semillas y pruebas usan datos ficticios. `main` no tiene protección de rama: en un repositorio privado GitHub la exige en el plan Pro.
 
 ## Ejecutar
 

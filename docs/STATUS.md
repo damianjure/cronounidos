@@ -9,7 +9,7 @@
 
 Verificación: `tsc`, `eslint`, unit+SQL 583 tests (76 archivos) y los 6 checks de CI. `authenticated-local` falló una vez (`feedback.spec.ts`, espera de «Responder feedback») y pasó al relanzar el job; el mismo commit había pasado en la corrida de push. Causa no investigada: puede repetirse.
 
-Pendiente: probar a mano en Production el reporte de Puntualidad con una reunión cerrada que tenga tiempo libre, y el aviso del tope de invitados. Decisiones abiertas del propietario sobre el repositorio: licencia, protección de `main`, borrado de ramas ya fusionadas.
+Pendiente: probar a mano en Production el reporte de Puntualidad con una reunión cerrada que tenga tiempo libre, y el aviso del tope de invitados. Repositorio (23/10/2026): pasó a **privado** por decisión del propietario y se borraron las ramas `codex/*` ya fusionadas y `fix/guest-cap`; ahora GitHub borra la rama de cada PR al fusionar. **`main` queda sin protección de rama**: se aplicó (PR obligatorio, check `foundation`, sin force-push) mientras era público, pero en privado GitHub devuelve 403 y pide el plan Pro. Se retoma si se pasa a GitHub Pro. Licencia: sin definir. La nota anterior de que el repositorio era público (entrada de modo en vivo v2) ya no vale.
 
 ## Release a Production — 23/10/2026 (1), unidos.digital/crono
 
