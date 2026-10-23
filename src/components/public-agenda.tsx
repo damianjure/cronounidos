@@ -7,6 +7,8 @@ export type PublicRow = {
   duration_seconds: number;
   timezone: string;
   sort_order: number;
+  // Free time, already labelled «Libre» by the server.
+  is_free?: boolean;
 };
 export function PublicAgenda({
   rows,
@@ -30,9 +32,17 @@ export function PublicAgenda({
               }).format(new Date(first.starts_at))}
             </h3>
             {blocks.map((r, i) => (
-              <div className="agenda-row" key={`${id}-${i}`}>
+              <div
+                className={`agenda-row${r.is_free ? " is-free" : ""}`}
+                key={`${id}-${i}`}
+              >
                 <time dateTime={r.starts_at}>
                   {timeLabel(r.starts_at, r.timezone)}
+                  {r.is_free &&
+                    `–${timeLabel(
+                      Date.parse(r.starts_at) + r.duration_seconds * 1000,
+                      r.timezone,
+                    )}`}
                 </time>
                 <span>{r.activity}</span>
                 <span className="muted">

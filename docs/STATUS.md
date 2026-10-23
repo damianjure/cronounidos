@@ -1,5 +1,11 @@
 # Estado actual — Crono US
 
+## Tiempo libre entre actividades — 22/10/2026, solo local
+
+Pedido del propietario (opción A de los wireframes): rama `codex/free-time`, [logbook](../odd/tasks/free-time.md). Bloque `kind = free` que suma su duración como cualquier actividad: botón «Tiempo libre» en el editor (fila gris punteada «LIBRE», panel con nombre opcional, duración y «Mostrar en la agenda pública como «Libre»»), agendas interna/pública e impresión en gris con «Libre», y en vivo una tarjeta gris con cuenta regresiva, «se retoma a las HH:MM» y «Empezar <siguiente>», nunca en rojo. Puntualidad no lo cuenta. Commits `88b8c71` (SQL), `1e660dc` (editor) y T3.
+
+Verificación: unit+SQL **573/75**, lint (1 warning preexistente), tipos, build y E2E base **88**/16 no aplicables. **Pendiente:** E2E autenticada (Docker local no respondía), aplicar la migración `20261024090000_free_time` al Supabase compartido y llevarlo a Production; las tres cosas requieren tu visto bueno. `public_agenda` suma la columna `is_free`: compatible con la Production actual.
+
 ## Release a Production — 22/10/2026, unidos.digital/crono
 
 Autorizado por el propietario («Llevá todo esto a unidos.digital/crono»). [PR #2](https://github.com/damianjure/cronounidos/pull/2) fusionado en `main` como **`243087c`**: Olas 1–3, «Tus asignaciones» propias, modo en vivo v2, Puntualidad y Next.js 16.4.2. CI de la misma fuente en verde ([39857450356](https://github.com/damianjure/cronounidos/actions/runs/39857450356)). Despliegue automático de `main` **Ready** `dpl_BfZP6uPsaKUaNkmS9BiG5pnfMZ6N`, apuntado por `unidos.digital`. Smoke sin sesión: `/crono/`, manifiesto e ingreso 200; Avisos, Disponibilidad y Reportes redirigen al ingreso (existen); calendario 401; ruta inexistente 404. Migraciones ya estaban aplicadas en la base compartida (17), sin cambios en este paso. **Rollback:** promover `dpl_CcLfapyb9bpE5e9nZYnmmGRLFH5a` (Production anterior, 19/10); el esquema es aditivo y compatible. Pruebas con sesión en celular y escritorio: a cargo del propietario.

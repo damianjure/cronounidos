@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   consultationRevision,
   editorAgenda,
+  freeTimeLabel,
   resourceHref,
 } from "../src/lib/agenda/model";
+import { freeBlock } from "../src/lib/editor/model";
 import { demoEditor } from "../src/lib/editor/demo";
 describe("consulta interna", () => {
   it("prefiere lo publicado y solo usa borrador antes de la primera publicación", () => {
@@ -83,5 +85,31 @@ describe("tonalidad por interpretación", () => {
         (s) => s.title === "Canciones",
       )?.items[0].title,
     ).toBe(song.name);
+  });
+});
+
+describe("tiempo libre en la agenda", () => {
+  it("se rotula «Libre» y conserva un nombre propio", () => {
+    expect(freeTimeLabel("Tiempo libre")).toBe("Libre");
+    expect(freeTimeLabel("  ")).toBe("Libre");
+    expect(freeTimeLabel("Traslado")).toBe("Libre · Traslado");
+  });
+  it("marca el bloque libre, sin secciones, y corre los horarios", () => {
+    const { snapshot, catalog } = demoEditor();
+    const free = { ...freeBlock(), name: "Traslado", durationSeconds: 600 };
+    snapshot.blocks = [snapshot.blocks[0], free, snapshot.blocks[1]];
+    const agenda = editorAgenda(snapshot, catalog);
+    expect(agenda.map((b) => b.free ?? false)).toEqual([false, true, false]);
+    expect(agenda[1]).toMatchObject({
+      name: "Traslado",
+      people: [],
+      teams: [],
+    });
+    const minutes = (label: string) => {
+      const [h, m] = label.split(":").map(Number);
+      return h * 60 + m;
+    };
+    expect(minutes(agenda[2].start) - minutes(agenda[1].start)).toBe(10);
+    expect(agenda[1].end).toBe(agenda[2].start);
   });
 });

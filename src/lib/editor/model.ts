@@ -323,7 +323,13 @@ export function plannedTimes(metadata: Metadata, blocks: EditorBlock[]) {
       .success ||
     !metadataSchema.shape.timezone.safeParse(metadata.timezone).success
   )
-    return blocks.map(() => ({ start: 0, end: 0, dayOffset: 0, label: "—" }));
+    return blocks.map(() => ({
+      start: 0,
+      end: 0,
+      dayOffset: 0,
+      label: "—",
+      endLabel: "—",
+    }));
   let cursor = zonedStart(metadata);
   const format = new Intl.DateTimeFormat("es-AR", {
     timeZone: metadata.timezone,
@@ -355,6 +361,7 @@ export function plannedTimes(metadata: Metadata, blocks: EditorBlock[]) {
         (localDay - Date.parse(metadata.date + "T00:00:00Z")) / 86400000,
       ),
       label: format.format(new Date(start)),
+      endLabel: format.format(new Date(cursor)),
     };
   });
 }

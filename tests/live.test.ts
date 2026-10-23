@@ -242,8 +242,12 @@ it("mensajes en vivo: destino válido y hasta 80 caracteres", async () => {
     }).body,
   ).toBe("Estirar 2 min");
   expect(
-    liveMessageInput.safeParse({ meetingId, target: "team", teamId: team, body: "Hola" })
-      .success,
+    liveMessageInput.safeParse({
+      meetingId,
+      target: "team",
+      teamId: team,
+      body: "Hola",
+    }).success,
   ).toBe(true);
   for (const bad of [
     { meetingId, target: "team", teamId: null, body: "Hola" },
@@ -270,4 +274,35 @@ it("el snapshot trae el mensaje de escenario y los equipos para escribir", () =>
     stageMessage: null,
     messageTeams: [],
   });
+});
+it("el tiempo libre en curso cuenta hacia atrás y dice cuándo se retoma", () => {
+  const s = fixture();
+  s.blocks[0].kind = "free";
+  running(s, 0);
+  const now = base + 120000;
+  const focus = liveFocus(s, liveTiming(s, now), now);
+  expect(focus.free).toBe(true);
+  expect(focus.remainingSeconds).toBe(480);
+  expect(focus.resumesAt).toBe(base + 600000);
+});
+it("el tiempo libre nunca queda «pasado de tiempo»", () => {
+  const s = fixture();
+  s.blocks[0].kind = "free";
+  running(s, 0);
+  const now = base + 780000;
+  const focus = liveFocus(s, liveTiming(s, now), now);
+  expect(focus.overtimeSeconds).toBe(0);
+  expect(focus.remainingSeconds).toBe(0);
+  // Whatever follows still shows its real delay.
+  expect(focus.delayedSeconds).toBe(180);
+  expect(focus.resumesAt).toBe(now);
+});
+it("el snapshot conserva el tipo de bloque", () => {
+  const s = fixture();
+  s.blocks[1].kind = "free";
+  const parsed = liveSnapshot.parse(JSON.parse(JSON.stringify(s)));
+  expect(parsed.blocks.map((b) => b.kind ?? "activity")).toEqual([
+    "activity",
+    "free",
+  ]);
 });
