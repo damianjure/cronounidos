@@ -1,0 +1,28 @@
+# Tiempo libre entre actividades (opción A)
+
+Objective: allow gaps in a schedule as a "Tiempo libre" activity kind, as in the approved wireframes (https://claude.ai/artifact/GrKqCXEYWPDg3hXkBrze5U, row A).
+Branch: `codex/free-time` (from `main` `8bdc0f2`). Delivery: work-unit commits; push, PR, shared Supabase and Production need a new explicit go-ahead. Runner: Vitest + PGlite + Playwright.
+
+## Specs
+
+- **S1 — Modelo (L1, L2):** "por qué no dejas que haya huecos entre actividades. Eso me gustaría modificarlo o que se ponga libre o que se ponga sin actividad, pero que se pueda agregar eso." Approved option A: a block kind `free` alongside `activity`; times keep being the sum of durations, so every time calculation stays as is.
+- **S2 — Editor (wireframe A · editor):** "+ Tiempo libre" next to "+ Actividad"; a free row is grey with a dashed border and "LIBRE · <name>"; its panel has an optional name, duration and "Mostrar en la agenda pública como «Libre»" (the existing public/internal visibility); no responsibles, positions, songs, notes or live indication. It moves and duplicates like any activity.
+- **S3 — Agenda (wireframe A · agenda):** internal agenda, public agenda and print show it as «Libre» in grey with its time range; hidden from the public agenda when not public, without shifting the following times; no calendar (.ics) events.
+- **S4 — En vivo (wireframe A · en vivo):** a running free time shows a grey "LIBRE" card with countdown and "se retoma a las HH:MM", never the red overtime state; the main button reads "Empezar <next>"; in Puntualidad it is not counted as an activity.
+- **S5 — Reuniones y eventos:** no separate "event" mode: free time is available everywhere and ordinary meetings simply do not use it.
+
+## Tasks
+
+| ID | Specs | Content | Route | Status |
+|----|-------|---------|-------|--------|
+| T1 | S1, S3, S4 | SQL: `meeting_blocks.kind`, editor write/read, live snapshot, public agenda `is_free`, timing report excludes free | inline | done (local only, see L3) |
+| T2 | S2 | Editor: add free time, row style and restricted panel | inline | pending |
+| T3 | S3, S4 | Internal/public agenda, print and live console | inline | pending |
+
+Route evidence: one approved design, sequential units sharing the editor and agenda models; no writer trigger.
+
+## Log
+
+- **L1 (22/10/2026, owner):** "Después revisemos el tema de por qué no dejas que haya huecos entre actividades. Eso me gustaría modificarlo o que se ponga libre o que se ponga sin actividad, pero que se pueda agregar eso. Porque a veces son reuniones y a veces son, como en este caso, programas de eventos."
+- **L2 (owner):** "Implement option A (free time as a type of activity) as in the wireframes, with tests."
+- **L3 (22/10/2026):** T1 resumed from an uncommitted migration left by an earlier session. Each replaced function was diffed against its latest definition: only `kind` changed. Every block insert goes through `write_editor_revision`; duplication and team-scoped edits rebuild from `editor_snapshot`, which now carries `kind` (pinned by a duplication test). `rls.test.ts` allowlist extended with `is_free` on purpose. Checks: free-time 5/5, unit+SQL 566/75, lint (1 pre-existing warning), types. Migration applied only locally; the shared Supabase needs explicit go-ahead.
