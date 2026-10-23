@@ -309,3 +309,59 @@ test("controles no se superponen y opciones avanzadas es la última sección", a
     .click();
   await expect(sections.last()).toHaveAttribute("open", "");
 });
+
+test("tiempo libre: fila gris «LIBRE», suma su duración y panel acotado", async ({
+  page,
+}) => {
+  const rows = page.locator(".editor-timeline > li");
+  await expect(rows).toHaveCount(4);
+  await page
+    .getByRole("button", { name: "Tiempo libre", exact: true })
+    .first()
+    .click();
+  await expect(rows).toHaveCount(5);
+  const free = rows.last();
+  await expect(free).toHaveClass(/is-free/);
+  await expect(free).toContainText("LIBRE · Tiempo libre");
+  await expect(free).toContainText("Sin actividad");
+  // It counts like any activity: 65 + 5 minutes.
+  await expect(page.locator(".editor-summary")).toContainText("70 min");
+  await expect(page.locator(".editor-summary")).toContainText("11:10");
+  await expect(page.getByLabel("Nombre (opcional)")).toHaveValue(
+    "Tiempo libre",
+  );
+  const show = page.getByLabel("Mostrar en la agenda pública como «Libre»");
+  await expect(show).toBeChecked();
+  for (const hidden of [
+    "Equipo principal",
+    "Notas privadas",
+    "Indicación para en vivo",
+  ])
+    await expect(page.getByLabel(hidden, { exact: true })).toHaveCount(0);
+  await expect(page.getByText(/^Responsables \(/)).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Ir a canciones", exact: true }),
+  ).toBeHidden();
+  // Hidden from the public agenda, still timed.
+  await show.uncheck();
+  await expect(free).toContainText("Sin actividad · Interna");
+  // A blank name falls back to «Tiempo libre».
+  await page.getByLabel("Nombre (opcional)").fill("");
+  await page.getByLabel("Nombre (opcional)").blur();
+  await expect(page.getByLabel("Nombre (opcional)")).toHaveValue(
+    "Tiempo libre",
+  );
+  // It moves like any activity.
+  await page
+    .getByRole("button", { name: "Mover Tiempo libre arriba", exact: true })
+    .click();
+  await expect(rows.nth(3)).toHaveClass(/is-free/);
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .include(".editor-timeline")
+        .withTags(["wcag2a", "wcag2aa"])
+        .analyze()
+    ).violations,
+  ).toEqual([]);
+});

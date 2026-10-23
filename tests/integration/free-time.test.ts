@@ -62,9 +62,8 @@ it("the public agenda shows public free time as «Libre» and keeps every time",
   ]);
 });
 it("the live snapshot tells free time apart", async () => {
-  const s = (
-    await as(3, `select public.get_live_snapshot('${meeting}') as s`)
-  ).rows[0] as { s: { blocks: { name: string; kind: string }[] } };
+  const s = (await as(3, `select public.get_live_snapshot('${meeting}') as s`))
+    .rows[0] as { s: { blocks: { name: string; kind: string }[] } };
   expect(s.s.blocks.map((b) => b.kind)).toEqual([
     "activity",
     "free",

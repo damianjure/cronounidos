@@ -81,6 +81,9 @@ export const blockSchema = z.object({
   name: z.string().trim().min(1).max(200),
   durationSeconds: z.number().int().min(0).max(86400),
   visibility: z.enum(["public", "internal"]),
+  // "free" is time without an activity ("Tiempo libre"). Older snapshots
+  // have no kind: they are activities.
+  kind: z.enum(["activity", "free"]).optional(),
   notes: z.string().max(12000),
   // "Indicación para en vivo": shown to the operator in the Sigue card.
   liveNote: z.string().trim().max(140).default(""),
@@ -139,6 +142,12 @@ export const snapshotSchema = z
           path: ["blocks", index],
         });
       keys.add(b.clientKey);
+      if (isFreeBlock(b) && (b.responsibles.length || b.subactivities.length))
+        ctx.addIssue({
+          code: "custom",
+          message: "El tiempo libre no lleva responsables ni paralelas.",
+          path: ["blocks", index],
+        });
       validateFields(b.fieldSchema, b.customFields, (msg) =>
         ctx.addIssue({
           code: "custom",
@@ -257,6 +266,13 @@ export function emptyBlock(
     responsibles: [],
     subactivities: [],
   };
+}
+export const FREE_TIME_NAME = "Tiempo libre";
+export function isFreeBlock(block: Pick<EditorBlock, "kind">) {
+  return block.kind === "free";
+}
+export function freeBlock(): EditorBlock {
+  return { ...emptyBlock(FREE_TIME_NAME), kind: "free" };
 }
 export function reorder(blocks: EditorBlock[], key: string, target: number) {
   const source = blocks.findIndex((b) => b.clientKey === key);

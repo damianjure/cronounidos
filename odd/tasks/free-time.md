@@ -16,7 +16,7 @@ Branch: `codex/free-time` (from `main` `8bdc0f2`). Delivery: work-unit commits; 
 | ID | Specs | Content | Route | Status |
 |----|-------|---------|-------|--------|
 | T1 | S1, S3, S4 | SQL: `meeting_blocks.kind`, editor write/read, live snapshot, public agenda `is_free`, timing report excludes free | inline | done (local only, see L3) |
-| T2 | S2 | Editor: add free time, row style and restricted panel | inline | pending |
+| T2 | S2 | Editor: add free time, row style and restricted panel | inline | done |
 | T3 | S3, S4 | Internal/public agenda, print and live console | inline | pending |
 
 Route evidence: one approved design, sequential units sharing the editor and agenda models; no writer trigger.
@@ -26,3 +26,4 @@ Route evidence: one approved design, sequential units sharing the editor and age
 - **L1 (22/10/2026, owner):** "Después revisemos el tema de por qué no dejas que haya huecos entre actividades. Eso me gustaría modificarlo o que se ponga libre o que se ponga sin actividad, pero que se pueda agregar eso. Porque a veces son reuniones y a veces son, como en este caso, programas de eventos."
 - **L2 (owner):** "Implement option A (free time as a type of activity) as in the wireframes, with tests."
 - **L3 (22/10/2026):** T1 resumed from an uncommitted migration left by an earlier session. Each replaced function was diffed against its latest definition: only `kind` changed. Every block insert goes through `write_editor_revision`; duplication and team-scoped edits rebuild from `editor_snapshot`, which now carries `kind` (pinned by a duplication test). `rls.test.ts` allowlist extended with `is_free` on purpose. Checks: free-time 5/5, unit+SQL 566/75, lint (1 pre-existing warning), types. Migration applied only locally; the shared Supabase needs explicit go-ahead.
+- **L4 (22/10/2026):** T2 done. `kind` is optional in the client model (older drafts stay activities); the schema rejects free time with responsibles or parallels, mirroring SQL. Editor: «Tiempo libre» buttons beside «Agregar bloque» (desktop) and «Agregar actividad» (mobile); grey dashed row «LIBRE · <name>» with «Sin actividad»; panel limited to optional name (blank falls back to «Tiempo libre»), duration and «Mostrar en la agenda pública como «Libre»». RED 2/2 then GREEN; unit+SQL 568/75 (design-token check caught a 12px label, fixed to 13px); E2E editor specs 31 passed/15 n/a, including the new desktop free-time test with Axe.

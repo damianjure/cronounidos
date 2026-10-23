@@ -740,6 +740,23 @@ p {
   border-color: var(--accent);
   background: var(--wash);
 }
+/* Tiempo libre: time without an activity, grey and dashed. */
+.editor-block.is-free {
+  border-style: dashed;
+  background: color-mix(in srgb, var(--muted) 8%, transparent);
+  color: var(--muted);
+}
+.editor-block.is-free.selected {
+  border-color: var(--muted);
+}
+.free-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.editor-add-actions {
+  gap: 8px;
+}
 .icon-button {
   display: inline-flex;
   align-items: center;
