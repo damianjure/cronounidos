@@ -30,6 +30,15 @@ const blockRows = z.array(
     name: z.string(),
     duration_seconds: z.number(),
     kind: z.string().optional(),
+    block_guests: z
+      .array(
+        z.object({
+          name: z.string(),
+          role: z.string(),
+          sort_order: z.number(),
+        }),
+      )
+      .default([]),
     teams: one(team),
     field_schema_snapshot: z.array(
       z.object({ key: z.string(), label: z.string(), type: z.string() }),
@@ -128,7 +137,7 @@ export async function loadAgenda(id: string): Promise<Agenda> {
     a.client
       .from("meeting_blocks")
       .select(
-        `id,client_key,name,duration_seconds,kind,field_schema_snapshot,
+        `id,client_key,name,duration_seconds,kind,field_schema_snapshot,block_guests(name,role,sort_order),
       teams(id,name),block_details(notes,custom_fields_json),
       block_songs(sort_order,musical_key,songs(id,title,artist,spotify_url,youtube_url)),
       block_announcements(sort_order,announcements(id,title,description)),
@@ -186,6 +195,9 @@ export async function loadAgenda(id: string): Promise<Agenda> {
         end,
         durationSeconds: b.duration_seconds,
         free: b.kind === "free",
+        guests: [...b.block_guests]
+          .sort((x, y) => x.sort_order - y.sort_order)
+          .map(({ name, role }) => ({ name, role })),
         people: assigned.map((a) => a.person),
         teams: [...teams.values()].map((t) => ({
           ...t,

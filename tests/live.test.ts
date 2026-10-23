@@ -34,6 +34,7 @@ function fixture(): LiveSnapshot {
       status: "pending",
       liveNote: null,
       people: [],
+      guests: [],
       files: [],
     })),
     confirmations: null,
@@ -305,4 +306,15 @@ it("el snapshot conserva el tipo de bloque", () => {
     "activity",
     "free",
   ]);
+});
+it("el snapshot en vivo trae los invitados de cada actividad", () => {
+  const s = fixture();
+  const raw = JSON.parse(JSON.stringify(s));
+  raw.blocks[0].guests = [{ name: "Pr. Juan Ficticio", role: "Predicador" }];
+  const parsed = liveSnapshot.parse(raw);
+  expect(parsed.blocks[0].guests).toEqual([
+    { name: "Pr. Juan Ficticio", role: "Predicador" },
+  ]);
+  // Older snapshots without guests still parse.
+  expect(parsed.blocks[1].guests).toEqual([]);
 });

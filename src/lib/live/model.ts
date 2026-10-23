@@ -18,6 +18,10 @@ export const liveSnapshot = z.object({
       name: z.string(),
       // "free" is time without an activity («Libre»).
       kind: z.enum(["activity", "free"]).optional(),
+      // One-time guests (not directory people).
+      guests: z
+        .array(z.object({ name: z.string(), role: z.string() }))
+        .default([]),
       durationSeconds: z.number().int().nonnegative(),
       plannedStart: instant,
       actualStart: instant.nullable(),

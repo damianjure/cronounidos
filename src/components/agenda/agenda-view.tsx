@@ -5,6 +5,7 @@ import { DetailSheet, useDetailStack } from "@/components/ui/detail-sheet";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import {
   freeTimeLabel,
+  guestLabel,
   type AgendaBlock,
   type AgendaSection,
 } from "@/lib/agenda/model";
@@ -50,6 +51,9 @@ export function AgendaView({
                 <small>
                   {b.free && b.end ? `${b.start}–${b.end} · ` : ""}
                   {b.durationSeconds / 60} min
+                  {b.guests?.length
+                    ? ` · Invitado: ${b.guests.map(guestLabel).join(", ")}`
+                    : ""}
                   {b.teams.length
                     ? ` · ${b.teams.map((t) => t.name).join(", ")}`
                     : ""}
@@ -123,6 +127,19 @@ export function AgendaDetails({
                       <li key={`${p.id}-${i}`}>
                         <strong>{p.name}</strong>
                         <small>{p.role}</small>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+              {!!frame.block.guests?.length && (
+                <section>
+                  <h3>Invitados</h3>
+                  <ul className="detail-list">
+                    {frame.block.guests.map((g, i) => (
+                      <li key={`${g.name}-${i}`}>
+                        <strong>{g.name}</strong>
+                        <small>Invitado{g.role ? ` · ${g.role}` : ""}</small>
                       </li>
                     ))}
                   </ul>

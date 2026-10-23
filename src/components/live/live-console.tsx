@@ -16,7 +16,7 @@ import {
   peopleSummary,
   type LiveSnapshot,
 } from "@/lib/live/model";
-import { freeTimeLabel, resourceHref } from "@/lib/agenda/model";
+import { freeTimeLabel, guestLabel, resourceHref } from "@/lib/agenda/model";
 import { LiveMessageComposer } from "./live-message-composer";
 import { useWakeLock } from "./use-wake-lock";
 import {
@@ -489,8 +489,13 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             <div className="live-people">
               <h3>Quiénes intervienen</h3>
               {nextPeople.mode === "names" ? (
-                nextPeople.people.length ? (
+                nextPeople.people.length || next.guests.length ? (
                   <ul>
+                    {next.guests.map((g, i) => (
+                      <li key={`guest-${i}`}>
+                        {guestLabel(g)} <small>(invitado)</small>
+                      </li>
+                    ))}
                     {nextPeople.people.map((p, i) => (
                       <li key={i}>{p}</li>
                     ))}
@@ -683,6 +688,11 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 {nextTag} · {nextWhen}
               </p>
               <p className="live-stage-next">{nextName}</p>
+              {next.guests.length > 0 && (
+                <p className="live-stage-meta">
+                  Invitado: {next.guests.map(guestLabel).join(" · ")}
+                </p>
+              )}
               {nextPeople &&
                 (nextPeople.mode === "names" ? (
                   nextPeople.people.length > 0 && (

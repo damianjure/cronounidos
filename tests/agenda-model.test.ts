@@ -3,6 +3,7 @@ import {
   consultationRevision,
   editorAgenda,
   freeTimeLabel,
+  guestLabel,
   resourceHref,
 } from "../src/lib/agenda/model";
 import { freeBlock } from "../src/lib/editor/model";
@@ -111,5 +112,23 @@ describe("tiempo libre en la agenda", () => {
     };
     expect(minutes(agenda[2].start) - minutes(agenda[1].start)).toBe(10);
     expect(agenda[1].end).toBe(agenda[2].start);
+  });
+});
+
+describe("invitados de una sola vez en la agenda", () => {
+  it("llegan a la actividad con su rótulo", () => {
+    const { snapshot, catalog } = demoEditor();
+    snapshot.blocks[0].guests = [
+      { name: "Pr. Juan Ficticio", role: "Predicador" },
+      { name: "Lic. Ana Ejemplo", role: "" },
+    ];
+    const agenda = editorAgenda(snapshot, catalog);
+    expect(agenda[0].guests?.map(guestLabel)).toEqual([
+      "Pr. Juan Ficticio · Predicador",
+      "Lic. Ana Ejemplo",
+    ]);
+    expect(agenda[1].guests).toEqual([]);
+    // A guest is never listed as a directory person.
+    expect(agenda[0].people).toEqual([]);
   });
 });

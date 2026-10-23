@@ -11,6 +11,10 @@ import {
 } from "@/lib/editor/model";
 
 export type AgendaPerson = { id: string; name: string; role: string };
+export type AgendaGuest = { name: string; role: string };
+export function guestLabel(guest: AgendaGuest) {
+  return guest.role ? `${guest.name} · ${guest.role}` : guest.name;
+}
 export type AgendaSection = {
   id: string;
   title: string;
@@ -28,6 +32,8 @@ export type AgendaBlock = {
   // Free time: no activity, shown as «Libre».
   free?: boolean;
   people: AgendaPerson[];
+  // One-time guests: name and role, not directory people.
+  guests?: AgendaGuest[];
   teams: { id: string; name: string; people: AgendaPerson[] }[];
   sections: { title: string; items: AgendaSection[] }[];
 };
@@ -88,6 +94,7 @@ export function editorAgenda(
       end: times[index].endLabel,
       durationSeconds: b.durationSeconds,
       free: isFreeBlock(b),
+      guests: b.guests,
       people,
       teams: [...teamIds].flatMap((id) => {
         const team = catalog.teams.find((t) => t.id === id);
