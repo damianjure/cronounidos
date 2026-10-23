@@ -1,5 +1,13 @@
 # Estado actual — Crono US
 
+## Release a Production — 23/10/2026, unidos.digital/crono
+
+[PR #3](https://github.com/damianjure/cronounidos/pull/3) fusionado en `main` como **`02b6fcf`**: tiempo libre, invitados de una sola vez, Roadmap v2, investigación de producto y línea base de latencia. Vercel desplegó ese commit a Production (`READY`); `/crono/ingresar` responde 200.
+
+Verificación previa a la fusión: lint (1 warning preexistente), tipos, unit+SQL **581/76**, build, E2E autenticada local **59** OK / 1 omitida y los 6 checks de CI en verde. Las migraciones `20261024090000_free_time` y `20261025090000_one_time_guests` ya estaban aplicadas en el Supabase compartido.
+
+Pendiente: comprobar a mano en Production el botón «Tiempo libre» y el campo «Persona o invitado» del editor. La revisión nativa cubrió solo el arnés de latencia, no los commits de tiempo libre e invitados. Línea base de latencia local en [LATENCIA-EN-VIVO-BASELINE.md](LATENCIA-EN-VIVO-BASELINE.md): mediana 1,9 s y p95 3,0 s botón → pantalla, sin cambios de código.
+
 ## Consolidado para decidir — documentación, 23/10/2026
 
 [Documento de cambios, capacidades existentes y soluciones propuestas](investigacion/crono-us/17-consolidado-para-decidir-crono-us-2026-10-23.md): reúne investigación competitiva, mapa AS-IS, seis propuestas L1/L2/L3, flujo y checklist. Incluye 20 capacidades existentes con evidencia local/histórica diferenciada, 26 paquetes de solución y correspondencia con las 68 operaciones; bloques para decidir, criterios futuros de aceptación y roadmap v2 separado. Dos hallazgos de fuente **sin reproducción runtime ni reparación**: marcado de avisos que ignora errores (`avisos/actions.ts`) y salida que no distingue fallo de limpieza de finalización (`salida/page.tsx`). No equivalen a fallos de confirmación/Auth ni filtración demostrados. Reutilizar idempotencia del vivo y aprovisionamiento seguro existentes. Propuestas no aprobadas para implementación; investigación y paridad remota conservan sus límites. Solo Markdown, índice y STATUS; sin cambios funcionales, SQL, datos, configuración, cuentas, tests de aplicación o despliegues.
@@ -32,13 +40,13 @@ El propietario aprobó las prioridades de evolución: vistas por tarea sobre un 
 
 Pedido del propietario: rama `codex/one-time-guests` (sobre `codex/free-time`), [logbook](../odd/tasks/one-time-guests.md). Un único campo «Persona o invitado» sugiere personas del directorio mientras escribís y ofrece «Agregar como invitado» (nombre y rol solo en esa actividad, sin persona, confirmación, avisos ni cobertura) y, con permiso de alta de personas (`assign`), «Crear persona» (alta rápida en el directorio). Un invitado puede «Pasar a persona». Se ve como «Invitado» en la agenda interna, la impresión y el modo en vivo; no en la agenda pública. Al duplicar, los invitados se copian solo si se copian los responsables. Commits `f1be2ad` (SQL), `0cad87c` (editor), `0a18803` (agenda y en vivo) y T4.
 
-Verificación: unit+SQL **581/76**, lint, tipos, build y E2E base **90**. **Estado remoto reconciliado el 22/10/2026:** la migración `20261025090000_one_time_guests` figura aplicada en el Supabase compartido y existe `public.block_guests`. Sigue pendiente comprobar por separado qué Preview/Production expone la UI de invitados Cerrado el 23/10/2026: lint, tipos, unit+SQL 581/76, build y E2E autenticada local 59 OK / 1 omitida (tras aplicar ambas migraciones al stack local).
+Verificación: unit+SQL **581/76**, lint, tipos, build y E2E base **90**. **Estado remoto reconciliado el 22/10/2026:** la migración `20261025090000_one_time_guests` figura aplicada en el Supabase compartido y existe `public.block_guests`. Desplegada a Production el 23/10/2026 con `02b6fcf` (PR #3); la UI no se comprobó visualmente en Production por estar detrás del login. E2E autenticada local 59 OK / 1 omitida, tras aplicar ambas migraciones al stack local.
 
 ## Tiempo libre entre actividades — 22/10/2026, solo local
 
 Pedido del propietario (opción A de los wireframes): rama `codex/free-time`, [logbook](../odd/tasks/free-time.md). Bloque `kind = free` que suma su duración como cualquier actividad: botón «Tiempo libre» en el editor (fila gris punteada «LIBRE», panel con nombre opcional, duración y «Mostrar en la agenda pública como «Libre»»), agendas interna/pública e impresión en gris con «Libre», y en vivo una tarjeta gris con cuenta regresiva, «se retoma a las HH:MM» y «Empezar <siguiente>», nunca en rojo. Puntualidad no lo cuenta. Commits `88b8c71` (SQL), `1e660dc` (editor) y T3.
 
-Verificación: unit+SQL **573/75**, lint (1 warning preexistente), tipos, build y E2E base **88**/16 no aplicables. **Estado remoto reconciliado el 22/10/2026:** la migración `20261024090000_free_time` figura aplicada en el Supabase compartido y `meeting_blocks.kind` admite `free`. Sigue pendiente comprobar por separado qué Preview/Production expone la UI de tiempo libre Cerrado el 23/10/2026: lint, tipos, unit+SQL 581/76, build y E2E autenticada local 59 OK / 1 omitida (tras aplicar ambas migraciones al stack local). `public_agenda` suma la columna `is_free`: compatible con la Production actual.
+Verificación: unit+SQL **573/75**, lint (1 warning preexistente), tipos, build y E2E base **88**/16 no aplicables. **Estado remoto reconciliado el 22/10/2026:** la migración `20261024090000_free_time` figura aplicada en el Supabase compartido y `meeting_blocks.kind` admite `free`. Desplegada a Production el 23/10/2026 con `02b6fcf` (PR #3); la UI no se comprobó visualmente en Production por estar detrás del login. E2E autenticada local 59 OK / 1 omitida, tras aplicar ambas migraciones al stack local. `public_agenda` suma la columna `is_free`: compatible con la Production actual.
 
 ## Release a Production — 22/10/2026, unidos.digital/crono
 
