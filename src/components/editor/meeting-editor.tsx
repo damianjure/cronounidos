@@ -35,6 +35,7 @@ import {
   freeBlock,
   isFreeBlock,
   FREE_TIME_NAME,
+  splitFullName,
   reorder,
   plannedTimes,
   snapshotSchema,
@@ -48,7 +49,7 @@ import {
   type CopyOptions,
 } from "@/lib/editor/model";
 import { optimisticSave } from "@/lib/editor/transaction";
-import { ResponsiblePicker } from "./responsible-picker";
+import { QuickPersonForm, ResponsiblePicker } from "./responsible-picker";
 import { CustomFields } from "./custom-fields";
 import { SortableBlock } from "./sortable-block";
 import { EditorDetail } from "./editor-detail";
@@ -94,6 +95,8 @@ export function MeetingEditor({
   const mobile = useMobileLayout();
   // People created from the editor join the catalog without a reload.
   const [createdPeople, setCreatedPeople] = useState<CatalogItem[]>([]);
+  // Index of the guest being turned into a directory person.
+  const [converting, setConverting] = useState<number | null>(null);
   const catalog = useMemo(
     () => ({
       ...baseCatalog,
@@ -208,6 +211,31 @@ export function MeetingEditor({
     setPerson("");
     setTeam("");
     setRole("");
+    setConverting(null);
+  }
+  // Directory add from the editor; the new person joins the catalog.
+  async function createPerson(firstName: string, lastName: string) {
+    const created = demo
+      ? {
+          ok: true as const,
+          personId: crypto.randomUUID(),
+          name: `${firstName} ${lastName}`,
+        }
+      : await quickCreatePerson({
+          requestId: crypto.randomUUID(),
+          firstName,
+          lastName,
+          teamId: team || null,
+        });
+    if (!created.ok) {
+      setError(created.message);
+      return null;
+    }
+    setCreatedPeople((list) => [
+      ...list,
+      { id: created.personId, name: created.name },
+    ]);
+    return created;
   }
   function addBlock(block: EditorBlock) {
     setSnapshot((current) => ({
@@ -1120,36 +1148,85 @@ export function MeetingEditor({
                         Responsables (
                         {active.responsibles.length + active.guests.length})
                       </summary>
-                      {active.guests.map((g, index) => (
-                        <div
-                          className="selection-row"
-                          key={`guest-${index}-${g.name}`}
-                        >
-                          <span>
-                            {g.name}
-                            <small>
-                              <span className="guest-tag">Invitado</span>
-                              {g.role ? ` · ${g.role}` : ""} · Solo esta
-                              actividad, sin confirmación
-                            </small>
-                          </span>
-                          <button
-                            type="button"
-                            className="icon-button"
+                      {active.guests.map((g, index) =>
+                        converting === index ? (
+                          <QuickPersonForm
+                            key={`guest-${index}-${g.name}`}
+                            initial={splitFullName(g.name)}
                             disabled={busy}
-                            aria-label={`Quitar invitado ${g.name}`}
-                            onClick={() =>
+                            submitLabel="Crear y reemplazar"
+                            onCancel={() => setConverting(null)}
+                            onSubmit={async (firstName, lastName) => {
+                              const created = await createPerson(
+                                firstName,
+                                lastName,
+                              );
+                              if (!created) return;
                               edit({
                                 guests: active.guests.filter(
                                   (_, i) => i !== index,
                                 ),
-                              })
-                            }
+                                responsibles: [
+                                  ...active.responsibles,
+                                  {
+                                    assignmentId: null,
+                                    personId: created.personId,
+                                    teamId: team || null,
+                                    roleId:
+                                      catalog.roles.find(
+                                        (r) => r.name === g.role,
+                                      )?.id ?? null,
+                                  },
+                                ],
+                              });
+                              setConverting(null);
+                              toast(
+                                `${created.name} pasó al directorio y quedó como responsable.`,
+                              );
+                            }}
+                          />
+                        ) : (
+                          <div
+                            className="selection-row"
+                            key={`guest-${index}-${g.name}`}
                           >
-                            <Trash2 size={16} />
-                          </button>
-                        </div>
-                      ))}
+                            <span>
+                              {g.name}
+                              <small>
+                                <span className="guest-tag">Invitado</span>
+                                {g.role ? ` · ${g.role}` : ""} · Solo esta
+                                actividad, sin confirmación
+                              </small>
+                            </span>
+                            <button
+                              type="button"
+                              className="icon-button"
+                              disabled={busy}
+                              aria-label={`Quitar invitado ${g.name}`}
+                              onClick={() =>
+                                edit({
+                                  guests: active.guests.filter(
+                                    (_, i) => i !== index,
+                                  ),
+                                })
+                              }
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                            {canCreatePerson && (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                disabled={busy}
+                                aria-label={`Pasar ${g.name} a persona del directorio`}
+                                onClick={() => setConverting(index)}
+                              >
+                                Pasar a persona
+                              </Button>
+                            )}
+                          </div>
+                        ),
+                      )}
                       {active.responsibles.map((r, index) => (
                         <div
                           className="selection-row"
@@ -1244,26 +1321,11 @@ export function MeetingEditor({
                           })
                         }
                         onCreatePerson={async (firstName, lastName) => {
-                          const created = demo
-                            ? {
-                                ok: true as const,
-                                personId: crypto.randomUUID(),
-                                name: `${firstName} ${lastName}`,
-                              }
-                            : await quickCreatePerson({
-                                requestId: crypto.randomUUID(),
-                                firstName,
-                                lastName,
-                                teamId: team || null,
-                              });
-                          if (!created.ok) {
-                            setError(created.message);
-                            return false;
-                          }
-                          setCreatedPeople((list) => [
-                            ...list,
-                            { id: created.personId, name: created.name },
-                          ]);
+                          const created = await createPerson(
+                            firstName,
+                            lastName,
+                          );
+                          if (!created) return false;
                           setPerson(created.personId);
                           toast(
                             `${created.name} quedó en el directorio. Tocá «Agregar responsable» para sumarla.`,

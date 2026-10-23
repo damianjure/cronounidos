@@ -425,3 +425,42 @@ test("responsables: sugerencias al escribir, invitado de una sola vez y crear pe
     ).violations,
   ).toEqual([]);
 });
+
+test("invitado: «Pasar a persona» lo reemplaza por un responsable del directorio", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "Ir a equipo", exact: true }).click();
+  const field = page.getByRole("combobox", { name: "Persona o invitado" });
+  await field.fill("Pr. Juan Ficticio");
+  await page
+    .getByRole("option", {
+      name: "+ Agregar “Pr. Juan Ficticio” como invitado",
+    })
+    .click();
+  const section = page.locator('[data-detail-section="team"]');
+  await expect(section.getByText("Invitado", { exact: true })).toBeVisible();
+  await page
+    .getByRole("button", {
+      name: "Pasar Pr. Juan Ficticio a persona del directorio",
+    })
+    .click();
+  await expect(page.getByLabel("Nombre", { exact: true })).toHaveValue(
+    "Pr. Juan",
+  );
+  await expect(page.getByLabel("Apellido", { exact: true })).toHaveValue(
+    "Ficticio",
+  );
+  await page
+    .getByRole("button", { name: "Crear y reemplazar", exact: true })
+    .click();
+  // Same count: the guest became a responsible person.
+  await expect(section.locator("summary")).toContainText("Responsables (1)");
+  await expect(section.getByText("Invitado", { exact: true })).toHaveCount(0);
+  await expect(section).toContainText("Pr. Juan Ficticio");
+  await expect(section).toContainText("Confirmación pendiente al guardar");
+  // Now a directory suggestion.
+  await field.fill("juan fic");
+  await expect(
+    page.getByRole("listbox").getByRole("option").first(),
+  ).toHaveText("Pr. Juan Ficticio");
+});

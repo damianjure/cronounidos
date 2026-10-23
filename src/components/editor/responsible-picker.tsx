@@ -35,7 +35,6 @@ export function ResponsiblePicker({
     firstName: string;
     lastName: string;
   } | null>(null);
-  const [saving, setSaving] = useState(false);
   const name = query.trim();
   const chosen = people.find((p) => p.id === selected);
   const options: Option[] = name
@@ -61,58 +60,17 @@ export function ResponsiblePicker({
   }
   if (creating)
     return (
-      <fieldset className="quick-person" disabled={disabled || saving}>
-        <legend>Crear persona en el directorio</legend>
-        <div className="field-grid">
-          <label className="field">
-            Nombre
-            <input
-              value={creating.firstName}
-              maxLength={100}
-              onChange={(e) =>
-                setCreating({ ...creating, firstName: e.target.value })
-              }
-            />
-          </label>
-          <label className="field">
-            Apellido
-            <input
-              value={creating.lastName}
-              maxLength={100}
-              onChange={(e) =>
-                setCreating({ ...creating, lastName: e.target.value })
-              }
-            />
-          </label>
-        </div>
-        <div className="editor-add-actions">
-          <Button
-            type="button"
-            disabled={!creating.firstName.trim() || !creating.lastName.trim()}
-            onClick={async () => {
-              setSaving(true);
-              const ok = await onCreatePerson(
-                creating.firstName.trim(),
-                creating.lastName.trim(),
-              );
-              setSaving(false);
-              if (ok) {
-                setCreating(null);
-                setQuery("");
-              }
-            }}
-          >
-            {saving ? "Creando…" : "Crear y elegir"}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setCreating(null)}
-          >
-            Cancelar
-          </Button>
-        </div>
-      </fieldset>
+      <QuickPersonForm
+        initial={creating}
+        disabled={disabled}
+        submitLabel="Crear y elegir"
+        onCancel={() => setCreating(null)}
+        onSubmit={async (firstName, lastName) => {
+          if (!(await onCreatePerson(firstName, lastName))) return;
+          setCreating(null);
+          setQuery("");
+        }}
+      />
     );
   return (
     <div className="responsible-picker">
@@ -179,5 +137,65 @@ export function ResponsiblePicker({
         </p>
       )}
     </div>
+  );
+}
+// Quick directory add: first and last name only. Shared by «Crear persona»
+// and «Pasar a persona».
+export function QuickPersonForm({
+  initial,
+  disabled,
+  submitLabel,
+  onSubmit,
+  onCancel,
+}: {
+  initial: { firstName: string; lastName: string };
+  disabled: boolean;
+  submitLabel: string;
+  onSubmit: (firstName: string, lastName: string) => Promise<void>;
+  onCancel: () => void;
+}) {
+  const [value, setValue] = useState(initial);
+  const [saving, setSaving] = useState(false);
+  return (
+    <fieldset className="quick-person" disabled={disabled || saving}>
+      <legend>Crear persona en el directorio</legend>
+      <div className="field-grid">
+        <label className="field">
+          Nombre
+          <input
+            value={value.firstName}
+            maxLength={100}
+            onChange={(e) => setValue({ ...value, firstName: e.target.value })}
+          />
+        </label>
+        <label className="field">
+          Apellido
+          <input
+            value={value.lastName}
+            maxLength={100}
+            onChange={(e) => setValue({ ...value, lastName: e.target.value })}
+          />
+        </label>
+      </div>
+      <div className="editor-add-actions">
+        <Button
+          type="button"
+          disabled={!value.firstName.trim() || !value.lastName.trim()}
+          onClick={async () => {
+            setSaving(true);
+            try {
+              await onSubmit(value.firstName.trim(), value.lastName.trim());
+            } finally {
+              setSaving(false);
+            }
+          }}
+        >
+          {saving ? "Creando…" : submitLabel}
+        </Button>
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Cancelar
+        </Button>
+      </div>
+    </fieldset>
   );
 }

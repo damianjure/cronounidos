@@ -1,5 +1,11 @@
 # Estado actual — Crono US
 
+## Invitados de una sola vez — 22/10/2026, solo local
+
+Pedido del propietario: rama `codex/one-time-guests` (sobre `codex/free-time`), [logbook](../odd/tasks/one-time-guests.md). Un único campo «Persona o invitado» sugiere personas del directorio mientras escribís y ofrece «Agregar como invitado» (nombre y rol solo en esa actividad, sin persona, confirmación, avisos ni cobertura) y, con permiso de alta de personas (`assign`), «Crear persona» (alta rápida en el directorio). Un invitado puede «Pasar a persona». Se ve como «Invitado» en la agenda interna, la impresión y el modo en vivo; no en la agenda pública. Al duplicar, los invitados se copian solo si se copian los responsables. Commits `f1be2ad` (SQL), `0cad87c` (editor), `0a18803` (agenda y en vivo) y T4.
+
+Verificación: unit+SQL **581/76**, lint, tipos, build y E2E base **90**. **Pendiente:** E2E autenticada (Docker local no respondía), migración `20261025090000_one_time_guests` en el Supabase compartido, Preview y Production: requieren tu visto bueno.
+
 ## Tiempo libre entre actividades — 22/10/2026, solo local
 
 Pedido del propietario (opción A de los wireframes): rama `codex/free-time`, [logbook](../odd/tasks/free-time.md). Bloque `kind = free` que suma su duración como cualquier actividad: botón «Tiempo libre» en el editor (fila gris punteada «LIBRE», panel con nombre opcional, duración y «Mostrar en la agenda pública como «Libre»»), agendas interna/pública e impresión en gris con «Libre», y en vivo una tarjeta gris con cuenta regresiva, «se retoma a las HH:MM» y «Empezar <siguiente>», nunca en rojo. Puntualidad no lo cuenta. Commits `88b8c71` (SQL), `1e660dc` (editor) y T3.
