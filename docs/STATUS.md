@@ -1,6 +1,17 @@
 # Estado actual — Crono US
 
-## Release a Production — 23/10/2026, unidos.digital/crono
+## Release a Production — 23/10/2026 (2), tope de invitados y Puntualidad
+
+[PR #4](https://github.com/damianjure/cronounidos/pull/4) fusionado en `main` como **`b9d4430`**; Vercel marcó el despliegue como exitoso y `/crono/ingresar` responde 200. Sale de la revisión de código de los commits de tiempo libre e invitados:
+- El editor respeta el tope de 20 invitados por actividad y omite nombres repetidos, en vez de fallar al guardar.
+- Puntualidad lista el tiempo libre como «Libre»; los bloques suman el total planificado. El tiempo libre no cuenta en «actividades cumplidas» ni «a tiempo».
+- Migración `20261026090000_timing_report_free` aplicada al Supabase compartido el 23/10/2026: el `md5` del cuerpo de `timing_report` coincide con el archivo probado y quedó registrada. Solo cambia la definición de la función.
+
+Verificación: `tsc`, `eslint`, unit+SQL 583 tests (76 archivos) y los 6 checks de CI. `authenticated-local` falló una vez (`feedback.spec.ts`, espera de «Responder feedback») y pasó al relanzar el job; el mismo commit había pasado en la corrida de push. Causa no investigada: puede repetirse.
+
+Pendiente: probar a mano en Production el reporte de Puntualidad con una reunión cerrada que tenga tiempo libre, y el aviso del tope de invitados. Repositorio (23/10/2026): pasó a **privado** por decisión del propietario y se borraron las ramas `codex/*` ya fusionadas y `fix/guest-cap`; ahora GitHub borra la rama de cada PR al fusionar. **`main` queda sin protección de rama**: se aplicó (PR obligatorio, check `foundation`, sin force-push) mientras era público, pero en privado GitHub devuelve 403 y pide el plan Pro. Se retoma si se pasa a GitHub Pro. Licencia: sin definir. La nota anterior de que el repositorio era público (entrada de modo en vivo v2) ya no vale.
+
+## Release a Production — 23/10/2026 (1), unidos.digital/crono
 
 [PR #3](https://github.com/damianjure/cronounidos/pull/3) fusionado en `main` como **`02b6fcf`**: tiempo libre, invitados de una sola vez, Roadmap v2, investigación de producto y línea base de latencia. Vercel desplegó ese commit a Production (`READY`); `/crono/ingresar` responde 200.
 

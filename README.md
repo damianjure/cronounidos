@@ -2,19 +2,20 @@
 
 PWA en español para planificar y coordinar las reuniones de Unidos para Servir.
 
-**Aplicación:** [Crono US en Production](https://unidos.digital/crono/). Ingreso por correo, con aprobación y permisos; Google aún desactivado.
+**Aplicación:** [unidos.digital/crono](https://unidos.digital/crono/) (Production). Ingreso por correo, con aprobación de usuarios y permisos por equipo; Google aún desactivado.
 
-**Contactos (Preview, 20/10/2026):** correo/teléfono opcionales con permisos por equipo, [desplegados aquí](https://crono-unidos-git-codex-ui-audi-78324b-damianjure-5692s-projects.vercel.app/personas?view=personas). Tabla protegida activada en Supabase compartido; aplicación Production sin actualizar en esta pasada. [Contrato y pruebas](docs/CONTACTOS-DIRECTORIO.md).
+## Dónde está cada cosa
 
-**Estado vigente:** ver [docs/STATUS.md](docs/STATUS.md) y [registro de lanzamiento](docs/PRODUCTION-RELEASE.md).
+| Necesito… | Ver |
+| --- | --- |
+| Saber en qué estado está el proyecto | [docs/STATUS.md](docs/STATUS.md) (vigente, se actualiza con cada cambio) |
+| Qué se lanzó y cómo volver atrás | [docs/PRODUCTION-RELEASE.md](docs/PRODUCTION-RELEASE.md), [docs/RECUPERACION.md](docs/RECUPERACION.md) |
+| Alcance aprobado y decisiones | [docs/PRD.md](docs/PRD.md), [docs/DECISIONS.md](docs/DECISIONS.md), [AGENTS.md](AGENTS.md) |
+| Qué sigue | [docs/ROADMAP-V2.md](docs/ROADMAP-V2.md) (el [ROADMAP](docs/ROADMAP.md) original se conserva como historial) |
+| Montar un entorno | [docs/SETUP.md](docs/SETUP.md) |
+| Cualquier otro documento | [docs/README.md](docs/README.md) (índice por tema) |
 
-**Modo en vivo v2 (Production, 22/10/2026):** Ahora/Sigue resaltados, personas e indicación de la próxima actividad, mensajes a escenario o equipos y puntualidad en Reportes. En Production desde el 22/10/2026. [Guía y permisos](docs/MODO-EN-VIVO-V2.md).
-
-**Repositorio público:** no subir claves, `.env*` ni datos reales de personas; las semillas y pruebas usan datos ficticios.
-
-**UX actualizada (20/10/2026):** [cierre de las seis mejoras auditadas](docs/UX-HARDENING-2026-10-20.md), [guía visual](docs/GUIA-VISUAL.md) y [contrato de diseño implementado](design-system/MASTER.md). Esta pasada está verificada localmente; no modifica la versión de Production.
-
-**Estado (histórico):** Sprints 0–4 cerrados funcionalmente ([cierre del editor](docs/SPRINT-2-CLOSURE.md), [cierre de equipos y cobertura](docs/SPRINT-3-CLOSURE.md)). El MVP completo y Production siguen pendientes: Sprint 5 completa feedback y salida pública; ver [modo vivo verificado](docs/SPRINT-4.md). Preview protegida; ver [setup](docs/SETUP.md) y limitaciones del cierre.
+**Repositorio privado (desde el 23/10/2026):** no subir claves, `.env*` ni datos reales de personas; las semillas y pruebas usan datos ficticios. `main` no tiene protección de rama: en un repositorio privado GitHub la exige en el plan Pro.
 
 ## Ejecutar
 
