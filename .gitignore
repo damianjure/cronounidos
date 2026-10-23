@@ -21,3 +21,8 @@ playwright-report-*/
 
 next-env.d.ts
 .vercel
+
+# Generated tooling output
+.atl/
+output/
+tmp/
