@@ -396,6 +396,11 @@ test("responsables: sugerencias al escribir, invitado de una sola vez y crear pe
   await expect(section).toContainText("Pr. Juan Ficticio");
   await expect(section).toContainText("Invitado");
   await expect(section.locator("summary")).toContainText("Responsables (2)");
+  // The guest role is free text, not limited to team roles.
+  await page.getByLabel("Rol de Pr. Juan Ficticio").fill("Expositor");
+  await expect(page.getByLabel("Rol de Pr. Juan Ficticio")).toHaveValue(
+    "Expositor",
+  );
   // Keyboard reaches the create option too.
   await field.fill("Rocío Nueva Persona");
   // No directory match: the guest option comes first, create second.

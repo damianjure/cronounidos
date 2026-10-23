@@ -1193,10 +1193,26 @@ export function MeetingEditor({
                             <span>
                               {g.name}
                               <small>
-                                <span className="guest-tag">Invitado</span>
-                                {g.role ? ` · ${g.role}` : ""} · Solo esta
-                                actividad, sin confirmación
+                                <span className="guest-tag">Invitado</span> ·
+                                Solo esta actividad, sin confirmación
                               </small>
+                              <input
+                                className="guest-role"
+                                aria-label={`Rol de ${g.name}`}
+                                placeholder="Rol (ej.: Expositora)"
+                                maxLength={80}
+                                value={g.role}
+                                disabled={busy}
+                                onChange={(e) =>
+                                  edit({
+                                    guests: active.guests.map((guest, i) =>
+                                      i === index
+                                        ? { ...guest, role: e.target.value }
+                                        : guest,
+                                    ),
+                                  })
+                                }
+                              />
                             </span>
                             <button
                               type="button"
