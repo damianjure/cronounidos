@@ -1,5 +1,9 @@
 # Estado actual — Crono US
 
+## Auditoría SECURITY DEFINER/RLS — 26/10/2026, migración solo local
+
+Auditoría read-only del Supabase compartido (advisors + SQL): sin hallazgos críticos. RLS activo en las 40 tablas de `public` sin acceso `anon`; las 114 funciones `SECURITY DEFINER` fijan `search_path` vacío; las 65 ejecutables por `authenticated` tienen guarda y se revisó a mano la lógica de las 5 RPC de membresía. Hallazgo menor: `private.require_resource_file` y `private.queue_resource_file_cleanup` conservaban el `EXECUTE` de `PUBLIC` (inalcanzable hoy: `private` no está expuesto por la API, según `config.toml`, y `anon` no tiene `USAGE`). Migración `20261027090000_private_definer_revoke_public` y test de contrato nuevo; **no aplicada al remoto**. Verificación: unit+SQL 584/76, eslint y tsc. Pendientes sin cambio: `public_agenda` no filtra por organización (relevante solo con varias organizaciones) y la protección de contraseñas filtradas sigue apagada (decisión del propietario/plan).
+
 ## Release a Production — 23/10/2026 (2), tope de invitados y Puntualidad
 
 [PR #4](https://github.com/damianjure/cronounidos/pull/4) fusionado en `main` como **`b9d4430`**; Vercel marcó el despliegue como exitoso y `/crono/ingresar` responde 200. Sale de la revisión de código de los commits de tiempo libre e invitados:

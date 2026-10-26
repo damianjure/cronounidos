@@ -22,6 +22,7 @@ type Fn = {
   authenticated: boolean;
 };
 let fns: Fn[] = [];
+let privatePublicExec: string[] = [];
 
 beforeAll(async () => {
   db = new PGlite();
@@ -39,6 +40,14 @@ beforeAll(async () => {
       order by 2`,
   );
   fns = rows;
+  const priv = await db.query<{ signature: string }>(
+    `select p.oid::regprocedure::text as signature
+       from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+      where n.nspname = 'private' and p.prosecdef
+        and (p.proacl is null or exists (select 1 from aclexplode(p.proacl) a where a.grantee = 0))
+      order by 1`,
+  );
+  privatePublicExec = priv.rows.map((r) => r.signature);
 });
 afterAll(async () => {
   await db.close();
@@ -72,5 +81,14 @@ describe("contrato SECURITY DEFINER en public", () => {
       )
       .map((f) => f.signature);
     expect(bad).toEqual([]);
+  });
+});
+
+describe("contrato SECURITY DEFINER en private", () => {
+  // `private` no está expuesto por la API, pero ninguna función DEFINER debe
+  // conservar el EXECUTE que Postgres concede a PUBLIC por defecto: los
+  // grants a anon/authenticated se otorgan de forma explícita.
+  it("ninguna es ejecutable por PUBLIC", () => {
+    expect(privatePublicExec).toEqual([]);
   });
 });
