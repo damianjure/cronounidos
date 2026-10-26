@@ -1,5 +1,16 @@
 # Estado actual — Crono US
 
+## Carga y concurrencia — prueba local, 26/10/2026
+
+[Resultados](CARGA-Y-CONCURRENCIA-2026-10-26.md). Arnés en [`scripts/load/`](../scripts/load/README.md). Se corrió solo contra `next start` y Supabase local, con datos ficticios.
+
+- **Carga:** con 10 a 50 usuarios simultáneos hubo 0 errores y p95 de ~100 ms. Con 100: p95 211 ms y 1 HTTP 500 en 2490 pedidos (reset de conexión Kong→PostgREST que `/inicio` no tolera). Realtime entregó 100 % de los avances, p95 ~0,5 s.
+- **Escrituras concurrentes:** siempre gana una sola, 0 deadlocks y las lecturas nunca se bloquean. Más de 8 s de lock termina en `statement_timeout`.
+- **Problema de UX:** quien pierde un guardado en el editor ve `Minified React error #441` en vez del aviso de conflicto, porque `saveMeeting` lanza el error. Además, iniciar el vivo invalida los editores abiertos.
+- **Logins:** 100 ingresos simultáneos agotaron las conexiones locales (43 fallaron con HTTP 500). Falta verificar en la nube.
+
+Nada corregido: los hallazgos P1–P3 esperan decisión.
+
 ## Release a Production — 23/10/2026 (2), tope de invitados y Puntualidad
 
 [PR #4](https://github.com/damianjure/cronounidos/pull/4) fusionado en `main` como **`b9d4430`**; Vercel marcó el despliegue como exitoso y `/crono/ingresar` responde 200. Sale de la revisión de código de los commits de tiempo libre e invitados:

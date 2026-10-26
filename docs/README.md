@@ -9,7 +9,7 @@ Empezá por [STATUS.md](STATUS.md): es el estado vigente y se actualiza con cada
 - [EVOLUCION-CRONO-ANALISIS-2026-10-23.md](EVOLUCION-CRONO-ANALISIS-2026-10-23.md) e [investigacion/crono-us/](investigacion/crono-us/00-indice-crono-us-2026-10-23.md): investigación de producto y navegación (propuestas, no aprobadas).
 
 ## Arquitectura y datos
-- [ARCHITECTURE.md](ARCHITECTURE.md), [DATABASE.md](DATABASE.md), [IMPLEMENTATION-NOTES.md](IMPLEMENTATION-NOTES.md), [PERFORMANCE.md](PERFORMANCE.md).
+- [ARCHITECTURE.md](ARCHITECTURE.md), [DATABASE.md](DATABASE.md), [IMPLEMENTATION-NOTES.md](IMPLEMENTATION-NOTES.md), [PERFORMANCE.md](PERFORMANCE.md), [CARGA-Y-CONCURRENCIA-2026-10-26.md](CARGA-Y-CONCURRENCIA-2026-10-26.md).
 - [DATOS-DEMO.md](DATOS-DEMO.md): datos ficticios de demostración.
 
 ## Operación y lanzamiento
