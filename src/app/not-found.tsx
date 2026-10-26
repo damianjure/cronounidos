@@ -1,14 +1,11 @@
-import Link from "next/link";
+import { MissingPage } from "@/components/missing-page";
 export default function NotFound() {
   return (
-    <section className="panel empty">
-      <h1>No encontramos esta reunión</h1>
-      <p className="muted">
-        Puede que todavía no esté publicada o que el enlace no sea válido.
-      </p>
-      <Link className="button button-primary" href="/">
-        Volver a la agenda
-      </Link>
-    </section>
+    <MissingPage
+      title="No encontramos esta página"
+      description="Puede que el enlace esté mal escrito o que la página ya no exista."
+      href="/"
+      label="Volver al inicio"
+    />
   );
 }

@@ -5,7 +5,7 @@ import { requireAccess } from "@/lib/auth";
 import { configureRequest, staffRequest } from "@/lib/staffing/model";
 export async function configurePosition(form: FormData) {
   const value = configureRequest.safeParse(Object.fromEntries(form));
-  if (!value.success) throw new Error("Datos de puesto inválidos.");
+  if (!value.success) return invalid(form, "datos");
   const p = value.data;
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
@@ -26,7 +26,7 @@ export async function staffPosition(form: FormData) {
     status: form.get("status") || null,
     respondedAt: form.get("respondedAt") || null,
   });
-  if (!value.success) throw new Error("Datos de asignación inválidos.");
+  if (!value.success) return invalid(form, "datos");
   const p = value.data;
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
@@ -73,6 +73,16 @@ function errorCode(error: string) {
   if (error.includes("Invalid reason")) return "motivo";
   return error.toLowerCase().includes("conflict") ? "conflicto" : "guardar";
 }
+// Invalid input goes back to the page with a code the page explains: a thrown
+// message never reaches the browser in production.
+function invalid(form: FormData, code: string) {
+  const id = String(form.get("meetingId") ?? "");
+  redirect(
+    /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(id)
+      ? `/cronograma/${id}/puestos?error=${code}`
+      : "/cronograma",
+  );
+}
 function finish(id: string, error?: string) {
   for (const path of [
     "/calendario",
@@ -90,8 +100,7 @@ function finish(id: string, error?: string) {
 export async function justifyConflict(form: FormData) {
   const { exceptionRequest } = await import("@/lib/staffing/model");
   const value = exceptionRequest.safeParse(Object.fromEntries(form));
-  if (!value.success)
-    throw new Error("El motivo debe tener entre 10 y 2000 caracteres.");
+  if (!value.success) return invalid(form, "justificacion");
   const p = value.data;
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
@@ -115,7 +124,7 @@ export async function adjustPosition(form: FormData) {
       ack: z.literal("yes"),
     })
     .safeParse(Object.fromEntries(form));
-  if (!value.success) throw new Error("Confirmá el cambio de puesto.");
+  if (!value.success) return invalid(form, "confirmar");
   const p = value.data;
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
@@ -139,7 +148,7 @@ export async function replaceBlockPerson(form: FormData) {
       ack: z.literal("yes"),
     })
     .safeParse(Object.fromEntries(form));
-  if (!value.success) throw new Error("Confirmá el reemplazo.");
+  if (!value.success) return invalid(form, "confirmar");
   const p = value.data;
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");

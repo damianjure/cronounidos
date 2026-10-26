@@ -125,7 +125,13 @@ export default async function Positions({
               ? "Esa persona marcó que no está disponible ese día. Elegila de nuevo y escribí el motivo para asignarla igual."
               : query.error === "motivo"
                 ? "El motivo debe tener entre 3 y 300 caracteres."
-                : "No se pudo guardar. Revisá permisos y pertenencia al equipo."}
+                : query.error === "justificacion"
+                  ? "El motivo de la excepción debe tener entre 10 y 2000 caracteres, sin contar espacios al principio ni al final."
+                  : query.error === "confirmar"
+                    ? "Marcá la casilla de confirmación antes de guardar el cambio."
+                    : query.error === "datos"
+                      ? "Faltan datos o no son válidos. Revisá el formulario y volvé a intentar."
+                      : "No se pudo guardar. Revisá permisos y pertenencia al equipo."}
         </p>
       )}
       {query.ok && <p role="status">Cambios guardados.</p>}
