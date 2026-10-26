@@ -126,7 +126,11 @@ En Supabase cloud, el pool de Auth, `max_connections` y los límites de ingreso 
 
 ## Hallazgos
 
-1. **P1 · Mensaje del editor al perder un guardado — corregido.** Ver arriba. Queda como mejora opcional ofrecer un botón «Recargar» cuando sea un conflicto. `duplicateMeeting`, en el mismo archivo, sigue usando el patrón de lanzar el error y probablemente tenga el mismo problema. **No se verificó.**
+1. **P1 · Mensaje del editor al perder un guardado — corregido.** Ver arriba. Queda como mejora opcional ofrecer un botón «Recargar» cuando sea un conflicto. `duplicateMeeting` tenía el mismo problema y quedó corregido con el mismo contrato.
+
+Al verificarlo apareció una segunda vía: cuando `editorContext()` falla porque se perdió la sesión o el permiso, también lanzaba antes de llegar a la RPC. Afectaba a guardar y a duplicar. Ahora ambas devuelven su mensaje.
+
+Comprobado en Chrome sobre un build de producción: duplicar sin permiso muestra «Necesitás un perfil Editor o permisos de planificación completos para editar cronogramas.». Antes mostraba `#441`.
 2. **P2 · Iniciar el vivo invalida editores abiertos (C4).** Cualquier planificador con el editor abierto recibe «Otra persona modificó la reunión» apenas el operador inicia, aunque nadie haya editado. Decidir si `transition_live('start')` debe incrementar la misma versión que usa el editor.
 3. **P2 · `/inicio` no tolera fallos parciales.** Un 502 transitorio en una de sus 5 consultas tira la página entera. Propuesta: degradar la sección afectada o reintentar una vez.
 4. **P3 · Ingresos masivos simultáneos.** Antes del piloto, revisar en el panel de Supabase el límite de ingresos por IP y el pool de Auth del plan, con una sola IP pública en el templo. Requiere acceso remoto: no se hizo.

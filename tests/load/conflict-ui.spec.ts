@@ -67,17 +67,24 @@ async function draftMeeting(title: string) {
   return created.meetingId as string;
 }
 
-test("editor: dos planificadores guardan la misma versión", async ({ browser, baseURL }) => {
+test("editor: dos planificadores guardan la misma versión", async ({
+  browser,
+  baseURL,
+}) => {
   const id = await draftMeeting("Conflicto UI editor");
   const [a, b] = await Promise.all(
-    ROLE.planners.slice(0, 2).map((i) => pageAs(browser, fx.users[i], baseURL!)),
+    ROLE.planners
+      .slice(0, 2)
+      .map((i) => pageAs(browser, fx.users[i], baseURL!)),
   );
   for (const p of [a, b]) {
     await p.goto(`/cronograma/${id}`);
     await expect.poll(() => names(p)).toEqual(["A", "B", "C"]);
   }
   await focusMove(a, "Mover A abajo");
-  await expect(a.getByText("Borrador guardado", { exact: false })).toBeVisible();
+  await expect(
+    a.getByText("Borrador guardado", { exact: false }),
+  ).toBeVisible();
   const t0 = Date.now();
   await focusMove(b, "Mover C arriba");
   const notice = b.locator(".notice.error");
@@ -92,7 +99,10 @@ test("editor: dos planificadores guardan la misma versión", async ({ browser, b
   };
 });
 
-test("editor: guardar mientras otra transacción retiene la reunión", async ({ browser, baseURL }) => {
+test("editor: guardar mientras otra transacción retiene la reunión", async ({
+  browser,
+  baseURL,
+}) => {
   const id = await draftMeeting("Bloqueo UI editor");
   const page = await pageAs(browser, fx.users[ROLE.planners[0]], baseURL!);
   await page.goto(`/cronograma/${id}`);
@@ -115,7 +125,9 @@ test("editor: guardar mientras otra transacción retiene la reunión", async ({ 
     result[`retencion${hold}s`] = {
       ms: Date.now() - t0,
       saved: await ok.isVisible(),
-      message: (await error.isVisible()) ? (await error.textContent())?.trim() : null,
+      message: (await error.isVisible())
+        ? (await error.textContent())?.trim()
+        : null,
     };
     await holder;
     await page.reload();
@@ -123,12 +135,25 @@ test("editor: guardar mientras otra transacción retiene la reunión", async ({ 
   observed.editorBloqueo = result;
 });
 
-test("confirmaciones: la misma persona responde desde dos pestañas", async ({ browser, baseURL }) => {
+test("confirmaciones: la misma persona responde desde dos pestañas", async ({
+  browser,
+  baseURL,
+}) => {
   const admin = rpcClient(stack, mintToken(stack, fx.users[ROLE.admin]));
   const member = fx.users[ROLE.firstMember];
-  const m = await publishedMeeting(stack, fx, admin, "Conflicto UI confirmación", 2, [member]);
-  const [a, b] = await Promise.all([1, 2].map(() => pageAs(browser, member, baseURL!)));
-  for (const p of [a, b]) await p.goto(`/confirmaciones?meeting=${m.meetingId}`);
+  const m = await publishedMeeting(
+    stack,
+    fx,
+    admin,
+    "Conflicto UI confirmación",
+    2,
+    [member],
+  );
+  const [a, b] = await Promise.all(
+    [1, 2].map(() => pageAs(browser, member, baseURL!)),
+  );
+  for (const p of [a, b])
+    await p.goto(`/confirmaciones?meeting=${m.meetingId}`);
   await a.getByRole("button", { name: "Confirmar", exact: true }).click();
   await expect(a).toHaveURL(/ok=1/);
   await b.getByRole("button", { name: "No disponible", exact: true }).click();
@@ -146,9 +171,19 @@ test("confirmaciones: la misma persona responde desde dos pestañas", async ({ b
   };
 });
 
-test("en vivo: dos operadores presionan avanzar casi a la vez", async ({ browser, baseURL }) => {
+test("en vivo: dos operadores presionan avanzar casi a la vez", async ({
+  browser,
+  baseURL,
+}) => {
   const admin = rpcClient(stack, mintToken(stack, fx.users[ROLE.admin]));
-  const m = await publishedMeeting(stack, fx, admin, "Conflicto UI en vivo", 6, []);
+  const m = await publishedMeeting(
+    stack,
+    fx,
+    admin,
+    "Conflicto UI en vivo",
+    6,
+    [],
+  );
   const op = rpcClient(stack, mintToken(stack, fx.users[ROLE.operators[0]]));
   await call(op, "transition_live", {
     p_meeting: m.meetingId,
@@ -165,7 +200,9 @@ test("en vivo: dos operadores presionan avanzar casi a la vez", async ({ browser
   await Promise.all([press(a), press(b)]);
   await a.waitForTimeout(3000);
   const alerts = async (p: Page) =>
-    (await p.getByRole("alert").allTextContents()).map((t) => t.trim()).filter(Boolean);
+    (await p.getByRole("alert").allTextContents())
+      .map((t) => t.trim())
+      .filter(Boolean);
   observed.enVivoDosOperadores = {
     operadorA: await alerts(a),
     operadorB: await alerts(b),
@@ -176,4 +213,38 @@ test("en vivo: dos operadores presionan avanzar casi a la vez", async ({ browser
       ),
     ),
   };
+});
+
+test("editor: duplicar después de perder el permiso muestra el motivo", async ({
+  browser,
+  baseURL,
+}) => {
+  const id = await draftMeeting("Duplicar sin permiso UI");
+  const planner = fx.users[ROLE.planners[2]];
+  const page = await pageAs(browser, planner, baseURL!);
+  await page.goto(`/cronograma/${id}`);
+  await expect.poll(() => names(page)).toEqual(["A", "B", "C"]);
+  const grant = `from public.permission_grants where org_id='${fx.org}' and subject_user_id='${planner.id}' and permission='plan' and team_id is null`;
+  psql(stack, `delete ${grant}`);
+  try {
+    await page.getByText("Duplicar reunión", { exact: true }).click();
+    await page
+      .getByRole("button", { name: "Duplicar como borrador", exact: true })
+      .click();
+    const notice = page.locator(".notice.error");
+    await expect(notice).toBeVisible({ timeout: 15_000 });
+    // Regression: production hid this behind "Minified React error #441".
+    // The access check (editorContext) answers before the RPC does.
+    await expect(notice).toContainText(
+      "Necesitás un perfil Editor o permisos de planificación completos",
+    );
+    observed.duplicarSinPermiso = {
+      message: (await notice.textContent())?.trim(),
+    };
+  } finally {
+    psql(
+      stack,
+      `insert into public.permission_grants(org_id,subject_user_id,permission) values('${fx.org}','${planner.id}','plan') on conflict do nothing`,
+    );
+  }
 });

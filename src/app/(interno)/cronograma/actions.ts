@@ -15,17 +15,33 @@ import {
   type CopyOptions,
   type Metadata,
 } from "@/lib/editor/model";
+type EditorResult =
+  { ok: true; snapshot: EditorSnapshot } | { ok: false; message: string };
+// editorContext throws readable messages (lost session or permission); keep
+// them as values so they survive the Server Action boundary.
+async function editorAccess() {
+  try {
+    return { ok: true as const, access: await editorContext() };
+  } catch (error) {
+    return {
+      ok: false as const,
+      message:
+        error instanceof Error
+          ? error.message
+          : "Volvé a ingresar para editar.",
+    };
+  }
+}
 // Returns errors instead of throwing: production builds replace messages
 // thrown from Server Actions with a generic React error.
 export async function saveMeeting(
   input: EditorSnapshot,
   publish = false,
-): Promise<
-  { ok: true; snapshot: EditorSnapshot } | { ok: false; message: string }
-> {
+): Promise<EditorResult> {
   const snapshot = snapshotSchema.parse(input);
-  const a = await editorContext();
-  const { data, error } = await a.client.rpc(
+  const editor = await editorAccess();
+  if (!editor.ok) return editor;
+  const { data, error } = await editor.access.client.rpc(
     publish ? "publish_editor_snapshot" : "save_editor_snapshot",
     {
       p_meeting: snapshot.meetingId,
@@ -37,22 +53,27 @@ export async function saveMeeting(
   if (error) return { ok: false, message: readableError(error) };
   return { ok: true, snapshot: snapshotSchema.parse(data) };
 }
+// Same contract as saveMeeting: thrown messages would not reach the client.
 export async function duplicateMeeting(
   sourceId: string,
   metadata: Metadata,
   options: CopyOptions,
-) {
+): Promise<EditorResult> {
   z.uuid().parse(sourceId);
   metadataSchema.parse(metadata);
   copyOptionsSchema.parse(options);
-  const a = await editorContext();
-  const { data, error } = await a.client.rpc("duplicate_editor_meeting", {
-    p_source: sourceId,
-    p_metadata: metadata,
-    p_options: options,
-  });
-  if (error) throw new Error(readableError(error));
-  return snapshotSchema.parse(data);
+  const editor = await editorAccess();
+  if (!editor.ok) return editor;
+  const { data, error } = await editor.access.client.rpc(
+    "duplicate_editor_meeting",
+    {
+      p_source: sourceId,
+      p_metadata: metadata,
+      p_options: options,
+    },
+  );
+  if (error) return { ok: false, message: readableError(error) };
+  return { ok: true, snapshot: snapshotSchema.parse(data) };
 }
 export async function createMeeting(
   _previous: FormResult,

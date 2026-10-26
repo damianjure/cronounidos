@@ -1818,7 +1818,7 @@ export function MeetingEditor({
               } else {
                 if (dirty)
                   throw new Error("Guardá el borrador antes de duplicarlo.");
-                const next = await duplicateMeeting(
+                const copied = await duplicateMeeting(
                   snapshot.meetingId,
                   {
                     ...snapshot.metadata,
@@ -1826,7 +1826,8 @@ export function MeetingEditor({
                   },
                   copyOptions,
                 );
-                router.push(`/cronograma/${next.meetingId}`);
+                if (!copied.ok) throw new Error(copied.message);
+                router.push(`/cronograma/${copied.snapshot.meetingId}`);
               }
             } catch (err) {
               setError(
