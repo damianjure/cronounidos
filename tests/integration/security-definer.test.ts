@@ -23,6 +23,7 @@ type Fn = {
 };
 let fns: Fn[] = [];
 let privatePublicExec: string[] = [];
+let privateDefiners: string[] = [];
 
 beforeAll(async () => {
   db = new PGlite();
@@ -48,6 +49,12 @@ beforeAll(async () => {
       order by 1`,
   );
   privatePublicExec = priv.rows.map((r) => r.signature);
+  const definers = await db.query<{ signature: string }>(
+    `select p.oid::regprocedure::text as signature
+       from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+      where n.nspname = 'private' and p.prosecdef`,
+  );
+  privateDefiners = definers.rows.map((r) => r.signature);
 });
 afterAll(async () => {
   await db.close();
@@ -88,6 +95,15 @@ describe("contrato SECURITY DEFINER en private", () => {
   // `private` no está expuesto por la API, pero ninguna función DEFINER debe
   // conservar el EXECUTE que Postgres concede a PUBLIC por defecto: los
   // grants a anon/authenticated se otorgan de forma explícita.
+  it("audita las funciones que conservaban el grant de PUBLIC", () => {
+    // Sin ellas el chequeo siguiente pasaría sin probar nada.
+    expect(privateDefiners).toEqual(
+      expect.arrayContaining([
+        "private.queue_resource_file_cleanup()",
+        "private.require_resource_file(uuid,text)",
+      ]),
+    );
+  });
   it("ninguna es ejecutable por PUBLIC", () => {
     expect(privatePublicExec).toEqual([]);
   });
