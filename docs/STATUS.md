@@ -1,15 +1,15 @@
 # Estado actual — Crono US
 
-## Mensajes de error y campos obligatorios — 26/10/2026, solo local
+## Mensajes de error y campos obligatorios — 26/10/2026, fusionado en `main`
 
-Rama `fix/error-feedback` (desde `main`), sin push ni despliegue. Sale de la revisión de modales y mensajes de error:
+Rama `fix/error-feedback`, fusionada en `main` el 26/10/2026 junto con `test/load-concurrency` y `docs/tidy-readme-status`. Sale de la revisión de modales y mensajes de error:
 - **Puestos:** con datos inválidos las acciones lanzaban el error y en producción el mensaje no llegaba al navegador, así que se veía «No pudimos cargar esta página». Ahora vuelven a la página con un código que ella explica (`justificacion`, `confirmar`, `datos`). Commit `3a4efa9`.
 - **404:** la página general decía «No encontramos esta reunión» para cualquier dirección. Ahora es genérica («No encontramos esta página»); la agenda pública, el cronograma y el modo en vivo conservan su página de reunión. Commit `3a4efa9`.
 - **Campos obligatorios:** asterisco rojo en la etiqueta de cada campo obligatorio (oculto para lectores de pantalla) y la leyenda «Los campos marcados con * son obligatorios.» arriba de cada formulario; los opcionales mantienen «(opcional)». 21 formularios. Commit `5a42659`. Decisión registrada en [DECISIONS](DECISIONS.md).
 
 Verificación: unit+SQL 569, lint (1 warning preexistente), tipos y E2E base 89 OK / 15 omitidas, con build nuevo. **Sin verificar en E2E las pantallas detrás del login** (Puestos, Personas, Contenidos): la suite autenticada no se corrió.
 
-Fuera de esta rama, sin fusionar: el mensaje del editor al perder un guardado (`saveMeeting`, `duplicateMeeting`) está en `test/load-concurrency` (`e2daad3`, `5668e4c`) junto con la prueba de carga; la auditoría RLS/SECURITY DEFINER y su migración local, en `docs/tidy-readme-status`. Pendientes de la revisión de modales, sin hacer: variante destructiva de botón, «Volver» en «Cancelar reunión» y el texto de la página de error general.
+Verificación del `main` fusionado: unit+SQL 599, lint (1 warning preexistente), tipos, build y E2E base 92 OK / 18 omitidas. Revisión nativa de 4 lentes aprobada sin bloqueos; avisos no bloqueantes a retomar: `editorAccess` devuelve al navegador cualquier `Error.message` de `editorContext` sin registrarlo en el servidor (R1-001/R4-001), y el chequeo de asteriscos en E2E cubre solo las pantallas de acceso (R3-003). Pendientes de la revisión de modales, sin hacer: variante destructiva de botón, «Volver» en «Cancelar reunión» y el texto de la página de error general.
 
 ## Carga y concurrencia — prueba local, 26/10/2026
 
@@ -21,9 +21,9 @@ Fuera de esta rama, sin fusionar: el mensaje del editor al perder un guardado (`
 - **Pendiente:** iniciar el vivo invalida los editores abiertos.
 - **Logins:** 100 ingresos simultáneos agotaron las conexiones locales (43 fallaron con HTTP 500). Falta verificar en la nube.
 
-Los hallazgos P2–P3 esperan decisión. Todo está en la rama local `test/load-concurrency`, sin push.
+Los hallazgos P2–P3 esperan decisión. Fusionado en `main` el 26/10/2026.
 
-## Auditoría SECURITY DEFINER/RLS — 26/10/2026, migración solo local
+## Auditoría SECURITY DEFINER/RLS — 26/10/2026, migración en `main`, no aplicada al remoto
 
 Auditoría read-only del Supabase compartido (advisors + SQL): sin hallazgos críticos. RLS activo en las 40 tablas de `public` sin acceso `anon`; las 114 funciones `SECURITY DEFINER` fijan `search_path` vacío; las 65 ejecutables por `authenticated` tienen guarda y se revisó a mano la lógica de las 5 RPC de membresía. Hallazgo menor: `private.require_resource_file` y `private.queue_resource_file_cleanup` conservaban el `EXECUTE` de `PUBLIC` (inalcanzable hoy: `private` no está expuesto por la API, según `config.toml`, y `anon` no tiene `USAGE`). Migración `20261027090000_private_definer_revoke_public` y test de contrato nuevo; **no aplicada al remoto**. Verificación: unit+SQL 584/76, eslint y tsc. Pendientes sin cambio: `public_agenda` no filtra por organización (relevante solo con varias organizaciones) y la protección de contraseñas filtradas sigue apagada (decisión del propietario/plan).
 
