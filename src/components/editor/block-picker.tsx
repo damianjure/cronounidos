@@ -1,4 +1,5 @@
 "use client";
+import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -122,6 +123,7 @@ export function BlockPicker({
             onCreate(typeId, name.trim(), duration * 60);
           }}
         >
+          <RequiredLegend />
           <p className="muted">
             {types.find((type) => type.id === typeId)?.name ??
               "Actividad personalizada"}
@@ -129,7 +131,7 @@ export function BlockPicker({
             detalle.
           </p>
           <label className="field">
-            Nombre del bloque
+            <RequiredLabel>Nombre del bloque</RequiredLabel>
             <input
               value={name}
               required
@@ -138,7 +140,7 @@ export function BlockPicker({
             />
           </label>
           <label className="field">
-            Duración inicial, minutos
+            <RequiredLabel>Duración inicial, minutos</RequiredLabel>
             <input
               type="number"
               value={minutes}

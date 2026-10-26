@@ -1,3 +1,4 @@
+import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import Link from "next/link";
 import { appPath } from "@/lib/app-path";
 import { requireAccess } from "@/lib/auth";
@@ -231,13 +232,14 @@ export default async function Notices({
                         action={requestSwapFromNotice}
                         className="field-grid"
                       >
+                        <RequiredLegend />
                         <input
                           type="hidden"
                           name="noticeId"
                           value={notice.id}
                         />
                         <label className="field">
-                          Persona del equipo
+                          <RequiredLabel>Persona del equipo</RequiredLabel>
                           <select name="personId" required defaultValue="">
                             <option value="" disabled>
                               Elegí a quién proponer

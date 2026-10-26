@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { expectRequiredMarked } from "./required-fields";
 import AxeBuilder from "@axe-core/playwright";
 test("agenda pública y navegación sin desbordes", async ({
   page,
@@ -170,6 +171,14 @@ test("login/registro con etiquetas y aviso sin backend", async ({ page }) => {
   await expect(
     page.getByText("El registro no habilita acceso interno"),
   ).toBeVisible();
+});
+test("los campos obligatorios de acceso llevan asterisco y leyenda", async ({
+  page,
+}) => {
+  for (const path of ["/ingresar", "/registro", "/recuperar"]) {
+    await page.goto(path);
+    expect(await expectRequiredMarked(page)).toBeGreaterThan(0);
+  }
 });
 test("auditoría automatizada de accesibilidad y foco por teclado", async ({
   page,

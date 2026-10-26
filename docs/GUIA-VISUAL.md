@@ -167,7 +167,7 @@ Ver [lista de cierre a producción](PRODUCCION-CHECKLIST.md), [Google](GOOGLE-AU
 
 ## Estado implementado — actualización 20/10/2026
 
-Esta guía conserva las propuestas originales; no confundir Source Sans 3 propuesta con la app actual Avenir Next/Segoe UI. La pasada implementada y sus seis ajustes de recuperación/foco/tema están en [el cierre UX](UX-HARDENING-2026-10-20.md). La identidad existente se conserva. Campos inválidos combinan texto explicativo, borde peligro y atributos accesibles: no dependen solo del color. Datos se preservan ante fallo; éxito y error se anuncian sin competir con avisos anteriores. En móvil, el teclado aparece al tocar un campo, no al abrir el selector; tema navegador alineado al fondo efectivo.
+Esta guía conserva las propuestas originales; no confundir Source Sans 3 propuesta con la app actual Avenir Next/Segoe UI. La pasada implementada y sus seis ajustes de recuperación/foco/tema están en [el cierre UX](UX-HARDENING-2026-10-20.md). La identidad existente se conserva. Campos inválidos combinan texto explicativo, borde peligro y atributos accesibles: no dependen solo del color. Campos obligatorios: asterisco rojo en la etiqueta y leyenda al principio del formulario; los opcionales dicen «(opcional)» (ver DECISIONS, 26/10/2026). Datos se preservan ante fallo; éxito y error se anuncian sin competir con avisos anteriores. En móvil, el teclado aparece al tocar un campo, no al abrir el selector; tema navegador alineado al fondo efectivo.
 
 ### Seguimiento exploratorio — 20/10/2026
 

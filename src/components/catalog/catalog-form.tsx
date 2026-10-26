@@ -1,4 +1,5 @@
 "use client";
+import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { useActionState, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { saveCatalogItem } from "@/app/(interno)/cronograma/contenidos/actions";
@@ -79,10 +80,11 @@ export function CatalogForm({
         history.replaceState(null, "", url.pathname + url.search + url.hash);
       }}
     >
+      <RequiredLegend />
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="id" value={item?.id ?? ""} />
       <label className="field">
-        Título
+        <RequiredLabel>Título</RequiredLabel>
         <input
           aria-label="Título"
           name="title"
@@ -225,7 +227,7 @@ export function CatalogForm({
       {kind === "resources" && (
         <div className="field-grid">
           <label className="field">
-            URL HTTPS (Drive, Canva u otro recurso)
+            <RequiredLabel>URL HTTPS (Drive, Canva u otro recurso)</RequiredLabel>
             <input
               aria-label="URL HTTPS (Drive, Canva u otro recurso)"
               type="url"

@@ -1,4 +1,5 @@
 "use client";
+import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { useFormFeedback } from "@/components/form-feedback";
 import { useState, useActionState } from "react";
 import { createMeeting } from "@/app/(interno)/cronograma/actions";
@@ -40,8 +41,9 @@ export function NewMeetingForm({
     <section className="panel auth-form">
       <h1>Nueva reunión</h1>
       <form action={action} ref={formRef}>
+        <RequiredLegend />
         <label className="field">
-          Título
+          <RequiredLabel>Título</RequiredLabel>
           <input
             aria-label="Título"
             name="title"
@@ -52,7 +54,7 @@ export function NewMeetingForm({
           {fieldError("title")}
         </label>
         <label className="field">
-          Fecha
+          <RequiredLabel>Fecha</RequiredLabel>
           <input
             type="date"
             aria-label="Fecha"
@@ -63,7 +65,7 @@ export function NewMeetingForm({
           {fieldError("date")}
         </label>
         <label className="field">
-          Hora de inicio
+          <RequiredLabel>Hora de inicio</RequiredLabel>
           <input
             type="time"
             aria-label="Hora de inicio"
@@ -74,7 +76,7 @@ export function NewMeetingForm({
           {fieldError("startLocalTime")}
         </label>
         <label className="field">
-          Zona horaria
+          <RequiredLabel>Zona horaria</RequiredLabel>
           <input
             aria-label="Zona horaria"
             name="timezone"

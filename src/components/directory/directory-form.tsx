@@ -1,4 +1,5 @@
 "use client";
+import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { useSearchParams } from "next/navigation";
 import { useActionState, useState } from "react";
 import { saveDirectoryItem } from "@/app/(interno)/personas/actions";
@@ -54,12 +55,13 @@ export function DirectoryForm({
         history.replaceState(null, "", url.pathname + url.search);
       }}
     >
+      <RequiredLegend />
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="id" value={item?.id ?? ""} />
       {kind === "people" ? (
         <div className="field-grid">
           <label className="field">
-            Nombre
+            <RequiredLabel>Nombre</RequiredLabel>
             <input
               aria-label="Nombre"
               name="firstName"
@@ -70,7 +72,7 @@ export function DirectoryForm({
             {fieldError("firstName")}
           </label>
           <label className="field">
-            Apellido
+            <RequiredLabel>Apellido</RequiredLabel>
             <input
               aria-label="Apellido"
               name="lastName"
@@ -84,7 +86,7 @@ export function DirectoryForm({
       ) : (
         <>
           <label className="field">
-            Nombre
+            <RequiredLabel>Nombre</RequiredLabel>
             <input
               aria-label="Nombre"
               name="name"

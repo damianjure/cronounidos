@@ -1,4 +1,5 @@
 "use client";
+import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { appPath } from "@/lib/app-path";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -477,10 +478,11 @@ export function MeetingEditor({
       </a>
       {!demo && (
         <form action={saveTemplate}>
+          <RequiredLegend />
           <input type="hidden" name="meetingId" value={snapshot.meetingId} />
           <input type="hidden" name="version" value={snapshot.version} />
           <label className="field">
-            Nombre de la plantilla
+            <RequiredLabel>Nombre de la plantilla</RequiredLabel>
             <input
               name="name"
               defaultValue={snapshot.metadata.title}

@@ -1,3 +1,4 @@
+import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { redirect } from "next/navigation";
 import { accessContext } from "@/lib/auth";
 import { requestAccess, signOut } from "@/app/auth/actions";
@@ -30,8 +31,9 @@ export default async function Pending({
         </p>
       )}
       <form action={requestAccess}>
+        <RequiredLegend />
         <label className="field">
-          Identificador de la organización
+          <RequiredLabel>Identificador de la organización</RequiredLabel>
           <input
             name="slug"
             defaultValue="unidos"

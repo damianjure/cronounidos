@@ -1,4 +1,5 @@
 "use client";
+import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { useReviewFocus } from "@/components/use-review-focus";
 import { useActionState, useState, useId } from "react";
 import {
@@ -43,6 +44,7 @@ export function ProvisionAccountForm() {
         }
       }}
     >
+      <RequiredLegend />
       <fieldset
         disabled={
           pending || state.ok || state.uncertain || Boolean(state.userId)
@@ -52,7 +54,9 @@ export function ProvisionAccountForm() {
         {(["displayName", "email"] as const).map((name) => (
           <div className="field" key={name}>
             <label htmlFor={`${id}-${name}`}>
-              {name === "displayName" ? "Nombre visible" : "Correo"}
+              <RequiredLabel>
+                {name === "displayName" ? "Nombre visible" : "Correo"}
+              </RequiredLabel>
             </label>
             <input
               id={`${id}-${name}`}
@@ -88,7 +92,9 @@ export function ProvisionAccountForm() {
         </select>
         {values.mode === "create" && (
           <div className="field">
-            <label htmlFor={`${id}-password`}>Contraseña temporal</label>
+            <label htmlFor={`${id}-password`}>
+              <RequiredLabel>Contraseña temporal</RequiredLabel>
+            </label>
             <input
               id={`${id}-password`}
               type="password"
@@ -227,10 +233,13 @@ export function DirectoryRequestControls({
         }
       }}
     >
+      <RequiredLegend />
       <input type="hidden" name="requestId" value={id} />
       {status === "draft" && (
         <div className="field">
-          <label htmlFor={fieldId}>Correo para invitar</label>
+          <label htmlFor={fieldId}>
+            <RequiredLabel>Correo para invitar</RequiredLabel>
+          </label>
           <input
             id={fieldId}
             name="email"

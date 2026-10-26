@@ -1,3 +1,4 @@
+import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
@@ -95,9 +96,10 @@ export default async function Availability({
       <section className="panel" aria-labelledby="add-days-title">
         <h2 id="add-days-title">Agregar días</h2>
         <form action={addUnavailability} className="field-grid">
+          <RequiredLegend />
           <input type="hidden" name="personId" value={personId} />
           <label className="field">
-            Desde
+            <RequiredLabel>Desde</RequiredLabel>
             <input type="date" name="startsOn" min={today} required />
           </label>
           <label className="field">
