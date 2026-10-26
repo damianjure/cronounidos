@@ -1,5 +1,16 @@
 # Estado actual — Crono US
 
+## Mensajes de error y campos obligatorios — 26/10/2026, solo local
+
+Rama `fix/error-feedback` (desde `main`), sin push ni despliegue. Sale de la revisión de modales y mensajes de error:
+- **Puestos:** con datos inválidos las acciones lanzaban el error y en producción el mensaje no llegaba al navegador, así que se veía «No pudimos cargar esta página». Ahora vuelven a la página con un código que ella explica (`justificacion`, `confirmar`, `datos`). Commit `3a4efa9`.
+- **404:** la página general decía «No encontramos esta reunión» para cualquier dirección. Ahora es genérica («No encontramos esta página»); la agenda pública, el cronograma y el modo en vivo conservan su página de reunión. Commit `3a4efa9`.
+- **Campos obligatorios:** asterisco rojo en la etiqueta de cada campo obligatorio (oculto para lectores de pantalla) y la leyenda «Los campos marcados con * son obligatorios.» arriba de cada formulario; los opcionales mantienen «(opcional)». 21 formularios. Commit `5a42659`. Decisión registrada en [DECISIONS](DECISIONS.md).
+
+Verificación: unit+SQL 569, lint (1 warning preexistente), tipos y E2E base 89 OK / 15 omitidas, con build nuevo. **Sin verificar en E2E las pantallas detrás del login** (Puestos, Personas, Contenidos): la suite autenticada no se corrió.
+
+Fuera de esta rama, sin fusionar: el mensaje del editor al perder un guardado (`saveMeeting`, `duplicateMeeting`) está en `test/load-concurrency` (`e2daad3`, `5668e4c`) junto con la prueba de carga; la auditoría RLS/SECURITY DEFINER y su migración local, en `docs/tidy-readme-status`. Pendientes de la revisión de modales, sin hacer: variante destructiva de botón, «Volver» en «Cancelar reunión» y el texto de la página de error general.
+
 ## Release a Production — 22/10/2026, unidos.digital/crono
 
 Autorizado por el propietario («Llevá todo esto a unidos.digital/crono»). [PR #2](https://github.com/damianjure/cronounidos/pull/2) fusionado en `main` como **`243087c`**: Olas 1–3, «Tus asignaciones» propias, modo en vivo v2, Puntualidad y Next.js 16.4.2. CI de la misma fuente en verde ([39857450356](https://github.com/damianjure/cronounidos/actions/runs/39857450356)). Despliegue automático de `main` **Ready** `dpl_BfZP6uPsaKUaNkmS9BiG5pnfMZ6N`, apuntado por `unidos.digital`. Smoke sin sesión: `/crono/`, manifiesto e ingreso 200; Avisos, Disponibilidad y Reportes redirigen al ingreso (existen); calendario 401; ruta inexistente 404. Migraciones ya estaban aplicadas en la base compartida (17), sin cambios en este paso. **Rollback:** promover `dpl_CcLfapyb9bpE5e9nZYnmmGRLFH5a` (Production anterior, 19/10); el esquema es aditivo y compatible. Pruebas con sesión en celular y escritorio: a cargo del propietario.

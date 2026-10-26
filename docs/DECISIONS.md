@@ -170,3 +170,7 @@ Alta unificada, selector múltiple, invitación recuperable y resto de mejoras v
 - Mensajes en vivo solo dentro de la app (sin push), enviados por quien opera en vivo, a escenario, a todos los equipos o a uno, destinados a las personas asignadas en esa reunión.
 - Archivos visibles solo con `read_content`: ver la agenda no implica ver contenidos.
 - Puntualidad: una actividad está a tiempo si duró hasta 1 minuto más de lo previsto; el tablero entre reuniones queda para después.
+
+## Campos obligatorios — 26/10/2026
+
+El propietario eligió marcar los dos casos: asterisco rojo (`var(--danger)`) en la etiqueta de cada campo obligatorio y «(opcional)» en los opcionales, con la leyenda «Los campos marcados con * son obligatorios.» al principio de cada formulario que tenga uno. El asterisco es `aria-hidden`: el lector de pantalla anuncia «obligatorio» por el atributo `required` del control. Una casilla de confirmación obligatoria lleva el asterisco pero no exige la leyenda; un grupo de opciones lo lleva en su `legend`. Usar `RequiredLabel`, `RequiredMark` y `RequiredLegend` de `src/components/ui/required.tsx`; `tests/e2e/required-fields.ts` lo comprueba.
