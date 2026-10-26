@@ -26,7 +26,7 @@ test("selector de bloques no abre teclado móvil y conserva búsqueda desktop", 
   await expect(
     info.project.name === "mobile"
       ? picker.getByRole("button", { name: "Cancelar", exact: true })
-      : picker.getByLabel("Nombre del bloque", { exact: true }),
+      : picker.getByRole("textbox", { name: "Nombre del bloque", exact: true }),
   ).toBeFocused();
   await picker
     .getByRole("button", { name: "Cambiar tipo", exact: true })

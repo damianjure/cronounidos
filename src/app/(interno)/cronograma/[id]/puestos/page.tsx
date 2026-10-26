@@ -1,3 +1,4 @@
+import { RequiredLabel, RequiredLegend, RequiredMark } from "@/components/ui/required";
 import Link from "next/link";
 import { dateTimeLabel } from "@/lib/date-label";
 import { unavailableOn } from "@/lib/availability/model";
@@ -159,6 +160,7 @@ export default async function Positions({
                 <p>Excepción registrada: {c.justification}</p>
               ) : c.canExcept && !view.closed ? (
                 <form action={justifyConflict} className="auth-form">
+                  <RequiredLegend />
                   <input name="meetingId" type="hidden" value={id} />
                   <input
                     name="fingerprint"
@@ -166,7 +168,7 @@ export default async function Positions({
                     value={c.fingerprint}
                   />
                   <label className="field">
-                    Motivo de excepción
+                    <RequiredLabel>Motivo de excepción</RequiredLabel>
                     <textarea
                       name="reason"
                       minLength={10}
@@ -204,11 +206,12 @@ export default async function Positions({
                 <details>
                   <summary>Proponer reemplazo en borrador</summary>
                   <form action={replaceBlockPerson} className="auth-form">
+                    <RequiredLegend />
                     <input name="meetingId" type="hidden" value={id} />
                     <input name="assignmentId" type="hidden" value={a.id} />
                     <input name="version" type="hidden" value={view.version} />
                     <label className="field">
-                      Nueva persona
+                      <RequiredLabel>Nueva persona</RequiredLabel>
                       <select name="personId" defaultValue="" required>
                         <option value="" disabled>
                           Elegir persona
@@ -253,6 +256,7 @@ export default async function Positions({
                       <input type="checkbox" name="ack" value="yes" required />{" "}
                       Confirmo el reemplazo en borrador; no transfiere
                       confirmación.
+                      <RequiredMark />
                     </label>
                     <SubmitButton>Proponer reemplazo</SubmitButton>
                   </form>
@@ -269,11 +273,12 @@ export default async function Positions({
             <details>
               <summary>Agregar puestos requeridos</summary>
               <form action={configurePosition} className="auth-form">
+                <RequiredLegend />
                 <input type="hidden" name="meetingId" value={id} />
                 <input type="hidden" name="version" value={view.version} />
                 <input type="hidden" name="teamId" value={team.id} />
                 <label className="field">
-                  Rol
+                  <RequiredLabel>Rol</RequiredLabel>
                   <select name="roleId" required>
                     {team.roles.map((r) => (
                       <option value={r.id} key={r.id}>
@@ -291,7 +296,7 @@ export default async function Positions({
                   </select>
                 </label>
                 <label className="field">
-                  Cantidad
+                  <RequiredLabel>Cantidad</RequiredLabel>
                   <input
                     name="quantity"
                     type="number"
@@ -351,6 +356,7 @@ export default async function Positions({
                           required
                         />{" "}
                         Confirmo el cambio operativo.
+                        <RequiredMark />
                       </label>
                       <SubmitButton name="operation" value="priority">
                         Cambiar prioridad
@@ -373,6 +379,7 @@ export default async function Positions({
                       {p.assignment ? "Reemplazar persona" : "Asignar persona"}
                     </summary>
                     <form action={staffPosition} className="auth-form">
+                      <RequiredLegend />
                       <input type="hidden" name="meetingId" value={id} />
                       <input
                         type="hidden"
@@ -396,7 +403,7 @@ export default async function Positions({
                         value={p.assignment?.respondedAt ?? ""}
                       />
                       <label className="field">
-                        Persona del equipo
+                        <RequiredLabel>Persona del equipo</RequiredLabel>
                         <select name="personId" required defaultValue="">
                           <option value="" disabled>
                             Elegir persona
@@ -435,6 +442,7 @@ export default async function Positions({
                           ? " y el reemplazo de la persona actual"
                           : ""}
                         .
+                        <RequiredMark />
                       </label>
                       <SubmitButton>Guardar asignación</SubmitButton>
                     </form>

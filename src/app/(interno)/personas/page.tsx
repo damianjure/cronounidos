@@ -1,3 +1,4 @@
+import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { teamPermissions } from "@/lib/team-permissions";
 import { PersonCreatePanel } from "@/components/directory/person-create-panel";
 import { TeamFunctionsForm } from "@/components/directory/team-functions-form";
@@ -432,9 +433,10 @@ export default async function People({
                       <details>
                         <summary>Agregar integrante</summary>
                         <form action={addTeamMember} className="editor-fields">
+                          <RequiredLegend />
                           <input type="hidden" name="teamId" value={team.id} />
                           <label className="field">
-                            Persona para agregar
+                            <RequiredLabel>Persona para agregar</RequiredLabel>
                             <select name="personId" required defaultValue="">
                               <option value="" disabled>
                                 Elegí una persona

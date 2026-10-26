@@ -1,4 +1,5 @@
 "use client";
+import { RequiredLegend, RequiredMark } from "@/components/ui/required";
 import { useActionState, useState } from "react";
 import { submitFeedbackInline } from "@/app/(interno)/feedback/actions";
 import { feedbackCategory, feedbackLabels } from "@/lib/feedback/model";
@@ -21,8 +22,12 @@ export function FeedbackForm({ requestId }: { requestId: string }) {
       onReset={(e) => e.preventDefault()}
     >
       <input type="hidden" name="requestId" value={requestId} />
+      <RequiredLegend />
       <fieldset disabled={pending}>
-        <legend>¿Cómo salió la reunión?</legend>
+        <legend>
+          ¿Cómo salió la reunión?
+          <RequiredMark />
+        </legend>
         {feedbackCategory.options.map((value) => (
           <label key={value} className="feedback-choice">
             <input

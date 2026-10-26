@@ -1,3 +1,4 @@
+import { RequiredLabel, RequiredLegend, RequiredMark } from "@/components/ui/required";
 import Link from "next/link";
 import { dateLabel } from "@/lib/date-label";
 import { z } from "zod";
@@ -77,16 +78,18 @@ export default async function Catalogos({
             <li key={row.id}>
               <h3>{row.name} <span className="pill">v{row.definition_version}</span></h3>
               <form action={renameTemplate} className="field-grid">
+                <RequiredLegend />
                 <input type="hidden" name="id" value={row.id} />
                 <input type="hidden" name="version" value={row.definition_version} />
-                <label className="field">Nombre <input name="name" defaultValue={row.name} minLength={2} maxLength={120} required /></label>
+                <label className="field"><RequiredLabel>Nombre</RequiredLabel> <input name="name" defaultValue={row.name} minLength={2} maxLength={120} required /></label>
                 <SubmitButton variant="outline">Renombrar plantilla</SubmitButton>
               </form>
               <form action={replaceTemplateDefinition} className="field-grid">
+                <RequiredLegend />
                 <input type="hidden" name="id" value={row.id} />
                 <input type="hidden" name="version" value={row.definition_version} />
                 <label className="field">
-                  Reemplazar definición desde una reunión guardada
+                  <RequiredLabel>Reemplazar definición desde una reunión guardada</RequiredLabel>
                   <select name="meetingId" required defaultValue="">
                     <option value="" disabled>Elegí una reunión</option>
                     {meetings.data?.map((meeting) => (
@@ -113,7 +116,7 @@ export default async function Catalogos({
                       </label>
                     ))}
                   </div>
-                  <label className="field"><span><input type="checkbox" name="confirm" value="yes" required /> Confirmo que seleccioné estas reuniones y revisaré los borradores antes de publicarlos.</span></label>
+                  <label className="field"><span><input type="checkbox" name="confirm" value="yes" required /> Confirmo que seleccioné estas reuniones y revisaré los borradores antes de publicarlos.<RequiredMark /></span></label>
                   <SubmitButton variant="outline">Crear borradores desde esta plantilla</SubmitButton>
                 </form>
               </details>

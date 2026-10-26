@@ -1,3 +1,4 @@
+import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -103,12 +104,13 @@ export default async function TeamNotes({
                   </li>)}
                 </ul>
                 <form action={addTeamLink} className="editor-fields">
+                  <RequiredLegend />
                   <input type="hidden" name="meetingId" value={id} />
                   <input type="hidden" name="teamId" value={teamId} />
                   <input type="hidden" name="blockId" value={block.id} />
                   <input type="hidden" name="version" value={snapshot.version} />
-                  <label className="field">Nombre del enlace<input name="title" required maxLength={200} /></label>
-                  <label className="field">URL HTTPS<input name="url" type="url" required maxLength={2048} placeholder="https://..." /></label>
+                  <label className="field"><RequiredLabel>Nombre del enlace</RequiredLabel><input name="title" required maxLength={200} /></label>
+                  <label className="field"><RequiredLabel>URL HTTPS</RequiredLabel><input name="url" type="url" required maxLength={2048} placeholder="https://..." /></label>
                   <SubmitButton variant="outline">Agregar enlace</SubmitButton>
                 </form>
               </div>

@@ -1,4 +1,5 @@
 "use client";
+import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import Link from "next/link";
 import { useFormFeedback } from "./form-feedback";
 import { useState, useActionState } from "react";
@@ -42,9 +43,10 @@ export function AuthForm({
           : "Usá el correo de tu cuenta de Crono US."}
       </p>
       <form action={action} ref={formRef}>
+        <RequiredLegend />
         {mode === "signup" && (
           <label className="field">
-            Nombre visible
+            <RequiredLabel>Nombre visible</RequiredLabel>
             <input
               aria-label="Nombre visible"
               name="displayName"
@@ -58,7 +60,7 @@ export function AuthForm({
           </label>
         )}
         <label className="field">
-          Correo electrónico
+          <RequiredLabel>Correo electrónico</RequiredLabel>
           <input
             type="email"
             aria-label="Correo electrónico"
@@ -72,7 +74,7 @@ export function AuthForm({
         </label>
         {mode !== "recover" && (
           <label className="field">
-            Contraseña
+            <RequiredLabel>Contraseña</RequiredLabel>
             <input
               type="password"
               name="password"

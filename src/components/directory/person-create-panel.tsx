@@ -1,4 +1,5 @@
 "use client";
+import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { useReviewFocus } from "@/components/use-review-focus";
 import Link from "next/link";
 import { useActionState, useEffect, useId, useState } from "react";
@@ -124,7 +125,9 @@ function PersonCreateForm({
     required = false,
   ) => (
     <div className="field">
-      <label htmlFor={`${id}-${name}`}>{label}</label>
+      <label htmlFor={`${id}-${name}`}>
+        {required ? <RequiredLabel>{label}</RequiredLabel> : label}
+      </label>
       <input
         id={`${id}-${name}`}
         name={name}
@@ -146,6 +149,7 @@ function PersonCreateForm({
       className="editor-fields person-create-form"
       onReset={(e) => e.preventDefault()}
     >
+      <RequiredLegend />
       <input type="hidden" name="requestId" value={key} />
       <input type="hidden" name="teams" value={JSON.stringify(selected)} />
       {state.ok ? (
@@ -321,7 +325,7 @@ function PersonCreateForm({
                   {text("accessEmail", "Correo para invitar", "email")}
                   {values.accessRole === "leader" && (
                     <label className="field">
-                      Equipo del responsable
+                      <RequiredLabel>Equipo del responsable</RequiredLabel>
                       <select
                         name="accessTeam"
                         required

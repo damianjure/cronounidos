@@ -1,4 +1,5 @@
 "use client";
+import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -23,11 +24,12 @@ export function BlockTypeForm({
   const [error, setError] = useState("");
   return (
     <form action={saveBlockType} className="editor-fields">
+      <RequiredLegend />
       <input type="hidden" name="id" value={initial?.id ?? ""} />
       <input type="hidden" name="version" value={initial?.version ?? ""} />
       <input type="hidden" name="fields" value={JSON.stringify(fields)} />
       <label className="field">
-        Nombre del tipo
+        <RequiredLabel>Nombre del tipo</RequiredLabel>
         <input name="name" defaultValue={initial?.name ?? ""} minLength={2} maxLength={120} required />
       </label>
       <ul className="member-list">

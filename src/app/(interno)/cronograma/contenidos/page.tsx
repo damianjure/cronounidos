@@ -1,3 +1,4 @@
+import { RequiredLabel, RequiredLegend, RequiredMark } from "@/components/ui/required";
 import { SongLinks } from "@/components/song-links";
 import { externalService } from "@/lib/media-links";
 import { safeUrl } from "@/lib/editor/model";
@@ -112,11 +113,12 @@ export default async function Contents({
             <details>
               <summary>Subir archivo privado</summary>
               <form action={uploadResource} className="editor-fields">
+                <RequiredLegend />
                 <label className="field">
-                  Título <input name="title" required maxLength={200} />
+                  <RequiredLabel>Título</RequiredLabel> <input name="title" required maxLength={200} />
                 </label>
                 <label className="field">
-                  Imagen o PDF (máximo 5 MB)
+                  <RequiredLabel>Imagen o PDF (máximo 5 MB)</RequiredLabel>
                   <input
                     name="file"
                     type="file"
@@ -177,6 +179,7 @@ export default async function Contents({
                         action={replaceResourceFile}
                         className="editor-fields"
                       >
+                        <RequiredLegend />
                         <input type="hidden" name="id" value={item.id} />
                         <input
                           type="hidden"
@@ -184,7 +187,7 @@ export default async function Contents({
                           value={String(item.storage_path)}
                         />
                         <label className="field">
-                          Título{" "}
+                          <RequiredLabel>Título</RequiredLabel>
                           <input
                             name="title"
                             defaultValue={item.title}
@@ -193,7 +196,7 @@ export default async function Contents({
                           />
                         </label>
                         <label className="field">
-                          Archivo nuevo (máximo 5 MB)
+                          <RequiredLabel>Archivo nuevo (máximo 5 MB)</RequiredLabel>
                           <input
                             name="file"
                             type="file"
@@ -230,6 +233,7 @@ export default async function Contents({
                             required
                           />{" "}
                           Confirmo que quiero eliminar este recurso
+                          <RequiredMark />
                         </label>
                         <SubmitButton variant="ghost">
                           Eliminar archivo privado

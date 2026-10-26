@@ -1,3 +1,4 @@
+import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
 import { dateLabel, timeLabel } from "@/lib/date-label";
@@ -54,12 +55,13 @@ export default async function Reports({
         </div>
       </div>
       <form className="editor-toolbar" aria-label="Período del reporte">
+        <RequiredLegend />
         <label className="field">
-          Desde
+          <RequiredLabel>Desde</RequiredLabel>
           <input type="date" name="desde" defaultValue={from} required />
         </label>
         <label className="field">
-          Hasta
+          <RequiredLabel>Hasta</RequiredLabel>
           <input type="date" name="hasta" defaultValue={to} required />
         </label>
         <button className="button button-outline">Actualizar</button>

@@ -1,3 +1,4 @@
+import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { editTeamResponsible } from "@/app/(interno)/cronograma/[id]/equipos/[teamId]/actions";
@@ -39,9 +40,10 @@ export function TeamResponsibles({ meetingId, teamId, blockId, data }: {
       </details>
     </li>)}</ul>
     {!block.responsibles.length && <p className="muted">No hay responsables de este equipo en el bloque.</p>}
-    <form action={editTeamResponsible} className="editor-fields">{fields}
+    <form action={editTeamResponsible} className="editor-fields">
+      <RequiredLegend />{fields}
       <input type="hidden" name="action" value="add" />
-      <label className="field">Persona del equipo<select name="personId" required defaultValue="">
+      <label className="field"><RequiredLabel>Persona del equipo</RequiredLabel><select name="personId" required defaultValue="">
         <option value="" disabled>Elegí una persona</option>
         {data.people.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}
       </select></label>
