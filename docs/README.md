@@ -3,6 +3,14 @@
 Empezá por [STATUS.md](STATUS.md): es el estado vigente y se actualiza con cada cambio. El resto se agrupa por tema. Los documentos con fecha en el nombre son registros de una pasada concreta, no se reescriben.
 
 ## Producto y decisiones
+- [Matriz consolidada de módulos y permisos](MATRIZ-MODULOS-Y-PERMISOS-2026-10-26.md): lectura corta de C01–C62, publicaciones/colaboradores con alcance/audiencia/vigencia, perfiles y pendientes; acuerdos de producto, no funciones implementadas.
+- [Escenario y backline — ficha de alcance](ESCENARIO-MODULO-ALCANCE-2026-10-26.md): área activable por producción/responsable autorizado, publicación antes/durante vivo y avisos Crono/email; diseño técnico pendiente.
+- [Multimedia y visuales — ficha de alcance](MULTIMEDIA-MODULO-ALCANCE-2026-10-26.md): módulo propio, publicación antes/durante vivo por responsable/colaboradores y avisos Crono/email; diseño técnico pendiente.
+- [Stream — ficha de alcance](STREAM-MODULO-ALCANCE-2026-10-26.md): transmisión/cámaras/audio, publicación técnica antes/durante vivo por responsable/colaboradores autorizados y avisos Crono/email; diseño técnico pendiente.
+- [Sonido — ficha de alcance](SONIDO-MODULO-ALCANCE-2026-10-26.md): sala/monitores, publicación técnica autónoma antes/durante vivo, avisos Crono/email y separación del audio de Stream; diseño técnico pendiente.
+- [Música y músicos — ficha de alcance](MUSICA-MODULO-ALCANCE-2026-10-26.md): autonomía de preparación/publicación del área, audiencia de avisos Crono/email y límites de primera entrega; implementación pendiente.
+- [Módulos, roles y permisos — primera iteración](MODULOS-ROLES-Y-PERMISOS-2026-10-26.md): fuentes de eventos, perfiles de toda la aplicación y criterios confirmados para Pastor, Escenario y producción temporal; matriz propuesta y pendientes explícitos.
+- [Mapa visual de la aplicación actual](design/mapa-crono-us-2026-10-26/README.md): lámina de ocho paneles basada en la referencia del propietario, sin trasladar sus funciones musicales futuras al inventario actual.
 - [Presentación para técnica y producción](PRESENTACION-TECNICA-Y-PRODUCCION-2026-10-26.md): qué hace Crono US, ventajas concretas y límites; funciones actuales separadas del roadmap.
 - [Análisis de próxima fase](PROXIMA-FASE-ANALISIS-2026-10-26.md): pendientes, funciones todavía no implementadas y sugerencias priorizadas; no autoriza código ni despliegues.
 - [PRD.md](PRD.md): alcance del MVP aprobado.

@@ -1,5 +1,55 @@
 # Estado actual — Crono US
 
+## Módulos, perfiles y control del vivo — 26/10/2026, investigación y definición
+
+**Iteración 22 — Categorías compartidas y revisión:** C61–C62 confirman indicaciones operativas publicadas, responsables y estado de preparación compartidos entre áreas del encuentro autorizado; archivos, materiales del mensaje, notas privadas y solicitudes específicas excluidos. Revisor puede comentar/pedir correcciones sin editar ni aprobar publicación. Clasificación técnica e historial/visibilidad de comentarios pendientes. Propuesta/matriz/DECISIONS/índice actualizados; solo documentación.
+
+**Iteración 21 — Revisión y lectura entre áreas:** C59–C60: personas autorizadas solo a revisar borradores; información operativa publicada compartida entre áreas del encuentro autorizado, materiales restringidos. Catálogo de campos compartidos y comentarios del revisor pendientes. Actualizados propuesta/matriz/DECISIONS/índice; sin implementación.
+
+**Iteración 20 — Visibilidad confirmada:** C57–C58: integrante ve todo el programa publicado del encuentro autorizado, con detalles/materiales según permisos; producción consulta lo operativo publicado de todas sus áreas. No abre borradores ni privados ajenos. Actualizados propuesta, matriz, DECISIONS e índice; solo documentación, sin implementación.
+
+**Iteración 19 — Alcance y vigencia de colaboradores:** C54–C56: área completa o actividades/partes seleccionadas; audiencia configurada, cambio con permiso adicional; fecha máxima y fin anticipado por cierre/revocación del alcance, conservando permisos independientes. Matriz/fichas/DECISIONS actualizadas; aplicación técnica, granularidad y acceso histórico pendientes. Sin implementación o envíos.
+
+**Iteración 18 — Colaboradores:** C51–C53 confirman concesión/retirada por administración, productores autorizados y responsable de área con facultad explícita; solo por eventos/reuniones seleccionados, no permanente. Se extiende edición/publicación a Música/Sonido conservando límites de cada módulo. Matriz y cinco fichas actualizadas; duración, alcance fino y elección de audiencia pendientes. Sin implementación, permisos efectivos o envíos.
+
+**Iteración 17 y consolidación:** C48–C50 confirman Escenario antes/durante vivo, avisos completos como Sonido/Stream y activación/desactivación por producción o responsable de Escenario expresamente autorizado. [Matriz transversal](MATRIZ-MODULOS-Y-PERMISOS-2026-10-26.md) reúne módulos, perfiles y límites sin completar por inferencia colaboración de Música/Sonido, delegación o detalles técnicos pendientes. Fichas/DECISIONS actualizados; solo documentación local, sin implementación, envíos, commits/despliegues o QA funcional nueva.
+
+**Iteración 16 — Escenario:** C46–C47 confirman activación según necesidad del encuentro y preparación/publicación por responsable/colaboradores autorizados, sin modificar programa general. [Ficha inicial](ESCENARIO-MODULO-ALCANCE-2026-10-26.md); avisos, publicación durante vivo y quién activa pendientes. No confundir con retorno; sin código, envíos ni nuevas pruebas funcionales.
+
+**Iteración 15 — Multimedia:** C44–C45 confirman avisos como Sonido/Stream y publicación por responsable/colaboradores antes/durante vivo; no equivale a proyectar/reproducir ni modificar programa general. Ficha/DECISIONS y escenarios documentales actualizados; sin implementación, envíos ni pruebas funcionales nuevas.
+
+**Iteración 14 — Multimedia:** C42–C43 confirman módulo propio conectado con Stream y preparación/publicación por responsable/colaboradores autorizados, sin horarios/programa general ni control de ProPresenter. [Ficha inicial](MULTIMEDIA-MODULO-ALCANCE-2026-10-26.md); avisos y momento de publicación pendientes. Sin implementación ni ampliación de formatos de subida, envíos o pruebas funcionales.
+
+**Iteración 13 — Stream:** C40–C41 confirman política de avisos como Sonido y edición/publicación por colaboradores autorizados, sin extender facultades a todos por pertenencia. Ficha y escenarios documentales actualizados; designación/alcance de colaboradores pendientes. Sin código, envíos ni pruebas funcionales nuevas.
+
+**Iteración 12 — Stream:** C38–C39 confirman transmisión/cámaras/audio en un módulo y publicación autónoma de información técnica antes/durante vivo, sin cambios de horario ni control de emisión/hardware. [Ficha inicial](STREAM-MODULO-ALCANCE-2026-10-26.md); avisos, audiencia y colaboración pendientes. Solo documentación local, sin implementación, envíos ni pruebas funcionales nuevas.
+
+**Iteración 11 — Sonido:** C35–C37: responsable elige convocados/equipo completo, avisos automáticos Crono/email con cada publicación (no edición), publicación técnica antes/durante vivo sin cambiar horarios ni controlar hardware. Ficha y DECISIONS actualizados; esta regla difiere de Música. Versionado, destinatarios habilitados y entrega requieren diseño/pruebas futuros. Sin código, envíos ni cambios de permisos.
+
+**Iteración 10 — Sonido:** C33–C34: sala/monitores en Sonido, audio del stream en Stream; responsable publica información técnica de su área autónomamente, sin modificar el programa general ni controlar hardware. [Ficha inicial](SONIDO-MODULO-ALCANCE-2026-10-26.md). Audiencias, avisos y publicación durante vivo siguen abiertos; sin código, permisos, envíos ni pruebas funcionales nuevas.
+
+**Iteración 9 — Música:** C31–C32 confirman avisos automáticos con cada actualización publicada, no edición/autoguardado, y publicación musical solo antes de iniciar el vivo en esta primera fase. Ficha/DECISIONS actualizados; añadidos escenarios futuros de carrera publicación/inicio y catálogos compartidos. Son escenarios documentados, no pruebas ejecutadas; sin implementación ni envíos reales.
+
+**Iteración 8 — Música:** C26–C30 confirman publicación autónoma del repertorio/materiales por el responsable musical antes de confirmar el programa general, sin cambios de horarios ni publicación de borradores ajenos. Audiencia elegible convocados/equipo completo, avisos en Crono/email. [Ficha de alcance](MUSICA-MODULO-ALCANCE-2026-10-26.md); primera fase repertorio/tonalidades/BPM/enlaces, visor/secciones después. Esta precisión no equivale a permiso global de producción. Disparador de avisos, cambios durante el vivo, versiones y acceso prepublicación siguen pendientes; sin código, permisos ni envíos reales.
+
+**Iteración 7:** C24–C25 confirmados: producción responde/deriva solicitudes con registro de actor/destinatarios; mecanismo compartido entre áreas según permisos, no exclusivo del pastor. Añadida sección transversal y escenario de prueba documental; ciclo de estados e historial tras derivar pendientes. Sin implementación ni nuevas pruebas funcionales.
+
+**Iteración 6:** C21–C23 confirmados para solicitudes del pastor: texto visible al pastor, destinatarios habilitados y producción del encuentro; recepción/respuesta del equipo por responsables y operadores designados; solicitudes con respuestas/estado, no chat general. Ficha inicial y escenarios de prueba actualizados, sin implementarlos; estados/transiciones y facultades de gestión de producción pendientes. Solo documentación.
+
+**Iteración 5:** C18–C20 confirmados: producción temporal en evento completo o selección de reuniones/jornadas; cierre explícito del evento; suspensión de conducción delegada al vencer/revocar su productor temporal, ratificable por otro productor vigente. Añadidos escenarios de prueba documental, sin ejecutarlos; vigente/pendiente separado en propuesta y DECISIONS. Solo documentación local.
+
+**Iteración 4:** C15–C17 confirmados: solo productores inician; un evento puede agrupar varias reuniones/jornadas; productores con permiso de publicación publican y el editor prepara el borrador. Propuesta/DECISIONS actualizados; eventos agrupados y separación de publicación requieren implementación futura, no están entregados por este registro. Alcance/cierre del evento y vigencias derivadas siguen abiertos.
+
+**Iteración 3:** C12–C14 confirmados: cualquier productor vigente del encuentro retira conducción; producción temporal con período máximo y fin anticipado por cierre/revocación; el conductor termina su tramo y producción inicia la siguiente actividad. Inicio y concesiones derivadas/eventos multirreunión siguen abiertos. Actualizados DECISIONS y propuesta; solo documentación.
+
+**Iteración 2:** tres respuestas adicionales confirman C09–C11: conducción delegada avanza/finaliza actividades, nunca cierra la reunión; mensajes solo a destinatarios habilitados; alcance por actividades/tramo o toda la reunión. Inicio, frontera de tramo, revocación y vigencia siguen pendientes. Requisitos actualizados en DECISIONS/propuesta, sin implementación.
+
+[Primera propuesta para iterar](MODULOS-ROLES-Y-PERMISOS-2026-10-26.md): investigación de roles de eventos y permisos en fuentes primarias; módulos conectados, perfiles/funciones, visibilidad, brechas frente al código actual y escenarios de prueba futuros. Seis respuestas del propietario precisan Pastor, Escenario, productores múltiples, habilitación de conducción, productores temporales por encuentro y facultad de designación; requisitos confirmados en DECISIONS, pendientes finos separados. Solo documentación local: sin nuevos permisos, código, SQL, cuentas, commits/despliegues ni QA runtime. La investigación no es una auditoría visual ni certificación de paridad remota.
+
+## Mapa visual de funciones actuales — 26/10/2026, documentación local
+
+[Lámina de ocho paneles](design/mapa-crono-us-2026-10-26/README.md) con mapa, consulta del equipo, operación, permisos, gestión, arquitectura, flujo y hoy/futuro. Generada con herramienta de imágenes a partir del estilo/composición del adjunto musical; texto y prompt editables conservados. Revisión visual del resultado: no presenta metrónomo, cifrado sincronizado ni control de monitores como funciones de Crono. Es un esquema, no captura de UI ni implementación. Solo PNG/documentación local; sin cambios funcionales, SQL, permisos, datos, despliegues o nueva QA runtime; no se presume subida al PR #6.
+
 ## Próxima fase y publicación documental — 26/10/2026
 
 [Análisis para decidir la próxima fase](PROXIMA-FASE-ANALISIS-2026-10-26.md): separa aceptación/confiabilidad, funciones pendientes del Roadmap v2 y sugerencias nuevas (preparación por equipo, cambios entre publicaciones y seguimiento de pendientes con privacidad). Conserva la presentación existente y enlaza ambos documentos. El propietario autorizó commit y publicación en GitHub de esta documentación; no implementación, cambios de base ni promoción a Production. Validación documental de enlaces y diff; sin nueva QA funcional. La evidencia de publicación se confirma en la entrega con enlace al commit/PR, no se presupone por crear los archivos.
