@@ -3,6 +3,8 @@
 Empezá por [STATUS.md](STATUS.md): es el estado vigente y se actualiza con cada cambio. El resto se agrupa por tema. Los documentos con fecha en el nombre son registros de una pasada concreta, no se reescriben.
 
 ## Producto y decisiones
+- [Presentación para técnica y producción](PRESENTACION-TECNICA-Y-PRODUCCION-2026-10-26.md): qué hace Crono US, ventajas concretas y límites; funciones actuales separadas del roadmap.
+- [Análisis de próxima fase](PROXIMA-FASE-ANALISIS-2026-10-26.md): pendientes, funciones todavía no implementadas y sugerencias priorizadas; no autoriza código ni despliegues.
 - [PRD.md](PRD.md): alcance del MVP aprobado.
 - [DECISIONS.md](DECISIONS.md): decisiones y su motivo.
 - [ROADMAP-V2.md](ROADMAP-V2.md): dirección aprobada para lo que sigue. [ROADMAP.md](ROADMAP.md) es el plan original (historial).

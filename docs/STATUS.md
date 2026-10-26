@@ -1,5 +1,13 @@
 # Estado actual — Crono US
 
+## Próxima fase y publicación documental — 26/10/2026
+
+[Análisis para decidir la próxima fase](PROXIMA-FASE-ANALISIS-2026-10-26.md): separa aceptación/confiabilidad, funciones pendientes del Roadmap v2 y sugerencias nuevas (preparación por equipo, cambios entre publicaciones y seguimiento de pendientes con privacidad). Conserva la presentación existente y enlaza ambos documentos. El propietario autorizó commit y publicación en GitHub de esta documentación; no implementación, cambios de base ni promoción a Production. Validación documental de enlaces y diff; sin nueva QA funcional. La evidencia de publicación se confirma en la entrega con enlace al commit/PR, no se presupone por crear los archivos.
+
+## Presentación para técnica y producción — documentación, 26/10/2026
+
+[Hoja de presentación de Crono US](PRESENTACION-TECNICA-Y-PRODUCCION-2026-10-26.md): propuesta de valor, funciones verificadas en fuente, ventajas por equipo, ejemplo ficticio y límites comerciales. Distingue capacidades actuales de vistas/cues futuros y estado local de evidencia histórica de Production. Revisión transversal de código/documentación, no auditoría línea por línea ni nueva QA runtime. Solo documentación; sin cambios de aplicación, SQL, datos, permisos, cuentas o despliegues.
+
 ## Mensajes de error y campos obligatorios — 26/10/2026, fusionado en `main`
 
 Rama `fix/error-feedback`, fusionada en `main` el 26/10/2026 junto con `test/load-concurrency` y `docs/tidy-readme-status`. Sale de la revisión de modales y mensajes de error:
