@@ -75,7 +75,7 @@ Diseño inicial; Codex debe escribir migraciones SQL versionadas y pruebas RLS. 
 2. Sin `EXECUTE` para `anon`, salvo `public_agenda`.
 3. Si `anon` o `authenticated` pueden ejecutarla, su cuerpo llama a un helper `private.*(...)` o a `auth.uid()`. Excepción documentada: `public_agenda` (proyección pública mínima). Las funciones solo para `service_role` (worker de correo) no requieren guarda de usuario.
 
-4. En el schema `private`, ninguna función `SECURITY DEFINER` conserva el `EXECUTE` que Postgres concede a `PUBLIC` por defecto; los grants a `anon`/`authenticated` son explícitos. Desde `20261027090000_private_definer_revoke_public` (local, 26/10/2026).
+4. En el schema `private`, ninguna función `SECURITY DEFINER` conserva el `EXECUTE` que Postgres concede a `PUBLIC` por defecto; los grants a `anon`/`authenticated` son explícitos. Desde `20261027090000_private_definer_revoke_public` (aplicada al Supabase compartido el 26/10/2026).
 
 Una función nueva que no cumpla rompe la CI. Para agregar una excepción, justificarla en el test y en este archivo. El test verifica la **presencia** de una guarda, no su corrección: la lógica de cada RPC sigue cubierta por sus pruebas RLS específicas.
 
