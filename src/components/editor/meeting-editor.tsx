@@ -321,7 +321,9 @@ export function MeetingEditor({
               : s.publishedRevisionId,
           };
         }
-        return saveMeeting(s, publish);
+        const saved = await saveMeeting(s, publish);
+        if (!saved.ok) throw new Error(saved.message);
+        return saved.snapshot;
       },
       setSnapshot,
     );

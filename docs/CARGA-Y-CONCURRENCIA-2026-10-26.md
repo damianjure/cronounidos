@@ -9,7 +9,7 @@ Arnés reproducible: [`scripts/load/`](../scripts/load/README.md). Complementa e
 - **No se traba de 10 a 100 usuarios simultáneos.** De 10 a 50 hubo 0 errores y p95 de unos 100 ms. Con 100 usuarios: p95 211 ms, máximo 817 ms y 1 error en 2490 pedidos.
 - **Realtime entregó todo:** 100/100 suscripciones y 100/100 usuarios recibieron los 8 avances. El p95 se mantuvo en ~0,5 s en todos los escalones.
 - **Escrituras concurrentes correctas:** siempre gana exactamente una, nunca se pisan, **0 deadlocks**. Las lecturas nunca quedan bloqueadas por escrituras.
-- **Problema de UX real:** quien pierde un guardado en el **editor** ve `Minified React error #441…` en vez de «Otra persona modificó la reunión». En confirmaciones y en vivo el mensaje es claro.
+- **Problema de UX real, ya corregido:** quien perdía un guardado en el **editor** veía `Minified React error #441…` en vez de «Otra persona modificó la reunión». Ahora `saveMeeting` devuelve el error y el mensaje correcto llega al navegador (verificado en un build de producción). En confirmaciones y en vivo el mensaje ya era claro.
 - **Ingresos en ráfaga:** 100 logins al mismo tiempo agotaron las conexiones de la Postgres local y 43 fallaron con HTTP 500. En la nube depende del plan y de la configuración de Auth. **No verificado.**
 
 ## Herramienta
@@ -99,7 +99,15 @@ Las cuatro RPC de escritura (`save_editor_snapshot`, `publish_editor_snapshot` a
 | Confirmaciones: misma persona, segunda pestaña desactualizada | «La respuesta cambió. Revisá el estado actualizado antes de volver a guardar.» ✅ | Queda la primera respuesta (`confirmed`) |
 | En vivo: 2 operadores presionan «Finalizar y avanzar» casi a la vez | Al segundo: «Otro operador cambió la reunión. Se actualizará el estado; revisalo antes de volver a operar.» ✅ | Avanza 1 sola vez |
 
-Causa del ❌: `saveMeeting` (`src/app/(interno)/cronograma/actions.ts`) hace `throw new Error(readableError(error))`. En producción, React y Next reemplazan el mensaje de los errores lanzados desde una server action, así que el texto de `readableError` nunca llega al navegador. `createMeeting` en el mismo archivo ya hace lo correcto: devuelve `{ message }`. **No se corrigió:** esta tarea era medir.
+Causa del ❌: `saveMeeting` (`src/app/(interno)/cronograma/actions.ts`) hacía `throw new Error(readableError(error))`. En producción, React y Next reemplazan el mensaje de los errores lanzados desde una server action, así que el texto de `readableError` nunca llegaba al navegador.
+
+**Corrección (26/10/2026):** `saveMeeting` ahora devuelve `{ ok: true, snapshot }` o `{ ok: false, message }`. El editor convierte el error en excepción del lado del cliente, donde el mensaje sí se conserva, y `optimisticSave` sigue haciendo el rollback igual que antes.
+
+Resultado sobre un build de producción nuevo, en Chrome:
+- Conflicto: «Otra persona modificó la reunión. Recargá antes de volver a guardar.» ✅
+- Lock retenido 12 s: «No se pudo guardar. Se restauró el estado anterior; revisá los datos o intentá nuevamente.» ✅
+
+Lo cubren `tests/editor-save-action.test.ts` y la aserción del mensaje en `tests/load/conflict-ui.spec.ts`. El rollback sigue dejando la versión desactualizada en pantalla: la persona tiene que recargar.
 
 ## Ingresos en ráfaga desde una IP
 
@@ -116,10 +124,10 @@ El límite configurado `sign_in_sign_ups = 30` cada 5 min **no se aplicó** en l
 
 En Supabase cloud, el pool de Auth, `max_connections` y los límites de ingreso dependen del plan y del panel. **No se verificó en remoto.** En la práctica las sesiones duran y se renuevan solas, así que 100 ingresos en el mismo segundo es un caso extremo (por ejemplo, todos los teléfonos después de cerrar sesión).
 
-## Hallazgos para decidir (ninguno corregido)
+## Hallazgos
 
-1. **P1 · Mensaje del editor al perder un guardado.** Se ve un error de React minificado en inglés. Propuesta: que `saveMeeting` devuelva el error en vez de lanzarlo, como `createMeeting`, y ofrecer «Recargar» cuando sea un conflicto.
-2. **P2 · Iniciar el vivo invalida editores abiertos (C4).** Combinado con el punto 1, cualquier planificador con el editor abierto ve el error críptico apenas el operador inicia. Decidir si `transition_live('start')` debe incrementar la misma versión que usa el editor.
+1. **P1 · Mensaje del editor al perder un guardado — corregido.** Ver arriba. Queda como mejora opcional ofrecer un botón «Recargar» cuando sea un conflicto. `duplicateMeeting`, en el mismo archivo, sigue usando el patrón de lanzar el error y probablemente tenga el mismo problema. **No se verificó.**
+2. **P2 · Iniciar el vivo invalida editores abiertos (C4).** Cualquier planificador con el editor abierto recibe «Otra persona modificó la reunión» apenas el operador inicia, aunque nadie haya editado. Decidir si `transition_live('start')` debe incrementar la misma versión que usa el editor.
 3. **P2 · `/inicio` no tolera fallos parciales.** Un 502 transitorio en una de sus 5 consultas tira la página entera. Propuesta: degradar la sección afectada o reintentar una vez.
 4. **P3 · Ingresos masivos simultáneos.** Antes del piloto, revisar en el panel de Supabase el límite de ingresos por IP y el pool de Auth del plan, con una sola IP pública en el templo. Requiere acceso remoto: no se hizo.
 5. **P3 · Ruido `Forbidden` de `get_meeting_staffing`** para integrantes. Se podría evitar la llamada cuando no hay permiso.

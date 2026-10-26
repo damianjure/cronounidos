@@ -82,6 +82,8 @@ test("editor: dos planificadores guardan la misma versión", async ({ browser, b
   await focusMove(b, "Mover C arriba");
   const notice = b.locator(".notice.error");
   await expect(notice).toBeVisible({ timeout: 15_000 });
+  // Regression: production used to show "Minified React error #441" here.
+  await expect(notice).toContainText("Otra persona modificó la reunión");
   observed.editorPerdedor = {
     message: (await notice.textContent())?.trim(),
     ms: Date.now() - t0,

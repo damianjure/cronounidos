@@ -6,10 +6,11 @@
 
 - **Carga:** con 10 a 50 usuarios simultáneos hubo 0 errores y p95 de ~100 ms. Con 100: p95 211 ms y 1 HTTP 500 en 2490 pedidos (reset de conexión Kong→PostgREST que `/inicio` no tolera). Realtime entregó 100 % de los avances, p95 ~0,5 s.
 - **Escrituras concurrentes:** siempre gana una sola, 0 deadlocks y las lecturas nunca se bloquean. Más de 8 s de lock termina en `statement_timeout`.
-- **Problema de UX:** quien pierde un guardado en el editor ve `Minified React error #441` en vez del aviso de conflicto, porque `saveMeeting` lanza el error. Además, iniciar el vivo invalida los editores abiertos.
+- **Editor (P1, corregido):** quien perdía un guardado veía `Minified React error #441`. Ahora `saveMeeting` devuelve el error en lugar de lanzarlo y aparece «Otra persona modificó la reunión…». Verificado en un build de producción con Chrome y unit+SQL 586/586.
+- **Pendiente:** iniciar el vivo invalida los editores abiertos.
 - **Logins:** 100 ingresos simultáneos agotaron las conexiones locales (43 fallaron con HTTP 500). Falta verificar en la nube.
 
-Nada corregido: los hallazgos P1–P3 esperan decisión.
+Los hallazgos P2–P3 esperan decisión. Todo está en la rama local `test/load-concurrency`, sin push.
 
 ## Release a Production — 23/10/2026 (2), tope de invitados y Puntualidad
 

@@ -15,10 +15,14 @@ import {
   type CopyOptions,
   type Metadata,
 } from "@/lib/editor/model";
+// Returns errors instead of throwing: production builds replace messages
+// thrown from Server Actions with a generic React error.
 export async function saveMeeting(
   input: EditorSnapshot,
   publish = false,
-): Promise<EditorSnapshot> {
+): Promise<
+  { ok: true; snapshot: EditorSnapshot } | { ok: false; message: string }
+> {
   const snapshot = snapshotSchema.parse(input);
   const a = await editorContext();
   const { data, error } = await a.client.rpc(
@@ -30,8 +34,8 @@ export async function saveMeeting(
       p_blocks: snapshot.blocks,
     },
   );
-  if (error) throw new Error(readableError(error));
-  return snapshotSchema.parse(data);
+  if (error) return { ok: false, message: readableError(error) };
+  return { ok: true, snapshot: snapshotSchema.parse(data) };
 }
 export async function duplicateMeeting(
   sourceId: string,
