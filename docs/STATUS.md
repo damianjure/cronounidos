@@ -1,5 +1,17 @@
 # Estado actual — Crono US
 
+## Carga y concurrencia — prueba local, 26/10/2026
+
+[Resultados](CARGA-Y-CONCURRENCIA-2026-10-26.md). Arnés en [`scripts/load/`](../scripts/load/README.md). Se corrió solo contra `next start` y Supabase local, con datos ficticios.
+
+- **Carga:** con 10 a 50 usuarios simultáneos hubo 0 errores y p95 de ~100 ms. Con 100: p95 211 ms y 1 HTTP 500 en 2490 pedidos (reset de conexión Kong→PostgREST que `/inicio` no tolera). Realtime entregó 100 % de los avances, p95 ~0,5 s.
+- **Escrituras concurrentes:** siempre gana una sola, 0 deadlocks y las lecturas nunca se bloquean. Más de 8 s de lock termina en `statement_timeout`.
+- **Editor (P1, corregido):** quien perdía un guardado veía `Minified React error #441`. Ahora `saveMeeting` devuelve el error en lugar de lanzarlo y aparece «Otra persona modificó la reunión…». Verificado en un build de producción con Chrome y unit+SQL 586/586.
+- **Pendiente:** iniciar el vivo invalida los editores abiertos.
+- **Logins:** 100 ingresos simultáneos agotaron las conexiones locales (43 fallaron con HTTP 500). Falta verificar en la nube.
+
+Los hallazgos P2–P3 esperan decisión. Todo está en la rama local `test/load-concurrency`, sin push.
+
 ## Auditoría SECURITY DEFINER/RLS — 26/10/2026, migración solo local
 
 Auditoría read-only del Supabase compartido (advisors + SQL): sin hallazgos críticos. RLS activo en las 40 tablas de `public` sin acceso `anon`; las 114 funciones `SECURITY DEFINER` fijan `search_path` vacío; las 65 ejecutables por `authenticated` tienen guarda y se revisó a mano la lógica de las 5 RPC de membresía. Hallazgo menor: `private.require_resource_file` y `private.queue_resource_file_cleanup` conservaban el `EXECUTE` de `PUBLIC` (inalcanzable hoy: `private` no está expuesto por la API, según `config.toml`, y `anon` no tiene `USAGE`). Migración `20261027090000_private_definer_revoke_public` y test de contrato nuevo; **no aplicada al remoto**. Verificación: unit+SQL 584/76, eslint y tsc. Pendientes sin cambio: `public_agenda` no filtra por organización (relevante solo con varias organizaciones) y la protección de contraseñas filtradas sigue apagada (decisión del propietario/plan).
