@@ -74,8 +74,7 @@ beforeEach(() => {
   );
   m.load.mockImplementation(async (id: string) => agenda(Number(id.slice(-1))));
 });
-const get = () =>
-  GET(new Request("https://crono.example.invalid/api/offline/snapshot"));
+const get = () => GET();
 
 it("returns a private, uncached, schema-valid snapshot without notes or people", async () => {
   const response = await get();
