@@ -22,6 +22,7 @@ Nada de esto tiene código todavía. Cada unidad se construye con su migración,
 | U12 | «Ahora» en la vista pública | S | U6 | Alto: superficie anónima |
 | U13 | Matriz por personas y calendario por rol | M | U1, U5 | Medio |
 | U14 | Ingreso: pendiente y primera entrada | S | U1 | Bajo |
+| U15 | Biblioteca de canciones, playlist y enlaces en notas | M | U1, U8 | Medio: cambia la biblioteca existente |
 
 Las unidades sin dependencia entre sí (por ejemplo U2, U3, U7 y U14 después de U1) pueden ir en paralelo si tocan archivos distintos.
 
@@ -96,6 +97,14 @@ Las unidades sin dependencia entre sí (por ejemplo U2, U3, U7 y U14 después de
 ### U14 · Ingreso: pendiente y primera entrada
 - Cuenta pendiente con acceso solo a la agenda pública; primera entrada con el resumen de cómo quedó cargada la persona y su próxima asignación.
 - Pantallas: fila «Ingreso a la app» del canvas «Domingo por área».
+
+### U15 · Biblioteca de canciones, playlist y enlaces en notas
+- Una sola biblioteca para Coro y Música, con etiqueta Coro, Música o ambos. Una canción nueva cargada en un repertorio se guarda sola, con quién la cargó.
+- Al escribir el título aparecen las canciones de la biblioteca que coinciden, para agregarlas sin duplicar.
+- Cargan canciones el responsable y quienes tienen «Colabora» en Música; «Compartir repertorio» sigue siendo del responsable.
+- El repertorio acepta un enlace de playlist de Spotify o YouTube además de las canciones.
+- Música, Multimedia y Producción pueden agregar enlaces (Canva, Drive, archivos) en sus notas por bloque. Se abren en el proveedor; Crono no descarga ni cambia permisos.
+- Pantallas: fila «Canciones, playlist y enlaces» del canvas «Menú por rol».
 
 ## Fuera del piloto
 

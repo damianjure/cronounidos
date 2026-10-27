@@ -4,7 +4,7 @@
 
 - La biblioteca de canciones **ya existía**. Se amplía con columnas normalizadas opcionales `spotify_url` / `youtube_url`; no se crea otro catálogo.
 - Gestión desde Cronograma → Contenidos; consulta con búsqueda por título/artista en `/canciones`, accesible desde Más. Hasta 500 canciones visibles, incluida indicación activa/inactiva. Búsqueda sobre ese conjunto, sin paginación global.
-- Spotify admite canciones (`track`), no playlists. YouTube admite video/watch, youtu.be y shorts. Se normalizan los enlaces y se quita seguimiento; no se descarga música, reproduce embebido, consulta APIs ni verifica existencia de cada canción.
+- Spotify admite canciones (`track`), no playlists. *Reemplazado el 27/10/2026: el repertorio de una reunión acepta además un enlace de playlist de Spotify o YouTube (ver DECISIONS, «Biblioteca de canciones y enlaces»).* YouTube admite video/watch, youtu.be y shorts. Se normalizan los enlaces y se quita seguimiento; no se descarga música, reproduce embebido, consulta APIs ni verifica existencia de cada canción.
 - Enlace de cada canción disponible también en el detalle de la actividad para lectores autorizados. `target=_blank` y `rel=noopener noreferrer`.
 - Recursos HTTPS reconocen Drive/docs.google.com y Canva/canva.link. El destino se abre en el proveedor. No se resuelven enlaces desde el servidor ni se importan documentos.
 - La subida existente conserva Storage privado (PNG/JPEG/WebP/PDF, máximo 5 MB); **no sube a Drive o Canva**. Esa integración requeriría otro alcance y permisos OAuth.
