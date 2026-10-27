@@ -11,6 +11,9 @@ Simplifica la presentación de C01–C62 sin anularlos. Dirección de producto, 
 - **"Compartir repertorio":** un único botón de Música, independiente de la publicación del programa general (por ejemplo, se comparte el miércoles y el programa se publica el sábado). Al compartir lo ven **todas las áreas** de la reunión, con aviso; solo ven el repertorio, no el borrador del programa. Volver a compartir avisa la actualización; editar no avisa. Los mismos datos aparecen en el programa principal y en el vivo al publicarse, sin recarga. Se bloquea al iniciar el vivo. No hay un segundo camino "directo al programa".
 - **Versículos y material de la prédica:** quedan en Mi área del pastor; no se comparten como el repertorio. Multimedia (u otra área) los pide al pastor con un pedido.
 - **Pedidos mínimos descongelados para el piloto:** texto, reunión, emisor, área o persona destinataria y estado pendiente/respondido. Los leen emisor, destinatarios y Producción de la reunión. Sin chat, derivación, adjuntos ni correo. Paso 2b del [plan](PLAN-PROXIMOS-PASOS-2026-10-26.md).
+- **Iniciar con pendientes:** Producción puede iniciar la reunión aunque haya pendientes. Antes de confirmar ve la lista de pendientes por área y si los roles críticos están confirmados; elige «Iniciar igual» o «Volver».
+- **Indicaciones por área:** cada bloque tiene una indicación para el vivo por área (la escribe el responsable de esa área) más una general opcional de Producción. En el vivo cada persona ve la general y la de su área; Producción ve todas. Reemplaza el campo único «Indicación para en vivo» del Modo en vivo v2; se mantiene el máximo de 140 caracteres por casillero.
+- **Multimedia en el vivo:** ve, por bloque, lo precargado por su área (placas, videos, música, canciones con letra) solo para consultar. No marca ni avanza versículos o diapositivas desde Crono.
 - **Público sin cuenta:** solo títulos de bloques (Alabanza, Bienvenida, Anuncios, Prédica, Cierre) con la hora y duración vigentes. Nunca canciones, letras, personas ni notas.
 
 ## Dirección de módulos y roles — confirmada el 26/10/2026, implementación pendiente
@@ -213,7 +216,7 @@ Alta unificada, selector múltiple, invitación recuperable y resto de mejoras v
 - «Ahora» en azul claro y «Sigue» en lila claro, siempre con etiqueta escrita; el ámbar queda para alertas de cobertura.
 - Durante la reunión no se muestran estados de confirmación; solo antes de iniciar, un aviso con no disponibles y sin responder.
 - Hasta 3 personas se nombran; con más, resumen por equipos.
-- La nota destacada es un campo nuevo y corto («Indicación para en vivo», máx. 140), no las notas privadas.
+- La nota destacada es un campo nuevo y corto («Indicación para en vivo», máx. 140), no las notas privadas. *Reemplazado el 27/10/2026: una indicación por área más una general de Producción (ver «Modelo simplificado de acceso»).*
 - La vista escenario no muestra notas, indicaciones, archivos ni confirmaciones.
 - Mensajes en vivo solo dentro de la app (sin push), enviados por quien opera en vivo, a escenario, a todos los equipos o a uno, destinados a las personas asignadas en esa reunión.
 - Archivos visibles solo con `read_content`: ver la agenda no implica ver contenidos.
