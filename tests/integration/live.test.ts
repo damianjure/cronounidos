@@ -939,3 +939,23 @@ it("el topic solo es legible para quienes pueden leer el snapshot", async () => 
     ),
   ).toBe(false);
 });
+it("iniciar el vivo no invalida un editor abierto: el borrador se puede seguir guardando", async () => {
+  const published = await meeting();
+  const open = snapshotSchema.parse(
+    await rpc(admin, "get_editor_snapshot", [published.meetingId]),
+  );
+  await transition(await snapshot(operator, published.meetingId), "start");
+  const after = snapshotSchema.parse(
+    await rpc(admin, "get_editor_snapshot", [published.meetingId]),
+  );
+  expect(after.version).toBe(open.version);
+  const saved = snapshotSchema.parse(
+    await rpc(admin, "save_editor_snapshot", [
+      open.meetingId,
+      open.version,
+      open.metadata,
+      open.blocks.map((b) => ({ ...b, name: "Editado durante el vivo" })),
+    ]),
+  );
+  expect(saved.blocks[0].name).toBe("Editado durante el vivo");
+});
