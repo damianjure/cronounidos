@@ -4,9 +4,11 @@
 
 [PLAN-PROXIMOS-PASOS-2026-10-26.md](PLAN-PROXIMOS-PASOS-2026-10-26.md) consolida tres revisiones de solo lectura (dos agentes, cinco subagentes y un debate de tres con benchmark de mercado): higiene y observabilidad, arreglos del domingo (bump de versión al iniciar, `/inicio` por tarjeta, Broadcast), uso sin conexión de "lo mío", piloto con voluntarios reales, V2-3 con resumen de cambios, menos fricción (motivo al rechazar, tomar/ceder control, compartir por WhatsApp) y Música mínima. Congelados: iteraciones C##, conductor por tramos, permisos por encuentro, publicación en cinco áreas, correo por publicación, Escenario módulo y cues. Cinco decisiones del propietario pendientes. Sin código asociado.
 
-## Implementación del plan de próximos pasos — 26/10/2026, pasos 0 a 2 (local, sin push)
+Lo que queda por hacer, en orden: [PENDIENTES-2026-10-27.md](PENDIENTES-2026-10-27.md).
 
-Rama `claude/plan-proximos-pasos-bb4b5e`. **Nada aplicado a Supabase remoto ni a Vercel.** Las dos migraciones nuevas existen solo en el repositorio y deben aplicarse con autorización del propietario.
+## Implementación del plan de próximos pasos — 26/10/2026, pasos 0 a 2 ([PR #7](https://github.com/damianjure/cronounidos/pull/7), borrador)
+
+Rama `claude/plan-proximos-pasos-bb4b5e`. **Actualización 27/10/2026:** el propietario autorizó aplicar al Supabase compartido `live_broadcast`, `live_start_keeps_editor_version` y `notice_change_summary` (aplicadas y verificadas: trigger, política de `realtime.messages`, permisos de `anon`, sin avisos nuevos). `live_control` y `decline_reason` quedan sin aplicar hasta el release porque rompen la interfaz de Production. Nada aplicado a Vercel.
 
 - **Paso 0:** `src/lib/log.ts` (JSON de una línea, sin PII) y log en el `catch` del worker de feedback; beacon de errores de cliente y de caída a polling (`/api/client-event`, solo sesión aprobada, limitado a 1 por minuto y evento); hook `.githooks/pre-push` (se activa solo con `npm install` vía `prepare`); `serwist` y `@serwist/next` quitados; cobertura ampliada a `src/lib/**`, `src/app/api/**` y acciones de auth con umbral 80/75/75/80 (cobertura real: líneas 86 %, ramas 80 %); corregidos PRD.md:2, DATABASE.md y STATUS.md (línea de Next.js 16.4.2).
 - **Paso 1:** `/inicio` degrada por tarjeta (ya no lanza); Broadcast privado `live_state` con `{version, status, activeBlockId, serverNow, startedAt}` desde un trigger sobre `meeting_live_state` (migración `20261028090000_live_broadcast.sql`, política en `realtime.messages`), la consola lo escucha con jitter de 400 ms y el polling sigue de respaldo — **prototipo: el payload dispara la lectura, todavía no reemplaza el snapshot; falta medir latencia en el piloto**; flake de `feedback.spec.ts` con `expect.poll` (**no se pudo correr la E2E en esta máquina**); **Decisión 1 (quitar el bump)** resuelta por el propietario: migración `20261028090100_live_start_keeps_editor_version.sql` (ver DECISIONS.md).
@@ -18,7 +20,7 @@ Verificación: lint (0 errores), tipos, `npm test` **643 tests/86 archivos** (in
 
 ## Implementación del plan de próximos pasos — 26/10/2026, paso 5 parcial (local, sin push)
 
-Cinco migraciones nuevas en total (`20261028090000` a `20261028090400`), **ninguna aplicada a Supabase remoto**. Aplicarlas en orden, con autorización del propietario.
+Cinco migraciones nuevas en total (`20261028090000` a `20261028090400`), **aplicadas el 27/10/2026 solo `090000`, `090100` y `090400`**; `090200` y `090300` esperan al release a Production.
 
 - **Compartir por WhatsApp:** botón en la vista de consulta de una reunión publicada. Abre `wa.me` con título, fecha y el link a la agenda pública existente (`/reuniones/<id>`); no es una integración y no comparte datos que la agenda pública no muestre.
 - **Tomar y ceder control del vivo** (`20261028090200_live_control.sql`): quien inicia queda como único controlador; otro operador debe tomarlo con confirmación; ceder deja el control libre. Tabla privada `private.live_control` (sin exponer ids de usuario) y registro `private.live_control_events`. `transition_live` rechaza con «Another operator has control». RPC `get_live_control`, `take_live_control`, `release_live_control`; la consola muestra un cartel y avisa por Broadcast (`live_control`). Pruebas SQL: 4 casos nuevos (único controlador, traspaso con registro, liberar, permisos).

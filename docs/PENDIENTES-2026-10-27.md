@@ -1,0 +1,52 @@
+# Pendientes para seguir — 27/10/2026
+
+Foto del estado tras implementar el [plan de próximos pasos](PLAN-PROXIMOS-PASOS-2026-10-26.md) en el [PR #7](https://github.com/damianjure/cronounidos/pull/7) (rama `claude/plan-proximos-pasos-bb4b5e`, en borrador). El detalle de lo hecho está en [STATUS.md](STATUS.md); las decisiones, en [DECISIONS.md](DECISIONS.md).
+
+## Hecho
+Pasos 0, 1 y 2 completos; del paso 4, el resumen de cambios de los avisos; del paso 5, compartir por WhatsApp, tomar/ceder control del vivo y motivo obligatorio al rechazar. Decisiones 1 y 3 resueltas.
+
+## 1. Cerrar el PR #7 (primero)
+- [ ] CI en verde: `foundation` falló por la lista de caché de la E2E de PWA (corregido en `0470835`); falta confirmar `authenticated-local`, que corre la E2E de feedback con el `expect.poll` nuevo.
+- [ ] Verificador independiente para el control del vivo y el motivo de rechazo (concurrencia y cambio de contrato). Solo la copia sin conexión tuvo uno.
+- [ ] E2E del navegador para los controles nuevos: tomar/ceder control, formulario de motivo, botón de WhatsApp.
+- [ ] Sacar el PR de borrador y fusionar.
+
+## 2. Migraciones y release a Production
+El Supabase compartido (`ivmhgizuofxdvvvzdxnl`) también lo usa Production.
+- Aplicadas el 27/10/2026: `live_broadcast`, `live_start_keeps_editor_version`, `notice_change_summary`.
+- **Sin aplicar:** `20261028090200_live_control` y `20261028090300_decline_reason`. Rompen la interfaz de Production hasta que se publique este PR (sin motivo, «No disponible» falla; un segundo operador no puede avanzar). Aplicarlas **junto con el deploy**, no antes.
+- Reconciliar `supabase_migrations`: el MCP registró las migraciones con la fecha de aplicación, no con el número del archivo; antes de usar `supabase db push` hay que alinear los nombres y versiones.
+- Anotar en STATUS qué se aplicó y cómo se verificó (md5 o huella de funciones).
+
+## 3. Piloto físico (paso 3)
+Guion y criterios de éxito en la sección 7 del plan. Antes: aplicar las migraciones y tener Production con la versión nueva (o una preview contra una base que las tenga).
+- [ ] Medir la latencia con y sin Broadcast (p95 ≤ 1 s) y fijar el objetivo (decisión 4).
+- [ ] Decidir si el payload del Broadcast reemplaza el snapshot o sigue siendo solo un aviso de «hay algo nuevo».
+- [ ] «Lo mío» en modo avión, en un Android de gama baja y en un iPhone con la PWA instalada.
+- [ ] Probar el control del vivo con dos operadores reales.
+- Los resultados se registran en STATUS.
+
+## 4. Lo que falta de los pasos 4 y 5
+- [ ] Vista «Mío / Mi equipo» (V2-3). El resumen de cambios solo cubre asignaciones ancladas a una actividad, no puestos.
+- [ ] Mostrar quién controla el vivo (hoy solo «otra persona»).
+- [ ] Mostrar el motivo de rechazo en el historial de Confirmaciones.
+- [ ] Revisar la duración de la sesión para no pedir contraseña un domingo.
+
+## 5. Avisos de la copia sin conexión (no bloqueantes)
+- El lector de `offline.html` no compara el usuario de la copia (se mitiga con el borrado previo al sincronizar).
+- Un usuario no aprobado no dispara el borrado por 401.
+- `/api/offline/snapshot` sin límite de tasa.
+- `LOGOUT` borra la caché del shell y no la recrea hasta reinstalar el service worker.
+
+## 6. Higiene
+- [ ] `feedback.spec.ts` no se corrió localmente; depende de la CI.
+- [ ] Cobertura de ramas en 80 % con umbral 75: subirlo cuando haya margen.
+- [ ] Decidir si se activa Dependabot (no se configuró para no abrir PRs sin pedirlo).
+- [ ] `next dev` reescribe un bloque de `AGENTS.md`; se descarta en cada commit (ver [CONTRIBUTING.md](../CONTRIBUTING.md)).
+- [ ] La rama incluye 5 commits de docs que vienen de `codex/presentacion-proxima-fase`.
+
+## 7. Después del piloto
+Paso 6 (Música mínima) y paso 7 (V2-2 dependencias de equipos). Decisión 2 (correo apagado, luego resumen diario) y decisión 5 (Escenario por notas de bloque) siguen abiertas.
+
+## Sigue congelado
+Iteraciones C##, conductor por tramos, `scoped_grants`/`area_grants`, publicación separada en cinco áreas, correo por publicación, Escenario como módulo, revisores y colaboradores con vencimiento (C51–C62), cues V2-5, solicitudes del pastor, autoprogramación, servidor local tipo Stagetimer y enlace de invitado sin cuenta.
