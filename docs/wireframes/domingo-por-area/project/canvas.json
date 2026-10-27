@@ -1,0 +1,269 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Colaborador.dc.html": {
+      "h": 1400,
+      "title": "Colaboradora · voz en Música",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "ConfirmarInicio.dc.html": {
+      "h": 700,
+      "title": "Producción · confirmar inicio",
+      "w": 390,
+      "x": 2820,
+      "y": 1760
+    },
+    "EquipoArea.dc.html": {
+      "h": 1180,
+      "title": "Responsable · equipo de su área",
+      "w": 390,
+      "x": 940,
+      "y": 4280
+    },
+    "FichaPersonaB.dc.html": {
+      "h": 1560,
+      "title": "Admin · ficha de persona",
+      "w": 390,
+      "x": 470,
+      "y": 4280
+    },
+    "Main.dc.html": {
+      "h": 1560,
+      "title": "Sonido · responsable",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Multimedia.dc.html": {
+      "h": 1760,
+      "title": "Multimedia · responsable",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "NuevaReunion.dc.html": {
+      "h": 760,
+      "title": "Producción · nueva reunión desde plantilla",
+      "w": 390,
+      "x": 3290,
+      "y": 0
+    },
+    "Pastor.dc.html": {
+      "h": 1180,
+      "title": "Pastor · Consulta + pedidos",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "Personas.dc.html": {
+      "h": 1200,
+      "title": "Admin · lista de personas",
+      "w": 390,
+      "x": 0,
+      "y": 4280
+    },
+    "Produccion.dc.html": {
+      "h": 1640,
+      "title": "Producción · antes de iniciar",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "Publico.dc.html": {
+      "h": 640,
+      "title": "Público sin cuenta",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "PublicoVivo.dc.html": {
+      "h": 640,
+      "title": "En vivo · Público sin cuenta",
+      "w": 390,
+      "x": 3710,
+      "y": 2720
+    },
+    "Stream.dc.html": {
+      "h": 1500,
+      "title": "Stream · responsable",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "VivoColaborador.dc.html": {
+      "h": 900,
+      "title": "En vivo · Colaboradora",
+      "w": 390,
+      "x": 1880,
+      "y": 2720
+    },
+    "VivoMultimedia.dc.html": {
+      "h": 1080,
+      "title": "En vivo · Multimedia",
+      "w": 390,
+      "x": 1410,
+      "y": 2720
+    },
+    "VivoProduccion.dc.html": {
+      "h": 1100,
+      "is_interactive": true,
+      "title": "En vivo · Producción · celular (acordeón)",
+      "w": 390,
+      "x": 0,
+      "y": 2720
+    },
+    "VivoProduccionDesktop.dc.html": {
+      "expand": "fill",
+      "h": 820,
+      "title": "En vivo · Producción · compu",
+      "w": 1280,
+      "x": 2350,
+      "y": 2720
+    },
+    "VivoSonido.dc.html": {
+      "h": 1000,
+      "title": "En vivo · Sonido",
+      "w": 390,
+      "x": 470,
+      "y": 2720
+    },
+    "VivoStream.dc.html": {
+      "h": 1000,
+      "title": "En vivo · Stream",
+      "w": 390,
+      "x": 940,
+      "y": 2720
+    },
+    "Ingreso.dc.html": {
+      "x": 0,
+      "y": 6143,
+      "w": 390,
+      "h": 780,
+      "title": "Ingreso · correo o Google"
+    },
+    "Pendiente.dc.html": {
+      "x": 470,
+      "y": 6143,
+      "w": 390,
+      "h": 780,
+      "title": "Cuenta pendiente de aprobación"
+    },
+    "PrimeraEntrada.dc.html": {
+      "x": 940,
+      "y": 6143,
+      "w": 390,
+      "h": 780,
+      "title": "Primera entrada · cómo quedaste cargado"
+    },
+    "EscCelSonido.dc.html": {
+      "x": 0,
+      "y": 7266,
+      "w": 390,
+      "h": 844,
+      "title": "Escenario en celular · Sonido"
+    },
+    "EscCelColaboradora.dc.html": {
+      "x": 470,
+      "y": 7266,
+      "w": 390,
+      "h": 844,
+      "title": "Escenario en celular · Colaboradora"
+    },
+    "EscCelHorizontal.dc.html": {
+      "x": 940,
+      "y": 7266,
+      "w": 844,
+      "h": 390,
+      "title": "Escenario en celular · horizontal (Stream)"
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-10-27T12:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "titulo",
+    "vivo",
+    "personas",
+    "ingreso",
+    "esccel"
+  ],
+  "notes": {
+    "personas": {
+      "kind": "title1",
+      "maxW": 1330,
+      "text": "Personas y accesos · las 3 preguntas",
+      "w": 240,
+      "x": 0,
+      "y": 4020
+    },
+    "titulo": {
+      "kind": "title1",
+      "maxW": 3680,
+      "text": "Domingo 1/11 · lo que ve cada área (wireframe v5)",
+      "w": 240,
+      "x": 0,
+      "y": -260
+    },
+    "vivo": {
+      "kind": "title1",
+      "maxW": 4100,
+      "text": "En vivo · 10:47 · Prédica en curso, +2 min",
+      "w": 240,
+      "x": 0,
+      "y": 2460
+    },
+    "ingreso": {
+      "kind": "title1",
+      "maxW": 1330,
+      "text": "Ingreso a la app",
+      "w": 240,
+      "x": 0,
+      "y": 5920
+    },
+    "esccel": {
+      "kind": "title1",
+      "maxW": 1784,
+      "text": "En vivo · modo escenario en el celular",
+      "w": 240,
+      "x": 0,
+      "y": 7043
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Stream.dc.html",
+    "Multimedia.dc.html",
+    "Colaborador.dc.html",
+    "Publico.dc.html",
+    "Pastor.dc.html",
+    "Produccion.dc.html",
+    "ConfirmarInicio.dc.html",
+    "NuevaReunion.dc.html",
+    "VivoProduccion.dc.html",
+    "VivoSonido.dc.html",
+    "VivoStream.dc.html",
+    "VivoMultimedia.dc.html",
+    "VivoColaborador.dc.html",
+    "VivoProduccionDesktop.dc.html",
+    "PublicoVivo.dc.html",
+    "Personas.dc.html",
+    "FichaPersonaB.dc.html",
+    "EquipoArea.dc.html",
+    "Ingreso.dc.html",
+    "Pendiente.dc.html",
+    "PrimeraEntrada.dc.html",
+    "EscCelSonido.dc.html",
+    "EscCelColaboradora.dc.html",
+    "EscCelHorizontal.dc.html"
+  ],
+  "pages": [],
+  "title": "Domingo por área"
+}

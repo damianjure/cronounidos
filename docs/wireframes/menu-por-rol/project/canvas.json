@@ -1,0 +1,353 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-10-27T15:00:00Z"
+  },
+  "title": "Menú por rol",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Producción"
+    },
+    "Responsable.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Responsable de área"
+    },
+    "Colaborador.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Colaborador"
+    },
+    "Pastor.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Pastor"
+    },
+    "Admin.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Admin"
+    },
+    "ResponsableHiFi.dc.html": {
+      "x": 0,
+      "y": 1184,
+      "w": 390,
+      "h": 844,
+      "title": "Responsable de Sonido · Inicio (alta fidelidad)"
+    },
+    "ResponsableMiArea.dc.html": {
+      "x": 470,
+      "y": 1184,
+      "w": 390,
+      "h": 844,
+      "title": "Responsable de Sonido · Mi área (alta fidelidad)"
+    },
+    "ResponsablePedidos.dc.html": {
+      "x": 940,
+      "y": 1184,
+      "w": 390,
+      "h": 844,
+      "title": "Responsable de Sonido · Pedidos (alta fidelidad)"
+    },
+    "ResponsableEquipo.dc.html": {
+      "x": 1410,
+      "y": 1184,
+      "w": 390,
+      "h": 844,
+      "title": "Responsable de Sonido · Equipo del área (alta fidelidad)"
+    },
+    "ResponsableReunion.dc.html": {
+      "x": 1880,
+      "y": 1184,
+      "w": 390,
+      "h": 844,
+      "title": "Responsable de Sonido · Reunión (alta fidelidad)"
+    },
+    "ProduccionInicio.dc.html": {
+      "x": 0,
+      "y": 2148,
+      "w": 390,
+      "h": 844,
+      "title": "Producción · Inicio (alta fidelidad)"
+    },
+    "ProduccionReuniones.dc.html": {
+      "x": 470,
+      "y": 2148,
+      "w": 390,
+      "h": 844,
+      "title": "Producción · Reuniones (alta fidelidad)"
+    },
+    "ProduccionPedidos.dc.html": {
+      "x": 940,
+      "y": 2148,
+      "w": 390,
+      "h": 844,
+      "title": "Producción · Pedidos (alta fidelidad)"
+    },
+    "ProduccionPersonas.dc.html": {
+      "x": 1410,
+      "y": 2148,
+      "w": 390,
+      "h": 844,
+      "title": "Producción · Personas en solo lectura (alta fidelidad)"
+    },
+    "ProduccionBloque.dc.html": {
+      "x": 1880,
+      "y": 2148,
+      "w": 390,
+      "h": 844,
+      "title": "Producción · bloque con participantes (alta fidelidad)"
+    },
+    "ProduccionAgregar.dc.html": {
+      "x": 2350,
+      "y": 2148,
+      "w": 390,
+      "h": 844,
+      "title": "Producción · agregar participante o grupo"
+    },
+    "ParticipanteInicio.dc.html": {
+      "x": 2820,
+      "y": 2148,
+      "w": 390,
+      "h": 844,
+      "title": "Participante con cuenta · Inicio (alta fidelidad)"
+    },
+    "ReferenteCoro.dc.html": {
+      "x": 3290,
+      "y": 2148,
+      "w": 390,
+      "h": 1120,
+      "title": "Referente del coro · Inicio (alta fidelidad)"
+    },
+    "MultimediaRecibe.dc.html": {
+      "x": 3760,
+      "y": 2148,
+      "w": 390,
+      "h": 844,
+      "title": "Multimedia · recibe canción y letra del coro"
+    },
+    "ProgramaEjemplo.dc.html": {
+      "x": 0,
+      "y": 3112,
+      "w": 390,
+      "h": 1900,
+      "title": "Programa nuevo completo · ejemplo Dom 8/11"
+    },
+    "AgregarBloque.dc.html": {
+      "x": 470,
+      "y": 3112,
+      "w": 390,
+      "h": 844,
+      "title": "Producción · agregar bloque predefinido"
+    },
+    "BautismoPartes.dc.html": {
+      "x": 940,
+      "y": 3112,
+      "w": 390,
+      "h": 1300,
+      "title": "Producción · Bautismo con partes"
+    },
+    "VivoBautismoProduccion.dc.html": {
+      "x": 1410,
+      "y": 3112,
+      "w": 390,
+      "h": 844,
+      "title": "En vivo · Bautismo con partes · Producción"
+    },
+    "VivoBautismoMultimedia.dc.html": {
+      "x": 1880,
+      "y": 3112,
+      "w": 390,
+      "h": 844,
+      "title": "En vivo · Bautismo con partes · Multimedia"
+    },
+    "PublicoDom8.dc.html": {
+      "x": 2350,
+      "y": 3112,
+      "w": 390,
+      "h": 844,
+      "title": "Público sin cuenta · programa Dom 8/11"
+    },
+    "ColaboradorInicio.dc.html": {
+      "x": 0,
+      "y": 5132,
+      "w": 390,
+      "h": 844,
+      "title": "Colaboradora de Música · Inicio (alta fidelidad)"
+    },
+    "ColaboradorMiArea.dc.html": {
+      "x": 470,
+      "y": 5132,
+      "w": 390,
+      "h": 844,
+      "title": "Colaboradora de Música · Mi área (alta fidelidad)"
+    },
+    "MusicaRepertorio.dc.html": {
+      "x": 940,
+      "y": 5132,
+      "w": 390,
+      "h": 844,
+      "title": "Responsable de Música · repertorio y compartir (alta fidelidad)"
+    },
+    "AdminPersonas.dc.html": {
+      "x": 1410,
+      "y": 5132,
+      "w": 390,
+      "h": 844,
+      "title": "Admin · Personas con pendientes (alta fidelidad)"
+    },
+    "AdminFicha.dc.html": {
+      "x": 1880,
+      "y": 5132,
+      "w": 390,
+      "h": 844,
+      "title": "Admin · aprobar y cargar áreas (alta fidelidad)"
+    },
+    "ComunAvisos.dc.html": {
+      "x": 2350,
+      "y": 5132,
+      "w": 390,
+      "h": 844,
+      "title": "Común · Avisos (campana)"
+    },
+    "ComunMas.dc.html": {
+      "x": 2820,
+      "y": 5132,
+      "w": 390,
+      "h": 844,
+      "title": "Común · Más y configuración"
+    },
+    "ProduccionMatriz.dc.html": {
+      "x": 3290,
+      "y": 5132,
+      "w": 390,
+      "h": 844,
+      "title": "Producción · Matriz por personas (alta fidelidad)"
+    },
+    "ProduccionCalendario.dc.html": {
+      "x": 3760,
+      "y": 5132,
+      "w": 390,
+      "h": 844,
+      "title": "Producción · Calendario (alta fidelidad)"
+    },
+    "PastorInicio.dc.html": {
+      "x": 4230,
+      "y": 5132,
+      "w": 390,
+      "h": 844,
+      "title": "Pastor · Inicio (alta fidelidad)"
+    },
+    "PastorMaterial.dc.html": {
+      "x": 4700,
+      "y": 5132,
+      "w": 390,
+      "h": 844,
+      "title": "Pastor · Mi material y responder pedido (alta fidelidad)"
+    },
+    "RepertorioPlaylist.dc.html": {
+      "x": 0,
+      "y": 6420,
+      "w": 390,
+      "h": 1000,
+      "title": "Voz principal (Colabora en Música) · repertorio con playlist"
+    },
+    "RepertorioAgregar.dc.html": {
+      "x": 470,
+      "y": 6420,
+      "w": 390,
+      "h": 1000,
+      "title": "Agregar canción desde la biblioteca o nueva"
+    },
+    "BibliotecaCanciones.dc.html": {
+      "x": 940,
+      "y": 6420,
+      "w": 390,
+      "h": 844,
+      "title": "Biblioteca de canciones · Coro y Música"
+    },
+    "NotaEnlaces.dc.html": {
+      "x": 1410,
+      "y": 6420,
+      "w": 390,
+      "h": 900,
+      "title": "Multimedia · nota del bloque con enlaces de Canva y Drive"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Responsable.dc.html",
+    "Colaborador.dc.html",
+    "Pastor.dc.html",
+    "Admin.dc.html",
+    "ResponsableHiFi.dc.html",
+    "ResponsableMiArea.dc.html",
+    "ResponsablePedidos.dc.html",
+    "ResponsableEquipo.dc.html",
+    "ResponsableReunion.dc.html",
+    "ProduccionInicio.dc.html",
+    "ProduccionReuniones.dc.html",
+    "ProduccionPedidos.dc.html",
+    "ProduccionPersonas.dc.html",
+    "ProduccionBloque.dc.html",
+    "ProduccionAgregar.dc.html",
+    "ParticipanteInicio.dc.html",
+    "ReferenteCoro.dc.html",
+    "MultimediaRecibe.dc.html",
+    "ProgramaEjemplo.dc.html",
+    "AgregarBloque.dc.html",
+    "BautismoPartes.dc.html",
+    "VivoBautismoProduccion.dc.html",
+    "VivoBautismoMultimedia.dc.html",
+    "PublicoDom8.dc.html",
+    "ColaboradorInicio.dc.html",
+    "ColaboradorMiArea.dc.html",
+    "MusicaRepertorio.dc.html",
+    "AdminPersonas.dc.html",
+    "AdminFicha.dc.html",
+    "ComunAvisos.dc.html",
+    "ComunMas.dc.html",
+    "ProduccionMatriz.dc.html",
+    "ProduccionCalendario.dc.html",
+    "PastorInicio.dc.html",
+    "PastorMaterial.dc.html",
+    "RepertorioPlaylist.dc.html",
+    "RepertorioAgregar.dc.html",
+    "BibliotecaCanciones.dc.html",
+    "NotaEnlaces.dc.html"
+  ],
+  "notes": {
+    "t": {
+      "kind": "title1",
+      "x": 0,
+      "y": -260,
+      "text": "Menú principal de cada rol · celular",
+      "maxW": 2270
+    },
+    "canciones": {
+      "kind": "title1",
+      "x": 0,
+      "y": 6150,
+      "text": "Canciones, playlist y enlaces",
+      "maxW": 1800
+    }
+  },
+  "designSystems": []
+}

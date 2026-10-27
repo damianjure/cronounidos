@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>En vivo · Colaboradora</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.r{width:390px;min-height:900px;box-sizing:border-box;background:#F6F6F4;color:#1F1F1C;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.4;padding-bottom:32px}
+.live{background:#1F1F1C;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.rec{width:10px;height:10px;border-radius:5px;background:#F2555A;flex-shrink:0}
+.clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px}
+.delay{font-size:12px;background:#FCF1DC;color:#7A4B00;border-radius:999px;padding:2px 8px}
+.who{font-size:12px;color:#C9C9C3;flex:1;text-align:right}
+.sec{padding:16px 16px 0;display:flex;flex-direction:column;gap:10px}
+h2{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#5E5E58}
+.mine{background:#fff;border:2px solid #1F1F1C;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.now{background:#E3EEFB;border:1px solid #B7D0EE;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.next{background:#EEE8FB;border:1px solid #D5C8F2;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.lbl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.nowl{color:#1B4F8A}.nextl{color:#5B3E9E}
+.big{font-size:20px;font-weight:700;margin:0}
+.mid{font-size:17px;font-weight:700;margin:0}
+.timer{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;font-size:13px}
+.muted{color:#5E5E58;font-size:12px}
+.msg{background:#FCF1DC;color:#4A2E00;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.key{font-size:12px;font-weight:600;background:#EEE8FB;color:#5B3E9E;border-radius:6px;padding:2px 6px}
+.lyr{font-size:14px;white-space:pre-line;background:#fff;border-radius:10px;padding:10px;color:#3D3D38}
+</style>
+</helmet>
+<div class="r">
+  <div class="live">
+    <span class="rec"></span><span class="clock">10:47</span><span class="delay">+2 min</span><span class="who">Valentina · Voz 2</span>
+  </div>
+
+  <div class="sec">
+    <div class="mine">
+      <span class="lbl">Lo tuyo</span>
+      <p class="big">Cierre · ~11:24</p>
+      <div>Subí al escenario cuando arranque el último punto de la prédica (~11:20).</div>
+      <div style="display:flex;gap:8px;align-items:center"><span>Raíces</span><span class="key">Sol</span><span class="muted">70 BPM · Voz 2</span></div>
+    </div>
+    <div class="msg">
+      <strong>Producción → Todos · 10:44</strong>
+      <span>Vamos 2 min atrasados; el cierre se corre a las 11:24.</span>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="now">
+      <span class="lbl nowl">Ahora</span>
+      <p class="mid">Prédica</p>
+      <div class="timer"><span>3:12 de 40:00</span><span>quedan 36:48</span></div>
+    </div>
+    <div class="next">
+      <span class="lbl nextl">Sigue</span>
+      <p class="mid">Cierre · vos</p>
+      <div class="lyr">Raíces que bajan hondo,
+agua que no se acaba…</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

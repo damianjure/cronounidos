@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>En vivo · Multimedia</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.r{width:390px;min-height:1080px;box-sizing:border-box;background:#F6F6F4;color:#1F1F1C;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.4;padding-bottom:32px}
+.live{background:#1F1F1C;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.rec{width:10px;height:10px;border-radius:5px;background:#F2555A;flex-shrink:0}
+.clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px}
+.delay{font-size:12px;background:#FCF1DC;color:#7A4B00;border-radius:999px;padding:2px 8px}
+.who{font-size:12px;color:#C9C9C3;flex:1;text-align:right}
+.sec{padding:16px 16px 0;display:flex;flex-direction:column;gap:10px}
+.now{background:#E3EEFB;border:1px solid #B7D0EE;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.next{background:#EEE8FB;border:1px solid #D5C8F2;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.lbl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.nowl{color:#1B4F8A}.nextl{color:#5B3E9E}
+.big{font-size:22px;font-weight:700;margin:0}
+.mid{font-size:17px;font-weight:700;margin:0}
+.timer{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;font-size:13px}
+.prog{height:8px;border-radius:4px;background:#fff;display:flex}
+.progf{height:8px;border-radius:4px;background:#1B4F8A}
+.ind{background:#fff;border-radius:10px;padding:10px;font-size:15px;font-weight:500}
+.muted{color:#5E5E58;font-size:12px}
+.vs{background:#fff;border-radius:10px;padding:4px 10px;display:flex;flex-direction:column}
+.v{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #EDEDEA;font-size:14px}
+.vdone{color:#5E5E58;text-decoration:line-through}
+.cur{font-weight:700}
+.kind{font-size:11px;font-weight:700;background:#EDEDEA;color:#3D3D38;border-radius:6px;padding:1px 6px;width:52px;text-align:center;flex-shrink:0}
+.tagn{font-size:11px;font-weight:700;background:#1B4F8A;color:#fff;border-radius:6px;padding:1px 6px}
+.lyr{font-size:14px;white-space:pre-line;background:#fff;border-radius:10px;padding:10px;color:#3D3D38}
+.tab{display:flex;gap:4px;padding:8px 16px;background:#fff;border-bottom:1px solid #DADAD5}
+.tb{flex:1;padding:10px 0;border-radius:8px;font-size:14px;color:#5E5E58;background:transparent;border:0;min-height:44px;font-family:inherit}
+.on{background:#1F1F1C;color:#fff}
+</style>
+</helmet>
+<div class="r">
+  <div class="live">
+    <span class="rec"></span><span class="clock">10:47</span><span class="delay">+2 min</span><span class="who">Multimedia · Sofía</span>
+  </div>
+  <div class="tab"><button class="tb on">Mi área</button><button class="tb">Todo el programa</button></div>
+
+  <div class="sec">
+    <div class="now">
+      <span class="lbl nowl">Ahora</span>
+      <p class="big">Prédica</p>
+      <div class="prog"><div class="progf" style="width:8%"></div></div>
+      <div class="timer"><span>3:12 de 40:00</span><span>quedan 36:48</span></div>
+      <div class="vs">
+        <div class="v" style="border-top:0"><span class="kind">Placa</span><span style="flex:1">Título: Raíces profundas</span></div>
+        <div class="v"><span class="kind">Placa</span><span style="flex:1">Versículos: Col 2:6–7 · Ef 3:17 · Jer 17:7–8 · Sal 1:3</span></div>
+      </div>
+      <span class="muted" style="color:#1B4F8A">Precargado por Multimedia. Solo para consultar; no hay que marcar nada.</span>
+    </div>
+    <div class="next">
+      <span class="lbl nextl">Sigue · ~11:24</span>
+      <p class="mid">Cierre · Raíces</p>
+      <div class="vs">
+        <div class="v" style="border-top:0"><span class="kind">Canción</span><span style="flex:1">Raíces · 5 diapositivas</span></div>
+        <div class="v"><span class="kind">Placa</span><span style="flex:1">Final: redes y próximas reuniones</span></div>
+        <div class="v"><span class="kind">Música</span><span style="flex:1">Ambiente al terminar la bendición</span></div>
+      </div>
+      <div class="lyr">Raíces que bajan hondo,
+agua que no se acaba…</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

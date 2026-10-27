@@ -1,5 +1,13 @@
 # Decisiones aprobadas — Crono Unidos
 
+## Biblioteca de canciones y enlaces — 27/10/2026
+
+- Además de las canciones una por una, el repertorio acepta un enlace de playlist de Spotify o YouTube como referencia para escuchar el repertorio completo. Reemplaza la restricción de solo `track` de [RECURSOS-Y-CANCIONES](RECURSOS-Y-CANCIONES.md). Las canciones se siguen cargando de a una en la biblioteca.
+- Coro y Música comparten una sola biblioteca. Cada canción lleva una etiqueta: Coro, Música o ambos.
+- Una canción nueva cargada en el repertorio de una reunión se guarda sola en la biblioteca, sin aprobación.
+- Cargan canciones al repertorio el responsable y quienes tienen «Colabora» en Música (por ejemplo, la voz principal), sin un rol nuevo. Se ve quién cargó cada canción. «Compartir repertorio» sigue siendo del responsable.
+- Enlaces en las notas (Canva, Drive o archivos para descargar): los pueden agregar Música, Multimedia y Producción en sus notas por bloque. Se abren en el proveedor; Crono no descarga ni cambia permisos.
+
 ## Modelo simplificado de acceso y repertorio compartido — confirmado el 27/10/2026
 
 Simplifica la presentación de C01–C62 sin anularlos. Dirección de producto, no implementación. Lo que el [plan del 26/10](PLAN-PROXIMOS-PASOS-2026-10-26.md) congeló (pases temporales por encuentro, colaboradores con vencimiento, solicitudes del pastor) sigue congelado para construir.

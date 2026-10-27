@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>En vivo · Stream</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.r{width:390px;min-height:1000px;box-sizing:border-box;background:#F6F6F4;color:#1F1F1C;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.4;padding-bottom:32px}
+.live{background:#1F1F1C;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.rec{width:10px;height:10px;border-radius:5px;background:#F2555A;flex-shrink:0}
+.clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px}
+.delay{font-size:12px;background:#FCF1DC;color:#7A4B00;border-radius:999px;padding:2px 8px}
+.who{font-size:12px;color:#C9C9C3;flex:1;text-align:right}
+.sec{padding:16px 16px 0;display:flex;flex-direction:column;gap:10px}
+h2{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#5E5E58}
+.msg{background:#FCF1DC;color:#4A2E00;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.now{background:#E3EEFB;border:1px solid #B7D0EE;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.next{background:#EEE8FB;border:1px solid #D5C8F2;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.lbl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.nowl{color:#1B4F8A}.nextl{color:#5B3E9E}
+.big{font-size:22px;font-weight:700;margin:0}
+.mid{font-size:17px;font-weight:700;margin:0}
+.timer{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;font-size:13px}
+.prog{height:8px;border-radius:4px;background:#fff;display:flex}
+.progf{height:8px;border-radius:4px;background:#1B4F8A}
+.ind{background:#fff;border-radius:10px;padding:10px;font-size:15px;font-weight:500}
+.muted{color:#5E5E58;font-size:12px}
+.card{background:#fff;border:1px solid #DADAD5;border-radius:12px;padding:12px;display:flex;flex-direction:column}
+.line{display:flex;gap:8px;align-items:baseline;padding:8px 0;border-top:1px solid #EDEDEA;font-size:13px;font-variant-numeric:tabular-nums}
+.t{width:44px;flex-shrink:0;font-weight:600}
+.ttl{flex:1}
+.tab{display:flex;gap:4px;padding:8px 16px;background:#fff;border-bottom:1px solid #DADAD5}
+.tb{flex:1;padding:10px 0;border-radius:8px;font-size:14px;color:#5E5E58;background:transparent;border:0;min-height:44px;font-family:inherit}
+.on{background:#1F1F1C;color:#fff}
+</style>
+</helmet>
+<div class="r">
+  <div class="live">
+    <span class="rec"></span><span class="clock">10:47</span><span class="delay">+2 min</span><span class="who">Stream · Tomás</span>
+  </div>
+  <div class="tab"><button class="tb on">Mi área</button><button class="tb">Todo el programa</button></div>
+
+  <div class="sec">
+    <div class="msg">
+      <strong>Producción → Todos · 10:44</strong>
+      <span>Vamos 2 min atrasados; el cierre se corre a las 11:24.</span>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="now">
+      <span class="lbl nowl">Ahora</span>
+      <p class="big">Prédica</p>
+      <div class="prog"><div class="progf" style="width:8%"></div></div>
+      <div class="timer"><span>3:12 de 40:00</span><span>quedan 36:48</span></div>
+      <div class="ind">Cam 2 fija en el púlpito. Zócalo: Andrés Vega · Raíces profundas.</div>
+    </div>
+    <div class="next">
+      <span class="lbl nextl">Sigue · ~11:24</span>
+      <p class="mid">Cierre</p>
+      <div class="ind">Plano general. Placa de cierre y corte a las ~11:34.</div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Después</h2>
+    <div class="card">
+      <div class="line" style="border-top:0"><span class="t">~11:34</span><span class="ttl">Corte de transmisión (se corre con el atraso)</span></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

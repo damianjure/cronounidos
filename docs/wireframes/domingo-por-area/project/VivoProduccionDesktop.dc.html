@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>En vivo · Producción · compu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.r{box-sizing:border-box;min-height:820px;background:#F6F6F4;color:#1F1F1C;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.4}
+.live{background:#1F1F1C;color:#fff;padding:12px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rec{width:10px;height:10px;border-radius:5px;background:#F2555A;flex-shrink:0}
+.clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:20px}
+.delay{font-size:12px;background:#FCF1DC;color:#7A4B00;border-radius:999px;padding:2px 8px}
+.who{font-size:13px;color:#C9C9C3;flex:1;text-align:right}
+.wrap{max-width:1400px;margin:0 auto;padding:16px 24px 24px;display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:16px;align-items:start}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+h2{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#5E5E58}
+.now{background:#E3EEFB;border:1px solid #B7D0EE;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.next{background:#EEE8FB;border:1px solid #D5C8F2;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.lbl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.nowl{color:#1B4F8A}.nextl{color:#5B3E9E}
+.big{font-size:28px;font-weight:700;margin:0}
+.mid{font-size:18px;font-weight:700;margin:0}
+.timer{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;font-size:15px}
+.prog{height:10px;border-radius:5px;background:#fff;display:flex}
+.progf{height:10px;border-radius:5px;background:#1B4F8A}
+.muted{color:#5E5E58;font-size:12px}
+.btn{min-height:52px;border-radius:12px;border:1px solid #DADAD5;background:#fff;font-size:16px;font-family:inherit;color:#1F1F1C}
+.pri{background:#1B4F8A;border-color:#1B4F8A;color:#fff;font-weight:600}
+.card{background:#fff;border:1px solid #DADAD5;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.pill{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #DADAD5;background:#fff;font-family:inherit;font-size:13px;color:#1F1F1C}
+.pon{background:#1F1F1C;color:#fff;border-color:#1F1F1C}
+.inrow{display:flex;gap:8px}
+input{flex:1;min-width:0;min-height:44px;border:1px solid #B9B9B2;border-radius:8px;padding:0 10px;font-family:inherit;font-size:14px}
+.line{display:flex;gap:8px;align-items:baseline;padding:8px 0;border-top:1px solid #EDEDEA;font-size:14px;font-variant-numeric:tabular-nums}
+.t2{width:110px;flex-shrink:0}
+.ttl{flex:1}
+.late{color:#7A4B00;font-size:13px}
+.ok{color:#1E6B36;font-size:13px}
+.cur{background:#E3EEFB;border-radius:6px;padding-left:6px;padding-right:6px}
+.note{font-size:13px;background:#F6F6F4;border-radius:8px;padding:8px 10px}
+.grid2{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px}
+.area{border:1px solid #EDEDEA;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:2px}
+</style>
+</helmet>
+<div class="r">
+  <div class="live">
+    <span class="rec"></span><span class="clock">10:47</span><span class="delay">+2 min</span><span style="font-size:14px">Reunión del domingo · 1/11</span><span class="who">Controla: Carla Méndez</span>
+  </div>
+  <div class="wrap">
+    <div class="col">
+      <div class="now">
+        <span class="lbl nowl">Ahora</span>
+        <p class="big">Prédica</p>
+        <div class="muted" style="color:#1B4F8A">Pastor Andrés Vega · empezó 10:44</div>
+        <div class="prog"><div class="progf" style="width:8%"></div></div>
+        <div class="timer"><span>3:12 de 40:00</span><span>quedan 36:48</span></div>
+      </div>
+      <button class="btn pri">Finalizar Prédica y pasar a Cierre</button>
+      <div class="next">
+        <span class="lbl nextl">Sigue · ~11:24 (plan 11:22)</span>
+        <p class="mid">Cierre · 8 min</p>
+        <div class="muted" style="color:#5B3E9E">Banda, Voz 1 y Voz 2</div>
+      </div>
+      <div class="card">
+        <h2>Indicaciones de Cierre</h2>
+        <div class="note"><strong>General:</strong> dejar libre el frente para la bendición.</div>
+        <div class="note"><strong>Sonido:</strong> banda completa, abrir in-ears 1 min antes.</div>
+        <div class="note"><strong>Stream:</strong> plano general, placa de cierre.</div>
+        <div class="note"><strong>Multimedia:</strong> Raíces, placa final, música ambiente.</div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <h2>Plan y real · fin ~11:32 (plan 11:30)</h2>
+        <div class="line" style="border-top:0"><span class="t2">10:00 → 10:01</span><span class="ttl">Bienvenida</span><span class="late">+1</span></div>
+        <div class="line"><span class="t2">10:05 → 10:07</span><span class="ttl">Alabanza</span><span class="late">+2</span></div>
+        <div class="line"><span class="t2">10:30 → 10:33</span><span class="ttl">Anuncios</span><span class="late">+3</span></div>
+        <div class="line"><span class="t2">10:37 → 10:39</span><span class="ttl">Ofrenda</span><span class="ok">recuperó 1</span></div>
+        <div class="line cur"><span class="t2">10:42 → 10:44</span><span class="ttl"><strong>Prédica · ahora</strong></span><span class="late">+2</span></div>
+        <div class="line"><span class="t2">11:22 → ~11:24</span><span class="ttl">Cierre</span><span class="muted">estimado</span></div>
+      </div>
+      <div class="card">
+        <h2>Mensaje en vivo</h2>
+        <div class="seg">
+          <button class="pill">Todos</button><button class="pill">Escenario</button><button class="pill pon">Sonido</button><button class="pill">Stream</button><button class="pill">Multimedia</button><button class="pill">Música</button>
+        </div>
+        <label for="md" class="muted">Mensaje</label>
+        <div class="inrow"><input id="md" placeholder="Escribí el mensaje"><button class="btn" style="min-height:44px;padding:0 16px">Enviar</button></div>
+        <div class="muted">Último: 10:46 a Sonido · «Bajar un poco la música de fondo»</div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <h2>Áreas</h2>
+        <div class="grid2">
+          <div class="area"><strong>Música</strong><span class="ok">Lista para Cierre</span></div>
+          <div class="area"><strong>Sonido</strong><span class="ok">Sin avisos</span></div>
+          <div class="area"><strong>Stream</strong><span class="late">Cam 3 sin operador</span></div>
+          <div class="area"><strong>Multimedia</strong><span class="ok">Versículos cargados</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Pedidos de la reunión</h2>
+        <div class="line" style="border-top:0"><span class="ttl">Multimedia → Pastor</span><span class="ok">Respondido</span></div>
+        <div class="line"><span class="ttl">Pastor → Música</span><span class="ok">Respondido</span></div>
+      </div>
+      <button class="btn">Ceder control</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

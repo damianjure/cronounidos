@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Equipo de Multimedia</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.r{width:390px;min-height:1180px;box-sizing:border-box;background:#F6F6F4;color:#1F1F1C;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.4;padding-bottom:32px}
+.top{background:#fff;border-bottom:1px solid #DADAD5;padding:14px 16px 12px;display:flex;flex-direction:column;gap:4px}
+h1{margin:0;font-size:20px}
+.tabs{display:flex;gap:4px;padding:8px 16px;background:#fff;border-bottom:1px solid #DADAD5}
+.tab{flex:1;padding:10px 0;border-radius:8px;font-size:14px;color:#5E5E58;background:transparent;border:0;min-height:44px;font-family:inherit}
+.on{background:#1F1F1C;color:#fff}
+.muted{color:#5E5E58;font-size:12px}
+.sec{padding:16px 16px 0;display:flex;flex-direction:column;gap:10px}
+h2{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#5E5E58}
+.list{background:#fff;border:1px solid #DADAD5;border-radius:12px;padding:0 12px}
+.p{display:flex;align-items:center;gap:8px;padding:12px 0;border-top:1px solid #EDEDEA}
+.pn{flex:1;display:flex;flex-direction:column}
+select{min-height:40px;border:1px solid #B9B9B2;border-radius:8px;padding:0 8px;font-family:inherit;font-size:13px;background:#fff}
+.q{min-height:40px;padding:0 10px;border-radius:8px;border:1px solid #DADAD5;background:#fff;font-family:inherit;font-size:13px;color:#7A1F1F}
+.role{font-size:12px;font-weight:600;color:#5E5E58}
+.card{background:#fff;border:1px solid #DADAD5;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+input{min-height:44px;border:1px solid #B9B9B2;border-radius:8px;padding:0 10px;font-family:inherit;font-size:14px}
+.res{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid #EDEDEA}
+.add{min-height:40px;padding:0 10px;border-radius:8px;border:1px solid #1F1F1C;background:#fff;font-family:inherit;font-size:13px;color:#1F1F1C}
+.addp{background:#1F1F1C;color:#fff}
+.limits{background:#F6F6F4;border:1.5px dashed #B9B9B2;border-radius:12px;padding:12px;font-size:13px;color:#3D3D38;display:flex;flex-direction:column;gap:4px}
+</style>
+</helmet>
+<div class="r">
+  <div class="top">
+    <h1>Multimedia</h1>
+    <div class="muted">Vos: Sofía Paz · Responsable</div>
+  </div>
+  <div class="tabs">
+    <button class="tab">Reuniones</button>
+    <button class="tab on">Equipo · 4</button>
+  </div>
+
+  <div class="sec">
+    <h2>Quiénes trabajan en Multimedia</h2>
+    <div class="list">
+      <div class="p" style="border-top:0"><span class="pn"><strong>Sofía Paz</strong><span class="muted">Vos</span></span><span class="role">Responsable</span></div>
+      <div class="p"><span class="pn"><strong>Lucas Bravo</strong><span class="muted">Placas y videos</span></span>
+        <label for="r1" style="position:absolute;left:-9999px">Rol de Lucas</label>
+        <select id="r1"><option>Colabora</option><option>Solo ve</option></select>
+        <button class="q" aria-label="Quitar a Lucas Bravo">Quitar</button></div>
+      <div class="p"><span class="pn"><strong>Ana Ríos</strong><span class="muted">Letras</span></span>
+        <label for="r2" style="position:absolute;left:-9999px">Rol de Ana</label>
+        <select id="r2"><option>Colabora</option><option>Solo ve</option></select>
+        <button class="q" aria-label="Quitar a Ana Ríos">Quitar</button></div>
+      <div class="p"><span class="pn"><strong>Gabriel Ruiz</strong><span class="muted">De Sonido</span></span>
+        <label for="r3" style="position:absolute;left:-9999px">Rol de Gabriel</label>
+        <select id="r3"><option>Solo ve</option><option>Colabora</option></select>
+        <button class="q" aria-label="Quitar a Gabriel Ruiz">Quitar</button></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Sumar a alguien</h2>
+    <div class="card">
+      <label for="s" class="muted">Buscar entre personas con cuenta</label>
+      <input id="s" value="Jul">
+      <div class="res" style="border-top:0"><span style="flex:1"><strong>Julieta Ramos</strong><br><span class="muted">Equipo · Música: Colabora</span></span><button class="add">Solo ve</button><button class="add addp">Colabora</button></div>
+      <div class="res"><span style="flex:1"><strong>Julián Vera</strong><br><span class="muted">Equipo · sin áreas</span></span><button class="add">Solo ve</button><button class="add addp">Colabora</button></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="limits">
+      <strong>Desde acá no podés</strong>
+      <span>Nombrar otro responsable, dar acceso a alguien sin cuenta, ni tocar niveles u otras áreas. Eso lo hace Admin.</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

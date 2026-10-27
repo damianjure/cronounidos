@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Público · domingo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1B4F8A}a:hover{color:#123A66}
+.r{width:390px;min-height:640px;box-sizing:border-box;background:#F6F6F4;color:#1F1F1C;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.4;padding-bottom:32px}
+.top{background:#fff;border-bottom:1px solid #DADAD5;padding:14px 16px 12px;display:flex;flex-direction:column;gap:6px}
+.eyebrow{font-size:12px;color:#5E5E58;text-transform:uppercase;letter-spacing:.04em}
+h1{margin:0;font-size:20px}
+.sec{padding:16px 16px 0;display:flex;flex-direction:column;gap:10px}
+.card{background:#fff;border:1px solid #DADAD5;border-radius:12px;padding:4px 12px;display:flex;flex-direction:column}
+.line{display:flex;gap:10px;align-items:baseline;padding:12px 0;border-top:1px solid #EDEDEA;font-size:15px}
+.time{font-variant-numeric:tabular-nums;font-weight:600;width:48px;flex-shrink:0}
+.ttl{flex:1}
+.dur{color:#5E5E58;font-size:12px}
+.muted{color:#5E5E58;font-size:12px}
+</style>
+</helmet>
+<div class="r">
+  <div class="top">
+    <div class="eyebrow">Domingo 1/11 · Sede central</div>
+    <h1>Reunión del domingo</h1>
+    <div class="muted">10:00 a 11:30</div>
+  </div>
+  <div class="sec">
+    <div class="card">
+      <div class="line" style="border-top:0"><span class="time">10:00</span><span class="ttl">Bienvenida</span><span class="dur">5 min</span></div>
+      <div class="line"><span class="time">10:05</span><span class="ttl">Alabanza</span><span class="dur">25 min</span></div>
+      <div class="line"><span class="time">10:30</span><span class="ttl">Anuncios</span><span class="dur">7 min</span></div>
+      <div class="line"><span class="time">10:37</span><span class="ttl">Ofrenda</span><span class="dur">5 min</span></div>
+      <div class="line"><span class="time">10:42</span><span class="ttl">Prédica</span><span class="dur">40 min</span></div>
+      <div class="line"><span class="time">11:22</span><span class="ttl">Cierre</span><span class="dur">8 min</span></div>
+    </div>
+    <div class="muted">Sin nombres, canciones, notas ni bloques internos (prueba de sonido, oración del equipo).</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

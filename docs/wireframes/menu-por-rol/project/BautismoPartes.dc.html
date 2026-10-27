@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Producción · Bautismo con partes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.r{width:390px;height:1300px;box-sizing:border-box;background:#F4F5F7;color:#14161A;font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.4;display:flex;flex-direction:column}
+.hdr{background:#fff;padding:16px 16px 14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 0 #E3E5EA}
+.who{display:flex;gap:12px;align-items:center}
+.av{width:40px;height:40px;border-radius:20px;background:#1B4F8A;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+.hi{font-size:18px;font-weight:700}
+.sub{font-size:12px;color:#5A6070}
+.icon{width:44px;height:44px;border:0;border-radius:12px;background:#F4F5F7;display:flex;align-items:center;justify-content:center;position:relative}
+.badge{position:absolute;top:6px;right:6px;min-width:18px;height:18px;border-radius:9px;background:#C2410C;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.body{flex:1;padding:16px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.hero{background:#1B4F8A;color:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.hero .k{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#C9DBF2}
+.hero .t{font-size:20px;font-weight:800}
+.bar{height:8px;border-radius:4px;background:#3D6BA3;overflow:hidden}
+.bar span{display:block;height:100%;width:67%;background:#fff}
+.hero .row{display:flex;justify-content:space-between;font-size:13px;color:#E4EDF8}
+.sec{display:flex;justify-content:space-between;align-items:baseline}
+.st{font-size:15px;font-weight:700}
+a{color:#1B4F8A;font-weight:600;font-size:13px;text-decoration:none}
+.card{background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(20,22,26,.06),0 0 0 1px #E3E5EA}
+.li{display:flex;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid #EEF0F3}
+.li:first-child{border-top:0}
+.pill{font-size:11px;font-weight:700;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.warn{background:#FDEBD3;color:#7A3E00}
+.okp{background:#DDF2E4;color:#145A2E}
+.blue{background:#E3EEFB;color:#123A66}
+.grow{flex:1;min-width:0}
+.ln{font-weight:600}
+.ms{font-size:12px;color:#5A6070}
+.btn{font:inherit;font-size:13px;font-weight:700;min-height:44px;padding:0 14px;border-radius:10px;border:0;background:#1B4F8A;color:#fff}
+.nav{background:#fff;box-shadow:0 -1px 0 #E3E5EA;display:flex;padding:6px 4px 14px}
+.nav button{flex:1;font:inherit;font-size:11px;font-weight:600;border:0;background:transparent;color:#5A6070;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:52px;padding-top:6px}
+.nav .on{color:#1B4F8A}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ar{background:#fff;border-radius:12px;box-shadow:0 0 0 1px #E3E5EA;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.ar .n{font-weight:700}
+.btnw{font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:0;background:#fff;color:#1B4F8A}
+.tabs{display:flex;gap:6px;background:#fff;padding:0 16px 12px;box-shadow:0 1px 0 #E3E5EA}
+.tabs button{font:inherit;font-size:13px;font-weight:600;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid #E3E5EA;background:#fff;color:#5A6070}
+.tabs .on{background:#14161A;color:#fff;border-color:#14161A}
+.mt{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-top:1px solid #EEF0F3}
+.mt:first-child{border-top:0}
+.d{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gray{background:#ECEDF0;color:#3D424D}
+.redp{background:#FBE1DC;color:#8A1F0B}
+.av2{width:36px;height:36px;border-radius:18px;background:#E3EEFB;color:#123A66;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.grp{background:#FDEBD3;color:#7A3E00}
+.b2{font:inherit;font-size:13px;font-weight:600;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #E3E5EA;background:#fff;color:#1B4F8A}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#5A6070}
+.fld input{font:inherit;font-size:14px;color:#14161A;min-height:44px;border:1px solid #E3E5EA;border-radius:10px;padding:0 12px;background:#fff}
+.bar2{background:#fff;box-shadow:0 -1px 0 #E3E5EA;display:flex;gap:8px;padding:10px 16px 16px}
+.sheet{background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(20,22,26,.12);padding:16px;display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid #E3E5EA;border-radius:12px;font:inherit;background:#fff;text-align:left;width:100%}
+.dim{flex:1;background:rgba(20,22,26,.35)}
+.part{border:1px solid #E3E5EA;border-radius:14px;background:#fff;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.pn{display:flex;gap:10px;align-items:center}
+.num{width:28px;height:28px;border-radius:14px;background:#14161A;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.ind{font-size:13px;display:flex;gap:6px}
+.ind b{width:84px;flex-shrink:0;color:#5A6070;font-weight:600}
+.drag{color:#9AA0AC;font-size:18px}
+</style>
+</helmet>
+<div class="r">
+<div class="hdr"><div><div class="sub">Dom 8/11 · Editar programa</div><div class="hi">Bautismo · 11:22 · 20 min</div></div><span class="pill okp">Público</span></div>
+<div class="body">
+<div class="card" style="padding:12px 14px"><div class="ms">Encargado del momento</div><div class="li" style="padding:6px 0 0;border:0"><div class="av2">P</div><div class="grow"><div class="ln">Pastor Andrés</div><div class="ms">Dirige todo el bautismo</div></div><span class="pill okp">Confirmó</span></div></div>
+<div class="sec"><span class="st">Partes · en orden</span><span class="ms">Suman 20 min</span></div>
+<div class="part"><div class="pn"><span class="drag" aria-hidden="true">⋮⋮</span><span class="num">1</span><span class="ln" style="flex:1">Presentación de bautizados</span><span class="ms">8 min</span></div><div class="li" style="padding:0;border:0"><div class="av2">L</div><div class="grow"><div class="ln">Lucas B.</div><div class="ms">Presenta a los bautizados</div></div><span class="pill warn">Sin responder</span></div><div class="fld">Nota<input value="Son 6 personas"></div><div class="ind"><b>Multimedia</b><span>Placa con los nombres de los 6</span></div><div class="ind"><b>Música</b><span>Fondo suave mientras presenta</span></div><div class="ind"><b>Stream</b><span>Plano general del frente</span></div></div>
+<div class="part"><div class="pn"><span class="drag" aria-hidden="true">⋮⋮</span><span class="num">2</span><span class="ln" style="flex:1">Bautismo</span><span class="ms">12 min</span></div><div class="li" style="padding:0;border:0"><div class="av2">P</div><div class="grow"><div class="ln">Pastor Andrés</div><div class="ms">Bautiza</div></div><span class="pill okp">Confirmó</span></div><div class="ind"><b>Multimedia</b><span>Canción con letra durante cada bautismo</span></div><div class="ind"><b>Música</b><span>«Cuán grande es Él» en loop</span></div><div class="ind"><b>Stream</b><span>Cámara 2 al bautisterio</span></div></div>
+<button class="b2">+ Agregar parte</button>
+<div class="ms">El público ve solo «Bautismo». Cada parte tiene su persona, su nota y la indicación de cada área; en el vivo «Ahora» avanza por parte.</div>
+</div>
+<div class="bar2"><button class="b2" style="flex:1">Cancelar</button><button class="btn" style="flex:1">Guardar bloque</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Stream · domingo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1B4F8A}a:hover{color:#123A66}
+.r{width:390px;min-height:1500px;box-sizing:border-box;background:#F6F6F4;color:#1F1F1C;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.4;padding-bottom:32px}
+.top{background:#fff;border-bottom:1px solid #DADAD5;padding:14px 16px 12px;display:flex;flex-direction:column;gap:6px}
+.eyebrow{font-size:12px;color:#5E5E58;text-transform:uppercase;letter-spacing:.04em}
+h1{margin:0;font-size:20px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;padding:3px 8px;border-radius:999px;background:#EDEDEA;color:#3D3D38}
+.ok{background:#E4F3E8;color:#1E6B36}
+.warn{background:#FCF1DC;color:#7A4B00}
+.info{background:#E3EEFB;color:#1B4F8A}
+.tabs{display:flex;gap:4px;padding:8px 16px;background:#fff;border-bottom:1px solid #DADAD5}
+.tab{flex:1;padding:10px 0;border-radius:8px;font-size:14px;color:#5E5E58;background:transparent;border:0;min-height:44px;font-family:inherit}
+.on{background:#1F1F1C;color:#fff}
+.sec{padding:16px 16px 0;display:flex;flex-direction:column;gap:10px}
+h2{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#5E5E58}
+.card{background:#fff;border:1px solid #DADAD5;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:10px;align-items:baseline}
+.time{font-variant-numeric:tabular-nums;font-weight:600;width:44px;flex-shrink:0}
+.ttl{font-weight:600;flex:1}
+.dur{color:#5E5E58;font-size:12px}
+.note{font-size:13px;background:#F6F6F4;border-radius:8px;padding:8px 10px}
+.muted{color:#5E5E58;font-size:12px}
+.tag{font-size:12px;font-weight:600;background:#E3EEFB;color:#1B4F8A;border-radius:6px;padding:2px 6px}
+.check{display:flex;gap:8px;align-items:center;font-size:13px}
+.box{width:18px;height:18px;border-radius:5px;border:1.5px solid #8C8C85;flex-shrink:0}
+.done{background:#1E6B36;border-color:#1E6B36}
+.kv{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px}
+.kv div{background:#F6F6F4;border-radius:8px;padding:8px 10px;font-size:13px}
+</style>
+</helmet>
+<div class="r">
+  <div class="top">
+    <div class="eyebrow">Domingo 1/11 · 10:00 · Sede central</div>
+    <h1>Reunión del domingo</h1>
+    <div class="chips">
+      <span class="chip ok">Programa publicado sáb 31/10</span>
+      <span class="chip info">Repertorio compartido mié 28/10</span>
+    </div>
+    <div class="muted">Vos: Tomás Ibarra · Responsable de Stream</div>
+  </div>
+  <div class="tabs">
+    <button class="tab on">Stream</button>
+    <button class="tab">Programa</button>
+    <button class="tab">Pedidos</button>
+  </div>
+
+  <div class="sec">
+    <h2>Transmisión</h2>
+    <div class="kv">
+      <div><span class="muted">Sale al aire</span><br><strong>09:58</strong></div>
+      <div><span class="muted">Corte</span><br><strong>11:32</strong></div>
+      <div><span class="muted">Audio</span><br>Aux 9–10 de Sonido</div>
+      <div><span class="muted">Cámaras</span><br>3 · Cam 3 sin operador</div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Preparación · 2 de 3 listas</h2>
+    <div class="card">
+      <div class="check"><span class="box done"></span>Título y miniatura cargados</div>
+      <div class="check"><span class="box done"></span>Zócalos con nombres del día</div>
+      <div class="check"><span class="box"></span>Operador para Cam 3</div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Programa con plan de cámaras</h2>
+
+    <div class="card">
+      <div class="row"><span class="time">10:00</span><span class="ttl">Bienvenida</span><span class="dur">5 min</span></div>
+      <div class="note">Cam 1 general → Cam 2 a Lucía. Zócalo: Lucía Romero.</div>
+    </div>
+
+    <div class="card">
+      <div class="row"><span class="time">10:05</span><span class="ttl">Alabanza</span><span class="dur">25 min</span></div>
+      <div class="muted">Dirige Martín Sosa · 4 canciones</div>
+      <div class="note">Alternar Cam 1 y 3. Letras en pantalla del stream (las manda Multimedia).</div>
+      <div class="row"><span class="muted" style="flex:1">Fiel desde el principio · Tu luz en mí · Santo para siempre · Abrazo de Padre</span></div>
+    </div>
+
+    <div class="card">
+      <div class="row"><span class="time">10:30</span><span class="ttl">Anuncios</span><span class="dur">7 min</span></div>
+      <div class="note">Video «Campamento» a pantalla completa (2:10).</div>
+    </div>
+
+    <div class="card">
+      <div class="row"><span class="time">10:37</span><span class="ttl">Ofrenda</span><span class="dur">5 min</span></div>
+      <div class="note">Plano general y QR de ofrenda en pantalla.</div>
+    </div>
+
+    <div class="card">
+      <div class="row"><span class="time">10:42</span><span class="ttl">Prédica</span><span class="dur">40 min</span></div>
+      <div class="muted">Pastor Andrés Vega · «Raíces profundas»</div>
+      <div class="note">Cam 2 fija en el púlpito. Zócalo con nombre y título. Versículos desde Multimedia.</div>
+      <div class="row"><span class="tag">Clip para redes</span><span class="muted">Marcar el minuto del punto 2</span></div>
+    </div>
+
+    <div class="card">
+      <div class="row"><span class="time">11:22</span><span class="ttl">Cierre</span><span class="dur">8 min</span></div>
+      <div class="note">Plano general. Placa de cierre y corte a las 11:32.</div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Responsables de la reunión</h2>
+    <div class="card">
+      <div class="row"><span style="flex:1">Producción</span><span class="muted">Carla Méndez</span></div>
+      <div class="row"><span style="flex:1">Sonido</span><span class="muted">Gabriel Ruiz</span></div>
+      <div class="row"><span style="flex:1">Multimedia</span><span class="muted">Sofía Paz</span></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

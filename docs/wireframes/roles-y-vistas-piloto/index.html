@@ -1,0 +1,151 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Roles y vistas del piloto</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: a single reading column; tables scroll in their own box; state colors reuse the app's Ahora / Sigue */
+:root{
+  --bg:#F5F5F2; --surface:#FFFFFF; --fg:#1D1E1B; --muted:#5A5B55; --line:#DCDCD5;
+  --now-bg:#E3EEFB; --now-fg:#1B4F8A; --next-bg:#EEE8FB; --next-fg:#5B3E9E;
+  --warn-bg:#FCF1DC; --warn-fg:#7A4B00; --ok-bg:#E4F3E8; --ok-fg:#1E6B36;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#151614; --surface:#1E1F1C; --fg:#ECECE6; --muted:#A9AAA2; --line:#34352F;
+  --now-bg:#1A2C44; --now-fg:#A9CBF2; --next-bg:#2A2340; --next-fg:#CDBDF2;
+  --warn-bg:#3A2C12; --warn-fg:#F2C98A; --ok-bg:#16301E; --ok-fg:#9ED9AE; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#151614; --surface:#1E1F1C; --fg:#ECECE6; --muted:#A9AAA2; --line:#34352F;
+  --now-bg:#1A2C44; --now-fg:#A9CBF2; --next-bg:#2A2340; --next-fg:#CDBDF2;
+  --warn-bg:#3A2C12; --warn-fg:#F2C98A; --ok-bg:#16301E; --ok-fg:#9ED9AE; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.55}
+.wrap{max-width:760px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:flex;flex-direction:column;gap:40px}
+header{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{margin:0;font-size:clamp(28px,5vw,38px);line-height:1.15;text-wrap:balance}
+.lead{margin:0;font-size:19px;max-width:62ch}
+.links{display:flex;gap:10px;flex-wrap:wrap}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);text-decoration:none;font-weight:600;font-size:15px}
+.links a.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.links a:focus-visible{outline:3px solid var(--now-fg);outline-offset:2px}
+section{display:flex;flex-direction:column;gap:14px}
+h2{margin:0;font-size:22px;text-wrap:balance}
+h3{margin:0;font-size:16px}
+p{margin:0;max-width:65ch}
+.muted{color:var(--muted);font-size:14px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-top:1px solid var(--line)}
+thead th{border-top:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td:first-child{font-weight:600;white-space:nowrap}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;max-width:65ch}
+.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.done{background:var(--ok-bg);color:var(--ok-fg)}
+.todo{background:var(--warn-bg);color:var(--warn-fg)}
+.later{background:var(--next-bg);color:var(--next-fg)}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.q .n{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.day{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.panel{border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.before{background:var(--next-bg);color:var(--fg)}
+.live{background:var(--now-bg);color:var(--fg)}
+.panel .tag{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.before .tag{color:var(--next-fg)} .live .tag{color:var(--now-fg)}
+footer{border-top:1px solid var(--line);padding-top:16px}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Crono US · piloto · 27/10/2026</span>
+    <h1>Roles y vistas del piloto</h1>
+    <p class="lead">Cada persona se carga con sus áreas, cada área es dueña de lo suyo, y cada uno ve el domingo desde su lugar: lo que necesita, sin lo de los demás.</p>
+    <div class="links">
+      <a class="primary" href="https://claude.ai/artifact/47WnUbQXBuASyGitupSzch">Ver las pantallas</a>
+    </div>
+    <p class="muted">Dirección de producto. Salvo donde se indica, todavía no está construido.</p>
+  </header>
+
+  <section aria-labelledby="s1">
+    <h2 id="s1">Cómo se carga una persona</h2>
+    <div class="qs">
+      <div class="q"><span class="n">Pregunta 1</span><h3>¿En qué áreas trabaja?</h3><p class="muted">Música, Sonido, Stream, Multimedia. En cada una: Responsable, Colabora o Solo ve.</p></div>
+      <div class="q"><span class="n">Pregunta 2 · opcional</span><h3>¿Tiene un rol especial?</h3><p class="muted">Producción, Consulta (el pastor, con «puede hacer pedidos») o Admin.</p></div>
+      <div class="q"><span class="n">Pregunta 3</span><h3>¿Necesita un pase temporal?</h3><p class="muted">Productor temporal o Conducción, con vencimiento. <span class="chip later">Después del piloto</span></p></div>
+    </div>
+    <ul>
+      <li>La función («camarógrafo», «pastor») describe la tarea. No da permisos.</li>
+      <li>La ficha termina en un resumen: Puede ver, Puede publicar, Puede conducir, Hasta cuándo.</li>
+      <li>El responsable suma, cambia y quita colaboradores de su área desde su pestaña Equipo. Quedan hasta que alguien los quite.</li>
+      <li>Las personas sin cuenta siguen en el directorio: se las asigna, pero no entran a la app.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="s2">
+    <h2 id="s2">Quién ve qué</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Capa</th><th>Quién</th><th>Qué</th></tr></thead>
+      <tbody>
+        <tr><td>Pública</td><td>Cualquiera</td><td>Títulos de bloques públicos, hora y duración. En vivo, «Ahora» sobre el bloque en curso.</td></tr>
+        <tr><td>Reunión</td><td>Asignados a la reunión</td><td>Programa publicado, repertorio con letras, responsables, estado de preparación.</td></tr>
+        <tr><td>Mi área</td><td>Responsables, colaboradores y revisores</td><td>Borradores, archivos, notas, cifrados, indicaciones del área, material del mensaje.</td></tr>
+        <tr><td>Privada</td><td>Admin</td><td>Contactos y feedback posterior.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section aria-labelledby="s3">
+    <h2 id="s3">Lo que hace cada área</h2>
+    <ul>
+      <li><strong>Música</strong> comparte el repertorio con un botón antes de que se publique el programa (por ejemplo, el miércoles). Lo ven todas las áreas, con letra. Cifrados y notas quedan en Música. Se bloquea al empezar el vivo.</li>
+      <li><strong>Cada área</strong> escribe su indicación por bloque, de hasta 140 caracteres, desde su pestaña. Responsable y colaboradores; se ve quién la editó. Producción escribe una general por bloque, que incluye lo de escenario.</li>
+      <li><strong>Pedidos:</strong> los envían responsables, Producción y el pastor. Responde el responsable o un colaborador del área; la primera respuesta lo cierra. Caso típico: Multimedia pide los versículos al pastor.</li>
+      <li><strong>Avisos</strong> de repertorio y pedidos llegan a la campana de la app. Sin correo en el piloto.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="s4">
+    <h2 id="s4">El domingo</h2>
+    <div class="day">
+      <div class="panel before"><span class="tag">Antes</span><p>Producción ve cobertura de personas, estado de cada área, pendientes y pedidos. Puede iniciar con pendientes: antes de confirmar ve la lista y si los roles críticos están cubiertos.</p><p>Al crear una reunión desde la plantilla elige si copiar las indicaciones o empezar vacías.</p></div>
+      <div class="panel live"><span class="tag">En vivo</span><p>Un solo controlador. Solo se cede a otra persona con rol Producción.</p><p>Si el bloque en curso es interno, el público sigue viendo marcado el último bloque público.</p></div>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Quién</th><th>Dónde</th><th>Qué ve en vivo</th></tr></thead>
+      <tbody>
+        <tr><td>Producción</td><td>Compu o celular</td><td>Ahora, Sigue, Finalizar, plan y real, mensajes, áreas, pedidos. En el celular, secciones plegables: al abrir una se cierran las otras.</td></tr>
+        <tr><td>Sonido y Stream</td><td>Celular</td><td>Ahora y Sigue con su indicación; mensajes de Producción.</td></tr>
+        <tr><td>Multimedia</td><td>Celular</td><td>Ahora y Sigue con lo precargado: placas, videos, música, canciones. Solo consulta.</td></tr>
+        <tr><td>Colaboradores</td><td>Celular</td><td>«Lo tuyo» primero: cuándo sube y qué canta.</td></tr>
+        <tr><td>Pastor</td><td>Pantalla de escenario</td><td>El tiempo de la prédica. En el celular, solo consulta y pedidos.</td></tr>
+        <tr><td>Público</td><td>Celular</td><td>Títulos y «Ahora».</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section aria-labelledby="s5">
+    <h2 id="s5">Qué implica construir</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Pieza</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td>Bloques públicos o internos</td><td><span class="chip done">Ya existe</span></td></tr>
+        <tr><td>Áreas por persona y pestaña Equipo</td><td><span class="chip todo">Por construir</span> Se apoya en los permisos por equipo actuales.</td></tr>
+        <tr><td>«Compartir repertorio» con letras</td><td><span class="chip todo">Por construir</span> Música mínima.</td></tr>
+        <tr><td>Indicación por área y por bloque</td><td><span class="chip todo">Por construir</span> Reemplaza el campo único del vivo actual.</td></tr>
+        <tr><td>Pedidos mínimos</td><td><span class="chip todo">Por construir</span> Antes del piloto.</td></tr>
+        <tr><td>Vistas del vivo por área y Producción en compu</td><td><span class="chip todo">Por construir</span> Sobre el vivo actual.</td></tr>
+        <tr><td>«Ahora» en la vista pública</td><td><span class="chip todo">Por construir</span> Amplía lo visible sin cuenta; requiere prueba de seguridad.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section aria-labelledby="s6">
+    <h2 id="s6">Queda para después del piloto</h2>
+    <p>Pases temporales (productor temporal, conducción por tramos), Escenario como área, correo por área, chat o derivación de pedidos, adjuntos en pedidos y cues.</p>
+  </section>
+
+  <footer><p class="muted">Detalle completo en <code>docs/DECISIONS.md</code> y <code>docs/RESUMEN-ROLES-Y-VISTAS-2026-10-27.md</code> del repositorio.</p></footer>
+</div>
+
+</body></html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Multimedia · nota del bloque con enlaces</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.r{width:390px;height:900px;box-sizing:border-box;background:#F4F5F7;color:#14161A;font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.4;display:flex;flex-direction:column}
+.hdr{background:#fff;padding:16px 16px 14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 0 #E3E5EA}
+.who{display:flex;gap:12px;align-items:center}
+.av{width:40px;height:40px;border-radius:20px;background:#1B4F8A;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+.hi{font-size:18px;font-weight:700}
+.sub{font-size:12px;color:#5A6070}
+.icon{width:44px;height:44px;border:0;border-radius:12px;background:#F4F5F7;display:flex;align-items:center;justify-content:center;position:relative}
+.badge{position:absolute;top:6px;right:6px;min-width:18px;height:18px;border-radius:9px;background:#C2410C;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.body{flex:1;padding:16px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.hero{background:#1B4F8A;color:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.hero .k{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#C9DBF2}
+.hero .t{font-size:20px;font-weight:800}
+.bar{height:8px;border-radius:4px;background:#3D6BA3;overflow:hidden}
+.bar span{display:block;height:100%;width:67%;background:#fff}
+.hero .row{display:flex;justify-content:space-between;font-size:13px;color:#E4EDF8}
+.sec{display:flex;justify-content:space-between;align-items:baseline}
+.st{font-size:15px;font-weight:700}
+a{color:#1B4F8A;font-weight:600;font-size:13px;text-decoration:none}
+.card{background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(20,22,26,.06),0 0 0 1px #E3E5EA}
+.li{display:flex;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid #EEF0F3}
+.li:first-child{border-top:0}
+.pill{font-size:11px;font-weight:700;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.warn{background:#FDEBD3;color:#7A3E00}
+.okp{background:#DDF2E4;color:#145A2E}
+.blue{background:#E3EEFB;color:#123A66}
+.grow{flex:1;min-width:0}
+.ln{font-weight:600}
+.ms{font-size:12px;color:#5A6070}
+.btn{font:inherit;font-size:13px;font-weight:700;min-height:44px;padding:0 14px;border-radius:10px;border:0;background:#1B4F8A;color:#fff}
+.nav{background:#fff;box-shadow:0 -1px 0 #E3E5EA;display:flex;padding:6px 4px 14px}
+.nav button{flex:1;font:inherit;font-size:11px;font-weight:600;border:0;background:transparent;color:#5A6070;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:52px;padding-top:6px}
+.nav .on{color:#1B4F8A}
+.btnw{font:inherit;font-weight:700;min-height:48px;border-radius:10px;border:0;background:#fff;color:#1B4F8A;flex:1}
+.btno{font:inherit;font-weight:700;min-height:48px;border-radius:10px;border:1px solid #9DB9DC;background:transparent;color:#fff;flex:1}
+.chip{font:inherit;font-size:12px;font-weight:600;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #E3E5EA;background:#fff;color:#14161A}
+.chip.on{background:#14161A;color:#fff;border-color:#14161A}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#5A6070}
+.fld input{font:inherit;font-size:14px;color:#14161A;min-height:44px;border:1px solid #E3E5EA;border-radius:10px;padding:0 12px;background:#fff}
+.src{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0}
+.sp{background:#DDF2E4;color:#145A2E}.yt{background:#FBE1DC;color:#8A1F0B}.cv{background:#E9E3FB;color:#4B2E9E}.dr{background:#E3EEFB;color:#123A66}
+.tag{font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;background:#ECEDF0;color:#3D424D}
+.b2{font:inherit;font-size:13px;font-weight:600;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #E3E5EA;background:#fff;color:#1B4F8A}
+.dash{font:inherit;font-weight:600;min-height:44px;border-radius:10px;border:1px dashed #9DB9DC;background:#fff;color:#1B4F8A}
+</style>
+</helmet>
+<div class="r">
+<div class="hdr"><div><div class="sub">Domingo 1/11 · Anuncios · Multimedia</div><div class="hi">Nota del bloque</div></div></div>
+<div class="body">
+<div class="fld">Nota<input value="Placas de anuncios y video del campamento"></div>
+<div class="sec"><span class="st">Enlaces · 2</span></div>
+<div class="card">
+<div class="li"><span class="src cv" aria-hidden="true">CV</span><div class="grow"><div class="ln">Placas anuncios noviembre</div><div class="ms">canva.com/design/… · agregó Sofía P.</div></div><a href="#">Abrir</a></div>
+<div class="li"><span class="src dr" aria-hidden="true">DR</span><div class="grow"><div class="ln">Video campamento.mp4</div><div class="ms">drive.google.com/… · para descargar</div></div><a href="#">Abrir</a></div>
+</div>
+<div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+<div class="fld">Pegar enlace<input value="https://www.canva.com/design/…"></div>
+<div class="fld">Nombre (opcional)<input placeholder="Ej.: Placa versículo"></div>
+<button class="btn">Agregar enlace</button>
+</div>
+<div class="ms">Música, Multimedia y Producción pueden agregar enlaces en sus notas. Se abren en Canva o Drive: Crono no descarga ni cambia permisos. Si alguien no puede abrirlo, el permiso se da en Canva o Drive.</div>
+</div>
+<nav class="nav" aria-label="Menú principal"><button><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"></path></svg>Inicio</button><button><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16"></path></svg>Reunión</button><button class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>Mi área</button><button><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="19" cy="12" r="1.5"></circle></svg>Más</button></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
