@@ -261,6 +261,34 @@
       "w": 390,
       "h": 844,
       "title": "Pastor · Mi material y responder pedido (alta fidelidad)"
+    },
+    "RepertorioPlaylist.dc.html": {
+      "x": 0,
+      "y": 6420,
+      "w": 390,
+      "h": 1000,
+      "title": "Voz principal (Colabora en Música) · repertorio con playlist"
+    },
+    "RepertorioAgregar.dc.html": {
+      "x": 470,
+      "y": 6420,
+      "w": 390,
+      "h": 1000,
+      "title": "Agregar canción desde la biblioteca o nueva"
+    },
+    "BibliotecaCanciones.dc.html": {
+      "x": 940,
+      "y": 6420,
+      "w": 390,
+      "h": 844,
+      "title": "Biblioteca de canciones · Coro y Música"
+    },
+    "NotaEnlaces.dc.html": {
+      "x": 1410,
+      "y": 6420,
+      "w": 390,
+      "h": 900,
+      "title": "Multimedia · nota del bloque con enlaces de Canva y Drive"
     }
   },
   "order": [
@@ -299,7 +327,11 @@
     "ProduccionMatriz.dc.html",
     "ProduccionCalendario.dc.html",
     "PastorInicio.dc.html",
-    "PastorMaterial.dc.html"
+    "PastorMaterial.dc.html",
+    "RepertorioPlaylist.dc.html",
+    "RepertorioAgregar.dc.html",
+    "BibliotecaCanciones.dc.html",
+    "NotaEnlaces.dc.html"
   ],
   "notes": {
     "t": {
@@ -308,6 +340,13 @@
       "y": -260,
       "text": "Menú principal de cada rol · celular",
       "maxW": 2270
+    },
+    "canciones": {
+      "kind": "title1",
+      "x": 0,
+      "y": 6150,
+      "text": "Canciones, playlist y enlaces",
+      "maxW": 1800
     }
   },
   "designSystems": []
