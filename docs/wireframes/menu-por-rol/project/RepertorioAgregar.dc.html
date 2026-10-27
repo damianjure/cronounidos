@@ -60,15 +60,16 @@ a{color:#1B4F8A;font-weight:600;font-size:13px;text-decoration:none}
 <div class="r">
 <div class="hdr"><div><div class="sub">Repertorio · Alabanza</div><div class="hi">Agregar canción</div></div></div>
 <div class="body">
-<div class="fld">Buscar en la biblioteca<input value="santo"></div>
-<div style="display:flex;gap:6px"><button class="chip on">Todas</button><button class="chip">Música</button><button class="chip">Coro</button></div>
-<div class="card">
-<div class="li"><div class="grow"><div class="ln">Santo, santo, santo</div><div class="ms">Re · usada 3 veces · última 4/10</div><div style="display:flex;gap:4px;margin-top:4px"><span class="tag">Coro</span><span class="tag">Música</span></div></div><button class="b2">Agregar</button></div>
-<div class="li"><div class="grow"><div class="ln">Santo para siempre</div><div class="ms">La · usada 5 veces</div><div style="display:flex;gap:4px;margin-top:4px"><span class="tag">Música</span></div></div><button class="b2">Agregar</button></div>
+<div class="fld"><label for="tt">Título de la canción</label><input id="tt" value="san" aria-describedby="sg"></div>
+<div class="card" id="sg" style="margin-top:-8px">
+<div class="li"><div class="grow"><div class="ln"><b>San</b>to, santo, santo</div><div class="ms">Re · usada 3 veces · última 4/10</div><div style="display:flex;gap:4px;margin-top:4px"><span class="tag">Coro</span><span class="tag">Música</span></div></div><button class="b2">Agregar</button></div>
+<div class="li"><div class="grow"><div class="ln"><b>San</b>to para siempre</div><div class="ms">La · usada 5 veces</div><div style="display:flex;gap:4px;margin-top:4px"><span class="tag">Música</span></div></div><button class="b2">Agregar</button></div>
+<div class="li"><div class="grow"><div class="ln">Cuán grande, <b>san</b>to Dios</div><div class="ms">Sol · usada 1 vez</div><div style="display:flex;gap:4px;margin-top:4px"><span class="tag">Coro</span></div></div><button class="b2">Agregar</button></div>
+<div class="li"><div class="grow"><div class="ln">Ninguna es la que busco</div><div class="ms">Seguí escribiendo y cargala nueva</div></div></div>
 </div>
-<div class="sec"><span class="st">¿No está? Cargala nueva</span></div>
+<div class="ms">Mientras escribís aparecen las canciones de la biblioteca que coinciden con el título, de Coro y de Música. Así no se duplican.</div>
+<div class="sec"><span class="st">Cargar nueva</span></div>
 <div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">
-<div class="fld">Título<input value="Santo es el Señor"></div>
 <div style="display:flex;gap:8px"><div class="fld" style="flex:1">Tonalidad<input value="La"></div><div class="fld" style="flex:1">BPM<input value="76"></div></div>
 <div class="fld">Spotify (canción)<input value="https://open.spotify.com/track/…"></div>
 <div class="fld">YouTube (video)<input value="https://youtu.be/…"></div>
