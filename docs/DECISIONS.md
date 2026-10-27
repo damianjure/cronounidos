@@ -23,7 +23,7 @@ Simplifica la presentación de C01–C62 sin anularlos. Dirección de producto, 
 - **Escenario fuera del piloto:** el piloto tiene cuatro áreas (Música, Sonido, Stream, Multimedia). Lo de escenario (entradas, atril, frente libre) va en la indicación general de Producción de cada bloque. Escenario como área o módulo sigue congelado.
 - **Multimedia en el vivo:** ve, por bloque, lo precargado por su área (placas, videos, música, canciones con letra) solo para consultar. No marca ni avanza versículos o diapositivas desde Crono.
 - **Bloques públicos o internos:** cada bloque se marca al cargarlo, público por defecto. Ya existe (`meeting_blocks.visibility`, default `public`; el editor muestra «Interna»); los bloques internos (prueba de sonido, oración del equipo) no llegan a la vista pública.
-- **Público sin cuenta:** solo títulos de bloques (Alabanza, Bienvenida, Anuncios, Prédica, Cierre) con la hora y duración vigentes. Nunca canciones, letras, personas ni notas. Durante el vivo se resalta el bloque público en curso con «Ahora» (solo título; sin cronómetro, atraso ni horas reales). Amplía la superficie anónima: exponer solo el identificador del bloque público actual y probarlo con RLS.
+- **Público sin cuenta:** solo títulos de bloques (Alabanza, Bienvenida, Anuncios, Prédica, Cierre) con la hora y duración vigentes. Nunca canciones, letras, personas ni notas. Durante el vivo se resalta el bloque público en curso con «Ahora» (solo título; sin cronómetro, atraso ni horas reales). Si el bloque en curso es interno, sigue resaltado el último bloque público. Amplía la superficie anónima: exponer solo el identificador del bloque público actual y probarlo con RLS.
 
 ## Dirección de módulos y roles — confirmada el 26/10/2026, implementación pendiente
 
