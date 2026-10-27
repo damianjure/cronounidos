@@ -1005,6 +1005,23 @@ it("tomar el control traspasa, registra el cambio y deja al anterior sin poder o
     { action: "take", user_id: admin, previous_user_id: operator },
   ]);
 });
+it("el control informa quién lo tiene y deja de nombrar a nadie al cederlo", async () => {
+  const m = await meeting();
+  await transition(await snapshot(operator, m.meetingId), "start");
+  const name = await db.query<{ display_name: string }>(
+    "select display_name from public.profiles where user_id=$1",
+    [operator],
+  );
+  const held = (await control(admin, m.meetingId)) as {
+    controllerName: string | null;
+  };
+  expect(held.controllerName).toBe(name.rows[0].display_name);
+  await rpc(operator, "release_live_control", [m.meetingId]);
+  expect(
+    ((await control(admin, m.meetingId)) as { controllerName: string | null })
+      .controllerName,
+  ).toBeNull();
+});
 it("ceder el control lo deja libre: cualquier operador puede tomarlo, no el que no lo tiene", async () => {
   const m = await meeting();
   await transition(await snapshot(operator, m.meetingId), "start");

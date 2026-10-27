@@ -240,6 +240,8 @@ export const liveControl = z.object({
   hasController: z.boolean(),
   isMe: z.boolean(),
   takenAt: instant.nullable(),
+  // Optional so a console older than the migration keeps parsing.
+  controllerName: z.string().nullable().optional(),
 });
 export type LiveControl = z.infer<typeof liveControl>;
 // An operator may act unless someone else currently holds control.

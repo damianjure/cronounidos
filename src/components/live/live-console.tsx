@@ -653,7 +653,8 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             ) : (
               <>
                 <p role="status">
-                  Otra persona tiene el control: podés mirar, no avanzar.
+                  {control?.controllerName ?? "Otra persona"} tiene el control:
+                  podés mirar, no avanzar.
                 </p>
                 <Button variant="outline" onClick={() => setConfirmTake(true)}>
                   Tomar el control
