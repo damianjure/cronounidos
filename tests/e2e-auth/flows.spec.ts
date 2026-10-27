@@ -400,6 +400,7 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   await page.reload();
   await expect(first.locator(":scope > p > strong")).toHaveText("No disponible");
   await expect(group.locator("li").filter({ has: page.getByRole("heading", { name: "Segundo rol ficticio" }) }).locator(":scope > p > strong")).toHaveText("Confirmado");
+  await expect(first).toContainText("Motivo: Viaje por trabajo");
   const history = first.locator("details", { hasText: "Historial de respuestas" });
   await history.locator("summary").click();
   await expect(history).toContainText("antes: Confirmado");

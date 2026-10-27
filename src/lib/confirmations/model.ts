@@ -24,6 +24,8 @@ export const confirmationSnapshot = z.object({
   assignments: z.array(expectedConfirmation.extend({
     personId: z.uuid(), personName: z.string(), teamName: z.string().nullable(), roleName: z.string().nullable(),
     activity: z.string(),
+    // Optional so a payload from before the migration still parses.
+    declineReason: z.string().nullable().optional(),
     history: z.array(z.object({
       event: z.string(), at: z.string().datetime({ offset: true }),
       status: confirmationStatus.nullable(), previousStatus: confirmationStatus.nullable(),

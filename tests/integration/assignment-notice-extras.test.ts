@@ -170,3 +170,26 @@ it("planning notices are private to each planner", async () => {
     ).rows,
   ).toEqual([{ n: 0 }]);
 });
+it("the confirmations list carries the current decline reason for the person, and drops it on a new answer", async () => {
+  type Row = { id: string; status: string; declineReason: string | null };
+  const read = async (user: number) =>
+    (
+      (
+        await as(
+          user,
+          `select public.get_meeting_confirmations('${later}') as r`,
+        )
+      ).rows[0] as { r: { assignments: Row[] } }
+    ).r.assignments.find((a) => a.id === asg2)!;
+  await as(4, `select public.confirm_assignment('${asg2}','unavailable','Operación el sábado')`);
+  for (const user of [4])
+    expect(await read(user)).toMatchObject({
+      status: "unavailable",
+      declineReason: "Operación el sábado",
+    });
+  await as(4, `select public.confirm_assignment('${asg2}','confirmed')`);
+  expect(await read(4)).toMatchObject({
+    status: "confirmed",
+    declineReason: null,
+  });
+});

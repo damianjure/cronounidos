@@ -76,6 +76,7 @@ export default async function Confirmations({ searchParams }: {
         <ul className="member-list">{person.rows.map(row => <li key={row.id}>
           <h4>{row.activity}</h4>
           <p>{row.teamName ?? "Sin equipo"} · {row.roleName ?? "Sin rol"} · <strong>{confirmationLabels[row.status]}</strong></p>
+          {row.status === "unavailable" && row.declineReason && <p className="muted">Motivo: {row.declineReason}</p>}
           <ResponseForm meetingId={snapshot.meetingId} personId={person.personId} rows={[row]} />
           <details><summary>Historial de respuestas</summary>
             <ol>{row.history.map((event,index) => <li key={`${event.at}-${index}`}>
