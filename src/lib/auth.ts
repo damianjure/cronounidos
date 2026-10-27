@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { authUnavailable } from "./auth-errors";
 import { supabaseConfig } from "./env";
 import { serverClient } from "./supabase/server";
 export const accessContext = cache(async function accessContext() {
@@ -10,7 +11,7 @@ export const accessContext = cache(async function accessContext() {
     data: { user },
     error,
   } = await client.auth.getUser();
-  if (error && error.status && error.status >= 500)
+  if (authUnavailable(error))
     throw new Error("No se pudo verificar la sesión.");
   if (!user) return { state: "anonymous" as const };
   const [membership, profileResult] = await Promise.all([

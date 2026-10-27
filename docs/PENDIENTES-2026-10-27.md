@@ -30,7 +30,7 @@ Guion y criterios de éxito en la sección 7 del plan. Antes: aplicar las migrac
 - [x] Vista «Mío / Mi equipo» (V2-3) en la consulta del cronograma (sin migraciones). Queda «Necesita a mi equipo», que depende de V2-2. El resumen de cambios solo cubre asignaciones ancladas a una actividad, no puestos.
 - [x] Mostrar quién controla el vivo (migración `090500`, sin aplicar).
 - [x] Mostrar el motivo de rechazo en Confirmaciones junto a la respuesta (migración `090600`, sin aplicar). Decisión abierta: ¿conservar el motivo en el historial al volver a confirmar? Hoy se borra.
-- [ ] Revisar la duración de la sesión para no pedir contraseña un domingo.
+- [x] Revisar la duración de la sesión para no pedir contraseña un domingo. Ver [STATUS](STATUS.md#sesión-y-contraseña-un-domingo--27102026): la sesión remota no expira por inactividad; se corrigió que un fallo de red hacia Auth se tratara como sesión cerrada.
 
 ## 5. Avisos de la copia sin conexión (no bloqueantes)
 - El lector de `offline.html` no compara el usuario de la copia (se mitiga con el borrado previo al sincronizar).

@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { appBasePath, appPath } from "@/lib/app-path";
+import { authUnavailable } from "@/lib/auth-errors";
 import { supabaseConfig } from "@/lib/env";
 export async function proxy(request: NextRequest) {
   if (appBasePath() && new URL(request.url).pathname === appBasePath()) {
@@ -25,7 +26,7 @@ export async function proxy(request: NextRequest) {
       },
     });
     const { error } = await supabase.auth.getUser();
-    if (error && error.status && error.status >= 500)
+    if (authUnavailable(error))
       return new NextResponse(
         "No se pudo verificar la sesión. Intentá nuevamente.",
         { status: 503, headers: { "Cache-Control": "private, no-store" } },
