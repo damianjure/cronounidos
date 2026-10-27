@@ -6,6 +6,15 @@
 
 Lo que queda por hacer, en orden: [PENDIENTES-2026-10-27.md](PENDIENTES-2026-10-27.md).
 
+## Vista «Mío / Mi equipo» — 27/10/2026, rama `feat/mio-mi-equipo` ([PR #9](https://github.com/damianjure/cronounidos/pull/9))
+
+- En la consulta del cronograma (`/cronograma/[id]/ver`), cuando la cuenta está vinculada a una persona, aparece el selector **Todo / Mío / Mi equipo** con la cantidad de actividades de cada uno. Por defecto, Todo; la elección es local a la pantalla y no va en la URL.
+- **Mío:** asignación vigente propia (no rechazada ni reemplazada) o actividad paralela a mi nombre. **Mi equipo:** actividad de un equipo al que pertenezco (por el equipo del bloque o de una asignación vigente), además de lo mío. Si coinciden, gana «Mío». Cada fila lleva la etiqueta escrita («Mío» / «Mi equipo»), no solo color.
+- Con filtro activo se avisa «Se ocultan N actividades, por eso los horarios pueden saltar» y hay un botón «Volver a Todo». El orden horario no cambia.
+- Sin migraciones: se leen `status` y `replaced_by_id` de las asignaciones que la consulta ya traía (con la RLS del usuario) y los equipos propios en `team_memberships`. La copia sin conexión sigue con su lista de campos permitidos: no incluye nada de esto.
+- Pruebas: `tests/agenda-scope.test.ts` (9, en rojo primero) y `tests/e2e-auth/mio-mi-equipo.spec.ts` (E2E; **no se corrió en local** porque Docker estaba apagado, la valida la CI).
+- Fuera de alcance: «Necesita a mi equipo» (depende de las dependencias V2-2) y las vistas por tarea (V2-4).
+
 ## Release a Production — 27/10/2026, PR #7 fusionado y migraciones aplicadas
 
 - Se fusionó el [PR #7](https://github.com/damianjure/cronounidos/pull/7) en `main` (`1834d8d`) con la CI en verde; Vercel publicó en Production (`unidos.digital/crono`) y el despliegue quedó `READY`.
