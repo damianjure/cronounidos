@@ -72,7 +72,7 @@ No hay código de V2-1 a V2-5 ni de los módulos del 26/10 (Música, Sonido, Str
 | 7 | **V2-2 dependencias de equipos**, luego "Necesita a mi equipo" y la vista Técnica | M | — |
 
 **Paso 2b, pedidos mínimos (decisión del propietario, 27/10/2026):**
-- Un pedido tiene texto, reunión, quien lo envía, área o persona destinataria y estado: pendiente o respondido. Una respuesta de texto lo marca respondido.
+- Un pedido tiene texto, reunión, quien lo envía, área o persona destinataria y estado: pendiente o respondido. Una respuesta de texto lo marca respondido; en un área responden el responsable o sus colaboradores, y se ve quién respondió.
 - Pueden enviarlo los responsables de área, Producción y el pastor (decisión del 27/10); lo leen quien lo envió, los destinatarios y Producción de la reunión. Caso guía: Multimedia pide al pastor los versículos de la prédica.
 - Fuera de alcance: chat, hilos largos, derivación, adjuntos, correo y estados intermedios.
 - Con RLS y pruebas negativas: nadie fuera de esos tres grupos lee el pedido.
