@@ -17,6 +17,7 @@ import {
   type LiveSnapshot,
 } from "@/lib/live/model";
 import { freeTimeLabel, guestLabel, resourceHref } from "@/lib/agenda/model";
+import { sendClientEvent } from "@/lib/client-beacon";
 import { LiveMessageComposer } from "./live-message-composer";
 import { useWakeLock } from "./use-wake-lock";
 import {
@@ -188,6 +189,10 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             return;
           realtimeOk.current = payload.status === "ok";
           setRealtime(payload.status === "ok");
+          sendClientEvent(
+            payload.status === "ok" ? "realtime_recovered" : "realtime_fallback",
+            { area: "live" },
+          );
           if (payload.status === "ok") void refresh();
           else
             setMessage(
@@ -196,6 +201,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         })
         .subscribe((status) => {
           if (mounted.current && status !== "SUBSCRIBED") {
+            sendClientEvent("realtime_fallback", { area: "live" });
             realtimeOk.current = false;
             setRealtime(false);
           }

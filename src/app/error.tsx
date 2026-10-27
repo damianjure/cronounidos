@@ -1,5 +1,6 @@
 "use client";
 import { useEffect } from "react";
+import { sendClientEvent } from "@/lib/client-beacon";
 import { Button } from "@/components/ui/button";
 export default function ErrorPage({
   error,
@@ -10,6 +11,10 @@ export default function ErrorPage({
 }) {
   useEffect(() => {
     console.error("Error de aplicación", error.digest ?? "sin digest");
+    sendClientEvent("client_error", {
+      name: error.name,
+      digest: error.digest,
+    });
   }, [error]);
   return (
     <section className="panel empty">
