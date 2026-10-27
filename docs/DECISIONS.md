@@ -209,3 +209,7 @@ Alta unificada, selector múltiple, invitación recuperable y resto de mejoras v
 ## Campos obligatorios — 26/10/2026
 
 El propietario eligió marcar los dos casos: asterisco rojo (`var(--danger)`) en la etiqueta de cada campo obligatorio y «(opcional)» en los opcionales, con la leyenda «Los campos marcados con * son obligatorios.» al principio de cada formulario que tenga uno. El asterisco es `aria-hidden`: el lector de pantalla anuncia «obligatorio» por el atributo `required` del control. Una casilla de confirmación obligatoria lleva el asterisco pero no exige la leyenda; un grupo de opciones lo lleva en su `legend`. Usar `RequiredLabel`, `RequiredMark` y `RequiredLegend` de `src/components/ui/required.tsx`; `tests/e2e/required-fields.ts` lo comprueba.
+
+## Decisión 1 del plan 26/10/2026 — iniciar el vivo no invalida el editor
+- **Decidido por el propietario el 26/10/2026:** `transition_live('start')` ya no incrementa `meetings.version`. Un editor abierto antes del inicio puede seguir guardando su borrador, como ya decía Sprint 4; publicar o cancelar una reunión iniciada sigue bloqueado por `private.guard_started_meeting`.
+- Implementado en la migración nueva `20261028090100_live_start_keeps_editor_version.sql` (la migración de Sprint 4 no se editó). Reemplaza la intención del comentario «Invalidate editors opened before the live freeze» de `sprint4_live_operations.sql:78-79`. El cierre del vivo conserva su incremento.
