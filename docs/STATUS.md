@@ -1,5 +1,25 @@
 # Estado actual — Crono US
 
+## Roadmap del piloto — 27/10/2026, documentación
+
+[ROADMAP-PILOTO-2026-10-27.md](ROADMAP-PILOTO-2026-10-27.md) convierte lo diseñado y decidido hoy en 14 unidades para construir (U1 áreas como rol por persona … U14 ingreso), con dependencias, tamaño y riesgo, entre el paso 2b y el piloto físico del plan del 26/10. Sin código.
+
+## Menú por rol — 27/10/2026, wireframe
+
+Canvas nuevo [«Menú por rol»](https://claude.ai/artifact/CFtzYLUrH79bhioYN3nnij) con el mapa del menú principal en celular para Producción, responsable de área, colaborador, pastor y Admin: barra de abajo, lo que va en «Más» y lo que no le aparece. Avisos en la campana para todos. Producción ve Personas en solo lectura (en DECISIONS). Inicio, Mi área, Pedidos, Equipo y Reunión del responsable de Sonido en alta fidelidad; Inicio, Reuniones, Pedidos y Personas (solo lectura) de Producción en alta fidelidad. Propuesta para iterar: hoy el menú es igual para todos (`src/components/shell.tsx`). Decididos en DECISIONS participantes del programa y grupos con referente opcional, dibujados en el editor de Producción (bloque y agregar) e Inicio del participante con cuenta y del referente del coro, cómo Multimedia recibe la canción y la letra, y un programa nuevo completo de ejemplo (Dom 8/11) agregar bloque predefinido y Bautismo con partes, también en el vivo de Producción y de Multimedia; vista pública del Dom 8/11; Inicio y Mi área de la colaboradora de Música; repertorio con «Compartir» del responsable de Música; Personas y aprobación de ficha de Admin; Avisos y Más comunes a todos; Matriz por personas y Calendario de Producción; Inicio y Mi material del pastor. Sin código.
+
+## Ingreso y modo escenario en el celular — 27/10/2026, wireframe
+
+Seis pantallas nuevas en el wireframe «Domingo por área» (ahora 25). Ingreso: entrar con correo o Google (solo si está habilitado), cuenta pendiente de aprobación con acceso a la agenda pública, y primera entrada con el resumen de áreas y la próxima asignación para confirmar. Modo escenario en el celular: selector Lista/Escenario en el vivo de cada área, con Ahora, el cronómetro grande, el mensaje de Producción, la indicación de su área y Sigue; colaboradores ven «Lo tuyo»; también en horizontal. Sin pantalla de escenario para TV. Sin decisiones nuevas en DECISIONS; sin código.
+
+## Roles y vistas del piloto — 27/10/2026, wireframe cerrado
+
+Wireframe «Domingo por área» cerrado con 20 pantallas (antes del domingo, en vivo y personas). [Resumen para el equipo](RESUMEN-ROLES-Y-VISTAS-2026-10-27.md) con las decisiones del día, qué existe y qué hay que construir. Sin código; los commits de docs del 27/10 están en `codex/presentacion-proxima-fase`, sin push.
+
+## Modelo simplificado de acceso y wireframe por área — 27/10/2026, documentación
+
+Confirmados con el propietario: tres preguntas por persona (nivel, rol por área, pases temporales), visibilidad en cuatro capas (Pública, Reunión, Mi área, Privada), pastor como Consulta + pedidos, repertorio con letras en la capa Reunión y botón único "Compartir repertorio" antes del programa general. Registrado en [DECISIONS](DECISIONS.md) y la [matriz](MATRIZ-MODULOS-Y-PERMISOS-2026-10-26.md). Wireframe de media densidad de un domingo ficticio por área (Sonido, Stream, Multimedia, colaborador) publicado como artifact para iterar. Versículos de la prédica quedan del pastor y se piden con un pedido; los pedidos mínimos se descongelan como paso 2b del plan, antes del piloto. Sin código, SQL ni cambios de permisos; los pases temporales siguen congelados.
+
 ## Plan de próximos pasos — 26/10/2026, propuesta
 
 [PLAN-PROXIMOS-PASOS-2026-10-26.md](PLAN-PROXIMOS-PASOS-2026-10-26.md) consolida tres revisiones de solo lectura (dos agentes, cinco subagentes y un debate de tres con benchmark de mercado): higiene y observabilidad, arreglos del domingo (bump de versión al iniciar, `/inicio` por tarjeta, Broadcast), uso sin conexión de "lo mío", piloto con voluntarios reales, V2-3 con resumen de cambios, menos fricción (motivo al rechazar, tomar/ceder control, compartir por WhatsApp) y Música mínima. Congelados: iteraciones C##, conductor por tramos, permisos por encuentro, publicación en cinco áreas, correo por publicación, Escenario módulo y cues. Cinco decisiones del propietario pendientes. Sin código asociado.
