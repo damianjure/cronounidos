@@ -36,6 +36,8 @@ const config: NextConfig = {
   // Keep /crono/ inside the PWA scope; Next's default would strip its slash.
   skipTrailingSlashRedirect: Boolean(basePath),
   poweredByHeader: false,
+  // Keep `next dev` from rewriting AGENTS.md with its own agent block.
+  agentRules: false,
   distDir: process.env.NEXT_BUILD_DIR || ".next",
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
   async redirects() {
