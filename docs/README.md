@@ -3,6 +3,7 @@
 Empezá por [STATUS.md](STATUS.md): es el estado vigente y se actualiza con cada cambio. El resto se agrupa por tema. Los documentos con fecha en el nombre son registros de una pasada concreta, no se reescriben.
 
 ## Producto y decisiones
+- [Plan de próximos pasos](PLAN-PROXIMOS-PASOS-2026-10-26.md): síntesis de tres revisiones (dos agentes, cinco subagentes y un debate con benchmark de mercado); veredicto, decisiones pendientes, orden de trabajo, lo congelado y guion del piloto. Propuesta sin código.
 - [Matriz consolidada de módulos y permisos](MATRIZ-MODULOS-Y-PERMISOS-2026-10-26.md): lectura corta de C01–C62, publicaciones/colaboradores con alcance/audiencia/vigencia, perfiles y pendientes; acuerdos de producto, no funciones implementadas.
 - [Escenario y backline — ficha de alcance](ESCENARIO-MODULO-ALCANCE-2026-10-26.md): área activable por producción/responsable autorizado, publicación antes/durante vivo y avisos Crono/email; diseño técnico pendiente.
 - [Multimedia y visuales — ficha de alcance](MULTIMEDIA-MODULO-ALCANCE-2026-10-26.md): módulo propio, publicación antes/durante vivo por responsable/colaboradores y avisos Crono/email; diseño técnico pendiente.

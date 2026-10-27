@@ -1,5 +1,9 @@
 # Estado actual — Crono US
 
+## Plan de próximos pasos — 26/10/2026, propuesta
+
+[PLAN-PROXIMOS-PASOS-2026-10-26.md](PLAN-PROXIMOS-PASOS-2026-10-26.md) consolida tres revisiones de solo lectura (dos agentes, cinco subagentes y un debate de tres con benchmark de mercado): higiene y observabilidad, arreglos del domingo (bump de versión al iniciar, `/inicio` por tarjeta, Broadcast), uso sin conexión de "lo mío", piloto con voluntarios reales, V2-3 con resumen de cambios, menos fricción (motivo al rechazar, tomar/ceder control, compartir por WhatsApp) y Música mínima. Congelados: iteraciones C##, conductor por tramos, permisos por encuentro, publicación en cinco áreas, correo por publicación, Escenario módulo y cues. Cinco decisiones del propietario pendientes. Sin código asociado.
+
 ## Módulos, perfiles y control del vivo — 26/10/2026, investigación y definición
 
 **Iteración 22 — Categorías compartidas y revisión:** C61–C62 confirman indicaciones operativas publicadas, responsables y estado de preparación compartidos entre áreas del encuentro autorizado; archivos, materiales del mensaje, notas privadas y solicitudes específicas excluidos. Revisor puede comentar/pedir correcciones sin editar ni aprobar publicación. Clasificación técnica e historial/visibilidad de comentarios pendientes. Propuesta/matriz/DECISIONS/índice actualizados; solo documentación.
