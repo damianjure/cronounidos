@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { loadAgenda } from "@/lib/agenda/server";
-import { AgendaView } from "@/components/agenda/agenda-view";
+import { ScopedAgenda } from "@/components/agenda/scoped-agenda";
 import { ShareWhatsApp } from "@/components/agenda/share-whatsapp";
 import { PrintButton, PrintSheet } from "@/components/agenda/print-sheet";
 export default async function Consultation({
@@ -72,9 +72,10 @@ export default async function Consultation({
       )}
       <section className="panel">
         <h2>Cronograma</h2>
-        <AgendaView
+        <ScopedAgenda
           blocks={agenda.blocks}
           editHref={agenda.canEdit ? `/cronograma/${id}` : undefined}
+          personalized={!!agenda.viewer}
         />
       </section>
     </>

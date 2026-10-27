@@ -36,7 +36,12 @@ export type AgendaBlock = {
   guests?: AgendaGuest[];
   teams: { id: string; name: string; people: AgendaPerson[] }[];
   sections: { title: string; items: AgendaSection[] }[];
+  // Only set when the viewer is linked to a person (consultation view).
+  relevance?: AgendaRelevance;
 };
+export type AgendaRelevance = "mine" | "team" | null;
+export type AgendaScope = "all" | "mine" | "team";
+export type AgendaViewer = { personId: string | null; teamIds: string[] };
 export type Agenda = {
   meetingId: string;
   title: string;
@@ -46,7 +51,49 @@ export type Agenda = {
   hasDraft: boolean;
   canEdit: boolean;
   blocks: AgendaBlock[];
+  // Null when the account has no linked person: there is nothing to prioritize.
+  viewer?: AgendaViewer | null;
 };
+// What the viewer has to do with one activity. «Mío» wins over «Mi equipo».
+// Rejected and replaced assignments are not current work of their own.
+export function agendaRelevance(
+  block: {
+    links: {
+      personId: string;
+      teamId: string | null;
+      status: string;
+      replaced: boolean;
+    }[];
+    blockTeamId: string | null;
+    subPeopleIds: string[];
+  },
+  viewer: AgendaViewer,
+): AgendaRelevance {
+  const current = block.links.filter(
+    (l) => !l.replaced && l.status !== "unavailable",
+  );
+  if (
+    viewer.personId &&
+    (current.some((l) => l.personId === viewer.personId) ||
+      block.subPeopleIds.includes(viewer.personId))
+  )
+    return "mine";
+  const mine = new Set(viewer.teamIds);
+  const teams = [block.blockTeamId, ...current.map((l) => l.teamId)];
+  return teams.some((id) => id && mine.has(id)) ? "team" : null;
+}
+// Filter without reordering, and say how many activities were hidden so the
+// list never pretends to be a continuous timeline.
+export function scopeAgenda(blocks: AgendaBlock[], scope: AgendaScope) {
+  const visible =
+    scope === "all"
+      ? blocks
+      : blocks.filter(
+          (b) =>
+            b.relevance === "mine" || (scope === "team" && b.relevance === "team"),
+        );
+  return { visible, hidden: blocks.length - visible.length };
+}
 export function consultationRevision(meeting: {
   published_revision_id: string | null;
   draft_revision_id: string | null;

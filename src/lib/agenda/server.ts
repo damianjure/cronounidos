@@ -9,6 +9,8 @@ import {
   type Agenda,
   type AgendaBlock,
   type AgendaPerson,
+  type AgendaViewer,
+  agendaRelevance,
 } from "./model";
 import { safeUrl } from "@/lib/editor/model";
 const person = z.object({
@@ -87,6 +89,8 @@ const blockRows = z.array(
       z.object({
         assignments: one(
           z.object({
+            status: z.string(),
+            replaced_by_id: z.string().nullable(),
             people: one(person),
             teams: one(team),
             roles: one(z.object({ name: z.string() })),
@@ -109,7 +113,7 @@ const blockRows = z.array(
 export async function loadAgenda(id: string): Promise<Agenda> {
   const a = await requireAccess();
   if (a.state !== "approved") notFound();
-  const [meeting, edit] = await Promise.all([
+  const [meeting, edit, own] = await Promise.all([
     a.client
       .from("meetings")
       .select("id,title,status,published_revision_id,draft_revision_id")
@@ -117,8 +121,13 @@ export async function loadAgenda(id: string): Promise<Agenda> {
       .eq("id", id)
       .maybeSingle(),
     a.client.rpc("can_edit_meetings", { p_org: a.orgId }),
+    a.client
+      .from("profiles")
+      .select("person_id")
+      .eq("user_id", a.user.id)
+      .maybeSingle(),
   ]);
-  if (meeting.error || edit.error)
+  if (meeting.error || edit.error || own.error)
     throw new Error("No se pudo consultar la reunión.");
   if (!meeting.data) notFound();
   const m = meeting.data;
@@ -143,7 +152,7 @@ export async function loadAgenda(id: string): Promise<Agenda> {
       block_announcements(sort_order,announcements(id,title,description)),
       block_messages(sort_order,messages(id,title)),
       resource_links(resources(id,title,url,storage_path)),
-      block_assignment_links(assignments(people(id,first_name,last_name),teams(id,name),roles(name))),
+      block_assignment_links(assignments(status,replaced_by_id,people(id,first_name,last_name),teams(id,name),roles(name))),
       block_subactivities(id,title,offset_seconds,duration_seconds,notes,people(id,first_name,last_name))
     `,
       )
@@ -156,6 +165,23 @@ export async function loadAgenda(id: string): Promise<Agenda> {
     throw new Error("No se pudo cargar el cronograma autorizado.");
   if (!revision.data) notFound();
   const r = revision.data;
+  // «Mío / Mi equipo» only exists for an account linked to a person. The user's
+  // own client reads only their own memberships (RLS), nothing about others.
+  const personId = (own.data?.person_id as string | null | undefined) ?? null;
+  let viewer: AgendaViewer | null = null;
+  if (personId) {
+    const memberships = await a.client
+      .from("team_memberships")
+      .select("team_id")
+      .eq("org_id", a.orgId)
+      .eq("person_id", personId);
+    if (memberships.error)
+      throw new Error("No se pudieron consultar tus equipos.");
+    viewer = {
+      personId,
+      teamIds: memberships.data.map((row) => row.team_id as string),
+    };
+  }
   const format = new Intl.DateTimeFormat("es-AR", {
     timeZone: r.timezone,
     hour: "2-digit",
@@ -188,7 +214,31 @@ export async function loadAgenda(id: string): Promise<Agenda> {
         assigned.flatMap((a) => (a.team ? [[a.team.id, a.team] as const] : [])),
       );
       if (b.teams) teams.set(b.teams.id, b.teams);
+      const relevance = viewer
+        ? agendaRelevance(
+            {
+              links: b.block_assignment_links.flatMap((l) =>
+                l.assignments?.people
+                  ? [
+                      {
+                        personId: l.assignments.people.id,
+                        teamId: l.assignments.teams?.id ?? null,
+                        status: l.assignments.status,
+                        replaced: l.assignments.replaced_by_id !== null,
+                      },
+                    ]
+                  : [],
+              ),
+              blockTeamId: b.teams?.id ?? null,
+              subPeopleIds: b.block_subactivities.flatMap((s) =>
+                s.people ? [s.people.id] : [],
+              ),
+            },
+            viewer,
+          )
+        : undefined;
       return {
+        relevance,
         id: b.client_key,
         name: b.name,
         start,
@@ -327,5 +377,6 @@ export async function loadAgenda(id: string): Promise<Agenda> {
       edit.data && !["finished", "cancelled"].includes(m.status),
     ),
     blocks: projected,
+    viewer,
   };
 }
