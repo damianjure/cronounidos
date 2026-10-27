@@ -66,7 +66,10 @@ it("reader gets consultation and no admin or creation affordance", async () => {
 });
 it("permission lookup failure is not a false lack-of-permission fallback", async () => {
   m.rpc.mockResolvedValue({ data: null, error: { message: "private db" } });
-  await expect(Dashboard()).rejects.toThrow("No se pudo cargar tu inicio");
+  const html = renderToStaticMarkup(await Dashboard());
+  expect(html).toContain("No pudimos verificar tus permisos");
+  expect(html).not.toContain("Preparar una reunión");
+  expect(html).not.toContain("Ver cronograma</a></button>");
 });
 
 it("upcoming authorized list opens consultation without exposing edit", async () => {
@@ -111,17 +114,42 @@ it("assignments list only the caller's own meetings, once each, with a link to r
   m.rpc.mockResolvedValue({ data: true, error: null });
   m.mine.mockResolvedValue({
     data: [
-      row("22222222-2222-4222-8222-222222222222", "Encuentro A", "2099-11-01T13:30:00Z", 1),
-      row("22222222-2222-4222-8222-222222222222", "Encuentro A", "2099-11-01T13:30:00Z", 2),
-      row("33333333-3333-4333-8333-333333333333", "Encuentro B", "2099-11-08T13:30:00Z"),
-      row("44444444-4444-4444-8444-444444444444", "Encuentro C", "2099-11-15T13:30:00Z"),
-      row("55555555-5555-4555-8555-555555555555", "Encuentro D", "2099-11-22T13:30:00Z"),
+      row(
+        "22222222-2222-4222-8222-222222222222",
+        "Encuentro A",
+        "2099-11-01T13:30:00Z",
+        1,
+      ),
+      row(
+        "22222222-2222-4222-8222-222222222222",
+        "Encuentro A",
+        "2099-11-01T13:30:00Z",
+        2,
+      ),
+      row(
+        "33333333-3333-4333-8333-333333333333",
+        "Encuentro B",
+        "2099-11-08T13:30:00Z",
+      ),
+      row(
+        "44444444-4444-4444-8444-444444444444",
+        "Encuentro C",
+        "2099-11-15T13:30:00Z",
+      ),
+      row(
+        "55555555-5555-4555-8555-555555555555",
+        "Encuentro D",
+        "2099-11-22T13:30:00Z",
+      ),
     ],
     error: null,
   });
   const html = renderToStaticMarkup(await Dashboard());
   // Never the meetings an administrator merely can confirm for others.
-  expect(m.rpc).not.toHaveBeenCalledWith("confirmation_meetings", expect.anything());
+  expect(m.rpc).not.toHaveBeenCalledWith(
+    "confirmation_meetings",
+    expect.anything(),
+  );
   expect(m.mine).toHaveBeenCalledWith("my_assignment_calendar", undefined);
   expect(html).toContain("Tus asignaciones");
   expect(html).toContain(
@@ -137,7 +165,13 @@ it("an administrator without own assignments sees none, even with meetings to ma
   m.rpc.mockImplementation(async (name: string) =>
     name === "confirmation_meetings"
       ? {
-          data: [{ id: "22222222-2222-4222-8222-222222222222", title: "Ajena", date: "2099-11-01" }],
+          data: [
+            {
+              id: "22222222-2222-4222-8222-222222222222",
+              title: "Ajena",
+              date: "2099-11-01",
+            },
+          ],
           error: null,
         }
       : { data: true, error: null },
@@ -155,7 +189,9 @@ it("without assignments to answer it says so", async () => {
 it("assignment lookup failure is not shown as an empty list", async () => {
   m.rpc.mockResolvedValue({ data: false, error: null });
   m.mine.mockResolvedValue({ data: null, error: { message: "db" } });
-  await expect(Dashboard()).rejects.toThrow("No se pudo cargar tu inicio");
+  const html = renderToStaticMarkup(await Dashboard());
+  expect(html).toContain("No pudimos cargar tus asignaciones");
+  expect(html).not.toContain("No tenés asignaciones");
 });
 it("administrators see first-use steps until the organization is set up", async () => {
   m.rpc.mockImplementation(async (name: string) =>
