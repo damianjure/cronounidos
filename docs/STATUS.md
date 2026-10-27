@@ -1,5 +1,9 @@
 # Estado actual — Crono US
 
+## Roles y vistas del piloto — 27/10/2026, wireframe cerrado
+
+Wireframe «Domingo por área» cerrado con 20 pantallas (antes del domingo, en vivo y personas). [Resumen para el equipo](RESUMEN-ROLES-Y-VISTAS-2026-10-27.md) con las decisiones del día, qué existe y qué hay que construir. Sin código; los commits de docs del 27/10 están en `codex/presentacion-proxima-fase`, sin push.
+
 ## Modelo simplificado de acceso y wireframe por área — 27/10/2026, documentación
 
 Confirmados con el propietario: tres preguntas por persona (nivel, rol por área, pases temporales), visibilidad en cuatro capas (Pública, Reunión, Mi área, Privada), pastor como Consulta + pedidos, repertorio con letras en la capa Reunión y botón único "Compartir repertorio" antes del programa general. Registrado en [DECISIONS](DECISIONS.md) y la [matriz](MATRIZ-MODULOS-Y-PERMISOS-2026-10-26.md). Wireframe de media densidad de un domingo ficticio por área (Sonido, Stream, Multimedia, colaborador) publicado como artifact para iterar. Versículos de la prédica quedan del pastor y se piden con un pedido; los pedidos mínimos se descongelan como paso 2b del plan, antes del piloto. Sin código, SQL ni cambios de permisos; los pases temporales siguen congelados.
