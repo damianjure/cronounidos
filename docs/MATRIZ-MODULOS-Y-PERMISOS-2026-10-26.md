@@ -67,7 +67,7 @@ C59 permite autorizar personas solo para revisar borradores de área: no pueden 
 
 ### Concesión de colaboradores: regla confirmada
 
-Administración, productores autorizados y responsables de área con facultad explícita pueden conceder/retirar colaboradores solo dentro de su área/alcance, para eventos o reuniones seleccionados. No se habilitan colaboraciones habituales/permanentes del área. Se aplica también a Música/Sonido y conserva el momento de publicación de cada módulo.
+Administración, productores autorizados y responsables de área con facultad explícita pueden conceder/retirar colaboradores solo dentro de su área/alcance, para eventos o reuniones seleccionados. ~~No se habilitan colaboraciones habituales/permanentes del área.~~ *Reemplazado el 27/10/2026 (C52 y C56): el colaborador queda en el área sin vencimiento hasta que el responsable lo quite.* Se aplica también a Música/Sonido y conserva el momento de publicación de cada módulo.
 
 La facultad de publicar no incluye conceder permisos; la de activar Escenario tampoco. C54–C56 precisan: área completa o partes/actividades seleccionadas; uso de audiencia configurada (cambiarla requiere permiso adicional); fecha máxima y fin anticipado por cierre del alcance autorizado o revocación. Se conservan permisos independientes. El cierre de una reunión intermedia no equivale al cierre del evento completo.
 

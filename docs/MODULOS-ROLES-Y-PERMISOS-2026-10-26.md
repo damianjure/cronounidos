@@ -61,11 +61,11 @@ Se conservan C01–C60 y se incorporan C61–C62: se comparten indicaciones oper
 | C49 | Escenario adopta avisos completos como Sonido/Stream: responsable elige convocados/equipo completo, publicación genera avisos automáticos Crono/email a destinatarios habilitados, no edición del borrador. |
 | C50 | Producción y responsable de Escenario con autorización para activarlo pueden activar/desactivar el área en un encuentro; hacerlo no concede permisos a otras personas. |
 | C51 | Administración, productores autorizados y responsables de área con facultad explícita pueden conceder/retirar colaboradores, limitados a su área y alcance. |
-| C52 | Las autorizaciones de colaboradores son solo por eventos o reuniones seleccionados; no se habilitan colaboradores habituales/permanentes de un área. |
+| C52 | Las autorizaciones de colaboradores son solo por eventos o reuniones seleccionados; no se habilitan colaboradores habituales/permanentes de un área. *Reemplazado el 27/10/2026: colaboradores permanentes del área hasta que el responsable los quite.* |
 | C53 | Colaboradores autorizados también editan/publican en Música y Sonido, conservando Música solo antes del vivo y Sonido antes/durante. |
 | C54 | Un colaborador puede recibir autorización para el área completa o solo actividades/partes seleccionadas dentro de los encuentros concedidos. |
 | C55 | Al publicar usa la audiencia configurada por el responsable; cambiarla requiere permiso adicional, no viene incluido en publicación. |
-| C56 | La colaboración tiene fecha máxima y fin anticipado por cierre del evento/reunión autorizado o revocación, sin quitar permisos independientes de la persona. |
+| C56 | La colaboración tiene fecha máxima y fin anticipado por cierre del evento/reunión autorizado o revocación, sin quitar permisos independientes de la persona. *Reemplazado el 27/10/2026: sin vencimiento.* |
 | C57 | El integrante consulta todo el programa general publicado —actividades y horarios— del encuentro al que tiene acceso; detalles, notas y materiales dependen de sus permisos. |
 | C58 | Producción consulta la información operativa publicada de todas las áreas de su encuentro; no recibe por defecto acceso a borradores, contactos globales, feedback administrativo o notas privadas ajenas. |
 | C59 | Puede haber personas autorizadas solo a revisar borradores de área, sin facultad de editarlos ni publicarlos. Esto no establece aprobación obligatoria. |
