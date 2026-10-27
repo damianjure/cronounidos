@@ -17,6 +17,7 @@
     "test:e2e": "playwright test",
     "test:e2e:subpath:local": "E2E_BASE_PATH=/crono node scripts/run-auth-e2e-local.mjs",
     "test:e2e:auth:local": "node scripts/run-auth-e2e-local.mjs",
+    "prepare": "git config core.hooksPath .githooks || true",
     "check": "npm run lint && npm run typecheck && npm test && npm run build"
   },
   "repository": {
@@ -39,7 +40,6 @@
     "@schedule-x/events-service": "4.9.1",
     "@schedule-x/react": "4.1.0",
     "@schedule-x/theme-default": "4.9.1",
-    "@serwist/next": "9.5.13",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.118.0",
     "class-variance-authority": "0.7.1",
@@ -71,7 +71,6 @@
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.2",
     "prettier": "3.9.10",
-    "serwist": "9.5.13",
     "tailwindcss": "4.3.3",
     "typescript": "6.0.3",
     "vitest": "5.0.5"
