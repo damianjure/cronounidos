@@ -15,13 +15,13 @@ Pasos 0, 1 y 2 completos; del paso 4, el resumen de cambios de los avisos; del p
 El Supabase compartido (`ivmhgizuofxdvvvzdxnl`) también lo usa Production.
 - Aplicadas el 27/10/2026: `live_broadcast`, `live_start_keeps_editor_version`, `notice_change_summary`.
 - **Aplicadas el 27/10/2026 después del deploy:** `20261028090200_live_control`, `20261028090300_decline_reason`, `20261028090500_live_control_name` y `20261028090600_confirmations_decline_reason` (detalle y huellas en STATUS). Rompen la interfaz de Production hasta que se publique este PR (sin motivo, «No disponible» falla; un segundo operador no puede avanzar). Aplicarlas **junto con el deploy**, no antes.
-- Reconciliar `supabase_migrations`: el MCP registró las migraciones con la fecha de aplicación, no con el número del archivo; antes de usar `supabase db push` hay que alinear los nombres y versiones.
+- [x] Reconciliar `supabase_migrations` (27/10/2026): versiones alineadas con los archivos `090000` a `090700`; se aplicó además `090700_agenda_relevance`, que faltaba. No se corrió `supabase db push`.
 - [x] Anotar en STATUS qué se aplicó y cómo se verificó (huellas de funciones).
 
 ## 3. Piloto físico (paso 3)
 Guion y criterios de éxito en la sección 7 del plan. Antes: aplicar las migraciones y tener Production con la versión nueva (o una preview contra una base que las tenga).
 - [ ] Medir la latencia con y sin Broadcast (p95 ≤ 1 s) y fijar el objetivo (decisión 4).
-- [ ] Decidir si el payload del Broadcast reemplaza el snapshot o sigue siendo solo un aviso de «hay algo nuevo».
+- Decidido: el Broadcast sigue como aviso hasta ver las mediciones; se reevalúa con los resultados del piloto (esta semana).
 - [ ] «Lo mío» en modo avión, en un Android de gama baja y en un iPhone con la PWA instalada.
 - [ ] Probar el control del vivo con dos operadores reales.
 - Los resultados se registran en STATUS.
@@ -29,7 +29,7 @@ Guion y criterios de éxito en la sección 7 del plan. Antes: aplicar las migrac
 ## 4. Lo que falta de los pasos 4 y 5
 - [x] Vista «Mío / Mi equipo» (V2-3) en la consulta del cronograma (sin migraciones). Queda «Necesita a mi equipo», que depende de V2-2. El resumen de cambios solo cubre asignaciones ancladas a una actividad, no puestos.
 - [x] Mostrar quién controla el vivo (migración `090500`, sin aplicar).
-- [x] Mostrar el motivo de rechazo en Confirmaciones junto a la respuesta (migración `090600`, sin aplicar). Decisión abierta: ¿conservar el motivo en el historial al volver a confirmar? Hoy se borra.
+- [x] Mostrar el motivo de rechazo en Confirmaciones junto a la respuesta (migración `090600`, sin aplicar). Decidido el 27/10/2026: el motivo se conserva en el historial al volver a confirmar. **Pendiente de implementar** (migración nueva).
 - [x] Revisar la duración de la sesión para no pedir contraseña un domingo. Ver [STATUS](STATUS.md#sesión-y-contraseña-un-domingo--27102026): la sesión remota no expira por inactividad; se corrigió que un fallo de red hacia Auth se tratara como sesión cerrada.
 
 ## 5. Avisos de la copia sin conexión (no bloqueantes)
@@ -40,13 +40,13 @@ Guion y criterios de éxito en la sección 7 del plan. Antes: aplicar las migrac
 
 ## 6. Higiene
 - [x] `feedback.spec.ts` pasa en la CI (la suite autenticada de `496207b`).
-- [ ] Cobertura de ramas en 80 % con umbral 75: subirlo cuando haya margen.
-- [ ] Decidir si se activa Dependabot (no se configuró para no abrir PRs sin pedirlo).
-- [ ] `next dev` reescribe un bloque de `AGENTS.md`; se descarta en cada commit (ver [CONTRIBUTING.md](../CONTRIBUTING.md)).
-- [ ] La rama incluye 5 commits de docs que vienen de `codex/presentacion-proxima-fase`.
+- [x] Umbral de ramas subido a 80 % (medido 80,69 %).
+- [x] Dependabot activado: npm, semanal, máximo 3 PRs.
+- [x] `agentRules: false` en `next.config.ts`: `next dev` ya no reescribe `AGENTS.md`.
+- [x] Los 5 commits de docs de `codex/presentacion-proxima-fase` ya están en `main` con el PR #7.
 
 ## 7. Después del piloto
-Paso 6 (Música mínima) y paso 7 (V2-2 dependencias de equipos). Decisión 2 (correo apagado, luego resumen diario) y decisión 5 (Escenario por notas de bloque) siguen abiertas.
+Paso 6 (Música mínima) y paso 7 (V2-2 dependencias de equipos). Decisiones cerradas el 27/10/2026: correo apagado (sin resumen diario por ahora) y Escenario por notas de bloque.
 
 ## Sigue congelado
 Iteraciones C##, conductor por tramos, `scoped_grants`/`area_grants`, publicación separada en cinco áreas, correo por publicación, Escenario como módulo, revisores y colaboradores con vencimiento (C51–C62), cues V2-5, solicitudes del pastor, autoprogramación, servidor local tipo Stagetimer y enlace de invitado sin cuenta.

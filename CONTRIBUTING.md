@@ -32,4 +32,4 @@ npm run check   # lint + tipos + tests + build
 - Los cambios de permisos, RLS, sesión o datos guardados en el dispositivo piden verificación independiente.
 
 ## Ruido conocido
-`next dev` reescribe un bloque en `AGENTS.md`. No se commitea: `git checkout -- AGENTS.md`.
+`next dev` ya no reescribe `AGENTS.md` (`agentRules: false` en `next.config.ts`). Si aparece modificado, no se commitea: `git checkout -- AGENTS.md`.

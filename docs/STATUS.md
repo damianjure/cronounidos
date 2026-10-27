@@ -6,7 +6,17 @@
 
 Lo que queda por hacer, en orden: [PENDIENTES-2026-10-27.md](PENDIENTES-2026-10-27.md).
 
-## Vista «Mío / Mi equipo» — 27/10/2026, rama `feat/mio-mi-equipo` ([PR #9](https://github.com/damianjure/cronounidos/pull/9))
+## Cierre de pendientes — 27/10/2026, rama `chore/coverage-threshold`
+
+- **Mergeados a `main`:** [PR #9](https://github.com/damianjure/cronounidos/pull/9) (Mío / Mi equipo) y [PR #10](https://github.com/damianjure/cronounidos/pull/10) (un fallo de red ya no se trata como sesión cerrada). Ambos con `foundation`, `authenticated-local` y Vercel en verde.
+- **Supabase compartido (`ivmhgizuofxdvvvzdxnl`, también Production):** se aplicó `20261028090700_agenda_relevance` (`get_agenda_relevance`), que faltaba y que la vista «Mío / Mi equipo» necesita. Además se alinearon las versiones de `supabase_migrations` con los nombres de los archivos para las ocho migraciones `20261028090000` a `20261028090700` (solo la tabla de registro, sin tocar el esquema). Verificado releyendo la tabla; **no se corrió `supabase db push`** ni se probó la función con un usuario real.
+- **Cobertura:** umbral de ramas de 75 % a 80 % (`vitest.config.ts`). Medido en `main`: ramas 80,69 %, líneas 84,9 %, 679 tests; el margen es menor a un punto.
+- **Dependabot** activado (`.github/dependabot.yml`): npm, semanal, máximo 3 PRs abiertos, menores y parches agrupados. No se probó hasta que la rama esté en `main`.
+- **`AGENTS.md`:** `agentRules: false` en `next.config.ts` para que `next dev` deje de reescribirlo. Tipado en verde y `next dev` unos 25 s sin modificar el archivo; no se probó el caso sin la opción.
+- **Decisiones cerradas** (detalle en [DECISIONS.md](DECISIONS.md)): el motivo de rechazo se conservará en el historial (pendiente de implementar), el Broadcast sigue como aviso hasta medir en el piloto, correos apagados, Escenario por notas de bloque.
+- **Pendiente:** piloto físico de esta semana y el motivo de rechazo en el historial. Lista completa en [PENDIENTES-2026-10-27.md](PENDIENTES-2026-10-27.md).
+
+## Vista «Mío / Mi equipo» — 27/10/2026, rama `feat/mio-mi-equipo` ([PR #9](https://github.com/damianjure/cronounidos/pull/9), mergeado)
 
 - En la consulta del cronograma (`/cronograma/[id]/ver`), cuando la cuenta está vinculada a una persona, aparece el selector **Todo / Mío / Mi equipo** con la cantidad de actividades de cada uno. Por defecto, Todo; la elección es local a la pantalla y no va en la URL.
 - **Mío:** asignación vigente propia (no rechazada ni reemplazada) o actividad paralela a mi nombre. **Mi equipo:** actividad de un equipo al que pertenezco (por el equipo del bloque o de una asignación vigente), además de lo mío. Si coinciden, gana «Mío». Cada fila lleva la etiqueta escrita («Mío» / «Mi equipo»), no solo color.
