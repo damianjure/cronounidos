@@ -16,7 +16,7 @@ update private.assignment_decline_reasons r set at=e.at
 create or replace function public.respond_assignments(
   p_meeting uuid,p_person uuid,p_status public.confirmation_status,p_expected jsonb,p_reason text default null
 ) returns integer language plpgsql security definer set search_path='' as $$
-declare m public.meetings; a public.assignments; item jsonb; changed integer=0; reason text=nullif(btrim(p_reason),''); prev public.confirmation_status; edited_reason text=nullif(btrim(p_reason),'');
+declare m public.meetings; a public.assignments; item jsonb; changed integer=0; reason text=nullif(btrim(p_reason),''); prev public.confirmation_status; edited_reason text=nullif(btrim(p_reason),''); edited boolean;
 begin
   select * into m from public.meetings where id=p_meeting for update;
   if m.id is null or not private.is_member(m.org_id) then raise exception 'Forbidden'; end if;
@@ -53,11 +53,16 @@ begin
     -- status change only corrects the current reason.
     if p_status='unavailable' then
       select status into prev from public.assignments where id=(item->>'id')::uuid;
+      edited=false;
       if prev='unavailable' then
         update private.assignment_decline_reasons set reason=edited_reason
           where id=(select d.id from private.assignment_decline_reasons d
             where d.assignment_id=(item->>'id')::uuid order by d.at desc,d.id desc limit 1);
-      else
+        edited=found;
+      end if;
+      -- Also covers an assignment that was already unavailable but never had a
+      -- reason row (declined before the reason was required): the reason is kept.
+      if not edited then
         insert into private.assignment_decline_reasons(assignment_id,reason,at)
           values((item->>'id')::uuid,reason,now());
       end if;

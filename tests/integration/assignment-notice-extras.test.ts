@@ -227,6 +227,16 @@ it("each decline keeps its own reason in the history, and only the latest shows 
       .slice(-2),
   ).toEqual(["Primer motivo", "Motivo corregido"]);
 });
+it("answering unavailable again on an assignment with no reason row still stores the reason", async () => {
+  await as(4, `select public.confirm_assignment('${asg2}','unavailable','Motivo inicial')`);
+  // Simulates an assignment declined before reasons were required.
+  await db.exec(`delete from private.assignment_decline_reasons where assignment_id='${asg2}'`);
+  await as(4, `select public.confirm_assignment('${asg2}','unavailable','Motivo nuevo')`);
+  const stored = await db.query<{ reason: string }>(
+    `select reason from private.assignment_decline_reasons where assignment_id='${asg2}'`,
+  );
+  expect(stored.rows.map((r) => r.reason)).toEqual(["Motivo nuevo"]);
+});
 describe("get_agenda_relevance", () => {
   const m = id(600);
   const rev = id(610);
