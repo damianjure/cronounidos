@@ -1,5 +1,9 @@
 # Estado actual — Crono US
 
+## Menú por rol — 27/10/2026, wireframe
+
+Canvas nuevo [«Menú por rol»](https://claude.ai/artifact/CFtzYLUrH79bhioYN3nnij) con el mapa del menú principal en celular para Producción, responsable de área, colaborador, pastor y Admin: barra de abajo, lo que va en «Más» y lo que no le aparece. Avisos en la campana para todos. Propuesta para iterar: hoy el menú es igual para todos (`src/components/shell.tsx`). Sin decisiones nuevas en DECISIONS; sin código.
+
 ## Ingreso y modo escenario en el celular — 27/10/2026, wireframe
 
 Seis pantallas nuevas en el wireframe «Domingo por área» (ahora 25). Ingreso: entrar con correo o Google (solo si está habilitado), cuenta pendiente de aprobación con acceso a la agenda pública, y primera entrada con el resumen de áreas y la próxima asignación para confirmar. Modo escenario en el celular: selector Lista/Escenario en el vivo de cada área, con Ahora, el cronómetro grande, el mensaje de Producción, la indicación de su área y Sigue; colaboradores ven «Lo tuyo»; también en horizontal. Sin pantalla de escenario para TV. Sin decisiones nuevas en DECISIONS; sin código.
