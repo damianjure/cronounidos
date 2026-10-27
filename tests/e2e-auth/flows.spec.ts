@@ -388,7 +388,10 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   const stale = await page.context().newPage();
   await stale.goto(url);
   const first = group.locator("li").filter({ has: page.getByRole("heading", { name: "Primer rol ficticio" }) });
-  await first.getByRole("button", { name: "No disponible", exact: true }).click();
+  // Declining needs a reason: an empty form is rejected by the browser, so the response is never sent without one.
+  await first.locator("summary", { hasText: /^No disponible$/ }).click();
+  await first.getByLabel(/^Motivo/).fill("Viaje por trabajo");
+  await first.getByRole("button", { name: "Confirmar que no estoy disponible", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Respuestas guardadas");
   await expect(first.locator(":scope > p > strong")).toHaveText("No disponible");
   await expect(group.locator("li").filter({ has: page.getByRole("heading", { name: "Segundo rol ficticio" }) }).locator(":scope > p > strong")).toHaveText("Confirmado");
@@ -397,8 +400,9 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   await page.reload();
   await expect(first.locator(":scope > p > strong")).toHaveText("No disponible");
   await expect(group.locator("li").filter({ has: page.getByRole("heading", { name: "Segundo rol ficticio" }) }).locator(":scope > p > strong")).toHaveText("Confirmado");
-  await first.locator("summary").click();
-  await expect(first.locator("details")).toContainText("antes: Confirmado");
+  const history = first.locator("details", { hasText: "Historial de respuestas" });
+  await history.locator("summary").click();
+  await expect(history).toContainText("antes: Confirmado");
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await stale.close();

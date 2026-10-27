@@ -182,12 +182,12 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
 
   // The person answers from the notice; planning hears about it.
   await page.goto("/avisos");
-  await page
-    .getByRole("listitem", {
-      name: `Sin leer: Te asignaron como Rol disp ${suffix}`,
-    })
-    .getByRole("button", { name: "No puedo", exact: true })
-    .click();
+  const assigned = page.getByRole("listitem", {
+    name: `Sin leer: Te asignaron como Rol disp ${suffix}`,
+  });
+  // "No puedo" requires a reason from the person.
+  await assigned.getByLabel(/^Motivo si no podés/).fill("Viaje por trabajo");
+  await assigned.getByRole("button", { name: "No puedo", exact: true }).click();
   await expect(page.locator("p.notice[role=status]")).toContainText(
     "Respondiste que no estás disponible",
   );
