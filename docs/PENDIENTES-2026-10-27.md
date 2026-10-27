@@ -27,7 +27,7 @@ Guion y criterios de éxito en la sección 7 del plan. Antes: aplicar las migrac
 - Los resultados se registran en STATUS.
 
 ## 4. Lo que falta de los pasos 4 y 5
-- [ ] Vista «Mío / Mi equipo» (V2-3). El resumen de cambios solo cubre asignaciones ancladas a una actividad, no puestos.
+- [x] Vista «Mío / Mi equipo» (V2-3) en la consulta del cronograma (sin migraciones). Queda «Necesita a mi equipo», que depende de V2-2. El resumen de cambios solo cubre asignaciones ancladas a una actividad, no puestos.
 - [x] Mostrar quién controla el vivo (migración `090500`, sin aplicar).
 - [x] Mostrar el motivo de rechazo en Confirmaciones junto a la respuesta (migración `090600`, sin aplicar). Decisión abierta: ¿conservar el motivo en el historial al volver a confirmar? Hoy se borra.
 - [ ] Revisar la duración de la sesión para no pedir contraseña un domingo.

@@ -36,7 +36,12 @@ export type AgendaBlock = {
   guests?: AgendaGuest[];
   teams: { id: string; name: string; people: AgendaPerson[] }[];
   sections: { title: string; items: AgendaSection[] }[];
+  // Only set when the viewer is linked to a person (consultation view).
+  relevance?: AgendaRelevance;
 };
+export type AgendaRelevance = "mine" | "team" | null;
+export type AgendaScope = "all" | "mine" | "team";
+export type AgendaViewer = { personId: string | null; teamIds: string[] };
 export type Agenda = {
   meetingId: string;
   title: string;
@@ -46,7 +51,33 @@ export type Agenda = {
   hasDraft: boolean;
   canEdit: boolean;
   blocks: AgendaBlock[];
+  // Null when the account has no linked person: there is nothing to prioritize.
+  viewer?: AgendaViewer | null;
 };
+// What the viewer has to do with one activity, from the facts the database
+// computes for the caller (get_agenda_relevance). «Mío» wins over «Mi equipo».
+export type AgendaFacts = { mine: boolean; teamIds: string[] };
+export function agendaRelevance(
+  facts: AgendaFacts | undefined,
+  viewer: AgendaViewer,
+): AgendaRelevance {
+  if (!facts) return null;
+  if (facts.mine) return "mine";
+  const mine = new Set(viewer.teamIds);
+  return facts.teamIds.some((id) => mine.has(id)) ? "team" : null;
+}
+// Filter without reordering, and say how many activities were hidden so the
+// list never pretends to be a continuous timeline.
+export function scopeAgenda(blocks: AgendaBlock[], scope: AgendaScope) {
+  const visible =
+    scope === "all"
+      ? blocks
+      : blocks.filter(
+          (b) =>
+            b.relevance === "mine" || (scope === "team" && b.relevance === "team"),
+        );
+  return { visible, hidden: blocks.length - visible.length };
+}
 export function consultationRevision(meeting: {
   published_revision_id: string | null;
   draft_revision_id: string | null;

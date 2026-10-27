@@ -48,6 +48,11 @@ export function AgendaView({
               <time>{b.start}</time>
               <span>
                 <strong>{b.free ? freeTimeLabel(b.name) : b.name}</strong>
+                {b.relevance && (
+                  <span className="pill agenda-tag">
+                    {b.relevance === "mine" ? "Mío" : "Mi equipo"}
+                  </span>
+                )}
                 <small>
                   {b.free && b.end ? `${b.start}–${b.end} · ` : ""}
                   {b.durationSeconds / 60} min

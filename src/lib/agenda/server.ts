@@ -9,6 +9,9 @@ import {
   type Agenda,
   type AgendaBlock,
   type AgendaPerson,
+  type AgendaFacts,
+  type AgendaViewer,
+  agendaRelevance,
 } from "./model";
 import { safeUrl } from "@/lib/editor/model";
 const person = z.object({
@@ -106,10 +109,17 @@ const blockRows = z.array(
     ),
   }),
 );
+const agendaFactRows = z.array(
+  z.object({
+    blockKey: z.string(),
+    mine: z.boolean(),
+    teamIds: z.array(z.string()),
+  }),
+);
 export async function loadAgenda(id: string): Promise<Agenda> {
   const a = await requireAccess();
   if (a.state !== "approved") notFound();
-  const [meeting, edit] = await Promise.all([
+  const [meeting, edit, own] = await Promise.all([
     a.client
       .from("meetings")
       .select("id,title,status,published_revision_id,draft_revision_id")
@@ -117,8 +127,13 @@ export async function loadAgenda(id: string): Promise<Agenda> {
       .eq("id", id)
       .maybeSingle(),
     a.client.rpc("can_edit_meetings", { p_org: a.orgId }),
+    a.client
+      .from("profiles")
+      .select("person_id")
+      .eq("user_id", a.user.id)
+      .maybeSingle(),
   ]);
-  if (meeting.error || edit.error)
+  if (meeting.error || edit.error || own.error)
     throw new Error("No se pudo consultar la reunión.");
   if (!meeting.data) notFound();
   const m = meeting.data;
@@ -156,6 +171,35 @@ export async function loadAgenda(id: string): Promise<Agenda> {
     throw new Error("No se pudo cargar el cronograma autorizado.");
   if (!revision.data) notFound();
   const r = revision.data;
+  // «Mío / Mi equipo» only exists for an account linked to a person. The user's
+  // own client reads only their own memberships (RLS), nothing about others.
+  const personId = (own.data?.person_id as string | null | undefined) ?? null;
+  let viewer: AgendaViewer | null = null;
+  if (personId) {
+    const memberships = await a.client
+      .from("team_memberships")
+      .select("team_id")
+      .eq("org_id", a.orgId)
+      .eq("person_id", personId);
+    if (memberships.error)
+      throw new Error("No se pudieron consultar tus equipos.");
+    viewer = {
+      personId,
+      teamIds: memberships.data.map((row) => row.team_id as string),
+    };
+  }
+  // Facts about the caller only; a plain member cannot read the assignment
+  // links this would otherwise need.
+  const facts = new Map<string, AgendaFacts>();
+  if (viewer) {
+    const relevance = await a.client.rpc("get_agenda_relevance", {
+      p_meeting: id,
+    });
+    if (relevance.error)
+      throw new Error("No se pudo calcular qué actividades son tuyas.");
+    for (const row of agendaFactRows.parse(relevance.data))
+      facts.set(row.blockKey, { mine: row.mine, teamIds: row.teamIds });
+  }
   const format = new Intl.DateTimeFormat("es-AR", {
     timeZone: r.timezone,
     hour: "2-digit",
@@ -188,7 +232,11 @@ export async function loadAgenda(id: string): Promise<Agenda> {
         assigned.flatMap((a) => (a.team ? [[a.team.id, a.team] as const] : [])),
       );
       if (b.teams) teams.set(b.teams.id, b.teams);
+      const relevance = viewer
+        ? agendaRelevance(facts.get(b.client_key), viewer)
+        : undefined;
       return {
+        relevance,
         id: b.client_key,
         name: b.name,
         start,
@@ -327,5 +375,6 @@ export async function loadAgenda(id: string): Promise<Agenda> {
       edit.data && !["finished", "cancelled"].includes(m.status),
     ),
     blocks: projected,
+    viewer,
   };
 }

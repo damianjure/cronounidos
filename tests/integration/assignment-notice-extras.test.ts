@@ -1,4 +1,4 @@
-import { beforeAll, afterAll, expect, it } from "vitest";
+import { beforeAll, afterAll, describe, expect, it } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
 let db: PGlite;
@@ -191,5 +191,55 @@ it("the confirmations list carries the current decline reason for the person, an
   expect(await read(4)).toMatchObject({
     status: "confirmed",
     declineReason: null,
+  });
+});
+describe("get_agenda_relevance", () => {
+  const m = id(600);
+  const rev = id(610);
+  const key = (n: number) => id(620 + n);
+  const blockId = (n: number) => id(630 + n);
+  type Fact = { blockKey: string; mine: boolean; teamIds: string[] };
+  const facts = async (user: number | null) =>
+    (
+      (await as(user, `select public.get_agenda_relevance('${m}') as r`))
+        .rows[0] as { r: Fact[] }
+    ).r;
+  beforeAll(async () => {
+    await db.exec(`${meeting(m, rev, 20)}
+set session_replication_role=replica;
+${[1, 2, 3, 4, 5]
+  .map(
+    (n) =>
+      `insert into public.meeting_blocks(id,org_id,revision_id,sort_order,name,duration_seconds,client_key,team_id) values('${blockId(n)}','${org}','${rev}',${n},'B${n}',60,'${key(n)}',${n === 2 ? `'${team}'` : n === 3 ? `'${id(201)}'` : "null"});`,
+  )
+  .join("\n")}
+insert into public.assignments(id,org_id,meeting_id,block_id,person_id,team_id,status,replaced_by_id) values
+ ('${id(640)}','${org}','${m}','${blockId(1)}','${ana}','${team}','pending',null),
+ ('${id(641)}','${org}','${m}','${blockId(4)}','${ana}','${team}','unavailable',null),
+ ('${id(643)}','${org}','${m}','${blockId(5)}','${ana}','${team}','pending',null);
+insert into public.assignments(id,org_id,meeting_id,block_id,person_id,team_id,status) values('${id(642)}','${org}','${m}','${blockId(5)}','${ana}','${team}','pending');
+update public.assignments set replaced_by_id='${id(642)}' where id='${id(643)}';
+set session_replication_role=origin;
+insert into public.permission_grants(org_id,subject_user_id,permission) values('${org}','${id(4)}','read_agenda') on conflict do nothing;`);
+  });
+  it("marks only current own work as mine and lists the teams involved, per block in order", async () => {
+    const r = await facts(4);
+    expect(r.map((f) => f.blockKey)).toEqual([1, 2, 3, 4, 5].map(key));
+    expect(r.map((f) => f.mine)).toEqual([true, false, false, false, true]);
+    expect(r[0].teamIds).toEqual([team]);
+    expect(r[1].teamIds).toEqual([team]);
+    expect(r[2].teamIds).toEqual([id(201)]);
+    // The rejected assignment contributes neither «mine» nor its team.
+    expect(r[3].teamIds).toEqual([]);
+  });
+  it("never says anything is mine to someone without a linked person", async () => {
+    await db.exec(
+      `insert into public.permission_grants(org_id,subject_user_id,permission) values('${org}','${id(5)}','read_agenda') on conflict do nothing`,
+    );
+    expect((await facts(5)).every((f) => !f.mine)).toBe(true);
+  });
+  it("is refused to anon and to another organization", async () => {
+    await expect(facts(null)).rejects.toThrow();
+    await expect(facts(7)).rejects.toThrow(/Forbidden/);
   });
 });
