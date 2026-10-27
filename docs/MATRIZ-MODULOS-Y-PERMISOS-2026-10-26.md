@@ -4,6 +4,25 @@
 
 Esta es la lectura corta de lo decidido en las iteraciones. La [propuesta completa](MODULOS-ROLES-Y-PERMISOS-2026-10-26.md) conserva criterios, fuentes y pendientes; [DECISIONS](DECISIONS.md) registra decisiones. Los nombres siguen siendo provisionales.
 
+## 0. Lectura simplificada — 27/10/2026
+
+Presentación confirmada por el propietario para cargar personas y explicar accesos; ordena C01–C62 sin anularlos ([DECISIONS](DECISIONS.md)).
+
+| Pregunta | Opciones |
+|---|---|
+| ¿Qué nivel tiene? (uno) | Admin · Producción · Equipo · Consulta (pastor: Consulta + puede hacer pedidos) |
+| ¿En qué áreas trabaja? | Por área: Responsable (publica y suma colaboradores) · Colabora (publica en lo concedido) · Solo ve |
+| ¿Necesita un pase temporal? | Productor temporal · Conducción, siempre con vencimiento |
+
+| Capa | Quién | Qué |
+|---|---|---|
+| Pública | Cualquiera | Títulos de bloques, hora y duración |
+| Reunión | Asignados a la reunión | Programa publicado, indicaciones de áreas, responsables, estado, repertorio compartido con letras |
+| Mi área | Responsables, colaboradores y revisores del área | Borradores, archivos, notas, cifrados, material del mensaje |
+| Privada | Admin | Contactos, feedback posterior |
+
+**Repertorio:** Música lo comparte con un único botón antes del programa general; lo ven todas las áreas y aparece en el programa y el vivo al publicarse. Bloqueado al iniciar el vivo.
+
 ## 1. Principio de organización
 
 **Un programa general y un estado de ejecución; varias áreas que publican su información autorizada.** Preparar contenido, publicarlo, conducir, activar un módulo y administrar accesos son facultades diferentes. Una persona puede combinarlas sin duplicar cuenta.

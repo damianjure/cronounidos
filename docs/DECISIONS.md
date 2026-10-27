@@ -1,5 +1,18 @@
 # Decisiones aprobadas — Crono Unidos
 
+## Modelo simplificado de acceso y repertorio compartido — confirmado el 27/10/2026
+
+Simplifica la presentación de C01–C62 sin anularlos. Dirección de producto, no implementación. Lo que el [plan del 26/10](PLAN-PROXIMOS-PASOS-2026-10-26.md) congeló (pases temporales por encuentro, colaboradores con vencimiento, solicitudes del pastor) sigue congelado para construir.
+
+- **Tres preguntas por persona.** (1) Nivel en la organización, uno solo: Admin, Producción, Equipo o Consulta. (2) Rol por área (Música, Sonido, Stream, Multimedia, Escenario): Responsable, Colabora o Solo ve. (3) Pases temporales con vencimiento: Productor temporal y Conducción. La función de trabajo ("camarógrafo", "pastor") describe la tarea y **no concede permisos**. La ficha de la persona resume: Puede ver / Puede publicar / Puede conducir / Hasta cuándo.
+- **Visibilidad en cuatro capas.** Pública (cualquiera), Reunión (todos los asignados a esa reunión: programa publicado, indicaciones de áreas, responsables, estado, repertorio compartido), Mi área (borradores, archivos, notas, cifrados, material del mensaje), Privada (solo Admin: contactos y feedback posterior).
+- **Pastor:** nivel Consulta más "puede hacer pedidos". No es un nivel propio.
+- **Repertorio en la capa Reunión:** canciones, orden, tonalidad, BPM y letra. Cifrados, arreglos y notas internas quedan en Mi área de Música.
+- **"Compartir repertorio":** un único botón de Música, independiente de la publicación del programa general (por ejemplo, se comparte el miércoles y el programa se publica el sábado). Al compartir lo ven **todas las áreas** de la reunión, con aviso; solo ven el repertorio, no el borrador del programa. Volver a compartir avisa la actualización; editar no avisa. Los mismos datos aparecen en el programa principal y en el vivo al publicarse, sin recarga. Se bloquea al iniciar el vivo. No hay un segundo camino "directo al programa".
+- **Versículos y material de la prédica:** quedan en Mi área del pastor; no se comparten como el repertorio. Multimedia (u otra área) los pide al pastor con un pedido.
+- **Pedidos mínimos descongelados para el piloto:** texto, reunión, emisor, área o persona destinataria y estado pendiente/respondido. Los leen emisor, destinatarios y Producción de la reunión. Sin chat, derivación, adjuntos ni correo. Paso 2b del [plan](PLAN-PROXIMOS-PASOS-2026-10-26.md).
+- **Público sin cuenta:** solo títulos de bloques (Alabanza, Bienvenida, Anuncios, Prédica, Cierre) con la hora y duración vigentes. Nunca canciones, letras, personas ni notas.
+
 ## Dirección de módulos y roles — confirmada el 26/10/2026, implementación pendiente
 
 Estas precisiones son requisitos para la evolución, no permisos ya disponibles ni autorización de implementar/migrar/desplegar. Nombres y límites de módulos siguen en iteración; [propuesta y decisiones pendientes](MODULOS-ROLES-Y-PERMISOS-2026-10-26.md).

@@ -64,11 +64,18 @@ No hay código de V2-1 a V2-5 ni de los módulos del 26/10 (Música, Sonido, Str
 | 0 | **Higiene y observabilidad** | S | Ver el detalle debajo |
 | 1 | **Arreglos del domingo** | M | Ver el detalle debajo |
 | 2 | **Uso sin conexión en solo lectura** | M | Riesgo de seguridad, con verificador independiente |
+| 2b | **Pedidos mínimos** (descongelado el 27/10) | S–M | Antes del piloto; detalle debajo |
 | 3 | **Piloto físico con voluntarios reales** | M | Guion en la sección 7 |
 | 4 | **V2-3 "Mío / Mi equipo" con resumen de cambios** | M | — |
 | 5 | **Menos fricción para el voluntario** | S–M | — |
 | 6 | **Música mínima** | M | — |
 | 7 | **V2-2 dependencias de equipos**, luego "Necesita a mi equipo" y la vista Técnica | M | — |
+
+**Paso 2b, pedidos mínimos (decisión del propietario, 27/10/2026):**
+- Un pedido tiene texto, reunión, quien lo envía, área o persona destinataria y estado: pendiente o respondido. Una respuesta de texto lo marca respondido.
+- Cualquier asignado a la reunión puede enviarlo; lo leen quien lo envió, los destinatarios y Producción de la reunión. Caso guía: Multimedia pide al pastor los versículos de la prédica.
+- Fuera de alcance: chat, hilos largos, derivación, adjuntos, correo y estados intermedios.
+- Con RLS y pruebas negativas: nadie fuera de esos tres grupos lee el pedido.
 
 **Paso 0, higiene y observabilidad:**
 - Helper `src/lib/log.ts`, con JSON de una línea y sin PII.
@@ -118,7 +125,7 @@ No hay código de V2-1 a V2-5 ni de los módulos del 26/10 (Música, Sonido, Str
 - Escenario como módulo.
 - Revisores y colaboradores con vencimiento (C51–C62).
 - Cues V2-5.
-- Solicitudes del pastor (C21–C25).
+- Solicitudes del pastor más allá de los pedidos mínimos del paso 2b (C21–C25: derivación, historial, notificaciones).
 - Autoprogramación.
 - Servidor local tipo Stagetimer desktop.
 - Enlace de invitado sin cuenta, porque amplía la superficie anónima.

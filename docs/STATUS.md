@@ -1,5 +1,9 @@
 # Estado actual — Crono US
 
+## Modelo simplificado de acceso y wireframe por área — 27/10/2026, documentación
+
+Confirmados con el propietario: tres preguntas por persona (nivel, rol por área, pases temporales), visibilidad en cuatro capas (Pública, Reunión, Mi área, Privada), pastor como Consulta + pedidos, repertorio con letras en la capa Reunión y botón único "Compartir repertorio" antes del programa general. Registrado en [DECISIONS](DECISIONS.md) y la [matriz](MATRIZ-MODULOS-Y-PERMISOS-2026-10-26.md). Wireframe de media densidad de un domingo ficticio por área (Sonido, Stream, Multimedia, colaborador) publicado como artifact para iterar. Versículos de la prédica quedan del pastor y se piden con un pedido; los pedidos mínimos se descongelan como paso 2b del plan, antes del piloto. Sin código, SQL ni cambios de permisos; los pases temporales siguen congelados.
+
 ## Plan de próximos pasos — 26/10/2026, propuesta
 
 [PLAN-PROXIMOS-PASOS-2026-10-26.md](PLAN-PROXIMOS-PASOS-2026-10-26.md) consolida tres revisiones de solo lectura (dos agentes, cinco subagentes y un debate de tres con benchmark de mercado): higiene y observabilidad, arreglos del domingo (bump de versión al iniciar, `/inicio` por tarjeta, Broadcast), uso sin conexión de "lo mío", piloto con voluntarios reales, V2-3 con resumen de cambios, menos fricción (motivo al rechazar, tomar/ceder control, compartir por WhatsApp) y Música mínima. Congelados: iteraciones C##, conductor por tramos, permisos por encuentro, publicación en cinco áreas, correo por publicación, Escenario módulo y cues. Cinco decisiones del propietario pendientes. Sin código asociado.
