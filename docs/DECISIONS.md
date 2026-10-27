@@ -15,6 +15,7 @@ Simplifica la presentación de C01–C62 sin anularlos. Dirección de producto, 
 - **Iniciar con pendientes:** Producción puede iniciar la reunión aunque haya pendientes. Antes de confirmar ve la lista de pendientes por área y si los roles críticos están confirmados; elige «Iniciar igual» o «Volver».
 - **Indicaciones por área:** cada bloque tiene una indicación para el vivo por área (la escribe el responsable de esa área) más una general opcional de Producción. En el vivo cada persona ve la general y la de su área; Producción ve todas. Reemplaza el campo único «Indicación para en vivo» del Modo en vivo v2; se mantiene el máximo de 140 caracteres por casillero.
 - **Multimedia en el vivo:** ve, por bloque, lo precargado por su área (placas, videos, música, canciones con letra) solo para consultar. No marca ni avanza versículos o diapositivas desde Crono.
+- **Bloques públicos o internos:** cada bloque se marca al cargarlo, público por defecto. Ya existe (`meeting_blocks.visibility`, default `public`; el editor muestra «Interna»); los bloques internos (prueba de sonido, oración del equipo) no llegan a la vista pública.
 - **Público sin cuenta:** solo títulos de bloques (Alabanza, Bienvenida, Anuncios, Prédica, Cierre) con la hora y duración vigentes. Nunca canciones, letras, personas ni notas.
 
 ## Dirección de módulos y roles — confirmada el 26/10/2026, implementación pendiente
