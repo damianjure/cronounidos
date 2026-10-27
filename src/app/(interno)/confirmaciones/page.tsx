@@ -83,6 +83,7 @@ export default async function Confirmations({ searchParams }: {
               {dateTimeLabel(event.at, "America/Argentina/Buenos_Aires")}
               {" · "}{event.status ? confirmationLabels[event.status] : event.event === "removed_from_published_plan" ? "Retirada del plan publicado" : "Cambio registrado"}
               {event.previousStatus && ` (antes: ${confirmationLabels[event.previousStatus]})`}
+              {event.reason && ` · Motivo: ${event.reason}`}
             </li>)}</ol>
           </details>
         </li>)}</ul>
