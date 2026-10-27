@@ -6,15 +6,15 @@ Foto del estado tras implementar el [plan de próximos pasos](PLAN-PROXIMOS-PASO
 Pasos 0, 1 y 2 completos; del paso 4, el resumen de cambios de los avisos; del paso 5, compartir por WhatsApp, tomar/ceder control del vivo y motivo obligatorio al rechazar. Decisiones 1 y 3 resueltas.
 
 ## 1. Cerrar el PR #7 (primero)
-- [ ] CI en verde: `foundation` falló por la lista de caché de la E2E de PWA (corregido en `0470835`); falta confirmar `authenticated-local`, que corre la E2E de feedback con el `expect.poll` nuevo.
-- [ ] Verificador independiente para el control del vivo y el motivo de rechazo (concurrencia y cambio de contrato). Solo la copia sin conexión tuvo uno.
-- [ ] E2E del navegador para los controles nuevos: tomar/ceder control, formulario de motivo, botón de WhatsApp.
+- [x] CI en verde: `foundation` pasa; la E2E autenticada pasa desde `496207b` (había tres pruebas desactualizadas, ver STATUS) y la de subruta se corrigió en `aa0558b`. Falta ver la corrida final en verde.
+- [x] Verificador independiente para el control del vivo y el motivo de rechazo: 0 bloqueantes, 5 avisos (ver STATUS).
+- [x] E2E del navegador para los controles nuevos: `live-control.spec.ts` (control y WhatsApp) y motivo en `flows`/`availability`.
 - [ ] Sacar el PR de borrador y fusionar.
 
 ## 2. Migraciones y release a Production
 El Supabase compartido (`ivmhgizuofxdvvvzdxnl`) también lo usa Production.
 - Aplicadas el 27/10/2026: `live_broadcast`, `live_start_keeps_editor_version`, `notice_change_summary`.
-- **Sin aplicar:** `20261028090200_live_control` y `20261028090300_decline_reason`. Rompen la interfaz de Production hasta que se publique este PR (sin motivo, «No disponible» falla; un segundo operador no puede avanzar). Aplicarlas **junto con el deploy**, no antes.
+- **Sin aplicar:** `20261028090200_live_control`, `20261028090300_decline_reason`, `20261028090500_live_control_name` y `20261028090600_confirmations_decline_reason`. Rompen la interfaz de Production hasta que se publique este PR (sin motivo, «No disponible» falla; un segundo operador no puede avanzar). Aplicarlas **junto con el deploy**, no antes.
 - Reconciliar `supabase_migrations`: el MCP registró las migraciones con la fecha de aplicación, no con el número del archivo; antes de usar `supabase db push` hay que alinear los nombres y versiones.
 - Anotar en STATUS qué se aplicó y cómo se verificó (md5 o huella de funciones).
 
@@ -28,8 +28,8 @@ Guion y criterios de éxito en la sección 7 del plan. Antes: aplicar las migrac
 
 ## 4. Lo que falta de los pasos 4 y 5
 - [ ] Vista «Mío / Mi equipo» (V2-3). El resumen de cambios solo cubre asignaciones ancladas a una actividad, no puestos.
-- [ ] Mostrar quién controla el vivo (hoy solo «otra persona»).
-- [ ] Mostrar el motivo de rechazo en el historial de Confirmaciones.
+- [x] Mostrar quién controla el vivo (migración `090500`, sin aplicar).
+- [x] Mostrar el motivo de rechazo en Confirmaciones junto a la respuesta (migración `090600`, sin aplicar). Decisión abierta: ¿conservar el motivo en el historial al volver a confirmar? Hoy se borra.
 - [ ] Revisar la duración de la sesión para no pedir contraseña un domingo.
 
 ## 5. Avisos de la copia sin conexión (no bloqueantes)
@@ -39,7 +39,7 @@ Guion y criterios de éxito en la sección 7 del plan. Antes: aplicar las migrac
 - `LOGOUT` borra la caché del shell y no la recrea hasta reinstalar el service worker.
 
 ## 6. Higiene
-- [ ] `feedback.spec.ts` no se corrió localmente; depende de la CI.
+- [x] `feedback.spec.ts` pasa en la CI (la suite autenticada de `496207b`).
 - [ ] Cobertura de ramas en 80 % con umbral 75: subirlo cuando haya margen.
 - [ ] Decidir si se activa Dependabot (no se configuró para no abrir PRs sin pedirlo).
 - [ ] `next dev` reescribe un bloque de `AGENTS.md`; se descarta en cada commit (ver [CONTRIBUTING.md](../CONTRIBUTING.md)).
