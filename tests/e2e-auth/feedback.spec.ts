@@ -166,9 +166,17 @@ test("feedback: scheduler real, aviso propio, respuesta y privacidad administrat
   try {
     const own = await context.newPage();
     await login(own, memberEmail);
-    await expect(
-      own.getByRole("link", { name: /Responder feedback/ }),
-    ).toBeVisible();
+    // The notice depends on a dispatch the worker has already run, but the
+    // first render can race it: reload until it shows instead of asserting once.
+    await expect
+      .poll(
+        async () => {
+          await own.goto("/inicio");
+          return own.getByRole("link", { name: /Responder feedback/ }).count();
+        },
+        { timeout: 30000, intervals: [500, 1000, 2000] },
+      )
+      .toBeGreaterThan(0);
     await own.goto("/feedback");
     const card = own.getByRole("region", {
       name: `Feedback de ${metadata.title}`,
