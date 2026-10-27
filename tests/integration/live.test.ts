@@ -871,7 +871,7 @@ it("emite un broadcast privado por transición con el estado en el payload", asy
       topic: string;
       is_private: boolean;
     }>(
-      "select * from realtime.sent where topic=$1 order by (payload->>'version')::int",
+      "select * from realtime.sent where event='live_state' and topic=$1 order by (payload->>'version')::int",
       [`meeting-live:${m.meetingId}`],
     )
   ).rows;
@@ -894,7 +894,7 @@ it("emite un broadcast privado por transición con el estado en el payload", asy
     /version conflict/,
   );
   const after = (
-    await db.query("select 1 from realtime.sent where topic=$1", [
+    await db.query("select 1 from realtime.sent where event='live_state' and topic=$1", [
       `meeting-live:${m.meetingId}`,
     ])
   ).rows.length;
@@ -958,4 +958,83 @@ it("iniciar el vivo no invalida un editor abierto: el borrador se puede seguir g
     ]),
   );
   expect(saved.blocks[0].name).toBe("Editado durante el vivo");
+});
+async function control(user: string | null, meetingId: string) {
+  return rpc(user, "get_live_control", [meetingId]) as Promise<{
+    hasController: boolean;
+    isMe: boolean;
+  }>;
+}
+it("quien inicia el vivo queda como único controlador y otro operador no puede avanzar", async () => {
+  const m = await meeting();
+  let s = await transition(await snapshot(operator, m.meetingId), "start");
+  expect(await control(operator, m.meetingId)).toMatchObject({
+    hasController: true,
+    isMe: true,
+  });
+  expect(await control(admin, m.meetingId)).toMatchObject({
+    hasController: true,
+    isMe: false,
+  });
+  await expect(transition(s, "next", admin)).rejects.toThrow(
+    /Another operator has control/,
+  );
+  s = await transition(s, "next");
+  expect(s.version).toBe(2);
+});
+it("tomar el control traspasa, registra el cambio y deja al anterior sin poder operar", async () => {
+  const m = await meeting();
+  const s = await transition(await snapshot(operator, m.meetingId), "start");
+  await rpc(admin, "take_live_control", [m.meetingId]);
+  expect(await control(admin, m.meetingId)).toMatchObject({ isMe: true });
+  await expect(transition(s, "next", operator)).rejects.toThrow(
+    /Another operator has control/,
+  );
+  const next = await transition(s, "next", admin);
+  expect(next.version).toBe(2);
+  const log = await db.query<{
+    action: string;
+    user_id: string | null;
+    previous_user_id: string | null;
+  }>(
+    "select action,user_id,previous_user_id from private.live_control_events where meeting_id=$1 order by id",
+    [m.meetingId],
+  );
+  expect(log.rows).toEqual([
+    { action: "start", user_id: operator, previous_user_id: null },
+    { action: "take", user_id: admin, previous_user_id: operator },
+  ]);
+});
+it("ceder el control lo deja libre: cualquier operador puede tomarlo, no el que no lo tiene", async () => {
+  const m = await meeting();
+  await transition(await snapshot(operator, m.meetingId), "start");
+  await expect(
+    rpc(admin, "release_live_control", [m.meetingId]),
+  ).rejects.toThrow(/Not the controller/);
+  await rpc(operator, "release_live_control", [m.meetingId]);
+  expect(await control(operator, m.meetingId)).toMatchObject({
+    hasController: false,
+  });
+  const s = await snapshot(admin, m.meetingId);
+  expect((await transition(s, "next", admin)).version).toBe(2);
+});
+it("solo operadores toman control, solo mientras corre, y anon no ve nada", async () => {
+  const m = await meeting();
+  await expect(
+    rpc(operator, "take_live_control", [m.meetingId]),
+  ).rejects.toThrow(/not running/);
+  await transition(await snapshot(operator, m.meetingId), "start");
+  for (const user of [reader, pending, outsider, scoped])
+    await expect(
+      rpc(user, "take_live_control", [m.meetingId]),
+    ).rejects.toThrow();
+  await expect(rpc(null, "get_live_control", [m.meetingId])).rejects.toThrow();
+  for (const table of ["private.live_control", "private.live_control_events"]) {
+    await db.exec(`set role authenticated`);
+    try {
+      await expect(db.query(`select * from ${table}`)).rejects.toThrow();
+    } finally {
+      await db.exec("reset role");
+    }
+  }
 });
