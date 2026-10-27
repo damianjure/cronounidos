@@ -1,5 +1,9 @@
 # Decisiones aprobadas — Crono Unidos
 
+## Biblioteca de canciones y enlaces — 27/10/2026
+
+- Además de las canciones una por una, el repertorio acepta un enlace de playlist de Spotify o YouTube como referencia para escuchar el repertorio completo. Reemplaza la restricción de solo `track` de [RECURSOS-Y-CANCIONES](RECURSOS-Y-CANCIONES.md). Las canciones se siguen cargando de a una en la biblioteca.
+
 ## Modelo simplificado de acceso y repertorio compartido — confirmado el 27/10/2026
 
 Simplifica la presentación de C01–C62 sin anularlos. Dirección de producto, no implementación. Lo que el [plan del 26/10](PLAN-PROXIMOS-PASOS-2026-10-26.md) congeló (pases temporales por encuentro, colaboradores con vencimiento, solicitudes del pastor) sigue congelado para construir.
