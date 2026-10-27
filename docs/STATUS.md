@@ -1,5 +1,9 @@
 # Estado actual — Crono US
 
+## Ingreso y pantalla de escenario — 27/10/2026, wireframe
+
+Seis pantallas nuevas en el wireframe «Domingo por área» (ahora 25). Ingreso: entrar con correo o Google (solo si está habilitado), cuenta pendiente de aprobación con acceso a la agenda pública, y primera entrada con el resumen de áreas y la próxima asignación para confirmar. Escenario (TV o proyector, 1280×720): espera antes de iniciar, vivo con el tiempo de la prédica, mensaje de Producción y Sigue, y cierre. Sin decisiones nuevas en DECISIONS; sin código.
+
 ## Roles y vistas del piloto — 27/10/2026, wireframe cerrado
 
 Wireframe «Domingo por área» cerrado con 20 pantallas (antes del domingo, en vivo y personas). [Resumen para el equipo](RESUMEN-ROLES-Y-VISTAS-2026-10-27.md) con las decisiones del día, qué existe y qué hay que construir. Sin código; los commits de docs del 27/10 están en `codex/presentacion-proxima-fase`, sin push.
