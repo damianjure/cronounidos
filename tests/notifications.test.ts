@@ -12,7 +12,7 @@ const payload = {
   team: "Media",
   role: "Operador de stream",
 };
-const notice = (kind: string, extra: Record<string, string> = {}) =>
+const notice = (kind: string, extra: Record<string, string | number | string[]> = {}) =>
   assignmentNoticeList.parse([
     {
       id: "00000000-0000-4000-8000-000000000001",

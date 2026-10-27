@@ -18,14 +18,14 @@ Verificación: lint (0 errores), tipos, `npm test` **643 tests/86 archivos** (in
 
 ## Implementación del plan de próximos pasos — 26/10/2026, paso 5 parcial (local, sin push)
 
-Cuatro migraciones nuevas en total (`20261028090000` a `20261028090300`), **ninguna aplicada a Supabase remoto**. Aplicarlas en orden, con autorización del propietario.
+Cinco migraciones nuevas en total (`20261028090000` a `20261028090400`), **ninguna aplicada a Supabase remoto**. Aplicarlas en orden, con autorización del propietario.
 
 - **Compartir por WhatsApp:** botón en la vista de consulta de una reunión publicada. Abre `wa.me` con título, fecha y el link a la agenda pública existente (`/reuniones/<id>`); no es una integración y no comparte datos que la agenda pública no muestre.
 - **Tomar y ceder control del vivo** (`20261028090200_live_control.sql`): quien inicia queda como único controlador; otro operador debe tomarlo con confirmación; ceder deja el control libre. Tabla privada `private.live_control` (sin exponer ids de usuario) y registro `private.live_control_events`. `transition_live` rechaza con «Another operator has control». RPC `get_live_control`, `take_live_control`, `release_live_control`; la consola muestra un cartel y avisa por Broadcast (`live_control`). Pruebas SQL: 4 casos nuevos (único controlador, traspaso con registro, liberar, permisos).
 - **Motivo obligatorio al rechazar** (`20261028090300_decline_reason.sql`): «No disponible» exige 3 a 300 caracteres, en Confirmaciones y en Avisos; el servidor lo impone (`Reason required`, también en `confirm_assignment`). El motivo se guarda en `private.assignment_decline_reasons` y viaja solo al aviso de planificación («Motivo: …»). **Cambio de contrato:** `respond_assignments` y `confirm_assignment` ganan un parámetro `p_reason` opcional; sin motivo, `unavailable` falla. El motivo no aparece todavía en el historial de Confirmaciones.
-- **Pendiente del paso 4:** el resumen de cambios de V2-3 (orden, duración, canción y tonalidad en `notice_visible_assignments` y la comparación de `schedule_changed`) **no se hizo**: toca el pipeline de avisos y necesita compatibilidad con los estados ya guardados para no generar avisos falsos en la primera corrida.
+- **Resumen de cambios de V2-3 (paso 4)** (`20261028090400_notice_change_summary.sql`): el aviso «Cambió tu actividad» ahora también se genera, y dice qué cambió, cuando varían el orden, la duración o las canciones (título y tonalidad) entre revisiones publicadas. Los estados guardados antes de la migración no tienen `blockOrder` y solo se comparan por fecha y hora hasta el próximo reconcilio, así que no hay avisos falsos al activarla. Solo cubre asignaciones anclas a una actividad, no puestos. Todavía no existe la vista «Mío / Mi equipo»: eso sigue pendiente.
 
-Verificación: lint (0 errores), tipos, `npm test` **655 tests/87 archivos** (209 de integración SQL). Sin verificador independiente para este tramo (riesgo: contratos de RPC y concurrencia del vivo) y sin E2E del navegador para los nuevos controles.
+Verificación: lint (0 errores), tipos, `npm test` **659 tests/88 archivos** (212 de integración SQL). Sin verificador independiente para este tramo (riesgo: contratos de RPC y concurrencia del vivo) y sin E2E del navegador para los nuevos controles.
 
 ## Módulos, perfiles y control del vivo — 26/10/2026, investigación y definición
 
