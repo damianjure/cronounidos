@@ -856,3 +856,86 @@ it("scheduler de correo no hace HTTP sin Vault válido y solo usa payload vacío
     await db.exec("reset role");
   }
 });
+it("emite un broadcast privado por transición con el estado en el payload", async () => {
+  await db.exec(
+    `create schema if not exists realtime;create table if not exists realtime.sent(payload jsonb,event text,topic text,is_private boolean);create or replace function realtime.send(payload jsonb,event text,topic text,private boolean default true) returns void language sql as $$insert into realtime.sent values(payload,event,topic,private)$$;delete from realtime.sent;`,
+  );
+  const m = await meeting();
+  let s = await snapshot(operator, m.meetingId);
+  s = await transition(s, "start");
+  s = await transition(s, "next");
+  const sent = (
+    await db.query<{
+      payload: Record<string, unknown>;
+      event: string;
+      topic: string;
+      is_private: boolean;
+    }>(
+      "select * from realtime.sent where topic=$1 order by (payload->>'version')::int",
+      [`meeting-live:${m.meetingId}`],
+    )
+  ).rows;
+  expect(sent.map((r) => r.payload.version)).toEqual([1, 2]);
+  expect(sent.every((r) => r.event === "live_state" && r.is_private)).toBe(
+    true,
+  );
+  expect(sent[1].payload).toMatchObject({
+    version: 2,
+    status: "running",
+    activeBlockId: s.activeBlockId,
+  });
+  expect(Date.parse(String(sent[1].payload.startedAt))).toBe(
+    Date.parse(s.startedAt!),
+  );
+  expect(typeof sent[1].payload.serverNow).toBe("string");
+  // An idempotent retry changes nothing, so it announces nothing.
+  const before = sent.length;
+  await expect(transition({ ...s, version: 1 }, "next")).rejects.toThrow(
+    /version conflict/,
+  );
+  const after = (
+    await db.query("select 1 from realtime.sent where topic=$1", [
+      `meeting-live:${m.meetingId}`,
+    ])
+  ).rows.length;
+  expect(after).toBe(before);
+});
+it("un fallo de realtime.send nunca aborta la transición", async () => {
+  await db.exec(
+    `create or replace function realtime.send(payload jsonb,event text,topic text,private boolean default true) returns void language plpgsql as $$begin raise exception 'realtime down';end$$;`,
+  );
+  const m = await meeting();
+  const s = await transition(await snapshot(operator, m.meetingId), "start");
+  expect(s.status).toBe("running");
+});
+it("el topic solo es legible para quienes pueden leer el snapshot", async () => {
+  const m = await meeting();
+  const can = async (user: string | null, topic: string) => {
+    await db.exec(
+      `set role ${user ? "authenticated" : "anon"};select set_config('request.jwt.claim.sub','${user ?? ""}',false)`,
+    );
+    try {
+      return (
+        await db.query<{ r: boolean }>(
+          "select private.live_topic_readable($1) r",
+          [topic],
+        )
+      ).rows[0].r;
+    } finally {
+      await db.exec("reset role");
+    }
+  };
+  const topic = `meeting-live:${m.meetingId}`;
+  expect(await can(reader, topic)).toBe(true);
+  expect(await can(operator, topic)).toBe(true);
+  for (const user of [pending, outsider, scoped])
+    expect(await can(user, topic)).toBe(false);
+  expect(await can(reader, "meeting-live:not-a-uuid")).toBe(false);
+  expect(await can(reader, `x:${m.meetingId}`)).toBe(false);
+  expect(
+    await can(
+      reader,
+      `meeting-live:${"0".repeat(8)}-0000-0000-0000-${"0".repeat(12)}`,
+    ),
+  ).toBe(false);
+});
