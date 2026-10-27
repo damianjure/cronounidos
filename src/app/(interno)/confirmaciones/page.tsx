@@ -10,14 +10,29 @@ import { respondAssignments } from "./actions";
 function ResponseForm({ meetingId, personId, rows, bulk = false }: {
   meetingId: string; personId: string; rows: ConfirmationRow[]; bulk?: boolean;
 }) {
-  return <form action={respondAssignments} className="editor-toolbar">
+  const hidden = <>
     <input type="hidden" name="meetingId" value={meetingId} />
     <input type="hidden" name="personId" value={personId} />
     <input type="hidden" name="expected" value={JSON.stringify(expectedRows(rows))} />
-    <SubmitButton name="status" value="confirmed" variant="outline">{bulk ? "Confirmar todos" : "Confirmar"}</SubmitButton>
-    <SubmitButton name="status" value="unavailable" variant="outline">{bulk ? "No disponible en todos" : "No disponible"}</SubmitButton>
-    <SubmitButton name="status" value="pending" variant="ghost">{bulk ? "Todos pendientes" : "Volver a pendiente"}</SubmitButton>
-  </form>;
+  </>;
+  return <div className="editor-toolbar">
+    <form action={respondAssignments} className="editor-toolbar">
+      {hidden}
+      <SubmitButton name="status" value="confirmed" variant="outline">{bulk ? "Confirmar todos" : "Confirmar"}</SubmitButton>
+      <SubmitButton name="status" value="pending" variant="ghost">{bulk ? "Todos pendientes" : "Volver a pendiente"}</SubmitButton>
+    </form>
+    {/* Declining always carries a reason the leader can read. */}
+    <details>
+      <summary>{bulk ? "No disponible en todos" : "No disponible"}</summary>
+      <form action={respondAssignments}>
+        {hidden}
+        <label>Motivo (obligatorio, hasta 300 caracteres)
+          <textarea name="reason" required minLength={3} maxLength={300} rows={2} />
+        </label>
+        <SubmitButton name="status" value="unavailable" variant="outline">Confirmar que no estoy disponible</SubmitButton>
+      </form>
+    </details>
+  </div>;
 }
 
 export default async function Confirmations({ searchParams }: {
@@ -46,7 +61,7 @@ export default async function Confirmations({ searchParams }: {
   }
   return <>
     <div className="page-heading"><div><h1>Confirmaciones</h1><p className="muted">Respondé tus asignaciones o gestioná las de los equipos que tenés autorizados.</p></div></div>
-    {query.error && <p role="alert" className="notice error">{query.error === "conflicto" ? "La respuesta cambió. Revisá el estado actualizado antes de volver a guardar." : "No se pudo guardar. Revisá los datos, tus permisos y el estado de la reunión."}</p>}
+    {query.error && <p role="alert" className="notice error">{query.error === "conflicto" ? "La respuesta cambió. Revisá el estado actualizado antes de volver a guardar." : query.error === "motivo" ? "Contanos el motivo (mínimo 3 caracteres) para marcar que no estás disponible." : "No se pudo guardar. Revisá los datos, tus permisos y el estado de la reunión."}</p>}
     {query.ok && <p role="status" className="notice">Respuestas guardadas. Los cambios anteriores permanecen en el historial.</p>}
     <nav className="auth-links" aria-label="Reuniones para confirmar">{meetings.map(meeting =>
       <Link key={meeting.id} href={`/confirmaciones?meeting=${meeting.id}`} aria-current={meeting.id === selected ? "page" : undefined}>{dateLabel(meeting.date)} · {meeting.title}</Link>)}</nav>

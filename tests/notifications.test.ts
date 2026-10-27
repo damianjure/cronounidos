@@ -105,6 +105,14 @@ it("reminders invite an answer; planning notices name the person and point to Pu
       notice("planner_unavailability_conflict", { person: "Ana Ficticia" }),
     ).title,
   ).toBe("Ana Ficticia marcó que no está disponible ese día");
+  expect(
+    noticeText(
+      notice("planner_unavailable_response", {
+        person: "Ana Ficticia",
+        reason: "Viajo ese día",
+      }),
+    ).detail,
+  ).toContain("Motivo: Viajo ese día");
   expect(canRespond("planner_unavailable_response")).toBe(false);
   expect(isPlannerNotice("planner_unavailability_conflict")).toBe(true);
   expect(isPlannerNotice("assigned")).toBe(false);

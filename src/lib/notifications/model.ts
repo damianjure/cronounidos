@@ -24,6 +24,8 @@ const noticePayload = z.object({
   previousDate: z.string().optional(),
   previousTime: z.string().optional(),
   person: z.string().optional(),
+  // Why someone declined; only on planner_unavailable_response notices.
+  reason: z.string().optional(),
   proposedPerson: z.string().optional(),
   // Live messages: the text and who it was addressed to.
   message: z.string().optional(),
@@ -67,7 +69,13 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
     case "planner_unavailable_response":
       return {
         title: `${p.person ?? "Una persona"} respondió que no puede`,
-        detail: [p.role ?? p.activity, meeting].filter(Boolean).join(" · "),
+        detail: [
+          p.role ?? p.activity,
+          meeting,
+          p.reason && `Motivo: ${p.reason}`,
+        ]
+          .filter(Boolean)
+          .join(" · "),
       };
     case "planner_unavailability_conflict":
       return {

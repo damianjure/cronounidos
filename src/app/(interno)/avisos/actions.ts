@@ -8,7 +8,8 @@ import { canRespond, noticeKind } from "@/lib/notifications/model";
 const respondInput = z.object({
   noticeId: z.uuid(),
   status: z.enum(["confirmed", "unavailable"]),
-});
+  reason: z.string().trim().max(300).optional(),
+}).refine((v) => v.status !== "unavailable" || (v.reason?.length ?? 0) >= 3);
 const noticeRow = z.object({
   id: z.uuid(),
   kind: noticeKind,
@@ -26,8 +27,14 @@ export async function respondFromNotice(form: FormData) {
   const parsed = respondInput.safeParse({
     noticeId: form.get("noticeId"),
     status: form.get("status"),
+    reason: form.get("reason") || undefined,
   });
-  if (!parsed.success) return redirect("/avisos?error=datos");
+  if (!parsed.success)
+    return redirect(
+      form.get("status") === "unavailable"
+        ? "/avisos?error=motivo"
+        : "/avisos?error=datos",
+    );
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
   const found = await access.client
@@ -57,6 +64,7 @@ export async function respondFromNotice(form: FormData) {
     p_person: row.personId,
     p_status: parsed.data.status,
     p_expected: expectedRows([row]),
+    p_reason: parsed.data.status === "unavailable" ? parsed.data.reason : null,
   });
   if (error)
     return redirect(

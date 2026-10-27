@@ -30,10 +30,11 @@ const row = {
   activity: "Puesto de la reunión",
   history: [],
 };
-function form(status = "confirmed", id = noticeId) {
+function form(status = "confirmed", id = noticeId, reason?: string) {
   const f = new FormData();
   f.set("noticeId", id);
   f.set("status", status);
+  if (reason) f.set("reason", reason);
   return f;
 }
 beforeEach(() => {
@@ -84,13 +85,20 @@ it("rejects invalid input before reading anything", async () => {
   expect(m.notice).not.toHaveBeenCalled();
   expect(m.redirect).toHaveBeenCalledWith("/avisos?error=datos");
 });
-it("answers the noticed assignment with its current version and marks the notice read", async () => {
+it("declining without a reason is refused before touching anything", async () => {
   await respondFromNotice(form("unavailable"));
+  expect(m.notice).not.toHaveBeenCalled();
+  expect(m.rpc).not.toHaveBeenCalled();
+  expect(m.redirect).toHaveBeenLastCalledWith("/avisos?error=motivo");
+});
+it("answers the noticed assignment with its current version and marks the notice read", async () => {
+  await respondFromNotice(form("unavailable", noticeId, "Viajo ese día"));
   expect(m.rpc).toHaveBeenCalledWith("respond_assignments", {
     p_meeting: meeting,
     p_person: person,
     p_status: "unavailable",
     p_expected: [{ id: assignment, status: "pending", respondedAt: null }],
+    p_reason: "Viajo ese día",
   });
   expect(m.markOne).toHaveBeenCalledWith(
     { read_at: expect.any(String) },
