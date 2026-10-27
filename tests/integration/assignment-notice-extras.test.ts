@@ -123,7 +123,7 @@ it("declining without a usable reason is refused and leaves the assignment untou
   );
   expect(status.rows[0].status).not.toBe("unavailable");
 });
-it("the reason is private: not readable through tables and cleared when the person confirms again", async () => {
+it("the reason is private: not readable through tables and kept when the person confirms again", async () => {
   await expect(
     as(1, "select * from private.assignment_decline_reasons"),
   ).rejects.toThrow();
@@ -132,10 +132,10 @@ it("the reason is private: not readable through tables and cleared when the pers
   );
   expect(stored.rows[0].reason).toBe("Viajo ese día");
   await as(4, `select public.confirm_assignment('${asg1}','confirmed')`);
-  const after = await db.query(
-    `select 1 from private.assignment_decline_reasons where assignment_id='${asg1}'`,
+  const after = await db.query<{ reason: string }>(
+    `select reason from private.assignment_decline_reasons where assignment_id='${asg1}'`,
   );
-  expect(after.rows).toHaveLength(0);
+  expect(after.rows.map((r) => r.reason)).toEqual(["Viajo ese día"]);
 });
 it("planning hears when someone marks a day they are already assigned on", async () => {
   await as(
@@ -192,6 +192,40 @@ it("the confirmations list carries the current decline reason for the person, an
     status: "confirmed",
     declineReason: null,
   });
+});
+it("each decline keeps its own reason in the history, and only the latest shows as current", async () => {
+  type Ev = { status: string | null; reason?: string | null };
+  type Row = { id: string; status: string; declineReason: string | null; history: Ev[] };
+  const read = async () =>
+    (
+      (
+        await as(4, `select public.get_meeting_confirmations('${later}') as r`)
+      ).rows[0] as { r: { assignments: Row[] } }
+    ).r.assignments.find((a) => a.id === asg2)!;
+  await as(4, `select public.confirm_assignment('${asg2}','unavailable','Primer motivo')`);
+  await as(4, `select public.confirm_assignment('${asg2}','confirmed')`);
+  await as(4, `select public.confirm_assignment('${asg2}','unavailable','Segundo motivo')`);
+  const row = await read();
+  expect(row.declineReason).toBe("Segundo motivo");
+  expect(
+    row.history
+      .filter((e) => e.status === "unavailable")
+      .map((e) => e.reason)
+      .slice(-2),
+  ).toEqual(["Primer motivo", "Segundo motivo"]);
+  expect(
+    row.history.filter((e) => e.status !== "unavailable").every((e) => !e.reason),
+  ).toBe(true);
+  // Answering "unavailable" again without a status change edits the current reason.
+  await as(4, `select public.confirm_assignment('${asg2}','unavailable','Motivo corregido')`);
+  const edited = await read();
+  expect(edited.declineReason).toBe("Motivo corregido");
+  expect(
+    edited.history
+      .filter((e) => e.status === "unavailable")
+      .map((e) => e.reason)
+      .slice(-2),
+  ).toEqual(["Primer motivo", "Motivo corregido"]);
 });
 describe("get_agenda_relevance", () => {
   const m = id(600);

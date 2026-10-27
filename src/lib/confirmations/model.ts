@@ -29,6 +29,8 @@ export const confirmationSnapshot = z.object({
     history: z.array(z.object({
       event: z.string(), at: z.string().datetime({ offset: true }),
       status: confirmationStatus.nullable(), previousStatus: confirmationStatus.nullable(),
+      // Optional so a payload from before the migration still parses.
+      reason: z.string().nullable().optional(),
     })),
   })),
 });
