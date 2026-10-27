@@ -1,0 +1,51 @@
+import { z } from "zod";
+import { accessContext } from "@/lib/auth";
+import { loadAgenda } from "@/lib/agenda/server";
+import { calendarAssignment } from "@/lib/calendar/ics";
+import { listFilters } from "@/lib/schedule-list";
+import { logEvent, errorFields } from "@/lib/log";
+import { offlineSnapshot, projectAgenda } from "@/lib/offline/model";
+export const dynamic = "force-dynamic";
+const headers = { "Cache-Control": "private, no-store" };
+const NEXT_MEETINGS = 3;
+// Source of the read-only offline copy. Everything goes through the caller's
+// own RLS-bound client and the strict allow-list in offline/model.ts.
+export async function GET() {
+  const access = await accessContext();
+  if (access.state !== "approved")
+    return new Response(null, { status: 401, headers });
+  const [mine, upcoming] = await Promise.all([
+    access.client.rpc("my_assignment_calendar"),
+    access.client
+      .from("meeting_list")
+      .select("id")
+      .eq("org_id", access.orgId)
+      .eq("status", "published")
+      .gte("date", listFilters({}).today)
+      .order("date")
+      .order("id")
+      .limit(NEXT_MEETINGS),
+  ]);
+  const own = z.array(calendarAssignment).safeParse(mine.data);
+  if (mine.error || !own.success || upcoming.error)
+    return new Response(null, { status: 500, headers });
+  const meetings = [];
+  for (const row of upcoming.data ?? []) {
+    try {
+      const agenda = await loadAgenda(row.id);
+      if (!agenda.draft) meetings.push(projectAgenda(agenda));
+    } catch (error) {
+      // A meeting that cannot be read is left out; the rest still syncs.
+      logEvent("warn", "offline_snapshot_meeting_skipped", errorFields(error));
+    }
+  }
+  const snapshot = offlineSnapshot.safeParse({
+    version: 1,
+    userId: access.user.id,
+    syncedAt: new Date().toISOString(),
+    mine: own.data,
+    meetings,
+  });
+  if (!snapshot.success) return new Response(null, { status: 500, headers });
+  return Response.json(snapshot.data, { headers });
+}
