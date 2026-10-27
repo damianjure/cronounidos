@@ -816,11 +816,11 @@ it("confirmaciones masivas son por persona, con scope de equipo, atomicidad e hi
   await expect(rpc(otherAdmin,"respond_assignments",[meeting.meetingId,id(101),"confirmed",expected])).rejects.toThrow(/Forbidden/);
   expect((await rpc(member,"get_meeting_confirmations",[meeting.meetingId]) as Response).assignments.every(a=>a.status==='pending')).toBe(true);
   expect(await rpc(member,"respond_assignments",[meeting.meetingId,id(101),"confirmed",expected])).toBe(2);
-  await expect(rpc(member,"respond_assignments",[meeting.meetingId,id(101),"unavailable",expected])).rejects.toThrow(/Confirmation conflict/);
+  await expect(rpc(member,"respond_assignments",[meeting.meetingId,id(101),"unavailable",expected,"Viajo ese día"])).rejects.toThrow(/Confirmation conflict/);
   const confirmed=await rpc(member,"get_meeting_confirmations",[meeting.meetingId]) as Response;
   const current=confirmed.assignments.map(({id,status,respondedAt})=>({id,status,respondedAt}));
   expect(await rpc(member,"respond_assignments",[meeting.meetingId,id(101),"confirmed",current])).toBe(0);
-  expect(await rpc(member,"respond_assignments",[meeting.meetingId,id(101),"unavailable",current])).toBe(2);
+  expect(await rpc(member,"respond_assignments",[meeting.meetingId,id(101),"unavailable",current,"Viajo ese día"])).toBe(2);
   const rejected=await rpc(member,"get_meeting_confirmations",[meeting.meetingId]) as Response;
   expect(rejected.assignments.every(a=>a.status==='unavailable' && a.history.length===3)).toBe(true);
   await expect(actor(null,"select public.get_meeting_confirmations($1) result",[meeting.meetingId])).rejects.toThrow(/permission denied/);
@@ -844,7 +844,7 @@ it("confirmar no filtra borradores ni acepta asignaciones retiradas del plan pub
   // Published remains operational while editing a draft that removes the person.
   await rpc(member,"confirm_assignment",[assignmentId,"confirmed"]);
   await rpc(admin,"publish_editor_snapshot",[draft.meetingId,draft.version,metadata,draft.blocks]);
-  await expect(rpc(member,"confirm_assignment",[assignmentId,"unavailable"])).rejects.toThrow(/Forbidden/);
+  await expect(rpc(member,"confirm_assignment",[assignmentId,"unavailable","Viajo ese día"])).rejects.toThrow(/Forbidden/);
   expect((await db.query<{status:string}>("select status from public.assignments where id=$1",[assignmentId])).rows[0].status).toBe("confirmed");
 });
 
@@ -1361,7 +1361,7 @@ it('solapamientos entre reuniones publicadas excluyen rechazos y otros borradore
  let a=snapshotSchema.parse(await rpc(admin,'create_editor_meeting',[org,meta,null]));a=snapshotSchema.parse(await rpc(admin,'publish_editor_snapshot',[a.meetingId,a.version,meta,[b]]));
  let c=snapshotSchema.parse(await rpc(admin,'create_editor_meeting',[org,{...meta,startLocalTime:'10:05'},null]));c=snapshotSchema.parse(await rpc(admin,'publish_editor_snapshot',[c.meetingId,c.version,c.metadata,[b]]));
  expect(await rpc(admin,'get_staffing_conflicts',[a.meetingId])).toHaveLength(1);
- await rpc(admin,'confirm_assignment',[c.blocks[0].responsibles[0].assignmentId!,'unavailable']);
+ await rpc(admin,'confirm_assignment',[c.blocks[0].responsibles[0].assignmentId!,'unavailable','Viajo ese día']);
  expect(await rpc(admin,'get_staffing_conflicts',[a.meetingId])).toEqual([]);
  const leader=id(9951);
  const draft=snapshotSchema.parse(await rpc(admin,'create_editor_meeting',[org,meta,null]));await save(draft,[b]);

@@ -280,7 +280,7 @@ describe("SQL real y RLS con auth.uid simulado (no servicio Auth)", () => {
   it("rechazo conserva registro, libera la vacante e historial", async () => {
     await asUser(
       4,
-      `select public.confirm_assignment('${assignment}','unavailable')`,
+      `select public.confirm_assignment('${assignment}','unavailable','Viajo ese día')`,
     );
     expect(
       (
