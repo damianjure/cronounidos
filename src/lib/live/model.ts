@@ -222,3 +222,16 @@ export function minutesLabel(seconds: number) {
   if (total > 0 && total < 60) return `${total} s`;
   return hoursAndMinutes(Math.round(total / 60));
 }
+// Realtime Broadcast payload sent by the live_state trigger. It is a hint that
+// a newer state exists: the full snapshot is still read through the RPC.
+export const liveBroadcast = z.object({
+  version: z.number().int().nonnegative(),
+  status: z.enum(["running", "finished"]),
+  activeBlockId: z.uuid().nullable(),
+  serverNow: instant,
+  startedAt: instant,
+});
+export function liveBroadcastAdvance(payload: unknown, currentVersion: number) {
+  const parsed = liveBroadcast.safeParse(payload);
+  return parsed.success && parsed.data.version > currentVersion;
+}

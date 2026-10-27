@@ -8,6 +8,7 @@ import {
   liveCommand,
   liveFocus,
   liveSnapshot,
+  liveBroadcastAdvance,
 } from "@/lib/live/model";
 const base = Date.parse("2026-10-18T13:00:00Z");
 const time = (seconds: number) => new Date(base + seconds * 1000).toISOString();
@@ -317,4 +318,19 @@ it("el snapshot en vivo trae los invitados de cada actividad", () => {
   ]);
   // Older snapshots without guests still parse.
   expect(parsed.blocks[1].guests).toEqual([]);
+});
+it("broadcast: solo una versión más nueva y bien formada dispara la lectura", () => {
+  const payload = {
+    version: 5,
+    status: "running",
+    activeBlockId: "10000000-0000-4000-8000-000000000001",
+    serverNow: "2029-10-01T13:00:00+00:00",
+    startedAt: "2029-10-01T13:00:00+00:00",
+  };
+  expect(liveBroadcastAdvance(payload, 4)).toBe(true);
+  expect(liveBroadcastAdvance(payload, 5)).toBe(false);
+  expect(liveBroadcastAdvance(payload, 9)).toBe(false);
+  expect(liveBroadcastAdvance({ ...payload, version: "5" }, 4)).toBe(false);
+  expect(liveBroadcastAdvance(null, 4)).toBe(false);
+  expect(liveBroadcastAdvance({ ...payload, status: "weird" }, 4)).toBe(false);
 });

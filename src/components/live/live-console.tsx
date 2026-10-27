@@ -17,6 +17,7 @@ import {
   type LiveSnapshot,
 } from "@/lib/live/model";
 import { freeTimeLabel, guestLabel, resourceHref } from "@/lib/agenda/model";
+import { liveBroadcastAdvance } from "@/lib/live/model";
 import { sendClientEvent } from "@/lib/client-beacon";
 import { LiveMessageComposer } from "./live-message-composer";
 import { useWakeLock } from "./use-wake-lock";
@@ -31,6 +32,8 @@ import {
 const POLL_MS = 10000;
 const POLL_WITH_REALTIME_MS = 45000;
 const REALTIME_JITTER_MS = 2500;
+// Broadcast has no per-subscriber authorization cost, so a short spread is enough.
+const BROADCAST_JITTER_MS = 400;
 type Command = "start" | "next" | "finish_block" | "close";
 export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const [snapshot, setSnapshot] = useState<LiveSnapshot | null>(initial);
@@ -155,6 +158,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
     document.addEventListener("visibilitychange", focus);
     const client = (supabase.current ??= browserClient());
     let channel: RealtimeChannel | null = null;
+    let broadcast: RealtimeChannel | null = null;
     async function connect() {
       const { data, error } = await client.auth.getSession();
       if (!mounted.current) return;
@@ -165,7 +169,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       await client.realtime.setAuth(data.session.access_token);
       if (!mounted.current) return;
       channel = client
-        .channel(`meeting-live:${initial.meetingId}`, {
+        .channel(`meeting-live-pg:${initial.meetingId}`, {
           config: { postgres_changes_options: { wait: true } },
         })
         .on(
@@ -190,7 +194,9 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           realtimeOk.current = payload.status === "ok";
           setRealtime(payload.status === "ok");
           sendClientEvent(
-            payload.status === "ok" ? "realtime_recovered" : "realtime_fallback",
+            payload.status === "ok"
+              ? "realtime_recovered"
+              : "realtime_fallback",
             { area: "live" },
           );
           if (payload.status === "ok") void refresh();
@@ -206,6 +212,22 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             setRealtime(false);
           }
         });
+      // Prototype: private Broadcast channel announcing each live transition.
+      // Separate from postgres_changes so a missing policy cannot break it,
+      // and the polling safety net keeps running either way.
+      broadcast = client
+        .channel(`meeting-live:${initial.meetingId}`, {
+          config: { private: true },
+        })
+        .on("broadcast", { event: "live_state" }, ({ payload }) => {
+          if (!mounted.current) return;
+          if (!liveBroadcastAdvance(payload, latest.current.version)) return;
+          setTimeout(() => void refresh(), Math.random() * BROADCAST_JITTER_MS);
+        })
+        .subscribe((status) => {
+          if (mounted.current && status === "CHANNEL_ERROR")
+            sendClientEvent("realtime_fallback", { area: "live-broadcast" });
+        });
     }
     void connect().catch(() => {
       if (mounted.current) setRealtime(false);
@@ -220,6 +242,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       window.removeEventListener("focus", focus);
       document.removeEventListener("visibilitychange", focus);
       if (channel) void client.removeChannel(channel);
+      if (broadcast) void client.removeChannel(broadcast);
     };
   }, [initial.meetingId, initial.serverNow, refresh]);
   useEffect(() => {
