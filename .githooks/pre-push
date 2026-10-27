@@ -1,0 +1,7 @@
+#!/bin/sh
+# main cannot be protected without GitHub Pro: gate pushes locally.
+# Enable once per clone with: git config core.hooksPath .githooks
+set -e
+npm run lint
+npm run typecheck
+npm test
