@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ficha de persona · variante B</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.r{width:390px;min-height:1560px;box-sizing:border-box;background:#F6F6F4;color:#1F1F1C;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.4;padding-bottom:32px}
+.top{background:#fff;border-bottom:1px solid #DADAD5;padding:14px 16px 12px;display:flex;flex-direction:column;gap:4px}
+h1{margin:0;font-size:20px}
+.muted{color:#5E5E58;font-size:12px}
+.sec{padding:16px 16px 0;display:flex;flex-direction:column;gap:10px}
+h2{margin:0;font-size:15px}
+.step{font-size:12px;font-weight:700;color:#5E5E58;text-transform:uppercase;letter-spacing:.05em}
+.card{background:#fff;border:1px solid #DADAD5;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:10px;border:1px solid #EDEDEA}
+.optOn{border:2px solid #1F1F1C}
+.opt input{margin-top:3px;width:18px;height:18px}
+.opt label{display:flex;flex-direction:column;gap:2px;flex:1}
+.sub{margin-left:28px;display:flex;gap:8px;align-items:center;font-size:13px;color:#5E5E58}
+.arow{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-top:1px solid #EDEDEA}
+.seg{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:4px}
+.sb{min-height:40px;border-radius:8px;border:1px solid #DADAD5;background:#fff;font-family:inherit;font-size:12px;color:#1F1F1C;padding:0 2px}
+.son{background:#1F1F1C;color:#fff;border-color:#1F1F1C}
+.frozen{background:#F6F6F4;border:1.5px dashed #B9B9B2;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;color:#5E5E58;font-size:13px}
+.sum{background:#1F1F1C;color:#fff;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.sr{display:flex;flex-direction:column;gap:2px;padding-top:8px;border-top:1px solid #3D3D38;font-size:13px}
+.sk{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#C9C9C3}
+.btn{min-height:48px;border-radius:12px;border:1px solid #1F1F1C;background:#1F1F1C;color:#fff;font-size:15px;font-family:inherit}
+</style>
+</helmet>
+<div class="r">
+  <div class="top">
+    <h1>Sofía Paz</h1>
+    <div class="muted">Con cuenta · función habitual: operadora de Multimedia</div>
+  </div>
+
+  <div class="sec">
+    <span class="step">Pregunta 1</span>
+    <h2>¿En qué áreas trabaja?</h2>
+    <div class="card" style="gap:0">
+      <div class="arow" style="border-top:0"><strong>Música</strong><div class="seg"><button class="sb son">—</button><button class="sb">Solo ve</button><button class="sb">Colabora</button><button class="sb">Responsable</button></div></div>
+      <div class="arow"><strong>Sonido</strong><div class="seg"><button class="sb son">—</button><button class="sb">Solo ve</button><button class="sb">Colabora</button><button class="sb">Responsable</button></div></div>
+      <div class="arow"><strong>Stream</strong><div class="seg"><button class="sb">—</button><button class="sb">Solo ve</button><button class="sb son">Colabora</button><button class="sb">Responsable</button></div></div>
+      <div class="arow"><strong>Multimedia</strong><div class="seg"><button class="sb">—</button><button class="sb">Solo ve</button><button class="sb">Colabora</button><button class="sb son">Responsable</button></div></div>    </div>
+    <div class="muted">Con al menos un área ya es parte del equipo. No hace falta elegir un nivel para eso.</div>
+  </div>
+
+  <div class="sec">
+    <span class="step">Pregunta 2</span>
+    <h2>¿Tiene un rol especial?</h2>
+    <div class="card">
+      <div class="opt optOn"><input type="radio" id="e0" name="esp" checked=""><label for="e0"><strong>No</strong><span class="muted">Lo habitual: solo sus áreas</span></label></div>
+      <div class="opt"><input type="radio" id="e1" name="esp"><label for="e1"><strong>Producción</strong><span class="muted">Arma y publica el programa, conduce el vivo</span></label></div>
+      <div class="opt"><input type="radio" id="e2" name="esp"><label for="e2"><strong>Consulta</strong><span class="muted">Lee el programa sin tener áreas (pastor)</span></label></div>
+      <div class="sub"><input type="checkbox" id="ped" disabled=""><label for="ped">Puede hacer pedidos</label></div>
+      <div class="opt"><input type="radio" id="e3" name="esp"><label for="e3"><strong>Admin</strong><span class="muted">Cuentas, accesos y productores</span></label></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <span class="step">Pregunta 3</span>
+    <h2>¿Necesita un pase temporal?</h2>
+    <div class="frozen">
+      <strong>Productor temporal · Conducción</strong>
+      <span>Con fecha de vencimiento. Disponible después del piloto.</span>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sum" aria-live="polite">
+      <span class="sk">Resumen</span>
+      <div class="sr"><span class="sk">Puede ver</span>El programa de sus reuniones, lo compartido por todas las áreas, y borradores y archivos de Multimedia y Stream.</div>
+      <div class="sr"><span class="sk">Puede publicar</span>Multimedia (y sumar colaboradores). Stream, en lo que le den.</div>
+      <div class="sr"><span class="sk">Puede conducir</span>No.</div>
+      <div class="sr"><span class="sk">Hasta cuándo</span>Sin vencimiento.</div>
+    </div>
+    <button class="btn">Guardar</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

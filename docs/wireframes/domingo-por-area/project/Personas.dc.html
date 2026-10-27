@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Personas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.r{width:390px;min-height:1200px;box-sizing:border-box;background:#F6F6F4;color:#1F1F1C;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.4;padding-bottom:32px}
+.top{background:#fff;border-bottom:1px solid #DADAD5;padding:14px 16px 12px;display:flex;flex-direction:column;gap:10px}
+h1{margin:0;font-size:20px}
+.hrow{display:flex;align-items:center;gap:8px}
+.add{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #1F1F1C;background:#1F1F1C;color:#fff;font-family:inherit;font-size:14px}
+input{min-height:44px;border:1px solid #B9B9B2;border-radius:8px;padding:0 10px;font-family:inherit;font-size:14px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.pill{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #DADAD5;background:#fff;font-family:inherit;font-size:13px;color:#1F1F1C}
+.pon{background:#1F1F1C;color:#fff;border-color:#1F1F1C}
+.sec{padding:16px 16px 0;display:flex;flex-direction:column;gap:10px}
+h2{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#5E5E58}
+.list{background:#fff;border:1px solid #DADAD5;border-radius:12px;padding:0 12px}
+.p{display:flex;flex-direction:column;gap:4px;padding:12px 0;border-top:1px solid #EDEDEA;text-decoration:none;color:#1F1F1C}
+.name{display:flex;align-items:center;gap:8px;font-weight:600}
+.lv{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;background:#EDEDEA;color:#3D3D38}
+.lvp{background:#E3EEFB;color:#1B4F8A}
+.lva{background:#1F1F1C;color:#fff}
+.lvc{background:#EEE8FB;color:#5B3E9E}
+.areas{font-size:12px;color:#5E5E58}
+.warn{font-size:12px;color:#7A4B00}
+.muted{color:#5E5E58;font-size:12px}
+</style>
+</helmet>
+<div class="r">
+  <div class="top">
+    <div class="hrow"><h1 style="flex:1">Personas</h1><button class="add">Agregar</button></div>
+    <label for="q" class="muted">Buscar</label>
+    <input id="q" placeholder="Nombre o área">
+    <div class="seg">
+      <button class="pill pon">Todas · 9</button>
+      <button class="pill">Admin</button>
+      <button class="pill">Producción</button>
+      <button class="pill">Consulta</button>
+      <button class="pill">Sin cuenta</button>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Pendiente de aprobar · 1</h2>
+    <div class="list">
+      <a class="p" href="FichaPersonaB.dc.html" style="border-top:0">
+        <span class="name">Nicolás Ferro</span>
+        <span class="warn">Pidió acceso ayer · elegí sus áreas o un rol especial para aprobar</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Con acceso</h2>
+    <div class="list">
+      <a class="p" href="FichaPersonaB.dc.html" style="border-top:0"><span class="name">Damián Jure <span class="lv lva">Admin</span></span><span class="areas">Sin áreas</span></a>
+      <a class="p" href="FichaPersonaB.dc.html"><span class="name">Carla Méndez <span class="lv lvp">Producción</span></span><span class="areas">Sin áreas</span></a>
+      <a class="p" href="FichaPersonaB.dc.html"><span class="name">Martín Sosa</span><span class="areas">Música: Responsable</span></a>
+      <a class="p" href="FichaPersonaB.dc.html"><span class="name">Gabriel Ruiz</span><span class="areas">Sonido: Responsable · Stream: Solo ve</span></a>
+      <a class="p" href="FichaPersonaB.dc.html"><span class="name">Tomás Ibarra</span><span class="areas">Stream: Responsable</span></a>
+      <a class="p" href="FichaPersonaB.dc.html"><span class="name">Sofía Paz</span><span class="areas">Multimedia: Responsable · Stream: Colabora</span></a>
+      <a class="p" href="FichaPersonaB.dc.html"><span class="name">Valentina Díaz</span><span class="areas">Música: Colabora</span></a>
+      <a class="p" href="FichaPersonaB.dc.html"><span class="name">Andrés Vega <span class="lv lvc">Consulta + pedidos</span></span><span class="areas">Pastor</span></a>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Sin cuenta · solo directorio</h2>
+    <div class="list">
+      <a class="p" href="FichaPersonaB.dc.html" style="border-top:0"><span class="name">Diego Funes</span><span class="areas">Recepción · ujier · se lo asigna, no entra a la app</span></a>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

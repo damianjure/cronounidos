@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Producción · Calendario</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.r{width:390px;height:844px;box-sizing:border-box;background:#F4F5F7;color:#14161A;font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.4;display:flex;flex-direction:column}
+.hdr{background:#fff;padding:16px 16px 14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 0 #E3E5EA}
+.who{display:flex;gap:12px;align-items:center}
+.av{width:40px;height:40px;border-radius:20px;background:#1B4F8A;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+.hi{font-size:18px;font-weight:700}
+.sub{font-size:12px;color:#5A6070}
+.icon{width:44px;height:44px;border:0;border-radius:12px;background:#F4F5F7;display:flex;align-items:center;justify-content:center;position:relative}
+.badge{position:absolute;top:6px;right:6px;min-width:18px;height:18px;border-radius:9px;background:#C2410C;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.body{flex:1;padding:16px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.hero{background:#1B4F8A;color:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.hero .k{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#C9DBF2}
+.hero .t{font-size:20px;font-weight:800}
+.bar{height:8px;border-radius:4px;background:#3D6BA3;overflow:hidden}
+.bar span{display:block;height:100%;width:67%;background:#fff}
+.hero .row{display:flex;justify-content:space-between;font-size:13px;color:#E4EDF8}
+.sec{display:flex;justify-content:space-between;align-items:baseline}
+.st{font-size:15px;font-weight:700}
+a{color:#1B4F8A;font-weight:600;font-size:13px;text-decoration:none}
+.card{background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(20,22,26,.06),0 0 0 1px #E3E5EA}
+.li{display:flex;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid #EEF0F3}
+.li:first-child{border-top:0}
+.pill{font-size:11px;font-weight:700;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.warn{background:#FDEBD3;color:#7A3E00}
+.okp{background:#DDF2E4;color:#145A2E}
+.blue{background:#E3EEFB;color:#123A66}
+.grow{flex:1;min-width:0}
+.ln{font-weight:600}
+.ms{font-size:12px;color:#5A6070}
+.btn{font:inherit;font-size:13px;font-weight:700;min-height:44px;padding:0 14px;border-radius:10px;border:0;background:#1B4F8A;color:#fff}
+.nav{background:#fff;box-shadow:0 -1px 0 #E3E5EA;display:flex;padding:6px 4px 14px}
+.nav button{flex:1;font:inherit;font-size:11px;font-weight:600;border:0;background:transparent;color:#5A6070;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:52px;padding-top:6px}
+.nav .on{color:#1B4F8A}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ar{background:#fff;border-radius:12px;box-shadow:0 0 0 1px #E3E5EA;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.ar .n{font-weight:700}
+.btnw{font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:0;background:#fff;color:#1B4F8A}
+.tabs{display:flex;gap:6px;background:#fff;padding:0 16px 12px;box-shadow:0 1px 0 #E3E5EA}
+.tabs button{font:inherit;font-size:13px;font-weight:600;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid #E3E5EA;background:#fff;color:#5A6070}
+.tabs .on{background:#14161A;color:#fff;border-color:#14161A}
+.mt{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-top:1px solid #EEF0F3}
+.mt:first-child{border-top:0}
+.d{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gray{background:#ECEDF0;color:#3D424D}
+.redp{background:#FBE1DC;color:#8A1F0B}
+.q{font-size:13px;margin-top:4px}
+.ans{background:#F4F5F7;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{font:inherit;font-size:12px;font-weight:600;min-height:36px;padding:0 10px;border-radius:999px;border:1px solid #E3E5EA;background:#fff;color:#14161A}
+.chips .on{background:#E3EEFB;border-color:#B9D2F0;color:#123A66}
+.srch{font:inherit;min-height:44px;border:1px solid #E3E5EA;border-radius:10px;padding:0 12px;background:#fff;width:100%;box-sizing:border-box}
+.av2{width:36px;height:36px;border-radius:18px;background:#E3EEFB;color:#123A66;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.tag{font-size:11px;font-weight:600;border-radius:6px;padding:2px 6px;background:#F4F5F7;color:#3D424D}
+.ro{display:flex;gap:8px;align-items:center;background:#F4F5F7;border-radius:10px;padding:8px 10px;font-size:12px;color:#3D424D}
+.mx{display:grid;grid-template-columns:110px repeat(4,minmax(0,1fr));font-size:12px}
+.mx div{padding:8px 4px;border-top:1px solid #EEF0F3;display:flex;align-items:center;justify-content:center;text-align:center}
+.mx .h{font-weight:700;color:#5A6070;border-top:0}
+.mx .n{justify-content:flex-start;font-weight:600;padding-left:12px}
+.mx .g{grid-column:1 / -1;justify-content:flex-start;padding-left:12px;background:#F4F5F7;font-weight:700;color:#5A6070}
+.c{width:30px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:800}
+.cf{background:#DDF2E4;color:#145A2E}.cp{background:#FDEBD3;color:#7A3E00}.cn{background:#FBE1DC;color:#8A1F0B}.cl{background:#E3EEFB;color:#123A66}.cx{background:#ECEDF0;color:#5A6070}
+.lg{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:#3D424D}
+.lg span{display:flex;gap:4px;align-items:center}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;font-size:12px;text-align:center}
+.cal .d{min-height:46px;border-radius:8px;background:#fff;box-shadow:0 0 0 1px #E3E5EA;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:4px;gap:3px}
+.cal .o{background:transparent;box-shadow:none;color:#9AA0AC}
+.dot{width:8px;height:8px;border-radius:4px}
+</style>
+</helmet>
+<div class="r">
+<div class="hdr"><div><div class="sub">Más › Calendario</div><div class="hi">Noviembre 2026</div></div><div style="display:flex;gap:6px"><button class="icon" aria-label="Mes anterior">‹</button><button class="icon" aria-label="Mes siguiente">›</button></div></div>
+<div class="body">
+<div class="cal"><div class="ms" style="font-weight:700">L</div><div class="ms" style="font-weight:700">M</div><div class="ms" style="font-weight:700">M</div><div class="ms" style="font-weight:700">J</div><div class="ms" style="font-weight:700">V</div><div class="ms" style="font-weight:700">S</div><div class="ms" style="font-weight:700">D</div><div class="d o"><span>26</span><span style="display:flex;gap:2px"></span></div><div class="d o"><span>27</span><span style="display:flex;gap:2px"></span></div><div class="d o"><span>28</span><span style="display:flex;gap:2px"></span></div><div class="d o"><span>29</span><span style="display:flex;gap:2px"></span></div><div class="d o"><span>30</span><span style="display:flex;gap:2px"></span></div><div class="d o"><span>31</span><span style="display:flex;gap:2px"></span></div><div class="d"><span>1</span><span style="display:flex;gap:2px"><span class="dot" style="background:#E0A23A"></span></span></div><div class="d"><span>2</span><span style="display:flex;gap:2px"></span></div><div class="d"><span>3</span><span style="display:flex;gap:2px"></span></div><div class="d"><span>4</span><span style="display:flex;gap:2px"><span class="dot" style="background:#C2410C"></span></span></div><div class="d"><span>5</span><span style="display:flex;gap:2px"></span></div><div class="d"><span>6</span><span style="display:flex;gap:2px"></span></div><div class="d"><span>7</span><span style="display:flex;gap:2px"></span></div><div class="d"><span>8</span><span style="display:flex;gap:2px"><span class="dot" style="background:#9AA0AC"></span></span></div><div class="d"><span>9</span><span style="display:flex;gap:2px"></span></div><div class="d"><span>10</span><span style="display:flex;gap:2px"></span></div><div class="d"><span>11</span><span style="display:flex;gap:2px"></span></div><div class="d"><span>12</span><span style="display:flex;gap:2px"></span></div><div class="d"><span>13</span><span style="display:flex;gap:2px"></span></div><div class="d"><span>14</span><span style="display:flex;gap:2px"><span class="dot" style="background:#9AA0AC"></span></span></div><div class="d"><span>15</span><span style="display:flex;gap:2px"><span class="dot" style="background:#9AA0AC"></span></span></div><div class="d"><span>16</span><span style="display:flex;gap:2px"></span></div><div class="d"><span>17</span><span style="display:flex;gap:2px"></span></div><div class="d"><span>18</span><span style="display:flex;gap:2px"></span></div><div class="d"><span>19</span><span style="display:flex;gap:2px"></span></div><div class="d"><span>20</span><span style="display:flex;gap:2px"></span></div><div class="d"><span>21</span><span style="display:flex;gap:2px"></span></div><div class="d"><span>22</span><span style="display:flex;gap:2px"><span class="dot" style="background:#9AA0AC"></span></span></div></div>
+<div class="lg"><span><span class="dot" style="background:#E0A23A"></span>Cobertura 60–89%</span><span><span class="dot" style="background:#C2410C"></span>Menos de 60%</span><span><span class="dot" style="background:#1E6B3A"></span>90% o más</span><span><span class="dot" style="background:#9AA0AC"></span>Sin puestos</span></div>
+<div class="sec"><span class="st">Dom 1/11</span><span class="pill okp">Publicada</span></div>
+<div class="card"><div class="li"><div class="grow"><div class="ln">Reunión del domingo · 10:00</div><div class="ms">Cobertura 82% · 3 sin responder</div></div><a href="#">Abrir</a></div></div>
+<div class="ms">Producción y Admin ven todas las reuniones con su cobertura. Las demás personas ven solo donde están asignadas.</div>
+</div>
+<nav class="nav" aria-label="Menú principal">
+<button><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"></path></svg>Inicio</button>
+<button><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M4 10h16"></path></svg>Reuniones</button>
+<button><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg>En vivo</button>
+<button><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"></path></svg>Pedidos</button>
+<button class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="19" cy="12" r="1.5"></circle></svg>Más</button>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

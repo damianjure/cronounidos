@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Escenario en celular · Sonido</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.r{box-sizing:border-box;background:#111110;color:#F2F2EE;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px 16px;display:flex;flex-direction:column;gap:14px}
+.p{width:390px;height:844px}
+.l{width:844px;height:390px;flex-direction:row;gap:20px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#B8B8B0}
+.clock{font-variant-numeric:tabular-nums;font-weight:700;color:#F2F2EE;font-size:18px}
+.seg{display:flex;background:#2A2A27;border-radius:10px;padding:3px}
+.seg button{font:inherit;font-size:13px;font-weight:600;min-height:36px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:#B8B8B0}
+.seg .on{background:#F2F2EE;color:#111110}
+.lbl{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9FC3EE}
+.now{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.ttl{font-size:40px;font-weight:800;line-height:1.05}
+.timer{font-size:88px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.state{align-self:flex-start;font-size:16px;font-weight:700;border-radius:8px;padding:4px 10px;background:#F4B860;color:#2A1A00}
+.ind{background:#22324A;border-radius:10px;padding:10px 12px;font-size:16px}
+.ind b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#9FC3EE;margin-bottom:2px}
+.mine{background:#1E4A30;border-radius:10px;padding:10px 12px;font-size:17px;font-weight:700}
+.next{border-top:1px solid #3A3A36;padding-top:12px;display:flex;flex-direction:column;gap:4px;font-size:22px;font-weight:700}
+.msg{background:#F2F2EE;color:#111110;border-radius:12px;padding:12px 14px;font-size:18px;font-weight:700}
+.muted{color:#B8B8B0;font-size:14px;font-weight:400}
+.col{display:flex;flex-direction:column;gap:12px}
+</style>
+</helmet>
+<div class="r p">
+<div class="top"><div class="seg"><button>Lista</button><button class="on">Escenario</button></div><span class="clock">10:47</span></div>
+<div class="msg">Producción: «Cerrar en 5 min, sigue Cierre»</div>
+<div class="now">
+<div class="lbl">Ahora · Prédica</div>
+<div class="timer">35:00</div>
+<div class="state">Quedan 35 min · +2 min</div>
+<div class="ind"><b>Sonido</b>Micrófono de solapa del pastor; bajar ambiente.</div>
+</div>
+<div class="next"><span class="lbl">Sigue · 11:24</span>Cierre · 8 min<div class="ind" style="font-weight:400"><b>Sonido</b>Abrir 4 voces y teclado antes del final.</div></div>
+<div class="muted">Pantalla siempre encendida. Tocá «Lista» para volver a la vista completa.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
