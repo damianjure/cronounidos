@@ -4,11 +4,12 @@
 // Text is always inserted with textContent, never as HTML.
 (function () {
   var TTL = 7 * 24 * 60 * 60 * 1000;
+  var SKEW = 5 * 60 * 1000;
   var DB = "crono-offline";
   var ZONE = "America/Argentina/Buenos_Aires";
   function expired(syncedAt, now) {
     var t = Date.parse(syncedAt);
-    return !isFinite(t) || now < t || now - t >= TTL;
+    return !isFinite(t) || now < t - SKEW || now - t >= TTL;
   }
   function el(doc, tag, text) {
     var node = doc.createElement(tag);

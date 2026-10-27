@@ -130,5 +130,7 @@ it("expires after exactly 7 days and treats a bad date as expired", () => {
   );
   expect(offlineExpired(snapshot.syncedAt, synced + OFFLINE_TTL_MS)).toBe(true);
   expect(offlineExpired("nope", synced)).toBe(true);
-  expect(offlineExpired(snapshot.syncedAt, synced - 1)).toBe(true); // clock went backwards
+  // A clock set back a few minutes must not destroy the copy; far back does.
+  expect(offlineExpired(snapshot.syncedAt, synced - 4 * 60 * 1000)).toBe(false);
+  expect(offlineExpired(snapshot.syncedAt, synced - 6 * 60 * 1000)).toBe(true);
 });

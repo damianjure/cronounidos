@@ -147,3 +147,31 @@ it("deleteOfflineDatabase drops the whole database and resolves even when blocke
   vi.unstubAllGlobals();
   await deleteOfflineDatabase(); // no indexedDB at all: still resolves
 });
+
+it("sync wipes another user's copy before fetching, even if the fetch then fails", async () => {
+  const b = memoryBackend();
+  await saveSnapshot(b, snap(ana));
+  const fetcher = async () => res(500);
+  expect(
+    await syncOffline({ backend: b, userId: beto, fetcher, now: () => t0 }),
+  ).toBe("kept");
+  expect(b.dump().size).toBe(0);
+});
+it("sync does not write a response that arrives after being aborted (logout)", async () => {
+  const b = memoryBackend();
+  const controller = new AbortController();
+  const fetcher = async () => {
+    controller.abort();
+    return res(200, snap(ana, t0));
+  };
+  expect(
+    await syncOffline({
+      backend: b,
+      userId: ana,
+      fetcher,
+      now: () => t0,
+      signal: controller.signal,
+    }),
+  ).toBe("kept");
+  expect(b.dump().size).toBe(0);
+});

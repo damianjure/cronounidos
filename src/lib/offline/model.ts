@@ -35,11 +35,15 @@ export const offlineSnapshot = z.strictObject({
 });
 export type OfflineSnapshot = z.infer<typeof offlineSnapshot>;
 export type OfflineMeeting = z.infer<typeof offlineMeeting>;
-// A clock that went backwards (synced "in the future") is treated as expired.
+// Tolerates a few minutes of clock skew; a copy synced further in the future
+// than that is treated as expired.
+export const OFFLINE_SKEW_MS = 5 * 60 * 1000;
 export function offlineExpired(syncedAt: string, now: number) {
   const synced = Date.parse(syncedAt);
   return (
-    !Number.isFinite(synced) || now < synced || now - synced >= OFFLINE_TTL_MS
+    !Number.isFinite(synced) ||
+    now < synced - OFFLINE_SKEW_MS ||
+    now - synced >= OFFLINE_TTL_MS
   );
 }
 export function projectAgenda(agenda: Agenda): OfflineMeeting {

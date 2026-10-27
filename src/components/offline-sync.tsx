@@ -8,20 +8,26 @@ import { syncOffline } from "@/lib/offline/sync";
 export function OfflineSync({ userId }: { userId: string }) {
   useEffect(() => {
     if (typeof indexedDB === "undefined") return;
+    const controller = new AbortController();
     const run = () => {
       if (!navigator.onLine || document.visibilityState !== "visible") return;
       void syncOffline({
         backend: idbBackend,
         userId,
+        signal: controller.signal,
         now: Date.now,
         fetcher: () =>
-          fetch(appPath("/api/offline/snapshot"), { cache: "no-store" }),
+          fetch(appPath("/api/offline/snapshot"), {
+            cache: "no-store",
+            signal: controller.signal,
+          }),
       });
     };
     run();
     window.addEventListener("online", run);
     document.addEventListener("visibilitychange", run);
     return () => {
+      controller.abort();
       window.removeEventListener("online", run);
       document.removeEventListener("visibilitychange", run);
     };

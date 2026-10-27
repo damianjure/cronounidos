@@ -114,7 +114,7 @@ it("shows nothing but a notice when the copy is missing, expired or from the fut
   for (const [snap, now] of [
     [null, Date.parse(synced)],
     [snapshot, Date.parse(synced) + OFFLINE_TTL_MS],
-    [snapshot, Date.parse(synced) - 1],
+    [snapshot, Date.parse(synced) - 6 * 60 * 1000],
   ] as const) {
     const r = root();
     expect(api.render(doc, r, snap, now)).toBe(false);
