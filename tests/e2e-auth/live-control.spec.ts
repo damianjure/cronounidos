@@ -147,7 +147,7 @@ commit;`,
 
     // The console learns it (Broadcast or the next sync) and can only watch.
     await page.reload();
-    await expect(panel).toContainText("Otra persona tiene el control");
+    await expect(panel).toContainText("Operador DEMO tiene el control");
     await expect(
       page.getByRole("region", { name: "Acciones en vivo" }),
     ).toHaveCount(0);
@@ -156,7 +156,7 @@ commit;`,
     await panel.getByRole("button", { name: "Tomar el control" }).click();
     await expect(panel).toContainText("La otra persona dejará de poder avanzar");
     await panel.getByRole("button", { name: "Cancelar" }).click();
-    await expect(panel).toContainText("Otra persona tiene el control");
+    await expect(panel).toContainText("Operador DEMO tiene el control");
     await panel.getByRole("button", { name: "Tomar el control" }).click();
     await panel.getByRole("button", { name: "Sí, tomar el control" }).click();
     await expect(panel).toContainText("Tenés el control del vivo.");
