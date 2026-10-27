@@ -54,33 +54,17 @@ export type Agenda = {
   // Null when the account has no linked person: there is nothing to prioritize.
   viewer?: AgendaViewer | null;
 };
-// What the viewer has to do with one activity. «Mío» wins over «Mi equipo».
-// Rejected and replaced assignments are not current work of their own.
+// What the viewer has to do with one activity, from the facts the database
+// computes for the caller (get_agenda_relevance). «Mío» wins over «Mi equipo».
+export type AgendaFacts = { mine: boolean; teamIds: string[] };
 export function agendaRelevance(
-  block: {
-    links: {
-      personId: string;
-      teamId: string | null;
-      status: string;
-      replaced: boolean;
-    }[];
-    blockTeamId: string | null;
-    subPeopleIds: string[];
-  },
+  facts: AgendaFacts | undefined,
   viewer: AgendaViewer,
 ): AgendaRelevance {
-  const current = block.links.filter(
-    (l) => !l.replaced && l.status !== "unavailable",
-  );
-  if (
-    viewer.personId &&
-    (current.some((l) => l.personId === viewer.personId) ||
-      block.subPeopleIds.includes(viewer.personId))
-  )
-    return "mine";
+  if (!facts) return null;
+  if (facts.mine) return "mine";
   const mine = new Set(viewer.teamIds);
-  const teams = [block.blockTeamId, ...current.map((l) => l.teamId)];
-  return teams.some((id) => id && mine.has(id)) ? "team" : null;
+  return facts.teamIds.some((id) => mine.has(id)) ? "team" : null;
 }
 // Filter without reordering, and say how many activities were hidden so the
 // list never pretends to be a continuous timeline.

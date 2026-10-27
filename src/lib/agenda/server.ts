@@ -9,6 +9,7 @@ import {
   type Agenda,
   type AgendaBlock,
   type AgendaPerson,
+  type AgendaFacts,
   type AgendaViewer,
   agendaRelevance,
 } from "./model";
@@ -89,8 +90,6 @@ const blockRows = z.array(
       z.object({
         assignments: one(
           z.object({
-            status: z.string(),
-            replaced_by_id: z.string().nullable(),
             people: one(person),
             teams: one(team),
             roles: one(z.object({ name: z.string() })),
@@ -108,6 +107,13 @@ const blockRows = z.array(
         people: one(person),
       }),
     ),
+  }),
+);
+const agendaFactRows = z.array(
+  z.object({
+    blockKey: z.string(),
+    mine: z.boolean(),
+    teamIds: z.array(z.string()),
   }),
 );
 export async function loadAgenda(id: string): Promise<Agenda> {
@@ -152,7 +158,7 @@ export async function loadAgenda(id: string): Promise<Agenda> {
       block_announcements(sort_order,announcements(id,title,description)),
       block_messages(sort_order,messages(id,title)),
       resource_links(resources(id,title,url,storage_path)),
-      block_assignment_links(assignments(status,replaced_by_id,people(id,first_name,last_name),teams(id,name),roles(name))),
+      block_assignment_links(assignments(people(id,first_name,last_name),teams(id,name),roles(name))),
       block_subactivities(id,title,offset_seconds,duration_seconds,notes,people(id,first_name,last_name))
     `,
       )
@@ -181,6 +187,18 @@ export async function loadAgenda(id: string): Promise<Agenda> {
       personId,
       teamIds: memberships.data.map((row) => row.team_id as string),
     };
+  }
+  // Facts about the caller only; a plain member cannot read the assignment
+  // links this would otherwise need.
+  const facts = new Map<string, AgendaFacts>();
+  if (viewer) {
+    const relevance = await a.client.rpc("get_agenda_relevance", {
+      p_meeting: id,
+    });
+    if (relevance.error)
+      throw new Error("No se pudo calcular qué actividades son tuyas.");
+    for (const row of agendaFactRows.parse(relevance.data))
+      facts.set(row.blockKey, { mine: row.mine, teamIds: row.teamIds });
   }
   const format = new Intl.DateTimeFormat("es-AR", {
     timeZone: r.timezone,
@@ -215,27 +233,7 @@ export async function loadAgenda(id: string): Promise<Agenda> {
       );
       if (b.teams) teams.set(b.teams.id, b.teams);
       const relevance = viewer
-        ? agendaRelevance(
-            {
-              links: b.block_assignment_links.flatMap((l) =>
-                l.assignments?.people
-                  ? [
-                      {
-                        personId: l.assignments.people.id,
-                        teamId: l.assignments.teams?.id ?? null,
-                        status: l.assignments.status,
-                        replaced: l.assignments.replaced_by_id !== null,
-                      },
-                    ]
-                  : [],
-              ),
-              blockTeamId: b.teams?.id ?? null,
-              subPeopleIds: b.block_subactivities.flatMap((s) =>
-                s.people ? [s.people.id] : [],
-              ),
-            },
-            viewer,
-          )
+        ? agendaRelevance(facts.get(b.client_key), viewer)
         : undefined;
       return {
         relevance,
