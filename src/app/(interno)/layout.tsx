@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 import { requireAccess } from "@/lib/auth";
+import { OfflineSync } from "@/components/offline-sync";
 import { SetupNotice } from "@/components/setup-notice";
 export default async function InternalLayout({
   children,
@@ -17,5 +18,10 @@ export default async function InternalLayout({
         <SetupNotice />
       </>
     );
-  return children;
+  return (
+    <>
+      {children}
+      {access.state === "approved" && <OfflineSync userId={access.user.id} />}
+    </>
+  );
 }

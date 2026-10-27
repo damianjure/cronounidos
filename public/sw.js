@@ -1,9 +1,9 @@
 // Scope comes from the registered script URL, never from a separate runtime flag.
 const SCOPE = new URL('./', self.location.href);
 const PREFIX = `chrono-public-shell:${SCOPE.pathname === '/' ? 'root' : 'crono'}:`;
-const CACHE = `${PREFIX}v3`;
+const CACHE = `${PREFIX}v4`;
 const path = value => `${SCOPE.pathname}${value}`;
-const SHELL = ['offline.html', 'icons/icon-192.png', 'icons/icon-512.png'].map(path);
+const SHELL = ['offline.html', 'offline-reader.js', 'icons/icon-192.png', 'icons/icon-512.png'].map(path);
 const owned = key => key.startsWith(PREFIX) || (SCOPE.pathname === '/' && /^chrono-public-shell-v[12]$/.test(key));
 self.addEventListener('install', event => {
  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
@@ -13,7 +13,14 @@ self.addEventListener('activate', event => {
  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => owned(key) && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
 self.addEventListener('message', event => {
- if (event.data === 'LOGOUT') event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(owned).map(key => caches.delete(key)))));
+ if (event.data === 'LOGOUT') event.waitUntil(Promise.all([
+  caches.keys().then(keys => Promise.all(keys.filter(owned).map(key => caches.delete(key)))),
+  // Read-only offline copy (IndexedDB) goes with the session.
+  new Promise(resolve => {
+   const request = indexedDB.deleteDatabase('crono-offline');
+   request.onsuccess = request.onerror = request.onblocked = () => resolve();
+  }),
+ ]));
 });
 self.addEventListener('fetch', event => {
  if (event.request.method !== 'GET') return;

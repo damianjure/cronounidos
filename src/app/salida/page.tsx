@@ -1,6 +1,7 @@
 "use client";
 import { clearDirectorySearch } from "@/components/directory/use-directory-search";
 import { ownsAppCache } from "@/lib/app-path";
+import { deleteOfflineDatabase } from "@/lib/offline/store";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 export default function Logout() {
@@ -12,6 +13,8 @@ export default function Logout() {
       } catch {
         /* Storage can be disabled; cache cleanup must still run. */
       }
+      // The read-only offline copy must not outlive the session.
+      await deleteOfflineDatabase();
       if ("caches" in window) {
         await Promise.all(
           (await caches.keys())

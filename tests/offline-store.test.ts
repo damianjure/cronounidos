@@ -60,3 +60,90 @@ it("clearSnapshots empties the store", async () => {
   await clearSnapshots(b);
   expect(b.dump().size).toBe(0);
 });
+import { syncOffline, SYNC_MIN_INTERVAL_MS } from "@/lib/offline/sync";
+const res = (status: number, body?: unknown) =>
+  ({
+    status,
+    ok: status >= 200 && status < 300,
+    json: async () => body,
+  }) as Response;
+it("sync stores a fresh snapshot, and skips when the stored one is recent", async () => {
+  const b = memoryBackend();
+  const fetcher = async () => res(200, snap(ana, t0));
+  expect(
+    await syncOffline({ backend: b, userId: ana, fetcher, now: () => t0 }),
+  ).toBe("synced");
+  const spy = async () => {
+    throw new Error("must not fetch");
+  };
+  expect(
+    await syncOffline({
+      backend: b,
+      userId: ana,
+      fetcher: spy,
+      now: () => t0 + SYNC_MIN_INTERVAL_MS - 1,
+    }),
+  ).toBe("fresh");
+  expect(
+    await syncOffline({
+      backend: b,
+      userId: ana,
+      fetcher,
+      now: () => t0 + SYNC_MIN_INTERVAL_MS,
+    }),
+  ).toBe("synced");
+});
+it("sync wipes local data when the session is gone (401)", async () => {
+  const b = memoryBackend();
+  await saveSnapshot(b, snap(ana));
+  expect(
+    await syncOffline({
+      backend: b,
+      userId: ana,
+      fetcher: async () => res(401),
+      now: () => t0 + SYNC_MIN_INTERVAL_MS,
+    }),
+  ).toBe("signed-out");
+  expect(b.dump().size).toBe(0);
+});
+it("sync keeps the old copy on server errors, bad payloads and network failures", async () => {
+  const b = memoryBackend();
+  await saveSnapshot(b, snap(ana));
+  const later = () => t0 + SYNC_MIN_INTERVAL_MS;
+  for (const fetcher of [
+    async () => res(500),
+    async () => res(200, { notes: "privada" }),
+    async () => {
+      throw new Error("offline");
+    },
+  ])
+    expect(
+      await syncOffline({ backend: b, userId: ana, fetcher, now: later }),
+    ).toBe("kept");
+  expect(b.dump().size).toBe(1);
+});
+it("sync does not treat another user's recent copy as fresh", async () => {
+  const b = memoryBackend();
+  await saveSnapshot(b, snap(ana));
+  const fetcher = async () => res(200, snap(beto, t0));
+  expect(
+    await syncOffline({ backend: b, userId: beto, fetcher, now: () => t0 }),
+  ).toBe("synced");
+  expect(await readSnapshot(b, ana, t0)).toBeNull();
+});
+import { deleteOfflineDatabase, OFFLINE_DB } from "@/lib/offline/store";
+import { vi } from "vitest";
+it("deleteOfflineDatabase drops the whole database and resolves even when blocked", async () => {
+  for (const event of ["onsuccess", "onerror", "onblocked"] as const) {
+    const deleteDatabase = vi.fn(() => {
+      const request: Record<string, (() => void) | undefined> = {};
+      queueMicrotask(() => request[event]?.());
+      return request;
+    });
+    vi.stubGlobal("indexedDB", { deleteDatabase });
+    await deleteOfflineDatabase();
+    expect(deleteDatabase).toHaveBeenCalledWith(OFFLINE_DB);
+  }
+  vi.unstubAllGlobals();
+  await deleteOfflineDatabase(); // no indexedDB at all: still resolves
+});
