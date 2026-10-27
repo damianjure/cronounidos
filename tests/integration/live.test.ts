@@ -963,6 +963,7 @@ async function control(user: string | null, meetingId: string) {
   return rpc(user, "get_live_control", [meetingId]) as Promise<{
     hasController: boolean;
     isMe: boolean;
+    controllerName: string | null;
   }>;
 }
 it("quien inicia el vivo queda como único controlador y otro operador no puede avanzar", async () => {
@@ -1012,15 +1013,10 @@ it("el control informa quién lo tiene y deja de nombrar a nadie al cederlo", as
     "select display_name from public.profiles where user_id=$1",
     [operator],
   );
-  const held = (await control(admin, m.meetingId)) as {
-    controllerName: string | null;
-  };
+  const held = await control(admin, m.meetingId);
   expect(held.controllerName).toBe(name.rows[0].display_name);
   await rpc(operator, "release_live_control", [m.meetingId]);
-  expect(
-    ((await control(admin, m.meetingId)) as { controllerName: string | null })
-      .controllerName,
-  ).toBeNull();
+  expect((await control(admin, m.meetingId)).controllerName).toBeNull();
 });
 it("ceder el control lo deja libre: cualquier operador puede tomarlo, no el que no lo tiene", async () => {
   const m = await meeting();
