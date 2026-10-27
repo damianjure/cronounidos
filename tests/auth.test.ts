@@ -180,6 +180,20 @@ it("errores de auth 5xx fallan cerrado", async () => {
   });
   await expect(accessContext()).rejects.toThrow("verificar la sesión");
 });
+it("un fallo de red hacia Auth no se toma como sesión terminada", async () => {
+  mocks.getUser.mockResolvedValue({
+    data: { user: null },
+    error: { name: "AuthRetryableFetchError", status: 0 },
+  });
+  await expect(accessContext()).rejects.toThrow("verificar la sesión");
+});
+it("una sesión inválida sigue siendo anónima", async () => {
+  mocks.getUser.mockResolvedValue({
+    data: { user: null },
+    error: { name: "AuthApiError", status: 400 },
+  });
+  await expect(accessContext()).resolves.toEqual({ state: "anonymous" });
+});
 it("error de RLS/schema no se silencia como lista vacía", async () => {
   const q = {
     select: () => q,
