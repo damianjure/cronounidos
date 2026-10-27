@@ -217,3 +217,9 @@ El propietario eligió marcar los dos casos: asterisco rojo (`var(--danger)`) en
 ## Paso 5 del plan 26/10/2026 — control del vivo y motivo de rechazo
 - **Control único del vivo:** quien inicia la reunión es el controlador. Los demás operadores miran y pueden tomar el control tras una confirmación explícita; el traspaso queda registrado. Un controlador puede ceder sin dejar el vivo en manos de nadie: con el control libre, cualquier operador con `operate_live` puede avanzar. Es el modelo de Planning Center LIVE, sin permisos finos nuevos (la matriz C01–C62 sigue congelada).
 - **Motivo al rechazar:** obligatorio (3 a 300 caracteres) para «No disponible»; privado, visible para planificación y líderes solo a través del aviso. Cambia el contrato de `respond_assignments`/`confirm_assignment` (parámetro opcional `p_reason`). Elegido por el plan (modelo Elvanto); no se pidió confirmación aparte al propietario.
+
+## Decisiones abiertas cerradas — 27/10/2026
+- **Motivo de rechazo en el historial:** el propietario decidió conservarlo al volver a confirmar. Hoy se borra; falta implementarlo (requiere una migración nueva).
+- **Broadcast del vivo:** sigue siendo solo un aviso de «hay algo nuevo»; cada cliente pide el snapshot. Se revisa con las mediciones del piloto físico (objetivo p95 ≤ 1 s).
+- **Correo:** queda apagado. El resumen diario no se hace por ahora.
+- **Escenario:** la información sale de las notas de cada bloque del programa, sin módulo propio.
