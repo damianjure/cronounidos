@@ -1,0 +1,79 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn(), from: vi.fn() }));
+vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("@/app/auth/actions", () => ({ signOut: vi.fn() }));
+import Dashboard from "../src/app/(interno)/inicio/page";
+
+type Result = { data?: unknown; error: unknown; count?: number | null };
+const failure = { message: "boom", code: "XX000" };
+function chain(result: Result) {
+  const q: Record<string, unknown> = {
+    then: (resolve: (value: Result) => unknown) => resolve(result),
+  };
+  for (const method of ["select", "eq", "gte", "in", "order", "limit", "is"])
+    q[method] = () => q;
+  return q;
+}
+function setup(overrides: {
+  notifications?: Result;
+  upcoming?: Result;
+  mine?: Result;
+  can?: Result;
+}) {
+  m.from.mockImplementation((table: string) =>
+    chain(
+      table === "personal_notifications"
+        ? (overrides.notifications ?? { count: 0, error: null })
+        : (overrides.upcoming ?? { data: [], error: null }),
+    ),
+  );
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "my_assignment_calendar"
+      ? (overrides.mine ?? { data: [], error: null })
+      : name === "onboarding_counts"
+        ? { data: null, error: null }
+        : (overrides.can ?? { data: false, error: null }),
+  );
+}
+beforeEach(() => {
+  vi.resetAllMocks();
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    user: { email: "ana@example.invalid" },
+    client: { from: m.from, rpc: m.rpc },
+  });
+});
+const render = async () => renderToStaticMarkup(await Dashboard());
+
+it("keeps the page when one card query fails and flags only that card", async () => {
+  setup({ upcoming: { data: null, error: failure } });
+  const html = await render();
+  expect(html).toContain("Tus asignaciones");
+  expect(html).toContain("Cerrar sesión");
+  expect(html).toContain("No pudimos cargar los próximos encuentros");
+  expect(html).not.toContain("No pudimos cargar tus asignaciones");
+});
+it("flags assignments when my_assignment_calendar fails or is malformed", async () => {
+  setup({ mine: { data: null, error: failure } });
+  expect(await render()).toContain("No pudimos cargar tus asignaciones");
+  setup({ mine: { data: [{ nope: 1 }], error: null } });
+  expect(await render()).toContain("No pudimos cargar tus asignaciones");
+});
+it("renders even if every query fails", async () => {
+  setup({
+    notifications: { data: null, error: failure, count: null },
+    upcoming: { data: null, error: failure },
+    mine: { data: null, error: failure },
+    can: { data: null, error: failure },
+  });
+  const html = await render();
+  expect(html).toContain("Inicio del equipo");
+  expect(html).toContain("Tu cuenta");
+});
+it("shows the happy path unchanged", async () => {
+  setup({});
+  const html = await render();
+  expect(html).not.toContain("No pudimos cargar");
+});

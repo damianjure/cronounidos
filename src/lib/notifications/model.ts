@@ -23,7 +23,16 @@ const noticePayload = z.object({
   activity: z.string().optional(),
   previousDate: z.string().optional(),
   previousTime: z.string().optional(),
+  // Change summary (V2-3): where the activity sits, how long it is, its songs.
+  blockOrder: z.number().optional(),
+  previousBlockOrder: z.number().optional(),
+  durationMin: z.number().optional(),
+  previousDurationMin: z.number().optional(),
+  songs: z.array(z.string()).optional(),
+  previousSongs: z.array(z.string()).optional(),
   person: z.string().optional(),
+  // Why someone declined; only on planner_unavailable_response notices.
+  reason: z.string().optional(),
   proposedPerson: z.string().optional(),
   // Live messages: the text and who it was addressed to.
   message: z.string().optional(),
@@ -67,7 +76,13 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
     case "planner_unavailable_response":
       return {
         title: `${p.person ?? "Una persona"} respondió que no puede`,
-        detail: [p.role ?? p.activity, meeting].filter(Boolean).join(" · "),
+        detail: [
+          p.role ?? p.activity,
+          meeting,
+          p.reason && `Motivo: ${p.reason}`,
+        ]
+          .filter(Boolean)
+          .join(" · "),
       };
     case "planner_unavailability_conflict":
       return {
@@ -92,12 +107,26 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
           .join(" · "),
       };
     case "schedule_changed": {
+      const timeChanged = !!(p.previousDate || p.previousTime);
       const before = when(p.previousDate ?? p.date, p.previousTime ?? p.time);
+      const changes = [
+        p.previousBlockOrder !== undefined &&
+          p.blockOrder !== undefined &&
+          `Orden: pasa del puesto ${p.previousBlockOrder} al ${p.blockOrder}`,
+        p.previousDurationMin !== undefined &&
+          p.durationMin !== undefined &&
+          `Duración: de ${p.previousDurationMin} a ${p.durationMin} min`,
+        p.previousSongs !== undefined &&
+          `Canciones: ahora ${p.songs?.length ? p.songs.join(", ") : "sin canciones"} (antes ${p.previousSongs.length ? p.previousSongs.join(", ") : "sin canciones"})`,
+      ].filter(Boolean);
       return {
-        title: `Cambió el horario de ${p.title}`,
+        title: timeChanged
+          ? `Cambió el horario de ${p.title}`
+          : `Cambió tu actividad ${p.activity ?? p.title}`,
         detail: [
-          `Ahora ${when(p.date, p.time)} (antes ${before})`,
-          p.role ?? p.activity,
+          timeChanged && `Ahora ${when(p.date, p.time)} (antes ${before})`,
+          ...changes,
+          timeChanged ? (p.role ?? p.activity) : p.title,
         ]
           .filter(Boolean)
           .join(" · "),

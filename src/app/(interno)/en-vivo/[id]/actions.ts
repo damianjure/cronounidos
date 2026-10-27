@@ -48,9 +48,11 @@ export async function operateLive(input: unknown): Promise<LiveResult> {
   if (error)
     return {
       ok: false,
-      message: error.message.toLowerCase().includes("conflict")
-        ? "Otro operador cambió la reunión. Se actualizará el estado; revisalo antes de volver a operar."
-        : "No se pudo realizar la transición. Revisá conexión, permiso y estado actual.",
+      message: error.message.includes("Another operator has control")
+        ? "Otra persona tiene el control del vivo. Tomalo para poder operar."
+        : error.message.toLowerCase().includes("conflict")
+          ? "Otro operador cambió la reunión. Se actualizará el estado; revisalo antes de volver a operar."
+          : "No se pudo realizar la transición. Revisá conexión, permiso y estado actual.",
       denied: error.message.includes("Forbidden"),
     };
   for (const path of [
@@ -107,4 +109,33 @@ export async function clearLiveMessage(
   return error
     ? { ok: false, message: "No se pudo quitar el mensaje del escenario." }
     : { ok: true };
+}
+export type LiveControlResult = { ok: true } | { ok: false; message: string };
+export async function controlLive(
+  meetingId: string,
+  action: "take" | "release",
+): Promise<LiveControlResult> {
+  if (
+    !z.uuid().safeParse(meetingId).success ||
+    !["take", "release"].includes(action)
+  )
+    return { ok: false, message: "Operación inválida." };
+  const access = await requireAccess();
+  if (access.state !== "approved")
+    return { ok: false, message: "Sesión no autorizada." };
+  const { error } = await access.client.rpc(
+    action === "take" ? "take_live_control" : "release_live_control",
+    { p_meeting: meetingId },
+  );
+  if (error)
+    return {
+      ok: false,
+      message: error.message.includes("Not the controller")
+        ? "Ya no tenés el control del vivo."
+        : error.message.includes("not running")
+          ? "La reunión no está en curso."
+          : "No se pudo cambiar el control. Revisá tu conexión y permisos.",
+    };
+  revalidatePath(`/en-vivo/${meetingId}`);
+  return { ok: true };
 }

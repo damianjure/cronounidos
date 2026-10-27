@@ -81,6 +81,7 @@ test("prefijo: navegación, assets, manifest, worker y offline aislados", async 
   expect(cacheKeys.sort()).toEqual([
     "/crono/icons/icon-192.png",
     "/crono/icons/icon-512.png",
+    "/crono/offline-reader.js",
     "/crono/offline.html",
   ]);
   await context.setOffline(true);

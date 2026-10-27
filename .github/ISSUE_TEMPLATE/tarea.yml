@@ -1,0 +1,19 @@
+name: Tarea
+description: Trabajo planificado (del plan, del roadmap o del piloto)
+labels: [task]
+body:
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Objetivo y resultado esperado
+    validations: {required: true}
+  - type: textarea
+    id: hecho
+    attributes:
+      label: Está hecho cuando
+      description: Tests, documentación y verificación que se esperan.
+  - type: input
+    id: ref
+    attributes:
+      label: Referencia
+      description: Sección del plan, decisión o documento relacionado.

@@ -28,6 +28,8 @@ const okMessages: Record<string, string> = {
   rechazado: "Pedido rechazado. Quien lo pidió recibe un aviso.",
 };
 const errorMessages: Record<string, string> = {
+  motivo:
+    "Contanos el motivo (mínimo 3 caracteres) para responder que no podés.",
   datos: "No se pudo leer ese aviso.",
   vigente:
     "Esa asignación ya no está vigente. Revisá el aviso más reciente de esa reunión.",
@@ -201,6 +203,15 @@ export default async function Notices({
                     >
                       Confirmar
                     </SubmitButton>
+                    <label>
+                      Motivo si no podés (obligatorio para “No puedo”)
+                      <input
+                        type="text"
+                        name="reason"
+                        maxLength={300}
+                        minLength={3}
+                      />
+                    </label>
                     <SubmitButton
                       name="status"
                       value="unavailable"

@@ -1,14 +1,16 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+// Required fields append a visible " *" to the label text.
+const label = (text: string) => new RegExp(`^${text}( \\*)?$`);
 test("alta unificada: datos y perfil conservados sin enviar; revisión explícita por teclado", async ({
   page,
 }, info) => {
   await page.goto("/ingresar");
   await page
-    .getByLabel("Correo electrónico", { exact: true })
+    .getByLabel(label("Correo electrónico"))
     .fill("e2e-admin@cronounidos.invalid");
   await page
-    .getByLabel("Contraseña", { exact: true })
+    .getByLabel(label("Contraseña"))
     .fill(process.env.E2E_TEST_PASSWORD!);
   await page
     .getByRole("button", { name: "Ingresar a mi cuenta", exact: true })
@@ -23,19 +25,19 @@ test("alta unificada: datos y perfil conservados sin enviar; revisión explícit
     exact: true,
   });
   const name = `Unificada ${info.project.name}-${Date.now()}`;
-  await dialog.getByLabel("Nombre", { exact: true }).fill(name);
-  await dialog.getByLabel("Apellido", { exact: true }).fill("Ficticia");
+  await dialog.getByLabel(label("Nombre")).fill(name);
+  await dialog.getByLabel(label("Apellido")).fill("Ficticia");
   await dialog
-    .getByLabel("Correo de contacto", { exact: true })
+    .getByLabel(label("Correo de contacto"))
     .fill("contacto@example.invalid");
   await dialog
-    .getByLabel("Teléfono de contacto", { exact: true })
+    .getByLabel(label("Teléfono de contacto"))
     .fill("+54 11 5555 0100");
   await dialog
-    .getByLabel("Perfil solicitado", { exact: true })
+    .getByLabel(label("Perfil solicitado"))
     .selectOption("editor");
   await dialog
-    .getByLabel("Correo para invitar", { exact: true })
+    .getByLabel(label("Correo para invitar"))
     .fill("sin-envio@example.invalid");
   await dialog
     .getByRole("button", { name: "Guardar e invitar…", exact: true })
@@ -51,7 +53,7 @@ test("alta unificada: datos y perfil conservados sin enviar; revisión explícit
   await dialog
     .getByRole("button", { name: "Volver sin enviar", exact: true })
     .click();
-  await expect(dialog.getByLabel("Nombre", { exact: true })).toHaveValue(name);
+  await expect(dialog.getByLabel(label("Nombre"))).toHaveValue(name);
   await dialog
     .getByRole("button", { name: "Guardar persona", exact: true })
     .click();
@@ -71,7 +73,7 @@ test("alta unificada: datos y perfil conservados sin enviar; revisión explícit
       }),
     });
   // Enter on the single email field opens review but must not POST an invitation.
-  const email = request.getByLabel("Correo para invitar", { exact: true });
+  const email = request.getByLabel(label("Correo para invitar"));
   let posts = 0;
   page.on("request", (r) => {
     if (r.method() === "POST") posts++;

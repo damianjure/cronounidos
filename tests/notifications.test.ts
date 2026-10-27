@@ -12,7 +12,7 @@ const payload = {
   team: "Media",
   role: "Operador de stream",
 };
-const notice = (kind: string, extra: Record<string, string> = {}) =>
+const notice = (kind: string, extra: Record<string, string | number | string[]> = {}) =>
   assignmentNoticeList.parse([
     {
       id: "00000000-0000-4000-8000-000000000001",
@@ -76,6 +76,36 @@ it("removed, cancelled and schedule changes read as plain sentences", () => {
     ).detail,
   ).toContain("(antes 24 de octubre de 2099 · 10:00)");
 });
+it("schedule_changed says what changed in order, length and songs", () => {
+  const text = noticeText(
+    notice("schedule_changed", {
+      activity: "Alabanza",
+      blockOrder: 1,
+      previousBlockOrder: 3,
+      durationMin: 15,
+      previousDurationMin: 10,
+      songs: ["Canción A (A)", "Canción B"],
+      previousSongs: ["Canción A (G)"],
+    }),
+  );
+  expect(text.title).toBe("Cambió tu actividad Alabanza");
+  expect(text.detail).toContain("Orden: pasa del puesto 3 al 1");
+  expect(text.detail).toContain("Duración: de 10 a 15 min");
+  expect(text.detail).toContain(
+    "Canciones: ahora Canción A (A), Canción B (antes Canción A (G))",
+  );
+  // A pure time change keeps its historical wording.
+  expect(
+    noticeText(
+      notice("schedule_changed", { time: "11:30", previousTime: "10:00" }),
+    ).title,
+  ).toBe("Cambió el horario de Reunión pública");
+  // Songs removed entirely.
+  expect(
+    noticeText(notice("schedule_changed", { previousSongs: ["Canción A (G)"] }))
+      .detail,
+  ).toContain("Canciones: ahora sin canciones (antes Canción A (G))");
+});
 it("only assignments still offered can be answered from the notice", () => {
   expect(canRespond("assigned")).toBe(true);
   expect(canRespond("schedule_changed")).toBe(true);
@@ -105,6 +135,14 @@ it("reminders invite an answer; planning notices name the person and point to Pu
       notice("planner_unavailability_conflict", { person: "Ana Ficticia" }),
     ).title,
   ).toBe("Ana Ficticia marcó que no está disponible ese día");
+  expect(
+    noticeText(
+      notice("planner_unavailable_response", {
+        person: "Ana Ficticia",
+        reason: "Viajo ese día",
+      }),
+    ).detail,
+  ).toContain("Motivo: Viajo ese día");
   expect(canRespond("planner_unavailable_response")).toBe(false);
   expect(isPlannerNotice("planner_unavailability_conflict")).toBe(true);
   expect(isPlannerNotice("assigned")).toBe(false);
@@ -143,7 +181,9 @@ it("a live message shows its text and who it was for, without actions", () => {
 it("the live banner shows the newest unread live message from the last 15 minutes", async () => {
   const { latestLiveMessage } = await import("@/lib/notifications/model");
   const at = (minutesAgo: number) =>
-    new Date(Date.parse("2099-10-20T12:00:00Z") - minutesAgo * 60000).toISOString();
+    new Date(
+      Date.parse("2099-10-20T12:00:00Z") - minutesAgo * 60000,
+    ).toISOString();
   const base = {
     assignment_id: null,
     meeting_id: "00000000-0000-4000-8000-000000000003",
@@ -151,10 +191,31 @@ it("the live banner shows the newest unread live message from the last 15 minute
     read_at: null,
   };
   const list = assignmentNoticeList.parse([
-    { ...base, id: "00000000-0000-4000-8000-000000000011", kind: "live_message", created_at: at(20) },
-    { ...base, id: "00000000-0000-4000-8000-000000000012", kind: "live_message", created_at: at(2) },
-    { ...base, id: "00000000-0000-4000-8000-000000000013", kind: "assigned", created_at: at(1) },
-    { ...base, id: "00000000-0000-4000-8000-000000000014", kind: "live_message", created_at: at(5), read_at: at(4) },
+    {
+      ...base,
+      id: "00000000-0000-4000-8000-000000000011",
+      kind: "live_message",
+      created_at: at(20),
+    },
+    {
+      ...base,
+      id: "00000000-0000-4000-8000-000000000012",
+      kind: "live_message",
+      created_at: at(2),
+    },
+    {
+      ...base,
+      id: "00000000-0000-4000-8000-000000000013",
+      kind: "assigned",
+      created_at: at(1),
+    },
+    {
+      ...base,
+      id: "00000000-0000-4000-8000-000000000014",
+      kind: "live_message",
+      created_at: at(5),
+      read_at: at(4),
+    },
   ]);
   const now = Date.parse("2099-10-20T12:00:00Z");
   expect(latestLiveMessage(list, now)?.id).toBe(

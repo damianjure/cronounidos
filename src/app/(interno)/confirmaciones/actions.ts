@@ -11,14 +11,17 @@ export async function respondAssignments(form: FormData) {
   catch { /* Invalid payload fails closed below. */ }
   const parsed = confirmationRequest.safeParse({
     meetingId: form.get("meetingId"), personId: form.get("personId"), status: form.get("status"), expected,
+    reason: typeof form.get("reason") === "string" && form.get("reason") !== "" ? form.get("reason") : undefined,
   });
-  if (!parsed.success) redirect("/confirmaciones?error=datos");
+  if (!parsed.success)
+    redirect(parsed.error.issues.some((i) => i.path[0] === "reason") ? "/confirmaciones?error=motivo" : "/confirmaciones?error=datos");
   const value = parsed.data;
   const url = `/confirmaciones?meeting=${value.meetingId}`;
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
   const { error } = await access.client.rpc("respond_assignments", {
     p_meeting: value.meetingId, p_person: value.personId, p_status: value.status, p_expected: value.expected,
+    p_reason: value.status === "unavailable" ? value.reason : null,
   });
   if (error) redirect(`${url}&error=${error.message.includes("conflict") ? "conflicto" : "guardar"}`);
   for (const path of ["/confirmaciones", "/inicio", "/cronograma", "/calendario", "/cobertura", `/cronograma/${value.meetingId}/puestos`])

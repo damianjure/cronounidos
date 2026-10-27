@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { loadAgenda } from "@/lib/agenda/server";
 import { AgendaView } from "@/components/agenda/agenda-view";
+import { ShareWhatsApp } from "@/components/agenda/share-whatsapp";
 import { PrintButton, PrintSheet } from "@/components/agenda/print-sheet";
 export default async function Consultation({
   params,
@@ -32,6 +33,13 @@ export default async function Consultation({
         </div>
         <div className="editor-toolbar">
           <PrintButton />
+          {!agenda.draft && agenda.status === "published" && (
+            <ShareWhatsApp
+              meetingId={id}
+              title={agenda.title}
+              date={agenda.date}
+            />
+          )}
           {agenda.canEdit && (
             <Link className="button button-primary" href={`/cronograma/${id}`}>
               Editar cronograma

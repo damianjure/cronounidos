@@ -222,3 +222,29 @@ export function minutesLabel(seconds: number) {
   if (total > 0 && total < 60) return `${total} s`;
   return hoursAndMinutes(Math.round(total / 60));
 }
+// Realtime Broadcast payload sent by the live_state trigger. It is a hint that
+// a newer state exists: the full snapshot is still read through the RPC.
+export const liveBroadcast = z.object({
+  version: z.number().int().nonnegative(),
+  status: z.enum(["running", "finished"]),
+  activeBlockId: z.uuid().nullable(),
+  serverNow: instant,
+  startedAt: instant,
+});
+export function liveBroadcastAdvance(payload: unknown, currentVersion: number) {
+  const parsed = liveBroadcast.safeParse(payload);
+  return parsed.success && parsed.data.version > currentVersion;
+}
+// Who may operate: one controller at a time (null holder = anyone who operates).
+export const liveControl = z.object({
+  hasController: z.boolean(),
+  isMe: z.boolean(),
+  takenAt: instant.nullable(),
+  // Optional so a console older than the migration keeps parsing.
+  controllerName: z.string().nullable().optional(),
+});
+export type LiveControl = z.infer<typeof liveControl>;
+// An operator may act unless someone else currently holds control.
+export function canActAsController(control: LiveControl | null) {
+  return !control?.hasController || control.isMe;
+}

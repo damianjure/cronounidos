@@ -19,4 +19,13 @@ describe("contrato de confirmaciones",()=>{
     for(const invalid of [{...request,status:"admin"},{...request,expected:[]},{...request,expected:[{id:row.id,status:"pending"}]},{...request,expected:[...request.expected,...request.expected]}, {...request,expected:[{...request.expected[0],respondedAt:"no-es-fecha"}]}])
       expect(confirmationRequest.safeParse(invalid).success).toBe(false);
   });
+  it("rechazar exige un motivo de 3 a 300 caracteres; confirmar no lo pide",()=>{
+    const base={meetingId,personId,expected:expectedRows([row])};
+    expect(confirmationRequest.safeParse({...base,status:"confirmed"}).success).toBe(true);
+    expect(confirmationRequest.safeParse({...base,status:"unavailable"}).success).toBe(false);
+    expect(confirmationRequest.safeParse({...base,status:"unavailable",reason:"  ab "}).success).toBe(false);
+    expect(confirmationRequest.safeParse({...base,status:"unavailable",reason:"x".repeat(301)}).success).toBe(false);
+    const ok=confirmationRequest.safeParse({...base,status:"unavailable",reason:"  Viajo ese día "});
+    expect(ok.success&&ok.data.reason).toBe("Viajo ese día");
+  });
 });

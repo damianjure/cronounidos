@@ -11,6 +11,8 @@ PWA en español para planificar y coordinar las reuniones de Unidos para Servir.
 | Saber en qué estado está el proyecto | [docs/STATUS.md](docs/STATUS.md) (vigente, se actualiza con cada cambio) |
 | Qué se lanzó y cómo volver atrás | [docs/PRODUCTION-RELEASE.md](docs/PRODUCTION-RELEASE.md), [docs/RECUPERACION.md](docs/RECUPERACION.md) |
 | Alcance aprobado y decisiones | [docs/PRD.md](docs/PRD.md), [docs/DECISIONS.md](docs/DECISIONS.md), [AGENTS.md](AGENTS.md) |
+| Qué queda pendiente ahora | [docs/PENDIENTES-2026-10-27.md](docs/PENDIENTES-2026-10-27.md) |
+| Cómo trabajar y subir cambios | [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) |
 | Qué sigue | [docs/ROADMAP-V2.md](docs/ROADMAP-V2.md) (el [ROADMAP](docs/ROADMAP.md) original se conserva como historial) |
 | Montar un entorno | [docs/SETUP.md](docs/SETUP.md) |
 | Cualquier otro documento | [docs/README.md](docs/README.md) (índice por tema) |

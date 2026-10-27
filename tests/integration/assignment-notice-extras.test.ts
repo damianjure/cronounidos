@@ -93,7 +93,7 @@ insert into public.assignments(id,org_id,meeting_id,position_id,person_id) value
   ).toEqual([asg1]);
 });
 it("planning hears when someone answers they cannot serve; the person does not", async () => {
-  await as(4, `select public.confirm_assignment('${asg1}','unavailable')`);
+  await as(4, `select public.confirm_assignment('${asg1}','unavailable','Viajo ese día')`);
   for (const user of [1, 3, 5]) {
     const rows = await kinds(user, "planner_unavailable_response");
     expect(rows.map((r) => r.assignment_id)).toEqual([asg1]);
@@ -101,10 +101,41 @@ it("planning hears when someone answers they cannot serve; the person does not",
       person: "Ana Ficticia",
       role: "Cámaras",
       title: "Reunión +2",
+      reason: "Viajo ese día",
     });
   }
   for (const user of [4, 6, 7])
     expect(await kinds(user, "planner_unavailable_response")).toEqual([]);
+});
+it("declining without a usable reason is refused and leaves the assignment untouched", async () => {
+  for (const reason of ["", "  ", "ab", "x".repeat(301)])
+    await expect(
+      as(
+        4,
+        `select public.confirm_assignment('${asg2}','unavailable',${reason === "" ? "null" : `'${reason}'`})`,
+      ),
+    ).rejects.toThrow(/Reason required/);
+  await expect(
+    as(4, `select public.confirm_assignment('${asg2}','unavailable')`),
+  ).rejects.toThrow(/Reason required/);
+  const status = await db.query<{ status: string }>(
+    `select status from public.assignments where id='${asg2}'`,
+  );
+  expect(status.rows[0].status).not.toBe("unavailable");
+});
+it("the reason is private: not readable through tables and cleared when the person confirms again", async () => {
+  await expect(
+    as(1, "select * from private.assignment_decline_reasons"),
+  ).rejects.toThrow();
+  const stored = await db.query<{ reason: string }>(
+    `select reason from private.assignment_decline_reasons where assignment_id='${asg1}'`,
+  );
+  expect(stored.rows[0].reason).toBe("Viajo ese día");
+  await as(4, `select public.confirm_assignment('${asg1}','confirmed')`);
+  const after = await db.query(
+    `select 1 from private.assignment_decline_reasons where assignment_id='${asg1}'`,
+  );
+  expect(after.rows).toHaveLength(0);
 });
 it("planning hears when someone marks a day they are already assigned on", async () => {
   await as(
@@ -138,4 +169,27 @@ it("planning notices are private to each planner", async () => {
       )
     ).rows,
   ).toEqual([{ n: 0 }]);
+});
+it("the confirmations list carries the current decline reason for the person, and drops it on a new answer", async () => {
+  type Row = { id: string; status: string; declineReason: string | null };
+  const read = async (user: number) =>
+    (
+      (
+        await as(
+          user,
+          `select public.get_meeting_confirmations('${later}') as r`,
+        )
+      ).rows[0] as { r: { assignments: Row[] } }
+    ).r.assignments.find((a) => a.id === asg2)!;
+  await as(4, `select public.confirm_assignment('${asg2}','unavailable','Operación el sábado')`);
+  for (const user of [4])
+    expect(await read(user)).toMatchObject({
+      status: "unavailable",
+      declineReason: "Operación el sábado",
+    });
+  await as(4, `select public.confirm_assignment('${asg2}','confirmed')`);
+  expect(await read(4)).toMatchObject({
+    status: "confirmed",
+    declineReason: null,
+  });
 });

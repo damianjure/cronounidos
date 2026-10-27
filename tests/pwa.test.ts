@@ -20,13 +20,20 @@ function worker(prefix = "") {
       "chrono-public-shell-v2",
       "otra-app-cache",
       "chrono-public-shell:root:v3",
+      "chrono-public-shell:root:v4",
       "chrono-public-shell:crono:v2",
       "chrono-public-shell:crono:v3",
+      "chrono-public-shell:crono:v4",
     ]),
     delete: vi.fn(async (key: string) => key.length > 0),
     match: vi.fn(async () => new Response("Offline público")),
   };
   const fetch = vi.fn(async () => new Response("Respuesta de red"));
+  const deleteDatabase = vi.fn(() => {
+    const request: { onsuccess?: () => void } = {};
+    queueMicrotask(() => request.onsuccess?.());
+    return request;
+  });
   const self = {
     location: {
       origin: "https://chrono.example.invalid",
@@ -43,8 +50,9 @@ function worker(prefix = "") {
     fetch,
     URL,
     Response,
+    indexedDB: { deleteDatabase },
   });
-  return { handlers, cache, caches, fetch, self };
+  return { handlers, cache, caches, fetch, self, deleteDatabase };
 }
 it("instalación guarda SOLO fallback e íconos públicos", async () => {
   const w = worker();
@@ -57,6 +65,7 @@ it("instalación guarda SOLO fallback e íconos públicos", async () => {
   await pending;
   expect(w.cache.addAll).toHaveBeenCalledWith([
     "/offline.html",
+    "/offline-reader.js",
     "/icons/icon-192.png",
     "/icons/icon-512.png",
   ]);
@@ -73,8 +82,9 @@ it("activación elimina versiones viejas y toma control", async () => {
   expect(w.caches.delete).not.toHaveBeenCalledWith("otra-app-cache");
   expect(w.caches.delete).toHaveBeenCalledWith("chrono-public-shell-v1");
   expect(w.caches.delete).toHaveBeenCalledWith("chrono-public-shell-v2");
+  expect(w.caches.delete).toHaveBeenCalledWith("chrono-public-shell:root:v3");
   expect(w.caches.delete).not.toHaveBeenCalledWith(
-    "chrono-public-shell:root:v3",
+    "chrono-public-shell:root:v4",
   );
   expect(w.self.clients.claim).toHaveBeenCalledOnce();
 });
@@ -109,7 +119,7 @@ it("navegación usa red; si falla usa fallback público, nunca documento autenti
   const response = (await pending) as Response;
   expect(await response.text()).toBe("Offline público");
   expect(w.caches.match).toHaveBeenCalledWith("/offline.html", {
-    cacheName: "chrono-public-shell:root:v3",
+    cacheName: "chrono-public-shell:root:v4",
   });
 });
 it("logout elimina solo las cachés propias, sin afectar otras aplicaciones", async () => {
@@ -126,6 +136,7 @@ it("logout elimina solo las cachés propias, sin afectar otras aplicaciones", as
     "chrono-public-shell-v1",
     "chrono-public-shell-v2",
     "chrono-public-shell:root:v3",
+    "chrono-public-shell:root:v4",
   ]);
 });
 it("/crono instala fallback dentro del prefijo y conserva cachés ajenas", async () => {
@@ -138,6 +149,7 @@ it("/crono instala fallback dentro del prefijo y conserva cachés ajenas", async
   await pending;
   expect(w.cache.addAll).toHaveBeenCalledWith([
     "/crono/offline.html",
+    "/crono/offline-reader.js",
     "/crono/icons/icon-192.png",
     "/crono/icons/icon-512.png",
   ]);
@@ -145,14 +157,15 @@ it("/crono instala fallback dentro del prefijo y conserva cachés ajenas", async
   await pending;
   expect(w.caches.delete.mock.calls.map((c) => c[0])).toEqual([
     "chrono-public-shell:crono:v2",
+    "chrono-public-shell:crono:v3",
   ]);
   w.handlers.get("message")!({ data: "LOGOUT", waitUntil });
   await pending;
   expect(w.caches.delete.mock.calls.map((c) => c[0])).toContain(
-    "chrono-public-shell:crono:v3",
+    "chrono-public-shell:crono:v4",
   );
   expect(w.caches.delete).not.toHaveBeenCalledWith(
-    "chrono-public-shell:root:v3",
+    "chrono-public-shell:root:v4",
   );
   expect(w.caches.delete).not.toHaveBeenCalledWith("otra-app-cache");
 });
@@ -186,7 +199,7 @@ it("/crono usa su fallback público sin cachear navegación privada", async () =
   });
   expect(await ((await pending) as Response).text()).toBe("Offline público");
   expect(w.caches.match).toHaveBeenCalledWith("/crono/offline.html", {
-    cacheName: "chrono-public-shell:crono:v3",
+    cacheName: "chrono-public-shell:crono:v4",
   });
   expect(w.cache.addAll).not.toHaveBeenCalled();
 });
@@ -222,7 +235,33 @@ it.each(["", "/crono"])(
     expect(((await pending) as Response).status).toBe(503);
     expect(w.caches.open).not.toHaveBeenCalled();
     expect(w.caches.match).toHaveBeenLastCalledWith(`${prefix}/offline.html`, {
-      cacheName: `chrono-public-shell:${prefix ? "crono" : "root"}:v3`,
+      cacheName: `chrono-public-shell:${prefix ? "crono" : "root"}:v4`,
     });
   },
 );
+
+it("logout también borra la base IndexedDB de uso sin conexión", async () => {
+  const w = worker();
+  let pending: Promise<unknown> | undefined;
+  w.handlers.get("message")!({
+    data: "LOGOUT",
+    waitUntil: (p) => {
+      pending = p;
+    },
+  });
+  await pending;
+  expect(w.deleteDatabase).toHaveBeenCalledWith("crono-offline");
+});
+it("el lector sin conexión se sirve de la caché pública, nunca de la red autenticada", async () => {
+  const w = worker();
+  const respond = vi.fn();
+  w.handlers.get("fetch")!({
+    request: {
+      method: "GET",
+      url: "https://chrono.example.invalid/offline-reader.js",
+      mode: "no-cors",
+    },
+    respondWith: respond,
+  });
+  expect(respond).toHaveBeenCalledOnce();
+});

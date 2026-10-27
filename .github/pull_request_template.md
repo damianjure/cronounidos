@@ -8,6 +8,7 @@
 ## Base de datos y despliegue
 - [ ] No hay migraciones, o están en `supabase/migrations/` con prueba RLS
 - [ ] Si hay migración: indicar si ya está aplicada al Supabase compartido y cómo se verificó
-- [ ] `docs/STATUS.md` actualizado
+- [ ] Si cambia un contrato que usa Production (parámetro obligatorio, función renombrada): la migración se aplica junto con el release, no antes
+- [ ] `docs/STATUS.md` y, si hubo decisión, `docs/DECISIONS.md` actualizados
 
 ## Para quien revisa

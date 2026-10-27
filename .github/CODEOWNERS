@@ -1,0 +1,7 @@
+# Quien revisa por defecto y lo que exige una mirada extra.
+*                                   @damianjure
+/supabase/migrations/               @damianjure
+/.github/                           @damianjure
+/public/sw.js                       @damianjure
+/src/lib/auth*.ts                   @damianjure
+/src/proxy.ts                       @damianjure

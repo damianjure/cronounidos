@@ -131,6 +131,7 @@ test("manifiesto, íconos, service worker y offline sin datos privados", async (
   expect(cached.sort()).toEqual([
     "/icons/icon-192.png",
     "/icons/icon-512.png",
+    "/offline-reader.js",
     "/offline.html",
   ]);
   await context.setOffline(true);

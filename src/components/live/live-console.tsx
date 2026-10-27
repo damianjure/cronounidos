@@ -17,9 +17,17 @@ import {
   type LiveSnapshot,
 } from "@/lib/live/model";
 import { freeTimeLabel, guestLabel, resourceHref } from "@/lib/agenda/model";
+import {
+  canActAsController,
+  liveBroadcastAdvance,
+  liveControl,
+  type LiveControl,
+} from "@/lib/live/model";
+import { sendClientEvent } from "@/lib/client-beacon";
 import { LiveMessageComposer } from "./live-message-composer";
 import { useWakeLock } from "./use-wake-lock";
 import {
+  controlLive,
   operateLive,
   type LiveResult,
 } from "@/app/(interno)/en-vivo/[id]/actions";
@@ -30,6 +38,8 @@ import {
 const POLL_MS = 10000;
 const POLL_WITH_REALTIME_MS = 45000;
 const REALTIME_JITTER_MS = 2500;
+// Broadcast has no per-subscriber authorization cost, so a short spread is enough.
+const BROADCAST_JITTER_MS = 400;
 type Command = "start" | "next" | "finish_block" | "close";
 export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const [snapshot, setSnapshot] = useState<LiveSnapshot | null>(initial);
@@ -40,6 +50,8 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const [realtime, setRealtime] = useState(false);
   const [closeAcknowledged, setCloseAcknowledged] = useState(false);
   const [stage, setStage] = useState(false);
+  const [control, setControl] = useState<LiveControl | null>(null);
+  const [confirmTake, setConfirmTake] = useState(false);
   const stageDialog = useRef<HTMLDialogElement>(null);
   const stageTrigger = useRef<HTMLButtonElement>(null);
   const screenAwake = useWakeLock(snapshot?.status === "running");
@@ -109,6 +121,16 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                   error.message.includes("Published meeting")),
             };
       apply(result, started);
+      if (result.ok) {
+        const held = await supabase.current!.rpc("get_live_control", {
+          p_meeting: initial.meetingId,
+        });
+        const parsedControl = held.error
+          ? null
+          : liveControl.safeParse(held.data);
+        if (mounted.current && parsedControl?.success)
+          setControl(parsedControl.data);
+      }
       // A successful read may arrive after the browser emitted `offline`.
       // Keep the latest connectivity state instead of reviving stale controls.
       if (result.ok && mounted.current) setOnline(navigator.onLine);
@@ -154,6 +176,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
     document.addEventListener("visibilitychange", focus);
     const client = (supabase.current ??= browserClient());
     let channel: RealtimeChannel | null = null;
+    let broadcast: RealtimeChannel | null = null;
     async function connect() {
       const { data, error } = await client.auth.getSession();
       if (!mounted.current) return;
@@ -164,7 +187,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       await client.realtime.setAuth(data.session.access_token);
       if (!mounted.current) return;
       channel = client
-        .channel(`meeting-live:${initial.meetingId}`, {
+        .channel(`meeting-live-pg:${initial.meetingId}`, {
           config: { postgres_changes_options: { wait: true } },
         })
         .on(
@@ -188,6 +211,12 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             return;
           realtimeOk.current = payload.status === "ok";
           setRealtime(payload.status === "ok");
+          sendClientEvent(
+            payload.status === "ok"
+              ? "realtime_recovered"
+              : "realtime_fallback",
+            { area: "live" },
+          );
           if (payload.status === "ok") void refresh();
           else
             setMessage(
@@ -196,9 +225,29 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         })
         .subscribe((status) => {
           if (mounted.current && status !== "SUBSCRIBED") {
+            sendClientEvent("realtime_fallback", { area: "live" });
             realtimeOk.current = false;
             setRealtime(false);
           }
+        });
+      // Prototype: private Broadcast channel announcing each live transition.
+      // Separate from postgres_changes so a missing policy cannot break it,
+      // and the polling safety net keeps running either way.
+      broadcast = client
+        .channel(`meeting-live:${initial.meetingId}`, {
+          config: { private: true },
+        })
+        .on("broadcast", { event: "live_state" }, ({ payload }) => {
+          if (!mounted.current) return;
+          if (!liveBroadcastAdvance(payload, latest.current.version)) return;
+          setTimeout(() => void refresh(), Math.random() * BROADCAST_JITTER_MS);
+        })
+        .on("broadcast", { event: "live_control" }, () => {
+          if (mounted.current) void refresh();
+        })
+        .subscribe((status) => {
+          if (mounted.current && status === "CHANNEL_ERROR")
+            sendClientEvent("realtime_fallback", { area: "live-broadcast" });
         });
     }
     void connect().catch(() => {
@@ -214,6 +263,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       window.removeEventListener("focus", focus);
       document.removeEventListener("visibilitychange", focus);
       if (channel) void client.removeChannel(channel);
+      if (broadcast) void client.removeChannel(broadcast);
     };
   }, [initial.meetingId, initial.serverNow, refresh]);
   useEffect(() => {
@@ -256,6 +306,18 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       setMessage(
         "Respuesta no recibida. Sincronizá antes de reintentar; el mismo pedido es seguro.",
       );
+      await refresh();
+    } finally {
+      if (mounted.current) setPending(false);
+    }
+  }
+  async function changeControl(action: "take" | "release") {
+    if (pending || !online) return;
+    setPending(true);
+    setConfirmTake(false);
+    try {
+      const result = await controlLive(initial.meetingId, action);
+      if (!result.ok) setMessage(result.message);
       await refresh();
     } finally {
       if (mounted.current) setPending(false);
@@ -320,7 +382,9 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           ? ""
           : ` · en ${minutesLabel(focus.startsInSeconds)}`
     }`;
-  const operating = snapshot.canOperate && !finished;
+  const holdsControl = canActAsController(control);
+  const operating = snapshot.canOperate && !finished && holdsControl;
+  const watching = snapshot.canOperate && !finished && !holdsControl;
   const nextPeople = next && peopleSummary(next.people);
   const pendingAnswers = snapshot.confirmations
     ? snapshot.confirmations.unavailable + snapshot.confirmations.pending
@@ -567,6 +631,52 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         )}
         <ol className="member-list">{rest.map(row)}</ol>
       </section>
+      {snapshot.canOperate && snapshot.status === "running" && (
+        <section className="notice" aria-label="Control del vivo">
+          {watching ? (
+            confirmTake ? (
+              <>
+                <p>
+                  ¿Tomar el control? La otra persona dejará de poder avanzar la
+                  reunión.
+                </p>
+                <Button
+                  disabled={pending}
+                  onClick={() => void changeControl("take")}
+                >
+                  Sí, tomar el control
+                </Button>{" "}
+                <Button variant="outline" onClick={() => setConfirmTake(false)}>
+                  Cancelar
+                </Button>
+              </>
+            ) : (
+              <>
+                <p role="status">
+                  {control?.controllerName ?? "Otra persona"} tiene el control:
+                  podés mirar, no avanzar.
+                </p>
+                <Button variant="outline" onClick={() => setConfirmTake(true)}>
+                  Tomar el control
+                </Button>
+              </>
+            )
+          ) : (
+            control?.isMe && (
+              <>
+                <p>Tenés el control del vivo.</p>
+                <Button
+                  variant="outline"
+                  disabled={pending}
+                  onClick={() => void changeControl("release")}
+                >
+                  Ceder el control
+                </Button>
+              </>
+            )
+          )}
+        </section>
+      )}
       {operating && (
         <section className="live-actionbar" aria-label="Acciones en vivo">
           <details className="live-more">
