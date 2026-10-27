@@ -1,0 +1,211 @@
+import { test, expect, type Page } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
+import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { localPostgresEnvironment } from "../../scripts/lib/local-postgres.mjs";
+import { emptyBlock, snapshotSchema } from "../../src/lib/editor/model";
+
+const email = "e2e-admin@cronounidos.invalid";
+const options = { auth: { persistSession: false, autoRefreshToken: false } };
+
+async function login(page: Page) {
+  await page.goto("/ingresar");
+  await page.getByRole("textbox", { name: "Correo electrónico" }).fill(email);
+  await page
+    .getByRole("textbox", { name: "Contraseña" })
+    .fill(process.env.E2E_TEST_PASSWORD!);
+  await page.getByRole("button", { name: "Ingresar a mi cuenta" }).click();
+  await expect(page).toHaveURL(/\/inicio$/);
+}
+
+async function adminClient() {
+  const client = createClient(
+    process.env.E2E_SUPABASE_URL!,
+    process.env.E2E_PUBLISHABLE_KEY!,
+    options,
+  );
+  const auth = await client.auth.signInWithPassword({
+    email,
+    password: process.env.E2E_TEST_PASSWORD!,
+  });
+  expect(auth.error).toBeNull();
+  const membership = await client
+    .from("memberships")
+    .select("org_id")
+    .eq("user_id", auth.data.user!.id)
+    .eq("status", "approved")
+    .single();
+  expect(membership.error).toBeNull();
+  return { client, orgId: membership.data!.org_id as string };
+}
+
+async function publishMeeting(
+  client: Awaited<ReturnType<typeof adminClient>>["client"],
+  orgId: string,
+  title: string,
+  date: string,
+) {
+  const metadata = {
+    title,
+    date,
+    startLocalTime: "18:00",
+    timezone: "America/Argentina/Buenos_Aires",
+    meetingTypeId: null,
+    seriesId: null,
+  };
+  const created = await client.rpc("create_editor_meeting", {
+    p_org: orgId,
+    p_metadata: metadata,
+    p_template: null,
+  });
+  expect(created.error).toBeNull();
+  const meeting = snapshotSchema.parse(created.data);
+  const published = await client.rpc("publish_editor_snapshot", {
+    p_meeting: meeting.meetingId,
+    p_expected_version: meeting.version,
+    p_metadata: metadata,
+    p_blocks: ["Apertura control", "Cierre control"].map((name) => ({
+      ...emptyBlock(name),
+      durationSeconds: 600,
+    })),
+  });
+  expect(published.error).toBeNull();
+  return meeting.meetingId;
+}
+
+test("en vivo: el control se cede, lo toma otra persona y se recupera con confirmación", async ({
+  page,
+}, info) => {
+  test.setTimeout(90000);
+  const url = process.env.E2E_SUPABASE_URL!;
+  const password = process.env.E2E_TEST_PASSWORD!;
+  const { client, orgId } = await adminClient();
+  const meetingId = await publishMeeting(
+    client,
+    orgId,
+    `Control ${info.project.name}`,
+    "2029-11-11",
+  );
+  // A second operator, created straight in the fixture organization.
+  const service = createClient(
+    url,
+    process.env.E2E_SERVICE_ROLE_KEY!,
+    options,
+  );
+  const address = `e2e-operator-${randomUUID()}@cronounidos.invalid`;
+  const created = await service.auth.admin.createUser({
+    email: address,
+    password,
+    email_confirm: true,
+    user_metadata: { display_name: "Operador DEMO" },
+  });
+  expect(created.error).toBeNull();
+  const operatorId = created.data.user!.id;
+  try {
+    execFileSync(
+      "psql",
+      [
+        "--no-psqlrc",
+        process.env.E2E_DB_URL!,
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-q",
+        "-c",
+        `begin;
+insert into public.memberships(org_id,user_id,status) values('${orgId}'::uuid,'${operatorId}'::uuid,'approved') on conflict(org_id,user_id) do update set status='approved';
+update public.profiles set approved_at=now() where user_id='${operatorId}'::uuid;
+insert into public.permission_grants(org_id,subject_user_id,permission) values('${orgId}'::uuid,'${operatorId}'::uuid,'operate_live') on conflict do nothing;
+commit;`,
+      ],
+      {
+        stdio: "pipe",
+        env: localPostgresEnvironment(process.env.E2E_DB_URL!),
+      },
+    );
+    const second = createClient(url, process.env.E2E_PUBLISHABLE_KEY!, options);
+    expect(
+      (await second.auth.signInWithPassword({ email: address, password }))
+        .error,
+    ).toBeNull();
+
+    await login(page);
+    await page.goto(`/en-vivo/${meetingId}`);
+    await page
+      .getByRole("button", {
+        name: "Iniciar reunión y primera actividad",
+        exact: true,
+      })
+      .click();
+    const panel = page.getByRole("region", { name: "Control del vivo" });
+    await expect(panel).toContainText("Tenés el control del vivo.");
+
+    // Releasing leaves nobody in control; the other operator takes it.
+    await panel.getByRole("button", { name: "Ceder el control" }).click();
+    await expect(panel).not.toContainText("Tenés el control del vivo.");
+    const taken = await second.rpc("take_live_control", { p_meeting: meetingId });
+    expect(taken.error).toBeNull();
+
+    // The console learns it (Broadcast or the next sync) and can only watch.
+    await page.reload();
+    await expect(panel).toContainText("Otra persona tiene el control");
+    await expect(
+      page.getByRole("region", { name: "Acciones en vivo" }),
+    ).toHaveCount(0);
+
+    // Taking it back needs an explicit confirmation, and cancelling keeps it.
+    await panel.getByRole("button", { name: "Tomar el control" }).click();
+    await expect(panel).toContainText("La otra persona dejará de poder avanzar");
+    await panel.getByRole("button", { name: "Cancelar" }).click();
+    await expect(panel).toContainText("Otra persona tiene el control");
+    await panel.getByRole("button", { name: "Tomar el control" }).click();
+    await panel.getByRole("button", { name: "Sí, tomar el control" }).click();
+    await expect(panel).toContainText("Tenés el control del vivo.");
+    await expect(
+      page.getByRole("region", { name: "Acciones en vivo" }),
+    ).toBeVisible();
+
+    // The previous holder can no longer advance the meeting.
+    const state = await second.rpc("get_live_control", { p_meeting: meetingId });
+    expect(state.error).toBeNull();
+    expect(state.data).toMatchObject({ hasController: true, isMe: false });
+  } finally {
+    await service.auth.admin.deleteUser(operatorId);
+  }
+});
+
+test("compartir por WhatsApp: abre wa.me con el enlace público de la reunión", async ({
+  page,
+}, info) => {
+  const { client, orgId } = await adminClient();
+  const meetingId = await publishMeeting(
+    client,
+    orgId,
+    `Compartir ${info.project.name}`,
+    "2029-11-18",
+  );
+  await login(page);
+  // Capture the popup target instead of opening a real WhatsApp tab.
+  await page.addInitScript(() => {
+    (window as unknown as { __opened: string[] }).__opened = [];
+    window.open = (target?: string | URL) => {
+      (window as unknown as { __opened: string[] }).__opened.push(
+        String(target),
+      );
+      return null;
+    };
+  });
+  await page.goto(`/cronograma/${meetingId}/ver`);
+  await page
+    .getByRole("button", { name: "Compartir por WhatsApp", exact: true })
+    .click();
+  const opened = await page.evaluate(
+    () => (window as unknown as { __opened: string[] }).__opened,
+  );
+  expect(opened).toHaveLength(1);
+  const target = new URL(opened[0]);
+  expect(target.origin + target.pathname).toBe("https://wa.me/");
+  const text = target.searchParams.get("text")!;
+  expect(text).toContain(`Compartir ${info.project.name}`);
+  expect(text).toContain("18/11/2029");
+  expect(text).toContain(`/reuniones/${meetingId}`);
+});
