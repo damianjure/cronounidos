@@ -6,6 +6,13 @@
 
 Lo que queda por hacer, en orden: [PENDIENTES-2026-10-27.md](PENDIENTES-2026-10-27.md).
 
+## Motivo de rechazo en el historial — 27/10/2026 ([PR #12](https://github.com/damianjure/cronounidos/pull/12), mergeado)
+
+- Cada rechazo conserva su motivo: `private.assignment_decline_reasons` pasa a una fila por rechazo (columna `id`) y ya no se borra al volver a confirmar. El historial de Confirmaciones muestra «Motivo: …» y `declineReason` sigue siendo el vigente. Responder «No disponible» otra vez sin cambiar de estado corrige el motivo vigente (o lo crea si no había fila).
+- **Migración `20261028090800_decline_reason_history` aplicada al Supabase compartido (Production) el 27/10/2026 antes del merge**; es compatible con la interfaz anterior (no cambia firmas). Registro de `supabase_migrations` alineado con el archivo. Verificado: la columna `id` existe y la tabla tenía 0 filas, así que el relleno de filas viejas no tocó datos.
+- Revisión nativa (riesgo y fiabilidad) aprobada tras corregir un hallazgo crítico. Avisos no bloqueantes: el relleno solo alinea el último evento «No disponible» y el historial une motivo y evento por marca de tiempo exacta. 682 tests, tipos y lint en verde.
+- **No probado con un usuario real en Production**; falta rechazar y reconfirmar una vez desde la URL publicada.
+
 ## Cierre de pendientes — 27/10/2026, rama `chore/coverage-threshold`
 
 - **Mergeados a `main`:** [PR #9](https://github.com/damianjure/cronounidos/pull/9) (Mío / Mi equipo) y [PR #10](https://github.com/damianjure/cronounidos/pull/10) (un fallo de red ya no se trata como sesión cerrada). Ambos con `foundation`, `authenticated-local` y Vercel en verde.
