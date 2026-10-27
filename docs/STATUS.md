@@ -6,6 +6,14 @@
 
 Lo que queda por hacer, en orden: [PENDIENTES-2026-10-27.md](PENDIENTES-2026-10-27.md).
 
+## Release a Production — 27/10/2026, PR #7 fusionado y migraciones aplicadas
+
+- Se fusionó el [PR #7](https://github.com/damianjure/cronounidos/pull/7) en `main` (`1834d8d`) con la CI en verde; Vercel publicó en Production (`unidos.digital/crono`) y el despliegue quedó `READY`.
+- Aplicadas al Supabase compartido (`ivmhgizuofxdvvvzdxnl`) **después** del deploy, con el SQL exacto de los archivos: `20261028090200_live_control`, `20261028090300_decline_reason`, `20261028090500_live_control_name`, `20261028090600_confirmations_decline_reason`. En `supabase_migrations` quedaron con la fecha de aplicación (`20261027040902`, `…040926`, `…040947`, `…040950`), no con el número del archivo (mismo desfase que las tres anteriores).
+- Verificación en la base: una sola firma de `get_live_control`, `take_live_control`, `release_live_control`, `get_meeting_confirmations`, `transition_live`, `respond_assignments` (5 argumentos) y `confirm_assignment` (3 argumentos); `anon` sin ejecución en ninguna; `authenticated` sí; `live_control`, `live_control_events` y `assignment_decline_reasons` con RLS y sin `select` para `authenticated`. Huellas (md5 de `pg_get_functiondef`, 8 primeros caracteres): `get_live_control` 875522f9, `take_live_control` b0ff0d49, `release_live_control` 38c658ec, `transition_live` 12d095d0, `respond_assignments` f6d81968, `confirm_assignment` 58b9d2a9, `get_meeting_confirmations` c3994d72.
+- Hubo una ventana de unos minutos entre el deploy y las migraciones en la que la interfaz nueva esperaba las funciones nuevas. No se probó el flujo en Production con datos reales: queda para el piloto.
+- Pendiente: reconciliar los nombres de `supabase_migrations` con los archivos antes de usar `supabase db push`.
+
 ## Cierre del PR #7 — 27/10/2026
 
 - **CI:** la E2E autenticada fallaba por tres pruebas desactualizadas, no por el producto: `availability` y `flows` (el motivo de rechazo ahora es obligatorio: «No puedo» y «No disponible» piden el motivo antes de enviar) y `unified-person` (las etiquetas obligatorias llevan « *», y `getByLabel(..., { exact: true })` ya no coincidía; ya fallaba en `main`). La prueba de subruta `/crono` también necesitaba `offline-reader.js` en la lista de caché. Cada fallo se reprodujo antes de corregirlo (la de `unified-person` en local; las demás en el log de la CI). `foundation` y la E2E autenticada pasaron en `496207b`; la corrida de subruta se corrigió en `aa0558b`.
