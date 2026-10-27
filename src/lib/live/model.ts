@@ -235,3 +235,14 @@ export function liveBroadcastAdvance(payload: unknown, currentVersion: number) {
   const parsed = liveBroadcast.safeParse(payload);
   return parsed.success && parsed.data.version > currentVersion;
 }
+// Who may operate: one controller at a time (null holder = anyone who operates).
+export const liveControl = z.object({
+  hasController: z.boolean(),
+  isMe: z.boolean(),
+  takenAt: instant.nullable(),
+});
+export type LiveControl = z.infer<typeof liveControl>;
+// An operator may act unless someone else currently holds control.
+export function canActAsController(control: LiveControl | null) {
+  return !control?.hasController || control.isMe;
+}

@@ -9,6 +9,8 @@ import {
   liveFocus,
   liveSnapshot,
   liveBroadcastAdvance,
+  liveControl,
+  canActAsController,
 } from "@/lib/live/model";
 const base = Date.parse("2026-10-18T13:00:00Z");
 const time = (seconds: number) => new Date(base + seconds * 1000).toISOString();
@@ -333,4 +335,14 @@ it("broadcast: solo una versión más nueva y bien formada dispara la lectura", 
   expect(liveBroadcastAdvance({ ...payload, version: "5" }, 4)).toBe(false);
   expect(liveBroadcastAdvance(null, 4)).toBe(false);
   expect(liveBroadcastAdvance({ ...payload, status: "weird" }, 4)).toBe(false);
+});
+it("control: solo opera quien lo tiene, o cualquiera si está libre; sin dato no bloquea", () => {
+  const held = { hasController: true, takenAt: "2029-10-01T13:00:00+00:00" };
+  expect(canActAsController({ ...held, isMe: true })).toBe(true);
+  expect(canActAsController({ ...held, isMe: false })).toBe(false);
+  expect(
+    canActAsController({ hasController: false, isMe: false, takenAt: null }),
+  ).toBe(true);
+  expect(canActAsController(null)).toBe(true);
+  expect(liveControl.safeParse({ hasController: "yes" }).success).toBe(false);
 });
