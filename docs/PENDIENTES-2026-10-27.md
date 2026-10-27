@@ -9,14 +9,14 @@ Pasos 0, 1 y 2 completos; del paso 4, el resumen de cambios de los avisos; del p
 - [x] CI en verde: `foundation` pasa; la E2E autenticada pasa desde `496207b` (había tres pruebas desactualizadas, ver STATUS) y la de subruta se corrigió en `aa0558b`. Falta ver la corrida final en verde.
 - [x] Verificador independiente para el control del vivo y el motivo de rechazo: 0 bloqueantes, 5 avisos (ver STATUS).
 - [x] E2E del navegador para los controles nuevos: `live-control.spec.ts` (control y WhatsApp) y motivo en `flows`/`availability`.
-- [ ] Sacar el PR de borrador y fusionar.
+- [x] Sacar el PR de borrador y fusionar (`1834d8d`, 27/10/2026).
 
 ## 2. Migraciones y release a Production
 El Supabase compartido (`ivmhgizuofxdvvvzdxnl`) también lo usa Production.
 - Aplicadas el 27/10/2026: `live_broadcast`, `live_start_keeps_editor_version`, `notice_change_summary`.
-- **Sin aplicar:** `20261028090200_live_control`, `20261028090300_decline_reason`, `20261028090500_live_control_name` y `20261028090600_confirmations_decline_reason`. Rompen la interfaz de Production hasta que se publique este PR (sin motivo, «No disponible» falla; un segundo operador no puede avanzar). Aplicarlas **junto con el deploy**, no antes.
+- **Aplicadas el 27/10/2026 después del deploy:** `20261028090200_live_control`, `20261028090300_decline_reason`, `20261028090500_live_control_name` y `20261028090600_confirmations_decline_reason` (detalle y huellas en STATUS). Rompen la interfaz de Production hasta que se publique este PR (sin motivo, «No disponible» falla; un segundo operador no puede avanzar). Aplicarlas **junto con el deploy**, no antes.
 - Reconciliar `supabase_migrations`: el MCP registró las migraciones con la fecha de aplicación, no con el número del archivo; antes de usar `supabase db push` hay que alinear los nombres y versiones.
-- Anotar en STATUS qué se aplicó y cómo se verificó (md5 o huella de funciones).
+- [x] Anotar en STATUS qué se aplicó y cómo se verificó (huellas de funciones).
 
 ## 3. Piloto físico (paso 3)
 Guion y criterios de éxito en la sección 7 del plan. Antes: aplicar las migraciones y tener Production con la versión nueva (o una preview contra una base que las tenga).
