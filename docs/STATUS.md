@@ -2,7 +2,7 @@
 
 ## Ingreso y pantalla de escenario — 27/10/2026, wireframe
 
-Seis pantallas nuevas en el wireframe «Domingo por área» (ahora 25). Ingreso: entrar con correo o Google (solo si está habilitado), cuenta pendiente de aprobación con acceso a la agenda pública, y primera entrada con el resumen de áreas y la próxima asignación para confirmar. Escenario (TV o proyector, 1280×720): espera antes de iniciar, vivo con el tiempo de la prédica, mensaje de Producción y Sigue, y cierre. Sin decisiones nuevas en DECISIONS; sin código.
+Seis pantallas nuevas en el wireframe «Domingo por área» (ahora 25). Ingreso: entrar con correo o Google (solo si está habilitado), cuenta pendiente de aprobación con acceso a la agenda pública, y primera entrada con el resumen de áreas y la próxima asignación para confirmar. Escenario (TV o proyector, 1280×720): espera antes de iniciar, vivo con el tiempo de la prédica, mensaje de Producción y Sigue, y cierre. Además, modo escenario en el celular (fila nueva, 28 pantallas): selector Lista/Escenario en el vivo de cada área, con Ahora, el cronómetro grande, el mensaje de Producción, la indicación de su área y Sigue; colaboradores ven «Lo tuyo»; también en horizontal. Sin decisiones nuevas en DECISIONS; sin código.
 
 ## Roles y vistas del piloto — 27/10/2026, wireframe cerrado
 
