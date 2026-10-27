@@ -10,8 +10,8 @@ Presentación confirmada por el propietario para cargar personas y explicar acce
 
 | Pregunta | Opciones |
 |---|---|
-| ¿Qué nivel tiene? (uno) | Admin · Producción · Equipo · Consulta (pastor: Consulta + puede hacer pedidos) |
-| ¿En qué áreas trabaja? | Por área: Responsable (publica y suma colaboradores) · Colabora (publica en lo concedido) · Solo ve |
+| ¿En qué áreas trabaja? | Por área: Responsable (publica y suma colaboradores) · Colabora (publica en lo concedido) · Solo ve. Con un área ya es parte del equipo |
+| ¿Tiene un rol especial? (opcional, uno) | Producción · Consulta (pastor: Consulta + puede hacer pedidos) · Admin |
 | ¿Necesita un pase temporal? | Productor temporal · Conducción, siempre con vencimiento |
 
 | Capa | Quién | Qué |
