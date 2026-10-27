@@ -17,6 +17,7 @@ Empezá por [STATUS.md](STATUS.md): es el estado vigente y se actualiza con cada
 - [PRD.md](PRD.md): alcance del MVP aprobado.
 - [DECISIONS.md](DECISIONS.md): decisiones y su motivo.
 - [ROADMAP-V2.md](ROADMAP-V2.md): dirección aprobada para lo que sigue. [ROADMAP.md](ROADMAP.md) es el plan original (historial).
+- [ROADMAP-PILOTO-2026-10-27.md](ROADMAP-PILOTO-2026-10-27.md): las 14 unidades para construir el piloto, con dependencias y riesgo.
 - [EVOLUCION-CRONO-ANALISIS-2026-10-23.md](EVOLUCION-CRONO-ANALISIS-2026-10-23.md) e [investigacion/crono-us/](investigacion/crono-us/00-indice-crono-us-2026-10-23.md): investigación de producto y navegación (propuestas, no aprobadas).
 
 ## Arquitectura y datos

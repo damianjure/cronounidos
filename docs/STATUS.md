@@ -1,5 +1,9 @@
 # Estado actual — Crono US
 
+## Roadmap del piloto — 27/10/2026, documentación
+
+[ROADMAP-PILOTO-2026-10-27.md](ROADMAP-PILOTO-2026-10-27.md) convierte lo diseñado y decidido hoy en 14 unidades para construir (U1 áreas como rol por persona … U14 ingreso), con dependencias, tamaño y riesgo, entre el paso 2b y el piloto físico del plan del 26/10. Sin código.
+
 ## Menú por rol — 27/10/2026, wireframe
 
 Canvas nuevo [«Menú por rol»](https://claude.ai/artifact/CFtzYLUrH79bhioYN3nnij) con el mapa del menú principal en celular para Producción, responsable de área, colaborador, pastor y Admin: barra de abajo, lo que va en «Más» y lo que no le aparece. Avisos en la campana para todos. Producción ve Personas en solo lectura (en DECISIONS). Inicio, Mi área, Pedidos, Equipo y Reunión del responsable de Sonido en alta fidelidad; Inicio, Reuniones, Pedidos y Personas (solo lectura) de Producción en alta fidelidad. Propuesta para iterar: hoy el menú es igual para todos (`src/components/shell.tsx`). Decididos en DECISIONS participantes del programa y grupos con referente opcional, dibujados en el editor de Producción (bloque y agregar) e Inicio del participante con cuenta y del referente del coro, cómo Multimedia recibe la canción y la letra, y un programa nuevo completo de ejemplo (Dom 8/11) agregar bloque predefinido y Bautismo con partes, también en el vivo de Producción y de Multimedia; vista pública del Dom 8/11; Inicio y Mi área de la colaboradora de Música; repertorio con «Compartir» del responsable de Música; Personas y aprobación de ficha de Admin; Avisos y Más comunes a todos; Matriz por personas y Calendario de Producción; Inicio y Mi material del pastor. Sin código.
