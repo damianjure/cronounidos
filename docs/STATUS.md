@@ -2,7 +2,7 @@
 
 ## Menú por rol — 27/10/2026, wireframe
 
-Canvas nuevo [«Menú por rol»](https://claude.ai/artifact/CFtzYLUrH79bhioYN3nnij) con el mapa del menú principal en celular para Producción, responsable de área, colaborador, pastor y Admin: barra de abajo, lo que va en «Más» y lo que no le aparece. Avisos en la campana para todos. Producción ve Personas en solo lectura (en DECISIONS). Inicio, Mi área, Pedidos, Equipo y Reunión del responsable de Sonido en alta fidelidad; Inicio, Reuniones, Pedidos y Personas (solo lectura) de Producción en alta fidelidad. Propuesta para iterar: hoy el menú es igual para todos (`src/components/shell.tsx`). Sin decisiones nuevas en DECISIONS; sin código.
+Canvas nuevo [«Menú por rol»](https://claude.ai/artifact/CFtzYLUrH79bhioYN3nnij) con el mapa del menú principal en celular para Producción, responsable de área, colaborador, pastor y Admin: barra de abajo, lo que va en «Más» y lo que no le aparece. Avisos en la campana para todos. Producción ve Personas en solo lectura (en DECISIONS). Inicio, Mi área, Pedidos, Equipo y Reunión del responsable de Sonido en alta fidelidad; Inicio, Reuniones, Pedidos y Personas (solo lectura) de Producción en alta fidelidad. Propuesta para iterar: hoy el menú es igual para todos (`src/components/shell.tsx`). Decididos en DECISIONS participantes del programa y grupos con referente opcional, a dibujar. Sin código.
 
 ## Ingreso y modo escenario en el celular — 27/10/2026, wireframe
 
