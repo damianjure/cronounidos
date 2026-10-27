@@ -16,6 +16,17 @@ Rama `claude/plan-proximos-pasos-bb4b5e`. **Nada aplicado a Supabase remoto ni a
 
 Verificación: lint (0 errores), tipos, `npm test` **643 tests/86 archivos** (incluye 203 de integración SQL), build en verde. Pendiente: aplicar migraciones al Supabase compartido, E2E autenticada y paso 3 (piloto físico).
 
+## Implementación del plan de próximos pasos — 26/10/2026, paso 5 parcial (local, sin push)
+
+Cuatro migraciones nuevas en total (`20261028090000` a `20261028090300`), **ninguna aplicada a Supabase remoto**. Aplicarlas en orden, con autorización del propietario.
+
+- **Compartir por WhatsApp:** botón en la vista de consulta de una reunión publicada. Abre `wa.me` con título, fecha y el link a la agenda pública existente (`/reuniones/<id>`); no es una integración y no comparte datos que la agenda pública no muestre.
+- **Tomar y ceder control del vivo** (`20261028090200_live_control.sql`): quien inicia queda como único controlador; otro operador debe tomarlo con confirmación; ceder deja el control libre. Tabla privada `private.live_control` (sin exponer ids de usuario) y registro `private.live_control_events`. `transition_live` rechaza con «Another operator has control». RPC `get_live_control`, `take_live_control`, `release_live_control`; la consola muestra un cartel y avisa por Broadcast (`live_control`). Pruebas SQL: 4 casos nuevos (único controlador, traspaso con registro, liberar, permisos).
+- **Motivo obligatorio al rechazar** (`20261028090300_decline_reason.sql`): «No disponible» exige 3 a 300 caracteres, en Confirmaciones y en Avisos; el servidor lo impone (`Reason required`, también en `confirm_assignment`). El motivo se guarda en `private.assignment_decline_reasons` y viaja solo al aviso de planificación («Motivo: …»). **Cambio de contrato:** `respond_assignments` y `confirm_assignment` ganan un parámetro `p_reason` opcional; sin motivo, `unavailable` falla. El motivo no aparece todavía en el historial de Confirmaciones.
+- **Pendiente del paso 4:** el resumen de cambios de V2-3 (orden, duración, canción y tonalidad en `notice_visible_assignments` y la comparación de `schedule_changed`) **no se hizo**: toca el pipeline de avisos y necesita compatibilidad con los estados ya guardados para no generar avisos falsos en la primera corrida.
+
+Verificación: lint (0 errores), tipos, `npm test` **655 tests/87 archivos** (209 de integración SQL). Sin verificador independiente para este tramo (riesgo: contratos de RPC y concurrencia del vivo) y sin E2E del navegador para los nuevos controles.
+
 ## Módulos, perfiles y control del vivo — 26/10/2026, investigación y definición
 
 **Iteración 22 — Categorías compartidas y revisión:** C61–C62 confirman indicaciones operativas publicadas, responsables y estado de preparación compartidos entre áreas del encuentro autorizado; archivos, materiales del mensaje, notas privadas y solicitudes específicas excluidos. Revisor puede comentar/pedir correcciones sin editar ni aprobar publicación. Clasificación técnica e historial/visibilidad de comentarios pendientes. Propuesta/matriz/DECISIONS/índice actualizados; solo documentación.
