@@ -6,6 +6,7 @@ export default defineConfig([
   ...ts,
   globalIgnores([
     ".agents/**", // Herramientas externas versionadas, no código de la app.
+    ".claude/worktrees/**", // Copias de trabajo locales de otras sesiones.
     ".next/**",
     ".next-*/**",
     "coverage/**",
