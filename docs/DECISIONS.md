@@ -3,6 +3,7 @@
 ## Biblioteca de canciones y enlaces — 27/10/2026
 
 - Además de las canciones una por una, el repertorio acepta un enlace de playlist de Spotify o YouTube como referencia para escuchar el repertorio completo. Reemplaza la restricción de solo `track` de [RECURSOS-Y-CANCIONES](RECURSOS-Y-CANCIONES.md). Las canciones se siguen cargando de a una en la biblioteca.
+- Coro y Música comparten una sola biblioteca. Cada canción lleva una etiqueta: Coro, Música o ambos.
 
 ## Modelo simplificado de acceso y repertorio compartido — confirmado el 27/10/2026
 
