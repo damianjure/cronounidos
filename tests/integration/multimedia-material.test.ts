@@ -23,7 +23,9 @@ const save = (u: number, its: string) =>
 const material = async (u: number | null) =>
   (await as(db, u, `select public.get_material('${meeting}') as m`)).rows[0].m;
 const stateOf = async (u: number, bk = blockKey) =>
-  (await material(u)).blocks.find((b: { blockKey: string }) => b.blockKey === bk)?.state;
+  (await material(u)).blocks.find(
+    (b: { blockKey: string }) => b.blockKey === bk,
+  )?.state;
 const mark = (u: number | null, bk = blockKey) =>
   as(db, u, `select public.mark_material_prepared('${meeting}','${bk}')`);
 const mmNotices = async (u: number) =>
@@ -39,7 +41,11 @@ beforeAll(async () => {
   db = await createWorld();
   const mk = async (t: string) =>
     (
-      await as(db, U.musicResp, `select public.add_library_song('${org}','${t}','X','music') as s`)
+      await as(
+        db,
+        U.musicResp,
+        `select public.add_library_song('${org}','${t}','X','music') as s`,
+      )
     ).rows[0].s as string;
   [s1, s2] = [await mk("Uno"), await mk("Dos")];
   await db.exec(`update public.songs set lyrics='Letra 1' where id='${s1}'`);
@@ -51,13 +57,28 @@ describe("who sees the material", () => {
     await save(U.musicResp, items(row(s1)));
     for (const u of [U.mmResp, U.mmCollab, U.production, U.admin])
       expect((await material(u)).blocks).toBeDefined();
-    for (const u of [U.soundResp, U.assigned, U.musicResp, U.musicViewer, U.pastor, U.plain, U.foreignResp, null])
+    for (const u of [
+      U.soundResp,
+      U.assigned,
+      U.musicResp,
+      U.musicViewer,
+      U.pastor,
+      U.plain,
+      U.foreignResp,
+      null,
+    ])
       await expect(material(u)).rejects.toThrow();
   });
   it("lists song + lyrics per block and never chords or notes", async () => {
-    await as(db, U.musicResp, `select public.save_song_private('${org}','${s1}','C G','privado')`);
+    await as(
+      db,
+      U.musicResp,
+      `select public.save_song_private('${org}','${s1}','C G','privado')`,
+    );
     const m = await material(U.mmResp);
-    const b = m.blocks.find((x: { blockKey: string }) => x.blockKey === blockKey);
+    const b = m.blocks.find(
+      (x: { blockKey: string }) => x.blockKey === blockKey,
+    );
     expect(b.name).toBe("Alabanza");
     expect(b.songs).toEqual([{ songId: s1, title: "Uno", lyrics: "Letra 1" }]);
     expect(JSON.stringify(m)).not.toMatch(/C G|privado|chords/);
@@ -80,12 +101,21 @@ describe("state Nuevo / Preparado", () => {
       await expect(mark(u)).rejects.toThrow();
     await mark(U.mmCollab);
     expect(await stateOf(U.production)).toBe("prepared");
-    const b = (await material(U.production)).blocks.find((x: { blockKey: string }) => x.blockKey === blockKey);
+    const b = (await material(U.production)).blocks.find(
+      (x: { blockKey: string }) => x.blockKey === blockKey,
+    );
     expect(b.preparedBy).toBeTruthy();
   });
   it("stays Preparado when only chords, notes or keys change", async () => {
-    await as(db, U.musicResp, `select public.save_song_private('${org}','${s1}','D A','otro privado')`);
-    await save(U.musicResp, `'${JSON.stringify([{ ...row(s1), key: "E" }])}'::jsonb`);
+    await as(
+      db,
+      U.musicResp,
+      `select public.save_song_private('${org}','${s1}','D A','otro privado')`,
+    );
+    await save(
+      U.musicResp,
+      `'${JSON.stringify([{ ...row(s1), key: "E" }])}'::jsonb`,
+    );
     expect(await stateOf(U.mmResp)).toBe("prepared");
     expect(await mmNotices(U.mmResp)).toHaveLength(1);
   });
@@ -96,11 +126,15 @@ describe("state Nuevo / Preparado", () => {
     await mark(U.mmResp);
   });
   it("goes back to Nuevo when lyrics change in the library", async () => {
-    await db.exec(`select set_config('request.jwt.claim.sub','',false);update public.songs set lyrics='Letra 1 corregida' where id='${s1}'`);
+    await db.exec(
+      `select set_config('request.jwt.claim.sub','',false);update public.songs set lyrics='Letra 1 corregida' where id='${s1}'`,
+    );
     expect(await stateOf(U.mmResp)).toBe("new");
     expect(await mmNotices(U.mmResp)).toHaveLength(3);
     await mark(U.mmResp);
-    await db.exec(`select set_config('request.jwt.claim.sub','',false);update public.songs set lyrics='Letra 1 corregida' where id='${s1}'`);
+    await db.exec(
+      `select set_config('request.jwt.claim.sub','',false);update public.songs set lyrics='Letra 1 corregida' where id='${s1}'`,
+    );
     expect(await stateOf(U.mmResp)).toBe("prepared");
   });
   it("does not notify again while it is already Nuevo", async () => {
@@ -113,13 +147,19 @@ describe("state Nuevo / Preparado", () => {
       `insert into public.meeting_live_state(meeting_id,org_id,revision_id,status,started_at,version) select '${meeting}','${org}',id,'running',now(),1 from public.meeting_revisions where meeting_id='${meeting}' limit 1`,
     );
     await expect(mark(U.mmResp)).rejects.toThrow(/Live started/);
-    await db.exec(`delete from public.meeting_live_state where meeting_id='${meeting}'`);
+    await db.exec(
+      `delete from public.meeting_live_state where meeting_id='${meeting}'`,
+    );
   });
 });
 
 describe("song and lyrics handed over by groups or specials (S9)", () => {
   const add = (u: number | null, bk = block2Key) =>
-    as(db, u, `select public.add_material_note('${meeting}','${bk}','Especial','Letra del especial') as n`);
+    as(
+      db,
+      u,
+      `select public.add_material_note('${meeting}','${bk}','Especial','Letra del especial') as n`,
+    );
   it("can be loaded by Producción, Admin or whoever is assigned to that block", async () => {
     for (const u of [U.production, U.admin, U.assigned]) {
       if (u === U.assigned) {
@@ -129,19 +169,35 @@ describe("song and lyrics handed over by groups or specials (S9)", () => {
     }
   });
   it("is refused to everyone else, including Música and other blocks of an assigned person", async () => {
-    for (const u of [U.musicResp, U.musicCollab, U.soundResp, U.mmResp, U.plain, U.pastor, null])
+    for (const u of [
+      U.musicResp,
+      U.musicCollab,
+      U.soundResp,
+      U.mmResp,
+      U.plain,
+      U.pastor,
+      null,
+    ])
       await expect(add(u)).rejects.toThrow();
     await expect(add(U.assigned, block2Key)).rejects.toThrow(/Forbidden/);
   });
   it("shows up in Multimedia's block and resets it to Nuevo", async () => {
     const m = await material(U.mmResp);
-    const b = m.blocks.find((x: { blockKey: string }) => x.blockKey === block2Key);
-    expect(b.notes.map((n: { title: string }) => n.title)).toContain("Especial");
+    const b = m.blocks.find(
+      (x: { blockKey: string }) => x.blockKey === block2Key,
+    );
+    expect(b.notes.map((n: { title: string }) => n.title)).toContain(
+      "Especial",
+    );
     expect(b.state).toBe("new");
   });
   it("validates text length", async () => {
     await expect(
-      as(db, U.production, `select public.add_material_note('${meeting}','${block2Key}','','x')`),
+      as(
+        db,
+        U.production,
+        `select public.add_material_note('${meeting}','${block2Key}','','x')`,
+      ),
     ).rejects.toThrow(/Invalid/);
   });
 });

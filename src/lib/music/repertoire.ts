@@ -1,0 +1,139 @@
+import { z } from "zod";
+
+export type RepertoireEntry = {
+  songId: string;
+  blockKey: string;
+  key: string | null;
+};
+
+export const addItem = (list: RepertoireEntry[], entry: RepertoireEntry) =>
+  list.some((x) => x.songId === entry.songId) ? list : [...list, entry];
+
+export const removeItem = (list: RepertoireEntry[], songId: string) =>
+  list.filter((x) => x.songId !== songId);
+
+export function moveItem(
+  list: RepertoireEntry[],
+  songId: string,
+  dir: "up" | "down",
+) {
+  const i = list.findIndex((x) => x.songId === songId);
+  const j = dir === "up" ? i - 1 : i + 1;
+  if (i < 0 || j < 0 || j >= list.length) return list;
+  const next = [...list];
+  [next[i], next[j]] = [next[j], next[i]];
+  return next;
+}
+
+// Shape save_repertoire expects: the key is omitted when empty.
+export const toSaveItems = (list: RepertoireEntry[]) =>
+  list.map((x) => {
+    const key = x.key?.trim();
+    return key
+      ? { songId: x.songId, blockKey: x.blockKey, key }
+      : { songId: x.songId, blockKey: x.blockKey };
+  });
+
+const nullableText = z.string().nullable().optional();
+export const musicScope = z.object({
+  scope: z.literal("music"),
+  playlist: nullableText,
+  locked: z.boolean(),
+  canWrite: z.boolean(),
+  canShare: z.boolean(),
+  sharedVersion: z.number().nullable().optional(),
+  sharedAt: nullableText,
+  blocks: z.array(z.object({ blockKey: z.uuid(), name: z.string() })),
+  items: z.array(
+    z.object({
+      songId: z.uuid(),
+      title: z.string(),
+      artist: nullableText,
+      lyrics: nullableText,
+      blockKey: z.uuid(),
+      position: z.number(),
+      key: nullableText,
+      chords: nullableText,
+      notes: nullableText,
+    }),
+  ),
+});
+const sharedItem = z.object({
+  songId: z.uuid(),
+  title: z.string(),
+  artist: nullableText,
+  lyrics: nullableText,
+  blockKey: z.uuid(),
+  position: z.number(),
+  key: nullableText,
+});
+export const multimediaScope = z.object({
+  scope: z.literal("multimedia"),
+  inPreparation: z.boolean(),
+  items: z.array(sharedItem.omit({ key: true })),
+});
+export const sharedScope = z.object({
+  scope: z.literal("shared"),
+  shared: z
+    .object({
+      version: z.number(),
+      sharedAt: z.string(),
+      playlist: nullableText,
+      items: z.array(sharedItem),
+    })
+    .nullable(),
+});
+export const repertoireView = z.discriminatedUnion("scope", [
+  musicScope,
+  multimediaScope,
+  sharedScope,
+]);
+export type RepertoireView = z.infer<typeof repertoireView>;
+export type MusicView = z.infer<typeof musicScope>;
+
+export const materialView = z.object({
+  locked: z.boolean(),
+  blocks: z.array(
+    z.object({
+      blockKey: z.uuid(),
+      name: z.string(),
+      state: z.enum(["new", "prepared"]),
+      preparedAt: nullableText,
+      songs: z.array(
+        z.object({ songId: z.uuid(), title: z.string(), lyrics: nullableText }),
+      ),
+      notes: z.array(
+        z.object({
+          id: z.uuid(),
+          title: z.string(),
+          lyrics: z.string(),
+          byProduction: z.boolean(),
+        }),
+      ),
+    }),
+  ),
+});
+export const blockLinks = z.array(
+  z.object({
+    id: z.uuid(),
+    blockKey: z.uuid(),
+    area: z.string(),
+    label: z.string(),
+    url: z.string(),
+  }),
+);
+export const requestList = z.array(
+  z.object({
+    id: z.uuid(),
+    meetingId: z.uuid(),
+    meetingTitle: z.string(),
+    date: z.string(),
+    body: z.string(),
+    state: z.enum(["pending", "answered"]),
+    answer: nullableText,
+    sender: nullableText,
+    to: z.string(),
+    answeredBy: nullableText,
+    canAnswer: z.boolean(),
+  }),
+);

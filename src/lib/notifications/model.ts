@@ -196,6 +196,21 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
     }
   }
 }
+// Where a repertoire, material or request notice leads; other kinds have
+// their own links in Avisos.
+export function noticeLink(kind: NoticeKind, meetingId: string) {
+  switch (kind) {
+    case "repertoire_shared":
+      return { href: `/repertorio/${meetingId}`, label: "Ver repertorio" };
+    case "material_new":
+      return { href: `/material/${meetingId}`, label: "Ver material" };
+    case "request_received":
+    case "request_answered":
+      return { href: "/pedidos", label: "Ver pedidos" };
+    default:
+      return null;
+  }
+}
 // Only notices about an assignment that is still offered can be answered.
 export const canRespond = (kind: NoticeKind) =>
   kind === "assigned" ||

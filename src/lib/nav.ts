@@ -15,6 +15,8 @@ export type NavKey =
   | "personas"
   | "confirmaciones"
   | "canciones"
+  | "repertorio"
+  | "pedidos"
   | "disponibilidad"
   | "feedback"
   | "administracion"
@@ -57,6 +59,8 @@ export function navigationFor(context: NavContext | null) {
       more: [
         ...legacy.slice(3),
         item("canciones", "/canciones", "Biblioteca de canciones"),
+        item("repertorio", "/repertorio", "Repertorio y material"),
+        item("pedidos", "/pedidos", "Pedidos"),
         item("disponibilidad", "/disponibilidad", "Mi disponibilidad"),
       ],
       all: legacy,
@@ -75,6 +79,8 @@ export function navigationFor(context: NavContext | null) {
       : []),
     item("confirmaciones", "/confirmaciones", "Confirmaciones"),
     item("canciones", "/canciones", "Biblioteca de canciones"),
+    item("repertorio", "/repertorio", "Repertorio y material"),
+    item("pedidos", "/pedidos", "Pedidos"),
     item("disponibilidad", "/disponibilidad", "Mi disponibilidad"),
     item("feedback", "/feedback", "Mi feedback"),
     ...(context.admin

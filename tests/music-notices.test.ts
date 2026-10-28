@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { assignmentNotice, noticeText } from "@/lib/notifications/model";
+import {
+  assignmentNotice,
+  noticeLink,
+  noticeText,
+} from "@/lib/notifications/model";
 
 const base = {
   id: "11111111-1111-4111-8111-111111111111",
@@ -12,7 +16,12 @@ const parse = (kind: string, payload: object) =>
   assignmentNotice.parse({
     ...base,
     kind,
-    payload_json: { title: "Celebración", date: "2026-11-01", time: "10:00", ...payload },
+    payload_json: {
+      title: "Celebración",
+      date: "2026-11-01",
+      time: "10:00",
+      ...payload,
+    },
   });
 
 describe("avisos de repertorio, material y pedidos", () => {
@@ -31,19 +40,68 @@ describe("avisos de repertorio, material y pedidos", () => {
     expect(t.detail).toContain("Cambiadas: Uno");
   });
   it("la primera vez avisa que hay repertorio compartido", () => {
-    const t = noticeText(parse("repertoire_shared", { reshared: false, added: ["Uno", "Dos"], removed: [], changed: [] }));
+    const t = noticeText(
+      parse("repertoire_shared", {
+        reshared: false,
+        added: ["Uno", "Dos"],
+        removed: [],
+        changed: [],
+      }),
+    );
     expect(t.title).toBe("Música compartió el repertorio");
     expect(t.detail).toContain("Uno, Dos");
   });
   it("material nuevo o modificado para Multimedia", () => {
-    expect(noticeText(parse("material_new", { activity: "Alabanza", reshared: false })).title).toBe("Material nuevo en Alabanza");
-    expect(noticeText(parse("material_new", { activity: "Alabanza", reshared: true })).title).toBe("Cambió el material de Alabanza");
+    expect(
+      noticeText(
+        parse("material_new", { activity: "Alabanza", reshared: false }),
+      ).title,
+    ).toBe("Material nuevo en Alabanza");
+    expect(
+      noticeText(
+        parse("material_new", { activity: "Alabanza", reshared: true }),
+      ).title,
+    ).toBe("Cambió el material de Alabanza");
   });
   it("pedido recibido y respondido", () => {
-    const got = noticeText(parse("request_received", { person: "Ana", message: "Necesitamos la letra", team: "Multimedia" }));
+    const got = noticeText(
+      parse("request_received", {
+        person: "Ana",
+        message: "Necesitamos la letra",
+        team: "Multimedia",
+      }),
+    );
     expect(got.title).toBe("Ana te hizo un pedido");
     expect(got.detail).toContain("Necesitamos la letra");
-    const ans = noticeText(parse("request_answered", { person: "Beto", message: "Necesitamos la letra" }));
+    const ans = noticeText(
+      parse("request_answered", {
+        person: "Beto",
+        message: "Necesitamos la letra",
+      }),
+    );
     expect(ans.title).toBe("Beto respondió tu pedido");
+  });
+});
+
+describe("destino de los avisos nuevos", () => {
+  const m = "22222222-2222-4222-8222-222222222222";
+  it("lleva al repertorio, al material o a los pedidos", () => {
+    expect(noticeLink("repertoire_shared", m)).toEqual({
+      href: `/repertorio/${m}`,
+      label: "Ver repertorio",
+    });
+    expect(noticeLink("material_new", m)).toEqual({
+      href: `/material/${m}`,
+      label: "Ver material",
+    });
+    expect(noticeLink("request_received", m)).toEqual({
+      href: "/pedidos",
+      label: "Ver pedidos",
+    });
+    expect(noticeLink("request_answered", m)).toEqual({
+      href: "/pedidos",
+      label: "Ver pedidos",
+    });
+    expect(noticeLink("assigned", m)).toBeNull();
   });
 });

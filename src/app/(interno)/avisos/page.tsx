@@ -10,6 +10,7 @@ import {
   assignmentNoticeList,
   canRespond,
   isPlannerNotice,
+  noticeLink,
   noticeText,
 } from "@/lib/notifications/model";
 import {
@@ -309,6 +310,11 @@ export default async function Notices({
                 {canRespond(notice.kind) && (
                   <Link href={`/cronograma/${notice.meeting_id}/ver`}>
                     Ver reunión
+                  </Link>
+                )}
+                {noticeLink(notice.kind, notice.meeting_id) && (
+                  <Link href={noticeLink(notice.kind, notice.meeting_id)!.href}>
+                    {noticeLink(notice.kind, notice.meeting_id)!.label}
                   </Link>
                 )}
                 {isPlannerNotice(notice.kind) && (

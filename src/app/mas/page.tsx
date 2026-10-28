@@ -16,6 +16,7 @@ import {
   Bell,
   CalendarX,
   ClipboardList,
+  Inbox,
   LayoutList,
 } from "lucide-react";
 const icons: Record<NavKey, typeof Settings> = {
@@ -26,6 +27,8 @@ const icons: Record<NavKey, typeof Settings> = {
   personas: Users,
   confirmaciones: ShieldCheck,
   canciones: Music2,
+  repertorio: Music2,
+  pedidos: Inbox,
   disponibilidad: CalendarX,
   feedback: MessageSquare,
   administracion: ShieldCheck,
