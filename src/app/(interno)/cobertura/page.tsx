@@ -70,6 +70,17 @@ export default async function Coverage({
           timeZone: "UTC",
         }).format(new Date(`${month}-01T12:00:00Z`))}
       </h2>
+      <nav className="editor-toolbar" aria-label="Vista de la matriz">
+        <span className="button" aria-current="page">
+          Puestos
+        </span>
+        <Link
+          className="button button-outline"
+          href={`/cobertura/personas?month=${month}`}
+        >
+          Personas
+        </Link>
+      </nav>
       <nav className="editor-toolbar" aria-label="Mes de cobertura">
         <Link
           className="button button-outline"
