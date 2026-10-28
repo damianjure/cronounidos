@@ -134,6 +134,50 @@ export async function clearLiveMessage(
     ? { ok: false, message: "No se pudo quitar el mensaje del escenario." }
     : { ok: true };
 }
+export type LiveCandidate = { userId: string; name: string };
+// Accounts that can receive control: Producción or Admin only (A25).
+export async function readLiveCandidates(
+  meetingId: string,
+): Promise<LiveCandidate[]> {
+  if (!z.uuid().safeParse(meetingId).success) return [];
+  const access = await requireAccess();
+  if (access.state !== "approved") return [];
+  const { data, error } = await access.client.rpc("live_control_candidates", {
+    p_meeting: meetingId,
+  });
+  if (error) return [];
+  return z
+    .array(z.object({ userId: z.uuid(), name: z.string() }))
+    .catch([])
+    .parse(data);
+}
+export async function handOverLive(
+  meetingId: string,
+  toUserId: string,
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  if (!z.uuid().safeParse(meetingId).success || !z.uuid().safeParse(toUserId).success)
+    return { ok: false, message: "Operación inválida." };
+  const access = await requireAccess();
+  if (access.state !== "approved")
+    return { ok: false, message: "Sesión no autorizada." };
+  const { error } = await access.client.rpc("hand_over_live_control", {
+    p_meeting: meetingId,
+    p_to: toUserId,
+  });
+  if (error) {
+    await recordLiveError(access, "control", "handover", meetingId);
+    return {
+      ok: false,
+      message: error.message.includes("Invalid recipient")
+        ? "El control solo se cede a una persona con rol Producción o Admin."
+        : error.message.includes("Not the controller")
+          ? "Ya no tenés el control del vivo."
+          : "No se pudo ceder el control. Revisá tu conexión y permisos.",
+    };
+  }
+  revalidatePath(`/en-vivo/${meetingId}`);
+  return { ok: true };
+}
 export type LiveControlResult = { ok: true } | { ok: false; message: string };
 export async function controlLive(
   meetingId: string,

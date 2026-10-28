@@ -2524,3 +2524,14 @@ h3 {
   color: var(--muted);
   font-size: 0.875rem;
 }
+
+/* U11 · Live by area. Phone: Ahora on top, Sigue big below with its note visible,
+   the plan folded. Desktop (Producción): Ahora and Sigue side by side. */
+.live-columns { display:grid; gap:0 16px; }
+@media (min-width:1024px) { .live-columns { grid-template-columns:1fr 1fr; align-items:start; } .live-columns > .live-after { grid-column:1 / -1; } }
+.live-next[data-big] h2 { font-size:var(--text-xl, 1.75rem); }
+.live-next[data-big] .live-note p { font-size:1.125rem; }
+.live-part { margin:8px 0; font-weight:650; }
+.live-parts ol { margin:4px 0; padding-left:20px; }
+.live-plan-fold > summary { cursor:pointer; min-height:44px; display:flex; align-items:center; }
+.live-handover { display:flex; align-items:center; gap:8px; margin-top:12px; min-height:44px; }
