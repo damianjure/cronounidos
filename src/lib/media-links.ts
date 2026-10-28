@@ -34,6 +34,36 @@ export function songUrl(
     throw new Error("Pegá un enlace a un video de YouTube.");
   return `https://www.youtube.com/watch?v=${id}`;
 }
+// Repertoire playlist (Spotify or YouTube). Normalized to the bare playlist URL;
+// anything else is rejected. Single songs keep using songUrl.
+export function playlistUrl(value: string | null | undefined): string | null {
+  const text = value?.trim();
+  if (!text) return null;
+  const parsed = safeUrl.safeParse(text);
+  if (!parsed.success) throw new Error("Usá un enlace HTTPS válido.");
+  const u = new URL(text);
+  if (u.port) throw new Error("No se admiten puertos personalizados.");
+  if (u.hostname === "open.spotify.com") {
+    const match = u.pathname.match(
+      /^\/(?:intl-[a-z]{2}\/)?playlist\/([A-Za-z0-9]{22})\/?$/,
+    );
+    if (match) return `https://open.spotify.com/playlist/${match[1]}`;
+    throw new Error("Pegá un enlace a una playlist de Spotify.");
+  }
+  if (
+    ["youtube.com", "www.youtube.com", "music.youtube.com"].includes(u.hostname)
+  ) {
+    const list = u.searchParams.get("list");
+    if (
+      list &&
+      /^[-\w]{10,64}$/.test(list) &&
+      (u.pathname === "/playlist" || u.pathname === "/watch")
+    )
+      return `https://www.youtube.com/playlist?list=${list}`;
+    throw new Error("Pegá un enlace a una playlist de YouTube.");
+  }
+  throw new Error("Pegá una playlist de Spotify o YouTube.");
+}
 export function songLinks(item: {
   spotifyUrl?: string | null;
   youtubeUrl?: string | null;
