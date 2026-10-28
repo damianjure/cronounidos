@@ -85,7 +85,8 @@ export default async function AdminPeople({
             <li key={m.user_id}>
               <strong>{name(m.profiles, m.user_id)}</strong>
               <p className="muted">
-                {(m.profiles as unknown as Profile)?.email || "Correo no disponible"}
+                {(m.profiles as unknown as Profile)?.email ||
+                  "Correo no disponible"}
               </p>
               <Link
                 className="button"

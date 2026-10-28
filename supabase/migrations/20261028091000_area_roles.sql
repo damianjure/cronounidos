@@ -43,7 +43,8 @@ returns void language plpgsql security definer set search_path='' as $$
 declare item jsonb; actions public.permission_action[]; action public.permission_action; seen uuid[] := array[]::uuid[]; t uuid; lvl text; st public.member_status;
 begin
  if not private.can(p_org, 'administer') then raise exception 'Forbidden'; end if;
- select status into st from public.memberships where org_id = p_org and user_id = p_user;
+ -- Row lock serializes concurrent saves for the same account.
+ select status into st from public.memberships where org_id = p_org and user_id = p_user for update;
  if st is null then raise exception 'Membership required'; end if;
  if st = 'suspended' then raise exception 'Suspended account'; end if;
  if p_special is not null and p_special not in ('production','consulta','admin') then raise exception 'Invalid special role'; end if;

@@ -40,9 +40,14 @@ it("sends the whole ficha to one RPC after the Admin check", async () => {
 });
 it("rejects invalid input before authorizing or calling the database", async () => {
   await expect(saveMemberAccess(form({ special: "pastor" }))).rejects.toThrow(
-    "redirect:/administracion/personas?error=datos",
+    `redirect:/administracion/personas/${user}?error=datos`,
   );
   expect(m.requireAdmin).not.toHaveBeenCalled();
+});
+it("falls back to the list when the account id itself is invalid", async () => {
+  await expect(saveMemberAccess(form({ userId: "nope" }))).rejects.toThrow(
+    "redirect:/administracion/personas?error=datos",
+  );
 });
 it("reports a database refusal without leaking its message", async () => {
   m.rpc.mockResolvedValue({ error: { message: "Forbidden secret detail" } });

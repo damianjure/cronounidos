@@ -1,5 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { saveAccessInput } from "@/lib/area-roles";
 
@@ -15,7 +16,15 @@ export async function saveMemberAccess(form: FormData) {
     special: form.get("special"),
     areas,
   });
-  if (!parsed.success) redirect("/administracion/personas?error=datos");
+  if (!parsed.success) {
+    // Keep the Admin on the ficha when the account is known.
+    const user = z.uuid().safeParse(form.get("userId"));
+    redirect(
+      user.success
+        ? `/administracion/personas/${user.data}?error=datos`
+        : "/administracion/personas?error=datos",
+    );
+  }
   const p = parsed.data;
   const c = await requireAdmin(p.orgId);
   const { error } = await c.rpc("save_member_access", {
