@@ -52,3 +52,49 @@ it("components do not use Tailwind's 12px text either", async () => {
   }
   expect(hits).toBe("");
 });
+const token = (theme: string, name: string) =>
+  block(theme).match(new RegExp(`${name}:\\s*(#[0-9a-fA-F]{3,6})`))?.[1];
+const luminance = (hex: string) => {
+  const full =
+    hex.length === 4 ? `#${[...hex.slice(1)].map((c) => c + c).join("")}` : hex;
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const v = parseInt(full.slice(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a: string, b: string) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+it("uses the approved blue palette in light and dark themes", () => {
+  expect(token(":root", "--bg")).toBe("#f3f0ed");
+  expect(token(":root", "--text")).toBe("#302d2b");
+  expect(token(":root", "--accent")).toBe("#1b4f89");
+  expect(token(".dark", "--bg")).toBe("#191b1f");
+  expect(token(".dark", "--panel")).toBe("#24272d");
+  expect(token(".dark", "--accent")).toBe("#a9c9f2");
+  expect(token(".dark", "--accent-fill")).toBe("#1b4f89");
+  for (const theme of [":root", ".dark"])
+    expect(block(theme)).toContain("--sidebar: var(--bg);");
+});
+it("keeps text at 4.5:1 and controls at 3:1 in both themes", () => {
+  for (const theme of [":root", ".dark"]) {
+    const t = (name: string) => token(theme, name)!;
+    for (const surface of ["--bg", "--panel", "--wash"]) {
+      expect(contrast(t("--text"), t(surface))).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(t("--muted"), t(surface))).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(t("--accent"), t(surface))).toBeGreaterThanOrEqual(4.5);
+    }
+    for (const surface of ["--bg", "--panel"]) {
+      expect(contrast(t("--control"), t(surface))).toBeGreaterThanOrEqual(3);
+      for (const status of ["red", "yellow", "green", "gray"])
+        expect(
+          contrast(t(`--status-${status}`), t(surface)),
+        ).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(
+      contrast(t("--on-accent"), t("--accent-fill")),
+    ).toBeGreaterThanOrEqual(4.5);
+  }
+});

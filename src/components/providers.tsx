@@ -13,7 +13,7 @@ function BrowserThemeColor() {
   const { resolvedTheme } = useTheme();
   useEffect(() => {
     if (!resolvedTheme) return;
-    const color = resolvedTheme === "dark" ? "#101e29" : "#f1f5f7";
+    const color = resolvedTheme === "dark" ? "#191b1f" : "#f3f0ed";
     document
       .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
       .forEach((meta) => {
