@@ -11,6 +11,9 @@ export const noticeKind = z.enum([
   "planner_swap_request",
   "swap_rejected",
   "live_message",
+  "task_assigned",
+  "task_removed",
+  "task_reset",
 ]);
 export type NoticeKind = z.infer<typeof noticeKind>;
 // Payload frozen by the database when the notice was created.
@@ -68,6 +71,22 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
       };
     case "meeting_cancelled":
       return { title: `Se canceló ${p.title}`, detail: meeting };
+    // Area preparation (A22, A24): `activity` carries the task title.
+    case "task_assigned":
+      return {
+        title: `Te asignaron la tarea «${p.activity ?? "sin título"}»`,
+        detail: meeting,
+      };
+    case "task_removed":
+      return {
+        title: `Ya no tenés la tarea «${p.activity ?? "sin título"}»`,
+        detail: meeting,
+      };
+    case "task_reset":
+      return {
+        title: `Se cambió la tarea «${p.activity ?? "sin título"}»: volvió a pendiente`,
+        detail: meeting,
+      };
     case "reminder_pending":
       return {
         title: `Recordatorio: confirmá tu asignación ${what}`,

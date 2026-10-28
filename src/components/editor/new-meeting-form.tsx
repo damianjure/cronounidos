@@ -120,6 +120,33 @@ export function NewMeetingForm({
             {fieldError(String(name))}
           </label>
         ))}
+        {values.templateId && (
+          <fieldset className="field">
+            <legend>Indicaciones de la plantilla</legend>
+            <label>
+              <input
+                type="radio"
+                name="indications"
+                value="copy"
+                defaultChecked
+                disabled={pending}
+              />{" "}
+              Copiarlas
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="indications"
+                value="empty"
+                disabled={pending}
+              />{" "}
+              Empezar vacías
+            </label>
+            <small>
+              Las tareas de las áreas se copian siempre, sin personas asignadas.
+            </small>
+          </fieldset>
+        )}
         {state.message && (
           <p className="form-message error" role="alert" tabIndex={-1}>
             {state.message}

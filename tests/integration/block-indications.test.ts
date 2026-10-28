@@ -375,3 +375,25 @@ describe("template: Copiarlas / Empezar vacías", () => {
     ).rejects.toThrow(/Already/);
   });
 });
+
+describe("blocks an area can annotate", () => {
+  const blocks = async (who: number | null) =>
+    (
+      await actor(
+        who,
+        `select public.list_area_blocks('${meeting}','${media}') as r`,
+      )
+    ).rows[0].r as { blockKey: string; name: string }[];
+  it("lists the meeting's blocks in order for people who see the area", async () => {
+    for (const who of [resp, collab, prod, admin])
+      expect((await blocks(who)).map((b) => b.name)).toEqual([
+        "Bienvenida",
+        "Canciones",
+      ]);
+  });
+  it("refuses everyone else, other orgs and anon", async () => {
+    for (const who of [collabNoTask, soundResp, outsider, foreignAdmin])
+      await expect(blocks(who)).rejects.toThrow(/Forbidden/);
+    await expect(blocks(null)).rejects.toThrow();
+  });
+});
