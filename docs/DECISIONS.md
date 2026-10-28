@@ -320,3 +320,9 @@ El propietario eligió marcar los dos casos: asterisco rojo (`var(--danger)`) en
 - **Broadcast del vivo:** sigue siendo solo un aviso de «hay algo nuevo»; cada cliente pide el snapshot. Se revisa con las mediciones del piloto físico (objetivo p95 ≤ 1 s).
 - **Correo:** queda apagado. El resumen diario no se hace por ahora.
 - **Escenario:** la información sale de las notas de cada bloque del programa, sin módulo propio.
+
+## Compartir programa — 28/10/2026
+- **Permiso:** generar cualquiera de los dos PDFs requiere `can_edit_meetings` (Admin o el grant de planificación de toda la organización que hoy representa a Producción). Supuesto hasta que U1 esté en `main`; el rol especial Producción del PR #21 deriva esos mismos grants.
+- **Campos apagados:** el nombre del bloque no se puede ocultar; todos los demás campos de A56 sí. Con todo apagado el PDF del equipo es la lista ordenada de bloques. Resuelve lo que A56/A57 dejaban abierto.
+- **Generación:** el archivo PDF lo escribe un generador propio sin dependencias (texto, líneas y logo JPEG opcional). No se agregó librería de PDF.
+- **PDF público:** no tiene opciones; replica la lista segura de `public_agenda` (sin el título interno de la reunión) y no hereda configuración del PDF del equipo.

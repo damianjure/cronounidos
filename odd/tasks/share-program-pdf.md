@@ -22,14 +22,15 @@ Assumptions (in the PR and docs):
 
 | ID | Specs | Content | Route | Status |
 |----|-------|---------|-------|--------|
-| T1 | S1, S5 | Pure projections: public and team document from the published snapshot | inline | pending |
-| T2 | S4 | Dependency-free PDF writer for the document model | inline | pending |
-| T3 | S2, S3 | Server loader: permission gate and published-only narrow select | inline | pending |
-| T4 | S4, S6 | Page `/cronograma/[id]/compartir`: configuration, preview, actions | inline | pending |
-| T5 | — | Docs: STATUS, UNIFICACION-CODEX, DECISIONS | inline | pending |
+| T1 | S1, S5 | Pure projections: public and team document from the published snapshot | inline | done |
+| T2 | S4 | Dependency-free PDF writer for the document model | inline | done |
+| T3 | S2, S3 | Server loader: permission gate and published-only narrow select | inline | done |
+| T4 | S4, S6 | Page `/cronograma/[id]/compartir`: configuration, preview, actions | inline | done |
+| T5 | — | Docs: STATUS, UNIFICACION-CODEX, DECISIONS | inline | done |
 
 Route evidence: one feature over shared types; no writer trigger.
 
 ## Log
 
 - **L1 (28/10/2026, coordinating session):** "Build step 2 of the roadmap: «Compartir programa» — a public PDF and a team PDF of a meeting's PUBLISHED schedule, plus manual sharing (WhatsApp link already exists). Work in a new branch, open a PR at the end; do NOT merge, deploy, or apply migrations to the remote Supabase."
+- **L2 (28/10/2026, evidence):** T1 `aba607f`, T2 `c847d9b`, T3–T4 `0d5537a`. Checks: `npm test` 731, `npm run test:rls` 226, lint 0 errors, typecheck, build. Sample PDF validated with `pdftotext`. PR #21 (U1) derives the same grants for Producción, so the mapping holds. Not tested in a real browser or device.
