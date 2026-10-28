@@ -374,6 +374,7 @@ export async function loadAgenda(id: string): Promise<Agenda> {
     canEdit: Boolean(
       edit.data && !["finished", "cancelled"].includes(m.status),
     ),
+    canShare: Boolean(edit.data),
     blocks: projected,
     viewer,
   };

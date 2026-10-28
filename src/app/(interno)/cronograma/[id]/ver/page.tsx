@@ -40,6 +40,16 @@ export default async function Consultation({
               date={agenda.date}
             />
           )}
+          {agenda.canShare &&
+            !agenda.draft &&
+            agenda.status !== "cancelled" && (
+              <Link
+                className="button button-outline"
+                href={`/cronograma/${id}/compartir`}
+              >
+                Compartir programa
+              </Link>
+            )}
           {agenda.canEdit && (
             <Link className="button button-primary" href={`/cronograma/${id}`}>
               Editar cronograma
