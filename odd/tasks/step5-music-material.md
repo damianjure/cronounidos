@@ -30,19 +30,21 @@ Branch: `claude/step5-music-material-d2f42d` · Delivery: PR stacked on `claude/
 
 ## Tasks
 
-| ID | Specs | Route | Status | Commit |
-|---|---|---|---|---|
-| T1 | S1–S3 (library SQL + PGlite) — high risk | inline | pending | |
-| T2 | S4 (playlist validator) | inline | pending | |
-| T3 | S6–S9, S14 (repertoire SQL + PGlite) — high risk | inline | pending | |
-| T4 | S10, S11 (material + notice kinds) — high risk | inline | pending | |
-| T5 | S12, S13 (requests SQL + PGlite) — high risk | inline | pending | |
-| T6 | S5 (block links) | inline | pending | |
-| T7 | UI: library, repertoire, material, requests, notices | inline | pending | |
-| T8 | docs | inline | pending | |
+| ID  | Specs                                                | Route  | Status | Commit                        |
+| --- | ---------------------------------------------------- | ------ | ------ | ----------------------------- |
+| T1  | S1–S3 (library SQL + PGlite) — high risk             | inline | done   | feat(db): shared song library |
+| T2  | S4 (playlist validator)                              | inline | done   | see git log                   |
+| T3  | S6–S9, S14 (repertoire SQL + PGlite) — high risk     | inline | done   | see git log                   |
+| T4  | S10, S11 (material + notice kinds) — high risk       | inline | done   | see git log                   |
+| T5  | S12, S13 (requests SQL + PGlite) — high risk         | inline | done   | see git log                   |
+| T6  | S5 (block links)                                     | inline | done   | see git log                   |
+| T7  | UI: library, repertoire, material, requests, notices | inline | done   | see git log                   |
+| T8  | docs                                                 | inline | done   | docs: step 5                  |
 
 Route evidence: one dependent chain (schema → UI), no parallel units, no writer delegation. T1/T3/T4/T5 name high-risk items 1–2 (permissions, cross-area reads): each in its own commit with adversarial PGlite tests.
 
 ## Log
 
 - L1 (28/10/2026) — Original request: build step 5 (U15, U8, U9, U10, U7) on top of U1, stacked PR on `claude/u1-area-roles-779de7`; do not merge, deploy or apply migrations remotely; no second area-state model.
+- L2 — RED observed for every SQL unit (function missing) → GREEN; `test:rls` 29 files green. Bug caught by tests: `area_level` is NULL without a role, `not (NULL)` does not raise, so recipient checks use `coalesce(..., false)` (a Música Responsable could have answered a Sonido request).
+- L3 — Build failed once on `"use server"` arrow exports; fixed with async functions. Not run: migrations against the real Supabase, pages in a browser.

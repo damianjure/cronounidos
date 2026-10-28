@@ -338,3 +338,17 @@ El propietario eligió marcar los dos casos: asterisco rojo (`var(--danger)`) en
 - **Equipo del área (U3):** el Responsable gestiona Colabora/Solo ve de cuentas aprobadas de su organización; no puede nombrar ni quitar responsables, ni a sí mismo, ni tocar roles especiales ni otras áreas. Colabora/Solo ve no derivan permisos (U1), así que no cambia `permission_grants`.
 - **Limitaciones conocidas:** las reuniones creadas como serie no copian tareas de plantilla; no hay pantalla para escribir tareas ni indicaciones de área en las plantillas (`template_area_tasks` y `areaIndications` existen pero se cargan por datos); el aviso de tarea no se muestra por correo (A24: solo campana).
 - Las migraciones se escribieron y probaron solo en PGlite; no se aplicaron al Supabase compartido con Production.
+
+## Paso 5 — repertorio compartido, material y pedidos — 28/10/2026
+
+Decisiones de construcción dentro de lo ya aprobado el 27/10 (no hay reglas de producto nuevas):
+
+- **Repertorio por reunión, aparte del editor:** vive en tablas propias keyed por `meeting_blocks.client_key`, así sobrevive a cada revisión del editor. Integrarlo al programa principal y al vivo es del paso 6.
+- **Qué ve cada quien:** cualquier miembro de Música (incluido Solo ve) ve el borrador completo; Admin también. Cualquier miembro de Multimedia ve canción y letra «En preparación», sin cifrados, notas, tonos ni playlist. El resto de la audiencia de la reunión ve solo la copia compartida. Pertenecer a un área sin estar en la reunión no abre la copia (A27), salvo Multimedia, que es el destinatario del material.
+- **Compartir:** solo el Responsable de Música o Admin; se bloquea cuando existe el estado del vivo; volver a compartir avisa con el detalle de canciones agregadas, quitadas y cambiadas; editar no avisa.
+- **Material:** Nuevo/Preparado por bloque. Cambia a Nuevo (con aviso a Responsable y Colabora de Multimedia) solo si se modifican canciones, orden, letra o material visual; cifrados, notas privadas, tonos y playlist no lo reinician. Si ya estaba en Nuevo no se vuelve a avisar.
+- **Grupos y especiales:** hasta que el paso 6 cree el modelo de grupos, la canción y la letra para Multimedia las carga Producción/Admin o la persona asignada a ese bloque.
+- **Enlaces en notas:** Música, Multimedia y Producción agregan enlaces `https` por bloque (Canva, Drive, archivos); Crono solo guarda y abre el enlace.
+- **Pedidos:** envían responsables de área, Producción/Admin y el pastor (Consulta); destinatario un área o el pastor; los responden Responsable o Colabora del área (o el pastor); la primera respuesta cierra; leen emisor, destinatarios y Producción/Admin. Colabora y Solo ve no envían.
+- **A11/A39:** solo el gancho `private.on_music_relevant_change`; el modelo de estado de área es del paso 4.
+- **Seguridad:** hallazgo de las pruebas: `area_level` devuelve NULL sin rol y `not (NULL)` no lanza, por lo que las comprobaciones se envuelven en `coalesce(..., false)`.
