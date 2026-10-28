@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { timeLabel } from "@/lib/date-label";
+import { nowKey } from "@/lib/public-now";
 export type PublicRow = {
   meeting_id: string;
   activity: string;
@@ -13,9 +14,12 @@ export type PublicRow = {
 export function PublicAgenda({
   rows,
   individual = false,
+  nowKeys = new Set<string>(),
 }: {
   rows: PublicRow[];
   individual?: boolean;
+  // meeting:sort_order of the public block that is running («Ahora»).
+  nowKeys?: Set<string>;
 }) {
   const ids = [...new Set(rows.map((r) => r.meeting_id))];
   return (
@@ -35,6 +39,7 @@ export function PublicAgenda({
               <div
                 className={`agenda-row${r.is_free ? " is-free" : ""}`}
                 key={`${id}-${i}`}
+                data-now={nowKeys.has(nowKey(id, r.sort_order)) || undefined}
               >
                 <time dateTime={r.starts_at}>
                   {timeLabel(r.starts_at, r.timezone)}
@@ -44,7 +49,12 @@ export function PublicAgenda({
                       r.timezone,
                     )}`}
                 </time>
-                <span>{r.activity}</span>
+                <span>
+                  {nowKeys.has(nowKey(id, r.sort_order)) && (
+                    <strong className="now-badge">Ahora </strong>
+                  )}
+                  {r.activity}
+                </span>
                 <span className="muted">
                   {Math.round(r.duration_seconds / 60)} min
                 </span>

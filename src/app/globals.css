@@ -2535,3 +2535,6 @@ h3 {
 .live-parts ol { margin:4px 0; padding-left:20px; }
 .live-plan-fold > summary { cursor:pointer; min-height:44px; display:flex; align-items:center; }
 .live-handover { display:flex; align-items:center; gap:8px; margin-top:12px; min-height:44px; }
+.agenda-row[data-now] { background:var(--live-now-bg); border-radius:8px; }
+.now-badge { color:var(--live-now-tag); text-transform:uppercase; font-size:var(--text-xs); letter-spacing:0.04em; }
+.welcome-areas { display:flex; flex-wrap:wrap; gap:8px; padding:0; list-style:none; }
