@@ -147,6 +147,16 @@ export async function createMeeting(
   });
   if (error) return { message: readableError(error) };
   const snapshot = snapshotSchema.parse(data);
+  if (template) {
+    // «Copiarlas» is the default; the area tasks always arrive empty (A18).
+    const copied = await a.client.rpc("copy_template_area_prep", {
+      p_meeting: snapshot.meetingId,
+      p_template: template,
+      p_copy_indications: form.get("indications") !== "empty",
+    });
+    if (copied.error)
+      redirect(`/cronograma/${snapshot.meetingId}?plantilla=tareas`);
+  }
   redirect(`/cronograma/${snapshot.meetingId}`);
 }
 
