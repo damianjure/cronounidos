@@ -2,13 +2,13 @@
 
 ## Diagnóstico automático para el piloto — 28/10/2026
 
-Rama `feat/diagnostics-backlog` (sin fusionar ni desplegar). La app registra sola fallas y tiempos del vivo y Admin los ve en **Administración → Ver diagnóstico** (`/administracion/diagnostico`). Feature: [odd/tasks/diagnostics-backlog.md](../odd/tasks/diagnostics-backlog.md).
+[PR #20](https://github.com/damianjure/cronounidos/pull/20) fusionado en `main` (`33b9072`) el 28/10/2026; Vercel despliega a Production desde `main`. La app registra sola fallas y tiempos del vivo y Admin los ve en **Administración → Ver diagnóstico** (`/administracion/diagnostico`). Feature: [odd/tasks/diagnostics-backlog.md](../odd/tasks/diagnostics-backlog.md).
 
-- Migración `20261028090900_diagnostic_events` (**sin aplicar**, aditiva): tabla privada sin usuario ni texto libre, escritura por RPC con membresía aprobada, lectura agrupada solo con `administer`. Verificador independiente: PASS, sin bloqueantes.
+- Migración `20261028090900_diagnostic_events` **aplicada al Supabase compartido (`ivmhgizuofxdvvvzdxnl`) el 28/10/2026 antes del merge**, en una transacción con el SQL exacto del archivo y registrada en `supabase_migrations` con el número del archivo. Verificado en remoto: tabla con RLS y sin grants API, ambas funciones SECURITY DEFINER con `search_path` vacío, sin ejecución para `anon`, md5 de los cuerpos igual al archivo; advisors sin hallazgos nuevos fuera del patrón existente. Aditiva: tabla privada sin usuario ni texto libre, escritura por RPC con membresía aprobada, lectura agrupada solo con `administer`. Verificador independiente: PASS, sin bloqueantes.
 - Eventos automáticos: errores de pantalla, Tiempo real caído/recuperado, botón → respuesta del operador, pantalla muestra el bloque nuevo (desde el instante real del servidor), reconexión tras perder la red, volver a la app tras bloquear (≥ 2 s en segundo plano), desfase del cronómetro, acciones del vivo rechazadas por motivo y antigüedad de la copia sin conexión.
 - Service worker a `v5` para que llegue el lector offline nuevo.
 - Verificado: `npm test` 94 archivos/708 pruebas, `npm run test:rls` con 23 archivos, typecheck, lint (0 errores) y build. **No probado** en un navegador real ni contra Supabase en la nube.
-- Para usarlo en el piloto: aplicar la migración y desplegar la rama (decisión del propietario). Avisos: sin purga automática ni límite de tasa propio del endpoint.
+- Avisos: sin purga automática ni límite de tasa propio del endpoint.
 
 ## Piloto físico preparado — 28/10/2026
 
