@@ -29,6 +29,31 @@ Diseño inicial; Codex debe escribir migraciones SQL versionadas y pruebas RLS. 
 | Responsable de área | `assign`, `edit_roles`, `confirm`, `read_people`, `read_content` limitados al área                                                     |
 | Colabora / Solo ve  | ninguno (A27: pertenecer a un área no abre reuniones; el acceso por tarea llega en una unidad posterior)                               |
 
+### Preparación de áreas (slice Multimedia, apilado sobre U1)
+
+Migraciones **no aplicadas al Supabase remoto**: `20261028100000_area_task_notice_kinds`, `20261028100100_area_preparation`, `20261028100200_block_indications`, `20261028100300_area_team_members`, `20261028100400_area_blocks`. Todas aditivas; las tablas nuevas no admiten escritura directa para `anon`/`authenticated`.
+
+- `area_tasks(id, org_id, meeting_id, team_id, title, note, required, done, done_at, done_by, done_by_production, …)` y `area_task_assignees(task_id, person_id, is_responsible)` — tareas por reunión de un área (un área es un `team`). Asignadas = `people` (con o sin cuenta); índice único parcial: una sola responsable de cierre por tarea.
+- `meeting_area_state(meeting_id, team_id, state)` — `pending` / `ready` / `not_involved`, aparte de la cobertura. Sin fila = `pending`.
+- `template_area_tasks(template_id, team_id, title, note, required)` — tareas que propone una plantilla; la política exige `plan`.
+- `block_indications(meeting_id, block_key, team_id nullable, body ≤140, updated_by, updated_at)` — `block_key` es `meeting_blocks.client_key`, estable entre revisiones. `team_id` nulo = indicación general. `meeting_blocks.live_note` sigue siendo el campo del editor y de la consola del vivo (no se tocó ni se borró): un trigger lo refleja como indicación general con quién lo guardó y `private.backfill_general_indications()` copió las existentes (autor desconocido).
+- Funciones públicas (SECURITY DEFINER, `search_path` vacío, sin ejecución para `anon`): `save_area_task`, `delete_area_task`, `set_area_task_done`, `set_area_state`, `list_area_prep`, `area_overview`, `copy_template_area_prep`, `save_block_indication`, `list_block_indications`, `list_area_blocks`, `save_area_member`, `remove_area_member`, `list_area_team`.
+- Ayudantes privados: `private.is_production`, `area_level`, `can_manage_area` (Admin o Responsable del área), `my_person_id`, `has_task_access`, `can_see_area`, `sees_any_area`, `recompute_area_state`, `open_meeting`. **Los booleanos se envuelven en `coalesce(…, false)`**: un `NULL` en un `if not …` omitiría la guarda (error real detectado por las pruebas).
+
+| Acción | Admin | Producción | Responsable | Colabora | Solo ve |
+| --- | --- | --- | --- | --- | --- |
+| Ver tareas/indicaciones del área en una reunión | sí | sí | sí | solo con tarea asignada ahí (A27) | solo con tarea asignada ahí |
+| Crear/editar/quitar tareas, asignar | sí | no | sí (su área) | no | no |
+| Marcar una tarea lista | sí | solo «Listo · Producción» si la responsable no tiene cuenta | sí | solo si es la responsable de cierre | no |
+| Cambiar el estado del área | sí | no | sí (su área) | no | no |
+| Indicación de área | sí | no (ve todas) | sí (su área) | no | no |
+| Indicación general | por el editor (`live_note`) | por el editor | no | no | no |
+| Equipo del área (`save_area_member`) | sí | no | sí, solo Colabora/Solo ve de cuentas aprobadas | no | no |
+
+- **Estado del área** (`private.recompute_area_state`, espejo en `src/lib/area-prep.ts`): pasa a Lista cuando todas las Necesarias están hechas (y hay al menos una); deshacer o sumar una Necesaria quita Lista; crear una tarea en un área No interviene la devuelve a Pendiente (A36). La elección manual del Responsable/Admin se respeta hasta el próximo evento de tareas.
+- **Avisos:** `assignment_notice_kind` suma `task_assigned`, `task_removed`, `task_reset` (solo campana, solo a personas con cuenta). Editar una tarea hecha (texto, nota o personas) la reinicia y avisa a las asignadas que ya estaban.
+- **Plantillas:** `copy_template_area_prep(meeting, template, copy_indications)` copia las tareas vacías; solo sobre una reunión recién creada (`version = 1`, sin tareas). «Empezar vacías» limpia `live_note` del borrador; «Copiarlas» además lee `definition_json.blocks[i].areaIndications` (mapa `teamId → texto`).
+
 ## Reuniones, plantillas y cronograma
 
 - `meeting_types(id, org_id, name, color)`

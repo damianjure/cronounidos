@@ -29,16 +29,19 @@ Branch: `claude/area-slice-multimedia-ba6759` · Delivery: PR apilado con base `
 
 | ID | Specs | Route | Status | Commit |
 |---|---|---|---|---|
-| T1 | S2, S3, S13 (indicaciones: SQL + RLS RED→GREEN) | inline | pending | |
-| T2 | S4–S10, S13 (tareas, estado, avisos, plantilla: SQL + RLS RED→GREEN) | inline | pending | |
-| T3 | S11 (equipo del área: SQL + RLS RED→GREEN) | inline | pending | |
-| T4 | S7 (derivación de estado, helper TS + unit) | inline | pending | |
-| T5 | S1 (menú por rol, helper + shell) | inline | pending | |
-| T6 | S2, S3, S4–S12 (acciones y pantallas) | inline | pending | |
-| T7 | docs STATUS/DATABASE/DECISIONS, checks, PR | inline | pending | |
+| T1 | S4–S10, S13 (tareas, estado, avisos, plantilla: SQL + RLS RED→GREEN) | inline | done | 598c0d2 |
+| T2 | S2, S3, S13 (indicaciones: SQL + RLS RED→GREEN) | inline | done | 36bcaf8 |
+| T3 | S11 (equipo del área: SQL + RLS RED→GREEN) | inline | done | db1d4f3 |
+| T4 | S7 (derivación de estado, helper TS + unit) | inline | done | see git log |
+| T5 | S1 (menú por rol, helper + shell) | inline | done | f13f1d3 |
+| T6 | S2, S3, S4–S12 (acciones y pantallas) | inline | done | see git log |
+| T7 | docs STATUS/DATABASE/DECISIONS, checks, PR | inline | done | see git log |
 
 Route evidence: cadena dependiente SQL → helpers → UI → docs; sin unidades paralelas ni writer delegado. T1–T3 son riesgo alto (ítems 1–2: migración de datos guardados y permisos): commit propio cada una.
 
 ## Log
 
 - L1 (28/10/2026) — Pedido original: construir el paso 4 de la hoja de ruta, un slice vertical completo para Multimedia sobre U1: U2 menú por rol, U4 indicaciones, preparación del área (tareas + estado), U3 equipo del área, pantallas Responsable «Mi área», vista Colabora, Producción Inicio. PR apilado sobre PR #21; sin merge/deploy/migración remota; tests RED primero.
+- L2 — Orden real: tareas/estado (T1) y indicaciones (T2) se intercambiaron respecto del plan porque las indicaciones dependen de los ayudantes de acceso por tarea. RED observado: `area-preparation` 21/24 en rojo sin migración; luego verde. `block-indications` y `area-team` en rojo sin sus migraciones (14 omitidas por fallo del `beforeAll`, 9 fallos) y verdes después. Las pruebas detectaron un defecto real (un `NULL` en `if not can_manage_area` saltaba la guarda): se corrigió con `coalesce`.
+- L3 — `nav`, `area-prep` y los avisos de tarea se escribieron junto con su prueba; no se observó un RED separado para esas unidades. No se pudo correr Playwright (sin navegadores instalados) ni abrir las pantallas en un navegador.
+- L4 — Risk: ítems 1–2 (indicación guardada que se refleja en otra tabla; permisos/RLS). Verificación independiente: suite RLS completa (292) + pruebas adversariales dentro de cada unidad; no se lanzó un verificador aparte.
