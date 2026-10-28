@@ -110,6 +110,13 @@ it("browser chrome colors match the page background", async () => {
   const { THEME_COLORS } = await import("../src/lib/theme-colors");
   expect(THEME_COLORS.light).toBe(token(":root", "--bg"));
   expect(THEME_COLORS.dark).toBe(token(".dark", "--bg"));
+  // Owner decision 28/10/2026: installed PWA chrome uses the warm gray
+  // background, not the accent blue.
+  const { default: manifest } = await import("../src/app/manifest");
+  expect(manifest()).toMatchObject({
+    theme_color: THEME_COLORS.light,
+    background_color: THEME_COLORS.light,
+  });
   const offline = readFileSync("public/offline.html", "utf8");
   expect(offline).toContain(
     `name="theme-color" content="${THEME_COLORS.light}"`,

@@ -72,7 +72,7 @@ Aplicados en `src/app/globals.css` (`:root` y `.dark`). Contraste calculado con 
 | `--status-green` / `--status-gray` | `#146C36` / `#5A6576` | sin cambio | Oscurecidos para pasar 4.5:1 también sobre `#F3F0ED` |
 | `--radius` / `--radius-inner` | 16px / 8px | igual | Panel / controles internos; En vivo deriva radios concéntricos (`--radius-live-bar` 18px, `--radius-live-menu` 24px = interno + padding) |
 
-Los demás estados (rojo, amarillo y colores de En vivo) se conservaron. Iconos del armazón: lucide con trazo 1.5, 20px en navegación y 24px en el logo.
+Los demás estados (rojo, amarillo y colores de En vivo) se conservaron. La barra del navegador y la de la app instalada (`theme_color` del manifest) usan el fondo (`#F3F0ED` / `#191B1F`), no el azul: elección del propietario del 28/10/2026. Iconos del armazón: lucide con trazo 1.5, 20px en navegación y 24px en el logo.
 
 ## Typography
 
