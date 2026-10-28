@@ -1,0 +1,154 @@
+import Link from "next/link";
+import { requireAccess } from "@/lib/auth";
+import { calendarSnapshot, monthRange } from "@/lib/calendar/model";
+import { staffing } from "@/lib/staffing/model";
+import { SubmitButton } from "@/components/submit-button";
+import {
+  availablePeople,
+  candidatesFor,
+  groupByState,
+  peopleMatrix,
+} from "@/lib/staffing/people-matrix";
+import { staffPosition } from "@/app/(interno)/cronograma/[id]/puestos/actions";
+
+// «Personas» view of the coverage matrix (U13): who confirmed, who has not
+// answered, who is not available, who is free. Tapping an EMPTY position lists
+// the people available for it; assigning goes through the existing flow.
+export default async function PeopleMatrix({
+  searchParams,
+}: {
+  searchParams: Promise<{ month?: string; reunion?: string }>;
+}) {
+  const query = await searchParams;
+  const month =
+    query.month ??
+    new Intl.DateTimeFormat("sv-SE", {
+      timeZone: "America/Argentina/Buenos_Aires",
+      year: "numeric",
+      month: "2-digit",
+    }).format(new Date());
+  const access = await requireAccess();
+  if (access.state !== "approved") return null;
+  const range = monthRange(month);
+  const calendar = await access.client.rpc("calendar_overview", {
+    p_org: access.orgId,
+    p_from: range.from,
+    p_to: range.to,
+  });
+  const forbidden = (calendar.error ?? { message: "" }).message.includes("Forbidden");
+  if (forbidden)
+    return <p className="notice">Esta matriz es para Producción y Admin.</p>;
+  if (calendar.error) throw new Error("No se pudo consultar el calendario.");
+  const meetings = calendarSnapshot.parse(calendar.data).meetings;
+  const selected = meetings.find((m) => m.id === query.reunion) ?? meetings[0];
+  const tabs = (
+    <nav className="editor-toolbar" aria-label="Vista de la matriz">
+      <Link className="button button-outline" href={`/cobertura?month=${month}`}>
+        Puestos
+      </Link>
+      <span className="button" aria-current="page">Personas</span>
+    </nav>
+  );
+  if (!selected)
+    return (
+      <>
+        <h1>Matriz · Personas</h1>
+        {tabs}
+        <p className="panel empty">No hay reuniones en este mes.</p>
+      </>
+    );
+  const [matrix, staff] = await Promise.all([
+    access.client.rpc("people_matrix", { p_meeting: selected.id }),
+    access.client.rpc("get_meeting_staffing", { p_meeting: selected.id }),
+  ]);
+  if (matrix.error?.message.includes("Forbidden"))
+    return <p className="notice">Esta matriz es para Producción y Admin.</p>;
+  if (matrix.error || staff.error)
+    throw new Error("No se pudo consultar la matriz de personas.");
+  const groups = groupByState(peopleMatrix.parse(matrix.data));
+  const view = staffing.parse(staff.data);
+  const empty = view.teams
+    .flatMap((t) => t.positions.filter((p) => !p.assignment).map((p) => ({ ...p, team: t.name })))
+    .slice(0, 30);
+  const options = await Promise.all(
+    empty.map(async (p) => {
+      const r = await access.client.rpc("available_people_for_position", { p_position: p.id });
+      const parsed = availablePeople.safeParse(r.data);
+      return [p.id, parsed.success ? candidatesFor(parsed.data) : []] as const;
+    }),
+  );
+  const byPosition = new Map(options);
+  return (
+    <>
+      <h1>Matriz · Personas</h1>
+      {tabs}
+      <form className="field" method="get">
+        <input type="hidden" name="month" value={month} />
+        <label>
+          Reunión{" "}
+          <select name="reunion" defaultValue={selected.id}>
+            {meetings.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.date} · {m.title}
+              </option>
+            ))}
+          </select>
+        </label>{" "}
+        <SubmitButton>Ver</SubmitButton>
+      </form>
+      <div className="grid">
+        {groups.map((g) => (
+          <section className="panel" key={g.state} data-state={g.state}>
+            <h2>
+              {g.label} <small>({g.people.length})</small>
+            </h2>
+            {g.people.length ? (
+              <ul className="member-list">
+                {g.people.map((p) => (
+                  <li key={p.personId}>
+                    {p.name}
+                    {p.teams.length ? <small> · {p.teams.join(", ")}</small> : null}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted">Nadie.</p>
+            )}
+          </section>
+        ))}
+      </div>
+      <section className="panel" style={{ marginTop: 24 }}>
+        <h2>Puestos vacíos</h2>
+        {!empty.length && <p className="muted">No hay puestos vacíos.</p>}
+        <ul className="member-list">
+          {empty.map((p) => (
+            <li key={p.id}>
+              <details>
+                <summary>
+                  {p.team} · {p.role}
+                </summary>
+                {(byPosition.get(p.id) ?? []).length === 0 && (
+                  <p className="muted">Nadie disponible para este puesto.</p>
+                )}
+                {(byPosition.get(p.id) ?? []).map((c) => (
+                  <form action={staffPosition} className="editor-toolbar" key={c.personId}>
+                    <input type="hidden" name="meetingId" value={selected.id} />
+                    <input type="hidden" name="version" value={view.version} />
+                    <input type="hidden" name="positionId" value={p.id} />
+                    <input type="hidden" name="personId" value={c.personId} />
+                    <input type="hidden" name="ack" value="yes" />
+                    <span>
+                      {c.name}
+                      {c.busy ? " · ya tiene otra tarea en esta reunión" : ""}
+                    </span>
+                    <button className="button button-outline">Asignar</button>
+                  </form>
+                ))}
+              </details>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
+  );
+}
