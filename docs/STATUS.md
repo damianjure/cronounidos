@@ -1,5 +1,12 @@
 # Estado actual — Crono US
 
+## U1 · Roles por área y ficha de Admin — 28/10/2026 (rama `claude/u1-area-roles-779de7`, PR sin fusionar)
+
+Construido: migración `20261028091000_area_roles.sql` (**no aplicada al Supabase remoto**), RPC `save_member_access`, helper `src/lib/area-roles.ts` y pantallas `/administracion/personas` («Con pendientes») y `/administracion/personas/[userId]` («Aprobar ficha» con resumen Puede ver / publicar / conducir / hasta cuándo). Feature: [odd/tasks/u1-area-roles.md](../odd/tasks/u1-area-roles.md); mapeo en [DATABASE.md](DATABASE.md).
+
+- Verificado en PGlite: quién asigna (solo Admin), Responsable y Producción rechazados, `anon` sin acceso, aislamiento entre organizaciones, grants manuales intactos, contrato SECURITY DEFINER.
+- No verificado: la migración contra el Supabase real, las pantallas en un navegador y el recorrido completo con cuentas reales. La ficha no modifica menús ni permisos de pantallas de otras unidades.
+
 ## Diagnóstico automático para el piloto — 28/10/2026
 
 [PR #20](https://github.com/damianjure/cronounidos/pull/20) fusionado en `main` (`33b9072`) el 28/10/2026; Vercel despliega a Production desde `main`. La app registra sola fallas y tiempos del vivo y Admin los ve en **Administración → Ver diagnóstico** (`/administracion/diagnostico`). Feature: [odd/tasks/diagnostics-backlog.md](../odd/tasks/diagnostics-backlog.md).
@@ -269,6 +276,7 @@ Verificación: lint (0 errores), tipos, `npm test` **659 tests/88 archivos** (21
 ## Mensajes de error y campos obligatorios — 26/10/2026, fusionado en `main`
 
 Rama `fix/error-feedback`, fusionada en `main` el 26/10/2026 junto con `test/load-concurrency` y `docs/tidy-readme-status`. Sale de la revisión de modales y mensajes de error:
+
 - **Puestos:** con datos inválidos las acciones lanzaban el error y en producción el mensaje no llegaba al navegador, así que se veía «No pudimos cargar esta página». Ahora vuelven a la página con un código que ella explica (`justificacion`, `confirmar`, `datos`). Commit `3a4efa9`.
 - **404:** la página general decía «No encontramos esta reunión» para cualquier dirección. Ahora es genérica («No encontramos esta página»); la agenda pública, el cronograma y el modo en vivo conservan su página de reunión. Commit `3a4efa9`.
 - **Campos obligatorios:** asterisco rojo en la etiqueta de cada campo obligatorio (oculto para lectores de pantalla) y la leyenda «Los campos marcados con * son obligatorios.» arriba de cada formulario; los opcionales mantienen «(opcional)». 21 formularios. Commit `5a42659`. Decisión registrada en [DECISIONS](DECISIONS.md).
@@ -296,6 +304,7 @@ Auditoría read-only del Supabase compartido (advisors + SQL): sin hallazgos cr�
 ## Release a Production — 23/10/2026 (2), tope de invitados y Puntualidad
 
 [PR #4](https://github.com/damianjure/cronounidos/pull/4) fusionado en `main` como **`b9d4430`**; Vercel marcó el despliegue como exitoso y `/crono/ingresar` responde 200. Sale de la revisión de código de los commits de tiempo libre e invitados:
+
 - El editor respeta el tope de 20 invitados por actividad y omite nombres repetidos, en vez de fallar al guardar.
 - Puntualidad lista el tiempo libre como «Libre»; los bloques suman el total planificado. El tiempo libre no cuenta en «actividades cumplidas» ni «a tiempo».
 - Migración `20261026090000_timing_report_free` aplicada al Supabase compartido el 23/10/2026: el `md5` del cuerpo de `timing_report` coincide con el archivo probado y quedó registrada. Solo cambia la definición de la función.
@@ -363,6 +372,7 @@ Cargado a pedido del propietario: «ENP 2026 · Viernes 6 de noviembre» (13 act
 ## Modo en vivo v2 y puntualidad — 22/10/2026, Supabase compartido + Preview
 
 Rama `codex/live-mode-v2` ([guía y permisos](MODO-EN-VIVO-V2.md), [logbook](../odd/tasks/live-mode-v2.md), wireframes aprobados en el canvas «Modo en vivo — antes y después»):
+
 - **Ahora/Sigue:** actividad en curso en azul y la siguiente en lila, siempre con etiqueta escrita; «Prepararse» en los últimos 2 minutos; estado «pasado de tiempo» en rojo y «demorado N min» en lo que sigue; barra fija con «Finalizar y avanzar» y «⋯»; finalizadas plegadas — `2969ad0`.
 - **Sigue con contenido:** hasta 3 personas por nombre (regla `read_people`), si son más un resumen por equipos; «Indicación para en vivo» (campo nuevo del editor, máx. 140, solo operación/planificación); archivos con permiso `read_content`; antes de iniciar, aviso de no disponibles/sin responder — `a7176b5`, `bf69222`.
 - **Mensajes en vivo:** desde la consola a la vista escenario (uno a la vez), a todos los equipos o a uno; llegan como aviso y cartel sobre cualquier pantalla a las personas asignadas con la app abierta; solo quien opera en vivo — `6bc2059`.
@@ -397,6 +407,7 @@ Modelo acordado con el propietario (canal solo en la app, motivo obligatorio al 
 ## Ola 1 UX — 22/10/2026, cierre local
 
 Cinco mejoras del plan aprobado, una por commit y con tests ([logbook](../odd/tasks/ola-1-ux.md)):
+
 - Horas en 24 h y fechas localizadas en toda la app, incluida la agenda pública (antes «10:05 a. m.») — `96e6e67`.
 - Modo vivo: vista escenario Ahora/Sigue a pantalla completa, Wake Lock mientras corre la reunión y desvíos «+3 min» — `11cc2ba`.
 - Diálogo de confirmación accesible con botones de acción (publicar, aplicar tipo, cancelar reunión), foco de retorno al botón que lo abrió; las 3 guardas sincrónicas de navegación conservan el diálogo nativo — `f71aba0`.
@@ -485,7 +496,6 @@ Código final: **335 tests /34 suites**, lint/tipos/build y **60 E2E base** apro
 
 Rauno + Web Design Guidelines completadas en el alcance documentado: **4 mejoras P2 /2 P3**, sin P0/P1 nuevos identificados en las rutas revisadas; no certificación global. **33 E2E aprobadas /1 no aplicable**. Ejecutor Impeccable reparado después de la pasada anterior; detector de fuente ahora ejecutado, dos alertas estéticas verificadas, sin overlay ni Lighthouse. [Hallazgos y estado real de cada pasada](UX-AUDIT-2026-10-20.md). No se aplicaron fixes funcionales ni se desplegó esta auditoría.
 
-
 ## Segunda pasada UI — cierre 20/10/2026, Preview lista
 
 Rama `codex/ui-audit-second-pass`, alcance visual aprobado (1B/2A): acceso enfocado, controles distinguibles, navegación activa por sección, listado próximas/historial con búsqueda y paginación, agenda del día en calendario y detalle lateral desktop con navegación anidada mobile conservada. [Cambios, pruebas y límites](UI-SECOND-PASS.md).
@@ -493,7 +503,6 @@ Rama `codex/ui-audit-second-pass`, alcance visual aprobado (1B/2A): acceso enfoc
 Vista aditiva `meeting_list` (`security_invoker`, solo SELECT authenticated, sin notas/personas) probada localmente para filtrar metadatos vigentes sin filtrar borradores privados. Propietario autorizó aplicarla al Supabase compartido **después de las pruebas locales** y preparar Preview; **aplicada y verificada remotamente; Preview desplegada, sin promoción a Production**. Production app permanece sin reemplazo; `main` sigue en `3715f73`. Falta aceptación visual del propietario antes de promover.
 
 Lint/tipos/build, 328 tests /31 suites, 54 E2E base y 29 autenticadas aprobados (11 combinaciones no aplicables). Cobertura configurada: líneas 98,47%, ramas 94,68%; runtime audit 0. Revisión visual de acceso/detalle en claro/oscuro y desktop/mobile completada. Supabase: 36 migraciones, vista invoker, anon sin SELECT, authenticated sin UPDATE, 0 tablas públicas sin RLS. Prefijo 8/8 aprobado tras sincronizar instalación inicial del SW en un test de logout. Ajuste visual del calendario revalidado. Preview Ready: [abrir revisión](https://crono-unidos-b8gss5ukd-damianjure-5692s-projects.vercel.app/ingresar), fuente `db158fe`, despliegue `dpl_DjomnBv7Q59a3mzZJVw4bGh9JXBM`. [CI 39340578203 aprobada](https://github.com/damianjure/cronounidos/actions/runs/39340578203): 328 tests, 53 E2E base directas +1 aprobada al reintento, 29 autenticadas y 8 prefijo; 11 combinaciones no aplicables. El reintento fue un timeout del helper de edición en el caso de duplicación; se conserva como limitación de estabilidad, no se afirma CI sin flaky. No se realizaron cambios de DNS, secretos o cuentas reales.
-
 
 > Documento vivo de una página. Actualizarlo en cada cambio de estado. Los `SPRINT-*.md`, `EMAIL.md` y `SETUP.md` conservan el historial y la evidencia detallada.
 
@@ -521,14 +530,11 @@ La anotación posterior es exclusivamente documental y usa `[skip ci]` para no r
 - Nuevamente retiradas las cinco cuentas QA: **0 aprobadas /0 sesiones /0 blobs**; historia ficticia aislada conservada. Registro técnico propio de correo conservado, sin personas/equipos agregados ni otras cuentas reales modificadas.
 - Permanecen pendientes reales: PWA física Android/iPhone, Wi-Fi compartido y piloto con líderes; aceptación de invitación/cambio de contraseña por persona y permisos efectivos de enlaces Drive/Canva compartidos. Google sigue apagado y pendiente de completar el paso que el propietario pospuso. HIBP limitado por plan y deuda dev documentados; no se contrataron planes. Recuperación lógica aislada y sellado aprobados después (ver checkpoint superior); no es PITR ni copia externa.
 
-
 **Checkpoint posterior 05:20 UTC:** corregido el allowlist del scheduler, que todavía rechazaba `/crono/api/internal/feedback-email`: migración aditiva `20261019051614` aplicada tras dry-run de un único pendiente. Ahora **35 migraciones**, 0 tablas públicas sin RLS, worker privado sin EXECUTE de anon/authenticated y search_path vacío. Regresión roja primero (3 casos), luego 15 pruebas nuevas verdes; lint/tipos/build y **323 tests/30 suites** aprobados. Revisión manual por diff exacto; no independiente. PR de release [#1](https://github.com/damianjure/cronounidos/pull/1) creado y adjunto, todavía sin fusionar. Seis pruebas remotas adicionales aprobadas: OTP recovery real/cookie `/crono` y autenticación del worker (401/401/503 con email apagado). Las cinco cuentas QA ficticias quedaron suspendidas, sesiones revocadas y JWT anterior sin permisos verificado; historial aislado conservado, 0 blobs. No se cambió ninguna cuenta real. Prueba técnica de correo en la organización real creada/cerrada con autorización del propietario mediante SQL de Management acotado + RPC authenticated (no login humano/UI): un único destinatario propio, sin equipos/personas, cierre **05:15:38.777833 UTC**, sin tocar el reloj; feedback no debe existir antes de **05:25:38.777833 UTC**. Email aún apagado y Vault aún en Preview. Brevo confirma Crono US verificado. DNS sigue propagando; GoDaddy confirma proveedor Cloudflare y bloquea edición de la zona anterior. No hay lanzamiento público confirmado.
-
 
 **Checkpoint remoto 05:10 UTC:** CI **39201847455 aprobada** para `99edc18`: 308 tests, 48 E2E base +27 autenticadas +8 prefijo, 11 combinaciones no aplicables. Production corregida y promovida: **`dpl_GFAeoDn3bSaE8aTzjhVV6TxhQYeh`**, funciones `gru1`; dominios apex/www asignados y verificados por Vercel, www→apex 308. Auth Site URL y tres callbacks Production configurados, conservando Preview. **60 comprobaciones remotas** (30 autorización/publicación +20 HTTP/Auth/Storage +8 en vivo/Realtime +2 limpieza por acción real) aprobadas en organización QA ficticia aislada, sin tocar el dataset real. Login real de admin por Brave correcto. La clave secret inicialmente recuperada sin `reveal=true` fue rechazada; corregida mediante API oficial, comprobada con Auth Admin 200, custodiada en Infisical, redeploy y limpieza física del archivo QA por la app verificados. No se rotaron claves ni ampliaron permisos.
 
 **DNS en propagación, no lanzamiento confirmado:** Cloudflare conserva 5 registros DNS only; únicamente dos A cambiados a `216.198.79.1` y `64.29.17.1`, respuestas directas donna/lee verificadas. GoDaddy confirma nameservers personalizados donna/lee. A las 05:09 UTC, registro .digital y resolver público aún responden ns29/ns30 y parking: HTTPS público final todavía no validado. Feedback Production sigue apagado; Vault aún apunta a Preview. QA ficticia debe retirarse/suspenderse antes de habilitar el envío. Google apagado. Subida por API y apertura privada reales aprobadas; subida desde Brave no completada porque la extensión no permite file URLs: no se declara esa prueba UI aprobada. Detalle en `PRODUCTION-RELEASE.md`.
-
 
 El propietario autoriza completar configuración y desplegar Production en `unidos.digital/crono`, incluido DNS, sin nuevas funciones fuera del alcance. Preflight remoto: Supabase exclusivo saludable; 0 tablas públicas sin RLS; migración aditiva de canciones `20261018103000` aplicada por CLI tras dry-run que mostró únicamente ese pendiente. La Preview actual permanece operativa. MCP Cloudflare requiere reautenticación; consolas Cloudflare/GoDaddy accesibles en Brave, inventario DNS revisado. Backup lógico por pooler obtenido con PostgreSQL 17 y cifrado; roundtrip verificado, clave custodiada y comprobada por CLI en Infisical Production (la respuesta MCP transforma valores). Storage remoto: 0 objetos al respaldar. Código `aec49f0` pusheado; nueva Preview Ready `dpl_HNbmedBjjH97yUo11QB1vPGFtY3u`, CI 39200710684 en curso. Variables de Production aprovisionadas; secreto worker distinto de Preview; API Brevo trasladada a Production sin leer su valor, envío de Preview desactivado en configuración. Envío Production aún apagado. Se agrega prueba /crono a CI y redirección temporal de raíz libre al prefijo. SMTP Auth ahora usa el remitente exclusivo verificado `crono@damianjure.com`, nombre Crono US y mínimo de contraseña 10; templates conservan RedirectTo. HIBP no habilitable sin cambio de plan (API 402), sin contratación. CI 39200710684 aprobada; check local final 308 tests y 8 E2E prefijo verdes con redirección raíz. Production staged **Ready** verificada por CLI: `dpl_HFa5D2ARK5RjbYh1Zr92knVvLyxU`, fuente `99edc18`, funciones `gru1`, prefijo `/crono`; Vercel asignó el alias técnico `crono-unidos-damianjure-5692s-projects.vercel.app` pese a `--skip-domain`. No equivale al lanzamiento: sin dominio `unidos.digital`, corte DNS, QA remota final ni aceptación. CI de `99edc18` todavía en curso (`39201847455`).
 
@@ -544,14 +550,14 @@ Adaptación **local implementada y verificada**: prefijo opt-in al compilar, Aut
 
 ## Qué funciona (verificado en local/CI/Preview)
 
-| Área | Estado |
-|---|---|
-| Auth email, aprobación, permisos granulares, RLS | ✅ Sprints 0–1 |
-| Editor: crear/duplicar/publicar, drag táctil/mouse/teclado, plantillas, contenidos, archivos privados, edición acotada por equipo | ✅ Sprint 2 |
-| Confirmaciones, reemplazos, conflictos, calendario, matriz de cobertura | ✅ Sprint 3 |
-| Modo en vivo: cronómetros con reloj de servidor, ETA, Realtime + polling, sin operaciones offline | ✅ Sprint 4 |
-| Feedback +10 min in-app, panel solo admin | ✅ Sprint 5 (in-app) |
-| Correo de feedback (Brevo) | ✅ Aceptación y recepción del aviso técnico verificadas en Gmail/Promociones; Production pendiente |
+| Área                                                                                                                              | Estado                                                                                             |
+| --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Auth email, aprobación, permisos granulares, RLS                                                                                  | ✅ Sprints 0–1                                                                                     |
+| Editor: crear/duplicar/publicar, drag táctil/mouse/teclado, plantillas, contenidos, archivos privados, edición acotada por equipo | ✅ Sprint 2                                                                                        |
+| Confirmaciones, reemplazos, conflictos, calendario, matriz de cobertura                                                           | ✅ Sprint 3                                                                                        |
+| Modo en vivo: cronómetros con reloj de servidor, ETA, Realtime + polling, sin operaciones offline                                 | ✅ Sprint 4                                                                                        |
+| Feedback +10 min in-app, panel solo admin                                                                                         | ✅ Sprint 5 (in-app)                                                                               |
+| Correo de feedback (Brevo)                                                                                                        | ✅ Aceptación y recepción del aviso técnico verificadas en Gmail/Promociones; Production pendiente |
 
 Última CI remota verde comprobada: **`c97f7cd` (run 39126610701)**, foundation y authenticated-local aprobados: lint, tipos, **251 tests / 23 suites**, build, runtime audit y **73 E2E Chrome** (46 base + 27 autenticados). Once combinaciones específicas de otro formato no aplicables (10 base / 1 auth); regresiones móviles/desktop existentes conservadas. Preview **Ready**, `dpl_38f1eNRFhk9AnzXMcs5j3pHgCyxC`, `gru1`, alias estable de rama. Smoke remoto: manifest 200, demo de consulta 200, consulta interna sin sesión 307. Capturas y QA con usuarios diferenciados de esta entrega son locales/CI; no se declara QA visual remota con sesión ni PWA física. Documentación posterior no cambia el código probado.
 
@@ -630,20 +636,17 @@ F1 conserva Auth y exige reconciliación ante errores de membresía (14 pruebas 
 
 Cuatro commits hasta `34aa19a` pusheados a `codex/sprint-2-editor`. Preview **Ready**, `dpl_23o524cSA1jstjv56QxpkvpPYbK7`, funciones `gru1`; CI **39030215209 aprobada**. Smoke: manifest 200, cronograma sin sesión 307 a ingreso, worker sin secreto 401. Chrome con sesión existente muestra el nuevo aviso seguro de membresía (solo lectura; no se simuló fallo de alta remoto). Correo técnico anterior recibido en Gmail/Promociones, correlacionado por Message-ID; sin reenvío. Production no activa, rama main y sin variables; sin cambios de configuración.
 
-
 ## Datos ficticios autorizados — 17/10/2026
 
 Carga terminada en Preview: **3 reuniones nuevas en borrador (12/8/4 bloques; 120/75/45 min)**, **20 personas del directorio**, **6 equipos**, **20 roles funcionales**, 12 tipos de bloque y 3 tipos de reunión. Incluye 3 tareas paralelas, 14 puestos y 51 asignaciones pendientes. No son cuentas ni roles de acceso. Las dos reuniones previas se conservaron; Auth/perfiles/membresías/grants y outbox sin cambios. Sin publicación, invitaciones, envío de correos ni activación de Production.
 
 [Manifiesto, método y verificación](DATOS-DEMO.md). Alta de los tres borradores por UI autenticada; población ficticia administrativa mediante una transacción acotada al proyecto/organización/IDs, probada antes en PGlite. No equivale a probar altas/asignaciones mediante la UI ni permisos multirol. Chrome confirmó los tres editores, horarios, responsables y directorio. Los gates de Production no cambian.
 
-
 ## Alineación puntual del editor — 17/10/2026
 
 A pedido del propietario, solo dos ajustes: controles de minutos/flechas más compactos y sin superposición, y «Opciones avanzadas» como última sección del detalle (incluido después de las paralelas). Causa reproducida: handle de mínimo 44 px dentro de una columna de 36 px invadía el horario. Columna corregida a 44 px, separación explícita, marco visual de flechas/handle de 34 px conservando área interactiva de 44 px; minutos de 60 px con unidad alineada. Sin cambios de datos, permisos ni lógica de persistencia.
 
 Verificación local: lint/typecheck/build y 245 tests aprobados; E2E base Chrome **39 aprobadas** (9 combinaciones móviles de specs desktop no aplican; regresiones móviles existentes aprobadas). Regresión nueva reproduce el solapamiento original y verifica separación a 1100/1280/1450/1600 px, título largo, última sección y enlace «Ir a avanzado». Capturas claro/oscuro revisadas. Suite autenticada local: **24/24 aprobadas**, incluidas persistencia/rollback, Storage, permisos y vivo desktop/mobile. Preview fuente `6f2788e` **Ready**, `dpl_CpZAmyQnVJRi7SVm5fJVBpZScWBF`, `gru1`; Chrome remoto confirmó ancho de minutos 60 px, handle 44 px y Avanzado como última sección, sin guardar cambios de datos. CI remota 39064796085 en curso al registrar este checkpoint (no se declara verde). Production sin cambios.
-
 
 ## Personas y equipos — 18/10/2026
 
@@ -670,6 +673,7 @@ Fuente **`dacaf34`**, consulta **`ec0ce05`**: implementados los recorridos acord
 No se modificaron base remota, secretos, permisos, migraciones, infraestructura ni Production. Videos/recursos se abren por enlace seguro, **sin reproducción embebida**. Abrir edición de una actividad desde consulta selecciona el bloque; en mobile la apertura del formulario requiere la acción explícita de la actividad seleccionada. CI **39126610701 aprobada** en ambos jobs para `c97f7cd`; Preview **Ready** `dpl_38f1eNRFhk9AnzXMcs5j3pHgCyxC` (`gru1`), con smoke remoto 200/200/307 para manifest/demo/consulta sin sesión. Documentación posterior sin cambios ejecutables. PWA física, QA multirol remota y los gates de Production de arriba siguen abiertos.
 
 ## Sesión y contraseña un domingo — 27/10/2026
+
 - **Cómo se mantiene la sesión:** `src/proxy.ts` ejecuta `auth.getUser()` en cada request y reescribe las cookies renovadas; las cookies de `@supabase/ssr` 0.12.7 duran 400 días. Abrir la PWA tras varios días renueva el JWT con el refresh token.
 - **Evidencia en el Supabase compartido** (consulta de solo lectura, sin datos personales): 10 sesiones, la más vieja de 12 días; una sin refrescar hace 9 días sigue viva; los 10 refresh tokens activos tienen hasta 12 días sin uso; ninguna sesión tiene `not_after` (sin timebox). Es decir, no hay límite por inactividad ni por tiempo total en uso. No se pudo leer `jwt_expiry` remoto (solo se ve en el panel); localmente es 3600 s y no importa porque el refresh lo renueva.
 - **Causa en el código:** un fallo de red hacia Auth (`AuthRetryableFetchError`, status 0) o un límite de tasa (429) no se consideraban caída, por lo que `accessContext` devolvía «anónimo»: redirección al login y `/api/offline/snapshot` respondía 401, lo que borra la copia sin conexión. Ahora `authUnavailable` (`src/lib/auth-errors.ts`) trata status 0, 429 y 5xx como indisponibilidad: 503 en el proxy (sin caché) y error en `accessContext`. El 503 del proxy alcanza a cualquier request cuando Auth no responde; es deliberado, porque sin Auth no se puede decidir el acceso y es preferible a mostrar el login.

@@ -2,10 +2,10 @@
 
 > **Cierre documental — 28/10/2026:** este modelo es antecedente de la base existente, no esquema ya migrado para [Unificación Códex](UNIFICACION-CODEX.md). Tareas normalizadas por reunión/plantilla con asignados y responsable, estados/auditoría/avisos, roles por área, versiones de repertorio/material y configuración/exportación PDF requieren diseño técnico y migraciones reproducibles futuras. Mantener organización, RLS, publicado/borrador separados y acceso anónimo mínimo. No se crearon ni aplicaron migraciones ni cambios de datos en esta fase. Implementación postergada; no copiar JSON de maquetas como modelo persistente de producción.
 
-
 Diseño inicial; Codex debe escribir migraciones SQL versionadas y pruebas RLS. UUID como PK, `org_id` en tablas de dominio, UTC para timestamps, zonas IANA para reuniones.
 
 ## Organización, identidad y permisos
+
 - `organizations(id, name, slug, timezone)`
 - `people(id, org_id, first_name, last_name, active)`
 - `person_contacts(org_id, person_id, email nullable, phone nullable)` — PK/FK compuesta; entidad privada separada de nombres y Auth, RLS por permisos/equipo.
@@ -15,8 +15,22 @@ Diseño inicial; Codex debe escribir migraciones SQL versionadas y pruebas RLS. 
 - `roles(id, org_id, team_id nullable, name, active)`
 - `team_memberships(id, team_id, person_id)`
 - `permission_grants(id, org_id, subject_user_id, team_id nullable, permission, granted_by)`
+- `permission_grants.source` (nullable, `'area_role'` o null) — U1: marca las filas derivadas de un rol por área o especial. Las filas con `source` nulo son manuales o heredadas y nunca las toca la sincronización.
+- `area_roles(org_id, user_id, team_id, level, granted_by, updated_at)` — U1, migración `20261028091000_area_roles` (**no aplicada al Supabase remoto**). `level`: `responsible`, `collaborator` o `viewer`. PK `(org_id,user_id,team_id)`; FK a `memberships` y `teams`. Un área es un `team`.
+- `special_roles(org_id, user_id, role, granted_by, updated_at)` — un rol especial opcional por cuenta: `production`, `consulta` o `admin`.
+- Ambas tablas: RLS con lectura propia o `administer`; sin escritura directa para `anon`/`authenticated`. Se escriben solo con `save_member_access(org, user, person, special, areas jsonb)` (SECURITY DEFINER, exige `administer`, atómica: vincula persona, aprueba si estaba pendiente, reemplaza roles y resincroniza). Rechaza equipo/persona de otra organización, niveles inválidos, áreas duplicadas, cuentas suspendidas y que un Admin se quite su propio rol Admin.
+- **Mapeo rol → `permission_action`** (`private.can` no cambia):
+
+| Rol                 | Grants derivados                                                                                                                       |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Admin               | `administer` (toda la organización; implica todas las acciones, incluida la conducción)                                                |
+| Producción          | `plan`, `assign`, `edit_roles`, `confirm`, `read_people`, `read_content`, `operate_live` (toda la organización; sin `manage_contacts`) |
+| Consulta            | ninguno más allá de `read_agenda`                                                                                                      |
+| Responsable de área | `assign`, `edit_roles`, `confirm`, `read_people`, `read_content` limitados al área                                                     |
+| Colabora / Solo ve  | ninguno (A27: pertenecer a un área no abre reuniones; el acceso por tarea llega en una unidad posterior)                               |
 
 ## Reuniones, plantillas y cronograma
+
 - `meeting_types(id, org_id, name, color)`
 - `series(id, org_id, title)`
 - `meeting_templates(id, org_id, name, definition_version, definition_json)`
@@ -31,6 +45,7 @@ Diseño inicial; Codex debe escribir migraciones SQL versionadas y pruebas RLS. 
 - `assignment_conflict_exceptions(id, meeting_id, person_id, assignment_1_id, assignment_2_id, justification, approved_by)`
 
 ## Contenido
+
 - `songs(id, org_id, title, artist, active, external_ids_json)`
 - `block_songs(id, block_id, song_id, sort_order)`
 - `announcements(id, org_id, title, description, active)`
@@ -40,6 +55,7 @@ Diseño inicial; Codex debe escribir migraciones SQL versionadas y pruebas RLS. 
 - `resource_links(id, resource_id, block_id nullable, announcement_id nullable)`
 
 ## Ejecución en vivo, feedback y notificaciones
+
 - `meeting_live_state(meeting_id, active_block_id, status, started_at, closed_at, version, updated_by)`
 - `block_executions(id, meeting_id, block_id, actual_started_at, actual_ended_at, status, actor_user_id)`
 - `meeting_live_events(id, meeting_id, event, actor_user_id, created_at, payload_json)`
@@ -49,6 +65,7 @@ Diseño inicial; Codex debe escribir migraciones SQL versionadas y pruebas RLS. 
 - `outbound_messages(id, request_id, channel, provider_id, status, attempts, error_code)`
 
 ## Reglas obligatorias
+
 - RLS granular por tabla; usuario registrado no implica miembro aprobado.
 - Rechazos y reemplazos conservan historial. Confirmaciones de reunión duplicada siempre pendiente.
 - Agenda pública consulta SOLO actividades, inicio calculado y duración de revisiones publicadas.
@@ -56,6 +73,7 @@ Diseño inicial; Codex debe escribir migraciones SQL versionadas y pruebas RLS. 
 - No ejecutar migrations en proyectos Supabase ajenos. Seeds con datos completamente ficticios.
 
 ## Extensiones Sprint 3
+
 - RPCs estrechas de puestos: `configure_meeting_position`, `adjust_meeting_position`, `staff_meeting_position`, `get_meeting_staffing`; sin CRUD directo de puestos para authenticated. Lock de reunión + versión esperada; reemplazo también compara ID/estado/fecha de respuesta. Eliminar solo puestos sin historial.
 - `template_position_definition` exporta requisitos agrupados; `create_editor_meeting` copia `definition_json.requiredPositions` sin asignaciones. `coverage_matrix` devuelve roles/estados agregados por reunión, no identidades.
 - `private.staffing_exceptions`: huella de ocupaciones/persona/tiempos, motivo, autor/fecha; RLS sin grants API. RPCs `get_staffing_conflicts` y `justify_staffing_conflict` controlan alcance.
@@ -89,7 +107,6 @@ Una función nueva que no cumpla rompe la CI. Para agregar una excepción, justi
 ## Contactos — estado 20/10/2026
 
 Migración `20261020195416_directory_contacts` aplicada con autorización al proyecto compartido. Cuatro políticas: lectura admin/plan global o responsable con assign+read_people del equipo de la persona; escritura admin/plan global. Anon sin privilegios. Email no es identificador único ni crea cuentas. No se incorpora a la publicación Realtime ni DTO público. Contrato y reconciliación del historial en [Contactos](CONTACTOS-DIRECTORIO.md).
-
 
 ## Evolución aprobada — checkpoint 21/10/2026 (ya en Production desde el 22/10/2026)
 
