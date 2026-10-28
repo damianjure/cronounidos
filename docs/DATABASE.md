@@ -54,6 +54,19 @@ Migraciones **no aplicadas al Supabase remoto**: `20261030100000_area_task_notic
 - **Avisos:** `assignment_notice_kind` suma `task_assigned`, `task_removed`, `task_reset` (solo campana, solo a personas con cuenta). Editar una tarea hecha (texto, nota o personas) la reinicia y avisa a las asignadas que ya estaban.
 - **Plantillas:** `copy_template_area_prep(meeting, template, copy_indications)` copia las tareas vacías; solo sobre una reunión recién creada (`version = 1`, sin tareas). «Empezar vacías» limpia `live_note` del borrador; «Copiarlas» además lee `definition_json.blocks[i].areaIndications` (mapa `teamId → texto`).
 
+## Música, material y pedidos (paso 5) — migraciones `20261028110xxx`, **no aplicadas al Supabase remoto**
+
+Todas las tablas nuevas son deny-all para `anon` y `authenticated`: se leen y escriben solo con funciones `SECURITY DEFINER` (`search_path` fijo, sin `EXECUTE` para `anon`) que verifican quién llama.
+
+- `teams.area_key` (`music`, `sound`, `stream`, `multimedia`, nullable, único por organización): identifica las áreas. Se completa por nombre estándar y un trigger lo pone en equipos nuevos.
+- `songs`: `area_tag` (`choir`, `music`, `both`), `added_by`, `lyrics`. `song_private(song_id, chords, notes)`: cifrados y notas internas, legibles solo por Música y Admin. RPC: `add_library_song` (Responsable y Colabora de Música, Admin; devuelve la existente si el título+artista normalizados ya están), `suggest_library_songs`, `save_song_private`, `library_song_meta`, `can_write_music`.
+- `meeting_repertoire` (lista de reproducción), `repertoire_items` (canción, orden, bloque por `meeting_blocks.client_key`, tono) y `repertoire_shared` (copia congelada con versión). RPC: `save_repertoire` (Música; bloqueado si hay `meeting_live_state`), `share_repertoire` (solo Responsable de Música/Admin; avisa a la audiencia y detalla agregadas/quitadas/cambiadas), `get_repertoire` (según quién llama: `music` completo, `multimedia` canción y letra «en preparación», `shared` copia congelada).
+- Audiencia de la reunión (`private.meeting_audience`): Admin y Producción, personas asignadas, miembros de las áreas con asignaciones o puestos y Multimedia.
+- `material_state` (Nuevo/Preparado por bloque), `material_notes` (canción y letra de grupos o especiales; las carga Producción/Admin o la persona asignada al bloque). RPC: `get_material`, `mark_material_prepared`, `add_material_note`. Un cambio de canciones, orden o letra reinicia a Nuevo y avisa a Multimedia solo si estaba Preparado.
+- `block_links` (Música, Multimedia, Producción; solo `https`, sin credenciales): `add_block_link`, `list_block_links`, `remove_block_link`.
+- `meeting_requests` y RPC `create_request`, `answer_request`, `list_requests`, `pastor_recipients`: envían responsables de área, Producción/Admin y el pastor (rol especial Consulta); la primera respuesta cierra el pedido. Sin chat, adjuntos ni derivación.
+- `assignment_notifications.kind` suma `repertoire_shared`, `material_new`, `request_received` y `request_answered`.
+
 ## Reuniones, plantillas y cronograma
 
 - `meeting_types(id, org_id, name, color)`
