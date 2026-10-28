@@ -3,6 +3,8 @@ import Link from "next/link";
 import { LinkProgress } from "@/components/link-progress";
 import { SubmitButton } from "@/components/submit-button";
 import { signOut } from "@/app/auth/actions";
+import { loadNavContext } from "@/lib/nav-context";
+import { navigationFor, type NavKey } from "@/lib/nav";
 import {
   Settings,
   Users,
@@ -13,65 +15,50 @@ import {
   Music2,
   Bell,
   CalendarX,
+  ClipboardList,
+  LayoutList,
 } from "lucide-react";
+const icons: Record<NavKey, typeof Settings> = {
+  inicio: LogIn,
+  miArea: ClipboardList,
+  cronograma: LayoutList,
+  calendario: CalendarDays,
+  personas: Users,
+  confirmaciones: ShieldCheck,
+  canciones: Music2,
+  disponibilidad: CalendarX,
+  feedback: MessageSquare,
+  administracion: ShieldCheck,
+  configuracion: Settings,
+};
 export default async function More() {
   const access = await accessContext();
-  const admin =
+  // U2: «Más» lists what the bottom bar does not show for this person's roles.
+  // Unknown roles fall back to today's menu (visitors, failed lookups).
+  const context =
     access.state === "approved"
-      ? await access.client.rpc("has_permission", {
-          p_org: access.orgId,
-          p_permission: "administer",
-          p_team: null,
-        })
-      : { data: false, error: null };
-  if (admin.error)
-    throw new Error("No se pudieron verificar los destinos disponibles.");
+      ? await loadNavContext(access.client, access.orgId)
+      : null;
+  const more = navigationFor(context).more;
   return (
     <>
       <div className="page-heading">
         <h1>Más</h1>
       </div>
       <nav className="more-links" aria-label="Más opciones">
-        <Link href="/canciones">
-          <Music2 />
-          Biblioteca de canciones
-          <LinkProgress />
-        </Link>
-        <Link href="/personas">
-          <Users />
-          Personas y equipos
-          <LinkProgress />
-        </Link>
+        {more.map(({ key, href, label }) => {
+          const Icon = icons[key];
+          return (
+            <Link key={key} href={href}>
+              <Icon />
+              {label}
+              <LinkProgress />
+            </Link>
+          );
+        })}
         <Link href="/avisos">
           <Bell />
           Avisos
-          <LinkProgress />
-        </Link>
-        <Link href="/disponibilidad">
-          <CalendarX />
-          Mi disponibilidad
-          <LinkProgress />
-        </Link>
-        <Link href="/confirmaciones">
-          <ShieldCheck />
-          Confirmaciones
-          <LinkProgress />
-        </Link>
-        <Link href="/feedback">
-          <MessageSquare />
-          Mi feedback
-          <LinkProgress />
-        </Link>
-        {admin.data && (
-          <Link href="/administracion">
-            <ShieldCheck />
-            Administración
-            <LinkProgress />
-          </Link>
-        )}
-        <Link href="/configuracion">
-          <Settings />
-          Configuración
           <LinkProgress />
         </Link>
         <Link href="/inicio">

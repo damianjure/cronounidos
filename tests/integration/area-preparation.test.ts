@@ -148,7 +148,7 @@ describe("who manages tasks", () => {
     await expect(
       actor(null, saveTask(meeting, media, null, "Anon")),
     ).rejects.toThrow();
-    const { rows } = await db.query(
+    const { rows } = await db.query<{ title: string }>(
       `select title from public.area_tasks where meeting_id='${meeting}' order by title`,
     );
     expect(rows.map((r) => r.title)).toEqual([
@@ -432,7 +432,7 @@ describe("area state (A04, A10, A17, A26, A36)", () => {
     expect(await state(meeting, sound)).toBe("pending");
   });
   it("never touches staffing coverage tables", async () => {
-    const { rows } = await db.query(
+    const { rows } = await db.query<{ n: number }>(
       `select count(*)::int n from public.assignments where meeting_id='${meeting}'`,
     );
     expect(rows[0].n).toBe(0);
