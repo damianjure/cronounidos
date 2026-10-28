@@ -1,0 +1,128 @@
+import { z } from "zod";
+
+export const areaStates = ["pending", "ready", "not_involved"] as const;
+export type AreaState = (typeof areaStates)[number];
+const stateNames: Record<AreaState, string> = {
+  pending: "Pendiente",
+  ready: "Lista",
+  not_involved: "No interviene",
+};
+export const stateLabel = (state: AreaState) => stateNames[state];
+
+type ProgressTask = { required: boolean; done: boolean };
+/** Only Necesarias count toward the area state (A20 precisions). */
+export function areaProgress(tasks: ProgressTask[]) {
+  const required = tasks.filter((t) => t.required);
+  const done = required.filter((t) => t.done).length;
+  return {
+    required: required.length,
+    done,
+    label: required.length
+      ? `${done} de ${required.length} necesarias`
+      : "Sin tareas necesarias",
+  };
+}
+
+/**
+ * Same rule as private.recompute_area_state (the database is the authority;
+ * this drives previews and tests): Lista when every Necesaria is done and there
+ * is at least one; undoing or adding a Necesaria drops Lista; new work wakes a
+ * No interviene area (A36). Coverage of people plays no part.
+ */
+export function nextAreaState(
+  current: AreaState,
+  tasks: ProgressTask[],
+  newWork: boolean,
+): AreaState {
+  const { required, done } = areaProgress(tasks);
+  let state = newWork && current === "not_involved" ? "pending" : current;
+  if (state === "pending" && required > 0 && required === done) state = "ready";
+  else if (state === "ready" && required > done) state = "pending";
+  return state;
+}
+
+const assignee = z.object({
+  personId: z.uuid(),
+  name: z.string(),
+  responsible: z.boolean(),
+  hasAccount: z.boolean(),
+});
+export const areaTask = z.object({
+  id: z.uuid(),
+  title: z.string(),
+  note: z.string().nullable(),
+  required: z.boolean(),
+  done: z.boolean(),
+  doneAt: z.string().nullable(),
+  doneByProduction: z.boolean(),
+  canClose: z.boolean(),
+  assignees: z.array(assignee),
+});
+export type AreaTask = z.infer<typeof areaTask>;
+export const areaPrepSchema = z.object({
+  meetingId: z.string(),
+  teamId: z.string(),
+  state: z.enum(areaStates),
+  canManage: z.boolean(),
+  tasks: z.array(areaTask),
+});
+export type AreaPrep = z.infer<typeof areaPrepSchema>;
+
+export const areaOverviewSchema = z.array(
+  z.object({
+    teamId: z.uuid(),
+    name: z.string(),
+    state: z.enum(areaStates),
+    required: z.number(),
+    requiredDone: z.number(),
+  }),
+);
+
+export const indicationRows = z.array(
+  z.object({
+    blockKey: z.uuid(),
+    teamId: z.uuid().nullable(),
+    body: z.string(),
+    updatedByName: z.string().nullable(),
+    updatedAt: z.string(),
+  }),
+);
+export type IndicationRow = z.infer<typeof indicationRows>[number];
+
+export const areaTeamSchema = z.object({
+  members: z.array(
+    z.object({
+      userId: z.uuid(),
+      name: z.string(),
+      level: z.enum(["responsible", "collaborator", "viewer"]),
+    }),
+  ),
+  candidates: z.array(z.object({ userId: z.uuid(), name: z.string() })),
+});
+
+const text = (max: number) => z.string().trim().max(max);
+export const saveTaskInput = z
+  .object({
+    title: text(120).min(1),
+    note: z
+      .preprocess(
+        (v) => (v === "" || v === undefined ? null : v),
+        text(1000).nullable(),
+      )
+      .default(null),
+    required: z.preprocess(
+      (v) => v === "on" || v === true || v === "true",
+      z.boolean(),
+    ),
+    people: z.array(z.uuid()).max(20).default([]),
+    responsible: z
+      .preprocess(
+        (v) => (v === "" || v === undefined ? null : v),
+        z.uuid().nullable(),
+      )
+      .default(null),
+  })
+  .refine((v) => v.responsible === null || v.people.includes(v.responsible), {
+    message: "La responsable debe estar entre las personas asignadas.",
+    path: ["responsible"],
+  });
