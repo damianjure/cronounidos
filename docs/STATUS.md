@@ -26,6 +26,10 @@ Construido: migración `20261028091000_area_roles.sql` (aplicada en el release U
 - Verificado en PGlite: quién asigna (solo Admin), Responsable y Producción rechazados, `anon` sin acceso, aislamiento entre organizaciones, grants manuales intactos, contrato SECURITY DEFINER.
 - No verificado: las pantallas en un navegador y el recorrido completo con cuentas reales. La ficha no modifica menús ni permisos de pantallas de otras unidades.
 
+## Sistema visual azul en código — 28/10/2026 · SIN DESPLEGAR
+
+Rama `feat/visual-blue-tokens` (PR abierto, **no fusionar ni desplegar hasta después del piloto físico y con aprobación del propietario**). Aplica la paleta aprobada A61–A63 a los tokens de `globals.css` (claro y oscuro, lateral con el fondo general) y las correcciones de la revisión de interfaz: secciones de Inicio separadas, enlaces visibles, cursor `not-allowed` en deshabilitados, hover/pulsado de botones, radios concéntricos en En vivo, iconos de trazo 1.5, `transition-all` eliminado. Valores y contraste en [DESIGN.md](../DESIGN.md#tokens-implementados-rama-featvisual-blue-tokens-28102026). Sin cambios de datos, migraciones ni Supabase. Verificado: lint (0 errores), typecheck, `npm test`, build y capturas en modo sin Supabase (Inicio/Calendario muestran el aviso de configuración; cronograma y editor con datos ficticios). **No verificado:** En vivo, Calendario e Inicio con datos reales (requieren Supabase local, no disponible en esta máquina).
+
 ## Diagnóstico automático para el piloto — 28/10/2026
 
 [PR #20](https://github.com/damianjure/cronounidos/pull/20) fusionado en `main` (`33b9072`) el 28/10/2026; Vercel despliega a Production desde `main`. La app registra sola fallas y tiempos del vivo y Admin los ve en **Administración → Ver diagnóstico** (`/administracion/diagnostico`). Feature: [odd/tasks/diagnostics-backlog.md](../odd/tasks/diagnostics-backlog.md).

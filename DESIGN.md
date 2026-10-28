@@ -54,6 +54,26 @@ Antes de implementar, comprobar contraste de texto, controles y foco en cada com
 
 Referencia aprobada: `.impeccable/mocks/decision/crono-mobile/tareas-escritorio-oscuro-propuesta.png`. Valores de intención de la propuesta; no afirmar igualdad píxel a píxel con la imagen generada. Verificar contraste, foco, errores y controles deshabilitados antes de implementar; estados semánticos conservan etiquetas y su significado, no se convierten todos al azul.
 
+### Tokens implementados (rama `feat/visual-blue-tokens`, 28/10/2026)
+
+Aplicados en `src/app/globals.css` (`:root` y `.dark`). Contraste calculado con la fórmula WCAG y fijado en `tests/design-tokens.test.ts`: texto ≥ 4.5:1 sobre fondo, panel y selección; bordes de control ≥ 3:1. Los bordes `--line` son decorativos (separan superficies, no identifican controles).
+
+| Token | Claro | Oscuro | Uso / contraste |
+|---|---|---|---|
+| `--bg`, `--sidebar` | `#F3F0ED` | `#191B1F` | Fondo y lateral unificados (A62) |
+| `--panel` | `#FFFFFF` | `#24272D` | Paneles |
+| `--text` | `#302D2B` | `#EDF0F3` | 12.0:1 / 15.1:1 sobre fondo |
+| `--muted` | `#665F59` | `#B5BDC7` | Secundario: 5.5:1 / 7.9:1 (sobre panel); ≥ 5:1 sobre selección |
+| `--line` | `#E3DED9` | `#393E46` | Separadores decorativos |
+| `--control` | `#857D76` | `#737C88` | Borde de controles: 3.6:1 / 3.5:1 |
+| `--accent` | `#1B4F89` | `#A9C9F2` | Texto, iconos, enlaces y foco de acento |
+| `--accent-fill` / `--on-accent` | `#1B4F89` / `#FFFFFF` | `#1B4F89` / `#F4F7FA` | Botón primario: 8.3:1 / 7.7:1 |
+| `--wash`, `--sidebar-active` | `#DCE8F5` (propuesta) | `#263B55` | Selección y avisos |
+| `--status-green` / `--status-gray` | `#146C36` / `#5A6576` | sin cambio | Oscurecidos para pasar 4.5:1 también sobre `#F3F0ED` |
+| `--radius` / `--radius-inner` | 16px / 8px | igual | Panel / controles internos; barra de En vivo 18px concéntrica |
+
+Los demás estados (rojo, amarillo y colores de En vivo) se conservaron. Iconos del armazón: lucide con trazo 1.5, 20px en navegación y 24px en el logo.
+
 ## Typography
 
 Dirección elegida: una sans legible, con títulos de trabajo claros, nombres/personas en segundo nivel, estados inequívocos y detalle secundario sin competir. Usar números tabulares para horas, duraciones, porcentajes y cronómetros.
