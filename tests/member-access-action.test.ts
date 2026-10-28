@@ -1,0 +1,59 @@
+import { beforeEach, expect, it, vi } from "vitest";
+const m = vi.hoisted(() => ({ requireAdmin: vi.fn(), rpc: vi.fn() }));
+vi.mock("@/lib/auth", () => ({ requireAdmin: m.requireAdmin }));
+vi.mock("next/navigation", () => ({
+  redirect: vi.fn((url: string) => {
+    throw Error(`redirect:${url}`);
+  }),
+}));
+import { saveMemberAccess } from "../src/app/(interno)/administracion/personas/actions";
+const org = "00000000-0000-4000-8000-000000000001";
+const user = "00000000-0000-4000-8000-000000000002";
+const team = "00000000-0000-4000-8000-000000000003";
+function form(extra: Record<string, string> = {}) {
+  const f = new FormData();
+  f.set("orgId", org);
+  f.set("userId", user);
+  f.set("personId", "");
+  f.set("special", "production");
+  f.set(`area:${team}`, "responsible");
+  for (const [k, v] of Object.entries(extra)) f.set(k, v);
+  return f;
+}
+beforeEach(() => {
+  vi.resetAllMocks();
+  m.requireAdmin.mockResolvedValue({ rpc: m.rpc });
+  m.rpc.mockResolvedValue({ error: null });
+});
+it("sends the whole ficha to one RPC after the Admin check", async () => {
+  await expect(saveMemberAccess(form())).rejects.toThrow(
+    `redirect:/administracion/personas/${user}?ok=ficha`,
+  );
+  expect(m.requireAdmin).toHaveBeenCalledWith(org);
+  expect(m.rpc).toHaveBeenCalledWith("save_member_access", {
+    p_org: org,
+    p_user: user,
+    p_person: null,
+    p_special: "production",
+    p_areas: [{ team, level: "responsible" }],
+  });
+});
+it("rejects invalid input before authorizing or calling the database", async () => {
+  await expect(saveMemberAccess(form({ special: "pastor" }))).rejects.toThrow(
+    "redirect:/administracion/personas?error=datos",
+  );
+  expect(m.requireAdmin).not.toHaveBeenCalled();
+});
+it("reports a database refusal without leaking its message", async () => {
+  m.rpc.mockResolvedValue({ error: { message: "Forbidden secret detail" } });
+  await expect(saveMemberAccess(form())).rejects.toThrow(
+    `redirect:/administracion/personas/${user}?error=ficha`,
+  );
+});
+it("propagates a failed Admin check", async () => {
+  m.requireAdmin.mockRejectedValue(
+    new Error("Necesitás permiso de administración."),
+  );
+  await expect(saveMemberAccess(form())).rejects.toThrow("Necesitás permiso");
+  expect(m.rpc).not.toHaveBeenCalled();
+});

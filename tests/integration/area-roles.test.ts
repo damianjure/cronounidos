@@ -49,7 +49,11 @@ const can = (user: number, perm: string, team?: string) =>
   ).then((r) => r.rows[0].ok);
 const grantsOf = async (user: number) =>
   (
-    await db.query<{ permission: string; team_id: string | null; source: string | null }>(
+    await db.query<{
+      permission: string;
+      team_id: string | null;
+      source: string | null;
+    }>(
       `select permission::text,team_id,source from public.permission_grants where subject_user_id='${id(user)}' order by 1,2`,
     )
   ).rows;
@@ -79,15 +83,16 @@ afterAll(async () => await db.close());
 
 describe("who can assign", () => {
   it("rejects non-admins, including a Responsable and Producción", async () => {
-    await actor(admin, save(resp, null, [{ team: music, level: "responsible" }]));
+    await actor(
+      admin,
+      save(resp, null, [{ team: music, level: "responsible" }]),
+    );
     await actor(admin, save(prod, "production"));
     for (const who of [resp, prod, plain]) {
       await expect(
         actor(who, save(plain, null, [{ team: music, level: "collaborator" }])),
       ).rejects.toThrow(/Forbidden/);
-      await expect(
-        actor(who, save(who, "admin")),
-      ).rejects.toThrow(/Forbidden/);
+      await expect(actor(who, save(who, "admin"))).rejects.toThrow(/Forbidden/);
     }
   });
   it("blocks direct writes to the role tables for every API role", async () => {
@@ -105,12 +110,18 @@ describe("who can assign", () => {
         ),
       ).rejects.toThrow();
     }
-    await expect(actor(admin, "delete from public.area_roles")).rejects.toThrow();
+    await expect(
+      actor(admin, "delete from public.area_roles"),
+    ).rejects.toThrow();
   });
   it("gives anon nothing", async () => {
     await expect(actor(null, save(plain, "admin"))).rejects.toThrow();
-    await expect(actor(null, "select * from public.area_roles")).rejects.toThrow();
-    await expect(actor(null, "select * from public.special_roles")).rejects.toThrow();
+    await expect(
+      actor(null, "select * from public.area_roles"),
+    ).rejects.toThrow();
+    await expect(
+      actor(null, "select * from public.special_roles"),
+    ).rejects.toThrow();
   });
 });
 
@@ -124,7 +135,10 @@ describe("role to grant mapping", () => {
     expect(await can(resp, "administer")).toBe(false);
   });
   it("Colabora and Solo ve add no powers beyond reading the agenda (A27)", async () => {
-    await actor(admin, save(plain, null, [{ team: music, level: "collaborator" }]));
+    await actor(
+      admin,
+      save(plain, null, [{ team: music, level: "collaborator" }]),
+    );
     expect(await can(plain, "assign", music)).toBe(false);
     expect(await can(plain, "confirm", music)).toBe(false);
     await actor(admin, save(plain, null, [{ team: music, level: "viewer" }]));
@@ -132,7 +146,13 @@ describe("role to grant mapping", () => {
     expect(await can(plain, "read_agenda")).toBe(true);
   });
   it("Producción can plan and conduct but not manage contacts or administer", async () => {
-    for (const p of ["plan", "assign", "operate_live", "read_content", "read_people"])
+    for (const p of [
+      "plan",
+      "assign",
+      "operate_live",
+      "read_content",
+      "read_people",
+    ])
       expect(await can(prod, p)).toBe(true);
     for (const p of ["manage_contacts", "administer"])
       expect(await can(prod, p)).toBe(false);
@@ -142,7 +162,11 @@ describe("role to grant mapping", () => {
     for (const p of ["administer", "plan", "operate_live", "manage_contacts"])
       expect(await can(admin, p)).toBe(true);
     expect(
-      (await db.query(`select 1 from public.special_roles where user_id='${id(admin)}' and role='production'`)).rows,
+      (
+        await db.query(
+          `select 1 from public.special_roles where user_id='${id(admin)}' and role='production'`,
+        )
+      ).rows,
     ).toHaveLength(0);
   });
   it("Consulta adds no grants", async () => {
@@ -158,11 +182,16 @@ describe("existing access is preserved", () => {
     expect(before.map((g) => g.permission)).toEqual(
       expect.arrayContaining(["read_people", "assign"]),
     );
-    await actor(admin, save(plain, "production", [{ team: music, level: "responsible" }]));
+    await actor(
+      admin,
+      save(plain, "production", [{ team: music, level: "responsible" }]),
+    );
     await actor(admin, save(plain, null, []));
     const after = (await grantsOf(plain)).filter((g) => g.source === null);
     expect(after).toEqual(before);
-    expect((await grantsOf(plain)).filter((g) => g.source !== null)).toEqual([]);
+    expect((await grantsOf(plain)).filter((g) => g.source !== null)).toEqual(
+      [],
+    );
     expect(await can(plain, "plan")).toBe(false);
   });
   it("does not claim a pre-existing manual grant as derived", async () => {
@@ -172,7 +201,7 @@ describe("existing access is preserved", () => {
     expect(await can(plain, "read_people")).toBe(true);
   });
   it("keeps private.can semantics for callers", async () => {
-    const { rows } = await db.query(
+    const { rows } = await db.query<{ def: string }>(
       `select pg_get_functiondef('private.can(uuid,public.permission_action,uuid)'::regprocedure) as def`,
     );
     expect(String(rows[0].def)).not.toMatch(/area_roles|special_roles/);
@@ -181,15 +210,30 @@ describe("existing access is preserved", () => {
 
 describe("approval, person link and validation", () => {
   it("approves a pending account and links the person atomically", async () => {
-    await actor(admin, save(pending, null, [{ team: sound, level: "collaborator" }], `'${person}'`));
+    await actor(
+      admin,
+      save(
+        pending,
+        null,
+        [{ team: sound, level: "collaborator" }],
+        `'${person}'`,
+      ),
+    );
     const m = await db.query(
       `select m.status::text status,p.person_id,p.approved_at is not null as approved from public.memberships m join public.profiles p using(user_id) where m.user_id='${id(pending)}'`,
     );
-    expect(m.rows[0]).toMatchObject({ status: "approved", person_id: person, approved: true });
+    expect(m.rows[0]).toMatchObject({
+      status: "approved",
+      person_id: person,
+      approved: true,
+    });
   });
   it("rejects a team or person of another organization and bad levels", async () => {
     await expect(
-      actor(admin, save(plain, null, [{ team: foreignTeam, level: "responsible" }])),
+      actor(
+        admin,
+        save(plain, null, [{ team: foreignTeam, level: "responsible" }]),
+      ),
     ).rejects.toThrow(/Invalid team/);
     await expect(
       actor(admin, save(plain, null, [], `'${foreignPerson}'`)),
@@ -197,30 +241,60 @@ describe("approval, person link and validation", () => {
     await expect(
       actor(admin, save(plain, null, [{ team: music, level: "boss" }])),
     ).rejects.toThrow(/Invalid level/);
-    await expect(actor(admin, save(plain, "pastor"))).rejects.toThrow(/Invalid special role/);
+    await expect(actor(admin, save(plain, "pastor"))).rejects.toThrow(
+      /Invalid special role/,
+    );
     await expect(
-      actor(admin, save(plain, null, [{ team: music, level: "viewer" }, { team: music, level: "responsible" }])),
+      actor(
+        admin,
+        save(plain, null, [
+          { team: music, level: "viewer" },
+          { team: music, level: "responsible" },
+        ]),
+      ),
     ).rejects.toThrow(/Duplicate/);
   });
   it("is isolated across organizations", async () => {
-    await expect(actor(foreignAdmin, save(plain, "production"))).rejects.toThrow(/Forbidden/);
-    await expect(actor(admin, save(foreignMember, null, [], "null", org))).rejects.toThrow(/Membership required/);
-    await expect(actor(admin, save(foreignMember, "admin", [], "null", otherOrg))).rejects.toThrow(/Forbidden/);
+    await expect(
+      actor(foreignAdmin, save(plain, "production")),
+    ).rejects.toThrow(/Forbidden/);
+    await expect(
+      actor(admin, save(foreignMember, null, [], "null", org)),
+    ).rejects.toThrow(/Membership required/);
+    await expect(
+      actor(admin, save(foreignMember, "admin", [], "null", otherOrg)),
+    ).rejects.toThrow(/Forbidden/);
   });
   it("cannot remove the caller's own Admin or touch a suspended account", async () => {
     await actor(admin, save(admin, "admin"));
     await expect(actor(admin, save(admin, null))).rejects.toThrow(/own admin/);
-    await db.exec(`update public.memberships set status='suspended' where user_id='${id(plain)}'`);
-    await expect(actor(admin, save(plain, "production"))).rejects.toThrow(/Suspended/);
-    await db.exec(`update public.memberships set status='approved' where user_id='${id(plain)}'`);
+    await db.exec(
+      `update public.memberships set status='suspended' where user_id='${id(plain)}'`,
+    );
+    await expect(actor(admin, save(plain, "production"))).rejects.toThrow(
+      /Suspended/,
+    );
+    await db.exec(
+      `update public.memberships set status='approved' where user_id='${id(plain)}'`,
+    );
   });
 });
 
 describe("visibility of role rows", () => {
   it("shows a person their own roles and Admin all of them; others see nothing", async () => {
-    expect((await actor(resp, "select * from public.area_roles")).rows.map((r) => r.user_id)).toEqual([id(resp)]);
-    expect((await actor(admin, "select * from public.area_roles")).rows.length).toBeGreaterThan(1);
-    expect((await actor(foreignAdmin, "select * from public.area_roles")).rows).toHaveLength(0);
-    expect((await actor(foreignMember, "select * from public.special_roles")).rows).toHaveLength(0);
+    expect(
+      (await actor(resp, "select * from public.area_roles")).rows.map(
+        (r) => r.user_id,
+      ),
+    ).toEqual([id(resp)]);
+    expect(
+      (await actor(admin, "select * from public.area_roles")).rows.length,
+    ).toBeGreaterThan(1);
+    expect(
+      (await actor(foreignAdmin, "select * from public.area_roles")).rows,
+    ).toHaveLength(0);
+    expect(
+      (await actor(foreignMember, "select * from public.special_roles")).rows,
+    ).toHaveLength(0);
   });
 });

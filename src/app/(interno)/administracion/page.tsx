@@ -86,6 +86,12 @@ export default async function Admin({
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           <Link
             className="button button-outline"
+            href="/administracion/personas"
+          >
+            Personas y áreas
+          </Link>
+          <Link
+            className="button button-outline"
             href="/administracion/reportes"
           >
             Ver reportes

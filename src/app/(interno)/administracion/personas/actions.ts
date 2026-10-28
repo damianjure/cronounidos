@@ -1,0 +1,30 @@
+"use server";
+import { redirect } from "next/navigation";
+import { requireAdmin } from "@/lib/auth";
+import { saveAccessInput } from "@/lib/area-roles";
+
+/** Admin «ficha»: approves, links the directory person and sets area/special roles atomically. */
+export async function saveMemberAccess(form: FormData) {
+  const areas: Record<string, string> = {};
+  for (const [key, value] of form.entries())
+    if (key.startsWith("area:")) areas[key.slice(5)] = String(value);
+  const parsed = saveAccessInput.safeParse({
+    orgId: form.get("orgId"),
+    userId: form.get("userId"),
+    personId: form.get("personId"),
+    special: form.get("special"),
+    areas,
+  });
+  if (!parsed.success) redirect("/administracion/personas?error=datos");
+  const p = parsed.data;
+  const c = await requireAdmin(p.orgId);
+  const { error } = await c.rpc("save_member_access", {
+    p_org: p.orgId,
+    p_user: p.userId,
+    p_person: p.personId,
+    p_special: p.special,
+    p_areas: p.areas,
+  });
+  if (error) redirect(`/administracion/personas/${p.userId}?error=ficha`);
+  redirect(`/administracion/personas/${p.userId}?ok=ficha`);
+}
