@@ -1,0 +1,179 @@
+import { beforeAll, afterAll, describe, expect, it } from "vitest";
+import {
+  Db,
+  U,
+  as,
+  createWorld,
+  foreignMusic,
+  id,
+  org,
+  otherOrg,
+} from "../helpers/music-fixture";
+
+// U15 — one library for Coro and Música. Writers: Música Responsable and
+// Colabora (and Admin). Never Solo ve, other areas, Multimedia or anon.
+let db: Db;
+beforeAll(async () => {
+  db = await createWorld();
+});
+afterAll(async () => await db.close());
+
+const add = (u: number | null, title: string, tag = "music", o = org) =>
+  as(
+    db,
+    u,
+    `select public.add_library_song('${o}','${title}','Artista','${tag}') as song`,
+  );
+
+describe("area_key", () => {
+  it("backfills the standard area names", async () => {
+    const rows = (
+      await db.query<{ name: string; area_key: string }>(
+        `select name,area_key from public.teams where org_id='${org}' order by name`,
+      )
+    ).rows;
+    expect(rows.map((r) => r.area_key)).toEqual([
+      "multimedia",
+      "music",
+      "sound",
+      "stream",
+    ]);
+  });
+});
+
+describe("who adds songs", () => {
+  it("lets Música Responsable, Colabora and Admin add and records who", async () => {
+    for (const [u, t] of [
+      [U.musicResp, "Grande es Dios"],
+      [U.musicCollab, "Cuán grande es Él"],
+      [U.admin, "Alabaré"],
+    ] as const) {
+      const r = await add(u, t);
+      const song = r.rows[0].song as string;
+      const row = (
+        await db.query<{ added_by: string; area_tag: string }>(
+          `select added_by,area_tag from public.songs where id='${song}'`,
+        )
+      ).rows[0];
+      expect(row.added_by).toBe(id(u));
+      expect(row.area_tag).toBe("music");
+    }
+  });
+  it("rejects Solo ve, other areas, Producción, plain members, anon and foreign orgs", async () => {
+    for (const u of [
+      U.musicViewer,
+      U.mmResp,
+      U.soundResp,
+      U.production,
+      U.pastor,
+      U.plain,
+      U.foreignResp,
+      null,
+    ])
+      await expect(add(u, "Intruso")).rejects.toThrow(/Forbidden|permission/);
+    await expect(
+      add(U.musicResp, "Otra org", "music", otherOrg),
+    ).rejects.toThrow(/Forbidden/);
+  });
+  it("accepts only the three tags and bounded titles", async () => {
+    for (const tag of ["choir", "both"])
+      await add(U.musicResp, `Tag ${tag}`, tag);
+    await expect(add(U.musicResp, "Mal tag", "otro")).rejects.toThrow(
+      /Invalid tag/,
+    );
+    await expect(add(U.musicResp, "   ")).rejects.toThrow(/Invalid title/);
+    await expect(add(U.musicResp, "x".repeat(201))).rejects.toThrow(
+      /Invalid title/,
+    );
+  });
+  it("does not create a duplicate: same normalized title+artist returns the existing song", async () => {
+    const a = (await add(U.musicResp, "Santo Espíritu")).rows[0].song;
+    const b = (await add(U.musicCollab, " santo espiritu ")).rows[0].song;
+    expect(b).toBe(a);
+  });
+  it("blocks direct inserts for the Música collaborator", async () => {
+    await expect(
+      as(
+        db,
+        U.musicCollab,
+        `insert into public.songs(org_id,title) values('${org}','Directa')`,
+      ),
+    ).rejects.toThrow();
+  });
+});
+
+describe("suggestions while typing a title", () => {
+  it("suggests matching library songs to Música writers, accent-insensitively, within the org", async () => {
+    await as(
+      db,
+      U.foreignResp,
+      `select public.add_library_song('${otherOrg}','Santo Foráneo','X','music')`,
+    ).catch(() => undefined);
+    const r = await as(
+      db,
+      U.musicCollab,
+      `select title from public.suggest_library_songs('${org}','espiritu')`,
+    );
+    expect(r.rows.map((x) => x.title)).toContain("Santo Espíritu");
+    expect(r.rows.map((x) => x.title)).not.toContain("Santo Foráneo");
+  });
+  it("is closed to non-writers and short queries return nothing", async () => {
+    for (const u of [U.musicViewer, U.mmResp, null])
+      await expect(
+        as(db, u, `select * from public.suggest_library_songs('${org}','san')`),
+      ).rejects.toThrow();
+    const r = await as(
+      db,
+      U.musicResp,
+      `select * from public.suggest_library_songs('${org}','s')`,
+    );
+    expect(r.rows).toHaveLength(0);
+  });
+});
+
+describe("private chords and notes", () => {
+  it("are saved by Música writers and readable only by them and Admin", async () => {
+    const song = (await add(U.musicResp, "Con cifrado")).rows[0].song;
+    await as(
+      db,
+      U.musicCollab,
+      `select public.save_song_private('${org}','${song}','G D Em C','solo en el puente')`,
+    );
+    const mine = await as(
+      db,
+      U.musicResp,
+      `select chords,notes from public.song_private where song_id='${song}'`,
+    );
+    expect(mine.rows[0].chords).toBe("G D Em C");
+    for (const u of [U.mmResp, U.production, U.soundResp, U.plain, null]) {
+      const r = await as(
+        db,
+        u,
+        `select chords from public.song_private where song_id='${song}'`,
+      ).catch(() => ({ rows: [] }));
+      expect(r.rows).toHaveLength(0);
+    }
+    await expect(
+      as(
+        db,
+        U.mmResp,
+        `select public.save_song_private('${org}','${song}','x','y')`,
+      ),
+    ).rejects.toThrow(/Forbidden/);
+  });
+});
+
+describe("foreign org isolation", () => {
+  it("never leaks songs across orgs through the library table", async () => {
+    await db.exec(
+      `insert into public.songs(org_id,title) values('${otherOrg}','Solo de la otra org')`,
+    );
+    const r = await as(
+      db,
+      U.admin,
+      `select title from public.songs where title='Solo de la otra org'`,
+    );
+    expect(r.rows).toHaveLength(0);
+    expect(foreignMusic).toBeTruthy();
+  });
+});
