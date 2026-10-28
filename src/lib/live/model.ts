@@ -11,6 +11,8 @@ export const liveSnapshot = z.object({
   startedAt: instant.nullable(),
   closedAt: instant.nullable(),
   activeBlockId: z.uuid().nullable(),
+  // Running part inside the active block (U6); null for simple blocks.
+  activePartId: z.uuid().nullable().default(null),
   serverNow: instant,
   blocks: z.array(
     z.object({
@@ -27,6 +29,24 @@ export const liveSnapshot = z.object({
       actualStart: instant.nullable(),
       actualEnd: instant.nullable(),
       status: z.enum(["pending", "running", "finished"]),
+      // Sequential parts of the block (U6); empty for a simple block.
+      parts: z
+        .array(
+          z.object({
+            id: z.uuid(),
+            title: z.string(),
+            durationSeconds: z.number().int().nonnegative(),
+            status: z.enum(["pending", "running", "finished"]),
+            actualStart: instant.nullable(),
+            actualEnd: instant.nullable(),
+            personName: z.string().nullable(),
+            // Operator only; other readers get null.
+            note: z.string().nullable(),
+            // Per-area indications: all for operators, the reader's own areas otherwise.
+            areaNotes: z.record(z.string(), z.string()).default({}),
+          }),
+        )
+        .default([]),
       // Short indication for the operator; null for other readers.
       liveNote: z.string().nullable().default(null),
       // Names only under the read_people rule; declines excluded.
@@ -91,7 +111,7 @@ export const liveCommand = z.object({
   meetingId: z.uuid(),
   version: z.number().int().nonnegative(),
   requestId: z.uuid(),
-  command: z.enum(["start", "next", "finish_block", "close"]),
+  command: z.enum(["start", "next", "next_part", "finish_block", "close"]),
 });
 export function liveTiming(snapshot: LiveSnapshot, now: number) {
   if (!Number.isFinite(now)) throw new Error("Reloj inválido");
