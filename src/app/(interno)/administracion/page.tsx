@@ -83,9 +83,20 @@ export default async function Admin({
           <h1>Accesos al equipo</h1>
           <p className="muted">Aprobá cuentas y asigná permisos iniciales.</p>
         </div>
-        <Link className="button button-outline" href="/administracion/reportes">
-          Ver reportes
-        </Link>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          <Link
+            className="button button-outline"
+            href="/administracion/reportes"
+          >
+            Ver reportes
+          </Link>
+          <Link
+            className="button button-outline"
+            href="/administracion/diagnostico"
+          >
+            Ver diagnóstico
+          </Link>
+        </div>
       </div>
       {params.error && (
         <p role="alert" className="notice error">

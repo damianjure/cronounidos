@@ -22,6 +22,7 @@
 - Datos públicos expuestos solo mediante un endpoint/consulta filtrada segura, no SELECT sobre tablas internas.
 - RLS en cada tabla del esquema expuesto. Los feedbacks privados solo pueden leerlos administradores autorizados. El usuario puede enviar una respuesta válida, no acceder a comentarios de otros.
 - Auditoría para respuestas de confirmación, reemplazos, conflictos y operaciones en vivo.
+- Diagnóstico del piloto: `/api/client-event` (sesión aprobada, 1 KB, campos en lista blanca) y las acciones del vivo guardan eventos en `private.diagnostic_events`; Admin los ve agrupados en `/administracion/diagnostico`. La copia sin conexión encola su apertura en `localStorage` y se envía al volver la red.
 
 ## Futuro
 WhatsApp Business Platform para convocatorias y respuestas; importación/sincronización de biblioteca ProPresenter; Google OAuth y ampliación a nativo si se justifica. No bloquear estas integraciones con modelos de datos exclusivamente textuales.

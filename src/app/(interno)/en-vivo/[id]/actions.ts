@@ -1,7 +1,9 @@
 "use server";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { requireAccess } from "@/lib/auth";
+import { recordDiagnostic } from "@/lib/diagnostics";
 import {
   liveCommand,
   liveMessageInput,
@@ -11,6 +13,19 @@ import {
 export type LiveResult =
   | { ok: true; snapshot: LiveSnapshot }
   | { ok: false; message: string; denied: boolean };
+// Pilot backlog: which live commands fail and why (no message text stored).
+async function recordLiveError(
+  access: Parameters<typeof recordDiagnostic>[0],
+  area: "transition" | "control",
+  name: string,
+  meetingId: string,
+) {
+  await recordDiagnostic(
+    access,
+    { event: "live_action_error", area, name, meetingId },
+    (await headers()).get("user-agent"),
+  );
+}
 export async function readLive(id: string): Promise<LiveResult> {
   if (!z.uuid().safeParse(id).success)
     return { ok: false, message: "Reunión inválida.", denied: true };
@@ -45,7 +60,15 @@ export async function operateLive(input: unknown): Promise<LiveResult> {
     p_request: p.requestId,
     p_command: p.command,
   });
-  if (error)
+  if (error) {
+    const kind = error.message.includes("Another operator has control")
+      ? "another_controller"
+      : error.message.toLowerCase().includes("conflict")
+        ? "conflict"
+        : error.message.includes("Forbidden")
+          ? "forbidden"
+          : "failed";
+    await recordLiveError(access, "transition", kind, p.meetingId);
     return {
       ok: false,
       message: error.message.includes("Another operator has control")
@@ -55,6 +78,7 @@ export async function operateLive(input: unknown): Promise<LiveResult> {
           : "No se pudo realizar la transición. Revisá conexión, permiso y estado actual.",
       denied: error.message.includes("Forbidden"),
     };
+  }
   for (const path of [
     "/cronograma",
     "/calendario",
@@ -127,7 +151,17 @@ export async function controlLive(
     action === "take" ? "take_live_control" : "release_live_control",
     { p_meeting: meetingId },
   );
-  if (error)
+  if (error) {
+    await recordLiveError(
+      access,
+      "control",
+      error.message.includes("Not the controller")
+        ? "not_controller"
+        : error.message.includes("not running")
+          ? "not_running"
+          : "failed",
+      meetingId,
+    );
     return {
       ok: false,
       message: error.message.includes("Not the controller")
@@ -136,6 +170,7 @@ export async function controlLive(
           ? "La reunión no está en curso."
           : "No se pudo cambiar el control. Revisá tu conexión y permisos.",
     };
+  }
   revalidatePath(`/en-vivo/${meetingId}`);
   return { ok: true };
 }

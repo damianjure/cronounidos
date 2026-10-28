@@ -1,5 +1,15 @@
 # Estado actual — Crono US
 
+## Diagnóstico automático para el piloto — 28/10/2026
+
+Rama `feat/diagnostics-backlog` (sin fusionar ni desplegar). La app registra sola fallas y tiempos del vivo y Admin los ve en **Administración → Ver diagnóstico** (`/administracion/diagnostico`). Feature: [odd/tasks/diagnostics-backlog.md](../odd/tasks/diagnostics-backlog.md).
+
+- Migración `20261028090900_diagnostic_events` (**sin aplicar**, aditiva): tabla privada sin usuario ni texto libre, escritura por RPC con membresía aprobada, lectura agrupada solo con `administer`. Verificador independiente: PASS, sin bloqueantes.
+- Eventos automáticos: errores de pantalla, Tiempo real caído/recuperado, botón → respuesta del operador, pantalla muestra el bloque nuevo (desde el instante real del servidor), reconexión tras perder la red, volver a la app tras bloquear (≥ 2 s en segundo plano), desfase del cronómetro, acciones del vivo rechazadas por motivo y antigüedad de la copia sin conexión.
+- Service worker a `v5` para que llegue el lector offline nuevo.
+- Verificado: `npm test` 94 archivos/708 pruebas, `npm run test:rls` con 23 archivos, typecheck, lint (0 errores) y build. **No probado** en un navegador real ni contra Supabase en la nube.
+- Para usarlo en el piloto: aplicar la migración y desplegar la rama (decisión del propietario). Avisos: sin purga automática ni límite de tasa propio del endpoint.
+
 ## Piloto físico preparado — 28/10/2026
 
 El propietario autorizó retomar: commitear la documentación de unificación (`d5333f7`, sin `.clauderules` ni `.impeccable/`) y preparar el piloto físico sobre lo que ya está en Production. Kit en [PILOTO-FISICO-2026-10-28.md](PILOTO-FISICO-2026-10-28.md): preparación, recorrido de 13 pasos, medición de latencia por video y planilla de resultados. **El piloto todavía no se hizo**; los resultados se registran acá. Límite: la interfaz no permite apagar Broadcast, así que se mide con Broadcast y se compara con la línea base local del 23/10. Sin cambios de código, datos remotos ni despliegue. U1–U15 siguen sin implementar.

@@ -1,0 +1,65 @@
+import { it, expect, vi, beforeEach } from "vitest";
+const { access } = vi.hoisted(() => ({ access: vi.fn() }));
+vi.mock("@/lib/auth", () => ({ requireAccess: access }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ "user-agent": "Mozilla/5.0 (iPhone)" }),
+}));
+import { controlLive, operateLive } from "@/app/(interno)/en-vivo/[id]/actions";
+
+const meetingId = "11111111-1111-4111-8111-111111111111";
+const command = {
+  meetingId,
+  version: 3,
+  requestId: "22222222-2222-4222-8222-222222222222",
+  command: "next",
+};
+let rpc: ReturnType<typeof vi.fn>;
+beforeEach(() => {
+  rpc = vi.fn();
+  access.mockResolvedValue({ state: "approved", orgId: "org-1", client: { rpc } });
+});
+const stored = () =>
+  rpc.mock.calls.filter(([fn]) => fn === "record_diagnostic_event").map(([, a]) => a);
+
+it("records why a live transition failed, keeping the user message", async () => {
+  rpc.mockImplementation(async (fn: string) =>
+    fn === "transition_live"
+      ? { error: { message: "Another operator has control" } }
+      : { error: null },
+  );
+  const result = await operateLive(command);
+  expect(result).toMatchObject({ ok: false, denied: false });
+  expect(result.ok || result.message).toContain("Otra persona tiene el control");
+  expect(stored()).toEqual([
+    expect.objectContaining({
+      p_org: "org-1",
+      p_event: "live_action_error",
+      p_area: "transition",
+      p_name: "another_controller",
+      p_meeting: meetingId,
+      p_device: "ios",
+    }),
+  ]);
+});
+
+it("records control failures by kind", async () => {
+  rpc.mockImplementation(async (fn: string) =>
+    fn === "release_live_control"
+      ? { error: { message: "Not the controller" } }
+      : { error: null },
+  );
+  expect(await controlLive(meetingId, "release")).toEqual({
+    ok: false,
+    message: "Ya no tenés el control del vivo.",
+  });
+  expect(stored()).toEqual([
+    expect.objectContaining({ p_area: "control", p_name: "not_controller" }),
+  ]);
+});
+
+it("does not record anything when the command succeeds", async () => {
+  rpc.mockResolvedValue({ error: null });
+  await controlLive(meetingId, "take");
+  expect(stored()).toEqual([]);
+});
