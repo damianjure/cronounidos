@@ -1,3 +1,4 @@
+import { THEME_COLORS } from "@/lib/theme-colors";
 import { appPath } from "@/lib/app-path";
 import type { Metadata, Viewport } from "next";
 import { Nunito_Sans } from "next/font/google";
@@ -30,8 +31,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme:light)", color: "#f3f0ed" },
-    { media: "(prefers-color-scheme:dark)", color: "#191b1f" },
+    { media: "(prefers-color-scheme:light)", color: THEME_COLORS.light },
+    { media: "(prefers-color-scheme:dark)", color: THEME_COLORS.dark },
   ],
 };
 export default function Layout({ children }: { children: React.ReactNode }) {

@@ -52,8 +52,16 @@ it("components do not use Tailwind's 12px text either", async () => {
   }
   expect(hits).toBe("");
 });
-const token = (theme: string, name: string) =>
-  block(theme).match(new RegExp(`${name}:\\s*(#[0-9a-fA-F]{3,6})`))?.[1];
+const token = (theme: string, name: string) => {
+  const value = block(theme).match(
+    new RegExp(`(?:^|[\\s;{])${name}:\\s*(#[0-9a-fA-F]{3,6})\\b`),
+  )?.[1];
+  if (!value)
+    throw new Error(
+      `${theme} ${name} must be a literal hex color for contrast checks`,
+    );
+  return value;
+};
 const luminance = (hex: string) => {
   const full =
     hex.length === 4 ? `#${[...hex.slice(1)].map((c) => c + c).join("")}` : hex;
@@ -80,7 +88,7 @@ it("uses the approved blue palette in light and dark themes", () => {
 });
 it("keeps text at 4.5:1 and controls at 3:1 in both themes", () => {
   for (const theme of [":root", ".dark"]) {
-    const t = (name: string) => token(theme, name)!;
+    const t = (name: string) => token(theme, name);
     for (const surface of ["--bg", "--panel", "--wash"]) {
       expect(contrast(t("--text"), t(surface))).toBeGreaterThanOrEqual(4.5);
       expect(contrast(t("--muted"), t(surface))).toBeGreaterThanOrEqual(4.5);
@@ -97,4 +105,14 @@ it("keeps text at 4.5:1 and controls at 3:1 in both themes", () => {
       contrast(t("--on-accent"), t("--accent-fill")),
     ).toBeGreaterThanOrEqual(4.5);
   }
+});
+it("browser chrome colors match the page background", async () => {
+  const { THEME_COLORS } = await import("../src/lib/theme-colors");
+  expect(THEME_COLORS.light).toBe(token(":root", "--bg"));
+  expect(THEME_COLORS.dark).toBe(token(".dark", "--bg"));
+  const offline = readFileSync("public/offline.html", "utf8");
+  expect(offline).toContain(
+    `name="theme-color" content="${THEME_COLORS.light}"`,
+  );
+  expect(offline).toContain(`background:${THEME_COLORS.light}`);
 });

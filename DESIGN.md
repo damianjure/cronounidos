@@ -70,7 +70,7 @@ Aplicados en `src/app/globals.css` (`:root` y `.dark`). Contraste calculado con 
 | `--accent-fill` / `--on-accent` | `#1B4F89` / `#FFFFFF` | `#1B4F89` / `#F4F7FA` | Botón primario: 8.3:1 / 7.7:1 |
 | `--wash`, `--sidebar-active` | `#DCE8F5` (propuesta) | `#263B55` | Selección y avisos |
 | `--status-green` / `--status-gray` | `#146C36` / `#5A6576` | sin cambio | Oscurecidos para pasar 4.5:1 también sobre `#F3F0ED` |
-| `--radius` / `--radius-inner` | 16px / 8px | igual | Panel / controles internos; barra de En vivo 18px concéntrica |
+| `--radius` / `--radius-inner` | 16px / 8px | igual | Panel / controles internos; En vivo deriva radios concéntricos (`--radius-live-bar` 18px, `--radius-live-menu` 24px = interno + padding) |
 
 Los demás estados (rojo, amarillo y colores de En vivo) se conservaron. Iconos del armazón: lucide con trazo 1.5, 20px en navegación y 24px en el logo.
 

@@ -1,5 +1,6 @@
 "use client";
 import { appPath } from "@/lib/app-path";
+import { THEME_COLORS } from "@/lib/theme-colors";
 import { ThemeProvider, useTheme } from "next-themes";
 import { useEffect } from "react";
 import { z } from "zod";
@@ -13,7 +14,8 @@ function BrowserThemeColor() {
   const { resolvedTheme } = useTheme();
   useEffect(() => {
     if (!resolvedTheme) return;
-    const color = resolvedTheme === "dark" ? "#191b1f" : "#f3f0ed";
+    const color =
+      resolvedTheme === "dark" ? THEME_COLORS.dark : THEME_COLORS.light;
     document
       .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
       .forEach((meta) => {

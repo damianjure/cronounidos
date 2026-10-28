@@ -1,4 +1,5 @@
 import { appPath } from "@/lib/app-path";
+import { THEME_COLORS } from "@/lib/theme-colors";
 import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -9,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: appPath("/"),
     scope: appPath("/"),
     display: "standalone",
-    background_color: "#f3f0ed",
-    theme_color: "#1b4f89",
+    background_color: THEME_COLORS.light,
+    theme_color: THEME_COLORS.light,
     lang: "es-AR",
     icons: [
       {

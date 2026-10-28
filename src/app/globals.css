@@ -20,6 +20,9 @@
   --danger: #a82b3a;
   --radius: 16px;
   --radius-inner: 8px;
+  /* Concentric outer radius = inner radius + container padding. */
+  --radius-live-bar: calc(var(--radius-inner) + 10px);
+  --radius-live-menu: calc(var(--radius-inner) + 16px);
   /* Spacing (4px grid) and type scale; 13px is the floor for secondary text. */
   --space-1: 4px;
   --space-2: 8px;
@@ -1149,12 +1152,12 @@ h1 {
 .live-row[data-focus="now"] .live-tag { background:var(--live-now-tag); }
 .live-row[data-focus="next"] { background:var(--live-next-bg); border-radius:8px; padding:8px 10px; }
 .live-row[data-focus="next"] .live-tag { background:var(--live-next-tag); }
-.live-actionbar { position:sticky; bottom:calc(69px + env(safe-area-inset-bottom)); z-index:19; display:flex; gap:8px; margin-top:16px; padding:10px; background:var(--panel); border:1px solid var(--line); border-radius:18px; box-shadow:0 -4px 16px #0001; }
+.live-actionbar { position:sticky; bottom:calc(69px + env(safe-area-inset-bottom)); z-index:19; display:flex; gap:8px; margin-top:16px; padding:10px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius-live-bar); box-shadow:0 -4px 16px #0001; }
 .live-actionbar > button { flex:1; min-height:52px; font-size:var(--text-md); }
 .live-more { position:static; }
 .live-more > summary { list-style:none; display:flex; align-items:center; justify-content:center; min-height:52px; min-width:52px; padding:0; border:1px solid var(--control); border-radius:var(--radius-inner); cursor:pointer; font-weight:650; }
 .live-more > summary::-webkit-details-marker { display:none; }
-.live-more-content { position:absolute; left:16px; right:16px; bottom:calc(100% + 8px); display:grid; gap:10px; padding:16px; background:var(--panel); border:1px solid var(--line); border-radius:calc(var(--radius-inner) + 16px); box-shadow:0 8px 24px #0003; }
+.live-more-content { position:absolute; left:16px; right:16px; bottom:calc(100% + 8px); display:grid; gap:10px; padding:16px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius-live-menu); box-shadow:0 8px 24px #0003; }
 .live-more-content summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:650; }
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
   .shell:not([data-preview="mobile"]) .live-actionbar { bottom:16px; }
