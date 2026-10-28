@@ -27,17 +27,19 @@ Branch: `claude/step6-program-live-7ade43` (stacked on `claude/u1-area-roles-779
 
 | ID | Specs | Route | Status | Commit |
 |---|---|---|---|---|
-| T1 | S4–S6 SQL: parts, live `next_part`, snapshot (HIGH RISK: live concurrency) | inline | pending | |
-| T2 | S5–S6 TS: parts model, sequencing, predefined catalog, editor | inline | pending | |
-| T3 | S1–S3 SQL: participants, groups, confirm RPCs, coverage rows | inline | pending | |
-| T4 | S1–S3, S7 TS: coverage with participants, people-matrix model | inline | pending | |
-| T5 | S8 SQL: control handover rule (HIGH RISK) | inline | pending | |
-| T6 | S9 SQL: public_now (HIGH RISK: anonymous surface) | inline | pending | |
-| T7 | S8–S10 UI + S10 summary | inline | pending | |
-| T8 | docs | inline | pending | |
+| T1 | S4–S6 SQL: parts, live `next_part`, snapshot (HIGH RISK: live concurrency) | inline | done | 2be01b8 |
+| T2 | S5–S6 TS: parts model, sequencing, predefined catalog, editor | inline | done | 81c9e6a, 86b8e9e |
+| T3 | S1–S3 SQL: participants, groups, confirm RPCs, coverage rows | inline | done | 31205dd |
+| T4 | S1–S3, S7 TS: coverage with participants, people-matrix model | inline | done | 1d00b1f, 4c42280 |
+| T5 | S8 SQL: control handover rule (HIGH RISK) | inline | done | 96c2c55 |
+| T6 | S9 SQL: public_now (HIGH RISK: anonymous surface) | inline | done | 317be2e |
+| T7 | S8–S10 UI + S10 summary | inline | done | 79b2d39, c5c7ed3, 2099c89 |
+| T8 | docs | inline | done | 093fd0d |
 
 Route evidence: sequential dependent chain on shared live functions; no parallel writer reason.
 
 ## Log
 
 - L1 (28/10/2026) — Original request: build step 6 (U5, U6, U13, U11, U12, U14) on top of U1; no merge, deploy or remote migration; do not implement «+3 min» nor the published-block bottom sheet.
+- L2 — RED observed first for parts (8/8), participants (5/6), people matrix (6/6), handover (4/4), public_now (5/5) and welcome (4/4); then GREEN. UI pieces (live console, editor parts, participants page, Personas matrix, welcome card) were written with their pure models unit-tested; no browser or E2E run.
+- L3 — Final local checks: `npm run lint` 0 errors (6 older warnings), `npm run typecheck`, `npm test` 110 files / 801 tests, `npm run test:rls` 30 files / 276 tests, `npm run build` ok. Native review (RDD) not run. Pending: owner confirmation of the three assumptions in STATUS, browser/E2E pass, applying the migrations (owner decision).
