@@ -1,5 +1,8 @@
 # Modelo relacional conceptual — Supabase
 
+> **Cierre documental — 28/10/2026:** este modelo es antecedente de la base existente, no esquema ya migrado para [Unificación Códex](UNIFICACION-CODEX.md). Tareas normalizadas por reunión/plantilla con asignados y responsable, estados/auditoría/avisos, roles por área, versiones de repertorio/material y configuración/exportación PDF requieren diseño técnico y migraciones reproducibles futuras. Mantener organización, RLS, publicado/borrador separados y acceso anónimo mínimo. No se crearon ni aplicaron migraciones ni cambios de datos en esta fase. Implementación postergada; no copiar JSON de maquetas como modelo persistente de producción.
+
+
 Diseño inicial; Codex debe escribir migraciones SQL versionadas y pruebas RLS. UUID como PK, `org_id` en tablas de dominio, UTC para timestamps, zonas IANA para reuniones.
 
 ## Organización, identidad y permisos

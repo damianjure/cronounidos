@@ -1,5 +1,26 @@
 # Decisiones aprobadas — Crono Unidos
 
+## Cierre Unificación Códex — 28/10/2026 (vigente)
+
+**Implementación postergada por pedido del propietario.** Acuerdos funcionales y visuales en [UNIFICACION-CODEX.md](UNIFICACION-CODEX.md), A01–A65. [Continuidad](CONTINUIDAD-CODEX-2026-10-28.md) resume el estado; [DESIGN.md](../DESIGN.md) registra intención visual, no estilos aplicados. Las secciones históricas inferiores se conservan; ante un conflicto por tema, prevalece esta revisión y el acuerdo posterior explícito.
+
+- Menús y pantallas por rol; no menú global fijo. Admin tiene facultad global (incluye conducción y estado de áreas), sin requerir además Producción. Integridad, concurrencia y un único operador siguen vigentes.
+- Responsable gestiona Colabora/Solo ve de cuentas existentes; no crea accesos ni nombra responsables. Producción no obtiene facultad administrativa por ver personas. Acceso por tarea abre información del área en esa reunión, no toda la organización.
+- Responsable del área/Admin cambian estado global; Producción consulta. Tareas necesarias/opcionales, asignación múltiple con una persona responsable de cierre, título y nota opcional, sin vencimiento independiente. Colabora consulta tareas del área y completa aquella de la que es responsable; no añade/quita/asigna.
+- Plantillas copian tareas vacías, sin asignaciones ni completado; eliminar en instancia no altera plantilla. Solo necesarias condicionan preparación; las opcionales no bloquean Lista. Si no hay intervención, marcar No interviene. Cambios relevantes reinician únicamente al área afectada, con aviso del cambio; si aparece trabajo, salir de No interviene a Pendiente.
+- Editar descripción/material/asignados de una tarea Lista la vuelve a Pendiente y avisa a asignados. Asignar/quitar a una persona genera aviso. Casos sin cuenta o extras fuera de tareas de equipos armados se confirman por Producción como «Listo · Producción»; Admin conserva facultad global.
+- Música responsable/Colabora cargan canciones; compartir corresponde al responsable, con excepción Admin global. Multimedia ve canción/letra en preparación desde la carga, nunca cifrados/notas internas. Las demás áreas conservan canciones/orden/letras/playlist de la copia compartida hasta el próximo compartir. El aviso detalla altas, bajas y cambios.
+- Pedidos mínimos pendiente/respondido; responder no equivale a preparar material. No chat, derivaciones, adjuntos o correo de área por inferencia.
+- Matriz: tocar puesto vacío muestra personas disponibles; excluir No disponibles. Mantener cruces y excepción con motivo. Personas/grupos confirmables, cobertura por puestos y roles críticos conservan el contrato.
+- Pastor consulta su material privado; Admin también; terceros no. Escenario pastoral móvil dentro de la reunión, sin reabrir módulo Escenario/TV.
+- **Calendario/elegir reunión → Publicado; Editar → Borrador; En vivo → consola ya iterada.** La consulta publicada no se transforma automáticamente en vivo si transcurre la reunión. Guardar borrador no publica. La ficha inferior de consulta sigue propuesta; no se aprobó sumar cronómetros de vivo a esa ficha.
+- Vivo móvil: Ahora arriba y Sigue grande debajo con nota visible; desfase visible, plan conservado. Contraer cerrados en contexto de vivo, no por llegar su hora planificada. Precisar técnicamente «+3 min» sin falsificar tiempo real.
+- Antes del piloto, PDF público/equipo y enlace público para compartir manualmente en WhatsApp. No API/integración/automatización WhatsApp. PDFs generados solo por Admin/Producción y solo desde publicado. Sin notas, indicaciones, contactos, feedback o borradores. Campos elegibles/preset A56–A57; el público no hereda nombres ni bloques internos. Archivo descargado puede reenviarse.
+- Primera prueba con Admin, Producción y responsables. Se pidió construir lo acordado y probar, y posteriormente se postergó expresamente la implementación; no interpretar el plan como permiso vigente.
+- Azul convencional del PDF `#1B4F89`, no coral ni petróleo; lateral con el fondo general. Oscuro aprobado, jerarquía Tareas B, escritorio sin Más, cabecera compacta con nombre (no avatar) solo en Publicado/Borrador. Medidas/contraste/dispositivos siguen por validar.
+
+No se modificó aplicación ni base de datos en esta fase. El diagrama por roles y el mapa de ocho paneles se entregaron después como [láminas explicativas](diagramas/crono-roles-2026-10-28/README.md); no alteran permisos ni incorporan funciones de la referencia. No se realizó investigación en Reddit/GitHub.
+
 ## Biblioteca de canciones y enlaces — 27/10/2026
 
 - Además de las canciones una por una, el repertorio acepta un enlace de playlist de Spotify o YouTube como referencia para escuchar el repertorio completo. Reemplaza la restricción de solo `track` de [RECURSOS-Y-CANCIONES](RECURSOS-Y-CANCIONES.md). Las canciones se siguen cargando de a una en la biblioteca.

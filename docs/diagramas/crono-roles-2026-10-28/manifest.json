@@ -1,0 +1,17 @@
+{
+  "date": "2026-10-28",
+  "artifacts": [
+    {
+      "file": "01-grafo-por-roles-v2.png",
+      "sha256": "4a24bf1b60b193264a0e492cdc3b75bd75b5038c3637c8cefb7f8731508f060d",
+      "status": "delivered-explanatory-not-implementation",
+      "sourceText": "README.md"
+    },
+    {
+      "file": "02-mapa-app-ocho-paneles-v2.png",
+      "sha256": "ceab68f0e9858292d939490bd02966fc7d67bbc59416fbd1a6583b7884ee56a5",
+      "status": "delivered-explanatory-not-implementation",
+      "sourceText": "README.md"
+    }
+  ]
+}

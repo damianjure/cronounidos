@@ -1,4 +1,7 @@
 # PRD v2.0 — Crono Unidos
+
+> **Actualización de alcance — 28/10/2026:** el texto de MVP implementado de este documento es la base histórica, no la entrega de la evolución acordada después. [Unificación Códex](UNIFICACION-CODEX.md) y el cierre vigente de [DECISIONS](DECISIONS.md) precisan roles/áreas/tareas/repertorio, separación Publicado–Borrador–En vivo, PDF público/equipo antes del piloto y sistema visual. El nuevo alcance **no fue implementado** en esta sesión y quedó postergado por pedido del propietario. Para retomar: [Continuidad](CONTINUIDAD-CODEX-2026-10-28.md) y [roadmap de continuidad](ROADMAP-UNIFICACION-CODEX.md). Antecedentes inferiores se conservan, no sustituyen estos acuerdos posteriores.
+
 **Estado:** alcance del MVP aprobado e implementado; en Production desde el 22/10/2026 (unidos.digital/crono). Pendiente: piloto físico con voluntarios y aceptación PWA en dispositivos reales; ver `STATUS.md`. **Fecha:** octubre 2026.
 **Producto:** PWA de planificación, coordinación y operación de reuniones de Unidos para Servir.
 

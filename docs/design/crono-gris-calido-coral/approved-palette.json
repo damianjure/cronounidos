@@ -1,0 +1,5 @@
+{
+  "status": "superseded",
+  "supersededBy": "../crono-azul-pdf/paleta-objetivo.json",
+  "reason": "La dirección coral fue reemplazada por azul del PDF; no usar esta ruta como paleta actual."
+}

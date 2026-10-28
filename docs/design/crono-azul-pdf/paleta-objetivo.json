@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "project": "Crono Unidos",
+  "status": "approved-light-blue-and-dark-direction-not-applied",
+  "decision": "docs/UNIFICACION-CODEX.md",
+  "colors": {
+    "background": "#F3F0ED",
+    "surface": "#FFFFFF",
+    "text": "#302D2B",
+    "accent": "#1B4F89",
+    "sidebar": "#F3F0ED"
+  },
+  "notes": [
+    "Objetivo aprobado, no aplicado a la app. Fondo claro y lateral comparten #F3F0ED; acento azul dominante muestreado en ambos PDFs #1B4F89.",
+    "Tema oscuro aprobado A63. Estados semánticos conservados, con contraste/variantes pendientes de verificar en código.",
+    "El tinte de selección claro #DCE8F5 se conserva como propuesta técnica, no aprobación explícita de su hex.",
+    "No sustituye al sidecar Impeccable schemaVersion 2 que deberá extraerse después de implementar."
+  ],
+  "proposedNotApproved": {
+    "selection": "#DCE8F5"
+  },
+  "themes": {
+    "dark": {
+      "background": "#191B1F",
+      "sidebar": "#191B1F",
+      "surface": "#24272D",
+      "text": "#EDF0F3",
+      "mutedText": "#B5BDC7",
+      "accent": "#1B4F89",
+      "accentOnDark": "#A9C9F2",
+      "selection": "#263B55"
+    }
+  }
+}

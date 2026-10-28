@@ -1,5 +1,105 @@
 # Estado actual — Crono US
 
+## Diagramas explicativos entregados — 28/10/2026
+
+Completado el pedido de [grafo por roles y mapa en ocho paneles](diagramas/crono-roles-2026-10-28/README.md), con dos PNG finales `-v2`, fuente editable de roles/flujo, sidecars y hashes. El formato de la imagen adjunta no incorpora mezcla de audio, metrónomo ni controles de dirección musical. Se revisaron etiquetas de permisos y publicado/borrador/vivo. La base existente se distingue del objetivo por construir. El pendiente histórico de generar el grafo queda cumplido; la implementación continúa postergada. Sin código, migraciones, datos o deploy; sin investigación externa en Reddit/GitHub.
+
+## Cierre documental — 28/10/2026 · IMPLEMENTACIÓN POSTERGADA
+
+**Pedido final del propietario: documentar/actualizar lo acordado y dejar la implementación para otro momento.** No reanudar programación, migraciones, datos remotos, commit/push o deploy por inferencia. La autorización anterior de construir quedó suspendida por esta instrucción posterior.
+
+### Fuente vigente para retomar
+
+1. [CONTINUIDAD-CODEX-2026-10-28.md](CONTINUIDAD-CODEX-2026-10-28.md): resumen completo de acuerdos, límites y pendientes.
+2. [UNIFICACION-CODEX.md](UNIFICACION-CODEX.md): A01–A65, existente/objetivo/postergado y trazabilidad.
+3. [DESIGN.md](../DESIGN.md) y [paleta objetivo](design/crono-azul-pdf/paleta-objetivo.json): azul convencional de PDF, lateral con el fondo general, claro/oscuro y jerarquías elegidas; no aplicados al código.
+4. [Referencias conservadas](design/crono-azul-pdf/README.md): 8 maquetas con alcance y 2 copias idénticas de PDFs fuente, con manifest de hashes. Coral en imágenes anteriores es histórico: composición aprobada, color reemplazado.
+5. [ROADMAP-UNIFICACION-CODEX.md](ROADMAP-UNIFICACION-CODEX.md): alcance de continuidad, incluyendo tareas y exportación antes del piloto; secuencia técnica orientativa, sin autorización de ejecución.
+
+### Corrección final A65
+
+Calendario/elegir reunión autorizada abre el cronograma publicado; Editar abre borrador; En vivo abre las pantallas de operación ya iteradas. La consulta publicada no se transforma automáticamente en consola aunque la reunión esté transcurriendo. Ficha inferior de consulta aún propuesta, sin permiso de agregar cronómetros/operación a esa ficha. Guardar borrador no publica. Publicado no significa público.
+
+### Lo que se hizo y lo que no
+
+Se consolidaron DECISIONS, PRD, DATABASE (nota de alcance, sin inventar esquema), índice, sistema de diseño y registro de unificación; los planes/documentos fechados anteriores se conservan como historia y se contrastan con el código al retomar. El nuevo alcance no está implementado. No hubo cambios de `src/`, `supabase/`, tests, dependencias, datos ni despliegues en esta fase. No se ejecutaron pruebas nuevas de app; validación documental: enlaces, JSON, referencias, hashes y diff. Las pruebas/cifras de entradas anteriores son históricas.
+
+**Pendiente explícito:** diagrama de flujo por roles con imagen. Está solicitado, pero no generado; no se atribuye búsqueda en Reddit/GitHub que no se realizó. También faltan los contratos técnicos y validaciones descritos en Continuidad. La primera prueba sigue prevista para Admin, Producción y responsables, cuando se implemente y se autorice probar.
+
+`.clauderules` preexistía sin seguimiento y no fue editado. El servidor localhost de revisión es temporal, no un despliegue ni el soporte único de estas decisiones.
+
+## Publicado/borrador: cabecera y ficha propuesta — 28/10/2026, diseño
+
+A64 en [Unificación Códex](UNIFICACION-CODEX.md): logo menor y nombre en vez de avatar únicamente en Publicado/Borrador. Se muestra además una ficha inferior de bloque de solo consulta, todavía propuesta; no amplía permisos ni hace editable la versión publicada. Sin código. Diagrama de roles solicitado pendiente para después de esta revisión.
+
+## Tema oscuro aprobado — 28/10/2026, diseño
+
+A63 en [Unificación Códex](UNIFICACION-CODEX.md): aprobada propuesta oscura de fondo carbón unificado y azul convencional; registrados roles de color objetivo en DESIGN.md y paleta documental. Sidecar de imagen marcado como aprobado visualmente. Sin cambios en app; contraste, estados y dispositivos reales pendientes de validar. Implementación sigue pausada.
+
+## Fondo unificado del lateral — 28/10/2026, revisión visual
+
+A62 en [Unificación Códex](UNIFICACION-CODEX.md): lateral con el mismo fondo general `#F3F0ED`, no azul independiente. Se mantiene acento azul de los PDFs `#1B4F89`. DESIGN.md y paleta objetivo actualizados; tinte azul de selección aún propuesto. Solo maquetas/documentación; la app no cambió.
+
+## Acento azul de los PDFs — 28/10/2026, revisión visual
+
+A61 en [Unificación Códex](UNIFICACION-CODEX.md): el propietario cambia coral por azul convencional de los PDFs; no se usa petróleo. Azul dominante muestreado `#1B4F89`. Componentes, jerarquía y colores semánticos se mantienen. Lateral claro `#EDF3F9` y selección `#DCE8F5` propuestos, todavía sin confirmar. DESIGN.md y paleta objetivo señalan la revisión; sin cambios en CSS ni app.
+
+## Base del sistema de diseño consolidada — 28/10/2026, documentación
+
+Creado [DESIGN.md](../DESIGN.md) como semilla de la dirección aprobada, no como escaneo de un diseño nuevo implementado. Incluye gris cálido/coral, jerarquías, navegación por rol, escritorio sin Más y referencias elegidas. Paleta objetivo en [approved-palette.json](design/crono-gris-calido-coral/approved-palette.json), sin importarla a CSS. No se inventan medidas, paleta oscura ni componentes activos: tipografía final, contraste, breakpoints/estados y el sidecar `.impeccable/design.json` quedan para validar/extractar después de implementar. Sin cambios de app, SQL, datos o deploy.
+
+## Escritorio sin «Más» — 28/10/2026, diseño
+
+A60 en [Unificación Códex](UNIFICACION-CODEX.md): aprobada distribución lista/detalle en escritorio, con corrección de mostrar directamente las opciones autorizadas en el lateral y quitar «Más» cuando hay espacio. Móvil conserva «Más». Maqueta ajustada `tareas-escritorio-media-v2.png`; no se implementó código ni se modificaron permisos.
+
+## Cierre de revisión móvil y muestra de escritorio — 28/10/2026, diseño
+
+A58–A59 en [Unificación Códex](UNIFICACION-CODEX.md): configuración PDF agrupada y detalle de tarea validados para continuar. Se presenta la adaptación de tareas a escritorio con lista/detalle lado a lado; aún pendiente de aprobación. La implementación sigue pausada: solo maquetas, metadatos y documentación.
+
+## Preset del PDF del equipo — 28/10/2026, documentación
+
+A57 en [Unificación Códex](UNIFICACION-CODEX.md): por defecto título/tipo/fecha, inicio/fin previstos y duración total; por bloque nombre, ambas horas (inicio y fin previsto), duración, personas y función; pie con fecha de generación y Uso interno. El resto de campos elegidos queda opcional y desactivado inicialmente. Solo programa publicado; el PDF público no hereda campos internos ni personas. Sin implementación.
+
+## Campos elegibles del PDF del equipo — 28/10/2026, documentación
+
+A56 en [Unificación Códex](UNIFICACION-CODEX.md): el propietario seleccionó campos configurables de encabezado, bloques y pie, incluidos personas/función, subactividades, títulos de canciones, versión publicada, marca de uso interno y enlace público. La selección reemplaza la configuración limitada/fija de A49; los valores por defecto siguen sin decidirse. No se amplía el acceso público ni se incluyen notas/indicaciones/contactos/feedback/borradores. Pantalla y exportación no implementadas.
+
+## Jerarquía móvil validada — 28/10/2026, diseño
+
+A54–A55 en [Unificación Códex](UNIFICACION-CODEX.md): Tareas B ajustada con resumen intermedio; Inicio de Producción con cobertura por puestos separada de preparación y fuente mayor en «Abrir reunión» sin ampliar botón/tarjeta. Referencias y sidecars de aprobación en `.impeccable/mocks/decision/crono-mobile/`. Solo revisión visual, sin implementación ni deploy. Se conserva la pausa de código solicitada para definir primero el sistema de diseño.
+
+## Diseño visual con Impeccable — 27/10/2026
+
+Implementación pausada a pedido del propietario para definir primero el sistema de diseño con ejemplos, no todos los wireframes. A50–A53 en [Unificación Códex](UNIFICACION-CODEX.md): paleta gris cálido/coral (sin azul petróleo); ejemplos de Cronograma y conducción de Producción; móvil con Ahora arriba y Sigue grande debajo con nota visible; bloques cerrados del cronograma contraídos y reabribles, nunca por mero paso de hora. Solo imágenes de exploración y documentación; sin cambios de aplicación. Diseño de escritorio y contrato completo del sistema siguen por validar.
+
+## Configuración de PDF del equipo — 27/10/2026, solo documentación
+
+Registradas A47–A49 en [Unificación Códex](UNIFICACION-CODEX.md): PDF del equipo únicamente desde programa publicado, con fecha/hora de generación. Configuración permite mostrar/ocultar logo, título personalizado y personas asignadas; bloques, horarios y duración siempre presentes. Se precisan los pendientes de exportación de la entrada anterior; sin código ni generación funcional implementada.
+
+## Programa para compartir y cambios por área — 27/10/2026, solo documentación
+
+Registradas [A37–A46](UNIFICACION-CODEX.md#48-cambios-por-área-versiones-y-programa-para-compartir): reinicio por cambios de Sonido/Stream/Música, contenido de copia compartida de repertorio, PDF de 19 páginas como referencia de Domingo por área y ampliaciones complementarias. Antes del piloto se suma PDF y enlace compartible manualmente por WhatsApp, sin integración. Dos PDFs: público y equipo; el del equipo incluye bloques internos, horarios/duración/personas, sin notas ni indicaciones; configurable/previsualizable, con título/logo y acciones descargar/imprimir/compartir. Ambos generados solo por Admin/Producción; equipo con marca «Uso interno». Fuente/versionado del PDF del equipo y opciones exactas de configuración siguen pendientes. Sin código, cambios efectivos de acceso ni deploy.
+
+## Decisiones adicionales de Unificación Códex — 27/10/2026, solo documentación
+
+Registradas [A25–A36](UNIFICACION-CODEX.md#47-revisión-de-permisos-matriz-piloto-y-versiones): facultades globales de Admin, acceso por tarea asignada, privacidad pastoral, ajuste de tiempo +3 min con desfase visible, matriz selecciona personas desde puesto vacío, participantes de la primera prueba, uso de ambos PDFs, escenario pastoral en celular, versión compartida estable y acceso anticipado de Multimedia, casos de «Listo · Producción» y reinicio solo del área afectada (incluido al salir de No interviene). Decisiones documentales de producto, no implementadas.
+
+## Tareas de preparación por área — 27/10/2026, solo documentación
+
+Registrados [A16–A24](UNIFICACION-CODEX.md#46-administración-y-tareas-de-preparación-por-área): Admin puede realizar todas las acciones, incluso conducir y cambiar estados; responsables mantienen las tareas; plantillas copian tareas vacías, quitarlas no altera la plantilla; tareas sin vencimiento con título/nota opcional; asignación múltiple con una persona responsable; colaboradores ven todas y completan solo asignadas; al modificar una tarea Lista vuelve a Pendiente con aviso; avisos al asignar/quitar personas. Acuerdos para el producto, sin implementación.
+
+## Preparación y repertorio en Unificación Códex — 27/10/2026, solo documentación
+
+Registradas [A10–A15](UNIFICACION-CODEX.md#45-preparación-de-áreas-y-repertorio--acuerdos-posteriores): responsable cambia el estado del área; Producción solo consulta. Cambios que afectan a un área Lista la devuelven automáticamente a Pendiente y avisan qué cambió. Multimedia ve canción y letra «En preparación» desde la carga/edición por Música, sin cifrados ni notas internas; las demás áreas esperan a compartir. Solo el responsable de Música comparte, y al volver a compartir el aviso detalla canciones agregadas, quitadas o cambiadas. Acuerdos de producto, sin código ni cambios de permisos efectivos.
+
+## Elecciones sobre Unificación Códex — 27/10/2026, solo documentación
+
+Registradas [A01–A09](UNIFICACION-CODEX.md#44-elecciones-del-propietario--revisión-uno-a-uno): menús y pantallas distintos por rol (opción A), bloques simples con partes opcionales, preparación Pendiente/Lista/No interviene separada de cobertura, pedidos Pendiente/Respondido con material aparte, resumen de cambios, aviso offline con última actualización, cruces con excepción motivada y acceso a próxima participación. Las mejoras quedan aprobadas como producto, no implementadas. No se abren módulos nuevos ni se autoriza código, migración o deploy. Otras sugerencias siguen pendientes.
+
+## Unificación Códex — 27/10/2026, documentación
+
+Creada [UNIFICACION-CODEX.md](UNIFICACION-CODEX.md) con las fuentes seleccionadas y aprobadas por el propietario: PDFs como objetivo, código como evidencia actual y Markdown para reglas. Separa existente, aprobado por construir, postergado/reemplazado, contradicciones y sugerencias sin aprobar. El roadmap contiene U1–U15; las menciones anteriores a 14 unidades son un desfase documental. Sin cambios de aplicación, SQL, permisos, PDFs ni despliegue.
+
 ## Roadmap del piloto — 27/10/2026, documentación
 
 [ROADMAP-PILOTO-2026-10-27.md](ROADMAP-PILOTO-2026-10-27.md) convierte lo diseñado y decidido hoy en 14 unidades para construir (U1 áreas como rol por persona … U14 ingreso), con dependencias, tamaño y riesgo, entre el paso 2b y el piloto físico del plan del 26/10. Sin código.

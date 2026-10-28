@@ -1,0 +1,44 @@
+{
+  "title": "Crono Unidos · láminas para explicar",
+  "question": "Dos entregables: recorridos por rol y mapa general con el formato de referencia. Ambos explican el objetivo acordado, no una app nueva implementada. Abrí cada imagen para ampliarla.",
+  "options": [
+    {
+      "id": "grafo-roles",
+      "kind": "grounded",
+      "label": "1 · Grafo por roles",
+      "thesis": "Ingreso, navegación y facultades de cada perfil, con Publicado/Borrador/En vivo separados.",
+      "palette": [
+        "#1B4F89",
+        "#FFFFFF",
+        "#302D2B"
+      ],
+      "materials": [
+        "Diagrama por carriles",
+        "Objetivo de producto"
+      ],
+      "viewport": "Seis perfiles autenticados y público sin cuenta, con sus recorridos principales.",
+      "risk": "Mapa de alto nivel; permisos finos y excepciones se precisan en el texto editable.",
+      "comp": "docs/diagramas/crono-roles-2026-10-28/01-grafo-por-roles-v2.png"
+    },
+    {
+      "id": "mapa-ocho-paneles",
+      "kind": "grounded",
+      "label": "2 · Mapa en ocho paneles",
+      "thesis": "La estructura visual de tu referencia, con contenido de Crono y sin funciones de audio no acordadas.",
+      "palette": [
+        "#1B4F89",
+        "#FFFFFF",
+        "#302D2B"
+      ],
+      "materials": [
+        "Mapa explicativo",
+        "Ocho paneles"
+      ],
+      "viewport": "Mapa, Colabora, Producción en vivo, roles, gestión, arquitectura, domingo y base/evolución.",
+      "risk": "No confundir objetivo por construir con funcionalidades nuevas ya entregadas.",
+      "comp": "docs/diagramas/crono-roles-2026-10-28/02-mapa-app-ocho-paneles-v2.png"
+    }
+  ],
+  "steer": true,
+  "followup": true
+}

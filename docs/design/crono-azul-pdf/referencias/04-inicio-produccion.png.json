@@ -1,0 +1,10 @@
+{
+  "approved": true,
+  "prompt": "Edit the supplied Crono Unidos mobile Production home screenshot with ONE tiny targeted change: increase only the font size of the text 'Abrir reunión' inside the existing coral button by about 20–25 percent. Keep it centered and comfortably readable. DO NOT increase button height or width, DO NOT enlarge the meeting card, DO NOT change padding, spacing, card boundaries, any other typography, colors, icons, labels, data or layout. The whole composition must remain exactly as supplied except for the slightly larger lettering of 'Abrir reunión'. One portrait screen, same dimensions and medium fidelity.",
+  "purpose": "Ajuste pedido: solo aumentar texto Abrir reunión, sin agrandar botón ni tarjeta",
+  "approvalScope": "Referencia visual de jerarquía, no autorización para implementar",
+  "approvedDate": "2026-10-28",
+  "origin": ".impeccable/mocks/decision/crono-mobile/inicio-produccion-media-v3.png",
+  "decisionScope": "Composición aprobada y fuente mayor de Abrir reunión; coral histórico no vigente.",
+  "decisionReference": "A55"
+}

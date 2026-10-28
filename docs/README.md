@@ -1,9 +1,15 @@
 # Documentación de Crono US
 
-Empezá por [STATUS.md](STATUS.md): es el estado vigente y se actualiza con cada cambio. El resto se agrupa por tema. Los documentos con fecha en el nombre son registros de una pasada concreta, no se reescriben.
+Empezá por [STATUS.md](STATUS.md) y [Continuidad del 28/10](CONTINUIDAD-CODEX-2026-10-28.md): la implementación quedó postergada. STATUS es el registro vigente y se actualiza con cada cambio. El resto se agrupa por tema. Los documentos con fecha en el nombre son registros de una pasada concreta, no se reescriben.
 
 ## Producto y decisiones
-- [Pendientes para seguir (27/10)](PENDIENTES-2026-10-27.md): qué queda tras implementar el plan, en orden de ejecución; punto de partida para la próxima sesión de trabajo.
+- [Diagramas para explicar Crono](diagramas/crono-roles-2026-10-28/README.md): grafo por roles y mapa en ocho paneles, con imagen y fuente editable; objetivo acordado, no prueba de implementación.
+- [Continuidad Códex — 28/10](CONTINUIDAD-CODEX-2026-10-28.md): cierre, acuerdos vigentes, pendientes reales y cómo retomar sin implementar por inferencia.
+- [Roadmap de continuidad](ROADMAP-UNIFICACION-CODEX.md): mapa de alcance U1–U15 más tareas/PDF y gates técnicos futuros; no autorización de ejecución.
+- [Referencias visuales y PDFs conservados](design/crono-azul-pdf/README.md): imágenes con alcance de aprobación, fuentes y hashes; no depende de localhost.
+- [Sistema de diseño objetivo](../DESIGN.md): dirección azul del PDF, fondo unificado y reglas elegidas; semilla documental, aún no aplicada a la app.
+- [Unificación Códex](UNIFICACION-CODEX.md): base editable que compara PDFs objetivo, código existente y decisiones; separa construcción aprobada, postergado/reemplazado y dudas pendientes.
+- [Pendientes para seguir (27/10)](PENDIENTES-2026-10-27.md): registro histórico de lo que quedaba tras aquel plan; para el cierre vigente usar Continuidad del 28/10.
 - [Plan de próximos pasos](PLAN-PROXIMOS-PASOS-2026-10-26.md): síntesis de tres revisiones (dos agentes, cinco subagentes y un debate con benchmark de mercado); veredicto, decisiones pendientes, orden de trabajo, lo congelado y guion del piloto. Propuesta sin código.
 - [Matriz consolidada de módulos y permisos](MATRIZ-MODULOS-Y-PERMISOS-2026-10-26.md): lectura corta de C01–C62, publicaciones/colaboradores con alcance/audiencia/vigencia, perfiles y pendientes; acuerdos de producto, no funciones implementadas.
 - [Escenario y backline — ficha de alcance](ESCENARIO-MODULO-ALCANCE-2026-10-26.md): área activable por producción/responsable autorizado, publicación antes/durante vivo y avisos Crono/email; diseño técnico pendiente.
@@ -18,7 +24,7 @@ Empezá por [STATUS.md](STATUS.md): es el estado vigente y se actualiza con cada
 - [PRD.md](PRD.md): alcance del MVP aprobado.
 - [DECISIONS.md](DECISIONS.md): decisiones y su motivo.
 - [ROADMAP-V2.md](ROADMAP-V2.md): dirección aprobada para lo que sigue. [ROADMAP.md](ROADMAP.md) es el plan original (historial).
-- [ROADMAP-PILOTO-2026-10-27.md](ROADMAP-PILOTO-2026-10-27.md): las 14 unidades para construir el piloto, con dependencias y riesgo.
+- [ROADMAP-PILOTO-2026-10-27.md](ROADMAP-PILOTO-2026-10-27.md): antecedente de 15 unidades U1–U15 para construir el piloto, con dependencias y riesgo.
 - [EVOLUCION-CRONO-ANALISIS-2026-10-23.md](EVOLUCION-CRONO-ANALISIS-2026-10-23.md) e [investigacion/crono-us/](investigacion/crono-us/00-indice-crono-us-2026-10-23.md): investigación de producto y navegación (propuestas, no aprobadas).
 
 ## Arquitectura y datos

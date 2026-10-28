@@ -1,0 +1,8 @@
+{
+  "approved": false,
+  "prompt": "Edit this Crono Unidos role graph with ONE exact wording correction. In lane 3 RESPONSABLE DE ÁREA, right-side note currently says 'Gestiona cuentas existentes; no crea accesos.' Replace it with 'Gestiona integrantes de su área; no crea accesos.' This prevents implying the area responsible administers accounts. Preserve the entire graph, arrows, labels, seven lanes, colors, shapes, proportions, titles and footer exactly otherwise. Do not add or remove any capability, role, arrow or decoration. Spanish correct and legible.",
+  "parentImage": "/Users/damian/Documents/ChatGPT/Crono Unidos/docs/diagramas/crono-roles-2026-10-28/01-grafo-por-roles.png",
+  "sourceImage": "/Users/damian/.codex/generated_images/01a17e8f-2f36-7391-930d-15d079b24fdc/exec-2a5a360e-eed7-4b52-a902-48fabba0527a.png",
+  "purpose": "Revisión factual de diagrama explicativo; no nuevos permisos ni implementación",
+  "date": "2026-10-28"
+}
