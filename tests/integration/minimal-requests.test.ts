@@ -64,6 +64,15 @@ describe("who sends", () => {
   });
 });
 
+describe("pastor recipients", () => {
+  it("are listed to senders only", async () => {
+    const r = await as(db, U.mmResp, `select user_id from public.pastor_recipients('${org}')`);
+    expect(r.rows.map((x) => x.user_id)).toEqual([pastorId]);
+    for (const u of [U.mmCollab, U.plain, U.musicViewer, null])
+      await expect(as(db, u, `select * from public.pastor_recipients('${org}')`)).rejects.toThrow();
+  });
+});
+
 describe("who reads", () => {
   it("shows the sender, the recipient area leads/collaborators and Producción/Admin, and nobody else", async () => {
     await send(U.soundResp, { team: music }, "Pedido para Música");
