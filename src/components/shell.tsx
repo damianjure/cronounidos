@@ -53,7 +53,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             aria-label="Crono US · agenda pública"
           >
             <span className="brand-mark">
-              <Clock3 size={25} aria-hidden="true" />
+              <Clock3 size={24} strokeWidth={1.5} aria-hidden="true" />
             </span>
             <span>
               Crono US<small>Unidos para Servir</small>
@@ -76,7 +76,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <aside className="sidebar">
         <Link href="/" className="logo">
           <span className="brand-mark">
-            <Clock3 size={25} />
+            <Clock3 size={24} strokeWidth={1.5} />
           </span>
           <span>
             Crono US<small>Unidos para Servir</small>
@@ -85,14 +85,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <nav aria-label="Navegación principal">
           {navigation.map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} aria-current={active(href)}>
-              <Icon size={20} />
+              <Icon size={20} strokeWidth={1.5} />
               {label}
               <LinkProgress />
             </Link>
           ))}
         </nav>
         <div className="sidebar-footer">
-          <ShieldCheck size={22} />
+          <ShieldCheck size={20} strokeWidth={1.5} />
           <p>
             Un mismo plan.
             <br />
@@ -104,7 +104,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <header className="topbar">
         <Link href="/" className="logo">
           <span className="brand-mark">
-            <Clock3 size={23} />
+            <Clock3 size={24} strokeWidth={1.5} />
           </span>
           <span>Crono US</span>
         </Link>
@@ -129,7 +129,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           { href: "/mas", label: "Más", icon: MoreHorizontal },
         ].map(({ href, label, icon: Icon }) => (
           <Link key={href} href={href} aria-current={active(href)}>
-            <Icon size={22} />
+            <Icon size={20} strokeWidth={1.5} />
             {label}
             <LinkProgress />
           </Link>

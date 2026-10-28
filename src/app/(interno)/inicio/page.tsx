@@ -9,36 +9,43 @@ import { signOut } from "@/app/auth/actions";
 import { calendarAssignment } from "@/lib/calendar/ics";
 import { onboardingSteps } from "@/lib/onboarding";
 import { z } from "zod";
-import { LEVEL_LABEL, SPECIAL_LABEL, showWelcome, welcome } from "@/lib/welcome";
+import {
+  LEVEL_LABEL,
+  SPECIAL_LABEL,
+  showWelcome,
+  welcome,
+} from "@/lib/welcome";
 import { acknowledgeWelcome } from "./actions";
 export default async function Dashboard() {
   const access = await requireAccess();
   if (access.state !== "approved") return null;
-  const [notifications, edit, admin, upcoming, mine, intro] = await Promise.all([
-    access.client
-      .from("personal_notifications")
-      .select("id", { count: "exact", head: true })
-      .is("read_at", null),
-    access.client.rpc("can_edit_meetings", { p_org: access.orgId }),
-    access.client.rpc("has_permission", {
-      p_org: access.orgId,
-      p_permission: "administer",
-      p_team: null,
-    }),
-    access.client
-      .from("meeting_list")
-      .select("id,title,date,status")
-      .eq("org_id", access.orgId)
-      .gte("date", listFilters({}).today)
-      .in("status", ["draft", "published"])
-      .order("date")
-      .order("id")
-      .limit(3),
-    // Only the caller's own published assignments, never the meetings an
-    // administrator can confirm for others.
-    access.client.rpc("my_assignment_calendar"),
-    access.client.rpc("my_welcome"),
-  ]);
+  const [notifications, edit, admin, upcoming, mine, intro] = await Promise.all(
+    [
+      access.client
+        .from("personal_notifications")
+        .select("id", { count: "exact", head: true })
+        .is("read_at", null),
+      access.client.rpc("can_edit_meetings", { p_org: access.orgId }),
+      access.client.rpc("has_permission", {
+        p_org: access.orgId,
+        p_permission: "administer",
+        p_team: null,
+      }),
+      access.client
+        .from("meeting_list")
+        .select("id,title,date,status")
+        .eq("org_id", access.orgId)
+        .gte("date", listFilters({}).today)
+        .in("status", ["draft", "published"])
+        .order("date")
+        .order("id")
+        .limit(3),
+      // Only the caller's own published assignments, never the meetings an
+      // administrator can confirm for others.
+      access.client.rpc("my_assignment_calendar"),
+      access.client.rpc("my_welcome"),
+    ],
+  );
   // A failed or malformed summary just hides the card.
   const introParsed = welcome.safeParse(intro.data);
   const firstEntry = introParsed.success ? introParsed.data : null;
@@ -97,191 +104,197 @@ export default async function Dashboard() {
           </p>
         </div>
       </div>
-      {showWelcome(firstEntry) && firstEntry && (
-        <section className="panel" aria-labelledby="welcome-title">
-          <h2 id="welcome-title">Así quedó tu cuenta</h2>
-          {firstEntry.special && (
+      <div className="stack">
+        {showWelcome(firstEntry) && firstEntry && (
+          <section className="panel" aria-labelledby="welcome-title">
+            <h2 id="welcome-title">Así quedó tu cuenta</h2>
+            {firstEntry.special && (
+              <p>
+                Rol: <strong>{SPECIAL_LABEL[firstEntry.special]}</strong>
+              </p>
+            )}
+            {firstEntry.areas.length > 0 ? (
+              <ul className="welcome-areas">
+                {firstEntry.areas.map((a) => (
+                  <li key={a.team} className="pill">
+                    {a.team} · {LEVEL_LABEL[a.level]}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted">Todavía no tenés un área asignada.</p>
+            )}
+            {firstEntry.next ? (
+              <>
+                <p>
+                  Tu próxima asignación:{" "}
+                  <Link href={`/cronograma/${firstEntry.next.meetingId}/ver`}>
+                    {firstEntry.next.title}
+                  </Link>{" "}
+                  · {firstEntry.next.date}
+                  {firstEntry.next.detail ? ` · ${firstEntry.next.detail}` : ""}
+                </p>
+                <p>
+                  <Link
+                    href={`/cronograma/${firstEntry.next.meetingId}/participantes`}
+                  >
+                    Confirmar participación
+                  </Link>
+                </p>
+              </>
+            ) : (
+              <p className="muted">Todavía no tenés asignaciones próximas.</p>
+            )}
+            <form action={acknowledgeWelcome}>
+              <SubmitButton>Entendido</SubmitButton>
+            </form>
+          </section>
+        )}
+        {count > 0 && (
+          <p className="notice" role="status">
+            <Link href="/feedback">
+              Tenés {count} solicitud{count === 1 ? "" : "es"} de feedback
+              pendiente{count === 1 ? "" : "s"}. Responder feedback
+            </Link>
+          </p>
+        )}
+        {setup.length > 0 && (
+          <section className="panel" aria-labelledby="setup-title">
+            <h2 id="setup-title">Primeros pasos</h2>
+            <p className="muted">
+              Lo mínimo para que tu equipo empiece a usar Crono US.
+            </p>
+            <ol className="setup-steps">
+              {setup.map((step) => (
+                <li key={step.label} data-done={step.done}>
+                  {step.done ? (
+                    <span>
+                      <span className="visually-hidden">Hecho: </span>
+                      {step.label}
+                    </span>
+                  ) : (
+                    <Link href={step.href}>{step.label}</Link>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+        <section className="panel" aria-labelledby="assignments-title">
+          <h2 id="assignments-title">Tus asignaciones</h2>
+          {!assignmentsFailed && assignments.length > 0 && (
             <p>
-              Rol: <strong>{SPECIAL_LABEL[firstEntry.special]}</strong>
+              <a href={appPath("/api/calendario/mis-asignaciones")} download>
+                Agregar mis asignaciones a mi calendario
+              </a>
             </p>
           )}
-          {firstEntry.areas.length > 0 ? (
-            <ul className="welcome-areas">
-              {firstEntry.areas.map((a) => (
-                <li key={a.team} className="pill">
-                  {a.team} · {LEVEL_LABEL[a.level]}
+          {assignmentsFailed ? (
+            <p className="muted" role="status">
+              No pudimos cargar tus asignaciones. Probá de nuevo en un rato.
+            </p>
+          ) : assignments.length ? (
+            <ul className="member-list">
+              {assignments.map((meeting) => (
+                <li key={meeting.id} className="home-assignment">
+                  <div>
+                    <strong>{meeting.title}</strong>
+                    <p className="muted">
+                      <time dateTime={meeting.startsAt}>
+                        {dateLabel(meeting.date)} ·{" "}
+                        {timeLabel(meeting.startsAt, zone)}
+                      </time>
+                    </p>
+                  </div>
+                  <Button asChild variant="outline">
+                    <Link
+                      href={`/confirmaciones?meeting=${meeting.id}`}
+                      aria-label={`Responder asignaciones de ${meeting.title}`}
+                    >
+                      Responder
+                    </Link>
+                  </Button>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="muted">Todavía no tenés un área asignada.</p>
+            <p className="muted">
+              No tenés asignaciones para responder en los próximos encuentros.
+            </p>
           )}
-          {firstEntry.next ? (
-            <>
-              <p>
-                Tu próxima asignación:{" "}
-                <Link href={`/cronograma/${firstEntry.next.meetingId}/ver`}>
-                  {firstEntry.next.title}
-                </Link>{" "}
-                · {firstEntry.next.date}
-                {firstEntry.next.detail ? ` · ${firstEntry.next.detail}` : ""}
-              </p>
-              <p>
-                <Link
-                  href={`/cronograma/${firstEntry.next.meetingId}/participantes`}
-                >
-                  Confirmar participación
-                </Link>
-              </p>
-            </>
-          ) : (
-            <p className="muted">Todavía no tenés asignaciones próximas.</p>
-          )}
-          <form action={acknowledgeWelcome}>
-            <SubmitButton>Entendido</SubmitButton>
-          </form>
         </section>
-      )}
-      {count > 0 && (
-        <p className="notice" role="status">
-          <Link href="/feedback">
-            Tenés {count} solicitud{count === 1 ? "" : "es"} de feedback
-            pendiente{count === 1 ? "" : "s"}. Responder feedback
-          </Link>
-        </p>
-      )}
-      {setup.length > 0 && (
-        <section className="panel" aria-labelledby="setup-title">
-          <h2 id="setup-title">Primeros pasos</h2>
-          <p className="muted">
-            Lo mínimo para que tu equipo empiece a usar Crono US.
-          </p>
-          <ol className="setup-steps">
-            {setup.map((step) => (
-              <li key={step.label} data-done={step.done}>
-                {step.done ? (
-                  <span>
-                    <span className="visually-hidden">Hecho: </span>
-                    {step.label}
-                  </span>
-                ) : (
-                  <Link href={step.href}>{step.label}</Link>
-                )}
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
-      <section className="panel" aria-labelledby="assignments-title">
-        <h2 id="assignments-title">Tus asignaciones</h2>
-        {!assignmentsFailed && assignments.length > 0 && (
-          <p>
-            <a href={appPath("/api/calendario/mis-asignaciones")} download>
-              Agregar mis asignaciones a mi calendario
-            </a>
-          </p>
-        )}
-        {assignmentsFailed ? (
-          <p className="muted" role="status">
-            No pudimos cargar tus asignaciones. Probá de nuevo en un rato.
-          </p>
-        ) : assignments.length ? (
-          <ul className="member-list">
-            {assignments.map((meeting) => (
-              <li key={meeting.id} className="home-assignment">
-                <div>
-                  <strong>{meeting.title}</strong>
+        <section className="panel" aria-labelledby="upcoming-title">
+          <h2 id="upcoming-title">Próximos encuentros</h2>
+          {upcomingFailed ? (
+            <p className="muted" role="status">
+              No pudimos cargar los próximos encuentros. Probá de nuevo en un
+              rato.
+            </p>
+          ) : upcoming.data?.length ? (
+            <ul className="member-list">
+              {upcoming.data.map((meeting) => (
+                <li key={meeting.id}>
+                  <Link href={`/cronograma/${meeting.id}/ver`}>
+                    {meeting.title}
+                  </Link>
                   <p className="muted">
-                    <time dateTime={meeting.startsAt}>
-                      {dateLabel(meeting.date)} ·{" "}
-                      {timeLabel(meeting.startsAt, zone)}
-                    </time>
+                    <time dateTime={meeting.date}>
+                      {dateLabel(meeting.date)}
+                    </time>{" "}
+                    · {meeting.status === "draft" ? "Borrador" : "Publicado"}
                   </p>
-                </div>
-                <Button asChild variant="outline">
-                  <Link
-                    href={`/confirmaciones?meeting=${meeting.id}`}
-                    aria-label={`Responder asignaciones de ${meeting.title}`}
-                  >
-                    Responder
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">
+              No hay próximos encuentros disponibles con tus permisos.
+            </p>
+          )}
+        </section>
+        <section className="panel" aria-labelledby="next-step-title">
+          <h2 id="next-step-title">Tu próximo paso</h2>
+          {permissionsFailed ? (
+            <p className="muted" role="status">
+              No pudimos verificar tus permisos. Probá de nuevo en un rato.
+            </p>
+          ) : (
+            <>
+              <p className="muted">
+                {canEdit
+                  ? "Prepará el próximo encuentro y publicá el cronograma cuando esté listo."
+                  : "Consultá el cronograma y las asignaciones que tenés habilitadas."}
+              </p>
+              <p>
+                <Button asChild>
+                  <Link href={canEdit ? "/cronograma/nueva" : "/cronograma"}>
+                    {canEdit ? "Preparar una reunión" : "Ver cronograma"}
                   </Link>
                 </Button>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="muted">
-            No tenés asignaciones para responder en los próximos encuentros.
+              </p>
+            </>
+          )}
+          <div className="auth-links">
+            {canEdit && <Link href="/cronograma">Ver cronograma</Link>}
+            <Link href="/personas">Personas y equipos</Link>
+            <Link href="/confirmaciones">Confirmaciones</Link>
+            <Link href="/feedback">Mi feedback</Link>
+            {canAdmin && (
+              <Link href="/administracion">Administrar accesos</Link>
+            )}
+          </div>
+        </section>
+        <section className="panel" aria-labelledby="account-title">
+          <h2 id="account-title">Tu cuenta</h2>
+          <p className="muted">{access.user.email}</p>
+          <p>
+            <Link href="/disponibilidad">Mi disponibilidad</Link>
           </p>
-        )}
-      </section>
-      <section className="panel" aria-labelledby="upcoming-title">
-        <h2 id="upcoming-title">Próximos encuentros</h2>
-        {upcomingFailed ? (
-          <p className="muted" role="status">
-            No pudimos cargar los próximos encuentros. Probá de nuevo en un
-            rato.
-          </p>
-        ) : upcoming.data?.length ? (
-          <ul className="member-list">
-            {upcoming.data.map((meeting) => (
-              <li key={meeting.id}>
-                <Link href={`/cronograma/${meeting.id}/ver`}>
-                  {meeting.title}
-                </Link>
-                <p className="muted">
-                  <time dateTime={meeting.date}>{dateLabel(meeting.date)}</time>{" "}
-                  · {meeting.status === "draft" ? "Borrador" : "Publicado"}
-                </p>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="muted">
-            No hay próximos encuentros disponibles con tus permisos.
-          </p>
-        )}
-      </section>
-      <section className="panel" aria-labelledby="next-step-title">
-        <h2 id="next-step-title">Tu próximo paso</h2>
-        {permissionsFailed ? (
-          <p className="muted" role="status">
-            No pudimos verificar tus permisos. Probá de nuevo en un rato.
-          </p>
-        ) : (
-          <>
-            <p className="muted">
-              {canEdit
-                ? "Prepará el próximo encuentro y publicá el cronograma cuando esté listo."
-                : "Consultá el cronograma y las asignaciones que tenés habilitadas."}
-            </p>
-            <p>
-              <Button asChild>
-                <Link href={canEdit ? "/cronograma/nueva" : "/cronograma"}>
-                  {canEdit ? "Preparar una reunión" : "Ver cronograma"}
-                </Link>
-              </Button>
-            </p>
-          </>
-        )}
-        <div className="auth-links">
-          {canEdit && <Link href="/cronograma">Ver cronograma</Link>}
-          <Link href="/personas">Personas y equipos</Link>
-          <Link href="/confirmaciones">Confirmaciones</Link>
-          <Link href="/feedback">Mi feedback</Link>
-          {canAdmin && <Link href="/administracion">Administrar accesos</Link>}
-        </div>
-      </section>
-      <section className="panel" aria-labelledby="account-title">
-        <h2 id="account-title">Tu cuenta</h2>
-        <p className="muted">{access.user.email}</p>
-        <p>
-          <Link href="/disponibilidad">Mi disponibilidad</Link>
-        </p>
-        <form action={signOut}>
-          <SubmitButton variant="outline">Cerrar sesión</SubmitButton>
-        </form>
-      </section>
+          <form action={signOut}>
+            <SubmitButton variant="outline">Cerrar sesión</SubmitButton>
+          </form>
+        </section>
+      </div>
     </>
   );
 }

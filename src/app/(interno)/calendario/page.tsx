@@ -133,7 +133,9 @@ export default async function Calendar({
         </div>
       </div>
       <p>
-        <Link href={`/cobertura?month=${month}`}>Ver matriz de cobertura</Link>
+        <Link className="text-link" href={`/cobertura?month=${month}`}>
+          Ver matriz de cobertura
+        </Link>
       </p>
       <section className="panel calendar-panel" aria-label="Calendario mensual">
         <div className="section-title">
