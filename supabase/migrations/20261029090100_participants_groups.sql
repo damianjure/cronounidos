@@ -146,11 +146,11 @@ begin
 end $$;
 
 -- One required row per participant or group, with no names: same audience as
--- the existing coverage_matrix. A group is a single row however many people.
+-- the coverage matrix (Producción and Admin, U13). A group is a single row however many people.
 create function public.participant_coverage(p_org uuid, p_from date, p_to date) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 begin
-  if not (private.can(p_org, 'plan') or private.can(p_org, 'read_agenda')) then raise exception 'Forbidden'; end if;
+  if not (private.is_production(p_org) or private.can(p_org, 'plan')) then raise exception 'Forbidden'; end if;
   if p_from is null or p_to is null or p_to <= p_from or p_to - p_from > 42 then raise exception 'Invalid calendar range'; end if;
   return coalesce((select jsonb_agg(jsonb_build_object('meetingId', m.id, 'participantId', x.id,
       'label', case when x.group_id is null then x.function else g.name end, 'status', x.status) order by m.id, x.created_at, x.id)

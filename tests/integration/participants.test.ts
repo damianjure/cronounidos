@@ -162,9 +162,10 @@ it("counts in coverage as one row per participant or group, with no names", asyn
   const coro = await group(production, "Coro 2", pReferent);
   await add(production, m.meetingId, blockKey(1), pSelf, null, "Oración");
   await add(production, m.meetingId, blockKey(2), null, coro, "");
-  const rows = (await coverage(reader)).filter((r) => r.meetingId === m.meetingId);
+  const rows = (await coverage(production)).filter((r) => r.meetingId === m.meetingId);
   expect(rows).toHaveLength(2);
   expect(JSON.stringify(rows)).not.toMatch(/Ana|Propia|Rita/);
+  await expect(coverage(reader)).rejects.toThrow(/Forbidden/);
   await expect(coverage(null)).rejects.toThrow();
 });
 it("names are readable only by Producción, read_people or the person themself", async () => {
