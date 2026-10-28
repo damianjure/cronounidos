@@ -77,3 +77,20 @@ describe("live sequencing", () => {
     expect(nextStep({ status: "ready" as never, activeBlockId: null, blocks: [a] as never[] })).toEqual({ kind: "none" });
   });
 });
+
+describe("duplicating a meeting", () => {
+  it("keeps the parts and drops people and notes when they are not copied", async () => {
+    const { copyForPreview } = await import("@/lib/editor/model");
+    const b = predefinedBlock("baptism", 900);
+    b.parts[0] = { ...b.parts[0], personId: crypto.randomUUID(), note: "privada", areaNotes: { [crypto.randomUUID()]: "x" } };
+    const source = snapshotSchema.parse({
+      meetingId: crypto.randomUUID(), version: 1, revisionId: null, publishedRevisionId: null,
+      metadata: { title: "T", date: "2029-01-01", startLocalTime: "10:00", timezone: "UTC", meetingTypeId: null, seriesId: null },
+      blocks: [b],
+    });
+    const copy = copyForPreview(source, { structure: true, responsibles: false, songs: false, announcements: false, notes: false, resources: false });
+    expect(copy.blocks[0].parts.map((p) => p.title)).toEqual(["Presentación de bautizados", "Bautismo"]);
+    expect(copy.blocks[0].parts[0]).toMatchObject({ personId: null, note: "", areaNotes: {} });
+    expect(copy.blocks[0].parts[0].clientKey).not.toBe(b.parts[0].clientKey);
+  });
+});

@@ -462,6 +462,14 @@ export function copyForPreview(
           responsibles: options.responsibles
             ? b.responsibles.map((a) => ({ ...a, assignmentId: null }))
             : [],
+          // Parts keep the structure; people and notes follow the copy options.
+          parts: b.parts.map((p) => ({
+            ...p,
+            clientKey: crypto.randomUUID(),
+            personId: options.responsibles ? p.personId : null,
+            note: options.notes ? p.note : "",
+            areaNotes: options.notes ? { ...p.areaNotes } : {},
+          })),
           subactivities: b.subactivities.map((s) => ({
             ...s,
             clientKey: crypto.randomUUID(),
