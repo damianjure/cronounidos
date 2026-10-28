@@ -21,9 +21,9 @@ Branch: `claude/u1-area-roles-779de7` · Delivery: single PR to `main` (no merge
 | ID | Specs | Route | Status | Commit |
 |---|---|---|---|---|
 | T1 | S1, S3, S5–S8, S10 (SQL + PGlite RED→GREEN) | inline | done | d7ba601 |
-| T2 | S2 (pure summary helper + validation, unit RED→GREEN) | inline | done | (see git log) |
-| T3 | S2, S9 (actions + pages) | inline | done | (see git log) |
-| T4 | S8 (docs: STATUS, DATABASE, DECISIONS) | inline | done | (see git log) |
+| T2 | S2 (pure summary helper + validation, unit RED→GREEN) | inline | done | 5b5515c |
+| T3 | S2, S9 (actions + pages) | inline | done | 5b5515c |
+| T4 | S8 (docs: STATUS, DATABASE, DECISIONS) | inline | done | ee3ab72 |
 
 Route evidence: one dependent chain (SQL → helper → UI → docs), no parallel units, no writer delegation. T1 is high risk (items 1–2: permissions/RLS): own commit; independent verification via the full RLS suite plus adversarial tests inside T1.
 
@@ -33,3 +33,4 @@ Route evidence: one dependent chain (SQL → helper → UI → docs), no paralle
 - L2 — Design: new tables `area_roles(org,user,team,level)` and `special_roles(org,user,role)` written only through SECURITY DEFINER RPC `save_member_access`; derived rows in `permission_grants` tagged by new nullable column `source='area_role'` so syncing never removes manual/legacy grants. `private.can` untouched.
 - L3 — Colabora and Solo ve add no grants (only the base `read_agenda`), per S5/A27 and «No hereda facultades». Responsable gets the existing `leader` preset (team scoped). Consulta adds nothing beyond `read_agenda` (programa); a later unit may add «material propio».
 - L4 — T1 RED observed (13/16 failing: relation missing) → GREEN 16/16; full `test:rls` 24 files/242 tests green. T2/T3 tests (helper, action) were written together with the code, so no separate RED was observed for them. Not run: migration against real Supabase, pages in a browser.
+- L5 — Native review (risk, resilience, reliability) of d7ba601..ee3ab72: approved, 2 non-blocking warnings (concurrent saves, validation redirect). Fixed in 08ceb00 (row lock `for update`, redirect to the ficha); that fix was reviewed (risk, resilience): approved, no findings. Pending outside this branch: apply the migration to Supabase (owner decision), browser check of the two screens, U3 (Responsable team management).
