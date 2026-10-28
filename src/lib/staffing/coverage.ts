@@ -34,3 +34,57 @@ export function matrixSummary(rows: MatrixRow[]) {
       : `${confirmed}/${required.length} confirmados${criticalMissing ? " · Falta crítico" : ""}`;
   return { label, color };
 }
+
+// U5: participants and groups count as ONE required row each (a group is a
+// single position however many people it has); never critical, and no names.
+export const participantCoverageRows = z.array(
+  z.object({
+    meetingId: z.uuid(),
+    participantId: z.uuid(),
+    label: z.string(),
+    status: z.enum(["pending", "confirmed", "unavailable"]),
+  }),
+);
+export type ParticipantCoverageRow = z.infer<typeof participantCoverageRows>[number];
+
+function unique(rows: ParticipantCoverageRow[]) {
+  const seen = new Set<string>();
+  return rows.filter((r) => !seen.has(r.participantId) && !!seen.add(r.participantId));
+}
+
+export function participantMatrixRows(rows: ParticipantCoverageRow[]): MatrixRow[] {
+  return unique(rows).map((r) => ({
+      meetingId: r.meetingId,
+      teamId: "participants",
+      teamName: "Participantes",
+      roleId: `participant:${r.label}`,
+      roleName: r.label || "Participante",
+      priority: "required" as const,
+      status: r.status,
+  }));
+}
+
+// Calendar counts come from positions in SQL; participants are added per meeting.
+export function withParticipants<
+  T extends {
+    id: string;
+    total: number;
+    confirmed: number;
+    pending: number;
+    unavailable: number;
+  },
+>(meetings: T[], rows: ParticipantCoverageRow[]): T[] {
+  const mine = new Map<string, ParticipantCoverageRow[]>();
+  for (const r of unique(rows))
+    mine.set(r.meetingId, [...(mine.get(r.meetingId) ?? []), r]);
+  return meetings.map((m) => {
+    const list = mine.get(m.id) ?? [];
+    return {
+      ...m,
+      total: m.total + list.length,
+      confirmed: m.confirmed + list.filter((r) => r.status === "confirmed").length,
+      pending: m.pending + list.filter((r) => r.status === "pending").length,
+      unavailable: m.unavailable + list.filter((r) => r.status === "unavailable").length,
+    };
+  });
+}

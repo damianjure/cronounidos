@@ -2,7 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
 import { calendarSnapshot, monthRange } from "@/lib/calendar/model";
-import { matrixRows } from "@/lib/staffing/coverage";
+import {
+  matrixRows,
+  participantCoverageRows,
+  participantMatrixRows,
+} from "@/lib/staffing/coverage";
 import { CoverageMatrix } from "@/components/coverage-matrix";
 export default async function Coverage({
   searchParams,
@@ -26,21 +30,28 @@ export default async function Coverage({
   const access = await requireAccess();
   if (access.state !== "approved") return null;
   const args = { p_org: access.orgId, p_from: range.from, p_to: range.to };
-  const [calendar, matrix] = await Promise.all([
+  const [calendar, matrix, participants] = await Promise.all([
     access.client.rpc("calendar_overview", args),
     access.client.rpc("coverage_matrix", args),
+    access.client.rpc("participant_coverage", args),
   ]);
   if (calendar.error || matrix.error) {
     if ((calendar.error ?? matrix.error)?.message.includes("Forbidden"))
       return (
         <p className="notice">
-          Necesitás permiso global de agenda o planificación.
+          Esta matriz es para Producción y Admin.
         </p>
       );
     throw new Error("No se pudo consultar la cobertura.");
   }
   const meetings = calendarSnapshot.parse(calendar.data).meetings;
-  const rows = matrixRows.parse(matrix.data);
+  // Participants and groups join as one «Participantes» row each; a failure
+  // there leaves the positions matrix intact.
+  const extra = participantCoverageRows.safeParse(participants.data);
+  const rows = [
+    ...matrixRows.parse(matrix.data),
+    ...(extra.success ? participantMatrixRows(extra.data) : []),
+  ];
   return (
     <>
       <div className="page-heading">

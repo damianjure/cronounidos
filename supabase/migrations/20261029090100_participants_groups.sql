@@ -71,6 +71,15 @@ begin
   return gid;
 end $$;
 
+create function public.list_meeting_groups(p_org uuid) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not private.is_production(p_org) then raise exception 'Forbidden'; end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('id', g.id, 'name', g.name,
+      'referentName', (select concat(p.first_name, ' ', p.last_name) from public.people p where p.id = g.referent_person_id)) order by g.name)
+    from public.meeting_groups g where g.org_id = p_org), '[]'::jsonb);
+end $$;
+
 create function public.add_block_participant(p_meeting uuid, p_block_key uuid, p_person uuid, p_group uuid, p_function text) returns uuid
 language plpgsql security definer set search_path = '' as $$
 declare m public.meetings; pid uuid;
@@ -164,9 +173,9 @@ begin
       and exists(select 1 from public.meeting_blocks b where b.client_key = x.block_key and b.revision_id = rev.id)), '[]'::jsonb);
 end $$;
 
-revoke all on function public.create_meeting_group(uuid, text, uuid), public.add_block_participant(uuid, uuid, uuid, uuid, text),
+revoke all on function public.list_meeting_groups(uuid), public.create_meeting_group(uuid, text, uuid), public.add_block_participant(uuid, uuid, uuid, uuid, text),
   public.remove_block_participant(uuid), public.confirm_participant(uuid, public.confirmation_status, text),
   public.list_meeting_participants(uuid), public.participant_coverage(uuid, date, date) from public, anon;
-grant execute on function public.create_meeting_group(uuid, text, uuid), public.add_block_participant(uuid, uuid, uuid, uuid, text),
+grant execute on function public.list_meeting_groups(uuid), public.create_meeting_group(uuid, text, uuid), public.add_block_participant(uuid, uuid, uuid, uuid, text),
   public.remove_block_participant(uuid), public.confirm_participant(uuid, public.confirmation_status, text),
   public.list_meeting_participants(uuid), public.participant_coverage(uuid, date, date) to authenticated;
