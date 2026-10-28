@@ -2,7 +2,6 @@ import { beforeAll, afterAll, it, expect } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
 import { emptyBlock, snapshotSchema } from "@/lib/editor/model";
-import { liveSnapshot, type LiveSnapshot } from "@/lib/live/model";
 let db: PGlite;
 const id = (n: number) =>
   `90000000-0000-4000-8000-${String(n).padStart(12, "0")}`;

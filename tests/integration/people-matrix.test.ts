@@ -2,7 +2,6 @@ import { beforeAll, afterAll, it, expect } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
 import { emptyBlock, snapshotSchema } from "@/lib/editor/model";
-import { liveSnapshot, type LiveSnapshot } from "@/lib/live/model";
 let db: PGlite;
 const id = (n: number) =>
   `90000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -97,7 +96,7 @@ const team = "10000000-0000-4000-8000-000000000201";
 // Meeting with three positions: one confirmed (Ana), one pending (Rita), one empty.
 async function staffed() {
   const m = await meeting();
-  const pos = [person(50), person(51), person(52)].map((_, i) => crypto.randomUUID());
+  const pos = [0, 1, 2].map(() => crypto.randomUUID());
   await db.exec(`insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority) values
   ('${pos[0]}','${org}','${m.meetingId}','${team}','${person(50)}','critical'),
   ('${pos[1]}','${org}','${m.meetingId}','${team}','${person(51)}','required'),
