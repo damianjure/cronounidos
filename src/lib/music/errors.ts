@@ -1,0 +1,26 @@
+// Maps the exception text of the repertoire / material / request functions to
+// a short code the pages turn into a Spanish message.
+export function rpcErrorCode(message: string | undefined): string {
+  const m = message ?? "";
+  if (m.includes("Live started")) return "vivo";
+  if (m.includes("Already answered")) return "respondido";
+  if (m.includes("Forbidden") || m.includes("permission denied"))
+    return "permiso";
+  if (m.includes("Closed meeting")) return "cerrada";
+  if (m.includes("Invalid playlist")) return "playlist";
+  if (m.includes("Invalid link")) return "enlace";
+  if (m.includes("Empty repertoire")) return "vacio";
+  if (m.includes("No material")) return "sin-material";
+  return "datos";
+}
+export const errorText: Record<string, string> = {
+  vivo: "El vivo ya empezó: esto quedó bloqueado.",
+  respondido: "Ese pedido ya tiene una respuesta.",
+  permiso: "No tenés permiso para hacer esto.",
+  cerrada: "La reunión ya está cerrada o cancelada.",
+  playlist: "Pegá una playlist de Spotify o YouTube.",
+  enlace: "Usá un enlace https válido, sin usuario ni contraseña.",
+  vacio: "Agregá al menos una canción antes de compartir.",
+  "sin-material": "Todavía no hay material en ese bloque.",
+  datos: "Revisá los datos e intentá de nuevo.",
+};

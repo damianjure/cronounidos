@@ -3,10 +3,25 @@ import { dateLabel } from "@/lib/date-label";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { SongLinks } from "@/components/song-links";
+import { SubmitButton } from "@/components/submit-button";
+import { errorText } from "@/lib/music/errors";
+import { addLibrarySong } from "./actions";
+
+const tagText: Record<string, string> = {
+  choir: "Coro",
+  music: "Música",
+  both: "Coro y Música",
+};
 export default async function Songs({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; page?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    page?: string;
+    nuevo?: string;
+    ok?: string;
+    error?: string;
+  }>;
 }) {
   const a = await requireAccess();
   if (a.state !== "approved") return null;
@@ -16,10 +31,89 @@ export default async function Songs({
   );
   if (permissionError)
     throw new Error("No se pudieron verificar los permisos de la biblioteca.");
+  const { data: canWrite } = await a.client.rpc("can_write_music", {
+    p_org: a.orgId,
+  });
+  const query = await searchParams;
+  const nuevo = (query.nuevo ?? "").slice(0, 200);
+  const suggestions =
+    canWrite && nuevo.trim().length >= 2
+      ? (((
+          await a.client.rpc("suggest_library_songs", {
+            p_org: a.orgId,
+            p_query: nuevo,
+          })
+        ).data ?? []) as {
+          id: string;
+          title: string;
+          artist: string | null;
+          area_tag: string;
+        }[])
+      : [];
+  const addPanel = canWrite ? (
+    <section className="panel" aria-labelledby="add-library-song">
+      <h2 id="add-library-song">Agregar a la biblioteca</h2>
+      <form className="editor-toolbar" action={appPath("/canciones")}>
+        <label className="field">
+          Escribí el título para ver si ya está
+          <input
+            type="search"
+            name="nuevo"
+            defaultValue={nuevo}
+            maxLength={200}
+          />
+        </label>
+        <button className="button button-outline">Ver coincidencias</button>
+      </form>
+      {suggestions.map((s) => (
+        <p key={s.id}>
+          Ya existe: {s.title}{" "}
+          <span className="muted">
+            · {s.artist ?? "Sin artista"} · {tagText[s.area_tag]}
+          </span>
+        </p>
+      ))}
+      <form action={addLibrarySong} className="stack">
+        <label className="field">
+          Título
+          <input name="title" required maxLength={200} defaultValue={nuevo} />
+        </label>
+        <label className="field">
+          Artista (opcional)
+          <input name="artist" maxLength={200} />
+        </label>
+        <label className="field">
+          Etiqueta
+          <select name="tag" defaultValue="music">
+            <option value="music">Música</option>
+            <option value="choir">Coro</option>
+            <option value="both">Coro y Música</option>
+          </select>
+        </label>
+        <SubmitButton>Agregar</SubmitButton>
+      </form>
+    </section>
+  ) : null;
+  const flash = (
+    <>
+      {query.ok && (
+        <p className="notice" role="status">
+          Canción agregada a la biblioteca.
+        </p>
+      )}
+      {query.error && (
+        <p className="notice" role="alert">
+          {errorText[query.error] ?? errorText.datos}
+        </p>
+      )}
+    </>
+  );
   if (!canRead)
     return (
       <>
         <h1>Biblioteca de canciones</h1>
+        {flash}
+        {addPanel}
         <p className="notice">
           Necesitás permiso de lectura de contenidos de la organización. Las
           canciones de tus actividades se consultan desde su cronograma según
@@ -27,7 +121,6 @@ export default async function Songs({
         </p>
       </>
     );
-  const query = await searchParams;
   const q = (query.q ?? "").slice(0, 200);
   const page = Math.max(
     1,
@@ -54,13 +147,25 @@ export default async function Songs({
   }[];
   const filtered = rows.slice(0, 50);
   const ids = filtered.map((s) => s.id);
-  const [details, played] = await Promise.all([
+  const [details, played, meta] = await Promise.all([
     ids.length
       ? a.client.from("songs").select("id,bpm,lyrics_url").in("id", ids)
       : Promise.resolve({ data: [], error: null }),
     a.client.rpc("song_last_played", { p_org: a.orgId }),
+    ids.length
+      ? a.client.rpc("library_song_meta", { p_org: a.orgId, p_ids: ids })
+      : Promise.resolve({ data: [], error: null }),
   ]);
-  if (details.error || played.error)
+  const metaById = new Map(
+    (
+      (meta.data ?? []) as {
+        id: string;
+        area_tag: string;
+        added_by_name: string | null;
+      }[]
+    ).map((row) => [row.id, row]),
+  );
+  if (details.error || played.error || meta.error)
     throw new Error("No se pudo cargar la biblioteca de canciones.");
   const extra = new Map(
     (
@@ -97,6 +202,8 @@ export default async function Songs({
           </Link>
         )}
       </div>
+      {flash}
+      {addPanel}
       <form className="editor-toolbar" action={appPath("/canciones")}>
         <label className="field">
           Buscar canción o artista
@@ -115,6 +222,12 @@ export default async function Songs({
             <p className="muted">
               {s.artist ?? "Sin artista indicado"} ·{" "}
               {s.active ? "Activa" : "Inactiva"}
+              {metaById.get(s.id)
+                ? ` · ${tagText[metaById.get(s.id)!.area_tag]}`
+                : ""}
+              {metaById.get(s.id)?.added_by_name
+                ? ` · la cargó ${metaById.get(s.id)!.added_by_name}`
+                : ""}
               {extra.get(s.id)?.bpm ? ` · ${extra.get(s.id)!.bpm} BPM` : ""}
             </p>
             <p className="muted">
