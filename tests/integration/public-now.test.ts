@@ -29,32 +29,6 @@ async function rpc(user: string | null, name: string, args: unknown[]) {
   }
 }
 
-const blockKey = (n: number) =>
-  `b0000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
-async function meeting() {
-  const meta = {
-    title: "Reunión con participantes",
-    date: "2029-10-01",
-    startLocalTime: "10:00",
-    timezone: "America/Argentina/Buenos_Aires",
-    meetingTypeId: null,
-    seriesId: null,
-  };
-  const s = snapshotSchema.parse(
-    await rpc(admin, "create_editor_meeting", [org, meta, null]),
-  );
-  return snapshotSchema.parse(
-    await rpc(admin, "publish_editor_snapshot", [
-      s.meetingId,
-      s.version,
-      meta,
-      [
-        { ...emptyBlock("Bienvenida"), clientKey: blockKey(1), durationSeconds: 300 },
-        { ...emptyBlock("Alabanza"), clientKey: blockKey(2), durationSeconds: 600 },
-      ],
-    ]),
-  );
-}
 const person = (n: number) =>
   `c0000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const [production, referent, self, stranger] = [id(11), id(12), id(13), id(14)];
@@ -150,8 +124,8 @@ it("keeps the last public block while an internal one runs", async () => {
 });
 it("shows nothing once the meeting is closed and nothing for drafts", async () => {
   const m = await live();
-  let s = await transition(await snapshot(operator, m.meetingId), "start");
-  s = await transition(s, "close");
+  const started = await transition(await snapshot(operator, m.meetingId), "start");
+  await transition(started, "close");
   expect(await nowRows(m.meetingId)).toEqual([]);
   const draft = await live(false);
   expect(await nowRows(draft.meetingId)).toEqual([]);
