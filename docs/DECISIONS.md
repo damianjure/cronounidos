@@ -320,3 +320,15 @@ El propietario eligió marcar los dos casos: asterisco rojo (`var(--danger)`) en
 - **Broadcast del vivo:** sigue siendo solo un aviso de «hay algo nuevo»; cada cliente pide el snapshot. Se revisa con las mediciones del piloto físico (objetivo p95 ≤ 1 s).
 - **Correo:** queda apagado. El resumen diario no se hace por ahora.
 - **Escenario:** la información sale de las notas de cada bloque del programa, sin módulo propio.
+
+## Slice vertical Multimedia (U2 + U3 + U4 + preparación de área) — 28/10/2026
+
+- **Un área es un `team`.** El slice se escribió para Multimedia pero es genérico por `team_id`: sumar Música, Sonido o Stream no requiere cambios de esquema.
+- **Menú por rol (U2):** `src/lib/nav.ts` decide qué mostrar; no concede nada (cada RPC y página decide). La barra inferior queda en tres pestañas más «Más»; el lateral de escritorio lista todo lo autorizado, sin «Más» (A01, A60). Mientras no se conocen los roles (visita, sin conexión) se muestra el menú anterior. Producción ve Personas con la marca de solo lectura.
+- **Tareas y estado (A19–A27, A35–A36):** todo se escribe por funciones SECURITY DEFINER. Cerrar una tarea: su responsable de cierre, el Responsable del área o Admin; Producción solo cuando la responsable no tiene cuenta («Listo · Producción»). Producción nunca cambia el estado del área.
+- **A27 aplicado a este slice:** pertenecer al área no abre ninguna reunión; una tarea asignada abre las tareas, los bloques y las indicaciones del área **en esa reunión**. Consecuencia: un Colabora sin tarea en una reunión no ve nada de ella.
+- **Indicaciones (U4):** se mantiene `live_note` como indicación general (la consola del vivo sigue leyéndola) y se refleja en `block_indications` con autor; las de área viven solo en esa tabla. Así no se migra ni se pierde ningún dato y el editor no cambia. La indicación general la edita Producción/Admin desde el editor existente.
+- **Qué reinicia el área (decisión abierta, A11/A36–A39):** en este slice solo la edición de una tarea hecha (A22) y el trabajo nuevo en un área No interviene. **No se implementó** el reinicio por cambios de canción, letra o material visual; requiere el diseño técnico de comparación de versiones y queda para la siguiente unidad.
+- **Equipo del área (U3):** el Responsable gestiona Colabora/Solo ve de cuentas aprobadas de su organización; no puede nombrar ni quitar responsables, ni a sí mismo, ni tocar roles especiales ni otras áreas. Colabora/Solo ve no derivan permisos (U1), así que no cambia `permission_grants`.
+- **Limitaciones conocidas:** las reuniones creadas como serie no copian tareas de plantilla; no hay pantalla para escribir tareas ni indicaciones de área en las plantillas (`template_area_tasks` y `areaIndications` existen pero se cargan por datos); el aviso de tarea no se muestra por correo (A24: solo campana).
+- Las migraciones se escribieron y probaron solo en PGlite; no se aplicaron al Supabase compartido con Production.

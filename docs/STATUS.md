@@ -19,6 +19,15 @@ Construido: 6 migraciones, aplicadas en el release de arriba (`20261029090000` �
 - **Límites conocidos:** «+3 min» (A29) y la ficha inferior de bloques publicados no se implementaron (decisiones pendientes). `take_live_control` sigue como antes (cualquier `operate_live`); la regla A25 vale para la cesión nominada.
 - **Supuestos confirmados por el propietario (28/10/2026):** (1) «Libre» = disponible y en un equipo con algún puesto vacío; «No asignado» = disponible sin puesto vacío en su equipo. (2) Los participantes cuentan como un puesto `required` (nunca crítico) con la etiqueta «Participantes». (3) «Producción asignada» = cuenta con rol especial Producción o Admin.
 
+## Slice vertical Multimedia — 28/10/2026 (rama `claude/area-slice-multimedia-ba6759`, PR apilado sobre #21, sin fusionar)
+
+Construido sobre U1: **U2** menú por rol (`src/lib/nav.ts`, lateral de escritorio con todo lo autorizado, «Más» solo en móvil), **U4** indicaciones por área y por bloque con autor (la general sigue en `live_note` y se refleja con autor; «Copiarlas / Empezar vacías» al crear desde plantilla), **preparación del área** (tareas Necesaria/Opcional con varias asignadas y una responsable de cierre, estado Pendiente/Lista/No interviene aparte de la cobertura, avisos en campana, «Listo · Producción»), **U3** «Equipo del área» y las pantallas `/mi-area`, `/mi-area/equipo` y la tarjeta «Preparación por área» de Producción/Admin en Inicio. Feature: [odd/tasks/area-slice-multimedia.md](../odd/tasks/area-slice-multimedia.md); reglas y tabla de permisos en [DATABASE.md](DATABASE.md) y [DECISIONS.md](DECISIONS.md).
+
+- Migraciones (**no aplicadas al Supabase remoto**): `20261028100000_area_task_notice_kinds`, `20261028100100_area_preparation`, `20261028100200_block_indications`, `20261028100300_area_team_members`, `20261028100400_area_blocks`.
+- Verificado: `npm test` 103 archivos/816 pruebas, `npm run test:rls` 27 archivos/292 pruebas (aislamiento entre organizaciones, `anon` sin acceso, Colabora sin gestión, Producción sin cambio de estado, contrato SECURITY DEFINER), typecheck, lint (0 errores) y build.
+- **No verificado:** las pantallas en un navegador real y los E2E de Playwright (no hay navegadores instalados en este entorno); las migraciones contra el Supabase real; el recorrido con cuentas reales.
+- Fuera de alcance, pendiente: reinicio del área por cambio de canción/letra/material (A11, A37–A39), tareas de plantilla en series, pantalla para escribir tareas/indicaciones en plantillas, repetir el modelo en Música, Sonido y Stream.
+
 ## U1 · Roles por área y ficha de Admin — 28/10/2026 (rama `claude/u1-area-roles-779de7`, fusionado en `main` por el PR #21)
 
 Construido: migración `20261028091000_area_roles.sql` (aplicada en el release U1 + Paso 6), RPC `save_member_access`, helper `src/lib/area-roles.ts` y pantallas `/administracion/personas` («Con pendientes») y `/administracion/personas/[userId]` («Aprobar ficha» con resumen Puede ver / publicar / conducir / hasta cuándo). Feature: [odd/tasks/u1-area-roles.md](../odd/tasks/u1-area-roles.md); mapeo en [DATABASE.md](DATABASE.md).
