@@ -156,13 +156,47 @@
       done(null);
     }
   }
-  var api = { expired: expired, render: render, load: load };
+  // Pilot diagnostics: remember that the copy was opened (and how old it was)
+  // so the app sends it when it is online again. Same key as
+  // src/lib/diagnostics-queue.ts. Never throws.
+  var QUEUE = "crono-diagnostics-queue";
+  function queueOpened(storage, syncedAt, now) {
+    try {
+      var list = [];
+      try {
+        list = JSON.parse(storage.getItem(QUEUE) || "[]");
+      } catch (e) {
+        list = [];
+      }
+      if (!Array.isArray(list)) list = [];
+      var age = Math.round(now - Date.parse(syncedAt));
+      if (!isFinite(age)) return;
+      list.push({ event: "offline_copy_opened", valueMs: Math.max(0, age) });
+      storage.setItem(QUEUE, JSON.stringify(list.slice(-20)));
+    } catch (e) {
+      /* diagnostics must never break the offline copy */
+    }
+  }
+  var api = {
+    expired: expired,
+    render: render,
+    load: load,
+    queueOpened: queueOpened,
+  };
   if (typeof self !== "undefined") self.CronoOfflineReader = api;
   if (typeof document !== "undefined" && typeof indexedDB !== "undefined") {
     var root = document.getElementById("offline-data");
     if (root)
       load(indexedDB, function (snapshot) {
-        var shown = render(document, root, snapshot, Date.now());
+        var now = Date.now();
+        var shown = render(document, root, snapshot, now);
+        if (shown) {
+          try {
+            queueOpened(window.localStorage, snapshot.syncedAt, now);
+          } catch (e) {
+            /* storage blocked */
+          }
+        }
         // Expired or unreadable: remove the database instead of keeping it around.
         if (!shown && snapshot) indexedDB.deleteDatabase(DB);
       });

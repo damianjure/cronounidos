@@ -1,6 +1,8 @@
 "use client";
 import { useEffect } from "react";
 import { appPath } from "@/lib/app-path";
+import { sendClientEvent } from "@/lib/client-beacon";
+import { flushQueuedDiagnostics } from "@/lib/diagnostics-queue";
 import { idbBackend } from "@/lib/offline/store";
 import { syncOffline } from "@/lib/offline/sync";
 // Keeps the read-only offline copy of "lo mío", the published program and the
@@ -23,11 +25,22 @@ export function OfflineSync({ userId }: { userId: string }) {
           }),
       });
     };
+    const flush = () => {
+      if (!navigator.onLine) return;
+      try {
+        flushQueuedDiagnostics(window.localStorage, sendClientEvent);
+      } catch {
+        /* storage blocked */
+      }
+    };
+    flush();
     run();
+    window.addEventListener("online", flush);
     window.addEventListener("online", run);
     document.addEventListener("visibilitychange", run);
     return () => {
       controller.abort();
+      window.removeEventListener("online", flush);
       window.removeEventListener("online", run);
       document.removeEventListener("visibilitychange", run);
     };

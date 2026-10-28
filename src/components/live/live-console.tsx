@@ -24,6 +24,7 @@ import {
   type LiveControl,
 } from "@/lib/live/model";
 import { sendClientEvent } from "@/lib/client-beacon";
+import { driftMs, updateLatencyMs } from "@/lib/live/diagnostics";
 import { LiveMessageComposer } from "./live-message-composer";
 import { useWakeLock } from "./use-wake-lock";
 import {
@@ -68,6 +69,11 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const supabase = useRef<ReturnType<typeof browserClient> | null>(null);
   const realtimeOk = useRef(false);
   const lastRead = useRef(0);
+  // Pilot diagnostics: when this screen lost the network or went to the
+  // background, so the next successful read can report how long it took.
+  const disconnectedAt = useRef<number | null>(null);
+  const resumedAt = useRef<number | null>(null);
+  const hiddenAt = useRef<number | null>(null);
   const apply = useCallback((result: LiveResult, started: number) => {
     if (!mounted.current) return;
     if (!result.ok) {
@@ -86,10 +92,24 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         Date.parse(next.serverNow) < Date.parse(latest.current.serverNow))
     )
       return;
+    const previous = latest.current;
     latest.current = next;
     setSnapshot(next);
     const local = performance.now();
     const server = Date.parse(next.serverNow) + (local - started) / 2;
+    const drift = driftMs(reference.current, local, server);
+    if (drift !== null)
+      sendClientEvent("clock_drift", {
+        area: "live",
+        meetingId: next.meetingId,
+        valueMs: drift,
+      });
+    const update = updateLatencyMs(previous, next, server);
+    if (update !== null)
+      sendClientEvent("live_update", {
+        meetingId: next.meetingId,
+        valueMs: update,
+      });
     reference.current = { local, server };
     setNow(server);
   }, []);
@@ -131,10 +151,27 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         if (mounted.current && parsedControl?.success)
           setControl(parsedControl.data);
       }
+      if (result.ok) {
+        if (disconnectedAt.current !== null) {
+          sendClientEvent("live_reconnect", {
+            meetingId: initial.meetingId,
+            valueMs: Math.round(performance.now() - disconnectedAt.current),
+          });
+          disconnectedAt.current = null;
+        }
+        if (resumedAt.current !== null) {
+          sendClientEvent("live_resume", {
+            meetingId: initial.meetingId,
+            valueMs: Math.round(performance.now() - resumedAt.current),
+          });
+          resumedAt.current = null;
+        }
+      }
       // A successful read may arrive after the browser emitted `offline`.
       // Keep the latest connectivity state instead of reviving stale controls.
       if (result.ok && mounted.current) setOnline(navigator.onLine);
     } catch {
+      disconnectedAt.current ??= performance.now();
       if (mounted.current) {
         setOnline(false);
         setMessage(
@@ -166,9 +203,21 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
     const reconnect = () => {
       setOnline(navigator.onLine);
       if (navigator.onLine) void refresh();
+      else disconnectedAt.current ??= performance.now();
     };
     const focus = () => {
-      if (document.visibilityState === "visible") void refresh();
+      if (document.visibilityState === "hidden") {
+        hiddenAt.current ??= performance.now();
+        return;
+      }
+      // Only a real background stay (phone locked, app switched) counts.
+      if (
+        hiddenAt.current !== null &&
+        performance.now() - hiddenAt.current >= 2000
+      )
+        resumedAt.current = performance.now();
+      hiddenAt.current = null;
+      void refresh();
     };
     window.addEventListener("online", reconnect);
     window.addEventListener("offline", reconnect);
@@ -300,9 +349,20 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
     try {
       const result = await operateLive(request.current);
       apply(result, started);
+      if (result.ok)
+        sendClientEvent("live_advance", {
+          area: command,
+          meetingId: snapshot.meetingId,
+          valueMs: Math.round(performance.now() - started),
+        });
       request.current = null;
       if (!result.ok) await refresh();
     } catch {
+      sendClientEvent("live_action_error", {
+        area: "transition",
+        name: "no_response",
+        meetingId: snapshot.meetingId,
+      });
       setMessage(
         "Respuesta no recibida. Sincronizá antes de reintentar; el mismo pedido es seguro.",
       );

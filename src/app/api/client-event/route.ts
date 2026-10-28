@@ -1,16 +1,12 @@
-import { z } from "zod";
 import { accessContext } from "@/lib/auth";
+import { diagnosticEvent, recordDiagnostic } from "@/lib/diagnostics";
 import { logEvent } from "@/lib/log";
 export const dynamic = "force-dynamic";
-const body = z.strictObject({
-  event: z.enum(["client_error", "realtime_fallback", "realtime_recovered"]),
-  area: z.string().max(40).optional(),
-  name: z.string().max(60).optional(),
-  digest: z.string().max(60).optional(),
-});
 const headers = { "Cache-Control": "private, no-store" };
+const fields = ["event", "area", "name", "digest", "meetingId", "valueMs"];
 // Client diagnostics for the pilot. Approved sessions only; no user id, path
-// query or message is accepted, so nothing personal reaches the logs.
+// query or message is accepted, so nothing personal reaches the logs or the
+// stored backlog (private.diagnostic_events, read only by Admin).
 export async function POST(request: Request) {
   const access = await accessContext();
   if (access.state !== "approved")
@@ -23,17 +19,16 @@ export async function POST(request: Request) {
   } catch {
     return new Response(null, { status: 400, headers });
   }
-  const parsed = body.safeParse(
+  const parsed = diagnosticEvent.safeParse(
     json && typeof json === "object" && !Array.isArray(json)
       ? Object.fromEntries(
-          Object.entries(json).filter(([key]) =>
-            ["event", "area", "name", "digest"].includes(key),
-          ),
+          Object.entries(json).filter(([key]) => fields.includes(key)),
         )
       : json,
   );
   if (!parsed.success) return new Response(null, { status: 400, headers });
-  const { event, ...fields } = parsed.data;
-  logEvent(event === "client_error" ? "error" : "warn", event, fields);
+  const { event, ...rest } = parsed.data;
+  logEvent(event === "client_error" ? "error" : "warn", event, rest);
+  await recordDiagnostic(access, parsed.data, request.headers.get("user-agent"));
   return new Response(null, { status: 204, headers });
 }
