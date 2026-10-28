@@ -168,6 +168,13 @@ it("counts in coverage as one row per participant or group, with no names", asyn
   await expect(coverage(reader)).rejects.toThrow(/Forbidden/);
   await expect(coverage(null)).rejects.toThrow();
 });
+it("lists the groups only for Producción, with the referent name", async () => {
+  await group(production, "Coro de lista", pReferent);
+  const rows = (await rpc(production, "list_meeting_groups", [org])) as { name: string; referentName: string | null }[];
+  expect(rows.find((g) => g.name === "Coro de lista")?.referentName).toBe("Rita Referente");
+  for (const who of [reader, self, referent, null])
+    await expect(rpc(who, "list_meeting_groups", [org])).rejects.toThrow();
+});
 it("names are readable only by Producción, read_people or the person themself", async () => {
   const m = await meeting();
   await add(production, m.meetingId, blockKey(1), pSelf, null, "Oración");
