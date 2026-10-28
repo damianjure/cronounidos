@@ -3,6 +3,7 @@
 Empezá por [STATUS.md](STATUS.md) y [Continuidad del 28/10](CONTINUIDAD-CODEX-2026-10-28.md): la implementación quedó postergada. STATUS es el registro vigente y se actualiza con cada cambio. El resto se agrupa por tema. Los documentos con fecha en el nombre son registros de una pasada concreta, no se reescriben.
 
 ## Producto y decisiones
+- [Kit del piloto físico — 28/10](PILOTO-FISICO-2026-10-28.md): preparación, recorrido, medición de latencia por video y planilla para probar Production con voluntarios reales.
 - [Diagramas para explicar Crono](diagramas/crono-roles-2026-10-28/README.md): grafo por roles y mapa en ocho paneles, con imagen y fuente editable; objetivo acordado, no prueba de implementación.
 - [Continuidad Códex — 28/10](CONTINUIDAD-CODEX-2026-10-28.md): cierre, acuerdos vigentes, pendientes reales y cómo retomar sin implementar por inferencia.
 - [Roadmap de continuidad](ROADMAP-UNIFICACION-CODEX.md): mapa de alcance U1–U15 más tareas/PDF y gates técnicos futuros; no autorización de ejecución.

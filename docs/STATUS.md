@@ -1,5 +1,9 @@
 # Estado actual — Crono US
 
+## Piloto físico preparado — 28/10/2026
+
+El propietario autorizó retomar: commitear la documentación de unificación (`d5333f7`, sin `.clauderules` ni `.impeccable/`) y preparar el piloto físico sobre lo que ya está en Production. Kit en [PILOTO-FISICO-2026-10-28.md](PILOTO-FISICO-2026-10-28.md): preparación, recorrido de 13 pasos, medición de latencia por video y planilla de resultados. **El piloto todavía no se hizo**; los resultados se registran acá. Límite: la interfaz no permite apagar Broadcast, así que se mide con Broadcast y se compara con la línea base local del 23/10. Sin cambios de código, datos remotos ni despliegue. U1–U15 siguen sin implementar.
+
 ## Diagramas explicativos entregados — 28/10/2026
 
 Completado el pedido de [grafo por roles y mapa en ocho paneles](diagramas/crono-roles-2026-10-28/README.md), con dos PNG finales `-v2`, fuente editable de roles/flujo, sidecars y hashes. El formato de la imagen adjunta no incorpora mezcla de audio, metrónomo ni controles de dirección musical. Se revisaron etiquetas de permisos y publicado/borrador/vivo. La base existente se distingue del objetivo por construir. El pendiente histórico de generar el grafo queda cumplido; la implementación continúa postergada. Sin código, migraciones, datos o deploy; sin investigación externa en Reddit/GitHub.
