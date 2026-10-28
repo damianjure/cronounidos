@@ -113,3 +113,17 @@ Migración `20261020195416_directory_contacts` aplicada con autorización al pro
 Dirección de alta unificada aprobada. T1 Editor/contactos separado y T2 funciones habituales normalizadas implementados (checkpoint local del 21/10, luego liberados a Production); [contrato Editor](EDITOR-CONTACTOS-2026-10-21.md), [funciones y pruebas](FUNCIONES-EQUIPO-2026-10-21.md). Editor puede elegir responsables existentes dentro del cronograma, no administrar directorio/contactos/cuentas/permisos; los grants anteriores no se revocan al aprobar otro preset. Planificador conserva contactos vía `manage_contacts`; responsable mantiene lectura de su equipo.
 
 Alta unificada, selector múltiple, invitación recuperable y resto de mejoras visuales aún pendientes; no hay nueva UI de funciones ni cambio de tokens. Ver `STATUS.md` para el cierre local 385 tests/41 suites y 127 E2E aplicables. Esas tres migraciones y las posteriores ya están aplicadas al Supabase compartido y en Production (ver `STATUS.md`); la aceptación física PWA/piloto sigue pendiente.
+
+### Paso 6 · Programa y vivo (migraciones **no aplicadas al Supabase remoto**)
+
+| Migración | Contenido |
+|---|---|
+| `20261029090000_block_parts` | `block_parts(id, org_id, block_id, client_key, sort_order, title, person_id, duration_seconds, note, area_notes)` congelada al publicar como `block_guests`; `private.part_executions`; `meeting_live_state.active_part_id`; el editor guarda y devuelve `parts` (las partes deben sumar la duración del bloque); `get_live_snapshot` con `activePartId` y `parts` (nota solo operador; indicaciones por área: todas para el operador, solo las propias áreas para el resto); `transition_live` con `next_part` |
+| `20261029090100_participants_groups` | `private.is_production`; `meeting_groups`; `block_participants` (colgados de `meeting_id` + `client_key` del bloque, no de una revisión: la confirmación sobrevive a guardar el borrador); RPC `create_meeting_group`, `list_meeting_groups`, `add_block_participant`, `remove_block_participant`, `confirm_participant`, `list_meeting_participants`, `participant_coverage`. Tablas cerradas a `anon` y `authenticated` |
+| `20261029090200_people_matrix_calendar` | `private.in_meeting`; `people_matrix`, `available_people_for_position`; `calendar_overview` (todas las reuniones para Producción/Admin/`plan`, solo las propias para el resto) y `coverage_matrix` (solo Producción/Admin/`plan`) reescritas en el lugar |
+| `20261029090300_live_control_handover` | `live_control_events.action` suma `handover`; `private.user_is_production`; `hand_over_live_control`, `live_control_candidates` |
+| `20261029090400_public_now` | `public_now(p_meeting)` ejecutable por `anon`: 4 columnas (`meeting_id`, `activity`, `sort_order`, `is_free`) |
+| `20261029090500_welcome` | `profiles.welcomed_at`; `my_welcome`, `acknowledge_welcome` |
+
+- Confirmar un participante: la propia persona (cuenta vinculada), el referente del grupo o Producción/Admin; `confirmed_by` (cuenta) y `confirmed_by_kind` (`self`/`referent`/`production`) quedan registrados y solo se muestra el tipo. Pasar a «pendiente» es solo de Producción.
+- Cambios que reescriben funciones existentes: `write_editor_revision` y `editor_snapshot` (se parchean desde su definición vigente con `pg_get_functiondef`), `get_live_snapshot`, `transition_live`, `calendar_overview`, `coverage_matrix`. Revisar el diff de esas funciones antes de aplicar.
