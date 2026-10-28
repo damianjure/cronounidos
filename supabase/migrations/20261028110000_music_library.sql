@@ -86,6 +86,13 @@ create function private.normalize_text(p text) returns text language sql immutab
   select btrim(regexp_replace(translate(lower(coalesce(p, '')), 'áéíóúüñ', 'aeiouun'), '\s+', ' ', 'g'))
 $$;
 
+create function private.person_label(p_org uuid, p_user uuid) returns text
+language sql stable security definer set search_path = '' as $$
+  select btrim(pe.first_name || ' ' || coalesce(pe.last_name, '')) from public.profiles pr
+  join public.people pe on pe.id = pr.person_id and pe.org_id = p_org where pr.user_id = p_user
+$$;
+revoke all on function private.person_label(uuid, uuid) from public, anon;
+
 create function public.add_library_song(p_org uuid, p_title text, p_artist text, p_tag text)
 returns uuid language plpgsql security definer set search_path = '' as $$
 declare t text := btrim(coalesce(p_title, '')); a text := nullif(btrim(coalesce(p_artist, '')), ''); found uuid; new_id uuid;
@@ -129,3 +136,23 @@ revoke all on function private.normalize_text(text) from public, anon;
 grant execute on function private.normalize_text(text) to authenticated;
 revoke all on function public.add_library_song(uuid, text, text, text), public.suggest_library_songs(uuid, text), public.save_song_private(uuid, uuid, text, text) from public, anon;
 grant execute on function public.add_library_song(uuid, text, text, text), public.suggest_library_songs(uuid, text), public.save_song_private(uuid, uuid, text, text) to authenticated;
+
+-- UI gate: may the caller add songs to the library?
+create function public.can_write_music(p_org uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select private.is_music_writer(p_org)
+$$;
+revoke all on function public.can_write_music(uuid) from public, anon;
+grant execute on function public.can_write_music(uuid) to authenticated;
+
+-- Tag and author for a page of library songs (author shown by name, never by account id).
+create function public.library_song_meta(p_org uuid, p_ids uuid[])
+returns table(id uuid, area_tag text, added_by_name text)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not (private.is_music_writer(p_org) or private.can(p_org, 'read_content')) then raise exception 'Forbidden'; end if;
+  if coalesce(array_length(p_ids, 1), 0) > 100 then raise exception 'Too many ids'; end if;
+  return query select s.id, s.area_tag, private.person_label(s.org_id, s.added_by) from public.songs s where s.org_id = p_org and s.id = any(p_ids);
+end $$;
+revoke all on function public.library_song_meta(uuid, uuid[]) from public, anon;
+grant execute on function public.library_song_meta(uuid, uuid[]) to authenticated;

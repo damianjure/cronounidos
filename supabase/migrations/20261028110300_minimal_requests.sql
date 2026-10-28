@@ -30,11 +30,6 @@ create index meeting_requests_meeting_idx on public.meeting_requests(meeting_id,
 alter table public.meeting_requests enable row level security;
 revoke all on public.meeting_requests from public, anon, authenticated;
 
-create function private.person_label(p_org uuid, p_user uuid) returns text
-language sql stable security definer set search_path = '' as $$
-  select btrim(pe.first_name || ' ' || coalesce(pe.last_name, '')) from public.profiles pr
-  join public.people pe on pe.id = pr.person_id and pe.org_id = p_org where pr.user_id = p_user
-$$;
 create function private.is_pastor(p_org uuid, p_user uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists(select 1 from public.special_roles s join public.memberships m on m.org_id = s.org_id and m.user_id = s.user_id and m.status = 'approved'
@@ -52,6 +47,20 @@ begin
       'team', (select name from public.teams where id = p_req.to_team))
   from unnest(p_users) u where u is distinct from auth.uid();
 end $$;
+
+-- Pastor accounts a request can be addressed to (senders only).
+create function public.pastor_recipients(p_org uuid) returns table(user_id uuid, name text)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not (private.can(p_org, 'administer') or private.is_production(p_org) or private.is_pastor(p_org, auth.uid())
+      or exists(select 1 from public.area_roles a where a.org_id = p_org and a.user_id = auth.uid() and a.level = 'responsible' and private.is_member(p_org))) then
+    raise exception 'Forbidden';
+  end if;
+  return query select s.user_id, coalesce(private.person_label(p_org, s.user_id), 'Pastor') from public.special_roles s
+    where s.org_id = p_org and s.role = 'consulta' and s.user_id <> auth.uid() and private.is_pastor(p_org, s.user_id);
+end $$;
+revoke all on function public.pastor_recipients(uuid) from public, anon;
+grant execute on function public.pastor_recipients(uuid) to authenticated;
 
 create function public.create_request(p_meeting uuid, p_to_team uuid, p_to_user uuid, p_body text) returns uuid
 language plpgsql security definer set search_path = '' as $$
@@ -115,7 +124,7 @@ language sql stable security definer set search_path = '' as $$
     or (r.to_team is not null and private.area_level(r.org_id, r.to_team) in ('responsible','collaborator')))
 $$;
 
-revoke all on function private.person_label(uuid, uuid), private.is_pastor(uuid, uuid), private.request_notice(public.meeting_requests, public.assignment_notice_kind, uuid[], text) from public, anon;
+revoke all on function private.is_pastor(uuid, uuid), private.request_notice(public.meeting_requests, public.assignment_notice_kind, uuid[], text) from public, anon;
 grant execute on function private.is_pastor(uuid, uuid) to authenticated;
 revoke all on function public.create_request(uuid, uuid, uuid, text), public.answer_request(uuid, text), public.list_requests() from public, anon;
 grant execute on function public.create_request(uuid, uuid, uuid, text), public.answer_request(uuid, text), public.list_requests() to authenticated;

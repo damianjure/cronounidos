@@ -179,6 +179,9 @@ begin
   music_team := private.area_team(m.org_id, 'music'); mm_team := private.area_team(m.org_id, 'multimedia');
   if private.can(m.org_id, 'administer') or private.area_level(m.org_id, music_team) is not null then
     return jsonb_build_object('scope', 'music', 'playlist', rep.playlist_url, 'locked', private.meeting_locked(m.id),
+      'canWrite', private.is_music_writer(m.org_id), 'canShare', private.is_music_lead(m.org_id),
+      'blocks', coalesce((select jsonb_agg(jsonb_build_object('blockKey', b.client_key, 'name', b.name) order by b.sort_order)
+        from public.meeting_blocks b where b.revision_id = (select r.id from public.meeting_revisions r where r.meeting_id = m.id order by r.revision desc limit 1)), '[]'::jsonb),
       'sharedVersion', sh.version, 'sharedAt', sh.shared_at,
       'items', coalesce((select jsonb_agg(jsonb_build_object('songId', i.song_id, 'title', s.title, 'artist', s.artist, 'lyrics', s.lyrics,
           'blockKey', i.block_key, 'position', i.position, 'key', i.musical_key, 'chords', p.chords, 'notes', p.notes) order by i.position)

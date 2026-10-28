@@ -14,6 +14,10 @@ export const noticeKind = z.enum([
   "task_assigned",
   "task_removed",
   "task_reset",
+  "repertoire_shared",
+  "material_new",
+  "request_received",
+  "request_answered",
 ]);
 export type NoticeKind = z.infer<typeof noticeKind>;
 // Payload frozen by the database when the notice was created.
@@ -40,6 +44,11 @@ const noticePayload = z.object({
   // Live messages: the text and who it was addressed to.
   message: z.string().optional(),
   audience: z.string().optional(),
+  // Repertoire shared: what changed since the previous shared copy (A15).
+  reshared: z.boolean().optional(),
+  added: z.array(z.string()).optional(),
+  removed: z.array(z.string()).optional(),
+  changed: z.array(z.string()).optional(),
 });
 export const assignmentNotice = z.object({
   id: z.uuid(),
@@ -124,6 +133,40 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
         detail: [`Mensaje en vivo para ${p.audience ?? "tu equipo"}`, p.title]
           .filter(Boolean)
           .join(" · "),
+      };
+    case "repertoire_shared": {
+      const list = (label: string, items?: string[]) =>
+        items?.length ? `${label}: ${items.join(", ")}` : null;
+      return {
+        title: p.reshared
+          ? "Música actualizó el repertorio compartido"
+          : "Música compartió el repertorio",
+        detail: [
+          list("Agregadas", p.added),
+          list("Quitadas", p.removed),
+          list("Cambiadas", p.changed),
+          meeting,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      };
+    }
+    case "material_new":
+      return {
+        title: p.reshared
+          ? `Cambió el material de ${p.activity ?? "un bloque"}`
+          : `Material nuevo en ${p.activity ?? "un bloque"}`,
+        detail: meeting,
+      };
+    case "request_received":
+      return {
+        title: `${p.person ?? "Alguien"} te hizo un pedido`,
+        detail: [p.message, meeting].filter(Boolean).join(" · "),
+      };
+    case "request_answered":
+      return {
+        title: `${p.person ?? "Alguien"} respondió tu pedido`,
+        detail: [p.message, meeting].filter(Boolean).join(" · "),
       };
     case "schedule_changed": {
       const timeChanged = !!(p.previousDate || p.previousTime);

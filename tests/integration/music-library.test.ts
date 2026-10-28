@@ -131,6 +131,19 @@ describe("suggestions while typing a title", () => {
   });
 });
 
+describe("tag and author for the page", () => {
+  it("shows the tag and the author's name to Música writers and to read_content holders only", async () => {
+    const song = (await add(U.musicResp, "Con autor", "choir")).rows[0].song;
+    const meta = (u: number | null) =>
+      as(db, u, `select * from public.library_song_meta('${org}', array['${song}']::uuid[])`);
+    const r = await meta(U.musicCollab);
+    expect(r.rows[0]).toMatchObject({ area_tag: "choir", added_by_name: "Persona N2" });
+    for (const u of [U.musicViewer, U.mmResp, U.plain, null]) await expect(meta(u)).rejects.toThrow();
+    expect((await as(db, U.production, `select public.can_write_music('${org}') as w`)).rows[0].w).toBe(false);
+    expect((await as(db, U.musicCollab, `select public.can_write_music('${org}') as w`)).rows[0].w).toBe(true);
+  });
+});
+
 describe("private chords and notes", () => {
   it("are saved by Música writers and readable only by them and Admin", async () => {
     const song = (await add(U.musicResp, "Con cifrado")).rows[0].song;

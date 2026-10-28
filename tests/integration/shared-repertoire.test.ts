@@ -115,6 +115,11 @@ describe("what each viewer gets", () => {
     expect(r.items).toHaveLength(2);
     expect(r.items[0]).toMatchObject({ title: "Canción Uno", key: "G", lyrics: "Letra uno", chords: "C G Am F", notes: "no subir el tono" });
     expect(r.playlist).toBe(PL);
+    expect(r.blocks.map((b: { name: string }) => b.name)).toEqual(["Alabanza", "Prédica"]);
+    expect(r.canWrite).toBe(true);
+    expect((await get(U.musicViewer)).canWrite).toBe(false);
+    expect((await get(U.musicResp)).canShare).toBe(true);
+    expect(r.canShare).toBe(false);
   });
   it("gives Multimedia song + lyrics «en preparación» before anything is shared, and no chords, notes, keys or playlist", async () => {
     for (const u of [U.mmResp, U.mmCollab]) {
