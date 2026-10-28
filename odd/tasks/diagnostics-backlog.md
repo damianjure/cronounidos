@@ -17,10 +17,10 @@ Branch: `feat/diagnostics-backlog` · Delivery: ask-on-risk · Runners: `npm tes
 
 | ID | Specs | Route | Status | Commit |
 |---|---|---|---|---|
-| T1 | S2, S5 (SQL) | inline | pending | |
-| T2 | S3, S4, S6 | inline | pending | |
-| T3 | S5 (page) | inline | pending | |
-| T4 | S7 | inline | pending | |
+| T1 | S2, S5 (SQL) | inline + verifier (PASS) | done | 7fcd28d |
+| T2 | S3, S4, S6 | inline | done | 5100c3c |
+| T3 | S5 (page) | inline | done | b3c77db |
+| T4 | S7 | inline | done | (docs commit) |
 
 Route evidence: one dependent chain (table → endpoint → instrumentation → page), no parallel units, so no writer delegation. T1 touches migrations and permissions (high risk items 1–2): own commit and independent verifier.
 
@@ -28,3 +28,5 @@ Route evidence: one dependent chain (table → endpoint → instrumentation → 
 
 - L1 (28/10/2026) — Original request: see S1. Owner chose «Sí, construilo» over Sentry.
 - L2 — Mapping done by one explorer: private tables use RLS + revoke without policies; guards via `private.can(org,'administer')` / `private.is_member(org)`; integration tests in PGlite; `apply()` in live-console already computes an RTT/2 server reference.
+- L3 — T1 RED→GREEN (7 PGlite tests); full `test:rls` 23 files green; independent verifier PASS, advisories: no rate limit/retention, free-text risk in area/name/digest (fixed in T2 with identifier-only regex), FK without ON DELETE (matches other live tables).
+- L4 — T2/T3 RED→GREEN for helpers, route, queue and page; action-error test written after the change. Service worker cache bumped to v5 so the new offline reader reaches installed PWAs. Checks: `npm test` 708 passed, typecheck, lint 0 errors, build OK. Not run in a real browser nor against cloud Supabase. Next: owner decides migration + deploy before the pilot.

@@ -40,6 +40,10 @@ Prueba con personas y dispositivos reales sobre lo que **ya está en Production*
 | 12 | Confirmación masiva desde el celular | Un voluntario | Pasos, errores |
 | 13 | Pregunta abierta: «¿Te enteraste del cambio sin que te avisen por WhatsApp?» | Todos | Respuesta textual |
 
+## 3 bis. Qué se registra solo
+
+Con la rama `feat/diagnostics-backlog` desplegada y su migración aplicada, **Administración → Ver diagnóstico** muestra sin anotar nada: p50/p95/máximo de «Pantalla muestra el bloque nuevo» (paso 5), «Operador: botón → respuesta», reconexión tras cortar el Wi-Fi (paso 6), volver a la app tras bloquear (paso 7), desfase del cronómetro (paso 10), antigüedad de la copia sin conexión (paso 2, se envía al volver la red) y las fallas agrupadas (errores de pantalla, Tiempo real caído, control del vivo rechazado). Siguen a mano: legibilidad a 3 m, quién necesitó ayuda, confirmación masiva y la pregunta abierta. El video de la sección 4 queda como control cruzado.
+
 ## 4. Cómo medir la latencia con dispositivos reales
 
 La E2E de latencia (`tests/latency/live-latency.spec.ts`) solo corre contra el Supabase local. En el templo se mide con video:
