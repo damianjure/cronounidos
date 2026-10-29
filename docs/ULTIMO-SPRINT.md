@@ -186,7 +186,7 @@ Las firmas públicas antiguas sin control desaparecen o quedan privadas. No ampl
 | Auth focalizada corregida | 6/6 aprobadas/0 omisiones/0 flaky: control y escenario en ambos tamaños. No sumar como una corrida completa final. |
 | Revisión | Revisor independiente detectó carrera offline y material cerrado; fixes y cambios de tests aprobados. No revisó toda la operación de Production. |
 
-El host no podía lanzar Chrome desde Playwright. Se usó un Chrome **aislado abierto por el propietario**, CDP9224 y contextos nuevos por test. Helper opt-in `PLAYWRIGHT_CDP_URL=http://127.0.0.1:9224`; solo HTTP localhost/127.0.0.1 con puerto explícito, sin credenciales/ruta/query/hash. No conectar perfiles personales ni abrir CDP a la red. En CI habitual no hace falta esa variable.
+El host no podía lanzar Chrome desde Playwright. Se usó un Chrome **aislado abierto por el propietario**, CDP9224 y contextos nuevos por test. Helper opt-in `PLAYWRIGHT_CDP_URL=http://127.0.0.1:9224`; solo HTTP 127.0.0.1 con puerto explícito, sin credenciales/ruta/query/hash. No conectar perfiles personales ni abrir CDP a la red. En CI habitual no hace falta esa variable.
 
 ### 5.3 Android físico
 
@@ -238,7 +238,7 @@ CLI local probado2.121.0; PostgreSQL17; Node24. El CI fijaba Supabase2.101.0: ve
 
 ### Obligatorios antes del release candidato
 
-> Actualizado 29/10 en SHA `a60d971`: ver [cierre de pendientes locales](CIERRE-PENDIENTES-LOCALES-2026-10-29.md). Siguen abiertos el CI remoto (requiere push) y la revisión final independiente.
+> Actualizado 29/10 en SHA `a60d971`: ver [cierre de pendientes locales](CIERRE-PENDIENTES-LOCALES-2026-10-29.md). Revisión final independiente hecha y hallazgos corregidos; sigue abierto el CI remoto (requiere push).
 
 - [x] **Arreglar el teardown E2E:** `tests/e2e-auth/cleanup.ts` tiene lista antigua y usa `session_replication_role=replica`; no cubre todas las tablas nuevas. Inventariar FK/historial/usuarios/blobs/colas y limpiar solo el fixture identificado, en orden/estrategia verificados. Probar dos ejecuciones seguidas, ausencia de huérfanos y preservación de otra organización. No convertir una limpieza incompleta en éxito.
 - [x] **Cerrar reproducción estándar:** las pruebas de esta tanda omitieron ese teardown mediante configs temporales y conservaron fixtures. `scripts/run-auth-e2e-local.mjs` busca el stack del cwd; no detecta automáticamente el audit stack. Preparar un stack propio o añadir soporte explícito y validado; nunca quitar guards loopback/proyecto para que arranque.

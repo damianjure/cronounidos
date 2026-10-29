@@ -24,8 +24,8 @@
 ### Teardown (`tests/e2e-auth/cleanup.ts`)
 
 - Descubre en el catálogo todas las tablas `public`/`private` con `org_id` (la lista anterior omitía ~30) y borra los hijos sin `org_id` por reunión, asignación y solicitud de feedback.
-- Borra todas las cuentas descartables `e2e-<tipo>-*`; conserva `e2e-admin`. Se niega a borrar si una cuenta pertenece a otra organización.
-- Storage: borra rutas anidadas bajo la organización mediante la API.
+- Borra las cuentas descartables `e2e-<tipo>-*` con membresía o perfil en el fixture; conserva `e2e-admin`. Antes de borrar usuarios Auth rechaza si una cascada o `SET NULL` alcanzaría filas de otra organización.
+- Storage: borra rutas anidadas bajo la organización mediante la API, **después** del `commit` (un rollback no deja referencias rotas). Si la organización no existe, omite el teardown para no ocultar el fallo del setup.
 - `replica` solo durante los borrados de negocio; vuelve a `origin` antes de borrar usuarios Auth (cascadas y FK activas). Antes del `commit` verifica cada FK de `public`/`private` y que no quede fila con el `org_id`; si algo queda, aborta y revierte.
 
 ## Resultados
@@ -46,10 +46,13 @@
 
 Los logs `[WebServer] ⨯ Error: aborted` corresponden a requests cortadas por navegación durante los tests; no hubo fallos asociados.
 
+## Revisión independiente
+
+Sin bloqueantes. Corregidos: cascadas de borrado de usuarios que podían alcanzar otra organización sin detectarse (guard nuevo, verificado con ensayo `ROLLBACK` positivo y negativo), Storage borrado antes de la transacción, documentación que decía «solo esa organización» para las cuentas, teardown que fallaba si el setup no creó la organización, nombre de la constraint en el error de FK colgante y CDP restringido a `127.0.0.1` (sin `localhost`). Documentado como límite: tablas sin `org_id` ni FK no se verifican, y la verificación de FK abarca toda la base.
+
 ## Sigue pendiente
 
 - **CI remoto de esta SHA:** requiere push/PR, no autorizado en esta tanda.
-- **Revisión final independiente** del diff completo antes del PR.
 - Todo el plan de Production (gates A–E de [ULTIMO-SPRINT.md](ULTIMO-SPRINT.md)): respaldo real, reconciliación de migraciones, ventana y despliegue coordinado.
 - Base local del repo (`cronounidos`) desalineada: decidir si se recrea; no se tocó.
 - Complementarios sin cambios: segunda cuenta física, múltiples dispositivos/Wi-Fi real, iPhone, regresión offline con timestamps distintos y caso `finished` de enlaces.
