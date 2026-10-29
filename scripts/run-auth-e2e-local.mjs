@@ -10,10 +10,19 @@ const prefix = process.env.E2E_BASE_PATH || "";
 if (!["", "/crono"].includes(prefix))
   throw new Error("E2E_BASE_PATH inválido.");
 const port = prefix ? 3102 : 3101;
+// Optional dedicated stack (e.g. a disposable copy of supabase/ with its own
+// project_id). The port guards below still apply to whatever it reports.
+const workdir = process.env.E2E_SUPABASE_WORKDIR;
+if (workdir !== undefined && !existsSync(`${workdir}/supabase/config.toml`))
+  throw new Error("E2E_SUPABASE_WORKDIR no contiene supabase/config.toml.");
 let status;
 try {
   status = JSON.parse(
-    execFileSync("supabase", ["status", "-o", "json"], { encoding: "utf8" }),
+    execFileSync(
+      "supabase",
+      ["status", "-o", "json", ...(workdir ? ["--workdir", workdir] : [])],
+      { encoding: "utf8" },
+    ),
   );
 } catch {
   throw new Error(
