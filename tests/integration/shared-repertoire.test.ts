@@ -147,6 +147,13 @@ describe("what each viewer gets", () => {
     expect((await get(U.musicResp)).canShare).toBe(true);
     expect(r.canShare).toBe(false);
   });
+  it("still gives chords and notes to the Responsable, Colabora and Admin", async () => {
+    for (const u of [U.musicResp, U.musicCollab, U.admin])
+      expect((await get(u)).items[0]).toMatchObject({
+        chords: "C G Am F",
+        notes: "no subir el tono",
+      });
+  });
   it("keeps chords and private notes from Música Solo ve, like the song_private policy", async () => {
     const r = await get(U.musicViewer);
     expect(r.scope).toBe("music");
