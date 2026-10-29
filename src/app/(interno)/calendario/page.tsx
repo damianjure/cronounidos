@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { requireAccess } from "@/lib/auth";
 import { calendarSnapshot, monthRange } from "@/lib/calendar/model";
 import {
+  participantCoverageFailed,
   participantCoverageRows,
   withParticipants,
 } from "@/lib/staffing/coverage";
@@ -90,6 +91,10 @@ export default async function Calendar({
     p_to: range.to,
   });
   const extra = participantCoverageRows.safeParse(participants.data);
+  const participantsFailed = participantCoverageFailed(
+    participants.error,
+    extra.success,
+  );
   const extraRows = extra.success ? extra.data : [];
   data.meetings = withParticipants(data.meetings, extraRows).map((meeting) => ({
     ...meeting,
@@ -112,6 +117,12 @@ export default async function Calendar({
   }).format(new Date(`${range.from}T12:00:00Z`));
   return (
     <>
+      {participantsFailed && (
+        <p className="notice" role="alert">
+          No se pudieron incluir los participantes: la cobertura mostrada puede
+          estar incompleta.
+        </p>
+      )}
       <div className="page-heading">
         <div>
           <h1>Calendario</h1>
