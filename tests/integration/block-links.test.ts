@@ -116,3 +116,34 @@ describe("removing", () => {
     expect((await list(U.production)).some((l) => l.id === id)).toBe(false);
   });
 });
+
+it("does not remove a link or invalidate preparation after cancellation", async () => {
+  const link = (await add(U.production, CANVA, "Conservar al cerrar")).rows[0]
+    .id as string;
+  const material = (
+    await as(db, U.admin, `select public.get_material('${meeting}') as m`)
+  ).rows[0].m as { blocks: { blockKey: string; contentVersion: string }[] };
+  const shown = material.blocks.find((b) => b.blockKey === blockKey)!;
+  await as(
+    db,
+    U.admin,
+    `select public.mark_material_prepared('${meeting}','${blockKey}','${shown.contentVersion}')`,
+  );
+  await db.exec(
+    `update public.meetings set status='cancelled' where id='${meeting}'`,
+  );
+  await expect(
+    as(db, U.production, `select public.remove_block_link('${link}')`),
+  ).rejects.toThrow(/closed/i);
+  expect(
+    (await db.query(`select id from public.block_links where id='${link}'`))
+      .rows,
+  ).toHaveLength(1);
+  expect(
+    (
+      await db.query<{ state: string }>(
+        `select state from public.material_state where meeting_id='${meeting}' and block_key='${blockKey}'`,
+      )
+    ).rows[0].state,
+  ).toBe("prepared");
+});
