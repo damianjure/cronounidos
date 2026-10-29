@@ -53,7 +53,7 @@ describe("avisos de repertorio, material y pedidos", () => {
     expect(t.detail).toContain("Agregadas: Tres");
     expect(t.detail).toContain("Quitadas: Dos");
     expect(t.detail).toContain("Cambió la playlist");
-    expect(noticeLink("area_reset", base.meeting_id).href).toBe(
+    expect(noticeLink("area_reset", base.meeting_id)?.href).toBe(
       `/repertorio/${base.meeting_id}`,
     );
   });
