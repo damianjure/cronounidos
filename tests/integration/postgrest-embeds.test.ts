@@ -60,6 +60,21 @@ const plainEmbeds: [string, string][] = [
   ["memberships", "profiles"],
   ["block_songs", "songs"], // agenda snapshot; repertoire_items also references songs
   ["meeting_blocks", "block_songs"],
+  // Every unnamed embed of the consultation read (src/lib/agenda/server.ts) and
+  // of the share-program read (src/lib/share-program/server.ts).
+  ["meeting_blocks", "block_guests"],
+  ["meeting_blocks", "block_details"],
+  ["meeting_blocks", "block_announcements"],
+  ["block_announcements", "announcements"],
+  ["meeting_blocks", "block_messages"],
+  ["block_messages", "messages"],
+  ["meeting_blocks", "resource_links"],
+  ["resource_links", "resources"],
+  ["meeting_blocks", "block_assignment_links"],
+  ["block_assignment_links", "assignments"],
+  ["assignments", "roles"],
+  ["meeting_blocks", "block_subactivities"],
+  ["block_subactivities", "people"],
 ];
 
 describe("PostgREST embeds stay unambiguous", () => {
