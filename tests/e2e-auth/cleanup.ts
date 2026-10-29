@@ -121,7 +121,7 @@ export default async function cleanup() {
     userRows = psql(
       dbUrl,
       localEnv,
-      `select u.id||'|'||coalesce(bool_and(m.org_id='${orgId}'::uuid),true) from auth.users u
+      `select u.id, coalesce(bool_and(m.org_id='${orgId}'::uuid), true) from auth.users u
          left join public.memberships m on m.user_id=u.id
         where u.email ~ '${disposableUserEmail.source}'
         group by u.id`,
