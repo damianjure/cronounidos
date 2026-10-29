@@ -56,6 +56,6 @@ Ese punto **no se ejecutó**: no hubo revisión independiente, respaldo de Produ
 
 ## Cierre de recursos de esta tanda
 
-El intento de detener `crono-audit-01a18602` fue bloqueado dos veces con EPERM aun solicitando ejecución autorizada. Se pidió al propietario el cierre manual con `supabase stop --project-id crono-audit-01a18602`, sin `--all` ni `--no-backup`; hasta su confirmación no se declara detenido. No se forzaron locks ni se borraron volúmenes. No se iniciaron servidores Next adicionales para esta regresión de API/SQL.
+El intento de detener `crono-audit-01a18602` fue bloqueado dos veces con EPERM aun solicitando ejecución autorizada. Ante el pedido de cierre manual, el propietario respondió **«Lo dejo encendido por ahora»**: se conserva activo por decisión explícita, no se debe detener por inferencia y ya no queda una confirmación de cierre pendiente. No se forzaron locks, borraron volúmenes ni cambiaron opciones de autostart. No se iniciaron servidores Next adicionales para esta regresión de API/SQL.
 
 La matriz funcional y su documentación forman una unidad algo mayor a la guía de 400 líneas, conservada junta porque comparte una reunión/identidades y el flujo completo cierre→cron→feedback. El soporte y sus guards se separaron en su propio commit; no se comprimieron ni recortaron pruebas para ajustar la cifra.
