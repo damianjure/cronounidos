@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../helpers/local-browser";
 import AxeBuilder from "@axe-core/playwright";
 
 test("contactos: guardar, recargar, corregir validación y vaciar sin crear accesos", async ({

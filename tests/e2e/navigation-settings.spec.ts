@@ -1,6 +1,6 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "../helpers/local-browser";
 import AxeBuilder from "@axe-core/playwright";
-import type { Page } from "@playwright/test";
+import type { Page } from "../helpers/local-browser";
 async function settings(page: Page, mobile: boolean) {
   if (mobile)
     await page

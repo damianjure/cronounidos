@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "../helpers/local-browser";
 import { expectRequiredMarked } from "./required-fields";
 import AxeBuilder from "@axe-core/playwright";
 test("agenda pública y navegación sin desbordes", async ({

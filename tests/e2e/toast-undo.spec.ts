@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "../helpers/local-browser";
 import { focusMove } from "../helpers/mobile-editor";
 test.beforeEach(async ({ page }) => {
   await page.goto("/demo/editor");

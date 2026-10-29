@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "../helpers/local-browser";
 import { finishMobileEdit, openMobileEdit } from "../helpers/mobile-editor";
 import path from "node:path";
 

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../helpers/local-browser";
 import { checkOfflineBrowser } from "../helpers/offline-browser.mjs";
 
 test("offline copy stays isolated across accounts, tabs and logout", async ({

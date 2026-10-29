@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page } from "../helpers/local-browser";
 // Every visible required control shows the asterisk in its label, and its form
 // carries the legend that explains it. Returns how many controls were checked.
 export async function expectRequiredMarked(page: Page) {
