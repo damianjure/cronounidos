@@ -195,3 +195,15 @@ it("returns only the caller's area indications, never another area's", async () 
     [team]: "Indicación propia", [otherTeam]: "Indicación ajena",
   });
 });
+
+it("checks availability for a named part rather than bypassing assignments", async () => {
+  const person = id(50);
+  await db.query("insert into public.people(id,org_id,first_name,last_name) values($1,$2,'Persona','Parte')", [person, org]);
+  await db.query("insert into public.person_unavailability(org_id,person_id,starts_on,ends_on) values($1,$2,'2029-10-01','2029-10-01')", [org, person]);
+  await expect(meeting(true, [{ ...parts[0], personId: person }, parts[1]])).rejects.toThrow(/Person unavailable/);
+  await db.query("delete from public.person_unavailability where person_id=$1", [person]);
+  const first = await meeting(true, [{ ...parts[0], personId: person }, parts[1]]);
+  await meeting(true, [{ ...parts[0], personId: person }, parts[1]]);
+  const conflicts = await rpc(admin, "get_staffing_conflicts", [first.meetingId]) as { description: string }[];
+  expect(conflicts.some((c) => c.description.includes("Parte"))).toBe(true);
+});

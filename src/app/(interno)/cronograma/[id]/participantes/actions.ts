@@ -35,7 +35,8 @@ async function run(
           ? "repetido"
           : error.message.includes("version conflict")
             ? "conflicto"
-            : error.message.includes("Meeting closed") ? "cerrada" : "guardar",
+            : error.message.includes("Meeting closed") ? "cerrada"
+              : error.message.includes("Person unavailable") ? "disponibilidad" : "guardar",
     );
   }
   revalidatePath(`/cronograma/${id}/participantes`);
@@ -47,15 +48,21 @@ export async function addParticipant(form: FormData) {
   const v = addParticipantInput.safeParse(cleanForm(form));
   if (!v.success) return back(meetingOf(form), "error", "datos");
   const p = v.data;
-  return run(form, (client) =>
-    client.rpc("add_block_participant", {
+  return run(form, async (client) => {
+    if (p.personId && p.unavailableReason) {
+      const justified = await client.rpc("justify_unavailable_assignment", {
+        p_meeting: p.meetingId, p_person: p.personId, p_reason: p.unavailableReason,
+      });
+      if (justified.error) return justified;
+    }
+    return client.rpc("add_block_participant", {
       p_meeting: p.meetingId,
       p_block_key: p.blockKey,
       p_person: p.personId ?? null,
       p_group: p.groupId ?? null,
       p_function: p.function,
-    }),
-  );
+    });
+  });
 }
 
 export async function confirmParticipant(form: FormData) {

@@ -4,7 +4,7 @@ const mocks = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn(), refresh: vi.fn(
 vi.mock("@/lib/auth", () => ({ requireAccess: mocks.access }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.refresh }));
 vi.mock("next/navigation", () => ({ redirect: (url: string) => { throw new Error(url); } }));
-import { confirmParticipant, removeParticipant } from "@/app/(interno)/cronograma/[id]/participantes/actions";
+import { addParticipant, confirmParticipant, removeParticipant } from "@/app/(interno)/cronograma/[id]/participantes/actions";
 
 const meetingId = "11111111-1111-4111-8111-111111111111";
 const participantId = "22222222-2222-4222-8222-222222222222";
@@ -45,3 +45,16 @@ it.each([["Participant version conflict", "conflicto"], ["Meeting closed", "cerr
     expect(mocks.refresh).not.toHaveBeenCalled();
   },
 );
+
+it("records an explicitly supplied availability reason before adding", async () => {
+  const f = form();
+  f.set("blockKey", "33333333-3333-4333-8333-333333333333");
+  f.set("personId", participantId);
+  f.set("function", "Oración");
+  f.set("unavailableReason", "Excepción acordada");
+  await expect(addParticipant(f)).rejects.toThrow("?ok=1");
+  expect(mocks.rpc).toHaveBeenNthCalledWith(1, "justify_unavailable_assignment", {
+    p_meeting: meetingId, p_person: participantId, p_reason: "Excepción acordada",
+  });
+  expect(mocks.rpc).toHaveBeenNthCalledWith(2, "add_block_participant", expect.objectContaining({ p_person: participantId }));
+});

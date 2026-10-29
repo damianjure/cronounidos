@@ -22,6 +22,7 @@ const errors: Record<string, string> = {
   guardar: "No se pudo guardar. Intentá de nuevo.",
   conflicto: "La participación cambió. Revisá la respuesta actual antes de volver a guardar.",
   cerrada: "La reunión ya está cerrada o cancelada. No se modificó la participación.",
+  disponibilidad: "La persona marcó que no está disponible. Elegí otra persona o registrá un motivo acordado de excepción.",
 };
 
 export default async function Participants({
@@ -88,7 +89,7 @@ export default async function Participants({
           {errors[query.error] ?? errors.guardar}
         </p>
       )}
-      {query.ok && <p role="status">Cambios guardados.</p>}
+      {query.ok && <p role="status">Cambios guardados. {production && <Link href={`/cronograma/${id}/puestos`}>Revisar cruces y justificar excepciones</Link>}</p>}
       <p className="notice">
         Cada participante o grupo cuenta como un puesto requerido en la cobertura:{" "}
         {summary.confirmed}/{summary.total} confirmados. Los invitados de una vez no
@@ -136,6 +137,10 @@ export default async function Participants({
               <input name="function" maxLength={80} />
             </label>
             <SubmitButton>Agregar participante o grupo</SubmitButton>
+            <label className="field">
+              Motivo de excepción de disponibilidad (opcional, solo para una persona)
+              <input name="unavailableReason" minLength={3} maxLength={300} />
+            </label>
           </form>
           <details>
             <summary>Crear un grupo (coro, quinteto…)</summary>

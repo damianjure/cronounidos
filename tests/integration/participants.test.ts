@@ -267,3 +267,28 @@ it("exposes response history only through the original row audience", async () =
   await expect(rpc(self, "confirm_participant", [pid, "confirmed", null])).rejects.toThrow(/does not exist/);
   await expect(rpc(production, "remove_block_participant", [pid])).rejects.toThrow(/does not exist/);
 });
+
+it("checks unavailability and reuses an explicitly justified exception", async () => {
+  const m = await meeting();
+  await db.query("insert into public.person_unavailability(org_id,person_id,starts_on,ends_on) values($1,$2,'2029-10-01','2029-10-01')", [org, pNoAccount]);
+  try {
+    await expect(add(production, m.meetingId, blockKey(1), pNoAccount, null)).rejects.toThrow(/Person unavailable/);
+    await rpc(production, "justify_unavailable_assignment", [m.meetingId, pNoAccount, "Excepción acordada con la persona"]);
+    await expect(add(production, m.meetingId, blockKey(1), pNoAccount, null)).resolves.toBeTruthy();
+  } finally {
+    await db.query("delete from public.person_unavailability where org_id=$1 and person_id=$2", [org, pNoAccount]);
+  }
+});
+
+it("includes simultaneous participants in the existing justified conflict flow", async () => {
+  const first = await meeting();
+  const second = await meeting();
+  await add(production, first.meetingId, blockKey(1), pSelf, null);
+  await add(production, second.meetingId, blockKey(1), pSelf, null);
+  const conflicts = await rpc(production, "get_staffing_conflicts", [first.meetingId]) as { fingerprint: string; justification: string | null }[];
+  expect(conflicts.length).toBeGreaterThan(0);
+  expect(conflicts[0].justification).toBeNull();
+  await rpc(production, "justify_staffing_conflict", [first.meetingId, conflicts[0].fingerprint, "La persona acordó cubrir ambos momentos"]);
+  const justified = await rpc(production, "get_staffing_conflicts", [first.meetingId]) as { fingerprint: string; justification: string | null }[];
+  expect(justified.find((r) => r.fingerprint === conflicts[0].fingerprint)?.justification).toBe("La persona acordó cubrir ambos momentos");
+});

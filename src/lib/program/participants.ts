@@ -43,6 +43,7 @@ export const addParticipantInput = z
     personId: z.uuid().optional(),
     groupId: z.uuid().optional(),
     function: z.string().trim().max(80).default(""),
+    unavailableReason: z.string().trim().max(300).refine((v) => v.length === 0 || v.length >= 3).default(""),
   })
   .refine((v) => (!!v.personId) !== (!!v.groupId), { path: ["personId"] })
   .refine((v) => !!v.groupId || v.function.length > 0, { path: ["function"] });
