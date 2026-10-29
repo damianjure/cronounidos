@@ -110,3 +110,23 @@ it("onboarding counts are for administrators only", async () => {
     as(3, `select public.onboarding_counts('${org}')`),
   ).rejects.toThrow(/Forbidden/);
 });
+it("participants and groups count as one required row each under «Participantes»", async () => {
+  const key = (n: number) => `b0000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+  await db.exec(`set session_replication_role = replica;
+insert into public.meeting_blocks(org_id,revision_id,sort_order,name,duration_seconds,client_key) values('${org}','${id(310)}',0,'Bienvenida',300,'${key(1)}');
+insert into public.meeting_groups(id,org_id,name) values('${id(600)}','${org}','Coro');
+insert into public.block_participants(org_id,meeting_id,block_key,person_id,function,status) values
+ ('${org}','${id(300)}','${key(1)}','${ana}','Oración','confirmed'),
+ ('${org}','${id(300)}','${key(1)}','${beto}','Lectura','pending'),
+ ('${org}','${id(300)}','${key(99)}','${beto}','Huérfano','confirmed');
+insert into public.block_participants(org_id,meeting_id,block_key,group_id,function,status) values('${org}','${id(300)}','${key(1)}','${id(600)}','','confirmed');
+set session_replication_role = origin;`);
+  const { r } = await report(1);
+  expect(r.teams).toEqual([
+    { team: "Media", required: 2, confirmed: 1 },
+    { team: "Música", required: 1, confirmed: 0 },
+    { team: "Participantes", required: 3, confirmed: 2 },
+  ]);
+  // The per-person load keeps counting assignments only.
+  expect(r.people).toHaveLength(2);
+});

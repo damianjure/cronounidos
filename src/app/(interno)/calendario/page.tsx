@@ -11,6 +11,11 @@ import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { requireAccess } from "@/lib/auth";
 import { calendarSnapshot, monthRange } from "@/lib/calendar/model";
+import {
+  participantCoverageFailed,
+  participantCoverageRows,
+  withParticipants,
+} from "@/lib/staffing/coverage";
 export default async function Calendar({
   searchParams,
 }: {
@@ -78,11 +83,24 @@ export default async function Calendar({
       .parse(result.data);
     for (const row of rows) times.set(row.id, row.start_local_time.slice(0, 5));
   }
-  data.meetings = data.meetings.map((meeting) => ({
+  // Participants and groups count in the coverage of Producción and Admin;
+  // for everyone else the call is refused and the counts stay as they were.
+  const participants = await access.client.rpc("participant_coverage", {
+    p_org: access.orgId,
+    p_from: range.from,
+    p_to: range.to,
+  });
+  const extra = participantCoverageRows.safeParse(participants.data);
+  const participantsFailed = participantCoverageFailed(
+    participants.error,
+    extra.success,
+  );
+  const extraRows = extra.success ? extra.data : [];
+  data.meetings = withParticipants(data.meetings, extraRows).map((meeting) => ({
     ...meeting,
     startLocalTime: times.get(meeting.id),
   }));
-  data.upcoming = data.upcoming.map((meeting) => ({
+  data.upcoming = withParticipants(data.upcoming, extraRows).map((meeting) => ({
     ...meeting,
     startLocalTime: times.get(meeting.id),
   }));
@@ -99,6 +117,12 @@ export default async function Calendar({
   }).format(new Date(`${range.from}T12:00:00Z`));
   return (
     <>
+      {participantsFailed && (
+        <p className="notice" role="alert">
+          No se pudieron incluir los participantes: la cobertura mostrada puede
+          estar incompleta.
+        </p>
+      )}
       <div className="page-heading">
         <div>
           <h1>Calendario</h1>

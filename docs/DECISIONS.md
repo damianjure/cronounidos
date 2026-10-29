@@ -1,5 +1,26 @@
 # Decisiones aprobadas — Crono Unidos
 
+## Paso 6 · Programa y vivo — 28/10/2026
+
+- **Pendientes del paso 6 cerrados (28/10/2026):** (1) el aviso de cobertura incompleta se decide por el código SQLSTATE `42501` de `participant_coverage`, no por el texto del mensaje. (2) Quien participa llega a `/cronograma/[id]/participantes` desde la tarjeta «próxima asignación» (primera entrada) y desde `/confirmaciones`; el menú por rol no se tocó (es de U2). (3) Los participantes salen en «Quiénes intervienen» del vivo y de la vista escenario con la regla de nombres del vivo; un grupo se muestra por su nombre. (4) La vista escenario muestra «Parte n de m · título», nunca persona, notas ni indicaciones. (5) `admin_report` cuenta participantes como fila «Participantes» (no se mezclan con un equipo real); `meeting_list` no cuenta puestos.
+- **Participantes y grupos (U5):** viven en `block_participants`/`meeting_groups`, anclados a `(reunión, client_key del bloque)` y no a una revisión, para que la confirmación sobreviva a guardar el borrador. Los invitados de una vez (`block_guests`) no cambian. Cada participante o grupo es **un** puesto requerido (nunca crítico) en la cobertura; un grupo cuenta una vez sin importar cuántas personas tenga.
+- **Partes (U6):** `block_parts` es contenido de la revisión (se congela al publicar) y es secuencial; las subactividades paralelas no se tocan. Las partes deben sumar la duración del bloque. En el vivo, `next_part` avanza dentro del bloque; con la última parte actúa como `next`; sin partes es un error. Los bloques predefinidos viven en el cliente (`src/lib/program/parts.ts`): Bautismo (con «Presentación de bautizados» y «Bautismo») y Santa Cena son públicos; Presentación de bebés, Oración por matrimonios, Ofrenda y Especial musical, internos; sin duración fija.
+- **Matriz y calendario (U13):** la matriz (Puestos y Personas) es de Producción y Admin. El calendario muestra todas las reuniones a Producción/Admin y solo aquellas donde participa a los demás. Esto **cambia el comportamiento previo** de lectores con solo `read_agenda`, que veían todas las reuniones publicadas con su cobertura. «Libre»/«No asignado» y los demás estados: ver supuestos en STATUS.
+- **Control del vivo (U11, A25):** `hand_over_live_control` cede solo a cuentas con rol Producción o Admin (más `operate_live`); lo hace el controlador actual o Admin. `take_live_control` queda como estaba para no romper el uso actual.
+- **«Ahora» público (U12):** `public_now` devuelve solo el título del último bloque público iniciado de las reuniones en curso; durante un bloque interno conserva el último público; nada antes del inicio ni después del cierre.
+- **Ingreso (U14):** `my_welcome` resume rol especial, áreas y próxima asignación solo de quien llama; `acknowledge_welcome` lo oculta. Una cuenta pendiente no recibe resumen y solo ve la agenda pública.
+- **Confirmado por el propietario (28/10/2026):** «Libre» = disponible en un equipo con algún puesto vacío y «No asignado» = disponible sin puesto vacío en su equipo; participantes y grupos = puesto requerido no crítico; «Producción asignada» = rol especial Producción o Admin.
+- **Fuera de alcance por decisiones pendientes:** «+3 min» (A29) y la ficha inferior de bloques publicados.
+- Las migraciones se escribieron y probaron solo en PGlite; no se aplicaron al Supabase compartido con Production.
+
+## U1 · Roles por área y ficha de Admin — 28/10/2026
+
+- Los roles por área y el rol especial viven en `area_roles` y `special_roles` y los asigna solo Admin con `save_member_access`. Se reflejan en `permission_grants` con `source='area_role'`, de modo que `private.can`, los grants manuales y las pruebas RLS existentes no cambian. Mapeo completo en [DATABASE.md](DATABASE.md).
+- Producción = `plan`, `assign`, `edit_roles`, `confirm`, `read_people`, `read_content`, `operate_live` sin `manage_contacts` («contactos privados no se abren por ser Producción»). Es el preset `planner` actual menos contactos, así que cualquier chequeo de Producción basado en `plan` sigue valiendo.
+- Colabora y Solo ve no agregan facultades (A27). Responsable obtiene el preset `leader` del área. Consulta no agrega nada todavía. El Responsable no puede crear cuentas ni nombrar responsables; la gestión de Colabora/Solo ve es U3.
+- Los roles se asignan a cuentas con membresía; las personas sin cuenta siguen en el directorio. «Hasta cuándo» hoy es siempre «Sin vencimiento» (los pases temporales siguen congelados).
+- Las migraciones de U1 se escribieron y probaron solo en PGlite; no se aplicaron al Supabase compartido con Production.
+
 ## Cierre Unificación Códex — 28/10/2026 (vigente)
 
 **Implementación postergada por pedido del propietario.** Acuerdos funcionales y visuales en [UNIFICACION-CODEX.md](UNIFICACION-CODEX.md), A01–A65. [Continuidad](CONTINUIDAD-CODEX-2026-10-28.md) resume el estado; [DESIGN.md](../DESIGN.md) registra intención visual, no estilos aplicados. Las secciones históricas inferiores se conservan; ante un conflicto por tema, prevalece esta revisión y el acuerdo posterior explícito.
@@ -75,7 +96,7 @@ Estas precisiones son requisitos para la evolución, no permisos ya disponibles 
 - Lectura interna: el integrante consulta todo el programa general publicado (actividades y horarios) del encuentro autorizado; detalles, notas y materiales requieren los permisos correspondientes. No concede acceso a otros encuentros.
 - Producción consulta información operativa publicada de todas las áreas de su encuentro. No abre por defecto borradores, contactos globales, feedback administrativo o notas privadas ajenas. Publicado no significa público; las solicitudes mantienen su audiencia específica.
 
-- Colaboradores de área: administración, productores autorizados y responsables de área con facultad explícita pueden conceder/retirar autorizaciones dentro de su área/alcance. Solo por eventos o reuniones seleccionados, no colaboración habitual/permanente. *Reemplazado el 27/10/2026: colaboradores permanentes del área, gestionados por el responsable.* Editar/publicar no concede por sí mismo gestión de permisos.
+- Colaboradores de área: administración, productores autorizados y responsables de área con facultad explícita pueden conceder/retirar autorizaciones dentro de su área/alcance. Solo por eventos o reuniones seleccionados, no colaboración habitual/permanente. _Reemplazado el 27/10/2026: colaboradores permanentes del área, gestionados por el responsable._ Editar/publicar no concede por sí mismo gestión de permisos.
 - La colaboración puede abarcar área completa o actividades/partes seleccionadas; usa audiencia configurada y cambiarla requiere permiso adicional. Fecha máxima y fin anticipado por cierre del evento/reunión autorizado o revocación, sin quitar permisos independientes. Granularidad técnica y acceso histórico requieren diseño.
 - Esa colaboración de edición/publicación se extiende también a Música y Sonido: Música solo antes del vivo en primera fase; Sonido antes/durante. Actualizar matriz/fichas sin inferir cambios de audiencia o facultades de producción.
 
@@ -101,6 +122,7 @@ Estas precisiones son requisitos para la evolución, no permisos ya disponibles 
 - Siguen abiertos: protocolo entre varios conductores, vigencia propia/ratificación de conducción, detalles de cambios/cierre del evento, estados/resolución e historial al cambiar destinatarios de solicitudes, y recuperación administrativa del vivo. Solicitudes compartidas, respuesta/derivación de producción con registro, visibilidad/formato, alcance seleccionable y cierre explícito del evento, suspensión derivada, inicio, publicación, relevo y retiro de conducción ya están definidos; inicio/cierre/publicación excluidos de conducción delegada. No resolver los pendientes por inferencia de un nombre de rol.
 
 Las siguientes decisiones son requisitos cerrados (17 preguntas):
+
 1. Campos personalizados por instancia **y** por tipo de bloque reutilizable.
 2. Administrador, planificador y responsable autorizado pueden gestionar confirmaciones; integrante confirma/rechaza sus propias asignaciones.
 3. Reunión publicada: editar como borrador sin afectar lo visible, o publicar cambios inmediatamente.
@@ -120,6 +142,7 @@ Las siguientes decisiones son requisitos cerrados (17 preguntas):
 17. Modo reunión EN VIVO completo en el MVP: cronómetro, horas reales, ETA, desvíos, actividad actual y próxima.
 
 Otros requisitos aprobados:
+
 - PWA desde el inicio, light/dark/system, desktop detallado y con switch Desktop/Mobile; móvil y PWA móvil usan siempre layout Mobile.
 - Calendario: mes arriba, tres próximas reuniones debajo. Indicador circular con dos semicírculos: tipo de reunión (ej. domingo azul, sábado violeta, oración verde) + cobertura.
 - Cobertura: rojo <60%, amarillo 60–89%, verde >=90% excepto si falta cualquier rol crítico. Iniciales: operador de streaming, operador de multimedia, predicador; roles configurables.
@@ -129,6 +152,7 @@ Otros requisitos aprobados:
 - Stack: Next.js/TypeScript/Tailwind/shadcn/dnd-kit/Supabase/Vercel. Codex implementa código y migraciones, controladas en GitHub.
 
 ## Implementación Sprint 3 — 16/10/2026 (sin ampliar alcance)
+
 - Los puestos por reunión son operativos, no un snapshot de actividades: cambios de prioridad/asignación actualizan cobertura inmediatamente y se advierte en UI. La plantilla guarda requisitos y cantidades, nunca confirmaciones; editarla no modifica instancias previas. La aplicación selectiva existente de bloques sigue afectando solo bloques.
 - Reemplazar un puesto crea una asignación nueva pendiente, conserva estado/fecha de la anterior y enlaza su sucesora. FK/constraint trigger diferidos permiten hacerlo atómicamente sin fabricar un rechazo para liberar el índice único; se rechazan ciclos, cruces de organización/reunión/posición y precondiciones obsoletas.
 - Reemplazar un responsable de actividad modifica únicamente el borrador. Una propuesta privada enlaza anterior/sucesora y se activa al publicar, nunca antes. Varias propuestas previas a publicación enlazan al resultado final sin heredar confirmación. Las notas permanecen en servidor y no se incluyen en las proyecciones de puestos.
@@ -138,12 +162,14 @@ Otros requisitos aprobados:
 - Regresión revisada al cierre: un snapshot histórico no puede volver a enlazar una asignación ya reemplazada para recuperar su confirmación. Un trigger valida vínculos nuevos/actualizados; los vínculos de publicaciones históricas permanecen intactos. Para volver a asignar la misma persona se crea una asignación nueva pendiente.
 
 ## Implementación Sprint 4 — operación en vivo
+
 - Operar el cronograma principal completo requiere `operate_live` global; un grant de equipo no se convierte en global. Lectura interna con agenda/planificación/operación global, sin notas ni personas en el snapshot de ejecución.
 - Iniciar congela la revisión publicada y comienza su primera actividad. Avanzar finaliza la actividad actual e inicia la siguiente en un único instante de servidor; también se puede finalizar la actual y dejar una espera antes de iniciar la siguiente. La última actividad no cierra automáticamente la reunión: cierre explícito, irreversible, con confirmación. Si se cierra antes, las pendientes quedan como no ejecutadas, no falsamente finalizadas.
 - Locks de reunión, versión esperada y UUID de operación idempotente evitan doble avance por reintentos y operadores simultáneos. Se puede seguir editando un borrador, pero no publicar ni cancelar una reunión iniciada; publicado y ejecución permanecen vinculados a la revisión congelada.
 - Instantes reales del servidor, reloj de UI monotónico recalibrado al consultar, ETA basada en duración restante (sin asumir que una actividad vencida terminó). Realtime notifica versión mínima bajo RLS; se vuelve a consultar el snapshot autorizado. Polling y reconciliación al reconectar como respaldo; nunca se encolan transiciones offline.
 
 ## Primer componente Sprint 5 — destinatarios congelados
+
 - Capturar en esquema privado participantes del plan publicado al iniciar/cerrar, responsables autorizados de los equipos involucrados y operadores de cada transición. No incluir personas agregadas solamente a borradores. Capturar reemplazos operativos durante la reunión y conservar las personas anteriores.
 - Deduplicar por reunión/persona y reunión/usuario, aun con varios roles; completar una cuenta originalmente ausente sin transferir silenciosamente una identidad ya capturada. Esta captura no crea solicitudes ni avisos antes de +10 min; scheduler, respuestas y notificaciones siguen pendientes en `SPRINT-5.md`.
 
@@ -162,25 +188,31 @@ Se conserva el backend Next.js/Supabase aprobado: un worker POST de servidor usa
 La idempotencia externa tiene TTL, no duración infinita: payload/key congelados, leases y reintentos auditados dentro de diez minutos; luego revisión sin reenvío automático. El cambio Preview→Production reveló un caso importante: congelar remitente/origen por sí solo permitiría enviar un retry antiguo con el remitente temporal. Se bloquea ese payload ante configuración distinta y queda `configuration_changed` para revisión, sin mutarlo ni enviarlo desde Production. Ver `EMAIL.md` para configuración y límites verificados.
 
 ## Correo: bloqueo de IP de Brevo — 17/10/2026
+
 - Se desactiva el bloqueo de IP para API de Brevo (ajuste de cuenta) porque Vercel no tiene egress fijo. Se descartan IPs puntuales (inestables) e IPs estáticas pagas de Vercel. Riesgo y mitigaciones en `EMAIL.md`.
 
 ## Seguridad web: Content-Security-Policy — 17/10/2026
+
 - Se agrega CSP en `next.config.ts` como **`Content-Security-Policy-Report-Only`**: no bloquea nada; las violaciones aparecen en la consola del navegador. Orígenes: `'self'` y el origen de `NEXT_PUBLIC_SUPABASE_URL` (HTTPS y WSS para Realtime). `frame-ancestors 'none'`, `object-src 'none'`.
 - `'unsafe-inline'` en scripts/estilos es necesario hoy para Next.js sin nonces; endurecer con nonces es mejora posterior.
 - Gate de Production: recorrer Preview (login, editor, subida, en vivo, feedback, PWA) sin violaciones y cambiar el header a `Content-Security-Policy`.
 - **Actualización 17/10/2026:** recorrido hecho y header cambiado a `Content-Security-Policy`. La única violación propia era la prueba `new Function` de zod v4 (no rompe nada porque zod usa otro camino), y se evita con `z.config({ jitless: true })` en `providers.tsx`. El toolbar de Vercel (`vercel.live`) se permite en `script-src`/`frame-src` solo con `VERCEL_ENV=preview`; en cualquier otro entorno `frame-src 'none'`.
 
 ## Altas de usuarios: limpieza ante fallo — 17/10/2026
+
 - Si `register_invited_member` falla después de crear/invitar la cuenta en Auth, `provisionUser` elimina esa cuenta con el cliente privilegiado de servidor (`error=membresia`, se puede reintentar con el mismo correo). Si el borrado también falla, `error=membresia-huerfana` pide eliminarla desde Supabase Auth. Una invitación ya enviada queda con enlace inválido.
 
 ## Validación de acciones de administración — 17/10/2026
+
 - `approveMember`, `linkPerson`, `suspendMember`, `grantPermission` y `revokePermission` validan con zod (`src/lib/auth-validation.ts`): UUIDs, rol (`admin/planner/leader/member`) y permiso (enum `permission_action`) antes de consultar la base; entrada inválida → `error=datos`. La autorización real sigue en RPC/RLS. Si se agrega un valor al enum SQL, actualizar `permissionActions`. Tests: `tests/admin-input.test.ts`.
 
 ## Editor: movimientos durante un guardado — 17/10/2026
+
 - Antes, un arrastre/teclado/botón de mover mientras había un guardado en curso se ignoraba en silencio. Ahora se **encola**: se muestra de inmediato (optimista) con el aviso "Movimiento en cola" y, al terminar el guardado, los movimientos encolados se aplican en orden sobre el snapshot persistido (versión nueva, nunca la vieja) y se guardan en una sola operación. Se identifican por `clientKey`, que es estable entre guardados.
 - Si el guardado en curso falla, el rollback también descarta los movimientos encolados y se informa. Solo los movimientos se encolan; guardar/publicar manual mientras hay un guardado en curso sigue sin duplicarse.
 
 ## Infraestructura y resiliencia tras pruebas de estrés — 17/10/2026
+
 - **Región de funciones:** `vercel.json` fija `"regions": ["gru1"]` (São Paulo), igual que Supabase. Antes las funciones corrían en `iad1` (Washington) y cada página cruzaba varias veces entre continentes. Se aplica en el próximo deploy.
 - **Modo en vivo, lecturas directas a Supabase:** la consola lee `get_live_snapshot` desde el navegador (RPC con RLS) en vez de la server action `readLive`, para no concentrar el tráfico de muchos dispositivos detrás de una IP compartida en funciones de Vercel (riesgo de mitigación automática). Las operaciones (`operateLive`) siguen siendo server actions con requestId y versión. El polling es de 10 s sin Realtime y de 45 s con Realtime sano; el refetch disparado por Realtime tiene un jitter de 0–2,5 s. Un error de transporte de supabase-js (sin `code`) se trata como corte de red: bloquea los controles y conserva la última lectura. La E2E de respuesta tardía ahora intercepta `**/rest/v1/rpc/get_live_snapshot`.
 - **Doble envío:** los formularios con server actions usan `SubmitButton` (`useFormStatus`). Mientras se envía, todos sus botones quedan deshabilitados y el que se tocó muestra "Guardando…", para evitar errores de "conflicto" por doble toque.
@@ -239,21 +271,17 @@ Aprobado optimizar la demora sin quitar controles: después de `getUser`, membre
 
 Dos pasadas de prefijo detectaron que una lectura tardía de iconos podía recrear la caché pública borrada por logout: `caches.open` también escribe al crear el contenedor. Las lecturas de shell/fallback usan `caches.match` con `cacheName` exacto; solo instalación crea la caché. Cache miss de iconos usa red y fallback ausente devuelve 503; ninguna búsqueda en cachés de otras apps. Diez tests PWA aprobados (dos regresiones rojo/verde root y `/crono`) y prefijo completo 8/8 tras fix, sin cambiar aserciones ni timeouts. Revertible solo en `public/sw.js` y tests PWA; no cambios de scope, datos privados ni RLS.
 
-
 ## Contactos autorizados — 20/10/2026
 
 Correo/teléfono opcionales separados del directorio de nombres y de la identidad Auth. Administración y planificación: lectura organizacional y edición. Responsables: lectura únicamente de personas de sus equipos mediante permisos existentes; sin edición de contactos. No crear/vincular cuentas automáticamente ni enviar comunicaciones. Validación y activación descritas en `CONTACTOS-DIRECTORIO.md`.
-
 
 ## Activación de contactos aprobada — 20/10/2026
 
 El propietario autorizó la migración aditiva en Supabase compartido y el despliegue Preview, más actualización documental. Aplicados y verificados; aplicación Production sin promoción. No implica permiso para enviar invitaciones o mensajes, crear cuentas ni ampliar funcionalidades. Detalle en `CONTACTOS-DIRECTORIO.md`.
 
-
 ## Alcance de alta y Editor confirmado — 21/10/2026
 
 Alta en una superficie con datos/contactos, varios equipos y varias funciones por equipo, más acceso de aplicación opcional reservado a administración. Editor solo modifica cronogramas y contenidos: no administra cuentas, permisos ni contactos. No renombrar Planificador ni reutilizar su acceso a contactos para simular Editor. Equipo/función sigue independiente del acceso Auth; guardar persona no envía invitaciones ni aprueba cuentas. Confirmados los requisitos; la interacción propuesta y cambios técnicos siguen sin implementar. Ver `briefs/ALTA-UNIFICADA-2026-10-21.md` y `UX-SKILLS-REVIEW-2026-10-21.md`.
-
 
 ## Evolución aprobada — checkpoint local 21/10/2026
 
@@ -262,10 +290,11 @@ Dirección de alta unificada aprobada. T1 Editor/contactos separado y T2 funcion
 Alta unificada, selector múltiple, invitación recuperable y resto de mejoras visuales aún pendientes; no hay nueva UI de funciones ni cambio de tokens. Ver `STATUS.md` para el cierre local 385 tests/41 suites y 127 E2E aplicables. Tres migraciones locales, ninguna compartida/remota; Production intacta y aceptación física PWA/piloto pendiente.
 
 ## Modo en vivo v2 — aprobado por el propietario el 22/10/2026
+
 - «Ahora» en azul claro y «Sigue» en lila claro, siempre con etiqueta escrita; el ámbar queda para alertas de cobertura.
 - Durante la reunión no se muestran estados de confirmación; solo antes de iniciar, un aviso con no disponibles y sin responder.
 - Hasta 3 personas se nombran; con más, resumen por equipos.
-- La nota destacada es un campo nuevo y corto («Indicación para en vivo», máx. 140), no las notas privadas. *Reemplazado el 27/10/2026: una indicación por área más una general de Producción (ver «Modelo simplificado de acceso»).*
+- La nota destacada es un campo nuevo y corto («Indicación para en vivo», máx. 140), no las notas privadas. _Reemplazado el 27/10/2026: una indicación por área más una general de Producción (ver «Modelo simplificado de acceso»)._
 - La vista escenario no muestra notas, indicaciones, archivos ni confirmaciones.
 - Mensajes en vivo solo dentro de la app (sin push), enviados por quien opera en vivo, a escenario, a todos los equipos o a uno, destinados a las personas asignadas en esa reunión.
 - Archivos visibles solo con `read_content`: ver la agenda no implica ver contenidos.
@@ -276,14 +305,17 @@ Alta unificada, selector múltiple, invitación recuperable y resto de mejoras v
 El propietario eligió marcar los dos casos: asterisco rojo (`var(--danger)`) en la etiqueta de cada campo obligatorio y «(opcional)» en los opcionales, con la leyenda «Los campos marcados con * son obligatorios.» al principio de cada formulario que tenga uno. El asterisco es `aria-hidden`: el lector de pantalla anuncia «obligatorio» por el atributo `required` del control. Una casilla de confirmación obligatoria lleva el asterisco pero no exige la leyenda; un grupo de opciones lo lleva en su `legend`. Usar `RequiredLabel`, `RequiredMark` y `RequiredLegend` de `src/components/ui/required.tsx`; `tests/e2e/required-fields.ts` lo comprueba.
 
 ## Decisión 1 del plan 26/10/2026 — iniciar el vivo no invalida el editor
+
 - **Decidido por el propietario el 26/10/2026:** `transition_live('start')` ya no incrementa `meetings.version`. Un editor abierto antes del inicio puede seguir guardando su borrador, como ya decía Sprint 4; publicar o cancelar una reunión iniciada sigue bloqueado por `private.guard_started_meeting`.
 - Implementado en la migración nueva `20261028090100_live_start_keeps_editor_version.sql` (la migración de Sprint 4 no se editó). Reemplaza la intención del comentario «Invalidate editors opened before the live freeze» de `sprint4_live_operations.sql:78-79`. El cierre del vivo conserva su incremento.
 
 ## Paso 5 del plan 26/10/2026 — control del vivo y motivo de rechazo
+
 - **Control único del vivo:** quien inicia la reunión es el controlador. Los demás operadores miran y pueden tomar el control tras una confirmación explícita; el traspaso queda registrado. Un controlador puede ceder sin dejar el vivo en manos de nadie: con el control libre, cualquier operador con `operate_live` puede avanzar. Es el modelo de Planning Center LIVE, sin permisos finos nuevos (la matriz C01–C62 sigue congelada).
 - **Motivo al rechazar:** obligatorio (3 a 300 caracteres) para «No disponible»; privado, visible para planificación y líderes solo a través del aviso. Cambia el contrato de `respond_assignments`/`confirm_assignment` (parámetro opcional `p_reason`). Elegido por el plan (modelo Elvanto); no se pidió confirmación aparte al propietario.
 
 ## Decisiones abiertas cerradas — 27/10/2026
+
 - **Motivo de rechazo en el historial:** el propietario decidió conservarlo al volver a confirmar. Hoy se borra; falta implementarlo (requiere una migración nueva).
 - **Broadcast del vivo:** sigue siendo solo un aviso de «hay algo nuevo»; cada cliente pide el snapshot. Se revisa con las mediciones del piloto físico (objetivo p95 ≤ 1 s).
 - **Correo:** queda apagado. El resumen diario no se hace por ahora.

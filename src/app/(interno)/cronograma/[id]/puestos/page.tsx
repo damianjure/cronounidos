@@ -111,7 +111,8 @@ export default async function Positions({
       <h1>Puestos · {view.title}</h1>
       <p>
         <Link href={`/cronograma/${id}`}>Volver al cronograma</Link> ·{" "}
-        <Link href={`/confirmaciones?meeting=${id}`}>Confirmaciones</Link>
+        <Link href={`/confirmaciones?meeting=${id}`}>Confirmaciones</Link> ·{" "}
+        <Link href={`/cronograma/${id}/participantes`}>Participantes</Link>
       </p>
       <p className="notice">
         Los puestos y su cobertura son operativos: se actualizan inmediatamente.

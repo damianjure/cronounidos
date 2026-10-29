@@ -13,6 +13,7 @@ import {
   liveFocus,
   liveTiming,
   minutesLabel,
+  blockPeople,
   peopleSummary,
   type LiveSnapshot,
 } from "@/lib/live/model";
@@ -25,11 +26,16 @@ import {
 } from "@/lib/live/model";
 import { sendClientEvent } from "@/lib/client-beacon";
 import { driftMs, updateLatencyMs } from "@/lib/live/diagnostics";
+import { nextStep, partIndicator, runningPart } from "@/lib/program/parts";
+import { useMobileLayout } from "@/components/use-mobile-layout";
 import { LiveMessageComposer } from "./live-message-composer";
 import { useWakeLock } from "./use-wake-lock";
 import {
   controlLive,
+  handOverLive,
   operateLive,
+  readLiveCandidates,
+  type LiveCandidate,
   type LiveResult,
 } from "@/app/(interno)/en-vivo/[id]/actions";
 // Reads go straight from the browser to Supabase (RPC under RLS), not through
@@ -41,7 +47,7 @@ const POLL_WITH_REALTIME_MS = 45000;
 const REALTIME_JITTER_MS = 2500;
 // Broadcast has no per-subscriber authorization cost, so a short spread is enough.
 const BROADCAST_JITTER_MS = 400;
-type Command = "start" | "next" | "finish_block" | "close";
+type Command = "start" | "next" | "next_part" | "finish_block" | "close";
 export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const [snapshot, setSnapshot] = useState<LiveSnapshot | null>(initial);
   const [now, setNow] = useState(Date.parse(initial.serverNow));
@@ -51,7 +57,10 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const [realtime, setRealtime] = useState(false);
   const [closeAcknowledged, setCloseAcknowledged] = useState(false);
   const [stage, setStage] = useState(false);
+  const mobileLayout = useMobileLayout();
   const [control, setControl] = useState<LiveControl | null>(null);
+  // Producción or Admin accounts that can receive control (A25).
+  const [candidates, setCandidates] = useState<LiveCandidate[]>([]);
   const [confirmTake, setConfirmTake] = useState(false);
   const stageDialog = useRef<HTMLDialogElement>(null);
   const stageTrigger = useRef<HTMLButtonElement>(null);
@@ -371,6 +380,17 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       if (mounted.current) setPending(false);
     }
   }
+  async function handOver(userId: string) {
+    if (pending || !online || !userId) return;
+    setPending(true);
+    try {
+      const result = await handOverLive(initial.meetingId, userId);
+      if (!result.ok) setMessage(result.message);
+      await refresh();
+    } finally {
+      if (mounted.current) setPending(false);
+    }
+  }
   async function changeControl(action: "take" | "release") {
     if (pending || !online) return;
     setPending(true);
@@ -445,20 +465,25 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const holdsControl = canActAsController(control);
   const operating = snapshot.canOperate && !finished && holdsControl;
   const watching = snapshot.canOperate && !finished && !holdsControl;
-  const nextPeople = next && peopleSummary(next.people);
+  const nextAll = next ? blockPeople(next) : [];
+  const nextPeople = next && peopleSummary(nextAll);
   const pendingAnswers = snapshot.confirmations
     ? snapshot.confirmations.unavailable + snapshot.confirmations.pending
     : 0;
+  const step = nextStep(snapshot);
+  const partNow = runningPart(active ?? undefined);
   const advance = snapshot.canOperate && snapshot.status === "running" && (
     <Button
       disabled={pending || !online || (!active && !next)}
-      onClick={() => void operate("next")}
+      onClick={() => void operate(step.kind === "part" ? "next_part" : "next")}
     >
-      {focus.free && nextName
-        ? `Empezar ${nextName}`
-        : active
-          ? "Finalizar y avanzar"
-          : "Iniciar siguiente actividad"}
+      {step.kind === "part"
+        ? step.label
+        : focus.free && nextName
+          ? `Empezar ${nextName}`
+          : active
+            ? "Finalizar y avanzar"
+            : "Iniciar siguiente actividad"}
     </Button>
   );
   const done = finished
@@ -571,6 +596,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           </Link>
         </p>
       )}
+      <div className="live-columns">
       <section
         className="panel live-card live-now"
         data-active={!!active || undefined}
@@ -586,6 +612,15 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               {durationLabel(active.elapsedSeconds)}
             </p>
             <p>{remaining}</p>
+            {active.parts.length > 0 && (
+              <p className="live-part" aria-label="Parte en curso">
+                Parte{" "}
+                {Math.max(1, active.parts.findIndex((p) => p.id === partNow?.id) + 1)}{" "}
+                de {active.parts.length}
+                {partNow ? ` · ${partNow.title}` : ""}
+                {partNow?.personName ? ` · ${partNow.personName}` : ""}
+              </p>
+            )}
             <div className="live-progress" aria-hidden="true">
               <span style={{ width: `${progress}%` }} />
             </div>
@@ -603,6 +638,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         <section
           className="panel live-card live-next"
           data-prepare={focus.prepare || undefined}
+          data-big={!snapshot.canOperate || undefined}
           aria-label="Próxima actividad"
         >
           <p className="live-tag">
@@ -633,7 +669,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                   <details>
                     <summary>Ver los {nextPeople.total}</summary>
                     <ul>
-                      {next.people.map((p, i) => (
+                      {nextAll.map((p, i) => (
                         <li key={i}>
                           {p.name ?? "Persona asignada"}
                           {p.role ? ` · ${p.role}` : ""}
@@ -649,6 +685,23 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             <div className="live-note">
               <h3>Indicación para en vivo</h3>
               <p>{next.liveNote}</p>
+            </div>
+          )}
+          {next.parts.length > 0 && (
+            <div className="live-parts">
+              <h3>Partes</h3>
+              <ol>
+                {next.parts.map((p) => (
+                  <li key={p.id}>
+                    {p.title} <small>· {Math.round(p.durationSeconds / 60)} min</small>
+                    {p.personName ? <small> · {p.personName}</small> : null}
+                    {p.note && <p className="live-note">{p.note}</p>}
+                    {Object.values(p.areaNotes).map((note, i) => (
+                      <p key={i} className="live-note">{note}</p>
+                    ))}
+                  </li>
+                ))}
+              </ol>
             </div>
           )}
           {next.files.map((file) => {
@@ -676,11 +729,13 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           </p>
         </section>
       )}
+      </div>
       <section
         className="panel live-plan"
         aria-label="Ejecución de actividades"
       >
-        <h2>Planificado vs. real</h2>
+        <details open={!mobileLayout} className="live-plan-fold">
+        <summary><strong>Planificado vs. real</strong></summary>
         {done.length > 0 && (
           <details>
             <summary>
@@ -690,6 +745,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           </details>
         )}
         <ol className="member-list">{rest.map(row)}</ol>
+        </details>
       </section>
       {snapshot.canOperate && snapshot.status === "running" && (
         <section className="notice" aria-label="Control del vivo">
@@ -730,8 +786,31 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                   disabled={pending}
                   onClick={() => void changeControl("release")}
                 >
-                  Ceder el control
+                  Soltar el control
                 </Button>
+                <label className="live-handover">
+                  Ceder a{" "}
+                  <select
+                    defaultValue=""
+                    disabled={pending || !online}
+                    onFocus={() => {
+                      if (!candidates.length)
+                        void readLiveCandidates(initial.meetingId).then(setCandidates);
+                    }}
+                    onChange={(e) => void handOver(e.target.value)}
+                  >
+                    <option value="" disabled>
+                      Elegir Producción o Admin
+                    </option>
+                    {candidates
+                      .filter((c) => c.name)
+                      .map((c) => (
+                        <option key={c.userId} value={c.userId}>
+                          {c.name}
+                        </option>
+                      ))}
+                  </select>
+                </label>
               </>
             )
           )}
@@ -846,6 +925,11 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                   <span style={{ width: `${progress}%` }} />
                 </div>
                 <p className="live-stage-meta">{remaining}</p>
+                {active.parts.length > 0 && (
+                  <p className="live-stage-meta" aria-label="Parte en curso">
+                    {partIndicator(active)}
+                  </p>
+                )}
               </>
             )}
           </section>
@@ -867,7 +951,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 (nextPeople.mode === "names" ? (
                   nextPeople.people.length > 0 && (
                     <p className="live-stage-meta">
-                      {next.people
+                      {nextAll
                         .map((p) => p.name ?? p.role ?? "Persona asignada")
                         .join(" · ")}
                     </p>

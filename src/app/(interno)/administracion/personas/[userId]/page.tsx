@@ -1,0 +1,209 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import { SubmitButton } from "@/components/submit-button";
+import { requireAccess } from "@/lib/auth";
+import {
+  accessSummary,
+  areaLevels,
+  levelLabel,
+  specialRoles,
+  specialRoleLabel,
+  type AreaLevel,
+  type SpecialRole,
+} from "@/lib/area-roles";
+import { saveMemberAccess } from "../actions";
+
+type Profile = {
+  display_name: string;
+  email: string | null;
+  person_id: string | null;
+} | null;
+
+/** Admin · aprobar ficha: link person, area roles, special role, then the summary. */
+export default async function AdminMemberCard({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ userId: string }>;
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
+  const { userId } = await params;
+  if (!z.uuid().safeParse(userId).success) notFound();
+  const a = await requireAccess();
+  if (a.state !== "approved") return null;
+  const { data: allowed, error: permError } = await a.client.rpc(
+    "has_permission",
+    { p_org: a.orgId, p_permission: "administer", p_team: null },
+  );
+  if (permError) throw new Error("No se pudieron verificar los permisos.");
+  if (!allowed)
+    return (
+      <section className="panel">
+        <h1>Ficha</h1>
+        <p>Tu cuenta no tiene permiso para administrar accesos.</p>
+      </section>
+    );
+  const [member, people, teams, areaRoles, special, grants] = await Promise.all(
+    [
+      a.client
+        .from("memberships")
+        .select("status,profiles(display_name,email,person_id)")
+        .eq("org_id", a.orgId)
+        .eq("user_id", userId)
+        .maybeSingle(),
+      a.client
+        .from("people")
+        .select("id,first_name,last_name")
+        .eq("org_id", a.orgId)
+        .order("last_name"),
+      a.client
+        .from("teams")
+        .select("id,name")
+        .eq("org_id", a.orgId)
+        .eq("active", true)
+        .order("name"),
+      a.client
+        .from("area_roles")
+        .select("team_id,level")
+        .eq("org_id", a.orgId)
+        .eq("user_id", userId),
+      a.client
+        .from("special_roles")
+        .select("role")
+        .eq("org_id", a.orgId)
+        .eq("user_id", userId)
+        .maybeSingle(),
+      a.client
+        .from("permission_grants")
+        .select("permission,team_id")
+        .eq("org_id", a.orgId)
+        .eq("subject_user_id", userId),
+    ],
+  );
+  if (
+    member.error ||
+    people.error ||
+    teams.error ||
+    areaRoles.error ||
+    special.error ||
+    grants.error
+  )
+    throw new Error("No se pudo cargar la ficha.");
+  if (!member.data) notFound();
+  const profile = member.data.profiles as unknown as Profile;
+  const pending = member.data.status === "pending";
+  const currentSpecial =
+    (special.data?.role as SpecialRole | undefined) ?? null;
+  const summary = accessSummary(grants.data ?? [], teams.data ?? []);
+  const flags = await searchParams;
+  return (
+    <>
+      <div className="page-heading">
+        <div>
+          <h1>{pending ? "Aprobar ficha" : "Ficha"}</h1>
+          <p className="muted">
+            {profile?.display_name || userId} ·{" "}
+            {profile?.email || "Correo no disponible"}
+          </p>
+        </div>
+        <Link className="button button-outline" href="/administracion/personas">
+          Volver a personas
+        </Link>
+      </div>
+      {flags.error && (
+        <p role="alert" className="notice error">
+          No se pudo guardar la ficha. Revisá los datos e intentá de nuevo.
+        </p>
+      )}
+      {flags.ok && (
+        <p role="status" className="notice">
+          Ficha guardada.
+        </p>
+      )}
+      <form action={saveMemberAccess} className="panel">
+        <input type="hidden" name="orgId" value={a.orgId} />
+        <input type="hidden" name="userId" value={userId} />
+        <h2>1. Persona del directorio</h2>
+        <label>
+          Vincular con{" "}
+          <select name="personId" defaultValue={profile?.person_id ?? ""}>
+            <option value="">Sin vincular</option>
+            {people.data?.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.first_name} {p.last_name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <h2>2. Rol por área</h2>
+        <p className="muted">
+          Pertenecer a un área no abre todas las reuniones. La función
+          (camarógrafo, pastor) no concede permisos.
+        </p>
+        <ul className="member-list">
+          {teams.data?.map((t) => (
+            <li key={t.id}>
+              <label>
+                {t.name}{" "}
+                <select
+                  name={`area:${t.id}`}
+                  defaultValue={
+                    areaRoles.data?.find((r) => r.team_id === t.id)?.level ?? ""
+                  }
+                >
+                  <option value="">Sin rol en esta área</option>
+                  {areaLevels.map((l) => (
+                    <option key={l} value={l}>
+                      {levelLabel(l as AreaLevel)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </li>
+          ))}
+        </ul>
+        <h2>3. Rol especial (opcional)</h2>
+        <label>
+          Rol especial{" "}
+          <select name="special" defaultValue={currentSpecial ?? ""}>
+            <option value="">{specialRoleLabel(null)}</option>
+            {specialRoles.map((r) => (
+              <option key={r} value={r}>
+                {specialRoleLabel(r)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p className="muted">
+          Admin puede todo, incluso conducir el vivo, sin necesitar Producción.
+        </p>
+        <SubmitButton>
+          {pending ? "Aprobar y guardar" : "Guardar ficha"}
+        </SubmitButton>
+      </form>
+      <section
+        className="panel"
+        style={{ marginTop: 24 }}
+        aria-label="Resumen de acceso"
+      >
+        <h2>Resumen de lo guardado</h2>
+        <dl>
+          <dt>Puede ver</dt>
+          <dd>{summary.view.join(", ")}</dd>
+          <dt>Puede publicar</dt>
+          <dd>{summary.publish ? "Sí" : "No"}</dd>
+          <dt>Puede conducir</dt>
+          <dd>{summary.conduct ? "Sí" : "No"}</dd>
+          <dt>Hasta cuándo</dt>
+          <dd>{summary.until}</dd>
+        </dl>
+        {pending && (
+          <p className="muted">
+            La cuenta sigue pendiente hasta guardar la ficha.
+          </p>
+        )}
+      </section>
+    </>
+  );
+}

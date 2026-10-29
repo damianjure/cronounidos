@@ -80,6 +80,17 @@ export const subactivitySchema = z.object({
   fieldSchema: z.array(fieldDefinition).max(50),
   customFields: fieldValues,
 });
+export const MAX_BLOCK_PARTS = 30;
+// Sequential part of a block (U6): never confused with parallel sub-activities.
+export const partSchema = z.object({
+  clientKey: uuid,
+  title: z.string().trim().min(1).max(200),
+  personId: uuid.nullable().default(null),
+  durationSeconds: z.number().int().min(0).max(86400),
+  note: z.string().max(500).default(""),
+  // Indication per area (team id → text up to 140 characters).
+  areaNotes: z.record(uuid, z.string().trim().max(140)).default({}),
+});
 export const blockSchema = z.object({
   id: uuid.nullable(),
   clientKey: uuid,
@@ -104,6 +115,7 @@ export const blockSchema = z.object({
   resourceIds: z.array(uuid).max(100),
   responsibles: z.array(responsibleSchema).max(100),
   guests: z.array(guestSchema).max(MAX_BLOCK_GUESTS).default([]),
+  parts: z.array(partSchema).max(MAX_BLOCK_PARTS).default([]),
   subactivities: z.array(subactivitySchema).max(100),
 });
 export const metadataSchema = z.object({
@@ -159,6 +171,15 @@ export const snapshotSchema = z
           message: "El tiempo libre no lleva responsables ni paralelas.",
           path: ["blocks", index],
         });
+      if (b.parts.length) {
+        const total = b.parts.reduce((n, p) => n + p.durationSeconds, 0);
+        if (isFreeBlock(b) || total !== b.durationSeconds)
+          ctx.addIssue({
+            code: "custom",
+            message: "Las partes deben sumar la duración del bloque.",
+            path: ["blocks", index, "parts"],
+          });
+      }
       validateFields(b.fieldSchema, b.customFields, (msg) =>
         ctx.addIssue({
           code: "custom",
@@ -276,6 +297,7 @@ export function emptyBlock(
     resourceIds: [],
     responsibles: [],
     guests: [],
+    parts: [],
     subactivities: [],
   };
 }
@@ -440,6 +462,14 @@ export function copyForPreview(
           responsibles: options.responsibles
             ? b.responsibles.map((a) => ({ ...a, assignmentId: null }))
             : [],
+          // Parts keep the structure; people and notes follow the copy options.
+          parts: b.parts.map((p) => ({
+            ...p,
+            clientKey: crypto.randomUUID(),
+            personId: options.responsibles ? p.personId : null,
+            note: options.notes ? p.note : "",
+            areaNotes: options.notes ? { ...p.areaNotes } : {},
+          })),
           subactivities: b.subactivities.map((s) => ({
             ...s,
             clientKey: crypto.randomUUID(),

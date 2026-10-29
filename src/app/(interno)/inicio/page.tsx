@@ -9,10 +9,12 @@ import { signOut } from "@/app/auth/actions";
 import { calendarAssignment } from "@/lib/calendar/ics";
 import { onboardingSteps } from "@/lib/onboarding";
 import { z } from "zod";
+import { LEVEL_LABEL, SPECIAL_LABEL, showWelcome, welcome } from "@/lib/welcome";
+import { acknowledgeWelcome } from "./actions";
 export default async function Dashboard() {
   const access = await requireAccess();
   if (access.state !== "approved") return null;
-  const [notifications, edit, admin, upcoming, mine] = await Promise.all([
+  const [notifications, edit, admin, upcoming, mine, intro] = await Promise.all([
     access.client
       .from("personal_notifications")
       .select("id", { count: "exact", head: true })
@@ -35,7 +37,11 @@ export default async function Dashboard() {
     // Only the caller's own published assignments, never the meetings an
     // administrator can confirm for others.
     access.client.rpc("my_assignment_calendar"),
+    access.client.rpc("my_welcome"),
   ]);
+  // A failed or malformed summary just hides the card.
+  const introParsed = welcome.safeParse(intro.data);
+  const firstEntry = introParsed.success ? introParsed.data : null;
   const own = z.array(calendarAssignment).safeParse(mine.data);
   // Each card degrades on its own: supabase-js returns errors as values, so a
   // failed query must never take the whole home down on a Sunday.
@@ -91,6 +97,51 @@ export default async function Dashboard() {
           </p>
         </div>
       </div>
+      {showWelcome(firstEntry) && firstEntry && (
+        <section className="panel" aria-labelledby="welcome-title">
+          <h2 id="welcome-title">Así quedó tu cuenta</h2>
+          {firstEntry.special && (
+            <p>
+              Rol: <strong>{SPECIAL_LABEL[firstEntry.special]}</strong>
+            </p>
+          )}
+          {firstEntry.areas.length > 0 ? (
+            <ul className="welcome-areas">
+              {firstEntry.areas.map((a) => (
+                <li key={a.team} className="pill">
+                  {a.team} · {LEVEL_LABEL[a.level]}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">Todavía no tenés un área asignada.</p>
+          )}
+          {firstEntry.next ? (
+            <>
+              <p>
+                Tu próxima asignación:{" "}
+                <Link href={`/cronograma/${firstEntry.next.meetingId}/ver`}>
+                  {firstEntry.next.title}
+                </Link>{" "}
+                · {firstEntry.next.date}
+                {firstEntry.next.detail ? ` · ${firstEntry.next.detail}` : ""}
+              </p>
+              <p>
+                <Link
+                  href={`/cronograma/${firstEntry.next.meetingId}/participantes`}
+                >
+                  Confirmar participación
+                </Link>
+              </p>
+            </>
+          ) : (
+            <p className="muted">Todavía no tenés asignaciones próximas.</p>
+          )}
+          <form action={acknowledgeWelcome}>
+            <SubmitButton>Entendido</SubmitButton>
+          </form>
+        </section>
+      )}
       {count > 0 && (
         <p className="notice" role="status">
           <Link href="/feedback">

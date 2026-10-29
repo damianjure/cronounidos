@@ -1,4 +1,5 @@
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { accessContext } from "@/lib/auth";
 import { requestAccess, signOut } from "@/app/auth/actions";
@@ -18,6 +19,9 @@ export default async function Pending({
       <p className="muted" style={{ marginTop: 16 }}>
         Verificar el correo es el primer paso. Un administrador debe aprobar tu
         membresía para acceder al equipo.
+      </p>
+      <p className="muted">
+        Mientras tanto podés ver la <Link href="/">agenda pública</Link>.
       </p>
       {params.error && (
         <p role="alert" className="form-message error">

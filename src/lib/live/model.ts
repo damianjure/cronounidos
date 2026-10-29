@@ -11,6 +11,8 @@ export const liveSnapshot = z.object({
   startedAt: instant.nullable(),
   closedAt: instant.nullable(),
   activeBlockId: z.uuid().nullable(),
+  // Running part inside the active block (U6); null for simple blocks.
+  activePartId: z.uuid().nullable().default(null),
   serverNow: instant,
   blocks: z.array(
     z.object({
@@ -27,6 +29,24 @@ export const liveSnapshot = z.object({
       actualStart: instant.nullable(),
       actualEnd: instant.nullable(),
       status: z.enum(["pending", "running", "finished"]),
+      // Sequential parts of the block (U6); empty for a simple block.
+      parts: z
+        .array(
+          z.object({
+            id: z.uuid(),
+            title: z.string(),
+            durationSeconds: z.number().int().nonnegative(),
+            status: z.enum(["pending", "running", "finished"]),
+            actualStart: instant.nullable(),
+            actualEnd: instant.nullable(),
+            personName: z.string().nullable(),
+            // Operator only; other readers get null.
+            note: z.string().nullable(),
+            // Per-area indications: all for operators, the reader's own areas otherwise.
+            areaNotes: z.record(z.string(), z.string()).default({}),
+          }),
+        )
+        .default([]),
       // Short indication for the operator; null for other readers.
       liveNote: z.string().nullable().default(null),
       // Names only under the read_people rule; declines excluded.
@@ -36,6 +56,17 @@ export const liveSnapshot = z.object({
             name: z.string().nullable(),
             team: z.string().nullable(),
             role: z.string().nullable(),
+          }),
+        )
+        .default([]),
+      // Participants and groups of the block (U5). A person's name follows the
+      // same rule as `people`; a group is always shown by its name.
+      participants: z
+        .array(
+          z.object({
+            kind: z.enum(["person", "group"]),
+            name: z.string().nullable(),
+            role: z.string(),
           }),
         )
         .default([]),
@@ -91,7 +122,7 @@ export const liveCommand = z.object({
   meetingId: z.uuid(),
   version: z.number().int().nonnegative(),
   requestId: z.uuid(),
-  command: z.enum(["start", "next", "finish_block", "close"]),
+  command: z.enum(["start", "next", "next_part", "finish_block", "close"]),
 });
 export function liveTiming(snapshot: LiveSnapshot, now: number) {
   if (!Number.isFinite(now)) throw new Error("Reloj inválido");
@@ -136,7 +167,19 @@ export function liveTiming(snapshot: LiveSnapshot, now: number) {
       snapshot.status === "finished" ? Date.parse(snapshot.closedAt!) : cursor,
   };
 }
-type LivePerson = LiveSnapshot["blocks"][number]["people"][number];
+type LiveBlock = LiveSnapshot["blocks"][number];
+type LivePerson = LiveBlock["people"][number];
+// «Quiénes intervienen»: assigned people plus participants and groups.
+export function blockPeople(block: LiveBlock): LivePerson[] {
+  return [
+    ...block.people,
+    ...block.participants.map((p) =>
+      p.kind === "group"
+        ? { name: p.role, team: "Participantes", role: null }
+        : { name: p.name, team: "Participantes", role: p.role || null },
+    ),
+  ];
+}
 // Up to three people are named; a bigger group is summarised by team so the
 // Sigue card keeps the same size for 2 or 30 people.
 export function peopleSummary(people: LivePerson[]) {
