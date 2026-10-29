@@ -117,14 +117,23 @@ export default async function Dashboard() {
             <p className="muted">Todavía no tenés un área asignada.</p>
           )}
           {firstEntry.next ? (
-            <p>
-              Tu próxima asignación:{" "}
-              <Link href={`/cronograma/${firstEntry.next.meetingId}/ver`}>
-                {firstEntry.next.title}
-              </Link>{" "}
-              · {firstEntry.next.date}
-              {firstEntry.next.detail ? ` · ${firstEntry.next.detail}` : ""}
-            </p>
+            <>
+              <p>
+                Tu próxima asignación:{" "}
+                <Link href={`/cronograma/${firstEntry.next.meetingId}/ver`}>
+                  {firstEntry.next.title}
+                </Link>{" "}
+                · {firstEntry.next.date}
+                {firstEntry.next.detail ? ` · ${firstEntry.next.detail}` : ""}
+              </p>
+              <p>
+                <Link
+                  href={`/cronograma/${firstEntry.next.meetingId}/participantes`}
+                >
+                  Confirmar participación
+                </Link>
+              </p>
+            </>
           ) : (
             <p className="muted">Todavía no tenés asignaciones próximas.</p>
           )}

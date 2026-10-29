@@ -68,6 +68,7 @@ export default async function Confirmations({ searchParams }: {
     {!snapshot && <section className="panel empty"><h2>No hay asignaciones para responder</h2><p className="muted">Solo se muestran asignaciones vigentes y autorizadas. Las de un borrador inicial requieren permiso de planificación; después de publicar, integrantes pueden responder sus propias asignaciones.</p></section>}
     {snapshot && <>
       <h2>{snapshot.title} · {dateLabel(snapshot.date)}</h2>
+      <p><Link href={`/cronograma/${snapshot.meetingId}/participantes`}>Participantes y grupos de esta reunión</Link></p>
       {canStaff&&<p><Link href={`/cronograma/${snapshot.meetingId}/puestos`}>Gestionar puestos, reemplazos y solapamientos</Link></p>}
       <p className="notice">Las respuestas corresponden al plan vigente. Si la reunión ya está publicada, un borrador de edición no cambia ese plan. “No disponible” conserva el rechazo y deja el puesto sin cubrir; no asigna un reemplazo automáticamente.</p>
       {groupByPerson(snapshot.assignments).map(person => <section key={person.personId} className="panel" style={{ marginBottom: 20 }} aria-label={`Asignaciones de ${person.name}`}>
