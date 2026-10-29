@@ -54,7 +54,7 @@ Migraciones **no aplicadas al Supabase remoto**: `20261030100000_area_task_notic
 - **Avisos:** `assignment_notice_kind` suma `task_assigned`, `task_removed`, `task_reset` (solo campana, solo a personas con cuenta). Editar una tarea hecha (texto, nota o personas) la reinicia y avisa a las asignadas que ya estaban.
 - **Plantillas:** `copy_template_area_prep(meeting, template, copy_indications)` copia las tareas vacías; solo sobre una reunión recién creada (`version = 1`, sin tareas). «Empezar vacías» limpia `live_note` del borrador; «Copiarlas» además lee `definition_json.blocks[i].areaIndications` (mapa `teamId → texto`).
 
-## Música, material y pedidos (paso 5) — migraciones `20261028110xxx`, **no aplicadas al Supabase remoto**
+## Música, material y pedidos (paso 5) — migraciones `20261030110xxx`, **no aplicadas al Supabase remoto**
 
 Todas las tablas nuevas son deny-all para `anon` y `authenticated`: se leen y escriben solo con funciones `SECURITY DEFINER` (`search_path` fijo, sin `EXECUTE` para `anon`) que verifican quién llama.
 

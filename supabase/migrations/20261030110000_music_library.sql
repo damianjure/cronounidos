@@ -36,24 +36,8 @@ end $$;
 create trigger default_area_key before insert on public.teams for each row execute function private.default_area_key();
 create unique index if not exists teams_area_key_idx on public.teams(org_id, area_key) where area_key is not null;
 
--- Role helpers (same bodies as the area-preparation migration of the Multimedia
--- branch, so both stacks can be merged in any order).
-create or replace function private.is_production(p_org uuid) returns boolean
-language sql stable security definer set search_path = '' as $$
-  select private.is_member(p_org) and exists(
-    select 1 from public.special_roles s
-    where s.org_id = p_org and s.user_id = auth.uid() and s.role = 'production')
-$$;
-create or replace function private.area_level(p_org uuid, p_team uuid) returns text
-language sql stable security definer set search_path = '' as $$
-  select a.level from public.area_roles a
-  where private.is_member(p_org) and a.org_id = p_org and a.user_id = auth.uid() and a.team_id = p_team
-$$;
-create or replace function private.my_person_id(p_org uuid) returns uuid
-language sql stable security definer set search_path = '' as $$
-  select p.person_id from public.profiles p
-  where private.is_member(p_org) and p.user_id = auth.uid() and p.org_id = p_org
-$$;
+-- Role helpers private.is_production (20261029090100), private.area_level and
+-- private.my_person_id (20261030100100) already exist; this migration depends on them.
 
 create function private.area_team(p_org uuid, p_key text) returns uuid
 language sql stable security definer set search_path = '' as $$
@@ -71,10 +55,8 @@ language sql stable security definer set search_path = '' as $$
   select coalesce(private.can(p_org, 'administer')
     or private.area_level(p_org, private.area_team(p_org, 'music')) = 'responsible', false)
 $$;
-revoke all on function private.is_production(uuid), private.area_level(uuid, uuid), private.my_person_id(uuid),
-  private.area_team(uuid, text), private.is_music_writer(uuid), private.is_music_lead(uuid) from public, anon;
-grant execute on function private.is_production(uuid), private.area_level(uuid, uuid), private.my_person_id(uuid),
-  private.area_team(uuid, text), private.is_music_writer(uuid), private.is_music_lead(uuid) to authenticated;
+revoke all on function private.area_team(uuid, text), private.is_music_writer(uuid), private.is_music_lead(uuid) from public, anon;
+grant execute on function private.area_team(uuid, text), private.is_music_writer(uuid), private.is_music_lead(uuid) to authenticated;
 
 alter table public.songs
   add column area_tag text not null default 'music' check (area_tag in ('choir','music','both')),
