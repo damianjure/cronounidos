@@ -26,7 +26,7 @@ import {
 } from "@/lib/live/model";
 import { sendClientEvent } from "@/lib/client-beacon";
 import { driftMs, updateLatencyMs } from "@/lib/live/diagnostics";
-import { nextStep, runningPart } from "@/lib/program/parts";
+import { nextStep, partIndicator, runningPart } from "@/lib/program/parts";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import { LiveMessageComposer } from "./live-message-composer";
 import { useWakeLock } from "./use-wake-lock";
@@ -925,6 +925,11 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                   <span style={{ width: `${progress}%` }} />
                 </div>
                 <p className="live-stage-meta">{remaining}</p>
+                {active.parts.length > 0 && (
+                  <p className="live-stage-meta" aria-label="Parte en curso">
+                    {partIndicator(active)}
+                  </p>
+                )}
               </>
             )}
           </section>
