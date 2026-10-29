@@ -3,19 +3,33 @@
 -- add songs only through add_library_song, which records who added it. Chords
 -- and internal notes live in song_private, readable only by Música and Admin.
 
--- Areas are found by a stable key instead of their display name.
+create function private.normalize_text(p text) returns text language sql immutable set search_path = '' as $$
+  select btrim(regexp_replace(translate(lower(coalesce(p, '')), 'áéíóúüñ', 'aeiouun'), '\s+', ' ', 'g'))
+$$;
+revoke all on function private.normalize_text(text) from public, anon;
+grant execute on function private.normalize_text(text) to authenticated;
+
+-- Areas are found by a stable key instead of their display name. Names are
+-- matched without accents, capitals or stray spaces; a key is never given
+-- twice in one organization (the unique index would reject it).
 alter table public.teams add column if not exists area_key text
   check (area_key is null or area_key in ('music','sound','stream','multimedia'));
-update public.teams set area_key = case name
-  when 'Música' then 'music' when 'Sonido' then 'sound'
-  when 'Stream' then 'stream' when 'Multimedia' then 'multimedia' end
-where area_key is null and name in ('Música','Sonido','Stream','Multimedia');
--- New teams with a standard name get their key too (no-op when already set).
+create function private.area_key_for(p_name text) returns text language sql immutable set search_path = '' as $$
+  select case private.normalize_text(p_name) when 'musica' then 'music' when 'sonido' then 'sound'
+    when 'stream' then 'stream' when 'multimedia' then 'multimedia' end
+$$;
+update public.teams t set area_key = k.key
+from (select id, private.area_key_for(name) as key,
+        row_number() over (partition by org_id, private.area_key_for(name) order by id) as n
+      from public.teams where area_key is null) k
+where t.id = k.id and k.key is not null and k.n = 1
+  and not exists(select 1 from public.teams x where x.org_id = t.org_id and x.area_key = k.key);
+-- New teams with a standard name get their key too (no-op when already set or taken).
 create function private.default_area_key() returns trigger language plpgsql set search_path = '' as $$
 begin
   if new.area_key is null then
-    new.area_key := case new.name when 'Música' then 'music' when 'Sonido' then 'sound'
-      when 'Stream' then 'stream' when 'Multimedia' then 'multimedia' end;
+    new.area_key := private.area_key_for(new.name);
+    if exists(select 1 from public.teams x where x.org_id = new.org_id and x.area_key = new.area_key) then new.area_key := null; end if;
   end if;
   return new;
 end $$;
@@ -82,9 +96,6 @@ revoke all on public.song_private from public, anon, authenticated;
 grant select on public.song_private to authenticated;
 create policy read_rows on public.song_private for select to authenticated using (private.is_music_writer(org_id) or private.is_music_lead(org_id));
 
-create function private.normalize_text(p text) returns text language sql immutable set search_path = '' as $$
-  select btrim(regexp_replace(translate(lower(coalesce(p, '')), 'áéíóúüñ', 'aeiouun'), '\s+', ' ', 'g'))
-$$;
 
 create function private.person_label(p_org uuid, p_user uuid) returns text
 language sql stable security definer set search_path = '' as $$
@@ -132,8 +143,6 @@ begin
   on conflict (song_id) do update set chords = excluded.chords, notes = excluded.notes, updated_by = excluded.updated_by, updated_at = now();
 end $$;
 
-revoke all on function private.normalize_text(text) from public, anon;
-grant execute on function private.normalize_text(text) to authenticated;
 revoke all on function public.add_library_song(uuid, text, text, text), public.suggest_library_songs(uuid, text), public.save_song_private(uuid, uuid, text, text) from public, anon;
 grant execute on function public.add_library_song(uuid, text, text, text), public.suggest_library_songs(uuid, text), public.save_song_private(uuid, uuid, text, text) to authenticated;
 

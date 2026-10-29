@@ -147,6 +147,16 @@ describe("what each viewer gets", () => {
     expect((await get(U.musicResp)).canShare).toBe(true);
     expect(r.canShare).toBe(false);
   });
+  it("keeps chords and private notes from Música Solo ve, like the song_private policy", async () => {
+    const r = await get(U.musicViewer);
+    expect(r.scope).toBe("music");
+    expect(r.items[0]).toMatchObject({
+      title: "Canción Uno",
+      lyrics: "Letra uno",
+    });
+    expect(JSON.stringify(r)).not.toMatch(/C G Am F|no subir el tono/);
+    expect(r.canWrite).toBe(false);
+  });
   it("gives Multimedia song + lyrics «en preparación» before anything is shared, and no chords, notes, keys or playlist", async () => {
     for (const u of [U.mmResp, U.mmCollab]) {
       const r = await get(u);

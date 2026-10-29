@@ -58,7 +58,7 @@ Migraciones **no aplicadas al Supabase remoto**: `20261030100000_area_task_notic
 
 Todas las tablas nuevas son deny-all para `anon` y `authenticated`: se leen y escriben solo con funciones `SECURITY DEFINER` (`search_path` fijo, sin `EXECUTE` para `anon`) que verifican quién llama.
 
-- `teams.area_key` (`music`, `sound`, `stream`, `multimedia`, nullable, único por organización): identifica las áreas. Se completa por nombre estándar y un trigger lo pone en equipos nuevos.
+- `teams.area_key` (`music`, `sound`, `stream`, `multimedia`, nullable, único por organización): identifica las áreas. Se completa por nombre estándar (sin tildes ni mayúsculas) y un trigger lo pone en equipos nuevos, sin repetir clave.
 - `songs`: `area_tag` (`choir`, `music`, `both`), `added_by`, `lyrics`. `song_private(song_id, chords, notes)`: cifrados y notas internas, legibles solo por Música y Admin. RPC: `add_library_song` (Responsable y Colabora de Música, Admin; devuelve la existente si el título+artista normalizados ya están), `suggest_library_songs`, `save_song_private`, `library_song_meta`, `can_write_music`.
 - `meeting_repertoire` (lista de reproducción), `repertoire_items` (canción, orden, bloque por `meeting_blocks.client_key`, tono) y `repertoire_shared` (copia congelada con versión). RPC: `save_repertoire` (Música; bloqueado si hay `meeting_live_state`), `share_repertoire` (solo Responsable de Música/Admin; avisa a la audiencia y detalla agregadas/quitadas/cambiadas), `get_repertoire` (según quién llama: `music` completo, `multimedia` canción y letra «en preparación», `shared` copia congelada).
 - Audiencia de la reunión (`private.meeting_audience`): Admin y Producción, personas asignadas, miembros de las áreas con asignaciones o puestos y Multimedia.
