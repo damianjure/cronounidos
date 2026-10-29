@@ -1,5 +1,13 @@
 # Estado actual — Crono US
 
+## Estabilización por auditoría — 29/10/2026 · en curso, solo local
+
+Autorizado por el propietario: reparar por prioridad y verificar por unidad. Rama `codex/audit-hardening`, base `d756c11`. Sin merge, push, deploy ni aplicación de migraciones al Supabase compartido. Se preservan los worktrees y el QA local de #24/#25; no se incorpora `.impeccable/`.
+
+- **H1, privacidad de partes:** regresión nueva reproduce que un lector con `read_content` podía leer `note` y `area_notes` directamente (RED: 1 fallo/9 aprobadas). Migración `20261031100000_block_parts_rpc_only` revoca la lectura de tabla a roles API; editor y vivo siguen usando sus RPC con proyección autorizada. GREEN: 84 pruebas en 4 suites (`block-parts`, `security-definer`, `editor`, `live`) con PGlite. Verificación global y PostgREST/E2E pendientes; no se declara aplicado en Production.
+- **Orden siguiente:** integridad/historial/cierre y concurrencia de participantes; disponibilidad/cruces; concurrencia de repertorio/material sobre un candidato que preserve el QA local; PostgREST/E2E reales; feedback/offline/avisos y operación. No se declara el conjunto reparado.
+- **Entorno:** CLI Supabase 2.101.0 termina con SIGKILL incluso al pedir ayuda (también fuera del sandbox). La migración se creó manualmente y se ordenó después del QA pendiente de #24/#25 (`20261030120300`); no se editan migraciones ya liberadas. No se inició Docker/Colima.
+
 ## Release U1 + Paso 6 — 28/10/2026, fusionado en `main` y migraciones aplicadas
 
 - PR #27, #28, #29 y #30 fusionados en la rama de U1; [PR #21](https://github.com/damianjure/cronounidos/pull/21) fusionado en `main` (`13ecc98`). El PR #26 quedó cerrado, reemplazado por #27–#30. Vercel desplegó desde `main`.

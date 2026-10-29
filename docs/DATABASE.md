@@ -116,6 +116,8 @@ Alta unificada, selector múltiple, invitación recuperable y resto de mejoras v
 
 ### Paso 6 · Programa y vivo (migraciones **no aplicadas al Supabase remoto**)
 
+**Hardening local del 29/10/2026 (auditoría H1):** `20261031100000_block_parts_rpc_only` revoca SELECT directo de `block_parts` a los roles API. RLS por bloque no filtra `note` ni las entradas de `area_notes`; estas se consultan únicamente mediante las RPC existentes de editor/vivo, con sus proyecciones por permiso/área. No cambia filas ni publicaciones. Migración pendiente de aplicar al Supabase compartido; ver `STATUS.md` para pruebas y estado de entrega.
+
 | Migración | Contenido |
 |---|---|
 | `20261029090000_block_parts` | `block_parts(id, org_id, block_id, client_key, sort_order, title, person_id, duration_seconds, note, area_notes)` congelada al publicar como `block_guests`; `private.part_executions`; `meeting_live_state.active_part_id`; el editor guarda y devuelve `parts` (las partes deben sumar la duración del bloque); `get_live_snapshot` con `activePartId` y `parts` (nota solo operador; indicaciones por área: todas para el operador, solo las propias áreas para el resto); `transition_live` con `next_part` |
