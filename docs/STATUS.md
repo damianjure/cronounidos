@@ -1,5 +1,18 @@
 # Estado actual — Crono US
 
+- **Traspaso del último sprint:** [documento para Claude](ULTIMO-SPRINT.md), corte29/10: inventario local, cambios aún sin commit, migraciones/contratos, pruebas, pendientes y preparación de Production. No hubo despliegue en este cierre.
+
+## Cierre integral en curso — 29/10/2026 · exclusivamente local
+
+- Propietario autorizó revisión independiente, suite completa, respaldo/restauración y piloto físico; no autorizó push, deploy ni migraciones remotas. Se conserva encendido el stack anterior con sus volúmenes.
+- Revisor independiente detectó dos P2 adicionales: sincronizaciones offline concurrentes podían desalinear cookie/copia, y quitar un enlace podía modificar material de reuniones cerradas. Correcciones locales y regresiones focalizadas aprobadas; re-revisión sin bloqueos P0/P1/P2 en ese diff (no sustituye la suite completa).
+- Offline serializa entre pestañas mediante Web Locks la respuesta HTTP y la publicación de cookie/grant/IndexedDB. Sin `navigator.locks`, deshabilita deliberadamente la copia privada offline; no se promete disponibilidad offline universal.
+- Nueva migración `20261031100600_closed_material_link_guard` bloquea primero la reunión y rechaza quitar enlaces en `finished`/`cancelled`. Aplicada únicamente al stack local respaldado, sin tocar Vault ni remoto.
+- Chrome aislado abierto por el propietario permite conexión CDP opcional, explícita y restringida a loopback. Android físico autorizado por USB y puertos locales reenviados; instalación/offline/reconexión todavía pendientes.
+- [Evidencia de los cinco pasos y límites](CIERRE-CINCO-PASOS-LOCAL-2026-10-29.md): suite global **1128/140** y cobertura aprobadas; E2E pública **94 aprobadas/18 omitidas/0 fallos/0 flaky**. Auth inicial **62 aprobadas/1 omitida/3 fallos** de pasos obsoletos; corregidos y repetición focalizada **6/6** aprobada. Falta corrida completa final y variante `/crono`.
+- Respaldo lógico local restaurado en otra base: conteos117 tablas, políticas, funciones y permisos efectivos coinciden. No incluye roles globales, cron/net/Vault ni bytes Storage; no es recuperación externa/PITR ni respaldo durable.
+- Propietario confirmó instalar y abrir la PWA desde el ícono. La captura física tras modo avión/desconectar USB/cerrar/reabrir muestra sincronización17:22 y el programa ficticio01/11 con actividad10:00/20min: lectura offline aprobada en ese recorrido. Se corrige el informe inicial «sin programa»: el vacío era solo de asignaciones personales. También confirmó volver a Inicio al reconectar y ausencia del programa al salir/reabrir offline. Cambio a una segunda cuenta física no ejecutado; no declarar cierre integral.
+
 ## Limpieza final y regresión funcional — 29/10/2026 · aprobadas localmente
 
 - Se elimina únicamente `move`, una cadena SQL no referenciada en `check-team-function-update-concurrency.mjs`; no corresponde a funcionalidad pendiente. El otro runner conserva y ejecuta su propia prueba de mover un rol de equipo.

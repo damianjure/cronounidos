@@ -4,6 +4,8 @@ Empezá por [STATUS.md](STATUS.md): distingue lo desplegado, las reparaciones lo
 
 ## Verificación vigente
 
+- [Último sprint — traspaso técnico para Claude](ULTIMO-SPRINT.md): reparaciones locales, evidencia, commits/cambios sin guardar, migraciones, pendientes y gates para preparar Production. No es autorización ni constancia de deploy.
+
 - [Limpieza y regresión funcional — 29/10](CIERRE-LIMPIEZA-REGRESION-2026-10-29.md): código colgado retirado, permisos/vivo/feedback/scheduler reales y explicación del gate previo a publicar.
 
 - [Auditoría: navegador y API reales — 29/10](VALIDACION-LOCAL-AUDITORIA-2026-10-29.md): actualización del stack descartable, regresiones PostgREST y aislamiento offline; límites de E2E CLI y PWA física.
