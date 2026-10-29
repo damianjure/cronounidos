@@ -2,6 +2,12 @@
 
 - **Traspaso del último sprint:** [documento para Claude](ULTIMO-SPRINT.md), corte29/10: inventario local, cambios aún sin commit, migraciones/contratos, pruebas, pendientes y preparación de Production. No hubo despliegue en este cierre.
 
+## Preparación del release — 29/10/2026 · solo lectura remota y ensayo local
+
+- PR [#31](https://github.com/damianjure/cronounidos/pull/31) en draft; Actions bloqueado por facturación, `ci.yml` reproducido localmente en verde.
+- [Gates A/B](GATES-AB-PRODUCCION-2026-10-29.md): producción en `d756c11`, ledger 83 = `main`, 23 pendientes. **Respaldo pendiente del propietario** (CLI en otra cuenta).
+- [Runbook](RUNBOOK-VENTANA-RELEASE.md): upgrade 83→106 ensayado en 0,5 s conservando los conteos de las 101 tablas; orden migrar-primero (la app vieja sobre la base nueva solo pierde confirmar/quitar participantes); app-primero descartado (30 RPC ausentes).
+
 ## Pendientes locales cerrados — 29/10/2026 · exclusivamente local
 
 - [Cierre de pendientes locales](CIERRE-PENDIENTES-LOCALES-2026-10-29.md), SHA `a60d971`: teardown E2E reconstruido y verificado dos veces, E2E autenticada **65/1 omitida/0 fallos**, `/crono` **8/8**, pública **94/18 omitidas/0 fallos**, Vitest **1132/1132** con cobertura sin cambios, lint/typecheck/build y `npm audit` en 0. Sin push, CI remoto ni deploy.
