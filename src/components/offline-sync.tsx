@@ -1,10 +1,11 @@
 "use client";
 import { useEffect } from "react";
-import { appPath } from "@/lib/app-path";
+import { appBasePath, appPath } from "@/lib/app-path";
 import { sendClientEvent } from "@/lib/client-beacon";
 import { flushQueuedDiagnostics } from "@/lib/diagnostics-queue";
 import {
   offlineEpochKey,
+  revokeOfflineIdentity,
   readOfflineAuthEpoch,
   offlineGrantIdentity,
   offlineGrantKey,
@@ -18,8 +19,17 @@ import { syncOffline } from "@/lib/offline/sync";
 export function OfflineSync({ userId }: { userId: string }) {
   useEffect(() => {
     if (typeof indexedDB === "undefined") return;
+    // An unsupported browser must not publish an uncoordinated private copy.
+    if (!navigator.locks?.request) {
+      try {
+        revokeOfflineIdentity();
+      } catch {
+        /* The reader remains fail-closed. */
+      }
+      return;
+    }
     const controller = new AbortController();
-    const run = () => {
+    const sync = async () => {
       if (!navigator.onLine || document.visibilityState !== "visible") return;
       let epoch: string | null;
       let authEpoch: string | null;
@@ -44,7 +54,7 @@ export function OfflineSync({ userId }: { userId: string }) {
           return false;
         }
       };
-      void syncOffline({
+      await syncOffline({
         force: true, // Recheck approval on mount/reconnect/return, even if locally fresh.
         isCurrent: current,
         mayClearRevoked: () =>
@@ -73,6 +83,31 @@ export function OfflineSync({ userId }: { userId: string }) {
             signal: controller.signal,
           }),
       });
+    };
+    let syncing = false;
+    const run = () => {
+      if (
+        syncing ||
+        controller.signal.aborted ||
+        !navigator.onLine ||
+        document.visibilityState !== "visible"
+      )
+        return;
+      syncing = true;
+      // Hold the cross-tab lock across fetch (Set-Cookie), grant and IDB commit.
+      // Capture identity only after acquiring it; a queued tab sees the new grant.
+      void navigator.locks
+        .request(
+          `crono-offline-sync:${appBasePath() || "root"}`,
+          { signal: controller.signal },
+          sync,
+        )
+        .catch(() => {
+          /* Abort/storage failure: never authorize a fallback copy. */
+        })
+        .finally(() => {
+          syncing = false;
+        });
     };
     const flush = () => {
       if (!navigator.onLine) return;

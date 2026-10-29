@@ -67,7 +67,13 @@ beforeEach(() => {
   });
   vi.stubGlobal("document", doc);
   vi.stubGlobal("localStorage", localStorage);
-  vi.stubGlobal("navigator", { onLine: true });
+  vi.stubGlobal("navigator", {
+    onLine: true,
+    locks: {
+      request: (_name: string, _options: unknown, cb: () => Promise<unknown>) =>
+        Promise.resolve().then(cb),
+    },
+  });
   vi.stubGlobal("indexedDB", {});
 });
 afterEach(() => {
@@ -206,4 +212,62 @@ it("lost approval revokes the server epoch and clears even a fresh local copy", 
   start();
   await vi.waitFor(() => expect(b.dump().size).toBe(0));
   expect(data.has(offlineGrantKey())).toBe(false);
+});
+
+it("serializes two same-user synchronizers so the latest cookie still matches the saved copy", async () => {
+  let queue = Promise.resolve<unknown>(undefined);
+  const request = vi.fn(
+    (_name: string, _options: unknown, cb: () => Promise<unknown>) => {
+      const next = queue.then(cb);
+      queue = next.catch(() => undefined);
+      return next;
+    },
+  );
+  vi.stubGlobal("navigator", { onLine: true, locks: { request } });
+  let finish!: (r: Response) => void;
+  const fetcher = vi
+    .fn()
+    .mockImplementationOnce(
+      () =>
+        new Promise<Response>((r) => {
+          finish = r;
+        }),
+    )
+    .mockImplementationOnce(async () => response());
+  vi.stubGlobal("fetch", fetcher);
+  OfflineSync({ userId });
+  const first = m.effects[0]();
+  OfflineSync({ userId });
+  const second = m.effects[1]();
+  try {
+    await vi.waitFor(() => expect(fetcher).toHaveBeenCalled());
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    finish(response());
+    await vi.waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
+    await queue;
+    const snapshot = (await b.get("snapshot")) as {
+      userId: string;
+      syncedAt: string;
+    };
+    expect(data.get(offlineGrantKey())).toBe(
+      `${snapshot.userId}:${snapshot.syncedAt}|`,
+    );
+    expect(decodeURIComponent(doc.cookie.split("=")[1])).toBe(
+      `${snapshot.userId}:${snapshot.syncedAt}`,
+    );
+  } finally {
+    first();
+    second();
+  }
+});
+
+it("does not enable an uncoordinated copy if cross-tab locks are unavailable", () => {
+  data.set(offlineGrantKey(), "old-copy");
+  vi.stubGlobal("navigator", { onLine: true });
+  const fetcher = vi.fn();
+  vi.stubGlobal("fetch", fetcher);
+  OfflineSync({ userId });
+  m.effects[0]();
+  expect(data.has(offlineGrantKey())).toBe(false);
+  expect(fetcher).not.toHaveBeenCalled();
 });
