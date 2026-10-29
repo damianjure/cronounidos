@@ -2,7 +2,8 @@ import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { accessContext } from "@/lib/auth";
-import { requestAccess, signOut } from "@/app/auth/actions";
+import { requestAccess } from "@/app/auth/actions";
+import { LogoutForm } from "@/components/logout-form";
 import { SubmitButton } from "@/components/submit-button";
 export default async function Pending({
   searchParams,
@@ -48,9 +49,9 @@ export default async function Pending({
         </label>
         <SubmitButton>Solicitar acceso</SubmitButton>
       </form>
-      <form action={signOut}>
+      <LogoutForm>
         <SubmitButton variant="outline">Cerrar sesión</SubmitButton>
-      </form>
+      </LogoutForm>
     </section>
   );
 }

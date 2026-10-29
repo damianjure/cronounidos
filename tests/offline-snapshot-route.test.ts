@@ -110,3 +110,21 @@ it("fails closed when the assignments or meeting list cannot be read", async () 
   m.from.mockReturnValue(query({ data: null, error: { message: "db" } }));
   expect((await get()).status).toBe(500);
 });
+
+it("binds an approved snapshot to a scoped, readable, non-authentication cookie", async () => {
+  const response = await get();
+  const snapshot = await response.json();
+  const cookie = response.headers.get("set-cookie");
+  expect(cookie).toContain(
+    `crono-offline-identity-root=${encodeURIComponent(`${user}:${snapshot.syncedAt}`)}`,
+  );
+  expect(cookie).toContain("SameSite=strict");
+  expect(cookie).toContain("Path=/");
+  expect(cookie).not.toContain("HttpOnly");
+});
+it("revokes the offline grant when approval is lost", async () => {
+  m.access.mockResolvedValue({ state: "pending" });
+  const response = await get();
+  expect(response.status).toBe(401);
+  expect(response.headers.get("set-cookie")).toContain("Max-Age=0");
+});

@@ -1,3 +1,8 @@
+import { NextResponse } from "next/server";
+import {
+  offlineIdentityCookie,
+  revokedOfflineCookies,
+} from "@/lib/offline/identity";
 import { z } from "zod";
 import { accessContext } from "@/lib/auth";
 import { loadAgenda } from "@/lib/agenda/server";
@@ -12,8 +17,11 @@ const NEXT_MEETINGS = 3;
 // own RLS-bound client and the strict allow-list in offline/model.ts.
 export async function GET() {
   const access = await accessContext();
-  if (access.state !== "approved")
-    return new Response(null, { status: 401, headers });
+  if (access.state !== "approved") {
+    const response = new NextResponse(null, { status: 401, headers });
+    revokedOfflineCookies().forEach((cookie) => response.cookies.set(cookie));
+    return response;
+  }
   const [mine, upcoming] = await Promise.all([
     access.client.rpc("my_assignment_calendar"),
     access.client
@@ -47,5 +55,7 @@ export async function GET() {
     meetings,
   });
   if (!snapshot.success) return new Response(null, { status: 500, headers });
-  return Response.json(snapshot.data, { headers });
+  const response = NextResponse.json(snapshot.data, { headers });
+  response.cookies.set(offlineIdentityCookie(snapshot.data));
+  return response;
 }

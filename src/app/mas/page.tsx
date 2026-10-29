@@ -2,7 +2,7 @@ import { accessContext } from "@/lib/auth";
 import Link from "next/link";
 import { LinkProgress } from "@/components/link-progress";
 import { SubmitButton } from "@/components/submit-button";
-import { signOut } from "@/app/auth/actions";
+import { LogoutForm } from "@/components/logout-form";
 import { loadNavContext } from "@/lib/nav-context";
 import { navigationFor, type NavKey } from "@/lib/nav";
 import {
@@ -76,9 +76,9 @@ export default async function More() {
         </Link>
       </nav>
       {(access.state === "approved" || access.state === "pending") && (
-        <form action={signOut} className="more-signout">
+        <LogoutForm className="more-signout">
           <SubmitButton variant="outline">Cerrar sesión</SubmitButton>
-        </form>
+        </LogoutForm>
       )}
     </>
   );

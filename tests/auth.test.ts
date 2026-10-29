@@ -1,5 +1,6 @@
 import { it, expect, vi, beforeEach } from "vitest";
 const mocks = vi.hoisted(() => ({
+  cookieSet: vi.fn(),
   getUser: vi.fn(),
   from: vi.fn(),
   rpc: vi.fn(),
@@ -14,6 +15,9 @@ const mocks = vi.hoisted(() => ({
   redirect: vi.fn((path: string) => {
     throw new Error(`redirect:${path}`);
   }),
+}));
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ set: mocks.cookieSet }),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
@@ -346,6 +350,9 @@ it("logout no afirma éxito si Supabase falla", async () => {
 });
 it("logout correcto lleva a limpieza de cachés", async () => {
   await expect(signOut()).rejects.toThrow("redirect:/salida");
+  expect(mocks.cookieSet).toHaveBeenCalledWith(
+    expect.objectContaining({ name: "crono-offline-identity-root", maxAge: 0 }),
+  );
 });
 
 it("membresía vacía y perfil válido sigue pendiente", async () => {
@@ -553,4 +560,23 @@ it("correo, recuperación, Google y callbacks conservan /crono", async () => {
       )
     ).headers.get("location"),
   ).toBe("https://chrono.example.invalid/crono/actualizar-clave");
+});
+
+it("auth transitions rotate a separate offline epoch that late snapshot responses cannot restore", async () => {
+  const response = await callback(
+    new NextRequest("http://localhost/auth/callback?code=fake"),
+  );
+  expect(response.cookies.get("crono-offline-identity-root")?.value).toBe("");
+  expect(
+    response.cookies.get("crono-offline-identity-root-auth-epoch")?.value,
+  ).toMatch(/^[0-9a-f-]{36}$/);
+  await expect(authAction("login", { message: "" }, form())).rejects.toThrow(
+    "redirect:/inicio",
+  );
+  expect(mocks.cookieSet).toHaveBeenCalledWith(
+    expect.objectContaining({
+      name: "crono-offline-identity-root-auth-epoch",
+      maxAge: 604800,
+    }),
+  );
 });

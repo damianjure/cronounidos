@@ -146,3 +146,75 @@ it("offline.html keeps the public copy honest and loads the reader", () => {
   expect(html).toContain("offline-reader.js");
   expect(html).not.toContain("no guardamos reuniones");
 });
+
+it("an open offline view hides on logout/user switch, lost storage, expiry and pagehide", () => {
+  const sandbox: Record<string, unknown> = {};
+  sandbox.self = sandbox;
+  runInNewContext(source, sandbox);
+  const api = sandbox.CronoOfflineReader as {
+    watch: (
+      d: unknown,
+      r: unknown,
+      s: unknown,
+      env: unknown,
+    ) => { check(): boolean };
+  };
+  const binding = `${snapshot.userId}:${snapshot.syncedAt}`;
+  const listeners = new Map<string, () => void>();
+  let grant: string | null = `${binding}|`;
+  let now = Date.parse(synced);
+  let denied = false;
+  const d = {
+    ...doc,
+    cookie: `crono-offline-identity-root=${encodeURIComponent(binding)}`,
+    visibilityState: "visible",
+    addEventListener: (key: string, cb: () => void) => listeners.set(key, cb),
+  };
+  const r = root();
+  api.watch(d, r, snapshot, {
+    prefix: "",
+    now: () => now,
+    storage: {
+      getItem: () => {
+        if (denied) throw new Error("denied");
+        return grant;
+      },
+    },
+    window: {
+      addEventListener: (key: string, cb: () => void) => listeners.set(key, cb),
+      setInterval: (cb: () => void) => {
+        listeners.set("tick", cb);
+        return 1;
+      },
+      clearInterval: () => {},
+    },
+  });
+  expect(flat(r)).toContain("Reunión ficticia");
+  grant = null;
+  listeners.get("storage")!();
+  expect(flat(r)).not.toContain("Reunión ficticia");
+  grant = `${binding}|`;
+  listeners.get("focus")!();
+  expect(flat(r)).toContain("Reunión ficticia");
+  d.cookie = "";
+  listeners.get("tick")!();
+  expect(flat(r)).not.toContain("Reunión ficticia");
+  d.cookie = `crono-offline-identity-root=${encodeURIComponent(binding)}`;
+  denied = true;
+  listeners.get("tick")!();
+  expect(flat(r)).not.toContain("Reunión ficticia");
+  denied = false;
+  listeners.get("tick")!();
+  expect(flat(r)).toContain("Reunión ficticia");
+  d.visibilityState = "hidden";
+  listeners.get("visibilitychange")!();
+  expect(flat(r)).not.toContain("Reunión ficticia");
+  d.visibilityState = "visible";
+  listeners.get("visibilitychange")!();
+  expect(flat(r)).toContain("Reunión ficticia");
+  listeners.get("pagehide")!();
+  expect(flat(r)).not.toContain("Reunión ficticia");
+  now += OFFLINE_TTL_MS;
+  listeners.get("pageshow")!();
+  expect(flat(r)).not.toContain("Reunión ficticia");
+});

@@ -1,10 +1,18 @@
 "use client";
+import { revokeOfflineIdentity } from "@/lib/offline/identity";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import Link from "next/link";
 import { useFormFeedback } from "./form-feedback";
 import { useState, useActionState } from "react";
 import { authAction, googleSignIn } from "@/app/auth/actions";
 import { Button } from "./ui/button";
+function revokeCopy() {
+  try {
+    revokeOfflineIdentity();
+  } catch {
+    /* Server clears the cookie too. */
+  }
+}
 export function AuthForm({
   mode = "login",
   googleEnabled = false,
@@ -42,7 +50,7 @@ export function AuthForm({
           ? "El registro no habilita acceso interno: tu cuenta necesita aprobación."
           : "Usá el correo de tu cuenta de Crono US."}
       </p>
-      <form action={action} ref={formRef}>
+      <form onSubmit={revokeCopy} action={action} ref={formRef}>
         <RequiredLegend />
         {mode === "signup" && (
           <label className="field">
@@ -144,7 +152,7 @@ function GoogleSignInButton() {
     message: "",
   });
   return (
-    <form action={action} style={{ marginTop: 20 }}>
+    <form onSubmit={revokeCopy} action={action} style={{ marginTop: 20 }}>
       <p className="muted">O continuá con Google</p>
       <Button variant="outline" disabled={pending}>
         {pending ? "Abriendo Google…" : "Continuar con Google"}

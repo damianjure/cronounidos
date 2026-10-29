@@ -5,7 +5,7 @@ import { listFilters } from "@/lib/schedule-list";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { requireAccess } from "@/lib/auth";
-import { signOut } from "@/app/auth/actions";
+import { LogoutForm } from "@/components/logout-form";
 import { calendarAssignment } from "@/lib/calendar/ics";
 import { onboardingSteps } from "@/lib/onboarding";
 import { z } from "zod";
@@ -333,9 +333,9 @@ export default async function Dashboard() {
         <p>
           <Link href="/disponibilidad">Mi disponibilidad</Link>
         </p>
-        <form action={signOut}>
+        <LogoutForm>
           <SubmitButton variant="outline">Cerrar sesión</SubmitButton>
-        </form>
+        </LogoutForm>
       </section>
     </>
   );

@@ -1,6 +1,7 @@
 "use client";
 import { clearDirectorySearch } from "@/components/directory/use-directory-search";
 import { ownsAppCache } from "@/lib/app-path";
+import { revokeOfflineIdentity } from "@/lib/offline/identity";
 import { deleteOfflineDatabase } from "@/lib/offline/store";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -13,6 +14,7 @@ export default function Logout() {
       } catch {
         /* Storage can be disabled; cache cleanup must still run. */
       }
+      try { revokeOfflineIdentity(); } catch { /* Cookie gate still fails closed when storage is denied. */ }
       // The read-only offline copy must not outlive the session.
       const deleted = await deleteOfflineDatabase();
       if ("caches" in window) {

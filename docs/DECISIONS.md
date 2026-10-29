@@ -364,3 +364,11 @@ Decisiones de construcción dentro de lo ya aprobado el 27/10 (no hay reglas de 
 - **A11 aviso:** los Responsables de las áreas reiniciadas (menos quien compartió) reciben `area_reset` con agregadas/quitadas/cambiadas.
 - **A35 acotado (decisión del propietario):** Producción cierra una tarea solo si hay un responsable designado sin cuenta; sin responsable, cierran el Responsable del área o Admin.
 - **`songs.lyrics`:** solo Música (Responsable/Colabora) y Admin; los demás titulares de `plan` conservan el resto de las columnas.
+
+## Aislamiento de la copia offline — 29/10/2026, reparación solo local
+
+- Un único registro en IndexedDB no acredita quién usa el dispositivo. El lector estático ahora exige coincidencia exacta de usuario y sincronización entre copia, marcador de cookie emitido por el endpoint con acceso aprobado y habilitación local. No lee tokens de Supabase. Estos marcadores **no son credenciales**, no reemplazan RLS ni autorizan API.
+- Un cambio de identidad o logout revoca antes de enviar el formulario; las acciones/callbacks de Auth revocan también en servidor. Una generación de cookie separada y una generación local impiden que una respuesta ya en vuelo vuelva a habilitar la copia anterior. Ante 401 se revoca la generación y se intenta borrar la copia sin borrar una sesión local más nueva.
+- El lector abierto limpia lo mostrado al ocultarse/salir de la página y revalida al volver, al cambiar storage y cada segundo (las cookies no emiten eventos de storage). Si faltan marcadores, son ambiguos o cookies/storage están bloqueados, no muestra datos. Las copias anteriores necesitan una sincronización online nueva; no se las autoriza por migración implícita.
+- Se mantiene la lista mínima de campos, solo lectura y caducidad de siete días. Al montar, reconectar o volver a una pestaña online se consulta aprobación otra vez, aunque la copia sea reciente. **No se promete revocación remota instantánea sin conexión ni cifrado/borrado forense del almacenamiento.** Un dispositivo compartido debe cerrar sesión y confirmar limpieza.
+- Service worker `v6`: actualiza el lector estático; no cachea documentos autenticados ni agrega operación offline. Una pestaña con código viejo no queda certificada hasta actualizarse; aceptación PWA/multidispositivo pendiente. Sin migraciones ni cambios remotos.

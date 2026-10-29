@@ -175,3 +175,67 @@ it("sync does not write a response that arrives after being aborted (logout)", a
   ).toBe("kept");
   expect(b.dump().size).toBe(0);
 });
+
+it("never saves a response authenticated as another user", async () => {
+  const b = memoryBackend();
+  expect(
+    await syncOffline({
+      backend: b,
+      userId: ana,
+      fetcher: async () => res(200, snap(beto)),
+      now: () => t0,
+    }),
+  ).toBe("kept");
+  expect(b.dump().size).toBe(0);
+});
+it("a logout epoch change while fetching prevents a late response from restoring a copy", async () => {
+  const b = memoryBackend();
+  let current = true;
+  expect(
+    await syncOffline({
+      backend: b,
+      userId: ana,
+      isCurrent: () => current,
+      fetcher: async () => {
+        current = false;
+        return res(200, snap(ana));
+      },
+      now: () => t0,
+    }),
+  ).toBe("kept");
+  expect(b.dump().size).toBe(0);
+});
+it("requires browser authorization before persisting, including storage failures", async () => {
+  for (const authorize of [
+    () => false,
+    () => {
+      throw new Error("storage denied");
+    },
+  ]) {
+    const b = memoryBackend();
+    expect(
+      await syncOffline({
+        backend: b,
+        userId: ana,
+        authorize,
+        fetcher: async () => res(200, snap(ana)),
+        now: () => t0,
+      }),
+    ).toBe("kept");
+    expect(b.dump().size).toBe(0);
+  }
+});
+it("rechecks approval despite a recent local copy when force is requested", async () => {
+  const b = memoryBackend();
+  await saveSnapshot(b, snap(ana));
+  expect(
+    await syncOffline({
+      backend: b,
+      userId: ana,
+      force: true,
+      fetcher: async () => res(401),
+      now: () => t0,
+    }),
+  ).toBe("signed-out");
+  expect(b.dump().size).toBe(0);
+});

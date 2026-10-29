@@ -13,28 +13,47 @@ export async function syncOffline(deps: {
   signal?: AbortSignal;
   fetcher: () => Promise<Response>;
   now: () => number;
+  // Browser identity/epoch can change while any await is pending.
+  isCurrent?: () => boolean;
+  mayClearRevoked?: () => boolean;
+  authorize?: (snapshot: { userId: string; syncedAt: string }) => boolean;
+  force?: boolean;
 }): Promise<SyncResult> {
   try {
+    if (deps.signal?.aborted || deps.isCurrent?.() === false) return "kept";
     const stored = offlineSnapshot.safeParse(
       await deps.backend.get("snapshot"),
     );
+    if (deps.signal?.aborted || deps.isCurrent?.() === false) return "kept";
     // Someone else's (or an unreadable) copy goes before any network call, so
     // a failed fetch cannot leave it readable for the new user.
     if (stored.success && stored.data.userId !== deps.userId)
       await clearSnapshots(deps.backend);
     if (stored.success && stored.data.userId === deps.userId) {
       const age = deps.now() - Date.parse(stored.data.syncedAt);
-      if (age >= 0 && age < SYNC_MIN_INTERVAL_MS) return "fresh";
+      if (!deps.force && age >= 0 && age < SYNC_MIN_INTERVAL_MS) return "fresh";
     }
     const response = await deps.fetcher();
     if (deps.signal?.aborted) return "kept";
     if (response.status === 401) {
+      // This response rotates the server epoch itself. Clear only if no newer
+      // local session/grant appeared while it was in flight.
+      if (deps.isCurrent?.() === false && deps.mayClearRevoked?.() !== true)
+        return "kept";
       await clearSnapshots(deps.backend);
       return "signed-out";
     }
+    if (deps.isCurrent?.() === false) return "kept";
     if (!response.ok) return "kept";
     const parsed = offlineSnapshot.safeParse(await response.json());
-    if (!parsed.success || deps.signal?.aborted) return "kept";
+    if (
+      !parsed.success ||
+      parsed.data.userId !== deps.userId ||
+      deps.signal?.aborted ||
+      deps.isCurrent?.() === false
+    )
+      return "kept";
+    if (deps.authorize?.(parsed.data) === false) return "kept";
     await saveSnapshot(deps.backend, parsed.data);
     return "synced";
   } catch {

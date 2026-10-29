@@ -1,3 +1,7 @@
+import {
+  offlineIdentityCookie,
+  revokedOfflineCookies,
+} from "@/lib/offline/identity";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { appBasePath, appPath } from "@/lib/app-path";
@@ -25,12 +29,20 @@ export async function proxy(request: NextRequest) {
         },
       },
     });
-    const { error } = await supabase.auth.getUser();
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
     if (authUnavailable(error))
       return new NextResponse(
         "No se pudo verificar la sesión. Intentá nuevamente.",
         { status: 503, headers: { "Cache-Control": "private, no-store" } },
       );
+    const marker = request.cookies.get(offlineIdentityCookie().name)?.value;
+    if (marker && (!user || !marker.startsWith(`${user.id}:`)))
+      revokedOfflineCookies().forEach((cookie) => response.cookies.set(cookie));
+  } else if (request.cookies.has(offlineIdentityCookie().name)) {
+    revokedOfflineCookies().forEach((cookie) => response.cookies.set(cookie));
   }
   response.headers.set("Cache-Control", "private, no-store, max-age=0");
   return response;
