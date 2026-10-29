@@ -1,6 +1,13 @@
 # Documentación de Crono US
 
-Empezá por [STATUS.md](STATUS.md) y [Continuidad del 28/10](CONTINUIDAD-CODEX-2026-10-28.md): la implementación quedó postergada. STATUS es el registro vigente y se actualiza con cada cambio. El resto se agrupa por tema. Los documentos con fecha en el nombre son registros de una pasada concreta, no se reescriben.
+Empezá por [STATUS.md](STATUS.md): distingue lo desplegado, las reparaciones locales y lo pendiente de aceptación. El propietario retomó la implementación después de la pausa del 28/10; [Continuidad del 28/10](CONTINUIDAD-CODEX-2026-10-28.md) conserva aquel cierre histórico, no una prohibición vigente de trabajar localmente. El resto se agrupa por tema. Los documentos con fecha en el nombre son registros de una pasada concreta, no se reescriben.
+
+## Verificación vigente
+
+- [Limpieza y regresión funcional — 29/10](CIERRE-LIMPIEZA-REGRESION-2026-10-29.md): código colgado retirado, permisos/vivo/feedback/scheduler reales y explicación del gate previo a publicar.
+
+- [Auditoría: navegador y API reales — 29/10](VALIDACION-LOCAL-AUDITORIA-2026-10-29.md): actualización del stack descartable, regresiones PostgREST y aislamiento offline; límites de E2E CLI y PWA física.
+- Las cifras y los «pendiente/sin implementar» de cierres anteriores describen su fecha y rama; para decidir qué falta hoy, usar STATUS, no sumar esos pendientes históricos automáticamente.
 
 ## Producto y decisiones
 - [Kit del piloto físico — 28/10](PILOTO-FISICO-2026-10-28.md): preparación, recorrido, medición de latencia por video y planilla para probar Production con voluntarios reales.

@@ -1,5 +1,18 @@
 # Estado actual — Crono US
 
+## Limpieza final y regresión funcional — 29/10/2026 · aprobadas localmente
+
+- Se elimina únicamente `move`, una cadena SQL no referenciada en `check-team-function-update-concurrency.mjs`; no corresponde a funcionalidad pendiente. El otro runner conserva y ejecuta su propia prueba de mover un rol de equipo.
+- TypeScript con `--noUnusedLocals --noUnusedParameters` no reportó símbolos locales sin uso. No se eliminan exports, rutas dinámicas, funciones preparadas para pendientes, ramas ni worktrees por inferencia.
+- README documental y cabecera del PRD aclaran que la pausa del 28/10 fue superada, sin reescribir cierres históricos ni confundir cambios locales con Production.
+- [Cierre y explicación del gate de publicación](CIERRE-LIMPIEZA-REGRESION-2026-10-29.md): lint 0 errores/0 warnings, TypeScript estricto sin símbolos locales sin uso, ambos runners de concurrencia aprobados en PostgreSQL real (cuatro carreras).
+- Fixture `51ce1db9`: siete grupos de regresión por Auth/PostgREST/SQL reales con 11 cuentas, dos organizaciones y anon. Editor/permisos de área, operación/control/partes/cierre del vivo, aislamiento borrador/publicado, feedback privado e idempotencia, y cola de email con ACK ficticio aprobados.
+- `pg_cron` ejecutó realmente el dispatcher con `succeeded`: sin solicitudes antes de +10 min, fixture envejecido a +11 min despachado y sin duplicación al repetir. No se cambió el reloj global ni se enviaron emails reales. No equivale a entrega por proveedor, a E2E de toda la UI ni a Realtime multidispositivo.
+- Nuevo harness explícito `tests/real-local/`, con guards para proyecto descartable/loopback/cola vacía y cuatro tests unitarios de seguridad. Una firma mal escrita del harness no cuenta como rechazo de permisos. Volúmenes con evidencia conservados; preparar otro stack dedicado antes de repetir su cola.
+- Validación final: **1114 pruebas/139 archivos**, cobertura sobre umbrales sin cambios, lint **0 errores/0 warnings**, TypeScript noUnused y build en copia fría aislada aprobados. Escaneo conservador inventaría 11 componentes base shadcn y `domain.ts` sin camino desde rutas actuales; se conservaron por sus pruebas/historia o por requerir decisión de scaffolding, no se los presenta como funciones pendientes.
+- Cierre de recursos de esta tanda: CLI bloqueó dos veces el stop del stack descartable con EPERM; se pidió confirmación manual al propietario. No declarar detenido hasta confirmación, no forzar ni borrar volúmenes.
+- Continúan fuera de alcance el deploy, datos remotos y emails a destinatarios reales. El punto 5 es revisión independiente + respaldo/restauración verificables + release app/SQL compatible; se explicó, no se ejecutó.
+
 ## Verificación con navegador y API reales — 29/10/2026 · solo local
 
 - [Informe completo y límites](VALIDACION-LOCAL-AUDITORIA-2026-10-29.md): stack **descartable separado** `crono-audit-01a18602`, PostgreSQL 17; creación con 83 migraciones y actualización con las 22 pendientes (**105 total**) conservando personas y participación previa con historial Baseline. Sin reset, sin tocar proyectos existentes ni Supabase remoto.
