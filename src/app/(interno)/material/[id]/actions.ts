@@ -40,11 +40,12 @@ async function run(
 export async function markPrepared(form: FormData) {
   return run(
     form,
-    {},
+    { contentVersion: z.string().regex(/^[0-9a-f]{32}$/) },
     (c, i) =>
       c.rpc("mark_material_prepared", {
         p_meeting: i.meetingId,
         p_block: i.blockKey,
+        p_expected_content: i.contentVersion,
       }),
     "preparado",
   );

@@ -4,6 +4,7 @@
 
 - **Integración:** se incorporó localmente el QA `c219c7a` (merge `5ec7226`), preservando los arreglos de áreas/letras y su worktree. No se fusionaron PR en GitHub. Baseline integrada: 64 pruebas/4 suites aprobadas.
 - **H4, repertorio:** `20261031100300_repertoire_version` agrega versión de edición; el formulario conserva la que se mostró y `save_repertoire` compara bajo lock antes de reemplazar la lista. La antigua implementación queda privada, sin ejecución API (no hay bypass público sin versión). RED: 2 fallos; GREEN inicial: 51 pruebas/4 suites. Release coordinado de app/RPC requerido, sin aplicación remota.
+- **H5, material:** `20261031100400_material_content_version` identifica canciones/letras/notas y enlaces visuales con una huella de contenido; «Preparado» compara la huella mostrada bajo el mismo lock de invalidación. Las notas privadas musicales no forman parte de la huella. Se invalida también al agregar/quitar enlaces visuales; la firma pública anterior sin huella desaparece. RED: regresión falla por versión ausente; GREEN inicial: 58 pruebas/5 suites. Migración no aplicada al remoto; validación global en curso.
 
 Autorizado por el propietario: reparar por prioridad y verificar por unidad. Rama `codex/audit-hardening`, base `d756c11`. Sin fusionar PR remotos, push, deploy ni aplicación de migraciones al Supabase compartido. Integración exclusivamente local del QA `c219c7a` en esta rama, preservando su worktree y sus correcciones. Se preservan los worktrees y el QA local de #24/#25; no se incorpora `.impeccable/`.
 

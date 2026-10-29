@@ -27,7 +27,7 @@ const stateOf = async (u: number, bk = blockKey) =>
     (b: { blockKey: string }) => b.blockKey === bk,
   )?.state;
 const mark = (u: number | null, bk = blockKey) =>
-  as(db, u, `select public.mark_material_prepared('${meeting}','${bk}')`);
+  as(db, u, `select public.mark_material_prepared('${meeting}','${bk}',(select b->>'contentVersion' from jsonb_array_elements(public.get_material('${meeting}')->'blocks') b where b->>'blockKey'='${bk}'))`);
 const mmNotices = async (u: number) =>
   (
     await as(

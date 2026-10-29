@@ -99,6 +99,7 @@ export const materialView = z.object({
       blockKey: z.uuid(),
       name: z.string(),
       state: z.enum(["new", "prepared"]),
+      contentVersion: z.string().regex(/^[0-9a-f]{32}$/),
       preparedAt: nullableText,
       songs: z.array(
         z.object({ songId: z.uuid(), title: z.string(), lyrics: nullableText }),
