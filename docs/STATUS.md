@@ -26,6 +26,20 @@ Construido: migración `20261028091000_area_roles.sql` (aplicada en el release U
 - Verificado en PGlite: quién asigna (solo Admin), Responsable y Producción rechazados, `anon` sin acceso, aislamiento entre organizaciones, grants manuales intactos, contrato SECURITY DEFINER.
 - No verificado: las pantallas en un navegador y el recorrido completo con cuentas reales. La ficha no modifica menús ni permisos de pantallas de otras unidades.
 
+## Compartir programa (PDF público y del equipo) — 28/10/2026 · en PR, sin desplegar
+
+Paso 2 del roadmap de unificación (A42–A49, A56–A58). Rama `claude/share-program-pdf-3fabcc`, PR a `main` **sin fusionar ni desplegar**. Feature: [odd/tasks/share-program-pdf.md](../odd/tasks/share-program-pdf.md).
+
+- Nueva pantalla **Compartir programa** (`/cronograma/[id]/compartir`), con acceso desde el cronograma publicado. Tipo de PDF Público/Equipo, grupos plegables Encabezado/Bloques/Pie (uno abierto a la vez) con el preset A57, vista previa y luego **Descargar**, **Imprimir** y **Compartir** (Web Share API con el archivo si el navegador lo permite; si no, descarga el PDF). El PDF público ofrece además el enlace manual por WhatsApp que ya existía.
+- **PDF público:** solo bloques públicos con nombre, hora y duración (libre como «Libre»), mismas cuentas que `public_agenda`. Sin nombres, bloques internos, subactividades, canciones ni título interno.
+- **PDF del equipo:** todos los bloques publicados con los campos de A56; por defecto A57 (título, tipo, fecha, inicio, finalización prevista, duración total; por bloque nombre, ambas horas, duración, personas y función; pie con fecha/hora de generación y «Uso interno»). Nunca notas, indicaciones de área, contactos, feedback ni borradores: la consulta al servidor no pide esas columnas.
+- **Solo versión publicada:** sin versión publicada o con la reunión cancelada, la pantalla lo explica y no ofrece nada.
+- **Permiso (supuesto):** Admin y Producción se mapean a `can_edit_meetings` (grant de organización `plan` + `read_people` + `read_content` + `assign`/`edit_schedule`; `administer` lo cumple), verificado en el servidor antes de leer datos. Compatible con el rol especial Producción del PR #21 (U1). Los líderes por equipo no acceden.
+- **Todos los campos apagados (decisión):** el nombre del bloque queda siempre visible; el resto se puede apagar. Así el PDF del equipo nunca queda vacío: como mínimo es la lista ordenada de bloques.
+- **Archivo PDF sin dependencias nuevas:** escritor propio mínimo (`src/lib/share-program/pdf.ts`, Helvetica estándar WinAnsi, logo opcional como JPEG). Imprimir usa la vista previa con estilos de impresión.
+- Sin migraciones ni RPC nuevos; nada aplicado al Supabase remoto.
+- Verificado: `npm test` 97 archivos/731 pruebas, `npm run test:rls` 226 pruebas, typecheck, lint (0 errores) y build. PDF de ejemplo validado con `pdftotext` y renderizado. **No probado** en navegador real, iPhone/Android (Web Share con archivos) ni contra Supabase en la nube.
+
 ## Diagnóstico automático para el piloto — 28/10/2026
 
 [PR #20](https://github.com/damianjure/cronounidos/pull/20) fusionado en `main` (`33b9072`) el 28/10/2026; Vercel despliega a Production desde `main`. La app registra sola fallas y tiempos del vivo y Admin los ve en **Administración → Ver diagnóstico** (`/administracion/diagnostico`). Feature: [odd/tasks/diagnostics-backlog.md](../odd/tasks/diagnostics-backlog.md).

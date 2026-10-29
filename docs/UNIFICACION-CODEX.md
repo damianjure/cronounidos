@@ -314,6 +314,8 @@ La fecha de generación es el dato expresamente elegido en el preset; el formato
 - La adaptación inicial de lista y detalle a escritorio se presentó para revisión y se aprobó después con el ajuste A60: `.impeccable/mocks/decision/crono-mobile/tareas-escritorio-media.png`. Su ejemplo usa Colabora y no concede los botones de gestión del responsable del área.
 - Solo maquetas y documentación; no implementación.
 
+**Implementación (28/10/2026, PR sin fusionar):** A42–A49 y A56–A58 se construyeron en `/cronograma/[id]/compartir`. Ver [STATUS.md](STATUS.md) para el mapeo de permisos supuesto y la regla de campos apagados.
+
 ### 4.13 Navegación de escritorio — 28/10/2026
 
 **A60 · Distribución de tareas en escritorio aprobada:** lista a la izquierda y detalle a la derecha. El propietario pidió eliminar «Más» del menú de escritorio, aprovechando el espacio para mostrar las opciones autorizadas del rol directamente; no ampliar permisos. En móvil se conserva «Más». Se agrupan opciones de configuración sin ocultarlas tras un desbordamiento genérico.

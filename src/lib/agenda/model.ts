@@ -50,6 +50,8 @@ export type Agenda = {
   draft: boolean;
   hasDraft: boolean;
   canEdit: boolean;
+  // Admin/Producción may export the published program (A45).
+  canShare?: boolean;
   blocks: AgendaBlock[];
   // Null when the account has no linked person: there is nothing to prioritize.
   viewer?: AgendaViewer | null;
