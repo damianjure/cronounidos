@@ -59,6 +59,17 @@ export const liveSnapshot = z.object({
           }),
         )
         .default([]),
+      // Participants and groups of the block (U5). A person's name follows the
+      // same rule as `people`; a group is always shown by its name.
+      participants: z
+        .array(
+          z.object({
+            kind: z.enum(["person", "group"]),
+            name: z.string().nullable(),
+            role: z.string(),
+          }),
+        )
+        .default([]),
       files: z
         .array(
           z.object({
@@ -156,7 +167,19 @@ export function liveTiming(snapshot: LiveSnapshot, now: number) {
       snapshot.status === "finished" ? Date.parse(snapshot.closedAt!) : cursor,
   };
 }
-type LivePerson = LiveSnapshot["blocks"][number]["people"][number];
+type LiveBlock = LiveSnapshot["blocks"][number];
+type LivePerson = LiveBlock["people"][number];
+// «Quiénes intervienen»: assigned people plus participants and groups.
+export function blockPeople(block: LiveBlock): LivePerson[] {
+  return [
+    ...block.people,
+    ...block.participants.map((p) =>
+      p.kind === "group"
+        ? { name: p.role, team: "Participantes", role: null }
+        : { name: p.name, team: "Participantes", role: p.role || null },
+    ),
+  ];
+}
 // Up to three people are named; a bigger group is summarised by team so the
 // Sigue card keeps the same size for 2 or 30 people.
 export function peopleSummary(people: LivePerson[]) {

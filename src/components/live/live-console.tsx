@@ -13,6 +13,7 @@ import {
   liveFocus,
   liveTiming,
   minutesLabel,
+  blockPeople,
   peopleSummary,
   type LiveSnapshot,
 } from "@/lib/live/model";
@@ -464,7 +465,8 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const holdsControl = canActAsController(control);
   const operating = snapshot.canOperate && !finished && holdsControl;
   const watching = snapshot.canOperate && !finished && !holdsControl;
-  const nextPeople = next && peopleSummary(next.people);
+  const nextAll = next ? blockPeople(next) : [];
+  const nextPeople = next && peopleSummary(nextAll);
   const pendingAnswers = snapshot.confirmations
     ? snapshot.confirmations.unavailable + snapshot.confirmations.pending
     : 0;
@@ -667,7 +669,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                   <details>
                     <summary>Ver los {nextPeople.total}</summary>
                     <ul>
-                      {next.people.map((p, i) => (
+                      {nextAll.map((p, i) => (
                         <li key={i}>
                           {p.name ?? "Persona asignada"}
                           {p.role ? ` · ${p.role}` : ""}
@@ -944,7 +946,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 (nextPeople.mode === "names" ? (
                   nextPeople.people.length > 0 && (
                     <p className="live-stage-meta">
-                      {next.people
+                      {nextAll
                         .map((p) => p.name ?? p.role ?? "Persona asignada")
                         .join(" · ")}
                     </p>
