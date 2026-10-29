@@ -452,6 +452,46 @@ describe("A11 reset only when something changed", () => {
   });
 });
 
+describe("songs.lyrics is written only by Música writers", () => {
+  const setLyrics = (u: number, song: string) =>
+    as(db, u, `update public.songs set lyrics='Cambiada' where id='${song}'`);
+  it("refuses a plan holder outside Música and Solo ve, and keeps the material untouched", async () => {
+    await db.exec(
+      `insert into public.permission_grants(org_id,subject_user_id,permission) values('${org}','${id(U.mmResp)}','plan'),('${org}','${id(U.mmResp)}','read_content'),('${org}','${id(U.musicViewer)}','plan'),('${org}','${id(U.musicViewer)}','read_content') on conflict do nothing`,
+    );
+    for (const u of [U.mmResp, U.musicViewer])
+      await expect(setLyrics(u, s1)).rejects.toThrow(/Forbidden/);
+    await expect(
+      as(
+        db,
+        U.mmResp,
+        `insert into public.songs(org_id,title,lyrics) values('${org}','Directa','x')`,
+      ),
+    ).rejects.toThrow(/Forbidden/);
+    expect(
+      (
+        await db.query<{ lyrics: string }>(
+          `select lyrics from public.songs where id='${s1}'`,
+        )
+      ).rows[0].lyrics,
+    ).toBe("Letra uno");
+  });
+  it("still lets that plan holder edit other song columns", async () => {
+    await as(
+      db,
+      U.mmResp,
+      `update public.songs set artist='Otro' where id='${s1}'`,
+    );
+  });
+  it("allows Música Responsable, Colabora and Admin", async () => {
+    await db.exec(
+      `insert into public.permission_grants(org_id,subject_user_id,permission) values('${org}','${id(U.musicResp)}','plan'),('${org}','${id(U.musicResp)}','read_content'),('${org}','${id(U.musicCollab)}','plan'),('${org}','${id(U.musicCollab)}','read_content') on conflict do nothing`,
+    );
+    for (const u of [U.musicResp, U.musicCollab, U.admin])
+      await setLyrics(u, s1);
+  });
+});
+
 describe("hardening", () => {
   it("makes the new SECURITY DEFINER functions set search_path and hide from anon", async () => {
     const rows = (
