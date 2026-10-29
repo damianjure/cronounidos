@@ -164,7 +164,7 @@ it("counts in coverage as one row per participant or group, with no names", asyn
   const rows = (await coverage(production)).filter((r) => r.meetingId === m.meetingId);
   expect(rows).toHaveLength(2);
   expect(JSON.stringify(rows)).not.toMatch(/Ana|Propia|Rita/);
-  await expect(coverage(reader)).rejects.toThrow(/Forbidden/);
+  await expect(coverage(reader)).rejects.toMatchObject({ code: "42501" });
   await expect(coverage(null)).rejects.toThrow();
 });
 it("enforces the confirmation and creation rules", async () => {

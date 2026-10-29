@@ -36,6 +36,8 @@ Branch: `claude/step6-program-live-7ade43` (stacked on `claude/u1-area-roles-779
 | T7 | S8–S10 UI + S10 summary | inline | done | 79b2d39, c5c7ed3, 2099c89 |
 | T8 | docs | inline | done | 093fd0d |
 
+| T9 | Follow-ups: SQLSTATE coverage, access links, live participants (HIGH RISK: live snapshot), stage part indicator, admin report | inline | done | see branch `claude/step6-pendientes-b` |
+
 Route evidence: sequential dependent chain on shared live functions; no parallel writer reason.
 
 ## Log
@@ -43,3 +45,4 @@ Route evidence: sequential dependent chain on shared live functions; no parallel
 - L1 (28/10/2026) — Original request: build step 6 (U5, U6, U13, U11, U12, U14) on top of U1; no merge, deploy or remote migration; do not implement «+3 min» nor the published-block bottom sheet.
 - L2 — RED observed first for parts (8/8), participants (5/6), people matrix (6/6), handover (4/4), public_now (5/5) and welcome (4/4); then GREEN. UI pieces (live console, editor parts, participants page, Personas matrix, welcome card) were written with their pure models unit-tested; no browser or E2E run.
 - L3 — Final local checks: `npm run lint` 0 errors (6 older warnings), `npm run typecheck`, `npm test` 110 files / 801 tests, `npm run test:rls` 30 files / 276 tests, `npm run build` ok. Native review (RDD) not run. Pending: owner confirmation of the three assumptions in STATUS, browser/E2E pass, applying the migrations (owner decision).
+- L4 (28/10/2026) — Follow-ups requested by the parent session (owner confirmed the three assumptions). Added migrations `20261029090600_live_participants` and `20261029090700_admin_report_participants` (not applied); `meeting_list` has no position counts so it is unchanged. RED observed first for the page warning, links, live participants, part indicator and report row.

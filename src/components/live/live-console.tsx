@@ -13,6 +13,7 @@ import {
   liveFocus,
   liveTiming,
   minutesLabel,
+  blockPeople,
   peopleSummary,
   type LiveSnapshot,
 } from "@/lib/live/model";
@@ -25,7 +26,7 @@ import {
 } from "@/lib/live/model";
 import { sendClientEvent } from "@/lib/client-beacon";
 import { driftMs, updateLatencyMs } from "@/lib/live/diagnostics";
-import { nextStep, runningPart } from "@/lib/program/parts";
+import { nextStep, partIndicator, runningPart } from "@/lib/program/parts";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import { LiveMessageComposer } from "./live-message-composer";
 import { useWakeLock } from "./use-wake-lock";
@@ -464,7 +465,8 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const holdsControl = canActAsController(control);
   const operating = snapshot.canOperate && !finished && holdsControl;
   const watching = snapshot.canOperate && !finished && !holdsControl;
-  const nextPeople = next && peopleSummary(next.people);
+  const nextAll = next ? blockPeople(next) : [];
+  const nextPeople = next && peopleSummary(nextAll);
   const pendingAnswers = snapshot.confirmations
     ? snapshot.confirmations.unavailable + snapshot.confirmations.pending
     : 0;
@@ -667,7 +669,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                   <details>
                     <summary>Ver los {nextPeople.total}</summary>
                     <ul>
-                      {next.people.map((p, i) => (
+                      {nextAll.map((p, i) => (
                         <li key={i}>
                           {p.name ?? "Persona asignada"}
                           {p.role ? ` · ${p.role}` : ""}
@@ -923,6 +925,11 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                   <span style={{ width: `${progress}%` }} />
                 </div>
                 <p className="live-stage-meta">{remaining}</p>
+                {active.parts.length > 0 && (
+                  <p className="live-stage-meta" aria-label="Parte en curso">
+                    {partIndicator(active)}
+                  </p>
+                )}
               </>
             )}
           </section>
@@ -944,7 +951,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 (nextPeople.mode === "names" ? (
                   nextPeople.people.length > 0 && (
                     <p className="live-stage-meta">
-                      {next.people
+                      {nextAll
                         .map((p) => p.name ?? p.role ?? "Persona asignada")
                         .join(" · ")}
                     </p>

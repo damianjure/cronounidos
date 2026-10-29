@@ -77,3 +77,25 @@ it("shows the happy path unchanged", async () => {
   const html = await render();
   expect(html).not.toContain("No pudimos cargar");
 });
+
+it("links the next assignment to the participants page so a participant can confirm", async () => {
+  setup({});
+  const id = "11111111-1111-4111-8111-111111111111";
+  const base = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "my_welcome"
+      ? {
+          data: {
+            seen: false,
+            special: null,
+            areas: [],
+            next: { meetingId: id, title: "Domingo", date: "2029-10-07", detail: "Coro" },
+          },
+          error: null,
+        }
+      : base(name),
+  );
+  const html = await render();
+  expect(html).toContain(`href="/cronograma/${id}/participantes"`);
+  expect(html).toContain("Confirmar participación");
+});

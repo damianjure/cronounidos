@@ -38,7 +38,7 @@ function fixture(): LiveSnapshot {
       status: "pending",
       liveNote: null,
       people: [],
-      guests: [], parts: [],
+      guests: [], parts: [], participants: [],
       files: [],
     })),
     confirmations: null,
@@ -346,4 +346,25 @@ it("control: solo opera quien lo tiene, o cualquiera si está libre; sin dato no
   ).toBe(true);
   expect(canActAsController(null)).toBe(true);
   expect(liveControl.safeParse({ hasController: "yes" }).success).toBe(false);
+});
+it("suma participantes y grupos a «Quiénes intervienen» sin inventar nombres", async () => {
+  const { blockPeople, liveSnapshot } = await import("@/lib/live/model");
+  const raw = fixture();
+  const block = {
+    ...raw.blocks[0],
+    participants: [
+      { kind: "person", name: "Ana Ficticia", role: "Oración" },
+      { kind: "person", name: null, role: "Lectura" },
+      { kind: "group", name: null, role: "Coro" },
+    ],
+  };
+  const parsed = liveSnapshot.parse({ ...raw, blocks: [block] }).blocks[0];
+  expect(blockPeople(parsed).map((p) => [p.name, p.role])).toEqual([
+    ...parsed.people.map((p) => [p.name, p.role]),
+    ["Ana Ficticia", "Oración"],
+    [null, "Lectura"],
+    ["Coro", null],
+  ]);
+  // An older server without the key still parses.
+  expect(liveSnapshot.parse({ ...raw, blocks: [raw.blocks[0]] }).blocks[0].participants).toEqual([]);
 });

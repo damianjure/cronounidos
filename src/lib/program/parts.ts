@@ -89,3 +89,12 @@ export function nextStep(
 export function runningPart(block: LiveBlock | undefined) {
   return block?.parts.find((p) => p.status === "running") ?? null;
 }
+
+// «Parte 2 de 3 · título»: shared by the console and the stage view, so it
+// never carries the person, notes or indications.
+export function partIndicator(block: LiveBlock | undefined) {
+  if (!block || block.parts.length === 0) return null;
+  const running = runningPart(block);
+  const index = running ? block.parts.indexOf(running) : 0;
+  return `Parte ${index + 1} de ${block.parts.length} · ${block.parts[index].title}`;
+}

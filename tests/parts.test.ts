@@ -4,6 +4,7 @@ import {
   PREDEFINED_BLOCKS,
   mergeParts,
   nextStep,
+  partIndicator,
   predefinedBlock,
   splitIntoParts,
   withPartsDuration,
@@ -59,6 +60,20 @@ describe("splitting and merging", () => {
     expect(snap([{ ...b.parts[0], durationSeconds: 1 }]).success).toBe(false);
   });
 });
+describe("part indicator", () => {
+  it("reads «Parte n de m · título» without person, notes or indications", () => {
+    const withNotes = { ...part("Bautismo", "running"), personName: "Ana", note: "secreto", areaNotes: { x: "y" } } as unknown as ReturnType<typeof part>;
+    const a = block("running", [part("Presentación", "finished"), withNotes, part("Cierre", "pending")]);
+    expect(partIndicator(a)).toBe("Parte 2 de 3 · Bautismo");
+    expect(partIndicator(a)).not.toMatch(/Ana|secreto/);
+  });
+  it("is empty for simple blocks and shows the first part before one runs", () => {
+    expect(partIndicator(block("running", []))).toBeNull();
+    expect(partIndicator(undefined)).toBeNull();
+    expect(partIndicator(block("running", [part("Uno", "pending"), part("Dos", "pending")]))).toBe("Parte 1 de 2 · Uno");
+  });
+});
+
 describe("live sequencing", () => {
   it("advances part by part and the last part moves to the next block", () => {
     const a = block("running", [part("1", "finished"), part("2", "running"), part("3", "pending")]);
