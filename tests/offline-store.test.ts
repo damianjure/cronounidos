@@ -133,7 +133,7 @@ it("sync does not treat another user's recent copy as fresh", async () => {
 });
 import { deleteOfflineDatabase, OFFLINE_DB } from "@/lib/offline/store";
 import { vi } from "vitest";
-it("deleteOfflineDatabase drops the whole database and resolves even when blocked", async () => {
+it("deleteOfflineDatabase reports whether the copy was actually deleted", async () => {
   for (const event of ["onsuccess", "onerror", "onblocked"] as const) {
     const deleteDatabase = vi.fn(() => {
       const request: Record<string, (() => void) | undefined> = {};
@@ -141,11 +141,11 @@ it("deleteOfflineDatabase drops the whole database and resolves even when blocke
       return request;
     });
     vi.stubGlobal("indexedDB", { deleteDatabase });
-    await deleteOfflineDatabase();
+    expect(await deleteOfflineDatabase()).toBe(event === "onsuccess");
     expect(deleteDatabase).toHaveBeenCalledWith(OFFLINE_DB);
   }
   vi.unstubAllGlobals();
-  await deleteOfflineDatabase(); // no indexedDB at all: still resolves
+  expect(await deleteOfflineDatabase()).toBe(true); // no indexedDB: no copy
 });
 
 it("sync wipes another user's copy before fetching, even if the fetch then fails", async () => {

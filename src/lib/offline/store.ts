@@ -77,10 +77,11 @@ export const idbBackend: Backend = {
   clear: async () => void (await run("readwrite", (s) => s.clear())),
 };
 // Logout: drop the database itself, not only its rows.
-export function deleteOfflineDatabase(): Promise<void> {
+export function deleteOfflineDatabase(): Promise<boolean> {
   return new Promise((resolve) => {
-    if (typeof indexedDB === "undefined") return resolve();
+    if (typeof indexedDB === "undefined") return resolve(true);
     const request = indexedDB.deleteDatabase(OFFLINE_DB);
-    request.onsuccess = request.onerror = request.onblocked = () => resolve();
+    request.onsuccess = () => resolve(true);
+    request.onerror = request.onblocked = () => resolve(false);
   });
 }

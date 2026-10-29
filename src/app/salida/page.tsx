@@ -5,7 +5,7 @@ import { deleteOfflineDatabase } from "@/lib/offline/store";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 export default function Logout() {
-  const [ready, setReady] = useState(false);
+  const [status, setStatus] = useState<"cleaning" | "ready" | "failed">("cleaning");
   useEffect(() => {
     async function clear() {
       try {
@@ -14,7 +14,7 @@ export default function Logout() {
         /* Storage can be disabled; cache cleanup must still run. */
       }
       // The read-only offline copy must not outlive the session.
-      await deleteOfflineDatabase();
+      const deleted = await deleteOfflineDatabase();
       if ("caches" in window) {
         await Promise.all(
           (await caches.keys())
@@ -23,18 +23,21 @@ export default function Logout() {
         );
       }
       navigator.serviceWorker?.controller?.postMessage("LOGOUT");
-      setReady(true);
+      setStatus(deleted ? "ready" : "failed");
     }
-    clear().catch(() => setReady(true));
+    clear().catch(() => setStatus("failed"));
   }, []);
   return (
     <section className="panel empty">
       <h1>Sesión cerrada</h1>
       <p className="muted">
-        {ready
+        {status === "ready"
           ? "Ya podés volver a la agenda pública."
-          : "Limpiando cachés del dispositivo…"}
+          : status === "failed"
+            ? "La sesión se cerró, pero no pudimos confirmar el borrado de la copia local. Cerrá otras pestañas de Crono y reintentá antes de compartir este dispositivo."
+            : "Limpiando cachés del dispositivo…"}
       </p>
+      {status === "failed" && <button className="button button-outline" onClick={() => window.location.reload()}>Reintentar limpieza</button>}
       <Link href="/" className="button button-primary">
         Volver a la agenda
       </Link>
