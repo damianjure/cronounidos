@@ -41,6 +41,21 @@ describe("area_key", () => {
   });
 });
 
+describe("area_key for teams named slightly differently", () => {
+  it("matches names without accents or capitals and never duplicates a key", async () => {
+    const t = (n: number) =>
+      `97000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+    await db.exec(`insert into public.organizations(id,name,slug) values('${t(1)}','Variantes','variantes');
+      insert into public.teams(id,org_id,name) values('${t(2)}','${t(1)}','musica'),('${t(3)}','${t(1)}',' MULTIMEDIA '),('${t(4)}','${t(1)}','Música')`);
+    const rows = (
+      await db.query<{ id: string; area_key: string | null }>(
+        `select id,area_key from public.teams where org_id='${t(1)}' order by id`,
+      )
+    ).rows;
+    expect(rows.map((r) => r.area_key)).toEqual(["music", "multimedia", null]);
+  });
+});
+
 describe("who adds songs", () => {
   it("lets Música Responsable, Colabora and Admin add and records who", async () => {
     for (const [u, t] of [

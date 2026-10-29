@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { playlistUrl } from "@/lib/media-links";
+import { addBlockLink } from "@/lib/music/block-link";
 import { rpcErrorCode } from "@/lib/music/errors";
 import {
   addItem,
@@ -146,26 +147,10 @@ export async function shareRepertoire(form: FormData) {
   return back(meetingId, "ok", "compartido");
 }
 
-const linkInput = z.object({
-  blockKey: z.uuid(),
-  label: z.string().trim().min(1).max(80),
-  url: z.string().trim().min(1).max(2048),
-});
 export async function addLink(form: FormData) {
   const { access, meetingId } = await context(form);
-  const p = linkInput.safeParse({
-    blockKey: form.get("blockKey"),
-    label: form.get("label"),
-    url: form.get("url"),
-  });
-  if (!p.success) return back(meetingId, "error", "enlace");
-  const { error } = await access.client.rpc("add_block_link", {
-    p_meeting: meetingId,
-    p_block: p.data.blockKey,
-    p_label: p.data.label,
-    p_url: p.data.url,
-  });
-  if (error) return back(meetingId, "error", rpcErrorCode(error.message));
+  const r = await addBlockLink(access.client, form);
+  if (r.error) return back(meetingId, "error", r.error);
   revalidatePath(`/repertorio/${meetingId}`);
   return back(meetingId, "ok", "enlace");
 }

@@ -184,7 +184,7 @@ begin
         from public.meeting_blocks b where b.revision_id = (select r.id from public.meeting_revisions r where r.meeting_id = m.id order by r.revision desc limit 1)), '[]'::jsonb),
       'sharedVersion', sh.version, 'sharedAt', sh.shared_at,
       'items', coalesce((select jsonb_agg(jsonb_build_object('songId', i.song_id, 'title', s.title, 'artist', s.artist, 'lyrics', s.lyrics,
-          'blockKey', i.block_key, 'position', i.position, 'key', i.musical_key, 'chords', p.chords, 'notes', p.notes) order by i.position)
+          'blockKey', i.block_key, 'position', i.position, 'key', i.musical_key, 'chords', case when private.is_music_writer(m.org_id) then p.chords end, 'notes', case when private.is_music_writer(m.org_id) then p.notes end) order by i.position)
         from public.repertoire_items i join public.songs s on s.org_id = i.org_id and s.id = i.song_id
         left join public.song_private p on p.song_id = i.song_id where i.meeting_id = m.id), '[]'::jsonb));
   end if;
