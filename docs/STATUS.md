@@ -2,6 +2,10 @@
 
 ## Estabilización por auditoría — 29/10/2026 · en curso, solo local
 
+- **Validación intermedia:** lint global sin errores (6 warnings previos); 1082 pruebas/134 suites aprobadas; build de producción sin conectar Supabase aprobado en copia aislada de archivos versionados, sin archivos de entorno ni secretos. Esto NO prueba PostgREST real, cuentas reales, E2E autenticadas ni PWA física. No se inició Colima.
+- **A27 aclarado por el propietario:** Colabora/Solo ve de Música/Multimedia puede consultar repertorio/material de todas las reuniones del área, sin tarea por reunión; se conservan límites de organización y contenido privado. Regresión nueva: 31 pruebas/2 suites aprobadas. No hizo falta ampliar código de permisos.
+- **Avisos (P2, en verificación):** fallo devuelto o lanzado al marcar leído ya no se oculta; una respuesta principal guardada se informa como éxito parcial, sin repetirla. Marcar todo fallido informa error; logging sin identificadores ni payloads privados.
+
 - **Integración:** se incorporó localmente el QA `c219c7a` (merge `5ec7226`), preservando los arreglos de áreas/letras y su worktree. No se fusionaron PR en GitHub. Baseline integrada: 64 pruebas/4 suites aprobadas.
 - **H4, repertorio:** `20261031100300_repertoire_version` agrega versión de edición; el formulario conserva la que se mostró y `save_repertoire` compara bajo lock antes de reemplazar la lista. La antigua implementación queda privada, sin ejecución API (no hay bypass público sin versión). RED: 2 fallos; GREEN inicial: 51 pruebas/4 suites. Release coordinado de app/RPC requerido, sin aplicación remota.
 - **H5, material:** `20261031100400_material_content_version` identifica canciones/letras/notas y enlaces visuales con una huella de contenido; «Preparado» compara la huella mostrada bajo el mismo lock de invalidación. Las notas privadas musicales no forman parte de la huella. Se invalida también al agregar/quitar enlaces visuales; la firma pública anterior sin huella desaparece. RED: regresión falla por versión ausente; GREEN inicial: 58 pruebas/5 suites. Migración no aplicada al remoto; validación global en curso.

@@ -29,6 +29,8 @@ const okMessages: Record<string, string> = {
   rechazado: "Pedido rechazado. Quien lo pidió recibe un aviso.",
 };
 const errorMessages: Record<string, string> = {
+  "lectura-parcial": "Tu respuesta quedó guardada, pero no pudimos marcar el aviso como leído. No hace falta responder de nuevo.",
+  lectura: "No se pudieron marcar los avisos como leídos. Podés volver a intentar.",
   motivo:
     "Contanos el motivo (mínimo 3 caracteres) para responder que no podés.",
   datos: "No se pudo leer ese aviso.",
