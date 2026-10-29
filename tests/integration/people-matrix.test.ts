@@ -166,6 +166,8 @@ it("the calendar shows every meeting to Producción and Admin and only their own
   expect(mine).toContain(m.meetingId);
   expect(mine).not.toContain(other.meetingId);
   expect(await ids(stranger)).toEqual([]);
+  // A reader with only read_agenda no longer sees every published meeting.
+  expect(await ids(reader)).toEqual([]);
   // participants count as "theirs" too
   await rpc(production, "add_block_participant", [other.meetingId, blockKey(1), pSelf, null, "Oración"]);
   expect(await ids(self)).toContain(other.meetingId);

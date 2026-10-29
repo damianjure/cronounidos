@@ -168,6 +168,21 @@ it("counts in coverage as one row per participant or group, with no names", asyn
   await expect(coverage(reader)).rejects.toThrow(/Forbidden/);
   await expect(coverage(null)).rejects.toThrow();
 });
+it("enforces the confirmation and creation rules", async () => {
+  const m = await meeting();
+  const own = await add(production, m.meetingId, blockKey(1), pSelf, null, "Oración");
+  await rpc(self, "confirm_participant", [own, "confirmed", null]);
+  // Only Producción can send a participant back to pending.
+  await expect(rpc(self, "confirm_participant", [own, "pending", null])).rejects.toThrow(/Forbidden/);
+  await rpc(production, "confirm_participant", [own, "pending", null]);
+  const row = (await list(production, m.meetingId)).find((r) => r.id === own)!;
+  expect(row).toMatchObject({ status: "pending", confirmedBy: null });
+  await expect(rpc(self, "confirm_participant", [own, "confirmed", "x".repeat(201)])).rejects.toThrow(/Note too long/);
+  await expect(add(production, m.meetingId, blockKey(99), pReferent, null)).rejects.toThrow(/Invalid block/);
+  await expect(add(production, m.meetingId, blockKey(1), pReferent, "c0000000-0000-4000-8000-0000000000ff")).rejects.toThrow();
+  await db.exec(`update public.meetings set status='finished' where id='${m.meetingId}'`);
+  await expect(add(production, m.meetingId, blockKey(2), pReferent, null)).rejects.toThrow(/Meeting closed/);
+});
 it("lists the groups only for Producción, with the referent name", async () => {
   await group(production, "Coro de lista", pReferent);
   const rows = (await rpc(production, "list_meeting_groups", [org])) as { name: string; referentName: string | null }[];

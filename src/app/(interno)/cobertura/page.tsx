@@ -4,6 +4,7 @@ import { requireAccess } from "@/lib/auth";
 import { calendarSnapshot, monthRange } from "@/lib/calendar/model";
 import {
   matrixRows,
+  participantCoverageFailed,
   participantCoverageRows,
   participantMatrixRows,
 } from "@/lib/staffing/coverage";
@@ -48,6 +49,10 @@ export default async function Coverage({
   // Participants and groups join as one «Participantes» row each; a failure
   // there leaves the positions matrix intact.
   const extra = participantCoverageRows.safeParse(participants.data);
+  const participantsFailed = participantCoverageFailed(
+    participants.error,
+    extra.success,
+  );
   const rows = [
     ...matrixRows.parse(matrix.data),
     ...(extra.success ? participantMatrixRows(extra.data) : []),
@@ -70,6 +75,12 @@ export default async function Coverage({
           timeZone: "UTC",
         }).format(new Date(`${month}-01T12:00:00Z`))}
       </h2>
+      {participantsFailed && (
+        <p className="notice" role="alert">
+          No se pudieron incluir los participantes: la cobertura mostrada puede
+          estar incompleta.
+        </p>
+      )}
       <nav className="editor-toolbar" aria-label="Vista de la matriz">
         <span className="button" aria-current="page">
           Puestos

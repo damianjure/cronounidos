@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   matrixSummary,
   participantMatrixRows,
+  participantCoverageFailed,
   withParticipants,
   type MatrixRow,
 } from "@/lib/staffing/coverage";
@@ -52,5 +53,14 @@ describe("coverage with participants and groups", () => {
     const out = withParticipants([meeting("m1"), meeting("m2")], [part("confirmed"), part("unavailable", "Coro")]);
     expect(out[0]).toMatchObject({ total: 4, confirmed: 2, pending: 1, unavailable: 1 });
     expect(out[1]).toMatchObject({ total: 2, confirmed: 1 });
+  });
+});
+
+describe("participant coverage failures", () => {
+  it("Forbidden is expected; any other failure or malformed data is flagged", () => {
+    expect(participantCoverageFailed({ message: "Forbidden" }, false)).toBe(false);
+    expect(participantCoverageFailed({ message: "boom" }, false)).toBe(true);
+    expect(participantCoverageFailed(null, false)).toBe(true);
+    expect(participantCoverageFailed(null, true)).toBe(false);
   });
 });

@@ -64,6 +64,16 @@ export function participantMatrixRows(rows: ParticipantCoverageRow[]): MatrixRow
   }));
 }
 
+// «Forbidden» is the normal answer for everyone who is not Producción or Admin;
+// any other failure means the counts would silently miss participants.
+export function participantCoverageFailed(
+  error: { message: string } | null | undefined,
+  parsedOk: boolean,
+) {
+  if (error) return !error.message.includes("Forbidden");
+  return !parsedOk;
+}
+
 // Calendar counts come from positions in SQL; participants are added per meeting.
 export function withParticipants<
   T extends {
