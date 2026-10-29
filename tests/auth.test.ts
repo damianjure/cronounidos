@@ -123,6 +123,29 @@ it("valida usuario en servidor y devuelve membresía aprobada", async () => {
   });
   expect(mocks.getUser).toHaveBeenCalledOnce();
 });
+it("membresía nombra la FK de organizations porque area_roles abre un segundo camino (PGRST201)", async () => {
+  const selects: string[] = [];
+  mocks.from.mockImplementation((table: string) => {
+    const result =
+      table === "memberships"
+        ? { data: [{ org_id: "org-a", status: "approved" }], error: null }
+        : { data: { approved_at: "2026-10-14" }, error: null };
+    const query = {
+      select: (columns: string) => {
+        if (table === "memberships") selects.push(columns);
+        return query;
+      },
+      eq: () => query,
+      order: async () => result,
+      single: async () => result,
+    };
+    return query;
+  });
+  await accessContext();
+  expect(selects).toEqual([
+    "org_id,status,organizations!memberships_org_id_fkey(name)",
+  ]);
+});
 it("verifica identidad primero y consulta membresía/perfil en paralelo sin caché compartida", async () => {
   vi.useFakeTimers();
   vi.setSystemTime(0);

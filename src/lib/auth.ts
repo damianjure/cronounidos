@@ -17,7 +17,9 @@ export const accessContext = cache(async function accessContext() {
   const [membership, profileResult] = await Promise.all([
     client
       .from("memberships")
-      .select("org_id,status,organizations(name)")
+      // area_roles also links memberships and organizations, so PostgREST
+      // needs the FK named or it rejects the embed as ambiguous (PGRST201).
+      .select("org_id,status,organizations!memberships_org_id_fkey(name)")
       .eq("user_id", user.id)
       .eq("status", "approved")
       .order("org_id"),
