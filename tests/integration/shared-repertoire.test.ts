@@ -6,9 +6,15 @@ import {
   blockKey,
   createWorld,
   foreignMeeting,
+  foreignMusic,
   id,
   meeting,
+  multimedia,
+  music,
   org,
+  otherOrg,
+  sound,
+  stream,
 } from "../helpers/music-fixture";
 
 // U8 — Música prepares the repertoire; only the Música Responsable (or Admin)
@@ -285,12 +291,46 @@ describe("sharing", () => {
   });
 });
 
-describe("area-state hook (A11/A39)", () => {
-  it("exists as a documented no-op until the area-state model lands", async () => {
-    const r = await db.query(
-      `select count(*)::int as n from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and p.proname='on_music_relevant_change'`,
+describe("area-state hook (A11/A36/A39)", () => {
+  const setState = (team: string, state: string) =>
+    db.exec(
+      `insert into public.meeting_area_state(org_id,meeting_id,team_id,state) values('${org}','${meeting}','${team}','${state}')
+       on conflict (meeting_id,team_id) do update set state=excluded.state`,
     );
-    expect(r.rows[0]).toEqual({ n: 1 });
+  const states = async () =>
+    Object.fromEntries(
+      (
+        await db.query<{ team_id: string; state: string }>(
+          `select team_id,state from public.meeting_area_state where meeting_id='${meeting}'`,
+        )
+      ).rows.map((r) => [r.team_id, r.state]),
+    );
+  it("resets Música and Multimedia to Pendiente when the repertoire is shared, and only them", async () => {
+    await save(U.musicResp, items(item(s1), item(s2)), PL);
+    await setState(music, "ready");
+    await setState(multimedia, "ready");
+    await setState(sound, "ready");
+    await setState(stream, "not_involved");
+    await share(U.musicResp);
+    expect(await states()).toEqual({
+      [music]: "pending",
+      [multimedia]: "pending",
+      [sound]: "ready",
+      [stream]: "not_involved",
+    });
+  });
+  it("wakes a No interviene Multimedia and leaves other meetings alone", async () => {
+    await setState(multimedia, "not_involved");
+    await db.exec(
+      `insert into public.meeting_area_state(org_id,meeting_id,team_id,state) values('${otherOrg}','${foreignMeeting}','${foreignMusic}','ready')`,
+    );
+    await save(U.musicResp, items(item(s1), item(s3)), PL);
+    await share(U.musicResp);
+    expect((await states())[multimedia]).toBe("pending");
+    const other = await db.query<{ state: string }>(
+      `select state from public.meeting_area_state where meeting_id='${foreignMeeting}'`,
+    );
+    expect(other.rows[0].state).toBe("ready");
   });
 });
 

@@ -58,6 +58,8 @@ const plainEmbeds: [string, string][] = [
   ["area_roles", "teams"], // src/lib/nav-context.ts
   ["team_memberships", "people"], // src/app/(interno)/mi-area/page.tsx
   ["memberships", "profiles"],
+  ["block_songs", "songs"], // agenda snapshot; repertoire_items also references songs
+  ["meeting_blocks", "block_songs"],
 ];
 
 describe("PostgREST embeds stay unambiguous", () => {

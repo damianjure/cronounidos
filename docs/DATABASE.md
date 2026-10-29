@@ -66,6 +66,7 @@ Todas las tablas nuevas son deny-all para `anon` y `authenticated`: se leen y es
 - `block_links` (Música, Multimedia, Producción; solo `https`, sin credenciales): `add_block_link`, `list_block_links`, `remove_block_link`.
 - `meeting_requests` y RPC `create_request`, `answer_request`, `list_requests`, `pastor_recipients`: envían responsables de área, Producción/Admin y el pastor (rol especial Consulta); la primera respuesta cierra el pedido. Sin chat, adjuntos ni derivación.
 - `assignment_notifications.kind` suma `repertoire_shared`, `material_new`, `request_received` y `request_answered`.
+- `20261030110500_music_change_resets_area`: `private.on_music_relevant_change` pone Música y Multimedia en Pendiente (`meeting_area_state`) al compartir el repertorio (A11/A36/A39).
 
 ## Reuniones, plantillas y cronograma
 

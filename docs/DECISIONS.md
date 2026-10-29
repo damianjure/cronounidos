@@ -344,6 +344,6 @@ Decisiones de construcción dentro de lo ya aprobado el 27/10 (no hay reglas de 
 - **Grupos y especiales:** hasta que el paso 6 cree el modelo de grupos, la canción y la letra para Multimedia las carga Producción/Admin o la persona asignada a ese bloque.
 - **Enlaces en notas:** Música, Multimedia y Producción agregan enlaces `https` por bloque (Canva, Drive, archivos); Crono solo guarda y abre el enlace.
 - **Pedidos:** envían responsables de área, Producción/Admin y el pastor (Consulta); destinatario un área o el pastor; los responden Responsable o Colabora del área (o el pastor); la primera respuesta cierra; leen emisor, destinatarios y Producción/Admin. Colabora y Solo ve no envían.
-- **A11/A39:** solo el gancho `private.on_music_relevant_change`; el modelo de estado de área es del paso 4.
+- **A11/A36/A39:** el gancho `private.on_music_relevant_change` reinicia Música y Multimedia a Pendiente en `meeting_area_state` al compartir el repertorio (`20261030110500`).
 - **Seguridad:** hallazgo de las pruebas: `area_level` devuelve NULL sin rol y `not (NULL)` no lanza, por lo que las comprobaciones se envuelven en `coalesce(..., false)`.
 - **`area_key`:** se asigna comparando el nombre sin tildes, mayúsculas ni espacios sobrantes («musica», « MULTIMEDIA »); si el nombre es otro, el equipo queda sin clave y el área no funciona hasta asignársela. Nunca se repite en una organización.
