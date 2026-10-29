@@ -26,7 +26,7 @@ Branch: `claude/step5-music-material-d2f42d` · Delivery: PR stacked on `claude/
 - Role helpers `private.is_production`, `area_level`, `my_person_id` are created with `create or replace` and bodies identical to the step 4 branch, so both stacks merge.
 - Repertoire lives per meeting (`meeting_repertoire`, `repertoire_items`) with a frozen copy `repertoire_shared`; tables are deny-all, read and written only through SECURITY DEFINER functions that check the caller. Blocks are keyed by `meeting_blocks.client_key` (stable across revisions).
 - Notices reuse `assignment_notifications` (bell and /avisos already read it) with four new kinds.
-- Migrations are timestamped after the step 4 ones (`20261028110xxx`).
+- Migrations are timestamped after the step 4 ones (`20261030110xxx`).
 
 ## Tasks
 
