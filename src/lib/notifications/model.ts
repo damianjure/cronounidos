@@ -15,6 +15,7 @@ export const noticeKind = z.enum([
   "task_removed",
   "task_reset",
   "repertoire_shared",
+  "area_reset",
   "material_new",
   "request_received",
   "request_answered",
@@ -49,6 +50,7 @@ const noticePayload = z.object({
   added: z.array(z.string()).optional(),
   removed: z.array(z.string()).optional(),
   changed: z.array(z.string()).optional(),
+  playlistChanged: z.boolean().optional(),
 });
 export const assignmentNotice = z.object({
   id: z.uuid(),
@@ -65,6 +67,8 @@ const when = (date: string, time?: string) =>
   [dateLabel(date), time].filter(Boolean).join(" · ");
 export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
   const what = p.role ? `como ${p.role}` : `en ${p.activity ?? "una reunión"}`;
+  const list = (label: string, items?: string[]) =>
+    items?.length ? `${label}: ${items.join(", ")}` : null;
   const meeting = [p.title, when(p.date, p.time), p.team]
     .filter(Boolean)
     .join(" · ");
@@ -135,8 +139,6 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
           .join(" · "),
       };
     case "repertoire_shared": {
-      const list = (label: string, items?: string[]) =>
-        items?.length ? `${label}: ${items.join(", ")}` : null;
       return {
         title: p.reshared
           ? "Música actualizó el repertorio compartido"
@@ -151,6 +153,19 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
           .join(" · "),
       };
     }
+    case "area_reset":
+      return {
+        title: `${p.team ?? "Tu área"} volvió a Pendiente por un cambio de repertorio`,
+        detail: [
+          list("Agregadas", p.added),
+          list("Quitadas", p.removed),
+          list("Cambiadas", p.changed),
+          p.playlistChanged ? "Cambió la playlist" : null,
+          meeting,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      };
     case "material_new":
       return {
         title: p.reshared
@@ -201,6 +216,7 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
 export function noticeLink(kind: NoticeKind, meetingId: string) {
   switch (kind) {
     case "repertoire_shared":
+    case "area_reset":
       return { href: `/repertorio/${meetingId}`, label: "Ver repertorio" };
     case "material_new":
       return { href: `/material/${meetingId}`, label: "Ver material" };

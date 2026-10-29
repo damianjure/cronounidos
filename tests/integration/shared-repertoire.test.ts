@@ -334,6 +334,124 @@ describe("area-state hook (A11/A36/A39)", () => {
   });
 });
 
+describe("A11 reset only when something changed", () => {
+  const setState = (team: string, state: string) =>
+    db.exec(
+      `insert into public.meeting_area_state(org_id,meeting_id,team_id,state) values('${org}','${meeting}','${team}','${state}')
+       on conflict (meeting_id,team_id) do update set state=excluded.state`,
+    );
+  const state = async (team: string) =>
+    (
+      await db.query<{ state: string }>(
+        `select state from public.meeting_area_state where meeting_id='${meeting}' and team_id='${team}'`,
+      )
+    ).rows[0]?.state;
+  const areaNotices = async (u: number) =>
+    (
+      await as(
+        db,
+        u,
+        `select payload_json from public.assignment_notifications where kind='area_reset' order by created_at`,
+      )
+    ).rows.map((r) => r.payload_json);
+  it("keeps Lista when the repertoire is shared again unchanged", async () => {
+    await save(U.musicResp, items(item(s1), item(s2)), PL);
+    await share(U.musicResp);
+    await setState(music, "ready");
+    await setState(multimedia, "ready");
+    await share(U.musicResp);
+    expect(await state(music)).toBe("ready");
+    expect(await state(multimedia)).toBe("ready");
+  });
+  it("resets when a song, its key or the playlist changed", async () => {
+    await save(U.musicResp, items(item(s1, { key: "A" }), item(s2)), PL);
+    await share(U.musicResp);
+    expect(await state(music)).toBe("pending");
+    await setState(music, "ready");
+    await share(U.musicResp);
+    expect(await state(music)).toBe("ready");
+    await save(
+      U.musicResp,
+      items(item(s1, { key: "A" }), item(s2)),
+      "https://open.spotify.com/playlist/abcdefghijklmnopqrstuv",
+    );
+    await share(U.musicResp);
+    expect(await state(music)).toBe("pending");
+  });
+  it("notifies the affected area Responsables with what changed, not the unaffected ones", async () => {
+    await save(U.musicResp, items(item(s1, { key: "A" }), item(s3)), PL);
+    await setState(music, "ready");
+    await setState(multimedia, "ready");
+    await setState(sound, "ready");
+    await share(U.musicResp);
+    expect((await areaNotices(U.mmResp)).at(-1)).toMatchObject({
+      team: "Multimedia",
+      added: ["Canción Tres"],
+      removed: ["Canción Dos"],
+    });
+    // the sharer already knows
+    expect(await areaNotices(U.musicResp)).toEqual([]);
+    expect(await areaNotices(U.soundResp)).toEqual([]);
+    expect(await areaNotices(U.mmCollab)).toEqual([]);
+  });
+  it("does not notify when an unchanged re-share resets nothing", async () => {
+    const before = (await areaNotices(U.mmResp)).length;
+    await setState(multimedia, "ready");
+    await share(U.musicResp);
+    expect((await areaNotices(U.mmResp)).length).toBe(before);
+  });
+  it("keeps the area Pendiente after an unrelated task is closed, until the Responsable sets it", async () => {
+    await db.exec(
+      `insert into public.area_tasks(org_id,meeting_id,team_id,title,required,done) values('${org}','${meeting}','${multimedia}','Revisar letras',true,true),('${org}','${meeting}','${multimedia}','Otra',true,false)`,
+    );
+    await setState(multimedia, "ready");
+    await save(U.musicResp, items(item(s1, { key: "B" }), item(s3)), PL);
+    await share(U.musicResp);
+    expect(await state(multimedia)).toBe("pending");
+    const other = (
+      await db.query<{ id: string }>(
+        `select id from public.area_tasks where team_id='${multimedia}' and title='Otra'`,
+      )
+    ).rows[0].id;
+    await as(
+      db,
+      U.mmResp,
+      `select public.set_area_task_done('${other}', true)`,
+    );
+    expect(await state(multimedia)).toBe("pending");
+    await as(
+      db,
+      U.mmResp,
+      `select public.set_area_task_done('${other}', false)`,
+    );
+    await as(
+      db,
+      U.mmResp,
+      `select public.set_area_task_done('${other}', true)`,
+    );
+    expect(await state(multimedia)).toBe("pending");
+    await as(
+      db,
+      U.mmResp,
+      `select public.set_area_state('${meeting}','${multimedia}','ready')`,
+    );
+    expect(await state(multimedia)).toBe("ready");
+    // the hold is released: normal automatic behaviour again
+    await as(
+      db,
+      U.mmResp,
+      `select public.set_area_task_done('${other}', false)`,
+    );
+    expect(await state(multimedia)).toBe("pending");
+    await as(
+      db,
+      U.mmResp,
+      `select public.set_area_task_done('${other}', true)`,
+    );
+    expect(await state(multimedia)).toBe("ready");
+  });
+});
+
 describe("hardening", () => {
   it("makes the new SECURITY DEFINER functions set search_path and hide from anon", async () => {
     const rows = (

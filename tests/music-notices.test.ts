@@ -39,6 +39,24 @@ describe("avisos de repertorio, material y pedidos", () => {
     expect(t.detail).toContain("Quitadas: Dos");
     expect(t.detail).toContain("Cambiadas: Uno");
   });
+  it("avisa al Responsable del área reiniciada qué cambió y a dónde ir", () => {
+    const n = parse("area_reset", {
+      team: "Multimedia",
+      added: ["Tres"],
+      removed: ["Dos"],
+      playlistChanged: true,
+    });
+    const t = noticeText(n);
+    expect(t.title).toBe(
+      "Multimedia volvió a Pendiente por un cambio de repertorio",
+    );
+    expect(t.detail).toContain("Agregadas: Tres");
+    expect(t.detail).toContain("Quitadas: Dos");
+    expect(t.detail).toContain("Cambió la playlist");
+    expect(noticeLink("area_reset", base.meeting_id).href).toBe(
+      `/repertorio/${base.meeting_id}`,
+    );
+  });
   it("la primera vez avisa que hay repertorio compartido", () => {
     const t = noticeText(
       parse("repertoire_shared", {
