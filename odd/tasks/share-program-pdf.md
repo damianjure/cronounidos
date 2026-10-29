@@ -1,7 +1,7 @@
 # Compartir programa (PDF público y del equipo)
 
 Objective: let Admin and Producción configure, preview and export a public PDF and a team PDF of a meeting's published schedule, then download, print or share it manually.
-Branch: `claude/share-program-pdf-3fabcc`. Delivery: work-unit commits and one PR to `main`; no merge, deploy or remote migration. Runner: Vitest (+ PGlite for RLS, unchanged).
+Branch: `claude/share-program-pdf-3fabcc`. Delivery: work-unit commits and one PR to `main` (PR #23, fusionado en `main` como `d756c11` el 28/10/2026; sin migraciones remotas). Runner: Vitest (+ PGlite for RLS, unchanged).
 
 ## Specs
 

@@ -10,6 +10,7 @@ import {
   assignmentNoticeList,
   canRespond,
   isPlannerNotice,
+  noticeLink,
   noticeText,
 } from "@/lib/notifications/model";
 import {
@@ -166,6 +167,7 @@ export default async function Notices({
         <ol className="notice-list">
           {notices.data.map((notice) => {
             const text = noticeText(notice);
+            const link = noticeLink(notice.kind, notice.meeting_id);
             const titleId = `aviso-${notice.id}`;
             const current = notice.assignment_id
               ? status.get(notice.assignment_id)
@@ -311,6 +313,7 @@ export default async function Notices({
                     Ver reunión
                   </Link>
                 )}
+                {link && <Link href={link.href}>{link.label}</Link>}
                 {isPlannerNotice(notice.kind) && (
                   <Link href={`/cronograma/${notice.meeting_id}/puestos`}>
                     Gestionar puestos

@@ -326,3 +326,37 @@ El propietario eligió marcar los dos casos: asterisco rojo (`var(--danger)`) en
 - **Campos apagados:** el nombre del bloque no se puede ocultar; todos los demás campos de A56 sí. Con todo apagado el PDF del equipo es la lista ordenada de bloques. Resuelve lo que A56/A57 dejaban abierto.
 - **Generación:** el archivo PDF lo escribe un generador propio sin dependencias (texto, líneas y logo JPEG opcional). No se agregó librería de PDF.
 - **PDF público:** no tiene opciones; replica la lista segura de `public_agenda` (sin el título interno de la reunión) y no hereda configuración del PDF del equipo.
+
+## Slice vertical Multimedia (U2 + U3 + U4 + preparación de área) — 28/10/2026
+
+- **Un área es un `team`.** El slice se escribió para Multimedia pero es genérico por `team_id`: sumar Música, Sonido o Stream no requiere cambios de esquema.
+- **Menú por rol (U2):** `src/lib/nav.ts` decide qué mostrar; no concede nada (cada RPC y página decide). La barra inferior queda en tres pestañas más «Más»; el lateral de escritorio lista todo lo autorizado, sin «Más» (A01, A60). Mientras no se conocen los roles (visita, sin conexión) se muestra el menú anterior. Producción ve Personas con la marca de solo lectura.
+- **Tareas y estado (A19–A27, A35–A36):** todo se escribe por funciones SECURITY DEFINER. Cerrar una tarea: su responsable de cierre, el Responsable del área o Admin; Producción solo cuando la responsable no tiene cuenta («Listo · Producción»). Producción nunca cambia el estado del área.
+- **A27 aplicado a este slice:** pertenecer al área no abre ninguna reunión; una tarea asignada abre las tareas, los bloques y las indicaciones del área **en esa reunión**. Consecuencia: un Colabora sin tarea en una reunión no ve nada de ella.
+- **Indicaciones (U4):** se mantiene `live_note` como indicación general (la consola del vivo sigue leyéndola) y se refleja en `block_indications` con autor; las de área viven solo en esa tabla. Así no se migra ni se pierde ningún dato y el editor no cambia. La indicación general la edita Producción/Admin desde el editor existente.
+- **Qué reinicia el área (decisión abierta, A11/A36–A39):** en este slice solo la edición de una tarea hecha (A22) y el trabajo nuevo en un área No interviene. **No se implementó** el reinicio por cambios de canción, letra o material visual; requiere el diseño técnico de comparación de versiones y queda para la siguiente unidad.
+- **Equipo del área (U3):** el Responsable gestiona Colabora/Solo ve de cuentas aprobadas de su organización; no puede nombrar ni quitar responsables, ni a sí mismo, ni tocar roles especiales ni otras áreas. Colabora/Solo ve no derivan permisos (U1), así que no cambia `permission_grants`.
+- **Limitaciones conocidas:** las reuniones creadas como serie no copian tareas de plantilla; no hay pantalla para escribir tareas ni indicaciones de área en las plantillas (`template_area_tasks` y `areaIndications` existen pero se cargan por datos); el aviso de tarea no se muestra por correo (A24: solo campana).
+- Las migraciones se escribieron y probaron solo en PGlite; no se aplicaron al Supabase compartido con Production.
+
+## Paso 5 — repertorio compartido, material y pedidos — 28/10/2026
+
+Decisiones de construcción dentro de lo ya aprobado el 27/10 (no hay reglas de producto nuevas):
+
+- **Repertorio por reunión, aparte del editor:** vive en tablas propias keyed por `meeting_blocks.client_key`, así sobrevive a cada revisión del editor. Integrarlo al programa principal y al vivo es del paso 6.
+- **Qué ve cada quien:** cualquier miembro de Música (incluido Solo ve) ve el borrador (canciones, orden, tonos, letras y playlist); cifrados y notas internas solo los ven quienes escriben en Música (Responsable, Colabora) y Admin, igual que en `song_private`. Cualquier miembro de Multimedia ve canción y letra «En preparación», sin cifrados, notas, tonos ni playlist. El resto de la audiencia de la reunión ve solo la copia compartida. Pertenecer a un área sin estar en la reunión no abre la copia (A27), salvo Multimedia, que es el destinatario del material.
+- **Compartir:** solo el Responsable de Música o Admin; se bloquea cuando existe el estado del vivo; volver a compartir avisa con el detalle de canciones agregadas, quitadas y cambiadas; editar no avisa.
+- **Material:** Nuevo/Preparado por bloque. Cambia a Nuevo (con aviso a Responsable y Colabora de Multimedia) solo si se modifican canciones, orden, letra o material visual; cifrados, notas privadas, tonos y playlist no lo reinician. Si ya estaba en Nuevo no se vuelve a avisar.
+- **Grupos y especiales:** hasta que el paso 6 cree el modelo de grupos, la canción y la letra para Multimedia las carga Producción/Admin o la persona asignada a ese bloque.
+- **Enlaces en notas:** Música, Multimedia y Producción agregan enlaces `https` por bloque (Canva, Drive, archivos); Crono solo guarda y abre el enlace.
+- **Pedidos:** envían responsables de área, Producción/Admin y el pastor (Consulta); destinatario un área o el pastor; los responden Responsable o Colabora del área (o el pastor); la primera respuesta cierra; leen emisor, destinatarios y Producción/Admin. Colabora y Solo ve no envían.
+- **A11/A36/A39:** el gancho `private.on_music_relevant_change` reinicia Música y Multimedia a Pendiente en `meeting_area_state` al compartir el repertorio (`20261030110500`).
+- **Seguridad:** hallazgo de las pruebas: `area_level` devuelve NULL sin rol y `not (NULL)` no lanza, por lo que las comprobaciones se envuelven en `coalesce(..., false)`.
+- **`area_key`:** se asigna comparando el nombre sin tildes, mayúsculas ni espacios sobrantes («musica», « MULTIMEDIA »); si el nombre es otro, el equipo queda sin clave y el área no funciona hasta asignársela. Nunca se repite en una organización.
+
+## Correcciones de QA sobre A11 y A35 — 29/10/2026
+
+- **A11 retenido:** un área reiniciada por un cambio de Música queda Pendiente (`meeting_area_state.review_pending`) hasta que su Responsable o Admin la fije con `set_area_state`; la promoción automática a Lista no aplica mientras esté retenida. Solo reinicia si el repertorio compartido cambió (canciones, orden, tono, letra o playlist).
+- **A11 aviso:** los Responsables de las áreas reiniciadas (menos quien compartió) reciben `area_reset` con agregadas/quitadas/cambiadas.
+- **A35 acotado (decisión del propietario):** Producción cierra una tarea solo si hay un responsable designado sin cuenta; sin responsable, cierran el Responsable del área o Admin.
+- **`songs.lyrics`:** solo Música (Responsable/Colabora) y Admin; los demás titulares de `plan` conservan el resto de las columnas.

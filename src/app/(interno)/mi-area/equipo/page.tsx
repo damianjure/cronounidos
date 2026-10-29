@@ -1,0 +1,131 @@
+import Link from "next/link";
+import { requireAccess } from "@/lib/auth";
+import { loadNavContext } from "@/lib/nav-context";
+import { areaTeamSchema } from "@/lib/area-prep";
+import { levelLabel } from "@/lib/area-roles";
+import { SubmitButton } from "@/components/submit-button";
+import { removeAreaMember, saveAreaMember } from "../actions";
+
+const messages: Record<string, string> = {
+  equipo: "Equipo actualizado.",
+  quitada: "Persona quitada del área.",
+};
+
+/** U3 · Responsable «Equipo del área»: people with an account, Colabora / Solo ve. */
+export default async function AreaTeam({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
+  const a = await requireAccess();
+  if (a.state !== "approved") return null;
+  const params = await searchParams;
+  const ctx = await loadNavContext(a.client, a.orgId);
+  const managed = (ctx?.areas ?? []).filter((x) => x.level === "responsible");
+  const area = managed.find((x) => x.teamId === params.area) ?? managed[0];
+  if (!area)
+    return (
+      <section className="panel">
+        <h1>Equipo del área</h1>
+        <p className="muted">
+          Solo la persona responsable de un área puede gestionar su equipo.
+        </p>
+      </section>
+    );
+  const result = await a.client.rpc("list_area_team", { p_team: area.teamId });
+  const team = areaTeamSchema.safeParse(result.data);
+  if (result.error || !team.success)
+    throw new Error("No se pudo cargar el equipo del área.");
+  return (
+    <>
+      <div className="page-heading">
+        <div>
+          <h1>Equipo del área · {area.name}</h1>
+          <p className="muted">
+            Podés sumar, cambiar o quitar personas que ya tienen cuenta. No
+            podés crear cuentas ni nombrar responsables: eso lo hace Admin.
+          </p>
+        </div>
+        <Link
+          className="button button-outline"
+          href={`/mi-area?area=${area.teamId}`}
+        >
+          Volver a Mi área
+        </Link>
+      </div>
+      {params.ok && messages[params.ok] && (
+        <p role="status" className="notice">
+          {messages[params.ok]}
+        </p>
+      )}
+      {params.error && (
+        <p role="alert" className="notice error">
+          No se pudo completar el cambio.
+        </p>
+      )}
+      <section className="panel" aria-labelledby="members-title">
+        <h2 id="members-title">Personas del área</h2>
+        <ul className="member-list">
+          {team.data.members.map((m) => (
+            <li key={m.userId}>
+              <strong>{m.name}</strong>{" "}
+              <span className="pill">{levelLabel(m.level)}</span>
+              {m.level !== "responsible" && (
+                <>
+                  <form action={saveAreaMember}>
+                    <input type="hidden" name="team" value={area.teamId} />
+                    <input type="hidden" name="user" value={m.userId} />
+                    <label className="field">
+                      Rol
+                      <select name="level" defaultValue={m.level}>
+                        <option value="collaborator">Colabora</option>
+                        <option value="viewer">Solo ve</option>
+                      </select>
+                    </label>
+                    <SubmitButton variant="outline">Cambiar</SubmitButton>
+                  </form>
+                  <form action={removeAreaMember}>
+                    <input type="hidden" name="team" value={area.teamId} />
+                    <input type="hidden" name="user" value={m.userId} />
+                    <SubmitButton variant="ghost">Quitar del área</SubmitButton>
+                  </form>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="panel" aria-labelledby="add-title">
+        <h2 id="add-title">Sumar a alguien con cuenta</h2>
+        {team.data.candidates.length === 0 ? (
+          <p className="muted">No hay más cuentas aprobadas para sumar.</p>
+        ) : (
+          <form action={saveAreaMember}>
+            <input type="hidden" name="team" value={area.teamId} />
+            <label className="field">
+              Persona
+              <select name="user" required defaultValue="">
+                <option value="" disabled>
+                  Elegí una persona
+                </option>
+                {team.data.candidates.map((c) => (
+                  <option key={c.userId} value={c.userId}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              Rol
+              <select name="level" defaultValue="collaborator">
+                <option value="collaborator">Colabora</option>
+                <option value="viewer">Solo ve</option>
+              </select>
+            </label>
+            <SubmitButton>Sumar al área</SubmitButton>
+          </form>
+        )}
+      </section>
+    </>
+  );
+}

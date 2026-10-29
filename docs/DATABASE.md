@@ -29,6 +29,45 @@ Diseño inicial; Codex debe escribir migraciones SQL versionadas y pruebas RLS. 
 | Responsable de área | `assign`, `edit_roles`, `confirm`, `read_people`, `read_content` limitados al área                                                     |
 | Colabora / Solo ve  | ninguno (A27: pertenecer a un área no abre reuniones; el acceso por tarea llega en una unidad posterior)                               |
 
+### Preparación de áreas (slice Multimedia, apilado sobre U1)
+
+Migraciones **no aplicadas al Supabase remoto**: `20261030100000_area_task_notice_kinds`, `20261030100100_area_preparation`, `20261030100200_block_indications`, `20261030100300_area_team_members`, `20261030100400_area_blocks`. Todas aditivas; las tablas nuevas no admiten escritura directa para `anon`/`authenticated`.
+
+- `area_tasks(id, org_id, meeting_id, team_id, title, note, required, done, done_at, done_by, done_by_production, …)` y `area_task_assignees(task_id, person_id, is_responsible)` — tareas por reunión de un área (un área es un `team`). Asignadas = `people` (con o sin cuenta); índice único parcial: una sola responsable de cierre por tarea.
+- `meeting_area_state(meeting_id, team_id, state)` — `pending` / `ready` / `not_involved`, aparte de la cobertura. Sin fila = `pending`.
+- `template_area_tasks(template_id, team_id, title, note, required)` — tareas que propone una plantilla; la política exige `plan`.
+- `block_indications(meeting_id, block_key, team_id nullable, body ≤140, updated_by, updated_at)` — `block_key` es `meeting_blocks.client_key`, estable entre revisiones. `team_id` nulo = indicación general. `meeting_blocks.live_note` sigue siendo el campo del editor y de la consola del vivo (no se tocó ni se borró): un trigger lo refleja como indicación general con quién lo guardó y `private.backfill_general_indications()` copió las existentes (autor desconocido).
+- Funciones públicas (SECURITY DEFINER, `search_path` vacío, sin ejecución para `anon`): `save_area_task`, `delete_area_task`, `set_area_task_done`, `set_area_state`, `list_area_prep`, `area_overview`, `copy_template_area_prep`, `save_block_indication`, `list_block_indications`, `list_area_blocks`, `save_area_member`, `remove_area_member`, `list_area_team`.
+- Ayudantes privados: `private.is_production`, `area_level`, `can_manage_area` (Admin o Responsable del área), `my_person_id`, `has_task_access`, `can_see_area`, `sees_any_area`, `recompute_area_state`, `open_meeting`. **Los booleanos se envuelven en `coalesce(…, false)`**: un `NULL` en un `if not …` omitiría la guarda (error real detectado por las pruebas).
+
+| Acción | Admin | Producción | Responsable | Colabora | Solo ve |
+| --- | --- | --- | --- | --- | --- |
+| Ver tareas/indicaciones del área en una reunión | sí | sí | sí | solo con tarea asignada ahí (A27) | solo con tarea asignada ahí |
+| Crear/editar/quitar tareas, asignar | sí | no | sí (su área) | no | no |
+| Marcar una tarea lista | sí | solo «Listo · Producción» si la responsable no tiene cuenta | sí | solo si es la responsable de cierre | no |
+| Cambiar el estado del área | sí | no | sí (su área) | no | no |
+| Indicación de área | sí | no (ve todas) | sí (su área) | no | no |
+| Indicación general | por el editor (`live_note`) | por el editor | no | no | no |
+| Equipo del área (`save_area_member`) | sí | no | sí, solo Colabora/Solo ve de cuentas aprobadas | no | no |
+
+- **Estado del área** (`private.recompute_area_state`, espejo en `src/lib/area-prep.ts`): pasa a Lista cuando todas las Necesarias están hechas (y hay al menos una); deshacer o sumar una Necesaria quita Lista; crear una tarea en un área No interviene la devuelve a Pendiente (A36). La elección manual del Responsable/Admin se respeta hasta el próximo evento de tareas.
+- **Avisos:** `assignment_notice_kind` suma `task_assigned`, `task_removed`, `task_reset` (solo campana, solo a personas con cuenta). Editar una tarea hecha (texto, nota o personas) la reinicia y avisa a las asignadas que ya estaban.
+- **Plantillas:** `copy_template_area_prep(meeting, template, copy_indications)` copia las tareas vacías; solo sobre una reunión recién creada (`version = 1`, sin tareas). «Empezar vacías» limpia `live_note` del borrador; «Copiarlas» además lee `definition_json.blocks[i].areaIndications` (mapa `teamId → texto`).
+
+## Música, material y pedidos (paso 5) — migraciones `20261030110xxx`, **no aplicadas al Supabase remoto**
+
+Todas las tablas nuevas son deny-all para `anon` y `authenticated`: se leen y escriben solo con funciones `SECURITY DEFINER` (`search_path` fijo, sin `EXECUTE` para `anon`) que verifican quién llama.
+
+- `teams.area_key` (`music`, `sound`, `stream`, `multimedia`, nullable, único por organización): identifica las áreas. Se completa por nombre estándar (sin tildes ni mayúsculas) y un trigger lo pone en equipos nuevos, sin repetir clave.
+- `songs`: `area_tag` (`choir`, `music`, `both`), `added_by`, `lyrics`. `song_private(song_id, chords, notes)`: cifrados y notas internas, legibles solo por Música y Admin. RPC: `add_library_song` (Responsable y Colabora de Música, Admin; devuelve la existente si el título+artista normalizados ya están), `suggest_library_songs`, `save_song_private`, `library_song_meta`, `can_write_music`.
+- `meeting_repertoire` (lista de reproducción), `repertoire_items` (canción, orden, bloque por `meeting_blocks.client_key`, tono) y `repertoire_shared` (copia congelada con versión). RPC: `save_repertoire` (Música; bloqueado si hay `meeting_live_state`), `share_repertoire` (solo Responsable de Música/Admin; avisa a la audiencia y detalla agregadas/quitadas/cambiadas), `get_repertoire` (según quién llama: `music` completo, `multimedia` canción y letra «en preparación», `shared` copia congelada).
+- Audiencia de la reunión (`private.meeting_audience`): Admin y Producción, personas asignadas, miembros de las áreas con asignaciones o puestos y Multimedia.
+- `material_state` (Nuevo/Preparado por bloque), `material_notes` (canción y letra de grupos o especiales; las carga Producción/Admin o la persona asignada al bloque). RPC: `get_material`, `mark_material_prepared`, `add_material_note`. Un cambio de canciones, orden o letra reinicia a Nuevo y avisa a Multimedia solo si estaba Preparado.
+- `block_links` (Música, Multimedia, Producción; solo `https`, sin credenciales): `add_block_link`, `list_block_links`, `remove_block_link`.
+- `meeting_requests` y RPC `create_request`, `answer_request`, `list_requests`, `pastor_recipients`: envían responsables de área, Producción/Admin y el pastor (rol especial Consulta); la primera respuesta cierra el pedido. Sin chat, adjuntos ni derivación.
+- `assignment_notifications.kind` suma `repertoire_shared`, `material_new`, `request_received` y `request_answered`.
+- `20261030110500_music_change_resets_area`: `private.on_music_relevant_change` pone Música y Multimedia en Pendiente (`meeting_area_state`) al compartir el repertorio (A11/A36/A39).
+
 ## Reuniones, plantillas y cronograma
 
 - `meeting_types(id, org_id, name, color)`

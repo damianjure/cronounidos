@@ -11,6 +11,14 @@ export const noticeKind = z.enum([
   "planner_swap_request",
   "swap_rejected",
   "live_message",
+  "task_assigned",
+  "task_removed",
+  "task_reset",
+  "repertoire_shared",
+  "area_reset",
+  "material_new",
+  "request_received",
+  "request_answered",
 ]);
 export type NoticeKind = z.infer<typeof noticeKind>;
 // Payload frozen by the database when the notice was created.
@@ -37,6 +45,12 @@ const noticePayload = z.object({
   // Live messages: the text and who it was addressed to.
   message: z.string().optional(),
   audience: z.string().optional(),
+  // Repertoire shared: what changed since the previous shared copy (A15).
+  reshared: z.boolean().optional(),
+  added: z.array(z.string()).optional(),
+  removed: z.array(z.string()).optional(),
+  changed: z.array(z.string()).optional(),
+  playlistChanged: z.boolean().optional(),
 });
 export const assignmentNotice = z.object({
   id: z.uuid(),
@@ -53,6 +67,8 @@ const when = (date: string, time?: string) =>
   [dateLabel(date), time].filter(Boolean).join(" · ");
 export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
   const what = p.role ? `como ${p.role}` : `en ${p.activity ?? "una reunión"}`;
+  const list = (label: string, items?: string[]) =>
+    items?.length ? `${label}: ${items.join(", ")}` : null;
   const meeting = [p.title, when(p.date, p.time), p.team]
     .filter(Boolean)
     .join(" · ");
@@ -68,6 +84,22 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
       };
     case "meeting_cancelled":
       return { title: `Se canceló ${p.title}`, detail: meeting };
+    // Area preparation (A22, A24): `activity` carries the task title.
+    case "task_assigned":
+      return {
+        title: `Te asignaron la tarea «${p.activity ?? "sin título"}»`,
+        detail: meeting,
+      };
+    case "task_removed":
+      return {
+        title: `Ya no tenés la tarea «${p.activity ?? "sin título"}»`,
+        detail: meeting,
+      };
+    case "task_reset":
+      return {
+        title: `Se cambió la tarea «${p.activity ?? "sin título"}»: volvió a pendiente`,
+        detail: meeting,
+      };
     case "reminder_pending":
       return {
         title: `Recordatorio: confirmá tu asignación ${what}`,
@@ -106,6 +138,51 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
           .filter(Boolean)
           .join(" · "),
       };
+    case "repertoire_shared": {
+      return {
+        title: p.reshared
+          ? "Música actualizó el repertorio compartido"
+          : "Música compartió el repertorio",
+        detail: [
+          list("Agregadas", p.added),
+          list("Quitadas", p.removed),
+          list("Cambiadas", p.changed),
+          meeting,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      };
+    }
+    case "area_reset":
+      return {
+        title: `${p.team ?? "Tu área"} volvió a Pendiente por un cambio de repertorio`,
+        detail: [
+          list("Agregadas", p.added),
+          list("Quitadas", p.removed),
+          list("Cambiadas", p.changed),
+          p.playlistChanged ? "Cambió la playlist" : null,
+          meeting,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      };
+    case "material_new":
+      return {
+        title: p.reshared
+          ? `Cambió el material de ${p.activity ?? "un bloque"}`
+          : `Material nuevo en ${p.activity ?? "un bloque"}`,
+        detail: meeting,
+      };
+    case "request_received":
+      return {
+        title: `${p.person ?? "Alguien"} te hizo un pedido`,
+        detail: [p.message, meeting].filter(Boolean).join(" · "),
+      };
+    case "request_answered":
+      return {
+        title: `${p.person ?? "Alguien"} respondió tu pedido`,
+        detail: [p.message, meeting].filter(Boolean).join(" · "),
+      };
     case "schedule_changed": {
       const timeChanged = !!(p.previousDate || p.previousTime);
       const before = when(p.previousDate ?? p.date, p.previousTime ?? p.time);
@@ -132,6 +209,22 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
           .join(" · "),
       };
     }
+  }
+}
+// Where a repertoire, material or request notice leads; other kinds have
+// their own links in Avisos.
+export function noticeLink(kind: NoticeKind, meetingId: string) {
+  switch (kind) {
+    case "repertoire_shared":
+    case "area_reset":
+      return { href: `/repertorio/${meetingId}`, label: "Ver repertorio" };
+    case "material_new":
+      return { href: `/material/${meetingId}`, label: "Ver material" };
+    case "request_received":
+    case "request_answered":
+      return { href: "/pedidos", label: "Ver pedidos" };
+    default:
+      return null;
   }
 }
 // Only notices about an assignment that is still offered can be answered.

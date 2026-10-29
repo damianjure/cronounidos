@@ -1,0 +1,51 @@
+"use server";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { requireAccess } from "@/lib/auth";
+import { rpcErrorCode } from "@/lib/music/errors";
+
+const sendInput = z.object({
+  meetingId: z.uuid(),
+  to: z.string().min(3), // "team:<uuid>" or "user:<uuid>"
+  body: z.string().trim().min(1).max(1000),
+});
+export async function sendRequest(form: FormData) {
+  const p = sendInput.safeParse(Object.fromEntries(form));
+  const [kind, target] = p.success ? p.data.to.split(":") : [];
+  if (
+    !p.success ||
+    !z.uuid().safeParse(target).success ||
+    (kind !== "team" && kind !== "user")
+  )
+    return redirect("/pedidos?error=datos");
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const { error } = await access.client.rpc("create_request", {
+    p_meeting: p.data.meetingId,
+    p_to_team: kind === "team" ? target : null,
+    p_to_user: kind === "user" ? target : null,
+    p_body: p.data.body,
+  });
+  if (error) return redirect(`/pedidos?error=${rpcErrorCode(error.message)}`);
+  revalidatePath("/pedidos");
+  return redirect("/pedidos?ok=enviado");
+}
+
+const answerInput = z.object({
+  requestId: z.uuid(),
+  text: z.string().trim().min(1).max(2000),
+});
+export async function answerRequest(form: FormData) {
+  const p = answerInput.safeParse(Object.fromEntries(form));
+  if (!p.success) return redirect("/pedidos?error=datos");
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const { error } = await access.client.rpc("answer_request", {
+    p_request: p.data.requestId,
+    p_text: p.data.text,
+  });
+  if (error) return redirect(`/pedidos?error=${rpcErrorCode(error.message)}`);
+  revalidatePath("/pedidos");
+  return redirect("/pedidos?ok=respondido");
+}

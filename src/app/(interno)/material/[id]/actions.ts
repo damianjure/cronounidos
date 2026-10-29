@@ -1,0 +1,79 @@
+"use server";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { requireAccess } from "@/lib/auth";
+import { addBlockLink, type AccessClient } from "@/lib/music/block-link";
+import { rpcErrorCode } from "@/lib/music/errors";
+
+const base = z.object({ meetingId: z.uuid(), blockKey: z.uuid() });
+const back = (id: string, flag: "ok" | "error", value: string) =>
+  redirect(`/material/${id}?${flag}=${value}`);
+
+async function run(
+  form: FormData,
+  extra: z.ZodRawShape,
+  call: (
+    client: AccessClient,
+    input: Record<string, string>,
+  ) => PromiseLike<{ error: { message: string } | null }>,
+  ok: string,
+) {
+  const parsed = base.extend(extra).safeParse(Object.fromEntries(form));
+  if (!parsed.success) {
+    const id = z.uuid().safeParse(form.get("meetingId"));
+    return id.success
+      ? back(id.data, "error", "datos")
+      : redirect("/repertorio");
+  }
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const data = Object.fromEntries(
+    Object.entries(parsed.data).map(([k, v]) => [k, String(v)]),
+  );
+  const { error } = await call(access.client, data);
+  if (error) return back(data.meetingId, "error", rpcErrorCode(error.message));
+  revalidatePath(`/material/${data.meetingId}`);
+  return back(data.meetingId, "ok", ok);
+}
+
+export async function markPrepared(form: FormData) {
+  return run(
+    form,
+    {},
+    (c, i) =>
+      c.rpc("mark_material_prepared", {
+        p_meeting: i.meetingId,
+        p_block: i.blockKey,
+      }),
+    "preparado",
+  );
+}
+
+export async function addNote(form: FormData) {
+  return run(
+    form,
+    {
+      title: z.string().trim().min(1).max(120),
+      lyrics: z.string().trim().min(1).max(20000),
+    },
+    (c, i) =>
+      c.rpc("add_material_note", {
+        p_meeting: i.meetingId,
+        p_block: i.blockKey,
+        p_title: i.title,
+        p_lyrics: i.lyrics,
+      }),
+    "nota",
+  );
+}
+
+export async function addLink(form: FormData) {
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const r = await addBlockLink(access.client, form);
+  if (!r.meetingId) return redirect("/repertorio");
+  if (r.error) return back(r.meetingId, "error", r.error);
+  revalidatePath(`/material/${r.meetingId}`);
+  return back(r.meetingId, "ok", "enlace");
+}
