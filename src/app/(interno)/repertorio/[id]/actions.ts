@@ -36,12 +36,15 @@ async function draft(form: FormData) {
   const view = repertoireView.safeParse(found.data);
   if (found.error || !view.success || view.data.scope !== "music")
     return back(meetingId, "error", "permiso");
+  const expected = z.coerce.number().int().nonnegative().safeParse(form.get("expectedVersion") ?? undefined);
+  if (!expected.success || expected.data !== view.data.version)
+    return back(meetingId, "error", "conflicto");
   const items: RepertoireEntry[] = view.data.items.map((i) => ({
     songId: i.songId,
     blockKey: i.blockKey,
     key: i.key ?? null,
   }));
-  return { access, meetingId, items, playlist: view.data.playlist ?? null };
+  return { access, meetingId, items, version: expected.data, playlist: view.data.playlist ?? null };
 }
 
 async function persist(
@@ -54,6 +57,7 @@ async function persist(
     p_meeting: d.meetingId,
     p_items: toSaveItems(items),
     p_playlist: playlist,
+    p_expected_version: d.version,
   });
   if (error) return back(d.meetingId, "error", rpcErrorCode(error.message));
   revalidatePath(`/repertorio/${d.meetingId}`);

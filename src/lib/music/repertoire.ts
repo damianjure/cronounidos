@@ -37,6 +37,7 @@ export const toSaveItems = (list: RepertoireEntry[]) =>
 const nullableText = z.string().nullable().optional();
 export const musicScope = z.object({
   scope: z.literal("music"),
+  version: z.number().int().nonnegative(),
   playlist: nullableText,
   locked: z.boolean(),
   canWrite: z.boolean(),

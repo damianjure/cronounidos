@@ -34,7 +34,7 @@ const save = (u: number | null, its: string, playlist: string | null = null) =>
   as(
     db,
     u,
-    `select public.save_repertoire('${meeting}',${its},${playlist ? `'${playlist}'` : "null"})`,
+    `select public.save_repertoire('${meeting}',${its},${playlist ? `'${playlist}'` : "null"},coalesce((public.get_repertoire('${meeting}')->>'version')::integer,0))`,
   );
 const share = (u: number | null) =>
   as(db, u, `select public.share_repertoire('${meeting}') as v`);
@@ -116,7 +116,7 @@ describe("saving the repertoire", () => {
       as(
         db,
         U.musicResp,
-        `select public.save_repertoire('${foreignMeeting}',${items(item(s1))},null)`,
+        `select public.save_repertoire('${foreignMeeting}',${items(item(s1))},null,0)`,
       ),
     ).rejects.toThrow(/Forbidden/);
   });

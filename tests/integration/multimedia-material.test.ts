@@ -19,7 +19,7 @@ let s1: string, s2: string;
 const items = (...x: object[]) => `'${JSON.stringify(x)}'::jsonb`;
 const row = (song: string, bk = blockKey) => ({ songId: song, blockKey: bk });
 const save = (u: number, its: string) =>
-  as(db, u, `select public.save_repertoire('${meeting}',${its},null)`);
+  as(db, u, `select public.save_repertoire('${meeting}',${its},null,coalesce((public.get_repertoire('${meeting}')->>'version')::integer,0))`);
 const material = async (u: number | null) =>
   (await as(db, u, `select public.get_material('${meeting}') as m`)).rows[0].m;
 const stateOf = async (u: number, bk = blockKey) =>

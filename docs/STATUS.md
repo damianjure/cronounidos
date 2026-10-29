@@ -2,6 +2,9 @@
 
 ## Estabilización por auditoría — 29/10/2026 · en curso, solo local
 
+- **Integración:** se incorporó localmente el QA `c219c7a` (merge `5ec7226`), preservando los arreglos de áreas/letras y su worktree. No se fusionaron PR en GitHub. Baseline integrada: 64 pruebas/4 suites aprobadas.
+- **H4, repertorio:** `20261031100300_repertoire_version` agrega versión de edición; el formulario conserva la que se mostró y `save_repertoire` compara bajo lock antes de reemplazar la lista. La antigua implementación queda privada, sin ejecución API (no hay bypass público sin versión). RED: 2 fallos; GREEN inicial: 51 pruebas/4 suites. Release coordinado de app/RPC requerido, sin aplicación remota.
+
 Autorizado por el propietario: reparar por prioridad y verificar por unidad. Rama `codex/audit-hardening`, base `d756c11`. Sin fusionar PR remotos, push, deploy ni aplicación de migraciones al Supabase compartido. Integración exclusivamente local del QA `c219c7a` en esta rama, preservando su worktree y sus correcciones. Se preservan los worktrees y el QA local de #24/#25; no se incorpora `.impeccable/`.
 
 - **H1, privacidad de partes:** regresión nueva reproduce que un lector con `read_content` podía leer `note` y `area_notes` directamente (RED: 1 fallo/9 aprobadas). Migración `20261031100000_block_parts_rpc_only` revoca la lectura de tabla a roles API; editor y vivo siguen usando sus RPC con proyección autorizada. GREEN: 84 pruebas en 4 suites (`block-parts`, `security-definer`, `editor`, `live`) con PGlite. Verificación global y PostgREST/E2E pendientes; no se declara aplicado en Production.

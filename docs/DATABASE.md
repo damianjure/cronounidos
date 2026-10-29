@@ -70,6 +70,8 @@ Todas las tablas nuevas son deny-all para `anon` y `authenticated`: se leen y es
 
 ## Reuniones, plantillas y cronograma
 
+**Auditoría H4, local:** `20261031100300_repertoire_version` suma `meeting_repertoire.version` (0 si todavía no hay fila), expuesta en el scope Música. `save_repertoire(meeting,items,playlist,p_expected_version)` exige la versión vista; el lock serializa y el compare-and-swap evita perder listas leídas antes de otro guardado. La implementación de tres argumentos se mueve a `private` sin grants API. No aplicado al remoto.
+
 - `meeting_types(id, org_id, name, color)`
 - `series(id, org_id, title)`
 - `meeting_templates(id, org_id, name, definition_version, definition_json)`

@@ -34,8 +34,8 @@ const tagText = {
   both: "Coro y Música",
 } as const;
 
-function Hidden({ id }: { id: string }) {
-  return <input type="hidden" name="meetingId" value={id} />;
+function Hidden({ id, version }: { id: string; version: number }) {
+  return <><input type="hidden" name="meetingId" value={id} /><input type="hidden" name="expectedVersion" value={version} /></>;
 }
 
 export default async function RepertoirePage({
@@ -217,7 +217,7 @@ async function MusicScreen({
               <div className="toolbar">
                 {(["up", "down"] as const).map((dir) => (
                   <form action={moveSong} key={dir}>
-                    <Hidden id={id} />
+                    <Hidden id={id} version={data.version} />
                     <input type="hidden" name="songId" value={s.songId} />
                     <input type="hidden" name="dir" value={dir} />
                     <SubmitButton
@@ -231,7 +231,7 @@ async function MusicScreen({
                   </form>
                 ))}
                 <form action={removeSong}>
-                  <Hidden id={id} />
+                  <Hidden id={id} version={data.version} />
                   <input type="hidden" name="songId" value={s.songId} />
                   <SubmitButton variant="outline">Quitar</SubmitButton>
                 </form>
@@ -256,7 +256,7 @@ async function MusicScreen({
           </form>
           {suggestions.map((s) => (
             <form action={addSong} className="toolbar" key={s.id}>
-              <Hidden id={id} />
+              <Hidden id={id} version={data.version} />
               <input type="hidden" name="songId" value={s.id} />
               <span>
                 {s.title}{" "}
@@ -274,7 +274,7 @@ async function MusicScreen({
             </p>
           )}
           <form action={addSong} className="stack">
-            <Hidden id={id} />
+            <Hidden id={id} version={data.version} />
             <p className="muted">
               ¿No está? Cargala nueva; queda en la biblioteca con tu nombre.
             </p>
@@ -306,7 +306,7 @@ async function MusicScreen({
 
       {editable && (
         <form action={savePlaylist} className="panel stack">
-          <Hidden id={id} />
+          <Hidden id={id} version={data.version} />
           <label className="field">
             Playlist de Spotify o YouTube (opcional)
             <input
@@ -329,7 +329,7 @@ async function MusicScreen({
 
       {data.canShare && !data.locked && (
         <form action={shareRepertoire} className="panel">
-          <Hidden id={id} />
+          <Hidden id={id} version={data.version} />
           <p className="muted">
             Se comparte la copia con canciones, orden, tonos, letras y playlist.
             Los cifrados y las notas internas quedan en Música.
@@ -356,7 +356,7 @@ async function MusicScreen({
               </a>
               <span className="muted"> · {externalService(l.url)}</span>
               <form action={removeLink} style={{ display: "inline" }}>
-                <Hidden id={id} />
+                <Hidden id={id} version={data.version} />
                 <input type="hidden" name="linkId" value={l.id} />
                 <SubmitButton variant="outline">Quitar</SubmitButton>
               </form>
@@ -365,7 +365,7 @@ async function MusicScreen({
         </ul>
         {data.canWrite && (
           <form action={addLink} className="stack">
-            <Hidden id={id} />
+            <Hidden id={id} version={data.version} />
             {blockSelect}
             <label className="field">
               Nombre
