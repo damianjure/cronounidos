@@ -298,6 +298,13 @@ describe("closing tasks (A19, A21, A35)", () => {
     ).rows[0];
     expect(row).toEqual({ done: true, done_by_production: true });
   });
+  it("does not let Producción close a task with no designated responsible", async () => {
+    const t = await newTask(resp, "Sin responsable", { people: [pCollab] });
+    await expect(done(prod, t)).rejects.toThrow(/Forbidden/);
+    await done(resp, t);
+    await done(admin, t, false);
+    await done(admin, t);
+  });
   it("rejects a task from another organization", async () => {
     const t = await newTask(resp, "Ajena al otro", {
       people: [pCollab],
