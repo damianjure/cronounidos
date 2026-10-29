@@ -8,7 +8,7 @@ export function localCdpEndpoint(value) {
   }
   if (
     url.protocol !== "http:" ||
-    !["127.0.0.1", "localhost"].includes(url.hostname) ||
+    url.hostname !== "127.0.0.1" ||
     !url.port ||
     url.username ||
     url.password ||
@@ -17,7 +17,7 @@ export function localCdpEndpoint(value) {
     url.pathname !== "/"
   )
     throw new Error(
-      "CDP solo admite un Chrome de prueba en localhost con puerto explícito, sin credenciales ni parámetros.",
+      "CDP solo admite un Chrome de prueba en 127.0.0.1 con puerto explícito, sin credenciales ni parámetros.",
     );
   return url.origin;
 }
