@@ -1,5 +1,9 @@
 # Decisiones aprobadas — Crono Unidos
 
+## Alcance de repertorio/material por área — confirmado el 29/10/2026
+
+Durante la reparación de auditoría, el propietario eligió explícitamente **«Todas las reuniones del área»** para Colabora/Solo ve de Música y Multimedia al consultar repertorio/material. En estas superficies no se requiere una tarea o participación en cada reunión. Responsable/Admin conservan su alcance. Esta aclaración específica de A27 no abre otras organizaciones, no concede cifrados/notas privadas a Multimedia/Solo ve, ni amplía por inferencia el acceso a tareas u otras pantallas. `get_repertoire` y `get_material` ya usan este alcance; se agrega regresión sin simular una reparación de código innecesaria.
+
 ## Paso 6 · Programa y vivo — 28/10/2026
 
 - **Pendientes del paso 6 cerrados (28/10/2026):** (1) el aviso de cobertura incompleta se decide por el código SQLSTATE `42501` de `participant_coverage`, no por el texto del mensaje. (2) Quien participa llega a `/cronograma/[id]/participantes` desde la tarjeta «próxima asignación» (primera entrada) y desde `/confirmaciones`; el menú por rol no se tocó (es de U2). (3) Los participantes salen en «Quiénes intervienen» del vivo y de la vista escenario con la regla de nombres del vivo; un grupo se muestra por su nombre. (4) La vista escenario muestra «Parte n de m · título», nunca persona, notas ni indicaciones. (5) `admin_report` cuenta participantes como fila «Participantes» (no se mezclan con un equipo real); `meeting_list` no cuenta puestos.
