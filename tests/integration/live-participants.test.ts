@@ -113,7 +113,7 @@ it("lists participants and groups per block, hiding who is unavailable", async (
   const mine = await add(production, m.meetingId, blockKey(1), pSelf, null, "Oración");
   await add(production, m.meetingId, blockKey(1), null, coro, "");
   const away = await add(production, m.meetingId, blockKey(2), pNoAccount, null, "Lectura");
-  await rpc(production, "confirm_participant", [away, "unavailable", null]);
+  await rpc(production, "confirm_participant", [away, "unavailable", null, 1]);
   const blocks = await liveBlocks(production, m.meetingId);
   expect(blocks[0].participants).toEqual(
     expect.arrayContaining([
