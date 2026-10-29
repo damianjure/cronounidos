@@ -3,12 +3,8 @@
 -- SECURITY DEFINER functions below; reads go through RLS built on the U1 roles.
 
 -- ---- role helpers (reuse area_roles / special_roles from U1) ----
-create function private.is_production(p_org uuid) returns boolean
-language sql stable security definer set search_path = '' as $$
-  select private.is_member(p_org) and exists(
-    select 1 from public.special_roles s
-    where s.org_id = p_org and s.user_id = auth.uid() and s.role = 'production')
-$$;
+-- private.is_production already exists since 20261029090100 (Production = special
+-- role Production/Admin or the administer grant); reused here, not redefined.
 create function private.area_level(p_org uuid, p_team uuid) returns text
 language sql stable security definer set search_path = '' as $$
   select a.level from public.area_roles a
