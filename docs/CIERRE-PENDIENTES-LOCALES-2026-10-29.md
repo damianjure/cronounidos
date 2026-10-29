@@ -48,7 +48,7 @@ Los logs `[WebServer] ⨯ Error: aborted` corresponden a requests cortadas por n
 
 ## Revisión independiente
 
-Sin bloqueantes. Corregidos: cascadas de borrado de usuarios que podían alcanzar otra organización sin detectarse (guard nuevo, verificado con ensayo `ROLLBACK` positivo y negativo), Storage borrado antes de la transacción, documentación que decía «solo esa organización» para las cuentas, teardown que fallaba si el setup no creó la organización, nombre de la constraint en el error de FK colgante y CDP restringido a `127.0.0.1` (sin `localhost`). Documentado como límite: tablas sin `org_id` ni FK no se verifican, y la verificación de FK abarca toda la base.
+Sin bloqueantes. Corregidos: cascadas de borrado de usuarios que podían alcanzar otra organización sin detectarse (guard nuevo, verificado con ensayo `ROLLBACK` positivo y negativo), Storage borrado antes de la transacción, documentación que decía «solo esa organización» para las cuentas, teardown que fallaba si el setup no creó la organización, nombre de la constraint en el error de FK colgante y CDP restringido a `127.0.0.1` (sin `localhost`). Tras las correcciones, la E2E autenticada completa se repitió en `97eb37c` sobre el stack dedicado: **65 aprobadas / 1 omitida / 0 fallos**, teardown real en exit 0, sin cuentas descartables ni objetos Storage remanentes; el stack de auditoría se reactivó con sus 44 usuarios. Documentado como límite: tablas sin `org_id` ni FK no se verifican, y la verificación de FK abarca toda la base.
 
 ## Sigue pendiente
 
