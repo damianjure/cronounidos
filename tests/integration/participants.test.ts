@@ -292,3 +292,18 @@ it("includes simultaneous participants in the existing justified conflict flow",
   const justified = await rpc(production, "get_staffing_conflicts", [first.meetingId]) as { fingerprint: string; justification: string | null }[];
   expect(justified.find((r) => r.fingerprint === conflicts[0].fingerprint)?.justification).toBe("La persona acordó cubrir ambos momentos");
 });
+
+it("captures individual participants for feedback when the live starts", async () => {
+  const m = await meeting();
+  await add(production,m.meetingId,blockKey(1),pSelf,null);
+  const away = await add(production,m.meetingId,blockKey(2),pNoAccount,null);
+  await rpc(production,"confirm_participant",[away,"unavailable",null,1]);
+  await rpc(production,"transition_live",[m.meetingId,0,crypto.randomUUID(),"start"]);
+  const captured = (await db.query<{person_id: string}>("select person_id from private.live_participants where meeting_id=$1",[m.meetingId])).rows.map((r)=>r.person_id);
+  expect(captured).toContain(pSelf);
+  expect(captured).not.toContain(pNoAccount);
+  await add(production,m.meetingId,blockKey(2),pReferent,null);
+  expect((await db.query("select id from private.live_participants where meeting_id=$1 and person_id=$2",[m.meetingId,pReferent])).rows).toHaveLength(1);
+  await rpc(production,"remove_block_participant",[(await list(production,m.meetingId)).find((r)=>r.status==='pending')!.id,1]);
+  expect((await db.query("select id from private.live_participants where meeting_id=$1 and person_id=$2",[m.meetingId,pSelf])).rows).toHaveLength(1);
+});

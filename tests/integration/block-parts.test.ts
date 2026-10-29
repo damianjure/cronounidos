@@ -206,4 +206,6 @@ it("checks availability for a named part rather than bypassing assignments", asy
   await meeting(true, [{ ...parts[0], personId: person }, parts[1]]);
   const conflicts = await rpc(admin, "get_staffing_conflicts", [first.meetingId]) as { description: string }[];
   expect(conflicts.some((c) => c.description.includes("Parte"))).toBe(true);
+  await start(await snapshot(operator,first.meetingId));
+  expect((await db.query("select id from private.live_participants where meeting_id=$1 and person_id=$2",[first.meetingId,person])).rows).toHaveLength(1);
 });

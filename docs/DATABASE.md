@@ -126,6 +126,8 @@ Todas las tablas nuevas son deny-all para `anon` y `authenticated`: se leen y es
 
 ### Implementación física de feedback (Sprint 5, parcial)
 
+Hardening local H6: `20261031100500_program_feedback_capture` agrega participantes individuales vigentes y responsables de partes de la revisión congelada a `private.capture_live_plan`, y un trigger captura incorporaciones/reconfirmaciones durante el vivo. Reutiliza la identidad e idempotencia de `private.live_participants`; una baja posterior no elimina esa captura. No expande grupos ni inventa una regla de destinatarios para sus referentes. Remoto/correo sin cambios.
+
 `private.live_participants` conserva la identidad capturada; `private.feedback_requests` conserva destinatario, vencimiento y estado; `private.meeting_feedback` guarda categoría/comentario/autor sin acceso de tabla para clientes. La política de SELECT de respuestas es exclusivamente administrativa, además del guard del RPC `admin_meeting_feedback`. `public.personal_notifications` expone únicamente avisos propios a miembros aprobados (RLS), sin texto de feedback. Los RPC personales son `my_feedback_requests` (solo estado) y `submit_meeting_feedback` (una respuesta, reintento idéntico permitido). Ningún cliente puede ejecutar `private.dispatch_due_feedback`.
 
 ### Diagnóstico del piloto (28/10/2026)
