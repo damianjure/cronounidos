@@ -31,7 +31,7 @@ Diseño inicial; Codex debe escribir migraciones SQL versionadas y pruebas RLS. 
 
 ### Preparación de áreas (slice Multimedia, apilado sobre U1)
 
-Migraciones **no aplicadas al Supabase remoto**: `20261028100000_area_task_notice_kinds`, `20261028100100_area_preparation`, `20261028100200_block_indications`, `20261028100300_area_team_members`, `20261028100400_area_blocks`. Todas aditivas; las tablas nuevas no admiten escritura directa para `anon`/`authenticated`.
+Migraciones **no aplicadas al Supabase remoto**: `20261030100000_area_task_notice_kinds`, `20261030100100_area_preparation`, `20261030100200_block_indications`, `20261030100300_area_team_members`, `20261030100400_area_blocks`. Todas aditivas; las tablas nuevas no admiten escritura directa para `anon`/`authenticated`.
 
 - `area_tasks(id, org_id, meeting_id, team_id, title, note, required, done, done_at, done_by, done_by_production, …)` y `area_task_assignees(task_id, person_id, is_responsible)` — tareas por reunión de un área (un área es un `team`). Asignadas = `people` (con o sin cuenta); índice único parcial: una sola responsable de cierre por tarea.
 - `meeting_area_state(meeting_id, team_id, state)` — `pending` / `ready` / `not_involved`, aparte de la cobertura. Sin fila = `pending`.
