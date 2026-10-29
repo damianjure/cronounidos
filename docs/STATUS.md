@@ -2,6 +2,11 @@
 
 - **Traspaso del último sprint:** [documento para Claude](ULTIMO-SPRINT.md), corte29/10: inventario local, cambios aún sin commit, migraciones/contratos, pruebas, pendientes y preparación de Production. No hubo despliegue en este cierre.
 
+## Pendientes locales cerrados — 29/10/2026 · exclusivamente local
+
+- [Cierre de pendientes locales](CIERRE-PENDIENTES-LOCALES-2026-10-29.md), SHA `a60d971`: teardown E2E reconstruido y verificado dos veces, E2E autenticada **65/1 omitida/0 fallos**, `/crono` **8/8**, pública **94/18 omitidas/0 fallos**, Vitest **1132/1132** con cobertura sin cambios, lint/typecheck/build y `npm audit` en 0. Sin push, CI remoto ni deploy.
+- Stack dedicado descartable `crono-final-koly4c`; `crono-audit-01a18602` se pausó con autorización del propietario y se reactivó. La base local `cronounidos` está desalineada con esta rama y no se tocó.
+
 ## Cierre integral en curso — 29/10/2026 · exclusivamente local
 
 - Propietario autorizó revisión independiente, suite completa, respaldo/restauración y piloto físico; no autorizó push, deploy ni migraciones remotas. Se conserva encendido el stack anterior con sus volúmenes.

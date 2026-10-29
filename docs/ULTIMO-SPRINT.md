@@ -238,14 +238,16 @@ CLI local probado2.121.0; PostgreSQL17; Node24. El CI fijaba Supabase2.101.0: ve
 
 ### Obligatorios antes del release candidato
 
-- [ ] **Arreglar el teardown E2E:** `tests/e2e-auth/cleanup.ts` tiene lista antigua y usa `session_replication_role=replica`; no cubre todas las tablas nuevas. Inventariar FK/historial/usuarios/blobs/colas y limpiar solo el fixture identificado, en orden/estrategia verificados. Probar dos ejecuciones seguidas, ausencia de huérfanos y preservación de otra organización. No convertir una limpieza incompleta en éxito.
-- [ ] **Cerrar reproducción estándar:** las pruebas de esta tanda omitieron ese teardown mediante configs temporales y conservaron fixtures. `scripts/run-auth-e2e-local.mjs` busca el stack del cwd; no detecta automáticamente el audit stack. Preparar un stack propio o añadir soporte explícito y validado; nunca quitar guards loopback/proyecto para que arranque.
-- [ ] **Corrida autenticada completa final** con los pasos corregidos, conservando evidencia y distinguiendo omisiones. La pasada6/6 no sustituye los66 casos.
-- [ ] **Suite `/crono` completa**, con el mismo código y configuración de prefijo: redirects, enlaces/assets, manifest/scope/SW, cookies, callbacks, publicación/Storage/descargas y aislamiento offline. No duplicar `/crono` en Next Link/router.
-- [ ] Repetir lint, typecheck, cobertura, build y revisión sobre **SHA candidata final**; no ejecutar suites simultáneas que compitan por cuentas, claves, puertos o carpetas de coverage.
-- [ ] Revisar dependencias (`npm audit --omit=dev` y deuda dev) y CI de esa misma SHA. No se certificó auditoría de vulnerabilidades actual ni estado remoto de CI en este cierre. No hacer downgrades/updates masivos para silenciar avisos sin evaluar compatibilidad.
-- [ ] Versionar helper CDP/imports/ajustes de tests y documentación por unidades revisables; revisión final independiente y `git diff --check`. No incluir archivos ajenos.
-- [ ] Guardar un reporte final con comandos/entorno/resultados/omisiones/limitaciones. Preservar trazas originales de los fallos corregidos.
+> Actualizado 29/10 en SHA `a60d971`: ver [cierre de pendientes locales](CIERRE-PENDIENTES-LOCALES-2026-10-29.md). Siguen abiertos el CI remoto (requiere push) y la revisión final independiente.
+
+- [x] **Arreglar el teardown E2E:** `tests/e2e-auth/cleanup.ts` tiene lista antigua y usa `session_replication_role=replica`; no cubre todas las tablas nuevas. Inventariar FK/historial/usuarios/blobs/colas y limpiar solo el fixture identificado, en orden/estrategia verificados. Probar dos ejecuciones seguidas, ausencia de huérfanos y preservación de otra organización. No convertir una limpieza incompleta en éxito.
+- [x] **Cerrar reproducción estándar:** las pruebas de esta tanda omitieron ese teardown mediante configs temporales y conservaron fixtures. `scripts/run-auth-e2e-local.mjs` busca el stack del cwd; no detecta automáticamente el audit stack. Preparar un stack propio o añadir soporte explícito y validado; nunca quitar guards loopback/proyecto para que arranque.
+- [x] **Corrida autenticada completa final** con los pasos corregidos, conservando evidencia y distinguiendo omisiones. La pasada6/6 no sustituye los66 casos.
+- [x] **Suite `/crono` completa**, con el mismo código y configuración de prefijo: redirects, enlaces/assets, manifest/scope/SW, cookies, callbacks, publicación/Storage/descargas y aislamiento offline. No duplicar `/crono` en Next Link/router.
+- [x] Repetir lint, typecheck, cobertura, build y revisión sobre **SHA candidata final**; no ejecutar suites simultáneas que compitan por cuentas, claves, puertos o carpetas de coverage.
+- [ ] Revisar dependencias (local: `npm audit` 0 vulnerabilidades; falta CI remoto) (`npm audit --omit=dev` y deuda dev) y CI de esa misma SHA. No se certificó auditoría de vulnerabilidades actual ni estado remoto de CI en este cierre. No hacer downgrades/updates masivos para silenciar avisos sin evaluar compatibilidad.
+- [x] Versionar helper CDP/imports/ajustes de tests y documentación por unidades revisables; revisión final independiente y `git diff --check`. No incluir archivos ajenos.
+- [x] Guardar un reporte final con comandos/entorno/resultados/omisiones/limitaciones. Preservar trazas originales de los fallos corregidos.
 
 ### Complementarios / aceptación ampliada
 
