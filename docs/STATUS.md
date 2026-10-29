@@ -1,5 +1,15 @@
 # Estado actual — Crono US
 
+## QA 29/10/2026 — correcciones sobre #24 y #25 (rama `claude/qa-fixes-24-25-9bb3da`, sin empujar)
+
+- Rebasada sobre `main` (`d756c11`, incluye PR #23 de compartir programa). Único conflicto: `docs/DECISIONS.md`, se conservaron ambos lados.
+- **A11:** compartir un repertorio idéntico ya no reinicia las áreas; el reinicio queda retenido (`review_pending`) hasta que el Responsable o Admin use `set_area_state`; los Responsables afectados reciben el aviso `area_reset` con lo que cambió.
+- **A35:** Producción ya no cierra tareas sin responsable designado (decisión del propietario).
+- **`songs.lyrics`:** solo escritores de Música; el resto de las columnas conserva sus políticas.
+- **Embeds:** `postgrest-embeds.test.ts` cubre todos los embeds sin nombre de `agenda/server.ts` y `share-program/server.ts`. Es un espejo en PGlite de la búsqueda de relaciones de PostgREST, no una prueba contra PostgREST real.
+- **Migraciones nuevas (sin aplicar):** `20261030120000_area_reset_notice_kind`, `…120100_area_reset_sticks`, `…120200_songs_lyrics_music_writers`, `…120300_task_close_needs_responsible`. Orden completo de #24/#25: `20261030100000…100400`, `110000`, `110050`, `110100`, `110200`, `110300`, `110400`, `110500`, `120000`, `120100`, `120200`, `120300`.
+- **No verificado:** migraciones contra el Supabase real, PostgREST real y pantallas en navegador.
+
 ## Release U1 + Paso 6 — 28/10/2026, fusionado en `main` y migraciones aplicadas
 
 - PR #27, #28, #29 y #30 fusionados en la rama de U1; [PR #21](https://github.com/damianjure/cronounidos/pull/21) fusionado en `main` (`13ecc98`). El PR #26 quedó cerrado, reemplazado por #27–#30. Vercel desplegó desde `main`.
@@ -19,18 +29,18 @@ Construido: 6 migraciones, aplicadas en el release de arriba (`20261029090000` �
 - **Límites conocidos:** «+3 min» (A29) y la ficha inferior de bloques publicados no se implementaron (decisiones pendientes). `take_live_control` sigue como antes (cualquier `operate_live`); la regla A25 vale para la cesión nominada.
 - **Supuestos confirmados por el propietario (28/10/2026):** (1) «Libre» = disponible y en un equipo con algún puesto vacío; «No asignado» = disponible sin puesto vacío en su equipo. (2) Los participantes cuentan como un puesto `required` (nunca crítico) con la etiqueta «Participantes». (3) «Producción asignada» = cuenta con rol especial Producción o Admin.
 
-## Paso 5 · Música, material de Multimedia, avisos y pedidos (U15, U8, U9, U10, U7) — 28/10/2026 (rama `claude/step5-music-material-d2f42d`, PR apilado sobre U1, sin fusionar)
+## Paso 5 · Música, material de Multimedia, avisos y pedidos (U15, U8, U9, U10, U7) — 28/10/2026 (rama `claude/step5-music-material-d2f42d`, PR #25 apilado sobre #24, sin fusionar)
 
 Construido sobre U1: biblioteca única Coro/Música con quién cargó cada canción y coincidencias al escribir el título (`/canciones`, `/repertorio/[id]`); playlist de Spotify o YouTube en el repertorio (`playlistUrl`); «Compartir repertorio» solo para el Responsable de Música (y Admin), independiente del programa y bloqueado al empezar el vivo; Multimedia ve canción y letra «En preparación» desde que se agregan, sin cifrados ni notas; pestaña Material por bloque con Nuevo/Preparado (`/material/[id]`); enlaces (Canva, Drive, archivos) en las notas por bloque; pedidos mínimos (`/pedidos`); avisos en la campana para repertorio compartido o actualizado, material nuevo, pedido recibido y respondido. Feature: [odd/tasks/step5-music-material.md](../odd/tasks/step5-music-material.md).
 
 - **Migraciones (no aplicadas al Supabase remoto):** `20261030110000_music_library`, `20261030110050_music_notice_kinds`, `20261030110100_shared_repertoire`, `20261030110200_multimedia_material`, `20261030110300_minimal_requests`, `20261030110400_block_links`. Posteriores a las del paso 4 (`20261028100xxx`) para poder fusionar en cualquier orden: los helpers de rol (`is_production`, `area_level`, `my_person_id`) se crean con `create or replace` y cuerpo idéntico.
 - **Verificado:** `npm run lint` (0 errores), `npm run typecheck`, `npm test` (832), `npm run test:rls` (PGlite, incluye 5 suites nuevas: biblioteca, repertorio compartido, material, pedidos y enlaces) y `npm run build`, todo local. La CI de GitHub no corre (facturación).
 - **Probado en RLS:** Multimedia nunca ve cifrados, notas ni tonos; las otras áreas solo la copia compartida; `anon` nada; aislamiento entre organizaciones; contrato SECURITY DEFINER (`search_path`, sin ejecución para `anon`); cambios privados de Música no reinician el material.
-- **A11/A36/A39 (reinicio del área a Pendiente):** `20261030110500_music_change_resets_area` reescribe `private.on_music_relevant_change(org, meeting)`: al compartir o volver a compartir el repertorio, Música y Multimedia pasan de Lista/No interviene a Pendiente en `meeting_area_state` (Sonido y Stream no). No borra tareas ni avisa aparte del aviso de repertorio compartido. Cambios de cifrados o de material fuera de «compartir» todavía no disparan el reinicio.
+- **A11/A36/A39 (reinicio del área a Pendiente):** `20261030110500_music_change_resets_area` reescribe `private.on_music_relevant_change(org, meeting)`: al compartir o volver a compartir un repertorio **con cambios** (corregido el 29/10), Música y Multimedia pasan de Lista/No interviene a Pendiente en `meeting_area_state` (Sonido y Stream no). No borra tareas; desde el 29/10 avisa a los Responsables afectados (`area_reset`). Cambios de cifrados o de material fuera de «compartir» todavía no disparan el reinicio.
 - **Puesta al día con `main` (29/10/2026):** apilado sobre el slice Multimedia; migraciones renumeradas de `20261028110xxx` a `20261030110xxx` (después del slice y de lo aplicado). Ya no redefine `private.is_production`, `area_level` ni `my_person_id`: la de `main` también cuenta a Admin y las otras son idénticas a las del slice. `shell.tsx` y «Más» usan `src/lib/nav.ts`, que suma «Repertorio y material» y «Pedidos». Embeds de PostgREST sin ambigüedad (`tests/integration/postgrest-embeds.test.ts`).
 - **No verificado:** las migraciones contra el Supabase real, las pantallas en un navegador y el recorrido con cuentas reales. El repertorio vive por reunión en tablas propias: todavía no se muestra dentro del programa principal ni del vivo (paso 6). Grupos y especiales con referente (S9) usan hoy a la persona asignada al bloque; el modelo de grupos llega con el paso 6.
 
-## Slice vertical Multimedia — 28/10/2026 (rama `claude/area-slice-multimedia-ba6759`, PR apilado sobre #21, sin fusionar)
+## Slice vertical Multimedia — 28/10/2026 (rama `claude/area-slice-multimedia-ba6759`, PR #24, sin fusionar; #21 ya está en `main`)
 
 Construido sobre U1: **U2** menú por rol (`src/lib/nav.ts`, lateral de escritorio con todo lo autorizado, «Más» solo en móvil), **U4** indicaciones por área y por bloque con autor (la general sigue en `live_note` y se refleja con autor; «Copiarlas / Empezar vacías» al crear desde plantilla), **preparación del área** (tareas Necesaria/Opcional con varias asignadas y una responsable de cierre, estado Pendiente/Lista/No interviene aparte de la cobertura, avisos en campana, «Listo · Producción»), **U3** «Equipo del área» y las pantallas `/mi-area`, `/mi-area/equipo` y la tarjeta «Preparación por área» de Producción/Admin en Inicio. Feature: [odd/tasks/area-slice-multimedia.md](../odd/tasks/area-slice-multimedia.md); reglas y tabla de permisos en [DATABASE.md](DATABASE.md) y [DECISIONS.md](DECISIONS.md).
 
@@ -47,9 +57,9 @@ Construido: migración `20261028091000_area_roles.sql` (aplicada en el release U
 - Verificado en PGlite: quién asigna (solo Admin), Responsable y Producción rechazados, `anon` sin acceso, aislamiento entre organizaciones, grants manuales intactos, contrato SECURITY DEFINER.
 - No verificado: las pantallas en un navegador y el recorrido completo con cuentas reales. La ficha no modifica menús ni permisos de pantallas de otras unidades.
 
-## Compartir programa (PDF público y del equipo) — 28/10/2026 · en PR, sin desplegar
+## Compartir programa (PDF público y del equipo) — 28/10/2026 · fusionado en `main` (PR #23)
 
-Paso 2 del roadmap de unificación (A42–A49, A56–A58). Rama `claude/share-program-pdf-3fabcc`, PR a `main` **sin fusionar ni desplegar**. Feature: [odd/tasks/share-program-pdf.md](../odd/tasks/share-program-pdf.md).
+Paso 2 del roadmap de unificación (A42–A49, A56–A58). Rama `claude/share-program-pdf-3fabcc`, PR #23 **fusionado en `main`** (`d756c11`, 28/10/2026; Vercel despliega desde `main`). Feature: [odd/tasks/share-program-pdf.md](../odd/tasks/share-program-pdf.md).
 
 - Nueva pantalla **Compartir programa** (`/cronograma/[id]/compartir`), con acceso desde el cronograma publicado. Tipo de PDF Público/Equipo, grupos plegables Encabezado/Bloques/Pie (uno abierto a la vez) con el preset A57, vista previa y luego **Descargar**, **Imprimir** y **Compartir** (Web Share API con el archivo si el navegador lo permite; si no, descarga el PDF). El PDF público ofrece además el enlace manual por WhatsApp que ya existía.
 - **PDF público:** solo bloques públicos con nombre, hora y duración (libre como «Libre»), mismas cuentas que `public_agenda`. Sin nombres, bloques internos, subactividades, canciones ni título interno.
@@ -81,6 +91,8 @@ El propietario autorizó retomar: commitear la documentación de unificación (`
 Completado el pedido de [grafo por roles y mapa en ocho paneles](diagramas/crono-roles-2026-10-28/README.md), con dos PNG finales `-v2`, fuente editable de roles/flujo, sidecars y hashes. El formato de la imagen adjunta no incorpora mezcla de audio, metrónomo ni controles de dirección musical. Se revisaron etiquetas de permisos y publicado/borrador/vivo. La base existente se distingue del objetivo por construir. El pendiente histórico de generar el grafo queda cumplido; la implementación continúa postergada. Sin código, migraciones, datos o deploy; sin investigación externa en Reddit/GitHub.
 
 ## Cierre documental — 28/10/2026 · IMPLEMENTACIÓN POSTERGADA
+
+> **Superado el 29/10/2026:** el propietario retomó la construcción. U1, el paso 6 y compartir programa (#23) están en `main`; el slice Multimedia (#24) y el paso 5 (#25) esperan QA y aplicar sus migraciones. Lo que sigue como «sin implementar» se refiere al resto de U2–U15 fuera de esos PR; ver el estado por sección arriba.
 
 **Pedido final del propietario: documentar/actualizar lo acordado y dejar la implementación para otro momento.** No reanudar programación, migraciones, datos remotos, commit/push o deploy por inferencia. La autorización anterior de construir quedó suspendida por esta instrucción posterior.
 

@@ -353,3 +353,10 @@ Decisiones de construcción dentro de lo ya aprobado el 27/10 (no hay reglas de 
 - **A11/A36/A39:** el gancho `private.on_music_relevant_change` reinicia Música y Multimedia a Pendiente en `meeting_area_state` al compartir el repertorio (`20261030110500`).
 - **Seguridad:** hallazgo de las pruebas: `area_level` devuelve NULL sin rol y `not (NULL)` no lanza, por lo que las comprobaciones se envuelven en `coalesce(..., false)`.
 - **`area_key`:** se asigna comparando el nombre sin tildes, mayúsculas ni espacios sobrantes («musica», « MULTIMEDIA »); si el nombre es otro, el equipo queda sin clave y el área no funciona hasta asignársela. Nunca se repite en una organización.
+
+## Correcciones de QA sobre A11 y A35 — 29/10/2026
+
+- **A11 retenido:** un área reiniciada por un cambio de Música queda Pendiente (`meeting_area_state.review_pending`) hasta que su Responsable o Admin la fije con `set_area_state`; la promoción automática a Lista no aplica mientras esté retenida. Solo reinicia si el repertorio compartido cambió (canciones, orden, tono, letra o playlist).
+- **A11 aviso:** los Responsables de las áreas reiniciadas (menos quien compartió) reciben `area_reset` con agregadas/quitadas/cambiadas.
+- **A35 acotado (decisión del propietario):** Producción cierra una tarea solo si hay un responsable designado sin cuenta; sin responsable, cierran el Responsable del área o Admin.
+- **`songs.lyrics`:** solo Música (Responsable/Colabora) y Admin; los demás titulares de `plan` conservan el resto de las columnas.

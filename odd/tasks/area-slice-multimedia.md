@@ -1,7 +1,7 @@
 # Slice vertical Multimedia · U2 + U3 + U4 + preparación de área
 
 Objective: validar el modelo de áreas con UNA área (Multimedia) antes de repetirlo en Música, Sonido y Stream. Genérico por `team_id`: sumar un área no exige cambios de esquema.
-Branch: `claude/area-slice-multimedia-ba6759` · Delivery: PR apilado con base `claude/u1-area-roles-779de7` (PR #21, sin fusionar). Sin merge, deploy ni migraciones remotas (Supabase compartido con Production). Runners: `npm test`, `npm run test:rls` (PGlite), `npm run lint`, `npm run typecheck`, `npm run build`.
+Branch: `claude/area-slice-multimedia-ba6759` · Delivery: PR apilado con base `claude/u1-area-roles-779de7` (PR #21, ya fusionado en `main`; rama rebasada sobre `main` el 29/10/2026). Sin merge, deploy ni migraciones remotas (Supabase compartido con Production). Runners: `npm test`, `npm run test:rls` (PGlite), `npm run lint`, `npm run typecheck`, `npm run build`.
 
 ## Specs
 
@@ -45,3 +45,4 @@ Route evidence: cadena dependiente SQL → helpers → UI → docs; sin unidades
 - L2 — Orden real: tareas/estado (T1) y indicaciones (T2) se intercambiaron respecto del plan porque las indicaciones dependen de los ayudantes de acceso por tarea. RED observado: `area-preparation` 21/24 en rojo sin migración; luego verde. `block-indications` y `area-team` en rojo sin sus migraciones (14 omitidas por fallo del `beforeAll`, 9 fallos) y verdes después. Las pruebas detectaron un defecto real (un `NULL` en `if not can_manage_area` saltaba la guarda): se corrigió con `coalesce`.
 - L3 — `nav`, `area-prep` y los avisos de tarea se escribieron junto con su prueba; no se observó un RED separado para esas unidades. No se pudo correr Playwright (sin navegadores instalados) ni abrir las pantallas en un navegador.
 - L4 — Risk: ítems 1–2 (indicación guardada que se refleja en otra tabla; permisos/RLS). Verificación independiente: suite RLS completa (292) + pruebas adversariales dentro de cada unidad; no se lanzó un verificador aparte.
+- L5 (29/10/2026) — QA: `private.recompute_area_state` ya no promueve a Lista un área con `review_pending` (reinicio A11) y `set_area_task_done` exige un responsable designado para que Producción cierre (A35). Migraciones `20261030120100` y `20261030120300`, apiladas después de las del paso 5. Rama rebasada sobre `main` (`d756c11`).
