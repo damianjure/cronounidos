@@ -76,18 +76,6 @@ async function add(
 async function group(user: string | null, name: string, ref: string | null) {
   return (await rpc(user, "create_meeting_group", [org, name, ref])) as string;
 }
-type Row = {
-  id: string;
-  personName: string | null;
-  label: string;
-  status: string;
-  confirmedBy: string | null;
-  note: string | null;
-  kind: string;
-};
-async function list(user: string, m: string) {
-  return (await rpc(user, "list_meeting_participants", [m])) as Row[];
-}
 beforeAll(async () => {
   db = new PGlite();
   await db.exec(
