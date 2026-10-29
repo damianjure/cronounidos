@@ -1,5 +1,14 @@
 # Estado actual — Crono US
 
+## Verificación con navegador y API reales — 29/10/2026 · solo local
+
+- [Informe completo y límites](VALIDACION-LOCAL-AUDITORIA-2026-10-29.md): stack **descartable separado** `crono-audit-01a18602`, PostgreSQL 17; creación con 83 migraciones y actualización con las 22 pendientes (**105 total**) conservando personas y participación previa con historial Baseline. Sin reset, sin tocar proyectos existentes ni Supabase remoto.
+- PostgREST/Auth reales: login/embed explícito, tabla de partes denegada a Admin/anon, editor filtrado, versiones/historial de participantes, repertorio y huella de material comprobados por HTTP. No equivale a toda la matriz de permisos ni a toda carrera concurrente.
+- Playwright MCP: **36 controles del lector offline aprobados**, 9 escenarios × raíz/`/crono` × escritorio/móvil emulado, con cookies/IndexedDB/SW y red offline reales (identidad fixture). Test reproducible agregado al runner habitual.
+- Recorrido conectado de escritorio: formulario de login → páginas autorizadas 200 → publicación con confirmación → copia publicada real sin nota privada → lectura sin red → logout real con limpieza confirmada, otra pestaña oculta y API sin sesión 401. Sin mocks de Auth/API ni emisión manual de grant en este recorrido.
+- Recursos de prueba cerrados: stack descartable detenido con `backup: true` y servidores 3156/3157/3158 detenidos. Volúmenes conservados; Colima y proyectos ajenos sin modificar.
+- **No declarar cerrado todo E2E:** Chrome desde CLI sigue abortando antes de los tests; el comando dirigido registró dos fallos de infraestructura. El MCP funciona y permitió los recorridos anteriores. PWA/celular físico, suite autenticada completa, piloto multidispositivo y operación remota siguen pendientes.
+
 ## Aislamiento offline — 29/10/2026 · reparado y verificado localmente
 
 - Reparación del siguiente punto aprobado: el lector estático no muestra una copia sin coincidencia de usuario/sincronización entre snapshot, cookie emitida con acceso aprobado y habilitación local. Cookies/storage denegados, marcadores ambiguos y copias anteriores sin habilitación quedan ocultos; requieren nueva sincronización online.
