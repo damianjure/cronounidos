@@ -1,5 +1,17 @@
 # Decisiones aprobadas — Crono Unidos
 
+## Paso 6 · Programa y vivo — 28/10/2026
+
+- **Participantes y grupos (U5):** viven en `block_participants`/`meeting_groups`, anclados a `(reunión, client_key del bloque)` y no a una revisión, para que la confirmación sobreviva a guardar el borrador. Los invitados de una vez (`block_guests`) no cambian. Cada participante o grupo es **un** puesto requerido (nunca crítico) en la cobertura; un grupo cuenta una vez sin importar cuántas personas tenga.
+- **Partes (U6):** `block_parts` es contenido de la revisión (se congela al publicar) y es secuencial; las subactividades paralelas no se tocan. Las partes deben sumar la duración del bloque. En el vivo, `next_part` avanza dentro del bloque; con la última parte actúa como `next`; sin partes es un error. Los bloques predefinidos viven en el cliente (`src/lib/program/parts.ts`): Bautismo (con «Presentación de bautizados» y «Bautismo») y Santa Cena son públicos; Presentación de bebés, Oración por matrimonios, Ofrenda y Especial musical, internos; sin duración fija.
+- **Matriz y calendario (U13):** la matriz (Puestos y Personas) es de Producción y Admin. El calendario muestra todas las reuniones a Producción/Admin y solo aquellas donde participa a los demás. Esto **cambia el comportamiento previo** de lectores con solo `read_agenda`, que veían todas las reuniones publicadas con su cobertura. «Libre»/«No asignado» y los demás estados: ver supuestos en STATUS.
+- **Control del vivo (U11, A25):** `hand_over_live_control` cede solo a cuentas con rol Producción o Admin (más `operate_live`); lo hace el controlador actual o Admin. `take_live_control` queda como estaba para no romper el uso actual.
+- **«Ahora» público (U12):** `public_now` devuelve solo el título del último bloque público iniciado de las reuniones en curso; durante un bloque interno conserva el último público; nada antes del inicio ni después del cierre.
+- **Ingreso (U14):** `my_welcome` resume rol especial, áreas y próxima asignación solo de quien llama; `acknowledge_welcome` lo oculta. Una cuenta pendiente no recibe resumen y solo ve la agenda pública.
+- **Confirmado por el propietario (28/10/2026):** «Libre» = disponible en un equipo con algún puesto vacío y «No asignado» = disponible sin puesto vacío en su equipo; participantes y grupos = puesto requerido no crítico; «Producción asignada» = rol especial Producción o Admin.
+- **Fuera de alcance por decisiones pendientes:** «+3 min» (A29) y la ficha inferior de bloques publicados.
+- Las migraciones se escribieron y probaron solo en PGlite; no se aplicaron al Supabase compartido con Production.
+
 ## U1 · Roles por área y ficha de Admin — 28/10/2026
 
 - Los roles por área y el rol especial viven en `area_roles` y `special_roles` y los asigna solo Admin con `save_member_access`. Se reflejan en `permission_grants` con `source='area_role'`, de modo que `private.can`, los grants manuales y las pruebas RLS existentes no cambian. Mapeo completo en [DATABASE.md](DATABASE.md).

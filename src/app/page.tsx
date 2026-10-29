@@ -4,6 +4,7 @@ import { publicClient } from "@/lib/supabase/public";
 import { SetupNotice } from "@/components/setup-notice";
 import { Button } from "@/components/ui/button";
 import { PublicAgenda, type PublicRow } from "@/components/public-agenda";
+import { parsePublicNow } from "@/lib/public-now";
 export const dynamic = "force-dynamic";
 export default async function Home() {
   const client = publicClient();
@@ -11,6 +12,8 @@ export default async function Home() {
     ? await client.rpc("public_agenda", { p_meeting: null })
     : null;
   const rows = (result?.data ?? []) as PublicRow[];
+  const now = client ? await client.rpc("public_now", { p_meeting: null }) : null;
+  const nowKeys = parsePublicNow(now?.data);
   return (
     <>
       <div className="page-heading">
@@ -38,7 +41,7 @@ export default async function Home() {
             <CalendarDays size={22} />
           </div>
           {rows.length ? (
-            <PublicAgenda rows={rows} />
+            <PublicAgenda rows={rows} nowKeys={nowKeys} />
           ) : (
             <div className="empty">
               <CalendarDays size={42} />

@@ -1,5 +1,15 @@
 # Estado actual — Crono US
 
+## Paso 6 · Programa y vivo (U5, U6, U13, U11, U12, U14) — 28/10/2026 (rama `claude/step6-program-live-7ade43`, PR apilado sobre U1, sin fusionar)
+
+Construido: 6 migraciones **no aplicadas al Supabase remoto** (`20261029090000` … `090500`), páginas `/cronograma/[id]/participantes` y `/cobertura/personas`, editor con bloques predefinidos y «Dividir en partes», «Siguiente parte» en el vivo, cesión de control, «Ahora» público y resumen de primera entrada. Feature: [odd/tasks/step6-program-live.md](../odd/tasks/step6-program-live.md). Detalle en [DATABASE](DATABASE.md), [DECISIONS](DECISIONS.md) y [MODO-EN-VIVO-V2](MODO-EN-VIVO-V2.md).
+
+- Verificado en PGlite (`npm run test:rls`): partes y `next_part` (reintento con el mismo `requestId` no avanza dos veces, versión vieja conflictúa, solo el controlador, avanzar sin partes falla), participantes y grupos (quién agrega, quién confirma, registro de quién confirmó, un grupo = un puesto, nombres solo para Producción/`read_people`/la propia persona), matriz Personas y puestos vacíos (excluye «No disponible», marca `busy`), calendario por rol, cesión de control solo a Producción/Admin, `public_now` sin fugas para `anon`, resumen de bienvenida, aislamiento entre organizaciones y contrato SECURITY DEFINER.
+- Verificado con tests unitarios: secuenciación de partes, catálogo de bloques predefinidos, cobertura con participantes, modelo de la matriz, «Ahora» público, copia de reuniones con partes.
+- **No verificado:** migraciones contra el Supabase real; páginas y consola en un navegador (celular y escritorio); E2E (no se corrieron los Playwright); el vivo con dos dispositivos reales.
+- **Límites conocidos:** los participantes no aparecen en las listas «Quiénes intervienen» del vivo (solo cuentan en cobertura y viven en su página); los bloques con partes no muestran el indicador de partes en la vista escenario; «+3 min» (A29) y la ficha inferior de bloques publicados no se implementaron (decisiones pendientes). `take_live_control` sigue como antes (cualquier `operate_live`); la regla A25 vale para la cesión nominada.
+- **Supuestos confirmados por el propietario (28/10/2026):** (1) «Libre» = disponible y en un equipo con algún puesto vacío; «No asignado» = disponible sin puesto vacío en su equipo. (2) Los participantes cuentan como un puesto `required` (nunca crítico) con la etiqueta «Participantes». (3) «Producción asignada» = cuenta con rol especial Producción o Admin.
+
 ## U1 · Roles por área y ficha de Admin — 28/10/2026 (rama `claude/u1-area-roles-779de7`, PR sin fusionar)
 
 Construido: migración `20261028091000_area_roles.sql` (**no aplicada al Supabase remoto**), RPC `save_member_access`, helper `src/lib/area-roles.ts` y pantallas `/administracion/personas` («Con pendientes») y `/administracion/personas/[userId]` («Aprobar ficha» con resumen Puede ver / publicar / conducir / hasta cuándo). Feature: [odd/tasks/u1-area-roles.md](../odd/tasks/u1-area-roles.md); mapeo en [DATABASE.md](DATABASE.md).

@@ -54,6 +54,8 @@ import { optimisticSave } from "@/lib/editor/transaction";
 import { QuickPersonForm, ResponsiblePicker } from "./responsible-picker";
 import { CustomFields } from "./custom-fields";
 import { SortableBlock } from "./sortable-block";
+import { PartsEditor, PredefinedBlockMenu } from "./parts-editor";
+import { predefinedBlock } from "@/lib/program/parts";
 import { EditorDetail } from "./editor-detail";
 import { BlockPicker } from "./block-picker";
 import { CatalogChoices as Choices } from "./catalog-choices";
@@ -766,6 +768,10 @@ export function MeetingEditor({
                 <Plus size={18} />
                 Tiempo libre
               </Button>
+              <PredefinedBlockMenu
+                disabled={busy}
+                onAdd={(key) => addBlock(predefinedBlock(key))}
+              />
             </div>
           </div>
           <p className="muted editor-hint">
@@ -1692,6 +1698,13 @@ export function MeetingEditor({
                         Las paralelas no desplazan el cronograma principal.
                       </p>
                     </details>
+                    <PartsEditor
+                      block={active}
+                      teams={catalog.teams}
+                      people={catalog.people}
+                      busy={busy}
+                      onChange={edit}
+                    />
                     <details
                       className="editor-choices advanced-fields"
                       data-detail-section="advanced"

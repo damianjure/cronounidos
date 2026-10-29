@@ -90,3 +90,11 @@ Requisito: una reunión **publicada** con personas asignadas que tengan cuenta a
 - Un solo mensaje de escenario a la vez.
 - Puntualidad solo cuenta reuniones cerradas desde el modo en vivo; un tablero que junte varias reuniones queda para más adelante.
 - Horas de Reportes en zona `America/Argentina/Buenos_Aires`, como el resto de la app.
+
+## Paso 6 — Partes, control nominado y «Ahora» público (28/10/2026, sin fusionar ni aplicar)
+
+- **Siguiente parte:** en un bloque con partes, el botón principal pasa a «Siguiente parte» y avanza dentro del bloque; con la última parte en curso vuelve a «Finalizar y avanzar» (pasa al próximo bloque). «Finalizar actividad sin avanzar» cierra el bloque y sus partes. Cada avance es un comando versionado con `requestId`, como los demás.
+- **Vistas por área:** «Ahora» arriba y «Sigue» grande debajo con su nota visible para quien no opera; en celular el «Planificado vs. real» queda plegado; en escritorio (≥1024 px) Ahora y Sigue van en dos columnas. La vista escenario sigue disponible para cualquier lector de la reunión (también el pastor, en su celular).
+- **Control:** quien tiene el control puede cederlo a una cuenta Producción o Admin desde el selector «Ceder a»; «Soltar el control» deja el control sin titular, como antes.
+- **Público:** `/` y `/reuniones/[id]` marcan «Ahora» sobre el bloque público en curso.
+- Calendario y vista publicada no se convierten en consola (A65): hay un test que lo vigila.
