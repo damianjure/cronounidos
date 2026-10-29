@@ -8,7 +8,7 @@ Construido: 6 migraciones **no aplicadas al Supabase remoto** (`20261029090000` 
 - Verificado con tests unitarios: secuenciación de partes, catálogo de bloques predefinidos, cobertura con participantes, modelo de la matriz, «Ahora» público, copia de reuniones con partes.
 - **No verificado:** migraciones contra el Supabase real; páginas y consola en un navegador (celular y escritorio); E2E (no se corrieron los Playwright); el vivo con dos dispositivos reales.
 - **Límites conocidos:** los participantes no aparecen en las listas «Quiénes intervienen» del vivo (solo cuentan en cobertura y viven en su página); los bloques con partes no muestran el indicador de partes en la vista escenario; «+3 min» (A29) y la ficha inferior de bloques publicados no se implementaron (decisiones pendientes). `take_live_control` sigue como antes (cualquier `operate_live`); la regla A25 vale para la cesión nominada.
-- **Supuestos a confirmar con el propietario:** (1) «Libre» = disponible y en un equipo con algún puesto vacío; «No asignado» = disponible sin puesto vacío en su equipo. (2) Los participantes cuentan como un puesto `required` (nunca crítico) con la etiqueta «Participantes». (3) «Producción asignada» = cuenta con rol especial Producción o Admin.
+- **Supuestos confirmados por el propietario (28/10/2026):** (1) «Libre» = disponible y en un equipo con algún puesto vacío; «No asignado» = disponible sin puesto vacío en su equipo. (2) Los participantes cuentan como un puesto `required` (nunca crítico) con la etiqueta «Participantes». (3) «Producción asignada» = cuenta con rol especial Producción o Admin.
 
 ## U1 · Roles por área y ficha de Admin — 28/10/2026 (rama `claude/u1-area-roles-779de7`, PR sin fusionar)
 

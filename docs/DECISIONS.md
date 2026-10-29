@@ -8,6 +8,7 @@
 - **Control del vivo (U11, A25):** `hand_over_live_control` cede solo a cuentas con rol Producción o Admin (más `operate_live`); lo hace el controlador actual o Admin. `take_live_control` queda como estaba para no romper el uso actual.
 - **«Ahora» público (U12):** `public_now` devuelve solo el título del último bloque público iniciado de las reuniones en curso; durante un bloque interno conserva el último público; nada antes del inicio ni después del cierre.
 - **Ingreso (U14):** `my_welcome` resume rol especial, áreas y próxima asignación solo de quien llama; `acknowledge_welcome` lo oculta. Una cuenta pendiente no recibe resumen y solo ve la agenda pública.
+- **Confirmado por el propietario (28/10/2026):** «Libre» = disponible en un equipo con algún puesto vacío y «No asignado» = disponible sin puesto vacío en su equipo; participantes y grupos = puesto requerido no crítico; «Producción asignada» = rol especial Producción o Admin.
 - **Fuera de alcance por decisiones pendientes:** «+3 min» (A29) y la ficha inferior de bloques publicados.
 - Las migraciones se escribieron y probaron solo en PGlite; no se aplicaron al Supabase compartido con Production.
 
