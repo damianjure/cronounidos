@@ -6,6 +6,7 @@ Empezá por [STATUS.md](STATUS.md): distingue lo desplegado, las reparaciones lo
 
 - [Último sprint — traspaso técnico para Claude](ULTIMO-SPRINT.md): reparaciones locales, evidencia, commits/cambios sin guardar, migraciones, pendientes y gates para preparar Production. No es autorización ni constancia de deploy.
 - [Cierre de pendientes locales 29/10](CIERRE-PENDIENTES-LOCALES-2026-10-29.md): teardown E2E reconstruido, suites autenticada, `/crono` y pública, cobertura, build y `npm audit` sobre `a60d971`; sin push ni deploy.
+- [Gates A/B de producción 29/10](GATES-AB-PRODUCCION-2026-10-29.md): inventario solo lectura de Vercel y Supabase; ledger 83 = `main`, 23 pendientes; respaldo pendiente del propietario.
 
 - [Limpieza y regresión funcional — 29/10](CIERRE-LIMPIEZA-REGRESION-2026-10-29.md): código colgado retirado, permisos/vivo/feedback/scheduler reales y explicación del gate previo a publicar.
 
