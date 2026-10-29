@@ -50,9 +50,20 @@ Los logs `[WebServer] ⨯ Error: aborted` corresponden a requests cortadas por n
 
 Sin bloqueantes. Corregidos: cascadas de borrado de usuarios que podían alcanzar otra organización sin detectarse (guard nuevo, verificado con ensayo `ROLLBACK` positivo y negativo), Storage borrado antes de la transacción, documentación que decía «solo esa organización» para las cuentas, teardown que fallaba si el setup no creó la organización, nombre de la constraint en el error de FK colgante y CDP restringido a `127.0.0.1` (sin `localhost`). Tras las correcciones, la E2E autenticada completa se repitió en `97eb37c` sobre el stack dedicado: **65 aprobadas / 1 omitida / 0 fallos**, teardown real en exit 0, sin cuentas descartables ni objetos Storage remanentes; el stack de auditoría se reactivó con sus 44 usuarios. Documentado como límite: tablas sin `org_id` ni FK no se verifican, y la verificación de FK abarca toda la base.
 
+## CI reproducido localmente (Actions bloqueado por facturación)
+
+GitHub Actions no inició los jobs del PR #31 («recent account payments have failed or your spending limit needs to be increased»); no es un fallo del código. Se reprodujo `ci.yml` en un worktree limpio en `332d47c`:
+
+| Job / paso | Resultado |
+|---|---|
+| `foundation`: `npm ci`, lint, typecheck, `test:coverage`, `npm audit --omit=dev`, build sin variables Supabase, E2E pública | Todo exit 0; **1134/1134**, cobertura sin cambios, 0 vulnerabilidades, E2E **94/18 omitidas/0 fallos** |
+| `authenticated-local`: stack nuevo `--exclude vector`, E2E autenticada y `/crono`, Chrome nativo sin CDP | **65/1 omitida/0 fallos** y **8/8** |
+
+Diferencias con CI: macOS en vez de Ubuntu, y Supabase CLI **2.121.0** en vez de 2.101.0. El binario npm de 2.101.0 tiene firma inválida en este macOS y el sistema lo termina (exit 137); no se re-firmó para no saltear esa verificación. Esto no reemplaza un CI verde real.
+
 ## Sigue pendiente
 
-- **CI remoto de esta SHA:** requiere push/PR, no autorizado en esta tanda.
+- **CI remoto real del PR #31:** bloqueado por facturación de GitHub Actions; reproducido localmente (ver arriba).
 - Todo el plan de Production (gates A–E de [ULTIMO-SPRINT.md](ULTIMO-SPRINT.md)): respaldo real, reconciliación de migraciones, ventana y despliegue coordinado.
 - Base local del repo (`cronounidos`) desalineada: decidir si se recrea; no se tocó.
 - Complementarios sin cambios: segunda cuenta física, múltiples dispositivos/Wi-Fi real, iPhone, regresión offline con timestamps distintos y caso `finished` de enlaces.
