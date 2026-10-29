@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { cleanupSql, disposableUserEmail } from "./e2e-auth/cleanup";
+
+const org = "11111111-2222-4333-8444-555555555555";
+const user = "66666666-7777-4888-8999-000000000000";
+
+describe("E2E auth teardown", () => {
+  it("rejects identifiers that could inject SQL", () => {
+    expect(() => cleanupSql("x' or true --", [])).toThrow();
+    expect(() => cleanupSql(org, ["'; drop table people; --"])).toThrow();
+  });
+
+  it("scopes every delete to the fixture org or its disposable users", () => {
+    const sql = cleanupSql(org, [user]);
+    for (const line of sql.split("\n").filter((l) => /^delete /.test(l)))
+      expect(line).toMatch(new RegExp(`${org}|${user}`));
+    expect(sql).not.toMatch(/delete from public\.organizations/);
+  });
+
+  it("restores FK enforcement before deleting users and verifies leftovers", () => {
+    const sql = cleanupSql(org, [user]);
+    const origin = sql.indexOf("session_replication_role=origin");
+    expect(origin).toBeGreaterThan(
+      sql.indexOf("session_replication_role=replica"),
+    );
+    expect(sql.indexOf("delete from auth.users")).toBeGreaterThan(origin);
+    expect(sql).toMatch(/raise exception 'cleanup left % dangling rows/);
+    expect(sql).toMatch(/raise exception 'cleanup left % rows in/);
+    expect(sql.trim().endsWith("commit;")).toBe(true);
+  });
+
+  it("keeps the shared admin and accepts per-test accounts", () => {
+    expect(disposableUserEmail.test("e2e-admin@cronounidos.invalid")).toBe(
+      false,
+    );
+    for (const email of [
+      "e2e-member-swap-desktop-auth-1@cronounidos.invalid",
+      "e2e-reader-abc@cronounidos.invalid",
+      "e2e-operator-abc@cronounidos.invalid",
+      "e2e-editor-abc@cronounidos.invalid",
+    ])
+      expect(disposableUserEmail.test(email)).toBe(true);
+    expect(disposableUserEmail.test("reg-1-admin@cronounidos.invalid")).toBe(
+      false,
+    );
+  });
+});
