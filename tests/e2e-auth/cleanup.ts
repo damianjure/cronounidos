@@ -58,9 +58,26 @@ delete from public.permission_grants where org_id=${org} and (subject_user_id=an
 delete from public.memberships where org_id=${org} and user_id=any(${users});
 delete from public.profiles where org_id=${org} and user_id=any(${users});
 set local session_replication_role=origin;
+-- Deleting auth users fires ON DELETE CASCADE/SET NULL; refuse if any of those
+-- rows still belongs to a disposable user outside the fixture org.
+do $owners$ declare fk record; col text; n bigint; begin
+  for fk in select conrelid, conkey from pg_constraint
+            where contype='f' and confrelid='auth.users'::regclass and confdeltype in('c','n')
+              and connamespace in('public'::regnamespace,'private'::regnamespace)
+  loop
+    select attname into col from pg_attribute where attrelid=fk.conrelid and attnum=fk.conkey[1];
+    if exists(select 1 from pg_attribute where attrelid=fk.conrelid and attname='org_id' and not attisdropped) then
+      execute format('select count(*) from %s where %I=any($1) and org_id<>$2', fk.conrelid::regclass, col)
+        using ${users}, ${org} into n;
+    else
+      execute format('select count(*) from %s where %I=any($1)', fk.conrelid::regclass, col) using ${users} into n;
+    end if;
+    if n>0 then raise exception 'disposable users still own % rows in % outside the fixture', n, fk.conrelid::regclass; end if;
+  end loop;
+end $owners$;
 delete from auth.users where id=any(${users});
 do $verify$ declare fk record; cols text; eq text; n bigint; t record; begin
-  for fk in select oid, conrelid, confrelid, conkey, confkey from pg_constraint
+  for fk in select conname, conrelid, confrelid, conkey, confkey from pg_constraint
             where contype='f' and connamespace in('public'::regnamespace,'private'::regnamespace)
   loop
     select string_agg(format('ch.%I is not null', a.attname), ' and '),
@@ -71,7 +88,7 @@ do $verify$ declare fk record; cols text; eq text; n bigint; t record; begin
       join pg_attribute p on p.attrelid=fk.confrelid and p.attnum=k.parent;
     execute format('select count(*) from %s ch where %s and not exists(select 1 from %s pa where %s)',
       fk.conrelid::regclass, cols, fk.confrelid::regclass, eq) into n;
-    if n>0 then raise exception 'cleanup left % dangling rows in %', n, fk.conrelid::regclass; end if;
+    if n>0 then raise exception 'cleanup left % dangling rows in % (%)', n, fk.conrelid::regclass, fk.conname; end if;
   end loop;
   for t in select c.table_schema, c.table_name from information_schema.columns c
       join information_schema.tables b using(table_schema, table_name)
@@ -115,16 +132,25 @@ export default async function cleanup() {
       localEnv,
       "select id from public.organizations where slug='crono-e2e'",
     );
+  } catch {
+    throw new Error("No se pudo identificar el fixture E2E local con psql.");
+  }
+  if (!orgId) {
+    // Setup never created the fixture; do not mask its original failure.
+    console.warn("Teardown E2E omitido: no existe la organización crono-e2e.");
+    return;
+  }
+  try {
     if (!uuid.test(orgId)) throw new Error();
-    // A disposable account that also belongs to another organization is not
-    // fixture-only data; refuse instead of deleting it.
+    // Only accounts attached to the fixture org; the SQL refuses to delete any
+    // of them that still owns rows in another organization.
     userRows = psql(
       dbUrl,
       localEnv,
-      `select u.id, coalesce(bool_and(m.org_id='${orgId}'::uuid), true) from auth.users u
-         left join public.memberships m on m.user_id=u.id
+      `select u.id from auth.users u
         where u.email ~ '${disposableUserEmail.source}'
-        group by u.id`,
+          and (exists(select 1 from public.memberships m where m.user_id=u.id and m.org_id='${orgId}'::uuid)
+            or exists(select 1 from public.profiles p where p.user_id=u.id and p.org_id='${orgId}'::uuid))`,
     );
     objects = psql(
       dbUrl,
@@ -134,36 +160,14 @@ export default async function cleanup() {
   } catch {
     throw new Error("No se pudo identificar el fixture E2E local con psql.");
   }
-  const users = userRows
-    ? userRows.split("\n").map((row) => row.split("|"))
-    : [];
-  if (users.some(([, ownOrgOnly]) => ownOrgOnly !== "t"))
-    throw new Error(
-      "Una cuenta E2E descartable pertenece a otra organización; no se limpia.",
-    );
+  const users = userRows ? userRows.split("\n") : [];
   const admin = createClient(
     process.env.E2E_SUPABASE_URL!,
     process.env.E2E_SERVICE_ROLE_KEY!,
     { auth: { autoRefreshToken: false, persistSession: false } },
   );
-  // Delete stored bytes through the Storage API (nested paths included) before
-  // the catalog rows that reference them disappear.
-  const paths = objects ? objects.split("\n") : [];
-  for (let i = 0; i < paths.length; i += 100) {
-    const { error } = await admin.storage
-      .from("crono-resources")
-      .remove(paths.slice(i, i + 100));
-    if (error) throw error;
-  }
   try {
-    psql(
-      dbUrl,
-      localEnv,
-      cleanupSql(
-        orgId,
-        users.map(([id]) => id),
-      ),
-    );
+    psql(dbUrl, localEnv, cleanupSql(orgId, users));
   } catch (error) {
     const detail = String((error as { stderr?: string }).stderr ?? "")
       .split("\n")
@@ -171,5 +175,14 @@ export default async function cleanup() {
     throw new Error(
       `No se pudo limpiar el fixture E2E local; la transacción se revirtió.${detail ? ` ${detail}` : ""}`,
     );
+  }
+  // Remove stored bytes (nested paths included) only after the catalog rows
+  // are gone, so a rolled-back transaction never leaves broken references.
+  const paths = objects ? objects.split("\n") : [];
+  for (let i = 0; i < paths.length; i += 100) {
+    const { error } = await admin.storage
+      .from("crono-resources")
+      .remove(paths.slice(i, i + 100));
+    if (error) throw error;
   }
 }

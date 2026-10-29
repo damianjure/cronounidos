@@ -29,6 +29,19 @@ describe("E2E auth teardown", () => {
     expect(sql.trim().endsWith("commit;")).toBe(true);
   });
 
+  it("refuses cascades into other orgs before deleting auth users", () => {
+    const sql = cleanupSql(org, [user]);
+    const guard = sql.indexOf("$owners$");
+    expect(guard).toBeGreaterThan(
+      sql.indexOf("session_replication_role=origin"),
+    );
+    expect(guard).toBeLessThan(sql.indexOf("delete from auth.users"));
+    expect(sql).toMatch(/confdeltype in\('c','n'\)/);
+    expect(sql).toMatch(
+      /disposable users still own % rows in % outside the fixture/,
+    );
+  });
+
   it("keeps the shared admin and accepts per-test accounts", () => {
     expect(disposableUserEmail.test("e2e-admin@cronounidos.invalid")).toBe(
       false,
