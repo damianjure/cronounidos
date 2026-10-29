@@ -92,4 +92,11 @@ describe("PostgREST embeds stay unambiguous", () => {
     expect(direct.map((f) => f.name)).toContain("memberships_org_id_fkey");
     expect(direct.length + junctions.length).toBeGreaterThan(1);
   });
+
+  it("keeps teams -> organizations ambiguous on purpose: any such embed must name its FK", () => {
+    // teams_org_id_fkey plus the area_roles junction give two relationships, so a
+    // plain teams(organizations(...)) embed would fail with PGRST201.
+    const { direct, junctions } = relationships("teams", "organizations");
+    expect(direct.length + junctions.length).toBeGreaterThan(1);
+  });
 });
