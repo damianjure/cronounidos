@@ -58,8 +58,9 @@ describe("coverage with participants and groups", () => {
 
 describe("participant coverage failures", () => {
   it("Forbidden is expected; any other failure or malformed data is flagged", () => {
-    expect(participantCoverageFailed({ message: "Forbidden" }, false)).toBe(false);
-    expect(participantCoverageFailed({ message: "boom" }, false)).toBe(true);
+    expect(participantCoverageFailed({ code: "42501" }, false)).toBe(false);
+    expect(participantCoverageFailed({ code: "XX000" }, false)).toBe(true);
+    expect(participantCoverageFailed({}, false)).toBe(true);
     expect(participantCoverageFailed(null, false)).toBe(true);
     expect(participantCoverageFailed(null, true)).toBe(false);
   });

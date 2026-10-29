@@ -64,13 +64,15 @@ export function participantMatrixRows(rows: ParticipantCoverageRow[]): MatrixRow
   }));
 }
 
-// «Forbidden» is the normal answer for everyone who is not Producción or Admin;
-// any other failure means the counts would silently miss participants.
+// SQLSTATE raised by participant_coverage for everyone who is not Producción
+// or Admin: the expected answer, not a failure. Any other error means the
+// counts would silently miss participants.
+export const FORBIDDEN_CODE = "42501";
 export function participantCoverageFailed(
-  error: { message: string } | null | undefined,
+  error: { code?: string } | null | undefined,
   parsedOk: boolean,
 ) {
-  if (error) return !error.message.includes("Forbidden");
+  if (error) return error.code !== FORBIDDEN_CODE;
   return !parsedOk;
 }
 
