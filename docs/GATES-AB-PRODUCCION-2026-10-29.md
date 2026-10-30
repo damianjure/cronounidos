@@ -30,7 +30,19 @@ Variables Production presentes (solo nombres; valores no leídos): `NEXT_PUBLIC_
 | Outbox email | 2 `accepted`, ninguno pendiente |
 | Advisors de seguridad | Sin hallazgos nuevos: funciones `SECURITY DEFINER` ejecutables por `authenticated` (diseño por RPC) y tablas `private` con RLS sin políticas (intencional). Anotar: **«Leaked password protection» desactivado** en Auth |
 
-### Respaldo — pendiente del propietario
+### Respaldo — tomado y verificado (29/10 23:01)
+
+Después de que el propietario logueó la CLI en la cuenta correcta, los tres dumps se tomaron sin contraseña desde el repo (vía el pooler IPv4) y quedaron en `~/Documents/Crono-respaldos/produccion-2026-10-29/` con permisos 0600:
+
+| Archivo | Bytes | SHA-256 |
+|---|---|---|
+| `roles.sql` | 431 | `0decd601faa70260a3a31e8ce63208cc4a4c1f99921bc6f3ed4faf1cd980da3a` |
+| `schema.sql` | 407449 | `68d1deaf3602fd39f584964a8f2ebde5e0d0c5a627222dd14a2342f4e7bb4e99` |
+| `data.sql` | 260408 | `5897fbcd84669cdad711f33fbc90507db4fa58c17fc9a1d4576bd503ae7b4a65` |
+
+Restaurados localmente: conteos de negocio y Auth idénticos a producción. Límites y pasos extra de restauración: [runbook](RUNBOOK-VENTANA-RELEASE.md), sección 1. **Pendiente: una copia fuera de la Mac.**
+
+#### Intento inicial (histórico)
 
 `supabase db dump --linked` falló con 403: la CLI local está logueada en **otra cuenta** de Supabase, que no ve este proyecto. Ingresar la contraseña de la base o cambiar de cuenta corresponde al propietario. Carpeta preparada, fuera de Git y de `/tmp`, con permisos 0700: `~/Documents/Crono-respaldos/produccion-2026-10-29/`.
 

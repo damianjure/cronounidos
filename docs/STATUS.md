@@ -5,7 +5,8 @@
 ## Preparación del release — 29/10/2026 · solo lectura remota y ensayo local
 
 - PR [#31](https://github.com/damianjure/cronounidos/pull/31) en draft; Actions bloqueado por facturación, `ci.yml` reproducido localmente en verde.
-- [Gates A/B](GATES-AB-PRODUCCION-2026-10-29.md): producción en `d756c11`, ledger 83 = `main`, 23 pendientes. **Respaldo pendiente del propietario** (CLI en otra cuenta).
+- [Gates A/B](GATES-AB-PRODUCCION-2026-10-29.md): producción en `d756c11`, ledger 83 = `main`, 23 pendientes. Respaldo tomado 29/10 23:01 y restaurado con conteos idénticos; falta una copia fuera de la Mac.
+- Upgrade ensayado sobre los **datos reales restaurados**: 23 migraciones en 0,3 s sin cambios de conteos. El dump no trae triggers de `auth.users`, políticas de Storage/Realtime ni cron: documentados como pasos extra de restauración.
 - [Runbook](RUNBOOK-VENTANA-RELEASE.md): upgrade 83→106 ensayado en 0,5 s conservando los conteos de las 101 tablas; orden migrar-primero (la app vieja sobre la base nueva solo pierde confirmar/quitar participantes); app-primero descartado (30 RPC ausentes).
 
 ## Pendientes locales cerrados — 29/10/2026 · exclusivamente local

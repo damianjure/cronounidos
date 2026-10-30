@@ -24,13 +24,38 @@ Stack descartable con **exactamente las 83 migraciones de `main`** (`d756c11`), 
 - **Base nueva con la app vieja: degradación acotada.** En la app vieja solo fallan dos acciones, porque sus firmas se reemplazaron: **confirmar participante** (`confirm_participant` con 3 argumentos) y **quitar participante** (`remove_block_participant` con 1). Todo lo demás que cubre la suite sigue funcionando. La app vieja no lee `block_parts` directamente.
 - Ese mismo estado, app vieja con base nueva, es también el **rollback de app** disponible.
 
+### Ensayo con datos reales de producción (29/10, 23:10)
+
+Respaldo de producción (sección 2.1) restaurado en un stack local descartable como `supabase_admin`: **todas las tablas de negocio y de Auth coinciden exactamente** con los conteos leídos en producción. El ledger se reconstruyó **solo en ese stack local** con las 83 versiones de `main`.
+
+| Verificación | Resultado |
+|---|---|
+| Upgrade 83 → 106 sobre datos reales | 23 migraciones en **0,3 s**, exit 0; conteos de todas las tablas idénticos; firmas `confirm_participant(4)`, `remove_block_participant(2)`, `save_repertoire(4)`, `mark_material_prepared(3)` |
+| App nueva sobre esos datos | 59 aprobadas / 6 fallos / 1 omitida. Los 6 fallos se deben a objetos de plataforma que el dump no trae (abajo), no al upgrade |
+| Datos reales tras suite y teardown | Sin cambios: solo se tocaron la org fixture, su admin y las sesiones de Auth |
+| Participantes | Producción tiene **0** `block_participants`: el baseline de participantes no tiene filas que convertir |
+
+Los volúmenes del stack restaurado se borraron al terminar, para no dejar copias de los datos personales.
+
+### Lo que `supabase db dump` no respalda
+
+El dump excluye los esquemas administrados (`auth`, `storage`, `realtime`, `cron`, `vault`). Una restauración **también** tiene que recrear:
+
+1. Triggers sobre `auth.users`: `on_auth_user_created` (crea el perfil; sin él, los usuarios nuevos quedan sin perfil) y `sync_auth_email`. Están en `20261014033407_foundation.sql` y `20261014035003_access_management.sql`.
+2. Políticas de `storage.objects` del bucket `crono-resources` (`20261014180153`, `20261016024704`).
+3. Políticas de `realtime.messages` para el broadcast del vivo (`20261028090000_live_broadcast.sql`).
+4. Jobs de `pg_cron` (`20261016192417`, `20261016211147`, `20261022120100`) y los secretos de Vault que usan, que vuelve a cargar el propietario.
+5. La restauración requiere `supabase_admin` (o el rol equivalente del entorno), porque `roles.sql` ajusta roles reservados.
+
+Esto **no afecta a la ventana**: el upgrade no restaura nada. Sí aplica si hubiera que recuperar desde el respaldo.
+
 ## 2. Precondiciones (todas obligatorias)
 
-1. **Respaldo de producción verificado:** los tres dumps de los gates A/B (`roles`, `schema`, `data`) en `~/Documents/Crono-respaldos/`, restaurados en un stack local con conteos comparados, y una copia fuera de la Mac.
-2. **Ensayo con datos reales:** sobre esa restauración, aplicar las 23 migraciones y correr la suite (sección 1). Esto cubre participantes reales.
+1. ✅ **Respaldo de producción tomado y verificado** (29/10 23:01): `roles.sql`, `schema.sql` y `data.sql` en `~/Documents/Crono-respaldos/produccion-2026-10-29/` (0600), restaurados con conteos idénticos. **Falta: una copia fuera de la Mac.** Si hay escrituras en producción antes de la ventana, conviene repetir el respaldo ese mismo día.
+2. ✅ **Ensayo con datos reales** (sección 1).
 3. **CI del PR #31 en verde** o la reproducción local vigente sobre la SHA final, sin commits de código posteriores.
 4. **Ventana acordada:** fuera de reuniones (próximas: sáb 31/10 18:00, vie 06/11 08:50, sáb 07/11 09:00), lejos de las 12:00 UTC (recordatorio diario) y con aviso a quienes editan.
-5. **CLI de Supabase logueada en la cuenta dueña de `ivmhgizuofxdvvvzdxnl`** (hoy está en otra cuenta: 403).
+5. ✅ **CLI de Supabase logueada en la cuenta dueña de `ivmhgizuofxdvvvzdxnl`** (29/10).
 
 ## 3. Secuencia en la ventana
 
@@ -65,7 +90,7 @@ Duración estimada: 10–15 minutos. La brecha (pasos 3–5) dura unos 2 minutos
 | El dry-run muestra algo distinto de las 23 | Abortar antes de migrar. No reparar el ledger. |
 | Falla una migración | `db push` aplica cada archivo en su transacción: las anteriores quedan aplicadas. Diagnosticar y hacer **forward-fix** con una migración nueva. No editar ni renumerar las aplicadas. |
 | La app nueva falla después del deploy | **Instant rollback** en Vercel al deployment `dpl_7dvX18UNvqA4vxL97NTUwF6uxavv` (`d756c11`). Queda el estado ensayado de app vieja con base nueva: funciona todo salvo confirmar y quitar participantes. Después, forward-fix. |
-| Problema grave de datos | Restaurar el respaldo en un proyecto aislado, comparar y reconciliar. **No** restaurar sobre producción sin decisión explícita: se perderían las escrituras posteriores al corte. Las migraciones no tienen *down*. |
+| Problema grave de datos | Restaurar el respaldo en un proyecto aislado (con los pasos extra de la sección 1), comparar y reconciliar. **No** restaurar sobre producción sin decisión explícita: se perderían las escrituras posteriores al corte. Las migraciones no tienen *down*. |
 
 ## 5. Pendientes que no bloquean pero conviene decidir
 
