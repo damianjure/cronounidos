@@ -9,6 +9,7 @@ import { requireAccess } from "@/lib/auth";
 import { LogoutForm } from "@/components/logout-form";
 import { calendarAssignment } from "@/lib/calendar/ics";
 import { onboardingSteps } from "@/lib/onboarding";
+import { homeNextCard } from "@/lib/home-next";
 import { z } from "zod";
 import { LEVEL_LABEL, SPECIAL_LABEL, showWelcome, welcome } from "@/lib/welcome";
 import { acknowledgeWelcome } from "./actions";
@@ -51,6 +52,20 @@ export default async function Dashboard() {
   const roles = await loadNavContext(access.client, access.orgId, access.user.id);
   const seesAreas = !!roles && (roles.admin || roles.special === "production");
   const nextMeeting = upcoming.data?.[0];
+  // A failed read just keeps the planned label.
+  const nextLive = nextMeeting
+    ? await access.client
+        .from("meeting_live_state")
+        .select("status")
+        .eq("meeting_id", nextMeeting.id)
+        .maybeSingle()
+    : null;
+  const nextCard = nextMeeting
+    ? homeNextCard({
+        status: nextMeeting.status,
+        liveStatus: nextLive?.data?.status ?? null,
+      })
+    : null;
   const overview =
     seesAreas && nextMeeting
       ? areaOverviewSchema.safeParse(
@@ -144,15 +159,17 @@ export default async function Dashboard() {
           </p>
         </div>
       </div>
-      {nextMeeting && (
+      {nextMeeting && nextCard && (
         <section className="home-next" aria-labelledby="next-meeting-title">
-          <p className="home-next-kicker">Próxima reunión</p>
+          <p className="home-next-kicker">{nextCard.kicker}</p>
           <h2 id="next-meeting-title">
             <Link
               href={
-                canEdit
-                  ? `/cronograma/${nextMeeting.id}`
-                  : `/cronograma/${nextMeeting.id}/ver`
+                nextCard.live && canEdit
+                  ? `/en-vivo/${nextMeeting.id}`
+                  : canEdit
+                    ? `/cronograma/${nextMeeting.id}`
+                    : `/cronograma/${nextMeeting.id}/ver`
               }
             >
               {nextMeeting.title}
@@ -162,7 +179,7 @@ export default async function Dashboard() {
             <time dateTime={nextMeeting.date}>
               {dateLabel(nextMeeting.date)}
             </time>{" "}
-            · {nextMeeting.status === "draft" ? "Borrador" : "Publicado"}
+            · {nextCard.state}
             {seesAreas && overview?.success && overview.data.length > 0
               ? ` · ${overview.data.filter((a) => a.state === "ready").length} de ${
                   overview.data.filter((a) => a.state !== "not_involved").length
