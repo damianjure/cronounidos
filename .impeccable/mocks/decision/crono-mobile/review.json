@@ -1,0 +1,71 @@
+{
+  "title": "Crono Unidos · revisión móvil",
+  "question": "Tres pantallas, no alternativas de color. Expandí cada una para revisar. Elegir una tarjeta indica qué pantalla profundizar; no autoriza implementar, aunque el botón diga «Build this».",
+  "options": [
+    {
+      "id": "responsable",
+      "label": "Responsable · Sonido",
+      "thesis": "Tareas necesarias y opcionales, con responsable y estado visibles.",
+      "viewport": "Lista de tareas del área con navegación propia del responsable.",
+      "risk": "Revisar la densidad y no confundir el coral de marca con un aviso de error.",
+      "kind": "grounded",
+      "kicker": "REVISIÓN DE PANTALLA",
+      "palette": [
+        "#F3F0ED",
+        "#FFFFFF",
+        "#302D2B",
+        "#C75245",
+        "#FBE8E3"
+      ],
+      "materials": [
+        "Gris cálido + coral",
+        "Interfaz móvil por rol"
+      ],
+      "comp": ".impeccable/mocks/decision/crono-mobile/responsable.png"
+    },
+    {
+      "id": "colaborador",
+      "label": "Colabora · Música",
+      "thesis": "La próxima participación, el repertorio y los pedidos del área.",
+      "viewport": "Inicio personal con confirmación y acceso a letras.",
+      "risk": "La participación propia debe dominar sin ocultar los pedidos.",
+      "kind": "grounded",
+      "kicker": "REVISIÓN DE PANTALLA",
+      "palette": [
+        "#F3F0ED",
+        "#FFFFFF",
+        "#302D2B",
+        "#C75245",
+        "#FBE8E3"
+      ],
+      "materials": [
+        "Gris cálido + coral",
+        "Interfaz móvil por rol"
+      ],
+      "comp": ".impeccable/mocks/decision/crono-mobile/colaborador.png"
+    },
+    {
+      "id": "admin",
+      "label": "Admin · Personas",
+      "thesis": "Revisar las cuentas pendientes antes de aprobar sus accesos.",
+      "viewport": "Listado de solicitudes con coincidencias para revisión manual.",
+      "risk": "Una coincidencia de nombre o correo nunca debe aprobar ni vincular automáticamente.",
+      "kind": "grounded",
+      "kicker": "REVISIÓN DE PANTALLA",
+      "palette": [
+        "#F3F0ED",
+        "#FFFFFF",
+        "#302D2B",
+        "#C75245",
+        "#FBE8E3"
+      ],
+      "materials": [
+        "Gris cálido + coral",
+        "Interfaz móvil por rol"
+      ],
+      "comp": ".impeccable/mocks/decision/crono-mobile/admin.png"
+    }
+  ],
+  "steer": true,
+  "followup": true
+}

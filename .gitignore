@@ -26,3 +26,6 @@ next-env.d.ts
 .atl/
 output/
 tmp/
+
+# Generated agent context
+.clauderules

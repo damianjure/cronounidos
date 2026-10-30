@@ -1,0 +1,6 @@
+{
+  "approved": false,
+  "prompt": "Make ONE exact color correction to this Crono Unidos desktop design. The user likes conventional blue #1B4F89 accents but wants the sidebar to have EXACTLY THE SAME BACKGROUND AS THE REST OF THE APPLICATION. Replace the entire sidebar's pale blue #EDF3F9 background with the same warm neutral #F3F0ED used in the main workspace. It should feel one continuous background across the sidebar and workspace, not a separately colored sidebar. Keep a quiet neutral dividing line if needed. Preserve the pale blue active-selection highlight behind Mi área, the blue #1B4F89 action button and active tab underline. Preserve white panels, graphite text, amber/green statuses, all text, icons, sizes and layout.\n\nIn the small token strip beneath the screen change only the sidebar swatch and its value: label 'Lateral = fondo', hex '#F3F0ED'. Change the strip title to 'Azul del PDF · fondo unificado'. Other swatches unchanged. No new UI, no new permissions, no other changes. One full landscape screen, exactly the same layout.",
+  "sourceImage": "/Users/damian/.codex/generated_images/01a17e8f-2f36-7391-930d-15d079b24fdc/exec-2f16a1d7-5d9d-48cf-8ce0-706168cfbb9e.png",
+  "purpose": "Lateral con mismo fondo de la aplicación solicitado por el propietario; no implementación"
+}

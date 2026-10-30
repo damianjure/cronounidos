@@ -1,0 +1,48 @@
+{
+  "title": "Crono Unidos · claro y oscuro",
+  "question": "Tema oscuro aprobado visualmente por el propietario. Se conserva como referencia junto al claro. No se implementó ni se validó en dispositivos reales.",
+  "options": [
+    {
+      "id": "claro-unificado",
+      "kind": "grounded",
+      "label": "Tema claro · fondo unificado",
+      "thesis": "Azul del PDF y el mismo fondo general para el lateral.",
+      "palette": [
+        "#F3F0ED",
+        "#FFFFFF",
+        "#302D2B",
+        "#1B4F89",
+        "#DCE8F5"
+      ],
+      "materials": [
+        "Base elegida",
+        "Mismos componentes"
+      ],
+      "viewport": "Lista y detalle lado a lado con navegación de Colabora.",
+      "risk": "Las imágenes no sustituyen validación de foco, contraste y responsive.",
+      "comp": ".impeccable/mocks/decision/crono-mobile/tareas-escritorio-azul-fondo-unificado.png"
+    },
+    {
+      "id": "oscuro-propuesta",
+      "kind": "grounded",
+      "label": "Tema oscuro · propuesta",
+      "thesis": "Fondo carbón unificado, paneles diferenciados y azul claro para texto activo.",
+      "palette": [
+        "#191B1F",
+        "#24272D",
+        "#EDF0F3",
+        "#1B4F89",
+        "#A9C9F2"
+      ],
+      "materials": [
+        "Oscuro neutral, no petróleo",
+        "Mismos componentes y estados"
+      ],
+      "viewport": "La misma lista/detalle: se conserva el azul del botón y se aclara el acento sobre fondo oscuro.",
+      "risk": "Validar contraste y legibilidad en código; no está implementado ni probado en teléfonos.",
+      "comp": ".impeccable/mocks/decision/crono-mobile/tareas-escritorio-oscuro-propuesta.png"
+    }
+  ],
+  "steer": true,
+  "followup": true
+}
