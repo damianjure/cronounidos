@@ -1129,6 +1129,10 @@ h1 {
 .block-name-line svg {
   color: var(--accent);
 }
+.block-icon {
+  width: var(--icon-size-block);
+  height: var(--icon-size-block);
+}
 .editor-block[data-dragging] {
   position: relative;
   z-index: 2;
@@ -2625,7 +2629,7 @@ h3 {
   align-items: flex-start;
 }
 .shell .editor-timeline .block-name-line svg {
-  margin-block-start: calc((1lh - 19px) / 2);
+  margin-block-start: calc((1lh - var(--icon-size-block)) / 2);
 }
 .block-meta {
   grid-area: meta;

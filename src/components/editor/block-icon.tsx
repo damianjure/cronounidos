@@ -9,5 +9,6 @@ export function BlockIcon({ name }: { name: string }) {
     message: Mic2,
     music: Music2,
   }[kind];
-  return <Icon size={19} aria-hidden="true" />;
+  // Size comes from the --icon-size-block token (see .block-icon).
+  return <Icon className="block-icon" aria-hidden="true" />;
 }

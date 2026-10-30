@@ -45,6 +45,8 @@
   /* Icon stroke: regular next to 400 text, strong next to 600 labels. */
   --icon-stroke: 1.5;
   --icon-stroke-strong: 2;
+  /* Activity type icon beside titles in the editor and the block picker. */
+  --icon-size-block: 19px;
   /* Coverage and status colors, paired with text labels (never color alone). */
   --status-red: #b42318;
   --status-yellow: #8a5300;
