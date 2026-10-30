@@ -83,6 +83,9 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
       exact: true,
     })
     .click();
+  await page
+    .getByRole("button", { name: "Confirmar inicio", exact: true })
+    .click();
   const focus = page.getByRole("region", { name: "Actividad en curso" });
   await expect(
     focus.getByRole("heading", { name: "Apertura escenario", exact: true }),
@@ -119,7 +122,7 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
   ).toBeVisible();
   // Planned 18:00 in 2029: the real start is years early, shown in hours.
   await expect(focus).toContainText(/Desvío de inicio: −\d+ h( \d+ min)?/);
-  await expect(focus).toContainText("de 10 min");
+  await expect(focus).toContainText("plan 10 min");
   await expect(page.locator("body")).not.toContainText(/a\. ?m\.|p\. ?m\./);
   const trigger = page.getByRole("button", {
     name: "Vista escenario",

@@ -2,6 +2,13 @@
 
 - **Traspaso del último sprint:** [documento para Claude](ULTIMO-SPRINT.md), corte29/10: inventario local, cambios aún sin commit, migraciones/contratos, pruebas, pendientes y preparación de Production. No hubo despliegue en este cierre.
 
+## Modo en vivo: jerarquía mobile — 30/10/2026 · PR [#33](https://github.com/damianjure/cronounidos/pull/33)
+
+- Origen: crítica Impeccable 22/40 (`.impeccable/critique/`), P0 del vivo. Sin deploy hasta el merge.
+- Inicio en dos pasos («Iniciar reunión y primera actividad» → «Confirmar inicio»), barra de acciones dentro del margen a 375px, sincronización como punto de estado («En línea» / «Actualización cada 10 s» / sin conexión), aviso previo en amarillo con botón «Ver», primera actividad como tarjeta principal con hora grande, «Sigue» en petróleo (sin violeta), «Cronograma» oculto en mobile y versión operativa dentro de «Planificado vs. real».
+- Verificación: Vitest 1134/1134, lint y typecheck; E2E autenticada 65/1 omitida/0 fallos y `/crono` 8/8 contra el stack descartable `crono-audit-01a18602`. `tests/latency` actualizado, no ejecutado.
+- Iteración 3 (durante la reunión): el número grande es el tiempo restante y, al pasarse, el excedente en rojo; transcurrido y plan pasan a una línea secundaria; desvío de inicio como etiqueta; título limitado a 2 líneas en mobile. Vitest 1134/1134 y los 8 E2E del vivo aprobados; la suite completa no se repitió para esta iteración.
+
 ## Editor: fila en dos líneas y estado del borrador — 30/10/2026 (Argentina)
 
 - P1 de la crítica de UI: fila de actividad en dos líneas (hora + título / datos + duración), pill «Borrador · sin publicar / hay versión publicada» con nota, «Finalización prevista» en mobile, accesos del editor como botones de 44px y barra «Guardar borrador» / «Publicar cambios».
