@@ -77,7 +77,8 @@ it("adelanto y cierre usan instantes reales; el reloj no retrocede bajo cero", (
   expect(t.eta).toBe(base + 500000);
   expect(t.blocks[0].elapsedSeconds).toBe(530);
   expect(t.blocks[0].deviationSeconds).toBe(-30);
-  expect(durationLabel(-65)).toBe("−00:01:05");
+  expect(durationLabel(-65)).toBe("−01:05");
+  expect(durationLabel(600)).toBe("10:00");
   expect(durationLabel(3661)).toBe("01:01:01");
   expect(() => liveTiming(s, NaN)).toThrow();
 });

@@ -99,6 +99,7 @@ export function SortableBlock({
         type="button"
         className="block-select"
         aria-pressed={selected}
+        aria-describedby={`${block.clientKey}-meta`}
         onClick={onSelect}
       >
         {free ? (
@@ -113,6 +114,14 @@ export function SortableBlock({
             <strong>{block.name}</strong>
           </span>
         )}
+      </button>
+      {/* Second line: secondary facts; pointer-only shortcut to the select
+          button, which already describes itself with this text. */}
+      <span
+        id={`${block.clientKey}-meta`}
+        className="block-meta"
+        onClick={onSelect}
+      >
         <small>
           {free
             ? "Sin actividad"
@@ -134,7 +143,7 @@ export function SortableBlock({
               : ""}
           </small>
         )}
-      </button>
+      </span>
       <label className="duration-field">
         <span className="visually-hidden">
           Duración de {block.name}, minutos

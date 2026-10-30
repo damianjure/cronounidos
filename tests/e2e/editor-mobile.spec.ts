@@ -21,15 +21,31 @@ test("mobile: actividades en la primera pantalla y acciones fijas", async ({
     await expect(bar.getByRole("button", { name, exact: true })).toBeInViewport(
       { ratio: 1 },
     );
-  // Duration stays editable inline, on the same row as the activity name.
+  // Two-line row: the name owns line 1; duration stays editable inline on
+  // line 2, beside the secondary facts.
   const first = rows.first();
   const name = await first.locator(".block-select").boundingBox();
   const duration = await first
     .getByLabel("Duración de Prueba de sonido, minutos", { exact: true })
     .boundingBox();
   expect(name && duration).toBeTruthy();
-  expect(duration!.y).toBeLessThan(name!.y + name!.height);
+  expect(duration!.y).toBeGreaterThanOrEqual(name!.y + name!.height - 1);
   expect(duration!.x).toBeGreaterThan(name!.x);
+  // Tapping the secondary line selects the activity like its name does.
+  const second = rows.nth(1);
+  await second.locator(".block-meta").click();
+  await expect(second.locator(".block-select")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  // On mobile, selecting opens the read-only sheet; Escape closes it.
+  const sheet = page.getByRole("dialog", { name: "Alabanza y Adoración" });
+  await expect(sheet).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
+  await expect(page.locator(".editor-end-forecast")).toHaveText(
+    "Finalización prevista 11:05 · 65 min",
+  );
   // Demo notice and meeting data move below the activities, in DOM order.
   const after = await page.evaluate(() => {
     const timeline = document.querySelector(".editor-timeline")!;

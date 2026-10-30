@@ -32,9 +32,9 @@
   --live-now-bg: #e3efff;
   --live-now-line: #6f9be0;
   --live-now-tag: #1d4f9c;
-  --live-next-bg: #efe9ff;
-  --live-next-line: #9b86dd;
-  --live-next-tag: #5b3fb0;
+  --live-next-bg: #e8f2f5;
+  --live-next-line: #7aa7b8;
+  --live-next-tag: #165c7d;
   --live-over-bg: #ffe3e0;
   --live-over-line: #c4372b;
   --live-over-tag: #a1271d;
@@ -59,9 +59,9 @@
   --live-now-bg: #16324d;
   --live-now-line: #6f9be0;
   --live-now-tag: #9cc4ff;
-  --live-next-bg: #2b2348;
-  --live-next-line: #9b86dd;
-  --live-next-tag: #c8b8ff;
+  --live-next-bg: #183441;
+  --live-next-line: #5f97ab;
+  --live-next-tag: #87d3ef;
   --live-over-bg: #4a1d1d;
   --live-over-line: #ff8a80;
   --live-over-tag: #ffb3ab;
@@ -1102,7 +1102,23 @@ h1 {
 .live-row[data-focus="next"] { background:var(--live-next-bg); border-radius:8px; padding:8px 10px; }
 .live-row[data-focus="next"] .live-tag { background:var(--live-next-tag); }
 .live-actionbar { position:sticky; bottom:calc(69px + env(safe-area-inset-bottom)); z-index:19; display:flex; gap:8px; margin-top:16px; padding:10px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:0 -4px 16px #0001; }
-.live-actionbar > button { flex:1; min-height:52px; font-size:var(--text-md); }
+.live-actionbar > button { flex:1; min-width:0; min-height:52px; white-space:normal; font-size:var(--text-md); }
+.live-clock { margin:4px 0 0; font-variant-numeric:tabular-nums; }
+.live-timer-caption { margin:0 0 12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+.live-now[data-overtime] .live-timer { color:var(--live-over-tag); }
+.live-deviation { display:inline-block; margin:12px 0 0; padding:4px 10px; border-radius:999px; background:var(--panel); border:1px solid var(--line); font-size:var(--text-xs); font-weight:700; font-variant-numeric:tabular-nums; }
+@media (max-width:1023px) { .live-heading h1 { font-size:1.25rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; } }
+.live-ready { margin:0 0 8px; color:var(--muted); font-weight:700; }
+.live-next[data-hero] { border-color:var(--live-next-tag); }
+.live-next[data-hero] h2 { font-size:clamp(1.5rem,6vw,2rem); }
+@media (max-width:1023px) { .live-toolbar-wide { display:none; } }
+.live-sync { display:flex; align-items:center; gap:8px; margin:4px 0 0; color:var(--muted); font-size:var(--text-xs); }
+.live-sync-dot { width:8px; height:8px; flex:none; border-radius:999px; background:light-dark(#2f7d4f,#7fd19c); }
+.live-sync[data-state="polling"] .live-sync-dot { background:light-dark(#9a6b00,#f7d779); }
+.live-sync[data-state="offline"] { color:var(--text); font-weight:700; }
+.live-sync[data-state="offline"] .live-sync-dot { background:light-dark(#b3261e,#ffb4ab); }
+.live-prestart { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; margin:16px 0 0; padding:12px 14px; border:1px solid light-dark(#e2c46f,#6b5a2c); border-radius:var(--radius); background:light-dark(#fff3d6,#3d331b); color:light-dark(#755500,#f7d779); font-weight:650; }
+.live-prestart .button { min-height:44px; }
 .live-more { position:static; }
 .live-more > summary { list-style:none; display:flex; align-items:center; justify-content:center; min-height:52px; min-width:52px; padding:0; border:1px solid var(--control); border-radius:10px; cursor:pointer; font-weight:650; }
 .live-more > summary::-webkit-details-marker { display:none; }
@@ -2540,3 +2556,156 @@ h3 {
 .agenda-row[data-now] { background:var(--live-now-bg); border-radius:8px; }
 .now-badge { color:var(--live-now-tag); text-transform:uppercase; font-size:var(--text-xs); letter-spacing:0.04em; }
 .welcome-areas { display:flex; flex-wrap:wrap; gap:8px; padding:0; list-style:none; }
+
+/* Editor activity row: two lines at every width. Line 1 gives the title the
+   full row; line 2 carries secondary facts and the duration input. Declared
+   last with .shell + .editor-timeline so it outranks the older width-specific
+   grids above. */
+.shell .editor-timeline .editor-block {
+  grid-template-columns: 44px auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "handle time title title"
+    "handle meta meta duration";
+  column-gap: 8px;
+  row-gap: 2px;
+  align-items: center;
+}
+.shell .editor-timeline .editor-block .drag-handle {
+  grid-area: handle;
+  align-self: center;
+}
+.shell .editor-timeline .editor-block .planned-time {
+  grid-area: time;
+  white-space: nowrap;
+}
+.shell .editor-timeline .editor-block .block-select {
+  grid-area: title;
+  min-height: 44px;
+  padding: 0;
+  overflow-wrap: normal;
+  hyphens: auto;
+}
+.block-meta {
+  grid-area: meta;
+  min-width: 0;
+  color: var(--muted);
+  cursor: pointer;
+}
+.block-meta small {
+  display: block;
+  font-size: var(--text-xs);
+}
+.shell .editor-timeline .editor-block .duration-field {
+  grid-area: duration;
+  grid-column: auto;
+  grid-row: auto;
+  flex-direction: row;
+  justify-self: end;
+}
+.shell .editor-timeline .editor-block .move-actions {
+  grid-column: 1 / -1;
+  grid-row: auto;
+}
+@media (min-width: 1024px) {
+  .shell:not([data-preview="mobile"]) .editor-timeline .editor-block {
+    grid-template-columns: 44px auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "handle time title title moves"
+      "handle meta meta duration moves";
+    /* Two 44px lines plus padding stay under the compact-row budget. */
+    padding-block: 8px;
+  }
+  .shell:not([data-preview="mobile"]) .editor-timeline .editor-block .move-actions {
+    grid-area: moves;
+  }
+}
+/* Keeps "Actividades" on one line when the add buttons need the room. */
+.timeline-panel .section-title {
+  flex-wrap: wrap;
+}
+.timeline-panel .section-title h2 {
+  white-space: nowrap;
+}
+
+/* Draft vs published state and the planned end, near the timeline. */
+.editor-draft-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--status-yellow) 14%, var(--panel));
+  color: var(--status-yellow);
+  font-size: 13px;
+  font-weight: 600;
+}
+.editor-draft-badge::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.editor-publication-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.editor-mobile-heading .editor-publication-note {
+  font-size: 13px;
+  font-weight: 400;
+}
+.editor-end-forecast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--wash);
+  color: var(--accent);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Editor shortcuts: three equal touch targets instead of run-on links. */
+.editor-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.editor-shortcuts a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+.editor-shortcuts a:hover {
+  background: var(--wash);
+}
+@media (min-width: 1024px) {
+  .shell:not([data-preview="mobile"]) .editor-shortcuts {
+    display: flex;
+    justify-content: flex-start;
+  }
+}
+/* Full labels ("Guardar borrador", "Publicar cambios") wrap instead of
+   pushing the bar past 375px. */
+.editor-actionbar > button {
+  min-width: 0;
+  white-space: normal;
+  line-height: 1.2;
+  padding-inline: 10px;
+}

@@ -53,12 +53,27 @@ describe("editor heading summary", () => {
     ).toBe("18/10/2026 · 10:00–00:30 (19/10/2026) · 870,5 min");
   });
   it("keeps the publication state separate from the edit state", () => {
-    expect(editorHeadingSummary(base).publication).toBe(
-      "La reunión todavía no está publicada.",
+    expect(editorHeadingSummary(base)).toMatchObject({
+      draftBadge: "Borrador · sin publicar",
+      publication: "Todavía no hay versión publicada.",
+    });
+    expect(editorHeadingSummary({ ...base, published: true })).toMatchObject({
+      draftBadge: "Borrador · hay versión publicada",
+      publication: "La versión publicada no cambia hasta que publiques.",
+    });
+  });
+  it("forecasts the planned end, marking another day", () => {
+    expect(editorHeadingSummary(base).endForecast).toBe(
+      "Finalización prevista 11:05 · 65 min",
     );
-    expect(editorHeadingSummary({ ...base, published: true }).publication).toBe(
-      "Editás un borrador separado de la agenda publicada.",
-    );
+    expect(
+      editorHeadingSummary({
+        ...base,
+        endLabel: "00:30",
+        endDate: "2026-10-19",
+        totalMinutes: 870.5,
+      }).endForecast,
+    ).toBe("Finalización prevista 00:30 (19/10/2026) · 870,5 min");
   });
   it.each([
     [{ busy: false, dirty: false }, "Sin cambios pendientes"],
