@@ -6,7 +6,7 @@
 
 - P1 de la crítica de UI: fila de actividad en dos líneas (hora + título / datos + duración), pill «Borrador · sin publicar / hay versión publicada» con nota, «Finalización prevista» en mobile, accesos del editor como botones de 44px y barra «Guardar borrador» / «Publicar cambios».
 - Sin número de versión publicada en los datos: el pill no muestra «v3». Sin cambios de DB ni de reglas de publicación.
-- Verificado: lint, typecheck, Vitest, e2e públicos del editor y revisión visual de `/demo/editor` a 375/1280 px en claro y oscuro. **Pendiente:** ver los accesos de `/cronograma/[id]` con login (E2E autenticada no corrida).
+- Verificado: lint, typecheck, Vitest, e2e públicos del editor y revisión visual de `/demo/editor` a 375/1280 px en claro y oscuro. Accesos de `/cronograma/[id]` verificados con login en el preview de Vercel (375 px: 106×57; 1280 px: 44 px de alto; sin desborde). E2E autenticada no corrida.
 
 ## PRs abiertos resueltos — 29/10/2026 (Argentina)
 
