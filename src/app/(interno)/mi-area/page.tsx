@@ -217,22 +217,31 @@ async function Preparation({
         <h2 id="state-title">
           Estado del área <span className="pill">{stateLabel(state)}</span>
         </h2>
-        <p className="muted">{progress.label}</p>
+        <p className="muted">
+          {progress.label}
+          {state === "pending" && progress.required === 0 && canManage
+            ? ": marcala lista cuando esté"
+            : ""}
+        </p>
         {canManage ? (
           <form action={setAreaState}>
             <input type="hidden" name="meeting" value={meeting} />
             <input type="hidden" name="team" value={team} />
-            <label className="field">
-              Cambiar estado
-              <select name="state" defaultValue={state}>
-                {areaStates.map((s) => (
-                  <option key={s} value={s}>
-                    {stateLabel(s)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <SubmitButton variant="outline">Guardar estado</SubmitButton>
+            {/* One tap saves: a select plus a separate save button was easy to leave unsaved. */}
+            <div className="area-state-choice" role="group" aria-label="Cambiar estado">
+              {areaStates.map((s) => (
+                <SubmitButton
+                  key={s}
+                  name="state"
+                  value={s}
+                  variant={s === state ? "default" : "outline"}
+                  aria-pressed={s === state}
+                  disabled={s === state}
+                >
+                  {stateLabel(s)}
+                </SubmitButton>
+              ))}
+            </div>
           </form>
         ) : (
           <p className="muted">

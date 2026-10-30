@@ -204,9 +204,9 @@ it("administrators see first-use steps until the organization is set up", async 
   );
   const html = renderToStaticMarkup(await Dashboard());
   expect(html).toContain("Primeros pasos");
-  expect(html).toContain(
-    '<span class="visually-hidden">Hecho: </span>Crear los equipos',
-  );
+  // Only what is left is listed; finished steps become a count.
+  expect(html).toContain("1 de 5 listos");
+  expect(html).not.toContain("Crear los equipos");
   expect(html).toContain('href="/personas?view=personas"');
   m.rpc.mockImplementation(async (name: string) =>
     name === "onboarding_counts"

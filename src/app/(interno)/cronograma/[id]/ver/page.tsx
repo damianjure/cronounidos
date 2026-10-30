@@ -23,7 +23,7 @@ export default async function Consultation({
           : "Publicado";
   return (
     <>
-      <Link href="/cronograma">‹ Reuniones</Link>
+      <Link href="/cronograma">‹ Crono</Link>
       <div className="page-heading">
         <div>
           <h1>{agenda.title}</h1>

@@ -129,7 +129,8 @@ export function liveTiming(snapshot: LiveSnapshot, now: number) {
   let cursor = snapshot.closedAt
     ? Date.parse(snapshot.closedAt)
     : snapshot.status === "ready" && snapshot.blocks[0]
-      ? Date.parse(snapshot.blocks[0].plannedStart)
+      ? // A late start pushes every estimate forward from now.
+        Math.max(Date.parse(snapshot.blocks[0].plannedStart), now)
       : now;
   const blocks = snapshot.blocks.map((block) => {
     const start = block.actualStart ? Date.parse(block.actualStart) : cursor;

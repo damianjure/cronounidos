@@ -52,6 +52,14 @@ it("antes de iniciar conserva horarios planificados aunque el servidor consulte 
   expect(t.eta).toBe(base + 900000);
   expect(t.blocks[0].estimatedStart).toBe(base);
 });
+it("si la reunión no arrancó a horario, la ETA corre desde ahora", () => {
+  const s = fixture();
+  const now = base + 3 * 3600000;
+  const t = liveTiming(s, now);
+  expect(t.blocks[0].estimatedStart).toBe(now);
+  expect(t.blocks[0].deviationSeconds).toBe(3 * 3600);
+  expect(t.eta).toBe(now + 900000);
+});
 it("demora real recalcula ETA y no da por finalizada una actividad vencida", () => {
   const s = fixture();
   s.status = "running";
