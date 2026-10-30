@@ -539,7 +539,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   };
   return (
     <>
-      <div className="page-heading">
+      <div className="page-heading live-heading">
         <div>
           <h1>En vivo · {snapshot.title}</h1>
           <p className="muted live-clock">
@@ -613,10 +613,21 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         <h2>{heading}</h2>
         {active && (
           <>
-            <p className="live-timer" aria-label="Tiempo transcurrido">
-              {durationLabel(active.elapsedSeconds)}
+            {/* The operator reads what is left, not what has passed. */}
+            <p
+              className="live-timer"
+              aria-label={overtime ? "Tiempo excedido" : "Tiempo restante"}
+            >
+              {overtime
+                ? `+${durationLabel(focus.overtimeSeconds)}`
+                : durationLabel(focus.remainingSeconds)}
             </p>
-            <p>{remaining}</p>
+            <p className="live-timer-caption">
+              {overtime ? "de más" : "quedan"} · plan{" "}
+              {minutesLabel(active.durationSeconds)} · transcurrido{" "}
+              {durationLabel(active.elapsedSeconds)}
+              {focus.resumesAt ? ` · se retoma a las ${clock(focus.resumesAt)}` : ""}
+            </p>
             {active.parts.length > 0 && (
               <p className="live-part" aria-label="Parte en curso">
                 Parte{" "}
@@ -629,7 +640,9 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             <div className="live-progress" aria-hidden="true">
               <span style={{ width: `${progress}%` }} />
             </div>
-            <p>Desvío de inicio: {deviationLabel(active.deviationSeconds)}</p>
+            <p className="live-deviation">
+              Desvío de inicio: {deviationLabel(active.deviationSeconds)}
+            </p>
           </>
         )}
         {!snapshot.canOperate && (
