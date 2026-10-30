@@ -42,6 +42,9 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --duration-press: 140ms;
   --scale-press: 0.96;
+  /* Icon stroke: regular next to 400 text, strong next to 600 labels. */
+  --icon-stroke: 1.5;
+  --icon-stroke-strong: 2;
   /* Coverage and status colors, paired with text labels (never color alone). */
   --status-red: #b42318;
   --status-yellow: #8a5300;

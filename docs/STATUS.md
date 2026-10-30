@@ -12,6 +12,7 @@
 - Inicio: con el vivo en curso (`meeting_live_state.status = running`) la tarjeta dice «Reunión en curso · En curso» y, para quien edita, el título abre el modo en vivo; el resto sigue yendo a «Ver». Si la lectura falla, queda la etiqueta planificada.
 - Observado sin corregir: «En vivo» en la barra depende de `feat/role-nav` (no mergeada).
 - Tercera crítica Impeccable (heurísticas de Nielsen, mismo método): **27/40** (antes 25), sin P0 (`.impeccable/critique/2026-10-30T19-00-00Z__src.md`). Corregidos: «Buscar» de Crono con borde (un solo primario); en «Ver», «En vivo» pasa a primario mientras el vivo corre; «Ver matriz de cobertura» como link con flecha; mes «Anterior · Este mes · Siguiente» en una línea (aria-label completo); Más con íconos propios para Repertorio/Administración y grupo «Tu cuenta»; datos del cronómetro del vivo sin cortes internos. Capturas antes/después en la misma carpeta. «Calendario» repetido en Más queda para `feat/role-nav`.
+- Pasada make-interfaces-feel-better: trazo de íconos por token (`--icon-stroke` 1.5 junto a texto regular, `--icon-stroke-strong` 2 en botones y etiquetas semibold), escala al presionar en filas de Más y botones de ícono (no en el handle ni con movimiento reducido), hover de atajos del editor solo con mouse. Wires antes/después en `mifb-wires.html`/`.jpg`. No verificado visualmente en la app tras el cambio.
 - Verificación: lint, typecheck, Vitest 1158/1158. No verificado: E2E.
 
 ## Modo en vivo: jerarquía mobile — 30/10/2026 · PR [#33](https://github.com/damianjure/cronounidos/pull/33)

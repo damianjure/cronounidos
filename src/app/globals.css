@@ -113,10 +113,36 @@ p {
 .button:active:not(:disabled) {
   scale: var(--scale-press);
 }
+/* Other pressables get the same feedback: icon buttons and Más rows. */
+.icon-button,
+.more-links a {
+  transition: scale var(--duration-press) var(--ease-out);
+}
+.icon-button:active:not(:disabled):not(.drag-handle),
+.more-links a:active {
+  scale: var(--scale-press);
+}
 @media (prefers-reduced-motion: reduce) {
-  .button:active:not(:disabled) {
+  .button:active:not(:disabled),
+  .icon-button:active:not(:disabled),
+  .more-links a:active {
     scale: none;
   }
+}
+/* Icon stroke follows the weight of its label: 1.5 beside regular text,
+   2 beside semibold labels and inside buttons. */
+.lucide {
+  stroke-width: var(--icon-stroke);
+}
+.button .lucide,
+.icon-button .lucide,
+.editor-shortcuts .lucide,
+.brand-mark .lucide,
+.forward-link .lucide,
+.setup-steps .lucide,
+.block-name-line .lucide,
+.home-next .lucide {
+  stroke-width: var(--icon-stroke-strong);
 }
 .button-primary {
   background: var(--primary-bg);
@@ -2708,8 +2734,10 @@ h3 {
   text-align: center;
   text-decoration: none;
 }
-.editor-shortcuts a:hover {
-  background: var(--wash);
+@media (hover: hover) and (pointer: fine) {
+  .editor-shortcuts a:hover {
+    background: var(--wash);
+  }
 }
 @media (min-width: 1024px) {
   .shell:not([data-preview="mobile"]) .editor-shortcuts {
