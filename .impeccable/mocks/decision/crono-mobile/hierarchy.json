@@ -1,0 +1,258 @@
+{
+  "title": "Crono Unidos · jerarquía de información",
+  "question": "Misma pantalla, mismos datos y permisos. Cambia solamente qué se ve primero y con qué peso. Son esquemas de baja fidelidad: no cambian la paleta gris cálido/coral ni autorizan implementar. Elegí la estructura que te resulte más clara.",
+  "options": [
+    {
+      "id": "jerarquia-estado",
+      "kind": "grounded",
+      "label": "A · Estado primero",
+      "kicker": "BAJA FIDELIDAD",
+      "thesis": "Primero entendés si el área está preparada; después revisás las tareas.",
+      "palette": [
+        "#FFFFFF",
+        "#E8E8E8",
+        "#777777",
+        "#202020"
+      ],
+      "materials": [
+        "Estado → tareas → detalle"
+      ],
+      "viewport": "Sonido · Domingo 8/11. Pendiente: 1 de 2 necesarias lista. Probar micrófonos pendiente; Revisar monitores lista; Ordenar cables opcional.",
+      "risk": "El resumen puede ocupar espacio que necesitás para trabajar.",
+      "wireframe": {
+        "cols": 12,
+        "rows": 20,
+        "regions": [
+          {
+            "label": "SONIDO · DOMINGO 8/11",
+            "x": 0,
+            "y": 0,
+            "w": 12,
+            "h": 2
+          },
+          {
+            "label": "PENDIENTE · 1/2 necesarias listas",
+            "x": 0,
+            "y": 2,
+            "w": 12,
+            "h": 4,
+            "accent": true
+          },
+          {
+            "label": "TAREAS NECESARIAS",
+            "x": 0,
+            "y": 6,
+            "w": 12,
+            "h": 1
+          },
+          {
+            "label": "Probar micrófonos · Sofía · Pendiente",
+            "x": 0,
+            "y": 7,
+            "w": 12,
+            "h": 3
+          },
+          {
+            "label": "Revisar monitores · Marcos · Lista",
+            "x": 0,
+            "y": 10,
+            "w": 12,
+            "h": 3
+          },
+          {
+            "label": "Opcionales (1) · desplegar",
+            "x": 0,
+            "y": 13,
+            "w": 12,
+            "h": 2
+          },
+          {
+            "label": "+ Agregar tarea",
+            "x": 0,
+            "y": 16,
+            "w": 12,
+            "h": 2
+          },
+          {
+            "label": "Inicio · Mi área · Reunión · Más",
+            "x": 0,
+            "y": 19,
+            "w": 12,
+            "h": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "jerarquia-tareas",
+      "kind": "grounded",
+      "label": "B · Tareas primero",
+      "kicker": "BAJA FIDELIDAD",
+      "thesis": "La lista de trabajo manda; estado, responsable y detalles acompañan.",
+      "palette": [
+        "#FFFFFF",
+        "#E8E8E8",
+        "#777777",
+        "#202020"
+      ],
+      "materials": [
+        "Trabajo pendiente → persona → estado"
+      ],
+      "viewport": "Misma reunión y tareas. Estado del área compacto; tareas necesarias separadas de opcionales.",
+      "risk": "El estado global tiene menos protagonismo; debe seguir siendo reconocible.",
+      "wireframe": {
+        "cols": 12,
+        "rows": 20,
+        "regions": [
+          {
+            "label": "SONIDO · DOMINGO 8/11",
+            "x": 0,
+            "y": 0,
+            "w": 12,
+            "h": 2
+          },
+          {
+            "label": "Área Pendiente · 1/2 necesarias listas",
+            "x": 0,
+            "y": 2,
+            "w": 12,
+            "h": 1
+          },
+          {
+            "label": "NECESARIAS · Probar micrófonos",
+            "x": 0,
+            "y": 4,
+            "w": 12,
+            "h": 3,
+            "accent": true
+          },
+          {
+            "label": "Sofía · Pendiente · Ver detalle",
+            "x": 0,
+            "y": 7,
+            "w": 12,
+            "h": 1
+          },
+          {
+            "label": "Revisar monitores",
+            "x": 0,
+            "y": 9,
+            "w": 12,
+            "h": 2
+          },
+          {
+            "label": "Marcos · Lista · Ver detalle",
+            "x": 0,
+            "y": 11,
+            "w": 12,
+            "h": 1
+          },
+          {
+            "label": "OPCIONAL · Ordenar cables · Ana",
+            "x": 0,
+            "y": 13,
+            "w": 12,
+            "h": 2
+          },
+          {
+            "label": "+ Agregar tarea",
+            "x": 0,
+            "y": 16,
+            "w": 12,
+            "h": 2
+          },
+          {
+            "label": "Inicio · Mi área · Reunión · Más",
+            "x": 0,
+            "y": 19,
+            "w": 12,
+            "h": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "jerarquia-accion",
+      "kind": "grounded",
+      "label": "C · Próxima acción primero",
+      "kicker": "BAJA FIDELIDAD",
+      "thesis": "Una tarea necesaria pendiente concentra la atención; el resto queda plegado.",
+      "palette": [
+        "#FFFFFF",
+        "#E8E8E8",
+        "#777777",
+        "#202020"
+      ],
+      "materials": [
+        "Acción pendiente → contexto → resto"
+      ],
+      "viewport": "Mismas tareas. Se destaca Probar micrófonos, responsable Sofía; el resto se consulta debajo.",
+      "risk": "No debe parecer que esa tarea está asignada al responsable del área ni ocultar otros pendientes.",
+      "wireframe": {
+        "cols": 12,
+        "rows": 20,
+        "regions": [
+          {
+            "label": "SONIDO · DOMINGO 8/11",
+            "x": 0,
+            "y": 0,
+            "w": 12,
+            "h": 2
+          },
+          {
+            "label": "Área Pendiente · 1/2 necesarias listas",
+            "x": 0,
+            "y": 2,
+            "w": 12,
+            "h": 1
+          },
+          {
+            "label": "FALTA · PROBAR MICRÓFONOS",
+            "x": 0,
+            "y": 4,
+            "w": 12,
+            "h": 4,
+            "accent": true
+          },
+          {
+            "label": "Responsable: Sofía · Necesaria",
+            "x": 0,
+            "y": 8,
+            "w": 12,
+            "h": 2
+          },
+          {
+            "label": "Ver tarea / editar",
+            "x": 0,
+            "y": 10,
+            "w": 12,
+            "h": 2
+          },
+          {
+            "label": "Resto de tareas (2) · desplegar",
+            "x": 0,
+            "y": 13,
+            "w": 12,
+            "h": 2
+          },
+          {
+            "label": "+ Agregar tarea",
+            "x": 0,
+            "y": 16,
+            "w": 12,
+            "h": 2
+          },
+          {
+            "label": "Inicio · Mi área · Reunión · Más",
+            "x": 0,
+            "y": 19,
+            "w": 12,
+            "h": 1
+          }
+        ]
+      }
+    }
+  ],
+  "steer": true,
+  "followup": true
+}

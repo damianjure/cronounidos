@@ -1,0 +1,13 @@
+{
+  "approved": false,
+  "sourceImage": "/Users/damian/.codex/generated_images/01a17e8f-2f36-7391-930d-15d079b24fdc/exec-3dcbb75c-7383-432b-89c1-bda0bf5d034f.png",
+  "prompt": "Create ONE visual board with THREE MOBILE APP SCREENS for Crono Unidos, Spanish, high fidelity, clear legible operational UI. Use supplied PDF wireframes as workflow/navigation references, not as color references. Maintain the approved warm gray #F3F0ED, white panels, graphite #302D2B, coral #C75245 action/selection and light coral #FBE8E3. Consistent sans serif, touch spacing and component vocabulary. Semantic ready green and pending amber, never coral success. No blue, petroleum, teal, decorative backgrounds or fake analytics. Flat slim mobile frames.\n\nLEFT labeled 'Responsable · Sonido'. Header 'Mi área', 'Domingo 8/11 · Sonido', small notice bell. Tabs 'Tareas' active / 'Indicaciones' / 'Equipo'. State 'Pendiente · 1 tarea necesaria'. Three task cards: 'Probar micrófonos' Necesaria, Responsable Sofía, Colabora Julián, Pendiente; 'Revisar monitores' Necesaria, Responsable Marcos, Lista; 'Ordenar cables' Opcional, Responsable Ana, Pendiente. Each card has a quiet Editar action because this is the responsible's screen. Coral 'Agregar tarea'. Short guidance 'El área queda Lista al completar las necesarias'. Bottom nav Inicio / Mi área ACTIVE / Reunión / Pedidos / Más.\n\nMIDDLE labeled 'Colabora · Música'. Header 'Hola, Lucía', 'Música · Colabora', notice bell. Dominant personal assignment 'Lo tuyo · Domingo 8/11', 'Voz 2 en Alabanza', '10:05 · 25 min', arrival9:30. Actions Confirmo and No puedo. A repertoire panel 'Qué cantás', two song titles 'Cuán grande es Él · Sol' and 'Tu fidelidad · Re', action Ver letras. 'Indicación de Música' says 'Ensayo 9:30 con banda completa'. A request card 'Multimedia pide el orden final', action Responder. No publish/share or team administration permission. Bottom nav Inicio ACTIVE / Reunión / Mi área / Más.\n\nRIGHT labeled 'Admin · Personas'. Header Personas and small Nueva persona action. Tabs Todas42 / Pendientes2 ACTIVE / Grupos. List two account requests with fictional emails lucia@example.com and martin@example.com, timestamps, Revisar buttons. First says 'Posible coincidencia: Lucía C.'; second 'Sin coincidencia'. Helper 'Revisá la persona y sus permisos antes de aprobar'. No automatic approval on email matching. Bottom nav Inicio / Reuniones / Personas ACTIVE / Más.\n\nFinish all screens coherently. No long explanatory paragraphs or invented features. Tiny board footer 'Ejemplos visuales · no implementados'.",
+  "derivedOperation": {
+    "type": "crop",
+    "top": 10,
+    "left": 20,
+    "height": 970,
+    "width": 490
+  },
+  "purpose": "Revisión visual; elegir no autoriza implementación"
+}

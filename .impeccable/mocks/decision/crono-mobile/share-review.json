@@ -1,0 +1,28 @@
+{
+  "title": "Crono Unidos · configuración completa del PDF",
+  "question": "Opciones agrupadas en Encabezado, Bloques y Pie, con el preset elegido. Un grupo abierto por vez; el contenido se desplaza en celular. Revisamos diseño, no implementación.",
+  "options": [
+    {
+      "id": "compartir-programa",
+      "kind": "grounded",
+      "label": "Compartir programa · opciones agrupadas",
+      "thesis": "Campos elegibles con valores por defecto y grupos plegables para reducir saturación.",
+      "palette": [
+        "#F3F0ED",
+        "#FFFFFF",
+        "#302D2B",
+        "#C75245",
+        "#FBE8E3"
+      ],
+      "materials": [
+        "Gris cálido + coral",
+        "Dos pasos del mismo flujo"
+      ],
+      "viewport": "Bloques abierto; Encabezado y Pie muestran su selección resumida.",
+      "risk": "El archivo es estático y puede reenviarse fuera de Crono; nunca equivale a un enlace público con datos internos.",
+      "comp": ".impeccable/mocks/decision/crono-mobile/compartir-programa-config-v2.png"
+    }
+  ],
+  "steer": true,
+  "followup": true
+}
