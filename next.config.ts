@@ -13,9 +13,14 @@ const supabase = (() => {
 const supabaseWs = supabase.replace(/^http/, "ws");
 const toolbar =
   process.env.VERCEL_ENV === "preview" ? "https://vercel.live" : "";
+// React needs eval() only in development to rebuild call stacks; without it
+// `next dev` never hydrates. Production builds never get 'unsafe-eval'.
+const devEval = process.env.NODE_ENV === "development" ? "'unsafe-eval'" : "";
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${toolbar}`.trim(),
+  `script-src 'self' 'unsafe-inline' ${devEval} ${toolbar}`
+    .replace(/\s+/g, " ")
+    .trim(),
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${supabase}`.trim(),
   "font-src 'self' data:",

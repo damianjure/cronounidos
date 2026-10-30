@@ -2,6 +2,10 @@
 
 - **Traspaso del último sprint:** [documento para Claude](ULTIMO-SPRINT.md), corte29/10: inventario local, cambios aún sin commit, migraciones/contratos, pruebas, pendientes y preparación de Production. No hubo despliegue en este cierre.
 
+## `next dev` vuelve a hidratar — 30/10/2026 · rama `fix/dev-csp-eval`
+
+- La CSP no permitía `eval`, que React necesita solo en desarrollo; en `next dev` la app no respondía a clics. Se agrega `'unsafe-eval'` únicamente con `NODE_ENV=development`. Verificado: header de dev con `'unsafe-eval'` y diálogo del editor abre; build de producción sigue con `script-src 'self' 'unsafe-inline'`.
+
 ## Pulido de UI con tokens — 30/10/2026 · PR [#39](https://github.com/damianjure/cronounidos/pull/39)
 
 - Pasada con las skills de Emil Kowalski y Make Interfaces Feel Better. Tokens nuevos en `tokens.css`: movimiento (`--ease-out`, `--duration-press`, `--scale-press`) y botón primario (`--primary-bg`, `--primary-text`, más saturado en oscuro).
