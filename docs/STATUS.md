@@ -2,6 +2,12 @@
 
 - **Traspaso del último sprint:** [documento para Claude](ULTIMO-SPRINT.md), corte29/10: inventario local, cambios aún sin commit, migraciones/contratos, pruebas, pendientes y preparación de Production. No hubo despliegue en este cierre.
 
+## Modo en vivo: jerarquía mobile — 30/10/2026 · rama `feat/live-mode-hierarchy`, solo local
+
+- Origen: crítica Impeccable 22/40 (`.impeccable/critique/`), P0 del vivo. Sin push ni deploy.
+- Inicio en dos pasos («Iniciar reunión y primera actividad» → «Confirmar inicio»), barra de acciones dentro del margen a 375px, sincronización como punto de estado («En línea» / «Actualización cada 10 s» / sin conexión), aviso previo en amarillo con botón «Ver», primera actividad como tarjeta principal con hora grande, «Sigue» en petróleo (sin violeta), «Cronograma» oculto en mobile y versión operativa dentro de «Planificado vs. real».
+- Verificación: Vitest 1134/1134, lint y typecheck; E2E autenticada 65/1 omitida/0 fallos y `/crono` 8/8 contra el stack descartable `crono-audit-01a18602`. `tests/latency` actualizado, no ejecutado.
+
 ## Release en producción — 29/10/2026 23:30 (Argentina)
 
 - Sin uso real todavía (arranca la semana del 02/11), así que se publicó sin ventana. Respaldo previo tomado y verificado (ver gates A/B).

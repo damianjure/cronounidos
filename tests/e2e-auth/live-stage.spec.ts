@@ -83,6 +83,9 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
       exact: true,
     })
     .click();
+  await page
+    .getByRole("button", { name: "Confirmar inicio", exact: true })
+    .click();
   const focus = page.getByRole("region", { name: "Actividad en curso" });
   await expect(
     focus.getByRole("heading", { name: "Apertura escenario", exact: true }),
