@@ -121,7 +121,7 @@ export default async function Schedule({
               <option value="cancelled">Cancelada</option>
             </select>
           </label>
-          <button type="submit" className="button button-primary">
+          <button type="submit" className="button button-outline">
             Buscar
           </button>
           {(filters.q || filters.status !== "all") && (

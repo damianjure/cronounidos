@@ -622,11 +622,17 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 ? `+${durationLabel(focus.overtimeSeconds)}`
                 : durationLabel(focus.remainingSeconds)}
             </p>
+            {/* Each fact wraps as a unit so a label never strands from its value. */}
             <p className="live-timer-caption">
-              {overtime ? "de más" : "quedan"} · plan{" "}
-              {minutesLabel(active.durationSeconds)} · transcurrido{" "}
-              {durationLabel(active.elapsedSeconds)}
-              {focus.resumesAt ? ` · se retoma a las ${clock(focus.resumesAt)}` : ""}
+              <span>{overtime ? "de más" : "quedan"}</span> ·{" "}
+              <span>plan {minutesLabel(active.durationSeconds)}</span> ·{" "}
+              <span>transcurrido {durationLabel(active.elapsedSeconds)}</span>
+              {focus.resumesAt && (
+                <>
+                  {" "}
+                  · <span>se retoma a las {clock(focus.resumesAt)}</span>
+                </>
+              )}
             </p>
             {active.parts.length > 0 && (
               <p className="live-part" aria-label="Parte en curso">

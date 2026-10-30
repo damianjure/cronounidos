@@ -42,6 +42,16 @@ describe("editor heading summary", () => {
       "18/10/2026 · 10:00–11:05 · 65 min",
     );
   });
+  it("shows only the start when there are no activities yet", () => {
+    expect(
+      editorHeadingSummary({
+        ...base,
+        endLabel: "—",
+        endDate: "",
+        totalMinutes: 0,
+      }).schedule,
+    ).toBe("18/10/2026 · 10:00 · sin actividades");
+  });
   it("marks an end on another day without hiding the planned time", () => {
     expect(
       editorHeadingSummary({

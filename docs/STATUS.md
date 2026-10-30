@@ -2,6 +2,19 @@
 
 - **Traspaso del último sprint:** [documento para Claude](ULTIMO-SPRINT.md), corte29/10: inventario local, cambios aún sin commit, migraciones/contratos, pruebas, pendientes y preparación de Production. No hubo despliegue en este cierre.
 
+## Pulido de UI con tokens — 30/10/2026 · PR [#39](https://github.com/damianjure/cronounidos/pull/39)
+
+- Pasada con las skills de Emil Kowalski y Make Interfaces Feel Better. Tokens nuevos en `tokens.css`: movimiento (`--ease-out`, `--duration-press`, `--scale-press`) y botón primario (`--primary-bg`, `--primary-text`, más saturado en oscuro).
+- Base: suavizado de fuente, `text-wrap: balance` en títulos y `pretty` en párrafos; botones con escala 0.96 al presionar (sin efecto con movimiento reducido); tabs sin `transition-all`.
+- Fila del editor: hora e ícono alineados a la primera línea del título cuando este ocupa dos. Capturas antes/después en `.impeccable/mocks/polish-2026-10-30/`.
+- Se conservan las marcas laterales de estado (ver DECISIONS). Revisados sin cambios: checkboxes (label de 44px), handle de arrastre, `/demo/cronograma`.
+- Revisión autenticada con cuenta ficticia sobre el stack local `crono-audit-01a18602` (build de producción; en `next dev` la CSP bloquea `eval` y la app no hidrata). Editor sin actividades: «15:20–— · 0 min» pasa a «15:20 · sin actividades» (test nuevo). Inicio: «Primeros pasos» con color, separador y flecha (antes parecían texto). Atajos del editor entran a 375px; modo en vivo previo e iniciado sin cambios.
+- Inicio: con el vivo en curso (`meeting_live_state.status = running`) la tarjeta dice «Reunión en curso · En curso» y, para quien edita, el título abre el modo en vivo; el resto sigue yendo a «Ver». Si la lectura falla, queda la etiqueta planificada.
+- Observado sin corregir: «En vivo» en la barra depende de `feat/role-nav` (no mergeada).
+- Tercera crítica Impeccable (heurísticas de Nielsen, mismo método): **27/40** (antes 25), sin P0 (`.impeccable/critique/2026-10-30T19-00-00Z__src.md`). Corregidos: «Buscar» de Crono con borde (un solo primario); en «Ver», «En vivo» pasa a primario mientras el vivo corre; «Ver matriz de cobertura» como link con flecha; mes «Anterior · Este mes · Siguiente» en una línea (aria-label completo); Más con íconos propios para Repertorio/Administración y grupo «Tu cuenta»; datos del cronómetro del vivo sin cortes internos. Capturas antes/después en la misma carpeta. «Calendario» repetido en Más queda para `feat/role-nav`.
+- Pasada make-interfaces-feel-better: trazo de íconos por token (`--icon-stroke` 1.5 junto a texto regular, `--icon-stroke-strong` 2 en botones y etiquetas semibold), escala al presionar en filas de Más y botones de ícono (no en el handle ni con movimiento reducido), hover de atajos del editor solo con mouse. Wires antes/después en `mifb-wires.html`/`.jpg`. No verificado visualmente en la app tras el cambio.
+- Verificación: lint, typecheck, Vitest 1158/1158; E2E pública 94/18 omitidas/0 fallos (build limpio sin Supabase) y autenticada 65/1 omitida/0 fallos contra `crono-audit-01a18602`. El test de «Mi espacio» en Más se actualizó al grupo «Tu cuenta».
+
 ## Modo en vivo: jerarquía mobile — 30/10/2026 · PR [#33](https://github.com/damianjure/cronounidos/pull/33)
 
 - Origen: crítica Impeccable 22/40 (`.impeccable/critique/`), P0 del vivo. Sin deploy hasta el merge.

@@ -19,6 +19,8 @@ body {
   font-family: var(--font-sans), "Avenir Next", "Segoe UI", sans-serif;
   font-size: 16px;
   line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 a {
   text-decoration: none;
@@ -51,6 +53,14 @@ h2,
 h3,
 p {
   margin: 0;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
 }
 h1 {
   font-size: clamp(1.8rem, 4vw, 2.65rem);
@@ -98,10 +108,45 @@ p {
   border: 1px solid transparent;
   font-weight: 600;
   white-space: nowrap;
+  transition: scale var(--duration-press) var(--ease-out);
+}
+.button:active:not(:disabled) {
+  scale: var(--scale-press);
+}
+/* Other pressables get the same feedback: icon buttons and Más rows. */
+.icon-button,
+.more-links a {
+  transition: scale var(--duration-press) var(--ease-out);
+}
+.icon-button:active:not(:disabled):not(.drag-handle),
+.more-links a:active {
+  scale: var(--scale-press);
+}
+@media (prefers-reduced-motion: reduce) {
+  .button:active:not(:disabled),
+  .icon-button:active:not(:disabled),
+  .more-links a:active {
+    scale: none;
+  }
+}
+/* Icon stroke follows the weight of its label: 1.5 beside regular text,
+   2 beside semibold labels and inside buttons. */
+.lucide {
+  stroke-width: var(--icon-stroke);
+}
+.button .lucide,
+.icon-button .lucide,
+.editor-shortcuts .lucide,
+.brand-mark .lucide,
+.forward-link .lucide,
+.setup-steps .lucide,
+.block-name-line .lucide,
+.home-next .lucide {
+  stroke-width: var(--icon-stroke-strong);
 }
 .button-primary {
-  background: var(--accent);
-  color: var(--panel);
+  background: var(--primary-bg);
+  color: var(--primary-text);
 }
 .button-outline {
   border-color: var(--line);
@@ -1083,6 +1128,10 @@ h1 {
 }
 .block-name-line svg {
   color: var(--accent);
+}
+.block-icon {
+  width: var(--icon-size-block);
+  height: var(--icon-size-block);
 }
 .editor-block[data-dragging] {
   position: relative;
@@ -2454,18 +2503,25 @@ h3 {
 }
 .setup-steps {
   display: grid;
-  gap: var(--space-2);
   margin: var(--space-3) 0 0;
-  padding-left: var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+.setup-steps li + li {
+  border-top: 1px solid var(--line);
 }
 .setup-steps li[data-done="true"] {
   color: var(--muted);
   text-decoration: line-through;
 }
 .setup-steps a {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
   min-height: 44px;
+  color: var(--accent);
+  font-weight: 600;
 }
 
 /* Responsible field: directory suggestions, guest and create options. */
@@ -2558,6 +2614,7 @@ h3 {
 .shell .editor-timeline .editor-block .planned-time {
   grid-area: time;
   white-space: nowrap;
+  align-self: baseline;
 }
 .shell .editor-timeline .editor-block .block-select {
   grid-area: title;
@@ -2565,6 +2622,14 @@ h3 {
   padding: 0;
   overflow-wrap: normal;
   hyphens: auto;
+  align-self: baseline;
+}
+/* Long titles wrap; time and icon stay on the first line, not centered. */
+.shell .editor-timeline .block-name-line {
+  align-items: flex-start;
+}
+.shell .editor-timeline .block-name-line svg {
+  margin-block-start: calc((1lh - var(--icon-size-block)) / 2);
 }
 .block-meta {
   grid-area: meta;
@@ -2673,8 +2738,10 @@ h3 {
   text-align: center;
   text-decoration: none;
 }
-.editor-shortcuts a:hover {
-  background: var(--wash);
+@media (hover: hover) and (pointer: fine) {
+  .editor-shortcuts a:hover {
+    background: var(--wash);
+  }
 }
 @media (min-width: 1024px) {
   .shell:not([data-preview="mobile"]) .editor-shortcuts {
@@ -2698,3 +2765,21 @@ h3 {
 .ds-tokens .muted { font-size: var(--text-xs); overflow-wrap: anywhere; }
 .ds-swatch { width: 40px; height: 32px; border: 1px solid var(--line); border-radius: 8px; }
 .ds-length { display: block; max-width: 40px; height: 8px; border-radius: 999px; background: var(--accent); }
+
+/* Inline navigation that leads to another screen: accent, arrow, touch size. */
+.forward-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.live-timer-caption span {
+  white-space: nowrap;
+}
+.more-group-title {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}

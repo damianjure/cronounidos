@@ -152,7 +152,7 @@ test("seguimiento UX: Mi espacio usa ruta protegida y primer paso respeta la ses
   await expect(page.getByLabel("Contraseña", { exact: true })).toHaveCount(0);
   await page.goto("/mas");
   await page
-    .getByRole("navigation", { name: "Más opciones", exact: true })
+    .getByRole("navigation", { name: "Tu cuenta", exact: true })
     .getByRole("link", { name: "Mi espacio", exact: true })
     .click();
   await expect(page).toHaveURL(/\/inicio$/);

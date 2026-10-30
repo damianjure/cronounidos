@@ -6,7 +6,7 @@ La sección 0 del archivo adjunto se ejecuta con autorización adicional para in
 
 ## Fuente de verdad del diseño (vigente desde 30/10/2026)
 
-El sistema de diseño de la app vive en **un solo archivo: `src/app/tokens.css`**. Colores, sombras, fondos de diálogo, escala tipográfica, espaciado y radios se definen ahí, en claro (`:root`) y oscuro (`.dark`), agrupados y comentados.
+El sistema de diseño de la app vive en **un solo archivo: `src/app/tokens.css`**. Colores, sombras, fondos de diálogo, escala tipográfica, espaciado, radios, botón primario (`--primary-bg`, `--primary-text`), grosor y tamaño de íconos (`--icon-stroke`, `--icon-stroke-strong`, `--icon-size-block`) y movimiento (curva, duración y escala al presionar) se definen ahí, en claro (`:root`) y oscuro (`.dark`), agrupados y comentados.
 
 - **Componentes y pantallas solo referencian tokens** (`var(--accent)`, `var(--shadow-soft)`…). Nunca escriben un color literal.
 - **Para cambiar el diseño** (por ejemplo, una paleta nueva): se editan los valores en `tokens.css`; el resto de la app se actualiza solo. Si un componente necesita un color nuevo, se agrega primero como token con nombre por función, no por apariencia.

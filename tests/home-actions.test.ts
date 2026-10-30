@@ -36,6 +36,14 @@ beforeEach(() => {
               is: () => Promise.resolve({ error: null, count: 0 }),
             }),
           };
+        if (table === "meeting_live_state")
+          return {
+            select: () => ({
+              eq: () => ({
+                maybeSingle: () => Promise.resolve({ data: null, error: null }),
+              }),
+            }),
+          };
         const chain = {
           select: () => chain,
           eq: () => chain,

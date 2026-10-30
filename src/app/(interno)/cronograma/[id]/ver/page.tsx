@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { loadAgenda } from "@/lib/agenda/server";
+import { requireAccess } from "@/lib/auth";
 import { ScopedAgenda } from "@/components/agenda/scoped-agenda";
 import { ShareWhatsApp } from "@/components/agenda/share-whatsapp";
 import { PrintButton, PrintSheet } from "@/components/agenda/print-sheet";
@@ -13,6 +14,16 @@ export default async function Consultation({
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const agenda = await loadAgenda(id);
+  // While live runs, "En vivo" is the main action; a failed read keeps editing first.
+  const access = await requireAccess();
+  const live = access.client
+    ? await access.client
+        .from("meeting_live_state")
+        .select("status")
+        .eq("meeting_id", id)
+        .maybeSingle()
+    : null;
+  const running = live?.data?.status === "running";
   const state =
     agenda.status === "cancelled"
       ? "Cancelada"
@@ -32,8 +43,16 @@ export default async function Consultation({
           </p>
         </div>
         <div className="editor-toolbar consult-actions">
+          {running && (
+            <Link className="button button-primary" href={`/en-vivo/${id}`}>
+              En vivo
+            </Link>
+          )}
           {agenda.canEdit && (
-            <Link className="button button-primary" href={`/cronograma/${id}`}>
+            <Link
+              className={`button ${running ? "button-outline" : "button-primary"}`}
+              href={`/cronograma/${id}`}
+            >
               Editar cronograma
             </Link>
           )}
@@ -62,7 +81,7 @@ export default async function Consultation({
                 )}
             </div>
           </details>
-          {!agenda.draft && agenda.status !== "cancelled" && (
+          {!running && !agenda.draft && agenda.status !== "cancelled" && (
             <Link className="button button-outline" href={`/en-vivo/${id}`}>
               {agenda.status === "finished" ? "Ver ejecución" : "En vivo"}
             </Link>

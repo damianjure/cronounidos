@@ -372,3 +372,7 @@ Decisiones de construcción dentro de lo ya aprobado el 27/10 (no hay reglas de 
 - El lector abierto limpia lo mostrado al ocultarse/salir de la página y revalida al volver, al cambiar storage y cada segundo (las cookies no emiten eventos de storage). Si faltan marcadores, son ambiguos o cookies/storage están bloqueados, no muestra datos. Las copias anteriores necesitan una sincronización online nueva; no se las autoriza por migración implícita.
 - Se mantiene la lista mínima de campos, solo lectura y caducidad de siete días. Al montar, reconectar o volver a una pestaña online se consulta aprobación otra vez, aunque la copia sea reciente. **No se promete revocación remota instantánea sin conexión ni cifrado/borrado forense del almacenamiento.** Un dispositivo compartido debe cerrar sesión y confirmar limpieza.
 - Service worker `v6`: actualiza el lector estático; no cachea documentos autenticados ni agrega operación offline. Una pestaña con código viejo no queda certificada hasta actualizarse; aceptación PWA/multidispositivo pendiente. Sin migraciones ni cambios remotos.
+
+## Marcas laterales de estado — 30/10/2026
+
+- Se conservan las marcas laterales de color en cobertura (`[data-coverage]`) y avisos sin leer (`.notice-item.unread`). Señalan estado y siempre van acompañadas de texto; no son decorativas. Decisión del propietario tras la segunda crítica Impeccable.
