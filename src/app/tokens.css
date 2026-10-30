@@ -1,0 +1,133 @@
+/*
+ * Crono US design tokens: the single source of truth for the interface.
+ *
+ * Every color, shadow and scrim in the app is defined here and nowhere else
+ * (tests/design-tokens.test.ts enforces it). To restyle the app, change values
+ * here; components only reference tokens by name. Values that JavaScript needs
+ * (browser theme color, PWA manifest) live in src/lib/design-tokens.ts and are
+ * checked against this file.
+ *
+ * Light theme on :root; .dark overrides only what changes. Tokens not redefined
+ * under .dark keep the same value in both themes. ::backdrop is listed because
+ * dialog backdrops do not inherit custom properties in every browser.
+ */
+:root,
+::backdrop {
+  --bg: #f1f5f7;
+  --panel: #fff;
+  --text: #19384b;
+  --muted: #526b7a;
+  --line: #d9e3e9;
+  --control: #6f8794;
+  --accent: #165c7d;
+  --wash: #e8f2f6;
+  --sidebar: #163c53;
+  --danger: #a82b3a;
+  --radius: 12px;
+  /* Spacing (4px grid) and type scale; 13px is the floor for secondary text. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --text-xs: 13px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-xl: 1.75rem;
+  /* Coverage and status colors, paired with text labels (never color alone). */
+  --status-red: #b42318;
+  --status-yellow: #8a5300;
+  --status-green: #15803d;
+  --status-gray: #64748b;
+  /* Live mode: Ahora (blue), Sigue (lilac), overtime (red); always labelled. */
+  --live-now-bg: #e3efff;
+  --live-now-line: #6f9be0;
+  --live-now-tag: #1d4f9c;
+  --live-next-bg: #e8f2f5;
+  --live-next-line: #7aa7b8;
+  --live-next-tag: #165c7d;
+  --live-over-bg: #ffe3e0;
+  --live-over-line: #c4372b;
+  --live-over-tag: #a1271d;
+  --live-tag-text: #ffffff;
+
+  /* Browser toolbar color before the theme is known (mirrored in TS). */
+  --browser-chrome: #173c55;
+  /* Brand mark and public intro (same in both themes). */
+  --brand-mark-bg: #e2f1f5;
+  --brand-mark-fg: #165c7d;
+  --on-sidebar: #f2f8fb;
+  --on-sidebar-muted: #c1d6e1;
+  --intro-link-bg: #ecf5f9;
+  --intro-link-fg: #163c53;
+  --status-dot: #70c0ac;
+  /* Desktop sidebar navigation (same in both themes). */
+  --sidebar-text: #e5eff5;
+  --sidebar-link: #c9dce7;
+  --sidebar-active-bg: #2a526b;
+  --sidebar-active-fg: #fff;
+  --sidebar-footer: #b0cad8;
+  /* Coverage stripe (fixed hues, always paired with a label). */
+  --coverage-stripe-gray: #64748b;
+  --coverage-stripe-red: #b42318;
+  --coverage-stripe-yellow: #ad6500;
+  --coverage-stripe-green: #15803d;
+  /* Coverage badge and pre-start warning: light-dark pairs follow color-scheme. */
+  --coverage-red-bg: light-dark(#fce9e7, #422824);
+  --coverage-red-fg: light-dark(#92251d, #ffb4ab);
+  --coverage-yellow-bg: light-dark(#fff3d6, #3d331b);
+  --coverage-yellow-fg: light-dark(#755500, #f7d779);
+  --coverage-green-bg: light-dark(#e7f3eb, #203b2c);
+  --coverage-green-fg: light-dark(#205c36, #a9dfbb);
+  --warning-line: light-dark(#e2c46f, #6b5a2c);
+  /* Live sync indicator. */
+  --sync-online: light-dark(#2f7d4f, #7fd19c);
+  --sync-polling: light-dark(#9a6b00, #f7d779);
+  --sync-offline: light-dark(#b3261e, #ffb4ab);
+  /* Elevation and scrims. */
+  --shadow-faint: #0001;
+  --shadow-soft: #0002;
+  --shadow-medium: #0003;
+  --shadow-strong: #0004;
+  --scrim-picker: #071923aa;
+  --scrim-sheet: rgb(0 0 0 / 55%);
+  --scrim-confirm: #0009;
+  /* Paper: print and the shareable program always read as paper. */
+  --paper: #fff;
+  --paper-ink: #000;
+  --paper-rule: #999;
+  --doc-ink: #1f1f1f;
+  --doc-muted: #616161;
+  --doc-rule: #d1d1d1;
+  --doc-blue: #1b4f89;
+  --doc-shadow: rgb(0 0 0 / 0.15);
+  color-scheme: light;
+}
+.dark {
+  --bg: #101e29;
+  --panel: #192c39;
+  --text: #eef5f8;
+  --muted: #a4bac8;
+  --line: #365060;
+  --control: #7598ac;
+  --accent: #87d3ef;
+  --wash: #213c4d;
+  --sidebar: #0e283a;
+  --danger: #ffa2b0;
+  --status-red: #ff8a80;
+  --status-yellow: #f5b84a;
+  --status-green: #5fd38a;
+  --status-gray: #a4b3c2;
+  --live-now-bg: #16324d;
+  --live-now-line: #6f9be0;
+  --live-now-tag: #9cc4ff;
+  --live-next-bg: #183441;
+  --live-next-line: #5f97ab;
+  --live-next-tag: #87d3ef;
+  --live-over-bg: #4a1d1d;
+  --live-over-line: #ff8a80;
+  --live-over-tag: #ffb3ab;
+  --live-tag-text: #0b1620;
+  color-scheme: dark;
+}

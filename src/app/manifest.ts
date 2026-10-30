@@ -1,3 +1,4 @@
+import { designTokens } from "@/lib/design-tokens";
 import { appPath } from "@/lib/app-path";
 import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
@@ -9,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: appPath("/"),
     scope: appPath("/"),
     display: "standalone",
-    background_color: "#f1f5f7",
-    theme_color: "#173c55",
+    background_color: designTokens.background.light,
+    theme_color: designTokens.browserChrome,
     lang: "es-AR",
     icons: [
       {

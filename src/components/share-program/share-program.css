@@ -142,16 +142,12 @@
 
 /* The document itself always reads as paper, in both themes. */
 .program-doc {
-  --doc-ink: #1f1f1f;
-  --doc-muted: #616161;
-  --doc-rule: #d1d1d1;
-  --doc-blue: #1b4f89;
   max-width: 640px;
   margin: 0 auto;
   padding: 32px;
-  background: #fff;
+  background: var(--paper);
   color: var(--doc-ink);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+  box-shadow: 0 1px 3px var(--doc-shadow);
   font-size: 14px;
 }
 .program-doc header {
