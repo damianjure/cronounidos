@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drag wires</title>
+<style>
+  :root { --ink:#2b2b2b; --mid:#8a8a8a; --line:#cfcfcf; --fill:#f2f2f2; --wash:#e6eef2; --accent:#555; --paper:#fff; --note:#c2410c; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px; background:#e9e9e9; font:14px/1.4 -apple-system, "Segoe UI", sans-serif; color:var(--ink); -webkit-font-smoothing:antialiased; }
+  h1 { font-size:18px; margin:0 0 4px; }
+  .sub { color:var(--mid); margin:0 0 24px; }
+  h2 { font-size:15px; margin:0 0 12px; }
+  .pair { display:flex; gap:24px; flex-wrap:wrap; }
+  .col { width:320px; }
+  .tag { font-size:11px; font-weight:700; letter-spacing:.08em; color:var(--mid); margin-bottom:6px; }
+  .phone { background:var(--paper); border:1px solid var(--line); border-radius:22px; padding:14px; }
+  .frame { margin-bottom:12px; }
+  .t { font-size:11px; font-weight:700; color:var(--mid); margin-bottom:4px; font-variant-numeric:tabular-nums; }
+  .card { display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:10px; padding:10px; background:var(--paper); }
+  .card.lift { box-shadow:0 8px 20px rgba(0,0,0,.15); border-color:var(--accent); opacity:.9; transform:translateY(-6px); }
+  .handle { width:36px; height:36px; border:1px solid var(--line); border-radius:8px; display:grid; place-items:center; font-weight:700; color:var(--mid); flex:none; }
+  .handle.on { background:var(--wash); border-color:var(--accent); color:var(--ink); }
+  .finger { width:18px; height:18px; border-radius:50%; background:rgba(194,65,12,.35); border:2px solid var(--note); margin-left:-38px; margin-right:20px; flex:none; }
+  .lines { flex:1; display:grid; gap:4px; }
+  .l { height:9px; border-radius:4px; background:var(--fill); }
+  .l.s { width:55%; }
+  .call { font-size:12px; color:var(--note); margin:4px 0 0 2px; }
+  .bar { display:flex; height:10px; border-radius:5px; overflow:hidden; margin:6px 0 2px; }
+  .dead { background:repeating-linear-gradient(45deg,#e5e5e5 0 6px,#d4d4d4 6px 12px); }
+  .live { background:#9ca3af; }
+  .legend { font-size:11px; color:var(--mid); }
+</style>
+</head>
+<body>
+<h1>Arrastre del timeline: antes / después (apple-design)</h1>
+<p class="sub">Wireframes de media fidelidad · 375px · handle táctil de una actividad</p>
+<div class="pair">
+  <div class="col">
+    <div class="tag">ANTES</div>
+    <div class="phone">
+      <div class="frame"><div class="t">0 ms · apoya el dedo</div>
+        <div class="card"><div class="handle">⋮⋮</div><div class="finger"></div><div class="lines"><div class="l"></div><div class="l s"></div></div></div>
+        <div class="call">El handle no cambia: no hay señal de que el toque se registró.</div></div>
+      <div class="frame"><div class="t">0–180 ms · espera</div>
+        <div class="card"><div class="handle">⋮⋮</div><div class="finger"></div><div class="lines"><div class="l"></div><div class="l s"></div></div></div>
+        <div class="call">Si mueve el dedo antes de 180 ms, no pasa nada.</div></div>
+      <div class="frame"><div class="t">180 ms · recién arranca</div>
+        <div class="card lift"><div class="handle">⋮⋮</div><div class="finger"></div><div class="lines"><div class="l"></div><div class="l s"></div></div></div></div>
+      <div class="bar"><div class="dead" style="width:60%"></div><div class="live" style="width:40%"></div></div>
+      <div class="legend">rayado = espera sin respuesta · gris = arrastre</div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="tag">DESPUÉS</div>
+    <div class="phone">
+      <div class="frame"><div class="t">0 ms · apoya el dedo</div>
+        <div class="card"><div class="handle on">⋮⋮</div><div class="finger"></div><div class="lines"><div class="l"></div><div class="l s"></div></div></div>
+        <div class="call">El handle se marca al instante (fondo y borde).</div></div>
+      <div class="frame"><div class="t">~4 px de movimiento · arranca</div>
+        <div class="card lift"><div class="handle on">⋮⋮</div><div class="finger"></div><div class="lines"><div class="l"></div><div class="l s"></div></div></div>
+        <div class="call">Sin espera: el handle tiene touch-action: none, nunca scrollea, no hay nada que desambiguar.</div></div>
+      <div class="frame"><div class="t">durante el arrastre</div>
+        <div class="card lift"><div class="handle on">⋮⋮</div><div class="finger"></div><div class="lines"><div class="l"></div><div class="l s"></div></div></div>
+        <div class="call">Sin cambios: sigue al dedo 1:1, sombra de elevación, teclado y movimiento reducido igual que antes.</div></div>
+      <div class="bar"><div class="live" style="width:100%"></div></div>
+      <div class="legend">gris = arrastre desde el primer movimiento</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
