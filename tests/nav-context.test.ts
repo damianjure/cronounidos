@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toNavContext } from "@/lib/nav-context";
+import { loadNavContext, meetingFocus, toNavContext } from "@/lib/nav-context";
 
 const team = "6f1b8f0e-8f5e-4c63-9a3d-0a8f3f4f2a11";
 describe("toNavContext", () => {
@@ -29,5 +29,107 @@ describe("toNavContext", () => {
   it("returns null on unexpected rows so the menu falls back", () => {
     expect(toNavContext([{ team_id: "x" }], [], false)).toBeNull();
     expect(toNavContext(null, [], false)).toBeNull();
+  });
+});
+
+describe("meetingFocus", () => {
+  const at = new Date("2026-11-01T13:00:00Z"); // 10:00 in Buenos Aires
+  const tz = "America/Argentina/Buenos_Aires";
+  const row = (id: string, date: string, status: string, timezone = tz) => ({
+    id,
+    date,
+    status,
+    timezone,
+  });
+  it("gives Producción/Admin today's published meeting as live", () => {
+    expect(
+      meetingFocus([row("11111111-1111-4111-8111-111111111111", "2026-11-01", "published")], [], true, at),
+    ).toEqual({ live: { meetingId: "11111111-1111-4111-8111-111111111111" }, next: null });
+  });
+  it("uses the meeting's own timezone to decide what today is", () => {
+    // 01:00 UTC on 2/11 is still 1/11 in Buenos Aires.
+    const late = new Date("2026-11-02T01:00:00Z");
+    expect(
+      meetingFocus([row("11111111-1111-4111-8111-111111111111", "2026-11-01", "published")], [], true, late).live,
+    ).toEqual({ meetingId: "11111111-1111-4111-8111-111111111111" });
+  });
+  it("gives an assigned person today's meeting only when assigned to it", () => {
+    const rows = [row("11111111-1111-4111-8111-111111111111", "2026-11-01", "published")];
+    expect(meetingFocus(rows, ["11111111-1111-4111-8111-111111111111"], false, at).live).toEqual({ meetingId: "11111111-1111-4111-8111-111111111111" });
+    expect(meetingFocus(rows, ["22222222-2222-4222-8222-222222222222"], false, at).live).toBeNull();
+  });
+  it("never treats a draft as live, and offers the next meeting to producers", () => {
+    const rows = [
+      row("33333333-3333-4333-8333-333333333333", "2026-11-01", "draft"),
+      row("44444444-4444-4444-8444-444444444444", "2026-11-08", "published"),
+    ];
+    expect(meetingFocus(rows, [], true, at)).toEqual({
+      live: null,
+      next: { meetingId: "33333333-3333-4333-8333-333333333333", published: false },
+    });
+    expect(meetingFocus(rows, ["33333333-3333-4333-8333-333333333333"], false, at)).toEqual({
+      live: null,
+      next: null,
+    });
+  });
+  it("skips past meetings and cancelled ones for Próxima", () => {
+    const rows = [
+      row("55555555-5555-4555-8555-555555555555", "2026-10-25", "published"),
+      row("66666666-6666-4666-8666-666666666666", "2026-11-05", "cancelled"),
+      row("44444444-4444-4444-8444-444444444444", "2026-11-08", "published"),
+    ];
+    expect(meetingFocus(rows, [], true, at).next).toEqual({
+      meetingId: "44444444-4444-4444-8444-444444444444",
+      published: true,
+    });
+  });
+});
+
+describe("loadNavContext", () => {
+  const me = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const org = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  const other = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+  // An admin can read everyone's role rows under RLS; the menu must only use
+  // the caller's own.
+  const tables: Record<string, Record<string, unknown>[]> = {
+    profiles: [{ user_id: me, org_id: org }],
+    area_roles: [
+      { user_id: other, org_id: org, team_id: other, level: "responsible", teams: { name: "Sonido" } },
+    ],
+    special_roles: [{ user_id: other, org_id: org, role: "production" }],
+    meeting_list: [],
+  };
+  const fakeClient = () => {
+    const query = (rows: Record<string, unknown>[]) => {
+      let current = rows;
+      const q = {
+        select: () => q,
+        eq: (col: string, value: unknown) => {
+          current = current.filter((r) => r[col] === value);
+          return q;
+        },
+        gte: () => q,
+        in: () => q,
+        order: () => q,
+        limit: () => q,
+        maybeSingle: () =>
+          Promise.resolve({ data: current[0] ?? null, error: null }),
+        then: (resolve: (v: unknown) => unknown) =>
+          resolve({ data: current, error: null }),
+      };
+      return q;
+    };
+    return {
+      auth: {
+        getUser: () => Promise.resolve({ data: { user: { id: me } }, error: null }),
+      },
+      from: (table: string) => query(tables[table] ?? []),
+      rpc: (name: string) =>
+        Promise.resolve({ data: name === "has_permission" ? true : [], error: null }),
+    } as unknown as Parameters<typeof loadNavContext>[0];
+  };
+  it("ignores other people's roles and detects admin without an org id", async () => {
+    const ctx = await loadNavContext(fakeClient());
+    expect(ctx).toMatchObject({ admin: true, special: null, areas: [] });
   });
 });

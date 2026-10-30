@@ -23,7 +23,7 @@ beforeEach(() => {
   m.access.mockResolvedValue({
     state: "approved",
     orgId: "org",
-    user: { email: "qa@cronounidos.invalid" },
+    user: { id: "user", email: "qa@cronounidos.invalid" },
     client: {
       rpc: (name: string, args: unknown) =>
         name === "my_assignment_calendar"

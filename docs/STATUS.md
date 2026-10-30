@@ -26,6 +26,15 @@ Verificación local completa (sin GitHub Actions) sobre el commit exacto mergead
 - [#14](https://github.com/damianjure/cronounidos/pull/14) TypeScript 7: cerrado. `typescript-eslint` no soporta TS 7 (`eslint .` falla).
 - [#22](https://github.com/damianjure/cronounidos/pull/22) sistema visual azul: **abierto por decisión del propietario** hasta después del piloto físico. Rebase sobre `main` preparado y verificado localmente (suite completa y revisión visual); se sube a la rama al momento de mergear.
 
+## Navegación por rol — 30/10/2026 · rama `feat/role-nav`, solo local
+
+- «Cronograma» pasa a «Crono» en el menú. Producción: barra Inicio · Crono · Pedidos; Admin: Inicio · Crono · Personas. «Mi área» va primero en «Más» solo si además tienen un área. Más empieza con Calendario y Confirmaciones.
+- «En vivo» en la barra el día de una reunión publicada: Producción y Admin siempre; el resto solo si está asignado (`my_assignment_calendar`). Los otros días Producción/Admin tienen «Próxima» en «Más» (vivo si está publicada, editor si es borrador). «Hoy» se calcula con la zona horaria de cada reunión.
+- Corrección previa: el menú leía roles de toda la organización cuando el usuario era Admin (RLS permite leerlos); ahora filtra por la propia persona y detecta Admin también en el cliente.
+- Barra inferior de 3 a 5 columnas en una línea; «Personas» abreviado en la barra.
+- Verificación: Vitest 1144/1144; E2E pública 94/18 omitidas; `/crono` 8/8; autenticada 63/1 omitida con 2 fallas del conteo de POST (acotado al origen de la app, 2/2 al repetir; suite completa no repetida). «En vivo»/«Próxima» sin verificación visual (no hay reunión de hoy en el stack).
+- Pendiente para la próxima compilación: «Reus» en la barra cuando no entra «Calendario».
+
 ## Release en producción — 29/10/2026 23:30 (Argentina)
 
 - Sin uso real todavía (arranca la semana del 02/11), así que se publicó sin ventana. Respaldo previo tomado y verificado (ver gates A/B).

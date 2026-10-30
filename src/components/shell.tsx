@@ -15,6 +15,8 @@ import {
   Settings,
   ShieldCheck,
   Users,
+  Radio,
+  CalendarClock,
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { MobileLayoutContext } from "./use-mobile-layout";
@@ -29,6 +31,8 @@ import { useNavContext } from "./use-nav-context";
 const icons: Record<NavKey, typeof Home> = {
   inicio: Home,
   miArea: ClipboardList,
+  enVivo: Radio,
+  proxima: CalendarClock,
   cronograma: LayoutList,
   calendario: CalendarDays,
   personas: Users,
@@ -147,6 +151,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
         {[
           ...navigation.primary.map((entry) => ({
             ...entry,
+            // The bottom bar has no room for two-line labels.
+            label: entry.key === "personas" ? "Personas" : entry.label,
             icon: icons[entry.key],
           })),
           { href: "/mas", label: "Más", icon: MoreHorizontal },

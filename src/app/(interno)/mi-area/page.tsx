@@ -38,7 +38,7 @@ export default async function MyArea({
   const a = await requireAccess();
   if (a.state !== "approved") return null;
   const params = await searchParams;
-  const ctx = await loadNavContext(a.client, a.orgId);
+  const ctx = await loadNavContext(a.client, a.orgId, a.user.id);
   const privileged = !!ctx && (ctx.admin || ctx.special === "production");
   const mine = ctx?.areas ?? [];
   const teams = privileged
