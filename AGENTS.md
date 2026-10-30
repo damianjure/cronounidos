@@ -4,6 +4,7 @@ Leé este archivo y toda la carpeta `docs/` ANTES de empezar; el estado vigente 
 
 ## Arquitectura y UX
 - Next.js App Router + TypeScript strict + Tailwind + shadcn/ui + dnd-kit + Supabase + Vercel; sin FastAPI para MVP.
+- Diseño: `src/app/tokens.css` es la única fuente de colores y tokens (ver `design-system/MASTER.md`); nunca escribir colores literales en componentes ni CSS. Cambios de paleta o estilo se hacen en ese archivo.
 - PWA desde el día uno, interfaz mobile-first; escritorio de mayor densidad; selector Desktop/Mobile SOLO desde navegador de escritorio; temas claro, oscuro y sistema.
 - Timeline editable con drag táctil por handle, alternativa accesible mediante botones/teclado, cálculo inmediato de horas y rollback cuando falle la persistencia.
 - Datos normalizados: personas, equipos, roles, asignaciones, canciones, anuncios y mensajes son entidades; custom fields no reemplazan columnas fundamentales.

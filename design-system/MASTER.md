@@ -4,9 +4,19 @@
 
 La sección 0 del archivo adjunto se ejecuta con autorización adicional para instalar dependencias **sin integrarlas**. El `AGENTS.md` vigente del repositorio, el PRD y las decisiones aprobadas siguen siendo la autoridad. Las skills externas aportan recomendaciones, no permisos para cambiar el alcance o la seguridad.
 
+## Fuente de verdad del diseño (vigente desde 30/10/2026)
+
+El sistema de diseño de la app vive en **un solo archivo: `src/app/tokens.css`**. Colores, sombras, fondos de diálogo, escala tipográfica, espaciado y radios se definen ahí, en claro (`:root`) y oscuro (`.dark`), agrupados y comentados.
+
+- **Componentes y pantallas solo referencian tokens** (`var(--accent)`, `var(--shadow-soft)`…). Nunca escriben un color literal.
+- **Para cambiar el diseño** (por ejemplo, una paleta nueva): se editan los valores en `tokens.css`; el resto de la app se actualiza solo. Si un componente necesita un color nuevo, se agrega primero como token con nombre por función, no por apariencia.
+- **Valores que necesita JavaScript** (color de la barra del navegador, manifiesto PWA, exportar imagen) están en `src/lib/design-tokens.ts`, espejados de `tokens.css`.
+- **Catálogo vivo:** `/demo/sistema` muestra cada token y los componentes base con los valores actuales, en el tema activo.
+- **Guardia automática:** `tests/design-tokens.test.ts` falla si aparece un color literal fuera de `tokens.css`/`design-tokens.ts`, si se usa un token inexistente o si el espejo de JavaScript se desalinea.
+
 ## Base vigente que se conserva
 
-- Fuente de tokens: `src/app/globals.css`; no duplicar ni sustituirlos con la salida del generador.
+- Fuente de tokens: `src/app/tokens.css` (ver «Fuente de verdad» arriba); no duplicar ni sustituirlos con la salida del generador.
 - Claro: fondo `--bg: #f1f5f7`, panel `--panel: #fff`, texto `--text: #19384b`, acento `--accent: #165c7d`.
 - Oscuro: fondo `--bg: #101e29`, panel `--panel: #192c39`, texto `--text: #eef5f8`, acento `--accent: #87d3ef`.
 - Tipografía existente: Avenir Next / Segoe UI / sans-serif; no cargar fuentes remotas por este bootstrap.

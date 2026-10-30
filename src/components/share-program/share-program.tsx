@@ -1,4 +1,5 @@
 "use client";
+import { designTokens } from "@/lib/design-tokens";
 import { useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { ChevronDown, Download, Printer, Share2 } from "lucide-react";
@@ -39,7 +40,7 @@ async function loadLogo(): Promise<PdfLogo | undefined> {
   canvas.height = image.naturalHeight;
   const context = canvas.getContext("2d");
   if (!context) return undefined;
-  context.fillStyle = "#fff";
+  context.fillStyle = designTokens.paper;
   context.fillRect(0, 0, canvas.width, canvas.height);
   context.drawImage(image, 0, 0);
   const blob = await new Promise<Blob | null>((done) =>

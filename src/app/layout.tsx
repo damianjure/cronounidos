@@ -1,3 +1,4 @@
+import { designTokens } from "@/lib/design-tokens";
 import { appPath } from "@/lib/app-path";
 import type { Metadata, Viewport } from "next";
 import { Nunito_Sans } from "next/font/google";
@@ -30,8 +31,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme:light)", color: "#173c55" },
-    { media: "(prefers-color-scheme:dark)", color: "#101e29" },
+    { media: "(prefers-color-scheme:light)", color: designTokens.browserChrome },
+    { media: "(prefers-color-scheme:dark)", color: designTokens.background.dark },
   ],
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
