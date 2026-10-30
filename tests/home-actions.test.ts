@@ -226,3 +226,45 @@ it("non-administrators never see the first-use steps", async () => {
     "Primeros pasos",
   );
 });
+it("opens with the next meeting, then what to do, before the long sections", async () => {
+  m.rpc.mockResolvedValue({ data: true, error: null });
+  m.upcoming.mockResolvedValue({
+    data: [
+      {
+        id: "66666666-6666-4666-8666-666666666666",
+        title: "Reunión dominical",
+        date: "2099-11-01",
+        status: "draft",
+      },
+      {
+        id: "77777777-7777-4777-8777-777777777777",
+        title: "Reunión siguiente",
+        date: "2099-11-08",
+        status: "published",
+      },
+    ],
+    error: null,
+  });
+  m.mine.mockResolvedValue({
+    data: [
+      row(
+        "22222222-2222-4222-8222-222222222222",
+        "Encuentro A",
+        "2099-11-01T13:30:00Z",
+      ),
+    ],
+    error: null,
+  });
+  const html = renderToStaticMarkup(await Dashboard());
+  const hero = html.indexOf("Próxima reunión");
+  const todo = html.indexOf("Para hacer");
+  expect(hero).toBeGreaterThan(-1);
+  expect(html.indexOf("Reunión dominical")).toBeGreaterThan(hero);
+  expect(todo).toBeGreaterThan(hero);
+  expect(html.indexOf("Tus asignaciones")).toBeGreaterThan(todo);
+  expect(html).toContain("1 asignación por responder");
+  // A planner opens the meeting in the editor; the hero links there.
+  expect(html).toContain(
+    'href="/cronograma/66666666-6666-4666-8666-666666666666"',
+  );
+});

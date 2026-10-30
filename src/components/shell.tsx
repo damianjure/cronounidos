@@ -58,6 +58,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
     "/registro",
     "/recuperar",
     "/actualizar-clave",
+    // After signing out the internal menu has nothing to offer.
+    "/salida",
   ].includes(path);
   if (authPage)
     return (

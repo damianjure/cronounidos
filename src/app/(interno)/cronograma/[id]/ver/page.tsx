@@ -31,28 +31,40 @@ export default async function Consultation({
             {agenda.date.split("-").reverse().join("/")} · {state}
           </p>
         </div>
-        <div className="editor-toolbar">
-          <PrintButton />
-          {!agenda.draft && agenda.status === "published" && (
-            <ShareWhatsApp
-              meetingId={id}
-              title={agenda.title}
-              date={agenda.date}
-            />
-          )}
-          {agenda.canShare &&
-            !agenda.draft &&
-            agenda.status !== "cancelled" && (
-              <Link
-                className="button button-outline"
-                href={`/cronograma/${id}/compartir`}
-              >
-                Compartir programa
-              </Link>
-            )}
+        <div className="editor-toolbar consult-actions">
           {agenda.canEdit && (
             <Link className="button button-primary" href={`/cronograma/${id}`}>
               Editar cronograma
+            </Link>
+          )}
+          {/* Print, WhatsApp and the PDF builder live together so the
+              schedule, not four buttons, is what fills the phone screen. */}
+          <details className="consult-share">
+            <summary className="button button-outline">Compartir</summary>
+            <div className="consult-share-menu">
+              <PrintButton />
+              {!agenda.draft && agenda.status === "published" && (
+                <ShareWhatsApp
+                  meetingId={id}
+                  title={agenda.title}
+                  date={agenda.date}
+                />
+              )}
+              {agenda.canShare &&
+                !agenda.draft &&
+                agenda.status !== "cancelled" && (
+                  <Link
+                    className="button button-outline"
+                    href={`/cronograma/${id}/compartir`}
+                  >
+                    Compartir programa
+                  </Link>
+                )}
+            </div>
+          </details>
+          {!agenda.draft && agenda.status !== "cancelled" && (
+            <Link className="button button-outline" href={`/en-vivo/${id}`}>
+              {agenda.status === "finished" ? "Ver ejecución" : "En vivo"}
             </Link>
           )}
         </div>
@@ -71,13 +83,6 @@ export default async function Consultation({
       {agenda.hasDraft && (
         <p className="muted">
           Hay cambios sin publicar. Podés revisarlos desde Editar cronograma.
-        </p>
-      )}
-      {!agenda.draft && agenda.status !== "cancelled" && (
-        <p>
-          <Link href={`/en-vivo/${id}`}>
-            {agenda.status === "finished" ? "Ver ejecución" : "Modo en vivo"}
-          </Link>
         </p>
       )}
       <section className="panel">

@@ -104,6 +104,34 @@ export default async function Dashboard() {
         .filter((meeting) => meeting.date >= today)
         .slice(0, 3)
     : [];
+  const pendingAreas =
+    seesAreas && overview?.success
+      ? overview.data.filter((a) => a.state === "pending").length
+      : 0;
+  // What needs the person now; each line links to where it gets done.
+  const todo = [
+    assignments.length > 0 && {
+      tag: "Asignación",
+      label: `${assignments.length} ${
+        assignments.length === 1
+          ? "asignación por responder"
+          : "asignaciones por responder"
+      }`,
+      href: "#assignments-title",
+    },
+    pendingAreas > 0 && {
+      tag: "Áreas",
+      label: `${pendingAreas} ${
+        pendingAreas === 1 ? "área pendiente" : "áreas pendientes"
+      }`,
+      href: "#areas-title",
+    },
+    count > 0 && {
+      tag: "Feedback",
+      label: `Responder feedback · ${count} pendiente${count === 1 ? "" : "s"}`,
+      href: "/feedback",
+    },
+  ].filter(Boolean) as { tag: string; label: string; href: string }[];
   return (
     <>
       <div className="page-heading">
@@ -114,58 +142,45 @@ export default async function Dashboard() {
           </p>
         </div>
       </div>
-      {showWelcome(firstEntry) && firstEntry && (
-        <section className="panel" aria-labelledby="welcome-title">
-          <h2 id="welcome-title">Así quedó tu cuenta</h2>
-          {firstEntry.special && (
-            <p>
-              Rol: <strong>{SPECIAL_LABEL[firstEntry.special]}</strong>
-            </p>
-          )}
-          {firstEntry.areas.length > 0 ? (
-            <ul className="welcome-areas">
-              {firstEntry.areas.map((a) => (
-                <li key={a.team} className="pill">
-                  {a.team} · {LEVEL_LABEL[a.level]}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="muted">Todavía no tenés un área asignada.</p>
-          )}
-          {firstEntry.next ? (
-            <>
-              <p>
-                Tu próxima asignación:{" "}
-                <Link href={`/cronograma/${firstEntry.next.meetingId}/ver`}>
-                  {firstEntry.next.title}
-                </Link>{" "}
-                · {firstEntry.next.date}
-                {firstEntry.next.detail ? ` · ${firstEntry.next.detail}` : ""}
-              </p>
-              <p>
-                <Link
-                  href={`/cronograma/${firstEntry.next.meetingId}/participantes`}
-                >
-                  Confirmar participación
-                </Link>
-              </p>
-            </>
-          ) : (
-            <p className="muted">Todavía no tenés asignaciones próximas.</p>
-          )}
-          <form action={acknowledgeWelcome}>
-            <SubmitButton>Entendido</SubmitButton>
-          </form>
+      {nextMeeting && (
+        <section className="home-next" aria-labelledby="next-meeting-title">
+          <p className="home-next-kicker">Próxima reunión</p>
+          <h2 id="next-meeting-title">
+            <Link
+              href={
+                canEdit
+                  ? `/cronograma/${nextMeeting.id}`
+                  : `/cronograma/${nextMeeting.id}/ver`
+              }
+            >
+              {nextMeeting.title}
+            </Link>
+          </h2>
+          <p>
+            <time dateTime={nextMeeting.date}>
+              {dateLabel(nextMeeting.date)}
+            </time>{" "}
+            · {nextMeeting.status === "draft" ? "Borrador" : "Publicado"}
+            {seesAreas && overview?.success && overview.data.length > 0
+              ? ` · ${overview.data.filter((a) => a.state === "ready").length} de ${
+                  overview.data.filter((a) => a.state !== "not_involved").length
+                } áreas listas`
+              : ""}
+          </p>
         </section>
       )}
-      {count > 0 && (
-        <p className="notice" role="status">
-          <Link href="/feedback">
-            Tenés {count} solicitud{count === 1 ? "" : "es"} de feedback
-            pendiente{count === 1 ? "" : "s"}. Responder feedback
-          </Link>
-        </p>
+      {todo.length > 0 && (
+        <section className="panel" aria-labelledby="todo-title">
+          <h2 id="todo-title">Para hacer</h2>
+          <ul className="home-todo">
+            {todo.map((entry) => (
+              <li key={entry.href}>
+                <span className="pill">{entry.tag}</span>{" "}
+                <Link href={entry.href}>{entry.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       {setup.length > 0 && (
         <section className="panel" aria-labelledby="setup-title">
@@ -297,6 +312,51 @@ export default async function Dashboard() {
           </p>
         )}
       </section>
+      {showWelcome(firstEntry) && firstEntry && (
+        <section className="panel" aria-labelledby="welcome-title">
+          <h2 id="welcome-title">Así quedó tu cuenta</h2>
+          {firstEntry.special && (
+            <p>
+              Rol: <strong>{SPECIAL_LABEL[firstEntry.special]}</strong>
+            </p>
+          )}
+          {firstEntry.areas.length > 0 ? (
+            <ul className="welcome-areas">
+              {firstEntry.areas.map((a) => (
+                <li key={a.team} className="pill">
+                  {a.team} · {LEVEL_LABEL[a.level]}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">Todavía no tenés un área asignada.</p>
+          )}
+          {firstEntry.next ? (
+            <>
+              <p>
+                Tu próxima asignación:{" "}
+                <Link href={`/cronograma/${firstEntry.next.meetingId}/ver`}>
+                  {firstEntry.next.title}
+                </Link>{" "}
+                · {firstEntry.next.date}
+                {firstEntry.next.detail ? ` · ${firstEntry.next.detail}` : ""}
+              </p>
+              <p>
+                <Link
+                  href={`/cronograma/${firstEntry.next.meetingId}/participantes`}
+                >
+                  Confirmar participación
+                </Link>
+              </p>
+            </>
+          ) : (
+            <p className="muted">Todavía no tenés asignaciones próximas.</p>
+          )}
+          <form action={acknowledgeWelcome}>
+            <SubmitButton>Entendido</SubmitButton>
+          </form>
+        </section>
+      )}
       <section className="panel" aria-labelledby="next-step-title">
         <h2 id="next-step-title">Tu próximo paso</h2>
         {permissionsFailed ? (
