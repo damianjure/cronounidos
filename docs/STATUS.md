@@ -8,7 +8,9 @@
 - Base: suavizado de fuente, `text-wrap: balance` en títulos y `pretty` en párrafos; botones con escala 0.96 al presionar (sin efecto con movimiento reducido); tabs sin `transition-all`.
 - Fila del editor: hora e ícono alineados a la primera línea del título cuando este ocupa dos. Capturas antes/después en `.impeccable/mocks/polish-2026-10-30/`.
 - Se conservan las marcas laterales de estado (ver DECISIONS). Revisados sin cambios: checkboxes (label de 44px), handle de arrastre, `/demo/cronograma`.
-- Verificación: lint, typecheck, Vitest; revisión visual de `/demo/editor` a 375px en claro y oscuro. No verificado: E2E y pantallas autenticadas (atajos del editor, «En vivo»/«Próxima»).
+- Revisión autenticada con cuenta ficticia sobre el stack local `crono-audit-01a18602` (build de producción; en `next dev` la CSP bloquea `eval` y la app no hidrata). Editor sin actividades: «15:20–— · 0 min» pasa a «15:20 · sin actividades» (test nuevo). Inicio: «Primeros pasos» con color, separador y flecha (antes parecían texto). Atajos del editor entran a 375px; modo en vivo previo e iniciado sin cambios.
+- Observado sin corregir: «Próxima reunión» en Inicio muestra la fecha aunque la reunión esté en curso; «En vivo» en la barra depende de `feat/role-nav` (no mergeada).
+- Verificación: lint, typecheck, Vitest 1154/1154. No verificado: E2E.
 
 ## Modo en vivo: jerarquía mobile — 30/10/2026 · PR [#33](https://github.com/damianjure/cronounidos/pull/33)
 

@@ -60,7 +60,10 @@ export function editorHeadingSummary({
   const otherDay =
     endDate && endDate !== date ? ` (${displayDate(endDate)})` : "";
   return {
-    schedule: `${displayDate(date)} · ${startLocalTime}–${endLabel}${otherDay} · ${minutes} min`,
+    schedule:
+      totalMinutes > 0
+        ? `${displayDate(date)} · ${startLocalTime}–${endLabel}${otherDay} · ${minutes} min`
+        : `${displayDate(date)} · ${startLocalTime} · sin actividades`,
     // The draft is always what is edited; the pill says whether a published
     // version exists alongside it, the note says what publishing affects.
     draftBadge: published

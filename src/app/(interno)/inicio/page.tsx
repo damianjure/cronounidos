@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { appPath } from "@/lib/app-path";
 import { dateLabel, timeLabel } from "@/lib/date-label";
 import { listFilters } from "@/lib/schedule-list";
@@ -193,7 +194,10 @@ export default async function Dashboard() {
           <ol className="setup-steps">
             {setup.map((step) => (
               <li key={step.label}>
-                <Link href={step.href}>{step.label}</Link>
+                <Link href={step.href}>
+                  {step.label}
+                  <ChevronRight size={18} aria-hidden="true" />
+                </Link>
               </li>
             ))}
           </ol>
