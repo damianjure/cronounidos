@@ -6,10 +6,16 @@ export type NavContext = {
   admin: boolean;
   special: SpecialRole | null;
   areas: { teamId: string; name: string; level: AreaLevel }[];
+  /** Today's published meeting this person may follow live, if any. */
+  live?: { meetingId: string } | null;
+  /** Next meeting for Producción/Admin on days without one. */
+  next?: { meetingId: string; published: boolean } | null;
 };
 export type NavKey =
   | "inicio"
   | "miArea"
+  | "enVivo"
+  | "proxima"
   | "cronograma"
   | "calendario"
   | "personas"
@@ -43,7 +49,7 @@ const item = (
 // What every signed-in person has, and what an unknown role falls back to.
 const legacy: NavItem[] = [
   item("inicio", "/inicio", "Inicio"),
-  item("cronograma", "/cronograma", "Cronograma"),
+  item("cronograma", "/cronograma", "Crono"),
   item("calendario", "/calendario", "Calendario"),
   item("personas", "/personas", "Personas y equipos"),
   item("confirmaciones", "/confirmaciones", "Confirmaciones"),
@@ -67,34 +73,63 @@ export function navigationFor(context: NavContext | null) {
     };
   const producer = context.admin || context.special === "production";
   const hasArea = context.areas.length > 0;
-  const bottom: NavItem[] = [
-    item("inicio", "/inicio", "Inicio"),
-    ...(hasArea ? [item("miArea", "/mi-area", "Mi área")] : []),
-    item("cronograma", "/cronograma", "Cronograma"),
-    item("calendario", "/calendario", "Calendario"),
-  ].slice(0, 3);
-  const rest: NavItem[] = [
-    ...(producer
-      ? [item("personas", "/personas", "Personas y equipos", !context.admin)]
-      : []),
-    item("confirmaciones", "/confirmaciones", "Confirmaciones"),
+  const crono = item("cronograma", "/cronograma", "Crono");
+  const calendario = item("calendario", "/calendario", "Calendario");
+  const confirmaciones = item("confirmaciones", "/confirmaciones", "Confirmaciones");
+  const pedidos = item("pedidos", "/pedidos", "Pedidos");
+  const personas = item(
+    "personas",
+    "/personas",
+    "Personas y equipos",
+    !context.admin,
+  );
+  const miArea = item("miArea", "/mi-area", "Mi área");
+  const live = context.live
+    ? item("enVivo", `/en-vivo/${context.live.meetingId}`, "En vivo")
+    : null;
+  // On days without a meeting, Producción/Admin reach the next one from «Más»:
+  // the live console only opens published meetings, a draft opens its editor.
+  const next =
+    producer && !live && context.next
+      ? item(
+          "proxima",
+          context.next.published
+            ? `/en-vivo/${context.next.meetingId}`
+            : `/cronograma/${context.next.meetingId}`,
+          "Próxima",
+        )
+      : null;
+  const present = <T,>(entries: (T | null | false)[]) =>
+    entries.filter(Boolean) as T[];
+  const bottom: NavItem[] = producer
+    ? present([
+        item("inicio", "/inicio", "Inicio"),
+        crono,
+        live,
+        context.admin ? personas : pedidos,
+      ])
+    : present([
+        item("inicio", "/inicio", "Inicio"),
+        hasArea && miArea,
+        crono,
+        live ?? calendario,
+      ]);
+  const rest: NavItem[] = present([
+    producer && hasArea && miArea,
+    calendario,
+    confirmaciones,
+    next,
+    producer && personas,
     item("canciones", "/canciones", "Biblioteca de canciones"),
     item("repertorio", "/repertorio", "Repertorio y material"),
-    item("pedidos", "/pedidos", "Pedidos"),
+    pedidos,
     item("disponibilidad", "/disponibilidad", "Mi disponibilidad"),
     item("feedback", "/feedback", "Mi feedback"),
-    ...(context.admin
-      ? [item("administracion", "/administracion", "Administración")]
-      : []),
+    context.admin &&
+      item("administracion", "/administracion", "Administración"),
     item("configuracion", "/configuracion", "Configuración"),
-  ];
-  const present = new Set(bottom.map((i) => i.key));
-  const more = [
-    ...[
-      item("cronograma", "/cronograma", "Cronograma"),
-      item("calendario", "/calendario", "Calendario"),
-    ].filter((i) => !present.has(i.key)),
-    ...rest,
-  ];
+  ]);
+  const shown = new Set(bottom.map((i) => i.key));
+  const more = rest.filter((i) => !shown.has(i.key));
   return { primary: bottom, more, all: [...bottom, ...more] };
 }

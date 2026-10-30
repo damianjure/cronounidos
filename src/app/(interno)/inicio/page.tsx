@@ -47,7 +47,7 @@ export default async function Dashboard() {
   const own = z.array(calendarAssignment).safeParse(mine.data);
   // Producción / Admin: how each area is preparing the next meeting, apart from
   // staffing coverage. Degrades on its own like every other card.
-  const roles = await loadNavContext(access.client, access.orgId);
+  const roles = await loadNavContext(access.client, access.orgId, access.user.id);
   const seesAreas = !!roles && (roles.admin || roles.special === "production");
   const nextMeeting = upcoming.data?.[0];
   const overview =

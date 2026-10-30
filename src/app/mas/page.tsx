@@ -18,10 +18,14 @@ import {
   ClipboardList,
   Inbox,
   LayoutList,
+  Radio,
+  CalendarClock,
 } from "lucide-react";
 const icons: Record<NavKey, typeof Settings> = {
   inicio: LogIn,
   miArea: ClipboardList,
+  enVivo: Radio,
+  proxima: CalendarClock,
   cronograma: LayoutList,
   calendario: CalendarDays,
   personas: Users,
@@ -40,7 +44,7 @@ export default async function More() {
   // Unknown roles fall back to today's menu (visitors, failed lookups).
   const context =
     access.state === "approved"
-      ? await loadNavContext(access.client, access.orgId)
+      ? await loadNavContext(access.client, access.orgId, access.user.id)
       : null;
   const more = navigationFor(context).more;
   return (
