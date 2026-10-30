@@ -2,6 +2,12 @@
 
 - **Traspaso del último sprint:** [documento para Claude](ULTIMO-SPRINT.md), corte29/10: inventario local, cambios aún sin commit, migraciones/contratos, pruebas, pendientes y preparación de Production. No hubo despliegue en este cierre.
 
+## Editor: fila en dos líneas y estado del borrador — 30/10/2026 (Argentina)
+
+- P1 de la crítica de UI: fila de actividad en dos líneas (hora + título / datos + duración), pill «Borrador · sin publicar / hay versión publicada» con nota, «Finalización prevista» en mobile, accesos del editor como botones de 44px y barra «Guardar borrador» / «Publicar cambios».
+- Sin número de versión publicada en los datos: el pill no muestra «v3». Sin cambios de DB ni de reglas de publicación.
+- Verificado: lint, typecheck, Vitest, e2e públicos del editor y revisión visual de `/demo/editor` a 375/1280 px en claro y oscuro. Accesos de `/cronograma/[id]` verificados con login en el preview de Vercel (375 px: 106×57; 1280 px: 44 px de alto; sin desborde). E2E autenticada no corrida.
+
 ## PRs abiertos resueltos — 29/10/2026 (Argentina)
 
 Verificación local completa (sin GitHub Actions) sobre el commit exacto mergeado: `npm ci`, lint, typecheck, `test:coverage` (88,8 % líneas), `npm audit --omit=dev` (0), build y `test:e2e` (94 pasan, 18 saltados). E2E autenticada no corrida: el stack de auditoría local ocupa 54321/54322.
