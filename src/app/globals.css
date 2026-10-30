@@ -2293,8 +2293,8 @@ h3 {
 }
 .home-todo { list-style: none; margin: 0; padding: 0; }
 .home-todo li {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 8px;
   min-height: 44px;
