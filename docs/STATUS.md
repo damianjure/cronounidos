@@ -2,6 +2,17 @@
 
 - **Traspaso del último sprint:** [documento para Claude](ULTIMO-SPRINT.md), corte29/10: inventario local, cambios aún sin commit, migraciones/contratos, pruebas, pendientes y preparación de Production. No hubo despliegue en este cierre.
 
+## PRs abiertos resueltos — 29/10/2026 (Argentina)
+
+Verificación local completa (sin GitHub Actions) sobre el commit exacto mergeado: `npm ci`, lint, typecheck, `test:coverage` (88,8 % líneas), `npm audit --omit=dev` (0), build y `test:e2e` (94 pasan, 18 saltados). E2E autenticada no corrida: el stack de auditoría local ocupa 54321/54322.
+
+- [#13](https://github.com/damianjure/cronounidos/pull/13) `next` y `eslint-config-next` 16.4.3: recreado sobre `main` (`dd3adb1`), mergeado como `d8a6979`. Vercel `dpl_ABpruSoVr5rdujxipXoumaFTuUb3` Ready.
+- [#19](https://github.com/damianjure/cronounidos/pull/19) referencias viejas a Serwist: rebaseado (`ab5124c`, solo docs), mergeado como `586d862`. Vercel `dpl_AFuLAeLu3Cu9E8DyTsv8PrVEkjqw` Ready, alias `unidos.digital`. Smoke anónimo: `/crono` 308, `/crono/`, `/crono/ingresar` y manifest 200.
+- [#16](https://github.com/damianjure/cronounidos/pull/16) `temporal-polyfill` 1.0.6: cerrado. `@schedule-x/calendar` 4.9.1 exige exactamente `0.3.2`.
+- [#15](https://github.com/damianjure/cronounidos/pull/15) ESLint 10: cerrado. `eslint-plugin-react` 7.37.5, `-import` y `-jsx-a11y` (vía `eslint-config-next`) limitan el peer a ESLint 9.
+- [#14](https://github.com/damianjure/cronounidos/pull/14) TypeScript 7: cerrado. `typescript-eslint` no soporta TS 7 (`eslint .` falla).
+- [#22](https://github.com/damianjure/cronounidos/pull/22) sistema visual azul: **abierto por decisión del propietario** hasta después del piloto físico. Rebase sobre `main` preparado y verificado localmente (suite completa y revisión visual); se sube a la rama al momento de mergear.
+
 ## Release en producción — 29/10/2026 23:30 (Argentina)
 
 - Sin uso real todavía (arranca la semana del 02/11), así que se publicó sin ventana. Respaldo previo tomado y verificado (ver gates A/B).
