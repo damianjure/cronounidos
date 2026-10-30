@@ -436,9 +436,9 @@ p {
   font-variant-numeric: tabular-nums;
   font-weight: 650;
 }
-.agenda-scope { display: flex; flex-wrap: wrap; gap: 8px 20px; border: 0; padding: 0; margin: 0 0 12px; min-width: 0; }
+.agenda-scope { display: flex; flex-wrap: wrap; gap: 8px 14px; border: 0; padding: 0; margin: 0 0 12px; min-width: 0; }
 .agenda-scope legend { padding: 0; margin-bottom: 6px; font-weight: 650; }
-.agenda-scope label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.agenda-scope label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; white-space: nowrap; }
 .agenda-tag { margin-left: 8px; font-weight: 700; }
 .pill {
   display: inline-block;
@@ -2309,6 +2309,8 @@ h3 {
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
+.area-state-choice { display: flex; flex-wrap: wrap; gap: 8px; }
+.area-state-choice > button:disabled { opacity: 1; }
 .home-todo { list-style: none; margin: 0; padding: 0; }
 .home-todo li {
   display: grid;
@@ -2716,7 +2718,7 @@ h3 {
 /* Editor shortcuts: three equal touch targets instead of run-on links. */
 .editor-shortcuts {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
   margin-bottom: 16px;
 }

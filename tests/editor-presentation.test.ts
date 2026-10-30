@@ -76,7 +76,7 @@ describe("editor heading summary", () => {
     ).toBe("Finalización prevista 00:30 (19/10/2026) · 870,5 min");
   });
   it.each([
-    [{ busy: false, dirty: false }, "Sin cambios pendientes"],
+    [{ busy: false, dirty: false }, "Todo guardado"],
     [{ busy: false, dirty: true }, "Cambios sin guardar"],
     [{ busy: true, dirty: true }, "Guardando…"],
   ])("reports edit state %o as %s", (state, label) => {

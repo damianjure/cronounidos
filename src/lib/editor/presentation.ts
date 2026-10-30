@@ -74,6 +74,6 @@ export function editorHeadingSummary({
       ? "Guardando…"
       : dirty
         ? "Cambios sin guardar"
-        : "Sin cambios pendientes",
+        : "Todo guardado",
   };
 }

@@ -89,7 +89,8 @@ export default async function Dashboard() {
         )
     : null;
   const steps = counts?.success ? onboardingSteps(counts.data) : [];
-  const setup = steps.some((step) => !step.done) ? steps : [];
+  // Finished steps collapse into a count; only what is left is listed.
+  const setup = steps.filter((step) => !step.done);
   const zone = "America/Argentina/Buenos_Aires";
   const assignments = own.success
     ? [...new Map(own.data.map((row) => [row.meeting_id, row])).values()]
@@ -186,19 +187,13 @@ export default async function Dashboard() {
         <section className="panel" aria-labelledby="setup-title">
           <h2 id="setup-title">Primeros pasos</h2>
           <p className="muted">
-            Lo mínimo para que tu equipo empiece a usar Crono US.
+            Lo mínimo para que tu equipo empiece a usar Crono US ·{" "}
+            {steps.length - setup.length} de {steps.length} listos
           </p>
           <ol className="setup-steps">
             {setup.map((step) => (
-              <li key={step.label} data-done={step.done}>
-                {step.done ? (
-                  <span>
-                    <span className="visually-hidden">Hecho: </span>
-                    {step.label}
-                  </span>
-                ) : (
-                  <Link href={step.href}>{step.label}</Link>
-                )}
+              <li key={step.label}>
+                <Link href={step.href}>{step.label}</Link>
               </li>
             ))}
           </ol>

@@ -17,6 +17,8 @@ import {
   Users,
   Radio,
   CalendarClock,
+  CheckCheck,
+  ListMusic,
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { MobileLayoutContext } from "./use-mobile-layout";
@@ -36,9 +38,9 @@ const icons: Record<NavKey, typeof Home> = {
   cronograma: LayoutList,
   calendario: CalendarDays,
   personas: Users,
-  confirmaciones: ShieldCheck,
+  confirmaciones: CheckCheck,
   canciones: Music2,
-  repertorio: Music2,
+  repertorio: ListMusic,
   pedidos: Inbox,
   disponibilidad: CalendarX,
   feedback: MessageSquare,

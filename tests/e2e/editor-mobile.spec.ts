@@ -85,7 +85,7 @@ test("mobile: barra de acciones conserva publicación confirmada y rollback", as
     .getByRole("button", { name: "Guardar borrador", exact: true })
     .click();
   await expect(page.locator(".editor-mobile-heading")).toContainText(
-    "Sin cambios pendientes",
+    "Todo guardado",
   );
   await bar
     .getByRole("button", { name: "Simular publicación", exact: true })
@@ -98,7 +98,7 @@ test("mobile: barra de acciones conserva publicación confirmada y rollback", as
     .click();
   await expect(confirmation).toHaveCount(0);
   await expect(page.locator(".editor-mobile-heading")).toContainText(
-    "Sin cambios pendientes",
+    "Todo guardado",
   );
 });
 test("desktop conserva barra superior y resumen", async ({ page }, info) => {

@@ -65,7 +65,7 @@ export default async function Confirmations({ searchParams }: {
     {query.ok && <p role="status" className="notice">Respuestas guardadas. Los cambios anteriores permanecen en el historial.</p>}
     <nav className="auth-links" aria-label="Reuniones para confirmar">{meetings.map(meeting =>
       <Link key={meeting.id} href={`/confirmaciones?meeting=${meeting.id}`} aria-current={meeting.id === selected ? "page" : undefined}>{dateLabel(meeting.date)} · {meeting.title}</Link>)}</nav>
-    {!snapshot && <section className="panel empty"><h2>No hay asignaciones para responder</h2><p className="muted">Solo se muestran asignaciones vigentes y autorizadas. Las de un borrador inicial requieren permiso de planificación; después de publicar, integrantes pueden responder sus propias asignaciones.</p></section>}
+    {!snapshot && <section className="panel empty"><h2>Nada para responder por ahora</h2><p className="muted">Cuando te asignen en una reunión publicada, vas a poder confirmar acá.</p></section>}
     {snapshot && <>
       <h2>{snapshot.title} · {dateLabel(snapshot.date)}</h2>
       <p><Link href={`/cronograma/${snapshot.meetingId}/participantes`}>Participantes y grupos de esta reunión</Link></p>
