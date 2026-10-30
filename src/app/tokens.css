@@ -20,6 +20,9 @@
   --line: #d9e3e9;
   --control: #6f8794;
   --accent: #165c7d;
+  /* Primary button fill; dark theme uses a deeper, more saturated tone than --accent. */
+  --primary-bg: var(--accent);
+  --primary-text: var(--panel);
   --wash: #e8f2f6;
   --sidebar: #163c53;
   --danger: #a82b3a;
@@ -35,6 +38,10 @@
   --text-sm: 14px;
   --text-md: 16px;
   --text-xl: 1.75rem;
+  /* Motion: only for occasional feedback; frequent actions stay instant. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --duration-press: 140ms;
+  --scale-press: 0.96;
   /* Coverage and status colors, paired with text labels (never color alone). */
   --status-red: #b42318;
   --status-yellow: #8a5300;
@@ -112,6 +119,8 @@
   --line: #365060;
   --control: #7598ac;
   --accent: #87d3ef;
+  --primary-bg: #3fb4e0;
+  --primary-text: #0b1620;
   --wash: #213c4d;
   --sidebar: #0e283a;
   --danger: #ffa2b0;

@@ -19,6 +19,8 @@ body {
   font-family: var(--font-sans), "Avenir Next", "Segoe UI", sans-serif;
   font-size: 16px;
   line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 a {
   text-decoration: none;
@@ -51,6 +53,14 @@ h2,
 h3,
 p {
   margin: 0;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
 }
 h1 {
   font-size: clamp(1.8rem, 4vw, 2.65rem);
@@ -98,10 +108,19 @@ p {
   border: 1px solid transparent;
   font-weight: 600;
   white-space: nowrap;
+  transition: scale var(--duration-press) var(--ease-out);
+}
+.button:active:not(:disabled) {
+  scale: var(--scale-press);
+}
+@media (prefers-reduced-motion: reduce) {
+  .button:active:not(:disabled) {
+    scale: none;
+  }
 }
 .button-primary {
-  background: var(--accent);
-  color: var(--panel);
+  background: var(--primary-bg);
+  color: var(--primary-text);
 }
 .button-outline {
   border-color: var(--line);
