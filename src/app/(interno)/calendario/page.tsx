@@ -1,5 +1,6 @@
 import { dateLabel } from "@/lib/date-label";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { z } from "zod";
 import {
   CalendarLegend,
@@ -133,23 +134,34 @@ export default async function Calendar({
         </div>
       </div>
       <p>
-        <Link href={`/cobertura?month=${month}`}>Ver matriz de cobertura</Link>
+        <Link className="forward-link" href={`/cobertura?month=${month}`}>
+          Ver matriz de cobertura
+          <ChevronRight size={18} aria-hidden="true" />
+        </Link>
       </p>
       <section className="panel calendar-panel" aria-label="Calendario mensual">
         <div className="section-title">
           <h2>{monthTitle}</h2>
           <nav className="editor-toolbar" aria-label="Cambiar mes">
             <Button asChild variant="outline">
-              <Link href={`/calendario?month=${range.previous}`}>
-                Mes anterior
+              <Link
+                href={`/calendario?month=${range.previous}`}
+                aria-label="Mes anterior"
+              >
+                Anterior
               </Link>
             </Button>
             <Button asChild variant="outline">
-              <Link href="/calendario">Mes actual</Link>
+              <Link href="/calendario" aria-label="Mes actual">
+                Este mes
+              </Link>
             </Button>
             <Button asChild variant="outline">
-              <Link href={`/calendario?month=${range.next}`}>
-                Mes siguiente
+              <Link
+                href={`/calendario?month=${range.next}`}
+                aria-label="Mes siguiente"
+              >
+                Siguiente
               </Link>
             </Button>
           </nav>

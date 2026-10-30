@@ -2733,3 +2733,21 @@ h3 {
 .ds-tokens .muted { font-size: var(--text-xs); overflow-wrap: anywhere; }
 .ds-swatch { width: 40px; height: 32px; border: 1px solid var(--line); border-radius: 8px; }
 .ds-length { display: block; max-width: 40px; height: 8px; border-radius: 999px; background: var(--accent); }
+
+/* Inline navigation that leads to another screen: accent, arrow, touch size. */
+.forward-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.live-timer-caption span {
+  white-space: nowrap;
+}
+.more-group-title {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}

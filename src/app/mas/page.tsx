@@ -20,6 +20,8 @@ import {
   LayoutList,
   Radio,
   CalendarClock,
+  ListMusic,
+  KeyRound,
 } from "lucide-react";
 const icons: Record<NavKey, typeof Settings> = {
   inicio: LogIn,
@@ -31,11 +33,11 @@ const icons: Record<NavKey, typeof Settings> = {
   personas: Users,
   confirmaciones: ShieldCheck,
   canciones: Music2,
-  repertorio: Music2,
+  repertorio: ListMusic,
   pedidos: Inbox,
   disponibilidad: CalendarX,
   feedback: MessageSquare,
-  administracion: ShieldCheck,
+  administracion: KeyRound,
   configuracion: Settings,
 };
 export default async function More() {
@@ -63,6 +65,9 @@ export default async function More() {
             </Link>
           );
         })}
+      </nav>
+      <h2 className="more-group-title">Tu cuenta</h2>
+      <nav className="more-links" aria-label="Tu cuenta">
         <Link href="/avisos">
           <Bell />
           Avisos
