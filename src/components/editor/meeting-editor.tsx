@@ -18,7 +18,7 @@ import {
   SortableContext,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { Plus, Trash2, Copy, MoreHorizontal } from "lucide-react";
+import { Plus, Trash2, Copy, MoreHorizontal, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useReasonPrompt } from "@/components/ui/reason-dialog";
@@ -611,11 +611,16 @@ export function MeetingEditor({
             <h1>{snapshot.metadata.title}</h1>
             <p>{headingSummary.schedule}</p>
             <div className="editor-mobile-state">
+              <span className="editor-draft-badge">
+                {headingSummary.draftBadge}
+              </span>
               <span className="editor-status-chip">
                 {headingSummary.status}
               </span>
-              <span className="muted">{headingSummary.publication}</span>
             </div>
+            <p className="editor-publication-note">
+              {headingSummary.publication}
+            </p>
           </div>
           {/* Fixed above the bottom navigation; first in DOM so focus order
               follows the visual priority of the primary actions. */}
@@ -632,17 +637,15 @@ export function MeetingEditor({
             <Button
               disabled={busy}
               variant="outline"
-              aria-label="Guardar borrador"
               onClick={() => void persist(snapshot)}
             >
-              Guardar
+              Guardar borrador
             </Button>
             <Button
               disabled={busy || !snapshot.blocks.length}
-              aria-label={demo ? "Simular publicación" : "Publicar cambios"}
               onClick={() => void requestPublish()}
             >
-              {demo ? "Simular" : "Publicar"}
+              {demo ? "Simular publicación" : "Publicar cambios"}
             </Button>
           </section>
         </>
@@ -651,10 +654,12 @@ export function MeetingEditor({
           <div className="page-heading editor-heading">
             <div>
               <h1>{snapshot.metadata.title}</h1>
-              <p className="muted">
-                {headingSummary.publication}{" "}
-                {dirty ? "Hay cambios sin guardar." : ""}
-              </p>
+              <div className="editor-mobile-state">
+                <span className="editor-draft-badge">
+                  {headingSummary.draftBadge}
+                </span>
+                <span className="muted">{headingSummary.publication}</span>
+              </div>
             </div>
             <div className="editor-toolbar">
               <Button
@@ -887,6 +892,12 @@ export function MeetingEditor({
               </ol>
             </SortableContext>
           </DndContext>
+          {mobile && snapshot.blocks.length > 0 && (
+            <p className="editor-end-forecast">
+              <Clock size={18} aria-hidden="true" />
+              {headingSummary.endForecast}
+            </p>
+          )}
           {!snapshot.blocks.length && (
             <p className="empty muted">
               Agregá la primera actividad del encuentro.

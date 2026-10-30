@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Eye, Radio, Users } from "lucide-react";
 import { notFound } from "next/navigation";
 import { loadSnapshot, loadCatalog } from "@/lib/editor/server";
 import { MeetingEditor } from "@/components/editor/meeting-editor";
@@ -39,15 +40,20 @@ export default async function Editor({
     ).data === true;
   return (
     <>
-      <p>
-        <Link href={`/cronograma/${id}/ver`}>Ver cronograma sin editar</Link>
-        {" · "}
-        <Link href={`/cronograma/${id}/puestos`}>
-          Gestionar puestos y reemplazos
+      <nav className="editor-shortcuts" aria-label="Accesos del cronograma">
+        <Link href={`/cronograma/${id}/ver`}>
+          <Eye size={18} aria-hidden="true" />
+          Ver sin editar
         </Link>
-        {" · "}
-        <Link href={`/en-vivo/${id}`}>Modo en vivo</Link>
-      </p>
+        <Link href={`/cronograma/${id}/puestos`}>
+          <Users size={18} aria-hidden="true" />
+          Puestos
+        </Link>
+        <Link href={`/en-vivo/${id}`}>
+          <Radio size={18} aria-hidden="true" />
+          En vivo
+        </Link>
+      </nav>
       <MeetingEditor
         initial={snapshot}
         catalog={catalog}
