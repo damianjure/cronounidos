@@ -28,7 +28,7 @@ No persiste entre recargas, publica, envía correos, inicia sesiones, consulta S
 
 El único cronograma desarrollado es el del día 25; otros eventos lo avisan antes de navegar a ese ejemplo. El rol mostrado es un coordinador ficticio; la privacidad y restricciones de otros roles se documentan en el flujo, no se prueban mediante Auth.
 
-Los componentes reales shadcn, React, Schedule-X y Serwist instalados en la app no se integran aquí: este estudio independiente muestra la intención visual sin migrar nada. Mantenerlo separado hasta aprobación.
+Los componentes reales shadcn, React y Schedule-X instalados en la app no se integran aquí: este estudio independiente muestra la intención visual sin migrar nada. Mantenerlo separado hasta aprobación.
 
 ## Fuentes y activos
 

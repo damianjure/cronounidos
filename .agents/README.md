@@ -8,7 +8,7 @@ Las skills son herramientas de apoyo, no autorización para ampliar alcance, cam
 
 - `taste-skill` publica ahora el nombre `design-taste-frontend`: está destinada a páginas de marketing, no a pantallas operativas. No instalar todas las otras skills del repositorio.
 - `react-best-practices` publica el nombre `vercel-react-best-practices`.
-- `pwa-development` incluye ejemplos de `next-pwa`: NO usar esa recomendación. Conservar la PWA actual; Serwist solo está instalado para una migración futura aprobada.
+- `pwa-development` incluye ejemplos de `next-pwa`: NO usar esa recomendación. Conservar la PWA actual; Serwist se quitó del proyecto (26/10/2026) y no hay migración aprobada.
 - No cachear datos privados de Supabase ni encolar mutaciones offline del modo en vivo.
 - No sustituir el detalle móvil aprobado por drawers con snap points.
 - No ejecutar los scripts de descarga de imágenes, instalaciones adicionales o scaffolding de las skills sin revisar su necesidad y comportamiento.
