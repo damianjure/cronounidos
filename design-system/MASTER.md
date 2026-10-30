@@ -23,7 +23,7 @@ El generador clasificó el producto como organización religiosa y propuso viole
 
 ## Componentes y bibliotecas preparados
 
-Los nuevos componentes shadcn y las bibliotecas Serwist/Schedule-X quedan disponibles, pero no se importan en rutas actuales ni se registran nuevos service workers. Antes de usarlos: conectar tokens/contraste y animaciones, traducir etiquetas, revisar teclado/foco/safe areas, tamaños táctiles y validar desktop/mobile en ambos temas.
+Los nuevos componentes shadcn y la biblioteca Schedule-X quedan disponibles (Serwist se quitó el 26/10/2026), pero no se importan en rutas actuales ni se registran nuevos service workers. Antes de usarlos: conectar tokens/contraste y animaciones, traducir etiquetas, revisar teclado/foco/safe areas, tamaños táctiles y validar desktop/mobile en ambos temas.
 
 Cualquier migración de calendario o PWA requiere una tarea explícita, pruebas de regresión y conservar los límites de privacidad. Esta preparación no cierra los gates de Production.
 

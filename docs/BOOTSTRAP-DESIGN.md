@@ -24,7 +24,7 @@ Se conservaron las licencias disponibles. Algunas fuentes declaran MIT en el fro
 
 ## Dependencias preparadas
 
-- Serwist: `@serwist/next` 9.5.13 y `serwist` 9.5.13 (dev).
+- ~~Serwist: `@serwist/next` 9.5.13 y `serwist` 9.5.13 (dev).~~ Quitado el 26/10/2026 (sin uso).
 - Schedule-X: calendar/events-service/theme-default 4.9.1, adaptador React 4.1.0.
 - `temporal-polyfill` **0.3.2**, la versión exacta requerida por el peer de Schedule-X; `date-fns` 4.4.0.
 - UI: CLI shadcn 4.22.0; `radix-ui` 1.8.1, `react-day-picker` 10.0.2, `sonner` 2.0.8 y `vaul` 1.1.2.

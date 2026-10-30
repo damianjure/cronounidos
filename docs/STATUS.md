@@ -2,12 +2,23 @@
 
 - **Traspaso del último sprint:** [documento para Claude](ULTIMO-SPRINT.md), corte29/10: inventario local, cambios aún sin commit, migraciones/contratos, pruebas, pendientes y preparación de Production. No hubo despliegue en este cierre.
 
-## Modo en vivo: jerarquía mobile — 30/10/2026 · rama `feat/live-mode-hierarchy`, solo local
+## Modo en vivo: jerarquía mobile — 30/10/2026 · PR [#33](https://github.com/damianjure/cronounidos/pull/33)
 
-- Origen: crítica Impeccable 22/40 (`.impeccable/critique/`), P0 del vivo. Sin push ni deploy.
+- Origen: crítica Impeccable 22/40 (`.impeccable/critique/`), P0 del vivo. Sin deploy hasta el merge.
 - Inicio en dos pasos («Iniciar reunión y primera actividad» → «Confirmar inicio»), barra de acciones dentro del margen a 375px, sincronización como punto de estado («En línea» / «Actualización cada 10 s» / sin conexión), aviso previo en amarillo con botón «Ver», primera actividad como tarjeta principal con hora grande, «Sigue» en petróleo (sin violeta), «Cronograma» oculto en mobile y versión operativa dentro de «Planificado vs. real».
 - Verificación: Vitest 1134/1134, lint y typecheck; E2E autenticada 65/1 omitida/0 fallos y `/crono` 8/8 contra el stack descartable `crono-audit-01a18602`. `tests/latency` actualizado, no ejecutado.
 - Iteración 3 (durante la reunión): el número grande es el tiempo restante y, al pasarse, el excedente en rojo; transcurrido y plan pasan a una línea secundaria; desvío de inicio como etiqueta; título limitado a 2 líneas en mobile. Vitest 1134/1134 y los 8 E2E del vivo aprobados; la suite completa no se repitió para esta iteración.
+
+## PRs abiertos resueltos — 29/10/2026 (Argentina)
+
+Verificación local completa (sin GitHub Actions) sobre el commit exacto mergeado: `npm ci`, lint, typecheck, `test:coverage` (88,8 % líneas), `npm audit --omit=dev` (0), build y `test:e2e` (94 pasan, 18 saltados). E2E autenticada no corrida: el stack de auditoría local ocupa 54321/54322.
+
+- [#13](https://github.com/damianjure/cronounidos/pull/13) `next` y `eslint-config-next` 16.4.3: recreado sobre `main` (`dd3adb1`), mergeado como `d8a6979`. Vercel `dpl_ABpruSoVr5rdujxipXoumaFTuUb3` Ready.
+- [#19](https://github.com/damianjure/cronounidos/pull/19) referencias viejas a Serwist: rebaseado (`ab5124c`, solo docs), mergeado como `586d862`. Vercel `dpl_AFuLAeLu3Cu9E8DyTsv8PrVEkjqw` Ready, alias `unidos.digital`. Smoke anónimo: `/crono` 308, `/crono/`, `/crono/ingresar` y manifest 200.
+- [#16](https://github.com/damianjure/cronounidos/pull/16) `temporal-polyfill` 1.0.6: cerrado. `@schedule-x/calendar` 4.9.1 exige exactamente `0.3.2`.
+- [#15](https://github.com/damianjure/cronounidos/pull/15) ESLint 10: cerrado. `eslint-plugin-react` 7.37.5, `-import` y `-jsx-a11y` (vía `eslint-config-next`) limitan el peer a ESLint 9.
+- [#14](https://github.com/damianjure/cronounidos/pull/14) TypeScript 7: cerrado. `typescript-eslint` no soporta TS 7 (`eslint .` falla).
+- [#22](https://github.com/damianjure/cronounidos/pull/22) sistema visual azul: **abierto por decisión del propietario** hasta después del piloto físico. Rebase sobre `main` preparado y verificado localmente (suite completa y revisión visual); se sube a la rama al momento de mergear.
 
 ## Release en producción — 29/10/2026 23:30 (Argentina)
 
