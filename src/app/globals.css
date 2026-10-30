@@ -2554,3 +2554,156 @@ h3 {
 .agenda-row[data-now] { background:var(--live-now-bg); border-radius:8px; }
 .now-badge { color:var(--live-now-tag); text-transform:uppercase; font-size:var(--text-xs); letter-spacing:0.04em; }
 .welcome-areas { display:flex; flex-wrap:wrap; gap:8px; padding:0; list-style:none; }
+
+/* Editor activity row: two lines at every width. Line 1 gives the title the
+   full row; line 2 carries secondary facts and the duration input. Declared
+   last with .shell + .editor-timeline so it outranks the older width-specific
+   grids above. */
+.shell .editor-timeline .editor-block {
+  grid-template-columns: 44px auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "handle time title title"
+    "handle meta meta duration";
+  column-gap: 8px;
+  row-gap: 2px;
+  align-items: center;
+}
+.shell .editor-timeline .editor-block .drag-handle {
+  grid-area: handle;
+  align-self: center;
+}
+.shell .editor-timeline .editor-block .planned-time {
+  grid-area: time;
+  white-space: nowrap;
+}
+.shell .editor-timeline .editor-block .block-select {
+  grid-area: title;
+  min-height: 44px;
+  padding: 0;
+  overflow-wrap: normal;
+  hyphens: auto;
+}
+.block-meta {
+  grid-area: meta;
+  min-width: 0;
+  color: var(--muted);
+  cursor: pointer;
+}
+.block-meta small {
+  display: block;
+  font-size: var(--text-xs);
+}
+.shell .editor-timeline .editor-block .duration-field {
+  grid-area: duration;
+  grid-column: auto;
+  grid-row: auto;
+  flex-direction: row;
+  justify-self: end;
+}
+.shell .editor-timeline .editor-block .move-actions {
+  grid-column: 1 / -1;
+  grid-row: auto;
+}
+@media (min-width: 1024px) {
+  .shell:not([data-preview="mobile"]) .editor-timeline .editor-block {
+    grid-template-columns: 44px auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "handle time title title moves"
+      "handle meta meta duration moves";
+    /* Two 44px lines plus padding stay under the compact-row budget. */
+    padding-block: 8px;
+  }
+  .shell:not([data-preview="mobile"]) .editor-timeline .editor-block .move-actions {
+    grid-area: moves;
+  }
+}
+/* Keeps "Actividades" on one line when the add buttons need the room. */
+.timeline-panel .section-title {
+  flex-wrap: wrap;
+}
+.timeline-panel .section-title h2 {
+  white-space: nowrap;
+}
+
+/* Draft vs published state and the planned end, near the timeline. */
+.editor-draft-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--status-yellow) 14%, var(--panel));
+  color: var(--status-yellow);
+  font-size: 13px;
+  font-weight: 600;
+}
+.editor-draft-badge::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.editor-publication-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.editor-mobile-heading .editor-publication-note {
+  font-size: 13px;
+  font-weight: 400;
+}
+.editor-end-forecast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--wash);
+  color: var(--accent);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Editor shortcuts: three equal touch targets instead of run-on links. */
+.editor-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.editor-shortcuts a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+.editor-shortcuts a:hover {
+  background: var(--wash);
+}
+@media (min-width: 1024px) {
+  .shell:not([data-preview="mobile"]) .editor-shortcuts {
+    display: flex;
+    justify-content: flex-start;
+  }
+}
+/* Full labels ("Guardar borrador", "Publicar cambios") wrap instead of
+   pushing the bar past 375px. */
+.editor-actionbar > button {
+  min-width: 0;
+  white-space: normal;
+  line-height: 1.2;
+  padding-inline: 10px;
+}

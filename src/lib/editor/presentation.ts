@@ -61,9 +61,15 @@ export function editorHeadingSummary({
     endDate && endDate !== date ? ` (${displayDate(endDate)})` : "";
   return {
     schedule: `${displayDate(date)} · ${startLocalTime}–${endLabel}${otherDay} · ${minutes} min`,
+    // The draft is always what is edited; the pill says whether a published
+    // version exists alongside it, the note says what publishing affects.
+    draftBadge: published
+      ? "Borrador · hay versión publicada"
+      : "Borrador · sin publicar",
     publication: published
-      ? "Editás un borrador separado de la agenda publicada."
-      : "La reunión todavía no está publicada.",
+      ? "La versión publicada no cambia hasta que publiques."
+      : "Todavía no hay versión publicada.",
+    endForecast: `Finalización prevista ${endLabel}${otherDay} · ${minutes} min`,
     status: busy
       ? "Guardando…"
       : dirty
