@@ -1,5 +1,5 @@
 import {finishMobileEdit,addMember} from "../helpers/mobile-editor";
-import { expect, request as apiRequest, test, type Page } from "@playwright/test";
+import { expect, request as apiRequest, test, type Page } from "../helpers/local-browser";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import { emptyBlock, snapshotSchema } from "../../src/lib/editor/model";

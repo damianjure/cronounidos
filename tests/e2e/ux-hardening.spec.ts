@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "../helpers/local-browser";
 test("selector de bloques no abre teclado móvil y conserva búsqueda desktop", async ({
   page,
 }, info) => {

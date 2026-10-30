@@ -5,6 +5,16 @@ import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { confirmationSnapshot, expectedRows } from "@/lib/confirmations/model";
 import { canRespond, noticeKind } from "@/lib/notifications/model";
+import { logEvent } from "@/lib/log";
+
+async function markRead(operation: "one" | "all", write: () => PromiseLike<{ error: unknown }>) {
+  try {
+    const result = await write();
+    if (!result.error) return true;
+  } catch { /* The answer may already be committed; never repeat it here. */ }
+  logEvent("warn", "notice_read_failed", { operation });
+  return false;
+}
 const respondInput = z.object({
   noticeId: z.uuid(),
   status: z.enum(["confirmed", "unavailable"]),
@@ -70,22 +80,22 @@ export async function respondFromNotice(form: FormData) {
     return redirect(
       `/avisos?error=${error.message.includes("conflict") ? "conflicto" : "guardar"}`,
     );
-  await access.client
+  const marked = await markRead("one", () => access.client
     .from("assignment_notifications")
     .update({ read_at: new Date().toISOString() })
-    .eq("id", notice.data.id);
+    .eq("id", notice.data.id));
   refresh(meetingId);
-  return redirect(`/avisos?ok=${parsed.data.status}`);
+  return redirect(`/avisos?ok=${parsed.data.status}${marked ? "" : "&error=lectura-parcial"}`);
 }
 export async function markAllNoticesRead() {
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
-  await access.client
+  const marked = await markRead("all", () => access.client
     .from("assignment_notifications")
     .update({ read_at: new Date().toISOString() })
-    .is("read_at", null);
+    .is("read_at", null));
   refresh();
-  return redirect("/avisos");
+  return redirect(marked ? "/avisos" : "/avisos?error=lectura");
 }
 
 const swapInput = z.object({

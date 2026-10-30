@@ -133,7 +133,7 @@ it("sync does not treat another user's recent copy as fresh", async () => {
 });
 import { deleteOfflineDatabase, OFFLINE_DB } from "@/lib/offline/store";
 import { vi } from "vitest";
-it("deleteOfflineDatabase drops the whole database and resolves even when blocked", async () => {
+it("deleteOfflineDatabase reports whether the copy was actually deleted", async () => {
   for (const event of ["onsuccess", "onerror", "onblocked"] as const) {
     const deleteDatabase = vi.fn(() => {
       const request: Record<string, (() => void) | undefined> = {};
@@ -141,11 +141,11 @@ it("deleteOfflineDatabase drops the whole database and resolves even when blocke
       return request;
     });
     vi.stubGlobal("indexedDB", { deleteDatabase });
-    await deleteOfflineDatabase();
+    expect(await deleteOfflineDatabase()).toBe(event === "onsuccess");
     expect(deleteDatabase).toHaveBeenCalledWith(OFFLINE_DB);
   }
   vi.unstubAllGlobals();
-  await deleteOfflineDatabase(); // no indexedDB at all: still resolves
+  expect(await deleteOfflineDatabase()).toBe(true); // no indexedDB: no copy
 });
 
 it("sync wipes another user's copy before fetching, even if the fetch then fails", async () => {
@@ -173,5 +173,69 @@ it("sync does not write a response that arrives after being aborted (logout)", a
       signal: controller.signal,
     }),
   ).toBe("kept");
+  expect(b.dump().size).toBe(0);
+});
+
+it("never saves a response authenticated as another user", async () => {
+  const b = memoryBackend();
+  expect(
+    await syncOffline({
+      backend: b,
+      userId: ana,
+      fetcher: async () => res(200, snap(beto)),
+      now: () => t0,
+    }),
+  ).toBe("kept");
+  expect(b.dump().size).toBe(0);
+});
+it("a logout epoch change while fetching prevents a late response from restoring a copy", async () => {
+  const b = memoryBackend();
+  let current = true;
+  expect(
+    await syncOffline({
+      backend: b,
+      userId: ana,
+      isCurrent: () => current,
+      fetcher: async () => {
+        current = false;
+        return res(200, snap(ana));
+      },
+      now: () => t0,
+    }),
+  ).toBe("kept");
+  expect(b.dump().size).toBe(0);
+});
+it("requires browser authorization before persisting, including storage failures", async () => {
+  for (const authorize of [
+    () => false,
+    () => {
+      throw new Error("storage denied");
+    },
+  ]) {
+    const b = memoryBackend();
+    expect(
+      await syncOffline({
+        backend: b,
+        userId: ana,
+        authorize,
+        fetcher: async () => res(200, snap(ana)),
+        now: () => t0,
+      }),
+    ).toBe("kept");
+    expect(b.dump().size).toBe(0);
+  }
+});
+it("rechecks approval despite a recent local copy when force is requested", async () => {
+  const b = memoryBackend();
+  await saveSnapshot(b, snap(ana));
+  expect(
+    await syncOffline({
+      backend: b,
+      userId: ana,
+      force: true,
+      fetcher: async () => res(401),
+      now: () => t0,
+    }),
+  ).toBe("signed-out");
   expect(b.dump().size).toBe(0);
 });

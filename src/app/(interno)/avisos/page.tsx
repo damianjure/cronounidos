@@ -10,6 +10,7 @@ import {
   assignmentNoticeList,
   canRespond,
   isPlannerNotice,
+  noticeLink,
   noticeText,
 } from "@/lib/notifications/model";
 import {
@@ -28,6 +29,8 @@ const okMessages: Record<string, string> = {
   rechazado: "Pedido rechazado. Quien lo pidió recibe un aviso.",
 };
 const errorMessages: Record<string, string> = {
+  "lectura-parcial": "Tu respuesta quedó guardada, pero no pudimos marcar el aviso como leído. No hace falta responder de nuevo.",
+  lectura: "No se pudieron marcar los avisos como leídos. Podés volver a intentar.",
   motivo:
     "Contanos el motivo (mínimo 3 caracteres) para responder que no podés.",
   datos: "No se pudo leer ese aviso.",
@@ -166,6 +169,7 @@ export default async function Notices({
         <ol className="notice-list">
           {notices.data.map((notice) => {
             const text = noticeText(notice);
+            const link = noticeLink(notice.kind, notice.meeting_id);
             const titleId = `aviso-${notice.id}`;
             const current = notice.assignment_id
               ? status.get(notice.assignment_id)
@@ -311,6 +315,7 @@ export default async function Notices({
                     Ver reunión
                   </Link>
                 )}
+                {link && <Link href={link.href}>{link.label}</Link>}
                 {isPlannerNotice(notice.kind) && (
                   <Link href={`/cronograma/${notice.meeting_id}/puestos`}>
                     Gestionar puestos

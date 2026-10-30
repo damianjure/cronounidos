@@ -7,6 +7,7 @@ import {
   cleanForm,
   confirmParticipantInput,
   createGroupInput,
+  removeParticipantInput,
 } from "@/lib/program/participants";
 
 const back = (id: string, flag: "ok" | "error", code = "1"): never =>
@@ -32,7 +33,10 @@ async function run(
         ? "permiso"
         : error.message.includes("duplicate")
           ? "repetido"
-          : "guardar",
+          : error.message.includes("version conflict")
+            ? "conflicto"
+            : error.message.includes("Meeting closed") ? "cerrada"
+              : error.message.includes("Person unavailable") ? "disponibilidad" : "guardar",
     );
   }
   revalidatePath(`/cronograma/${id}/participantes`);
@@ -44,15 +48,21 @@ export async function addParticipant(form: FormData) {
   const v = addParticipantInput.safeParse(cleanForm(form));
   if (!v.success) return back(meetingOf(form), "error", "datos");
   const p = v.data;
-  return run(form, (client) =>
-    client.rpc("add_block_participant", {
+  return run(form, async (client) => {
+    if (p.personId && p.unavailableReason) {
+      const justified = await client.rpc("justify_unavailable_assignment", {
+        p_meeting: p.meetingId, p_person: p.personId, p_reason: p.unavailableReason,
+      });
+      if (justified.error) return justified;
+    }
+    return client.rpc("add_block_participant", {
       p_meeting: p.meetingId,
       p_block_key: p.blockKey,
       p_person: p.personId ?? null,
       p_group: p.groupId ?? null,
       p_function: p.function,
-    }),
-  );
+    });
+  });
 }
 
 export async function confirmParticipant(form: FormData) {
@@ -64,14 +74,17 @@ export async function confirmParticipant(form: FormData) {
       p_participant: p.participantId,
       p_status: p.status,
       p_note: p.note || null,
+      p_expected_version: p.expectedVersion,
     }),
   );
 }
 
 export async function removeParticipant(form: FormData) {
-  const id = String(form.get("participantId") ?? "");
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return back(meetingOf(form), "error", "datos");
-  return run(form, (client) => client.rpc("remove_block_participant", { p_participant: id }));
+  const v = removeParticipantInput.safeParse(cleanForm(form));
+  if (!v.success) return back(meetingOf(form), "error", "datos");
+  return run(form, (client) => client.rpc("remove_block_participant", {
+    p_participant: v.data.participantId, p_expected_version: v.data.expectedVersion,
+  }));
 }
 
 export async function createGroup(form: FormData) {

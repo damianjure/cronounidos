@@ -29,7 +29,50 @@ Diseño inicial; Codex debe escribir migraciones SQL versionadas y pruebas RLS. 
 | Responsable de área | `assign`, `edit_roles`, `confirm`, `read_people`, `read_content` limitados al área                                                     |
 | Colabora / Solo ve  | ninguno (A27: pertenecer a un área no abre reuniones; el acceso por tarea llega en una unidad posterior)                               |
 
+### Preparación de áreas (slice Multimedia, apilado sobre U1)
+
+Migraciones **no aplicadas al Supabase remoto**: `20261030100000_area_task_notice_kinds`, `20261030100100_area_preparation`, `20261030100200_block_indications`, `20261030100300_area_team_members`, `20261030100400_area_blocks`. Todas aditivas; las tablas nuevas no admiten escritura directa para `anon`/`authenticated`.
+
+- `area_tasks(id, org_id, meeting_id, team_id, title, note, required, done, done_at, done_by, done_by_production, …)` y `area_task_assignees(task_id, person_id, is_responsible)` — tareas por reunión de un área (un área es un `team`). Asignadas = `people` (con o sin cuenta); índice único parcial: una sola responsable de cierre por tarea.
+- `meeting_area_state(meeting_id, team_id, state)` — `pending` / `ready` / `not_involved`, aparte de la cobertura. Sin fila = `pending`.
+- `template_area_tasks(template_id, team_id, title, note, required)` — tareas que propone una plantilla; la política exige `plan`.
+- `block_indications(meeting_id, block_key, team_id nullable, body ≤140, updated_by, updated_at)` — `block_key` es `meeting_blocks.client_key`, estable entre revisiones. `team_id` nulo = indicación general. `meeting_blocks.live_note` sigue siendo el campo del editor y de la consola del vivo (no se tocó ni se borró): un trigger lo refleja como indicación general con quién lo guardó y `private.backfill_general_indications()` copió las existentes (autor desconocido).
+- Funciones públicas (SECURITY DEFINER, `search_path` vacío, sin ejecución para `anon`): `save_area_task`, `delete_area_task`, `set_area_task_done`, `set_area_state`, `list_area_prep`, `area_overview`, `copy_template_area_prep`, `save_block_indication`, `list_block_indications`, `list_area_blocks`, `save_area_member`, `remove_area_member`, `list_area_team`.
+- Ayudantes privados: `private.is_production`, `area_level`, `can_manage_area` (Admin o Responsable del área), `my_person_id`, `has_task_access`, `can_see_area`, `sees_any_area`, `recompute_area_state`, `open_meeting`. **Los booleanos se envuelven en `coalesce(…, false)`**: un `NULL` en un `if not …` omitiría la guarda (error real detectado por las pruebas).
+
+| Acción | Admin | Producción | Responsable | Colabora | Solo ve |
+| --- | --- | --- | --- | --- | --- |
+| Ver tareas/indicaciones del área en una reunión | sí | sí | sí | solo con tarea asignada ahí (A27) | solo con tarea asignada ahí |
+| Crear/editar/quitar tareas, asignar | sí | no | sí (su área) | no | no |
+| Marcar una tarea lista | sí | solo «Listo · Producción» si la responsable no tiene cuenta | sí | solo si es la responsable de cierre | no |
+| Cambiar el estado del área | sí | no | sí (su área) | no | no |
+| Indicación de área | sí | no (ve todas) | sí (su área) | no | no |
+| Indicación general | por el editor (`live_note`) | por el editor | no | no | no |
+| Equipo del área (`save_area_member`) | sí | no | sí, solo Colabora/Solo ve de cuentas aprobadas | no | no |
+
+- **Estado del área** (`private.recompute_area_state`, espejo en `src/lib/area-prep.ts`): pasa a Lista cuando todas las Necesarias están hechas (y hay al menos una); deshacer o sumar una Necesaria quita Lista; crear una tarea en un área No interviene la devuelve a Pendiente (A36). La elección manual del Responsable/Admin se respeta hasta el próximo evento de tareas.
+- **Avisos:** `assignment_notice_kind` suma `task_assigned`, `task_removed`, `task_reset` (solo campana, solo a personas con cuenta). Editar una tarea hecha (texto, nota o personas) la reinicia y avisa a las asignadas que ya estaban.
+- **Plantillas:** `copy_template_area_prep(meeting, template, copy_indications)` copia las tareas vacías; solo sobre una reunión recién creada (`version = 1`, sin tareas). «Empezar vacías» limpia `live_note` del borrador; «Copiarlas» además lee `definition_json.blocks[i].areaIndications` (mapa `teamId → texto`).
+
+## Música, material y pedidos (paso 5) — migraciones `20261030110xxx`, **no aplicadas al Supabase remoto**
+
+Todas las tablas nuevas son deny-all para `anon` y `authenticated`: se leen y escriben solo con funciones `SECURITY DEFINER` (`search_path` fijo, sin `EXECUTE` para `anon`) que verifican quién llama.
+
+- `teams.area_key` (`music`, `sound`, `stream`, `multimedia`, nullable, único por organización): identifica las áreas. Se completa por nombre estándar (sin tildes ni mayúsculas) y un trigger lo pone en equipos nuevos, sin repetir clave.
+- `songs`: `area_tag` (`choir`, `music`, `both`), `added_by`, `lyrics`. `song_private(song_id, chords, notes)`: cifrados y notas internas, legibles solo por Música y Admin. RPC: `add_library_song` (Responsable y Colabora de Música, Admin; devuelve la existente si el título+artista normalizados ya están), `suggest_library_songs`, `save_song_private`, `library_song_meta`, `can_write_music`.
+- `meeting_repertoire` (lista de reproducción), `repertoire_items` (canción, orden, bloque por `meeting_blocks.client_key`, tono) y `repertoire_shared` (copia congelada con versión). RPC: `save_repertoire` (Música; bloqueado si hay `meeting_live_state`), `share_repertoire` (solo Responsable de Música/Admin; avisa a la audiencia y detalla agregadas/quitadas/cambiadas), `get_repertoire` (según quién llama: `music` completo, `multimedia` canción y letra «en preparación», `shared` copia congelada).
+- Audiencia de la reunión (`private.meeting_audience`): Admin y Producción, personas asignadas, miembros de las áreas con asignaciones o puestos y Multimedia.
+- `material_state` (Nuevo/Preparado por bloque), `material_notes` (canción y letra de grupos o especiales; las carga Producción/Admin o la persona asignada al bloque). RPC: `get_material`, `mark_material_prepared`, `add_material_note`. Un cambio de canciones, orden o letra reinicia a Nuevo y avisa a Multimedia solo si estaba Preparado.
+- `block_links` (Música, Multimedia, Producción; solo `https`, sin credenciales): `add_block_link`, `list_block_links`, `remove_block_link`.
+- `meeting_requests` y RPC `create_request`, `answer_request`, `list_requests`, `pastor_recipients`: envían responsables de área, Producción/Admin y el pastor (rol especial Consulta); la primera respuesta cierra el pedido. Sin chat, adjuntos ni derivación.
+- `assignment_notifications.kind` suma `repertoire_shared`, `material_new`, `request_received` y `request_answered`.
+- `20261030110500_music_change_resets_area`: `private.on_music_relevant_change` pone Música y Multimedia en Pendiente (`meeting_area_state`) al compartir el repertorio (A11/A36/A39).
+
 ## Reuniones, plantillas y cronograma
+
+**Auditoría H5, local:** `20261031100400_material_content_version` agrega `contentVersion` al material autorizado y exige `p_expected_content` al preparar. La huella considera canciones/letras/notas entregadas y enlaces Multimedia/Producción (no cifrados ni notas privadas musicales). Invalidation y preparación comparten lock de `material_state`; enlaces visuales agregados/quitados reinician Nuevo. La firma antigua queda privada sin ejecución API. No aplicado al remoto; release coordinado requerido.
+
+**Auditoría H4, local:** `20261031100300_repertoire_version` suma `meeting_repertoire.version` (0 si todavía no hay fila), expuesta en el scope Música. `save_repertoire(meeting,items,playlist,p_expected_version)` exige la versión vista; el lock serializa y el compare-and-swap evita perder listas leídas antes de otro guardado. La implementación de tres argumentos se mueve a `private` sin grants API. No aplicado al remoto.
 
 - `meeting_types(id, org_id, name, color)`
 - `series(id, org_id, title)`
@@ -77,10 +120,13 @@ Diseño inicial; Codex debe escribir migraciones SQL versionadas y pruebas RLS. 
 - RPCs estrechas de puestos: `configure_meeting_position`, `adjust_meeting_position`, `staff_meeting_position`, `get_meeting_staffing`; sin CRUD directo de puestos para authenticated. Lock de reunión + versión esperada; reemplazo también compara ID/estado/fecha de respuesta. Eliminar solo puestos sin historial.
 - `template_position_definition` exporta requisitos agrupados; `create_editor_meeting` copia `definition_json.requiredPositions` sin asignaciones. `coverage_matrix` devuelve roles/estados agregados por reunión, no identidades.
 - `private.staffing_exceptions`: huella de ocupaciones/persona/tiempos, motivo, autor/fecha; RLS sin grants API. RPCs `get_staffing_conflicts` y `justify_staffing_conflict` controlan alcance.
+- Auditoría H3, solo local: `20261031100200_participant_availability` agrega ocupaciones de participantes individuales y personas de partes al mismo cálculo de cruces. Respeta intervalos de las partes y excluye participaciones rechazadas. Guards reutilizan `assignment_unavailability_overrides`; no hay escritura API a helpers/tablas privadas. No se expande la composición desconocida de grupos. Verificación remota/piloto pendiente.
 - `private.block_replacements`: propuestas de responsable anterior/sucesor, activadas al cambiar revisión publicada. RLS sin grants API; `replace_block_person` escribe borrador sin devolver contenido privado, `get_block_staffing` proyecta responsables autorizados.
 - Sustituciones: FK de sucesor diferida y constraint trigger al final de transacción validan relación y ausencia de ciclos; historial anterior permanece intacto.
 
 ### Implementación física de feedback (Sprint 5, parcial)
+
+Hardening local H6: `20261031100500_program_feedback_capture` agrega participantes individuales vigentes y responsables de partes de la revisión congelada a `private.capture_live_plan`, y un trigger captura incorporaciones/reconfirmaciones durante el vivo. Reutiliza la identidad e idempotencia de `private.live_participants`; una baja posterior no elimina esa captura. No expande grupos ni inventa una regla de destinatarios para sus referentes. Remoto/correo sin cambios.
 
 `private.live_participants` conserva la identidad capturada; `private.feedback_requests` conserva destinatario, vencimiento y estado; `private.meeting_feedback` guarda categoría/comentario/autor sin acceso de tabla para clientes. La política de SELECT de respuestas es exclusivamente administrativa, además del guard del RPC `admin_meeting_feedback`. `public.personal_notifications` expone únicamente avisos propios a miembros aprobados (RLS), sin texto de feedback. Los RPC personales son `my_feedback_requests` (solo estado) y `submit_meeting_feedback` (una respuesta, reintento idéntico permitido). Ningún cliente puede ejecutar `private.dispatch_due_feedback`.
 
@@ -116,6 +162,8 @@ Alta unificada, selector múltiple, invitación recuperable y resto de mejoras v
 
 ### Paso 6 · Programa y vivo (migraciones **no aplicadas al Supabase remoto**)
 
+**Hardening local del 29/10/2026 (auditoría H1):** `20261031100000_block_parts_rpc_only` revoca SELECT directo de `block_parts` a los roles API. RLS por bloque no filtra `note` ni las entradas de `area_notes`; estas se consultan únicamente mediante las RPC existentes de editor/vivo, con sus proyecciones por permiso/área. No cambia filas ni publicaciones. Migración pendiente de aplicar al Supabase compartido; ver `STATUS.md` para pruebas y estado de entrega.
+
 | Migración | Contenido |
 |---|---|
 | `20261029090000_block_parts` | `block_parts(id, org_id, block_id, client_key, sort_order, title, person_id, duration_seconds, note, area_notes)` congelada al publicar como `block_guests`; `private.part_executions`; `meeting_live_state.active_part_id`; el editor guarda y devuelve `parts` (las partes deben sumar la duración del bloque); `get_live_snapshot` con `activePartId` y `parts` (nota solo operador; indicaciones por área: todas para el operador, solo las propias áreas para el resto); `transition_live` con `next_part` |
@@ -129,4 +177,5 @@ Alta unificada, selector múltiple, invitación recuperable y resto de mejoras v
 
 - `participant_coverage` rechaza con SQLSTATE `42501` (`Forbidden`); la app distingue ese código del resto de las fallas en vez de leer el texto. `meeting_list` no cuenta puestos (solo metadatos), así que no cambia.
 - Confirmar un participante: la propia persona (cuenta vinculada), el referente del grupo o Producción/Admin; `confirmed_by` (cuenta) y `confirmed_by_kind` (`self`/`referent`/`production`) quedan registrados y solo se muestra el tipo. Pasar a «pendiente» es solo de Producción.
+- **Auditoría H2, solo local (29/10/2026):** `20261031100100_participant_integrity` conserva eventos en `private.participant_events` (RLS, sin grants API). Respuestas y bajas usan `p_expected_version` obligatorio, bloquean primero la reunión y rechazan cierre/cancelación o versión vieja. La lista autorizada suma `version`, `canRemove` e historial de respuestas sin IDs de cuenta; las bajas conservan snapshot privado aun sin fila operativa. El pasado no puede reconstruirse: filas previas reciben un evento `baseline`. No se aplicó al remoto; coordinar app/migración antes de liberar y adaptar cualquier rollback de UI antigua.
 - Cambios que reescriben funciones existentes: `write_editor_revision` y `editor_snapshot` (se parchean desde su definición vigente con `pg_get_functiondef`), `get_live_snapshot`, `transition_live`, `calendar_overview`, `coverage_matrix`. Revisar el diff de esas funciones antes de aplicar.

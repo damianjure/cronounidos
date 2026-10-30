@@ -142,6 +142,15 @@ it("refuses a taken position and any other caller", async () => {
   for (const who of [reader, self, outsider, null])
     await expect(rpc(who, "available_people_for_position", [pos[2]])).rejects.toThrow();
 });
+
+it("marks participants busy and excludes people who declined a participation", async () => {
+  const { m, pos } = await staffed();
+  const participant = await rpc(production, "add_block_participant", [m.meetingId, blockKey(1), pNoAccount, null, "Oración"]);
+  const candidates = () => rpc(production, "available_people_for_position", [pos[2]]) as Promise<{ personId: string; busy: boolean }[]>;
+  expect((await candidates()).find((r) => r.personId === pNoAccount)?.busy).toBe(true);
+  await rpc(production, "confirm_participant", [participant, "unavailable", "No puedo", 1]);
+  expect((await candidates()).map((r) => r.personId)).not.toContain(pNoAccount);
+});
 it("the coverage matrix and participant coverage are for Producción and Admin only", async () => {
   await staffed();
   const range = [org, "2029-09-20", "2029-10-20"];

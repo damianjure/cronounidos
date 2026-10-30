@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "../helpers/local-browser";
 import { createClient } from "@supabase/supabase-js";
 import { execFileSync } from "node:child_process";
 import { emptyBlock, snapshotSchema } from "../../src/lib/editor/model";

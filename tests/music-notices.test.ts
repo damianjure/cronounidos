@@ -1,0 +1,125 @@
+import { describe, expect, it } from "vitest";
+import {
+  assignmentNotice,
+  noticeLink,
+  noticeText,
+} from "@/lib/notifications/model";
+
+const base = {
+  id: "11111111-1111-4111-8111-111111111111",
+  assignment_id: null,
+  meeting_id: "22222222-2222-4222-8222-222222222222",
+  created_at: "2026-10-28T12:00:00Z",
+  read_at: null,
+};
+const parse = (kind: string, payload: object) =>
+  assignmentNotice.parse({
+    ...base,
+    kind,
+    payload_json: {
+      title: "Celebración",
+      date: "2026-11-01",
+      time: "10:00",
+      ...payload,
+    },
+  });
+
+describe("avisos de repertorio, material y pedidos", () => {
+  it("detalla canciones agregadas, quitadas y cambiadas al volver a compartir", () => {
+    const t = noticeText(
+      parse("repertoire_shared", {
+        reshared: true,
+        added: ["Tres"],
+        removed: ["Dos"],
+        changed: ["Uno"],
+      }),
+    );
+    expect(t.title).toBe("Música actualizó el repertorio compartido");
+    expect(t.detail).toContain("Agregadas: Tres");
+    expect(t.detail).toContain("Quitadas: Dos");
+    expect(t.detail).toContain("Cambiadas: Uno");
+  });
+  it("avisa al Responsable del área reiniciada qué cambió y a dónde ir", () => {
+    const n = parse("area_reset", {
+      team: "Multimedia",
+      added: ["Tres"],
+      removed: ["Dos"],
+      playlistChanged: true,
+    });
+    const t = noticeText(n);
+    expect(t.title).toBe(
+      "Multimedia volvió a Pendiente por un cambio de repertorio",
+    );
+    expect(t.detail).toContain("Agregadas: Tres");
+    expect(t.detail).toContain("Quitadas: Dos");
+    expect(t.detail).toContain("Cambió la playlist");
+    expect(noticeLink("area_reset", base.meeting_id)?.href).toBe(
+      `/repertorio/${base.meeting_id}`,
+    );
+  });
+  it("la primera vez avisa que hay repertorio compartido", () => {
+    const t = noticeText(
+      parse("repertoire_shared", {
+        reshared: false,
+        added: ["Uno", "Dos"],
+        removed: [],
+        changed: [],
+      }),
+    );
+    expect(t.title).toBe("Música compartió el repertorio");
+    expect(t.detail).toContain("Uno, Dos");
+  });
+  it("material nuevo o modificado para Multimedia", () => {
+    expect(
+      noticeText(
+        parse("material_new", { activity: "Alabanza", reshared: false }),
+      ).title,
+    ).toBe("Material nuevo en Alabanza");
+    expect(
+      noticeText(
+        parse("material_new", { activity: "Alabanza", reshared: true }),
+      ).title,
+    ).toBe("Cambió el material de Alabanza");
+  });
+  it("pedido recibido y respondido", () => {
+    const got = noticeText(
+      parse("request_received", {
+        person: "Ana",
+        message: "Necesitamos la letra",
+        team: "Multimedia",
+      }),
+    );
+    expect(got.title).toBe("Ana te hizo un pedido");
+    expect(got.detail).toContain("Necesitamos la letra");
+    const ans = noticeText(
+      parse("request_answered", {
+        person: "Beto",
+        message: "Necesitamos la letra",
+      }),
+    );
+    expect(ans.title).toBe("Beto respondió tu pedido");
+  });
+});
+
+describe("destino de los avisos nuevos", () => {
+  const m = "22222222-2222-4222-8222-222222222222";
+  it("lleva al repertorio, al material o a los pedidos", () => {
+    expect(noticeLink("repertoire_shared", m)).toEqual({
+      href: `/repertorio/${m}`,
+      label: "Ver repertorio",
+    });
+    expect(noticeLink("material_new", m)).toEqual({
+      href: `/material/${m}`,
+      label: "Ver material",
+    });
+    expect(noticeLink("request_received", m)).toEqual({
+      href: "/pedidos",
+      label: "Ver pedidos",
+    });
+    expect(noticeLink("request_answered", m)).toEqual({
+      href: "/pedidos",
+      label: "Ver pedidos",
+    });
+    expect(noticeLink("assigned", m)).toBeNull();
+  });
+});

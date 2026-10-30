@@ -25,7 +25,6 @@ const sql = (statement) => {
   }
 };
 const insert = `insert into public.team_member_roles(org_id,team_id,person_id,role_id) values('${org}','${team}','${person}','${role}')`;
-const move = `update public.roles set team_id='${other}' where id='${role}'`;
 async function race(first, second, expected) {
   const holder = spawn(
     "psql",

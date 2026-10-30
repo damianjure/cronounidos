@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "../helpers/local-browser";
 async function login(page: Page) {
   await page.goto("/ingresar");
   await page

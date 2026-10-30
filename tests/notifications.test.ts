@@ -1,5 +1,6 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
+  assignmentNotice,
   assignmentNoticeList,
   canRespond,
   isPlannerNotice,
@@ -12,7 +13,10 @@ const payload = {
   team: "Media",
   role: "Operador de stream",
 };
-const notice = (kind: string, extra: Record<string, string | number | string[]> = {}) =>
+const notice = (
+  kind: string,
+  extra: Record<string, string | number | string[]> = {},
+) =>
   assignmentNoticeList.parse([
     {
       id: "00000000-0000-4000-8000-000000000001",
@@ -223,4 +227,37 @@ it("the live banner shows the newest unread live message from the last 15 minute
   );
   expect(latestLiveMessage(list, now + 30 * 60000)).toBeNull();
   expect(latestLiveMessage([], now)).toBeNull();
+});
+
+describe("task notices", () => {
+  const notice = (kind: "task_assigned" | "task_removed" | "task_reset") =>
+    assignmentNotice.parse({
+      id: "11111111-1111-4111-8111-111111111111",
+      kind,
+      assignment_id: null,
+      meeting_id: "22222222-2222-4222-8222-222222222222",
+      payload_json: {
+        title: "Domingo",
+        date: "2026-11-01",
+        team: "Multimedia",
+        activity: "Letras",
+      },
+      created_at: "2026-10-28T10:00:00Z",
+      read_at: null,
+    });
+  it("says what happened to the task", () => {
+    expect(noticeText(notice("task_assigned")).title).toBe(
+      "Te asignaron la tarea «Letras»",
+    );
+    expect(noticeText(notice("task_removed")).title).toBe(
+      "Ya no tenés la tarea «Letras»",
+    );
+    expect(noticeText(notice("task_reset")).title).toContain(
+      "volvió a pendiente",
+    );
+  });
+  it("is informational: no response buttons", () => {
+    expect(canRespond("task_assigned")).toBe(false);
+    expect(isPlannerNotice("task_reset")).toBe(false);
+  });
 });

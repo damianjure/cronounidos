@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../helpers/local-browser";
 import AxeBuilder from "@axe-core/playwright";
 // Required fields append a visible " *" to the label text.
 const label = (text: string) => new RegExp(`^${text}( \\*)?$`);

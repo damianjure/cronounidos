@@ -13,6 +13,7 @@ const org = "10000000-0000-4000-8000-000000000001",
   scoped = id(4),
   pending = id(5),
   outsider = id(6),
+  contentReader = id(7),
   other = id(99);
 async function rpc(user: string | null, name: string, args: unknown[]) {
   await db.exec(
@@ -84,7 +85,7 @@ beforeAll(async () => {
     await db.exec(readFileSync("supabase/migrations/" + file, "utf8"));
   await db.exec(readFileSync("supabase/seed.sql", "utf8"));
   await db.exec(
-    `insert into public.organizations(id,name,slug) values('${other}','Otra org ficticia','live-other');insert into auth.users(id,email) values ${[admin, reader, operator, scoped, pending, outsider].map((user, i) => `('${user}','live-${i}@example.invalid')`).join(",")};update public.profiles set approved_at=now() where user_id<>'${pending}';insert into public.memberships(org_id,user_id,status) values ${[admin, reader, operator, scoped, pending].map((user) => `('${org}','${user}','${user === pending ? "pending" : "approved"}')`).join(",")},('${other}','${outsider}','approved');insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${admin}','administer',null),('${org}','${reader}','read_agenda',null),('${org}','${operator}','operate_live',null),('${org}','${scoped}','operate_live','10000000-0000-4000-8000-000000000201'),('${other}','${outsider}','administer',null);`,
+    `insert into public.organizations(id,name,slug) values('${other}','Otra org ficticia','live-other');insert into auth.users(id,email) values ${[admin, reader, operator, scoped, pending, outsider, contentReader].map((user, i) => `('${user}','live-${i}@example.invalid')`).join(",")};update public.profiles set approved_at=now() where user_id<>'${pending}';insert into public.memberships(org_id,user_id,status) values ${[admin, reader, operator, scoped, pending, contentReader].map((user) => `('${org}','${user}','${user === pending ? "pending" : "approved"}')`).join(",")},('${other}','${outsider}','approved');insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${admin}','administer',null),('${org}','${reader}','read_agenda',null),('${org}','${operator}','operate_live',null),('${org}','${contentReader}','read_agenda',null),('${org}','${contentReader}','read_content',null),('${org}','${scoped}','operate_live','10000000-0000-4000-8000-000000000201'),('${other}','${outsider}','administer',null);`,
   );
 });
 afterAll(async () => db.close());
@@ -159,4 +160,52 @@ it("keeps operator notes out of the other readers snapshot", async () => {
   const r = await snapshot(reader, m.meetingId);
   expect(partsOf(r)[0].note).toBeNull();
   expect(JSON.stringify(r)).not.toContain("Pasar lista");
+});
+
+it("denies raw parts reads even with read_content or administer", async () => {
+  const m = await meeting();
+  const block = (await snapshot(operator, m.meetingId)).blocks[0];
+  for (const user of [contentReader, admin, reader, operator, pending, outsider, null]) {
+    await db.exec(`set role ${user ? "authenticated" : "anon"};select set_config('request.jwt.claim.sub','${user ?? ""}',false)`);
+    try {
+      await expect(db.query("select note, area_notes from public.block_parts where block_id=$1", [block.id]))
+        .rejects.toMatchObject({ code: "42501" });
+    } finally {
+      await db.exec("reset role");
+    }
+  }
+  // Privileged editor and live projections continue to work after revoking
+  // the raw table grant; no change to the frozen published content is needed.
+  expect(partsOf(await snapshot(operator, m.meetingId))[0].note).toBe("Pasar lista");
+  expect(partsOf(await snapshot(contentReader, m.meetingId))[0].note).toBeNull();
+});
+
+it("returns only the caller's area indications, never another area's", async () => {
+  const team = "10000000-0000-4000-8000-000000000201";
+  const otherTeam = "10000000-0000-4000-8000-000000000202";
+  await db.query("insert into public.area_roles(org_id,user_id,team_id,level,granted_by) values($1,$2,$3,'responsible',$4) on conflict do nothing", [org, contentReader, team, admin]);
+  const m = await meeting(true, [
+    { ...parts[0], areaNotes: { [team]: "Indicación propia", [otherTeam]: "Indicación ajena" } },
+    parts[1],
+  ]);
+  const own = partsOf(await snapshot(contentReader, m.meetingId))[0];
+  expect(own.areaNotes).toEqual({ [team]: "Indicación propia" });
+  expect(JSON.stringify(own)).not.toContain("Indicación ajena");
+  expect(partsOf(await snapshot(operator, m.meetingId))[0].areaNotes).toEqual({
+    [team]: "Indicación propia", [otherTeam]: "Indicación ajena",
+  });
+});
+
+it("checks availability for a named part rather than bypassing assignments", async () => {
+  const person = id(50);
+  await db.query("insert into public.people(id,org_id,first_name,last_name) values($1,$2,'Persona','Parte')", [person, org]);
+  await db.query("insert into public.person_unavailability(org_id,person_id,starts_on,ends_on) values($1,$2,'2029-10-01','2029-10-01')", [org, person]);
+  await expect(meeting(true, [{ ...parts[0], personId: person }, parts[1]])).rejects.toThrow(/Person unavailable/);
+  await db.query("delete from public.person_unavailability where person_id=$1", [person]);
+  const first = await meeting(true, [{ ...parts[0], personId: person }, parts[1]]);
+  await meeting(true, [{ ...parts[0], personId: person }, parts[1]]);
+  const conflicts = await rpc(admin, "get_staffing_conflicts", [first.meetingId]) as { description: string }[];
+  expect(conflicts.some((c) => c.description.includes("Parte"))).toBe(true);
+  await start(await snapshot(operator,first.meetingId));
+  expect((await db.query("select id from private.live_participants where meeting_id=$1 and person_id=$2",[first.meetingId,person])).rows).toHaveLength(1);
 });

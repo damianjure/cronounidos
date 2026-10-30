@@ -17,10 +17,12 @@ describe("participant inputs", () => {
     expect(addParticipantInput.safeParse(base).success).toBe(false);
   });
   it("confirmation notes are optional and bounded", () => {
-    const base = { meetingId: id(), participantId: id(), status: "confirmed" };
+    const base = { meetingId: id(), participantId: id(), status: "confirmed", expectedVersion: "1" };
     expect(confirmParticipantInput.parse(base).note).toBe("");
     expect(confirmParticipantInput.safeParse({ ...base, note: "x".repeat(201) }).success).toBe(false);
     expect(confirmParticipantInput.safeParse({ ...base, status: "maybe" }).success).toBe(false);
+    expect(confirmParticipantInput.safeParse({ ...base, expectedVersion: undefined }).success).toBe(false);
+    expect(confirmParticipantInput.safeParse({ ...base, expectedVersion: "0" }).success).toBe(false);
   });
   it("drops untouched form fields", () => {
     const f = new FormData();

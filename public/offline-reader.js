@@ -1,12 +1,99 @@
 // Read-only offline view. Reads the copy Crono US keeps in IndexedDB
 // (decision 3, 26/10/2026): "lo mío", the published program and the repertoire
-// of the next meetings. It never writes data and never calls the network.
+// of the next meetings. It never calls the network or authorizes server access.
 // Text is always inserted with textContent, never as HTML.
 (function () {
   var TTL = 7 * 24 * 60 * 60 * 1000;
   var SKEW = 5 * 60 * 1000;
   var DB = "crono-offline";
   var ZONE = "America/Argentina/Buenos_Aires";
+  function authorized(snapshot, cookie, prefix, grant) {
+    if (
+      !snapshot ||
+      typeof snapshot.userId !== "string" ||
+      typeof snapshot.syncedAt !== "string"
+    )
+      return false;
+    var name =
+      "crono-offline-identity-" + (prefix === "/crono" ? "crono" : "root");
+    try {
+      var matches = cookie
+        .split(";")
+        .map(function (v) {
+          return v.trim();
+        })
+        .filter(function (v) {
+          return v.indexOf(name + "=") === 0;
+        });
+      var expected = snapshot.userId + ":" + snapshot.syncedAt;
+      var epochs = cookie
+        .split(";")
+        .map(function (v) {
+          return v.trim();
+        })
+        .filter(function (v) {
+          return v.indexOf(name + "-auth-epoch=") === 0;
+        });
+      if (epochs.length > 1) return false;
+      var epoch = epochs.length
+        ? decodeURIComponent(epochs[0].slice((name + "-auth-epoch=").length))
+        : "";
+      return (
+        matches.length === 1 &&
+        decodeURIComponent(matches[0].slice(name.length + 1)) === expected &&
+        grant === expected + "|" + epoch
+      );
+    } catch {
+      return false;
+    }
+  }
+  // Recheck an already-open view too: logout in another tab must clear its DOM.
+  function watch(doc, root, snapshot, env) {
+    var last = null;
+    function check() {
+      var allowed = false;
+      try {
+        allowed =
+          doc.visibilityState !== "hidden" &&
+          authorized(
+            snapshot,
+            doc.cookie,
+            env.prefix,
+            env.storage.getItem(
+              "crono-offline-identity-" +
+                (env.prefix === "/crono" ? "crono" : "root") +
+                "-grant",
+            ),
+          );
+      } catch {
+        /* Cookies/storage denied: hide, not unbound fallback. */
+      }
+      allowed = allowed && !expired(snapshot.syncedAt, env.now());
+      if (allowed !== last) {
+        render(doc, root, allowed ? snapshot : null, env.now());
+        last = allowed;
+      }
+      return allowed;
+    }
+    check();
+    env.window.addEventListener("storage", check);
+    env.window.addEventListener("focus", check);
+    env.window.addEventListener("pageshow", check);
+    env.window.addEventListener("crono-offline-revoked", check);
+    doc.addEventListener("visibilitychange", check);
+    // Cookie changes do not emit storage events. This also expires an open copy.
+    var timer = env.window.setInterval(check, 1000);
+    env.window.addEventListener("pagehide", function () {
+      render(doc, root, null, env.now());
+      last = null;
+    });
+    return {
+      check: check,
+      stop: function () {
+        env.window.clearInterval(timer);
+      },
+    };
+  }
   function expired(syncedAt, now) {
     var t = Date.parse(syncedAt);
     return !isFinite(t) || now < t - SKEW || now - t >= TTL;
@@ -147,12 +234,12 @@
             db.close();
             done(null);
           };
-        } catch (e) {
+        } catch {
           db.close();
           done(null);
         }
       };
-    } catch (e) {
+    } catch {
       done(null);
     }
   }
@@ -165,7 +252,7 @@
       var list = [];
       try {
         list = JSON.parse(storage.getItem(QUEUE) || "[]");
-      } catch (e) {
+      } catch {
         list = [];
       }
       if (!Array.isArray(list)) list = [];
@@ -173,11 +260,13 @@
       if (!isFinite(age)) return;
       list.push({ event: "offline_copy_opened", valueMs: Math.max(0, age) });
       storage.setItem(QUEUE, JSON.stringify(list.slice(-20)));
-    } catch (e) {
+    } catch {
       /* diagnostics must never break the offline copy */
     }
   }
   var api = {
+    authorized: authorized,
+    watch: watch,
     expired: expired,
     render: render,
     load: load,
@@ -189,16 +278,33 @@
     if (root)
       load(indexedDB, function (snapshot) {
         var now = Date.now();
-        var shown = render(document, root, snapshot, now);
+        var prefix =
+          location.pathname === "/crono" ||
+          location.pathname.indexOf("/crono/") === 0
+            ? "/crono"
+            : "";
+        var shown = false;
+        try {
+          shown = watch(document, root, snapshot, {
+            prefix: prefix,
+            storage: window.localStorage,
+            window: window,
+            now: Date.now,
+          }).check();
+        } catch {
+          render(document, root, null, now);
+        }
         if (shown) {
           try {
             queueOpened(window.localStorage, snapshot.syncedAt, now);
-          } catch (e) {
+          } catch {
             /* storage blocked */
           }
         }
         // Expired or unreadable: remove the database instead of keeping it around.
-        if (!shown && snapshot) indexedDB.deleteDatabase(DB);
+        // Do not delete another tab's newer copy merely because this view is unbound.
+        if (snapshot && expired(snapshot.syncedAt, now))
+          indexedDB.deleteDatabase(DB);
       });
   }
 })();

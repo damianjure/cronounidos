@@ -1,4 +1,6 @@
 "use server";
+import { cookies } from "next/headers";
+import { revokedOfflineCookies } from "@/lib/offline/identity";
 import { googleAuthEnabled, googleAuthorizeUrl } from "@/lib/google-auth";
 import { appBaseUrl } from "@/lib/app-path";
 import { redirect } from "next/navigation";
@@ -53,6 +55,9 @@ export async function authAction(
       }),
     };
   const client = await serverClient();
+  // Changing identity hides the previous copy even if navigation is interrupted.
+  const jar = await cookies();
+  revokedOfflineCookies().forEach((cookie) => jar.set(cookie));
   if (mode === "signup") {
     const displayName = String(form.get("displayName") ?? "").trim();
     if (displayName.length < 2 || displayName.length > 100)
@@ -104,6 +109,8 @@ export async function signOut() {
   const { error } = await c.auth.signOut();
   if (error)
     throw new Error("No se pudo cerrar la sesión. Intentá nuevamente.");
+  const jar = await cookies();
+  revokedOfflineCookies().forEach((cookie) => jar.set(cookie));
   redirect("/salida");
 }
 export async function requestAccess(form: FormData) {

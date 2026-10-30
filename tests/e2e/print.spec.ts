@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "../helpers/local-browser";
 test("imprimir: la hoja muestra el cronograma y oculta la interfaz", async ({
   page,
 }) => {

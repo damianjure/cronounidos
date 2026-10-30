@@ -132,11 +132,11 @@ it("a person with an account confirms themself or Producción does, recording wh
   const m = await meeting();
   const own = await add(production, m.meetingId, blockKey(1), pSelf, null, "Oración");
   const none = await add(production, m.meetingId, blockKey(2), pNoAccount, null, "Cierre");
-  await expect(rpc(stranger, "confirm_participant", [own, "confirmed", null])).rejects.toThrow(/Forbidden/);
-  await expect(rpc(self, "confirm_participant", [none, "confirmed", null])).rejects.toThrow(/Forbidden/);
-  await expect(rpc(null, "confirm_participant", [own, "confirmed", null])).rejects.toThrow();
-  await rpc(self, "confirm_participant", [own, "confirmed", null]);
-  await rpc(production, "confirm_participant", [none, "confirmed", null]);
+  await expect(rpc(stranger, "confirm_participant", [own, "confirmed", null, 1])).rejects.toThrow(/Forbidden/);
+  await expect(rpc(self, "confirm_participant", [none, "confirmed", null, 1])).rejects.toThrow(/Forbidden/);
+  await expect(rpc(null, "confirm_participant", [own, "confirmed", null, 1])).rejects.toThrow();
+  await rpc(self, "confirm_participant", [own, "confirmed", null, 1]);
+  await rpc(production, "confirm_participant", [none, "confirmed", null, 1]);
   const rows = await list(production, m.meetingId);
   expect(rows.find((r) => r.id === own)).toMatchObject({ status: "confirmed", confirmedBy: "La propia persona" });
   expect(rows.find((r) => r.id === none)).toMatchObject({ status: "confirmed", confirmedBy: "Producción" });
@@ -148,10 +148,10 @@ it("a group occupies one position and its referent or Producción confirms with 
   const g1 = await add(production, m.meetingId, blockKey(2), null, coro, "");
   const g2 = await add(production, m.meetingId, blockKey(2), null, lone, "");
   await expect(add(production, m.meetingId, blockKey(2), null, coro, "")).rejects.toThrow();
-  await expect(rpc(self, "confirm_participant", [g1, "confirmed", null])).rejects.toThrow(/Forbidden/);
-  await expect(rpc(referent, "confirm_participant", [g2, "confirmed", null])).rejects.toThrow(/Forbidden/);
-  await rpc(referent, "confirm_participant", [g1, "confirmed", "Vienen 6"]);
-  await rpc(production, "confirm_participant", [g2, "unavailable", "Sin quinteto"]);
+  await expect(rpc(self, "confirm_participant", [g1, "confirmed", null, 1])).rejects.toThrow(/Forbidden/);
+  await expect(rpc(referent, "confirm_participant", [g2, "confirmed", null, 1])).rejects.toThrow(/Forbidden/);
+  await rpc(referent, "confirm_participant", [g1, "confirmed", "Vienen 6", 1]);
+  await rpc(production, "confirm_participant", [g2, "unavailable", "Sin quinteto", 1]);
   const rows = await list(production, m.meetingId);
   expect(rows.find((r) => r.id === g1)).toMatchObject({ status: "confirmed", note: "Vienen 6", kind: "group", label: "Coro" });
   expect(rows.filter((r) => r.kind === "group")).toHaveLength(2);
@@ -170,13 +170,13 @@ it("counts in coverage as one row per participant or group, with no names", asyn
 it("enforces the confirmation and creation rules", async () => {
   const m = await meeting();
   const own = await add(production, m.meetingId, blockKey(1), pSelf, null, "Oración");
-  await rpc(self, "confirm_participant", [own, "confirmed", null]);
+  await rpc(self, "confirm_participant", [own, "confirmed", null, 1]);
   // Only Producción can send a participant back to pending.
-  await expect(rpc(self, "confirm_participant", [own, "pending", null])).rejects.toThrow(/Forbidden/);
-  await rpc(production, "confirm_participant", [own, "pending", null]);
+  await expect(rpc(self, "confirm_participant", [own, "pending", null, 2])).rejects.toThrow(/Forbidden/);
+  await rpc(production, "confirm_participant", [own, "pending", null, 2]);
   const row = (await list(production, m.meetingId)).find((r) => r.id === own)!;
   expect(row).toMatchObject({ status: "pending", confirmedBy: null });
-  await expect(rpc(self, "confirm_participant", [own, "confirmed", "x".repeat(201)])).rejects.toThrow(/Note too long/);
+  await expect(rpc(self, "confirm_participant", [own, "confirmed", "x".repeat(201), 3])).rejects.toThrow(/Note too long/);
   await expect(add(production, m.meetingId, blockKey(99), pReferent, null)).rejects.toThrow(/Invalid block/);
   await expect(add(production, m.meetingId, blockKey(1), pReferent, "c0000000-0000-4000-8000-0000000000ff")).rejects.toThrow();
   await db.exec(`update public.meetings set status='finished' where id='${m.meetingId}'`);
@@ -209,4 +209,101 @@ it("is isolated per organization and closed to direct table access", async () =>
       await expect(db.query(`select * from public.${table}`)).rejects.toThrow();
       await db.exec("reset role");
     }
+});
+
+it("keeps the decline and removal in a private append-only history", async () => {
+  const m = await meeting();
+  const pid = await add(production, m.meetingId, blockKey(1), pSelf, null);
+  await rpc(self, "confirm_participant", [pid, "unavailable", "No puedo llegar", 1]);
+  await rpc(production, "confirm_participant", [pid, "confirmed", null, 2]);
+  await rpc(production, "remove_block_participant", [pid, 3]);
+  const events = (await db.query<{ event: string; previous: { note: string } | null; next: { note: string; status: string } | null }>(
+    "select event, previous, next from private.participant_events where participant_id=$1 order by sequence", [pid],
+  )).rows;
+  expect(events.map((e) => e.event)).toEqual(["created", "responded", "responded", "removed"]);
+  expect(events[1].next).toMatchObject({ status: "unavailable", note: "No puedo llegar" });
+  expect(events[2].previous?.note).toBe("No puedo llegar");
+  expect(events[3].previous).toMatchObject({ status: "confirmed" });
+  expect(events[3].next).toBeNull();
+  await db.exec("set role authenticated");
+  try {
+    await expect(db.query("select * from private.participant_events")).rejects.toMatchObject({ code: "42501" });
+    await expect(db.query("delete from private.participant_events")).rejects.toMatchObject({ code: "42501" });
+  } finally { await db.exec("reset role"); }
+});
+
+it.each(["finished", "cancelled"])("refuses confirmation and removal after %s", async (status) => {
+  const m = await meeting();
+  const pid = await add(production, m.meetingId, blockKey(1), pSelf, null);
+  await db.query("update public.meetings set status=$1 where id=$2", [status, m.meetingId]);
+  await expect(rpc(self, "confirm_participant", [pid, "confirmed", null, 1])).rejects.toThrow(/Meeting closed/);
+  await expect(rpc(production, "remove_block_participant", [pid, 1])).rejects.toThrow(/Meeting closed/);
+  expect((await list(production, m.meetingId)).find((r) => r.id === pid)?.status).toBe("pending");
+  expect((await list(production, m.meetingId)).find((r) => r.id === pid)).toMatchObject({ canConfirm: false, canRemove: false });
+});
+
+it("rejects stale responses and stale removals without changing the winner", async () => {
+  const m = await meeting();
+  const pid = await add(production, m.meetingId, blockKey(1), pSelf, null);
+  await rpc(self, "confirm_participant", [pid, "confirmed", null, 1]);
+  await expect(rpc(production, "confirm_participant", [pid, "unavailable", "Pantalla vieja", 1])).rejects.toThrow(/Participant version conflict/);
+  await expect(rpc(production, "remove_block_participant", [pid, 1])).rejects.toThrow(/Participant version conflict/);
+  expect((await list(production, m.meetingId)).find((r) => r.id === pid)).toMatchObject({ status: "confirmed", version: 2 });
+});
+
+it("exposes response history only through the original row audience", async () => {
+  const m = await meeting();
+  const pid = await add(production, m.meetingId, blockKey(1), pSelf, null);
+  await rpc(self, "confirm_participant", [pid, "unavailable", "Motivo privado", 1]);
+  const mine = (await list(self, m.meetingId)).find((r) => r.id === pid);
+  expect(mine).toMatchObject({ history: [
+    { event: "created", status: "pending" },
+    { event: "responded", status: "unavailable", note: "Motivo privado" },
+  ] });
+  expect(JSON.stringify(mine)).not.toContain(self);
+  expect(await list(stranger, m.meetingId)).toEqual([]);
+  await expect(list(outsider, m.meetingId)).rejects.toThrow(/Forbidden/);
+  await expect(rpc(self, "confirm_participant", [pid, "confirmed", null, null])).rejects.toThrow(/version conflict/);
+  await expect(rpc(self, "confirm_participant", [pid, "confirmed", null])).rejects.toThrow(/does not exist/);
+  await expect(rpc(production, "remove_block_participant", [pid])).rejects.toThrow(/does not exist/);
+});
+
+it("checks unavailability and reuses an explicitly justified exception", async () => {
+  const m = await meeting();
+  await db.query("insert into public.person_unavailability(org_id,person_id,starts_on,ends_on) values($1,$2,'2029-10-01','2029-10-01')", [org, pNoAccount]);
+  try {
+    await expect(add(production, m.meetingId, blockKey(1), pNoAccount, null)).rejects.toThrow(/Person unavailable/);
+    await rpc(production, "justify_unavailable_assignment", [m.meetingId, pNoAccount, "Excepción acordada con la persona"]);
+    await expect(add(production, m.meetingId, blockKey(1), pNoAccount, null)).resolves.toBeTruthy();
+  } finally {
+    await db.query("delete from public.person_unavailability where org_id=$1 and person_id=$2", [org, pNoAccount]);
+  }
+});
+
+it("includes simultaneous participants in the existing justified conflict flow", async () => {
+  const first = await meeting();
+  const second = await meeting();
+  await add(production, first.meetingId, blockKey(1), pSelf, null);
+  await add(production, second.meetingId, blockKey(1), pSelf, null);
+  const conflicts = await rpc(production, "get_staffing_conflicts", [first.meetingId]) as { fingerprint: string; justification: string | null }[];
+  expect(conflicts.length).toBeGreaterThan(0);
+  expect(conflicts[0].justification).toBeNull();
+  await rpc(production, "justify_staffing_conflict", [first.meetingId, conflicts[0].fingerprint, "La persona acordó cubrir ambos momentos"]);
+  const justified = await rpc(production, "get_staffing_conflicts", [first.meetingId]) as { fingerprint: string; justification: string | null }[];
+  expect(justified.find((r) => r.fingerprint === conflicts[0].fingerprint)?.justification).toBe("La persona acordó cubrir ambos momentos");
+});
+
+it("captures individual participants for feedback when the live starts", async () => {
+  const m = await meeting();
+  await add(production,m.meetingId,blockKey(1),pSelf,null);
+  const away = await add(production,m.meetingId,blockKey(2),pNoAccount,null);
+  await rpc(production,"confirm_participant",[away,"unavailable",null,1]);
+  await rpc(production,"transition_live",[m.meetingId,0,crypto.randomUUID(),"start"]);
+  const captured = (await db.query<{person_id: string}>("select person_id from private.live_participants where meeting_id=$1",[m.meetingId])).rows.map((r)=>r.person_id);
+  expect(captured).toContain(pSelf);
+  expect(captured).not.toContain(pNoAccount);
+  await add(production,m.meetingId,blockKey(2),pReferent,null);
+  expect((await db.query("select id from private.live_participants where meeting_id=$1 and person_id=$2",[m.meetingId,pReferent])).rows).toHaveLength(1);
+  await rpc(production,"remove_block_participant",[(await list(production,m.meetingId)).find((r)=>r.status==='pending')!.id,1]);
+  expect((await db.query("select id from private.live_participants where meeting_id=$1 and person_id=$2",[m.meetingId,pSelf])).rows).toHaveLength(1);
 });

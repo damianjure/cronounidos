@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "../helpers/local-browser";
 test("ingreso enfocado: sin menú interno, enlaces amplios y sin regla de alta", async ({
   page,
 }) => {

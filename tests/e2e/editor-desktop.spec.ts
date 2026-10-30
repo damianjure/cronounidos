@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "../helpers/local-browser";
 import AxeBuilder from "@axe-core/playwright";
 
 test.beforeEach(async ({ page }, info) => {

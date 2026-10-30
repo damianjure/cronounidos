@@ -1,0 +1,172 @@
+"use server";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { requireAccess } from "@/lib/auth";
+import { playlistUrl } from "@/lib/media-links";
+import { addBlockLink } from "@/lib/music/block-link";
+import { rpcErrorCode } from "@/lib/music/errors";
+import {
+  addItem,
+  moveItem,
+  removeItem,
+  repertoireView,
+  toSaveItems,
+  type RepertoireEntry,
+} from "@/lib/music/repertoire";
+
+const ids = z.object({ meetingId: z.uuid() });
+const back = (id: string, flag: "ok" | "error", value: string) =>
+  redirect(`/repertorio/${id}?${flag}=${value}`);
+
+async function context(form: FormData) {
+  const parsed = ids.safeParse({ meetingId: form.get("meetingId") });
+  if (!parsed.success) return redirect("/repertorio");
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  return { access, meetingId: parsed.data.meetingId };
+}
+
+// The current draft, so each action edits it and saves the whole list again.
+async function draft(form: FormData) {
+  const { access, meetingId } = await context(form);
+  const found = await access.client.rpc("get_repertoire", {
+    p_meeting: meetingId,
+  });
+  const view = repertoireView.safeParse(found.data);
+  if (found.error || !view.success || view.data.scope !== "music")
+    return back(meetingId, "error", "permiso");
+  const expected = z.coerce.number().int().nonnegative().safeParse(form.get("expectedVersion") ?? undefined);
+  if (!expected.success || expected.data !== view.data.version)
+    return back(meetingId, "error", "conflicto");
+  const items: RepertoireEntry[] = view.data.items.map((i) => ({
+    songId: i.songId,
+    blockKey: i.blockKey,
+    key: i.key ?? null,
+  }));
+  return { access, meetingId, items, version: expected.data, playlist: view.data.playlist ?? null };
+}
+
+async function persist(
+  d: Awaited<ReturnType<typeof draft>>,
+  items: RepertoireEntry[],
+  playlist: string | null,
+  okCode: string,
+) {
+  const { error } = await d.access.client.rpc("save_repertoire", {
+    p_meeting: d.meetingId,
+    p_items: toSaveItems(items),
+    p_playlist: playlist,
+    p_expected_version: d.version,
+  });
+  if (error) return back(d.meetingId, "error", rpcErrorCode(error.message));
+  revalidatePath(`/repertorio/${d.meetingId}`);
+  return back(d.meetingId, "ok", okCode);
+}
+
+const addInput = z.object({
+  blockKey: z.uuid(),
+  songId: z.uuid().optional(),
+  title: z.string().trim().min(1).max(200).optional(),
+  artist: z.string().trim().max(200).optional(),
+  tag: z.enum(["choir", "music", "both"]).optional(),
+  key: z.string().trim().max(12).optional(),
+});
+// Adds a library song, or creates it (with who added it) when it is new.
+export async function addSong(form: FormData) {
+  const d = await draft(form);
+  const p = addInput.safeParse({
+    blockKey: form.get("blockKey"),
+    songId: form.get("songId") || undefined,
+    title: form.get("title") || undefined,
+    artist: form.get("artist") || undefined,
+    tag: form.get("tag") || undefined,
+    key: form.get("key") || undefined,
+  });
+  if (!p.success || (!p.data.songId && !(p.data.title && p.data.tag)))
+    return back(d.meetingId, "error", "datos");
+  let songId = p.data.songId;
+  if (!songId) {
+    const created = await d.access.client.rpc("add_library_song", {
+      p_org: d.access.orgId,
+      p_title: p.data.title,
+      p_artist: p.data.artist ?? null,
+      p_tag: p.data.tag,
+    });
+    if (created.error || typeof created.data !== "string")
+      return back(d.meetingId, "error", rpcErrorCode(created.error?.message));
+    songId = created.data;
+  }
+  return persist(
+    d,
+    addItem(d.items, {
+      songId,
+      blockKey: p.data.blockKey,
+      key: p.data.key ?? null,
+    }),
+    d.playlist,
+    "agregada",
+  );
+}
+
+export async function removeSong(form: FormData) {
+  const d = await draft(form);
+  const songId = z.uuid().safeParse(form.get("songId"));
+  if (!songId.success) return back(d.meetingId, "error", "datos");
+  return persist(d, removeItem(d.items, songId.data), d.playlist, "quitada");
+}
+
+export async function moveSong(form: FormData) {
+  const d = await draft(form);
+  const p = z
+    .object({ songId: z.uuid(), dir: z.enum(["up", "down"]) })
+    .safeParse({ songId: form.get("songId"), dir: form.get("dir") });
+  if (!p.success) return back(d.meetingId, "error", "datos");
+  return persist(
+    d,
+    moveItem(d.items, p.data.songId, p.data.dir),
+    d.playlist,
+    "movida",
+  );
+}
+
+export async function savePlaylist(form: FormData) {
+  const d = await draft(form);
+  let url: string | null;
+  try {
+    url = playlistUrl(String(form.get("playlist") ?? ""));
+  } catch {
+    return back(d.meetingId, "error", "playlist");
+  }
+  return persist(d, d.items, url, "playlist");
+}
+
+export async function shareRepertoire(form: FormData) {
+  const { access, meetingId } = await context(form);
+  const { error } = await access.client.rpc("share_repertoire", {
+    p_meeting: meetingId,
+  });
+  if (error) return back(meetingId, "error", rpcErrorCode(error.message));
+  revalidatePath(`/repertorio/${meetingId}`);
+  return back(meetingId, "ok", "compartido");
+}
+
+export async function addLink(form: FormData) {
+  const { access, meetingId } = await context(form);
+  const r = await addBlockLink(access.client, form);
+  if (r.error) return back(meetingId, "error", r.error);
+  revalidatePath(`/repertorio/${meetingId}`);
+  return back(meetingId, "ok", "enlace");
+}
+
+export async function removeLink(form: FormData) {
+  const { access, meetingId } = await context(form);
+  const id = z.uuid().safeParse(form.get("linkId"));
+  if (!id.success) return back(meetingId, "error", "datos");
+  const { error } = await access.client.rpc("remove_block_link", {
+    p_link: id.data,
+  });
+  if (error) return back(meetingId, "error", rpcErrorCode(error.message));
+  revalidatePath(`/repertorio/${meetingId}`);
+  return back(meetingId, "ok", "enlace-quitado");
+}

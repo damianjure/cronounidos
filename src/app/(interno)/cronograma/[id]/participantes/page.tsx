@@ -20,6 +20,9 @@ const errors: Record<string, string> = {
   repetido: "Esa persona o grupo ya está en el bloque.",
   datos: "Faltan datos o no son válidos.",
   guardar: "No se pudo guardar. Intentá de nuevo.",
+  conflicto: "La participación cambió. Revisá la respuesta actual antes de volver a guardar.",
+  cerrada: "La reunión ya está cerrada o cancelada. No se modificó la participación.",
+  disponibilidad: "La persona marcó que no está disponible. Elegí otra persona o registrá un motivo acordado de excepción.",
 };
 
 export default async function Participants({
@@ -86,7 +89,7 @@ export default async function Participants({
           {errors[query.error] ?? errors.guardar}
         </p>
       )}
-      {query.ok && <p role="status">Cambios guardados.</p>}
+      {query.ok && <p role="status">Cambios guardados. {production && <Link href={`/cronograma/${id}/puestos`}>Revisar cruces y justificar excepciones</Link>}</p>}
       <p className="notice">
         Cada participante o grupo cuenta como un puesto requerido en la cobertura:{" "}
         {summary.confirmed}/{summary.total} confirmados. Los invitados de una vez no
@@ -134,6 +137,10 @@ export default async function Participants({
               <input name="function" maxLength={80} />
             </label>
             <SubmitButton>Agregar participante o grupo</SubmitButton>
+            <label className="field">
+              Motivo de excepción de disponibilidad (opcional, solo para una persona)
+              <input name="unavailableReason" minLength={3} maxLength={300} />
+            </label>
           </form>
           <details>
             <summary>Crear un grupo (coro, quinteto…)</summary>
@@ -175,6 +182,17 @@ export default async function Participants({
                 {r.confirmedBy ? ` (por ${r.confirmedBy})` : ""}
               </p>
               {r.note && <p className="muted">Nota: {r.note}</p>}
+              {r.history.length > 0 && (
+                <details>
+                  <summary>Historial de respuestas</summary>
+                  <ul>{r.history.map((h, i) => <li key={i}>
+                    {h.event === "baseline" ? "Estado al activar el historial" : h.event === "created" ? "Participación agregada" : "Respuesta guardada"}
+                    {h.status ? ` · ${STATUS_LABEL[h.status]}` : ""}
+                    {h.note ? ` · ${h.note}` : ""}
+                    {" · "}<time dateTime={h.at}>{new Date(h.at).toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" })}</time>
+                  </li>)}</ul>
+                </details>
+              )}
               {production && r.kind === "person" && r.hasAccount === false && (
                 <p className="muted">Sin cuenta: confirma Producción.</p>
               )}
@@ -182,6 +200,7 @@ export default async function Participants({
                 <form action={confirmParticipant} className="editor-toolbar">
                   <input type="hidden" name="meetingId" value={id} />
                   <input type="hidden" name="participantId" value={r.id} />
+                  <input type="hidden" name="expectedVersion" value={r.version} />
                   <label className="field">
                     Nota (opcional)
                     <input name="note" maxLength={200} defaultValue={r.note ?? ""} />
@@ -194,10 +213,11 @@ export default async function Participants({
                   </button>
                 </form>
               )}
-              {production && (
+              {r.canRemove && (
                 <form action={removeParticipant}>
                   <input type="hidden" name="meetingId" value={id} />
                   <input type="hidden" name="participantId" value={r.id} />
+                  <input type="hidden" name="expectedVersion" value={r.version} />
                   <button className="button button-outline">Quitar</button>
                 </form>
               )}

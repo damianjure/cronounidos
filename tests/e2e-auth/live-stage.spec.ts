@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "../helpers/local-browser";
 import { createClient } from "@supabase/supabase-js";
 import { emptyBlock, snapshotSchema } from "../../src/lib/editor/model";
 const email = "e2e-admin@cronounidos.invalid";
@@ -106,6 +106,12 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
   // Planning sees the short live indication; nobody is assigned here yet.
   await expect(nextCard).toContainText("Agradecer y despedir");
   await expect(nextCard).toContainText("Sin responsables asignados.");
+  if (info.project.name === "mobile-auth") {
+    const plan = page.locator("details.live-plan-fold");
+    await expect(plan).not.toHaveAttribute("open");
+    await plan.locator("summary").first().click();
+    await expect(plan).toHaveAttribute("open", "");
+  }
   await expect(
     page.locator('.live-row[data-focus="now"]', {
       hasText: "Apertura escenario",

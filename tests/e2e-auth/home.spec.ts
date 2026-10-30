@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "../helpers/local-browser";
 import AxeBuilder from "@axe-core/playwright";
 const email = "e2e-admin@cronounidos.invalid";
 async function login(page: Page) {

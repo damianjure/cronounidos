@@ -5,12 +5,14 @@ import { listFilters } from "@/lib/schedule-list";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { requireAccess } from "@/lib/auth";
-import { signOut } from "@/app/auth/actions";
+import { LogoutForm } from "@/components/logout-form";
 import { calendarAssignment } from "@/lib/calendar/ics";
 import { onboardingSteps } from "@/lib/onboarding";
 import { z } from "zod";
 import { LEVEL_LABEL, SPECIAL_LABEL, showWelcome, welcome } from "@/lib/welcome";
 import { acknowledgeWelcome } from "./actions";
+import { loadNavContext } from "@/lib/nav-context";
+import { areaOverviewSchema, areaProgress, stateLabel } from "@/lib/area-prep";
 export default async function Dashboard() {
   const access = await requireAccess();
   if (access.state !== "approved") return null;
@@ -43,6 +45,21 @@ export default async function Dashboard() {
   const introParsed = welcome.safeParse(intro.data);
   const firstEntry = introParsed.success ? introParsed.data : null;
   const own = z.array(calendarAssignment).safeParse(mine.data);
+  // Producción / Admin: how each area is preparing the next meeting, apart from
+  // staffing coverage. Degrades on its own like every other card.
+  const roles = await loadNavContext(access.client, access.orgId);
+  const seesAreas = !!roles && (roles.admin || roles.special === "production");
+  const nextMeeting = upcoming.data?.[0];
+  const overview =
+    seesAreas && nextMeeting
+      ? areaOverviewSchema.safeParse(
+          (
+            await access.client.rpc("area_overview", {
+              p_meeting: nextMeeting.id,
+            })
+          ).data,
+        )
+      : null;
   // Each card degrades on its own: supabase-js returns errors as values, so a
   // failed query must never take the whole home down on a Sunday.
   const assignmentsFailed = !!mine.error || !own.success;
@@ -172,6 +189,44 @@ export default async function Dashboard() {
           </ol>
         </section>
       )}
+      {seesAreas && nextMeeting && (
+        <section className="panel" aria-labelledby="areas-title">
+          <h2 id="areas-title">Preparación por área</h2>
+          <p className="muted">
+            {nextMeeting.title} · {dateLabel(nextMeeting.date)}. Es aparte de la
+            cobertura de personas.
+          </p>
+          {overview?.success ? (
+            <ul className="member-list">
+              {overview.data.map((area) => (
+                <li key={area.teamId}>
+                  <strong>{area.name}</strong>{" "}
+                  <span className="pill">{stateLabel(area.state)}</span>
+                  <p className="muted">
+                    {
+                      areaProgress([
+                        ...Array.from({ length: area.requiredDone }, () => ({
+                          required: true,
+                          done: true,
+                        })),
+                        ...Array.from(
+                          { length: area.required - area.requiredDone },
+                          () => ({ required: true, done: false }),
+                        ),
+                      ]).label
+                    }
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted" role="status">
+              No pudimos cargar el estado de las áreas. Probá de nuevo en un
+              rato.
+            </p>
+          )}
+        </section>
+      )}
       <section className="panel" aria-labelledby="assignments-title">
         <h2 id="assignments-title">Tus asignaciones</h2>
         {!assignmentsFailed && assignments.length > 0 && (
@@ -278,9 +333,9 @@ export default async function Dashboard() {
         <p>
           <Link href="/disponibilidad">Mi disponibilidad</Link>
         </p>
-        <form action={signOut}>
+        <LogoutForm>
           <SubmitButton variant="outline">Cerrar sesión</SubmitButton>
-        </form>
+        </LogoutForm>
       </section>
     </>
   );

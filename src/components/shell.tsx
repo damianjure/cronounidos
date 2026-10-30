@@ -3,11 +3,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CalendarDays,
+  CalendarX,
+  ClipboardList,
   Clock3,
   Home,
+  Inbox,
   LayoutList,
   MoreHorizontal,
   MessageSquare,
+  Music2,
   Settings,
   ShieldCheck,
   Users,
@@ -20,18 +24,29 @@ import { LiveMessageBanner } from "./live-message-banner";
 import { useDisplayMode } from "./display-mode";
 import { RouteArrival } from "./route-arrival";
 import { isSectionActive } from "@/lib/schedule-list";
-const navigation = [
-  { href: "/inicio", label: "Inicio", icon: Home },
-  { href: "/cronograma", label: "Cronograma", icon: LayoutList },
-  { href: "/calendario", label: "Calendario", icon: CalendarDays },
-  { href: "/personas", label: "Personas y equipos", icon: Users },
-  { href: "/confirmaciones", label: "Confirmaciones", icon: ShieldCheck },
-  { href: "/feedback", label: "Mi feedback", icon: MessageSquare },
-  { href: "/configuracion", label: "Configuración", icon: Settings },
-];
+import { navigationFor, type NavKey } from "@/lib/nav";
+import { useNavContext } from "./use-nav-context";
+const icons: Record<NavKey, typeof Home> = {
+  inicio: Home,
+  miArea: ClipboardList,
+  cronograma: LayoutList,
+  calendario: CalendarDays,
+  personas: Users,
+  confirmaciones: ShieldCheck,
+  canciones: Music2,
+  repertorio: Music2,
+  pedidos: Inbox,
+  disponibilidad: CalendarX,
+  feedback: MessageSquare,
+  administracion: ShieldCheck,
+  configuracion: Settings,
+};
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const { mobile, desktop } = useDisplayMode();
+  // U2: the sidebar lists every authorized option (no «Más»); the bottom bar
+  // keeps three and sends the rest to «Más».
+  const navigation = navigationFor(useNavContext(path));
   const active = (href: string) =>
     isSectionActive(path, href) ? ("page" as const) : undefined;
   const authPage = [
@@ -83,13 +98,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </span>
         </Link>
         <nav aria-label="Navegación principal">
-          {navigation.map(({ href, label, icon: Icon }) => (
-            <Link key={href} href={href} aria-current={active(href)}>
-              <Icon size={20} />
-              {label}
-              <LinkProgress />
-            </Link>
-          ))}
+          {navigation.all.map(({ key, href, label }) => {
+            const Icon = icons[key];
+            return (
+              <Link key={href} href={href} aria-current={active(href)}>
+                <Icon size={20} />
+                {label}
+                <LinkProgress />
+              </Link>
+            );
+          })}
         </nav>
         <div className="sidebar-footer">
           <ShieldCheck size={22} />
@@ -125,7 +143,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </main>
       <nav className="bottom-nav" aria-label="Navegación móvil">
         {[
-          ...navigation.slice(0, 3),
+          ...navigation.primary.map((entry) => ({
+            ...entry,
+            icon: icons[entry.key],
+          })),
           { href: "/mas", label: "Más", icon: MoreHorizontal },
         ].map(({ href, label, icon: Icon }) => (
           <Link key={href} href={href} aria-current={active(href)}>

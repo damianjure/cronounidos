@@ -1,6 +1,7 @@
 import { offlineExpired, offlineSnapshot, type OfflineSnapshot } from "./model";
 // One record only: the snapshot of the last signed-in user. Keeping a single
-// slot makes "switch user => previous data gone" structural, not a convention.
+// slot replaces old data on sync. The static reader also requires a current
+// identity grant; a single slot alone does not prove who is using the device.
 export const OFFLINE_DB = "crono-offline";
 const STORE = "kv";
 const KEY = "snapshot";
@@ -50,7 +51,11 @@ function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(OFFLINE_DB, 1);
     request.onupgradeneeded = () => request.result.createObjectStore(STORE);
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      const db = request.result;
+      db.onversionchange = () => db.close();
+      resolve(db);
+    };
     request.onerror = () => reject(request.error);
   });
 }
@@ -77,10 +82,11 @@ export const idbBackend: Backend = {
   clear: async () => void (await run("readwrite", (s) => s.clear())),
 };
 // Logout: drop the database itself, not only its rows.
-export function deleteOfflineDatabase(): Promise<void> {
+export function deleteOfflineDatabase(): Promise<boolean> {
   return new Promise((resolve) => {
-    if (typeof indexedDB === "undefined") return resolve();
+    if (typeof indexedDB === "undefined") return resolve(true);
     const request = indexedDB.deleteDatabase(OFFLINE_DB);
-    request.onsuccess = request.onerror = request.onblocked = () => resolve();
+    request.onsuccess = () => resolve(true);
+    request.onerror = request.onblocked = () => resolve(false);
   });
 }

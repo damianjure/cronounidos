@@ -3,7 +3,7 @@ import {
   openMobileEdit,
   finishMobileEdit,
 } from "../helpers/mobile-editor";
-import { test, expect } from "@playwright/test";
+import { test, expect } from "../helpers/local-browser";
 import AxeBuilder from "@axe-core/playwright";
 test.beforeEach(async ({ page }) => {
   await page.goto("/demo/editor");

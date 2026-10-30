@@ -174,3 +174,21 @@ it("marks every unread notice as read", async () => {
   );
   expect(m.redirect).toHaveBeenLastCalledWith("/avisos");
 });
+
+it("keeps a saved answer but reports that marking its notice failed", async () => {
+  m.markOne.mockResolvedValue({ error: { code: "42501" } });
+  await respondFromNotice(form());
+  expect(m.rpc.mock.calls.filter(([name]) => name === "respond_assignments")).toHaveLength(1);
+  expect(m.redirect).toHaveBeenLastCalledWith("/avisos?ok=confirmed&error=lectura-parcial");
+});
+it("reports a failed mark-all instead of silently returning as if it worked", async () => {
+  m.markAll.mockResolvedValue({ error: { code: "network" } });
+  await markAllNoticesRead();
+  expect(m.redirect).toHaveBeenLastCalledWith("/avisos?error=lectura");
+});
+it("also reports a transport exception after the answer was saved", async () => {
+  m.markOne.mockRejectedValue(new Error("network"));
+  await respondFromNotice(form());
+  expect(m.rpc.mock.calls.filter(([name]) => name === "respond_assignments")).toHaveLength(1);
+  expect(m.redirect).toHaveBeenLastCalledWith("/avisos?ok=confirmed&error=lectura-parcial");
+});

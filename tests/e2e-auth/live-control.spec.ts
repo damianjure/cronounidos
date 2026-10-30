@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "../helpers/local-browser";
 import { createClient } from "@supabase/supabase-js";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -140,7 +140,10 @@ commit;`,
     await expect(panel).toContainText("Tenés el control del vivo.");
 
     // Releasing leaves nobody in control; the other operator takes it.
-    await panel.getByRole("button", { name: "Ceder el control" }).click();
+    // Release is distinct from the directed "Ceder a" handoff selector.
+    await panel
+      .getByRole("button", { name: "Soltar el control", exact: true })
+      .click();
     await expect(panel).not.toContainText("Tenés el control del vivo.");
     const taken = await second.rpc("take_live_control", { p_meeting: meetingId });
     expect(taken.error).toBeNull();
