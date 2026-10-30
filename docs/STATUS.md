@@ -2,6 +2,14 @@
 
 - **Traspaso del último sprint:** [documento para Claude](ULTIMO-SPRINT.md), corte29/10: inventario local, cambios aún sin commit, migraciones/contratos, pruebas, pendientes y preparación de Production. No hubo despliegue en este cierre.
 
+## Pulido de UI con tokens — 30/10/2026 · PR [#39](https://github.com/damianjure/cronounidos/pull/39)
+
+- Pasada con las skills de Emil Kowalski y Make Interfaces Feel Better. Tokens nuevos en `tokens.css`: movimiento (`--ease-out`, `--duration-press`, `--scale-press`) y botón primario (`--primary-bg`, `--primary-text`, más saturado en oscuro).
+- Base: suavizado de fuente, `text-wrap: balance` en títulos y `pretty` en párrafos; botones con escala 0.96 al presionar (sin efecto con movimiento reducido); tabs sin `transition-all`.
+- Fila del editor: hora e ícono alineados a la primera línea del título cuando este ocupa dos. Capturas antes/después en `.impeccable/mocks/polish-2026-10-30/`.
+- Se conservan las marcas laterales de estado (ver DECISIONS). Revisados sin cambios: checkboxes (label de 44px), handle de arrastre, `/demo/cronograma`.
+- Verificación: lint, typecheck, Vitest; revisión visual de `/demo/editor` a 375px en claro y oscuro. No verificado: E2E y pantallas autenticadas (atajos del editor, «En vivo»/«Próxima»).
+
 ## Modo en vivo: jerarquía mobile — 30/10/2026 · PR [#33](https://github.com/damianjure/cronounidos/pull/33)
 
 - Origen: crítica Impeccable 22/40 (`.impeccable/critique/`), P0 del vivo. Sin deploy hasta el merge.
