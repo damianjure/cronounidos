@@ -13,7 +13,7 @@
 - Observado sin corregir: «En vivo» en la barra depende de `feat/role-nav` (no mergeada).
 - Tercera crítica Impeccable (heurísticas de Nielsen, mismo método): **27/40** (antes 25), sin P0 (`.impeccable/critique/2026-10-30T19-00-00Z__src.md`). Corregidos: «Buscar» de Crono con borde (un solo primario); en «Ver», «En vivo» pasa a primario mientras el vivo corre; «Ver matriz de cobertura» como link con flecha; mes «Anterior · Este mes · Siguiente» en una línea (aria-label completo); Más con íconos propios para Repertorio/Administración y grupo «Tu cuenta»; datos del cronómetro del vivo sin cortes internos. Capturas antes/después en la misma carpeta. «Calendario» repetido en Más queda para `feat/role-nav`.
 - Pasada make-interfaces-feel-better: trazo de íconos por token (`--icon-stroke` 1.5 junto a texto regular, `--icon-stroke-strong` 2 en botones y etiquetas semibold), escala al presionar en filas de Más y botones de ícono (no en el handle ni con movimiento reducido), hover de atajos del editor solo con mouse. Wires antes/después en `mifb-wires.html`/`.jpg`. No verificado visualmente en la app tras el cambio.
-- Verificación: lint, typecheck, Vitest 1158/1158. No verificado: E2E.
+- Verificación: lint, typecheck, Vitest 1158/1158; E2E pública 94/18 omitidas/0 fallos (build limpio sin Supabase) y autenticada 65/1 omitida/0 fallos contra `crono-audit-01a18602`. El test de «Mi espacio» en Más se actualizó al grupo «Tu cuenta».
 
 ## Modo en vivo: jerarquía mobile — 30/10/2026 · PR [#33](https://github.com/damianjure/cronounidos/pull/33)
 
