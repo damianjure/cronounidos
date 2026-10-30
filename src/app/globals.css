@@ -2577,6 +2577,7 @@ h3 {
 .shell .editor-timeline .editor-block .planned-time {
   grid-area: time;
   white-space: nowrap;
+  align-self: baseline;
 }
 .shell .editor-timeline .editor-block .block-select {
   grid-area: title;
@@ -2584,6 +2585,14 @@ h3 {
   padding: 0;
   overflow-wrap: normal;
   hyphens: auto;
+  align-self: baseline;
+}
+/* Long titles wrap; time and icon stay on the first line, not centered. */
+.shell .editor-timeline .block-name-line {
+  align-items: flex-start;
+}
+.shell .editor-timeline .block-name-line svg {
+  margin-block-start: calc((1lh - 19px) / 2);
 }
 .block-meta {
   grid-area: meta;
