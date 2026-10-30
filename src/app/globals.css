@@ -2594,6 +2594,8 @@ h3 {
     grid-template-areas:
       "handle time title title moves"
       "handle meta meta duration moves";
+    /* Two 44px lines plus padding stay under the compact-row budget. */
+    padding-block: 8px;
   }
   .shell:not([data-preview="mobile"]) .editor-timeline .editor-block .move-actions {
     grid-area: moves;

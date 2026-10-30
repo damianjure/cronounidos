@@ -62,6 +62,19 @@ describe("editor heading summary", () => {
       publication: "La versión publicada no cambia hasta que publiques.",
     });
   });
+  it("forecasts the planned end, marking another day", () => {
+    expect(editorHeadingSummary(base).endForecast).toBe(
+      "Finalización prevista 11:05 · 65 min",
+    );
+    expect(
+      editorHeadingSummary({
+        ...base,
+        endLabel: "00:30",
+        endDate: "2026-10-19",
+        totalMinutes: 870.5,
+      }).endForecast,
+    ).toBe("Finalización prevista 00:30 (19/10/2026) · 870,5 min");
+  });
   it.each([
     [{ busy: false, dirty: false }, "Sin cambios pendientes"],
     [{ busy: false, dirty: true }, "Cambios sin guardar"],
