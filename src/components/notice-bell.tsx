@@ -6,10 +6,13 @@ import { Bell } from "lucide-react";
 import { browserClient } from "@/lib/supabase/browser";
 const event = "crono:notices";
 // Reads the unread count straight from Supabase under RLS: only the signed-in
-// member's own notices. Hidden for visitors or when the count is unknown.
+// member's own notices. Hidden only for visitors; without a count it shows no badge.
 export function NoticeBell() {
   const path = usePathname();
   const [count, setCount] = useState<number | null>(null);
+  // Known as soon as there is a session, so the bell does not vanish while
+  // the count loads or when it fails.
+  const [signedIn, setSignedIn] = useState(false);
   useEffect(() => {
     let active = true;
     async function load() {
@@ -17,9 +20,13 @@ export function NoticeBell() {
         const client = browserClient();
         const { data } = await client.auth.getSession();
         if (!data.session) {
-          if (active) setCount(null);
+          if (active) {
+            setSignedIn(false);
+            setCount(null);
+          }
           return;
         }
+        if (active) setSignedIn(true);
         const result = await client
           .from("assignment_notifications")
           .select("id", { count: "exact", head: true })
@@ -46,7 +53,7 @@ export function NoticeBell() {
       window.removeEventListener(event, sync);
     };
   }, [path]);
-  if (count === null) return null;
+  if (!signedIn) return null;
   return (
     <Link
       href="/avisos"
@@ -54,7 +61,7 @@ export function NoticeBell() {
       aria-label={count ? `Avisos: ${count} sin leer` : "Avisos"}
     >
       <Bell size={20} aria-hidden="true" />
-      {count > 0 && (
+      {!!count && count > 0 && (
         <span className="notice-badge" aria-hidden="true">
           {count > 99 ? "99+" : count}
         </span>
