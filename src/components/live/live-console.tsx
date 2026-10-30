@@ -56,6 +56,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const [online, setOnline] = useState(true);
   const [realtime, setRealtime] = useState(false);
   const [closeAcknowledged, setCloseAcknowledged] = useState(false);
+  const [confirmStart, setConfirmStart] = useState(false);
   const [stage, setStage] = useState(false);
   const mobileLayout = useMobileLayout();
   const [control, setControl] = useState<LiveControl | null>(null);
@@ -417,6 +418,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const focus = liveFocus(snapshot, timing, now);
   const { active, next } = focus;
   const finished = snapshot.status === "finished";
+  const waiting = snapshot.status === "ready";
   const clock = (instant: number) => timeLabel(instant, snapshot.timezone);
   const heading = finished
     ? "Reunión cerrada"
@@ -537,13 +539,26 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   };
   return (
     <>
-      <div className="page-heading">
+      <div className="page-heading live-heading">
         <div>
           <h1>En vivo · {snapshot.title}</h1>
-          <p className="muted">
+          <p className="muted live-clock">
             <time>{timeLabel(now, snapshot.timezone, { seconds: true })}</time>{" "}
             · {finished ? "Cierre efectivo" : "Fin estimado"}{" "}
-            {clock(timing.eta)} · versión operativa {snapshot.version}
+            {clock(timing.eta)}
+          </p>
+          <p
+            className="live-sync"
+            role="status"
+            data-state={!online ? "offline" : realtime ? "live" : "polling"}
+          >
+            <span className="live-sync-dot" aria-hidden="true" />
+            {!online
+              ? "Sin conexión: lectura estimada. Operaciones deshabilitadas."
+              : realtime
+                ? "En línea"
+                : "Actualización cada 10 s"}
+            {screenAwake ? " · Pantalla siempre encendida" : ""}
           </p>
         </div>
         <div className="editor-toolbar">
@@ -556,47 +571,37 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               Vista escenario
             </Button>
           )}
-          <Link className="button button-outline" href="/cronograma">
+          <Link
+            className="button button-outline live-toolbar-wide"
+            href="/cronograma"
+          >
             Cronograma
           </Link>
         </div>
       </div>
-      <p className="notice" role="status">
-        {!online
-          ? "Sin conexión: lectura estimada. Operaciones deshabilitadas."
-          : realtime
-            ? "Sincronización Realtime activa"
-            : "Sincronización por consulta periódica (respaldo cada 10 s)"}
-        {screenAwake ? " · Pantalla siempre encendida" : ""}
-      </p>
       {message && (
         <p role="alert" className="notice error">
           {message}
         </p>
       )}
-      {snapshot.stageMessage && (
-        <p className="notice live-stage-message" role="status">
-          Mensaje en escenario: «{snapshot.stageMessage.body}»
-        </p>
-      )}
-      {operating && (
-        <LiveMessageComposer
-          meetingId={snapshot.meetingId}
-          teams={snapshot.messageTeams}
-          stageMessage={snapshot.stageMessage?.body ?? null}
-          disabled={!online}
-          onChange={() => void refresh()}
-        />
-      )}
       {snapshot.status === "ready" && pendingAnswers > 0 && (
-        <p className="notice live-prestart">
-          <Link href={`/confirmaciones?meeting=${snapshot.meetingId}`}>
+        <p className="live-prestart">
+          <span>
             Antes de empezar: {snapshot.confirmations!.unavailable} no
-            disponible · {snapshot.confirmations!.pending} sin responder · Ver
+            disponible · {snapshot.confirmations!.pending} sin responder
+          </span>
+          <Link
+            className="button button-outline"
+            href={`/confirmaciones?meeting=${snapshot.meetingId}`}
+          >
+            Ver
           </Link>
         </p>
       )}
       <div className="live-columns">
+      {/* Before the start, the first activity card is the hero: a separate
+          «Lista para iniciar» card would only repeat its time. */}
+      {!(waiting && next) && (
       <section
         className="panel live-card live-now"
         data-active={!!active || undefined}
@@ -608,10 +613,21 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         <h2>{heading}</h2>
         {active && (
           <>
-            <p className="live-timer" aria-label="Tiempo transcurrido">
-              {durationLabel(active.elapsedSeconds)}
+            {/* The operator reads what is left, not what has passed. */}
+            <p
+              className="live-timer"
+              aria-label={overtime ? "Tiempo excedido" : "Tiempo restante"}
+            >
+              {overtime
+                ? `+${durationLabel(focus.overtimeSeconds)}`
+                : durationLabel(focus.remainingSeconds)}
             </p>
-            <p>{remaining}</p>
+            <p className="live-timer-caption">
+              {overtime ? "de más" : "quedan"} · plan{" "}
+              {minutesLabel(active.durationSeconds)} · transcurrido{" "}
+              {durationLabel(active.elapsedSeconds)}
+              {focus.resumesAt ? ` · se retoma a las ${clock(focus.resumesAt)}` : ""}
+            </p>
             {active.parts.length > 0 && (
               <p className="live-part" aria-label="Parte en curso">
                 Parte{" "}
@@ -624,7 +640,9 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             <div className="live-progress" aria-hidden="true">
               <span style={{ width: `${progress}%` }} />
             </div>
-            <p>Desvío de inicio: {deviationLabel(active.deviationSeconds)}</p>
+            <p className="live-deviation">
+              Desvío de inicio: {deviationLabel(active.deviationSeconds)}
+            </p>
           </>
         )}
         {!snapshot.canOperate && (
@@ -634,17 +652,25 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           </p>
         )}
       </section>
+      )}
       {next && (
         <section
           className="panel live-card live-next"
           data-prepare={focus.prepare || undefined}
           data-big={!snapshot.canOperate || undefined}
+          data-hero={waiting || undefined}
           aria-label="Próxima actividad"
         >
+          {waiting && <p className="live-ready">Lista para iniciar</p>}
           <p className="live-tag">
             {nextTag} · {nextWhen}
           </p>
           <h2>{nextName}</h2>
+          {waiting && (
+            <p className="live-timer" aria-label="Inicio previsto">
+              {clock(next.estimatedStart)}
+            </p>
+          )}
           {nextPeople && (
             <div className="live-people">
               <h3>Quiénes intervienen</h3>
@@ -730,12 +756,27 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         </section>
       )}
       </div>
+      {snapshot.stageMessage && (
+        <p className="notice live-stage-message" role="status">
+          Mensaje en escenario: «{snapshot.stageMessage.body}»
+        </p>
+      )}
+      {operating && (
+        <LiveMessageComposer
+          meetingId={snapshot.meetingId}
+          teams={snapshot.messageTeams}
+          stageMessage={snapshot.stageMessage?.body ?? null}
+          disabled={!online}
+          onChange={() => void refresh()}
+        />
+      )}
       <section
         className="panel live-plan"
         aria-label="Ejecución de actividades"
       >
         <details open={!mobileLayout} className="live-plan-fold">
         <summary><strong>Planificado vs. real</strong></summary>
+        <p className="muted">Versión operativa {snapshot.version}</p>
         {done.length > 0 && (
           <details>
             <summary>
@@ -867,12 +908,29 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             </div>
           </details>
           {snapshot.status === "ready" ? (
-            <Button
-              disabled={pending || !online || !snapshot.blocks.length}
-              onClick={() => void operate("start")}
-            >
-              Iniciar reunión y primera actividad
-            </Button>
+            confirmStart ? (
+              <>
+                <Button variant="outline" onClick={() => setConfirmStart(false)}>
+                  Cancelar
+                </Button>
+                <Button
+                  disabled={pending || !online || !snapshot.blocks.length}
+                  onClick={() => {
+                    setConfirmStart(false);
+                    void operate("start");
+                  }}
+                >
+                  Confirmar inicio
+                </Button>
+              </>
+            ) : (
+              <Button
+                disabled={pending || !online || !snapshot.blocks.length}
+                onClick={() => setConfirmStart(true)}
+              >
+                Iniciar reunión y primera actividad
+              </Button>
+            )
           ) : (
             advance
           )}

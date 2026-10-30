@@ -136,6 +136,9 @@ commit;`,
         exact: true,
       })
       .click();
+    await page
+      .getByRole("button", { name: "Confirmar inicio", exact: true })
+      .click();
     const panel = page.getByRole("region", { name: "Control del vivo" });
     await expect(panel).toContainText("Tenés el control del vivo.");
 

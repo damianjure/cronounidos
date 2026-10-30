@@ -753,7 +753,7 @@ test('en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
  const created=await client.rpc('create_editor_meeting',{p_org:membership.data!.org_id,p_metadata:metadata,p_template:null});expect(created.error).toBeNull();const meeting=snapshotSchema.parse(created.data);
  const published=await client.rpc('publish_editor_snapshot',{p_meeting:meeting.meetingId,p_expected_version:meeting.version,p_metadata:metadata,p_blocks:['Primera en vivo','Segunda en vivo','Tercera en vivo'].map(name=>({...emptyBlock(name),durationSeconds:600,notes:'Texto privado fuera de la consola'}))});expect(published.error).toBeNull();
  await login(page);await page.goto(`/en-vivo/${meeting.meetingId}`);
- await expect(page.getByRole('status')).toContainText('Realtime activa');
+ await expect(page.getByRole('status')).toContainText('En línea');
  const other=await browser.newContext({baseURL:new URL(page.url()).origin,storageState:await page.context().storageState(),viewport:page.viewportSize()!});
  const realtimePackets:unknown[]=[];
  try {
@@ -767,8 +767,8 @@ test('en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
     if(event==='postgres_changes'&&payload?.data?.record?.meeting_id===meeting.meetingId)realtimeChanges++;
    }catch{/* Heartbeats and non-JSON frames are not business changes. */}
   }));
-  await second.goto(`/en-vivo/${meeting.meetingId}`);await expect(second.getByRole('status')).toContainText('Realtime activa');
-  await page.getByRole('button',{name:'Iniciar reunión y primera actividad',exact:true}).click();
+  await second.goto(`/en-vivo/${meeting.meetingId}`);await expect(second.getByRole('status')).toContainText('En línea');
+  await page.getByRole('button',{name:'Iniciar reunión y primera actividad',exact:true}).click();await page.getByRole('button',{name:'Confirmar inicio',exact:true}).click();
   await expect(page.getByRole('region',{name:'Actividad en curso'}).getByRole('heading',{name:'Primera en vivo',exact:true})).toBeVisible();
   // Prove an actual business WebSocket frame, not a polling-speed proxy.
   await expect.poll(()=>realtimeChanges,{timeout:20000}).toBeGreaterThan(0);

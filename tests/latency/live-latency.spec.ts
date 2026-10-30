@@ -146,6 +146,9 @@ test("latencia en vivo: avance del operador hasta cada pantalla", async ({
       exact: true,
     })
     .click();
+  await operator
+    .getByRole("button", { name: "Confirmar inicio", exact: true })
+    .click();
   for (const page of [operator, ...viewers])
     await expect(
       page.locator('[aria-label="Actividad en curso"] h2'),

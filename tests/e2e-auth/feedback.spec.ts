@@ -111,6 +111,9 @@ test("feedback: scheduler real, aviso propio, respuesta y privacidad administrat
       exact: true,
     })
     .click();
+  await page
+    .getByRole("button", { name: "Confirmar inicio", exact: true })
+    .click();
   await expect(
     page.getByRole("button", { name: "Finalizar y avanzar", exact: true }),
   ).toBeEnabled();

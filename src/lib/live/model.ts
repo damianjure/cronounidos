@@ -246,7 +246,10 @@ export function liveFocus(
 }
 export function durationLabel(seconds: number) {
   const rounded = Math.floor(Math.abs(seconds));
-  return `${seconds < 0 ? "−" : ""}${String(Math.floor(rounded / 3600)).padStart(2, "0")}:${String(Math.floor(rounded / 60) % 60).padStart(2, "0")}:${String(rounded % 60).padStart(2, "0")}`;
+  const hours = Math.floor(rounded / 3600);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  // Hours appear only when needed: most activities last under an hour.
+  return `${seconds < 0 ? "−" : ""}${hours ? `${pad(hours)}:` : ""}${pad(Math.floor(rounded / 60) % 60)}:${pad(rounded % 60)}`;
 }
 function hoursAndMinutes(minutes: number) {
   const hours = Math.floor(minutes / 60);
