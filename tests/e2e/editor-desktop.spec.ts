@@ -95,7 +95,7 @@ test("salir con cambios advierte, guardar elimina el aviso y las notas no se pie
   );
   const leaveDialogSeen = page.waitForEvent("dialog");
   const leave = page
-    .getByRole("link", { name: "Cronograma", exact: true })
+    .getByRole("link", { name: "Crono", exact: true })
     .first()
     .click();
   const leaveDialog = await leaveDialogSeen;
@@ -184,7 +184,7 @@ test("la navegación muestra espera sin introducir un boundary de streaming", as
   try {
     await page.reload();
     await page
-      .getByRole("link", { name: "Cronograma", exact: true })
+      .getByRole("link", { name: "Crono", exact: true })
       .first()
       .click();
     await expect(

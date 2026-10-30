@@ -19,14 +19,14 @@ describe("navigationFor", () => {
     const nav = navigationFor(null);
     expect(labels(nav.all)).toEqual([
       "Inicio",
-      "Cronograma",
+      "Crono",
       "Calendario",
       "Personas y equipos",
       "Confirmaciones",
       "Mi feedback",
       "Configuración",
     ]);
-    expect(labels(nav.primary)).toEqual(["Inicio", "Cronograma", "Calendario"]);
+    expect(labels(nav.primary)).toEqual(["Inicio", "Crono", "Calendario"]);
   });
   it("gives a plain member no Mi área, Personas or Administración", () => {
     const nav = navigationFor(ctx());
@@ -40,7 +40,12 @@ describe("navigationFor", () => {
     "adds Mi área for %s and puts it in the bottom bar",
     (level) => {
       const nav = navigationFor(ctx({ areas: [area(level)] }));
-      expect(labels(nav.primary)).toEqual(["Inicio", "Mi área", "Cronograma"]);
+      expect(labels(nav.primary)).toEqual([
+        "Inicio",
+        "Mi área",
+        "Crono",
+        "Calendario",
+      ]);
       expect(labels(nav.all)).toContain("Mi área");
     },
   );
@@ -49,7 +54,7 @@ describe("navigationFor", () => {
     const personas = nav.all.find((i) => i.key === "personas");
     expect(personas).toMatchObject({ readOnly: true });
     expect(labels(nav.all)).not.toContain("Administración");
-    expect(labels(nav.primary)).toEqual(["Inicio", "Cronograma", "Calendario"]);
+    expect(labels(nav.primary)).toEqual(["Inicio", "Crono", "Pedidos"]);
   });
   it("lets Admin manage Personas and see Administración", () => {
     const nav = navigationFor(ctx({ admin: true, special: "admin" }));
@@ -77,9 +82,64 @@ describe("navigationFor", () => {
     expect(new Set(keys).size).toBe(keys.length);
     expect(keys.sort()).toEqual(nav.all.map((i) => i.key).sort());
   });
-  it("never offers more than three bottom-bar tabs", () => {
+  it("never offers more than four bottom-bar tabs besides Más", () => {
     expect(
-      navigationFor(ctx({ admin: true, areas: [area("responsible")] })).primary,
-    ).toHaveLength(3);
+      navigationFor(
+        ctx({
+          admin: true,
+          areas: [area("responsible")],
+          live: { meetingId: "m1" },
+        }),
+      ).primary.length,
+    ).toBeLessThanOrEqual(4);
+  });
+  it("gives Admin Personas in the bottom bar and Mi área first in Más", () => {
+    const nav = navigationFor(
+      ctx({ admin: true, special: "admin", areas: [area("responsible")] }),
+    );
+    expect(labels(nav.primary)).toEqual(["Inicio", "Crono", "Personas y equipos"]);
+    expect(nav.more[0]?.label).toBe("Mi área");
+  });
+  it("puts En vivo in the bar on a meeting day for Producción and Admin", () => {
+    for (const roles of [{ special: "production" as const }, { admin: true }]) {
+      const nav = navigationFor(ctx({ ...roles, live: { meetingId: "m1" } }));
+      expect(nav.primary[2]).toMatchObject({
+        key: "enVivo",
+        label: "En vivo",
+        href: "/en-vivo/m1",
+      });
+      expect(labels(nav.all)).not.toContain("Próxima");
+    }
+  });
+  it("offers Próxima in Más on other days: live if published, editor if draft", () => {
+    const published = navigationFor(
+      ctx({ special: "production", next: { meetingId: "m2", published: true } }),
+    );
+    expect(labels(published.primary)).not.toContain("En vivo");
+    expect(published.more.slice(0, 3)).toEqual([
+      expect.objectContaining({ label: "Calendario" }),
+      expect.objectContaining({ label: "Confirmaciones" }),
+      expect.objectContaining({ label: "Próxima", href: "/en-vivo/m2" }),
+    ]);
+    const draft = navigationFor(
+      ctx({ admin: true, next: { meetingId: "m3", published: false } }),
+    );
+    expect(draft.all.find((i) => i.key === "proxima")?.href).toBe(
+      "/cronograma/m3",
+    );
+  });
+  it("shows En vivo to an assigned person only on that day, keeping Calendario otherwise", () => {
+    const day = navigationFor(
+      ctx({ areas: [area("collaborator")], live: { meetingId: "m1" } }),
+    );
+    expect(labels(day.primary)).toEqual(["Inicio", "Mi área", "Crono", "En vivo"]);
+    const other = navigationFor(ctx({ areas: [area("collaborator")] }));
+    expect(labels(other.primary)).toEqual([
+      "Inicio",
+      "Mi área",
+      "Crono",
+      "Calendario",
+    ]);
+    expect(labels(other.all)).not.toContain("Próxima");
   });
 });

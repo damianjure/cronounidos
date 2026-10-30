@@ -320,7 +320,9 @@ p {
   background: var(--panel);
   border-top: 1px solid var(--line);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  /* Three to five tabs depending on role and day (U2). */
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
   z-index: 20;
 }

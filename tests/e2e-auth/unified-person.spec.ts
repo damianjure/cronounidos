@@ -76,7 +76,12 @@ test("alta unificada: datos y perfil conservados sin enviar; revisión explícit
   const email = request.getByLabel(label("Correo para invitar"));
   let posts = 0;
   page.on("request", (r) => {
-    if (r.method() === "POST") posts++;
+    // Only submissions to the app count; the menu's Supabase RPCs are POSTs too.
+    if (
+      r.method() === "POST" &&
+      new URL(r.url()).origin === new URL(page.url()).origin
+    )
+      posts++;
   });
   await email.press("Enter");
   await expect(

@@ -41,7 +41,7 @@ beforeEach(() => {
   m.access.mockResolvedValue({
     state: "approved",
     orgId: "org",
-    user: { email: "ana@example.invalid" },
+    user: { id: "user", email: "ana@example.invalid" },
     client: { from: m.from, rpc: m.rpc },
   });
 });
