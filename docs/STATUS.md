@@ -2,6 +2,14 @@
 
 - **Traspaso del último sprint:** [documento para Claude](ULTIMO-SPRINT.md), corte29/10: inventario local, cambios aún sin commit, migraciones/contratos, pruebas, pendientes y preparación de Production. No hubo despliegue en este cierre.
 
+## Release en producción — 29/10/2026 23:30 (Argentina)
+
+- Sin uso real todavía (arranca la semana del 02/11), así que se publicó sin ventana. Respaldo previo tomado y verificado (ver gates A/B).
+- `supabase db push --linked`: dry-run con **exactamente las 23** migraciones; aplicadas; ledger **106**. Firmas verificadas: `confirm_participant(4)`, `remove_block_participant(2)`, `save_repertoire(4)`, `mark_material_prepared(3)`; `block_parts` sin SELECT para `authenticated`. Conteos intactos (11 reuniones, 7 usuarios, 21 personas). Esquema de la API recargado.
+- PR [#31](https://github.com/damianjure/cronounidos/pull/31) mergeado: `main` = `54784bb`. Vercel `dpl_6G7kVgnuNK1hjgtytiN6WpiuNjtS` Ready, SHA `54784bb`, alias `unidos.digital`.
+- Smoke anónimo: `/crono` → `/crono/` (308), `/crono/ingresar`, manifest y SW 200; endpoint interno de feedback 405 a GET. Logs de Postgres sin errores y API en 200 tras el deploy.
+- **Pendiente:** smoke autenticado del propietario (editor, participantes, repertorio, material, vivo, PWA). GitHub Actions no se usa por decisión del propietario.
+
 ## Preparación del release — 29/10/2026 · solo lectura remota y ensayo local
 
 - PR [#31](https://github.com/damianjure/cronounidos/pull/31) en draft; Actions bloqueado por facturación, `ci.yml` reproducido localmente en verde.
