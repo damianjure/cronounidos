@@ -602,7 +602,7 @@ p {
   .shell:not([data-preview="mobile"]) .bottom-nav {
     display: none;
   }
-  .shell:not([data-preview="mobile"]) .topbar .logo {
+  .shell:not(.guest-shell):not([data-preview="mobile"]) .topbar .logo {
     display: none;
   }
   .shell.guest-shell:not([data-preview="mobile"]) .topbar .logo {

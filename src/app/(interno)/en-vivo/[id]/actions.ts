@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { requireAccess } from "@/lib/auth";
 import { recordDiagnostic } from "@/lib/diagnostics";
+import { liveReadFailure } from "@/lib/live/errors";
 import {
   liveCommand,
   liveMessageInput,
@@ -12,7 +13,7 @@ import {
 } from "@/lib/live/model";
 export type LiveResult =
   | { ok: true; snapshot: LiveSnapshot }
-  | { ok: false; message: string; denied: boolean };
+  | { ok: false; message: string; denied: boolean; unavailable?: boolean };
 // Pilot backlog: which live commands fail and why (no message text stored).
 async function recordLiveError(
   access: Parameters<typeof recordDiagnostic>[0],
@@ -28,7 +29,12 @@ async function recordLiveError(
 }
 export async function readLive(id: string): Promise<LiveResult> {
   if (!z.uuid().safeParse(id).success)
-    return { ok: false, message: "Reunión inválida.", denied: true };
+    return {
+      ok: false,
+      message: "Reunión inválida.",
+      denied: false,
+      unavailable: true,
+    };
   const access = await requireAccess();
   if (access.state !== "approved")
     return { ok: false, message: "Sesión no autorizada.", denied: true };
@@ -36,14 +42,7 @@ export async function readLive(id: string): Promise<LiveResult> {
     p_meeting: id,
   });
   if (error)
-    return {
-      ok: false,
-      message:
-        "No se pudo sincronizar la reunión. Revisá tu conexión y permisos.",
-      denied:
-        error.message.includes("Forbidden") ||
-        error.message.includes("Published meeting"),
-    };
+    return { ok: false, ...liveReadFailure(error.message) };
   return { ok: true, snapshot: liveSnapshot.parse(data) };
 }
 export async function operateLive(input: unknown): Promise<LiveResult> {
@@ -61,11 +60,12 @@ export async function operateLive(input: unknown): Promise<LiveResult> {
     p_command: p.command,
   });
   if (error) {
+    const denied = error.message.includes("Forbidden");
     const kind = error.message.includes("Another operator has control")
       ? "another_controller"
       : error.message.toLowerCase().includes("conflict")
         ? "conflict"
-        : error.message.includes("Forbidden")
+        : denied
           ? "forbidden"
           : "failed";
     await recordLiveError(access, "transition", kind, p.meetingId);
@@ -75,8 +75,10 @@ export async function operateLive(input: unknown): Promise<LiveResult> {
         ? "Otra persona tiene el control del vivo. Tomalo para poder operar."
         : error.message.toLowerCase().includes("conflict")
           ? "Otro operador cambió la reunión. Se actualizará el estado; revisalo antes de volver a operar."
-          : "No se pudo realizar la transición. Revisá conexión, permiso y estado actual.",
-      denied: error.message.includes("Forbidden"),
+          : denied
+            ? "No tenés permiso para operar esta reunión."
+            : "No se pudo realizar la transición. Revisá conexión, permiso y estado actual.",
+      denied,
     };
   }
   for (const path of [

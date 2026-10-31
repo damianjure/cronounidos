@@ -24,9 +24,15 @@ function sql(query: string) {
 }
 // "Más acciones" holds the secondary live controls; open it only if closed.
 async function openMore(page: import("@playwright/test").Page) {
-  const more = page.locator("details.live-more");
+  const actions = page.getByRole("region", {
+    name: "Acciones en vivo",
+    exact: true,
+  });
+  await expect(actions).toHaveCount(1);
+  const more = actions.locator("details.live-more");
+  await expect(more).toHaveCount(1);
   if (!(await more.evaluate((d) => (d as HTMLDetailsElement).open)))
-    await more.locator("summary").first().click();
+    await more.locator(":scope > summary").click();
 }
 
 test("feedback: scheduler real, aviso propio, respuesta y privacidad administrativa", async ({
@@ -272,8 +278,27 @@ test("feedback: scheduler real, aviso propio, respuesta y privacidad administrat
     const denied = await context.request.get(
       `/feedback/admin?meeting=${m.meetingId}`,
     );
-    expect(denied.status()).toBe(404);
+    expect(denied.status()).toBe(200);
     expect(await denied.text()).not.toContain(comment);
+    await own.goto(`/feedback/admin?meeting=${m.meetingId}`);
+    const denialPanel = own.getByRole("region", {
+      name: "No tenés acceso a esto",
+      exact: true,
+    });
+    await expect(denialPanel).toHaveCount(1);
+    await expect(
+      denialPanel.getByRole("heading", {
+        name: "No tenés acceso a esto",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(denialPanel.getByRole("paragraph")).toHaveText(
+      "Hace falta el permiso de administración.",
+    );
+    await expect(
+      denialPanel.getByRole("link", { name: "Volver a Inicio", exact: true }),
+    ).toHaveAttribute("href", "/inicio");
+    await expect(own.getByText(comment, { exact: true })).toHaveCount(0);
     await own.goto("/inicio");
     await expect(
       own.getByRole("link", { name: /Responder feedback/ }),
