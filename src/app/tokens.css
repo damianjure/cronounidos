@@ -32,7 +32,7 @@
   --radius: 12px;
   --radius-sm: 8px;
   --radius-pill: 999px;
-  /* Spacing (4px grid) and type scale; 13px is the floor for secondary text. */
+  /* Spacing (4px grid) and type scale; 14px is the floor for secondary text. */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -40,11 +40,17 @@
   --space-5: 24px;
   --space-6: 32px;
   --space-7: 48px;
-  --text-xs: 13px;
+  --text-xs: 14px;
   --text-sm: 14px;
   --text-md: 16px;
   --text-lg: 1.25rem;
   --text-xl: 1.75rem;
+  --text-2xl: 2.25rem;
+  /* Line height: display titles, item titles, compact UI text, reading text. */
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-ui: 1.4;
+  --leading-body: 1.55;
   --weight-regular: 400;
   --weight-strong: 600;
   --weight-bold: 700;
