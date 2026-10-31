@@ -52,7 +52,7 @@ Verificación local completa (sin GitHub Actions) sobre el commit exacto mergead
 - [#16](https://github.com/damianjure/cronounidos/pull/16) `temporal-polyfill` 1.0.6: cerrado. `@schedule-x/calendar` 4.9.1 exige exactamente `0.3.2`.
 - [#15](https://github.com/damianjure/cronounidos/pull/15) ESLint 10: cerrado. `eslint-plugin-react` 7.37.5, `-import` y `-jsx-a11y` (vía `eslint-config-next`) limitan el peer a ESLint 9.
 - [#14](https://github.com/damianjure/cronounidos/pull/14) TypeScript 7: cerrado. `typescript-eslint` no soporta TS 7 (`eslint .` falla).
-- [#22](https://github.com/damianjure/cronounidos/pull/22) sistema visual azul: cerrado el 30/10 (anterior a `tokens.css`); paleta conservada en el comentario de cierre. Rebase sobre `main` preparado y verificado localmente (suite completa y revisión visual); se sube a la rama al momento de mergear.
+- [#22](https://github.com/damianjure/cronounidos/pull/22) sistema visual azul: cerrado el 30/10 (anterior a `tokens.css`); paleta conservada en el comentario de cierre.
 
 ## Navegación por rol — 30/10/2026 · rama `feat/role-nav`, solo local
 
