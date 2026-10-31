@@ -64,9 +64,10 @@ Definidas en `tokens.css` (30/10/2026). En `globals.css` ya se usan donde el val
 
 | Escala | Pasos | Tokens |
 |---|---|---|
-| Tipografía | 13, 14, 16, 20, 28 px | `--text-xs/sm/md/lg/xl` |
+| Tipografía | 14, 16, 20, 28 px; 36 px para el `h1` desde 768 px | `--text-xs/sm/md/lg/xl/2xl` (`xs` = `sm` = 14 px desde el 30/10/2026) |
+| Interlínea | 1,2 · 1,35 · 1,4 · 1,55 | `--leading-tight/snug/ui/body` |
 | Pesos | 400, 600, 700 | `--weight-regular/strong/bold` |
-| Espaciado | 4, 8, 12, 16, 24, 32, 48 px | `--space-1…7` |
+| Espaciado | 4, 8, 12, 16, 24, 32, 48 px (dentro del componente 8–16, entre componentes 24, entre secciones 32 móvil / 48 escritorio) | `--space-1…7` |
 | Radios | 8, 12 px y píldora | `--radius-sm`, `--radius`, `--radius-pill` |
 
 **Pendiente: valores sueltos que cambiarían el diseño** y por eso se resuelven uno por uno, mirando la pantalla:
