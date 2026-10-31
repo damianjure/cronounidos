@@ -34,7 +34,9 @@ export default async function Feedback({
             efectivo de una reunión.
           </p>
         </div>
-        {admin.data && <Link href="/feedback/admin">Panel de feedback</Link>}
+        {admin.data && <Link className="touch-link" href="/feedback/admin">
+            Panel de feedback
+          </Link>}
       </div>
       {query.ok && (
         <p role="status" className="notice">

@@ -8,6 +8,13 @@ import {
   type CalendarMeeting,
 } from "@/lib/calendar/model";
 // Theme-aware tokens from globals.css; the label always accompanies the color.
+
+// Spoken date for screen readers ("1 de octubre"), not the raw ISO string.
+const dayLabel = (day: string) =>
+  new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "long" }).format(
+    new Date(`${day}T12:00:00`),
+  );
+
 const coverageColors = {
   gray: "var(--status-gray)",
   red: "var(--status-red)",
@@ -138,7 +145,7 @@ export function CalendarMonth({
                   <button
                     className="calendar-day-select"
                     type="button"
-                    aria-label={`Ver reuniones del ${day}`}
+                    aria-label={`Ver reuniones del ${dayLabel(day)}`}
                     aria-pressed={day === selected}
                     onClick={() => setSelected(day)}
                   >

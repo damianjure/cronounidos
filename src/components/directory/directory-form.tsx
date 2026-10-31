@@ -107,7 +107,7 @@ export function DirectoryForm({
           en Editar contacto, si tenés permiso. No se crea una cuenta.
         </p>
       )}
-      <label>
+      <label className="check-row">
         <input
           type="checkbox"
           disabled={pending}

@@ -303,7 +303,10 @@ export default async function Dashboard() {
           <ul className="member-list">
             {upcoming.data.map((meeting) => (
               <li key={meeting.id}>
-                <Link href={`/cronograma/${meeting.id}/ver`}>
+                <Link
+                  className="touch-link"
+                  href={`/cronograma/${meeting.id}/ver`}
+                >
                   {meeting.title}
                 </Link>
                 <p className="muted">
@@ -398,7 +401,9 @@ export default async function Dashboard() {
         <h2 id="account-title">Tu cuenta</h2>
         <p className="muted">{access.user.email}</p>
         <p>
-          <Link href="/disponibilidad">Mi disponibilidad</Link>
+          <Link className="touch-link" href="/disponibilidad">
+            Mi disponibilidad
+          </Link>
         </p>
         <LogoutForm>
           <SubmitButton variant="outline">Cerrar sesión</SubmitButton>
