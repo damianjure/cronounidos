@@ -30,6 +30,8 @@
   --sidebar: #163c53;
   --danger: #a82b3a;
   --radius: 12px;
+  --radius-sm: 8px;
+  --radius-pill: 999px;
   /* Spacing (4px grid) and type scale; 13px is the floor for secondary text. */
   --space-1: 4px;
   --space-2: 8px;
@@ -37,10 +39,15 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
+  --space-7: 48px;
   --text-xs: 13px;
   --text-sm: 14px;
   --text-md: 16px;
+  --text-lg: 1.25rem;
   --text-xl: 1.75rem;
+  --weight-regular: 400;
+  --weight-strong: 600;
+  --weight-bold: 700;
   /* Motion: only for occasional feedback; frequent actions stay instant. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --duration-press: 140ms;

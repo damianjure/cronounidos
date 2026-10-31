@@ -2,7 +2,7 @@
 
 **28/10/2026 · Documentación y diseño, sin implementación.**
 
-- [Sistema de diseño](../../../DESIGN.md): intención aprobada, no estilos activos.
+- [Sistema de diseño](../../../DESIGN.md): documento único; esta paleta es la identidad vigente (30/10/2026), pendiente de pasar a `src/app/tokens.css`.
 - [Paleta objetivo](paleta-objetivo.json): azul convencional del PDF, fondo unificado y dirección oscura.
 - [Unificación Códex](../../UNIFICACION-CODEX.md): reglas y evolución A01–A65; los acuerdos posteriores prevalecen solo en el punto que cambian.
 - [Continuidad](../../CONTINUIDAD-CODEX-2026-10-28.md): punto de partida para retomar.

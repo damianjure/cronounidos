@@ -20,7 +20,7 @@ Empezá por [STATUS.md](STATUS.md): distingue lo desplegado, las reparaciones lo
 - [Continuidad Códex — 28/10](CONTINUIDAD-CODEX-2026-10-28.md): cierre, acuerdos vigentes, pendientes reales y cómo retomar sin implementar por inferencia.
 - [Roadmap de continuidad](ROADMAP-UNIFICACION-CODEX.md): mapa de alcance U1–U15 más tareas/PDF y gates técnicos futuros; no autorización de ejecución.
 - [Referencias visuales y PDFs conservados](design/crono-azul-pdf/README.md): imágenes con alcance de aprobación, fuentes y hashes; no depende de localhost.
-- [Sistema de diseño objetivo](../DESIGN.md): dirección azul del PDF, fondo unificado y reglas elegidas; semilla documental, aún no aplicada a la app.
+- [Sistema de diseño](../DESIGN.md): documento único de diseño y UI; identidad azul PDF, tokens por función y reglas. Los valores servidos están en `src/app/tokens.css`.
 - [Unificación Códex](UNIFICACION-CODEX.md): base editable que compara PDFs objetivo, código existente y decisiones; separa construcción aprobada, postergado/reemplazado y dudas pendientes.
 - [Pendientes para seguir (27/10)](PENDIENTES-2026-10-27.md): registro histórico de lo que quedaba tras aquel plan; para el cierre vigente usar Continuidad del 28/10.
 - [Plan de próximos pasos](PLAN-PROXIMOS-PASOS-2026-10-26.md): síntesis de tres revisiones (dos agentes, cinco subagentes y un debate con benchmark de mercado); veredicto, decisiones pendientes, orden de trabajo, lo congelado y guion del piloto. Propuesta sin código.
@@ -55,7 +55,7 @@ Empezá por [STATUS.md](STATUS.md): distingue lo desplegado, las reparaciones lo
 - Modo en vivo: [MODO-EN-VIVO-V2.md](MODO-EN-VIVO-V2.md), [LATENCIA-EN-VIVO-BASELINE.md](LATENCIA-EN-VIVO-BASELINE.md).
 
 ## Diseño y UX
-- [GUIA-VISUAL.md](GUIA-VISUAL.md), [MATRIZ-UI.md](MATRIZ-UI.md), [../design-system/MASTER.md](../design-system/MASTER.md).
+- Sistema de diseño: [../DESIGN.md](../DESIGN.md) (único documento vigente). Historial: [GUIA-VISUAL.md](GUIA-VISUAL.md), [MATRIZ-UI.md](MATRIZ-UI.md).
 - Auditorías y cierres: [UX-HARDENING-2026-10-20.md](UX-HARDENING-2026-10-20.md), [CIERRE-UX-2026-10-21.md](CIERRE-UX-2026-10-21.md), [UI-SECOND-PASS.md](UI-SECOND-PASS.md).
 
 ## Historial de sprints y revisiones
