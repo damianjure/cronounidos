@@ -1,6 +1,6 @@
 # Guía visual propuesta — Crono Unidos · v1
 
-> **Vigencia 20/10/2026:** los wireframes de este documento siguen siendo propuesta histórica. El contrato implementado y las mejoras actuales están en la actualización operativa al final, [MASTER](../design-system/MASTER.md) y [cierre UX](UX-HARDENING-2026-10-20.md). No se sustituyó la fuente de la app ni se migraron bibliotecas.
+> **Vigencia 20/10/2026:** los wireframes de este documento siguen siendo propuesta histórica. El contrato implementado y las mejoras actuales están en la actualización operativa al final, [DESIGN.md](../DESIGN.md) (sistema de diseño único, vigente) y [cierre UX](UX-HARDENING-2026-10-20.md). No se sustituyó la fuente de la app ni se migraron bibliotecas.
 
 **18/10/2026 · Propuesta para revisión, no diseño aprobado ni implementación en la app.**
 

@@ -34,7 +34,7 @@ Los componentes reales shadcn, React y Schedule-X instalados en la app no se int
 
 - Tipografía: `@fontsource/source-sans-3` **5.3.1**, tres WOFF2 latin normales 400/600/700, descargados del registro npm; licencia OFL en `assets/FONT-LICENSE`. Propuesta a aprobar, no cambio de la fuente de la app.
 - Iconos: formas originales de `lucide-react` **1.56.0** instalado en el proyecto; sprite local generado desde sus componentes, licencia en `assets/ICONS-LICENSE`.
-- Tokens base: `src/app/globals.css`. Guía de arranque preservada: `design-system/MASTER.md`.
+- Tokens vigentes: `src/app/tokens.css`. Sistema de diseño único: `DESIGN.md` (este estudio es histórico).
 - Consultas a UI/UX Pro Max locales; búsqueda de fuentes y foco. Se descartaron sugerencias automáticas de landing/marketing no aplicables.
 - Revisión de criterios de https://github.com/vercel-labs/web-interface-guidelines y https://github.com/raunofreiberg/interfaces.
 

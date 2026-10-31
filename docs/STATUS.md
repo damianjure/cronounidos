@@ -2,6 +2,7 @@
 
 - **Traspaso del último sprint:** [documento para Claude](ULTIMO-SPRINT.md), corte29/10: inventario local, cambios aún sin commit, migraciones/contratos, pruebas, pendientes y preparación de Production. No hubo despliegue en este cierre.
 
+
 ## Carga con esqueleto — 30/10/2026 · rama `feat/skeleton-loading`
 
 - Nuevos `loading.tsx` en `(interno)` (genérico), `inicio` y `cronograma` con `PageSkeleton` reutilizable: misma estructura que la página real (`.page-heading`, `.panel`, `.member-list`) para que nada salte. Brillo lento de 1,8 s; con `prefers-reduced-motion` queda estático. Colores en `--skeleton`/`--skeleton-shine`.
@@ -18,6 +19,13 @@
   3. Repetir esta auditoría de contraste sobre la paleta azul PDF de [DESIGN.md](../DESIGN.md) **antes** de migrar `tokens.css` (hoy solo se auditó la paleta servida).
   4. El hook de pre-push falla de forma intermitente por «Hook timed out in 30000ms» en `tests/integration/*` (preparación de la base local); pasa al reintentar. Subir `hookTimeout` o investigar la causa.
   5. Los checks `foundation` y `authenticated-local` del PR #44 figuraban en rojo; no se investigaron.
+
+## Sistema de diseño unificado — 30/10/2026
+
+- [DESIGN.md](../DESIGN.md) es ahora el único documento de diseño y UI; `design-system/MASTER.md` quedó como puntero. Los valores servidos siguen en `src/app/tokens.css`. Se actualizaron `AGENTS.md`, `docs/README.md`, `GUIA-VISUAL`, `visual-guide-v1/README` y el README de `crono-azul-pdf`.
+- El propietario confirmó **azul PDF** como identidad vigente (A61–A65). `tokens.css` aún sirve petróleo/celeste: la migración de la paleta no está hecha ni autorizada (se decide tras el piloto, ver abajo). Las entradas anteriores que dicen «DESIGN.md no aplicado al código» siguen siendo ciertas.
+- DESIGN.md también corrige el dato de tipografía (la app carga Nunito Sans, no solo Avenir Next/Segoe UI) y registra duplicados semánticos de color.
+- Escalas en `tokens.css` (`--text-lg`, `--weight-*`, `--space-7`, `--radius-sm/pill`) y 364 literales de `globals.css` reemplazados por token solo donde el valor era idéntico. Comprobado: revertir los tokens a sus valores da un `globals.css` idéntico al anterior. Quedan pendientes, uno por uno, los valores que cambiarían el diseño (lista en DESIGN.md, sección Escalas).
 
 ## Arrastre táctil inmediato — 30/10/2026 · PR [#42](https://github.com/damianjure/cronounidos/pull/42)
 
