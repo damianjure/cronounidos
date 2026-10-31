@@ -1,4 +1,5 @@
 import { accessContext } from "@/lib/auth";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { LinkProgress } from "@/components/link-progress";
 import { SubmitButton } from "@/components/submit-button";
@@ -42,13 +43,18 @@ const icons: Record<NavKey, typeof Settings> = {
 };
 export default async function More() {
   const access = await accessContext();
+  if (access.state === "anonymous") redirect("/");
+  if (access.state === "pending") redirect("/pendiente");
   // U2: «Más» lists what the bottom bar does not show for this person's roles.
   // Unknown roles fall back to today's menu (visitors, failed lookups).
   const context =
     access.state === "approved"
       ? await loadNavContext(access.client, access.orgId, access.user.id)
       : null;
-  const more = navigationFor(context).more;
+  const more = navigationFor(
+    context,
+    access.state === "approved" ? "approved" : "loading",
+  ).more;
   return (
     <>
       <div className="page-heading">
@@ -84,7 +90,7 @@ export default async function More() {
           <LinkProgress />
         </Link>
       </nav>
-      {(access.state === "approved" || access.state === "pending") && (
+      {access.state === "approved" && (
         <LogoutForm className="more-signout">
           <SubmitButton variant="outline">Cerrar sesión</SubmitButton>
         </LogoutForm>

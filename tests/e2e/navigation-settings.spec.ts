@@ -1,20 +1,5 @@
 import { test, expect } from "../helpers/local-browser";
 import AxeBuilder from "@axe-core/playwright";
-import type { Page } from "../helpers/local-browser";
-async function settings(page: Page, mobile: boolean) {
-  if (mobile)
-    await page
-      .getByRole("navigation", { name: "Navegación móvil" })
-      .getByRole("link", { name: "Más", exact: true })
-      .click();
-  await page
-    .getByRole("navigation", {
-      name: mobile ? "Más opciones" : "Navegación principal",
-      exact: true,
-    })
-    .getByRole("link", { name: "Configuración", exact: true })
-    .click();
-}
 test("navegación gráfica: espera real, sin Abriendo, sin bloquear clicks y con movimiento reducido", async ({
   page,
 }, info) => {
@@ -23,26 +8,16 @@ test("navegación gráfica: espera real, sin Abriendo, sin bloquear clicks y con
   const gate = new Promise<void>((r) => {
     release = r;
   });
-  await page.route("**/configuracion**", async (route) => {
+  await page.route("**/ingresar**", async (route) => {
     await gate;
     await route.continue();
   });
   try {
-    await page.goto("/demo/cronograma");
-    if (info.project.name === "mobile")
-      await page
-        .getByRole("navigation", { name: "Navegación móvil" })
-        .getByRole("link", { name: "Más", exact: true })
-        .click();
-    const nav = page.getByRole("navigation", {
-      name:
-        info.project.name === "mobile"
-          ? "Más opciones"
-          : "Navegación principal",
-      exact: true,
-    });
-    const link = nav.getByRole("link", { name: "Configuración", exact: true });
-    await link.click();
+    await page.goto("/");
+    await page
+      .getByRole("banner")
+      .getByRole("link", { name: "Ingresar", exact: true })
+      .click();
     {
       const progress = page.getByRole("status", {
         name: "Cargando página",
@@ -60,9 +35,7 @@ test("navegación gráfica: espera real, sin Abriendo, sin bloquear clicks y con
       });
     }
     release();
-    await expect(
-      page.getByRole("heading", { name: "Configuración", exact: true }),
-    ).toBeVisible();
+    await expect(page).toHaveURL(/\/ingresar$/);
     await expect(
       page.getByRole("status", { name: "Cargando página", exact: true }),
     ).toHaveCount(0);
@@ -112,7 +85,7 @@ test("instalar muestra pasos, no instala por abrir y permite volver con Escape",
 for (const outcome of ["accepted", "dismissed", "error"] as const)
   test(`instalador nativo simulado: ${outcome}, captura global y confirmación sin falsos positivos`, async ({
     page,
-  }, info) => {
+  }) => {
     await page.goto("/configuracion");
     await page
       .getByRole("button", { name: "Instalar app", exact: true })
@@ -120,9 +93,11 @@ for (const outcome of ["accepted", "dismissed", "error"] as const)
     await page
       .getByRole("button", { name: "Cerrar guía", exact: true })
       .click();
-    await page.locator('a[href="/cronograma"]:visible').first().click();
+    await page
+      .getByRole("link", { name: "Crono US · agenda pública", exact: true })
+      .click();
     await expect(
-      page.getByRole("heading", { name: "Espacio del equipo", exact: true }),
+      page.getByRole("heading", { name: "Agenda", exact: true }),
     ).toBeVisible();
     await page.evaluate((result) => {
       const event = new Event("beforeinstallprompt", { cancelable: true });
@@ -138,7 +113,10 @@ for (const outcome of ["accepted", "dismissed", "error"] as const)
       });
       window.dispatchEvent(event);
     }, outcome);
-    await settings(page, info.project.name === "mobile");
+    await page.goBack();
+    await expect(
+      page.getByRole("button", { name: "Instalar app", exact: true }),
+    ).toBeVisible();
     await page
       .getByRole("button", { name: "Instalar app", exact: true })
       .click();
@@ -239,9 +217,11 @@ test("transición normal: anima la llegada sin agregar espera ni recrear formula
       (window as unknown as { __routeDurations: number[] }).__routeDurations
         .length,
   );
-  await page.locator('a[href="/cronograma"]:visible').first().click();
+  await page
+    .getByRole("link", { name: "Crono US · agenda pública", exact: true })
+    .click();
   await expect(
-    page.getByRole("heading", { name: "Espacio del equipo", exact: true }),
+    page.getByRole("heading", { name: "Agenda", exact: true }),
   ).toBeVisible();
   await expect
     .poll(() =>

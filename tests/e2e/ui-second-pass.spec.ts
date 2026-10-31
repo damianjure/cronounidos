@@ -20,7 +20,9 @@ test("ingreso enfocado: sin menú interno, enlaces amplios y sin regla de alta",
   }
   await page.getByRole("link", { name: "Crear cuenta", exact: true }).click();
   await expect(page.getByText("Al menos 10 caracteres.")).toBeVisible();
-  await expect(page.getByText(/tu cuenta necesita aprobación/)).toBeVisible();
+  await expect(
+    page.getByText("Después de crearla, un líder aprueba tu cuenta."),
+  ).toBeVisible();
 });
 test("detalle: teclado retorna al equipo y escritorio conserva agenda interactiva", async ({
   page,

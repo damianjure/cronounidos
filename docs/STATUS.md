@@ -1,5 +1,13 @@
 # Estado actual — Crono US
 
+## Rediseño · PR 1.1 — navegación de invitado y cuenta pendiente · local, sin PR
+
+- Invitados y sesiones pendientes ya no reciben navegación interna en el shell. Invitados ven marca e «Ingresar»; la pantalla pendiente conserva sus acciones de agenda pública y cierre de sesión, sin barras lateral/inferior. El estado de acceso se confirma en cliente antes de mostrar enlaces internos; ante carga/error se ocultan. El acceso directo a «Más» redirige invitados a la agenda pública y cuentas pendientes a `/pendiente`.
+- Cambios locales en `src/lib/nav.ts`, `src/lib/nav-context.ts`, `src/components/use-nav-context.ts`, `src/components/shell.tsx`, `src/app/mas/page.tsx`, `src/app/globals.css` y pruebas unitarias/E2E. Se conserva el fallback de `navigationFor(null)` para llamadas sin estado explícito; el logo público se fuerza visible en desktop solamente en el shell guest. RED observado para guest/pending, fallback y clasificación de sesión; 28 pruebas focalizadas pasan.
+- Verificación final: `npm run check` pasa; `npm run test:rls` pasa (448 tests); navegación focalizada 28/28; suite E2E completa pasa (94 passed, 18 skipped). Las dos fallas previas eran una aserción E2E antigua que esperaba texto distinto al ya mostrado por el registro; se corrigió solo esa expectativa, sin cambiar la UI.
+- Sin verificación manual con cuentas de Supabase: `.env.local` no existe y no se inició ni alteró Supabase. No hubo cambios de permisos, datos, migraciones, push o deploy. Los archivos preexistentes/no relacionados en `.claude/` y `design/` siguen intactos.
+- Durante la sesión se observó HEAD en `68402b1` (`fix(ui): add spacing between sibling panels under the page content`), que contiene tanto el override CSS guest como una regla de espaciado de paneles ajena a PR 1.1. No ejecuté un comando de commit; dejé ese commit y la regla tal como estaban.
+
 - **Traspaso del último sprint:** [documento para Claude](ULTIMO-SPRINT.md), corte29/10: inventario local, cambios aún sin commit, migraciones/contratos, pruebas, pendientes y preparación de Production. No hubo despliegue en este cierre.
 
 

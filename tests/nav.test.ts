@@ -15,9 +15,8 @@ const area = (level: "responsible" | "collaborator" | "viewer") => ({
 });
 
 describe("navigationFor", () => {
-  it("keeps today's menu while the role is unknown (loading, offline, visitor)", () => {
-    const nav = navigationFor(null);
-    expect(labels(nav.all)).toEqual([
+  it("preserves the legacy fallback when access is unspecified", () => {
+    expect(labels(navigationFor(null).all)).toEqual([
       "Inicio",
       "Crono",
       "Calendario",
@@ -26,7 +25,19 @@ describe("navigationFor", () => {
       "Mi feedback",
       "Configuración",
     ]);
-    expect(labels(nav.primary)).toEqual(["Inicio", "Crono", "Calendario"]);
+  });
+  it("shows no internal navigation to a visitor", () => {
+    const nav = navigationFor(null, "anonymous");
+    expect(nav.all).toEqual([]);
+    expect(nav.primary).toEqual([]);
+    expect(nav.more).toEqual([]);
+  });
+  it("shows only public agenda and sign-out navigation to a pending member", () => {
+    const nav = navigationFor(null, "pending");
+    expect(nav.all).toEqual([]);
+    expect(nav.primary).toEqual([]);
+    expect(nav.more).toEqual([]);
+    expect(nav.access).toBe("pending");
   });
   it("gives a plain member no Mi área, Personas or Administración", () => {
     const nav = navigationFor(ctx());

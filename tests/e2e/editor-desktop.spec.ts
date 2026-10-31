@@ -95,8 +95,7 @@ test("salir con cambios advierte, guardar elimina el aviso y las notas no se pie
   );
   const leaveDialogSeen = page.waitForEvent("dialog");
   const leave = page
-    .getByRole("link", { name: "Crono", exact: true })
-    .first()
+    .getByRole("link", { name: "Crono US · agenda pública", exact: true })
     .click();
   const leaveDialog = await leaveDialogSeen;
   expect(leaveDialog.type()).toBe("confirm");
@@ -170,28 +169,31 @@ test("fin planificado identifica el cambio de día", async ({ page }) => {
   );
 });
 
-test("la navegación muestra espera sin introducir un boundary de streaming", async ({
+test("el enlace público muestra espera sin introducir un boundary de streaming", async ({
   page,
 }) => {
   let release!: () => void;
   const gate = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await page.route("**/cronograma**", async (route) => {
+  await page.route("**/ingresar**", async (route) => {
     await gate;
     await route.continue();
   });
   try {
     await page.reload();
     await page
-      .getByRole("link", { name: "Crono", exact: true })
-      .first()
+      .getByRole("banner")
+      .getByRole("link", { name: "Ingresar", exact: true })
       .click();
     await expect(
       page.getByRole("status", { name: "Cargando página", exact: true }),
     ).toBeVisible();
     release();
-    await expect(page).toHaveURL(/\/cronograma$/);
+    await expect(page).toHaveURL(/\/ingresar$/);
+    await expect(
+      page.getByRole("heading", { name: "Ingresar", exact: true }),
+    ).toBeVisible();
     await expect(
       page.getByRole("status", { name: "Cargando página", exact: true }),
     ).toHaveCount(0);
