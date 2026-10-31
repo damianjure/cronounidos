@@ -6,6 +6,12 @@
 
 - Auditoría WCAG de los pares de `tokens.css` en claro y oscuro. Fallas corregidas solo en tokens: `--status-gray` (claro) `#5b6b80`, `--live-now-line`/`--live-next-line` (claro) `#4a7fcf`/`#5a8ba0` y `--warning-line` `#a67f1f`/`#94803f`.
 - Sin cambios: texto y botones ya cumplían 4,5:1; el color nunca es la única señal (hay etiqueta o mensaje). Pendiente: verificación visual de tarjetas «Ahora»/«Sigue» y aviso previo al inicio en ambos temas.
+- **Pendientes de esta pasada (atacar juntos cuando los PR estén integrados):**
+  1. Verificación visual en claro y oscuro de `.live-note`, `.live-file`, tarjetas «Ahora»/«Sigue» y aviso previo al inicio, con datos reales de una reunión en vivo.
+  2. Confirmar que el gris de `calendar-month.tsx` (`--status-gray`) lleva etiqueta de texto y no solo color.
+  3. Repetir esta auditoría de contraste sobre la paleta azul PDF de [DESIGN.md](../DESIGN.md) **antes** de migrar `tokens.css` (hoy solo se auditó la paleta servida).
+  4. El hook de pre-push falla de forma intermitente por «Hook timed out in 30000ms» en `tests/integration/*` (preparación de la base local); pasa al reintentar. Subir `hookTimeout` o investigar la causa.
+  5. Los checks `foundation` y `authenticated-local` del PR #44 figuraban en rojo; no se investigaron.
 
 ## Arrastre táctil inmediato — 30/10/2026 · PR [#42](https://github.com/damianjure/cronounidos/pull/42)
 
