@@ -232,6 +232,10 @@ p {
   border-radius: var(--radius);
   padding: var(--space-5);
 }
+/* Sibling sections directly under the page content breathe like .stack items. */
+.main > :is(.panel, .home-next) + :is(.panel, .home-next) {
+  margin-top: var(--space-5);
+}
 .stack {
   display: grid;
   gap: var(--space-6);
@@ -550,6 +554,9 @@ p {
   }
   .shell:not([data-preview="mobile"]) .topbar .logo {
     display: none;
+  }
+  .shell.guest-shell:not([data-preview="mobile"]) .topbar .logo {
+    display: flex;
   }
   .topbar {
     padding: var(--space-4) var(--space-6);
