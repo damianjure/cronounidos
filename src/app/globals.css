@@ -669,7 +669,7 @@ p {
 .editor-metadata summary,
 .duplicate-panel summary {
   cursor: pointer;
-  min-height: 44px;
+  padding-block: var(--space-3);
   font-weight: var(--weight-strong);
 }
 .field-grid {
