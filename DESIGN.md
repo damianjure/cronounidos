@@ -71,10 +71,9 @@ Definidas en `tokens.css` (30/10/2026). En `globals.css` ya se usan donde el val
 
 **Pendiente: valores sueltos que cambiarían el diseño** y por eso se resuelven uno por uno, mirando la pantalla:
 
-- Espaciado: los valores con un único paso más cercano ya se ajustaron (18→16, 17→16, 22→24, 34→32, 9→8, 7→8, 5→4, 3→4; 31 sitios). Quedan los que caen justo entre dos pasos y hay que decidir: `20px` (entre 16 y 24), `10px` (8 y 12), `6px` (4 y 8) y `14px` (12 y 16).
-- Pesos `650` y `800`, que se unifican a 600 y 700.
-- Radio `10px` (a 8 o 12) y tamaños `1.05rem`–`1.25rem`, `20px`, `22px` y `2rem` (a `--text-lg` o `--text-xl`).
-- Valores en `calc()`, negativos y atajos con funciones, que el reemplazo automático no toca.
+- Espaciado: ya ajustado a la escala. Los valores con un único paso cercano pasaron a él (18→16, 17→16, 22→24, 34→32, 9→8, 7→8, 5→4, 3→4) y los que caían entre dos pasos se redondearon al mayor (20→24, 10→12, 6→8, 14→16). Quedan literales solo dentro de `calc()`/`clamp()`, hairlines de 1–2 px y medidas de componente (`28px`, `40px`, `115px`…).
+- Pesos, radios y tamaños de fuente: ya ajustados (30/10/2026). Pesos 650→600 y 800→700; radios 10px y 14px→`--radius`, 6px y 5px→`--radius-sm`; tamaños de 0.9rem a 2rem al paso más cercano de la escala (empates hacia arriba).
+- Quedan fuera de la escala, a propósito: `border-radius` de 4px y 16px, `50%`, los `clamp()` y los tamaños en `pt` de impresión.
 
 Los `clamp()` de pantallas grandes (reloj del vivo, portada) quedan fuera de la escala. `share-program.css` (papel e impresión) no se tokeniza.
 
