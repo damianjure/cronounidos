@@ -2,6 +2,12 @@
 
 - **Traspaso del último sprint:** [documento para Claude](ULTIMO-SPRINT.md), corte29/10: inventario local, cambios aún sin commit, migraciones/contratos, pruebas, pendientes y preparación de Production. No hubo despliegue en este cierre.
 
+## Carga con esqueleto — 30/10/2026 · rama `feat/skeleton-loading`
+
+- Nuevos `loading.tsx` en `(interno)` (genérico), `inicio` y `cronograma` con `PageSkeleton` reutilizable: misma estructura que la página real (`.page-heading`, `.panel`, `.member-list`) para que nada salte. Brillo lento de 1,8 s; con `prefers-reduced-motion` queda estático. Colores en `--skeleton`/`--skeleton-shine`.
+- `LoadingWatchdog`: aviso a los 8 s y botón «Volver a intentar» a los 20 s (cuenta desde la hidratación). Los errores siguen en `error.tsx`.
+- Probado contra build de producción con red limitada (50 KB/s, 400 ms): esqueleto a ~4 s, antes de cargar el JS; mobile 390 px y desktop sin saltos.
+
 ## Contraste de color — 30/10/2026 · PR [#44](https://github.com/damianjure/cronounidos/pull/44)
 
 - Auditoría WCAG de los pares de `tokens.css` en claro y oscuro. Fallas corregidas solo en tokens: `--status-gray` (claro) `#5b6b80`, `--live-now-line`/`--live-next-line` (claro) `#4a7fcf`/`#5a8ba0` y `--warning-line` `#a67f1f`/`#94803f`.
