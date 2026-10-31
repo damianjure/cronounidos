@@ -121,3 +121,14 @@ it("components do not use Tailwind's 12px text either", async () => {
   }
   expect(hits).toBe("");
 });
+it("draws button borders with the 3:1 control color, not the decorative line", () => {
+  const rule = (selector: string) =>
+    css.match(new RegExp(`^${selector.replace(".", "\\.")}\\s*\\{[^}]*\\}`, "m"))?.[0] ?? "";
+  for (const selector of [".button-outline", ".icon-button"])
+    expect(rule(selector)).toMatch(/border(-color)?:[^;]*var\(--control\)/);
+});
+it("keeps the focus ring visible on the dark sidebar", () => {
+  expect(css).toMatch(
+    /\.sidebar\s+:focus-visible\s*\{[^}]*outline-color:\s*var\(--on-sidebar\)/,
+  );
+});
