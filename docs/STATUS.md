@@ -2,6 +2,15 @@
 
 - **Traspaso del último sprint:** [documento para Claude](ULTIMO-SPRINT.md), corte29/10: inventario local, cambios aún sin commit, migraciones/contratos, pruebas, pendientes y preparación de Production. No hubo despliegue en este cierre.
 
+## `next dev` vuelve a hidratar — 30/10/2026 · rama `fix/dev-csp-eval`
+
+- La CSP no permitía `eval`, que React necesita solo en desarrollo; en `next dev` la app no respondía a clics. Se agrega `'unsafe-eval'` únicamente con `NODE_ENV=development`. Verificado: header de dev con `'unsafe-eval'` y diálogo del editor abre; build de producción sigue con `script-src 'self' 'unsafe-inline'`.
+
+## Menú por rol sin persona vinculada — 30/10/2026 · rama `fix/nav-org-fallback`
+
+- Bug: el menú del cliente tomaba la organización de `profiles.org_id`, que solo se completa al vincular la cuenta con una persona. Un admin aprobado sin esa vinculación veía el menú genérico, sin «En vivo» ni «Personas». Ahora toma la organización de su membresía aprobada (RLS permite leer la propia).
+- Test nuevo en `tests/nav-context.test.ts` (RED observado). Verificado con el admin ficticio en el stack local: barra Inicio · Crono · En vivo · Personas · Más con reunión publicada hoy. Capturas `nav-admin-before/after.jpg`. Vitest 1159/1159, lint y typecheck.
+
 ## Pulido de UI con tokens — 30/10/2026 · PR [#39](https://github.com/damianjure/cronounidos/pull/39)
 
 - Pasada con las skills de Emil Kowalski y Make Interfaces Feel Better. Tokens nuevos en `tokens.css`: movimiento (`--ease-out`, `--duration-press`, `--scale-press`) y botón primario (`--primary-bg`, `--primary-text`, más saturado en oscuro).
