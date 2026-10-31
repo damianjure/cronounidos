@@ -13,6 +13,7 @@ import {
   normalizeDirectorySearch,
   type DirectoryState,
 } from "@/lib/directory-presentation";
+import { EmptyState } from "@/components/empty-state";
 
 type PersonCard = {
   id: string;
@@ -420,9 +421,14 @@ export function DirectoryView({
           {(initialView === "personas"
             ? visiblePeople.length === 0
             : visibleTeams.length === 0) && (
-            <p className="empty muted">
-              No hay coincidencias con estos filtros.
-            </p>
+            <EmptyState
+              title={
+                initialView === "personas"
+                  ? "No encontramos a nadie"
+                  : "No encontramos equipos"
+              }
+              hint="Revisá el nombre o quitá los filtros."
+            />
           )}
         </section>
       )}

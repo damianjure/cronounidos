@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { dateLabel } from "@/lib/date-label";
+import { EmptyState } from "@/components/empty-state";
 
 // Entry point: upcoming meetings, each with the repertoire and the Material tab.
 // Each destination checks the caller's role itself.
@@ -41,7 +42,10 @@ export default async function Repertoire() {
         ))}
       </ul>
       {!found.data?.length && (
-        <p className="empty">No hay reuniones próximas para mostrar.</p>
+        <EmptyState
+          title="No hay reuniones próximas"
+          hint="Cuando haya una, vas a poder armar su repertorio."
+        />
       )}
     </>
   );
