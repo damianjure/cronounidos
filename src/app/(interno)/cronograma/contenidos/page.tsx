@@ -5,7 +5,11 @@ import { safeUrl } from "@/lib/editor/model";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/submit-button";
-import { editorContext } from "@/lib/editor/server";
+import { AccessDenied } from "@/components/access-denied";
+import {
+  editorContext,
+  EditorPermissionDeniedError,
+} from "@/lib/editor/server";
 import type { CatalogKind } from "@/lib/editor/catalog-input";
 import { deleteCatalogItem } from "./actions";
 import {
@@ -36,7 +40,14 @@ export default async function Contents({
 }: {
   searchParams: Promise<{ error?: string; ok?: string; cleanup?: string }>;
 }) {
-  const a = await editorContext();
+  let a: Awaited<ReturnType<typeof editorContext>>;
+  try {
+    a = await editorContext();
+  } catch (error) {
+    if (error instanceof EditorPermissionDeniedError)
+      return <AccessDenied reason={error.reason} />;
+    throw error;
+  }
   const queries = await Promise.all([
     ...sections.map(({ kind }) =>
       a.client.from(kind).select("*").eq("org_id", a.orgId).order("title"),
