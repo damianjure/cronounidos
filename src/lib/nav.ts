@@ -57,9 +57,17 @@ const legacy: NavItem[] = [
   item("configuracion", "/configuracion", "Configuración"),
 ];
 
-export function navigationFor(context: NavContext | null) {
+export type NavAccess = "anonymous" | "pending" | "approved" | "loading";
+
+export function navigationFor(
+  context: NavContext | null,
+  access: NavAccess = "approved",
+) {
+  if (access !== "approved")
+    return { access, primary: [], more: [], all: [] };
   if (!context)
     return {
+      access,
       primary: legacy.slice(0, 3),
       // «Más» always offered the library and availability, even if the sidebar did not.
       more: [
@@ -131,5 +139,5 @@ export function navigationFor(context: NavContext | null) {
   ]);
   const shown = new Set(bottom.map((i) => i.key));
   const more = rest.filter((i) => !shown.has(i.key));
-  return { primary: bottom, more, all: [...bottom, ...more] };
+  return { access, primary: bottom, more, all: [...bottom, ...more] };
 }
