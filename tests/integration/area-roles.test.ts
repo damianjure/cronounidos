@@ -1,6 +1,11 @@
-import { beforeAll, afterAll, describe, expect, it } from "vitest";
+import { beforeAll, afterAll, describe, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
+const mocks = vi.hoisted(() => ({ access: vi.fn() }));
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/auth", () => ({ requireAccess: mocks.access }));
+import Admin from "../../src/app/(interno)/administracion/page";
 
 // U1 — area roles per person + special role, assigned only by Admin through
 // public.save_member_access. Derived grants never touch manual/legacy grants.
@@ -296,5 +301,51 @@ describe("visibility of role rows", () => {
     expect(
       (await actor(foreignMember, "select * from public.special_roles")).rows,
     ).toHaveLength(0);
+  });
+});
+
+async function assertSharedAdminDenial(role: {
+  label: string;
+  special: string | null;
+  areas: { team: string; level: string }[];
+}) {
+  await actor(admin, save(plain, role.special, role.areas));
+  mocks.access.mockResolvedValue({
+    state: "approved",
+    orgId: org,
+    client: {
+      rpc: async (name: string, args: { p_permission: string }) => {
+        expect(name).toBe("has_permission");
+        const allowed = await can(plain, args.p_permission);
+        expect(allowed).toBe(false);
+        return { data: allowed, error: null };
+      },
+    },
+  });
+  const html = renderToStaticMarkup(
+    await Admin({ searchParams: Promise.resolve({}) }),
+  );
+  expect(html).toContain("No tenés acceso a esto");
+  expect(html).toContain("Hace falta el permiso de administración.");
+  expect(html).toContain('href="/inicio">Volver a Inicio</a>');
+}
+
+describe("shared access denial for actual roles", () => {
+  it("Consulta receives the shared Administration denial", async () => {
+    await assertSharedAdminDenial({ label: "Consulta", special: "consulta", areas: [] });
+  });
+  it("Colabora receives the shared Administration denial", async () => {
+    await assertSharedAdminDenial({
+      label: "Colabora",
+      special: null,
+      areas: [{ team: music, level: "collaborator" }],
+    });
+  });
+  it("Producción receives the shared Administration denial", async () => {
+    await assertSharedAdminDenial({
+      label: "Producción",
+      special: "production",
+      areas: [],
+    });
   });
 });
