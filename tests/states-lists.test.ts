@@ -1,0 +1,39 @@
+import { readFileSync } from "node:fs";
+import { expect, it } from "vitest";
+
+const read = (path: string) => readFileSync(path, "utf8");
+const screens: [string, string[]][] = [
+  [
+    "src/app/(interno)/canciones/page.tsx",
+    ["No encontramos esa canción", "Todavía no hay canciones"],
+  ],
+  ["src/app/(interno)/pedidos/page.tsx", ["No hay pedidos por ahora"]],
+  ["src/app/(interno)/repertorio/page.tsx", ["No hay reuniones próximas"]],
+  [
+    "src/app/(interno)/repertorio/[id]/page.tsx",
+    ["Todavía no hay canciones en este repertorio"],
+  ],
+  [
+    "src/components/directory/directory-view.tsx",
+    ["No encontramos a nadie", "No encontramos equipos"],
+  ],
+];
+for (const [file, titles] of screens)
+  it(`${file} uses the shared empty state with its exact copy`, () => {
+    const source = read(file);
+    expect(source).toContain(
+      'import { EmptyState } from "@/components/empty-state"',
+    );
+    expect(source).toContain("<EmptyState");
+    for (const title of titles) expect(source).toContain(title);
+    expect(source).not.toMatch(/<p className="empty/);
+  });
+it("separates songs not found from an empty catalog", () => {
+  const source = read("src/app/(interno)/canciones/page.tsx");
+  expect(source).toContain(
+    "Probá con otra búsqueda o pedí a planificación que la agregue.",
+  );
+  expect(source).toContain(
+    "Cuando planificación cargue la primera, la vas a ver acá.",
+  );
+});

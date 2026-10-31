@@ -18,6 +18,7 @@ import {
   savePlaylist,
   shareRepertoire,
 } from "./actions";
+import { EmptyState } from "@/components/empty-state";
 
 const okText: Record<string, string> = {
   agregada: "Canción agregada.",
@@ -241,7 +242,10 @@ async function MusicScreen({
         ))}
       </ol>
       {!data.items.length && (
-        <p className="empty">Todavía no hay canciones en este repertorio.</p>
+        <EmptyState
+          title="Todavía no hay canciones en este repertorio"
+          hint="Agregá la primera desde el buscador."
+        />
       )}
 
       {editable && (

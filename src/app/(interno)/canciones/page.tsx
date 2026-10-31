@@ -6,6 +6,7 @@ import { SongLinks } from "@/components/song-links";
 import { SubmitButton } from "@/components/submit-button";
 import { errorText } from "@/lib/music/errors";
 import { addLibrarySong } from "./actions";
+import { EmptyState } from "@/components/empty-state";
 
 const tagText: Record<string, string> = {
   choir: "Coro",
@@ -257,12 +258,18 @@ export default async function Songs({
         {page > 1 && <Link href={pageLink(page - 1)}>Anterior</Link>}
         {rows.length > 50 && <Link href={pageLink(page + 1)}>Siguiente</Link>}
       </nav>
-      {!filtered.length && (
-        <p className="empty">
-          No hay canciones que coincidan. Probá otra búsqueda o pedí a
-          planificación que agregue una.
-        </p>
-      )}
+      {!filtered.length &&
+        (q ? (
+          <EmptyState
+            title="No encontramos esa canción"
+            hint="Probá con otra búsqueda o pedí a planificación que la agregue."
+          />
+        ) : (
+          <EmptyState
+            title="Todavía no hay canciones"
+            hint="Cuando planificación cargue la primera, la vas a ver acá."
+          />
+        ))}
     </>
   );
 }

@@ -4,6 +4,7 @@ import { dateLabel } from "@/lib/date-label";
 import { errorText } from "@/lib/music/errors";
 import { requestList } from "@/lib/music/repertoire";
 import { answerRequest, sendRequest } from "./actions";
+import { EmptyState } from "@/components/empty-state";
 
 export default async function Requests({
   searchParams,
@@ -116,7 +117,12 @@ export default async function Requests({
           </li>
         ))}
       </ul>
-      {!rows.data.length && <p className="empty">No hay pedidos por ahora.</p>}
+      {!rows.data.length && (
+        <EmptyState
+          title="No hay pedidos por ahora"
+          hint="Cuando llegue uno, lo vas a ver acá."
+        />
+      )}
     </>
   );
 }

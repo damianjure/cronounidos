@@ -18,7 +18,7 @@ Branch: `feat/estados-vacios-error` (from `main`). Delivery: work-unit commits; 
 | T1 | S1-S3 | `EmptyState`, `ErrorState` + tests | inline | done (PR 1) |
 | T2 | S3, S4, S5 | `(interno)/error.tsx`, `OfflineBanner` mounted in the internal layout, spinner CSS + tests | inline | done (PR 1) |
 | T3 | S1, S2 | Migrate Cronograma empty state to `EmptyState` (PR 1) | inline | done (PR 1) |
-| T4 | S1, S2 | Migrate Personas, Canciones, Calendario, Confirmaciones, Avisos, Pedidos, Repertorio, Inicio (PR 2) | inline | pending |
+| T4 | S1, S2 | Migrate Canciones, Pedidos, Repertorio (list and detail) and Directorio (PR 2); Confirmaciones, Avisos and Feedback already used the right shape; Calendario and Inicio keep their inline hints | inline | done (PR 2) |
 
 ## Log
 
