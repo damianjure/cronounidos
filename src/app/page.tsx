@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, LockKeyhole } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import { publicClient } from "@/lib/supabase/public";
 import { SetupNotice } from "@/components/setup-notice";
 import { Button } from "@/components/ui/button";
@@ -18,20 +18,14 @@ export default async function Home() {
     <>
       <div className="page-heading">
         <div>
-          <h1>
-            Nos encontramos.
-            <br />
-            Nos organizamos.
-          </h1>
-          <p className="muted">Agenda de reuniones de Unidos para Servir.</p>
+          <p className="muted">Unidos para Servir</p>
+          <h1>Agenda</h1>
         </div>
-        <span className="pill">Agenda pública</span>
       </div>
       {!client && <SetupNotice />}
       {result?.error && (
         <div className="notice" role="alert">
-          No se pudo cargar la agenda. Intentá nuevamente; si persiste, verificá
-          las migraciones de Supabase.
+          No pudimos cargar la agenda. Probá de nuevo en un rato.
         </div>
       )}
       <div className="grid">
@@ -47,47 +41,27 @@ export default async function Home() {
               <CalendarDays size={42} />
               <h3>
                 {result?.error
-                  ? "La agenda no está disponible"
+                  ? "No pudimos cargar la agenda"
                   : "Todavía no hay reuniones publicadas"}
               </h3>
               <p className="muted">
                 {result?.error
-                  ? "No pudimos verificar las reuniones. Volvé a intentar en unos minutos."
-                  : "Cuando el equipo publique una reunión, vas a encontrar acá sus actividades, horarios y duración."}
+                  ? "Probá de nuevo en unos minutos."
+                  : "Cuando se publique una reunión, vas a ver acá sus horarios."}
               </p>
             </div>
           )}
         </section>
         <aside className="stack">
           <section className="intro">
-            <div className="status-line">
-              <span className="dot" />
-              Coordinación de equipos
-            </div>
-            <h2>El plan que nos une</h2>
-            <p>
-              Si sos parte de un equipo, ingresá con tu cuenta para consultar la
-              información que tenés habilitada.
-            </p>
+            <h2>¿Servís en un equipo?</h2>
+            <p>Ingresá para ver tus asignaciones.</p>
             <Button asChild>
-              <Link href="/ingresar">Ingresar a mi cuenta</Link>
+              <Link href="/ingresar">Ingresar</Link>
             </Button>
-          </section>
-          <section className="panel placeholder">
-            <LockKeyhole size={24} />
-            <div>
-              <h3>Solo lo necesario</h3>
-              <p className="muted">
-                Esta agenda no comparte personas, notas, canciones ni
-                información interna.
-              </p>
-            </div>
           </section>
         </aside>
       </div>
-      <p className="footer-note">
-        Horarios según la zona de cada reunión. Por defecto, Buenos Aires.
-      </p>
     </>
   );
 }

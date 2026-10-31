@@ -118,12 +118,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
         <div className="sidebar-footer">
-          <ShieldCheck size={22} />
-          <p>
-            Un mismo plan.
-            <br />
-            Cada equipo en su lugar.
-          </p>
           <Link href="/">Ver agenda pública</Link>
         </div>
       </aside>

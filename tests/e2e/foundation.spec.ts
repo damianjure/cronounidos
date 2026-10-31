@@ -9,7 +9,7 @@ test("agenda pública y navegación sin desbordes", async ({
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Nos encontramos. Nos organizamos." }),
+    page.getByRole("heading", { name: "Agenda", exact: true }),
   ).toBeVisible();
   await expect(page.getByText("Falta conectar Supabase")).toBeVisible();
   const nav = page.getByRole("navigation", {

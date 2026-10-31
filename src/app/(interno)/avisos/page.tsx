@@ -23,13 +23,13 @@ const zone = "America/Argentina/Buenos_Aires";
 const okMessages: Record<string, string> = {
   confirmed: "Confirmaste la asignación.",
   unavailable:
-    "Respondiste que no estás disponible. Quien planifica verá el puesto sin cubrir.",
-  cambio: "Pedido de cambio enviado. Planificación decide y te avisamos.",
+    "Listo, avisamos que no podés.",
+  cambio: "Pedido enviado. Te avisamos cuando Producción lo resuelva.",
   aprobado: "Cambio aprobado. Ambas personas reciben su aviso.",
   rechazado: "Pedido rechazado. Quien lo pidió recibe un aviso.",
 };
 const errorMessages: Record<string, string> = {
-  "lectura-parcial": "Tu respuesta quedó guardada, pero no pudimos marcar el aviso como leído. No hace falta responder de nuevo.",
+  "lectura-parcial": "Respuesta guardada.",
   lectura: "No se pudieron marcar los avisos como leídos. Podés volver a intentar.",
   motivo:
     "Contanos el motivo (mínimo 3 caracteres) para responder que no podés.",
@@ -43,7 +43,7 @@ const errorMessages: Record<string, string> = {
     "Ya hay un pedido de cambio esperando para esa asignación.",
   resuelto: "Ese pedido de cambio ya fue resuelto o la asignación cambió.",
   disponibilidad:
-    "La persona propuesta marcó que no está disponible ese día. Registrá el motivo desde Puestos antes de aprobar.",
+    "Esa persona no puede ese día. Elegí otra o anotá el motivo en Puestos.",
 };
 export default async function Notices({
   searchParams,
@@ -133,10 +133,6 @@ export default async function Notices({
       <div className="page-heading">
         <div>
           <h1>Avisos</h1>
-          <p className="muted">
-            Tus asignaciones, sus cambios y, si planificás, las respuestas que
-            necesitan atención.
-          </p>
         </div>
         <div className="editor-toolbar">
           <a
@@ -208,7 +204,7 @@ export default async function Notices({
                       Confirmar
                     </SubmitButton>
                     <label>
-                      Motivo si no podés (obligatorio para “No puedo”)
+                      Si no podés, ¿por qué?
                       <input
                         type="text"
                         name="reason"
@@ -238,7 +234,7 @@ export default async function Notices({
                   notice.assignment_id &&
                   (pending.get(notice.assignment_id) === access.user.id ? (
                     <p className="muted">
-                      Pediste un cambio: espera la decisión de planificación.
+                      Pediste un cambio. Te avisamos cuando lo resuelvan.
                     </p>
                   ) : (candidates.get(notice.assignment_id) ?? []).length ? (
                     <details>
@@ -329,8 +325,7 @@ export default async function Notices({
         <section className="panel empty">
           <h2>Todavía no tenés avisos</h2>
           <p className="muted">
-            Cuando te asignen en una reunión publicada, o cambie algo de tus
-            asignaciones, te avisamos acá.
+            Cuando te asignen o cambie algo, te avisamos acá.
           </p>
         </section>
       )}

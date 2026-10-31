@@ -153,10 +153,7 @@ export default async function Dashboard() {
     <>
       <div className="page-heading">
         <div>
-          <h1>Inicio del equipo</h1>
-          <p className="muted">
-            El cronograma y tus equipos, en un mismo lugar.
-          </p>
+          <h1>Inicio</h1>
         </div>
       </div>
       {nextMeeting && nextCard && (
@@ -205,7 +202,6 @@ export default async function Dashboard() {
         <section className="panel" aria-labelledby="setup-title">
           <h2 id="setup-title">Primeros pasos</h2>
           <p className="muted">
-            Lo mínimo para que tu equipo empiece a usar Crono US ·{" "}
             {steps.length - setup.length} de {steps.length} listos
           </p>
           <ol className="setup-steps">
@@ -223,10 +219,6 @@ export default async function Dashboard() {
       {seesAreas && nextMeeting && (
         <section className="panel" aria-labelledby="areas-title">
           <h2 id="areas-title">Preparación por área</h2>
-          <p className="muted">
-            {nextMeeting.title} · {dateLabel(nextMeeting.date)}. Es aparte de la
-            cobertura de personas.
-          </p>
           {overview?.success ? (
             <ul className="member-list">
               {overview.data.map((area) => (
@@ -263,7 +255,7 @@ export default async function Dashboard() {
         {!assignmentsFailed && assignments.length > 0 && (
           <p>
             <a href={appPath("/api/calendario/mis-asignaciones")} download>
-              Agregar mis asignaciones a mi calendario
+              Agregar a mi calendario
             </a>
           </p>
         )}
@@ -297,16 +289,15 @@ export default async function Dashboard() {
           </ul>
         ) : (
           <p className="muted">
-            No tenés asignaciones para responder en los próximos encuentros.
+            No tenés nada para responder.
           </p>
         )}
       </section>
       <section className="panel" aria-labelledby="upcoming-title">
-        <h2 id="upcoming-title">Próximos encuentros</h2>
+        <h2 id="upcoming-title">Próximas reuniones</h2>
         {upcomingFailed ? (
           <p className="muted" role="status">
-            No pudimos cargar los próximos encuentros. Probá de nuevo en un
-            rato.
+            No pudimos cargar las próximas reuniones. Probá de nuevo en un rato.
           </p>
         ) : upcoming.data?.length ? (
           <ul className="member-list">
@@ -324,13 +315,13 @@ export default async function Dashboard() {
           </ul>
         ) : (
           <p className="muted">
-            No hay próximos encuentros disponibles con tus permisos.
+            No tenés reuniones próximas.
           </p>
         )}
       </section>
       {showWelcome(firstEntry) && firstEntry && (
         <section className="panel" aria-labelledby="welcome-title">
-          <h2 id="welcome-title">Así quedó tu cuenta</h2>
+          <h2 id="welcome-title">Tu cuenta está lista</h2>
           {firstEntry.special && (
             <p>
               Rol: <strong>{SPECIAL_LABEL[firstEntry.special]}</strong>
@@ -369,7 +360,7 @@ export default async function Dashboard() {
             <p className="muted">Todavía no tenés asignaciones próximas.</p>
           )}
           <form action={acknowledgeWelcome}>
-            <SubmitButton>Entendido</SubmitButton>
+            <SubmitButton>Listo</SubmitButton>
           </form>
         </section>
       )}
@@ -383,8 +374,8 @@ export default async function Dashboard() {
           <>
             <p className="muted">
               {canEdit
-                ? "Prepará el próximo encuentro y publicá el cronograma cuando esté listo."
-                : "Consultá el cronograma y las asignaciones que tenés habilitadas."}
+                ? "Prepará la próxima reunión y publicala cuando esté lista."
+                : "Mirá el cronograma y tus asignaciones."}
             </p>
             <p>
               <Button asChild>

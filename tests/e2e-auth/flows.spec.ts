@@ -389,14 +389,14 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   await stale.goto(url);
   const first = group.locator("li").filter({ has: page.getByRole("heading", { name: "Primer rol ficticio" }) });
   // Declining needs a reason: an empty form is rejected by the browser, so the response is never sent without one.
-  await first.locator("summary", { hasText: /^No disponible$/ }).click();
-  await first.getByLabel(/^Motivo/).fill("Viaje por trabajo");
-  await first.getByRole("button", { name: "Confirmar que no estoy disponible", exact: true }).click();
+  await first.locator("summary", { hasText: /^No puedo$/ }).click();
+  await first.getByLabel(/^¿Por qué no podés/).fill("Viaje por trabajo");
+  await first.getByRole("button", { name: "Enviar", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Respuestas guardadas");
   await expect(first.locator(":scope > p > strong")).toHaveText("No disponible");
   await expect(group.locator("li").filter({ has: page.getByRole("heading", { name: "Segundo rol ficticio" }) }).locator(":scope > p > strong")).toHaveText("Confirmado");
-  await stale.getByRole("button", { name: "Todos pendientes", exact: true }).click();
-  await expect(stale.locator("p.notice.error[role=alert]")).toContainText("La respuesta cambió");
+  await stale.getByRole("button", { name: "Volver todo a pendiente", exact: true }).click();
+  await expect(stale.locator("p.notice.error[role=alert]")).toContainText("Alguien cambió esta respuesta");
   await page.reload();
   await expect(first.locator(":scope > p > strong")).toHaveText("No disponible");
   await expect(group.locator("li").filter({ has: page.getByRole("heading", { name: "Segundo rol ficticio" }) }).locator(":scope > p > strong")).toHaveText("Confirmado");

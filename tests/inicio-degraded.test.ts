@@ -52,7 +52,7 @@ it("keeps the page when one card query fails and flags only that card", async ()
   const html = await render();
   expect(html).toContain("Tus asignaciones");
   expect(html).toContain("Cerrar sesión");
-  expect(html).toContain("No pudimos cargar los próximos encuentros");
+  expect(html).toContain("No pudimos cargar las próximas reuniones");
   expect(html).not.toContain("No pudimos cargar tus asignaciones");
 });
 it("flags assignments when my_assignment_calendar fails or is malformed", async () => {
@@ -69,7 +69,7 @@ it("renders even if every query fails", async () => {
     can: { data: null, error: failure },
   });
   const html = await render();
-  expect(html).toContain("Inicio del equipo");
+  expect(html).toContain("<h1>Inicio</h1>");
   expect(html).toContain("Tu cuenta");
 });
 it("shows the happy path unchanged", async () => {
