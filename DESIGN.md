@@ -58,6 +58,16 @@ Al migrar hay que cubrir además:
 
 Antes de implementar, comprobar contraste de texto, controles y foco en cada combinación real; las imágenes aprobadas no pasaron una auditoría de accesibilidad. La dirección oscura (A63) usa fondo unificado lateral/contenido, paneles carbón diferenciados y acento azul; referencia: `.impeccable/mocks/decision/crono-mobile/tareas-escritorio-oscuro-propuesta.png`. Son valores de intención, no igualdad píxel a píxel con la imagen. Los estados semánticos conservan etiquetas y significado: no se convierten al azul.
 
+## Contraste y color
+
+Auditoría del 31/10/2026 (WCAG 2.x, ratios calculados sobre los valores de `tokens.css`, claro y oscuro). Todo texto cumple 4,5:1 y los bordes de campos y tarjetas del vivo cumplen 3:1. Reglas que salen de ella:
+
+- **`--line` es decorativo** (1,2 a 2,0:1): solo para separadores y bordes de paneles. Un borde que identifica un control (botón secundario, botón de icono) usa `--control` (3,4 a 5,5:1).
+- **Foco:** el anillo usa `--accent`, que en claro no se ve sobre el lateral oscuro (1,58:1). Dentro de `.sidebar` el anillo usa `--on-sidebar`.
+- **Márgenes justos a vigilar:** `--sync-polling` en claro (4,69:1) y las franjas de cobertura amarilla y gris en oscuro (3,18 y 3,02:1). No oscurecer ni aclarar estos valores sin recalcular.
+- **Sin solo color:** estados con texto además del color (ya vigente). Texto sobre imágenes o degradados: no hay casos; si aparece uno, se verifica sobre el peor punto del fondo.
+- Al cambiar un token de color se recalcula el par afectado en ambos temas antes de integrarlo.
+
 ## Escalas
 
 Definidas en `tokens.css` (30/10/2026). En `globals.css` ya se usan donde el valor coincidía exactamente (sin cambio visual: 248 espaciados, 35 tamaños de fuente, 38 pesos y 43 radios).

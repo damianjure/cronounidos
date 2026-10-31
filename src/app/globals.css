@@ -48,6 +48,10 @@ button:disabled {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
+/* The accent is dark teal in the light theme; on the dark sidebar it needs the light color. */
+.sidebar :focus-visible {
+  outline-color: var(--on-sidebar);
+}
 h1,
 h2,
 h3,
@@ -149,7 +153,7 @@ p {
   color: var(--primary-text);
 }
 .button-outline {
-  border-color: var(--line);
+  border-color: var(--control);
   background: var(--panel);
   color: var(--text);
 }
@@ -756,7 +760,7 @@ p {
   justify-content: center;
   min-width: 44px;
   min-height: 44px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control);
   border-radius: var(--radius-sm);
   background: var(--panel);
   color: var(--text);
