@@ -37,7 +37,7 @@ export function AuthForm({
       setValues((v) => ({ ...v, [name]: e.target.value })),
   });
   const title = {
-    login: "Ingresar a mi cuenta",
+    login: "Ingresar",
     signup: "Crear una cuenta",
     recover: "Recuperar contraseña",
     update: "Elegir nueva contraseña",
@@ -45,11 +45,11 @@ export function AuthForm({
   return (
     <section className="panel auth-form">
       <h1>{title}</h1>
-      <p className="muted" style={{ marginTop: 12 }}>
-        {mode === "signup"
-          ? "El registro no habilita acceso interno: tu cuenta necesita aprobación."
-          : "Usá el correo de tu cuenta de Crono US."}
-      </p>
+      {mode === "signup" && (
+        <p className="muted" style={{ marginTop: 12 }}>
+          Después de crearla, un líder aprueba tu cuenta.
+        </p>
+      )}
       <form onSubmit={revokeCopy} action={action} ref={formRef}>
         <RequiredLegend />
         {mode === "signup" && (
@@ -153,7 +153,7 @@ function GoogleSignInButton() {
   });
   return (
     <form onSubmit={revokeCopy} action={action} style={{ marginTop: 20 }}>
-      <p className="muted">O continuá con Google</p>
+      <p className="muted">o con Google</p>
       <Button variant="outline" disabled={pending}>
         {pending ? "Abriendo Google…" : "Continuar con Google"}
       </Button>
@@ -163,8 +163,7 @@ function GoogleSignInButton() {
         </p>
       )}
       <p className="muted">
-        Una cuenta nueva igualmente necesita aprobación. No pedimos acceso a
-        Drive.
+        Si es tu primera vez, un líder aprueba tu cuenta.
       </p>
     </form>
   );

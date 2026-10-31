@@ -9,7 +9,7 @@ async function login(page: Page, email: string) {
   await page
     .getByRole("textbox", { name: "Contraseña" })
     .fill(process.env.E2E_TEST_PASSWORD!);
-  await page.getByRole("button", { name: "Ingresar a mi cuenta" }).click();
+  await page.getByRole("button", { name: "Ingresar", exact: true }).click();
   await expect(page).toHaveURL(/\/inicio$/);
 }
 function sql(query: string) {

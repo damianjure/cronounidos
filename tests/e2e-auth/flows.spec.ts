@@ -11,7 +11,7 @@ async function login(page: Page) {
   await page.goto("/ingresar");
   await page.getByRole("textbox", { name: "Correo electrónico" }).fill(email);
   await page.getByRole("textbox", { name: "Contraseña" }).fill(process.env.E2E_TEST_PASSWORD!);
-  await page.getByRole("button", { name: "Ingresar a mi cuenta" }).click();
+  await page.getByRole("button", { name: "Ingresar", exact: true }).click();
   await expect(page).toHaveURL(/\/inicio$/);
 }
 
@@ -647,7 +647,7 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
       await tab
         .getByRole("textbox", { name: "Contraseña" })
         .fill(process.env.E2E_TEST_PASSWORD!);
-      await tab.getByRole("button", { name: "Ingresar a mi cuenta" }).click();
+      await tab.getByRole("button", { name: "Ingresar", exact: true }).click();
       await expect(tab).toHaveURL(/\/inicio$/);
       await tab.goto(`/confirmaciones?meeting=${meeting.meetingId}`);
       await tab
