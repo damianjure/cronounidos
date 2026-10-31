@@ -186,13 +186,13 @@ it("an administrator without own assignments sees none, even with meetings to ma
   );
   const html = renderToStaticMarkup(await Dashboard());
   expect(html).not.toContain("Ajena");
-  expect(html).toContain("No tenés asignaciones para responder");
-  expect(html).not.toContain("Agregar mis asignaciones a mi calendario");
+  expect(html).toContain("No tenés nada para responder");
+  expect(html).not.toContain("Agregar a mi calendario");
 });
 it("without assignments to answer it says so", async () => {
   m.rpc.mockResolvedValue({ data: false, error: null });
   const html = renderToStaticMarkup(await Dashboard());
-  expect(html).toContain("No tenés asignaciones para responder");
+  expect(html).toContain("No tenés nada para responder");
 });
 it("assignment lookup failure is not shown as an empty list", async () => {
   m.rpc.mockResolvedValue({ data: false, error: null });

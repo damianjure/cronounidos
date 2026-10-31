@@ -9,7 +9,7 @@ async function login(page: Page, email: string) {
   await page
     .getByRole("textbox", { name: "Contraseña" })
     .fill(process.env.E2E_TEST_PASSWORD!);
-  await page.getByRole("button", { name: "Ingresar a mi cuenta" }).click();
+  await page.getByRole("button", { name: "Ingresar", exact: true }).click();
   await expect(page).toHaveURL(/\/inicio$/);
 }
 function sql(query: string) {
@@ -186,7 +186,7 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
     name: `Sin leer: Te asignaron como Rol disp ${suffix}`,
   });
   // "No puedo" requires a reason from the person.
-  await assigned.getByLabel(/^Motivo si no podés/).fill("Viaje por trabajo");
+  await assigned.getByLabel(/^Si no podés/).fill("Viaje por trabajo");
   await assigned.getByRole("button", { name: "No puedo", exact: true }).click();
   await expect(page.locator("p.notice[role=status]")).toContainText(
     "Respondiste que no estás disponible",

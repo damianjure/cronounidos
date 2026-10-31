@@ -9,7 +9,7 @@ async function login(page: Page) {
     .getByLabel("Contraseña", { exact: true })
     .fill(process.env.E2E_TEST_PASSWORD!);
   await page
-    .getByRole("button", { name: "Ingresar a mi cuenta", exact: true })
+    .getByRole("button", { name: "Ingresar", exact: true })
     .click();
   await expect(page).toHaveURL(/\/inicio$/);
 }

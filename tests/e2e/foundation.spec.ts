@@ -9,7 +9,7 @@ test("agenda pública y navegación sin desbordes", async ({
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Nos encontramos. Nos organizamos." }),
+    page.getByRole("heading", { name: "Agenda", exact: true }),
   ).toBeVisible();
   await expect(page.getByText("Falta conectar Supabase")).toBeVisible();
   const nav = page.getByRole("navigation", {
@@ -164,13 +164,13 @@ test("login/registro con etiquetas y aviso sin backend", async ({ page }) => {
   await page
     .getByLabel("Contraseña", { exact: true })
     .fill("clave-ficticia-segura");
-  await page.getByRole("button", { name: "Ingresar a mi cuenta" }).click();
+  await page.getByRole("button", { name: "Ingresar", exact: true }).click();
   await expect(page.locator(".form-message.error[role=alert]")).toContainText(
     "Falta conectar Supabase",
   );
   await page.getByRole("link", { name: "Crear cuenta" }).click();
   await expect(
-    page.getByText("El registro no habilita acceso interno"),
+    page.getByText("Después de crearla, un líder aprueba tu cuenta."),
   ).toBeVisible();
 });
 test("los campos obligatorios de acceso llevan asterisco y leyenda", async ({

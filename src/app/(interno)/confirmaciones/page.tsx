@@ -19,17 +19,17 @@ function ResponseForm({ meetingId, personId, rows, bulk = false }: {
     <form action={respondAssignments} className="editor-toolbar">
       {hidden}
       <SubmitButton name="status" value="confirmed" variant="outline">{bulk ? "Confirmar todos" : "Confirmar"}</SubmitButton>
-      <SubmitButton name="status" value="pending" variant="ghost">{bulk ? "Todos pendientes" : "Volver a pendiente"}</SubmitButton>
+      <SubmitButton name="status" value="pending" variant="ghost">{bulk ? "Volver todo a pendiente" : "Volver a pendiente"}</SubmitButton>
     </form>
     {/* Declining always carries a reason the leader can read. */}
     <details>
-      <summary>{bulk ? "No disponible en todos" : "No disponible"}</summary>
+      <summary>{bulk ? "No puedo en ninguno" : "No puedo"}</summary>
       <form action={respondAssignments}>
         {hidden}
-        <label>Motivo (obligatorio, hasta 300 caracteres)
+        <label>¿Por qué no podés?
           <textarea name="reason" required minLength={3} maxLength={300} rows={2} />
         </label>
-        <SubmitButton name="status" value="unavailable" variant="outline">Confirmar que no estoy disponible</SubmitButton>
+        <SubmitButton name="status" value="unavailable" variant="outline">Enviar</SubmitButton>
       </form>
     </details>
   </div>;
@@ -60,17 +60,17 @@ export default async function Confirmations({ searchParams }: {
     canStaff=!staff.error;
   }
   return <>
-    <div className="page-heading"><div><h1>Confirmaciones</h1><p className="muted">Respondé tus asignaciones o gestioná las de los equipos que tenés autorizados.</p></div></div>
-    {query.error && <p role="alert" className="notice error">{query.error === "conflicto" ? "La respuesta cambió. Revisá el estado actualizado antes de volver a guardar." : query.error === "motivo" ? "Contanos el motivo (mínimo 3 caracteres) para marcar que no estás disponible." : "No se pudo guardar. Revisá los datos, tus permisos y el estado de la reunión."}</p>}
-    {query.ok && <p role="status" className="notice">Respuestas guardadas. Los cambios anteriores permanecen en el historial.</p>}
+    <div className="page-heading"><div><h1>Confirmaciones</h1></div></div>
+    {query.error && <p role="alert" className="notice error">{query.error === "conflicto" ? "Alguien cambió esta respuesta recién. Revisala y volvé a guardar." : query.error === "motivo" ? "Contanos por qué no podés (mínimo 3 caracteres)." : "No se pudo guardar. Probá de nuevo."}</p>}
+    {query.ok && <p role="status" className="notice">Respuestas guardadas.</p>}
     <nav className="auth-links" aria-label="Reuniones para confirmar">{meetings.map(meeting =>
       <Link key={meeting.id} href={`/confirmaciones?meeting=${meeting.id}`} aria-current={meeting.id === selected ? "page" : undefined}>{dateLabel(meeting.date)} · {meeting.title}</Link>)}</nav>
-    {!snapshot && <section className="panel empty"><h2>Nada para responder por ahora</h2><p className="muted">Cuando te asignen en una reunión publicada, vas a poder confirmar acá.</p></section>}
+    {!snapshot && <section className="panel empty"><h2>No tenés nada para responder</h2><p className="muted">Cuando te asignen en una reunión, la vas a ver acá.</p></section>}
     {snapshot && <>
       <h2>{snapshot.title} · {dateLabel(snapshot.date)}</h2>
-      <p><Link href={`/cronograma/${snapshot.meetingId}/participantes`}>Participantes y grupos de esta reunión</Link></p>
-      {canStaff&&<p><Link href={`/cronograma/${snapshot.meetingId}/puestos`}>Gestionar puestos, reemplazos y solapamientos</Link></p>}
-      <p className="notice">Las respuestas corresponden al plan vigente. Si la reunión ya está publicada, un borrador de edición no cambia ese plan. “No disponible” conserva el rechazo y deja el puesto sin cubrir; no asigna un reemplazo automáticamente.</p>
+      <p><Link href={`/cronograma/${snapshot.meetingId}/participantes`}>Participantes</Link></p>
+      {canStaff&&<p><Link href={`/cronograma/${snapshot.meetingId}/puestos`}>Gestionar puestos</Link></p>}
+      <details><summary>¿Qué pasa si digo que no puedo?</summary><p className="muted">Tu puesto queda libre y Producción busca a otra persona.</p></details>
       {groupByPerson(snapshot.assignments).map(person => <section key={person.personId} className="panel" style={{ marginBottom: 20 }} aria-label={`Asignaciones de ${person.name}`}>
         <h3>{person.name}</h3>
         {person.rows.length > 1 && person.rows.length <= 100 && <><p className="muted">Responder los {person.rows.length} roles visibles de esta persona en una sola operación:</p><ResponseForm meetingId={snapshot.meetingId} personId={person.personId} rows={person.rows} bulk /></>}
@@ -82,7 +82,7 @@ export default async function Confirmations({ searchParams }: {
           <details><summary>Historial de respuestas</summary>
             <ol>{row.history.map((event,index) => <li key={`${event.at}-${index}`}>
               {dateTimeLabel(event.at, "America/Argentina/Buenos_Aires")}
-              {" · "}{event.status ? confirmationLabels[event.status] : event.event === "removed_from_published_plan" ? "Retirada del plan publicado" : "Cambio registrado"}
+              {" · "}{event.status ? confirmationLabels[event.status] : event.event === "removed_from_published_plan" ? "Ya no está en el programa" : "Cambio registrado"}
               {event.previousStatus && ` (antes: ${confirmationLabels[event.previousStatus]})`}
               {event.reason && ` · Motivo: ${event.reason}`}
             </li>)}</ol>
