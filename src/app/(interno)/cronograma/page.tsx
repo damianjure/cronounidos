@@ -4,6 +4,7 @@ import { appPath } from "@/lib/app-path";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/empty-state";
 import { listFilters, listHref, escapeSearch } from "@/lib/schedule-list";
 import { CancelMeetingForm } from "@/components/editor/cancel-meeting-form";
 export default async function Schedule({
@@ -191,42 +192,62 @@ export default async function Schedule({
             </li>
           ))}
         </ul>
-        {!rows.data?.length && (
-          <div className="empty">
-            <h2>
-              {filters.q || filters.status !== "all" || filters.page > 1
-                ? "No hay resultados para estos filtros"
-                : filters.view === "upcoming"
-                  ? "No hay próximas reuniones"
-                  : "No hay reuniones en el historial"}
-            </h2>
-            <p className="muted">
-              {filters.view === "upcoming"
-                ? "Podés consultar el historial o cambiar los filtros."
-                : "Probá con otro nombre, estado o página."}
-            </p>
-            <Link
-              className="button button-outline"
-              href={listHref({
-                ...filters,
-                q: "",
-                status: "all",
-                view:
-                  filters.view === "upcoming" &&
-                  !filters.q &&
-                  filters.status === "all"
-                    ? "history"
-                    : filters.view,
-              })}
-            >
-              {filters.view === "upcoming" &&
-              !filters.q &&
-              filters.status === "all"
-                ? "Ver historial"
-                : "Volver a la primera página"}
-            </Link>
-          </div>
-        )}
+        {!rows.data?.length &&
+          (filters.q || filters.status !== "all" ? (
+            <EmptyState
+              title="No encontramos reuniones"
+              hint="Probá con otro nombre o quitá los filtros."
+              action={
+                <Link
+                  className="button button-outline"
+                  href={listHref({ ...filters, q: "", status: "all", page: 1 })}
+                >
+                  Quitar filtros
+                </Link>
+              }
+            />
+          ) : filters.page > 1 ? (
+            <EmptyState
+              title="No hay más reuniones"
+              hint="Volvé a la primera página."
+              action={
+                <Link
+                  className="button button-outline"
+                  href={listHref({ ...filters, page: 1 })}
+                >
+                  Ir a la primera página
+                </Link>
+              }
+            />
+          ) : filters.view === "upcoming" ? (
+            <EmptyState
+              title="Todavía no hay reuniones próximas"
+              hint={
+                permission.data
+                  ? "Creá una o mirá el historial."
+                  : "Cuando se publique una, la vas a ver acá."
+              }
+              action={
+                permission.data ? (
+                  <Link className="button" href="/cronograma/nueva">
+                    Crear reunión
+                  </Link>
+                ) : (
+                  <Link
+                    className="button button-outline"
+                    href={listHref({ ...filters, view: "history" })}
+                  >
+                    Ver historial
+                  </Link>
+                )
+              }
+            />
+          ) : (
+            <EmptyState
+              title="Todavía no hay reuniones en el historial"
+              hint="Acá van a aparecer las reuniones que ya pasaron."
+            />
+          ))}
         <nav
           className="schedule-pagination"
           aria-label="Paginación de reuniones"
