@@ -126,10 +126,14 @@ test("Editor: cronograma accesible, sin gestión de directorio/contactos/cuentas
     ).toHaveCount(0);
     await page.goto("/administracion");
     await expect(
-      page.getByText("Tu cuenta no tiene permiso para administrar accesos.", {
-        exact: true,
-      }),
+      page.getByRole("heading", { name: "No tenés acceso a esto", exact: true }),
     ).toBeVisible();
+    await expect(
+      page.getByText("Hace falta el permiso de administración.", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Volver a Inicio", exact: true }),
+    ).toHaveAttribute("href", "/inicio");
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     expect(
       await page.evaluate(

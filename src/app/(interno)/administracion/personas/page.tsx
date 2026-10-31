@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
+import { AccessDenied } from "@/components/access-denied";
 import {
   levelLabel,
   specialRoleLabel,
@@ -23,12 +24,7 @@ export default async function AdminPeople({
   );
   if (permError) throw new Error("No se pudieron verificar los permisos.");
   if (!allowed)
-    return (
-      <section className="panel">
-        <h1>Personas</h1>
-        <p>Tu cuenta no tiene permiso para administrar accesos.</p>
-      </section>
-    );
+    return <AccessDenied reason="Hace falta el permiso de administración." />;
   const [members, areaRoles, specials, teams] = await Promise.all([
     a.client
       .from("memberships")

@@ -100,7 +100,16 @@ it("says so when nothing failed and when the backlog cannot load", async () => {
   expect(await render()).toContain("No se pudo cargar el diagnóstico.");
 });
 
-it("is not available to someone without administration", async () => {
+it("shows the shared denial screen without loading diagnostics when unprivileged", async () => {
   m.rpc.mockResolvedValue({ data: false, error: null });
-  await expect(render()).rejects.toThrow("404");
+  const html = await render();
+  expect(html).toContain("No tenés acceso a esto");
+  expect(html).toContain("Hace falta el permiso de administración.");
+  expect(html).toContain('href="/inicio">Volver a Inicio</a>');
+  expect(m.rpc).toHaveBeenCalledTimes(1);
+});
+
+it("keeps permission lookup failures as technical errors", async () => {
+  m.rpc.mockResolvedValue({ data: null, error: { message: "unavailable" } });
+  await expect(render()).rejects.toThrow("No se pudieron verificar los permisos.");
 });
