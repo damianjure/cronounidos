@@ -1,5 +1,5 @@
 # Crono US PR 1.2 — Unified access-denied screen
-Branch: `feat/access-denied-ui`, based on `feat/nav-guest-pending`.
+Feature chain: tracker `feat/access-denied-ui-tracker` (based on `main` at `873b743`) → core `feat/access-denied-ui-01-core` → role proof `feat/access-denied-ui-02-role-proof` → Live `feat/access-denied-ui-03-live`.
 Scope is UI/error presentation only; no auth-policy or database changes.
 
 ## Specs
@@ -75,3 +75,4 @@ Inspect local redesign plans/status and current repository/issue evidence; repor
 - L36 — One-pass chain split, all within 400 changed lines: tracker task doc 76; child 01 core UI/routes/tests 329; child 02 role-proof tests 216; child 03 Live classifier/actions/polling/tests + `docs/STATUS.md` 223; total 844. Tracker uses `Closes #54`; children use `Refs #54`. Planned branch names: `feat/access-denied-ui-tracker`, `feat/access-denied-ui-01-core`, `feat/access-denied-ui-02-role-proof`, `feat/access-denied-ui-03-live`. Use `.github/pull_request_template.md`; keep every PR draft until CI passes; no merge.
 - L37 — Refreshed local `origin/main` from the authorized target; SHA is `873b743`. The configured `.githooks/pre-push` runs lint, typecheck, and `npm test`; `CONTRIBUTING.md` permits bypassing this helper because CI is authoritative. Full `npm run check` already passed on the complete implementation; CI will still gate merge.
 - L38 — Committed the 76-line tracker task document on the original source branch as `98a4fab` (`docs(odd): track access-denied feature chain`). The source branch contains the already-merged PR #53 baseline, so new feature commits must be rooted at current `main`. Created a clean tracker worktree from `origin/main` at `873b743`; no source slice has been transferred yet. Preserve the original dirty branch and pre-existing `.claude/` and `design/`.
+- L39 — Child 01 core slice committed as `371f926` on `feat/access-denied-ui-01-core`; the child PR diff is 329 changed lines against the tracker base, applied cleanly from the original source; focused guard/editor suite passes 17/17 across 6 files. The next commits stay in separate child branches for role proof (216) and Live + STATUS (223).
