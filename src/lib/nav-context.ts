@@ -99,6 +99,8 @@ export async function loadNavContext(
   const userId =
     knownUserId ?? (await client.auth.getUser()).data.user?.id ?? undefined;
   if (!userId) return null;
+  // profiles.org_id is only set once the account is linked to a person, so an
+  // approved admin without that link falls back to their approved membership.
   const org =
     orgId ??
     ((
@@ -106,6 +108,15 @@ export async function loadNavContext(
         .from("profiles")
         .select("org_id")
         .eq("user_id", userId)
+        .maybeSingle()
+    ).data?.org_id as string | undefined) ??
+    ((
+      await client
+        .from("memberships")
+        .select("org_id")
+        .eq("user_id", userId)
+        .eq("status", "approved")
+        .limit(1)
         .maybeSingle()
     ).data?.org_id as string | undefined);
   const areasQuery = client
