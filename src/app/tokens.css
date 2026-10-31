@@ -24,6 +24,9 @@
   --primary-bg: var(--accent);
   --primary-text: var(--panel);
   --wash: #e8f2f6;
+  /* Skeleton placeholders: base and moving highlight. */
+  --skeleton: #e3ebf0;
+  --skeleton-shine: #f3f7f9;
   --sidebar: #163c53;
   --danger: #a82b3a;
   --radius: 12px;
@@ -127,6 +130,8 @@
   --primary-bg: #3fb4e0;
   --primary-text: #0b1620;
   --wash: #213c4d;
+  --skeleton: #22394a;
+  --skeleton-shine: #2c4659;
   --sidebar: #0e283a;
   --danger: #ffa2b0;
   --status-red: #ff8a80;
