@@ -3,6 +3,7 @@ import Link from "next/link";
 import { z } from "zod";
 import { readLive } from "./actions";
 import { LiveConsole } from "@/components/live/live-console";
+import { AccessDenied } from "@/components/access-denied";
 export default async function LivePage({
   params,
 }: {
@@ -11,6 +12,8 @@ export default async function LivePage({
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const result = await readLive(id);
+  if (!result.ok && result.denied)
+    return <AccessDenied reason={result.message} />;
   if (!result.ok)
     return (
       <>
