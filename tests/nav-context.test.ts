@@ -132,4 +132,18 @@ describe("loadNavContext", () => {
     const ctx = await loadNavContext(fakeClient());
     expect(ctx).toMatchObject({ admin: true, special: null, areas: [] });
   });
+  it("finds the org from an approved membership when the profile has none", async () => {
+    const saved = tables.profiles;
+    tables.profiles = [{ user_id: me, org_id: null }];
+    tables.memberships = [
+      { user_id: me, org_id: org, status: "approved" },
+    ];
+    try {
+      const ctx = await loadNavContext(fakeClient());
+      expect(ctx).toMatchObject({ admin: true });
+    } finally {
+      tables.profiles = saved;
+      delete tables.memberships;
+    }
+  });
 });
