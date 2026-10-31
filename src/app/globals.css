@@ -2205,6 +2205,7 @@ h3 {
 }
 .live-stage-next {
   font-size: clamp(1.4rem, 4.5vw, 2.6rem);
+  line-height: var(--leading-tight);
   font-weight: var(--weight-strong);
   max-width: none;
 }
