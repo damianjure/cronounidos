@@ -2,6 +2,12 @@
 
 - **Traspaso del último sprint:** [documento para Claude](ULTIMO-SPRINT.md), corte29/10: inventario local, cambios aún sin commit, migraciones/contratos, pruebas, pendientes y preparación de Production. No hubo despliegue en este cierre.
 
+## Arrastre táctil inmediato — 30/10/2026 · PR [#42](https://github.com/damianjure/cronounidos/pull/42)
+
+- Pasada apple-design sobre el timeline: el sensor táctil arranca con 4 px de movimiento en lugar de esperar 180 ms (el handle tiene `touch-action: none`, nunca scrollea) y el handle se marca al apoyar el dedo. Wires `drag-wires.*`. E2E del editor 16/4 omitidos.
+- Integración de #40, #41 y #42 validada junta antes del merge: lint, typecheck, Vitest 1159/1159, build limpio, E2E pública 94/18 omitidas y autenticada 65/1 omitida, 0 fallos.
+- PR #22 (sistema azul) cerrada y rama borrada: era anterior a `tokens.css`. Su paleta quedó en el comentario de cierre para rehacerla como edición de tokens si se aprueba tras el piloto.
+
 ## `next dev` vuelve a hidratar — 30/10/2026 · rama `fix/dev-csp-eval`
 
 - La CSP no permitía `eval`, que React necesita solo en desarrollo; en `next dev` la app no respondía a clics. Se agrega `'unsafe-eval'` únicamente con `NODE_ENV=development`. Verificado: header de dev con `'unsafe-eval'` y diálogo del editor abre; build de producción sigue con `script-src 'self' 'unsafe-inline'`.
@@ -46,7 +52,7 @@ Verificación local completa (sin GitHub Actions) sobre el commit exacto mergead
 - [#16](https://github.com/damianjure/cronounidos/pull/16) `temporal-polyfill` 1.0.6: cerrado. `@schedule-x/calendar` 4.9.1 exige exactamente `0.3.2`.
 - [#15](https://github.com/damianjure/cronounidos/pull/15) ESLint 10: cerrado. `eslint-plugin-react` 7.37.5, `-import` y `-jsx-a11y` (vía `eslint-config-next`) limitan el peer a ESLint 9.
 - [#14](https://github.com/damianjure/cronounidos/pull/14) TypeScript 7: cerrado. `typescript-eslint` no soporta TS 7 (`eslint .` falla).
-- [#22](https://github.com/damianjure/cronounidos/pull/22) sistema visual azul: **abierto por decisión del propietario** hasta después del piloto físico. Rebase sobre `main` preparado y verificado localmente (suite completa y revisión visual); se sube a la rama al momento de mergear.
+- [#22](https://github.com/damianjure/cronounidos/pull/22) sistema visual azul: cerrado el 30/10 (anterior a `tokens.css`); paleta conservada en el comentario de cierre.
 
 ## Navegación por rol — 30/10/2026 · rama `feat/role-nav`, solo local
 

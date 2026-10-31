@@ -134,8 +134,7 @@ test("drag físico con mouse o dedo cambia el orden", async ({
       type: "touchStart",
       touchPoints: [{ x, y }],
     });
-    // The touch sensor intentionally waits 180 ms to distinguish scroll from drag.
-    await page.waitForTimeout(220);
+    // The touch sensor starts after a short distance on the handle, no wait.
     for (let step = 1; step <= 12; step++) {
       await session.send("Input.dispatchTouchEvent", {
         type: "touchMove",

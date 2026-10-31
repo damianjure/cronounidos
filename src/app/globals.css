@@ -767,6 +767,9 @@ p {
 }
 .drag-handle:active {
   cursor: grabbing;
+  /* Touch has no cursor: the handle answers the moment the finger lands. */
+  background: var(--wash);
+  border-color: var(--accent);
 }
 .planned-time {
   font-weight: 600;

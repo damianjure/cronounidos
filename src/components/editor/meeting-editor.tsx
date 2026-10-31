@@ -142,8 +142,10 @@ export function MeetingEditor({
   } | null>(null);
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 7 } }),
+    // The handle has touch-action: none, so it never scrolls: a short distance
+    // starts the drag without the wait a delay would add.
     useSensor(TouchSensor, {
-      activationConstraint: { delay: 180, tolerance: 5 },
+      activationConstraint: { distance: 4 },
     }),
   );
   const times = plannedTimes(snapshot.metadata, snapshot.blocks);
