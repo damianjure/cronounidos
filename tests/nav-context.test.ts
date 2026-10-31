@@ -1,7 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { loadNavContext, meetingFocus, toNavContext } from "@/lib/nav-context";
+import {
+  loadNavContext,
+  meetingFocus,
+  navAccessFor,
+  toNavContext,
+} from "@/lib/nav-context";
 
 const team = "6f1b8f0e-8f5e-4c63-9a3d-0a8f3f4f2a11";
+describe("navAccessFor", () => {
+  it("distinguishes anonymous, pending, and approved sessions", () => {
+    expect(navAccessFor(false, false, false)).toBe("anonymous");
+    expect(navAccessFor(true, false, true)).toBe("pending");
+    expect(navAccessFor(true, true, false)).toBe("pending");
+    expect(navAccessFor(true, true, true)).toBe("approved");
+  });
+});
 describe("toNavContext", () => {
   it("maps own area rows and the special role", () => {
     expect(

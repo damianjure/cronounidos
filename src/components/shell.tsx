@@ -52,7 +52,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const { mobile, desktop } = useDisplayMode();
   // U2: the sidebar lists every authorized option (no «Más»); the bottom bar
   // keeps three and sends the rest to «Más».
-  const navigation = navigationFor(useNavContext(path));
+  const navState = useNavContext(path);
+  const navigation = navigationFor(navState.context, navState.access);
   const active = (href: string) =>
     isSectionActive(path, href) ? ("page" as const) : undefined;
   const authPage = [
@@ -85,6 +86,44 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </header>
         <main id="contenido" className="auth-main">
           {children}
+        </main>
+      </div>
+    );
+  if (
+    navigation.access === "anonymous" ||
+    navigation.access === "pending" ||
+    navigation.access === "loading"
+  )
+    return (
+      <div
+        className="shell guest-shell"
+        data-preview={desktop && mobile ? "mobile" : "desktop"}
+      >
+        <a className="skip-link" href="#contenido">
+          Saltar al contenido
+        </a>
+        <header className="topbar">
+          <Link href="/" className="logo" aria-label="Crono US · agenda pública">
+            <span className="brand-mark">
+              <Clock3 size={23} aria-hidden="true" />
+            </span>
+            <span>Crono US</span>
+          </Link>
+          {(navigation.access === "anonymous" ||
+            navigation.access === "loading") && (
+            <Button asChild variant="outline">
+              <Link href="/ingresar">
+                Ingresar
+                <LinkProgress />
+              </Link>
+            </Button>
+          )}
+        </header>
+        <RouteArrival />
+        <main id="contenido" className="main">
+          <MobileLayoutContext.Provider value={!desktop || mobile}>
+            {children}
+          </MobileLayoutContext.Provider>
         </main>
       </div>
     );

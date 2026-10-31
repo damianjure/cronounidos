@@ -1,7 +1,16 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { areaLevels, specialRoles } from "./area-roles";
-import type { NavContext } from "./nav";
+import type { NavAccess, NavContext } from "./nav";
+
+export function navAccessFor(
+  hasSession: boolean,
+  hasApprovedMembership: boolean,
+  profileApproved: boolean,
+): Exclude<NavAccess, "loading"> {
+  if (!hasSession) return "anonymous";
+  return hasApprovedMembership && profileApproved ? "approved" : "pending";
+}
 
 const areaRows = z.array(
   z.object({

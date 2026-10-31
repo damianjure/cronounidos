@@ -1,48 +1,69 @@
 "use client";
 import { useEffect, useState } from "react";
 import { browserClient } from "@/lib/supabase/browser";
-import { loadNavContext } from "@/lib/nav-context";
-import type { NavContext } from "@/lib/nav";
+import { loadNavContext, navAccessFor } from "@/lib/nav-context";
+import type { NavAccess, NavContext } from "@/lib/nav";
 
-const key = "crono:nav-context";
-// Last known roles, so the menu does not jump on reload or offline. Display
-// only: every page still checks access on the server.
-const remembered = (): NavContext | null => {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as NavContext) : null;
-  } catch {
-    return null;
-  }
-};
-
-export function useNavContext(path: string): NavContext | null {
-  const [context, setContext] = useState<NavContext | null>(null);
+export function useNavContext(path: string): {
+  access: NavAccess;
+  context: NavContext | null;
+} {
+  const [state, setState] = useState<{
+    access: NavAccess;
+    context: NavContext | null;
+  }>({ access: "loading", context: null });
   useEffect(() => {
     let active = true;
     (async () => {
-      // Same tick as the first paint of the cached value, outside the effect body.
-      await Promise.resolve();
-      if (active) setContext((current) => current ?? remembered());
       try {
         const client = browserClient();
-        const { data } = await client.auth.getSession();
+        const { data, error } = await client.auth.getSession();
+        if (error) throw error;
         if (!data.session) {
-          localStorage.removeItem(key);
-          if (active) setContext(null);
+          if (active)
+            setState({
+              access: navAccessFor(false, false, false),
+              context: null,
+            });
           return;
         }
-        const next = await loadNavContext(client);
-        if (!active || !next) return;
-        setContext(next);
-        localStorage.setItem(key, JSON.stringify(next));
+        const userId = data.session.user.id;
+        const [membership, profile] = await Promise.all([
+          client
+            .from("memberships")
+            .select("org_id")
+            .eq("user_id", userId)
+            .eq("status", "approved")
+            .limit(1)
+            .maybeSingle(),
+          client
+            .from("profiles")
+            .select("approved_at")
+            .eq("user_id", userId)
+            .maybeSingle(),
+        ]);
+        if (membership.error || profile.error)
+          throw membership.error ?? profile.error;
+        const access = navAccessFor(
+          true,
+          !!membership.data,
+          !!profile.data?.approved_at,
+        );
+        if (access === "pending") {
+          if (active) setState({ access, context: null });
+          return;
+        }
+        const next = await loadNavContext(client, membership.data?.org_id, userId);
+        if (!active) return;
+        setState({ access: "approved", context: next });
       } catch {
-        /* offline or unconfigured: keep what we have */
+        /* Keep navigation hidden until the session and approval state are verified. */
+        if (active) setState({ access: "loading", context: null });
       }
     })();
     return () => {
       active = false;
     };
   }, [path]);
-  return context;
+  return state;
 }

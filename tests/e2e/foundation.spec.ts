@@ -12,10 +12,18 @@ test("agenda pública y navegación sin desbordes", async ({
     page.getByRole("heading", { name: "Agenda", exact: true }),
   ).toBeVisible();
   await expect(page.getByText("Falta conectar Supabase")).toBeVisible();
-  const nav = page.getByRole("navigation", {
-    name: isMobile ? "Navegación móvil" : "Navegación principal",
-  });
-  await expect(nav).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "Navegación principal" }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("navigation", { name: "Navegación móvil" }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("banner").getByRole("link", {
+      name: "Ingresar",
+      exact: true,
+    }),
+  ).toBeVisible();
   if (isMobile)
     await expect(page.getByRole("button", { name: /Vista/ })).toHaveCount(0);
   await expect
@@ -64,7 +72,7 @@ test("vista Mobile de previsualización solo desktop", async ({
   );
   await expect(
     page.getByRole("navigation", { name: "Navegación móvil" }),
-  ).toBeVisible();
+  ).toHaveCount(0);
   await page.reload();
   await expect(page.locator(".shell")).toHaveAttribute(
     "data-preview",
@@ -73,7 +81,7 @@ test("vista Mobile de previsualización solo desktop", async ({
   await page.getByRole("button", { name: "Vista Mobile" }).click();
   await expect(
     page.getByRole("navigation", { name: "Navegación principal" }),
-  ).toBeVisible();
+  ).toHaveCount(0);
 });
 test("tablet táctil no ofrece selector desktop", async ({ page }) => {
   await page.addInitScript(() => {
