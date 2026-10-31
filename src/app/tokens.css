@@ -51,13 +51,13 @@
   --status-red: #b42318;
   --status-yellow: #8a5300;
   --status-green: #15803d;
-  --status-gray: #64748b;
+  --status-gray: #5b6b80;
   /* Live mode: Ahora (blue), Sigue (lilac), overtime (red); always labelled. */
   --live-now-bg: #e3efff;
-  --live-now-line: #6f9be0;
+  --live-now-line: #4a7fcf;
   --live-now-tag: #1d4f9c;
   --live-next-bg: #e8f2f5;
-  --live-next-line: #7aa7b8;
+  --live-next-line: #5a8ba0;
   --live-next-tag: #165c7d;
   --live-over-bg: #ffe3e0;
   --live-over-line: #c4372b;
@@ -92,7 +92,7 @@
   --coverage-yellow-fg: light-dark(#755500, #f7d779);
   --coverage-green-bg: light-dark(#e7f3eb, #203b2c);
   --coverage-green-fg: light-dark(#205c36, #a9dfbb);
-  --warning-line: light-dark(#e2c46f, #6b5a2c);
+  --warning-line: light-dark(#a67f1f, #94803f);
   /* Live sync indicator. */
   --sync-online: light-dark(#2f7d4f, #7fd19c);
   --sync-polling: light-dark(#9a6b00, #f7d779);
