@@ -2,6 +2,11 @@
 
 - **Traspaso del último sprint:** [documento para Claude](ULTIMO-SPRINT.md), corte29/10: inventario local, cambios aún sin commit, migraciones/contratos, pruebas, pendientes y preparación de Production. No hubo despliegue en este cierre.
 
+## Contraste de color — 30/10/2026 · PR [#44](https://github.com/damianjure/cronounidos/pull/44)
+
+- Auditoría WCAG de los pares de `tokens.css` en claro y oscuro. Fallas corregidas solo en tokens: `--status-gray` (claro) `#5b6b80`, `--live-now-line`/`--live-next-line` (claro) `#4a7fcf`/`#5a8ba0` y `--warning-line` `#a67f1f`/`#94803f`.
+- Sin cambios: texto y botones ya cumplían 4,5:1; el color nunca es la única señal (hay etiqueta o mensaje). Pendiente: verificación visual de tarjetas «Ahora»/«Sigue» y aviso previo al inicio en ambos temas.
+
 ## Arrastre táctil inmediato — 30/10/2026 · PR [#42](https://github.com/damianjure/cronounidos/pull/42)
 
 - Pasada apple-design sobre el timeline: el sensor táctil arranca con 4 px de movimiento en lugar de esperar 180 ms (el handle tiene `touch-action: none`, nunca scrollea) y el handle se marca al apoyar el dedo. Wires `drag-wires.*`. E2E del editor 16/4 omitidos.
