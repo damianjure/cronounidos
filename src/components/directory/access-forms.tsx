@@ -75,21 +75,21 @@ export function ProvisionAccountForm() {
             {error(name)}
           </div>
         ))}
-        <label className="field" htmlFor={`${id}-mode`}>
-          Método
-        </label>
-        <select
-          id={`${id}-mode`}
-          name="mode"
-          value={values.mode}
-          onChange={(e) => {
-            setValues((v) => ({ ...v, mode: e.target.value, password: "" }));
-            setConfirm(false);
-          }}
-        >
-          <option value="invite">Invitar por correo</option>
-          <option value="create">Crear con contraseña temporal</option>
-        </select>
+        <div className="field">
+          <label htmlFor={`${id}-mode`}>Método</label>
+          <select
+            id={`${id}-mode`}
+            name="mode"
+            value={values.mode}
+            onChange={(e) => {
+              setValues((v) => ({ ...v, mode: e.target.value, password: "" }));
+              setConfirm(false);
+            }}
+          >
+            <option value="invite">Invitar por correo</option>
+            <option value="create">Crear con contraseña temporal</option>
+          </select>
+        </div>
         {values.mode === "create" && (
           <div className="field">
             <label htmlFor={`${id}-password`}>

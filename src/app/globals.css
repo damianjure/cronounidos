@@ -170,6 +170,7 @@ p {
 }
 .logo {
   display: flex;
+  min-height: 44px;
   align-items: center;
   gap: var(--space-3);
   font-size: var(--text-lg);
@@ -239,6 +240,16 @@ p {
 /* Sibling sections directly under the page content breathe like .stack items. */
 .main > :is(.panel, .home-next) + :is(.panel, .home-next) {
   margin-top: var(--space-5);
+}
+/* Standalone text links and checkbox rows: 44px touch target (iOS minimum). */
+.touch-link,
+.check-row {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.check-row {
+  gap: var(--space-2);
 }
 .stack {
   display: grid;
@@ -969,7 +980,9 @@ h1 {
   .calendar-panel { padding: var(--space-2); }
   .calendar-grid { gap: 1px; }
   .calendar-day { padding: 0; }
-  .calendar-day h3 { padding: var(--space-1); }
+  /* Seven columns leave ~45px per cell: the day button must fill it to reach 44px. */
+  .calendar-day h3 { padding: 0; }
+  .calendar-day h3 .calendar-day-select { width: calc(100% + 2px); margin-inline: -1px; }
   .calendar-day .calendar-meeting { justify-content: center; margin-bottom: 0; }
   .calendar-day .calendar-meeting > span:last-child { display: none; }
 }
