@@ -1,0 +1,285 @@
+<title>Plan de rediseño Crono US</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+/* Layout: one long reading column; phases as bands, each PR as a compact row with goal, files, tests and risk. */
+:root{
+  --bg:#eef1ef; --paper:#fbfcfb; --ink:#1d2a2f; --mute:#62757c; --line:#c9d3d0; --fill:#e1e8e5;
+  --acc:#0b6b8a; --acc-soft:#d3eaf2; --warn:#b4531a; --ok:#2f7d4f;
+  --f-display:"Bricolage Grotesque",system-ui,sans-serif; --f-body:"Nunito Sans",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12191c; --paper:#1a2428; --ink:#e6eeee; --mute:#8fa3a9; --line:#34454b; --fill:#243238;
+  --acc:#5cc0e0; --acc-soft:#173845; --warn:#e58a4d; --ok:#6cc58f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12191c; --paper:#1a2428; --ink:#e6eeee; --mute:#8fa3a9; --line:#34454b; --fill:#243238;
+  --acc:#5cc0e0; --acc-soft:#173845; --warn:#e58a4d; --ok:#6cc58f; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;
+  padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:32px 72px}
+main{max-width:860px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
+h1{font-size:2rem;line-height:1.1}
+h2{font-size:1.35rem}
+h3{font-size:1.05rem}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.85em;background:var(--fill);padding:1px 5px;border-radius:5px}
+.lead{color:var(--mute);max-width:64ch;margin:8px 0 0}
+section{margin-top:44px}
+.band{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:6px}
+.band .when{font-size:.8rem;color:var(--mute);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.why{color:var(--mute);margin:0 0 14px;max-width:66ch}
+.pr{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:14px;margin-top:10px;display:grid;gap:8px}
+.pr header{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.pr .id{font-family:ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--mute)}
+.pr b.t{font-family:var(--f-display);font-size:1rem}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:var(--fill);color:var(--mute)}
+.tag.hi{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.tag.sz{background:var(--acc-soft);color:var(--acc)}
+dl{margin:0;display:grid;grid-template-columns:96px 1fr;gap:4px 12px;font-size:.92rem}
+dt{color:var(--mute);font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
+dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.box{border-left:4px solid var(--acc);background:var(--fill);border-radius:0 10px 10px 0;padding:12px 16px;margin-top:14px}
+.dec{display:grid;gap:10px;margin-top:12px;counter-reset:d}
+.dec div{display:grid;grid-template-columns:28px 1fr;gap:10px;counter-increment:d}
+.dec div::before{content:counter(d);width:24px;height:24px;border-radius:50%;background:var(--warn);color:#fff;font:700 12px/24px var(--f-body);text-align:center}
+.dec span{color:var(--mute)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin-top:12px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.9rem;background:var(--paper)}
+th,td{text-align:left;vertical-align:top;padding:9px 11px;border-bottom:1px solid var(--line)}
+th{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);background:var(--fill)}
+tr:last-child td{border-bottom:0}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:3px 0}
+@media (max-width:520px){dl{grid-template-columns:1fr}dt{padding-top:6px}}
+@media print{.pr,.box,.tw{break-inside:avoid}table{min-width:0}}
+</style>
+
+<main>
+<h1>Plan de rediseño de Crono US</h1>
+<p class="lead">Cómo llevar a la aplicación lo que muestran los wireframes: qué se hace, en qué orden, qué archivos toca, cómo se prueba y qué decisiones necesito de vos antes de empezar. Es un plan: todavía no se cambió ningún código.</p>
+
+<div class="box">
+<b>Qué revisé antes de armarlo.</b> Leí el PDF <code>Claude desing.pdf</code> completo (28 páginas con contenido; las 9 últimas están en blanco por la impresión) y lo comparé con el chat y con el artefacto publicado. Coincide en las 16 pantallas, la matriz de roles y las pruebas. Encontré cuatro cosas para corregir, y ya las corregí en el artefacto (versión 8): un párrafo que decía que no había probado en local, una lista de «no pude verificar» desactualizada, y la columna Admin de la matriz de roles, que el PDF cortaba por ancho de página. Los números de los marcadores y los textos de las propuestas son los mismos.
+</div>
+
+<section>
+<h2>Decisiones tomadas</h2>
+<p class="why">Las cinco decisiones previas están resueltas. Cada una ya está aplicada en las fases de abajo.</p>
+<div class="dec">
+<div><b>Una sola pantalla «No tenés acceso a esto», también en las páginas de admin.</b><span>Reemplaza el 404 de Reportes, Diagnóstico y Feedback admin y los mensajes sueltos. Fase 1.2.</span></div>
+<div><b>«Solo ve» y «Colabora» se fusionan en un solo nivel: «Integrante».</b><span>Los valores de la base (<code>viewer</code> y <code>collaborator</code>) no se tocan; solo cambia lo que muestra la interfaz. El nombre «Integrante» es provisorio. Fase 3.3.</span></div>
+<div><b>Vista escenario con botón «Controles», sin ruta nueva.</b><span>«Finalizar y avanzar» queda oculto y se abre a propósito. «Controles» arranca siempre cerrado al entrar a la vista escenario. Fase 4.2.</span></div>
+<div><b>Borrado de datos de prueba autorizado.</b><span>Para tres casos: «Prueba técnica de correo», la persona «da ia juuu» y la cuenta «Prueba Preview». Antes de borrar te muestro la lista exacta con identificadores y hago una copia de respaldo. Los datos «DEMO» no se tocan. Fase 6.</span></div>
+<div><b>El uso real se retrasa una semana: se intenta meter todo.</b><span>El piloto pasa de alrededor del 2 de noviembre a alrededor del 9. Por eso ya no hay una división «antes y después del piloto»: se hacen todas las fases, en el orden de la tabla del final. Si el tiempo no alcanza, lo que queda afuera es la fase 7 y, dentro de la 5, los PR más chicos.</span></div>
+</div>
+</section>
+
+<section>
+<h2>Cómo se trabaja, en todas las fases</h2>
+<ul>
+<li><b>Una rama y un PR por fila de este plan</b>, de unas 400 líneas como máximo, con tests y documentación del cambio. Si una fila crece, se parte (la 3.1 ya viene partida).</li>
+<li><b>Primero el test que falla, después el cambio.</b> Hay tests de referencia: <code>tests/nav.test.ts</code>, <code>nav-context.test.ts</code>, <code>live.test.ts</code>, <code>home-next.test.ts</code>, <code>schedule-list.test.ts</code>, <code>confirmations.test.ts</code> y los E2E de Playwright en <code>tests/e2e</code>.</li>
+<li><b>Colores solo desde <code>src/app/tokens.css</code></b>. Los estados nuevos (verde, naranja, rojo del cronómetro) usan los tokens de estado que ya existen; ninguno con color escrito en un componente.</li>
+<li><b>Cierre de cada PR:</b> lint, typecheck, tests y build en verde; <code>docs/STATUS.md</code> actualizado; revisión en móvil y escritorio, en claro y oscuro.</li>
+<li><b>Prueba por rol con la copia local.</b> Convierto el script de cuentas ficticias que usé (siete roles, contraseñas al azar) en <code>scripts/fixtures/local-roles.mjs</code>, y cada PR se verifica con el rol que le toca.</li>
+<li><b>Los PR que tocan permisos o el modo en vivo llevan un verificador independiente</b>, porque un error ahí no se nota a simple vista. Ninguno afloja una regla de acceso: solo cambian lo que se ve y lo que se dice.</li>
+<li><b>Sin migraciones de base.</b> Todo el plan es interfaz y textos. La administración por perfiles se apoya en <code>save_member_access</code>, que ya existe.</li>
+</ul>
+<p class="why" style="margin-top:8px">Tamaños: <b>S</b> es un cambio chico, <b>M</b> un PR normal, <b>L</b> uno grande que conviene partir. No estimo días: dependen de cuántas revisiones pidas entre PR.</p>
+</section>
+
+<section>
+<div class="band"><h2>Fase 1 · Acceso y roles</h2><span class="when">primero</span></div>
+<p class="why">Es lo que afecta a todos los roles y lo primero que ve cualquier persona nueva. Se hace primero porque el resto de las pantallas se apoya en un menú y un «sin acceso» que funcionen.</p>
+
+<div class="pr"><header><span class="id">1.1</span><b class="t">Menú sin entradas internas para el invitado y el pendiente</b><span class="tags"><span class="tag sz">S</span></span></header>
+<dl><dt>Hoy</dt><dd>El invitado y el pendiente ven 11 entradas internas que los devuelven a Ingresar.</dd>
+<dt>Cambio</dt><dd>Sin sesión: barra con la marca y «Ingresar», sin menú lateral ni inferior. Pendiente: solo «Ver agenda pública» y «Cerrar sesión».</dd>
+<dt>Archivos</dt><dd><code>src/lib/nav.ts</code> (<code>navigationFor</code>), <code>src/components/shell.tsx</code>, <code>use-nav-context.ts</code></dd>
+<dt>Pruebas</dt><dd>Ampliar <code>nav.test.ts</code> con el caso invitado y pendiente. Revisión visual en <code>/</code> y <code>/pendiente</code>.</dd>
+<dt>Hecho si</dt><dd>Una ventana sin sesión no muestra «Crono», «Personas» ni «Pedidos» en ningún ancho.</dd></dl></div>
+
+<div class="pr"><header><span class="id">1.2</span><b class="t">Una sola pantalla «No tenés acceso a esto»</b><span class="tags"><span class="tag sz">M</span><span class="tag hi">verificador independiente</span></span></header>
+<dl><dt>Hoy</dt><dd>Cuatro respuestas distintas: error genérico que culpa a la conexión, mensaje, 404 y otro mensaje en vivo.</dd>
+<dt>Cambio</dt><dd>Componente nuevo junto a <code>missing-page.tsx</code>, con el motivo («Hace falta el perfil Editor») y un botón «Volver a Inicio». <code>editorContext</code> deja de lanzar un error genérico y avisa el motivo; los guards de Administración, Reportes, Diagnóstico y Feedback admin usan el mismo componente.</dd>
+<dt>Archivos</dt><dd><code>src/lib/editor/server.ts</code>, <code>src/app/(interno)/administracion/*</code>, <code>feedback/admin</code>, <code>en-vivo/[id]</code>, <code>error.tsx</code></dd>
+<dt>Pruebas</dt><dd>Test por guard: sin permiso devuelve el componente y no el contenido. Prueba con Consulta, Colabora y Producción en local. Las pruebas de RLS no cambian y deben seguir verdes.</dd>
+<dt>Hecho si</dt><dd>Ninguna ruta sin permiso muestra «Revisá tu conexión», y ninguna filtra datos al llegar.</dd></dl></div>
+
+<div class="pr"><header><span class="id">1.3</span><b class="t">Pantalla de pendiente rehecha</b><span class="tags"><span class="tag sz">S</span></span></header>
+<dl><dt>Hoy</dt><dd>Pide un «Identificador de la organización *» ya completado con «unidos» y muestra el menú interno.</dd>
+<dt>Cambio</dt><dd>Título «Estamos revisando tu cuenta», texto «Un líder tiene que aprobarla. Te avisamos por correo.», sin campo ni menú y un solo botón «Ver agenda pública». Si hace falta mandar la solicitud, el identificador viaja oculto desde el servidor.</dd>
+<dt>Archivos</dt><dd><code>src/app/pendiente/page.tsx</code>, <code>src/app/auth/actions.ts</code> (<code>requestAccess</code>)</dd>
+<dt>Pruebas</dt><dd><code>auth.test.ts</code>: la solicitud sigue llamando a <code>request_access</code> con el identificador correcto. Prueba con la cuenta pendiente local.</dd>
+<dt>Hecho si</dt><dd>La persona no tiene que escribir nada para quedar anotada.</dd></dl></div>
+
+<div class="pr"><header><span class="id">1.4</span><b class="t">«Vincularme» para el admin sin persona</b><span class="tags"><span class="tag sz">S</span></span></header>
+<dl><dt>Cambio</dt><dd>En Mi disponibilidad, quien administra ve el botón «Vincularme», que abre Administración con su cuenta ya seleccionada. Los demás ven «Pedir vínculo».</dd>
+<dt>Archivos</dt><dd><code>src/app/(interno)/disponibilidad/page.tsx</code>, <code>administracion/page.tsx</code></dd>
+<dt>Pruebas</dt><dd><code>availability.test.ts</code> y una prueba con el admin local sin persona.</dd></dl></div>
+
+<div class="pr"><header><span class="id">1.5</span><b class="t">Menú completo por rol y «En vivo» cuando hay reunión en curso</b><span class="tags"><span class="tag sz">M</span></span></header>
+<dl><dt>Cambio</dt><dd>Servidor: Inicio, Mi área, Calendario, Mi disponibilidad, Mi feedback. Producción suma Cronograma, Confirmaciones y Pedidos. Admin suma Personas y Administración. «En vivo» aparece para todos mientras haya una reunión en curso. «Crono» se renombra «Cronograma».</dd>
+<dt>Archivos</dt><dd><code>src/lib/nav.ts</code>, <code>nav-context.ts</code></dd>
+<dt>Pruebas</dt><dd><code>nav.test.ts</code> y <code>nav-context.test.ts</code> con una tabla de siete roles. Es un contrato que otros archivos consumen: se revisan los enlaces que usan las claves del menú.</dd></dl></div>
+
+<div class="pr"><header><span class="id">1.6</span><b class="t">Errores del modo en vivo con tres causas</b><span class="tags"><span class="tag sz">S</span></span></header>
+<dl><dt>Cambio</dt><dd>Hoy un solo texto («Revisá tu conexión y permisos»). Pasan a tres: sin conexión, sin permiso y reunión de otra organización.</dd>
+<dt>Archivos</dt><dd><code>src/app/(interno)/en-vivo/[id]/actions.ts</code> (<code>readLive</code>)</dd>
+<dt>Pruebas</dt><dd><code>live-actions-diagnostics.test.ts</code>: un caso por causa.</dd></dl></div>
+</section>
+
+<section>
+<div class="band"><h2>Fase 2 · Pantallas de uso diario</h2><span class="when">segundo</span></div>
+<p class="why">Las pantallas que más se abren: agenda, inicio, cronograma, ingreso y confirmaciones. Cada una trae su propio PR para poder revisarla sola.</p>
+
+<div class="pr"><header><span class="id">2.1</span><b class="t">Agenda pública: manda la próxima reunión</b><span class="tags"><span class="tag sz">M</span></span></header>
+<dl><dt>Cambio</dt><dd>Tarjeta principal con día, hora y duración, lista «Después» y una línea al pie para ingresar. Estado sin reuniones: «Sin reuniones por ahora» + «Los líderes publican cada reunión unos días antes. Volvé a mirar pronto.». Quien ya tiene sesión no ve «Ingresar».</dd>
+<dt>Archivos</dt><dd><code>src/app/page.tsx</code>, <code>src/components/public-agenda.tsx</code>, <code>agenda/</code></dd>
+<dt>Pruebas</dt><dd><code>agenda-model.test.ts</code> y <code>agenda-scope.test.ts</code> siguen verdes: la agenda pública no puede mostrar notas ni borradores.</dd></dl></div>
+
+<div class="pr"><header><span class="id">2.2</span><b class="t">Inicio del admin</b><span class="tags"><span class="tag sz">M</span></span></header>
+<dl><dt>Cambio</dt><dd>Tarjeta principal con estado, fecha, barra «0 de 6» y un botón «Completar áreas pendientes». «Falta resolver» con enlaces («Ver», «Responder»). Áreas como chips con su avance. Se eliminan «Sin tareas necesarias» y las tarjetas vacías.</dd>
+<dt>Archivos</dt><dd><code>src/app/(interno)/inicio/page.tsx</code>, <code>src/lib/home-next.ts</code>, <code>area-prep.ts</code></dd>
+<dt>Pruebas</dt><dd><code>home-next.test.ts</code>, <code>home-actions.test.ts</code>; revisión con Admin, Producción y Responsable (hoy el Responsable ve una tarjeta «Tu cuenta está lista» sin acceso a Mi área: se agrega).</dd></dl></div>
+
+<div class="pr"><header><span class="id">2.3</span><b class="t">Cronograma (lista)</b><span class="tags"><span class="tag sz">M</span></span></header>
+<dl><dt>Cambio</dt><dd>«+ Nueva reunión» arriba a la derecha; «Tipos y plantillas» y «Contenidos» al menú «⋯»; búsqueda y estado en una línea que filtran al escribir; cada reunión con fecha, pastilla de estado, «Abrir editor» y «Cancelar reunión» dentro de «⋯». Quien no edita no ve «Prepará cada encuentro…» ni «Abrir editor».</dd>
+<dt>Archivos</dt><dd><code>src/app/(interno)/cronograma/page.tsx</code>, <code>src/lib/schedule-list.ts</code></dd>
+<dt>Pruebas</dt><dd><code>schedule-list.test.ts</code> y E2E de la lista con Producción y Responsable.</dd></dl></div>
+
+<div class="pr"><header><span class="id">2.4</span><b class="t">Ingreso: título y orden</b><span class="tags"><span class="tag sz">S</span></span></header>
+<dl><dt>Cambio</dt><dd>«Entrá a tu equipo», «Continuar con Google» arriba, separador «o con tu correo», sin asteriscos. El botón de Google sigue apareciendo solo con <code>GOOGLE_AUTH_ENABLED</code>.</dd>
+<dt>Archivos</dt><dd><code>src/components/auth-form.tsx</code></dd>
+<dt>Pruebas</dt><dd>Test del formulario con el interruptor en ambos valores y E2E del ingreso.</dd></dl></div>
+
+<div class="pr"><header><span class="id">2.5</span><b class="t">Confirmaciones</b><span class="tags"><span class="tag sz">M</span></span></header>
+<dl><dt>Cambio</dt><dd>Pestañas por reunión, resumen «0 de 12 confirmados» con barra, filtro «Pendientes / Todos», una fila por persona con «Confirmar» y «No puedo», y lo masivo y el historial en «⋯».</dd>
+<dt>Archivos</dt><dd><code>src/app/(interno)/confirmaciones/page.tsx</code>, <code>src/lib/confirmations/</code></dd>
+<dt>Pruebas</dt><dd><code>confirmations.test.ts</code>: las acciones masivas y el historial siguen igual de disponibles, solo que movidas.</dd></dl></div>
+</section>
+
+<section>
+<div class="band"><h2>Fase 3 · Edición y administración</h2><span class="when">tercero</span></div>
+<p class="why">Las pantallas donde se arma una reunión y se dan los permisos. Son las más largas y por eso van partidas.</p>
+
+<div class="pr"><header><span class="id">3.1a</span><b class="t">Editor: encabezado, pestañas y datos en una línea</b><span class="tags"><span class="tag sz">M</span></span></header>
+<dl><dt>Cambio</dt><dd>Pestañas «Actividades · Puestos · En vivo», un solo «Publicar» con «Guardado ✓», datos de la reunión en una tarjeta. «1 responsable(s)» pasa a «1 persona».</dd>
+<dt>Archivos</dt><dd><code>src/app/(interno)/cronograma/[id]/page.tsx</code>, <code>src/components/editor/</code></dd>
+<dt>Pruebas</dt><dd><code>editor.spec.ts</code>, <code>editor-desktop.spec.ts</code>, <code>editor-mobile.spec.ts</code>; arrastre táctil y alternativa con teclado deben seguir funcionando.</dd></dl></div>
+
+<div class="pr"><header><span class="id">3.1b</span><b class="t">Editor: detalle de actividad en hoja con pestañas</b><span class="tags"><span class="tag sz">L</span><span class="tag hi">verificador independiente</span></span></header>
+<dl><dt>Cambio</dt><dd>Pestañas «Datos · Personas · Canciones · Más». Las instrucciones de arrastre pasan a un «?». Se agrega el valor «Elegí un equipo» en lugar de «Sin equipo».</dd>
+<dt>Riesgo</dt><dd>Es la pantalla con más versiones concurrentes (borrador, versión publicada). No se toca la lógica de guardado ni de versiones, solo cómo se muestra.</dd>
+<dt>Pruebas</dt><dd>Los E2E del editor, más una prueba de conflicto de versión.</dd></dl></div>
+
+<div class="pr"><header><span class="id">3.2</span><b class="t">Puestos y Participantes en una pantalla</b><span class="tags"><span class="tag sz">M</span></span></header>
+<dl><dt>Cambio</dt><dd>Barra de cobertura arriba con la misma regla de color del calendario, un puesto por tarjeta con «Reemplazar» a la vista y el resto en «⋯», y «Participantes y grupos» dentro del menú. Reglas largas en un «?».</dd>
+<dt>Archivos</dt><dd><code>cronograma/[id]/puestos</code>, <code>participantes</code>, <code>src/lib/staffing/</code></dd>
+<dt>Pruebas</dt><dd><code>coverage-participants.test.ts</code> y la regla de cobertura (crítico, requerido, opcional) intactas.</dd></dl></div>
+
+<div class="pr"><header><span class="id">3.3</span><b class="t">Mi área</b><span class="tags"><span class="tag sz">M</span></span></header>
+<dl><dt>Cambio</dt><dd>Dos selectores (área y reunión), estado del área como protagonista, indicaciones como lista. Con la fusión de «Solo ve» y «Colabora» en «Integrante», Mi área muestra una sola vista para ese nivel. Se actualizan las etiquetas de <code>area-roles.ts</code> sin cambiar los valores de la base.</dd>
+<dt>Archivos</dt><dd><code>src/app/(interno)/mi-area/*</code></dd>
+<dt>Pruebas</dt><dd><code>area-roles.test.ts</code>, <code>area-prep.test.ts</code>.</dd></dl></div>
+
+<div class="pr"><header><span class="id">3.4</span><b class="t">Administración por perfiles</b><span class="tags"><span class="tag sz">L</span><span class="tag hi">verificador independiente</span></span></header>
+<dl><dt>Cambio</dt><dd>Pestañas «Personas · Pendientes · Invitar»; cada cuenta con su perfil (Admin, Producción, Consulta, Por área) y «Editar acceso»; permisos finos plegados. Reportes y Diagnóstico pasan a entradas de Administración en el menú.</dd>
+<dt>Riesgo</dt><dd>Seguridad: es donde se dan los permisos. Se usa la función <code>save_member_access</code> tal como está; no se escriben permisos desde el cliente ni se agrega ninguno nuevo. Hay que probar que no se pueda quitar el último admin.</dd>
+<dt>Pruebas</dt><dd><code>member-access-action.test.ts</code>, <code>admin-input.test.ts</code>, <code>admin-provision.test.ts</code> y una prueba con dos admins.</dd></dl></div>
+</section>
+
+<section>
+<div class="band"><h2>Fase 4 · Modo en vivo y vista escenario</h2><span class="when">en paralelo con la fase 2</span></div>
+<p class="why">Es lo que se usa con la reunión andando, así que cualquier error se nota enfrente de la gente. Se cambia lo que se ve; la lógica del cronómetro, el control y los mensajes no se toca.</p>
+
+<div class="pr"><header><span class="id">4.1</span><b class="t">Tiempo restante en grande, con color y textos claros</b><span class="tags"><span class="tag sz">M</span><span class="tag hi">verificador independiente</span></span></header>
+<dl><dt>Cambio</dt><dd>Restante en grande en la consola y en el escenario. Verde hasta el último cuarto, naranja en el último, rojo con «+0:42» al pasarse; siempre con texto. «Desvío de inicio: −35 h 4 min» pasa a «En hora», «+3 min tarde» o «2 min antes».</dd>
+<dt>Archivos</dt><dd><code>src/components/live/live-console.tsx</code>, <code>src/lib/live/model.ts</code>, <code>tokens.css</code> (solo si falta un token de estado)</dd>
+<dt>Pruebas</dt><dd><code>live.test.ts</code> con casos en hora, último cuarto, pasado y reunión de otro día. Verificación visual con una reunión corriendo y a 3 m (el objetivo del piloto está en el Diagnóstico).</dd></dl></div>
+
+<div class="pr"><header><span class="id">4.2</span><b class="t">Escenario sin botón de operador</b><span class="tags"><span class="tag sz">M</span><span class="tag hi">verificador independiente</span></span></header>
+<dl><dt>Cambio</dt><dd>«Controles ⌃» oculta «Finalizar y avanzar» y arranca siempre cerrado al entrar a la vista escenario. El estado se actualiza igual y el reloj no se detiene.</dd>
+<dt>Pruebas</dt><dd><code>live.test.ts</code> y E2E: con el escenario abierto, un toque accidental no cierra la actividad. Prueba con tres pestañas a la vez (operador, escenario, Responsable).</dd></dl></div>
+
+<div class="pr"><header><span class="id">4.3</span><b class="t">Consola en dos columnas y «Solo ver»</b><span class="tags"><span class="tag sz">M</span></span></header>
+<dl><dt>Cambio</dt><dd>Ahora y siguiente a la izquierda, mensajes y control a la derecha; barra de acciones fuera del contenido. Pastilla «Solo ver» fija para quienes no operan. El menú muestra «En vivo» con reunión en curso (ya en 1.5).</dd></dl></div>
+
+<div class="pr"><header><span class="id">4.4</span><b class="t">Mensaje al escenario más grande y con antigüedad</b><span class="tags"><span class="tag sz">S</span></span></header>
+<dl><dt>Cambio</dt><dd>Letra del mensaje tan grande como el título de la actividad y «hace 2 min». Antes se prueban los atajos «Estirar 2 min» y «Cortar ya»: no sé si solo muestran texto o también cambian el tiempo, y la etiqueta debe decirlo.</dd>
+<dt>Pruebas</dt><dd><code>live-actions-diagnostics.test.ts</code> y una prueba manual de los dos atajos en la copia local.</dd></dl></div>
+</section>
+
+<section>
+<div class="band"><h2>Fase 5 · El resto de las pantallas</h2><span class="when">cuarto</span></div>
+<p class="why">Cambios chicos, la mayoría de textos y orden. Pueden agruparse de a dos o tres por PR mientras no pasen de unas 400 líneas.</p>
+<div class="tw"><table>
+<tr><th>PR</th><th>Pantalla</th><th>Cambio principal</th><th>Tamaño</th></tr>
+<tr><td>5.1</td><td>Biblioteca de canciones</td><td>Buscador primero, «+ Agregar» en hoja, aviso de duplicado al escribir, dos estados vacíos distintos.</td><td>M</td></tr>
+<tr><td>5.2</td><td>Calendario</td><td>Borde de color por cobertura, punto si hay reunión, tarjeta del día elegido, leyenda en una línea.</td><td>M</td></tr>
+<tr><td>5.3</td><td>Configuración</td><td>Bloque «Este dispositivo» y «Solo en computadora»; sacar el texto de desarrollo y dejar «Estado del sistema» para admins.</td><td>S</td></tr>
+<tr><td>5.4</td><td>Pedidos, Repertorio, Feedback</td><td>Bandeja primero, repertorio con conteo de canciones, feedback pendiente primero.</td><td>M</td></tr>
+<tr><td>5.5</td><td>Reportes, Diagnóstico, Matriz de cobertura</td><td>Cifras arriba, semáforo de tiempo real con detalles plegados, celdas con círculo y número.</td><td>M</td></tr>
+<tr><td>5.6</td><td>Más, 404, Nueva reunión, Tipos y plantillas</td><td>Menú agrupado; 404 con motivo; Tipo y Plantilla primero en Nueva reunión; «Eliminar tipo» al menú «⋯».</td><td>M</td></tr>
+<tr><td>5.7</td><td>Textos repetidos</td><td>Marca «Unidos para Servir» una sola vez; prefijo «DEMO ·» como pastilla; «responsable(s)» y «Sin equipo».</td><td>S</td></tr>
+</table></div>
+</section>
+
+<section>
+<div class="band"><h2>Fase 6 · Datos de prueba</h2><span class="when">autorizada · al final de la 5</span></div>
+<p class="why">Se hace con una lista exacta de lo que se borra, mostrada antes, y solo con tu «sí». No es parte de ningún PR de código.</p>
+<ul>
+<li>Reuniones y feedback «Prueba técnica de correo» (16 y 19 de octubre).</li>
+<li>Persona «da ia juuu» y cuenta «Prueba Preview».</li>
+<li>Los datos «DEMO» no se borran: son el dataset ficticio del piloto. Cuando cargues los equipos reales, se reemplazan.</li>
+<li>Antes de borrar: una copia de lo que sale (consulta de lectura) guardada fuera del repositorio.</li>
+</ul>
+</section>
+
+<section>
+<div class="band"><h2>Fase 7 · Identidad visual</h2><span class="when">al final</span></div>
+<p class="why">Es lo que hace que la app deje de parecer una plantilla, pero solo vale la pena después de ordenar estructura y textos. Se hace con la migración de <code>tokens.css</code> a la paleta azul del PDF que ya tenés decidida en <code>DESIGN.md</code>.</p>
+<ul>
+<li>Auditoría de contraste de la paleta nueva antes de migrar (pendiente 3 de <code>STATUS.md</code>).</li>
+<li>Un detalle propio de la comunidad (por ejemplo, el color de cada tipo de actividad) en vez del celeste genérico.</li>
+<li>Todo cambio de color vive en <code>src/app/tokens.css</code>; ningún componente lleva color escrito.</li>
+</ul>
+</section>
+
+<section>
+<h2>Orden y dependencias</h2>
+<div class="tw"><table>
+<tr><th>Orden</th><th>Qué</th><th>Depende de</th></tr>
+<tr><td>1</td><td>Fase 1: 1.1 a 1.6, en ese orden (1.5 depende de 1.1)</td><td>—</td></tr>
+<tr><td>2</td><td>Fase 4.1 y 4.2, en paralelo con la fase 2</td><td>—</td></tr>
+<tr><td>2</td><td>Fase 2: 2.1 a 2.5 (cada una toca archivos distintos)</td><td>1.5</td></tr>
+<tr><td>3</td><td>Fase 3: 3.1a, 3.1b, 3.2, 3.3, 3.4 (3.4 al final, es la más delicada)</td><td>1.2, 1.5</td></tr>
+<tr><td>4</td><td>4.3 y 4.4, luego la fase 5</td><td>4.1</td></tr>
+<tr><td>5</td><td>Fase 6, con la lista exacta a la vista</td><td>La fase 5 terminada</td></tr>
+<tr><td>6</td><td>Fase 7 (identidad visual), si queda tiempo</td><td>Auditoría de contraste, <code>tokens.css</code></td></tr>
+<tr><td>—</td><td><b>Uso real</b>, alrededor del 9 de noviembre</td><td>Fases 1 a 6 en producción</td></tr>
+</table></div>
+</section>
+
+<section>
+<h2>Cómo sabemos que terminó</h2>
+<ul>
+<li>Los siete roles recorren sus pantallas en la copia local sin ver un menú, un mensaje de error o un botón que no les corresponde.</li>
+<li>Ninguna pantalla pública ni de pendiente muestra opciones internas.</li>
+<li>El cronómetro del escenario se lee a 3 m y no admite un toque accidental.</li>
+<li>Lint, typecheck, tests, build y E2E móvil y escritorio en verde; <code>docs/STATUS.md</code> y <code>docs/MATRIZ-UI.md</code> al día.</li>
+<li>Pendiente aparte: la pantalla en un monitor real y la PWA en un dispositivo físico. Ninguna de las dos la puedo verificar yo.</li>
+</ul>
+</section>
+
+<section>
+<h2>Riesgos que veo</h2>
+<ul>
+<li><b>Tocar permisos por accidente.</b> Mitigación: los PR de la fase 1 y 3.4 solo cambian presentación; hay un verificador independiente y las pruebas de RLS no se modifican.</li>
+<li><b>Romper el modo en vivo antes del piloto.</b> Mitigación: 4.1 y 4.2 cambian la presentación, no el cronómetro; prueba con tres pestañas a la vez.</li>
+<li><b>Cambios grandes sin revisar.</b> Mitigación: PR de unas 400 líneas y una pantalla por PR.</li>
+<li><b>Lo que no verifiqué.</b> «Ceder a», «Cerrar reunión», el aviso de feedback posterior, el calendario de Disponibilidad y los detalles de Personas y de un repertorio no se probaron; hay que hacerlo dentro de su fase.</li>
+</ul>
+</section>
+</main>
