@@ -1,5 +1,11 @@
 # Decisiones aprobadas — Crono Unidos
 
+## PR 1.2 · Excepción puntual de integración (#55–#58)
+
+El propietario autorizó expresamente integrar la cadena y hacer merge a `main`, con conocimiento de que puede disparar el despliegue a producción. La excepción acepta la verificación local y la separación documentada de fallos de la base en lugar de GitHub Actions, cuyos jobs no arrancan por facturación. **Actions sigue no ejecutado/no disponible: no se considera verde.**
+
+La autorización está condicionada a que no quede un fallo atribuible a PR 1.2 sin resolver. Se integran los hijos antes del tracker; el resultado y las limitaciones se registran en `STATUS.md` y `odd/tasks/crono-access-denied.md`. No es una derogación general de `CONTRIBUTING.md`, ni autoriza más rediseño, cambios de permisos/RLS, migraciones o acceso al Supabase real. Las comprobaciones manuales por rol siguen diferidas a la revisión final del propietario. Los recursos previos, sus volúmenes y el trabajo ajeno se conservan.
+
 ## Alcance de repertorio/material por área — confirmado el 29/10/2026
 
 Durante la reparación de auditoría, el propietario eligió explícitamente **«Todas las reuniones del área»** para Colabora/Solo ve de Música y Multimedia al consultar repertorio/material. En estas superficies no se requiere una tarea o participación en cada reunión. Responsable/Admin conservan su alcance. Esta aclaración específica de A27 no abre otras organizaciones, no concede cifrados/notas privadas a Multimedia/Solo ve, ni amplía por inferencia el acceso a tareas u otras pantallas. `get_repertoire` y `get_material` ya usan este alcance; se agrega regresión sin simular una reparación de código innecesaria.

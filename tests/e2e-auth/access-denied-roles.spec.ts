@@ -105,19 +105,21 @@ commit;`);
 
     await login(page, email, password);
     await page.goto("/administracion");
+    // Target the accessible panel, not React's hidden streaming copy.
+    const denied = page.getByRole("region", {
+      name: "No tenés acceso a esto",
+      exact: true,
+    });
+    await expect(denied).toHaveCount(1);
     await expect(
-      page.getByRole("heading", {
-        name: "No tenés acceso a esto",
-        exact: true,
-      }),
+      denied.getByRole("heading", { name: "No tenés acceso a esto", exact: true }),
     ).toBeVisible();
+    await expect(denied.getByRole("paragraph")).toHaveText(
+      "Hace falta el permiso de administración.",
+    );
+    await expect(denied.getByRole("paragraph")).toBeVisible();
     await expect(
-      page.getByText("Hace falta el permiso de administración.", {
-        exact: true,
-      }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Volver a Inicio", exact: true }),
+      denied.getByRole("link", { name: "Volver a Inicio", exact: true }),
     ).toHaveAttribute("href", "/inicio");
   } finally {
     const ids = `array['${userId}'::uuid]::uuid[]`;
