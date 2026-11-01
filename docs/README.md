@@ -1,6 +1,6 @@
 # Documentación de Crono US
 
-Empezá por [STATUS.md](STATUS.md): distingue lo desplegado, las reparaciones locales y lo pendiente de aceptación. El propietario retomó la implementación después de la pausa del 28/10; [Continuidad del 28/10](CONTINUIDAD-CODEX-2026-10-28.md) conserva aquel cierre histórico, no una prohibición vigente de trabajar localmente. El resto se agrupa por tema. Los documentos con fecha en el nombre son registros de una pasada concreta, no se reescriben.
+Empezá por [STATUS.md](STATUS.md): distingue lo desplegado, las reparaciones locales y lo pendiente de aceptación; [STATUS-HISTORIAL.md](STATUS-HISTORIAL.md) conserva el registro fechado completo. El propietario retomó la implementación después de la pausa del 28/10; [Continuidad del 28/10](CONTINUIDAD-CODEX-2026-10-28.md) conserva aquel cierre histórico, no una prohibición vigente de trabajar localmente. El resto se agrupa por tema. Los documentos con fecha en el nombre son registros de una pasada concreta, no se reescriben.
 
 ## Verificación vigente
 
