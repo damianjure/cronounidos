@@ -46,7 +46,7 @@ export const test = cdpTest.extend({
             !document.querySelector("#contenido [aria-busy='true']") &&
             [
               ...document.querySelectorAll(
-                "#contenido button, #contenido input, #contenido select, #contenido textarea",
+                "#contenido button, #contenido input:not([type=hidden]), #contenido select, #contenido textarea",
               ),
             ].every((el) =>
               Object.keys(el).some((key) => key.startsWith("__reactProps$")),
