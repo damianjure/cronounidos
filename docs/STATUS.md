@@ -7,7 +7,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 ### Rediseño · fases 2–5 — rama `feat/redesign-phase-2`
 
 - Arranque: [ULTIMO-ULTIMO-ULTIMO.md](ULTIMO-ULTIMO-ULTIMO.md) actualizado (fase 1 fusionada, CI en verde). Orden: 2.1–2.5, luego 4.1/4.2 ⚠ (borrador), 3.x, 4.3/4.4 y fase 5. Un PR por ítem, test en rojo primero.
-- Sin PRs de fase 2 abiertos todavía.
+- 2.3 Cronograma (rama `feat/redesign-2-3`): «+ Nueva reunión» primero, «Tipos y plantillas» y «Contenidos» en el «⋯» de la barra, fila con fecha, pastilla de estado y «Abrir editor», y «Cancelar reunión» (más «Ver cronograma» y «Modo en vivo») en el «⋯» de la fila; quien no edita no ve la bajada «Prepará cada encuentro…». Sin «0 de 6 áreas» por fila: `meeting_list` no trae ese dato. Menú sin cierre al hacer clic afuera (es un `<details>`). El flujo de cancelar abre el menú desde el E2E autenticado, que solo corre en CI.
 
 ## En main / producción
 

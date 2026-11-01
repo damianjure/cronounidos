@@ -260,6 +260,7 @@ test("reunión: crea borrador y cancela conservando historial", async ({ page },
   await page.goto("/cronograma");
   const row = page.locator("li").filter({ has: page.getByRole("heading", { name: title }) });
   await expect(row).toContainText("Borrador");
+  await row.locator("summary[aria-label^='Más opciones']").click();
   await row.getByRole("button", { name: "Cancelar reunión" }).click();
   await page
     .getByRole("alertdialog", { name: "¿Cancelar esta reunión?" })

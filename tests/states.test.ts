@@ -59,8 +59,8 @@ it("the Cronograma list uses the shared empty state with distinct first-use and 
   const page = readFileSync("src/app/(interno)/cronograma/page.tsx", "utf8");
   expect(page).toContain("<EmptyState");
   expect(page).toContain("Todavía no hay reuniones");
-  expect(page).toContain("No encontramos reuniones");
-  expect(page).toContain("Quitar filtros");
+  expect(page).toContain("No hay reuniones con esos filtros");
+  expect(page).toContain("Limpiar filtros");
 });
 it("draws its own panel only when asked, so it never nests a panel in a panel", () => {
   expect(renderToStaticMarkup(h(EmptyState, { title: "a" }))).toContain(
