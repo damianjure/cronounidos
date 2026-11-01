@@ -336,14 +336,28 @@ it("actualizar clave con sesión válida redirige", async () => {
     password: "clave-ficticia-segura",
   });
 });
-it("solicitud de acceso usa RPC y comunica fallo", async () => {
+it("solicitud de acceso usa la organización configurada en el servidor e ignora el formulario", async () => {
+  vi.stubEnv("ACCESS_REQUEST_ORG_SLUG", "unidos-demo");
   const f = new FormData();
-  f.set("slug", "unidos-demo");
-  mocks.rpc.mockResolvedValue({ error: { message: "not found" } });
+  f.set("slug", "slug-controlado-por-el-cliente");
   await expect(requestAccess(f)).rejects.toThrow(
-    "redirect:/pendiente?error=solicitud",
+    "redirect:/pendiente?solicitado=1",
   );
+  expect(mocks.rpc).toHaveBeenCalledOnce();
+  expect(mocks.rpc).toHaveBeenCalledWith("request_access", {
+    p_slug: "unidos-demo",
+  });
 });
+it.each(["", "BAD", "x", "con espacio"])(
+  "organización sin configurar o inválida (%j) falla cerrado sin llamar al backend",
+  async (slug) => {
+    vi.stubEnv("ACCESS_REQUEST_ORG_SLUG", slug);
+    await expect(requestAccess(new FormData())).rejects.toThrow(
+      "redirect:/pendiente?error=configuracion",
+    );
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  },
+);
 it("logout no afirma éxito si Supabase falla", async () => {
   mocks.signout.mockResolvedValue({ error: { message: "offline" } });
   await expect(signOut()).rejects.toThrow("No se pudo cerrar la sesión");
@@ -423,18 +437,15 @@ it("error al actualizar contraseña se informa", async () => {
     message: "No se pudo actualizar la contraseña.",
   });
 });
-it("solicitud exitosa comunica estado y slug inválido no llega al backend", async () => {
-  const f = new FormData();
-  f.set("slug", "unidos-demo");
-  await expect(requestAccess(f)).rejects.toThrow(
-    "redirect:/pendiente?solicitado=1",
+it("solicitud de acceso comunica un error del backend", async () => {
+  vi.stubEnv("ACCESS_REQUEST_ORG_SLUG", "unidos");
+  mocks.rpc.mockResolvedValue({ error: { message: "not found" } });
+  await expect(requestAccess(new FormData())).rejects.toThrow(
+    "redirect:/pendiente?error=solicitud",
   );
-  mocks.rpc.mockClear();
-  f.set("slug", "BAD");
-  await expect(requestAccess(f)).rejects.toThrow(
-    "redirect:/pendiente?error=slug",
-  );
-  expect(mocks.rpc).not.toHaveBeenCalled();
+  expect(mocks.rpc).toHaveBeenCalledWith("request_access", {
+    p_slug: "unidos",
+  });
 });
 it.each(["", "x", "x".repeat(101)])(
   "signup valida nombre visible %s",
