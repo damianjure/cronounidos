@@ -426,6 +426,10 @@ p {
   gap: var(--space-4);
   margin-top: var(--space-5);
 }
+.auth-divider {
+  margin: 0;
+  text-align: center;
+}
 .field {
   display: grid;
   gap: var(--space-2);
