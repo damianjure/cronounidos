@@ -24,10 +24,13 @@ const cdpTest = endpoint
     })
   : base;
 
-// Next streams Suspense content (loading.tsx) into a hidden `div#S:n` and React
-// removes it a few hundred ms after the load event. Until then every element of
-// the page exists twice in the DOM, so strict locators intermittently resolve
-// to two nodes. Full-page navigations wait for that cleanup.
+// Two races follow every full-page load, both invisible to the load event:
+// - Next streams Suspense content (loading.tsx) into a hidden `div#S:n` that
+//   React removes a few hundred ms later. Until then every element exists twice
+//   in the DOM, so strict locators intermittently resolve to two nodes.
+// - Controls are server-rendered before React attaches its handlers, so an
+//   early click is silently lost.
+// Full-page navigations wait for both.
 export const test = cdpTest.extend({
   page: async ({ page }, runTest) => {
     const goto = page.goto.bind(page);
@@ -35,7 +38,15 @@ export const test = cdpTest.extend({
       const response = await goto(...args);
       await page
         .waitForFunction(
-          () => !document.querySelector("div[hidden][id^='S:']"),
+          () =>
+            !document.querySelector("div[hidden][id^='S:']") &&
+            [
+              ...document.querySelectorAll(
+                "#contenido button, #contenido input, #contenido select, #contenido textarea",
+              ),
+            ].every((el) =>
+              Object.keys(el).some((key) => key.startsWith("__reactProps$")),
+            ),
           undefined,
           { timeout: 10_000 },
         )

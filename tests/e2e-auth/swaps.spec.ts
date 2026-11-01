@@ -110,10 +110,10 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
   await notice.getByLabel("Motivo (opcional)").fill("Viajo ese fin de semana");
   await notice.getByRole("button", { name: "Enviar pedido de cambio" }).click();
   await expect(page.locator("p.notice[role=status]")).toContainText(
-    "Pedido de cambio enviado",
+    "Pedido enviado",
   );
   await expect(
-    page.getByText("Pediste un cambio: espera la decisión de planificación."),
+    page.getByText("Pediste un cambio. Te avisamos cuando lo resuelvan."),
   ).toBeVisible();
 
   const planning = await browser.newContext({

@@ -422,7 +422,7 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   await expect(page.getByRole("region", {name:"Agenda del día seleccionado"})).toContainText("10:00");
   await expect(page.getByRole("region", {name:"Agenda del día seleccionado"}).getByRole("link", {name:new RegExp(metadata.title)})).toHaveAttribute("href", `/cronograma/${meeting.meetingId}/ver`);
   await page.screenshot({ path: `/tmp/crono-calendar-${info.project.name}.png`, fullPage: true });
-  await page.getByRole("button", {name:"Ver reuniones del 2026-11-01",exact:true}).click();
+  await page.getByRole("button", {name:"Ver reuniones del 1 de noviembre",exact:true}).click();
   await expect(page.getByLabel("Día seleccionado", {exact:true})).toHaveValue("2026-11-01");
   await expect(page.getByRole("link", { name: "Mes siguiente" })).toHaveAttribute("href", "/calendario?month=2026-12");
   await expect(page.getByRole("region", { name: "Próximas tres reuniones" }).locator(".member-list > li")).toHaveCount(3);

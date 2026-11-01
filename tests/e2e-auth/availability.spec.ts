@@ -189,7 +189,7 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
   await assigned.getByLabel(/^Si no podés/).fill("Viaje por trabajo");
   await assigned.getByRole("button", { name: "No puedo", exact: true }).click();
   await expect(page.locator("p.notice[role=status]")).toContainText(
-    "Respondiste que no estás disponible",
+    "Listo, avisamos que no podés.",
   );
   const planning = await browser.newContext({
     baseURL: new URL(page.url()).origin,
