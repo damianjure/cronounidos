@@ -2271,9 +2271,27 @@ h3 {
 .live-stage-actions {
   margin-top: auto;
   display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
-.live-stage-actions > button {
-  flex: 1;
+.live-stage-toggle {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.live-stage-toggle svg[data-open] {
+  transform: rotate(180deg);
+}
+.live-stage-actions > div > button {
+  width: 100%;
   min-height: 56px;
   font-size: var(--text-md);
 }
