@@ -33,13 +33,11 @@ const cdpTest = endpoint
 //   are replaced afterwards.
 // - Controls are server-rendered before React attaches its handlers, so an
 //   early click is silently lost.
-// Full-page navigations wait for both.
+// Full-page navigations (goto and reload) wait for all three.
 export const test = cdpTest.extend({
   page: async ({ page }, runTest) => {
-    const goto = page.goto.bind(page);
-    page.goto = async (...args: Parameters<typeof goto>) => {
-      const response = await goto(...args);
-      await page
+    const settle = () =>
+      page
         .waitForFunction(
           () =>
             !document.querySelector("div[hidden][id^='S:']") &&
@@ -55,6 +53,16 @@ export const test = cdpTest.extend({
           { timeout: 10_000 },
         )
         .catch(() => {});
+    const goto = page.goto.bind(page);
+    page.goto = async (...args: Parameters<typeof goto>) => {
+      const response = await goto(...args);
+      await settle();
+      return response;
+    };
+    const reload = page.reload.bind(page);
+    page.reload = async (...args: Parameters<typeof reload>) => {
+      const response = await reload(...args);
+      await settle();
       return response;
     };
     await runTest(page);
