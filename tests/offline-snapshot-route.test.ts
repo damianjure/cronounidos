@@ -128,3 +128,49 @@ it("revokes the offline grant when approval is lost", async () => {
   expect(response.status).toBe(401);
   expect(response.headers.get("set-cookie")).toContain("Max-Age=0");
 });
+it("loads the meetings in parallel and keeps their order", async () => {
+  m.from.mockReturnValue(
+    query({
+      data: [{ id: meetingId(1) }, { id: meetingId(2) }, { id: meetingId(3) }],
+      error: null,
+    }),
+  );
+  const started: string[] = [];
+  const release = new Map<string, () => void>();
+  m.load.mockImplementation(
+    (id: string) =>
+      new Promise((resolve) => {
+        started.push(id);
+        release.set(id, () => resolve(agenda(Number(id.slice(-1)))));
+      }),
+  );
+  const response = get();
+  // Every load starts before any of them finishes.
+  await vi.waitFor(() => expect(started).toHaveLength(3));
+  for (const id of [...started].reverse()) release.get(id)!();
+  const snapshot = offlineSnapshot.parse(await (await response).json());
+  expect(snapshot.meetings.map((meeting) => meeting.id)).toEqual([
+    meetingId(1),
+    meetingId(2),
+    meetingId(3),
+  ]);
+});
+it("keeps the other meetings when one fails while loading in parallel", async () => {
+  m.from.mockReturnValue(
+    query({
+      data: [{ id: meetingId(1) }, { id: meetingId(2) }, { id: meetingId(3) }],
+      error: null,
+    }),
+  );
+  m.load.mockImplementation(async (id: string) => {
+    if (id === meetingId(2)) throw new Error("NEXT_NOT_FOUND");
+    return agenda(Number(id.slice(-1)));
+  });
+  const response = await get();
+  expect(response.status).toBe(200);
+  const snapshot = offlineSnapshot.parse(await response.json());
+  expect(snapshot.meetings.map((meeting) => meeting.id)).toEqual([
+    meetingId(1),
+    meetingId(3),
+  ]);
+});

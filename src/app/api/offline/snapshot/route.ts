@@ -37,15 +37,22 @@ export async function GET() {
   const own = z.array(calendarAssignment).safeParse(mine.data);
   if (mine.error || !own.success || upcoming.error)
     return new Response(null, { status: 500, headers });
+  // Loaded in parallel; allSettled keeps the list order and lets one failure
+  // leave out only that meeting while the rest still syncs.
+  const loaded = await Promise.allSettled(
+    (upcoming.data ?? []).map((row) => loadAgenda(row.id)),
+  );
   const meetings = [];
-  for (const row of upcoming.data ?? []) {
-    try {
-      const agenda = await loadAgenda(row.id);
-      if (!agenda.draft) meetings.push(projectAgenda(agenda));
-    } catch (error) {
-      // A meeting that cannot be read is left out; the rest still syncs.
-      logEvent("warn", "offline_snapshot_meeting_skipped", errorFields(error));
+  for (const result of loaded) {
+    if (result.status === "rejected") {
+      logEvent(
+        "warn",
+        "offline_snapshot_meeting_skipped",
+        errorFields(result.reason),
+      );
+      continue;
     }
+    if (!result.value.draft) meetings.push(projectAgenda(result.value));
   }
   const snapshot = offlineSnapshot.safeParse({
     version: 1,
