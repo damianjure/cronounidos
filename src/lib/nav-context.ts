@@ -76,13 +76,12 @@ const localDate = (timeZone: string, now: Date) => {
 
 /**
  * Pure so it can be tested. «Today» is read in each meeting's own timezone.
- * Only published meetings can be followed live; Producción/Admin follow any of
- * today's, everyone else only the ones they are assigned to. On other days
- * Producción/Admin get the next draft or published meeting.
+ * Only published meetings can be followed live, and anyone may follow today's
+ * (the console enforces its own read rules). On other days Producción/Admin get
+ * the next draft or published meeting.
  */
 export function meetingFocus(
   rows: unknown,
-  assignedMeetingIds: string[],
   producer: boolean,
   now = new Date(),
 ): Pick<NavContext, "live" | "next"> {
@@ -92,15 +91,13 @@ export function meetingFocus(
     .map((m) => ({ ...m, today: localDate(m.timezone ?? orgZone, now) }))
     .sort((a, b) => a.date.localeCompare(b.date));
   const today = meetings.find(
-    (m) =>
-      m.status === "published" &&
-      m.date === m.today &&
-      (producer || assignedMeetingIds.includes(m.id)),
+    (m) => m.status === "published" && m.date === m.today,
   );
   const upcoming = producer
     ? meetings.find(
         (m) =>
-          m.date >= m.today && (m.status === "published" || m.status === "draft"),
+          m.date >= m.today &&
+          (m.status === "published" || m.status === "draft"),
       )
     : undefined;
   return {
@@ -136,8 +133,7 @@ export async function loadNavContext(
         .maybeSingle()
     ).data?.org_id as string | undefined) ??
     ((await primaryMembership(client, userId)).data?.org_id as
-      | string
-      | undefined);
+      string | undefined);
   const areasQuery = client
     .from("area_roles")
     .select("team_id,level,teams(name)")
@@ -166,7 +162,9 @@ export async function loadNavContext(
   if (!context) return null;
   const producer = context.admin || context.special === "production";
   // A lookup failure only hides En vivo / Próxima; the rest of the menu stays.
-  const since = new Date(Date.now() - 2 * 86_400_000).toISOString().slice(0, 10);
+  const since = new Date(Date.now() - 2 * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
   const meetingsQuery = client
     .from("meeting_list")
     .select("id,date,status,timezone")
@@ -174,22 +172,9 @@ export async function loadNavContext(
     .in("status", ["draft", "published"])
     .order("date")
     .limit(20);
-  const [meetings, mine] = await Promise.all([
-    org ? meetingsQuery.eq("org_id", org) : meetingsQuery,
-    producer
-      ? Promise.resolve({ data: [], error: null })
-      : client.rpc("my_assignment_calendar"),
-  ]);
-  if (meetings.error || mine.error) return context;
-  const assigned = z
-    .array(z.object({ meeting_id: z.uuid() }))
-    .safeParse(mine.data);
-  return {
-    ...context,
-    ...meetingFocus(
-      meetings.data,
-      assigned.success ? assigned.data.map((a) => a.meeting_id) : [],
-      producer,
-    ),
-  };
+  const meetings = await (org
+    ? meetingsQuery.eq("org_id", org)
+    : meetingsQuery);
+  if (meetings.error) return context;
+  return { ...context, ...meetingFocus(meetings.data, producer) };
 }
