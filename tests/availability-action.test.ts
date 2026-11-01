@@ -102,3 +102,69 @@ it("records a reason for the editor and reports the result instead of redirectin
   });
   expect(m.redirect).not.toHaveBeenCalled();
 });
+
+const me = "00000000-0000-4000-8000-0000000000aa";
+const asAdmin = (admin: boolean) => {
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    user: { id: me },
+    client: { rpc: m.rpc },
+  });
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "has_permission"
+      ? { data: admin, error: null }
+      : { data: null, error: null },
+  );
+};
+it("links the admin's own account to the chosen person", async () => {
+  const { linkOwnPerson } =
+    await import("@/app/(interno)/disponibilidad/actions");
+  asAdmin(true);
+  await linkOwnPerson(form({ personId: person }));
+  expect(m.rpc).toHaveBeenCalledWith("has_permission", {
+    p_org: "org",
+    p_permission: "administer",
+    p_team: null,
+  });
+  expect(m.rpc).toHaveBeenCalledWith("link_member_person", {
+    p_org: "org",
+    p_user: me,
+    p_person: person,
+  });
+  expect(m.redirect).toHaveBeenCalledWith("/disponibilidad?ok=vinculado");
+});
+it("never links when the caller is not an administrator", async () => {
+  const { linkOwnPerson } =
+    await import("@/app/(interno)/disponibilidad/actions");
+  asAdmin(false);
+  await linkOwnPerson(form({ personId: person }));
+  expect(m.rpc).not.toHaveBeenCalledWith(
+    "link_member_person",
+    expect.anything(),
+  );
+  expect(m.redirect).toHaveBeenCalledWith("/disponibilidad?error=permiso");
+});
+it("rejects a missing or invalid person without touching the database", async () => {
+  const { linkOwnPerson } =
+    await import("@/app/(interno)/disponibilidad/actions");
+  asAdmin(true);
+  await linkOwnPerson(form({ personId: "" }));
+  await linkOwnPerson(form({ personId: "../x" }));
+  expect(m.rpc).not.toHaveBeenCalled();
+  expect(m.redirect).toHaveBeenNthCalledWith(1, "/disponibilidad?error=datos");
+  expect(m.redirect).toHaveBeenNthCalledWith(2, "/disponibilidad?error=datos");
+});
+it("reports a failed link without claiming success", async () => {
+  const { linkOwnPerson } =
+    await import("@/app/(interno)/disponibilidad/actions");
+  asAdmin(true);
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "has_permission"
+      ? { data: true, error: null }
+      : { data: null, error: { message: "Invalid person" } },
+  );
+  await linkOwnPerson(form({ personId: person }));
+  expect(m.redirect).toHaveBeenCalledWith("/disponibilidad?error=vincular");
+  expect(m.redirect).not.toHaveBeenCalledWith("/disponibilidad?ok=vinculado");
+});
