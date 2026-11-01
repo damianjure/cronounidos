@@ -1,5 +1,11 @@
 # Estado actual — Crono US
 
+## Rediseño · PR 1.3 — pantalla de cuenta pendiente · local, sin PR
+
+- La pantalla pendiente ahora muestra «Estamos revisando tu cuenta», sin campo de organización ni navegación interna. Se mantienen «Solicitar acceso», «Ver agenda pública» y «Cerrar sesión».
+- La organización sale de la variable de servidor `ACCESS_REQUEST_ORG_SLUG`, leída dentro de la acción (`src/lib/access-request.ts`); el formulario no aporta ningún valor. Un primer intento la ligaba con `.bind`, pero esos argumentos viajan por el navegador y pueden alterarse. Sin un valor válido la pantalla avisa y no ofrece la solicitud, y la acción no llama a la RPC. Local: `unidos-demo` (la seed). **Antes de desplegar, Production necesita `ACCESS_REQUEST_ORG_SLUG=unidos` en Vercel**; sin ella, las cuentas pendientes no pueden pedir acceso. `.env.example` no se actualizó: la política de seguridad del agente bloqueó editarlo.
+- Pruebas: RED observado (6 fallas) y GREEN en `tests/auth.test.ts` 53/53, incluidos valor configurado, formulario manipulado, valor ausente o inválido y error de la RPC; ESLint focalizado y `tsc` limpios. No se verificó la pantalla en navegador con una cuenta pendiente. La revisión nativa sigue bloqueada: el relé no tiene modelo para `review-risk`.
+
 ## Rediseño · PR 1.1 — navegación de invitado y cuenta pendiente · PR [#53](https://github.com/damianjure/cronounidos/pull/53) fusionado
 
 - Invitados y sesiones pendientes ya no reciben navegación interna en el shell. Invitados ven marca e «Ingresar»; la pantalla pendiente conserva sus acciones de agenda pública y cierre de sesión, sin barras lateral/inferior. El estado de acceso se confirma en cliente antes de mostrar enlaces internos; ante carga/error se ocultan. El acceso directo a «Más» redirige invitados a la agenda pública y cuentas pendientes a `/pendiente`.

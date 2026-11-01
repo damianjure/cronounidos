@@ -67,7 +67,10 @@ NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<PUBLISHABLE_KEY del status>
 SUPABASE_SECRET_KEY=<SERVICE_ROLE_KEY del status>
 APP_URL=http://127.0.0.1:3000
+ACCESS_REQUEST_ORG_SLUG=unidos-demo
 ```
+
+`ACCESS_REQUEST_ORG_SLUG` es la organización a la que la pantalla pendiente solicita acceso; `unidos-demo` es la de la seed local. Sin ese valor, la pantalla no ofrece «Solicitar acceso».
 
 Dejá en blanco `NEXT_PUBLIC_BASE_PATH`, `BREVO_API_KEY` y las variables de feedback; `GOOGLE_AUTH_ENABLED` también en blanco. Después:
 

@@ -154,3 +154,83 @@ describe("navigationFor", () => {
     expect(labels(other.all)).not.toContain("Próxima");
   });
 });
+
+// One table for every role, so a menu change shows up as a single, reviewable
+// diff. Roles never grant access here; pages and RPCs still enforce their rules.
+describe("navigation role matrix", () => {
+  const common = [
+    "confirmaciones",
+    "canciones",
+    "repertorio",
+    "pedidos",
+    "disponibilidad",
+    "feedback",
+    "configuracion",
+  ];
+  const member = {
+    primary: ["inicio", "miArea", "cronograma", "calendario"],
+    more: common,
+  };
+  it.each([
+    {
+      role: "Admin",
+      context: ctx({ admin: true, special: "admin" }),
+      primary: ["inicio", "cronograma", "personas"],
+      more: [
+        "calendario",
+        "confirmaciones",
+        "canciones",
+        "repertorio",
+        "pedidos",
+        "disponibilidad",
+        "feedback",
+        "administracion",
+        "configuracion",
+      ],
+      personasReadOnly: false,
+    },
+    {
+      role: "Producción",
+      context: ctx({ special: "production" }),
+      primary: ["inicio", "cronograma", "pedidos"],
+      more: [
+        "calendario",
+        "confirmaciones",
+        "personas",
+        "canciones",
+        "repertorio",
+        "disponibilidad",
+        "feedback",
+        "configuracion",
+      ],
+      personasReadOnly: true,
+    },
+    {
+      role: "Consulta",
+      context: ctx({ special: "consulta" }),
+      primary: ["inicio", "cronograma", "calendario"],
+      more: common,
+    },
+    { role: "Responsable", context: ctx({ areas: [area("responsible")] }), ...member },
+    { role: "Colabora", context: ctx({ areas: [area("collaborator")] }), ...member },
+    { role: "Solo ve", context: ctx({ areas: [area("viewer")] }), ...member },
+  ])("$role sees exactly its menu", ({ context, primary, more, personasReadOnly }) => {
+    const nav = navigationFor(context, "approved");
+    expect(nav.primary.map((i) => i.key)).toEqual(primary);
+    expect(nav.more.map((i) => i.key)).toEqual(more);
+    expect(nav.all.map((i) => i.key)).toEqual([...primary, ...more]);
+    const personas = nav.all.find((i) => i.key === "personas");
+    if (personasReadOnly === undefined) expect(personas).toBeUndefined();
+    else expect(personas?.readOnly).toBe(personasReadOnly);
+    expect(nav.all.some((i) => i.key === "administracion")).toBe(
+      context.admin,
+    );
+  });
+  it.each(["anonymous", "pending", "loading"] as const)(
+    "%s sees no internal navigation",
+    (access) => {
+      const nav = navigationFor(ctx({ admin: true }), access);
+      expect(nav).toEqual({ access, primary: [], more: [], all: [] });
+    },
+  );
+});

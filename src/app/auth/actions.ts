@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { serverClient } from "@/lib/supabase/server";
 import { credentials } from "@/lib/auth-validation";
 import { supabaseConfig } from "@/lib/env";
+import { accessRequestOrgSlug } from "@/lib/access-request";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
 export type AuthResult = FormResult;
 export async function authAction(
@@ -113,10 +114,11 @@ export async function signOut() {
   revokedOfflineCookies().forEach((cookie) => jar.set(cookie));
   redirect("/salida");
 }
-export async function requestAccess(form: FormData) {
+export async function requestAccess(_form: FormData) {
+  void _form; // Server Action signature; the organization never comes from the form.
+  const slug = accessRequestOrgSlug();
+  if (!slug) redirect("/pendiente?error=configuracion");
   const c = await serverClient();
-  const slug = String(form.get("slug") ?? "");
-  if (!/^[a-z0-9-]{2,60}$/.test(slug)) redirect("/pendiente?error=slug");
   const { error } = await c.rpc("request_access", { p_slug: slug });
   if (error) redirect("/pendiente?error=solicitud");
   redirect("/pendiente?solicitado=1");

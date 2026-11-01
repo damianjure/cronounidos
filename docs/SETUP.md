@@ -38,6 +38,7 @@ Las seeds locales contienen una organización `unidos-demo`, personas y equipos 
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Cliente/servidor | Publishable key pública del mismo proyecto |
 | `SUPABASE_SECRET_KEY` | **Solo servidor** | Clave privilegiada para altas/invitaciones del administrador; no se usa para saltarse RLS en consultas normales |
 | `APP_URL` | Servidor | Origen canónico de la app, ej. `http://localhost:3000` o el dominio HTTPS final |
+| `ACCESS_REQUEST_ORG_SLUG` | **Solo servidor** | Organización a la que una cuenta pendiente solicita acceso: `unidos-demo` con la seed local, `unidos` en Production. Sin un valor válido la pantalla pendiente no ofrece «Solicitar acceso» |
 
 Nunca poner secret/service-role keys en `NEXT_PUBLIC_*`, GitHub, logs o formularios. Guardar valores reales solo en variables de entorno seguras; `.env.local` está ignorado. Sin las dos variables públicas la app funciona como base **sin conectar**. Sin clave segura funcionan las sesiones normales, pero no las altas/invitaciones administrativas.
 

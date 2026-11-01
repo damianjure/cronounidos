@@ -3,6 +3,7 @@ import {
   loadNavContext,
   meetingFocus,
   navAccessFor,
+  primaryMembership,
   toNavContext,
 } from "@/lib/nav-context";
 
@@ -144,6 +145,33 @@ describe("loadNavContext", () => {
   it("ignores other people's roles and detects admin without an org id", async () => {
     const ctx = await loadNavContext(fakeClient());
     expect(ctx).toMatchObject({ admin: true, special: null, areas: [] });
+  });
+  it("picks the approved membership with the lowest org id, like the server", async () => {
+    const rows = [
+      { user_id: me, org_id: "ffffffff-ffff-4fff-8fff-ffffffffffff", status: "approved" },
+      { user_id: me, org_id: "11111111-1111-4111-8111-111111111111", status: "approved" },
+      { user_id: me, org_id: "00000000-0000-4000-8000-000000000001", status: "pending" },
+      { user_id: other, org_id: "00000000-0000-4000-8000-000000000002", status: "approved" },
+    ];
+    const calls: string[] = [];
+    const q = (current: typeof rows) => {
+      const b = {
+        select: () => b,
+        eq: (col: string, value: unknown) =>
+          q(current.filter((r) => r[col as keyof (typeof rows)[number]] === value)),
+        order: (col: string) => {
+          calls.push(`order:${col}`);
+          return q([...current].sort((a, z) => a.org_id.localeCompare(z.org_id)));
+        },
+        limit: (n: number) => q(current.slice(0, n)),
+        maybeSingle: () => Promise.resolve({ data: current[0] ?? null, error: null }),
+      };
+      return b;
+    };
+    const client = { from: () => q(rows) } as unknown as Parameters<typeof primaryMembership>[0];
+    const result = await primaryMembership(client, me);
+    expect(result.data?.org_id).toBe("11111111-1111-4111-8111-111111111111");
+    expect(calls).toEqual(["order:org_id"]);
   });
   it("finds the org from an approved membership when the profile has none", async () => {
     const saved = tables.profiles;
