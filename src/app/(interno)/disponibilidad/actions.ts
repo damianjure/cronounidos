@@ -78,3 +78,28 @@ export async function justifyUnavailable(
     };
   return { ok: true };
 }
+
+const linkOwnInput = z.object({ personId: z.uuid() });
+// An administrator links their own account to a directory person. The RPC
+// enforces `administer` as well; checking first gives a clear message.
+export async function linkOwnPerson(form: FormData) {
+  const parsed = linkOwnInput.safeParse({ personId: form.get("personId") });
+  if (!parsed.success) return redirect("/disponibilidad?error=datos");
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const allowed = await access.client.rpc("has_permission", {
+    p_org: access.orgId,
+    p_permission: "administer",
+    p_team: null,
+  });
+  if (allowed.error || !allowed.data)
+    return redirect("/disponibilidad?error=permiso");
+  const { error } = await access.client.rpc("link_member_person", {
+    p_org: access.orgId,
+    p_user: access.user.id,
+    p_person: parsed.data.personId,
+  });
+  if (error) return redirect("/disponibilidad?error=vincular");
+  refresh();
+  return redirect("/disponibilidad?ok=vinculado");
+}
