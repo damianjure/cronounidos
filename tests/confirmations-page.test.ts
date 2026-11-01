@@ -160,3 +160,10 @@ it("una sola actividad no repite los botones de la persona en la fila", async ()
   expect(html.match(/>Confirmar</g)).toHaveLength(1);
   expect(html.match(/>No puedo</g)).toHaveLength(1);
 });
+
+it("el resumen no se anuncia como estado: «Respuestas guardadas» sigue siendo el único aviso", async () => {
+  setup([assignment(1, beto, "Beto Ficticio", "pending")]);
+  const html = await render({ ok: "1" });
+  expect(html.match(/role="status"/g)).toHaveLength(1);
+  expect(html).toMatch(/role="status"[^>]*>Respuestas guardadas/);
+});

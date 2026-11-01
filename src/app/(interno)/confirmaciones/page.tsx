@@ -126,7 +126,7 @@ export default async function Confirmations({ searchParams }: {
       {canStaff&&<p><Link href={`/cronograma/${snapshot.meetingId}/puestos`}>Gestionar puestos</Link></p>}
       <details><summary>¿Qué pasa si digo que no puedo?</summary><p className="muted">Tu puesto queda libre y Producción busca a otra persona.</p></details>
       {totals.total > 0 && <div className="confirmation-summary">
-        <p role="status">{totals.confirmed} de {totals.total} confirmados — {totals.pending} {totals.pending === 1 ? "pendiente" : "pendientes"}{totals.unavailable > 0 && ` · ${totals.unavailable} ${totals.unavailable === 1 ? "no puede" : "no pueden"}`}</p>
+        <p>{totals.confirmed} de {totals.total} confirmados — {totals.pending} {totals.pending === 1 ? "pendiente" : "pendientes"}{totals.unavailable > 0 && ` · ${totals.unavailable} ${totals.unavailable === 1 ? "no puede" : "no pueden"}`}</p>
         <nav className="schedule-periods" aria-label="Filtrar por respuesta">
           <Link className="button button-outline" aria-current={showAll ? undefined : "page"} href={tabHref(snapshot.meetingId, false)}>Pendientes</Link>
           <Link className="button button-outline" aria-current={showAll ? "page" : undefined} href={tabHref(snapshot.meetingId, true)}>Todos</Link>
