@@ -1,0 +1,162 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+
+const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
+vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("@/app/(interno)/confirmaciones/actions", () => ({
+  respondAssignments: vi.fn(),
+}));
+vi.mock("@/components/submit-button", async () => {
+  const React = await import("react");
+  return {
+    SubmitButton: ({
+      children,
+      name,
+      value,
+    }: {
+      children: import("react").ReactNode;
+      name?: string;
+      value?: string;
+    }) => React.createElement("button", { name, value }, children),
+  };
+});
+import Confirmations from "../src/app/(interno)/confirmaciones/page";
+
+const meetingId = "10000000-0000-4000-8000-000000000001";
+const otherMeeting = "10000000-0000-4000-8000-000000000002";
+const ana = "20000000-0000-4000-8000-000000000001";
+const beto = "20000000-0000-4000-8000-000000000002";
+const id = (n: number) => `30000000-0000-4000-8000-00000000000${n}`;
+const assignment = (
+  n: number,
+  personId: string,
+  personName: string,
+  status: string,
+  activity = "Alabanza",
+  roleName: string | null = "Director musical",
+) => ({
+  id: id(n),
+  status,
+  respondedAt: null,
+  personId,
+  personName,
+  teamName: "Música",
+  roleName,
+  activity,
+  history: [],
+});
+
+function setup(assignments: ReturnType<typeof assignment>[]) {
+  m.rpc.mockImplementation((name: string) => {
+    if (name === "confirmation_meetings")
+      return Promise.resolve({
+        data: [
+          { id: meetingId, title: "General", date: "2026-10-25" },
+          { id: otherMeeting, title: "Jóvenes", date: "2026-11-01" },
+        ],
+        error: null,
+      });
+    if (name === "get_meeting_confirmations")
+      return Promise.resolve({
+        data: {
+          meetingId,
+          title: "General",
+          date: "2026-10-25",
+          assignments,
+        },
+        error: null,
+      });
+    return Promise.resolve({ data: null, error: { message: "Forbidden" } });
+  });
+}
+async function render(query: Record<string, string> = {}) {
+  return renderToStaticMarkup(
+    await Confirmations({ searchParams: Promise.resolve(query) }),
+  );
+}
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    client: { rpc: m.rpc },
+  });
+});
+
+it("una pestaña por reunión con día corto y nombre; la elegida queda marcada", async () => {
+  setup([assignment(1, ana, "Ana Ficticia", "pending")]);
+  const html = await render();
+  expect(html).toContain("25 oct · General");
+  expect(html).toContain("1 nov · Jóvenes");
+  expect(html).toMatch(/<a aria-current="page"[^>]*>25 oct · General<\/a>/);
+  expect(html).not.toMatch(/<a aria-current="page"[^>]*>1 nov · Jóvenes<\/a>/);
+});
+
+it("resume cuántos confirmaron y cuántos faltan", async () => {
+  setup([
+    assignment(1, ana, "Ana Ficticia", "confirmed"),
+    assignment(2, beto, "Beto Ficticio", "pending"),
+    assignment(3, beto, "Beto Ficticio", "pending", "Cierre"),
+  ]);
+  const html = await render();
+  expect(html).toContain("1 de 3 confirmados");
+  expect(html).toContain("2 pendientes");
+});
+
+it("«Pendientes» es el filtro por defecto y «Todos» muestra también a quien ya confirmó", async () => {
+  setup([
+    assignment(1, ana, "Ana Ficticia", "confirmed"),
+    assignment(2, beto, "Beto Ficticio", "pending"),
+  ]);
+  const pending = await render();
+  expect(pending).toContain("Asignaciones de Beto Ficticio");
+  expect(pending).not.toContain("Asignaciones de Ana Ficticia");
+  const all = await render({ ver: "todos" });
+  expect(all).toContain("Asignaciones de Ana Ficticia");
+  expect(all).toContain("Asignaciones de Beto Ficticio");
+  expect(pending).toMatch(/aria-current="page"[^>]*>Pendientes<\/a>/);
+  expect(all).toMatch(/aria-current="page"[^>]*>Todos<\/a>/);
+});
+
+it("con todo respondido avisa que no queda nadie y ofrece ver a todos", async () => {
+  setup([assignment(1, ana, "Ana Ficticia", "confirmed")]);
+  const html = await render();
+  expect(html).toContain("Todo confirmado. No queda nadie por responder.");
+  expect(html).toContain("Ver todos");
+});
+
+it("por persona: rol y cantidad de actividades, estado, «Confirmar» y «No puedo»; lo demás en el «⋯»", async () => {
+  setup([
+    assignment(1, beto, "Beto Ficticio", "pending"),
+    assignment(2, beto, "Beto Ficticio", "pending", "Cierre"),
+  ]);
+  const html = await render();
+  expect(html).toContain("Director musical · 2 actividades");
+  expect(html).toContain(">Pendiente</span>");
+  const menu = html.match(
+    /<details class="overflow-menu"[\s\S]*?<\/details>/,
+  )![0];
+  expect(menu).toContain("Volver a pendiente");
+  expect(html.replace(menu, "")).not.toContain("Volver todo a pendiente");
+});
+
+it("la respuesta de la persona sigue cubriendo todas sus asignaciones", async () => {
+  setup([
+    assignment(1, beto, "Beto Ficticio", "pending"),
+    assignment(2, beto, "Beto Ficticio", "pending", "Cierre"),
+  ]);
+  const html = await render();
+  const header = html.match(/class="person-actions"[\s\S]*?<\/section>/)![0];
+  expect(header).toContain(id(1));
+  expect(header).toContain(id(2));
+  expect(header).toContain("Confirmar");
+  expect(header).toContain("No puedo");
+});
+
+it("una sola actividad no repite los botones de la persona en la fila", async () => {
+  setup([assignment(1, beto, "Beto Ficticio", "pending")]);
+  const html = await render();
+  expect(html.match(/>Confirmar</g)).toHaveLength(1);
+  expect(html.match(/>No puedo</g)).toHaveLength(1);
+});

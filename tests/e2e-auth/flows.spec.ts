@@ -379,11 +379,11 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   const published = await client.rpc("publish_editor_snapshot", { p_meeting: meeting.meetingId, p_expected_version: meeting.version, p_metadata: metadata, p_blocks: blocks });
   expect(published.error).toBeNull();
   await login(page);
-  const url = `/confirmaciones?meeting=${meeting.meetingId}`;
+  const url = `/confirmaciones?meeting=${meeting.meetingId}&ver=todos`;
   await page.goto(url);
   const group = page.getByRole("region", { name: `Asignaciones de ${name} Ficticia` });
   await expect(group).toBeVisible();
-  await group.getByRole("button", { name: "Confirmar todos", exact: true }).click();
+  await group.locator(".person-actions").getByRole("button", { name: "Confirmar", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Respuestas guardadas");
   await expect(group.locator("li > p > strong")).toHaveText(["Confirmado", "Confirmado"]);
   const stale = await page.context().newPage();
@@ -396,7 +396,8 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   await expect(page.getByRole("status")).toContainText("Respuestas guardadas");
   await expect(first.locator(":scope > p > strong")).toHaveText("No disponible");
   await expect(group.locator("li").filter({ has: page.getByRole("heading", { name: "Segundo rol ficticio" }) }).locator(":scope > p > strong")).toHaveText("Confirmado");
-  await stale.getByRole("button", { name: "Volver todo a pendiente", exact: true }).click();
+  await stale.locator("summary[aria-label^='Más opciones de']").click();
+  await stale.getByRole("button", { name: "Volver a pendiente", exact: true }).first().click();
   await expect(stale.locator("p.notice.error[role=alert]")).toContainText("Alguien cambió esta respuesta");
   await page.reload();
   await expect(first.locator(":scope > p > strong")).toHaveText("No disponible");
@@ -652,7 +653,8 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
       await expect(tab).toHaveURL(/\/inicio$/);
       await tab.goto(`/confirmaciones?meeting=${meeting.meetingId}`);
       await tab
-        .getByRole("button", { name: "Confirmar todos", exact: true })
+        .locator(".person-actions")
+        .getByRole("button", { name: "Confirmar", exact: true })
         .click();
       await expect(tab.getByRole("status")).toContainText(
         "Respuestas guardadas",
