@@ -806,18 +806,18 @@ test('en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
    window.dispatchEvent(new Event('offline'));
   });
-  await expect(page.getByRole('status')).toContainText('Sin conexión');
+  await expect(page.locator('.live-sync')).toContainText('Sin conexión');
   const delayedRead = page.waitForResponse(response => response.url().endsWith('/rest/v1/rpc/get_live_snapshot') && response.request().method() === 'POST');
   releaseRead();
   await (await delayedRead).finished();
   // Let React consume the action response, rather than assert the pre-response state.
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await expect(page.getByRole('button',{name:'Finalizar y avanzar',exact:true})).toBeDisabled();
-  await expect(page.getByRole('status')).toContainText('Sin conexión');
+  await expect(page.locator('.live-sync')).toContainText('Sin conexión');
   await page.unroute(`**/rest/v1/rpc/get_live_snapshot`);
   await page.context().setOffline(true);
   await page.evaluate(() => Reflect.deleteProperty(navigator, 'onLine'));
-  await expect(page.getByRole('status')).toContainText('Sin conexión');
+  await expect(page.locator('.live-sync')).toContainText('Sin conexión');
   await expect(page.getByRole('button',{name:'Finalizar y avanzar',exact:true})).toBeDisabled();
   await second.getByRole('button',{name:'Finalizar y avanzar',exact:true}).click();await expect(second.getByRole('region',{name:'Actividad en curso'}).getByRole('heading',{name:'Segunda en vivo',exact:true})).toBeVisible();
   await page.context().setOffline(false);await expect(page.getByRole('region',{name:'Actividad en curso'}).getByRole('heading',{name:'Segunda en vivo',exact:true})).toBeVisible();
