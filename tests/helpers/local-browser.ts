@@ -28,6 +28,9 @@ const cdpTest = endpoint
 // - Next streams Suspense content (loading.tsx) into a hidden `div#S:n` that
 //   React removes a few hundred ms later. Until then every element exists twice
 //   in the DOM, so strict locators intermittently resolve to two nodes.
+// - The loading skeleton (aria-busy) has no controls, so a hydration check alone
+//   passes vacuously while it is still on screen and fills land on nodes that
+//   are replaced afterwards.
 // - Controls are server-rendered before React attaches its handlers, so an
 //   early click is silently lost.
 // Full-page navigations wait for both.
@@ -40,6 +43,7 @@ export const test = cdpTest.extend({
         .waitForFunction(
           () =>
             !document.querySelector("div[hidden][id^='S:']") &&
+            !document.querySelector("#contenido [aria-busy='true']") &&
             [
               ...document.querySelectorAll(
                 "#contenido button, #contenido input, #contenido select, #contenido textarea",
