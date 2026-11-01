@@ -8,6 +8,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 - Arranque: [ULTIMO-ULTIMO-ULTIMO.md](ULTIMO-ULTIMO-ULTIMO.md) actualizado (fase 1 fusionada, CI en verde). Orden: 2.1–2.5, luego 4.1/4.2 ⚠ (borrador), 3.x, 4.3/4.4 y fase 5. Un PR por ítem, test en rojo primero.
 - Sin PRs de fase 2 abiertos todavía.
+- **PR 2.2 · Inicio del admin:** saludo «Hola, <nombre>» (primer nombre; sin saludo si la cuenta aún no tiene nombre), tarjeta principal con pastilla «Borrador · sin publicar», fecha, «Áreas listas N de M», barra de progreso y «Completar áreas pendientes» (abre `/mi-area` en la primera área pendiente de esa reunión); «Falta resolver» reemplaza a «Para hacer», con una acción por línea; «Áreas» como chips «Nombre · hechas/necesarias» (sin «Sin tareas necesarias»); «Siguientes» lista las reuniones posteriores a la principal; el Responsable ve el acceso «Mi área». **Decisión pendiente del dueño:** el handoff dice «6 áreas sin responsable confirmado»; `area_overview` no informa quién es responsable, así que la línea dice «N áreas pendientes» (el estado real que sí se conoce). RED observado (8 fallas de página + módulo nuevo); `lint`, `typecheck`, 1273 pruebas y `build` pasan. Los E2E autenticados no se corrieron localmente (sin backend). **No verificado visualmente** ni en 375 px.
 
 ## En main / producción
 
