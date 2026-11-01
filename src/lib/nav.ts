@@ -49,7 +49,7 @@ const item = (
 // What every signed-in person has, and what an unknown role falls back to.
 const legacy: NavItem[] = [
   item("inicio", "/inicio", "Inicio"),
-  item("cronograma", "/cronograma", "Crono"),
+  item("cronograma", "/cronograma", "Cronograma"),
   item("calendario", "/calendario", "Calendario"),
   item("personas", "/personas", "Personas y equipos"),
   item("confirmaciones", "/confirmaciones", "Confirmaciones"),
@@ -63,8 +63,7 @@ export function navigationFor(
   context: NavContext | null,
   access: NavAccess = "approved",
 ) {
-  if (access !== "approved")
-    return { access, primary: [], more: [], all: [] };
+  if (access !== "approved") return { access, primary: [], more: [], all: [] };
   if (!context)
     return {
       access,
@@ -81,9 +80,18 @@ export function navigationFor(
     };
   const producer = context.admin || context.special === "production";
   const hasArea = context.areas.length > 0;
-  const crono = item("cronograma", "/cronograma", "Crono");
+  // An Integrante (Colabora / Solo ve) gets the short menu; a Responsable keeps
+  // what it already had, and Consulta is not shortened by also having an area.
+  const responsible = context.areas.some((a) => a.level === "responsible");
+  const member =
+    hasArea && !producer && !responsible && context.special !== "consulta";
+  const crono = item("cronograma", "/cronograma", "Cronograma");
   const calendario = item("calendario", "/calendario", "Calendario");
-  const confirmaciones = item("confirmaciones", "/confirmaciones", "Confirmaciones");
+  const confirmaciones = item(
+    "confirmaciones",
+    "/confirmaciones",
+    "Confirmaciones",
+  );
   const pedidos = item("pedidos", "/pedidos", "Pedidos");
   const personas = item(
     "personas",
@@ -107,7 +115,7 @@ export function navigationFor(
           "Próxima",
         )
       : null;
-  const present = <T,>(entries: (T | null | false)[]) =>
+  const present = <T>(entries: (T | null | false)[]) =>
     entries.filter(Boolean) as T[];
   const bottom: NavItem[] = producer
     ? present([
@@ -119,18 +127,18 @@ export function navigationFor(
     : present([
         item("inicio", "/inicio", "Inicio"),
         hasArea && miArea,
-        crono,
+        !member && crono,
         live ?? calendario,
       ]);
   const rest: NavItem[] = present([
     producer && hasArea && miArea,
     calendario,
-    confirmaciones,
+    !member && confirmaciones,
     next,
     producer && personas,
     item("canciones", "/canciones", "Biblioteca de canciones"),
     item("repertorio", "/repertorio", "Repertorio y material"),
-    pedidos,
+    !member && pedidos,
     item("disponibilidad", "/disponibilidad", "Mi disponibilidad"),
     item("feedback", "/feedback", "Mi feedback"),
     context.admin &&
