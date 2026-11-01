@@ -1,7 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import { browserClient } from "@/lib/supabase/browser";
-import { loadNavContext, navAccessFor } from "@/lib/nav-context";
+import {
+  loadNavContext,
+  navAccessFor,
+  primaryMembership,
+} from "@/lib/nav-context";
 import type { NavAccess, NavContext } from "@/lib/nav";
 
 export function useNavContext(path: string): {
@@ -29,13 +33,7 @@ export function useNavContext(path: string): {
         }
         const userId = data.session.user.id;
         const [membership, profile] = await Promise.all([
-          client
-            .from("memberships")
-            .select("org_id")
-            .eq("user_id", userId)
-            .eq("status", "approved")
-            .limit(1)
-            .maybeSingle(),
+          primaryMembership(client, userId),
           client
             .from("profiles")
             .select("approved_at")

@@ -12,6 +12,22 @@ export function navAccessFor(
   return hasApprovedMembership && profileApproved ? "approved" : "pending";
 }
 
+/**
+ * The approved membership the app works with. Same rule as `accessContext`
+ * (src/lib/auth.ts): the lowest org id, so the menu and the server agree when
+ * a person belongs to several organizations.
+ */
+export function primaryMembership(client: SupabaseClient, userId: string) {
+  return client
+    .from("memberships")
+    .select("org_id")
+    .eq("user_id", userId)
+    .eq("status", "approved")
+    .order("org_id")
+    .limit(1)
+    .maybeSingle();
+}
+
 const areaRows = z.array(
   z.object({
     team_id: z.uuid(),
@@ -119,15 +135,9 @@ export async function loadNavContext(
         .eq("user_id", userId)
         .maybeSingle()
     ).data?.org_id as string | undefined) ??
-    ((
-      await client
-        .from("memberships")
-        .select("org_id")
-        .eq("user_id", userId)
-        .eq("status", "approved")
-        .limit(1)
-        .maybeSingle()
-    ).data?.org_id as string | undefined);
+    ((await primaryMembership(client, userId)).data?.org_id as
+      | string
+      | undefined);
   const areasQuery = client
     .from("area_roles")
     .select("team_id,level,teams(name)")
