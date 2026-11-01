@@ -17,8 +17,8 @@ async function login(page: Page) {
 
 async function addActivity(page: Page, typeName?: string) {
   await finishMobileEdit(page);
-  const guided = page.getByRole("button",{name:"Agregar bloque",exact:true}).first();
-  if(await guided.isVisible()) await guided.click(); else await page.getByRole("button",{name:"Agregar actividad",exact:true}).click();
+  // Desktop shows "Agregar bloque", mobile "Agregar actividad"; the other is hidden by CSS and ignored by role queries.
+  await page.getByRole("button",{name:/^Agregar (bloque|actividad)$/}).first().click();
   const picker = page.getByRole("dialog",{name:"Agregar bloque"});
   if(typeName) await picker.getByLabel("Buscar tipo de bloque").fill(typeName);
   await picker.getByRole("button",{name:typeName ?? /Actividad personalizada/}).click();
