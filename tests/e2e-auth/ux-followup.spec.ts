@@ -136,6 +136,8 @@ test("seguimiento UX: Mi espacio usa ruta protegida y primer paso respeta la ses
   browser,
 }, info) => {
   await login(page);
+  // Axe must not read the loading skeleton, which has no heading yet.
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.screenshot({
     path: `/tmp/crono-followup-${info.project.name}-home.png`,

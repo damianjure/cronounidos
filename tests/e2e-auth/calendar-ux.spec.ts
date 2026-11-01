@@ -26,7 +26,7 @@ test("calendario: leyenda visible y crear solo en el día con intención", async
       .getByRole("link", { name: `Crear reunión el ${day}` })
       .evaluate((link) => getComputedStyle(link).opacity);
   await page
-    .getByRole("button", { name: "Ver reuniones del 2031-03-10" })
+    .getByRole("button", { name: "Ver reuniones del 10 de marzo" })
     .click();
   await page.mouse.move(0, 0);
   await expect.poll(() => opacity("2031-03-12")).toBe("0");

@@ -89,27 +89,62 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </main>
       </div>
     );
-  if (
+  const guest =
     navigation.access === "anonymous" ||
     navigation.access === "pending" ||
-    navigation.access === "loading"
-  )
-    return (
-      <div
-        className="shell guest-shell"
-        data-preview={desktop && mobile ? "mobile" : "desktop"}
-      >
-        <a className="skip-link" href="#contenido">
-          Saltar al contenido
-        </a>
-        <header className="topbar">
-          <Link href="/" className="logo" aria-label="Crono US · agenda pública">
+    navigation.access === "loading";
+  // One tree for guests and members: navigation access resolves after the
+  // first render, and swapping trees would remount <main> and the page inside
+  // it, discarding anything typed or opened meanwhile. Pieces that only one
+  // audience gets stay in fixed slots so the content keeps its position.
+  return (
+    <div
+      className={guest ? "shell guest-shell" : "shell"}
+      data-preview={desktop && mobile ? "mobile" : "desktop"}
+    >
+      <a className="skip-link" href="#contenido">
+        Saltar al contenido
+      </a>
+      {!guest && (
+        <aside className="sidebar">
+          <Link href="/" className="logo">
             <span className="brand-mark">
-              <Clock3 size={23} aria-hidden="true" />
+              <Clock3 size={25} />
             </span>
-            <span>Crono US</span>
+            <span>
+              Crono US<small>Unidos para Servir</small>
+            </span>
           </Link>
-          {(navigation.access === "anonymous" ||
+          <nav aria-label="Navegación principal">
+            {navigation.all.map(({ key, href, label }) => {
+              const Icon = icons[key];
+              return (
+                <Link key={href} href={href} aria-current={active(href)}>
+                  <Icon size={20} />
+                  {label}
+                  <LinkProgress />
+                </Link>
+              );
+            })}
+          </nav>
+          <div className="sidebar-footer">
+            <Link href="/">Ver agenda pública</Link>
+          </div>
+        </aside>
+      )}
+      <header className="topbar">
+        <Link
+          href="/"
+          className="logo"
+          aria-label={guest ? "Crono US · agenda pública" : undefined}
+        >
+          <span className="brand-mark">
+            <Clock3 size={23} aria-hidden={guest || undefined} />
+          </span>
+          <span>Crono US</span>
+        </Link>
+        {guest ? (
+          (navigation.access === "anonymous" ||
             navigation.access === "loading") && (
             <Button asChild variant="outline">
               <Link href="/ingresar">
@@ -117,88 +152,45 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <LinkProgress />
               </Link>
             </Button>
-          )}
-        </header>
-        <RouteArrival />
-        <main id="contenido" className="main">
-          <MobileLayoutContext.Provider value={!desktop || mobile}>
-            {children}
-          </MobileLayoutContext.Provider>
-        </main>
-      </div>
-    );
-  return (
-    <div
-      className="shell"
-      data-preview={desktop && mobile ? "mobile" : "desktop"}
-    >
-      <a className="skip-link" href="#contenido">
-        Saltar al contenido
-      </a>
-      <aside className="sidebar">
-        <Link href="/" className="logo">
-          <span className="brand-mark">
-            <Clock3 size={25} />
-          </span>
-          <span>
-            Crono US<small>Unidos para Servir</small>
-          </span>
-        </Link>
-        <nav aria-label="Navegación principal">
-          {navigation.all.map(({ key, href, label }) => {
-            const Icon = icons[key];
-            return (
-              <Link key={href} href={href} aria-current={active(href)}>
-                <Icon size={20} />
-                {label}
-                <LinkProgress />
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="sidebar-footer">
-          <Link href="/">Ver agenda pública</Link>
-        </div>
-      </aside>
-      <header className="topbar">
-        <Link href="/" className="logo">
-          <span className="brand-mark">
-            <Clock3 size={23} />
-          </span>
-          <span>Crono US</span>
-        </Link>
-        <span className="muted">Unidos para Servir</span>
-        <div className="topbar-actions">
-          <NoticeBell />
-          <Button asChild variant="outline">
-            <Link href="/inicio">Mi espacio</Link>
-          </Button>
-        </div>
+          )
+        ) : (
+          <>
+            <span className="muted">Unidos para Servir</span>
+            <div className="topbar-actions">
+              <NoticeBell />
+              <Button asChild variant="outline">
+                <Link href="/inicio">Mi espacio</Link>
+              </Button>
+            </div>
+          </>
+        )}
       </header>
       <RouteArrival />
       <main id="contenido" className="main">
-        <LiveMessageBanner />
+        {!guest && <LiveMessageBanner />}
         <MobileLayoutContext.Provider value={!desktop || mobile}>
           {children}
         </MobileLayoutContext.Provider>
       </main>
-      <nav className="bottom-nav" aria-label="Navegación móvil">
-        {[
-          ...navigation.primary.map((entry) => ({
-            ...entry,
-            // The bottom bar has no room for two-line labels.
-            label: entry.key === "personas" ? "Personas" : entry.label,
-            icon: icons[entry.key],
-          })),
-          { href: "/mas", label: "Más", icon: MoreHorizontal },
-        ].map(({ href, label, icon: Icon }) => (
-          <Link key={href} href={href} aria-current={active(href)}>
-            <Icon size={22} />
-            {label}
-            <LinkProgress />
-          </Link>
-        ))}
-      </nav>
+      {!guest && (
+        <nav className="bottom-nav" aria-label="Navegación móvil">
+          {[
+            ...navigation.primary.map((entry) => ({
+              ...entry,
+              // The bottom bar has no room for two-line labels.
+              label: entry.key === "personas" ? "Personas" : entry.label,
+              icon: icons[entry.key],
+            })),
+            { href: "/mas", label: "Más", icon: MoreHorizontal },
+          ].map(({ href, label, icon: Icon }) => (
+            <Link key={href} href={href} aria-current={active(href)}>
+              <Icon size={22} />
+              {label}
+              <LinkProgress />
+            </Link>
+          ))}
+        </nav>
+      )}
     </div>
   );
 }

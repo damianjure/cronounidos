@@ -160,12 +160,17 @@ test("consulta interna: publicado separado, detalles autorizados y lector sin ed
       page.getByRole("button", { name: "Indicaciones de la actividad" }),
     ).toHaveCount(0);
     await page.getByRole("button", { name: "Cerrar detalles" }).click();
-    expect(
-      (await page.goto(`/cronograma/${initial.data.meetingId}/ver`))?.status(),
-    ).toBe(404);
-    expect((await page.goto(`/cronograma/${randomUUID()}/ver`))?.status()).toBe(
-      404,
-    );
+    // loading.tsx streams the shell first, so a missing meeting answers 200 with
+    // the not-found view instead of a 404 status. Assert what the reader sees.
+    const expectNotFound = async (meetingId: string, title?: string) => {
+      await page.goto(`/cronograma/${meetingId}/ver`);
+      await expect(
+        page.getByText("No encontramos esta reunión", { exact: false }),
+      ).toBeVisible();
+      if (title) await expect(page.locator("body")).not.toContainText(title);
+    };
+    await expectNotFound(initial.data.meetingId, `Inicial ${suffix}`);
+    await expectNotFound(randomUUID());
     const publicResponse = await page.request.get(`/reuniones/${id}`);
     expect(publicResponse.status()).toBe(200);
     expect(await publicResponse.text()).not.toContain(block.notes);

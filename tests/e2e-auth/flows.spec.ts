@@ -17,8 +17,8 @@ async function login(page: Page) {
 
 async function addActivity(page: Page, typeName?: string) {
   await finishMobileEdit(page);
-  const guided = page.getByRole("button",{name:"Agregar bloque",exact:true}).first();
-  if(await guided.isVisible()) await guided.click(); else await page.getByRole("button",{name:"Agregar actividad",exact:true}).click();
+  // Desktop shows "Agregar bloque", mobile "Agregar actividad"; the other is hidden by CSS and ignored by role queries.
+  await page.getByRole("button",{name:/^Agregar (bloque|actividad)$/}).first().click();
   const picker = page.getByRole("dialog",{name:"Agregar bloque"});
   if(typeName) await picker.getByLabel("Buscar tipo de bloque").fill(typeName);
   await picker.getByRole("button",{name:typeName ?? /Actividad personalizada/}).click();
@@ -422,7 +422,7 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   await expect(page.getByRole("region", {name:"Agenda del día seleccionado"})).toContainText("10:00");
   await expect(page.getByRole("region", {name:"Agenda del día seleccionado"}).getByRole("link", {name:new RegExp(metadata.title)})).toHaveAttribute("href", `/cronograma/${meeting.meetingId}/ver`);
   await page.screenshot({ path: `/tmp/crono-calendar-${info.project.name}.png`, fullPage: true });
-  await page.getByRole("button", {name:"Ver reuniones del 2026-11-01",exact:true}).click();
+  await page.getByRole("button", {name:"Ver reuniones del 1 de noviembre",exact:true}).click();
   await expect(page.getByLabel("Día seleccionado", {exact:true})).toHaveValue("2026-11-01");
   await expect(page.getByRole("link", { name: "Mes siguiente" })).toHaveAttribute("href", "/calendario?month=2026-12");
   await expect(page.getByRole("region", { name: "Próximas tres reuniones" }).locator(".member-list > li")).toHaveCount(3);
@@ -806,18 +806,18 @@ test('en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
    window.dispatchEvent(new Event('offline'));
   });
-  await expect(page.getByRole('status')).toContainText('Sin conexión');
+  await expect(page.locator('.live-sync')).toContainText('Sin conexión');
   const delayedRead = page.waitForResponse(response => response.url().endsWith('/rest/v1/rpc/get_live_snapshot') && response.request().method() === 'POST');
   releaseRead();
   await (await delayedRead).finished();
   // Let React consume the action response, rather than assert the pre-response state.
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await expect(page.getByRole('button',{name:'Finalizar y avanzar',exact:true})).toBeDisabled();
-  await expect(page.getByRole('status')).toContainText('Sin conexión');
+  await expect(page.locator('.live-sync')).toContainText('Sin conexión');
   await page.unroute(`**/rest/v1/rpc/get_live_snapshot`);
   await page.context().setOffline(true);
   await page.evaluate(() => Reflect.deleteProperty(navigator, 'onLine'));
-  await expect(page.getByRole('status')).toContainText('Sin conexión');
+  await expect(page.locator('.live-sync')).toContainText('Sin conexión');
   await expect(page.getByRole('button',{name:'Finalizar y avanzar',exact:true})).toBeDisabled();
   await second.getByRole('button',{name:'Finalizar y avanzar',exact:true}).click();await expect(second.getByRole('region',{name:'Actividad en curso'}).getByRole('heading',{name:'Segunda en vivo',exact:true})).toBeVisible();
   await page.context().setOffline(false);await expect(page.getByRole('region',{name:'Actividad en curso'}).getByRole('heading',{name:'Segunda en vivo',exact:true})).toBeVisible();

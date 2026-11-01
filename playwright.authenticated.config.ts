@@ -22,6 +22,8 @@ export default defineConfig({
   outputDir: process.env.E2E_OUTPUT_DIR || "/tmp/crono-auth-e2e-results",
   use: {
     baseURL: `http://127.0.0.1:${port}`,
+    // RouteArrival fades #contenido in; axe would measure blended colors mid-animation.
+    reducedMotion: "reduce",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE },
