@@ -9,6 +9,8 @@ import { timeLabel } from "@/lib/date-label";
 import { browserClient } from "@/lib/supabase/browser";
 import {
   deviationLabel,
+  startDeviationLabel,
+  timerStatus,
   durationLabel,
   liveSnapshot,
   liveFocus,
@@ -442,6 +444,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         ? "Lista para iniciar"
         : "En espera entre actividades";
   const overtime = focus.overtimeSeconds > 0;
+  const status = timerStatus(focus);
   const nowTag = focus.free
     ? "Libre"
     : overtime
@@ -453,13 +456,6 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         (active.elapsedSeconds / Math.max(1, active.durationSeconds)) * 100,
       )
     : 0;
-  const remaining =
-    active &&
-    `de ${minutesLabel(active.durationSeconds)} · ${
-      overtime
-        ? `${durationLabel(focus.overtimeSeconds)} de más`
-        : `quedan ${durationLabel(focus.remainingSeconds)}`
-    }${focus.resumesAt ? ` · se retoma a las ${clock(focus.resumesAt)}` : ""}`;
   const nextName =
     next && (next.kind === "free" ? freeTimeLabel(next.name) : next.name);
   const nextTag = focus.first
@@ -628,6 +624,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             {/* The operator reads what is left, not what has passed. */}
             <p
               className="live-timer"
+              data-state={status?.state}
               aria-label={overtime ? "Tiempo excedido" : "Tiempo restante"}
             >
               {overtime
@@ -646,6 +643,11 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 </>
               )}
             </p>
+            {status && (
+              <p className="live-status" data-state={status.state}>
+                {status.label}
+              </p>
+            )}
             {active.parts.length > 0 && (
               <p className="live-part" aria-label="Parte en curso">
                 Parte{" "}
@@ -658,8 +660,8 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             <div className="live-progress" aria-hidden="true">
               <span style={{ width: `${progress}%` }} />
             </div>
-            <p className="live-deviation">
-              Desvío de inicio: {deviationLabel(active.deviationSeconds)}
+            <p className="live-deviation" aria-label="Desvío de inicio">
+              {startDeviationLabel(active.deviationSeconds)}
             </p>
           </>
         )}
@@ -994,13 +996,26 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             </h2>
             {active && (
               <>
-                <p className="live-stage-timer">
-                  {durationLabel(active.elapsedSeconds)}
+                <p
+                  className="live-stage-timer"
+                  data-state={status?.state}
+                  aria-label={overtime ? "Tiempo excedido" : "Tiempo restante"}
+                >
+                  {overtime
+                    ? `+${durationLabel(focus.overtimeSeconds)}`
+                    : durationLabel(focus.remainingSeconds)}
                 </p>
                 <div className="live-progress" aria-hidden="true">
                   <span style={{ width: `${progress}%` }} />
                 </div>
-                <p className="live-stage-meta">{remaining}</p>
+                <p className="live-stage-meta">
+                  {overtime ? "de más" : "restantes"} · de{" "}
+                  {minutesLabel(active.durationSeconds)}
+                  {status ? ` · ${status.label.toLowerCase()}` : ""}
+                  {focus.resumesAt
+                    ? ` · se retoma a las ${clock(focus.resumesAt)}`
+                    : ""}
+                </p>
                 {active.parts.length > 0 && (
                   <p className="live-stage-meta" aria-label="Parte en curso">
                     {partIndicator(active)}

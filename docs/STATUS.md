@@ -7,7 +7,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 ### Rediseño · fases 2–5 — rama `feat/redesign-phase-2`
 
 - Arranque: [ULTIMO-ULTIMO-ULTIMO.md](ULTIMO-ULTIMO-ULTIMO.md) actualizado (fase 1 fusionada, CI en verde). Orden: 2.1–2.5, luego 4.1/4.2 ⚠ (borrador), 3.x, 4.3/4.4 y fase 5. Un PR por ítem, test en rojo primero.
-- Sin PRs de fase 2 abiertos todavía.
+- 4.1 Modo en vivo ⚠ (borrador, rama `feat/redesign-4-1`, necesita revisión de otra persona): el tiempo restante se lee como estado con texto (En hora / Último cuarto / Pasado de tiempo) en verde, ámbar y rojo, en la consola y en la vista escenario (que pasa de mostrar lo transcurrido a lo restante); el desvío de inicio dice «En hora», «+3 min tarde», «2 min antes» o «Programada para otro día» (desde 12 h). El «naranja» del handoff usa el token ámbar de cobertura. Sin revisión visual con una reunión corriendo ni E2E local.
 
 ## En main / producción
 
