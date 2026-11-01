@@ -16,10 +16,10 @@ Scope: finish PR 1.3 and apply the read-only review improvements the owner appro
 
 ## Tasks
 
-- T1 · S1-S2 · Pending screen + server-configured slug · inline, independent verify (auth/config) · done, RED then 53/53; verifier passed S1-S2 statically but could not run tests in its scratch copy · commit: first commit titled "feat(access): rework the pending screen"
+- T1 · S1-S2 · Pending screen + server-configured slug · inline, independent verify (auth/config) · done, RED then 53/53; verifier passed S1-S2 statically but could not run tests in its scratch copy · commits: `d8562b5`, page-render tests in the next commit
 - T2 · S3 · Shared approved-membership selection · inline · done, RED then 82/82 · commit: `90069c1`
 - T3 · S4 · Navigation role matrix test · inline · done, characterization 26/26 · commit: `948cfe4`
-- T4 · S6 · Parallel offline snapshot loading · inline · commit: pending
+- T4 · S6 · Parallel offline snapshot loading · inline · done, RED (parallel test) then 8/8 · commit: `b145ab8`
 - T5 · S7 · Split STATUS into current state and history · inline · commit: pending
 - T6 · S7 · Remove ignored artifacts after explicit path confirmation · inline · no commit (ignored files)
 - T7 · S5 · Editor extraction behind characterization tests · worker · commit: pending
@@ -30,3 +30,4 @@ Scope: finish PR 1.3 and apply the read-only review improvements the owner appro
 - L1 — User: "¿Cómo podríamos mejorar lo que vos querés? Las dependencias preparadas pero no usadas, dejémoslas igual, pero todo lo demás, decime cómo lo vas a solucionar."
 - L2 — User: "Te doy todos los accesos que necesitas, pregúntanmelo y lo hacemos. Y empecemos con todo ya." Read as approval of the proposed plan, including the server-side environment variable for the slug. Access grants are not blanket consent: deletions and Vercel/production changes are asked for one by one.
 - L3 — Found during T1: Next.js `.bind` arguments travel through the client and can be altered, so the slug is read inside the action from server configuration instead of being bound in the page.
+- L4 — T1 independent verifier: static evidence positive for S1 and S2 (server-only module, no client-supplied slug, fail closed, S1 texts) but final verdict "unverified" because it could not run vitest/tsc in its scratch copy without dependencies. Not retried, per policy. Its two non-blocking suggestions applied: page-render test for missing/invalid configuration and `toHaveBeenCalledOnce` on the backend-error test.

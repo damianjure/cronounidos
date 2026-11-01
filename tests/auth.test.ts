@@ -443,6 +443,7 @@ it("solicitud de acceso comunica un error del backend", async () => {
   await expect(requestAccess(new FormData())).rejects.toThrow(
     "redirect:/pendiente?error=solicitud",
   );
+  expect(mocks.rpc).toHaveBeenCalledOnce();
   expect(mocks.rpc).toHaveBeenCalledWith("request_access", {
     p_slug: "unidos",
   });
