@@ -104,36 +104,37 @@ export default async function MyArea({
           la reunión se haya cerrado.
         </p>
       )}
-      {areas.length > 1 && (
-        <nav aria-label="Áreas" className="auth-links">
-          {areas.map((x) => (
-            <Link
-              key={x.id}
-              href={`/mi-area?area=${x.id}${meeting ? `&meeting=${meeting.id}` : ""}`}
-              aria-current={x.id === area.id ? "page" : undefined}
-            >
-              {x.name}
-            </Link>
-          ))}
-        </nav>
-      )}
       {meetings.length === 0 ? (
         <section className="panel">
           <p className="muted">No hay próximas reuniones para preparar.</p>
         </section>
       ) : (
         <>
-          <nav aria-label="Reuniones" className="auth-links">
-            {meetings.map((m) => (
-              <Link
-                key={m.id}
-                href={`/mi-area?area=${area.id}&meeting=${m.id}`}
-                aria-current={m.id === meeting?.id ? "page" : undefined}
-              >
-                {m.title} · {dateLabel(m.date)}
-              </Link>
-            ))}
-          </nav>
+          <form method="get" className="area-picker">
+            {areas.length > 1 && (
+              <label className="field">
+                Área
+                <select name="area" defaultValue={area.id}>
+                  {areas.map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label className="field">
+              Reunión
+              <select name="meeting" defaultValue={meeting?.id}>
+                {meetings.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.title} · {dateLabel(m.date)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <SubmitButton variant="outline">Ver</SubmitButton>
+          </form>
           {meeting && (
             <Preparation
               client={a.client}

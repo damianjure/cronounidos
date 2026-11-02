@@ -47,3 +47,25 @@ export function groupByPerson(rows: ConfirmationRow[]) {
   }
   return [...groups.values()];
 }
+export function summarize(rows: ConfirmationRow[]) {
+  const count = (status: ConfirmationRow["status"]) =>
+    rows.filter((row) => row.status === status).length;
+  return {
+    total: rows.length,
+    confirmed: count("confirmed"),
+    pending: count("pending"),
+    unavailable: count("unavailable"),
+  };
+}
+// Anything still pending wins, then a decline, so a person only reads as
+// confirmed once every one of their assignments is.
+export function personStatus(rows: ConfirmationRow[]): ConfirmationRow["status"] {
+  if (rows.some((row) => row.status === "pending")) return "pending";
+  if (rows.some((row) => row.status === "unavailable")) return "unavailable";
+  return "confirmed";
+}
+// A decline still needs follow-up (someone must cover the post), so it stays
+// in the "Pendientes" view.
+export function needsResponse(rows: ConfirmationRow[]) {
+  return rows.some((row) => row.status !== "confirmed");
+}

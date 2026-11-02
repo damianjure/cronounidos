@@ -1,0 +1,107 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { AdminTabs } from "@/components/admin/admin-tabs";
+
+const m = vi.hoisted(() => ({ access: vi.fn() }));
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("@/components/submit-button", async () => {
+  const React = await import("react");
+  return {
+    SubmitButton: ({ children }: { children: import("react").ReactNode }) =>
+      React.createElement("button", null, children),
+  };
+});
+vi.mock("@/components/directory/access-forms", () => ({
+  ProvisionAccountForm: () => null,
+  DirectoryRequestControls: () => null,
+}));
+import Admin from "../src/app/(interno)/administracion/page";
+
+const uid = (n: number) => `40000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const rows: Record<string, unknown[]> = {
+  directory_access_requests: [],
+  teams: [{ id: uid(5), name: "Música" }],
+  people: [],
+  permission_grants: [
+    { id: uid(20), subject_user_id: uid(2), permission: "plan", team_id: null },
+  ],
+};
+const mount = () => {
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    user: { id: uid(1) },
+    client: {
+      rpc: () => Promise.resolve({ data: true, error: null }),
+      from: (table: string) => {
+        const c: Record<string, unknown> = {};
+        let notPending = false;
+        for (const k of ["select", "eq", "order", "in"]) c[k] = () => c;
+        c.neq = () => {
+          notPending = true;
+          return c;
+        };
+        c.then = (ok: (v: unknown) => unknown) =>
+          Promise.resolve({
+            error: null,
+            data:
+              table === "memberships"
+                ? notPending
+                  ? [
+                      { user_id: uid(1), status: "approved", profiles: { display_name: "Damián", person_id: null, email: "d@x" } },
+                      { user_id: uid(2), status: "approved", profiles: { display_name: "Ana", person_id: null, email: "a@x" } },
+                    ]
+                  : []
+                : (rows[table] ?? []),
+          }).then(ok);
+        return c;
+      },
+    },
+  });
+};
+const render = async (params: Record<string, string> = {}) =>
+  renderToStaticMarkup(await Admin({ searchParams: Promise.resolve(params) }));
+beforeEach(() => vi.resetAllMocks());
+
+it("renders the four sections with the current one marked", () => {
+  const html = renderToStaticMarkup(AdminTabs({ current: "reportes" }));
+  expect(html).toContain('aria-label="Secciones de administración"');
+  for (const [label, href] of [
+    ["Accesos", "/administracion"],
+    ["Personas", "/administracion/personas"],
+    ["Reportes", "/administracion/reportes"],
+    ["Diagnóstico", "/administracion/diagnostico"],
+  ])
+    expect(html).toMatch(new RegExp(`href="${href}"[^>]*>${label}<|>${label}<`));
+  expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+  expect(html).toMatch(/aria-current="page"[^>]*href="\/administracion\/reportes"/);
+});
+
+it("replaces the three top buttons with the tabs on Accesos", async () => {
+  mount();
+  const html = await render();
+  expect(html).toContain('aria-label="Secciones de administración"');
+  expect(html).not.toContain(">Ver reportes<");
+  expect(html).not.toContain(">Ver diagnóstico<");
+  expect(html).not.toContain(">Personas y áreas<");
+});
+
+it("offers Editar acceso per account and folds the fine permissions", async () => {
+  mount();
+  const html = await render();
+  expect(html).toContain(`href="/administracion/personas/${uid(2)}">Editar acceso<`);
+  const fold = html.indexOf("<summary>Permisos finos</summary>");
+  expect(fold).toBeGreaterThan(-1);
+  // Granular controls live inside the fold, after its summary.
+  for (const text of ["Agregar permiso", "Vincular persona", "Revocar"])
+    expect(html.indexOf(text)).toBeGreaterThan(fold);
+  // Suspending stays in view, before the fold.
+  expect(html.indexOf("Suspender acceso")).toBeGreaterThan(-1);
+});
+
+it("explains why the last administrator cannot be revoked", async () => {
+  mount();
+  const html = await render({ error: "ultimo-admin" });
+  expect(html).toContain("último permiso de administración");
+});

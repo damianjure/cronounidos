@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { loadNavContext } from "@/lib/nav-context";
 import { areaTeamSchema } from "@/lib/area-prep";
-import { levelLabel } from "@/lib/area-roles";
+import { levelChoiceLabel, levelLabel, selectableLevels } from "@/lib/area-roles";
 import { SubmitButton } from "@/components/submit-button";
 import { removeAreaMember, saveAreaMember } from "../actions";
 
@@ -11,7 +11,7 @@ const messages: Record<string, string> = {
   quitada: "Persona quitada del área.",
 };
 
-/** U3 · Responsable «Equipo del área»: people with an account, Colabora / Solo ve. */
+/** U3 · Responsable «Equipo del área»: people with an account, Integrante. */
 export default async function AreaTeam({
   searchParams,
 }: {
@@ -72,18 +72,26 @@ export default async function AreaTeam({
               <span className="pill">{levelLabel(m.level)}</span>
               {m.level !== "responsible" && (
                 <>
-                  <form action={saveAreaMember}>
-                    <input type="hidden" name="team" value={area.teamId} />
-                    <input type="hidden" name="user" value={m.userId} />
-                    <label className="field">
-                      Rol
-                      <select name="level" defaultValue={m.level}>
-                        <option value="collaborator">Colabora</option>
-                        <option value="viewer">Solo ve</option>
-                      </select>
-                    </label>
-                    <SubmitButton variant="outline">Cambiar</SubmitButton>
-                  </form>
+                  {m.level === "viewer" && (
+                    // «Solo ve» is retired: only whoever still has it can move to Integrante.
+                    <form action={saveAreaMember}>
+                      <input type="hidden" name="team" value={area.teamId} />
+                      <input type="hidden" name="user" value={m.userId} />
+                      <label className="field">
+                        Rol
+                        <select name="level" defaultValue={m.level}>
+                          {selectableLevels(m.level)
+                            .filter((l) => l !== "responsible")
+                            .map((l) => (
+                              <option key={l} value={l}>
+                                {levelChoiceLabel(l)}
+                              </option>
+                            ))}
+                        </select>
+                      </label>
+                      <SubmitButton variant="outline">Cambiar</SubmitButton>
+                    </form>
+                  )}
                   <form action={removeAreaMember}>
                     <input type="hidden" name="team" value={area.teamId} />
                     <input type="hidden" name="user" value={m.userId} />
@@ -115,13 +123,7 @@ export default async function AreaTeam({
                 ))}
               </select>
             </label>
-            <label className="field">
-              Rol
-              <select name="level" defaultValue="collaborator">
-                <option value="collaborator">Colabora</option>
-                <option value="viewer">Solo ve</option>
-              </select>
-            </label>
+            <input type="hidden" name="level" value="collaborator" />
             <SubmitButton>Sumar al área</SubmitButton>
           </form>
         )}

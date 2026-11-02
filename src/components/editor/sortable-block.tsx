@@ -4,6 +4,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, ArrowUp, ArrowDown } from "lucide-react";
 import { BlockIcon } from "./block-icon";
 import { isFreeBlock, type EditorBlock } from "@/lib/editor/model";
+import { countLabel } from "@/lib/editor/presentation";
 export function SortableBlock({
   block,
   typeName,
@@ -126,20 +127,20 @@ export function SortableBlock({
           {free
             ? "Sin actividad"
             : block.subactivities.length
-              ? `${block.subactivities.length} paralela(s)`
+              ? countLabel(block.subactivities.length, "paralela", "paralelas")
               : (typeName ?? "Actividad principal")}
           {block.visibility === "internal" ? " · Interna" : ""}
         </small>
         {(block.responsibles.length > 0 || block.resourceIds.length > 0) && (
           <small>
             {block.responsibles.length > 0
-              ? `${block.responsibles.length} responsable(s)`
+              ? countLabel(block.responsibles.length, "persona", "personas")
               : ""}
             {block.responsibles.length > 0 && block.resourceIds.length > 0
               ? " · "
               : ""}
             {block.resourceIds.length > 0
-              ? `${block.resourceIds.length} recurso(s)`
+              ? countLabel(block.resourceIds.length, "recurso", "recursos")
               : ""}
           </small>
         )}

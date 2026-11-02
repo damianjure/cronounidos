@@ -5,6 +5,9 @@ import { unavailableOn } from "@/lib/availability/model";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
 import { staffing, conflicts, blockStaffing } from "@/lib/staffing/model";
+import { coverageProgress, type MatrixRow } from "@/lib/staffing/coverage";
+import { EditorTabs } from "@/components/editor/editor-tabs";
+import { OverflowMenu } from "@/components/overflow-menu";
 import { SubmitButton } from "@/components/submit-button";
 import { Field } from "@/components/ui/field";
 import {
@@ -19,6 +22,24 @@ const labels = {
   confirmed: "Confirmado",
   unavailable: "No disponible",
 };
+const priorityLabels = {
+  critical: "Crítico",
+  required: "Requerido",
+  optional: "Opcional",
+};
+// The colour always comes with these words.
+const coverageStateLabel = (
+  c: ReturnType<typeof coverageProgress>,
+): string =>
+  c.color === "gray"
+    ? "Sin puestos requeridos"
+    : c.color === "red"
+      ? "Cobertura baja"
+      : c.color === "green"
+        ? "Cobertura completa"
+        : c.criticalMissing
+          ? "Falta confirmar un puesto crítico"
+          : "Cobertura parcial";
 export default async function Positions({
   params,
   searchParams,
@@ -106,14 +127,45 @@ export default async function Positions({
       name: `${p.first_name} ${p.last_name}`,
     }));
   }
+  const coverage = coverageProgress(
+    view.teams.flatMap((team): MatrixRow[] =>
+      team.positions.map((p) => ({
+        meetingId: id,
+        teamId: team.id,
+        teamName: team.name,
+        roleId: p.id,
+        roleName: p.role,
+        priority: p.priority,
+        status: p.assignment?.status ?? null,
+      })),
+    ),
+  );
   return (
     <>
-      <h1>Puestos · {view.title}</h1>
-      <p>
-        <Link href={`/cronograma/${id}`}>Volver al cronograma</Link> ·{" "}
-        <Link href={`/confirmaciones?meeting=${id}`}>Confirmaciones</Link> ·{" "}
-        <Link href={`/cronograma/${id}/participantes`}>Participantes</Link>
-      </p>
+      <div className="page-heading">
+        <h1>Puestos · {view.title}</h1>
+        <OverflowMenu label="Más opciones de puestos">
+          <Link href={`/cronograma/${id}/participantes`}>Participantes</Link>
+          <Link href={`/confirmaciones?meeting=${id}`}>Confirmaciones</Link>
+        </OverflowMenu>
+      </div>
+      <EditorTabs id={id} current="puestos" />
+      <section
+        className="coverage-summary"
+        data-state={coverage.color}
+        aria-label="Cobertura de puestos"
+      >
+        <p>
+          <strong>
+            {coverage.confirmed} de {coverage.total}
+          </strong>{" "}
+          puestos requeridos confirmados
+        </p>
+        <div className="coverage-bar" aria-hidden="true">
+          <span style={{ width: `${coverage.percent}%` }} />
+        </div>
+        <p className="coverage-state">{coverageStateLabel(coverage)}</p>
+      </section>
       <p className="notice">
         Los puestos y su cobertura son operativos: se actualizan inmediatamente.
         No modifican las actividades publicadas. Cada reemplazo comienza
@@ -314,22 +366,28 @@ export default async function Positions({
           {!team.positions.length && (
             <p className="muted">Sin puestos definidos.</p>
           )}
-          <ul className="member-list">
+          <ul className="position-list">
             {team.positions.map((p) => (
               <li key={p.id}>
-                <h3>
-                  {p.role} #{p.index} ·{" "}
-                  {p.priority === "critical"
-                    ? "Crítico"
-                    : p.priority === "required"
-                      ? "Requerido"
-                      : "Opcional"}
-                </h3>
-                <p>
-                  {p.assignment
-                    ? `${p.assignment.personName} · ${labels[p.assignment.status]}`
-                    : "Vacante"}
-                </p>
+                <article
+                  className="position-card"
+                  aria-label={`${p.role} #${p.index}`}
+                >
+                  <div className="position-head">
+                    <h3>
+                      {p.role} #{p.index}
+                    </h3>
+                    <span className="pill">{priorityLabels[p.priority]}</span>
+                  </div>
+                  <p className="position-holder">
+                    {p.assignment ? p.assignment.personName : "Sin asignar"}
+                    <span
+                      className="pill"
+                      data-state={p.assignment?.status ?? "vacant"}
+                    >
+                      {p.assignment ? labels[p.assignment.status] : "Vacante"}
+                    </span>
+                  </p>
                 {team.configure && !view.closed && (
                   <details>
                     <summary>Ajustar puesto</summary>
@@ -377,7 +435,7 @@ export default async function Positions({
                 {!view.closed && (
                   <details>
                     <summary>
-                      {p.assignment ? "Reemplazar persona" : "Asignar persona"}
+                      {p.assignment ? "Reemplazar" : "Asignar"}
                     </summary>
                     <form action={staffPosition} className="auth-form">
                       <RequiredLegend />
@@ -462,6 +520,7 @@ export default async function Positions({
                     </ul>
                   </details>
                 )}
+                </article>
               </li>
             ))}
           </ul>
