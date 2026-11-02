@@ -1,0 +1,217 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+
+const m = vi.hoisted(() => ({
+  access: vi.fn(),
+  rpc: vi.fn(),
+  roles: vi.fn(),
+  upcoming: [] as unknown[],
+  notifications: 0,
+  name: "Ana Pérez" as string | null,
+}));
+vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("@/lib/nav-context", () => ({ loadNavContext: m.roles }));
+vi.mock("@/app/auth/actions", () => ({ signOut: vi.fn() }));
+vi.mock("@/components/submit-button", async () => {
+  const React = await import("react");
+  return {
+    SubmitButton: ({ children }: { children: import("react").ReactNode }) =>
+      React.createElement("button", null, children),
+  };
+});
+import Dashboard from "../src/app/(interno)/inicio/page";
+
+const M1 = "66666666-6666-4666-8666-666666666666";
+const M2 = "77777777-7777-4777-8777-777777777777";
+const T1 = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const T2 = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+const areaRow = (teamId: string, name: string, over = {}) => ({
+  teamId,
+  name,
+  state: "pending",
+  required: 3,
+  requiredDone: 0,
+  ...over,
+});
+const upcoming = [
+  { id: M1, title: "Reunión dominical", date: "2099-11-01", status: "draft" },
+  {
+    id: M2,
+    title: "Reunión siguiente",
+    date: "2099-11-08",
+    status: "published",
+  },
+];
+const admin = { admin: true, special: null, areas: [] };
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  m.upcoming = upcoming;
+  m.notifications = 0;
+  m.name = "Ana Pérez";
+  m.roles.mockResolvedValue(admin);
+  m.rpc.mockImplementation(async (name: string) => {
+    if (name === "area_overview")
+      return {
+        data: [
+          areaRow(T1, "Anfitriones"),
+          areaRow(T2, "Música", { state: "ready", requiredDone: 3 }),
+        ],
+        error: null,
+      };
+    if (name === "my_assignment_calendar") return { data: [], error: null };
+    if (name === "my_welcome") return { data: null, error: null };
+    if (name === "onboarding_counts") return { data: null, error: null };
+    return { data: true, error: null };
+  });
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    user: { id: "user", email: "qa@cronounidos.invalid" },
+    client: {
+      rpc: (name: string, args: unknown) => m.rpc(name, args),
+      from: (table: string) => {
+        if (table === "personal_notifications")
+          return {
+            select: () => ({
+              is: () =>
+                Promise.resolve({ error: null, count: m.notifications }),
+            }),
+          };
+        if (table === "meeting_live_state")
+          return {
+            select: () => ({
+              eq: () => ({
+                maybeSingle: () => Promise.resolve({ data: null, error: null }),
+              }),
+            }),
+          };
+        if (table === "profiles")
+          return {
+            select: () => ({
+              eq: () => ({
+                maybeSingle: () =>
+                  Promise.resolve({
+                    data: m.name === null ? null : { display_name: m.name },
+                    error: null,
+                  }),
+              }),
+            }),
+          };
+        const chain = {
+          select: () => chain,
+          eq: () => chain,
+          gte: () => chain,
+          in: () => chain,
+          order: () => chain,
+          limit: () => Promise.resolve({ data: m.upcoming, error: null }),
+        };
+        return chain;
+      },
+    },
+  });
+});
+const render = async () => renderToStaticMarkup(await Dashboard());
+const plain = (html: string) =>
+  html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+
+it("greets by first name and keeps the page title", async () => {
+  const html = await render();
+  expect(plain(html)).toContain("Hola, Ana");
+  expect(html).toContain("<h1>Inicio</h1>");
+});
+
+it("does not greet an account that has no name yet", async () => {
+  m.name = "Nueva cuenta";
+  expect(plain(await render())).not.toContain("Hola,");
+});
+
+it("the main card shows the draft pill, the date and how many areas are ready", async () => {
+  const html = await render();
+  expect(html).toContain("Borrador · sin publicar");
+  expect(html).toContain("Reunión dominical");
+  expect(plain(html)).toContain("Áreas listas 1 de 2");
+  expect(html).toContain('role="progressbar"');
+  expect(html).toContain('aria-valuenow="1"');
+  expect(html).toContain('aria-valuemax="2"');
+});
+
+it("«Completar áreas pendientes» opens the first pending area for that meeting", async () => {
+  const html = await render();
+  expect(html).toContain("Completar áreas pendientes");
+  expect(html).toContain(`href="/mi-area?area=${T1}&amp;meeting=${M1}"`);
+});
+
+it("offers no completion button when every area is ready", async () => {
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "area_overview"
+      ? {
+          data: [
+            areaRow(T1, "Anfitriones", { state: "ready", requiredDone: 3 }),
+          ],
+          error: null,
+        }
+      : name === "my_assignment_calendar" || name === "my_welcome"
+        ? { data: name === "my_welcome" ? null : [], error: null }
+        : { data: true, error: null },
+  );
+  expect(await render()).not.toContain("Completar áreas pendientes");
+});
+
+it("«Falta resolver» lists pending areas and unanswered feedback with an action each", async () => {
+  m.notifications = 1;
+  const html = await render();
+  expect(html).not.toContain("Para hacer");
+  const section = html.slice(html.indexOf("Falta resolver"));
+  expect(plain(section)).toContain("1 área pendiente");
+  expect(plain(section)).toContain("1 feedback sin responder");
+  expect(html).toContain('aria-label="Responder feedback"');
+  expect(html).toContain('href="/feedback"');
+  expect(html).toContain('href="#areas-title"');
+});
+
+it("lists the areas as chips with done over required, never «Sin tareas necesarias»", async () => {
+  const html = await render();
+  expect(html).toContain("Anfitriones · 0/3");
+  expect(html).toContain("Música · 3/3");
+  expect(html).not.toContain("Sin tareas necesarias");
+  expect(html).not.toContain("Preparación por área");
+  expect(html).toMatch(/<h2 id="areas-title">Áreas<\/h2>/);
+});
+
+it("«Siguientes» lists the meetings after the main one", async () => {
+  const html = await render();
+  const rest = html.slice(html.indexOf("Siguientes"));
+  expect(html).toContain("Siguientes");
+  expect(rest).toContain("Reunión siguiente");
+  expect(rest).not.toContain("Reunión dominical");
+  expect(html).not.toContain("Próximas reuniones");
+});
+
+it("says so when there is no meeting after the main one", async () => {
+  m.upcoming = [upcoming[0]];
+  const html = await render();
+  expect(html).toContain("Siguientes");
+  expect(plain(html)).toContain("No hay más reuniones próximas.");
+});
+
+it("a Responsable without admin rights gets a link to Mi área", async () => {
+  m.roles.mockResolvedValue({
+    admin: false,
+    special: null,
+    areas: [{ teamId: T1, name: "Anfitriones", level: "responsible" }],
+  });
+  const html = await render();
+  expect(html).toContain('href="/mi-area">Mi área</a>');
+  // Not an admin: no area overview, no completion button.
+  expect(html).not.toContain("Completar áreas pendientes");
+});
+
+it("an Integrante does not get that link", async () => {
+  m.roles.mockResolvedValue({
+    admin: false,
+    special: null,
+    areas: [{ teamId: T1, name: "Anfitriones", level: "collaborator" }],
+  });
+  expect(await render()).not.toContain('href="/mi-area">Mi área</a>');
+});

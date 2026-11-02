@@ -71,6 +71,36 @@ const moment = (iso: string) =>
     minute: "2-digit",
     hourCycle: "h23",
   }).format(new Date(iso));
+type Figure = { state: "ok" | "warn" | "bad" | "none"; text: string };
+// The figures never rely on color: each state carries its own sentence.
+function figures(result: z.infer<typeof backlog>): Figure[] {
+  const failures = result.errors.reduce((sum, e) => sum + e.count, 0);
+  const dropped = result.errors
+    .filter((e) => e.event === "realtime_fallback")
+    .reduce((sum, e) => sum + e.count, 0);
+  const shown = result.metrics.filter((r) => r.event === "live_update");
+  const p95 = shown.length ? Math.max(...shown.map((r) => r.p95)) : null;
+  return [
+    {
+      state: failures ? "warn" : "ok",
+      text: failures
+        ? `${failures} ${failures === 1 ? "falla" : "fallas"} en el período`
+        : "Sin fallas registradas en el período",
+    },
+    {
+      state: dropped ? "bad" : "ok",
+      text: dropped
+        ? `Tiempo real: se cayó ${dropped} ${dropped === 1 ? "vez" : "veces"}`
+        : "Tiempo real: estable",
+    },
+    p95 === null
+      ? { state: "none", text: "Pantalla nueva: sin mediciones" }
+      : {
+          state: p95 <= 1000 ? "ok" : "warn",
+          text: `Pantalla nueva: ${duration(p95)} (p95)${p95 <= 1000 ? ", dentro del objetivo de 1 s" : ", supera el objetivo de 1 s"}`,
+        },
+  ];
+}
 export default async function DiagnosticBacklog({
   searchParams,
 }: {
@@ -83,8 +113,7 @@ export default async function DiagnosticBacklog({
     p_permission: "administer",
     p_team: null,
   });
-  if (allowed.error)
-    throw new Error("No se pudieron verificar los permisos.");
+  if (allowed.error) throw new Error("No se pudieron verificar los permisos.");
   if (!allowed.data)
     return <AccessDenied reason="Hace falta el permiso de administración." />;
   const requested = Number((await searchParams).dias);
@@ -125,7 +154,18 @@ export default async function DiagnosticBacklog({
         </p>
       ) : (
         <>
-          <section className="panel report-table">
+          <section className="diag-figures" aria-label="Cifras del período">
+            <h2 className="visually-hidden">Cifras del período</h2>
+            <ul>
+              {figures(result).map((f) => (
+                <li key={f.text} data-state={f.state}>
+                  {f.text}
+                </li>
+              ))}
+            </ul>
+          </section>
+          <details className="panel report-table">
+            <summary>Fallas agrupadas ({result.errors.length})</summary>
             <table>
               <caption>Fallas agrupadas</caption>
               <thead>
@@ -164,8 +204,9 @@ export default async function DiagnosticBacklog({
             {!result.errors.length && (
               <p className="muted">Sin fallas registradas en el período.</p>
             )}
-          </section>
-          <section className="panel report-table" style={{ marginTop: 20 }}>
+          </details>
+          <details className="panel report-table">
+            <summary>Métricas del vivo ({result.metrics.length})</summary>
             <table>
               <caption>Métricas del vivo</caption>
               <thead>
@@ -199,7 +240,7 @@ export default async function DiagnosticBacklog({
               el bloque nuevo». La legibilidad a 3 m y las tareas que
               necesitaron ayuda se anotan a mano.
             </p>
-          </section>
+          </details>
         </>
       )}
     </>

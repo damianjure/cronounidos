@@ -181,13 +181,21 @@ test("login/registro con etiquetas y aviso sin backend", async ({ page }) => {
     page.getByText("Después de crearla, un líder aprueba tu cuenta."),
   ).toBeVisible();
 });
-test("los campos obligatorios de acceso llevan asterisco y leyenda", async ({
+test("los campos obligatorios de registro y recuperación llevan asterisco y leyenda", async ({
   page,
 }) => {
-  for (const path of ["/ingresar", "/registro", "/recuperar"]) {
+  for (const path of ["/registro", "/recuperar"]) {
     await page.goto(path);
     expect(await expectRequiredMarked(page)).toBeGreaterThan(0);
   }
+});
+test("el ingreso saluda al equipo y no usa asteriscos", async ({ page }) => {
+  await page.goto("/ingresar");
+  await expect(
+    page.getByRole("heading", { name: "Entrá a tu equipo", exact: true }),
+  ).toBeVisible();
+  await expect(page.locator(".required-mark, .required-legend")).toHaveCount(0);
+  await expect(page.getByLabel("Correo electrónico")).toBeVisible();
 });
 test("auditoría automatizada de accesibilidad y foco por teclado", async ({
   page,
