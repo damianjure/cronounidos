@@ -4,6 +4,10 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Pendientes post-rediseño (corte 02/11/2026)
+
+- A1 Espaciado y jerarquía en celular (rama `chore/a1-mobile-density`, solo CSS): ayuda bajo el título a `--text-sm`, márgenes de página y paneles de 16 px en ≤ 700 px, el panel de actividades del editor sin marco propio, barra de acciones del editor más baja y sin partir «Simular publicación», «Más» como una tarjeta por grupo con separadores y `.panel > h2` con menos aire. RED observado (6 fallas en `tests/css-mobile-density.test.ts`), luego verde; build, 1412 unitarios y 453 de permisos pasan. Visto en el Galaxy S23: Más y editor (390 px, modo oscuro). **No visto:** modo claro, escritorio.
+
 ### Rediseño · fases 2–5 — rama `feat/redesign-phase-2`
 
 - Arranque: [ULTIMO-ULTIMO-ULTIMO.md](ULTIMO-ULTIMO-ULTIMO.md) actualizado (fase 1 fusionada, CI en verde). Orden: 2.1–2.5, luego 4.1/4.2 ⚠ (borrador), 3.x, 4.3/4.4 y fase 5. Un PR por ítem, test en rojo primero.
