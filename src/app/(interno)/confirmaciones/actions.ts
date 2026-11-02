@@ -16,7 +16,8 @@ export async function respondAssignments(form: FormData) {
   if (!parsed.success)
     redirect(parsed.error.issues.some((i) => i.path[0] === "reason") ? "/confirmaciones?error=motivo" : "/confirmaciones?error=datos");
   const value = parsed.data;
-  const url = `/confirmaciones?meeting=${value.meetingId}`;
+  // Keep the "Todos" view the person was working in; any other value is dropped.
+  const url = `/confirmaciones?meeting=${value.meetingId}${form.get("ver") === "todos" ? "&ver=todos" : ""}`;
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
   const { error } = await access.client.rpc("respond_assignments", {

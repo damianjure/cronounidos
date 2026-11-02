@@ -469,6 +469,14 @@ export function MeetingEditor({
   }
   const secondaryActions = (
     <div className="secondary-content">
+      {!demo && (
+        <Link
+          className="button button-ghost"
+          href={`/cronograma/${snapshot.meetingId}/ver`}
+        >
+          Ver sin editar
+        </Link>
+      )}
       <a
         className="button button-ghost"
         href="#duplicar-reunion"
@@ -520,7 +528,10 @@ export function MeetingEditor({
   );
   const metadataPanel = (
     <details className="panel editor-metadata">
-      <summary>Datos de la reunión</summary>
+      <summary>
+        <strong>{headingSummary.schedule}</strong>
+        <span className="muted">Tocá para cambiar</span>
+      </summary>
       <fieldset disabled={busy} className="field-grid">
         <label className="field">
           Título
@@ -620,9 +631,11 @@ export function MeetingEditor({
                 {headingSummary.status}
               </span>
             </div>
-            <p className="editor-publication-note">
-              {headingSummary.publication}
-            </p>
+            {headingSummary.publication && (
+              <p className="editor-publication-note">
+                {headingSummary.publication}
+              </p>
+            )}
           </div>
           {/* Fixed above the bottom navigation; first in DOM so focus order
               follows the visual priority of the primary actions. */}
@@ -647,7 +660,7 @@ export function MeetingEditor({
               disabled={busy || !snapshot.blocks.length}
               onClick={() => void requestPublish()}
             >
-              {demo ? "Simular publicación" : "Publicar cambios"}
+              {demo ? "Simular publicación" : "Publicar"}
             </Button>
           </section>
         </>
@@ -660,10 +673,19 @@ export function MeetingEditor({
                 <span className="editor-draft-badge">
                   {headingSummary.draftBadge}
                 </span>
-                <span className="muted">{headingSummary.publication}</span>
+                {headingSummary.publication && (
+                  <span className="muted">{headingSummary.publication}</span>
+                )}
               </div>
             </div>
             <div className="editor-toolbar">
+              <span
+                className="editor-save-state"
+                aria-live="polite"
+                data-dirty={dirty || undefined}
+              >
+                {headingSummary.status}
+              </span>
               <Button
                 disabled={busy}
                 variant="outline"
@@ -675,47 +697,13 @@ export function MeetingEditor({
                 disabled={busy || !snapshot.blocks.length}
                 onClick={() => void requestPublish()}
               >
-                {demo ? "Simular publicación" : "Publicar cambios"}
+                {demo ? "Simular publicación" : "Publicar"}
               </Button>
               <details className="editor-secondary">
                 <summary>Más acciones</summary>
                 {secondaryActions}
               </details>
             </div>
-          </div>
-          <div className="editor-summary" aria-label="Resumen del cronograma">
-            <span>
-              <small>Fecha</small>
-              <strong>
-                {snapshot.metadata.date.split("-").reverse().join("/")}
-              </strong>
-            </span>
-            <span>
-              <small>Inicio</small>
-              <strong>{snapshot.metadata.startLocalTime}</strong>
-            </span>
-            <span>
-              <small>Duración</small>
-              <strong>
-                {new Intl.NumberFormat("es-AR", {
-                  maximumFractionDigits: 2,
-                }).format(totalMinutes)}{" "}
-                min
-              </strong>
-            </span>
-            <span>
-              <small>Fin planificado</small>
-              <strong>
-                {endLabel}
-                {endDate && endDate !== snapshot.metadata.date
-                  ? ` (${endDate})`
-                  : ""}
-              </strong>
-            </span>
-            <span>
-              <small>Estado de edición</small>
-              <strong>{headingSummary.status}</strong>
-            </span>
           </div>
         </>
       )}
