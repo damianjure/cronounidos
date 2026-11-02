@@ -1,5 +1,3 @@
-import Link from "next/link";
-import { Eye, Radio, Users } from "lucide-react";
 import { notFound } from "next/navigation";
 import { AccessDenied } from "@/components/access-denied";
 import {
@@ -7,6 +5,7 @@ import {
   loadSnapshot,
   loadCatalog,
 } from "@/lib/editor/server";
+import { EditorTabs } from "@/components/editor/editor-tabs";
 import { MeetingEditor } from "@/components/editor/meeting-editor";
 import { requireAccess } from "@/lib/auth";
 export default async function Editor({
@@ -54,20 +53,7 @@ export default async function Editor({
     ).data === true;
   return (
     <>
-      <nav className="editor-shortcuts" aria-label="Accesos del cronograma">
-        <Link href={`/cronograma/${id}/ver`}>
-          <Eye size={18} aria-hidden="true" />
-          Ver sin editar
-        </Link>
-        <Link href={`/cronograma/${id}/puestos`}>
-          <Users size={18} aria-hidden="true" />
-          Puestos
-        </Link>
-        <Link href={`/en-vivo/${id}`}>
-          <Radio size={18} aria-hidden="true" />
-          En vivo
-        </Link>
-      </nav>
+      <EditorTabs id={id} />
       <MeetingEditor
         initial={snapshot}
         catalog={catalog}
