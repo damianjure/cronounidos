@@ -131,16 +131,22 @@ export default async function Songs({
     1,
     Math.min(100000, Number.parseInt(query.page ?? "1", 10) || 1),
   );
-  const [{ data: songs, error }, { data: canEdit, error: editError }] =
-    await Promise.all([
-      a.client.rpc("search_song_library", {
-        p_org: a.orgId,
-        p_query: q,
-        p_page: page,
-        p_tag: tag,
-      }),
-      a.client.rpc("can_edit_meetings", { p_org: a.orgId }),
-    ]);
+  const search = (withTag: boolean) =>
+    a.client.rpc("search_song_library", {
+      p_org: a.orgId,
+      p_query: q,
+      p_page: page,
+      // Sent only when a tag is chosen, so a database without the tag-filter
+      // migration keeps answering the plain search.
+      ...(withTag && tag ? { p_tag: tag } : {}),
+    });
+  const [first, { data: canEdit, error: editError }] = await Promise.all([
+    search(true),
+    a.client.rpc("can_edit_meetings", { p_org: a.orgId }),
+  ]);
+  // Filter not available yet (migration pending): show the full list and say so.
+  const tagUnavailable = Boolean(tag) && Boolean(first.error);
+  const { data: songs, error } = tagUnavailable ? await search(false) : first;
   if (error || editError)
     throw new Error("No se pudo cargar la biblioteca de canciones.");
   const rows = (songs ?? []) as {
@@ -238,6 +244,12 @@ export default async function Songs({
           </Link>
         ))}
       </nav>
+      {tagUnavailable && (
+        <p className="notice" role="status">
+          El filtro por etiqueta todavía no está disponible. Te mostramos todas
+          las canciones.
+        </p>
+      )}
       {addPanel}
       <p className="muted">
         Página {page}, hasta 50 canciones por página. El acceso a Spotify o

@@ -164,6 +164,22 @@ it("ignores an unknown tag instead of sending it", async () => {
     p_org: "org",
     p_query: "",
     p_page: 1,
-    p_tag: null,
   });
+  // No p_tag key at all: a database without the tag-filter migration still answers.
+  const call = m.rpc.mock.calls.find((c) => c[0] === "search_song_library")!;
+  expect(call[1]).not.toHaveProperty("p_tag");
+});
+
+it("a tag filter on a database without the migration falls back to the full list with a notice", async () => {
+  mount({ songs: [song(1, "Cuán grande es Él")] });
+  const base = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation(
+    async (name: string, args: Record<string, unknown>) =>
+      name === "search_song_library" && "p_tag" in args
+        ? { data: null, error: { message: "Could not find the function" } }
+        : base(name, args),
+  );
+  const html = await render({ etiqueta: "choir" });
+  expect(html).toContain("Cuán grande es Él");
+  expect(html).toContain("El filtro por etiqueta todavía no está disponible");
 });
