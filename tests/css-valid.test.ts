@@ -16,3 +16,15 @@ it("no rule in globals.css is left without declarations", () => {
   });
   expect(empty).toEqual([]);
 });
+it("no rule is nested inside another rule (a lost closing brace)", () => {
+  // A merge that drops a "}" does not fail to parse: the browser nests the next
+  // rules inside the open one and they silently stop applying.
+  const nested: string[] = [];
+  postcss.parse(css).walkRules((rule) => {
+    if (rule.parent?.type === "rule")
+      nested.push(
+        `${rule.selector} in ${(rule.parent as postcss.Rule).selector}`,
+      );
+  });
+  expect(nested).toEqual([]);
+});
