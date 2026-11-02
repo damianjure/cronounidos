@@ -1,4 +1,5 @@
 "use client";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Clock, Ellipsis, UserRound } from "lucide-react";
@@ -6,13 +7,17 @@ import { Button } from "./ui/button";
 import { MobileLayoutContext } from "./use-mobile-layout";
 import { LinkProgress } from "./link-progress";
 import { NoticeBell } from "./notice-bell";
-import { LiveMessageBanner } from "./live-message-banner";
 import { useDisplayMode } from "./display-mode";
 import { RouteArrival } from "./route-arrival";
 import { isSectionActive } from "@/lib/schedule-list";
 import { navCrumbs, navigationFor, type NavKey } from "@/lib/nav";
 import { useNavContext } from "./use-nav-context";
 import { navIcons as icons } from "./nav-icons";
+// Starts empty and needs Supabase Realtime, so it loads after hydration.
+const LiveMessageBanner = dynamic(
+  () => import("./live-message-banner").then((m) => m.LiveMessageBanner),
+  { ssr: false },
+);
 const sidebarGroups: { title: string; keys: NavKey[] }[] = [
   {
     title: "Reuniones",
