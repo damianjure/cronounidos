@@ -3012,3 +3012,53 @@ h3 {
 .editor-toolbar {
   align-items: center;
 }
+
+/* Confirmaciones: pestañas por reunión y una tarjeta por persona. */
+.meeting-tabs {
+  display: flex;
+  gap: var(--space-3);
+  overflow-x: auto;
+  margin-block: var(--space-4);
+}
+.meeting-tabs a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+.meeting-tabs a[aria-current="page"] {
+  background: var(--wash);
+  border-color: var(--accent);
+}
+.confirmation-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block: var(--space-4);
+}
+.person-card {
+  margin-bottom: var(--space-5);
+}
+.person-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.person-head h3,
+.person-head p {
+  margin: 0;
+}
+.person-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-block: var(--space-3);
+}
