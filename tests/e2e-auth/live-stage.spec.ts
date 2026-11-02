@@ -120,8 +120,11 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
       hasText: "Apertura escenario",
     }),
   ).toBeVisible();
-  // Planned 18:00 in 2029: the real start is years early, shown in hours.
-  await expect(focus).toContainText(/Desvío de inicio: −\d+ h( \d+ min)?/);
+  // Planned 18:00 in 2029: the real start is years early, so it reads as another day.
+  await expect(focus.getByLabel("Desvío de inicio")).toHaveText(
+    "Programada para otro día",
+  );
+  await expect(focus.locator(".live-status")).toHaveText("En hora");
   await expect(focus).toContainText("plan 10 min");
   await expect(page.locator("body")).not.toContainText(/a\. ?m\.|p\. ?m\./);
   const trigger = page.getByRole("button", {
