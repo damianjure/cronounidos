@@ -7,7 +7,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 ### Rediseño · fases 2–5 — rama `feat/redesign-phase-2`
 
 - Arranque: [ULTIMO-ULTIMO-ULTIMO.md](ULTIMO-ULTIMO-ULTIMO.md) actualizado (fase 1 fusionada, CI en verde). Orden: 2.1–2.5, luego 4.1/4.2 ⚠ (borrador), 3.x, 4.3/4.4 y fase 5. Un PR por ítem, test en rojo primero.
-- Sin PRs de fase 2 abiertos todavía.
+- 3.1a Editor, encabezado (rama `feat/redesign-3-1a`): pestañas «Actividades · Puestos · En vivo» (en la página; «Ver sin editar» pasa al «Más acciones»), botón «Publicar» con el estado «Guardado ✓» / «Cambios sin guardar» al lado, datos de la reunión en una sola tarjeta («18/10/2026 · 10:00–11:05 · 65 min · Tocá para cambiar») y «1 persona» / «2 personas». «Guardar borrador» se mantiene (el editor no autoguarda; decisión del dueño). Sin tocar la lógica de guardado ni de versiones. Visto en el editor demo a 1280 y 375 px; las pestañas solo existen en la ruta autenticada (E2E en CI).
 
 ## En main / producción
 
