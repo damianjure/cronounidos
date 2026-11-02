@@ -11,45 +11,69 @@ import { calendarAssignment } from "@/lib/calendar/ics";
 import { onboardingSteps } from "@/lib/onboarding";
 import { homeNextCard } from "@/lib/home-next";
 import { z } from "zod";
-import { LEVEL_LABEL, SPECIAL_LABEL, showWelcome, welcome } from "@/lib/welcome";
+import {
+  LEVEL_LABEL,
+  SPECIAL_LABEL,
+  showWelcome,
+  welcome,
+} from "@/lib/welcome";
 import { acknowledgeWelcome } from "./actions";
 import { loadNavContext } from "@/lib/nav-context";
-import { areaOverviewSchema, areaProgress, stateLabel } from "@/lib/area-prep";
+import { areaOverviewSchema } from "@/lib/area-prep";
+import {
+  areaChip,
+  areasReady,
+  firstName,
+  meetingPill,
+  nextPendingArea,
+} from "@/lib/home-admin";
 export default async function Dashboard() {
   const access = await requireAccess();
   if (access.state !== "approved") return null;
-  const [notifications, edit, admin, upcoming, mine, intro] = await Promise.all([
-    access.client
-      .from("personal_notifications")
-      .select("id", { count: "exact", head: true })
-      .is("read_at", null),
-    access.client.rpc("can_edit_meetings", { p_org: access.orgId }),
-    access.client.rpc("has_permission", {
-      p_org: access.orgId,
-      p_permission: "administer",
-      p_team: null,
-    }),
-    access.client
-      .from("meeting_list")
-      .select("id,title,date,status")
-      .eq("org_id", access.orgId)
-      .gte("date", listFilters({}).today)
-      .in("status", ["draft", "published"])
-      .order("date")
-      .order("id")
-      .limit(3),
-    // Only the caller's own published assignments, never the meetings an
-    // administrator can confirm for others.
-    access.client.rpc("my_assignment_calendar"),
-    access.client.rpc("my_welcome"),
-  ]);
+  const [notifications, edit, admin, upcoming, mine, intro, profile] =
+    await Promise.all([
+      access.client
+        .from("personal_notifications")
+        .select("id", { count: "exact", head: true })
+        .is("read_at", null),
+      access.client.rpc("can_edit_meetings", { p_org: access.orgId }),
+      access.client.rpc("has_permission", {
+        p_org: access.orgId,
+        p_permission: "administer",
+        p_team: null,
+      }),
+      access.client
+        .from("meeting_list")
+        .select("id,title,date,status")
+        .eq("org_id", access.orgId)
+        .gte("date", listFilters({}).today)
+        .in("status", ["draft", "published"])
+        .order("date")
+        .order("id")
+        .limit(3),
+      // Only the caller's own published assignments, never the meetings an
+      // administrator can confirm for others.
+      access.client.rpc("my_assignment_calendar"),
+      access.client.rpc("my_welcome"),
+      // Decoration only: a failed read just drops the greeting.
+      access.client
+        .from("profiles")
+        .select("display_name")
+        .eq("user_id", access.user.id)
+        .maybeSingle(),
+    ]);
+  const greeting = firstName(profile.data?.display_name);
   // A failed or malformed summary just hides the card.
   const introParsed = welcome.safeParse(intro.data);
   const firstEntry = introParsed.success ? introParsed.data : null;
   const own = z.array(calendarAssignment).safeParse(mine.data);
   // Producción / Admin: how each area is preparing the next meeting, apart from
   // staffing coverage. Degrades on its own like every other card.
-  const roles = await loadNavContext(access.client, access.orgId, access.user.id);
+  const roles = await loadNavContext(
+    access.client,
+    access.orgId,
+    access.user.id,
+  );
   const seesAreas = !!roles && (roles.admin || roles.special === "production");
   const nextMeeting = upcoming.data?.[0];
   // A failed read just keeps the planned label.
@@ -121,11 +145,13 @@ export default async function Dashboard() {
         .filter((meeting) => meeting.date >= today)
         .slice(0, 3)
     : [];
-  const pendingAreas =
-    seesAreas && overview?.success
-      ? overview.data.filter((a) => a.state === "pending").length
-      : 0;
-  // What needs the person now; each line links to where it gets done.
+  const areas = seesAreas && overview?.success ? overview.data : [];
+  const pendingAreas = areas.filter((a) => a.state === "pending").length;
+  const { ready: readyAreas, total: totalAreas } = areasReady(areas);
+  const firstPending = nextPendingArea(areas);
+  const responsibleArea = !!roles?.areas.some((a) => a.level === "responsible");
+  // What needs the person now; each line has one action that goes where it
+  // gets done.
   const todo = [
     assignments.length > 0 && {
       tag: "Asignación",
@@ -134,6 +160,8 @@ export default async function Dashboard() {
           ? "asignación por responder"
           : "asignaciones por responder"
       }`,
+      action: "Ver",
+      description: "Ver asignaciones por responder",
       href: "#assignments-title",
     },
     pendingAreas > 0 && {
@@ -141,24 +169,41 @@ export default async function Dashboard() {
       label: `${pendingAreas} ${
         pendingAreas === 1 ? "área pendiente" : "áreas pendientes"
       }`,
+      action: "Ver",
+      description: "Ver áreas pendientes",
       href: "#areas-title",
     },
     count > 0 && {
       tag: "Feedback",
-      label: `Responder feedback · ${count} pendiente${count === 1 ? "" : "s"}`,
+      label: `${count} feedback sin responder`,
+      action: "Responder",
+      description: "Responder feedback",
       href: "/feedback",
     },
-  ].filter(Boolean) as { tag: string; label: string; href: string }[];
+  ].filter(Boolean) as {
+    tag: string;
+    label: string;
+    action: string;
+    description: string;
+    href: string;
+  }[];
+  const following = nextMeeting ? (upcoming.data ?? []).slice(1) : [];
   return (
     <>
       <div className="page-heading">
         <div>
+          {greeting && <p className="muted">Hola, {greeting}</p>}
           <h1>Inicio</h1>
         </div>
       </div>
       {nextMeeting && nextCard && (
         <section className="home-next" aria-labelledby="next-meeting-title">
           <p className="home-next-kicker">{nextCard.kicker}</p>
+          <p>
+            <span className="pill">
+              {meetingPill({ status: nextMeeting.status, live: nextCard.live })}
+            </span>
+          </p>
           <h2 id="next-meeting-title">
             <Link
               href={
@@ -175,24 +220,48 @@ export default async function Dashboard() {
           <p>
             <time dateTime={nextMeeting.date}>
               {dateLabel(nextMeeting.date)}
-            </time>{" "}
-            · {nextCard.state}
-            {seesAreas && overview?.success && overview.data.length > 0
-              ? ` · ${overview.data.filter((a) => a.state === "ready").length} de ${
-                  overview.data.filter((a) => a.state !== "not_involved").length
-                } áreas listas`
-              : ""}
+            </time>
           </p>
+          {totalAreas > 0 && (
+            <>
+              <p className="home-next-areas">
+                Áreas listas {readyAreas} de {totalAreas}
+              </p>
+              <div
+                className="home-progress"
+                role="progressbar"
+                aria-label="Áreas listas"
+                aria-valuemin={0}
+                aria-valuemax={totalAreas}
+                aria-valuenow={readyAreas}
+              >
+                <span
+                  style={{ width: `${(readyAreas / totalAreas) * 100}%` }}
+                />
+              </div>
+              {firstPending && (
+                <Link
+                  className="button button-outline"
+                  href={`/mi-area?area=${firstPending.teamId}&meeting=${nextMeeting.id}`}
+                >
+                  Completar áreas pendientes
+                </Link>
+              )}
+            </>
+          )}
         </section>
       )}
       {todo.length > 0 && (
         <section className="panel" aria-labelledby="todo-title">
-          <h2 id="todo-title">Para hacer</h2>
+          <h2 id="todo-title">Falta resolver</h2>
           <ul className="home-todo">
             {todo.map((entry) => (
               <li key={entry.href}>
-                <span className="pill">{entry.tag}</span>{" "}
-                <Link href={entry.href}>{entry.label}</Link>
+                <span className="pill">{entry.tag}</span>
+                <span>{entry.label}</span>
+                <Link href={entry.href} aria-label={entry.description}>
+                  {entry.action}
+                </Link>
               </li>
             ))}
           </ul>
@@ -218,27 +287,12 @@ export default async function Dashboard() {
       )}
       {seesAreas && nextMeeting && (
         <section className="panel" aria-labelledby="areas-title">
-          <h2 id="areas-title">Preparación por área</h2>
+          <h2 id="areas-title">Áreas</h2>
           {overview?.success ? (
-            <ul className="member-list">
+            <ul className="home-chips">
               {overview.data.map((area) => (
-                <li key={area.teamId}>
-                  <strong>{area.name}</strong>{" "}
-                  <span className="pill">{stateLabel(area.state)}</span>
-                  <p className="muted">
-                    {
-                      areaProgress([
-                        ...Array.from({ length: area.requiredDone }, () => ({
-                          required: true,
-                          done: true,
-                        })),
-                        ...Array.from(
-                          { length: area.required - area.requiredDone },
-                          () => ({ required: true, done: false }),
-                        ),
-                      ]).label
-                    }
-                  </p>
+                <li key={area.teamId} className="pill">
+                  {areaChip(area)}
                 </li>
               ))}
             </ul>
@@ -288,20 +342,18 @@ export default async function Dashboard() {
             ))}
           </ul>
         ) : (
-          <p className="muted">
-            No tenés nada para responder.
-          </p>
+          <p className="muted">No tenés nada para responder.</p>
         )}
       </section>
       <section className="panel" aria-labelledby="upcoming-title">
-        <h2 id="upcoming-title">Próximas reuniones</h2>
+        <h2 id="upcoming-title">Siguientes</h2>
         {upcomingFailed ? (
           <p className="muted" role="status">
             No pudimos cargar las próximas reuniones. Probá de nuevo en un rato.
           </p>
-        ) : upcoming.data?.length ? (
+        ) : following.length ? (
           <ul className="member-list">
-            {upcoming.data.map((meeting) => (
+            {following.map((meeting) => (
               <li key={meeting.id}>
                 <Link
                   className="touch-link"
@@ -318,7 +370,9 @@ export default async function Dashboard() {
           </ul>
         ) : (
           <p className="muted">
-            No tenés reuniones próximas.
+            {nextMeeting
+              ? "No hay más reuniones próximas."
+              : "No tenés reuniones próximas."}
           </p>
         )}
       </section>
@@ -391,6 +445,7 @@ export default async function Dashboard() {
         )}
         <div className="auth-links">
           {canEdit && <Link href="/cronograma">Ver cronograma</Link>}
+          {responsibleArea && <Link href="/mi-area">Mi área</Link>}
           <Link href="/personas">Personas y equipos</Link>
           <Link href="/confirmaciones">Confirmaciones</Link>
           <Link href="/feedback">Mi feedback</Link>

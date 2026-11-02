@@ -229,3 +229,44 @@ describe("foreign org isolation", () => {
     expect(foreignMusic).toBeTruthy();
   });
 });
+
+describe("filtering the library by tag", () => {
+  const titles = async (tag: string | null) =>
+    (
+      await as(
+        db,
+        U.admin,
+        `select title from public.search_song_library('${org}','Etiqueta',1,${tag === null ? "null" : `'${tag}'`}) order by title`,
+      )
+    ).rows.map((r) => r.title as string);
+  it("returns only the chosen tag across the whole library, and everything without one", async () => {
+    await add(U.admin, "Etiqueta coro", "choir");
+    await add(U.admin, "Etiqueta música", "music");
+    await add(U.admin, "Etiqueta ambas", "both");
+    expect(await titles(null)).toEqual([
+      "Etiqueta ambas",
+      "Etiqueta coro",
+      "Etiqueta música",
+    ]);
+    expect(await titles("choir")).toEqual(["Etiqueta coro"]);
+    expect(await titles("music")).toEqual(["Etiqueta música"]);
+    expect(await titles("both")).toEqual(["Etiqueta ambas"]);
+    expect(await titles("nope")).toEqual([]);
+  });
+  it("keeps the old three-argument call working and still refuses callers without read access", async () => {
+    const rows = (
+      await as(
+        db,
+        U.admin,
+        `select title from public.search_song_library('${org}','Etiqueta',1)`,
+      )
+    ).rows;
+    expect(rows).toHaveLength(3);
+    const denied = await as(
+      db,
+      U.plain,
+      `select title from public.search_song_library('${org}','Etiqueta',1,'choir')`,
+    );
+    expect(denied.rows).toEqual([]);
+  });
+});
