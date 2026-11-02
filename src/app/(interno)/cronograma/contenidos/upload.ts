@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { editorContext } from "@/lib/editor/server";
 import { adminClient } from "@/lib/supabase/admin";
-import { hasResourceSignature, isResourceMimeType, resourceMimeTypes } from "@/lib/editor/upload-validation";
+import { hasResourceSignature, isResourceMimeType, resourceMimeTypes, resourcePath } from "@/lib/editor/upload-validation";
 
 const bucketName = "crono-resources";
 type Context = Awaited<ReturnType<typeof editorContext>>;
@@ -109,7 +109,7 @@ export async function uploadResource(form: FormData) {
 
 export async function replaceResourceFile(form: FormData) {
   const id = z.uuid().safeParse(form.get("id"));
-  const oldPath = z.string().min(1).safeParse(form.get("oldPath"));
+  const oldPath = resourcePath.safeParse(form.get("oldPath"));
   const title = z.string().trim().min(1).max(200).safeParse(form.get("title"));
   if (!id.success || !oldPath.success || !title.success)
     redirect("/cronograma/contenidos?error=datos");
@@ -139,7 +139,7 @@ export async function replaceResourceFile(form: FormData) {
 
 export async function deleteResourceFile(form: FormData) {
   const id = z.uuid().safeParse(form.get("id"));
-  const oldPath = z.string().min(1).safeParse(form.get("oldPath"));
+  const oldPath = resourcePath.safeParse(form.get("oldPath"));
   if (!id.success || !oldPath.success || form.get("confirm") !== "yes")
     redirect("/cronograma/contenidos?error=datos");
   const a = await editorContext();

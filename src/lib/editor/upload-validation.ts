@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 export const resourceMimeTypes = {
   "image/png": { extension: "png", resourceType: "image" },
   "image/jpeg": { extension: "jpg", resourceType: "image" },
@@ -25,3 +27,8 @@ export function hasResourceSignature(type: ResourceMimeType, bytes: Uint8Array):
       return starts([37, 80, 68, 70, 45]);
   }
 }
+
+export const resourcePath = z
+  .string()
+  .max(200)
+  .regex(/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(png|jpg|webp|pdf)$/);

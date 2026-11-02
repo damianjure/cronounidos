@@ -58,3 +58,12 @@ it("records an explicitly supplied availability reason before adding", async () 
   });
   expect(mocks.rpc).toHaveBeenNthCalledWith(2, "add_block_participant", expect.objectContaining({ p_person: participantId }));
 });
+
+it.each(["", "../../x", "not-a-uuid", "//evil.example"])(
+  "never builds a redirect path from an invalid meeting id (%j)", async (bad) => {
+    const f = form();
+    f.set("meetingId", bad);
+    await expect(confirmParticipant(f)).rejects.toThrow("/cronograma?error=datos");
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  },
+);

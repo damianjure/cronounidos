@@ -1,6 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import {
   addParticipantInput,
@@ -11,7 +12,11 @@ import {
 } from "@/lib/program/participants";
 
 const back = (id: string, flag: "ok" | "error", code = "1"): never =>
-  redirect(`/cronograma/${id}/participantes?${flag}=${code}`);
+  redirect(
+    z.uuid().safeParse(id).success
+      ? `/cronograma/${id}/participantes?${flag}=${code}`
+      : "/cronograma?error=datos",
+  );
 const meetingOf = (form: FormData) => String(form.get("meetingId") ?? "");
 
 async function run(
