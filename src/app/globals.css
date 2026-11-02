@@ -2943,6 +2943,8 @@ h3 {
 @keyframes skeleton-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; background: var(--skeleton); } }
 
+/* Mi área: selector de área y de reunión en una línea. */
+.area-picker {
 /* Menú «⋯» (de #70): acciones secundarias sin JavaScript. */
 /* Cronograma: una sola barra de filtros, filas con acciones a la vista y «⋯». */
 .schedule-bar {
@@ -2951,6 +2953,10 @@ h3 {
   align-items: end;
   gap: var(--space-4);
   margin-block: var(--space-5);
+}
+.area-picker .field {
+  flex: 1 1 220px;
+  min-width: 0;
 }
 .schedule-bar .schedule-filters {
   flex: 1 1 320px;
