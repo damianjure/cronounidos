@@ -6,7 +6,8 @@ export type AreaLevel = (typeof areaLevels)[number];
 export type SpecialRole = (typeof specialRoles)[number];
 
 // Collaborator and viewer read as one role on screen; the stored values do not
-// change. Controls that choose the level use levelChoiceLabel to keep them apart.
+// change. «Solo ve» is retired from the choices (selectableLevels) but kept in
+// the database, so nobody who already has it loses the role.
 const levelNames: Record<AreaLevel, string> = {
   responsible: "Responsable",
   collaborator: "Integrante",
@@ -14,8 +15,8 @@ const levelNames: Record<AreaLevel, string> = {
 };
 const choiceNames: Record<AreaLevel, string> = {
   responsible: "Responsable",
-  collaborator: "Integrante · colabora",
-  viewer: "Integrante · solo ve",
+  collaborator: "Integrante",
+  viewer: "Integrante · solo ve (anterior)",
 };
 const specialNames: Record<SpecialRole, string> = {
   production: "Producción",
@@ -24,6 +25,11 @@ const specialNames: Record<SpecialRole, string> = {
 };
 export const levelLabel = (level: AreaLevel) => levelNames[level];
 export const levelChoiceLabel = (level: AreaLevel) => choiceNames[level];
+/** Levels a control may offer; the retired viewer shows up only for who has it. */
+export const selectableLevels = (current: AreaLevel | ""): AreaLevel[] =>
+  current === "viewer"
+    ? ["responsible", "collaborator", "viewer"]
+    : ["responsible", "collaborator"];
 export const specialRoleLabel = (role: SpecialRole | null) =>
   role ? specialNames[role] : "Ninguno";
 
