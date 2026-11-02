@@ -7,7 +7,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 ### Rediseño · fases 2–5 — rama `feat/redesign-phase-2`
 
 - Arranque: [ULTIMO-ULTIMO-ULTIMO.md](ULTIMO-ULTIMO-ULTIMO.md) actualizado (fase 1 fusionada, CI en verde). Orden: 2.1–2.5, luego 4.1/4.2 ⚠ (borrador), 3.x, 4.3/4.4 y fase 5. Un PR por ítem, test en rojo primero.
-- Sin PRs de fase 2 abiertos todavía.
+- **PR 2.1 · Agenda pública:** la portada muestra la tarjeta «Próxima reunión» (día, hora, «Duración 2 h», «Ver horario completo») y la lista «Después»; el detalle por bloque queda en `/reuniones/[id]`. Quien tiene sesión (aprobada o pendiente) no ve «Ingresar»; sin reuniones, «Sin reuniones por ahora». Una reunión ya terminada deja de ser «próxima». RED observado (7 fallas) y verde; `npm run lint`, `typecheck`, 1263 pruebas y `build` pasan. **No verificado visualmente** (sin backend local levantado) ni en 375 px.
 
 ## En main / producción
 
