@@ -19,8 +19,9 @@ Rama: feat/wireframes-alta. Entrega: commits por unidad, sin push ni PR. Runner:
 - TS3,S4 · inline · HECHO
 - TS5,S6,S7 · inline · HECHO
 - TS8 · inline · HECHO
-- T6 S9 · inline · pendiente
+- T6 S9 · inline · hecho salvo vista escenario en curso y escritorio táctil
 
 ## Log
 - L1 (02/11/2026) Usuario: «Ok, implementa todos los wireframes y se audita al final. Antes de que, cuando necesites que conecte el teléfono, avísame.»
 - L2 Wireframes: /tmp/phone-shots-review/wireframes-alta/ y https://claude.ai/artifact/N4DPrc5acUZYx5xH9YGVSQ
+- L3 (02/11/2026) Auditoría: 196 capturas en emulación y 30 mediciones en Samsung real; sin desbordes. Falta ver el reloj de escenario con reunión en curso en el teléfono.
