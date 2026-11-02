@@ -92,6 +92,17 @@ export const repertoireView = z.discriminatedUnion("scope", [
 export type RepertoireView = z.infer<typeof repertoireView>;
 export type MusicView = z.infer<typeof musicScope>;
 
+// «3 canciones» for the index; null when the repertoire cannot be read.
+export function songCountLabel(view: RepertoireView | null) {
+  if (!view) return null;
+  if (view.scope === "shared" && !view.shared)
+    return "Repertorio sin compartir";
+  const n =
+    view.scope === "shared" ? view.shared!.items.length : view.items.length;
+  if (n === 0) return "Sin canciones";
+  return `${n} ${n === 1 ? "canción" : "canciones"}`;
+}
+
 export const materialView = z.object({
   locked: z.boolean(),
   blocks: z.array(
