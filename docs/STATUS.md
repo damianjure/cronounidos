@@ -7,6 +7,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 ### Rediseño · fases 2–5 — rama `feat/redesign-phase-2`
 
 - Arranque: [ULTIMO-ULTIMO-ULTIMO.md](ULTIMO-ULTIMO-ULTIMO.md) actualizado (fase 1 fusionada, CI en verde). Orden: 2.1–2.5, luego 4.1/4.2 ⚠ (borrador), 3.x, 4.3/4.4 y fase 5. Un PR por ítem, test en rojo primero.
+- 5.5c Matriz de cobertura (rama `feat/redesign-5-5c`; decisión del dueño): en escritorio cada celda es un círculo del color del estado con «confirmados/requeridos» (o «—» en gris, sin inventar porcentaje); el texto completo («0/1 confirmados · Falta crítico») queda para lectores de pantalla y la lista móvil no cambia. `matrixSummary` ahora devuelve también `confirmed` y `total` (aditivo). Pruebas: 1 nueva en `tests/coverage-view.test.ts`. No visto con sesión real.
 - Sin PRs de fase 2 abiertos todavía.
 
 ## En main / producción
