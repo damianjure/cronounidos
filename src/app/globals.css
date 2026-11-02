@@ -4240,3 +4240,40 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .detail-sheet-body > .button {
   margin-top: var(--space-4);
 }
+/* Text inputs keep the touch minimum outside .field too. */
+.main input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="color"], [type="file"]) {
+  min-height: 44px;
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  /* Month cells: two lines of name, one of state, instead of broken words. */
+  .calendar-day .calendar-meeting strong {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-size: var(--text-xs);
+  }
+  .calendar-day .calendar-meeting small {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .calendar-day .calendar-meeting > span:last-child {
+    overflow-wrap: normal;
+    word-break: normal;
+    min-width: 0;
+    flex: 1;
+  }
+}
+/* Touch links and card links read as links too. */
+.touch-link,
+.main p > a:not([class]) {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: var(--weight-strong);
+}
+.member-list h2 a,
+.member-list h3 a {
+  color: inherit;
+}
