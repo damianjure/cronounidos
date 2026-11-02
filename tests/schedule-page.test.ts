@@ -7,6 +7,7 @@ vi.mock("@/app/(interno)/cronograma/actions", () => ({
   cancelMeeting: vi.fn(),
 }));
 import Schedule from "../src/app/(interno)/cronograma/page";
+import { cssValue } from "./helpers/css-rules";
 
 type Row = {
   id: string;
@@ -146,4 +147,29 @@ it("sin resultados con filtros: mensaje corto y «Limpiar filtros»", async () =
   const html = await render({ q: "zzz" });
   expect(html).toContain("No hay reuniones con esos filtros");
   expect(html).toContain("Limpiar filtros");
+});
+
+const form = (html: string) =>
+  html.match(/<form class="schedule-filters"[\s\S]*?<\/form>/)?.[0] ?? "";
+
+it("filtros compactos: la búsqueda va primero y el estado queda detrás de «Filtros»", async () => {
+  setup(true, [row()]);
+  const f = form(await render());
+  expect(f).toMatch(/<span class="visually-hidden">Buscar reunión<\/span>/);
+  expect(f).toContain('placeholder="Buscar reunión"');
+  const details = f.match(/<details class="schedule-more-filters"[^>]*>[\s\S]*?<\/details>/)?.[0] ?? "";
+  expect(details).toContain("<summary");
+  expect(details).toContain(">Filtros<");
+  expect(details).toContain('name="status"');
+  expect(details).not.toMatch(/<details[^>]*\sopen/);
+  expect(f.indexOf('name="q"')).toBeLessThan(f.indexOf("schedule-more-filters"));
+  expect(f).toContain(">Buscar</button>");
+});
+it("con un estado elegido, «Filtros» arranca abierto para que se vea qué filtra", async () => {
+  setup(true, [row()]);
+  const f = form(await render({ status: "draft" }));
+  expect(f).toMatch(/<details class="schedule-more-filters"[^>]*\sopen/);
+});
+it("el resumen de «Filtros» es un objetivo táctil de 44 px", () => {
+  expect(cssValue(".schedule-more-filters > summary", "min-height")).toBe("44px");
 });

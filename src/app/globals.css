@@ -3382,3 +3382,23 @@ h3 {
   overflow-wrap: anywhere;
   max-width: none;
 }
+
+/* Cronograma: search on one line, the status filter folded behind «Filtros». */
+.schedule-filters .schedule-search {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.schedule-more-filters {
+  flex: 1 1 100%;
+}
+.schedule-more-filters > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: var(--weight-strong);
+}
+.schedule-more-filters[open] > .field {
+  margin-top: var(--space-2);
+}
