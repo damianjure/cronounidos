@@ -6,8 +6,8 @@ import { requireAccess } from "@/lib/auth";
 import { AccessDenied } from "@/components/access-denied";
 import {
   accessSummary,
-  areaLevels,
-  levelLabel,
+  selectableLevels,
+  levelChoiceLabel,
   specialRoles,
   specialRoleLabel,
   type AreaLevel,
@@ -89,6 +89,8 @@ export default async function AdminMemberCard({
   if (!member.data) notFound();
   const profile = member.data.profiles as unknown as Profile;
   const pending = member.data.status === "pending";
+  const levelOf = (team: string) =>
+    areaRoles.data?.find((r) => r.team_id === team)?.level ?? "";
   const currentSpecial =
     (special.data?.role as SpecialRole | undefined) ?? null;
   const summary = accessSummary(grants.data ?? [], teams.data ?? []);
@@ -144,14 +146,12 @@ export default async function AdminMemberCard({
                 {t.name}{" "}
                 <select
                   name={`area:${t.id}`}
-                  defaultValue={
-                    areaRoles.data?.find((r) => r.team_id === t.id)?.level ?? ""
-                  }
+                  defaultValue={levelOf(t.id)}
                 >
                   <option value="">Sin rol en esta área</option>
-                  {areaLevels.map((l) => (
+                  {selectableLevels(levelOf(t.id) as AreaLevel | "").map((l) => (
                     <option key={l} value={l}>
-                      {levelLabel(l as AreaLevel)}
+                      {levelChoiceLabel(l)}
                     </option>
                   ))}
                 </select>
