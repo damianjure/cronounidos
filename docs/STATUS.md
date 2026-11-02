@@ -4,6 +4,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+- A3c Cronograma, filtros compactos (rama `feat/a3c-schedule-filters`, solo presentación): la búsqueda queda en una línea («Buscar reunión» como placeholder, etiqueta solo para lectores de pantalla) y «Estado» pasa a un `<details>` «Filtros» que arranca cerrado, o abierto si hay un estado elegido; el formulario sigue siendo GET sin JavaScript y el botón «Buscar» se conserva. RED observado (3 fallas), luego verde. Visto en el Galaxy S23 (modo oscuro): la primera reunión entra en la primera pantalla. **Inicio: sin cambios:** la acción principal («Completar áreas pendientes») ya va primero desde el PR 2.2, posterior al informe. **No visto:** el desplegable «Filtros» abierto en el celular, modo claro.
 ### Rediseño · fases 2–5 — rama `feat/redesign-phase-2`
 
 - Arranque: [ULTIMO-ULTIMO-ULTIMO.md](ULTIMO-ULTIMO-ULTIMO.md) actualizado (fase 1 fusionada, CI en verde). Orden: 2.1–2.5, luego 4.1/4.2 ⚠ (borrador), 3.x, 4.3/4.4 y fase 5. Un PR por ítem, test en rojo primero.

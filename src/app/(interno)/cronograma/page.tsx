@@ -112,28 +112,34 @@ export default async function Schedule({
           </nav>
           <form className="schedule-filters" action={appPath("/cronograma")}>
             <input type="hidden" name="view" value={filters.view} />
-            <label className="field">
-              Buscar reunión
+            <label className="field schedule-search">
+              <span className="visually-hidden">Buscar reunión</span>
               <input
                 name="q"
                 defaultValue={filters.q}
                 maxLength={100}
-                placeholder="Nombre de la reunión"
+                placeholder="Buscar reunión"
               />
-            </label>
-            <label className="field">
-              Estado
-              <select name="status" defaultValue={filters.status}>
-                <option value="all">Todos los estados</option>
-                <option value="draft">Borrador</option>
-                <option value="published">Publicada</option>
-                <option value="finished">Finalizada</option>
-                <option value="cancelled">Cancelada</option>
-              </select>
             </label>
             <button type="submit" className="button button-outline">
               Buscar
             </button>
+            <details
+              className="schedule-more-filters"
+              open={filters.status !== "all" || undefined}
+            >
+              <summary>Filtros</summary>
+              <label className="field">
+                Estado
+                <select name="status" defaultValue={filters.status}>
+                  <option value="all">Todos los estados</option>
+                  <option value="draft">Borrador</option>
+                  <option value="published">Publicada</option>
+                  <option value="finished">Finalizada</option>
+                  <option value="cancelled">Cancelada</option>
+                </select>
+              </label>
+            </details>
             {(filters.q || filters.status !== "all") && hasRows && (
               <Link
                 className="button button-outline"
