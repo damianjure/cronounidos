@@ -3293,3 +3293,16 @@ h3 {
     overflow: auto;
   }
 }
+
+/* Escenario: el mensaje de la consola se lee desde lejos, más grande que el nombre de la actividad. */
+.live-stage .live-message {
+  border-width: 4px;
+}
+.live-stage-message-text {
+  margin: 0;
+  font-size: clamp(2.25rem, 8vw, 5.5rem);
+  line-height: var(--leading-tight);
+  font-weight: var(--weight-bold);
+  overflow-wrap: anywhere;
+  max-width: none;
+}
