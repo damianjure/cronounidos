@@ -69,14 +69,14 @@ export function editorHeadingSummary({
     draftBadge: published
       ? "Borrador · hay versión publicada"
       : "Borrador · sin publicar",
+    // Unpublished needs no note: the draft pill already says it.
     publication: published
       ? "La versión publicada no cambia hasta que publiques."
-      : "Todavía no hay versión publicada.",
+      : "",
     endForecast: `Finalización prevista ${endLabel}${otherDay} · ${minutes} min`,
-    status: busy
-      ? "Guardando…"
-      : dirty
-        ? "Cambios sin guardar"
-        : "Todo guardado",
+    status: busy ? "Guardando…" : dirty ? "Cambios sin guardar" : "Guardado ✓",
   };
+}
+export function countLabel(count: number, one: string, many: string) {
+  return `${count} ${count === 1 ? one : many}`;
 }

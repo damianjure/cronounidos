@@ -11,7 +11,16 @@ function chain(result: Result) {
   const q: Record<string, unknown> = {
     then: (resolve: (value: Result) => unknown) => resolve(result),
   };
-  for (const method of ["select", "eq", "gte", "in", "order", "limit", "is"])
+  for (const method of [
+    "select",
+    "eq",
+    "gte",
+    "in",
+    "order",
+    "limit",
+    "is",
+    "maybeSingle",
+  ])
     q[method] = () => q;
   return q;
 }
@@ -89,7 +98,12 @@ it("links the next assignment to the participants page so a participant can conf
             seen: false,
             special: null,
             areas: [],
-            next: { meetingId: id, title: "Domingo", date: "2029-10-07", detail: "Coro" },
+            next: {
+              meetingId: id,
+              title: "Domingo",
+              date: "2029-10-07",
+              detail: "Coro",
+            },
           },
           error: null,
         }
