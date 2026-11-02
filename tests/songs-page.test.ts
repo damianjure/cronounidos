@@ -1,0 +1,134 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import { prerender } from "react-dom/static";
+
+const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
+vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("@/app/(interno)/canciones/actions", () => ({
+  addLibrarySong: vi.fn(),
+}));
+vi.mock("@/components/submit-button", async () => {
+  const React = await import("react");
+  return {
+    SubmitButton: ({ children }: { children: import("react").ReactNode }) =>
+      React.createElement("button", null, children),
+  };
+});
+import Songs from "../src/app/(interno)/canciones/page";
+
+type Song = {
+  id: string;
+  title: string;
+  artist: string | null;
+  active: boolean;
+  spotify_url: null;
+  youtube_url: null;
+};
+const song = (n: number, title: string): Song => ({
+  id: `40000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
+  title,
+  artist: "Artista ficticio",
+  active: true,
+  spotify_url: null,
+  youtube_url: null,
+});
+const mount = ({
+  songs = [] as Song[],
+  write = true,
+  suggestions = [] as unknown[],
+} = {}) => {
+  m.rpc.mockImplementation(async (name: string) => {
+    if (name === "has_permission" || name === "can_edit_meetings")
+      return { data: true, error: null };
+    if (name === "can_write_music") return { data: write, error: null };
+    if (name === "suggest_library_songs")
+      return { data: suggestions, error: null };
+    if (name === "search_song_library") return { data: songs, error: null };
+    if (name === "song_last_played") return { data: [], error: null };
+    if (name === "library_song_meta")
+      return {
+        data: songs.map((s) => ({
+          id: s.id,
+          area_tag: "music",
+          added_by_name: null,
+        })),
+        error: null,
+      };
+    return { data: null, error: null };
+  });
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    user: { id: "u" },
+    client: {
+      rpc: (name: string, args: unknown) => m.rpc(name, args),
+      from: () => ({
+        select: () => ({
+          in: () => Promise.resolve({ data: [], error: null }),
+        }),
+      }),
+    },
+  });
+};
+const render = async (params: Record<string, string> = {}) => {
+  const { prelude } = await prerender(
+    await Songs({ searchParams: Promise.resolve(params) }),
+  );
+  return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
+};
+beforeEach(() => vi.resetAllMocks());
+
+it("is titled «Canciones», with the search first and «+ Agregar» in a closed sheet", async () => {
+  mount({ songs: [song(1, "Cuán grande es Él")] });
+  const html = await render();
+  expect(html).toContain("<h1>Canciones</h1>");
+  expect(html).not.toContain("Biblioteca de canciones");
+  const search = html.indexOf("Buscar por título o artista");
+  const add = html.indexOf("+ Agregar");
+  expect(search).toBeGreaterThan(-1);
+  expect(add).toBeGreaterThan(search);
+  expect(html).toMatch(/<details class="panel add-song"(?![^>]*\bopen\b)/);
+});
+
+it("opens the add sheet when typing a new title and warns about a duplicate", async () => {
+  mount({
+    songs: [song(1, "Cuán grande es Él")],
+    suggestions: [
+      { id: "x", title: "Cuán grande es Él", artist: null, area_tag: "music" },
+    ],
+  });
+  const html = await render({ nuevo: "Cuán grande" });
+  expect(html).toMatch(/<details class="panel add-song"[^>]*\bopen\b/);
+  expect(html).toContain("Ya existe: «Cuán grande es Él» · Música");
+});
+
+it("first use: says nothing is loaded yet and offers the first song", async () => {
+  mount();
+  const html = await render();
+  expect(html).toContain("Todavía no cargaste canciones");
+  expect(html).toContain(
+    "Agregá las que usan en las reuniones y quedan listas para armar el repertorio.",
+  );
+  expect(html).toContain('href="/canciones?agregar=1"');
+  expect(html).toContain("Agregar la primera canción");
+  const opened = await render({ agregar: "1" });
+  expect(opened).toMatch(/<details class="panel add-song"[^>]*\bopen\b/);
+});
+
+it("a search without results is a different state and offers to add it", async () => {
+  mount();
+  const html = await render({ q: "zzz" });
+  expect(html).toContain("No encontramos “zzz”. ¿La agregás?");
+  expect(html).not.toContain("Todavía no cargaste canciones");
+  expect(html).toContain(`href="/canciones?nuevo=zzz"`);
+});
+
+it("someone who cannot write never sees add affordances", async () => {
+  mount({ write: false });
+  const html = await render();
+  expect(html).not.toContain("+ Agregar");
+  expect(html).not.toContain("Agregar la primera canción");
+  expect(html).toContain("Todavía no hay canciones");
+  const found = await render({ q: "zzz" });
+  expect(found).not.toContain("¿La agregás?");
+  expect(found).toContain("No encontramos");
+});

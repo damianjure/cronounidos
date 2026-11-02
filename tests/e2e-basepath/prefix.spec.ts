@@ -136,7 +136,7 @@ test("prefijo: login, cookies acotadas, búsqueda GET nativa y logout sin borrar
   expect(sessionCookies.every((c) => c.path === "/crono")).toBe(true);
   await page.goto(`${prefix}/canciones`);
   await page
-    .getByLabel("Buscar canción o artista")
+    .getByLabel("Buscar por título o artista")
     .fill("Sin coincidencia de prueba");
   await page.getByRole("button", { name: "Buscar", exact: true }).click();
   expect(new URL(page.url()).pathname).toBe("/crono/canciones");

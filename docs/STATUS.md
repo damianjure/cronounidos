@@ -7,6 +7,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 ### Rediseño · fases 2–5 — rama `feat/redesign-phase-2`
 
 - Arranque: [ULTIMO-ULTIMO-ULTIMO.md](ULTIMO-ULTIMO-ULTIMO.md) actualizado (fase 1 fusionada, CI en verde). Orden: 2.1–2.5, luego 4.1/4.2 ⚠ (borrador), 3.x, 4.3/4.4 y fase 5. Un PR por ítem, test en rojo primero.
+- 5.1 Canciones (rama `feat/redesign-5-1`): la pantalla se titula «Canciones» (el menú sigue diciendo «Biblioteca de canciones»), el buscador «Buscar por título o artista» va primero y «+ Agregar» abre una hoja plegable (`<details>`, sin JS) que arranca cerrada y se abre sola con un título nuevo, `?agregar=1` o un error. Aviso «Ya existe: «Cuán grande es Él» · Música». Dos vacíos distintos: biblioteca vacía («Todavía no cargaste canciones» + «Agregar la primera canción») y búsqueda sin resultados («No encontramos “…”. ¿La agregás?»); quien no puede escribir no ve ninguna oferta de agregar. **Sin hacer:** las etiquetas «Todas · Música · Coro · Coro y Música» como filtro, porque `search_song_library` no filtra por etiqueta y filtrar solo la página actual mentiría con la paginación; requiere cambiar la función SQL (migración, pendiente de autorización). Pruebas: `tests/songs-page.test.ts` (5); `states-lists.test.ts` y el E2E de ruta base ajustados. No visto con sesión real.
 - Sin PRs de fase 2 abiertos todavía.
 
 ## En main / producción

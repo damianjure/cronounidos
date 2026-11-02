@@ -2870,3 +2870,12 @@ h3 {
 .skeleton-toolbar { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-5); }
 @keyframes skeleton-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; background: var(--skeleton); } }
+
+/* Songs: «+ Agregar» is a closed sheet under the search; it opens with a new title or error. */
+.add-song > summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+}
