@@ -32,6 +32,7 @@ import { driftMs, updateLatencyMs } from "@/lib/live/diagnostics";
 import { liveReadFailure } from "@/lib/live/errors";
 import { nextStep, partIndicator, runningPart } from "@/lib/program/parts";
 import { useMobileLayout } from "@/components/use-mobile-layout";
+import { StageControls } from "./stage-controls";
 import { LiveMessageComposer } from "./live-message-composer";
 import { useWakeLock } from "./use-wake-lock";
 import {
@@ -1061,7 +1062,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 : "Sin actividades pendientes"}
             </p>
           )}
-          {advance && <div className="live-stage-actions">{advance}</div>}
+          {advance && <StageControls>{advance}</StageControls>}
         </dialog>
       )}
     </>
