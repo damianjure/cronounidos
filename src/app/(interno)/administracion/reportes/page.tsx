@@ -1,3 +1,4 @@
+import { AdminTabs } from "@/components/admin/admin-tabs";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { requireAccess } from "@/lib/auth";
 import { AccessDenied } from "@/components/access-denied";
@@ -57,6 +58,7 @@ export default async function Reports({
           </p>
         </div>
       </div>
+      <AdminTabs current="reportes" />
       <form className="editor-toolbar" aria-label="Período del reporte">
         <RequiredLegend />
         <label className="field">

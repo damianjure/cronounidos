@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdminTabs } from "@/components/admin/admin-tabs";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { SubmitButton } from "@/components/submit-button";
@@ -109,6 +110,7 @@ export default async function AdminMemberCard({
           Volver a personas
         </Link>
       </div>
+      <AdminTabs current="personas" />
       {flags.error && (
         <p role="alert" className="notice error">
           No se pudo guardar la ficha. Revisá los datos e intentá de nuevo.
