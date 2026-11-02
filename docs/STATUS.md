@@ -4,9 +4,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
-### Limpieza de íconos — rama `feat/icon-cleanup` (sin commit)
+### Wireframes de alta fidelidad — rama `feat/wireframes-alta` (sin push)
 
-Mapa único de íconos de navegación (`src/components/nav-icons.ts`), nombres actuales de Lucide, chevrones en lugar de `‹ ›` y de los triángulos nativos de `<details>`. Falta revisar plegables con sesión iniciada.
+Implementados para todos los roles: componentes compartidos, hoja de actividad, En vivo, escenario, Inicio, Mi área, Cronograma, Más, escritorio e íconos. Auditado en local con emulación y en un Samsung real. Falta la prueba e2e, la comparación visual antes/después y la decisión de entrega.
 
 ### Pendientes post-rediseño (corte 02/11/2026)
 
