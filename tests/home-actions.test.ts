@@ -187,7 +187,7 @@ it("an administrator without own assignments sees none, even with meetings to ma
   );
   const html = renderToStaticMarkup(await Dashboard());
   expect(html).not.toContain("Ajena");
-  expect(html).toContain("No tenés nada para responder");
+  expect(html).toContain("Nada pendiente");
   expect(html).not.toContain("Agregar a mi calendario");
 });
 it("without assignments to answer it says so", async () => {

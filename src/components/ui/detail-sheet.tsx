@@ -109,6 +109,9 @@ export function useDetailStack<T>(
 }
 export function DetailSheet({
   title,
+  subtitle,
+  label,
+  footer,
   frameKey = title,
   side = false,
   onBack,
@@ -116,6 +119,10 @@ export function DetailSheet({
   children,
 }: {
   title: string;
+  subtitle?: string;
+  /** Names the dialog when the visible title is the edited record. */
+  label?: string;
+  footer?: ReactNode;
   frameKey?: string;
   side?: boolean;
   onBack?: () => void;
@@ -179,7 +186,10 @@ export function DetailSheet({
             <ArrowLeft size={20} />
           </button>
         )}
-        <h2 id={heading}>{title}</h2>
+        <div className="detail-sheet-title">
+          <h2 id={heading}>{title}</h2>
+          {subtitle && <p>{subtitle}</p>}
+        </div>
         <button
           type="button"
           className="icon-button"
@@ -201,6 +211,7 @@ export function DetailSheet({
       >
         {children}
       </div>
+      {footer && <footer className="detail-sheet-footer">{footer}</footer>}
     </>
   );
   return side ? (
@@ -223,7 +234,8 @@ export function DetailSheet({
     <dialog
       ref={dialog}
       className="detail-sheet"
-      aria-labelledby={heading}
+      aria-label={label}
+      aria-labelledby={label ? undefined : heading}
       onCancel={(event) => {
         event.preventDefault();
         (onBack ?? onClose)();

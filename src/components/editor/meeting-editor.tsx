@@ -932,6 +932,12 @@ export function MeetingEditor({
           open={Boolean(editStack.current)}
           busy={busy}
           error={error}
+          title={active?.name || "Editar actividad"}
+          subtitle={
+            active && !activeFree
+              ? blockPresentation(currentType?.name ?? active.name).description
+              : undefined
+          }
           onClose={closeEdit}
           onSave={async () => {
             if (await persist(snapshot, editBefore.current ?? lastSaved)) {

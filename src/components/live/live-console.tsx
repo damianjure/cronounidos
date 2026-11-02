@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Ellipsis } from "lucide-react";
+import { Ellipsis, LogOut, Monitor } from "lucide-react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
 import { AccessDenied } from "@/components/access-denied";
@@ -586,7 +586,8 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               variant="outline"
               onClick={() => setStage(true)}
             >
-              Vista escenario
+              <Monitor size={20} aria-hidden="true" />
+              <span className="live-stage-open-label">Vista escenario</span>
             </Button>
           )}
           <Link
@@ -676,7 +677,14 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             <div className="live-progress" aria-hidden="true">
               <span style={{ width: `${progress}%` }} />
             </div>
-            <p className="live-deviation" aria-label="Desvío de inicio">
+            <p
+              className="live-deviation"
+              data-warn={
+                startDeviationLabel(active.deviationSeconds).includes("otro día") ||
+                undefined
+              }
+              aria-label="Desvío de inicio"
+            >
               {startDeviationLabel(active.deviationSeconds)}
             </p>
           </>
@@ -962,7 +970,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 disabled={pending || !online || !snapshot.blocks.length}
                 onClick={() => setConfirmStart(true)}
               >
-                Iniciar reunión y primera actividad
+                Iniciar reunión
               </Button>
             )
           ) : (
@@ -980,13 +988,16 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           <div className="live-stage-top">
             <span>{snapshot.title}</span>
             <time>{timeLabel(now, snapshot.timezone, { seconds: true })}</time>
-            <Button
-              variant="outline"
+            <button
+              type="button"
+              className="icon-button"
               autoFocus
+              aria-label="Salir de vista escenario"
+              title="Salir de vista escenario"
               onClick={() => stageDialog.current?.close()}
             >
-              Salir de vista escenario
-            </Button>
+              <LogOut size={20} aria-hidden="true" />
+            </button>
           </div>
           {snapshot.stageMessage && (
             <StageMessage body={snapshot.stageMessage.body} />
@@ -997,7 +1008,14 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             data-overtime={overtime || undefined}
             data-free={focus.free || undefined}
           >
-            <p className="live-tag">{active ? nowTag : "Ahora"}</p>
+            <div className="live-stage-head">
+              <p className="live-tag">{active ? nowTag : "Ahora"}</p>
+              {active && status && (
+                <span className="live-stage-status" data-state={status.state}>
+                  {status.label}
+                </span>
+              )}
+            </div>
             <h2 id="live-stage-now" className="live-stage-now">
               {heading}
             </h2>
@@ -1012,16 +1030,6 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                     ? `+${durationLabel(focus.overtimeSeconds)}`
                     : durationLabel(focus.remainingSeconds)}
                 </p>
-                {status && (
-                  <p>
-                    <span
-                      className="live-stage-status"
-                      data-state={status.state}
-                    >
-                      {status.label}
-                    </span>
-                  </p>
-                )}
                 <div className="live-progress" aria-hidden="true">
                   <span style={{ width: `${progress}%` }} />
                 </div>

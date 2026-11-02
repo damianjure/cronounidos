@@ -4,8 +4,14 @@ import { createElement as h } from "react";
 import { cssValue } from "./helpers/css-rules";
 
 vi.mock("@/components/ui/detail-sheet", () => ({
-  DetailSheet: ({ children }: { children: unknown }) =>
-    h("div", { "data-sheet": true }, children as never),
+  DetailSheet: ({
+    children,
+    footer,
+  }: {
+    children: unknown;
+    footer: unknown;
+  }) =>
+    h("div", { "data-sheet": true }, children as never, h("footer", null, footer as never)),
 }));
 import { EditorDetail } from "@/components/editor/editor-detail";
 
@@ -16,35 +22,27 @@ const render = (error = "") =>
       open: true,
       busy: false,
       error,
+      title: "Prueba de sonido",
       onClose: () => {},
       onSave: async () => {},
       children: h("p", null, "campos"),
     }),
   );
 
-it("Cancelar and Guardar actividad live in one pinned actions bar", () => {
+it("Cancelar and Guardar actividad live in the fixed sheet footer", () => {
   const html = render();
-  expect(html).toMatch(/class="[^"]*editor-detail-actions[^"]*"/);
-  expect(html).toContain("Cancelar");
-  expect(html).toContain("Guardar actividad");
+  const footer = html.slice(html.indexOf("<footer"));
+  expect(footer).toContain("Cancelar");
+  expect(footer).toContain("Guardar actividad");
+  expect(cssValue(".detail-sheet-footer", "flex-shrink")).toBe("0");
 });
-it("the actions bar is sticky to the bottom of the sheet body", () => {
-  expect(cssValue(".editor-detail-actions", "position")).toBe("sticky");
-  // Cancels the body's bottom padding so no form content shows under the bar.
-  expect(cssValue(".editor-detail-actions", "bottom")).toBe(
-    "calc(-1 * max(24px, env(safe-area-inset-bottom)))",
-  );
-  expect(cssValue(".editor-detail-actions", "background")).toBe("var(--panel)");
-});
-it("an error still shows above the pinned bar", () => {
+it("an error still shows above the fixed footer", () => {
   const html = render("No se pudo guardar");
-  expect(html.indexOf("No se pudo guardar")).toBeLessThan(
-    html.indexOf("editor-detail-actions"),
-  );
+  expect(html.indexOf("No se pudo guardar")).toBeLessThan(html.indexOf("<footer"));
 });
 it("the sheet starts at its content, without the section gap above the first block", () => {
   expect(cssValue(".detail-sheet-body > section:first-child", "margin-top")).toBe("0");
-  expect(cssValue(".detail-sheet-body", "padding-top")).toBe("var(--space-4)");
+  expect(cssValue(".detail-sheet-body", "flex")).toBe("1");
 });
 it("the duplicate «Detalle de actividad» title is not shown inside the sheet", () => {
   expect(

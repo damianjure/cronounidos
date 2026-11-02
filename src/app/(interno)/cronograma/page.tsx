@@ -1,3 +1,4 @@
+import { SlidersHorizontal } from "lucide-react";
 import { dateLabel } from "@/lib/date-label";
 import Link from "next/link";
 import { appPath } from "@/lib/app-path";
@@ -118,27 +119,29 @@ export default async function Schedule({
                 name="q"
                 defaultValue={filters.q}
                 maxLength={100}
-                placeholder="Buscar reunión"
+                placeholder="Buscar reunión…"
               />
             </label>
-            <button type="submit" className="button button-outline">
-              Buscar
-            </button>
-            <details
-              className="schedule-more-filters"
-              open={filters.status !== "all" || undefined}
-            >
-              <summary>Filtros</summary>
-              <label className="field">
-                Estado
-                <select name="status" defaultValue={filters.status}>
-                  <option value="all">Todos los estados</option>
-                  <option value="draft">Borrador</option>
-                  <option value="published">Publicada</option>
-                  <option value="finished">Finalizada</option>
-                  <option value="cancelled">Cancelada</option>
-                </select>
-              </label>
+            <details className="schedule-more-filters">
+              <summary>
+                <SlidersHorizontal size={18} aria-hidden="true" />
+                {filters.status !== "all" ? "Filtros · 1" : "Filtros"}
+              </summary>
+              <div className="schedule-filter-sheet">
+                <label className="field">
+                  Estado
+                  <select name="status" defaultValue={filters.status}>
+                    <option value="all">Todos los estados</option>
+                    <option value="draft">Borrador</option>
+                    <option value="published">Publicada</option>
+                    <option value="finished">Finalizada</option>
+                    <option value="cancelled">Cancelada</option>
+                  </select>
+                </label>
+                <button type="submit" className="button">
+                  Ver reuniones
+                </button>
+              </div>
             </details>
             {(filters.q || filters.status !== "all") && hasRows && (
               <Link

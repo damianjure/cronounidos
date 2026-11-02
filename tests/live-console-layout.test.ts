@@ -113,6 +113,6 @@ it("the stage scales the clock, the title and the status up for a distant reader
   expect(cssValue(".live-stage-timer", "font-size")).toBe("clamp(3.5rem, 24vw, 10rem)");
   expect(cssValue(".live-stage-now", "font-size")).toBe("clamp(2rem, 9vw, 4.5rem)");
   expect(cssValue(".live-stage-meta", "font-size")).toBe("clamp(1.25rem, 3vw, 1.5rem)");
-  expect(cssValue(".live-stage-status", "font-size")).toBe("clamp(1.25rem, 5vw, 1.75rem)");
+  expect(cssValue(".live-stage-status", "font-size")).toBe("var(--text-xl)");
   expect(cssValue(".live-stage-status", "font-weight")).toBe("var(--weight-bold)");
 });

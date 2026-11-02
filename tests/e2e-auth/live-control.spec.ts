@@ -132,7 +132,7 @@ commit;`,
     await page.goto(`/en-vivo/${meetingId}`);
     await page
       .getByRole("button", {
-        name: "Iniciar reunión y primera actividad",
+        name: "Iniciar reunión",
         exact: true,
       })
       .click();

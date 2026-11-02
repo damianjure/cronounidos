@@ -14,11 +14,11 @@ Rama: feat/wireframes-alta. Entrega: commits por unidad, sin push ni PR. Runner:
 
 ## Tasks
 - T0 S-base: Fase 1 + íconos integrados · inline · hecho (dd506d3)
-- T1 S1 · inline · pendiente
-- T2 S2 · inline · pendiente
-- T3 S3,S4 · inline · pendiente
-- T4 S5,S6,S7 · inline · pendiente
-- T5 S8 · inline · pendiente
+- TS1 · inline · HECHO
+- TS2 · inline · HECHO
+- TS3,S4 · inline · HECHO
+- TS5,S6,S7 · inline · HECHO
+- TS8 · inline · HECHO
 - T6 S9 · inline · pendiente
 
 ## Log
