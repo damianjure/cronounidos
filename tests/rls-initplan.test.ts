@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 
 const migration = readFileSync(
-  "supabase/migrations/20261103100000_rls_auth_uid_initplan.sql",
+  "supabase/migrations/20261102231842_rls_auth_uid_initplan.sql",
   "utf8",
 );
 
