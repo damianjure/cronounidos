@@ -32,7 +32,24 @@ export function matrixSummary(rows: MatrixRow[]) {
     percentage === null
       ? "Sin requeridos"
       : `${confirmed}/${required.length} confirmados${criticalMissing ? " · Falta crítico" : ""}`;
-  return { label, color };
+  return { label, color, confirmed, total: required.length };
+}
+
+// Count behind the coverage bar. The colour is matrixSummary's, so the rules
+// stay in one place: optional posts are excluded and green needs every
+// critical post confirmed.
+export function coverageProgress(rows: MatrixRow[]) {
+  const required = rows.filter((r) => r.priority !== "optional");
+  const confirmed = required.filter((r) => r.status === "confirmed").length;
+  return {
+    confirmed,
+    total: required.length,
+    percent: required.length ? Math.round((confirmed / required.length) * 100) : 0,
+    color: matrixSummary(rows).color,
+    criticalMissing: required.some(
+      (r) => r.priority === "critical" && r.status !== "confirmed",
+    ),
+  };
 }
 
 // U5: participants and groups count as ONE required row each (a group is a

@@ -36,6 +36,8 @@ export function AuthForm({
     onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
       setValues((v) => ({ ...v, [name]: e.target.value })),
   });
+  // The login screen greets the team; its button keeps the plain action.
+  const heading = mode === "login" ? "Entrá a tu equipo" : undefined;
   const title = {
     login: "Ingresar",
     signup: "Crear una cuenta",
@@ -44,17 +46,18 @@ export function AuthForm({
   }[mode];
   return (
     <section className="panel auth-form">
-      <h1>{title}</h1>
+      <h1>{heading ?? title}</h1>
       {mode === "signup" && (
         <p className="muted" style={{ marginTop: 12 }}>
           Después de crearla, un líder aprueba tu cuenta.
         </p>
       )}
+      {mode === "login" && googleEnabled && <GoogleSignInButton lead />}
       <form onSubmit={revokeCopy} action={action} ref={formRef}>
-        <RequiredLegend />
+        {mode !== "login" && <RequiredLegend />}
         {mode === "signup" && (
           <label className="field">
-            <RequiredLabel>Nombre visible</RequiredLabel>
+            <FieldLabel marked>Nombre visible</FieldLabel>
             <input
               aria-label="Nombre visible"
               name="displayName"
@@ -68,7 +71,9 @@ export function AuthForm({
           </label>
         )}
         <label className="field">
-          <RequiredLabel>Correo electrónico</RequiredLabel>
+          <FieldLabel marked={mode !== "login"}>
+            {mode === "login" ? "Correo" : "Correo electrónico"}
+          </FieldLabel>
           <input
             type="email"
             aria-label="Correo electrónico"
@@ -82,7 +87,7 @@ export function AuthForm({
         </label>
         {mode !== "recover" && (
           <label className="field">
-            <RequiredLabel>Contraseña</RequiredLabel>
+            <FieldLabel marked={mode !== "login"}>Contraseña</FieldLabel>
             <input
               type="password"
               name="password"
@@ -130,15 +135,18 @@ export function AuthForm({
                 : title}
         </Button>
       </form>
-      {googleEnabled && (mode === "login" || mode === "signup") && (
-        <GoogleSignInButton />
+      {googleEnabled && mode === "signup" && <GoogleSignInButton />}
+      {mode === "login" && (
+        <p className="muted">
+          ¿Primera vez? Un líder aprueba tu cuenta antes de que puedas entrar.
+        </p>
       )}
       <div className="auth-links">
         {mode !== "login" && <Link href="/ingresar">Ya tengo cuenta</Link>}
         {mode === "login" && (
           <>
-            <Link href="/registro">Crear cuenta</Link>
             <Link href="/recuperar">Olvidé mi contraseña</Link>
+            <Link href="/registro">Crear cuenta</Link>
           </>
         )}
         <Link href="/">Ver agenda pública</Link>
@@ -147,13 +155,32 @@ export function AuthForm({
   );
 }
 
-function GoogleSignInButton() {
+// Same label box as RequiredLabel, minus the asterisk where the form has none.
+function FieldLabel({
+  marked,
+  children,
+}: {
+  marked: boolean;
+  children: string;
+}) {
+  return marked ? (
+    <RequiredLabel>{children}</RequiredLabel>
+  ) : (
+    <span className="field-label">{children}</span>
+  );
+}
+
+function GoogleSignInButton({ lead = false }: { lead?: boolean }) {
   const [state, action, pending] = useActionState(googleSignIn, {
     message: "",
   });
   return (
-    <form onSubmit={revokeCopy} action={action} style={{ marginTop: 20 }}>
-      <p className="muted">o con Google</p>
+    <form
+      onSubmit={revokeCopy}
+      action={action}
+      className={lead ? "auth-google lead" : "auth-google"}
+    >
+      {!lead && <p className="muted">o con Google</p>}
       <Button variant="outline" disabled={pending}>
         {pending ? "Abriendo Google…" : "Continuar con Google"}
       </Button>
@@ -162,9 +189,13 @@ function GoogleSignInButton() {
           {state.message}
         </p>
       )}
-      <p className="muted">
-        Si es tu primera vez, un líder aprueba tu cuenta.
-      </p>
+      {lead ? (
+        <p className="auth-divider muted">o con tu correo</p>
+      ) : (
+        <p className="muted">
+          Si es tu primera vez, un líder aprueba tu cuenta.
+        </p>
+      )}
     </form>
   );
 }

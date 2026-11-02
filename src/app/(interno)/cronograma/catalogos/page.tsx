@@ -7,6 +7,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { BlockTypeForm } from "@/components/editor/block-type-form";
 import { fieldDefinition } from "@/lib/editor/model";
 import { AccessDenied } from "@/components/access-denied";
+import { OverflowMenu } from "@/components/overflow-menu";
 import {
   editorContext,
   EditorPermissionDeniedError,
@@ -72,10 +73,12 @@ export default async function Catalogos({
                 <h3>{row.name} <span className="pill">v{row.version}</span></h3>
                 <p className="muted">{fields.length} campos definidos</p>
                 <details><summary>Editar definición</summary><BlockTypeForm initial={{ id: row.id, name: row.name, version: row.version, fields }} /></details>
-                <form action={deleteBlockType}>
-                  <input type="hidden" name="id" value={row.id} />
-                  <SubmitButton variant="ghost">Eliminar tipo</SubmitButton>
-                </form>
+                <OverflowMenu label={`Más acciones de ${row.name}`}>
+                  <form action={deleteBlockType}>
+                    <input type="hidden" name="id" value={row.id} />
+                    <SubmitButton variant="ghost">Eliminar tipo</SubmitButton>
+                  </form>
+                </OverflowMenu>
               </li>
             );
           })}

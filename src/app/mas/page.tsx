@@ -41,6 +41,24 @@ const icons: Record<NavKey, typeof Settings> = {
   administracion: KeyRound,
   configuracion: Settings,
 };
+// Every NavKey sits in exactly one group; «Tu cuenta» stays last.
+const moreGroups: { title: string; keys: NavKey[] }[] = [
+  {
+    title: "Reuniones",
+    keys: [
+      "inicio",
+      "enVivo",
+      "proxima",
+      "cronograma",
+      "calendario",
+      "confirmaciones",
+      "miArea",
+    ],
+  },
+  { title: "Música y pedidos", keys: ["canciones", "repertorio", "pedidos"] },
+  { title: "Personas", keys: ["personas", "disponibilidad", "feedback"] },
+  { title: "Administración", keys: ["administracion", "configuracion"] },
+];
 export default async function More() {
   const access = await accessContext();
   if (access.state === "anonymous") redirect("/");
@@ -60,18 +78,27 @@ export default async function More() {
       <div className="page-heading">
         <h1>Más</h1>
       </div>
-      <nav className="more-links" aria-label="Más opciones">
-        {more.map(({ key, href, label }) => {
-          const Icon = icons[key];
-          return (
-            <Link key={key} href={href}>
-              <Icon />
-              {label}
-              <LinkProgress />
-            </Link>
-          );
-        })}
-      </nav>
+      {moreGroups.map(({ title, keys }) => {
+        const links = more.filter((l) => keys.includes(l.key));
+        if (!links.length) return null;
+        return (
+          <section key={title}>
+            <h2 className="more-group-title">{title}</h2>
+            <nav className="more-links" aria-label={title}>
+              {links.map(({ key, href, label }) => {
+                const Icon = icons[key];
+                return (
+                  <Link key={key} href={href}>
+                    <Icon />
+                    {label}
+                    <LinkProgress />
+                  </Link>
+                );
+              })}
+            </nav>
+          </section>
+        );
+      })}
       <h2 className="more-group-title">Tu cuenta</h2>
       <nav className="more-links" aria-label="Tu cuenta">
         <Link href="/avisos">
