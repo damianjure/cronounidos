@@ -19,9 +19,13 @@ const dayLabel = (day: string) =>
 export function CalendarLegend() {
   return (
     <p className="muted calendar-legend">
-      Borde = cobertura de puestos requeridos: verde 90% o más y críticos
-      confirmados · naranja 60–89% o falta un crítico · rojo menos de 60% · gris
-      sin puestos. Punto = tipo de reunión.
+      Borde = cobertura
+      <span className="calendar-legend-detail">
+        {" "}
+        de puestos requeridos: verde 90% o más y críticos confirmados · naranja
+        60–89% o falta un crítico · rojo menos de 60% · gris sin puestos
+      </span>
+      . Punto = tipo de reunión.
     </p>
   );
 }
@@ -57,6 +61,24 @@ export function MonthNav({
         ›
       </Link>
     </nav>
+  );
+}
+const MAX_DOTS = 3;
+// Phone cells show only this: the full text lives in the selected-day card.
+function DayDots({ meetings }: { meetings: CalendarMeeting[] }) {
+  const extra = meetings.length - MAX_DOTS;
+  return (
+    <span className="calendar-day-dots" aria-hidden="true">
+      {meetings.slice(0, MAX_DOTS).map((meeting) => (
+        <span
+          className="calendar-dot"
+          key={meeting.id}
+          data-coverage={summary(meeting).color}
+          style={{ background: meeting.typeColor }}
+        />
+      ))}
+      {extra > 0 && <span className="calendar-dots-more">+{extra}</span>}
+    </span>
   );
 }
 export function MeetingLink({
@@ -161,6 +183,7 @@ export function CalendarMonth({
                     <time dateTime={day}>{Number(day.slice(-2))}</time>
                   </button>
                 </h3>
+                {rows.length > 0 && <DayDots meetings={rows} />}
                 {rows.length > 0 && (
                   <span
                     className="calendar-day-count"
