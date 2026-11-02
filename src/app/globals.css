@@ -2923,3 +2923,28 @@ h3 {
   background: var(--coverage-red-bg);
   color: var(--coverage-red-fg);
 }
+
+/* Consola: Ahora y Próxima a la izquierda, el plan a la derecha. */
+.live-readonly {
+  background: var(--wash);
+  color: var(--text);
+  font-weight: var(--weight-strong);
+}
+@media (min-width: 1024px) {
+  .live-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--space-4);
+    align-items: start;
+  }
+  .live-primary > .live-columns {
+    grid-template-columns: 1fr;
+  }
+  .live-side .live-plan {
+    margin-top: 0;
+    position: sticky;
+    top: var(--space-4);
+    max-height: calc(100vh - var(--space-7));
+    overflow: auto;
+  }
+}
