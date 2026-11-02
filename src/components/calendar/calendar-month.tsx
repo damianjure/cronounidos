@@ -1,4 +1,5 @@
 "use client";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import { useMemo, useState } from "react";
@@ -29,7 +30,7 @@ export function CalendarLegend() {
     </p>
   );
 }
-// «‹ Hoy ›»: short labels; the accessible names stay spelled out.
+// Chevrons and «Hoy»: short labels; the accessible names stay spelled out.
 export function MonthNav({
   previous,
   next,
@@ -44,7 +45,7 @@ export function MonthNav({
         href={`/calendario?month=${previous}`}
         aria-label="Mes anterior"
       >
-        ‹
+        <ChevronLeft size={20} aria-hidden="true" />
       </Link>
       <Link
         className="button button-outline"
@@ -58,7 +59,7 @@ export function MonthNav({
         href={`/calendario?month=${next}`}
         aria-label="Mes siguiente"
       >
-        ›
+        <ChevronRight size={20} aria-hidden="true" />
       </Link>
     </nav>
   );

@@ -3432,3 +3432,48 @@ h3 {
 .live-stage-status[data-state="over"] {
   color: var(--live-over-tag);
 }
+
+/* Disclosure: one drawn chevron instead of the native triangle, at the touch
+   minimum. Menus that show their own trigger icon stay without it. */
+details > summary {
+  list-style: none;
+  min-height: 44px;
+  cursor: pointer;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details:not(.overflow-menu, .live-more, .consult-share, .editor-secondary, .block-menu, .no-chevron) > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+details:not(.overflow-menu, .live-more, .consult-share, .editor-secondary, .block-menu, .no-chevron) > summary::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  margin-right: var(--space-1);
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--duration-press) var(--ease-out);
+}
+details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary, .block-menu, .no-chevron) > summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  details > summary::after {
+    transition: none;
+  }
+}
+.calendar-day details > summary::after {
+  content: none;
+}
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+}

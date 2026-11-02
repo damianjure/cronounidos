@@ -18,7 +18,7 @@ import {
   SortableContext,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { Plus, Trash2, Copy, MoreHorizontal, Clock } from "lucide-react";
+import { Plus, Trash2, Copy, Ellipsis, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useReasonPrompt } from "@/components/ui/reason-dialog";
@@ -641,7 +641,7 @@ export function MeetingEditor({
           >
             <details className="editor-secondary">
               <summary aria-label="Más acciones">
-                <MoreHorizontal size={20} aria-hidden="true" />
+                <Ellipsis size={20} aria-hidden="true" />
               </summary>
               {secondaryActions}
             </details>

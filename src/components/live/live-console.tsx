@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { MoreHorizontal } from "lucide-react";
+import { Ellipsis } from "lucide-react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
 import { AccessDenied } from "@/components/access-denied";
@@ -895,7 +895,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         <section className="live-actionbar" aria-label="Acciones en vivo">
           <details className="live-more">
             <summary aria-label="Más acciones">
-              <MoreHorizontal size={20} aria-hidden="true" />
+              <Ellipsis size={20} aria-hidden="true" />
             </summary>
             <div className="live-more-content">
               {snapshot.status === "running" && (

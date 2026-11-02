@@ -6,41 +6,8 @@ import { SubmitButton } from "@/components/submit-button";
 import { LogoutForm } from "@/components/logout-form";
 import { loadNavContext } from "@/lib/nav-context";
 import { navigationFor, type NavKey } from "@/lib/nav";
-import {
-  Settings,
-  Users,
-  ShieldCheck,
-  LogIn,
-  CalendarDays,
-  MessageSquare,
-  Music2,
-  Bell,
-  CalendarX,
-  ClipboardList,
-  Inbox,
-  LayoutList,
-  Radio,
-  CalendarClock,
-  ListMusic,
-  KeyRound,
-} from "lucide-react";
-const icons: Record<NavKey, typeof Settings> = {
-  inicio: LogIn,
-  miArea: ClipboardList,
-  enVivo: Radio,
-  proxima: CalendarClock,
-  cronograma: LayoutList,
-  calendario: CalendarDays,
-  personas: Users,
-  confirmaciones: ShieldCheck,
-  canciones: Music2,
-  repertorio: ListMusic,
-  pedidos: Inbox,
-  disponibilidad: CalendarX,
-  feedback: MessageSquare,
-  administracion: KeyRound,
-  configuracion: Settings,
-};
+import { Bell, CalendarDays, LogIn } from "lucide-react";
+import { navIcons as icons } from "@/components/nav-icons";
 // Every NavKey sits in exactly one group; «Tu cuenta» stays last.
 const moreGroups: { title: string; keys: NavKey[] }[] = [
   {

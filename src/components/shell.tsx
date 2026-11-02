@@ -1,25 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  CalendarDays,
-  CalendarX,
-  ClipboardList,
-  Clock3,
-  Home,
-  Inbox,
-  LayoutList,
-  MoreHorizontal,
-  MessageSquare,
-  Music2,
-  Settings,
-  ShieldCheck,
-  Users,
-  Radio,
-  CalendarClock,
-  CheckCheck,
-  ListMusic,
-} from "lucide-react";
+import { Clock, Ellipsis } from "lucide-react";
 import { Button } from "./ui/button";
 import { MobileLayoutContext } from "./use-mobile-layout";
 import { LinkProgress } from "./link-progress";
@@ -28,25 +10,9 @@ import { LiveMessageBanner } from "./live-message-banner";
 import { useDisplayMode } from "./display-mode";
 import { RouteArrival } from "./route-arrival";
 import { isSectionActive } from "@/lib/schedule-list";
-import { navigationFor, type NavKey } from "@/lib/nav";
+import { navigationFor } from "@/lib/nav";
 import { useNavContext } from "./use-nav-context";
-const icons: Record<NavKey, typeof Home> = {
-  inicio: Home,
-  miArea: ClipboardList,
-  enVivo: Radio,
-  proxima: CalendarClock,
-  cronograma: LayoutList,
-  calendario: CalendarDays,
-  personas: Users,
-  confirmaciones: CheckCheck,
-  canciones: Music2,
-  repertorio: ListMusic,
-  pedidos: Inbox,
-  disponibilidad: CalendarX,
-  feedback: MessageSquare,
-  administracion: ShieldCheck,
-  configuracion: Settings,
-};
+import { navIcons as icons } from "./nav-icons";
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const { mobile, desktop } = useDisplayMode();
@@ -77,7 +43,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             aria-label="Crono US · agenda pública"
           >
             <span className="brand-mark">
-              <Clock3 size={25} aria-hidden="true" />
+              <Clock size={25} aria-hidden="true" />
             </span>
             <span>
               Crono US<small>Unidos para Servir</small>
@@ -109,7 +75,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <aside className="sidebar">
           <Link href="/" className="logo">
             <span className="brand-mark">
-              <Clock3 size={25} />
+              <Clock size={25} />
             </span>
             <span>
               Crono US<small>Unidos para Servir</small>
@@ -139,7 +105,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           aria-label={guest ? "Crono US · agenda pública" : undefined}
         >
           <span className="brand-mark">
-            <Clock3 size={23} aria-hidden={guest || undefined} />
+            <Clock size={23} aria-hidden={guest || undefined} />
           </span>
           <span>Crono US</span>
         </Link>
@@ -180,7 +146,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               label: entry.key === "personas" ? "Personas" : entry.label,
               icon: icons[entry.key],
             })),
-            { href: "/mas", label: "Más", icon: MoreHorizontal },
+            { href: "/mas", label: "Más", icon: Ellipsis },
           ].map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} aria-current={active(href)}>
               <Icon size={22} />
