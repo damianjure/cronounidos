@@ -138,7 +138,7 @@ test("prefijo: login, cookies acotadas, búsqueda GET nativa y logout sin borrar
   await page
     .getByLabel("Buscar por título o artista")
     .fill("Sin coincidencia de prueba");
-  await page.getByPlaceholder("Buscar reunión…").press("Enter");
+  await page.getByRole("button", { name: "Buscar", exact: true }).click();
   expect(new URL(page.url()).pathname).toBe("/crono/canciones");
   expect(new URL(page.url()).searchParams.get("q")).toBe(
     "Sin coincidencia de prueba",
@@ -207,7 +207,7 @@ test("prefijo: Storage privado y alta/edición/publicación real en Supabase loc
   const meetingId = page.url().split("/").at(-1)!;
   await page.goto(`${prefix}/cronograma`);
   await page.getByRole("textbox", { name: "Buscar reunión" }).fill(meeting);
-  await page.getByPlaceholder("Buscar reunión…").press("Enter");
+  await page.getByRole("button", { name: "Buscar", exact: true }).click();
   await expect(page).toHaveURL(/\/crono\/cronograma\?/);
   expect(new URL(page.url()).searchParams.get("q")).toBe(meeting);
   await expect(
