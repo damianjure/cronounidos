@@ -1,5 +1,7 @@
 -- Performance only: evaluate the current user once per statement, not per row.
 -- Each predicate is otherwise unchanged; roles and commands stay as they are.
+-- Fail fast instead of queueing reads behind a long transaction.
+set local lock_timeout = '5s';
 alter policy read_rows on public.area_roles
   using ((user_id = (select auth.uid())) OR private.can(org_id, 'administer'::permission_action));
 alter policy delete_rows on public.assignment_conflict_exceptions
