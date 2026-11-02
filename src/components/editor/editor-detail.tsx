@@ -29,7 +29,7 @@ export function EditorDetail({
           {error}
         </p>
       )}
-      <div className="editor-toolbar">
+      <div className="editor-toolbar editor-detail-actions">
         <Button disabled={busy} variant="outline" onClick={onClose}>
           Cancelar
         </Button>

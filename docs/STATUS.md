@@ -4,6 +4,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+- A3b Hoja «Editar actividad» (rama `feat/a3b-sheet-header`, solo presentación; `persist`, guardado y versiones intactos): «Cancelar / Guardar actividad» quedan fijos al pie de la hoja (clase `editor-detail-actions`, sticky), el segundo título «Detalle de actividad» queda solo para lectores de pantalla y la hoja arranca sin el hueco sobre el primer bloque. RED observado (5 fallas), luego verde. Visto en el Galaxy S23 (modo oscuro, pestaña Datos). **No visto:** el guardado desde la barra fija (no guardé nada en la prueba), las otras pestañas, modo claro. **Sin hacer:** mover el «⋯» junto a la «✕» del encabezado y usar el nombre de la actividad como título: requiere tocar `DetailSheet`/`meeting-editor.tsx` más allá de la presentación; la fila del «⋯» sigue ocupando ~44 px.
 ### Rediseño · fases 2–5 — rama `feat/redesign-phase-2`
 
 - Arranque: [ULTIMO-ULTIMO-ULTIMO.md](ULTIMO-ULTIMO-ULTIMO.md) actualizado (fase 1 fusionada, CI en verde). Orden: 2.1–2.5, luego 4.1/4.2 ⚠ (borrador), 3.x, 4.3/4.4 y fase 5. Un PR por ítem, test en rojo primero.
