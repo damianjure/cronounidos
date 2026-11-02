@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   blockPresentation,
+  countLabel,
   editorHeadingSummary,
   searchText,
 } from "../src/lib/editor/presentation";
@@ -65,7 +66,8 @@ describe("editor heading summary", () => {
   it("keeps the publication state separate from the edit state", () => {
     expect(editorHeadingSummary(base)).toMatchObject({
       draftBadge: "Borrador · sin publicar",
-      publication: "Todavía no hay versión publicada.",
+      // The pill already says there is no published version.
+      publication: "",
     });
     expect(editorHeadingSummary({ ...base, published: true })).toMatchObject({
       draftBadge: "Borrador · hay versión publicada",
@@ -86,10 +88,17 @@ describe("editor heading summary", () => {
     ).toBe("Finalización prevista 00:30 (19/10/2026) · 870,5 min");
   });
   it.each([
-    [{ busy: false, dirty: false }, "Todo guardado"],
+    [{ busy: false, dirty: false }, "Guardado ✓"],
     [{ busy: false, dirty: true }, "Cambios sin guardar"],
     [{ busy: true, dirty: true }, "Guardando…"],
   ])("reports edit state %o as %s", (state, label) => {
     expect(editorHeadingSummary({ ...base, ...state }).status).toBe(label);
+  });
+});
+describe("counts read as words, not as (s) suffixes", () => {
+  it("uses the singular for one and the plural for the rest", () => {
+    expect(countLabel(1, "persona", "personas")).toBe("1 persona");
+    expect(countLabel(2, "persona", "personas")).toBe("2 personas");
+    expect(countLabel(0, "recurso", "recursos")).toBe("0 recursos");
   });
 });

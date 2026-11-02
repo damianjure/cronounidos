@@ -3,19 +3,34 @@ import { CalendarDays } from "lucide-react";
 import { publicClient } from "@/lib/supabase/public";
 import { SetupNotice } from "@/components/setup-notice";
 import { Button } from "@/components/ui/button";
-import { PublicAgenda, type PublicRow } from "@/components/public-agenda";
+import { type PublicRow } from "@/components/public-agenda";
+import { UpcomingMeetings } from "@/components/upcoming-meetings";
+import { accessContext } from "@/lib/auth";
+import { summarizeMeetings } from "@/lib/agenda/public-summary";
 import { parsePublicNow } from "@/lib/public-now";
 export const dynamic = "force-dynamic";
+// A broken session check must not take the public agenda down with it.
+async function signedIn() {
+  try {
+    const access = await accessContext();
+    return access.state === "approved" || access.state === "pending";
+  } catch {
+    return false;
+  }
+}
 export default async function Home() {
   const client = publicClient();
   const result = client
     ? await client.rpc("public_agenda", { p_meeting: null })
     : null;
   const rows = (result?.data ?? []) as PublicRow[];
-  const now = client
-    ? await client.rpc("public_now", { p_meeting: null })
-    : null;
-  const nowKeys = parsePublicNow(now?.data);
+  const now = client ? await client.rpc("public_now", { p_meeting: null }) : null;
+  const { next, later } = summarizeMeetings(
+    rows,
+    parsePublicNow(now?.data),
+    new Date().getTime(),
+  );
+  const guest = !(await signedIn());
   return (
     <>
       <div className="page-heading">
@@ -29,40 +44,34 @@ export default async function Home() {
           No pudimos cargar la agenda. Probá de nuevo en un rato.
         </div>
       )}
-      <div className="grid">
-        <section className="panel">
-          <div className="section-title">
-            <h2>Próximas reuniones</h2>
-            <CalendarDays size={22} />
-          </div>
-          {rows.length ? (
-            <PublicAgenda rows={rows} nowKeys={nowKeys} />
-          ) : (
-            <div className="empty">
-              <CalendarDays size={42} />
-              <h3>
-                {result?.error
-                  ? "No pudimos cargar la agenda"
-                  : "Todavía no hay reuniones publicadas"}
-              </h3>
-              <p className="muted">
-                {result?.error
-                  ? "Probá de nuevo en unos minutos."
-                  : "Cuando se publique una reunión, vas a ver acá sus horarios."}
-              </p>
-            </div>
-          )}
-        </section>
-        <aside className="stack">
-          <section className="intro">
-            <h2>¿Servís en un equipo?</h2>
-            <p>Ingresá para ver tus asignaciones.</p>
+      {next ? (
+        <UpcomingMeetings next={next} later={later} />
+      ) : (
+        <section className="panel empty">
+          <CalendarDays size={42} />
+          <h2>
+            {result?.error
+              ? "No pudimos cargar la agenda"
+              : "Sin reuniones por ahora"}
+          </h2>
+          <p className="muted">
+            {result?.error
+              ? "Probá de nuevo en unos minutos."
+              : "Los líderes publican cada reunión unos días antes. Volvé a mirar pronto."}
+          </p>
+          {guest && (
             <Button asChild>
               <Link href="/ingresar">Ingresar</Link>
             </Button>
-          </section>
-        </aside>
-      </div>
+          )}
+        </section>
+      )}
+      {guest && next && (
+        <p className="agenda-signin">
+          ¿Servís en un equipo? <Link href="/ingresar">Ingresá</Link> y mirá tus
+          asignaciones.
+        </p>
+      )}
     </>
   );
 }

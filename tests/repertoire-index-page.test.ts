@@ -1,0 +1,81 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import { prerender } from "react-dom/static";
+import { songCountLabel } from "@/lib/music/repertoire";
+
+const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
+vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+import Repertoire from "../src/app/(interno)/repertorio/page";
+
+const uuid = (n: number) =>
+  `50000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const item = (n: number) => ({
+  songId: uuid(100 + n),
+  title: `Canción ${n}`,
+  blockKey: uuid(200),
+  position: n,
+});
+const music = (n: number) => ({
+  scope: "music",
+  version: 1,
+  locked: false,
+  canWrite: true,
+  canShare: true,
+  blocks: [],
+  items: Array.from({ length: n }, (_, i) => item(i)),
+});
+const render = async () => {
+  const { prelude } = await prerender(await Repertoire());
+  return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
+};
+const mount = (views: Record<string, unknown>) => {
+  m.rpc.mockImplementation(async (_n: string, args: { p_meeting: string }) => {
+    const v = views[args.p_meeting];
+    return v === "error"
+      ? { data: null, error: { message: "Forbidden" } }
+      : { data: v, error: null };
+  });
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    user: { id: "u" },
+    client: {
+      rpc: (name: string, args: unknown) => m.rpc(name, args),
+      from: () => {
+        const c: Record<string, unknown> = {};
+        for (const k of ["select", "gte", "neq", "order"]) c[k] = () => c;
+        c.limit = () =>
+          Promise.resolve({
+            data: [
+              { id: uuid(1), title: "Encuentro A", date: "2099-11-01" },
+              { id: uuid(2), title: "Encuentro B", date: "2099-11-08" },
+              { id: uuid(3), title: "Encuentro C", date: "2099-11-15" },
+            ],
+            error: null,
+          });
+        return c;
+      },
+    },
+  });
+};
+beforeEach(() => vi.resetAllMocks());
+
+it("labels the count of songs, never an invented number", () => {
+  expect(songCountLabel(music(3) as never)).toBe("3 canciones");
+  expect(songCountLabel(music(1) as never)).toBe("1 canción");
+  expect(songCountLabel(music(0) as never)).toBe("Sin canciones");
+  expect(songCountLabel({ scope: "shared", shared: null })).toBe(
+    "Repertorio sin compartir",
+  );
+  expect(songCountLabel(null)).toBeNull();
+});
+
+it("each upcoming meeting shows how many songs its repertoire has", async () => {
+  mount({ [uuid(1)]: music(3), [uuid(2)]: music(0), [uuid(3)]: "error" });
+  const html = await render();
+  expect(html).toContain("3 canciones");
+  expect(html).toContain("Sin canciones");
+  // A meeting whose repertoire the caller cannot read just has no count.
+  expect(html).toContain("Encuentro C");
+  expect(html.match(/canci[oó]n/g)?.length).toBeLessThanOrEqual(3);
+  expect(m.rpc).toHaveBeenCalledWith("get_repertoire", { p_meeting: uuid(1) });
+});
