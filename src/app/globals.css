@@ -3510,12 +3510,12 @@ details > summary {
 details > summary::-webkit-details-marker {
   display: none;
 }
-details:not(.overflow-menu, .live-more, .consult-share, .editor-secondary, .block-menu, .no-chevron) > summary {
+details:not(.overflow-menu, .live-more, .consult-share, .editor-secondary, .block-menu, .schedule-more-filters) > summary {
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
-details:not(.overflow-menu, .live-more, .consult-share, .editor-secondary, .block-menu, .no-chevron) > summary::after {
+details:not(.overflow-menu, .live-more, .consult-share, .editor-secondary, .block-menu, .schedule-more-filters) > summary::after {
   content: "";
   flex: none;
   width: 8px;
@@ -3527,7 +3527,7 @@ details:not(.overflow-menu, .live-more, .consult-share, .editor-secondary, .bloc
   transform: translateY(-2px) rotate(45deg);
   transition: transform var(--duration-press) var(--ease-out);
 }
-details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary, .block-menu, .no-chevron) > summary::after {
+details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary, .block-menu, .schedule-more-filters) > summary::after {
   transform: translateY(2px) rotate(225deg);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -3919,9 +3919,6 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   border-radius: var(--radius);
   font-weight: var(--weight-strong);
 }
-.schedule-more-filters > summary::after {
-  content: none;
-}
 /* Open state: a bottom sheet; the summary's overlay is the tap-to-close scrim. */
 .schedule-more-filters[open] > summary::before {
   content: "";
@@ -3967,6 +3964,9 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 }
 .home-next a.button {
   color: var(--text);
+}
+.home-next a.button:not(.button-outline) {
+  color: var(--primary-text);
 }
 .home-step {
   display: grid;
@@ -4066,7 +4066,7 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
     font-weight: var(--weight-bold);
   }
   /* A page's primary action rises to the top bar, left of the bell and profile. */
-  .shell:not([data-preview="mobile"]) .page-heading .button:not(.button-outline) {
+  .shell:not([data-preview="mobile"]) .page-heading .button:not(.button-outline):not(.button-ghost):not(:has(~ .button:not(.button-outline))) {
     position: fixed;
     top: 10px;
     right: calc(var(--space-5) + 44px + 44px + var(--space-3));
@@ -4094,5 +4094,10 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+}
+@media print {
+  .back-link.no-print {
+    display: none;
   }
 }

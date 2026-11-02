@@ -81,7 +81,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   // it, discarding anything typed or opened meanwhile. Pieces that only one
   // audience gets stay in fixed slots so the content keeps its position.
   const section = navigation.all
-    .filter((entry) => path.startsWith(entry.href))
+    .filter((entry) => path === entry.href || path.startsWith(`${entry.href}/`))
     .sort((a, b) => b.href.length - a.href.length)[0];
   const crumbs = section
     ? [
@@ -89,7 +89,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
         ...(path.length > section.href.length
           ? [
               {
-                label: path.endsWith("/nueva") ? "Nueva reunión" : "Detalle",
+                label:
+                  path === "/cronograma/nueva" ? "Nueva reunión" : "Detalle",
                 href: path,
               },
             ]

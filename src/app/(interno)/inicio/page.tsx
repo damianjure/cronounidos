@@ -225,7 +225,9 @@ export default async function Dashboard() {
                   ? "Publicala cuando esté lista."
                   : assignments.length
                     ? "Confirmá si podés estar en cada una."
-                    : "No tenés nada para responder."}
+                    : assignmentsFailed
+                      ? "Mirá el cronograma y tus asignaciones."
+                      : "No tenés nada para responder."}
               </p>
               <Button asChild>
                 <Link
