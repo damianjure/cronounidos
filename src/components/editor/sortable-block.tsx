@@ -4,10 +4,11 @@ import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, ArrowUp, ArrowDown } from "lucide-react";
 import { BlockIcon } from "./block-icon";
 import { isFreeBlock, type EditorBlock } from "@/lib/editor/model";
-import { countLabel } from "@/lib/editor/presentation";
+import { countLabel, rowPeople } from "@/lib/editor/presentation";
 export function SortableBlock({
   block,
   typeName,
+  people,
   time,
   index,
   count,
@@ -26,6 +27,7 @@ export function SortableBlock({
 }: {
   block: EditorBlock;
   typeName?: string;
+  people: { id: string; name: string }[];
   time: { label: string; dayOffset: number };
   index: number;
   count: number;
@@ -52,6 +54,7 @@ export function SortableBlock({
     isDragging,
   } = useSortable({ id: block.clientKey });
   const free = isFreeBlock(block);
+  const who = rowPeople(block, people);
   return (
     <li
       ref={setNodeRef}
@@ -123,25 +126,38 @@ export function SortableBlock({
         className="block-meta"
         onClick={onSelect}
       >
-        <small>
-          {free
-            ? "Sin actividad"
-            : block.subactivities.length
-              ? countLabel(block.subactivities.length, "paralela", "paralelas")
-              : (typeName ?? "Actividad principal")}
+        <small className="block-meta-line">
+          {free ? (
+            "Sin actividad"
+          ) : (
+            <>
+              {block.subactivities.length > 0 && (
+                <>
+                  {countLabel(
+                    block.subactivities.length,
+                    "paralela",
+                    "paralelas",
+                  )}
+                  {" · "}
+                </>
+              )}
+              <span
+                className={`block-people${who.empty ? " block-people-empty" : ""}`}
+                title={who.empty ? undefined : who.full}
+                aria-hidden={who.empty ? undefined : "true"}
+              >
+                {who.visible}
+              </span>
+              {!who.empty && (
+                <span className="visually-hidden">Responsables: {who.full}</span>
+              )}
+            </>
+          )}
           {block.visibility === "internal" ? " · Interna" : ""}
         </small>
-        {(block.responsibles.length > 0 || block.resourceIds.length > 0) && (
+        {block.resourceIds.length > 0 && (
           <small>
-            {block.responsibles.length > 0
-              ? countLabel(block.responsibles.length, "persona", "personas")
-              : ""}
-            {block.responsibles.length > 0 && block.resourceIds.length > 0
-              ? " · "
-              : ""}
-            {block.resourceIds.length > 0
-              ? countLabel(block.resourceIds.length, "recurso", "recursos")
-              : ""}
+            {countLabel(block.resourceIds.length, "recurso", "recursos")}
           </small>
         )}
       </span>
