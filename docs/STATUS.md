@@ -4,6 +4,10 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Pendientes post-rediseño (corte 02/11/2026)
+
+- A1 Espaciado y jerarquía en celular (rama `chore/a1-mobile-density`, solo CSS): ayuda bajo el título a `--text-sm`, márgenes de página y paneles de 16 px en ≤ 700 px, el panel de actividades del editor sin marco propio, barra de acciones del editor más baja y sin partir «Simular publicación», «Más» como una tarjeta por grupo con separadores y `.panel > h2` con menos aire. RED observado (6 fallas en `tests/css-mobile-density.test.ts`), luego verde; build, 1412 unitarios y 453 de permisos pasan. Visto en el Galaxy S23: Más y editor (390 px, modo oscuro). **No visto:** modo claro, escritorio.
+
 - A2 Calendario en celular (rama `feat/a2-calendar-grid`): cada día con reuniones muestra hasta 3 puntos (relleno = tipo, borde = cobertura con los `--status-*`, «+N» si hay más) en la celda; la leyenda en celular queda en «Borde = cobertura. Punto = tipo de reunión.» (el detalle de colores sigue en el texto de cada reunión del día elegido y en escritorio). Las celdas bajan de ~92 a 56 px porque el enlace «+» invisible de cada día vacío ya no ocupa lugar (queda solo con foco de teclado; crear sigue en la tarjeta del día). RED observado (5 fallas), luego verde. Visto en el Galaxy S23 (noviembre 2026, modo oscuro). **No visto:** días con 2 o más reuniones o con cobertura verde/roja (solo hay una reunión de prueba), modo claro.
 ### Rediseño · fases 2–5 — rama `feat/redesign-phase-2`
 
