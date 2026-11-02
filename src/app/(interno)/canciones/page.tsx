@@ -21,6 +21,7 @@ export default async function Songs({
     page?: string;
     nuevo?: string;
     agregar?: string;
+    etiqueta?: string;
     ok?: string;
     error?: string;
   }>;
@@ -123,6 +124,9 @@ export default async function Songs({
       </>
     );
   const q = (query.q ?? "").slice(0, 200);
+  const tag = ["music", "choir", "both"].includes(query.etiqueta ?? "")
+    ? query.etiqueta!
+    : null;
   const page = Math.max(
     1,
     Math.min(100000, Number.parseInt(query.page ?? "1", 10) || 1),
@@ -133,6 +137,7 @@ export default async function Songs({
         p_org: a.orgId,
         p_query: q,
         p_page: page,
+        p_tag: tag,
       }),
       a.client.rpc("can_edit_meetings", { p_org: a.orgId }),
     ]);
@@ -183,7 +188,9 @@ export default async function Songs({
     ),
   );
   const pageLink = (n: number) =>
-    `/canciones?${new URLSearchParams({ q, page: String(n) })}`;
+    `/canciones?${new URLSearchParams({ q, page: String(n), ...(tag ? { etiqueta: tag } : {}) })}`;
+  const tagLink = (value: string | null) =>
+    `/canciones?${new URLSearchParams({ ...(q ? { q } : {}), ...(value ? { etiqueta: value } : {}) })}`;
   return (
     <>
       <div className="page-heading">
@@ -209,8 +216,28 @@ export default async function Songs({
           Buscar por título o artista
           <input type="search" name="q" defaultValue={q} maxLength={200} />
         </label>
+        {tag && <input type="hidden" name="etiqueta" value={tag} />}
         <button className="button button-outline">Buscar</button>
       </form>
+      <nav className="editor-toolbar" aria-label="Filtrar por etiqueta">
+        {(
+          [
+            [null, "Todas"],
+            ["music", "Música"],
+            ["choir", "Coro"],
+            ["both", "Coro y Música"],
+          ] as const
+        ).map(([value, label]) => (
+          <Link
+            key={label}
+            className="button button-outline"
+            href={tagLink(value)}
+            aria-current={tag === value ? "true" : undefined}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
       {addPanel}
       <p className="muted">
         Página {page}, hasta 50 canciones por página. El acceso a Spotify o

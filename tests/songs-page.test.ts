@@ -132,3 +132,38 @@ it("someone who cannot write never sees add affordances", async () => {
   expect(found).not.toContain("¿La agregás?");
   expect(found).toContain("No encontramos");
 });
+
+it("offers Todas · Música · Coro · Coro y Música and filters in the query", async () => {
+  mount({ songs: [song(1, "Cuán grande es Él")] });
+  const html = await render({ q: "grande", etiqueta: "choir" });
+  const nav = html.match(
+    /<nav[^>]*aria-label="Filtrar por etiqueta"[^>]*>(.*?)<\/nav>/,
+  );
+  expect(nav).not.toBeNull();
+  const labels = [...nav![1].matchAll(/<a [^>]*>([^<]+)</g)].map((x) => x[1]);
+  expect(labels).toEqual(["Todas", "Música", "Coro", "Coro y Música"]);
+  expect(nav![1]).toMatch(/<a [^>]*aria-current="true"[^>]*>Coro</);
+  expect(nav![1]).toContain("etiqueta=music");
+  // Searching keeps the chosen tag.
+  expect(html).toContain(
+    '<input type="hidden" name="etiqueta" value="choir"/>',
+  );
+  expect(nav![1]).toContain("q=grande");
+  expect(m.rpc).toHaveBeenCalledWith("search_song_library", {
+    p_org: "org",
+    p_query: "grande",
+    p_page: 1,
+    p_tag: "choir",
+  });
+});
+
+it("ignores an unknown tag instead of sending it", async () => {
+  mount({ songs: [song(1, "Cuán grande es Él")] });
+  await render({ etiqueta: "otra" });
+  expect(m.rpc).toHaveBeenCalledWith("search_song_library", {
+    p_org: "org",
+    p_query: "",
+    p_page: 1,
+    p_tag: null,
+  });
+});
