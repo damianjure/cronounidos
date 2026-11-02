@@ -7,6 +7,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 ### Rediseño · fases 2–5 — rama `feat/redesign-phase-2`
 
 - Arranque: [ULTIMO-ULTIMO-ULTIMO.md](ULTIMO-ULTIMO-ULTIMO.md) actualizado (fase 1 fusionada, CI en verde). Orden: 2.1–2.5, luego 4.1/4.2 ⚠ (borrador), 3.x, 4.3/4.4 y fase 5. Un PR por ítem, test en rojo primero.
+- 3.3 Mi área (rama `feat/redesign-3-3`): el área y la reunión se eligen con dos selectores y un botón «Ver» (GET, sin JavaScript; el selector de área solo aparece con más de una). «Colabora» y «Solo ve» se muestran como «Integrante» (`levelLabel`, inicio, Equipo del área, lista de Administración); los valores de la base (`collaborator`/`viewer`) no cambian. Los controles que ELIGEN el nivel (Equipo del área, ficha de la persona) usan «Integrante · colabora» / «Integrante · solo ve» para no perder la distinción. «Integrante» sigue siendo provisorio. Visto por tests unitarios; la página necesita sesión (E2E en CI).
 - Sin PRs de fase 2 abiertos todavía.
 
 ## En main / producción

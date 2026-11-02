@@ -2870,3 +2870,16 @@ h3 {
 .skeleton-toolbar { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-5); }
 @keyframes skeleton-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; background: var(--skeleton); } }
+
+/* Mi área: selector de área y de reunión en una línea. */
+.area-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-4);
+  margin-block: var(--space-5);
+}
+.area-picker .field {
+  flex: 1 1 220px;
+  min-width: 0;
+}

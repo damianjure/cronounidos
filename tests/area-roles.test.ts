@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   accessSummary,
   levelLabel,
+  levelChoiceLabel,
+  areaLevels,
   saveAccessInput,
   specialRoleLabel,
 } from "@/lib/area-roles";
@@ -55,8 +57,15 @@ describe("accessSummary", () => {
 describe("labels and input", () => {
   it("names levels and special roles in Spanish", () => {
     expect(levelLabel("responsible")).toBe("Responsable");
-    expect(levelLabel("collaborator")).toBe("Colabora");
-    expect(levelLabel("viewer")).toBe("Solo ve");
+    // Both non-responsible levels read as one role; the stored values stay.
+    expect(levelLabel("collaborator")).toBe("Integrante");
+    expect(levelLabel("viewer")).toBe("Integrante");
+    expect(areaLevels).toEqual(["responsible", "collaborator", "viewer"]);
+    // A control that picks the level still has to tell the two apart.
+    expect(levelChoiceLabel("collaborator")).not.toBe(levelChoiceLabel("viewer"));
+    expect(levelChoiceLabel("collaborator")).toContain("Integrante");
+    expect(levelChoiceLabel("viewer")).toContain("Integrante");
+    expect(levelChoiceLabel("responsible")).toBe("Responsable");
     expect(specialRoleLabel("production")).toBe("Producción");
     expect(specialRoleLabel(null)).toBe("Ninguno");
   });

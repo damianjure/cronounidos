@@ -5,10 +5,17 @@ export const specialRoles = ["production", "consulta", "admin"] as const;
 export type AreaLevel = (typeof areaLevels)[number];
 export type SpecialRole = (typeof specialRoles)[number];
 
+// Collaborator and viewer read as one role on screen; the stored values do not
+// change. Controls that choose the level use levelChoiceLabel to keep them apart.
 const levelNames: Record<AreaLevel, string> = {
   responsible: "Responsable",
-  collaborator: "Colabora",
-  viewer: "Solo ve",
+  collaborator: "Integrante",
+  viewer: "Integrante",
+};
+const choiceNames: Record<AreaLevel, string> = {
+  responsible: "Responsable",
+  collaborator: "Integrante · colabora",
+  viewer: "Integrante · solo ve",
 };
 const specialNames: Record<SpecialRole, string> = {
   production: "Producción",
@@ -16,6 +23,7 @@ const specialNames: Record<SpecialRole, string> = {
   admin: "Admin",
 };
 export const levelLabel = (level: AreaLevel) => levelNames[level];
+export const levelChoiceLabel = (level: AreaLevel) => choiceNames[level];
 export const specialRoleLabel = (role: SpecialRole | null) =>
   role ? specialNames[role] : "Ninguno";
 

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { loadNavContext } from "@/lib/nav-context";
 import { areaTeamSchema } from "@/lib/area-prep";
-import { levelLabel } from "@/lib/area-roles";
+import { levelChoiceLabel, levelLabel } from "@/lib/area-roles";
 import { SubmitButton } from "@/components/submit-button";
 import { removeAreaMember, saveAreaMember } from "../actions";
 
@@ -11,7 +11,7 @@ const messages: Record<string, string> = {
   quitada: "Persona quitada del área.",
 };
 
-/** U3 · Responsable «Equipo del área»: people with an account, Colabora / Solo ve. */
+/** U3 · Responsable «Equipo del área»: people with an account, Integrante (colabora o solo ve). */
 export default async function AreaTeam({
   searchParams,
 }: {
@@ -78,8 +78,10 @@ export default async function AreaTeam({
                     <label className="field">
                       Rol
                       <select name="level" defaultValue={m.level}>
-                        <option value="collaborator">Colabora</option>
-                        <option value="viewer">Solo ve</option>
+                        <option value="collaborator">
+                          {levelChoiceLabel("collaborator")}
+                        </option>
+                        <option value="viewer">{levelChoiceLabel("viewer")}</option>
                       </select>
                     </label>
                     <SubmitButton variant="outline">Cambiar</SubmitButton>
@@ -118,8 +120,10 @@ export default async function AreaTeam({
             <label className="field">
               Rol
               <select name="level" defaultValue="collaborator">
-                <option value="collaborator">Colabora</option>
-                <option value="viewer">Solo ve</option>
+                <option value="collaborator">
+                          {levelChoiceLabel("collaborator")}
+                        </option>
+                <option value="viewer">{levelChoiceLabel("viewer")}</option>
               </select>
             </label>
             <SubmitButton>Sumar al área</SubmitButton>

@@ -7,7 +7,7 @@ import { AccessDenied } from "@/components/access-denied";
 import {
   accessSummary,
   areaLevels,
-  levelLabel,
+  levelChoiceLabel,
   specialRoles,
   specialRoleLabel,
   type AreaLevel,
@@ -151,7 +151,7 @@ export default async function AdminMemberCard({
                   <option value="">Sin rol en esta área</option>
                   {areaLevels.map((l) => (
                     <option key={l} value={l}>
-                      {levelLabel(l as AreaLevel)}
+                      {levelChoiceLabel(l as AreaLevel)}
                     </option>
                   ))}
                 </select>
