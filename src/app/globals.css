@@ -2780,7 +2780,7 @@ h3 {
 .shell .editor-timeline .editor-block {
   grid-template-columns: 44px auto minmax(0, 1fr) auto;
   grid-template-areas:
-    "handle time title title"
+    "handle time title duration"
     "handle meta meta duration";
   column-gap: var(--space-2);
   row-gap: 2px;
@@ -2797,7 +2797,7 @@ h3 {
 }
 .shell .editor-timeline .editor-block .block-select {
   grid-area: title;
-  min-height: 44px;
+  min-height: 36px;
   padding: 0;
   overflow-wrap: normal;
   hyphens: auto;
@@ -2813,12 +2813,22 @@ h3 {
 .block-meta {
   grid-area: meta;
   min-width: 0;
+  min-height: 24px;
   color: var(--muted);
   cursor: pointer;
 }
 .block-meta small {
   display: block;
   font-size: var(--text-xs);
+}
+/* Names never wrap: the row keeps its height, the full list is in title and the hidden text. */
+.block-meta-line {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.block-people-empty {
+  color: var(--muted);
 }
 .shell .editor-timeline .editor-block .duration-field {
   grid-area: duration;
@@ -2835,7 +2845,7 @@ h3 {
   .shell:not([data-preview="mobile"]) .editor-timeline .editor-block {
     grid-template-columns: 44px auto minmax(0, 1fr) auto auto;
     grid-template-areas:
-      "handle time title title moves"
+      "handle time title duration moves"
       "handle meta meta duration moves";
     /* Two 44px lines plus padding stay under the compact-row budget. */
     padding-block: var(--space-2);
