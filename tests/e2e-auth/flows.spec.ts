@@ -576,15 +576,16 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
     .getByRole("button", { name: "Agregar puestos", exact: true })
     .click();
   const position = page
-    .locator(".member-list > li")
+    .locator(".position-list > li")
     .filter({
       has: page.getByRole("heading", {
-        name: `Operador ${suffix} #1 · Crítico`,
+        name: `Operador ${suffix} #1`,
         exact: true,
       }),
     });
+  await expect(position).toContainText("Crítico");
   await expect(position).toContainText("Vacante");
-  await position.locator("summary", { hasText: "Asignar persona" }).click();
+  await position.locator("summary", { hasText: /^Asignar$/ }).click();
   await position.locator('select[name="personId"]').selectOption(person.id);
   await position.locator('input[name="ack"]').last().check();
   await position.getByRole("button", { name: "Guardar asignación" }).click();
@@ -684,7 +685,7 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
     }
   }
   await page.reload();
-  await position.locator("summary", { hasText: "Reemplazar persona" }).click();
+  await position.locator("summary", { hasText: /^Reemplazar$/ }).click();
   await position
     .locator('select[name="personId"]')
     .selectOption(replacement.id);

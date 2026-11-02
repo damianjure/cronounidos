@@ -2943,6 +2943,7 @@ h3 {
 @keyframes skeleton-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; background: var(--skeleton); } }
 
+/* Menú «⋯» (de #70): acciones secundarias sin JavaScript. */
 /* Cronograma: una sola barra de filtros, filas con acciones a la vista y «⋯». */
 .schedule-bar {
   display: flex;
@@ -3008,6 +3009,59 @@ h3 {
   padding: 0 var(--space-3);
   text-align: left;
 }
+
+/* Puestos: cobertura arriba y un puesto por tarjeta. */
+.coverage-summary {
+  display: grid;
+  gap: var(--space-2);
+  margin-block: var(--space-5);
+  padding: var(--space-5);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.coverage-summary p {
+  margin: 0;
+}
+.coverage-bar {
+  height: 8px;
+  background: var(--wash);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.coverage-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--coverage-stripe-gray);
+}
+.coverage-summary[data-state="red"] .coverage-bar > span {
+  background: var(--coverage-stripe-red);
+}
+.coverage-summary[data-state="yellow"] .coverage-bar > span {
+  background: var(--coverage-stripe-yellow);
+}
+.coverage-summary[data-state="green"] .coverage-bar > span {
+  background: var(--coverage-stripe-green);
+}
+.coverage-state {
+  font-weight: var(--weight-strong);
+}
+.position-list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+}
+.position-card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.position-head {
 .editor-toolbar {
   align-items: center;
 }
@@ -3039,6 +3093,38 @@ h3 {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+}
+.position-head h3,
+.position-holder {
+  margin: 0;
+}
+.position-holder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.position-holder .pill[data-state="confirmed"],
+.position-head .pill[data-state="confirmed"] {
+  background: var(--coverage-green-bg);
+  color: var(--coverage-green-fg);
+}
+.position-head .pill[data-state="pending"],
+.position-holder .pill[data-state="pending"] {
+  background: var(--coverage-yellow-bg);
+  color: var(--coverage-yellow-fg);
+}
+.position-head .pill[data-state="unavailable"],
+.position-holder .pill[data-state="unavailable"],
+.position-holder .pill[data-state="vacant"] {
+  background: var(--coverage-red-bg);
+  color: var(--coverage-red-fg);
+}
+.position-card details > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
   margin-block: var(--space-4);
 }
 .person-card {
