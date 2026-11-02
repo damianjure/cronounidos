@@ -2951,8 +2951,15 @@ h3 {
   display: flex;
   align-items: center;
   font-weight: 600;
+}
 /* Mi área: selector de área y de reunión en una línea. */
 .area-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-4);
+  margin-block: var(--space-5);
+}
 /* Menú «⋯» (de #70): acciones secundarias sin JavaScript. */
 /* Cronograma: una sola barra de filtros, filas con acciones a la vista y «⋯». */
 .schedule-bar {
@@ -3076,6 +3083,12 @@ h3 {
   border-radius: var(--radius);
 }
 .position-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
 .editor-toolbar {
   align-items: center;
 }
