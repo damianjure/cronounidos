@@ -7,6 +7,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 ### Rediseño · fases 2–5 — rama `feat/redesign-phase-2`
 
 - Arranque: [ULTIMO-ULTIMO-ULTIMO.md](ULTIMO-ULTIMO-ULTIMO.md) actualizado (fase 1 fusionada, CI en verde). Orden: 2.1–2.5, luego 4.1/4.2 ⚠ (borrador), 3.x, 4.3/4.4 y fase 5. Un PR por ítem, test en rojo primero.
+- 5.6 Más, 404, Nueva reunión, Tipos y plantillas (rama `feat/redesign-5-6`): «Más» agrupa sus enlaces bajo «Reuniones», «Música y pedidos», «Personas» y «Administración» (solo los grupos que tienen algo; «Tu cuenta» sigue al final; los 15 `NavKey` caen en exactamente un grupo); el 404 explica los motivos posibles («enlace mal escrito», «la página ya no existe») y cómo pedir acceso, sin afirmar cuál fue; en «Nueva reunión» Tipo y Plantilla van antes del título y Serie después; «Eliminar tipo» pasa al menú «⋯» de cada tipo (se copió `OverflowMenu` y su CSS de #70; el contenido es idéntico y desaparece del diff al fusionar). Pruebas: `tests/screens-5-6.test.ts` (4); los E2E autenticados de «Más» usan «Tu cuenta», que no cambió. No visto con sesión real.
 - Sin PRs de fase 2 abiertos todavía.
 
 ## En main / producción
