@@ -4,6 +4,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+- A2 Calendario en celular (rama `feat/a2-calendar-grid`): cada día con reuniones muestra hasta 3 puntos (relleno = tipo, borde = cobertura con los `--status-*`, «+N» si hay más) en la celda; la leyenda en celular queda en «Borde = cobertura. Punto = tipo de reunión.» (el detalle de colores sigue en el texto de cada reunión del día elegido y en escritorio). Las celdas bajan de ~92 a 56 px porque el enlace «+» invisible de cada día vacío ya no ocupa lugar (queda solo con foco de teclado; crear sigue en la tarjeta del día). RED observado (5 fallas), luego verde. Visto en el Galaxy S23 (noviembre 2026, modo oscuro). **No visto:** días con 2 o más reuniones o con cobertura verde/roja (solo hay una reunión de prueba), modo claro.
 ### Rediseño · fases 2–5 — rama `feat/redesign-phase-2`
 
 - Arranque: [ULTIMO-ULTIMO-ULTIMO.md](ULTIMO-ULTIMO-ULTIMO.md) actualizado (fase 1 fusionada, CI en verde). Orden: 2.1–2.5, luego 4.1/4.2 ⚠ (borrador), 3.x, 4.3/4.4 y fase 5. Un PR por ítem, test en rojo primero.
