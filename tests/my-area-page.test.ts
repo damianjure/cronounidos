@@ -108,3 +108,39 @@ it.each([
   expect(html).toContain("No pudimos cargar tu área");
   expect(html).not.toContain("Sin tareas en esta reunión");
 });
+const task = (n: number, over: Record<string, unknown>) => ({
+  id: uid(n),
+  title: `Tarea ${n}`,
+  note: null,
+  required: false,
+  done: false,
+  doneAt: null,
+  doneByProduction: false,
+  canClose: false,
+  assignees: [],
+  ...over,
+});
+const prep = (tasks: unknown[]) => ({
+  data: {
+    meetingId: uid(1),
+    teamId: uid(10),
+    state: "pending",
+    canManage: false,
+    tasks,
+  },
+  error: null,
+});
+it("the next step is the first unfinished required task", async () => {
+  withPrep(() => prep([task(21, {}), task(22, { required: true }), task(23, { required: true, done: true })]));
+  const html = await render();
+  expect(html).toContain("Tu próximo paso");
+  expect(html).toMatch(/area-next-title">Tarea 22</);
+});
+it("no next step remains when every task is done", async () => {
+  withPrep(() => prep([task(21, { done: true })]));
+  expect(await render()).not.toContain("Tu próximo paso");
+});
+it("a viewer sees the «Solo ver» chip", async () => {
+  mount([{ teamId: uid(10), name: "Música", level: "viewer" }]);
+  expect(await render()).toContain("Solo ver");
+});
