@@ -32,7 +32,7 @@ export function matrixSummary(rows: MatrixRow[]) {
     percentage === null
       ? "Sin requeridos"
       : `${confirmed}/${required.length} confirmados${criticalMissing ? " · Falta crítico" : ""}`;
-  return { label, color };
+  return { label, color, confirmed, total: required.length };
 }
 
 // Count behind the coverage bar. The colour is matrixSummary's, so the rules
