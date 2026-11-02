@@ -33,6 +33,7 @@ import { liveReadFailure } from "@/lib/live/errors";
 import { nextStep, partIndicator, runningPart } from "@/lib/program/parts";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import { StageControls } from "./stage-controls";
+import { StageMessage } from "./stage-message";
 import { LiveMessageComposer } from "./live-message-composer";
 import { useWakeLock } from "./use-wake-lock";
 import {
@@ -984,14 +985,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             </Button>
           </div>
           {snapshot.stageMessage && (
-            <section
-              className="live-card live-message"
-              role="status"
-              aria-label="Mensaje de la consola"
-            >
-              <p className="live-tag">Mensaje</p>
-              <p className="live-stage-next">{snapshot.stageMessage.body}</p>
-            </section>
+            <StageMessage body={snapshot.stageMessage.body} />
           )}
           <section
             className="live-card live-now"

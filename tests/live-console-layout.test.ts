@@ -1,6 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { readFileSync } from "node:fs";
 
 vi.mock("@/lib/supabase/browser", () => ({ browserClient: () => null }));
 vi.mock("@/app/(interno)/en-vivo/[id]/actions", () => ({
@@ -11,6 +12,7 @@ vi.mock("@/app/(interno)/en-vivo/[id]/actions", () => ({
   listLiveCandidates: vi.fn(),
 }));
 import { LiveConsole } from "@/components/live/live-console";
+import { StageMessage } from "@/components/live/stage-message";
 import { liveSnapshot } from "@/lib/live/model";
 
 const uid = (n: number) => `50000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -23,8 +25,11 @@ const block = (n: number, name: string, status: "pending" | "running" | "finishe
   actualEnd: status === "finished" ? start : null,
   status,
 });
-const snapshot = (canOperate: boolean) =>
+const snapshot = (canOperate: boolean, stageMessage: string | null = null) =>
   liveSnapshot.parse({
+    stageMessage: stageMessage
+      ? { id: uid(30), body: stageMessage, at: "2099-11-01T13:04:00Z" }
+      : null,
     meetingId: uid(1),
     title: "Encuentro DEMO",
     revisionId: uid(2),
@@ -41,8 +46,10 @@ const snapshot = (canOperate: boolean) =>
       block(11, "Prédica", "pending", "2099-11-01T13:10:00Z"),
     ],
   });
-const render = (canOperate: boolean) =>
-  renderToStaticMarkup(h(LiveConsole, { initial: snapshot(canOperate) }));
+const render = (canOperate: boolean, stageMessage: string | null = null) =>
+  renderToStaticMarkup(
+    h(LiveConsole, { initial: snapshot(canOperate, stageMessage) }),
+  );
 
 it("lays the console out in two columns: now and next on the left, the plan on the right", () => {
   const html = render(true);
@@ -74,4 +81,19 @@ it("marks a reader who cannot operate with a «Solo ver» pill", () => {
 
 it("shows no «Solo ver» pill to who operates", () => {
   expect(render(true)).not.toContain("Solo ver");
+});
+
+// 4.4: the message is what the stage must read from far away.
+it("gives the stage message its own, larger type instead of the next-activity size", () => {
+  const html = renderToStaticMarkup(h(StageMessage, { body: "Estirar 2 min" }));
+  expect(html).toMatch(
+    /aria-label="Mensaje de la consola"[^>]*><p class="live-tag">Mensaje<\/p><p class="live-stage-message-text">Estirar 2 min<\/p>/,
+  );
+  const css = readFileSync("src/app/globals.css", "utf8");
+  const size = (selector: string) => {
+    const rule = css.match(new RegExp(`${selector.replace(".", "\\.")}\\s*\\{[^}]*font-size:\\s*clamp\\(([^)]*)\\)`));
+    expect(rule, selector).not.toBeNull();
+    return parseFloat(rule![1].split(",").pop()!);
+  };
+  expect(size(".live-stage-message-text")).toBeGreaterThan(size(".live-stage-next"));
 });
