@@ -85,6 +85,9 @@ export default async function More() {
         </Link>
       </nav>
       {access.state === "approved" && (
+        <p className="muted more-account">{access.user.email}</p>
+      )}
+      {access.state === "approved" && (
         <LogoutForm className="more-signout">
           <SubmitButton variant="outline">Cerrar sesión</SubmitButton>
         </LogoutForm>

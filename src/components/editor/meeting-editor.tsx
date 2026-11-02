@@ -935,7 +935,15 @@ export function MeetingEditor({
           title={active?.name || "Editar actividad"}
           subtitle={
             active && !activeFree
-              ? blockPresentation(currentType?.name ?? active.name).description
+              ? [
+                  currentType?.name !== active.name && currentType?.name,
+                  editorAgenda(snapshot, catalog)
+                    .find((b) => b.id === active.clientKey)
+                    ?.start,
+                  `${Math.round(active.durationSeconds / 60)} min`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")
               : undefined
           }
           onClose={closeEdit}

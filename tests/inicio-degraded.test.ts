@@ -60,7 +60,7 @@ it("keeps the page when one card query fails and flags only that card", async ()
   setup({ upcoming: { data: null, error: failure } });
   const html = await render();
   expect(html).toContain("Tus asignaciones");
-  expect(html).toContain("Cerrar sesión");
+  expect(html).toContain("Tu próximo paso");
   expect(html).toContain("No pudimos cargar las próximas reuniones");
   expect(html).not.toContain("No pudimos cargar tus asignaciones");
 });
@@ -79,7 +79,7 @@ it("renders even if every query fails", async () => {
   });
   const html = await render();
   expect(html).toContain("<h1>Inicio</h1>");
-  expect(html).toContain("Tu cuenta");
+  expect(html).toContain("Tu próximo paso");
 });
 it("shows the happy path unchanged", async () => {
   setup({});

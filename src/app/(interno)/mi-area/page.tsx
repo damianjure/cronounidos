@@ -80,6 +80,11 @@ export default async function MyArea({
       <div className="page-heading">
         <div>
           <h1>Mi área · {area.name}</h1>
+          {mine.find((x) => x.teamId === area.id)?.level === "viewer" && (
+            <p>
+              <span className="pill live-readonly">Solo ver</span>
+            </p>
+          )}
           <p className="muted">
             Preparación de la reunión, aparte de la cobertura de personas.
           </p>
@@ -174,11 +179,14 @@ async function Preparation({
   const parsed = areaPrepSchema.safeParse(prep.data);
   if (prep.error || !parsed.success)
     return (
-      <section className="panel">
-        <p className="muted" role="status">
-          No tenés tareas asignadas en esta reunión, así que no se muestra el
-          contenido de tu área.
+      <section className="panel home-step">
+        <p className="home-next-kicker">Tu próximo paso</p>
+        <p className="empty" role="status">
+          Sin tareas en esta reunión. Solo ves lo asignado a vos.
         </p>
+        <Link className="link-action" href="/inicio">
+          Ver mis asignaciones
+        </Link>
       </section>
     );
   const { tasks, state, canManage } = parsed.data;

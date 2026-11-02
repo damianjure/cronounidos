@@ -100,13 +100,11 @@ it("upcoming authorized list opens consultation without exposing edit", async ()
   expect(m.upcoming).toHaveBeenCalledWith(3);
 });
 
-it("sign-out and email live in the account section at the end, not the heading", async () => {
+it("account details leave Inicio for «Más»", async () => {
   m.rpc.mockResolvedValue({ data: false, error: null });
   const html = renderToStaticMarkup(await Dashboard());
-  const account = html.indexOf("Tu cuenta");
-  expect(account).toBeGreaterThan(html.indexOf("Tu próximo paso"));
-  expect(html.indexOf("Cerrar sesión")).toBeGreaterThan(account);
-  expect(html.indexOf("qa@cronounidos.invalid")).toBeGreaterThan(account);
+  expect(html).not.toContain("Cerrar sesión");
+  expect(html).not.toContain("qa@cronounidos.invalid");
 });
 const row = (meeting: string, title: string, startsAt: string, n = 1) => ({
   assignment_id: `${meeting.slice(0, -1)}${n}`,

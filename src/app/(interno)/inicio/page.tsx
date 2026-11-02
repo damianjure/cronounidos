@@ -6,7 +6,6 @@ import { listFilters } from "@/lib/schedule-list";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { requireAccess } from "@/lib/auth";
-import { LogoutForm } from "@/components/logout-form";
 import { calendarAssignment } from "@/lib/calendar/ics";
 import { onboardingSteps } from "@/lib/onboarding";
 import { homeNextCard } from "@/lib/home-next";
@@ -248,6 +247,7 @@ export default async function Dashboard() {
               </Button>
             </>
           )}
+          {responsibleArea && <Link href="/mi-area">Mi área</Link>}
         </section>
       )}
       {nextMeeting && nextCard && (
@@ -490,26 +490,6 @@ export default async function Dashboard() {
           </form>
         </section>
       )}
-      <section className="panel" aria-labelledby="account-title">
-        <h2 id="account-title">Tu cuenta</h2>
-        <p className="muted">{access.user.email}</p>
-        <p>
-          <Link className="touch-link" href="/disponibilidad">
-            Mi disponibilidad
-          </Link>
-        </p>
-        <div className="auth-links">
-          {canEdit && <Link href="/cronograma">Ver cronograma</Link>}
-          {responsibleArea && <Link href="/mi-area">Mi área</Link>}
-          <Link href="/personas">Personas y equipos</Link>
-          <Link href="/confirmaciones">Confirmaciones</Link>
-          <Link href="/feedback">Mi feedback</Link>
-          {canAdmin && <Link href="/administracion">Administrar accesos</Link>}
-        </div>
-        <LogoutForm>
-          <SubmitButton variant="outline">Cerrar sesión</SubmitButton>
-        </LogoutForm>
-      </section>
     </>
   );
 }
