@@ -36,11 +36,12 @@ export function NoticeBell() {
           Date.now() - lastCount.current.at < COUNT_REUSE_MS
         )
           return;
-        lastCount.current = { userId, at: Date.now() };
         const result = await client
           .from("assignment_notifications")
           .select("id", { count: "exact", head: true })
           .is("read_at", null);
+        if (!result.error && active)
+          lastCount.current = { userId, at: Date.now() };
         if (active) setCount(result.error ? null : (result.count ?? 0));
       } catch {
         if (active) setCount(null);

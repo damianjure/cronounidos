@@ -15,7 +15,11 @@ import { useNavContext } from "./use-nav-context";
 import { navIcons as icons } from "./nav-icons";
 // Starts empty and needs Supabase Realtime, so it loads after hydration.
 const LiveMessageBanner = dynamic(
-  () => import("./live-message-banner").then((m) => m.LiveMessageBanner),
+  () =>
+    import("./live-message-banner")
+      .then((m) => m.LiveMessageBanner)
+      // Optional: a failed chunk must never take the page down.
+      .catch(() => () => null),
   { ssr: false },
 );
 const sidebarGroups: { title: string; keys: NavKey[] }[] = [
