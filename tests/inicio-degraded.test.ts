@@ -66,7 +66,9 @@ it("keeps the page when one card query fails and flags only that card", async ()
 });
 it("flags assignments when my_assignment_calendar fails or is malformed", async () => {
   setup({ mine: { data: null, error: failure } });
-  expect(await render()).toContain("No pudimos cargar tus asignaciones");
+  const failed = await render();
+  expect(failed).toContain("No pudimos cargar tus asignaciones");
+  expect(failed).not.toContain("No tenés nada para responder");
   setup({ mine: { data: [{ nope: 1 }], error: null } });
   expect(await render()).toContain("No pudimos cargar tus asignaciones");
 });

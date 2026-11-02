@@ -55,9 +55,19 @@ it("«Más» groups its links under short headings, «Tu cuenta» last", async (
   m.access.mockResolvedValue({
     state: "approved",
     orgId: "org",
-    user: { id: "u" },
+    user: { id: "u", email: "qa@cronounidos.invalid" },
     client: {},
   });
+  m.nav.mockResolvedValue({
+    admin: false,
+    special: null,
+    areas: [{ teamId: "t", name: "Media", level: "viewer" }],
+  });
+  const member = await text(More());
+  // Inicio no longer links these: a member still reaches them from «Más».
+  expect(member).toContain("qa@cronounidos.invalid");
+  expect(member).toContain('href="/personas"');
+  expect(member).toContain('href="/confirmaciones"');
   m.nav.mockResolvedValue(null);
   const html = await text(More());
   const heading = (t: string) => html.indexOf(`>${t}</h2>`);

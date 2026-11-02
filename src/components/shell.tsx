@@ -10,7 +10,7 @@ import { LiveMessageBanner } from "./live-message-banner";
 import { useDisplayMode } from "./display-mode";
 import { RouteArrival } from "./route-arrival";
 import { isSectionActive } from "@/lib/schedule-list";
-import { navigationFor, type NavKey } from "@/lib/nav";
+import { navCrumbs, navigationFor, type NavKey } from "@/lib/nav";
 import { useNavContext } from "./use-nav-context";
 import { navIcons as icons } from "./nav-icons";
 const sidebarGroups: { title: string; keys: NavKey[] }[] = [
@@ -80,23 +80,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   // first render, and swapping trees would remount <main> and the page inside
   // it, discarding anything typed or opened meanwhile. Pieces that only one
   // audience gets stay in fixed slots so the content keeps its position.
-  const section = navigation.all
-    .filter((entry) => path === entry.href || path.startsWith(`${entry.href}/`))
-    .sort((a, b) => b.href.length - a.href.length)[0];
-  const crumbs = section
-    ? [
-        { label: section.label, href: section.href },
-        ...(path.length > section.href.length
-          ? [
-              {
-                label:
-                  path === "/cronograma/nueva" ? "Nueva reunión" : "Detalle",
-                href: path,
-              },
-            ]
-          : []),
-      ]
-    : [];
+  const crumbs = navCrumbs(navigation.all, path);
   return (
     <div
       className={guest ? "shell guest-shell" : "shell"}

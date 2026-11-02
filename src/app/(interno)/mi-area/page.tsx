@@ -177,7 +177,19 @@ async function Preparation({
     p_team: team,
   });
   const parsed = areaPrepSchema.safeParse(prep.data);
-  if (prep.error || !parsed.success)
+  // «Forbidden» means this person has no task here; anything else is a failure.
+  if (
+    (prep.error && !/forbidden/i.test(prep.error.message)) ||
+    (!prep.error && !parsed.success)
+  )
+    return (
+      <section className="panel">
+        <p className="notice error" role="alert">
+          No pudimos cargar tu área. Probá de nuevo en un rato.
+        </p>
+      </section>
+    );
+  if (!parsed.success)
     return (
       <section className="panel home-step">
         <p className="home-next-kicker">Tu próximo paso</p>

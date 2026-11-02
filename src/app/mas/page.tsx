@@ -40,6 +40,25 @@ export default async function More() {
     context,
     access.state === "approved" ? "approved" : "loading",
   ).more;
+  // Inicio no longer lists these; keep them one tap away for every role.
+  const everywhere = navigationFor(
+    context,
+    access.state === "approved" ? "approved" : "loading",
+  ).all;
+  const extraLinks = [
+    {
+      key: "personas" as const,
+      href: "/personas",
+      label: "Personas y equipos",
+      Icon: icons.personas,
+    },
+    {
+      key: "confirmaciones" as const,
+      href: "/confirmaciones",
+      label: "Confirmaciones",
+      Icon: icons.confirmaciones,
+    },
+  ].filter(({ key }) => !everywhere.some((entry) => entry.key === key));
   return (
     <>
       <div className="page-heading">
@@ -68,6 +87,13 @@ export default async function More() {
       })}
       <h2 className="more-group-title">Tu cuenta</h2>
       <nav className="more-links" aria-label="Tu cuenta">
+        {extraLinks.map(({ href, label, Icon }) => (
+          <Link key={href} href={href}>
+            <Icon />
+            {label}
+            <LinkProgress />
+          </Link>
+        ))}
         <Link href="/avisos">
           <Bell />
           Avisos

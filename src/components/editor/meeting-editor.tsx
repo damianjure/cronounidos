@@ -1,4 +1,5 @@
 "use client";
+import type { ReactNode } from "react";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { appPath } from "@/lib/app-path";
 import Link from "next/link";
@@ -62,6 +63,7 @@ import { CatalogChoices as Choices } from "./catalog-choices";
 import { useUnsavedChanges } from "./use-unsaved-changes";
 import {
   blockPresentation,
+  editorDetailSubtitle,
   editorHeadingSummary,
   editorHintText,
   PUBLISH_BLOCKED_REASON,
@@ -96,6 +98,7 @@ export function MeetingEditor({
   initialBlock,
   unavailability = [],
   canCreatePerson = demo,
+  tabs,
 }: {
   initial: EditorSnapshot;
   catalog: Catalog;
@@ -103,8 +106,10 @@ export function MeetingEditor({
   initialBlock?: string;
   // «Crear persona» needs the directory create permission (`assign`).
   canCreatePerson?: boolean;
+  tabs?: React.ReactNode;
   // Marked days of people the session can assign (dates only, no notes).
   unavailability?: { person_id: string; starts_on: string; ends_on: string }[];
+  tabs?: ReactNode;
 }) {
   const mobile = useMobileLayout();
   // People created from the editor join the catalog without a reload.
@@ -635,6 +640,7 @@ export function MeetingEditor({
               </p>
             )}
           </div>
+          {tabs}
           {/* Fixed above the bottom navigation; first in DOM so focus order
               follows the visual priority of the primary actions. */}
           <section
@@ -672,6 +678,7 @@ export function MeetingEditor({
         </>
       ) : (
         <>
+          {tabs}
           <div className="page-heading editor-heading">
             <div>
               <h1>{snapshot.metadata.title}</h1>
@@ -935,15 +942,14 @@ export function MeetingEditor({
           title={active?.name || "Editar actividad"}
           subtitle={
             active && !activeFree
-              ? [
-                  currentType?.name !== active.name && currentType?.name,
-                  editorAgenda(snapshot, catalog)
-                    .find((b) => b.id === active.clientKey)
-                    ?.start,
-                  `${Math.round(active.durationSeconds / 60)} min`,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")
+              ? editorDetailSubtitle(
+                  active.name,
+                  currentType?.name,
+                  editorAgenda(snapshot, catalog).find(
+                    (b) => b.id === active.clientKey,
+                  )?.start,
+                  active.durationSeconds,
+                )
               : undefined
           }
           onClose={closeEdit}

@@ -123,3 +123,19 @@ export const editorHintText = (mobile: boolean) =>
     ? "Arrastrá ⠿ para mover · tocá para ver"
     : "Arrastrá desde el handle o usá las flechas. También podés reordenar con el teclado.";
 export const PUBLISH_BLOCKED_REASON = "Agregá una actividad para publicar.";
+
+// Sheet subtitle: type · start · minutes, without repeating the activity name.
+export function editorDetailSubtitle(
+  name: string,
+  type: string | undefined,
+  start: string | undefined,
+  durationSeconds: number,
+) {
+  return [
+    type !== name && type,
+    start,
+    `${Math.round(durationSeconds / 60)} min`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}

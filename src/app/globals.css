@@ -4171,21 +4171,12 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .live-stage .live-card h2.live-stage-now {
   font-size: clamp(2rem, 9vw, 4.5rem);
 }
-/* Editor: heading first, then tabs, so the list starts higher. */
+/* Editor: compact heading and tabs, so the list starts higher. */
 @media (max-width: 700px) {
-  .main:has(.editor-mobile-heading) {
-    display: flex;
-    flex-direction: column;
-  }
-  .main:has(.editor-mobile-heading) > * {
-    min-width: 0;
-  }
-  .main:has(.editor-mobile-heading) > .editor-mobile-heading {
-    order: -2;
+  .editor-mobile-heading {
     margin-bottom: var(--space-2);
   }
-  .main:has(.editor-mobile-heading) > .editor-tabs {
-    order: -1;
+  .editor-mobile-heading + .editor-tabs {
     margin-bottom: var(--space-2);
   }
   .shell:has(.editor-actionbar) .timeline-panel > .section-title h2 {
