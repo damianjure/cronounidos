@@ -12,13 +12,14 @@ export default async function Home() {
     ? await client.rpc("public_agenda", { p_meeting: null })
     : null;
   const rows = (result?.data ?? []) as PublicRow[];
-  const now = client ? await client.rpc("public_now", { p_meeting: null }) : null;
+  const now = client
+    ? await client.rpc("public_now", { p_meeting: null })
+    : null;
   const nowKeys = parsePublicNow(now?.data);
   return (
     <>
       <div className="page-heading">
         <div>
-          <p className="muted">Unidos para Servir</p>
           <h1>Agenda</h1>
         </div>
       </div>

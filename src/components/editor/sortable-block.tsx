@@ -4,6 +4,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, ArrowUp, ArrowDown } from "lucide-react";
 import { BlockIcon } from "./block-icon";
 import { isFreeBlock, type EditorBlock } from "@/lib/editor/model";
+import { responsiblesLabel } from "@/lib/editor/presentation";
 export function SortableBlock({
   block,
   typeName,
@@ -132,9 +133,7 @@ export function SortableBlock({
         </small>
         {(block.responsibles.length > 0 || block.resourceIds.length > 0) && (
           <small>
-            {block.responsibles.length > 0
-              ? `${block.responsibles.length} responsable(s)`
-              : ""}
+            {responsiblesLabel(block.responsibles.length)}
             {block.responsibles.length > 0 && block.resourceIds.length > 0
               ? " · "
               : ""}

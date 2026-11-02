@@ -80,3 +80,9 @@ export function editorHeadingSummary({
         : "Todo guardado",
   };
 }
+
+// Proper plural for the count shown on an activity row.
+export function responsiblesLabel(count: number) {
+  if (count <= 0) return "";
+  return `${count} ${count === 1 ? "responsable" : "responsables"}`;
+}

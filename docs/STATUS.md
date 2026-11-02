@@ -7,6 +7,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 ### Rediseño · fases 2–5 — rama `feat/redesign-phase-2`
 
 - Arranque: [ULTIMO-ULTIMO-ULTIMO.md](ULTIMO-ULTIMO-ULTIMO.md) actualizado (fase 1 fusionada, CI en verde). Orden: 2.1–2.5, luego 4.1/4.2 ⚠ (borrador), 3.x, 4.3/4.4 y fase 5. Un PR por ítem, test en rojo primero.
+- 5.7 Textos repetidos (rama `feat/redesign-5-7`, **parcial**): «1 responsable» / «N responsables» en vez de «responsable(s)» y la agenda pública ya no repite «Unidos para Servir» (el encabezado ya lo dice). **Sin hacer:** la pastilla «DEMO ·» (no hay un único lugar donde se arma el título y tocarlo en todas las pantallas excede un PR chico), la franja «Unidos para Servir» de la barra superior (en móvil puede ser la única marca visible; hay que verlo en pantalla) y unificar «Sin equipo» (los textos actuales significan cosas distintas). Pruebas: `tests/repeated-texts.test.ts` (2).
 - Sin PRs de fase 2 abiertos todavía.
 
 ## En main / producción
