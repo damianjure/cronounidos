@@ -12,7 +12,7 @@ test("mobile: actividades en la primera pantalla y acciones fijas", async ({
   test.skip(info.project.name !== "mobile", "Layout específico mobile.");
   const rows = page.locator(".editor-timeline .editor-block");
   await expect(rows.first()).toBeInViewport({ ratio: 1 });
-  await expect(page.locator(".editor-summary")).toHaveCount(0);
+  await expect(page.locator(".editor-heading")).toHaveCount(0);
   await expect(page.locator(".editor-mobile-heading")).toContainText(
     "18/10/2026 · 10:00–11:05 · 65 min",
   );
@@ -85,7 +85,7 @@ test("mobile: barra de acciones conserva publicación confirmada y rollback", as
     .getByRole("button", { name: "Guardar borrador", exact: true })
     .click();
   await expect(page.locator(".editor-mobile-heading")).toContainText(
-    "Todo guardado",
+    "Guardado ✓",
   );
   await bar
     .getByRole("button", { name: "Simular publicación", exact: true })
@@ -98,12 +98,12 @@ test("mobile: barra de acciones conserva publicación confirmada y rollback", as
     .click();
   await expect(confirmation).toHaveCount(0);
   await expect(page.locator(".editor-mobile-heading")).toContainText(
-    "Todo guardado",
+    "Guardado ✓",
   );
 });
 test("desktop conserva barra superior y resumen", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "Layout específico desktop.");
-  await expect(page.locator(".editor-summary")).toBeVisible();
+  await expect(page.locator(".editor-metadata")).toBeVisible();
   await expect(
     page.getByRole("region", { name: "Acciones del cronograma" }),
   ).toHaveCount(0);
