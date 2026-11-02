@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
+import { EditorTabs } from "@/components/editor/editor-tabs";
+import { OverflowMenu } from "@/components/overflow-menu";
 import {
   STATUS_LABEL,
   groupRows,
@@ -76,14 +78,13 @@ export default async function Participants({
   return (
     <>
       <h1>Participantes · {meeting.data?.title ?? "Reunión"}</h1>
-      <p>
-        <Link href={`/cronograma/${id}`}>Volver al cronograma</Link>
-        {production && (
-          <>
-            {" "}· <Link href={`/cronograma/${id}/puestos`}>Puestos</Link>
-          </>
-        )}
-      </p>
+      {production ? (
+        <EditorTabs id={id} current="puestos" />
+      ) : (
+        <p>
+          <Link href={`/cronograma/${id}`}>Volver al cronograma</Link>
+        </p>
+      )}
       {query.error && (
         <p role="alert" className="error">
           {errors[query.error] ?? errors.guardar}
@@ -169,17 +170,23 @@ export default async function Participants({
       <section className="panel" style={{ marginTop: 24 }}>
         <h2>En esta reunión</h2>
         {!rows.length && <p className="muted">Todavía no hay participantes.</p>}
-        <ul className="member-list">
-          {rows.map((r) => (
+        <ul className="position-list">
+          {rows.map((r) => {
+            const name = r.kind === "group" ? r.label : (r.personName ?? "Persona");
+            return (
             <li key={r.id}>
-              <h3>{r.kind === "group" ? r.label : (r.personName ?? "Persona")}</h3>
-              <p>
+            <article className="position-card" aria-label={name}>
+              <div className="position-head">
+                <h3>{name}</h3>
+                <span className="pill" data-state={r.status}>
+                  {STATUS_LABEL[r.status]}
+                </span>
+              </div>
+              <p className="muted">
                 {blocks.find((b) => b.client_key === r.blockKey)?.name ?? "Bloque"}
                 {r.kind === "person" && r.function ? ` · ${r.function}` : ""}
                 {r.referentName ? ` · Referente: ${r.referentName}` : ""}
-                {" · "}
-                <strong>{STATUS_LABEL[r.status]}</strong>
-                {r.confirmedBy ? ` (por ${r.confirmedBy})` : ""}
+                {r.confirmedBy ? ` · Respondió ${r.confirmedBy}` : ""}
               </p>
               {r.note && <p className="muted">Nota: {r.note}</p>}
               {r.history.length > 0 && (
@@ -214,15 +221,19 @@ export default async function Participants({
                 </form>
               )}
               {r.canRemove && (
-                <form action={removeParticipant}>
-                  <input type="hidden" name="meetingId" value={id} />
-                  <input type="hidden" name="participantId" value={r.id} />
-                  <input type="hidden" name="expectedVersion" value={r.version} />
-                  <button className="button button-outline">Quitar</button>
-                </form>
+                <OverflowMenu label={`Más opciones de ${name}`}>
+                  <form action={removeParticipant}>
+                    <input type="hidden" name="meetingId" value={id} />
+                    <input type="hidden" name="participantId" value={r.id} />
+                    <input type="hidden" name="expectedVersion" value={r.version} />
+                    <button className="button button-outline">Quitar</button>
+                  </form>
+                </OverflowMenu>
               )}
+            </article>
             </li>
-          ))}
+            );
+          })}
         </ul>
       </section>
     </>

@@ -16,7 +16,12 @@ export default async function Feedback({
   });
   if (result.error)
     throw new Error("No se pudieron consultar tus solicitudes de feedback.");
-  const requests = ownFeedbackRequests.parse(result.data);
+  // Unanswered requests first; the sort is stable, so the server order holds inside each group.
+  const requests = ownFeedbackRequests
+    .parse(result.data)
+    .sort(
+      (a, b) => Number(a.submittedAt !== null) - Number(b.submittedAt !== null),
+    );
   const admin = await access.client.rpc("has_permission", {
     p_org: access.orgId,
     p_permission: "administer",
@@ -34,9 +39,11 @@ export default async function Feedback({
             efectivo de una reunión.
           </p>
         </div>
-        {admin.data && <Link className="touch-link" href="/feedback/admin">
+        {admin.data && (
+          <Link className="touch-link" href="/feedback/admin">
             Panel de feedback
-          </Link>}
+          </Link>
+        )}
       </div>
       {query.ok && (
         <p role="status" className="notice">

@@ -1,3 +1,4 @@
+import { AdminTabs } from "@/components/admin/admin-tabs";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { requireAccess } from "@/lib/auth";
 import { AccessDenied } from "@/components/access-denied";
@@ -10,9 +11,35 @@ type Report = {
 const zone = "America/Argentina/Buenos_Aires";
 // Signed whole minutes, with a true minus sign: "+2 min", "−4 min".
 const signed = (value: number | null) =>
-  value === null ? "—" : `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value)} min`;
+  value === null
+    ? "—"
+    : `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value)} min`;
 const percent = (part: number, total: number) =>
   total ? `${Math.round((part / total) * 100)}%` : "—";
+type Figure = { state: "ok" | "warn" | "bad" | "none"; text: string };
+// Every figure carries its own sentence; color is only a reinforcement.
+function figures(report: Report): Figure[] {
+  const required = report.teams.reduce((n, t) => n + t.required, 0);
+  const confirmed = report.teams.reduce((n, t) => n + t.confirmed, 0);
+  const assignments = report.people.reduce((n, p) => n + p.assignments, 0);
+  const declined = report.people.reduce((n, p) => n + p.declined, 0);
+  const ratio = required ? (confirmed / required) * 100 : null;
+  return [
+    ratio === null
+      ? {
+          state: "none",
+          text: "Cobertura: sin puestos requeridos en el período",
+        }
+      : {
+          state: ratio < 60 ? "bad" : ratio < 90 ? "warn" : "ok",
+          text: `Cobertura: ${percent(confirmed, required)} (${confirmed} de ${required} puestos requeridos confirmados)`,
+        },
+    {
+      state: "none",
+      text: `${assignments} ${assignments === 1 ? "asignación" : "asignaciones"}, ${declined} respondió «No disponible»`,
+    },
+  ];
+}
 export default async function Reports({
   searchParams,
 }: {
@@ -25,8 +52,7 @@ export default async function Reports({
     p_permission: "administer",
     p_team: null,
   });
-  if (allowed.error)
-    throw new Error("No se pudieron verificar los permisos.");
+  if (allowed.error) throw new Error("No se pudieron verificar los permisos.");
   if (!allowed.data)
     return <AccessDenied reason="Hace falta el permiso de administración." />;
   const query = await searchParams;
@@ -57,6 +83,7 @@ export default async function Reports({
           </p>
         </div>
       </div>
+      <AdminTabs current="reportes" />
       <form className="editor-toolbar" aria-label="Período del reporte">
         <RequiredLegend />
         <label className="field">
@@ -76,7 +103,18 @@ export default async function Reports({
         </p>
       ) : (
         <>
-          <section className="panel report-table">
+          <section className="diag-figures" aria-label="Cifras del período">
+            <h2 className="visually-hidden">Cifras del período</h2>
+            <ul>
+              {figures(report).map((f) => (
+                <li key={f.text} data-state={f.state}>
+                  {f.text}
+                </li>
+              ))}
+            </ul>
+          </section>
+          <details className="panel report-table">
+            <summary>Cobertura por equipo ({report.teams.length})</summary>
             <table>
               <caption>Cobertura por equipo</caption>
               <thead>
@@ -104,8 +142,9 @@ export default async function Reports({
             <p className="muted">
               Cuenta puestos críticos y requeridos; los opcionales no suman.
             </p>
-          </section>
-          <section className="panel report-table" style={{ marginTop: 20 }}>
+          </details>
+          <details className="panel report-table">
+            <summary>Carga por persona ({report.people.length})</summary>
             <table>
               <caption>Carga por persona</caption>
               <thead>
@@ -128,7 +167,7 @@ export default async function Reports({
             {!report.people.length && (
               <p className="muted">Nadie tuvo asignaciones en el período.</p>
             )}
-          </section>
+          </details>
         </>
       )}
       <section className="panel report-table" style={{ marginTop: 20 }}>
@@ -152,8 +191,8 @@ export default async function Reports({
             return (
               <details key={meeting.meetingId}>
                 <summary>
-                  <strong>{meeting.title}</strong> · {dateLabel(meeting.date)}{" "}
-                  — {summary.onTime} de {summary.total} actividades a tiempo ·
+                  <strong>{meeting.title}</strong> · {dateLabel(meeting.date)} —{" "}
+                  {summary.onTime} de {summary.total} actividades a tiempo ·
                   Empezó {signed(summary.startDiff)} · Duró{" "}
                   {summary.actualMinutes} min de {summary.plannedMinutes} (
                   {signed(summary.totalDiff)})

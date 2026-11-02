@@ -59,22 +59,25 @@ export function DisplayModeSelect() {
   const { desktop, mobile, toggle } = useDisplayMode();
   if (!desktop) return null;
   return (
-    <div className="settings-row">
-      <div>
-        <h3>Visualización de la aplicación</h3>
-        <p className="muted">
-          Probá el formato móvil desde esta computadora. La elección queda en
-          este navegador.
-        </p>
+    <section className="panel">
+      <h2>Solo en computadora</h2>
+      <div className="settings-row">
+        <div>
+          <h3>Probar vista móvil</h3>
+          <p className="muted">
+            Probá el formato móvil desde esta computadora. La elección queda en
+            este navegador.
+          </p>
+        </div>
+        <Button variant="outline" onClick={toggle} aria-pressed={mobile}>
+          {mobile ? (
+            <Smartphone size={18} aria-hidden="true" />
+          ) : (
+            <Monitor size={18} aria-hidden="true" />
+          )}
+          Vista {mobile ? "Mobile" : "Desktop"}
+        </Button>
       </div>
-      <Button variant="outline" onClick={toggle} aria-pressed={mobile}>
-        {mobile ? (
-          <Smartphone size={18} aria-hidden="true" />
-        ) : (
-          <Monitor size={18} aria-hidden="true" />
-        )}
-        Vista {mobile ? "Mobile" : "Desktop"}
-      </Button>
-    </div>
+    </section>
   );
 }

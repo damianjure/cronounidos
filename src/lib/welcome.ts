@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { levelLabel } from "@/lib/area-roles";
 
 // First entry (U14): how the account was set up and the next assignment.
 export const welcome = z.object({
@@ -22,9 +23,9 @@ export const welcome = z.object({
 export type Welcome = z.infer<typeof welcome>;
 
 export const LEVEL_LABEL = {
-  responsible: "Responsable",
-  collaborator: "Colabora",
-  viewer: "Solo ve",
+  responsible: levelLabel("responsible"),
+  collaborator: levelLabel("collaborator"),
+  viewer: levelLabel("viewer"),
 } as const;
 export const SPECIAL_LABEL = {
   production: "Producción",

@@ -6,6 +6,7 @@ import {
 import { requireAccess } from "@/lib/auth";
 import { AccessDenied } from "@/components/access-denied";
 import { SubmitButton } from "@/components/submit-button";
+import { AdminTabs } from "@/components/admin/admin-tabs";
 import {
   approveMember,
   linkPerson,
@@ -79,34 +80,22 @@ export default async function Admin({
           <h1>Accesos al equipo</h1>
           <p className="muted">Aprobá cuentas y asigná permisos iniciales.</p>
         </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-          <Link
-            className="button button-outline"
-            href="/administracion/personas"
-          >
-            Personas y áreas
-          </Link>
-          <Link
-            className="button button-outline"
-            href="/administracion/reportes"
-          >
-            Ver reportes
-          </Link>
-          <Link
-            className="button button-outline"
-            href="/administracion/diagnostico"
-          >
-            Ver diagnóstico
-          </Link>
-        </div>
       </div>
-      {params.error && (
+      <AdminTabs current="accesos" />
+      {params.error === "ultimo-admin" ? (
+        <p role="alert" className="notice error">
+          No se puede quitar el último permiso de administración: dejá a otra
+          persona aprobada como administradora y volvé a intentar.
+        </p>
+      ) : (
+        params.error && (
         <p role="alert" className="notice error">
           No se completó la operación ({params.error}). Revisá los datos y la
           configuración.
           {["membresia", "membresia-huerfana"].includes(params.error) &&
             " No se pudo verificar la membresía. La cuenta de Auth se conservó por seguridad: revisá su membresía en Supabase antes de reintentar. No elimines una cuenta preexistente."}
         </p>
+        )
       )}
       {params.ok && (
         <p role="status" className="notice">
@@ -258,6 +247,35 @@ export default async function Admin({
                   {m.status === "approved" ? "Aprobado" : "Suspendido"}
                 </span>
               </h3>
+              <p>
+                <Link
+                  className="button button-outline"
+                  href={`/administracion/personas/${m.user_id}`}
+                >
+                  Editar acceso
+                </Link>
+              </p>
+              {m.user_id !== a.user.id && m.status === "approved" && (
+                <form action={suspendMember}>
+                  <input type="hidden" name="orgId" value={a.orgId} />
+                  <input type="hidden" name="userId" value={m.user_id} />
+                  <SubmitButton variant="outline">
+                    Suspender acceso
+                  </SubmitButton>
+                </form>
+              )}
+              {m.status === "suspended" && (
+                <form action={approveMember}>
+                  <input type="hidden" name="orgId" value={a.orgId} />
+                  <input type="hidden" name="userId" value={m.user_id} />
+                  <input type="hidden" name="role" value="member" />
+                  <SubmitButton variant="outline">
+                    Reaprobar acceso
+                  </SubmitButton>
+                </form>
+              )}
+              <details>
+                <summary>Permisos finos</summary>
               <form action={linkPerson}>
                 <input type="hidden" name="orgId" value={a.orgId} />
                 <input type="hidden" name="userId" value={m.user_id} />
@@ -335,25 +353,7 @@ export default async function Admin({
                     <SubmitButton variant="ghost">Revocar</SubmitButton>
                   </form>
                 ))}
-              {m.user_id !== a.user.id && m.status === "approved" && (
-                <form action={suspendMember}>
-                  <input type="hidden" name="orgId" value={a.orgId} />
-                  <input type="hidden" name="userId" value={m.user_id} />
-                  <SubmitButton variant="outline">
-                    Suspender acceso
-                  </SubmitButton>
-                </form>
-              )}
-              {m.status === "suspended" && (
-                <form action={approveMember}>
-                  <input type="hidden" name="orgId" value={a.orgId} />
-                  <input type="hidden" name="userId" value={m.user_id} />
-                  <input type="hidden" name="role" value="member" />
-                  <SubmitButton variant="outline">
-                    Reaprobar acceso
-                  </SubmitButton>
-                </form>
-              )}
+              </details>
             </li>
           ))}
         </ul>

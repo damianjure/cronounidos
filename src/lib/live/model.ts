@@ -264,6 +264,32 @@ export function deviationLabel(seconds: number) {
   if (Math.abs(seconds) < 60 || !minutes) return "a tiempo";
   return `${seconds > 0 ? "+" : "−"}${hoursAndMinutes(minutes)}`;
 }
+// Start deviation as the operator would say it. A gap of half a day or more
+// means the meeting is planned for another day, not that it is that early.
+export function startDeviationLabel(seconds: number) {
+  const abs = Math.abs(seconds);
+  if (abs < 60) return "En hora";
+  if (abs >= 12 * 3600) return "Programada para otro día";
+  const text = hoursAndMinutes(Math.round(abs / 60));
+  return seconds > 0 ? `+${text} tarde` : `${text} antes`;
+}
+export type TimerStatus = {
+  state: "ok" | "last-quarter" | "over";
+  label: string;
+};
+// Green until the last quarter, then amber, then red once over. The label is
+// always shown next to the color so it never carries the meaning alone.
+export function timerStatus(
+  focus: ReturnType<typeof liveFocus>,
+): TimerStatus | null {
+  const { active } = focus;
+  if (!active || focus.free) return null;
+  if (focus.overtimeSeconds > 0)
+    return { state: "over", label: "Pasado de tiempo" };
+  if (focus.remainingSeconds * 4 <= active.durationSeconds)
+    return { state: "last-quarter", label: "Último cuarto" };
+  return { state: "ok", label: "En hora" };
+}
 export function minutesLabel(seconds: number) {
   const total = Math.max(0, Math.round(seconds));
   if (total > 0 && total < 60) return `${total} s`;
