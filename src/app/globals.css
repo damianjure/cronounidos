@@ -3617,7 +3617,7 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 }
 /* Action links look like links. */
 .link-action,
-.main a:not([class]) {
+.main a:not([class]):not(nav a, h1 a, h2 a, h3 a, li a, .overflow-menu-panel a) {
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -4066,7 +4066,7 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
     font-weight: var(--weight-bold);
   }
   /* A page's primary action rises to the top bar, left of the bell and profile. */
-  .shell:not([data-preview="mobile"]) .page-heading .button:not(.button-outline):not(.button-ghost):not(:has(~ .button:not(.button-outline))) {
+  .shell:not([data-preview="mobile"]) .page-heading .button:not(.button-outline):not(.button-ghost):not(:has(~ .button:not(.button-outline):not(.button-ghost))) {
     position: fixed;
     top: 10px;
     right: calc(var(--space-5) + 44px + 44px + var(--space-3));
@@ -4090,14 +4090,54 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
     border-left: 0;
   }
   .calendar-meeting > span:last-child {
-    overflow-wrap: normal;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: break-word;
+    font-size: var(--text-xs);
+    line-height: 1.25;
   }
 }
 @media print {
   .back-link.no-print {
     display: none;
+  }
+}
+.main small {
+  font-size: var(--text-xs);
+}
+.home-todo a,
+.home-next h2 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.meeting-row-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.meeting-row-actions > details {
+  flex-basis: auto;
+}
+.overflow-menu > summary {
+  width: 44px;
+}
+.schedule-row-main h2 {
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
+}
+@media (max-width: 700px) {
+  .main:has(.schedule-bar) .page-heading {
+    margin-bottom: var(--space-3);
+  }
+  .main:has(.schedule-bar) .page-heading p {
+    display: none;
+  }
+  .main:has(.schedule-bar) > .panel {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .schedule-row {
+    flex-wrap: wrap;
   }
 }
