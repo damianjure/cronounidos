@@ -4,6 +4,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+- A3d En vivo (rama `feat/a3d-live-status`, solo presentación; sin tocar la lógica de operación): en la tarjeta «Ahora» el estado («En hora», «Último cuarto», «Pasado de tiempo») va en la misma fila que «AHORA» y antes del reloj; en el escenario el estado es una pastilla propia (borde y texto en el color del estado) en vez de texto gris en minúscula, el reloj pasa de 18 vw a 24 vw (máx. 10 rem), el título de 7 vw a 9 vw y el texto de apoyo sube a 1,25 rem mínimo. RED observado (2 fallas de CSS/DOM); el DOM del escenario no se puede probar en HTML estático (solo existe tras abrirlo), por eso ahí hay prueba de CSS y verificación en el celular. Visto en el Galaxy S23 (modo oscuro): tarjeta «Ahora» con «En hora» y escenario con reloj grande. La reunión de prueba local se reabrió por SQL en la base desechable para ver el estado en curso. **No visto:** «Último cuarto» y «Pasado de tiempo», proyector real (legibilidad a 3 m), modo claro.
 ### Rediseño · fases 2–5 — rama `feat/redesign-phase-2`
 
 - Arranque: [ULTIMO-ULTIMO-ULTIMO.md](ULTIMO-ULTIMO-ULTIMO.md) actualizado (fase 1 fusionada, CI en verde). Orden: 2.1–2.5, luego 4.1/4.2 ⚠ (borrador), 3.x, 4.3/4.4 y fase 5. Un PR por ítem, test en rojo primero.

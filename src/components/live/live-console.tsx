@@ -629,7 +629,16 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         data-free={focus.free || undefined}
         aria-label="Actividad en curso"
       >
-        {active && <p className="live-tag">{nowTag}</p>}
+        {active && (
+          <div className="live-now-head">
+            <p className="live-tag">{nowTag}</p>
+            {status && (
+              <p className="live-status" data-state={status.state}>
+                {status.label}
+              </p>
+            )}
+          </div>
+        )}
         <h2>{heading}</h2>
         {active && (
           <>
@@ -655,11 +664,6 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 </>
               )}
             </p>
-            {status && (
-              <p className="live-status" data-state={status.state}>
-                {status.label}
-              </p>
-            )}
             {active.parts.length > 0 && (
               <p className="live-part" aria-label="Parte en curso">
                 Parte{" "}
@@ -1008,13 +1012,22 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                     ? `+${durationLabel(focus.overtimeSeconds)}`
                     : durationLabel(focus.remainingSeconds)}
                 </p>
+                {status && (
+                  <p>
+                    <span
+                      className="live-stage-status"
+                      data-state={status.state}
+                    >
+                      {status.label}
+                    </span>
+                  </p>
+                )}
                 <div className="live-progress" aria-hidden="true">
                   <span style={{ width: `${progress}%` }} />
                 </div>
                 <p className="live-stage-meta">
                   {overtime ? "de más" : "restantes"} · de{" "}
                   {minutesLabel(active.durationSeconds)}
-                  {status ? ` · ${status.label.toLowerCase()}` : ""}
                   {focus.resumesAt
                     ? ` · se retoma a las ${clock(focus.resumesAt)}`
                     : ""}
