@@ -551,6 +551,14 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       <div className="page-heading live-heading">
         <div>
           <h1>En vivo · {snapshot.title}</h1>
+          {!snapshot.canOperate && (
+            <p>
+              <span className="pill live-readonly">Solo ver</span>
+              <span className="visually-hidden">
+                Para operar se necesita permiso de operación en vivo.
+              </span>
+            </p>
+          )}
           <p className="muted live-clock">
             <time>{timeLabel(now, snapshot.timezone, { seconds: true })}</time>{" "}
             · {finished ? "Cierre efectivo" : "Fin estimado"}{" "}
@@ -607,6 +615,8 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           </Link>
         </p>
       )}
+      <div className="live-layout">
+      <div className="live-primary">
       <div className="live-columns">
       {/* Before the start, the first activity card is the hero: a separate
           «Lista para iniciar» card would only repeat its time. */}
@@ -665,12 +675,6 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               {startDeviationLabel(active.deviationSeconds)}
             </p>
           </>
-        )}
-        {!snapshot.canOperate && (
-          <p className="muted">
-            Vista de consulta. Para operar se necesita permiso global de
-            operación en vivo.
-          </p>
         )}
       </section>
       )}
@@ -791,6 +795,8 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           onChange={() => void refresh()}
         />
       )}
+      </div>
+      <div className="live-side">
       <section
         className="panel live-plan"
         aria-label="Ejecución de actividades"
@@ -809,6 +815,8 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         <ol className="member-list">{rest.map(row)}</ol>
         </details>
       </section>
+      </div>
+      </div>
       {snapshot.canOperate && snapshot.status === "running" && (
         <section className="notice" aria-label="Control del vivo">
           {watching ? (

@@ -3266,3 +3266,30 @@ h3 {
   background: var(--wash);
   border-color: var(--accent);
 }
+.live-readonly {
+  background: var(--wash);
+  color: var(--text);
+  font-weight: var(--weight-strong);
+}
+@media (min-width: 1024px) {
+  .live-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--space-4);
+    align-items: start;
+  }
+}
+@media (min-width: 1024px) {
+  .live-primary > .live-columns {
+    grid-template-columns: 1fr;
+  }
+}
+@media (min-width: 1024px) {
+  .live-side .live-plan {
+    margin-top: 0;
+    position: sticky;
+    top: var(--space-4);
+    max-height: calc(100vh - var(--space-7));
+    overflow: auto;
+  }
+}
