@@ -63,6 +63,8 @@ import { useUnsavedChanges } from "./use-unsaved-changes";
 import {
   blockPresentation,
   editorHeadingSummary,
+  editorHintText,
+  PUBLISH_BLOCKED_REASON,
 } from "@/lib/editor/presentation";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import { useDetailStack } from "@/components/ui/detail-sheet";
@@ -654,10 +656,18 @@ export function MeetingEditor({
             </Button>
             <Button
               disabled={busy || !snapshot.blocks.length}
+              aria-describedby={
+                snapshot.blocks.length ? undefined : "publish-reason"
+              }
               onClick={() => void requestPublish()}
             >
               {demo ? "Simular publicación" : "Publicar"}
             </Button>
+            {!snapshot.blocks.length && (
+              <p id="publish-reason" className="editor-publish-reason">
+                {PUBLISH_BLOCKED_REASON}
+              </p>
+            )}
           </section>
         </>
       ) : (
@@ -766,9 +776,7 @@ export function MeetingEditor({
             </div>
           </div>
           <p className="muted editor-hint">
-            {mobile
-              ? "Mové desde el ícono de agarre. Tocá una actividad para consultar sus detalles."
-              : "Arrastrá desde el handle o usá las flechas. También podés reordenar con el teclado."}
+            {editorHintText(mobile)}
           </p>
           <p className="visually-hidden" aria-live="polite" aria-atomic="true">
             {keyboardDrag

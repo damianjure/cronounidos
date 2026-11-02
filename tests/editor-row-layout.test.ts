@@ -10,7 +10,7 @@ it("the duration input sits at the right and spans both lines", () => {
   );
 });
 it("the title leaves room for the name line inside the 44px-plus tap area", () => {
-  expect(cssValue(`${row} .block-select`, "min-height")).toBe("36px");
+  expect(cssValue(`${row} .block-select`, "min-height")).toBe("44px");
   expect(cssValue(".block-meta", "min-height")).toBe("24px");
 });
 it("the people line is a single ellipsized line", () => {
@@ -18,6 +18,6 @@ it("the people line is a single ellipsized line", () => {
   expect(cssValue(".block-meta-line", "text-overflow")).toBe("ellipsis");
   expect(cssValue(".block-meta-line", "overflow")).toBe("hidden");
 });
-it("«Sin responsable» stays readable: muted text, never hidden", () => {
-  expect(cssValue(".block-people-empty", "color")).toBe("var(--muted)");
+it("«Sin responsable» stays readable: yellow text, never hidden", () => {
+  expect(cssValue(".block-people-empty", "color")).toBe("var(--status-yellow)");
 });
