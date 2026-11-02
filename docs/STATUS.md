@@ -4,6 +4,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+- A3a Editor, responsables en la fila (rama `feat/a3a-editor-row-responsibles`, solo presentación; `persist` y guardado intactos): la segunda línea de cada actividad muestra quién se encarga («Ana M., Luis P. +1», invitados con «(invitado)», «Sin responsable» en texto) en lugar de «Actividad principal»; la lista completa va en `title` y en texto accesible. La duración pasa a la derecha ocupando las dos líneas. `SortableBlock` recibe `people` por props (sin consultas nuevas). RED observado (10 y 4 fallas), luego verde. Visto en el Galaxy S23 (modo oscuro): «Sin responsable» y fila de dos líneas. **No visto:** nombres largos con puntos suspensivos, invitados, modo claro (la reunión de prueba no tiene responsables).
 ### Rediseño · fases 2–5 — rama `feat/redesign-phase-2`
 
 - Arranque: [ULTIMO-ULTIMO-ULTIMO.md](ULTIMO-ULTIMO-ULTIMO.md) actualizado (fase 1 fusionada, CI en verde). Orden: 2.1–2.5, luego 4.1/4.2 ⚠ (borrador), 3.x, 4.3/4.4 y fase 5. Un PR por ítem, test en rojo primero.
