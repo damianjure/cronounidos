@@ -1,3 +1,4 @@
+import type { EditorBlock } from "@/lib/editor/model";
 // Presentation hints only: never restrict configurable types or change their schema.
 export function searchText(value: string) {
   return value
@@ -79,4 +80,39 @@ export function editorHeadingSummary({
 }
 export function countLabel(count: number, one: string, many: string) {
   return `${count} ${count === 1 ? one : many}`;
+}
+
+// "Ana Martínez" → "Ana M.": the row has one line for names; the full list
+// stays in the title and the accessible description.
+function shortName(name: string) {
+  const [first, second] = name.trim().split(/\s+/);
+  return second ? `${first} ${second[0].toUpperCase()}.` : first;
+}
+export function rowPeople(
+  block: Pick<EditorBlock, "responsibles" | "guests">,
+  people: { id: string; name: string }[],
+) {
+  const entries = [
+    ...block.responsibles.map((r) => {
+      const name = people.find((p) => p.id === r.personId)?.name;
+      return name
+        ? { full: name, short: shortName(name) }
+        : { full: "Persona sin nombre", short: "Persona sin nombre" };
+    }),
+    ...block.guests.map((g) => {
+      const label = `${g.name} (invitado)`;
+      return { full: label, short: label };
+    }),
+  ];
+  const extra = entries.length - 2;
+  return {
+    empty: entries.length === 0,
+    visible: entries.length
+      ? entries
+          .slice(0, 2)
+          .map((e) => e.short)
+          .join(", ") + (extra > 0 ? ` +${extra}` : "")
+      : "Sin responsable",
+    full: entries.map((e) => e.full).join(", "),
+  };
 }

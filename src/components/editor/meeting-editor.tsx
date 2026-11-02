@@ -824,6 +824,7 @@ export function MeetingEditor({
                         (type) => type.id === b.blockTypeId,
                       )?.name
                     }
+                    people={catalog.people}
                     time={times[index]}
                     index={index}
                     count={snapshot.blocks.length}
