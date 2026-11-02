@@ -1,0 +1,75 @@
+import { beforeEach, expect, it, vi } from "vitest";
+
+const m = vi.hoisted(() => ({
+  access: vi.fn(),
+  rpc: vi.fn(),
+  redirect: vi.fn(),
+}));
+vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/navigation", () => ({ redirect: m.redirect }));
+import { respondAssignments } from "@/app/(interno)/confirmaciones/actions";
+
+const meeting = "10000000-0000-4000-8000-000000000001";
+const person = "20000000-0000-4000-8000-000000000001";
+const assignment = "30000000-0000-4000-8000-000000000001";
+function form(extra: Record<string, string> = {}) {
+  const data = new FormData();
+  data.set("meetingId", meeting);
+  data.set("personId", person);
+  data.set("status", "confirmed");
+  data.set(
+    "expected",
+    JSON.stringify([{ id: assignment, status: "pending", respondedAt: null }]),
+  );
+  for (const [key, value] of Object.entries(extra)) data.set(key, value);
+  return data;
+}
+
+// Next's redirect() never returns; mirror that so an error redirect stops the action.
+const run = (data: FormData) => respondAssignments(data).catch(() => {});
+beforeEach(() => {
+  vi.resetAllMocks();
+  m.redirect.mockImplementation(() => {
+    throw new Error("NEXT_REDIRECT");
+  });
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    client: { rpc: m.rpc },
+  });
+  m.rpc.mockResolvedValue({ error: null });
+});
+
+it("sin filtro explícito vuelve a la reunión como antes", async () => {
+  await run(form());
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    `/confirmaciones?meeting=${meeting}&ok=1`,
+  );
+});
+
+it("conserva la vista «Todos» al guardar y al fallar", async () => {
+  await run(form({ ver: "todos" }));
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    `/confirmaciones?meeting=${meeting}&ver=todos&ok=1`,
+  );
+  m.rpc.mockResolvedValue({ error: { message: "boom" } });
+  await run(form({ ver: "todos" }));
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    `/confirmaciones?meeting=${meeting}&ver=todos&error=guardar`,
+  );
+});
+
+it("ignora cualquier otro valor del filtro y no cambia lo que se envía al RPC", async () => {
+  await run(form({ ver: "//evil" }));
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    `/confirmaciones?meeting=${meeting}&ok=1`,
+  );
+  expect(m.rpc).toHaveBeenCalledWith("respond_assignments", {
+    p_meeting: meeting,
+    p_person: person,
+    p_status: "confirmed",
+    p_expected: [{ id: assignment, status: "pending", respondedAt: null }],
+    p_reason: null,
+  });
+});

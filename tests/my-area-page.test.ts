@@ -1,0 +1,85 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import { prerender } from "react-dom/static";
+
+const m = vi.hoisted(() => ({ access: vi.fn(), nav: vi.fn(), meetings: vi.fn() }));
+vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("@/lib/nav-context", () => ({ loadNavContext: m.nav }));
+vi.mock("@/components/submit-button", async () => {
+  const React = await import("react");
+  return {
+    SubmitButton: ({ children }: { children: import("react").ReactNode }) =>
+      React.createElement("button", null, children),
+  };
+});
+vi.mock("@/components/area/task-form", () => ({ TaskForm: () => null }));
+import MyArea from "../src/app/(interno)/mi-area/page";
+
+const uid = (n: number) => `30000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const chain = (result: () => unknown) => {
+  const c: Record<string, unknown> = {};
+  for (const k of ["select", "eq", "gte", "in", "order"]) c[k] = () => c;
+  c.limit = () => Promise.resolve(result());
+  c.then = (ok: (v: unknown) => unknown) =>
+    Promise.resolve({ data: [], error: null }).then(ok);
+  return c;
+};
+const mount = (areas: { teamId: string; name: string; level: string }[]) => {
+  m.nav.mockResolvedValue({ admin: false, special: null, areas });
+  m.meetings.mockReturnValue({
+    data: [
+      { id: uid(1), title: "Encuentro A", date: "2099-11-01", status: "published" },
+      { id: uid(2), title: "Encuentro B", date: "2099-11-08", status: "draft" },
+    ],
+    error: null,
+  });
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    user: { id: "u" },
+    client: {
+      rpc: () => Promise.resolve({ data: null, error: { message: "Forbidden" } }),
+      from: () => chain(m.meetings),
+    },
+  });
+};
+// The page renders an async server component, so resolve it with prerender.
+const render = async (params: Record<string, string> = {}) => {
+  const { prelude } = await prerender(
+    await MyArea({ searchParams: Promise.resolve(params) }),
+  );
+  // prerender separates adjacent text nodes with comments; drop them.
+  return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
+};
+beforeEach(() => vi.resetAllMocks());
+
+it("picks area and meeting with two selects in a plain GET form", async () => {
+  mount([
+    { teamId: uid(10), name: "Música", level: "collaborator" },
+    { teamId: uid(11), name: "Multimedia", level: "viewer" },
+  ]);
+  const html = await render();
+  expect(html).toMatch(/<form[^>]*method="get"/);
+  expect(html).toMatch(/<select[^>]*name="area"/);
+  expect(html).toMatch(/<select[^>]*name="meeting"/);
+  expect(html).not.toContain('aria-label="Áreas"');
+  expect(html).not.toContain('aria-label="Reuniones"');
+  expect(html).toContain("Encuentro B · ");
+});
+
+it("marks the current area and meeting as selected", async () => {
+  mount([
+    { teamId: uid(10), name: "Música", level: "collaborator" },
+    { teamId: uid(11), name: "Multimedia", level: "viewer" },
+  ]);
+  const html = await render({ area: uid(11), meeting: uid(2) });
+  expect(html).toMatch(new RegExp(`<option value="${uid(11)}" selected`));
+  expect(html).toMatch(new RegExp(`<option value="${uid(2)}" selected`));
+  expect(html).toContain("Mi área · Multimedia");
+});
+
+it("shows no area select when there is a single area", async () => {
+  mount([{ teamId: uid(10), name: "Música", level: "collaborator" }]);
+  const html = await render();
+  expect(html).not.toMatch(/<select[^>]*name="area"/);
+  expect(html).toMatch(/<select[^>]*name="meeting"/);
+});
