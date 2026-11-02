@@ -8,6 +8,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 - Arranque: [ULTIMO-ULTIMO-ULTIMO.md](ULTIMO-ULTIMO-ULTIMO.md) actualizado (fase 1 fusionada, CI en verde). Orden: 2.1–2.5, luego 4.1/4.2 ⚠ (borrador), 3.x, 4.3/4.4 y fase 5. Un PR por ítem, test en rojo primero.
 - 5.7 Textos repetidos (rama `feat/redesign-5-7`, **parcial**): «1 responsable» / «N responsables» en vez de «responsable(s)» y la agenda pública ya no repite «Unidos para Servir» (el encabezado ya lo dice). **Sin hacer:** la pastilla «DEMO ·» (no hay un único lugar donde se arma el título y tocarlo en todas las pantallas excede un PR chico), la franja «Unidos para Servir» de la barra superior (en móvil puede ser la única marca visible; hay que verlo en pantalla) y unificar «Sin equipo» (los textos actuales significan cosas distintas). Pruebas: `tests/repeated-texts.test.ts` (2).
+- 5.7b Franja de la barra superior (rama `feat/redesign-5-7b`, sobre 5.7; decisión del dueño): se quitó «Unidos para Servir» de la barra superior de escritorio (ya está en el menú lateral); en celular ya estaba oculta y la marca sigue en el logo. «Sin equipo»: se revisó y **no se cambió nada**; los usos significan cosas distintas («Sin equipo visible» en el directorio habla de lo que ve quien mira; en Administración es una opción de acceso), unificarlos borraría ese matiz. La pastilla «DEMO ·» y el botón «Cambiar» de la zona horaria quedan descartados por decisión del dueño.
 - Sin PRs de fase 2 abiertos todavía.
 
 ## En main / producción

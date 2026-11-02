@@ -679,9 +679,6 @@ p {
 }
 
 /* Intrinsic controls must not force mobile panels wider than their viewport. */
-.topbar > .muted {
-  display: none;
-}
 .member-list label {
   display: grid;
   gap: var(--space-2);
@@ -699,11 +696,6 @@ p {
 }
 .settings-row select {
   max-width: 100%;
-}
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  .shell:not([data-preview="mobile"]) .topbar > .muted {
-    display: block;
-  }
 }
 @media (max-width: 430px) {
   .topbar {
