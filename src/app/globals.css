@@ -4223,6 +4223,7 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
     padding: 0 var(--space-1);
     gap: var(--space-1);
   }
+}
 /* Spacing polish: demo notice, its checkbox and the activity sheet actions. */
 .editor-demo-notice {
   margin-top: var(--space-4);
