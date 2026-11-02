@@ -5,7 +5,7 @@ const read = (path: string) => readFileSync(path, "utf8");
 const screens: [string, string[]][] = [
   [
     "src/app/(interno)/canciones/page.tsx",
-    ["No encontramos esa canción", "Todavía no hay canciones"],
+    ["No encontramos “", "Todavía no hay canciones"],
   ],
   ["src/app/(interno)/pedidos/page.tsx", ["No hay pedidos por ahora"]],
   ["src/app/(interno)/repertorio/page.tsx", ["No hay reuniones próximas"]],

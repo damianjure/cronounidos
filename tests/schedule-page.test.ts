@@ -1,0 +1,149 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+
+const m = vi.hoisted(() => ({ access: vi.fn(), rows: vi.fn(), rpc: vi.fn() }));
+vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("@/app/(interno)/cronograma/actions", () => ({
+  cancelMeeting: vi.fn(),
+}));
+import Schedule from "../src/app/(interno)/cronograma/page";
+
+type Row = {
+  id: string;
+  title: string;
+  date: string;
+  status: string;
+  version: number;
+  draft_revision_id: string | null;
+  published_revision_id: string | null;
+};
+const row = (over: Partial<Row> = {}): Row => ({
+  id: "11111111-1111-4111-8111-111111111111",
+  title: "Reunión general",
+  date: "2026-11-08",
+  status: "draft",
+  version: 1,
+  draft_revision_id: "d",
+  published_revision_id: null,
+  ...over,
+});
+
+function setup(canEdit: boolean, rows: Row[], noteTeams: unknown[] = []) {
+  m.rows.mockResolvedValue({ data: rows, error: null });
+  m.rpc.mockImplementation((name: string) =>
+    Promise.resolve({
+      data: name === "can_edit_meetings" ? canEdit : noteTeams,
+      error: null,
+    }),
+  );
+}
+async function render(params: Record<string, string> = {}) {
+  return renderToStaticMarkup(
+    await Schedule({ searchParams: Promise.resolve(params) }),
+  );
+}
+const menus = (html: string) =>
+  [...html.matchAll(/<details class="overflow-menu"[\s\S]*?<\/details>/g)].map(
+    (match) => match[0],
+  );
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    client: {
+      rpc: m.rpc,
+      from: () => {
+        const chain: Record<string, unknown> = {};
+        for (const method of [
+          "select",
+          "eq",
+          "or",
+          "gte",
+          "in",
+          "ilike",
+          "order",
+        ])
+          chain[method] = () => chain;
+        chain.range = m.rows;
+        return chain;
+      },
+    },
+  });
+});
+
+it("editor: «+ Nueva reunión» va primero y lo secundario queda en el «⋯» de la barra", async () => {
+  setup(true, [row()]);
+  const html = await render();
+  const [bar] = menus(html);
+  expect(html).toContain("+ Nueva reunión");
+  expect(html.indexOf("+ Nueva reunión")).toBeLessThan(html.indexOf(bar));
+  expect(bar).toContain("Tipos y plantillas");
+  expect(bar).toContain('href="/cronograma/catalogos"');
+  expect(bar).toContain("Contenidos");
+  expect(bar).toContain('href="/cronograma/contenidos"');
+  expect(html).toContain("Prepará cada encuentro");
+  // Fuera del menú no queda ningún enlace suelto a esas dos pantallas.
+  expect(html.replace(bar, "")).not.toContain("Tipos y plantillas");
+});
+
+it("quien no edita no ve la bajada de preparación ni los accesos de edición", async () => {
+  setup(false, [row({ status: "published", published_revision_id: "p" })]);
+  const html = await render();
+  expect(html).not.toContain("Prepará cada encuentro");
+  expect(html).not.toContain("Nueva reunión");
+  expect(html).not.toContain("Tipos y plantillas");
+  expect(html).not.toContain("Abrir editor");
+  expect(html).not.toContain("Cancelar reunión");
+  expect(html).toContain("Ver cronograma");
+});
+
+it("fila de editor: fecha, nombre, pastilla de estado y «Abrir editor» a la vista; cancelar dentro del «⋯»", async () => {
+  setup(true, [row()]);
+  const html = await render();
+  const [, rowMenu] = menus(html);
+  expect(html).toContain('<time dateTime="2026-11-08">');
+  expect(html).toMatch(/<span class="pill[^"]*">Borrador<\/span>/);
+  expect(html).toContain("Abrir editor");
+  expect(rowMenu).toContain("Cancelar reunión");
+  expect(rowMenu).toContain("Ver cronograma");
+  expect(html.replace(rowMenu, "")).not.toContain("Cancelar reunión");
+  expect(html.replace(rowMenu, "")).not.toContain("Ver cronograma");
+});
+
+it("la fila conserva el acceso al vivo y a lo publicado sin cambiar permisos", async () => {
+  setup(true, [row({ status: "published", published_revision_id: "p" })]);
+  const html = await render();
+  const [, rowMenu] = menus(html);
+  expect(rowMenu).toContain(
+    'href="/en-vivo/11111111-1111-4111-8111-111111111111"',
+  );
+  expect(rowMenu).toContain("Modo en vivo");
+  expect(html).toContain("Publicada");
+  expect(html).toContain("Abrir editor");
+});
+
+it("reuniones canceladas o finalizadas no se editan ni se vuelven a cancelar", async () => {
+  setup(true, [
+    row({ status: "cancelled", id: "22222222-2222-4222-8222-222222222222" }),
+    row({
+      status: "finished",
+      id: "33333333-3333-4333-8333-333333333333",
+      published_revision_id: "p",
+    }),
+  ]);
+  const html = await render({ view: "history" });
+  expect(html).not.toContain("Abrir editor");
+  expect(html).not.toContain("Cancelar reunión");
+  expect(html).toContain("Cancelada");
+  expect(html).toContain("Finalizada");
+  expect(html).toContain("Ver ejecución");
+});
+
+it("sin resultados con filtros: mensaje corto y «Limpiar filtros»", async () => {
+  setup(true, []);
+  const html = await render({ q: "zzz" });
+  expect(html).toContain("No hay reuniones con esos filtros");
+  expect(html).toContain("Limpiar filtros");
+});

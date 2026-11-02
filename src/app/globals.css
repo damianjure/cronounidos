@@ -182,7 +182,6 @@ p {
 }
 .button .lucide,
 .icon-button .lucide,
-.editor-shortcuts .lucide,
 .brand-mark .lucide,
 .forward-link .lucide,
 .setup-steps .lucide,
@@ -426,6 +425,10 @@ p {
   gap: var(--space-4);
   margin-top: var(--space-5);
 }
+.auth-divider {
+  margin: 0;
+  text-align: center;
+}
 .field {
   display: grid;
   gap: var(--space-2);
@@ -462,6 +465,59 @@ p {
 .public-agenda {
   display: grid;
   gap: var(--space-5);
+}
+.upcoming {
+  display: grid;
+  gap: var(--space-5);
+}
+.upcoming-next {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+.upcoming-next h2 {
+  margin: 0;
+  text-transform: capitalize;
+}
+.upcoming-when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+.upcoming-when time {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+.upcoming-later {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.upcoming-later a {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: var(--space-4);
+  align-items: center;
+  min-height: 44px;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+  text-transform: capitalize;
+}
+.upcoming-later li:last-child a {
+  border: 0;
+}
+.upcoming-later .muted {
+  text-transform: none;
+}
+.agenda-signin {
+  margin-top: var(--space-5);
+  text-align: center;
+}
+.agenda-signin a {
+  text-decoration: underline;
 }
 .agenda-row {
   display: grid;
@@ -1208,24 +1264,6 @@ h1 {
   opacity: 0.88;
   box-shadow: 0 8px 20px var(--shadow-medium);
   border-color: var(--accent);
-}
-.editor-summary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4) 28px;
-  padding: var(--space-4) 0 var(--space-5);
-  border-bottom: 1px solid var(--line);
-  margin-bottom: var(--space-5);
-}
-.editor-summary > span {
-  display: grid;
-  min-width: 80px;
-}
-.editor-summary small {
-  color: var(--muted);
-}
-.editor-summary strong {
-  font-variant-numeric: tabular-nums;
 }
 .editor-secondary {
   position: relative;
@@ -2357,6 +2395,8 @@ h3 {
 .home-next h2 { margin: 2px 0 var(--space-2); font-size: var(--text-lg); overflow-wrap: anywhere; }
 .home-next a { color: inherit; }
 .home-next p { margin: 0; }
+/* The card inherits its light text; a button keeps its own colors. */
+.home-next a.button { color: var(--text); }
 .home-next-kicker {
   font-size: var(--text-xs);
   font-weight: var(--weight-bold);
@@ -2365,10 +2405,24 @@ h3 {
 }
 .area-state-choice { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .area-state-choice > button:disabled { opacity: 1; }
+.home-next > * + * { margin-top: var(--space-2); }
+.home-next-areas { font-weight: var(--weight-strong); }
+.home-progress {
+  height: var(--space-2);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+.home-progress > span {
+  display: block;
+  height: 100%;
+  background: currentColor;
+}
+.home-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; margin: 0; padding: 0; }
 .home-todo { list-style: none; margin: 0; padding: 0; }
 .home-todo li {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-2);
   min-height: 44px;
@@ -2785,41 +2839,59 @@ h3 {
   font-variant-numeric: tabular-nums;
 }
 
-/* Editor shortcuts: three equal touch targets instead of run-on links. */
-.editor-shortcuts {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+/* Editor tabs: fixed sections of the meeting, each a 44px touch target. */
+.editor-tabs {
+  display: flex;
   gap: var(--space-2);
   margin-bottom: var(--space-4);
+  overflow-x: auto;
 }
-.editor-shortcuts a {
+.editor-tabs a {
+  flex: 1 1 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
   min-height: 44px;
-  padding: var(--space-2) var(--space-2);
+  padding: 0 var(--space-4);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-pill);
   background: var(--panel);
   color: var(--accent);
-  font-size: var(--text-sm);
   font-weight: var(--weight-strong);
-  text-align: center;
   text-decoration: none;
+  white-space: nowrap;
+}
+.editor-tabs a[aria-current="page"] {
+  background: var(--wash);
+  border-color: var(--accent);
 }
 @media (hover: hover) and (pointer: fine) {
-  .editor-shortcuts a:hover {
+  .editor-tabs a:hover {
     background: var(--wash);
   }
 }
 @media (min-width: 1024px) {
-  .shell:not([data-preview="mobile"]) .editor-shortcuts {
-    display: flex;
-    justify-content: flex-start;
+  .shell:not([data-preview="mobile"]) .editor-tabs a {
+    flex: 0 0 auto;
   }
 }
-/* Full labels ("Guardar borrador", "Publicar cambios") wrap instead of
+.editor-save-state {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  align-self: center;
+}
+.editor-save-state[data-dirty] {
+  color: var(--text);
+  font-weight: var(--weight-strong);
+}
+.editor-metadata > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+/* Full labels ("Guardar borrador", "Publicar") wrap instead of
    pushing the bar past 375px. */
 .editor-actionbar > button {
   min-width: 0;
@@ -2870,3 +2942,221 @@ h3 {
 .skeleton-toolbar { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-5); }
 @keyframes skeleton-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; background: var(--skeleton); } }
+
+/* Songs: «+ Agregar» is a closed sheet under the search; it opens with a new title or error. */
+.add-song > summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+/* Mi área: selector de área y de reunión en una línea. */
+.area-picker {
+/* Menú «⋯» (de #70): acciones secundarias sin JavaScript. */
+/* Cronograma: una sola barra de filtros, filas con acciones a la vista y «⋯». */
+.schedule-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-4);
+  margin-block: var(--space-5);
+}
+.area-picker .field {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.schedule-bar .schedule-filters {
+  flex: 1 1 320px;
+  margin-block: 0;
+}
+.schedule-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+}
+.schedule-row-main {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.schedule-row .meeting-row-actions {
+  margin-top: 0;
+}
+.overflow-menu {
+  position: relative;
+}
+.overflow-menu > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.overflow-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.overflow-menu-panel {
+  position: absolute;
+  right: 0;
+  z-index: 5;
+  display: grid;
+  min-width: 220px;
+  margin-top: var(--space-2);
+  padding: var(--space-2);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px var(--shadow-medium);
+}
+.overflow-menu-panel a,
+.overflow-menu-panel button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  text-align: left;
+}
+
+/* Puestos: cobertura arriba y un puesto por tarjeta. */
+.coverage-summary {
+  display: grid;
+  gap: var(--space-2);
+  margin-block: var(--space-5);
+  padding: var(--space-5);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.coverage-summary p {
+  margin: 0;
+}
+.coverage-bar {
+  height: 8px;
+  background: var(--wash);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.coverage-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--coverage-stripe-gray);
+}
+.coverage-summary[data-state="red"] .coverage-bar > span {
+  background: var(--coverage-stripe-red);
+}
+.coverage-summary[data-state="yellow"] .coverage-bar > span {
+  background: var(--coverage-stripe-yellow);
+}
+.coverage-summary[data-state="green"] .coverage-bar > span {
+  background: var(--coverage-stripe-green);
+}
+.coverage-state {
+  font-weight: var(--weight-strong);
+}
+.position-list {
+  list-style: none;
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+}
+.position-card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.position-head {
+.editor-toolbar {
+  align-items: center;
+}
+
+/* Confirmaciones: pestañas por reunión y una tarjeta por persona. */
+.meeting-tabs {
+  display: flex;
+  gap: var(--space-3);
+  overflow-x: auto;
+  margin-block: var(--space-4);
+}
+.meeting-tabs a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+.meeting-tabs a[aria-current="page"] {
+  background: var(--wash);
+  border-color: var(--accent);
+}
+.confirmation-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.position-head h3,
+.position-holder {
+  margin: 0;
+}
+.position-holder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.position-holder .pill[data-state="confirmed"],
+.position-head .pill[data-state="confirmed"] {
+  background: var(--coverage-green-bg);
+  color: var(--coverage-green-fg);
+}
+.position-head .pill[data-state="pending"],
+.position-holder .pill[data-state="pending"] {
+  background: var(--coverage-yellow-bg);
+  color: var(--coverage-yellow-fg);
+}
+.position-head .pill[data-state="unavailable"],
+.position-holder .pill[data-state="unavailable"],
+.position-holder .pill[data-state="vacant"] {
+  background: var(--coverage-red-bg);
+  color: var(--coverage-red-fg);
+}
+.position-card details > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  margin-block: var(--space-4);
+}
+.person-card {
+  margin-bottom: var(--space-5);
+}
+.person-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.person-head h3,
+.person-head p {
+  margin: 0;
+}
+.person-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-block: var(--space-3);
+}
