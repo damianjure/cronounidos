@@ -3228,3 +3228,29 @@ h3 {
   background: var(--coverage-red-bg);
   color: var(--coverage-red-fg);
 }
+.admin-tabs {
+  display: flex;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+  overflow-x: auto;
+}
+.admin-tabs a {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--panel);
+  color: var(--accent);
+  font-weight: var(--weight-strong);
+  text-decoration: none;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+}
+.admin-tabs a[aria-current="page"] {
+  background: var(--wash);
+  border-color: var(--accent);
+}

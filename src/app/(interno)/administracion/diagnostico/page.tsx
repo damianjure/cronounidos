@@ -1,3 +1,4 @@
+import { AdminTabs } from "@/components/admin/admin-tabs";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { AccessDenied } from "@/components/access-denied";
@@ -135,6 +136,7 @@ export default async function DiagnosticBacklog({
           </p>
         </div>
       </div>
+      <AdminTabs current="diagnostico" />
       <form className="editor-toolbar" aria-label="Período del diagnóstico">
         <label className="field">
           <span>Período</span>
