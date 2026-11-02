@@ -7,6 +7,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 ### Rediseño · fases 2–5 — rama `feat/redesign-phase-2`
 
 - Arranque: [ULTIMO-ULTIMO-ULTIMO.md](ULTIMO-ULTIMO-ULTIMO.md) actualizado (fase 1 fusionada, CI en verde). Orden: 2.1–2.5, luego 4.1/4.2 ⚠ (borrador), 3.x, 4.3/4.4 y fase 5. Un PR por ítem, test en rojo primero.
+- 5.4 Pedidos, Repertorio, Feedback (rama `feat/redesign-5-4`): Pedidos abre con la bandeja (pendientes arriba) y «+ Nuevo pedido» queda en una hoja plegable debajo (abierta si no hay pedidos o hubo un error); Repertorio muestra «N canciones» / «Sin canciones» / «Repertorio sin compartir» por reunión, con una llamada a `get_repertoire` por reunión (cada una valida el rol; si la rechaza, sin conteo); Mi feedback lista primero lo que falta responder. **Interpretación mía:** «feedback pendiente primero» se aplicó a «Mi feedback»; el panel admin no se tocó porque ahí «pendiente» es una solicitud sin respuesta y no está claro si conviene verla primero. Pruebas: `tests/repertoire-index-page.test.ts` (2), `tests/inbox-order-pages.test.ts` (3). No visto con sesión real.
 - Sin PRs de fase 2 abiertos todavía.
 
 ## En main / producción
