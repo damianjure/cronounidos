@@ -138,9 +138,7 @@ export default async function Schedule({
                     <option value="cancelled">Cancelada</option>
                   </select>
                 </label>
-                <button type="submit" className="button">
-                  Ver reuniones
-                </button>
+                <Button type="submit">Ver reuniones</Button>
               </div>
             </details>
             {(filters.q || filters.status !== "all") && hasRows && (

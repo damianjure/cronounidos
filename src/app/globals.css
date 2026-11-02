@@ -3913,6 +3913,8 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   flex: none;
 }
 .schedule-more-filters > summary {
+  display: flex;
+  align-items: center;
   gap: var(--space-2);
   padding: 0 var(--space-3);
   border: 1px solid var(--control);
@@ -4109,6 +4111,14 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   align-items: center;
   min-height: 44px;
 }
+.home-todo a {
+  justify-content: center;
+  min-width: 44px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: var(--weight-strong);
+}
 .meeting-row-actions {
   display: flex;
   flex-wrap: wrap;
@@ -4139,5 +4149,22 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   }
   .schedule-row {
     flex-wrap: wrap;
+  }
+}
+.editor-timeline .drag-handle + * {
+  padding-left: var(--space-1);
+}
+@media (max-width: 700px) {
+  .main:has(.schedule-bar) .page-heading .editor-toolbar {
+    display: flex;
+    width: 100%;
+  }
+  .main:has(.schedule-bar) .page-heading .editor-toolbar > .button {
+    flex: 1;
+    min-height: 48px;
+  }
+  .main:has(.schedule-bar) .page-heading {
+    flex-direction: column;
+    gap: var(--space-3);
   }
 }
