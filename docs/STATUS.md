@@ -7,6 +7,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 ### Rediseño · fases 2–5 — rama `feat/redesign-phase-2`
 
 - Arranque: [ULTIMO-ULTIMO-ULTIMO.md](ULTIMO-ULTIMO-ULTIMO.md) actualizado (fase 1 fusionada, CI en verde). Orden: 2.1–2.5, luego 4.1/4.2 ⚠ (borrador), 3.x, 4.3/4.4 y fase 5. Un PR por ítem, test en rojo primero.
+- 5.5 Diagnóstico (rama `feat/redesign-5-5`, **parcial**): «Cifras del período» arriba (fallas, estado del tiempo real, p95 de «Pantalla nueva» contra el objetivo de 1 s; cada estado con su frase, no solo color, con los tokens `--status-*`) y las dos tablas plegadas y cerradas. **Sin hacer:** Reportes («cifras arriba») y Matriz de cobertura («celdas con círculo y número»): el handoff no los define con precisión y la matriz ya tiene su componente y sus pruebas; conviene verlos con el dueño antes de rediseñarlos. Pruebas: `tests/admin-diagnostics-figures.test.ts` (4). No visto con sesión real.
 - Sin PRs de fase 2 abiertos todavía.
 
 ## En main / producción
