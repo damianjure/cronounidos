@@ -1381,7 +1381,7 @@ h1 {
   text-align: left;
   background: var(--bg);
   color: var(--text);
-  border: 1px solid var(--line);
+  border: 1px solid var(--control);
   padding: var(--space-4);
   border-radius: var(--radius-sm);
   min-width: 0;
@@ -4223,4 +4223,19 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
     padding: 0 var(--space-1);
     gap: var(--space-1);
   }
+/* Spacing polish: demo notice, its checkbox and the activity sheet actions. */
+.editor-demo-notice {
+  margin-top: var(--space-4);
+}
+.editor-demo-notice label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+.detail-sheet-body > .muted:first-child {
+  margin-bottom: var(--space-4);
+}
+.detail-sheet-body > .button {
+  margin-top: var(--space-4);
 }
