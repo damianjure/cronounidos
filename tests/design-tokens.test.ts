@@ -98,7 +98,10 @@ it("the calendar paints status from tokens, not hard-coded colors", () => {
     "utf8",
   );
   expect(calendar.match(/#[0-9a-fA-F]{6}\b/g) ?? []).toEqual([]);
-  expect(calendar).toContain("var(--status-red)");
+  // Coverage color lives in the stylesheet, from the status tokens.
+  expect(css).toMatch(
+    /\.calendar-meeting\[data-coverage="red"\]\s*\{[^}]*var\(--status-red\)/,
+  );
 });
 it("the app serves its own web font with system fallbacks", () => {
   const layout = readFileSync("src/app/layout.tsx", "utf8");
