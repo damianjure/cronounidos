@@ -4206,3 +4206,20 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .home-fold details[open] {
   padding-bottom: var(--space-4);
 }
+/* Remaining sub-44px disclosure and inline action targets. */
+.main summary,
+.predefined-block select,
+.live-more-content a,
+.live-prestart a {
+  min-height: 44px;
+}
+.live-more-content a {
+  display: inline-flex;
+  align-items: center;
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .calendar-meeting {
+    padding: 0 var(--space-1);
+    gap: var(--space-1);
+  }
+}
