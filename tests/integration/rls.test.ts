@@ -170,14 +170,13 @@ describe("SQL real y RLS con auth.uid simulado (no servicio Auth)", () => {
     ).toEqual([{ allowed: false }]);
   });
   it("pendiente no puede autoaprobar ni crear grants", async () => {
-    expect(
-      (
-        await asUser(
-          2,
-          `update public.memberships set status='approved' where user_id='${uid(2)}' returning id`,
-        )
-      ).rows,
-    ).toEqual([]);
+    // Write grants on memberships are revoked, so the update fails before RLS.
+    await expect(
+      asUser(
+        2,
+        `update public.memberships set status='approved' where user_id='${uid(2)}' returning id`,
+      ),
+    ).rejects.toThrow(/permission denied for table memberships/);
     await expect(
       asUser(
         2,
@@ -537,14 +536,13 @@ describe("SQL real y RLS con auth.uid simulado (no servicio Auth)", () => {
         )
       ).rows,
     ).toEqual([]);
-    expect(
-      (
-        await asUser(
-          4,
-          `update public.profiles set email='falso@example.invalid' where user_id='${uid(4)}' returning user_id`,
-        )
-      ).rows,
-    ).toEqual([]);
+    // Write grants on profiles are revoked, so the update fails before RLS.
+    await expect(
+      asUser(
+        4,
+        `update public.profiles set email='falso@example.invalid' where user_id='${uid(4)}' returning user_id`,
+      ),
+    ).rejects.toThrow(/permission denied for table profiles/);
   });
   it("directorio: admin crea personas y equipos; responsable solo edita su equipo", async () => {
     const newPerson = uid(811), newTeam = uid(211), newRole = uid(911);
