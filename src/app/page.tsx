@@ -35,7 +35,6 @@ export default async function Home() {
     <>
       <div className="page-heading">
         <div>
-          <p className="muted">Unidos para Servir</p>
           <h1>Agenda</h1>
         </div>
       </div>
