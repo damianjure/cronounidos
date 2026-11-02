@@ -1,14 +1,27 @@
 import Link from "next/link";
 
-// Fixed sections of one meeting. Editing is always the current one here:
-// Puestos and En vivo are pages of their own.
-export function EditorTabs({ id }: { id: string }) {
+// Fixed sections of one meeting; each is a page of its own.
+export function EditorTabs({
+  id,
+  current = "actividades",
+}: {
+  id: string;
+  current?: "actividades" | "puestos";
+}) {
   return (
     <nav className="editor-tabs" aria-label="Secciones de la reunión">
-      <Link aria-current="page" href={`/cronograma/${id}`}>
+      <Link
+        aria-current={current === "actividades" ? "page" : undefined}
+        href={`/cronograma/${id}`}
+      >
         Actividades
       </Link>
-      <Link href={`/cronograma/${id}/puestos`}>Puestos</Link>
+      <Link
+        aria-current={current === "puestos" ? "page" : undefined}
+        href={`/cronograma/${id}/puestos`}
+      >
+        Puestos
+      </Link>
       <Link href={`/en-vivo/${id}`}>En vivo</Link>
     </nav>
   );
