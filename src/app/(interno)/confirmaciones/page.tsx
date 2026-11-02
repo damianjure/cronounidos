@@ -1,16 +1,18 @@
 import Link from "next/link";
-import { dateLabel, dateTimeLabel } from "@/lib/date-label";
+import { dateLabel, dateTimeLabel, shortDateLabel } from "@/lib/date-label";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
-import { confirmationLabels, confirmationMeetingList, confirmationSnapshot, expectedRows, groupByPerson, type ConfirmationRow } from "@/lib/confirmations/model";
+import { confirmationLabels, confirmationMeetingList, confirmationSnapshot, expectedRows, groupByPerson, needsResponse, personStatus, summarize, type ConfirmationRow } from "@/lib/confirmations/model";
+import { OverflowMenu } from "@/components/overflow-menu";
 import { respondAssignments } from "./actions";
 
-function ResponseForm({ meetingId, personId, rows, bulk = false }: {
-  meetingId: string; personId: string; rows: ConfirmationRow[]; bulk?: boolean;
+function ResponseForm({ meetingId, personId, rows, showAll = false }: {
+  meetingId: string; personId: string; rows: ConfirmationRow[]; showAll?: boolean;
 }) {
   const hidden = <>
+    {showAll && <input type="hidden" name="ver" value="todos" />}
     <input type="hidden" name="meetingId" value={meetingId} />
     <input type="hidden" name="personId" value={personId} />
     <input type="hidden" name="expected" value={JSON.stringify(expectedRows(rows))} />
@@ -18,12 +20,12 @@ function ResponseForm({ meetingId, personId, rows, bulk = false }: {
   return <div className="editor-toolbar">
     <form action={respondAssignments} className="editor-toolbar">
       {hidden}
-      <SubmitButton name="status" value="confirmed" variant="outline">{bulk ? "Confirmar todos" : "Confirmar"}</SubmitButton>
-      <SubmitButton name="status" value="pending" variant="ghost">{bulk ? "Volver todo a pendiente" : "Volver a pendiente"}</SubmitButton>
+      <SubmitButton name="status" value="confirmed" variant="outline">Confirmar</SubmitButton>
+      <SubmitButton name="status" value="pending" variant="ghost">Volver a pendiente</SubmitButton>
     </form>
     {/* Declining always carries a reason the leader can read. */}
     <details>
-      <summary>{bulk ? "No puedo en ninguno" : "No puedo"}</summary>
+      <summary>No puedo</summary>
       <form action={respondAssignments}>
         {hidden}
         <label>¿Por qué no podés?
@@ -35,8 +37,56 @@ function ResponseForm({ meetingId, personId, rows, bulk = false }: {
   </div>;
 }
 
+// One set of answers per person, covering every assignment they have in the
+// meeting. The less common ones live in the menu.
+function PersonActions({ meetingId, person, showAll }: {
+  meetingId: string; person: { personId: string; name: string; rows: ConfirmationRow[] }; showAll: boolean;
+}) {
+  const hidden = <>
+    {showAll && <input type="hidden" name="ver" value="todos" />}
+    <input type="hidden" name="meetingId" value={meetingId} />
+    <input type="hidden" name="personId" value={person.personId} />
+    <input type="hidden" name="expected" value={JSON.stringify(expectedRows(person.rows))} />
+  </>;
+  return <div className="person-actions">
+    <form action={respondAssignments} className="editor-toolbar">
+      {hidden}
+      <SubmitButton name="status" value="confirmed" variant="outline">Confirmar</SubmitButton>
+    </form>
+    {/* Declining always carries a reason the leader can read. */}
+    <details>
+      <summary>No puedo</summary>
+      <form action={respondAssignments}>
+        {hidden}
+        <label>¿Por qué no podés?
+          <textarea name="reason" required minLength={3} maxLength={300} rows={2} />
+        </label>
+        <SubmitButton name="status" value="unavailable" variant="outline">Enviar</SubmitButton>
+      </form>
+    </details>
+    <OverflowMenu label={`Más opciones de ${person.name}`}>
+      <form action={respondAssignments}>
+        {hidden}
+        <SubmitButton name="status" value="pending" variant="ghost">Volver a pendiente</SubmitButton>
+      </form>
+    </OverflowMenu>
+  </div>;
+}
+
+function activitiesLabel(count: number) {
+  return `${count} ${count === 1 ? "actividad" : "actividades"}`;
+}
+function rolesLabel(rows: ConfirmationRow[]) {
+  const names = [...new Set(rows.map(row => row.roleName ?? row.teamName).filter(Boolean))];
+  return names.length ? names.join(", ") : "Sin rol";
+}
+
+function tabHref(meetingId: string, showAll: boolean) {
+  return `/confirmaciones?meeting=${meetingId}${showAll ? "&ver=todos" : ""}`;
+}
+
 export default async function Confirmations({ searchParams }: {
-  searchParams: Promise<{ meeting?: string; error?: string; ok?: string }>;
+  searchParams: Promise<{ meeting?: string; error?: string; ok?: string; ver?: string }>;
 }) {
   const access = await requireAccess();
   if (access.state !== "approved") return null;
@@ -59,26 +109,44 @@ export default async function Confirmations({ searchParams }: {
     if(staff.error&&!staff.error.message.includes("Forbidden")) throw new Error("No se pudieron verificar los permisos de puestos.");
     canStaff=!staff.error;
   }
+  const showAll = query.ver === "todos";
+  const totals = summarize(snapshot?.assignments ?? []);
+  const everyone = groupByPerson(snapshot?.assignments ?? []);
+  const people = showAll ? everyone : everyone.filter(person => needsResponse(person.rows));
   return <>
     <div className="page-heading"><div><h1>Confirmaciones</h1></div></div>
     {query.error && <p role="alert" className="notice error">{query.error === "conflicto" ? "Alguien cambió esta respuesta recién. Revisala y volvé a guardar." : query.error === "motivo" ? "Contanos por qué no podés (mínimo 3 caracteres)." : "No se pudo guardar. Probá de nuevo."}</p>}
     {query.ok && <p role="status" className="notice">Respuestas guardadas.</p>}
-    <nav className="auth-links" aria-label="Reuniones para confirmar">{meetings.map(meeting =>
-      <Link key={meeting.id} href={`/confirmaciones?meeting=${meeting.id}`} aria-current={meeting.id === selected ? "page" : undefined}>{dateLabel(meeting.date)} · {meeting.title}</Link>)}</nav>
+    <nav className="meeting-tabs" aria-label="Reuniones para confirmar">{meetings.map(meeting =>
+      <Link key={meeting.id} href={tabHref(meeting.id, showAll)} aria-current={meeting.id === selected ? "page" : undefined}>{shortDateLabel(meeting.date)} · {meeting.title}</Link>)}</nav>
     {!snapshot && <section className="panel empty"><h2>No tenés nada para responder</h2><p className="muted">Cuando te asignen en una reunión, la vas a ver acá.</p></section>}
     {snapshot && <>
       <h2>{snapshot.title} · {dateLabel(snapshot.date)}</h2>
       <p><Link href={`/cronograma/${snapshot.meetingId}/participantes`}>Participantes</Link></p>
       {canStaff&&<p><Link href={`/cronograma/${snapshot.meetingId}/puestos`}>Gestionar puestos</Link></p>}
       <details><summary>¿Qué pasa si digo que no puedo?</summary><p className="muted">Tu puesto queda libre y Producción busca a otra persona.</p></details>
-      {groupByPerson(snapshot.assignments).map(person => <section key={person.personId} className="panel" style={{ marginBottom: 20 }} aria-label={`Asignaciones de ${person.name}`}>
-        <h3>{person.name}</h3>
-        {person.rows.length > 1 && person.rows.length <= 100 && <><p className="muted">Responder los {person.rows.length} roles visibles de esta persona en una sola operación:</p><ResponseForm meetingId={snapshot.meetingId} personId={person.personId} rows={person.rows} bulk /></>}
+      {totals.total > 0 && <div className="confirmation-summary">
+        <p>{totals.confirmed} de {totals.total} confirmados — {totals.pending} {totals.pending === 1 ? "pendiente" : "pendientes"}{totals.unavailable > 0 && ` · ${totals.unavailable} ${totals.unavailable === 1 ? "no puede" : "no pueden"}`}</p>
+        <nav className="schedule-periods" aria-label="Filtrar por respuesta">
+          <Link className="button button-outline" aria-current={showAll ? undefined : "page"} href={tabHref(snapshot.meetingId, false)}>Pendientes</Link>
+          <Link className="button button-outline" aria-current={showAll ? "page" : undefined} href={tabHref(snapshot.meetingId, true)}>Todos</Link>
+        </nav>
+      </div>}
+      {people.length === 0 && totals.total > 0 && <section className="panel empty"><h2>Todo confirmado. No queda nadie por responder.</h2><Link className="button button-outline" href={tabHref(snapshot.meetingId, true)}>Ver todos</Link></section>}
+      {people.map(person => <section key={person.personId} className="panel person-card" aria-label={`Asignaciones de ${person.name}`}>
+        <div className="person-head">
+          <div>
+            <h3>{person.name}</h3>
+            <p className="muted">{rolesLabel(person.rows)} · {activitiesLabel(person.rows.length)}</p>
+          </div>
+          <span className="pill">{confirmationLabels[personStatus(person.rows)]}</span>
+        </div>
+        <PersonActions meetingId={snapshot.meetingId} person={person} showAll={showAll} />
         <ul className="member-list">{person.rows.map(row => <li key={row.id}>
           <h4>{row.activity}</h4>
           <p>{row.teamName ?? "Sin equipo"} · {row.roleName ?? "Sin rol"} · <strong>{confirmationLabels[row.status]}</strong></p>
           {row.status === "unavailable" && row.declineReason && <p className="muted">Motivo: {row.declineReason}</p>}
-          <ResponseForm meetingId={snapshot.meetingId} personId={person.personId} rows={[row]} />
+          {person.rows.length > 1 && <ResponseForm meetingId={snapshot.meetingId} personId={person.personId} rows={[row]} showAll={showAll} />}
           <details><summary>Historial de respuestas</summary>
             <ol>{row.history.map((event,index) => <li key={`${event.at}-${index}`}>
               {dateTimeLabel(event.at, "America/Argentina/Buenos_Aires")}

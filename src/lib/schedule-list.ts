@@ -43,3 +43,15 @@ export function listHref(filters: ReturnType<typeof listFilters>, page = 1) {
 export function isSectionActive(path: string, href: string) {
   return path === href || path.startsWith(`${href}/`);
 }
+export function statusLabel(status: string) {
+  return status === "published"
+    ? "Publicada"
+    : status === "cancelled"
+      ? "Cancelada"
+      : status === "finished"
+        ? "Finalizada"
+        : "Borrador";
+}
+export function liveLabel(status: string) {
+  return status === "finished" ? "Ver ejecución" : "Modo en vivo";
+}
