@@ -155,7 +155,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
           )
         ) : (
           <>
-            <span className="muted">Unidos para Servir</span>
             <div className="topbar-actions">
               <NoticeBell />
               <Button asChild variant="outline">

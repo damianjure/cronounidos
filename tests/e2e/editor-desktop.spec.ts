@@ -162,10 +162,10 @@ test("desktop claro/oscuro: selector accesible y sin desbordes", async ({
 });
 
 test("fin planificado identifica el cambio de día", async ({ page }) => {
-  await page.getByText("Datos de la reunión", { exact: true }).click();
+  await page.locator(".editor-metadata > summary").click();
   await page.getByLabel("Hora de inicio", { exact: true }).fill("23:50");
-  await expect(page.getByLabel("Resumen del cronograma")).toContainText(
-    "00:55 (2026-10-19)",
+  await expect(page.locator(".editor-metadata > summary")).toContainText(
+    "00:55 (19/10/2026)",
   );
 });
 
@@ -192,7 +192,7 @@ test("el enlace público muestra espera sin introducir un boundary de streaming"
     release();
     await expect(page).toHaveURL(/\/ingresar$/);
     await expect(
-      page.getByRole("heading", { name: "Ingresar", exact: true }),
+      page.getByRole("heading", { name: "Entrá a tu equipo", exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole("status", { name: "Cargando página", exact: true }),
@@ -327,8 +327,12 @@ test("tiempo libre: fila gris «LIBRE», suma su duración y panel acotado", asy
   await expect(free).toContainText("LIBRE · Tiempo libre");
   await expect(free).toContainText("Sin actividad");
   // It counts like any activity: 65 + 5 minutes.
-  await expect(page.locator(".editor-summary")).toContainText("70 min");
-  await expect(page.locator(".editor-summary")).toContainText("11:10");
+  await expect(page.locator(".editor-metadata > summary")).toContainText(
+    "70 min",
+  );
+  await expect(page.locator(".editor-metadata > summary")).toContainText(
+    "11:10",
+  );
   await expect(page.getByLabel("Nombre (opcional)")).toHaveValue(
     "Tiempo libre",
   );
