@@ -247,7 +247,6 @@ export default async function Dashboard() {
               </Button>
             </>
           )}
-          {responsibleArea && <Link href="/mi-area">Mi área</Link>}
         </section>
       )}
       {nextMeeting && nextCard && (
@@ -304,6 +303,11 @@ export default async function Dashboard() {
             </>
           )}
         </section>
+      )}
+      {responsibleArea && (
+        <p>
+          <Link href="/mi-area">Mi área</Link>
+        </p>
       )}
       {todo.length > 0 && (
         <section className="panel" aria-labelledby="todo-title">
