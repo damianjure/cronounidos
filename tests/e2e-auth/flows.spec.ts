@@ -205,7 +205,7 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({ pa
   await addType.getByRole("button", { name: "Crear tipo" }).click();
   const typeRow = page.locator("li").filter({ has: page.getByRole("heading", { name: new RegExp(typeName) }) });
   await expect(typeRow).toContainText("v1");
-  const editType = typeRow.locator("details");
+  const editType = typeRow.locator("details").filter({ hasText: "Editar definición" });
   await editType.locator("summary").click();
   await editType.getByRole("textbox", { name: "Nombre del tipo" }).fill(typeName);
   await editType.getByRole("button", { name: "Guardar nueva versión del tipo" }).click();
@@ -308,6 +308,8 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
   await page.getByRole("combobox", { name: "Equipo principal" }).selectOption({ label: teamName });
   const teamId = await page.getByRole("combobox", { name: "Equipo principal" }).inputValue();
   await page.getByRole("textbox", { name: "Notas privadas" }).fill("Nota de mi equipo");
+  // Advanced fields live in the activity's «Más» tab.
+  await page.getByRole("navigation", { name: "Secciones de la actividad" }).getByRole("button", { name: "Más", exact: true }).click();
   await page.locator(".advanced-fields > summary").click();
   await page.getByText("Agregar campo personalizado").click();
   await page.getByRole("textbox", { name: "Identificador" }).fill("guion_url");
@@ -416,7 +418,7 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   if (info.project.name === "desktop-auth") {
     await expect(page.locator(".calendar-grid").getByRole("link", { name: new RegExp(`${metadata.title}.*Sin puestos requeridos`) })).toBeVisible();
   } else {
-    await expect(page.locator('section.calendar-day[aria-label="2026-11-20"] .calendar-day-count')).toBeVisible();
+    await expect(page.locator('section.calendar-day[aria-label="2026-11-20"] .calendar-day-dots')).toBeVisible();
     expect(await page.locator(".calendar-grid").evaluate(el => el.getBoundingClientRect().height)).toBeLessThan(700);
   }
   await page.getByLabel("Día seleccionado", {exact:true}).selectOption("2026-11-20");
@@ -653,13 +655,18 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
       await tab.getByRole("button", { name: "Ingresar", exact: true }).click();
       await expect(tab).toHaveURL(/\/inicio$/);
       await tab.goto(`/confirmaciones?meeting=${meeting.meetingId}`);
-      await tab
-        .locator(".person-actions")
-        .getByRole("button", { name: "Confirmar", exact: true })
-        .click();
-      await expect(tab.getByRole("status")).toContainText(
-        "Respuestas guardadas",
-      );
+      // The member answers; the leader then finds nobody left to respond.
+      if (identity.kind === "member") {
+        await tab
+          .locator(".person-actions")
+          .getByRole("button", { name: "Confirmar", exact: true })
+          .click();
+        await expect(tab.getByRole("status")).toContainText(
+          "Respuestas guardadas",
+        );
+      } else {
+        await expect(tab.getByText("Todo confirmado.")).toBeVisible();
+      }
       await tab.goto(`/cronograma/${meeting.meetingId}/puestos`);
       if (identity.kind === "member")
         await expect(
@@ -742,9 +749,10 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
   await page.screenshot({path:`/tmp/crono-matrix-${info.project.name}-dark.png`,fullPage:true});
   await page.emulateMedia({ colorScheme:"light" });
   await page.goto("/calendario?month=2029-03");
-  await page
-    .getByRole("link", { name: "Crear reunión el 2029-03-01", exact: true })
-    .click();
+  // The day's «+» is revealed by keyboard focus on phones.
+  const addDay = page.getByRole("link", { name: "Crear reunión el 2029-03-01", exact: true });
+  await addDay.focus();
+  await page.keyboard.press("Enter");
   await expect(page.locator('input[name="date"]')).toHaveValue("2029-03-01");
 });
 
