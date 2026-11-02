@@ -20,6 +20,8 @@ export default async function Songs({
     q?: string;
     page?: string;
     nuevo?: string;
+    agregar?: string;
+    etiqueta?: string;
     ok?: string;
     error?: string;
   }>;
@@ -51,9 +53,11 @@ export default async function Songs({
           area_tag: string;
         }[])
       : [];
+  const addOpen =
+    Boolean(nuevo) || query.agregar === "1" || Boolean(query.error);
   const addPanel = canWrite ? (
-    <section className="panel" aria-labelledby="add-library-song">
-      <h2 id="add-library-song">Agregar a la biblioteca</h2>
+    <details className="panel add-song" open={addOpen || undefined}>
+      <summary>+ Agregar</summary>
       <form className="editor-toolbar" action={appPath("/canciones")}>
         <label className="field">
           Escribí el título para ver si ya está
@@ -67,11 +71,8 @@ export default async function Songs({
         <button className="button button-outline">Ver coincidencias</button>
       </form>
       {suggestions.map((s) => (
-        <p key={s.id}>
-          Ya existe: {s.title}{" "}
-          <span className="muted">
-            · {s.artist ?? "Sin artista"} · {tagText[s.area_tag]}
-          </span>
+        <p key={s.id} role="status">
+          Ya existe: «{s.title}» · {tagText[s.area_tag]}
         </p>
       ))}
       <form action={addLibrarySong} className="stack">
@@ -93,7 +94,7 @@ export default async function Songs({
         </label>
         <SubmitButton>Agregar</SubmitButton>
       </form>
-    </section>
+    </details>
   ) : null;
   const flash = (
     <>
@@ -112,7 +113,7 @@ export default async function Songs({
   if (!canRead)
     return (
       <>
-        <h1>Biblioteca de canciones</h1>
+        <h1>Canciones</h1>
         {flash}
         {addPanel}
         <p className="notice">
@@ -123,6 +124,9 @@ export default async function Songs({
       </>
     );
   const q = (query.q ?? "").slice(0, 200);
+  const tag = ["music", "choir", "both"].includes(query.etiqueta ?? "")
+    ? query.etiqueta!
+    : null;
   const page = Math.max(
     1,
     Math.min(100000, Number.parseInt(query.page ?? "1", 10) || 1),
@@ -133,6 +137,7 @@ export default async function Songs({
         p_org: a.orgId,
         p_query: q,
         p_page: page,
+        p_tag: tag,
       }),
       a.client.rpc("can_edit_meetings", { p_org: a.orgId }),
     ]);
@@ -183,12 +188,14 @@ export default async function Songs({
     ),
   );
   const pageLink = (n: number) =>
-    `/canciones?${new URLSearchParams({ q, page: String(n) })}`;
+    `/canciones?${new URLSearchParams({ q, page: String(n), ...(tag ? { etiqueta: tag } : {}) })}`;
+  const tagLink = (value: string | null) =>
+    `/canciones?${new URLSearchParams({ ...(q ? { q } : {}), ...(value ? { etiqueta: value } : {}) })}`;
   return (
     <>
       <div className="page-heading">
         <div>
-          <h1>Biblioteca de canciones</h1>
+          <h1>Canciones</h1>
           <p className="muted">
             Versiones de referencia para música y multimedia. Los enlaces abren
             el proveedor; no importan audio.
@@ -204,14 +211,34 @@ export default async function Songs({
         )}
       </div>
       {flash}
-      {addPanel}
       <form className="editor-toolbar" action={appPath("/canciones")}>
         <label className="field">
-          Buscar canción o artista
+          Buscar por título o artista
           <input type="search" name="q" defaultValue={q} maxLength={200} />
         </label>
+        {tag && <input type="hidden" name="etiqueta" value={tag} />}
         <button className="button button-outline">Buscar</button>
       </form>
+      <nav className="editor-toolbar" aria-label="Filtrar por etiqueta">
+        {(
+          [
+            [null, "Todas"],
+            ["music", "Música"],
+            ["choir", "Coro"],
+            ["both", "Coro y Música"],
+          ] as const
+        ).map(([value, label]) => (
+          <Link
+            key={label}
+            className="button button-outline"
+            href={tagLink(value)}
+            aria-current={tag === value ? "true" : undefined}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+      {addPanel}
       <p className="muted">
         Página {page}, hasta 50 canciones por página. El acceso a Spotify o
         YouTube depende de su disponibilidad y permisos.
@@ -261,8 +288,32 @@ export default async function Songs({
       {!filtered.length &&
         (q ? (
           <EmptyState
-            title="No encontramos esa canción"
-            hint="Probá con otra búsqueda o pedí a planificación que la agregue."
+            title={`No encontramos “${q}”.${canWrite ? " ¿La agregás?" : ""}`}
+            hint={
+              canWrite
+                ? undefined
+                : "Probá con otra búsqueda o pedí a planificación que la agregue."
+            }
+            action={
+              canWrite ? (
+                <Link
+                  className="button button-outline"
+                  href={`/canciones?${new URLSearchParams({ nuevo: q })}`}
+                >
+                  Agregar “{q}”
+                </Link>
+              ) : undefined
+            }
+          />
+        ) : canWrite ? (
+          <EmptyState
+            title="Todavía no cargaste canciones"
+            hint="Agregá las que usan en las reuniones y quedan listas para armar el repertorio."
+            action={
+              <Link className="button" href="/canciones?agregar=1">
+                Agregar la primera canción
+              </Link>
+            }
           />
         ) : (
           <EmptyState

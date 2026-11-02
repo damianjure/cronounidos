@@ -51,6 +51,7 @@ beforeEach(() => {
           in: () => chain,
           order: () => chain,
           limit: m.upcoming,
+          maybeSingle: () => Promise.resolve({ data: null, error: null }),
         };
         return chain;
       },
@@ -265,7 +266,7 @@ it("opens with the next meeting, then what to do, before the long sections", asy
   });
   const html = renderToStaticMarkup(await Dashboard());
   const hero = html.indexOf("Próxima reunión");
-  const todo = html.indexOf("Para hacer");
+  const todo = html.indexOf("Falta resolver");
   expect(hero).toBeGreaterThan(-1);
   expect(html.indexOf("Reunión dominical")).toBeGreaterThan(hero);
   expect(todo).toBeGreaterThan(hero);
