@@ -14,6 +14,7 @@ vi.mock("@/app/(interno)/en-vivo/[id]/actions", () => ({
 import { LiveConsole } from "@/components/live/live-console";
 import { StageMessage } from "@/components/live/stage-message";
 import { liveSnapshot } from "@/lib/live/model";
+import { cssValue } from "./helpers/css-rules";
 
 const uid = (n: number) => `50000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const block = (n: number, name: string, status: "pending" | "running" | "finished", start: string) => ({
@@ -96,4 +97,22 @@ it("gives the stage message its own, larger type instead of the next-activity si
     return parseFloat(rule![1].split(",").pop()!);
   };
   expect(size(".live-stage-message-text")).toBeGreaterThan(size(".live-stage-next"));
+});
+
+// A3d: «En hora» is read next to «AHORA», not under the clock.
+it("puts the on-time status in the header row of the Ahora card, before the clock", () => {
+  const html = render(true);
+  const head = html.match(/<div class="live-now-head">([\s\S]*?)<\/div>/)?.[1] ?? "";
+  expect(head).toContain('class="live-tag"');
+  expect(head).toMatch(/<p class="live-status" data-state="ok">En hora<\/p>/);
+  const card = html.slice(html.indexOf('aria-label="Actividad en curso"'));
+  expect(card.indexOf("live-status")).toBeLessThan(card.indexOf('class="live-timer"'));
+});
+
+it("the stage scales the clock, the title and the status up for a distant reader", () => {
+  expect(cssValue(".live-stage-timer", "font-size")).toBe("clamp(3.5rem, 24vw, 10rem)");
+  expect(cssValue(".live-stage-now", "font-size")).toBe("clamp(2rem, 9vw, 4.5rem)");
+  expect(cssValue(".live-stage-meta", "font-size")).toBe("clamp(1.25rem, 3vw, 1.5rem)");
+  expect(cssValue(".live-stage-status", "font-size")).toBe("clamp(1.25rem, 5vw, 1.75rem)");
+  expect(cssValue(".live-stage-status", "font-weight")).toBe("var(--weight-bold)");
 });

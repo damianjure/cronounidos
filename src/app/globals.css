@@ -2359,18 +2359,18 @@ h3 {
   text-transform: uppercase;
 }
 .live-stage-now {
-  font-size: clamp(2rem, 7vw, 4.5rem);
+  font-size: clamp(2rem, 9vw, 4.5rem);
   line-height: 1.1;
 }
 .live-stage-timer {
-  font-size: clamp(3.5rem, 18vw, 10rem);
+  font-size: clamp(3.5rem, 24vw, 10rem);
   font-weight: var(--weight-bold);
   line-height: 1;
   font-variant-numeric: tabular-nums;
   max-width: none;
 }
 .live-stage-meta {
-  font-size: clamp(1rem, 2.6vw, 1.5rem);
+  font-size: clamp(1.25rem, 3vw, 1.5rem);
   color: var(--muted);
   max-width: none;
 }
@@ -3401,4 +3401,34 @@ h3 {
 }
 .schedule-more-filters[open] > .field {
   margin-top: var(--space-2);
+}
+
+/* «AHORA» and its status read together; on stage the status is a pill, not grey meta text. */
+.live-now-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.live-now-head > p {
+  margin: 0;
+}
+.live-stage-status {
+  display: inline-block;
+  margin-block: var(--space-2);
+  padding: var(--space-1) var(--space-4);
+  border: 2px solid currentColor;
+  border-radius: var(--radius-pill);
+  font-size: clamp(1.25rem, 5vw, 1.75rem);
+  font-weight: var(--weight-bold);
+}
+.live-stage-status[data-state="ok"] {
+  color: var(--coverage-green-fg);
+}
+.live-stage-status[data-state="last-quarter"] {
+  color: var(--coverage-yellow-fg);
+}
+.live-stage-status[data-state="over"] {
+  color: var(--live-over-tag);
 }
