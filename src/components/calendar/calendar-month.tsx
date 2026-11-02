@@ -49,6 +49,40 @@ export function CalendarLegend() {
     </div>
   );
 }
+// «‹ Hoy ›»: short labels; the accessible names stay spelled out.
+export function MonthNav({
+  previous,
+  next,
+}: {
+  previous: string;
+  next: string;
+}) {
+  return (
+    <nav className="editor-toolbar" aria-label="Cambiar mes">
+      <Link
+        className="button button-outline"
+        href={`/calendario?month=${previous}`}
+        aria-label="Mes anterior"
+      >
+        ‹
+      </Link>
+      <Link
+        className="button button-outline"
+        href="/calendario"
+        aria-label="Mes actual"
+      >
+        Hoy
+      </Link>
+      <Link
+        className="button button-outline"
+        href={`/calendario?month=${next}`}
+        aria-label="Mes siguiente"
+      >
+        ›
+      </Link>
+    </nav>
+  );
+}
 export function MeetingLink({
   meeting,
   compact = false,
@@ -225,7 +259,7 @@ export function CalendarMonth({
               ))}
             </ul>
           ) : (
-            <p className="muted">No hay reuniones para este día.</p>
+            <p className="muted">No hay reuniones este día</p>
           )}
         </div>
         {canCreate && (
@@ -233,7 +267,7 @@ export function CalendarMonth({
             className="button button-outline"
             href={`/cronograma/nueva?date=${selected}`}
           >
-            Crear reunión para este día
+            + Crear reunión para el {dayLabel(selected)}
           </Link>
         )}
       </section>

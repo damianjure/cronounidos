@@ -7,6 +7,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 ### Rediseño · fases 2–5 — rama `feat/redesign-phase-2`
 
 - Arranque: [ULTIMO-ULTIMO-ULTIMO.md](ULTIMO-ULTIMO-ULTIMO.md) actualizado (fase 1 fusionada, CI en verde). Orden: 2.1–2.5, luego 4.1/4.2 ⚠ (borrador), 3.x, 4.3/4.4 y fase 5. Un PR por ítem, test en rojo primero.
+- 5.2 Calendario (rama `feat/redesign-5-2`): navegación «‹ Hoy ›» con los mismos nombres accesibles («Mes anterior», «Mes actual», «Mes siguiente»), día sin reuniones «No hay reuniones este día» y «+ Crear reunión para el 18 de octubre» (solo con permiso de crear). **Sin hacer a propósito:** la leyenda del handoff («verde 90% o más») no se adoptó, porque quitaría la regla «verde solo con todos los roles críticos confirmados»; se conserva la leyenda actual, con texto y sin depender del color. Tampoco se cambió el indicador (círculo partido cobertura/tipo) por borde y punto: es una decisión de diseño del dueño. Pruebas: `tests/calendar-day-nav.test.ts` (3). No visto con sesión real.
 - Sin PRs de fase 2 abiertos todavía.
 
 ## En main / producción
