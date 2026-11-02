@@ -201,10 +201,7 @@ export default async function Dashboard() {
         </div>
       </div>
       {!(canEdit && nextMeeting) && (
-        <section
-          className="panel home-step"
-          aria-labelledby="next-step-title"
-        >
+        <section className="panel home-step" aria-labelledby="next-step-title">
           <p className="home-next-kicker">Tu próximo paso</p>
           {permissionsFailed ? (
             <p id="next-step-title" className="muted" role="status">
@@ -374,81 +371,100 @@ export default async function Dashboard() {
         </p>
       )}
       {!nothingPending && (
-      <section className="panel" aria-labelledby="assignments-title">
-        <h2 id="assignments-title">Tus asignaciones</h2>
-        {!assignmentsFailed && assignments.length > 0 && (
-          <p>
-            <a href={appPath("/api/calendario/mis-asignaciones")} download>
-              Agregar a mi calendario
-            </a>
-          </p>
-        )}
-        {assignmentsFailed ? (
-          <p className="muted" role="status">
-            No pudimos cargar tus asignaciones. Probá de nuevo en un rato.
-          </p>
-        ) : assignments.length ? (
-          <ul className="member-list">
-            {assignments.map((meeting) => (
-              <li key={meeting.id} className="home-assignment">
-                <div>
-                  <strong>{meeting.title}</strong>
-                  <p className="muted">
-                    <time dateTime={meeting.startsAt}>
-                      {dateLabel(meeting.date)} ·{" "}
-                      {timeLabel(meeting.startsAt, zone)}
-                    </time>
-                  </p>
-                </div>
-                <Button asChild variant="outline">
-                  <Link
-                    href={`/confirmaciones?meeting=${meeting.id}`}
-                    aria-label={`Responder asignaciones de ${meeting.title}`}
-                  >
-                    Responder
-                  </Link>
-                </Button>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="muted">No tenés nada para responder.</p>
-        )}
-      </section>
-)}
+        <section
+          className="panel home-fold"
+          aria-labelledby="assignments-title"
+        >
+          <details open={canEdit || assignmentsFailed || undefined}>
+            <summary>
+              <h2 id="assignments-title">
+                Tus asignaciones
+                {assignments.length ? ` · ${assignments.length}` : ""}
+              </h2>
+            </summary>
+            {!assignmentsFailed && assignments.length > 0 && (
+              <p>
+                <a href={appPath("/api/calendario/mis-asignaciones")} download>
+                  Agregar a mi calendario
+                </a>
+              </p>
+            )}
+            {assignmentsFailed ? (
+              <p className="muted" role="status">
+                No pudimos cargar tus asignaciones. Probá de nuevo en un rato.
+              </p>
+            ) : assignments.length ? (
+              <ul className="member-list">
+                {assignments.map((meeting) => (
+                  <li key={meeting.id} className="home-assignment">
+                    <div>
+                      <strong>{meeting.title}</strong>
+                      <p className="muted">
+                        <time dateTime={meeting.startsAt}>
+                          {dateLabel(meeting.date)} ·{" "}
+                          {timeLabel(meeting.startsAt, zone)}
+                        </time>
+                      </p>
+                    </div>
+                    <Button asChild variant="outline">
+                      <Link
+                        href={`/confirmaciones?meeting=${meeting.id}`}
+                        aria-label={`Responder asignaciones de ${meeting.title}`}
+                      >
+                        Responder
+                      </Link>
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted">No tenés nada para responder.</p>
+            )}
+          </details>
+        </section>
+      )}
       {!nothingPending && (
-      <section className="panel" aria-labelledby="upcoming-title">
-        <h2 id="upcoming-title">Siguientes</h2>
-        {upcomingFailed ? (
-          <p className="muted" role="status">
-            No pudimos cargar las próximas reuniones. Probá de nuevo en un rato.
-          </p>
-        ) : following.length ? (
-          <ul className="member-list">
-            {following.map((meeting) => (
-              <li key={meeting.id}>
-                <Link
-                  className="touch-link"
-                  href={`/cronograma/${meeting.id}/ver`}
-                >
-                  {meeting.title}
-                </Link>
-                <p className="muted">
-                  <time dateTime={meeting.date}>{dateLabel(meeting.date)}</time>{" "}
-                  · {meeting.status === "draft" ? "Borrador" : "Publicado"}
-                </p>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="muted">
-            {nextMeeting
-              ? "No hay más reuniones próximas."
-              : "No tenés reuniones próximas."}
-          </p>
-        )}
-      </section>
-)}
+        <section className="panel home-fold" aria-labelledby="upcoming-title">
+          <details open={upcomingFailed || undefined}>
+            <summary>
+              <h2 id="upcoming-title">
+                Siguientes{following.length ? ` · ${following.length}` : ""}
+              </h2>
+            </summary>
+            {upcomingFailed ? (
+              <p className="muted" role="status">
+                No pudimos cargar las próximas reuniones. Probá de nuevo en un
+                rato.
+              </p>
+            ) : following.length ? (
+              <ul className="member-list">
+                {following.map((meeting) => (
+                  <li key={meeting.id}>
+                    <Link
+                      className="touch-link"
+                      href={`/cronograma/${meeting.id}/ver`}
+                    >
+                      {meeting.title}
+                    </Link>
+                    <p className="muted">
+                      <time dateTime={meeting.date}>
+                        {dateLabel(meeting.date)}
+                      </time>{" "}
+                      · {meeting.status === "draft" ? "Borrador" : "Publicado"}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted">
+                {nextMeeting
+                  ? "No hay más reuniones próximas."
+                  : "No tenés reuniones próximas."}
+              </p>
+            )}
+          </details>
+        </section>
+      )}
       {showWelcome(firstEntry) && firstEntry && (
         <section className="panel" aria-labelledby="welcome-title">
           <h2 id="welcome-title">Tu cuenta está lista</h2>

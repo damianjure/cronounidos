@@ -203,6 +203,8 @@ async function Preparation({
     );
   const { tasks, state, canManage } = parsed.data;
   const progress = areaProgress(tasks);
+  const nextTask =
+    tasks.find((t) => t.required && !t.done) ?? tasks.find((t) => !t.done);
   const [blocksResult, indicationsResult, peopleResult] = await Promise.all([
     client.rpc("list_area_blocks", { p_meeting: meeting, p_team: team }),
     client.rpc("list_block_indications", { p_meeting: meeting }),
@@ -234,6 +236,13 @@ async function Preparation({
     .sort((x, y) => x.name.localeCompare(y.name, "es"));
   return (
     <>
+      {nextTask && (
+        <section className="panel home-step" aria-labelledby="area-next-title">
+          <p className="home-next-kicker">Tu próximo paso</p>
+          <h2 id="area-next-title">{nextTask.title}</h2>
+          <p className="muted">{progress.label}</p>
+        </section>
+      )}
       <section className="panel" aria-labelledby="state-title">
         <h2 id="state-title">
           Estado del área <span className="pill">{stateLabel(state)}</span>

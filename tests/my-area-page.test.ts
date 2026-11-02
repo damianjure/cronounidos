@@ -83,3 +83,28 @@ it("shows no area select when there is a single area", async () => {
   expect(html).not.toMatch(/<select[^>]*name="area"/);
   expect(html).toMatch(/<select[^>]*name="meeting"/);
 });
+
+const withPrep = (rpc: () => unknown) => {
+  mount([{ teamId: uid(10), name: "Música", level: "collaborator" }]);
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    user: { id: "u" },
+    client: { rpc: () => Promise.resolve(rpc()), from: () => chain(m.meetings) },
+  });
+};
+it("a person without tasks here is told so, not shown a failure", async () => {
+  withPrep(() => ({ data: null, error: { message: "Forbidden" } }));
+  const html = await render();
+  expect(html).toContain("Sin tareas en esta reunión");
+  expect(html).not.toContain("No pudimos cargar tu área");
+});
+it.each([
+  ["an RPC error", { data: null, error: { message: "timeout" } }],
+  ["a malformed payload", { data: { nope: 1 }, error: null }],
+])("%s reads as a load failure, not as having no tasks", async (_, result) => {
+  withPrep(() => result);
+  const html = await render();
+  expect(html).toContain("No pudimos cargar tu área");
+  expect(html).not.toContain("Sin tareas en esta reunión");
+});

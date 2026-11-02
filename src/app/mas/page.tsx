@@ -58,7 +58,11 @@ export default async function More() {
       label: "Confirmaciones",
       Icon: icons.confirmaciones,
     },
-  ].filter(({ key }) => !everywhere.some((entry) => entry.key === key));
+  ].filter(
+    ({ key }) =>
+      access.state === "approved" &&
+      !everywhere.some((entry) => entry.key === key),
+  );
   return (
     <>
       <div className="page-heading">
