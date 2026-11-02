@@ -15,38 +15,14 @@ const dayLabel = (day: string) =>
     new Date(`${day}T12:00:00`),
   );
 
-const coverageColors = {
-  gray: "var(--status-gray)",
-  red: "var(--status-red)",
-  yellow: "var(--status-yellow)",
-  green: "var(--status-green)",
-};
-const legend: { color: keyof typeof coverageColors; label: string }[] = [
-  { color: "gray", label: "Sin puestos" },
-  { color: "red", label: "Menos de 60%" },
-  { color: "yellow", label: "60–89% o falta un crítico" },
-  { color: "green", label: "90% o más y críticos confirmados" },
-];
-// Always visible: the circle's colors are explained in words, never by color alone.
+// One line, colors named in words: the border is never the only signal.
 export function CalendarLegend() {
   return (
-    <div className="calendar-legend">
-      <p className="muted">
-        Mitad izquierda: cobertura · mitad derecha: tipo de reunión
-      </p>
-      <ul aria-label="Cómo leer los indicadores">
-        {legend.map(({ color, label }) => (
-          <li key={color}>
-            <span
-              aria-hidden="true"
-              className="calendar-legend-swatch"
-              style={{ background: coverageColors[color] }}
-            />
-            {label}
-          </li>
-        ))}
-      </ul>
-    </div>
+    <p className="muted calendar-legend">
+      Borde = cobertura de puestos requeridos: verde 90% o más y críticos
+      confirmados · naranja 60–89% o falta un crítico · rojo menos de 60% · gris
+      sin puestos. Punto = tipo de reunión.
+    </p>
   );
 }
 // «‹ Hoy ›»: short labels; the accessible names stay spelled out.
@@ -94,6 +70,7 @@ export function MeetingLink({
   return (
     <Link
       className="calendar-meeting"
+      data-coverage={state.color}
       title={meeting.title}
       aria-label={`${meeting.title}${meeting.startLocalTime ? ` · ${meeting.startLocalTime}` : ""} · ${meeting.typeName ?? "Sin tipo"} · ${state.label}${meeting.draft ? " · Borrador" : ""}`}
       href={`/cronograma/${meeting.id}/ver`}
@@ -101,9 +78,7 @@ export function MeetingLink({
       <span
         aria-hidden="true"
         className="calendar-indicator"
-        style={{
-          background: `conic-gradient(${meeting.typeColor} 0deg 180deg, ${coverageColors[state.color]} 180deg 360deg)`,
-        }}
+        style={{ background: meeting.typeColor }}
       />
       <span>
         <strong>
