@@ -1,5 +1,12 @@
 import { test, expect } from "../helpers/local-browser";
 import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
+
+// The detail groups its sections in tabs: Datos · Personas · Canciones · Más.
+const tab = (page: Page, name: string) =>
+  page
+    .getByRole("navigation", { name: "Secciones de la actividad" })
+    .getByRole("button", { name, exact: true });
 
 test.beforeEach(async ({ page }, info) => {
   test.skip(
@@ -54,9 +61,7 @@ test("selector guiado: cancelar no crea y confirmar crea con nombre y duración"
 test("búsqueda de biblioteca conserva selección y permite quitarla con filtro activo", async ({
   page,
 }) => {
-  await page
-    .getByRole("button", { name: "Ir a canciones", exact: true })
-    .click();
+  await tab(page, "Canciones").click();
   const choices = page.locator("details").filter({
     has: page.locator("summary", { hasText: "Canciones en orden" }),
   });
@@ -86,10 +91,8 @@ test("salir con cambios advierte, guardar elimina el aviso y las notas no se pie
   await page
     .getByLabel("Notas privadas", { exact: true })
     .fill("Nota ficticia pendiente");
-  await page.getByRole("button", { name: "Ir a equipo", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Ir a actividad", exact: true })
-    .click();
+  await tab(page, "Personas").click();
+  await tab(page, "Datos").click();
   await expect(page.getByLabel("Notas privadas", { exact: true })).toHaveValue(
     "Nota ficticia pendiente",
   );
@@ -302,14 +305,15 @@ test("controles no se superponen y opciones avanzadas es la última sección", a
       (await row.locator(".duration-field input").boundingBox())!.width,
     ).toBeLessThanOrEqual(64);
   }
-  const sections = page.locator(".block-detail > details");
+  const sections = page.locator(
+    '.block-detail [data-detail-tab="mas"] > details',
+  );
   await expect(sections.last().locator(":scope > summary")).toHaveText(
     "Opciones avanzadas",
   );
-  await page
-    .getByRole("button", { name: "Ir a avanzado", exact: true })
-    .click();
-  await expect(sections.last()).toHaveAttribute("open", "");
+  await expect(sections.last()).toBeHidden();
+  await tab(page, "Más").click();
+  await expect(sections.last()).toBeVisible();
 });
 
 test("tiempo libre: fila gris «LIBRE», suma su duración y panel acotado", async ({
@@ -346,7 +350,7 @@ test("tiempo libre: fila gris «LIBRE», suma su duración y panel acotado", asy
     await expect(page.getByLabel(hidden, { exact: true })).toHaveCount(0);
   await expect(page.getByText(/^Responsables \(/)).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "Ir a canciones", exact: true }),
+    page.getByRole("navigation", { name: "Secciones de la actividad" }),
   ).toBeHidden();
   // Hidden from the public agenda, still timed.
   await show.uncheck();
@@ -375,7 +379,7 @@ test("tiempo libre: fila gris «LIBRE», suma su duración y panel acotado", asy
 test("responsables: sugerencias al escribir, invitado de una sola vez y crear persona", async ({
   page,
 }) => {
-  await page.getByRole("button", { name: "Ir a equipo", exact: true }).click();
+  await tab(page, "Personas").click();
   const field = page.getByRole("combobox", { name: "Persona o invitado" });
   // Directory suggestions while typing, accent and case insensitive.
   await field.fill("ALEX");
@@ -440,7 +444,7 @@ test("responsables: sugerencias al escribir, invitado de una sola vez y crear pe
 test("invitado: «Pasar a persona» lo reemplaza por un responsable del directorio", async ({
   page,
 }) => {
-  await page.getByRole("button", { name: "Ir a equipo", exact: true }).click();
+  await tab(page, "Personas").click();
   const field = page.getByRole("combobox", { name: "Persona o invitado" });
   await field.fill("Pr. Juan Ficticio");
   await page
