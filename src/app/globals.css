@@ -4210,6 +4210,7 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .main summary,
 .predefined-block select,
 .live-more-content a,
+.live-more-content select,
 .live-prestart a {
   min-height: 44px;
 }
