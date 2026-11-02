@@ -1,5 +1,4 @@
 "use client";
-import type { ReactNode } from "react";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { appPath } from "@/lib/app-path";
 import Link from "next/link";
@@ -109,7 +108,6 @@ export function MeetingEditor({
   tabs?: React.ReactNode;
   // Marked days of people the session can assign (dates only, no notes).
   unavailability?: { person_id: string; starts_on: string; ends_on: string }[];
-  tabs?: ReactNode;
 }) {
   const mobile = useMobileLayout();
   // People created from the editor join the catalog without a reload.
