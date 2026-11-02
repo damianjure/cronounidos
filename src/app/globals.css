@@ -4111,7 +4111,7 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 }
 .meeting-row-actions {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
 }
