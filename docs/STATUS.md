@@ -4,6 +4,10 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Migración pendiente en producción
+
+`20261102100000_song_library_tag_filter` sigue sin aplicar; el filtro de etiquetas de Canciones no funciona hasta entonces. `20261102231842_rls_auth_uid_initplan` ya está aplicada.
+
 ### Wireframes de alta fidelidad — rama `feat/wireframes-alta` (sin push)
 
 Implementados para todos los roles: componentes compartidos, hoja de actividad, En vivo, escenario, Inicio, Mi área, Cronograma, Más, escritorio e íconos. Auditado en local con emulación y en un Samsung real. Falta la prueba e2e, la comparación visual antes/después y la decisión de entrega.
