@@ -22,7 +22,7 @@ export default async function Pending({
         Un líder tiene que aprobarla. Te avisamos por correo.
       </p>
       {!configured || params.error === "configuracion" ? (
-        <p role="alert" className="form-message error">
+        <p role="status" className="form-message">
           No se puede solicitar acceso en este momento. Avisale a un líder.
         </p>
       ) : (

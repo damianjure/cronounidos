@@ -6,7 +6,6 @@ import { listFilters } from "@/lib/schedule-list";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { requireAccess } from "@/lib/auth";
-import { LogoutForm } from "@/components/logout-form";
 import { calendarAssignment } from "@/lib/calendar/ics";
 import { onboardingSteps } from "@/lib/onboarding";
 import { homeNextCard } from "@/lib/home-next";
@@ -188,6 +187,11 @@ export default async function Dashboard() {
     href: string;
   }[];
   const following = nextMeeting ? (upcoming.data ?? []).slice(1) : [];
+  const nothingPending =
+    !assignmentsFailed &&
+    !upcomingFailed &&
+    !assignments.length &&
+    !following.length;
   return (
     <>
       <div className="page-heading">
@@ -196,6 +200,52 @@ export default async function Dashboard() {
           <h1>Inicio</h1>
         </div>
       </div>
+      {!(canEdit && nextMeeting) && (
+        <section className="panel home-step" aria-labelledby="next-step-title">
+          <p className="home-next-kicker">Tu próximo paso</p>
+          {permissionsFailed ? (
+            <p id="next-step-title" className="muted" role="status">
+              No pudimos verificar tus permisos. Probá de nuevo en un rato.
+            </p>
+          ) : (
+            <>
+              <h2 id="next-step-title">
+                {canEdit
+                  ? "Prepará la próxima reunión"
+                  : assignments.length
+                    ? `Respondé tus asignaciones (${assignments.length})`
+                    : "Mirá el cronograma"}
+              </h2>
+              <p className="muted">
+                {canEdit
+                  ? "Publicala cuando esté lista."
+                  : assignments.length
+                    ? "Confirmá si podés estar en cada una."
+                    : assignmentsFailed
+                      ? "Mirá el cronograma y tus asignaciones."
+                      : "No tenés nada para responder."}
+              </p>
+              <Button asChild>
+                <Link
+                  href={
+                    canEdit
+                      ? "/cronograma/nueva"
+                      : assignments.length
+                        ? "/confirmaciones"
+                        : "/cronograma"
+                  }
+                >
+                  {canEdit
+                    ? "Preparar una reunión"
+                    : assignments.length
+                      ? "Responder"
+                      : "Ver cronograma"}
+                </Link>
+              </Button>
+            </>
+          )}
+        </section>
+      )}
       {nextMeeting && nextCard && (
         <section className="home-next" aria-labelledby="next-meeting-title">
           <p className="home-next-kicker">{nextCard.kicker}</p>
@@ -251,6 +301,11 @@ export default async function Dashboard() {
           )}
         </section>
       )}
+      {responsibleArea && (
+        <p>
+          <Link href="/mi-area">Mi área</Link>
+        </p>
+      )}
       {todo.length > 0 && (
         <section className="panel" aria-labelledby="todo-title">
           <h2 id="todo-title">Falta resolver</h2>
@@ -268,11 +323,15 @@ export default async function Dashboard() {
         </section>
       )}
       {setup.length > 0 && (
-        <section className="panel" aria-labelledby="setup-title">
-          <h2 id="setup-title">Primeros pasos</h2>
-          <p className="muted">
-            {steps.length - setup.length} de {steps.length} listos
-          </p>
+        <details className="panel home-setup">
+          <summary>
+            <span>
+              Primeros pasos{" "}
+              <span className="muted">
+                · {steps.length - setup.length} de {steps.length} listos
+              </span>
+            </span>
+          </summary>
           <ol className="setup-steps">
             {setup.map((step) => (
               <li key={step.label}>
@@ -283,7 +342,7 @@ export default async function Dashboard() {
               </li>
             ))}
           </ol>
-        </section>
+        </details>
       )}
       {seesAreas && nextMeeting && (
         <section className="panel" aria-labelledby="areas-title">
@@ -304,78 +363,108 @@ export default async function Dashboard() {
           )}
         </section>
       )}
-      <section className="panel" aria-labelledby="assignments-title">
-        <h2 id="assignments-title">Tus asignaciones</h2>
-        {!assignmentsFailed && assignments.length > 0 && (
-          <p>
-            <a href={appPath("/api/calendario/mis-asignaciones")} download>
-              Agregar a mi calendario
-            </a>
-          </p>
-        )}
-        {assignmentsFailed ? (
-          <p className="muted" role="status">
-            No pudimos cargar tus asignaciones. Probá de nuevo en un rato.
-          </p>
-        ) : assignments.length ? (
-          <ul className="member-list">
-            {assignments.map((meeting) => (
-              <li key={meeting.id} className="home-assignment">
-                <div>
-                  <strong>{meeting.title}</strong>
-                  <p className="muted">
-                    <time dateTime={meeting.startsAt}>
-                      {dateLabel(meeting.date)} ·{" "}
-                      {timeLabel(meeting.startsAt, zone)}
-                    </time>
-                  </p>
-                </div>
-                <Button asChild variant="outline">
-                  <Link
-                    href={`/confirmaciones?meeting=${meeting.id}`}
-                    aria-label={`Responder asignaciones de ${meeting.title}`}
-                  >
-                    Responder
-                  </Link>
-                </Button>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="muted">No tenés nada para responder.</p>
-        )}
-      </section>
-      <section className="panel" aria-labelledby="upcoming-title">
-        <h2 id="upcoming-title">Siguientes</h2>
-        {upcomingFailed ? (
-          <p className="muted" role="status">
-            No pudimos cargar las próximas reuniones. Probá de nuevo en un rato.
-          </p>
-        ) : following.length ? (
-          <ul className="member-list">
-            {following.map((meeting) => (
-              <li key={meeting.id}>
-                <Link
-                  className="touch-link"
-                  href={`/cronograma/${meeting.id}/ver`}
-                >
-                  {meeting.title}
-                </Link>
-                <p className="muted">
-                  <time dateTime={meeting.date}>{dateLabel(meeting.date)}</time>{" "}
-                  · {meeting.status === "draft" ? "Borrador" : "Publicado"}
-                </p>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="muted">
-            {nextMeeting
-              ? "No hay más reuniones próximas."
-              : "No tenés reuniones próximas."}
-          </p>
-        )}
-      </section>
+      {nothingPending && (
+        <p className="empty home-empty-line" role="status">
+          {nextMeeting
+            ? "Nada pendiente · No hay más reuniones próximas"
+            : "Nada pendiente · Sin reuniones próximas"}
+        </p>
+      )}
+      {!nothingPending && (
+        <section
+          className="panel home-fold"
+          aria-labelledby="assignments-title"
+        >
+          <details open={canEdit || assignmentsFailed || undefined}>
+            <summary>
+              <h2 id="assignments-title">
+                Tus asignaciones
+                {assignments.length ? ` · ${assignments.length}` : ""}
+              </h2>
+            </summary>
+            {!assignmentsFailed && assignments.length > 0 && (
+              <p>
+                <a href={appPath("/api/calendario/mis-asignaciones")} download>
+                  Agregar a mi calendario
+                </a>
+              </p>
+            )}
+            {assignmentsFailed ? (
+              <p className="muted" role="status">
+                No pudimos cargar tus asignaciones. Probá de nuevo en un rato.
+              </p>
+            ) : assignments.length ? (
+              <ul className="member-list">
+                {assignments.map((meeting) => (
+                  <li key={meeting.id} className="home-assignment">
+                    <div>
+                      <strong>{meeting.title}</strong>
+                      <p className="muted">
+                        <time dateTime={meeting.startsAt}>
+                          {dateLabel(meeting.date)} ·{" "}
+                          {timeLabel(meeting.startsAt, zone)}
+                        </time>
+                      </p>
+                    </div>
+                    <Button asChild variant="outline">
+                      <Link
+                        href={`/confirmaciones?meeting=${meeting.id}`}
+                        aria-label={`Responder asignaciones de ${meeting.title}`}
+                      >
+                        Responder
+                      </Link>
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted">No tenés nada para responder.</p>
+            )}
+          </details>
+        </section>
+      )}
+      {!nothingPending && (
+        <section className="panel home-fold" aria-labelledby="upcoming-title">
+          <details open={upcomingFailed || undefined}>
+            <summary>
+              <h2 id="upcoming-title">
+                Siguientes{following.length ? ` · ${following.length}` : ""}
+              </h2>
+            </summary>
+            {upcomingFailed ? (
+              <p className="muted" role="status">
+                No pudimos cargar las próximas reuniones. Probá de nuevo en un
+                rato.
+              </p>
+            ) : following.length ? (
+              <ul className="member-list">
+                {following.map((meeting) => (
+                  <li key={meeting.id}>
+                    <Link
+                      className="touch-link"
+                      href={`/cronograma/${meeting.id}/ver`}
+                    >
+                      {meeting.title}
+                    </Link>
+                    <p className="muted">
+                      <time dateTime={meeting.date}>
+                        {dateLabel(meeting.date)}
+                      </time>{" "}
+                      · {meeting.status === "draft" ? "Borrador" : "Publicado"}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted">
+                {nextMeeting
+                  ? "No hay más reuniones próximas."
+                  : "No tenés reuniones próximas."}
+              </p>
+            )}
+          </details>
+        </section>
+      )}
       {showWelcome(firstEntry) && firstEntry && (
         <section className="panel" aria-labelledby="welcome-title">
           <h2 id="welcome-title">Tu cuenta está lista</h2>
@@ -421,49 +510,6 @@ export default async function Dashboard() {
           </form>
         </section>
       )}
-      <section className="panel" aria-labelledby="next-step-title">
-        <h2 id="next-step-title">Tu próximo paso</h2>
-        {permissionsFailed ? (
-          <p className="muted" role="status">
-            No pudimos verificar tus permisos. Probá de nuevo en un rato.
-          </p>
-        ) : (
-          <>
-            <p className="muted">
-              {canEdit
-                ? "Prepará la próxima reunión y publicala cuando esté lista."
-                : "Mirá el cronograma y tus asignaciones."}
-            </p>
-            <p>
-              <Button asChild>
-                <Link href={canEdit ? "/cronograma/nueva" : "/cronograma"}>
-                  {canEdit ? "Preparar una reunión" : "Ver cronograma"}
-                </Link>
-              </Button>
-            </p>
-          </>
-        )}
-        <div className="auth-links">
-          {canEdit && <Link href="/cronograma">Ver cronograma</Link>}
-          {responsibleArea && <Link href="/mi-area">Mi área</Link>}
-          <Link href="/personas">Personas y equipos</Link>
-          <Link href="/confirmaciones">Confirmaciones</Link>
-          <Link href="/feedback">Mi feedback</Link>
-          {canAdmin && <Link href="/administracion">Administrar accesos</Link>}
-        </div>
-      </section>
-      <section className="panel" aria-labelledby="account-title">
-        <h2 id="account-title">Tu cuenta</h2>
-        <p className="muted">{access.user.email}</p>
-        <p>
-          <Link className="touch-link" href="/disponibilidad">
-            Mi disponibilidad
-          </Link>
-        </p>
-        <LogoutForm>
-          <SubmitButton variant="outline">Cerrar sesión</SubmitButton>
-        </LogoutForm>
-      </section>
     </>
   );
 }

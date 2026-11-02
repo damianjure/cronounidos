@@ -772,7 +772,7 @@ test('en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
    }catch{/* Heartbeats and non-JSON frames are not business changes. */}
   }));
   await second.goto(`/en-vivo/${meeting.meetingId}`);await expect(second.getByRole('status')).toContainText('En línea');
-  await page.getByRole('button',{name:'Iniciar reunión y primera actividad',exact:true}).click();await page.getByRole('button',{name:'Confirmar inicio',exact:true}).click();
+  await page.getByRole('button',{name:'Iniciar reunión',exact:true}).click();await page.getByRole('button',{name:'Confirmar inicio',exact:true}).click();
   await expect(page.getByRole('region',{name:'Actividad en curso'}).getByRole('heading',{name:'Primera en vivo',exact:true})).toBeVisible();
   // Prove an actual business WebSocket frame, not a polling-speed proxy.
   await expect.poll(()=>realtimeChanges,{timeout:20000}).toBeGreaterThan(0);
@@ -828,7 +828,7 @@ test('en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
   expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(await page.locator('body').innerText()).not.toContain('Texto privado');
   await openMore(page);
   await page.locator('summary',{hasText:'Cerrar reunión'}).click();await page.getByRole('checkbox',{name:'Confirmo el cierre definitivo de la reunión.'}).check();await page.getByRole('button',{name:'Cerrar reunión definitivamente',exact:true}).click();await expect(page.getByRole('heading',{name:'Reunión cerrada',exact:true})).toBeVisible();await expect(second.getByRole('heading',{name:'Reunión cerrada',exact:true})).toBeVisible();await expect(page.getByText('No ejecutada',{exact:true})).toHaveCount(1);
-  await page.reload();await expect(page.getByRole('heading',{name:'Reunión cerrada',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Iniciar reunión y primera actividad',exact:true})).toHaveCount(0);
+  await page.reload();await expect(page.getByRole('heading',{name:'Reunión cerrada',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Iniciar reunión',exact:true})).toHaveCount(0);
   await page.screenshot({path:`/tmp/crono-live-${info.project.name}.png`,fullPage:true});
  }finally {await info.attach('realtime-packet-metadata',{body:JSON.stringify(realtimePackets),contentType:'application/json'});await page.context().setOffline(false);await other.close();}
 });

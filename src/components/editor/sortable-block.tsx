@@ -104,6 +104,7 @@ export function SortableBlock({
         className="block-select"
         aria-pressed={selected}
         aria-describedby={`${block.clientKey}-meta`}
+        title={block.name}
         onClick={onSelect}
       >
         {free ? (

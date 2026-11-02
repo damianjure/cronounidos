@@ -21,16 +21,14 @@ test("mobile: actividades en la primera pantalla y acciones fijas", async ({
     await expect(bar.getByRole("button", { name, exact: true })).toBeInViewport(
       { ratio: 1 },
     );
-  // Two-line row: the name owns line 1; duration stays editable inline on
-  // line 2, beside the secondary facts.
+  // Compact row: names on the left, duration stays editable on the right.
   const first = rows.first();
   const name = await first.locator(".block-select").boundingBox();
   const duration = await first
     .getByLabel("Duración de Prueba de sonido, minutos", { exact: true })
     .boundingBox();
   expect(name && duration).toBeTruthy();
-  expect(duration!.y).toBeGreaterThanOrEqual(name!.y + name!.height - 1);
-  expect(duration!.x).toBeGreaterThan(name!.x);
+  expect(duration!.x).toBeGreaterThanOrEqual(name!.x + name!.width - 1);
   // Tapping the secondary line selects the activity like its name does.
   const second = rows.nth(1);
   await second.locator(".block-meta").click();

@@ -1,3 +1,4 @@
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -34,7 +35,10 @@ export default async function Consultation({
           : "Publicado";
   return (
     <>
-      <Link href="/cronograma">‹ Crono</Link>
+      <Link className="back-link" href="/cronograma">
+        <ChevronLeft size={18} aria-hidden="true" />
+        Crono
+      </Link>
       <div className="page-heading">
         <div>
           <h1>{agenda.title}</h1>

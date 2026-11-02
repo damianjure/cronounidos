@@ -45,8 +45,8 @@ test("color del navegador sigue tema manual y no el sistema", async ({
 }) => {
   await page.goto("/configuracion");
   for (const [theme, color] of [
-    ["dark", "#101e29"],
-    ["light", "#f1f5f7"],
+    ["dark", "#1a1816"],
+    ["light", "#f6f1e7"],
   ]) {
     await page.getByLabel("Tema", { exact: true }).selectOption(theme);
     await expect

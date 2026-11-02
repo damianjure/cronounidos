@@ -1,3 +1,4 @@
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -15,8 +16,9 @@ export default async function ShareProgramPage({
   const title = state.kind === "ready" ? state.program.title : state.title;
   return (
     <div className="share-program-page">
-      <Link className="no-print" href={`/cronograma/${id}/ver`}>
-        ‹ Volver al cronograma
+      <Link className="back-link no-print" href={`/cronograma/${id}/ver`}>
+        <ChevronLeft size={18} aria-hidden="true" />
+        Volver al cronograma
       </Link>
       <div className="page-heading no-print">
         <div>

@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { DisplayModeSelect } from "@/components/display-mode";
 import { InstallApp } from "@/components/install-app";
@@ -60,7 +61,8 @@ export default async function Settings() {
               className="button button-outline"
               href="/administracion/diagnostico"
             >
-              Abrir ›
+              Abrir
+              <ChevronRight size={18} aria-hidden="true" />
             </Link>
           </div>
         </section>

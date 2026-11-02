@@ -144,9 +144,6 @@ test("seguimiento UX: Mi espacio usa ruta protegida y primer paso respeta la ses
     fullPage: false,
   });
   await expect(
-    page.getByRole("link", { name: "Preparar una reunión", exact: true }),
-  ).toHaveAttribute("href", "/cronograma/nueva");
-  await expect(
     page.getByText("La base de Crono US ya está conectada.", { exact: false }),
   ).toHaveCount(0);
   await page.getByRole("link", { name: "Mi espacio", exact: true }).click();

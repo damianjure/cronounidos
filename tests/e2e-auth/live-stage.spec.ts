@@ -79,7 +79,7 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
   await page.goto(`/en-vivo/${meeting.meetingId}`);
   await page
     .getByRole("button", {
-      name: "Iniciar reunión y primera actividad",
+      name: "Iniciar reunión",
       exact: true,
     })
     .click();

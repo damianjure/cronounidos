@@ -1,0 +1,124 @@
+import { expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createElement as h } from "react";
+import { SortableBlock } from "@/components/editor/sortable-block";
+import { blockSchema } from "@/lib/editor/model";
+import { editorHintText, PUBLISH_BLOCKED_REASON } from "@/lib/editor/presentation";
+import { cssValue } from "./helpers/css-rules";
+
+const squash = (v?: string) => v?.replace(/\s+/g, " ").trim();
+const row = ".shell .editor-timeline .editor-block";
+
+const block = blockSchema.parse({
+  id: null,
+  clientKey: "80000000-0000-4000-8000-000000000100",
+  blockTypeId: null,
+  teamId: null,
+  name: "Alabanza y adoración",
+  durationSeconds: 1200,
+  visibility: "public",
+  notes: "",
+  fieldSchema: [],
+  customFields: {},
+  songIds: [],
+  announcementIds: [],
+  messageIds: [],
+  resourceIds: [],
+  responsibles: [],
+  subactivities: [],
+});
+const html = renderToStaticMarkup(
+  h(SortableBlock, {
+    block,
+    people: [],
+    time: { label: "10:00", dayOffset: 0 },
+    index: 0,
+    count: 2,
+    selected: false,
+    busy: false,
+    keyboardActive: false,
+    keyboardTarget: false,
+    onKeyboardToggle: () => {},
+    onKeyboardMove: () => {},
+    onKeyboardCancel: () => {},
+    onSelect: () => {},
+    onMove: () => {},
+    onDuration: () => {},
+    onFocusDuration: () => {},
+    onBlurDuration: () => {},
+  }),
+);
+
+// A2
+it("the bottom nav is 57px and both fixed bars sit on top of it", () => {
+  expect(cssValue(":root", "--bottom-nav-h")).toBe("57px");
+  expect(cssValue(".bottom-nav", "padding")).toBe(
+    "var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom))",
+  );
+  expect(cssValue(".bottom-nav a", "min-height")).toBe("48px");
+  expect(cssValue(".editor-actionbar", "bottom")).toBe(
+    "calc(var(--bottom-nav-h) + env(safe-area-inset-bottom))",
+  );
+  expect(cssValue(".live-actionbar", "bottom")).toBe(
+    "calc(var(--bottom-nav-h) + env(safe-area-inset-bottom))",
+  );
+});
+
+// A3: 8 + 48 + 8 + 1px border = 65px
+it("the editor action bar is 65px with 48px buttons", () => {
+  expect(cssValue(".editor-actionbar", "padding")).toBe("var(--space-2) var(--space-4)");
+  expect(cssValue(".editor-actionbar > button", "min-height")).toBe("48px");
+});
+
+// A4 + B2
+it("the editor hint is one short line in small text", () => {
+  expect(cssValue(".editor-hint", "font-size")).toBe("var(--text-sm)");
+  expect(cssValue(".editor-hint", "white-space")).toBe("nowrap");
+  const phone = editorHintText(true);
+  expect(phone).toBe("Arrastrá ⠿ para mover · tocá para ver");
+  expect(phone.length).toBeLessThanOrEqual(40);
+  expect(editorHintText(false)).toContain("teclado");
+});
+
+// A12
+it("a disabled primary button is readable: muted on wash, dashed, no opacity", () => {
+  const sel = '.button-primary:disabled:not([aria-busy="true"])';
+  expect(cssValue(sel, "color")).toBe("var(--muted)");
+  expect(cssValue(sel, "background")).toBe("var(--wash)");
+  expect(cssValue(sel, "border")).toBe("1px dashed var(--control)");
+  expect(cssValue(sel, "opacity")).toBe("1");
+});
+it("says why publishing is blocked, in words", () => {
+  expect(PUBLISH_BLOCKED_REASON).toBe("Agregá una actividad para publicar.");
+  expect(cssValue(".editor-publish-reason", "font-size")).toBe("var(--text-sm)");
+});
+
+// B1 row of 72px
+it("the row is 72px: 44px handle and duration, name on one line", () => {
+  expect(cssValue(row, "min-height")).toBe("72px");
+  expect(cssValue(`${row} .drag-handle`, "min-height")).toBe("44px");
+  expect(cssValue(`${row} .duration-field input`, "min-height")).toBe("44px");
+  expect(cssValue(`${row} .block-select`, "min-height")).toBe("44px");
+  expect(cssValue(`${row} .block-name-line`, "white-space")).toBe("nowrap");
+  expect(cssValue(`${row} .block-name-line strong`, "text-overflow")).toBe("ellipsis");
+  expect(squash(cssValue(row, "padding-block"))).toBe("0");
+});
+it("«Sin responsable» is a warning in words, not muted grey", () => {
+  expect(cssValue(".block-people-empty", "color")).toBe("var(--status-yellow)");
+  expect(cssValue(".block-people-empty", "font-weight")).toBe("var(--weight-strong)");
+});
+it("the second line is small text and resources never add a line", () => {
+  expect(cssValue(".block-meta small", "font-size")).toBe("var(--text-sm)");
+  expect(cssValue(".block-meta", "display")).toBe("flex");
+});
+it("the full name stays reachable when the title is cut", () => {
+  expect(html).toContain('title="Alabanza y adoración"');
+});
+
+// focus + touch
+it("row controls keep a visible focus ring and tap-friendly touch action", () => {
+  expect(cssValue(`${row} .block-select:focus-visible`, "outline")).toBe("2px solid var(--accent)");
+  for (const sel of [`${row} .drag-handle`, `${row} .block-select`, `${row} .move-actions .icon-button`, ".editor-actionbar > button", ".bottom-nav a"]) {
+    expect(cssValue(sel, "touch-action"), sel).toBe("manipulation");
+  }
+});

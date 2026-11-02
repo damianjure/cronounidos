@@ -40,6 +40,15 @@ select {
 button {
   cursor: pointer;
 }
+/* Primary buttons that cannot act: muted text on wash, dashed border, no
+   opacity (opacity broke contrast); the reason is written next to them. */
+.button-primary:disabled:not([aria-busy="true"]) {
+  color: var(--muted);
+  background: var(--wash);
+  border: 1px dashed var(--control);
+  opacity: 1;
+  cursor: not-allowed;
+}
 button:disabled {
   opacity: 0.5;
   cursor: wait;
@@ -364,6 +373,9 @@ p {
   font-size: var(--text-sm);
   margin-top: var(--space-1);
 }
+:root {
+  --bottom-nav-h: 57px;
+}
 .bottom-nav {
   position: fixed;
   bottom: 0;
@@ -375,8 +387,9 @@ p {
   /* Three to five tabs depending on role and day (U2). */
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom));
   z-index: 20;
+  /* 4 + 48 + 4 + 1px border; fixed bars above it read this height. */
 }
 .bottom-nav a {
   display: flex;
@@ -384,7 +397,8 @@ p {
   align-items: center;
   justify-content: center;
   gap: var(--space-1);
-  min-height: 52px;
+  min-height: 48px;
+  touch-action: manipulation;
   font-size: var(--text-xs);
   color: var(--muted);
   border-radius: var(--radius-sm);
@@ -950,7 +964,11 @@ p {
   gap: var(--space-2);
 }
 .editor-hint {
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .editor-add {
   display: grid;
@@ -1225,7 +1243,7 @@ h1 {
 .live-row[data-focus="now"] .live-tag { background:var(--live-now-tag); }
 .live-row[data-focus="next"] { background:var(--live-next-bg); border-radius:var(--radius-sm); padding:var(--space-2) var(--space-3); }
 .live-row[data-focus="next"] .live-tag { background:var(--live-next-tag); }
-.live-actionbar { position:sticky; bottom:calc(69px + env(safe-area-inset-bottom)); z-index:19; display:flex; gap:var(--space-2); margin-top:var(--space-4); padding:var(--space-3); background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:0 -4px 16px var(--shadow-faint); }
+.live-actionbar { position:sticky; bottom:calc(var(--bottom-nav-h) + env(safe-area-inset-bottom)); z-index:19; display:flex; gap:var(--space-2); margin-top:var(--space-4); padding:var(--space-3); background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:0 -4px 16px var(--shadow-faint); }
 .live-actionbar > button { flex:1; min-width:0; min-height:52px; white-space:normal; font-size:var(--text-md); }
 .live-clock { margin:var(--space-1) 0 0; font-variant-numeric:tabular-nums; }
 .live-timer-caption { margin:0 0 var(--space-3); color:var(--muted); font-variant-numeric:tabular-nums; }
@@ -1363,7 +1381,7 @@ h1 {
   text-align: left;
   background: var(--bg);
   color: var(--text);
-  border: 1px solid var(--line);
+  border: 1px solid var(--control);
   padding: var(--space-4);
   border-radius: var(--radius-sm);
   min-width: 0;
@@ -2204,7 +2222,7 @@ h3 {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(69px + env(safe-area-inset-bottom));
+  bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));
   z-index: 19;
   display: flex;
   gap: var(--space-2);
@@ -2221,6 +2239,20 @@ h3 {
 .editor-actionbar > button {
   flex: 1;
   min-height: 48px;
+  touch-action: manipulation;
+}
+.editor-publish-reason {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  margin: 0;
+  padding: var(--space-1) var(--space-4);
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  color: var(--text);
+  font-size: var(--text-sm);
+  line-height: 1.4;
 }
 .editor-actionbar .editor-secondary {
   position: static;
@@ -2246,7 +2278,7 @@ h3 {
   box-shadow: 0 8px 24px var(--shadow-medium);
 }
 .shell:has(.editor-actionbar) .main {
-  padding-bottom: calc(115px + 70px + env(safe-area-inset-bottom));
+  padding-bottom: calc(65px + var(--bottom-nav-h) + var(--space-5) + env(safe-area-inset-bottom));
 }
 .shell:has(.editor-actionbar) .timeline-panel {
   padding: var(--space-4) var(--space-3);
@@ -2808,53 +2840,85 @@ h3 {
   grid-template-areas:
     "handle time title duration"
     "handle meta meta duration";
-  column-gap: var(--space-2);
+  /* Tight columns: «Alabanza y adoración» must fit beside the 76px duration at 390px. */
+  column-gap: 2px;
   row-gap: 2px;
   align-items: center;
+  /* 72px: two 70px lines inside a 1px border, no vertical padding. */
+  min-height: 72px;
+  padding-block: 0;
+  padding-inline: var(--space-1);
 }
 .shell .editor-timeline .editor-block .drag-handle {
   grid-area: handle;
   align-self: center;
+  min-height: 44px;
+  touch-action: manipulation;
 }
 .shell .editor-timeline .editor-block .planned-time {
   grid-area: time;
   white-space: nowrap;
-  align-self: baseline;
+  align-self: center;
+  font-size: var(--text-sm);
+  color: var(--muted);
 }
 .shell .editor-timeline .editor-block .block-select {
   grid-area: title;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0;
+  overflow: hidden;
   overflow-wrap: normal;
-  hyphens: auto;
-  align-self: baseline;
+  align-self: center;
+  touch-action: manipulation;
 }
-/* Long titles wrap; time and icon stay on the first line, not centered. */
-.shell .editor-timeline .block-name-line {
-  align-items: flex-start;
+.shell .editor-timeline .editor-block .block-select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
-.shell .editor-timeline .block-name-line svg {
-  margin-block-start: calc((1lh - var(--icon-size-block)) / 2);
+/* Long titles are cut with an ellipsis (full name in title); icon stays put. */
+.shell .editor-timeline .editor-block .block-name-line {
+  align-items: center;
+  gap: var(--space-1);
+  white-space: nowrap;
+  min-width: 0;
+}
+.shell .editor-timeline .editor-block .block-name-line strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .block-meta {
   grid-area: meta;
   min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   min-height: 24px;
   color: var(--muted);
   cursor: pointer;
 }
 .block-meta small {
-  display: block;
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
+  line-height: 1.25;
+}
+.block-meta small:not(.block-meta-line) {
+  flex: none;
+  white-space: nowrap;
 }
 /* Names never wrap: the row keeps its height, the full list is in title and the hidden text. */
 .block-meta-line {
+  flex: 0 1 auto;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .block-people-empty {
-  color: var(--muted);
+  color: var(--status-yellow);
+  font-weight: var(--weight-strong);
+}
+.shell .editor-timeline .editor-block .duration-field input {
+  min-height: 44px;
 }
 .shell .editor-timeline .editor-block .duration-field {
   grid-area: duration;
@@ -2866,6 +2930,9 @@ h3 {
 .shell .editor-timeline .editor-block .move-actions {
   grid-column: 1 / -1;
   grid-row: auto;
+}
+.shell .editor-timeline .editor-block .move-actions .icon-button {
+  touch-action: manipulation;
 }
 @media (min-width: 1024px) {
   .shell:not([data-preview="mobile"]) .editor-timeline .editor-block {
@@ -3431,4 +3498,745 @@ h3 {
 }
 .live-stage-status[data-state="over"] {
   color: var(--live-over-tag);
+}
+
+/* Disclosure: one drawn chevron instead of the native triangle, at the touch
+   minimum. Menus that show their own trigger icon stay without it. */
+details > summary {
+  list-style: none;
+  min-height: 44px;
+  cursor: pointer;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details:not(.overflow-menu, .live-more, .consult-share, .editor-secondary, .block-menu, .schedule-more-filters) > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+details:not(.overflow-menu, .live-more, .consult-share, .editor-secondary, .block-menu, .schedule-more-filters) > summary::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  margin-right: var(--space-1);
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--duration-press) var(--ease-out);
+}
+details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary, .block-menu, .schedule-more-filters) > summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  details > summary::after {
+    transition: none;
+  }
+}
+.calendar-day details > summary::after {
+  content: none;
+}
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+}
+
+/* ---- Wireframes: shared components ---- */
+.topbar {
+  padding: var(--space-2) var(--space-4);
+}
+.topbar .brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+}
+.topbar .logo {
+  font-size: var(--text-md);
+  letter-spacing: 0;
+}
+/* One tab style: border --control, selected wash + 2px accent + bold. */
+.detail-section-nav,
+.directory-tabs,
+.schedule-periods,
+.editor-tabs,
+.meeting-tabs,
+.admin-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.detail-section-nav button,
+.directory-tabs a,
+.directory-tabs button,
+.schedule-periods a,
+.editor-tabs a,
+.meeting-tabs a,
+.admin-tabs a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: none;
+  touch-action: manipulation;
+}
+.detail-section-nav button {
+  flex: 1 1 auto;
+}
+.detail-section-nav button[aria-current="true"],
+.directory-tabs a[aria-current="page"],
+.directory-tabs button[aria-selected="true"],
+.schedule-periods a[aria-current="page"],
+.editor-tabs a[aria-current="page"],
+.meeting-tabs a[aria-current="page"],
+.admin-tabs a[aria-current="page"],
+.main span.button[aria-current="page"] {
+  background: var(--wash);
+  border: 2px solid var(--accent);
+  color: var(--text);
+  font-weight: var(--weight-bold);
+  box-shadow: none;
+}
+/* Action links look like links. */
+.link-action,
+.main a:not([class]):not(nav a, h1 a, h2 a, h3 a, li a, .overflow-menu-panel a) {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: var(--weight-strong);
+}
+.link-action,
+.main > a:not([class]),
+.main section > a:not([class]),
+.main div > a:not([class]) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+}
+.main ::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.main select {
+  border-color: var(--control);
+}
+/* One empty state: icon + text, left-aligned, dashed. */
+.empty {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  text-align: left;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--control);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.home-empty-line {
+  margin: 0;
+}
+
+/* ---- Wireframes: activity sheet ---- */
+.detail-sheet {
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.detail-sheet-header {
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 0;
+}
+.detail-sheet-title {
+  flex: 1;
+  min-width: 0;
+}
+.detail-sheet-title h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-lg);
+}
+.detail-sheet-title p {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.detail-sheet-footer {
+  flex-shrink: 0;
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4) max(var(--space-3), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+.detail-sheet-footer > * {
+  flex: 1;
+  min-height: 48px;
+}
+.detail-sheet-body {
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--space-4) var(--space-4);
+  scroll-padding-bottom: var(--space-7);
+}
+/* The activity menu joins the sheet header, beside the close button. */
+.detail-sheet[aria-label="Editar actividad"] {
+  position: fixed;
+}
+.detail-sheet[aria-label="Editar actividad"] .block-detail > .section-title {
+  margin: 0;
+  min-height: 0;
+}
+.detail-sheet[aria-label="Editar actividad"] .block-menu {
+  position: absolute;
+  top: var(--space-3);
+  right: calc(var(--space-4) + 44px + var(--space-2));
+  z-index: 2;
+}
+.detail-sheet[aria-label="Editar actividad"] .block-menu > summary {
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+}
+.detail-sheet[aria-label="Editar actividad"] .detail-context {
+  display: none;
+}
+.detail-sheet[aria-label="Editar actividad"] .detail-sheet-title {
+  padding-right: calc(44px + var(--space-2));
+}
+.detail-sheet[aria-label="Editar actividad"] .detail-section-nav {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin-inline: calc(var(--space-4) * -1);
+  padding: 0 var(--space-4) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: var(--space-4);
+  background: var(--panel);
+}
+
+/* ---- Wireframes: live console ---- */
+@media (max-width: 1023px) {
+  .live-heading {
+    position: relative;
+    margin-bottom: var(--space-3);
+    gap: 0;
+    padding-right: calc(44px + var(--space-2));
+  }
+  .live-heading h1 {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--text-md);
+    font-weight: var(--weight-bold);
+    line-height: 44px;
+  }
+  .live-heading > .editor-toolbar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin: 0;
+  }
+  .live-heading .editor-toolbar .button {
+    width: 44px;
+    padding: 0;
+  }
+  .live-stage-open-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .live-clock,
+  .live-sync {
+    display: inline;
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+  .live-clock::after {
+    content: " · ";
+  }
+  .live-sync-dot {
+    display: inline-block;
+    margin-right: var(--space-1);
+  }
+  .live-card h2 {
+    font-size: var(--text-lg);
+  }
+  .live-timer {
+    margin-block: var(--space-2);
+  }
+  .live-card {
+    padding: var(--space-4);
+  }
+}
+.live-now-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.live-timer-caption {
+  font-size: var(--text-sm);
+}
+.live-people h3,
+.live-note h3 {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: var(--weight-bold);
+  color: var(--muted);
+}
+.live-deviation[data-warn] {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--warning-line);
+  border-radius: var(--radius-sm);
+  background: var(--coverage-yellow-bg);
+  color: var(--coverage-yellow-fg);
+  font-size: var(--text-sm);
+}
+.live-actionbar {
+  background: var(--panel);
+  box-shadow: 0 -8px 12px var(--bg);
+}
+.live-actionbar > button {
+  min-height: 48px;
+  white-space: nowrap;
+}
+
+/* ---- Wireframes: stage view ---- */
+.live-stage {
+  padding: var(--space-2) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+}
+.live-stage-top {
+  flex-wrap: nowrap;
+  margin-bottom: 0;
+}
+.live-stage-top > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.live-stage .live-card {
+  margin-block: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.live-stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.live-stage .live-tag {
+  font-size: var(--text-lg);
+  padding: var(--space-2) var(--space-4);
+}
+.live-stage-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--coverage-green-bg);
+  color: var(--coverage-green-fg);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+}
+.live-stage-status[data-state="late"],
+.live-stage-status[data-state="over"],
+.live-stage-status[data-state="overtime"] {
+  background: var(--coverage-red-bg);
+  color: var(--coverage-red-fg);
+}
+.live-stage-now {
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.01em;
+}
+.live-stage-toggle {
+  align-self: stretch;
+  justify-content: space-between;
+}
+.live-stage-actions .button,
+.live-stage-actions button:not(.live-stage-toggle) {
+  width: 100%;
+  min-height: 56px;
+  font-size: var(--text-lg);
+}
+.live-stage-status[data-state="last-quarter"] {
+  background: var(--coverage-yellow-bg);
+  color: var(--coverage-yellow-fg);
+}
+
+/* ---- Wireframes: schedule filters ---- */
+.schedule-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.schedule-search {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.schedule-more-filters {
+  flex: none;
+}
+.schedule-more-filters > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+  font-weight: var(--weight-strong);
+}
+/* Open state: a bottom sheet; the summary's overlay is the tap-to-close scrim. */
+.schedule-more-filters[open] > summary::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--scrim-sheet);
+}
+.schedule-filter-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 61;
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--panel);
+  color: var(--text);
+}
+.schedule-filter-sheet .button {
+  min-height: 48px;
+}
+@media (min-width: 1024px) {
+  .shell:not([data-preview="mobile"]) .schedule-filter-sheet {
+    position: absolute;
+    inset: auto;
+    width: 280px;
+    margin-top: var(--space-1);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 24px var(--shadow-soft);
+  }
+  .shell:not([data-preview="mobile"]) .schedule-more-filters[open] > summary::before {
+    background: transparent;
+  }
+}
+
+/* ---- Wireframes: home ---- */
+.home-next {
+  border: 1px solid var(--accent);
+  background: var(--panel);
+  color: var(--text);
+}
+.home-next a.button {
+  color: var(--text);
+}
+.home-next a.button:not(.button-outline) {
+  color: var(--primary-text);
+}
+.home-step {
+  display: grid;
+  gap: var(--space-2);
+  border-color: var(--accent);
+}
+.home-step h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.home-step p {
+  margin: 0;
+}
+.home-step .button {
+  min-height: 48px;
+  margin-top: var(--space-1);
+}
+.home-setup {
+  padding-block: 0;
+}
+.home-setup > summary {
+  font-weight: var(--weight-strong);
+}
+.home-setup .muted {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+}
+.home-empty-line {
+  margin-top: var(--space-4);
+}
+
+/* ---- Wireframes: desktop ---- */
+.topbar-crumbs {
+  display: none;
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .shell:not([data-preview="mobile"]) {
+    padding-left: 248px;
+  }
+  .shell:not([data-preview="mobile"]) .sidebar {
+    width: 248px;
+    padding: var(--space-4) var(--space-2) var(--space-3);
+    gap: var(--space-2);
+    overflow-y: auto;
+  }
+  .sidebar .logo {
+    padding-inline: var(--space-2);
+  }
+  .sidebar nav {
+    gap: var(--space-1);
+  }
+  .sidebar-group p {
+    margin: 0;
+    padding: var(--space-3) var(--space-3) var(--space-1);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-bold);
+    color: var(--sidebar-footer);
+  }
+  .sidebar nav a {
+    min-height: 40px;
+    gap: var(--space-2);
+    padding: 0 var(--space-3);
+    font-size: var(--text-sm);
+    white-space: nowrap;
+  }
+  .sidebar nav a[aria-current="page"] {
+    font-weight: var(--weight-bold);
+  }
+  .shell:not([data-preview="mobile"]) .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    height: 64px;
+    padding: 0 var(--space-5);
+  }
+  .shell:not([data-preview="mobile"]) .topbar-crumbs {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    font-size: var(--text-sm);
+    color: var(--muted);
+  }
+  .topbar-crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .topbar-crumbs a::after {
+    content: "›";
+    margin-left: var(--space-2);
+  }
+  .topbar-crumbs [aria-current] {
+    color: var(--text);
+    font-weight: var(--weight-bold);
+  }
+  /* A page's primary action rises to the top bar, left of the bell and profile. */
+  .shell:not([data-preview="mobile"]) .page-heading .button:not(.button-outline):not(.button-ghost):not(:has(~ .button:not(.button-outline):not(.button-ghost))) {
+    position: fixed;
+    top: 10px;
+    right: calc(var(--space-5) + 44px + 44px + var(--space-3));
+    z-index: 31;
+  }
+  .shell:not([data-preview="mobile"]) .main {
+    padding: var(--space-5);
+  }
+  .shell:not([data-preview="mobile"]) .main:has(.schedule-bar) > .panel {
+    max-width: 960px;
+  }
+  .shell:not([data-preview="mobile"]) .main form:has(.field):not(.schedule-filters) {
+    max-width: 720px;
+  }
+  .calendar-month-layout:not(.calendar-month-mobile) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .calendar-month-layout:not(.calendar-month-mobile) .calendar-selected-day {
+    margin-top: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+  .calendar-meeting > span:last-child {
+    overflow-wrap: break-word;
+    font-size: var(--text-xs);
+    line-height: 1.25;
+  }
+}
+@media print {
+  .back-link.no-print {
+    display: none;
+  }
+}
+.main small {
+  font-size: var(--text-xs);
+}
+.home-todo a,
+.home-next h2 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.home-todo a {
+  justify-content: center;
+  min-width: 44px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: var(--weight-strong);
+}
+.meeting-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.meeting-row-actions > details {
+  flex-basis: auto;
+}
+.overflow-menu > summary {
+  width: 44px;
+}
+.schedule-row-main h2 {
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
+}
+@media (max-width: 700px) {
+  .main:has(.schedule-bar) .page-heading {
+    margin-bottom: var(--space-3);
+  }
+  .main:has(.schedule-bar) .page-heading p {
+    display: none;
+  }
+  .main:has(.schedule-bar) > .panel {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .schedule-row {
+    flex-wrap: wrap;
+  }
+}
+.editor-timeline .drag-handle + * {
+  padding-left: var(--space-1);
+}
+@media (max-width: 700px) {
+  .main:has(.schedule-bar) .page-heading .editor-toolbar {
+    display: flex;
+    width: 100%;
+  }
+  .main:has(.schedule-bar) .page-heading .editor-toolbar > .button {
+    flex: 1;
+    min-height: 48px;
+  }
+  .main:has(.schedule-bar) .page-heading {
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+}
+.live-stage .live-card h2.live-stage-now {
+  font-size: clamp(2rem, 9vw, 4.5rem);
+}
+/* Editor: compact heading and tabs, so the list starts higher. */
+@media (max-width: 700px) {
+  .editor-mobile-heading {
+    margin-bottom: var(--space-2);
+  }
+  .editor-mobile-heading + .editor-tabs {
+    margin-bottom: var(--space-2);
+  }
+  .shell:has(.editor-actionbar) .timeline-panel > .section-title h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+.more-account {
+  margin-block: var(--space-4) var(--space-2);
+  font-size: var(--text-sm);
+}
+.home-fold {
+  padding-block: 0;
+}
+.home-fold h2 {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-strong);
+}
+.home-fold details[open] > summary {
+  margin-bottom: var(--space-2);
+}
+.home-fold details[open] {
+  padding-bottom: var(--space-4);
+}
+/* Remaining sub-44px disclosure and inline action targets. */
+.main summary,
+.predefined-block select,
+.live-more-content a,
+.live-more-content select,
+.live-prestart a {
+  min-height: 44px;
+}
+.live-more-content a {
+  display: inline-flex;
+  align-items: center;
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .calendar-meeting {
+    padding: 0 var(--space-1);
+    gap: var(--space-1);
+  }
+}
+/* Spacing polish: demo notice, its checkbox and the activity sheet actions. */
+.editor-demo-notice {
+  margin-top: var(--space-4);
+}
+.editor-demo-notice label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+}
+.detail-sheet-body > .muted:first-child {
+  margin-bottom: var(--space-4);
+}
+.detail-sheet-body > .button {
+  margin-top: var(--space-4);
 }
