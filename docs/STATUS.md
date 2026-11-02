@@ -7,6 +7,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 ### Rediseño · fases 2–5 — rama `feat/redesign-phase-2`
 
 - Arranque: [ULTIMO-ULTIMO-ULTIMO.md](ULTIMO-ULTIMO-ULTIMO.md) actualizado (fase 1 fusionada, CI en verde). Orden: 2.1–2.5, luego 4.1/4.2 ⚠ (borrador), 3.x, 4.3/4.4 y fase 5. Un PR por ítem, test en rojo primero.
+- 5.3 Configuración (rama `feat/redesign-5-3`): bloque «Este dispositivo» (Tema, Zona horaria, Instalar la app), bloque «Solo en computadora» con «Probar vista móvil» (el botón sigue diciendo «Vista Desktop/Mobile» porque los E2E dependen de ese nombre) y «Estado del sistema — Conexión, correo y migraciones — Abrir ›» (hacia Diagnóstico) solo para administradores; se quitó el texto de desarrollo «Conexión y puesta en marcha». La página ahora consulta la sesión (si falla, se muestra igual sin «Estado del sistema»). **Sin hacer:** el botón «Cambiar» de la zona horaria, porque hoy no existe ningún mecanismo para cambiarla y un botón que no hace nada sería peor. Pruebas: `tests/settings-page.test.ts` (4) y 55 E2E locales de configuración/navegación en verde.
 - Sin PRs de fase 2 abiertos todavía.
 
 ## En main / producción
