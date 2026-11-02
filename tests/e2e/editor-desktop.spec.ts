@@ -195,7 +195,7 @@ test("el enlace público muestra espera sin introducir un boundary de streaming"
     release();
     await expect(page).toHaveURL(/\/ingresar$/);
     await expect(
-      page.getByRole("heading", { name: "Ingresar", exact: true }),
+      page.getByRole("heading", { name: "Entrá a tu equipo", exact: true }),
     ).toBeVisible();
     await expect(
       page.getByRole("status", { name: "Cargando página", exact: true }),

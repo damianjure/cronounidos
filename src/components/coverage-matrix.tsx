@@ -30,6 +30,19 @@ function CoverageBadge({ rows }: { rows: MatrixRow[] }) {
   );
 }
 
+// Compact desktop cell: a colored circle with the count; the full text stays for readers.
+function CoverageDot({ rows }: { rows: MatrixRow[] }) {
+  const cell = matrixSummary(rows);
+  return (
+    <span className="coverage-dot" data-coverage={cell.color}>
+      <span aria-hidden="true">
+        {cell.total ? `${cell.confirmed}/${cell.total}` : "—"}
+      </span>
+      <span className="visually-hidden">{cell.label}</span>
+    </span>
+  );
+}
+
 export function CoverageMatrix({
   meetings,
   rows,
@@ -98,7 +111,7 @@ export function CoverageMatrix({
                   </th>
                   {meetings.map((m) => (
                     <td key={m.id}>
-                      <CoverageBadge rows={cells.get(`${m.id}:${key}`) ?? []} />
+                      <CoverageDot rows={cells.get(`${m.id}:${key}`) ?? []} />
                     </td>
                   ))}
                 </tr>
