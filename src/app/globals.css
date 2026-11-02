@@ -4168,3 +4168,6 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
     gap: var(--space-3);
   }
 }
+.live-stage .live-card h2.live-stage-now {
+  font-size: clamp(2rem, 9vw, 4.5rem);
+}
