@@ -29,6 +29,28 @@ test("mobile: actividades en la primera pantalla y acciones fijas", async ({
     .boundingBox();
   expect(name && duration).toBeTruthy();
   expect(duration!.x).toBeGreaterThanOrEqual(name!.x + name!.width - 1);
+  // Handle and duration share the row's vertical center; time and people align.
+  const center = (box: { y: number; height: number }) => box.y + box.height / 2;
+  const handle = await first.locator(".drag-handle").boundingBox();
+  expect(Math.abs(center(handle!) - center(duration!))).toBeLessThanOrEqual(1);
+  const time = await first.locator(".planned-time").boundingBox();
+  const meta = await first.locator(".block-meta").boundingBox();
+  const textStarts = await first.evaluate((row) =>
+    [".planned-time", ".block-meta-line"].map((selector) => {
+      const range = document.createRange();
+      range.selectNodeContents(row.querySelector(selector)!);
+      return range.getBoundingClientRect().x;
+    }),
+  );
+  expect(Math.abs(textStarts[0] - textStarts[1])).toBeLessThanOrEqual(1);
+  expect(meta!.x - (handle!.x + handle!.width)).toBeGreaterThanOrEqual(4);
+  expect(name!.x - (time!.x + time!.width)).toBeGreaterThanOrEqual(4);
+  // The bar's backing runs to the screen edge, so nothing shows beneath it.
+  const screenEdge = await page.evaluate(() => {
+    const hit = document.elementFromPoint(20, innerHeight - 1);
+    return !!hit?.closest(".editor-actionbar, .bottom-nav");
+  });
+  expect(screenEdge).toBe(true);
   // Tapping the secondary line selects the activity like its name does.
   const second = rows.nth(1);
   await second.locator(".block-meta").click();
