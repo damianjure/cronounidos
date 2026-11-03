@@ -2,6 +2,25 @@
 
 **03/11/2026 · elaborado por un agente Opus a partir del [plan previo](PLAN-CONTRASENAS-2026-11-03.md) y del código; revisado y ajustado por Claude.** Decisiones del propietario ya tomadas: largo mínimo **10**; chequeo de claves filtradas **propio y gratuito**; captcha y revisión del Supabase real, pendientes. Marcas: **[V]** verificado en el código, **[S]** suposición a confirmar.
 
+## 0. Decisiones del propietario (03/11/2026) y revisión del Supabase real
+
+**Decididas:** largo mínimo 10; chequeo propio y gratuito de claves filtradas; **sin captcha por ahora** (opción C); **se elimina la «contraseña temporal»** de las altas de administración, la invitación por correo queda como único camino (cambia P5: en vez de forzar el cambio, se quita el modo «crear con contraseña»); activar el aviso de cambio de contraseña y el cambio seguro si es lo más seguro; PRs separados del #113.
+
+**Revisión de solo lectura del proyecto `ivmhgizuofxdvvvzdxnl` («Crono Unidos»), autorizada y hecha el 03/11/2026.** Solo agregados; no se leyó ningún correo, IP ni token. El otro proyecto de la organización (`cajachica`) no se tocó.
+
+| Qué | Resultado |
+|---|---|
+| Plan de la organización | **Free**: la protección de Supabase contra claves filtradas no está disponible (confirma el chequeo propio) |
+| Avisos de seguridad | «Leaked password protection» desactivada (esperable en Free). Sin hallazgos nuevos: `public_now` y `public_agenda` son públicas a propósito (vista del invitado) y las tablas sin políticas son de acceso solo por funciones |
+| Migraciones | Aplicadas hasta `20261102232629`. **La de perfil y foto (`20261103120000`) no está aplicada**, como se esperaba |
+| Cuentas en Auth | **Una sola** (la del administrador), confirmada, con **dos formas de ingreso en la misma cuenta (correo y Google)**; membresía aprobada. **Ninguna invitación enviada nunca** |
+| Registro de auditoría de Auth | Vacío: no hay historial de intentos fallidos que analizar |
+| Registros de Auth (24 h) | 660 líneas, ninguna señal útil; la consulta de rutas del gateway vino vacía |
+
+**Qué significa:** en producción **nadie más pasó nunca por el alta, la recuperación ni la invitación**; las fallas reportadas no están en los registros, así que H1 (escáneres) y H3 (límites) no se pueden medir con datos reales y se mitigan por diseño (P3). Que la cuenta del administrador tenga correo y Google en el mismo usuario es la evidencia de que la vinculación automática por correo verificado funciona en este proyecto.
+
+**No se pudo ver** (no hay herramienta para leer la configuración de Auth): largo mínimo, plantillas de correo reales, cambio seguro de contraseña, avisos de seguridad, límites y SMTP. Se revisan a mano en el panel (Authentication → Emails, Providers, Rate Limits, URL Configuration). Los avisos de seguridad figuran en la documentación de Supabase sin restricción de plan; **[S]** que estén disponibles en Free.
+
 ## 1. Estado del trabajo ya escrito
 
 Hay código nuevo en la rama (commit aparte, sin PR propio): `src/lib/password-policy.ts`, `src/lib/password-breach.ts`, `authFailureMessage`, `loginInput`, nueva `authAction` (ingreso, alta y cambio), `AuthForm` sin correo en «Elegir nueva contraseña», campo «Repetí la contraseña», «Mostrar contraseña», enlace «Pedir un enlace nuevo». Cubre F1, F2, F3, F4 y F9 del plan previo.
@@ -60,7 +79,7 @@ Tests: un GET nunca llama a `verifyOtp`; un tipo inválido redirige a `?error=en
 ## 5. Altas de administración con contraseña temporal (P5)
 
 - «Invitar por correo» pasa a ser la opción por defecto y recomendada; ya pasa por `/auth/confirm` → `/actualizar-clave` **[V]**.
-- «Crear con contraseña temporal»: `app_metadata: { password_must_change: true }` al crear (`app_metadata` no lo edita ni la persona ni el navegador); `proxy.ts` o el `layout` interno redirige a `/actualizar-clave?motivo=temporal` mientras exista la marca; al guardar la nueva, una función de servidor con el cliente de administración borra la marca. La temporal no se vuelve a mostrar y se valida con la misma política, sin el chequeo de filtraciones. Riesgo: una vía más con `service_role`, solo del lado del servidor.
+- **Decidido: se elimina el modo «crear con contraseña temporal»** (quitar la opción de `access-forms.tsx`, de `adminInput`, de `provisionAccount` y sus tests). Lo que sigue describía forzar el cambio y queda como alternativa descartada: `app_metadata: { password_must_change: true }` al crear (`app_metadata` no lo edita ni la persona ni el navegador); `proxy.ts` o el `layout` interno redirige a `/actualizar-clave?motivo=temporal` mientras exista la marca; al guardar la nueva, una función de servidor con el cliente de administración borra la marca. La temporal no se vuelve a mostrar y se valida con la misma política, sin el chequeo de filtraciones. Riesgo: una vía más con `service_role`, solo del lado del servidor.
 - Alternativa más simple: eliminar el modo «crear». Lo decide el propietario.
 
 ## 6. Captcha

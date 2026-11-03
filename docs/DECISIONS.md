@@ -1,5 +1,13 @@
 # Decisiones aprobadas — Crono Unidos
 
+## Contraseñas robustas — 03/11/2026
+
+- **Largo mínimo 10**; sin reglas de composición. Claves filtradas: **chequeo propio y gratuito** con Pwned Passwords (solo 5 caracteres del hash SHA-1; si el servicio no responde, el alta continúa y se deja un aviso). La protección de Supabase no está disponible en el plan Free.
+- **Sin captcha por ahora.** El de Supabase es un interruptor de todo el proyecto (ingreso, alta y recuperación a la vez) y uno solo en nuestra acción se esquiva llamando a Auth con la clave pública. Reconsiderar con más de ~20 altas sin confirmar por día o un caso de correo de recuperación bloqueado por cupo.
+- **Se elimina «crear con contraseña temporal»** en las altas de administración; invitar por correo es el único camino.
+- Se activan en el panel el aviso de cambio de contraseña y el cambio seguro, si el plan lo permite. Los PRs de contraseñas van separados del de perfil.
+- **Pendiente de decisión:** invitación como pre-aprobación (que quien entra con Google, o acepta el correo, con el mismo correo invitado quede habilitado sin un segundo paso del administrador). Hoy se decidió lo contrario a propósito: «no se aprueba por correo». Ver [plan](producto/PLAN-CONTRASENAS-IMPLEMENTACION-2026-11-03.md).
+
 ## Datos del perfil al primer ingreso — 03/11/2026
 
 - Se piden nombre y apellido (obligatorios), teléfono, fecha de cumpleaños y foto (opcionales); elegido por el propietario, que pidió también la foto de Google y que sea opcional para quienes entran con correo. Viven en `profiles`, no en `person_contacts`: esa tabla cuelga de una persona del directorio y la cuenta todavía no está vinculada a ninguna. Teléfono, cumpleaños y foto los leen la propia cuenta y los administradores de su organización (política `read_profiles` existente); al vincular la cuenta con una persona, el administrador puede copiar el teléfono al contacto.
