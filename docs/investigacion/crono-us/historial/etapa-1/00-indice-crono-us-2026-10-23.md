@@ -7,12 +7,12 @@
 - **Qué sigue pendiente o no se revalidó:** Etapas 2–18; aprobación humana del contexto; investigación externa, auditoría completa y verificación de app.
 - **Estado:** INVESTIGACIÓN INICIADA; CONTEXTO EN BORRADOR. No aprueba implementación.
 - **Fuente editable:** [00-indice-crono-us-2026-10-23.md](00-indice-crono-us-2026-10-23.md).
-- **PDF:** [00-indice-crono-us-2026-10-23.pdf](../../../output/pdf/00-indice-crono-us-2026-10-23.pdf).
+- **PDF:** 00-indice-crono-us-2026-10-23.pdf (PDF generado fuera del repositorio; no se versiona).
 
 ## Empezar por acá
 
-1. Leer el [contexto y primer diagnóstico](01-contexto-y-alcance-crono-us-2026-10-23.md).
-2. Revisar la [guía adaptada](guia-revision-crono-us-2026-10-23.md), su ficha y gates.
+1. Leer el [contexto y primer diagnóstico](../../01-contexto-y-alcance-crono-us-2026-10-23.md).
+2. Revisar la [guía adaptada](../../guia-revision-crono-us-2026-10-23.md), su ficha y gates.
 3. Resolver los datos materiales antes de extracción/piloto y avanzar de a una etapa.
 
 **Esta entrega no es el estudio completo:** establece el procedimiento y aplica la etapa 1. No se investigaron aún competidores ni reseñas, ni se generaron proto-personas, card sorting o auditoría integral. No se modificó la aplicación o producción.

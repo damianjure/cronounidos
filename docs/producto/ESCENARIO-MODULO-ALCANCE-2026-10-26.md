@@ -66,4 +66,4 @@ No incluye inventario avanzado, alquileres, reservas de instrumentos, control de
 
 ## Evidencia y alcance
 
-Respuestas del propietario y [STATUS](STATUS.md). El cronograma/retorno actual no equivalen a este módulo. Solo documentación local; sin código, SQL, permisos, envíos o pruebas funcionales nuevas.
+Respuestas del propietario y [STATUS](../STATUS.md). El cronograma/retorno actual no equivalen a este módulo. Solo documentación local; sin código, SQL, permisos, envíos o pruebas funcionales nuevas.

@@ -9,10 +9,10 @@ PWA en español para planificar y coordinar las reuniones de Unidos para Servir.
 | Necesito… | Ver |
 | --- | --- |
 | Saber en qué estado está el proyecto | [docs/STATUS.md](docs/STATUS.md) (vigente, se actualiza con cada cambio) |
-| Un panorama del proyecto verificado contra el código | [docs/INFORME-PROYECTO-2026-11-03.md](docs/INFORME-PROYECTO-2026-11-03.md) (arquitectura, seguridad, calidad, hallazgos y qué leer) |
+| Un panorama del proyecto verificado contra el código | [docs/informes/INFORME-PROYECTO-2026-11-03.md](docs/informes/INFORME-PROYECTO-2026-11-03.md) (arquitectura, seguridad, calidad, hallazgos y qué leer) |
 | Qué se lanzó y cómo volver atrás | [docs/PRODUCTION-RELEASE.md](docs/PRODUCTION-RELEASE.md), [docs/RECUPERACION.md](docs/RECUPERACION.md) |
 | Alcance aprobado y decisiones | [docs/PRD.md](docs/PRD.md), [docs/DECISIONS.md](docs/DECISIONS.md), [AGENTS.md](AGENTS.md) |
-| Qué queda pendiente ahora | [docs/STATUS.md](docs/STATUS.md) (sección «Pendiente») y el [informe](docs/INFORME-PROYECTO-2026-11-03.md#8-estado-de-entrega); [PENDIENTES-2026-10-27](docs/PENDIENTES-2026-10-27.md) es histórico |
+| Qué queda pendiente ahora | [docs/STATUS.md](docs/STATUS.md) (sección «Pendiente») y el [informe](docs/informes/INFORME-PROYECTO-2026-11-03.md#8-estado-de-entrega); [PENDIENTES-2026-10-27](docs/archivo/PENDIENTES-2026-10-27.md) es histórico |
 | Cómo trabajar y subir cambios | [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) |
 | Qué sigue | [docs/ROADMAP-V2.md](docs/ROADMAP-V2.md) (el [ROADMAP](docs/ROADMAP.md) original se conserva como historial) |
 | Montar un entorno | [docs/SETUP.md](docs/SETUP.md) |

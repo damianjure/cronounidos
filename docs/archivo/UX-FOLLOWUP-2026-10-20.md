@@ -20,7 +20,7 @@ Logs locales sin secretos: `/tmp/crono-followup-check-final.log`, `/tmp/crono-fo
 
 ## Google y entrega
 
-Retoma y bloqueos concretos en [GOOGLE-AUTH](GOOGLE-AUTH.md). No duplicar cliente ni generar un secreto aleatorio: Google lo emite. Habilitación y prueba real pendientes, separadas de estas mejoras UX. Sin push, nueva Preview ni promoción a Production.
+Retoma y bloqueos concretos en [GOOGLE-AUTH](../GOOGLE-AUTH.md). No duplicar cliente ni generar un secreto aleatorio: Google lo emite. Habilitación y prueba real pendientes, separadas de estas mejoras UX. Sin push, nueva Preview ni promoción a Production.
 
 
 ## Reversibilidad y unidades de entrega

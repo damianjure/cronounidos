@@ -47,7 +47,7 @@ import {
 // Reads go straight from the browser to Supabase (RPC under RLS), not through
 // Vercel: many devices behind one church Wi-Fi IP polling a Vercel function
 // can trip Vercel's automatic bot mitigation mid-meeting. See
-// docs/REVIEW-2026-10-17.md. Commands still use the server action.
+// docs/archivo/REVIEW-2026-10-17.md. Commands still use the server action.
 const POLL_MS = 10000;
 const POLL_WITH_REALTIME_MS = 45000;
 const REALTIME_JITTER_MS = 2500;

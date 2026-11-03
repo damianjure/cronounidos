@@ -2,7 +2,7 @@
 
 > **Lectura vigente — 29/10/2026:** se retomó la implementación después de la pausa del 28/10. Los párrafos históricos inferiores no describen por sí solos el estado actual. [STATUS](STATUS.md) distingue funcionalidades en `main`/Production, integración y reparaciones solo locales, y objetivos todavía pendientes. Esta nota no declara desplegada la rama de auditoría ni completada toda la evolución acordada.
 
-> **Actualización de alcance — 28/10/2026:** el texto de MVP implementado de este documento es la base histórica, no la entrega de la evolución acordada después. [Unificación Códex](UNIFICACION-CODEX.md) y el cierre vigente de [DECISIONS](DECISIONS.md) precisan roles/áreas/tareas/repertorio, separación Publicado–Borrador–En vivo, PDF público/equipo antes del piloto y sistema visual. El nuevo alcance **no fue implementado** en esta sesión y quedó postergado por pedido del propietario. Para retomar: [Continuidad](CONTINUIDAD-CODEX-2026-10-28.md) y [roadmap de continuidad](ROADMAP-UNIFICACION-CODEX.md). Antecedentes inferiores se conservan, no sustituyen estos acuerdos posteriores.
+> **Actualización de alcance — 28/10/2026:** el texto de MVP implementado de este documento es la base histórica, no la entrega de la evolución acordada después. [Unificación Códex](UNIFICACION-CODEX.md) y el cierre vigente de [DECISIONS](DECISIONS.md) precisan roles/áreas/tareas/repertorio, separación Publicado–Borrador–En vivo, PDF público/equipo antes del piloto y sistema visual. El nuevo alcance **no fue implementado** en esta sesión y quedó postergado por pedido del propietario. Para retomar: [Continuidad](archivo/CONTINUIDAD-CODEX-2026-10-28.md) y [roadmap de continuidad](ROADMAP-UNIFICACION-CODEX.md). Antecedentes inferiores se conservan, no sustituyen estos acuerdos posteriores.
 
 **Estado:** alcance del MVP aprobado e implementado; en Production desde el 22/10/2026 (unidos.digital/crono). Pendiente: piloto físico con voluntarios y aceptación PWA en dispositivos reales; ver `STATUS.md`. **Fecha:** octubre 2026.
 **Producto:** PWA de planificación, coordinación y operación de reuniones de Unidos para Servir.
@@ -110,11 +110,11 @@ El propietario solicita cargar datos nominales/contacto, equipos, múltiples fun
 
 ## Estado de la propuesta UX integral — 21/10/2026
 
-[Wireframes y revisión integral](UX-WIREFRAMES-INTEGRALES-2026-10-21.md): 27 pantallas/tareas con antes/después desktop/móvil. Propuesta pendiente de revisión, no modifica requisitos aprobados ni declara implementados Alta unificada, Editor o funciones múltiples. Se conservan marca, permisos, publicación y privacidad. Sprints históricos sin cambios; no hay despliegue en esta pasada.
+[Wireframes y revisión integral](archivo/UX-WIREFRAMES-INTEGRALES-2026-10-21.md): 27 pantallas/tareas con antes/después desktop/móvil. Propuesta pendiente de revisión, no modifica requisitos aprobados ni declara implementados Alta unificada, Editor o funciones múltiples. Se conservan marca, permisos, publicación y privacidad. Sprints históricos sin cambios; no hay despliegue en esta pasada.
 
 
 ## Evolución aprobada — checkpoint local 21/10/2026
 
-Dirección de alta unificada aprobada. T1 Editor/contactos separado y T2 funciones habituales normalizadas implementados **solo localmente**; [contrato Editor](EDITOR-CONTACTOS-2026-10-21.md), [funciones y pruebas](FUNCIONES-EQUIPO-2026-10-21.md). Editor puede elegir responsables existentes dentro del cronograma, no administrar directorio/contactos/cuentas/permisos; los grants anteriores no se revocan al aprobar otro preset. Planificador conserva contactos vía `manage_contacts`; responsable mantiene lectura de su equipo.
+Dirección de alta unificada aprobada. T1 Editor/contactos separado y T2 funciones habituales normalizadas implementados **solo localmente**; [contrato Editor](producto/EDITOR-CONTACTOS-2026-10-21.md), [funciones y pruebas](producto/FUNCIONES-EQUIPO-2026-10-21.md). Editor puede elegir responsables existentes dentro del cronograma, no administrar directorio/contactos/cuentas/permisos; los grants anteriores no se revocan al aprobar otro preset. Planificador conserva contactos vía `manage_contacts`; responsable mantiene lectura de su equipo.
 
 Alta unificada, selector múltiple, invitación recuperable y resto de mejoras visuales aún pendientes; no hay nueva UI de funciones ni cambio de tokens. Ver `STATUS.md` para el cierre local 385 tests/41 suites y 127 E2E aplicables. Tres migraciones locales, ninguna compartida/remota; Production intacta y aceptación física PWA/piloto pendiente.

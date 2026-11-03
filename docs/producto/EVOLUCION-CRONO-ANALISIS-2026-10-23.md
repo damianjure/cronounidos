@@ -2,7 +2,7 @@
 
 **Fecha:** 23/10/2026. **Tipo:** registro de las dos respuestas de la conversación, no especificación implementada.
 
-El propietario aprobó la dirección de «Cambiaría primero» de la respuesta corta y pidió conservar ambas respuestas y preparar un roadmap. La ejecución propuesta está en [Roadmap v2](ROADMAP-V2.md). Las estimaciones y recomendaciones de abajo son las del análisis original, no compromisos de entrega. Se omite únicamente el bloque técnico de citas de memoria de la respuesta original.
+El propietario aprobó la dirección de «Cambiaría primero» de la respuesta corta y pidió conservar ambas respuestas y preparar un roadmap. La ejecución propuesta está en [Roadmap v2](../ROADMAP-V2.md). Las estimaciones y recomendaciones de abajo son las del análisis original, no compromisos de entrega. Se omite únicamente el bloque técnico de citas de memoria de la respuesta original.
 
 ## Respuesta larga
 
@@ -39,13 +39,13 @@ La propuesta mezcla tres productos:
 | Capacitación obligatoria | No existe ese requisito | Viable, con excepciones y validación mejor que “vio el video”. |
 | Marca blanca | Modelo organizacional y temas claro/oscuro/sistema | Identidad configurable por organización y operación multiiglesia completa. |
 
-La base está documentada en [Modo en vivo v2](MODO-EN-VIVO-V2.md). **No estamos frente a un proyecto que necesite empezar por Usuarios, Roles, Eventos y Bloques: esas entidades y relaciones ya están construidas.**
+La base está documentada en [Modo en vivo v2](../MODO-EN-VIVO-V2.md). **No estamos frente a un proyecto que necesite empezar por Usuarios, Roles, Eventos y Bloques: esas entidades y relaciones ya están construidas.**
 
 ### 2. Las críticas importantes
 
 #### A. “Sincronización estricta” promete demasiado
 
-Hoy el [cliente en vivo](../src/components/live/live-console.tsx):
+Hoy el [cliente en vivo](../../src/components/live/live-console.tsx):
 
 - Calcula el reloj desde una referencia del servidor.
 - Actualiza la pantalla cada segundo.
@@ -126,7 +126,7 @@ Las alertas hápticas serían complementarias: la API de vibración no funciona 
 
 ### 3. Cómo lo uniría con tus anotaciones
 
-En [NOTAS-PROYECTO.md](../NOTAS-PROYECTO.md) ya está la dirección que considero más valiosa:
+En [NOTAS-PROYECTO.md](../../NOTAS-PROYECTO.md) ya está la dirección que considero más valiosa:
 
 - **Mío / Mi equipo / Necesita a mi equipo.**
 - Cronogramas secundarios de Técnica, Músicos y Ujieres.

@@ -64,6 +64,6 @@ Diferencias con CI: macOS en vez de Ubuntu, y Supabase CLI **2.121.0** en vez de
 ## Sigue pendiente
 
 - **CI remoto real del PR #31:** bloqueado por facturación de GitHub Actions; reproducido localmente (ver arriba).
-- Todo el plan de Production (gates A–E de [ULTIMO-SPRINT.md](ULTIMO-SPRINT.md)): respaldo real, reconciliación de migraciones, ventana y despliegue coordinado.
+- Todo el plan de Production (gates A–E de [ULTIMO-SPRINT.md](../ULTIMO-SPRINT.md)): respaldo real, reconciliación de migraciones, ventana y despliegue coordinado.
 - Base local del repo (`cronounidos`) desalineada: decidir si se recrea; no se tocó.
 - Complementarios sin cambios: segunda cuenta física, múltiples dispositivos/Wi-Fi real, iPhone, regresión offline con timestamps distintos y caso `finished` de enlaces.

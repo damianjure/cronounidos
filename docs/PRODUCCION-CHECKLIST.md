@@ -56,7 +56,7 @@ Sin despliegue, cambios de permisos de la app, escritura de datos reales o activ
 
 ## Pasada UX posterior — 20/10/2026
 
-Los seis hallazgos complementarios están implementados y verificados localmente (335 tests; 103 casos E2E cubiertos con un timeout aprobado en repetición, documentado) según [el cierre UX](UX-HARDENING-2026-10-20.md). No marcar como incluidos en Production ni en la Preview anterior antes de push/despliegue. Mantener aceptación visual, teléfonos físicos y piloto como gates separados; no sustituirlos por tests de viewport.
+Los seis hallazgos complementarios están implementados y verificados localmente (335 tests; 103 casos E2E cubiertos con un timeout aprobado en repetición, documentado) según [el cierre UX](archivo/UX-HARDENING-2026-10-20.md). No marcar como incluidos en Production ni en la Preview anterior antes de push/despliegue. Mantener aceptación visual, teléfonos físicos y piloto como gates separados; no sustituirlos por tests de viewport.
 
 
 ## Checkpoint contactos — 20/10/2026

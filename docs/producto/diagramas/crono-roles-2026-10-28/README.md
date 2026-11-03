@@ -2,7 +2,7 @@
 
 **28/10/2026 · Mapas explicativos del objetivo acordado. No son una implementación ni una nueva aprobación de permisos.**
 
-Fuentes: [Unificación Códex](../../UNIFICACION-CODEX.md), [Continuidad](../../CONTINUIDAD-CODEX-2026-10-28.md), [DECISIONS](../../DECISIONS.md), [arquitectura](../../ARCHITECTURE.md) y PDFs conservados en el catálogo (retirado del árbol; ver [DECISIONS](../../DECISIONS.md#limpieza-del-árbol--03112026)).
+Fuentes: [Unificación Códex](../../../UNIFICACION-CODEX.md), [Continuidad](../../../archivo/CONTINUIDAD-CODEX-2026-10-28.md), [DECISIONS](../../../DECISIONS.md), [arquitectura](../../../ARCHITECTURE.md) y PDFs conservados en el catálogo (retirado del árbol; ver [DECISIONS](../../../DECISIONS.md#limpieza-del-árbol--03112026)).
 
 ## Las dos láminas
 

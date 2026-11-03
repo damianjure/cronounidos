@@ -62,4 +62,4 @@ Esta secuencia no fija todavía aprobación de contenidos, checklist de revisió
 
 ## Evidencia y estado
 
-Respuestas directas del propietario, [STATUS](STATUS.md) y código de contenidos/recursos ya revisado (`src/lib/editor/upload-validation.ts`, formulario de contenidos). Solo documentación local; sin nuevos permisos, envíos, integraciones o cambios funcionales.
+Respuestas directas del propietario, [STATUS](../STATUS.md) y código de contenidos/recursos ya revisado (`src/lib/editor/upload-validation.ts`, formulario de contenidos). Solo documentación local; sin nuevos permisos, envíos, integraciones o cambios funcionales.

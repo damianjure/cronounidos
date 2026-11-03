@@ -7,7 +7,7 @@
 - **Qué sigue pendiente o no se revalidó:** No hay investigación externa, entrevistas, auditoría visual actual, ejecución de tests de app ni comprobación remota nueva.
 - **Estado:** BORRADOR PARA REVISAR CON EL PROPIETARIO. No aprueba implementación.
 - **Fuente editable:** [01-contexto-y-alcance-crono-us-2026-10-23.md](01-contexto-y-alcance-crono-us-2026-10-23.md).
-- **PDF:** [01-contexto-y-alcance-crono-us-2026-10-23.pdf](../../../output/pdf/01-contexto-y-alcance-crono-us-2026-10-23.pdf).
+- **PDF:** 01-contexto-y-alcance-crono-us-2026-10-23.pdf (PDF generado fuera del repositorio; no se versiona).
 
 ## 1. Resultado en una página
 
@@ -28,7 +28,7 @@ Tres hechos orientan esta primera etapa:
 - **Repositorio:** https://github.com/damianjure/cronounidos (URL registrada en package.json, no nueva comprobación de visibilidad o refs remotas).
 - **Ruta:** /Users/damian/Documents/ChatGPT/Crono Unidos.
 - **Versión analizada:** rama `codex/one-time-guests`, HEAD `d681d26c735ad5daeea41f16f4c6b3ac84648026`, mensaje «feat(editor): edit a guest's role as free text».
-- **Árbol de trabajo previo:** cambios en docs/ROADMAP.md y docs/STATUS.md; sin seguimiento .atl/, .clauderules, NOTAS-PROYECTO.md, docs/EVOLUCION-CRONO-ANALISIS-2026-10-23.md y docs/ROADMAP-V2.md. Se preservan; no forman todos parte del HEAD.
+- **Árbol de trabajo previo:** cambios en docs/ROADMAP.md y docs/STATUS.md; sin seguimiento .atl/, .clauderules, NOTAS-PROYECTO.md, docs/producto/EVOLUCION-CRONO-ANALISIS-2026-10-23.md y docs/ROADMAP-V2.md. Se preservan; no forman todos parte del HEAD.
 - **Estado de producto:** Production documentada en STATUS/PRODUCTION-RELEASE; código posterior en rama local. No se equipara HEAD con main ni con unidos.digital.
 - **Plataforma/stack:** Next.js App Router, TS strict, Tailwind, componentes UI, dnd-kit, Supabase y Vercel. Versiones declaradas en package.json: Next 16.4.2, React 19.3.1 y TS 6.0.3; no revisión nueva de seguridad ni de instalación efectiva.
 - **Público/mercado:** coordinación de Unidos para Servir, Argentina; español rioplatense. Expansión a otras iglesias y comercialización no confirmadas.
@@ -161,7 +161,7 @@ Todos los archivos locales se observaron el 23/10/2026; las fechas de eventos hi
 | SRC-003 | docs/STATUS.md | Cronología local y pendientes registrados | No revalidación remota. |
 | SRC-004 | docs/DECISIONS.md | Autorizaciones y reglas revisadas | Leer correcciones posteriores, no aislar entradas antiguas. |
 | SRC-005 | docs/ROADMAP.md; docs/ROADMAP-V2.md | Histórico y evolución propuesta | Dirección aprobada no es implementación. |
-| SRC-006 | docs/CIERRE-UX-2026-10-21.md; docs/MOBILE-UX.md | Entregas y contratos de interacción | Resultados históricos. |
+| SRC-006 | docs/archivo/CIERRE-UX-2026-10-21.md; docs/MOBILE-UX.md | Entregas y contratos de interacción | Resultados históricos. |
 | SRC-007 | docs/MODO-EN-VIVO-V2.md; docs/PRODUCTION-RELEASE.md | Alcance live y release documentada | Conviven checkpoints; no QA remota nueva. |
 | SRC-008 | docs/EMAIL.md; docs/GOOGLE-AUTH.md | Correo/OAuth y restricciones por entorno | No se consultaron cuentas o configuración actual. |
 | SRC-009 | src/lib/auth.ts; src/components/shell.tsx; src/app/mas/page.tsx | Guard y entradas de navegación leídos | No auditoría completa de seguridad/IA. |
@@ -169,7 +169,7 @@ Todos los archivos locales se observaron el 23/10/2026; las fechas de eventos hi
 | SRC-011 | src/app/reuniones/[id]/page.tsx; src/lib/staffing/coverage.ts | Cliente público y gate de cobertura | No prueba de payload SQL ni ejecución nueva. |
 | SRC-012 | src/components/editor/responsible-picker.tsx | Invitados y alta rápida local | No verifica persistencia/E2E. |
 | SRC-013 | package.json; vitest.config.ts; tests/ | Stack/scripts y pruebas disponibles | Existencia de test no significa prueba aprobada hoy. |
-| SRC-014 | NOTAS-PROYECTO.md; docs/EVOLUCION-CRONO-ANALISIS-2026-10-23.md | Ideas y origen del Roadmap v2 | Propuestas, no funciones actuales. |
+| SRC-014 | NOTAS-PROYECTO.md; docs/producto/EVOLUCION-CRONO-ANALISIS-2026-10-23.md | Ideas y origen del Roadmap v2 | Propuestas, no funciones actuales. |
 | SRC-015 | guía adjunta, hash en manifiesto | Método de 18 etapas | No evidencia sobre usuarios de Crono. |
 
 El manifiesto fuentes-checkout-2026-10-23.json inventaría el corpus de docs y sus hashes previos al trabajo. Se relevaron sus archivos y se revisaron fuentes rectoras más secciones/extractos del historial. **No se afirma lectura crítica exhaustiva línea por línea de todos los anexos ni inspección nueva de cada imagen/HTML.** En etapas posteriores se profundiza cada fuente usada para una conclusión.

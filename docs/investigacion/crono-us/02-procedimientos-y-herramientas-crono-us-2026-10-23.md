@@ -7,7 +7,7 @@
 - **Qué sigue pendiente:** revisión humana del contexto, competidores, muestra, presupuesto, cuenta/conexión de extracción, datasets y resultados de mercado. No hay estudio competitivo ejecutado.
 - **Estado:** PREPARACIÓN DOCUMENTAL REALIZADA. La extracción permanece sin habilitar; no aprueba implementación.
 - **Fuente editable:** [02-procedimientos-y-herramientas-crono-us-2026-10-23.md](02-procedimientos-y-herramientas-crono-us-2026-10-23.md).
-- **PDF:** [02-procedimientos-y-herramientas-crono-us-2026-10-23.pdf](../../../output/pdf/02-procedimientos-y-herramientas-crono-us-2026-10-23.pdf).
+- **PDF:** 02-procedimientos-y-herramientas-crono-us-2026-10-23.pdf (PDF generado fuera del repositorio; no se versiona).
 
 ## 1. Resultado y regla de continuación
 

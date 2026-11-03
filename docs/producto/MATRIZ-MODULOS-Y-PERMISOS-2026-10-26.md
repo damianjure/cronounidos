@@ -2,11 +2,11 @@
 
 **Actualización: 26/10/2026 · Síntesis de C01–C62. Contenido operativo compartido y comentarios de revisión; no implementación.**
 
-Esta es la lectura corta de lo decidido en las iteraciones. La [propuesta completa](MODULOS-ROLES-Y-PERMISOS-2026-10-26.md) conserva criterios, fuentes y pendientes; [DECISIONS](DECISIONS.md) registra decisiones. Los nombres siguen siendo provisionales.
+Esta es la lectura corta de lo decidido en las iteraciones. La [propuesta completa](MODULOS-ROLES-Y-PERMISOS-2026-10-26.md) conserva criterios, fuentes y pendientes; [DECISIONS](../DECISIONS.md) registra decisiones. Los nombres siguen siendo provisionales.
 
 ## 0. Lectura simplificada — 27/10/2026
 
-Presentación confirmada por el propietario para cargar personas y explicar accesos; ordena C01–C62 sin anularlos ([DECISIONS](DECISIONS.md)).
+Presentación confirmada por el propietario para cargar personas y explicar accesos; ordena C01–C62 sin anularlos ([DECISIONS](../DECISIONS.md)).
 
 | Pregunta | Opciones |
 |---|---|

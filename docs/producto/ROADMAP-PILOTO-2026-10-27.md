@@ -1,6 +1,6 @@
 # Crono US — unidades para construir el piloto (27/10/2026)
 
-Convierte en unidades de trabajo lo diseñado y decidido el 27/10. Las reglas están en [DECISIONS](DECISIONS.md) (sección «Modelo simplificado de acceso y repertorio compartido»). Las pantallas están en dos canvas: [«Domingo por área»](https://claude.ai/artifact/47WnUbQXBuASyGitupSzch) (vivo, ingreso, modo escenario) y [«Menú por rol»](https://claude.ai/artifact/CFtzYLUrH79bhioYN3nnij) (pestañas por rol en alta fidelidad). Encaja entre el paso 2b y el paso 3 (piloto físico) del [plan del 26/10](PLAN-PROXIMOS-PASOS-2026-10-26.md); los pasos 0–2 de ese plan siguen primero.
+Convierte en unidades de trabajo lo diseñado y decidido el 27/10. Las reglas están en [DECISIONS](../DECISIONS.md) (sección «Modelo simplificado de acceso y repertorio compartido»). Las pantallas están en dos canvas: [«Domingo por área»](https://claude.ai/artifact/47WnUbQXBuASyGitupSzch) (vivo, ingreso, modo escenario) y [«Menú por rol»](https://claude.ai/artifact/CFtzYLUrH79bhioYN3nnij) (pestañas por rol en alta fidelidad). Encaja entre el paso 2b y el paso 3 (piloto físico) del [plan del 26/10](PLAN-PROXIMOS-PASOS-2026-10-26.md); los pasos 0–2 de ese plan siguen primero.
 
 Nada de esto tiene código todavía. Cada unidad se construye con su migración, pruebas RLS cuando toca datos expuestos, tests y docs juntos, en commits de unas 400 líneas.
 

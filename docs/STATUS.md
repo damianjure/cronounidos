@@ -6,7 +6,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ### Informe del proyecto, `STATUS`/`DATABASE`, CI y limpieza — 03/11/2026 · [#111](https://github.com/damianjure/cronounidos/pull/111) (borrador; documentación y workflow)
 
-- [INFORME-PROYECTO-2026-11-03.md](INFORME-PROYECTO-2026-11-03.md), sobre `main` en `f51c430`: lint, typecheck, 1484 tests, cobertura (90,2 % de líneas), build y `npm audit` en verde en local; los E2E de Playwright no se ejecutaron. Lo enlazan los dos README.
+- [INFORME-PROYECTO-2026-11-03.md](informes/INFORME-PROYECTO-2026-11-03.md), sobre `main` en `f51c430`: lint, typecheck, 1484 tests, cobertura (90,2 % de líneas), build y `npm audit` en verde en local; los E2E de Playwright no se ejecutaron. Lo enlazan los dos README.
 - Este archivo: lo ya fusionado (fases 2–5, A1–A3d, wireframes de alta fidelidad, paleta) pasó al [historial](STATUS-HISTORIAL.md); aquí queda lo abierto.
 - [DATABASE.md](DATABASE.md): se corrigieron las marcas «no aplicada al remoto» y «solo local» de migraciones que están en el ledger de producción, y se documentaron las dos del 02/11.
 - `.github/workflows/ci.yml`: una sola corrida por cambio (sin duplicar `push` y `pull_request`) y se cancelan las superadas. **No destraba el CI**: el bloqueo era de la cuenta y el propietario apagó Actions (ver «Pendiente» y [DECISIONS](DECISIONS.md#github-actions-apagado--03112026)).
@@ -26,7 +26,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ### Bloqueos y revisión
 
-- **GitHub Actions apagado desde el 03/11/2026 (decisión del propietario).** Desde el 02/11 (última corrida verde: #458) los trabajos no recibían runner (`runner_id: 0`), también en `main`; la causa, de cupo o facturación de la cuenta, no se confirmó. Mientras esté apagado no hay verificación en los PR: `npm run check` y los E2E en local antes de fusionar, con el resultado en el PR ([CONTRIBUTING.md](../CONTRIBUTING.md), [DECISIONS](DECISIONS.md#github-actions-apagado--03112026)). El apagado lo informó el propietario; no se pudo comprobar desde la API. Detalle: [informe, H1](INFORME-PROYECTO-2026-11-03.md#9-hallazgos).
+- **GitHub Actions apagado desde el 03/11/2026 (decisión del propietario).** Desde el 02/11 (última corrida verde: #458) los trabajos no recibían runner (`runner_id: 0`), también en `main`; la causa, de cupo o facturación de la cuenta, no se confirmó. Mientras esté apagado no hay verificación en los PR: `npm run check` y los E2E en local antes de fusionar, con el resultado en el PR ([CONTRIBUTING.md](../CONTRIBUTING.md), [DECISIONS](DECISIONS.md#github-actions-apagado--03112026)). El apagado lo informó el propietario; no se pudo comprobar desde la API. Detalle: [informe, H1](informes/INFORME-PROYECTO-2026-11-03.md#9-hallazgos).
 - **Revisión humana de 3.1b, 3.4, 4.1 y 4.2** (marcados ⚠ en el plan): entraron a `main` dentro de [#66](https://github.com/damianjure/cronounidos/pull/66) (89 commits, título «docs(redesign)…») sin reviews registrados en GitHub.
 
 ### Sin verificar (el [historial](STATUS-HISTORIAL.md) dice qué se vio y qué no)
@@ -49,13 +49,13 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 ### Operación
 
 - Mantener abiertos los gates que el historial marca como no verificados: **PWA en dispositivo físico**, piloto, smoke autenticado, Google y recorridos/validación cloud o release; la suite de subruta sigue sin verificarse. Ver [Gates antes de Production](STATUS-HISTORIAL.md#gates-antes-de-production), [Rediseño: qué falta después de PR 1.2](STATUS-HISTORIAL.md#rediseño-qué-falta-después-de-pr-12) y [Producción](STATUS-HISTORIAL.md#release-en-producción--29102026-2330-argentina).
-- Auth de Supabase con «Leaked password protection» desactivado y copia del respaldo fuera de la Mac, anotados el 29/10 ([gates A/B](GATES-AB-PRODUCCION-2026-10-29.md)); no se verificó si siguen así.
+- Auth de Supabase con «Leaked password protection» desactivado y copia del respaldo fuera de la Mac, anotados el 29/10 ([gates A/B](archivo/GATES-AB-PRODUCCION-2026-10-29.md)); no se verificó si siguen así.
 
 ### Deuda técnica e higiene
 
 - Revisar el contraste de los estados «Ahora»/«Sigue», `.live-note`, `.live-file` y aviso previo ([Contraste de color](STATUS-HISTORIAL.md#contraste-de-color--30102026--pr-44)). La paleta «Papel y tinta» ya está en `tokens.css`; la azul del PDF dejó de ser el plan.
 - `meeting-editor.tsx` (1906 líneas) y `live-console.tsx` (1093) siguen sin extraerse: los PR 3.1a/3.1b y 4.x que lo preveían se fusionaron sin hacerlo. Hoy no hay una rama abierta que lo cubra.
-- Del [informe](INFORME-PROYECTO-2026-11-03.md#9-hallazgos): H6 falta `ACCESS_REQUEST_ORG_SLUG` en `.env.example` (lo edita el propietario); H10 `main` sin protección de rama (con Actions apagado, confirmar que ninguna regla exija checks); H15 quedan `docs/diagramas` y `docs/qa` (10 MB) y los 36 documentos fechados por decidir.
+- Del [informe](informes/INFORME-PROYECTO-2026-11-03.md#9-hallazgos): H6 falta `ACCESS_REQUEST_ORG_SLUG` en `.env.example` (lo edita el propietario); H10 `main` sin protección de rama (con Actions apagado, confirmar que ninguna regla exija checks); H15 resuelto en lo que se autorizó.
 - Prettier está configurado (`.prettierrc.json`) pero no se exige: 163 de 511 archivos TS/MJS no cumplen sus valores por defecto. Reformatearlos va en un PR aparte.
 
 ## Reglas de mantenimiento

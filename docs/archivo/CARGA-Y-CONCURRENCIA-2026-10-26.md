@@ -2,7 +2,7 @@
 
 **Base:** `origin/main` `7569a7f`. **Entorno:** una sola Mac (8 núcleos, 16 GB). Docker tiene 4 CPU y 8 GB. La app corre con `next start` (build de producción) y Supabase local (CLI 2.121). La base local tiene migraciones hasta `20261025090000`: le falta `20261026090000_timing_report_free`, que solo cambia el reporte de Puntualidad y no toca nada de lo medido. **Sin Preview, sin Production y sin el Supabase compartido.** Todos los datos son ficticios (organización `crono-load`).
 
-Arnés reproducible: [`scripts/load/`](../scripts/load/README.md). Complementa el estrés SQL de [REVIEW-2026-10-17](REVIEW-2026-10-17.md) y la [línea base de latencia en vivo](LATENCIA-EN-VIVO-BASELINE.md).
+Arnés reproducible: [`scripts/load/`](../../scripts/load/README.md). Complementa el estrés SQL de [REVIEW-2026-10-17](REVIEW-2026-10-17.md) y la [línea base de latencia en vivo](../LATENCIA-EN-VIVO-BASELINE.md).
 
 ## Dictamen
 
@@ -146,4 +146,4 @@ Comprobado en Chrome sobre un build de producción: duplicar sin permiso muestra
 
 ## Cómo repetirla
 
-Ver [`scripts/load/README.md`](../scripts/load/README.md). Resumen: build de producción apuntado a Supabase local, `next start` en el puerto 3103, y después `ladder.mjs`, `concurrency.mjs`, `npx playwright test --config playwright.load.config.ts` y, al final, `login-burst.mjs`.
+Ver [`scripts/load/README.md`](../../scripts/load/README.md). Resumen: build de producción apuntado a Supabase local, `next start` en el puerto 3103, y después `ladder.mjs`, `concurrency.mjs`, `npx playwright test --config playwright.load.config.ts` y, al final, `login-burst.mjs`.

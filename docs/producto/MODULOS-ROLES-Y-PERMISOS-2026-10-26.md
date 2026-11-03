@@ -253,7 +253,7 @@ La lista de personas debería permitir responder “¿quiénes pueden conducir e
 | Directorio, funciones múltiples, asignaciones, contenidos y publicación versionada ya existen. | Reutilizar esas entidades y proyecciones; no crear otros catálogos de personas/canciones para cada área. |
 | Mensajes actuales van del operador a escenario/equipos; no son pedidos del pastor con respuesta/estado. | No conceder `operate_live` al pastor para simular una conversación. Diseñar un canal operativo separado. |
 
-Fuentes locales: `src/lib/auth-validation.ts`, `src/lib/person-create-input.ts`, `src/lib/live/model.ts`, migraciones `20261014033407_foundation.sql` y `20261021164630_editor_contact_contract.sql`; [contrato Editor](EDITOR-CONTACTOS-2026-10-21.md), [modo en vivo](MODO-EN-VIVO-V2.md), [Roadmap v2](ROADMAP-V2.md).
+Fuentes locales: `src/lib/auth-validation.ts`, `src/lib/person-create-input.ts`, `src/lib/live/model.ts`, migraciones `20261014033407_foundation.sql` y `20261021164630_editor_contact_contract.sql`; [contrato Editor](EDITOR-CONTACTOS-2026-10-21.md), [modo en vivo](../MODO-EN-VIVO-V2.md), [Roadmap v2](../ROADMAP-V2.md).
 
 **Mirada de programación:** mantener una aplicación modular sobre el stack actual; separar reglas, consultas autorizadas y comandos por responsabilidad, sin microservicios ni bases por módulo. Diseñar primero el modelo de permisos; después la presentación. No iniciar una reorganización masiva de archivos por este documento.
 

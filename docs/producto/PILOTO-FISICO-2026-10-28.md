@@ -15,7 +15,7 @@ Prueba con personas y dispositivos reales sobre lo que **ya está en Production*
 
 ## 2. Antes del día (Admin)
 
-- [ ] **Reunión de prueba:** duplicar `DEMO 01 · Celebración general` (12 bloques, datos ficticios, ver [DATOS-DEMO](DATOS-DEMO.md)) a la fecha del piloto y publicarla. Duplicar reinicia confirmaciones. No usar una reunión real.
+- [ ] **Reunión de prueba:** duplicar `DEMO 01 · Celebración general` (12 bloques, datos ficticios, ver [DATOS-DEMO](../DATOS-DEMO.md)) a la fecha del piloto y publicarla. Duplicar reinicia confirmaciones. No usar una reunión real.
 - [ ] **Cuentas:** cada voluntario con su propia cuenta aprobada (no compartir una sola: la línea base local usó una cuenta para todas las pantallas y eso no se midió).
 - [ ] **Asignaciones:** asignar a cada voluntario al menos un bloque, para que «Lo mío» y las confirmaciones tengan contenido.
 - [ ] **Dos operadores** con permiso de conducir el vivo.
@@ -52,11 +52,11 @@ La E2E de latencia (`tests/latency/live-latency.spec.ts`) solo corre contra el S
 2. Por cada avance, contar los cuadros entre el toque del botón y el cambio de cada pantalla. Latencia = cuadros ÷ fps.
 3. Con 10 avances y 3 pantallas salen 30 muestras; ordenarlas y tomar la 29.ª como p95.
 
-**Límite conocido:** la consola escucha a la vez Broadcast (espera aleatoria de hasta 0,4 s) y `postgres_changes` (hasta 2,5 s), y no hay forma de apagar Broadcast desde la interfaz. El piloto mide **con Broadcast**, que es el criterio de éxito. Para comparar «sin Broadcast» se usa la [línea base local del 23/10](LATENCIA-EN-VIVO-BASELINE.md) (p95 3,0 s), que es anterior a Broadcast. Si se quiere medir sin Broadcast en el templo, hace falta un interruptor de diagnóstico: es código nuevo y requiere autorización y despliegue.
+**Límite conocido:** la consola escucha a la vez Broadcast (espera aleatoria de hasta 0,4 s) y `postgres_changes` (hasta 2,5 s), y no hay forma de apagar Broadcast desde la interfaz. El piloto mide **con Broadcast**, que es el criterio de éxito. Para comparar «sin Broadcast» se usa la [línea base local del 23/10](../LATENCIA-EN-VIVO-BASELINE.md) (p95 3,0 s), que es anterior a Broadcast. Si se quiere medir sin Broadcast en el templo, hace falta un interruptor de diagnóstico: es código nuevo y requiere autorización y despliegue.
 
 ## 5. Planilla de resultados
 
-Copiar a [STATUS.md](STATUS.md) al terminar.
+Copiar a [STATUS.md](../STATUS.md) al terminar.
 
 ```text
 Fecha / lugar / red:
@@ -81,7 +81,7 @@ Decisión sobre latencia (decisión 4):
 ## 6. Riesgos y límites
 
 - Production comparte Supabase con los datos DEMO: usar solo la reunión duplicada y no tocar reuniones reales.
-- Avisos conocidos del offline (no bloqueantes, ver [Pendientes 27/10](PENDIENTES-2026-10-27.md#5-avisos-de-la-copia-sin-conexión-no-bloqueantes)): el lector no compara el usuario de la copia; cerrar sesión borra la caché del shell hasta reinstalar el service worker. Si un voluntario cierra sesión durante el piloto, reinstalar la PWA antes del paso 2.
+- Avisos conocidos del offline (no bloqueantes, ver [Pendientes 27/10](../archivo/PENDIENTES-2026-10-27.md#5-avisos-de-la-copia-sin-conexión-no-bloqueantes)): el lector no compara el usuario de la copia; cerrar sesión borra la caché del shell hasta reinstalar el service worker. Si un voluntario cierra sesión durante el piloto, reinstalar la PWA antes del paso 2.
 - La copia sin conexión no guarda letras, cifrados, enlaces ni notas privadas: no anotarlo como falla.
 - Con 100 usuarios simultáneos hubo un HTTP 500 en `/inicio` en la prueba de carga. Con 20–30 personas no debería aparecer; si aparece, anotar la hora.
 - Este piloto no prueba nada de U1–U15, tareas por área, PDF ni la paleta azul: no existen todavía.
