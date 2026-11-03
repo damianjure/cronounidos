@@ -1,4 +1,5 @@
 import { googleAuthEnabled } from "@/lib/google-auth";
+import Link from "next/link";
 import { AuthForm } from "@/components/auth-form";
 import { supabaseConfig } from "@/lib/env";
 import { SetupNotice } from "@/components/setup-notice";
@@ -18,6 +19,12 @@ export default async function Login({
             : params.error === "google"
               ? "No se completó el acceso con Google. Intentá de nuevo o usá tu correo."
               : "El enlace no es válido o expiró. Solicitá uno nuevo."}
+          {params.error !== "configuracion" && params.error !== "google" && (
+            <>
+              {" "}
+              <Link href="/recuperar">Pedir un enlace nuevo</Link>
+            </>
+          )}
         </p>
       )}
       <AuthForm googleEnabled={googleAuthEnabled()} />

@@ -14,10 +14,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 - Visita guiada: solo propuesta, [PRIMERA-VISITA-GUIADA](producto/PRIMERA-VISITA-GUIADA-2026-11-03.md). Wireframe: [perfil-primer-ingreso](wireframes/perfil-primer-ingreso/index.html).
 - **Orden de despliegue:** aplicar la migración antes de fusionar (si no, `/inicio` pierde el saludo y `/completar-perfil` redirige a `/inicio` hasta que existan las columnas). Verificar en un Supabase real que el bucket y las cuatro políticas quedaron creados.
 
-### Contraseñas robustas (alta, recuperación y cambio) — 03/11/2026 · solo plan, sin implementar
+### Contraseñas robustas (alta, recuperación y cambio) — 03/11/2026 · primera parte escrita, sin PR propio
 
-- Plan por iteraciones, hallazgos verificados en el código, hipótesis a comprobar y 11 historias de usuario en borrador: [PLAN-CONTRASENAS](producto/PLAN-CONTRASENAS-2026-11-03.md). Hallazgo principal: «Elegir nueva contraseña» pide también el correo (obligatorio y sin uso); además, todos los errores de Auth se muestran con el mismo mensaje genérico y no hay chequeo de claves filtradas.
-- **Sin verificar:** NIST SP 800-63B-4 y OWASP no se pudieron abrir desde la sesión (hosts no permitidos); la configuración real de Auth en producción no se consultó. Decisiones y autorizaciones pendientes del propietario en la sección 6 del plan.
+- Plan: [PLAN-CONTRASENAS](producto/PLAN-CONTRASENAS-2026-11-03.md) (hallazgos, historias de usuario) y [PLAN-CONTRASENAS-IMPLEMENTACION](producto/PLAN-CONTRASENAS-IMPLEMENTACION-2026-11-03.md) (PRs, diseño por paso, captcha, revisión del Supabase real). Decidido: largo mínimo 10 y chequeo propio de claves filtradas.
+- **Ya en la rama (junto al PR #113, a separar):** «Elegir nueva contraseña» sin correo, repetir contraseña y mostrar/ocultar, mensajes por código de error de Supabase, política de contraseñas local y chequeo de filtraciones (Pwned Passwords, solo 5 caracteres del hash, falla abierta), el ingreso ya no re-valida la política. Tests unitarios verdes; **sin E2E** (no hay Supabase local en esta sesión) y sin probar con un correo real.
+- **Pendiente de corregir** (lista en el plan, sección 1): contrato de mensajes de la acción, `minLength` de la confirmación, timeout y registro del chequeo de filtraciones, nombre completo en el cambio de clave.
+- **Sin verificar:** NIST SP 800-63B-4 y OWASP no se pudieron abrir desde la sesión; la configuración real de Auth en producción no se consultó. Decisiones y autorizaciones pendientes del propietario en la sección 9 del plan de implementación.
 
 ### Docs ordenados, Prettier exigido y procedimiento local — 03/11/2026 · PR pendiente (borrador)
 
