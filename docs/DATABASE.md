@@ -29,6 +29,19 @@ Diseño inicial; Codex debe escribir migraciones SQL versionadas y pruebas RLS. 
 | Responsable de área | `assign`, `edit_roles`, `confirm`, `read_people`, `read_content` limitados al área                                                     |
 | Colabora / Solo ve  | ninguno (A27: pertenecer a un área no abre reuniones; el acceso por tarea llega en una unidad posterior)                               |
 
+### Protección de equipos y auditoría de membresías (roles-programa, slice 1)
+
+Migración `20261103090000_team_protection` (**no aplicada al Supabase remoto**). Un **equipo base** es el que tiene `teams.area_key`. El trigger `guard_base_team` (`private.guard_base_team()`, SECURITY INVOKER) rechaza con `42501` y el mensaje `Base team is locked`:
+
+- `DELETE` de un equipo base, para todos, Admin incluido.
+- `UPDATE` de `name` o `active` de un equipo base, para todos.
+- `UPDATE` de `area_key`: solo puede pasar de `null` a un valor y solo si quien lo hace es Admin (`administer`); una vez puesto es inmutable.
+- `INSERT` con un `area_key` distinto del que da el nombre estándar (`private.area_key_for`) si quien inserta no es Admin. El trigger `default_area_key` sigue asignando la clave por nombre estándar, igual que antes.
+
+Sin `auth.uid()` (migraciones, `service_role`) no se bloquea nada. Los equipos comunes no cambian: su Responsable puede renombrarlos y archivarlos, y Admin borrarlos mientras no queden permisos que los referencien. El check de `area_key` sigue en `music, sound, stream, multimedia`.
+
+`team_memberships` suma `added_by` (FK a `auth.users`, `on delete set null`) y `added_at`. El trigger `stamp_team_membership` fuerza `added_by := auth.uid()` en cada alta por API (ignora lo que mande el cliente) y pone `added_at := now()`; en contexto de sistema `added_by` queda como venga (null por defecto). Las filas anteriores quedan en null. La RLS de altas no cambió: el Responsable suma gente solo a su propio equipo. Pruebas: `tests/integration/team-protection.test.ts`.
+
 ### Preparación de áreas (slice Multimedia, apilado sobre U1)
 
 Migraciones **no aplicadas al Supabase remoto**: `20261030100000_area_task_notice_kinds`, `20261030100100_area_preparation`, `20261030100200_block_indications`, `20261030100300_area_team_members`, `20261030100400_area_blocks`. Todas aditivas; las tablas nuevas no admiten escritura directa para `anon`/`authenticated`.

@@ -4,6 +4,11 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Roles por equipo y área Programa (rama `feat/roles-programa`, 03/11/2026)
+
+- Slice 1 de 13 (T1 / S12, seguridad): migración `20261103090000_team_protection` (**no aplicada a ningún Supabase remoto**): equipos base (con `area_key`) no se renombran, archivan, re-keyean ni borran, `area_key` solo la asigna Admin y una vez, y `team_memberships` registra `added_by` / `added_at`. RED observado (9 de 12 fallas en `tests/integration/team-protection.test.ts`), luego verde; `npm run test:rls` (43 archivos, 465 pruebas), lint y typecheck pasan. **Pendiente:** el error `42501` al editar un equipo base se muestra con el mensaje genérico de «No se pudo guardar»; no se tocó la interfaz. Plan, specs y log en `odd/tasks/roles-programa.md`.
+
+
 ### Pendientes post-rediseño (corte 02/11/2026)
 
 - A1 Espaciado y jerarquía en celular (rama `chore/a1-mobile-density`, solo CSS): ayuda bajo el título a `--text-sm`, márgenes de página y paneles de 16 px en ≤ 700 px, el panel de actividades del editor sin marco propio, barra de acciones del editor más baja y sin partir «Simular publicación», «Más» como una tarjeta por grupo con separadores y `.panel > h2` con menos aire. RED observado (6 fallas en `tests/css-mobile-density.test.ts`), luego verde; build, 1412 unitarios y 453 de permisos pasan. Visto en el Galaxy S23: Más y editor (390 px, modo oscuro). **No visto:** modo claro, escritorio.

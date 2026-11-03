@@ -382,3 +382,12 @@ Decisiones de construcción dentro de lo ya aprobado el 27/10 (no hay reglas de 
 ## Marcas laterales de estado — 30/10/2026
 
 - Se conservan las marcas laterales de color en cobertura (`[data-coverage]`) y avisos sin leer (`.notice-item.unread`). Señalan estado y siempre van acompañadas de texto; no son decorativas. Decisión del propietario tras la segunda crítica Impeccable.
+
+## Roles por equipo · slice 1, seguridad de equipos — 03/11/2026
+
+- **Equipos base inmutables.** Un equipo con `area_key` no se renombra, no se archiva y no se borra, ni siquiera por Admin; la clave tampoco cambia una vez puesta. Los cinco equipos base son parte del modelo de roles y los usan los permisos y el material; si cambiaran de nombre o desaparecieran, se rompería el acceso de sus Responsables. Cambiarlos es trabajo de migración (contexto de sistema).
+- **`area_key` solo la asigna Admin, y una sola vez.** Antes cualquiera con `edit_roles` sobre el equipo (el Responsable) podía ponerla o cambiarla por RLS. Quien tiene `edit_roles` global tampoco puede insertar un equipo con una clave ajena; un nombre estándar sigue recibiendo su clave solo.
+- **Auditoría de quién suma a quién.** `team_memberships.added_by` y `added_at` quedan fijados por la base y no por el cliente. Motivo: sumar a una persona a un equipo le da al Responsable lectura de sus datos del equipo; ahora queda registro de quién lo hizo.
+- **Aclaración sobre contactos.** Hoy el Responsable de un equipo ya lee los contactos de sus integrantes (`contact_read`). Eso es lo que decidió el propietario para cumpleaños, nota y datos (los ven Admin, Responsable de Programa y el Responsable del equipo de la persona); este slice no lo amplía.
+- No se agregó `program` al check de `area_key`: es el slice 4.
+
