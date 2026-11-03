@@ -87,8 +87,8 @@ button:disabled {
   line-height: var(--leading-ui);
 }
 :focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 /* The accent is dark teal in the light theme; on the dark sidebar it needs the light color. */
 .sidebar :focus-visible {
@@ -1600,9 +1600,9 @@ h1 {
 .directory-list-heading {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--space-2) var(--space-4);
 }
 .directory-list-heading p {
   margin: 0;
@@ -1677,9 +1677,43 @@ a.directory-chip {
 .directory-team-content summary,
 .directory-add summary,
 .directory-general summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: fit-content;
   min-height: 44px;
-  padding: var(--space-3) var(--space-1);
+  padding: 0 var(--space-3);
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
   cursor: pointer;
+}
+.directory-manage summary::-webkit-details-marker,
+.directory-team-content summary::-webkit-details-marker,
+.directory-add summary::-webkit-details-marker,
+.directory-general summary::-webkit-details-marker {
+  display: none;
+}
+/* Same 10px-wide arrow as the select caret below. */
+.directory-manage summary::after,
+.directory-team-content summary::after,
+.directory-add summary::after,
+.directory-general summary::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+.directory-manage[open] > summary::after,
+.directory-manage details[open] > summary::after,
+.directory-team-content[open] > summary::after,
+.directory-team-content details[open] > summary::after,
+.directory-add details[open] > summary::after,
+.directory-general details[open] > summary::after {
+  transform: translateY(2px) rotate(-135deg);
 }
 .directory-actions {
   padding: var(--space-3);
@@ -1748,7 +1782,7 @@ a.directory-chip {
 }
 @container (min-width: 660px) {
   .directory-toolbar {
-    grid-template-columns: minmax(180px, 1fr) repeat(3, minmax(130px, 180px));
+    grid-template-columns: minmax(180px, 1fr) repeat(3, minmax(130px, 190px));
   }
   .directory-search:only-child {
     grid-column: 1/-1;
@@ -1994,6 +2028,24 @@ a.directory-chip {
 .duration-field input {
   border-color: var(--control);
   font-size: var(--text-md);
+}
+/* One arrow for every select: a 10px caret, 12px from the border. Kept after
+   the per-component select rules so their padding and background shorthands
+   cannot override it. The opened menu stays native. */
+select:not([multiple]),
+.field select,
+.settings-row select,
+.member-list select {
+  appearance: none;
+  padding-inline-end: calc(var(--space-6) - var(--space-1));
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 22px) 50%,
+    calc(100% - 17px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
 }
 h1,
 h2,
