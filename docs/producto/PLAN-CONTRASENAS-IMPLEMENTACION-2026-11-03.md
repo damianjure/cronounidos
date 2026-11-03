@@ -71,7 +71,7 @@ Las plantillas de correo y la configuración remota **no cambian**: ya apuntan a
 
 Tests: un GET nunca llama a `verifyOtp`; un tipo inválido redirige a `?error=enlace`; la acción verifica y redirige por tipo; E2E con un GET «escáner» previo y después la apertura de la persona.
 
-## 4. Después del cambio y «Cambiar contraseña» (P4)
+## 4. Después del cambio y «Cambiar contraseña» (P4) — hecho el 03/11/2026
 
 - Tras `updateUser` en la recuperación: `signOut({ scope: "others" })`. Si falla, no se bloquea; se deja un aviso con texto fijo.
 - **Aviso por correo:** plantilla `supabase/templates/password_changed_notification.html`; descomentar `[auth.email.notification.password_changed]` en `config.toml` (la ruta comentada hoy dice `./templates/…`, distinta de las otras). En el proyecto real se activa a mano en el panel; **[S]** que esté disponible en el plan actual. No usar `supabase config push`: sube todo el archivo y `site_url` es localhost.
@@ -111,3 +111,12 @@ Documento `docs/producto/MAPA-FLUJO-CONTRASENAS.md` con una tabla por paso: ruta
 **Riesgos:** falsos positivos de las reglas de claves (atenuados); Pwned Passwords como tercero; notificaciones y cambio seguro posiblemente atados al plan **[S]**; Supabase local no disponible para los E2E acá; pequeño conflicto con el #113 en `auth-form.tsx`.
 
 **Decisiones:** (1) autorizar la revisión de solo lectura del Supabase real; (2) captcha: ¿se acepta (C) con los criterios para pasar a (B)?; (3) altas de administración: ¿se elimina «contraseña temporal» o se fuerza el cambio en el primer ingreso?; (4) activar en el panel el aviso de cambio de contraseña y el cambio seguro; (5) ¿PR apilado sobre el #113 o esperar a que se fusione?
+
+## Pasos del propietario en el panel de Supabase
+
+Se hacen a mano en el proyecto real (`ivmhgizuofxdvvvzdxnl`); no se aplican desde el repositorio. Los nombres de las secciones pueden variar. Lo que se pide:
+
+1. **Aviso de cambio de contraseña:** activar la notificación de seguridad «Password changed» (en la sección de plantillas de correo de Authentication) y pegar el texto de `supabase/templates/password_changed_notification.html`. **[S]** que el plan gratuito lo permita.
+2. **Cambio seguro de contraseña:** activar «Secure password change» (en el proveedor de correo, Authentication → Providers → Email). Con esto, cambiar la clave estando adentro exige un ingreso reciente (menos de 24 horas).
+3. **Vencimiento del enlace de invitación:** subir el vencimiento de los códigos de un solo uso del correo a **24 horas** (86400 s, el máximo permitido). Los enlaces de invitación usan ese valor; hoy suele ser 1 hora.
+4. **Comprobar** que las plantillas de «Confirm signup», «Invite user» y «Reset password» usan `{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=…` (como en `supabase/templates/`); la revisión de solo lectura no pudo leerlas.
