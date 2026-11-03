@@ -914,7 +914,13 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               >
                 Sincronizar ahora
               </Button>
-              {snapshot.status === "running" && (
+              {snapshot.status === "running" && !snapshot.canLead && (
+                <p className="muted" data-testid="live-lead-note">
+                  Solo el Responsable de Programa o un administrador puede
+                  cerrar la reunión.
+                </p>
+              )}
+              {snapshot.status === "running" && snapshot.canLead && (
                 <details>
                   <summary>Cerrar reunión</summary>
                   <p>
@@ -941,7 +947,12 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               )}
             </div>
           </details>
-          {snapshot.status === "ready" ? (
+          {snapshot.status === "ready" && !snapshot.canLead ? (
+            <p className="muted" data-testid="live-lead-note">
+              Solo el Responsable de Programa o un administrador puede iniciar
+              la reunión.
+            </p>
+          ) : snapshot.status === "ready" ? (
             confirmStart ? (
               <>
                 <Button variant="outline" onClick={() => setConfirmStart(false)}>

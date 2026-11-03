@@ -46,6 +46,7 @@ const reasonLabels: Record<string, string> = {
   another_controller: "Otra persona tenía el control",
   conflict: "Otro operador cambió la reunión",
   forbidden: "Sin permiso",
+  lead_only: "Solo Responsable de Programa o administrador inicia y cierra",
   not_controller: "Ya no tenía el control",
   not_running: "La reunión no estaba en curso",
   no_response: "Sin respuesta del servidor",

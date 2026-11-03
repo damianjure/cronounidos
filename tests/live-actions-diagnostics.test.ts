@@ -55,6 +55,18 @@ it("records why a live transition failed, keeping the user message", async () =>
   ]);
 });
 
+it("gives start and close their own message when the person cannot lead the live", async () => {
+  rpc.mockImplementation(async (fn: string) =>
+    fn === "transition_live"
+      ? { error: { message: "Only the Responsable or Admin can start or close the meeting" } }
+      : { error: null },
+  );
+  const result = await operateLive(command);
+  expect(result).toMatchObject({ ok: false, denied: false });
+  expect(result.ok || result.message).toContain("Responsable de Programa");
+  expect(stored()).toEqual([expect.objectContaining({ p_name: "lead_only" })]);
+});
+
 it("uses the shared denial reason for a Forbidden live transition", async () => {
   rpc.mockImplementation(async (fn: string) =>
     fn === "transition_live"

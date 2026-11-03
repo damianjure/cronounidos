@@ -61,7 +61,12 @@ export async function operateLive(input: unknown): Promise<LiveResult> {
   });
   if (error) {
     const denied = error.message.includes("Forbidden");
-    const kind = error.message.includes("Another operator has control")
+    const leadOnly = error.message.includes(
+      "Only the Responsable or Admin can start or close",
+    );
+    const kind = leadOnly
+      ? "lead_only"
+      : error.message.includes("Another operator has control")
       ? "another_controller"
       : error.message.toLowerCase().includes("conflict")
         ? "conflict"
@@ -71,7 +76,9 @@ export async function operateLive(input: unknown): Promise<LiveResult> {
     await recordLiveError(access, "transition", kind, p.meetingId);
     return {
       ok: false,
-      message: error.message.includes("Another operator has control")
+      message: leadOnly
+        ? "Solo el Responsable de Programa o un administrador puede iniciar o cerrar la reunión."
+        : error.message.includes("Another operator has control")
         ? "Otra persona tiene el control del vivo. Tomalo para poder operar."
         : error.message.toLowerCase().includes("conflict")
           ? "Otro operador cambió la reunión. Se actualizará el estado; revisalo antes de volver a operar."
