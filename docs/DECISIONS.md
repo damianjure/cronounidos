@@ -439,5 +439,5 @@ Decisiones de construcción dentro de lo ya aprobado el 27/10 (no hay reglas de 
 
 - Mapeo de `transition_live`: «iniciar la reunión» = `start`; «cerrar la reunión» = `close`; el resto (`next`, `next_part`, `finish_block`) son pasos intermedios con `operate_live`. Solo Responsable de Programa o Admin inician y cierran.
 - Ceder: destinatarios válidos = Admin, Responsable de Programa o Colabora de Programa, siempre con `operate_live` a nivel organización (el Colabora lo tiene solo con el interruptor activo). Quién cede no cambia: el controlador actual (o Admin) con `operate_live`.
-- Tomar: la opción conservadora: `operate_live` Y ser ese delegado. Consecuencia: un Colabora de otra área con el interruptor activo puede operar pasos solo si no hay controlador distinto, pero no puede tomar ni recibir el control. Decisión abierta para el propietario.
+- Tomar: la opción conservadora: `operate_live` Y ser ese delegado. Consecuencia: un Colabora de otra área con el interruptor activo puede operar pasos solo si no hay controlador distinto, pero no puede tomar ni recibir el control. Decidido por S8 (confirmado por la sesión principal, 03/11/2026): el vivo se cede a Responsable o Colabora de Programa o a Admin.
 - El rol especial `production` suelto ya no habilita ceder ni tomar (los Producción migraron a Programa en el slice 5).
