@@ -8,7 +8,7 @@
 
 **Implementación postergada por pedido explícito del propietario.** Esta sesión produjo acuerdos A01–A65, maquetas y documentación; no código de aplicación ni migraciones nuevas. Al retomar se requiere autorización nueva.
 
-Leer [Continuidad](CONTINUIDAD-CODEX-2026-10-28.md), [DESIGN.md](../DESIGN.md) y [referencias conservadas](design/crono-azul-pdf/README.md). Los acuerdos posteriores prevalecen por tema: A61 reemplaza coral por azul del PDF; A62 unifica fondo lateral; A63 aprueba oscuro; A65 separa consulta publicada, borrador y consola En vivo. Los registros anteriores quedan como trazabilidad, no como alternativas simultáneamente vigentes.
+Leer [Continuidad](CONTINUIDAD-CODEX-2026-10-28.md), [DESIGN.md](../DESIGN.md) y referencias conservadas (retirado del árbol; ver [DECISIONS](DECISIONS.md#limpieza-del-árbol--03112026)). Los acuerdos posteriores prevalecen por tema: A61 reemplaza coral por azul del PDF; A62 unifica fondo lateral; A63 aprueba oscuro; A65 separa consulta publicada, borrador y consola En vivo. Los registros anteriores quedan como trazabilidad, no como alternativas simultáneamente vigentes.
 
 ## 1. Para qué sirve
 
@@ -326,7 +326,7 @@ Referencia ajustada: `.impeccable/mocks/decision/crono-mobile/tareas-escritorio-
 
 ### 4.14 Consolidación del sistema de diseño — 28/10/2026
 
-A pedido del propietario se consolida [DESIGN.md](../DESIGN.md), como semilla de la dirección visual ya elegida, con [paleta objetivo](design/crono-gris-calido-coral/approved-palette.json). No se cambian los acuerdos A50–A60 ni se aplican colores al código. Medidas, temas, estados, contraste y catálogo de componentes deben verificarse al implementar; después se extraerá el sidecar Impeccable del sistema efectivo. Esta documentación no levanta la pausa de implementación.
+A pedido del propietario se consolida [DESIGN.md](../DESIGN.md), como semilla de la dirección visual ya elegida, con paleta objetivo (retirado del árbol; ver [DECISIONS](DECISIONS.md#limpieza-del-árbol--03112026)). No se cambian los acuerdos A50–A60 ni se aplican colores al código. Medidas, temas, estados, contraste y catálogo de componentes deben verificarse al implementar; después se extraerá el sidecar Impeccable del sistema efectivo. Esta documentación no levanta la pausa de implementación.
 
 ### 4.15 Cambio de acento: azul del PDF — 28/10/2026
 

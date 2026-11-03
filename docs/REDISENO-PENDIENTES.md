@@ -1,10 +1,12 @@
-# Rediseño: qué queda del handoff y qué está pendiente
+# Rediseño: qué quedó hecho y qué sigue pendiente
 
-> Corte del 01/11/2026. La fase 1 completa (1.1–1.6) está en `main` (`2fc1464`). El check requerido `authenticated-local` volvió a verde en `main` (primera vez desde #21) tras [#65](https://github.com/damianjure/cronounidos/pull/65); #62–#64 se fusionaron con CI verde.
-> Fuente funcional: [HANDOFF del rediseño](redisenio-2026-10/HANDOFF.md) (plan en la sección 6, textos en la 7, verificación en la 8). Estado general: [STATUS.md](STATUS.md). Este documento concentra lo que queda del rediseño y los pendientes para retomar.
-> Fecha objetivo del uso real: alrededor del **9 de noviembre de 2026**. Si no alcanza el tiempo, queda afuera la fase 7 y los PR más chicos de la fase 5.
+> Actualizado el 03/11/2026. Antes se llamaba `ULTIMO-ULTIMO-ULTIMO.md` (corte del 01/11, cuando solo la fase 1 estaba en `main`). Hoy las fases 1 a 5 están en `main`.
+> Fuente funcional: [HANDOFF del rediseño](redisenio-2026-10/HANDOFF.md) (plan en la sección 6, textos en la 7, verificación en la 8). Estado general y pendientes vigentes: [STATUS.md](STATUS.md); este documento conserva el detalle de lo que falta del rediseño.
+> Fecha objetivo del uso real: alrededor del **9 de noviembre de 2026**.
 
 ## 1. Lo que ya está hecho
+
+### Fase 1 · Acceso y roles
 
 | PR | Qué | Dónde |
 | --- | --- | --- |
@@ -17,66 +19,25 @@
 
 Además, fuera del plan original: [#65](https://github.com/damianjure/cronounidos/pull/65) reparó la suite E2E autenticada (espera de hidratación, un remonte del shell al resolver la navegación y un grupo de radios compartido en la agenda; los dos últimos eran fallos reales de producto); el menú y el servidor eligen la misma organización, matriz de navegación por rol, copia offline cargada en paralelo y `STATUS.md` separado del historial ([#60](https://github.com/damianjure/cronounidos/pull/60)).
 
-## 2. Lo que queda del handoff
+### Fases 2 a 5 y lo posterior
 
-Orden del plan: **1 → (4.1 y 4.2 en paralelo con 2) → 3 → 4.3 y 4.4 → 5 → 6 → 7.** Tamaños: S chico, M normal, L grande (conviene partirlo). Los PR marcados con ⚠ llevan revisión de otra persona antes del merge.
-
-### Fase 1 · Acceso y roles — completa, en `main`
-
-- **PRs:** #62 (1.4) → #63 (1.5) → #64 (1.6), fusionados en ese orden sobre `main` tras #65. CI en verde en `main` (`2fc1464`).
-- **Issue enlazado:** [#61](https://github.com/damianjure/cronounidos/issues/61).
-- **Pendiente de la fase:** las decisiones del dueño de la sección 3 (tercera causa de 1.6, interpretación del menú de 1.5, nombre de «Integrante») y la verificación manual por rol.
-
-### Fase 2 · Pantallas de uso diario
-
-| PR | Pantalla |
+| Qué | Dónde |
 | --- | --- |
-| 2.1 (M) | Agenda pública: tarjeta de la próxima reunión y lista «Después». |
-| 2.2 (M) | Inicio del admin: barra «0 de 6», «Falta resolver», áreas como chips. |
-| 2.3 (M) | Cronograma: «+ Nueva reunión» arriba, menú «⋯», filtros en una línea. |
-| 2.4 (S) | Ingreso: «Entrá a tu equipo», Google arriba, sin asteriscos. |
-| 2.5 (M) | Confirmaciones: pestañas por reunión, una fila por persona, lo masivo en «⋯». |
+| Fases 2 a 5 del plan (pantallas diarias, edición y administración, modo en vivo, resto de las pantallas) | [#66](https://github.com/damianjure/cronounidos/pull/66) (89 commits, 02/11) |
+| Densidad móvil A1–A3d | [#96](https://github.com/damianjure/cronounidos/pull/96)–[#101](https://github.com/damianjure/cronounidos/pull/101) |
+| Wireframes de alta fidelidad y paleta «Papel y tinta» | [#102](https://github.com/damianjure/cronounidos/pull/102) |
 
-### Fase 3 · Edición y administración
+El detalle de cada pantalla está en el [historial](STATUS-HISTORIAL.md). Los PR 3.1b, 3.4, 4.1 y 4.2 estaban marcados ⚠ (revisión de otra persona antes del merge) y entraron con #66 sin reviews registrados.
 
-| PR | Pantalla |
-| --- | --- |
-| 3.1a (M) | Editor, encabezado: pestañas, un solo «Publicar», datos en una tarjeta. |
-| 3.1b (L) ⚠ | Editor, detalle: hoja con pestañas. Sin tocar la lógica de guardado ni de versiones. |
-| 3.2 (M) | Puestos y Participantes: barra de cobertura, un puesto por tarjeta. |
-| 3.3 (M) | Mi área: dos selectores; «Solo ve» y «Colabora» se muestran como «Integrante» (sin cambiar los valores de la base). |
-| 3.4 (L) ⚠ | Administración: pestañas, «Editar acceso», permisos finos plegados. Probar que no se pueda quitar al último admin. |
-
-### Fase 4 · Modo en vivo
-
-| PR | Cambio |
-| --- | --- |
-| 4.1 (M) ⚠ | Tiempo **restante** en grande; verde, naranja y rojo siempre con texto; desvío legible («En hora», «+3 min tarde»). |
-| 4.2 (M) ⚠ | Vista escenario: botón «Controles ⌃» que arranca cerrado, para que un toque accidental no cierre la actividad. |
-| 4.3 (M) | Consola en dos columnas; pastilla «Solo ver». |
-| 4.4 (S) | Mensaje al escenario más grande. Antes, averiguar si «Estirar 2 min» y «Cortar ya» cambian el tiempo o solo muestran texto. |
-
-### Fase 5 · El resto de las pantallas
-
-Pueden agruparse de a dos o tres por PR mientras no pasen de unas 400 líneas.
-
-| PR | Pantallas |
-| --- | --- |
-| 5.1 (M) | Biblioteca de canciones. |
-| 5.2 (M) | Calendario. |
-| 5.3 (S) | Configuración. |
-| 5.4 (M) | Pedidos, Repertorio, Feedback. |
-| 5.5 (M) | Reportes, Diagnóstico, Matriz de cobertura. |
-| 5.6 (M) | Más, 404, Nueva reunión, Tipos y plantillas. |
-| 5.7 (S) | Textos repetidos. |
+## 2. Lo que queda del plan
 
 ### Fase 6 · Datos de prueba (no es código; la hace el dueño)
 
 Borrar en el Supabase real solo lo autorizado: «Prueba técnica de correo» (16 y 19 de octubre), la persona «da ia juuu» y la cuenta «Prueba Preview». Antes, lista exacta con identificadores y copia de lo que sale. Los datos «DEMO» no se tocan.
 
-### Fase 7 · Identidad visual (si queda tiempo)
+### Fase 7 · Identidad visual
 
-Migrar `tokens.css` a la paleta azul del PDF de `DESIGN.md`, con auditoría de contraste previa.
+Resuelta de otra manera: el dueño eligió la paleta «Papel y tinta», ya en `src/app/tokens.css` (#102), en lugar de migrar a la azul del PDF. Falta su revisión visual completa de todas las pantallas y el e2e en navegador.
 
 ## 3. Pendientes que no son PR del plan
 
@@ -91,12 +52,13 @@ Migrar `tokens.css` a la paleta azul del PDF de `DESIGN.md`, con auditoría de c
 - Probar la pantalla pendiente con una cuenta pendiente real, y la pasada manual por rol (Consulta, Colabora, Producción) que quedó diferida desde PR 1.2.
 - Decidir el nombre definitivo de «Integrante», que el handoff deja como provisorio.
 
-**Técnicos**
+**Técnicos** (sin verificar si siguen vigentes)
 
-- La suite E2E `authenticated-local` ya pasa completa en `main`. Hallazgos menores que dejó la revisión de #64 y #65: el regex de `src/lib/live/errors.ts` es demasiado amplio («network» y «timed out» también coinciden con errores del servidor); `disponibilidad/page.tsx` ignora `directory.error` y no filtra personas ya vinculadas; `linkOwnPerson` reusa la clave de error `permiso`; el helper `tests/helpers/local-browser.ts` traga en silencio su timeout de 10 s.
+- Hallazgos menores que dejó la revisión de #64 y #65: el regex de `src/lib/live/errors.ts` es demasiado amplio («network» y «timed out» también coinciden con errores del servidor); `disponibilidad/page.tsx` ignora `directory.error` y no filtra personas ya vinculadas; `linkOwnPerson` reusa la clave de error `permiso`; el helper `tests/helpers/local-browser.ts` traga en silencio su timeout de 10 s.
 - Aviso no bloqueante de la revisión de #59 (R2-001): `src/lib/auth.ts` y `primaryMembership` repiten la regla de qué organización elegir; conviene que el servidor también use `primaryMembership`.
-- Separar partes de `meeting-editor.tsx` dentro de 3.1a/3.1b y de `live-console.tsx` dentro de 4.x, con pruebas que fijen el comportamiento antes de mover código.
+- `meeting-editor.tsx` (1906 líneas) y `live-console.tsx` (1093) siguen sin extraerse: los PR 3.1a/3.1b y 4.x que lo preveían se fusionaron sin hacerlo.
 - La agenda pública `/crono/` tardó 8,4 s en responder justo después del deploy del 01/11; comprobar si se repite.
+- GitHub Actions está apagado desde el 03/11/2026: ver [DECISIONS](DECISIONS.md#github-actions-apagado--03112026). La verificación es local.
 
 **Lo que nadie verificó todavía** (sección 9 del handoff)
 

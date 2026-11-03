@@ -16,12 +16,11 @@ Empezá por [STATUS.md](STATUS.md): distingue lo desplegado, las reparaciones lo
 - Las cifras y los «pendiente/sin implementar» de cierres anteriores describen su fecha y rama; para decidir qué falta hoy, usar STATUS, no sumar esos pendientes históricos automáticamente.
 
 ## Producto y decisiones
-- [Rediseño: qué queda del handoff](ULTIMO-ULTIMO-ULTIMO.md): corte del 01/11 con las fases pendientes y las decisiones abiertas del propietario; nombre provisorio y fases 2–5 ya implementadas (ver hallazgo H9 del informe).
+- [Rediseño: qué quedó hecho y qué sigue pendiente](REDISENO-PENDIENTES.md): fases 1–5 ya en `main`, fase 6 (datos de prueba) y los pendientes y decisiones abiertas del propietario. Antes se llamaba `ULTIMO-ULTIMO-ULTIMO.md`.
 - [Kit del piloto físico — 28/10](PILOTO-FISICO-2026-10-28.md): preparación, recorrido, medición de latencia por video y planilla para probar Production con voluntarios reales.
 - [Diagramas para explicar Crono](diagramas/crono-roles-2026-10-28/README.md): grafo por roles y mapa en ocho paneles, con imagen y fuente editable; objetivo acordado, no prueba de implementación.
 - [Continuidad Códex — 28/10](CONTINUIDAD-CODEX-2026-10-28.md): cierre, acuerdos vigentes, pendientes reales y cómo retomar sin implementar por inferencia.
 - [Roadmap de continuidad](ROADMAP-UNIFICACION-CODEX.md): mapa de alcance U1–U15 más tareas/PDF y gates técnicos futuros; no autorización de ejecución.
-- [Referencias visuales y PDFs conservados](design/crono-azul-pdf/README.md): imágenes con alcance de aprobación, fuentes y hashes; no depende de localhost.
 - [Sistema de diseño](../DESIGN.md): documento único de diseño y UI; identidad azul PDF, tokens por función y reglas. Los valores servidos están en `src/app/tokens.css`.
 - [Unificación Códex](UNIFICACION-CODEX.md): base editable que compara PDFs objetivo, código existente y decisiones; separa construcción aprobada, postergado/reemplazado y dudas pendientes.
 - [Pendientes para seguir (27/10)](PENDIENTES-2026-10-27.md): registro histórico de lo que quedaba tras aquel plan; para el cierre vigente usar Continuidad del 28/10.
@@ -33,7 +32,6 @@ Empezá por [STATUS.md](STATUS.md): distingue lo desplegado, las reparaciones lo
 - [Sonido — ficha de alcance](SONIDO-MODULO-ALCANCE-2026-10-26.md): sala/monitores, publicación técnica autónoma antes/durante vivo, avisos Crono/email y separación del audio de Stream; diseño técnico pendiente.
 - [Música y músicos — ficha de alcance](MUSICA-MODULO-ALCANCE-2026-10-26.md): autonomía de preparación/publicación del área, audiencia de avisos Crono/email y límites de primera entrega; implementación pendiente.
 - [Módulos, roles y permisos — primera iteración](MODULOS-ROLES-Y-PERMISOS-2026-10-26.md): fuentes de eventos, perfiles de toda la aplicación y criterios confirmados para Pastor, Escenario y producción temporal; matriz propuesta y pendientes explícitos.
-- [Mapa visual de la aplicación actual](design/mapa-crono-us-2026-10-26/README.md): lámina de ocho paneles basada en la referencia del propietario, sin trasladar sus funciones musicales futuras al inventario actual.
 - [Presentación para técnica y producción](PRESENTACION-TECNICA-Y-PRODUCCION-2026-10-26.md): qué hace Crono US, ventajas concretas y límites; funciones actuales separadas del roadmap.
 - [Análisis de próxima fase](PROXIMA-FASE-ANALISIS-2026-10-26.md): pendientes, funciones todavía no implementadas y sugerencias priorizadas; no autoriza código ni despliegues.
 - [PRD.md](PRD.md): alcance del MVP aprobado.

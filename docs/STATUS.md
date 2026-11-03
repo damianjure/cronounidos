@@ -4,12 +4,14 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
-### Informe del proyecto, `STATUS`/`DATABASE` y CI — 03/11/2026 · [#111](https://github.com/damianjure/cronounidos/pull/111) (borrador; documentación y workflow)
+### Informe del proyecto, `STATUS`/`DATABASE`, CI y limpieza — 03/11/2026 · [#111](https://github.com/damianjure/cronounidos/pull/111) (borrador; documentación y workflow)
 
 - [INFORME-PROYECTO-2026-11-03.md](INFORME-PROYECTO-2026-11-03.md), sobre `main` en `f51c430`: lint, typecheck, 1484 tests, cobertura (90,2 % de líneas), build y `npm audit` en verde en local; los E2E de Playwright no se ejecutaron. Lo enlazan los dos README.
 - Este archivo: lo ya fusionado (fases 2–5, A1–A3d, wireframes de alta fidelidad, paleta) pasó al [historial](STATUS-HISTORIAL.md); aquí queda lo abierto.
 - [DATABASE.md](DATABASE.md): se corrigieron las marcas «no aplicada al remoto» y «solo local» de migraciones que están en el ledger de producción, y se documentaron las dos del 02/11.
 - `.github/workflows/ci.yml`: una sola corrida por cambio (sin duplicar `push` y `pull_request`) y se cancelan las superadas. **No destraba el CI**: el bloqueo era de la cuenta y el propietario apagó Actions (ver «Pendiente» y [DECISIONS](DECISIONS.md#github-actions-apagado--03112026)).
+- Limpieza autorizada por el propietario (grupos A y B): se quitaron `src/lib/domain.ts`, Schedule-X y otros 6 paquetes sin uso, 5 componentes de UI, `docs/design`, `.impeccable`, `.agents`, `odd/`, `qa/` y `design-system/`; se agregaron `.nvmrc`, `engines` y la configuración de Prettier, y `ULTIMO-ULTIMO-ULTIMO.md` pasó a [REDISENO-PENDIENTES.md](REDISENO-PENDIENTES.md). Motivo y cómo recuperar lo retirado: [DECISIONS](DECISIONS.md#limpieza-del-árbol--03112026).
+- Las dos ramas remotas de Dependabot (ESLint 10 y TypeScript 7) las borró el propietario; en el remoto solo quedan `main` y la rama de este PR.
 - Verificación contra el remoto: una consulta de **solo lectura** al ledger de migraciones del proyecto Crono (03/11/2026). No se consultó Vercel.
 
 ## En main / producción
@@ -53,7 +55,8 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 - Revisar el contraste de los estados «Ahora»/«Sigue», `.live-note`, `.live-file` y aviso previo ([Contraste de color](STATUS-HISTORIAL.md#contraste-de-color--30102026--pr-44)). La paleta «Papel y tinta» ya está en `tokens.css`; la azul del PDF dejó de ser el plan.
 - `meeting-editor.tsx` (1906 líneas) y `live-console.tsx` (1093) siguen sin extraerse: los PR 3.1a/3.1b y 4.x que lo preveían se fusionaron sin hacerlo. Hoy no hay una rama abierta que lo cubra.
-- Del [informe](INFORME-PROYECTO-2026-11-03.md#9-hallazgos): H5 `src/lib/domain.ts` sin uso en la app; H6 falta `ACCESS_REQUEST_ORG_SLUG` en `.env.example` (lo edita el propietario); H9 `ULTIMO-ULTIMO-ULTIMO.md` tiene nombre provisorio y lista como pendientes fases ya hechas; H10 `main` sin protección de rama; H12 Node sin fijar; H15 material instalado o guardado sin uso aparente (Schedule-X y compañía, 5 componentes de UI, ramas de Dependabot, material de diseño pesado).
+- Del [informe](INFORME-PROYECTO-2026-11-03.md#9-hallazgos): H6 falta `ACCESS_REQUEST_ORG_SLUG` en `.env.example` (lo edita el propietario); H10 `main` sin protección de rama (con Actions apagado, confirmar que ninguna regla exija checks); H15 quedan `docs/diagramas` y `docs/qa` (10 MB) y los 36 documentos fechados por decidir.
+- Prettier está configurado (`.prettierrc.json`) pero no se exige: 163 de 511 archivos TS/MJS no cumplen sus valores por defecto. Reformatearlos va en un PR aparte.
 
 ## Reglas de mantenimiento
 
