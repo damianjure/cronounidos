@@ -26,20 +26,21 @@ beforeEach(() => {
 });
 
 it("sends day, month, optional year and the trimmed note to the RPC", async () => {
-  const r = await createPerson({}, form({ birthdayDay: "5", birthdayMonth: "3", birthdayYear: "", note: " hola " }));
+  const r = await createPerson({ message: "" }, form({ birthdayDay: "5", birthdayMonth: "3", birthdayYear: "", note: " hola " }));
   expect(r.ok).toBe(true);
   expect(rpc.mock.calls[0][1].p_data).toMatchObject({ birthday: { day: 5, month: 3, year: null }, note: "hola" });
 });
 it("sends null for both when the form leaves them empty", async () => {
-  await createPerson({}, form());
+  await createPerson({ message: "" }, form());
   expect(rpc.mock.calls[0][1].p_data).toMatchObject({ birthday: null, note: null });
 });
 it("rejects an impossible date or a 281-character note before any RPC", async () => {
-  for (const extra of [
+  const cases: Record<string, string>[] = [
     { birthdayDay: "31", birthdayMonth: "2" },
     { note: "x".repeat(281) },
-  ]) {
-    const r = await createPerson({}, form(extra));
+  ];
+  for (const extra of cases) {
+    const r = await createPerson({ message: "" }, form(extra));
     expect(r.ok).toBeUndefined();
     expect(r.fieldErrors).toBeDefined();
   }

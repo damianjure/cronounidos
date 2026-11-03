@@ -441,3 +441,12 @@ Decisiones de construcción dentro de lo ya aprobado el 27/10 (no hay reglas de 
 - Ceder: destinatarios válidos = Admin, Responsable de Programa o Colabora de Programa, siempre con `operate_live` a nivel organización (el Colabora lo tiene solo con el interruptor activo). Quién cede no cambia: el controlador actual (o Admin) con `operate_live`.
 - Tomar: la opción conservadora: `operate_live` Y ser ese delegado. Consecuencia: un Colabora de otra área con el interruptor activo puede operar pasos solo si no hay controlador distinto, pero no puede tomar ni recibir el control. Decidido por S8 (confirmado por la sesión principal, 03/11/2026): el vivo se cede a Responsable o Colabora de Programa o a Admin.
 - El rol especial `production` suelto ya no habilita ceder ni tomar (los Producción migraron a Programa en el slice 5).
+
+## Roles por equipo · slice 8, cumpleaños, nota y contactos — 03/11/2026
+
+- Audiencia única (S10, L1): Admin, Responsable de Programa y Responsable del equipo de la persona. «Equipo de la persona» = un equipo **activo** donde la persona tiene fila en `team_memberships` y quien consulta tiene `area_roles.level='responsible'`. Una persona sin equipo la ven solo Admin y Responsable de Programa. Una sola función (`private.can_read_person_private`) gobierna cumpleaños, nota y contactos.
+- Cumpleaños y nota en tablas propias (RLS filtra filas, no columnas). Día y mes obligatorios, año opcional; nota de hasta 280 caracteres, recortada; vacío = borrar.
+- Quién escribe: la misma audiencia que lee (opción conservadora). Al crear una persona, quien tiene `assign` pero no vería a la persona recién creada (por ejemplo sin equipo propio) puede crearla pero recibe `Forbidden private data` si manda cumpleaños o nota.
+- **Reemplaza** «contactos solo Admin» (decisión del 27/10) y la lectura de contactos por `assign`+`read_people` del equipo (20/10): un Colabora con esos interruptores leía contactos, contra S4 («solo Responsable»). Contactos: lectura según S10; escritura sin cambios (`manage_contacts`).
+- Consecuencia a decidir: quien solo tiene `manage_contacts` suelto (Planificador antiguo) o un líder con permisos de equipo sin fila en `area_roles` ya no lee contactos (y por RLS tampoco actualiza los que no ve; insertar sigue permitido). Se eligió el menor acceso; devolver la lectura a `manage_contacts` es una línea en la política.
+
