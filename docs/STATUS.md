@@ -14,6 +14,11 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 - Visita guiada: solo propuesta, [PRIMERA-VISITA-GUIADA](producto/PRIMERA-VISITA-GUIADA-2026-11-03.md). Wireframe: [perfil-primer-ingreso](wireframes/perfil-primer-ingreso/index.html).
 - **Orden de despliegue:** aplicar la migración antes de fusionar (si no, `/inicio` pierde el saludo y `/completar-perfil` redirige a `/inicio` hasta que existan las columnas). Verificar en un Supabase real que el bucket y las cuatro políticas quedaron creados.
 
+### Contraseñas robustas (alta, recuperación y cambio) — 03/11/2026 · solo plan, sin implementar
+
+- Plan por iteraciones, hallazgos verificados en el código, hipótesis a comprobar y 11 historias de usuario en borrador: [PLAN-CONTRASENAS](producto/PLAN-CONTRASENAS-2026-11-03.md). Hallazgo principal: «Elegir nueva contraseña» pide también el correo (obligatorio y sin uso); además, todos los errores de Auth se muestran con el mismo mensaje genérico y no hay chequeo de claves filtradas.
+- **Sin verificar:** NIST SP 800-63B-4 y OWASP no se pudieron abrir desde la sesión (hosts no permitidos); la configuración real de Auth en producción no se consultó. Decisiones y autorizaciones pendientes del propietario en la sección 6 del plan.
+
 ### Docs ordenados, Prettier exigido y procedimiento local — 03/11/2026 · PR pendiente (borrador)
 
 - `docs/` reorganizado en `informes/`, `producto/` y `archivo/` (37 documentos fechados, `diagramas/` y `qa/`), con los enlaces reescritos y los 7 enlaces rotos de `investigacion/` corregidos. Detalle: [DECISIONS](DECISIONS.md#reorganización-de-docs--03112026).
