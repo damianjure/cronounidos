@@ -6,7 +6,7 @@
 - **Sin captcha por ahora.** El de Supabase es un interruptor de todo el proyecto (ingreso, alta y recuperación a la vez) y uno solo en nuestra acción se esquiva llamando a Auth con la clave pública. Reconsiderar con más de ~20 altas sin confirmar por día o un caso de correo de recuperación bloqueado por cupo.
 - **Se elimina «crear con contraseña temporal»** en las altas de administración; invitar por correo es el único camino.
 - Se activan en el panel el aviso de cambio de contraseña y el cambio seguro, si el plan lo permite. Los PRs de contraseñas van separados del de perfil.
-- **Pendiente de decisión:** invitación como pre-aprobación (que quien entra con Google, o acepta el correo, con el mismo correo invitado quede habilitado sin un segundo paso del administrador). Hoy se decidió lo contrario a propósito: «no se aprueba por correo». Ver [plan](producto/PLAN-CONTRASENAS-IMPLEMENTACION-2026-11-03.md).
+- **Decidido (03/11/2026): la invitación es una pre-aprobación.** Quien entra con un correo ya verificado (con Google o desde el enlace del mail) que coincide con una invitación vigente de un administrador queda habilitado con el rol y el equipo elegidos, sin un segundo paso. Salvaguardas: la invitación vence a los 30 días, se puede cancelar y reenviar, el administrador recibe un aviso cuando se usa, un correo distinto sigue esperando aprobación y quien no fue invitado no se habilita. **Invierte** lo decidido antes («no se aprueba por correo»); va como PR propio, con migración y revisión de seguridad. El texto del mail: [propuesta](producto/EMAIL-INVITACION-2026-11-03.md).
 
 ## Datos del perfil al primer ingreso — 03/11/2026
 

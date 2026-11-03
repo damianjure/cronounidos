@@ -23,8 +23,9 @@ export async function pwnedCount(
       {
         // Padded responses hide how many real matches the prefix has.
         headers: { "Add-Padding": "true" },
+        cache: "no-store",
         redirect: "error",
-        signal: AbortSignal.timeout(3000),
+        signal: AbortSignal.timeout(2000),
       },
     );
     if (!res.ok) return null;

@@ -94,6 +94,7 @@ describe("pwnedCount", () => {
     expect(url).not.toContain("una-frase");
     expect(init.headers).toEqual({ "Add-Padding": "true" });
     expect(init.redirect).toBe("error");
+    expect(init.cache).toBe("no-store");
   });
   it("returns the count when the suffix is listed", async () => {
     const hash = sha("password");

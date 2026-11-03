@@ -4,6 +4,8 @@
 
 ## 0. Decisiones del propietario (03/11/2026) y revisión del Supabase real
 
+**Aprobado el 03/11/2026 (segunda ronda):** la invitación como pre-aprobación (PR propio, con vencimiento a 30 días, cancelación, aviso al administrador y sin habilitar a quien no tenga invitación); seguir con la parte 1 de contraseñas; aplicar la migración de perfil a producción (hecho). Se suma el [mail de invitación](EMAIL-INVITACION-2026-11-03.md).
+
 **Decididas:** largo mínimo 10; chequeo propio y gratuito de claves filtradas; **sin captcha por ahora** (opción C); **se elimina la «contraseña temporal»** de las altas de administración, la invitación por correo queda como único camino (cambia P5: en vez de forzar el cambio, se quita el modo «crear con contraseña»); activar el aviso de cambio de contraseña y el cambio seguro si es lo más seguro; PRs separados del #113.
 
 **Revisión de solo lectura del proyecto `ivmhgizuofxdvvvzdxnl` («Crono Unidos»), autorizada y hecha el 03/11/2026.** Solo agregados; no se leyó ningún correo, IP ni token. El otro proyecto de la organización (`cajachica`) no se tocó.

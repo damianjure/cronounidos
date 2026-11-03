@@ -131,7 +131,6 @@ export function AuthForm({
               {...input("passwordConfirm")}
               aria-label="Repetí la contraseña"
               autoComplete="new-password"
-              minLength={10}
               maxLength={128}
               required
             />

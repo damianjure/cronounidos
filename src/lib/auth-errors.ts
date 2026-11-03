@@ -51,3 +51,23 @@ export function authFailureMessage(
       return fallback;
   }
 }
+
+// Same text, but a problem with the password itself comes back as a field error
+// (next to the input, keeping what was typed); everything else (limits, an
+// expired link, a service that is down) stays a plain message.
+const PASSWORD_CODES = new Set(["weak_password", "same_password"]);
+export function authFailure(
+  error:
+    | { code?: string; message?: string; reasons?: readonly string[] }
+    | null
+    | undefined,
+  fallback: string,
+): { message: string; fieldErrors?: { password: string } } {
+  const text = authFailureMessage(error, fallback);
+  return error?.code && PASSWORD_CODES.has(error.code)
+    ? {
+        message: "Revisá los campos indicados.",
+        fieldErrors: { password: text },
+      }
+    : { message: text };
+}

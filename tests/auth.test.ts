@@ -710,7 +710,7 @@ it("si el chequeo de filtraciones no responde, el alta continúa", async () => {
   expect(await authAction("signup", { message: "" }, form())).toMatchObject({
     ok: true,
   });
-  expect(warn).toHaveBeenCalled();
+  expect(warn).toHaveBeenCalledWith("auth.pwned_unavailable");
   warn.mockRestore();
 });
 it("alta con correo inválido marca el campo correo", async () => {
@@ -724,14 +724,27 @@ it.each([
   ["weak_password", { reasons: ["pwned"] }, /filtraciones/],
   ["weak_password", { reasons: ["length"] }, /demasiado corta/],
   ["weak_password", { reasons: [] }, /demasiado débil/],
-  ["over_email_send_rate_limit", {}, /demasiados intentos/],
-])("alta traduce el error %s de Supabase", async (code, extra, text) => {
+])(
+  "alta traduce el error %s de Supabase y lo deja junto a la clave",
+  async (code, extra, text) => {
+    mocks.signup.mockResolvedValue({
+      error: { code, message: "raw detail", ...extra },
+    });
+    const r = await authAction("signup", { message: "" }, form());
+    const shown = r.fieldErrors?.password ?? r.message;
+    expect(shown).toMatch(text);
+    expect(r.fieldErrors?.password).toMatch(text);
+    expect(r.message).toBe("Revisá los campos indicados.");
+    expect(JSON.stringify(r)).not.toContain("raw detail");
+  },
+);
+it("alta: un límite de envíos es un mensaje general, no un error de la clave", async () => {
   mocks.signup.mockResolvedValue({
-    error: { code, message: "raw detail", ...extra },
+    error: { code: "over_email_send_rate_limit", message: "raw" },
   });
   const r = await authAction("signup", { message: "" }, form());
-  expect(r.message).toMatch(text);
-  expect(r.message).not.toContain("raw detail");
+  expect(r.message).toMatch(/demasiados intentos/);
+  expect(r.fieldErrors).toBeUndefined();
 });
 it("alta no revela que el correo ya existe aunque Supabase lo diga", async () => {
   mocks.signup.mockResolvedValue({
@@ -786,8 +799,30 @@ it.each([
 ])("cambiar la clave traduce el error %s", async (code, text) => {
   mocks.update.mockResolvedValue({ error: { code, message: "raw" } });
   const r = await authAction("update", { message: "" }, form());
-  expect(r.message).toMatch(text);
-  expect(r.message).not.toContain("raw");
+  expect(r.fieldErrors?.password ?? r.message).toMatch(text);
+  expect(JSON.stringify(r)).not.toContain("raw");
+  // The clave problems sit next to the field; an expired link is a plain message.
+  if (code === "otp_expired") expect(r.fieldErrors).toBeUndefined();
+  else expect(r.fieldErrors?.password).toMatch(text);
+});
+it("cambiar la clave usa el nombre guardado de la cuenta para rechazar una clave con el nombre", async () => {
+  mocks.getUser.mockResolvedValue({
+    data: {
+      user: {
+        id: "u",
+        email: "otra@example.invalid",
+        user_metadata: { display_name: "Carolina Benitez" },
+      },
+    },
+    error: null,
+  });
+  const f = new FormData();
+  f.set("password", "carolina-2026");
+  f.set("passwordConfirm", "carolina-2026");
+  expect(
+    (await authAction("update", { message: "" }, f)).fieldErrors?.password,
+  ).toMatch(/tu nombre/);
+  expect(mocks.update).not.toHaveBeenCalled();
 });
 it("recuperar traduce el límite de envíos sin mostrar el error crudo", async () => {
   mocks.recover.mockResolvedValue({

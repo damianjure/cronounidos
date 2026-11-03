@@ -135,3 +135,13 @@ it("login and recovery keep their fields; recovery has no password to show", () 
   expect(names(render("recover"))).toEqual(["email"]);
   expect(render("recover")).not.toContain("Mostrar contraseña");
 });
+
+it("the repeat field has no native length rule, so the browser does not show its own message", () => {
+  const html = renderToStaticMarkup(
+    createElement(AuthForm, { mode: "update" }),
+  );
+  const repeat =
+    html.match(/<input[^>]*name="passwordConfirm"[^>]*>/)?.[0] ?? "";
+  expect(repeat).toContain("required");
+  expect(repeat).not.toContain("minLength");
+});

@@ -6,7 +6,7 @@ import { appBaseUrl } from "@/lib/app-path";
 import { redirect } from "next/navigation";
 import { serverClient } from "@/lib/supabase/server";
 import { credentials, loginInput } from "@/lib/auth-validation";
-import { authFailureMessage } from "@/lib/auth-errors";
+import { authFailure, authFailureMessage } from "@/lib/auth-errors";
 import { pwnedCount } from "@/lib/password-breach";
 import { PASSWORD_MESSAGES, validateNewPassword } from "@/lib/password-policy";
 import { supabaseConfig } from "@/lib/env";
@@ -89,7 +89,7 @@ export async function authAction(
     if (problem)
       return rejectPassword(problem.field, PASSWORD_MESSAGES[problem.issue]);
     const leaked = await pwnedCount(password);
-    if (leaked === null) console.warn("pwned-passwords: check unavailable");
+    if (leaked === null) console.warn("auth.pwned_unavailable");
     if (leaked)
       return rejectPassword(
         "password",
@@ -126,12 +126,10 @@ export async function authAction(
       },
     });
     if (error)
-      return {
-        message: authFailureMessage(
-          error,
-          "No se pudo registrar la cuenta. Verificá los datos o intentá nuevamente.",
-        ),
-      };
+      return authFailure(
+        error,
+        "No se pudo registrar la cuenta. Verificá los datos o intentá nuevamente.",
+      );
     return {
       ok: true,
       message:
@@ -150,16 +148,16 @@ export async function authAction(
   } = await client.auth.getUser();
   if (verificationError || !user)
     return { message: "El enlace expiró. Solicitá uno nuevo." };
-  const rejected = await checkPassword({ email: user.email ?? undefined });
+  const rejected = await checkPassword({
+    email: user.email ?? undefined,
+    name:
+      typeof user.user_metadata?.display_name === "string"
+        ? user.user_metadata.display_name
+        : undefined,
+  });
   if (rejected) return rejected;
   const { error } = await client.auth.updateUser({ password });
-  if (error)
-    return {
-      message: authFailureMessage(
-        error,
-        "No se pudo actualizar la contraseña.",
-      ),
-    };
+  if (error) return authFailure(error, "No se pudo actualizar la contraseña.");
   redirect("/inicio");
 }
 export async function signOut() {
