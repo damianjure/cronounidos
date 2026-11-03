@@ -16,7 +16,7 @@ Empezá por [STATUS.md](STATUS.md): distingue lo desplegado, las reparaciones lo
 - Las cifras y los «pendiente/sin implementar» de cierres anteriores describen su fecha y rama; para decidir qué falta hoy, usar STATUS, no sumar esos pendientes históricos automáticamente.
 
 ## Producto y decisiones
-- [Rediseño: qué queda del handoff](ULTIMO-ULTIMO-ULTIMO.md): corte del 01/11 con las fases pendientes y las decisiones abiertas del propietario; nombre provisorio y fases 2–5 ya implementadas (ver hallazgo H8 del informe).
+- [Rediseño: qué queda del handoff](ULTIMO-ULTIMO-ULTIMO.md): corte del 01/11 con las fases pendientes y las decisiones abiertas del propietario; nombre provisorio y fases 2–5 ya implementadas (ver hallazgo H9 del informe).
 - [Kit del piloto físico — 28/10](PILOTO-FISICO-2026-10-28.md): preparación, recorrido, medición de latencia por video y planilla para probar Production con voluntarios reales.
 - [Diagramas para explicar Crono](diagramas/crono-roles-2026-10-28/README.md): grafo por roles y mapa en ocho paneles, con imagen y fuente editable; objetivo acordado, no prueba de implementación.
 - [Continuidad Códex — 28/10](CONTINUIDAD-CODEX-2026-10-28.md): cierre, acuerdos vigentes, pendientes reales y cómo retomar sin implementar por inferencia.

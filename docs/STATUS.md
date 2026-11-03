@@ -6,7 +6,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ### Informe del proyecto verificado contra el código — 03/11/2026 (solo documentación)
 
-[INFORME-PROYECTO-2026-11-03.md](INFORME-PROYECTO-2026-11-03.md), sobre `main` en `f51c430`: lint, typecheck, 1484 tests, cobertura (90,2 % de líneas), build y `npm audit` en verde ese día; los E2E de Playwright no se ejecutaron. Agrega el informe a los índices y corrige el enlace «Qué queda pendiente ahora» del README raíz. **No corrige** este archivo ni `DATABASE.md`: el informe lista las discrepancias (H1 a H4, H8) para resolverlas con el propietario. No se consultó Supabase ni Vercel.
+[INFORME-PROYECTO-2026-11-03.md](INFORME-PROYECTO-2026-11-03.md), sobre `main` en `f51c430`: lint, typecheck, 1484 tests, cobertura (90,2 % de líneas), build y `npm audit` en verde ese día; los E2E de Playwright no se ejecutaron. **El CI de GitHub no está ejecutando desde el 02/11** (última corrida verde #458; las siguientes caen en segundos sin logs, también en `main`): el informe lo registra como H1. Agrega el informe a los índices y corrige el enlace «Qué queda pendiente ahora» del README raíz. **No corrige** este archivo ni `DATABASE.md`: el informe lista las discrepancias (H2 a H5, H9) para resolverlas con el propietario. No se consultó Supabase ni Vercel.
 
 ### Wireframes de alta fidelidad — rama `feat/wireframes-alta` (sin push)
 
