@@ -390,4 +390,4 @@ Decisiones de construcción dentro de lo ya aprobado el 27/10 (no hay reglas de 
 - **Auditoría de quién suma a quién.** `team_memberships.added_by` y `added_at` quedan fijados por la base y no por el cliente. Motivo: sumar a una persona a un equipo le da al Responsable lectura de sus datos del equipo; ahora queda registro de quién lo hizo.
 - **Aclaración sobre contactos.** Hoy el Responsable de un equipo ya lee los contactos de sus integrantes (`contact_read`). Eso es lo que decidió el propietario para cumpleaños, nota y datos (los ven Admin, Responsable de Programa y el Responsable del equipo de la persona); este slice no lo amplía.
 - No se agregó `program` al check de `area_key`: es el slice 4.
-
+- Al intentar editar o borrar un equipo base la interfaz muestra el motivo del rechazo (decisión del propietario, 03/11/2026), en vez del mensaje genérico de «No se pudo guardar».
