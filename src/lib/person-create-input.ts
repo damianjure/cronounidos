@@ -3,13 +3,8 @@ import { contactInput } from "./contact-input";
 import { personInput } from "./directory-input";
 import { birthdayInput, noteInput } from "./person-private";
 const unique = (values: string[]) => new Set(values).size === values.length;
-export const requestedRole = z.enum([
-  "member",
-  "leader",
-  "editor",
-  "planner",
-  "admin",
-]);
+export const accessSpecialRole = z.enum(["admin", "consulta"]);
+export const accessLevel = z.enum(["responsible", "collaborator", "viewer"]);
 export const personCreateInput = z
   .object({
     requestId: z.uuid(),
@@ -31,21 +26,26 @@ export const personCreateInput = z
       .refine((items) => unique(items.map((t) => t.teamId))),
     access: z
       .object({
-        role: requestedRole,
         email: contactInput.shape.email,
-        teamId: z.uuid().nullable(),
+        special: accessSpecialRole.nullable().default(null),
+        levels: z
+          .array(z.object({ teamId: z.uuid(), level: accessLevel }))
+          .max(50)
+          .default([]),
       })
+      .strict()
       .nullable(),
   })
   .superRefine((data, ctx) => {
+    const levels = data.access?.levels ?? [];
     if (
-      data.access?.role === "leader" &&
-      !data.teams.some((t) => t.teamId === data.access?.teamId)
+      !unique(levels.map((l) => l.teamId)) ||
+      levels.some((l) => !data.teams.some((t) => t.teamId === l.teamId))
     )
       ctx.addIssue({
         code: "custom",
         path: ["access"],
-        message: "Elegí un equipo de la persona para el responsable.",
+        message: "Elegí niveles solo en equipos de la persona, uno por equipo.",
       });
   });
 export type PersonCreateResult = import("./ux-forms").FormResult & {

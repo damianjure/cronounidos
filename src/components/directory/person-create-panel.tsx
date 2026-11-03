@@ -301,7 +301,6 @@ function PersonCreateForm({
               </label>
               <select
                 id={`${id}-role`}
-                name="accessRole"
                 value={values.accessRole}
                 onChange={(e) => {
                   update("accessRole", e.target.value);
@@ -311,14 +310,36 @@ function PersonCreateForm({
                 <option value="none">Sin acceso</option>
                 <option value="member">Integrante</option>
                 <option value="leader">Responsable de equipo</option>
-                <option value="editor">Editor</option>
-                <option value="planner">Planificador</option>
+                <option value="consulta">Consulta</option>
                 <option value="admin">Administrador</option>
               </select>
+              <input
+                type="hidden"
+                name="accessEnabled"
+                value={values.accessRole === "none" ? "" : "on"}
+              />
+              <input
+                type="hidden"
+                name="accessSpecial"
+                value={
+                  values.accessRole === "admin" ||
+                  values.accessRole === "consulta"
+                    ? values.accessRole
+                    : ""
+                }
+              />
+              <input
+                type="hidden"
+                name="accessLevels"
+                value={JSON.stringify(
+                  values.accessRole === "leader" && values.accessTeam
+                    ? [{ teamId: values.accessTeam, level: "responsible" }]
+                    : [],
+                )}
+              />
               <p className="muted">
-                {values.accessRole === "editor"
-                  ? "Editor: cronogramas y contenidos, incluidos responsables existentes. Sin administrar directorio, contactos, cuentas ni permisos."
-                  : "Guardar persona no envía invitaciones ni aprueba cuentas. El perfil queda solicitado hasta la aprobación administrativa."}
+                Guardar persona no envía invitaciones ni aprueba cuentas. El
+                acceso queda solicitado hasta la aprobación administrativa.
               </p>
               {values.accessRole !== "none" && (
                 <>
@@ -327,7 +348,6 @@ function PersonCreateForm({
                     <label className="field">
                       <RequiredLabel>Equipo del responsable</RequiredLabel>
                       <select
-                        name="accessTeam"
                         required
                         value={values.accessTeam}
                         onChange={(e) => update("accessTeam", e.target.value)}

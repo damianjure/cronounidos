@@ -18,7 +18,12 @@ export async function createPerson(
   } catch {
     return { message: "Revisá los equipos seleccionados." };
   }
-  const role = form.get("accessRole");
+  let levels: unknown;
+  try {
+    levels = JSON.parse(String(form.get("accessLevels") || "[]"));
+  } catch {
+    return { message: "Revisá los niveles de acceso seleccionados." };
+  }
   const parsed = personCreateInput.safeParse({
     requestId: form.get("requestId"),
     firstName: form.get("firstName"),
@@ -36,11 +41,14 @@ export async function createPerson(
     note: form.get("note") || null,
     teams,
     access:
-      role && role !== "none"
+      form.get("accessEnabled") === "on"
         ? {
-            role,
             email: form.get("accessEmail") || "",
-            teamId: form.get("accessTeam") || null,
+            special: form.get("accessSpecial") || null,
+            levels,
+            ...(form.get("accessRole")
+              ? { role: form.get("accessRole") }
+              : {}),
           }
         : null,
   });
@@ -57,7 +65,7 @@ export async function createPerson(
                 name,
                 message:
                   name === "access"
-                    ? "Revisá perfil, correo de acceso y equipo del responsable."
+                    ? "Revisá el rol especial, los niveles por equipo y el correo de acceso."
                     : name === "teams"
                       ? "Revisá equipos y funciones."
                       : "Revisá este dato y sus límites.",
@@ -71,7 +79,7 @@ export async function createPerson(
   const data = parsed.data;
   if (invite && !data.access?.email)
     return {
-      message: "Indicá el correo de invitación y un perfil.",
+      message: "Indicá el correo de invitación y el acceso.",
       fieldErrors: {
         access: "Se necesita un correo de acceso válido para invitar.",
       },
@@ -114,7 +122,7 @@ export async function createPerson(
     "Persona, contactos y equipos guardados. No se envió ninguna invitación.";
   if (data.access && !invite)
     message =
-      "Persona guardada. Perfil solicitado conservado, sin crear cuenta ni enviar correo. Podés completar la invitación desde Accesos.";
+      "Persona guardada. Acceso solicitado conservado, sin crear cuenta ni enviar correo. Podés completar la invitación desde Accesos.";
   if (invite) {
     if (invitationId) {
       const sent = await sendDirectoryInvitation(

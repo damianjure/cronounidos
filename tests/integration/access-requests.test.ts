@@ -204,7 +204,7 @@ it("old pending requests: admin, member and leader map conservatively; editor an
   expect(member.areas).toEqual([]);
   expect(member.special).toEqual([]);
   expect(member.status).toEqual([{ status: "approved" }]);
-  expect(member.grants.map((g) => g.permission)).toEqual(["read_agenda"]);
+  expect(member.grants.map((g) => (g as { permission: string }).permission)).toEqual(["read_agenda"]);
   await actor(1, "select public.approve_directory_access($1,$2)", [org, await legacy(462, 12, "leader", music)]);
   expect((await effective(12)).areas).toEqual([{ team_id: music, level: "responsible" }]);
   for (const [key, user, role] of [[463, 13, "editor"], [464, 14, "planner"]] as const) {

@@ -148,6 +148,16 @@ export async function approveDirectoryRequest(
       (result) => result,
       () => ({ error: true }),
     );
+  if (result.error) {
+    const text = String((result.error as { message?: unknown }).message ?? "");
+    if (text.includes("Legacy request"))
+      return { message: "Solicitud antigua: elegí el acceso nuevo." };
+    if (text.includes("Access already defined"))
+      return {
+        message:
+          "La cuenta ya tiene accesos definidos. Cambialos desde Accesos; la solicitud no se aplicó.",
+      };
+  }
   if (result.error)
     return {
       message:
