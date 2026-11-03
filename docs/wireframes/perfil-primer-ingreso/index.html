@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Perfil en el primer ingreso — wireframe</title>
+<style>
+/* Wireframe de densidad media. Los valores salen de la paleta «Papel y tinta» (src/app/tokens.css); no son tokens de la app. */
+:root{--bg:#f6f1e7;--panel:#fffaf0;--text:#1d1b16;--muted:#5b5547;--line:#d9d0bd;--control:#857a62;--accent:#1f3a7a;--wash:#ebe3d1;--ok:#146c2e;--warn:#7a4a00;--danger:#a82b3a;--note:#fff1b8;--note-line:#c9a227}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:32px 16px 64px;display:flex;flex-direction:column;gap:40px}
+h1{margin:0;font-size:clamp(26px,4vw,34px);line-height:1.15}
+h2{margin:0 0 4px;font-size:22px}
+h3{margin:0;font-size:15px}
+p{margin:0}
+.muted{color:var(--muted);font-size:14px}
+.eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.decide{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:8px}
+.decide ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
+.cap{display:grid;gap:10px;max-width:360px}
+.cap ol{margin:0;padding-left:0;list-style:none;display:grid;gap:8px;counter-reset:n}
+.cap li{counter-increment:n;display:grid;grid-template-columns:24px 1fr;gap:8px;font-size:14px}
+.cap li::before{content:counter(n);width:22px;height:22px;border-radius:50%;background:var(--note);border:1px solid var(--note-line);display:grid;place-items:center;font-weight:700;font-size:12px}
+/* marcos */
+.phone{width:340px;border:2px solid var(--control);border-radius:28px;background:var(--bg);padding:14px 12px 16px;display:grid;gap:12px;align-content:start;min-height:560px}
+.phone .bar{height:6px;width:90px;border-radius:99px;background:var(--line);margin:0 auto 2px}
+.desk{width:100%;max-width:760px;border:2px solid var(--control);border-radius:12px;background:var(--bg);overflow:hidden}
+.desk .top{background:var(--wash);border-bottom:1px solid var(--line);padding:8px 12px;font-size:13px;color:var(--muted)}
+.desk .body{display:grid;grid-template-columns:150px 1fr;min-height:340px}
+.side{background:var(--accent);color:var(--panel);padding:12px;display:grid;gap:8px;align-content:start;font-size:14px}
+.side span{opacity:.8}.side b{border-left:3px solid var(--panel);padding-left:6px}
+.main{padding:16px;display:grid;gap:12px;align-content:start}
+/* piezas */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:12px}
+.field{display:grid;gap:4px;font-size:14px;font-weight:600}
+.input{border:1px solid var(--control);border-radius:8px;background:var(--bg);min-height:42px;padding:9px 11px;font-weight:400;color:var(--text)}
+.input.empty{color:var(--muted)}
+.input.err{border-color:var(--danger);border-width:2px}
+.hint{font-weight:400;font-size:13px;color:var(--muted)}
+.errtxt{font-weight:600;font-size:13px;color:var(--danger)}
+.btn{min-height:44px;border-radius:8px;display:grid;place-items:center;font-weight:600;padding:0 14px}
+.btn.primary{background:var(--accent);color:var(--panel)}
+.btn.out{border:1px solid var(--control);background:transparent}
+.btn.small{min-height:36px;font-size:14px}
+.avatar{width:56px;height:56px;border-radius:50%;background:var(--wash);border:1px solid var(--line);display:grid;place-items:center;font-weight:700;color:var(--muted);flex:none;overflow:hidden;position:relative}
+.avatar.photo::after{content:"foto";font-weight:400;font-size:11px}
+.avatar.sm{width:36px;height:36px;font-size:13px}
+.avatar.lg{width:72px;height:72px;font-size:20px}
+.who{display:flex;gap:12px;align-items:center}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;background:var(--wash);border:1px solid var(--line)}
+.pill.g{color:var(--ok)}.pill.w{color:var(--warn)}
+.tag{border:1px dashed var(--control);border-radius:6px;padding:1px 6px;font-size:12px;color:var(--muted)}
+.divider{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.sw{display:flex;align-items:center;gap:10px;font-size:14px}
+.sw i{width:38px;height:22px;border-radius:99px;background:var(--accent);position:relative;flex:none}
+.sw i::after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--panel)}
+.nb{position:relative}
+.nb::after{content:attr(data-n);position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;background:var(--note);border:1px solid var(--note-line);display:grid;place-items:center;font-weight:700;font-size:12px;color:var(--text)}
+.banner{border:1px solid var(--line);background:var(--wash);border-radius:8px;padding:8px 10px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}
+thead th{border-top:0;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.tw{overflow-x:auto}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.mini .card{align-content:start}
+.req{color:var(--danger)}
+@media (max-width:420px){.phone{width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header style="display:grid;gap:10px">
+  <p class="eyebrow">Wireframe · densidad media · 03/11/2026</p>
+  <h1>Todo lo que se carga nuevo en el primer ingreso</h1>
+  <p class="muted" style="max-width:68ch">Datos de perfil con precarga desde Google, foto, y cómo los ve cada persona. Los marcos son esquemáticos: no fijan colores ni tipografías finales (esos salen de <code>tokens.css</code>). Los números amarillos remiten a las notas de cada pantalla.</p>
+  <div class="decide">
+    <h3>Para que lo apruebes</h3>
+    <ul>
+      <li><span><b>Foto de Google:</b> viene en el mismo permiso básico de perfil que ya usamos (<code>openid email profile</code>); no se agrega ningún permiso. No lo comprobé en una pantalla real de consentimiento de Google.</span></li>
+      <li><span><b>Dónde queda la foto:</b> se copia una vez a un almacenamiento <b>privado</b> de Crono US (no se enlaza la imagen de Google). La ven la propia persona y los administradores de su organización; nadie más, ni el invitado público.</span></li>
+      <li><span><b>Teléfono:</b> Google no lo entrega sin un permiso sensible, por eso se pide acá. Opcional.</span></li>
+      <li><span><b>Foto para cuentas con correo:</b> la agregué como opcional (pantalla 3). Si no la querés, se saca sin tocar el resto.</span></li>
+    </ul>
+  </div>
+</header>
+
+<!-- 1 -->
+<section>
+  <p class="eyebrow">Pantalla 1 · Ingresar</p>
+  <h2>Ingreso con Google</h2>
+  <p class="muted" style="margin-bottom:14px">Casi igual a hoy. Se agrega una línea que dice qué se comparte.</p>
+  <div class="row">
+    <div class="phone">
+      <div class="bar"></div>
+      <div class="card">
+        <h3 style="font-size:22px">Entrá a tu equipo</h3>
+        <div class="btn out nb" data-n="1">G&nbsp; Continuar con Google</div>
+        <p class="hint nb" data-n="2" style="margin-top:-4px">Google comparte tu nombre, correo y foto. No pedimos nada más.</p>
+        <div class="divider">o con tu correo</div>
+        <label class="field">Correo<div class="input">tu@correo.com</div></label>
+        <label class="field">Contraseña<div class="input">••••••••••</div></label>
+        <div class="btn primary">Ingresar</div>
+        <p class="muted">¿Primera vez? Un líder aprueba tu cuenta antes de que puedas entrar.</p>
+      </div>
+    </div>
+    <div class="cap">
+      <h3>Notas</h3>
+      <ol>
+        <li><span>Botón existente; sin cambios.</span></li>
+        <li><span>Texto nuevo, una línea, para que nadie se sorprenda con la foto.</span></li>
+      </ol>
+      <h3 style="margin-top:6px">Qué trae Google y qué no</h3>
+      <div class="tw"><table>
+        <thead><tr><th>Dato</th><th>¿Viene?</th></tr></thead>
+        <tbody>
+          <tr><td>Nombre y apellido</td><td><span class="pill g">Sí</span></td></tr>
+          <tr><td>Correo</td><td><span class="pill g">Sí</span></td></tr>
+          <tr><td>Foto</td><td><span class="pill g">Sí, si la cuenta tiene</span></td></tr>
+          <tr><td>Teléfono</td><td><span class="pill w">No</span> se pide acá</td></tr>
+        </tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 y 3 -->
+<section>
+  <p class="eyebrow">Pantallas 2 y 3 · Completá tus datos (primera vez)</p>
+  <h2>El formulario corto</h2>
+  <p class="muted" style="margin-bottom:14px">Primero lo que falta; lo que trajo Google queda abajo, ya cargado y editable.</p>
+  <div class="row">
+
+    <div class="phone">
+      <div class="bar"></div>
+      <p class="eyebrow" style="text-align:center">2 · Con Google</p>
+      <div class="card">
+        <h3 style="font-size:22px">Completá tus datos</h3>
+        <p class="muted">Traemos lo que Google comparte con tu permiso. Falta lo siguiente. Guardar tus datos no habilita la cuenta: un líder la aprueba aparte.</p>
+        <div class="who nb" data-n="1" style="margin-top:2px">
+          <div class="avatar lg photo"></div>
+          <div style="display:grid;gap:6px">
+            <b style="font-size:14px">Tu foto de Google</b>
+            <label class="sw"><i></i>Usar esta foto</label>
+          </div>
+        </div>
+        <p class="muted">Cuenta: <b>ana@gmail.com</b> (de tu cuenta de Google)</p>
+        <label class="field nb" data-n="2">Teléfono<div class="input empty">+54 11 …</div><span class="hint">Opcional. Solo lo ven los líderes que aprueban tu cuenta.</span></label>
+        <label class="field nb" data-n="3"><span>Nombre <span class="req">*</span></span><div class="input">Ana</div><span class="hint">Tomado de tu cuenta de Google.</span></label>
+        <label class="field"><span>Apellido <span class="req">*</span></span><div class="input">Pérez</div><span class="hint">Tomado de tu cuenta de Google.</span></label>
+        <div class="btn primary">Guardar y continuar</div>
+        <div class="btn out small">Cerrar sesión</div>
+      </div>
+    </div>
+
+    <div class="phone">
+      <div class="bar"></div>
+      <p class="eyebrow" style="text-align:center">3 · Con correo y contraseña</p>
+      <div class="card">
+        <h3 style="font-size:22px">Completá tus datos</h3>
+        <p class="muted">Es un paso corto. Guardar tus datos no habilita la cuenta: un líder la aprueba aparte.</p>
+        <p class="muted">Los campos marcados con <span class="req">*</span> son obligatorios.</p>
+        <p class="muted">Cuenta: <b>beto@correo.com</b></p>
+        <label class="field"><span>Nombre <span class="req">*</span></span><div class="input empty">Beto</div></label>
+        <label class="field"><span>Apellido <span class="req">*</span></span><div class="input empty">Gómez</div></label>
+        <label class="field">Teléfono<div class="input empty">+54 11 …</div><span class="hint">Opcional. Solo lo ven los líderes que aprueban tu cuenta.</span></label>
+        <div class="who nb" data-n="4">
+          <div class="avatar lg">BG</div>
+          <div style="display:grid;gap:6px">
+            <b style="font-size:14px">Foto (opcional)</b>
+            <div class="btn out small">Elegir una foto</div>
+          </div>
+        </div>
+        <div class="btn primary">Guardar y continuar</div>
+        <div class="btn out small">Cerrar sesión</div>
+      </div>
+    </div>
+
+    <div class="cap">
+      <h3>Notas</h3>
+      <ol>
+        <li><span>Con Google, la foto va arriba porque es lo primero que se reconoce. Viene activada; se puede apagar y queda con las iniciales.</span></li>
+        <li><span>Lo que Google <b>no</b> trae sube al principio del formulario.</span></li>
+        <li><span>Lo que Google sí trajo queda abajo, editable, con la aclaración de dónde salió.</span></li>
+        <li><span>Con correo, la foto es opcional y va al final: no frena a nadie. Solo imágenes JPG, PNG o WebP de hasta 2 MB. <i>Propuesta nueva; decime si la sacamos.</i></span></li>
+      </ol>
+      <p class="muted">Nombre y apellido obligatorios. Sin ellos no se avanza porque un líder necesita saber a quién aprueba.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section>
+  <p class="eyebrow">Pantalla 4 · Después de guardar</p>
+  <h2>Pendiente de aprobación</h2>
+  <div class="row" style="margin-top:10px">
+    <div class="phone">
+      <div class="bar"></div>
+      <div class="card">
+        <h3 style="font-size:22px">Estamos revisando tu cuenta</h3>
+        <div class="banner nb" data-n="1">Datos guardados. Ahora pedí acceso para que un líder apruebe tu cuenta.</div>
+        <div class="who nb" data-n="2">
+          <div class="avatar photo"></div>
+          <div style="display:grid"><b>Ana Pérez</b><span class="muted">ana@gmail.com · +54 11 5555 0100</span></div>
+        </div>
+        <div class="btn out small">Editar mis datos</div>
+        <div class="btn primary">Solicitar acceso</div>
+        <div class="btn out">Ver agenda pública</div>
+        <div class="btn out">Cerrar sesión</div>
+      </div>
+    </div>
+    <div class="cap">
+      <h3>Notas</h3>
+      <ol>
+        <li><span>Confirmación de que se guardó (solo aparece justo después del formulario).</span></li>
+        <li><span>Resumen de lo que va a ver el líder: así la persona sabe qué se comparte. «Editar mis datos» abre el mismo formulario, ya cargado.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section>
+  <p class="eyebrow">Pantalla 5 · Administración (escritorio)</p>
+  <h2>Quien aprueba ve a quién está aprobando</h2>
+  <p class="muted" style="margin-bottom:14px">Hoy la lista muestra nombre, correo y un identificador de cuenta. Con la foto y el teléfono se reconoce a la persona sin adivinar.</p>
+  <div class="row">
+    <div class="desk">
+      <div class="top">Crono US · Administración</div>
+      <div class="body">
+        <div class="side"><span>Inicio</span><span>Cronograma</span><span>Personas</span><b>Administración</b></div>
+        <div class="main">
+          <h3 style="font-size:18px">Solicitudes pendientes</h3>
+          <div class="card">
+            <div class="who nb" data-n="1">
+              <div class="avatar photo"></div>
+              <div style="display:grid;flex:1">
+                <b>Ana Pérez</b>
+                <span class="muted">ana@gmail.com · +54 11 5555 0100</span>
+              </div>
+              <span class="pill">Google</span>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+              <label class="field" style="min-width:200px">Permiso inicial<div class="input">Integrante</div></label>
+              <label class="field" style="min-width:160px">Equipo<div class="input">Sin equipo</div></label>
+              <div class="btn primary small">Aprobar</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="who nb" data-n="2">
+              <div class="avatar">BG</div>
+              <div style="display:grid;flex:1">
+                <b>Beto Gómez</b>
+                <span class="muted">beto@correo.com · Sin teléfono</span>
+              </div>
+              <span class="pill">Correo</span>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+              <label class="field" style="min-width:200px">Permiso inicial<div class="input">Integrante</div></label>
+              <label class="field" style="min-width:160px">Equipo<div class="input">Sin equipo</div></label>
+              <div class="btn primary small">Aprobar</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">
+      <h3>Notas</h3>
+      <ol>
+        <li><span>Foto, nombre, correo, teléfono y cómo ingresó. El identificador de cuenta pasa a un detalle secundario.</span></li>
+        <li><span>Sin foto: círculo con iniciales. Sin teléfono: lo dice en vez de dejar un hueco.</span></li>
+      </ol>
+      <p class="muted">Solo quien administra la organización ve esta lista. Un responsable de área no ve fotos ni teléfonos de cuentas pendientes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section>
+  <p class="eyebrow">Pantalla 6 · Ya aprobada</p>
+  <h2>Inicio y acceso a «Mis datos»</h2>
+  <div class="row" style="margin-top:10px">
+    <div class="phone" style="min-height:300px">
+      <div class="bar"></div>
+      <div class="who nb" data-n="1" style="padding:0 4px">
+        <div class="avatar sm photo"></div>
+        <div style="display:grid"><b style="font-size:18px">Hola, Ana</b><span class="muted">Domingo 8 de noviembre</span></div>
+      </div>
+      <div class="card"><h3>Tu cuenta está lista</h3><p class="muted">Música · Colabora</p></div>
+      <div class="card nb" data-n="2"><div class="who"><b>Más</b><span class="muted">›</span></div><p class="muted">Mis datos · Instalar la app · Cerrar sesión</p></div>
+    </div>
+    <div class="cap">
+      <h3>Notas</h3>
+      <ol>
+        <li><span>La foto aparece solo junto al saludo. No se muestra a otros integrantes: ni en el directorio, ni en cronogramas, ni en la agenda pública.</span></li>
+        <li><span>«Mis datos» en el menú «Más» reabre el formulario para corregir nombre, teléfono o foto, o quitar la foto.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section>
+  <p class="eyebrow">Casos límite</p>
+  <h2>Cuando algo no sale como se espera</h2>
+  <div class="mini" style="margin-top:10px">
+    <div class="card">
+      <h3>Teléfono inválido</h3>
+      <label class="field">Teléfono<div class="input err">12</div><span class="errtxt">Usá entre 7 y 15 dígitos, con + o espacios si querés.</span></label>
+      <p class="muted">Lo escrito se conserva; el foco va al campo con error.</p>
+    </div>
+    <div class="card">
+      <h3>Google sin foto o sin apellido</h3>
+      <div class="who"><div class="avatar">AP</div><b style="font-size:14px">Sin foto de Google: iniciales</b></div>
+      <label class="field"><span>Apellido <span class="req">*</span></span><div class="input empty">Apellido</div></label>
+      <p class="muted">El campo que falta sube al principio.</p>
+    </div>
+    <div class="card">
+      <h3>No se pudo copiar la foto</h3>
+      <div class="banner">No pudimos traer tu foto. Podés seguir sin ella y agregarla después en «Mis datos».</div>
+      <p class="muted">Nunca frena el alta: nombre y apellido se guardan igual.</p>
+    </div>
+    <div class="card">
+      <h3>Foto subida inválida</h3>
+      <div class="banner" style="border-color:var(--danger)">La foto debe ser JPG, PNG o WebP de hasta 2 MB.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section>
+  <p class="eyebrow">Datos y privacidad</p>
+  <h2>Qué se guarda, dónde y quién lo ve</h2>
+  <div class="tw" style="margin-top:10px"><table>
+    <thead><tr><th>Dato</th><th>De dónde sale</th><th>Dónde queda</th><th>Quién lo ve</th></tr></thead>
+    <tbody>
+      <tr><td>Nombre y apellido</td><td>Google o formulario</td><td>Perfil de la cuenta</td><td>La persona y administradores de su organización</td></tr>
+      <tr><td>Correo</td><td>Inicio de sesión</td><td>Perfil de la cuenta</td><td>Igual</td></tr>
+      <tr><td>Teléfono</td><td>Formulario (opcional)</td><td>Perfil de la cuenta</td><td>Igual. No pasa al directorio por sí solo</td></tr>
+      <tr><td>Foto</td><td>Google o subida propia</td><td>Almacenamiento privado, una copia por persona; el perfil guarda solo la ruta</td><td>Igual, con enlaces temporales. Nunca público</td></tr>
+    </tbody></table></div>
+  <p class="muted" style="margin-top:10px">Al borrar la foto se elimina el archivo. No se piden permisos extra a Google, no se usa la foto para otra cosa y la agenda pública no la incluye.</p>
+</section>
+
+</div>
+</body>
+</html>
