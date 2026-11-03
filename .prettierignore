@@ -1,0 +1,12 @@
+# Lo que Prettier no debe tocar.
+node_modules/
+.next/
+.next-*/
+coverage/
+playwright-report*/
+test-results*/
+package-lock.json
+public/
+supabase/
+docs/
+*.md
