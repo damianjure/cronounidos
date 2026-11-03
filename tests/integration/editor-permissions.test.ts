@@ -28,7 +28,9 @@ beforeAll(async () => {
     grant usage on schema auth to anon,authenticated; grant execute on function auth.uid() to anon,authenticated;`);
   const files = readdirSync("supabase/migrations").sort();
   for (const file of files.filter(
-    (f) => !f.endsWith("editor_contact_contract.sql"),
+    (f) =>
+      !f.endsWith("editor_contact_contract.sql") &&
+      !f.endsWith("publish_permission_enforced.sql"),
   ))
     await db.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
   await db.exec(`insert into public.organizations(id,name,slug) values('${org}','Prueba','editor-test'),('${other}','Otra','editor-other');
@@ -39,8 +41,11 @@ beforeAll(async () => {
     insert into public.teams(id,org_id,name) values('${team}','${org}','Música');
     insert into public.people(id,org_id,first_name,last_name) values('${person}','${org}','Ana','Demo');
     insert into public.person_contacts(org_id,person_id,email) values('${org}','${person}','ana@example.invalid');`);
-  for (const file of files.filter((f) =>
-    f.endsWith("editor_contact_contract.sql"),
+  // The publish migration rewrites approve_member as defined by the contact one.
+  for (const file of files.filter(
+    (f) =>
+      f.endsWith("editor_contact_contract.sql") ||
+      f.endsWith("publish_permission_enforced.sql"),
   ))
     await db.exec(readFileSync(`supabase/migrations/${file}`, "utf8"));
 });

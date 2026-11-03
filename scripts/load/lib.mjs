@@ -181,7 +181,7 @@ insert into public.permission_grants(org_id,subject_user_id,permission)
   (values ${[
     grants([ROLE.admin], ["administer"]),
     grants(ROLE.operators, ["operate_live", "read_agenda"]),
-    grants(ROLE.planners, ["plan", "read_content", "read_people", "assign", "confirm", "read_agenda"]),
+    grants(ROLE.planners, ["plan", "publish", "read_content", "read_people", "assign", "confirm", "read_agenda"]),
     grants(memberIdx, ["read_agenda"]),
   ].join(",")}) g(u,p)
   where o.slug='${ORG_SLUG}'

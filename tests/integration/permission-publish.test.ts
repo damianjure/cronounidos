@@ -3,7 +3,8 @@ import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
 
 // Slice 2: `publish` is reserved in permission_action but nothing grants or checks it yet.
-// Existing presets must keep giving exactly the permissions they gave before.
+// Presets keep giving exactly the permissions they gave before; since slice 3
+// the ones that could publish (planner, editor, Producción) also give `publish`.
 let db: PGlite;
 const id = (n: number) =>
   `95000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -126,7 +127,7 @@ describe("private.can with publish", () => {
   });
 });
 
-describe("existing presets keep their exact permissions (none includes publish)", () => {
+describe("existing presets keep their exact permissions (publish only where publishing already worked)", () => {
   const preset = (user: number, role: string, team?: string) =>
     actor(
       admin,
@@ -154,6 +155,7 @@ describe("existing presets keep their exact permissions (none includes publish)"
         "operate_live",
         "manage_contacts",
         "read_agenda",
+        "publish",
       ),
     );
     expect(await grants(presetEditor)).toEqual(
@@ -163,6 +165,7 @@ describe("existing presets keep their exact permissions (none includes publish)"
         "read_people",
         "read_content",
         "read_agenda",
+        "publish",
       ),
     );
     expect(await grants(presetLeader)).toEqual(
@@ -201,6 +204,7 @@ describe("existing presets keep their exact permissions (none includes publish)"
         "read_content",
         "operate_live",
         "read_agenda",
+        "publish",
       ),
     );
     expect(await grants(responsible)).toEqual(
@@ -218,9 +222,9 @@ describe("existing presets keep their exact permissions (none includes publish)"
     );
   });
 
-  it("no preset leaves a publish grant behind", async () => {
+  it("admin, leader and member presets leave no publish grant behind", async () => {
     const { rows } = await db.query<{ n: number }>(
-      `select count(*)::int as n from public.permission_grants where permission::text='publish' and subject_user_id not in ('${id(publisher)}','${id(teamPublisher)}')`,
+      `select count(*)::int as n from public.permission_grants where permission::text='publish' and subject_user_id in ('${id(presetAdmin)}','${id(presetLeader)}','${id(presetMember)}','${id(responsible)}','${id(plainMember)}')`,
     );
     expect(rows[0].n).toBe(0);
   });
