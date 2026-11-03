@@ -8,6 +8,15 @@ import { Button } from "@/components/ui/button";
 import { useFormFeedback } from "@/components/form-feedback";
 import { createPerson } from "@/app/(interno)/personas/create-actions";
 import type { PersonCreateResult } from "@/lib/person-create-input";
+import {
+  birthdayPartsFromDate,
+  buildAccessPayload,
+  describeAccess,
+  LEVEL_LABEL,
+  type AccessLevel,
+  type AccessSpecial,
+} from "@/lib/person-create-form";
+const NOTE_MAX = 280;
 export type PersonCreateOptions = {
   teams: { id: string; name: string; active: boolean }[];
   roles: {
@@ -18,6 +27,8 @@ export type PersonCreateOptions = {
   }[];
   canContact: boolean;
   canAdmin: boolean;
+  // Birthday and note are private data: only Admin writes them at creation.
+  canPrivate?: boolean;
 };
 export function PersonCreatePanel(options: PersonCreateOptions) {
   const [dirty, setDirty] = useState(false);
@@ -65,11 +76,12 @@ export function PersonCreatePanel(options: PersonCreateOptions) {
     </>
   );
 }
-function PersonCreateForm({
+export function PersonCreateForm({
   teams,
   roles,
   canContact,
   canAdmin,
+  canPrivate = false,
   onDirty,
   onBusy,
   onCancel,
@@ -88,10 +100,13 @@ function PersonCreateForm({
     email: "",
     phone: "",
     active: true,
-    accessRole: "none",
+    accessSpecial: "" as AccessSpecial,
     accessEmail: "",
-    accessTeam: "",
+    birthday: "",
+    noYear: false,
+    note: "",
   });
+  const [levels, setLevels] = useState<Record<string, AccessLevel | "">>({});
   const [selected, setSelected] = useState<
     { teamId: string; roleIds: string[] }[]
   >([]);
@@ -112,6 +127,15 @@ function PersonCreateForm({
     { message: "" },
   );
   const { ref, attrs, error } = useFormFeedback(state);
+  const access = buildAccessPayload({
+    canAdmin,
+    special: values.accessSpecial,
+    levels,
+    selectedTeamIds: selected.map((s) => s.teamId),
+  });
+  const accessEnabled = Boolean(access.special || access.levels.length);
+  const teamNames = Object.fromEntries(teams.map((t) => [t.id, t.name]));
+  const birthdayParts = birthdayPartsFromDate(values.birthday, values.noYear);
   const update = (name: keyof typeof values, value: string | boolean) => {
     setValues((v) => ({ ...v, [name]: value }));
     setConfirm(false);
@@ -293,80 +317,123 @@ function PersonCreateForm({
               })}
             {error("teams")}
           </fieldset>
+          {canPrivate && (
+            <fieldset disabled={pending} className="person-create-section">
+              <legend>Cumpleaños y nota</legend>
+              <div className="field">
+                <label htmlFor={`${id}-birthday`}>Cumpleaños</label>
+                <input
+                  id={`${id}-birthday`}
+                  type="date"
+                  value={values.birthday}
+                  {...attrs("birthday")}
+                  onChange={(e) => update("birthday", e.target.value)}
+                />
+                {error("birthday")}
+              </div>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={values.noYear}
+                  onChange={(e) => update("noYear", e.target.checked)}
+                />{" "}
+                No guardar el año
+              </label>
+              <input type="hidden" name="birthdayDay" value={birthdayParts.day} />
+              <input type="hidden" name="birthdayMonth" value={birthdayParts.month} />
+              <input type="hidden" name="birthdayYear" value={birthdayParts.year} />
+              <div className="field">
+                <label htmlFor={`${id}-note`}>Nota interna</label>
+                <textarea
+                  id={`${id}-note`}
+                  name="note"
+                  rows={3}
+                  maxLength={NOTE_MAX}
+                  value={values.note}
+                  {...attrs("note")}
+                  aria-describedby={[
+                    attrs("note")["aria-describedby"],
+                    `${id}-note-count`,
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                  onChange={(e) => update("note", e.target.value)}
+                />
+                <p id={`${id}-note-count`} className="muted">
+                  {values.note.length}/{NOTE_MAX} caracteres. Solo la ven
+                  Administración, Programa y el Responsable del equipo.
+                </p>
+                {error("note")}
+              </div>
+            </fieldset>
+          )}
           {canAdmin && (
             <fieldset disabled={pending} className="person-create-section">
               <legend>Acceso a Crono US</legend>
-              <label className="field" htmlFor={`${id}-role`}>
-                Perfil solicitado
-              </label>
-              <select
-                id={`${id}-role`}
-                value={values.accessRole}
-                onChange={(e) => {
-                  update("accessRole", e.target.value);
-                  setConfirm(false);
-                }}
-              >
-                <option value="none">Sin acceso</option>
-                <option value="member">Integrante</option>
-                <option value="leader">Responsable de equipo</option>
-                <option value="consulta">Consulta</option>
-                <option value="admin">Administrador</option>
-              </select>
+              <div className="field">
+                <label htmlFor={`${id}-special`}>Rol especial (opcional)</label>
+                <select
+                  id={`${id}-special`}
+                  value={values.accessSpecial}
+                  onChange={(e) => update("accessSpecial", e.target.value)}
+                >
+                  <option value="">Ninguno</option>
+                  <option value="consulta">Consulta</option>
+                  <option value="admin">Administrador</option>
+                </select>
+              </div>
+              {selected.length > 0 && (
+                <fieldset className="person-create-levels">
+                  <legend>Nivel de acceso por equipo</legend>
+                  {teams
+                    .filter((t) => selected.some((s) => s.teamId === t.id))
+                    .map((team) => (
+                      <div className="field" key={team.id}>
+                        <label htmlFor={`${id}-level-${team.id}`}>
+                          {team.name}
+                        </label>
+                        <select
+                          id={`${id}-level-${team.id}`}
+                          value={levels[team.id] ?? ""}
+                          onChange={(e) => {
+                            setLevels((l) => ({
+                              ...l,
+                              [team.id]: e.target.value as AccessLevel | "",
+                            }));
+                            onDirty(true);
+                            setConfirm(false);
+                          }}
+                        >
+                          <option value="">Sin acceso</option>
+                          {(Object.keys(LEVEL_LABEL) as AccessLevel[]).map(
+                            (level) => (
+                              <option key={level} value={level}>
+                                {LEVEL_LABEL[level]}
+                              </option>
+                            ),
+                          )}
+                        </select>
+                      </div>
+                    ))}
+                </fieldset>
+              )}
               <input
                 type="hidden"
                 name="accessEnabled"
-                value={values.accessRole === "none" ? "" : "on"}
+                value={accessEnabled ? "on" : ""}
               />
-              <input
-                type="hidden"
-                name="accessSpecial"
-                value={
-                  values.accessRole === "admin" ||
-                  values.accessRole === "consulta"
-                    ? values.accessRole
-                    : ""
-                }
-              />
+              <input type="hidden" name="accessSpecial" value={access.special} />
               <input
                 type="hidden"
                 name="accessLevels"
-                value={JSON.stringify(
-                  values.accessRole === "leader" && values.accessTeam
-                    ? [{ teamId: values.accessTeam, level: "responsible" }]
-                    : [],
-                )}
+                value={JSON.stringify(access.levels)}
               />
               <p className="muted">
                 Guardar persona no envía invitaciones ni aprueba cuentas. El
                 acceso queda solicitado hasta la aprobación administrativa.
               </p>
-              {values.accessRole !== "none" && (
-                <>
-                  {text("accessEmail", "Correo para invitar", "email")}
-                  {values.accessRole === "leader" && (
-                    <label className="field">
-                      <RequiredLabel>Equipo del responsable</RequiredLabel>
-                      <select
-                        required
-                        value={values.accessTeam}
-                        onChange={(e) => update("accessTeam", e.target.value)}
-                      >
-                        <option value="">Elegí un equipo seleccionado</option>
-                        {teams
-                          .filter((t) =>
-                            selected.some((s) => s.teamId === t.id),
-                          )
-                          .map((t) => (
-                            <option key={t.id} value={t.id}>
-                              {t.name}
-                            </option>
-                          ))}
-                      </select>
-                    </label>
-                  )}
-                </>
-              )}
+              {accessEnabled &&
+                text("accessEmail", "Correo para invitar", "email")}
             </fieldset>
           )}
           {state.message && (
@@ -379,7 +446,7 @@ function PersonCreateForm({
               <h3>Revisar antes de invitar</h3>
               <p>
                 Persona: {values.firstName} {values.lastName}. Destinatario:{" "}
-                {values.accessEmail}. Perfil solicitado: {values.accessRole}. La
+                {values.accessEmail}. Acceso pedido: {describeAccess(access, teamNames)}. La
                 cuenta seguirá pendiente; no se vinculan cuentas existentes
                 automáticamente.
               </p>
@@ -427,7 +494,7 @@ function PersonCreateForm({
                   variant="outline"
                   disabled={
                     pending ||
-                    values.accessRole === "none" ||
+                    !accessEnabled ||
                     !values.accessEmail
                   }
                   ref={reviewTrigger}

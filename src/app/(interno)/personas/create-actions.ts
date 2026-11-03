@@ -7,6 +7,7 @@ import {
   type PersonCreateResult,
 } from "@/lib/person-create-input";
 import { fieldErrors } from "@/lib/ux-forms";
+import { parseBirthdayParts } from "@/lib/person-create-form";
 import { sendDirectoryInvitation } from "@/lib/directory-invitation";
 export async function createPerson(
   _previous: PersonCreateResult,
@@ -24,6 +25,16 @@ export async function createPerson(
   } catch {
     return { message: "Revisá los niveles de acceso seleccionados." };
   }
+  const birthday = parseBirthdayParts({
+    day: String(form.get("birthdayDay") ?? ""),
+    month: String(form.get("birthdayMonth") ?? ""),
+    year: String(form.get("birthdayYear") ?? ""),
+  });
+  if (!birthday.ok)
+    return {
+      message: "Revisá los campos indicados.",
+      fieldErrors: { birthday: birthday.message },
+    };
   const parsed = personCreateInput.safeParse({
     requestId: form.get("requestId"),
     firstName: form.get("firstName"),
@@ -31,13 +42,7 @@ export async function createPerson(
     active: form.get("active") === "on",
     email: form.get("email") || "",
     phone: form.get("phone") || "",
-    birthday: form.get("birthdayDay")
-      ? {
-          day: form.get("birthdayDay"),
-          month: form.get("birthdayMonth"),
-          year: form.get("birthdayYear") || null,
-        }
-      : null,
+    birthday: birthday.value,
     note: form.get("note") || null,
     teams,
     access:

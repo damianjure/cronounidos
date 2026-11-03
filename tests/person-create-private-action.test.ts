@@ -79,3 +79,11 @@ it("rejects editor, planner and production requests before any RPC", async () =>
   }
   expect(rpc).not.toHaveBeenCalled();
 });
+
+it("rejects a birthday with month and year but no day, without calling the RPC", async () => {
+  rpc.mockClear();
+  const r = await createPerson({ message: "" }, form({ birthdayMonth: "3", birthdayYear: "1990" }));
+  expect(r.ok).toBeUndefined();
+  expect(r.fieldErrors?.birthday).toMatch(/día y el mes/);
+  expect(rpc).not.toHaveBeenCalled();
+});
