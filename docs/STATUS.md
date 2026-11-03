@@ -53,7 +53,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 - Revisar el contraste de los estados «Ahora»/«Sigue», `.live-note`, `.live-file` y aviso previo ([Contraste de color](STATUS-HISTORIAL.md#contraste-de-color--30102026--pr-44)). La paleta «Papel y tinta» ya está en `tokens.css`; la azul del PDF dejó de ser el plan.
 - `meeting-editor.tsx` (1906 líneas) y `live-console.tsx` (1093) siguen sin extraerse: los PR 3.1a/3.1b y 4.x que lo preveían se fusionaron sin hacerlo. Hoy no hay una rama abierta que lo cubra.
-- Del [informe](INFORME-PROYECTO-2026-11-03.md#9-hallazgos): H5 `src/lib/domain.ts` sin uso en la app; H6 falta `ACCESS_REQUEST_ORG_SLUG` en `.env.example` (lo edita el propietario); H9 `ULTIMO-ULTIMO-ULTIMO.md` tiene nombre provisorio y lista como pendientes fases ya hechas; H10 `main` sin protección de rama; H12 Node sin fijar.
+- Del [informe](INFORME-PROYECTO-2026-11-03.md#9-hallazgos): H5 `src/lib/domain.ts` sin uso en la app; H6 falta `ACCESS_REQUEST_ORG_SLUG` en `.env.example` (lo edita el propietario); H9 `ULTIMO-ULTIMO-ULTIMO.md` tiene nombre provisorio y lista como pendientes fases ya hechas; H10 `main` sin protección de rama; H12 Node sin fijar; H15 material instalado o guardado sin uso aparente (Schedule-X y compañía, 5 componentes de UI, ramas de Dependabot, material de diseño pesado).
 
 ## Reglas de mantenimiento
 
