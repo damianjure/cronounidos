@@ -10,7 +10,7 @@
 | Production | En `unidos.digital/crono` desde el 22/10/2026 (`dpl_BfZP6uPsaKUaNkmS9BiG5pnfMZ6N`). |
 | Pruebas en celular y escritorio con sesión | A cargo del propietario. |
 
-Especificación y bitácora: [`odd/tasks/live-mode-v2.md`](../odd/tasks/live-mode-v2.md). Wireframes aprobados: canvas «Modo en vivo — antes y después» (fila «Propuesta final»).
+Especificación y bitácora: `odd/tasks/live-mode-v2.md` (retirado del árbol; ver [DECISIONS](DECISIONS.md#limpieza-del-árbol--03112026)). Wireframes aprobados: canvas «Modo en vivo — antes y después» (fila «Propuesta final»).
 
 ## Qué cambia
 

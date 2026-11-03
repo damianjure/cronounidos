@@ -1,6 +1,0 @@
-{
-  "approved": false,
-  "prompt": "Edit this Crono Unidos mobile Production home mockup. Preserve the entire layout, spacing, typography, warm gray/coral palette and all existing content EXCEPT these exact factual corrections:\n1 Change heading 'Cobertura de personas' to 'Cobertura de puestos'. Change its subtext '14 de 17 confirmados' to '14 de 17 puestos confirmados'. Coverage measures required positions, not a count of unique people.\n2 In the Stream area row replace subtext 'Equipo completo.' with 'Tareas completas.' so readiness is not confused with staffing coverage.\n3 In Pendientes heading action replace 'Todos · 5' with 'Ver todos' (no invented total).\n4 Make the quiet 'Ver detalle' and 'Ver todos' action text the same muted CORAL #C75245 as the rest of the action system, not blue/petroleum.\nEverything else remains the same. Do not add panels, actions, counters or decorations. One complete portrait mobile screen.",
-  "sourceImage": "/Users/damian/.codex/generated_images/01a17e8f-2f36-7391-930d-15d079b24fdc/exec-0c631d27-dee1-43f7-bb25-a620c38001ce.png",
-  "purpose": "Inicio Producción: cobertura por puestos y preparación separada"
-}

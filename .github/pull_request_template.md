@@ -3,6 +3,7 @@
 ## Cómo se verificó
 - [ ] `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`
 - [ ] E2E que correspondan (`npm run test:e2e`, `npm run test:e2e:auth:local`)
+- [ ] Resultado de la verificación local pegado acá (GitHub Actions está apagado: no hay CI que lo haga)
 - [ ] Sin claves, `.env*` ni datos reales de personas
 
 ## Base de datos y despliegue

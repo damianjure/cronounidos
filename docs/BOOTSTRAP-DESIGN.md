@@ -1,5 +1,7 @@
 # Bootstrap de diseño — 18/10/2026
 
+> **Retirado el 03/11/2026** ([DECISIONS](DECISIONS.md#limpieza-del-árbol--03112026)): los paquetes Schedule-X, `temporal-polyfill`, `date-fns` y `vaul`, los componentes `drawer`, `dialog`, `sheet`, `tabs` y `select`, y los directorios `.agents/` y `design-system/`. Siguen en el commit `72af62e`. Este documento describe lo que se instaló en su momento.
+
 ## Alcance autorizado
 
 Se leyó `/Users/damian/Downloads/AGENTS.md` completo y se resumieron sus conflictos antes de ejecutar. El propietario autorizó además **instalar las dependencias nuevas sin migrar la aplicación**. No se reemplaza el `AGENTS.md` vigente ni se adoptan automáticamente las secciones 1–9 del adjunto.

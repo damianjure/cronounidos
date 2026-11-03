@@ -382,3 +382,38 @@ Decisiones de construcción dentro de lo ya aprobado el 27/10 (no hay reglas de 
 ## Marcas laterales de estado — 30/10/2026
 
 - Se conservan las marcas laterales de color en cobertura (`[data-coverage]`) y avisos sin leer (`.notice-item.unread`). Señalan estado y siempre van acompañadas de texto; no son decorativas. Decisión del propietario tras la segunda crítica Impeccable.
+
+## GitHub Actions apagado — 03/11/2026
+
+- El propietario apagó GitHub Actions en el repositorio. Motivo: desde el 02/11 (última corrida verde, la #458) los trabajos no reciben runner (`runner_id: 0`) y terminan en 3–10 s sin pasos ni logs, también en `main`. La causa es de la cuenta o del cupo de Actions, no del workflow, y no se resolvió ni se confirmó.
+- Consecuencia: no hay verificación automática en los PR. Antes de fusionar es obligatoria la verificación local (`npm run check` y los E2E que correspondan) y su resultado se anota en el PR. El hook `pre-push` sigue siendo una ayuda, no una garantía.
+- `.github/workflows/ci.yml` se conserva (una corrida por PR; cancela las superadas): si se reactiva Actions, vuelve a ejecutarse sin más pasos.
+- Vercel no depende de Actions: los previews del PR se desplegaron mientras los trabajos fallaban.
+- Para reactivar: Settings → Actions → General → Actions permissions, y resolver antes el cupo o la facturación; confirmarlo con una corrida cuyos trabajos reciban runner.
+
+## Limpieza del árbol — 03/11/2026
+
+El propietario autorizó el 03/11 una limpieza en dos grupos; los hallazgos están en [INFORME-PROYECTO-2026-11-03.md](INFORME-PROYECTO-2026-11-03.md) (H5, H9, H12 y H15). Todo lo retirado sigue en el historial de git: el último commit que lo contiene es `72af62e` (por ejemplo `git show 72af62e:docs/design/crono-azul-pdf/README.md`).
+
+**Grupo A**
+- Se quitó `src/lib/domain.ts` (`coverage`, `timeline`, `resetConfirmations`): nadie lo importaba y se conservaba «como candidato a consolidación» ([CIERRE-LIMPIEZA-REGRESION-2026-10-29.md](CIERRE-LIMPIEZA-REGRESION-2026-10-29.md)). La regla vigente es `matrixSummary` (`src/lib/staffing/coverage.ts`); sus límites exactos (60 % y 90 %) pasaron a `tests/staffing.test.ts`. El resto de `tests/domain.test.ts` (validación de acceso y variables de entorno) quedó como `tests/auth-validation-env.test.ts`.
+- `.nvmrc` (24) y `engines.node >=24` en `package.json`.
+- Prettier: `.prettierrc.json` y `.prettierignore` explícitos, **sin scripts ni reformateo**: 163 de 511 archivos TS/MJS no cumplen los valores por defecto, y reformatearlos va en un PR aparte para no tapar los cambios reales.
+- `ULTIMO-ULTIMO-ULTIMO.md` pasó a [REDISENO-PENDIENTES.md](REDISENO-PENDIENTES.md), depurado: las fases 1 a 5 figuran como hechas.
+
+**Grupo B**
+- Paquetes: `@schedule-x/calendar`, `@schedule-x/events-service`, `@schedule-x/react`, `@schedule-x/theme-default`, `temporal-polyfill`, `date-fns` y `vaul`, instalados el 26–27/10 con «instalar, no integrar» y nunca integrados.
+- Componentes de UI sin ninguna referencia: `drawer`, `dialog`, `sheet`, `tabs` y `select` (`src/components/ui/`).
+- Directorios: `docs/design/` (109 archivos, 34 MB: referencias visuales y PDFs fuente), `.impeccable/` (75 archivos, 25 MB: críticas y maquetas), `.agents/` (203 archivos, 6 MB: las *skills* de agentes fijadas por commit), `odd/` (17 archivos: especificaciones de tareas), `qa/` (2 capturas) y `design-system/` (la guía antigua `MASTER.md` y una salida generada).
+- Referencias: `.vercelignore`, el ignore de ESLint y `@source not` de `globals.css` apuntaban a `.agents/`; `DESIGN.md`, el índice de `docs/` y 5 documentos históricos tenían 28 enlaces a lo retirado, que pasaron a texto con aviso.
+
+**Ramas de Dependabot:** `eslint` 10.13.0 y `typescript` 7.0.2 se borraron del remoto el 03/11 (las borró el propietario desde GitHub → Branches; el entorno de la sesión bloqueó el borrado).
+
+**No se hizo**
+- No se tocó `docs/diagramas/` (7 MB), `docs/qa/` (3 MB) ni los 36 documentos fechados: quedaron fuera de lo autorizado.
+
+**Consecuencias**
+- `.agents/` contenía las *skills* de agentes del proyecto; las sesiones que las usaban dejan de encontrarlas. Para restaurarlas: `git checkout 72af62e -- .agents`.
+- El «objetivo» azul-PDF de `DESIGN.md` y sus referencias aprobadas ya no tienen archivos en el árbol; la paleta vigente es «Papel y tinta» (`src/app/tokens.css`).
+- El repositorio no pesa menos: los archivos siguen en el historial.
+- Dependabot puede volver a proponer ESLint 10 y TypeScript 7 en su próxima corrida semanal.

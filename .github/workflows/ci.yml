@@ -1,9 +1,17 @@
 name: Verificación
 on:
+  # Los PR corren en `pull_request`; `push` queda para `main`. Antes, cada
+  # empuje a una rama con PR ejecutaba el flujo dos veces (push y pull_request).
   push:
+    branches: [main]
   pull_request:
 permissions:
   contents: read
+concurrency:
+  # Un PR cancela su corrida anterior; cada commit de `main` conserva la suya
+  # (el grupo usa el SHA, que es único).
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
 jobs:
   foundation:
     runs-on: ubuntu-latest
