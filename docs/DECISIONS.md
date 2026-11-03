@@ -9,6 +9,7 @@
 - Cumpleaños: se guarda la fecha completa; si el propietario prefiere no pedir el año, es un cambio local.
 - Escritura únicamente por `complete_my_profile`; el formulario nunca elige de quién es el perfil ni a qué carpeta escribe.
 - La visita guiada queda como [propuesta](producto/PRIMERA-VISITA-GUIADA-2026-11-03.md), sin implementar.
+- **Aplicada a producción el 03/11/2026** por autorización expresa del propietario; ver [STATUS](STATUS.md).
 
 ## PR 1.2 · Excepción puntual de integración (#55–#58)
 
