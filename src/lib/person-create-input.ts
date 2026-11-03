@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { contactInput } from "./contact-input";
 import { personInput } from "./directory-input";
+import { birthdayInput, noteInput } from "./person-private";
 const unique = (values: string[]) => new Set(values).size === values.length;
 export const requestedRole = z.enum([
   "member",
@@ -17,6 +18,8 @@ export const personCreateInput = z
     active: z.boolean(),
     email: contactInput.shape.email,
     phone: contactInput.shape.phone,
+    birthday: birthdayInput.nullable().default(null),
+    note: noteInput.nullable().default(null),
     teams: z
       .array(
         z.object({

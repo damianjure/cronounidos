@@ -26,6 +26,14 @@ export async function createPerson(
     active: form.get("active") === "on",
     email: form.get("email") || "",
     phone: form.get("phone") || "",
+    birthday: form.get("birthdayDay")
+      ? {
+          day: form.get("birthdayDay"),
+          month: form.get("birthdayMonth"),
+          year: form.get("birthdayYear") || null,
+        }
+      : null,
+    note: form.get("note") || null,
     teams,
     access:
       role && role !== "none"
@@ -42,7 +50,7 @@ export async function createPerson(
       fieldErrors: fieldErrors(
         parsed.error.issues,
         Object.fromEntries(
-          ["firstName", "lastName", "email", "phone", "teams", "access"].map(
+          ["firstName", "lastName", "email", "phone", "birthday", "note", "teams", "access"].map(
             (name) => [
               name,
               {

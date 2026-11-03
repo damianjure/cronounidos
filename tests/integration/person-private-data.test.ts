@@ -202,6 +202,7 @@ describe("birthday, note and contacts of a person (S10)", () => {
       await expect(create(admin, { birthday: { day: 31, month: 2 } })).rejects.toThrow(/Invalid birthday/);
       await expect(create(admin, { note: "x".repeat(281) })).rejects.toThrow(/Invalid note/);
       await expect(create(admin, {})).resolves.toBeTruthy();
+      await expect(create(admin, { birthday: null, note: null })).resolves.toBeTruthy();
     });
     it("an assign holder who cannot see the person cannot set private data, but can still create", async () => {
       await expect(create(looseAssign, { note: "privada" })).rejects.toThrow(/Forbidden private data/);
