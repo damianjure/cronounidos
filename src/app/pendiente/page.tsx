@@ -5,6 +5,11 @@ import { requestAccess } from "@/app/auth/actions";
 import { accessRequestOrgSlug } from "@/lib/access-request";
 import { LogoutForm } from "@/components/logout-form";
 import { SubmitButton } from "@/components/submit-button";
+import { Avatar } from "@/components/avatar";
+import { initials } from "@/lib/avatar";
+import { avatarUrls } from "@/lib/profile-photo";
+import { profileCompletion } from "@/lib/profile";
+import { serverClient } from "@/lib/supabase/server";
 export default async function Pending({
   searchParams,
 }: {
@@ -13,6 +18,30 @@ export default async function Pending({
   const a = await accessContext();
   if (a.state === "approved") redirect("/inicio");
   if (a.state === "anonymous") redirect("/ingresar");
+  // First entry: the data the sign-in did not bring, before asking for access.
+  let own: {
+    first_name?: string | null;
+    last_name?: string | null;
+    display_name?: string | null;
+    phone?: string | null;
+    avatar_path?: string | null;
+    profile_completed_at?: string | null;
+  } | null = null;
+  let photo: string | undefined;
+  if (a.state === "pending") {
+    const client = await serverClient();
+    ({ data: own } = await client
+      .from("profiles")
+      .select(
+        "first_name,last_name,display_name,phone,avatar_path,profile_completed_at",
+      )
+      .eq("user_id", a.user.id)
+      .maybeSingle());
+    if (profileCompletion(own) === false) redirect("/completar-perfil");
+    photo = (await avatarUrls(client, [own?.avatar_path])).get(
+      own?.avatar_path ?? "",
+    );
+  }
   const params = await searchParams;
   const configured = accessRequestOrgSlug() !== null;
   return (
@@ -31,6 +60,41 @@ export default async function Pending({
             No se pudo solicitar acceso. Intentá nuevamente.
           </p>
         )
+      )}
+      {params.perfil && (
+        <p role="status" className="form-message">
+          Datos guardados. Ahora pedí acceso para que un líder apruebe tu
+          cuenta.
+        </p>
+      )}
+      {params.foto && (
+        <p role="status" className="form-message">
+          No pudimos traer tu foto. Podés seguir sin ella y agregarla después en
+          «Mis datos».
+        </p>
+      )}
+      {own?.profile_completed_at && a.state === "pending" && (
+        <div className="profile-summary">
+          <Avatar
+            url={photo}
+            initials={initials(
+              own.first_name ?? "",
+              own.last_name ?? "",
+              own.display_name ?? "",
+            )}
+          />
+          <div>
+            <strong>{own.display_name}</strong>
+            <span className="muted">
+              {[a.user.email, own.phone].filter(Boolean).join(" · ")}
+            </span>
+          </div>
+        </div>
+      )}
+      {own?.profile_completed_at && a.state === "pending" && (
+        <Link href="/completar-perfil" className="button button-outline">
+          Editar mis datos
+        </Link>
       )}
       {params.solicitado && (
         <p role="status" className="form-message">

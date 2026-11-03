@@ -6,6 +6,7 @@ const m = vi.hoisted(() => ({
   upcoming: vi.fn(),
   mine: vi.fn(),
 }));
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/app/auth/actions", () => ({ signOut: vi.fn() }));
 vi.mock("@/components/submit-button", async () => {

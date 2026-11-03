@@ -6,7 +6,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { LogoutForm } from "@/components/logout-form";
 import { loadNavContext } from "@/lib/nav-context";
 import { navigationFor, type NavKey } from "@/lib/nav";
-import { Bell, CalendarDays, LogIn } from "lucide-react";
+import { Bell, CalendarDays, LogIn, UserRound } from "lucide-react";
 import { navIcons as icons } from "@/components/nav-icons";
 // Every NavKey sits in exactly one group; «Tu cuenta» stays last.
 const moreGroups: { title: string; keys: NavKey[] }[] = [
@@ -98,6 +98,13 @@ export default async function More() {
             <LinkProgress />
           </Link>
         ))}
+        {access.state === "approved" && (
+          <Link href="/completar-perfil">
+            <UserRound />
+            Mis datos
+            <LinkProgress />
+          </Link>
+        )}
         <Link href="/avisos">
           <Bell />
           Avisos
