@@ -45,6 +45,7 @@ export const permissionActions = [
   "operate_live",
   "manage_contacts",
   "edit_schedule",
+  "publish",
 ] as const;
 export const approveMemberInput = z.object({
   orgId: z.uuid(),

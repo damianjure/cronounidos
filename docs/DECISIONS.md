@@ -391,3 +391,9 @@ Decisiones de construcción dentro de lo ya aprobado el 27/10 (no hay reglas de 
 - **Aclaración sobre contactos.** Hoy el Responsable de un equipo ya lee los contactos de sus integrantes (`contact_read`). Eso es lo que decidió el propietario para cumpleaños, nota y datos (los ven Admin, Responsable de Programa y el Responsable del equipo de la persona); este slice no lo amplía.
 - No se agregó `program` al check de `area_key`: es el slice 4.
 - Al intentar editar o borrar un equipo base la interfaz muestra el motivo del rechazo (decisión del propietario, 03/11/2026), en vez del mensaje genérico de «No se pudo guardar».
+
+## Roles por equipo · slice 2, permiso `publish` — 03/11/2026
+
+- **`publish` queda reservado en la base, sin uso.** Se agrega a `permission_action` en una migración propia (`20261103090100`), como en el precedente de `edit_schedule`: un valor nuevo de enum no puede usarse en la misma transacción. Ningún preset lo otorga ni nada lo chequea, así que el comportamiento no cambia.
+- **La separación de «editar» y «publicar» va en el slice 3.** Ahí se decide quién recibe `publish` y qué funciones lo exigen; este slice solo asegura que el valor exista y que el servidor lo acepte como permiso válido.
+- **No se ofrece en el formulario de permisos sueltos.** Daría una opción que no hace nada hasta el slice 3.

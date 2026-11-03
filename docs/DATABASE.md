@@ -42,6 +42,10 @@ Sin `auth.uid()` (migraciones, `service_role`) no se bloquea nada. Los equipos c
 
 `team_memberships` suma `added_by` (FK a `auth.users`, `on delete set null`) y `added_at`. El trigger `stamp_team_membership` fuerza `added_by := auth.uid()` en cada alta por API (ignora lo que mande el cliente) y pone `added_at := now()`; en contexto de sistema `added_by` queda como venga (null por defecto). Las filas anteriores quedan en null. La RLS de altas no cambió: el Responsable suma gente solo a su propio equipo. Pruebas: `tests/integration/team-protection.test.ts`.
 
+### Permiso `publish` reservado (roles-programa, slice 2)
+
+Migración `20261103090100_publish_permission_value` (**no aplicada al Supabase remoto**): `alter type public.permission_action add value if not exists 'publish'`, en su propia migración porque PostgreSQL no deja usar un valor de enum en la transacción que lo agrega. El valor está **reservado y sin uso**: ningún preset (`approve_member`, `save_member_access`) lo otorga, ninguna política ni función lo chequea y el formulario de permisos sueltos no lo ofrece. `private.can(org,'publish')` ya funciona como con el resto (grant global, `administer` lo satisface, un grant con `team_id` no cuenta sin equipo). La separación entre editar y publicar llega en el slice 3. El servidor lo acepta en `permissionActions` (`src/lib/auth-validation.ts`).
+
 ### Preparación de áreas (slice Multimedia, apilado sobre U1)
 
 Migraciones **no aplicadas al Supabase remoto**: `20261030100000_area_task_notice_kinds`, `20261030100100_area_preparation`, `20261030100200_block_indications`, `20261030100300_area_team_members`, `20261030100400_area_blocks`. Todas aditivas; las tablas nuevas no admiten escritura directa para `anon`/`authenticated`.
