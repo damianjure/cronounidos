@@ -258,7 +258,11 @@ async function Preparation({
             <input type="hidden" name="meeting" value={meeting} />
             <input type="hidden" name="team" value={team} />
             {/* One tap saves: a select plus a separate save button was easy to leave unsaved. */}
-            <div className="area-state-choice" role="group" aria-label="Cambiar estado">
+            <div
+              className="area-state-choice"
+              role="group"
+              aria-label="Cambiar estado"
+            >
               {areaStates.map((s) => (
                 <SubmitButton
                   key={s}

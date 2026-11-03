@@ -9,7 +9,10 @@ import { readFileSync, readdirSync } from "node:fs";
 const anonAllowed = new Set(["public_agenda", "public_now"]);
 const guardExempt = new Map([
   ["public_agenda", "proyección pública mínima aprobada (DECISIONS 6)"],
-  ["public_now", "«Ahora» público: solo el título del bloque público actual (U12)"],
+  [
+    "public_now",
+    "«Ahora» público: solo el título del bloque público actual (U12)",
+  ],
 ]);
 const guard = /private\.\w+\s*\(|auth\.uid\s*\(\s*\)/i;
 

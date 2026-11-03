@@ -34,7 +34,11 @@ it("logs a valid event as one PII-free line", async () => {
 });
 it("stores pilot metrics with the device class derived on the server", async () => {
   const rpc = vi.fn().mockResolvedValue({ error: null });
-  access.mockResolvedValue({ state: "approved", orgId: "org-1", client: { rpc } });
+  access.mockResolvedValue({
+    state: "approved",
+    orgId: "org-1",
+    client: { rpc },
+  });
   vi.spyOn(console, "warn").mockImplementation(() => {});
   const meetingId = "11111111-1111-4111-8111-111111111111";
   const res = await POST(
@@ -63,7 +67,11 @@ it("stores pilot metrics with the device class derived on the server", async () 
   expect(JSON.stringify(rpc.mock.calls)).not.toContain("someone");
 });
 it("rejects malformed metric fields", async () => {
-  access.mockResolvedValue({ state: "approved", orgId: "org-1", client: { rpc: vi.fn() } });
+  access.mockResolvedValue({
+    state: "approved",
+    orgId: "org-1",
+    client: { rpc: vi.fn() },
+  });
   expect(
     (await POST(post({ event: "live_update", meetingId: "nope" }))).status,
   ).toBe(400);
@@ -86,7 +94,10 @@ it("rejects unknown events, bad JSON and oversized bodies", async () => {
   access.mockResolvedValue({ state: "approved" });
   expect((await POST(post({ event: "other" }))).status).toBe(400);
   expect((await POST(post(null, "{not json"))).status).toBe(400);
-  expect((await POST(post({ event: "client_error", name: "x".repeat(5000) }))).status).toBe(400);
+  expect(
+    (await POST(post({ event: "client_error", name: "x".repeat(5000) })))
+      .status,
+  ).toBe(400);
 });
 it("client beacon throttles repeated events and never throws", () => {
   const send = vi.fn(() => true);

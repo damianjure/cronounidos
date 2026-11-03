@@ -151,14 +151,18 @@ describe("team document", () => {
   it("shows only roles when people are hidden, and nothing about people when both are off", () => {
     const options = defaultTeamOptions(program.title);
     options.blocks.people = false;
-    expect(teamDocument(program, options, { generatedAt }).rows[1].details).toEqual([
-      "Voz, Teclado",
-      "Invitado: Predicador",
-    ]);
+    expect(
+      teamDocument(program, options, { generatedAt }).rows[1].details,
+    ).toEqual(["Voz, Teclado", "Invitado: Predicador"]);
     options.blocks.role = false;
     options.blocks.subactivities = true;
     const all = text(teamDocument(program, options, { generatedAt }));
-    for (const name of ["Ana Ficticia", "Beto Prueba", "Dante Invitado", "Eva Muestra"])
+    for (const name of [
+      "Ana Ficticia",
+      "Beto Prueba",
+      "Dante Invitado",
+      "Eva Muestra",
+    ])
       expect(all).not.toContain(name);
   });
   it("with every optional field off is still the ordered list of block names", () => {
@@ -175,9 +179,9 @@ describe("team document", () => {
       "Alabanza",
       "Libre",
     ]);
-    expect(doc.rows.every((r) => !r.time && !r.duration && !r.details.length)).toBe(
-      true,
-    );
+    expect(
+      doc.rows.every((r) => !r.time && !r.duration && !r.details.length),
+    ).toBe(true);
   });
   it("keeps notes out because the published input has no field for them", () => {
     const withNotes = {
@@ -190,7 +194,9 @@ describe("team document", () => {
       })),
     };
     const all = text(
-      teamDocument(withNotes, defaultTeamOptions(program.title), { generatedAt }),
+      teamDocument(withNotes, defaultTeamOptions(program.title), {
+        generatedAt,
+      }),
     );
     expect(all).not.toContain("Nota privada");
     expect(all).not.toContain("Indicación de Sonido");

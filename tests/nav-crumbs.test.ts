@@ -24,5 +24,7 @@ it("the sheet subtitle joins type, start and minutes without repeating the name"
   expect(editorDetailSubtitle("Ofrenda", "Ofrenda", "19:00", 300)).toBe(
     "19:00 · 5 min",
   );
-  expect(editorDetailSubtitle("Libre", undefined, undefined, 300)).toBe("5 min");
+  expect(editorDetailSubtitle("Libre", undefined, undefined, 300)).toBe(
+    "5 min",
+  );
 });

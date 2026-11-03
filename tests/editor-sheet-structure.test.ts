@@ -4,14 +4,13 @@ import { createElement as h } from "react";
 import { cssValue } from "./helpers/css-rules";
 
 vi.mock("@/components/ui/detail-sheet", () => ({
-  DetailSheet: ({
-    children,
-    footer,
-  }: {
-    children: unknown;
-    footer: unknown;
-  }) =>
-    h("div", { "data-sheet": true }, children as never, h("footer", null, footer as never)),
+  DetailSheet: ({ children, footer }: { children: unknown; footer: unknown }) =>
+    h(
+      "div",
+      { "data-sheet": true },
+      children as never,
+      h("footer", null, footer as never),
+    ),
 }));
 import { EditorDetail } from "@/components/editor/editor-detail";
 
@@ -38,10 +37,14 @@ it("Cancelar and Guardar actividad live in the fixed sheet footer", () => {
 });
 it("an error still shows above the fixed footer", () => {
   const html = render("No se pudo guardar");
-  expect(html.indexOf("No se pudo guardar")).toBeLessThan(html.indexOf("<footer"));
+  expect(html.indexOf("No se pudo guardar")).toBeLessThan(
+    html.indexOf("<footer"),
+  );
 });
 it("the sheet starts at its content, without the section gap above the first block", () => {
-  expect(cssValue(".detail-sheet-body > section:first-child", "margin-top")).toBe("0");
+  expect(
+    cssValue(".detail-sheet-body > section:first-child", "margin-top"),
+  ).toBe("0");
   expect(cssValue(".detail-sheet-body", "flex")).toBe("1");
 });
 it("the duplicate «Detalle de actividad» title is not shown inside the sheet", () => {

@@ -116,10 +116,16 @@ it("links the next assignment to the participants page so a participant can conf
   expect(html).toContain("Confirmar participación");
 });
 it("the assignments fold opens only when loading them failed", async () => {
-  setup({ mine: { data: null, error: failure }, can: { data: false, error: null } });
+  setup({
+    mine: { data: null, error: failure },
+    can: { data: false, error: null },
+  });
   const failed = await render();
   const fold = (html: string) =>
-    html.slice(html.lastIndexOf("<details", html.indexOf(`id="assignments-title"`)), html.indexOf(`id="assignments-title"`));
+    html.slice(
+      html.lastIndexOf("<details", html.indexOf(`id="assignments-title"`)),
+      html.indexOf(`id="assignments-title"`),
+    );
   expect(fold(failed)).toContain("open");
   setup({ can: { data: false, error: null } });
   expect(fold(await render())).not.toContain("open");

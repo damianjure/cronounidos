@@ -16,16 +16,18 @@ beforeEach(() => {
 
 it("keeps invalid and unpublished resources separate from permission denial", async () => {
   const invalid = await readLive("not-a-uuid");
-  expect(invalid).toMatchObject({ ok: false, denied: false, unavailable: true });
+  expect(invalid).toMatchObject({
+    ok: false,
+    denied: false,
+    unavailable: true,
+  });
   expect(m.access).not.toHaveBeenCalled();
 
   m.rpc.mockResolvedValue({
     data: null,
     error: { message: "Published meeting" },
   });
-  const unpublished = await readLive(
-    "11111111-1111-4111-8111-111111111111",
-  );
+  const unpublished = await readLive("11111111-1111-4111-8111-111111111111");
   expect(unpublished).toMatchObject({
     ok: false,
     denied: false,

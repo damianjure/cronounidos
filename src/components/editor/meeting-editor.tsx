@@ -780,9 +780,7 @@ export function MeetingEditor({
               />
             </div>
           </div>
-          <p className="muted editor-hint">
-            {editorHintText(mobile)}
-          </p>
+          <p className="muted editor-hint">{editorHintText(mobile)}</p>
           <p className="visually-hidden" aria-live="polite" aria-atomic="true">
             {keyboardDrag
               ? `Moviendo ${snapshot.blocks.find((block) => block.clientKey === keyboardDrag.key)?.name}. Destino: posición ${keyboardDrag.target + 1} de ${snapshot.blocks.length}. Espacio confirma; Escape cancela.`

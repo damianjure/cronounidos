@@ -150,7 +150,9 @@ export function SortableBlock({
                 {who.visible}
               </span>
               {!who.empty && (
-                <span className="visually-hidden">Responsables: {who.full}</span>
+                <span className="visually-hidden">
+                  Responsables: {who.full}
+                </span>
               )}
             </>
           )}

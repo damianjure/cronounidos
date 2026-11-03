@@ -18,7 +18,8 @@ vi.mock("@/components/directory/access-forms", () => ({
 }));
 import Admin from "../src/app/(interno)/administracion/page";
 
-const uid = (n: number) => `40000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const uid = (n: number) =>
+  `40000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const rows: Record<string, unknown[]> = {
   directory_access_requests: [],
   teams: [{ id: uid(5), name: "Música" }],
@@ -49,8 +50,24 @@ const mount = () => {
               table === "memberships"
                 ? notPending
                   ? [
-                      { user_id: uid(1), status: "approved", profiles: { display_name: "Damián", person_id: null, email: "d@x" } },
-                      { user_id: uid(2), status: "approved", profiles: { display_name: "Ana", person_id: null, email: "a@x" } },
+                      {
+                        user_id: uid(1),
+                        status: "approved",
+                        profiles: {
+                          display_name: "Damián",
+                          person_id: null,
+                          email: "d@x",
+                        },
+                      },
+                      {
+                        user_id: uid(2),
+                        status: "approved",
+                        profiles: {
+                          display_name: "Ana",
+                          person_id: null,
+                          email: "a@x",
+                        },
+                      },
                     ]
                   : []
                 : (rows[table] ?? []),
@@ -73,9 +90,13 @@ it("renders the four sections with the current one marked", () => {
     ["Reportes", "/administracion/reportes"],
     ["Diagnóstico", "/administracion/diagnostico"],
   ])
-    expect(html).toMatch(new RegExp(`href="${href}"[^>]*>${label}<|>${label}<`));
+    expect(html).toMatch(
+      new RegExp(`href="${href}"[^>]*>${label}<|>${label}<`),
+    );
   expect(html.match(/aria-current="page"/g)).toHaveLength(1);
-  expect(html).toMatch(/aria-current="page"[^>]*href="\/administracion\/reportes"/);
+  expect(html).toMatch(
+    /aria-current="page"[^>]*href="\/administracion\/reportes"/,
+  );
 });
 
 it("replaces the three top buttons with the tabs on Accesos", async () => {
@@ -90,7 +111,9 @@ it("replaces the three top buttons with the tabs on Accesos", async () => {
 it("offers Editar acceso per account and folds the fine permissions", async () => {
   mount();
   const html = await render();
-  expect(html).toContain(`href="/administracion/personas/${uid(2)}">Editar acceso<`);
+  expect(html).toContain(
+    `href="/administracion/personas/${uid(2)}">Editar acceso<`,
+  );
   const fold = html.indexOf("<summary>Permisos finos</summary>");
   expect(fold).toBeGreaterThan(-1);
   // Granular controls live inside the fold, after its summary.

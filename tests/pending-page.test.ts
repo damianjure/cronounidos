@@ -15,7 +15,9 @@ vi.mock("@/app/auth/actions", () => ({
 import Pending from "../src/app/pendiente/page";
 
 const render = async (params: Record<string, string> = {}) =>
-  renderToStaticMarkup(await Pending({ searchParams: Promise.resolve(params) }));
+  renderToStaticMarkup(
+    await Pending({ searchParams: Promise.resolve(params) }),
+  );
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -27,7 +29,9 @@ it("shows the handoff copy and actions with no organization field", async () => 
   vi.stubEnv("ACCESS_REQUEST_ORG_SLUG", "unidos-demo");
   const html = await render();
   expect(html).toContain("Estamos revisando tu cuenta");
-  expect(html).toContain("Un líder tiene que aprobarla. Te avisamos por correo.");
+  expect(html).toContain(
+    "Un líder tiene que aprobarla. Te avisamos por correo.",
+  );
   expect(html).toContain("Solicitar acceso");
   expect(html).toContain('href="/">Ver agenda pública</a>');
   expect(html).toContain("Cerrar sesión");

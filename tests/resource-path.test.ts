@@ -3,9 +3,12 @@ import { resourcePath } from "@/lib/editor/upload-validation";
 
 const uuid = "11111111-1111-4111-8111-111111111111";
 
-it.each(["png", "jpg", "webp", "pdf"])("accepts an org/uuid path with a .%s extension", (ext) => {
-  expect(resourcePath.safeParse(`${uuid}/${uuid}.${ext}`).success).toBe(true);
-});
+it.each(["png", "jpg", "webp", "pdf"])(
+  "accepts an org/uuid path with a .%s extension",
+  (ext) => {
+    expect(resourcePath.safeParse(`${uuid}/${uuid}.${ext}`).success).toBe(true);
+  },
+);
 it.each([
   "",
   `${uuid}/../${uuid}.png`,

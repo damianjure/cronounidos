@@ -1,7 +1,11 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { prerender } from "react-dom/static";
 
-const m = vi.hoisted(() => ({ access: vi.fn(), nav: vi.fn(), meetings: vi.fn() }));
+const m = vi.hoisted(() => ({
+  access: vi.fn(),
+  nav: vi.fn(),
+  meetings: vi.fn(),
+}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/lib/nav-context", () => ({ loadNavContext: m.nav }));
 vi.mock("@/components/submit-button", async () => {
@@ -14,7 +18,8 @@ vi.mock("@/components/submit-button", async () => {
 vi.mock("@/components/area/task-form", () => ({ TaskForm: () => null }));
 import MyArea from "../src/app/(interno)/mi-area/page";
 
-const uid = (n: number) => `30000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const uid = (n: number) =>
+  `30000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const chain = (result: () => unknown) => {
   const c: Record<string, unknown> = {};
   for (const k of ["select", "eq", "gte", "in", "order"]) c[k] = () => c;
@@ -27,7 +32,12 @@ const mount = (areas: { teamId: string; name: string; level: string }[]) => {
   m.nav.mockResolvedValue({ admin: false, special: null, areas });
   m.meetings.mockReturnValue({
     data: [
-      { id: uid(1), title: "Encuentro A", date: "2099-11-01", status: "published" },
+      {
+        id: uid(1),
+        title: "Encuentro A",
+        date: "2099-11-01",
+        status: "published",
+      },
       { id: uid(2), title: "Encuentro B", date: "2099-11-08", status: "draft" },
     ],
     error: null,
@@ -37,7 +47,8 @@ const mount = (areas: { teamId: string; name: string; level: string }[]) => {
     orgId: "org",
     user: { id: "u" },
     client: {
-      rpc: () => Promise.resolve({ data: null, error: { message: "Forbidden" } }),
+      rpc: () =>
+        Promise.resolve({ data: null, error: { message: "Forbidden" } }),
       from: () => chain(m.meetings),
     },
   });
@@ -90,7 +101,10 @@ const withPrep = (rpc: () => unknown) => {
     state: "approved",
     orgId: "org",
     user: { id: "u" },
-    client: { rpc: () => Promise.resolve(rpc()), from: () => chain(m.meetings) },
+    client: {
+      rpc: () => Promise.resolve(rpc()),
+      from: () => chain(m.meetings),
+    },
   });
 };
 it("a person without tasks here is told so, not shown a failure", async () => {
@@ -131,7 +145,13 @@ const prep = (tasks: unknown[]) => ({
   error: null,
 });
 it("the next step is the first unfinished required task", async () => {
-  withPrep(() => prep([task(21, {}), task(22, { required: true }), task(23, { required: true, done: true })]));
+  withPrep(() =>
+    prep([
+      task(21, {}),
+      task(22, { required: true }),
+      task(23, { required: true, done: true }),
+    ]),
+  );
   const html = await render();
   expect(html).toContain("Tu próximo paso");
   expect(html).toMatch(/area-next-title">Tarea 22</);

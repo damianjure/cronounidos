@@ -37,7 +37,11 @@ beforeEach(() => {
 it("returns to the page when the exception reason is too short once trimmed", async () => {
   await expect(
     justifyConflict(
-      form({ meetingId: meeting, fingerprint: "a".repeat(32), reason: "ok        " }),
+      form({
+        meetingId: meeting,
+        fingerprint: "a".repeat(32),
+        reason: "ok        ",
+      }),
     ),
   ).resolves.toBeUndefined();
   expect(m.rpc).not.toHaveBeenCalled();
@@ -64,7 +68,10 @@ it("falls back to the schedule when the meeting id itself is invalid", async () 
   expect(m.redirect).toHaveBeenCalledWith("/cronograma");
 });
 it("keeps mapping database errors to codes after a valid request", async () => {
-  m.rpc.mockResolvedValue({ data: null, error: { message: "Version conflict" } });
+  m.rpc.mockResolvedValue({
+    data: null,
+    error: { message: "Version conflict" },
+  });
   await adjustPosition(
     form({
       meetingId: meeting,

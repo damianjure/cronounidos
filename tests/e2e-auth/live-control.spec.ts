@@ -87,11 +87,7 @@ test("en vivo: el control se cede, lo toma otra persona y se recupera con confir
     "2029-11-11",
   );
   // A second operator, created straight in the fixture organization.
-  const service = createClient(
-    url,
-    process.env.E2E_SERVICE_ROLE_KEY!,
-    options,
-  );
+  const service = createClient(url, process.env.E2E_SERVICE_ROLE_KEY!, options);
   const address = `e2e-operator-${randomUUID()}@cronounidos.invalid`;
   const created = await service.auth.admin.createUser({
     email: address,
@@ -148,7 +144,9 @@ commit;`,
       .getByRole("button", { name: "Soltar el control", exact: true })
       .click();
     await expect(panel).not.toContainText("Tenés el control del vivo.");
-    const taken = await second.rpc("take_live_control", { p_meeting: meetingId });
+    const taken = await second.rpc("take_live_control", {
+      p_meeting: meetingId,
+    });
     expect(taken.error).toBeNull();
 
     // The console learns it (Broadcast or the next sync) and can only watch.
@@ -160,7 +158,9 @@ commit;`,
 
     // Taking it back needs an explicit confirmation, and cancelling keeps it.
     await panel.getByRole("button", { name: "Tomar el control" }).click();
-    await expect(panel).toContainText("La otra persona dejará de poder avanzar");
+    await expect(panel).toContainText(
+      "La otra persona dejará de poder avanzar",
+    );
     await panel.getByRole("button", { name: "Cancelar" }).click();
     await expect(panel).toContainText("Operador DEMO tiene el control");
     await panel.getByRole("button", { name: "Tomar el control" }).click();
@@ -171,7 +171,9 @@ commit;`,
     ).toBeVisible();
 
     // The previous holder can no longer advance the meeting.
-    const state = await second.rpc("get_live_control", { p_meeting: meetingId });
+    const state = await second.rpc("get_live_control", {
+      p_meeting: meetingId,
+    });
     expect(state.error).toBeNull();
     expect(state.data).toMatchObject({ hasController: true, isMe: false });
   } finally {

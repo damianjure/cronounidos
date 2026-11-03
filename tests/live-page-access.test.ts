@@ -33,7 +33,8 @@ it("shows the shared denial screen for a forbidden live meeting", async () => {
 it("keeps unavailable published state distinct from permission denial", async () => {
   m.readLive.mockResolvedValue({
     ok: false,
-    message: "No se pudo sincronizar la reunión. Revisá tu conexión y permisos.",
+    message:
+      "No se pudo sincronizar la reunión. Revisá tu conexión y permisos.",
     denied: false,
     unavailable: true,
   });

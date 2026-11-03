@@ -85,7 +85,10 @@ it("lists only my upcoming assignments in published plans, with times from the p
   ).toBe(120);
 });
 it("declined assignments leave the calendar; others' assignments never appear", async () => {
-  await as(4, `select public.confirm_assignment('${id(501)}','unavailable','Viajo ese día')`);
+  await as(
+    4,
+    `select public.confirm_assignment('${id(501)}','unavailable','Viajo ese día')`,
+  );
   expect(
     (await as(4, "select assignment_id from public.my_assignment_calendar()"))
       .rows,

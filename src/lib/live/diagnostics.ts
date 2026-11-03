@@ -36,5 +36,7 @@ export function driftMs(
   server: number,
 ) {
   if (!previous) return null;
-  return Math.round(Math.abs(previous.server + (local - previous.local) - server));
+  return Math.round(
+    Math.abs(previous.server + (local - previous.local) - server),
+  );
 }

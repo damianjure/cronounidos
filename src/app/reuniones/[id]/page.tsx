@@ -19,7 +19,11 @@ export default async function Meeting({
   return (
     <section className="panel">
       <h1>Agenda de la reunión</h1>
-      <PublicAgenda rows={data as PublicRow[]} individual nowKeys={parsePublicNow(now.data)} />
+      <PublicAgenda
+        rows={data as PublicRow[]}
+        individual
+        nowKeys={parsePublicNow(now.data)}
+      />
     </section>
   );
 }

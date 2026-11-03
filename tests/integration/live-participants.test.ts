@@ -48,8 +48,16 @@ async function meeting() {
       s.version,
       meta,
       [
-        { ...emptyBlock("Bienvenida"), clientKey: blockKey(1), durationSeconds: 300 },
-        { ...emptyBlock("Alabanza"), clientKey: blockKey(2), durationSeconds: 600 },
+        {
+          ...emptyBlock("Bienvenida"),
+          clientKey: blockKey(1),
+          durationSeconds: 300,
+        },
+        {
+          ...emptyBlock("Alabanza"),
+          clientKey: blockKey(2),
+          durationSeconds: 600,
+        },
       ],
     ]),
   );
@@ -71,7 +79,13 @@ async function add(
   g: string | null,
   fn = "Bienvenida",
 ) {
-  return (await rpc(user, "add_block_participant", [m, key, p, g, fn])) as string;
+  return (await rpc(user, "add_block_participant", [
+    m,
+    key,
+    p,
+    g,
+    fn,
+  ])) as string;
 }
 async function group(user: string | null, name: string, ref: string | null) {
   return (await rpc(user, "create_meeting_group", [org, name, ref])) as string;
@@ -93,26 +107,58 @@ update public.profiles set approved_at=now() where user_id in (${[production, re
 insert into public.memberships(org_id,user_id,status) values ${[production, referent, self, stranger].map((u) => `('${org}','${u}','approved')`).join(",")};
 insert into public.people(id,org_id,first_name,last_name) values ('${pSelf}','${org}','Ana','Propia'),('${pReferent}','${org}','Rita','Referente'),('${pNoAccount}','${org}','Nora','SinCuenta');
 insert into public.people(id,org_id,first_name,last_name) values ('${pForeign}','${other}','Otra','Persona');`);
-  await rpc(admin, "save_member_access", [org, production, null, "production", "[]"]);
-  await rpc(admin, "save_member_access", [org, referent, pReferent, null, "[]"]);
+  await rpc(admin, "save_member_access", [
+    org,
+    production,
+    null,
+    "production",
+    "[]",
+  ]);
+  await rpc(admin, "save_member_access", [
+    org,
+    referent,
+    pReferent,
+    null,
+    "[]",
+  ]);
   await rpc(admin, "save_member_access", [org, self, pSelf, null, "[]"]);
   await rpc(admin, "save_member_access", [org, stranger, null, null, "[]"]);
-  await db.exec(`insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${self}','read_agenda',null),('${org}','${stranger}','read_agenda',null) on conflict do nothing`);
+  await db.exec(
+    `insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${self}','read_agenda',null),('${org}','${stranger}','read_agenda',null) on conflict do nothing`,
+  );
 });
 afterAll(async () => db.close());
 
-
 const liveBlocks = async (user: string | null, m: string) =>
-  ((await rpc(user, "get_live_snapshot", [m])) as {
-    blocks: { id: string; participants: { name: string | null; role: string; kind: string }[] }[];
-  }).blocks;
+  (
+    (await rpc(user, "get_live_snapshot", [m])) as {
+      blocks: {
+        id: string;
+        participants: { name: string | null; role: string; kind: string }[];
+      }[];
+    }
+  ).blocks;
 
 it("lists participants and groups per block, hiding who is unavailable", async () => {
   const m = await meeting();
   const coro = await group(production, "Coro vivo", pReferent);
-  const mine = await add(production, m.meetingId, blockKey(1), pSelf, null, "Oración");
+  const mine = await add(
+    production,
+    m.meetingId,
+    blockKey(1),
+    pSelf,
+    null,
+    "Oración",
+  );
   await add(production, m.meetingId, blockKey(1), null, coro, "");
-  const away = await add(production, m.meetingId, blockKey(2), pNoAccount, null, "Lectura");
+  const away = await add(
+    production,
+    m.meetingId,
+    blockKey(2),
+    pNoAccount,
+    null,
+    "Lectura",
+  );
   await rpc(production, "confirm_participant", [away, "unavailable", null, 1]);
   const blocks = await liveBlocks(production, m.meetingId);
   expect(blocks[0].participants).toEqual(
@@ -133,7 +179,9 @@ it("shows person names only to Producción, read_people or the person themself",
   expect(await names(production)).toEqual(["Ana Propia"]);
   expect(await names(self)).toEqual(["Ana Propia"]);
   expect(await names(reader)).toEqual([null]);
-  expect(JSON.stringify(await liveBlocks(reader, m.meetingId))).not.toMatch(/Ana|Propia/);
+  expect(JSON.stringify(await liveBlocks(reader, m.meetingId))).not.toMatch(
+    /Ana|Propia/,
+  );
   const other = await names(stranger);
   expect(other).toEqual([null]);
 });
@@ -141,7 +189,9 @@ it("stays closed to anon and keeps the SECURITY DEFINER contract", async () => {
   const m = await meeting();
   await add(production, m.meetingId, blockKey(1), pSelf, null, "Oración");
   await expect(rpc(null, "get_live_snapshot", [m.meetingId])).rejects.toThrow();
-  await expect(rpc(outsider, "get_live_snapshot", [m.meetingId])).rejects.toThrow();
+  await expect(
+    rpc(outsider, "get_live_snapshot", [m.meetingId]),
+  ).rejects.toThrow();
   const fn = await db.query<{ prosecdef: boolean; config: string[] }>(
     "select prosecdef, proconfig config from pg_proc where oid = 'public.get_live_snapshot(uuid)'::regprocedure",
   );

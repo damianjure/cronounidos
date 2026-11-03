@@ -13,6 +13,8 @@ describe("published view stays separate from the live console", () => {
     it(`${file} never renders the live console`, () => {
       const source = readFileSync(file, "utf8");
       expect(source).not.toMatch(/components\/live\//);
-      expect(source).not.toMatch(/LiveConsole|get_live_snapshot|transition_live/);
+      expect(source).not.toMatch(
+        /LiveConsole|get_live_snapshot|transition_live/,
+      );
     });
 });

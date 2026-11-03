@@ -11,19 +11,24 @@ test("contactos: guardar, recargar, corregir validación y vaciar sin crear acce
   await page
     .getByLabel("Contraseña", { exact: true })
     .fill(process.env.E2E_TEST_PASSWORD!);
-  await page
-    .getByRole("button", { name: "Ingresar", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Ingresar", exact: true }).click();
   await expect(page).toHaveURL(/\/inicio$/);
   await page.goto("/personas?view=personas");
   const name = `Contacto QA ${info.project.name}-${Date.now()}`;
-  await page.getByRole("button", {name: "Agregar persona", exact: true}).click();
-  const add = page.getByRole("dialog", {name: "Agregar persona", exact: true});
+  await page
+    .getByRole("button", { name: "Agregar persona", exact: true })
+    .click();
+  const add = page.getByRole("dialog", {
+    name: "Agregar persona",
+    exact: true,
+  });
   await add.locator("input[name=firstName]").fill(name);
   await add.locator("input[name=lastName]").fill("Ficticia");
-  await add.getByRole("button", {name: "Guardar persona", exact: true}).click();
+  await add
+    .getByRole("button", { name: "Guardar persona", exact: true })
+    .click();
   await expect(add.getByRole("status")).toContainText("guardados");
-  await add.getByRole("button", {name: "Cerrar", exact: true}).click();
+  await add.getByRole("button", { name: "Cerrar", exact: true }).click();
   const row = page.getByRole("listitem").filter({
     has: page.getByRole("button", { name: `${name} Ficticia`, exact: true }),
   });

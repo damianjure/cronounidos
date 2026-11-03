@@ -31,11 +31,15 @@ const TIMEOUT_MS = 20_000;
 const stack = localStack();
 const fx = await ensureFixture(stack, Math.max(...STEPS));
 const adminClient = rpcClient(stack, mintToken(stack, fx.users[ROLE.admin]));
-const operator = rpcClient(stack, mintToken(stack, fx.users[ROLE.operators[0]]));
+const operator = rpcClient(
+  stack,
+  mintToken(stack, fx.users[ROLE.operators[0]]),
+);
 const members = fx.users.slice(ROLE.firstMember);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const think = () => sleep(THINK[0] + Math.random() * ((THINK[1] ?? THINK[0]) - THINK[0]));
+const think = () =>
+  sleep(THINK[0] + Math.random() * ((THINK[1] ?? THINK[0]) - THINK[0]));
 
 async function page(path, cookie, marker) {
   const res = await fetch(APP + path, {
@@ -73,16 +77,32 @@ async function confirmOwn(vu, meetingId) {
 
 const ACTIONS = [
   [20, "pagina_inicio", (vu) => page("/inicio", vu.cookie, "</html>")],
-  [15, "pagina_en_vivo", (vu, m) => page(`/en-vivo/${m.id}`, vu.cookie, m.title)],
-  [10, "pagina_confirmaciones", (vu, m) => page(`/confirmaciones?meeting=${m.id}`, vu.cookie, m.title)],
+  [
+    15,
+    "pagina_en_vivo",
+    (vu, m) => page(`/en-vivo/${m.id}`, vu.cookie, m.title),
+  ],
+  [
+    10,
+    "pagina_confirmaciones",
+    (vu, m) => page(`/confirmaciones?meeting=${m.id}`, vu.cookie, m.title),
+  ],
   [10, "pagina_calendario", (vu) => page("/calendario", vu.cookie, "</html>")],
-  [10, "pagina_publica_anonima", (_, m) => page(`/reuniones/${m.id}`, null, "Actividad 1")],
-  [20, "rpc_snapshot_en_vivo", async (vu, m) => {
-    const { error } = await vu.client
-      .rpc("get_live_snapshot", { p_meeting: m.id })
-      .abortSignal(AbortSignal.timeout(TIMEOUT_MS));
-    if (error) throw new Error(error.message);
-  }],
+  [
+    10,
+    "pagina_publica_anonima",
+    (_, m) => page(`/reuniones/${m.id}`, null, "Actividad 1"),
+  ],
+  [
+    20,
+    "rpc_snapshot_en_vivo",
+    async (vu, m) => {
+      const { error } = await vu.client
+        .rpc("get_live_snapshot", { p_meeting: m.id })
+        .abortSignal(AbortSignal.timeout(TIMEOUT_MS));
+      if (error) throw new Error(error.message);
+    },
+  ],
   [15, "confirmar", (vu, m) => confirmOwn(vu, m.id)],
 ];
 const pick = () => {
@@ -94,14 +114,35 @@ const pick = () => {
 async function resources() {
   try {
     const { stdout } = await exec("docker", [
-      "stats", "--no-stream", "--format", "{{.Name}} {{.CPUPerc}} {{.MemUsage}}",
+      "stats",
+      "--no-stream",
+      "--format",
+      "{{.Name}} {{.CPUPerc}} {{.MemUsage}}",
     ]);
-    const lines = stdout.split("\n").filter((l) => /cronounidos/.test(l) && /_(db|rest|realtime|kong|auth)_/.test(l));
+    const lines = stdout
+      .split("\n")
+      .filter(
+        (l) =>
+          /cronounidos/.test(l) && /_(db|rest|realtime|kong|auth)_/.test(l),
+      );
     const port = APP.split(":").pop();
-    const { stdout: pid } = await exec("lsof", ["-tiTCP:" + port, "-sTCP:LISTEN"]);
-    const { stdout: ps } = await exec("ps", ["-o", "%cpu=,rss=", "-p", pid.trim().split("\n")[0]]);
+    const { stdout: pid } = await exec("lsof", [
+      "-tiTCP:" + port,
+      "-sTCP:LISTEN",
+    ]);
+    const { stdout: ps } = await exec("ps", [
+      "-o",
+      "%cpu=,rss=",
+      "-p",
+      pid.trim().split("\n")[0],
+    ]);
     const [cpu, rss] = ps.trim().split(/\s+/);
-    return [...lines.map((l) => l.replace("supabase_", "").replace("_cronounidos", "")), `next ${cpu}% ${Math.round(rss / 1024)}MiB`];
+    return [
+      ...lines.map((l) =>
+        l.replace("supabase_", "").replace("_cronounidos", ""),
+      ),
+      `next ${cpu}% ${Math.round(rss / 1024)}MiB`,
+    ];
   } catch (e) {
     return [`sin datos: ${e.message}`];
   }
@@ -110,10 +151,20 @@ async function resources() {
 async function step(n) {
   const title = `Carga ${n} usuarios ${new Date().toISOString().slice(11, 19)}`;
   const vusers = members.slice(0, n);
-  const snap = await publishedMeeting(stack, fx, adminClient, title, 40, vusers);
+  const snap = await publishedMeeting(
+    stack,
+    fx,
+    adminClient,
+    title,
+    40,
+    vusers,
+  );
   const m = { id: snap.meetingId, title };
   let live = await call(operator, "transition_live", {
-    p_meeting: m.id, p_version: 0, p_request: randomUUID(), p_command: "start",
+    p_meeting: m.id,
+    p_version: 0,
+    p_request: randomUUID(),
+    p_command: "start",
   });
 
   const samples = new Map();
@@ -151,16 +202,29 @@ async function step(n) {
         const timer = setTimeout(() => resolve(false), TIMEOUT_MS);
         vu.channel = vu.client
           .channel(`carga:${m.id}:${vu.user.i}`)
-          .on("postgres_changes", {
-            event: "*", schema: "public", table: "meeting_live_state", filter: `meeting_id=eq.${m.id}`,
-          }, (p) => {
-            vu.events++;
-            const at = sentAt.get(p.new?.version);
-            if (at) rtLatency.push(performance.now() - at);
-          })
+          .on(
+            "postgres_changes",
+            {
+              event: "*",
+              schema: "public",
+              table: "meeting_live_state",
+              filter: `meeting_id=eq.${m.id}`,
+            },
+            (p) => {
+              vu.events++;
+              const at = sentAt.get(p.new?.version);
+              if (at) rtLatency.push(performance.now() - at);
+            },
+          )
           .subscribe((status) => {
-            if (status === "SUBSCRIBED") { clearTimeout(timer); resolve(true); }
-            if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") { clearTimeout(timer); resolve(false); }
+            if (status === "SUBSCRIBED") {
+              clearTimeout(timer);
+              resolve(true);
+            }
+            if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+              clearTimeout(timer);
+              resolve(false);
+            }
           });
       });
     }),
@@ -178,11 +242,17 @@ async function step(n) {
       sentAt.set(live.version + 1, t0);
       try {
         live = await call(operator, "transition_live", {
-          p_meeting: m.id, p_version: live.version, p_request: randomUUID(), p_command: "next",
+          p_meeting: m.id,
+          p_version: live.version,
+          p_request: randomUUID(),
+          p_command: "next",
         });
         advances++;
       } catch (e) {
-        errors.set(`operador: ${e.message}`, (errors.get(`operador: ${e.message}`) ?? 0) + 1);
+        errors.set(
+          `operador: ${e.message}`,
+          (errors.get(`operador: ${e.message}`) ?? 0) + 1,
+        );
       }
       opTimes.push(performance.now() - t0);
     }
@@ -201,7 +271,11 @@ async function step(n) {
           await fn(vu, m);
           if (name !== "confirmar") vu.record(name, performance.now() - t0);
         } catch (e) {
-          vu.record(name, performance.now() - t0, e.name === "TimeoutError" ? "timeout" : e.message);
+          vu.record(
+            name,
+            performance.now() - t0,
+            e.name === "TimeoutError" ? "timeout" : e.message,
+          );
         }
         await think();
       }
@@ -213,7 +287,10 @@ async function step(n) {
   const delivered = vus.map((v) => v.events);
   await Promise.all(vus.map((v) => v.client.removeAllChannels()));
   await call(operator, "transition_live", {
-    p_meeting: m.id, p_version: live.version, p_request: randomUUID(), p_command: "close",
+    p_meeting: m.id,
+    p_version: live.version,
+    p_request: randomUUID(),
+    p_command: "close",
   }).catch(() => {});
 
   const all = [...samples.values()].flat();
@@ -250,10 +327,25 @@ for (const n of STEPS) {
     `requests ${r.requests} (${r.rps}/s) errores ${r.errors} p50 ${r.overall.p50} ms p95 ${r.overall.p95} ms max ${r.overall.max} ms | realtime ${r.realtime.subscribed}/${n} suscriptos, ${r.realtime.usersWithAllEvents}/${n} recibieron ${r.realtime.advances} avances, p95 ${r.realtime.latency.p95} ms`,
   );
   for (const [k, v] of Object.entries(r.byAction))
-    console.error(`  ${k.padEnd(24)} n=${v.n} p50=${v.p50} p95=${v.p95} max=${v.max}`);
-  for (const [k, v] of Object.entries(r.errorDetail)) console.error(`  ERROR ${v}× ${k}`);
+    console.error(
+      `  ${k.padEnd(24)} n=${v.n} p50=${v.p50} p95=${v.p95} max=${v.max}`,
+    );
+  for (const [k, v] of Object.entries(r.errorDetail))
+    console.error(`  ERROR ${v}× ${k}`);
   r.resources.forEach((l) => console.error(`  recurso ${l}`));
   await sleep(3000);
 }
-console.log(JSON.stringify({ app: APP, think: THINK, advanceMs: ADVANCE_MS, at: new Date().toISOString(), results }, null, 2));
+console.log(
+  JSON.stringify(
+    {
+      app: APP,
+      think: THINK,
+      advanceMs: ADVANCE_MS,
+      at: new Date().toISOString(),
+      results,
+    },
+    null,
+    2,
+  ),
+);
 process.exit(0);

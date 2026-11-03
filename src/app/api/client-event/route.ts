@@ -29,6 +29,10 @@ export async function POST(request: Request) {
   if (!parsed.success) return new Response(null, { status: 400, headers });
   const { event, ...rest } = parsed.data;
   logEvent(event === "client_error" ? "error" : "warn", event, rest);
-  await recordDiagnostic(access, parsed.data, request.headers.get("user-agent"));
+  await recordDiagnostic(
+    access,
+    parsed.data,
+    request.headers.get("user-agent"),
+  );
   return new Response(null, { status: 204, headers });
 }

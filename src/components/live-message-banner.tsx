@@ -30,7 +30,9 @@ export function LiveMessageBanner() {
       ).toISOString();
       const { data } = await client
         .from("assignment_notifications")
-        .select("id,kind,assignment_id,meeting_id,payload_json,created_at,read_at")
+        .select(
+          "id,kind,assignment_id,meeting_id,payload_json,created_at,read_at",
+        )
         .eq("kind", "live_message")
         .is("read_at", null)
         .gte("created_at", since)

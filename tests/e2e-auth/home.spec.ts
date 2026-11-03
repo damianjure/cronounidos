@@ -16,7 +16,9 @@ test("inicio: asignaciones visibles; correo y salida en Más", async ({
   await login(page);
   const assignments = page.getByRole("region", { name: "Tus asignaciones" });
   await expect(assignments).toBeVisible();
-  await expect(page.getByRole("button", { name: "Cerrar sesión" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Cerrar sesión" })).toHaveCount(
+    0,
+  );
   const axe = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();

@@ -332,7 +332,11 @@ async function assertSharedAdminDenial(role: {
 
 describe("shared access denial for actual roles", () => {
   it("Consulta receives the shared Administration denial", async () => {
-    await assertSharedAdminDenial({ label: "Consulta", special: "consulta", areas: [] });
+    await assertSharedAdminDenial({
+      label: "Consulta",
+      special: "consulta",
+      areas: [],
+    });
   });
   it("Colabora receives the shared Administration denial", async () => {
     await assertSharedAdminDenial({

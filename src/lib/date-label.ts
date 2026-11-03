@@ -17,7 +17,9 @@ const shortFormatter = new Intl.DateTimeFormat("es-AR", {
   timeZone: "UTC",
 });
 export function shortDateLabel(iso: string) {
-  return dateLabel(iso) === iso ? iso : shortFormatter.format(new Date(`${iso}T12:00:00Z`));
+  return dateLabel(iso) === iso
+    ? iso
+    : shortFormatter.format(new Date(`${iso}T12:00:00Z`));
 }
 // Times are always 24h: es-AR defaults to "10:05 a. m.", which clashes with
 // the editor and the published plan.

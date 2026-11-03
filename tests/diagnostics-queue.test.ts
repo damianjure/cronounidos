@@ -20,7 +20,13 @@ function memoryStorage(initial: Record<string, string> = {}) {
   };
 }
 function reader() {
-  const sandbox: Record<string, unknown> = { Date, Object, Math, isFinite, JSON };
+  const sandbox: Record<string, unknown> = {
+    Date,
+    Object,
+    Math,
+    isFinite,
+    JSON,
+  };
   sandbox.self = sandbox;
   runInNewContext(readFileSync("public/offline-reader.js", "utf8"), sandbox);
   return sandbox.CronoOfflineReader as {
@@ -41,7 +47,11 @@ it("keeps at most 20 queued events and survives broken storage", () => {
   const storage = memoryStorage({ [DIAGNOSTICS_QUEUE_KEY]: "{broken" });
   const api = reader();
   for (let i = 0; i < 25; i++)
-    api.queueOpened(storage, "2029-10-01T15:00:00.000Z", Date.parse("2029-10-01T15:00:00.000Z") + i);
+    api.queueOpened(
+      storage,
+      "2029-10-01T15:00:00.000Z",
+      Date.parse("2029-10-01T15:00:00.000Z") + i,
+    );
   expect(JSON.parse(storage.data[DIAGNOSTICS_QUEUE_KEY])).toHaveLength(20);
   const throwing = {
     getItem: () => {

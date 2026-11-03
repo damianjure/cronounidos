@@ -47,7 +47,9 @@ export function UpcomingMeetings({
                   <time dateTime={m.startsAt}>
                     {timeLabel(m.startsAt, m.timezone)}
                   </time>
-                  <span className="muted">{durationLabel(m.durationSeconds)}</span>
+                  <span className="muted">
+                    {durationLabel(m.durationSeconds)}
+                  </span>
                 </Link>
               </li>
             ))}
