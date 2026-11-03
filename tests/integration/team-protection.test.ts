@@ -255,3 +255,27 @@ describe("team_memberships records who added whom", () => {
     expect(await membership(sound, personA)).toBeUndefined();
   });
 });
+
+describe("team_memberships audit columns survive an UPDATE", () => {
+  const rewrite = (set: string) =>
+    `update public.team_memberships set ${set} where team_id='${media}' and person_id='${personA}'`;
+  it("keeps added_by and added_at when an API caller rewrites them", async () => {
+    const before = await membership(media, personA);
+    await actor(
+      mediaResp,
+      rewrite(`added_by='${id(admin)}', added_at='2000-01-01T00:00:00Z'`),
+    );
+    expect(await membership(media, personA)).toEqual(before);
+    await actor(mediaResp, rewrite("added_by=null, added_at=null"));
+    expect(await membership(media, personA)).toEqual(before);
+  });
+  it("lets system context change them", async () => {
+    await db.exec(`select set_config('request.jwt.claim.sub','',false)`);
+    await db.exec(
+      rewrite(`added_by='${id(admin)}', added_at='2000-01-01T00:00:00Z'`),
+    );
+    const row = await membership(media, personA);
+    expect(row.added_by).toBe(id(admin));
+    expect(new Date(row.added_at as string).getUTCFullYear()).toBe(2000);
+  });
+});

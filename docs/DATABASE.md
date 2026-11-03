@@ -40,7 +40,7 @@ Migración `20261103090000_team_protection` (**no aplicada al Supabase remoto**)
 
 Sin `auth.uid()` (migraciones, `service_role`) no se bloquea nada. Los equipos comunes no cambian: su Responsable puede renombrarlos y archivarlos, y Admin borrarlos mientras no queden permisos que los referencien. El check de `area_key` sigue en `music, sound, stream, multimedia`.
 
-`team_memberships` suma `added_by` (FK a `auth.users`, `on delete set null`) y `added_at`. El trigger `stamp_team_membership` fuerza `added_by := auth.uid()` en cada alta por API (ignora lo que mande el cliente) y pone `added_at := now()`; en contexto de sistema `added_by` queda como venga (null por defecto). Las filas anteriores quedan en null. La RLS de altas no cambió: el Responsable suma gente solo a su propio equipo. Pruebas: `tests/integration/team-protection.test.ts`.
+`team_memberships` suma `added_by` (FK a `auth.users`, `on delete set null`) y `added_at`. El trigger `stamp_team_membership` fuerza `added_by := auth.uid()` en cada alta por API (ignora lo que mande el cliente) y pone `added_at := now()`; en contexto de sistema `added_by` queda como venga (null por defecto). Migración `20261103090500_team_membership_audit_lock` (**no aplicada al Supabase remoto**): el trigger `keep_team_membership_audit` (BEFORE UPDATE) conserva `added_by` y `added_at` por API (ignora lo que mande el UPDATE); en contexto de sistema sí se pueden cambiar. Las filas anteriores quedan en null. La RLS de altas no cambió: el Responsable suma gente solo a su propio equipo. Pruebas: `tests/integration/team-protection.test.ts`.
 
 ### Permiso `publish` reservado (roles-programa, slice 2)
 
