@@ -2230,6 +2230,17 @@ h3 {
   background: var(--panel);
   border-top: 1px solid var(--line);
 }
+/* Runs behind the navigation (z-index 20) so no content shows between them,
+   whatever height the navigation really has. */
+.editor-actionbar::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));
+  background: var(--panel);
+}
 .shell[data-preview="mobile"] .editor-actionbar {
   left: 50%;
   transform: translateX(-50%);
@@ -2307,8 +2318,8 @@ h3 {
   gap: 0;
 }
 .shell:has(.editor-actionbar) .editor-block .duration-field input {
-  width: 76px;
-  padding: var(--space-2) var(--space-6) var(--space-2) var(--space-3);
+  width: 68px;
+  padding: var(--space-2) var(--space-6) var(--space-2) var(--space-2);
   appearance: textfield;
 }
 .shell:has(.editor-actionbar)
@@ -2840,8 +2851,8 @@ h3 {
   grid-template-areas:
     "handle time title duration"
     "handle meta meta duration";
-  /* Tight columns: «Alabanza y adoración» must fit beside the 76px duration at 390px. */
-  column-gap: 2px;
+  /* Tight columns: «Alabanza y adoración» must fit beside the 68px duration at 390px. */
+  column-gap: var(--space-1);
   row-gap: 2px;
   align-items: center;
   /* 72px: two 70px lines inside a 1px border, no vertical padding. */
@@ -2857,6 +2868,8 @@ h3 {
 }
 .shell .editor-timeline .editor-block .planned-time {
   grid-area: time;
+  /* Starts flush with the people line below; keeps air before the icon. */
+  padding-inline: 0 var(--space-1);
   white-space: nowrap;
   align-self: center;
   font-size: var(--text-sm);
@@ -2922,8 +2935,6 @@ h3 {
 }
 .shell .editor-timeline .editor-block .duration-field {
   grid-area: duration;
-  grid-column: auto;
-  grid-row: auto;
   flex-direction: row;
   justify-self: end;
 }
