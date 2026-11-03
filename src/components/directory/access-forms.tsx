@@ -6,7 +6,6 @@ import {
   provisionAccountInline,
   sendDirectoryRequest,
   approveDirectoryRequest,
-  type ProvisionResult,
 } from "@/app/(interno)/administracion/inline-actions";
 import { Button } from "@/components/ui/button";
 import { useFormFeedback } from "@/components/form-feedback";
