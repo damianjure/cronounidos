@@ -86,7 +86,11 @@ beforeAll(async () => {
   await db.exec(
     `create role service_role nologin;create role supabase_realtime_admin nologin;create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
   );
-  const files = readdirSync("supabase/migrations").sort();
+  // Slice 5 redefines save_member_access, which this migration rewrites by text:
+  // the test fixes the state as of the publish slice.
+  const files = readdirSync("supabase/migrations")
+    .sort()
+    .filter((f) => f < "20261103090900");
   for (const f of files.filter((f) => !f.endsWith(MIGRATION)))
     await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
   // Users that could publish (org-wide `plan`) before the migration, with the
