@@ -5,7 +5,7 @@ import { directoryFilters, directoryFilterUrl } from "@/lib/ux-forms";
 import { useDirectorySearch } from "./use-directory-search";
 import { useSearchParams, useRouter } from "next/navigation";
 import { type ReactNode } from "react";
-import { Search, Users, UserRound, Mail, ArrowLeft } from "lucide-react";
+import { Search, Users, UserRound, Mail, ArrowLeft, X } from "lucide-react";
 import { DetailSheet, useDetailStack } from "@/components/ui/detail-sheet";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import {
@@ -322,10 +322,11 @@ export function DirectoryView({
               {resultCount} {resultCount === 1 ? "resultado" : "resultados"}
             </p>
             <button
-              className="button button-ghost"
+              className="button button-outline"
               type="button"
               onClick={reset}
             >
+              <X size={16} aria-hidden="true" />
               Limpiar filtros
             </button>
           </div>
