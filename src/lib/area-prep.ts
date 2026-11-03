@@ -59,12 +59,22 @@ export const areaTask = z.object({
   assignees: z.array(assignee),
 });
 export type AreaTask = z.infer<typeof areaTask>;
+export const areaProposal = z.object({
+  id: z.uuid(),
+  title: z.string(),
+  note: z.string().nullable(),
+  required: z.boolean(),
+  mine: z.boolean(),
+  canDecide: z.boolean(),
+});
 export const areaPrepSchema = z.object({
   meetingId: z.string(),
   teamId: z.string(),
   state: z.enum(areaStates),
   canManage: z.boolean(),
   tasks: z.array(areaTask),
+  // Proposed tasks (S7) stay apart from tasks; the screen for them is a later slice.
+  proposals: z.array(areaProposal).default([]),
 });
 export type AreaPrep = z.infer<typeof areaPrepSchema>;
 
