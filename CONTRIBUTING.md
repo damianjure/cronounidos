@@ -22,6 +22,17 @@ Es una ayuda local y se puede saltear (`--no-verify`): la garantía real es la C
 npm run check   # lint + tipos + tests + build
 ```
 
+### Si la CI no corre
+Si los trabajos de GitHub Actions caen en segundos sin ejecutar pasos (sin runner: cupo o facturación de la cuenta), **un PR en rojo no dice nada de su código y uno en verde tampoco existe**. Antes de fusionar, correr en local y anotar el resultado en el PR:
+
+```sh
+npm run check                 # lint + tipos + tests + build
+npm run test:e2e              # E2E sin sesión (requiere Chromium)
+npm run test:e2e:auth:local   # E2E autenticados (requiere Docker y Supabase local)
+```
+
+Cada empuje a un PR ejecuta la CI una sola vez y cancela la corrida anterior (ver `concurrency` en `.github/workflows/ci.yml`), para gastar menos minutos.
+
 ## Base de datos
 - Migraciones nuevas en `supabase/migrations/`, con prueba RLS/SQL. **Nunca se editan migraciones ya aplicadas.**
 - **El Supabase compartido también lo usa Production.** Una migración que cambia un contrato (por ejemplo un parámetro obligatorio) rompe la versión desplegada hasta que se publique la interfaz nueva: aplicarla junto con el release, no antes.
