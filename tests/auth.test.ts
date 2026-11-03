@@ -898,3 +898,37 @@ it("recuperar traduce el límite de envíos sin mostrar el error crudo", async (
   expect(r.message).toMatch(/demasiados intentos/);
   expect(r.message).not.toContain("raw");
 });
+
+it("al cambiar la clave se cierran las otras sesiones y se conserva la actual", async () => {
+  mocks.signout.mockResolvedValue({ error: null });
+  await expect(authAction("update", { message: "" }, form())).rejects.toThrow(
+    "redirect:/inicio",
+  );
+  expect(mocks.update).toHaveBeenCalledTimes(1);
+  expect(mocks.signout).toHaveBeenCalledWith({ scope: "others" });
+  expect(mocks.update.mock.invocationCallOrder[0]).toBeLessThan(
+    mocks.signout.mock.invocationCallOrder[0],
+  );
+});
+it.each([
+  ["devuelve un error", () => Promise.resolve({ error: { message: "x" } })],
+  ["se cae", () => Promise.reject(new Error("down"))],
+])(
+  "si cerrar las otras sesiones %s, el cambio de clave igual termina",
+  async (_n, impl) => {
+    mocks.signout.mockImplementation(impl);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    await expect(authAction("update", { message: "" }, form())).rejects.toThrow(
+      "redirect:/inicio",
+    );
+    expect(warn).toHaveBeenCalledWith("auth.signout_others_failed");
+    warn.mockRestore();
+  },
+);
+it("si la clave se rechaza, no se cierra ninguna sesión", async () => {
+  mocks.update.mockResolvedValue({
+    error: { code: "weak_password", reasons: [] },
+  });
+  await authAction("update", { message: "" }, form());
+  expect(mocks.signout).not.toHaveBeenCalled();
+});
