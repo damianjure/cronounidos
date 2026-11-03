@@ -57,7 +57,7 @@ Las E2E usan el build de producción sin backend configurado. La suite SQL/RLS u
 - `supabase/migrations/`: esquema, RLS, constraints, RPCs y snapshots reproducibles.
 - `supabase/seed.sql`: solo identidades ficticias de dominio, **sin usuarios Auth**.
 - `tests/`: dominio, Auth mockeado, SQL/RLS ejecutado y PWA; Playwright desktop/mobile.
-- `.github/workflows/ci.yml`: lint, typecheck, tests/cobertura, build y E2E base/autenticadas en CI.
+- `.github/workflows/ci.yml`: lint, typecheck, tests/cobertura, build y E2E base/autenticadas. **GitHub Actions está apagado desde el 03/11/2026**: la verificación es local (ver [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## Reglas del producto
 

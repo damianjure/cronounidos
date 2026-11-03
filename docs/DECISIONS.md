@@ -382,3 +382,11 @@ Decisiones de construcción dentro de lo ya aprobado el 27/10 (no hay reglas de 
 ## Marcas laterales de estado — 30/10/2026
 
 - Se conservan las marcas laterales de color en cobertura (`[data-coverage]`) y avisos sin leer (`.notice-item.unread`). Señalan estado y siempre van acompañadas de texto; no son decorativas. Decisión del propietario tras la segunda crítica Impeccable.
+
+## GitHub Actions apagado — 03/11/2026
+
+- El propietario apagó GitHub Actions en el repositorio. Motivo: desde el 02/11 (última corrida verde, la #458) los trabajos no reciben runner (`runner_id: 0`) y terminan en 3–10 s sin pasos ni logs, también en `main`. La causa es de la cuenta o del cupo de Actions, no del workflow, y no se resolvió ni se confirmó.
+- Consecuencia: no hay verificación automática en los PR. Antes de fusionar es obligatoria la verificación local (`npm run check` y los E2E que correspondan) y su resultado se anota en el PR. El hook `pre-push` sigue siendo una ayuda, no una garantía.
+- `.github/workflows/ci.yml` se conserva (una corrida por PR; cancela las superadas): si se reactiva Actions, vuelve a ejecutarse sin más pasos.
+- Vercel no depende de Actions: los previews del PR se desplegaron mientras los trabajos fallaban.
+- Para reactivar: Settings → Actions → General → Actions permissions, y resolver antes el cupo o la facturación; confirmarlo con una corrida cuyos trabajos reciban runner.

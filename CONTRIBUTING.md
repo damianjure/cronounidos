@@ -6,7 +6,7 @@ Repositorio privado. Antes de empezar leé [AGENTS.md](AGENTS.md) y [docs/STATUS
 1. Rama propia desde `main` (`feat/…`, `fix/…`, `docs/…`, `chore/…`). Nunca se trabaja directo en `main`.
 2. Commits pequeños con [Conventional Commits](https://www.conventionalcommits.org/) (`feat(live): …`). Cada commit lleva sus tests y su documentación.
 3. TDD: primero el test en rojo, después el arreglo.
-4. PR en borrador hasta que la CI esté en verde; usar la plantilla.
+4. PR en borrador hasta que `npm run check` (y los E2E que correspondan) pasen en local; usar la plantilla.
 5. Actualizar [docs/STATUS.md](docs/STATUS.md) con cada cambio de estado y [docs/DECISIONS.md](docs/DECISIONS.md) con cada decisión.
 
 ## Antes de subir
@@ -16,14 +16,14 @@ El hook `pre-push` corre lint, tipos y tests. Se activa solo con `npm install` (
 git config core.hooksPath .githooks
 ```
 
-Es una ayuda local y se puede saltear (`--no-verify`): la garantía real es la CI. `main` no puede protegerse sin GitHub Pro, así que no se hace merge con la CI en rojo.
+Es una ayuda local y se puede saltear (`--no-verify`): no es una garantía. `main` no puede protegerse sin GitHub Pro y la CI está apagada (ver abajo), así que no se hace merge sin haber corrido la verificación local completa.
 
 ```sh
 npm run check   # lint + tipos + tests + build
 ```
 
-### Si la CI no corre
-Si los trabajos de GitHub Actions caen en segundos sin ejecutar pasos (sin runner: cupo o facturación de la cuenta), **un PR en rojo no dice nada de su código y uno en verde tampoco existe**. Antes de fusionar, correr en local y anotar el resultado en el PR:
+### Sin CI: GitHub Actions está apagado (desde el 03/11/2026)
+No hay verificación automática en los PR. Por eso **la verificación local es obligatoria antes de fusionar** y su resultado se anota en el PR:
 
 ```sh
 npm run check                 # lint + tipos + tests + build
@@ -31,7 +31,7 @@ npm run test:e2e              # E2E sin sesión (requiere Chromium)
 npm run test:e2e:auth:local   # E2E autenticados (requiere Docker y Supabase local)
 ```
 
-Cada empuje a un PR ejecuta la CI una sola vez y cancela la corrida anterior (ver `concurrency` en `.github/workflows/ci.yml`), para gastar menos minutos.
+Motivo y cómo reactivarlo: [DECISIONS.md](docs/DECISIONS.md#github-actions-apagado--03112026). Si se reactiva, `.github/workflows/ci.yml` corre una sola vez por PR y cancela la corrida anterior (`concurrency`).
 
 ## Base de datos
 - Migraciones nuevas en `supabase/migrations/`, con prueba RLS/SQL. **Nunca se editan migraciones ya aplicadas.**

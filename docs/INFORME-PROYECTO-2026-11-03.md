@@ -13,7 +13,7 @@ Fotografía del proyecto contrastada con el código de `main` (`f51c430`, PR #10
 
 El informe se escribió sin consultar Supabase ni Vercel. En una segunda pasada (03/11) hice **una única consulta de solo lectura** al ledger de migraciones del proyecto Crono para cerrar H4; todo lo demás que dice cómo está Production viene de [docs].
 
-**Segunda pasada, 03/11:** en el mismo PR se atendieron H2, H3 y H4 (columna «Estado») y se ajustó el workflow de CI (H1, parcial). Las cifras de calidad siguen siendo las de `f51c430`.
+**Segunda pasada, 03/11:** en el mismo PR se atendieron H2, H3 y H4 (columna «Estado») y se dejó el repositorio coherente con que el propietario apagó GitHub Actions (H1). Las cifras de calidad siguen siendo las de `f51c430`.
 
 ## 1. Resumen
 
@@ -21,14 +21,14 @@ El informe se escribió sin consultar Supabase ni Vercel. En una segunda pasada 
 - **El código está sano [hoy]:** lint, typecheck, 1484 tests y build pasan; cobertura 90,2 % de líneas sobre la lógica (umbral 80 %); 0 vulnerabilidades en dependencias de producción; 0 `any`, 0 `@ts-ignore`, 0 `TODO` en `src/`.
 - **La seguridad está en la base [código]:** las 78 tablas tienen RLS; solo 2 funciones `SECURITY DEFINER` son ejecutables sin sesión y un test lo exige.
 - **El problema es documental, no de código:** `STATUS.md` y otros documentos presentan como pendiente trabajo que ya está en `main`; hay 79 archivos `.md` en la raíz de `docs/` (36 son registros fechados) y 12 fuera del índice (§9–§10).
-- **Sin comprobar:** PWA en dispositivo físico, vista escenario en proyector, E2E de Playwright (el CI que debería correrlos no está ejecutando, H1) y el estado real de Supabase/Vercel (§8).
+- **Sin comprobar:** PWA en dispositivo físico, vista escenario en proyector, E2E de Playwright (GitHub Actions está apagado, H1) y el estado real de Supabase/Vercel (§8).
 
 | Área | Estado | Por qué |
 | --- | --- | --- |
 | Calidad del código | Bien | Verificaciones de §7 en verde; archivos muy grandes y una regla duplicada (§9, H5 y H11). |
 | Seguridad de datos | Bien, con abiertos | RLS completa y contrato `SECURITY DEFINER` testeado; abiertos de §8 sin verificar. |
 | Producto | En validación | Funcionalmente completo según PRD; falta aceptación física y piloto. |
-| Operación y release | Atención | El CI de GitHub no ejecuta desde el 02/11 (H1); `main` sin protección de rama [docs]; respaldo fuera de la Mac pendiente [docs]. |
+| Operación y release | Atención | GitHub Actions apagado desde el 03/11 (H1); `main` sin protección de rama [docs]; respaldo fuera de la Mac pendiente [docs]. |
 | Documentación | Atención | Estado desactualizado y duplicado; índice incompleto (§9, §10). |
 
 ## 2. Producto
@@ -108,11 +108,11 @@ Resultados del 03/11/2026 sobre `f51c430`, en Node 22.23.4 / npm 10.9.9 tras `np
 | Cobertura | `npm run test:coverage` | Líneas 90,15 %, sentencias 89,43 %, ramas 84,22 %, funciones 86,39 %; pasa los umbrales (80/80/80/75) |
 | Build | `npm run build` con Supabase vacío, como el CI | Compila sin errores ni advertencias |
 | Dependencias | `npm audit --omit=dev` | 0 vulnerabilidades |
-| E2E Playwright | `npm run test:e2e`, `test:e2e:auth:local` | **No ejecutados.** Necesitan Chromium y, los autenticados, Supabase local con Docker. El CI los define, pero hoy no está ejecutando (H1) |
+| E2E Playwright | `npm run test:e2e`, `test:e2e:auth:local` | **No ejecutados.** Necesitan Chromium y, los autenticados, Supabase local con Docker. Los definía el CI, que hoy está apagado (H1) |
 
 La cobertura mide solo `src/lib`, `src/app/api` y `src/app/auth/actions.ts` [código: `vitest.config.ts`]; los componentes y las páginas dependen de tests de página y de los E2E.
 
-**Prácticas ya establecidas [código]:** versiones exactas fijadas y `package-lock.json`; TypeScript `strict`; hook `pre-push` (lint + tipos + tests) que se activa con `npm ci` vía `prepare`; CI definido en dos trabajos (`foundation` y `authenticated-local`; hoy sin ejecutar, H1); plantilla de PR con lista de verificación; `CODEOWNERS` sobre migraciones, CI, auth y service worker; Dependabot semanal agrupado; `SECURITY.md`; tests que protegen reglas transversales (tokens de diseño, CSS válido, contrato `SECURITY DEFINER`).
+**Prácticas ya establecidas [código]:** versiones exactas fijadas y `package-lock.json`; TypeScript `strict`; hook `pre-push` (lint + tipos + tests) que se activa con `npm ci` vía `prepare`; CI definido en dos trabajos (`foundation` y `authenticated-local`; hoy apagado, H1); plantilla de PR con lista de verificación; `CODEOWNERS` sobre migraciones, CI, auth y service worker; Dependabot semanal agrupado; `SECURITY.md`; tests que protegen reglas transversales (tokens de diseño, CSS válido, contrato `SECURITY DEFINER`).
 
 ## 8. Estado de entrega
 
@@ -134,7 +134,7 @@ Ordenados por impacto. «Estado» dice si este cambio ya lo resolvió.
 
 | # | Prioridad | Hallazgo y evidencia | Acción sugerida | Estado |
 | --- | --- | --- | --- | --- |
-| H1 | Alta | **El CI de GitHub no está ejecutando nada desde el 02/11.** La última corrida verde del flujo «Verificación» es la #458 (02/11, 02:55 UTC, unos 20 min); no hubo ninguna verde después. Las 30 más recientes (#637 a #666, desde el 02/11 20:33 UTC) terminan en 3–10 s con los dos trabajos en `failure`, sin pasos ni logs, también las de `main` (#661 sobre `f51c430`, #664 sobre `89f6292`) y las de este PR (#665, #666) [hoy: API de Actions]. Un trabajo que cae en segundos sin ejecutar pasos apunta a que Actions no los está iniciando, como ya ocurrió por facturación el 29/10 [docs: GATES-AB-PRODUCCION-2026-10-29.md]; la causa no está confirmada porque no pude leer las anotaciones del check. Consecuencia: un PR en rojo hoy no dice nada sobre su código, y el «check requerido» que citan otros documentos no está protegiendo `main`. | Revisar en GitHub la facturación/límite de gasto de Actions. Mientras tanto, correr `npm run check` y los E2E en local antes de fusionar. | **Parcial.** El workflow ya no corre dos veces por empuje y cancela las superadas, y `CONTRIBUTING.md` explica qué hacer sin CI. El bloqueo es de la cuenta (los trabajos nunca reciben runner) y lo resuelve el propietario |
+| H1 | Alta | **El CI de GitHub no está ejecutando nada desde el 02/11.** La última corrida verde del flujo «Verificación» es la #458 (02/11, 02:55 UTC, unos 20 min); no hubo ninguna verde después. Las 30 más recientes (#637 a #666, desde el 02/11 20:33 UTC) terminan en 3–10 s con los dos trabajos en `failure`, sin pasos ni logs, también las de `main` (#661 sobre `f51c430`, #664 sobre `89f6292`) y las de este PR (#665, #666) [hoy: API de Actions]. Un trabajo que cae en segundos sin ejecutar pasos apunta a que Actions no los está iniciando, como ya ocurrió por facturación el 29/10 [docs: GATES-AB-PRODUCCION-2026-10-29.md]; la causa no está confirmada porque no pude leer las anotaciones del check. Consecuencia: un PR en rojo hoy no dice nada sobre su código, y el «check requerido» que citan otros documentos no está protegiendo `main`. | Revisar en GitHub la facturación/límite de gasto de Actions. Mientras tanto, correr `npm run check` y los E2E en local antes de fusionar. | **Resuelto por decisión.** El propietario apagó GitHub Actions el 03/11 (lo informó él; no se pudo comprobar desde la API). Quedó en `DECISIONS.md`; `CONTRIBUTING.md` y la plantilla de PR exigen ahora la verificación local. El workflow se conserva, con una sola corrida por PR, por si se reactiva |
 | H2 | Alta | **`STATUS.md` «En curso» mezcla lo fusionado con lo pendiente.** Dice que `feat/wireframes-alta` está «sin push», pero es el PR #102 ya fusionado; A1–A3d son #96–#101; «Sin PRs de fase 2 abiertos todavía» tras fusionar #66; las entradas 5.1 y 5.7 están duplicadas [código]. | Mover lo fusionado a [STATUS-HISTORIAL.md](STATUS-HISTORIAL.md) y dejar solo lo abierto, como indica su propia sección «Reglas de mantenimiento». | **Hecho.** Lo fusionado pasó al historial sin perder detalle (se omitieron dos versiones previas de 5.1 y 5.7); `STATUS.md` queda con lo abierto y una nueva sección de decisiones |
 | H3 | Alta | **`DATABASE.md` dice «no aplicadas al Supabase remoto»** en los títulos del paso 5 (línea 57) y del paso 6 (línea 163), pero esas migraciones (`20261030100000` a `20261031100600`, 23 archivos) se aplicaron el 29/10 [docs: STATUS-HISTORIAL.md]. | Corregir ambos títulos. | **Hecho,** y se corrigieron las demás marcas iguales del archivo («no aplicada», «solo local», «pendiente de aplicar»: líneas 19, 34, 73, 75, 123, 129, 165 y 180 del original) |
 | H4 | Media | **Dos migraciones del 02/11 con estado contradictorio.** `STATUS.md` decía que el filtro de etiquetas (`20261102232629`) no estaba aplicado a ningún remoto, mientras los commits `88b9fc3` y `8ea87cb` igualaban los archivos «a su versión de producción». | Consultar el ledger y corregir `STATUS.md`. | **Hecho.** El ledger de producción (solo lectura, 03/11) incluye `20261102231842` y `20261102232629`: están aplicadas. Corregido en `STATUS.md` y `DATABASE.md` |
@@ -143,7 +143,7 @@ Ordenados por impacto. «Estado» dice si este cambio ya lo resolvió.
 | H7 | Media | **Índice incompleto:** 12 de 78 documentos no están en `docs/README.md`, entre ellos dos que `STATUS.md` cita como vigentes: `ULTIMO-ULTIMO-ULTIMO.md` y `REVISION-TEXTOS-2026-10-30.md`. | Enlazar los vigentes; el resto es histórico. | **Hecho** para los vigentes y este informe |
 | H8 | Media | **`README.md` raíz** enviaba «Qué queda pendiente ahora» a `PENDIENTES-2026-10-27.md`, que `docs/README.md` declara histórico. | Apuntar a `STATUS.md` y a §8 de este informe. | **Hecho** |
 | H9 | Media | **Nombre provisorio y contenido a medias:** `ULTIMO-ULTIMO-ULTIMO.md` lista como pendientes las fases 2–5, que `STATUS.md` ya da por implementadas. | Renombrar (p. ej. `REDISENO-PENDIENTES-2026-11-01.md`), depurar lo cumplido y actualizar el enlace de `STATUS.md` línea 28. | Pendiente |
-| H10 | Media | **`main` sin protección de rama** [docs: README.md]; otros documentos hablan de un «check requerido» [docs: ULTIMO-ULTIMO-ULTIMO.md]. Hoy el freno real es el hook local y `CODEOWNERS`, porque el CI no está ejecutando (H1). | Revisar la configuración en GitHub y unificar lo que dicen los documentos. | Pendiente [sin verificar] |
+| H10 | Media | **`main` sin protección de rama** [docs: README.md]; otros documentos hablan de un «check requerido» [docs: ULTIMO-ULTIMO-ULTIMO.md]. Hoy el freno real es el hook local y `CODEOWNERS`, porque Actions está apagado (H1). | Revisar la configuración en GitHub y unificar lo que dicen los documentos. | Pendiente [sin verificar] |
 | H11 | Baja | **Archivos muy grandes:** `meeting-editor.tsx` 1906 líneas, `live-console.tsx` 1093, `globals.css` 4290. Un merge ya dejó reglas CSS vacías y rompió el build sin romper tests unitarios (hoy lo cubre `tests/css-valid.test.ts`) [docs: STATUS.md]. | Extraer por partes dentro de los PR 3.x/4.x ya planeados. | Planificado en `STATUS.md` |
 | H12 | Baja | **Node sin fijar:** README y CI piden Node 24, pero no hay `engines` ni `.nvmrc`. Hoy todo pasó en Node 22.23.4, lo que no cambia el requisito. | Agregar `engines` o `.nvmrc`. | Pendiente |
 | H13 | Baja | **Dependencias:** sin vulnerabilidades, 12 paquetes con versión nueva (casi todos parches/menores); `eslint` 9.39.5 figura como no soportado y hay mayores disponibles (ESLint 10, TypeScript 7, `temporal-polyfill` 1.x) [hoy: `npm outdated`]. | Dependabot cubre menores y parches; planificar los mayores aparte. | Sin acción inmediata |
