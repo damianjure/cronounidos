@@ -434,3 +434,10 @@ Decisiones de construcción dentro de lo ya aprobado el 27/10 (no hay reglas de 
 - **El paquete fijo del Colabora de Programa** queda en plan y edit_schedule; `read_people` y `read_content` pasan a venir del interruptor (activos por defecto, sin cambio de estado inicial).
 - **Un solo dueño** sigue siendo `private.sync_org_derived_grants`; cambiar un interruptor resincroniza a todo el equipo por trigger, y bajar de nivel o quitar a la persona retira los grants.
 - **UI mínima** en «Equipo del área» (`/mi-area/equipo`): la sección «Interruptores del área» la ven y editan el Responsable de su área y Admin (que elige cualquier equipo activo). Quien no es Responsable ni Admin ve el rechazo existente. «Mi área» y la navegación son del slice 13.
+
+## Roles por equipo · slice 7, control del vivo — 03/11/2026
+
+- Mapeo de `transition_live`: «iniciar la reunión» = `start`; «cerrar la reunión» = `close`; el resto (`next`, `next_part`, `finish_block`) son pasos intermedios con `operate_live`. Solo Responsable de Programa o Admin inician y cierran.
+- Ceder: destinatarios válidos = Admin, Responsable de Programa o Colabora de Programa, siempre con `operate_live` a nivel organización (el Colabora lo tiene solo con el interruptor activo). Quién cede no cambia: el controlador actual (o Admin) con `operate_live`.
+- Tomar: la opción conservadora: `operate_live` Y ser ese delegado. Consecuencia: un Colabora de otra área con el interruptor activo puede operar pasos solo si no hay controlador distinto, pero no puede tomar ni recibir el control. Decisión abierta para el propietario.
+- El rol especial `production` suelto ya no habilita ceder ni tomar (los Producción migraron a Programa en el slice 5).
