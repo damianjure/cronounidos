@@ -126,19 +126,14 @@ describe("program as a base area (all migrations)", () => {
     });
   });
 
-  describe("is_production keeps its previous behavior (compatibility until slice 5)", () => {
+  describe("is_production answers for the Responsable de Programa (slice 5)", () => {
     it("is true for the special role Producción and for Admin", async () => {
       expect(await flag(production, "private.is_production")).toBe(true);
       expect(await flag(admin, "private.is_production")).toBe(true);
     });
-    it("is false for the rest, Responsable de Programa included for now", async () => {
-      for (const u of [
-        plain,
-        musicResp,
-        commonResp,
-        programCollab,
-        programResp,
-      ])
+    it("is true for the Responsable de Programa and false for the rest", async () => {
+      expect(await flag(programResp, "private.is_production")).toBe(true);
+      for (const u of [plain, musicResp, commonResp, programCollab])
         expect(await flag(u, "private.is_production")).toBe(false);
       expect(await flag(outsider, "private.is_production")).toBe(false);
     });
