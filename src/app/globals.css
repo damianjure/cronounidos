@@ -1,6 +1,4 @@
 @import "tailwindcss";
-/* Las skills externas no son plantillas de la aplicación. */
-@source not "../../.agents";
 /* Design tokens: the single source of truth for color, space and type. */
 @import "./tokens.css";
 @theme inline {
