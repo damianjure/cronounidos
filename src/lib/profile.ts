@@ -1,0 +1,74 @@
+import { z } from "zod";
+import { optionalPhone } from "./contact-input";
+
+// What an account tells the app about itself on first entry. The sign-in
+// (Google or email) only prefills it; the person confirms before saving.
+const name = z.string().trim().min(1).max(60);
+export const profileInput = z.object({
+  firstName: name,
+  lastName: name,
+  phone: optionalPhone,
+});
+
+export const PLACEHOLDER_NAME = "Nueva cuenta";
+
+export type ProfileRow = {
+  display_name?: string | null;
+  first_name?: string | null;
+  last_name?: string | null;
+  phone?: string | null;
+  profile_completed_at?: string | null;
+};
+
+// A display name is one string; without a surname column filled in by the
+// provider the last word is the surname. It is only a guess for the form.
+export function splitName(display: string | null | undefined) {
+  const parts = (display ?? "").trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0 || display?.trim() === PLACEHOLDER_NAME)
+    return { first: "", last: "" };
+  if (parts.length === 1) return { first: parts[0], last: "" };
+  return { first: parts.slice(0, -1).join(" "), last: parts.at(-1) ?? "" };
+}
+
+export type ProfileFieldKey = "firstName" | "lastName" | "phone";
+export type ProfilePrefill = {
+  values: Record<ProfileFieldKey, string>;
+  // Fields the provider supplied (shown with a «tomado de Google» note).
+  fromProvider: ProfileFieldKey[];
+  // Fields still empty, in the order the form shows them: missing first.
+  order: ProfileFieldKey[];
+};
+
+export function profilePrefill(
+  row: ProfileRow | null,
+  provider: string | null | undefined,
+): ProfilePrefill {
+  const guess = splitName(row?.display_name);
+  const values: Record<ProfileFieldKey, string> = {
+    firstName: row?.first_name ?? guess.first,
+    lastName: row?.last_name ?? guess.last,
+    phone: row?.phone ?? "",
+  };
+  const fromProvider: ProfileFieldKey[] =
+    provider === "google"
+      ? (["firstName", "lastName"] as const).filter(
+          (k) =>
+            !!(k === "firstName" ? row?.first_name : row?.last_name) &&
+            !row?.profile_completed_at,
+        )
+      : [];
+  const keys: ProfileFieldKey[] = ["firstName", "lastName", "phone"];
+  const missing = keys.filter((k) => !values[k]);
+  return {
+    values,
+    fromProvider,
+    order: [...missing, ...keys.filter((k) => values[k])],
+  };
+}
+
+// null = unknown (migration not applied or read failed): the caller must not
+// block anyone, because this is a convenience and not an access control.
+export function profileCompletion(row: ProfileRow | null | undefined) {
+  if (!row || row.profile_completed_at === undefined) return null;
+  return row.profile_completed_at !== null;
+}

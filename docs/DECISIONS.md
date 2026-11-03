@@ -1,5 +1,12 @@
 # Decisiones aprobadas — Crono Unidos
 
+## Datos del perfil al primer ingreso — 03/11/2026
+
+- Se piden nombre, apellido y teléfono (opcional), elegido por el propietario. Viven en `profiles`, no en `person_contacts`: esa tabla cuelga de una persona del directorio y la cuenta todavía no está vinculada a ninguna. El teléfono lo leen la propia cuenta y los administradores de su organización (política `read_profiles` existente); al vincular la cuenta con una persona, el administrador puede copiarlo al contacto.
+- Google aporta solo lo que su consentimiento básico muestra (nombre, correo); no se agregan permisos. El formulario no es una aprobación: el acceso sigue dependiendo de un líder.
+- Escritura únicamente por `complete_my_profile`; el formulario nunca elige de quién es el perfil.
+- La visita guiada queda como [propuesta](producto/PRIMERA-VISITA-GUIADA-2026-11-03.md), sin implementar.
+
 ## PR 1.2 · Excepción puntual de integración (#55–#58)
 
 El propietario autorizó expresamente integrar la cadena y hacer merge a `main`, con conocimiento de que puede disparar el despliegue a producción. La excepción acepta la verificación local y la separación documentada de fallos de la base en lugar de GitHub Actions, cuyos jobs no arrancan por facturación. **Actions sigue no ejecutado/no disponible: no se considera verde.**

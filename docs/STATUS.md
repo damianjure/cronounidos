@@ -4,6 +4,14 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Datos del perfil al primer ingreso y precarga desde Google — 03/11/2026 · PR pendiente (borrador)
+
+- Migración `20261103120000_profile_completion` (**local; no aplicada al Supabase compartido**): `profiles.first_name`, `last_name`, `phone`, `profile_completed_at`; `private.new_profile` ahora lee `full_name`/`given_name`/`family_name` de Google (antes una cuenta de Google quedaba como «Nueva cuenta»); RPC `complete_my_profile` (única vía de escritura: `profiles` no tiene política UPDATE). Las cuentas ya aprobadas quedan como completas.
+- `/completar-perfil`: nombre, apellido y teléfono (opcional). Con Google se precargan nombre y apellido y se muestran **primero los datos que Google no trae** (el teléfono); con correo y contraseña se piden todos. `/pendiente` e `/inicio` envían ahí a quien no lo completó; guardar los datos **no aprueba ni da permisos**. Si la lectura falla o la migración no está aplicada, no bloquea a nadie.
+- Sin scopes nuevos de Google (`openid email profile`): el teléfono no está disponible sin un permiso sensible, por eso se pide. Foto de perfil: no se guarda.
+- Visita guiada: solo propuesta, [PRIMERA-VISITA-GUIADA](producto/PRIMERA-VISITA-GUIADA-2026-11-03.md), con decisiones pendientes para el propietario.
+- **Orden de despliegue:** aplicar la migración antes de fusionar (si no, `/inicio` pierde el saludo y `/completar-perfil` redirige a `/inicio` hasta que exista la columna). Sin verificar con un Google real ni en dispositivo.
+
 ### Docs ordenados, Prettier exigido y procedimiento local — 03/11/2026 · PR pendiente (borrador)
 
 - `docs/` reorganizado en `informes/`, `producto/` y `archivo/` (37 documentos fechados, `diagramas/` y `qa/`), con los enlaces reescritos y los 7 enlaces rotos de `investigacion/` corregidos. Detalle: [DECISIONS](DECISIONS.md#reorganización-de-docs--03112026).

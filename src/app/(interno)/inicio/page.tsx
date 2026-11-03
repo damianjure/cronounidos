@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { profileCompletion } from "@/lib/profile";
 import { ChevronRight } from "lucide-react";
 import { appPath } from "@/lib/app-path";
 import { dateLabel, timeLabel } from "@/lib/date-label";
@@ -57,10 +59,13 @@ export default async function Dashboard() {
       // Decoration only: a failed read just drops the greeting.
       access.client
         .from("profiles")
-        .select("display_name")
+        .select("display_name,profile_completed_at")
         .eq("user_id", access.user.id)
         .maybeSingle(),
     ]);
+  // First entry: complete the data before the dashboard. Unknown (read failed
+  // or migration pending) never blocks.
+  if (profileCompletion(profile.data) === false) redirect("/completar-perfil");
   const greeting = firstName(profile.data?.display_name);
   // A failed or malformed summary just hides the card.
   const introParsed = welcome.safeParse(intro.data);

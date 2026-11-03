@@ -71,3 +71,8 @@ Quedan separados y pendientes: cancelación real, salida/reingreso, cuenta nueva
 ## Preview vigente — 20/10/2026, contactos
 
 El despliegue Preview de contactos es `dpl_6RkSCAnEjvFijS5rDrC9nctU58gc`, fuente `0bcb024`, bajo el mismo alias/APP_URL autorizados y con Google habilitado solo en Preview. Brave conservó la sesión e ingresó al directorio; esto no es una repetición de todo el flujo OAuth ni cierra sus casos pendientes. No se cambió el cliente, su secreto, scopes o proveedor. Aplicación Production sin promover. [Estado](STATUS.md).
+
+
+## Datos de la cuenta — 03/11/2026
+
+Con el consentimiento básico (`openid email profile`, sin scopes nuevos) Google entrega nombre, apellido y correo; la app los precarga en `/completar-perfil` y pide aparte lo que Google no trae (teléfono, que exigiría un permiso sensible). Antes de esto, una cuenta creada con Google quedaba con el nombre «Nueva cuenta». No se guarda la foto. Sin probar con una cuenta real de Google: los tests cubren el trigger con metadatos ficticios.
