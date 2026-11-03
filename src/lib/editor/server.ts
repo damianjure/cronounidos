@@ -24,6 +24,16 @@ export const editorContext = cache(async function editorContext() {
   if (!data) throw new EditorPermissionDeniedError();
   return a;
 });
+// Publishing needs `publish` on top of the draft permissions; the database
+// enforces it, this only decides whether the editor offers the button.
+export async function canPublish() {
+  const a = await editorContext();
+  const { data, error } = await a.client.rpc("can_publish_meetings", {
+    p_org: a.orgId,
+  });
+  if (error) throw new Error("No se pudieron verificar los permisos.");
+  return data === true;
+}
 export async function loadSnapshot(meetingId: string) {
   const a = await editorContext();
   const { data, error } = await a.client.rpc("get_editor_snapshot", {

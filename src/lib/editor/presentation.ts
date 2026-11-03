@@ -78,6 +78,24 @@ export function editorHeadingSummary({
     status: busy ? "Guardando…" : dirty ? "Cambios sin guardar" : "Guardado ✓",
   };
 }
+// Publishing is a separate permission from editing the draft: without it the
+// button stays visible but disabled, with the reason next to it.
+export function publishAction({
+  canPublish,
+  busy,
+  blockCount,
+}: {
+  canPublish: boolean;
+  busy: boolean;
+  blockCount: number;
+}) {
+  return {
+    disabled: busy || blockCount === 0 || !canPublish,
+    note: canPublish
+      ? null
+      : "No tenés permiso para publicar. Podés guardar el borrador; quien publica lo revisa y lo publica.",
+  };
+}
 export function countLabel(count: number, one: string, many: string) {
   return `${count} ${count === 1 ? one : many}`;
 }

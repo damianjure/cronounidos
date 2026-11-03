@@ -63,6 +63,7 @@ import { useUnsavedChanges } from "./use-unsaved-changes";
 import {
   blockPresentation,
   editorHeadingSummary,
+  publishAction,
 } from "@/lib/editor/presentation";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import { useDetailStack } from "@/components/ui/detail-sheet";
@@ -94,6 +95,7 @@ export function MeetingEditor({
   initialBlock,
   unavailability = [],
   canCreatePerson = demo,
+  canPublish = true,
 }: {
   initial: EditorSnapshot;
   catalog: Catalog;
@@ -101,6 +103,8 @@ export function MeetingEditor({
   initialBlock?: string;
   // «Crear persona» needs the directory create permission (`assign`).
   canCreatePerson?: boolean;
+  // Drafting and publishing are separate permissions; the database enforces it.
+  canPublish?: boolean;
   // Marked days of people the session can assign (dates only, no notes).
   unavailability?: { person_id: string; starts_on: string; ends_on: string }[];
 }) {
@@ -441,6 +445,11 @@ export function MeetingEditor({
     busy,
     dirty,
   });
+  const publish = publishAction({
+    canPublish,
+    busy,
+    blockCount: snapshot.blocks.length,
+  });
   async function requestPublish() {
     const current = snapshot;
     if (
@@ -632,6 +641,11 @@ export function MeetingEditor({
                 {headingSummary.publication}
               </p>
             )}
+            {publish.note && (
+              <p className="editor-publication-note" role="note">
+                {publish.note}
+              </p>
+            )}
           </div>
           {/* Fixed above the bottom navigation; first in DOM so focus order
               follows the visual priority of the primary actions. */}
@@ -653,7 +667,7 @@ export function MeetingEditor({
               Guardar borrador
             </Button>
             <Button
-              disabled={busy || !snapshot.blocks.length}
+              disabled={publish.disabled}
               onClick={() => void requestPublish()}
             >
               {demo ? "Simular publicación" : "Publicar"}
@@ -673,6 +687,11 @@ export function MeetingEditor({
                   <span className="muted">{headingSummary.publication}</span>
                 )}
               </div>
+              {publish.note && (
+                <p className="editor-publication-note" role="note">
+                  {publish.note}
+                </p>
+              )}
             </div>
             <div className="editor-toolbar">
               <span
@@ -690,7 +709,7 @@ export function MeetingEditor({
                 Guardar borrador
               </Button>
               <Button
-                disabled={busy || !snapshot.blocks.length}
+                disabled={publish.disabled}
                 onClick={() => void requestPublish()}
               >
                 {demo ? "Simular publicación" : "Publicar"}

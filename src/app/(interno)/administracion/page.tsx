@@ -309,6 +309,7 @@ export default async function Admin({
                       ["read_people", "Consultar personas"],
                       ["read_content", "Consultar notas y contenidos"],
                       ["plan", "Planificar"],
+                      ["publish", "Publicar cronogramas"],
                       [
                         "edit_schedule",
                         "Editar cronogramas y responsables de bloques",
