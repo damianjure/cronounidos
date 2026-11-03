@@ -428,3 +428,13 @@ El propietario pidió ordenar lo que había quedado afuera de la limpieza anteri
 - Los dos inventarios con hash de `docs/investigacion/crono-us/fuentes-*.json` se dejaron sin tocar: son registros de procedencia y siguen citando las rutas de entonces.
 - Los 7 enlaces rotos de `docs/investigacion/`: 5 apuntaban a PDF que nunca estuvieron en git (se generaron fuera del repo) y ahora lo dicen en texto; 2 apuntaban a archivos hermanos que viven en la carpeta superior y se corrigieron.
 - Convención: un archivo vivo no lleva fecha en el nombre; uno fechado es un registro y va en una de esas tres carpetas. Está escrita en [docs/README.md](README.md).
+
+## Procedimiento local obligatorio y Prettier exigido — 03/11/2026
+
+Con GitHub Actions apagado ([entrada anterior](#github-actions-apagado--03112026)) no hay verificación automática. A pedido del propietario se fijó un procedimiento local:
+
+- **`npm run verify`** (`scripts/verify-local.mjs`): lint, tipos, formato, tests con cobertura, build sin backend y `npm audit --omit=dev`; se detiene en el primer fallo, avisa si el árbol tiene cambios sin commitear o si no es Node 24, y imprime un bloque en Markdown con el commit para pegar en el PR. Con `--e2e` y `--e2e-auth` suma los E2E.
+- **Hook `pre-push`**: lint, tipos, formato y tests. Se activa con `npm install`; se puede saltear con `--no-verify`, así que es una ayuda y no una garantía.
+- **Regla de fusión**: no se fusiona un PR sin el bloque de `verify` del último commit pegado en él, y sin pasos fallidos. La comprueba quien fusiona; no hay forma de imponerla desde GitHub (el plan Free no permite proteger `main`).
+- **Prettier es obligatorio** para `src/`, `tests/`, `scripts/` y los `.ts`/`.mjs` de la raíz (`npm run format`, `npm run format:check`). Se reformatearon 163 archivos en un commit de estilo aparte, comprobado con `prettier --debug-check`, lint, tipos, 1471 tests y build; ese commit está en `.git-blame-ignore-revs`.
+- **Límite reconocido**: es una convención que depende de las personas. Si se vuelve a activar Actions, `ci.yml` ya ejecuta los mismos pasos y este procedimiento pasa a ser un complemento.

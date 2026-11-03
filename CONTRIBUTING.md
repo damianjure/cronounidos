@@ -6,32 +6,28 @@ Repositorio privado. Antes de empezar leé [AGENTS.md](AGENTS.md) y [docs/STATUS
 1. Rama propia desde `main` (`feat/…`, `fix/…`, `docs/…`, `chore/…`). Nunca se trabaja directo en `main`.
 2. Commits pequeños con [Conventional Commits](https://www.conventionalcommits.org/) (`feat(live): …`). Cada commit lleva sus tests y su documentación.
 3. TDD: primero el test en rojo, después el arreglo.
-4. PR en borrador hasta que `npm run check` (y los E2E que correspondan) pasen en local; usar la plantilla.
+4. PR en borrador hasta que `npm run verify` pase en local; pegar su bloque en el PR y usar la plantilla.
 5. Actualizar [docs/STATUS.md](docs/STATUS.md) con cada cambio de estado y [docs/DECISIONS.md](docs/DECISIONS.md) con cada decisión.
 
-## Antes de subir
-El hook `pre-push` corre lint, tipos y tests. Se activa solo con `npm install` (`prepare`) o a mano:
+## Verificación local (obligatoria: no hay CI)
+GitHub Actions está apagado desde el 03/11/2026 ([DECISIONS](docs/DECISIONS.md#github-actions-apagado--03112026)). Un PR en rojo o en verde en GitHub no dice nada de su código: la verificación depende de quien contribuye. Hay dos barreras.
+
+1. **Al subir (`pre-push`, automática).** Corre lint, tipos, formato y tests. Se activa sola con `npm install` (`prepare`) o a mano: `git config core.hooksPath .githooks`. Se puede saltear con `--no-verify`, así que no es una garantía.
+2. **Antes de fusionar (manual, obligatoria).** `npm run verify` corre lint, tipos, formato, tests con cobertura, build y auditoría de dependencias, y al final imprime un bloque en Markdown con el commit y el resultado de cada paso. **Ese bloque se pega en el PR y tiene que ser del último commit**: si se cambió algo después, se vuelve a correr. Quien fusiona comprueba que el SHA coincide con la cabeza del PR y que ningún paso falló.
 
 ```sh
-git config core.hooksPath .githooks
+npm run verify                   # lo obligatorio
+npm run verify -- --e2e          # suma los E2E sin sesión (requiere Chromium)
+npm run verify -- --e2e-auth     # suma los E2E autenticados (requiere Docker y Supabase local)
+npm run check                    # versión corta: lint + tipos + formato + tests + build
 ```
 
-Es una ayuda local y se puede saltear (`--no-verify`): no es una garantía. `main` no puede protegerse sin GitHub Pro y la CI está apagada (ver abajo), así que no se hace merge sin haber corrido la verificación local completa.
+Si el cambio toca permisos, RLS, sesión o el modo en vivo, correr los E2E autenticados o dejar escrito en el PR que no se corrieron. Si `verify` falla, no se fusiona.
 
-```sh
-npm run check   # lint + tipos + tests + build
-```
+Si Playwright dice que no encuentra el navegador (hay otra versión instalada), instalar el que pide con `npx playwright install chromium` o apuntar a uno ya instalado con `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/ruta/al/chrome`.
 
-### Sin CI: GitHub Actions está apagado (desde el 03/11/2026)
-No hay verificación automática en los PR. Por eso **la verificación local es obligatoria antes de fusionar** y su resultado se anota en el PR:
-
-```sh
-npm run check                 # lint + tipos + tests + build
-npm run test:e2e              # E2E sin sesión (requiere Chromium)
-npm run test:e2e:auth:local   # E2E autenticados (requiere Docker y Supabase local)
-```
-
-Motivo y cómo reactivarlo: [DECISIONS.md](docs/DECISIONS.md#github-actions-apagado--03112026). Si se reactiva, `.github/workflows/ci.yml` corre una sola vez por PR y cancela la corrida anterior (`concurrency`).
+### Formato
+Prettier es obligatorio para `src/`, `tests/`, `scripts/` y los `.ts`/`.mjs` de la raíz: `npm run format` lo aplica y `npm run format:check` lo comprueba (también lo corren el hook y `verify`). El reformateo masivo del 03/11/2026 está en `.git-blame-ignore-revs`; `npm install` configura `git blame` para ignorarlo (a mano: `git config blame.ignoreRevsFile .git-blame-ignore-revs`).
 
 ## Base de datos
 - Migraciones nuevas en `supabase/migrations/`, con prueba RLS/SQL. **Nunca se editan migraciones ya aplicadas.**

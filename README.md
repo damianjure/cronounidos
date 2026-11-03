@@ -35,9 +35,13 @@ Para conectar datos, copiá `.env.example` a `.env.local` y completá las variab
 
 ## Verificación
 
+GitHub Actions está apagado: la verificación es local y obligatoria. `npm run verify` corre todo y deja un bloque para pegar en el PR (ver [CONTRIBUTING.md](CONTRIBUTING.md)). Los pasos sueltos:
+
 ```sh
+npm run verify
 npm run lint
 npm run typecheck
+npm run format:check
 npm test
 npm run test:coverage
 npm run build
