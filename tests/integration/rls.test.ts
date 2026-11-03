@@ -61,16 +61,18 @@ describe("SQL real y RLS con auth.uid simulado (no servicio Auth)", () => {
     await db.exec(
       `insert into public.person_contacts(org_id,person_id,email,phone) values('${org}','${person}','demo@example.invalid','+54 11 5555 0100'),('${otherOrg}','${uid(802)}','other@example.invalid',null)`,
     );
-    for (const n of [1, 3, 5])
-      expect(
-        (
-          await asUser(
-            n,
-            `select email from public.person_contacts where org_id='${org}'`,
-          )
-        ).rows,
-      ).toEqual([{ email: "demo@example.invalid" }]);
-    for (const n of [2, 4, 6, 7])
+    // S10 (slice 8): only Admin, the Responsable de Programa and the Responsable
+    // of the person's team (area_roles) read contacts. A loose manage_contacts
+    // planner (3) and a grants-only team leader (5) no longer do.
+    expect(
+      (
+        await asUser(
+          1,
+          `select email from public.person_contacts where org_id='${org}'`,
+        )
+      ).rows,
+    ).toEqual([{ email: "demo@example.invalid" }]);
+    for (const n of [2, 3, 4, 5, 6, 7])
       expect(
         (
           await asUser(
@@ -114,10 +116,19 @@ describe("SQL real y RLS con auth.uid simulado (no servicio Auth)", () => {
     await db.exec(
       `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${team}','${person}')`,
     );
+    // The loose manage_contacts planner no longer reads, so UPDATE finds no row.
     expect(
       (
         await asUser(
           3,
+          `update public.person_contacts set phone=null where person_id='${person}' returning person_id`,
+        )
+      ).rows,
+    ).toEqual([]);
+    expect(
+      (
+        await asUser(
+          1,
           `update public.person_contacts set phone=null where person_id='${person}' returning person_id`,
         )
       ).rows,
