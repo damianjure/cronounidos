@@ -25,14 +25,25 @@ export const editorContext = cache(async function editorContext() {
   return a;
 });
 // Publishing needs `publish` on top of the draft permissions; the database
-// enforces it, this only decides whether the editor offers the button.
+// enforces it, this only decides whether the editor offers the button. It
+// fails closed (no button, editor still usable) so a missing migration or a
+// transient error never takes the draft down with it. Only the error code is
+// logged: never SQL details.
 export async function canPublish() {
   const a = await editorContext();
-  const { data, error } = await a.client.rpc("can_publish_meetings", {
-    p_org: a.orgId,
-  });
-  if (error) throw new Error("No se pudieron verificar los permisos.");
-  return data === true;
+  try {
+    const { data, error } = await a.client.rpc("can_publish_meetings", {
+      p_org: a.orgId,
+    });
+    if (error) {
+      console.error("can_publish_meetings failed", error.code ?? "unknown");
+      return false;
+    }
+    return data === true;
+  } catch {
+    console.error("can_publish_meetings failed", "unavailable");
+    return false;
+  }
 }
 export async function loadSnapshot(meetingId: string) {
   const a = await editorContext();

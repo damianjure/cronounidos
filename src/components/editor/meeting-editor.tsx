@@ -450,6 +450,12 @@ export function MeetingEditor({
     busy,
     blockCount: snapshot.blocks.length,
   });
+  // Shown in both layouts when the session cannot publish.
+  const publishNote = publish.note && (
+    <p className="editor-publication-note" role="note">
+      {publish.note}
+    </p>
+  );
   async function requestPublish() {
     const current = snapshot;
     if (
@@ -641,11 +647,7 @@ export function MeetingEditor({
                 {headingSummary.publication}
               </p>
             )}
-            {publish.note && (
-              <p className="editor-publication-note" role="note">
-                {publish.note}
-              </p>
-            )}
+            {publishNote}
           </div>
           {/* Fixed above the bottom navigation; first in DOM so focus order
               follows the visual priority of the primary actions. */}
@@ -687,11 +689,7 @@ export function MeetingEditor({
                   <span className="muted">{headingSummary.publication}</span>
                 )}
               </div>
-              {publish.note && (
-                <p className="editor-publication-note" role="note">
-                  {publish.note}
-                </p>
-              )}
+              {publishNote}
             </div>
             <div className="editor-toolbar">
               <span

@@ -73,10 +73,39 @@ describe("canPublish", () => {
     session(false);
     expect(await canPublish()).toBe(false);
   });
-  it("fails closed with a readable error when the lookup fails", async () => {
-    session(null, { message: "offline" });
-    await expect(canPublish()).rejects.toThrow(
-      "No se pudieron verificar los permisos.",
-    );
+  it("fails closed when the lookup fails and logs only the error code, never SQL details", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    session(null, {
+      code: "42883",
+      message: "function private_detail missing",
+    });
+    expect(await canPublish()).toBe(false);
+    const logged = JSON.stringify(spy.mock.calls);
+    expect(logged).toContain("42883");
+    expect(logged).not.toContain("private_detail");
+    spy.mockRestore();
+  });
+  it("fails closed when the lookup itself throws", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const rpc = vi.fn(async (name: string) => {
+      if (name === "can_edit_meetings") return { data: true, error: null };
+      throw new Error("network down");
+    });
+    m.access.mockResolvedValue({
+      state: "approved",
+      orgId: "org",
+      client: { rpc },
+    });
+    expect(await canPublish()).toBe(false);
+    spy.mockRestore();
+  });
+  it("still refuses a session that cannot edit, instead of hiding it", async () => {
+    const rpc = vi.fn(async () => ({ data: false, error: null }));
+    m.access.mockResolvedValue({
+      state: "approved",
+      orgId: "org",
+      client: { rpc },
+    });
+    await expect(canPublish()).rejects.toThrow();
   });
 });
