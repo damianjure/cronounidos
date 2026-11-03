@@ -22,6 +22,11 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 - **Revisión del Supabase real (solo lectura, 03/11):** plan Free; una sola cuenta (la del administrador, con correo y Google); ninguna invitación enviada nunca; migración de perfil sin aplicar. Detalle en la sección 0 del plan de implementación. **No se pudo ver** la configuración de Auth (plantillas, largo mínimo, cambio seguro, avisos).
 - **Decidido:** largo 10, chequeo propio, sin captcha, se elimina la contraseña temporal; **invitación como pre-aprobación** (PR propio, pendiente) y un [mail de invitación](producto/EMAIL-INVITACION-2026-11-03.md) con el rol y los permisos (propuesta, sin implementar). El #113 (perfil y foto) se fusionó en `main` el 03/11/2026 y su migración está aplicada en producción. **Sin verificar:** NIST SP 800-63B-4 y OWASP no se pudieron abrir desde la sesión.
 
+### Contraseñas robustas, parte 3: enlaces a prueba de escáneres — 03/11/2026 · PR apilado sobre el #116
+
+- Abrir el enlace del correo (alta, invitación, recuperación) **ya no lo gasta**: `GET /auth/confirm` solo valida la forma y lleva a `/confirmar-enlace`, una página con un botón («Continuar», «Aceptar invitación», «Confirmar mi correo»). El enlace se usa al apretar el botón, que es un POST (`confirmLink`), y los escáneres de correo solo hacen GET. La página no se indexa y no manda `Referer`. Las plantillas de correo y la configuración remota **no cambian**: los correos ya enviados caen en el mismo enlace.
+- Tests: el GET nunca llama a `verifyOtp`; tipos o tokens inválidos van a «pedir otro»; el botón verifica y sigue a la pantalla que corresponde; la página y sus textos. **Sin E2E** (no hay Supabase local en la sesión) y sin probar con un escáner ni un correo real.
+
 ### Docs ordenados, Prettier exigido y procedimiento local — 03/11/2026 · PR pendiente (borrador)
 
 - `docs/` reorganizado en `informes/`, `producto/` y `archivo/` (37 documentos fechados, `diagramas/` y `qa/`), con los enlaces reescritos y los 7 enlaces rotos de `investigacion/` corregidos. Detalle: [DECISIONS](DECISIONS.md#reorganización-de-docs--03112026).

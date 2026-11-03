@@ -7,6 +7,8 @@ import { redirect } from "next/navigation";
 import { serverClient } from "@/lib/supabase/server";
 import { credentials, loginInput } from "@/lib/auth-validation";
 import { authFailure, authFailureMessage } from "@/lib/auth-errors";
+import { CONFIRM_COPY, parseConfirmLink } from "@/lib/confirm-link";
+import type { EmailOtpType } from "@supabase/supabase-js";
 import { pwnedCount } from "@/lib/password-breach";
 import { PASSWORD_MESSAGES, validateNewPassword } from "@/lib/password-policy";
 import { supabaseConfig } from "@/lib/env";
@@ -159,6 +161,26 @@ export async function authAction(
   const { error } = await client.auth.updateUser({ password });
   if (error) return authFailure(error, "No se pudo actualizar la contraseña.");
   redirect("/inicio");
+}
+// The step that actually uses the one-time link. It is a form POST on purpose:
+// mail scanners and previewers only GET, so they cannot spend the link.
+export async function confirmLink(form: FormData) {
+  if (!supabaseConfig()) redirect("/ingresar?error=configuracion");
+  const link = parseConfirmLink(
+    String(form.get("token_hash") ?? ""),
+    String(form.get("type") ?? ""),
+  );
+  if (!link) redirect("/ingresar?error=enlace");
+  const client = await serverClient();
+  const jar = await cookies();
+  // Changing identity hides the previous copy even if navigation is interrupted.
+  revokedOfflineCookies().forEach((cookie) => jar.set(cookie));
+  const { error } = await client.auth.verifyOtp({
+    token_hash: link.tokenHash,
+    type: link.type as EmailOtpType,
+  });
+  if (error) redirect("/ingresar?error=enlace");
+  redirect(CONFIRM_COPY[link.type].next);
 }
 export async function signOut() {
   const c = await serverClient();

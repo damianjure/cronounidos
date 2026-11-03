@@ -42,6 +42,7 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 import { accessContext, requireAccess, requireAdmin } from "@/lib/auth";
 import {
+  confirmLink,
   googleSignIn,
   authAction,
   requestAccess,
@@ -97,18 +98,81 @@ beforeEach(() => {
     return query;
   });
 });
-it("confirmación usa APP_URL canónica y no el host de la solicitud", async () => {
+it("abrir el enlace del correo solo lleva a la página con el botón: no lo gasta", async () => {
   const request = new NextRequest(
-    "http://localhost:3105/auth/confirm?token_hash=fake-token&type=invite",
+    "http://localhost:3105/auth/confirm?token_hash=fake-token-1234&type=invite",
   );
   const response = await confirmEmail(request);
   expect(response.headers.get("location")).toBe(
-    "https://chrono.example.invalid/actualizar-clave",
+    "https://chrono.example.invalid/confirmar-enlace?token_hash=fake-token-1234&type=invite",
   );
+  expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+  // A scanner doing a GET must leave the single-use link intact.
+  expect(mocks.verifyOtp).not.toHaveBeenCalled();
+});
+it.each([
+  ["sin token", "type=invite"],
+  ["sin tipo", "token_hash=fake-token-1234"],
+  ["tipo desconocido", "token_hash=fake-token-1234&type=magiclink"],
+  ["token con caracteres raros", "token_hash=%3Cscript%3E123456&type=invite"],
+  ["token demasiado corto", "token_hash=abc&type=invite"],
+])(
+  "enlace de correo %s va a «pedir otro» sin consultar a Supabase",
+  async (_n, query) => {
+    const response = await confirmEmail(
+      new NextRequest(`http://localhost:3105/auth/confirm?${query}`),
+    );
+    expect(response.headers.get("location")).toBe(
+      "https://chrono.example.invalid/ingresar?error=enlace",
+    );
+    expect(mocks.verifyOtp).not.toHaveBeenCalled();
+  },
+);
+const confirmForm = (token = "fake-token-1234", type = "recovery") => {
+  const f = new FormData();
+  f.set("token_hash", token);
+  f.set("type", type);
+  return f;
+};
+it.each([
+  ["recovery", "/actualizar-clave"],
+  ["invite", "/actualizar-clave"],
+  ["signup", "/inicio"],
+  ["email", "/inicio"],
+])("el botón verifica el enlace (%s) y sigue a %s", async (type, next) => {
+  await expect(
+    confirmLink(confirmForm("fake-token-1234", type)),
+  ).rejects.toThrow(`redirect:${next}`);
   expect(mocks.verifyOtp).toHaveBeenCalledWith({
-    token_hash: "fake-token",
-    type: "invite",
+    token_hash: "fake-token-1234",
+    type,
   });
+  // The previous identity's offline copy is hidden before the session changes.
+  expect(mocks.cookieSet).toHaveBeenCalledWith(
+    expect.objectContaining({ name: "crono-offline-identity-root" }),
+  );
+});
+it("si el enlace ya se usó o venció, el botón lleva a pedir otro", async () => {
+  mocks.verifyOtp.mockResolvedValue({ error: { code: "otp_expired" } });
+  await expect(confirmLink(confirmForm())).rejects.toThrow(
+    "redirect:/ingresar?error=enlace",
+  );
+});
+it("el botón rechaza un tipo o un token inválido sin llamar a Supabase", async () => {
+  await expect(confirmLink(confirmForm("x", "recovery"))).rejects.toThrow(
+    "redirect:/ingresar?error=enlace",
+  );
+  await expect(
+    confirmLink(confirmForm("fake-token-1234", "magiclink")),
+  ).rejects.toThrow("redirect:/ingresar?error=enlace");
+  expect(mocks.verifyOtp).not.toHaveBeenCalled();
+});
+it("el botón sin backend configurado no consulta nada", async () => {
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+  await expect(confirmLink(confirmForm())).rejects.toThrow(
+    "redirect:/ingresar?error=configuracion",
+  );
+  expect(mocks.verifyOtp).not.toHaveBeenCalled();
 });
 it("callback PKCE usa APP_URL canónica", async () => {
   const response = await callback(
@@ -571,11 +635,13 @@ it("correo, recuperación, Google y callbacks conservan /crono", async () => {
     (
       await confirmEmail(
         new NextRequest(
-          "http://localhost/crono/auth/confirm?token_hash=fake&type=recovery",
+          "http://localhost/crono/auth/confirm?token_hash=fake-token-1234&type=recovery",
         ),
       )
     ).headers.get("location"),
-  ).toBe("https://chrono.example.invalid/crono/actualizar-clave");
+  ).toBe(
+    "https://chrono.example.invalid/crono/confirmar-enlace?token_hash=fake-token-1234&type=recovery",
+  );
 });
 
 it("auth transitions rotate a separate offline epoch that late snapshot responses cannot restore", async () => {
