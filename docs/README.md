@@ -55,6 +55,7 @@ Empezá por [STATUS.md](STATUS.md): distingue lo desplegado, las reparaciones lo
 ## Arquitectura y datos
 - [ARCHITECTURE.md](ARCHITECTURE.md), [DATABASE.md](DATABASE.md), [IMPLEMENTATION-NOTES.md](IMPLEMENTATION-NOTES.md), [PERFORMANCE.md](PERFORMANCE.md), [CARGA-Y-CONCURRENCIA-2026-10-26.md](archivo/CARGA-Y-CONCURRENCIA-2026-10-26.md).
 - [DATOS-DEMO.md](DATOS-DEMO.md): datos ficticios de demostración.
+- [REFACTOR-ARCHIVOS-GRANDES.md](REFACTOR-ARCHIVOS-GRANDES.md): plan para partir `meeting-editor.tsx`, `live-console.tsx` y `globals.css` (diagnóstico, orden, red de seguridad y criterio de salida).
 
 ## Operación y lanzamiento
 - [SETUP.md](SETUP.md), [DOMINIO-UNIDOS-DIGITAL.md](DOMINIO-UNIDOS-DIGITAL.md), [EMAIL.md](EMAIL.md), [GOOGLE-AUTH.md](GOOGLE-AUTH.md).

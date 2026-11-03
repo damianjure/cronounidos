@@ -1,3 +1,15 @@
+## Informe del proyecto, limpieza y STATUS/DATABASE — fusionado en `main` ([#111](https://github.com/damianjure/cronounidos/pull/111))
+
+> Movido desde «En curso» de [STATUS.md](STATUS.md) el 03/11/2026, al fusionarse el PR (`3f7a31c`).
+
+- [INFORME-PROYECTO-2026-11-03.md](informes/INFORME-PROYECTO-2026-11-03.md), sobre `main` en `f51c430`: lint, typecheck, 1484 tests, cobertura (90,2 % de líneas), build y `npm audit` en verde en local; los E2E de Playwright no se ejecutaron. Lo enlazan los dos README.
+- Este archivo: lo ya fusionado (fases 2–5, A1–A3d, wireframes de alta fidelidad, paleta) pasó al [historial](STATUS-HISTORIAL.md); aquí queda lo abierto.
+- [DATABASE.md](DATABASE.md): se corrigieron las marcas «no aplicada al remoto» y «solo local» de migraciones que están en el ledger de producción, y se documentaron las dos del 02/11.
+- `.github/workflows/ci.yml`: una sola corrida por cambio (sin duplicar `push` y `pull_request`) y se cancelan las superadas. **No destraba el CI**: el bloqueo era de la cuenta y el propietario apagó Actions (ver «Pendiente» y [DECISIONS](DECISIONS.md#github-actions-apagado--03112026)).
+- Limpieza autorizada por el propietario (grupos A y B): se quitaron `src/lib/domain.ts`, Schedule-X y otros 6 paquetes sin uso, 5 componentes de UI, `docs/design`, `.impeccable`, `.agents`, `odd/`, `qa/` y `design-system/`; se agregaron `.nvmrc`, `engines` y la configuración de Prettier, y `ULTIMO-ULTIMO-ULTIMO.md` pasó a [REDISENO-PENDIENTES.md](REDISENO-PENDIENTES.md). Motivo y cómo recuperar lo retirado: [DECISIONS](DECISIONS.md#limpieza-del-árbol--03112026).
+- Las dos ramas remotas de Dependabot (ESLint 10 y TypeScript 7) las borró el propietario; en el remoto solo quedan `main` y la rama de este PR.
+- Verificación contra el remoto: una consulta de **solo lectura** al ledger de migraciones del proyecto Crono (03/11/2026). No se consultó Vercel.
+
 ## Rediseño · fases 2–5, densidad móvil, wireframes de alta fidelidad y paleta — fusionados en `main` (#66, #96–#102)
 
 > Movido desde «En curso» de [STATUS.md](STATUS.md) el 03/11/2026. Todo esto está en `main`: fases 2–5 en [#66](https://github.com/damianjure/cronounidos/pull/66) (02/11), densidad móvil A1–A3d en [#96](https://github.com/damianjure/cronounidos/pull/96)–[#101](https://github.com/damianjure/cronounidos/pull/101), wireframes de alta fidelidad y paleta «Papel y tinta» en [#102](https://github.com/damianjure/cronounidos/pull/102). Las entradas conservan el texto con que se escribieron, antes de fusionar: donde dicen «rama», «sin push» o «falta», valía en ese momento; lo que sigue abierto está en «Pendiente» de STATUS.md. Se omiten las versiones anteriores de 5.1 y 5.7, reemplazadas por las que figuran aquí.
