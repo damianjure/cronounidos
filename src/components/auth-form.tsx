@@ -219,6 +219,9 @@ function GoogleSignInButton({ lead = false }: { lead?: boolean }) {
           {state.message}
         </p>
       )}
+      <p className="muted">
+        Google comparte tu nombre, correo y foto. No pedimos nada más.
+      </p>
       {lead ? (
         <p className="auth-divider muted">o con tu correo</p>
       ) : (

@@ -1,6 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn(), from: vi.fn() }));
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/app/auth/actions", () => ({ signOut: vi.fn() }));
 import Dashboard from "../src/app/(interno)/inicio/page";
@@ -129,4 +130,30 @@ it("the assignments fold opens only when loading them failed", async () => {
   expect(fold(failed)).toContain("open");
   setup({ can: { data: false, error: null } });
   expect(fold(await render())).not.toContain("open");
+});
+
+const profileRow = (row: unknown) =>
+  m.from.mockImplementation((table: string) =>
+    chain(
+      table === "profiles"
+        ? { data: row, error: null }
+        : table === "personal_notifications"
+          ? { count: 0, error: null }
+          : { data: [], error: null },
+    ),
+  );
+
+it("sends an account that has not completed its data to the profile form", async () => {
+  setup({});
+  profileRow({ display_name: "Ana", profile_completed_at: null });
+  await expect(render()).rejects.toMatchObject({
+    digest: expect.stringContaining("/completar-perfil"),
+  });
+});
+it("does not block when completion is unknown, and greets with the initials when there is no photo", async () => {
+  setup({});
+  profileRow({ display_name: "Ana Pérez", avatar_path: null });
+  const html = await render();
+  expect(html).toContain("Hola, Ana");
+  expect(html).toContain(">AP<");
 });

@@ -23,6 +23,17 @@ async function as<T>(user: string | null, sql: string, args: unknown[] = []) {
 }
 const complete = (u: string | null, ...a: (string | null)[]) =>
   as(u, "select public.complete_my_profile($1,$2,$3)", a);
+const completeFull = (
+  u: string | null,
+  birth: string | null,
+  avatar: string | null,
+  clear = false,
+) =>
+  as(
+    u,
+    "select public.complete_my_profile('Ana','Pérez',null,$1::date,$2,$3::boolean)",
+    [birth, avatar, clear],
+  );
 
 beforeAll(async () => {
   db = new PGlite();
@@ -48,7 +59,7 @@ afterAll(async () => db.close());
 const profile = async (user: string) =>
   (
     await db.query<Record<string, string | null>>(
-      "select display_name,first_name,last_name,phone,profile_completed_at from public.profiles where user_id=$1",
+      "select display_name,first_name,last_name,phone,birth_date::text birth_date,avatar_path,profile_completed_at from public.profiles where user_id=$1",
       [user],
     )
   ).rows[0];
@@ -142,4 +153,59 @@ it("a stranger cannot read someone else's phone; the org admin can", async () =>
       google,
     ]),
   ).toEqual([{ phone: "+54 11 5555 0102" }]);
+});
+
+it("stores an optional birthday and rejects future or impossible ones", async () => {
+  await completeFull(stranger, "1990-03-14", null);
+  expect((await profile(stranger)).birth_date).toBe("1990-03-14");
+  await expect(completeFull(stranger, "2999-01-01", null)).rejects.toThrow();
+  await expect(completeFull(stranger, "1899-12-31", null)).rejects.toThrow();
+  await completeFull(stranger, null, null);
+  expect((await profile(stranger)).birth_date).toBeNull();
+});
+
+it("a person can only point their profile at their own avatar folder", async () => {
+  await completeFull(stranger, null, `${stranger}/avatar.jpg`);
+  expect((await profile(stranger)).avatar_path).toBe(`${stranger}/avatar.jpg`);
+  for (const bad of [
+    `${google}/avatar.jpg`,
+    `${stranger}/../${google}/avatar.jpg`,
+    `${stranger}/avatar.gif`,
+    `${stranger}/other.jpg`,
+    "avatar.jpg",
+  ])
+    await expect(completeFull(stranger, null, bad)).rejects.toThrow();
+  expect((await profile(stranger)).avatar_path).toBe(`${stranger}/avatar.jpg`);
+});
+
+it("saving without a photo keeps the one already there; clearing removes it", async () => {
+  await completeFull(stranger, null, null);
+  expect((await profile(stranger)).avatar_path).toBe(`${stranger}/avatar.jpg`);
+  await completeFull(stranger, null, null, true);
+  expect((await profile(stranger)).avatar_path).toBeNull();
+});
+
+it("the table itself refuses an avatar path outside the owner's folder", async () => {
+  await expect(
+    db.query("update public.profiles set avatar_path=$1 where user_id=$2", [
+      `${google}/avatar.jpg`,
+      stranger,
+    ]),
+  ).rejects.toThrow();
+});
+
+it("only the owner or an administrator of their organization may read an avatar object", async () => {
+  const readable = async (user: string | null, name: string) =>
+    (
+      await as<{ ok: boolean }>(user, "select private.avatar_readable($1) ok", [
+        name,
+      ])
+    )[0].ok;
+  const object = `${google}/avatar.jpg`;
+  expect(await readable(google, object)).toBe(true);
+  expect(await readable(admin, object)).toBe(true);
+  expect(await readable(stranger, object)).toBe(false);
+  // Malformed names return false instead of raising on the uuid cast.
+  for (const name of ["", "avatar.jpg", "not-a-uuid/avatar.jpg", "../x"])
+    expect(await readable(admin, name)).toBe(false);
 });

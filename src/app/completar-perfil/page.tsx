@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { accessContext } from "@/lib/auth";
 import { ProfileForm } from "@/components/profile-form";
+import { googlePictureUrl } from "@/lib/avatar";
+import { avatarUrls } from "@/lib/profile-photo";
 import { profilePrefill } from "@/lib/profile";
 import { serverClient } from "@/lib/supabase/server";
 import { LogoutForm } from "@/components/logout-form";
@@ -13,7 +15,9 @@ export default async function CompleteProfile() {
   const client = await serverClient();
   const { data } = await client
     .from("profiles")
-    .select("display_name,first_name,last_name,phone,profile_completed_at")
+    .select(
+      "display_name,first_name,last_name,phone,birth_date,avatar_path,profile_completed_at",
+    )
     .eq("user_id", access.user.id)
     .maybeSingle();
   // Read failed or the migration is not applied yet: do not trap the person here.
@@ -21,6 +25,9 @@ export default async function CompleteProfile() {
   const provider =
     access.user.app_metadata?.provider === "google" ? "google" : "email";
   const again = !!data.profile_completed_at;
+  const photo = (await avatarUrls(client, [data.avatar_path])).get(
+    data.avatar_path ?? "",
+  );
   return (
     <section className="panel auth-form">
       <h1>{again ? "Tus datos" : "Completá tus datos"}</h1>
@@ -35,6 +42,8 @@ export default async function CompleteProfile() {
         email={access.user.email ?? null}
         prefill={profilePrefill(data, provider)}
         provider={provider}
+        avatarUrl={photo ?? null}
+        googlePhoto={!data.avatar_path && !!googlePictureUrl(access.user)}
       />
       {!again && (
         <LogoutForm>

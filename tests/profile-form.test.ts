@@ -17,6 +17,8 @@ const render = (
       email: "ana@example.invalid",
       prefill: profilePrefill(row, provider),
       provider,
+      avatarUrl: null,
+      googlePhoto: provider === "google",
     }),
   );
 
@@ -53,4 +55,48 @@ it("email: starts with empty required name fields and an optional phone", () => 
   expect(input("firstName")).toContain("required");
   expect(input("phone")).not.toContain("required");
   expect(html).toContain("Opcional. Solo lo ven los líderes");
+});
+
+it("Google: the photo block comes first, with the Google box ticked by default", () => {
+  const html = render(
+    {
+      display_name: "Ana Pérez",
+      first_name: "Ana",
+      last_name: "Pérez",
+      profile_completed_at: null,
+    },
+    "google",
+  );
+  expect(html.indexOf('name="photo"')).toBeLessThan(
+    html.indexOf('name="phone"'),
+  );
+  expect(html).toMatch(/<input[^>]*name="useGooglePhoto"[^>]*checked/);
+  expect(html).toContain("Usar mi foto de Google");
+  expect(html).not.toContain("Quitar mi foto");
+});
+
+it("email: the photo is optional and comes after the fields, with no Google box", () => {
+  const html = render(
+    { display_name: "Nueva cuenta", profile_completed_at: null },
+    "email",
+  );
+  expect(html.indexOf('name="photo"')).toBeGreaterThan(
+    html.indexOf('name="birthDate"'),
+  );
+  expect(html).toContain("Foto (opcional)");
+  expect(html).not.toContain("useGooglePhoto");
+  const photo = html.match(/<input[^>]*name="photo"[^>]*>/)?.[0] ?? "";
+  expect(photo).toContain('accept="image/jpeg,image/png,image/webp"');
+  expect(photo).not.toContain("required");
+});
+
+it("asks for an optional birthday with a date input", () => {
+  const html = render(
+    { display_name: "Nueva cuenta", profile_completed_at: null },
+    "email",
+  );
+  const input = html.match(/<input[^>]*name="birthDate"[^>]*>/)?.[0] ?? "";
+  expect(input).toContain('type="date"');
+  expect(input).not.toContain("required");
+  expect(html).toContain("Fecha de cumpleaños");
 });

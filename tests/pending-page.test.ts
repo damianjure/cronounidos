@@ -83,3 +83,27 @@ it("sends approved and anonymous sessions elsewhere", async () => {
   m.access.mockResolvedValue({ state: "anonymous" });
   await expect(render()).rejects.toThrow("redirect:/ingresar");
 });
+
+it("shows the saved data and a way to edit it", async () => {
+  m.profile.mockResolvedValue({
+    data: {
+      profile_completed_at: "2026-11-03",
+      display_name: "Ana Pérez",
+      first_name: "Ana",
+      last_name: "Pérez",
+      phone: "+54 11 5555 0100",
+      avatar_path: null,
+    },
+  });
+  const html = await render();
+  expect(html).toContain("Ana Pérez");
+  expect(html).toContain("+54 11 5555 0100");
+  expect(html).toContain("AP");
+  expect(html).toContain('href="/completar-perfil"');
+});
+
+it("tells the person when Google's photo could not be copied", async () => {
+  expect(await render({ perfil: "1", foto: "error" })).toContain(
+    "No pudimos traer tu foto",
+  );
+});

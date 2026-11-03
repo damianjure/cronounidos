@@ -85,3 +85,14 @@ it("signup keeps Google after the form", () => {
   );
   expect(html).toContain("o con Google");
 });
+
+it("says what Google shares, right under its button", () => {
+  const html = login();
+  expect(html).toContain(
+    "Google comparte tu nombre, correo y foto. No pedimos nada más.",
+  );
+  expect(html.indexOf("Continuar con Google")).toBeLessThan(
+    html.indexOf("Google comparte tu nombre"),
+  );
+  expect(login(false)).not.toContain("Google comparte");
+});

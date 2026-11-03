@@ -78,12 +78,13 @@ thead th{border-top:0;font-size:12px;letter-spacing:.05em;text-transform:upperca
   <h1>Todo lo que se carga nuevo en el primer ingreso</h1>
   <p class="muted" style="max-width:68ch">Datos de perfil con precarga desde Google, foto, y cómo los ve cada persona. Los marcos son esquemáticos: no fijan colores ni tipografías finales (esos salen de <code>tokens.css</code>). Los números amarillos remiten a las notas de cada pantalla.</p>
   <div class="decide">
-    <h3>Para que lo apruebes</h3>
+    <h3>Decidido y por confirmar</h3>
     <ul>
       <li><span><b>Foto de Google:</b> viene en el mismo permiso básico de perfil que ya usamos (<code>openid email profile</code>); no se agrega ningún permiso. No lo comprobé en una pantalla real de consentimiento de Google.</span></li>
       <li><span><b>Dónde queda la foto:</b> se copia una vez a un almacenamiento <b>privado</b> de Crono US (no se enlaza la imagen de Google). La ven la propia persona y los administradores de su organización; nadie más, ni el invitado público.</span></li>
       <li><span><b>Teléfono:</b> Google no lo entrega sin un permiso sensible, por eso se pide acá. Opcional.</span></li>
-      <li><span><b>Foto para cuentas con correo:</b> la agregué como opcional (pantalla 3). Si no la querés, se saca sin tocar el resto.</span></li>
+      <li><span><b>Decidido:</b> la foto es opcional para quienes entran con correo (pantalla 3), y todos pueden cargar la fecha de cumpleaños, también opcional.</span></li>
+      <li><span><b>Cumpleaños:</b> se guarda la fecha completa (día, mes y año) y la ven solo la propia persona y los administradores. Si preferís que no se pida el año, se cambia sin tocar el resto.</span></li>
     </ul>
   </div>
 </header>
@@ -121,6 +122,7 @@ thead th{border-top:0;font-size:12px;letter-spacing:.05em;text-transform:upperca
           <tr><td>Correo</td><td><span class="pill g">Sí</span></td></tr>
           <tr><td>Foto</td><td><span class="pill g">Sí, si la cuenta tiene</span></td></tr>
           <tr><td>Teléfono</td><td><span class="pill w">No</span> se pide acá</td></tr>
+          <tr><td>Cumpleaños</td><td><span class="pill w">No</span> se pide acá</td></tr>
         </tbody></table></div>
     </div>
   </div>
@@ -140,14 +142,16 @@ thead th{border-top:0;font-size:12px;letter-spacing:.05em;text-transform:upperca
         <h3 style="font-size:22px">Completá tus datos</h3>
         <p class="muted">Traemos lo que Google comparte con tu permiso. Falta lo siguiente. Guardar tus datos no habilita la cuenta: un líder la aprueba aparte.</p>
         <div class="who nb" data-n="1" style="margin-top:2px">
-          <div class="avatar lg photo"></div>
+          <div class="avatar lg">AP</div>
           <div style="display:grid;gap:6px">
-            <b style="font-size:14px">Tu foto de Google</b>
-            <label class="sw"><i></i>Usar esta foto</label>
+            <b style="font-size:14px">Foto</b>
+            <label class="sw"><i></i>Usar mi foto de Google</label>
+            <div class="btn out small">Elegir otra foto</div>
           </div>
         </div>
         <p class="muted">Cuenta: <b>ana@gmail.com</b> (de tu cuenta de Google)</p>
-        <label class="field nb" data-n="2">Teléfono<div class="input empty">+54 11 …</div><span class="hint">Opcional. Solo lo ven los líderes que aprueban tu cuenta.</span></label>
+        <label class="field nb" data-n="2"><span>Teléfono</span><div class="input empty">+54 11 …</div><span class="hint">Opcional. Solo lo ven los líderes que aprueban tu cuenta.</span></label>
+        <label class="field"><span>Fecha de cumpleaños</span><div class="input empty">dd/mm/aaaa</div><span class="hint">Opcional. Solo la ven los líderes que administran tu equipo.</span></label>
         <label class="field nb" data-n="3"><span>Nombre <span class="req">*</span></span><div class="input">Ana</div><span class="hint">Tomado de tu cuenta de Google.</span></label>
         <label class="field"><span>Apellido <span class="req">*</span></span><div class="input">Pérez</div><span class="hint">Tomado de tu cuenta de Google.</span></label>
         <div class="btn primary">Guardar y continuar</div>
@@ -165,7 +169,8 @@ thead th{border-top:0;font-size:12px;letter-spacing:.05em;text-transform:upperca
         <p class="muted">Cuenta: <b>beto@correo.com</b></p>
         <label class="field"><span>Nombre <span class="req">*</span></span><div class="input empty">Beto</div></label>
         <label class="field"><span>Apellido <span class="req">*</span></span><div class="input empty">Gómez</div></label>
-        <label class="field">Teléfono<div class="input empty">+54 11 …</div><span class="hint">Opcional. Solo lo ven los líderes que aprueban tu cuenta.</span></label>
+        <label class="field"><span>Teléfono</span><div class="input empty">+54 11 …</div><span class="hint">Opcional. Solo lo ven los líderes que aprueban tu cuenta.</span></label>
+        <label class="field"><span>Fecha de cumpleaños</span><div class="input empty">dd/mm/aaaa</div><span class="hint">Opcional. Solo la ven los líderes que administran tu equipo.</span></label>
         <div class="who nb" data-n="4">
           <div class="avatar lg">BG</div>
           <div style="display:grid;gap:6px">
@@ -181,10 +186,10 @@ thead th{border-top:0;font-size:12px;letter-spacing:.05em;text-transform:upperca
     <div class="cap">
       <h3>Notas</h3>
       <ol>
-        <li><span>Con Google, la foto va arriba porque es lo primero que se reconoce. Viene activada; se puede apagar y queda con las iniciales.</span></li>
+        <li><span>Con Google, la foto va arriba porque es lo primero que se reconoce. «Usar mi foto de Google» viene activado; se puede apagar, elegir otra, o seguir con las iniciales. <b>La foto de Google no se previsualiza acá</b>: el navegador de la app no carga imágenes de Google por seguridad. Se ve ya guardada en la pantalla siguiente.</span></li>
         <li><span>Lo que Google <b>no</b> trae sube al principio del formulario.</span></li>
         <li><span>Lo que Google sí trajo queda abajo, editable, con la aclaración de dónde salió.</span></li>
-        <li><span>Con correo, la foto es opcional y va al final: no frena a nadie. Solo imágenes JPG, PNG o WebP de hasta 2 MB. <i>Propuesta nueva; decime si la sacamos.</i></span></li>
+        <li><span>Con correo, la foto es opcional y va al final: no frena a nadie. JPG, PNG o WebP; el navegador la achica a 512 px antes de enviarla (queda en unas decenas de KB y sin datos de ubicación).</span></li>
       </ol>
       <p class="muted">Nombre y apellido obligatorios. Sin ellos no se avanza porque un líder necesita saber a quién aprueba.</p>
     </div>
@@ -239,6 +244,7 @@ thead th{border-top:0;font-size:12px;letter-spacing:.05em;text-transform:upperca
               <div style="display:grid;flex:1">
                 <b>Ana Pérez</b>
                 <span class="muted">ana@gmail.com · +54 11 5555 0100</span>
+                <span class="muted">Cumpleaños: 14 de marzo de 1990</span>
               </div>
               <span class="pill">Google</span>
             </div>
@@ -269,7 +275,7 @@ thead th{border-top:0;font-size:12px;letter-spacing:.05em;text-transform:upperca
     <div class="cap">
       <h3>Notas</h3>
       <ol>
-        <li><span>Foto, nombre, correo, teléfono y cómo ingresó. El identificador de cuenta pasa a un detalle secundario.</span></li>
+        <li><span>Foto, nombre, correo, teléfono, cumpleaños (si lo cargó) y cómo ingresó.</span></li>
         <li><span>Sin foto: círculo con iniciales. Sin teléfono: lo dice en vez de dejar un hueco.</span></li>
       </ol>
       <p class="muted">Solo quien administra la organización ve esta lista. Un responsable de área no ve fotos ni teléfonos de cuentas pendientes.</p>
@@ -323,8 +329,12 @@ thead th{border-top:0;font-size:12px;letter-spacing:.05em;text-transform:upperca
       <p class="muted">Nunca frena el alta: nombre y apellido se guardan igual.</p>
     </div>
     <div class="card">
+      <h3>Cumpleaños inválido</h3>
+      <label class="field"><span>Fecha de cumpleaños</span><div class="input err">dd/mm/2999</div><span class="errtxt">Elegí una fecha válida que no sea futura.</span></label>
+    </div>
+    <div class="card">
       <h3>Foto subida inválida</h3>
-      <div class="banner" style="border-color:var(--danger)">La foto debe ser JPG, PNG o WebP de hasta 2 MB.</div>
+      <div class="banner" style="border-color:var(--danger)">La foto debe ser JPG, PNG o WebP de hasta 1 MB.</div>
     </div>
   </div>
 </section>
@@ -339,7 +349,8 @@ thead th{border-top:0;font-size:12px;letter-spacing:.05em;text-transform:upperca
       <tr><td>Nombre y apellido</td><td>Google o formulario</td><td>Perfil de la cuenta</td><td>La persona y administradores de su organización</td></tr>
       <tr><td>Correo</td><td>Inicio de sesión</td><td>Perfil de la cuenta</td><td>Igual</td></tr>
       <tr><td>Teléfono</td><td>Formulario (opcional)</td><td>Perfil de la cuenta</td><td>Igual. No pasa al directorio por sí solo</td></tr>
-      <tr><td>Foto</td><td>Google o subida propia</td><td>Almacenamiento privado, una copia por persona; el perfil guarda solo la ruta</td><td>Igual, con enlaces temporales. Nunca público</td></tr>
+      <tr><td>Cumpleaños</td><td>Formulario (opcional)</td><td>Perfil de la cuenta</td><td>Igual</td></tr>
+      <tr><td>Foto</td><td>Google o subida propia</td><td>Almacenamiento privado, una copia por persona (hasta 1 MB, achicada y sin EXIF); el perfil guarda solo la ruta</td><td>Igual, con enlaces temporales. Nunca público</td></tr>
     </tbody></table></div>
   <p class="muted" style="margin-top:10px">Al borrar la foto se elimina el archivo. No se piden permisos extra a Google, no se usa la foto para otra cosa y la agenda pública no la incluye.</p>
 </section>

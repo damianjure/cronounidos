@@ -4,13 +4,15 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
-### Datos del perfil al primer ingreso y precarga desde Google — 03/11/2026 · PR pendiente (borrador)
+### Datos del perfil, foto y cumpleaños al primer ingreso, con precarga desde Google — 03/11/2026 · [#113](https://github.com/damianjure/cronounidos/pull/113) (borrador)
 
-- Migración `20261103120000_profile_completion` (**local; no aplicada al Supabase compartido**): `profiles.first_name`, `last_name`, `phone`, `profile_completed_at`; `private.new_profile` ahora lee `full_name`/`given_name`/`family_name` de Google (antes una cuenta de Google quedaba como «Nueva cuenta»); RPC `complete_my_profile` (única vía de escritura: `profiles` no tiene política UPDATE). Las cuentas ya aprobadas quedan como completas.
-- `/completar-perfil`: nombre, apellido y teléfono (opcional). Con Google se precargan nombre y apellido y se muestran **primero los datos que Google no trae** (el teléfono); con correo y contraseña se piden todos. `/pendiente` e `/inicio` envían ahí a quien no lo completó; guardar los datos **no aprueba ni da permisos**. Si la lectura falla o la migración no está aplicada, no bloquea a nadie.
-- Sin scopes nuevos de Google (`openid email profile`): el teléfono no está disponible sin un permiso sensible, por eso se pide. Foto de perfil: no se guarda.
-- Visita guiada: solo propuesta, [PRIMERA-VISITA-GUIADA](producto/PRIMERA-VISITA-GUIADA-2026-11-03.md), con decisiones pendientes para el propietario.
-- **Orden de despliegue:** aplicar la migración antes de fusionar (si no, `/inicio` pierde el saludo y `/completar-perfil` redirige a `/inicio` hasta que exista la columna). Sin verificar con un Google real ni en dispositivo.
+- Migración `20261103120000_profile_completion` (**local; no aplicada al Supabase compartido**): `profiles.first_name`, `last_name`, `phone`, `birth_date`, `avatar_path`, `profile_completed_at`; `private.new_profile` ahora lee `full_name`/`given_name`/`family_name` de Google (antes una cuenta de Google quedaba como «Nueva cuenta»); RPC `complete_my_profile` (única vía de escritura: `profiles` no tiene política UPDATE); bucket privado `avatars` con políticas propias. Las cuentas ya aprobadas quedan como completas.
+- `/completar-perfil` (y «Más → Mis datos» para editarlos después): nombre y apellido obligatorios; teléfono, cumpleaños y foto opcionales. Con Google se precargan nombre y apellido y se muestran **primero los datos que Google no trae**; con correo y contraseña se piden todos. `/pendiente` e `/inicio` envían ahí a quien no lo completó; guardar los datos **no aprueba ni da permisos**. Si la lectura falla o la migración no está aplicada, no bloquea a nadie.
+- **Foto:** con Google se copia una vez la foto que Google entrega (mismo consentimiento básico, sin scopes nuevos) a un bucket **privado**; no se enlaza la imagen de Google. Con correo es opcional: el navegador la achica a 512 px (JPEG, sin EXIF) antes de enviarla. Solo la ven la propia persona y los administradores de su organización (Administración, Pendiente, saludo de Inicio); no el directorio, ni cronogramas, ni la agenda pública. Si no se puede copiar la foto de Google, el alta sigue y se avisa.
+- La foto de Google **no se previsualiza** en el formulario: la política de contenido (CSP) solo permite imágenes de Supabase y de la propia app; se ve ya guardada.
+- Pruebas nuevas: unitarias (`profile`, `avatar`, acción con `fetch` simulado, formulario, pendiente) y SQL real en PGlite. **No cubierto:** las políticas de Storage (PGlite no tiene el esquema `storage`; el guard las omite como en `crono-resources`), el achicado en navegador y un Google real.
+- Visita guiada: solo propuesta, [PRIMERA-VISITA-GUIADA](producto/PRIMERA-VISITA-GUIADA-2026-11-03.md). Wireframe: [perfil-primer-ingreso](wireframes/perfil-primer-ingreso/index.html).
+- **Orden de despliegue:** aplicar la migración antes de fusionar (si no, `/inicio` pierde el saludo y `/completar-perfil` redirige a `/inicio` hasta que existan las columnas). Verificar en un Supabase real que el bucket y las cuatro políticas quedaron creados.
 
 ### Docs ordenados, Prettier exigido y procedimiento local — 03/11/2026 · PR pendiente (borrador)
 

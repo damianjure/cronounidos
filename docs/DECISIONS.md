@@ -2,9 +2,12 @@
 
 ## Datos del perfil al primer ingreso — 03/11/2026
 
-- Se piden nombre, apellido y teléfono (opcional), elegido por el propietario. Viven en `profiles`, no en `person_contacts`: esa tabla cuelga de una persona del directorio y la cuenta todavía no está vinculada a ninguna. El teléfono lo leen la propia cuenta y los administradores de su organización (política `read_profiles` existente); al vincular la cuenta con una persona, el administrador puede copiarlo al contacto.
-- Google aporta solo lo que su consentimiento básico muestra (nombre, correo); no se agregan permisos. El formulario no es una aprobación: el acceso sigue dependiendo de un líder.
-- Escritura únicamente por `complete_my_profile`; el formulario nunca elige de quién es el perfil.
+- Se piden nombre y apellido (obligatorios), teléfono, fecha de cumpleaños y foto (opcionales); elegido por el propietario, que pidió también la foto de Google y que sea opcional para quienes entran con correo. Viven en `profiles`, no en `person_contacts`: esa tabla cuelga de una persona del directorio y la cuenta todavía no está vinculada a ninguna. Teléfono, cumpleaños y foto los leen la propia cuenta y los administradores de su organización (política `read_profiles` existente); al vincular la cuenta con una persona, el administrador puede copiar el teléfono al contacto.
+- Google aporta lo que su consentimiento básico muestra (nombre, correo, foto); no se agregan permisos. El formulario no es una aprobación: el acceso sigue dependiendo de un líder.
+- **La foto se copia, no se enlaza:** un enlace de Google puede vencer, avisaría a Google en cada vista y exigiría abrir la CSP a un tercero. Se guarda en el bucket privado `avatars` (`<user_id>/avatar.<ext>`), se sirve con enlaces firmados de 1 hora y solo se descarga desde `lh*.googleusercontent.com` por HTTPS, sin seguir redirecciones, con 5 s de espera y 1 MB de tope; el tipo se decide por los bytes, no por el encabezado. Una cuenta de correo nunca dispara esa descarga, aunque ponga una URL en su metadata. Si falla, el alta continúa.
+- Las fotos subidas se achican en el navegador (512 px, JPEG): reduce el peso y elimina EXIF (ubicación, dispositivo). El servidor igual valida tipo y tamaño.
+- Cumpleaños: se guarda la fecha completa; si el propietario prefiere no pedir el año, es un cambio local.
+- Escritura únicamente por `complete_my_profile`; el formulario nunca elige de quién es el perfil ni a qué carpeta escribe.
 - La visita guiada queda como [propuesta](producto/PRIMERA-VISITA-GUIADA-2026-11-03.md), sin implementar.
 
 ## PR 1.2 · Excepción puntual de integración (#55–#58)
