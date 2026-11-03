@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { areaStates, saveTaskInput } from "@/lib/area-prep";
+import { areaSwitchNames, areaSwitchRows } from "@/lib/area-switches";
 
 // Every action only forwards to a SECURITY DEFINER function that decides who
 // may do it; nothing here grants anything. A refusal ends as a redirect.
@@ -170,4 +171,33 @@ export async function removeAreaMember(form: FormData) {
   if (error) redirect(`${base}&error=equipo`);
   revalidatePath("/mi-area/equipo");
   redirect(`${base}&ok=quitada`);
+}
+
+/** S4 · Forwards only the switches that changed; set_area_switch decides who may. */
+export async function saveAreaSwitches(form: FormData) {
+  const team = z.uuid().safeParse(form.get("team"));
+  if (!team.success) redirect("/mi-area/equipo?error=datos");
+  const a = await requireAccess();
+  if (a.state !== "approved") redirect("/ingresar");
+  const base = `/mi-area/equipo?area=${team.data}`;
+  const current = await a.client.rpc("area_switch_states", {
+    p_org: a.orgId,
+    p_team: team.data,
+  });
+  const rows = areaSwitchRows.safeParse(current.data);
+  if (current.error || !rows.success) redirect(`${base}&error=interruptores`);
+  const was = new Map(rows.data.map((r) => [r.switch, r.enabled]));
+  for (const name of areaSwitchNames) {
+    const wanted = form.get(name) === "on";
+    if (was.get(name) === wanted) continue;
+    const { error } = await a.client.rpc("set_area_switch", {
+      p_org: a.orgId,
+      p_team: team.data,
+      p_switch: name,
+      p_enabled: wanted,
+    });
+    if (error) redirect(`${base}&error=interruptores`);
+  }
+  revalidatePath("/mi-area/equipo");
+  redirect(`${base}&ok=interruptores`);
 }
