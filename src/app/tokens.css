@@ -63,6 +63,11 @@
   --icon-stroke-strong: 2;
   /* Activity type icon beside titles in the editor and the block picker. */
   --icon-size-block: 19px;
+  /* Google sign-in mark: fixed brand colors, same in every theme. */
+  --google-red: #ea4335;
+  --google-blue: #4285f4;
+  --google-yellow: #fbbc05;
+  --google-green: #34a853;
   /* Coverage and status colors, paired with text labels (never color alone). */
   --status-red: #b3261e;
   --status-yellow: #7a4a00;

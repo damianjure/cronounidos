@@ -4288,3 +4288,9 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .member-list h3 a {
   color: inherit;
 }
+.auth-google button {
+  gap: var(--space-2);
+}
+.google-mark {
+  flex: none;
+}
