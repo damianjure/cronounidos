@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pantallas — paleta Everforest / carbón</title>
+<!-- Real tokens from src/app/tokens.css, injected at build time. Screens below use only var(--token). -->
+<style id="tokens">/*
+ * Crono US design tokens: the single source of truth for the interface.
+ *
+ * Every color, shadow and scrim in the app is defined here and nowhere else
+ * (tests/design-tokens.test.ts enforces it). To restyle the app, change values
+ * here; components only reference tokens by name. Values that JavaScript needs
+ * (browser theme color, PWA manifest) live in src/lib/design-tokens.ts and are
+ * checked against this file.
+ *
+ * Light theme on :root; .dark overrides only what changes. Tokens not redefined
+ * under .dark keep the same value in both themes. ::backdrop is listed because
+ * dialog backdrops do not inherit custom properties in every browser.
+ */
+:root,
+::backdrop {
+  --bg: #f2eee0;
+  --panel: #fdf8ea;
+  --text: #4f5b62;
+  --muted: #5f6d66;
+  --line: #dcd9c3;
+  --control: #727d84;
+  --accent: #4a7a2e;
+  /* Primary button fill; dark theme uses a deeper, more saturated tone than --accent. */
+  --primary-bg: var(--accent);
+  --primary-text: var(--panel);
+  --wash: #e6ebc8;
+  /* Skeleton placeholders: base and moving highlight. */
+  --skeleton: #e6e2cc;
+  --skeleton-shine: #f2eee0;
+  /* Sidebar shares the page background; a line separates it from the content. */
+  --sidebar: #f2eee0;
+  --danger: #b23c40;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-pill: 999px;
+  /* Spacing (4px grid) and type scale; 13px is the floor for secondary text. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --text-xs: 13px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --weight-regular: 400;
+  --weight-strong: 600;
+  --weight-bold: 700;
+  /* Motion: only for occasional feedback; frequent actions stay instant. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --duration-press: 140ms;
+  --scale-press: 0.96;
+  /* Icon stroke: regular next to 400 text, strong next to 600 labels. */
+  --icon-stroke: 1.5;
+  --icon-stroke-strong: 2;
+  /* Activity type icon beside titles in the editor and the block picker. */
+  --icon-size-block: 19px;
+  /* Coverage and status colors, paired with text labels (never color alone). */
+  --status-red: #b23c40;
+  --status-yellow: #8a5300;
+  --status-green: #3d6a26;
+  --status-gray: #5f6d66;
+  /* Live mode: Ahora (blue), Sigue (lilac), overtime (red); always labelled. */
+  --live-now-bg: #e3efff;
+  --live-now-line: #4a7fcf;
+  --live-now-tag: #1d4f9c;
+  --live-next-bg: #e8f2f5;
+  --live-next-line: #5a8ba0;
+  --live-next-tag: #165c7d;
+  --live-over-bg: #ffe3e0;
+  --live-over-line: #c4372b;
+  --live-over-tag: #a1271d;
+  --live-tag-text: #ffffff;
+
+  /* Browser toolbar color before the theme is known (mirrored in TS). */
+  --browser-chrome: #f2eee0;
+  /* Brand mark and public intro: light-dark pairs follow color-scheme. */
+  --brand-mark-bg: light-dark(#e6ebc8, #3b5342);
+  --brand-mark-fg: light-dark(#3d6a26, #a3d9ad);
+  --on-sidebar: light-dark(#4f5b62, #d5dae0);
+  --on-sidebar-muted: light-dark(#5f6d66, #9aa0a7);
+  --intro-link-bg: light-dark(#4a7a2e, #7cc4ea);
+  --intro-link-fg: light-dark(#fdf8ea, #1d2227);
+  --status-dot: light-dark(#4a7a2e, #a3d9ad);
+  /* Desktop sidebar navigation: light-dark pairs follow color-scheme. */
+  --sidebar-text: light-dark(#4f5b62, #d5dae0);
+  --sidebar-link: light-dark(#5f6d66, #aab1b9);
+  --sidebar-active-bg: light-dark(#e6ebc8, #364651);
+  --sidebar-active-fg: light-dark(#2f4f1c, #eaf6fc);
+  --sidebar-footer: light-dark(#5f6d66, #9aa0a7);
+  /* Coverage stripe (always paired with a label); lighter in dark so none reads brown. */
+  --coverage-stripe-gray: light-dark(#727d84, #9aa0a7);
+  --coverage-stripe-red: light-dark(#b23c40, #e7a3a8);
+  --coverage-stripe-yellow: light-dark(#ad6500, #f2cc4b);
+  --coverage-stripe-green: light-dark(#3d6a26, #a3d9ad);
+  /* Coverage badge and pre-start warning: light-dark pairs follow color-scheme. */
+  --coverage-red-bg: light-dark(#fce9e7, #422824);
+  --coverage-red-fg: light-dark(#92251d, #ffb4ab);
+  --coverage-yellow-bg: light-dark(#fff3d6, #4d4220);
+  --coverage-yellow-fg: light-dark(#755500, #f2cc4b);
+  --coverage-green-bg: light-dark(#e7f3eb, #203b2c);
+  --coverage-green-fg: light-dark(#205c36, #a9dfbb);
+  --warning-line: light-dark(#a67f1f, #94803f);
+  /* Live sync indicator. */
+  --sync-online: light-dark(#2f7d4f, #7fd19c);
+  --sync-polling: light-dark(#9a6b00, #f2cc4b);
+  --sync-offline: light-dark(#b3261e, #ffb4ab);
+  /* Elevation and scrims. */
+  --shadow-faint: #0001;
+  --shadow-soft: #0002;
+  --shadow-medium: #0003;
+  --shadow-strong: #0004;
+  --scrim-picker: #101315aa;
+  --scrim-sheet: rgb(0 0 0 / 55%);
+  --scrim-confirm: #0009;
+  /* Paper: print and the shareable program always read as paper. */
+  --paper: #fff;
+  --paper-ink: #000;
+  --paper-rule: #999;
+  --doc-ink: #1f1f1f;
+  --doc-muted: #616161;
+  --doc-rule: #d1d1d1;
+  --doc-blue: #1b4f89;
+  --doc-shadow: rgb(0 0 0 / 0.15);
+  color-scheme: light;
+}
+.dark {
+  --bg: #272b30;
+  --panel: #31363c;
+  --text: #d5dae0;
+  --muted: #9aa0a7;
+  --line: #4a5056;
+  --control: #858c94;
+  --accent: #7cc4ea;
+  --primary-bg: #7cc4ea;
+  --primary-text: #1d2227;
+  --wash: #364651;
+  --skeleton: #3f4448;
+  --skeleton-shine: #474d52;
+  --sidebar: #272b30;
+  --danger: #e7a3a8;
+  --status-red: #e7a3a8;
+  --status-yellow: #f2cc4b;
+  --status-green: #a3d9ad;
+  --status-gray: #9aa0a7;
+  --live-now-bg: #16324d;
+  --live-now-line: #6f9be0;
+  --live-now-tag: #9cc4ff;
+  --live-next-bg: #183441;
+  --live-next-line: #5f97ab;
+  --live-next-tag: #87d3ef;
+  --live-over-bg: #4a1d1d;
+  --live-over-line: #ff8a80;
+  --live-over-tag: #ffb3ab;
+  --live-tag-text: #0b1620;
+  color-scheme: dark;
+}
+</style>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #1b1e22; color: #d5dae0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.page { max-width: 1200px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+h2 { font-size: 17px; margin: 40px 0 4px; }
+h3.lbl { font-size: 13px; margin: 20px 0 8px; color: #9aa0a7; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.lead { color: #9aa0a7; font-size: 14px; margin: 0; }
+.pair { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; }
+.tag { text-align: center; font-size: 13px; color: #9aa0a7; margin-bottom: 6px; }
+.stack-d { display: flex; flex-direction: column; gap: 20px; align-items: center; }
+
+/* ---------- shared UI (tokens only) ---------- */
+.app { background: var(--bg); color: var(--text); font: 14px/1.4 "Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif; border: 1px solid var(--line); overflow: hidden; }
+.ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: var(--icon-stroke); stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ic.sm { width: 16px; height: 16px; }
+.muted { color: var(--muted); }
+.b { font-weight: var(--weight-strong); }
+.tab-n { font-variant-numeric: tabular-nums; }
+.row { display: flex; align-items: center; gap: 8px; }
+.sp { flex: 1; min-width: 0; }
+.wrap { flex-wrap: wrap; }
+.col { display: flex; flex-direction: column; gap: 8px; }
+.small { font-size: var(--text-xs); }
+.h { margin: 0; font-size: 16px; font-weight: var(--weight-bold); }
+
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
+.card.stripe { border-left: 4px solid var(--stripe, var(--line)); }
+.card.sel { background: var(--wash); border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.s-ok { --stripe: var(--coverage-stripe-green); } .s-warn { --stripe: var(--coverage-stripe-yellow); }
+.s-bad { --stripe: var(--coverage-stripe-red); } .s-gray { --stripe: var(--coverage-stripe-gray); }
+
+.chip { display: inline-flex; align-items: center; gap: 4px; border-radius: var(--radius-pill); padding: 2px 10px; font-size: var(--text-xs); font-weight: var(--weight-strong); white-space: nowrap; }
+.c-ok { background: var(--coverage-green-bg); color: var(--coverage-green-fg); }
+.c-warn { background: var(--coverage-yellow-bg); color: var(--coverage-yellow-fg); }
+.c-bad { background: var(--coverage-red-bg); color: var(--coverage-red-fg); }
+.c-gray { background: var(--skeleton); color: var(--status-gray); }
+.c-acc { background: var(--wash); color: var(--sidebar-active-fg); }
+.c-out { border: 1px solid var(--control); color: var(--text); background: transparent; }
+.c-sel { background: var(--primary-bg); color: var(--primary-text); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: var(--radius-pill); border: 1px solid var(--control); background: transparent; color: var(--text); font: inherit; font-weight: var(--weight-strong); white-space: nowrap; }
+.btn.pri { background: var(--primary-bg); border-color: var(--primary-bg); color: var(--primary-text); }
+.btn.sec { background: var(--wash); border-color: var(--wash); color: var(--sidebar-active-fg); }
+.btn.dng { border-color: var(--danger); color: var(--danger); }
+.btn.dis { background: var(--skeleton); border-color: var(--line); color: var(--muted); }
+.btn.blk { width: 100%; }
+.btn.sm { min-height: 36px; padding: 0 12px; }
+.iconbtn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radius-sm); color: var(--text); position: relative; }
+.badge { position: absolute; top: 6px; right: 6px; min-width: 16px; height: 16px; border-radius: 99px; background: var(--danger); color: var(--panel); font-size: 13px; line-height: 16px; text-align: center; font-weight: 700; padding: 0 3px; }
+
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field > label { font-size: var(--text-xs); font-weight: var(--weight-strong); }
+.input { min-height: 44px; border: 1px solid var(--control); border-radius: var(--radius-sm); background: var(--panel); padding: 0 12px; display: flex; align-items: center; gap: 8px; color: var(--text); }
+.input.ph { color: var(--muted); }
+.input.focus { outline: 2px solid var(--accent); outline-offset: 2px; border-color: var(--accent); }
+.input.err { border-color: var(--danger); }
+.err-t { color: var(--danger); font-size: var(--text-xs); }
+.input.ta { min-height: 64px; align-items: flex-start; padding-top: 10px; }
+.cb { width: 22px; height: 22px; border: 2px solid var(--control); border-radius: 6px; display: grid; place-items: center; flex: none; background: var(--panel); }
+.cb.on { background: var(--primary-bg); border-color: var(--primary-bg); color: var(--primary-text); }
+.cb .ic { width: 16px; height: 16px; stroke-width: 3; }
+.rd { width: 22px; height: 22px; border: 2px solid var(--control); border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--panel); }
+.rd.on { border-color: var(--accent); } .rd.on::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.tg { width: 44px; height: 26px; border-radius: 99px; background: var(--skeleton); border: 1px solid var(--control); position: relative; flex: none; }
+.tg i { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--control); }
+.tg.on { background: var(--primary-bg); border-color: var(--primary-bg); }
+.tg.on i { left: 20px; background: var(--primary-text); }
+.seg { display: flex; border: 1px solid var(--control); border-radius: var(--radius-pill); padding: 3px; gap: 3px; }
+.seg > span { flex: 1; text-align: center; padding: 7px 8px; border-radius: var(--radius-pill); font-weight: var(--weight-strong); color: var(--muted); white-space: nowrap; }
+.seg > .on { background: var(--primary-bg); color: var(--primary-text); }
+.bar { height: 8px; border-radius: 99px; background: var(--skeleton); overflow: hidden; }
+.bar b { display: block; height: 100%; border-radius: 99px; background: var(--bf, var(--coverage-stripe-yellow)); }
+.bf-ok { --bf: var(--coverage-stripe-green); } .bf-bad { --bf: var(--coverage-stripe-red); } .bf-acc { --bf: var(--accent); } .bf-gray { --bf: var(--coverage-stripe-gray); }
+.av { width: 36px; height: 36px; border-radius: 50%; background: var(--wash); color: var(--sidebar-active-fg); display: grid; place-items: center; font-weight: 700; flex: none; }
+.col > .chip { align-self: flex-start; }
+.grip { width: 18px; align-self: start; height: 44px; margin-top: 2px; background: radial-gradient(circle, var(--control) 1.6px, transparent 2px) 0 0 / 6px 6px; }
+.alert { display: flex; gap: 8px; border-radius: var(--radius-sm); padding: 10px 12px; font-size: var(--text-sm); border: 1px solid transparent; }
+.a-info { background: var(--wash); color: var(--sidebar-active-fg); }
+.a-warn { background: var(--coverage-yellow-bg); color: var(--coverage-yellow-fg); border-color: var(--warning-line); }
+.a-err { background: var(--coverage-red-bg); color: var(--coverage-red-fg); }
+.a-ok { background: var(--coverage-green-bg); color: var(--coverage-green-fg); }
+.sk { background: var(--skeleton); border-radius: 99px; height: 10px; }
+.sk.sh { background: linear-gradient(90deg, var(--skeleton), var(--skeleton-shine), var(--skeleton)); }
+.dash { border: 2px dashed var(--control); border-radius: var(--radius); padding: 10px; text-align: center; color: var(--muted); font-size: var(--text-sm); }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; flex: none; }
+.brand { width: 36px; height: 36px; border-radius: var(--radius-sm); background: var(--brand-mark-bg); color: var(--brand-mark-fg); display: grid; place-items: center; flex: none; }
+.hr { height: 1px; background: var(--line); border: 0; margin: 0; }
+
+/* ---------- mobile ---------- */
+.phone { width: 360px; min-height: 800px; display: flex; flex-direction: column; border-radius: 28px; }
+.top { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 14px; background: var(--panel); border-bottom: 1px solid var(--line); min-height: 56px; }
+.scroll { flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.bn { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--panel); border-top: 1px solid var(--line); padding: 6px 2px 12px; }
+.bn > div { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: var(--text-xs); color: var(--muted); }
+.bn > div span { padding: 3px 16px; border-radius: 99px; display: grid; place-items: center; }
+.bn > .on { color: var(--sidebar-active-fg); font-weight: 700; }
+.bn > .on span { background: var(--wash); }
+.actbar { display: flex; gap: 8px; padding: 10px 12px 14px; background: var(--panel); border-top: 1px solid var(--line); }
+.tl { display: grid; grid-template-columns: 40px 18px 1fr; gap: 6px; align-items: start; }
+.tm { font-weight: 700; padding-top: 10px; font-variant-numeric: tabular-nums; color: var(--muted); font-size: var(--text-xs); }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.cal .wd { font-size: var(--text-xs); color: var(--muted); font-weight: 700; }
+.cal .d { min-height: 52px; border-radius: var(--radius-sm); padding: 4px 0; font-weight: var(--weight-strong); border: 1px solid transparent; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.cal .d small { font-size: var(--text-xs); font-weight: 600; }
+.cal .d.past { color: var(--muted); font-weight: 400; }
+.cal .d.has { background: var(--panel); border-color: var(--line); }
+.cal .d.today { border-color: var(--accent); }
+.cal .d.pick { background: var(--wash); border: 2px solid var(--accent); }
+.cal .d i { width: 22px; height: 4px; border-radius: 3px; background: var(--stripe); }
+.live-tag { background: var(--tag-bg); color: var(--live-tag-text); font-size: var(--text-xs); font-weight: 700; padding: 2px 8px; border-radius: 6px; letter-spacing: .04em; }
+.live { border-radius: var(--radius); padding: 12px; border: 2px solid var(--line-c); background: var(--bg-c); }
+.l-now { --line-c: var(--live-now-line); --bg-c: var(--live-now-bg); --tag-bg: var(--live-now-tag); }
+.l-next { --line-c: var(--live-next-line); --bg-c: var(--live-next-bg); --tag-bg: var(--live-next-tag); }
+.l-over { --line-c: var(--live-over-line); --bg-c: var(--live-over-bg); --tag-bg: var(--live-over-tag); }
+.clock { font-size: 44px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.05; }
+
+/* ---------- desktop ---------- */
+.desk { width: 1120px; max-width: 100%; display: grid; grid-template-columns: 220px 1fr; border-radius: 16px; min-height: 700px; }
+.side { background: var(--sidebar); border-right: 1px solid var(--line); padding: 20px 14px; display: flex; flex-direction: column; gap: 4px; color: var(--sidebar-text); }
+.side .grp { font-size: var(--text-xs); font-weight: 700; color: var(--on-sidebar-muted); padding: 14px 10px 4px; }
+.side .nv { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: var(--radius-sm); color: var(--sidebar-link); }
+.side .nv.on { background: var(--sidebar-active-bg); color: var(--sidebar-active-fg); font-weight: 700; }
+.side .foot { margin-top: auto; font-size: var(--text-xs); color: var(--sidebar-footer); padding: 10px; }
+.dmain { display: flex; flex-direction: column; min-width: 0; }
+.dtop { display: flex; align-items: center; gap: 8px; padding: 8px 20px; background: var(--panel); border-bottom: 1px solid var(--line); min-height: 56px; }
+.dbody { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.pill-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.pt { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: var(--radius-pill); border: 1px solid var(--control); font-weight: var(--weight-strong); color: var(--muted); }
+.pt.on { background: var(--wash); border-color: var(--accent); color: var(--sidebar-active-fg); box-shadow: 0 0 0 2px var(--accent); }
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl th { text-align: left; font-size: var(--text-xs); color: var(--muted); font-weight: 700; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.tbl td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.tbl tr.sel td { background: var(--wash); }
+.two { display: grid; grid-template-columns: 1fr 290px; gap: 16px; align-items: start; }
+.two-b { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; align-items: start; }
+.stat { flex: 1; }
+.stat .n { font-size: 28px; font-weight: 800; line-height: 1.1; }
+.sel-bar { display: flex; align-items: center; gap: 10px; background: var(--primary-bg); color: var(--primary-text); border-radius: var(--radius); padding: 8px 12px; }
+.sel-bar .btn { border-color: var(--primary-text); color: var(--primary-text); min-height: 36px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M17 11a3 3 0 1 0 0-6M21 20a6 6 0 0 0-4-5.6"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-cl" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-cr" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-cd" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13l2-8h12l2 8v6H4zM4 13h5l1 2h4l1-2h5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+</svg>
+
+<div class="page">
+  <h1>Crono US — pantallas en claro y oscuro</h1>
+  <p class="lead">Usan los tokens reales de <code>src/app/tokens.css</code> (no hex copiados): si cambia un token, se regenera y esto cambia. Cuatro pantallas móviles de alta densidad y dos de escritorio, cada una en claro y oscuro.</p>
+
+  <h2>Móvil</h2>
+  <h3 class="lbl">1 · Inicio — próxima reunión, mis asignaciones, pendientes</h3>
+  <div class="pair" id="m1"></div>
+  <h3 class="lbl">2 · Editor de cronograma — bloque seleccionado, conflicto, drag</h3>
+  <div class="pair" id="m2"></div>
+  <h3 class="lbl">3 · Calendario y disponibilidad — mes, día elegido, formulario</h3>
+  <div class="pair" id="m3"></div>
+  <h3 class="lbl">4 · En vivo — reloj, Ahora/Sigue, demora, sincronización</h3>
+  <div class="pair" id="m4"></div>
+  <p class="lead" style="margin-top:8px">Nota: los azules de «Ahora» y «Sigue» (<code>--live-now-*</code>, <code>--live-next-*</code>) siguen con la paleta anterior: así se ve el contraste con la nueva. Decidir si migran.</p>
+
+  <h2>Escritorio</h2>
+  <h3 class="lbl">5 · Personas y equipos — tabla con selección, filtros, formulario</h3>
+  <div class="stack-d" id="d1"></div>
+  <h3 class="lbl">6 · Preparación y publicación — cobertura por área, alertas, zona de peligro</h3>
+  <div class="stack-d" id="d2"></div>
+</div>
+
+<script>
+const ic = (n, c = "") => `<svg class="ic ${c}" viewBox="0 0 24 24"><use href="#i-${n}"/></svg>`;
+const chip = (k, t, i = "") => `<span class="chip c-${k}">${i ? ic(i, "sm") : ""}${t}</span>`;
+const cb = (on) => `<span class="cb ${on ? "on" : ""}">${on ? ic("check") : ""}</span>`;
+const tg = (on) => `<span class="tg ${on ? "on" : ""}"><i></i></span>`;
+const bar = (w, k = "") => `<div class="bar"><b class="${k}" style="width:${w}%"></b></div>`;
+const bnav = (on) => `<div class="bn">${[["home","Inicio"],["list","Agenda"],["cal","Calendario"],["users","Equipo"],["more","Más"]]
+  .map(([i, t]) => `<div class="${t === on ? "on" : ""}"><span>${ic(i)}</span>${t}</div>`).join("")}</div>`;
+const tbar = (title, right = "") => `<div class="top"><span class="brand">${ic("clock")}</span><h3 class="h sp">${title}</h3>${right}</div>`;
+
+/* ---------- mobile 1: Inicio ---------- */
+const m1 = () => `<div class="app phone">
+  ${tbar("Crono US", `<span class="iconbtn">${ic("bell")}<span class="badge">3</span></span>`)}
+  <div class="scroll">
+    <div class="small muted">Hola, Marta · Producción</div>
+    <div class="card stripe s-warn col">
+      <div class="small muted">Próxima reunión</div>
+      <div class="h" style="font-size:18px">Domingo 9 nov · 09:30</div>
+      <div class="small muted">Reunión general · 4 actividades · 80 min</div>
+      <div class="row"><span class="b tab-n" style="font-size:20px">83%</span><div class="sp">${bar(83)}</div>${chip("warn", "Amarillo · falta 1 crítico")}</div>
+      <div class="row"><span class="btn pri sp">Abrir reunión</span><span class="btn">Vista previa</span></div>
+    </div>
+    <div class="row"><h4 class="h sp" style="font-size:15px">Mis asignaciones</h4>${chip("acc", "3 de 4")}</div>
+    <div class="card col">
+      <div class="row"><div class="sp"><div class="b">Voz · Apertura</div><div class="small muted">09:30 · 25 min</div></div>${chip("ok", "Confirmado", "check")}</div>
+      <hr class="hr">
+      <div class="row"><div class="sp"><div class="b">Anuncios</div><div class="small muted">09:55 · 5 min</div></div>${chip("warn", "Pendiente", "clock")}</div>
+      <div class="row"><span class="btn pri sp sm">Confirmar</span><span class="btn sm sp">No puedo</span></div>
+      <hr class="hr">
+      <div class="row"><div class="sp"><div class="b">Sonido · Predicación</div><div class="small muted">10:00 · 40 min</div></div>${chip("bad", "No disponible", "x")}</div>
+      <div class="small muted">Reemplazo propuesto: Pablo R. · <span class="b" style="color:var(--accent)">Aceptar</span></div>
+    </div>
+    <div class="card col">
+      <div class="row"><h4 class="h sp" style="font-size:15px">Pendientes · Música</h4><span class="small muted tab-n">2/4</span></div>
+      ${bar(50, "bf-acc")}
+      ${[[1,"Subir letras al proyector"],[1,"Confirmar tonalidades"],[0,"Ensayo del sábado"],[0,"Pedir partituras nuevas"]]
+        .map(([o, t]) => `<div class="row" style="min-height:36px">${cb(o)}<span class="sp" style="${o ? "color:var(--muted);text-decoration:line-through" : ""}">${t}</span></div>`).join("")}
+    </div>
+    <div class="alert a-warn">${ic("alert")}<div><div class="b">Cambios sin publicar</div><div class="small">El borrador difiere de lo publicado en 2 bloques.</div></div></div>
+    <div class="card col"><div class="row"><div class="sk sh" style="width:40%"></div></div><div class="sk sh" style="width:80%"></div><div class="sk sh" style="width:60%"></div></div>
+  </div>
+  ${bnav("Inicio")}
+</div>`;
+
+/* ---------- mobile 2: Editor ---------- */
+const m2 = () => `<div class="app phone">
+  <div class="top"><span class="iconbtn">${ic("cl")}</span><div class="sp"><div class="h">Domingo 9 nov</div><div class="small muted">09:30 – 10:50</div></div>${chip("warn", "Borrador")}<span class="iconbtn">${ic("more")}</span></div>
+  <div class="scroll">
+    <div class="row wrap" style="gap:6px">${chip("sel", "Todos")}${chip("out", "Música")}${chip("out", "Sonido")}${chip("out", "Video")}${chip("out", "Niños")}</div>
+    <div class="row"><span class="small muted sp">4 bloques · 80 min</span>${chip("warn", "83% · falta 1")}</div>
+    <div class="tl"><div class="tm">09:30</div><div class="grip"></div>
+      <div class="card stripe s-ok col"><div class="row"><span class="b sp">Apertura y alabanza</span><span class="small muted">25 min</span></div>
+        <div class="row wrap" style="gap:6px">${chip("ok", "Ana · Voz")}${chip("ok", "Luis · Teclado")}</div></div></div>
+    <div class="tl"><div class="tm">09:55</div><div class="grip"></div>
+      <div class="card sel col"><div class="row"><span class="b sp">Anuncios</span><span class="small muted">5 min</span></div>
+        <div class="row"><span class="small muted sp">Duración</span><span class="iconbtn" style="width:36px;height:36px;border:1px solid var(--control);border-radius:50%">${ic("x","sm")}</span><span class="b tab-n">5 min</span><span class="iconbtn" style="width:36px;height:36px;border:1px solid var(--control);border-radius:50%">${ic("plus","sm")}</span></div>
+        <div class="field"><label>Tipo de bloque</label><div class="input">Anuncios<span class="sp"></span>${ic("cd","sm")}</div></div>
+        <div class="row wrap" style="gap:6px">${chip("warn", "Marta · Pendiente")}${chip("c-out".slice(2), "Agregar persona", "plus")}</div>
+        <div style="margin-left:6px;padding-left:10px;border-left:3px solid var(--control)" class="small muted">Subactividad paralela: Video de bienvenida</div></div></div>
+    <div class="dash">Soltá aquí · o usá ↑ ↓</div>
+    <div class="tl"><div class="tm">10:00</div><div class="grip"></div>
+      <div class="card stripe s-bad col"><div class="row"><span class="b sp">Predicación</span><span class="small muted">40 min</span></div>
+        <div class="alert a-warn" style="padding:8px">${ic("alert","sm")}<span class="small">Ana está en 2 actividades a las 10:00</span></div>
+        <div class="row wrap" style="gap:6px">${chip("ok", "Pastor · Confirmado")}${chip("bad", "Sonido · No disponible")}</div>
+        <span class="btn sm" style="align-self:flex-start">Permitir con motivo</span></div></div>
+    <div class="tl"><div class="tm">10:40</div><div class="grip"></div>
+      <div class="card stripe s-gray col"><div class="row"><span class="b sp">Cierre</span><span class="small muted">10 min</span></div>${chip("gray", "Sin posiciones")}
+        <span class="btn dng sm" style="align-self:flex-start">${ic("x","sm")}Quitar bloque</span></div></div>
+  </div>
+  <div class="actbar"><span class="btn dis">Deshacer</span><span class="btn sp">Guardar</span><span class="btn pri sp">Publicar</span></div>
+</div>`;
+
+/* ---------- mobile 3: Calendario ---------- */
+const meet = { 1:["ok",94], 4:["ok",100], 8:["warn",83], 11:["warn",72], 15:["bad",45], 18:["gray",0], 22:["gray",0], 25:["gray",0], 29:["gray",0] };
+const m3 = () => {
+  const cells = ["D","L","M","M","J","V","S"].map((d) => `<div class="wd">${d}</div>`).join("") +
+    Array.from({ length: 30 }, (_, i) => {
+      const n = i + 1, m = meet[n], past = n < 3;
+      const cls = ["d", past ? "past" : "", m ? "has" : "", n === 3 ? "today" : "", n === 8 ? "pick" : ""].join(" ");
+      return `<div class="${cls}" ${m ? `style="--stripe:var(--coverage-stripe-${{ok:"green",warn:"yellow",bad:"red",gray:"gray"}[m[0]]})"` : ""}>${n}${m ? `<i></i><small>${m[0] === "gray" ? "—" : m[1] + "%"}</small>` : ""}</div>`;
+    }).join("");
+  return `<div class="app phone">
+  ${tbar("Calendario", `<span class="iconbtn">${ic("search")}</span>`)}
+  <div class="scroll">
+    <div class="seg"><span class="on">Mes</span><span>Lista</span><span>Mi disponibilidad</span></div>
+    <div class="row"><span class="iconbtn">${ic("cl")}</span><span class="h sp" style="text-align:center">Noviembre 2026</span><span class="iconbtn">${ic("cr")}</span></div>
+    <div class="cal">${cells}</div>
+    <div class="row wrap" style="gap:6px">${chip("ok", "≥ 90%")}${chip("warn", "60–89%")}${chip("bad", "< 60%")}${chip("gray", "Sin posiciones")}</div>
+    <div class="card sel col">
+      <div class="row"><div class="sp"><div class="b">Dom 8 nov · Reunión general</div><div class="small muted">09:30 · 4 actividades</div></div>${chip("warn", "83%")}</div>
+      <div class="row"><span class="sp">Estoy disponible</span>${tg(1)}</div>
+      <div class="row">${cb(1)}<span class="sp">Mañana (09:30)</span>${cb(0)}<span>Tarde</span></div>
+      <div class="field"><label>Nota privada (solo administradores)</label><div class="input ta focus">Llego 10 min antes para el ensayo</div></div>
+      <div class="row"><span class="btn pri sp">Guardar</span><span class="btn sp">Cancelar</span></div>
+    </div>
+    <div class="alert a-ok">${ic("check")}<span>Disponibilidad guardada para el 1 nov.</span></div>
+  </div>
+  ${bnav("Calendario")}
+</div>`;
+};
+
+/* ---------- mobile 4: En vivo ---------- */
+const m4 = () => `<div class="app phone">
+  ${tbar("En vivo", `${chip("ok", "En línea", "check")}<span class="iconbtn">${ic("more")}</span>`)}
+  <div class="scroll">
+    <div class="row"><div class="sp"><div class="clock">09:57:12</div><div class="small muted">Plan 09:55 · real 09:57</div></div>${chip("bad", "+2 min demora", "clock")}</div>
+    <div class="live l-now col">
+      <div class="row"><span class="live-tag">AHORA</span><span class="b sp">Anuncios</span><span class="tab-n b">03:12</span></div>
+      ${bar(64, "bf-acc")}
+      <div class="row small"><span class="sp muted">Planificado 5:00</span><span>Termina ~10:02</span></div>
+    </div>
+    <div class="live l-next col">
+      <div class="row"><span class="live-tag">SIGUE</span><span class="b sp">Predicación · 40 min</span></div>
+      <div class="small">Nota visible: pastor invitado, sin video.</div>
+    </div>
+    <div class="live l-over col">
+      <div class="row"><span class="live-tag">DEMORA</span><span class="b sp">Sonido llegó tarde</span></div>
+      <div class="small">Se acumulan 2 min sobre lo planificado.</div>
+    </div>
+    <div class="row"><span class="btn pri sp" style="min-height:52px">${ic("play")}Siguiente</span><span class="btn" style="min-height:52px">${ic("pause")}Pausar</span></div>
+    <div class="row"><span class="btn sp">+1 min</span><span class="btn sp">−1 min</span><span class="btn dis sp">Deshacer</span></div>
+    <div class="card col">
+      <div class="row"><span class="small b sp">Programa</span><span class="small muted">3 de 4</span></div>
+      <div class="row small muted">${ic("check","sm")}<span class="sp" style="text-decoration:line-through">09:30 Apertura y alabanza</span>${chip("ok","Cerrado")}</div>
+      <div class="row small b">${ic("play","sm")}<span class="sp">09:55 Anuncios</span>${chip("acc","En curso")}</div>
+      <div class="row small">${ic("clock","sm")}<span class="sp">10:00 Predicación</span>${chip("gray","Pendiente")}</div>
+      <div class="row small">${ic("clock","sm")}<span class="sp">10:40 Cierre</span>${chip("gray","Pendiente")}</div>
+    </div>
+    <div class="alert a-err">${ic("alert")}<div><div class="b">Sin conexión</div><div class="small">Los cambios se envían al volver.</div></div></div>
+  </div>
+  <div class="actbar"><span class="btn dng sp">Cerrar reunión</span><span class="btn sp">Salir</span></div>
+</div>`;
+
+/* ---------- desktop shared ---------- */
+const side = (on) => `<aside class="side">
+  <div class="row" style="padding:0 6px 8px"><span class="brand">${ic("clock")}</span><div><div class="b" style="font-size:17px">Crono US</div><div class="small" style="color:var(--on-sidebar-muted)">Unidos para Servir</div></div></div>
+  <div class="grp">Reuniones</div>
+  ${[["home","Inicio"],["list","Cronograma"],["cal","Calendario"],["check","Confirmaciones"]].map(([i,t]) => `<div class="nv ${t===on?"on":""}">${ic(i)}${t}</div>`).join("")}
+  <div class="grp">Gente</div>
+  ${[["users","Personas y equipos"],["cal","Mi disponibilidad"],["mail","Mi feedback"]].map(([i,t]) => `<div class="nv ${t===on?"on":""}">${ic(i)}${t}</div>`).join("")}
+  <div class="grp">Música</div>
+  ${[["music","Biblioteca de canciones"],["inbox","Pedidos"]].map(([i,t]) => `<div class="nv ${t===on?"on":""}">${ic(i)}${t}</div>`).join("")}
+  <div class="grp">Cuenta</div>
+  <div class="nv">${ic("lock")}Administración</div><div class="nv">${ic("gear")}Configuración</div>
+  <div class="foot">Ver agenda pública</div>
+</aside>`;
+const dtop = (t) => `<div class="dtop"><span class="b sp">${t}</span><span class="iconbtn" style="border:1px solid var(--line)">${ic("bell")}</span><span class="iconbtn" style="border:1px solid var(--line)">${ic("user")}</span></div>`;
+
+/* ---------- desktop 1: Personas y equipos ---------- */
+const people = [
+  ["AL","Ana López","Música · Voz","ok","Activa",1],["LM","Luis Mora","Música · Teclado","ok","Activo",1],["MP","Marta Paz","Anuncios","warn","Acceso pendiente",0],
+  ["PR","Pablo Ríos","Sonido","bad","No disponible",0],["SG","Sofía Gil","Niños","ok","Activa",0],["TV","Tomás Vega","Video","gray","Inactivo",0],
+];
+const d1 = () => `<div class="app desk">${side("Personas y equipos")}
+  <div class="dmain">${dtop("Personas y equipos")}
+    <div class="dbody">
+      <div class="row wrap">${[["24","personas"],["19","activas"],["6","equipos"],["2","accesos pendientes"]].map(([n,t]) => `<span class="pt" style="color:var(--text)"><b>${n}</b> ${t}</span>`).join("")}</div>
+      <div class="pill-tabs"><span class="pt">${ic("user")}Personas</span><span class="pt on">${ic("users")}Equipos</span><span class="pt">${ic("mail")}Invitaciones y accesos</span></div>
+      <div class="two">
+        <div class="card col" style="gap:12px">
+          <div class="row"><h4 class="h sp">Equipos y personas</h4><span class="small muted">6 resultados · <span class="b" style="color:var(--accent)">Limpiar filtros</span></span></div>
+          <div class="row">
+            <div class="field sp"><label>Buscar</label><div class="input focus">${ic("search")}Marta</div></div>
+            <div class="field" style="width:200px"><label>Estado</label><div class="input">Todos los estados<span class="sp"></span>${ic("cd","sm")}</div></div>
+            <div class="field" style="width:140px"><label>Orden</label><div class="input">Nombre A–Z<span class="sp"></span>${ic("cd","sm")}</div></div>
+          </div>
+          <div class="sel-bar"><span class="b sp">2 seleccionadas</span><span class="btn">Confirmar</span><span class="btn">Cambiar equipo</span><span class="btn">${ic("x","sm")}Quitar</span></div>
+          <table class="tbl"><thead><tr><th style="width:34px"></th><th>Persona</th><th>Equipo · rol</th><th>Estado</th><th style="width:40px"></th></tr></thead><tbody>
+            ${people.map(([a,n,t,k,s,sel]) => `<tr class="${sel?"sel":""}"><td>${cb(sel)}</td><td><div class="row"><span class="av">${a}</span><span class="b">${n}</span></div></td><td class="muted">${t}</td><td>${chip(k,s)}</td><td>${ic("more")}</td></tr>`).join("")}
+          </tbody></table>
+        </div>
+        <div class="card col" style="gap:12px">
+          <h4 class="h">Agregar persona</h4>
+          <div class="small muted">Los campos con <span style="color:var(--danger)">*</span> son obligatorios.</div>
+          <div class="field"><label>Nombre <span style="color:var(--danger)">*</span></label><div class="input">Julia Torres</div></div>
+          <div class="field"><label>Correo</label><div class="input err">julia@</div><span class="err-t">Ingresá un correo válido.</span></div>
+          <div class="field"><label>Equipo</label><div class="input">Sonido<span class="sp"></span>${ic("cd","sm")}</div></div>
+          <div class="field"><label>Rol</label>
+            ${[["Crítico",1],["Requerido",0],["Opcional",0]].map(([t,o]) => `<div class="row" style="min-height:32px"><span class="rd ${o?"on":""}"></span>${t}</div>`).join("")}</div>
+          <div class="row">${cb(1)}<span class="sp">Activo</span></div>
+          <div class="row"><span class="sp">Enviar invitación</span>${tg(1)}</div>
+          <div class="row"><span class="btn pri sp">Agregar</span><span class="btn sp">Cancelar</span></div>
+          <span class="btn dis blk">Guardar cambios</span>
+        </div>
+      </div>
+      <div class="dash">No encontramos equipos con ese nombre · Revisá el nombre o quitá los filtros.</div>
+    </div>
+  </div></div>`;
+
+/* ---------- desktop 2: Preparación y publicación ---------- */
+const areas = [["Música","7/8","88",["warn","88% · falta 1"],""],["Sonido","2/3","66",["warn","66%"],""],["Video","3/3","100",["ok","100%"],"bf-ok"],["Niños","1/4","25",["bad","25% · crítico"],"bf-bad"],["Recepción","—","0",["gray","Sin posiciones"],"bf-gray"]];
+const d2 = () => `<div class="app desk">${side("Cronograma")}
+  <div class="dmain">${dtop("Cronograma · Domingo 9 nov")}
+    <div class="dbody">
+      <div class="row wrap"><div class="sp"><h3 class="h" style="font-size:22px">Reunión general · Domingo 9 nov</h3><div class="small muted">09:30 – 10:50 · Borrador con 2 cambios sin publicar</div></div>${chip("warn","Borrador")}<span class="btn">Vista previa</span><span class="btn pri">Publicar</span></div>
+      <div class="alert a-err">${ic("alert")}<div><div class="b">No se puede publicar todavía</div><div class="small">Falta confirmar un rol crítico: Sonido · Predicación (Pablo Ríos no disponible).</div></div></div>
+      <div class="two-b">
+        <div class="col" style="gap:16px">
+          <div class="card col">
+            <div class="row"><span class="b" style="font-size:32px;font-weight:800">83%</span><div class="sp col" style="gap:6px">${bar(83)}<span class="small muted">20 de 24 posiciones requeridas confirmadas</span></div>${chip("warn","Amarillo")}</div>
+            <table class="tbl"><thead><tr><th>Área</th><th>Posiciones</th><th style="width:160px">Cobertura</th><th></th><th></th></tr></thead><tbody>
+              ${areas.map(([a,p,w,[k,t],bf]) => `<tr><td class="b">${a}</td><td class="tab-n muted">${p}</td><td>${bar(w, bf)}</td><td>${chip(k,t)}</td><td><span class="btn sm">Pedir</span></td></tr>`).join("")}
+            </tbody></table>
+          </div>
+          <div class="card col">
+            <h4 class="h" style="font-size:15px">Historial de reemplazos</h4>
+            <div class="row small">${ic("users","sm")}<span class="sp"><b>Pablo R.</b> reemplaza a Luis M. · Teclado</span><span class="muted">hace 2 h</span></div>
+            <div class="row small">${ic("x","sm")}<span class="sp"><b>Pablo R.</b> marcó «No disponible» · Sonido</span><span class="muted">ayer</span></div>
+            <div class="col" style="gap:6px"><div class="sk sh" style="width:70%"></div><div class="sk sh" style="width:45%"></div></div>
+          </div>
+        </div>
+        <div class="col" style="gap:16px">
+          <div class="card col">
+            <h4 class="h" style="font-size:15px">Lista para publicar</h4>
+            ${[[1,"Todos los bloques tienen horario"],[1,"Sin asignaciones simultáneas sin motivo"],[0,"Roles críticos confirmados"],[0,"Revisión de anuncios"]].map(([o,t]) => `<div class="row" style="min-height:34px">${cb(o)}<span class="sp">${t}</span>${o?"":chip("bad","Bloquea")}</div>`).join("")}
+          </div>
+          <div class="alert a-info">${ic("mail")}<span>Se avisó a 6 personas pendientes.</span></div>
+          <div class="alert a-warn">${ic("alert")}<span>Ana tiene 2 actividades a las 10:00.</span></div>
+          <div class="alert a-ok">${ic("check")}<span>Última publicación: sábado 21:14.</span></div>
+          <div class="card col" style="border-color:var(--danger)">
+            <h4 class="h" style="font-size:15px;color:var(--danger)">Zona de peligro</h4>
+            <div class="small muted">Cancelar notifica a todas las personas asignadas.</div>
+            <span class="btn dng">Cancelar reunión</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div>`;
+
+/* ---------- mount: light (:root) and dark (.dark) ---------- */
+const mount = (id, fn, cls) => {
+  const host = document.getElementById(id);
+  for (const [theme, name] of [["", "Claro"], ["dark", "Oscuro"]])
+    host.insertAdjacentHTML("beforeend", `<div style="${cls === "d" ? "width:100%;display:flex;flex-direction:column;align-items:center" : ""}"><div class="tag">${name}</div><div class="${theme}" style="border-radius:28px;color:var(--text)">${fn()}</div></div>`);
+};
+mount("m1", m1); mount("m2", m2); mount("m3", m3); mount("m4", m4);
+mount("d1", d1, "d"); mount("d2", d2, "d");
+</script>
+</body>
+</html>
