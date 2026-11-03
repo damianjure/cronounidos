@@ -22,7 +22,10 @@ const meetingOf = (form: FormData) => String(form.get("meetingId") ?? "");
 async function run(
   form: FormData,
   call: (
-    client: Extract<Awaited<ReturnType<typeof requireAccess>>, { state: "approved" }>["client"],
+    client: Extract<
+      Awaited<ReturnType<typeof requireAccess>>,
+      { state: "approved" }
+    >["client"],
     orgId: string,
   ) => PromiseLike<{ error: { message: string } | null }>,
 ) {
@@ -40,8 +43,11 @@ async function run(
           ? "repetido"
           : error.message.includes("version conflict")
             ? "conflicto"
-            : error.message.includes("Meeting closed") ? "cerrada"
-              : error.message.includes("Person unavailable") ? "disponibilidad" : "guardar",
+            : error.message.includes("Meeting closed")
+              ? "cerrada"
+              : error.message.includes("Person unavailable")
+                ? "disponibilidad"
+                : "guardar",
     );
   }
   revalidatePath(`/cronograma/${id}/participantes`);
@@ -56,7 +62,9 @@ export async function addParticipant(form: FormData) {
   return run(form, async (client) => {
     if (p.personId && p.unavailableReason) {
       const justified = await client.rpc("justify_unavailable_assignment", {
-        p_meeting: p.meetingId, p_person: p.personId, p_reason: p.unavailableReason,
+        p_meeting: p.meetingId,
+        p_person: p.personId,
+        p_reason: p.unavailableReason,
       });
       if (justified.error) return justified;
     }
@@ -87,9 +95,12 @@ export async function confirmParticipant(form: FormData) {
 export async function removeParticipant(form: FormData) {
   const v = removeParticipantInput.safeParse(cleanForm(form));
   if (!v.success) return back(meetingOf(form), "error", "datos");
-  return run(form, (client) => client.rpc("remove_block_participant", {
-    p_participant: v.data.participantId, p_expected_version: v.data.expectedVersion,
-  }));
+  return run(form, (client) =>
+    client.rpc("remove_block_participant", {
+      p_participant: v.data.participantId,
+      p_expected_version: v.data.expectedVersion,
+    }),
+  );
 }
 
 export async function createGroup(form: FormData) {

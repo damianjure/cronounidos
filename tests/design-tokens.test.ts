@@ -7,7 +7,8 @@ import { designTokens } from "@/lib/design-tokens";
 // and everything else references them by name.
 const TOKENS = "src/app/tokens.css";
 const MIRROR = "src/lib/design-tokens.ts";
-const COLOR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|light-dark)\(/;
+const COLOR =
+  /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|light-dark)\(/;
 
 function files(dir: string, ext: RegExp): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -44,13 +45,19 @@ describe("design tokens", () => {
   it("only references tokens that exist", () => {
     const css = files("src", /\.css$/).map((f) => readFileSync(f, "utf8"));
     const defined = new Set(
-      css.flatMap((text) => [...text.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1])),
+      css.flatMap((text) =>
+        [...text.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]),
+      ),
     );
     const used = new Set(
-      css.flatMap((text) => [...text.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1])),
+      css.flatMap((text) =>
+        [...text.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]),
+      ),
     );
     // next/font injects --font-sans at runtime.
-    const missing = [...used].filter((v) => !defined.has(v) && v !== "--font-sans");
+    const missing = [...used].filter(
+      (v) => !defined.has(v) && v !== "--font-sans",
+    );
     expect(missing).toEqual([]);
   });
 
@@ -126,7 +133,9 @@ it("components do not use Tailwind's 12px text either", async () => {
 });
 it("draws button borders with the 3:1 control color, not the decorative line", () => {
   const rule = (selector: string) =>
-    css.match(new RegExp(`^${selector.replace(".", "\\.")}\\s*\\{[^}]*\\}`, "m"))?.[0] ?? "";
+    css.match(
+      new RegExp(`^${selector.replace(".", "\\.")}\\s*\\{[^}]*\\}`, "m"),
+    )?.[0] ?? "";
   for (const selector of [".button-outline", ".icon-button"])
     expect(rule(selector)).toMatch(/border(-color)?:[^;]*var\(--control\)/);
 });

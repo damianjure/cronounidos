@@ -12,9 +12,7 @@ test("alta unificada: datos y perfil conservados sin enviar; revisión explícit
   await page
     .getByLabel(label("Contraseña"))
     .fill(process.env.E2E_TEST_PASSWORD!);
-  await page
-    .getByRole("button", { name: "Ingresar", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Ingresar", exact: true }).click();
   await expect(page).toHaveURL(/\/inicio$/);
   await page.goto("/personas?view=personas");
   await page
@@ -33,9 +31,7 @@ test("alta unificada: datos y perfil conservados sin enviar; revisión explícit
   await dialog
     .getByLabel(label("Teléfono de contacto"))
     .fill("+54 11 5555 0100");
-  await dialog
-    .getByLabel(label("Perfil solicitado"))
-    .selectOption("editor");
+  await dialog.getByLabel(label("Perfil solicitado")).selectOption("editor");
   await dialog
     .getByLabel(label("Correo para invitar"))
     .fill("sin-envio@example.invalid");
@@ -46,8 +42,12 @@ test("alta unificada: datos y perfil conservados sin enviar; revisión explícit
     name: "Confirmar y guardar e invitar",
     exact: true,
   });
-  await page.screenshot({path:info.outputPath("alta-revision.png")});
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.screenshot({ path: info.outputPath("alta-revision.png") });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
   // Summary review must focus the explicit action; cancel must not discard fields.
   await expect(confirm).toBeFocused();
   await dialog
@@ -64,14 +64,12 @@ test("alta unificada: datos y perfil conservados sin enviar; revisión explícit
   await page.screenshot({ path: info.outputPath("alta-unificada.png") });
   await dialog.getByRole("button", { name: "Cerrar", exact: true }).click();
   await page.goto("/administracion");
-  const request = page
-    .getByRole("listitem")
-    .filter({
-      has: page.getByRole("heading", {
-        name: name + " Ficticia · Editor",
-        exact: true,
-      }),
-    });
+  const request = page.getByRole("listitem").filter({
+    has: page.getByRole("heading", {
+      name: name + " Ficticia · Editor",
+      exact: true,
+    }),
+  });
   // Enter on the single email field opens review but must not POST an invitation.
   const email = request.getByLabel(label("Correo para invitar"));
   let posts = 0;

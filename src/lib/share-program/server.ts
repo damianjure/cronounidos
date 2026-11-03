@@ -28,12 +28,21 @@ const blockRows = z.array(
     kind: z.string().optional(),
     visibility: z.enum(["public", "internal"]),
     block_guests: z
-      .array(z.object({ name: z.string(), role: z.string(), sort_order: z.number() }))
+      .array(
+        z.object({
+          name: z.string(),
+          role: z.string(),
+          sort_order: z.number(),
+        }),
+      )
       .default([]),
     block_assignment_links: z.array(
       z.object({
         assignments: one(
-          z.object({ people: one(name), roles: one(z.object({ name: z.string() })) }),
+          z.object({
+            people: one(name),
+            roles: one(z.object({ name: z.string() })),
+          }),
         ),
       }),
     ),
@@ -59,10 +68,17 @@ const blockRows = z.array(
 // editor already requires (plan + read_people + read_content + assign or
 // edit_schedule); `administer` satisfies it too. Checked in the database.
 export async function canShareProgram(
-  client: { rpc: (fn: string, args: object) => PromiseLike<{ data: unknown; error: unknown }> },
+  client: {
+    rpc: (
+      fn: string,
+      args: object,
+    ) => PromiseLike<{ data: unknown; error: unknown }>;
+  },
   orgId: string,
 ) {
-  const { data, error } = await client.rpc("can_edit_meetings", { p_org: orgId });
+  const { data, error } = await client.rpc("can_edit_meetings", {
+    p_org: orgId,
+  });
   if (error) throw new Error("No se pudo comprobar el permiso para compartir.");
   return data === true;
 }
@@ -88,7 +104,9 @@ export async function loadShareProgram(id: string): Promise<ShareProgramState> {
   const [revision, blocks, org] = await Promise.all([
     a.client
       .from("meeting_revisions")
-      .select("id,revision,title,scheduled_start,timezone,local_date,published_at,meeting_type_id")
+      .select(
+        "id,revision,title,scheduled_start,timezone,local_date,published_at,meeting_type_id",
+      )
       .eq("org_id", a.orgId)
       .eq("meeting_id", id)
       .eq("id", m.published_revision_id)
@@ -106,7 +124,11 @@ export async function loadShareProgram(id: string): Promise<ShareProgramState> {
       .eq("revision_id", m.published_revision_id)
       .order("sort_order")
       .limit(200),
-    a.client.from("organizations").select("name").eq("id", a.orgId).maybeSingle(),
+    a.client
+      .from("organizations")
+      .select("name")
+      .eq("id", a.orgId)
+      .maybeSingle(),
   ]);
   if (revision.error || blocks.error)
     throw new Error("No se pudo cargar el programa publicado.");
@@ -138,7 +160,9 @@ export async function loadShareProgram(id: string): Promise<ShareProgramState> {
       visibility: b.visibility,
       free: b.kind === "free",
       people: b.block_assignment_links.flatMap(({ assignments: x }) =>
-        x?.people ? [{ name: fullName(x.people), role: x.roles?.name ?? "Responsable" }] : [],
+        x?.people
+          ? [{ name: fullName(x.people), role: x.roles?.name ?? "Responsable" }]
+          : [],
       ),
       guests: [...b.block_guests]
         .sort((x, y) => x.sort_order - y.sort_order)

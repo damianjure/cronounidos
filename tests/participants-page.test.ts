@@ -13,7 +13,8 @@ vi.mock("@/components/submit-button", async () => {
 import Participants from "../src/app/(interno)/cronograma/[id]/participantes/page";
 
 const id = "10000000-0000-4000-8000-000000000001";
-const uid = (n: number) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const uid = (n: number) =>
+  `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const row = (n: number, over: Record<string, unknown> = {}) => ({
   id: uid(n),
   blockKey: uid(900),
@@ -52,7 +53,12 @@ const render = async (rows: unknown[]) => {
             ? { data: rows, error: null }
             : { data: [], error: null },
         ),
-      from: () => chain({ title: "Encuentro DEMO", draft_revision_id: null, published_revision_id: null }),
+      from: () =>
+        chain({
+          title: "Encuentro DEMO",
+          draft_revision_id: null,
+          published_revision_id: null,
+        }),
     },
   });
   return renderToStaticMarkup(
@@ -67,7 +73,9 @@ beforeEach(() => vi.resetAllMocks());
 it("shows the Puestos tab as the current section", async () => {
   const html = await render([row(1)]);
   expect(html).toContain('aria-label="Secciones de la reunión"');
-  expect(html).toMatch(/aria-current="page"[^>]*href="\/cronograma\/[^"]+\/puestos"/);
+  expect(html).toMatch(
+    /aria-current="page"[^>]*href="\/cronograma\/[^"]+\/puestos"/,
+  );
 });
 
 it("renders one card per participant with the answer in words", async () => {

@@ -157,12 +157,17 @@ it("filtros compactos: la búsqueda va primero y el estado queda detrás de «Fi
   const f = form(await render());
   expect(f).toMatch(/<span class="visually-hidden">Buscar reunión<\/span>/);
   expect(f).toContain('placeholder="Buscar reunión…"');
-  const details = f.match(/<details class="schedule-more-filters"[^>]*>[\s\S]*?<\/details>/)?.[0] ?? "";
+  const details =
+    f.match(
+      /<details class="schedule-more-filters"[^>]*>[\s\S]*?<\/details>/,
+    )?.[0] ?? "";
   expect(details).toContain("<summary");
   expect(details).toContain("Filtros</summary>");
   expect(details).toContain('name="status"');
   expect(details).not.toMatch(/<details[^>]*\sopen/);
-  expect(f.indexOf('name="q"')).toBeLessThan(f.indexOf("schedule-more-filters"));
+  expect(f.indexOf('name="q"')).toBeLessThan(
+    f.indexOf("schedule-more-filters"),
+  );
   expect(f).not.toContain(">Buscar</button>");
   expect(details).toContain(">Ver reuniones</button>");
 });
@@ -173,5 +178,7 @@ it("con un estado elegido, «Filtros» lo indica sin abrir la hoja", async () =>
   expect(f).toContain("Filtros · 1");
 });
 it("el resumen de «Filtros» es un objetivo táctil de 44 px", () => {
-  expect(cssValue(".schedule-more-filters > summary", "min-height")).toBe("44px");
+  expect(cssValue(".schedule-more-filters > summary", "min-height")).toBe(
+    "44px",
+  );
 });

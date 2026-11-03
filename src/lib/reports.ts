@@ -53,7 +53,9 @@ export function timingRows(meeting: TimingMeeting) {
       free: b.free,
       plannedStart: b.plannedStart,
       actualStart: b.actualStart,
-      startDiff: b.actualStart ? minutesBetween(b.plannedStart, b.actualStart) : null,
+      startDiff: b.actualStart
+        ? minutesBetween(b.plannedStart, b.actualStart)
+        : null,
       plannedMinutes: minutes(b.plannedSeconds),
       actualMinutes: b.actualSeconds === null ? null : minutes(b.actualSeconds),
       durationDiff:
@@ -61,7 +63,8 @@ export function timingRows(meeting: TimingMeeting) {
           ? null
           : minutes(b.actualSeconds - b.plannedSeconds),
       onTime:
-        executed && b.actualSeconds! <= b.plannedSeconds + ON_TIME_GRACE_SECONDS,
+        executed &&
+        b.actualSeconds! <= b.plannedSeconds + ON_TIME_GRACE_SECONDS,
       executed,
     };
   });

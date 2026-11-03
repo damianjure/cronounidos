@@ -159,7 +159,11 @@ it("publicar guarda y publica atómicamente sin duplicar confirmaciones", async 
     ).rows,
   ).toEqual([{ n: 1 }]);
   expect(
-    (await actor(null, "select activity from public.public_agenda($1)", [current.meetingId])).rows,
+    (
+      await actor(null, "select activity from public.public_agenda($1)", [
+        current.meetingId,
+      ])
+    ).rows,
   ).toEqual([{ activity: "Alabanza ficticia" }]);
 });
 it("asignación canónica se confirma desde la revisión publicada", async () => {
@@ -191,7 +195,11 @@ it("editar metadatos no modifica fecha ni título publicado", async () => {
   );
   expect(m.rows[0]).toMatchObject({ title: "Encuentro ficticio" });
   expect(
-    (await actor(null, "select activity from public.public_agenda($1)", [current.meetingId])).rows,
+    (
+      await actor(null, "select activity from public.public_agenda($1)", [
+        current.meetingId,
+      ])
+    ).rows,
   ).toEqual([{ activity: "Alabanza ficticia" }]);
   expect(
     (
@@ -394,43 +402,98 @@ it("aplicar plantilla a reuniones seleccionadas crea borradores atómicos y cons
     "insert into public.meeting_templates(id,org_id,name,definition_json) values($1,$2,$3,$4)",
     [templateId, org, "Plantilla selectiva", { blocks: [block] }],
   );
-  let published = snapshotSchema.parse(await rpc(admin, "create_editor_meeting", [org, metadata, templateId]));
-  let draft = snapshotSchema.parse(await rpc(admin, "create_editor_meeting", [org, metadata, templateId]));
+  let published = snapshotSchema.parse(
+    await rpc(admin, "create_editor_meeting", [org, metadata, templateId]),
+  );
+  let draft = snapshotSchema.parse(
+    await rpc(admin, "create_editor_meeting", [org, metadata, templateId]),
+  );
   published.blocks[0].responsibles = [
     { assignmentId: null, personId: id(101), teamId: id(201), roleId: id(301) },
   ];
-  published = snapshotSchema.parse(await rpc(admin, "publish_editor_snapshot", [
-    published.meetingId, published.version, published.metadata, published.blocks,
-  ]));
+  published = snapshotSchema.parse(
+    await rpc(admin, "publish_editor_snapshot", [
+      published.meetingId,
+      published.version,
+      published.metadata,
+      published.blocks,
+    ]),
+  );
   const originalRevision = published.publishedRevisionId;
   const assignmentId = published.blocks[0].responsibles[0].assignmentId;
-  await db.query("update public.assignments set status='confirmed',responded_at=now() where id=$1", [assignmentId]);
+  await db.query(
+    "update public.assignments set status='confirmed',responded_at=now() where id=$1",
+    [assignmentId],
+  );
   block.durationSeconds = 540;
-  await db.query("update public.meeting_templates set definition_version=2,definition_json=$2 where id=$1", [templateId, { blocks: [block] }]);
+  await db.query(
+    "update public.meeting_templates set definition_version=2,definition_json=$2 where id=$1",
+    [templateId, { blocks: [block] }],
+  );
   const targets = [
     { id: published.meetingId, version: published.version },
     { id: draft.meetingId, version: draft.version },
   ];
-  await expect(rpc(member, "apply_template_selected", [templateId, 2, targets])).rejects.toThrow(/Forbidden/);
-  await expect(rpc(admin, "apply_template_selected", [templateId, 1, targets])).rejects.toThrow(/Template version conflict/);
-  await expect(rpc(admin, "apply_template_selected", [templateId, null, targets])).rejects.toThrow(/Template version conflict/);
-  await expect(rpc(admin, "apply_template_selected", [templateId, 2, [targets[0], targets[0]]])).rejects.toThrow(/repeated targets/);
+  await expect(
+    rpc(member, "apply_template_selected", [templateId, 2, targets]),
+  ).rejects.toThrow(/Forbidden/);
+  await expect(
+    rpc(admin, "apply_template_selected", [templateId, 1, targets]),
+  ).rejects.toThrow(/Template version conflict/);
+  await expect(
+    rpc(admin, "apply_template_selected", [templateId, null, targets]),
+  ).rejects.toThrow(/Template version conflict/);
+  await expect(
+    rpc(admin, "apply_template_selected", [
+      templateId,
+      2,
+      [targets[0], targets[0]],
+    ]),
+  ).rejects.toThrow(/repeated targets/);
   await rpc(admin, "apply_template_selected", [templateId, 2, targets]);
-  published = snapshotSchema.parse(await rpc(admin, "get_editor_snapshot", [published.meetingId]));
-  draft = snapshotSchema.parse(await rpc(admin, "get_editor_snapshot", [draft.meetingId]));
+  published = snapshotSchema.parse(
+    await rpc(admin, "get_editor_snapshot", [published.meetingId]),
+  );
+  draft = snapshotSchema.parse(
+    await rpc(admin, "get_editor_snapshot", [draft.meetingId]),
+  );
   expect(published.publishedRevisionId).toBe(originalRevision);
   expect(published.revisionId).not.toBe(originalRevision);
   expect(published.blocks[0].durationSeconds).toBe(540);
   expect(draft.blocks[0].durationSeconds).toBe(540);
   expect(published.blocks[0].responsibles[0].assignmentId).toBe(assignmentId);
-  expect((await db.query("select status from public.assignments where id=$1", [assignmentId])).rows[0]).toEqual({ status: "confirmed" });
-  const publicRows = (await actor(null, "select activity,duration_seconds from public.public_agenda($1)", [published.meetingId])).rows;
-  expect(publicRows).toEqual([{ activity: "Bloque compartido", duration_seconds: 300 }]);
-  await expect(rpc(admin, "apply_template_selected", [templateId, 2, [
-    { id: draft.meetingId, version: draft.version },
-    { id: published.meetingId, version: published.version },
-  ]])).rejects.toThrow(/Existing draft/);
-  expect(snapshotSchema.parse(await rpc(admin, "get_editor_snapshot", [draft.meetingId])).version).toBe(draft.version);
+  expect(
+    (
+      await db.query("select status from public.assignments where id=$1", [
+        assignmentId,
+      ])
+    ).rows[0],
+  ).toEqual({ status: "confirmed" });
+  const publicRows = (
+    await actor(
+      null,
+      "select activity,duration_seconds from public.public_agenda($1)",
+      [published.meetingId],
+    )
+  ).rows;
+  expect(publicRows).toEqual([
+    { activity: "Bloque compartido", duration_seconds: 300 },
+  ]);
+  await expect(
+    rpc(admin, "apply_template_selected", [
+      templateId,
+      2,
+      [
+        { id: draft.meetingId, version: draft.version },
+        { id: published.meetingId, version: published.version },
+      ],
+    ]),
+  ).rejects.toThrow(/Existing draft/);
+  expect(
+    snapshotSchema.parse(
+      await rpc(admin, "get_editor_snapshot", [draft.meetingId]),
+    ).version,
+  ).toBe(draft.version);
 });
 it("reemplazar o eliminar archivo privado encola limpieza y protege referencias", async () => {
   const resource = id(981);
@@ -440,31 +503,99 @@ it("reemplazar o eliminar archivo privado encola limpieza y protege referencias"
     "insert into public.resources(id,org_id,title,storage_path,resource_type) values($1,$2,$3,$4,$5)",
     [resource, org, "Archivo ficticio", oldPath, "image"],
   );
-  await expect(rpc(member, "replace_unlinked_resource_file", [resource, oldPath, nextPath, "Nuevo", "document"]))
-    .rejects.toThrow(/Forbidden/);
-  await expect(rpc(admin, "replace_unlinked_resource_file", [resource, oldPath, `${other}/${id(984)}.pdf`, "Nuevo", "document"]))
-    .rejects.toThrow(/Invalid resource path/);
-  await rpc(admin, "replace_unlinked_resource_file", [resource, oldPath, nextPath, "Documento ficticio", "document"]);
-  expect((await db.query("select title,storage_path from public.resources where id=$1", [resource])).rows[0])
-    .toEqual({ title: "Documento ficticio", storage_path: nextPath });
-  expect((await actor(admin, "select path from public.pending_resource_file_cleanup($1)", [org])).rows)
-    .toEqual([{ path: oldPath }]);
-  await expect(actor(null, "select * from public.pending_resource_file_cleanup($1)", [org]))
-    .rejects.toThrow(/permission denied/);
+  await expect(
+    rpc(member, "replace_unlinked_resource_file", [
+      resource,
+      oldPath,
+      nextPath,
+      "Nuevo",
+      "document",
+    ]),
+  ).rejects.toThrow(/Forbidden/);
+  await expect(
+    rpc(admin, "replace_unlinked_resource_file", [
+      resource,
+      oldPath,
+      `${other}/${id(984)}.pdf`,
+      "Nuevo",
+      "document",
+    ]),
+  ).rejects.toThrow(/Invalid resource path/);
+  await rpc(admin, "replace_unlinked_resource_file", [
+    resource,
+    oldPath,
+    nextPath,
+    "Documento ficticio",
+    "document",
+  ]);
+  expect(
+    (
+      await db.query(
+        "select title,storage_path from public.resources where id=$1",
+        [resource],
+      )
+    ).rows[0],
+  ).toEqual({ title: "Documento ficticio", storage_path: nextPath });
+  expect(
+    (
+      await actor(
+        admin,
+        "select path from public.pending_resource_file_cleanup($1)",
+        [org],
+      )
+    ).rows,
+  ).toEqual([{ path: oldPath }]);
+  await expect(
+    actor(null, "select * from public.pending_resource_file_cleanup($1)", [
+      org,
+    ]),
+  ).rejects.toThrow(/permission denied/);
   await rpc(admin, "ack_resource_file_cleanup", [org, oldPath]);
-  expect((await actor(admin, "select path from public.pending_resource_file_cleanup($1)", [org])).rows).toEqual([]);
+  expect(
+    (
+      await actor(
+        admin,
+        "select path from public.pending_resource_file_cleanup($1)",
+        [org],
+      )
+    ).rows,
+  ).toEqual([]);
 
-  const meeting = snapshotSchema.parse(await rpc(admin, "create_editor_meeting", [org, metadata, null]));
-  const linked = snapshotSchema.parse(await rpc(admin, "save_editor_snapshot", [
-    meeting.meetingId, meeting.version, meeting.metadata, [emptyBlock("Borrador ficticio")],
-  ]));
-  await db.query("insert into public.resource_links(org_id,resource_id,block_id) values($1,$2,$3)", [org, resource, linked.blocks[0].id]);
-  await expect(rpc(admin, "delete_unlinked_resource_file", [resource, nextPath])).rejects.toThrow(/Resource in use/);
-  await db.query("delete from public.resource_links where resource_id=$1", [resource]);
+  const meeting = snapshotSchema.parse(
+    await rpc(admin, "create_editor_meeting", [org, metadata, null]),
+  );
+  const linked = snapshotSchema.parse(
+    await rpc(admin, "save_editor_snapshot", [
+      meeting.meetingId,
+      meeting.version,
+      meeting.metadata,
+      [emptyBlock("Borrador ficticio")],
+    ]),
+  );
+  await db.query(
+    "insert into public.resource_links(org_id,resource_id,block_id) values($1,$2,$3)",
+    [org, resource, linked.blocks[0].id],
+  );
+  await expect(
+    rpc(admin, "delete_unlinked_resource_file", [resource, nextPath]),
+  ).rejects.toThrow(/Resource in use/);
+  await db.query("delete from public.resource_links where resource_id=$1", [
+    resource,
+  ]);
   await rpc(admin, "delete_unlinked_resource_file", [resource, nextPath]);
-  expect((await actor(admin, "select path from public.pending_resource_file_cleanup($1)", [org])).rows)
-    .toEqual([{ path: nextPath }]);
-  expect((await db.query("select id from public.resources where id=$1", [resource])).rows).toEqual([]);
+  expect(
+    (
+      await actor(
+        admin,
+        "select path from public.pending_resource_file_cleanup($1)",
+        [org],
+      )
+    ).rows,
+  ).toEqual([{ path: nextPath }]);
+  expect(
+    (await db.query("select id from public.resources where id=$1", [resource]))
+      .rows,
+  ).toEqual([]);
 });
 it("editor parcial de equipo modifica solo su nota y preserva el borrador oculto", async () => {
   const own = emptyBlock("Media ficticia");
@@ -480,47 +611,164 @@ it("editor parcial de equipo modifica solo su nota y preserva el borrador oculto
   hidden.customFields = { dato_oculto: "Valor secreto del otro equipo" };
   hidden.songIds = [id(601)];
   const hiddenResource = id(903);
-  await db.query("insert into public.resources(id,org_id,title,url,resource_type) values($1,$2,'Recurso oculto','https://example.invalid/oculto','link')", [hiddenResource, org]);
+  await db.query(
+    "insert into public.resources(id,org_id,title,url,resource_type) values($1,$2,'Recurso oculto','https://example.invalid/oculto','link')",
+    [hiddenResource, org],
+  );
   hidden.resourceIds = [hiddenResource];
-  let meeting = snapshotSchema.parse(await rpc(admin, "create_editor_meeting", [org, metadata, null]));
-  meeting = snapshotSchema.parse(await rpc(admin, "publish_editor_snapshot", [
-    meeting.meetingId, meeting.version, meeting.metadata, [own, hidden],
-  ]));
+  let meeting = snapshotSchema.parse(
+    await rpc(admin, "create_editor_meeting", [org, metadata, null]),
+  );
+  meeting = snapshotSchema.parse(
+    await rpc(admin, "publish_editor_snapshot", [
+      meeting.meetingId,
+      meeting.version,
+      meeting.metadata,
+      [own, hidden],
+    ]),
+  );
   const publishedRevision = meeting.publishedRevisionId;
-  await expect(rpc(member, "get_team_block_notes", [meeting.meetingId, id(201)])).rejects.toThrow(/Forbidden/);
-  await expect(rpc(member, "save_team_block_fields", [meeting.meetingId, id(201), meeting.blocks[0].id, meeting.version, own.customFields]))
-    .rejects.toThrow(/Forbidden/);
-  await expect(rpc(member, "add_team_block_url", [meeting.meetingId, id(201), meeting.blocks[0].id, meeting.version, "Sin permiso", "https://example.invalid/no"]))
-    .rejects.toThrow(/Forbidden/);
-  await expect(rpc(otherAdmin, "remove_team_block_resource", [meeting.meetingId, id(201), meeting.blocks[0].id, meeting.version, id(901)]))
-    .rejects.toThrow(/Forbidden/);
-  await expect(rpc(otherAdmin, "save_team_block_fields", [meeting.meetingId, id(201), meeting.blocks[0].id, meeting.version, own.customFields]))
-    .rejects.toThrow(/Forbidden/);
-  await expect(actor(null, "select public.save_team_block_fields($1,$2,$3,$4,$5) result", [meeting.meetingId, id(201), meeting.blocks[0].id, meeting.version, own.customFields]))
-    .rejects.toThrow(/permission denied/);
-  await expect(actor(null, "select public.add_team_block_url($1,$2,$3,$4,$5,$6) result", [meeting.meetingId, id(201), meeting.blocks[0].id, meeting.version, "Sin sesión", "https://example.invalid/no"]))
-    .rejects.toThrow(/permission denied/);
+  await expect(
+    rpc(member, "get_team_block_notes", [meeting.meetingId, id(201)]),
+  ).rejects.toThrow(/Forbidden/);
+  await expect(
+    rpc(member, "save_team_block_fields", [
+      meeting.meetingId,
+      id(201),
+      meeting.blocks[0].id,
+      meeting.version,
+      own.customFields,
+    ]),
+  ).rejects.toThrow(/Forbidden/);
+  await expect(
+    rpc(member, "add_team_block_url", [
+      meeting.meetingId,
+      id(201),
+      meeting.blocks[0].id,
+      meeting.version,
+      "Sin permiso",
+      "https://example.invalid/no",
+    ]),
+  ).rejects.toThrow(/Forbidden/);
+  await expect(
+    rpc(otherAdmin, "remove_team_block_resource", [
+      meeting.meetingId,
+      id(201),
+      meeting.blocks[0].id,
+      meeting.version,
+      id(901),
+    ]),
+  ).rejects.toThrow(/Forbidden/);
+  await expect(
+    rpc(otherAdmin, "save_team_block_fields", [
+      meeting.meetingId,
+      id(201),
+      meeting.blocks[0].id,
+      meeting.version,
+      own.customFields,
+    ]),
+  ).rejects.toThrow(/Forbidden/);
+  await expect(
+    actor(null, "select public.save_team_block_fields($1,$2,$3,$4,$5) result", [
+      meeting.meetingId,
+      id(201),
+      meeting.blocks[0].id,
+      meeting.version,
+      own.customFields,
+    ]),
+  ).rejects.toThrow(/permission denied/);
+  await expect(
+    actor(null, "select public.add_team_block_url($1,$2,$3,$4,$5,$6) result", [
+      meeting.meetingId,
+      id(201),
+      meeting.blocks[0].id,
+      meeting.version,
+      "Sin sesión",
+      "https://example.invalid/no",
+    ]),
+  ).rejects.toThrow(/permission denied/);
   await db.query(
     "insert into public.permission_grants(org_id,subject_user_id,team_id,permission) values($1,$2,$3,'plan'),($1,$2,$3,'read_content')",
     [org, member, id(201)],
   );
-  await expect(rpc(member, "get_editor_snapshot", [meeting.meetingId])).rejects.toThrow(/Forbidden/);
-  expect((await actor(member, "select id from public.team_note_editor_teams($1)", [org])).rows)
-    .toEqual([{ id: id(201) }]);
-  const visible = await rpc(member, "get_team_block_notes", [meeting.meetingId, id(201)]) as { version: number; blocks: { id: string; name: string; notes: string; fieldSchema: unknown[]; customFields: Record<string, unknown>; resources: { id: string; title: string; url: string | null }[] }[] };
-  expect(visible.blocks).toEqual([{ id: meeting.blocks[0].id, name: "Media ficticia", notes: "Nota inicial de Media", fieldSchema: own.fieldSchema, customFields: own.customFields, resources: [{ id: id(901), title: "Enlace ficticio", url: "https://example.invalid" }] }]);
+  await expect(
+    rpc(member, "get_editor_snapshot", [meeting.meetingId]),
+  ).rejects.toThrow(/Forbidden/);
+  expect(
+    (
+      await actor(member, "select id from public.team_note_editor_teams($1)", [
+        org,
+      ])
+    ).rows,
+  ).toEqual([{ id: id(201) }]);
+  const visible = (await rpc(member, "get_team_block_notes", [
+    meeting.meetingId,
+    id(201),
+  ])) as {
+    version: number;
+    blocks: {
+      id: string;
+      name: string;
+      notes: string;
+      fieldSchema: unknown[];
+      customFields: Record<string, unknown>;
+      resources: { id: string; title: string; url: string | null }[];
+    }[];
+  };
+  expect(visible.blocks).toEqual([
+    {
+      id: meeting.blocks[0].id,
+      name: "Media ficticia",
+      notes: "Nota inicial de Media",
+      fieldSchema: own.fieldSchema,
+      customFields: own.customFields,
+      resources: [
+        {
+          id: id(901),
+          title: "Enlace ficticio",
+          url: "https://example.invalid",
+        },
+      ],
+    },
+  ]);
   expect(JSON.stringify(visible)).not.toContain("Nota privada de otro equipo");
-  expect(JSON.stringify(visible)).not.toContain("Valor secreto del otro equipo");
+  expect(JSON.stringify(visible)).not.toContain(
+    "Valor secreto del otro equipo",
+  );
   expect(JSON.stringify(visible)).not.toContain("Recurso oculto");
   expect(JSON.stringify(visible)).not.toContain(id(601));
-  await expect(rpc(member, "get_team_block_notes", [meeting.meetingId, id(202)])).rejects.toThrow(/Forbidden/);
-  await expect(rpc(member, "save_team_block_notes", [meeting.meetingId, id(201), meeting.blocks[1].id, visible.version, "Intrusión"]))
-    .rejects.toThrow(/Forbidden/);
-  const saved = await rpc(member, "save_team_block_notes", [meeting.meetingId, id(201), meeting.blocks[0].id, visible.version, "Nueva nota de Media"]) as { version: number; blocks: { id: string; notes: string }[] };
+  await expect(
+    rpc(member, "get_team_block_notes", [meeting.meetingId, id(202)]),
+  ).rejects.toThrow(/Forbidden/);
+  await expect(
+    rpc(member, "save_team_block_notes", [
+      meeting.meetingId,
+      id(201),
+      meeting.blocks[1].id,
+      visible.version,
+      "Intrusión",
+    ]),
+  ).rejects.toThrow(/Forbidden/);
+  const saved = (await rpc(member, "save_team_block_notes", [
+    meeting.meetingId,
+    id(201),
+    meeting.blocks[0].id,
+    visible.version,
+    "Nueva nota de Media",
+  ])) as { version: number; blocks: { id: string; notes: string }[] };
   expect(saved.blocks[0].notes).toBe("Nueva nota de Media");
-  await expect(rpc(member, "save_team_block_notes", [meeting.meetingId, id(201), meeting.blocks[0].id, visible.version, "Stale"]))
-    .rejects.toThrow(/Version conflict/);
-  const full = snapshotSchema.parse(await rpc(admin, "get_editor_snapshot", [meeting.meetingId]));
+  await expect(
+    rpc(member, "save_team_block_notes", [
+      meeting.meetingId,
+      id(201),
+      meeting.blocks[0].id,
+      visible.version,
+      "Stale",
+    ]),
+  ).rejects.toThrow(/Version conflict/);
+  const full = snapshotSchema.parse(
+    await rpc(admin, "get_editor_snapshot", [meeting.meetingId]),
+  );
   expect(full.publishedRevisionId).toBe(publishedRevision);
   expect(full.revisionId).not.toBe(publishedRevision);
   expect(full.blocks[1].notes).toBe("Nota privada de otro equipo");
@@ -533,37 +781,138 @@ it("editor parcial de equipo modifica solo su nota y preserva el borrador oculto
     ["add_team_block_url", ["Sin versión", "https://example.invalid/no"]],
     ["remove_team_block_resource", [id(901)]],
   ] as const) {
-    await expect(rpc(member, name, [meeting.meetingId, id(201), saved.blocks[0].id, null, ...tail]))
-      .rejects.toThrow(/Version conflict/);
+    await expect(
+      rpc(member, name, [
+        meeting.meetingId,
+        id(201),
+        saved.blocks[0].id,
+        null,
+        ...tail,
+      ]),
+    ).rejects.toThrow(/Version conflict/);
   }
-  await expect(rpc(member, "save_team_block_fields", [meeting.meetingId, id(201), meeting.blocks[1].id, beforeFields, { dato_oculto: "Intrusión" }]))
-    .rejects.toThrow(/Forbidden/);
-  await expect(rpc(member, "save_team_block_fields", [meeting.meetingId, id(201), saved.blocks[0].id, beforeFields, { dato_oculto: "Intrusión" }]))
-    .rejects.toThrow(/Unknown custom field/);
-  await expect(rpc(member, "save_team_block_fields", [meeting.meetingId, id(201), saved.blocks[0].id, beforeFields, { url_guion: "http://inseguro.invalid" }]))
-    .rejects.toThrow(/Unsafe URL/);
-  const fieldsSaved = await rpc(member, "save_team_block_fields", [meeting.meetingId, id(201), saved.blocks[0].id, beforeFields, { url_guion: "https://example.invalid/nuevo" }]) as { version: number; blocks: { id: string; customFields: Record<string, unknown> }[] };
-  expect(fieldsSaved.blocks[0].customFields).toEqual({ url_guion: "https://example.invalid/nuevo" });
-  await expect(rpc(member, "save_team_block_fields", [meeting.meetingId, id(201), meeting.blocks[0].id, beforeFields, {}]))
-    .rejects.toThrow(/Version conflict/);
-  const afterFields = snapshotSchema.parse(await rpc(admin, "get_editor_snapshot", [meeting.meetingId]));
+  await expect(
+    rpc(member, "save_team_block_fields", [
+      meeting.meetingId,
+      id(201),
+      meeting.blocks[1].id,
+      beforeFields,
+      { dato_oculto: "Intrusión" },
+    ]),
+  ).rejects.toThrow(/Forbidden/);
+  await expect(
+    rpc(member, "save_team_block_fields", [
+      meeting.meetingId,
+      id(201),
+      saved.blocks[0].id,
+      beforeFields,
+      { dato_oculto: "Intrusión" },
+    ]),
+  ).rejects.toThrow(/Unknown custom field/);
+  await expect(
+    rpc(member, "save_team_block_fields", [
+      meeting.meetingId,
+      id(201),
+      saved.blocks[0].id,
+      beforeFields,
+      { url_guion: "http://inseguro.invalid" },
+    ]),
+  ).rejects.toThrow(/Unsafe URL/);
+  const fieldsSaved = (await rpc(member, "save_team_block_fields", [
+    meeting.meetingId,
+    id(201),
+    saved.blocks[0].id,
+    beforeFields,
+    { url_guion: "https://example.invalid/nuevo" },
+  ])) as {
+    version: number;
+    blocks: { id: string; customFields: Record<string, unknown> }[];
+  };
+  expect(fieldsSaved.blocks[0].customFields).toEqual({
+    url_guion: "https://example.invalid/nuevo",
+  });
+  await expect(
+    rpc(member, "save_team_block_fields", [
+      meeting.meetingId,
+      id(201),
+      meeting.blocks[0].id,
+      beforeFields,
+      {},
+    ]),
+  ).rejects.toThrow(/Version conflict/);
+  const afterFields = snapshotSchema.parse(
+    await rpc(admin, "get_editor_snapshot", [meeting.meetingId]),
+  );
   expect(afterFields.publishedRevisionId).toBe(publishedRevision);
   expect(afterFields.blocks[0].notes).toBe("Nueva nota de Media");
   expect(afterFields.blocks[1].customFields).toEqual(hidden.customFields);
   const fieldsBlock = fieldsSaved.blocks[0].id;
-  await expect(rpc(member, "add_team_block_url", [meeting.meetingId, id(201), fieldsBlock, fieldsSaved.version, "Inseguro", "http://example.invalid/no"]))
-    .rejects.toThrow(/Invalid URL/);
-  await expect(rpc(member, "add_team_block_url", [meeting.meetingId, id(201), afterFields.blocks[1].id, fieldsSaved.version, "Intrusión", "https://example.invalid/no"]))
-    .rejects.toThrow(/Forbidden/);
-  const linked = await rpc(member, "add_team_block_url", [meeting.meetingId, id(201), fieldsBlock, fieldsSaved.version, "Guion nuevo", "https://example.invalid/nuevo-guion"]) as { version: number; blocks: { id: string; resources: { id: string; title: string }[] }[] };
-  expect(linked.blocks[0].resources.map((r) => r.title)).toEqual(["Enlace ficticio", "Guion nuevo"]);
-  await expect(rpc(member, "remove_team_block_resource", [meeting.meetingId, id(201), linked.blocks[0].id, linked.version, hiddenResource]))
-    .rejects.toThrow(/Resource not linked/);
-  const unlinked = await rpc(member, "remove_team_block_resource", [meeting.meetingId, id(201), linked.blocks[0].id, linked.version, id(901)]) as { version: number; blocks: { resources: { title: string }[] }[] };
-  expect(unlinked.blocks[0].resources.map((r) => r.title)).toEqual(["Guion nuevo"]);
-  await expect(rpc(member, "remove_team_block_resource", [meeting.meetingId, id(201), linked.blocks[0].id, linked.version, id(901)]))
-    .rejects.toThrow(/Version conflict/);
-  const afterLinks = snapshotSchema.parse(await rpc(admin, "get_editor_snapshot", [meeting.meetingId]));
+  await expect(
+    rpc(member, "add_team_block_url", [
+      meeting.meetingId,
+      id(201),
+      fieldsBlock,
+      fieldsSaved.version,
+      "Inseguro",
+      "http://example.invalid/no",
+    ]),
+  ).rejects.toThrow(/Invalid URL/);
+  await expect(
+    rpc(member, "add_team_block_url", [
+      meeting.meetingId,
+      id(201),
+      afterFields.blocks[1].id,
+      fieldsSaved.version,
+      "Intrusión",
+      "https://example.invalid/no",
+    ]),
+  ).rejects.toThrow(/Forbidden/);
+  const linked = (await rpc(member, "add_team_block_url", [
+    meeting.meetingId,
+    id(201),
+    fieldsBlock,
+    fieldsSaved.version,
+    "Guion nuevo",
+    "https://example.invalid/nuevo-guion",
+  ])) as {
+    version: number;
+    blocks: { id: string; resources: { id: string; title: string }[] }[];
+  };
+  expect(linked.blocks[0].resources.map((r) => r.title)).toEqual([
+    "Enlace ficticio",
+    "Guion nuevo",
+  ]);
+  await expect(
+    rpc(member, "remove_team_block_resource", [
+      meeting.meetingId,
+      id(201),
+      linked.blocks[0].id,
+      linked.version,
+      hiddenResource,
+    ]),
+  ).rejects.toThrow(/Resource not linked/);
+  const unlinked = (await rpc(member, "remove_team_block_resource", [
+    meeting.meetingId,
+    id(201),
+    linked.blocks[0].id,
+    linked.version,
+    id(901),
+  ])) as { version: number; blocks: { resources: { title: string }[] }[] };
+  expect(unlinked.blocks[0].resources.map((r) => r.title)).toEqual([
+    "Guion nuevo",
+  ]);
+  await expect(
+    rpc(member, "remove_team_block_resource", [
+      meeting.meetingId,
+      id(201),
+      linked.blocks[0].id,
+      linked.version,
+      id(901),
+    ]),
+  ).rejects.toThrow(/Version conflict/);
+  const afterLinks = snapshotSchema.parse(
+    await rpc(admin, "get_editor_snapshot", [meeting.meetingId]),
+  );
   expect(afterLinks.publishedRevisionId).toBe(publishedRevision);
   expect(afterLinks.blocks[1].resourceIds).toEqual([hiddenResource]);
   expect(afterLinks.blocks[0].resourceIds).toHaveLength(1);
@@ -575,35 +924,159 @@ it("asignación acotada preserva confirmaciones y responsables de otro equipo", 
     { assignmentId: null, personId: id(101), teamId: id(201), roleId: id(301) },
     { assignmentId: null, personId: id(102), teamId: id(202), roleId: null },
   ];
-  let meeting = snapshotSchema.parse(await rpc(admin, "create_editor_meeting", [org, metadata, null]));
-  meeting = snapshotSchema.parse(await rpc(admin, "publish_editor_snapshot", [meeting.meetingId, meeting.version, meeting.metadata, [own]]));
+  let meeting = snapshotSchema.parse(
+    await rpc(admin, "create_editor_meeting", [org, metadata, null]),
+  );
+  meeting = snapshotSchema.parse(
+    await rpc(admin, "publish_editor_snapshot", [
+      meeting.meetingId,
+      meeting.version,
+      meeting.metadata,
+      [own],
+    ]),
+  );
   const confirmed = meeting.blocks[0].responsibles[0].assignmentId!;
   const hidden = meeting.blocks[0].responsibles[1].assignmentId!;
   await rpc(admin, "confirm_assignment", [confirmed, "confirmed"]);
-  await expect(rpc(member, "get_team_block_responsibles", [meeting.meetingId, id(201)])).rejects.toThrow(/Forbidden/);
-  await db.query("insert into public.permission_grants(org_id,subject_user_id,team_id,permission) values($1,$2,$3,'assign'),($1,$2,$3,'read_people') on conflict do nothing", [org, member, id(201)]);
-  type TeamAssignments = { version: number; people: { name: string }[]; blocks: { id: string; responsibles: { assignmentId: string; personName: string; status: string }[] }[] };
-  const visible = await rpc(member, "get_team_block_responsibles", [meeting.meetingId, id(201)]) as TeamAssignments;
+  await expect(
+    rpc(member, "get_team_block_responsibles", [meeting.meetingId, id(201)]),
+  ).rejects.toThrow(/Forbidden/);
+  await db.query(
+    "insert into public.permission_grants(org_id,subject_user_id,team_id,permission) values($1,$2,$3,'assign'),($1,$2,$3,'read_people') on conflict do nothing",
+    [org, member, id(201)],
+  );
+  type TeamAssignments = {
+    version: number;
+    people: { name: string }[];
+    blocks: {
+      id: string;
+      responsibles: {
+        assignmentId: string;
+        personName: string;
+        status: string;
+      }[];
+    }[];
+  };
+  const visible = (await rpc(member, "get_team_block_responsibles", [
+    meeting.meetingId,
+    id(201),
+  ])) as TeamAssignments;
   expect(visible.people.map((p) => p.name)).toEqual(["Alex Ejemplo"]);
-  expect(visible.blocks[0].responsibles.map((a) => a.assignmentId)).toEqual([confirmed]);
+  expect(visible.blocks[0].responsibles.map((a) => a.assignmentId)).toEqual([
+    confirmed,
+  ]);
   expect(JSON.stringify(visible)).not.toContain("Sam Ficticio");
-  await expect(rpc(otherAdmin, "get_team_block_responsibles", [meeting.meetingId, id(201)])).rejects.toThrow(/Forbidden/);
-  await expect(actor(null, "select public.get_team_block_responsibles($1,$2)", [meeting.meetingId, id(201)])).rejects.toThrow(/permission denied/);
-  const args = [meeting.meetingId, id(201), visible.blocks[0].id, visible.version];
-  await expect(rpc(member, "edit_team_block_responsible", [...args, "add", id(102), null, null])).rejects.toThrow(/Invalid team person/);
-  await expect(rpc(member, "edit_team_block_responsible", [...args, "add", id(101), id(301), null])).rejects.toThrow(/Duplicate responsible/);
-  await expect(rpc(member, "edit_team_block_responsible", [...args, "remove", null, null, hidden])).rejects.toThrow(/Invalid assignment/);
-  await expect(rpc(member, "edit_team_block_responsible", [meeting.meetingId, id(201), visible.blocks[0].id, null, "add", id(101), id(302), null])).rejects.toThrow(/Version conflict/);
-  const added = await rpc(member, "edit_team_block_responsible", [...args, "add", id(101), id(302), null]) as TeamAssignments;
-  expect(added.blocks[0].responsibles.map((a) => a.status).sort()).toEqual(["confirmed", "pending"]);
-  const removed = await rpc(member, "edit_team_block_responsible", [meeting.meetingId, id(201), added.blocks[0].id, added.version, "remove", null, null, confirmed]) as TeamAssignments;
+  await expect(
+    rpc(otherAdmin, "get_team_block_responsibles", [
+      meeting.meetingId,
+      id(201),
+    ]),
+  ).rejects.toThrow(/Forbidden/);
+  await expect(
+    actor(null, "select public.get_team_block_responsibles($1,$2)", [
+      meeting.meetingId,
+      id(201),
+    ]),
+  ).rejects.toThrow(/permission denied/);
+  const args = [
+    meeting.meetingId,
+    id(201),
+    visible.blocks[0].id,
+    visible.version,
+  ];
+  await expect(
+    rpc(member, "edit_team_block_responsible", [
+      ...args,
+      "add",
+      id(102),
+      null,
+      null,
+    ]),
+  ).rejects.toThrow(/Invalid team person/);
+  await expect(
+    rpc(member, "edit_team_block_responsible", [
+      ...args,
+      "add",
+      id(101),
+      id(301),
+      null,
+    ]),
+  ).rejects.toThrow(/Duplicate responsible/);
+  await expect(
+    rpc(member, "edit_team_block_responsible", [
+      ...args,
+      "remove",
+      null,
+      null,
+      hidden,
+    ]),
+  ).rejects.toThrow(/Invalid assignment/);
+  await expect(
+    rpc(member, "edit_team_block_responsible", [
+      meeting.meetingId,
+      id(201),
+      visible.blocks[0].id,
+      null,
+      "add",
+      id(101),
+      id(302),
+      null,
+    ]),
+  ).rejects.toThrow(/Version conflict/);
+  const added = (await rpc(member, "edit_team_block_responsible", [
+    ...args,
+    "add",
+    id(101),
+    id(302),
+    null,
+  ])) as TeamAssignments;
+  expect(added.blocks[0].responsibles.map((a) => a.status).sort()).toEqual([
+    "confirmed",
+    "pending",
+  ]);
+  const removed = (await rpc(member, "edit_team_block_responsible", [
+    meeting.meetingId,
+    id(201),
+    added.blocks[0].id,
+    added.version,
+    "remove",
+    null,
+    null,
+    confirmed,
+  ])) as TeamAssignments;
   expect(removed.blocks[0].responsibles).toHaveLength(1);
-  const full = snapshotSchema.parse(await rpc(admin, "get_editor_snapshot", [meeting.meetingId]));
+  const full = snapshotSchema.parse(
+    await rpc(admin, "get_editor_snapshot", [meeting.meetingId]),
+  );
   expect(full.publishedRevisionId).toBe(meeting.publishedRevisionId);
-  expect(full.blocks[0].responsibles.map((a) => a.assignmentId)).toContain(hidden);
-  expect((await db.query<{ status: string }>("select status from public.assignments where id=$1", [confirmed])).rows[0].status).toBe("confirmed");
-  expect((await db.query("select id from public.block_assignment_links where block_id=$1 and assignment_id=$2", [meeting.blocks[0].id, confirmed])).rows).toHaveLength(1);
-  await expect(rpc(member, "edit_team_block_responsible", [...args, "add", id(101), null, null])).rejects.toThrow(/Version conflict/);
+  expect(full.blocks[0].responsibles.map((a) => a.assignmentId)).toContain(
+    hidden,
+  );
+  expect(
+    (
+      await db.query<{ status: string }>(
+        "select status from public.assignments where id=$1",
+        [confirmed],
+      )
+    ).rows[0].status,
+  ).toBe("confirmed");
+  expect(
+    (
+      await db.query(
+        "select id from public.block_assignment_links where block_id=$1 and assignment_id=$2",
+        [meeting.blocks[0].id, confirmed],
+      )
+    ).rows,
+  ).toHaveLength(1);
+  await expect(
+    rpc(member, "edit_team_block_responsible", [
+      ...args,
+      "add",
+      id(101),
+      null,
+      null,
+    ]),
+  ).rejects.toThrow(/Version conflict/);
 });
 it("puestos duplicados reinician confirmado y conservan historial del origen", async () => {
   const pos = id(960);
@@ -713,7 +1186,10 @@ it("tipo versionado solo actualiza una instancia elegida explícitamente", async
   );
   expect(oldRow.rows[0].type_version).toBe(1);
   const refreshed = await save(unchanged, [
-    { ...unchanged.blocks[0], fieldSchema: newFields as typeof block.fieldSchema },
+    {
+      ...unchanged.blocks[0],
+      fieldSchema: newFields as typeof block.fieldSchema,
+    },
   ]);
   const updated = await db.query<{ type_version: number }>(
     "select type_version from public.meeting_blocks where id=$1",
@@ -722,173 +1198,634 @@ it("tipo versionado solo actualiza una instancia elegida explícitamente", async
   expect(updated.rows[0].type_version).toBe(2);
 });
 it("cancelar requiere plan y versión vigente; oculta agenda sin borrar historial", async () => {
-  const meeting = snapshotSchema.parse(await rpc(admin, "create_editor_meeting", [org, metadata, null]));
-  const published = snapshotSchema.parse(await rpc(admin, "publish_editor_snapshot", [
-    meeting.meetingId, meeting.version, meeting.metadata, [emptyBlock("Actividad publicada")],
-  ]));
-  expect((await actor(null, "select * from public.public_agenda($1)", [meeting.meetingId])).rows).toHaveLength(1);
-  await expect(rpc(member, "cancel_editor_meeting", [meeting.meetingId, published.version])).rejects.toThrow(/Forbidden/);
-  await expect(rpc(admin, "cancel_editor_meeting", [meeting.meetingId, meeting.version])).rejects.toThrow(/Version conflict/);
-  await rpc(admin, "cancel_editor_meeting", [meeting.meetingId, published.version]);
-  expect((await actor(null, "select * from public.public_agenda($1)", [meeting.meetingId])).rows).toEqual([]);
-  expect((await db.query("select count(*)::int as count from public.meeting_revisions where meeting_id=$1", [meeting.meetingId])).rows).toEqual([{ count: 2 }]);
-  await expect(rpc(admin, "cancel_editor_meeting", [meeting.meetingId, published.version + 1])).rejects.toThrow(/Meeting closed/);
+  const meeting = snapshotSchema.parse(
+    await rpc(admin, "create_editor_meeting", [org, metadata, null]),
+  );
+  const published = snapshotSchema.parse(
+    await rpc(admin, "publish_editor_snapshot", [
+      meeting.meetingId,
+      meeting.version,
+      meeting.metadata,
+      [emptyBlock("Actividad publicada")],
+    ]),
+  );
+  expect(
+    (
+      await actor(null, "select * from public.public_agenda($1)", [
+        meeting.meetingId,
+      ])
+    ).rows,
+  ).toHaveLength(1);
+  await expect(
+    rpc(member, "cancel_editor_meeting", [
+      meeting.meetingId,
+      published.version,
+    ]),
+  ).rejects.toThrow(/Forbidden/);
+  await expect(
+    rpc(admin, "cancel_editor_meeting", [meeting.meetingId, meeting.version]),
+  ).rejects.toThrow(/Version conflict/);
+  await rpc(admin, "cancel_editor_meeting", [
+    meeting.meetingId,
+    published.version,
+  ]);
+  expect(
+    (
+      await actor(null, "select * from public.public_agenda($1)", [
+        meeting.meetingId,
+      ])
+    ).rows,
+  ).toEqual([]);
+  expect(
+    (
+      await db.query(
+        "select count(*)::int as count from public.meeting_revisions where meeting_id=$1",
+        [meeting.meetingId],
+      )
+    ).rows,
+  ).toEqual([{ count: 2 }]);
+  await expect(
+    rpc(admin, "cancel_editor_meeting", [
+      meeting.meetingId,
+      published.version + 1,
+    ]),
+  ).rejects.toThrow(/Meeting closed/);
 });
 
 it("rechaza versiones nulas en editor, publicación, cancelación y plantilla", async () => {
-  const meeting = snapshotSchema.parse(await rpc(admin, "create_editor_meeting", [org, metadata, null]));
-  await expect(rpc(admin, "save_editor_snapshot", [meeting.meetingId, null, metadata, []])).rejects.toThrow(/Version conflict/);
-  await expect(rpc(admin, "publish_revision", [meeting.meetingId, meeting.revisionId, null])).rejects.toThrow(/Version conflict/);
-  await expect(rpc(admin, "cancel_editor_meeting", [meeting.meetingId, null])).rejects.toThrow(/Version conflict/);
+  const meeting = snapshotSchema.parse(
+    await rpc(admin, "create_editor_meeting", [org, metadata, null]),
+  );
+  await expect(
+    rpc(admin, "save_editor_snapshot", [meeting.meetingId, null, metadata, []]),
+  ).rejects.toThrow(/Version conflict/);
+  await expect(
+    rpc(admin, "publish_revision", [
+      meeting.meetingId,
+      meeting.revisionId,
+      null,
+    ]),
+  ).rejects.toThrow(/Version conflict/);
+  await expect(
+    rpc(admin, "cancel_editor_meeting", [meeting.meetingId, null]),
+  ).rejects.toThrow(/Version conflict/);
 });
 
 it("ninguna RPC de equipo permite editar un bloque sin equipo", async () => {
   const block = emptyBlock("Bloque general protegido");
   block.resourceIds = [id(901)];
-  const meeting = snapshotSchema.parse(await rpc(admin, "create_editor_meeting", [org, metadata, null]));
-  const saved = snapshotSchema.parse(await rpc(admin, "save_editor_snapshot", [meeting.meetingId, meeting.version, metadata, [block]]));
-  await db.query("insert into public.permission_grants(org_id,subject_user_id,team_id,permission) values($1,$2,$3,'plan'),($1,$2,$3,'read_content'),($1,$2,$3,'assign'),($1,$2,$3,'read_people') on conflict do nothing", [org, member, id(201)]);
+  const meeting = snapshotSchema.parse(
+    await rpc(admin, "create_editor_meeting", [org, metadata, null]),
+  );
+  const saved = snapshotSchema.parse(
+    await rpc(admin, "save_editor_snapshot", [
+      meeting.meetingId,
+      meeting.version,
+      metadata,
+      [block],
+    ]),
+  );
+  await db.query(
+    "insert into public.permission_grants(org_id,subject_user_id,team_id,permission) values($1,$2,$3,'plan'),($1,$2,$3,'read_content'),($1,$2,$3,'assign'),($1,$2,$3,'read_people') on conflict do nothing",
+    [org, member, id(201)],
+  );
   const args = [saved.meetingId, id(201), saved.blocks[0].id, saved.version];
-  await expect(rpc(member, "save_team_block_notes", [...args, "No permitido"])).rejects.toThrow(/Forbidden/);
-  await expect(rpc(member, "save_team_block_fields", [...args, {}])).rejects.toThrow(/Forbidden/);
-  await expect(rpc(member, "add_team_block_url", [...args, "Link", "https://example.invalid"])).rejects.toThrow(/Forbidden/);
-  await expect(rpc(member, "remove_team_block_resource", [...args, id(901)])).rejects.toThrow(/Forbidden/);
-  await expect(rpc(member, "edit_team_block_responsible", [...args, "add", id(101), null, null])).rejects.toThrow(/Forbidden/);
-  expect(snapshotSchema.parse(await rpc(admin, "get_editor_snapshot", [saved.meetingId])).version).toBe(saved.version);
+  await expect(
+    rpc(member, "save_team_block_notes", [...args, "No permitido"]),
+  ).rejects.toThrow(/Forbidden/);
+  await expect(
+    rpc(member, "save_team_block_fields", [...args, {}]),
+  ).rejects.toThrow(/Forbidden/);
+  await expect(
+    rpc(member, "add_team_block_url", [
+      ...args,
+      "Link",
+      "https://example.invalid",
+    ]),
+  ).rejects.toThrow(/Forbidden/);
+  await expect(
+    rpc(member, "remove_team_block_resource", [...args, id(901)]),
+  ).rejects.toThrow(/Forbidden/);
+  await expect(
+    rpc(member, "edit_team_block_responsible", [
+      ...args,
+      "add",
+      id(101),
+      null,
+      null,
+    ]),
+  ).rejects.toThrow(/Forbidden/);
+  expect(
+    snapshotSchema.parse(
+      await rpc(admin, "get_editor_snapshot", [saved.meetingId]),
+    ).version,
+  ).toBe(saved.version);
 });
 
 it("Data API no puede modificar ni eliminar un recurso ligado a revisión", async () => {
   const resource = id(990);
   const path = `${org}/${id(991)}.png`;
-  await db.query("insert into public.resources(id,org_id,title,storage_path,resource_type) values($1,$2,'Archivo ficticio',$3,'image')", [resource, org, path]);
+  await db.query(
+    "insert into public.resources(id,org_id,title,storage_path,resource_type) values($1,$2,'Archivo ficticio',$3,'image')",
+    [resource, org, path],
+  );
   const block = emptyBlock("Archivo publicado");
   block.resourceIds = [resource];
-  const meeting = snapshotSchema.parse(await rpc(admin, "create_editor_meeting", [org, metadata, null]));
-  await rpc(admin, "publish_editor_snapshot", [meeting.meetingId, meeting.version, metadata, [block]]);
-  await expect(actor(admin, "update public.resources set storage_path=$2 where id=$1", [resource, `${org}/${id(992)}.png`])).rejects.toThrow(/permission denied/);
-  await expect(actor(admin, "delete from public.resources where id=$1", [resource])).rejects.toThrow(/permission denied/);
-  await expect(rpc(admin, "update_unlinked_url_resource", [resource, "Nuevo", "https://example.invalid", "link"])).rejects.toThrow(/Resource in use/);
-  expect((await db.query<{storage_path:string}>("select storage_path from public.resources where id=$1", [resource])).rows[0].storage_path).toBe(path);
+  const meeting = snapshotSchema.parse(
+    await rpc(admin, "create_editor_meeting", [org, metadata, null]),
+  );
+  await rpc(admin, "publish_editor_snapshot", [
+    meeting.meetingId,
+    meeting.version,
+    metadata,
+    [block],
+  ]);
+  await expect(
+    actor(admin, "update public.resources set storage_path=$2 where id=$1", [
+      resource,
+      `${org}/${id(992)}.png`,
+    ]),
+  ).rejects.toThrow(/permission denied/);
+  await expect(
+    actor(admin, "delete from public.resources where id=$1", [resource]),
+  ).rejects.toThrow(/permission denied/);
+  await expect(
+    rpc(admin, "update_unlinked_url_resource", [
+      resource,
+      "Nuevo",
+      "https://example.invalid",
+      "link",
+    ]),
+  ).rejects.toThrow(/Resource in use/);
+  expect(
+    (
+      await db.query<{ storage_path: string }>(
+        "select storage_path from public.resources where id=$1",
+        [resource],
+      )
+    ).rows[0].storage_path,
+  ).toBe(path);
 });
 
 it("duplicar sin responsables quita también persona de paralela", async () => {
   const block = emptyBlock("Paralela sin copiar persona");
-  block.subactivities = [{clientKey: crypto.randomUUID(), title: "Paralela", teamId: id(201), personId: id(101), offsetSeconds: 0, durationSeconds: 60, notes: "", fieldSchema: [], customFields: {}}];
-  const meeting = snapshotSchema.parse(await rpc(admin, "create_editor_meeting", [org, metadata, null]));
-  const saved = snapshotSchema.parse(await rpc(admin, "save_editor_snapshot", [meeting.meetingId, meeting.version, metadata, [block]]));
-  const copy = snapshotSchema.parse(await rpc(admin, "duplicate_editor_meeting", [saved.meetingId, metadata, {...defaultCopyOptions, responsibles: false}]));
+  block.subactivities = [
+    {
+      clientKey: crypto.randomUUID(),
+      title: "Paralela",
+      teamId: id(201),
+      personId: id(101),
+      offsetSeconds: 0,
+      durationSeconds: 60,
+      notes: "",
+      fieldSchema: [],
+      customFields: {},
+    },
+  ];
+  const meeting = snapshotSchema.parse(
+    await rpc(admin, "create_editor_meeting", [org, metadata, null]),
+  );
+  const saved = snapshotSchema.parse(
+    await rpc(admin, "save_editor_snapshot", [
+      meeting.meetingId,
+      meeting.version,
+      metadata,
+      [block],
+    ]),
+  );
+  const copy = snapshotSchema.parse(
+    await rpc(admin, "duplicate_editor_meeting", [
+      saved.meetingId,
+      metadata,
+      { ...defaultCopyOptions, responsibles: false },
+    ]),
+  );
   expect(copy.blocks[0].subactivities[0].personId).toBeNull();
   expect(copy.blocks[0].subactivities[0].teamId).toBe(id(201));
   expect(saved.blocks[0].subactivities[0].personId).toBe(id(101));
 });
 it("un enlace sin uso se actualiza y elimina solo mediante RPC estrecha", async () => {
   const resource = id(993);
-  await db.query("insert into public.resources(id,org_id,title,url,resource_type) values($1,$2,'Antes','https://example.invalid','link')", [resource, org]);
-  await expect(actor(admin, "update public.resources set title='Mutado' where id=$1", [resource])).rejects.toThrow(/permission denied/);
-  await rpc(admin, "update_unlinked_url_resource", [resource, "Después", "https://example.invalid/nuevo", "link"]);
-  expect((await db.query<{title:string}>("select title from public.resources where id=$1", [resource])).rows[0].title).toBe("Después");
-  await expect(rpc(admin, "update_unlinked_url_resource", [resource, "Malo", "https://user@example.invalid", "link"])).rejects.toThrow(/Invalid resource/);
+  await db.query(
+    "insert into public.resources(id,org_id,title,url,resource_type) values($1,$2,'Antes','https://example.invalid','link')",
+    [resource, org],
+  );
+  await expect(
+    actor(admin, "update public.resources set title='Mutado' where id=$1", [
+      resource,
+    ]),
+  ).rejects.toThrow(/permission denied/);
+  await rpc(admin, "update_unlinked_url_resource", [
+    resource,
+    "Después",
+    "https://example.invalid/nuevo",
+    "link",
+  ]);
+  expect(
+    (
+      await db.query<{ title: string }>(
+        "select title from public.resources where id=$1",
+        [resource],
+      )
+    ).rows[0].title,
+  ).toBe("Después");
+  await expect(
+    rpc(admin, "update_unlinked_url_resource", [
+      resource,
+      "Malo",
+      "https://user@example.invalid",
+      "link",
+    ]),
+  ).rejects.toThrow(/Invalid resource/);
   await rpc(admin, "delete_unlinked_url_resource", [resource]);
-  expect((await db.query("select id from public.resources where id=$1", [resource])).rows).toHaveLength(0);
+  expect(
+    (await db.query("select id from public.resources where id=$1", [resource]))
+      .rows,
+  ).toHaveLength(0);
 });
 
 it("confirmaciones masivas son por persona, con scope de equipo, atomicidad e historial", async () => {
   const leader = id(977);
-  await db.query("insert into auth.users(id,email) values($1,'leader-confirm@example.invalid')", [leader]);
-  await db.query("update public.profiles set approved_at=now() where user_id=$1", [leader]);
-  await db.query("insert into public.memberships(org_id,user_id,status) values($1,$2,'approved')", [org,leader]);
-  await db.query("insert into public.permission_grants(org_id,subject_user_id,team_id,permission) values($1,$2,$3,'confirm'),($1,$2,$3,'read_people')", [org,leader,id(201)]);
-  const own = emptyBlock("Bloque confirmación A"); own.teamId=id(201);
-  own.notes="Nota que no debe filtrarse";
-  own.responsibles=[{assignmentId:null,personId:id(101),teamId:id(201),roleId:id(301)}];
-  const second=emptyBlock("Bloque confirmación B"); second.teamId=id(202);
-  second.responsibles=[{assignmentId:null,personId:id(101),teamId:id(202),roleId:null}];
-  let meeting=snapshotSchema.parse(await rpc(admin,"create_editor_meeting",[org,metadata,null]));
-  meeting=snapshotSchema.parse(await rpc(admin,"publish_editor_snapshot",[meeting.meetingId,meeting.version,metadata,[own,second]]));
-  type Response={assignments:{id:string;personId:string;status:string;respondedAt:string|null;history:unknown[]}[]};
-  const initial=await rpc(member,"get_meeting_confirmations",[meeting.meetingId]) as Response;
+  await db.query(
+    "insert into auth.users(id,email) values($1,'leader-confirm@example.invalid')",
+    [leader],
+  );
+  await db.query(
+    "update public.profiles set approved_at=now() where user_id=$1",
+    [leader],
+  );
+  await db.query(
+    "insert into public.memberships(org_id,user_id,status) values($1,$2,'approved')",
+    [org, leader],
+  );
+  await db.query(
+    "insert into public.permission_grants(org_id,subject_user_id,team_id,permission) values($1,$2,$3,'confirm'),($1,$2,$3,'read_people')",
+    [org, leader, id(201)],
+  );
+  const own = emptyBlock("Bloque confirmación A");
+  own.teamId = id(201);
+  own.notes = "Nota que no debe filtrarse";
+  own.responsibles = [
+    { assignmentId: null, personId: id(101), teamId: id(201), roleId: id(301) },
+  ];
+  const second = emptyBlock("Bloque confirmación B");
+  second.teamId = id(202);
+  second.responsibles = [
+    { assignmentId: null, personId: id(101), teamId: id(202), roleId: null },
+  ];
+  let meeting = snapshotSchema.parse(
+    await rpc(admin, "create_editor_meeting", [org, metadata, null]),
+  );
+  meeting = snapshotSchema.parse(
+    await rpc(admin, "publish_editor_snapshot", [
+      meeting.meetingId,
+      meeting.version,
+      metadata,
+      [own, second],
+    ]),
+  );
+  type Response = {
+    assignments: {
+      id: string;
+      personId: string;
+      status: string;
+      respondedAt: string | null;
+      history: unknown[];
+    }[];
+  };
+  const initial = (await rpc(member, "get_meeting_confirmations", [
+    meeting.meetingId,
+  ])) as Response;
   expect(initial.assignments).toHaveLength(2);
   expect(JSON.stringify(initial)).not.toContain(own.notes);
-  const expected=initial.assignments.map(({id,status,respondedAt})=>({id,status,respondedAt}));
-  const scoped=await rpc(leader,"get_meeting_confirmations",[meeting.meetingId]) as Response;
+  const expected = initial.assignments.map(({ id, status, respondedAt }) => ({
+    id,
+    status,
+    respondedAt,
+  }));
+  const scoped = (await rpc(leader, "get_meeting_confirmations", [
+    meeting.meetingId,
+  ])) as Response;
   expect(scoped.assignments).toHaveLength(1);
-  await expect(rpc(leader,"respond_assignments",[meeting.meetingId,id(101),"confirmed",expected])).rejects.toThrow(/Forbidden/);
-  await expect(rpc(otherAdmin,"respond_assignments",[meeting.meetingId,id(101),"confirmed",expected])).rejects.toThrow(/Forbidden/);
-  expect((await rpc(member,"get_meeting_confirmations",[meeting.meetingId]) as Response).assignments.every(a=>a.status==='pending')).toBe(true);
-  expect(await rpc(member,"respond_assignments",[meeting.meetingId,id(101),"confirmed",expected])).toBe(2);
-  await expect(rpc(member,"respond_assignments",[meeting.meetingId,id(101),"unavailable",expected,"Viajo ese día"])).rejects.toThrow(/Confirmation conflict/);
-  const confirmed=await rpc(member,"get_meeting_confirmations",[meeting.meetingId]) as Response;
-  const current=confirmed.assignments.map(({id,status,respondedAt})=>({id,status,respondedAt}));
-  expect(await rpc(member,"respond_assignments",[meeting.meetingId,id(101),"confirmed",current])).toBe(0);
-  expect(await rpc(member,"respond_assignments",[meeting.meetingId,id(101),"unavailable",current,"Viajo ese día"])).toBe(2);
-  const rejected=await rpc(member,"get_meeting_confirmations",[meeting.meetingId]) as Response;
-  expect(rejected.assignments.every(a=>a.status==='unavailable' && a.history.length===3)).toBe(true);
-  await expect(actor(null,"select public.get_meeting_confirmations($1) result",[meeting.meetingId])).rejects.toThrow(/permission denied/);
-  await expect(rpc(member,"respond_assignments",[meeting.meetingId,id(102),"confirmed",current])).rejects.toThrow(/Forbidden/);
-  await expect(rpc(admin,"respond_assignments",[meeting.meetingId,id(101),null,current])).rejects.toThrow(/Invalid confirmations/);
+  await expect(
+    rpc(leader, "respond_assignments", [
+      meeting.meetingId,
+      id(101),
+      "confirmed",
+      expected,
+    ]),
+  ).rejects.toThrow(/Forbidden/);
+  await expect(
+    rpc(otherAdmin, "respond_assignments", [
+      meeting.meetingId,
+      id(101),
+      "confirmed",
+      expected,
+    ]),
+  ).rejects.toThrow(/Forbidden/);
+  expect(
+    (
+      (await rpc(member, "get_meeting_confirmations", [
+        meeting.meetingId,
+      ])) as Response
+    ).assignments.every((a) => a.status === "pending"),
+  ).toBe(true);
+  expect(
+    await rpc(member, "respond_assignments", [
+      meeting.meetingId,
+      id(101),
+      "confirmed",
+      expected,
+    ]),
+  ).toBe(2);
+  await expect(
+    rpc(member, "respond_assignments", [
+      meeting.meetingId,
+      id(101),
+      "unavailable",
+      expected,
+      "Viajo ese día",
+    ]),
+  ).rejects.toThrow(/Confirmation conflict/);
+  const confirmed = (await rpc(member, "get_meeting_confirmations", [
+    meeting.meetingId,
+  ])) as Response;
+  const current = confirmed.assignments.map(({ id, status, respondedAt }) => ({
+    id,
+    status,
+    respondedAt,
+  }));
+  expect(
+    await rpc(member, "respond_assignments", [
+      meeting.meetingId,
+      id(101),
+      "confirmed",
+      current,
+    ]),
+  ).toBe(0);
+  expect(
+    await rpc(member, "respond_assignments", [
+      meeting.meetingId,
+      id(101),
+      "unavailable",
+      current,
+      "Viajo ese día",
+    ]),
+  ).toBe(2);
+  const rejected = (await rpc(member, "get_meeting_confirmations", [
+    meeting.meetingId,
+  ])) as Response;
+  expect(
+    rejected.assignments.every(
+      (a) => a.status === "unavailable" && a.history.length === 3,
+    ),
+  ).toBe(true);
+  await expect(
+    actor(null, "select public.get_meeting_confirmations($1) result", [
+      meeting.meetingId,
+    ]),
+  ).rejects.toThrow(/permission denied/);
+  await expect(
+    rpc(member, "respond_assignments", [
+      meeting.meetingId,
+      id(102),
+      "confirmed",
+      current,
+    ]),
+  ).rejects.toThrow(/Forbidden/);
+  await expect(
+    rpc(admin, "respond_assignments", [
+      meeting.meetingId,
+      id(101),
+      null,
+      current,
+    ]),
+  ).rejects.toThrow(/Invalid confirmations/);
 });
 
 it("confirmar no filtra borradores ni acepta asignaciones retiradas del plan publicado", async () => {
-  const block=emptyBlock("Confirmación publicada");
-  block.teamId=id(201);
-  block.responsibles=[{assignmentId:null,personId:id(101),teamId:id(201),roleId:id(301)}];
-  let meeting=snapshotSchema.parse(await rpc(admin,"create_editor_meeting",[org,metadata,null]));
-  meeting=snapshotSchema.parse(await rpc(admin,"save_editor_snapshot",[meeting.meetingId,meeting.version,metadata,[block]]));
-  const assignmentId=meeting.blocks[0].responsibles[0].assignmentId!;
-  await expect(rpc(member,"get_meeting_confirmations",[meeting.meetingId])).rejects.toThrow(/Forbidden/);
-  await expect(rpc(member,"confirm_assignment",[assignmentId,"confirmed"])).rejects.toThrow(/Forbidden/);
-  expect(await rpc(admin,"get_meeting_confirmations",[meeting.meetingId])).toHaveProperty("assignments");
-  meeting=snapshotSchema.parse(await rpc(admin,"publish_editor_snapshot",[meeting.meetingId,meeting.version,metadata,meeting.blocks]));
-  const without=meeting.blocks.map(b=>({...b,responsibles:[]}));
-  const draft=await save(meeting,without);
+  const block = emptyBlock("Confirmación publicada");
+  block.teamId = id(201);
+  block.responsibles = [
+    { assignmentId: null, personId: id(101), teamId: id(201), roleId: id(301) },
+  ];
+  let meeting = snapshotSchema.parse(
+    await rpc(admin, "create_editor_meeting", [org, metadata, null]),
+  );
+  meeting = snapshotSchema.parse(
+    await rpc(admin, "save_editor_snapshot", [
+      meeting.meetingId,
+      meeting.version,
+      metadata,
+      [block],
+    ]),
+  );
+  const assignmentId = meeting.blocks[0].responsibles[0].assignmentId!;
+  await expect(
+    rpc(member, "get_meeting_confirmations", [meeting.meetingId]),
+  ).rejects.toThrow(/Forbidden/);
+  await expect(
+    rpc(member, "confirm_assignment", [assignmentId, "confirmed"]),
+  ).rejects.toThrow(/Forbidden/);
+  expect(
+    await rpc(admin, "get_meeting_confirmations", [meeting.meetingId]),
+  ).toHaveProperty("assignments");
+  meeting = snapshotSchema.parse(
+    await rpc(admin, "publish_editor_snapshot", [
+      meeting.meetingId,
+      meeting.version,
+      metadata,
+      meeting.blocks,
+    ]),
+  );
+  const without = meeting.blocks.map((b) => ({ ...b, responsibles: [] }));
+  const draft = await save(meeting, without);
   // Published remains operational while editing a draft that removes the person.
-  await rpc(member,"confirm_assignment",[assignmentId,"confirmed"]);
-  await rpc(admin,"publish_editor_snapshot",[draft.meetingId,draft.version,metadata,draft.blocks]);
-  await expect(rpc(member,"confirm_assignment",[assignmentId,"unavailable","Viajo ese día"])).rejects.toThrow(/Forbidden/);
-  expect((await db.query<{status:string}>("select status from public.assignments where id=$1",[assignmentId])).rows[0].status).toBe("confirmed");
+  await rpc(member, "confirm_assignment", [assignmentId, "confirmed"]);
+  await rpc(admin, "publish_editor_snapshot", [
+    draft.meetingId,
+    draft.version,
+    metadata,
+    draft.blocks,
+  ]);
+  await expect(
+    rpc(member, "confirm_assignment", [
+      assignmentId,
+      "unavailable",
+      "Viajo ese día",
+    ]),
+  ).rejects.toThrow(/Forbidden/);
+  expect(
+    (
+      await db.query<{ status: string }>(
+        "select status from public.assignments where id=$1",
+        [assignmentId],
+      )
+    ).rows[0].status,
+  ).toBe("confirmed");
 });
 
 it("validación de lotes rechaza duplicados, valores ausentes y reuniones canceladas", async () => {
-  const block=emptyBlock("Lote de validación"); block.responsibles=[{assignmentId:null,personId:id(101),teamId:id(201),roleId:null}];
-  let meeting=snapshotSchema.parse(await rpc(admin,"create_editor_meeting",[org,metadata,null]));
-  meeting=snapshotSchema.parse(await rpc(admin,"publish_editor_snapshot",[meeting.meetingId,meeting.version,metadata,[block]]));
-  const expected={id:meeting.blocks[0].responsibles[0].assignmentId,status:"pending",respondedAt:null};
-  for(const invalid of [null,[],[expected,expected],[{id:expected.id,status:"pending"}]]) {
-    await expect(rpc(member,"respond_assignments",[meeting.meetingId,id(101),"confirmed",invalid])).rejects.toThrow(/Invalid confirmations/);
+  const block = emptyBlock("Lote de validación");
+  block.responsibles = [
+    { assignmentId: null, personId: id(101), teamId: id(201), roleId: null },
+  ];
+  let meeting = snapshotSchema.parse(
+    await rpc(admin, "create_editor_meeting", [org, metadata, null]),
+  );
+  meeting = snapshotSchema.parse(
+    await rpc(admin, "publish_editor_snapshot", [
+      meeting.meetingId,
+      meeting.version,
+      metadata,
+      [block],
+    ]),
+  );
+  const expected = {
+    id: meeting.blocks[0].responsibles[0].assignmentId,
+    status: "pending",
+    respondedAt: null,
+  };
+  for (const invalid of [
+    null,
+    [],
+    [expected, expected],
+    [{ id: expected.id, status: "pending" }],
+  ]) {
+    await expect(
+      rpc(member, "respond_assignments", [
+        meeting.meetingId,
+        id(101),
+        "confirmed",
+        invalid,
+      ]),
+    ).rejects.toThrow(/Invalid confirmations/);
   }
-  await rpc(admin,"cancel_editor_meeting",[meeting.meetingId,meeting.version]);
-  await expect(rpc(member,"respond_assignments",[meeting.meetingId,id(101),"confirmed",[expected]])).rejects.toThrow(/Meeting closed/);
+  await rpc(admin, "cancel_editor_meeting", [
+    meeting.meetingId,
+    meeting.version,
+  ]);
+  await expect(
+    rpc(member, "respond_assignments", [
+      meeting.meetingId,
+      id(101),
+      "confirmed",
+      [expected],
+    ]),
+  ).rejects.toThrow(/Meeting closed/);
 });
 
-it("calendario interno proyecta cobertura agregada, excluye opcionales y conserva publicación", async()=>{
-  const meta={...metadata,title:"Calendario publicado",date:"2029-02-04"};
-  let meeting=snapshotSchema.parse(await rpc(admin,"create_editor_meeting",[org,meta,null]));
-  const block=emptyBlock("Actividad calendario");block.notes="Nota secreta calendario";
-  meeting=snapshotSchema.parse(await rpc(admin,"publish_editor_snapshot",[meeting.meetingId,meeting.version,meta,[block]]));
-  for(let n=0;n<11;n++) {
-    const position=crypto.randomUUID();
-    await db.query("insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index) values($1,$2,$3,$4,$5,$6,$7)",[position,org,meeting.meetingId,id(201),id(301),n===0?"critical":n===10?"optional":"required",n+1]);
-    await db.query("insert into public.assignments(org_id,meeting_id,position_id,person_id,status,responded_at) values($1,$2,$3,$4,$5,now())",[org,meeting.meetingId,position,id(101),n===0?"unavailable":"confirmed"]);
+it("calendario interno proyecta cobertura agregada, excluye opcionales y conserva publicación", async () => {
+  const meta = {
+    ...metadata,
+    title: "Calendario publicado",
+    date: "2029-02-04",
+  };
+  let meeting = snapshotSchema.parse(
+    await rpc(admin, "create_editor_meeting", [org, meta, null]),
+  );
+  const block = emptyBlock("Actividad calendario");
+  block.notes = "Nota secreta calendario";
+  meeting = snapshotSchema.parse(
+    await rpc(admin, "publish_editor_snapshot", [
+      meeting.meetingId,
+      meeting.version,
+      meta,
+      [block],
+    ]),
+  );
+  for (let n = 0; n < 11; n++) {
+    const position = crypto.randomUUID();
+    await db.query(
+      "insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index) values($1,$2,$3,$4,$5,$6,$7)",
+      [
+        position,
+        org,
+        meeting.meetingId,
+        id(201),
+        id(301),
+        n === 0 ? "critical" : n === 10 ? "optional" : "required",
+        n + 1,
+      ],
+    );
+    await db.query(
+      "insert into public.assignments(org_id,meeting_id,position_id,person_id,status,responded_at) values($1,$2,$3,$4,$5,now())",
+      [
+        org,
+        meeting.meetingId,
+        position,
+        id(101),
+        n === 0 ? "unavailable" : "confirmed",
+      ],
+    );
   }
-  type Calendar={meetings:{id:string;title:string;date:string;total:number;confirmed:number;unavailable:number;criticalMissing:boolean}[];upcoming:unknown[]};
-  const args=[org,"2029-02-01","2029-03-01"];
-  const visible=await rpc(member,"calendar_overview",args) as Calendar;
+  type Calendar = {
+    meetings: {
+      id: string;
+      title: string;
+      date: string;
+      total: number;
+      confirmed: number;
+      unavailable: number;
+      criticalMissing: boolean;
+    }[];
+    upcoming: unknown[];
+  };
+  const args = [org, "2029-02-01", "2029-03-01"];
+  const visible = (await rpc(member, "calendar_overview", args)) as Calendar;
   expect(visible.meetings).toHaveLength(1);
-  expect(visible.meetings[0]).toMatchObject({total:10,confirmed:9,unavailable:1,criticalMissing:true});
-  expect(JSON.stringify(visible)).not.toMatch(/Nota secreta|personId|person_id|assignmentId/);
+  expect(visible.meetings[0]).toMatchObject({
+    total: 10,
+    confirmed: 9,
+    unavailable: 1,
+    criticalMissing: true,
+  });
+  expect(JSON.stringify(visible)).not.toMatch(
+    /Nota secreta|personId|person_id|assignmentId/,
+  );
   expect(visible.upcoming.length).toBeLessThanOrEqual(3);
-  const draft=snapshotSchema.parse(await rpc(admin,"create_editor_meeting",[org,{...meta,title:"Borrador oculto",date:"2029-02-05"},null]));
-  expect((await rpc(admin,"calendar_overview",args) as Calendar).meetings).toHaveLength(2);
-  expect((await rpc(member,"calendar_overview",args) as Calendar).meetings).toHaveLength(1);
-  meeting=await save(meeting,meeting.blocks,{...meta,title:"Título nuevo oculto",date:"2029-03-06"});
-  expect((await rpc(member,"calendar_overview",args) as Calendar).meetings[0]).toMatchObject({title:meta.title,date:meta.date});
-  expect((await rpc(admin,"calendar_overview",args) as Calendar).meetings.find(row=>row.id===meeting.meetingId)).toMatchObject({title:meta.title,date:meta.date});
-  await expect(rpc(otherAdmin,"calendar_overview",args)).rejects.toThrow(/Forbidden/);
-  await expect(rpc(pending,"calendar_overview",args)).rejects.toThrow(/Forbidden/);
-  await expect(actor(null,"select public.calendar_overview($1,$2,$3) result",args)).rejects.toThrow(/permission denied/);
-  await expect(rpc(admin,"calendar_overview",[org,null,"2029-03-01"])).rejects.toThrow(/Invalid calendar range/);
-  await rpc(admin,"cancel_editor_meeting",[draft.meetingId,draft.version]);
-  expect((await rpc(admin,"calendar_overview",args) as Calendar).meetings).toHaveLength(1);
+  const draft = snapshotSchema.parse(
+    await rpc(admin, "create_editor_meeting", [
+      org,
+      { ...meta, title: "Borrador oculto", date: "2029-02-05" },
+      null,
+    ]),
+  );
+  expect(
+    ((await rpc(admin, "calendar_overview", args)) as Calendar).meetings,
+  ).toHaveLength(2);
+  expect(
+    ((await rpc(member, "calendar_overview", args)) as Calendar).meetings,
+  ).toHaveLength(1);
+  meeting = await save(meeting, meeting.blocks, {
+    ...meta,
+    title: "Título nuevo oculto",
+    date: "2029-03-06",
+  });
+  expect(
+    ((await rpc(member, "calendar_overview", args)) as Calendar).meetings[0],
+  ).toMatchObject({ title: meta.title, date: meta.date });
+  expect(
+    ((await rpc(admin, "calendar_overview", args)) as Calendar).meetings.find(
+      (row) => row.id === meeting.meetingId,
+    ),
+  ).toMatchObject({ title: meta.title, date: meta.date });
+  await expect(rpc(otherAdmin, "calendar_overview", args)).rejects.toThrow(
+    /Forbidden/,
+  );
+  await expect(rpc(pending, "calendar_overview", args)).rejects.toThrow(
+    /Forbidden/,
+  );
+  await expect(
+    actor(null, "select public.calendar_overview($1,$2,$3) result", args),
+  ).rejects.toThrow(/permission denied/);
+  await expect(
+    rpc(admin, "calendar_overview", [org, null, "2029-03-01"]),
+  ).rejects.toThrow(/Invalid calendar range/);
+  await rpc(admin, "cancel_editor_meeting", [draft.meetingId, draft.version]);
+  expect(
+    ((await rpc(admin, "calendar_overview", args)) as Calendar).meetings,
+  ).toHaveLength(1);
 });
 
 it("puestos: permisos, cantidades, concurrencia y reemplazo sin transferir respuesta", async () => {
@@ -1339,47 +2276,176 @@ it("conflictos de otro equipo avisan sin revelar contenido ni autorizar excepci�
   ).rejects.toThrow(/Forbidden/);
 });
 
-it('varias propuestas antes de publicar enlazan al reemplazo final sin heredar confirmación',async()=>{
- let s=snapshotSchema.parse(await rpc(admin,'create_editor_meeting',[org,{...metadata,date:'2029-06-18'},null]));
- const b=emptyBlock('Responsable ficticio');b.durationSeconds=600;b.responsibles=[{personId:id(101),teamId:id(201),roleId:id(301),assignmentId:null}];
- s=snapshotSchema.parse(await rpc(admin,'publish_editor_snapshot',[s.meetingId,s.version,s.metadata,[b]]));const first=s.blocks[0].responsibles[0].assignmentId!;
- await rpc(admin,'confirm_assignment',[first,'confirmed']);
- await rpc(admin,'replace_block_person',[s.meetingId,s.version,first,id(102)]);
- s=snapshotSchema.parse(await rpc(admin,'get_editor_snapshot',[s.meetingId]));const middle=s.blocks[0].responsibles[0].assignmentId!;
- await rpc(admin,'replace_block_person',[s.meetingId,s.version,middle,id(101)]);
- s=snapshotSchema.parse(await rpc(admin,'get_editor_snapshot',[s.meetingId]));const final=s.blocks[0].responsibles[0].assignmentId!;
- expect(final).not.toBe(first);
- s=snapshotSchema.parse(await rpc(admin,'publish_editor_snapshot',[s.meetingId,s.version,s.metadata,s.blocks]));
- const old=await db.query<{replaced_by_id:string;status:string}>('select replaced_by_id,status from public.assignments where id in($1,$2) order by status',[first,middle]);
- expect(old.rows.every(a=>a.replaced_by_id===final)).toBe(true);expect(old.rows.map(a=>a.status).sort()).toEqual(['confirmed','pending']);
- const current=await db.query<{status:string}>('select status from public.assignments where id=$1',[final]);expect(current.rows[0].status).toBe('pending');
+it("varias propuestas antes de publicar enlazan al reemplazo final sin heredar confirmación", async () => {
+  let s = snapshotSchema.parse(
+    await rpc(admin, "create_editor_meeting", [
+      org,
+      { ...metadata, date: "2029-06-18" },
+      null,
+    ]),
+  );
+  const b = emptyBlock("Responsable ficticio");
+  b.durationSeconds = 600;
+  b.responsibles = [
+    { personId: id(101), teamId: id(201), roleId: id(301), assignmentId: null },
+  ];
+  s = snapshotSchema.parse(
+    await rpc(admin, "publish_editor_snapshot", [
+      s.meetingId,
+      s.version,
+      s.metadata,
+      [b],
+    ]),
+  );
+  const first = s.blocks[0].responsibles[0].assignmentId!;
+  await rpc(admin, "confirm_assignment", [first, "confirmed"]);
+  await rpc(admin, "replace_block_person", [
+    s.meetingId,
+    s.version,
+    first,
+    id(102),
+  ]);
+  s = snapshotSchema.parse(
+    await rpc(admin, "get_editor_snapshot", [s.meetingId]),
+  );
+  const middle = s.blocks[0].responsibles[0].assignmentId!;
+  await rpc(admin, "replace_block_person", [
+    s.meetingId,
+    s.version,
+    middle,
+    id(101),
+  ]);
+  s = snapshotSchema.parse(
+    await rpc(admin, "get_editor_snapshot", [s.meetingId]),
+  );
+  const final = s.blocks[0].responsibles[0].assignmentId!;
+  expect(final).not.toBe(first);
+  s = snapshotSchema.parse(
+    await rpc(admin, "publish_editor_snapshot", [
+      s.meetingId,
+      s.version,
+      s.metadata,
+      s.blocks,
+    ]),
+  );
+  const old = await db.query<{ replaced_by_id: string; status: string }>(
+    "select replaced_by_id,status from public.assignments where id in($1,$2) order by status",
+    [first, middle],
+  );
+  expect(old.rows.every((a) => a.replaced_by_id === final)).toBe(true);
+  expect(old.rows.map((a) => a.status).sort()).toEqual([
+    "confirmed",
+    "pending",
+  ]);
+  const current = await db.query<{ status: string }>(
+    "select status from public.assignments where id=$1",
+    [final],
+  );
+  expect(current.rows[0].status).toBe("pending");
 });
 
-it('solapamientos entre reuniones publicadas excluyen rechazos y otros borradores para responsables',async()=>{
- const meta={...metadata,date:'2029-07-18'};
- const b=emptyBlock('Actividad ficticia');b.durationSeconds=600;b.responsibles=[{personId:id(101),teamId:id(201),roleId:id(301),assignmentId:null}];
- let a=snapshotSchema.parse(await rpc(admin,'create_editor_meeting',[org,meta,null]));a=snapshotSchema.parse(await rpc(admin,'publish_editor_snapshot',[a.meetingId,a.version,meta,[b]]));
- let c=snapshotSchema.parse(await rpc(admin,'create_editor_meeting',[org,{...meta,startLocalTime:'10:05'},null]));c=snapshotSchema.parse(await rpc(admin,'publish_editor_snapshot',[c.meetingId,c.version,c.metadata,[b]]));
- expect(await rpc(admin,'get_staffing_conflicts',[a.meetingId])).toHaveLength(1);
- await rpc(admin,'confirm_assignment',[c.blocks[0].responsibles[0].assignmentId!,'unavailable','Viajo ese día']);
- expect(await rpc(admin,'get_staffing_conflicts',[a.meetingId])).toEqual([]);
- const leader=id(9951);
- const draft=snapshotSchema.parse(await rpc(admin,'create_editor_meeting',[org,meta,null]));await save(draft,[b]);
- expect(await rpc(admin,'get_staffing_conflicts',[a.meetingId])).toHaveLength(1);
- expect(await rpc(leader,'get_staffing_conflicts',[a.meetingId])).toEqual([]);
+it("solapamientos entre reuniones publicadas excluyen rechazos y otros borradores para responsables", async () => {
+  const meta = { ...metadata, date: "2029-07-18" };
+  const b = emptyBlock("Actividad ficticia");
+  b.durationSeconds = 600;
+  b.responsibles = [
+    { personId: id(101), teamId: id(201), roleId: id(301), assignmentId: null },
+  ];
+  let a = snapshotSchema.parse(
+    await rpc(admin, "create_editor_meeting", [org, meta, null]),
+  );
+  a = snapshotSchema.parse(
+    await rpc(admin, "publish_editor_snapshot", [
+      a.meetingId,
+      a.version,
+      meta,
+      [b],
+    ]),
+  );
+  let c = snapshotSchema.parse(
+    await rpc(admin, "create_editor_meeting", [
+      org,
+      { ...meta, startLocalTime: "10:05" },
+      null,
+    ]),
+  );
+  c = snapshotSchema.parse(
+    await rpc(admin, "publish_editor_snapshot", [
+      c.meetingId,
+      c.version,
+      c.metadata,
+      [b],
+    ]),
+  );
+  expect(
+    await rpc(admin, "get_staffing_conflicts", [a.meetingId]),
+  ).toHaveLength(1);
+  await rpc(admin, "confirm_assignment", [
+    c.blocks[0].responsibles[0].assignmentId!,
+    "unavailable",
+    "Viajo ese día",
+  ]);
+  expect(await rpc(admin, "get_staffing_conflicts", [a.meetingId])).toEqual([]);
+  const leader = id(9951);
+  const draft = snapshotSchema.parse(
+    await rpc(admin, "create_editor_meeting", [org, meta, null]),
+  );
+  await save(draft, [b]);
+  expect(
+    await rpc(admin, "get_staffing_conflicts", [a.meetingId]),
+  ).toHaveLength(1);
+  expect(await rpc(leader, "get_staffing_conflicts", [a.meetingId])).toEqual(
+    [],
+  );
 });
 
-it('un snapshot histórico no revive asignaciones reemplazadas ni sus confirmaciones',async()=>{
- let s=snapshotSchema.parse(await rpc(admin,'create_editor_meeting',[org,{...metadata,date:'2029-08-18'},null]));
- const b=emptyBlock('Responsable ficticio');b.durationSeconds=600;b.responsibles=[{personId:id(101),teamId:id(201),roleId:id(301),assignmentId:null}];
- s=snapshotSchema.parse(await rpc(admin,'publish_editor_snapshot',[s.meetingId,s.version,s.metadata,[b]]));
- const historic=s;const first=s.blocks[0].responsibles[0].assignmentId!;
- await rpc(admin,'confirm_assignment',[first,'confirmed']);
- await rpc(admin,'replace_block_person',[s.meetingId,s.version,first,id(102)]);
- s=snapshotSchema.parse(await rpc(admin,'get_editor_snapshot',[s.meetingId]));
- s=snapshotSchema.parse(await rpc(admin,'publish_editor_snapshot',[s.meetingId,s.version,s.metadata,s.blocks]));
- await expect(save(s,historic.blocks)).rejects.toThrow(/replaced canonical/);
- const latest=snapshotSchema.parse(await rpc(admin,'get_editor_snapshot',[s.meetingId]));expect(latest.version).toBe(s.version);expect(latest.blocks[0].responsibles[0].personId).toBe(id(102));
+it("un snapshot histórico no revive asignaciones reemplazadas ni sus confirmaciones", async () => {
+  let s = snapshotSchema.parse(
+    await rpc(admin, "create_editor_meeting", [
+      org,
+      { ...metadata, date: "2029-08-18" },
+      null,
+    ]),
+  );
+  const b = emptyBlock("Responsable ficticio");
+  b.durationSeconds = 600;
+  b.responsibles = [
+    { personId: id(101), teamId: id(201), roleId: id(301), assignmentId: null },
+  ];
+  s = snapshotSchema.parse(
+    await rpc(admin, "publish_editor_snapshot", [
+      s.meetingId,
+      s.version,
+      s.metadata,
+      [b],
+    ]),
+  );
+  const historic = s;
+  const first = s.blocks[0].responsibles[0].assignmentId!;
+  await rpc(admin, "confirm_assignment", [first, "confirmed"]);
+  await rpc(admin, "replace_block_person", [
+    s.meetingId,
+    s.version,
+    first,
+    id(102),
+  ]);
+  s = snapshotSchema.parse(
+    await rpc(admin, "get_editor_snapshot", [s.meetingId]),
+  );
+  s = snapshotSchema.parse(
+    await rpc(admin, "publish_editor_snapshot", [
+      s.meetingId,
+      s.version,
+      s.metadata,
+      s.blocks,
+    ]),
+  );
+  await expect(save(s, historic.blocks)).rejects.toThrow(/replaced canonical/);
+  const latest = snapshotSchema.parse(
+    await rpc(admin, "get_editor_snapshot", [s.meetingId]),
+  );
+  expect(latest.version).toBe(s.version);
+  expect(latest.blocks[0].responsibles[0].personId).toBe(id(102));
 });
 
 it("canciones: enlaces tipados con constraints sin ampliar lectura", async () => {
@@ -1434,31 +2500,106 @@ it("agenda próxima filtra por fecha real sin ocultar el enlace publicado explí
     const meeting = snapshotSchema.parse(
       await rpc(admin, "create_editor_meeting", [org, meta, null]),
     );
-    meetings.push(snapshotSchema.parse(
-      await rpc(admin, "publish_editor_snapshot", [
-        meeting.meetingId, meeting.version, meta, [emptyBlock(name)],
-      ]),
-    ));
+    meetings.push(
+      snapshotSchema.parse(
+        await rpc(admin, "publish_editor_snapshot", [
+          meeting.meetingId,
+          meeting.version,
+          meta,
+          [emptyBlock(name)],
+        ]),
+      ),
+    );
   }
-  const listed = (await actor(null, "select meeting_id from public.public_agenda(null)")).rows;
+  const listed = (
+    await actor(null, "select meeting_id from public.public_agenda(null)")
+  ).rows;
   expect(listed).not.toContainEqual({ meeting_id: meetings[0].meetingId });
   expect(listed).toContainEqual({ meeting_id: meetings[1].meetingId });
-  expect((await actor(null, "select activity from public.public_agenda($1)", [meetings[0].meetingId])).rows)
-    .toEqual([{ activity: "Actividad pasada ficticia" }]);
+  expect(
+    (
+      await actor(null, "select activity from public.public_agenda($1)", [
+        meetings[0].meetingId,
+      ])
+    ).rows,
+  ).toEqual([{ activity: "Actividad pasada ficticia" }]);
 });
 
 it("listado invoker: borrador reprogramado, publicado inmutable y aislamiento RLS", async () => {
-  const initial = snapshotSchema.parse(await rpc(admin, "create_editor_meeting", [org, { ...metadata, date:"2020-01-01", title:"Título inicial de listado" }, null]));
-  const date = (await db.query<{date:string}>("select (current_date+2)::text date")).rows[0].date;
-  const changed = await save(initial, [emptyBlock("Actividad de listado")], { ...initial.metadata, date, title:"Título revisado de listado" });
-  expect((await actor(admin, "select title,date::text from public.meeting_list where id=$1", [changed.meetingId])).rows).toEqual([{title:"Título revisado de listado",date}]);
-  for (const user of [member,pending,otherAdmin]) expect((await actor(user,"select id from public.meeting_list where id=$1",[changed.meetingId])).rows).toEqual([]);
-  await expect(actor(null,"select * from public.meeting_list")).rejects.toThrow(/permission denied/);
-  const published = snapshotSchema.parse(await rpc(admin, "publish_editor_snapshot", [changed.meetingId,changed.version,changed.metadata,changed.blocks]));
-  await save(published,published.blocks,{...published.metadata,title:"No filtrar este borrador",date:"2020-01-01"});
-  for(const user of [admin,member]) expect((await actor(user,"select title,date::text from public.meeting_list where id=$1",[changed.meetingId])).rows).toEqual([{title:"Título revisado de listado",date}]);
-  const view = await db.query<{reloptions:string[]}>("select reloptions from pg_class where oid='public.meeting_list'::regclass");
+  const initial = snapshotSchema.parse(
+    await rpc(admin, "create_editor_meeting", [
+      org,
+      { ...metadata, date: "2020-01-01", title: "Título inicial de listado" },
+      null,
+    ]),
+  );
+  const date = (
+    await db.query<{ date: string }>("select (current_date+2)::text date")
+  ).rows[0].date;
+  const changed = await save(initial, [emptyBlock("Actividad de listado")], {
+    ...initial.metadata,
+    date,
+    title: "Título revisado de listado",
+  });
+  expect(
+    (
+      await actor(
+        admin,
+        "select title,date::text from public.meeting_list where id=$1",
+        [changed.meetingId],
+      )
+    ).rows,
+  ).toEqual([{ title: "Título revisado de listado", date }]);
+  for (const user of [member, pending, otherAdmin])
+    expect(
+      (
+        await actor(user, "select id from public.meeting_list where id=$1", [
+          changed.meetingId,
+        ])
+      ).rows,
+    ).toEqual([]);
+  await expect(
+    actor(null, "select * from public.meeting_list"),
+  ).rejects.toThrow(/permission denied/);
+  const published = snapshotSchema.parse(
+    await rpc(admin, "publish_editor_snapshot", [
+      changed.meetingId,
+      changed.version,
+      changed.metadata,
+      changed.blocks,
+    ]),
+  );
+  await save(published, published.blocks, {
+    ...published.metadata,
+    title: "No filtrar este borrador",
+    date: "2020-01-01",
+  });
+  for (const user of [admin, member])
+    expect(
+      (
+        await actor(
+          user,
+          "select title,date::text from public.meeting_list where id=$1",
+          [changed.meetingId],
+        )
+      ).rows,
+    ).toEqual([{ title: "Título revisado de listado", date }]);
+  const view = await db.query<{ reloptions: string[] }>(
+    "select reloptions from pg_class where oid='public.meeting_list'::regclass",
+  );
   expect(view.rows[0].reloptions).toContain("security_invoker=true");
-  expect((await db.query<{allowed:boolean}>("select has_table_privilege('authenticated','public.meeting_list','UPDATE') allowed")).rows[0].allowed).toBe(false);
-  await expect(actor(admin,"update public.meeting_list set title='No permitido' where id=$1",[changed.meetingId])).rejects.toThrow(/permission denied|cannot update view/);
+  expect(
+    (
+      await db.query<{ allowed: boolean }>(
+        "select has_table_privilege('authenticated','public.meeting_list','UPDATE') allowed",
+      )
+    ).rows[0].allowed,
+  ).toBe(false);
+  await expect(
+    actor(
+      admin,
+      "update public.meeting_list set title='No permitido' where id=$1",
+      [changed.meetingId],
+    ),
+  ).rejects.toThrow(/permission denied|cannot update view/);
 });

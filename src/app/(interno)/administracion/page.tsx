@@ -89,12 +89,12 @@ export default async function Admin({
         </p>
       ) : (
         params.error && (
-        <p role="alert" className="notice error">
-          No se completó la operación ({params.error}). Revisá los datos y la
-          configuración.
-          {["membresia", "membresia-huerfana"].includes(params.error) &&
-            " No se pudo verificar la membresía. La cuenta de Auth se conservó por seguridad: revisá su membresía en Supabase antes de reintentar. No elimines una cuenta preexistente."}
-        </p>
+          <p role="alert" className="notice error">
+            No se completó la operación ({params.error}). Revisá los datos y la
+            configuración.
+            {["membresia", "membresia-huerfana"].includes(params.error) &&
+              " No se pudo verificar la membresía. La cuenta de Auth se conservó por seguridad: revisá su membresía en Supabase antes de reintentar. No elimines una cuenta preexistente."}
+          </p>
         )
       )}
       {params.ok && (
@@ -276,83 +276,85 @@ export default async function Admin({
               )}
               <details>
                 <summary>Permisos finos</summary>
-              <form action={linkPerson}>
-                <input type="hidden" name="orgId" value={a.orgId} />
-                <input type="hidden" name="userId" value={m.user_id} />
-                <label>
-                  Persona{" "}
-                  <select
-                    name="personId"
-                    defaultValue={
-                      (m.profiles as unknown as { person_id: string | null })
-                        ?.person_id || ""
-                    }
-                  >
-                    <option value="">Sin vincular</option>
-                    {people?.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.first_name} {p.last_name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <SubmitButton variant="outline">Vincular persona</SubmitButton>
-              </form>
-              <form action={grantPermission}>
-                <input type="hidden" name="orgId" value={a.orgId} />
-                <input type="hidden" name="userId" value={m.user_id} />
-                <label>
-                  Acción{" "}
-                  <select name="permission">
-                    {[
-                      ["read_agenda", "Consultar agenda"],
-                      ["read_people", "Consultar personas"],
-                      ["read_content", "Consultar notas y contenidos"],
-                      ["plan", "Planificar"],
-                      [
-                        "edit_schedule",
-                        "Editar cronogramas y responsables de bloques",
-                      ],
-                      ["manage_contacts", "Gestionar contactos privados"],
-                      ["assign", "Asignar"],
-                      ["edit_roles", "Editar roles"],
-                      ["confirm", "Confirmar"],
-                      ["operate_live", "Operar en vivo"],
-                      ["administer", "Administrar"],
-                    ].map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Ámbito{" "}
-                  <select name="teamId">
-                    <option value="">Toda la organización</option>
-                    {teams?.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <SubmitButton variant="outline">Agregar permiso</SubmitButton>
-              </form>
-              {grants
-                ?.filter((g) => g.subject_user_id === m.user_id)
-                .map((g) => (
-                  <form key={g.id} action={revokePermission}>
-                    <input type="hidden" name="orgId" value={a.orgId} />
-                    <input type="hidden" name="grantId" value={g.id} />
-                    <span>
-                      {g.permission} /{" "}
-                      {teams?.find((t) => t.id === g.team_id)?.name ||
-                        "Organización"}
-                    </span>
-                    <SubmitButton variant="ghost">Revocar</SubmitButton>
-                  </form>
-                ))}
+                <form action={linkPerson}>
+                  <input type="hidden" name="orgId" value={a.orgId} />
+                  <input type="hidden" name="userId" value={m.user_id} />
+                  <label>
+                    Persona{" "}
+                    <select
+                      name="personId"
+                      defaultValue={
+                        (m.profiles as unknown as { person_id: string | null })
+                          ?.person_id || ""
+                      }
+                    >
+                      <option value="">Sin vincular</option>
+                      {people?.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.first_name} {p.last_name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <SubmitButton variant="outline">
+                    Vincular persona
+                  </SubmitButton>
+                </form>
+                <form action={grantPermission}>
+                  <input type="hidden" name="orgId" value={a.orgId} />
+                  <input type="hidden" name="userId" value={m.user_id} />
+                  <label>
+                    Acción{" "}
+                    <select name="permission">
+                      {[
+                        ["read_agenda", "Consultar agenda"],
+                        ["read_people", "Consultar personas"],
+                        ["read_content", "Consultar notas y contenidos"],
+                        ["plan", "Planificar"],
+                        [
+                          "edit_schedule",
+                          "Editar cronogramas y responsables de bloques",
+                        ],
+                        ["manage_contacts", "Gestionar contactos privados"],
+                        ["assign", "Asignar"],
+                        ["edit_roles", "Editar roles"],
+                        ["confirm", "Confirmar"],
+                        ["operate_live", "Operar en vivo"],
+                        ["administer", "Administrar"],
+                      ].map(([value, label]) => (
+                        <option key={value} value={value}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Ámbito{" "}
+                    <select name="teamId">
+                      <option value="">Toda la organización</option>
+                      {teams?.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <SubmitButton variant="outline">Agregar permiso</SubmitButton>
+                </form>
+                {grants
+                  ?.filter((g) => g.subject_user_id === m.user_id)
+                  .map((g) => (
+                    <form key={g.id} action={revokePermission}>
+                      <input type="hidden" name="orgId" value={a.orgId} />
+                      <input type="hidden" name="grantId" value={g.id} />
+                      <span>
+                        {g.permission} /{" "}
+                        {teams?.find((t) => t.id === g.team_id)?.name ||
+                          "Organización"}
+                      </span>
+                      <SubmitButton variant="ghost">Revocar</SubmitButton>
+                    </form>
+                  ))}
               </details>
             </li>
           ))}

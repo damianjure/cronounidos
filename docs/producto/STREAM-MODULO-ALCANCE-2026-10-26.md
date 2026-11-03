@@ -75,4 +75,4 @@ Propuesta inicial de información: responsables/funciones, posiciones o referenc
 
 ## Evidencia y estado
 
-Respuestas directas del propietario y [estado del proyecto](STATUS.md). El cronograma ya modela equipos/roles/asignaciones/recursos; esta autonomía y su vista no están implementadas. Solo documentación local; sin pruebas funcionales nuevas ni operaciones remotas.
+Respuestas directas del propietario y [estado del proyecto](../STATUS.md). El cronograma ya modela equipos/roles/asignaciones/recursos; esta autonomía y su vista no están implementadas. Solo documentación local; sin pruebas funcionales nuevas ni operaciones remotas.

@@ -1,6 +1,6 @@
 # Prueba de carga y concurrencia (stack local)
 
-Mide la app completa: `next start` + Supabase local (Kong, PostgREST, GoTrue, Realtime, Postgres) con RLS. Complementa `scripts/stress/`, que mide solo SQL. Resultados y lectura: [`docs/CARGA-Y-CONCURRENCIA-2026-10-26.md`](../../docs/CARGA-Y-CONCURRENCIA-2026-10-26.md).
+Mide la app completa: `next start` + Supabase local (Kong, PostgREST, GoTrue, Realtime, Postgres) con RLS. Complementa `scripts/stress/`, que mide solo SQL. Resultados y lectura: [`docs/archivo/CARGA-Y-CONCURRENCIA-2026-10-26.md`](../../docs/archivo/CARGA-Y-CONCURRENCIA-2026-10-26.md).
 
 **Solo local.** `lib.mjs` lee `supabase status` y rechaza cualquier cosa que no sea `127.0.0.1:54321/54322`; la app debe ser `http://127.0.0.1:<puerto>`. Nunca apuntar a Preview, Production ni al proyecto compartido.
 

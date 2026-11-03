@@ -106,7 +106,10 @@ export function PartsEditor({
                   onChange={(e) =>
                     edit(i, {
                       durationSeconds:
-                        Math.max(0, Math.min(1440, Number(e.target.value) || 0)) * 60,
+                        Math.max(
+                          0,
+                          Math.min(1440, Number(e.target.value) || 0),
+                        ) * 60,
                     })
                   }
                 />
@@ -115,7 +118,9 @@ export function PartsEditor({
                 Persona
                 <select
                   value={p.personId ?? ""}
-                  onChange={(e) => edit(i, { personId: e.target.value || null })}
+                  onChange={(e) =>
+                    edit(i, { personId: e.target.value || null })
+                  }
                 >
                   <option value="">Sin persona</option>
                   {people.map((person) => (
@@ -151,10 +156,20 @@ export function PartsEditor({
                 ))}
               </details>
               <div className="editor-toolbar">
-                <Button type="button" variant="outline" disabled={i === 0} onClick={() => move(i, i - 1)}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={i === 0}
+                  onClick={() => move(i, i - 1)}
+                >
                   Subir parte
                 </Button>
-                <Button type="button" variant="outline" disabled={i === block.parts.length - 1} onClick={() => move(i, i + 1)}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={i === block.parts.length - 1}
+                  onClick={() => move(i, i + 1)}
+                >
                   Bajar parte
                 </Button>
                 <Button
@@ -191,12 +206,18 @@ export function PartsEditor({
         >
           Agregar parte
         </Button>
-        <Button type="button" variant="outline" disabled={busy} onClick={() => onChange(mergeParts(block))}>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={busy}
+          onClick={() => onChange(mergeParts(block))}
+        >
           Volver a bloque simple
         </Button>
       </div>
       <p className="muted">
-        La duración del bloque es la suma de sus partes ({Math.round(block.durationSeconds / 60)} min).
+        La duración del bloque es la suma de sus partes (
+        {Math.round(block.durationSeconds / 60)} min).
       </p>
     </div>
   );

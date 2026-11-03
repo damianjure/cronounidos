@@ -48,8 +48,16 @@ async function meeting() {
       s.version,
       meta,
       [
-        { ...emptyBlock("Bienvenida"), clientKey: blockKey(1), durationSeconds: 300 },
-        { ...emptyBlock("Alabanza"), clientKey: blockKey(2), durationSeconds: 600 },
+        {
+          ...emptyBlock("Bienvenida"),
+          clientKey: blockKey(1),
+          durationSeconds: 300,
+        },
+        {
+          ...emptyBlock("Alabanza"),
+          clientKey: blockKey(2),
+          durationSeconds: 600,
+        },
       ],
     ]),
   );
@@ -80,8 +88,20 @@ update public.profiles set approved_at=now() where user_id in (${[production, re
 insert into public.memberships(org_id,user_id,status) values ${[production, referent, self, stranger].map((u) => `('${org}','${u}','approved')`).join(",")};
 insert into public.people(id,org_id,first_name,last_name) values ('${pSelf}','${org}','Ana','Propia'),('${pReferent}','${org}','Rita','Referente'),('${pNoAccount}','${org}','Nora','SinCuenta');
 insert into public.people(id,org_id,first_name,last_name) values ('${pForeign}','${other}','Otra','Persona');`);
-  await rpc(admin, "save_member_access", [org, production, null, "production", "[]"]);
-  await rpc(admin, "save_member_access", [org, referent, pReferent, null, "[]"]);
+  await rpc(admin, "save_member_access", [
+    org,
+    production,
+    null,
+    "production",
+    "[]",
+  ]);
+  await rpc(admin, "save_member_access", [
+    org,
+    referent,
+    pReferent,
+    null,
+    "[]",
+  ]);
   await rpc(admin, "save_member_access", [org, self, pSelf, null, "[]"]);
   await rpc(admin, "save_member_access", [org, stranger, null, null, "[]"]);
   const team = "10000000-0000-4000-8000-000000000201";
@@ -108,7 +128,8 @@ async function staffed() {
 type PersonRow = { personId: string; name: string; state: string };
 const matrix = async (u: string | null, meeting: string) =>
   (await rpc(u, "people_matrix", [meeting])) as PersonRow[];
-const stateOf = (rows: PersonRow[], p: string) => rows.find((r) => r.personId === p)?.state;
+const stateOf = (rows: PersonRow[], p: string) =>
+  rows.find((r) => r.personId === p)?.state;
 
 it("classifies every person: Confirmó, Asignado sin responder, No disponible, Libre, No asignado", async () => {
   const { m } = await staffed();
@@ -127,7 +148,9 @@ it("is visible only to Producción and Admin", async () => {
 });
 it("tapping an empty position lists available people and excludes No disponible", async () => {
   const { pos } = await staffed();
-  const rows = (await rpc(production, "available_people_for_position", [pos[2]])) as (PersonRow & { busy: boolean })[];
+  const rows = (await rpc(production, "available_people_for_position", [
+    pos[2],
+  ])) as (PersonRow & { busy: boolean })[];
   const ids = rows.map((r) => r.personId);
   expect(ids).toContain(pNoAccount);
   expect(ids).not.toContain(person(5));
@@ -138,33 +161,65 @@ it("tapping an empty position lists available people and excludes No disponible"
 });
 it("refuses a taken position and any other caller", async () => {
   const { pos } = await staffed();
-  await expect(rpc(production, "available_people_for_position", [pos[0]])).rejects.toThrow(/taken/i);
+  await expect(
+    rpc(production, "available_people_for_position", [pos[0]]),
+  ).rejects.toThrow(/taken/i);
   for (const who of [reader, self, outsider, null])
-    await expect(rpc(who, "available_people_for_position", [pos[2]])).rejects.toThrow();
+    await expect(
+      rpc(who, "available_people_for_position", [pos[2]]),
+    ).rejects.toThrow();
 });
 
 it("marks participants busy and excludes people who declined a participation", async () => {
   const { m, pos } = await staffed();
-  const participant = await rpc(production, "add_block_participant", [m.meetingId, blockKey(1), pNoAccount, null, "Oración"]);
-  const candidates = () => rpc(production, "available_people_for_position", [pos[2]]) as Promise<{ personId: string; busy: boolean }[]>;
-  expect((await candidates()).find((r) => r.personId === pNoAccount)?.busy).toBe(true);
-  await rpc(production, "confirm_participant", [participant, "unavailable", "No puedo", 1]);
+  const participant = await rpc(production, "add_block_participant", [
+    m.meetingId,
+    blockKey(1),
+    pNoAccount,
+    null,
+    "Oración",
+  ]);
+  const candidates = () =>
+    rpc(production, "available_people_for_position", [pos[2]]) as Promise<
+      { personId: string; busy: boolean }[]
+    >;
+  expect(
+    (await candidates()).find((r) => r.personId === pNoAccount)?.busy,
+  ).toBe(true);
+  await rpc(production, "confirm_participant", [
+    participant,
+    "unavailable",
+    "No puedo",
+    1,
+  ]);
   expect((await candidates()).map((r) => r.personId)).not.toContain(pNoAccount);
 });
 it("the coverage matrix and participant coverage are for Producción and Admin only", async () => {
   await staffed();
   const range = [org, "2029-09-20", "2029-10-20"];
-  expect(((await rpc(production, "coverage_matrix", range)) as unknown[]).length).toBeGreaterThan(0);
-  await expect(rpc(reader, "coverage_matrix", range)).rejects.toThrow(/Forbidden/);
-  await expect(rpc(reader, "participant_coverage", range)).rejects.toThrow(/Forbidden/);
-  await expect(rpc(production, "participant_coverage", range)).resolves.toBeDefined();
+  expect(
+    ((await rpc(production, "coverage_matrix", range)) as unknown[]).length,
+  ).toBeGreaterThan(0);
+  await expect(rpc(reader, "coverage_matrix", range)).rejects.toThrow(
+    /Forbidden/,
+  );
+  await expect(rpc(reader, "participant_coverage", range)).rejects.toThrow(
+    /Forbidden/,
+  );
+  await expect(
+    rpc(production, "participant_coverage", range),
+  ).resolves.toBeDefined();
 });
 it("the calendar shows every meeting to Producción and Admin and only their own to the rest", async () => {
   const { m } = await staffed();
   const other = await meeting();
   const range = [org, "2029-09-20", "2029-10-20"];
   const ids = async (u: string) =>
-    ((await rpc(u, "calendar_overview", range)) as { meetings: { id: string }[] }).meetings.map((x) => x.id);
+    (
+      (await rpc(u, "calendar_overview", range)) as {
+        meetings: { id: string }[];
+      }
+    ).meetings.map((x) => x.id);
   for (const who of [production, admin]) {
     const all = await ids(who);
     expect(all).toContain(m.meetingId);
@@ -177,6 +232,12 @@ it("the calendar shows every meeting to Producción and Admin and only their own
   // A reader with only read_agenda no longer sees every published meeting.
   expect(await ids(reader)).toEqual([]);
   // participants count as "theirs" too
-  await rpc(production, "add_block_participant", [other.meetingId, blockKey(1), pSelf, null, "Oración"]);
+  await rpc(production, "add_block_participant", [
+    other.meetingId,
+    blockKey(1),
+    pSelf,
+    null,
+    "Oración",
+  ]);
   expect(await ids(self)).toContain(other.meetingId);
 });

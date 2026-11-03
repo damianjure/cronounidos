@@ -79,91 +79,93 @@ export function CustomFields({
           )}
         </label>
       ))}
-      {allowSchemaEditing && <details>
-        <summary>Agregar campo personalizado</summary>
-        <div className="field-grid">
-          <label className="field">
-            Identificador
-            <input
-              value={key}
-              onChange={(e) => setKey(e.target.value)}
-              placeholder="ejemplo_campo"
-            />
-          </label>
-          <label className="field">
-            Etiqueta
-            <input value={label} onChange={(e) => setLabel(e.target.value)} />
-          </label>
-          <label className="field">
-            Tipo
-            <select
-              value={type}
-              onChange={(e) =>
-                setType(e.target.value as FieldDefinition["type"])
-              }
-            >
-              {[
-                ["text", "Texto"],
-                ["number", "Número"],
-                ["url", "Enlace HTTPS"],
-                ["date", "Fecha"],
-                ["select", "Selección"],
-                ["checkbox", "Casilla"],
-              ].map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
-                </option>
-              ))}
-            </select>
-          </label>
-          {type === "select" && (
+      {allowSchemaEditing && (
+        <details>
+          <summary>Agregar campo personalizado</summary>
+          <div className="field-grid">
             <label className="field">
-              Opciones, separadas por coma
+              Identificador
               <input
-                value={options}
-                onChange={(e) => setOptions(e.target.value)}
+                value={key}
+                onChange={(e) => setKey(e.target.value)}
+                placeholder="ejemplo_campo"
               />
             </label>
+            <label className="field">
+              Etiqueta
+              <input value={label} onChange={(e) => setLabel(e.target.value)} />
+            </label>
+            <label className="field">
+              Tipo
+              <select
+                value={type}
+                onChange={(e) =>
+                  setType(e.target.value as FieldDefinition["type"])
+                }
+              >
+                {[
+                  ["text", "Texto"],
+                  ["number", "Número"],
+                  ["url", "Enlace HTTPS"],
+                  ["date", "Fecha"],
+                  ["select", "Selección"],
+                  ["checkbox", "Casilla"],
+                ].map(([v, l]) => (
+                  <option key={v} value={v}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {type === "select" && (
+              <label className="field">
+                Opciones, separadas por coma
+                <input
+                  value={options}
+                  onChange={(e) => setOptions(e.target.value)}
+                />
+              </label>
+            )}
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              const result = fieldDefinition.safeParse({
+                key,
+                label,
+                type,
+                options:
+                  type === "select"
+                    ? options
+                        .split(",")
+                        .map((v) => v.trim())
+                        .filter(Boolean)
+                    : undefined,
+              });
+              if (!result.success) {
+                setError(result.error.issues[0].message);
+                return;
+              }
+              if (schema.some((f) => f.key === key)) {
+                setError("Ese identificador ya existe.");
+                return;
+              }
+              onSchema([...schema, result.data]);
+              setKey("");
+              setLabel("");
+              setError("");
+            }}
+          >
+            Agregar campo
+          </Button>
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
           )}
-        </div>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => {
-            const result = fieldDefinition.safeParse({
-              key,
-              label,
-              type,
-              options:
-                type === "select"
-                  ? options
-                      .split(",")
-                      .map((v) => v.trim())
-                      .filter(Boolean)
-                  : undefined,
-            });
-            if (!result.success) {
-              setError(result.error.issues[0].message);
-              return;
-            }
-            if (schema.some((f) => f.key === key)) {
-              setError("Ese identificador ya existe.");
-              return;
-            }
-            onSchema([...schema, result.data]);
-            setKey("");
-            setLabel("");
-            setError("");
-          }}
-        >
-          Agregar campo
-        </Button>
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-      </details>}
+        </details>
+      )}
     </fieldset>
   );
 }

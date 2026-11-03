@@ -21,12 +21,12 @@ beforeEach(() => {
       : name === "timing_report"
         ? { data: [], error: null }
         : {
-          data: {
-            teams: [{ team: "Media", required: 4, confirmed: 3 }],
-            people: [{ person: "Ana Ficticia", assignments: 5, declined: 1 }],
+            data: {
+              teams: [{ team: "Media", required: 4, confirmed: 3 }],
+              people: [{ person: "Ana Ficticia", assignments: 5, declined: 1 }],
+            },
+            error: null,
           },
-          error: null,
-        },
   );
 });
 it("shows coverage with a percentage and load per person for the chosen period", async () => {
@@ -100,8 +100,20 @@ it("shows planned against real times per finished meeting, in minutes", async ()
                 plannedSeconds: 1800,
                 actualSeconds: 1680,
                 blocks: [
-                  { name: "Bienvenida", plannedStart: at(0), plannedSeconds: 600, actualStart: at(2), actualSeconds: 720 },
-                  { name: "Mensaje", plannedStart: at(10), plannedSeconds: 1200, actualStart: at(14), actualSeconds: 960 },
+                  {
+                    name: "Bienvenida",
+                    plannedStart: at(0),
+                    plannedSeconds: 600,
+                    actualStart: at(2),
+                    actualSeconds: 720,
+                  },
+                  {
+                    name: "Mensaje",
+                    plannedStart: at(10),
+                    plannedSeconds: 1200,
+                    actualStart: at(14),
+                    actualSeconds: 960,
+                  },
                 ],
               },
             ],
@@ -112,7 +124,10 @@ it("shows planned against real times per finished meeting, in minutes", async ()
   const html = renderToStaticMarkup(
     await Reports({ searchParams: Promise.resolve({}) }),
   );
-  expect(m.rpc).toHaveBeenCalledWith("timing_report", expect.objectContaining({ p_org: "org" }));
+  expect(m.rpc).toHaveBeenCalledWith(
+    "timing_report",
+    expect.objectContaining({ p_org: "org" }),
+  );
   expect(html).toContain("Puntualidad");
   expect(html).toContain("1 de 2 actividades a tiempo");
   expect(html).toContain("Empezó +2 min");

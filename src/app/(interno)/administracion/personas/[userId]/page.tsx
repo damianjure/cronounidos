@@ -146,16 +146,15 @@ export default async function AdminMemberCard({
             <li key={t.id}>
               <label>
                 {t.name}{" "}
-                <select
-                  name={`area:${t.id}`}
-                  defaultValue={levelOf(t.id)}
-                >
+                <select name={`area:${t.id}`} defaultValue={levelOf(t.id)}>
                   <option value="">Sin rol en esta área</option>
-                  {selectableLevels(levelOf(t.id) as AreaLevel | "").map((l) => (
-                    <option key={l} value={l}>
-                      {levelChoiceLabel(l)}
-                    </option>
-                  ))}
+                  {selectableLevels(levelOf(t.id) as AreaLevel | "").map(
+                    (l) => (
+                      <option key={l} value={l}>
+                        {levelChoiceLabel(l)}
+                      </option>
+                    ),
+                  )}
                 </select>
               </label>
             </li>

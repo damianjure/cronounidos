@@ -14,7 +14,8 @@ vi.mock("@/components/submit-button", async () => {
 import Positions from "../src/app/(interno)/cronograma/[id]/puestos/page";
 
 const id = "10000000-0000-4000-8000-000000000001";
-const uid = (n: number) => `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const uid = (n: number) =>
+  `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const person = (n: number) => ({ id: uid(100 + n), name: `Persona ${n}` });
 const position = (
   n: number,
@@ -69,12 +70,14 @@ const mount = (positions: ReturnType<typeof position>[], closed = false) => {
       rpc: (name: string) =>
         Promise.resolve({
           error: null,
-          data:
-            name === "get_meeting_staffing"
-              ? view(positions, closed)
-              : [],
+          data: name === "get_meeting_staffing" ? view(positions, closed) : [],
         }),
-      from: () => chain({ date: "2026-11-01", draft_revision_id: null, published_revision_id: null }),
+      from: () =>
+        chain({
+          date: "2026-11-01",
+          draft_revision_id: null,
+          published_revision_id: null,
+        }),
     },
   });
 };
@@ -91,8 +94,12 @@ it("shows the meeting tabs with Puestos as the current one", async () => {
   mount([position(1, "Guitarra", "required", "confirmed")]);
   const html = await render();
   expect(html).toContain('aria-label="Secciones de la reunión"');
-  expect(html).toMatch(/aria-current="page"[^>]*href="\/cronograma\/[^"]+\/puestos"/);
-  expect(html).not.toMatch(/aria-current="page"[^>]*href="\/cronograma\/[^"/]+"/);
+  expect(html).toMatch(
+    /aria-current="page"[^>]*href="\/cronograma\/[^"]+\/puestos"/,
+  );
+  expect(html).not.toMatch(
+    /aria-current="page"[^>]*href="\/cronograma\/[^"/]+"/,
+  );
 });
 
 it("leads with the coverage count, a bar and the state in words", async () => {
@@ -111,16 +118,34 @@ it("leads with the coverage count, a bar and the state in words", async () => {
 });
 
 it("keeps green behind every critical post being confirmed", () => {
-  const row = (priority: MatrixRow["priority"], status: MatrixRow["status"]): MatrixRow => ({
-    meetingId: id, teamId: id, teamName: "T", roleId: id, roleName: "R", priority, status,
+  const row = (
+    priority: MatrixRow["priority"],
+    status: MatrixRow["status"],
+  ): MatrixRow => ({
+    meetingId: id,
+    teamId: id,
+    teamName: "T",
+    roleId: id,
+    roleName: "R",
+    priority,
+    status,
   });
   const nine = Array.from({ length: 9 }, () => row("required", "confirmed"));
-  expect(coverageProgress([...nine, row("critical", "pending")])).toMatchObject({
-    confirmed: 9, total: 10, color: "yellow", criticalMissing: true,
+  expect(coverageProgress([...nine, row("critical", "pending")])).toMatchObject(
+    {
+      confirmed: 9,
+      total: 10,
+      color: "yellow",
+      criticalMissing: true,
+    },
+  );
+  expect(coverageProgress(nine)).toMatchObject({
+    color: "green",
+    percent: 100,
   });
-  expect(coverageProgress(nine)).toMatchObject({ color: "green", percent: 100 });
   expect(coverageProgress([row("optional", "confirmed")])).toMatchObject({
-    total: 0, color: "gray",
+    total: 0,
+    color: "gray",
   });
 });
 

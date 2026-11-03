@@ -8,9 +8,7 @@ async function login(page: Page) {
   await page
     .getByLabel("Contraseña", { exact: true })
     .fill(process.env.E2E_TEST_PASSWORD!);
-  await page
-    .getByRole("button", { name: "Ingresar", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Ingresar", exact: true }).click();
   await expect(page).toHaveURL(/\/inicio$/);
 }
 test("seguimiento UX: canción conserva todos los campos, sección y foco ante ambos proveedores inválidos", async ({

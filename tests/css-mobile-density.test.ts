@@ -14,13 +14,23 @@ it("phones use the narrower page and panel gutters", () => {
 });
 
 it("the editor timeline panel drops its own frame on phones (rows are the cards)", () => {
-  expect(cssValue(".shell:has(.editor-actionbar) .timeline-panel", "border", phone)).toBe("0");
-  expect(cssValue(".shell:has(.editor-actionbar) .timeline-panel", "background", phone)).toBe("transparent");
+  expect(
+    cssValue(".shell:has(.editor-actionbar) .timeline-panel", "border", phone),
+  ).toBe("0");
+  expect(
+    cssValue(
+      ".shell:has(.editor-actionbar) .timeline-panel",
+      "background",
+      phone,
+    ),
+  ).toBe("transparent");
 });
 
 it("the editor action bar keeps its labels on one line and is tighter", () => {
   expect(cssValue(".editor-actionbar > button", "white-space")).toBe("nowrap");
-  expect(cssValue(".editor-actionbar", "padding")).toBe("var(--space-2) var(--space-4)");
+  expect(cssValue(".editor-actionbar", "padding")).toBe(
+    "var(--space-2) var(--space-4)",
+  );
 });
 
 it("More is one grouped card with separators, not one card per link", () => {

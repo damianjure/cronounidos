@@ -8,9 +8,15 @@ import { createServerClient } from "@supabase/ssr";
 import { localPostgresEnvironment } from "../lib/local-postgres.mjs";
 
 export const ORG_SLUG = "crono-load";
-export const EMAIL = (i) => `load-${String(i).padStart(3, "0")}@cronounidos.invalid`;
+export const EMAIL = (i) =>
+  `load-${String(i).padStart(3, "0")}@cronounidos.invalid`;
 // User 0 administers, 1-2 operate live, 3-5 plan, 6+ are members.
-export const ROLE = { admin: 0, operators: [1, 2], planners: [3, 4, 5], firstMember: 6 };
+export const ROLE = {
+  admin: 0,
+  operators: [1, 2],
+  planners: [3, 4, 5],
+  firstMember: 6,
+};
 export const MAX_MEMBERS = 100;
 export const TZ = "America/Argentina/Buenos_Aires";
 
@@ -24,7 +30,9 @@ export function localStack() {
       }),
     );
   } catch {
-    throw new Error("No se pudo leer `supabase status`. Iniciá el stack local.");
+    throw new Error(
+      "No se pudo leer `supabase status`. Iniciá el stack local.",
+    );
   }
   if (status.API_URL !== "http://127.0.0.1:54321")
     throw new Error("Solo se admite Supabase local en 127.0.0.1:54321.");
@@ -59,7 +67,9 @@ export function psqlAsync(stack, sql) {
     );
     let err = "";
     child.stderr.on("data", (d) => (err += d));
-    child.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(err))));
+    child.on("exit", (code) =>
+      code === 0 ? resolve() : reject(new Error(err)),
+    );
   });
 }
 
@@ -125,7 +135,10 @@ export async function ensureFixture(stack, members = MAX_MEMBERS) {
   const total = ROLE.firstMember + members;
   const existing = new Map();
   for (let page = 1; ; page++) {
-    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    const { data, error } = await admin.auth.admin.listUsers({
+      page,
+      perPage: 1000,
+    });
     if (error) throw error;
     data.users.forEach((u) => existing.set(u.email, u.id));
     if (data.users.length < 1000) break;
@@ -181,16 +194,29 @@ insert into public.permission_grants(org_id,subject_user_id,permission)
   (values ${[
     grants([ROLE.admin], ["administer"]),
     grants(ROLE.operators, ["operate_live", "read_agenda"]),
-    grants(ROLE.planners, ["plan", "read_content", "read_people", "assign", "confirm", "read_agenda"]),
+    grants(ROLE.planners, [
+      "plan",
+      "read_content",
+      "read_people",
+      "assign",
+      "confirm",
+      "read_agenda",
+    ]),
     grants(memberIdx, ["read_agenda"]),
   ].join(",")}) g(u,p)
   where o.slug='${ORG_SLUG}'
   on conflict do nothing;
 commit;`,
   );
-  const org = psql(stack, `select id from public.organizations where slug='${ORG_SLUG}'`);
+  const org = psql(
+    stack,
+    `select id from public.organizations where slug='${ORG_SLUG}'`,
+  );
   const persons = new Map(
-    psql(stack, `select user_id||' '||person_id from public.profiles where user_id in (${ids})`)
+    psql(
+      stack,
+      `select user_id||' '||person_id from public.profiles where user_id in (${ids})`,
+    )
       .split("\n")
       .map((l) => l.split(" ")),
   );
@@ -231,7 +257,14 @@ export async function call(client, fn, args) {
 }
 
 // Published meeting with one required position and assignment per member.
-export async function publishedMeeting(stack, fx, adminClient, title, blocks, memberUsers) {
+export async function publishedMeeting(
+  stack,
+  fx,
+  adminClient,
+  title,
+  blocks,
+  memberUsers,
+) {
   let s = await call(adminClient, "create_editor_meeting", {
     p_org: fx.org,
     p_metadata: meta(title),
@@ -241,10 +274,14 @@ export async function publishedMeeting(stack, fx, adminClient, title, blocks, me
     p_meeting: s.meetingId,
     p_expected_version: s.version,
     p_metadata: meta(title),
-    p_blocks: Array.from({ length: blocks }, (_, i) => block(`Actividad ${i + 1}`)),
+    p_blocks: Array.from({ length: blocks }, (_, i) =>
+      block(`Actividad ${i + 1}`),
+    ),
   });
   if (memberUsers.length) {
-    const persons = memberUsers.map((u, k) => `('${u.personId}'::uuid,${k + 1})`).join(",");
+    const persons = memberUsers
+      .map((u, k) => `('${u.personId}'::uuid,${k + 1})`)
+      .join(",");
     psql(
       stack,
       `with r as (select r.id role_id, r.team_id from public.roles r join public.organizations o on o.id=r.org_id where o.slug='${ORG_SLUG}' limit 1),

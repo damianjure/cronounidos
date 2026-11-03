@@ -5,12 +5,32 @@ import type { LiveSnapshot } from "@/lib/live/model";
 // Predefined blocks (U6). No fixed duration: the planner sets it, or the sum
 // of the parts does. Bautismo comes split in two parts; Santa Cena is simple.
 export const PREDEFINED_BLOCKS = [
-  { key: "baptism", name: "Bautismo", visibility: "public", parts: ["Presentación de bautizados", "Bautismo"] },
+  {
+    key: "baptism",
+    name: "Bautismo",
+    visibility: "public",
+    parts: ["Presentación de bautizados", "Bautismo"],
+  },
   { key: "communion", name: "Santa Cena", visibility: "public", parts: [] },
-  { key: "babies", name: "Presentación de bebés", visibility: "internal", parts: [] },
-  { key: "marriages", name: "Oración por matrimonios", visibility: "internal", parts: [] },
+  {
+    key: "babies",
+    name: "Presentación de bebés",
+    visibility: "internal",
+    parts: [],
+  },
+  {
+    key: "marriages",
+    name: "Oración por matrimonios",
+    visibility: "internal",
+    parts: [],
+  },
   { key: "offering", name: "Ofrenda", visibility: "internal", parts: [] },
-  { key: "special-music", name: "Especial musical", visibility: "internal", parts: [] },
+  {
+    key: "special-music",
+    name: "Especial musical",
+    visibility: "internal",
+    parts: [],
+  },
 ] as const;
 
 export function predefinedBlock(key: string, duration = 600): EditorBlock {
@@ -48,7 +68,8 @@ export function splitIntoParts(block: EditorBlock, count = 2): EditorBlock {
       clientKey: crypto.randomUUID(),
       title: `Parte ${i + 1}`,
       personId: null,
-      durationSeconds: each + (i === 0 ? block.durationSeconds - each * count : 0),
+      durationSeconds:
+        each + (i === 0 ? block.durationSeconds - each * count : 0),
       note: "",
       areaNotes: {},
     })),
@@ -77,13 +98,30 @@ export function nextStep(
   snapshot: Pick<LiveSnapshot, "status" | "activeBlockId" | "blocks">,
 ) {
   const active = snapshot.blocks.find((b) => b.id === snapshot.activeBlockId);
-  if (snapshot.status !== "running" || !active) return { kind: "none" as const };
+  if (snapshot.status !== "running" || !active)
+    return { kind: "none" as const };
   const upcoming = active.parts.find((p) => p.status === "pending");
-  if (upcoming) return { kind: "part" as const, command: "next_part" as const, label: "Siguiente parte", title: upcoming.title };
+  if (upcoming)
+    return {
+      kind: "part" as const,
+      command: "next_part" as const,
+      label: "Siguiente parte",
+      title: upcoming.title,
+    };
   const following = snapshot.blocks.find((b) => b.status === "pending");
   return following
-    ? { kind: "block" as const, command: "next" as const, label: "Siguiente", title: following.name }
-    : { kind: "close" as const, command: "close" as const, label: "Cerrar reunión", title: null };
+    ? {
+        kind: "block" as const,
+        command: "next" as const,
+        label: "Siguiente",
+        title: following.name,
+      }
+    : {
+        kind: "close" as const,
+        command: "close" as const,
+        label: "Cerrar reunión",
+        title: null,
+      };
 }
 
 export function runningPart(block: LiveBlock | undefined) {

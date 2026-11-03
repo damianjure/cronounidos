@@ -4,8 +4,8 @@
 
 ## Por dónde retomar
 
-1. Leer [STATUS](STATUS.md), [Unificación Códex](UNIFICACION-CODEX.md) y [DESIGN.md](../DESIGN.md).
-2. Consultar las referencias conservadas (retirado del árbol; ver [DECISIONS](DECISIONS.md#limpieza-del-árbol--03112026)) y la paleta objetivo (retirado del árbol; ver [DECISIONS](DECISIONS.md#limpieza-del-árbol--03112026)).
+1. Leer [STATUS](../STATUS.md), [Unificación Códex](../UNIFICACION-CODEX.md) y [DESIGN.md](../../DESIGN.md).
+2. Consultar las referencias conservadas (retirado del árbol; ver [DECISIONS](../DECISIONS.md#limpieza-del-árbol--03112026)) y la paleta objetivo (retirado del árbol; ver [DECISIONS](../DECISIONS.md#limpieza-del-árbol--03112026)).
 3. Comparar el checkout real con las capacidades ya existentes; no reconstruir funcionalidades por encontrar una nota histórica «pendiente».
 4. Con autorización nueva, resolver contratos técnicos por unidad, escribir pruebas y avanzar en unidades pequeñas con verificación. El alcance no se considera entregado por estar dibujado.
 
@@ -50,7 +50,7 @@ La ficha inferior al tocar un bloque publicado sigue siendo **una propuesta de i
 
 ## Pendientes honestos
 
-1. **Diagramas explicativos entregados después del cierre:** [grafo por roles y mapa de ocho paneles](diagramas/crono-roles-2026-10-28/README.md), con fuente editable y límites. El pedido de generar imágenes quedó cumplido; solo resta cualquier revisión que quiera hacer el propietario. No se buscó en Reddit/GitHub ni se cambiaron funciones por la imagen de referencia.
+1. **Diagramas explicativos entregados después del cierre:** [grafo por roles y mapa de ocho paneles](../producto/diagramas/crono-roles-2026-10-28/README.md), con fuente editable y límites. El pedido de generar imágenes quedó cumplido; solo resta cualquier revisión que quiera hacer el propietario. No se buscó en Reddit/GitHub ni se cambiaron funciones por la imagen de referencia.
 2. Confirmar si se adopta la ficha inferior de consulta al tocar un bloque publicado; no agregar a esa ficha la operación de vivo que se descartó como confusión.
 3. Precisión técnica del ajuste «+3 min»: mantener plan publicado y mostrar desfase, sin falsificar instantes/cronómetro real. Definir extensión prevista/ETA y registro del ajuste antes de implementar.
 4. Roles/permisos concretos, tablas/migraciones, contratos de versión, invalidaciones y manejo de concurrencia. Admin global no elimina bloqueos de operador, versiones ni integridad del dominio.
@@ -64,7 +64,7 @@ La ficha inferior al tocar un bloque publicado sigue siendo **una propuesta de i
 
 Se cambiaron documentos y se generaron imágenes/payloads de revisión. No se modificaron `src/`, `supabase/`, tests, dependencias ni configuración de la aplicación. No se hicieron commits, push ni despliegues. `.clauderules` ya aparecía sin seguimiento antes: no se editó ni se debe incorporar por accidente.
 
-Las imágenes/PDFs fuente necesarios para retomar están dentro de docs/design/crono-azul-pdf (retirado del árbol; ver [DECISIONS](DECISIONS.md#limpieza-del-árbol--03112026)). Las imágenes con coral conservan valor de composición, no de color vigente. El panel localhost de Impeccable es temporal, no un despliegue ni la única copia de las referencias.
+Las imágenes/PDFs fuente necesarios para retomar están dentro de docs/design/crono-azul-pdf (retirado del árbol; ver [DECISIONS](../DECISIONS.md#limpieza-del-árbol--03112026)). Las imágenes con coral conservan valor de composición, no de color vigente. El panel localhost de Impeccable es temporal, no un despliegue ni la única copia de las referencias.
 
 ## Verificación del cierre documental
 

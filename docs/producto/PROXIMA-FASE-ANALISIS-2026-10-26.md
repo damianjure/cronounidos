@@ -4,11 +4,11 @@
 
 **Mi recomendación:** no ampliar Crono hacia una suite de iglesia todavía. Primero completar su trabajo principal: que cada persona identifique su tarea, que producción vea qué falta preparar y que técnica pueda coordinar el vivo con respuestas verificables.
 
-La [presentación para técnica y producción](PRESENTACION-TECNICA-Y-PRODUCCION-2026-10-26.md) describe lo existente. Este documento separa **pendientes de confiabilidad**, **funciones del roadmap todavía no implementadas** y **sugerencias nuevas**. No reemplaza ni amplía automáticamente el [Roadmap v2](ROADMAP-V2.md) aprobado como dirección.
+La [presentación para técnica y producción](PRESENTACION-TECNICA-Y-PRODUCCION-2026-10-26.md) describe lo existente. Este documento separa **pendientes de confiabilidad**, **funciones del roadmap todavía no implementadas** y **sugerencias nuevas**. No reemplaza ni amplía automáticamente el [Roadmap v2](../ROADMAP-V2.md) aprobado como dirección.
 
 ## 1. Qué falta hacer sobre lo que ya existe
 
-Estos puntos no justifican vender nuevas funciones: son trabajo de aceptación, mantenimiento y recuperación. Estado tomado de [STATUS](STATUS.md), [carga y concurrencia](CARGA-Y-CONCURRENCIA-2026-10-26.md) y [checklist de producción](PRODUCCION-CHECKLIST.md); reconciliar el entorno antes de ejecutarlos, porque los documentos guardan checkpoints históricos.
+Estos puntos no justifican vender nuevas funciones: son trabajo de aceptación, mantenimiento y recuperación. Estado tomado de [STATUS](../STATUS.md), [carga y concurrencia](../archivo/CARGA-Y-CONCURRENCIA-2026-10-26.md) y [checklist de producción](../PRODUCCION-CHECKLIST.md); reconciliar el entorno antes de ejecutarlos, porque los documentos guardan checkpoints históricos.
 
 | Pendiente | Por qué importa | Qué permitiría cerrarlo |
 |---|---|---|
@@ -23,7 +23,7 @@ Estos puntos no justifican vender nuevas funciones: son trabajo de aceptación, 
 
 ## 2. Funciones que faltan y ya tienen dirección aprobada
 
-Son evolución del producto, no defectos del MVP. El [Roadmap v2](ROADMAP-V2.md) documenta la dirección y los contratos por cerrar; la implementación sigue pendiente según la evidencia revisada.
+Son evolución del producto, no defectos del MVP. El [Roadmap v2](../ROADMAP-V2.md) documenta la dirección y los contratos por cerrar; la implementación sigue pendiente según la evidencia revisada.
 
 | Función pendiente | Qué agregaría de verdad | Qué existe hoy y no debe confundirse |
 |---|---|---|

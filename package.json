@@ -10,6 +10,8 @@
     "build": "next build --webpack",
     "start": "next start --hostname 127.0.0.1",
     "lint": "eslint .",
+    "format": "prettier --write \"src/**/*.{ts,tsx}\" \"tests/**/*.{ts,mjs}\" \"scripts/**/*.{mjs,mts}\" \"*.{ts,mjs}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx}\" \"tests/**/*.{ts,mjs}\" \"scripts/**/*.{mjs,mts}\" \"*.{ts,mjs}\"",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
@@ -17,8 +19,9 @@
     "test:e2e": "playwright test",
     "test:e2e:subpath:local": "E2E_BASE_PATH=/crono node scripts/run-auth-e2e-local.mjs",
     "test:e2e:auth:local": "node scripts/run-auth-e2e-local.mjs",
-    "prepare": "git config core.hooksPath .githooks || true",
-    "check": "npm run lint && npm run typecheck && npm test && npm run build"
+    "prepare": "git config core.hooksPath .githooks && git config blame.ignoreRevsFile .git-blame-ignore-revs || true",
+    "check": "npm run lint && npm run typecheck && npm run format:check && npm test && npm run build",
+    "verify": "node scripts/verify-local.mjs"
   },
   "repository": {
     "type": "git",

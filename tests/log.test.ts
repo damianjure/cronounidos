@@ -3,7 +3,10 @@ import { logEvent } from "@/lib/log";
 afterEach(() => vi.restoreAllMocks());
 it("emits one JSON line with event, level and safe fields", () => {
   const spy = vi.spyOn(console, "error").mockImplementation(() => {});
-  logEvent("error", "feedback_worker_failed", { status: 502, name: "TypeError" });
+  logEvent("error", "feedback_worker_failed", {
+    status: 502,
+    name: "TypeError",
+  });
   expect(spy).toHaveBeenCalledTimes(1);
   const line = String(spy.mock.calls[0][0]);
   expect(line).not.toContain("\n");
@@ -30,6 +33,8 @@ it("drops PII-looking keys and email/token-like values", () => {
 });
 it("describes errors by name only, never message", async () => {
   const { errorFields } = await import("@/lib/log");
-  expect(errorFields(new TypeError("secret@x.com"))).toEqual({ name: "TypeError" });
+  expect(errorFields(new TypeError("secret@x.com"))).toEqual({
+    name: "TypeError",
+  });
   expect(errorFields("boom")).toEqual({ name: "unknown" });
 });

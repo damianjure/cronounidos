@@ -26,4 +26,4 @@ Entrega en commits locales, sin push/despliegue ni activación de Production. Pa
 
 ## Contrato transversal — 20/10/2026
 
-La matriz conserva su alcance y modelo de cobertura. Los formularios compartidos y el directorio aplican el [cierre UX](UX-HARDENING-2026-10-20.md): errores accesibles, conservación ante fallo y filtros recuperables sin nombres en URL. No se modifica la fórmula de cobertura, roles críticos, permisos ni publicado/borrador. No se agregan controles o métricas nuevas a la matriz.
+La matriz conserva su alcance y modelo de cobertura. Los formularios compartidos y el directorio aplican el [cierre UX](archivo/UX-HARDENING-2026-10-20.md): errores accesibles, conservación ante fallo y filtros recuperables sin nombres en URL. No se modifica la fórmula de cobertura, roles críticos, permisos ni publicado/borrador. No se agregan controles o métricas nuevas a la matriz.

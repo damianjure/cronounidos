@@ -36,7 +36,12 @@ const tagText = {
 } as const;
 
 function Hidden({ id, version }: { id: string; version: number }) {
-  return <><input type="hidden" name="meetingId" value={id} /><input type="hidden" name="expectedVersion" value={version} /></>;
+  return (
+    <>
+      <input type="hidden" name="meetingId" value={id} />
+      <input type="hidden" name="expectedVersion" value={version} />
+    </>
+  );
 }
 
 export default async function RepertoirePage({

@@ -2,7 +2,11 @@ import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { loadNavContext } from "@/lib/nav-context";
 import { areaTeamSchema } from "@/lib/area-prep";
-import { levelChoiceLabel, levelLabel, selectableLevels } from "@/lib/area-roles";
+import {
+  levelChoiceLabel,
+  levelLabel,
+  selectableLevels,
+} from "@/lib/area-roles";
 import { SubmitButton } from "@/components/submit-button";
 import { removeAreaMember, saveAreaMember } from "../actions";
 

@@ -1,4 +1,8 @@
-import { RequiredLabel, RequiredLegend, RequiredMark } from "@/components/ui/required";
+import {
+  RequiredLabel,
+  RequiredLegend,
+  RequiredMark,
+} from "@/components/ui/required";
 import { SongLinks } from "@/components/song-links";
 import { externalService } from "@/lib/media-links";
 import { safeUrl } from "@/lib/editor/model";
@@ -126,7 +130,8 @@ export default async function Contents({
               <form action={uploadResource} className="editor-fields">
                 <RequiredLegend />
                 <label className="field">
-                  <RequiredLabel>Título</RequiredLabel> <input name="title" required maxLength={200} />
+                  <RequiredLabel>Título</RequiredLabel>{" "}
+                  <input name="title" required maxLength={200} />
                 </label>
                 <label className="field">
                   <RequiredLabel>Imagen o PDF (máximo 5 MB)</RequiredLabel>
@@ -207,7 +212,9 @@ export default async function Contents({
                           />
                         </label>
                         <label className="field">
-                          <RequiredLabel>Archivo nuevo (máximo 5 MB)</RequiredLabel>
+                          <RequiredLabel>
+                            Archivo nuevo (máximo 5 MB)
+                          </RequiredLabel>
                           <input
                             name="file"
                             type="file"

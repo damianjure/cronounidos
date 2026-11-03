@@ -83,4 +83,4 @@ El disparador automático y el límite previo al vivo están confirmados; detall
 
 ## Fuentes y alcance
 
-Respuestas directas del propietario y código/documentación ya revisados: `src/lib/editor/model.ts`, `src/app/(interno)/canciones/page.tsx`, `src/lib/editor/catalog-input.ts`, [recursos/canciones](RECURSOS-Y-CANCIONES.md) y [STATUS](STATUS.md). El documento de recursos conserva checkpoints históricos; no usarlo para desconocer implementaciones posteriores. No se ejecutaron pruebas nuevas ni envíos reales. Falta diseño técnico y autorización de implementación.
+Respuestas directas del propietario y código/documentación ya revisados: `src/lib/editor/model.ts`, `src/app/(interno)/canciones/page.tsx`, `src/lib/editor/catalog-input.ts`, [recursos/canciones](../RECURSOS-Y-CANCIONES.md) y [STATUS](../STATUS.md). El documento de recursos conserva checkpoints históricos; no usarlo para desconocer implementaciones posteriores. No se ejecutaron pruebas nuevas ni envíos reales. Falta diseño técnico y autorización de implementación.

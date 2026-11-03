@@ -7,19 +7,26 @@ import { confirmationSnapshot, expectedRows } from "@/lib/confirmations/model";
 import { canRespond, noticeKind } from "@/lib/notifications/model";
 import { logEvent } from "@/lib/log";
 
-async function markRead(operation: "one" | "all", write: () => PromiseLike<{ error: unknown }>) {
+async function markRead(
+  operation: "one" | "all",
+  write: () => PromiseLike<{ error: unknown }>,
+) {
   try {
     const result = await write();
     if (!result.error) return true;
-  } catch { /* The answer may already be committed; never repeat it here. */ }
+  } catch {
+    /* The answer may already be committed; never repeat it here. */
+  }
   logEvent("warn", "notice_read_failed", { operation });
   return false;
 }
-const respondInput = z.object({
-  noticeId: z.uuid(),
-  status: z.enum(["confirmed", "unavailable"]),
-  reason: z.string().trim().max(300).optional(),
-}).refine((v) => v.status !== "unavailable" || (v.reason?.length ?? 0) >= 3);
+const respondInput = z
+  .object({
+    noticeId: z.uuid(),
+    status: z.enum(["confirmed", "unavailable"]),
+    reason: z.string().trim().max(300).optional(),
+  })
+  .refine((v) => v.status !== "unavailable" || (v.reason?.length ?? 0) >= 3);
 const noticeRow = z.object({
   id: z.uuid(),
   kind: noticeKind,
@@ -80,20 +87,26 @@ export async function respondFromNotice(form: FormData) {
     return redirect(
       `/avisos?error=${error.message.includes("conflict") ? "conflicto" : "guardar"}`,
     );
-  const marked = await markRead("one", () => access.client
-    .from("assignment_notifications")
-    .update({ read_at: new Date().toISOString() })
-    .eq("id", notice.data.id));
+  const marked = await markRead("one", () =>
+    access.client
+      .from("assignment_notifications")
+      .update({ read_at: new Date().toISOString() })
+      .eq("id", notice.data.id),
+  );
   refresh(meetingId);
-  return redirect(`/avisos?ok=${parsed.data.status}${marked ? "" : "&error=lectura-parcial"}`);
+  return redirect(
+    `/avisos?ok=${parsed.data.status}${marked ? "" : "&error=lectura-parcial"}`,
+  );
 }
 export async function markAllNoticesRead() {
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
-  const marked = await markRead("all", () => access.client
-    .from("assignment_notifications")
-    .update({ read_at: new Date().toISOString() })
-    .is("read_at", null));
+  const marked = await markRead("all", () =>
+    access.client
+      .from("assignment_notifications")
+      .update({ read_at: new Date().toISOString() })
+      .is("read_at", null),
+  );
   refresh();
   return redirect(marked ? "/avisos" : "/avisos?error=lectura");
 }

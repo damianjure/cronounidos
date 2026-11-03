@@ -114,12 +114,12 @@ No se verificó ningún **P0**. Cuatro **P1** de flujo/contrato para completar l
 
 ## Veredicto
 
-**Continuar por una mejora funcional acotada, no un rediseño global.** Primero contrato Editor/contactos y funciones, luego alta/invitación y finalmente layout/calendario. El flujo propuesto está en [brief de alta unificada](briefs/ALTA-UNIFICADA-2026-10-21.md); pendiente de confirmar la composición antes de implementar. La situación actual de Production no se reclasifica como fallida por requisitos nuevos aún no implementados.
+**Continuar por una mejora funcional acotada, no un rediseño global.** Primero contrato Editor/contactos y funciones, luego alta/invitación y finalmente layout/calendario. El flujo propuesto está en [brief de alta unificada](../briefs/ALTA-UNIFICADA-2026-10-21.md); pendiente de confirmar la composición antes de implementar. La situación actual de Production no se reclasifica como fallida por requisitos nuevos aún no implementados.
 
 
 ## Seguimiento de implementación — 21/10/2026
 
-Propietario aprobó avanzar tras ver los wireframes. T1 y T2 locales verificados; no modifica la evidencia histórica de auditoría. Alta unificada/invitación/layout no están terminados. [Editor](EDITOR-CONTACTOS-2026-10-21.md), [funciones y cierre de pruebas](FUNCIONES-EQUIPO-2026-10-21.md), [estado vigente](STATUS.md).
+Propietario aprobó avanzar tras ver los wireframes. T1 y T2 locales verificados; no modifica la evidencia histórica de auditoría. Alta unificada/invitación/layout no están terminados. [Editor](../producto/EDITOR-CONTACTOS-2026-10-21.md), [funciones y cierre de pruebas](../producto/FUNCIONES-EQUIPO-2026-10-21.md), [estado vigente](../STATUS.md).
 
 ## Cierre de implementación T3–T8 — 21/10/2026
 

@@ -50,7 +50,7 @@ Anotador rápido de ideas y trabajo por resolver. Las entradas se registran en e
 
 - El propietario aprobó empezar por vistas por tarea, prioridad «Mío / Mi equipo / Necesita a mi equipo», datos de reunión más simples y coordinación en vivo medida, conservando múltiples funciones por persona y el cronograma único.
 - Las ideas y modificaciones anteriores se integran en [Roadmap v2](docs/ROADMAP-V2.md): carga (V2-1), dependencias (V2-2), prioridad (V2-3), vistas (V2-4) y cues (V2-5). Siguen pendientes de implementación; no duplicar esas entradas como funcionalidades nuevas.
-- [Respuestas larga y corta](docs/EVOLUCION-CRONO-ANALISIS-2026-10-23.md) conservadas como contexto. Teleprompter, ajustes automáticos, setlist en vivo y capacitación quedan para otra etapa; chat, herramientas musicales avanzadas, ProPresenter y marca blanca, más adelante.
+- [Respuestas larga y corta](docs/producto/EVOLUCION-CRONO-ANALISIS-2026-10-23.md) conservadas como contexto. Teleprompter, ajustes automáticos, setlist en vivo y capacitación quedan para otra etapa; chat, herramientas musicales avanzadas, ProPresenter y marca blanca, más adelante.
 - Este pedido autoriza documentación, no implementación, migraciones compartidas ni despliegues. Los contratos técnicos del roadmap requieren cierre previo por unidad.
 
 ## Hecho o descartado

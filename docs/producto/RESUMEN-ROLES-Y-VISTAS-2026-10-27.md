@@ -1,6 +1,6 @@
 # Crono US — roles y vistas para el piloto
 
-**27/10/2026 · Resumen para el equipo.** Ordena en una lectura corta lo decidido hoy. El detalle está en [DECISIONS](DECISIONS.md); las pantallas, en el [wireframe «Domingo por área»](https://claude.ai/artifact/47WnUbQXBuASyGitupSzch); versión para compartir: [Roles y vistas del piloto](https://claude.ai/artifact/Nxy2pz2ffeoBGpMHaVnu6x). Es dirección de producto: nada de esto está construido todavía, salvo donde se indica.
+**27/10/2026 · Resumen para el equipo.** Ordena en una lectura corta lo decidido hoy. El detalle está en [DECISIONS](../DECISIONS.md); las pantallas, en el [wireframe «Domingo por área»](https://claude.ai/artifact/47WnUbQXBuASyGitupSzch); versión para compartir: [Roles y vistas del piloto](https://claude.ai/artifact/Nxy2pz2ffeoBGpMHaVnu6x). Es dirección de producto: nada de esto está construido todavía, salvo donde se indica.
 
 ## En una frase
 

@@ -24,7 +24,9 @@ export default async function Home() {
     ? await client.rpc("public_agenda", { p_meeting: null })
     : null;
   const rows = (result?.data ?? []) as PublicRow[];
-  const now = client ? await client.rpc("public_now", { p_meeting: null }) : null;
+  const now = client
+    ? await client.rpc("public_now", { p_meeting: null })
+    : null;
   const { next, later } = summarizeMeetings(
     rows,
     parsePublicNow(now?.data),

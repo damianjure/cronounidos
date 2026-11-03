@@ -138,7 +138,8 @@ function timed(program: PublishedProgram): Timed[] {
     return { ...block, startsAt, endsAt: cursor };
   });
 }
-const blockName = (block: PublishedBlock) => (block.free ? "Libre" : block.name);
+const blockName = (block: PublishedBlock) =>
+  block.free ? "Libre" : block.name;
 function fileName(kind: ProgramDocument["kind"], date: string) {
   return `programa-${kind === "team" ? "equipo" : "publico"}-${date || "reunion"}.pdf`;
 }
@@ -180,7 +181,8 @@ function peopleLine(
     return people
       .map((p) => (showRole && p.role ? `${p.name} · ${p.role}` : p.name))
       .join(", ");
-  if (showRole) return [...new Set(people.map((p) => p.role).filter(Boolean))].join(", ");
+  if (showRole)
+    return [...new Set(people.map((p) => p.role).filter(Boolean))].join(", ");
   return "";
 }
 
@@ -232,9 +234,7 @@ export function teamDocument(
       details.push(`Canciones: ${block.songs.join(", ")}`);
     return {
       number: show.numbering ? `${index + 1}.` : undefined,
-      time: times.length
-        ? times.join("–")
-        : undefined,
+      time: times.length ? times.join("–") : undefined,
       name: blockName(block),
       duration: show.duration ? minutesLabel(block.durationSeconds) : undefined,
       details,
@@ -245,13 +245,16 @@ export function teamDocument(
       `Generado el ${dateTimeLabel(extras.generatedAt, zone)}`,
     footer.version &&
       `Versión publicada n.º ${program.revision} · ${dateTimeLabel(program.publishedAt, zone)}`,
-    footer.publicLink && extras.publicLink && `Programa público: ${extras.publicLink}`,
+    footer.publicLink &&
+      extras.publicLink &&
+      `Programa público: ${extras.publicLink}`,
     footer.internalMark && "Uso interno",
   ].filter((v): v is string => !!v);
   return {
     kind: "team",
     logo: header.logo,
-    overline: header.churchName && program.churchName ? program.churchName : undefined,
+    overline:
+      header.churchName && program.churchName ? program.churchName : undefined,
     title: header.title
       ? options.customTitle.trim() || program.title
       : "Programa del equipo",

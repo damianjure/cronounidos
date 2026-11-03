@@ -54,7 +54,7 @@ CI de la adaptación: **39126610701 / `c97f7cd` success** en ambos jobs. Preview
 
 Guardar persona/equipo/rol devuelve resultado en el formulario, sin sacar del equipo ante error. Valores y casilla Activo se conservan en errores de validación/guardado; éxito revalida y anuncia Directorio actualizado; altas exitosas quedan vacías. Permisos y RLS no cambian. Avisos antiguos de URL se retiran al iniciar un nuevo envío para no competir con feedback inline.
 
-Estado, orden y `filterTeam` se sincronizan con URL conservando selección de equipo/persona y prefijo `/crono`. La búsqueda de nombres no se coloca en URL: se conserva solo en `sessionStorage` por organización/cuenta/vista (máximo 100), con fallback efímero si está deshabilitado. Limpiar filtros borra esa búsqueda y restablece los filtros; salir limpia solo el prefijo de Crono. No es una caché del directorio ni una URL compartible por nombre. [Pruebas y límites](UX-HARDENING-2026-10-20.md).
+Estado, orden y `filterTeam` se sincronizan con URL conservando selección de equipo/persona y prefijo `/crono`. La búsqueda de nombres no se coloca en URL: se conserva solo en `sessionStorage` por organización/cuenta/vista (máximo 100), con fallback efímero si está deshabilitado. Limpiar filtros borra esa búsqueda y restablece los filtros; salir limpia solo el prefijo de Crono. No es una caché del directorio ni una URL compartible por nombre. [Pruebas y límites](archivo/UX-HARDENING-2026-10-20.md).
 
 
 ## Contactos activados — 20/10/2026
@@ -64,10 +64,10 @@ Ampliación aprobada y desplegada: Supabase compartido con RLS y Preview Ready d
 
 ## Evolución aprobada — checkpoint local 21/10/2026
 
-Dirección de alta unificada aprobada. T1 Editor/contactos separado y T2 funciones habituales normalizadas implementados **solo localmente**; [contrato Editor](EDITOR-CONTACTOS-2026-10-21.md), [funciones y pruebas](FUNCIONES-EQUIPO-2026-10-21.md). Editor puede elegir responsables existentes dentro del cronograma, no administrar directorio/contactos/cuentas/permisos; los grants anteriores no se revocan al aprobar otro preset. Planificador conserva contactos vía `manage_contacts`; responsable mantiene lectura de su equipo.
+Dirección de alta unificada aprobada. T1 Editor/contactos separado y T2 funciones habituales normalizadas implementados **solo localmente**; [contrato Editor](producto/EDITOR-CONTACTOS-2026-10-21.md), [funciones y pruebas](producto/FUNCIONES-EQUIPO-2026-10-21.md). Editor puede elegir responsables existentes dentro del cronograma, no administrar directorio/contactos/cuentas/permisos; los grants anteriores no se revocan al aprobar otro preset. Planificador conserva contactos vía `manage_contacts`; responsable mantiene lectura de su equipo.
 
 Alta unificada, selector múltiple, invitación recuperable y resto de mejoras visuales aún pendientes; no hay nueva UI de funciones ni cambio de tokens. Ver `STATUS.md` para el cierre local 385 tests/41 suites y 127 E2E aplicables. Tres migraciones locales, ninguna compartida/remota; Production intacta y aceptación física PWA/piloto pendiente.
 
 ## Alta unificada — 21/10/2026, local
 
-Agregar persona abre ficha completa con contactos privados, equipos y varias funciones habituales. El perfil de app es una solicitud separada que no concede acceso. Guardar no envía; invitación y aprobación son explícitas, recuperables y no recrean la persona. Las funciones habituales no cambian asignaciones de reuniones ni permisos. [Contrato, rollout y límites](CIERRE-UX-2026-10-21.md).
+Agregar persona abre ficha completa con contactos privados, equipos y varias funciones habituales. El perfil de app es una solicitud separada que no concede acceso. Guardar no envía; invitación y aprobación son explícitas, recuperables y no recrean la persona. Las funciones habituales no cambian asignaciones de reuniones ni permisos. [Contrato, rollout y límites](archivo/CIERRE-UX-2026-10-21.md).

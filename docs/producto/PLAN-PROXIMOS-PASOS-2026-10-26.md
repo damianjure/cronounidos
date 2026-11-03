@@ -6,7 +6,7 @@ Este plan resume tres rondas de revisión, todas de solo lectura:
 2. Cinco subagentes temáticos: inventario, Roadmap V2, fichas de módulos, permisos/RLS y calidad/piloto.
 3. Un debate entre tres agentes (analista de mercado, arquitecto y operador de domingo escéptico), que incluyó un benchmark con Planning Center, Elvanto, ChurchTools, Stagetimer y Rundown Studio.
 
-**Estado (27/10/2026):** el propietario aprobó empezar; los pasos 0 a 2 y partes de los pasos 4 y 5 están implementados en el [PR #7](https://github.com/damianjure/cronounidos/pull/7). Lo que queda está en [PENDIENTES-2026-10-27.md](PENDIENTES-2026-10-27.md). Las decisiones 1 y 3 están resueltas; el resto de este documento conserva el texto original de la propuesta.
+**Estado (27/10/2026):** el propietario aprobó empezar; los pasos 0 a 2 y partes de los pasos 4 y 5 están implementados en el [PR #7](https://github.com/damianjure/cronounidos/pull/7). Lo que queda está en [PENDIENTES-2026-10-27.md](../archivo/PENDIENTES-2026-10-27.md). Las decisiones 1 y 3 están resueltas; el resto de este documento conserva el texto original de la propuesta.
 
 ## 1. Veredicto
 

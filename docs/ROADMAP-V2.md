@@ -2,7 +2,7 @@
 
 **Fecha:** 23/10/2026. **Estado:** dirección prioritaria aprobada por el propietario; plan técnico propuesto, implementación no iniciada.
 
-> **Precisiones del 26/10/2026:** [módulos, roles y permisos](MODULOS-ROLES-Y-PERMISOS-2026-10-26.md) amplía la definición a Pastor, Escenario/backline y producción temporal. El propietario confirmó productores múltiples que conducen/habilitan conducción, designación temporal por administración/productores autorizados y pedidos del pastor directos al equipo sin edición/aprobación del programa. Incorporar estos contratos en V2-0 antes de diseñar permisos/vistas/cues; lista/nombres de módulos, vigencias, cierre y protocolo fino siguen por decidir. No inicia implementación ni convierte el plan técnico previo en contrato cerrado; [DECISIONS](DECISIONS.md) separa los criterios confirmados.
+> **Precisiones del 26/10/2026:** [módulos, roles y permisos](producto/MODULOS-ROLES-Y-PERMISOS-2026-10-26.md) amplía la definición a Pastor, Escenario/backline y producción temporal. El propietario confirmó productores múltiples que conducen/habilitan conducción, designación temporal por administración/productores autorizados y pedidos del pastor directos al equipo sin edición/aprobación del programa. Incorporar estos contratos en V2-0 antes de diseñar permisos/vistas/cues; lista/nombres de módulos, vigencias, cierre y protocolo fino siguen por decidir. No inicia implementación ni convierte el plan técnico previo en contrato cerrado; [DECISIONS](DECISIONS.md) separa los criterios confirmados.
 
 Evolucionar Crono US para que cada persona sepa qué debe hacer y cuándo, reutilizando el cronograma, permisos y motor en vivo existentes. No crear otra aplicación ni reconstruir el scaffolding.
 
@@ -14,7 +14,7 @@ Evolucionar Crono US para que cada persona sepa qué debe hacer y cuándo, reuti
 4. Incorporar «Mío / Mi equipo / Necesita a mi equipo» y vistas por tarea.
 5. Incorporar cues con estados y acuses; validar en el Wi-Fi real.
 
-Este roadmap complementa [ROADMAP.md](ROADMAP.md), no reabre sus sprints cerrados. [STATUS.md](STATUS.md) conserva el estado de entrega. El [análisis y resumen originales](EVOLUCION-CRONO-ANALISIS-2026-10-23.md) y las [notas del proyecto](../NOTAS-PROYECTO.md) aportan contexto; los ejemplos exploratorios del análisis no amplían por sí solos el alcance de esta etapa.
+Este roadmap complementa [ROADMAP.md](ROADMAP.md), no reabre sus sprints cerrados. [STATUS.md](STATUS.md) conserva el estado de entrega. El [análisis y resumen originales](producto/EVOLUCION-CRONO-ANALISIS-2026-10-23.md) y las [notas del proyecto](../NOTAS-PROYECTO.md) aportan contexto; los ejemplos exploratorios del análisis no amplían por sí solos el alcance de esta etapa.
 
 ## 1. Alcance aprobado y límites
 

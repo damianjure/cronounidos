@@ -113,7 +113,10 @@ it("marks the running activity on the next meeting", async () => {
   m.rpc.mockImplementation(async (name: string) =>
     name === "public_agenda"
       ? { data: agenda, error: null }
-      : { data: [{ meeting_id: A, activity: "Actividad 1", sort_order: 1 }], error: null },
+      : {
+          data: [{ meeting_id: A, activity: "Actividad 1", sort_order: 1 }],
+          error: null,
+        },
   );
   const html = await render();
   expect(html).toContain("Ahora");

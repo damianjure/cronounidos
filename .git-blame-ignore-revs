@@ -1,0 +1,4 @@
+# Commits de formato puro: git blame los ignora.
+# Activar una vez por clon: git config blame.ignoreRevsFile .git-blame-ignore-revs
+# style: format src, tests, scripts and root configs with Prettier
+bc8388b1eb2f064ee1a2e551d24a894872557265

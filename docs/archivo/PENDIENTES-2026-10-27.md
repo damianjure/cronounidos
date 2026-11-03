@@ -1,6 +1,6 @@
 # Pendientes para seguir — 27/10/2026
 
-Foto del estado tras implementar el [plan de próximos pasos](PLAN-PROXIMOS-PASOS-2026-10-26.md) en el [PR #7](https://github.com/damianjure/cronounidos/pull/7) (rama `claude/plan-proximos-pasos-bb4b5e`, en borrador). El detalle de lo hecho está en [STATUS.md](STATUS.md); las decisiones, en [DECISIONS.md](DECISIONS.md).
+Foto del estado tras implementar el [plan de próximos pasos](../producto/PLAN-PROXIMOS-PASOS-2026-10-26.md) en el [PR #7](https://github.com/damianjure/cronounidos/pull/7) (rama `claude/plan-proximos-pasos-bb4b5e`, en borrador). El detalle de lo hecho está en [STATUS.md](../STATUS.md); las decisiones, en [DECISIONS.md](../DECISIONS.md).
 
 ## Hecho
 Pasos 0, 1 y 2 completos; del paso 4, el resumen de cambios de los avisos; del paso 5, compartir por WhatsApp, tomar/ceder control del vivo y motivo obligatorio al rechazar. Decisiones 1 y 3 resueltas.
@@ -30,7 +30,7 @@ Guion y criterios de éxito en la sección 7 del plan. Antes: aplicar las migrac
 - [x] Vista «Mío / Mi equipo» (V2-3) en la consulta del cronograma (sin migraciones). Queda «Necesita a mi equipo», que depende de V2-2. El resumen de cambios solo cubre asignaciones ancladas a una actividad, no puestos.
 - [x] Mostrar quién controla el vivo (migración `090500`, sin aplicar).
 - [x] Mostrar el motivo de rechazo en Confirmaciones junto a la respuesta (migración `090600`, sin aplicar). Hecho el 27/10/2026 ([PR #12](https://github.com/damianjure/cronounidos/pull/12)): el motivo se conserva en el historial al volver a confirmar. Migración aplicada en Production.
-- [x] Revisar la duración de la sesión para no pedir contraseña un domingo. Ver [STATUS-HISTORIAL](STATUS-HISTORIAL.md#sesión-y-contraseña-un-domingo--27102026): la sesión remota no expira por inactividad; se corrigió que un fallo de red hacia Auth se tratara como sesión cerrada.
+- [x] Revisar la duración de la sesión para no pedir contraseña un domingo. Ver [STATUS-HISTORIAL](../STATUS-HISTORIAL.md#sesión-y-contraseña-un-domingo--27102026): la sesión remota no expira por inactividad; se corrigió que un fallo de red hacia Auth se tratara como sesión cerrada.
 
 ## 5. Avisos de la copia sin conexión (no bloqueantes)
 - El lector de `offline.html` no compara el usuario de la copia (se mitiga con el borrado previo al sincronizar).

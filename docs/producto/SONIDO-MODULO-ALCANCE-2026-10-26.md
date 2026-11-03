@@ -78,4 +78,4 @@ Primera propuesta de contenido a validar: micrófono/recurso requerido, referenc
 
 ## Evidencia y estado
 
-Respuestas directas del propietario, [STATUS](STATUS.md), [propuesta de módulos](MODULOS-ROLES-Y-PERMISOS-2026-10-26.md) y capacidades del cronograma ya revisadas. No se ejecutaron pruebas funcionales nuevas. Solo documentación local; falta completar contrato, diseño y autorización de implementación.
+Respuestas directas del propietario, [STATUS](../STATUS.md), [propuesta de módulos](MODULOS-ROLES-Y-PERMISOS-2026-10-26.md) y capacidades del cronograma ya revisadas. No se ejecutaron pruebas funcionales nuevas. Solo documentación local; falta completar contrato, diseño y autorización de implementación.

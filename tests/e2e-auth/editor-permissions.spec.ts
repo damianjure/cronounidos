@@ -131,7 +131,10 @@ test("Editor: cronograma accesible, sin gestión de directorio/contactos/cuentas
     });
     await expect(denied).toHaveCount(1);
     await expect(
-      denied.getByRole("heading", { name: "No tenés acceso a esto", exact: true }),
+      denied.getByRole("heading", {
+        name: "No tenés acceso a esto",
+        exact: true,
+      }),
     ).toBeVisible();
     await expect(denied.getByRole("paragraph")).toHaveText(
       "Hace falta el permiso de administración.",

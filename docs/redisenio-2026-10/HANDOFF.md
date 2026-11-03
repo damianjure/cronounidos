@@ -20,7 +20,7 @@ Fecha objetivo: el uso real se retrasó una semana, alrededor del **9 de noviemb
 | `PROMPT.md` | Prompt para pegarle a la IA que te ayude a desarrollar. |
 | `../../scripts/fixtures/local-roles.mjs` | Crea una cuenta ficticia por rol en tu Supabase local. |
 
-Documentos del repositorio que hay que leer **antes de empezar**: `AGENTS.md`, `DESIGN.md`, `docs/STATUS.md`, `docs/DECISIONS.md`, `docs/MATRIZ-MODULOS-Y-PERMISOS-2026-10-26.md`, `docs/MATRIZ-UI.md` y `docs/ULTIMO-SPRINT.md`.
+Documentos del repositorio que hay que leer **antes de empezar**: `AGENTS.md`, `DESIGN.md`, `docs/STATUS.md`, `docs/DECISIONS.md`, `docs/producto/MATRIZ-MODULOS-Y-PERMISOS-2026-10-26.md`, `docs/MATRIZ-UI.md` y `docs/ULTIMO-SPRINT.md`.
 
 ## 3. Reglas que no se negocian
 

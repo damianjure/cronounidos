@@ -56,4 +56,4 @@ Misma medición observacional clic→encabezado, una pasada después: Cronograma
 
 ## Continuidad de Preview — contactos
 
-El alias estable ahora sirve fuente `0bcb024`, despliegue `dpl_6RkSCAnEjvFijS5rDrC9nctU58gc`, incorporando esta navegación y los contactos privados. No se repitió la medición de latencia ni la instalación física; las limitaciones anteriores siguen vigentes. Ver [checkpoint actual](CONTACTOS-DIRECTORIO.md).
+El alias estable ahora sirve fuente `0bcb024`, despliegue `dpl_6RkSCAnEjvFijS5rDrC9nctU58gc`, incorporando esta navegación y los contactos privados. No se repitió la medición de latencia ni la instalación física; las limitaciones anteriores siguen vigentes. Ver [checkpoint actual](../CONTACTOS-DIRECTORIO.md).

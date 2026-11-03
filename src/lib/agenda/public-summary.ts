@@ -28,7 +28,8 @@ export function meetingDayLabel(startsAt: string, timezone: string) {
     day: "numeric",
     month: "long",
   }).formatToParts(new Date(startsAt));
-  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  const part = (type: string) =>
+    parts.find((p) => p.type === type)?.value ?? "";
   return `${part("weekday")} ${part("day")} de ${part("month")}`;
 }
 
@@ -42,7 +43,10 @@ export function summarizeMeetings(
 ) {
   const byMeeting = new Map<string, PublicRow[]>();
   for (const row of rows) {
-    byMeeting.set(row.meeting_id, [...(byMeeting.get(row.meeting_id) ?? []), row]);
+    byMeeting.set(row.meeting_id, [
+      ...(byMeeting.get(row.meeting_id) ?? []),
+      row,
+    ]);
   }
   const meetings: PublicMeeting[] = [];
   for (const [id, blocks] of byMeeting) {

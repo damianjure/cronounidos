@@ -42,7 +42,8 @@ export function useNavContext(path: string): {
           lastNav?.userId === userId &&
           Date.now() - lastNav.at < NAV_REUSE_MS
         ) {
-          if (active) setState({ access: "approved", context: lastNav.context });
+          if (active)
+            setState({ access: "approved", context: lastNav.context });
           return;
         }
         const [membership, profile] = await Promise.all([
@@ -64,7 +65,11 @@ export function useNavContext(path: string): {
           if (active) setState({ access, context: null });
           return;
         }
-        const next = await loadNavContext(client, membership.data?.org_id, userId);
+        const next = await loadNavContext(
+          client,
+          membership.data?.org_id,
+          userId,
+        );
         lastNav = { userId, at: Date.now(), context: next };
         if (!active) return;
         setState({ access: "approved", context: next });

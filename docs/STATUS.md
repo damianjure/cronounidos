@@ -4,15 +4,11 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
-### Informe del proyecto, `STATUS`/`DATABASE`, CI y limpieza — 03/11/2026 · [#111](https://github.com/damianjure/cronounidos/pull/111) (borrador; documentación y workflow)
+### Docs ordenados, Prettier exigido y procedimiento local — 03/11/2026 · PR pendiente (borrador)
 
-- [INFORME-PROYECTO-2026-11-03.md](INFORME-PROYECTO-2026-11-03.md), sobre `main` en `f51c430`: lint, typecheck, 1484 tests, cobertura (90,2 % de líneas), build y `npm audit` en verde en local; los E2E de Playwright no se ejecutaron. Lo enlazan los dos README.
-- Este archivo: lo ya fusionado (fases 2–5, A1–A3d, wireframes de alta fidelidad, paleta) pasó al [historial](STATUS-HISTORIAL.md); aquí queda lo abierto.
-- [DATABASE.md](DATABASE.md): se corrigieron las marcas «no aplicada al remoto» y «solo local» de migraciones que están en el ledger de producción, y se documentaron las dos del 02/11.
-- `.github/workflows/ci.yml`: una sola corrida por cambio (sin duplicar `push` y `pull_request`) y se cancelan las superadas. **No destraba el CI**: el bloqueo era de la cuenta y el propietario apagó Actions (ver «Pendiente» y [DECISIONS](DECISIONS.md#github-actions-apagado--03112026)).
-- Limpieza autorizada por el propietario (grupos A y B): se quitaron `src/lib/domain.ts`, Schedule-X y otros 6 paquetes sin uso, 5 componentes de UI, `docs/design`, `.impeccable`, `.agents`, `odd/`, `qa/` y `design-system/`; se agregaron `.nvmrc`, `engines` y la configuración de Prettier, y `ULTIMO-ULTIMO-ULTIMO.md` pasó a [REDISENO-PENDIENTES.md](REDISENO-PENDIENTES.md). Motivo y cómo recuperar lo retirado: [DECISIONS](DECISIONS.md#limpieza-del-árbol--03112026).
-- Las dos ramas remotas de Dependabot (ESLint 10 y TypeScript 7) las borró el propietario; en el remoto solo quedan `main` y la rama de este PR.
-- Verificación contra el remoto: una consulta de **solo lectura** al ledger de migraciones del proyecto Crono (03/11/2026). No se consultó Vercel.
+- `docs/` reorganizado en `informes/`, `producto/` y `archivo/` (37 documentos fechados, `diagramas/` y `qa/`), con los enlaces reescritos y los 7 enlaces rotos de `investigacion/` corregidos. Detalle: [DECISIONS](DECISIONS.md#reorganización-de-docs--03112026).
+- Prettier aplicado a 163 archivos en un commit de estilo aparte (`bc8388b`, listado en `.git-blame-ignore-revs`) y exigido: `npm run format:check` corre en el hook, en `check` y en `verify`.
+- Procedimiento local obligatorio sin CI: `npm run verify` (deja un bloque para pegar en el PR), hook `pre-push` ampliado, plantilla de PR y `CONTRIBUTING.md`. Detalle: [DECISIONS](DECISIONS.md#procedimiento-local-obligatorio-y-prettier-exigido--03112026).
 
 ## En main / producción
 
@@ -20,13 +16,14 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 - PR 1.4–1.6, [#62](https://github.com/damianjure/cronounidos/pull/62)–[#64](https://github.com/damianjure/cronounidos/pull/64), y la reparación de la suite E2E autenticada, [#65](https://github.com/damianjure/cronounidos/pull/65), están fusionados (`2fc1464`). El check requerido `authenticated-local` pasaba en `main` al 01/11; hoy GitHub Actions está apagado (ver «Pendiente»). Ver [fase 1 completa](STATUS-HISTORIAL.md).
 - Rediseño fases 2–5 ([#66](https://github.com/damianjure/cronounidos/pull/66), 89 commits, 02/11), densidad móvil A1–A3d ([#96](https://github.com/damianjure/cronounidos/pull/96)–[#101](https://github.com/damianjure/cronounidos/pull/101)), wireframes de alta fidelidad con la paleta «Papel y tinta» ([#102](https://github.com/damianjure/cronounidos/pull/102)), validación de rutas de recursos ([#103](https://github.com/damianjure/cronounidos/pull/103)), reparación de E2E ([#104](https://github.com/damianjure/cronounidos/pull/104)), pulido posterior al despliegue ([#105](https://github.com/damianjure/cronounidos/pull/105)), rendimiento del shell y de RLS ([#106](https://github.com/damianjure/cronounidos/pull/106), [#107](https://github.com/damianjure/cronounidos/pull/107)), igualación de la migración de canciones ([#108](https://github.com/damianjure/cronounidos/pull/108)) y el ícono de Google ([#110](https://github.com/damianjure/cronounidos/pull/110)): fusionados en `main` (`89f6292`, 03/11). Detalle en el [historial](STATUS-HISTORIAL.md).
 - Base de datos: 108 migraciones en el repo, hasta `20261102232629`. El ledger de producción, consultado en solo lectura el 03/11/2026, llega hasta la misma migración: `20261102231842` (RLS) y `20261102232629` (filtro de etiquetas de canciones) **ya están aplicadas**.
+- Limpieza e informe ([#111](https://github.com/damianjure/cronounidos/pull/111)): se quitaron `src/lib/domain.ts`, Schedule-X y otros 6 paquetes sin uso, 5 componentes de UI y `docs/design`, `.impeccable`, `.agents`, `odd/`, `qa/` y `design-system/`; se ordenaron `STATUS` y `DATABASE`; informe del proyecto. Fusionado en `main` (`3f7a31c`, 03/11).
 - Vercel despliega cada merge a `main` (`vercel.json` no lo desactiva); no se verificó qué commit corre hoy en Production.
 
 ## Pendiente
 
 ### Bloqueos y revisión
 
-- **GitHub Actions apagado desde el 03/11/2026 (decisión del propietario).** Desde el 02/11 (última corrida verde: #458) los trabajos no recibían runner (`runner_id: 0`), también en `main`; la causa, de cupo o facturación de la cuenta, no se confirmó. Mientras esté apagado no hay verificación en los PR: `npm run check` y los E2E en local antes de fusionar, con el resultado en el PR ([CONTRIBUTING.md](../CONTRIBUTING.md), [DECISIONS](DECISIONS.md#github-actions-apagado--03112026)). El apagado lo informó el propietario; no se pudo comprobar desde la API. Detalle: [informe, H1](INFORME-PROYECTO-2026-11-03.md#9-hallazgos).
+- **GitHub Actions apagado desde el 03/11/2026 (decisión del propietario).** Desde el 02/11 (última corrida verde: #458) los trabajos no recibían runner (`runner_id: 0`), también en `main`; la causa, de cupo o facturación de la cuenta, no se confirmó. Mientras esté apagado no hay verificación en los PR: `npm run check` y los E2E en local antes de fusionar, con el resultado en el PR ([CONTRIBUTING.md](../CONTRIBUTING.md), [DECISIONS](DECISIONS.md#github-actions-apagado--03112026)). El apagado lo informó el propietario; no se pudo comprobar desde la API. Detalle: [informe, H1](informes/INFORME-PROYECTO-2026-11-03.md#9-hallazgos).
 - **Revisión humana de 3.1b, 3.4, 4.1 y 4.2** (marcados ⚠ en el plan): entraron a `main` dentro de [#66](https://github.com/damianjure/cronounidos/pull/66) (89 commits, título «docs(redesign)…») sin reviews registrados en GitHub.
 
 ### Sin verificar (el [historial](STATUS-HISTORIAL.md) dice qué se vio y qué no)
@@ -49,14 +46,14 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 ### Operación
 
 - Mantener abiertos los gates que el historial marca como no verificados: **PWA en dispositivo físico**, piloto, smoke autenticado, Google y recorridos/validación cloud o release; la suite de subruta sigue sin verificarse. Ver [Gates antes de Production](STATUS-HISTORIAL.md#gates-antes-de-production), [Rediseño: qué falta después de PR 1.2](STATUS-HISTORIAL.md#rediseño-qué-falta-después-de-pr-12) y [Producción](STATUS-HISTORIAL.md#release-en-producción--29102026-2330-argentina).
-- Auth de Supabase con «Leaked password protection» desactivado y copia del respaldo fuera de la Mac, anotados el 29/10 ([gates A/B](GATES-AB-PRODUCCION-2026-10-29.md)); no se verificó si siguen así.
+- Auth de Supabase con «Leaked password protection» desactivado y copia del respaldo fuera de la Mac, anotados el 29/10 ([gates A/B](archivo/GATES-AB-PRODUCCION-2026-10-29.md)); no se verificó si siguen así.
 
 ### Deuda técnica e higiene
 
 - Revisar el contraste de los estados «Ahora»/«Sigue», `.live-note`, `.live-file` y aviso previo ([Contraste de color](STATUS-HISTORIAL.md#contraste-de-color--30102026--pr-44)). La paleta «Papel y tinta» ya está en `tokens.css`; la azul del PDF dejó de ser el plan.
-- `meeting-editor.tsx` (1906 líneas) y `live-console.tsx` (1093) siguen sin extraerse: los PR 3.1a/3.1b y 4.x que lo preveían se fusionaron sin hacerlo. Hoy no hay una rama abierta que lo cubra.
-- Del [informe](INFORME-PROYECTO-2026-11-03.md#9-hallazgos): H6 falta `ACCESS_REQUEST_ORG_SLUG` en `.env.example` (lo edita el propietario); H10 `main` sin protección de rama (con Actions apagado, confirmar que ninguna regla exija checks); H15 quedan `docs/diagramas` y `docs/qa` (10 MB) y los 36 documentos fechados por decidir.
-- Prettier está configurado (`.prettierrc.json`) pero no se exige: 163 de 511 archivos TS/MJS no cumplen sus valores por defecto. Reformatearlos va en un PR aparte.
+- `meeting-editor.tsx` (1905 líneas), `live-console.tsx` (1122) y `globals.css` (4294) siguen sin partirse: cada componente es una sola función gigante. Plan, orden y red de seguridad: [REFACTOR-ARCHIVOS-GRANDES.md](REFACTOR-ARCHIVOS-GRANDES.md). Hoy no hay una rama abierta que lo cubra.
+- Del [informe](informes/INFORME-PROYECTO-2026-11-03.md#9-hallazgos): H6 falta `ACCESS_REQUEST_ORG_SLUG` en `.env.example` (lo edita el propietario); H10 `main` sin protección de rama (con Actions apagado, confirmar que ninguna regla exija checks); H15 resuelto en lo que se autorizó.
+- Prettier se exige desde el 03/11/2026 (`npm run format:check` en el hook, en `check` y en `verify`); el reformateo masivo está en `.git-blame-ignore-revs`.
 
 ## Reglas de mantenimiento
 

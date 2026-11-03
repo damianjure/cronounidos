@@ -54,7 +54,9 @@ it("never throws when storing fails", async () => {
       null,
     ),
   ).resolves.toBeUndefined();
-  const rejected = { rpc: vi.fn().mockResolvedValue({ error: { code: "P0001" } }) };
+  const rejected = {
+    rpc: vi.fn().mockResolvedValue({ error: { code: "P0001" } }),
+  };
   await recordDiagnostic(
     { orgId: "org-1", client: rejected },
     { event: "client_error" },

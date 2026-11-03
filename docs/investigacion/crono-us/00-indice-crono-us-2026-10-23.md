@@ -31,7 +31,7 @@
 - **Qué sigue pendiente o no se revalidó:** etapas 3–18; revisión humana del contexto; presupuesto/muestra/conservación y conexión de extracción; competidores, investigación de producto y verificación de app.
 - **Estado:** ETAPA 2 PREPARADA DOCUMENTALMENTE; EXTRACCIÓN NO HABILITADA; CONTEXTO EN BORRADOR. No aprueba implementación.
 - **Fuente editable:** [00-indice-crono-us-2026-10-23.md](00-indice-crono-us-2026-10-23.md).
-- **PDF:** [00-indice-crono-us-2026-10-23.pdf](../../../output/pdf/00-indice-crono-us-2026-10-23.pdf).
+- **PDF:** 00-indice-crono-us-2026-10-23.pdf (PDF generado fuera del repositorio; no se versiona).
 
 ## Empezar por acá
 
