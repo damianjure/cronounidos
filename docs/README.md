@@ -4,6 +4,7 @@ Empezá por [STATUS.md](STATUS.md): distingue lo desplegado, las reparaciones lo
 
 ## Verificación vigente
 
+- [Informe del proyecto — 03/11](INFORME-PROYECTO-2026-11-03.md): panorama contrastado con el código de `main` (`f51c430`): arquitectura, seguridad, calidad con cifras medidas ese día, estado de entrega, hallazgos priorizados y qué documentos leer. Cada dato lleva su etiqueta de evidencia.
 - [Último sprint — traspaso técnico para Claude](ULTIMO-SPRINT.md): reparaciones locales, evidencia, commits/cambios sin guardar, migraciones, pendientes y gates para preparar Production. No es autorización ni constancia de deploy.
 - [Cierre de pendientes locales 29/10](CIERRE-PENDIENTES-LOCALES-2026-10-29.md): teardown E2E reconstruido, suites autenticada, `/crono` y pública, cobertura, build y `npm audit` sobre `a60d971`; sin push ni deploy.
 - [Gates A/B de producción 29/10](GATES-AB-PRODUCCION-2026-10-29.md): inventario solo lectura de Vercel y Supabase; ledger 83 = `main`, 23 pendientes; respaldo pendiente del propietario.
@@ -15,6 +16,7 @@ Empezá por [STATUS.md](STATUS.md): distingue lo desplegado, las reparaciones lo
 - Las cifras y los «pendiente/sin implementar» de cierres anteriores describen su fecha y rama; para decidir qué falta hoy, usar STATUS, no sumar esos pendientes históricos automáticamente.
 
 ## Producto y decisiones
+- [Rediseño: qué queda del handoff](ULTIMO-ULTIMO-ULTIMO.md): corte del 01/11 con las fases pendientes y las decisiones abiertas del propietario; nombre provisorio y fases 2–5 ya implementadas (ver hallazgo H8 del informe).
 - [Kit del piloto físico — 28/10](PILOTO-FISICO-2026-10-28.md): preparación, recorrido, medición de latencia por video y planilla para probar Production con voluntarios reales.
 - [Diagramas para explicar Crono](diagramas/crono-roles-2026-10-28/README.md): grafo por roles y mapa en ocho paneles, con imagen y fuente editable; objetivo acordado, no prueba de implementación.
 - [Continuidad Códex — 28/10](CONTINUIDAD-CODEX-2026-10-28.md): cierre, acuerdos vigentes, pendientes reales y cómo retomar sin implementar por inferencia.
@@ -56,6 +58,7 @@ Empezá por [STATUS.md](STATUS.md): distingue lo desplegado, las reparaciones lo
 
 ## Diseño y UX
 - Sistema de diseño: [../DESIGN.md](../DESIGN.md) (único documento vigente). Historial: [GUIA-VISUAL.md](GUIA-VISUAL.md), [MATRIZ-UI.md](MATRIZ-UI.md).
+- Textos de la interfaz: [REVISION-TEXTOS-2026-10-30.md](REVISION-TEXTOS-2026-10-30.md) (reglas de redacción y terminología unificada).
 - Auditorías y cierres: [UX-HARDENING-2026-10-20.md](UX-HARDENING-2026-10-20.md), [CIERRE-UX-2026-10-21.md](CIERRE-UX-2026-10-21.md), [UI-SECOND-PASS.md](UI-SECOND-PASS.md).
 
 ## Historial de sprints y revisiones

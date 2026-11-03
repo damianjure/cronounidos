@@ -4,6 +4,10 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Informe del proyecto verificado contra el código — 03/11/2026 (solo documentación)
+
+[INFORME-PROYECTO-2026-11-03.md](INFORME-PROYECTO-2026-11-03.md), sobre `main` en `f51c430`: lint, typecheck, 1484 tests, cobertura (90,2 % de líneas), build y `npm audit` en verde ese día; los E2E de Playwright no se ejecutaron. Agrega el informe a los índices y corrige el enlace «Qué queda pendiente ahora» del README raíz. **No corrige** este archivo ni `DATABASE.md`: el informe lista las discrepancias (H1 a H4, H8) para resolverlas con el propietario. No se consultó Supabase ni Vercel.
+
 ### Wireframes de alta fidelidad — rama `feat/wireframes-alta` (sin push)
 
 Implementados para todos los roles: componentes compartidos, hoja de actividad, En vivo, escenario, Inicio, Mi área, Cronograma, Más, escritorio e íconos. Auditado en local con emulación y en un Samsung real. Falta la prueba e2e, la comparación visual antes/después y la decisión de entrega.
