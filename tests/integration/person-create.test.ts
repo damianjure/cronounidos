@@ -25,7 +25,11 @@ const payload = {
   email: "ana@example.invalid",
   phone: "+54 11 5555 0100",
   teams: [{ teamId: team, roleIds: [role, id(301)] }],
-  access: { role: "editor", email: "access@example.invalid", teamId: null },
+  access: {
+    email: "access@example.invalid",
+    special: null,
+    levels: [{ teamId: team, level: "collaborator" }],
+  },
 };
 async function create(n: number, key: number, data: unknown = payload) {
   const result = await actor(
@@ -72,7 +76,7 @@ it("atomically saves contacts, several functions and requested profile without c
     )
   ).rows;
   expect(req).toEqual([
-    { status: "draft", requested_role: "editor", user_id: null },
+    { status: "draft", requested_role: null, user_id: null },
   ]);
   expect((await db.query("select * from auth.users")).rows).toHaveLength(5);
 });
@@ -87,7 +91,11 @@ it("rolls back every row and retry receipt when a late function/contact/access s
   for (const data of [
     { ...payload, teams: [{ teamId: team, roleIds: [role, id(302)] }] },
     { ...payload, email: "invalid" },
-    { ...payload, access: { role: "leader", email: null, teamId: id(201) } },
+    { ...payload, access: {
+        email: null,
+        special: null,
+        levels: [{ teamId: id(201), level: "responsible" }],
+      } },
     { ...payload, teams: [{ teamId: id(201), roleIds: [] }] },
   ])
     await expect(create(1, 402, data)).rejects.toThrow();
@@ -215,7 +223,15 @@ it("claims invitations once, preserves requested role and only links/approves at
   ).toEqual([{ person_id: person }]);
   expect(
     (await actor(5, "select public.can_edit_meetings($1) allowed", [org])).rows,
-  ).toEqual([{ allowed: true }]);
+  ).toEqual([{ allowed: false }]);
+  expect(
+    (
+      await db.query(
+        "select team_id,level from public.area_roles where user_id=$1",
+        [id(5)],
+      )
+    ).rows,
+  ).toEqual([{ team_id: team, level: "collaborator" }]);
   expect(
     (
       await actor(
