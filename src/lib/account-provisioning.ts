@@ -22,18 +22,10 @@ export async function provisionAccount(
   if (!origin) return { code: "configuracion" };
   let response;
   try {
-    response =
-      p.mode === "invite"
-        ? await service.auth.admin.inviteUserByEmail(p.email, {
-            redirectTo: `${origin}/auth/confirm`,
-            data: { display_name: p.displayName },
-          })
-        : await service.auth.admin.createUser({
-            email: p.email,
-            password: p.password,
-            email_confirm: true,
-            user_metadata: { display_name: p.displayName },
-          });
+    response = await service.auth.admin.inviteUserByEmail(p.email, {
+      redirectTo: `${origin}/auth/confirm`,
+      data: { display_name: p.displayName },
+    });
   } catch {
     return { code: "alta", uncertain: true };
   }

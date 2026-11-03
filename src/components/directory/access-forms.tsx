@@ -12,24 +12,13 @@ import { Button } from "@/components/ui/button";
 import { useFormFeedback } from "@/components/form-feedback";
 export function ProvisionAccountForm() {
   const id = useId();
-  const [values, setValues] = useState({
-    displayName: "",
-    email: "",
-    mode: "invite",
-    password: "",
-  });
+  const [values, setValues] = useState({ displayName: "", email: "" });
   const [confirm, setConfirm] = useState(false);
   const { trigger: reviewTrigger, confirm: reviewConfirm } =
     useReviewFocus(confirm);
-  const [state, action, pending] = useActionState(
-    async (prev: ProvisionResult, form: FormData) => {
-      const result = await provisionAccountInline(prev, form);
-      if (result.ok || result.userId || result.uncertain)
-        setValues((v) => ({ ...v, password: "" }));
-      return result;
-    },
-    { message: "" },
-  );
+  const [state, action, pending] = useActionState(provisionAccountInline, {
+    message: "",
+  });
   const { ref, attrs, error } = useFormFeedback(state);
   return (
     <form
@@ -75,43 +64,6 @@ export function ProvisionAccountForm() {
             {error(name)}
           </div>
         ))}
-        <div className="field">
-          <label htmlFor={`${id}-mode`}>Método</label>
-          <select
-            id={`${id}-mode`}
-            name="mode"
-            value={values.mode}
-            onChange={(e) => {
-              setValues((v) => ({ ...v, mode: e.target.value, password: "" }));
-              setConfirm(false);
-            }}
-          >
-            <option value="invite">Invitar por correo</option>
-            <option value="create">Crear con contraseña temporal</option>
-          </select>
-        </div>
-        {values.mode === "create" && (
-          <div className="field">
-            <label htmlFor={`${id}-password`}>
-              <RequiredLabel>Contraseña temporal</RequiredLabel>
-            </label>
-            <input
-              id={`${id}-password`}
-              type="password"
-              autoComplete="new-password"
-              name="password"
-              minLength={10}
-              maxLength={128}
-              required
-              value={values.password}
-              {...attrs("password")}
-              onChange={(e) =>
-                setValues((v) => ({ ...v, password: e.target.value }))
-              }
-            />
-            {error("password")}
-          </div>
-        )}
       </fieldset>
       {state.userId && !state.ok && (
         <input type="hidden" name="resumeUserId" value={state.userId} />
@@ -135,19 +87,13 @@ export function ProvisionAccountForm() {
           <section className="notice">
             <h3>Confirmar acceso pendiente</h3>
             <p>
-              {values.email} ·{" "}
-              {values.mode === "invite"
-                ? "Se solicitará un correo de invitación."
-                : "Se creará la cuenta con la contraseña indicada."}{" "}
-              No se aprueba ni vincula una persona automáticamente.
+              {values.email} · Se solicitará un correo de invitación. La persona
+              elige su propia contraseña. No se aprueba ni vincula una persona
+              automáticamente.
             </p>
             <div className="toolbar">
               <Button ref={reviewConfirm} type="submit" disabled={pending}>
-                {pending
-                  ? "Procesando…"
-                  : values.mode === "invite"
-                    ? "Confirmar invitación"
-                    : "Confirmar creación"}
+                {pending ? "Procesando…" : "Confirmar invitación"}
               </Button>
               <Button
                 type="button"
@@ -165,9 +111,7 @@ export function ProvisionAccountForm() {
             type="button"
             onClick={() => setConfirm(true)}
           >
-            {values.mode === "invite"
-              ? "Revisar invitación…"
-              : "Revisar creación…"}
+            Revisar invitación…
           </Button>
         ))}
     </form>

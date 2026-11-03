@@ -48,8 +48,7 @@ export async function provisionAccountInline(
     orgId: a.orgId,
     email: form.get("email"),
     displayName: form.get("displayName"),
-    mode: form.get("mode"),
-    password: form.get("password") || undefined,
+    mode: form.get("mode") || undefined,
   });
   if (!parsed.success)
     return {
@@ -59,10 +58,6 @@ export async function provisionAccountInline(
         displayName: {
           name: "displayName",
           message: "Usá entre 2 y 100 caracteres.",
-        },
-        password: {
-          name: "password",
-          message: "Usá entre 10 y 128 caracteres.",
         },
       }),
     };
@@ -88,9 +83,7 @@ export async function provisionAccountInline(
   return {
     ok: true,
     message:
-      parsed.data.mode === "invite"
-        ? "Invitación solicitada; cuenta pendiente de aprobación. No confirma entrega del correo."
-        : "Cuenta creada, pendiente de aprobación. No se asignaron permisos automáticamente.",
+      "Invitación solicitada; cuenta pendiente de aprobación. No confirma entrega del correo.",
   };
 }
 export async function sendDirectoryRequest(
