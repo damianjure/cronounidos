@@ -8,6 +8,7 @@ export const liveSnapshot = z.object({
   version: z.number().int().nonnegative(),
   status: z.enum(["ready", "running", "finished"]),
   canOperate: z.boolean(),
+  canLead: z.boolean().default(false),
   startedAt: instant.nullable(),
   closedAt: instant.nullable(),
   activeBlockId: z.uuid().nullable(),
