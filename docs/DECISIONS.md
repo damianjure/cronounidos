@@ -291,6 +291,8 @@ El propietario autorizó la migración aditiva en Supabase compartido y el despl
 
 ## Alcance de alta y Editor confirmado — 21/10/2026
 
+> **Reemplazada en parte (03/11/2026, slice 9):** el alta ya no pide un perfil de cinco valores ni ofrece Editor; ver «Solicitudes de acceso en el modelo nuevo». Se mantiene que el acceso de aplicación es opcional y solo de administración.
+
 Alta en una superficie con datos/contactos, varios equipos y varias funciones por equipo, más acceso de aplicación opcional reservado a administración. Editor solo modifica cronogramas y contenidos: no administra cuentas, permisos ni contactos. No renombrar Planificador ni reutilizar su acceso a contactos para simular Editor. Equipo/función sigue independiente del acceso Auth; guardar persona no envía invitaciones ni aprueba cuentas. Confirmados los requisitos; la interacción propuesta y cambios técnicos siguen sin implementar. Ver `briefs/ALTA-UNIFICADA-2026-10-21.md` y `UX-SKILLS-REVIEW-2026-10-21.md`.
 
 ## Evolución aprobada — checkpoint local 21/10/2026
@@ -449,4 +451,12 @@ Decisiones de construcción dentro de lo ya aprobado el 27/10 (no hay reglas de 
 - Quién escribe: la misma audiencia que lee (opción conservadora). Al crear una persona, quien tiene `assign` pero no vería a la persona recién creada (por ejemplo sin equipo propio) puede crearla pero recibe `Forbidden private data` si manda cumpleaños o nota.
 - **Reemplaza** «contactos solo Admin» (decisión del 27/10) y la lectura de contactos por `assign`+`read_people` del equipo (20/10): un Colabora con esos interruptores leía contactos, contra S4 («solo Responsable»). Contactos: lectura según S10; escritura sin cambios (`manage_contacts`).
 - Consecuencia, **confirmada por el usuario 03/11/2026: dejan de leer contactos**: quien solo tiene `manage_contacts` suelto (Planificador antiguo) o un líder con permisos de equipo sin fila en `area_roles` ya no lee contactos (y por RLS tampoco actualiza los que no ve; insertar sigue permitido). Se eligió el menor acceso; devolver la lectura a `manage_contacts` es una línea en la política.
+
+## Solicitudes de acceso en el modelo nuevo — 03/11/2026 (slice 9, S1, S3, S11)
+
+- **Qué pide el alta.** Un rol especial global opcional (`admin` o `consulta`) y una lista de niveles por equipo (`responsible`, `collaborator`, `viewer`), un nivel por equipo y solo en equipos de la persona que se está creando. Se guarda en `directory_access_requests.special_role` y `area_levels` (`[{"team": uuid, "level": "..."}]`, la forma de `save_member_access`). `requested_role` queda nullable y solo conserva las filas viejas. **Reemplaza** el perfil de cinco valores (`member`, `leader`, `editor`, `planner`, `admin`) del alta.
+- **Quién.** Pedir y aprobar acceso sigue exigiendo `administer` (solo Admin); un Responsable no puede pedir ni aprobar ningún nivel, Responsable incluido (S3). `editor`, `planner` y `production` ya no se pueden pedir.
+- **Cómo se aprueba.** `approve_directory_access` llama a `save_member_access` con lo pedido; el resultado es idéntico a guardarlo desde el editor de accesos. No usa los presets de `approve_member` (que queda intacto para cuentas ya existentes). Si la cuenta invitada ya tiene rol especial o niveles, se rechaza (`Access already defined`) en vez de pisarlos: **menos acceso, decisión conservadora**.
+- **Política para solicitudes pendientes viejas** (conservadora): `admin` → rol especial admin; `member` → sin permisos extra (Integrante sin área); `leader` con equipo → Responsable de ese equipo (la tabla ya exigía equipo para `leader`); **`editor` y `planner` → bloqueadas**: la aprobación falla con «Solicitud antigua: elegí el acceso nuevo» y la fila queda pendiente; el Admin debe rehacer el acceso. Ninguna aprobación otorga ya los paquetes planner/editor (auditoría L3 h).
+- **Pendiente para el slice 10:** la interfaz con niveles por equipo; el formulario actual solo ofrece Integrante, Responsable de un equipo, Consulta y Administrador.
 
