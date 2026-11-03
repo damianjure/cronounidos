@@ -1,3 +1,14 @@
+-- Depends on earlier migrations by TEXT REPLACEMENT, not by redefinition: the
+-- DO block below rewrites the live function bodies with pg_get_functiondef and
+-- fails loudly if the expected text is gone. It expects:
+--   publish_revision      as defined by 20261014042412_meeting_editor.sql (plan guard)
+--                         with the version guard from 20261016024704_repair_sprint2_contracts.sql
+--   approve_member        as defined by 20261021164630_editor_contact_contract.sql
+--                         (planner and editor presets)
+--   save_member_access    as defined by 20261028091000_area_roles.sql (production preset)
+-- Any later migration that redefines one of them must be applied after this one
+-- keeping `publish` in its guard/preset, or this file must be updated first.
+
 -- Editing the draft and publishing it become separate permissions.
 -- Drafting keeps using editor_allowed (plan + read_content + read_people +
 -- assign|edit_schedule); publishing now also needs `publish` (added to the
