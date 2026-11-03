@@ -1,5 +1,12 @@
 # Estado actual — Crono US
 
+## Paleta Everforest / carbón — 03/11/2026 · commit local en feat/access-denied-ui, sin push
+
+- Decisión del propietario: reemplaza el petróleo/celeste y el azul PDF. Claro = Everforest (crema, acento verde musgo `#4a7a2e`); oscuro = carbón con acento celeste `#7cc4ea` y amarillo mostaza `#f2cc4b` (el anterior tiraba a marrón). El lateral ya no es azul: comparte el fondo de la página y lleva una línea separadora (`border-right` en `globals.css`).
+- Cambios: `src/app/tokens.css`, espejo `src/lib/design-tokens.ts`, `globals.css` (borde del lateral), `tests/e2e/ux-hardening.spec.ts` (color del navegador) y `DESIGN.md`. Referencia visual: `design/paleta-everforest/` (`wireframe.html`, `opciones.html`).
+- Verificación: `vitest run` 1198/1198, `tsc --noEmit` limpio, `/demo/sistema` revisado en claro y oscuro. No verificado: lateral autenticado (sin Supabase local) ni E2E.
+- Pendiente: `--live-now-*`/`--live-next-*` (azul/petróleo del modo en vivo) y `--doc-blue` (papel) se dejaron como estaban; decidir si pasan a la paleta nueva.
+
 ## Rediseño · PR 1.1 — navegación de invitado y cuenta pendiente · local, sin PR
 
 - Invitados y sesiones pendientes ya no reciben navegación interna en el shell. Invitados ven marca e «Ingresar»; la pantalla pendiente conserva sus acciones de agenda pública y cierre de sesión, sin barras lateral/inferior. El estado de acceso se confirma en cliente antes de mostrar enlaces internos; ante carga/error se ocultan. El acceso directo a «Más» redirige invitados a la agenda pública y cuentas pendientes a `/pendiente`.

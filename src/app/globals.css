@@ -508,6 +508,7 @@ p {
     width: 244px;
     background: var(--sidebar);
     color: var(--sidebar-text);
+    border-right: 1px solid var(--line);
     padding: var(--space-6) var(--space-5);
     gap: 40px;
   }

@@ -1,6 +1,6 @@
 ---
 name: Crono Unidos
-description: Sistema de diseño único de Crono Unidos: identidad azul PDF, tokens por función, escalas y reglas de uso. Los valores servidos viven en src/app/tokens.css.
+description: Sistema de diseño único de Crono Unidos: identidad Everforest / carbón, tokens por función, escalas y reglas de uso. Los valores servidos viven en src/app/tokens.css.
 ---
 
 # Sistema de diseño: Crono Unidos
@@ -9,9 +9,9 @@ Este es el único documento de diseño, UI y UX visual del proyecto. Todo docume
 
 ## Estado y fuentes de verdad
 
-**Identidad vigente (decisión del propietario, 30/10/2026): azul PDF.** Confirma A61–A65 de [Unificación Códex](docs/UNIFICACION-CODEX.md): acento azul convencional de los PDFs, fondo gris cálido unificado con el lateral y dirección oscura carbón. El azul petróleo/celeste deja de ser la identidad objetivo.
+**Identidad vigente (decisión del propietario, 03/11/2026): Everforest / carbón.** Reemplaza al azul PDF (30/10/2026) y al petróleo/celeste. Claro: crema cálida con acento verde musgo. Oscuro: carbón con acento celeste. Conserva de A61–A65 de [Unificación Códex](docs/UNIFICACION-CODEX.md) el lateral unificado con el fondo (sin barra azul) y la dirección oscura carbón. Referencia visual: `design/paleta-everforest/wireframe.html` y `opciones.html` (alternativas evaluadas).
 
-**Estado de implementación:** `src/app/tokens.css` todavía sirve la paleta petróleo/celeste (por ejemplo `--accent: #165c7d`, `--bg: #f1f5f7`, `--sidebar: #163c53`). Pasar a la paleta de este documento es una edición de tokens que aún no está autorizada: se decide después del piloto (ver [STATUS](docs/STATUS.md), cierre de la PR #22). Hasta entonces, los valores servidos mandan en `tokens.css` y la intención manda aquí.
+**Estado de implementación:** `src/app/tokens.css` sirve esta paleta desde el 03/11/2026. Quedan sin migrar, a propósito, el azul del modo en vivo (`--live-now-*`, `--live-next-*`) y `--doc-blue` del papel; ver [STATUS](docs/STATUS.md).
 
 | Qué | Dónde |
 |---|---|
@@ -31,32 +31,35 @@ Este es el único documento de diseño, UI y UX visual del proyecto. Todo docume
 
 ## Tokens por función
 
-Los nombres ya son por función y se conservan. «Hoy» es lo que sirve `tokens.css`; «Objetivo» es la paleta azul PDF aprobada (A61–A65), tomada de [paleta-objetivo.json](docs/design/crono-azul-pdf/paleta-objetivo.json).
+Los nombres ya son por función y se conservan. Los valores son los de `tokens.css` (03/11/2026); los tonos salen de las capturas de referencia (Everforest claro y diff oscuro).
 
-| Función | Token | Claro hoy | Claro objetivo | Oscuro hoy | Oscuro objetivo |
-|---|---|---|---|---|---|
-| Fondo | `--bg` | `#f1f5f7` | `#F3F0ED` | `#101e29` | `#191B1F` |
-| Superficie | `--panel` | `#fff` | `#FFFFFF` | `#192c39` | `#24272D` |
-| Texto principal | `--text` | `#19384b` | `#302D2B` | `#eef5f8` | `#EDF0F3` |
-| Texto secundario | `--muted` | `#526b7a` | por derivar | `#a4bac8` | `#B5BDC7` |
-| Borde | `--line` | `#d9e3e9` | por derivar | `#365060` | por derivar |
-| Acento | `--accent` | `#165c7d` | `#1B4F89` | `#87d3ef` | `#A9C9F2` |
-| Botón primario | `--primary-bg` | `var(--accent)` | `#1B4F89`, texto claro | `#3fb4e0` | `#1B4F89`, texto claro |
-| Selección suave | `--wash` | `#e8f2f6` | `#DCE8F5` (propuesta) | `#213c4d` | `#263B55` |
-| Lateral | `--sidebar` | `#163c53` | `#F3F0ED` (A62) | `#0e283a` | `#191B1F` |
-| Éxito | `--status-green` | `#15803d` | se conserva | `#5fd38a` | se conserva |
-| Error | `--danger` | `#a82b3a` | se conserva | `#ffa2b0` | se conserva |
+| Función | Token | Claro | Oscuro |
+|---|---|---|---|
+| Fondo | `--bg` | `#f2eee0` | `#272b30` |
+| Superficie | `--panel` | `#fdf8ea` | `#31363c` |
+| Texto principal | `--text` | `#4f5b62` | `#d5dae0` |
+| Texto secundario | `--muted` | `#5f6d66` | `#9aa0a7` |
+| Borde | `--line` | `#dcd9c3` | `#4a5056` |
+| Control (borde de campos) | `--control` | `#727d84` | `#858c94` |
+| Acento | `--accent` | `#4a7a2e` (verde musgo) | `#7cc4ea` (celeste) |
+| Botón primario | `--primary-bg` | `var(--accent)`, texto crema | `#7cc4ea`, texto `#1d2227` |
+| Selección suave | `--wash` | `#e6ebc8` | `#364651` |
+| Lateral | `--sidebar` | `#f2eee0` (= fondo) | `#272b30` (= fondo) |
+| Éxito | `--status-green` | `#3d6a26` | `#a3d9ad` |
+| Advertencia | `--status-yellow` (cobertura: texto/fondo) | `#8a5300` | `#f2cc4b` sobre `#4d4220` |
+| Error | `--danger`, `--status-red` | `#b23c40` | `#e7a3a8` |
 
-Al migrar hay que cubrir además:
+Notas de la migración:
 
-- **Lateral claro (A62):** `--on-sidebar`, `--sidebar-text`, `--sidebar-link`, `--sidebar-active-bg/fg` y `--sidebar-footer` hoy son claros sobre fondo oscuro y hay que invertirlos.
-- **Valores por derivar:** `--muted`, `--line` y `--control` en claro, y `--line` y `--control` en oscuro, no tienen objetivo aprobado. Se derivan y se verifican por contraste.
+- **Lateral sin barra azul:** comparte el fondo de la página y lo separa una línea `--line` (`border-right` en `globals.css`). Los tokens `--on-sidebar*`, `--sidebar-*`, `--brand-mark-*`, `--intro-link-*` y `--status-dot` son pares `light-dark()` que siguen el tema.
+- **Amarillo en oscuro:** `#f2cc4b` sobre `#4d4220` (opción C, «mostaza claro»). El `#e5b07f` sobre `#4d4132` anterior se leía marrón.
+- **Contraste:** `--muted` claro se ajustó de `#6b7a73` a `#5f6d66` para llegar a 4.5:1 sobre `--bg` y `--panel`. No se auditó de nuevo cada combinación real (ver más abajo).
+- **Sin migrar:** `--live-now-*`/`--live-next-*` (azul/petróleo del modo en vivo) y `--doc-blue` (papel). El azul del modo en vivo es un marcador semántico («Ahora»); decidir si pasa a la paleta nueva.
 - **Duplicados por consolidar:** `--danger`, `--status-red` y `--sync-offline` son tres rojos para el mismo significado. `--status-green` y `--sync-online` son dos verdes. `--coverage-stripe-gray/red/green` repiten `--status-*` y pueden ser alias.
-- **Azul de documentos:** `--doc-blue: #1b4f89` ya existe para el programa compartido (papel). Es el mismo azul, pero no es un token de interfaz.
 
 **Regla de estado:** el acento de marca no sustituye verde, amarillo, rojo ni gris semánticos. Listo/confirmado, pendiente/advertencia, error/crítico y sin datos llevan texto además de color. La cobertura se calcula por puestos requeridos y críticos, no por personas únicas ni por tareas completadas.
 
-Antes de implementar, comprobar contraste de texto, controles y foco en cada combinación real; las imágenes aprobadas no pasaron una auditoría de accesibilidad. La dirección oscura (A63) usa fondo unificado lateral/contenido, paneles carbón diferenciados y acento azul; referencia: `.impeccable/mocks/decision/crono-mobile/tareas-escritorio-oscuro-propuesta.png`. Son valores de intención, no igualdad píxel a píxel con la imagen. Los estados semánticos conservan etiquetas y significado: no se convierten al azul.
+Antes de implementar, comprobar contraste de texto, controles y foco en cada combinación real; las imágenes aprobadas no pasaron una auditoría de accesibilidad. La dirección oscura (A63) usa fondo unificado lateral/contenido, paneles carbón diferenciados y acento celeste (antes azul); referencia: `.impeccable/mocks/decision/crono-mobile/tareas-escritorio-oscuro-propuesta.png`. Son valores de intención, no igualdad píxel a píxel con la imagen. Los estados semánticos conservan etiquetas y significado: no se convierten al azul.
 
 ## Escalas
 
@@ -130,7 +133,7 @@ Mantener controles táctiles, foco visible, navegación de teclado y alternativa
 - Registrar entorno y evidencia al verificar: maqueta, aplicación local, E2E y producción no son lo mismo.
 
 ### Evitar
-- No usar azul petróleo como identidad ni el acento de marca para todos los estados.
+- No usar azul (petróleo, PDF o cualquier otro) como lateral ni como identidad, ni el acento de marca para todos los estados.
 - No convertir una barra de estado en el elemento dominante de todas las páginas.
 - No mostrar «Más» en escritorio por copiar el menú móvil cuando cabe todo.
 - No dar botones de gestión a Colabora por tener espacio en el layout.
