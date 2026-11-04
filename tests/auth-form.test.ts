@@ -40,7 +40,9 @@ it("login has no asterisks or required legend, but the fields stay required", ()
   const html = login();
   expect(html).not.toContain("required-mark");
   expect(html).not.toContain("required-legend");
-  const inputs = html.match(/<input[^>]*>/g) ?? [];
+  const inputs = (html.match(/<input[^>]*>/g) ?? []).filter(
+    (i) => !i.includes('type="checkbox"'),
+  );
   expect(inputs).toHaveLength(2);
   for (const input of inputs) expect(input).toContain("required");
 });
@@ -95,4 +97,51 @@ it("says what Google shares, right under its button", () => {
     html.indexOf("Google comparte tu nombre"),
   );
   expect(login(false)).not.toContain("Google comparte");
+});
+
+const render = (mode: "update" | "signup" | "recover" | "login") =>
+  renderToStaticMarkup(createElement(AuthForm, { mode }));
+const names = (html: string) =>
+  [...html.matchAll(/<input[^>]*name="([^"]+)"/g)].map((m) => m[1]);
+
+it("choosing a new password from the email link does not ask for the email again", () => {
+  const html = render("update");
+  expect(names(html)).toEqual(["password", "passwordConfirm"]);
+  expect(html).not.toContain("Correo electrónico");
+  expect(html).toContain("Pedí uno nuevo");
+});
+it("sign-up asks to repeat the password and says what is rejected", () => {
+  const html = render("signup");
+  expect(names(html)).toEqual([
+    "displayName",
+    "email",
+    "password",
+    "passwordConfirm",
+  ]);
+  expect(html).toContain("Repetí la contraseña");
+  expect(html).toContain("Evitá tu nombre, tu correo y las claves comunes");
+});
+it("password fields can be shown, and the new-password ones are marked for password managers", () => {
+  const html = render("signup");
+  expect(html).toContain("Mostrar contraseña");
+  const fields = [
+    ...html.matchAll(/<input[^>]*name="password(?:Confirm)?"[^>]*>/g),
+  ].map((m) => m[0]);
+  expect(fields).toHaveLength(2);
+  for (const f of fields) expect(f).toContain('autoComplete="new-password"');
+});
+it("login and recovery keep their fields; recovery has no password to show", () => {
+  expect(names(render("login"))).toEqual(["email", "password"]);
+  expect(names(render("recover"))).toEqual(["email"]);
+  expect(render("recover")).not.toContain("Mostrar contraseña");
+});
+
+it("the repeat field has no native length rule, so the browser does not show its own message", () => {
+  const html = renderToStaticMarkup(
+    createElement(AuthForm, { mode: "update" }),
+  );
+  const repeat =
+    html.match(/<input[^>]*name="passwordConfirm"[^>]*>/)?.[0] ?? "";
+  expect(repeat).toContain("required");
+  expect(repeat).not.toContain("minLength");
 });

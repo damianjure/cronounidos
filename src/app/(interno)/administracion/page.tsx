@@ -6,6 +6,7 @@ import Link from "next/link";
 import {
   ProvisionAccountForm,
   DirectoryRequestControls,
+  InvitationActions,
 } from "@/components/directory/access-forms";
 import { requireAccess } from "@/lib/auth";
 import { AccessDenied } from "@/components/access-denied";
@@ -44,6 +45,26 @@ export default async function Admin({
       "No se pudieron consultar las solicitudes de acceso del directorio.",
     );
   const accessRequests = requestsResult.data ?? [];
+  // Expiry and how each invitation was decided. Decoration: a failed read just
+  // hides these lines (and a database without the columns yet keeps working).
+  const inviteExtrasResult = await a.client
+    .from("directory_access_requests")
+    .select("id,approved_via,approved_at,expires_at")
+    .eq("org_id", a.orgId);
+  const invitationExtras = new Map(
+    (inviteExtrasResult.error ? [] : (inviteExtrasResult.data ?? [])).map(
+      (r) => [
+        r.id as string,
+        r as {
+          approved_via: string | null;
+          approved_at: string | null;
+          expires_at: string | null;
+        },
+      ],
+    ),
+  );
+  const dayLabel = (iso: string) =>
+    iso.slice(0, 10).split("-").reverse().join("/");
   const { data, error } = await a.client
     .from("memberships")
     .select("id,user_id,status,profiles(display_name,email)")
@@ -279,10 +300,40 @@ export default async function Admin({
                         pending: "Pendiente de aprobación",
                         needs_review: "Requiere revisión",
                         approved: "Aprobado",
+                        cancelled: "Cancelada",
                       } as Record<string, string>
                     )[request.status]
                   }
                 </p>
+                {(() => {
+                  const extra = invitationExtras.get(request.id);
+                  if (
+                    request.status === "approved" &&
+                    extra?.approved_via === "invitation"
+                  )
+                    return (
+                      <p className="muted">
+                        Entró con la invitación
+                        {extra.approved_at
+                          ? ` el ${dayLabel(extra.approved_at)}`
+                          : ""}
+                        : se aplicó el rol que elegiste, sin un segundo paso.
+                      </p>
+                    );
+                  if (request.status === "pending" && extra?.expires_at)
+                    return (
+                      <p className="muted">
+                        Invitación vigente hasta el {dayLabel(extra.expires_at)}
+                        . Con el mismo correo verificado, la persona queda
+                        habilitada sin un segundo paso (salvo si el rol es
+                        Administrador).
+                      </p>
+                    );
+                  return null;
+                })()}
+                {request.status === "pending" && (
+                  <InvitationActions id={request.id} />
+                )}
                 <DirectoryRequestControls
                   key={`${request.id}:${request.status}`}
                   id={request.id}

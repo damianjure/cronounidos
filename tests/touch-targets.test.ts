@@ -29,9 +29,9 @@ it("gives checkbox rows a 44px touch target", () => {
     'className="check-row"',
   );
 });
-it("wraps the access method select in a field so it gets the control height", () => {
+it("wraps the invitation form's inputs in a field so they get the control height", () => {
   expect(read("src/components/directory/access-forms.tsx")).toMatch(
-    /<div className="field">\s*<label htmlFor=\{`\$\{id\}-mode`\}>\s*Método\s*<\/label>\s*<select/,
+    /<div className="field" key=\{name\}>\s*<label htmlFor=\{`\$\{id\}-\$\{name\}`\}>/,
   );
 });
 it("keeps calendar day buttons wide enough on phones", () => {

@@ -30,6 +30,12 @@ export default async function Pending({
   let photo: string | undefined;
   if (a.state === "pending") {
     const client = await serverClient();
+    // An administrator invited this email: if this is that very account and its
+    // email is verified, the invitation is the approval. Anything else (no
+    // invitation, another email, expired, admin role) stays pending as before,
+    // and a failed or missing call never blocks the page.
+    const claimed = await client.rpc("claim_my_invitation");
+    if (claimed.data?.approved === true) redirect("/inicio");
     ({ data: own } = await client
       .from("profiles")
       .select(
