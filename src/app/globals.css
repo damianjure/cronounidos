@@ -798,6 +798,10 @@ p {
   .shell:not([data-preview="mobile"]) .bottom-nav {
     display: none;
   }
+  /* The sidebar already lists these groups; /mas keeps only «Tu cuenta». */
+  .shell:not([data-preview="mobile"]) .more-in-sidebar {
+    display: none;
+  }
   .shell:not(.guest-shell):not([data-preview="mobile"]) .topbar .logo {
     display: none;
   }
