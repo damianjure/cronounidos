@@ -36,6 +36,10 @@ Documento de traspaso entre agentes. Estado al 04/11/2026: slices 0–4 hechos c
 
 No reproducidos hasta ahora (anotados en STATUS): FB-H-01, FB-H-06, C-09/FB-H-08, desborde del menú «…».
 
+## Verificación ampliada y offline (pedido posterior del propietario)
+
+Se priorizó comprobar y corregir el aspecto offline sin resolver por inferencia los permisos del slice 5. La pantalla ya usa tokens vigentes y tema de la app; el worker `v7` incluye `/offline.css` público. Se verificaron en navegador la caída real del servidor en `/` y `/crono`, claro/oscuro, copia autorizada ficticia, cambio de tema entre pestañas y ocultación de una copia abierta al cerrar sesión en otra. Los resultados completos y límites están en STATUS. E2E CLI bloqueado antes de ejecutar por cierre del navegador (Chrome `SIGABRT`, Chromium de Playwright `SIGTRAP`); no declararlo verde. El intento de instalar Chromium descargó el navegador, pero terminó con EPERM al retirar `ms-playwright/__dirlock`; no forzar limpieza ni modificar permisos. La cobertura adicional se canceló sin informe al no avanzar; no hay porcentaje nuevo certificado.
+
 ## Cómo verificar
 
 - Lint: `npx eslint src tests scripts` (`npm run lint` recorre `.claude/worktrees` y da miles de falsos errores). Además `npx tsc --noEmit`, `npx prettier --check`, `npm run build`.
