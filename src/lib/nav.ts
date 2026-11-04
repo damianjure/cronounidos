@@ -4,11 +4,14 @@ import type { AreaLevel, SpecialRole } from "./area-roles";
 // every page and RPC still enforces its own rules; this only chooses what to show.
 export type NavContext = {
   admin: boolean;
-  special: SpecialRole | null;
+  /** Global roles left after Programa replaced Producción: Consulta or Admin. */
+  special: Exclude<SpecialRole, "production"> | null;
+  /** Level in the Programa team (area_key «program»), if the person has one. */
+  programLevel: AreaLevel | null;
   areas: { teamId: string; name: string; level: AreaLevel }[];
   /** Today's published meeting this person may follow live, if any. */
   live?: { meetingId: string } | null;
-  /** Next meeting for Producción/Admin on days without one. */
+  /** Next meeting for the Programa Responsable / Admin on days without one. */
   next?: { meetingId: string; published: boolean } | null;
 };
 export type NavKey =
@@ -49,7 +52,7 @@ const item = (
 // What every signed-in person has, and what an unknown role falls back to.
 const legacy: NavItem[] = [
   item("inicio", "/inicio", "Inicio"),
-  item("cronograma", "/cronograma", "Crono"),
+  item("cronograma", "/cronograma", "Cronograma"),
   item("calendario", "/calendario", "Calendario"),
   item("personas", "/personas", "Personas y equipos"),
   item("confirmaciones", "/confirmaciones", "Confirmaciones"),
@@ -57,14 +60,18 @@ const legacy: NavItem[] = [
   item("configuracion", "/configuracion", "Configuración"),
 ];
 
+/** Admin or Programa Responsable: the roles that replaced Producción. */
+export const isProducer = (
+  context: Pick<NavContext, "admin" | "programLevel">,
+) => context.admin || context.programLevel === "responsible";
+
 export type NavAccess = "anonymous" | "pending" | "approved" | "loading";
 
 export function navigationFor(
   context: NavContext | null,
   access: NavAccess = "approved",
 ) {
-  if (access !== "approved")
-    return { access, primary: [], more: [], all: [] };
+  if (access !== "approved") return { access, primary: [], more: [], all: [] };
   if (!context)
     return {
       access,
@@ -79,11 +86,28 @@ export function navigationFor(
       ],
       all: legacy,
     };
-  const producer = context.admin || context.special === "production";
+  const producer = isProducer(context);
+  // A Programa Colabora edits the schedule, so Cronograma stays in the menu.
+  const programStaff =
+    context.programLevel === "responsible" ||
+    context.programLevel === "collaborator";
   const hasArea = context.areas.length > 0;
-  const crono = item("cronograma", "/cronograma", "Crono");
+  // An Integrante (Colabora / Solo ve) gets the short menu; a Responsable keeps
+  // what it already had, and Consulta is not shortened by also having an area.
+  const responsible = context.areas.some((a) => a.level === "responsible");
+  const member =
+    hasArea &&
+    !producer &&
+    !responsible &&
+    !programStaff &&
+    context.special !== "consulta";
+  const crono = item("cronograma", "/cronograma", "Cronograma");
   const calendario = item("calendario", "/calendario", "Calendario");
-  const confirmaciones = item("confirmaciones", "/confirmaciones", "Confirmaciones");
+  const confirmaciones = item(
+    "confirmaciones",
+    "/confirmaciones",
+    "Confirmaciones",
+  );
   const pedidos = item("pedidos", "/pedidos", "Pedidos");
   const personas = item(
     "personas",
@@ -107,7 +131,7 @@ export function navigationFor(
           "Próxima",
         )
       : null;
-  const present = <T,>(entries: (T | null | false)[]) =>
+  const present = <T>(entries: (T | null | false)[]) =>
     entries.filter(Boolean) as T[];
   const bottom: NavItem[] = producer
     ? present([
@@ -119,18 +143,18 @@ export function navigationFor(
     : present([
         item("inicio", "/inicio", "Inicio"),
         hasArea && miArea,
-        crono,
+        !member && crono,
         live ?? calendario,
       ]);
   const rest: NavItem[] = present([
     producer && hasArea && miArea,
     calendario,
-    confirmaciones,
+    !member && confirmaciones,
     next,
     producer && personas,
     item("canciones", "/canciones", "Biblioteca de canciones"),
     item("repertorio", "/repertorio", "Repertorio y material"),
-    pedidos,
+    !member && pedidos,
     item("disponibilidad", "/disponibilidad", "Mi disponibilidad"),
     item("feedback", "/feedback", "Mi feedback"),
     context.admin &&
@@ -140,4 +164,19 @@ export function navigationFor(
   const shown = new Set(bottom.map((i) => i.key));
   const more = rest.filter((i) => !shown.has(i.key));
   return { access, primary: bottom, more, all: [...bottom, ...more] };
+}
+
+// Breadcrumb for the desktop top bar: the deepest destination that owns the path.
+export function navCrumbs(items: NavItem[], path: string) {
+  const section = items
+    .filter((entry) => path === entry.href || path.startsWith(`${entry.href}/`))
+    .sort((a, b) => b.href.length - a.href.length)[0];
+  if (!section) return [];
+  const crumbs = [{ label: section.label, href: section.href }];
+  if (path !== section.href)
+    crumbs.push({
+      label: path === "/cronograma/nueva" ? "Nueva reunión" : "Detalle",
+      href: path,
+    });
+  return crumbs;
 }

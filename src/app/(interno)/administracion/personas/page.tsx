@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdminTabs } from "@/components/admin/admin-tabs";
 import { requireAccess } from "@/lib/auth";
 import { AccessDenied } from "@/components/access-denied";
 import {
@@ -62,10 +63,8 @@ export default async function AdminPeople({
             Aprobá cuentas y definí el rol de cada persona por área.
           </p>
         </div>
-        <Link className="button button-outline" href="/administracion">
-          Volver a accesos
-        </Link>
       </div>
+      <AdminTabs current="personas" />
       {params.error && (
         <p role="alert" className="notice error">
           No se completó la operación. Revisá los datos.
@@ -132,7 +131,7 @@ export default async function AdminPeople({
                   className="button button-outline"
                   href={`/administracion/personas/${m.user_id}`}
                 >
-                  Abrir ficha
+                  Editar acceso
                 </Link>
               </li>
             );

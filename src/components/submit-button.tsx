@@ -15,8 +15,7 @@ export function SubmitButton({
   const { pending, data } = useFormStatus();
   const name = typeof props.name === "string" ? props.name : null;
   const clicked =
-    pending &&
-    (!name || !data || data.get(name) === String(props.value ?? ""));
+    pending && (!name || !data || data.get(name) === String(props.value ?? ""));
   return (
     <Button
       type="submit"

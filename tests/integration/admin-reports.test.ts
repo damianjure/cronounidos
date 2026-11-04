@@ -111,7 +111,8 @@ it("onboarding counts are for administrators only", async () => {
   ).rejects.toThrow(/Forbidden/);
 });
 it("participants and groups count as one required row each under «Participantes»", async () => {
-  const key = (n: number) => `b0000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+  const key = (n: number) =>
+    `b0000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
   await db.exec(`set session_replication_role = replica;
 insert into public.meeting_blocks(org_id,revision_id,sort_order,name,duration_seconds,client_key) values('${org}','${id(310)}',0,'Bienvenida',300,'${key(1)}');
 insert into public.meeting_groups(id,org_id,name) values('${id(600)}','${org}','Coro');

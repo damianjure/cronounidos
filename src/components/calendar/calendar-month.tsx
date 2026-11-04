@@ -1,4 +1,5 @@
 "use client";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import { useMemo, useState } from "react";
@@ -8,38 +9,77 @@ import {
   type CalendarMeeting,
 } from "@/lib/calendar/model";
 // Theme-aware tokens from globals.css; the label always accompanies the color.
-const coverageColors = {
-  gray: "var(--status-gray)",
-  red: "var(--status-red)",
-  yellow: "var(--status-yellow)",
-  green: "var(--status-green)",
-};
-const legend: { color: keyof typeof coverageColors; label: string }[] = [
-  { color: "gray", label: "Sin puestos" },
-  { color: "red", label: "Menos de 60%" },
-  { color: "yellow", label: "60–89% o falta un crítico" },
-  { color: "green", label: "90% o más y críticos confirmados" },
-];
-// Always visible: the circle's colors are explained in words, never by color alone.
+
+// Spoken date for screen readers ("1 de octubre"), not the raw ISO string.
+const dayLabel = (day: string) =>
+  new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "long" }).format(
+    new Date(`${day}T12:00:00`),
+  );
+
+// One line, colors named in words: the border is never the only signal.
 export function CalendarLegend() {
   return (
-    <div className="calendar-legend">
-      <p className="muted">
-        Mitad izquierda: cobertura · mitad derecha: tipo de reunión
-      </p>
-      <ul aria-label="Cómo leer los indicadores">
-        {legend.map(({ color, label }) => (
-          <li key={color}>
-            <span
-              aria-hidden="true"
-              className="calendar-legend-swatch"
-              style={{ background: coverageColors[color] }}
-            />
-            {label}
-          </li>
-        ))}
-      </ul>
-    </div>
+    <p className="muted calendar-legend">
+      Borde = cobertura
+      <span className="calendar-legend-detail">
+        {" "}
+        de puestos requeridos: verde 90% o más y críticos confirmados · naranja
+        60–89% o falta un crítico · rojo menos de 60% · gris sin puestos
+      </span>
+      . Punto = tipo de reunión.
+    </p>
+  );
+}
+// Chevrons and «Hoy»: short labels; the accessible names stay spelled out.
+export function MonthNav({
+  previous,
+  next,
+}: {
+  previous: string;
+  next: string;
+}) {
+  return (
+    <nav className="editor-toolbar" aria-label="Cambiar mes">
+      <Link
+        className="button button-outline"
+        href={`/calendario?month=${previous}`}
+        aria-label="Mes anterior"
+      >
+        <ChevronLeft size={20} aria-hidden="true" />
+      </Link>
+      <Link
+        className="button button-outline"
+        href="/calendario"
+        aria-label="Mes actual"
+      >
+        Hoy
+      </Link>
+      <Link
+        className="button button-outline"
+        href={`/calendario?month=${next}`}
+        aria-label="Mes siguiente"
+      >
+        <ChevronRight size={20} aria-hidden="true" />
+      </Link>
+    </nav>
+  );
+}
+const MAX_DOTS = 3;
+// Phone cells show only this: the full text lives in the selected-day card.
+function DayDots({ meetings }: { meetings: CalendarMeeting[] }) {
+  const extra = meetings.length - MAX_DOTS;
+  return (
+    <span className="calendar-day-dots" aria-hidden="true">
+      {meetings.slice(0, MAX_DOTS).map((meeting) => (
+        <span
+          className="calendar-dot"
+          key={meeting.id}
+          data-coverage={summary(meeting).color}
+          style={{ background: meeting.typeColor }}
+        />
+      ))}
+      {extra > 0 && <span className="calendar-dots-more">+{extra}</span>}
+    </span>
   );
 }
 export function MeetingLink({
@@ -53,6 +93,7 @@ export function MeetingLink({
   return (
     <Link
       className="calendar-meeting"
+      data-coverage={state.color}
       title={meeting.title}
       aria-label={`${meeting.title}${meeting.startLocalTime ? ` · ${meeting.startLocalTime}` : ""} · ${meeting.typeName ?? "Sin tipo"} · ${state.label}${meeting.draft ? " · Borrador" : ""}`}
       href={`/cronograma/${meeting.id}/ver`}
@@ -60,9 +101,7 @@ export function MeetingLink({
       <span
         aria-hidden="true"
         className="calendar-indicator"
-        style={{
-          background: `conic-gradient(${meeting.typeColor} 0deg 180deg, ${coverageColors[state.color]} 180deg 360deg)`,
-        }}
+        style={{ background: meeting.typeColor }}
       />
       <span>
         <strong>
@@ -138,13 +177,14 @@ export function CalendarMonth({
                   <button
                     className="calendar-day-select"
                     type="button"
-                    aria-label={`Ver reuniones del ${day}`}
+                    aria-label={`Ver reuniones del ${dayLabel(day)}`}
                     aria-pressed={day === selected}
                     onClick={() => setSelected(day)}
                   >
                     <time dateTime={day}>{Number(day.slice(-2))}</time>
                   </button>
                 </h3>
+                {rows.length > 0 && <DayDots meetings={rows} />}
                 {rows.length > 0 && (
                   <span
                     className="calendar-day-count"
@@ -218,7 +258,7 @@ export function CalendarMonth({
               ))}
             </ul>
           ) : (
-            <p className="muted">No hay reuniones para este día.</p>
+            <p className="muted">No hay reuniones este día</p>
           )}
         </div>
         {canCreate && (
@@ -226,7 +266,7 @@ export function CalendarMonth({
             className="button button-outline"
             href={`/cronograma/nueva?date=${selected}`}
           >
-            Crear reunión para este día
+            + Crear reunión para el {dayLabel(selected)}
           </Link>
         )}
       </section>

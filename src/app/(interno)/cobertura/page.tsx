@@ -42,7 +42,7 @@ export default async function Coverage({
   if (calendar.error || matrix.error) {
     if ((calendar.error ?? matrix.error)?.message.includes("Forbidden"))
       return (
-        <AccessDenied reason="Esta sección es para Producción y Admin." />
+        <AccessDenied reason="Esta sección es para Admin y el Responsable de Programa." />
       );
     throw new Error("No se pudo consultar la cobertura.");
   }

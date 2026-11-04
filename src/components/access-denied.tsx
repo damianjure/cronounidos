@@ -2,8 +2,8 @@ import Link from "next/link";
 
 /**
  * The one «sin acceso» screen. `reason` says what is restricted and to whom
- * (e.g. «Esta sección es para Producción y Admin.»); the second line tells the
- * person what to do next.
+ * (e.g. «Esta sección es para Admin y el Responsable de Programa.»); the second
+ * line tells the person what to do next.
  */
 export function AccessDenied({ reason }: { reason: string }) {
   return (

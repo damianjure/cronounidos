@@ -371,7 +371,7 @@ La tabla siguiente conserva los 68 IDs del documento 16. Cada fila hereda SOL01�
 
 - [Índice vigente](00-indice-crono-us-2026-10-23.md), [competidores](05-navegacion-competitiva-crono-us-2026-10-23.md), [arquitectura actual](06-arquitectura-actual-crono-us-2026-10-23.md), [propuesta original](07-propuesta-navegacion-crono-us-2026-10-23.md), [user flow](08-user-flow-crono-us-2026-10-23.md) y [checklist de estados y decisiones](16-estados-documentados-crono-us-2026-10-23.md).
 - [PRD](../../PRD.md), [decisiones](../../DECISIONS.md), [arquitectura](../../ARCHITECTURE.md), [estado y checkpoints](../../STATUS.md), [roadmap v2](../../ROADMAP-V2.md).
-- [Revisión 17/10](../../REVIEW-2026-10-17-CODEX.md), [hardening 20/10](../../UX-HARDENING-2026-10-20.md), [cierre UX 21/10](../../CIERRE-UX-2026-10-21.md), [modo vivo v2](../../MODO-EN-VIVO-V2.md), [Google condicionado](../../GOOGLE-AUTH.md).
+- [Revisión 17/10](../../archivo/REVIEW-2026-10-17-CODEX.md), [hardening 20/10](../../archivo/UX-HARDENING-2026-10-20.md), [cierre UX 21/10](../../archivo/CIERRE-UX-2026-10-21.md), [modo vivo v2](../../MODO-EN-VIVO-V2.md), [Google condicionado](../../GOOGLE-AUTH.md).
 
 ### Fuente local contrastada para esta síntesis
 

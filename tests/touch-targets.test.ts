@@ -1,0 +1,51 @@
+import { readFileSync } from "node:fs";
+import { expect, it } from "vitest";
+
+const css = readFileSync("src/app/globals.css", "utf8");
+const read = (path: string) => readFileSync(path, "utf8");
+const rule = (selector: string) =>
+  css.match(
+    new RegExp(`^${selector.replace(/[.[\]]/g, "\\$&")}\\s*\\{[^}]*\\}`, "m"),
+  )?.[0] ?? "";
+
+it("keeps the header logo at least 44px tall", () => {
+  expect(rule(".logo")).toMatch(/min-height:\s*44px/);
+});
+it("gives standalone text links a 44px touch target", () => {
+  expect(css).toMatch(
+    /\.touch-link,\s*\.check-row\s*\{[^}]*min-height:\s*44px/,
+  );
+  for (const file of [
+    "src/app/(interno)/inicio/page.tsx",
+    "src/app/(interno)/feedback/page.tsx",
+  ])
+    expect(read(file)).toContain('className="touch-link"');
+});
+it("gives checkbox rows a 44px touch target", () => {
+  expect(css).toMatch(
+    /\.touch-link,\s*\.check-row\s*\{[^}]*min-height:\s*44px/,
+  );
+  expect(read("src/components/directory/directory-form.tsx")).toContain(
+    'className="check-row"',
+  );
+});
+it("wraps the invitation form's inputs in a field so they get the control height", () => {
+  expect(read("src/components/directory/access-forms.tsx")).toMatch(
+    /<div className="field" key=\{name\}>\s*<label htmlFor=\{`\$\{id\}-\$\{name\}`\}>/,
+  );
+});
+it("keeps calendar day buttons wide enough on phones", () => {
+  expect(css).toMatch(
+    /@media\s*\(max-width:\s*700px\)\s*\{[^@]*\.calendar-day h3\s*\{\s*padding:\s*0/,
+  );
+});
+it("announces calendar days with a readable date, not the ISO string", () => {
+  const source = read("src/components/calendar/calendar-month.tsx");
+  expect(source).not.toContain("aria-label={`Ver reuniones del ${day}`}");
+  expect(source).toContain("Ver reuniones del ${dayLabel(day)}");
+});
+it("gives the program logo a descriptive alternative text", () => {
+  expect(read("src/components/share-program/program-preview.tsx")).toContain(
+    'alt="Logo de la organización"',
+  );
+});

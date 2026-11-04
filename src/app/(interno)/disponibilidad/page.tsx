@@ -4,16 +4,24 @@ import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
 import { Field } from "@/components/ui/field";
 import { rangeLabel } from "@/lib/availability/model";
-import { addUnavailability, removeUnavailability } from "./actions";
+import { linkRequestWhatsappUrl } from "@/lib/share";
+import {
+  addUnavailability,
+  linkOwnPerson,
+  removeUnavailability,
+} from "./actions";
 const okMessages: Record<string, string> = {
   agregado: "Días guardados. Planificación los verá al asignar.",
   quitado: "Días quitados.",
+  vinculado: "Cuenta vinculada a tu persona.",
 };
 const errorMessages: Record<string, string> = {
   rango:
     "Revisá las fechas: la final no puede ser anterior a la inicial, hasta 180 días por vez y no en el pasado.",
   permiso: "No tenés permiso para cargar la disponibilidad de esta persona.",
   guardar: "No se pudo guardar. Intentá de nuevo.",
+  datos: "Elegí una persona de la lista.",
+  vincular: "No se pudo vincular la cuenta. Intentá de nuevo.",
 };
 const rows = z.array(
   z.object({
@@ -36,7 +44,7 @@ export default async function Availability({
   const query = await searchParams;
   const own = await access.client
     .from("profiles")
-    .select("person_id")
+    .select("person_id,display_name")
     .eq("user_id", access.user.id)
     .maybeSingle();
   const requested = z.uuid().safeParse(query.persona);
@@ -44,16 +52,70 @@ export default async function Availability({
     ? requested.data
     : (own.data?.person_id as string | null | undefined);
   const mine = !!personId && personId === own.data?.person_id;
-  if (!personId)
+  if (!personId) {
+    const admin = await access.client.rpc("has_permission", {
+      p_org: access.orgId,
+      p_permission: "administer",
+      p_team: null,
+    });
+    const isAdmin = !admin.error && !!admin.data;
+    const directory = isAdmin
+      ? await access.client
+          .from("people")
+          .select("id,first_name,last_name")
+          .eq("org_id", access.orgId)
+          .order("first_name")
+      : null;
     return (
       <>
         <h1>Disponibilidad</h1>
         <p className="notice">
           Tu cuenta todavía no está vinculada a una persona del directorio.
-          Pedile a administración que la vincule para cargar tus días.
         </p>
+        {query.error && errorMessages[query.error] && (
+          <p className="notice error" role="alert">
+            {errorMessages[query.error]}
+          </p>
+        )}
+        {isAdmin ? (
+          <section className="panel" aria-labelledby="link-self-title">
+            <h2 id="link-self-title">Vincular tu cuenta</h2>
+            <form action={linkOwnPerson} className="field-grid">
+              <label className="field">
+                <RequiredLabel>Tu persona en el directorio</RequiredLabel>
+                <select name="personId" required defaultValue="">
+                  <option value="" disabled>
+                    Elegí una persona
+                  </option>
+                  {directory?.data?.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.first_name} {p.last_name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div>
+                <SubmitButton>Vincularme</SubmitButton>
+              </div>
+            </form>
+          </section>
+        ) : (
+          <p>
+            <a
+              className="button"
+              href={linkRequestWhatsappUrl(
+                (own.data?.display_name as string | null | undefined) ?? "",
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Pedir vínculo
+            </a>
+          </p>
+        )}
       </>
     );
+  }
   const [listed, person] = await Promise.all([
     access.client.rpc("list_unavailability", { p_person: personId }),
     access.client

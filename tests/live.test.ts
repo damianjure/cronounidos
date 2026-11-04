@@ -1,6 +1,8 @@
 import { it, expect } from "vitest";
 import {
   deviationLabel,
+  startDeviationLabel,
+  timerStatus,
   durationLabel,
   liveTiming,
   minutesLabel,
@@ -23,10 +25,11 @@ function fixture(): LiveSnapshot {
     version: 0,
     status: "ready",
     canOperate: true,
+    canLead: true,
     startedAt: null,
     closedAt: null,
     activeBlockId: null,
-  activePartId: null,
+    activePartId: null,
     serverNow: time(0),
     blocks: [600, 300].map((durationSeconds, i) => ({
       id: crypto.randomUUID(),
@@ -38,7 +41,9 @@ function fixture(): LiveSnapshot {
       status: "pending",
       liveNote: null,
       people: [],
-      guests: [], parts: [], participants: [],
+      guests: [],
+      parts: [],
+      participants: [],
       files: [],
     })),
     confirmations: null,
@@ -375,5 +380,51 @@ it("suma participantes y grupos a «Quiénes intervienen» sin inventar nombres"
     ["Coro", null],
   ]);
   // An older server without the key still parses.
-  expect(liveSnapshot.parse({ ...raw, blocks: [raw.blocks[0]] }).blocks[0].participants).toEqual([]);
+  expect(
+    liveSnapshot.parse({ ...raw, blocks: [raw.blocks[0]] }).blocks[0]
+      .participants,
+  ).toEqual([]);
+});
+// 4.1: the remaining time is read as a state with words, never color alone.
+const statusAt = (seconds: number, index = 0) => {
+  const s = running(fixture(), index);
+  const now = base + index * 600000 + seconds * 1000;
+  return timerStatus(liveFocus(s, liveTiming(s, now), now));
+};
+it("en hora mientras queda más de un cuarto de la actividad", () => {
+  expect(statusAt(0)).toEqual({ state: "ok", label: "En hora" });
+  expect(statusAt(449)).toEqual({ state: "ok", label: "En hora" });
+});
+it("último cuarto cuando queda un cuarto o menos, sin pasarse", () => {
+  expect(statusAt(450)).toEqual({
+    state: "last-quarter",
+    label: "Último cuarto",
+  });
+  expect(statusAt(600)).toEqual({
+    state: "last-quarter",
+    label: "Último cuarto",
+  });
+});
+it("pasado de tiempo en cuanto se excede la duración", () => {
+  expect(statusAt(601)).toEqual({ state: "over", label: "Pasado de tiempo" });
+});
+it("sin actividad en curso o en tiempo libre no hay estado de color", () => {
+  const idle = fixture();
+  expect(timerStatus(liveFocus(idle, liveTiming(idle, base), base))).toBeNull();
+  const s = running(fixture(), 0);
+  s.blocks[0].kind = "free";
+  const now = base + 590000;
+  expect(timerStatus(liveFocus(s, liveTiming(s, now), now))).toBeNull();
+});
+it("desvío de inicio en palabras: en hora, tarde, antes y otro día", () => {
+  expect(startDeviationLabel(0)).toBe("En hora");
+  expect(startDeviationLabel(59)).toBe("En hora");
+  expect(startDeviationLabel(-59)).toBe("En hora");
+  expect(startDeviationLabel(180)).toBe("+3 min tarde");
+  expect(startDeviationLabel(3600 + 300)).toBe("+1 h 5 min tarde");
+  expect(startDeviationLabel(-120)).toBe("2 min antes");
+  expect(startDeviationLabel(-35 * 3600 - 240)).toBe(
+    "Programada para otro día",
+  );
+  expect(startDeviationLabel(13 * 3600)).toBe("Programada para otro día");
 });

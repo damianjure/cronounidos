@@ -33,7 +33,7 @@
   --radius: 12px;
   --radius-sm: 8px;
   --radius-pill: 999px;
-  /* Spacing (4px grid) and type scale; 13px is the floor for secondary text. */
+  /* Spacing (4px grid) and type scale; 14px is the floor for secondary text. */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -41,11 +41,17 @@
   --space-5: 24px;
   --space-6: 32px;
   --space-7: 48px;
-  --text-xs: 13px;
+  --text-xs: 14px;
   --text-sm: 14px;
   --text-md: 16px;
   --text-lg: 1.25rem;
   --text-xl: 1.75rem;
+  --text-2xl: 2.25rem;
+  /* Line height: display titles, item titles, compact UI text, reading text. */
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-ui: 1.4;
+  --leading-body: 1.55;
   --weight-regular: 400;
   --weight-strong: 600;
   --weight-bold: 700;
@@ -58,18 +64,23 @@
   --icon-stroke-strong: 2;
   /* Activity type icon beside titles in the editor and the block picker. */
   --icon-size-block: 19px;
+  /* Google sign-in mark: fixed brand colors, same in every theme. */
+  --google-red: #ea4335;
+  --google-blue: #4285f4;
+  --google-yellow: #fbbc05;
+  --google-green: #34a853;
   /* Coverage and status colors, paired with text labels (never color alone). */
   --status-red: #b23c40;
   --status-yellow: #8a5300;
   --status-green: #3d6a26;
   --status-gray: #5a6861;
   /* Live mode: Ahora (blue), Sigue (lilac), overtime (red); always labelled. */
-  --live-now-bg: #e3efff;
-  --live-now-line: #4a7fcf;
-  --live-now-tag: #1d4f9c;
-  --live-next-bg: #e8f2f5;
-  --live-next-line: #5a8ba0;
-  --live-next-tag: #165c7d;
+  --live-now-bg: #e4e9f6;
+  --live-now-line: #4a63a8;
+  --live-now-tag: #1f3a7a;
+  --live-next-bg: #efe8d6;
+  --live-next-line: #857a62;
+  --live-next-tag: #5b5547;
   --live-over-bg: #ffe3e0;
   --live-over-line: #c4372b;
   --live-over-tag: #a1271d;
@@ -155,6 +166,6 @@
   --live-over-bg: #4a1d1d;
   --live-over-line: #ff8a80;
   --live-over-tag: #ffb3ab;
-  --live-tag-text: #0b1620;
+  --live-tag-text: #14203f;
   color-scheme: dark;
 }

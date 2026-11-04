@@ -1,5 +1,6 @@
 import { it, expect, vi, beforeEach } from "vitest";
 const mocks = vi.hoisted(() => ({
+  pwned: vi.fn(),
   cookieSet: vi.fn(),
   getUser: vi.fn(),
   from: vi.fn(),
@@ -20,6 +21,7 @@ vi.mock("next/headers", () => ({
   cookies: async () => ({ set: mocks.cookieSet }),
 }));
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/password-breach", () => ({ pwnedCount: mocks.pwned }));
 vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
 vi.mock("@/lib/supabase/server", () => ({
   serverClient: async () => ({
@@ -40,6 +42,7 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 import { accessContext, requireAccess, requireAdmin } from "@/lib/auth";
 import {
+  confirmLink,
   googleSignIn,
   authAction,
   requestAccess,
@@ -50,16 +53,18 @@ import { GET as callback } from "@/app/auth/callback/route";
 import { NextRequest } from "next/server";
 const form = (
   email = "ficticio@example.invalid",
-  password = "clave-ficticia-segura",
+  password = "una-frase-larga-y-propia",
 ) => {
   const f = new FormData();
   f.set("displayName", "Persona ficticia");
   f.set("email", email);
   f.set("password", password);
+  f.set("passwordConfirm", password);
   return f;
 };
 beforeEach(() => {
   vi.resetAllMocks();
+  mocks.pwned.mockResolvedValue(0);
   vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "");
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "test-publishable");
@@ -93,18 +98,81 @@ beforeEach(() => {
     return query;
   });
 });
-it("confirmación usa APP_URL canónica y no el host de la solicitud", async () => {
+it("abrir el enlace del correo solo lleva a la página con el botón: no lo gasta", async () => {
   const request = new NextRequest(
-    "http://localhost:3105/auth/confirm?token_hash=fake-token&type=invite",
+    "http://localhost:3105/auth/confirm?token_hash=fake-token-1234&type=invite",
   );
   const response = await confirmEmail(request);
   expect(response.headers.get("location")).toBe(
-    "https://chrono.example.invalid/actualizar-clave",
+    "https://chrono.example.invalid/confirmar-enlace?token_hash=fake-token-1234&type=invite",
   );
+  expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+  // A scanner doing a GET must leave the single-use link intact.
+  expect(mocks.verifyOtp).not.toHaveBeenCalled();
+});
+it.each([
+  ["sin token", "type=invite"],
+  ["sin tipo", "token_hash=fake-token-1234"],
+  ["tipo desconocido", "token_hash=fake-token-1234&type=magiclink"],
+  ["token con caracteres raros", "token_hash=%3Cscript%3E123456&type=invite"],
+  ["token demasiado corto", "token_hash=abc&type=invite"],
+])(
+  "enlace de correo %s va a «pedir otro» sin consultar a Supabase",
+  async (_n, query) => {
+    const response = await confirmEmail(
+      new NextRequest(`http://localhost:3105/auth/confirm?${query}`),
+    );
+    expect(response.headers.get("location")).toBe(
+      "https://chrono.example.invalid/ingresar?error=enlace",
+    );
+    expect(mocks.verifyOtp).not.toHaveBeenCalled();
+  },
+);
+const confirmForm = (token = "fake-token-1234", type = "recovery") => {
+  const f = new FormData();
+  f.set("token_hash", token);
+  f.set("type", type);
+  return f;
+};
+it.each([
+  ["recovery", "/actualizar-clave"],
+  ["invite", "/actualizar-clave"],
+  ["signup", "/inicio"],
+  ["email", "/inicio"],
+])("el botón verifica el enlace (%s) y sigue a %s", async (type, next) => {
+  await expect(
+    confirmLink(confirmForm("fake-token-1234", type)),
+  ).rejects.toThrow(`redirect:${next}`);
   expect(mocks.verifyOtp).toHaveBeenCalledWith({
-    token_hash: "fake-token",
-    type: "invite",
+    token_hash: "fake-token-1234",
+    type,
   });
+  // The previous identity's offline copy is hidden before the session changes.
+  expect(mocks.cookieSet).toHaveBeenCalledWith(
+    expect.objectContaining({ name: "crono-offline-identity-root" }),
+  );
+});
+it("si el enlace ya se usó o venció, el botón lleva a pedir otro", async () => {
+  mocks.verifyOtp.mockResolvedValue({ error: { code: "otp_expired" } });
+  await expect(confirmLink(confirmForm())).rejects.toThrow(
+    "redirect:/ingresar?error=enlace",
+  );
+});
+it("el botón rechaza un tipo o un token inválido sin llamar a Supabase", async () => {
+  await expect(confirmLink(confirmForm("x", "recovery"))).rejects.toThrow(
+    "redirect:/ingresar?error=enlace",
+  );
+  await expect(
+    confirmLink(confirmForm("fake-token-1234", "magiclink")),
+  ).rejects.toThrow("redirect:/ingresar?error=enlace");
+  expect(mocks.verifyOtp).not.toHaveBeenCalled();
+});
+it("el botón sin backend configurado no consulta nada", async () => {
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+  await expect(confirmLink(confirmForm())).rejects.toThrow(
+    "redirect:/ingresar?error=configuracion",
+  );
+  expect(mocks.verifyOtp).not.toHaveBeenCalled();
 });
 it("callback PKCE usa APP_URL canónica", async () => {
   const response = await callback(
@@ -333,17 +401,31 @@ it("actualizar clave con sesión válida redirige", async () => {
     "redirect:/inicio",
   );
   expect(mocks.update).toHaveBeenCalledWith({
-    password: "clave-ficticia-segura",
+    password: "una-frase-larga-y-propia",
   });
 });
-it("solicitud de acceso usa RPC y comunica fallo", async () => {
+it("solicitud de acceso usa la organización configurada en el servidor e ignora el formulario", async () => {
+  vi.stubEnv("ACCESS_REQUEST_ORG_SLUG", "unidos-demo");
   const f = new FormData();
-  f.set("slug", "unidos-demo");
-  mocks.rpc.mockResolvedValue({ error: { message: "not found" } });
+  f.set("slug", "slug-controlado-por-el-cliente");
   await expect(requestAccess(f)).rejects.toThrow(
-    "redirect:/pendiente?error=solicitud",
+    "redirect:/pendiente?solicitado=1",
   );
+  expect(mocks.rpc).toHaveBeenCalledOnce();
+  expect(mocks.rpc).toHaveBeenCalledWith("request_access", {
+    p_slug: "unidos-demo",
+  });
 });
+it.each(["", "BAD", "x", "con espacio"])(
+  "organización sin configurar o inválida (%j) falla cerrado sin llamar al backend",
+  async (slug) => {
+    vi.stubEnv("ACCESS_REQUEST_ORG_SLUG", slug);
+    await expect(requestAccess(new FormData())).rejects.toThrow(
+      "redirect:/pendiente?error=configuracion",
+    );
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  },
+);
 it("logout no afirma éxito si Supabase falla", async () => {
   mocks.signout.mockResolvedValue({ error: { message: "offline" } });
   await expect(signOut()).rejects.toThrow("No se pudo cerrar la sesión");
@@ -423,18 +505,16 @@ it("error al actualizar contraseña se informa", async () => {
     message: "No se pudo actualizar la contraseña.",
   });
 });
-it("solicitud exitosa comunica estado y slug inválido no llega al backend", async () => {
-  const f = new FormData();
-  f.set("slug", "unidos-demo");
-  await expect(requestAccess(f)).rejects.toThrow(
-    "redirect:/pendiente?solicitado=1",
+it("solicitud de acceso comunica un error del backend", async () => {
+  vi.stubEnv("ACCESS_REQUEST_ORG_SLUG", "unidos");
+  mocks.rpc.mockResolvedValue({ error: { message: "not found" } });
+  await expect(requestAccess(new FormData())).rejects.toThrow(
+    "redirect:/pendiente?error=solicitud",
   );
-  mocks.rpc.mockClear();
-  f.set("slug", "BAD");
-  await expect(requestAccess(f)).rejects.toThrow(
-    "redirect:/pendiente?error=slug",
-  );
-  expect(mocks.rpc).not.toHaveBeenCalled();
+  expect(mocks.rpc).toHaveBeenCalledOnce();
+  expect(mocks.rpc).toHaveBeenCalledWith("request_access", {
+    p_slug: "unidos",
+  });
 });
 it.each(["", "x", "x".repeat(101)])(
   "signup valida nombre visible %s",
@@ -555,11 +635,13 @@ it("correo, recuperación, Google y callbacks conservan /crono", async () => {
     (
       await confirmEmail(
         new NextRequest(
-          "http://localhost/crono/auth/confirm?token_hash=fake&type=recovery",
+          "http://localhost/crono/auth/confirm?token_hash=fake-token-1234&type=recovery",
         ),
       )
     ).headers.get("location"),
-  ).toBe("https://chrono.example.invalid/crono/actualizar-clave");
+  ).toBe(
+    "https://chrono.example.invalid/crono/confirmar-enlace?token_hash=fake-token-1234&type=recovery",
+  );
 });
 
 it("auth transitions rotate a separate offline epoch that late snapshot responses cannot restore", async () => {
@@ -579,4 +661,274 @@ it("auth transitions rotate a separate offline epoch that late snapshot response
       maxAge: 604800,
     }),
   );
+});
+
+// --- Contraseñas: alta, recuperación y cambio ---------------------------------
+const choose = (over: Record<string, string> = {}) => {
+  const f = form();
+  for (const [k, v] of Object.entries(over)) f.set(k, v);
+  return f;
+};
+it("login no vuelve a aplicar la política: una clave corta de una cuenta vieja llega a Supabase", async () => {
+  mocks.login.mockResolvedValue({ error: null });
+  await expect(
+    authAction(
+      "login",
+      { message: "" },
+      form("ficticio@example.invalid", "corta"),
+    ),
+  ).rejects.toThrow("redirect:/inicio");
+  expect(mocks.login).toHaveBeenCalledWith({
+    email: "ficticio@example.invalid",
+    password: "corta",
+  });
+});
+it("login sin contraseña no consulta a Supabase", async () => {
+  expect(
+    await authAction(
+      "login",
+      { message: "" },
+      form("ficticio@example.invalid", ""),
+    ),
+  ).toMatchObject({ fieldErrors: { password: "Ingresá tu contraseña." } });
+  expect(mocks.login).not.toHaveBeenCalled();
+});
+it.each([
+  [
+    "corta",
+    { password: "corta1", passwordConfirm: "corta1" },
+    "password",
+    /entre 10 y 128/,
+  ],
+  [
+    "distintas",
+    { passwordConfirm: "otra-clave-distinta" },
+    "passwordConfirm",
+    /iguales/,
+  ],
+  [
+    "común",
+    { password: "Password2026!", passwordConfirm: "Password2026!" },
+    "password",
+    /muy común/,
+  ],
+  [
+    "secuencia",
+    { password: "1234567890", passwordConfirm: "1234567890" },
+    "password",
+    /muy común/,
+  ],
+  [
+    "con el nombre",
+    {
+      password: "mi-persona-ficticia-1",
+      passwordConfirm: "mi-persona-ficticia-1",
+    },
+    "password",
+    /tu nombre/,
+  ],
+  [
+    "con el correo",
+    {
+      password: "ficticio-2026",
+      passwordConfirm: "ficticio-2026",
+    },
+    "password",
+    /tu correo/,
+  ],
+  [
+    "que es el nombre de la app",
+    { password: "Crono2026!", passwordConfirm: "Crono2026!" },
+    "password",
+    /muy común/,
+  ],
+])(
+  "alta rechaza una contraseña %s con el motivo junto al campo y sin llamar a Supabase",
+  async (_n, over, field, text) => {
+    const r = await authAction("signup", { message: "" }, choose(over));
+    expect(r.fieldErrors?.[field]).toMatch(text);
+    expect(mocks.signup).not.toHaveBeenCalled();
+    expect(mocks.pwned).not.toHaveBeenCalled();
+  },
+);
+it("alta acepta una frase larga con espacios, acentos y sin símbolos", async () => {
+  const phrase = "el camino más largo hacia la casa de mi abuela";
+  expect(
+    await authAction(
+      "signup",
+      { message: "" },
+      choose({ password: phrase, passwordConfirm: phrase }),
+    ),
+  ).toMatchObject({ ok: true });
+  expect(mocks.signup).toHaveBeenCalledWith(
+    expect.objectContaining({ password: phrase }),
+  );
+});
+it("alta rechaza una contraseña filtrada y no envía el alta", async () => {
+  mocks.pwned.mockResolvedValue(1234);
+  const r = await authAction("signup", { message: "" }, form());
+  expect(r.fieldErrors?.password).toMatch(/filtraciones/);
+  expect(mocks.signup).not.toHaveBeenCalled();
+});
+it("si el chequeo de filtraciones no responde, el alta continúa", async () => {
+  mocks.pwned.mockResolvedValue(null);
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  expect(await authAction("signup", { message: "" }, form())).toMatchObject({
+    ok: true,
+  });
+  expect(warn).toHaveBeenCalledWith("auth.pwned_unavailable");
+  warn.mockRestore();
+});
+it("alta con correo inválido marca el campo correo", async () => {
+  expect(
+    await authAction("signup", { message: "" }, choose({ email: "malo" })),
+  ).toMatchObject({
+    fieldErrors: { email: "Ingresá un correo válido." },
+  });
+});
+it.each([
+  ["weak_password", { reasons: ["pwned"] }, /filtraciones/],
+  ["weak_password", { reasons: ["length"] }, /demasiado corta/],
+  ["weak_password", { reasons: [] }, /demasiado débil/],
+])(
+  "alta traduce el error %s de Supabase y lo deja junto a la clave",
+  async (code, extra, text) => {
+    mocks.signup.mockResolvedValue({
+      error: { code, message: "raw detail", ...extra },
+    });
+    const r = await authAction("signup", { message: "" }, form());
+    const shown = r.fieldErrors?.password ?? r.message;
+    expect(shown).toMatch(text);
+    expect(r.fieldErrors?.password).toMatch(text);
+    expect(r.message).toBe("Revisá los campos indicados.");
+    expect(JSON.stringify(r)).not.toContain("raw detail");
+  },
+);
+it("alta: un límite de envíos es un mensaje general, no un error de la clave", async () => {
+  mocks.signup.mockResolvedValue({
+    error: { code: "over_email_send_rate_limit", message: "raw" },
+  });
+  const r = await authAction("signup", { message: "" }, form());
+  expect(r.message).toMatch(/demasiados intentos/);
+  expect(r.fieldErrors).toBeUndefined();
+});
+it("alta no revela que el correo ya existe aunque Supabase lo diga", async () => {
+  mocks.signup.mockResolvedValue({
+    error: { code: "user_already_exists", message: "exists" },
+  });
+  expect((await authAction("signup", { message: "" }, form())).message).toBe(
+    "No se pudo registrar la cuenta. Verificá los datos o intentá nuevamente.",
+  );
+});
+it("cambiar la clave desde el enlace no pide el correo", async () => {
+  const f = new FormData();
+  f.set("password", "una-frase-bien-larga-y-propia");
+  f.set("passwordConfirm", "una-frase-bien-larga-y-propia");
+  await expect(authAction("update", { message: "" }, f)).rejects.toThrow(
+    "redirect:/inicio",
+  );
+  expect(mocks.update).toHaveBeenCalledWith({
+    password: "una-frase-bien-larga-y-propia",
+  });
+});
+it("cambiar la clave usa el correo de la sesión para rechazar una clave con el correo", async () => {
+  const f = new FormData();
+  f.set("password", "ficticio-2026");
+  f.set("passwordConfirm", "ficticio-2026");
+  expect(
+    (await authAction("update", { message: "" }, f)).fieldErrors?.password,
+  ).toMatch(/tu correo/);
+  expect(mocks.update).not.toHaveBeenCalled();
+});
+it("cambiar la clave rechaza una filtrada y repeticiones distintas", async () => {
+  mocks.pwned.mockResolvedValue(9);
+  const f = form();
+  expect(
+    (await authAction("update", { message: "" }, f)).fieldErrors?.password,
+  ).toMatch(/filtraciones/);
+  mocks.pwned.mockResolvedValue(0);
+  expect(
+    (
+      await authAction(
+        "update",
+        { message: "" },
+        choose({ passwordConfirm: "otra-distinta-1234" }),
+      )
+    ).fieldErrors?.passwordConfirm,
+  ).toMatch(/iguales/);
+  expect(mocks.update).not.toHaveBeenCalled();
+});
+it.each([
+  ["same_password", /distinta de la actual/],
+  ["weak_password", /demasiado débil/],
+  ["otp_expired", /venció/],
+])("cambiar la clave traduce el error %s", async (code, text) => {
+  mocks.update.mockResolvedValue({ error: { code, message: "raw" } });
+  const r = await authAction("update", { message: "" }, form());
+  expect(r.fieldErrors?.password ?? r.message).toMatch(text);
+  expect(JSON.stringify(r)).not.toContain("raw");
+  // The clave problems sit next to the field; an expired link is a plain message.
+  if (code === "otp_expired") expect(r.fieldErrors).toBeUndefined();
+  else expect(r.fieldErrors?.password).toMatch(text);
+});
+it("cambiar la clave usa el nombre guardado de la cuenta para rechazar una clave con el nombre", async () => {
+  mocks.getUser.mockResolvedValue({
+    data: {
+      user: {
+        id: "u",
+        email: "otra@example.invalid",
+        user_metadata: { display_name: "Carolina Benitez" },
+      },
+    },
+    error: null,
+  });
+  const f = new FormData();
+  f.set("password", "carolina-2026");
+  f.set("passwordConfirm", "carolina-2026");
+  expect(
+    (await authAction("update", { message: "" }, f)).fieldErrors?.password,
+  ).toMatch(/tu nombre/);
+  expect(mocks.update).not.toHaveBeenCalled();
+});
+it("recuperar traduce el límite de envíos sin mostrar el error crudo", async () => {
+  mocks.recover.mockResolvedValue({
+    error: { code: "over_email_send_rate_limit", message: "raw" },
+  });
+  const r = await authAction("recover", { message: "" }, form());
+  expect(r.message).toMatch(/demasiados intentos/);
+  expect(r.message).not.toContain("raw");
+});
+
+it("al cambiar la clave se cierran las otras sesiones y se conserva la actual", async () => {
+  mocks.signout.mockResolvedValue({ error: null });
+  await expect(authAction("update", { message: "" }, form())).rejects.toThrow(
+    "redirect:/inicio",
+  );
+  expect(mocks.update).toHaveBeenCalledTimes(1);
+  expect(mocks.signout).toHaveBeenCalledWith({ scope: "others" });
+  expect(mocks.update.mock.invocationCallOrder[0]).toBeLessThan(
+    mocks.signout.mock.invocationCallOrder[0],
+  );
+});
+it.each([
+  ["devuelve un error", () => Promise.resolve({ error: { message: "x" } })],
+  ["se cae", () => Promise.reject(new Error("down"))],
+])(
+  "si cerrar las otras sesiones %s, el cambio de clave igual termina",
+  async (_n, impl) => {
+    mocks.signout.mockImplementation(impl);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    await expect(authAction("update", { message: "" }, form())).rejects.toThrow(
+      "redirect:/inicio",
+    );
+    expect(warn).toHaveBeenCalledWith("auth.signout_others_failed");
+    warn.mockRestore();
+  },
+);
+it("si la clave se rechaza, no se cierra ninguna sesión", async () => {
+  mocks.update.mockResolvedValue({
+    error: { code: "weak_password", reasons: [] },
+  });
+  await authAction("update", { message: "" }, form());
+  expect(mocks.signout).not.toHaveBeenCalled();
 });

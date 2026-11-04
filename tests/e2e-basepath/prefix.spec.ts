@@ -11,9 +11,7 @@ async function login(page: Page) {
   await page
     .getByLabel("Contraseña", { exact: true })
     .fill(process.env.E2E_TEST_PASSWORD!);
-  await page
-    .getByRole("button", { name: "Ingresar", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Ingresar", exact: true }).click();
   await expect(page).toHaveURL(/\/crono\/inicio$/);
 }
 
@@ -136,7 +134,7 @@ test("prefijo: login, cookies acotadas, búsqueda GET nativa y logout sin borrar
   expect(sessionCookies.every((c) => c.path === "/crono")).toBe(true);
   await page.goto(`${prefix}/canciones`);
   await page
-    .getByLabel("Buscar canción o artista")
+    .getByLabel("Buscar por título o artista")
     .fill("Sin coincidencia de prueba");
   await page.getByRole("button", { name: "Buscar", exact: true }).click();
   expect(new URL(page.url()).pathname).toBe("/crono/canciones");
@@ -239,9 +237,7 @@ test("prefijo: Storage privado y alta/edición/publicación real en Supabase loc
   await page
     .getByRole("button", { name: "Guardar borrador", exact: true })
     .click();
-  await page
-    .getByRole("button", { name: "Publicar cambios", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Publicar", exact: true }).click();
   await page
     .getByRole("alertdialog", { name: "¿Publicar los cambios?" })
     .getByRole("button", { name: "Publicar cambios", exact: true })

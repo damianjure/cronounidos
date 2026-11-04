@@ -110,9 +110,9 @@ insert into private.block_executions(meeting_id,block_id,actual_started_at,actua
   );
   // The total is the sum of the listed blocks, free time included.
   expect(report[0].plannedSeconds).toBe(6600);
-  expect(
-    report[0].blocks.reduce((sum, b) => sum + b.plannedSeconds, 0),
-  ).toBe(report[0].plannedSeconds);
+  expect(report[0].blocks.reduce((sum, b) => sum + b.plannedSeconds, 0)).toBe(
+    report[0].plannedSeconds,
+  );
 });
 it("the editor saves and returns the kind; free time takes no responsibles", async () => {
   const metadata = `'{"title":"Borrador","date":"2099-11-07","startLocalTime":"10:00","timezone":"America/Argentina/Buenos_Aires"}'`;

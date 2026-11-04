@@ -1,0 +1,170 @@
+import { expect, it, vi } from "vitest";
+import { createElement as h } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { readFileSync } from "node:fs";
+
+vi.mock("@/lib/supabase/browser", () => ({ browserClient: () => null }));
+vi.mock("@/app/(interno)/en-vivo/[id]/actions", () => ({
+  operateLive: vi.fn(),
+  readLive: vi.fn(),
+  loadLiveControl: vi.fn(),
+  changeLiveControl: vi.fn(),
+  listLiveCandidates: vi.fn(),
+}));
+import { LiveConsole } from "@/components/live/live-console";
+import { StageMessage } from "@/components/live/stage-message";
+import { liveSnapshot } from "@/lib/live/model";
+import { cssValue } from "./helpers/css-rules";
+
+const uid = (n: number) =>
+  `50000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const block = (
+  n: number,
+  name: string,
+  status: "pending" | "running" | "finished",
+  start: string,
+) => ({
+  id: uid(n),
+  name,
+  durationSeconds: 600,
+  plannedStart: start,
+  actualStart: status === "pending" ? null : start,
+  actualEnd: status === "finished" ? start : null,
+  status,
+});
+const snapshot = (
+  canOperate: boolean,
+  stageMessage: string | null = null,
+  canLead = canOperate,
+  status: "ready" | "running" = "running",
+) =>
+  liveSnapshot.parse({
+    stageMessage: stageMessage
+      ? { id: uid(30), body: stageMessage, at: "2099-11-01T13:04:00Z" }
+      : null,
+    meetingId: uid(1),
+    title: "Encuentro DEMO",
+    revisionId: uid(2),
+    timezone: "America/Argentina/Buenos_Aires",
+    version: 3,
+    status,
+    canOperate,
+    canLead,
+    startedAt: "2099-11-01T13:00:00Z",
+    closedAt: null,
+    activeBlockId: uid(10),
+    serverNow: "2099-11-01T13:05:00Z",
+    blocks: [
+      block(10, "Apertura", "running", "2099-11-01T13:00:00Z"),
+      block(11, "Prédica", "pending", "2099-11-01T13:10:00Z"),
+    ],
+  });
+const render = (canOperate: boolean, stageMessage: string | null = null) =>
+  renderToStaticMarkup(
+    h(LiveConsole, { initial: snapshot(canOperate, stageMessage) }),
+  );
+
+it("lays the console out in two columns: now and next on the left, the plan on the right", () => {
+  const html = render(true);
+  const layout = html.indexOf('class="live-layout"');
+  const primary = html.indexOf('class="live-primary"');
+  const side = html.indexOf('class="live-side"');
+  expect(layout).toBeGreaterThan(-1);
+  expect(primary).toBeGreaterThan(layout);
+  expect(side).toBeGreaterThan(primary);
+  expect(html.indexOf('aria-label="Actividad en curso"')).toBeLessThan(side);
+  expect(html.indexOf('aria-label="Próxima actividad"')).toBeLessThan(side);
+  expect(html.indexOf('aria-label="Ejecución de actividades"')).toBeGreaterThan(
+    side,
+  );
+});
+
+it("keeps the action bar outside the columns so it stays reachable", () => {
+  const html = render(true);
+  expect(html.indexOf('aria-label="Acciones en vivo"')).toBeGreaterThan(
+    html.indexOf('aria-label="Ejecución de actividades"'),
+  );
+});
+
+it("marks a reader who cannot operate with a «Solo ver» pill", () => {
+  const html = render(false);
+  expect(html).toMatch(/<span class="pill live-readonly">Solo ver<\/span>/);
+  expect(html).not.toContain("Vista de consulta.");
+  // The reason stays available to assistive technology.
+  expect(html).toContain("permiso de operación en vivo");
+});
+
+it("shows no «Solo ver» pill to who operates", () => {
+  expect(render(true)).not.toContain("Solo ver");
+});
+
+// 4.4: the message is what the stage must read from far away.
+it("gives the stage message its own, larger type instead of the next-activity size", () => {
+  const html = renderToStaticMarkup(h(StageMessage, { body: "Estirar 2 min" }));
+  expect(html).toMatch(
+    /aria-label="Mensaje de la consola"[^>]*><p class="live-tag">Mensaje<\/p><p class="live-stage-message-text">Estirar 2 min<\/p>/,
+  );
+  const css = readFileSync("src/app/globals.css", "utf8");
+  const size = (selector: string) => {
+    const rule = css.match(
+      new RegExp(
+        `${selector.replace(".", "\\.")}\\s*\\{[^}]*font-size:\\s*clamp\\(([^)]*)\\)`,
+      ),
+    );
+    expect(rule, selector).not.toBeNull();
+    return parseFloat(rule![1].split(",").pop()!);
+  };
+  expect(size(".live-stage-message-text")).toBeGreaterThan(
+    size(".live-stage-next"),
+  );
+});
+
+// A3d: «En hora» is read next to «AHORA», not under the clock.
+it("puts the on-time status in the header row of the Ahora card, before the clock", () => {
+  const html = render(true);
+  const head =
+    html.match(/<div class="live-now-head">([\s\S]*?)<\/div>/)?.[1] ?? "";
+  expect(head).toContain('class="live-tag"');
+  expect(head).toMatch(/<p class="live-status" data-state="ok">En hora<\/p>/);
+  const card = html.slice(html.indexOf('aria-label="Actividad en curso"'));
+  expect(card.indexOf("live-status")).toBeLessThan(
+    card.indexOf('class="live-timer"'),
+  );
+});
+
+it("the stage scales the clock, the title and the status up for a distant reader", () => {
+  expect(cssValue(".live-stage-timer", "font-size")).toBe(
+    "clamp(3.5rem, 24vw, 10rem)",
+  );
+  expect(cssValue(".live-stage-now", "font-size")).toBe(
+    "clamp(2rem, 9vw, 4.5rem)",
+  );
+  expect(cssValue(".live-stage-meta", "font-size")).toBe(
+    "clamp(1.25rem, 3vw, 1.5rem)",
+  );
+  expect(cssValue(".live-stage-status", "font-size")).toBe("var(--text-xl)");
+  expect(cssValue(".live-stage-status", "font-weight")).toBe(
+    "var(--weight-bold)",
+  );
+});
+
+it("hides start and close from an operator who cannot lead, with a clear note", () => {
+  const ready = (lead: boolean) =>
+    renderToStaticMarkup(
+      h(LiveConsole, { initial: snapshot(true, null, lead, "ready") }),
+    );
+  expect(ready(true)).toContain("Iniciar reunión");
+  const blocked = ready(false);
+  expect(blocked).not.toContain("Iniciar reunión");
+  expect(blocked).toContain(
+    "Solo el Responsable de Programa o un administrador puede iniciar",
+  );
+  const running = (lead: boolean) =>
+    renderToStaticMarkup(
+      h(LiveConsole, { initial: snapshot(true, null, lead, "running") }),
+    );
+  expect(running(true)).toContain("Cerrar reunión definitivamente");
+  const noClose = running(false);
+  expect(noClose).not.toContain("Cerrar reunión definitivamente");
+  expect(noClose).toContain("puede cerrar la reunión");
+});

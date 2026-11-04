@@ -8,9 +8,7 @@ async function login(page: Page) {
   await page
     .getByLabel("Contraseña", { exact: true })
     .fill(process.env.E2E_TEST_PASSWORD!);
-  await page
-    .getByRole("button", { name: "Ingresar", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Ingresar", exact: true }).click();
   await expect(page).toHaveURL(/\/inicio$/);
 }
 test("seguimiento UX: canción conserva todos los campos, sección y foco ante ambos proveedores inválidos", async ({
@@ -136,14 +134,13 @@ test("seguimiento UX: Mi espacio usa ruta protegida y primer paso respeta la ses
   browser,
 }, info) => {
   await login(page);
+  // Axe must not read the loading skeleton, which has no heading yet.
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.screenshot({
     path: `/tmp/crono-followup-${info.project.name}-home.png`,
     fullPage: false,
   });
-  await expect(
-    page.getByRole("link", { name: "Preparar una reunión", exact: true }),
-  ).toHaveAttribute("href", "/cronograma/nueva");
   await expect(
     page.getByText("La base de Crono US ya está conectada.", { exact: false }),
   ).toHaveCount(0);

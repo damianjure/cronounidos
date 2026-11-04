@@ -28,7 +28,10 @@ export function AuthForm({
     displayName: "",
     email: "",
     password: "",
+    passwordConfirm: "",
   });
+  const [showPassword, setShowPassword] = useState(false);
+  const choosing = mode === "signup" || mode === "update";
   const input = (name: keyof typeof values) => ({
     ...attrs(name),
     disabled: pending,
@@ -36,6 +39,8 @@ export function AuthForm({
     onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
       setValues((v) => ({ ...v, [name]: e.target.value })),
   });
+  // The login screen greets the team; its button keeps the plain action.
+  const heading = mode === "login" ? "Entrá a tu equipo" : undefined;
   const title = {
     login: "Ingresar",
     signup: "Crear una cuenta",
@@ -44,17 +49,18 @@ export function AuthForm({
   }[mode];
   return (
     <section className="panel auth-form">
-      <h1>{title}</h1>
+      <h1>{heading ?? title}</h1>
       {mode === "signup" && (
         <p className="muted" style={{ marginTop: 12 }}>
           Después de crearla, un líder aprueba tu cuenta.
         </p>
       )}
+      {mode === "login" && googleEnabled && <GoogleSignInButton lead />}
       <form onSubmit={revokeCopy} action={action} ref={formRef}>
-        <RequiredLegend />
+        {mode !== "login" && <RequiredLegend />}
         {mode === "signup" && (
           <label className="field">
-            <RequiredLabel>Nombre visible</RequiredLabel>
+            <FieldLabel marked>Nombre visible</FieldLabel>
             <input
               aria-label="Nombre visible"
               name="displayName"
@@ -67,24 +73,28 @@ export function AuthForm({
             {fieldError("displayName")}
           </label>
         )}
-        <label className="field">
-          <RequiredLabel>Correo electrónico</RequiredLabel>
-          <input
-            type="email"
-            aria-label="Correo electrónico"
-            name="email"
-            {...input("email")}
-            autoComplete="email"
-            required
-            maxLength={254}
-          />
-          {fieldError("email")}
-        </label>
+        {mode !== "update" && (
+          <label className="field">
+            <FieldLabel marked={mode !== "login"}>
+              {mode === "login" ? "Correo" : "Correo electrónico"}
+            </FieldLabel>
+            <input
+              type="email"
+              aria-label="Correo electrónico"
+              name="email"
+              {...input("email")}
+              autoComplete="email"
+              required
+              maxLength={254}
+            />
+            {fieldError("email")}
+          </label>
+        )}
         {mode !== "recover" && (
           <label className="field">
-            <RequiredLabel>Contraseña</RequiredLabel>
+            <FieldLabel marked={mode !== "login"}>Contraseña</FieldLabel>
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               name="password"
               {...input("password")}
               aria-label="Contraseña"
@@ -106,9 +116,35 @@ export function AuthForm({
             {fieldError("password")}
             {mode !== "login" && (
               <span id="password-requirements" className="muted">
-                Al menos 10 caracteres.
+                Al menos 10 caracteres. Una frase larga es mejor que una clave
+                con símbolos. Evitá tu nombre, tu correo y las claves comunes.
               </span>
             )}
+          </label>
+        )}
+        {choosing && (
+          <label className="field">
+            <FieldLabel marked>Repetí la contraseña</FieldLabel>
+            <input
+              type={showPassword ? "text" : "password"}
+              name="passwordConfirm"
+              {...input("passwordConfirm")}
+              aria-label="Repetí la contraseña"
+              autoComplete="new-password"
+              maxLength={128}
+              required
+            />
+            {fieldError("passwordConfirm")}
+          </label>
+        )}
+        {mode !== "recover" && (
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={showPassword}
+              onChange={(e) => setShowPassword(e.target.checked)}
+            />
+            Mostrar contraseña
           </label>
         )}
         {state.message && (
@@ -130,15 +166,21 @@ export function AuthForm({
                 : title}
         </Button>
       </form>
-      {googleEnabled && (mode === "login" || mode === "signup") && (
-        <GoogleSignInButton />
+      {googleEnabled && mode === "signup" && <GoogleSignInButton />}
+      {mode === "login" && (
+        <p className="muted">
+          ¿Primera vez? Un líder aprueba tu cuenta antes de que puedas entrar.
+        </p>
       )}
       <div className="auth-links">
+        {mode === "update" && (
+          <Link href="/recuperar">¿El enlace venció? Pedí uno nuevo</Link>
+        )}
         {mode !== "login" && <Link href="/ingresar">Ya tengo cuenta</Link>}
         {mode === "login" && (
           <>
-            <Link href="/registro">Crear cuenta</Link>
             <Link href="/recuperar">Olvidé mi contraseña</Link>
+            <Link href="/registro">Crear cuenta</Link>
           </>
         )}
         <Link href="/">Ver agenda pública</Link>
@@ -147,14 +189,63 @@ export function AuthForm({
   );
 }
 
-function GoogleSignInButton() {
+// Same label box as RequiredLabel, minus the asterisk where the form has none.
+function FieldLabel({
+  marked,
+  children,
+}: {
+  marked: boolean;
+  children: string;
+}) {
+  return marked ? (
+    <RequiredLabel>{children}</RequiredLabel>
+  ) : (
+    <span className="field-label">{children}</span>
+  );
+}
+
+function GoogleMark() {
+  return (
+    <svg
+      className="google-mark"
+      viewBox="0 0 48 48"
+      width="18"
+      height="18"
+      aria-hidden="true"
+    >
+      <path
+        fill="var(--google-red)"
+        d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.5 13.7 17.8 9.5 24 9.5z"
+      />
+      <path
+        fill="var(--google-blue)"
+        d="M46.9 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.9c-.6 3-2.2 5.5-4.7 7.2l7.7 6c4.5-4.2 7-10.3 7-17.7z"
+      />
+      <path
+        fill="var(--google-yellow)"
+        d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-8-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"
+      />
+      <path
+        fill="var(--google-green)"
+        d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.2-13.4-9.9l-8 6.2C6.5 42.6 14.6 48 24 48z"
+      />
+    </svg>
+  );
+}
+
+function GoogleSignInButton({ lead = false }: { lead?: boolean }) {
   const [state, action, pending] = useActionState(googleSignIn, {
     message: "",
   });
   return (
-    <form onSubmit={revokeCopy} action={action} style={{ marginTop: 20 }}>
-      <p className="muted">o con Google</p>
+    <form
+      onSubmit={revokeCopy}
+      action={action}
+      className={lead ? "auth-google lead" : "auth-google"}
+    >
+      {!lead && <p className="muted">o con Google</p>}
       <Button variant="outline" disabled={pending}>
+        <GoogleMark />
         {pending ? "Abriendo Google…" : "Continuar con Google"}
       </Button>
       {state.message && (
@@ -163,8 +254,15 @@ function GoogleSignInButton() {
         </p>
       )}
       <p className="muted">
-        Si es tu primera vez, un líder aprueba tu cuenta.
+        Google comparte tu nombre, correo y foto. No pedimos nada más.
       </p>
+      {lead ? (
+        <p className="auth-divider muted">o con tu correo</p>
+      ) : (
+        <p className="muted">
+          Si es tu primera vez, un líder aprueba tu cuenta.
+        </p>
+      )}
     </form>
   );
 }

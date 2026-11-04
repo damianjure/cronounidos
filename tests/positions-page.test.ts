@@ -1,0 +1,191 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { coverageProgress, type MatrixRow } from "@/lib/staffing/coverage";
+
+const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
+vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("@/components/submit-button", async () => {
+  const React = await import("react");
+  return {
+    SubmitButton: ({ children }: { children: import("react").ReactNode }) =>
+      React.createElement("button", null, children),
+  };
+});
+import Positions from "../src/app/(interno)/cronograma/[id]/puestos/page";
+
+const id = "10000000-0000-4000-8000-000000000001";
+const uid = (n: number) =>
+  `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const person = (n: number) => ({ id: uid(100 + n), name: `Persona ${n}` });
+const position = (
+  n: number,
+  role: string,
+  priority: "critical" | "required" | "optional",
+  status: "pending" | "confirmed" | "unavailable" | null,
+) => ({
+  id: uid(n),
+  role,
+  priority,
+  index: 1,
+  assignment: status
+    ? {
+        id: uid(200 + n),
+        personId: person(n).id,
+        personName: person(n).name,
+        status,
+        respondedAt: null,
+      }
+    : null,
+  history: [],
+});
+const view = (positions: ReturnType<typeof position>[], closed = false) => ({
+  meetingId: id,
+  title: "Encuentro DEMO",
+  version: 3,
+  closed,
+  teams: [
+    {
+      id: uid(900),
+      name: "Música",
+      configure: true,
+      roles: [{ id: uid(901), name: "Guitarra" }],
+      people: [person(1), person(2)],
+      positions,
+    },
+  ],
+});
+const chain = (data: unknown) => {
+  const c: Record<string, unknown> = {};
+  for (const k of ["select", "eq", "lte", "gte", "order"]) c[k] = () => c;
+  c.maybeSingle = () => Promise.resolve({ data, error: null });
+  c.then = (ok: (v: unknown) => unknown) =>
+    Promise.resolve({ data: [], error: null }).then(ok);
+  return c;
+};
+const mount = (positions: ReturnType<typeof position>[], closed = false) => {
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    client: {
+      rpc: (name: string) =>
+        Promise.resolve({
+          error: null,
+          data: name === "get_meeting_staffing" ? view(positions, closed) : [],
+        }),
+      from: () =>
+        chain({
+          date: "2026-11-01",
+          draft_revision_id: null,
+          published_revision_id: null,
+        }),
+    },
+  });
+};
+const render = async () =>
+  renderToStaticMarkup(
+    await Positions({
+      params: Promise.resolve({ id }),
+      searchParams: Promise.resolve({}),
+    }),
+  );
+beforeEach(() => vi.resetAllMocks());
+
+it("shows the meeting tabs with Puestos as the current one", async () => {
+  mount([position(1, "Guitarra", "required", "confirmed")]);
+  const html = await render();
+  expect(html).toContain('aria-label="Secciones de la reunión"');
+  expect(html).toMatch(
+    /aria-current="page"[^>]*href="\/cronograma\/[^"]+\/puestos"/,
+  );
+  expect(html).not.toMatch(
+    /aria-current="page"[^>]*href="\/cronograma\/[^"/]+"/,
+  );
+});
+
+it("leads with the coverage count, a bar and the state in words", async () => {
+  mount([
+    position(1, "Guitarra", "critical", "confirmed"),
+    position(2, "Batería", "required", "pending"),
+    position(3, "Bajo", "required", null),
+    position(4, "Coro", "optional", "confirmed"),
+  ]);
+  const html = await render();
+  expect(html).toContain("1 de 3");
+  expect(html).toContain("puestos requeridos confirmados");
+  expect(html).toContain('data-state="red"');
+  expect(html).toContain("Cobertura baja");
+  expect(html.indexOf("coverage-summary")).toBeLessThan(html.indexOf("Música"));
+});
+
+it("keeps green behind every critical post being confirmed", () => {
+  const row = (
+    priority: MatrixRow["priority"],
+    status: MatrixRow["status"],
+  ): MatrixRow => ({
+    meetingId: id,
+    teamId: id,
+    teamName: "T",
+    roleId: id,
+    roleName: "R",
+    priority,
+    status,
+  });
+  const nine = Array.from({ length: 9 }, () => row("required", "confirmed"));
+  expect(coverageProgress([...nine, row("critical", "pending")])).toMatchObject(
+    {
+      confirmed: 9,
+      total: 10,
+      color: "yellow",
+      criticalMissing: true,
+    },
+  );
+  expect(coverageProgress(nine)).toMatchObject({
+    color: "green",
+    percent: 100,
+  });
+  expect(coverageProgress([row("optional", "confirmed")])).toMatchObject({
+    total: 0,
+    color: "gray",
+  });
+});
+
+it("says so when nothing is required yet", async () => {
+  mount([]);
+  const html = await render();
+  expect(html).toContain('data-state="gray"');
+  expect(html).toContain("Sin puestos requeridos");
+});
+
+it("renders one card per post with who holds it and Reemplazar in view", async () => {
+  mount([
+    position(1, "Guitarra", "critical", "confirmed"),
+    position(2, "Bajo", "required", null),
+  ]);
+  const html = await render();
+  expect(html.match(/class="position-card"/g)).toHaveLength(2);
+  expect(html).toContain('aria-label="Guitarra #1"');
+  expect(html).toContain("Persona 1");
+  expect(html).toContain("Vacante");
+  expect(html).toContain("<summary>Reemplazar</summary>");
+  expect(html).toContain("<summary>Asignar</summary>");
+});
+
+it("offers no change actions on a closed meeting", async () => {
+  mount([position(1, "Guitarra", "required", "confirmed")], true);
+  const html = await render();
+  expect(html).toContain("La reunión está cerrada");
+  expect(html).not.toContain("<summary>Reemplazar</summary>");
+});
+
+it("moves Participantes and Confirmaciones into the overflow menu", async () => {
+  mount([position(1, "Guitarra", "required", "confirmed")]);
+  const html = await render();
+  const menu = html.indexOf('class="overflow-menu"');
+  expect(menu).toBeGreaterThan(-1);
+  for (const href of [
+    `/cronograma/${id}/participantes`,
+    `/confirmaciones?meeting=${id}`,
+  ])
+    expect(html.indexOf(`href="${href}"`)).toBeGreaterThan(menu);
+  expect(html).not.toContain("Volver al cronograma");
+});

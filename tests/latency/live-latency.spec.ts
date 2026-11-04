@@ -142,7 +142,7 @@ test("latencia en vivo: avance del operador hasta cada pantalla", async ({
   }
   await operator
     .getByRole("button", {
-      name: "Iniciar reunión y primera actividad",
+      name: "Iniciar reunión",
       exact: true,
     })
     .click();

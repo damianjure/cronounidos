@@ -9,7 +9,11 @@ export default defineConfig({
     hookTimeout: 30000,
     coverage: {
       provider: "v8",
-      include: ["src/lib/**/*.ts", "src/app/api/**/*.ts", "src/app/auth/actions.ts"],
+      include: [
+        "src/lib/**/*.ts",
+        "src/app/api/**/*.ts",
+        "src/app/auth/actions.ts",
+      ],
       thresholds: { lines: 80, functions: 75, branches: 80, statements: 80 },
     },
   },

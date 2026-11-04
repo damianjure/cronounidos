@@ -115,7 +115,7 @@ Preview **Ready**, deployment `dpl_38f1eNRFhk9AnzXMcs5j3pHgCyxC`, fuente `c97f7c
 
 ## Ajustes de interacción — 20/10/2026
 
-Al abrir Agregar bloque o cambiar de paso, el foco móvil va a Cancelar, no a texto; no hay autofocus nativo. Al volver del selector se conserva un destino de foco; desktop usa búsqueda/nombre. Validación tras enviar sí enfoca el primer campo inválido, porque es una corrección intencional. Formularios conservan texto y contexto ante errores; inputs/botón se deshabilitan durante envío. Estado/orden/equipo del directorio se recuperan de URL; búsqueda nominal solo en pestaña por organización/cuenta/vista y se limpia al salir. [Contrato y pruebas](UX-HARDENING-2026-10-20.md). Comportamiento del teclado físico iOS/Android sigue pendiente de aceptación, no simulado por un viewport estrecho.
+Al abrir Agregar bloque o cambiar de paso, el foco móvil va a Cancelar, no a texto; no hay autofocus nativo. Al volver del selector se conserva un destino de foco; desktop usa búsqueda/nombre. Validación tras enviar sí enfoca el primer campo inválido, porque es una corrección intencional. Formularios conservan texto y contexto ante errores; inputs/botón se deshabilitan durante envío. Estado/orden/equipo del directorio se recuperan de URL; búsqueda nominal solo en pestaña por organización/cuenta/vista y se limpia al salir. [Contrato y pruebas](archivo/UX-HARDENING-2026-10-20.md). Comportamiento del teclado físico iOS/Android sigue pendiente de aceptación, no simulado por un viewport estrecho.
 
 ### Ajuste de preferencias e instalación — 20/10/2026
 
@@ -129,7 +129,7 @@ El detalle de persona contiene contactos autorizados y, solo para administració
 
 ## Evolución aprobada — checkpoint local 21/10/2026
 
-Dirección de alta unificada aprobada. T1 Editor/contactos separado y T2 funciones habituales normalizadas implementados **solo localmente**; [contrato Editor](EDITOR-CONTACTOS-2026-10-21.md), [funciones y pruebas](FUNCIONES-EQUIPO-2026-10-21.md). Editor puede elegir responsables existentes dentro del cronograma, no administrar directorio/contactos/cuentas/permisos; los grants anteriores no se revocan al aprobar otro preset. Planificador conserva contactos vía `manage_contacts`; responsable mantiene lectura de su equipo.
+Dirección de alta unificada aprobada. T1 Editor/contactos separado y T2 funciones habituales normalizadas implementados **solo localmente**; [contrato Editor](producto/EDITOR-CONTACTOS-2026-10-21.md), [funciones y pruebas](producto/FUNCIONES-EQUIPO-2026-10-21.md). Editor puede elegir responsables existentes dentro del cronograma, no administrar directorio/contactos/cuentas/permisos; los grants anteriores no se revocan al aprobar otro preset. Planificador conserva contactos vía `manage_contacts`; responsable mantiene lectura de su equipo.
 
 Alta unificada, selector múltiple, invitación recuperable y resto de mejoras visuales aún pendientes; no hay nueva UI de funciones ni cambio de tokens. Ver `STATUS.md` para el cierre local 385 tests/41 suites y 127 E2E aplicables. Tres migraciones locales, ninguna compartida/remota; Production intacta y aceptación física PWA/piloto pendiente.
 

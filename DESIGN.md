@@ -19,7 +19,7 @@ Este es el único documento de diseño, UI y UX visual del proyecto. Todo docume
 | Valores que necesita JavaScript (barra del navegador, manifiesto PWA, exportar imagen) | `src/lib/design-tokens.ts`, espejo de `tokens.css` |
 | Catálogo vivo de tokens y componentes base | `/demo/sistema` |
 | Guardia automática: falla ante un color literal fuera de `tokens.css`/`design-tokens.ts`, un token inexistente o un espejo desalineado | `tests/design-tokens.test.ts` |
-| Referencias visuales y PDFs fuente | [docs/design/crono-azul-pdf/](docs/design/crono-azul-pdf/README.md) |
+| Referencias visuales y PDFs fuente | Retiradas del árbol el 03/11/2026; recuperables con `git show 72af62e:docs/design/crono-azul-pdf/README.md` ([DECISIONS](docs/DECISIONS.md#limpieza-del-árbol--03112026)) |
 
 ## Reglas de uso
 
@@ -67,9 +67,10 @@ Definidas en `tokens.css` (30/10/2026). En `globals.css` ya se usan donde el val
 
 | Escala | Pasos | Tokens |
 |---|---|---|
-| Tipografía | 13, 14, 16, 20, 28 px | `--text-xs/sm/md/lg/xl` |
+| Tipografía | 14, 16, 20, 28 px; 36 px para el `h1` desde 768 px | `--text-xs/sm/md/lg/xl/2xl` (`xs` = `sm` = 14 px desde el 30/10/2026) |
+| Interlínea | 1,2 · 1,35 · 1,4 · 1,55 | `--leading-tight/snug/ui/body` |
 | Pesos | 400, 600, 700 | `--weight-regular/strong/bold` |
-| Espaciado | 4, 8, 12, 16, 24, 32, 48 px | `--space-1…7` |
+| Espaciado | 4, 8, 12, 16, 24, 32, 48 px (dentro del componente 8–16, entre componentes 24, entre secciones 32 móvil / 48 escritorio) | `--space-1…7` |
 | Radios | 8, 12 px y píldora | `--radius-sm`, `--radius`, `--radius-pill` |
 
 **Pendiente: valores sueltos que cambiarían el diseño** y por eso se resuelven uno por uno, mirando la pantalla:
@@ -151,21 +152,23 @@ Solo en Publicado y Borrador: logo pequeño y nombre del usuario en lugar de ava
 
 ## Referencias visuales
 
-Copias durables, alcance de aprobación y PDFs fuente en [el catálogo de referencias](docs/design/crono-azul-pdf/README.md). La carpeta histórica `docs/design/crono-gris-calido-coral` contiene solo un aviso hacia la paleta vigente; no es otra fuente de tokens. Cada imagen tiene un sidecar con prompt y alcance. La aprobación de una maqueta no aprueba cada icono, cifra ficticia, sombra o textura incidental generada.
+Las copias durables, el alcance de aprobación y los PDFs fuente (`docs/design/`, `.impeccable/`) se retiraron del árbol el 03/11/2026 y siguen en el historial de git: `git show 72af62e:docs/design/crono-azul-pdf/README.md` ([DECISIONS](docs/DECISIONS.md#limpieza-del-árbol--03112026)). Cada imagen tenía un sidecar con prompt y alcance. La aprobación de una maqueta no aprueba cada icono, cifra ficticia, sombra o textura incidental generada.
 
-- Tareas B ajustada: `.impeccable/mocks/decision/crono-mobile/jerarquia-tareas-media-v2.png`.
-- Inicio de Producción: `.impeccable/mocks/decision/crono-mobile/inicio-produccion-media-v3.png`.
-- Configuración PDF: `.impeccable/mocks/decision/crono-mobile/compartir-programa-config-v2.png`.
-- Detalle de tarea: `.impeccable/mocks/decision/crono-mobile/detalle-tarea-media.png`.
-- Escritorio sin Más: `.impeccable/mocks/decision/crono-mobile/tareas-escritorio-media-v2.png`.
+Maquetas aprobadas (archivos de `` en el commit `72af62e`; ya no están en el árbol):
+
+- Tareas B ajustada: `jerarquia-tareas-media-v2.png`.
+- Inicio de Producción: `inicio-produccion-media-v3.png`.
+- Configuración PDF: `compartir-programa-config-v2.png`.
+- Detalle de tarea: `detalle-tarea-media.png`.
+- Escritorio sin Más: `tareas-escritorio-media-v2.png`.
 - Vivo móvil: Ahora arriba y Sigue debajo según A52; no se adopta la alternativa que ubicaba Sigue arriba.
 
 ## Contratos de interacción vigentes
 
-Trasladados desde la antigua guía `design-system/MASTER.md`. El detalle de cada uno está en el documento enlazado.
+Trasladados desde la antigua guía `design-system/MASTER.md` (retirada del árbol el 03/11/2026). El detalle de cada uno está en el documento enlazado.
 
-- **Formularios:** mensaje por campo y foco al inválido, entradas conservadas ante fallo y botón pendiente. Selector móvil enfoca Cancelar y no abre teclado sin intención; en escritorio se enfoca búsqueda/nombre por paso. Hover solo con puntero compatible. El catálogo reutiliza el contrato: error junto al campo, conservar título/artista/enlaces/tipo/checkbox y sección expandida, limpiar solo altas exitosas, sin redirigir por validación. ([UX-HARDENING](docs/UX-HARDENING-2026-10-20.md))
-- **Navegación:** sin «Abriendo…» visible junto a pestañas; barra gráfica global acotada a espera real, sin porcentaje inventado. Llegada por opacidad de 160 ms, sin retraso artificial ni remount; movimiento reducido omite la llegada. No introducir un loading boundary que cambie 404 a 200. Selector Desktop/Mobile solo en Configuración y en computador con puntero fino, nunca en teléfono, tablet táctil o standalone; preferencia local al navegador. ([NAVIGATION-SETTINGS](docs/NAVIGATION-SETTINGS-2026-10-20.md))
+- **Formularios:** mensaje por campo y foco al inválido, entradas conservadas ante fallo y botón pendiente. Selector móvil enfoca Cancelar y no abre teclado sin intención; en escritorio se enfoca búsqueda/nombre por paso. Hover solo con puntero compatible. El catálogo reutiliza el contrato: error junto al campo, conservar título/artista/enlaces/tipo/checkbox y sección expandida, limpiar solo altas exitosas, sin redirigir por validación. ([UX-HARDENING](docs/archivo/UX-HARDENING-2026-10-20.md))
+- **Navegación:** sin «Abriendo…» visible junto a pestañas; barra gráfica global acotada a espera real, sin porcentaje inventado. Llegada por opacidad de 160 ms, sin retraso artificial ni remount; movimiento reducido omite la llegada. No introducir un loading boundary que cambie 404 a 200. Selector Desktop/Mobile solo en Configuración y en computador con puntero fino, nunca en teléfono, tablet táctil o standalone; preferencia local al navegador. ([NAVIGATION-SETTINGS](docs/archivo/NAVIGATION-SETTINGS-2026-10-20.md))
 - **Instalación PWA:** pasos numerados inline, foco y retorno, botón confirmatorio separado del de abrir guía; no mostrar instalada solo por aceptar el prompt.
 - **Inicio:** prioriza una acción: preparar reunión para quien puede editar, consultar cronograma para el resto; administración solo con permiso real. «Mi espacio» lleva a Inicio protegido, no al login.
 - **Filtros y búsqueda:** compartibles sin nombres personales en la URL; los términos de búsqueda viven solo en la pestaña y se limpian al salir. `theme-color` usa el fondo resuelto claro/oscuro.
@@ -184,9 +187,9 @@ Todos son historial o complemento; ninguno define valores ni reglas por su cuent
 | Documento | Rol |
 |---|---|
 | [MOBILE-UX](docs/MOBILE-UX.md) | Contrato de interacción móvil y consulta, vigente como complemento |
-| [GUIA-VISUAL](docs/GUIA-VISUAL.md), `docs/design/visual-guide-v1/` | Propuesta visual del 18/10, histórica |
-| [BOOTSTRAP-DESIGN](docs/BOOTSTRAP-DESIGN.md), [ui-ux-pro-max.generated](design-system/reference/ui-ux-pro-max.generated.md) | Skills instaladas y salida del generador (violeta/dorado), **no aprobada** |
-| [UX-AUDIT](docs/UX-AUDIT-2026-10-20.md), [UX-HARDENING](docs/UX-HARDENING-2026-10-20.md), [UI-SECOND-PASS](docs/UI-SECOND-PASS.md), [CIERRE-UX](docs/CIERRE-UX-2026-10-21.md) | Auditorías y cierres de la segunda pasada |
-| [UX-EXPLORATION](docs/UX-EXPLORATION-2026-10-20.md), [UX-FOLLOWUP](docs/UX-FOLLOWUP-2026-10-20.md), [UX-SKILLS-REVIEW](docs/UX-SKILLS-REVIEW-2026-10-21.md), [UX-WIREFRAMES-INTEGRALES](docs/UX-WIREFRAMES-INTEGRALES-2026-10-21.md) | Exploraciones y wireframes |
+| [GUIA-VISUAL](docs/GUIA-VISUAL.md) (sus imágenes, `docs/design/visual-guide-v1/`, se retiraron del árbol) | Propuesta visual del 18/10, histórica |
+| [BOOTSTRAP-DESIGN](docs/BOOTSTRAP-DESIGN.md) (la salida `design-system/reference/ui-ux-pro-max.generated.md` se retiró del árbol) | Skills instaladas y salida del generador (violeta/dorado), **no aprobada** |
+| [UX-AUDIT](docs/archivo/UX-AUDIT-2026-10-20.md), [UX-HARDENING](docs/archivo/UX-HARDENING-2026-10-20.md), [UI-SECOND-PASS](docs/UI-SECOND-PASS.md), [CIERRE-UX](docs/archivo/CIERRE-UX-2026-10-21.md) | Auditorías y cierres de la segunda pasada |
+| [UX-EXPLORATION](docs/archivo/UX-EXPLORATION-2026-10-20.md), [UX-FOLLOWUP](docs/archivo/UX-FOLLOWUP-2026-10-20.md), [UX-SKILLS-REVIEW](docs/archivo/UX-SKILLS-REVIEW-2026-10-21.md), [UX-WIREFRAMES-INTEGRALES](docs/archivo/UX-WIREFRAMES-INTEGRALES-2026-10-21.md) | Exploraciones y wireframes |
 | [MATRIZ-UI](docs/MATRIZ-UI.md) | Matriz de cobertura y marca «Crono US» |
-| [Unificación Códex](docs/UNIFICACION-CODEX.md), [Continuidad](docs/CONTINUIDAD-CODEX-2026-10-28.md) | Acuerdos A01–A65 y cómo retomar |
+| [Unificación Códex](docs/UNIFICACION-CODEX.md), [Continuidad](docs/archivo/CONTINUIDAD-CODEX-2026-10-28.md) | Acuerdos A01–A65 y cómo retomar |

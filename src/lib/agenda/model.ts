@@ -76,7 +76,8 @@ export function scopeAgenda(blocks: AgendaBlock[], scope: AgendaScope) {
       ? blocks
       : blocks.filter(
           (b) =>
-            b.relevance === "mine" || (scope === "team" && b.relevance === "team"),
+            b.relevance === "mine" ||
+            (scope === "team" && b.relevance === "team"),
         );
   return { visible, hidden: blocks.length - visible.length };
 }

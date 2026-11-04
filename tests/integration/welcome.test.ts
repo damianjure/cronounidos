@@ -48,8 +48,16 @@ async function meeting() {
       s.version,
       meta,
       [
-        { ...emptyBlock("Bienvenida"), clientKey: blockKey(1), durationSeconds: 300 },
-        { ...emptyBlock("Alabanza"), clientKey: blockKey(2), durationSeconds: 600 },
+        {
+          ...emptyBlock("Bienvenida"),
+          clientKey: blockKey(1),
+          durationSeconds: 300,
+        },
+        {
+          ...emptyBlock("Alabanza"),
+          clientKey: blockKey(2),
+          durationSeconds: 600,
+        },
       ],
     ]),
   );
@@ -80,21 +88,47 @@ update public.profiles set approved_at=now() where user_id in (${[production, re
 insert into public.memberships(org_id,user_id,status) values ${[production, referent, self, stranger].map((u) => `('${org}','${u}','approved')`).join(",")};
 insert into public.people(id,org_id,first_name,last_name) values ('${pSelf}','${org}','Ana','Propia'),('${pReferent}','${org}','Rita','Referente'),('${pNoAccount}','${org}','Nora','SinCuenta');
 insert into public.people(id,org_id,first_name,last_name) values ('${pForeign}','${other}','Otra','Persona');`);
-  await rpc(admin, "save_member_access", [org, production, null, "production", "[]"]);
-  await rpc(admin, "save_member_access", [org, referent, pReferent, null, "[]"]);
+  await rpc(admin, "save_member_access", [
+    org,
+    production,
+    null,
+    "production",
+    "[]",
+  ]);
+  await rpc(admin, "save_member_access", [
+    org,
+    referent,
+    pReferent,
+    null,
+    "[]",
+  ]);
   await rpc(admin, "save_member_access", [org, self, pSelf, null, "[]"]);
   await rpc(admin, "save_member_access", [org, stranger, null, null, "[]"]);
 });
 afterAll(async () => db.close());
 
 const team = "10000000-0000-4000-8000-000000000201";
-const welcome = (u: string | null) => rpc(u, "my_welcome", []) as Promise<{
-  seen: boolean; special: string | null; areas: { team: string; level: string }[];
-  next: { meetingId: string; title: string; date: string; detail: string } | null;
-}>;
+const welcome = (u: string | null) =>
+  rpc(u, "my_welcome", []) as Promise<{
+    seen: boolean;
+    special: string | null;
+    areas: { team: string; level: string }[];
+    next: {
+      meetingId: string;
+      title: string;
+      date: string;
+      detail: string;
+    } | null;
+  }>;
 
 it("summarises how the account was set up: special role and areas", async () => {
-  await rpc(admin, "save_member_access", [org, self, pSelf, null, JSON.stringify([{ team, level: "collaborator" }])]);
+  await rpc(admin, "save_member_access", [
+    org,
+    self,
+    pSelf,
+    null,
+    JSON.stringify([{ team, level: "collaborator" }]),
+  ]);
   const w = await welcome(self);
   expect(w.seen).toBe(false);
   expect(w.special).toBeNull();
@@ -105,9 +139,20 @@ it("summarises how the account was set up: special role and areas", async () => 
 it("shows the next assignment of the person, none when there is nothing", async () => {
   expect((await welcome(referent)).next).toBeNull();
   const m = await meeting();
-  await rpc(production, "add_block_participant", [m.meetingId, blockKey(2), pReferent, null, "Alabanza"]);
+  await rpc(production, "add_block_participant", [
+    m.meetingId,
+    blockKey(2),
+    pReferent,
+    null,
+    "Alabanza",
+  ]);
   const w = await welcome(referent);
-  expect(w.next).toMatchObject({ meetingId: m.meetingId, title: "Reunión con participantes", date: "2029-10-01", detail: "Alabanza" });
+  expect(w.next).toMatchObject({
+    meetingId: m.meetingId,
+    title: "Reunión con participantes",
+    date: "2029-10-01",
+    detail: "Alabanza",
+  });
 });
 it("is acknowledged once and only about the caller", async () => {
   await rpc(self, "acknowledge_welcome", []);
@@ -118,6 +163,8 @@ it("is acknowledged once and only about the caller", async () => {
 });
 it("a pending account gets no summary", async () => {
   const pend = id(77);
-  await db.exec(`insert into auth.users(id,email) values ('${pend}','pend@example.invalid');insert into public.memberships(org_id,user_id,status) values ('${org}','${pend}','pending')`);
+  await db.exec(
+    `insert into auth.users(id,email) values ('${pend}','pend@example.invalid');insert into public.memberships(org_id,user_id,status) values ('${org}','${pend}','pending')`,
+  );
   await expect(welcome(pend)).rejects.toThrow(/Forbidden/);
 });

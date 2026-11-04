@@ -15,7 +15,8 @@ import { staffPosition } from "@/app/(interno)/cronograma/[id]/puestos/actions";
 // «Personas» view of the coverage matrix (U13): who confirmed, who has not
 // answered, who is not available, who is free. Tapping an EMPTY position lists
 // the people available for it; assigning goes through the existing flow.
-const onlyProduction = "Esta sección es para Producción y Admin.";
+const onlyProduction =
+  "Esta sección es para Admin y el Responsable de Programa.";
 
 export const metadata = { title: "Matriz de personas" };
 
@@ -40,17 +41,24 @@ export default async function PeopleMatrix({
     p_from: range.from,
     p_to: range.to,
   });
-  const forbidden = (calendar.error ?? { message: "" }).message.includes("Forbidden");
+  const forbidden = (calendar.error ?? { message: "" }).message.includes(
+    "Forbidden",
+  );
   if (forbidden) return <AccessDenied reason={onlyProduction} />;
   if (calendar.error) throw new Error("No se pudo consultar el calendario.");
   const meetings = calendarSnapshot.parse(calendar.data).meetings;
   const selected = meetings.find((m) => m.id === query.reunion) ?? meetings[0];
   const tabs = (
     <nav className="editor-toolbar" aria-label="Vista de la matriz">
-      <Link className="button button-outline" href={`/cobertura?month=${month}`}>
+      <Link
+        className="button button-outline"
+        href={`/cobertura?month=${month}`}
+      >
         Puestos
       </Link>
-      <span className="button" aria-current="page">Personas</span>
+      <span className="button" aria-current="page">
+        Personas
+      </span>
     </nav>
   );
   if (!selected) {
@@ -79,11 +87,17 @@ export default async function PeopleMatrix({
   const groups = groupByState(peopleMatrix.parse(matrix.data));
   const view = staffing.parse(staff.data);
   const empty = view.teams
-    .flatMap((t) => t.positions.filter((p) => !p.assignment).map((p) => ({ ...p, team: t.name })))
+    .flatMap((t) =>
+      t.positions
+        .filter((p) => !p.assignment)
+        .map((p) => ({ ...p, team: t.name })),
+    )
     .slice(0, 30);
   const options = await Promise.all(
     empty.map(async (p) => {
-      const r = await access.client.rpc("available_people_for_position", { p_position: p.id });
+      const r = await access.client.rpc("available_people_for_position", {
+        p_position: p.id,
+      });
       const parsed = availablePeople.safeParse(r.data);
       return [p.id, parsed.success ? candidatesFor(parsed.data) : []] as const;
     }),
@@ -118,7 +132,9 @@ export default async function PeopleMatrix({
                 {g.people.map((p) => (
                   <li key={p.personId}>
                     {p.name}
-                    {p.teams.length ? <small> · {p.teams.join(", ")}</small> : null}
+                    {p.teams.length ? (
+                      <small> · {p.teams.join(", ")}</small>
+                    ) : null}
                   </li>
                 ))}
               </ul>
@@ -142,7 +158,11 @@ export default async function PeopleMatrix({
                   <p className="muted">Nadie disponible para este puesto.</p>
                 )}
                 {(byPosition.get(p.id) ?? []).map((c) => (
-                  <form action={staffPosition} className="editor-toolbar" key={c.personId}>
+                  <form
+                    action={staffPosition}
+                    className="editor-toolbar"
+                    key={c.personId}
+                  >
                     <input type="hidden" name="meetingId" value={selected.id} />
                     <input type="hidden" name="version" value={view.version} />
                     <input type="hidden" name="positionId" value={p.id} />

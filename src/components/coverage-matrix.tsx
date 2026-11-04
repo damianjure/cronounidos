@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
-import { CheckCircle2, AlertCircle, MinusCircle } from "lucide-react";
+import { CircleCheck, CircleAlert, CircleMinus } from "lucide-react";
 import { matrixSummary, type MatrixRow } from "@/lib/staffing/coverage";
 
 type Meeting = { id: string; title: string; date: string };
@@ -18,14 +18,27 @@ function CoverageBadge({ rows }: { rows: MatrixRow[] }) {
   const cell = matrixSummary(rows);
   const Icon =
     cell.color === "green"
-      ? CheckCircle2
+      ? CircleCheck
       : cell.color === "gray"
-        ? MinusCircle
-        : AlertCircle;
+        ? CircleMinus
+        : CircleAlert;
   return (
     <span className="coverage-badge" data-coverage={cell.color}>
       <Icon size={15} aria-hidden="true" />
       {cell.label}
+    </span>
+  );
+}
+
+// Compact desktop cell: a colored circle with the count; the full text stays for readers.
+function CoverageDot({ rows }: { rows: MatrixRow[] }) {
+  const cell = matrixSummary(rows);
+  return (
+    <span className="coverage-dot" data-coverage={cell.color}>
+      <span aria-hidden="true">
+        {cell.total ? `${cell.confirmed}/${cell.total}` : "—"}
+      </span>
+      <span className="visually-hidden">{cell.label}</span>
     </span>
   );
 }
@@ -98,7 +111,7 @@ export function CoverageMatrix({
                   </th>
                   {meetings.map((m) => (
                     <td key={m.id}>
-                      <CoverageBadge rows={cells.get(`${m.id}:${key}`) ?? []} />
+                      <CoverageDot rows={cells.get(`${m.id}:${key}`) ?? []} />
                     </td>
                   ))}
                 </tr>

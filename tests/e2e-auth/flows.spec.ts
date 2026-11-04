@@ -1,5 +1,10 @@
-import {finishMobileEdit,addMember} from "../helpers/mobile-editor";
-import { expect, request as apiRequest, test, type Page } from "../helpers/local-browser";
+import { finishMobileEdit, addMember } from "../helpers/mobile-editor";
+import {
+  expect,
+  request as apiRequest,
+  test,
+  type Page,
+} from "../helpers/local-browser";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import { emptyBlock, snapshotSchema } from "../../src/lib/editor/model";
@@ -10,19 +15,28 @@ const email = "e2e-admin@cronounidos.invalid";
 async function login(page: Page) {
   await page.goto("/ingresar");
   await page.getByRole("textbox", { name: "Correo electrónico" }).fill(email);
-  await page.getByRole("textbox", { name: "Contraseña" }).fill(process.env.E2E_TEST_PASSWORD!);
+  await page
+    .getByRole("textbox", { name: "Contraseña" })
+    .fill(process.env.E2E_TEST_PASSWORD!);
   await page.getByRole("button", { name: "Ingresar", exact: true }).click();
   await expect(page).toHaveURL(/\/inicio$/);
 }
 
 async function addActivity(page: Page, typeName?: string) {
   await finishMobileEdit(page);
-  const guided = page.getByRole("button",{name:"Agregar bloque",exact:true}).first();
-  if(await guided.isVisible()) await guided.click(); else await page.getByRole("button",{name:"Agregar actividad",exact:true}).click();
-  const picker = page.getByRole("dialog",{name:"Agregar bloque"});
-  if(typeName) await picker.getByLabel("Buscar tipo de bloque").fill(typeName);
-  await picker.getByRole("button",{name:typeName ?? /Actividad personalizada/}).click();
-  await picker.getByRole("button",{name:"Crear bloque",exact:true}).click();
+  // Desktop shows "Agregar bloque", mobile "Agregar actividad"; the other is hidden by CSS and ignored by role queries.
+  await page
+    .getByRole("button", { name: /^Agregar (bloque|actividad)$/ })
+    .first()
+    .click();
+  const picker = page.getByRole("dialog", { name: "Agregar bloque" });
+  if (typeName) await picker.getByLabel("Buscar tipo de bloque").fill(typeName);
+  await picker
+    .getByRole("button", { name: typeName ?? /Actividad personalizada/ })
+    .click();
+  await picker
+    .getByRole("button", { name: "Crear bloque", exact: true })
+    .click();
 }
 
 // "Más acciones" holds the secondary live controls; open it only if closed.
@@ -32,7 +46,9 @@ async function openMore(page: import("@playwright/test").Page) {
     await more.locator("summary").first().click();
 }
 
-test("directorio: persona, equipo, rol e integrante por UI", async ({ page }, info) => {
+test("directorio: persona, equipo, rol e integrante por UI", async ({
+  page,
+}, info) => {
   await login(page);
   await page.goto("/personas?view=personas");
   const suffix = `${info.project.name}-${Date.now()}`;
@@ -40,107 +56,231 @@ test("directorio: persona, equipo, rol e integrante por UI", async ({ page }, in
   const teamName = `Equipo ${suffix}`;
   const roleName = `Rol ${suffix}`;
 
-  await page.getByRole("button", { name: "Agregar persona", exact: true }).click();
-  const addPerson = page.getByRole("dialog", { name: "Agregar persona", exact: true });
+  await page
+    .getByRole("button", { name: "Agregar persona", exact: true })
+    .click();
+  const addPerson = page.getByRole("dialog", {
+    name: "Agregar persona",
+    exact: true,
+  });
   await addPerson.locator('input[name="firstName"]').fill(personName);
   await addPerson.locator('input[name="lastName"]').fill("Ficticia");
-  await addPerson.getByRole("button", { name: "Guardar persona", exact: true }).click();
+  await addPerson
+    .getByRole("button", { name: "Guardar persona", exact: true })
+    .click();
   await expect(addPerson.getByRole("status")).toContainText("guardados");
-  await addPerson.getByRole("button", {name:"Cerrar",exact:true}).click();
-  await expect(page.locator("strong").filter({ hasText: `${personName} Ficticia` })).toBeVisible();
+  await addPerson.getByRole("button", { name: "Cerrar", exact: true }).click();
+  await expect(
+    page.locator("strong").filter({ hasText: `${personName} Ficticia` }),
+  ).toBeVisible();
 
-  await page.getByRole("navigation", { name: "Secciones del directorio" }).getByRole("link", { name: "Equipos", exact: true }).click();
-  const addTeam = page.locator("details").filter({ has: page.locator("summary", { hasText: "Agregar equipo" }) });
+  await page
+    .getByRole("navigation", { name: "Secciones del directorio" })
+    .getByRole("link", { name: "Equipos", exact: true })
+    .click();
+  const addTeam = page
+    .locator("details")
+    .filter({ has: page.locator("summary", { hasText: "Agregar equipo" }) });
   await addTeam.locator("summary").click();
   await addTeam.locator('input[name="name"]').fill(teamName);
   await addTeam.getByRole("button", { name: "Agregar" }).click();
   await expect(page.getByRole("heading", { name: teamName })).toBeVisible();
 
-  await page.getByRole("link", { name: `Ver equipo ${teamName}`, exact: true }).click();
-  const team = page.getByRole("region", { name: `Equipo ${teamName}`, exact: true });
-  const rolesTab = team.getByRole("tab",{name:"Roles",exact:true});
-  if(info.project.name === "mobile-auth") await rolesTab.click();
-  const addRole = team.locator("details").filter({ has: page.locator("summary", { hasText: "Agregar rol" }) });
+  await page
+    .getByRole("link", { name: `Ver equipo ${teamName}`, exact: true })
+    .click();
+  const team = page.getByRole("region", {
+    name: `Equipo ${teamName}`,
+    exact: true,
+  });
+  const rolesTab = team.getByRole("tab", { name: "Roles", exact: true });
+  if (info.project.name === "mobile-auth") await rolesTab.click();
+  const addRole = team
+    .locator("details")
+    .filter({ has: page.locator("summary", { hasText: "Agregar rol" }) });
   await addRole.locator("summary").click();
   await addRole.locator('input[name="name"]').fill(roleName);
   await addRole.getByRole("button", { name: "Agregar" }).click();
   await expect(page.getByText(roleName)).toBeVisible();
 
-  const updatedTeam = page.getByRole("region", { name: `Equipo ${teamName}`, exact: true });
-  const membersTab = updatedTeam.getByRole("tab",{name:"Integrantes",exact:true});
-  if(info.project.name === "mobile-auth") await membersTab.click();
-  await addMember(page,updatedTeam,`${personName} Ficticia`);
-  await expect(page.getByRole("status")).toContainText("Directorio actualizado");
-  const finalTeam = page.getByRole("region", { name: `Equipo ${teamName}`, exact: true });
+  const updatedTeam = page.getByRole("region", {
+    name: `Equipo ${teamName}`,
+    exact: true,
+  });
+  const membersTab = updatedTeam.getByRole("tab", {
+    name: "Integrantes",
+    exact: true,
+  });
+  if (info.project.name === "mobile-auth") await membersTab.click();
+  await addMember(page, updatedTeam, `${personName} Ficticia`);
+  await expect(page.getByRole("status")).toContainText(
+    "Directorio actualizado",
+  );
+  const finalTeam = page.getByRole("region", {
+    name: `Equipo ${teamName}`,
+    exact: true,
+  });
   await expect(finalTeam).toContainText(`${personName} Ficticia`);
   await expect(page).toHaveURL(/view=equipos&team=/);
-  await page.getByRole("navigation", { name: "Secciones del directorio" }).getByRole("link", { name: "Personas", exact: true }).click();
-  await page.getByRole("searchbox", { name: "Buscar persona", exact: true }).fill(personName);
+  await page
+    .getByRole("navigation", { name: "Secciones del directorio" })
+    .getByRole("link", { name: "Personas", exact: true })
+    .click();
+  await page
+    .getByRole("searchbox", { name: "Buscar persona", exact: true })
+    .fill(personName);
   const rows = page.getByRole("list", { name: "Personas del directorio" });
   await expect(rows.locator(":scope > li")).toHaveCount(1);
   await expect(rows).toContainText("Sin cuenta vinculada");
-  await expect(rows.getByRole("link", { name: teamName, exact: true })).toBeVisible();
-  await page.getByLabel("Equipo", { exact: true }).selectOption({label:teamName});
+  await expect(
+    rows.getByRole("link", { name: teamName, exact: true }),
+  ).toBeVisible();
+  await page
+    .getByLabel("Equipo", { exact: true })
+    .selectOption({ label: teamName });
   await expect(rows.locator(":scope > li")).toHaveCount(1);
   await page.getByLabel("Estado", { exact: true }).selectOption("inactive");
   await expect(rows.locator(":scope > li")).toHaveCount(0);
-  await page.getByRole("button", { name: "Limpiar filtros", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Limpiar filtros", exact: true })
+    .click();
   await expect(rows).toContainText(`${personName} Ficticia`);
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  expect((await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze()).violations).toEqual([]);
-  await page.screenshot({path:info.outputPath("directorio-personas.png"),fullPage:true});
-  await page.getByRole("navigation", { name: "Secciones del directorio" }).getByRole("link", { name: "Invitaciones y accesos", exact: true }).click();
-  await expect(page.getByRole("link",{name:"Gestionar invitaciones y accesos",exact:true})).toHaveAttribute("href","/administracion");
-  await page.getByRole("navigation", { name: "Secciones del directorio" }).getByRole("link", { name: "Equipos", exact: true }).click();
-  await expect(page.getByRole("heading", { name: teamName, exact: true })).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+        .analyze()
+    ).violations,
+  ).toEqual([]);
+  await page.screenshot({
+    path: info.outputPath("directorio-personas.png"),
+    fullPage: true,
+  });
+  await page
+    .getByRole("navigation", { name: "Secciones del directorio" })
+    .getByRole("link", { name: "Invitaciones y accesos", exact: true })
+    .click();
+  await expect(
+    page.getByRole("link", {
+      name: "Gestionar invitaciones y accesos",
+      exact: true,
+    }),
+  ).toHaveAttribute("href", "/administracion");
+  await page
+    .getByRole("navigation", { name: "Secciones del directorio" })
+    .getByRole("link", { name: "Equipos", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: teamName, exact: true }),
+  ).toBeVisible();
 });
 
-test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", async ({ page }, info) => {
+test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", async ({
+  page,
+}, info) => {
   await login(page);
   await page.goto("/cronograma/contenidos");
   const suffix = `${info.project.name}-${Date.now()}`;
   const songName = `Canción ${suffix}`;
   const fileName = `Imagen ${suffix}`;
-  const addSong = page.locator("details").filter({ has: page.locator("summary", { hasText: "Agregar canciones" }) });
+  const addSong = page
+    .locator("details")
+    .filter({ has: page.locator("summary", { hasText: "Agregar canciones" }) });
   await addSong.locator("summary").click();
   await addSong.locator('input[name="title"]').fill(songName);
-  await addSong.locator('input[name="spotifyUrl"]').fill('https://open.spotify.com/track/1234567890123456789012?si=test');
-  await addSong.locator('input[name="youtubeUrl"]').fill('https://youtu.be/abcdefghijk?t=30');
+  await addSong
+    .locator('input[name="spotifyUrl"]')
+    .fill("https://open.spotify.com/track/1234567890123456789012?si=test");
+  await addSong
+    .locator('input[name="youtubeUrl"]')
+    .fill("https://youtu.be/abcdefghijk?t=30");
   await addSong.getByRole("button", { name: "Agregar al catálogo" }).click();
   await expect(page.getByRole("heading", { name: songName })).toBeVisible();
-  const songRow=page.locator('li').filter({has:page.getByRole('heading',{name:songName,exact:true})});
-  await expect(songRow.getByRole('link',{name:'Abrir en Spotify ↗',exact:true})).toHaveAttribute('href','https://open.spotify.com/track/1234567890123456789012');
-  await expect(songRow.getByRole('link',{name:'Abrir en YouTube ↗',exact:true})).toHaveAttribute('href','https://www.youtube.com/watch?v=abcdefghijk');
-  await page.goto('/canciones?q='+encodeURIComponent(songName));
-  await expect(page.getByRole('heading',{name:songName,exact:true})).toBeVisible();
-  await expect(page.getByRole('link',{name:'Abrir en YouTube ↗',exact:true})).toHaveAttribute('target','_blank');
-  await page.goto('/cronograma/contenidos');
-  for(const [provider,url] of [['Google Drive','https://drive.google.com/file/d/ficticio/view'],['Canva','https://www.canva.com/design/ficticio/view']]){
-   const addResource=page.locator('details').filter({has:page.locator('summary',{hasText:'Agregar recursos'})});
-   if (await addResource.getAttribute('open') === null) await addResource.locator('summary').click();
-   await addResource.locator('input[name="title"]').fill(provider+' '+suffix);
-   await addResource.locator('input[name="url"]').fill(url);
-   await addResource.getByRole('button',{name:'Agregar al catálogo',exact:true}).click();
-   const resource=page.locator('li').filter({has:page.getByRole('heading',{name:provider+' '+suffix,exact:true})});
-   await expect(resource.getByRole('link',{name:'Abrir '+provider+' ↗',exact:true})).toHaveAttribute('href',url);
-   await expect(resource.getByRole('link',{name:'Abrir '+provider+' ↗',exact:true})).toHaveAttribute('rel','noopener noreferrer');
+  const songRow = page.locator("li").filter({
+    has: page.getByRole("heading", { name: songName, exact: true }),
+  });
+  await expect(
+    songRow.getByRole("link", { name: "Abrir en Spotify ↗", exact: true }),
+  ).toHaveAttribute(
+    "href",
+    "https://open.spotify.com/track/1234567890123456789012",
+  );
+  await expect(
+    songRow.getByRole("link", { name: "Abrir en YouTube ↗", exact: true }),
+  ).toHaveAttribute("href", "https://www.youtube.com/watch?v=abcdefghijk");
+  await page.goto("/canciones?q=" + encodeURIComponent(songName));
+  await expect(
+    page.getByRole("heading", { name: songName, exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Abrir en YouTube ↗", exact: true }),
+  ).toHaveAttribute("target", "_blank");
+  await page.goto("/cronograma/contenidos");
+  for (const [provider, url] of [
+    ["Google Drive", "https://drive.google.com/file/d/ficticio/view"],
+    ["Canva", "https://www.canva.com/design/ficticio/view"],
+  ]) {
+    const addResource = page.locator("details").filter({
+      has: page.locator("summary", { hasText: "Agregar recursos" }),
+    });
+    if ((await addResource.getAttribute("open")) === null)
+      await addResource.locator("summary").click();
+    await addResource
+      .locator('input[name="title"]')
+      .fill(provider + " " + suffix);
+    await addResource.locator('input[name="url"]').fill(url);
+    await addResource
+      .getByRole("button", { name: "Agregar al catálogo", exact: true })
+      .click();
+    const resource = page.locator("li").filter({
+      has: page.getByRole("heading", {
+        name: provider + " " + suffix,
+        exact: true,
+      }),
+    });
+    await expect(
+      resource.getByRole("link", {
+        name: "Abrir " + provider + " ↗",
+        exact: true,
+      }),
+    ).toHaveAttribute("href", url);
+    await expect(
+      resource.getByRole("link", {
+        name: "Abrir " + provider + " ↗",
+        exact: true,
+      }),
+    ).toHaveAttribute("rel", "noopener noreferrer");
   }
 
-
-  const upload = page.locator("details").filter({ has: page.locator("summary", { hasText: "Subir archivo privado" }) });
+  const upload = page.locator("details").filter({
+    has: page.locator("summary", { hasText: "Subir archivo privado" }),
+  });
   await upload.locator("summary").click();
   await upload.locator('input[name="title"]').fill(fileName);
-  await upload.locator('input[type="file"]').setInputFiles(path.resolve("public/icons/icon-192.png"));
+  await upload
+    .locator('input[type="file"]')
+    .setInputFiles(path.resolve("public/icons/icon-192.png"));
   await upload.getByRole("button", { name: "Subir recurso" }).click();
-  const row = page.locator("li").filter({ has: page.getByRole("heading", { name: fileName }) });
+  const row = page
+    .locator("li")
+    .filter({ has: page.getByRole("heading", { name: fileName }) });
   const link = row.getByRole("link", { name: "Abrir archivo privado" });
   await expect(link).toBeVisible();
   const resourceUrl = await link.getAttribute("href");
   expect(resourceUrl).toMatch(/^\/recursos\/[0-9a-f-]+$/);
-  const authorized = await page.context().request.get(resourceUrl!, { maxRedirects: 0 });
+  const authorized = await page
+    .context()
+    .request.get(resourceUrl!, { maxRedirects: 0 });
   expect(authorized.status()).toBe(307);
   expect(authorized.headers().location).toContain("/storage/v1/object/sign/");
-  const anonymous = await apiRequest.newContext({ baseURL: new URL(page.url()).origin });
+  const anonymous = await apiRequest.newContext({
+    baseURL: new URL(page.url()).origin,
+  });
   try {
     const denied = await anonymous.get(resourceUrl!, { maxRedirects: 0 });
     expect(denied.status()).toBe(307);
@@ -149,67 +289,139 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
     await anonymous.dispose();
   }
 
-  const replacement = row.locator("details").filter({ has: page.locator("summary", { hasText: "Reemplazar archivo privado" }) });
-  await replacement.locator("summary").click();
-  const previousPath = await replacement.locator('input[name="oldPath"]').inputValue();
-  const storageClient = createClient(process.env.E2E_SUPABASE_URL!, process.env.E2E_PUBLISHABLE_KEY!, {
-    auth: { autoRefreshToken: false, persistSession: false },
+  const replacement = row.locator("details").filter({
+    has: page.locator("summary", { hasText: "Reemplazar archivo privado" }),
   });
-  const signedIn = await storageClient.auth.signInWithPassword({ email, password: process.env.E2E_TEST_PASSWORD! });
+  await replacement.locator("summary").click();
+  const previousPath = await replacement
+    .locator('input[name="oldPath"]')
+    .inputValue();
+  const storageClient = createClient(
+    process.env.E2E_SUPABASE_URL!,
+    process.env.E2E_PUBLISHABLE_KEY!,
+    {
+      auth: { autoRefreshToken: false, persistSession: false },
+    },
+  );
+  const signedIn = await storageClient.auth.signInWithPassword({
+    email,
+    password: process.env.E2E_TEST_PASSWORD!,
+  });
   expect(signedIn.error).toBeNull();
   const existsForUser = async (filePath: string) => {
     const slash = filePath.lastIndexOf("/");
-    const { data, error } = await storageClient.storage.from("crono-resources").list(filePath.slice(0, slash), { search: filePath.slice(slash + 1), limit: 100 });
+    const { data, error } = await storageClient.storage
+      .from("crono-resources")
+      .list(filePath.slice(0, slash), {
+        search: filePath.slice(slash + 1),
+        limit: 100,
+      });
     expect(error).toBeNull();
-    return data?.some((entry) => entry.name === filePath.slice(slash + 1)) ?? false;
+    return (
+      data?.some((entry) => entry.name === filePath.slice(slash + 1)) ?? false
+    );
   };
   expect(await existsForUser(previousPath)).toBe(true);
-  const deniedDirectDelete = await storageClient.storage.from("crono-resources").remove([previousPath]);
+  const deniedDirectDelete = await storageClient.storage
+    .from("crono-resources")
+    .remove([previousPath]);
   expect(deniedDirectDelete.error).toBeNull();
   expect(deniedDirectDelete.data).toHaveLength(0);
   expect(await existsForUser(previousPath)).toBe(true);
-  await replacement.locator('input[type="file"]').setInputFiles(path.resolve("public/icons/icon-512.png"));
+  await replacement
+    .locator('input[type="file"]')
+    .setInputFiles(path.resolve("public/icons/icon-512.png"));
   await replacement.getByRole("button", { name: "Reemplazar archivo" }).click();
-  await expect.poll(() => page.locator("li").filter({ has: page.getByRole("heading", { name: fileName }) }).locator('input[name="oldPath"]').first().inputValue()).not.toBe(previousPath);
+  await expect
+    .poll(() =>
+      page
+        .locator("li")
+        .filter({ has: page.getByRole("heading", { name: fileName }) })
+        .locator('input[name="oldPath"]')
+        .first()
+        .inputValue(),
+    )
+    .not.toBe(previousPath);
   await expect(page.getByRole("status")).toContainText("Catálogo actualizado");
-  const newPath = await page.locator("li").filter({ has: page.getByRole("heading", { name: fileName }) }).locator('input[name="oldPath"]').first().inputValue();
+  const newPath = await page
+    .locator("li")
+    .filter({ has: page.getByRole("heading", { name: fileName }) })
+    .locator('input[name="oldPath"]')
+    .first()
+    .inputValue();
   expect(await existsForUser(previousPath)).toBe(false);
   expect(await existsForUser(newPath)).toBe(true);
-  const replaced = await page.context().request.get(resourceUrl!, { maxRedirects: 0 });
+  const replaced = await page
+    .context()
+    .request.get(resourceUrl!, { maxRedirects: 0 });
   expect(replaced.status()).toBe(307);
-  const updatedRow = page.locator("li").filter({ has: page.getByRole("heading", { name: fileName }) });
-  const deletion = updatedRow.locator("details").filter({ has: page.locator("summary", { hasText: "Eliminar archivo privado" }) });
+  const updatedRow = page
+    .locator("li")
+    .filter({ has: page.getByRole("heading", { name: fileName }) });
+  const deletion = updatedRow.locator("details").filter({
+    has: page.locator("summary", { hasText: "Eliminar archivo privado" }),
+  });
   await deletion.locator("summary").click();
   await deletion.locator('input[name="confirm"]').check();
-  await deletion.getByRole("button", { name: "Eliminar archivo privado" }).click();
-  await expect(page.locator("li").filter({ has: page.getByRole("heading", { name: fileName }) })).toHaveCount(0);
+  await deletion
+    .getByRole("button", { name: "Eliminar archivo privado" })
+    .click();
+  await expect(
+    page
+      .locator("li")
+      .filter({ has: page.getByRole("heading", { name: fileName }) }),
+  ).toHaveCount(0);
   await expect(page.getByRole("status")).toContainText("Catálogo actualizado");
-  const removed = await page.context().request.get(resourceUrl!, { maxRedirects: 0 });
+  const removed = await page
+    .context()
+    .request.get(resourceUrl!, { maxRedirects: 0 });
   expect(removed.status()).toBe(404);
   expect(await existsForUser(newPath)).toBe(false);
 });
 
-test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({ page }, info) => {
+test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
+  page,
+}, info) => {
   await login(page);
   const suffix = `${info.project.name}-${Date.now()}`;
   const typeName = `Tipo ${suffix}`;
   const meetingName = `Base ${suffix}`;
   const templateName = `Plantilla ${suffix}`;
   await page.goto("/cronograma/catalogos");
-  const addType = page.locator("details").filter({ has: page.locator("summary", { hasText: "Crear tipo de actividad" }) });
+  const addType = page.locator("details").filter({
+    has: page.locator("summary", { hasText: "Crear tipo de actividad" }),
+  });
   await addType.locator("summary").click();
-  await addType.getByRole("textbox", { name: "Nombre del tipo" }).fill(typeName);
-  await addType.getByRole("textbox", { name: "Identificador del campo" }).fill("referencia_e2e");
-  await addType.getByRole("textbox", { name: "Etiqueta" }).fill("Referencia ficticia");
+  await addType
+    .getByRole("textbox", { name: "Nombre del tipo" })
+    .fill(typeName);
+  await addType
+    .getByRole("textbox", { name: "Identificador del campo" })
+    .fill("referencia_e2e");
+  await addType
+    .getByRole("textbox", { name: "Etiqueta" })
+    .fill("Referencia ficticia");
   await addType.getByRole("button", { name: "Agregar campo al tipo" }).click();
   await addType.getByRole("button", { name: "Crear tipo" }).click();
-  const typeRow = page.locator("li").filter({ has: page.getByRole("heading", { name: new RegExp(typeName) }) });
+  const typeRow = page
+    .locator("li")
+    .filter({ has: page.getByRole("heading", { name: new RegExp(typeName) }) });
   await expect(typeRow).toContainText("v1");
-  const editType = typeRow.locator("details");
+  const editType = typeRow
+    .locator("details")
+    .filter({ hasText: "Editar definición" });
   await editType.locator("summary").click();
-  await editType.getByRole("textbox", { name: "Nombre del tipo" }).fill(typeName);
-  await editType.getByRole("button", { name: "Guardar nueva versión del tipo" }).click();
-  await expect(page.locator("li").filter({ has: page.getByRole("heading", { name: new RegExp(typeName) }) })).toContainText("v2");
+  await editType
+    .getByRole("textbox", { name: "Nombre del tipo" })
+    .fill(typeName);
+  await editType
+    .getByRole("button", { name: "Guardar nueva versión del tipo" })
+    .click();
+  await expect(
+    page.locator("li").filter({
+      has: page.getByRole("heading", { name: new RegExp(typeName) }),
+    }),
+  ).toContainText("v2");
 
   await page.goto("/cronograma/nueva");
   await page.locator('input[name="title"]').fill(meetingName);
@@ -220,36 +432,64 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({ pa
   await finishMobileEdit(page);
   await page.getByRole("button", { name: "Guardar borrador" }).click();
   await page.locator(".editor-secondary > summary").click();
-  await expect(page.getByRole("button", { name: "Guardar como plantilla" })).toBeEnabled();
-  await page.getByRole("textbox", { name: "Nombre de la plantilla" }).fill(templateName);
+  await expect(
+    page.getByRole("button", { name: "Guardar como plantilla" }),
+  ).toBeEnabled();
+  await page
+    .getByRole("textbox", { name: "Nombre de la plantilla" })
+    .fill(templateName);
   await page.getByRole("button", { name: "Guardar como plantilla" }).click();
-  await expect(page.getByRole("heading", { name: new RegExp(templateName) })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: new RegExp(templateName) }),
+  ).toBeVisible();
 
   const selectedName = `Seleccionada ${suffix}`;
   await page.goto("/cronograma/nueva");
   await page.locator('input[name="title"]').fill(selectedName);
   await page.locator('input[name="date"]').fill("2026-11-17");
-  await page.locator('select[name="templateId"]').selectOption({ label: templateName });
+  await page
+    .locator('select[name="templateId"]')
+    .selectOption({ label: templateName });
   await page.getByRole("button", { name: "Crear borrador" }).click();
   await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}$/);
   await page.goto("/cronograma/catalogos");
-  const templateRow = page.locator("li").filter({ has: page.getByRole("heading", { name: new RegExp(templateName) }) });
+  const templateRow = page.locator("li").filter({
+    has: page.getByRole("heading", { name: new RegExp(templateName) }),
+  });
   const actionFits = await templateRow.evaluate((row) => {
-    const button = row.querySelector<HTMLButtonElement>(".catalog-template-action")!;
+    const button = row.querySelector<HTMLButtonElement>(
+      ".catalog-template-action",
+    )!;
     const buttonBox = button.getBoundingClientRect();
     const rowBox = row.getBoundingClientRect();
-    return { left: buttonBox.left, right: buttonBox.right, rowLeft: rowBox.left, rowRight: rowBox.right };
+    return {
+      left: buttonBox.left,
+      right: buttonBox.right,
+      rowLeft: rowBox.left,
+      rowRight: rowBox.right,
+    };
   });
-  expect(actionFits.left >= actionFits.rowLeft && actionFits.right <= actionFits.rowRight - 8).toBe(true);
-  const selective = templateRow.locator("details").filter({ has: page.locator("summary", { hasText: "Aplicar v1 a reuniones existentes" }) });
+  expect(
+    actionFits.left >= actionFits.rowLeft &&
+      actionFits.right <= actionFits.rowRight - 8,
+  ).toBe(true);
+  const selective = templateRow.locator("details").filter({
+    has: page.locator("summary", {
+      hasText: "Aplicar v1 a reuniones existentes",
+    }),
+  });
   await selective.locator("summary").click();
   await selective.getByLabel(new RegExp(selectedName)).check();
   await selective.locator('input[name="confirm"]').check();
-  await selective.getByRole("button", { name: "Crear borradores desde esta plantilla" }).click();
+  await selective
+    .getByRole("button", { name: "Crear borradores desde esta plantilla" })
+    .click();
   await expect(page.getByRole("status")).toContainText("Cambio guardado");
 });
 
-test("reunión: crea borrador y cancela conservando historial", async ({ page }, info) => {
+test("reunión: crea borrador y cancela conservando historial", async ({
+  page,
+}, info) => {
   await login(page);
   await page.goto("/cronograma/nueva");
   const title = `Reunión ${info.project.name}-${Date.now()}`;
@@ -258,8 +498,11 @@ test("reunión: crea borrador y cancela conservando historial", async ({ page },
   await page.getByRole("button", { name: "Crear borrador" }).click();
   await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}$/);
   await page.goto("/cronograma");
-  const row = page.locator("li").filter({ has: page.getByRole("heading", { name: title }) });
+  const row = page
+    .locator("li")
+    .filter({ has: page.getByRole("heading", { name: title }) });
   await expect(row).toContainText("Borrador");
+  await row.locator("summary[aria-label^='Más opciones']").click();
   await row.getByRole("button", { name: "Cancelar reunión" }).click();
   await page
     .getByRole("alertdialog", { name: "¿Cancelar esta reunión?" })
@@ -271,31 +514,55 @@ test("reunión: crea borrador y cancela conservando historial", async ({ page },
   await expect(row).toContainText("Cancelada");
 });
 
-test("edición parcial: notas, campos y enlaces no exponen otros bloques", async ({ page }, info) => {
+test("edición parcial: notas, campos y enlaces no exponen otros bloques", async ({
+  page,
+}, info) => {
   await login(page);
   const suffix = `${info.project.name}-${Date.now()}`;
   const teamName = `Equipo notas ${suffix}`;
   await page.goto("/personas?view=equipos");
-  const addTeam = page.locator("details").filter({ has: page.locator("summary", { hasText: "Agregar equipo" }) });
+  const addTeam = page
+    .locator("details")
+    .filter({ has: page.locator("summary", { hasText: "Agregar equipo" }) });
   await addTeam.locator("summary").click();
   await addTeam.locator('input[name="name"]').fill(teamName);
   await addTeam.getByRole("button", { name: "Agregar" }).click();
   await expect(page.getByRole("heading", { name: teamName })).toBeVisible();
 
-  await page.getByRole("navigation", { name: "Secciones del directorio" }).getByRole("link", { name: "Personas", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Secciones del directorio" })
+    .getByRole("link", { name: "Personas", exact: true })
+    .click();
   const personName = `Responsable ${suffix}`;
-  await page.getByRole("button", { name: "Agregar persona", exact: true }).click();
-  const addPerson = page.getByRole("dialog", { name: "Agregar persona", exact: true });
+  await page
+    .getByRole("button", { name: "Agregar persona", exact: true })
+    .click();
+  const addPerson = page.getByRole("dialog", {
+    name: "Agregar persona",
+    exact: true,
+  });
   await addPerson.locator('input[name="firstName"]').fill(personName);
   await addPerson.locator('input[name="lastName"]').fill("Ficticio");
-  await addPerson.getByRole("button", { name: "Guardar persona", exact: true }).click();
+  await addPerson
+    .getByRole("button", { name: "Guardar persona", exact: true })
+    .click();
   await expect(addPerson.getByRole("status")).toContainText("guardados");
-  await addPerson.getByRole("button", {name:"Cerrar",exact:true}).click();
-  await page.getByRole("navigation", { name: "Secciones del directorio" }).getByRole("link", { name: "Equipos", exact: true }).click();
-  await page.getByRole("link", { name: `Ver equipo ${teamName}`, exact: true }).click();
-  const team = page.getByRole("region", { name: `Equipo ${teamName}`, exact: true });
-  await addMember(page,team,`${personName} Ficticio`);
-  await expect(page.getByRole("status")).toContainText("Directorio actualizado");
+  await addPerson.getByRole("button", { name: "Cerrar", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Secciones del directorio" })
+    .getByRole("link", { name: "Equipos", exact: true })
+    .click();
+  await page
+    .getByRole("link", { name: `Ver equipo ${teamName}`, exact: true })
+    .click();
+  const team = page.getByRole("region", {
+    name: `Equipo ${teamName}`,
+    exact: true,
+  });
+  await addMember(page, team, `${personName} Ficticio`);
+  await expect(page.getByRole("status")).toContainText(
+    "Directorio actualizado",
+  );
 
   await page.goto("/cronograma/nueva");
   await page.locator('input[name="title"]').fill(`Reunión notas ${suffix}`);
@@ -304,130 +571,343 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
   await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}$/);
   const meetingId = page.url().split("/").pop();
   await addActivity(page);
-  await page.getByRole("combobox", { name: "Equipo principal" }).selectOption({ label: teamName });
-  const teamId = await page.getByRole("combobox", { name: "Equipo principal" }).inputValue();
-  await page.getByRole("textbox", { name: "Notas privadas" }).fill("Nota de mi equipo");
+  await page
+    .getByRole("combobox", { name: "Equipo principal" })
+    .selectOption({ label: teamName });
+  const teamId = await page
+    .getByRole("combobox", { name: "Equipo principal" })
+    .inputValue();
+  await page
+    .getByRole("textbox", { name: "Notas privadas" })
+    .fill("Nota de mi equipo");
+  // Advanced fields live in the activity's «Más» tab.
+  await page
+    .getByRole("navigation", { name: "Secciones de la actividad" })
+    .getByRole("button", { name: "Más", exact: true })
+    .click();
   await page.locator(".advanced-fields > summary").click();
   await page.getByText("Agregar campo personalizado").click();
   await page.getByRole("textbox", { name: "Identificador" }).fill("guion_url");
-  await page.getByRole("textbox", { name: "Etiqueta" }).fill("Guion del equipo");
-  await page.getByRole("combobox", { name: "Tipo", exact: true }).selectOption("url");
+  await page
+    .getByRole("textbox", { name: "Etiqueta" })
+    .fill("Guion del equipo");
+  await page
+    .getByRole("combobox", { name: "Tipo", exact: true })
+    .selectOption("url");
   await page.getByRole("button", { name: "Agregar campo" }).click();
-  await page.getByRole("textbox", { name: "Guion del equipo" }).fill("https://example.invalid/guion");
+  await page
+    .getByRole("textbox", { name: "Guion del equipo" })
+    .fill("https://example.invalid/guion");
   await addActivity(page);
-  await page.getByRole("textbox", { name: "Notas privadas" }).fill("Nota oculta de otro bloque");
+  await page
+    .getByRole("textbox", { name: "Notas privadas" })
+    .fill("Nota oculta de otro bloque");
   await finishMobileEdit(page);
   // A previous save toast can still be on screen: wait for this save's server action.
-  const saved = page.waitForResponse((response) => response.request().method() === "POST" && response.url().endsWith(`/cronograma/${meetingId}`));
+  const saved = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      response.url().endsWith(`/cronograma/${meetingId}`),
+  );
   await page.getByRole("button", { name: "Guardar borrador" }).click();
   expect((await saved).ok()).toBe(true);
-  await expect(page.locator("[data-sonner-toast]").filter({ hasText: "Borrador guardado" })).toBeVisible();
+  await expect(
+    page
+      .locator("[data-sonner-toast]")
+      .filter({ hasText: "Borrador guardado" }),
+  ).toBeVisible();
 
   await page.goto(`/cronograma/${meetingId}/equipos/${teamId}`);
-  await expect(page.getByRole("heading", { name: "Contenido de tu equipo" })).toBeVisible();
-  await expect(page.getByRole("textbox", { name: "Nota interna" })).toHaveValue("Nota de mi equipo");
-  await expect(page.getByRole("textbox", { name: "Guion del equipo" })).toHaveValue("https://example.invalid/guion");
+  await expect(
+    page.getByRole("heading", { name: "Contenido de tu equipo" }),
+  ).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Nota interna" })).toHaveValue(
+    "Nota de mi equipo",
+  );
+  await expect(
+    page.getByRole("textbox", { name: "Guion del equipo" }),
+  ).toHaveValue("https://example.invalid/guion");
   await expect(page.getByText("Nota oculta de otro bloque")).toHaveCount(0);
-  await page.getByRole("textbox", { name: "Nota interna" }).fill("Nota editada de mi equipo");
+  await page
+    .getByRole("textbox", { name: "Nota interna" })
+    .fill("Nota editada de mi equipo");
   await page.getByRole("button", { name: "Guardar nota" }).click();
-  await expect(page.getByRole("status")).toContainText("Nota guardada en borrador");
-  await expect(page.getByRole("textbox", { name: "Nota interna" })).toHaveValue("Nota editada de mi equipo");
-  await page.getByRole("textbox", { name: "Guion del equipo" }).fill("https://example.invalid/nuevo");
+  await expect(page.getByRole("status")).toContainText(
+    "Nota guardada en borrador",
+  );
+  await expect(page.getByRole("textbox", { name: "Nota interna" })).toHaveValue(
+    "Nota editada de mi equipo",
+  );
+  await page
+    .getByRole("textbox", { name: "Guion del equipo" })
+    .fill("https://example.invalid/nuevo");
   await page.getByRole("button", { name: "Guardar campos" }).click();
-  await expect(page.getByRole("status")).toContainText("Campos guardados en borrador");
-  await expect(page.getByRole("textbox", { name: "Guion del equipo" })).toHaveValue("https://example.invalid/nuevo");
-  await page.getByRole("textbox", { name: "Nombre del enlace" }).fill("Plan del equipo");
-  await page.getByRole("textbox", { name: "URL HTTPS" }).fill("https://example.invalid/plan");
+  await expect(page.getByRole("status")).toContainText(
+    "Campos guardados en borrador",
+  );
+  await expect(
+    page.getByRole("textbox", { name: "Guion del equipo" }),
+  ).toHaveValue("https://example.invalid/nuevo");
+  await page
+    .getByRole("textbox", { name: "Nombre del enlace" })
+    .fill("Plan del equipo");
+  await page
+    .getByRole("textbox", { name: "URL HTTPS" })
+    .fill("https://example.invalid/plan");
   await page.getByRole("button", { name: "Agregar enlace" }).click();
-  await expect(page.getByRole("status")).toContainText("Enlace agregado al borrador");
-  await expect(page.getByRole("link", { name: "Plan del equipo" })).toHaveAttribute("href", "https://example.invalid/plan");
+  await expect(page.getByRole("status")).toContainText(
+    "Enlace agregado al borrador",
+  );
+  await expect(
+    page.getByRole("link", { name: "Plan del equipo" }),
+  ).toHaveAttribute("href", "https://example.invalid/plan");
   await page.getByText("Desvincular Plan del equipo").click();
   await page.getByRole("button", { name: "Confirmar desvinculación" }).click();
-  await expect(page.getByRole("status")).toContainText("Recurso desvinculado del borrador");
-  await expect(page.getByRole("link", { name: "Plan del equipo" })).toHaveCount(0);
-  await page.getByRole("combobox", { name: "Persona del equipo" }).selectOption({ label: `${personName} Ficticio` });
-  await page.getByRole("button", { name: "Agregar responsable del equipo" }).click();
-  await expect(page.getByRole("status")).toContainText("Responsables actualizados en borrador");
-  const assignments = page.getByRole("region", { name: "Responsables del equipo" });
+  await expect(page.getByRole("status")).toContainText(
+    "Recurso desvinculado del borrador",
+  );
+  await expect(page.getByRole("link", { name: "Plan del equipo" })).toHaveCount(
+    0,
+  );
+  await page
+    .getByRole("combobox", { name: "Persona del equipo" })
+    .selectOption({ label: `${personName} Ficticio` });
+  await page
+    .getByRole("button", { name: "Agregar responsable del equipo" })
+    .click();
+  await expect(page.getByRole("status")).toContainText(
+    "Responsables actualizados en borrador",
+  );
+  const assignments = page.getByRole("region", {
+    name: "Responsables del equipo",
+  });
   await expect(assignments).toContainText(`${personName} Ficticio`);
   await expect(assignments).toContainText("Pendiente");
-  await assignments.getByText(`Quitar ${personName} Ficticio del borrador`).click();
-  await assignments.getByRole("button", { name: "Confirmar quitar responsable" }).click();
-  await expect(page.getByRole("status")).toContainText("Responsables actualizados en borrador");
+  await assignments
+    .getByText(`Quitar ${personName} Ficticio del borrador`)
+    .click();
+  await assignments
+    .getByRole("button", { name: "Confirmar quitar responsable" })
+    .click();
+  await expect(page.getByRole("status")).toContainText(
+    "Responsables actualizados en borrador",
+  );
   await expect(assignments).toContainText("No hay responsables de este equipo");
 });
 
-
-test("confirmaciones: lote por persona, rechazo individual e historial sin sobrescribir respuesta obsoleta", async ({ page }, info) => {
-  const client = createClient(process.env.E2E_SUPABASE_URL!, process.env.E2E_PUBLISHABLE_KEY!, { auth: { autoRefreshToken: false, persistSession: false } });
-  const auth = await client.auth.signInWithPassword({ email, password: process.env.E2E_TEST_PASSWORD! });
+test("confirmaciones: lote por persona, rechazo individual e historial sin sobrescribir respuesta obsoleta", async ({
+  page,
+}, info) => {
+  const client = createClient(
+    process.env.E2E_SUPABASE_URL!,
+    process.env.E2E_PUBLISHABLE_KEY!,
+    { auth: { autoRefreshToken: false, persistSession: false } },
+  );
+  const auth = await client.auth.signInWithPassword({
+    email,
+    password: process.env.E2E_TEST_PASSWORD!,
+  });
   expect(auth.error).toBeNull();
-  const membership = await client.from("memberships").select("org_id").eq("user_id", auth.data.user!.id).eq("status", "approved").single();
+  const membership = await client
+    .from("memberships")
+    .select("org_id")
+    .eq("user_id", auth.data.user!.id)
+    .eq("status", "approved")
+    .single();
   expect(membership.error).toBeNull();
   const orgId = membership.data!.org_id;
   const name = `Persona confirmación ${info.project.name}-${Date.now()}`;
-  const person = await client.from("people").insert({ org_id: orgId, first_name: name, last_name: "Ficticia" }).select("id").single();
+  const person = await client
+    .from("people")
+    .insert({ org_id: orgId, first_name: name, last_name: "Ficticia" })
+    .select("id")
+    .single();
   expect(person.error).toBeNull();
-  const blocks = ["Primer rol ficticio", "Segundo rol ficticio"].map(title => ({
-    ...emptyBlock(title), responsibles: [{ assignmentId: null, personId: person.data!.id, teamId: null, roleId: null }],
-  }));
-  const metadata = { title: `Confirmaciones ${info.project.name}-${person.data!.id}`, date: "2026-11-20", startLocalTime: "10:00", timezone: "America/Argentina/Buenos_Aires", meetingTypeId: null, seriesId: null };
-  const created = await client.rpc("create_editor_meeting", { p_org: orgId, p_metadata: metadata, p_template: null });
+  const blocks = ["Primer rol ficticio", "Segundo rol ficticio"].map(
+    (title) => ({
+      ...emptyBlock(title),
+      responsibles: [
+        {
+          assignmentId: null,
+          personId: person.data!.id,
+          teamId: null,
+          roleId: null,
+        },
+      ],
+    }),
+  );
+  const metadata = {
+    title: `Confirmaciones ${info.project.name}-${person.data!.id}`,
+    date: "2026-11-20",
+    startLocalTime: "10:00",
+    timezone: "America/Argentina/Buenos_Aires",
+    meetingTypeId: null,
+    seriesId: null,
+  };
+  const created = await client.rpc("create_editor_meeting", {
+    p_org: orgId,
+    p_metadata: metadata,
+    p_template: null,
+  });
   expect(created.error).toBeNull();
   const meeting = snapshotSchema.parse(created.data);
-  const published = await client.rpc("publish_editor_snapshot", { p_meeting: meeting.meetingId, p_expected_version: meeting.version, p_metadata: metadata, p_blocks: blocks });
+  const published = await client.rpc("publish_editor_snapshot", {
+    p_meeting: meeting.meetingId,
+    p_expected_version: meeting.version,
+    p_metadata: metadata,
+    p_blocks: blocks,
+  });
   expect(published.error).toBeNull();
   await login(page);
-  const url = `/confirmaciones?meeting=${meeting.meetingId}`;
+  const url = `/confirmaciones?meeting=${meeting.meetingId}&ver=todos`;
   await page.goto(url);
-  const group = page.getByRole("region", { name: `Asignaciones de ${name} Ficticia` });
+  const group = page.getByRole("region", {
+    name: `Asignaciones de ${name} Ficticia`,
+  });
   await expect(group).toBeVisible();
-  await group.getByRole("button", { name: "Confirmar todos", exact: true }).click();
+  await group
+    .locator(".person-actions")
+    .getByRole("button", { name: "Confirmar", exact: true })
+    .click();
   await expect(page.getByRole("status")).toContainText("Respuestas guardadas");
-  await expect(group.locator("li > p > strong")).toHaveText(["Confirmado", "Confirmado"]);
+  await expect(group.locator("li > p > strong")).toHaveText([
+    "Confirmado",
+    "Confirmado",
+  ]);
   const stale = await page.context().newPage();
   await stale.goto(url);
-  const first = group.locator("li").filter({ has: page.getByRole("heading", { name: "Primer rol ficticio" }) });
+  const first = group.locator("li").filter({
+    has: page.getByRole("heading", { name: "Primer rol ficticio" }),
+  });
   // Declining needs a reason: an empty form is rejected by the browser, so the response is never sent without one.
   await first.locator("summary", { hasText: /^No puedo$/ }).click();
   await first.getByLabel(/^¿Por qué no podés/).fill("Viaje por trabajo");
   await first.getByRole("button", { name: "Enviar", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Respuestas guardadas");
-  await expect(first.locator(":scope > p > strong")).toHaveText("No disponible");
-  await expect(group.locator("li").filter({ has: page.getByRole("heading", { name: "Segundo rol ficticio" }) }).locator(":scope > p > strong")).toHaveText("Confirmado");
-  await stale.getByRole("button", { name: "Volver todo a pendiente", exact: true }).click();
-  await expect(stale.locator("p.notice.error[role=alert]")).toContainText("Alguien cambió esta respuesta");
+  await expect(first.locator(":scope > p > strong")).toHaveText(
+    "No disponible",
+  );
+  await expect(
+    group
+      .locator("li")
+      .filter({
+        has: page.getByRole("heading", { name: "Segundo rol ficticio" }),
+      })
+      .locator(":scope > p > strong"),
+  ).toHaveText("Confirmado");
+  await stale.locator("summary[aria-label^='Más opciones de']").click();
+  await stale
+    .getByRole("button", { name: "Volver a pendiente", exact: true })
+    .first()
+    .click();
+  await expect(stale.locator("p.notice.error[role=alert]")).toContainText(
+    "Alguien cambió esta respuesta",
+  );
   await page.reload();
-  await expect(first.locator(":scope > p > strong")).toHaveText("No disponible");
-  await expect(group.locator("li").filter({ has: page.getByRole("heading", { name: "Segundo rol ficticio" }) }).locator(":scope > p > strong")).toHaveText("Confirmado");
+  await expect(first.locator(":scope > p > strong")).toHaveText(
+    "No disponible",
+  );
+  await expect(
+    group
+      .locator("li")
+      .filter({
+        has: page.getByRole("heading", { name: "Segundo rol ficticio" }),
+      })
+      .locator(":scope > p > strong"),
+  ).toHaveText("Confirmado");
   await expect(first).toContainText("Motivo: Viaje por trabajo");
-  const history = first.locator("details", { hasText: "Historial de respuestas" });
+  const history = first.locator("details", {
+    hasText: "Historial de respuestas",
+  });
   await history.locator("summary").click();
   await expect(history).toContainText("antes: Confirmado");
-  expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+        .analyze()
+    ).violations,
+  ).toEqual([]);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
   await stale.close();
   await page.goto("/calendario?month=2026-11");
-  await expect(page.getByRole("heading", { name: "noviembre de 2026" })).toBeVisible();
-  const daySelector=page.locator('section.calendar-day[aria-label="2026-11-20"] > details > summary');
-  if(info.project.name === "desktop-auth" && await daySelector.count()) await daySelector.click();
+  await expect(
+    page.getByRole("heading", { name: "noviembre de 2026" }),
+  ).toBeVisible();
+  const daySelector = page.locator(
+    'section.calendar-day[aria-label="2026-11-20"] > details > summary',
+  );
+  if (info.project.name === "desktop-auth" && (await daySelector.count()))
+    await daySelector.click();
   if (info.project.name === "desktop-auth") {
-    await expect(page.locator(".calendar-grid").getByRole("link", { name: new RegExp(`${metadata.title}.*Sin puestos requeridos`) })).toBeVisible();
+    await expect(
+      page.locator(".calendar-grid").getByRole("link", {
+        name: new RegExp(`${metadata.title}.*Sin puestos requeridos`),
+      }),
+    ).toBeVisible();
   } else {
-    await expect(page.locator('section.calendar-day[aria-label="2026-11-20"] .calendar-day-count')).toBeVisible();
-    expect(await page.locator(".calendar-grid").evaluate(el => el.getBoundingClientRect().height)).toBeLessThan(700);
+    await expect(
+      page.locator(
+        'section.calendar-day[aria-label="2026-11-20"] .calendar-day-dots',
+      ),
+    ).toBeVisible();
+    expect(
+      await page
+        .locator(".calendar-grid")
+        .evaluate((el) => el.getBoundingClientRect().height),
+    ).toBeLessThan(700);
   }
-  await page.getByLabel("Día seleccionado", {exact:true}).selectOption("2026-11-20");
-  await expect(page.getByRole("region", {name:"Agenda del día seleccionado"})).toContainText(metadata.title);
-  await expect(page.getByRole("region", {name:"Agenda del día seleccionado"})).toContainText("10:00");
-  await expect(page.getByRole("region", {name:"Agenda del día seleccionado"}).getByRole("link", {name:new RegExp(metadata.title)})).toHaveAttribute("href", `/cronograma/${meeting.meetingId}/ver`);
-  await page.screenshot({ path: `/tmp/crono-calendar-${info.project.name}.png`, fullPage: true });
-  await page.getByRole("button", {name:"Ver reuniones del 2026-11-01",exact:true}).click();
-  await expect(page.getByLabel("Día seleccionado", {exact:true})).toHaveValue("2026-11-01");
-  await expect(page.getByRole("link", { name: "Mes siguiente" })).toHaveAttribute("href", "/calendario?month=2026-12");
-  await expect(page.getByRole("region", { name: "Próximas tres reuniones" }).locator(".member-list > li")).toHaveCount(3);
-  expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page
+    .getByLabel("Día seleccionado", { exact: true })
+    .selectOption("2026-11-20");
+  await expect(
+    page.getByRole("region", { name: "Agenda del día seleccionado" }),
+  ).toContainText(metadata.title);
+  await expect(
+    page.getByRole("region", { name: "Agenda del día seleccionado" }),
+  ).toContainText("10:00");
+  await expect(
+    page
+      .getByRole("region", { name: "Agenda del día seleccionado" })
+      .getByRole("link", { name: new RegExp(metadata.title) }),
+  ).toHaveAttribute("href", `/cronograma/${meeting.meetingId}/ver`);
+  await page.screenshot({
+    path: `/tmp/crono-calendar-${info.project.name}.png`,
+    fullPage: true,
+  });
+  await page
+    .getByRole("button", {
+      name: "Ver reuniones del 1 de noviembre",
+      exact: true,
+    })
+    .click();
+  await expect(
+    page.getByLabel("Día seleccionado", { exact: true }),
+  ).toHaveValue("2026-11-01");
+  await expect(
+    page.getByRole("link", { name: "Mes siguiente" }),
+  ).toHaveAttribute("href", "/calendario?month=2026-12");
+  await expect(
+    page
+      .getByRole("region", { name: "Próximas tres reuniones" })
+      .locator(".member-list > li"),
+  ).toHaveCount(3);
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+        .analyze()
+    ).violations,
+  ).toEqual([]);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
 });
 
 test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante/responsable", async ({
@@ -480,15 +960,13 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
   const [person, replacement] = people.data!;
   expect(
     (
-      await client
-        .from("team_memberships")
-        .insert(
-          people.data!.map((p) => ({
-            org_id: org,
-            team_id: team.data!.id,
-            person_id: p.id,
-          })),
-        )
+      await client.from("team_memberships").insert(
+        people.data!.map((p) => ({
+          org_id: org,
+          team_id: team.data!.id,
+          person_id: p.id,
+        })),
+      )
     ).error,
   ).toBeNull();
   const metadata = {
@@ -573,16 +1051,15 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
   await add
     .getByRole("button", { name: "Agregar puestos", exact: true })
     .click();
-  const position = page
-    .locator(".member-list > li")
-    .filter({
-      has: page.getByRole("heading", {
-        name: `Operador ${suffix} #1 · Crítico`,
-        exact: true,
-      }),
-    });
+  const position = page.locator(".position-list > li").filter({
+    has: page.getByRole("heading", {
+      name: `Operador ${suffix} #1`,
+      exact: true,
+    }),
+  });
+  await expect(position).toContainText("Crítico");
   await expect(position).toContainText("Vacante");
-  await position.locator("summary", { hasText: "Asignar persona" }).click();
+  await position.locator("summary", { hasText: /^Asignar$/ }).click();
   await position.locator('select[name="personId"]').selectOption(person.id);
   await position.locator('input[name="ack"]').last().check();
   await position.getByRole("button", { name: "Guardar asignación" }).click();
@@ -650,17 +1127,23 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
       await tab.getByRole("button", { name: "Ingresar", exact: true }).click();
       await expect(tab).toHaveURL(/\/inicio$/);
       await tab.goto(`/confirmaciones?meeting=${meeting.meetingId}`);
-      await tab
-        .getByRole("button", { name: "Confirmar todos", exact: true })
-        .click();
-      await expect(tab.getByRole("status")).toContainText(
-        "Respuestas guardadas",
-      );
+      // The member answers; the leader then finds nobody left to respond.
+      if (identity.kind === "member") {
+        await tab
+          .locator(".person-actions")
+          .getByRole("button", { name: "Confirmar", exact: true })
+          .click();
+        await expect(tab.getByRole("status")).toContainText(
+          "Respuestas guardadas",
+        );
+      } else {
+        await expect(tab.getByText("Todo confirmado.")).toBeVisible();
+      }
       await tab.goto(`/cronograma/${meeting.meetingId}/puestos`);
       if (identity.kind === "member")
         await expect(
           tab.getByText(
-            "Necesitás asignación y lectura de personas para gestionar puestos.",
+            "Gestionar puestos es para Admin, el Responsable de Programa y los Responsables de área.",
           ),
         ).toBeVisible();
       else {
@@ -672,16 +1155,31 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
         ).toHaveCount(0);
       }
       await tab.goto("/personas?view=invitaciones");
-      await expect(tab.getByRole("heading", { name: "Personas y equipos", exact: true })).toBeVisible();
-      await expect(tab.getByRole("navigation", { name: "Secciones del directorio" }).getByRole("link", { name: "Invitaciones y accesos", exact: true })).toHaveCount(0);
-      await expect(tab.locator(".directory").getByText(/Cuenta aprobada|Cuenta pendiente|Sin cuenta vinculada/)).toHaveCount(0);
-      await expect(tab.getByRole("link", { name: "Gestionar invitaciones y accesos", exact: true })).toHaveCount(0);
+      await expect(
+        tab.getByRole("heading", { name: "Personas y equipos", exact: true }),
+      ).toBeVisible();
+      await expect(
+        tab
+          .getByRole("navigation", { name: "Secciones del directorio" })
+          .getByRole("link", { name: "Invitaciones y accesos", exact: true }),
+      ).toHaveCount(0);
+      await expect(
+        tab
+          .locator(".directory")
+          .getByText(/Cuenta aprobada|Cuenta pendiente|Sin cuenta vinculada/),
+      ).toHaveCount(0);
+      await expect(
+        tab.getByRole("link", {
+          name: "Gestionar invitaciones y accesos",
+          exact: true,
+        }),
+      ).toHaveCount(0);
     } finally {
       await context.close();
     }
   }
   await page.reload();
-  await position.locator("summary", { hasText: "Reemplazar persona" }).click();
+  await position.locator("summary", { hasText: /^Reemplazar$/ }).click();
   await position
     .locator('select[name="personId"]')
     .selectOption(replacement.id);
@@ -696,23 +1194,43 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
   await expect(position).toContainText("Confirmado · Reemplazado");
   const emptyMeeting = await client.rpc("create_editor_meeting", {
     p_org: org,
-    p_metadata: { ...metadata, title: `Sin puestos ${suffix}`, date: "2029-03-19" },
+    p_metadata: {
+      ...metadata,
+      title: `Sin puestos ${suffix}`,
+      date: "2029-03-19",
+    },
     p_template: null,
   });
   expect(emptyMeeting.error).toBeNull();
   await page.goto("/cobertura?month=2029-03");
   if (info.project.name.startsWith("mobile")) {
-    const chooser = page.getByLabel("Reunión", {exact:true});
+    const chooser = page.getByLabel("Reunión", { exact: true });
     await chooser.selectOption(meeting.meetingId);
-    await expect(page.getByRole("region", {name:"Cobertura de la reunión seleccionada"})).toContainText(`Operador ${suffix}`);
-    await chooser.selectOption(snapshotSchema.parse(emptyMeeting.data).meetingId);
-    await expect(page.getByRole("region", {name:"Cobertura de la reunión seleccionada"})).toContainText("Sin puestos requeridos.");
+    await expect(
+      page.getByRole("region", {
+        name: "Cobertura de la reunión seleccionada",
+      }),
+    ).toContainText(`Operador ${suffix}`);
+    await chooser.selectOption(
+      snapshotSchema.parse(emptyMeeting.data).meetingId,
+    );
+    await expect(
+      page.getByRole("region", {
+        name: "Cobertura de la reunión seleccionada",
+      }),
+    ).toContainText("Sin puestos requeridos.");
     await chooser.selectOption(meeting.meetingId);
   } else {
-    await expect(page.getByRole("region", {name:"Cobertura por equipo, rol y reunión"})).toBeVisible();
-    await expect(page.locator(".coverage-desktop")).toContainText(`Operador ${suffix}`);
+    await expect(
+      page.getByRole("region", { name: "Cobertura por equipo, rol y reunión" }),
+    ).toBeVisible();
+    await expect(page.locator(".coverage-desktop")).toContainText(
+      `Operador ${suffix}`,
+    );
   }
-  await expect(page.getByLabel("Referencias de cobertura")).toContainText("≥90% y críticos confirmados");
+  await expect(page.getByLabel("Referencias de cobertura")).toContainText(
+    "≥90% y críticos confirmados",
+  );
   await expect(
     page.getByRole("heading", { name: "Matriz de cobertura", exact: true }),
   ).toBeVisible();
@@ -732,132 +1250,369 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
     path: `/tmp/crono-matrix-${info.project.name}.png`,
     fullPage: true,
   });
-  await page.emulateMedia({ colorScheme:"dark", reducedMotion:"reduce" });
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await expect(page.locator("html")).toHaveClass(/dark/);
-  expect((await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze()).violations).toEqual([]);
-  await page.screenshot({path:`/tmp/crono-matrix-${info.project.name}-dark.png`,fullPage:true});
-  await page.emulateMedia({ colorScheme:"light" });
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+        .analyze()
+    ).violations,
+  ).toEqual([]);
+  await page.screenshot({
+    path: `/tmp/crono-matrix-${info.project.name}-dark.png`,
+    fullPage: true,
+  });
+  await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/calendario?month=2029-03");
-  await page
-    .getByRole("link", { name: "Crear reunión el 2029-03-01", exact: true })
-    .click();
+  // The day's «+» is revealed by keyboard focus on phones.
+  const addDay = page.getByRole("link", {
+    name: "Crear reunión el 2029-03-01",
+    exact: true,
+  });
+  await addDay.focus();
+  await page.keyboard.press("Enter");
   await expect(page.locator('input[name="date"]')).toHaveValue("2029-03-01");
 });
 
-test('en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran explícitamente',async({page,browser},info)=>{
- test.setTimeout(60000);
- const client=createClient(process.env.E2E_SUPABASE_URL!,process.env.E2E_PUBLISHABLE_KEY!,{auth:{persistSession:false,autoRefreshToken:false}});
- const auth=await client.auth.signInWithPassword({email,password:process.env.E2E_TEST_PASSWORD!});expect(auth.error).toBeNull();
- const membership=await client.from('memberships').select('org_id').eq('user_id',auth.data.user!.id).single();expect(membership.error).toBeNull();
- const metadata={title:`En vivo ${info.project.name}`,date:'2029-10-20',startLocalTime:'10:00',timezone:'America/Argentina/Buenos_Aires',meetingTypeId:null,seriesId:null};
- const created=await client.rpc('create_editor_meeting',{p_org:membership.data!.org_id,p_metadata:metadata,p_template:null});expect(created.error).toBeNull();const meeting=snapshotSchema.parse(created.data);
- const published=await client.rpc('publish_editor_snapshot',{p_meeting:meeting.meetingId,p_expected_version:meeting.version,p_metadata:metadata,p_blocks:['Primera en vivo','Segunda en vivo','Tercera en vivo'].map(name=>({...emptyBlock(name),durationSeconds:600,notes:'Texto privado fuera de la consola'}))});expect(published.error).toBeNull();
- await login(page);await page.goto(`/en-vivo/${meeting.meetingId}`);
- await expect(page.getByRole('status')).toContainText('En línea');
- const other=await browser.newContext({baseURL:new URL(page.url()).origin,storageState:await page.context().storageState(),viewport:page.viewportSize()!});
- const realtimePackets:unknown[]=[];
- try {
-  const second=await other.newPage();let realtimeChanges=0;
-  second.on('websocket',socket=>socket.on('framereceived',frame=>{
-   try {
-    const packet=JSON.parse(String(frame.payload));
-    const event=Array.isArray(packet)?packet[3]:packet.event;
-    const payload=Array.isArray(packet)?packet[4]:packet.payload;
-    if(realtimePackets.length<50)realtimePackets.push({event,payloadKeys:Object.keys(payload??{}),dataKeys:Object.keys(payload?.data??{}),recordKeys:Object.keys(payload?.data?.record??{}),recordMeeting:payload?.data?.record?.meeting_id,system:event==='system'?{status:payload.status,message:payload.message,extension:payload.extension}:undefined});
-    if(event==='postgres_changes'&&payload?.data?.record?.meeting_id===meeting.meetingId)realtimeChanges++;
-   }catch{/* Heartbeats and non-JSON frames are not business changes. */}
-  }));
-  await second.goto(`/en-vivo/${meeting.meetingId}`);await expect(second.getByRole('status')).toContainText('En línea');
-  await page.getByRole('button',{name:'Iniciar reunión y primera actividad',exact:true}).click();await page.getByRole('button',{name:'Confirmar inicio',exact:true}).click();
-  await expect(page.getByRole('region',{name:'Actividad en curso'}).getByRole('heading',{name:'Primera en vivo',exact:true})).toBeVisible();
-  // Prove an actual business WebSocket frame, not a polling-speed proxy.
-  await expect.poll(()=>realtimeChanges,{timeout:20000}).toBeGreaterThan(0);
-  await expect(second.getByRole('region',{name:'Actividad en curso'}).getByRole('heading',{name:'Primera en vivo',exact:true})).toBeVisible({timeout:10000});
-  const stale=await client.rpc('transition_live',{p_meeting:meeting.meetingId,p_version:0,p_request:crypto.randomUUID(),p_command:'next'});expect(stale.error?.message).toContain('version conflict');
-  // Live reads go browser→Supabase RPC (not a Vercel server action).
-  // Hold a successful read until AFTER the offline event. A late response must
-  // not re-enable operation controls on a disconnected device.
-  let releaseRead!: () => void;
-  const heldRead = new Promise<void>(resolve => { releaseRead = resolve; });
-  let readReady!: () => void;
-  const ready = new Promise<void>(resolve => { readReady = resolve; });
-  let intercepted = false;
-  await page.route(`**/rest/v1/rpc/get_live_snapshot`, async route => {
-   if (route.request().method() !== 'POST' || intercepted) return route.continue();
-   intercepted = true;
-   const response = await route.fetch();
-   // Materialize Flight bytes before releasing: the APIResponse stream/encoding
-   // must not keep the browser response unfinished on Linux Chromium.
-   const body = await response.body();
-   const headers = Object.fromEntries(Object.entries(response.headers()).filter(([key]) =>
-    !['content-encoding', 'content-length', 'transfer-encoding'].includes(key.toLowerCase())));
-   readReady();
-   await heldRead;
-   await route.fulfill({ status: response.status(), headers, body });
+test("en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran explícitamente", async ({
+  page,
+  browser,
+}, info) => {
+  test.setTimeout(60000);
+  const client = createClient(
+    process.env.E2E_SUPABASE_URL!,
+    process.env.E2E_PUBLISHABLE_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  );
+  const auth = await client.auth.signInWithPassword({
+    email,
+    password: process.env.E2E_TEST_PASSWORD!,
   });
-  await openMore(page);
-  await page.getByRole('button',{name:'Sincronizar ahora',exact:true}).click();
-  await ready;
-  // Deliver the late action over a healthy transport while reproducing the
-  // browser's offline state/event. Chromium may cancel a paused network request
-  // on setOffline(), making a transport-held response nondeterministic in CI.
-  // The genuine network disconnect is exercised separately immediately below.
-  await page.evaluate(() => {
-   Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
-   window.dispatchEvent(new Event('offline'));
+  expect(auth.error).toBeNull();
+  const membership = await client
+    .from("memberships")
+    .select("org_id")
+    .eq("user_id", auth.data.user!.id)
+    .single();
+  expect(membership.error).toBeNull();
+  const metadata = {
+    title: `En vivo ${info.project.name}`,
+    date: "2029-10-20",
+    startLocalTime: "10:00",
+    timezone: "America/Argentina/Buenos_Aires",
+    meetingTypeId: null,
+    seriesId: null,
+  };
+  const created = await client.rpc("create_editor_meeting", {
+    p_org: membership.data!.org_id,
+    p_metadata: metadata,
+    p_template: null,
   });
-  await expect(page.getByRole('status')).toContainText('Sin conexión');
-  const delayedRead = page.waitForResponse(response => response.url().endsWith('/rest/v1/rpc/get_live_snapshot') && response.request().method() === 'POST');
-  releaseRead();
-  await (await delayedRead).finished();
-  // Let React consume the action response, rather than assert the pre-response state.
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  await expect(page.getByRole('button',{name:'Finalizar y avanzar',exact:true})).toBeDisabled();
-  await expect(page.getByRole('status')).toContainText('Sin conexión');
-  await page.unroute(`**/rest/v1/rpc/get_live_snapshot`);
-  await page.context().setOffline(true);
-  await page.evaluate(() => Reflect.deleteProperty(navigator, 'onLine'));
-  await expect(page.getByRole('status')).toContainText('Sin conexión');
-  await expect(page.getByRole('button',{name:'Finalizar y avanzar',exact:true})).toBeDisabled();
-  await second.getByRole('button',{name:'Finalizar y avanzar',exact:true}).click();await expect(second.getByRole('region',{name:'Actividad en curso'}).getByRole('heading',{name:'Segunda en vivo',exact:true})).toBeVisible();
-  await page.context().setOffline(false);await expect(page.getByRole('region',{name:'Actividad en curso'}).getByRole('heading',{name:'Segunda en vivo',exact:true})).toBeVisible();
-  expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(await page.locator('body').innerText()).not.toContain('Texto privado');
-  await openMore(page);
-  await page.locator('summary',{hasText:'Cerrar reunión'}).click();await page.getByRole('checkbox',{name:'Confirmo el cierre definitivo de la reunión.'}).check();await page.getByRole('button',{name:'Cerrar reunión definitivamente',exact:true}).click();await expect(page.getByRole('heading',{name:'Reunión cerrada',exact:true})).toBeVisible();await expect(second.getByRole('heading',{name:'Reunión cerrada',exact:true})).toBeVisible();await expect(page.getByText('No ejecutada',{exact:true})).toHaveCount(1);
-  await page.reload();await expect(page.getByRole('heading',{name:'Reunión cerrada',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Iniciar reunión y primera actividad',exact:true})).toHaveCount(0);
-  await page.screenshot({path:`/tmp/crono-live-${info.project.name}.png`,fullPage:true});
- }finally {await info.attach('realtime-packet-metadata',{body:JSON.stringify(realtimePackets),contentType:'application/json'});await page.context().setOffline(false);await other.close();}
+  expect(created.error).toBeNull();
+  const meeting = snapshotSchema.parse(created.data);
+  const published = await client.rpc("publish_editor_snapshot", {
+    p_meeting: meeting.meetingId,
+    p_expected_version: meeting.version,
+    p_metadata: metadata,
+    p_blocks: ["Primera en vivo", "Segunda en vivo", "Tercera en vivo"].map(
+      (name) => ({
+        ...emptyBlock(name),
+        durationSeconds: 600,
+        notes: "Texto privado fuera de la consola",
+      }),
+    ),
+  });
+  expect(published.error).toBeNull();
+  await login(page);
+  await page.goto(`/en-vivo/${meeting.meetingId}`);
+  await expect(page.getByRole("status")).toContainText("En línea");
+  const other = await browser.newContext({
+    baseURL: new URL(page.url()).origin,
+    storageState: await page.context().storageState(),
+    viewport: page.viewportSize()!,
+  });
+  const realtimePackets: unknown[] = [];
+  try {
+    const second = await other.newPage();
+    let realtimeChanges = 0;
+    second.on("websocket", (socket) =>
+      socket.on("framereceived", (frame) => {
+        try {
+          const packet = JSON.parse(String(frame.payload));
+          const event = Array.isArray(packet) ? packet[3] : packet.event;
+          const payload = Array.isArray(packet) ? packet[4] : packet.payload;
+          if (realtimePackets.length < 50)
+            realtimePackets.push({
+              event,
+              payloadKeys: Object.keys(payload ?? {}),
+              dataKeys: Object.keys(payload?.data ?? {}),
+              recordKeys: Object.keys(payload?.data?.record ?? {}),
+              recordMeeting: payload?.data?.record?.meeting_id,
+              system:
+                event === "system"
+                  ? {
+                      status: payload.status,
+                      message: payload.message,
+                      extension: payload.extension,
+                    }
+                  : undefined,
+            });
+          if (
+            event === "postgres_changes" &&
+            payload?.data?.record?.meeting_id === meeting.meetingId
+          )
+            realtimeChanges++;
+        } catch {
+          /* Heartbeats and non-JSON frames are not business changes. */
+        }
+      }),
+    );
+    await second.goto(`/en-vivo/${meeting.meetingId}`);
+    await expect(second.getByRole("status")).toContainText("En línea");
+    await page
+      .getByRole("button", { name: "Iniciar reunión", exact: true })
+      .click();
+    await page
+      .getByRole("button", { name: "Confirmar inicio", exact: true })
+      .click();
+    await expect(
+      page
+        .getByRole("region", { name: "Actividad en curso" })
+        .getByRole("heading", { name: "Primera en vivo", exact: true }),
+    ).toBeVisible();
+    // Prove an actual business WebSocket frame, not a polling-speed proxy.
+    await expect
+      .poll(() => realtimeChanges, { timeout: 20000 })
+      .toBeGreaterThan(0);
+    await expect(
+      second
+        .getByRole("region", { name: "Actividad en curso" })
+        .getByRole("heading", { name: "Primera en vivo", exact: true }),
+    ).toBeVisible({ timeout: 10000 });
+    const stale = await client.rpc("transition_live", {
+      p_meeting: meeting.meetingId,
+      p_version: 0,
+      p_request: crypto.randomUUID(),
+      p_command: "next",
+    });
+    expect(stale.error?.message).toContain("version conflict");
+    // Live reads go browser→Supabase RPC (not a Vercel server action).
+    // Hold a successful read until AFTER the offline event. A late response must
+    // not re-enable operation controls on a disconnected device.
+    let releaseRead!: () => void;
+    const heldRead = new Promise<void>((resolve) => {
+      releaseRead = resolve;
+    });
+    let readReady!: () => void;
+    const ready = new Promise<void>((resolve) => {
+      readReady = resolve;
+    });
+    let intercepted = false;
+    await page.route(`**/rest/v1/rpc/get_live_snapshot`, async (route) => {
+      if (route.request().method() !== "POST" || intercepted)
+        return route.continue();
+      intercepted = true;
+      const response = await route.fetch();
+      // Materialize Flight bytes before releasing: the APIResponse stream/encoding
+      // must not keep the browser response unfinished on Linux Chromium.
+      const body = await response.body();
+      const headers = Object.fromEntries(
+        Object.entries(response.headers()).filter(
+          ([key]) =>
+            ![
+              "content-encoding",
+              "content-length",
+              "transfer-encoding",
+            ].includes(key.toLowerCase()),
+        ),
+      );
+      readReady();
+      await heldRead;
+      await route.fulfill({ status: response.status(), headers, body });
+    });
+    await openMore(page);
+    await page
+      .getByRole("button", { name: "Sincronizar ahora", exact: true })
+      .click();
+    await ready;
+    // Deliver the late action over a healthy transport while reproducing the
+    // browser's offline state/event. Chromium may cancel a paused network request
+    // on setOffline(), making a transport-held response nondeterministic in CI.
+    // The genuine network disconnect is exercised separately immediately below.
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "onLine", {
+        configurable: true,
+        value: false,
+      });
+      window.dispatchEvent(new Event("offline"));
+    });
+    await expect(page.locator(".live-sync")).toContainText("Sin conexión");
+    const delayedRead = page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/rest/v1/rpc/get_live_snapshot") &&
+        response.request().method() === "POST",
+    );
+    releaseRead();
+    await (await delayedRead).finished();
+    // Let React consume the action response, rather than assert the pre-response state.
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        ),
+    );
+    await expect(
+      page.getByRole("button", { name: "Finalizar y avanzar", exact: true }),
+    ).toBeDisabled();
+    await expect(page.locator(".live-sync")).toContainText("Sin conexión");
+    await page.unroute(`**/rest/v1/rpc/get_live_snapshot`);
+    await page.context().setOffline(true);
+    await page.evaluate(() => Reflect.deleteProperty(navigator, "onLine"));
+    await expect(page.locator(".live-sync")).toContainText("Sin conexión");
+    await expect(
+      page.getByRole("button", { name: "Finalizar y avanzar", exact: true }),
+    ).toBeDisabled();
+    await second
+      .getByRole("button", { name: "Finalizar y avanzar", exact: true })
+      .click();
+    await expect(
+      second
+        .getByRole("region", { name: "Actividad en curso" })
+        .getByRole("heading", { name: "Segunda en vivo", exact: true }),
+    ).toBeVisible();
+    await page.context().setOffline(false);
+    await expect(
+      page
+        .getByRole("region", { name: "Actividad en curso" })
+        .getByRole("heading", { name: "Segunda en vivo", exact: true }),
+    ).toBeVisible();
+    expect(
+      (
+        await new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+          .analyze()
+      ).violations,
+    ).toEqual([]);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    expect(await page.locator("body").innerText()).not.toContain(
+      "Texto privado",
+    );
+    await openMore(page);
+    await page.locator("summary", { hasText: "Cerrar reunión" }).click();
+    await page
+      .getByRole("checkbox", {
+        name: "Confirmo el cierre definitivo de la reunión.",
+      })
+      .check();
+    await page
+      .getByRole("button", {
+        name: "Cerrar reunión definitivamente",
+        exact: true,
+      })
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "Reunión cerrada", exact: true }),
+    ).toBeVisible();
+    await expect(
+      second.getByRole("heading", { name: "Reunión cerrada", exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText("No ejecutada", { exact: true })).toHaveCount(
+      1,
+    );
+    await page.reload();
+    await expect(
+      page.getByRole("heading", { name: "Reunión cerrada", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Iniciar reunión", exact: true }),
+    ).toHaveCount(0);
+    await page.screenshot({
+      path: `/tmp/crono-live-${info.project.name}.png`,
+      fullPage: true,
+    });
+  } finally {
+    await info.attach("realtime-packet-metadata", {
+      body: JSON.stringify(realtimePackets),
+      contentType: "application/json",
+    });
+    await page.context().setOffline(false);
+    await other.close();
+  }
 });
 
-
-test("listado: próximas, historial, búsqueda literal y paginación sin perder filtros", async ({ page }, info) => {
+test("listado: próximas, historial, búsqueda literal y paginación sin perder filtros", async ({
+  page,
+}, info) => {
   test.setTimeout(90000);
-  const client = createClient(process.env.E2E_SUPABASE_URL!, process.env.E2E_PUBLISHABLE_KEY!, {auth:{persistSession:false}});
-  const signed = await client.auth.signInWithPassword({email, password:process.env.E2E_TEST_PASSWORD!});
+  const client = createClient(
+    process.env.E2E_SUPABASE_URL!,
+    process.env.E2E_PUBLISHABLE_KEY!,
+    { auth: { persistSession: false } },
+  );
+  const signed = await client.auth.signInWithPassword({
+    email,
+    password: process.env.E2E_TEST_PASSWORD!,
+  });
   expect(signed.error).toBeNull();
-  const org = await client.from("organizations").select("id").eq("slug", "crono-e2e").single();
+  const org = await client
+    .from("organizations")
+    .select("id")
+    .eq("slug", "crono-e2e")
+    .single();
   expect(org.error).toBeNull();
   const prefix = `Listado UI % ${info.project.name}-${Date.now()}`;
-  const future = new Date(Date.now()+30*86400000).toISOString().slice(0,10);
-  for(let i=0;i<29;i++) {
-    const response = await client.rpc("create_editor_meeting", {p_org:org.data!.id, p_metadata:{title:`${prefix} ${String(i).padStart(2,"0")}`,date:i>0&&i<27?future:"2020-01-01",startLocalTime:"10:00",timezone:"America/Argentina/Buenos_Aires",meetingTypeId:null,seriesId:null},p_template:null});
+  const future = new Date(Date.now() + 30 * 86400000)
+    .toISOString()
+    .slice(0, 10);
+  for (let i = 0; i < 29; i++) {
+    const response = await client.rpc("create_editor_meeting", {
+      p_org: org.data!.id,
+      p_metadata: {
+        title: `${prefix} ${String(i).padStart(2, "0")}`,
+        date: i > 0 && i < 27 ? future : "2020-01-01",
+        startLocalTime: "10:00",
+        timezone: "America/Argentina/Buenos_Aires",
+        meetingTypeId: null,
+        seriesId: null,
+      },
+      p_template: null,
+    });
     expect(response.error).toBeNull();
-    if(i === 0) {
+    if (i === 0) {
       const meeting = snapshotSchema.parse(response.data);
-      const revised = await client.rpc("save_editor_snapshot", {p_meeting:meeting.meetingId,p_expected_version:meeting.version,p_metadata:{...meeting.metadata,title:`${prefix} revisado`,date:future},p_blocks:[]});
+      const revised = await client.rpc("save_editor_snapshot", {
+        p_meeting: meeting.meetingId,
+        p_expected_version: meeting.version,
+        p_metadata: {
+          ...meeting.metadata,
+          title: `${prefix} revisado`,
+          date: future,
+        },
+        p_blocks: [],
+      });
       expect(revised.error).toBeNull();
     }
   }
   await login(page);
   await page.goto(`/cronograma?q=${encodeURIComponent(prefix)}&status=draft`);
-  const list = page.getByRole("region", {name:"Listado de reuniones"});
+  const list = page.getByRole("region", { name: "Listado de reuniones" });
   await expect(list.locator(".member-list > li")).toHaveCount(25);
-  await page.getByRole("link", {name:"Página siguiente",exact:true}).click();
+  await page
+    .getByRole("link", { name: "Página siguiente", exact: true })
+    .click();
   await expect(list.locator(".member-list > li")).toHaveCount(2);
   expect(new URL(page.url()).searchParams.get("q")).toBe(prefix);
   expect(new URL(page.url()).searchParams.get("status")).toBe("draft");
-  await page.getByRole("navigation", {name:"Período de reuniones"}).getByRole("link", {name:"Historial",exact:true}).click();
+  await page
+    .getByRole("navigation", { name: "Período de reuniones" })
+    .getByRole("link", { name: "Historial", exact: true })
+    .click();
   await expect(list.locator(".member-list > li")).toHaveCount(2);
-  await expect(page.getByText("Página 1", {exact:true})).toBeVisible();
+  await expect(page.getByText("Página 1", { exact: true })).toBeVisible();
   await client.auth.signOut();
 });

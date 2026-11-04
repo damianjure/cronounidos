@@ -18,6 +18,7 @@ import {
   savePlaylist,
   shareRepertoire,
 } from "./actions";
+import { EmptyState } from "@/components/empty-state";
 
 const okText: Record<string, string> = {
   agregada: "Canción agregada.",
@@ -35,7 +36,12 @@ const tagText = {
 } as const;
 
 function Hidden({ id, version }: { id: string; version: number }) {
-  return <><input type="hidden" name="meetingId" value={id} /><input type="hidden" name="expectedVersion" value={version} /></>;
+  return (
+    <>
+      <input type="hidden" name="meetingId" value={id} />
+      <input type="hidden" name="expectedVersion" value={version} />
+    </>
+  );
 }
 
 export const metadata = { title: "Repertorio" };
@@ -243,7 +249,10 @@ async function MusicScreen({
         ))}
       </ol>
       {!data.items.length && (
-        <p className="empty">Todavía no hay canciones en este repertorio.</p>
+        <EmptyState
+          title="Todavía no hay canciones en este repertorio"
+          hint="Agregá la primera desde el buscador."
+        />
       )}
 
       {editable && (

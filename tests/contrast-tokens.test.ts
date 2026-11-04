@@ -12,7 +12,8 @@ const light = block(":root");
 const dark = block(".dark");
 const token = (css: string, name: string, fallback = "") => {
   const value = css.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1];
-  const result = value ?? fallback.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1];
+  const result =
+    value ?? fallback.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1];
   if (!result) throw new Error(`--${name} not found`);
   return result;
 };
@@ -29,8 +30,18 @@ function ratio(a: string, b: string) {
 }
 
 describe("text contrast on the surfaces the app uses", () => {
-  const surfaces = ["bg", "panel", "wash", "live-over-bg", "live-now-bg", "live-next-bg"];
-  for (const [theme, css] of [["light", light], ["dark", dark]] as const) {
+  const surfaces = [
+    "bg",
+    "panel",
+    "wash",
+    "live-over-bg",
+    "live-now-bg",
+    "live-next-bg",
+  ];
+  for (const [theme, css] of [
+    ["light", light],
+    ["dark", dark],
+  ] as const) {
     for (const text of ["muted", "accent", "text"]) {
       for (const surface of surfaces) {
         // .dark only overrides what changes; fall back to :root otherwise.
@@ -44,11 +55,16 @@ describe("text contrast on the surfaces the app uses", () => {
       }
     }
     it(`${theme}: pill text (--status-green) on --wash is at least 4.5:1`, () => {
-      expect(ratio(token(css, "status-green", light), token(css, "wash", light))).toBeGreaterThanOrEqual(4.5);
+      expect(
+        ratio(token(css, "status-green", light), token(css, "wash", light)),
+      ).toBeGreaterThanOrEqual(4.5);
     });
   }
   it("keeps the logo tagline readable without opacity", () => {
-    const css = readFileSync("src/app/globals.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const css = readFileSync("src/app/globals.css", "utf8").replace(
+      /\/\*[\s\S]*?\*\//g,
+      "",
+    );
     const rule = css.match(/\.logo small \{[^}]*\}/)?.[0] ?? "";
     expect(rule).not.toMatch(/opacity/);
     expect(rule).toMatch(/color:\s*var\(--muted\)/);

@@ -71,6 +71,7 @@ export function BlockPicker({
             Buscar tipo de bloque
             <input
               type="search"
+              placeholder="Ej.: Mensaje, Alabanza…"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />

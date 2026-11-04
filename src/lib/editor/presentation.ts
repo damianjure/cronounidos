@@ -1,3 +1,4 @@
+import type { EditorBlock } from "@/lib/editor/model";
 // Presentation hints only: never restrict configurable types or change their schema.
 export function searchText(value: string) {
   return value
@@ -69,14 +70,90 @@ export function editorHeadingSummary({
     draftBadge: published
       ? "Borrador · hay versión publicada"
       : "Borrador · sin publicar",
+    // Unpublished needs no note: the draft pill already says it.
     publication: published
       ? "La versión publicada no cambia hasta que publiques."
-      : "Todavía no hay versión publicada.",
+      : "",
     endForecast: `Finalización prevista ${endLabel}${otherDay} · ${minutes} min`,
-    status: busy
-      ? "Guardando…"
-      : dirty
-        ? "Cambios sin guardar"
-        : "Todo guardado",
+    status: busy ? "Guardando…" : dirty ? "Cambios sin guardar" : "Guardado ✓",
   };
+}
+// Publishing is a separate permission from editing the draft: without it the
+// button stays visible but disabled, with the reason next to it.
+export function publishAction({
+  canPublish,
+  busy,
+  blockCount,
+}: {
+  canPublish: boolean;
+  busy: boolean;
+  blockCount: number;
+}) {
+  return {
+    disabled: busy || blockCount === 0 || !canPublish,
+    note: canPublish
+      ? null
+      : "No tenés permiso para publicar. Podés guardar el borrador; quien publica lo revisa y lo publica.",
+  };
+}
+export function countLabel(count: number, one: string, many: string) {
+  return `${count} ${count === 1 ? one : many}`;
+}
+
+// "Ana Martínez" → "Ana M.": the row has one line for names; the full list
+// stays in the title and the accessible description.
+function shortName(name: string) {
+  const [first, second] = name.trim().split(/\s+/);
+  return second ? `${first} ${second[0].toUpperCase()}.` : first;
+}
+export function rowPeople(
+  block: Pick<EditorBlock, "responsibles" | "guests">,
+  people: { id: string; name: string }[],
+) {
+  const entries = [
+    ...block.responsibles.map((r) => {
+      const name = people.find((p) => p.id === r.personId)?.name;
+      return name
+        ? { full: name, short: shortName(name) }
+        : { full: "Persona sin nombre", short: "Persona sin nombre" };
+    }),
+    ...block.guests.map((g) => {
+      const label = `${g.name} (invitado)`;
+      return { full: label, short: label };
+    }),
+  ];
+  const extra = entries.length - 2;
+  return {
+    empty: entries.length === 0,
+    visible: entries.length
+      ? entries
+          .slice(0, 2)
+          .map((e) => e.short)
+          .join(", ") + (extra > 0 ? ` +${extra}` : "")
+      : "Sin responsable",
+    full: entries.map((e) => e.full).join(", "),
+  };
+}
+
+// One line of help above the timeline; it stays visible (no stored "seen" flag).
+export const editorHintText = (mobile: boolean) =>
+  mobile
+    ? "Arrastrá ⠿ para mover · tocá para ver"
+    : "Arrastrá desde el handle o usá las flechas. También podés reordenar con el teclado.";
+export const PUBLISH_BLOCKED_REASON = "Agregá una actividad para publicar.";
+
+// Sheet subtitle: type · start · minutes, without repeating the activity name.
+export function editorDetailSubtitle(
+  name: string,
+  type: string | undefined,
+  start: string | undefined,
+  durationSeconds: number,
+) {
+  return [
+    type !== name && type,
+    start,
+    `${Math.round(durationSeconds / 60)} min`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }

@@ -1,0 +1,890 @@
+<title>Wireframes Crono US</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+/* Layout: one row per screen, "Hoy" and "Propuesta" phone wireframes side by side, change notes underneath. */
+:root{
+  --bg:#eef1ef; --paper:#fbfcfb; --ink:#1d2a2f; --mute:#62757c; --line:#c9d3d0; --fill:#e1e8e5;
+  --acc:#0b6b8a; --acc-soft:#d3eaf2; --warn:#b4531a; --ok:#2f7d4f;
+  --f-display:"Bricolage Grotesque",system-ui,sans-serif; --f-body:"Nunito Sans",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12191c; --paper:#1a2428; --ink:#e6eeee; --mute:#8fa3a9; --line:#34454b; --fill:#243238;
+  --acc:#5cc0e0; --acc-soft:#173845; --warn:#e58a4d; --ok:#6cc58f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12191c; --paper:#1a2428; --ink:#e6eeee; --mute:#8fa3a9; --line:#34454b; --fill:#243238;
+  --acc:#5cc0e0; --acc-soft:#173845; --warn:#e58a4d; --ok:#6cc58f; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;
+  padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+main{max-width:980px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
+h1{font-size:2rem;line-height:1.1}
+h2{font-size:1.4rem;margin-bottom:4px}
+.lead{color:var(--mute);max-width:62ch;margin:8px 0 0}
+section{margin-top:56px;border-top:1px solid var(--line);padding-top:24px}
+.route{font-family:ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--mute)}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;margin-top:20px}
+.col>.tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:99px;margin-bottom:10px}
+.hoy .tag{background:var(--fill);color:var(--mute)}
+.new .tag{background:var(--acc);color:var(--paper)}
+/* phone */
+.ph{width:100%;max-width:340px;border:1.5px solid var(--line);border-radius:22px;background:var(--paper);overflow:hidden;font-size:13px}
+.new .ph{border-color:var(--acc)}
+.top{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.logo{width:26px;height:26px;border-radius:7px;background:var(--fill);border:1px solid var(--line);flex:none}
+.sp{flex:1}
+.chip{border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-weight:600;white-space:nowrap}
+.body{padding:14px 12px;display:flex;flex-direction:column;gap:10px}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;position:relative}
+.card.hero{background:var(--acc-soft);border-color:var(--acc)}
+.card.flat{border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0}
+.h{font-family:var(--f-display);font-weight:600;font-size:17px;line-height:1.2}
+.big{font-family:var(--f-display);font-weight:700;font-size:22px;line-height:1.1}
+.m{color:var(--mute)}
+.btn{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-weight:600;text-align:center;background:var(--paper)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:var(--paper)}
+.btn.g{border-color:transparent;color:var(--acc);text-align:left;padding-inline:0}
+.field{border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--mute);background:var(--paper)}
+.pill{display:inline-block;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:700;background:var(--fill);color:var(--mute)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.row{display:flex;align-items:center;gap:8px}
+.row.sb{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.bar{height:6px;border-radius:9px;background:var(--fill);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+.tabs{display:flex;gap:6px}
+.tabs .btn{flex:1;padding:6px}
+.tabs .on{border-color:var(--acc);background:var(--acc-soft)}
+.nav{display:flex;border-top:1px solid var(--line);margin-top:auto}
+.nav span{flex:1;text-align:center;padding:9px 0;color:var(--mute);font-weight:600;font-size:11px}
+.nav .on{color:var(--acc)}
+.date{width:42px;flex:none;text-align:center;border:1px solid var(--line);border-radius:8px;padding:4px 0;line-height:1.1}
+.date b{display:block;font-size:17px;font-family:var(--f-display)}
+.mk{position:absolute;top:-9px;left:-9px;width:20px;height:20px;border-radius:50%;background:var(--warn);color:#fff;
+  font:700 11px/20px var(--f-body);text-align:center;z-index:2}
+.new .mk{background:var(--acc);color:var(--paper)}
+.mk.r{left:auto;right:-9px}
+.notes{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:n}
+.notes li{display:grid;grid-template-columns:24px 1fr;gap:10px;counter-increment:n}
+.notes li::before{content:counter(n);width:22px;height:22px;border-radius:50%;background:var(--acc);color:var(--paper);
+  font:700 11px/22px var(--f-body);text-align:center}
+.notes b{display:block}
+.notes span{color:var(--mute)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;color:var(--mute);font-size:.85rem}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px}
+.empty{align-items:center;text-align:center;padding:18px 12px}
+.ico{width:34px;height:34px;border-radius:9px;border:1.5px dashed var(--line)}
+.tw{overflow-x:auto;margin-top:16px;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
+th,td{text-align:left;vertical-align:top;padding:9px 11px;border-bottom:1px solid var(--line)}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);background:var(--fill)}
+tr:last-child td{border-bottom:0}
+td.y{color:var(--ok);font-weight:700}td.n{color:var(--warn);font-weight:700}td.u{color:var(--mute)}
+@media print{.tw{overflow:visible}table{min-width:0;font-size:10.5px}th,td{padding:6px 7px}.card,.tw,li{break-inside:avoid}}
+.part{margin-top:64px;padding:14px 16px;border-left:4px solid var(--acc);background:var(--fill);border-radius:0 10px 10px 0}
+.part h2{margin:0}
+</style>
+
+<main>
+<h1>Crono US: cómo está hoy y cómo queda</h1>
+<p class="lead">Wireframes de fidelidad media sobre capturas reales de la app en producción, con tu sesión de admin. Cada pantalla muestra el estado actual a la izquierda y la propuesta a la derecha, con todos los textos. Es solo diagnóstico: no se cambió código.</p>
+<div class="legend">
+  <span><i style="background:var(--warn)"></i>Marca en «Hoy»: lo que se cambia</span>
+  <span><i style="background:var(--acc)"></i>Marca en «Propuesta»: lo nuevo, con su número abajo</span>
+</div>
+
+<!-- 1 AGENDA INVITADO -->
+<section>
+<h2>1. Agenda pública (invitado)</h2>
+<div class="route">/crono · lo primero que ve alguien sin cuenta</div>
+<div class="pair">
+ <div class="col hoy"><span class="tag">Hoy</span>
+  <div class="ph">
+   <div class="top"><div class="logo"></div><b>Crono US</b><div class="sp"></div><span class="chip">🔔</span><span class="chip">Mi espacio</span></div>
+   <div class="body">
+    <div class="m">Unidos para Servir</div>
+    <div class="big" style="font-weight:600">Agenda</div>
+    <div class="card"><span class="mk">1</span>
+      <div class="row sb"><span class="h">Próximas reuniones</span><span class="ico"></span></div>
+      <div class="empty card" style="border:0"><span class="ico"></span><b>Todavía no hay reuniones publicadas</b><span class="m">Cuando se publique una reunión, vas a ver acá sus horarios.</span></div>
+    </div>
+    <div class="card"><span class="mk">2</span>
+      <span class="h">¿Servís en un equipo?</span><span class="m">Ingresá para ver tus asignaciones.</span>
+      <div class="btn" style="align-self:flex-start">Ingresar</div></div>
+   </div>
+   <div class="nav"><span class="on">Inicio</span><span>Crono</span><span>Personas</span><span>Más</span></div>
+  </div>
+  <p class="m" style="font-size:.85rem;max-width:340px">En escritorio, el invitado además ve el menú lateral completo: Inicio, Crono, Personas y equipos, Calendario, Confirmaciones, Próxima, Biblioteca de canciones, Repertorio y material, Pedidos, Mi disponibilidad, Mi feedback.</p>
+ </div>
+ <div class="col new"><span class="tag">Propuesta</span>
+  <div class="ph">
+   <div class="top"><div class="logo"></div><b>Crono US</b><div class="sp"></div><span class="btn p" style="padding:5px 12px">Ingresar</span></div>
+   <div class="body">
+    <div class="m">Unidos para Servir</div>
+    <div class="card hero"><span class="mk">1</span>
+      <span class="pill" style="align-self:flex-start;background:var(--acc);color:var(--paper)">Próxima reunión</span>
+      <span class="big">Domingo 1 de noviembre</span>
+      <span>10:00 · Reunión general</span>
+      <span class="m">Duración 2 h</span>
+      <div class="btn" style="margin-top:4px">Ver horario completo</div></div>
+    <div class="card flat"><span class="mk">2</span><span class="m" style="font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11px">Después</span>
+      <div class="row"><div class="date"><b>8</b>nov</div><div><b>Reunión de oración</b><div class="m">19:30 · 1 h 30</div></div></div>
+      <div class="row"><div class="date"><b>15</b>nov</div><div><b>Reunión general</b><div class="m">10:00 · 2 h</div></div></div></div>
+    <div class="m" style="text-align:center">¿Servís en un equipo? <b style="color:var(--acc)">Ingresá</b> y mirá tus asignaciones.</div>
+   </div>
+  </div>
+  <p class="m" style="font-size:.85rem;max-width:340px"><b>Sin reuniones publicadas:</b> título «Sin reuniones por ahora», texto «Los líderes publican cada reunión unos días antes. Volvé a mirar pronto.» y el botón Ingresar.</p>
+ </div>
+</div>
+<ul class="notes">
+ <li><div><b>Una cosa manda: la próxima reunión.</b><span>Hoy son dos cajas del mismo peso y vacías. Propuesta: la reunión más cercana grande, con día, hora y duración. Las demás, en una lista corta.</span></div></li>
+ <li><div><b>Sin menú interno para el invitado.</b><span>Hoy ve opciones que no puede abrir. Propuesta: barra con marca y botón «Ingresar» arriba a la derecha; sin menú inferior ni lateral hasta iniciar sesión. «Mi espacio» y la campana pasan a existir solo con sesión.</span></div></li>
+ <li><div><b>Un único «Ingresar».</b><span>Hoy el mismo botón aparece en la tarjeta «¿Servís en un equipo?». Propuesta: botón primario arriba y una línea de texto al pie.</span></div></li>
+</ul>
+</section>
+
+<!-- 2 INICIO ADMIN -->
+<section>
+<h2>2. Inicio del admin</h2>
+<div class="route">/crono/inicio · lo primero que ve un líder al entrar</div>
+<div class="pair">
+ <div class="col hoy"><span class="tag">Hoy</span>
+  <div class="ph">
+   <div class="top"><div class="logo"></div><b>Crono US</b><div class="sp"></div><span class="chip">🔔</span><span class="chip">Mi espacio</span></div>
+   <div class="body">
+    <div class="big" style="font-weight:600">Inicio</div>
+    <div class="card hero"><span class="mk">1</span>
+      <span class="m" style="font-size:11px;letter-spacing:.06em;font-weight:700">PRÓXIMA REUNIÓN</span>
+      <span class="h">DEMO 03 · Reunión de oración</span>
+      <span>31 de octubre de 2026 · Borrador · 0 de 6 áreas listas</span></div>
+    <div class="card"><span class="mk">2</span><span class="h">Para hacer</span>
+      <div class="row"><span class="pill">Áreas</span>6 áreas pendientes</div>
+      <div class="row"><span class="pill">Feedback</span>Responder feedback · 1 pendiente</div></div>
+    <div class="card"><span class="mk">3</span><span class="h">Preparación por área</span>
+      <div><b>DEMO · Anfitriones</b> <span class="pill">Pendiente</span><div class="m">Sin tareas necesarias</div></div>
+      <div><b>DEMO · Audio</b> <span class="pill">Pendiente</span><div class="m">Sin tareas necesarias</div></div>
+      <div><b>DEMO · Coordinación</b> <span class="pill">Pendiente</span><div class="m">Sin tareas necesarias</div></div>
+      <div class="m">… LSA, Media, Música igual</div></div>
+    <div class="card"><span class="h">Tus asignaciones</span><span class="m">No tenés nada para responder.</span></div>
+    <div class="card"><span class="h">Próximas reuniones</span><span class="m">3 reuniones en borrador</span></div>
+    <div class="card"><span class="h">Tu próximo paso</span><span class="m">Prepará la próxima reunión y publicala cuando esté lista.</span>
+      <div class="btn">Preparar una reunión</div><div class="btn">Ver cronograma</div></div>
+   </div>
+   <div class="nav"><span class="on">Inicio</span><span>Crono</span><span>Personas</span><span>Más</span></div>
+  </div>
+ </div>
+ <div class="col new"><span class="tag">Propuesta</span>
+  <div class="ph">
+   <div class="top"><div class="logo"></div><b>Crono US</b><div class="sp"></div><span class="chip">🔔 1</span><span class="chip">Mi espacio</span></div>
+   <div class="body">
+    <div class="m">Hola, Damián</div>
+    <div class="card hero"><span class="mk">1</span>
+      <span class="pill" style="align-self:flex-start;background:var(--warn);color:#fff">Borrador · sin publicar</span>
+      <span class="big">Reunión de oración</span>
+      <span>Viernes 31 de octubre · 19:30</span>
+      <div class="row sb"><span class="m">Áreas listas</span><b>0 de 6</b></div>
+      <div class="bar"><i style="width:3%"></i></div>
+      <div class="btn p">Completar áreas pendientes</div></div>
+    <div class="card"><span class="mk">2</span><span class="h">Falta resolver</span>
+      <div class="row sb"><span>6 áreas sin responsable confirmado</span><b style="color:var(--acc)">Ver</b></div>
+      <div class="row sb"><span>1 feedback sin responder</span><b style="color:var(--acc)">Responder</b></div></div>
+    <div class="card"><span class="mk">3</span><span class="h">Áreas</span>
+      <div class="row wrap"><span class="pill warn">Anfitriones · 0/3</span><span class="pill warn">Audio · 0/3</span><span class="pill warn">Coordinación · 0/4</span><span class="pill warn">LSA · 0/2</span><span class="pill warn">Media · 0/4</span><span class="pill warn">Música · 0/4</span></div></div>
+    <div class="card flat"><span class="mk">4</span><span class="m" style="font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11px">Siguientes</span>
+      <div class="row sb"><span>NP2026.2 · Vie 6 nov</span><span class="pill">Borrador</span></div>
+      <div class="row sb"><span>ENP 2026 · Vie 6 nov</span><span class="pill">Borrador</span></div></div>
+   </div>
+   <div class="nav"><span class="on">Inicio</span><span>Cronograma</span><span>Personas</span><span>Más</span></div>
+  </div>
+ </div>
+</div>
+<ul class="notes">
+ <li><div><b>La tarjeta celeste responde «qué sigue» con una barra y un botón.</b><span>Hoy dice «0 de 6 áreas listas» pero no hay acción ni progreso. Propuesta: estado, fecha, barra de avance y un único botón primario «Completar áreas pendientes».</span></div></li>
+ <li><div><b>«Para hacer» pasa a «Falta resolver», con verbo.</b><span>Hoy son etiquetas («Áreas», «Feedback») sin acción. Propuesta: cada línea termina en un enlace claro («Ver», «Responder»).</span></div></li>
+ <li><div><b>Las 6 áreas en una sola línea de chips.</b><span>Hoy son 6 filas que dicen lo mismo: «Pendiente» y «Sin tareas necesarias». Propuesta: un chip por área con su avance (0/3, 0/4). Los textos «Sin tareas necesarias» desaparecen.</span></div></li>
+ <li><div><b>Menos tarjetas.</b><span>«Tus asignaciones» (vacía), «Próximas reuniones» y «Tu próximo paso» se funden en la tarjeta principal y en «Siguientes». «Preparar una reunión» queda dentro de Cronograma. En la barra inferior, «Crono» pasa a «Cronograma», que es como se llama la pantalla.</span></div></li>
+</ul>
+</section>
+
+<!-- 3 CRONOGRAMA -->
+<section>
+<h2>3. Cronograma</h2>
+<div class="route">/crono/cronograma · lista de reuniones</div>
+<div class="pair">
+ <div class="col hoy"><span class="tag">Hoy</span>
+  <div class="ph">
+   <div class="top"><div class="logo"></div><b>Crono US</b><div class="sp"></div><span class="chip">🔔</span><span class="chip">Mi espacio</span></div>
+   <div class="body">
+    <div class="big" style="font-weight:600">Cronograma</div>
+    <span class="m">Prepará cada encuentro sin cambiar lo que ya está publicado.</span>
+    <div class="row wrap"><span class="mk">1</span><span class="btn">Tipos y plantillas</span><span class="btn">Contenidos</span><span class="btn p">Nueva reunión</span></div>
+    <div class="card"><span class="mk">2</span>
+      <div class="tabs"><span class="btn on">Próximas</span><span class="btn">Historial</span></div>
+      <span>Buscar reunión</span><div class="field">Nombre de la reunión</div>
+      <span>Estado</span><div class="field">Todos los estados ▾</div>
+      <div class="btn" style="align-self:flex-start">Buscar</div>
+      <div class="card flat"><span class="mk">3</span><span class="h">DEMO 03 · Reunión de oración</span><span class="m">31 de octubre de 2026 · Borrador</span>
+        <div class="row wrap"><span class="btn">Ver cronograma</span><span class="btn">Abrir editor</span><span class="btn">Cancelar reunión</span></div></div>
+      <div class="m">… 3 reuniones más con los mismos 3 botones · Página 1</div>
+    </div>
+   </div>
+   <div class="nav"><span>Inicio</span><span class="on">Crono</span><span>Personas</span><span>Más</span></div>
+  </div>
+ </div>
+ <div class="col new"><span class="tag">Propuesta</span>
+  <div class="ph">
+   <div class="top"><div class="logo"></div><b>Crono US</b><div class="sp"></div><span class="chip">🔔</span><span class="chip">Mi espacio</span></div>
+   <div class="body">
+    <div class="row sb"><span class="big">Cronograma</span><span class="btn p"><span class="mk r">1</span>+ Nueva reunión</span></div>
+    <div class="row"><div class="tabs" style="flex:1"><span class="btn on">Próximas</span><span class="btn">Historial</span></div><span class="chip">⋯</span></div>
+    <div class="row"><span class="mk">2</span><div class="field" style="flex:1">Buscar reunión</div><span class="chip">Estado ▾</span></div>
+    <div class="card"><span class="mk">3</span>
+      <div class="row"><div class="date"><b>31</b>oct</div>
+        <div style="flex:1"><b>DEMO 03 · Reunión de oración</b><div class="row"><span class="pill warn">Borrador</span><span class="m">0 de 6 áreas</span></div></div><span class="chip">⋯</span></div>
+      <div class="row"><div class="btn p" style="flex:1">Abrir editor</div><div class="btn" style="flex:1">Ver cronograma</div></div></div>
+    <div class="card"><div class="row"><div class="date"><b>6</b>nov</div>
+        <div style="flex:1"><b>NP2026.2 · Viernes 6 de noviembre</b><div class="row"><span class="pill warn">Borrador</span></div></div><span class="chip">⋯</span></div></div>
+    <div class="m" style="text-align:center">Cargar más</div>
+   </div>
+   <div class="nav"><span>Inicio</span><span class="on">Cronograma</span><span>Personas</span><span>Más</span></div>
+  </div>
+  <p class="m" style="font-size:.85rem;max-width:340px">El menú «⋯» de cada reunión tiene: Cancelar reunión. El «⋯» de la barra tiene: Tipos y plantillas, Contenidos. Sin resultados: «No hay reuniones con esos filtros» y el enlace «Limpiar filtros».</p>
+ </div>
+</div>
+<ul class="notes">
+ <li><div><b>Un solo botón primario arriba.</b><span>Hoy tres botones de igual tamaño ocupan dos filas. Propuesta: «+ Nueva reunión» a la derecha del título; «Tipos y plantillas» y «Contenidos» pasan al menú «⋯», porque se usan poco.</span></div></li>
+ <li><div><b>Filtros en una línea.</b><span>Hoy son dos campos con etiquetas apiladas y un botón «Buscar». Propuesta: búsqueda y filtro de estado en una fila, que filtran al escribir. Sin botón «Buscar» ni etiqueta redundante. Se borra la frase «Prepará cada encuentro sin cambiar lo que ya está publicado»: es una regla del sistema, no ayuda a elegir.</span></div></li>
+ <li><div><b>Cada reunión: fecha, estado, una acción principal.</b><span>Hoy cada fila repite tres botones y «Cancelar reunión» queda al alcance de un toque. Propuesta: fecha en un recuadro, estado en una pastilla, «Abrir editor» como acción principal y «Cancelar reunión» dentro de «⋯».</span></div></li>
+</ul>
+</section>
+
+<!-- 4 LOGIN -->
+<section>
+<h2>4. Ingreso</h2>
+<div class="route">/crono/ingresar · cambio chico, mucho efecto</div>
+<div class="pair">
+ <div class="col hoy"><span class="tag">Hoy</span>
+  <div class="ph">
+   <div class="top" style="justify-content:center"><div class="logo"></div><div><b>Crono US</b><div class="m" style="font-size:11px">Unidos para Servir</div></div></div>
+   <div class="body"><div class="card">
+    <span class="h" style="font-size:21px">Ingresar</span><span class="mk">1</span>
+    <span class="m" style="font-size:12px">Los campos marcados con * son obligatorios.</span><span class="mk r" style="top:30px">2</span>
+    <span>Correo electrónico *</span><div class="field">&nbsp;</div>
+    <span>Contraseña *</span><div class="field">&nbsp;</div>
+    <div class="btn p">Ingresar</div>
+    <span class="m">o con Google</span>
+    <div class="btn">Continuar con Google</div>
+    <span class="m">Si es tu primera vez, un líder aprueba tu cuenta.</span>
+    <div class="row sb wrap"><span class="m" style="text-decoration:underline">Crear cuenta</span><span class="m" style="text-decoration:underline">Olvidé mi contraseña</span><span class="m" style="text-decoration:underline">Ver agenda pública</span></div>
+   </div></div>
+  </div>
+ </div>
+ <div class="col new"><span class="tag">Propuesta</span>
+  <div class="ph">
+   <div class="top" style="justify-content:center"><div class="logo"></div><b>Crono US</b></div>
+   <div class="body"><div class="card" style="border:0;padding:4px 0">
+    <span class="big">Entrá a tu equipo</span><span class="mk" style="top:4px;left:-6px">1</span>
+    <div class="btn" style="margin-top:6px"><span class="mk r">2</span>Continuar con Google</div>
+    <div class="row m"><div class="bar" style="flex:1"><i style="width:0"></i></div>o con tu correo<div class="bar" style="flex:1"><i style="width:0"></i></div></div>
+    <span>Correo</span><div class="field">&nbsp;</div>
+    <span>Contraseña</span><div class="field">&nbsp;</div>
+    <div class="btn p">Ingresar</div>
+    <div class="row sb"><span style="color:var(--acc);font-weight:600">Olvidé mi contraseña</span><span style="color:var(--acc);font-weight:600">Crear cuenta</span></div>
+    <span class="m" style="font-size:12px">¿Primera vez? Un líder aprueba tu cuenta antes de que puedas entrar.</span>
+    <span class="m" style="font-size:12px">Ver agenda pública</span>
+   </div></div>
+  </div>
+ </div>
+</div>
+<ul class="notes">
+ <li><div><b>El título dice qué es esto, no repite el botón.</b><span>Hoy «Ingresar» es título y botón. Propuesta: título «Entrá a tu equipo». Se elimina «Los campos marcados con * son obligatorios» y los asteriscos: son solo dos campos.</span></div></li>
+ <li><div><b>Google arriba, con separador.</b><span>Hoy el botón de Google queda debajo de «o con Google» como texto suelto. Propuesta: primero la opción más rápida, luego un separador «o con tu correo». «Si es tu primera vez…» se reescribe como «¿Primera vez? Un líder aprueba tu cuenta antes de que puedas entrar.»</span></div></li>
+</ul>
+</section>
+
+<!-- 5 EDITOR -->
+<section>
+<h2>5. Editor de reunión</h2>
+<div class="route">/crono/cronograma/[id] · la pantalla donde más tiempo pasa un líder</div>
+<div class="pair">
+ <div class="col hoy"><span class="tag">Hoy</span>
+  <div class="ph">
+   <div class="top"><div class="logo"></div><b>Crono US</b><div class="sp"></div><span class="chip">🔔</span><span class="chip">Mi espacio</span></div>
+   <div class="body">
+    <div class="row wrap"><span class="mk">1</span><span class="chip">Ver sin editar</span><span class="chip">Puestos</span><span class="chip">En vivo</span></div>
+    <div class="big" style="font-weight:600">DEMO 03 · Reunión de oración</div>
+    <div><span class="pill warn">Borrador · sin publicar</span><div class="m">Todavía no hay versión publicada.</div></div>
+    <div class="row wrap"><span class="mk">2</span><span class="btn">Guardar borrador</span><span class="btn p">Publicar cambios</span><span class="btn">Más acciones</span></div>
+    <div class="card"><span class="mk">3</span>
+      <div class="row sb"><span class="m">Fecha</span><b>31/10/2026</b></div>
+      <div class="row sb"><span class="m">Inicio</span><b>18:00</b></div>
+      <div class="row sb"><span class="m">Duración</span><b>45 min</b></div>
+      <div class="row sb"><span class="m">Fin planificado</span><b>18:45</b></div>
+      <div class="row sb"><span class="m">Estado de edición</span><b>Todo guardado</b></div>
+      <div class="m">▸ Datos de la reunión</div></div>
+    <div class="card"><span class="h">Actividades</span>
+      <span class="m" style="font-size:12px">Arrastrá desde el handle o usá las flechas. También podés reordenar con el teclado.</span><span class="mk r" style="top:30px">4</span>
+      <div class="card"><div class="row"><span>⋮⋮</span><b>18:00</b><span>Apertura y motivos de oración</span></div><span class="m">DEMO · Bienvenida · 1 responsable(s)</span><div class="row"><span class="field" style="width:60px">5</span><span class="m">min</span></div></div>
+      <div class="card"><div class="row"><span>⋮⋮</span><b>18:05</b><span>Adoración acústica</span></div><span class="m">DEMO · Alabanza y adoración · 2 responsable(s)</span></div>
+      <div class="m">… 2 actividades más</div>
+      <div class="row"><span class="btn">Agregar actividad</span><span class="btn">Tiempo libre</span></div></div>
+    <div class="card"><span class="mk">5</span><span class="h">Detalle de actividad</span>
+      <span class="m">Actividad con duración, equipo y detalles propios</span>
+      <span>Nombre de la actividad</span><div class="field">&nbsp;</div>
+      <span>Equipo principal</span><div class="field">Sin equipo ▾</div>
+      <span>Visibilidad</span><div class="field">Actividad visible en agenda pública ▾</div>
+      <span>Notas privadas</span><div class="field">&nbsp;</div>
+      <span>Indicación para en vivo</span><div class="field">&nbsp;</div>
+      <span class="m" style="font-size:12px">La ve quien opera el modo en vivo cuando esta actividad es la que sigue. Máximo 140 caracteres.</span>
+      <div class="m">Responsables (1) · Canciones en orden (0) · Anuncios (0) · Mensaje (0) · Recursos y enlaces (0) · Actividades paralelas (0) · Dividir en partes · Opciones avanzadas · Duplicar reunión</div></div>
+   </div>
+  </div>
+ </div>
+ <div class="col new"><span class="tag">Propuesta</span>
+  <div class="ph">
+   <div class="top"><span>‹</span><b>Reunión de oración</b><div class="sp"></div><span class="m">Guardado ✓</span><span class="btn p" style="padding:5px 12px">Publicar</span></div>
+   <div class="body">
+    <div class="row"><span class="pill warn">Borrador · sin publicar</span><span class="m">DEMO 03</span></div>
+    <div class="tabs"><span class="mk">1</span><span class="btn on">Actividades</span><span class="btn">Puestos</span><span class="btn">En vivo</span></div>
+    <div class="row sb card" style="flex-direction:row"><span class="mk">2</span><div><b>Vie 31 oct · 18:00 a 18:45</b><div class="m">45 min · Tocá para cambiar</div></div><span class="chip">⋯</span></div>
+    <div class="card"><span class="mk">3</span>
+      <div class="row"><b style="width:44px">18:00</b><div style="flex:1"><b>Apertura y motivos de oración</b><div class="m">Bienvenida · 1 persona</div></div><span class="chip">5 min</span></div>
+      <div class="row"><b style="width:44px">18:05</b><div style="flex:1"><b>Adoración acústica</b><div class="m">Alabanza y adoración · 2 personas</div></div><span class="chip">10 min</span></div>
+      <div class="row"><b style="width:44px">18:15</b><div style="flex:1"><b>Intercesión por familias y comunidad</b><div class="m">Oración · 1 persona</div></div><span class="chip">20 min</span></div>
+      <div class="row"><b style="width:44px">18:35</b><div style="flex:1"><b>Gratitud y cierre</b><div class="m">Cierre · 1 persona</div></div><span class="chip">10 min</span></div>
+      <div class="row"><span class="btn" style="flex:1">+ Actividad</span><span class="btn" style="flex:1">+ Tiempo libre</span></div></div>
+    <div class="card" style="border-color:var(--acc)"><span class="mk">4</span>
+      <div class="row sb"><span class="h">Adoración acústica</span><span class="chip">✕</span></div>
+      <div class="tabs"><span class="btn on">Datos</span><span class="btn">Personas</span><span class="btn">Canciones</span><span class="btn">Más</span></div>
+      <span>Equipo</span><div class="field">DEMO · Música ▾</div>
+      <span>Quién la ve</span><div class="field">Todos · agenda pública ▾</div>
+      <span>Nota para quien opera en vivo <span class="m">(0/140)</span></span><div class="field">&nbsp;</div></div>
+   </div>
+  </div>
+  <p class="m" style="font-size:.85rem;max-width:340px">El «⋯» de la reunión tiene: Ver sin editar, Duplicar reunión, Opciones avanzadas, Cancelar reunión. «Más» en el detalle reúne: Anuncios, Mensaje, Recursos y enlaces, Actividades paralelas, Dividir en partes y Notas privadas.</p>
+ </div>
+</div>
+<ul class="notes">
+ <li><div><b>Navegación como pestañas, no como chips sueltos.</b><span>Hoy «Ver sin editar», «Puestos» y «En vivo» flotan encima del título como botones chicos. Propuesta: pestañas fijas «Actividades · Puestos · En vivo» bajo el encabezado.</span></div></li>
+ <li><div><b>Un solo botón primario, guardado automático.</b><span>Hoy hay «Guardar borrador», «Publicar cambios» y «Más acciones» en una fila, y «Todo guardado» enterrado en la tabla. Propuesta: «Publicar» arriba, «Guardado ✓» al lado y lo demás dentro de «⋯». Se borra «Todavía no hay versión publicada»: ya lo dice la pastilla «Borrador · sin publicar».</span></div></li>
+ <li><div><b>Datos de la reunión en una línea.</b><span>Hoy son cinco filas etiqueta/valor. Propuesta: «Vie 31 oct · 18:00 a 18:45 · 45 min» como una sola tarjeta que se toca para editar.</span></div></li>
+ <li><div><b>El detalle de actividad es una hoja con pestañas.</b><span>Hoy es un formulario largo con 6 campos y 8 secciones colapsadas (Responsables, Canciones, Anuncios, Mensaje, Recursos, Paralelas, Dividir, Avanzadas). Propuesta: hoja con pestañas «Datos · Personas · Canciones · Más». Las instrucciones sobre arrastre y teclado desaparecen del texto fijo; quedan en un «?» y se borra «Actividad con duración, equipo y detalles propios».</span></div></li>
+ <li><div><b>Texto con errores de oficio.</b><span>«1 responsable(s)» pasa a «1 persona» / «2 personas». «Sin equipo» como valor por defecto pasa a «Elegí un equipo». Cada duración tiene un campo «min» que hoy se lee como «Duración de Apertura y motivos de oración, minutos»; en pantalla se ve solo «5 min».</span></div></li>
+</ul>
+</section>
+
+<!-- 6 CONFIRMACIONES -->
+<section>
+<h2>6. Confirmaciones</h2>
+<div class="route">/crono/confirmaciones · hoy la pantalla con más botones repetidos</div>
+<div class="pair">
+ <div class="col hoy"><span class="tag">Hoy</span>
+  <div class="ph">
+   <div class="top"><div class="logo"></div><b>Crono US</b><div class="sp"></div><span class="chip">🔔</span><span class="chip">Mi espacio</span></div>
+   <div class="body">
+    <div class="big" style="font-weight:600">Confirmaciones</div>
+    <div class="m" style="text-decoration:underline;line-height:1.8"><span class="mk">1</span>25 de octubre de 2026 · DEMO 01 · Celebración general<br>28 de octubre de 2026 · DEMO 02 · Encuentro de jóvenes<br>31 de octubre de 2026 · DEMO 03 · Reunión de oración</div>
+    <b>DEMO 01 · Celebración general · 25 de octubre de 2026</b>
+    <div class="row sb"><span class="m">Participantes</span><span class="m">Gestionar puestos</span></div>
+    <div class="m">▸ ¿Qué pasa si digo que no puedo?</div>
+    <div class="card"><span class="mk">2</span><b>Alex Demo 01</b>
+      <span class="m">Responder los 2 roles visibles de esta persona en una sola operación:</span>
+      <div class="row wrap"><span class="btn">Confirmar todos</span><span class="btn">Volver todo a pendiente</span><span class="btn">No puedo en ninguno</span></div>
+      <div class="card flat"><span class="mk">3</span><b>Alabanza · tres canciones de ejemplo</b><span class="m">DEMO · Música · DEMO · Director musical · <b>Pendiente</b></span>
+        <div class="row wrap"><span class="btn">Confirmar</span><span class="btn">Volver a pendiente</span><span class="btn">No puedo</span></div><span class="m">▸ Historial de respuestas</span></div>
+      <div class="card flat"><b>Prueba de sonido y repaso musical</b><span class="m">DEMO · Música · DEMO · Director musical · <b>Pendiente</b></span>
+        <div class="row wrap"><span class="btn">Confirmar</span><span class="btn">Volver a pendiente</span><span class="btn">No puedo</span></div><span class="m">▸ Historial de respuestas</span></div></div>
+    <div class="m">… Sam Demo 02, Ariel Demo 03, Dani Demo 04 con el mismo bloque</div>
+   </div>
+  </div>
+ </div>
+ <div class="col new"><span class="tag">Propuesta</span>
+  <div class="ph">
+   <div class="top"><div class="logo"></div><b>Crono US</b><div class="sp"></div><span class="chip">🔔</span><span class="chip">Mi espacio</span></div>
+   <div class="body">
+    <div class="big">Confirmaciones</div>
+    <div class="tabs"><span class="mk">1</span><span class="btn">25 oct<br><span class="m">General</span></span><span class="btn">28 oct<br><span class="m">Jóvenes</span></span><span class="btn on">31 oct<br><span class="m">Oración</span></span></div>
+    <div class="card hero"><span class="mk">2</span><div class="row sb"><b>0 de 12 confirmados</b><span class="pill warn">12 pendientes</span></div><div class="bar"><i style="width:3%"></i></div></div>
+    <div class="tabs"><span class="btn on">Pendientes</span><span class="btn">Todos</span></div>
+    <span class="m" style="font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11px">Música · 4</span>
+    <div class="card"><span class="mk">3</span>
+      <div class="row sb"><div><b>Alex Demo 01</b><div class="m">Director musical · 2 actividades</div></div><span class="pill warn">Pendiente</span></div>
+      <div class="row"><span class="btn p" style="flex:1">Confirmar</span><span class="btn" style="flex:1">No puedo</span><span class="chip">⋯</span></div></div>
+    <div class="card"><div class="row sb"><div><b>Sam Demo 02</b><div class="m">Voz principal · 2 actividades</div></div><span class="pill warn">Pendiente</span></div>
+      <div class="row"><span class="btn p" style="flex:1">Confirmar</span><span class="btn" style="flex:1">No puedo</span><span class="chip">⋯</span></div></div>
+   </div>
+  </div>
+  <p class="m" style="font-size:.85rem;max-width:340px">El «⋯» de cada persona tiene: Confirmar todos, No puedo en ninguno, Volver a pendiente, Ver historial de respuestas, Ver por actividad. Vacío: «Todo confirmado. No queda nadie por responder.»</p>
+ </div>
+</div>
+<ul class="notes">
+ <li><div><b>Reuniones como pestañas.</b><span>Hoy son tres líneas de texto subrayado que parecen enlaces sueltos, y la elegida se repite como título. Propuesta: tres pestañas con fecha y tipo; la activa marcada.</span></div></li>
+ <li><div><b>Un resumen antes del detalle.</b><span>Hoy no hay ningún número: hay que contar a ojo. Propuesta: «0 de 12 confirmados», barra y filtro «Pendientes / Todos». Es la pregunta que el admin viene a responder.</span></div></li>
+ <li><div><b>Una fila por persona con dos botones.</b><span>Hoy cada persona repite 3 botones masivos y, por cada rol, otros 3 botones más el texto «DEMO · Música · DEMO · Director musical». Con 12 personas son más de 100 botones. Propuesta: agrupar por equipo, «Confirmar» y «No puedo» a la vista; lo masivo, el historial y el detalle por actividad van en «⋯». «Responder los 2 roles visibles de esta persona en una sola operación» desaparece; «¿Qué pasa si digo que no puedo?» pasa a un «?» al lado de «No puedo».</span></div></li>
+</ul>
+</section>
+
+<!-- 7 CANCIONES -->
+<section>
+<h2>7. Biblioteca de canciones</h2>
+<div class="route">/crono/canciones · hoy abre con un formulario, no con canciones</div>
+<div class="pair">
+ <div class="col hoy"><span class="tag">Hoy</span>
+  <div class="ph">
+   <div class="top"><div class="logo"></div><b>Crono US</b><div class="sp"></div><span class="chip">🔔</span><span class="chip">Mi espacio</span></div>
+   <div class="body">
+    <div class="row sb"><span class="big" style="font-weight:600;font-size:19px">Biblioteca de canciones</span><span class="chip">Gestionar canciones</span></div>
+    <span class="m">Versiones de referencia para música y multimedia. Los enlaces abren el proveedor; no importan audio.</span>
+    <div class="card"><span class="mk">1</span><span class="h">Agregar a la biblioteca</span>
+      <span class="m" style="font-size:12px">Escribí el título para ver si ya está</span>
+      <div class="row"><div class="field" style="flex:1">&nbsp;</div><span class="btn">Ver coincidencias</span></div>
+      <span>Título</span><div class="field">&nbsp;</div>
+      <span>Artista (opcional)</span><div class="field">&nbsp;</div>
+      <span>Etiqueta</span><div class="field">Música ▾</div>
+      <div class="btn p">Agregar</div></div>
+    <div class="card"><span class="h">Buscar canción o artista</span><div class="field">&nbsp;</div><div class="btn" style="align-self:flex-start">Buscar</div>
+      <span class="m" style="font-size:12px">Página 1, hasta 50 canciones por página. El acceso a Spotify o YouTube depende de su disponibilidad y permisos.</span>
+      <div class="card empty" style="border-style:dashed"><span class="mk">2</span><span>No hay canciones que coincidan. Probá otra búsqueda o pedí a planificación que agregue una.</span></div></div>
+   </div>
+  </div>
+ </div>
+ <div class="col new"><span class="tag">Propuesta</span>
+  <div class="ph">
+   <div class="top"><div class="logo"></div><b>Crono US</b><div class="sp"></div><span class="chip">🔔</span><span class="chip">Mi espacio</span></div>
+   <div class="body">
+    <div class="row sb"><span class="big">Canciones</span><span class="btn p"><span class="mk r">1</span>+ Agregar</span></div>
+    <div class="field">🔍 Buscar por título o artista</div>
+    <div class="tabs"><span class="btn on">Todas</span><span class="btn">Música</span><span class="btn">Coro</span><span class="btn">Coro y Música</span></div>
+    <div class="card empty"><span class="mk">2</span><span class="ico"></span><b>Todavía no cargaste canciones</b><span class="m">Agregá las que usan en las reuniones y quedan listas para armar el repertorio.</span><div class="btn p">Agregar la primera canción</div></div>
+    <div class="card" style="border-color:var(--acc)"><span class="mk">3</span><span class="h">Agregar canción</span>
+      <span>Título</span><div class="field">Cuán grande es Él</div>
+      <div class="pill warn" style="align-self:flex-start">Ya existe: «Cuán grande es Él» · Música</div>
+      <span>Artista <span class="m">(opcional)</span></span><div class="field">&nbsp;</div>
+      <span>Etiqueta</span><div class="tabs"><span class="btn on">Música</span><span class="btn">Coro</span><span class="btn">Ambas</span></div>
+      <div class="btn p">Agregar</div></div>
+   </div>
+  </div>
+  <p class="m" style="font-size:.85rem;max-width:340px">Con canciones cargadas: cada fila muestra título, artista, etiqueta y los íconos de Spotify / YouTube si hay enlace. «Gestionar canciones» pasa al menú «⋯». Sin resultados de búsqueda: «No encontramos “…”. ¿La agregás?» con el botón «Agregar».</p>
+ </div>
+</div>
+<ul class="notes">
+ <li><div><b>Primero la lista, el alta en una hoja.</b><span>Hoy lo primero que se ve es un formulario de 5 campos; la lista, que es para lo que se entra, queda debajo. Propuesta: buscador y etiquetas arriba, y «+ Agregar» abre la hoja.</span></div></li>
+ <li><div><b>El estado vacío invita a actuar.</b><span>Hoy «No hay canciones que coincidan. Probá otra búsqueda o pedí a planificación que agregue una.» manda al admin a pedirse algo a sí mismo, y no distingue entre biblioteca vacía y búsqueda sin resultados. Propuesta: dos textos distintos, y el primero con botón.</span></div></li>
+ <li><div><b>Duplicados mientras se escribe.</b><span>Hoy hay un campo extra «Escribí el título para ver si ya está» y un botón «Ver coincidencias», duplicado con el campo «Título». Propuesta: un solo campo; el aviso aparece solo. Se borran la frase «Los enlaces abren el proveedor; no importan audio» y la de paginación, que no cambian ninguna decisión.</span></div></li>
+</ul>
+</section>
+
+<!-- 8 CALENDARIO -->
+<section>
+<h2>8. Calendario</h2>
+<div class="route">/crono/calendario · mes completo</div>
+<div class="pair">
+ <div class="col hoy"><span class="tag">Hoy</span>
+  <div class="ph">
+   <div class="top"><div class="logo"></div><b>Crono US</b><div class="sp"></div><span class="chip">🔔</span><span class="chip">Mi espacio</span></div>
+   <div class="body">
+    <div class="big" style="font-weight:600">Calendario</div>
+    <span class="m">Tipo de reunión y cobertura de puestos requeridos; no incluye los opcionales.</span>
+    <span style="color:var(--acc);font-weight:600">Ver matriz de cobertura ›</span>
+    <div class="row sb"><b>octubre de 2026</b><span class="row"><span class="chip">Anterior</span><span class="chip">Este mes</span><span class="chip">Siguiente</span></span></div>
+    <span class="m" style="font-size:12px"><span class="mk">1</span>Mitad izquierda: cobertura · mitad derecha: tipo de reunión</span>
+    <div class="row wrap m" style="font-size:11px"><span>● Sin puestos</span><span>● Menos de 60%</span><span>● 60–89% o falta un crítico</span><span>● 90% o más y críticos confirmados</span></div>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center" class="m"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;position:relative"><span class="mk">2</span>
+     <div class="card" style="padding:4px;min-height:46px;gap:0">1<span class="m">+</span></div><div class="card" style="padding:4px;gap:0">2<span class="m">+</span></div><div class="card" style="padding:4px;gap:0">3<span class="m">+</span></div><div class="card" style="padding:4px;gap:0">4<span class="m">+</span></div><div class="card" style="padding:4px;gap:0">5<span class="m">+</span></div><div class="card" style="padding:4px;gap:0">6<span class="m">+</span></div><div class="card" style="padding:4px;gap:0">7<span class="m">+</span></div>
+    </div>
+    <div class="m">… cada día con un «+»; en los días con reunión: «10:30 · DEMO 01 · Celebración general · 0% · Borrador»</div>
+    <div class="field"><span class="mk">3</span>Día seleccionado: 01/10/2026 ▾</div>
+    <div class="m">viernes, 30 de octubre · No hay reuniones para este día. · Crear reunión para este día</div>
+   </div>
+  </div>
+ </div>
+ <div class="col new"><span class="tag">Propuesta</span>
+  <div class="ph">
+   <div class="top"><div class="logo"></div><b>Crono US</b><div class="sp"></div><span class="chip">🔔</span><span class="chip">Mi espacio</span></div>
+   <div class="body">
+    <div class="row sb"><span class="big">Octubre 2026</span><span class="row"><span class="chip">‹</span><span class="chip">Hoy</span><span class="chip">›</span></span></div>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center" class="m"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;position:relative"><span class="mk">1</span>
+     <div style="padding:8px 0">24</div><div style="padding:8px 0;border:1.5px solid var(--ok);border-radius:8px;position:relative">25<br><span class="m" style="font-size:9px">●</span></div><div style="padding:8px 0">26</div><div style="padding:8px 0">27</div><div style="padding:8px 0;border:1.5px solid var(--warn);border-radius:8px">28<br><span class="m" style="font-size:9px">●</span></div><div style="padding:8px 0">29</div><div style="padding:8px 0;background:var(--acc);color:var(--paper);border-radius:8px">30</div>
+     <div style="padding:8px 0;border:1.5px solid var(--warn);border-radius:8px;grid-column:5">31<br><span class="m" style="font-size:9px">●</span></div>
+    </div>
+    <div class="m" style="font-size:12px"><span class="mk" style="position:static;display:inline-block;margin-right:6px">2</span>Borde = cobertura de puestos requeridos: verde 90% o más, naranja 60–89%, rojo menos de 60%. Punto = hay reunión.</div>
+    <div class="card"><span class="mk">3</span><b>Viernes 31 de octubre</b>
+      <div class="row"><span class="pill warn">0%</span><div style="flex:1"><b>Reunión de oración</b><div class="m">18:00 · Borrador</div></div><span class="chip">›</span></div></div>
+    <div class="btn">+ Crear reunión para el 30 de octubre</div>
+    <span style="color:var(--acc);font-weight:600">Ver matriz de cobertura ›</span>
+   </div>
+  </div>
+ </div>
+</div>
+<ul class="notes">
+ <li><div><b>La leyenda se lee una vez, no en cada visita.</b><span>Hoy ocupa cuatro entradas más la frase «Mitad izquierda: cobertura · mitad derecha: tipo de reunión», que cuesta entender. Propuesta: un borde de color por cobertura y un punto si hay reunión, con la leyenda en una línea, que se oculta después de la primera vez.</span></div></li>
+ <li><div><b>Días compactos, sin 31 símbolos «+».</b><span>Hoy cada día vacío es una caja alta con un «+» y las reuniones llevan el texto completo («10:30 · DEMO 01 · Celebración general · 0% · Borrador»), que no entra en una celda. Propuesta: número del día, color y punto; el «+» queda para el día seleccionado.</span></div></li>
+ <li><div><b>El día se elige tocando, no con un desplegable.</b><span>Hoy hay un selector «Día seleccionado» con 31 fechas, además de la grilla. Propuesta: se toca el día y debajo aparece su tarjeta: «Viernes 31 de octubre», reunión, hora y cobertura. Si no hay reuniones: «No hay reuniones este día» y el botón «+ Crear reunión para el 30 de octubre».</span></div></li>
+</ul>
+</section>
+
+<!-- 9 CONFIGURACION -->
+<section>
+<h2>9. Configuración</h2>
+<div class="route">/crono/configuracion · la más ordenada hoy, con un detalle serio</div>
+<div class="pair">
+ <div class="col hoy"><span class="tag">Hoy</span>
+  <div class="ph">
+   <div class="top"><div class="logo"></div><b>Crono US</b><div class="sp"></div><span class="chip">🔔</span><span class="chip">Mi espacio</span></div>
+   <div class="body">
+    <div class="big" style="font-weight:600">Configuración</div>
+    <span class="m">Tu espacio de trabajo, a tu manera.</span>
+    <div class="card"><span class="h">Preferencias de este dispositivo</span>
+      <div class="row sb"><div><b>Apariencia</b><div class="m" style="font-size:12px">La elección queda guardada en este navegador.</div></div><span class="field">Seguir sistema ▾</span></div>
+      <div class="row sb"><span class="mk">1</span><div><b>Visualización de la aplicación</b><div class="m" style="font-size:12px">Probá el formato móvil desde esta computadora. La elección queda en este navegador.</div></div><span class="btn">Vista Desktop</span></div>
+      <div class="row sb"><div><b>Zona horaria predeterminada</b><div class="m" style="font-size:12px">America/Argentina/Buenos_Aires</div></div><span class="pill">Buenos Aires</span></div>
+      <div class="row sb"><div><b>Instalar la aplicación</b><div class="m" style="font-size:12px">Agregá Crono US a tu dispositivo. Primero te mostramos los pasos; vos confirmás.</div></div><span class="btn">Instalar app</span></div></div>
+    <div class="card"><span class="mk">2</span><span class="h">Conexión y puesta en marcha</span>
+      <span class="m">Variables públicas disponibles. Las migraciones, Auth, SMTP y el primer administrador deben validarse según la guía de setup.</span>
+      <span class="m">Consultá docs/SETUP.md y docs/SPRINTS-0-1.md del repositorio. No se modifican otros proyectos.</span></div>
+   </div>
+  </div>
+ </div>
+ <div class="col new"><span class="tag">Propuesta</span>
+  <div class="ph">
+   <div class="top"><div class="logo"></div><b>Crono US</b><div class="sp"></div><span class="chip">🔔</span><span class="chip">Mi espacio</span></div>
+   <div class="body">
+    <div class="big">Configuración</div>
+    <div class="card"><span class="m" style="font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11px">Este dispositivo</span>
+      <b>Tema</b><div class="tabs"><span class="btn on">Sistema</span><span class="btn">Claro</span><span class="btn">Oscuro</span></div>
+      <div class="row sb"><div><b>Zona horaria</b><div class="m">Buenos Aires (GMT-3)</div></div><span class="chip">Cambiar</span></div>
+      <div class="row sb"><span class="mk">1</span><div><b>Instalar la app</b><div class="m">Te mostramos los pasos antes de instalar.</div></div><span class="btn p">Instalar</span></div></div>
+    <div class="card"><span class="m" style="font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11px">Solo en computadora</span>
+      <div class="row sb"><div><b>Probar vista móvil</b></div><span class="btn">Activar</span></div></div>
+    <div class="card"><span class="mk">2</span><div class="row sb"><div><b>Estado del sistema</b><div class="m">Conexión, correo y migraciones</div></div><span style="color:var(--acc);font-weight:600">Abrir ›</span></div>
+      <span class="m" style="font-size:12px">Visible solo para administradores; lleva a Administración › Diagnóstico.</span></div>
+   </div>
+  </div>
+ </div>
+</div>
+<ul class="notes">
+ <li><div><b>Lo que solo sirve en escritorio, separado y en escritorio.</b><span>Hoy «Visualización de la aplicación» y el botón «Vista Desktop» aparecen mezclados con ajustes que valen en cualquier equipo. Propuesta: bloque «Solo en computadora» con «Probar vista móvil»; el botón dice lo que hace (hoy el rótulo «Vista Desktop» es el estado actual, no la acción).</span></div></li>
+ <li><div><b>Texto de desarrollador fuera de la pantalla de producto.</b><span>«Variables públicas disponibles… según la guía de setup» y «Consultá docs/SETUP.md y docs/SPRINTS-0-1.md del repositorio. No se modifican otros proyectos.» son notas del equipo que construyó la app, no ayuda para quien la usa. Propuesta: sacarlas de Configuración y dejar un enlace «Estado del sistema» que lleve a Administración › Diagnóstico, que ya existe. Se borra también «Tu espacio de trabajo, a tu manera.».</span></div></li>
+</ul>
+</section>
+
+<!-- 10 OTRAS -->
+<section>
+<h2>10. Detalles que aparecen en todas</h2>
+<div class="route">cosas que vi al recorrer y que se arreglan una sola vez</div>
+<ul class="notes">
+ <li><div><b>«Modo en vivo» sin id da 404.</b><span>/crono/en-vivo muestra «No encontramos esta página». Solo existe /en-vivo/[id]. Hoy nadie llega por ahí desde el menú, pero «En vivo» no aparece como pantalla propia. Propuesta: en el menú, «En vivo» lleva a la reunión de hoy o, si no hay, a «No hay reunión en curso. La próxima es el viernes 31 a las 18:00.» No la abrí para no alterar el estado de una reunión.</span></div></li>
+ <li><div><b>La pantalla 404 sirve para todo.</b><span>«No encontramos esta página / Puede que el enlace esté mal escrito o que la página ya no exista. / Volver al inicio». Propuesta: «Esa página no existe» con el botón «Ir a Inicio» (según si hay sesión) y, si el error es de permisos, otro texto: «No tenés acceso a esta página».</span></div></li>
+ <li><div><b>Prefijo «DEMO · » en todos los nombres.</b><span>«DEMO · Música», «DEMO · Director musical», «DEMO · Música · DEMO · Director musical». Son datos de prueba, pero hoy ocupan un tercio de cada línea. Antes del piloto, cargar los equipos reales; mientras tanto, mostrar el equipo como una pastilla de color y no repetir el prefijo.</span></div></li>
+ <li><div><b>La barra superior repite la marca.</b><span>«Crono US · Unidos para Servir» aparece en la barra lateral, en la barra superior y encima de cada título («Unidos para Servir / Agenda»). Propuesta: una sola vez, en la barra.</span></div></li>
+ <li><div><b>Los menús crecen más que las pantallas.</b><span>El menú lateral tiene 11 entradas (Inicio, Crono, Personas y equipos, Calendario, Confirmaciones, Próxima, Biblioteca de canciones, Repertorio y material, Pedidos, Mi disponibilidad, Mi feedback). «Próxima» y «Crono» llevan a lugares muy parecidos. Propuesta: agrupar en Reuniones, Personas, Música y Mi espacio.</span></div></li>
+</ul>
+</section>
+
+<div class="part"><h2>Parte 2 · Resto de la aplicación y auditoría por rol</h2>
+<p class="lead" style="margin-top:6px">Recorrí en producción, como admin y sin modificar datos, las pantallas que faltaban. Los permisos de cada rol los audité primero leyendo el código (<code>nav.ts</code>, <code>auth.ts</code>, los guards de cada <code>page.tsx</code>) y después los probé con una cuenta ficticia por rol en una copia local descartable, no en el Supabase real. Los resultados están en la sección 11 y el modo en vivo, en la 16.</p></div>
+
+<section>
+<h2>11. Auditoría de roles</h2>
+<div class="route">siete perfiles reales: invitado, pendiente, Consulta, Servidor (Solo ve / Colabora), Responsable de área, Producción, Admin</div>
+<div class="tw"><table>
+<tr><th>Pantalla</th><th>Invitado</th><th>Pendiente</th><th>Consulta</th><th>Servidor</th><th>Resp. de área</th><th>Producción</th><th>Admin</th></tr>
+<tr><td>Agenda <code>/</code> y reunión pública</td><td class="y">Ve</td><td class="y">Ve</td><td class="y">Ve</td><td class="y">Ve</td><td class="y">Ve</td><td class="y">Ve</td><td class="y">Ve</td></tr>
+<tr><td>Inicio, Calendario, Confirmaciones, Canciones, Repertorio, Pedidos, Feedback</td><td class="n">Redirige a Ingresar</td><td class="n">Redirige a «Pendiente»</td><td class="y">Ve</td><td class="y">Ve</td><td class="y">Ve</td><td class="y">Ve</td><td class="y">Ve</td></tr>
+<tr><td>Mi área</td><td class="n">Redirige</td><td class="n">Redirige</td><td class="u">Sin áreas</td><td class="y">Su área</td><td class="y">Su área</td><td class="y">Todas</td><td class="y">Todas</td></tr>
+<tr><td>Nueva reunión, Tipos y plantillas, Contenidos, editor</td><td class="n">Redirige</td><td class="n">Redirige</td><td class="n">Error genérico</td><td class="n">Error genérico</td><td class="u">Según permiso «Planificar»</td><td class="y">Edita</td><td class="y">Edita</td></tr>
+<tr><td>Puestos, Participantes</td><td class="n">Redirige</td><td class="n">Redirige</td><td class="u">Lectura (RPC)</td><td class="u">Lectura (RPC)</td><td class="u">Su equipo</td><td class="y">Todo</td><td class="y">Todo</td></tr>
+<tr><td>En vivo</td><td class="n">Redirige</td><td class="n">Redirige</td><td class="u">Solo si tiene «Operar en vivo»</td><td class="u">Solo si lo tiene</td><td class="u">Solo si lo tiene</td><td class="y">Opera</td><td class="y">Opera</td></tr>
+<tr><td>Administración, Reportes, Diagnóstico, Feedback admin</td><td class="n">Redirige</td><td class="n">Redirige</td><td class="n">404 / mensaje</td><td class="n">404 / mensaje</td><td class="n">404 / mensaje</td><td class="n">404 / mensaje</td><td class="y">Ve</td></tr>
+<tr><td>Personas y equipos</td><td class="n">Redirige</td><td class="n">Redirige</td><td class="u">Solo lectura</td><td class="u">Solo lectura</td><td class="u">Solo lectura</td><td class="u">Solo lectura</td><td class="y">Edita</td></tr>
+<tr><td>Menú que se muestra</td><td class="n">11 entradas internas</td><td class="u">Ninguno</td><td class="u">Estándar</td><td class="u">Inicio · Mi área · Crono · En vivo/Calendario</td><td class="u">Igual</td><td class="u">Inicio · Crono · En vivo · Pedidos</td><td class="u">Inicio · Crono · En vivo · Personas</td></tr>
+</table></div>
+<p class="m" style="font-size:.85rem;margin-top:10px">Fuente: lectura de código, más prueba real con Admin e Invitado en producción y con Consulta y Responsable de área en una copia local (ver más abajo). Pendiente, Solo ve, Colabora y Producción también se probaron, en la tabla siguiente. «Según permiso» significa que depende de permisos sueltos por equipo, que se asignan en Administración.</p>
+<div class="card" style="margin-top:14px;max-width:none"><span class="h">Verificado con cuentas ficticias en una base local descartable</span>
+ <span class="m">Se creó una cuenta por rol (correos <code>rol-*@cronounidos.invalid</code>) en la pila local de auditoría, nunca en el Supabase real. Se entró por el formulario de la app local y se abrieron las rutas.</span>
+ <div class="tw" style="margin-top:6px"><table style="min-width:560px">
+  <tr><th>Ruta</th><th>Consulta</th><th>Responsable (Media)</th></tr>
+  <tr><td>Menú</td><td>Inicio, Crono, Calendario, Personas y equipos, Confirmaciones, Mi feedback, Configuración</td><td>Inicio, Mi área, Crono, Calendario, Confirmaciones, Canciones, Repertorio, Pedidos, Disponibilidad, Feedback, Configuración</td></tr>
+  <tr><td>Mi área</td><td>«Todavía no tenés un área asignada.»</td><td>«Mi área · Media» con estado, tareas e indicaciones</td></tr>
+  <tr><td>Nueva reunión, Tipos y plantillas</td><td class="n">Error: «No pudimos cargar esta página. Revisá tu conexión…»</td><td class="n">El mismo error</td></tr>
+  <tr><td>Cronograma (lista)</td><td class="u">Abre</td><td class="u">Abre, con «Ver cronograma» y «Modo en vivo» en cada reunión, y el subtítulo «Prepará cada encuentro…» aunque no pueda preparar</td></tr>
+  <tr><td>Administración</td><td class="n">«Tu cuenta no tiene permiso para administrar accesos.»</td><td class="u">No probado</td></tr>
+  <tr><td>Reportes, Diagnóstico, Feedback admin</td><td class="n">404</td><td class="n">404</td></tr>
+  <tr><td>Pedidos</td><td class="n">Muestra el formulario «Nuevo pedido» con equipos para elegir (no lo envié)</td><td class="u">No probado</td></tr>
+  <tr><td>En vivo (reunión en borrador)</td><td class="n">«No se pudo sincronizar la reunión. Revisá tu conexión y permisos.»</td><td class="u">No probado</td></tr>
+  <tr><td>Personas y equipos</td><td class="u">Abre</td><td class="u">Abre y ve solo su alcance: «1 persona», «4 equipos»</td></tr>
+  <tr><td>Confirmaciones</td><td class="u">Abre</td><td class="u">«No tenés nada para responder»</td></tr>
+ </table></div>
+ <div class="tw" style="margin-top:10px"><table style="min-width:620px">
+  <tr><th>Ruta</th><th>Pendiente</th><th>Solo ve</th><th>Colabora</th><th>Producción</th></tr>
+  <tr><td>Después de ingresar</td><td>Va a «Tu acceso está pendiente»</td><td>Inicio</td><td>Inicio</td><td>Inicio con «Preparación por área» (0 de 4 áreas listas)</td></tr>
+  <tr><td>Inicio, Cronograma, otras rutas internas</td><td class="n">Todas devuelven a «Tu acceso está pendiente»</td><td class="u">Abre</td><td class="u">Abre</td><td class="u">Abre</td></tr>
+  <tr><td>Mi área</td><td class="u">—</td><td class="n">«No tenés tareas asignadas en esta reunión, así que no se muestra el contenido de tu área.»</td><td class="n">El mismo mensaje</td><td class="u">No probado</td></tr>
+  <tr><td>Nueva reunión</td><td class="u">—</td><td class="n">Error genérico</td><td class="n">Error genérico</td><td class="y">Abre el formulario</td></tr>
+  <tr><td>Administración</td><td class="u">—</td><td class="u">No probado</td><td class="u">No probado</td><td class="n">«Tu cuenta no tiene permiso para administrar accesos.»</td></tr>
+  <tr><td>Reportes</td><td class="u">—</td><td class="u">No probado</td><td class="u">No probado</td><td class="n">404</td></tr>
+  <tr><td>En vivo (reunión inexistente)</td><td class="u">—</td><td class="u">No probado</td><td class="n">«No se pudo sincronizar la reunión. Revisá tu conexión y permisos.»</td><td class="u">No probado</td></tr>
+  <tr><td>Personas y equipos</td><td class="u">—</td><td class="u">No probado</td><td class="u">No probado</td><td class="u">Abre, con «2 personas» y «4 equipos»</td></tr>
+  <tr><td>Pedidos</td><td class="u">—</td><td class="u">No probado</td><td class="u">No probado</td><td class="u">Abre con el formulario y los equipos</td></tr>
+ </table></div>
+ <span class="m" style="font-size:12px;margin-top:6px">Pantalla de Pendiente: título «Tu acceso está pendiente»; texto «Verificar el correo es el primer paso. Un administrador debe aprobar tu membresía para acceder al equipo.»; campo «Identificador de la organización *» ya completado con «unidos»; botón «Solicitar acceso»; y «Cerrar sesión». Desde la pantalla se ve a la izquierda el menú interno completo (Inicio, Crono, Calendario, Confirmaciones, Biblioteca, Repertorio, Pedidos, Mi disponibilidad, Mi feedback, Configuración). En la agenda pública, esa misma persona sigue viendo «¿Servís en un equipo? / Ingresá para ver tus asignaciones. / Ingresar» aunque ya inició sesión.</span>
+ <span class="m" style="font-size:12px;margin-top:8px">Hallazgos nuevos de esta tanda: (1) Solo ve y Colabora se comportan igual y ven un Mi área que solo dice que no tienen tareas, así que hoy no se nota la diferencia entre los dos niveles. (2) La pantalla de pendiente pide un «Identificador de la organización» que la persona no tiene por qué conocer. (3) El pendiente ve un menú que lo devuelve a la misma pantalla. (4) Una persona ya identificada ve «Ingresar» en la agenda.</span>
+ <span class="m" style="font-size:12px">Confirma tres hallazgos por código: error genérico en las pantallas de edición, cuatro respuestas distintas ante falta de permiso, y mensaje «Revisá tu conexión» que culpa a la red cuando falta un permiso. Nuevo: el Responsable de área ve en el Inicio la tarjeta «Tu cuenta está lista · Media · Responsable» con un botón «Listo», pero ningún acceso directo a Mi área.</span></div>
+<ul class="notes">
+ <li><div><b>El invitado ve el menú interno (confirmado en producción).</b><span>Causa en el código: <code>navigationFor(null)</code> devuelve el menú «legacy» con Inicio, Crono, Calendario, Personas, Confirmaciones y más. Se muestra a cualquiera sin sesión. Ya está dibujado en la pantalla 1. Al tocar cualquier entrada lo manda a Ingresar.</span></div></li>
+ <li><div><b>Cuatro respuestas distintas cuando no tenés permiso.</b><span>Nueva reunión, Tipos y Contenidos usan <code>editorContext</code>, que lanza un error: la persona ve «No pudimos cargar esta página. Revisá tu conexión…», que culpa a la conexión. Administración muestra «Tu cuenta no tiene permiso para administrar accesos.». Reportes, Diagnóstico y Feedback admin dan 404. En vivo dice «Solo reuniones publicadas y usuarios autorizados.». Propuesta: una sola pantalla «No tenés acceso a esto», con el motivo («Hace falta el perfil Editor») y un botón «Pedir acceso» o «Volver a Inicio».</span></div></li>
+ <li><div><b>El menú muestra lo que el rol no puede usar.</b><span>«Pedidos» y «Mi disponibilidad» aparecen para todos; «Crono» lleva a una lista que para un Servidor es solo lectura. Propuesta: el menú por rol que ya está a medias en <code>nav.ts</code>, completo: Servidor ve Inicio, Mi área, Calendario, Mi disponibilidad, Mi feedback; Producción suma Crono, Confirmaciones, Pedidos; Admin suma Personas y Administración.</span></div></li>
+ <li><div><b>Admin sin persona vinculada queda en un callejón.</b><span>En Disponibilidad ve «Tu cuenta todavía no está vinculada a una persona del directorio. Pedile a administración que la vincule…», y el que administra es él. Propuesta: botón «Vincularme» que lleve a Administración › Cuentas, con su nombre preseleccionado.</span></div></li>
+ <li><div><b>Pendiente: ya lo vi, y tiene tres problemas.</b><span>Muestra el menú interno completo, pide un «Identificador de la organización *» (ya completado con «unidos») que nadie sabe de memoria, y no dice qué pasa después. Propuesta: título «Estamos revisando tu cuenta», texto «Un líder tiene que aprobarla. Te avisamos por correo.», sin campo ni menú, y un solo botón «Ver agenda pública».</span></div></li>
+</ul>
+</section>
+
+<section>
+<h2>12. Administración (accesos)</h2>
+<div class="route">/crono/administracion · la pantalla más larga de la app</div>
+<div class="pair">
+ <div class="col hoy"><span class="tag">Hoy</span>
+  <div class="ph">
+   <div class="top"><div class="logo"></div><b>Crono US</b><div class="sp"></div><span class="chip">🔔</span><span class="chip">Mi espacio</span></div>
+   <div class="body">
+    <div class="big" style="font-weight:600">Accesos al equipo</div>
+    <span class="m">Aprobá cuentas y asigná permisos iniciales.</span>
+    <div class="row wrap"><span class="chip">Personas y áreas</span><span class="chip">Ver reportes</span><span class="chip">Ver diagnóstico</span></div>
+    <div class="card"><span class="h">Solicitudes pendientes</span><span class="mk">1</span>
+      <span class="m" style="font-size:12px">Editor permite cronogramas y contenidos, sin gestión de contactos, cuentas o permisos. La aprobación agrega permisos: no revoca accesos anteriores. Revisá los permisos efectivos si cambiás un perfil.</span>
+      <span>No hay solicitudes pendientes.</span></div>
+    <div class="card"><span class="h">Alta o invitación</span><span class="m">La cuenta queda pendiente hasta que la apruebes.</span>
+      <span class="m" style="font-size:12px">Los campos marcados con * son obligatorios.</span>
+      <span>Nombre visible *</span><div class="field">&nbsp;</div><span>Correo *</span><div class="field">&nbsp;</div>
+      <span>Método</span><div class="field">Invitar por correo ▾</div><div class="btn">Revisar invitación…</div></div>
+    <div class="card"><span class="h">Accesos solicitados desde Personas</span><span class="m" style="font-size:12px">El perfil elegido se conserva sin aprobarlo. Revisá persona, destinatario y alcance antes de enviar o aprobar.</span><span>No hay accesos solicitados desde el directorio.</span></div>
+    <div class="card"><span class="mk">2</span><span class="h">Cuentas y permisos granulares</span><span class="m" style="font-size:12px">La aprobación agrega permisos iniciales. Acá podés vincular una persona y agregar o revocar acciones por equipo.</span>
+      <b>Damian <span class="pill">Aprobado</span></b>
+      <span>Persona</span><div class="field">Sin vincular ▾ (21 nombres)</div><div class="btn">Vincular persona</div>
+      <span>Acción</span><div class="field">Consultar agenda ▾ (10 acciones)</div><span>Ámbito</span><div class="field">Toda la organización ▾</div><div class="btn">Agregar permiso</div></div>
+   </div>
+  </div>
+ </div>
+ <div class="col new"><span class="tag">Propuesta</span>
+  <div class="ph">
+   <div class="top"><div class="logo"></div><b>Crono US</b><div class="sp"></div><span class="chip">🔔</span><span class="chip">Mi espacio</span></div>
+   <div class="body">
+    <div class="big">Accesos</div>
+    <div class="tabs" style="flex-wrap:wrap"><span class="mk">1</span><span class="btn on">Personas · 2</span><span class="btn">Pendientes · 0</span><span class="btn">Invitar</span></div>
+    <div class="field">🔍 Buscar por nombre o correo</div>
+    <div class="card"><span class="mk">2</span>
+      <div class="row sb"><div><b>Damian</b><div class="m">Sin persona vinculada</div></div><span class="pill" style="background:var(--acc);color:var(--paper)">Admin</span></div>
+      <div class="row"><span class="btn" style="flex:1">Editar acceso</span><span class="btn g" style="flex:1">Vincular persona</span></div></div>
+    <div class="card"><div class="row sb"><div><b>Prueba Preview</b><div class="m">Sin áreas asignadas</div></div><span class="pill">Consulta</span></div>
+      <div class="row"><span class="btn" style="flex:1">Editar acceso</span></div></div>
+    <div class="card" style="border-color:var(--acc)"><span class="mk">3</span><span class="h">Acceso de Damian</span>
+      <span>Perfil</span>
+      <div class="tabs" style="flex-wrap:wrap"><span class="btn">Consulta</span><span class="btn">Por área</span><span class="btn">Producción</span><span class="btn on">Admin</span></div>
+      <span class="m" style="font-size:12px">Admin: puede todo en toda la organización, incluso dar acceso a otras personas.</span>
+      <div class="m">▸ Permisos individuales (avanzado)</div>
+      <div class="btn p">Guardar</div></div>
+   </div>
+  </div>
+  <p class="m" style="font-size:.85rem;max-width:340px">«Reportes» y «Diagnóstico» pasan a ser entradas de Administración en el menú, no botones de esta pantalla. Con solicitudes pendientes, la pestaña muestra el número y la pantalla se abre en ella.</p>
+ </div>
+</div>
+<ul class="notes">
+ <li><div><b>Pestañas en vez de cinco secciones apiladas.</b><span>Hoy «Solicitudes pendientes», «Alta o invitación», «Accesos solicitados desde Personas» y «Cuentas y permisos granulares» se leen en una sola caída, y dos de las cuatro están vacías. Propuesta: «Personas · Pendientes · Invitar», con el contador de pendientes siempre visible.</span></div></li>
+ <li><div><b>Una lista de personas con su perfil, no un formulario por persona.</b><span>Hoy se elige una persona entre 21 nombres (incluye «da ia juuu», que parece dato de prueba) y una acción entre 10 («Consultar agenda», «Gestionar contactos privados»…). Propuesta: cada cuenta con su perfil a la vista (Admin, Producción, Consulta, Por área) y «Editar acceso».</span></div></li>
+ <li><div><b>Perfiles prearmados, permisos sueltos como opción avanzada.</b><span>Hoy el admin arma permisos de a uno. El párrafo «Editor permite cronogramas y contenidos, sin gestión de contactos…» intenta explicar los perfiles, pero no los muestra. Propuesta: cuatro perfiles con una frase cada uno, y la tabla de permisos finos plegada.</span></div></li>
+</ul>
+</section>
+
+<section>
+<h2>13. Puestos de una reunión</h2>
+<div class="route">/crono/cronograma/[id]/puestos · y Participantes, que hoy es otra pantalla</div>
+<div class="pair">
+ <div class="col hoy"><span class="tag">Hoy</span>
+  <div class="ph">
+   <div class="top"><div class="logo"></div><b>Crono US</b><div class="sp"></div><span class="chip">🔔</span><span class="chip">Mi espacio</span></div>
+   <div class="body">
+    <div class="big" style="font-weight:600;font-size:20px">Puestos · DEMO 03 · Reunión de oración</div>
+    <span class="m">Volver al cronograma · Confirmaciones · Participantes</span>
+    <div class="card hero"><span class="mk">1</span><span style="font-size:12px">Los puestos y su cobertura son operativos: se actualizan inmediatamente. No modifican las actividades publicadas. Cada reemplazo comienza pendiente y conserva el historial anterior.</span></div>
+    <div class="card"><span class="h">Solapamientos</span><span class="m" style="font-size:12px">Se compara el borrador de esta reunión con los planes vigentes de otras reuniones. Para resolver: reprogramá desde el cronograma, reemplazá la persona o registrá una excepción con motivo.</span><span>Sin solapamientos detectados.</span></div>
+    <div class="card"><span class="mk">2</span><span class="h">Responsables de actividades</span><span class="m" style="font-size:12px">Los reemplazos de actividades se guardan en el borrador. La persona publicada y su respuesta se conservan hasta que un planificador publique los cambios.</span>
+      <div><b>Charlie Demo 17 · DEMO · Conductor</b><div><span class="pill">Pendiente</span></div><div class="btn" style="margin-top:4px">Proponer reemplazo en borrador</div></div>
+      <div><b>Dani Demo 04 · DEMO · Tecladista</b><div><span class="pill">Pendiente</span></div><div class="btn" style="margin-top:4px">Proponer reemplazo en borrador</div></div>
+      <div class="m">… 3 personas más igual</div></div>
+    <div class="card"><span class="mk">3</span><span class="h">DEMO · Anfitriones</span><span class="btn" style="align-self:flex-start">Agregar puestos requeridos</span>
+      <b>DEMO · Responsable de sala #1 · Requerido</b><span>Ren Demo 14 · Pendiente</span>
+      <div class="row wrap"><span class="btn">Ajustar puesto</span><span class="btn">Reemplazar persona</span><span class="btn">Historial de personas</span></div></div>
+    <div class="m">… Audio, Coordinación («Sin puestos definidos.»), LSA, Media, Música</div>
+   </div>
+  </div>
+ </div>
+ <div class="col new"><span class="tag">Propuesta</span>
+  <div class="ph">
+   <div class="top"><span>‹</span><b>Reunión de oración</b><div class="sp"></div><span class="chip">⋯</span></div>
+   <div class="body">
+    <div class="tabs"><span class="btn">Actividades</span><span class="btn on">Puestos</span><span class="btn">En vivo</span></div>
+    <div class="card hero"><span class="mk">1</span><div class="row sb"><b>0 de 2 requeridos confirmados</b><span class="pill warn">1 crítico</span></div><div class="bar"><i style="width:3%"></i></div>
+      <span class="m">Sin solapamientos ✓</span></div>
+    <span class="m" style="font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11px">Audio</span>
+    <div class="card"><span class="mk">2</span>
+      <div class="row sb"><div><b>Operador FOH</b> <span class="pill warn">Crítico</span><div class="m">Luca Demo 05</div></div><span class="pill">Pendiente</span></div>
+      <div class="row"><span class="btn" style="flex:1">Reemplazar</span><span class="chip">⋯</span></div></div>
+    <span class="m" style="font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11px">Anfitriones</span>
+    <div class="card"><div class="row sb"><div><b>Responsable de sala</b><div class="m">Ren Demo 14</div></div><span class="pill">Pendiente</span></div>
+      <div class="row"><span class="btn" style="flex:1">Reemplazar</span><span class="chip">⋯</span></div></div>
+    <span class="m" style="font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11px">Coordinación</span>
+    <div class="card" style="border-style:dashed"><span class="mk">3</span><span class="m">Sin puestos definidos</span><div class="btn">+ Agregar puesto</div></div>
+   </div>
+  </div>
+  <p class="m" style="font-size:.85rem;max-width:340px">El «⋯» de cada puesto tiene: Ajustar puesto, Historial de personas, Proponer reemplazo en borrador. El «⋯» de la pantalla: Participantes y grupos, Ir a Confirmaciones.</p>
+ </div>
+</div>
+<ul class="notes">
+ <li><div><b>Resumen de cobertura arriba, reglas en un «?».</b><span>Hoy abre con tres bloques de explicación («Los puestos y su cobertura son operativos…», «Se compara el borrador…», «Los reemplazos de actividades se guardan en el borrador…») antes de mostrar a una sola persona. Propuesta: la barra de cobertura (la misma regla de color del calendario) y una línea «Sin solapamientos ✓»; las reglas, en un «?».</span></div></li>
+ <li><div><b>Un puesto, una tarjeta.</b><span>Hoy la misma persona aparece en «Responsables de actividades» y otra vez en su equipo, con 3 botones cada vez. Propuesta: agrupar por equipo; «Reemplazar» a la vista y el resto en «⋯». La diferencia entre «Proponer reemplazo en borrador» y «Reemplazar persona» hoy no se entiende sin leer el texto de arriba.</span></div></li>
+ <li><div><b>Los equipos vacíos invitan a completar.</b><span>«Sin puestos definidos.» pasa a una tarjeta punteada con «+ Agregar puesto». Participantes deja de ser otra pantalla: entra por «⋯» y es un grupo más.</span></div></li>
+</ul>
+</section>
+
+<section>
+<h2>14. Mi área</h2>
+<div class="route">/crono/mi-area · el espacio de cada responsable de equipo</div>
+<div class="pair">
+ <div class="col hoy"><span class="tag">Hoy</span>
+  <div class="ph">
+   <div class="top"><div class="logo"></div><b>Crono US</b><div class="sp"></div><span class="chip">🔔</span><span class="chip">Mi espacio</span></div>
+   <div class="body">
+    <div class="big" style="font-weight:600;font-size:20px">Mi área · DEMO · Anfitriones</div><span class="mk">1</span>
+    <span class="m">Preparación de la reunión, aparte de la cobertura de personas.</span>
+    <div class="row wrap m"><span>DEMO · Anfitriones</span><span>DEMO · Audio</span><span>DEMO · Coordinación</span><span>DEMO · LSA</span><span>DEMO · Media</span><span>DEMO · Música</span></div>
+    <div class="m">DEMO 03 · Reunión de oración · 31 de octubre de 2026<br>NP2026.2 · Viernes 6 de noviembre · …<br>ENP 2026 · Viernes 6 de noviembre · …<br>ENP 2026 · Sábado 7 de noviembre · …</div>
+    <div class="card"><span class="mk">2</span><div class="row sb"><b>Estado del área</b><span class="pill">Pendiente</span></div>
+      <span class="m">Sin tareas necesarias: marcala lista cuando esté</span>
+      <div class="tabs"><span class="btn on">Pendiente</span><span class="btn">Lista</span><span class="btn">No interviene</span></div></div>
+    <div class="card"><span class="h">Tareas</span><span class="m">Todavía no hay tareas para esta reunión.</span><span class="btn" style="align-self:flex-start">Agregar tarea</span></div>
+    <div class="card"><span class="mk">3</span><span class="h">Indicaciones por bloque</span><span class="m" style="font-size:12px">Ves la indicación general y la de tu área (hasta 140 caracteres).</span>
+      <b>Apertura y motivos de oración</b><span class="m">General: Sin indicación</span><span>Indicación de tu área</span><div class="field">&nbsp;</div><span class="btn" style="align-self:flex-start">Guardar</span>
+      <b>Adoración acústica</b><span class="m">General: Sin indicación</span><span>Indicación de tu área</span><div class="field">&nbsp;</div><span class="btn" style="align-self:flex-start">Guardar</span>
+      <div class="m">… 2 bloques más igual</div></div>
+   </div>
+  </div>
+ </div>
+ <div class="col new"><span class="tag">Propuesta</span>
+  <div class="ph">
+   <div class="top"><div class="logo"></div><b>Crono US</b><div class="sp"></div><span class="chip">🔔</span><span class="chip">Mi espacio</span></div>
+   <div class="body">
+    <div class="row"><span class="mk">1</span><div class="chip" style="flex:1">Anfitriones ▾</div><div class="chip" style="flex:1">Vie 31 oct ▾</div></div>
+    <div class="card hero"><span class="mk">2</span><div class="row sb"><span class="big">Reunión de oración</span></div>
+      <div class="row sb"><span class="m">Tu área</span><span class="pill warn">Pendiente</span></div>
+      <div class="tabs"><span class="btn on">Pendiente</span><span class="btn">Lista</span><span class="btn">No interviene</span></div></div>
+    <div class="card"><span class="h">Tareas</span><span class="m">Todavía no cargaste tareas.</span><div class="btn">+ Agregar tarea</div></div>
+    <div class="card"><span class="mk">3</span><span class="h">Indicaciones</span>
+      <div class="row sb"><div><b>Apertura y motivos de oración</b><div class="m">18:00 · sin indicación</div></div><span style="color:var(--acc);font-weight:600">+ Agregar</span></div>
+      <div class="row sb"><div><b>Adoración acústica</b><div class="m">18:05 · «Entrar por la derecha»</div></div><span style="color:var(--acc);font-weight:600">Editar</span></div>
+      <div class="row sb"><div><b>Intercesión</b><div class="m">18:15 · sin indicación</div></div><span style="color:var(--acc);font-weight:600">+ Agregar</span></div>
+      <span class="m" style="font-size:12px">Hasta 140 caracteres. Las ve quien opera en vivo.</span></div>
+   </div>
+  </div>
+ </div>
+</div>
+<ul class="notes">
+ <li><div><b>Área y reunión como dos selectores.</b><span>Hoy son dos listas de enlaces (6 áreas y 4 reuniones) apiladas bajo el título, que se leen como contenido y no como controles. A un admin o a Producción el título «Mi área · DEMO · Anfitriones» le muestra el primer equipo como si fuera el suyo. Propuesta: dos selectores arriba; un Servidor con una sola área ni siquiera ve el selector de área.</span></div></li>
+ <li><div><b>El estado del área es el protagonista.</b><span>Es lo único que este responsable tiene que dejar hecho. Hoy está entre un subtítulo y una frase: «Sin tareas necesarias: marcala lista cuando esté». Propuesta: tarjeta principal con el estado y los tres botones de una elección; el subtítulo «Preparación de la reunión, aparte de la cobertura de personas» se borra.</span></div></li>
+ <li><div><b>Indicaciones como lista, con el formulario al tocar.</b><span>Hoy cada bloque repite «General: Sin indicación», un campo y «Guardar», y con muchos bloques son pantallas de formularios vacíos. Propuesta: una fila por bloque con la hora y la indicación actual; «+ Agregar» o «Editar» abre el campo.</span></div></li>
+</ul>
+</section>
+
+<section>
+<h2>15. Las demás pantallas, una por una</h2>
+<div class="route">las que no ameritan wireframe propio; cada fila dice qué vi y qué cambiaría</div>
+<div class="tw"><table>
+<tr><th>Pantalla</th><th>Qué veo hoy</th><th>Qué cambiaría</th></tr>
+<tr><td>Repertorio y material <code>/repertorio</code></td><td>Título «Repertorio y material», subtítulo «Música prepara y comparte el repertorio; Multimedia recibe la canción y la letra por bloque.» y una lista de reuniones, cada una con los enlaces «Repertorio · Material de Multimedia».</td><td>Agrupar por semana, mostrar cuántas canciones tiene cada reunión («3 canciones · letra lista») y dejar un solo toque por reunión. Hoy no se sabe qué reuniones ya tienen repertorio.</td></tr>
+<tr><td>Pedidos <code>/pedidos</code></td><td>Título, regla «Un pedido tiene una reunión, un destinatario y una respuesta. La primera respuesta lo cierra.», formulario «Nuevo pedido» con tres campos y debajo «No hay pedidos por ahora.».</td><td>Primero la bandeja (recibidos / enviados), «+ Nuevo pedido» abre una hoja. Estado vacío: «Todavía no hay pedidos». La regla de la primera respuesta, en un «?».</td></tr>
+<tr><td>Mi disponibilidad <code>/disponibilidad</code></td><td>Para una cuenta sin persona vinculada solo dice «Tu cuenta todavía no está vinculada…».</td><td>Botón «Vincularme» para quien administra; para los demás, «Pedir vínculo». No pude ver el calendario de días porque mi cuenta no está vinculada.</td></tr>
+<tr><td>Mi feedback <code>/feedback</code></td><td>Una tarjeta de «Sábado 7 de noviembre» con 4 opciones y un comentario, y debajo dos «Prueba técnica de correo» ya respondidas. Aviso: «El borrador permanece solo mientras esta página siga abierta.».</td><td>Mostrar primero lo pendiente con las 4 opciones como botones grandes con emoji de estado; lo respondido, plegado. Borrar los datos de «Prueba técnica de correo» antes del piloto.</td></tr>
+<tr><td>Feedback del equipo <code>/feedback/admin</code></td><td>«Respuestas identificadas, exclusivamente para administradores.», un selector de reuniones y contadores en 0, además de «Damian · Cuenta vinculada · Pendiente».</td><td>Reemplazar los cuatro contadores en 0 por una barra de respuestas y «0 de 1 respondieron». Con respuestas, ordenar por «Hubo problema» primero.</td></tr>
+<tr><td>Reportes <code>/administracion/reportes</code></td><td>Tres tablas (Cobertura por equipo, Carga por persona, Puntualidad). Cobertura y Carga vacías; Puntualidad con dos reuniones de prueba («Prueba técnica de correo»).</td><td>Una fila de cifras arriba (cobertura media, personas con mayor carga, puntualidad) y las tablas debajo. Estados vacíos con causa: «No hubo reuniones publicadas en estas fechas».</td></tr>
+<tr><td>Diagnóstico <code>/administracion/diagnostico</code></td><td>Tabla de fallas agrupadas con «Tiempo real caído · live-broadcast», «Tiempo real recuperado» y «Tiempo real caído · live» el 30/10 a las 21:44, y métricas con p95 de 967 ms.</td><td>Un semáforo arriba («Tiempo real: 2 caídas en 24 h, ya recuperado») y los detalles técnicos plegados. El texto «live-broadcast» no lo entiende quien administra.</td></tr>
+<tr><td>Matriz de cobertura <code>/cobertura</code></td><td>Tabla Equipo y rol × reunión con «0/1 confirmados · Falta crítico» y «Sin requeridos» repetido en casi todas las celdas.</td><td>Una celda es un círculo de color con el número («0/1») y un ícono de alerta si falta un crítico. «Sin requeridos» pasa a una raya. La tabla ya tiene scroll horizontal en móvil.</td></tr>
+<tr><td>Avisos <code>/avisos</code></td><td>Título, enlace «Agregar a mi calendario» y «Todavía no tenés avisos / Cuando te asignen o cambie algo, te avisamos acá.».</td><td>Bien. Poner la campana de la barra con contador y que «Agregar a mi calendario» diga qué hace («Sincronizar mis turnos con Google Calendar»).</td></tr>
+<tr><td>Más <code>/mas</code></td><td>Lista de 10 entradas del menú, más «Tu cuenta», «Avisos», «Mi espacio», «Agenda pública» y «Cerrar sesión». Repite casi todo lo del menú lateral.</td><td>Agrupada con encabezados (Reuniones, Música, Personas, Cuenta) y «Cerrar sesión» al final y con otro estilo, para no tocarlo por error.</td></tr>
+<tr><td>Nueva reunión <code>/cronograma/nueva</code></td><td>Formulario de 8 campos: Título, Fecha, Hora de inicio, Zona horaria, «Repetir cada semana hasta (opcional)», Tipo, Serie, Plantilla.</td><td>Primero Tipo y Plantilla (que completan el resto), después Título, Fecha y Hora. «Zona horaria», «Repetir» y «Serie» plegados en «Más opciones». Hoy hay 8 campos y el único recorrido real son 3.</td></tr>
+<tr><td>Tipos y plantillas <code>/cronograma/catalogos</code></td><td>Una lista larga de «DEMO · …» con «0 campos definidos» y dos botones «Editar definición» y «Eliminar tipo» en cada fila.</td><td>«Eliminar tipo» al menú «⋯» (hoy está al lado de «Editar»). Ocultar «0 campos definidos» y mostrar, en cambio, «Usado en 4 reuniones».</td></tr>
+<tr><td>Ver sin editar <code>/cronograma/[id]/ver</code></td><td>«Modo consulta. Este borrador no está publicado.» y la lista de actividades con hora, duración y equipo. Es la pantalla más limpia de la app.</td><td>Dejarla como modelo para la agenda pública. Cambiar el rótulo «Editar cronograma» a «Editar» y poner «Compartir» solo cuando esté publicada (hoy lleva a un aviso que dice que no se puede).</td></tr>
+<tr><td>Compartir <code>/cronograma/[id]/compartir</code></td><td>Para un borrador: «Esta reunión todavía no tiene una versión publicada. Publicá el cronograma para poder generar el PDF.».</td><td>Que el botón «Compartir» no aparezca en borradores. Si aparece, ofrecer «Publicar ahora» desde ese mismo aviso.</td></tr>
+<tr><td>Demo <code>/demo/*</code></td><td>Tres rutas de demostración (<code>cronograma</code>, <code>editor</code>, <code>sistema</code>) en el código. <code>/demo</code> sola da 404. No las abrí.</td><td>Confirmar si siguen siendo necesarias en producción; si no, sacarlas antes del piloto.</td></tr>
+</table></div>
+</section>
+
+<section>
+<h2>16. Modo en vivo y vista escenario</h2>
+<div class="route">/crono/en-vivo/[id] · probado en la copia local, con una reunión publicada e iniciada como Producción</div>
+<div class="pair">
+ <div class="col hoy"><span class="tag">Hoy · vista escenario</span>
+  <div class="ph">
+   <div class="body" style="gap:12px;padding-top:16px">
+    <div class="row sb m"><span>Reunion ficticia auditoria</span><span>22:56:10</span></div>
+    <div class="chip" style="align-self:flex-start">Salir de vista escenario</div>
+    <div class="card hero"><span class="mk">1</span>
+      <span class="pill" style="align-self:flex-start;background:var(--acc);color:var(--paper)">AHORA</span>
+      <span class="big" style="font-size:24px">Actividad ficticia auditoria</span>
+      <span style="font-family:var(--f-display);font-weight:700;font-size:56px;line-height:1">00:17</span>
+      <div class="bar"><i style="width:2%"></i></div>
+      <span class="m">de 20 min · quedan 19:43</span><span class="mk r" style="top:70px">2</span>
+      <span class="m">Parte 1 de 1 · Parte ficticia</span></div>
+    <span class="h">Después: cierre de la reunión</span>
+    <div class="btn p"><span class="mk">3</span>Finalizar y avanzar</div>
+   </div>
+  </div>
+  <p class="m" style="font-size:.85rem;max-width:340px"><b>Consola del operador, mismo momento:</b> «En vivo · Reunion ficticia auditoria», «En línea», pastilla «AHORA», cuenta regresiva «19:56», «quedan · plan 20 min · transcurrido 00:04», «Desvío de inicio: −35 h 4 min», «Después: cierre de la reunión», «Al finalizar esta actividad, cerrá la reunión desde «Más acciones».», bloques plegados «Enviar mensaje» y «Planificado vs. real», «Tenés el control del vivo. Soltar el control · Ceder a Elegir Producción o Admin» y barra «⋯ / Finalizar y avanzar».</p>
+ </div>
+ <div class="col new"><span class="tag">Propuesta · vista escenario</span>
+  <div class="ph">
+   <div class="body" style="gap:12px;padding-top:16px">
+    <div class="row sb m"><span>Reunión de oración</span><span>22:56</span></div>
+    <div class="card" style="border-color:var(--ok);padding:16px 12px"><span class="mk">1</span>
+      <span class="m" style="font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11px">Ahora · Actividad ficticia auditoria</span>
+      <span style="font-family:var(--f-display);font-weight:700;font-size:64px;line-height:1;color:var(--ok)">19:43</span><span class="mk r" style="top:60px">2</span>
+      <span class="m">restantes · de 20 min · en hora</span>
+      <div class="bar"><i style="width:2%"></i></div></div>
+    <div class="card flat"><span class="m" style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700">Sigue</span><span class="h">Cierre de la reunión</span><span class="m">a las 23:15</span></div>
+    <div class="card" style="border-color:var(--warn);border-style:dashed"><span class="mk">4</span><span class="m" style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase">Mensaje para escenario</span><span class="h">Faltan 5 minutos</span></div>
+    <div class="row sb m" style="font-size:12px"><span>Controles ⌃</span><span>Salir</span></div><span class="mk" style="position:static;display:inline-block;align-self:flex-start">3</span>
+   </div>
+  </div>
+  <p class="m" style="font-size:.85rem;max-width:340px">El número cambia de color: verde hasta el último cuarto del tiempo, naranja en el último cuarto, rojo con «+0:42» cuando se pasa. El botón «Finalizar y avanzar» aparece solo al abrir «Controles ⌃».</p>
+ </div>
+</div>
+<ul class="notes">
+ <li><div><b>La vista escenario muestra el tiempo transcurrido en grande, y la consola el restante.</b><span>En la consola el número grande es 19:56 («quedan») y en el escenario es 00:17 (transcurrido), con «quedan 19:43» chiquito debajo. Quien sube a hablar necesita saber cuánto le queda, no cuánto pasó. Propuesta: restante en grande en las dos vistas.</span></div></li>
+ <li><div><b>Sin color de estado.</b><span>El número es blanco desde el minuto 0 hasta el minuto 20 y no cambia cuando se acaba el tiempo. Propuesta: verde, naranja y rojo, siempre con el texto («en hora», «último cuarto», «+0:42») para no depender solo del color.</span></div></li>
+ <li><div><b>Un botón de operador en una pantalla de escenario.</b><span>La vista escenario lleva «Finalizar y avanzar» a lo ancho, pegado abajo. En un monitor que se ve de lejos, un toque accidental cierra la actividad. Propuesta: botón oculto detrás de «Controles», o una vista escenario de solo lectura con su propio enlace.</span></div></li>
+ <li><div><b>El mensaje al escenario funciona, pero se queda chico.</b><span>Probado: el panel «Enviar mensaje» ofrece «Para: Escenario / Todos los equipos», atajos «Estirar 2 min», «Ir cerrando», «Cortar ya», «Subir al escenario», un campo de 80 caracteres y «Mostrar en escenario». Al enviar «Ir cerrando», la vista escenario muestra arriba una tarjeta «MENSAJE · Ir cerrando» y la consola un aviso «Mensaje en escenario: «Ir cerrando»» con «Quitar del escenario». Funciona bien. Mejoras: letra tan grande como el título de la actividad, que el mensaje no se quede si nadie lo quita (hoy «hasta que lo quites o lo reemplaces») y mostrar cuánto hace que se envió. Los atajos «Cortar ya» y «Estirar 2 min» no dicen que además cambian el tiempo o solo muestran texto: sin probar.</span></div></li>
+ <li><div><b>«Desvío de inicio: −35 h 4 min».</b><span>Salió así porque la reunión de prueba estaba planificada para dos días después, pero el formato muestra horas sueltas con signo menos. Propuesta: «Empezó 35 h antes» si es raro, y «En hora», «+3 min tarde», «2 min antes» en el uso normal.</span></div></li>
+ <li><div><b>Cada rol ve algo distinto, y hoy lo explica una frase.</b><span>Producción opera y ve «Tenés el control del vivo». El Responsable de área ve la misma consola en solo lectura con «Vista de consulta. Para operar se necesita permiso global de operación en vivo.» y sin «Enviar mensaje». El menú del Responsable no tiene «En vivo»: solo llega desde el cronograma. Propuesta: una pastilla «Solo ver» fija arriba y «En vivo» en el menú de todos cuando hay una reunión en curso.</span></div></li>
+ <li><div><b>Consola con una columna angosta en pantallas grandes.</b><span>En escritorio, la tarjeta «Ahora» ocupa un tercio del ancho y el resto queda vacío; la barra de acciones tapa parte de la tarjeta. Propuesta: dos columnas (ahora y siguiente a la izquierda, mensajes y control a la derecha) y la barra de acciones fuera del contenido.</span></div></li>
+ <li><div><b>Un error con la causa correcta, pero mal explicado.</b><span>«Prueba en vivo ficticia» mostró «No se pudo sincronizar la reunión. Revisá tu conexión y permisos.» con Producción. Averigüé la causa: esa reunión pertenece a otra organización, así que el rechazo era correcto. El mensaje no distingue entre falta de conexión, falta de permiso y reunión de otra organización. Propuesta: tres textos distintos.</span></div></li>
+</ul>
+<p class="m" style="font-size:.85rem;margin-top:10px">Probado: consola de Producción en escritorio y móvil, vista escenario en escritorio y móvil, envío de mensaje al escenario, y la consola en solo lectura con Responsable, Consulta y Colabora (las tres muestran «Vista de consulta. Para operar se necesita permiso global de operación en vivo.» y ocultan «Enviar mensaje»). Solo ve no se abrió, pero usa los mismos permisos que Colabora. «Más acciones» ofrece «Finalizar actividad sin avanzar», «Sincronizar ahora» y «Cerrar reunión»; los listé pero no los ejecuté. Sin probar: ejecutar «Ceder a», «Cerrar reunión» y el aviso de feedback posterior; y la pantalla proyectada en un monitor real, que necesita un monitor y a una persona que lo mire.</p>
+</section>
+
+<section>
+<h2>Orden sugerido</h2>
+<ul class="notes">
+ <li><div><b>Agenda pública (1.2):</b><span>sacar el menú interno al invitado. Es una corrección de producto.</span></div></li>
+ <li><div><b>Inicio del admin:</b><span>tarjeta principal con barra y botón, y chips de áreas. Es lo que más se nota.</span></div></li>
+ <li><div><b>Cronograma e Ingreso:</b><span>botón primario único, filtros en una línea y copy.</span></div></li>
+ <li><div><b>Paleta e identidad:</b><span>al final, con la migración de tokens que ya tenés pendiente.</span></div></li>
+</ul>
+<ul class="notes">
+ <li><div><b>Primero lo que afecta a todos los roles:</b><span>una sola pantalla «No tenés acceso a esto», el menú por rol completo (con el invitado sin menú interno) y el botón «Vincularme» para el admin.</span></div></li>
+ <li><div><b>Después los datos de prueba:</b><span>«Prueba técnica de correo», «da ia juuu», «Prueba Preview» y el prefijo «DEMO · » antes de que entre gente real.</span></div></li>
+</ul>
+<h3 style="margin-top:24px">Lo que no pude verificar</h3>
+<p class="m">El calendario de días de Disponibilidad, el detalle de una persona y de un repertorio, y varias rutas de Solo ve, Colabora y Producción (Administración, Reportes, Personas y Pedidos en los dos primeros; Mi área en Producción). Los siete roles se probaron con sesión, pero no con todas las rutas. Las pruebas no se hicieron en el Supabase real, que es el mismo para Preview y Production. Los datos «DEMO» son los reales de la app; las fechas, horas y porcentajes de las propuestas son ejemplos.</p>
+</section>
+</main>

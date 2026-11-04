@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { AgendaView } from "@/components/agenda/agenda-view";
 import {
@@ -26,6 +26,10 @@ export function ScopedAgenda({
   personalized: boolean;
 }) {
   const [scope, setScope] = useState<AgendaScope>("all");
+  // A shared literal name joins every copy in the document into one radio
+  // group (e.g. the streamed copy before React swaps it in), and checking one
+  // copy unchecks the other behind React's back.
+  const group = useId();
   if (!personalized) return <AgendaView blocks={blocks} editHref={editHref} />;
   const { visible, hidden } = scopeAgenda(blocks, scope);
   const count = (s: AgendaScope) => scopeAgenda(blocks, s).visible.length;
@@ -37,7 +41,7 @@ export function ScopedAgenda({
           <label key={s}>
             <input
               type="radio"
-              name="agenda-scope"
+              name={group}
               checked={scope === s}
               onChange={() => setScope(s)}
             />{" "}

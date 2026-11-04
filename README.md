@@ -9,9 +9,10 @@ PWA en español para planificar y coordinar las reuniones de Unidos para Servir.
 | Necesito… | Ver |
 | --- | --- |
 | Saber en qué estado está el proyecto | [docs/STATUS.md](docs/STATUS.md) (vigente, se actualiza con cada cambio) |
+| Un panorama del proyecto verificado contra el código | [docs/informes/INFORME-PROYECTO-2026-11-03.md](docs/informes/INFORME-PROYECTO-2026-11-03.md) (arquitectura, seguridad, calidad, hallazgos y qué leer) |
 | Qué se lanzó y cómo volver atrás | [docs/PRODUCTION-RELEASE.md](docs/PRODUCTION-RELEASE.md), [docs/RECUPERACION.md](docs/RECUPERACION.md) |
 | Alcance aprobado y decisiones | [docs/PRD.md](docs/PRD.md), [docs/DECISIONS.md](docs/DECISIONS.md), [AGENTS.md](AGENTS.md) |
-| Qué queda pendiente ahora | [docs/PENDIENTES-2026-10-27.md](docs/PENDIENTES-2026-10-27.md) |
+| Qué queda pendiente ahora | [docs/STATUS.md](docs/STATUS.md) (sección «Pendiente») y el [informe](docs/informes/INFORME-PROYECTO-2026-11-03.md#8-estado-de-entrega); [PENDIENTES-2026-10-27](docs/archivo/PENDIENTES-2026-10-27.md) es histórico |
 | Cómo trabajar y subir cambios | [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) |
 | Qué sigue | [docs/ROADMAP-V2.md](docs/ROADMAP-V2.md) (el [ROADMAP](docs/ROADMAP.md) original se conserva como historial) |
 | Montar un entorno | [docs/SETUP.md](docs/SETUP.md) |
@@ -34,9 +35,13 @@ Para conectar datos, copiá `.env.example` a `.env.local` y completá las variab
 
 ## Verificación
 
+GitHub Actions está apagado: la verificación es local y obligatoria. `npm run verify` corre todo y deja un bloque para pegar en el PR (ver [CONTRIBUTING.md](CONTRIBUTING.md)). Los pasos sueltos:
+
 ```sh
+npm run verify
 npm run lint
 npm run typecheck
+npm run format:check
 npm test
 npm run test:coverage
 npm run build
@@ -56,7 +61,7 @@ Las E2E usan el build de producción sin backend configurado. La suite SQL/RLS u
 - `supabase/migrations/`: esquema, RLS, constraints, RPCs y snapshots reproducibles.
 - `supabase/seed.sql`: solo identidades ficticias de dominio, **sin usuarios Auth**.
 - `tests/`: dominio, Auth mockeado, SQL/RLS ejecutado y PWA; Playwright desktop/mobile.
-- `.github/workflows/ci.yml`: lint, typecheck, tests/cobertura, build y E2E base/autenticadas en CI.
+- `.github/workflows/ci.yml`: lint, typecheck, tests/cobertura, build y E2E base/autenticadas. **GitHub Actions está apagado desde el 03/11/2026**: la verificación es local (ver [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## Reglas del producto
 

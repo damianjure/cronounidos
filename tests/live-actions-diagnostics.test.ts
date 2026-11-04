@@ -5,7 +5,11 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "user-agent": "Mozilla/5.0 (iPhone)" }),
 }));
-import { controlLive, operateLive } from "@/app/(interno)/en-vivo/[id]/actions";
+import {
+  controlLive,
+  operateLive,
+  readLive,
+} from "@/app/(interno)/en-vivo/[id]/actions";
 
 const meetingId = "11111111-1111-4111-8111-111111111111";
 const command = {
@@ -17,10 +21,16 @@ const command = {
 let rpc: ReturnType<typeof vi.fn>;
 beforeEach(() => {
   rpc = vi.fn();
-  access.mockResolvedValue({ state: "approved", orgId: "org-1", client: { rpc } });
+  access.mockResolvedValue({
+    state: "approved",
+    orgId: "org-1",
+    client: { rpc },
+  });
 });
 const stored = () =>
-  rpc.mock.calls.filter(([fn]) => fn === "record_diagnostic_event").map(([, a]) => a);
+  rpc.mock.calls
+    .filter(([fn]) => fn === "record_diagnostic_event")
+    .map(([, a]) => a);
 
 it("records why a live transition failed, keeping the user message", async () => {
   rpc.mockImplementation(async (fn: string) =>
@@ -30,7 +40,9 @@ it("records why a live transition failed, keeping the user message", async () =>
   );
   const result = await operateLive(command);
   expect(result).toMatchObject({ ok: false, denied: false });
-  expect(result.ok || result.message).toContain("Otra persona tiene el control");
+  expect(result.ok || result.message).toContain(
+    "Otra persona tiene el control",
+  );
   expect(stored()).toEqual([
     expect.objectContaining({
       p_org: "org-1",
@@ -41,6 +53,23 @@ it("records why a live transition failed, keeping the user message", async () =>
       p_device: "ios",
     }),
   ]);
+});
+
+it("gives start and close their own message when the person cannot lead the live", async () => {
+  rpc.mockImplementation(async (fn: string) =>
+    fn === "transition_live"
+      ? {
+          error: {
+            message:
+              "Only the Responsable or Admin can start or close the meeting",
+          },
+        }
+      : { error: null },
+  );
+  const result = await operateLive(command);
+  expect(result).toMatchObject({ ok: false, denied: false });
+  expect(result.ok || result.message).toContain("Responsable de Programa");
+  expect(stored()).toEqual([expect.objectContaining({ p_name: "lead_only" })]);
 });
 
 it("uses the shared denial reason for a Forbidden live transition", async () => {
@@ -65,7 +94,8 @@ it("keeps a technical transition failure distinct from access denial", async () 
   expect(await operateLive(command)).toMatchObject({
     ok: false,
     denied: false,
-    message: "No se pudo realizar la transición. Revisá conexión, permiso y estado actual.",
+    message:
+      "No se pudo realizar la transición. Revisá conexión, permiso y estado actual.",
   });
 });
 
@@ -89,3 +119,33 @@ it("does not record anything when the command succeeds", async () => {
   await controlLive(meetingId, "take");
   expect(stored()).toEqual([]);
 });
+
+// One case per cause a live read can fail for. «Other organization» and
+// «meeting does not exist» are indistinguishable on purpose: get_live_snapshot
+// answers Forbidden for both, so a person cannot probe other organizations.
+it.each([
+  [
+    "a lost connection",
+    "TypeError: fetch failed",
+    { denied: false, message: "Sin conexión. Revisá tu internet." },
+  ],
+  [
+    "a missing permission",
+    "Forbidden",
+    { denied: true, message: "No tenés permiso para operar esta reunión." },
+  ],
+  [
+    "a meeting of another organization or that does not exist",
+    "Forbidden",
+    { denied: true, message: "No tenés permiso para operar esta reunión." },
+  ],
+])(
+  "reads a live meeting that fails because of %s",
+  async (_cause, error, expected) => {
+    rpc.mockImplementation(async () => ({
+      data: null,
+      error: { message: error },
+    }));
+    expect(await readLive(meetingId)).toMatchObject({ ok: false, ...expected });
+  },
+);

@@ -3,6 +3,7 @@ import { requireAccess } from "@/lib/auth";
 import { dateLabel } from "@/lib/date-label";
 import { listFilters } from "@/lib/schedule-list";
 import { loadNavContext } from "@/lib/nav-context";
+import { isProducer } from "@/lib/nav";
 import {
   areaPrepSchema,
   areaProgress,
@@ -10,10 +11,14 @@ import {
   indicationRows,
   stateLabel,
 } from "@/lib/area-prep";
+import { pendingReviewsSchema } from "@/lib/review-inbox";
+import { PendingReviews } from "@/components/area/pending-reviews";
 import { SubmitButton } from "@/components/submit-button";
 import { TaskForm } from "@/components/area/task-form";
 import {
+  decideAreaProposal,
   deleteAreaTask,
+  proposeAreaTask,
   saveAreaIndication,
   setAreaState,
   setAreaTaskDone,
@@ -27,6 +32,9 @@ const messages: Record<string, string> = {
   "ok=cierre": "Cierre actualizado.",
   "ok=estado": "Estado del área actualizado.",
   "ok=indicacion": "Indicación guardada.",
+  "ok=propuesta-aceptada": "Propuesta aceptada: ya es una tarea del área.",
+  "ok=propuesta-rechazada": "Propuesta rechazada.",
+  "ok=propuesta-enviada": "Propuesta enviada. Espera al Responsable del área.",
 };
 
 /** Responsable «Mi área» / Colabora: tasks and area state for one meeting. */
@@ -41,21 +49,40 @@ export default async function MyArea({
   if (a.state !== "approved") return null;
   const params = await searchParams;
   const ctx = await loadNavContext(a.client, a.orgId, a.user.id);
-  const privileged = !!ctx && (ctx.admin || ctx.special === "production");
+  const privileged = !!ctx && isProducer(ctx);
   const mine = ctx?.areas ?? [];
-  const teams = privileged
-    ? ((
-        await a.client
-          .from("teams")
-          .select("id,name")
-          .eq("org_id", a.orgId)
-          .eq("active", true)
-          .order("name")
-      ).data ?? [])
-    : [];
-  const areas = mine.length
-    ? mine.map((x) => ({ id: x.teamId, name: x.name }))
-    : teams.map((t) => ({ id: t.id, name: t.name as string }));
+  // Every active team: Admin and the Programa Responsable follow all of them,
+  // and everyone needs the area_key to know which one is Programa.
+  const teamRows =
+    (
+      await a.client
+        .from("teams")
+        .select("id,name,area_key")
+        .eq("org_id", a.orgId)
+        .eq("active", true)
+        .order("name")
+    ).data ?? [];
+  const teams = privileged ? teamRows : [];
+  const programTeamId =
+    teamRows.find((t) => t.area_key === "program")?.id ?? null;
+  const canPropose =
+    (ctx?.programLevel === "responsible" ||
+      ctx?.programLevel === "collaborator") &&
+    programTeamId !== null;
+  // Only who can publish gets the inbox; a refusal or bad shape just hides it.
+  const inboxResult = privileged
+    ? await a.client.rpc("list_pending_reviews", { p_org: a.orgId })
+    : null;
+  const inbox = inboxResult
+    ? pendingReviewsSchema.safeParse(inboxResult.data)
+    : null;
+  const pendingReviews =
+    inbox?.success && !inboxResult?.error ? inbox.data : [];
+  // Admin and the Programa Responsable follow every area; the rest only their own.
+  const areas =
+    mine.length && !privileged
+      ? mine.map((x) => ({ id: x.teamId, name: x.name }))
+      : teams.map((t) => ({ id: t.id, name: t.name as string }));
   if (areas.length === 0)
     return (
       <section className="panel">
@@ -82,6 +109,11 @@ export default async function MyArea({
       <div className="page-heading">
         <div>
           <h1>Mi área · {area.name}</h1>
+          {mine.find((x) => x.teamId === area.id)?.level === "viewer" && (
+            <p>
+              <span className="pill live-readonly">Solo ver</span>
+            </p>
+          )}
           <p className="muted">
             Preparación de la reunión, aparte de la cobertura de personas.
           </p>
@@ -106,43 +138,46 @@ export default async function MyArea({
           la reunión se haya cerrado.
         </p>
       )}
-      {areas.length > 1 && (
-        <nav aria-label="Áreas" className="auth-links">
-          {areas.map((x) => (
-            <Link
-              key={x.id}
-              href={`/mi-area?area=${x.id}${meeting ? `&meeting=${meeting.id}` : ""}`}
-              aria-current={x.id === area.id ? "page" : undefined}
-            >
-              {x.name}
-            </Link>
-          ))}
-        </nav>
-      )}
+      <PendingReviews reviews={pendingReviews} />
       {meetings.length === 0 ? (
         <section className="panel">
           <p className="muted">No hay próximas reuniones para preparar.</p>
         </section>
       ) : (
         <>
-          <nav aria-label="Reuniones" className="auth-links">
-            {meetings.map((m) => (
-              <Link
-                key={m.id}
-                href={`/mi-area?area=${area.id}&meeting=${m.id}`}
-                aria-current={m.id === meeting?.id ? "page" : undefined}
-              >
-                {m.title} · {dateLabel(m.date)}
-              </Link>
-            ))}
-          </nav>
+          <form method="get" className="area-picker">
+            {areas.length > 1 && (
+              <label className="field">
+                Área
+                <select name="area" defaultValue={area.id}>
+                  {areas.map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label className="field">
+              Reunión
+              <select name="meeting" defaultValue={meeting?.id}>
+                {meetings.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.title} · {dateLabel(m.date)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <SubmitButton variant="outline">Ver</SubmitButton>
+          </form>
           {meeting && (
             <Preparation
               client={a.client}
               orgId={a.orgId}
               meeting={meeting.id}
               team={area.id}
-              production={ctx?.special === "production"}
+              production={ctx?.programLevel === "responsible"}
+              canPropose={canPropose && area.id !== programTeamId}
             />
           )}
         </>
@@ -157,6 +192,7 @@ async function Preparation({
   meeting,
   team,
   production,
+  canPropose,
 }: {
   client: Awaited<ReturnType<typeof requireAccess>> extends infer T
     ? T extends { client: infer C }
@@ -167,23 +203,41 @@ async function Preparation({
   meeting: string;
   team: string;
   production: boolean;
+  canPropose: boolean;
 }) {
   const prep = await client.rpc("list_area_prep", {
     p_meeting: meeting,
     p_team: team,
   });
   const parsed = areaPrepSchema.safeParse(prep.data);
-  if (prep.error || !parsed.success)
+  // «Forbidden» means this person has no task here; anything else is a failure.
+  if (
+    (prep.error && !/forbidden/i.test(prep.error.message)) ||
+    (!prep.error && !parsed.success)
+  )
     return (
       <section className="panel">
-        <p className="muted" role="status">
-          No tenés tareas asignadas en esta reunión, así que no se muestra el
-          contenido de tu área.
+        <p className="notice error" role="alert">
+          No pudimos cargar tu área. Probá de nuevo en un rato.
         </p>
       </section>
     );
-  const { tasks, state, canManage } = parsed.data;
+  if (!parsed.success)
+    return (
+      <section className="panel home-step">
+        <p className="home-next-kicker">Tu próximo paso</p>
+        <p className="empty" role="status">
+          Sin tareas en esta reunión. Solo ves lo asignado a vos.
+        </p>
+        <Link className="link-action" href="/inicio">
+          Ver mis asignaciones
+        </Link>
+      </section>
+    );
+  const { tasks, state, canManage, proposals } = parsed.data;
   const progress = areaProgress(tasks);
+  const nextTask =
+    tasks.find((t) => t.required && !t.done) ?? tasks.find((t) => !t.done);
   const [blocksResult, indicationsResult, peopleResult] = await Promise.all([
     client.rpc("list_area_blocks", { p_meeting: meeting, p_team: team }),
     client.rpc("list_block_indications", { p_meeting: meeting }),
@@ -215,6 +269,13 @@ async function Preparation({
     .sort((x, y) => x.name.localeCompare(y.name, "es"));
   return (
     <>
+      {nextTask && (
+        <section className="panel home-step" aria-labelledby="area-next-title">
+          <p className="home-next-kicker">Tu próximo paso</p>
+          <h2 id="area-next-title">{nextTask.title}</h2>
+          <p className="muted">{progress.label}</p>
+        </section>
+      )}
       <section className="panel" aria-labelledby="state-title">
         <h2 id="state-title">
           Estado del área <span className="pill">{stateLabel(state)}</span>
@@ -230,7 +291,11 @@ async function Preparation({
             <input type="hidden" name="meeting" value={meeting} />
             <input type="hidden" name="team" value={team} />
             {/* One tap saves: a select plus a separate save button was easy to leave unsaved. */}
-            <div className="area-state-choice" role="group" aria-label="Cambiar estado">
+            <div
+              className="area-state-choice"
+              role="group"
+              aria-label="Cambiar estado"
+            >
               {areaStates.map((s) => (
                 <SubmitButton
                   key={s}
@@ -267,7 +332,7 @@ async function Preparation({
                 <span className="pill">
                   {task.done
                     ? task.doneByProduction
-                      ? "Listo · Producción"
+                      ? "Listo · Programa"
                       : "Lista"
                     : "Pendiente"}
                 </span>
@@ -293,7 +358,7 @@ async function Preparation({
                     {task.done
                       ? "Reabrir"
                       : production && !canManage
-                        ? "Marcar Listo · Producción"
+                        ? "Marcar Listo · Programa"
                         : "Marcar lista"}
                   </SubmitButton>
                 </form>
@@ -331,6 +396,78 @@ async function Preparation({
           </details>
         )}
       </section>
+      {(proposals.length > 0 || canPropose) && (
+        <section className="panel" aria-labelledby="proposals-title">
+          <h2 id="proposals-title">Propuestas de Programa</h2>
+          {proposals.length === 0 && (
+            <p className="muted">No hay propuestas en espera.</p>
+          )}
+          <ul className="member-list">
+            {proposals.map((proposal) => (
+              <li key={proposal.id}>
+                <h3>
+                  {proposal.title}{" "}
+                  <span className="pill">
+                    {proposal.required ? "Necesaria" : "Opcional"}
+                  </span>
+                </h3>
+                {proposal.note && <p>{proposal.note}</p>}
+                {proposal.canDecide ? (
+                  <form
+                    action={decideAreaProposal}
+                    className="area-state-choice"
+                  >
+                    <input type="hidden" name="meeting" value={meeting} />
+                    <input type="hidden" name="team" value={team} />
+                    <input type="hidden" name="task" value={proposal.id} />
+                    <SubmitButton name="decision" value="accept">
+                      Aceptar
+                    </SubmitButton>
+                    <SubmitButton
+                      name="decision"
+                      value="reject"
+                      variant="outline"
+                    >
+                      Rechazar
+                    </SubmitButton>
+                  </form>
+                ) : (
+                  <p className="muted">
+                    {proposal.mine ? "Enviada por vos · " : ""}en espera del
+                    Responsable del área
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+          {canPropose && (
+            <details>
+              <summary>Proponer una tarea</summary>
+              <form action={proposeAreaTask} className="auth-form">
+                <input type="hidden" name="meeting" value={meeting} />
+                <input type="hidden" name="team" value={team} />
+                <label className="field">
+                  Tarea
+                  <input name="title" required maxLength={120} />
+                </label>
+                <label className="field">
+                  Nota (opcional)
+                  <textarea name="note" maxLength={1000} rows={3} />
+                </label>
+                <label>
+                  <input type="checkbox" name="required" defaultChecked />{" "}
+                  Necesaria
+                </label>
+                <SubmitButton variant="outline">Enviar propuesta</SubmitButton>
+              </form>
+              <p className="muted">
+                Queda como propuesta hasta que el Responsable del área la
+                acepte; no cuenta para la cobertura ni avisa a nadie.
+              </p>
+            </details>
+          )}
+        </section>
+      )}
       <section className="panel" aria-labelledby="ind-title">
         <h2 id="ind-title">Indicaciones por bloque</h2>
         <p className="muted">

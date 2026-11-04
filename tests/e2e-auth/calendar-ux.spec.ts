@@ -17,16 +17,16 @@ test("calendario: leyenda visible y crear solo en el día con intención", async
   await login(page);
   // A month far from fixtures: every day is empty.
   await page.goto("/calendario?month=2031-03");
-  const legend = page.getByRole("list", { name: "Cómo leer los indicadores" });
-  await expect(legend.getByRole("listitem")).toHaveCount(4);
-  await expect(legend).toContainText("Menos de 60%");
+  await expect(page.locator(".calendar-legend")).toContainText(
+    "rojo menos de 60%",
+  );
   await page.mouse.move(0, 0);
   const opacity = (day: string) =>
     page
       .getByRole("link", { name: `Crear reunión el ${day}` })
       .evaluate((link) => getComputedStyle(link).opacity);
   await page
-    .getByRole("button", { name: "Ver reuniones del 2031-03-10" })
+    .getByRole("button", { name: "Ver reuniones del 10 de marzo" })
     .click();
   await page.mouse.move(0, 0);
   await expect.poll(() => opacity("2031-03-12")).toBe("0");

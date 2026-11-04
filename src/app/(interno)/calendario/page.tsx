@@ -6,10 +6,10 @@ import {
   CalendarLegend,
   CalendarMonth,
   MeetingLink,
+  MonthNav,
 } from "@/components/calendar/calendar-month";
 import { argentinaDate } from "@/lib/schedule-list";
 import { notFound } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { requireAccess } from "@/lib/auth";
 import { calendarSnapshot, monthRange } from "@/lib/calendar/model";
 import {
@@ -144,29 +144,7 @@ export default async function Calendar({
       <section className="panel calendar-panel" aria-label="Calendario mensual">
         <div className="section-title">
           <h2>{monthTitle}</h2>
-          <nav className="editor-toolbar" aria-label="Cambiar mes">
-            <Button asChild variant="outline">
-              <Link
-                href={`/calendario?month=${range.previous}`}
-                aria-label="Mes anterior"
-              >
-                Anterior
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/calendario" aria-label="Mes actual">
-                Este mes
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link
-                href={`/calendario?month=${range.next}`}
-                aria-label="Mes siguiente"
-              >
-                Siguiente
-              </Link>
-            </Button>
-          </nav>
+          <MonthNav previous={range.previous} next={range.next} />
         </div>
         <CalendarLegend />
         <CalendarMonth

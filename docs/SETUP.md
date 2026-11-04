@@ -38,6 +38,7 @@ Las seeds locales contienen una organización `unidos-demo`, personas y equipos 
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Cliente/servidor | Publishable key pública del mismo proyecto |
 | `SUPABASE_SECRET_KEY` | **Solo servidor** | Clave privilegiada para altas/invitaciones del administrador; no se usa para saltarse RLS en consultas normales |
 | `APP_URL` | Servidor | Origen canónico de la app, ej. `http://localhost:3000` o el dominio HTTPS final |
+| `ACCESS_REQUEST_ORG_SLUG` | **Solo servidor** | Organización a la que una cuenta pendiente solicita acceso: `unidos-demo` con la seed local, `unidos` en Production. Sin un valor válido la pantalla pendiente no ofrece «Solicitar acceso» |
 
 Nunca poner secret/service-role keys en `NEXT_PUBLIC_*`, GitHub, logs o formularios. Guardar valores reales solo en variables de entorno seguras; `.env.local` está ignorado. Sin las dos variables públicas la app funciona como base **sin conectar**. Sin clave segura funcionan las sesiones normales, pero no las altas/invitaciones administrativas.
 
@@ -213,7 +214,7 @@ Prueba reproducible exclusivamente local: con el stack Supabase en 54321/54322 y
 
 ## CLI local de pruebas — 20/10/2026
 
-En este host, Supabase 2.101.0 falla por firma inválida/SIGKILL. Para esta verificación se usó CLI oficial 2.121.0 aislada vía npm exec, sin modificar el CLI global ni desactivar protecciones; el stack Crono existente y sus puertos siguen iguales. Comandos y avisos deprecados documentados en [cierre UX](UX-HARDENING-2026-10-20.md#entorno-de-pruebas). No ejecutar status -o json en salidas públicas: el runner consume sus credenciales de forma privada y restringida a localhost.
+En este host, Supabase 2.101.0 falla por firma inválida/SIGKILL. Para esta verificación se usó CLI oficial 2.121.0 aislada vía npm exec, sin modificar el CLI global ni desactivar protecciones; el stack Crono existente y sus puertos siguen iguales. Comandos y avisos deprecados documentados en [cierre UX](archivo/UX-HARDENING-2026-10-20.md#entorno-de-pruebas). No ejecutar status -o json en salidas públicas: el runner consume sus credenciales de forma privada y restringida a localhost.
 
 
 ## Activación de contactos — 20/10/2026

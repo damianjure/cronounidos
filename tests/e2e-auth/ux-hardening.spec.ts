@@ -7,9 +7,7 @@ async function login(page: Page) {
   await page
     .getByLabel("Contraseña", { exact: true })
     .fill(process.env.E2E_TEST_PASSWORD!);
-  await page
-    .getByRole("button", { name: "Ingresar", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Ingresar", exact: true }).click();
   await expect(page).toHaveURL(/\/inicio$/);
 }
 test("error de zona horaria identifica campo y conserva todos los valores", async ({
@@ -110,6 +108,9 @@ test("alta con nombre vacío de espacios muestra error vinculado sin enviar corr
     .fill("no-create@cronounidos.invalid");
   await page
     .getByLabel("Contraseña", { exact: true })
+    .fill("clave-ficticia-segura");
+  await page
+    .getByLabel("Repetí la contraseña", { exact: true })
     .fill("clave-ficticia-segura");
   await page
     .getByRole("button", { name: "Crear una cuenta", exact: true })

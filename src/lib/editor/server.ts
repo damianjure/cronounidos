@@ -3,12 +3,14 @@ import { cache } from "react";
 import { accessContext } from "@/lib/auth";
 import { snapshotSchema, type Catalog, fieldDefinition } from "./model";
 import { z } from "zod";
+import { reviewSchema, type MeetingReview } from "./review";
 export class EditorPermissionDeniedError extends Error {
-  readonly reason = "Crear y editar reuniones es para Producción y Admin.";
+  readonly reason =
+    "Crear y editar reuniones es para Admin y el equipo de Programa.";
 
   constructor() {
     super(
-      "Necesitás el rol Producción o Admin para editar cronogramas.",
+      "Necesitás un perfil Editor o permisos de planificación completos para editar cronogramas.",
     );
     this.name = "EditorPermissionDeniedError";
   }
@@ -24,6 +26,46 @@ export const editorContext = cache(async function editorContext() {
   if (!data) throw new EditorPermissionDeniedError();
   return a;
 });
+// Publishing needs `publish` on top of the draft permissions; the database
+// enforces it, this only decides whether the editor offers the button. It
+// fails closed (no button, editor still usable) so a missing migration or a
+// transient error never takes the draft down with it. Only the error code is
+// logged: never SQL details.
+export async function canPublish() {
+  const a = await editorContext();
+  try {
+    const { data, error } = await a.client.rpc("can_publish_meetings", {
+      p_org: a.orgId,
+    });
+    if (error) {
+      console.error("can_publish_meetings failed", error.code ?? "unknown");
+      return false;
+    }
+    return data === true;
+  } catch {
+    console.error("can_publish_meetings failed", "unavailable");
+    return false;
+  }
+}
+// The pending review (or returned reason) of a draft. Fails closed to «no
+// review» so a missing migration never takes the editor down.
+export async function loadReview(meetingId: string): Promise<MeetingReview> {
+  const a = await editorContext();
+  try {
+    const { data, error } = await a.client.rpc("get_meeting_review", {
+      p_meeting: meetingId,
+    });
+    if (error) {
+      console.error("get_meeting_review failed", error.code ?? "unknown");
+      return null;
+    }
+    const parsed = reviewSchema.safeParse(data);
+    return parsed.success ? parsed.data : null;
+  } catch {
+    console.error("get_meeting_review failed", "unavailable");
+    return null;
+  }
+}
 export async function loadSnapshot(meetingId: string) {
   const a = await editorContext();
   const { data, error } = await a.client.rpc("get_editor_snapshot", {

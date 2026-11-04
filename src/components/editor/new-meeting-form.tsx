@@ -42,6 +42,54 @@ export function NewMeetingForm({
       <h1>Nueva reunión</h1>
       <form action={action} ref={formRef}>
         <RequiredLegend />
+        {[
+          ["meetingTypeId", "Tipo", types],
+          ["templateId", "Plantilla", templates],
+        ].map(([name, label, items]) => (
+          <label className="field" key={name as string}>
+            {label as string}
+            <select
+              aria-label={String(label)}
+              name={name as string}
+              {...input(String(name))}
+            >
+              <option value="">Sin {String(label).toLowerCase()}</option>
+              {(items as CatalogItem[]).map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+            {fieldError(String(name))}
+          </label>
+        ))}
+        {values.templateId && (
+          <fieldset className="field">
+            <legend>Indicaciones de la plantilla</legend>
+            <label>
+              <input
+                type="radio"
+                name="indications"
+                value="copy"
+                defaultChecked
+                disabled={pending}
+              />{" "}
+              Copiarlas
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="indications"
+                value="empty"
+                disabled={pending}
+              />{" "}
+              Empezar vacías
+            </label>
+            <small>
+              Las tareas de las áreas se copian siempre, sin personas asignadas.
+            </small>
+          </fieldset>
+        )}
         <label className="field">
           <RequiredLabel>Título</RequiredLabel>
           <input
@@ -98,11 +146,7 @@ export function NewMeetingForm({
           {fieldError("repeatUntil")}
           <small>Crea hasta 12 reuniones iguales, una por semana.</small>
         </label>
-        {[
-          ["meetingTypeId", "Tipo", types],
-          ["seriesId", "Serie", series],
-          ["templateId", "Plantilla", templates],
-        ].map(([name, label, items]) => (
+        {[["seriesId", "Serie", series]].map(([name, label, items]) => (
           <label className="field" key={name as string}>
             {label as string}
             <select
@@ -120,33 +164,6 @@ export function NewMeetingForm({
             {fieldError(String(name))}
           </label>
         ))}
-        {values.templateId && (
-          <fieldset className="field">
-            <legend>Indicaciones de la plantilla</legend>
-            <label>
-              <input
-                type="radio"
-                name="indications"
-                value="copy"
-                defaultChecked
-                disabled={pending}
-              />{" "}
-              Copiarlas
-            </label>
-            <label>
-              <input
-                type="radio"
-                name="indications"
-                value="empty"
-                disabled={pending}
-              />{" "}
-              Empezar vacías
-            </label>
-            <small>
-              Las tareas de las áreas se copian siempre, sin personas asignadas.
-            </small>
-          </fieldset>
-        )}
         {state.message && (
           <p className="form-message error" role="alert" tabIndex={-1}>
             {state.message}

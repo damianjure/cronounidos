@@ -93,7 +93,10 @@ insert into public.assignments(id,org_id,meeting_id,position_id,person_id) value
   ).toEqual([asg1]);
 });
 it("planning hears when someone answers they cannot serve; the person does not", async () => {
-  await as(4, `select public.confirm_assignment('${asg1}','unavailable','Viajo ese día')`);
+  await as(
+    4,
+    `select public.confirm_assignment('${asg1}','unavailable','Viajo ese día')`,
+  );
   for (const user of [1, 3, 5]) {
     const rows = await kinds(user, "planner_unavailable_response");
     expect(rows.map((r) => r.assignment_id)).toEqual([asg1]);
@@ -181,7 +184,10 @@ it("the confirmations list carries the current decline reason for the person, an
         )
       ).rows[0] as { r: { assignments: Row[] } }
     ).r.assignments.find((a) => a.id === asg2)!;
-  await as(4, `select public.confirm_assignment('${asg2}','unavailable','Operación el sábado')`);
+  await as(
+    4,
+    `select public.confirm_assignment('${asg2}','unavailable','Operación el sábado')`,
+  );
   for (const user of [4])
     expect(await read(user)).toMatchObject({
       status: "unavailable",
@@ -195,16 +201,26 @@ it("the confirmations list carries the current decline reason for the person, an
 });
 it("each decline keeps its own reason in the history, and only the latest shows as current", async () => {
   type Ev = { status: string | null; reason?: string | null };
-  type Row = { id: string; status: string; declineReason: string | null; history: Ev[] };
+  type Row = {
+    id: string;
+    status: string;
+    declineReason: string | null;
+    history: Ev[];
+  };
   const read = async () =>
     (
-      (
-        await as(4, `select public.get_meeting_confirmations('${later}') as r`)
-      ).rows[0] as { r: { assignments: Row[] } }
+      (await as(4, `select public.get_meeting_confirmations('${later}') as r`))
+        .rows[0] as { r: { assignments: Row[] } }
     ).r.assignments.find((a) => a.id === asg2)!;
-  await as(4, `select public.confirm_assignment('${asg2}','unavailable','Primer motivo')`);
+  await as(
+    4,
+    `select public.confirm_assignment('${asg2}','unavailable','Primer motivo')`,
+  );
   await as(4, `select public.confirm_assignment('${asg2}','confirmed')`);
-  await as(4, `select public.confirm_assignment('${asg2}','unavailable','Segundo motivo')`);
+  await as(
+    4,
+    `select public.confirm_assignment('${asg2}','unavailable','Segundo motivo')`,
+  );
   const row = await read();
   expect(row.declineReason).toBe("Segundo motivo");
   expect(
@@ -214,10 +230,15 @@ it("each decline keeps its own reason in the history, and only the latest shows 
       .slice(-2),
   ).toEqual(["Primer motivo", "Segundo motivo"]);
   expect(
-    row.history.filter((e) => e.status !== "unavailable").every((e) => !e.reason),
+    row.history
+      .filter((e) => e.status !== "unavailable")
+      .every((e) => !e.reason),
   ).toBe(true);
   // Answering "unavailable" again without a status change edits the current reason.
-  await as(4, `select public.confirm_assignment('${asg2}','unavailable','Motivo corregido')`);
+  await as(
+    4,
+    `select public.confirm_assignment('${asg2}','unavailable','Motivo corregido')`,
+  );
   const edited = await read();
   expect(edited.declineReason).toBe("Motivo corregido");
   expect(
@@ -228,10 +249,18 @@ it("each decline keeps its own reason in the history, and only the latest shows 
   ).toEqual(["Primer motivo", "Motivo corregido"]);
 });
 it("answering unavailable again on an assignment with no reason row still stores the reason", async () => {
-  await as(4, `select public.confirm_assignment('${asg2}','unavailable','Motivo inicial')`);
+  await as(
+    4,
+    `select public.confirm_assignment('${asg2}','unavailable','Motivo inicial')`,
+  );
   // Simulates an assignment declined before reasons were required.
-  await db.exec(`delete from private.assignment_decline_reasons where assignment_id='${asg2}'`);
-  await as(4, `select public.confirm_assignment('${asg2}','unavailable','Motivo nuevo')`);
+  await db.exec(
+    `delete from private.assignment_decline_reasons where assignment_id='${asg2}'`,
+  );
+  await as(
+    4,
+    `select public.confirm_assignment('${asg2}','unavailable','Motivo nuevo')`,
+  );
   const stored = await db.query<{ reason: string }>(
     `select reason from private.assignment_decline_reasons where assignment_id='${asg2}'`,
   );

@@ -74,4 +74,4 @@ Pedido: solo compactar/alinear minutos y flechas y llevar «Opciones avanzadas»
 
 ## Validación y foco — actualización 20/10/2026
 
-Nueva reunión identifica errores de título/fecha/hora/zona/tipo/serie/plantilla con texto junto al campo y foco al primero inválido; conserva entradas al fallar. El selector enfoca búsqueda en el paso de tipos y nombre al elegir uno en desktop; volver a tipos restaura búsqueda. No confundir esta política con la móvil sin teclado incidental. Hover de tipos solo en dispositivos que lo soportan; selección y teclado conservan su énfasis. [Cierre UX](UX-HARDENING-2026-10-20.md).
+Nueva reunión identifica errores de título/fecha/hora/zona/tipo/serie/plantilla con texto junto al campo y foco al primero inválido; conserva entradas al fallar. El selector enfoca búsqueda en el paso de tipos y nombre al elegir uno en desktop; volver a tipos restaura búsqueda. No confundir esta política con la móvil sin teclado incidental. Hover de tipos solo en dispositivos que lo soportan; selección y teclado conservan su énfasis. [Cierre UX](archivo/UX-HARDENING-2026-10-20.md).

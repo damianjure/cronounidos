@@ -4,6 +4,7 @@ import { dateLabel } from "@/lib/date-label";
 import { errorText } from "@/lib/music/errors";
 import { requestList } from "@/lib/music/repertoire";
 import { answerRequest, sendRequest } from "./actions";
+import { EmptyState } from "@/components/empty-state";
 
 export const metadata = { title: "Pedidos" };
 
@@ -31,6 +32,10 @@ export default async function Requests({
   const rows = requestList.safeParse(list.data);
   if (list.error || !rows.success)
     throw new Error("No se pudieron cargar los pedidos.");
+  // The inbox comes first and what still needs an answer goes on top.
+  const inbox = [...rows.data].sort(
+    (x, y) => Number(y.state === "pending") - Number(x.state === "pending"),
+  );
   // pastor_recipients refuses non-senders: that doubles as the «can send» check.
   const canSend = !pastors.error;
   const pastorRows = (pastors.data ?? []) as {
@@ -58,43 +63,8 @@ export default async function Requests({
           {errorText[query.error] ?? errorText.datos}
         </p>
       )}
-      {canSend && (
-        <form action={sendRequest} className="panel stack">
-          <h2>Nuevo pedido</h2>
-          <label className="field">
-            Reunión
-            <select name="meetingId" required>
-              {(meetings.data ?? []).map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.title} · {dateLabel(m.date)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field">
-            Para
-            <select name="to" required>
-              {(teams.data ?? []).map((t) => (
-                <option key={t.id} value={`team:${t.id}`}>
-                  {t.name}
-                </option>
-              ))}
-              {pastorRows.map((p) => (
-                <option key={p.user_id} value={`user:${p.user_id}`}>
-                  Pastor · {p.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field">
-            Pedido
-            <textarea name="body" required rows={3} maxLength={1000} />
-          </label>
-          <SubmitButton>Enviar pedido</SubmitButton>
-        </form>
-      )}
       <ul className="member-list">
-        {rows.data.map((r) => (
+        {inbox.map((r) => (
           <li className="panel" key={r.id}>
             <h2>{r.body}</h2>
             <p className="muted">
@@ -118,7 +88,52 @@ export default async function Requests({
           </li>
         ))}
       </ul>
-      {!rows.data.length && <p className="empty">No hay pedidos por ahora.</p>}
+      {!inbox.length && (
+        <EmptyState
+          title="No hay pedidos por ahora"
+          hint="Cuando llegue uno, lo vas a ver acá."
+        />
+      )}
+      {canSend && (
+        <details
+          className="panel new-request"
+          open={!inbox.length || Boolean(query.error) || undefined}
+        >
+          <summary>+ Nuevo pedido</summary>
+          <form action={sendRequest} className="stack">
+            <label className="field">
+              Reunión
+              <select name="meetingId" required>
+                {(meetings.data ?? []).map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.title} · {dateLabel(m.date)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              Para
+              <select name="to" required>
+                {(teams.data ?? []).map((t) => (
+                  <option key={t.id} value={`team:${t.id}`}>
+                    {t.name}
+                  </option>
+                ))}
+                {pastorRows.map((p) => (
+                  <option key={p.user_id} value={`user:${p.user_id}`}>
+                    Pastor · {p.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              Pedido
+              <textarea name="body" required rows={3} maxLength={1000} />
+            </label>
+            <SubmitButton>Enviar pedido</SubmitButton>
+          </form>
+        </details>
+      )}
     </>
   );
 }

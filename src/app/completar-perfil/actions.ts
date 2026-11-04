@@ -1,0 +1,106 @@
+"use server";
+import { redirect } from "next/navigation";
+import { accessContext } from "@/lib/auth";
+import { googlePictureUrl } from "@/lib/avatar";
+import { profileInput } from "@/lib/profile";
+import {
+  fetchGooglePhoto,
+  readUploadedPhoto,
+  removeAvatarFile,
+  storeAvatar,
+  type PhotoBytes,
+} from "@/lib/profile-photo";
+import { serverClient } from "@/lib/supabase/server";
+import { fieldErrors, type FormResult } from "@/lib/ux-forms";
+
+// The account is always the caller's own: it comes from the session, never from
+// the form. Saving data does not approve the account or grant any access.
+export async function completeProfile(
+  _previous: FormResult,
+  form: FormData,
+): Promise<FormResult> {
+  void _previous;
+  const access = await accessContext();
+  if (access.state === "unconfigured")
+    return { message: "Falta conectar Supabase. Consultá Configuración." };
+  if (access.state === "anonymous") redirect("/ingresar");
+  const parsed = profileInput.safeParse({
+    firstName: form.get("firstName") ?? "",
+    lastName: form.get("lastName") ?? "",
+    phone: form.get("phone") ?? "",
+    birthDate: form.get("birthDate") ?? "",
+  });
+  if (!parsed.success)
+    return {
+      message: "Revisá los campos indicados.",
+      fieldErrors: fieldErrors(parsed.error.issues, {
+        firstName: { name: "firstName", message: "Ingresá tu nombre." },
+        lastName: { name: "lastName", message: "Ingresá tu apellido." },
+        phone: {
+          name: "phone",
+          message: "Usá entre 7 y 15 dígitos, con + o espacios si querés.",
+        },
+        birthDate: {
+          name: "birthDate",
+          message: "Elegí una fecha válida que no sea futura.",
+        },
+      }),
+    };
+  const client = await serverClient();
+  const { data: current } = await client
+    .from("profiles")
+    .select("avatar_path")
+    .eq("user_id", access.user.id)
+    .maybeSingle();
+  const previous: string | null = current?.avatar_path ?? null;
+
+  // Photo: an uploaded file wins; otherwise Google's picture if asked for;
+  // «quitar» clears it. Google's copy failing never blocks the save.
+  const file = form.get("photo");
+  let photo: PhotoBytes | null = null;
+  let photoFailed = false;
+  if (file instanceof File && file.size > 0) {
+    const checked = await readUploadedPhoto(file);
+    if (!checked.ok)
+      return {
+        message: "Revisá los campos indicados.",
+        fieldErrors: { photo: checked.message },
+      };
+    photo = checked.photo;
+  } else if (form.get("useGooglePhoto") === "on") {
+    const url = googlePictureUrl(access.user);
+    photo = url ? await fetchGooglePhoto(url) : null;
+    photoFailed = !photo;
+  }
+  const remove = !photo && form.get("removePhoto") === "on";
+  let path: string | null = null;
+  if (photo) {
+    path = await storeAvatar(client, access.user.id, photo);
+    if (!path) {
+      if (file instanceof File && file.size > 0)
+        return {
+          message: "No se pudo guardar la foto. Intentá nuevamente.",
+        };
+      photoFailed = true;
+    }
+  }
+
+  const { error } = await client.rpc("complete_my_profile", {
+    p_first: parsed.data.firstName,
+    p_last: parsed.data.lastName,
+    p_phone: parsed.data.phone,
+    p_birth: parsed.data.birthDate,
+    p_avatar_path: path,
+    p_clear_avatar: remove,
+  });
+  if (error)
+    return { message: "No se pudieron guardar tus datos. Intentá nuevamente." };
+  // A different extension leaves the old file behind: delete it.
+  if (previous && ((path && path !== previous) || remove))
+    await removeAvatarFile(client, previous);
+  redirect(
+    access.state === "approved"
+      ? "/inicio"
+      : `/pendiente?perfil=1${photoFailed ? "&foto=error" : ""}`,
+  );
+}

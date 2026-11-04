@@ -28,7 +28,9 @@ const groupTitles: Record<TeamGroup, string> = {
   footer: "Pie del documento",
 };
 const locked = (group: TeamGroup, key: string) =>
-  (lockedTeamFields as Record<string, readonly string[]>)[group]?.includes(key) ?? false;
+  (lockedTeamFields as Record<string, readonly string[]>)[group]?.includes(
+    key,
+  ) ?? false;
 
 // The PNG app icon becomes a JPEG on white so the PDF can embed it directly.
 async function loadLogo(): Promise<PdfLogo | undefined> {
@@ -83,7 +85,11 @@ export function ShareProgram({
     const publicLink =
       typeof window === "undefined"
         ? undefined
-        : publicAgendaUrl(window.location.origin, appBasePath(), program.meetingId);
+        : publicAgendaUrl(
+            window.location.origin,
+            appBasePath(),
+            program.meetingId,
+          );
     return teamDocument(program, options, { generatedAt, publicLink });
   }, [kind, program, options, generatedAt]);
 
@@ -113,7 +119,9 @@ export function ShareProgram({
   }
   async function file() {
     const current = stamp();
-    const logo = current.logo ? await loadLogo().catch(() => undefined) : undefined;
+    const logo = current.logo
+      ? await loadLogo().catch(() => undefined)
+      : undefined;
     const bytes = programPdf(current, logo);
     return new File([bytes.buffer as ArrayBuffer], current.fileName, {
       type: "application/pdf",
@@ -183,7 +191,9 @@ export function ShareProgram({
               />
               <span>
                 <strong>Equipo</strong>
-                <small>Incluye bloques internos. Sin notas ni indicaciones.</small>
+                <small>
+                  Incluye bloques internos. Sin notas ni indicaciones.
+                </small>
               </span>
             </label>
           </fieldset>
@@ -210,7 +220,9 @@ export function ShareProgram({
                   >
                     <span>
                       <strong>{groupTitles[group]}</strong>
-                      <small>{activeCount(options, group)} campos activos</small>
+                      <small>
+                        {activeCount(options, group)} campos activos
+                      </small>
                     </span>
                     <ChevronDown aria-hidden="true" />
                   </button>
@@ -220,7 +232,9 @@ export function ShareProgram({
                         <label key={key} className="share-program-switch">
                           <span>
                             {label}
-                            {locked(group, key) && <small> · siempre visible</small>}
+                            {locked(group, key) && (
+                              <small> · siempre visible</small>
+                            )}
                           </span>
                           <input
                             type="checkbox"
@@ -261,13 +275,26 @@ export function ShareProgram({
       ) : (
         <div className="share-program-preview">
           <div className="share-program-actions no-print">
-            <Button type="button" variant="outline" onClick={() => setPreview(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setPreview(false)}
+            >
               Volver a configurar
             </Button>
-            <Button type="button" disabled={busy || empty} onClick={() => run("download")}>
+            <Button
+              type="button"
+              disabled={busy || empty}
+              onClick={() => run("download")}
+            >
               <Download aria-hidden="true" /> Descargar
             </Button>
-            <Button type="button" variant="outline" disabled={busy || empty} onClick={print}>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy || empty}
+              onClick={print}
+            >
               <Printer aria-hidden="true" /> Imprimir
             </Button>
             <Button

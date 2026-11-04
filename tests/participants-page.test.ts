@@ -1,0 +1,105 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+
+const m = vi.hoisted(() => ({ access: vi.fn() }));
+vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("@/components/submit-button", async () => {
+  const React = await import("react");
+  return {
+    SubmitButton: ({ children }: { children: import("react").ReactNode }) =>
+      React.createElement("button", null, children),
+  };
+});
+import Participants from "../src/app/(interno)/cronograma/[id]/participantes/page";
+
+const id = "10000000-0000-4000-8000-000000000001";
+const uid = (n: number) =>
+  `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const row = (n: number, over: Record<string, unknown> = {}) => ({
+  id: uid(n),
+  blockKey: uid(900),
+  kind: "person",
+  label: `Persona ${n}`,
+  function: "Oración",
+  personId: uid(100 + n),
+  personName: `Persona ${n}`,
+  hasAccount: true,
+  referentName: null,
+  status: "pending",
+  version: 1,
+  canRemove: true,
+  history: [],
+  note: null,
+  confirmedBy: null,
+  canConfirm: true,
+  ...over,
+});
+const chain = (data: unknown) => {
+  const c: Record<string, unknown> = {};
+  for (const k of ["select", "eq", "order"]) c[k] = () => c;
+  c.maybeSingle = () => Promise.resolve({ data, error: null });
+  c.then = (ok: (v: unknown) => unknown) =>
+    Promise.resolve({ data: [], error: null }).then(ok);
+  return c;
+};
+const render = async (rows: unknown[]) => {
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    client: {
+      rpc: (name: string) =>
+        Promise.resolve(
+          name === "list_meeting_participants"
+            ? { data: rows, error: null }
+            : { data: [], error: null },
+        ),
+      from: () =>
+        chain({
+          title: "Encuentro DEMO",
+          draft_revision_id: null,
+          published_revision_id: null,
+        }),
+    },
+  });
+  return renderToStaticMarkup(
+    await Participants({
+      params: Promise.resolve({ id }),
+      searchParams: Promise.resolve({}),
+    }),
+  );
+};
+beforeEach(() => vi.resetAllMocks());
+
+it("shows the Puestos tab as the current section", async () => {
+  const html = await render([row(1)]);
+  expect(html).toContain('aria-label="Secciones de la reunión"');
+  expect(html).toMatch(
+    /aria-current="page"[^>]*href="\/cronograma\/[^"]+\/puestos"/,
+  );
+});
+
+it("renders one card per participant with the answer in words", async () => {
+  const html = await render([
+    row(1, { status: "confirmed" }),
+    row(2, { kind: "group", label: "Coro", personName: null }),
+  ]);
+  expect(html.match(/class="position-card"/g)).toHaveLength(2);
+  expect(html).toContain('aria-label="Persona 1"');
+  expect(html).toContain('aria-label="Coro"');
+  expect(html).toContain(">Confirmado<");
+  expect(html).toContain(">Pendiente<");
+});
+
+it("keeps Confirmar and No puede in view and tucks Quitar into the menu", async () => {
+  const html = await render([row(1)]);
+  const menu = html.indexOf('class="overflow-menu"');
+  expect(menu).toBeGreaterThan(-1);
+  expect(html.indexOf(">Quitar<")).toBeGreaterThan(menu);
+  expect(html.indexOf(">Confirmar<")).toBeLessThan(menu);
+  expect(html).toContain(">No puede<");
+});
+
+it("offers no Quitar when the row cannot be removed", async () => {
+  const html = await render([row(1, { canRemove: false })]);
+  expect(html).not.toContain(">Quitar<");
+});

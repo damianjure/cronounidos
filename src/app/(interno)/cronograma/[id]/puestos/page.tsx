@@ -1,4 +1,8 @@
-import { RequiredLabel, RequiredLegend, RequiredMark } from "@/components/ui/required";
+import {
+  RequiredLabel,
+  RequiredLegend,
+  RequiredMark,
+} from "@/components/ui/required";
 import Link from "next/link";
 import { dateTimeLabel } from "@/lib/date-label";
 import { unavailableOn } from "@/lib/availability/model";
@@ -6,6 +10,9 @@ import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
 import { AccessDenied } from "@/components/access-denied";
 import { staffing, conflicts, blockStaffing } from "@/lib/staffing/model";
+import { coverageProgress, type MatrixRow } from "@/lib/staffing/coverage";
+import { EditorTabs } from "@/components/editor/editor-tabs";
+import { OverflowMenu } from "@/components/overflow-menu";
 import { SubmitButton } from "@/components/submit-button";
 import { Field } from "@/components/ui/field";
 import {
@@ -20,6 +27,22 @@ const labels = {
   confirmed: "Confirmado",
   unavailable: "No disponible",
 };
+const priorityLabels = {
+  critical: "Crítico",
+  required: "Requerido",
+  optional: "Opcional",
+};
+// The colour always comes with these words.
+const coverageStateLabel = (c: ReturnType<typeof coverageProgress>): string =>
+  c.color === "gray"
+    ? "Sin puestos requeridos"
+    : c.color === "red"
+      ? "Cobertura baja"
+      : c.color === "green"
+        ? "Cobertura completa"
+        : c.criticalMissing
+          ? "Falta confirmar un puesto crítico"
+          : "Cobertura parcial";
 export const metadata = { title: "Puestos" };
 
 export default async function Positions({
@@ -39,7 +62,7 @@ export default async function Positions({
   if (error) {
     if (error.message.includes("Forbidden"))
       return (
-        <AccessDenied reason="Gestionar puestos es para Producción, Admin y responsables de área." />
+        <AccessDenied reason="Gestionar puestos es para Admin, el Responsable de Programa y los Responsables de área." />
       );
     throw new Error("No se pudieron consultar los puestos.");
   }
@@ -107,14 +130,45 @@ export default async function Positions({
       name: `${p.first_name} ${p.last_name}`,
     }));
   }
+  const coverage = coverageProgress(
+    view.teams.flatMap((team): MatrixRow[] =>
+      team.positions.map((p) => ({
+        meetingId: id,
+        teamId: team.id,
+        teamName: team.name,
+        roleId: p.id,
+        roleName: p.role,
+        priority: p.priority,
+        status: p.assignment?.status ?? null,
+      })),
+    ),
+  );
   return (
     <>
-      <h1>Puestos · {view.title}</h1>
-      <nav className="page-links" aria-label="Secciones de la reunión">
-        <Link href={`/cronograma/${id}`}>Volver al cronograma</Link>
-        <Link href={`/confirmaciones?meeting=${id}`}>Confirmaciones</Link>
-        <Link href={`/cronograma/${id}/participantes`}>Participantes</Link>
-      </nav>
+      <div className="page-heading">
+        <h1>Puestos · {view.title}</h1>
+        <OverflowMenu label="Más opciones de puestos">
+          <Link href={`/cronograma/${id}/participantes`}>Participantes</Link>
+          <Link href={`/confirmaciones?meeting=${id}`}>Confirmaciones</Link>
+        </OverflowMenu>
+      </div>
+      <EditorTabs id={id} current="puestos" />
+      <section
+        className="coverage-summary"
+        data-state={coverage.color}
+        aria-label="Cobertura de puestos"
+      >
+        <p>
+          <strong>
+            {coverage.confirmed} de {coverage.total}
+          </strong>{" "}
+          puestos requeridos confirmados
+        </p>
+        <div className="coverage-bar" aria-hidden="true">
+          <span style={{ width: `${coverage.percent}%` }} />
+        </div>
+        <p className="coverage-state">{coverageStateLabel(coverage)}</p>
+      </section>
       <p className="notice">
         Los puestos y su cobertura son operativos: se actualizan inmediatamente.
         No modifican las actividades publicadas. Cada reemplazo comienza
@@ -162,26 +216,26 @@ export default async function Positions({
                 <p>Excepción registrada: {c.justification}</p>
               ) : c.canExcept && !view.closed ? (
                 <details className="fold-form">
-                <summary>Registrar excepción con motivo</summary>
-                <form action={justifyConflict} className="auth-form">
-                  <RequiredLegend />
-                  <input name="meetingId" type="hidden" value={id} />
-                  <input
-                    name="fingerprint"
-                    type="hidden"
-                    value={c.fingerprint}
-                  />
-                  <label className="field">
-                    <RequiredLabel>Motivo de excepción</RequiredLabel>
-                    <textarea
-                      name="reason"
-                      minLength={10}
-                      maxLength={2000}
-                      required
+                  <summary>Registrar excepción con motivo</summary>
+                  <form action={justifyConflict} className="auth-form">
+                    <RequiredLegend />
+                    <input name="meetingId" type="hidden" value={id} />
+                    <input
+                      name="fingerprint"
+                      type="hidden"
+                      value={c.fingerprint}
                     />
-                  </label>
-                  <SubmitButton>Registrar excepción</SubmitButton>
-                </form>
+                    <label className="field">
+                      <RequiredLabel>Motivo de excepción</RequiredLabel>
+                      <textarea
+                        name="reason"
+                        minLength={10}
+                        maxLength={2000}
+                        required
+                      />
+                    </label>
+                    <SubmitButton>Registrar excepción</SubmitButton>
+                  </form>
                 </details>
               ) : (
                 <p className="notice">
@@ -318,154 +372,161 @@ export default async function Positions({
           {!team.positions.length && (
             <p className="muted">Sin puestos definidos.</p>
           )}
-          <ul className="member-list">
+          <ul className="position-list">
             {team.positions.map((p) => (
               <li key={p.id}>
-                <h3>
-                  {p.role} #{p.index} ·{" "}
-                  {p.priority === "critical"
-                    ? "Crítico"
-                    : p.priority === "required"
-                      ? "Requerido"
-                      : "Opcional"}
-                </h3>
-                <p>
-                  {p.assignment
-                    ? `${p.assignment.personName} · ${labels[p.assignment.status]}`
-                    : "Vacante"}
-                </p>
-                {team.configure && !view.closed && (
-                  <details>
-                    <summary>Ajustar puesto</summary>
-                    <form action={adjustPosition} className="auth-form">
-                      <input name="meetingId" type="hidden" value={id} />
-                      <input name="positionId" type="hidden" value={p.id} />
-                      <input
-                        name="version"
-                        type="hidden"
-                        value={view.version}
-                      />
-                      <label className="field">
-                        Prioridad
-                        <select name="priority" defaultValue={p.priority}>
-                          <option value="critical">Crítico</option>
-                          <option value="required">Requerido</option>
-                          <option value="optional">Opcional</option>
-                        </select>
-                      </label>
-                      <label>
+                <article
+                  className="position-card"
+                  aria-label={`${p.role} #${p.index}`}
+                >
+                  <div className="position-head">
+                    <h3>
+                      {p.role} #{p.index}
+                    </h3>
+                    <span className="pill">{priorityLabels[p.priority]}</span>
+                  </div>
+                  <p className="position-holder">
+                    {p.assignment ? p.assignment.personName : "Sin asignar"}
+                    <span
+                      className="pill"
+                      data-state={p.assignment?.status ?? "vacant"}
+                    >
+                      {p.assignment ? labels[p.assignment.status] : "Vacante"}
+                    </span>
+                  </p>
+                  {team.configure && !view.closed && (
+                    <details>
+                      <summary>Ajustar puesto</summary>
+                      <form action={adjustPosition} className="auth-form">
+                        <input name="meetingId" type="hidden" value={id} />
+                        <input name="positionId" type="hidden" value={p.id} />
                         <input
-                          type="checkbox"
-                          name="ack"
-                          value="yes"
-                          required
-                        />{" "}
-                        Confirmo el cambio operativo.
-                        <RequiredMark />
-                      </label>
-                      <SubmitButton name="operation" value="priority">
-                        Cambiar prioridad
-                      </SubmitButton>
-                      {!p.history.length && (
-                        <SubmitButton
-                          name="operation"
-                          value="remove"
-                          variant="outline"
-                        >
-                          Eliminar puesto sin historial
-                        </SubmitButton>
-                      )}
-                    </form>
-                  </details>
-                )}
-                {!view.closed && (
-                  <details>
-                    <summary>
-                      {p.assignment ? "Reemplazar persona" : "Asignar persona"}
-                    </summary>
-                    <form action={staffPosition} className="auth-form">
-                      <RequiredLegend />
-                      <input type="hidden" name="meetingId" value={id} />
-                      <input
-                        type="hidden"
-                        name="version"
-                        value={view.version}
-                      />
-                      <input type="hidden" name="positionId" value={p.id} />
-                      <input
-                        type="hidden"
-                        name="expected"
-                        value={p.assignment?.id ?? ""}
-                      />
-                      <input
-                        type="hidden"
-                        name="status"
-                        value={p.assignment?.status ?? ""}
-                      />
-                      <input
-                        type="hidden"
-                        name="respondedAt"
-                        value={p.assignment?.respondedAt ?? ""}
-                      />
-                      <label className="field">
-                        <RequiredLabel>Persona del equipo</RequiredLabel>
-                        <select name="personId" required defaultValue="">
-                          <option value="" disabled>
-                            Elegir persona
-                          </option>
-                          {byAvailability(team.people)
-                            .filter((pe) => pe.id !== p.assignment?.personId)
-                            .map((pe) => (
-                              <option value={pe.id} key={pe.id}>
-                                {personLabel(pe)}
-                              </option>
-                            ))}
-                        </select>
-                      </label>
-                      <Field
-                        id={`motivo-${p.id}`}
-                        label="Motivo, si la persona marcó que no está disponible ese día"
-                        hint="Queda registrado para planificación. Entre 3 y 300 caracteres."
-                      >
-                        {(attrs) => (
+                          name="version"
+                          type="hidden"
+                          value={view.version}
+                        />
+                        <label className="field">
+                          Prioridad
+                          <select name="priority" defaultValue={p.priority}>
+                            <option value="critical">Crítico</option>
+                            <option value="required">Requerido</option>
+                            <option value="optional">Opcional</option>
+                          </select>
+                        </label>
+                        <label>
                           <input
-                            name="unavailableReason"
-                            maxLength={300}
-                            {...attrs}
-                          />
+                            type="checkbox"
+                            name="ack"
+                            value="yes"
+                            required
+                          />{" "}
+                          Confirmo el cambio operativo.
+                          <RequiredMark />
+                        </label>
+                        <SubmitButton name="operation" value="priority">
+                          Cambiar prioridad
+                        </SubmitButton>
+                        {!p.history.length && (
+                          <SubmitButton
+                            name="operation"
+                            value="remove"
+                            variant="outline"
+                          >
+                            Eliminar puesto sin historial
+                          </SubmitButton>
                         )}
-                      </Field>
-                      <label>
+                      </form>
+                    </details>
+                  )}
+                  {!view.closed && (
+                    <details>
+                      <summary>
+                        {p.assignment ? "Reemplazar" : "Asignar"}
+                      </summary>
+                      <form action={staffPosition} className="auth-form">
+                        <RequiredLegend />
+                        <input type="hidden" name="meetingId" value={id} />
                         <input
-                          type="checkbox"
-                          name="ack"
-                          value="yes"
-                          required
-                        />{" "}
-                        Confirmo la asignación en pendiente
-                        {p.assignment
-                          ? " y el reemplazo de la persona actual"
-                          : ""}
-                        .
-                        <RequiredMark />
-                      </label>
-                      <SubmitButton>Guardar asignación</SubmitButton>
-                    </form>
-                  </details>
-                )}
-                {!!p.history.length && (
-                  <details>
-                    <summary>Historial de personas</summary>
-                    <ul>
-                      {p.history.map((h, i) => (
-                        <li key={i}>
-                          {h.personName} · {labels[h.status]}
-                          {h.replaced ? " · Reemplazado" : ""}
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                )}
+                          type="hidden"
+                          name="version"
+                          value={view.version}
+                        />
+                        <input type="hidden" name="positionId" value={p.id} />
+                        <input
+                          type="hidden"
+                          name="expected"
+                          value={p.assignment?.id ?? ""}
+                        />
+                        <input
+                          type="hidden"
+                          name="status"
+                          value={p.assignment?.status ?? ""}
+                        />
+                        <input
+                          type="hidden"
+                          name="respondedAt"
+                          value={p.assignment?.respondedAt ?? ""}
+                        />
+                        <label className="field">
+                          <RequiredLabel>Persona del equipo</RequiredLabel>
+                          <select name="personId" required defaultValue="">
+                            <option value="" disabled>
+                              Elegir persona
+                            </option>
+                            {byAvailability(team.people)
+                              .filter((pe) => pe.id !== p.assignment?.personId)
+                              .map((pe) => (
+                                <option value={pe.id} key={pe.id}>
+                                  {personLabel(pe)}
+                                </option>
+                              ))}
+                          </select>
+                        </label>
+                        <Field
+                          id={`motivo-${p.id}`}
+                          label="Motivo, si la persona marcó que no está disponible ese día"
+                          hint="Queda registrado para planificación. Entre 3 y 300 caracteres."
+                        >
+                          {(attrs) => (
+                            <input
+                              name="unavailableReason"
+                              maxLength={300}
+                              {...attrs}
+                            />
+                          )}
+                        </Field>
+                        <label>
+                          <input
+                            type="checkbox"
+                            name="ack"
+                            value="yes"
+                            required
+                          />{" "}
+                          Confirmo la asignación en pendiente
+                          {p.assignment
+                            ? " y el reemplazo de la persona actual"
+                            : ""}
+                          .
+                          <RequiredMark />
+                        </label>
+                        <SubmitButton>Guardar asignación</SubmitButton>
+                      </form>
+                    </details>
+                  )}
+                  {!!p.history.length && (
+                    <details>
+                      <summary>Historial de personas</summary>
+                      <ul>
+                        {p.history.map((h, i) => (
+                          <li key={i}>
+                            {h.personName} · {labels[h.status]}
+                            {h.replaced ? " · Reemplazado" : ""}
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
+                </article>
               </li>
             ))}
           </ul>

@@ -12,7 +12,7 @@ test("mobile: actividades en la primera pantalla y acciones fijas", async ({
   test.skip(info.project.name !== "mobile", "Layout específico mobile.");
   const rows = page.locator(".editor-timeline .editor-block");
   await expect(rows.first()).toBeInViewport({ ratio: 1 });
-  await expect(page.locator(".editor-summary")).toHaveCount(0);
+  await expect(page.locator(".editor-heading")).toHaveCount(0);
   await expect(page.locator(".editor-mobile-heading")).toContainText(
     "18/10/2026 · 10:00–11:05 · 65 min",
   );
@@ -21,16 +21,36 @@ test("mobile: actividades en la primera pantalla y acciones fijas", async ({
     await expect(bar.getByRole("button", { name, exact: true })).toBeInViewport(
       { ratio: 1 },
     );
-  // Two-line row: the name owns line 1; duration stays editable inline on
-  // line 2, beside the secondary facts.
+  // Compact row: names on the left, duration stays editable on the right.
   const first = rows.first();
   const name = await first.locator(".block-select").boundingBox();
   const duration = await first
     .getByLabel("Duración de Prueba de sonido, minutos", { exact: true })
     .boundingBox();
   expect(name && duration).toBeTruthy();
-  expect(duration!.y).toBeGreaterThanOrEqual(name!.y + name!.height - 1);
-  expect(duration!.x).toBeGreaterThan(name!.x);
+  expect(duration!.x).toBeGreaterThanOrEqual(name!.x + name!.width - 1);
+  // Handle and duration share the row's vertical center; time and people align.
+  const center = (box: { y: number; height: number }) => box.y + box.height / 2;
+  const handle = await first.locator(".drag-handle").boundingBox();
+  expect(Math.abs(center(handle!) - center(duration!))).toBeLessThanOrEqual(1);
+  const time = await first.locator(".planned-time").boundingBox();
+  const meta = await first.locator(".block-meta").boundingBox();
+  const textStarts = await first.evaluate((row) =>
+    [".planned-time", ".block-meta-line"].map((selector) => {
+      const range = document.createRange();
+      range.selectNodeContents(row.querySelector(selector)!);
+      return range.getBoundingClientRect().x;
+    }),
+  );
+  expect(Math.abs(textStarts[0] - textStarts[1])).toBeLessThanOrEqual(1);
+  expect(meta!.x - (handle!.x + handle!.width)).toBeGreaterThanOrEqual(4);
+  expect(name!.x - (time!.x + time!.width)).toBeGreaterThanOrEqual(4);
+  // The bar's backing runs to the screen edge, so nothing shows beneath it.
+  const screenEdge = await page.evaluate(() => {
+    const hit = document.elementFromPoint(20, innerHeight - 1);
+    return !!hit?.closest(".editor-actionbar, .bottom-nav");
+  });
+  expect(screenEdge).toBe(true);
   // Tapping the secondary line selects the activity like its name does.
   const second = rows.nth(1);
   await second.locator(".block-meta").click();
@@ -85,7 +105,7 @@ test("mobile: barra de acciones conserva publicación confirmada y rollback", as
     .getByRole("button", { name: "Guardar borrador", exact: true })
     .click();
   await expect(page.locator(".editor-mobile-heading")).toContainText(
-    "Todo guardado",
+    "Guardado ✓",
   );
   await bar
     .getByRole("button", { name: "Simular publicación", exact: true })
@@ -98,12 +118,12 @@ test("mobile: barra de acciones conserva publicación confirmada y rollback", as
     .click();
   await expect(confirmation).toHaveCount(0);
   await expect(page.locator(".editor-mobile-heading")).toContainText(
-    "Todo guardado",
+    "Guardado ✓",
   );
 });
 test("desktop conserva barra superior y resumen", async ({ page }, info) => {
   test.skip(info.project.name !== "desktop", "Layout específico desktop.");
-  await expect(page.locator(".editor-summary")).toBeVisible();
+  await expect(page.locator(".editor-metadata")).toBeVisible();
   await expect(
     page.getByRole("region", { name: "Acciones del cronograma" }),
   ).toHaveCount(0);

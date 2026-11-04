@@ -6,41 +6,26 @@ import { SubmitButton } from "@/components/submit-button";
 import { LogoutForm } from "@/components/logout-form";
 import { loadNavContext } from "@/lib/nav-context";
 import { navigationFor, type NavKey } from "@/lib/nav";
-import {
-  Settings,
-  Users,
-  ShieldCheck,
-  LogIn,
-  CalendarDays,
-  MessageSquare,
-  Music2,
-  Bell,
-  CalendarX,
-  ClipboardList,
-  Inbox,
-  LayoutList,
-  Radio,
-  CalendarClock,
-  ListMusic,
-  KeyRound,
-} from "lucide-react";
-const icons: Record<NavKey, typeof Settings> = {
-  inicio: LogIn,
-  miArea: ClipboardList,
-  enVivo: Radio,
-  proxima: CalendarClock,
-  cronograma: LayoutList,
-  calendario: CalendarDays,
-  personas: Users,
-  confirmaciones: ShieldCheck,
-  canciones: Music2,
-  repertorio: ListMusic,
-  pedidos: Inbox,
-  disponibilidad: CalendarX,
-  feedback: MessageSquare,
-  administracion: KeyRound,
-  configuracion: Settings,
-};
+import { Bell, CalendarDays, LogIn, UserRound } from "lucide-react";
+import { navIcons as icons } from "@/components/nav-icons";
+// Every NavKey sits in exactly one group; «Tu cuenta» stays last.
+const moreGroups: { title: string; keys: NavKey[] }[] = [
+  {
+    title: "Reuniones",
+    keys: [
+      "inicio",
+      "enVivo",
+      "proxima",
+      "cronograma",
+      "calendario",
+      "confirmaciones",
+      "miArea",
+    ],
+  },
+  { title: "Música y pedidos", keys: ["canciones", "repertorio", "pedidos"] },
+  { title: "Personas", keys: ["personas", "disponibilidad", "feedback"] },
+  { title: "Administración", keys: ["administracion", "configuracion"] },
+];
 export const metadata = { title: "Más" };
 
 export default async function More() {
@@ -57,25 +42,71 @@ export default async function More() {
     context,
     access.state === "approved" ? "approved" : "loading",
   ).more;
+  // Inicio no longer lists these; keep them one tap away for every role.
+  const everywhere = navigationFor(
+    context,
+    access.state === "approved" ? "approved" : "loading",
+  ).all;
+  const extraLinks = [
+    {
+      key: "personas" as const,
+      href: "/personas",
+      label: "Personas y equipos",
+      Icon: icons.personas,
+    },
+    {
+      key: "confirmaciones" as const,
+      href: "/confirmaciones",
+      label: "Confirmaciones",
+      Icon: icons.confirmaciones,
+    },
+  ].filter(
+    ({ key }) =>
+      access.state === "approved" &&
+      !everywhere.some((entry) => entry.key === key),
+  );
   return (
     <>
       <div className="page-heading">
         <h1>Más</h1>
       </div>
-      <nav className="more-links" aria-label="Más opciones">
-        {more.map(({ key, href, label }) => {
-          const Icon = icons[key];
-          return (
-            <Link key={key} href={href}>
-              <Icon />
-              {label}
-              <LinkProgress />
-            </Link>
-          );
-        })}
-      </nav>
+      {moreGroups.map(({ title, keys }) => {
+        const links = more.filter((l) => keys.includes(l.key));
+        if (!links.length) return null;
+        return (
+          <section key={title}>
+            <h2 className="more-group-title">{title}</h2>
+            <nav className="more-links" aria-label={title}>
+              {links.map(({ key, href, label }) => {
+                const Icon = icons[key];
+                return (
+                  <Link key={key} href={href}>
+                    <Icon />
+                    {label}
+                    <LinkProgress />
+                  </Link>
+                );
+              })}
+            </nav>
+          </section>
+        );
+      })}
       <h2 className="more-group-title">Tu cuenta</h2>
       <nav className="more-links" aria-label="Tu cuenta">
+        {extraLinks.map(({ href, label, Icon }) => (
+          <Link key={href} href={href}>
+            <Icon />
+            {label}
+            <LinkProgress />
+          </Link>
+        ))}
+        {access.state === "approved" && (
+          <Link href="/completar-perfil">
+            <UserRound />
+            Mis datos
+            <LinkProgress />
+          </Link>
+        )}
         <Link href="/avisos">
           <Bell />
           Avisos
@@ -92,6 +123,9 @@ export default async function More() {
           <LinkProgress />
         </Link>
       </nav>
+      {access.state === "approved" && (
+        <p className="muted more-account">{access.user.email}</p>
+      )}
       {access.state === "approved" && (
         <LogoutForm className="more-signout">
           <SubmitButton variant="outline">Cerrar sesión</SubmitButton>

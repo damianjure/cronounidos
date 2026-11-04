@@ -32,19 +32,21 @@ export default function DesignSystem() {
         </div>
         <div className="ds-row">
           <span className="pill">Etiqueta</span>
-          <span className="coverage-badge" data-coverage="red">Crítico</span>
-          <span className="coverage-badge" data-coverage="yellow">Parcial</span>
-          <span className="coverage-badge" data-coverage="green">Cubierto</span>
+          <span className="coverage-badge" data-coverage="red">
+            Crítico
+          </span>
+          <span className="coverage-badge" data-coverage="yellow">
+            Parcial
+          </span>
+          <span className="coverage-badge" data-coverage="green">
+            Cubierto
+          </span>
         </div>
         <p className="notice">Aviso informativo.</p>
         <p className="notice error">Aviso de error.</p>
       </section>
       {groups.map((group) => (
-        <section
-          key={group.title}
-          className="panel"
-          aria-label={group.title}
-        >
+        <section key={group.title} className="panel" aria-label={group.title}>
           <h2>{group.title}</h2>
           <ul className="ds-tokens">
             {group.tokens.map((token) => (

@@ -3,7 +3,9 @@ import { homeNextCard } from "../src/lib/home-next";
 
 describe("home next meeting card", () => {
   it("says the meeting is in progress while live is running", () => {
-    expect(homeNextCard({ status: "published", liveStatus: "running" })).toEqual({
+    expect(
+      homeNextCard({ status: "published", liveStatus: "running" }),
+    ).toEqual({
       kicker: "Reunión en curso",
       state: "En curso",
       live: true,
@@ -22,8 +24,8 @@ describe("home next meeting card", () => {
     );
   });
   it("does not report a finished live session as in progress", () => {
-    expect(homeNextCard({ status: "published", liveStatus: "finished" }).live).toBe(
-      false,
-    );
+    expect(
+      homeNextCard({ status: "published", liveStatus: "finished" }).live,
+    ).toBe(false);
   });
 });

@@ -45,3 +45,31 @@ it("reunión sin puestos se explica sin dividir por cero", () => {
   expect(html).toContain("No hay puestos configurados");
   expect(html).not.toContain("NaN");
 });
+it("desktop cells are a colored circle with the number, and keep the full text for readers", () => {
+  const confirmedRow: MatrixRow = { ...row, roleId: "r2", status: "confirmed" };
+  const html = renderToStaticMarkup(
+    React.createElement(CoverageMatrix, {
+      meetings: [meeting],
+      rows: [row, confirmedRow],
+    }),
+  );
+  const table = html.slice(html.indexOf("<table"), html.indexOf("</table>"));
+  // 0 of 1 critical confirmed → red circle "0/1" with the long label hidden.
+  expect(table).toMatch(
+    /<span class="coverage-dot" data-coverage="red"><span aria-hidden="true">0\/1<\/span><span class="visually-hidden">0\/1 confirmados · Falta crítico<\/span><\/span>/,
+  );
+  expect(table).toMatch(
+    /class="coverage-dot" data-coverage="green"><span aria-hidden="true">1\/1</,
+  );
+  // Without requirements nothing is invented: a gray dash.
+  const gray = renderToStaticMarkup(
+    React.createElement(CoverageMatrix, {
+      meetings: [meeting, { ...meeting, id: "m2" }],
+      rows: [row],
+    }),
+  );
+  expect(gray).toMatch(
+    /class="coverage-dot" data-coverage="gray"><span aria-hidden="true">—</,
+  );
+  expect(gray).not.toContain("NaN");
+});

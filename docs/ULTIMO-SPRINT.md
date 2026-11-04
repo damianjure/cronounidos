@@ -105,7 +105,7 @@ Revisar `git status --short` antes de guardar; no usar `git add .` sin inspecci�
 - Imports del fixture en `tests/e2e/`, `tests/e2e-auth/`, `tests/e2e-basepath/` y el helper `required-fields.ts`. **Incluir helper e imports juntos**; de lo contrario se rompe el runner.
 - `tests/e2e-auth/live-control.spec.ts`: botón actual exacto «Soltar el control», distinto de cesión dirigida «Ceder a».
 - `tests/e2e-auth/live-stage.spec.ts`: abre el acordeón móvil y verifica estado antes de exigir visible la fila. No se eliminaron aserciones.
-- `docs/STATUS.md`, `docs/CIERRE-CINCO-PASOS-LOCAL-2026-10-29.md`, este documento y sus enlaces de índice.
+- `docs/STATUS.md`, `docs/archivo/CIERRE-CINCO-PASOS-LOCAL-2026-10-29.md`, este documento y sus enlaces de índice.
 
 **Subir:** código/migraciones/tests/docs de las unidades revisadas y sus dependencias; dejar PR/CI y SHA final identificados. Por ahora no se subió nada de esta tanda desde esta sesión.
 
@@ -238,7 +238,7 @@ CLI local probado2.121.0; PostgreSQL17; Node24. El CI fijaba Supabase2.101.0: ve
 
 ### Obligatorios antes del release candidato
 
-> Actualizado 29/10 en SHA `a60d971`: ver [cierre de pendientes locales](CIERRE-PENDIENTES-LOCALES-2026-10-29.md). Revisión final independiente hecha y hallazgos corregidos; sigue abierto el CI remoto (requiere push).
+> Actualizado 29/10 en SHA `a60d971`: ver [cierre de pendientes locales](archivo/CIERRE-PENDIENTES-LOCALES-2026-10-29.md). Revisión final independiente hecha y hallazgos corregidos; sigue abierto el CI remoto (requiere push).
 
 - [x] **Arreglar el teardown E2E:** `tests/e2e-auth/cleanup.ts` tiene lista antigua y usa `session_replication_role=replica`; no cubre todas las tablas nuevas. Inventariar FK/historial/usuarios/blobs/colas y limpiar solo el fixture identificado, en orden/estrategia verificados. Probar dos ejecuciones seguidas, ausencia de huérfanos y preservación de otra organización. No convertir una limpieza incompleta en éxito.
 - [x] **Cerrar reproducción estándar:** las pruebas de esta tanda omitieron ese teardown mediante configs temporales y conservaron fixtures. `scripts/run-auth-e2e-local.mjs` busca el stack del cwd; no detecta automáticamente el audit stack. Preparar un stack propio o añadir soporte explícito y validado; nunca quitar guards loopback/proyecto para que arranque.
@@ -342,11 +342,11 @@ npm run test:e2e:subpath:local
 ## 10. Fuentes internas y lectura complementaria
 
 - `docs/STATUS.md`: estado por capa; las entradas históricas no son evidencia de estado remoto actual.
-- `docs/CIERRE-CINCO-PASOS-LOCAL-2026-10-29.md`: detalle de esta última verificación, respaldo y límites.
-- `docs/VALIDACION-LOCAL-AUDITORIA-2026-10-29.md`: upgrade83→105, PostgREST y36 controles de lector.
-- `docs/CIERRE-LIMPIEZA-REGRESION-2026-10-29.md`: clasificación del código y fixture funcional.
+- `docs/archivo/CIERRE-CINCO-PASOS-LOCAL-2026-10-29.md`: detalle de esta última verificación, respaldo y límites.
+- `docs/archivo/VALIDACION-LOCAL-AUDITORIA-2026-10-29.md`: upgrade83→105, PostgREST y36 controles de lector.
+- `docs/archivo/CIERRE-LIMPIEZA-REGRESION-2026-10-29.md`: clasificación del código y fixture funcional.
 - `docs/PRODUCTION-RELEASE.md`, `docs/RECUPERACION.md`, `docs/PRODUCCION-CHECKLIST.md`: historial y procedimientos operativos; números/deployments/autorizaciones viejos requieren verificar vigencia.
-- `docs/EMAIL.md`, `docs/DOMINIO-UNIDOS-DIGITAL.md`, `docs/PILOTO-FISICO-2026-10-28.md`: configuración, prefijo y aceptación ampliada.
+- `docs/EMAIL.md`, `docs/DOMINIO-UNIDOS-DIGITAL.md`, `docs/producto/PILOTO-FISICO-2026-10-28.md`: configuración, prefijo y aceptación ampliada.
 - `docs/PRD.md`, `docs/DECISIONS.md`, `docs/ROADMAP.md`, `docs/ROADMAP-V2.md`: alcance y decisiones. No sumar roadmap futuro a este release.
 
 **Instrucción final para Claude:** continuar desde el estado real, no desde una suposición de «todo listo». Completar primero los pendientes locales, preservar trabajo ajeno y evidencia, preparar recuperación/compatibilidad, y ejecutar el release solo con destino y ventana confirmados. Al cerrar, entregar qué quedó realmente publicado, probado y pendiente, sin secretos.

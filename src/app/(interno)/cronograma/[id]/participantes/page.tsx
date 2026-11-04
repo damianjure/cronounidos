@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
+import { EditorTabs } from "@/components/editor/editor-tabs";
+import { OverflowMenu } from "@/components/overflow-menu";
 import {
   STATUS_LABEL,
   groupRows,
@@ -20,9 +22,12 @@ const errors: Record<string, string> = {
   repetido: "Esa persona o grupo ya está en el bloque.",
   datos: "Faltan datos o no son válidos.",
   guardar: "No se pudo guardar. Intentá de nuevo.",
-  conflicto: "La participación cambió. Revisá la respuesta actual antes de volver a guardar.",
-  cerrada: "La reunión ya está cerrada o cancelada. No se modificó la participación.",
-  disponibilidad: "La persona marcó que no está disponible. Elegí otra persona o registrá un motivo acordado de excepción.",
+  conflicto:
+    "La participación cambió. Revisá la respuesta actual antes de volver a guardar.",
+  cerrada:
+    "La reunión ya está cerrada o cancelada. No se modificó la participación.",
+  disponibilidad:
+    "La persona marcó que no está disponible. Elegí otra persona o registrá un motivo acordado de excepción.",
 };
 
 export const metadata = { title: "Participantes" };
@@ -39,7 +44,9 @@ export default async function Participants({
   const query = await searchParams;
   const access = await requireAccess();
   if (access.state !== "approved") return null;
-  const listed = await access.client.rpc("list_meeting_participants", { p_meeting: id });
+  const listed = await access.client.rpc("list_meeting_participants", {
+    p_meeting: id,
+  });
   if (listed.error) {
     if (listed.error.message.includes("Forbidden")) notFound();
     throw new Error("No se pudieron consultar los participantes.");
@@ -50,7 +57,8 @@ export default async function Participants({
     .select("title,draft_revision_id,published_revision_id")
     .eq("id", id)
     .maybeSingle();
-  const revisionId = meeting.data?.published_revision_id ?? meeting.data?.draft_revision_id;
+  const revisionId =
+    meeting.data?.published_revision_id ?? meeting.data?.draft_revision_id;
   const blocks = revisionId
     ? ((
         await access.client
@@ -61,7 +69,9 @@ export default async function Participants({
       ).data ?? [])
     : [];
   // Groups and people to add are Producción's: anyone else only sees their rows.
-  const groupsResult = await access.client.rpc("list_meeting_groups", { p_org: access.orgId });
+  const groupsResult = await access.client.rpc("list_meeting_groups", {
+    p_org: access.orgId,
+  });
   const production = !groupsResult.error;
   const groups = production ? groupRows.parse(groupsResult.data) : [];
   const people = production
@@ -78,22 +88,32 @@ export default async function Participants({
   return (
     <>
       <h1>Participantes · {meeting.data?.title ?? "Reunión"}</h1>
-      <nav className="page-links" aria-label="Secciones de la reunión">
-        <Link href={`/cronograma/${id}`}>Volver al cronograma</Link>
-        {production && (
-          <Link href={`/cronograma/${id}/puestos`}>Puestos</Link>
-        )}
-      </nav>
+      {production ? (
+        <EditorTabs id={id} current="puestos" />
+      ) : (
+        <p>
+          <Link href={`/cronograma/${id}`}>Volver al cronograma</Link>
+        </p>
+      )}
       {query.error && (
         <p role="alert" className="error">
           {errors[query.error] ?? errors.guardar}
         </p>
       )}
-      {query.ok && <p role="status">Cambios guardados. {production && <Link href={`/cronograma/${id}/puestos`}>Revisar cruces y justificar excepciones</Link>}</p>}
+      {query.ok && (
+        <p role="status">
+          Cambios guardados.{" "}
+          {production && (
+            <Link href={`/cronograma/${id}/puestos`}>
+              Revisar cruces y justificar excepciones
+            </Link>
+          )}
+        </p>
+      )}
       <p className="notice">
-        Cada participante o grupo cuenta como un puesto requerido en la cobertura:{" "}
-        {summary.confirmed}/{summary.total} confirmados. Los invitados de una vez no
-        están acá: siguen en el editor.
+        Cada participante o grupo cuenta como un puesto requerido en la
+        cobertura: {summary.confirmed}/{summary.total} confirmados. Los
+        invitados de una vez no están acá: siguen en el editor.
       </p>
       {production && (
         <section className="panel">
@@ -138,7 +158,8 @@ export default async function Participants({
             </label>
             <SubmitButton>Agregar participante o grupo</SubmitButton>
             <label className="field">
-              Motivo de excepción de disponibilidad (opcional, solo para una persona)
+              Motivo de excepción de disponibilidad (opcional, solo para una
+              persona)
               <input name="unavailableReason" minLength={3} maxLength={300} />
             </label>
           </form>
@@ -169,60 +190,118 @@ export default async function Participants({
       <section className="panel" style={{ marginTop: 24 }}>
         <h2>En esta reunión</h2>
         {!rows.length && <p className="muted">Todavía no hay participantes.</p>}
-        <ul className="member-list">
-          {rows.map((r) => (
-            <li key={r.id}>
-              <h3>{r.kind === "group" ? r.label : (r.personName ?? "Persona")}</h3>
-              <p>
-                {blocks.find((b) => b.client_key === r.blockKey)?.name ?? "Bloque"}
-                {r.kind === "person" && r.function ? ` · ${r.function}` : ""}
-                {r.referentName ? ` · Referente: ${r.referentName}` : ""}
-                {" · "}
-                <strong>{STATUS_LABEL[r.status]}</strong>
-                {r.confirmedBy ? ` (por ${r.confirmedBy})` : ""}
-              </p>
-              {r.note && <p className="muted">Nota: {r.note}</p>}
-              {r.history.length > 0 && (
-                <details>
-                  <summary>Historial de respuestas</summary>
-                  <ul>{r.history.map((h, i) => <li key={i}>
-                    {h.event === "baseline" ? "Estado al activar el historial" : h.event === "created" ? "Participación agregada" : "Respuesta guardada"}
-                    {h.status ? ` · ${STATUS_LABEL[h.status]}` : ""}
-                    {h.note ? ` · ${h.note}` : ""}
-                    {" · "}<time dateTime={h.at}>{new Date(h.at).toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" })}</time>
-                  </li>)}</ul>
-                </details>
-              )}
-              {production && r.kind === "person" && r.hasAccount === false && (
-                <p className="muted">Sin cuenta: confirma Producción.</p>
-              )}
-              {r.canConfirm && (
-                <form action={confirmParticipant} className="editor-toolbar">
-                  <input type="hidden" name="meetingId" value={id} />
-                  <input type="hidden" name="participantId" value={r.id} />
-                  <input type="hidden" name="expectedVersion" value={r.version} />
-                  <label className="field">
-                    Nota (opcional)
-                    <input name="note" maxLength={200} defaultValue={r.note ?? ""} />
-                  </label>
-                  <button className="button" name="status" value="confirmed">
-                    Confirmar
-                  </button>
-                  <button className="button button-outline" name="status" value="unavailable">
-                    No puede
-                  </button>
-                </form>
-              )}
-              {r.canRemove && (
-                <form action={removeParticipant}>
-                  <input type="hidden" name="meetingId" value={id} />
-                  <input type="hidden" name="participantId" value={r.id} />
-                  <input type="hidden" name="expectedVersion" value={r.version} />
-                  <button className="button button-outline">Quitar</button>
-                </form>
-              )}
-            </li>
-          ))}
+        <ul className="position-list">
+          {rows.map((r) => {
+            const name =
+              r.kind === "group" ? r.label : (r.personName ?? "Persona");
+            return (
+              <li key={r.id}>
+                <article className="position-card" aria-label={name}>
+                  <div className="position-head">
+                    <h3>{name}</h3>
+                    <span className="pill" data-state={r.status}>
+                      {STATUS_LABEL[r.status]}
+                    </span>
+                  </div>
+                  <p className="muted">
+                    {blocks.find((b) => b.client_key === r.blockKey)?.name ??
+                      "Bloque"}
+                    {r.kind === "person" && r.function
+                      ? ` · ${r.function}`
+                      : ""}
+                    {r.referentName ? ` · Referente: ${r.referentName}` : ""}
+                    {r.confirmedBy ? ` · Respondió ${r.confirmedBy}` : ""}
+                  </p>
+                  {r.note && <p className="muted">Nota: {r.note}</p>}
+                  {r.history.length > 0 && (
+                    <details>
+                      <summary>Historial de respuestas</summary>
+                      <ul>
+                        {r.history.map((h, i) => (
+                          <li key={i}>
+                            {h.event === "baseline"
+                              ? "Estado al activar el historial"
+                              : h.event === "created"
+                                ? "Participación agregada"
+                                : "Respuesta guardada"}
+                            {h.status ? ` · ${STATUS_LABEL[h.status]}` : ""}
+                            {h.note ? ` · ${h.note}` : ""}
+                            {" · "}
+                            <time dateTime={h.at}>
+                              {new Date(h.at).toLocaleString("es-AR", {
+                                timeZone: "America/Argentina/Buenos_Aires",
+                              })}
+                            </time>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
+                  {production &&
+                    r.kind === "person" &&
+                    r.hasAccount === false && (
+                      <p className="muted">Sin cuenta: confirma Producción.</p>
+                    )}
+                  {r.canConfirm && (
+                    <form
+                      action={confirmParticipant}
+                      className="editor-toolbar"
+                    >
+                      <input type="hidden" name="meetingId" value={id} />
+                      <input type="hidden" name="participantId" value={r.id} />
+                      <input
+                        type="hidden"
+                        name="expectedVersion"
+                        value={r.version}
+                      />
+                      <label className="field">
+                        Nota (opcional)
+                        <input
+                          name="note"
+                          maxLength={200}
+                          defaultValue={r.note ?? ""}
+                        />
+                      </label>
+                      <button
+                        className="button"
+                        name="status"
+                        value="confirmed"
+                      >
+                        Confirmar
+                      </button>
+                      <button
+                        className="button button-outline"
+                        name="status"
+                        value="unavailable"
+                      >
+                        No puede
+                      </button>
+                    </form>
+                  )}
+                  {r.canRemove && (
+                    <OverflowMenu label={`Más opciones de ${name}`}>
+                      <form action={removeParticipant}>
+                        <input type="hidden" name="meetingId" value={id} />
+                        <input
+                          type="hidden"
+                          name="participantId"
+                          value={r.id}
+                        />
+                        <input
+                          type="hidden"
+                          name="expectedVersion"
+                          value={r.version}
+                        />
+                        <button className="button button-outline">
+                          Quitar
+                        </button>
+                      </form>
+                    </OverflowMenu>
+                  )}
+                </article>
+              </li>
+            );
+          })}
         </ul>
       </section>
     </>

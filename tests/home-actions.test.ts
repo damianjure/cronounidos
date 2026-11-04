@@ -6,6 +6,7 @@ const m = vi.hoisted(() => ({
   upcoming: vi.fn(),
   mine: vi.fn(),
 }));
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/app/auth/actions", () => ({ signOut: vi.fn() }));
 vi.mock("@/components/submit-button", async () => {
@@ -51,6 +52,7 @@ beforeEach(() => {
           in: () => chain,
           order: () => chain,
           limit: m.upcoming,
+          maybeSingle: () => Promise.resolve({ data: null, error: null }),
         };
         return chain;
       },
@@ -99,13 +101,11 @@ it("upcoming authorized list opens consultation without exposing edit", async ()
   expect(m.upcoming).toHaveBeenCalledWith(3);
 });
 
-it("sign-out and email live in the account section at the end, not the heading", async () => {
+it("account details leave Inicio for «Más»", async () => {
   m.rpc.mockResolvedValue({ data: false, error: null });
   const html = renderToStaticMarkup(await Dashboard());
-  const account = html.indexOf("Tu cuenta");
-  expect(account).toBeGreaterThan(html.indexOf("Tu próximo paso"));
-  expect(html.indexOf("Cerrar sesión")).toBeGreaterThan(account);
-  expect(html.indexOf("qa@cronounidos.invalid")).toBeGreaterThan(account);
+  expect(html).not.toContain("Cerrar sesión");
+  expect(html).not.toContain("qa@cronounidos.invalid");
 });
 const row = (meeting: string, title: string, startsAt: string, n = 1) => ({
   assignment_id: `${meeting.slice(0, -1)}${n}`,
@@ -186,7 +186,7 @@ it("an administrator without own assignments sees none, even with meetings to ma
   );
   const html = renderToStaticMarkup(await Dashboard());
   expect(html).not.toContain("Ajena");
-  expect(html).toContain("No tenés nada para responder");
+  expect(html).toContain("Nada pendiente");
   expect(html).not.toContain("Agregar a mi calendario");
 });
 it("without assignments to answer it says so", async () => {
@@ -265,7 +265,7 @@ it("opens with the next meeting, then what to do, before the long sections", asy
   });
   const html = renderToStaticMarkup(await Dashboard());
   const hero = html.indexOf("Próxima reunión");
-  const todo = html.indexOf("Para hacer");
+  const todo = html.indexOf("Falta resolver");
   expect(hero).toBeGreaterThan(-1);
   expect(html.indexOf("Reunión dominical")).toBeGreaterThan(hero);
   expect(todo).toBeGreaterThan(hero);

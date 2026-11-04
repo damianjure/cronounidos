@@ -30,18 +30,50 @@ it("allows several functions but rejects duplicated teams/functions", () => {
   for (const teams of [[team, team], [{ ...team, roleIds: [id, id] }]])
     expect(personCreateInput.safeParse({ ...data, teams }).success).toBe(false);
 });
-it("requires a selected team for a leader and validates private contacts", () => {
-  expect(
-    personCreateInput.safeParse({
-      ...data,
-      access: { role: "leader", teamId: id, email: "" },
-    }).success,
-  ).toBe(false);
+const t2 = "00000000-0000-4000-8000-000000000002";
+const acc = (extra: object) => ({
+  ...data,
+  teams: [{ teamId: id, roleIds: [] }],
+  access: { email: "", special: null, levels: [], ...extra },
+});
+it("accepts a special role and per-team levels only on teams of the person", () => {
+  for (const extra of [
+    { special: "admin" },
+    { special: "consulta" },
+    { levels: [{ teamId: id, level: "responsible" }] },
+    { levels: [{ teamId: id, level: "collaborator" }] },
+    { levels: [{ teamId: id, level: "viewer" }] },
+    {},
+  ])
+    expect(personCreateInput.safeParse(acc(extra)).success).toBe(true);
+  expect(personCreateInput.parse(acc({})).access).toMatchObject({
+    special: null,
+    levels: [],
+  });
+});
+it("rejects legacy profiles, production, unknown levels, duplicates and foreign teams", () => {
+  for (const extra of [
+    { role: "editor" },
+    { role: "planner", teamId: null },
+    { role: "admin" },
+    { special: "production" },
+    { special: "editor" },
+    { levels: [{ teamId: id, level: "owner" }] },
+    {
+      levels: [
+        { teamId: id, level: "viewer" },
+        { teamId: id, level: "collaborator" },
+      ],
+    },
+    { levels: [{ teamId: t2, level: "viewer" }] },
+  ])
+    expect(personCreateInput.safeParse(acc(extra)).success).toBe(false);
+});
+it("validates private contacts", () => {
   for (const change of [
     { email: "invalid" },
     { phone: "123" },
     { firstName: " " },
-    { access: { role: "owner", email: "", teamId: null } },
   ])
     expect(personCreateInput.safeParse({ ...data, ...change }).success).toBe(
       false,

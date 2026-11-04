@@ -59,11 +59,7 @@ async function assertRoleDenied(page: Page, role: RoleCase) {
     .single();
   expect(membership.error).toBeNull();
   const orgId = membership.data!.org_id as string;
-  const service = createClient(
-    url,
-    process.env.E2E_SERVICE_ROLE_KEY!,
-    options,
-  );
+  const service = createClient(url, process.env.E2E_SERVICE_ROLE_KEY!, options);
   const email = `e2e-role-${role.special ?? "collabora"}-${randomUUID()}@cronounidos.invalid`;
   const created = await service.auth.admin.createUser({
     email,
@@ -87,13 +83,15 @@ commit;`);
       p_user: userId,
       p_person: null,
       p_special: role.special,
-      p_areas: teamId
-        ? [{ team: teamId, level: "collaborator" }]
-        : [],
+      p_areas: teamId ? [{ team: teamId, level: "collaborator" }] : [],
     });
     expect(assigned.error).toBeNull();
 
-    const account = createClient(url, process.env.E2E_PUBLISHABLE_KEY!, options);
+    const account = createClient(
+      url,
+      process.env.E2E_PUBLISHABLE_KEY!,
+      options,
+    );
     const signedIn = await account.auth.signInWithPassword({ email, password });
     expect(signedIn.error).toBeNull();
     const permission = await account.rpc("has_permission", {
@@ -105,19 +103,24 @@ commit;`);
 
     await login(page, email, password);
     await page.goto("/administracion");
+    // Target the accessible panel, not React's hidden streaming copy.
+    const denied = page.getByRole("region", {
+      name: "No tenés acceso a esto",
+      exact: true,
+    });
+    await expect(denied).toHaveCount(1);
     await expect(
-      page.getByRole("heading", {
+      denied.getByRole("heading", {
         name: "No tenés acceso a esto",
         exact: true,
       }),
     ).toBeVisible();
+    await expect(denied.getByRole("paragraph")).toHaveText(
+      "Hace falta el permiso de administración.",
+    );
+    await expect(denied.getByRole("paragraph")).toBeVisible();
     await expect(
-      page.getByText("Hace falta el permiso de administración.", {
-        exact: true,
-      }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "Volver a Inicio", exact: true }),
+      denied.getByRole("link", { name: "Volver a Inicio", exact: true }),
     ).toHaveAttribute("href", "/inicio");
   } finally {
     const ids = `array['${userId}'::uuid]::uuid[]`;

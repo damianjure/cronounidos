@@ -30,7 +30,13 @@ export function BlockTypeForm({
       <input type="hidden" name="fields" value={JSON.stringify(fields)} />
       <label className="field">
         <RequiredLabel>Nombre del tipo</RequiredLabel>
-        <input name="name" defaultValue={initial?.name ?? ""} minLength={2} maxLength={120} required />
+        <input
+          name="name"
+          defaultValue={initial?.name ?? ""}
+          minLength={2}
+          maxLength={120}
+          required
+        />
       </label>
       <ul className="member-list">
         {fields.map((field) => (
@@ -39,7 +45,11 @@ export function BlockTypeForm({
             <Button
               type="button"
               variant="ghost"
-              onClick={() => setFields((items) => items.filter((item) => item.key !== field.key))}
+              onClick={() =>
+                setFields((items) =>
+                  items.filter((item) => item.key !== field.key),
+                )
+              }
             >
               Quitar campo
             </Button>
@@ -49,15 +59,27 @@ export function BlockTypeForm({
       <div className="field-grid">
         <label className="field">
           Identificador del campo
-          <input value={key} onChange={(event) => setKey(event.target.value)} placeholder="ejemplo_campo" />
+          <input
+            value={key}
+            onChange={(event) => setKey(event.target.value)}
+            placeholder="ejemplo_campo"
+          />
         </label>
         <label className="field">
           Etiqueta
-          <input value={label} onChange={(event) => setLabel(event.target.value)} />
+          <input
+            value={label}
+            onChange={(event) => setLabel(event.target.value)}
+          />
         </label>
         <label className="field">
           Tipo de campo
-          <select value={type} onChange={(event) => setType(event.target.value as FieldDefinition["type"])}>
+          <select
+            value={type}
+            onChange={(event) =>
+              setType(event.target.value as FieldDefinition["type"])
+            }
+          >
             <option value="text">Texto</option>
             <option value="number">Número</option>
             <option value="url">Enlace HTTPS</option>
@@ -69,7 +91,10 @@ export function BlockTypeForm({
         {type === "select" && (
           <label className="field">
             Opciones separadas por coma
-            <input value={options} onChange={(event) => setOptions(event.target.value)} />
+            <input
+              value={options}
+              onChange={(event) => setOptions(event.target.value)}
+            />
           </label>
         )}
       </div>
@@ -81,10 +106,20 @@ export function BlockTypeForm({
             key,
             label,
             type,
-            options: type === "select" ? options.split(",").map((value) => value.trim()).filter(Boolean) : undefined,
+            options:
+              type === "select"
+                ? options
+                    .split(",")
+                    .map((value) => value.trim())
+                    .filter(Boolean)
+                : undefined,
           });
           if (!parsed.success || fields.some((field) => field.key === key)) {
-            setError(parsed.success ? "El identificador ya existe." : parsed.error.issues[0].message);
+            setError(
+              parsed.success
+                ? "El identificador ya existe."
+                : parsed.error.issues[0].message,
+            );
             return;
           }
           setFields((items) => [...items, parsed.data]);
@@ -96,8 +131,14 @@ export function BlockTypeForm({
       >
         Agregar campo al tipo
       </Button>
-      {error && <p className="error" role="alert">{error}</p>}
-      <Button>{initial ? "Guardar nueva versión del tipo" : "Crear tipo"}</Button>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      <Button>
+        {initial ? "Guardar nueva versión del tipo" : "Crear tipo"}
+      </Button>
     </form>
   );
 }

@@ -38,4 +38,5 @@ export function tokenGroups(css: string): TokenGroup[] {
 }
 
 // Spacing, radius and type tokens are lengths; everything else is a color.
-export const isLength = (value: string) => /^-?[\d.]+(px|rem|em|%)$/.test(value);
+export const isLength = (value: string) =>
+  /^-?[\d.]+(px|rem|em|%)$/.test(value);

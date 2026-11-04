@@ -22,15 +22,15 @@ import {
 const zone = "America/Argentina/Buenos_Aires";
 const okMessages: Record<string, string> = {
   confirmed: "Confirmaste la asignación.",
-  unavailable:
-    "Listo, avisamos que no podés.",
+  unavailable: "Listo, avisamos que no podés.",
   cambio: "Pedido enviado. Te avisamos cuando Producción lo resuelva.",
   aprobado: "Cambio aprobado. Ambas personas reciben su aviso.",
   rechazado: "Pedido rechazado. Quien lo pidió recibe un aviso.",
 };
 const errorMessages: Record<string, string> = {
   "lectura-parcial": "Respuesta guardada.",
-  lectura: "No se pudieron marcar los avisos como leídos. Podés volver a intentar.",
+  lectura:
+    "No se pudieron marcar los avisos como leídos. Podés volver a intentar.",
   motivo:
     "Contanos el motivo (mínimo 3 caracteres) para responder que no podés.",
   datos: "No se pudo leer ese aviso.",

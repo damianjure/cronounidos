@@ -1,0 +1,161 @@
+import { describe, expect, it, vi } from "vitest";
+
+const m = vi.hoisted(() => ({ context: vi.fn() }));
+vi.mock("@/lib/editor/server", () => ({ editorContext: m.context }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
+import {
+  returnReview,
+  submitForReview,
+} from "../src/app/(interno)/cronograma/actions";
+import { reviewPanelState, reviewSchema } from "../src/lib/editor/review";
+
+const meeting = "11111111-1111-4111-8111-111111111111";
+const pending = {
+  status: "pending" as const,
+  submittedAt: "2026-11-03T12:00:00Z",
+  submittedBy: "Ana Demo",
+  stale: false,
+  returnReason: null,
+  returnedAt: null,
+};
+
+describe("reviewPanelState", () => {
+  const base = { dirty: false, busy: false, blockCount: 2, review: null };
+  it("offers sending to who cannot publish, and asks to save first", () => {
+    expect(reviewPanelState({ ...base, canPublish: false })).toMatchObject({
+      showSubmit: true,
+      submitDisabled: false,
+      showReview: false,
+    });
+    const dirty = reviewPanelState({ ...base, canPublish: false, dirty: true });
+    expect(dirty.submitDisabled).toBe(true);
+    expect(dirty.submitNote).toContain("Guardá el borrador");
+  });
+  it("does not offer sending to who can publish; shows pending changes instead", () => {
+    expect(reviewPanelState({ ...base, canPublish: true }).showSubmit).toBe(
+      false,
+    );
+    expect(
+      reviewPanelState({ ...base, canPublish: true, review: pending }),
+    ).toMatchObject({ showReview: true, showPending: true });
+  });
+  it("shows «En espera» to the sender instead of the button, and the return reason", () => {
+    expect(
+      reviewPanelState({ ...base, canPublish: false, review: pending }),
+    ).toMatchObject({
+      showSubmit: false,
+      showPending: true,
+      showReview: false,
+    });
+    const returned = {
+      ...pending,
+      status: "returned" as const,
+      returnReason: "Falta algo",
+    };
+    expect(
+      reviewPanelState({ ...base, canPublish: false, review: returned }),
+    ).toMatchObject({ showSubmit: true, showReturned: true });
+  });
+  it("lets the sender resend a pending review whose draft changed since sending", () => {
+    const stale = { ...pending, stale: true };
+    expect(
+      reviewPanelState({ ...base, canPublish: false, review: stale }),
+    ).toMatchObject({
+      showSubmit: true,
+      resubmit: true,
+      showPending: true,
+      submitDisabled: false,
+    });
+    // Unsaved edits still have to be saved before resending.
+    expect(
+      reviewPanelState({
+        ...base,
+        canPublish: false,
+        review: stale,
+        dirty: true,
+      }).submitDisabled,
+    ).toBe(true);
+    // Up to date: nothing to resend; publishers never get the button.
+    expect(
+      reviewPanelState({ ...base, canPublish: false, review: pending })
+        .resubmit,
+    ).toBe(false);
+    expect(
+      reviewPanelState({ ...base, canPublish: true, review: stale }).showSubmit,
+    ).toBe(false);
+  });
+  it("flags a draft edited after sending", () => {
+    expect(
+      reviewPanelState({
+        ...base,
+        canPublish: true,
+        review: { ...pending, stale: true },
+      }).staleNote,
+    ).toContain("editó después");
+  });
+  it("parses the database payload and rejects other shapes", () => {
+    expect(reviewSchema.parse(null)).toBeNull();
+    expect(reviewSchema.parse(pending)?.status).toBe("pending");
+    expect(reviewSchema.safeParse({ status: "draft" }).success).toBe(false);
+  });
+});
+
+describe("review actions", () => {
+  it("send the saved version and return the review", async () => {
+    const rpc = vi
+      .fn()
+      .mockResolvedValueOnce({ data: { status: "pending" }, error: null })
+      .mockResolvedValueOnce({ data: pending, error: null });
+    m.context.mockResolvedValue({ client: { rpc } });
+    await expect(submitForReview(meeting, 4)).resolves.toEqual({
+      ok: true,
+      review: pending,
+    });
+    expect(rpc).toHaveBeenNthCalledWith(1, "submit_meeting_for_review", {
+      p_meeting: meeting,
+      p_expected_version: 4,
+    });
+  });
+  it("turn database errors into readable messages", async () => {
+    const rpc = vi.fn().mockResolvedValue({
+      data: null,
+      error: { code: "P0001", message: "Version conflict" },
+    });
+    m.context.mockResolvedValue({ client: { rpc } });
+    const result = await submitForReview(meeting, 4);
+    expect(result).toMatchObject({ ok: false });
+    expect(JSON.stringify(result)).not.toContain("Version conflict");
+  });
+  it("return needs a reason and never reaches the database without one", async () => {
+    const rpc = vi.fn();
+    m.context.mockResolvedValue({ client: { rpc } });
+    await expect(returnReview(meeting, "   ")).resolves.toMatchObject({
+      ok: false,
+    });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+  it("return sends the trimmed reason", async () => {
+    const rpc = vi
+      .fn()
+      .mockResolvedValueOnce({ data: null, error: null })
+      .mockResolvedValueOnce({
+        data: { ...pending, status: "returned", returnReason: "Falta" },
+        error: null,
+      });
+    m.context.mockResolvedValue({ client: { rpc } });
+    const result = await returnReview(meeting, "  Falta  ");
+    expect(result).toMatchObject({ ok: true });
+    expect(rpc).toHaveBeenNthCalledWith(1, "return_meeting_review", {
+      p_meeting: meeting,
+      p_reason: "Falta",
+    });
+  });
+  it("surface a lost permission as a message", async () => {
+    m.context.mockRejectedValue(new Error("Acceso no autorizado."));
+    await expect(returnReview(meeting, "x")).resolves.toEqual({
+      ok: false,
+      message: "Acceso no autorizado.",
+    });
+  });
+});

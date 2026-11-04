@@ -14,7 +14,8 @@ function BrowserThemeColor() {
   const { resolvedTheme } = useTheme();
   useEffect(() => {
     if (!resolvedTheme) return;
-    const color = resolvedTheme === "dark"
+    const color =
+      resolvedTheme === "dark"
         ? designTokens.background.dark
         : designTokens.background.light;
     document

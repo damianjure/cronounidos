@@ -1,12 +1,13 @@
-import Link from "next/link";
-import { Eye, Radio, Users } from "lucide-react";
 import { notFound } from "next/navigation";
 import { AccessDenied } from "@/components/access-denied";
 import {
   EditorPermissionDeniedError,
+  canPublish as loadCanPublish,
+  loadReview,
   loadSnapshot,
   loadCatalog,
 } from "@/lib/editor/server";
+import { EditorTabs } from "@/components/editor/editor-tabs";
 import { MeetingEditor } from "@/components/editor/meeting-editor";
 import { requireAccess } from "@/lib/auth";
 export const metadata = { title: "Editor de reunión" };
@@ -24,11 +25,15 @@ export default async function Editor({
   let snapshot: Awaited<ReturnType<typeof loadSnapshot>>;
   let catalog: Awaited<ReturnType<typeof loadCatalog>>;
   let access: Awaited<ReturnType<typeof requireAccess>>;
+  let canPublish: boolean;
+  let review: Awaited<ReturnType<typeof loadReview>>;
   try {
-    [snapshot, catalog, access] = await Promise.all([
+    [snapshot, catalog, access, canPublish, review] = await Promise.all([
       loadSnapshot(id),
       loadCatalog(),
       requireAccess(),
+      loadCanPublish(),
+      loadReview(id),
     ]);
   } catch (error) {
     if (error instanceof EditorPermissionDeniedError)
@@ -56,26 +61,15 @@ export default async function Editor({
     ).data === true;
   return (
     <>
-      <nav className="editor-shortcuts" aria-label="Accesos del cronograma">
-        <Link href={`/cronograma/${id}/ver`}>
-          <Eye size={18} aria-hidden="true" />
-          Ver sin editar
-        </Link>
-        <Link href={`/cronograma/${id}/puestos`}>
-          <Users size={18} aria-hidden="true" />
-          Puestos
-        </Link>
-        <Link href={`/en-vivo/${id}`}>
-          <Radio size={18} aria-hidden="true" />
-          En vivo
-        </Link>
-      </nav>
       <MeetingEditor
+        tabs={<EditorTabs id={id} />}
         initial={snapshot}
         catalog={catalog}
         initialBlock={query.block}
         unavailability={away.data ?? []}
         canCreatePerson={canCreatePerson}
+        canPublish={canPublish}
+        initialReview={review}
       />
     </>
   );

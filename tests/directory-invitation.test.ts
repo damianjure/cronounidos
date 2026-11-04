@@ -27,6 +27,8 @@ function fixture(status = "draft", user_id: string | null = null) {
               user_id,
               person_id: person,
               email: "demo@example.invalid",
+              requested_role: "editor",
+              team_id: null,
             },
             error: null,
           };
@@ -38,8 +40,13 @@ function fixture(status = "draft", user_id: string | null = null) {
     };
     return chain;
   });
+  const auth = {
+    getUser: async () => ({
+      data: { user: { id: "90000000-0000-4000-8000-000000000009" } },
+    }),
+  };
   return {
-    client: { from, rpc } as unknown as SupabaseClient,
+    client: { from, rpc, auth } as unknown as SupabaseClient,
     rpc,
     personResult,
   };
@@ -126,4 +133,41 @@ it("unavailable person never claims; timeout is recorded uncertain without retry
     "finish_directory_invitation",
     expect.objectContaining({ p_user: null, p_registered: false }),
   );
+});
+it("the invitation carries who invites, the role and what it allows, and a failed read of that never blocks it", async () => {
+  const f = fixture();
+  f.rpc.mockImplementation(async (name: string) =>
+    name === "claim_directory_invitation"
+      ? {
+          data: {
+            ready: true,
+            status: "sending",
+            attemptId: attempt,
+            email: "demo@example.invalid",
+            personId: person,
+          },
+          error: null,
+        }
+      : { data: true, error: null },
+  );
+  invite.mockResolvedValue({ data: { user: { id: person } }, error: null });
+  await sendDirectoryInvitation(f.client, org, requestId);
+  const options = invite.mock.calls[0][1];
+  expect(options.data).toMatchObject({
+    display_name: "Ana Demo",
+    role_label: "Editor de cronogramas",
+  });
+  expect(options.data.perm_1).toBeDefined();
+  // A client that cannot even read who is inviting still invites.
+  invite.mockClear();
+  const broken = fixture();
+  (broken.client as unknown as { auth: unknown }).auth = {
+    getUser: async () => {
+      throw new Error("down");
+    },
+  };
+  broken.rpc.mockImplementation(f.rpc.getMockImplementation()!);
+  await sendDirectoryInvitation(broken.client, org, requestId);
+  expect(invite).toHaveBeenCalledTimes(1);
+  expect(invite.mock.calls[0][1].data.role_label).toBe("Editor de cronogramas");
 });

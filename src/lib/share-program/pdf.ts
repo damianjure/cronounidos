@@ -31,7 +31,12 @@ export function textWidth(text: string, size: number, bold = false) {
   for (const char of text) total += charWidth(char);
   return (total * size * (bold ? 1.08 : 1)) / 1000;
 }
-export function wrap(text: string, size: number, maxWidth: number, bold = false) {
+export function wrap(
+  text: string,
+  size: number,
+  maxWidth: number,
+  bold = false,
+) {
   const lines: string[] = [];
   let line = "";
   for (const word of text.split(/\s+/).filter(Boolean)) {
@@ -46,7 +51,8 @@ export function wrap(text: string, size: number, maxWidth: number, bold = false)
     let rest = word;
     while (textWidth(rest, size, bold) > maxWidth) {
       let cut = rest.length - 1;
-      while (cut > 1 && textWidth(rest.slice(0, cut), size, bold) > maxWidth) cut--;
+      while (cut > 1 && textWidth(rest.slice(0, cut), size, bold) > maxWidth)
+        cut--;
       lines.push(rest.slice(0, cut));
       rest = rest.slice(cut);
     }
@@ -78,13 +84,21 @@ export function pdfString(text: string) {
       WIN_ANSI[char] ??
       (code < 0x80 || (code >= 0xa0 && code <= 0xff) ? code : 0x3f);
     if (char === "(" || char === ")" || char === "\\") out += `\\${char}`;
-    else if (byte < 0x20 || byte > 0x7e) out += `\\${byte.toString(8).padStart(3, "0")}`;
+    else if (byte < 0x20 || byte > 0x7e)
+      out += `\\${byte.toString(8).padStart(3, "0")}`;
     else out += String.fromCharCode(byte);
   }
   return `${out})`;
 }
 const n = (value: number) => value.toFixed(2);
-function text(x: number, y: number, size: number, value: string, bold = false, color = INK) {
+function text(
+  x: number,
+  y: number,
+  size: number,
+  value: string,
+  bold = false,
+  color = INK,
+) {
   return `BT /${bold ? "F2" : "F1"} ${size} Tf ${color} rg ${n(x)} ${n(y)} Td ${pdfString(value)} Tj ET`;
 }
 function rule(x1: number, x2: number, y: number, color = RULE, width = 0.5) {
@@ -146,7 +160,14 @@ export function programPdf(doc: ProgramDocument, logo?: PdfLogo): Uint8Array {
     if (row.time) ops().push(text(left + numberWidth, rowY, 10, row.time));
     if (row.duration)
       ops().push(
-        text(right - textWidth(row.duration, 10), rowY, 10, row.duration, false, MUTED),
+        text(
+          right - textWidth(row.duration, 10),
+          rowY,
+          10,
+          row.duration,
+          false,
+          MUTED,
+        ),
       );
     for (const line of nameLines) {
       ops().push(text(nameX, rowY, 11, line, true));
@@ -167,7 +188,9 @@ export function programPdf(doc: ProgramDocument, logo?: PdfLogo): Uint8Array {
       fy -= 11;
     }
     const label = `Página ${index + 1} de ${pages.length}`;
-    page.push(text(right - textWidth(label, 8), margin, 8, label, false, MUTED));
+    page.push(
+      text(right - textWidth(label, 8), margin, 8, label, false, MUTED),
+    );
   });
 
   // Objects: 1 catalog, 2 pages, 3–4 fonts, 5 logo (optional), then page/content pairs.
@@ -196,8 +219,14 @@ export function programPdf(doc: ProgramDocument, logo?: PdfLogo): Uint8Array {
   push("%PDF-1.4\n");
   object(1, "<< /Type /Catalog /Pages 2 0 R >>");
   object(2, `<< /Type /Pages /Kids [${kids}] /Count ${pages.length} >>`);
-  object(3, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
-  object(4, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  object(
+    3,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
+  );
+  object(
+    4,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
+  );
   if (image && logo)
     object(
       5,

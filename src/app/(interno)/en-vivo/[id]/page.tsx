@@ -35,5 +35,7 @@ export default async function LivePage({
         </nav>
       </>
     );
-  return <LiveConsole key={result.snapshot.meetingId} initial={result.snapshot} />;
+  return (
+    <LiveConsole key={result.snapshot.meetingId} initial={result.snapshot} />
+  );
 }

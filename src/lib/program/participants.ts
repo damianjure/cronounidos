@@ -13,13 +13,17 @@ export const participantRow = z.object({
   status: z.enum(["pending", "confirmed", "unavailable"]),
   version: z.number().int().positive(),
   canRemove: z.boolean(),
-  history: z.array(z.object({
-    event: z.enum(["baseline", "created", "responded", "removed"]),
-    at: z.string(),
-    status: z.enum(["pending", "confirmed", "unavailable"]).nullable(),
-    previousStatus: z.enum(["pending", "confirmed", "unavailable"]).nullable(),
-    note: z.string().nullable(),
-  })),
+  history: z.array(
+    z.object({
+      event: z.enum(["baseline", "created", "responded", "removed"]),
+      at: z.string(),
+      status: z.enum(["pending", "confirmed", "unavailable"]).nullable(),
+      previousStatus: z
+        .enum(["pending", "confirmed", "unavailable"])
+        .nullable(),
+      note: z.string().nullable(),
+    }),
+  ),
   note: z.string().nullable(),
   confirmedBy: z.string().nullable(),
   canConfirm: z.boolean(),
@@ -27,7 +31,11 @@ export const participantRow = z.object({
 export type ParticipantRow = z.infer<typeof participantRow>;
 export const participantRows = z.array(participantRow);
 export const groupRows = z.array(
-  z.object({ id: z.uuid(), name: z.string(), referentName: z.string().nullable() }),
+  z.object({
+    id: z.uuid(),
+    name: z.string(),
+    referentName: z.string().nullable(),
+  }),
 );
 
 export const STATUS_LABEL = {
@@ -43,9 +51,14 @@ export const addParticipantInput = z
     personId: z.uuid().optional(),
     groupId: z.uuid().optional(),
     function: z.string().trim().max(80).default(""),
-    unavailableReason: z.string().trim().max(300).refine((v) => v.length === 0 || v.length >= 3).default(""),
+    unavailableReason: z
+      .string()
+      .trim()
+      .max(300)
+      .refine((v) => v.length === 0 || v.length >= 3)
+      .default(""),
   })
-  .refine((v) => (!!v.personId) !== (!!v.groupId), { path: ["personId"] })
+  .refine((v) => !!v.personId !== !!v.groupId, { path: ["personId"] })
   .refine((v) => !!v.groupId || v.function.length > 0, { path: ["function"] });
 
 export const confirmParticipantInput = z.object({
@@ -57,7 +70,9 @@ export const confirmParticipantInput = z.object({
 });
 
 export const removeParticipantInput = confirmParticipantInput.pick({
-  meetingId: true, participantId: true, expectedVersion: true,
+  meetingId: true,
+  participantId: true,
+  expectedVersion: true,
 });
 
 export const createGroupInput = z.object({

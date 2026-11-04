@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { areaStates, saveTaskInput } from "@/lib/area-prep";
+import { areaSwitchNames, areaSwitchRows } from "@/lib/area-switches";
 
 // Every action only forwards to a SECURITY DEFINER function that decides who
 // may do it; nothing here grants anything. A refusal ends as a redirect.
@@ -170,4 +171,98 @@ export async function removeAreaMember(form: FormData) {
   if (error) redirect(`${base}&error=equipo`);
   revalidatePath("/mi-area/equipo");
   redirect(`${base}&ok=quitada`);
+}
+
+/** S4 · Forwards only the switches that changed; set_area_switch decides who may. */
+export async function saveAreaSwitches(form: FormData) {
+  const team = z.uuid().safeParse(form.get("team"));
+  if (!team.success) redirect("/mi-area/equipo?error=datos");
+  const a = await requireAccess();
+  if (a.state !== "approved") redirect("/ingresar");
+  const base = `/mi-area/equipo?area=${team.data}`;
+  const current = await a.client.rpc("area_switch_states", {
+    p_org: a.orgId,
+    p_team: team.data,
+  });
+  const rows = areaSwitchRows.safeParse(current.data);
+  if (current.error || !rows.success) redirect(`${base}&error=interruptores`);
+  const was = new Map(rows.data.map((r) => [r.switch, r.enabled]));
+  for (const name of areaSwitchNames) {
+    const wanted = form.get(name) === "on";
+    if (was.get(name) === wanted) continue;
+    const { error } = await a.client.rpc("set_area_switch", {
+      p_org: a.orgId,
+      p_team: team.data,
+      p_switch: name,
+      p_enabled: wanted,
+    });
+    if (error) redirect(`${base}&error=interruptores`);
+  }
+  revalidatePath("/mi-area/equipo");
+  redirect(`${base}&ok=interruptores`);
+}
+
+const proposalBack = (meeting: string, team: string, flag: string) =>
+  back(meeting, team, flag);
+
+/** Accept or reject a task Programa proposed; the database decides who may. */
+export async function decideAreaProposal(form: FormData) {
+  const where = ids.safeParse({
+    meeting: form.get("meeting"),
+    team: form.get("team"),
+  });
+  const task = z.uuid().safeParse(form.get("task"));
+  const decision = z.enum(["accept", "reject"]).safeParse(form.get("decision"));
+  if (!where.success || !task.success || !decision.success)
+    redirect("/mi-area?error=datos");
+  const { meeting, team } = where.data;
+  const client = await context();
+  const { error } = await client.rpc(
+    decision.data === "accept"
+      ? "accept_area_task_proposal"
+      : "reject_area_task_proposal",
+    { p_task: task.data },
+  );
+  if (error) redirect(proposalBack(meeting, team, "error=propuesta"));
+  revalidatePath("/mi-area");
+  redirect(
+    proposalBack(
+      meeting,
+      team,
+      decision.data === "accept"
+        ? "ok=propuesta-aceptada"
+        : "ok=propuesta-rechazada",
+    ),
+  );
+}
+
+const proposalInput = z.object({
+  title: z.string().trim().min(1).max(120),
+  note: z.string().trim().max(1000),
+});
+
+/** Programa proposes a task to another area; it stays «Propuesta» until its Responsable accepts. */
+export async function proposeAreaTask(form: FormData) {
+  const where = ids.safeParse({
+    meeting: form.get("meeting"),
+    team: form.get("team"),
+  });
+  if (!where.success) redirect("/mi-area?error=datos");
+  const { meeting, team } = where.data;
+  const parsed = proposalInput.safeParse({
+    title: form.get("title") ?? "",
+    note: form.get("note") ?? "",
+  });
+  if (!parsed.success) redirect(proposalBack(meeting, team, "error=propuesta"));
+  const client = await context();
+  const { error } = await client.rpc("propose_area_task", {
+    p_meeting: meeting,
+    p_team: team,
+    p_title: parsed.data.title,
+    p_note: parsed.data.note || null,
+    p_required: form.get("required") === "on",
+  });
+  if (error) redirect(proposalBack(meeting, team, "error=propuesta"));
+  revalidatePath("/mi-area");
+  redirect(proposalBack(meeting, team, "ok=propuesta-enviada"));
 }

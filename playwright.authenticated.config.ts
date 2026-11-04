@@ -6,9 +6,18 @@ const db = process.env.E2E_DB_URL;
 const service = process.env.E2E_SERVICE_ROLE_KEY;
 const password = process.env.E2E_TEST_PASSWORD;
 if (!url || !key || !db || !service || !password)
-  throw new Error("Falta configuración E2E local de Supabase. Usá npm run test:e2e:auth:local.");
-if (!/^http:\/\/(127\.0\.0\.1|localhost):54321\/?$/.test(url) || !/^postgresql?:\/\/(postgres(?::[^@]+)?@)?(127\.0\.0\.1|localhost):54322\/postgres(?:\?.*)?$/.test(db))
-  throw new Error("La suite autenticada solo admite el Supabase local en 54321/54322.");
+  throw new Error(
+    "Falta configuración E2E local de Supabase. Usá npm run test:e2e:auth:local.",
+  );
+if (
+  !/^http:\/\/(127\.0\.0\.1|localhost):54321\/?$/.test(url) ||
+  !/^postgresql?:\/\/(postgres(?::[^@]+)?@)?(127\.0\.0\.1|localhost):54322\/postgres(?:\?.*)?$/.test(
+    db,
+  )
+)
+  throw new Error(
+    "La suite autenticada solo admite el Supabase local en 54321/54322.",
+  );
 
 const port = 3101;
 export default defineConfig({
@@ -18,17 +27,34 @@ export default defineConfig({
   timeout: 45_000,
   fullyParallel: false,
   workers: 1,
-  reporter: [["list"], ["html", { open: "never", outputFolder: process.env.E2E_REPORT_DIR || "/tmp/crono-auth-e2e-report" }]],
+  reporter: [
+    ["list"],
+    [
+      "html",
+      {
+        open: "never",
+        outputFolder:
+          process.env.E2E_REPORT_DIR || "/tmp/crono-auth-e2e-report",
+      },
+    ],
+  ],
   outputDir: process.env.E2E_OUTPUT_DIR || "/tmp/crono-auth-e2e-results",
   use: {
     baseURL: `http://127.0.0.1:${port}`,
+    // RouteArrival fades #contenido in; axe would measure blended colors mid-animation.
+    reducedMotion: "reduce",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
-    launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE },
+    launchOptions: {
+      executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+    },
   },
   projects: [
     { name: "desktop-auth", use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile-auth", use: { ...devices["iPhone 13"], defaultBrowserType: "chromium" } },
+    {
+      name: "mobile-auth",
+      use: { ...devices["iPhone 13"], defaultBrowserType: "chromium" },
+    },
   ],
   webServer: {
     command: `npm run start -- --port ${port}`,

@@ -10,6 +10,8 @@
     "build": "next build --webpack",
     "start": "next start --hostname 127.0.0.1",
     "lint": "eslint .",
+    "format": "prettier --write \"src/**/*.{ts,tsx}\" \"tests/**/*.{ts,mjs}\" \"scripts/**/*.{mjs,mts}\" \"*.{ts,mjs}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx}\" \"tests/**/*.{ts,mjs}\" \"scripts/**/*.{mjs,mts}\" \"*.{ts,mjs}\"",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
@@ -17,8 +19,9 @@
     "test:e2e": "playwright test",
     "test:e2e:subpath:local": "E2E_BASE_PATH=/crono node scripts/run-auth-e2e-local.mjs",
     "test:e2e:auth:local": "node scripts/run-auth-e2e-local.mjs",
-    "prepare": "git config core.hooksPath .githooks || true",
-    "check": "npm run lint && npm run typecheck && npm test && npm run build"
+    "prepare": "git config core.hooksPath .githooks && git config blame.ignoreRevsFile .git-blame-ignore-revs || true",
+    "check": "npm run lint && npm run typecheck && npm run format:check && npm test && npm run build",
+    "verify": "node scripts/verify-local.mjs"
   },
   "repository": {
     "type": "git",
@@ -27,6 +30,9 @@
   "keywords": [],
   "author": "",
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "bugs": {
     "url": "https://github.com/damianjure/cronounidos/issues"
   },
@@ -36,15 +42,10 @@
     "@dnd-kit/sortable": "10.0.0",
     "@dnd-kit/utilities": "3.2.2",
     "@radix-ui/react-slot": "1.5.0",
-    "@schedule-x/calendar": "4.9.1",
-    "@schedule-x/events-service": "4.9.1",
-    "@schedule-x/react": "4.1.0",
-    "@schedule-x/theme-default": "4.9.1",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.118.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
-    "date-fns": "4.4.0",
     "lucide-react": "1.61.0",
     "next": "16.4.3",
     "next-themes": "0.4.6",
@@ -55,8 +56,6 @@
     "server-only": "0.0.1",
     "sonner": "2.0.8",
     "tailwind-merge": "3.7.0",
-    "temporal-polyfill": "0.3.2",
-    "vaul": "1.1.2",
     "zod": "4.6.7"
   },
   "devDependencies": {

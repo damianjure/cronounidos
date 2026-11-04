@@ -127,7 +127,7 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
     await p.goto(`/cronograma/${meeting.meetingId}/puestos`);
     const position = p
       .locator("details")
-      .filter({ has: p.locator("summary", { hasText: "Asignar persona" }) })
+      .filter({ has: p.locator("summary", { hasText: /^Asignar$/ }) })
       .first();
     await position.locator("summary").click();
     const option = position.getByRole("option", {
@@ -149,7 +149,7 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
     ).toBe("0");
     const again = p
       .locator("details")
-      .filter({ has: p.locator("summary", { hasText: "Asignar persona" }) })
+      .filter({ has: p.locator("summary", { hasText: /^Asignar$/ }) })
       .first();
     await again.locator("summary").click();
     await again
@@ -189,7 +189,7 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
   await assigned.getByLabel(/^Si no podés/).fill("Viaje por trabajo");
   await assigned.getByRole("button", { name: "No puedo", exact: true }).click();
   await expect(page.locator("p.notice[role=status]")).toContainText(
-    "Respondiste que no estás disponible",
+    "Listo, avisamos que no podés.",
   );
   const planning = await browser.newContext({
     baseURL: new URL(page.url()).origin,

@@ -7,7 +7,8 @@ import { designTokens } from "@/lib/design-tokens";
 // and everything else references them by name.
 const TOKENS = "src/app/tokens.css";
 const MIRROR = "src/lib/design-tokens.ts";
-const COLOR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|light-dark)\(/;
+const COLOR =
+  /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|light-dark)\(/;
 
 function files(dir: string, ext: RegExp): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -44,13 +45,19 @@ describe("design tokens", () => {
   it("only references tokens that exist", () => {
     const css = files("src", /\.css$/).map((f) => readFileSync(f, "utf8"));
     const defined = new Set(
-      css.flatMap((text) => [...text.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1])),
+      css.flatMap((text) =>
+        [...text.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]),
+      ),
     );
     const used = new Set(
-      css.flatMap((text) => [...text.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1])),
+      css.flatMap((text) =>
+        [...text.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]),
+      ),
     );
     // next/font injects --font-sans at runtime.
-    const missing = [...used].filter((v) => !defined.has(v) && v !== "--font-sans");
+    const missing = [...used].filter(
+      (v) => !defined.has(v) && v !== "--font-sans",
+    );
     expect(missing).toEqual([]);
   });
 
@@ -80,9 +87,17 @@ it("defines spacing, text and status tokens for light and dark themes", () => {
     for (const status of ["red", "yellow", "green", "gray"])
       expect(block(theme)).toContain(`--status-${status}:`);
 });
-it("keeps every font size at 13px or more", () => {
-  expect(css.match(/font-size:\s*1[0-2]px/g) ?? []).toEqual([]);
-  expect(block(":root")).toMatch(/--text-xs:\s*(13px|0\.8125rem)/);
+it("keeps every font size at 14px or more and the type scale at four body steps plus two display steps", () => {
+  expect(css.match(/font-size:\s*1[0-3]px/g) ?? []).toEqual([]);
+  expect(block(":root")).toMatch(/--text-xs:\s*14px/);
+  expect(block(":root")).toMatch(/--text-sm:\s*14px/);
+  expect(block(":root")).toMatch(/--text-xl:\s*(28px|1\.75rem)/);
+  expect(block(":root")).toMatch(/--text-2xl:\s*(36px|2\.25rem)/);
+});
+it("defines a four-step line-height scale and uses no other unitless leading in titles", () => {
+  for (const t of ["tight", "snug", "ui", "body"])
+    expect(block(":root")).toContain(`--leading-${t}:`);
+  expect(css).not.toMatch(/line-height:\s*1\.(16|45|6)\b/);
 });
 it("the calendar paints status from tokens, not hard-coded colors", () => {
   const calendar = readFileSync(
@@ -90,7 +105,10 @@ it("the calendar paints status from tokens, not hard-coded colors", () => {
     "utf8",
   );
   expect(calendar.match(/#[0-9a-fA-F]{6}\b/g) ?? []).toEqual([]);
-  expect(calendar).toContain("var(--status-red)");
+  // Coverage color lives in the stylesheet, from the status tokens.
+  expect(css).toMatch(
+    /\.calendar-meeting\[data-coverage="red"\]\s*\{[^}]*var\(--status-red\)/,
+  );
 });
 it("the app serves its own web font with system fallbacks", () => {
   const layout = readFileSync("src/app/layout.tsx", "utf8");
@@ -112,4 +130,17 @@ it("components do not use Tailwind's 12px text either", async () => {
     // grep exits 1 when nothing matches.
   }
   expect(hits).toBe("");
+});
+it("draws button borders with the 3:1 control color, not the decorative line", () => {
+  const rule = (selector: string) =>
+    css.match(
+      new RegExp(`^${selector.replace(".", "\\.")}\\s*\\{[^}]*\\}`, "m"),
+    )?.[0] ?? "";
+  for (const selector of [".button-outline", ".icon-button"])
+    expect(rule(selector)).toMatch(/border(-color)?:[^;]*var\(--control\)/);
+});
+it("keeps the focus ring visible on the dark sidebar", () => {
+  expect(css).toMatch(
+    /\.sidebar\s+:focus-visible\s*\{[^}]*outline-color:\s*var\(--on-sidebar\)/,
+  );
 });

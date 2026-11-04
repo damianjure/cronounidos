@@ -22,6 +22,7 @@ export const accessContext = cache(async function accessContext() {
       .select("org_id,status,organizations!memberships_org_id_fkey(name)")
       .eq("user_id", user.id)
       .eq("status", "approved")
+      // Keep in sync with primaryMembership (nav-context.ts): lowest org id wins.
       .order("org_id"),
     client
       .from("profiles")

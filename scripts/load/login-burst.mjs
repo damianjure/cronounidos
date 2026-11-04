@@ -25,8 +25,14 @@ const results = await Promise.all(
       auth: { persistSession: false, autoRefreshToken: false },
     });
     const t0 = performance.now();
-    const { error } = await client.auth.signInWithPassword({ email: u.email, password });
-    return { ms: performance.now() - t0, error: error ? `${error.status} ${error.code ?? error.message}` : null };
+    const { error } = await client.auth.signInWithPassword({
+      email: u.email,
+      password,
+    });
+    return {
+      ms: performance.now() - t0,
+      error: error ? `${error.status} ${error.code ?? error.message}` : null,
+    };
   }),
 );
 const outcomes = results.reduce((acc, r) => {
@@ -34,4 +40,14 @@ const outcomes = results.reduce((acc, r) => {
   acc[k] = (acc[k] ?? 0) + 1;
   return acc;
 }, {});
-console.log(JSON.stringify({ users: N, outcomes, okMs: stats(results.filter((r) => !r.error).map((r) => r.ms)) }, null, 2));
+console.log(
+  JSON.stringify(
+    {
+      users: N,
+      outcomes,
+      okMs: stats(results.filter((r) => !r.error).map((r) => r.ms)),
+    },
+    null,
+    2,
+  ),
+);

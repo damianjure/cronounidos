@@ -111,5 +111,7 @@ it("shows the shared denial screen without loading diagnostics when unprivileged
 
 it("keeps permission lookup failures as technical errors", async () => {
   m.rpc.mockResolvedValue({ data: null, error: { message: "unavailable" } });
-  await expect(render()).rejects.toThrow("No se pudieron verificar los permisos.");
+  await expect(render()).rejects.toThrow(
+    "No se pudieron verificar los permisos.",
+  );
 });

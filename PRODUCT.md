@@ -35,7 +35,7 @@ Nombre vigente Crono US, contexto Unidos para Servir, interfaz y mensajes en esp
 
 ## Evidence on Hand
 
-PRD, decisiones, roadmap y estado en `docs/`. Preview de contactos de fuente `0bcb024`; capturas de auditoría sin datos de contacto en `docs/qa/skills-review-2026-10-21/`. Tests y límites documentados en cada checkpoint; no atribuir instalaciones físicas ni pilotos que siguen pendientes.
+PRD, decisiones, roadmap y estado en `docs/`. Preview de contactos de fuente `0bcb024`; capturas de auditoría sin datos de contacto en `docs/archivo/qa/skills-review-2026-10-21/`. Tests y límites documentados en cada checkpoint; no atribuir instalaciones físicas ni pilotos que siguen pendientes.
 
 ## Product Principles
 

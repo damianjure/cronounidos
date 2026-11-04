@@ -5,7 +5,11 @@ import { expect, it } from "vitest";
 // menu items were unreachable on screens shorter than ~1000px.
 const css = readFileSync("src/app/globals.css", "utf8");
 const rule = (selector: string) =>
-  css.match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
+  css.match(
+    new RegExp(
+      `${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`,
+    ),
+  )?.[1] ?? "";
 
 it("lets the sidebar menu scroll on its own", () => {
   const nav = rule(".sidebar nav");

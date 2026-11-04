@@ -13,11 +13,17 @@ export function ProgramPreview({
       <header>
         {doc.logo && (
           // eslint-disable-next-line @next/next/no-img-element -- static app icon, also drawn into the PDF.
-          <img className="program-doc-logo" src={logoSrc} alt="Logo" />
+          <img
+            className="program-doc-logo"
+            src={logoSrc}
+            alt="Logo de la organización"
+          />
         )}
         {doc.overline && <p className="program-doc-overline">{doc.overline}</p>}
         <h2>{doc.title}</h2>
-        {!!doc.meta.length && <p className="program-doc-meta">{doc.meta.join(" · ")}</p>}
+        {!!doc.meta.length && (
+          <p className="program-doc-meta">{doc.meta.join(" · ")}</p>
+        )}
       </header>
       {doc.rows.length ? (
         <ol>
@@ -25,7 +31,9 @@ export function ProgramPreview({
             <li key={index}>
               {(row.number || row.time) && (
                 <span className="program-doc-when">
-                  {row.number && <span className="program-doc-number">{row.number}</span>}
+                  {row.number && (
+                    <span className="program-doc-number">{row.number}</span>
+                  )}
                   {row.time}
                 </span>
               )}
@@ -35,7 +43,9 @@ export function ProgramPreview({
                   <p key={i}>{detail}</p>
                 ))}
               </div>
-              {row.duration && <span className="program-doc-duration">{row.duration}</span>}
+              {row.duration && (
+                <span className="program-doc-duration">{row.duration}</span>
+              )}
             </li>
           ))}
         </ol>

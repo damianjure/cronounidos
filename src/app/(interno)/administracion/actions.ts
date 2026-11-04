@@ -2,6 +2,7 @@
 import { provisionAccount } from "@/lib/account-provisioning";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
+import { isOrgAdminGrant, remainingAdmins } from "@/lib/last-admin";
 import {
   adminInput,
   approveMemberInput,
@@ -34,8 +35,7 @@ export async function provisionUser(form: FormData) {
     orgId: form.get("orgId"),
     email: form.get("email"),
     displayName: form.get("displayName"),
-    mode: form.get("mode"),
-    password: form.get("password") || undefined,
+    mode: form.get("mode") || undefined,
   });
   if (!parsed.success) redirect("/administracion?error=datos");
   const p = parsed.data;
@@ -110,6 +110,38 @@ export async function revokePermission(form: FormData) {
   if (!parsed.success) redirect("/administracion?error=datos");
   const p = parsed.data;
   const c = await requireAdmin(p.orgId);
+  // The grant is read first: removing the last administration grant would lock
+  // everyone out, and RLS alone lets an administrator delete their own.
+  const target = await c
+    .from("permission_grants")
+    .select("id,subject_user_id,permission,team_id")
+    .eq("id", p.grantId)
+    .eq("org_id", p.orgId)
+    .maybeSingle();
+  if (target.error || !target.data) redirect("/administracion?error=revocar");
+  if (isOrgAdminGrant(target.data)) {
+    const admins = await c
+      .from("permission_grants")
+      .select("id,subject_user_id,permission,team_id")
+      .eq("org_id", p.orgId)
+      .eq("permission", "administer")
+      .is("team_id", null);
+    if (admins.error) redirect("/administracion?error=revocar");
+    const ids = [...new Set((admins.data ?? []).map((g) => g.subject_user_id))];
+    const approved = await c
+      .from("memberships")
+      .select("user_id")
+      .eq("org_id", p.orgId)
+      .eq("status", "approved")
+      .in("user_id", ids);
+    if (approved.error) redirect("/administracion?error=revocar");
+    const left = remainingAdmins(
+      admins.data ?? [],
+      new Set((approved.data ?? []).map((r) => r.user_id as string)),
+      p.grantId,
+    );
+    if (left === 0) redirect("/administracion?error=ultimo-admin");
+  }
   const { error } = await c
     .from("permission_grants")
     .delete()
