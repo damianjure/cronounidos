@@ -74,7 +74,7 @@ export default async function More() {
         const links = more.filter((l) => keys.includes(l.key));
         if (!links.length) return null;
         return (
-          <section key={title}>
+          <section key={title} className="more-in-sidebar">
             <h2 className="more-group-title">{title}</h2>
             <nav className="more-links" aria-label={title}>
               {links.map(({ key, href, label }) => {

@@ -28,3 +28,11 @@ it("lays pending accounts out in one row on desktop", () => {
   );
   expect(page).toContain('className="member-row"');
 });
+
+it("desktop /mas hides the groups the sidebar already lists", () => {
+  const page = readFileSync("src/app/mas/page.tsx", "utf8");
+  expect(page).toContain('className="more-in-sidebar"');
+  expect(css).toMatch(
+    /\.shell:not\(\[data-preview="mobile"\]\) \.more-in-sidebar\s*\{\s*display:\s*none/,
+  );
+});
