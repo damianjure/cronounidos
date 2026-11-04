@@ -141,6 +141,7 @@ try {
   for (let i = 3; i <= 22; i++)
     for (const p of [
       "plan",
+      "publish",
       "read_content",
       "read_people",
       "assign",

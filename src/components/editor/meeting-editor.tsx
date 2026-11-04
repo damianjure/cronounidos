@@ -60,10 +60,13 @@ import { EditorDetail } from "./editor-detail";
 import { BlockPicker } from "./block-picker";
 import { CatalogChoices as Choices } from "./catalog-choices";
 import { useUnsavedChanges } from "./use-unsaved-changes";
+import { ReviewPanel } from "./review-panel";
+import type { MeetingReview } from "@/lib/editor/review";
 import {
   blockPresentation,
   editorDetailSubtitle,
   editorHeadingSummary,
+  publishAction,
   editorHintText,
   PUBLISH_BLOCKED_REASON,
 } from "@/lib/editor/presentation";
@@ -97,6 +100,8 @@ export function MeetingEditor({
   initialBlock,
   unavailability = [],
   canCreatePerson = demo,
+  canPublish = true,
+  initialReview = null,
   tabs,
 }: {
   initial: EditorSnapshot;
@@ -105,6 +110,10 @@ export function MeetingEditor({
   initialBlock?: string;
   // «Crear persona» needs the directory create permission (`assign`).
   canCreatePerson?: boolean;
+  // Drafting and publishing are separate permissions; the database enforces it.
+  canPublish?: boolean;
+  // Pending or returned review of the draft (S6); null when there is none.
+  initialReview?: MeetingReview;
   tabs?: React.ReactNode;
   // Marked days of people the session can assign (dates only, no notes).
   unavailability?: { person_id: string; starts_on: string; ends_on: string }[];
@@ -123,6 +132,7 @@ export function MeetingEditor({
   );
   const [confirmDialog, confirm] = useConfirm();
   const [reasonDialog, askReason] = useReasonPrompt();
+  const [review, setReview] = useState<MeetingReview>(initialReview);
   const details = useDetailStack<AgendaFrame>();
   const editBefore = useRef<EditorSnapshot | null>(null);
   const [snapshot, setSnapshot] = useState(initial);
@@ -335,6 +345,8 @@ export function MeetingEditor({
     );
     if (result.ok) {
       setLastSaved(result.snapshot);
+      // Publishing the draft closes its pending review (the database clears it).
+      if (publish) setReview(null);
       // Success is transient; errors stay inline next to the work.
       toast.success(
         demo
@@ -446,6 +458,29 @@ export function MeetingEditor({
     busy,
     dirty,
   });
+  const publish = publishAction({
+    canPublish,
+    busy,
+    blockCount: snapshot.blocks.length,
+  });
+  // Shown in both layouts when the session cannot publish.
+  const publishNote = publish.note && (
+    <p className="editor-publication-note" role="note">
+      {publish.note}
+    </p>
+  );
+  const reviewNode = !demo && (
+    <ReviewPanel
+      meetingId={snapshot.meetingId}
+      version={snapshot.version}
+      review={review}
+      onReview={setReview}
+      canPublish={canPublish}
+      dirty={dirty}
+      busy={busy}
+      blockCount={snapshot.blocks.length}
+    />
+  );
   async function requestPublish() {
     const current = snapshot;
     if (
@@ -637,6 +672,8 @@ export function MeetingEditor({
                 {headingSummary.publication}
               </p>
             )}
+            {publishNote}
+            {reviewNode}
           </div>
           {tabs}
           {/* Fixed above the bottom navigation; first in DOM so focus order
@@ -659,7 +696,7 @@ export function MeetingEditor({
               Guardar borrador
             </Button>
             <Button
-              disabled={busy || !snapshot.blocks.length}
+              disabled={publish.disabled}
               aria-describedby={
                 snapshot.blocks.length ? undefined : "publish-reason"
               }
@@ -688,6 +725,8 @@ export function MeetingEditor({
                   <span className="muted">{headingSummary.publication}</span>
                 )}
               </div>
+              {publishNote}
+              {reviewNode}
             </div>
             <div className="editor-toolbar">
               <span
@@ -705,7 +744,7 @@ export function MeetingEditor({
                 Guardar borrador
               </Button>
               <Button
-                disabled={busy || !snapshot.blocks.length}
+                disabled={publish.disabled}
                 onClick={() => void requestPublish()}
               >
                 {demo ? "Simular publicación" : "Publicar"}

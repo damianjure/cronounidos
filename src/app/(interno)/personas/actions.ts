@@ -14,6 +14,16 @@ import {
 type Kind = "people" | "teams" | "roles";
 const kindSchema = z.enum(["people", "teams", "roles"]);
 
+// SQLSTATE 42501 raised by the guard_base_team trigger; plain RLS refusals share
+// the code, so the message is checked too.
+function isLockedTeam(error: { code?: string; message?: string } | null) {
+  return (
+    error?.code === "42501" && /Base team is locked/.test(error.message ?? "")
+  );
+}
+const LOCKED_TEAM_MESSAGE =
+  "Este es un equipo base: no se puede renombrar, archivar ni eliminar.";
+
 function fail(code: string): never {
   redirect(`/personas?error=${code}`);
 }
@@ -114,6 +124,7 @@ export async function saveDirectoryItem(
       .eq("id", id.data)
       .select("id")
       .maybeSingle();
+    if (isLockedTeam(error)) return { message: LOCKED_TEAM_MESSAGE };
     if (error || !data)
       return {
         message:
@@ -156,6 +167,7 @@ export async function deleteDirectoryItem(form: FormData) {
     .eq("id", id.data)
     .select("id")
     .maybeSingle();
+  if (isLockedTeam(error)) fail("bloqueado");
   if (error || !data) fail("uso");
   done(
     kind.data === "people" ? "personas" : "equipos",

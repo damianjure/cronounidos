@@ -1,5 +1,20 @@
 # Decisiones aprobadas — Crono Unidos
 
+## Roles por equipo y área Programa — 03/11/2026 (rama `feat/roles-programa`, no mergeada)
+
+Esta sección **reemplaza** lo anterior donde choque (los apartados viejos siguen más abajo como historia; los puntos reemplazados llevan una nota).
+
+- **Un solo modelo de acceso.** Globales: Admin y Consulta. Por equipo: Responsable, Colabora y Solo ve. «Solo Admin es global; todo lo demás vive dentro de un equipo.»
+- **Programa reemplaza a Producción.** Cinco equipos base con candado (Música, Sonido, Stream, Multimedia, Programa; no se renombran, archivan ni borran). El Responsable de Programa hace lo que hacía Producción; el Colabora de Programa edita y prepara el borrador, pero **no publica**. Las cuentas Producción y Editor se migraron a niveles en Programa (respaldo en `private.legacy_access_backup_*`); las filas `special_roles(production)` quedan guardadas y sin efecto. El menú y «Mi área» ya no leen `production`.
+- **Perfil Editor retirado del alta.** El valor `edit_schedule` queda en la base. Las solicitudes viejas de Editor o Planificador se bloquean («Solicitud antigua: elegí el acceso nuevo»).
+- **Nombrar niveles:** Responsable solo lo nombra Admin; Colabora y Solo ve, Admin, el Responsable del equipo y el Responsable de Programa; nadie toca su propio nivel ni baja a un Responsable.
+- **Interruptores por área** (no por persona) para los Colabora. **«Puede asignar» arranca apagado también en Programa** (decisión del propietario, 03/11/2026). Fijos solo Responsable: gestionar el equipo, aprobar tareas propuestas, nombrar Responsables, dar cuentas, contactos.
+- **Publicar** (`publish`): solo Responsable de Programa y Admin. Un Colabora «Envía a revisión»; quien publica aprueba o devuelve con motivo (1–500). Se revisa y publica el borrador completo, todo o nada. Quien envió recibe un aviso interno al devolverlo (título, fecha y motivo).
+- **Vivo:** iniciar y cerrar la reunión, Responsable de Programa o Admin; ceder y tomar el control, Responsable o Colabora de Programa con el interruptor, o Admin.
+- **Tareas de Programa a otras áreas** quedan como «Propuesta» (no cuentan para cobertura, estado ni avisos) hasta que el Responsable del área —o Admin— las acepta o rechaza. Quien propone las ve, pero no las decide (opción conservadora; el propietario puede cambiarla).
+- **Cumpleaños, nota (280) y contactos** los ven Admin, Responsable de Programa y el Responsable del equipo de la persona. Un `manage_contacts` suelto o un líder solo por permisos dejan de leer contactos (confirmado 03/11/2026).
+- **Reemplazadas por lo anterior:** «Producción = …» y «Tres preguntas por persona» (U1), «Producción consulta / matriz y calendario de Producción» (U13), «ceder solo a Producción» (U11), «Productores con permiso de publicación publican; el editor prepara» (ahora `publish`), y el perfil de cinco valores del alta.
+
 ## Contraseñas robustas — 03/11/2026
 
 - **Largo mínimo 10**; sin reglas de composición. Claves filtradas: **chequeo propio y gratuito** con Pwned Passwords (solo 5 caracteres del hash SHA-1; si el servicio no responde, el alta continúa y se deja un aviso). La protección de Supabase no está disponible en el plan Free.
@@ -45,7 +60,7 @@ Durante la reparación de auditoría, el propietario eligió explícitamente **�
 ## U1 · Roles por área y ficha de Admin — 28/10/2026
 
 - Los roles por área y el rol especial viven en `area_roles` y `special_roles` y los asigna solo Admin con `save_member_access`. Se reflejan en `permission_grants` con `source='area_role'`, de modo que `private.can`, los grants manuales y las pruebas RLS existentes no cambian. Mapeo completo en [DATABASE.md](DATABASE.md).
-- Producción = `plan`, `assign`, `edit_roles`, `confirm`, `read_people`, `read_content`, `operate_live` sin `manage_contacts` («contactos privados no se abren por ser Producción»). Es el preset `planner` actual menos contactos, así que cualquier chequeo de Producción basado en `plan` sigue valiendo.
+- ~~Producción = `plan`, `assign`, `edit_roles`, `confirm`, `read_people`, `read_content`, `operate_live` sin `manage_contacts` («contactos privados no se abren por ser Producción»). Es el preset `planner` actual menos contactos, así que cualquier chequeo de Producción basado en `plan` sigue valiendo.~~ _Reemplazado el 03/11/2026: el paquete lo derivan los niveles en Programa._
 - Colabora y Solo ve no agregan facultades (A27). Responsable obtiene el preset `leader` del área. Consulta no agrega nada todavía. El Responsable no puede crear cuentas ni nombrar responsables; la gestión de Colabora/Solo ve es U3.
 - Los roles se asignan a cuentas con membresía; las personas sin cuenta siguen en el directorio. «Hasta cuándo» hoy es siempre «Sin vencimiento» (los pases temporales siguen congelados).
 - Las migraciones de U1 se escribieron y probaron solo en PGlite; no se aplicaron al Supabase compartido con Production.
@@ -84,7 +99,7 @@ No se modificó aplicación ni base de datos en esta fase. El diagrama por roles
 
 Simplifica la presentación de C01–C62 sin anularlos. Dirección de producto, no implementación. Lo que el [plan del 26/10](producto/PLAN-PROXIMOS-PASOS-2026-10-26.md) congeló (pases temporales por encuentro, colaboradores con vencimiento, solicitudes del pastor) sigue congelado para construir.
 
-- **Tres preguntas por persona.** (1) Rol por área (Música, Sonido, Stream, Multimedia; Escenario fuera del piloto): Responsable, Colabora o Solo ve; con al menos un área la persona ya es parte del equipo. (2) Rol especial opcional, uno solo: Producción, Consulta o Admin (por defecto, ninguno). No existe un nivel «Equipo» que elegir (variante B, 27/10/2026). (3) Pases temporales con vencimiento: Productor temporal y Conducción. La función de trabajo ("camarógrafo", "pastor") describe la tarea y **no concede permisos**. La ficha de la persona resume: Puede ver / Puede publicar / Puede conducir / Hasta cuándo.
+- _(Reemplazado el 03/11/2026: ya no hay rol especial Producción; ver la sección «Roles por equipo y área Programa».)_ **Tres preguntas por persona.** (1) Rol por área (Música, Sonido, Stream, Multimedia; Escenario fuera del piloto): Responsable, Colabora o Solo ve; con al menos un área la persona ya es parte del equipo. (2) Rol especial opcional, uno solo: Producción, Consulta o Admin (por defecto, ninguno). No existe un nivel «Equipo» que elegir (variante B, 27/10/2026). (3) Pases temporales con vencimiento: Productor temporal y Conducción. La función de trabajo ("camarógrafo", "pastor") describe la tarea y **no concede permisos**. La ficha de la persona resume: Puede ver / Puede publicar / Puede conducir / Hasta cuándo.
 - **Visibilidad en cuatro capas.** Pública (cualquiera), Reunión (todos los asignados a esa reunión: programa publicado, indicaciones de áreas, responsables, estado, repertorio compartido), Mi área (borradores, archivos, notas, cifrados, material del mensaje), Privada (solo Admin: contactos y feedback posterior).
 - **Pastor:** rol especial Consulta más "puede hacer pedidos". No es un rol propio.
 - **Repertorio en la capa Reunión:** canciones, orden, tonalidad, BPM y letra. Cifrados, arreglos y notas internas quedan en Mi área de Música.
@@ -310,6 +325,8 @@ El propietario autorizó la migración aditiva en Supabase compartido y el despl
 
 ## Alcance de alta y Editor confirmado — 21/10/2026
 
+> **Reemplazada en parte (03/11/2026, slice 9):** el alta ya no pide un perfil de cinco valores ni ofrece Editor; ver «Solicitudes de acceso en el modelo nuevo». Se mantiene que el acceso de aplicación es opcional y solo de administración.
+
 Alta en una superficie con datos/contactos, varios equipos y varias funciones por equipo, más acceso de aplicación opcional reservado a administración. Editor solo modifica cronogramas y contenidos: no administra cuentas, permisos ni contactos. No renombrar Planificador ni reutilizar su acceso a contactos para simular Editor. Equipo/función sigue independiente del acceso Auth; guardar persona no envía invitaciones ni aprueba cuentas. Confirmados los requisitos; la interacción propuesta y cambios técnicos siguen sin implementar. Ver `briefs/ALTA-UNIFICADA-2026-10-21.md` y `UX-SKILLS-REVIEW-2026-10-21.md`.
 
 ## Evolución aprobada — checkpoint local 21/10/2026
@@ -401,6 +418,91 @@ Decisiones de construcción dentro de lo ya aprobado el 27/10 (no hay reglas de 
 ## Marcas laterales de estado — 30/10/2026
 
 - Se conservan las marcas laterales de color en cobertura (`[data-coverage]`) y avisos sin leer (`.notice-item.unread`). Señalan estado y siempre van acompañadas de texto; no son decorativas. Decisión del propietario tras la segunda crítica Impeccable.
+
+## Roles por equipo · slice 1, seguridad de equipos — 03/11/2026
+
+- **Equipos base inmutables.** Un equipo con `area_key` no se renombra, no se archiva y no se borra, ni siquiera por Admin; la clave tampoco cambia una vez puesta. Los cinco equipos base son parte del modelo de roles y los usan los permisos y el material; si cambiaran de nombre o desaparecieran, se rompería el acceso de sus Responsables. Cambiarlos es trabajo de migración (contexto de sistema).
+- **`area_key` solo la asigna Admin, y una sola vez.** Antes cualquiera con `edit_roles` sobre el equipo (el Responsable) podía ponerla o cambiarla por RLS. Quien tiene `edit_roles` global tampoco puede insertar un equipo con una clave ajena; un nombre estándar sigue recibiendo su clave solo.
+- **Auditoría de quién suma a quién.** `team_memberships.added_by` y `added_at` quedan fijados por la base y no por el cliente. Motivo: sumar a una persona a un equipo le da al Responsable lectura de sus datos del equipo; ahora queda registro de quién lo hizo.
+- **Aclaración sobre contactos.** Hoy el Responsable de un equipo ya lee los contactos de sus integrantes (`contact_read`). Eso es lo que decidió el propietario para cumpleaños, nota y datos (los ven Admin, Responsable de Programa y el Responsable del equipo de la persona); este slice no lo amplía.
+- No se agregó `program` al check de `area_key`: es el slice 4.
+- Al intentar editar o borrar un equipo base la interfaz muestra el motivo del rechazo (decisión del propietario, 03/11/2026), en vez del mensaje genérico de «No se pudo guardar».
+
+## Roles por equipo · slice 2, permiso `publish` — 03/11/2026
+
+- **`publish` quedó reservado en la base, sin uso, en este slice (el slice 3 lo hace cumplir, ver abajo).** Se agrega a `permission_action` en una migración propia (`20261103090100`), como en el precedente de `edit_schedule`: un valor nuevo de enum no puede usarse en la misma transacción. En este slice ningún preset lo otorgaba ni nada lo chequeaba, así que el comportamiento no cambiaba.
+- **La separación de «editar» y «publicar» va en el slice 3.** Ahí se decide quién recibe `publish` y qué funciones lo exigen; este slice solo asegura que el valor exista y que el servidor lo acepte como permiso válido.
+- **No se ofrece en el formulario de permisos sueltos.** Daría una opción que no hace nada hasta el slice 3.
+
+## Roles por equipo · slice 3, editar y publicar son permisos distintos — 03/11/2026
+
+- **Quién publica hoy (verificado en el código, no supuesto).** `publish_revision` exigía solo `private.can(org,'plan')` y `publish_editor_snapshot` lo hereda (antes pasa por `save_editor_snapshot` → `editor_allowed`). Ninguna otra función mueve `published_revision_id` ni marca `published_at`. `plan` sin equipo lo tienen: Admin (por `administer`), el preset Planificador (`approve_member`), el preset Editor (`approve_member`, mientras exista) y Producción (`save_member_access`). Un `plan` con `team_id` nunca alcanzó (`private.can` sin equipo no lo cuenta), así que no publicaba y no recibe `publish`.
+- **`publish_revision` exige `plan` y `publish`.** Con `plan` pero sin `publish` falla con «Publish permission required» (distinto de «Forbidden», que sigue para quien no tiene `plan`); como `publish_editor_snapshot` corre en una sola transacción, el rechazo también deshace el guardado del borrador. Editar el borrador sigue con `editor_allowed`, sin `publish`.
+- **Nadie pierde hoy lo que ya podía hacer.** La migración `20261103090200_publish_permission_enforced` copia a `publish` todo grant org-wide de `plan` (con su `source`, para que el resync de Producción lo siga siendo suyo). Los presets quedan así: Planificador, Editor y Producción reciben `publish`; Admin no necesita fila (`administer` lo satisface); Responsable, Colabora/miembro y Consulta no lo reciben. Un Editor o Colabora nuevo **no** recibe `publish` por defecto desde ninguna ruta salvo los presets Editor y Planificador, que lo traen porque hoy ya publican.
+- **Producción (`save_member_access`).** `publish` entra al paquete `production` con `source = 'area_role'`; al quitar el rol especial se retira junto con `plan`.
+- **Decisión de producto abierta (parcialmente resuelta en el slice 5: el Responsable de Programa conserva `publish` y el Colabora no; el resto sigue abierto).** Cuando llegue el slice 5 (Producción se vuelve Responsable de Programa) y el slice de «Enviar a revisión», hay que confirmar quién conserva `publish`: lo razonable es el Responsable de Programa y Admin, y el Colabora de Programa solo prepara. Este slice no lo decide: solo separa el permiso.
+- **Interfaz.** El editor consulta `can_publish_meetings` y deja «Publicar» deshabilitado, con el texto «No tenés permiso para publicar. Podés guardar el borrador; quien publica lo revisa y lo publica.». El resumen de acceso («Puede publicar») pasa a exigir `plan` y `publish`. El formulario de permisos sueltos ofrece «Publicar cronogramas» para que Admin pueda dárselo a alguien. La limpieza general de `plan` (unas 106 comprobaciones) **no** se toca aquí.
+
+## Roles por equipo · slice 4, área base Programa — 03/11/2026
+
+- **Programa es el quinto equipo base** (`area_key = 'program'`), con el mismo candado del slice 1. Reemplaza al rol Producción (L1, L3 del feature).
+- **Siembra sin duplicar (auditoría L3 (i)).** Para cada organización existente se reutiliza el equipo cuyo nombre normalizado coincide (minúsculas, sin tildes, sin espacios sobrantes), se le asigna la clave y se conserva su ortografía; solo se crea el que falta. Se aplica a las cinco áreas, no solo a Programa. Un equipo base archivado vuelve a activo porque S12 prohíbe archivarlo.
+- **Organizaciones nuevas.** No hay en el código ni en las migraciones una forma de crear organizaciones, así que no se puso un trigger (chocaría con las fixtures y con `unique(org_id,name)`). Se deja `private.ensure_base_teams(org)` idempotente; quien cree una organización la llama.
+- **(Reemplazado en el slice 5: `is_production` y `user_is_production` ya responden por el Responsable de Programa.)** **Predicado nuevo, sin cambiar permisos.** `private.is_program_responsible` / `user_is_program_responsible` leen `area_roles` (`responsible`) en el equipo activo `program`. `is_production` y `user_is_production` quedan **sin tocar**: devuelven true exactamente a quien hoy tiene el rol especial Producción (o Admin). Hacerlos devolver también true para el Responsable de Programa daría permisos de Producción a quien hoy ya sea Responsable de un equipo llamado «Programa»; eso lo decide el slice 5, junto con la migración de cuentas. Hasta entonces el predicado nuevo no lo usa ninguna función.
+- **Interfaz.** No hay listas de áreas replicadas en `src` (ni `area_key`): las pantallas leen los equipos de la base, así que «Programa» aparece como cualquier otro equipo. No se tocó ninguna pantalla.
+- **Abierto (sin cambios).** Quién conserva `publish` cuando Producción pase a Programa (ver slice 3).
+
+## Roles por equipo · slice 5, Producción y Editor dentro de Programa — 03/11/2026
+
+- **Producción → Responsable de Programa.** Cada cuenta con `special_roles(production)` pasa a `area_roles(responsible)` en el equipo Programa y conserva exactamente su paquete (plan, assign, edit_roles, confirm, read_people, read_content, operate_live, publish), ahora derivado (`source='area_role'`). La fila de `special_roles` se conserva hasta que los slices siguientes y el 13 retiren la opción; varios Responsables de Programa son válidos.
+- **Editor → Colabora de Programa, y los Editores pierden `publish`.** Solo quien tiene exactamente el paquete Editor (plan, edit_schedule, read_people, read_content, publish) y ningún rol especial. El Colabora recibe plan, edit_schedule, read_people, read_content **sin `publish`**: hasta el slice 6 (interruptores por área) y el 12 («Enviar a revisión») publicar es del Responsable (S5: «el responsable es el que termina de dar el ok»). Es un cambio visible para los Editores actuales; el respaldo permite revertirlo.
+- **Conservador con lo ambiguo.** Quien tiene Producción **y** paquete Editor queda como Responsable y conserva `edit_schedule` suelto. Quien es Editor pero ya es Solo ve en Programa no se toca (listado como `editor_with_other_program_level`). Planificador, paquetes parciales o mezclados y grants sueltos no se tocan y quedan en `private.legacy_access_unmapped`.
+- **Los Responsables que ya existían en un equipo «Programa»** (el slice 4 les puso la clave) reciben el paquete de Producción: el predicado y los grants van juntos, si no `is_production` daría verdadero sin los permisos. Es una ganancia de capacidad para esas cuentas, aceptada por el usuario el 03/11/2026.
+- **Un solo dueño de los grants derivados.** `private.sync_org_derived_grants` más un trigger en `area_roles`: guardar acceso, sumar o quitar a alguien del equipo desde el área, o bajar el nivel, mantiene los grants al día; al quitar o bajar, se retiran.
+- **Navegación sin cambios.** `nav-context` sigue leyendo `special_roles`, así que las cuentas migradas ven lo mismo. Un Responsable de Programa creado de cero (sin rol especial) todavía no ve el menú de producción: lo resuelve el slice 13.
+
+## Roles por equipo · slice 6, interruptores por área — 03/11/2026
+
+- **Seis interruptores por área, no por persona** (lista confirmada por el usuario): asignar, confirmar, ver personas, ver contenido, editar funciones y operar en vivo. Gobiernan al nivel Colabora de ese equipo. Siguen siendo solo del Responsable (no son interruptores): gestionar el equipo, aprobar tareas propuestas, nombrar Responsables, dar cuentas y contactos.
+- **Quién los cambia:** Admin y el Responsable de ese equipo (no el de otra área, ni el Responsable de Programa en otras áreas, ni el Colabora, ni nadie sobre el suyo). Se registra quién y cuándo.
+- **Defaults conservadores («arrancan activados lo que hoy ya pueden hacer»).** Fuera de Programa el Colabora no recibe ningún grant derivado, así que los seis arrancan apagados. En Programa el Colabora ya tenía `read_people` y `read_content` (slice 5): esos dos arrancan activos. **`assign` arranca apagado en Programa** aunque S5 diga que el Colabora «puede asignar»: hoy no tiene el grant y se eligió la opción más restrictiva; el Responsable o Admin lo enciende. `operate_live` arranca apagado en todas las áreas.
+- **Nivel organización vs. equipo.** `private.can(org, permiso)` sin equipo ignora los grants con `team_id`, y `operate_live` se chequea sin equipo en unas 18 funciones (por ejemplo `transition_live`). Por eso `operate_live` se deriva siempre a nivel organización cuando el Colabora de algún equipo lo tiene activo (misma semántica que el Responsable de Programa: quien opera el vivo lo opera en toda la organización). Los interruptores del equipo Programa también son de organización, igual que el paquete del Responsable de Programa (las pantallas de Programa los chequean sin equipo). Los otros cinco interruptores de las demás áreas son grants con `team_id`, como los de sus Responsables.
+- **El paquete fijo del Colabora de Programa** queda en plan y edit_schedule; `read_people` y `read_content` pasan a venir del interruptor (activos por defecto, sin cambio de estado inicial).
+- **Un solo dueño** sigue siendo `private.sync_org_derived_grants`; cambiar un interruptor resincroniza a todo el equipo por trigger, y bajar de nivel o quitar a la persona retira los grants.
+- **UI mínima** en «Equipo del área» (`/mi-area/equipo`): la sección «Interruptores del área» la ven y editan el Responsable de su área y Admin (que elige cualquier equipo activo). Quien no es Responsable ni Admin ve el rechazo existente. «Mi área» y la navegación son del slice 13.
+
+## Roles por equipo · slice 7, control del vivo — 03/11/2026
+
+- Mapeo de `transition_live`: «iniciar la reunión» = `start`; «cerrar la reunión» = `close`; el resto (`next`, `next_part`, `finish_block`) son pasos intermedios con `operate_live`. Solo Responsable de Programa o Admin inician y cierran.
+- Ceder: destinatarios válidos = Admin, Responsable de Programa o Colabora de Programa, siempre con `operate_live` a nivel organización (el Colabora lo tiene solo con el interruptor activo). Quién cede no cambia: el controlador actual (o Admin) con `operate_live`.
+- Tomar: la opción conservadora: `operate_live` Y ser ese delegado. Consecuencia: un Colabora de otra área con el interruptor activo puede operar pasos solo si no hay controlador distinto, pero no puede tomar ni recibir el control. Decidido por S8 (confirmado por la sesión principal, 03/11/2026): el vivo se cede a Responsable o Colabora de Programa o a Admin.
+- El rol especial `production` suelto ya no habilita ceder ni tomar (los Producción migraron a Programa en el slice 5).
+
+## Roles por equipo · slice 8, cumpleaños, nota y contactos — 03/11/2026
+
+- Audiencia única (S10, L1): Admin, Responsable de Programa y Responsable del equipo de la persona. «Equipo de la persona» = un equipo **activo** donde la persona tiene fila en `team_memberships` y quien consulta tiene `area_roles.level='responsible'`. Una persona sin equipo la ven solo Admin y Responsable de Programa. Una sola función (`private.can_read_person_private`) gobierna cumpleaños, nota y contactos.
+- Cumpleaños y nota en tablas propias (RLS filtra filas, no columnas). Día y mes obligatorios, año opcional; nota de hasta 280 caracteres, recortada; vacío = borrar.
+- Quién escribe: la misma audiencia que lee (opción conservadora). Al crear una persona, quien tiene `assign` pero no vería a la persona recién creada (por ejemplo sin equipo propio) puede crearla pero recibe `Forbidden private data` si manda cumpleaños o nota.
+- **Reemplaza** «contactos solo Admin» (decisión del 27/10) y la lectura de contactos por `assign`+`read_people` del equipo (20/10): un Colabora con esos interruptores leía contactos, contra S4 («solo Responsable»). Contactos: lectura según S10; escritura sin cambios (`manage_contacts`).
+- Consecuencia, **confirmada por el usuario 03/11/2026: dejan de leer contactos**: quien solo tiene `manage_contacts` suelto (Planificador antiguo) o un líder con permisos de equipo sin fila en `area_roles` ya no lee contactos (y por RLS tampoco actualiza los que no ve; insertar sigue permitido). Se eligió el menor acceso; devolver la lectura a `manage_contacts` es una línea en la política.
+
+## Solicitudes de acceso en el modelo nuevo — 03/11/2026 (slice 9, S1, S3, S11)
+
+- **Qué pide el alta.** Un rol especial global opcional (`admin` o `consulta`) y una lista de niveles por equipo (`responsible`, `collaborator`, `viewer`), un nivel por equipo y solo en equipos de la persona que se está creando. Se guarda en `directory_access_requests.special_role` y `area_levels` (`[{"team": uuid, "level": "..."}]`, la forma de `save_member_access`). `requested_role` queda nullable y solo conserva las filas viejas. **Reemplaza** el perfil de cinco valores (`member`, `leader`, `editor`, `planner`, `admin`) del alta.
+- **Quién.** Pedir y aprobar acceso sigue exigiendo `administer` (solo Admin); un Responsable no puede pedir ni aprobar ningún nivel, Responsable incluido (S3). `editor`, `planner` y `production` ya no se pueden pedir.
+- **Cómo se aprueba.** `approve_directory_access` llama a `save_member_access` con lo pedido; el resultado es idéntico a guardarlo desde el editor de accesos. No usa los presets de `approve_member` (que queda intacto para cuentas ya existentes). Si la cuenta invitada ya tiene rol especial o niveles, se rechaza (`Access already defined`) en vez de pisarlos: **menos acceso, decisión conservadora**.
+- **Política para solicitudes pendientes viejas** (conservadora): `admin` → rol especial admin; `member` → sin permisos extra (Integrante sin área); `leader` con equipo → Responsable de ese equipo (la tabla ya exigía equipo para `leader`); **`editor` y `planner` → bloqueadas**: la aprobación falla con «Solicitud antigua: elegí el acceso nuevo» y la fila queda pendiente; el Admin debe rehacer el acceso. Ninguna aprobación otorga ya los paquetes planner/editor (auditoría L3 h).
+- **Slice 10 (hecho):** el formulario ya ofrece rol especial y nivel por equipo. Cumpleaños y nota en el alta: solo Admin (conservador); Responsable de Programa y Responsable de equipo pueden escribirlos en la base pero la interfaz del alta aún no se los ofrece.
+- **Slice 11 (hecho): tareas «Propuesta» (S7).** Modelo: columna `status` en `area_tasks` (`active` | `proposed`), no una tabla aparte, para que aceptar sea un `update` y las filas actuales queden iguales. Quién propone: Responsable o Colabora de Programa, hacia un equipo activo que no sea Programa (Admin no necesita proponer: crea directo). Quién acepta o rechaza: **solo Admin y el Responsable del área destino**, porque S4 fija «aprobar tareas propuestas» como poder exclusivo del Responsable; **esto es más estricto que lo pedido en el encargo del slice** («quien puede asignar»), conservador a propósito. Un proponente sin ese poder no aprueba lo suyo; el Responsable de Programa tampoco aprueba propuestas a otras áreas. Rechazar borra la propuesta. Sin aviso de «tienes una propuesta» (haría falta un valor nuevo del enum de avisos): queda para la pantalla de Mi área. Sin interfaz en este slice: S7 no la pide; proponer, aceptar y rechazar se muestran en los slices 12 y 13.
+
+## Roles por equipo · slice 12, enviar a revisión — 03/11/2026 (S6)
+
+- **Quién conserva `publish` (default conservador, **confirmado por el usuario 03/11/2026: «Sí, confirmado»**).** El Responsable de Programa y el Admin; el Colabora de Programa solo prepara y envía a revisión. No se amplió a nadie más (resuelve la decisión abierta de L9/L12).
+- **Versionado.** La revisión cubre el borrador completo: publicar es todo o nada. Participantes y asignaciones no se versionan aparte (ya viven fuera de las revisiones); nada se publica parcialmente.
+- **Transiciones en la base.** Enviar (`editor_allowed`), devolver con motivo (`plan` y `publish`) y publicar (`publish_revision`, sin cambios) son funciones con guardas; el cliente solo decide qué botón mostrar.
+- **Aviso.** Un solo aviso interno agrupado por reunión y por quien publica, con título y fecha únicamente; idempotente mientras no se lea.
+- **Ajustes de interfaz.** El pop-up sale como «Enviado. En espera de aprobación de Responsable de Programa.» (S6 trae el rol entre corchetes) y el estado como «En espera de aprobación». Quien puede publicar ve los cambios pendientes (quién y cuándo, y si el borrador se editó después) y puede devolverlos con motivo; publicar sigue en «Publicar».
+- **Fuera del slice.** Aviso a quien envió cuando se devuelve (hoy ve el motivo en el editor al abrirlo) y la bandeja o «Mi área» con los pendientes: slice 13. Sin verificación en navegador (requiere sesión real contra Supabase).
 
 ## GitHub Actions apagado — 03/11/2026
 

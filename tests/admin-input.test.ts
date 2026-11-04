@@ -76,6 +76,24 @@ describe("validación de acciones de administración", () => {
       }).success,
     ).toBe(false);
   });
+  it("permiso: publish es una acción válida, org-wide o con equipo", () => {
+    expect(
+      grantInput.safeParse({
+        orgId: a,
+        userId: b,
+        teamId: "",
+        permission: "publish",
+      }).success,
+    ).toBe(true);
+    expect(
+      grantInput.safeParse({
+        orgId: a,
+        userId: b,
+        teamId: a,
+        permission: "publish",
+      }).success,
+    ).toBe(true);
+  });
   it("vincular persona y revocar exigen UUID", () => {
     expect(
       linkPersonInput.parse({ orgId: a, userId: b, personId: "" }).personId,

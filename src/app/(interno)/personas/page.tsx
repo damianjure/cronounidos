@@ -521,6 +521,7 @@ export default async function People({
               roles={roles}
               canContact={mayEditContacts}
               canAdmin={canAdmin}
+              canPrivate={canAdmin}
             />
           ) : null
         }

@@ -36,7 +36,7 @@ export default async function Admin({
   const requestsResult = await a.client
     .from("directory_access_requests")
     .select(
-      "id,person_id,email,requested_role,team_id,status,user_id,people(first_name,last_name)",
+      "id,person_id,email,requested_role,special_role,area_levels,team_id,status,user_id,people(first_name,last_name)",
     )
     .eq("org_id", a.orgId)
     .order("id");
@@ -258,11 +258,36 @@ export default async function Admin({
             const roleNames: Record<string, string> = {
               member: "Integrante",
               leader: "Responsable de equipo",
-              editor: "Editor",
-              planner: "Planificador",
+              editor: "Editor (solicitud antigua: elegí el acceso nuevo)",
+              planner:
+                "Planificador (solicitud antigua: elegí el acceso nuevo)",
               admin: "Administrador",
+              consulta: "Consulta",
             };
-            const summary = `${person?.first_name ?? "Persona"} ${person?.last_name ?? ""} · ${roleNames[request.requested_role] ?? request.requested_role}${request.team_id ? ` · ${teams?.find((t) => t.id === request.team_id)?.name ?? "Equipo"}` : ""}`;
+            const levelNames: Record<string, string> = {
+              responsible: "Responsable",
+              collaborator: "Colabora",
+              viewer: "Solo ve",
+            };
+            const teamName = (teamId: string | null) =>
+              teams?.find((t) => t.id === teamId)?.name ?? "Equipo";
+            const access = request.requested_role
+              ? `${roleNames[request.requested_role] ?? request.requested_role}${request.team_id ? ` · ${teamName(request.team_id)}` : ""}`
+              : [
+                  ...(request.special_role
+                    ? [roleNames[request.special_role]]
+                    : []),
+                  ...(
+                    (request.area_levels as {
+                      team: string;
+                      level: string;
+                    }[]) ?? []
+                  ).map(
+                    (l) =>
+                      `${teamName(l.team)}: ${levelNames[l.level] ?? l.level}`,
+                  ),
+                ].join(" · ") || "Integrante";
+            const summary = `${person?.first_name ?? "Persona"} ${person?.last_name ?? ""} · ${access}`;
             return (
               <li key={request.id}>
                 <h3>{summary}</h3>
@@ -407,6 +432,7 @@ export default async function Admin({
                         ["read_people", "Consultar personas"],
                         ["read_content", "Consultar notas y contenidos"],
                         ["plan", "Planificar"],
+                        ["publish", "Publicar cronogramas"],
                         [
                           "edit_schedule",
                           "Editar cronogramas y responsables de bloques",

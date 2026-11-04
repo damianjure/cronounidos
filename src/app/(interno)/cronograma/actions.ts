@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
 import { editorContext } from "@/lib/editor/server";
+import { reviewSchema, type MeetingReview } from "@/lib/editor/review";
 import { personCreateInput } from "@/lib/person-create-input";
 import {
   snapshotSchema,
@@ -52,6 +53,53 @@ export async function saveMeeting(
   );
   if (error) return { ok: false, message: readableError(error) };
   return { ok: true, snapshot: snapshotSchema.parse(data) };
+}
+type ReviewResult =
+  { ok: true; review: MeetingReview } | { ok: false; message: string };
+async function readReview(
+  client: Awaited<ReturnType<typeof editorContext>>["client"],
+  meetingId: string,
+): Promise<ReviewResult> {
+  const { data, error } = await client.rpc("get_meeting_review", {
+    p_meeting: meetingId,
+  });
+  if (error) return { ok: false, message: readableError(error) };
+  return { ok: true, review: reviewSchema.parse(data) };
+}
+// «Enviar a revisión»: the draft must be saved (version) and the database
+// decides who may send it. Errors travel as values like saveMeeting.
+export async function submitForReview(
+  meetingId: string,
+  version: number,
+): Promise<ReviewResult> {
+  z.uuid().parse(meetingId);
+  z.number().int().positive().parse(version);
+  const editor = await editorAccess();
+  if (!editor.ok) return editor;
+  const { error } = await editor.access.client.rpc(
+    "submit_meeting_for_review",
+    { p_meeting: meetingId, p_expected_version: version },
+  );
+  if (error) return { ok: false, message: readableError(error) };
+  return readReview(editor.access.client, meetingId);
+}
+// Only who can publish may return a pending review, always with a reason.
+export async function returnReview(
+  meetingId: string,
+  reason: string,
+): Promise<ReviewResult> {
+  z.uuid().parse(meetingId);
+  const text = z.string().trim().min(1).max(500).safeParse(reason);
+  if (!text.success)
+    return { ok: false, message: "Escribí el motivo de la devolución." };
+  const editor = await editorAccess();
+  if (!editor.ok) return editor;
+  const { error } = await editor.access.client.rpc("return_meeting_review", {
+    p_meeting: meetingId,
+    p_reason: text.data,
+  });
+  if (error) return { ok: false, message: readableError(error) };
+  return readReview(editor.access.client, meetingId);
 }
 // Same contract as saveMeeting: thrown messages would not reach the client.
 export async function duplicateMeeting(
