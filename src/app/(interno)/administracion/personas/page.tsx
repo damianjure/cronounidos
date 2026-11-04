@@ -110,7 +110,7 @@ export default async function AdminPeople({
               (r) => r.user_id === m.user_id,
             );
             return (
-              <li key={m.user_id}>
+              <li key={m.user_id} className="member-row">
                 <h3>
                   {name(m.profiles, m.user_id)}{" "}
                   {special && (
