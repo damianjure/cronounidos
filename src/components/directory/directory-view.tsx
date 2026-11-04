@@ -423,7 +423,11 @@ export function DirectoryView({
                   ? "No encontramos a nadie"
                   : "No encontramos equipos"
               }
-              hint="Revisá el nombre o quitá los filtros."
+              hint={
+                initialView === "personas" && people.length === 0
+                  ? "Tu cuenta no puede ver personas de otros equipos."
+                  : "Revisá el nombre o quitá los filtros."
+              }
             />
           )}
         </section>
