@@ -39,7 +39,7 @@ export function CancelMeetingForm({
     >
       <input type="hidden" name="meetingId" value={id} />
       <input type="hidden" name="version" value={version} />
-      <Button variant="ghost">Cancelar reunión</Button>
+      <Button variant="danger">Cancelar reunión</Button>
       {confirmDialog}
     </form>
   );

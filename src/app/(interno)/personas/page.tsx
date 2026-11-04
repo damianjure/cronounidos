@@ -57,7 +57,7 @@ function DeleteForm({
         <input type="hidden" name="kind" value={kind} />
         <input type="hidden" name="id" value={id} />
         <input type="hidden" name="teamId" value={teamId ?? ""} />
-        <SubmitButton variant="ghost">Confirmar eliminación</SubmitButton>
+        <SubmitButton variant="danger">Confirmar eliminación</SubmitButton>
       </form>
     </details>
   );

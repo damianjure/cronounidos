@@ -130,7 +130,7 @@ export default async function Catalogos({
                 <OverflowMenu label={`Más acciones de ${row.name}`}>
                   <form action={deleteBlockType}>
                     <input type="hidden" name="id" value={row.id} />
-                    <SubmitButton variant="ghost">Eliminar tipo</SubmitButton>
+                    <SubmitButton variant="danger">Eliminar tipo</SubmitButton>
                   </form>
                 </OverflowMenu>
               </li>
@@ -276,7 +276,7 @@ export default async function Catalogos({
               </details>
               <form action={deleteTemplate}>
                 <input type="hidden" name="id" value={row.id} />
-                <SubmitButton variant="ghost">Eliminar plantilla</SubmitButton>
+                <SubmitButton variant="danger">Eliminar plantilla</SubmitButton>
               </form>
             </li>
           ))}
