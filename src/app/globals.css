@@ -4691,3 +4691,10 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   -webkit-appearance: none;
   appearance: none;
 }
+
+.diag-period {
+  align-items: flex-end;
+}
+.diag-period .field {
+  margin: 0;
+}

@@ -140,7 +140,10 @@ export default async function DiagnosticBacklog({
         </div>
       </div>
       <AdminTabs current="diagnostico" />
-      <form className="editor-toolbar" aria-label="Período del diagnóstico">
+      <form
+        className="editor-toolbar diag-period"
+        aria-label="Período del diagnóstico"
+      >
         <label className="field">
           <span>Período</span>
           <select name="dias" defaultValue={String(days)}>

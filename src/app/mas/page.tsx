@@ -6,7 +6,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { LogoutForm } from "@/components/logout-form";
 import { loadNavContext } from "@/lib/nav-context";
 import { navigationFor, type NavKey } from "@/lib/nav";
-import { Bell, CalendarDays, LogIn, UserRound } from "lucide-react";
+import { Bell, CalendarDays, House, UserRound } from "lucide-react";
 import { navIcons as icons } from "@/components/nav-icons";
 // Every NavKey sits in exactly one group; «Tu cuenta» stays last.
 const moreGroups: { title: string; keys: NavKey[] }[] = [
@@ -65,18 +65,31 @@ export default async function More() {
       access.state === "approved" &&
       !everywhere.some((entry) => entry.key === key),
   );
+  // Links the bottom bar and sidebar never list still belong to their group,
+  // not to «Tu cuenta».
   return (
     <>
       <div className="page-heading">
         <h1>Más</h1>
       </div>
       {moreGroups.map(({ title, keys }) => {
-        const links = more.filter((l) => keys.includes(l.key));
+        const links = [
+          ...more.filter((l) => keys.includes(l.key)),
+          ...extraLinks
+            .filter((l) => keys.includes(l.key))
+            .map(({ key, href, label }) => ({ key, href, label })),
+        ];
         if (!links.length) return null;
+        // Without «Administración» the group only holds the person's settings.
+        const heading =
+          title === "Administración" &&
+          !links.some((l) => l.key === "administracion")
+            ? "Ajustes"
+            : title;
         return (
           <section key={title} className="more-in-sidebar">
-            <h2 className="more-group-title">{title}</h2>
-            <nav className="more-links" aria-label={title}>
+            <h2 className="more-group-title">{heading}</h2>
+            <nav className="more-links" aria-label={heading}>
               {links.map(({ key, href, label }) => {
                 const Icon = icons[key];
                 return (
@@ -93,13 +106,6 @@ export default async function More() {
       })}
       <h2 className="more-group-title">Tu cuenta</h2>
       <nav className="more-links" aria-label="Tu cuenta">
-        {extraLinks.map(({ href, label, Icon }) => (
-          <Link key={href} href={href}>
-            <Icon />
-            {label}
-            <LinkProgress />
-          </Link>
-        ))}
         {access.state === "approved" && (
           <Link href="/completar-perfil">
             <UserRound />
@@ -113,7 +119,7 @@ export default async function More() {
           <LinkProgress />
         </Link>
         <Link href="/inicio">
-          <LogIn />
+          <House />
           Mi espacio
           <LinkProgress />
         </Link>
