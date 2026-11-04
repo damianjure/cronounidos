@@ -232,7 +232,6 @@ export default async function People({
         storageScope={`${a.orgId}:${a.user.id}`}
         key={`${view}:${params.team ?? ""}`}
         initialView={view}
-        defaultView={!params.view}
         selectedTeam={params.team ?? null}
         selectedPerson={params.person ?? null}
         canAdmin={canAdmin}

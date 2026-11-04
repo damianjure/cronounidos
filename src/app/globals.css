@@ -1667,6 +1667,15 @@ h1 {
   padding: var(--space-2) var(--space-4);
   font-size: var(--text-sm);
 }
+.directory-summary {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.directory-summary-pending {
+  color: var(--coverage-yellow-fg);
+  font-weight: var(--weight-bold);
+}
 .directory-scope {
   margin: -8px 0 0;
   font-size: var(--text-xs);
