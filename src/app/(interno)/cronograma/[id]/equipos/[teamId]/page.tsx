@@ -181,6 +181,7 @@ export default async function TeamNotes({
                   teamId={teamId}
                   blockId={block.id}
                   data={responsibles}
+                  availabilityException={query.error === "disponibilidad"}
                 />
               )}
               <div className="editor-fields">
