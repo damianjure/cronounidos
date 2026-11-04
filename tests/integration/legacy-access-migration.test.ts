@@ -7,9 +7,12 @@ import { readFileSync, readdirSync } from "node:fs";
 const id = (n: number) =>
   `96000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const FIRST = "20261103090900";
+// Only the roles-programa window is reapplied: later migrations from other
+// work (for example the profile completion) are not required to be re-runnable.
+const LAST = "20261103092200";
 const migrations = readdirSync("supabase/migrations")
   .sort()
-  .filter((f) => f >= FIRST);
+  .filter((f) => f >= FIRST && f < LAST);
 const PRODUCTION = [
   "assign",
   "confirm",

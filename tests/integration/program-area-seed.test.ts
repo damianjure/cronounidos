@@ -8,6 +8,9 @@ const id = (n: number) =>
   `95000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 // Last migration before this slice; the seeding tests start from this state.
 const BEFORE = "20261103090500_team_membership_audit_lock.sql";
+// Only the roles-programa window is reapplied: later migrations from other
+// work (for example the profile completion) are not required to be re-runnable.
+const LAST = "20261103092200";
 const BASE = [
   ["music", "Música"],
   ["sound", "Sonido"],
@@ -29,7 +32,7 @@ async function boot(only: (f: string) => boolean) {
 const migrationsAfter = () =>
   readdirSync("supabase/migrations")
     .sort()
-    .filter((f) => f > BEFORE);
+    .filter((f) => f > BEFORE && f < LAST);
 async function actor(db: PGlite, n: number | null, sql: string) {
   await db.exec(
     `set role ${n === null ? "anon" : "authenticated"};select set_config('request.jwt.claim.sub','${n === null ? "" : id(n)}',false)`,
