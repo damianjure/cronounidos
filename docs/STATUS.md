@@ -49,14 +49,14 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ### Para ver con el propietario
 
-- **Plan de testeo full, análisis de UX y recorrido guiado:** [PLAN-TESTEO-FULL-Y-RECORRIDO-2026-11-04](producto/PLAN-TESTEO-FULL-Y-RECORRIDO-2026-11-04.md). Es un plan, **sin ejecutar**, y hay que revisarlo con el propietario: tiene seis decisiones abiertas (conexión USB, cuentas en Preview, voluntarios, si se puede reorganizar el menú, la librería Motion y dónde vive el recorrido). Estado por fase:
-  - **0 · Preparación** (cuentas por rol en Preview, celular con USB): pendiente; necesita las decisiones 1 y 2.
+- **Plan de testeo full, análisis de UX y recorrido guiado:** [PLAN-TESTEO-FULL-Y-RECORRIDO-2026-11-04](producto/PLAN-TESTEO-FULL-Y-RECORRIDO-2026-11-04.md). Es un plan, **sin ejecutar**, y hay que revisarlo con el propietario: de sus seis decisiones, el propietario resolvió cuatro el 04/11 (USB opción A, menú reorganizable, Motion aprobado, recorrido dentro de la app y como demo). **Quedan abiertas:** las cuentas de prueba en Preview y los voluntarios. **Bloqueo de la opción A:** la computadora del propietario no ofrece sus carpetas a sesiones en la nube (`not_available`); hay que actualizar la app de Claude allí y volver a compartir la carpeta. Estado por fase:
+  - **0 · Preparación** (cuentas por rol en Preview, celular con USB): pendiente; necesita la decisión 2 (cuentas) y desbloquear la conexión USB.
   - **1 · Auditoría de UX por lectura del código:** hecha **solo en parte**, en el PR #120 (Inicio, Mi área, Configuración, Avisos, Feedback, Disponibilidad y Más). Falta leer el editor, el modo en vivo, Administración, Repertorio, Pedidos, Calendario, Confirmaciones y el registro.
   - **2 · Recorrido funcional más UX por rol en dispositivo real:** pendiente; necesita USB y cuentas.
   - **3 · Pruebas por tarea con voluntarios:** pendiente; necesita la decisión 3.
   - **4 · Informe de UX con recomendación para «Mi espacio»:** pendiente; necesita la decisión del propietario.
-  - **5 · Arreglos de UX en PRs chicos:** pendiente; necesita la decisión 4 y aprobación.
-  - **6 · Recorrido guiado con Motion:** pendiente; necesita las decisiones 5 y 6, y va después de la fase 5.
+  - **5 · Arreglos de UX en PRs chicos:** pendiente; la decisión 4 ya está tomada, falta la aprobación de cada cambio.
+  - **6 · Recorrido guiado con Motion:** pendiente; decisiones 5 y 6 ya tomadas; va después de la fase 5.
 
 ### Contraseñas, perfil e invitaciones (03–04/11/2026)
 

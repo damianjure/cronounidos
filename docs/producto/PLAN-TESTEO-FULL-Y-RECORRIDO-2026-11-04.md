@@ -1,6 +1,6 @@
 # Plan: testeo full por rol, análisis de UX y recorrido guiado — 04/11/2026
 
-**Estado: plan, sin ejecutar.** Nada de lo de abajo está hecho, salvo la Fase 1 (auditoría de UX por lectura del código), que está en el informe [UX-AUDITORIA-FASE1-2026-11-04](../informes/UX-AUDITORIA-FASE1-2026-11-04.md). Requiere decisiones del propietario (sección 1) antes de seguir.
+**Estado: plan, sin ejecutar.** Nada de lo de abajo está hecho, salvo la Fase 1 (auditoría de UX por lectura del código), que está en el informe [UX-AUDITORIA-FASE1-2026-11-04](../informes/UX-AUDITORIA-FASE1-2026-11-04.md). Cuatro de las seis decisiones de la sección 1 están resueltas (04/11); faltan las cuentas en Preview y los voluntarios, y la conexión USB tiene un bloqueo.
 
 Se armó a partir de lo hablado en una sesión de trabajo el 04/11/2026 y se **ajustó al código de `main` (`fb7a4c0`)**: «Producción» ya no es un rol (lo reemplazó el equipo «Programa»), así que la matriz de roles de abajo difiere de la de los documentos del 26 y 27/10 (`docs/producto/RESUMEN-ROLES-Y-VISTAS-2026-10-27.md`).
 
@@ -12,14 +12,14 @@ Se armó a partir de lo hablado en una sesión de trabajo el 04/11/2026 y se **a
 
 ## 1. Decisiones abiertas del propietario
 
-| # | Pregunta | Por qué importa |
-|---|---|---|
-| 1 | **Conexión USB.** A: me conecto a tu computadora con Remote Control y corro `adb` + Playwright contra el celular. B: corrés vos los scripts y me pasás logs y capturas. ¿Android, iPhone o ambos? | Mi sesión corre en la nube y no ve el USB. iPhone exige una Mac con Safari Web Inspector. |
-| 2 | **Entorno y cuentas.** Confirmar que el Supabase de **Preview** es el entorno de prueba y crear (o autorizar a crear) una cuenta por rol. | No se toca Production. Credenciales solo por variable de entorno, nunca en el repo. Datos ficticios. |
-| 3 | **Voluntarios.** ¿Hay 3 a 5 personas de distintos roles para las pruebas por tarea? | Mi revisión no reemplaza probar con personas reales. |
-| 4 | **Menú y nombres.** ¿Se puede reorganizar «Más» y renombrar cosas, o los nombres actuales ya los conoce la gente? | Condiciona la Fase 5 (arreglos de UX). |
-| 5 | **Librería de movimiento.** ¿Se aprueba **Motion** (motion.dev) como dependencia nueva? ¿O se pensaba en otra cosa? | Hoy el repo solo usa CSS y WAAPI. |
-| 6 | **Dónde vive el recorrido.** ¿Dentro de la app (primer ingreso y botón «Ver recorrido») o como página de demostración aparte? | Cambia el alcance de la Fase 6. |
+| # | Pregunta | Por qué importa | Respuesta |
+|---|---|---|---|
+| 1 | **Conexión USB.** A: me conecto a tu computadora con Remote Control y corro `adb` + Playwright contra el celular. B: corrés vos los scripts y me pasás logs y capturas. ¿Android, iPhone o ambos? | Mi sesión corre en la nube y no ve el USB. iPhone exige una Mac con Safari Web Inspector. | **Resuelta (04/11): A.** Me conecto a la computadora del propietario con Remote Control. **Bloqueo:** al 04/11 sus carpetas «Crono Unidos», «Dev» y «Tracker ía» figuran en la lista pero la computadora no las ofrece a sesiones en la nube (`not_available`): hay que actualizar la app de Claude en esa computadora y volver a compartir la carpeta. Falta confirmar si el celular es Android o iPhone. |
+| 2 | **Entorno y cuentas.** Confirmar que el Supabase de **Preview** es el entorno de prueba y crear (o autorizar a crear) una cuenta por rol. | No se toca Production. Credenciales solo por variable de entorno, nunca en el repo. Datos ficticios. | **Pendiente.** |
+| 3 | **Voluntarios.** ¿Hay 3 a 5 personas de distintos roles para las pruebas por tarea? | Mi revisión no reemplaza probar con personas reales. | **Pendiente.** |
+| 4 | **Menú y nombres.** ¿Se puede reorganizar «Más» y renombrar cosas, o los nombres actuales ya los conoce la gente? | Condiciona la Fase 5 (arreglos de UX). | **Resuelta (04/11): sí, se puede** reorganizar «Más» y renombrar (cada cambio se propone primero en el informe de UX). |
+| 5 | **Librería de movimiento.** ¿Se aprueba **Motion** (motion.dev) como dependencia nueva? ¿O se pensaba en otra cosa? | Hoy el repo solo usa CSS y WAAPI. | **Resuelta (04/11): sí, Motion** aprobado como dependencia nueva. |
+| 6 | **Dónde vive el recorrido.** ¿Dentro de la app (primer ingreso y botón «Ver recorrido») o como página de demostración aparte? | Cambia el alcance de la Fase 6. | **Resuelta (04/11): ambas.** Dentro de la app (aviso la primera vez y botón «Ver recorrido») y también como página de demostración aparte. |
 
 ## 2. Plan 1 · Recorrido guiado con movimiento
 
