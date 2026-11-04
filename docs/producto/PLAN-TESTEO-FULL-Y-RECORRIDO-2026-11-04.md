@@ -1,6 +1,6 @@
 # Plan: testeo full por rol, análisis de UX y recorrido guiado — 04/11/2026
 
-**Estado: plan, sin ejecutar.** Nada de lo de abajo está hecho, salvo la Fase 1 (auditoría de UX por lectura del código), que está en el informe [UX-AUDITORIA-FASE1-2026-11-04](../informes/UX-AUDITORIA-FASE1-2026-11-04.md). Cuatro de las seis decisiones de la sección 1 están resueltas (04/11); faltan las cuentas en Preview y los voluntarios, y la conexión USB tiene un bloqueo.
+**Estado: plan, sin ejecutar, EN PAUSA por pedido del propietario (04/11/2026).** Al retomar, empezar por la sección 8. Nada de lo de abajo está hecho, salvo la Fase 1 (auditoría de UX por lectura del código), que está en el informe [UX-AUDITORIA-FASE1-2026-11-04](../informes/UX-AUDITORIA-FASE1-2026-11-04.md). Cuatro de las seis decisiones de la sección 1 están resueltas (04/11); faltan las cuentas en Preview y los voluntarios, y la conexión USB tiene un bloqueo.
 
 Se armó a partir de lo hablado en una sesión de trabajo el 04/11/2026 y se **ajustó al código de `main` (`fb7a4c0`)**: «Producción» ya no es un rol (lo reemplazó el equipo «Programa»), así que la matriz de roles de abajo difiere de la de los documentos del 26 y 27/10 (`docs/producto/RESUMEN-ROLES-Y-VISTAS-2026-10-27.md`).
 
@@ -14,7 +14,7 @@ Se armó a partir de lo hablado en una sesión de trabajo el 04/11/2026 y se **a
 
 | # | Pregunta | Por qué importa | Respuesta |
 |---|---|---|---|
-| 1 | **Conexión USB.** A: me conecto a tu computadora con Remote Control y corro `adb` + Playwright contra el celular. B: corrés vos los scripts y me pasás logs y capturas. ¿Android, iPhone o ambos? | Mi sesión corre en la nube y no ve el USB. iPhone exige una Mac con Safari Web Inspector. | **Resuelta (04/11): A.** Me conecto a la computadora del propietario con Remote Control. **Bloqueo:** al 04/11 sus carpetas «Crono Unidos», «Dev» y «Tracker ía» figuran en la lista pero la computadora no las ofrece a sesiones en la nube (`not_available`): hay que actualizar la app de Claude en esa computadora y volver a compartir la carpeta. Falta confirmar si el celular es Android o iPhone. |
+| 1 | **Conexión USB.** A: me conecto a tu computadora con Remote Control y corro `adb` + Playwright contra el celular. B: corrés vos los scripts y me pasás logs y capturas. ¿Android, iPhone o ambos? | Mi sesión corre en la nube y no ve el USB. iPhone exige una Mac con Safari Web Inspector. | **Resuelta (04/11): A.** Me conecto a la computadora del propietario con Remote Control. **Bloqueo vigente:** la computadora del propietario no ofrece sus carpetas a sesiones en la nube (`not_available`). El propietario confirmó el 04/11 que la app de Claude **ya está actualizada**, pero la carpeta «Crono Unidos» sigue sin aparecer compartida y en ese momento él estaba en un entorno de nube. Dispositivos: **un Android y un iPhone simulado** (ver sección 8). |
 | 2 | **Entorno y cuentas.** Confirmar que el Supabase de **Preview** es el entorno de prueba y crear (o autorizar a crear) una cuenta por rol. | No se toca Production. Credenciales solo por variable de entorno, nunca en el repo. Datos ficticios. | **Pendiente.** |
 | 3 | **Voluntarios.** ¿Hay 3 a 5 personas de distintos roles para las pruebas por tarea? | Mi revisión no reemplaza probar con personas reales. | **Pendiente.** |
 | 4 | **Menú y nombres.** ¿Se puede reorganizar «Más» y renombrar cosas, o los nombres actuales ya los conoce la gente? | Condiciona la Fase 5 (arreglos de UX). | **Resuelta (04/11): sí, se puede** reorganizar «Más» y renombrar (cada cambio se propone primero en el informe de UX). |
@@ -124,3 +124,24 @@ Correos con dominio `.invalid`, datos ficticios, credenciales fuera del repo. «
 - No tocar Production ni los Supabase de caja-chica o docu-media-us.
 - Sin WhatsApp, Google OAuth ni ProPresenter sin aprobación nueva.
 - Cada cambio de estado actualiza `docs/STATUS.md`; verificación local (`npm run verify`) mientras GitHub Actions siga apagado.
+
+## 8. Pausa y para retomar
+
+**El propietario puso este tema en pausa el 04/11/2026** y pidió dejar por escrito lo que falta para retomarlo. Quien lo retome (incluida otra sesión de Claude) debe leer esta sección, la nota de `docs/STATUS.md` y el informe [UX-AUDITORIA-FASE1-2026-11-04](../informes/UX-AUDITORIA-FASE1-2026-11-04.md), y **preguntar solo lo que sigue abierto**.
+
+**Ya respondido (no volver a preguntar)**
+- Conexión: opción A (conexión a la computadora del propietario con Remote Control).
+- Menú: se puede reorganizar y renombrar (cada cambio se propone primero en el informe de UX).
+- Motion: aprobado como dependencia nueva.
+- Recorrido: dentro de la app y también como página de demostración.
+- Dispositivos: **un celular Android y un iPhone simulado.** El iPhone simulado no necesita una Mac con Safari Web Inspector, pero tampoco prueba el comportamiento real de Safari y de la PWA en iOS (instalación, almacenamiento, notificaciones): esa parte queda como limitación declarada, no como verificada.
+- La app de Claude de la computadora del propietario ya está actualizada.
+- U2 (cerrar sesión en escritorio) quedó sin efecto: el propietario ya lo resolvió.
+
+**Lo que el propietario responderá al retomar**
+1. **Cuentas de prueba en Preview** (decisión 2): confirmar que el Supabase de Preview es el entorno de prueba y si las cuentas por rol las crea él o autoriza a crearlas. Credenciales solo por variable de entorno, nunca en el repo.
+2. **Voluntarios** (decisión 3): si hay 3 a 5 personas de distintos roles para las pruebas por tarea.
+3. **Android:** confirmar que es un celular físico (con depuración USB) y el modelo. Se asumió físico porque se pidió depuración USB; no está confirmado.
+4. **Conexión a la computadora:** la carpeta «Crono Unidos» no aparece compartida. Al retomar hará falta que el propietario esté en su computadora, la comparta con Remote Control y confirme que aparece; si no se logra, queda la opción B (él corre los scripts y pasa logs y capturas).
+
+**Qué se puede hacer sin esas respuestas:** seguir con la Fase 1 en el resto de la app (editor, modo en vivo, Administración, Repertorio, Pedidos, Calendario, Confirmaciones y registro), que no necesita cuentas ni dispositivo.
