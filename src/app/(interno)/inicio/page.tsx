@@ -7,6 +7,7 @@ import { profileCompletion } from "@/lib/profile";
 import { ChevronRight } from "lucide-react";
 import { appPath } from "@/lib/app-path";
 import { dateLabel, timeLabel } from "@/lib/date-label";
+import { titleHasDate } from "@/lib/schedule-list";
 import { listFilters } from "@/lib/schedule-list";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
@@ -33,17 +34,6 @@ import {
   nextPendingArea,
 } from "@/lib/home-admin";
 export const metadata = { title: "Inicio" };
-
-// The title often already carries the date ("ENP 2026 · Viernes 6 de
-// noviembre"); repeating it below reads as a duplicate.
-function titleHasDate(title: string, date: string) {
-  const day = String(Number(date.slice(8, 10)));
-  const month = dateLabel(date).toLowerCase().split(" de ")[1]?.split(" ")[0];
-  const t = title.toLowerCase();
-  return (
-    Boolean(month) && t.includes(month!) && new RegExp(`\\b${day}\\b`).test(t)
-  );
-}
 
 export default async function Dashboard() {
   const access = await requireAccess();

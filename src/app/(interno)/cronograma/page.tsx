@@ -12,6 +12,7 @@ import {
   escapeSearch,
   statusLabel,
   stateHint,
+  titleHasDate,
   liveLabel,
 } from "@/lib/schedule-list";
 import { CancelMeetingForm } from "@/components/editor/cancel-meeting-form";
@@ -166,7 +167,9 @@ export default async function Schedule({
                       <Link href={`/cronograma/${m.id}/ver`}>{m.title}</Link>
                     </h2>
                     <p className="muted">
-                      <time dateTime={m.date}>{dateLabel(m.date)}</time>{" "}
+                      {!titleHasDate(m.title, m.date) && (
+                        <time dateTime={m.date}>{dateLabel(m.date)}</time>
+                      )}{" "}
                       <span
                         className="pill schedule-state"
                         data-state={m.status}

@@ -1,3 +1,4 @@
+import { dateLabel } from "@/lib/date-label";
 const statuses = ["draft", "published", "finished", "cancelled"] as const;
 export type MeetingStatus = (typeof statuses)[number];
 type Params = Record<string, string | string[] | undefined>;
@@ -63,4 +64,15 @@ export function stateHint(status: string) {
       : status === "finished"
         ? "Ya se realizó."
         : "Solo la ven quienes la editan.";
+}
+
+// The title often already carries the date ("ENP 2026 · Viernes 6 de
+// noviembre"); repeating it below reads as a duplicate.
+export function titleHasDate(title: string, date: string) {
+  const day = String(Number(date.slice(8, 10)));
+  const month = dateLabel(date).toLowerCase().split(" de ")[1]?.split(" ")[0];
+  const t = title.toLowerCase();
+  return (
+    Boolean(month) && t.includes(month!) && new RegExp(`\\b${day}\\b`).test(t)
+  );
 }

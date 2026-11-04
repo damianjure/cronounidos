@@ -3386,7 +3386,7 @@ main p > a:only-child {
   min-width: 0;
 }
 .member-list li[data-state="published"] { border-left: 3px solid var(--status-green); padding-left: var(--space-3); }
-.member-list li[data-state="draft"] { border-left: 3px dashed var(--coverage-yellow-fg); padding-left: var(--space-3); }
+.member-list li[data-state="draft"] { border-left: 2px dashed var(--coverage-yellow-fg); padding-left: var(--space-3); }
 .schedule-state::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: var(--space-2); border-radius: 50%; background: currentColor; }
 .schedule-state[data-state="draft"] { border: 1px dashed currentColor; }
 .schedule-state[data-state="draft"]::before { background: transparent; border: 1px dashed currentColor; }
@@ -3424,6 +3424,7 @@ main p > a:only-child {
   border-radius: var(--radius);
   box-shadow: 0 8px 24px var(--shadow-medium);
 }
+.schedule-row .overflow-menu-panel { right: auto; left: 0; max-width: calc(100vw - var(--space-6)); }
 .overflow-menu-panel a,
 .overflow-menu-panel button {
   display: flex;
