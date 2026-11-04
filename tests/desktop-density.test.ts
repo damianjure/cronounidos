@@ -26,7 +26,13 @@ it("lays pending accounts out in one row on desktop", () => {
     "src/app/(interno)/administracion/personas/page.tsx",
     "utf8",
   );
-  expect(page).toContain('className="member-row"');
+  // Pending and approved rows share the one-line layout.
+  expect(page.match(/className="member-row"/g)).toHaveLength(2);
+});
+
+it("the live pre-start notice spans the full width instead of the 65ch paragraph cap", () => {
+  const rule = css.match(/\.live-prestart \{([^}]*)\}/)?.[1] ?? "";
+  expect(rule).toContain("max-width:none");
 });
 
 it("desktop /mas hides the groups the sidebar already lists", () => {
