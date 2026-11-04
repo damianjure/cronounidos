@@ -7,7 +7,7 @@
 - **Qué sigue pendiente o no se revalidó:** Etapas 2–18, competencia, reseñas, mercado, auditoría visual, suite completa y verificación remota.
 - **Estado:** BORRADOR METODOLÓGICO PARA REVISIÓN. No aprueba implementación.
 - **Fuente editable:** [guia-revision-crono-us-2026-10-23.md](guia-revision-crono-us-2026-10-23.md).
-- **PDF:** [guia-revision-crono-us-2026-10-23.pdf](../../../output/pdf/guia-revision-crono-us-2026-10-23.pdf).
+- **PDF:** guia-revision-crono-us-2026-10-23.pdf (PDF generado fuera del repositorio; no se versiona).
 
 **Resultado de esta entrega:** método adaptado + contexto inicial + índice. No es la revisión integral terminada. El avance y los documentos producidos están en el índice; cada etapa posterior exige revisar los resultados anteriores.
 

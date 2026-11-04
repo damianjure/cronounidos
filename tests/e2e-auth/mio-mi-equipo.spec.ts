@@ -124,14 +124,20 @@ select p.id||','||t.id||','||o.id from p,t,o,m;`),
   await group.getByRole("radio", { name: /^Mío \(1\)/ }).check();
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toContainText("Actividad mía");
-  await expect(page.locator("p.notice[role=status]")).toContainText("Filtro activo: Mío");
-  await expect(page.locator("p.notice[role=status]")).toContainText("Se ocultan 3 actividades");
+  await expect(page.locator("p.notice[role=status]")).toContainText(
+    "Filtro activo: Mío",
+  );
+  await expect(page.locator("p.notice[role=status]")).toContainText(
+    "Se ocultan 3 actividades",
+  );
 
   await group.getByRole("radio", { name: /^Mi equipo \(2\)/ }).check();
   await expect(rows).toHaveCount(2);
   await expect(rows.nth(0)).toContainText("Actividad mía");
   await expect(rows.nth(1)).toContainText("Actividad de mi equipo");
-  await expect(page.locator("p.notice[role=status]")).toContainText("Se ocultan 2 actividades");
+  await expect(page.locator("p.notice[role=status]")).toContainText(
+    "Se ocultan 2 actividades",
+  );
 
   await page.getByRole("button", { name: "Volver a Todo" }).click();
   await expect(rows).toHaveCount(4);

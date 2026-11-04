@@ -898,9 +898,10 @@ it("emite un broadcast privado por transición con el estado en el payload", asy
     /version conflict/,
   );
   const after = (
-    await db.query("select 1 from realtime.sent where event='live_state' and topic=$1", [
-      `meeting-live:${m.meetingId}`,
-    ])
+    await db.query(
+      "select 1 from realtime.sent where event='live_state' and topic=$1",
+      [`meeting-live:${m.meetingId}`],
+    )
   ).rows.length;
   expect(after).toBe(before);
 });

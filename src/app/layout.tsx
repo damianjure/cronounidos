@@ -31,8 +31,14 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme:light)", color: designTokens.browserChrome },
-    { media: "(prefers-color-scheme:dark)", color: designTokens.background.dark },
+    {
+      media: "(prefers-color-scheme:light)",
+      color: designTokens.browserChrome,
+    },
+    {
+      media: "(prefers-color-scheme:dark)",
+      color: designTokens.background.dark,
+    },
   ],
 };
 export default function Layout({ children }: { children: React.ReactNode }) {

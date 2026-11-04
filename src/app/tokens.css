@@ -13,21 +13,21 @@
  */
 :root,
 ::backdrop {
-  --bg: #f1f5f7;
-  --panel: #fff;
-  --text: #19384b;
-  --muted: #526b7a;
-  --line: #d9e3e9;
-  --control: #6f8794;
-  --accent: #165c7d;
+  --bg: #f6f1e7;
+  --panel: #fffaf0;
+  --text: #1d1b16;
+  --muted: #5b5547;
+  --line: #d9d0bd;
+  --control: #857a62;
+  --accent: #1f3a7a;
   /* Primary button fill; dark theme uses a deeper, more saturated tone than --accent. */
   --primary-bg: var(--accent);
   --primary-text: var(--panel);
-  --wash: #e8f2f6;
+  --wash: #ebe3d1;
   /* Skeleton placeholders: base and moving highlight. */
-  --skeleton: #e3ebf0;
-  --skeleton-shine: #f3f7f9;
-  --sidebar: #163c53;
+  --skeleton: #e6dec9;
+  --skeleton-shine: #f3ecdc;
+  --sidebar: #1b2a52;
   --danger: #a82b3a;
   --radius: 12px;
   --radius-sm: 8px;
@@ -63,41 +63,46 @@
   --icon-stroke-strong: 2;
   /* Activity type icon beside titles in the editor and the block picker. */
   --icon-size-block: 19px;
+  /* Google sign-in mark: fixed brand colors, same in every theme. */
+  --google-red: #ea4335;
+  --google-blue: #4285f4;
+  --google-yellow: #fbbc05;
+  --google-green: #34a853;
   /* Coverage and status colors, paired with text labels (never color alone). */
-  --status-red: #b42318;
-  --status-yellow: #8a5300;
-  --status-green: #15803d;
-  --status-gray: #5b6b80;
+  --status-red: #b3261e;
+  --status-yellow: #7a4a00;
+  --status-green: #146c2e;
+  --status-gray: #665f50;
   /* Live mode: Ahora (blue), Sigue (lilac), overtime (red); always labelled. */
-  --live-now-bg: #e3efff;
-  --live-now-line: #4a7fcf;
-  --live-now-tag: #1d4f9c;
-  --live-next-bg: #e8f2f5;
-  --live-next-line: #5a8ba0;
-  --live-next-tag: #165c7d;
+  --live-now-bg: #e4e9f6;
+  --live-now-line: #4a63a8;
+  --live-now-tag: #1f3a7a;
+  --live-next-bg: #efe8d6;
+  --live-next-line: #857a62;
+  --live-next-tag: #5b5547;
   --live-over-bg: #ffe3e0;
   --live-over-line: #c4372b;
   --live-over-tag: #a1271d;
   --live-tag-text: #ffffff;
 
   /* Browser toolbar color before the theme is known (mirrored in TS). */
-  --browser-chrome: #173c55;
+  --browser-chrome: #1b2a52;
   /* Brand mark and public intro (same in both themes). */
-  --brand-mark-bg: #e2f1f5;
-  --brand-mark-fg: #165c7d;
-  --on-sidebar: #f2f8fb;
-  --on-sidebar-muted: #c1d6e1;
-  --intro-link-bg: #ecf5f9;
-  --intro-link-fg: #163c53;
+  --brand-mark-bg: #e6e9f4;
+  --brand-mark-fg: #1f3a7a;
+  --on-sidebar: #f2f4fa;
+  --on-sidebar-muted: #c3cbe3;
+  --intro-link-bg: #eceef7;
+  --intro-link-fg: #1b2a52;
   --status-dot: #70c0ac;
   /* Desktop sidebar navigation (same in both themes). */
-  --sidebar-text: #e5eff5;
-  --sidebar-link: #c9dce7;
-  --sidebar-active-bg: #2a526b;
+  --sidebar-text: #e6eaf6;
+  --sidebar-link: #cbd3ea;
+  --sidebar-active-bg: #2f437a;
   --sidebar-active-fg: #fff;
-  --sidebar-footer: #b0cad8;
+  --sidebar-footer: #b3bddb;
   /* Coverage stripe (fixed hues, always paired with a label). */
-  --coverage-stripe-gray: #64748b;
+  --coverage-stripe-gray: #665f50;
   --coverage-stripe-red: #b42318;
   --coverage-stripe-yellow: #ad6500;
   --coverage-stripe-green: #15803d;
@@ -133,33 +138,33 @@
   color-scheme: light;
 }
 .dark {
-  --bg: #101e29;
-  --panel: #192c39;
-  --text: #eef5f8;
-  --muted: #a4bac8;
-  --line: #365060;
-  --control: #7598ac;
-  --accent: #87d3ef;
-  --primary-bg: #3fb4e0;
-  --primary-text: #0b1620;
-  --wash: #213c4d;
-  --skeleton: #22394a;
-  --skeleton-shine: #2c4659;
-  --sidebar: #0e283a;
+  --bg: #1a1816;
+  --panel: #23201d;
+  --text: #e9e1d0;
+  --muted: #b0a690;
+  --line: #3a352f;
+  --control: #8b8068;
+  --accent: #8fa8e0;
+  --primary-bg: #8fa8e0;
+  --primary-text: #14203f;
+  --wash: #2c2823;
+  --skeleton: #2a2622;
+  --skeleton-shine: #363029;
+  --sidebar: #14182a;
   --danger: #ffa2b0;
   --status-red: #ff8a80;
-  --status-yellow: #f5b84a;
-  --status-green: #5fd38a;
-  --status-gray: #a4b3c2;
-  --live-now-bg: #16324d;
-  --live-now-line: #6f9be0;
-  --live-now-tag: #9cc4ff;
-  --live-next-bg: #183441;
-  --live-next-line: #5f97ab;
-  --live-next-tag: #87d3ef;
+  --status-yellow: #ffd166;
+  --status-green: #6fdc8c;
+  --status-gray: #b0a690;
+  --live-now-bg: #1f2740;
+  --live-now-line: #8fa8e0;
+  --live-now-tag: #b7c6ef;
+  --live-next-bg: #2c2823;
+  --live-next-line: #8b8068;
+  --live-next-tag: #d6ccb4;
   --live-over-bg: #4a1d1d;
   --live-over-line: #ff8a80;
   --live-over-tag: #ffb3ab;
-  --live-tag-text: #0b1620;
+  --live-tag-text: #14203f;
   color-scheme: dark;
 }

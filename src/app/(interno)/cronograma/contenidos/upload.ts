@@ -5,7 +5,12 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { editorContext } from "@/lib/editor/server";
 import { adminClient } from "@/lib/supabase/admin";
-import { hasResourceSignature, isResourceMimeType, resourceMimeTypes } from "@/lib/editor/upload-validation";
+import {
+  hasResourceSignature,
+  isResourceMimeType,
+  resourceMimeTypes,
+  resourcePath,
+} from "@/lib/editor/upload-validation";
 
 const bucketName = "crono-resources";
 type Context = Awaited<ReturnType<typeof editorContext>>;
@@ -17,7 +22,8 @@ async function validatedFile(form: FormData) {
     file.size === 0 ||
     file.size > 5 * 1024 * 1024 ||
     !isResourceMimeType(file.type)
-  ) redirect("/cronograma/contenidos?error=archivo");
+  )
+    redirect("/cronograma/contenidos?error=archivo");
   const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
   if (!hasResourceSignature(file.type, bytes))
     redirect("/cronograma/contenidos?error=archivo");
@@ -46,14 +52,20 @@ async function removeVerified(path: string) {
 
 async function drainCleanup(a: Context) {
   for (let batch = 0; batch < 5; batch++) {
-    const { data, error } = await a.client.rpc("pending_resource_file_cleanup", { p_org: a.orgId });
+    const { data, error } = await a.client.rpc(
+      "pending_resource_file_cleanup",
+      { p_org: a.orgId },
+    );
     if (error) return false;
     for (const row of data ?? []) {
       if (!(await removeVerified(row.path))) return false;
-      const { error: ackError } = await a.client.rpc("ack_resource_file_cleanup", {
-        p_org: a.orgId,
-        p_path: row.path,
-      });
+      const { error: ackError } = await a.client.rpc(
+        "ack_resource_file_cleanup",
+        {
+          p_org: a.orgId,
+          p_path: row.path,
+        },
+      );
       if (ackError) return false;
     }
     if ((data?.length ?? 0) < 20) return true;
@@ -63,11 +75,15 @@ async function drainCleanup(a: Context) {
 
 async function discardUploaded(a: Context, path: string) {
   // Authorize and verify that no catalog row uses this path before privileged deletion.
-  const { error: queueError } = await a.client.rpc("queue_unattached_resource_file", {
-    p_org: a.orgId,
-    p_path: path,
-  });
-  if (queueError) throw new Error("Archivo huérfano: se requiere limpieza manual.");
+  const { error: queueError } = await a.client.rpc(
+    "queue_unattached_resource_file",
+    {
+      p_org: a.orgId,
+      p_path: path,
+    },
+  );
+  if (queueError)
+    throw new Error("Archivo huérfano: se requiere limpieza manual.");
   if (!(await removeVerified(path))) return false;
   const { error: ackError } = await a.client.rpc("ack_resource_file_cleanup", {
     p_org: a.orgId,
@@ -102,24 +118,28 @@ export async function uploadResource(form: FormData) {
   });
   if (insertError) {
     const clean = await discardUploaded(a, path);
-    redirect(`/cronograma/contenidos?error=guardar${clean ? "" : "&cleanup=1"}`);
+    redirect(
+      `/cronograma/contenidos?error=guardar${clean ? "" : "&cleanup=1"}`,
+    );
   }
   finish(true);
 }
 
 export async function replaceResourceFile(form: FormData) {
   const id = z.uuid().safeParse(form.get("id"));
-  const oldPath = z.string().min(1).safeParse(form.get("oldPath"));
+  const oldPath = resourcePath.safeParse(form.get("oldPath"));
   const title = z.string().trim().min(1).max(200).safeParse(form.get("title"));
   if (!id.success || !oldPath.success || !title.success)
     redirect("/cronograma/contenidos?error=datos");
   const { file, info } = await validatedFile(form);
   const a = await editorContext();
   const path = `${a.orgId}/${crypto.randomUUID()}.${info.extension}`;
-  const { error: uploadError } = await a.client.storage.from(bucketName).upload(path, file, {
-    contentType: file.type,
-    upsert: false,
-  });
+  const { error: uploadError } = await a.client.storage
+    .from(bucketName)
+    .upload(path, file, {
+      contentType: file.type,
+      upsert: false,
+    });
   if (uploadError) redirect("/cronograma/contenidos?error=subida");
   const { error } = await a.client.rpc("replace_unlinked_resource_file", {
     p_resource: id.data,
@@ -130,8 +150,14 @@ export async function replaceResourceFile(form: FormData) {
   });
   if (error) {
     const clean = await discardUploaded(a, path);
-    const reason = /in use/i.test(error.message) ? "uso" : /changed/i.test(error.message) ? "conflicto" : "guardar";
-    redirect(`/cronograma/contenidos?error=${reason}${clean ? "" : "&cleanup=1"}`);
+    const reason = /in use/i.test(error.message)
+      ? "uso"
+      : /changed/i.test(error.message)
+        ? "conflicto"
+        : "guardar";
+    redirect(
+      `/cronograma/contenidos?error=${reason}${clean ? "" : "&cleanup=1"}`,
+    );
   }
   revalidatePath(`/recursos/${id.data}`);
   finish(await drainCleanup(a));
@@ -139,7 +165,7 @@ export async function replaceResourceFile(form: FormData) {
 
 export async function deleteResourceFile(form: FormData) {
   const id = z.uuid().safeParse(form.get("id"));
-  const oldPath = z.string().min(1).safeParse(form.get("oldPath"));
+  const oldPath = resourcePath.safeParse(form.get("oldPath"));
   if (!id.success || !oldPath.success || form.get("confirm") !== "yes")
     redirect("/cronograma/contenidos?error=datos");
   const a = await editorContext();
@@ -148,7 +174,11 @@ export async function deleteResourceFile(form: FormData) {
     p_old_path: oldPath.data,
   });
   if (error) {
-    const reason = /in use/i.test(error.message) ? "uso" : /changed/i.test(error.message) ? "conflicto" : "guardar";
+    const reason = /in use/i.test(error.message)
+      ? "uso"
+      : /changed/i.test(error.message)
+        ? "conflicto"
+        : "guardar";
     redirect(`/cronograma/contenidos?error=${reason}`);
   }
   revalidatePath(`/recursos/${id.data}`);

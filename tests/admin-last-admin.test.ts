@@ -12,8 +12,16 @@ const grantId = "20000000-0000-4000-8000-000000000001";
 const me = "30000000-0000-4000-8000-000000000001";
 const other = "30000000-0000-4000-8000-000000000002";
 
-const grant = (id: string, user: string, permission = "administer", team: string | null = null) => ({
-  id, subject_user_id: user, permission, team_id: team,
+const grant = (
+  id: string,
+  user: string,
+  permission = "administer",
+  team: string | null = null,
+) => ({
+  id,
+  subject_user_id: user,
+  permission,
+  team_id: team,
 });
 
 // Generic query builder: every filter returns the chain; awaiting it yields the table's rows.
@@ -54,9 +62,21 @@ it("counts the approved administrators that would remain", () => {
   expect(remainingAdmins(grants, new Set([me, other]), grantId)).toBe(1);
   expect(remainingAdmins([grant(grantId, me)], new Set([me]), grantId)).toBe(0);
   // A suspended administrator does not count as a way back in.
-  expect(remainingAdmins([grant(grantId, me), grant("g2", other)], new Set([me]), grantId)).toBe(0);
+  expect(
+    remainingAdmins(
+      [grant(grantId, me), grant("g2", other)],
+      new Set([me]),
+      grantId,
+    ),
+  ).toBe(0);
   // Team-scoped or non-administer grants are not administrators.
-  expect(remainingAdmins([grant(grantId, me), grant("g2", other, "administer", "t")], new Set([me, other]), grantId)).toBe(0);
+  expect(
+    remainingAdmins(
+      [grant(grantId, me), grant("g2", other, "administer", "t")],
+      new Set([me, other]),
+      grantId,
+    ),
+  ).toBe(0);
 });
 
 it("refuses to revoke the last administration grant", async () => {

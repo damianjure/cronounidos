@@ -1,6 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn(), from: vi.fn() }));
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/app/auth/actions", () => ({ signOut: vi.fn() }));
 import Dashboard from "../src/app/(interno)/inicio/page";
@@ -60,13 +61,15 @@ it("keeps the page when one card query fails and flags only that card", async ()
   setup({ upcoming: { data: null, error: failure } });
   const html = await render();
   expect(html).toContain("Tus asignaciones");
-  expect(html).toContain("Cerrar sesión");
+  expect(html).toContain("Tu próximo paso");
   expect(html).toContain("No pudimos cargar las próximas reuniones");
   expect(html).not.toContain("No pudimos cargar tus asignaciones");
 });
 it("flags assignments when my_assignment_calendar fails or is malformed", async () => {
   setup({ mine: { data: null, error: failure } });
-  expect(await render()).toContain("No pudimos cargar tus asignaciones");
+  const failed = await render();
+  expect(failed).toContain("No pudimos cargar tus asignaciones");
+  expect(failed).not.toContain("No tenés nada para responder");
   setup({ mine: { data: [{ nope: 1 }], error: null } });
   expect(await render()).toContain("No pudimos cargar tus asignaciones");
 });
@@ -79,7 +82,7 @@ it("renders even if every query fails", async () => {
   });
   const html = await render();
   expect(html).toContain("<h1>Inicio</h1>");
-  expect(html).toContain("Tu cuenta");
+  expect(html).toContain("Tu próximo paso");
 });
 it("shows the happy path unchanged", async () => {
   setup({});
@@ -112,4 +115,45 @@ it("links the next assignment to the participants page so a participant can conf
   const html = await render();
   expect(html).toContain(`href="/cronograma/${id}/participantes"`);
   expect(html).toContain("Confirmar participación");
+});
+it("the assignments fold opens only when loading them failed", async () => {
+  setup({
+    mine: { data: null, error: failure },
+    can: { data: false, error: null },
+  });
+  const failed = await render();
+  const fold = (html: string) =>
+    html.slice(
+      html.lastIndexOf("<details", html.indexOf(`id="assignments-title"`)),
+      html.indexOf(`id="assignments-title"`),
+    );
+  expect(fold(failed)).toContain("open");
+  setup({ can: { data: false, error: null } });
+  expect(fold(await render())).not.toContain("open");
+});
+
+const profileRow = (row: unknown) =>
+  m.from.mockImplementation((table: string) =>
+    chain(
+      table === "profiles"
+        ? { data: row, error: null }
+        : table === "personal_notifications"
+          ? { count: 0, error: null }
+          : { data: [], error: null },
+    ),
+  );
+
+it("sends an account that has not completed its data to the profile form", async () => {
+  setup({});
+  profileRow({ display_name: "Ana", profile_completed_at: null });
+  await expect(render()).rejects.toMatchObject({
+    digest: expect.stringContaining("/completar-perfil"),
+  });
+});
+it("does not block when completion is unknown, and greets with the initials when there is no photo", async () => {
+  setup({});
+  profileRow({ display_name: "Ana Pérez", avatar_path: null });
+  const html = await render();
+  expect(html).toContain("Hola, Ana");
+  expect(html).toContain(">AP<");
 });

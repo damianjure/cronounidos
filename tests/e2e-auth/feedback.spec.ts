@@ -113,7 +113,7 @@ test("feedback: scheduler real, aviso propio, respuesta y privacidad administrat
   await page.goto(`/en-vivo/${m.meetingId}`);
   await page
     .getByRole("button", {
-      name: "Iniciar reunión y primera actividad",
+      name: "Iniciar reunión",
       exact: true,
     })
     .click();

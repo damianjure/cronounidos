@@ -107,6 +107,11 @@ export default async function MyArea({
       <div className="page-heading">
         <div>
           <h1>Mi área · {area.name}</h1>
+          {mine.find((x) => x.teamId === area.id)?.level === "viewer" && (
+            <p>
+              <span className="pill live-readonly">Solo ver</span>
+            </p>
+          )}
           <p className="muted">
             Preparación de la reunión, aparte de la cobertura de personas.
           </p>
@@ -203,17 +208,34 @@ async function Preparation({
     p_team: team,
   });
   const parsed = areaPrepSchema.safeParse(prep.data);
-  if (prep.error || !parsed.success)
+  // «Forbidden» means this person has no task here; anything else is a failure.
+  if (
+    (prep.error && !/forbidden/i.test(prep.error.message)) ||
+    (!prep.error && !parsed.success)
+  )
     return (
       <section className="panel">
-        <p className="muted" role="status">
-          No tenés tareas asignadas en esta reunión, así que no se muestra el
-          contenido de tu área.
+        <p className="notice error" role="alert">
+          No pudimos cargar tu área. Probá de nuevo en un rato.
         </p>
       </section>
     );
-  const { tasks, state, canManage, proposals } = parsed.data;
+  if (!parsed.success)
+    return (
+      <section className="panel home-step">
+        <p className="home-next-kicker">Tu próximo paso</p>
+        <p className="empty" role="status">
+          Sin tareas en esta reunión. Solo ves lo asignado a vos.
+        </p>
+        <Link className="link-action" href="/inicio">
+          Ver mis asignaciones
+        </Link>
+      </section>
+    );
+    const { tasks, state, canManage, proposals } = parsed.data;
   const progress = areaProgress(tasks);
+  const nextTask =
+    tasks.find((t) => t.required && !t.done) ?? tasks.find((t) => !t.done);
   const [blocksResult, indicationsResult, peopleResult] = await Promise.all([
     client.rpc("list_area_blocks", { p_meeting: meeting, p_team: team }),
     client.rpc("list_block_indications", { p_meeting: meeting }),
@@ -245,6 +267,13 @@ async function Preparation({
     .sort((x, y) => x.name.localeCompare(y.name, "es"));
   return (
     <>
+      {nextTask && (
+        <section className="panel home-step" aria-labelledby="area-next-title">
+          <p className="home-next-kicker">Tu próximo paso</p>
+          <h2 id="area-next-title">{nextTask.title}</h2>
+          <p className="muted">{progress.label}</p>
+        </section>
+      )}
       <section className="panel" aria-labelledby="state-title">
         <h2 id="state-title">
           Estado del área <span className="pill">{stateLabel(state)}</span>

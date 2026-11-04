@@ -10,31 +10,21 @@ async function login(page: Page) {
   await page.getByRole("button", { name: "Ingresar", exact: true }).click();
   await expect(page).toHaveURL(/\/inicio$/);
 }
-test("inicio: asignaciones primero y cuenta al final; Más permite salir", async ({
+test("inicio: asignaciones visibles; correo y salida en Más", async ({
   page,
 }) => {
   await login(page);
   const assignments = page.getByRole("region", { name: "Tus asignaciones" });
   await expect(assignments).toBeVisible();
-  const account = page.getByRole("region", { name: "Tu cuenta" });
-  await expect(account).toContainText(email);
-  await expect(
-    account.getByRole("button", { name: "Cerrar sesión", exact: true }),
-  ).toBeVisible();
-  // The heading no longer competes with a sign-out action.
   await expect(page.getByRole("button", { name: "Cerrar sesión" })).toHaveCount(
-    1,
+    0,
   );
-  const [assignmentsBox, accountBox] = await Promise.all([
-    assignments.boundingBox(),
-    account.boundingBox(),
-  ]);
-  expect(assignmentsBox!.y).toBeLessThan(accountBox!.y);
   const axe = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();
   expect(axe.violations).toEqual([]);
   await page.goto("/mas");
+  await expect(page.getByText(email)).toBeVisible();
   await page
     .getByRole("button", { name: "Cerrar sesión", exact: true })
     .click();

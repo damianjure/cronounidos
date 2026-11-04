@@ -41,7 +41,10 @@ test("detalle: teclado retorna al equipo y escritorio conserva agenda interactiv
   await page.keyboard.press("Escape");
   await expect(detail).toBeVisible();
   await expect(team).toBeFocused();
-  await page.screenshot({path:`/tmp/crono-ui-detail-${info.project.name}.png`, fullPage:true});
+  await page.screenshot({
+    path: `/tmp/crono-ui-detail-${info.project.name}.png`,
+    fullPage: true,
+  });
   if (info.project.name === "desktop") {
     await team.click();
     await expect(
@@ -100,6 +103,9 @@ test("campos distinguibles y tipografía de entrada legible en ambos temas", asy
       (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
     ).toBeGreaterThanOrEqual(3);
     expect(colors.font).toBeGreaterThanOrEqual(16);
-    await page.screenshot({path:`/tmp/crono-ui-login-${info.project.name}-${theme}.png`, fullPage:true});
+    await page.screenshot({
+      path: `/tmp/crono-ui-login-${info.project.name}-${theme}.png`,
+      fullPage: true,
+    });
   }
 });

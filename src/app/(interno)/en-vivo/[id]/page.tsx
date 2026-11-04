@@ -24,5 +24,7 @@ export default async function LivePage({
         <Link href="/cronograma">Volver al cronograma</Link>
       </>
     );
-  return <LiveConsole key={result.snapshot.meetingId} initial={result.snapshot} />;
+  return (
+    <LiveConsole key={result.snapshot.meetingId} initial={result.snapshot} />
+  );
 }

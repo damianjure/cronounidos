@@ -19,7 +19,11 @@ let s1: string, s2: string;
 const items = (...x: object[]) => `'${JSON.stringify(x)}'::jsonb`;
 const row = (song: string, bk = blockKey) => ({ songId: song, blockKey: bk });
 const save = (u: number, its: string) =>
-  as(db, u, `select public.save_repertoire('${meeting}',${its},null,coalesce((public.get_repertoire('${meeting}')->>'version')::integer,0))`);
+  as(
+    db,
+    u,
+    `select public.save_repertoire('${meeting}',${its},null,coalesce((public.get_repertoire('${meeting}')->>'version')::integer,0))`,
+  );
 const material = async (u: number | null) =>
   (await as(db, u, `select public.get_material('${meeting}') as m`)).rows[0].m;
 const stateOf = async (u: number, bk = blockKey) =>
@@ -27,7 +31,11 @@ const stateOf = async (u: number, bk = blockKey) =>
     (b: { blockKey: string }) => b.blockKey === bk,
   )?.state;
 const mark = (u: number | null, bk = blockKey) =>
-  as(db, u, `select public.mark_material_prepared('${meeting}','${bk}',(select b->>'contentVersion' from jsonb_array_elements(public.get_material('${meeting}')->'blocks') b where b->>'blockKey'='${bk}'))`);
+  as(
+    db,
+    u,
+    `select public.mark_material_prepared('${meeting}','${bk}',(select b->>'contentVersion' from jsonb_array_elements(public.get_material('${meeting}')->'blocks') b where b->>'blockKey'='${bk}'))`,
+  );
 const mmNotices = async (u: number) =>
   (
     await as(

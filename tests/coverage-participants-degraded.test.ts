@@ -17,7 +17,8 @@ type Result = { data: unknown; error: unknown };
 function setup(participants: Result) {
   m.from.mockImplementation(() => {
     const q: Record<string, unknown> = {
-      then: (resolve: (v: Result) => unknown) => resolve({ data: [], error: null }),
+      then: (resolve: (v: Result) => unknown) =>
+        resolve({ data: [], error: null }),
     };
     for (const method of ["select", "eq", "in"]) q[method] = () => q;
     return q;
@@ -40,8 +41,10 @@ beforeEach(() => {
 });
 const search = Promise.resolve({ month: "2029-10" });
 const pages = {
-  "/calendario": async () => renderToStaticMarkup(await Calendar({ searchParams: search })),
-  "/cobertura": async () => renderToStaticMarkup(await Coverage({ searchParams: search })),
+  "/calendario": async () =>
+    renderToStaticMarkup(await Calendar({ searchParams: search })),
+  "/cobertura": async () =>
+    renderToStaticMarkup(await Coverage({ searchParams: search })),
 };
 
 for (const [name, render] of Object.entries(pages)) {

@@ -112,7 +112,11 @@ export default async function Material({
                 <form action={markPrepared}>
                   <input type="hidden" name="meetingId" value={id} />
                   <input type="hidden" name="blockKey" value={b.blockKey} />
-                  <input type="hidden" name="contentVersion" value={b.contentVersion} />
+                  <input
+                    type="hidden"
+                    name="contentVersion"
+                    value={b.contentVersion}
+                  />
                   <SubmitButton>Marcar como preparado</SubmitButton>
                 </form>
               )}

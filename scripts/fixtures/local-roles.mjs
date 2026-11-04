@@ -50,8 +50,11 @@ async function ensureUser(key) {
   if (!created.error) return { id: created.data.user.id, email, password: pw };
   const list = await service.auth.admin.listUsers({ perPage: 200 });
   const found = list.data?.users.find((u) => u.email === email);
-  if (!found) throw new Error(`No se pudo crear ${email}: ${created.error.message}`);
-  const updated = await service.auth.admin.updateUserById(found.id, { password: pw });
+  if (!found)
+    throw new Error(`No se pudo crear ${email}: ${created.error.message}`);
+  const updated = await service.auth.admin.updateUserById(found.id, {
+    password: pw,
+  });
   if (updated.error) throw new Error(updated.error.message);
   return { id: found.id, email, password: pw };
 }
@@ -62,36 +65,106 @@ const must = (label, { error }) => {
 
 // 1. Admin ficticio, con las mismas filas que crea el arranque confiable del primer admin.
 const admin = await ensureUser("admin");
-must("perfil", await service.from("profiles").update({ approved_at: new Date().toISOString() }).eq("user_id", admin.id));
-must("membresía", await service.from("memberships").upsert({ org_id: ORG, user_id: admin.id, status: "approved" }, { onConflict: "org_id,user_id" }));
-const hasGrant = await service.from("permission_grants").select("subject_user_id").eq("org_id", ORG).eq("subject_user_id", admin.id).eq("permission", "administer");
+must(
+  "perfil",
+  await service
+    .from("profiles")
+    .update({ approved_at: new Date().toISOString() })
+    .eq("user_id", admin.id),
+);
+must(
+  "membresía",
+  await service
+    .from("memberships")
+    .upsert(
+      { org_id: ORG, user_id: admin.id, status: "approved" },
+      { onConflict: "org_id,user_id" },
+    ),
+);
+const hasGrant = await service
+  .from("permission_grants")
+  .select("subject_user_id")
+  .eq("org_id", ORG)
+  .eq("subject_user_id", admin.id)
+  .eq("permission", "administer");
 must("permiso", hasGrant);
 if (!hasGrant.data?.length)
-  must("permiso", await service.from("permission_grants").insert({ org_id: ORG, subject_user_id: admin.id, permission: "administer" }));
-must("rol especial", await service.from("special_roles").upsert({ org_id: ORG, user_id: admin.id, role: "admin" }, { onConflict: "org_id,user_id" }));
+  must(
+    "permiso",
+    await service.from("permission_grants").insert({
+      org_id: ORG,
+      subject_user_id: admin.id,
+      permission: "administer",
+    }),
+  );
+must(
+  "rol especial",
+  await service
+    .from("special_roles")
+    .upsert(
+      { org_id: ORG, user_id: admin.id, role: "admin" },
+      { onConflict: "org_id,user_id" },
+    ),
+);
 
 // 2. El resto de los roles pasan por save_member_access, como en Administración.
-const asAdmin = createClient(status.API_URL, status.PUBLISHABLE_KEY ?? status.ANON_KEY, opts);
-must("ingreso admin", await asAdmin.auth.signInWithPassword({ email: admin.email, password: admin.password }));
+const asAdmin = createClient(
+  status.API_URL,
+  status.PUBLISHABLE_KEY ?? status.ANON_KEY,
+  opts,
+);
+must(
+  "ingreso admin",
+  await asAdmin.auth.signInWithPassword({
+    email: admin.email,
+    password: admin.password,
+  }),
+);
 
 const roles = [
   { key: "pendiente", approve: false },
   { key: "consulta", special: "consulta", areas: [] },
   { key: "solo-ve", special: null, areas: [{ team: TEAM, level: "viewer" }] },
-  { key: "colabora", special: null, areas: [{ team: TEAM, level: "collaborator" }] },
-  { key: "responsable", special: null, areas: [{ team: TEAM, level: "responsible" }] },
+  {
+    key: "colabora",
+    special: null,
+    areas: [{ team: TEAM, level: "collaborator" }],
+  },
+  {
+    key: "responsable",
+    special: null,
+    areas: [{ team: TEAM, level: "responsible" }],
+  },
   { key: "produccion", special: "production", areas: [] },
 ];
 const creds = { admin: { email: admin.email, password: admin.password } };
 for (const r of roles) {
   const u = await ensureUser(r.key);
-  must("membresía", await service.from("memberships").upsert({ org_id: ORG, user_id: u.id, status: "pending" }, { onConflict: "org_id,user_id", ignoreDuplicates: true }));
+  must(
+    "membresía",
+    await service
+      .from("memberships")
+      .upsert(
+        { org_id: ORG, user_id: u.id, status: "pending" },
+        { onConflict: "org_id,user_id", ignoreDuplicates: true },
+      ),
+  );
   if (r.approve !== false)
-    must(`acceso ${r.key}`, await asAdmin.rpc("save_member_access", { p_org: ORG, p_user: u.id, p_person: null, p_special: r.special ?? null, p_areas: r.areas }));
+    must(
+      `acceso ${r.key}`,
+      await asAdmin.rpc("save_member_access", {
+        p_org: ORG,
+        p_user: u.id,
+        p_person: null,
+        p_special: r.special ?? null,
+        p_areas: r.areas,
+      }),
+    );
   creds[r.key] = { email: u.email, password: u.password };
 }
 
-const out = process.env.ROLE_CREDS_FILE || join(tmpdir(), "crono-role-creds.json");
+const out =
+  process.env.ROLE_CREDS_FILE || join(tmpdir(), "crono-role-creds.json");
 writeFileSync(out, JSON.stringify(creds, null, 1), { mode: 0o600 });
 chmodSync(out, 0o600);
 console.log(`Cuentas listas: ${Object.keys(creds).join(", ")}`);

@@ -81,7 +81,8 @@ it("lists finished meetings in the period with planned and real times", async ()
       name: b.name,
       planned: b.plannedSeconds,
       actual: b.actualSeconds,
-      startDelay: (Date.parse(b.actualStart!) - Date.parse(b.plannedStart)) / 1000,
+      startDelay:
+        (Date.parse(b.actualStart!) - Date.parse(b.plannedStart)) / 1000,
     })),
   ).toEqual([
     { name: "Bienvenida", planned: 600, actual: 720, startDelay: 120 },

@@ -9,7 +9,13 @@ import { monthRange, type CalendarMeeting } from "@/lib/calendar/model";
 import { cssValue } from "./helpers/css-rules";
 
 const range = monthRange("2026-10");
-const meeting = (n: number, date: string, confirmed: number, total: number, color: string) =>
+const meeting = (
+  n: number,
+  date: string,
+  confirmed: number,
+  total: number,
+  color: string,
+) =>
   ({
     id: `70000000-0000-4000-8000-00000000000${n}`,
     title: `Encuentro ficticio ${n}`,
@@ -27,18 +33,28 @@ const meeting = (n: number, date: string, confirmed: number, total: number, colo
   }) as unknown as CalendarMeeting;
 const html = (meetings: CalendarMeeting[]) =>
   renderToStaticMarkup(
-    h(CalendarMonth, { meetings, range, canCreate: false, initialDay: "2026-10-18" }),
+    h(CalendarMonth, {
+      meetings,
+      range,
+      canCreate: false,
+      initialDay: "2026-10-18",
+    }),
   ).replaceAll("<!-- -->", "");
 const cell = (out: string, day: string) =>
   out.split("<section").find((s) => s.includes(`aria-label="${day}"`)) ?? "";
 
 it("a day with a meeting shows one dot: type color fill, coverage border", () => {
-  const out = cell(html([meeting(1, "2026-10-18", 9, 10, "#336699")]), "2026-10-18");
+  const out = cell(
+    html([meeting(1, "2026-10-18", 9, 10, "#336699")]),
+    "2026-10-18",
+  );
   expect(out).toMatch(
     /class="calendar-dot"[^>]*data-coverage="green"[^>]*background:#336699/,
   );
   // Decorative: the meeting's name and coverage are read from the selected-day card.
-  expect(out).toMatch(/class="calendar-day-dots"[^>]*aria-hidden="true"|aria-hidden="true"[^>]*class="calendar-day-dots"/);
+  expect(out).toMatch(
+    /class="calendar-day-dots"[^>]*aria-hidden="true"|aria-hidden="true"[^>]*class="calendar-day-dots"/,
+  );
 });
 
 it("a day with several meetings shows a dot per meeting, at most three, then +N", () => {
@@ -74,6 +90,10 @@ it("phone cells keep the 44px day button plus room for the dots", () => {
 
 it("the in-cell create link no longer stretches phone cells", () => {
   const phone = /max-width:\s*700px/;
-  expect(cssValue(".calendar-day .calendar-add", "position", phone)).toBe("absolute");
-  expect(cssValue(".calendar-day .calendar-add:focus-visible", "width", phone)).toBe("44px");
+  expect(cssValue(".calendar-day .calendar-add", "position", phone)).toBe(
+    "absolute",
+  );
+  expect(
+    cssValue(".calendar-day .calendar-add:focus-visible", "width", phone),
+  ).toBe("44px");
 });

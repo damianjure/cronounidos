@@ -31,13 +31,17 @@ describe("program PDF writer", () => {
     const entries = [...out.slice(xref).matchAll(/(\d{10}) 00000 n/g)];
     expect(entries).toHaveLength(6);
     entries.forEach(([, offset], index) =>
-      expect(out.slice(Number(offset)).startsWith(`${index + 1} 0 obj`)).toBe(true),
+      expect(out.slice(Number(offset)).startsWith(`${index + 1} 0 obj`)).toBe(
+        true,
+      ),
     );
   });
   it("draws the document text, Spanish characters and the internal mark", () => {
     const out = ascii(programPdf(doc));
     expect(out).toContain("(Domingo \\(8/11\\)) Tj");
-    expect(out).toContain("(Reuni\\363n general \\267 8 de noviembre de 2029) Tj");
+    expect(out).toContain(
+      "(Reuni\\363n general \\267 8 de noviembre de 2029) Tj",
+    );
     expect(out).toContain("(10:00\\22610:30) Tj");
     expect(out).toContain("Uso interno");
     expect(out).toContain("(P\\341gina 1 de 1) Tj");
@@ -58,7 +62,11 @@ describe("program PDF writer", () => {
     expect(out).toContain(`(P\\341gina ${pages} de ${pages}) Tj`);
   });
   it("embeds the logo only when the document asks for it", () => {
-    const logo = { jpeg: new Uint8Array([0xff, 0xd8, 0xff, 0xd9]), width: 2, height: 2 };
+    const logo = {
+      jpeg: new Uint8Array([0xff, 0xd8, 0xff, 0xd9]),
+      width: 2,
+      height: 2,
+    };
     expect(ascii(programPdf(doc, logo))).not.toContain("/DCTDecode");
     const out = ascii(programPdf({ ...doc, logo: true }, logo));
     expect(out).toContain("/Filter /DCTDecode /Length 4");

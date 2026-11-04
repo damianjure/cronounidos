@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { MoreHorizontal } from "lucide-react";
+import { Ellipsis, LogOut, Monitor } from "lucide-react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
 import { AccessDenied } from "@/components/access-denied";
@@ -47,7 +47,7 @@ import {
 // Reads go straight from the browser to Supabase (RPC under RLS), not through
 // Vercel: many devices behind one church Wi-Fi IP polling a Vercel function
 // can trip Vercel's automatic bot mitigation mid-meeting. See
-// docs/REVIEW-2026-10-17.md. Commands still use the server action.
+// docs/archivo/REVIEW-2026-10-17.md. Commands still use the server action.
 const POLL_MS = 10000;
 const POLL_WITH_REALTIME_MS = 45000;
 const REALTIME_JITTER_MS = 2500;
@@ -586,7 +586,8 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               variant="outline"
               onClick={() => setStage(true)}
             >
-              Vista escenario
+              <Monitor size={20} aria-hidden="true" />
+              <span className="live-stage-open-label">Vista escenario</span>
             </Button>
           )}
           <Link
@@ -617,210 +618,240 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         </p>
       )}
       <div className="live-layout">
-      <div className="live-primary">
-      <div className="live-columns">
-      {/* Before the start, the first activity card is the hero: a separate
+        <div className="live-primary">
+          <div className="live-columns">
+            {/* Before the start, the first activity card is the hero: a separate
           «Lista para iniciar» card would only repeat its time. */}
-      {!(waiting && next) && (
-      <section
-        className="panel live-card live-now"
-        data-active={!!active || undefined}
-        data-overtime={overtime || undefined}
-        data-free={focus.free || undefined}
-        aria-label="Actividad en curso"
-      >
-        {active && (
-          <div className="live-now-head">
-            <p className="live-tag">{nowTag}</p>
-            {status && (
-              <p className="live-status" data-state={status.state}>
-                {status.label}
-              </p>
+            {!(waiting && next) && (
+              <section
+                className="panel live-card live-now"
+                data-active={!!active || undefined}
+                data-overtime={overtime || undefined}
+                data-free={focus.free || undefined}
+                aria-label="Actividad en curso"
+              >
+                {active && (
+                  <div className="live-now-head">
+                    <p className="live-tag">{nowTag}</p>
+                    {status && (
+                      <p className="live-status" data-state={status.state}>
+                        {status.label}
+                      </p>
+                    )}
+                  </div>
+                )}
+                <h2>{heading}</h2>
+                {active && (
+                  <>
+                    {/* The operator reads what is left, not what has passed. */}
+                    <p
+                      className="live-timer"
+                      data-state={status?.state}
+                      aria-label={
+                        overtime ? "Tiempo excedido" : "Tiempo restante"
+                      }
+                    >
+                      {overtime
+                        ? `+${durationLabel(focus.overtimeSeconds)}`
+                        : durationLabel(focus.remainingSeconds)}
+                    </p>
+                    {/* Each fact wraps as a unit so a label never strands from its value. */}
+                    <p className="live-timer-caption">
+                      <span>{overtime ? "de más" : "quedan"}</span> ·{" "}
+                      <span>plan {minutesLabel(active.durationSeconds)}</span> ·{" "}
+                      <span>
+                        transcurrido {durationLabel(active.elapsedSeconds)}
+                      </span>
+                      {focus.resumesAt && (
+                        <>
+                          {" "}
+                          ·{" "}
+                          <span>se retoma a las {clock(focus.resumesAt)}</span>
+                        </>
+                      )}
+                    </p>
+                    {active.parts.length > 0 && (
+                      <p className="live-part" aria-label="Parte en curso">
+                        Parte{" "}
+                        {Math.max(
+                          1,
+                          active.parts.findIndex((p) => p.id === partNow?.id) +
+                            1,
+                        )}{" "}
+                        de {active.parts.length}
+                        {partNow ? ` · ${partNow.title}` : ""}
+                        {partNow?.personName ? ` · ${partNow.personName}` : ""}
+                      </p>
+                    )}
+                    <div className="live-progress" aria-hidden="true">
+                      <span style={{ width: `${progress}%` }} />
+                    </div>
+                    <p
+                      className="live-deviation"
+                      data-warn={
+                        startDeviationLabel(active.deviationSeconds).includes(
+                          "otro día",
+                        ) || undefined
+                      }
+                      aria-label="Desvío de inicio"
+                    >
+                      {startDeviationLabel(active.deviationSeconds)}
+                    </p>
+                  </>
+                )}
+              </section>
             )}
-          </div>
-        )}
-        <h2>{heading}</h2>
-        {active && (
-          <>
-            {/* The operator reads what is left, not what has passed. */}
-            <p
-              className="live-timer"
-              data-state={status?.state}
-              aria-label={overtime ? "Tiempo excedido" : "Tiempo restante"}
-            >
-              {overtime
-                ? `+${durationLabel(focus.overtimeSeconds)}`
-                : durationLabel(focus.remainingSeconds)}
-            </p>
-            {/* Each fact wraps as a unit so a label never strands from its value. */}
-            <p className="live-timer-caption">
-              <span>{overtime ? "de más" : "quedan"}</span> ·{" "}
-              <span>plan {minutesLabel(active.durationSeconds)}</span> ·{" "}
-              <span>transcurrido {durationLabel(active.elapsedSeconds)}</span>
-              {focus.resumesAt && (
-                <>
-                  {" "}
-                  · <span>se retoma a las {clock(focus.resumesAt)}</span>
-                </>
-              )}
-            </p>
-            {active.parts.length > 0 && (
-              <p className="live-part" aria-label="Parte en curso">
-                Parte{" "}
-                {Math.max(1, active.parts.findIndex((p) => p.id === partNow?.id) + 1)}{" "}
-                de {active.parts.length}
-                {partNow ? ` · ${partNow.title}` : ""}
-                {partNow?.personName ? ` · ${partNow.personName}` : ""}
-              </p>
-            )}
-            <div className="live-progress" aria-hidden="true">
-              <span style={{ width: `${progress}%` }} />
-            </div>
-            <p className="live-deviation" aria-label="Desvío de inicio">
-              {startDeviationLabel(active.deviationSeconds)}
-            </p>
-          </>
-        )}
-      </section>
-      )}
-      {next && (
-        <section
-          className="panel live-card live-next"
-          data-prepare={focus.prepare || undefined}
-          data-big={!snapshot.canOperate || undefined}
-          data-hero={waiting || undefined}
-          aria-label="Próxima actividad"
-        >
-          {waiting && <p className="live-ready">Lista para iniciar</p>}
-          <p className="live-tag">
-            {nextTag} · {nextWhen}
-          </p>
-          <h2>{nextName}</h2>
-          {waiting && (
-            <p className="live-timer" aria-label="Inicio previsto">
-              {clock(next.estimatedStart)}
-            </p>
-          )}
-          {nextPeople && (
-            <div className="live-people">
-              <h3>Quiénes intervienen</h3>
-              {nextPeople.mode === "names" ? (
-                nextPeople.people.length || next.guests.length ? (
-                  <ul>
-                    {next.guests.map((g, i) => (
-                      <li key={`guest-${i}`}>
-                        {guestLabel(g)} <small>(invitado)</small>
-                      </li>
-                    ))}
-                    {nextPeople.people.map((p, i) => (
-                      <li key={i}>{p}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="muted">Sin responsables asignados.</p>
-                )
-              ) : (
-                <>
-                  <p className="live-teams">{nextPeople.teams}</p>
-                  <details>
-                    <summary>Ver los {nextPeople.total}</summary>
-                    <ul>
-                      {nextAll.map((p, i) => (
-                        <li key={i}>
-                          {p.name ?? "Persona asignada"}
-                          {p.role ? ` · ${p.role}` : ""}
+            {next && (
+              <section
+                className="panel live-card live-next"
+                data-prepare={focus.prepare || undefined}
+                data-big={!snapshot.canOperate || undefined}
+                data-hero={waiting || undefined}
+                aria-label="Próxima actividad"
+              >
+                {waiting && <p className="live-ready">Lista para iniciar</p>}
+                <p className="live-tag">
+                  {nextTag} · {nextWhen}
+                </p>
+                <h2>{nextName}</h2>
+                {waiting && (
+                  <p className="live-timer" aria-label="Inicio previsto">
+                    {clock(next.estimatedStart)}
+                  </p>
+                )}
+                {nextPeople && (
+                  <div className="live-people">
+                    <h3>Quiénes intervienen</h3>
+                    {nextPeople.mode === "names" ? (
+                      nextPeople.people.length || next.guests.length ? (
+                        <ul>
+                          {next.guests.map((g, i) => (
+                            <li key={`guest-${i}`}>
+                              {guestLabel(g)} <small>(invitado)</small>
+                            </li>
+                          ))}
+                          {nextPeople.people.map((p, i) => (
+                            <li key={i}>{p}</li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="muted">Sin responsables asignados.</p>
+                      )
+                    ) : (
+                      <>
+                        <p className="live-teams">{nextPeople.teams}</p>
+                        <details>
+                          <summary>Ver los {nextPeople.total}</summary>
+                          <ul>
+                            {nextAll.map((p, i) => (
+                              <li key={i}>
+                                {p.name ?? "Persona asignada"}
+                                {p.role ? ` · ${p.role}` : ""}
+                              </li>
+                            ))}
+                          </ul>
+                        </details>
+                      </>
+                    )}
+                  </div>
+                )}
+                {next.liveNote && (
+                  <div className="live-note">
+                    <h3>Indicación para en vivo</h3>
+                    <p>{next.liveNote}</p>
+                  </div>
+                )}
+                {next.parts.length > 0 && (
+                  <div className="live-parts">
+                    <h3>Partes</h3>
+                    <ol>
+                      {next.parts.map((p) => (
+                        <li key={p.id}>
+                          {p.title}{" "}
+                          <small>
+                            · {Math.round(p.durationSeconds / 60)} min
+                          </small>
+                          {p.personName ? (
+                            <small> · {p.personName}</small>
+                          ) : null}
+                          {p.note && <p className="live-note">{p.note}</p>}
+                          {Object.values(p.areaNotes).map((note, i) => (
+                            <p key={i} className="live-note">
+                              {note}
+                            </p>
+                          ))}
                         </li>
                       ))}
-                    </ul>
-                  </details>
-                </>
-              )}
-            </div>
-          )}
-          {next.liveNote && (
-            <div className="live-note">
-              <h3>Indicación para en vivo</h3>
-              <p>{next.liveNote}</p>
-            </div>
-          )}
-          {next.parts.length > 0 && (
-            <div className="live-parts">
-              <h3>Partes</h3>
-              <ol>
-                {next.parts.map((p) => (
-                  <li key={p.id}>
-                    {p.title} <small>· {Math.round(p.durationSeconds / 60)} min</small>
-                    {p.personName ? <small> · {p.personName}</small> : null}
-                    {p.note && <p className="live-note">{p.note}</p>}
-                    {Object.values(p.areaNotes).map((note, i) => (
-                      <p key={i} className="live-note">{note}</p>
-                    ))}
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
-          {next.files.map((file) => {
-            const href = resourceHref(file.id, file.url, file.hasFile);
-            return href ? (
-              <a
-                key={file.id}
-                className="live-file"
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
+                    </ol>
+                  </div>
+                )}
+                {next.files.map((file) => {
+                  const href = resourceHref(file.id, file.url, file.hasFile);
+                  return href ? (
+                    <a
+                      key={file.id}
+                      className="live-file"
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {file.title}
+                      <span className="muted"> · abre en otra pestaña</span>
+                    </a>
+                  ) : null;
+                })}
+              </section>
+            )}
+            {focus.last && (
+              <section
+                className="panel live-card live-after"
+                aria-label="Después"
               >
-                {file.title}
-                <span className="muted"> · abre en otra pestaña</span>
-              </a>
-            ) : null;
-          })}
-        </section>
-      )}
-      {focus.last && (
-        <section className="panel live-card live-after" aria-label="Después">
-          <h2>Después: cierre de la reunión</h2>
-          <p className="muted">
-            Al finalizar esta actividad, cerrá la reunión desde «Más acciones».
-          </p>
-        </section>
-      )}
-      </div>
-      {snapshot.stageMessage && (
-        <p className="notice live-stage-message" role="status">
-          Mensaje en escenario: «{snapshot.stageMessage.body}»
-        </p>
-      )}
-      {operating && (
-        <LiveMessageComposer
-          meetingId={snapshot.meetingId}
-          teams={snapshot.messageTeams}
-          stageMessage={snapshot.stageMessage?.body ?? null}
-          disabled={!online}
-          onChange={() => void refresh()}
-        />
-      )}
-      </div>
-      <div className="live-side">
-      <section
-        className="panel live-plan"
-        aria-label="Ejecución de actividades"
-      >
-        <details open={!mobileLayout} className="live-plan-fold">
-        <summary><strong>Planificado vs. real</strong></summary>
-        <p className="muted">Versión operativa {snapshot.version}</p>
-        {done.length > 0 && (
-          <details>
-            <summary>
-              {done.length} finalizada{done.length === 1 ? "" : "s"}
-            </summary>
-            <ol className="member-list">{done.map(row)}</ol>
-          </details>
-        )}
-        <ol className="member-list">{rest.map(row)}</ol>
-        </details>
-      </section>
-      </div>
+                <h2>Después: cierre de la reunión</h2>
+                <p className="muted">
+                  Al finalizar esta actividad, cerrá la reunión desde «Más
+                  acciones».
+                </p>
+              </section>
+            )}
+          </div>
+          {snapshot.stageMessage && (
+            <p className="notice live-stage-message" role="status">
+              Mensaje en escenario: «{snapshot.stageMessage.body}»
+            </p>
+          )}
+          {operating && (
+            <LiveMessageComposer
+              meetingId={snapshot.meetingId}
+              teams={snapshot.messageTeams}
+              stageMessage={snapshot.stageMessage?.body ?? null}
+              disabled={!online}
+              onChange={() => void refresh()}
+            />
+          )}
+        </div>
+        <div className="live-side">
+          <section
+            className="panel live-plan"
+            aria-label="Ejecución de actividades"
+          >
+            <details open={!mobileLayout} className="live-plan-fold">
+              <summary>
+                <strong>Planificado vs. real</strong>
+              </summary>
+              <p className="muted">Versión operativa {snapshot.version}</p>
+              {done.length > 0 && (
+                <details>
+                  <summary>
+                    {done.length} finalizada{done.length === 1 ? "" : "s"}
+                  </summary>
+                  <ol className="member-list">{done.map(row)}</ol>
+                </details>
+              )}
+              <ol className="member-list">{rest.map(row)}</ol>
+            </details>
+          </section>
+        </div>
       </div>
       {snapshot.canOperate && snapshot.status === "running" && (
         <section className="notice" aria-label="Control del vivo">
@@ -870,7 +901,9 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                     disabled={pending || !online}
                     onFocus={() => {
                       if (!candidates.length)
-                        void readLiveCandidates(initial.meetingId).then(setCandidates);
+                        void readLiveCandidates(initial.meetingId).then(
+                          setCandidates,
+                        );
                     }}
                     onChange={(e) => void handOver(e.target.value)}
                   >
@@ -895,7 +928,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         <section className="live-actionbar" aria-label="Acciones en vivo">
           <details className="live-more">
             <summary aria-label="Más acciones">
-              <MoreHorizontal size={20} aria-hidden="true" />
+              <Ellipsis size={20} aria-hidden="true" />
             </summary>
             <div className="live-more-content">
               {snapshot.status === "running" && (
@@ -955,7 +988,10 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           ) : snapshot.status === "ready" ? (
             confirmStart ? (
               <>
-                <Button variant="outline" onClick={() => setConfirmStart(false)}>
+                <Button
+                  variant="outline"
+                  onClick={() => setConfirmStart(false)}
+                >
                   Cancelar
                 </Button>
                 <Button
@@ -973,7 +1009,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 disabled={pending || !online || !snapshot.blocks.length}
                 onClick={() => setConfirmStart(true)}
               >
-                Iniciar reunión y primera actividad
+                Iniciar reunión
               </Button>
             )
           ) : (
@@ -991,13 +1027,16 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           <div className="live-stage-top">
             <span>{snapshot.title}</span>
             <time>{timeLabel(now, snapshot.timezone, { seconds: true })}</time>
-            <Button
-              variant="outline"
+            <button
+              type="button"
+              className="icon-button"
               autoFocus
+              aria-label="Salir de vista escenario"
+              title="Salir de vista escenario"
               onClick={() => stageDialog.current?.close()}
             >
-              Salir de vista escenario
-            </Button>
+              <LogOut size={20} aria-hidden="true" />
+            </button>
           </div>
           {snapshot.stageMessage && (
             <StageMessage body={snapshot.stageMessage.body} />
@@ -1008,7 +1047,14 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             data-overtime={overtime || undefined}
             data-free={focus.free || undefined}
           >
-            <p className="live-tag">{active ? nowTag : "Ahora"}</p>
+            <div className="live-stage-head">
+              <p className="live-tag">{active ? nowTag : "Ahora"}</p>
+              {active && status && (
+                <span className="live-stage-status" data-state={status.state}>
+                  {status.label}
+                </span>
+              )}
+            </div>
             <h2 id="live-stage-now" className="live-stage-now">
               {heading}
             </h2>
@@ -1023,16 +1069,6 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                     ? `+${durationLabel(focus.overtimeSeconds)}`
                     : durationLabel(focus.remainingSeconds)}
                 </p>
-                {status && (
-                  <p>
-                    <span
-                      className="live-stage-status"
-                      data-state={status.state}
-                    >
-                      {status.label}
-                    </span>
-                  </p>
-                )}
                 <div className="live-progress" aria-hidden="true">
                   <span style={{ width: `${progress}%` }} />
                 </div>

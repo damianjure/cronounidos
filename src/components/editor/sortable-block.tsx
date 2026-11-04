@@ -104,6 +104,7 @@ export function SortableBlock({
         className="block-select"
         aria-pressed={selected}
         aria-describedby={`${block.clientKey}-meta`}
+        title={block.name}
         onClick={onSelect}
       >
         {free ? (
@@ -149,7 +150,9 @@ export function SortableBlock({
                 {who.visible}
               </span>
               {!who.empty && (
-                <span className="visually-hidden">Responsables: {who.full}</span>
+                <span className="visually-hidden">
+                  Responsables: {who.full}
+                </span>
               )}
             </>
           )}

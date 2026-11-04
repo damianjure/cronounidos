@@ -10,7 +10,7 @@ Actuá como desarrollador senior en este repositorio (Crono US: Next.js App Rout
 1. `docs/redisenio-2026-10/HANDOFF.md` (contexto, reglas, preparación, plan PR por PR y textos exactos).
 2. `AGENTS.md`, `DESIGN.md` y `docs/STATUS.md`.
 3. `docs/redisenio-2026-10/wireframes-crono.html` y `plan-crono.html` (abrilos como texto; los wireframes tienen «Hoy» y «Propuesta» de cada pantalla).
-4. `docs/MATRIZ-MODULOS-Y-PERMISOS-2026-10-26.md` y `docs/MATRIZ-UI.md`.
+4. `docs/producto/MATRIZ-MODULOS-Y-PERMISOS-2026-10-26.md` y `docs/MATRIZ-UI.md`.
 
 **Qué hay que hacer:** el plan de `HANDOFF.md` sección 6, en este orden: fase 1 (PR 1.1 a 1.6) → 4.1 y 4.2 en paralelo con la fase 2 → fase 3 → 4.3 y 4.4 → fase 5 → fase 7 si queda tiempo. La fase 6 (borrado de datos de prueba) **no la hagas**: es del dueño.
 

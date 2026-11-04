@@ -1,52 +1,44 @@
 "use client";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  CalendarDays,
-  CalendarX,
-  ClipboardList,
-  Clock3,
-  Home,
-  Inbox,
-  LayoutList,
-  MoreHorizontal,
-  MessageSquare,
-  Music2,
-  Settings,
-  ShieldCheck,
-  Users,
-  Radio,
-  CalendarClock,
-  CheckCheck,
-  ListMusic,
-} from "lucide-react";
+import { Clock, Ellipsis, UserRound } from "lucide-react";
 import { Button } from "./ui/button";
 import { MobileLayoutContext } from "./use-mobile-layout";
 import { LinkProgress } from "./link-progress";
 import { NoticeBell } from "./notice-bell";
-import { LiveMessageBanner } from "./live-message-banner";
 import { useDisplayMode } from "./display-mode";
 import { RouteArrival } from "./route-arrival";
 import { isSectionActive } from "@/lib/schedule-list";
-import { navigationFor, type NavKey } from "@/lib/nav";
+import { navCrumbs, navigationFor, type NavKey } from "@/lib/nav";
 import { useNavContext } from "./use-nav-context";
-const icons: Record<NavKey, typeof Home> = {
-  inicio: Home,
-  miArea: ClipboardList,
-  enVivo: Radio,
-  proxima: CalendarClock,
-  cronograma: LayoutList,
-  calendario: CalendarDays,
-  personas: Users,
-  confirmaciones: CheckCheck,
-  canciones: Music2,
-  repertorio: ListMusic,
-  pedidos: Inbox,
-  disponibilidad: CalendarX,
-  feedback: MessageSquare,
-  administracion: ShieldCheck,
-  configuracion: Settings,
-};
+import { navIcons as icons } from "./nav-icons";
+// Starts empty and needs Supabase Realtime, so it loads after hydration.
+const LiveMessageBanner = dynamic(
+  () =>
+    import("./live-message-banner")
+      .then((m) => m.LiveMessageBanner)
+      // Optional: a failed chunk must never take the page down.
+      .catch(() => () => null),
+  { ssr: false },
+);
+const sidebarGroups: { title: string; keys: NavKey[] }[] = [
+  {
+    title: "Reuniones",
+    keys: [
+      "inicio",
+      "miArea",
+      "cronograma",
+      "enVivo",
+      "proxima",
+      "calendario",
+      "confirmaciones",
+    ],
+  },
+  { title: "Gente", keys: ["personas", "disponibilidad", "feedback"] },
+  { title: "Música", keys: ["canciones", "repertorio", "pedidos"] },
+  { title: "Cuenta", keys: ["administracion", "configuracion"] },
+];
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const { mobile, desktop } = useDisplayMode();
@@ -77,7 +69,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             aria-label="Crono US · agenda pública"
           >
             <span className="brand-mark">
-              <Clock3 size={25} aria-hidden="true" />
+              <Clock size={25} aria-hidden="true" />
             </span>
             <span>
               Crono US<small>Unidos para Servir</small>
@@ -97,6 +89,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   // first render, and swapping trees would remount <main> and the page inside
   // it, discarding anything typed or opened meanwhile. Pieces that only one
   // audience gets stay in fixed slots so the content keeps its position.
+  const crumbs = navCrumbs(navigation.all, path);
   return (
     <div
       className={guest ? "shell guest-shell" : "shell"}
@@ -109,21 +102,30 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <aside className="sidebar">
           <Link href="/" className="logo">
             <span className="brand-mark">
-              <Clock3 size={25} />
+              <Clock size={25} />
             </span>
             <span>
               Crono US<small>Unidos para Servir</small>
             </span>
           </Link>
           <nav aria-label="Navegación principal">
-            {navigation.all.map(({ key, href, label }) => {
-              const Icon = icons[key];
+            {sidebarGroups.map(({ title, keys }) => {
+              const links = navigation.all.filter((l) => keys.includes(l.key));
+              if (!links.length) return null;
               return (
-                <Link key={href} href={href} aria-current={active(href)}>
-                  <Icon size={20} />
-                  {label}
-                  <LinkProgress />
-                </Link>
+                <div key={title} className="sidebar-group">
+                  <p>{title}</p>
+                  {links.map(({ key, href, label }) => {
+                    const Icon = icons[key];
+                    return (
+                      <Link key={href} href={href} aria-current={active(href)}>
+                        <Icon size={18} />
+                        {label}
+                        <LinkProgress />
+                      </Link>
+                    );
+                  })}
+                </div>
               );
             })}
           </nav>
@@ -139,7 +141,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           aria-label={guest ? "Crono US · agenda pública" : undefined}
         >
           <span className="brand-mark">
-            <Clock3 size={23} aria-hidden={guest || undefined} />
+            <Clock size={23} aria-hidden={guest || undefined} />
           </span>
           <span>Crono US</span>
         </Link>
@@ -155,11 +157,29 @@ export function Shell({ children }: { children: React.ReactNode }) {
           )
         ) : (
           <>
+            <nav className="topbar-crumbs" aria-label="Ubicación">
+              {crumbs.map((crumb, index) =>
+                index === crumbs.length - 1 ? (
+                  <span key={crumb.label} aria-current="page">
+                    {crumb.label}
+                  </span>
+                ) : (
+                  <Link key={crumb.label} href={crumb.href}>
+                    {crumb.label}
+                  </Link>
+                ),
+              )}
+            </nav>
             <div className="topbar-actions">
               <NoticeBell />
-              <Button asChild variant="outline">
-                <Link href="/inicio">Mi espacio</Link>
-              </Button>
+              <Link
+                className="icon-button"
+                href="/inicio"
+                aria-label="Mi espacio"
+                title="Mi espacio"
+              >
+                <UserRound size={20} aria-hidden="true" />
+              </Link>
             </div>
           </>
         )}
@@ -180,7 +200,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               label: entry.key === "personas" ? "Personas" : entry.label,
               icon: icons[entry.key],
             })),
-            { href: "/mas", label: "Más", icon: MoreHorizontal },
+            { href: "/mas", label: "Más", icon: Ellipsis },
           ].map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} aria-current={active(href)}>
               <Icon size={22} />

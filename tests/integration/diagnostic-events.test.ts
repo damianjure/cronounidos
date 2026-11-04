@@ -62,12 +62,8 @@ it("rejects anonymous, pending and foreign-org writers", async () => {
   await expect(as(null, record(org, "client_error"))).rejects.toThrow(
     /permission denied/,
   );
-  await expect(as(9, record(org, "client_error"))).rejects.toThrow(
-    /Forbidden/,
-  );
-  await expect(as(7, record(org, "client_error"))).rejects.toThrow(
-    /Forbidden/,
-  );
+  await expect(as(9, record(org, "client_error"))).rejects.toThrow(/Forbidden/);
+  await expect(as(7, record(org, "client_error"))).rejects.toThrow(/Forbidden/);
 });
 
 it("rejects a meeting from another organization and unknown events", async () => {

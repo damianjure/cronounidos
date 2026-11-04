@@ -8,7 +8,7 @@
 
 **Implementación postergada por pedido explícito del propietario.** Esta sesión produjo acuerdos A01–A65, maquetas y documentación; no código de aplicación ni migraciones nuevas. Al retomar se requiere autorización nueva.
 
-Leer [Continuidad](CONTINUIDAD-CODEX-2026-10-28.md), [DESIGN.md](../DESIGN.md) y [referencias conservadas](design/crono-azul-pdf/README.md). Los acuerdos posteriores prevalecen por tema: A61 reemplaza coral por azul del PDF; A62 unifica fondo lateral; A63 aprueba oscuro; A65 separa consulta publicada, borrador y consola En vivo. Los registros anteriores quedan como trazabilidad, no como alternativas simultáneamente vigentes.
+Leer [Continuidad](archivo/CONTINUIDAD-CODEX-2026-10-28.md), [DESIGN.md](../DESIGN.md) y referencias conservadas (retirado del árbol; ver [DECISIONS](DECISIONS.md#limpieza-del-árbol--03112026)). Los acuerdos posteriores prevalecen por tema: A61 reemplaza coral por azul del PDF; A62 unifica fondo lateral; A63 aprueba oscuro; A65 separa consulta publicada, borrador y consola En vivo. Los registros anteriores quedan como trazabilidad, no como alternativas simultáneamente vigentes.
 
 ## 1. Para qué sirve
 
@@ -46,16 +46,16 @@ Se aceptan documentos con fecha de hoy o modificados hoy, aunque el nombre conse
 
 | Documento | Papel en esta unificación |
 |---|---|
-| [RESUMEN-ROLES-Y-VISTAS-2026-10-27](RESUMEN-ROLES-Y-VISTAS-2026-10-27.md) | Dirección funcional y vistas por persona |
-| [ROADMAP-PILOTO-2026-10-27](ROADMAP-PILOTO-2026-10-27.md) | Unidades U1–U15 y dependencias |
+| [RESUMEN-ROLES-Y-VISTAS-2026-10-27](producto/RESUMEN-ROLES-Y-VISTAS-2026-10-27.md) | Dirección funcional y vistas por persona |
+| [ROADMAP-PILOTO-2026-10-27](producto/ROADMAP-PILOTO-2026-10-27.md) | Unidades U1–U15 y dependencias |
 | [DECISIONS](DECISIONS.md) | Reglas confirmadas; distinguir acuerdos recientes de antecedentes |
-| [PENDIENTES-2026-10-27](PENDIENTES-2026-10-27.md) | Pendientes contrastados con decisiones posteriores |
+| [PENDIENTES-2026-10-27](archivo/PENDIENTES-2026-10-27.md) | Pendientes contrastados con decisiones posteriores |
 | [STATUS](STATUS.md) | Registro de avances y límites de validación |
 | [PRD](PRD.md) | Base del MVP que se conserva |
 | [DATABASE](DATABASE.md) | Modelo existente, no esquema futuro automáticamente aprobado |
-| [MATRIZ-MODULOS-Y-PERMISOS-2026-10-26](MATRIZ-MODULOS-Y-PERMISOS-2026-10-26.md) | Detalle de permisos a reconciliar con la simplificación del 27/10 |
-| [MODULOS-ROLES-Y-PERMISOS-2026-10-26](MODULOS-ROLES-Y-PERMISOS-2026-10-26.md) | Antecedentes y reglas específicas |
-| [PLAN-PROXIMOS-PASOS-2026-10-26](PLAN-PROXIMOS-PASOS-2026-10-26.md) | Secuencia anterior, parte ya ejecutada y parte propuesta |
+| [MATRIZ-MODULOS-Y-PERMISOS-2026-10-26](producto/MATRIZ-MODULOS-Y-PERMISOS-2026-10-26.md) | Detalle de permisos a reconciliar con la simplificación del 27/10 |
+| [MODULOS-ROLES-Y-PERMISOS-2026-10-26](producto/MODULOS-ROLES-Y-PERMISOS-2026-10-26.md) | Antecedentes y reglas específicas |
+| [PLAN-PROXIMOS-PASOS-2026-10-26](producto/PLAN-PROXIMOS-PASOS-2026-10-26.md) | Secuencia anterior, parte ya ejecutada y parte propuesta |
 | [RECURSOS-Y-CANCIONES](RECURSOS-Y-CANCIONES.md) | Biblioteca, enlaces y límites actuales frente al nuevo objetivo |
 | [wireframes/README](wireframes/README.md) | Ubicación y contexto de las referencias visuales |
 | [README](README.md) | Índice documental |
@@ -326,7 +326,7 @@ Referencia ajustada: `.impeccable/mocks/decision/crono-mobile/tareas-escritorio-
 
 ### 4.14 Consolidación del sistema de diseño — 28/10/2026
 
-A pedido del propietario se consolida [DESIGN.md](../DESIGN.md), como semilla de la dirección visual ya elegida, con [paleta objetivo](design/crono-gris-calido-coral/approved-palette.json). No se cambian los acuerdos A50–A60 ni se aplican colores al código. Medidas, temas, estados, contraste y catálogo de componentes deben verificarse al implementar; después se extraerá el sidecar Impeccable del sistema efectivo. Esta documentación no levanta la pausa de implementación.
+A pedido del propietario se consolida [DESIGN.md](../DESIGN.md), como semilla de la dirección visual ya elegida, con paleta objetivo (retirado del árbol; ver [DECISIONS](DECISIONS.md#limpieza-del-árbol--03112026)). No se cambian los acuerdos A50–A60 ni se aplican colores al código. Medidas, temas, estados, contraste y catálogo de componentes deben verificarse al implementar; después se extraerá el sidecar Impeccable del sistema efectivo. Esta documentación no levanta la pausa de implementación.
 
 ### 4.15 Cambio de acento: azul del PDF — 28/10/2026
 
@@ -366,7 +366,7 @@ El diagrama por roles con imagen quedó solicitado y pendiente. Cierre de esta s
 
 ### 4.20 Diagramas explicativos entregados — 28/10/2026
 
-A pedido posterior del propietario se generaron [dos láminas](diagramas/crono-roles-2026-10-28/README.md): grafo por roles y mapa de la app en ocho paneles, siguiendo el formato visual de su imagen adjunta, no sus funciones musicales. Incluyen fuente editable, procedencia de imágenes y manifest. Las versiones finales de esta entrega son `01-grafo-por-roles-v2.png` y `02-mapa-app-ocho-paneles-v2.png`.
+A pedido posterior del propietario se generaron [dos láminas](producto/diagramas/crono-roles-2026-10-28/README.md): grafo por roles y mapa de la app en ocho paneles, siguiendo el formato visual de su imagen adjunta, no sus funciones musicales. Incluyen fuente editable, procedencia de imágenes y manifest. Las versiones finales de esta entrega son `01-grafo-por-roles-v2.png` y `02-mapa-app-ocho-paneles-v2.png`.
 
 Se conservan A01–A65: no es un nuevo acuerdo funcional ni una implementación. Se distinguen base en código y objetivo por construir. Se corrigieron textos para no conceder gestión de cuentas a un responsable de área ni publicación abierta a todos; las rutas de repertorio temprano/compartido quedan separadas. No se investigó Reddit/GitHub. El pendiente de **generar** el grafo queda cumplido; cualquier revisión del propietario sigue abierta. La implementación continúa postergada.
 

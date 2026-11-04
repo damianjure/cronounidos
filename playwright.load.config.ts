@@ -14,7 +14,9 @@ export default defineConfig({
   outputDir: process.env.E2E_OUTPUT_DIR || "/tmp/crono-load-ui-results",
   use: {
     baseURL,
-    launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE },
+    launchOptions: {
+      executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+    },
   },
   projects: [{ name: "desktop", use: { ...devices["Desktop Chrome"] } }],
 });

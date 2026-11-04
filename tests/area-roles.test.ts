@@ -69,10 +69,17 @@ describe("accessSummary", () => {
 describe("selectable levels", () => {
   it("offers Responsable and Integrante, never the retired Solo ve", () => {
     expect(selectableLevels("")).toEqual(["responsible", "collaborator"]);
-    expect(selectableLevels("collaborator")).toEqual(["responsible", "collaborator"]);
+    expect(selectableLevels("collaborator")).toEqual([
+      "responsible",
+      "collaborator",
+    ]);
   });
   it("keeps Solo ve only for who already has it, so saving never drops the role", () => {
-    expect(selectableLevels("viewer")).toEqual(["responsible", "collaborator", "viewer"]);
+    expect(selectableLevels("viewer")).toEqual([
+      "responsible",
+      "collaborator",
+      "viewer",
+    ]);
   });
   it("still accepts the stored value when saving", () => {
     const out = saveAccessInput.parse({
@@ -82,7 +89,9 @@ describe("selectable levels", () => {
       special: "",
       areas: { "00000000-0000-4000-8000-000000000003": "viewer" },
     });
-    expect(out.areas).toEqual([{ team: "00000000-0000-4000-8000-000000000003", level: "viewer" }]);
+    expect(out.areas).toEqual([
+      { team: "00000000-0000-4000-8000-000000000003", level: "viewer" },
+    ]);
   });
 });
 

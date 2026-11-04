@@ -10,7 +10,7 @@ node scripts/stress/probe.mjs            # (tras run/seed) latencia aislada por 
 kill %1
 ```
 
-Resultados de referencia en `docs/REVIEW-2026-10-17.md`.
+Resultados de referencia en `docs/archivo/REVIEW-2026-10-17.md`.
 
 El setup crea un PGDATA temporal exclusivo; **rechaza `PGDATA_DIR`** y no borra carpetas previas. `SIGTERM`/`SIGINT` detienen su instancia antes de limpiar. El puerto 55432 debe estar libre; no detener otro servidor para liberarlo automáticamente. Repetir una carga requiere una instancia nueva (los fixtures no son idempotentes).
 

@@ -165,3 +165,18 @@ export function navigationFor(
   const more = rest.filter((i) => !shown.has(i.key));
   return { access, primary: bottom, more, all: [...bottom, ...more] };
 }
+
+// Breadcrumb for the desktop top bar: the deepest destination that owns the path.
+export function navCrumbs(items: NavItem[], path: string) {
+  const section = items
+    .filter((entry) => path === entry.href || path.startsWith(`${entry.href}/`))
+    .sort((a, b) => b.href.length - a.href.length)[0];
+  if (!section) return [];
+  const crumbs = [{ label: section.label, href: section.href }];
+  if (path !== section.href)
+    crumbs.push({
+      label: path === "/cronograma/nueva" ? "Nueva reunión" : "Detalle",
+      href: path,
+    });
+  return crumbs;
+}

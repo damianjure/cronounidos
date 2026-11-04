@@ -7,15 +7,32 @@ import {
 } from "@/lib/staffing/people-matrix";
 
 const id = () => crypto.randomUUID();
-const person = (name: string, state: string) => ({ personId: id(), name, teams: [], state });
+const person = (name: string, state: string) => ({
+  personId: id(),
+  name,
+  teams: [],
+  state,
+});
 
 describe("people matrix", () => {
   it("labels the five states in Spanish, in a fixed order", () => {
     expect(Object.values(STATE_LABEL)).toEqual([
-      "Confirmó", "Asignado sin responder", "No disponible", "Libre", "No asignado",
+      "Confirmó",
+      "Asignado sin responder",
+      "No disponible",
+      "Libre",
+      "No asignado",
     ]);
-    const groups = groupByState(peopleMatrix.parse([person("Ana", "free"), person("Beto", "confirmed")]));
-    expect(groups.map((g) => g.state)).toEqual(["confirmed", "pending", "unavailable", "free", "unassigned"]);
+    const groups = groupByState(
+      peopleMatrix.parse([person("Ana", "free"), person("Beto", "confirmed")]),
+    );
+    expect(groups.map((g) => g.state)).toEqual([
+      "confirmed",
+      "pending",
+      "unavailable",
+      "free",
+      "unassigned",
+    ]);
     expect(groups[0].people.map((p) => p.name)).toEqual(["Beto"]);
     expect(groups[3].people.map((p) => p.name)).toEqual(["Ana"]);
   });

@@ -98,7 +98,12 @@ test("consulta interna: publicado separado, detalles autorizados y lector sin ed
   await page
     .getByRole("button", { name: "Indicaciones de la actividad" })
     .click();
-  await expect(page.getByRole(info.project.name === "mobile-auth" ? "dialog" : "region", { name: "Indicaciones de la actividad", exact: true })).toContainText(block.notes);
+  await expect(
+    page.getByRole(info.project.name === "mobile-auth" ? "dialog" : "region", {
+      name: "Indicaciones de la actividad",
+      exact: true,
+    }),
+  ).toContainText(block.notes);
   await page.getByRole("button", { name: "Cerrar detalles" }).click();
   expect(
     (

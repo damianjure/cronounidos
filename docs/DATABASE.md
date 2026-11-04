@@ -16,7 +16,7 @@ Diseño inicial; Codex debe escribir migraciones SQL versionadas y pruebas RLS. 
 - `team_memberships(id, team_id, person_id)`
 - `permission_grants(id, org_id, subject_user_id, team_id nullable, permission, granted_by)`
 - `permission_grants.source` (nullable, `'area_role'` o null) — U1: marca las filas derivadas de un rol por área o especial. Las filas con `source` nulo son manuales o heredadas y nunca las toca la sincronización.
-- `area_roles(org_id, user_id, team_id, level, granted_by, updated_at)` — U1, migración `20261028091000_area_roles` (**no aplicada al Supabase remoto**). `level`: `responsible`, `collaborator` o `viewer`. PK `(org_id,user_id,team_id)`; FK a `memberships` y `teams`. Un área es un `team`.
+- `area_roles(org_id, user_id, team_id, level, granted_by, updated_at)` — U1, migración `20261028091000_area_roles` (aplicada al Supabase remoto; ledger de producción verificado en solo lectura el 03/11/2026). `level`: `responsible`, `collaborator` o `viewer`. PK `(org_id,user_id,team_id)`; FK a `memberships` y `teams`. Un área es un `team`.
 - `special_roles(org_id, user_id, role, granted_by, updated_at)` — un rol especial opcional por cuenta: `production`, `consulta` o `admin`.
 - Ambas tablas: RLS con lectura propia o `administer`; sin escritura directa para `anon`/`authenticated`. Se escriben solo con `save_member_access(org, user, person, special, areas jsonb)` (SECURITY DEFINER, exige `administer`, atómica: vincula persona, aprueba si estaba pendiente, reemplaza roles y resincroniza). Rechaza equipo/persona de otra organización, niveles inválidos, áreas duplicadas, cuentas suspendidas y que un Admin se quite su propio rol Admin.
 - **Mapeo rol → `permission_action`** (`private.can` no cambia):
@@ -52,7 +52,7 @@ Migración `20261103090200_publish_permission_enforced` (**no aplicada al Supaba
 
 ### Preparación de áreas (slice Multimedia, apilado sobre U1)
 
-Migraciones **no aplicadas al Supabase remoto**: `20261030100000_area_task_notice_kinds`, `20261030100100_area_preparation`, `20261030100200_block_indications`, `20261030100300_area_team_members`, `20261030100400_area_blocks`. Todas aditivas; las tablas nuevas no admiten escritura directa para `anon`/`authenticated`.
+Migraciones aplicadas al Supabase remoto en el release del 29/10/2026 (ledger de producción verificado en solo lectura el 03/11/2026): `20261030100000_area_task_notice_kinds`, `20261030100100_area_preparation`, `20261030100200_block_indications`, `20261030100300_area_team_members`, `20261030100400_area_blocks`. Todas aditivas; las tablas nuevas no admiten escritura directa para `anon`/`authenticated`.
 
 - `area_tasks(id, org_id, meeting_id, team_id, title, note, required, done, done_at, done_by, done_by_production, …)` y `area_task_assignees(task_id, person_id, is_responsible)` — tareas por reunión de un área (un área es un `team`). Asignadas = `people` (con o sin cuenta); índice único parcial: una sola responsable de cierre por tarea.
 - `meeting_area_state(meeting_id, team_id, state)` — `pending` / `ready` / `not_involved`, aparte de la cobertura. Sin fila = `pending`.
@@ -75,7 +75,7 @@ Migraciones **no aplicadas al Supabase remoto**: `20261030100000_area_task_notic
 - **Avisos:** `assignment_notice_kind` suma `task_assigned`, `task_removed`, `task_reset` (solo campana, solo a personas con cuenta). Editar una tarea hecha (texto, nota o personas) la reinicia y avisa a las asignadas que ya estaban.
 - **Plantillas:** `copy_template_area_prep(meeting, template, copy_indications)` copia las tareas vacías; solo sobre una reunión recién creada (`version = 1`, sin tareas). «Empezar vacías» limpia `live_note` del borrador; «Copiarlas» además lee `definition_json.blocks[i].areaIndications` (mapa `teamId → texto`).
 
-## Música, material y pedidos (paso 5) — migraciones `20261030110xxx`, **no aplicadas al Supabase remoto**
+## Música, material y pedidos (paso 5) — migraciones `20261030110xxx`, aplicadas en el release del 29/10/2026
 
 ### Área base Programa (roles-programa, slice 4)
 
@@ -121,9 +121,9 @@ Todas las tablas nuevas son deny-all para `anon` y `authenticated`: se leen y es
 
 ## Reuniones, plantillas y cronograma
 
-**Auditoría H5, local:** `20261031100400_material_content_version` agrega `contentVersion` al material autorizado y exige `p_expected_content` al preparar. La huella considera canciones/letras/notas entregadas y enlaces Multimedia/Producción (no cifrados ni notas privadas musicales). Invalidation y preparación comparten lock de `material_state`; enlaces visuales agregados/quitados reinician Nuevo. La firma antigua queda privada sin ejecución API. No aplicado al remoto; release coordinado requerido.
+**Auditoría H5 (aplicada el 29/10/2026):** `20261031100400_material_content_version` agrega `contentVersion` al material autorizado y exige `p_expected_content` al preparar. La huella considera canciones/letras/notas entregadas y enlaces Multimedia/Producción (no cifrados ni notas privadas musicales). Invalidation y preparación comparten lock de `material_state`; enlaces visuales agregados/quitados reinician Nuevo. La firma antigua queda privada sin ejecución API. Aplicado con el release coordinado del 29/10/2026.
 
-**Auditoría H4, local:** `20261031100300_repertoire_version` suma `meeting_repertoire.version` (0 si todavía no hay fila), expuesta en el scope Música. `save_repertoire(meeting,items,playlist,p_expected_version)` exige la versión vista; el lock serializa y el compare-and-swap evita perder listas leídas antes de otro guardado. La implementación de tres argumentos se mueve a `private` sin grants API. No aplicado al remoto.
+**Auditoría H4 (aplicada el 29/10/2026):** `20261031100300_repertoire_version` suma `meeting_repertoire.version` (0 si todavía no hay fila), expuesta en el scope Música. `save_repertoire(meeting,items,playlist,p_expected_version)` exige la versión vista; el lock serializa y el compare-and-swap evita perder listas leídas antes de otro guardado. La implementación de tres argumentos se mueve a `private` sin grants API. Aplicado con el release del 29/10/2026.
 
 - `meeting_types(id, org_id, name, color)`
 - `series(id, org_id, title)`
@@ -171,13 +171,13 @@ Todas las tablas nuevas son deny-all para `anon` y `authenticated`: se leen y es
 - RPCs estrechas de puestos: `configure_meeting_position`, `adjust_meeting_position`, `staff_meeting_position`, `get_meeting_staffing`; sin CRUD directo de puestos para authenticated. Lock de reunión + versión esperada; reemplazo también compara ID/estado/fecha de respuesta. Eliminar solo puestos sin historial.
 - `template_position_definition` exporta requisitos agrupados; `create_editor_meeting` copia `definition_json.requiredPositions` sin asignaciones. `coverage_matrix` devuelve roles/estados agregados por reunión, no identidades.
 - `private.staffing_exceptions`: huella de ocupaciones/persona/tiempos, motivo, autor/fecha; RLS sin grants API. RPCs `get_staffing_conflicts` y `justify_staffing_conflict` controlan alcance.
-- Auditoría H3, solo local: `20261031100200_participant_availability` agrega ocupaciones de participantes individuales y personas de partes al mismo cálculo de cruces. Respeta intervalos de las partes y excluye participaciones rechazadas. Guards reutilizan `assignment_unavailability_overrides`; no hay escritura API a helpers/tablas privadas. No se expande la composición desconocida de grupos. Verificación remota/piloto pendiente.
+- Auditoría H3 (aplicada el 29/10/2026): `20261031100200_participant_availability` agrega ocupaciones de participantes individuales y personas de partes al mismo cálculo de cruces. Respeta intervalos de las partes y excluye participaciones rechazadas. Guards reutilizan `assignment_unavailability_overrides`; no hay escritura API a helpers/tablas privadas. No se expande la composición desconocida de grupos. Verificación remota/piloto pendiente.
 - `private.block_replacements`: propuestas de responsable anterior/sucesor, activadas al cambiar revisión publicada. RLS sin grants API; `replace_block_person` escribe borrador sin devolver contenido privado, `get_block_staffing` proyecta responsables autorizados.
 - Sustituciones: FK de sucesor diferida y constraint trigger al final de transacción validan relación y ausencia de ciclos; historial anterior permanece intacto.
 
 ### Implementación física de feedback (Sprint 5, parcial)
 
-Hardening local H6: `20261031100500_program_feedback_capture` agrega participantes individuales vigentes y responsables de partes de la revisión congelada a `private.capture_live_plan`, y un trigger captura incorporaciones/reconfirmaciones durante el vivo. Reutiliza la identidad e idempotencia de `private.live_participants`; una baja posterior no elimina esa captura. No expande grupos ni inventa una regla de destinatarios para sus referentes. Remoto/correo sin cambios.
+Hardening H6 (aplicado el 29/10/2026): `20261031100500_program_feedback_capture` agrega participantes individuales vigentes y responsables de partes de la revisión congelada a `private.capture_live_plan`, y un trigger captura incorporaciones/reconfirmaciones durante el vivo. Reutiliza la identidad e idempotencia de `private.live_participants`; una baja posterior no elimina esa captura. No expande grupos ni inventa una regla de destinatarios para sus referentes. Remoto/correo sin cambios.
 
 `private.live_participants` conserva la identidad capturada; `private.feedback_requests` conserva destinatario, vencimiento y estado; `private.meeting_feedback` guarda categoría/comentario/autor sin acceso de tabla para clientes. La política de SELECT de respuestas es exclusivamente administrativa, además del guard del RPC `admin_meeting_feedback`. `public.personal_notifications` expone únicamente avisos propios a miembros aprobados (RLS), sin texto de feedback. Los RPC personales son `my_feedback_requests` (solo estado) y `submit_meeting_feedback` (una respuesta, reintento idéntico permitido). Ningún cliente puede ejecutar `private.dispatch_due_feedback`.
 
@@ -207,13 +207,13 @@ Migración `20261020195416_directory_contacts` aplicada con autorización al pro
 
 ## Evolución aprobada — checkpoint 21/10/2026 (ya en Production desde el 22/10/2026)
 
-Dirección de alta unificada aprobada. T1 Editor/contactos separado y T2 funciones habituales normalizadas implementados (checkpoint local del 21/10, luego liberados a Production); [contrato Editor](EDITOR-CONTACTOS-2026-10-21.md), [funciones y pruebas](FUNCIONES-EQUIPO-2026-10-21.md). Editor puede elegir responsables existentes dentro del cronograma, no administrar directorio/contactos/cuentas/permisos; los grants anteriores no se revocan al aprobar otro preset. Planificador conserva contactos vía `manage_contacts`; responsable mantiene lectura de su equipo.
+Dirección de alta unificada aprobada. T1 Editor/contactos separado y T2 funciones habituales normalizadas implementados (checkpoint local del 21/10, luego liberados a Production); [contrato Editor](producto/EDITOR-CONTACTOS-2026-10-21.md), [funciones y pruebas](producto/FUNCIONES-EQUIPO-2026-10-21.md). Editor puede elegir responsables existentes dentro del cronograma, no administrar directorio/contactos/cuentas/permisos; los grants anteriores no se revocan al aprobar otro preset. Planificador conserva contactos vía `manage_contacts`; responsable mantiene lectura de su equipo.
 
 Alta unificada, selector múltiple, invitación recuperable y resto de mejoras visuales aún pendientes; no hay nueva UI de funciones ni cambio de tokens. Ver `STATUS.md` para el cierre local 385 tests/41 suites y 127 E2E aplicables. Esas tres migraciones y las posteriores ya están aplicadas al Supabase compartido y en Production (ver `STATUS.md`); la aceptación física PWA/piloto sigue pendiente.
 
-### Paso 6 · Programa y vivo (migraciones **no aplicadas al Supabase remoto**)
+### Paso 6 · Programa y vivo (migraciones aplicadas al Supabase remoto)
 
-**Hardening local del 29/10/2026 (auditoría H1):** `20261031100000_block_parts_rpc_only` revoca SELECT directo de `block_parts` a los roles API. RLS por bloque no filtra `note` ni las entradas de `area_notes`; estas se consultan únicamente mediante las RPC existentes de editor/vivo, con sus proyecciones por permiso/área. No cambia filas ni publicaciones. Migración pendiente de aplicar al Supabase compartido; ver `STATUS.md` para pruebas y estado de entrega.
+**Hardening del 29/10/2026 (auditoría H1):** `20261031100000_block_parts_rpc_only` revoca SELECT directo de `block_parts` a los roles API. RLS por bloque no filtra `note` ni las entradas de `area_notes`; estas se consultan únicamente mediante las RPC existentes de editor/vivo, con sus proyecciones por permiso/área. No cambia filas ni publicaciones. Aplicada con las demás del release del 29/10/2026; ver `STATUS-HISTORIAL.md` para pruebas y estado de entrega.
 
 | Migración | Contenido |
 |---|---|
@@ -228,7 +228,7 @@ Alta unificada, selector múltiple, invitación recuperable y resto de mejoras v
 
 - `participant_coverage` rechaza con SQLSTATE `42501` (`Forbidden`); la app distingue ese código del resto de las fallas en vez de leer el texto. `meeting_list` no cuenta puestos (solo metadatos), así que no cambia.
 - Confirmar un participante: la propia persona (cuenta vinculada), el referente del grupo o Producción/Admin; `confirmed_by` (cuenta) y `confirmed_by_kind` (`self`/`referent`/`production`) quedan registrados y solo se muestra el tipo. Pasar a «pendiente» es solo de Producción.
-- **Auditoría H2, solo local (29/10/2026):** `20261031100100_participant_integrity` conserva eventos en `private.participant_events` (RLS, sin grants API). Respuestas y bajas usan `p_expected_version` obligatorio, bloquean primero la reunión y rechazan cierre/cancelación o versión vieja. La lista autorizada suma `version`, `canRemove` e historial de respuestas sin IDs de cuenta; las bajas conservan snapshot privado aun sin fila operativa. El pasado no puede reconstruirse: filas previas reciben un evento `baseline`. No se aplicó al remoto; coordinar app/migración antes de liberar y adaptar cualquier rollback de UI antigua.
+- **Auditoría H2 (29/10/2026, aplicada con el release):** `20261031100100_participant_integrity` conserva eventos en `private.participant_events` (RLS, sin grants API). Respuestas y bajas usan `p_expected_version` obligatorio, bloquean primero la reunión y rechazan cierre/cancelación o versión vieja. La lista autorizada suma `version`, `canRemove` e historial de respuestas sin IDs de cuenta; las bajas conservan snapshot privado aun sin fila operativa. El pasado no puede reconstruirse: filas previas reciben un evento `baseline`. No se aplicó al remoto; coordinar app/migración antes de liberar y adaptar cualquier rollback de UI antigua.
 - Cambios que reescriben funciones existentes: `write_editor_revision` y `editor_snapshot` (se parchean desde su definición vigente con `pg_get_functiondef`), `get_live_snapshot`, `transition_live`, `calendar_overview`, `coverage_matrix`. Revisar el diff de esas funciones antes de aplicar.
 
 ## Solicitudes de acceso del alta (slice 9)
@@ -248,3 +248,17 @@ Migraciones `20261103091800_review_notice_kind` (valor `review_pending` del enum
 ### Bandeja de revisión y aviso al devolver (roles-programa, slice 13, S6)
 
 Migraciones `20261103092000_review_returned_notice_kind` (valor `review_returned` del enum de avisos) y `20261103092100_review_inbox_and_return_notice` (**no aplicadas a ningún Supabase remoto**; la segunda es re-ejecutable). `return_meeting_review` conserva todo lo del slice 12 y, en la misma transacción que pasa la revisión de `pending` a `returned` (bloqueo de la fila de la reunión), inserta **un** aviso `review_returned` para quien envió, con `title`, `date` y `reason` (el motivo que escribió quien publica); no lleva notas ni contenido del borrador y no se crea si esa cuenta ya no está aprobada. Devolver dos veces falla con «No pending review», así que no hay duplicados; reenviar y devolver otra vez crea un aviso nuevo con el motivo nuevo. `list_pending_reviews(p_org)` (solo `plan` + `publish`: Responsable de Programa y Admin; el resto, `Forbidden`) devuelve las revisiones `pending` de reuniones abiertas (`meetingId`, `title`, `date`, `submittedAt`, `submittedBy`, `stale`). Pruebas: `tests/integration/review-inbox.test.ts`. En la app, el modelo de avisos (`src/lib/notifications/model.ts`) ahora reconoce `review_pending` (slice 12 lo insertaba pero faltaba en el esquema y la lista de Avisos habría fallado al leerlo) y `review_returned`.
+
+## Migraciones del 02/11/2026 (aplicadas)
+
+Las dos figuran en el ledger de producción (consulta de solo lectura del 03/11/2026) y sus archivos se igualaron a la versión aplicada (commits `8ea87cb` y `88b9fc3`).
+
+| Migración | Contenido |
+|---|---|
+| `20261102231842_rls_auth_uid_initplan` | Solo rendimiento: las políticas RLS señaladas por el asesor pasan a evaluar `(select auth.uid())`, una vez por sentencia y no por fila. Cada predicado queda igual (roles y comandos no cambian) y fija `lock_timeout = '5s'` para no encolar lecturas detrás de una transacción larga |
+| `20261102232629_song_library_tag_filter` | `search_song_library` suma `p_tag` opcional (filtra por `songs.area_tag` antes de paginar); la llamada de tres argumentos sigue valiendo y el permiso es el mismo (invoker, `read_content`). La pantalla Canciones tolera una base sin esta migración (ver `STATUS-HISTORIAL.md`, 5.1) |
+| `20261103120000_profile_completion` | `profiles.first_name`, `last_name`, `phone`, `birth_date`, `avatar_path` (solo `<user_id>/avatar.(jpg\|png\|webp)`), `profile_completed_at` (las cuentas ya aprobadas quedan completas); `private.new_profile` toma el nombre de Google (`full_name`, `given_name`, `family_name`); `complete_my_profile(p_first, p_last, p_phone, p_birth, p_avatar_path, p_clear_avatar)` es la única vía de escritura (sin política UPDATE) y no aprueba ni da permisos; `private.avatar_readable(name)` (dueño o administrador de su organización); bucket privado `avatars` (1 MB, JPEG/PNG/WebP) con políticas `avatars_read/insert/update/delete`, creadas solo si existe `storage.objects`. **Aplicada a producción el 03/11/2026** |
+
+## Estado de aplicación
+
+Un título que diga «no aplicada» o «solo local» describe la fecha en que se escribió. Para saber qué hay hoy en Production, comparar `ls supabase/migrations` con `supabase migration list --linked` (o el ledger del proyecto) y anotar el resultado en `STATUS.md`.

@@ -16,8 +16,14 @@ export function cssValue(
   let found: string | undefined;
   root.walkRules((rule) => {
     const parent = rule.parent;
-    const inMedia = parent?.type === "atrule" && (parent as postcss.AtRule).name === "media";
-    if (media ? !(inMedia && media.test((parent as postcss.AtRule).params)) : parent?.type !== "root") return;
+    const inMedia =
+      parent?.type === "atrule" && (parent as postcss.AtRule).name === "media";
+    if (
+      media
+        ? !(inMedia && media.test((parent as postcss.AtRule).params))
+        : parent?.type !== "root"
+    )
+      return;
     if (!rule.selectors.map((s) => s.trim()).includes(selector)) return;
     rule.walkDecls(prop, (d) => {
       found = d.value;

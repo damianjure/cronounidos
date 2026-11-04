@@ -15,12 +15,16 @@ const day = (canCreate: boolean) =>
     }),
   ).replaceAll("<!-- -->", "");
 
-it("month navigation reads ‹ Hoy › and keeps its accessible names", () => {
+it("month navigation shows chevrons around Hoy and keeps its accessible names", () => {
   const html = renderToStaticMarkup(
     h(MonthNav, { previous: "2026-09", next: "2026-11" }),
   );
-  const labels = [...html.matchAll(/<a [^>]*>([^<]+)</g)].map((m) => m[1]);
-  expect(labels).toEqual(["‹", "Hoy", "›"]);
+  expect(html).toContain(">Hoy<");
+  expect(html).not.toMatch(/[‹›]/);
+  expect(html.match(/lucide-chevron-(left|right)/g)).toEqual([
+    "lucide-chevron-left",
+    "lucide-chevron-right",
+  ]);
   expect(html).toContain('aria-label="Mes anterior"');
   expect(html).toContain('aria-label="Mes actual"');
   expect(html).toContain('aria-label="Mes siguiente"');

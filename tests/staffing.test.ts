@@ -56,3 +56,28 @@ it("matriz excluye opcionales y exige críticos incluso al 90%", () => {
       .color,
   ).toBe("red");
 });
+it("límites de color de la matriz: 60 % amarillo, 90 % verde sin críticos pendientes", () => {
+  const base = {
+    meetingId: id,
+    teamId: id,
+    roleId: id,
+    teamName: "Equipo",
+    roleName: "Rol",
+  };
+  const rows = (confirmed: number, total: number) =>
+    Array.from(
+      { length: total },
+      (_, i) =>
+        ({
+          ...base,
+          priority: "required",
+          status: i < confirmed ? "confirmed" : "pending",
+        }) as MatrixRow,
+    );
+  expect(matrixSummary(rows(5, 9)).color).toBe("red"); // 55,6 %
+  expect(matrixSummary(rows(6, 10)).color).toBe("yellow"); // 60 % exacto
+  expect(matrixSummary(rows(8, 9)).color).toBe("yellow"); // 88,9 %
+  expect(matrixSummary(rows(9, 10)).color).toBe("green"); // 90 % exacto
+  const optional = { ...base, priority: "optional", status: "confirmed" };
+  expect(matrixSummary([optional as MatrixRow]).total).toBe(0);
+});

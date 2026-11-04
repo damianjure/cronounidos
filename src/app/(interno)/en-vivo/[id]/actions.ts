@@ -41,8 +41,7 @@ export async function readLive(id: string): Promise<LiveResult> {
   const { data, error } = await access.client.rpc("get_live_snapshot", {
     p_meeting: id,
   });
-  if (error)
-    return { ok: false, ...liveReadFailure(error.message) };
+  if (error) return { ok: false, ...liveReadFailure(error.message) };
   return { ok: true, snapshot: liveSnapshot.parse(data) };
 }
 export async function operateLive(input: unknown): Promise<LiveResult> {
@@ -164,7 +163,10 @@ export async function handOverLive(
   meetingId: string,
   toUserId: string,
 ): Promise<{ ok: true } | { ok: false; message: string }> {
-  if (!z.uuid().safeParse(meetingId).success || !z.uuid().safeParse(toUserId).success)
+  if (
+    !z.uuid().safeParse(meetingId).success ||
+    !z.uuid().safeParse(toUserId).success
+  )
     return { ok: false, message: "Operación inválida." };
   const access = await requireAccess();
   if (access.state !== "approved")

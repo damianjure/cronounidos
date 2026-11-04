@@ -1,8 +1,9 @@
 ## Qué cambia y por qué
 
 ## Cómo se verificó
-- [ ] `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`
-- [ ] E2E que correspondan (`npm run test:e2e`, `npm run test:e2e:auth:local`)
+GitHub Actions está apagado: la verificación es local y obligatoria (ver CONTRIBUTING.md).
+- [ ] Pegué acá el bloque de `npm run verify` **del último commit de este PR** (si cambié algo después, lo corrí de nuevo)
+- [ ] E2E que correspondan (`npm run verify -- --e2e` o `-- --e2e-auth`); si no los corrí, lo digo acá
 - [ ] Sin claves, `.env*` ni datos reales de personas
 
 ## Base de datos y despliegue

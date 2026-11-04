@@ -1,7 +1,10 @@
 #!/bin/sh
-# main cannot be protected without GitHub Pro: gate pushes locally.
-# Enable once per clone with: git config core.hooksPath .githooks
+# Sin CI (GitHub Actions apagado, ver docs/DECISIONS.md): esta es la primera
+# barrera local. Se activa con `npm install` (prepare) o a mano:
+#   git config core.hooksPath .githooks
+# Antes de fusionar un PR hace falta además `npm run verify` (CONTRIBUTING.md).
 set -e
 npm run lint
 npm run typecheck
+npm run format:check
 npm test

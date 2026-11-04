@@ -59,8 +59,8 @@ export default async function Editor({
     ).data === true;
   return (
     <>
-      <EditorTabs id={id} />
       <MeetingEditor
+        tabs={<EditorTabs id={id} />}
         initial={snapshot}
         catalog={catalog}
         initialBlock={query.block}

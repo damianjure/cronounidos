@@ -1,6 +1,6 @@
 # Guía visual propuesta — Crono Unidos · v1
 
-> **Vigencia 20/10/2026:** los wireframes de este documento siguen siendo propuesta histórica. El contrato implementado y las mejoras actuales están en la actualización operativa al final, [DESIGN.md](../DESIGN.md) (sistema de diseño único, vigente) y [cierre UX](UX-HARDENING-2026-10-20.md). No se sustituyó la fuente de la app ni se migraron bibliotecas.
+> **Vigencia 20/10/2026:** los wireframes de este documento siguen siendo propuesta histórica. El contrato implementado y las mejoras actuales están en la actualización operativa al final, [DESIGN.md](../DESIGN.md) (sistema de diseño único, vigente) y [cierre UX](archivo/UX-HARDENING-2026-10-20.md). No se sustituyó la fuente de la app ni se migraron bibliotecas.
 
 **18/10/2026 · Propuesta para revisión, no diseño aprobado ni implementación en la app.**
 
@@ -167,7 +167,7 @@ Ver [lista de cierre a producción](PRODUCCION-CHECKLIST.md), [Google](GOOGLE-AU
 
 ## Estado implementado — actualización 20/10/2026
 
-Esta guía conserva las propuestas originales; no confundir Source Sans 3 propuesta con la app actual Avenir Next/Segoe UI. La pasada implementada y sus seis ajustes de recuperación/foco/tema están en [el cierre UX](UX-HARDENING-2026-10-20.md). La identidad existente se conserva. Campos inválidos combinan texto explicativo, borde peligro y atributos accesibles: no dependen solo del color. Campos obligatorios: asterisco rojo en la etiqueta y leyenda al principio del formulario; los opcionales dicen «(opcional)» (ver DECISIONS, 26/10/2026). Datos se preservan ante fallo; éxito y error se anuncian sin competir con avisos anteriores. En móvil, el teclado aparece al tocar un campo, no al abrir el selector; tema navegador alineado al fondo efectivo.
+Esta guía conserva las propuestas originales; no confundir Source Sans 3 propuesta con la app actual Avenir Next/Segoe UI. La pasada implementada y sus seis ajustes de recuperación/foco/tema están en [el cierre UX](archivo/UX-HARDENING-2026-10-20.md). La identidad existente se conserva. Campos inválidos combinan texto explicativo, borde peligro y atributos accesibles: no dependen solo del color. Campos obligatorios: asterisco rojo en la etiqueta y leyenda al principio del formulario; los opcionales dicen «(opcional)» (ver DECISIONS, 26/10/2026). Datos se preservan ante fallo; éxito y error se anuncian sin competir con avisos anteriores. En móvil, el teclado aparece al tocar un campo, no al abrir el selector; tema navegador alineado al fondo efectivo.
 
 ### Seguimiento exploratorio — 20/10/2026
 
@@ -175,7 +175,7 @@ El catálogo reutiliza el contrato de formularios recuperables: error junto al c
 
 ### Navegación y Configuración — 20/10/2026
 
-El selector de visualización ya no pertenece al header: se ubica en preferencias de Configuración únicamente en navegador desktop. Barra global de espera sin palabra «Abriendo…», transición de llegada 160 ms y versión estática con movimiento reducido. Instalación guiada inline con pasos, cancelación y confirmación nativa cuando disponible; no confundir aceptación con instalación. [Contrato y límites](NAVIGATION-SETTINGS-2026-10-20.md).
+El selector de visualización ya no pertenece al header: se ubica en preferencias de Configuración únicamente en navegador desktop. Barra global de espera sin palabra «Abriendo…», transición de llegada 160 ms y versión estática con movimiento reducido. Instalación guiada inline con pasos, cancelación y confirmación nativa cuando disponible; no confundir aceptación con instalación. [Contrato y límites](archivo/NAVIGATION-SETTINGS-2026-10-20.md).
 
 
 ## Patrón implementado de contactos — 20/10/2026
@@ -185,12 +185,12 @@ Sin cambiar paleta, fuentes ni navegación: desktop usa Gestionar → Editar con
 
 ## Extensión visual a toda la app — 21/10/2026
 
-[Wireframes y revisión integral](UX-WIREFRAMES-INTEGRALES-2026-10-21.md): 27 pantallas/tareas con antes/después desktop/móvil. Propuesta pendiente de revisión, no modifica requisitos aprobados ni declara implementados Alta unificada, Editor o funciones múltiples. Se conservan marca, permisos, publicación y privacidad. Sprints históricos sin cambios; no hay despliegue en esta pasada.
+[Wireframes y revisión integral](archivo/UX-WIREFRAMES-INTEGRALES-2026-10-21.md): 27 pantallas/tareas con antes/después desktop/móvil. Propuesta pendiente de revisión, no modifica requisitos aprobados ni declara implementados Alta unificada, Editor o funciones múltiples. Se conservan marca, permisos, publicación y privacidad. Sprints históricos sin cambios; no hay despliegue en esta pasada.
 
 
 ## Evolución aprobada — checkpoint local 21/10/2026
 
-Dirección de alta unificada aprobada. T1 Editor/contactos separado y T2 funciones habituales normalizadas implementados **solo localmente**; [contrato Editor](EDITOR-CONTACTOS-2026-10-21.md), [funciones y pruebas](FUNCIONES-EQUIPO-2026-10-21.md). Editor puede elegir responsables existentes dentro del cronograma, no administrar directorio/contactos/cuentas/permisos; los grants anteriores no se revocan al aprobar otro preset. Planificador conserva contactos vía `manage_contacts`; responsable mantiene lectura de su equipo.
+Dirección de alta unificada aprobada. T1 Editor/contactos separado y T2 funciones habituales normalizadas implementados **solo localmente**; [contrato Editor](producto/EDITOR-CONTACTOS-2026-10-21.md), [funciones y pruebas](producto/FUNCIONES-EQUIPO-2026-10-21.md). Editor puede elegir responsables existentes dentro del cronograma, no administrar directorio/contactos/cuentas/permisos; los grants anteriores no se revocan al aprobar otro preset. Planificador conserva contactos vía `manage_contacts`; responsable mantiene lectura de su equipo.
 
 Alta unificada, selector múltiple, invitación recuperable y resto de mejoras visuales aún pendientes; no hay nueva UI de funciones ni cambio de tokens. Ver `STATUS.md` para el cierre local 385 tests/41 suites y 127 E2E aplicables. Tres migraciones locales, ninguna compartida/remota; Production intacta y aceptación física PWA/piloto pendiente.
 
@@ -198,4 +198,4 @@ Alta unificada, selector múltiple, invitación recuperable y resto de mejoras v
 
 Ficha completa al tocar Agregar persona, agrupada en Datos y contacto / Equipos y funciones / Acceso solicitado. Funciones múltiples por equipo no equivalen a permisos. Guardar persona es la acción primaria sin correos; Guardar e invitar… abre revisión y mueve el foco a confirmación. Cancelar conserva los campos y recupera foco. Error inline vinculado; éxito impide reenviar el alta y ofrece ver persona/recuperar acceso.
 
-Calendar desktop ancho: mes + agenda lateral; móvil apilado. Acciones de reunión separadas, fechas en español. Canciones: búsqueda del catálogo completo antes de paginar. Feedback: borrador solo en memoria durante esta página, nunca en almacenamiento persistente. Consultar [contrato y evidencia](CIERRE-UX-2026-10-21.md).
+Calendar desktop ancho: mes + agenda lateral; móvil apilado. Acciones de reunión separadas, fechas en español. Canciones: búsqueda del catálogo completo antes de paginar. Feedback: borrador solo en memoria durante esta página, nunca en almacenamiento persistente. Consultar [contrato y evidencia](archivo/CIERRE-UX-2026-10-21.md).

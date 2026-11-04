@@ -36,7 +36,11 @@ async function draft(form: FormData) {
   const view = repertoireView.safeParse(found.data);
   if (found.error || !view.success || view.data.scope !== "music")
     return back(meetingId, "error", "permiso");
-  const expected = z.coerce.number().int().nonnegative().safeParse(form.get("expectedVersion") ?? undefined);
+  const expected = z.coerce
+    .number()
+    .int()
+    .nonnegative()
+    .safeParse(form.get("expectedVersion") ?? undefined);
   if (!expected.success || expected.data !== view.data.version)
     return back(meetingId, "error", "conflicto");
   const items: RepertoireEntry[] = view.data.items.map((i) => ({
@@ -44,7 +48,13 @@ async function draft(form: FormData) {
     blockKey: i.blockKey,
     key: i.key ?? null,
   }));
-  return { access, meetingId, items, version: expected.data, playlist: view.data.playlist ?? null };
+  return {
+    access,
+    meetingId,
+    items,
+    version: expected.data,
+    playlist: view.data.playlist ?? null,
+  };
 }
 
 async function persist(

@@ -45,7 +45,9 @@ function from(table: string) {
     limit: () => query,
     maybeSingle: async () => ({ data: m.tables[table] ?? null, error: null }),
     then(resolve: (v: unknown) => unknown) {
-      return Promise.resolve({ data: m.tables[table] ?? [], error: null }).then(resolve);
+      return Promise.resolve({ data: m.tables[table] ?? [], error: null }).then(
+        resolve,
+      );
     },
   };
   return query;
@@ -173,7 +175,9 @@ describe("configuration and preview", () => {
     );
     expect(html).toContain("Compartir programa");
     expect(html).toContain("Tipo de PDF");
-    expect(html).toContain("Hay cambios sin publicar. El PDF usa solo la versión publicada.");
+    expect(html).toContain(
+      "Hay cambios sin publicar. El PDF usa solo la versión publicada.",
+    );
     expect(html.match(/6 campos activos/g)).toHaveLength(2);
     expect(html).toContain("2 campos activos");
     expect(html).toContain("Personas asignadas");
@@ -183,9 +187,13 @@ describe("configuration and preview", () => {
   it("previews the team document with its internal mark", async () => {
     const state = await loadShareProgram(ID);
     if (state.kind !== "ready") throw new Error("expected ready");
-    const doc = teamDocument(state.program, defaultTeamOptions("Domingo 8/11"), {
-      generatedAt: new Date("2029-11-08T12:00:00Z"),
-    });
+    const doc = teamDocument(
+      state.program,
+      defaultTeamOptions("Domingo 8/11"),
+      {
+        generatedAt: new Date("2029-11-08T12:00:00Z"),
+      },
+    );
     const html = renderToStaticMarkup(
       createElement(ProgramPreview, { doc, logoSrc: "/icons/icon-192.png" }),
     );

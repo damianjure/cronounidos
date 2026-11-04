@@ -44,7 +44,9 @@ export function coverageProgress(rows: MatrixRow[]) {
   return {
     confirmed,
     total: required.length,
-    percent: required.length ? Math.round((confirmed / required.length) * 100) : 0,
+    percent: required.length
+      ? Math.round((confirmed / required.length) * 100)
+      : 0,
     color: matrixSummary(rows).color,
     criticalMissing: required.some(
       (r) => r.priority === "critical" && r.status !== "confirmed",
@@ -62,22 +64,28 @@ export const participantCoverageRows = z.array(
     status: z.enum(["pending", "confirmed", "unavailable"]),
   }),
 );
-export type ParticipantCoverageRow = z.infer<typeof participantCoverageRows>[number];
+export type ParticipantCoverageRow = z.infer<
+  typeof participantCoverageRows
+>[number];
 
 function unique(rows: ParticipantCoverageRow[]) {
   const seen = new Set<string>();
-  return rows.filter((r) => !seen.has(r.participantId) && !!seen.add(r.participantId));
+  return rows.filter(
+    (r) => !seen.has(r.participantId) && !!seen.add(r.participantId),
+  );
 }
 
-export function participantMatrixRows(rows: ParticipantCoverageRow[]): MatrixRow[] {
+export function participantMatrixRows(
+  rows: ParticipantCoverageRow[],
+): MatrixRow[] {
   return unique(rows).map((r) => ({
-      meetingId: r.meetingId,
-      teamId: "participants",
-      teamName: "Participantes",
-      roleId: `participant:${r.label}`,
-      roleName: r.label || "Participante",
-      priority: "required" as const,
-      status: r.status,
+    meetingId: r.meetingId,
+    teamId: "participants",
+    teamName: "Participantes",
+    roleId: `participant:${r.label}`,
+    roleName: r.label || "Participante",
+    priority: "required" as const,
+    status: r.status,
   }));
 }
 
@@ -111,9 +119,11 @@ export function withParticipants<
     return {
       ...m,
       total: m.total + list.length,
-      confirmed: m.confirmed + list.filter((r) => r.status === "confirmed").length,
+      confirmed:
+        m.confirmed + list.filter((r) => r.status === "confirmed").length,
       pending: m.pending + list.filter((r) => r.status === "pending").length,
-      unavailable: m.unavailable + list.filter((r) => r.status === "unavailable").length,
+      unavailable:
+        m.unavailable + list.filter((r) => r.status === "unavailable").length,
     };
   });
 }

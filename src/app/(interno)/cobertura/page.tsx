@@ -38,11 +38,7 @@ export default async function Coverage({
   ]);
   if (calendar.error || matrix.error) {
     if ((calendar.error ?? matrix.error)?.message.includes("Forbidden"))
-      return (
-        <p className="notice">
-          Esta matriz es para Producción y Admin.
-        </p>
-      );
+      return <p className="notice">Esta matriz es para Producción y Admin.</p>;
     throw new Error("No se pudo consultar la cobertura.");
   }
   const meetings = calendarSnapshot.parse(calendar.data).meetings;

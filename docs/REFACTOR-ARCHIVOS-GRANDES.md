@@ -1,0 +1,54 @@
+# Plan: partir los archivos gigantes
+
+Plan de trabajo, no cambios hechos. Medido el 03/11/2026, después de aplicar Prettier.
+
+## Diagnóstico
+
+| Archivo | Líneas | Cómo está compuesto |
+| --- | --- | --- |
+| `src/components/editor/meeting-editor.tsx` | 1905 | Un solo componente, `MeetingEditor`: 1813 líneas, 16 hooks de React y 32 imports. |
+| `src/components/live/live-console.tsx` | 1122 | Un solo componente, `LiveConsole`: 1066 líneas, 19 hooks y 21 imports, más cinco constantes de tiempo (`POLL_MS`, `POLL_WITH_REALTIME_MS`, `BROADCAST_JITTER_MS`, `REALTIME_JITTER_MS`). |
+| `src/app/globals.css` | 4294 | Unas 60 secciones (comentarios de bloque) en una sola hoja. Ocho tests la leen como texto. |
+
+Por qué importa: todo cambio del editor, del modo en vivo o de estilos cae en los mismos tres archivos, lo que vuelve las revisiones difíciles y los conflictos probables. El CSS ya rompió el build una vez al fusionar a mano (ver [el historial](STATUS-HISTORIAL.md)).
+
+Dato que ordena el trabajo: **ningún test lee los dos componentes como texto**, solo los importan, así que partirlos no rompe pruebas por sí mismo. Pero tampoco hay pruebas unitarias de su comportamiento: lo cubren los E2E.
+
+## Reglas
+
+1. Cada paso es un PR **sin cambios de comportamiento**: se mueve código, no se reescribe.
+2. Red de seguridad **antes** de mover:
+   - Tests unitarios (Vitest) para lo que se extrae como lógica o como hook, con temporizadores falsos donde haya tiempo.
+   - E2E sin sesión: los de `tests/e2e/editor*.spec.ts` ejercitan el editor sobre `/demo/editor` sin backend (`npm run verify -- --e2e`). **Línea de base del 03/11/2026:** toda la suite sin sesión (114 tests, desktop y móvil) da 96 pasan, 18 omitidos y 0 fallan, en 2,1 minutos.
+   - E2E autenticados (Docker y Supabase local, `npm run verify -- --e2e-auth`): **obligatorios** para tocar guardado, versiones o el modo en vivo.
+3. `npm run verify` completo en cada PR ([CONTRIBUTING](../CONTRIBUTING.md)).
+
+## 1. `globals.css` (primer paso, sin riesgo de comportamiento)
+
+- Partir la hoja en parciales dentro de `src/app/styles/`, importados con `@import` desde `globals.css` **en el mismo orden**, de modo que la cascada no cambia. Agrupar rangos contiguos por tema: base y tokens, botones y controles, formularios, editor, vivo y escenario, calendario y cobertura, administración y reportes, impresión.
+- Los ocho tests que leen la hoja pasan a leer los parciales mediante `tests/helpers/css-rules.ts`.
+- **Prueba de neutralidad:** el CSS compilado por `next build` antes y después tiene que ser idéntico, comparado por hash. Si no lo es, el paso no se fusiona.
+- Meta: ningún parcial por encima de unas 600 líneas.
+
+## 2. `LiveConsole`
+
+Es lo más sensible: se usa durante la reunión. Antes y después, E2E del vivo y la medición de latencia (`playwright.latency.config.ts`).
+
+1. Lógica de tiempo y sincronización (sondeo, Realtime, desfases) a un hook `useLiveSnapshot`, con tests de temporizadores falsos.
+2. Envío de comandos a `useLiveCommands`.
+3. Paneles (Ahora, Sigue, «Planificado vs. real», mensajes y vista escenario) a componentes que reciben props.
+
+Meta: `LiveConsole` por debajo de unas 400 líneas.
+
+## 3. `MeetingEditor`
+
+1. Cola de guardado optimista y vuelta atrás (`persist`, movimientos en cola) a `useEditorPersistence`, con tests.
+2. Reordenar por teclado y arrastre (`keyboardDrag`, sensores de dnd-kit) a `useBlockReorder`.
+3. Encabezado y barra de acciones.
+4. Paneles de la hoja de detalle (Datos, Personas, Canciones, Más); ya están separados en pestañas (`DETAIL_TABS`).
+
+No tocar guardado ni versiones sin los E2E autenticados. Meta: por debajo de unas 500 líneas.
+
+## Criterio de salida
+
+Ningún archivo de `src/` por encima de unas 600 líneas, `npm run verify` y los E2E en verde, y ningún cambio visible para quien usa la aplicación.

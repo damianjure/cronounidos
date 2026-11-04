@@ -558,20 +558,73 @@ describe("SQL real y RLS con auth.uid simulado (no servicio Auth)", () => {
     ).toEqual([]);
   });
   it("directorio: admin crea personas y equipos; responsable solo edita su equipo", async () => {
-    const newPerson = uid(811), newTeam = uid(211), newRole = uid(911);
-    await asUser(1, `insert into public.people(id,org_id,first_name,last_name) values('${newPerson}','${org}','Nueva','Ficticia')`);
-    await asUser(1, `insert into public.teams(id,org_id,name) values('${newTeam}','${org}','Equipo nuevo')`);
-    expect((await asUser(1, `select id from public.people where id='${newPerson}'`)).rows).toHaveLength(1);
-    expect((await asUser(1, `select id from public.teams where id='${newTeam}'`)).rows).toHaveLength(1);
-    await expect(asUser(5, `insert into public.people(org_id,first_name,last_name) values('${org}','No','Permitido')`)).rejects.toThrow(/row-level security/);
-    await expect(asUser(5, `insert into public.teams(org_id,name) values('${org}','No permitido')`)).rejects.toThrow(/row-level security/);
-    await asUser(5, `insert into public.roles(id,org_id,team_id,name) values('${newRole}','${org}','${team}','Rol de Media')`);
-    await expect(asUser(5, `insert into public.roles(org_id,team_id,name) values('${org}','${otherTeam}','Rol ajeno')`)).rejects.toThrow(/row-level security/);
-    expect((await asUser(5, `select id from public.roles where id='${newRole}'`)).rows).toHaveLength(1);
-    await asUser(5, `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${team}','${newPerson}')`);
-    await expect(asUser(5, `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${otherTeam}','${newPerson}')`)).rejects.toThrow(/row-level security/);
-    await expect(asUser(2, `insert into public.roles(org_id,team_id,name) values('${org}','${team}','Rol pendiente')`)).rejects.toThrow(/row-level security/);
-    await expect(asUser(7, `insert into public.team_memberships(org_id,team_id,person_id) values('${otherOrg}','${team}','${newPerson}')`)).rejects.toThrow();
+    const newPerson = uid(811),
+      newTeam = uid(211),
+      newRole = uid(911);
+    await asUser(
+      1,
+      `insert into public.people(id,org_id,first_name,last_name) values('${newPerson}','${org}','Nueva','Ficticia')`,
+    );
+    await asUser(
+      1,
+      `insert into public.teams(id,org_id,name) values('${newTeam}','${org}','Equipo nuevo')`,
+    );
+    expect(
+      (await asUser(1, `select id from public.people where id='${newPerson}'`))
+        .rows,
+    ).toHaveLength(1);
+    expect(
+      (await asUser(1, `select id from public.teams where id='${newTeam}'`))
+        .rows,
+    ).toHaveLength(1);
+    await expect(
+      asUser(
+        5,
+        `insert into public.people(org_id,first_name,last_name) values('${org}','No','Permitido')`,
+      ),
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      asUser(
+        5,
+        `insert into public.teams(org_id,name) values('${org}','No permitido')`,
+      ),
+    ).rejects.toThrow(/row-level security/);
+    await asUser(
+      5,
+      `insert into public.roles(id,org_id,team_id,name) values('${newRole}','${org}','${team}','Rol de Media')`,
+    );
+    await expect(
+      asUser(
+        5,
+        `insert into public.roles(org_id,team_id,name) values('${org}','${otherTeam}','Rol ajeno')`,
+      ),
+    ).rejects.toThrow(/row-level security/);
+    expect(
+      (await asUser(5, `select id from public.roles where id='${newRole}'`))
+        .rows,
+    ).toHaveLength(1);
+    await asUser(
+      5,
+      `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${team}','${newPerson}')`,
+    );
+    await expect(
+      asUser(
+        5,
+        `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${otherTeam}','${newPerson}')`,
+      ),
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      asUser(
+        2,
+        `insert into public.roles(org_id,team_id,name) values('${org}','${team}','Rol pendiente')`,
+      ),
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      asUser(
+        7,
+        `insert into public.team_memberships(org_id,team_id,person_id) values('${otherOrg}','${team}','${newPerson}')`,
+      ),
+    ).rejects.toThrow();
   });
   it("seed ficticio se aplica sin tocar auth.users", async () => {
     await db.exec(readFileSync("supabase/seed.sql", "utf8"));

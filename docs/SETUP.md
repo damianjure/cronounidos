@@ -214,7 +214,7 @@ Prueba reproducible exclusivamente local: con el stack Supabase en 54321/54322 y
 
 ## CLI local de pruebas — 20/10/2026
 
-En este host, Supabase 2.101.0 falla por firma inválida/SIGKILL. Para esta verificación se usó CLI oficial 2.121.0 aislada vía npm exec, sin modificar el CLI global ni desactivar protecciones; el stack Crono existente y sus puertos siguen iguales. Comandos y avisos deprecados documentados en [cierre UX](UX-HARDENING-2026-10-20.md#entorno-de-pruebas). No ejecutar status -o json en salidas públicas: el runner consume sus credenciales de forma privada y restringida a localhost.
+En este host, Supabase 2.101.0 falla por firma inválida/SIGKILL. Para esta verificación se usó CLI oficial 2.121.0 aislada vía npm exec, sin modificar el CLI global ni desactivar protecciones; el stack Crono existente y sus puertos siguen iguales. Comandos y avisos deprecados documentados en [cierre UX](archivo/UX-HARDENING-2026-10-20.md#entorno-de-pruebas). No ejecutar status -o json en salidas públicas: el runner consume sus credenciales de forma privada y restringida a localhost.
 
 
 ## Activación de contactos — 20/10/2026

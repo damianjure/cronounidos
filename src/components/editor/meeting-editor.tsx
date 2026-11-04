@@ -18,7 +18,7 @@ import {
   SortableContext,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { Plus, Trash2, Copy, MoreHorizontal, Clock } from "lucide-react";
+import { Plus, Trash2, Copy, Ellipsis, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useReasonPrompt } from "@/components/ui/reason-dialog";
@@ -64,8 +64,11 @@ import { ReviewPanel } from "./review-panel";
 import type { MeetingReview } from "@/lib/editor/review";
 import {
   blockPresentation,
+  editorDetailSubtitle,
   editorHeadingSummary,
   publishAction,
+  editorHintText,
+  PUBLISH_BLOCKED_REASON,
 } from "@/lib/editor/presentation";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import { useDetailStack } from "@/components/ui/detail-sheet";
@@ -99,6 +102,7 @@ export function MeetingEditor({
   canCreatePerson = demo,
   canPublish = true,
   initialReview = null,
+  tabs,
 }: {
   initial: EditorSnapshot;
   catalog: Catalog;
@@ -110,6 +114,7 @@ export function MeetingEditor({
   canPublish?: boolean;
   // Pending or returned review of the draft (S6); null when there is none.
   initialReview?: MeetingReview;
+  tabs?: React.ReactNode;
   // Marked days of people the session can assign (dates only, no notes).
   unavailability?: { person_id: string; starts_on: string; ends_on: string }[];
 }) {
@@ -670,6 +675,7 @@ export function MeetingEditor({
             {publishNote}
             {reviewNode}
           </div>
+          {tabs}
           {/* Fixed above the bottom navigation; first in DOM so focus order
               follows the visual priority of the primary actions. */}
           <section
@@ -678,7 +684,7 @@ export function MeetingEditor({
           >
             <details className="editor-secondary">
               <summary aria-label="Más acciones">
-                <MoreHorizontal size={20} aria-hidden="true" />
+                <Ellipsis size={20} aria-hidden="true" />
               </summary>
               {secondaryActions}
             </details>
@@ -691,14 +697,23 @@ export function MeetingEditor({
             </Button>
             <Button
               disabled={publish.disabled}
+              aria-describedby={
+                snapshot.blocks.length ? undefined : "publish-reason"
+              }
               onClick={() => void requestPublish()}
             >
               {demo ? "Simular publicación" : "Publicar"}
             </Button>
+            {!snapshot.blocks.length && (
+              <p id="publish-reason" className="editor-publish-reason">
+                {PUBLISH_BLOCKED_REASON}
+              </p>
+            )}
           </section>
         </>
       ) : (
         <>
+          {tabs}
           <div className="page-heading editor-heading">
             <div>
               <h1>{snapshot.metadata.title}</h1>
@@ -804,11 +819,7 @@ export function MeetingEditor({
               />
             </div>
           </div>
-          <p className="muted editor-hint">
-            {mobile
-              ? "Mové desde el ícono de agarre. Tocá una actividad para consultar sus detalles."
-              : "Arrastrá desde el handle o usá las flechas. También podés reordenar con el teclado."}
-          </p>
+          <p className="muted editor-hint">{editorHintText(mobile)}</p>
           <p className="visually-hidden" aria-live="polite" aria-atomic="true">
             {keyboardDrag
               ? `Moviendo ${snapshot.blocks.find((block) => block.clientKey === keyboardDrag.key)?.name}. Destino: posición ${keyboardDrag.target + 1} de ${snapshot.blocks.length}. Espacio confirma; Escape cancela.`
@@ -963,6 +974,19 @@ export function MeetingEditor({
           open={Boolean(editStack.current)}
           busy={busy}
           error={error}
+          title={active?.name || "Editar actividad"}
+          subtitle={
+            active && !activeFree
+              ? editorDetailSubtitle(
+                  active.name,
+                  currentType?.name,
+                  editorAgenda(snapshot, catalog).find(
+                    (b) => b.id === active.clientKey,
+                  )?.start,
+                  active.durationSeconds,
+                )
+              : undefined
+          }
           onClose={closeEdit}
           onSave={async () => {
             if (await persist(snapshot, editBefore.current ?? lastSaved)) {

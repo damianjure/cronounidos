@@ -7,6 +7,8 @@ export function EditorDetail({
   open,
   busy,
   error,
+  title,
+  subtitle,
   onClose,
   onSave,
   children,
@@ -15,6 +17,8 @@ export function EditorDetail({
   open: boolean;
   busy: boolean;
   error: string;
+  title: string;
+  subtitle?: string;
   onClose: () => void;
   onSave: () => Promise<void>;
   children: ReactNode;
@@ -22,21 +26,29 @@ export function EditorDetail({
   if (!mobile) return children;
   if (!open) return null;
   return (
-    <DetailSheet title="Editar actividad" onClose={onClose}>
+    <DetailSheet
+      title={title}
+      subtitle={subtitle}
+      label="Editar actividad"
+      frameKey="editar-actividad"
+      onClose={onClose}
+      footer={
+        <>
+          <Button disabled={busy} variant="outline" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button disabled={busy} onClick={() => void onSave()}>
+            Guardar actividad
+          </Button>
+        </>
+      }
+    >
       {children}
       {error && (
         <p className="notice error" role="alert">
           {error}
         </p>
       )}
-      <div className="editor-toolbar editor-detail-actions">
-        <Button disabled={busy} variant="outline" onClick={onClose}>
-          Cancelar
-        </Button>
-        <Button disabled={busy} onClick={() => void onSave()}>
-          Guardar actividad
-        </Button>
-      </div>
     </DetailSheet>
   );
 }
