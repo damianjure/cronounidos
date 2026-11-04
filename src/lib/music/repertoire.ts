@@ -103,6 +103,13 @@ export function songCountLabel(view: RepertoireView | null) {
   return `${n} ${n === 1 ? "canción" : "canciones"}`;
 }
 
+export const materialCapabilities = z.object({
+  canMark: z.boolean(),
+  canLink: z.boolean(),
+  canNoteAll: z.boolean(),
+  noteBlocks: z.array(z.uuid()),
+});
+
 export const materialView = z.object({
   locked: z.boolean(),
   blocks: z.array(
