@@ -148,7 +148,9 @@ export function DirectoryNotice() {
             ? "Revisá los datos enviados."
             : params.get("error") === "uso"
               ? "El registro está en uso o no se puede eliminar."
-              : "No se pudo guardar. Revisá si ya existe o está en uso."}
+              : params.get("error") === "bloqueado"
+                ? "Los equipos base no se pueden eliminar."
+                : "No se pudo guardar. Revisá si ya existe o está en uso."}
       </p>
     );
   return params.get("ok") ? (

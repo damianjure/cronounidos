@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { AccessDenied } from "@/components/access-denied";
 import {
   EditorPermissionDeniedError,
+  canPublish as loadCanPublish,
+  loadReview,
   loadSnapshot,
   loadCatalog,
 } from "@/lib/editor/server";
@@ -21,11 +23,15 @@ export default async function Editor({
   let snapshot: Awaited<ReturnType<typeof loadSnapshot>>;
   let catalog: Awaited<ReturnType<typeof loadCatalog>>;
   let access: Awaited<ReturnType<typeof requireAccess>>;
+  let canPublish: boolean;
+  let review: Awaited<ReturnType<typeof loadReview>>;
   try {
-    [snapshot, catalog, access] = await Promise.all([
+    [snapshot, catalog, access, canPublish, review] = await Promise.all([
       loadSnapshot(id),
       loadCatalog(),
       requireAccess(),
+      loadCanPublish(),
+      loadReview(id),
     ]);
   } catch (error) {
     if (error instanceof EditorPermissionDeniedError)
@@ -60,6 +66,8 @@ export default async function Editor({
         initialBlock={query.block}
         unavailability={away.data ?? []}
         canCreatePerson={canCreatePerson}
+        canPublish={canPublish}
+        initialReview={review}
       />
     </>
   );

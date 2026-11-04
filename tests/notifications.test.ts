@@ -4,6 +4,7 @@ import {
   assignmentNoticeList,
   canRespond,
   isPlannerNotice,
+  noticeLink,
   noticeText,
 } from "@/lib/notifications/model";
 const payload = {
@@ -260,4 +261,31 @@ describe("task notices", () => {
     expect(canRespond("task_assigned")).toBe(false);
     expect(isPlannerNotice("task_reset")).toBe(false);
   });
+});
+
+it("accepts the review notices, which used to make the whole list fail to parse", () => {
+  expect(notice("review_pending").kind).toBe("review_pending");
+  expect(notice("review_returned").kind).toBe("review_returned");
+});
+it("review_pending says a draft waits and leads to the editor", () => {
+  const n = notice("review_pending");
+  expect(noticeText(n)).toEqual({
+    title: "Hay un borrador esperando tu aprobación",
+    detail: "Reunión pública · 25 de octubre de 2099 · 10:00 · Media",
+  });
+  expect(noticeLink("review_pending", n.meeting_id)).toEqual({
+    href: `/cronograma/${n.meeting_id}`,
+    label: "Abrir el editor",
+  });
+});
+it("review_returned carries the reason and leads to the editor", () => {
+  const n = notice("review_returned", { reason: "Falta el cierre" });
+  expect(noticeText(n)).toEqual({
+    title: "Te devolvieron el borrador",
+    detail:
+      "Reunión pública · 25 de octubre de 2099 · 10:00 · Media · Motivo: Falta el cierre",
+  });
+  expect(noticeLink("review_returned", n.meeting_id)?.href).toBe(
+    `/cronograma/${n.meeting_id}`,
+  );
 });

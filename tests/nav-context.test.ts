@@ -24,17 +24,48 @@ describe("toNavContext", () => {
           {
             team_id: team,
             level: "responsible",
-            teams: { name: "Multimedia" },
+            teams: { name: "Multimedia", area_key: "multimedia" },
           },
         ],
-        [{ role: "production" }],
+        [{ role: "consulta" }],
         false,
       ),
     ).toEqual({
       admin: false,
-      special: "production",
+      special: "consulta",
+      programLevel: null,
       areas: [{ teamId: team, name: "Multimedia", level: "responsible" }],
     });
+  });
+  it("derives the Programa level from the program team, never from a production row", () => {
+    const ctx = toNavContext(
+      [
+        {
+          team_id: team,
+          level: "collaborator",
+          teams: { name: "Programa", area_key: "program" },
+        },
+      ],
+      [{ role: "production" }],
+      false,
+    );
+    expect(ctx?.programLevel).toBe("collaborator");
+    expect(ctx?.special).toBeNull();
+    expect(ctx?.admin).toBe(false);
+  });
+  it("does not treat a team renamed to Programa as the program area", () => {
+    const ctx = toNavContext(
+      [
+        {
+          team_id: team,
+          level: "responsible",
+          teams: { name: "Programa", area_key: null },
+        },
+      ],
+      [],
+      false,
+    );
+    expect(ctx?.programLevel).toBeNull();
   });
   it("treats the admin permission or role as admin", () => {
     expect(toNavContext([], [], true)?.admin).toBe(true);
@@ -189,7 +220,12 @@ describe("loadNavContext", () => {
   };
   it("ignores other people's roles and detects admin without an org id", async () => {
     const ctx = await loadNavContext(fakeClient());
-    expect(ctx).toMatchObject({ admin: true, special: null, areas: [] });
+    expect(ctx).toMatchObject({
+      admin: true,
+      special: null,
+      programLevel: null,
+      areas: [],
+    });
   });
   it("picks the approved membership with the lowest org id, like the server", async () => {
     const rows = [

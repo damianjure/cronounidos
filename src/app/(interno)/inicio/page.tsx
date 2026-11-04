@@ -23,6 +23,7 @@ import {
 } from "@/lib/welcome";
 import { acknowledgeWelcome } from "./actions";
 import { loadNavContext } from "@/lib/nav-context";
+import { isProducer } from "@/lib/nav";
 import { areaOverviewSchema } from "@/lib/area-prep";
 import {
   areaChip,
@@ -85,7 +86,7 @@ export default async function Dashboard() {
     access.orgId,
     access.user.id,
   );
-  const seesAreas = !!roles && (roles.admin || roles.special === "production");
+  const seesAreas = !!roles && isProducer(roles);
   const nextMeeting = upcoming.data?.[0];
   // A failed read just keeps the planned label.
   const nextLive = nextMeeting

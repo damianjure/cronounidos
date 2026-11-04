@@ -1,0 +1,79 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createElement as h } from "react";
+
+const m = vi.hoisted(() => ({ access: vi.fn(), props: vi.fn() }));
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/auth", () => ({
+  accessContext: m.access,
+  requireAccess: m.access,
+}));
+vi.mock("@/components/editor/editor-tabs", () => ({ EditorTabs: () => null }));
+vi.mock("@/components/editor/meeting-editor", () => ({
+  MeetingEditor: (props: { canPublish: boolean }) => {
+    m.props(props);
+    return h("p", null, `canPublish=${props.canPublish}`);
+  },
+}));
+vi.mock("@/lib/editor/server", async (original) => ({
+  ...(await original<typeof import("@/lib/editor/server")>()),
+  loadSnapshot: vi.fn(async () => ({ meetingId: "m" })),
+  loadCatalog: vi.fn(async () => ({})),
+}));
+import Editor from "../src/app/(interno)/cronograma/[id]/page";
+
+const session = (publish: { data: unknown; error: unknown }) => {
+  const rpc = vi.fn(async (name: string) => {
+    if (name === "can_publish_meetings") return publish;
+    return { data: true, error: null };
+  });
+  const query = {
+    select: () => query,
+    gte: async () => ({ data: [], error: null }),
+  };
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    client: { rpc, from: () => query },
+  });
+};
+const render = async () =>
+  renderToStaticMarkup(
+    await Editor({
+      params: Promise.resolve({ id: "11111111-1111-4111-8111-111111111111" }),
+      searchParams: Promise.resolve({}),
+    }),
+  );
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.spyOn(console, "error").mockImplementation(() => {});
+});
+
+it("offers publishing to who the database says can publish", async () => {
+  session({ data: true, error: null });
+  expect(await render()).toContain("canPublish=true");
+});
+it("keeps the editor usable with publishing disabled when the permission lookup fails", async () => {
+  session({
+    data: null,
+    error: { code: "42883", message: "missing function" },
+  });
+  expect(await render()).toContain("canPublish=false");
+});
+it("keeps the editor usable with publishing disabled when the lookup is rejected", async () => {
+  const rpc = vi.fn(async (name: string) => {
+    if (name === "can_publish_meetings") throw new Error("offline");
+    return { data: true, error: null };
+  });
+  const query = {
+    select: () => query,
+    gte: async () => ({ data: [], error: null }),
+  };
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    client: { rpc, from: () => query },
+  });
+  expect(await render()).toContain("canPublish=false");
+});

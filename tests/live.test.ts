@@ -25,6 +25,7 @@ function fixture(): LiveSnapshot {
     version: 0,
     status: "ready",
     canOperate: true,
+    canLead: true,
     startedAt: null,
     closedAt: null,
     activeBlockId: null,

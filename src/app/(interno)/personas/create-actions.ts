@@ -7,6 +7,7 @@ import {
   type PersonCreateResult,
 } from "@/lib/person-create-input";
 import { fieldErrors } from "@/lib/ux-forms";
+import { parseBirthdayParts } from "@/lib/person-create-form";
 import { sendDirectoryInvitation } from "@/lib/directory-invitation";
 export async function createPerson(
   _previous: PersonCreateResult,
@@ -18,7 +19,22 @@ export async function createPerson(
   } catch {
     return { message: "Revisá los equipos seleccionados." };
   }
-  const role = form.get("accessRole");
+  let levels: unknown;
+  try {
+    levels = JSON.parse(String(form.get("accessLevels") || "[]"));
+  } catch {
+    return { message: "Revisá los niveles de acceso seleccionados." };
+  }
+  const birthday = parseBirthdayParts({
+    day: String(form.get("birthdayDay") ?? ""),
+    month: String(form.get("birthdayMonth") ?? ""),
+    year: String(form.get("birthdayYear") ?? ""),
+  });
+  if (!birthday.ok)
+    return {
+      message: "Revisá los campos indicados.",
+      fieldErrors: { birthday: birthday.message },
+    };
   const parsed = personCreateInput.safeParse({
     requestId: form.get("requestId"),
     firstName: form.get("firstName"),
@@ -26,13 +42,16 @@ export async function createPerson(
     active: form.get("active") === "on",
     email: form.get("email") || "",
     phone: form.get("phone") || "",
+    birthday: birthday.value,
+    note: form.get("note") || null,
     teams,
     access:
-      role && role !== "none"
+      form.get("accessEnabled") === "on"
         ? {
-            role,
             email: form.get("accessEmail") || "",
-            teamId: form.get("accessTeam") || null,
+            special: form.get("accessSpecial") || null,
+            levels,
+            ...(form.get("accessRole") ? { role: form.get("accessRole") } : {}),
           }
         : null,
   });
@@ -42,20 +61,27 @@ export async function createPerson(
       fieldErrors: fieldErrors(
         parsed.error.issues,
         Object.fromEntries(
-          ["firstName", "lastName", "email", "phone", "teams", "access"].map(
-            (name) => [
+          [
+            "firstName",
+            "lastName",
+            "email",
+            "phone",
+            "birthday",
+            "note",
+            "teams",
+            "access",
+          ].map((name) => [
+            name,
+            {
               name,
-              {
-                name,
-                message:
-                  name === "access"
-                    ? "Revisá perfil, correo de acceso y equipo del responsable."
-                    : name === "teams"
-                      ? "Revisá equipos y funciones."
-                      : "Revisá este dato y sus límites.",
-              },
-            ],
-          ),
+              message:
+                name === "access"
+                  ? "Revisá el rol especial, los niveles por equipo y el correo de acceso."
+                  : name === "teams"
+                    ? "Revisá equipos y funciones."
+                    : "Revisá este dato y sus límites.",
+            },
+          ]),
         ),
       ),
     };
@@ -63,7 +89,7 @@ export async function createPerson(
   const data = parsed.data;
   if (invite && !data.access?.email)
     return {
-      message: "Indicá el correo de invitación y un perfil.",
+      message: "Indicá el correo de invitación y el acceso.",
       fieldErrors: {
         access: "Se necesita un correo de acceso válido para invitar.",
       },
@@ -106,7 +132,7 @@ export async function createPerson(
     "Persona, contactos y equipos guardados. No se envió ninguna invitación.";
   if (data.access && !invite)
     message =
-      "Persona guardada. Perfil solicitado conservado, sin crear cuenta ni enviar correo. Podés completar la invitación desde Accesos.";
+      "Persona guardada. Acceso solicitado conservado, sin crear cuenta ni enviar correo. Podés completar la invitación desde Accesos.";
   if (invite) {
     if (invitationId) {
       const sent = await sendDirectoryInvitation(

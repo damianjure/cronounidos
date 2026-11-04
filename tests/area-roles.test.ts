@@ -31,10 +31,21 @@ describe("accessSummary", () => {
     expect(s).toMatchObject({ publish: true, conduct: true });
     expect(s.view).toContain("Todas las áreas");
   });
-  it("Producción publishes and conducts via plan/operate_live", () => {
+  it("plan alone drafts but does not publish; publish needs plan too", () => {
+    const only = (...permissions: string[]) =>
+      accessSummary(
+        permissions.map((permission) => ({ permission, team_id: null })),
+        teams,
+      ).publish;
+    expect(only("plan")).toBe(false);
+    expect(only("publish")).toBe(false);
+    expect(only("plan", "publish")).toBe(true);
+  });
+  it("Producción publishes and conducts via plan/publish/operate_live", () => {
     const s = accessSummary(
       [
         { permission: "plan", team_id: null },
+        { permission: "publish", team_id: null },
         { permission: "operate_live", team_id: null },
         { permission: "read_content", team_id: null },
       ],

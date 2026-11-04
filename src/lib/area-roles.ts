@@ -58,7 +58,7 @@ export function accessSummary(
         view.push(`Contenido de ${t.name}`);
   return {
     view,
-    publish: has("plan"),
+    publish: has("plan") && has("publish"),
     conduct: has("operate_live"),
     // Collaborators stay until removed; temporary passes are frozen (DECISIONS 27/10).
     until: "Sin vencimiento",

@@ -56,7 +56,9 @@ const approved = async (n: number) =>
 async function invite(
   n: number,
   over: {
-    role?: string;
+    role?: string | null;
+    special?: string;
+    levels?: string;
     confirmed?: boolean;
     requestEmail?: string;
     expires?: string;
@@ -71,8 +73,8 @@ async function invite(
     insert into auth.users(id,email,email_confirmed_at) values ('${id(n)}','${email}',${over.confirmed === false ? "null" : "now()"});
     insert into public.people(id,org_id,first_name,last_name) values ('${id(500 + n)}','${org}','Persona','N${n}');
     insert into public.memberships(org_id,user_id,status) values ('${org}','${id(n)}','${over.membership ?? "pending"}');
-    insert into public.directory_access_requests(org_id,person_id,email,requested_role,team_id,status,user_id,created_by,invited_at,expires_at)
-    values ('${org}','${id(500 + n)}','${over.requestEmail ?? email}','${over.role ?? "member"}',${over.team || over.role === "leader" ? `'${team}'` : "null"},'${over.status ?? "pending"}',${over.userId === null ? "null" : `'${over.userId ?? id(n)}'`},'${admin}',now(),${over.expires ?? "now() + interval '30 days'"});`);
+    insert into public.directory_access_requests(org_id,person_id,email,requested_role,special_role,area_levels,team_id,status,user_id,created_by,invited_at,expires_at)
+    values ('${org}','${id(500 + n)}','${over.requestEmail ?? email}',${over.role === null ? "null" : `'${over.role ?? "member"}'`},${over.special ? `'${over.special}'` : "null"},'${over.levels ?? "[]"}'::jsonb,${over.team || over.role === "leader" ? `'${team}'` : "null"},'${over.status ?? "pending"}',${over.userId === null ? "null" : `'${over.userId ?? id(n)}'`},'${admin}',now(),${over.expires ?? "now() + interval '30 days'"});`);
 }
 
 beforeAll(async () => {
@@ -92,8 +94,11 @@ beforeAll(async () => {
 });
 afterAll(async () => db.close());
 
-it("a verified email that is the invited account is approved with the role the administrator chose, attributed to them", async () => {
-  await invite(10, { role: "editor" });
+it("a verified email that is the invited account is approved with the access the administrator chose, attributed to them", async () => {
+  await invite(10, {
+    role: null,
+    levels: JSON.stringify([{ team, level: "responsible" }]),
+  });
   expect(await claim(10)).toMatchObject({ approved: true });
   expect(await request(10)).toMatchObject({
     status: "approved",
@@ -101,23 +106,54 @@ it("a verified email that is the invited account is approved with the role the a
     decided: true,
   });
   expect(await approved(10)).toMatchObject({ status: "approved" });
+  const roles = await db.query<{
+    team_id: string;
+    level: string;
+    granted_by: string;
+  }>(
+    "select team_id::text, level, granted_by::text from public.area_roles where user_id=$1",
+    [id(10)],
+  );
+  expect(roles.rows).toEqual([
+    { team_id: team, level: "responsible", granted_by: admin },
+  ]);
   const g = await grants(10);
   expect(g.map((x) => x.permission)).toEqual(
-    [
-      "plan",
-      "read_agenda",
-      "read_content",
-      "read_people",
-      "edit_schedule",
-    ].sort(),
+    expect.arrayContaining(["read_agenda", "assign", "confirm"]),
   );
-  // The grants are attributed to whoever invited, not to the person themselves.
-  expect(new Set(g.map((x) => x.granted_by))).toEqual(new Set([admin]));
+  // No publish: only Responsable de Programa and Admin publish.
+  expect(g.map((x) => x.permission)).not.toContain("publish");
   const profile = await db.query<{ person_id: string }>(
     "select person_id::text from public.profiles where user_id=$1",
     [id(10)],
   );
   expect(profile.rows[0].person_id).toBe(id(510));
+});
+it("a Consulta invitation is approved with that special role and no area", async () => {
+  await invite(41, { role: null, special: "consulta" });
+  expect((await claim(41)).approved).toBe(true);
+  const roles = await db.query<{ role: string }>(
+    "select role from public.special_roles where user_id=$1",
+    [id(41)],
+  );
+  expect(roles.rows).toEqual([{ role: "consulta" }]);
+});
+it("an Admin invitation in the new shape is never approved automatically", async () => {
+  await invite(42, { role: null, special: "admin" });
+  expect(await claim(42)).toMatchObject({
+    approved: false,
+    reason: "needs_admin",
+  });
+  expect((await request(42))?.status).toBe("pending");
+});
+it("an old editor request waits for an administrator to redo the access", async () => {
+  await invite(43, { role: "editor" });
+  expect(await claim(43)).toMatchObject({
+    approved: false,
+    reason: "needs_admin",
+  });
+  expect((await request(43))?.status).toBe("pending");
+  expect((await grants(43)).map((x) => x.permission)).toEqual([]);
 });
 it("a leader invitation keeps the team, and only for that team", async () => {
   await invite(11, { role: "leader" });

@@ -105,6 +105,10 @@ insert into public.people(id,org_id,first_name,last_name) values ('${pForeign}',
   ]);
   await rpc(admin, "save_member_access", [org, self, pSelf, null, "[]"]);
   await rpc(admin, "save_member_access", [org, stranger, null, null, "[]"]);
+  // Slice 7 (S8): only the Responsable de Programa or Admin start and close
+  // the live, so the operator of this suite is a Responsable de Programa.
+  await db.exec(`select private.ensure_base_teams('${org}');
+insert into public.area_roles(org_id,user_id,team_id,level) select '${org}',u,id,'responsible' from unnest(array['${operator}','${production}']::uuid[]) u, public.teams where org_id='${org}' and area_key='program'`);
 });
 afterAll(async () => db.close());
 
@@ -179,9 +183,48 @@ it("lists only Producción and Admin accounts as candidates, for those who opera
   const rows = (await rpc(operator, "live_control_candidates", [
     m.meetingId,
   ])) as { userId: string }[];
-  expect(rows.map((r) => r.userId).sort()).toEqual([admin, production].sort());
+  expect(rows.map((r) => r.userId).sort()).toEqual(
+    [admin, production, operator].sort(),
+  );
   for (const who of [reader, stranger, outsider, null])
     await expect(
       rpc(who, "live_control_candidates", [m.meetingId]),
     ).rejects.toThrow();
+});
+it("a Responsable de Programa receives control and is listed as a candidate; a Colabora does not (S1)", async () => {
+  const [lead, helper] = [id(15), id(16)];
+  await db.exec(`insert into auth.users(id,email) values ('${lead}','prog-0@example.invalid'),('${helper}','prog-1@example.invalid');
+update public.profiles set approved_at=now() where user_id in ('${lead}','${helper}');
+insert into public.memberships(org_id,user_id,status) values ('${org}','${lead}','approved'),('${org}','${helper}','approved');
+select private.ensure_base_teams('${org}');`);
+  const program = (
+    await db.query<{ id: string }>(
+      `select id from public.teams where org_id='${org}' and area_key='program'`,
+    )
+  ).rows[0].id;
+  await rpc(admin, "save_member_access", [
+    org,
+    lead,
+    null,
+    null,
+    JSON.stringify([{ team: program, level: "responsible" }]),
+  ]);
+  await rpc(admin, "save_member_access", [
+    org,
+    helper,
+    null,
+    null,
+    JSON.stringify([{ team: program, level: "collaborator" }]),
+  ]);
+  const { m } = await running();
+  const rows = (await rpc(operator, "live_control_candidates", [
+    m.meetingId,
+  ])) as { userId: string }[];
+  expect(rows.map((r) => r.userId)).toContain(lead);
+  expect(rows.map((r) => r.userId)).not.toContain(helper);
+  await expect(handOver(operator, m.meetingId, helper)).rejects.toThrow(
+    /Invalid recipient/,
+  );
+  await handOver(operator, m.meetingId, lead);
+  expect((await control(lead, m.meetingId)).isMe).toBe(true);
 });
