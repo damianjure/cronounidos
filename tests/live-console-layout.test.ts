@@ -168,3 +168,19 @@ it("hides start and close from an operator who cannot lead, with a clear note", 
   expect(noClose).not.toContain("Cerrar reunión definitivamente");
   expect(noClose).toContain("puede cerrar la reunión");
 });
+
+it("keeps the planned start before the meeting starts, without a running delay", () => {
+  const initial = snapshot(false, null, false, "ready");
+  initial.activeBlockId = null;
+  initial.startedAt = null;
+  initial.serverNow = "2099-11-01T13:30:00Z";
+  initial.blocks = initial.blocks.map((b) => ({
+    ...b,
+    status: "pending",
+    actualStart: null,
+    actualEnd: null,
+  }));
+  const html = renderToStaticMarkup(h(LiveConsole, { initial }));
+  expect(html).toContain('aria-label="Inicio previsto">10:00');
+  expect(html).not.toContain(" · demorado ");
+});

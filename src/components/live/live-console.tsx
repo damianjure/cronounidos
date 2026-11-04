@@ -467,8 +467,8 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       : "Sigue";
   const nextWhen =
     next &&
-    `${clock(next.estimatedStart)}${
-      focus.delayedSeconds >= 60
+    `${clock(waiting ? Date.parse(next.plannedStart) : next.estimatedStart)}${
+      !waiting && focus.delayedSeconds >= 60
         ? ` · demorado ${minutesLabel(focus.delayedSeconds)}`
         : focus.first || !active
           ? ""
@@ -716,7 +716,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 <h2>{nextName}</h2>
                 {waiting && (
                   <p className="live-timer" aria-label="Inicio previsto">
-                    {clock(next.estimatedStart)}
+                    {clock(Date.parse(next.plannedStart))}
                   </p>
                 )}
                 {nextPeople && (
