@@ -57,7 +57,7 @@ export type ProfilePrefill = {
   values: Record<ProfileFieldKey, string>;
   // Fields the provider supplied (shown with a «tomado de Google» note).
   fromProvider: ProfileFieldKey[];
-  // Fields still empty, in the order the form shows them: missing first.
+  // Required identity fields first, then optional contact details.
   order: ProfileFieldKey[];
 };
 
@@ -86,11 +86,10 @@ export function profilePrefill(
     "phone",
     "birthDate",
   ];
-  const missing = keys.filter((k) => !values[k]);
   return {
     values,
     fromProvider,
-    order: [...missing, ...keys.filter((k) => values[k])],
+    order: keys,
   };
 }
 

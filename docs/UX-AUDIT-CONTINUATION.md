@@ -1,6 +1,6 @@
 # Continuación de los arreglos de la auditoría UX/UI
 
-Documento de traspaso entre agentes. Estado al 04/11/2026: slices 0–2 hechos; siguen 3–9. Rama local `feat/ux-audit-fixes-2` (último commit `50180c6`), sin push ni PR.
+Documento de traspaso entre agentes. Estado al 04/11/2026: slices 0–3 hechos con límites de verificación en STATUS; siguen 4–9. Rama local `feat/ux-audit-fixes-2` , sin push ni PR.
 
 ## Fuentes (leer antes de tocar nada)
 
@@ -23,7 +23,7 @@ Documento de traspaso entre agentes. Estado al 04/11/2026: slices 0–2 hechos; 
 
 ## Pendiente (en orden)
 
-3. Acceso/cuenta (A): incluye FB-H-12 (`/salida` debe llamar a `signOut` o no prometer «Sesión cerrada»). Decisión abierta: A-08, si `/demo/*` sigue abierto a invitados.
+3. Acceso/cuenta (A): construido en dos unidades; `be2c5f0` protege demos y salida, más perfil/público. A-08 resuelto: exigir sesión, sin filtro nuevo de rol. `/salida` pide confirmar cuando hay sesión y solo anuncia cierre después del `signOut`. Ver STATUS para tests y límites (incluido simulador pendiente).
 4. Cronograma/editor (B): FB-B-01/FB-H-07, ocultar «Enviar a revisión» sin borrador con cambios, texto «Primero editá el cronograma» y mapear `'Draft revision required'` en `readableError` (`src/lib/editor/model.ts`, `src/lib/editor/review.ts`).
 5. En vivo/puestos/participantes/equipo (C): decisión abierta FB-C-03 (`participantes` denegado o solo lectura). «En vivo» en la barra inferior para quien pueda iniciar/cerrar. Colores de estado C-08.
 6. Confirmaciones/cobertura/calendario/avisos (D): decisión abierta FB-D-01 (calendario para Solo ve/Consulta; `docs/DECISIONS.md` y los tests dicen «solo reuniones donde participa»). Colores D-05.

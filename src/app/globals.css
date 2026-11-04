@@ -4729,3 +4729,12 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .diag-period .field {
   margin: 0;
 }
+
+/* Access audit: a readable public activity and evenly spaced pending actions. */
+.public-agenda .agenda-row { display: grid; grid-template-columns: 75px minmax(0, 1fr) auto; cursor: default; }
+.pending-account { display: grid; gap: var(--space-4); }
+.pending-account form { margin-top: 0; }
+@media (max-width: 767px) {
+  .public-agenda .agenda-row { grid-template-columns: 1fr auto; }
+  .public-agenda .agenda-row > span:not(.muted) { grid-column: 1 / -1; grid-row: 2; }
+}
