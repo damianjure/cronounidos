@@ -449,6 +449,7 @@ export function MeetingEditor({
   });
   const unavailable = unavailableOn(unavailability, snapshot.metadata.date);
   const headingSummary = editorHeadingSummary({
+    title: snapshot.metadata.title,
     date: snapshot.metadata.date,
     startLocalTime: snapshot.metadata.startLocalTime,
     endLabel,
