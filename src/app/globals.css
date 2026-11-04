@@ -3518,6 +3518,31 @@ main p > a:only-child {
   gap: var(--space-3);
   margin-block: var(--space-3);
 }
+/* «No puedo» is an answer like «Confirmar»: same height, border and radius,
+   so the row of answers reads as one aligned set of buttons. */
+.person-actions > details,
+.editor-toolbar > details {
+  align-self: flex-start;
+}
+.person-actions > details > summary,
+.editor-toolbar > details > summary {
+  min-height: 44px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  font-weight: var(--weight-strong);
+  white-space: nowrap;
+}
+.person-actions > details > summary::after,
+.editor-toolbar > details > summary::after {
+  margin-left: var(--space-1);
+}
+.person-actions > details[open],
+.editor-toolbar > details[open] {
+  flex-basis: 100%;
+}
 .live-timer[data-state="ok"],
 .live-stage-timer[data-state="ok"] {
   color: var(--coverage-green-fg);
