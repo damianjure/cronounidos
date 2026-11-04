@@ -4750,3 +4750,12 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .live-facts dd { margin:0; overflow-wrap:anywhere; }
 .live-control-panel { margin-top:var(--space-5); }
 .live-handover { flex-direction:column; align-items:stretch; max-width:28rem; }
+
+/* Priority is importance, not confirmation: neutral shapes, labelled states. */
+.position-head .pill[data-priority] { background:var(--panel); color:var(--text); border:1px solid var(--control); }
+.position-head .pill[data-priority="critical"] { font-weight:var(--weight-bold); border-width:2px; }
+.position-head .pill[data-priority="required"] { border-style:dashed; }
+.position-actions { display:flex; align-items:center; gap:var(--space-2); }
+.position-actions > button { flex:1; }
+.position-actions .overflow-menu > summary { margin:0; }
+.position-card:has(.position-actions) { padding:var(--space-4); gap:var(--space-2); }

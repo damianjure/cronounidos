@@ -1,3 +1,5 @@
+import { isValidElement, type ReactNode } from "react";
+import { PositionActions } from "@/components/editor/position-actions";
 import { beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { coverageProgress, type MatrixRow } from "@/lib/staffing/coverage";
@@ -166,15 +168,15 @@ it("renders one card per post with who holds it and Reemplazar in view", async (
   expect(html).toContain('aria-label="Guitarra #1"');
   expect(html).toContain("Persona 1");
   expect(html).toContain("Vacante");
-  expect(html).toContain("<summary>Reemplazar</summary>");
-  expect(html).toContain("<summary>Asignar</summary>");
+  expect(html).toContain(">Reemplazar</button>");
+  expect(html).toContain(">Asignar</button>");
 });
 
 it("offers no change actions on a closed meeting", async () => {
   mount([position(1, "Guitarra", "required", "confirmed")], true);
   const html = await render();
   expect(html).toContain("La reunión está cerrada");
-  expect(html).not.toContain("<summary>Reemplazar</summary>");
+  expect(html).not.toContain(">Reemplazar</button>");
 });
 
 it("moves Participantes and Confirmaciones into the overflow menu", async () => {
@@ -188,4 +190,50 @@ it("moves Participantes and Confirmaciones into the overflow menu", async () => 
   ])
     expect(html.indexOf(`href="${href}"`)).toBeGreaterThan(menu);
   expect(html).not.toContain("Volver al cronograma");
+});
+
+it("separates priority shapes from assignment status and hides action forms until opened", async () => {
+  mount([
+    position(1, "Guitarra", "critical", "pending"),
+    position(2, "Bajo", "optional", "unavailable"),
+  ]);
+  const html = await render();
+  expect(html).toContain('data-priority="critical"');
+  expect(html).toContain('data-priority="optional"');
+  expect(html).toContain('data-state="pending"');
+  expect(html).toContain('data-state="unavailable"');
+  expect(html).not.toContain('name="unavailableReason"');
+  expect(html).not.toContain('name="expected"');
+  expect(html).not.toContain("<summary>Ajustar puesto</summary>");
+});
+
+it("keeps concurrency guards and acknowledgment in the server-provided assignment sheet", async () => {
+  const post = position(1, "Guitarra", "required", "confirmed");
+  mount([post]);
+  const tree = await Positions({
+    params: Promise.resolve({ id }),
+    searchParams: Promise.resolve({}),
+  });
+  let slot: ReactNode;
+  function visit(node: ReactNode) {
+    if (Array.isArray(node)) {
+      node.forEach(visit);
+      return;
+    }
+    if (!isValidElement<{ children?: ReactNode; assign?: ReactNode }>(node))
+      return;
+    if (node.type === PositionActions) slot = node.props.assign;
+    visit(node.props.children);
+  }
+  visit(tree);
+  expect(slot).toBeTruthy();
+  const html = renderToStaticMarkup(slot);
+  expect(html).toContain(`name="positionId" value="${post.id}"`);
+  expect(html).toContain(`name="expected" value="${post.assignment!.id}"`);
+  expect(html).toContain('name="version" value="3"');
+  expect(html).toContain('name="status" value="confirmed"');
+  expect(html).toContain('name="respondedAt" value=""');
+  expect(html).toContain('name="ack"');
+  expect(html).toContain('name="unavailableReason"');
+  expect(html).toContain('maxLength="300"');
 });
