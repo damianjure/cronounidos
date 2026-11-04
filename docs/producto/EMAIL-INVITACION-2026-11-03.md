@@ -1,6 +1,6 @@
 # Mail de invitación — qué decir y cómo armarlo
 
-**03/11/2026 · propuesta, sin implementar.** Pedido del propietario: que la persona invitada reciba un mail que explique en pocas líneas qué es la aplicación, qué rol y qué permisos tiene, y cómo entrar. Se revisó qué hacen otras aplicaciones y qué recomiendan las guías.
+**03/11/2026 · propuesta; el 04/11/2026 se implementó la plantilla y los datos (ver [STATUS](../STATUS.md)); falta aplicarla en el panel de Supabase y probarla con envíos reales.** Pedido del propietario: que la persona invitada reciba un mail que explique en pocas líneas qué es la aplicación, qué rol y qué permisos tiene, y cómo entrar. Se revisó qué hacen otras aplicaciones y qué recomiendan las guías.
 
 ## 1. Qué encontré
 

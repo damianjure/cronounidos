@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { adminClient } from "./supabase/admin";
 import { appBaseUrl } from "./app-path";
+import { invitationData } from "./invitation-roles";
 import type { FormResult } from "./ux-forms";
 const claimSchema = z.object({
   ready: z.boolean(),
@@ -19,7 +20,7 @@ export async function sendDirectoryInvitation(
 ): Promise<FormResult> {
   const request = await client
     .from("directory_access_requests")
-    .select("status,user_id,email,person_id")
+    .select("status,user_id,email,person_id,requested_role,team_id")
     .eq("org_id", orgId)
     .eq("id", requestId)
     .maybeSingle();
@@ -100,15 +101,22 @@ export async function sendDirectoryInvitation(
       message:
         "Solicitud incompleta. Consultá con administración antes de reintentar.",
     };
+  // Who invites, which organization and which team go into the email so the
+  // person knows what they are being asked to join. Any failed read just leaves
+  // that line out; it never blocks the invitation.
+  const context = await inviteContext(client, orgId, request.data.team_id);
   let userId: string | null = null;
   let registered = false;
   try {
     const response = await service.auth.admin.inviteUserByEmail(claim.email, {
       redirectTo: `${origin}/auth/confirm`,
-      data: {
-        display_name:
-          `${person.data.first_name} ${person.data.last_name}`.slice(0, 100),
-      },
+      data: invitationData({
+        displayName: `${person.data.first_name} ${person.data.last_name}`,
+        inviter: context.inviter,
+        org: context.org,
+        role: request.data.requested_role,
+        team: context.team,
+      }),
     });
     if (!response.error && response.data.user) {
       userId = response.data.user.id;
@@ -144,4 +152,61 @@ export async function sendDirectoryInvitation(
           ? "Cuenta conservada; falló el registro de membresía. Reintentá solo el registro, sin crear otra persona ni reenviar correo."
           : "Persona guardada; el envío no se pudo confirmar. Requiere revisión antes de reenviar.",
       };
+}
+
+async function inviteContext(
+  client: SupabaseClient,
+  orgId: string,
+  teamId: string | null,
+) {
+  try {
+    return await readInviteContext(client, orgId, teamId);
+  } catch {
+    return { inviter: null, org: null, team: null };
+  }
+}
+async function readInviteContext(
+  client: SupabaseClient,
+  orgId: string,
+  teamId: string | null,
+) {
+  const [user, org, team] = await Promise.all([
+    client.auth.getUser().then(
+      (r) => r.data.user?.id ?? null,
+      () => null,
+    ),
+    client
+      .from("organizations")
+      .select("name")
+      .eq("id", orgId)
+      .maybeSingle()
+      .then(
+        (r) => (r.data?.name as string | undefined) ?? null,
+        () => null,
+      ),
+    teamId
+      ? client
+          .from("teams")
+          .select("name")
+          .eq("org_id", orgId)
+          .eq("id", teamId)
+          .maybeSingle()
+          .then(
+            (r) => (r.data?.name as string | undefined) ?? null,
+            () => null,
+          )
+      : Promise.resolve(null),
+  ]);
+  const inviter = user
+    ? await client
+        .from("profiles")
+        .select("display_name")
+        .eq("user_id", user)
+        .maybeSingle()
+        .then(
+          (r) => (r.data?.display_name as string | undefined) ?? null,
+          () => null,
+        )
+    : null;
+  return { inviter, org, team };
 }

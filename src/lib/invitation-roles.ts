@@ -1,0 +1,105 @@
+// What an invitation says about the role. The wording mirrors the permission
+// presets that approval actually applies (supabase: private.approve_member_core),
+// and it only describes: the real permissions come from the database.
+// «Integrante» is the provisional name of the base role (see STATUS).
+export type InviteRole = "member" | "leader" | "editor" | "planner" | "admin";
+
+type RoleCopy = {
+  label: string;
+  summary: string;
+  perms: string[];
+  limits: string;
+};
+
+export function invitationRole(role: string, team?: string | null): RoleCopy {
+  switch (role) {
+    case "leader":
+      return {
+        label: team ? `Responsable de ${team}` : "Responsable de equipo",
+        summary: "Cuidás que tu equipo tenga cubierto cada puesto.",
+        perms: [
+          "Asignar y confirmar a las personas de tu equipo.",
+          "Ver el programa, a las personas y el contenido de tu equipo.",
+          "Ver el domingo en vivo desde el celular.",
+        ],
+        limits: "No podés crear cuentas ni dar permisos.",
+      };
+    case "editor":
+      return {
+        label: "Editor de cronogramas",
+        summary: "Armás y corregís el programa de las reuniones.",
+        perms: [
+          "Editar cronogramas y sus contenidos.",
+          "Elegir a las personas responsables de cada bloque.",
+          "Ver el programa y el contenido.",
+        ],
+        limits:
+          "No podés gestionar cuentas, contactos ni permisos, ni conducir el en vivo.",
+      };
+    case "planner":
+      return {
+        label: "Producción",
+        summary: "Preparás cada reunión y la conducís el domingo.",
+        perms: [
+          "Preparar y publicar reuniones, y asignar y confirmar a las personas.",
+          "Conducir el en vivo y ver los contactos.",
+          "Ver el programa, a las personas y el contenido.",
+        ],
+        limits: "No podés crear cuentas ni dar permisos a otras personas.",
+      };
+    case "admin":
+      return {
+        label: "Administrador",
+        summary: "Administrás la aplicación y a las personas que entran.",
+        perms: [
+          "Todo lo anterior, más aprobar cuentas y dar permisos.",
+          "Ver los datos privados de contacto.",
+        ],
+        limits: "",
+      };
+    default:
+      return {
+        label: "Integrante",
+        summary: "Seguís el programa de las reuniones donde participás.",
+        perms: [
+          "Ver el programa de las reuniones y el calendario.",
+          "Ver y confirmar lo que te asignen.",
+          "Ver el domingo en vivo desde el celular.",
+        ],
+        limits:
+          "No podés cambiar el programa ni ver datos privados de otras personas.",
+      };
+  }
+}
+
+// The values the email template reads as {{ .Data.* }}. Set by the
+// administrator when inviting; the person cannot change what an email already
+// sent says.
+// Names are typed by an administrator and end up inside an HTML email: markup
+// characters are dropped rather than trusting the template engine to escape.
+const plain = (value: string) => value.replace(/[<>&"`]/g, "").trim();
+
+export function invitationData(input: {
+  displayName: string;
+  inviter?: string | null;
+  org?: string | null;
+  role: string;
+  team?: string | null;
+}) {
+  const copy = invitationRole(
+    input.role,
+    input.team ? plain(input.team) : input.team,
+  );
+  const data: Record<string, string> = {
+    display_name: plain(input.displayName).slice(0, 100),
+    role_label: copy.label,
+    role_summary: copy.summary,
+    role_limits: copy.limits,
+  };
+  if (input.inviter) data.invited_by = plain(input.inviter).slice(0, 100);
+  if (input.org) data.org_name = plain(input.org).slice(0, 100);
+  copy.perms.slice(0, 3).forEach((p, i) => {
+    data[`perm_${i + 1}`] = p;
+  });
+  return data;
+}
