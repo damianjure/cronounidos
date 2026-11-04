@@ -569,3 +569,7 @@ Decisiones del propietario tras la auditoría UX/UI, aplicadas en la migración 
 - El calendario conserva su regla (el resto solo ve las reuniones donde participa), salvo el Responsable, que ve las publicadas. Qué ve Solo ve/Consulta queda como pregunta abierta.
 - **Personas** es para Admin, Programa (incluido Colabora) y el Responsable de su equipo. Colabora, Solo ve y Consulta no la ven: se oculta el acceso, no se muestra una lista vacía.
 - Una pantalla sin permiso responde siempre el mismo 404, sin revelar si el ID existe.
+
+## Acceso a demos internas — 04/11/2026 (A-08)
+
+El propietario pidió restringir `/demo/*` tras elegir entre acceso invitado e inicio de sesión. Se exige una sesión autenticada en cada página (incluidas cuentas pendientes); no se agrega un requisito de Admin ni se conceden permisos sobre datos reales. Sin sesión o sin configuración se devuelve el mismo 404. La comprobación corre en servidor en cada solicitud, no solo en un layout. No cambia grants ni políticas RLS y no necesita una migración de base.

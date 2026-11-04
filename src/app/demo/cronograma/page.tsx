@@ -1,3 +1,4 @@
+import { requireDemoSession } from "@/lib/auth-pages";
 import { AgendaView } from "@/components/agenda/agenda-view";
 import { PrintButton, PrintSheet } from "@/components/agenda/print-sheet";
 import { demoEditor } from "@/lib/editor/demo";
@@ -5,7 +6,8 @@ import { editorAgenda } from "@/lib/agenda/model";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Demo del cronograma" };
 
-export default function DemoAgenda() {
+export default async function DemoAgenda() {
+  await requireDemoSession();
   const { snapshot, catalog } = demoEditor();
   const block = snapshot.blocks[1];
   block.teamId = catalog.teams[0].id;
