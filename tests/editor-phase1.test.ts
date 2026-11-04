@@ -101,14 +101,13 @@ it("says why publishing is blocked, in words", () => {
 });
 
 // B1 row of 72px
-it("the row is 72px: 44px handle and duration, name on one line", () => {
+it("the row is 72px: 44px handle and duration, name wraps up to two lines", () => {
   expect(cssValue(row, "min-height")).toBe("72px");
   expect(cssValue(`${row} .drag-handle`, "min-height")).toBe("44px");
   expect(cssValue(`${row} .duration-field input`, "min-height")).toBe("44px");
   expect(cssValue(`${row} .block-select`, "min-height")).toBe("44px");
-  expect(cssValue(`${row} .block-name-line`, "white-space")).toBe("nowrap");
-  expect(cssValue(`${row} .block-name-line strong`, "text-overflow")).toBe(
-    "ellipsis",
+  expect(cssValue(`${row} .block-name-line strong`, "-webkit-line-clamp")).toBe(
+    "2",
   );
   expect(squash(cssValue(row, "padding-block"))).toBe("0");
 });
