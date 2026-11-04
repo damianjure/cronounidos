@@ -34,6 +34,17 @@ import {
 } from "@/lib/home-admin";
 export const metadata = { title: "Inicio" };
 
+// The title often already carries the date ("ENP 2026 · Viernes 6 de
+// noviembre"); repeating it below reads as a duplicate.
+function titleHasDate(title: string, date: string) {
+  const day = String(Number(date.slice(8, 10)));
+  const month = dateLabel(date).toLowerCase().split(" de ")[1]?.split(" ")[0];
+  const t = title.toLowerCase();
+  return (
+    Boolean(month) && t.includes(month!) && new RegExp(`\\b${day}\\b`).test(t)
+  );
+}
+
 export default async function Dashboard() {
   const access = await requireAccess();
   if (access.state !== "approved") return null;
@@ -291,15 +302,18 @@ export default async function Dashboard() {
               {nextMeeting.title}
             </Link>
           </h2>
-          <p>
-            <time dateTime={nextMeeting.date}>
-              {dateLabel(nextMeeting.date)}
-            </time>
-          </p>
+          {!titleHasDate(nextMeeting.title, nextMeeting.date) && (
+            <p>
+              <time dateTime={nextMeeting.date}>
+                {dateLabel(nextMeeting.date)}
+              </time>
+            </p>
+          )}
           {totalAreas > 0 && (
             <>
               <p className="home-next-areas">
                 Áreas listas {readyAreas} de {totalAreas}
+                {readyAreas === 0 ? " · Sin empezar" : ""}
               </p>
               <div
                 className="home-progress"

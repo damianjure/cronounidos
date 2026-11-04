@@ -55,3 +55,12 @@ export function statusLabel(status: string) {
 export function liveLabel(status: string) {
   return status === "finished" ? "Ver ejecución" : "Modo en vivo";
 }
+export function stateHint(status: string) {
+  return status === "published"
+    ? "Visible para el equipo."
+    : status === "cancelled"
+      ? "No se va a realizar."
+      : status === "finished"
+        ? "Ya se realizó."
+        : "Solo la ven quienes la editan.";
+}

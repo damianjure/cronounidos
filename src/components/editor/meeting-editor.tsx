@@ -658,8 +658,10 @@ export function MeetingEditor({
         <>
           <div className="editor-mobile-heading">
             <h1>{snapshot.metadata.title}</h1>
-            <p>{headingSummary.schedule}</p>
             <div className="editor-mobile-state">
+              <span className="editor-mobile-schedule">
+                {headingSummary.schedule}
+              </span>
               <span className="editor-draft-badge">
                 {headingSummary.draftBadge}
               </span>
