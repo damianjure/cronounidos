@@ -47,6 +47,10 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## Pendiente
 
+### Para ver con el propietario
+
+- **Plan de testeo full, análisis de UX y recorrido guiado:** [PLAN-TESTEO-FULL-Y-RECORRIDO-2026-11-04](producto/PLAN-TESTEO-FULL-Y-RECORRIDO-2026-11-04.md). Es un plan, **sin ejecutar**, y hay que revisarlo con el propietario: tiene seis decisiones abiertas (conexión USB, cuentas en Preview, voluntarios, si se puede reorganizar el menú, la librería Motion y dónde vive el recorrido). Solo la Fase 1 (auditoría de UX por lectura del código) está hecha, en el PR #120.
+
 ### Contraseñas, perfil e invitaciones (03–04/11/2026)
 
 **Autorizaciones y acciones del propietario**
