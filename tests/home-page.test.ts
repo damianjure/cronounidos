@@ -51,13 +51,13 @@ afterEach(() => vi.useRealTimers());
 it("shows the next meeting as a card and the others under «Después»", async () => {
   const html = await render();
   expect(html).toContain("Próxima reunión");
-  expect(html).toContain("domingo 8 de noviembre");
+  expect(html).toContain("Domingo 8 de noviembre");
   expect(html).toContain("10:00");
   expect(html).toContain("Duración 2 h");
   expect(html).toContain(`href="/reuniones/${A}"`);
   expect(html).toContain("Ver horario completo");
   expect(html).toContain("Después");
-  expect(html).toContain("domingo 15 de noviembre");
+  expect(html).toContain("Domingo 15 de noviembre");
   expect(html).toContain(`href="/reuniones/${B}"`);
 });
 

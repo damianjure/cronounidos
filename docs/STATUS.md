@@ -7,6 +7,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 ### Arreglos de la auditoría UX/UI — en curso (04/11/2026)
 
 - Rama local `feat/ux-audit-fixes-2` (el nombre `feat/ux-audit-fixes` ya lo usa otro worktree), sin push ni PR. Slice 0: integrados 17 commits de las ramas de auditoría B (6), F (5) y E (6 de UI) sin conflictos. Verificado: `eslint src tests scripts`, `typecheck`, `format:check`, `build` y tests en verde (con `--maxWorkers=2`; con todos los workers la suite integrada agota el tiempo por carga). Falta: componentes compartidos, permisos/RLS, y los slices por área.
+- Slice 1 (componentes compartidos): campo de fecha/hora de iOS ya no desborda la tarjeta (FB-B-07; reproducido y corregido en iPhone 17e; en iOS un campo de fecha vacío no muestra formato), barra inferior de 5 pestañas con separación (A-10, G-01), fechas públicas sin «De» (A-03), error de formulario con caja de peligro (A-01) y enlace subrayado en avisos (A-02), motivo con rango propio por uso (FB-B-04), hora de revisión en 24 h (FB-B-09) y aviso «Deshacer» de 8 s (FB-B-02). **No se reprodujo** el textarea sin caja (C-09, FB-H-08): ya tiene borde en claro y oscuro. Menú «…» (FB-B-03/05): solo se acotó el ancho al viewport; no se reprodujo el desborde. Los chips `.pill` y el acceso denegado único van en sus slices de área y de permisos.
 - La migración `material_capabilities` de la rama E va dentro del slice de permisos.
 
 ### Auditorías de UX — cerradas, salvo decisiones de diseño (04/11/2026)

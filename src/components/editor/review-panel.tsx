@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { dateTimeLabel } from "@/lib/date-label";
 import { useReasonPrompt } from "@/components/ui/reason-dialog";
 import {
   returnReview,
@@ -26,6 +27,7 @@ export function ReviewPanel({
   dirty,
   busy,
   blockCount,
+  timezone,
 }: {
   meetingId: string;
   version: number;
@@ -35,6 +37,7 @@ export function ReviewPanel({
   dirty: boolean;
   busy: boolean;
   blockCount: number;
+  timezone: string;
 }) {
   const [working, setWorking] = useState(false);
   const [error, setError] = useState("");
@@ -64,6 +67,8 @@ export function ReviewPanel({
         "Quien lo preparó va a ver este motivo. El cronograma publicado no cambia.",
       confirmLabel: "Devolver",
       cancelLabel: "Cancelar",
+      minLength: 1,
+      maxLength: 500,
     });
     if (!reason) return;
     setWorking(true);
@@ -75,10 +80,7 @@ export function ReviewPanel({
     toast.success("Borrador devuelto.");
   }
   const sentAt = review?.submittedAt
-    ? new Date(review.submittedAt).toLocaleString("es-AR", {
-        dateStyle: "short",
-        timeStyle: "short",
-      })
+    ? dateTimeLabel(review.submittedAt, timezone)
     : null;
   return (
     <section className="review-panel" aria-label="Revisión del borrador">

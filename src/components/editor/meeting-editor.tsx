@@ -480,6 +480,7 @@ export function MeetingEditor({
       dirty={dirty}
       busy={busy}
       blockCount={snapshot.blocks.length}
+      timezone={snapshot.metadata.timezone}
     />
   );
   async function requestPublish() {
