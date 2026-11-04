@@ -249,7 +249,7 @@ export default async function Songs({
             href={tagLink(value)}
             aria-current={tag === value ? "true" : undefined}
           >
-            {tag === value ? `✓ ${label}` : label}
+            {label}
           </Link>
         ))}
       </nav>

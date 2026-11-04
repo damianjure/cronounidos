@@ -66,13 +66,19 @@ export default async function Material({
       )}
       {view.data.blocks.map((b) => (
         <section
-          className="panel"
+          className="panel stack"
           key={b.blockKey}
           aria-labelledby={`b-${b.blockKey}`}
         >
-          <h2 id={`b-${b.blockKey}`}>
-            {b.name} · {b.state === "prepared" ? "Preparado" : "Nuevo"}
-          </h2>
+          <div className="editor-toolbar">
+            <span
+              className="pill"
+              data-tone={b.state === "prepared" ? undefined : "pending"}
+            >
+              {b.state === "prepared" ? "Preparado" : "Nuevo"}
+            </span>
+          </div>
+          <h2 id={`b-${b.blockKey}`}>{b.name}</h2>
           {b.songs.map((s) => (
             <div key={s.songId}>
               <h3>{s.title}</h3>
@@ -96,7 +102,7 @@ export default async function Material({
               </pre>
             </div>
           ))}
-          <ul>
+          <ul style={{ margin: 0, paddingLeft: "var(--space-4)" }}>
             {linkRows
               .filter((l) => l.blockKey === b.blockKey)
               .map((l) => (
@@ -122,7 +128,7 @@ export default async function Material({
                   <SubmitButton>Marcar como preparado</SubmitButton>
                 </form>
               )}
-              <details>
+              <details className="panel">
                 <summary>Cargar canción y letra de un grupo o especial</summary>
                 <form action={addNote} className="stack">
                   <input type="hidden" name="meetingId" value={id} />
@@ -143,7 +149,7 @@ export default async function Material({
                   <SubmitButton variant="outline">Cargar</SubmitButton>
                 </form>
               </details>
-              <details>
+              <details className="panel">
                 <summary>Agregar enlace (Canva, Drive…)</summary>
                 <form action={addLink} className="stack">
                   <input type="hidden" name="meetingId" value={id} />

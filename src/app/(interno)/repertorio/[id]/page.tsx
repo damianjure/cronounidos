@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
+import { dateLabel } from "@/lib/date-label";
 import { SubmitButton } from "@/components/submit-button";
 import { externalService } from "@/lib/media-links";
 import { errorText } from "@/lib/music/errors";
@@ -16,6 +17,7 @@ import {
   removeLink,
   removeSong,
   savePlaylist,
+  saveSongPrivate,
   shareRepertoire,
 } from "./actions";
 import { EmptyState } from "@/components/empty-state";
@@ -28,6 +30,7 @@ const okText: Record<string, string> = {
   compartido: "Repertorio compartido. Las otras áreas reciben un aviso.",
   enlace: "Enlace agregado.",
   "enlace-quitado": "Enlace quitado.",
+  privado: "Cifrado y nota interna guardados.",
 };
 const tagText = {
   choir: "Coro",
@@ -47,6 +50,21 @@ function Hidden({ id, version }: { id: string; version: number }) {
 export const metadata = { title: "Repertorio" };
 
 // The song cards are panels: .member-list would zero their padding.
+const MUSICAL_KEYS = [
+  "C",
+  "C#",
+  "Db",
+  "D",
+  "Eb",
+  "E",
+  "F",
+  "F#",
+  "G",
+  "Ab",
+  "A",
+  "Bb",
+  "B",
+].flatMap((k) => [k, `${k}m`]);
 const plainList = { listStyle: "none", padding: 0, margin: 0 } as const;
 
 export default async function RepertoirePage({
@@ -89,6 +107,14 @@ export default async function RepertoirePage({
   );
   const linkRows = links.success ? links.data : [];
   const data = view.data;
+  const meetingRow = await a.client
+    .from("meetings")
+    .select("title,date")
+    .eq("id", id)
+    .maybeSingle();
+  const meetingLine = meetingRow.data
+    ? `${meetingRow.data.title} · ${dateLabel(meetingRow.data.date)}`
+    : null;
 
   if (data.scope === "music")
     return (
@@ -97,6 +123,7 @@ export default async function RepertoirePage({
         data={data}
         q={(query.q ?? "").slice(0, 200)}
         links={linkRows}
+        meetingLine={meetingLine}
         message={message}
         a={a}
       />
@@ -109,6 +136,11 @@ export default async function RepertoirePage({
       <div className="page-heading">
         <div>
           <h1>Repertorio</h1>
+          {meetingLine && (
+            <p>
+              <strong>{meetingLine}</strong>
+            </p>
+          )}
           <p className="muted">
             {data.scope === "multimedia"
               ? data.inPreparation
@@ -119,7 +151,9 @@ export default async function RepertoirePage({
                 : "Música todavía no compartió el repertorio."}
           </p>
         </div>
-        <Link href="/repertorio">Volver</Link>
+        <Link className="button button-outline" href="/repertorio">
+          ← Reuniones
+        </Link>
       </div>
       {message}
       <ol className="stack" style={plainList}>
@@ -158,6 +192,7 @@ async function MusicScreen({
   data,
   q,
   links,
+  meetingLine,
   message,
   a,
 }: {
@@ -165,6 +200,7 @@ async function MusicScreen({
   data: MusicView;
   q: string;
   links: { id: string; blockKey: string; label: string; url: string }[];
+  meetingLine: string | null;
   message: React.ReactNode;
   a: Extract<Awaited<ReturnType<typeof requireAccess>>, { state: "approved" }>;
 }) {
@@ -200,6 +236,11 @@ async function MusicScreen({
       <div className="page-heading">
         <div>
           <h1>Repertorio</h1>
+          {meetingLine && (
+            <p>
+              <strong>{meetingLine}</strong>
+            </p>
+          )}
           <p className="muted">
             {data.locked
               ? "El vivo ya empezó: el repertorio quedó bloqueado."
@@ -208,7 +249,9 @@ async function MusicScreen({
                 : "Todavía no lo compartiste con las otras áreas."}
           </p>
         </div>
-        <Link href="/repertorio">Volver</Link>
+        <Link className="button button-outline" href="/repertorio">
+          ← Reuniones
+        </Link>
       </div>
       {message}
       <div className="stack">
@@ -225,6 +268,38 @@ async function MusicScreen({
                 <pre style={{ whiteSpace: "pre-wrap" }}>{s.chords}</pre>
               )}
               {s.notes && <p className="muted">Nota interna: {s.notes}</p>}
+              {editable && (
+                <details>
+                  <summary>Cifrado y nota interna</summary>
+                  <form action={saveSongPrivate} className="stack">
+                    <Hidden id={id} version={data.version} />
+                    <input type="hidden" name="songId" value={s.songId} />
+                    <p className="muted">
+                      Solo Música lo ve y vale para todas las reuniones donde
+                      esté esta canción.
+                    </p>
+                    <label className="field">
+                      Cifrado
+                      <textarea
+                        name="chords"
+                        rows={5}
+                        maxLength={20000}
+                        defaultValue={s.chords ?? ""}
+                      />
+                    </label>
+                    <label className="field">
+                      Nota interna
+                      <textarea
+                        name="notes"
+                        rows={3}
+                        maxLength={5000}
+                        defaultValue={s.notes ?? ""}
+                      />
+                    </label>
+                    <SubmitButton variant="outline">Guardar</SubmitButton>
+                  </form>
+                </details>
+              )}
               {editable && (
                 <div className="editor-toolbar">
                   {(["up", "down"] as const).map((dir) => (
@@ -317,7 +392,14 @@ async function MusicScreen({
               {blockSelect}
               <label className="field">
                 Tono (opcional)
-                <input name="key" maxLength={12} />
+                <select name="key" defaultValue="">
+                  <option value="">Sin tono</option>
+                  {MUSICAL_KEYS.map((k) => (
+                    <option key={k} value={k}>
+                      {k}
+                    </option>
+                  ))}
+                </select>
               </label>
               <SubmitButton>Cargar y agregar</SubmitButton>
             </form>
