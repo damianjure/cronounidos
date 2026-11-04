@@ -5,7 +5,10 @@ import { googleAuthEnabled, googleAuthorizeUrl } from "@/lib/google-auth";
 import { appBaseUrl } from "@/lib/app-path";
 import { redirect } from "next/navigation";
 import { serverClient } from "@/lib/supabase/server";
-import { credentials } from "@/lib/auth-validation";
+import { credentials, loginInput } from "@/lib/auth-validation";
+import { authFailure, authFailureMessage } from "@/lib/auth-errors";
+import { pwnedCount } from "@/lib/password-breach";
+import { PASSWORD_MESSAGES, validateNewPassword } from "@/lib/password-policy";
 import { supabaseConfig } from "@/lib/env";
 import { accessRequestOrgSlug } from "@/lib/access-request";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
@@ -37,29 +40,70 @@ export async function authAction(
       redirectTo: `${origin}/auth/confirm`,
     });
     if (error)
-      return { message: "No se pudo enviar el correo. Intentá nuevamente." };
+      return {
+        message: authFailureMessage(
+          error,
+          "No se pudo enviar el correo. Intentá nuevamente.",
+        ),
+      };
     return {
       ok: true,
       message: "Si existe una cuenta para ese correo, vas a recibir un enlace.",
     };
   }
-  const parsed = credentials.safeParse({ email, password });
-  if (!parsed.success)
-    return {
-      message: "Revisá los campos indicados.",
-      fieldErrors: fieldErrors(parsed.error.issues, {
-        email: { name: "email", message: "Ingresá un correo válido." },
-        password: {
-          name: "password",
-          message: "Usá entre 10 y 128 caracteres.",
-        },
-      }),
-    };
-  const client = await serverClient();
-  // Changing identity hides the previous copy even if navigation is interrupted.
-  const jar = await cookies();
-  revokedOfflineCookies().forEach((cookie) => jar.set(cookie));
+  if (mode === "login") {
+    const parsed = loginInput.safeParse({ email, password });
+    if (!parsed.success)
+      return {
+        message: "Revisá los campos indicados.",
+        fieldErrors: fieldErrors(parsed.error.issues, {
+          email: { name: "email", message: "Ingresá un correo válido." },
+          password: { name: "password", message: "Ingresá tu contraseña." },
+        }),
+      };
+    const client = await serverClient();
+    // Changing identity hides the previous copy even if navigation is interrupted.
+    const jar = await cookies();
+    revokedOfflineCookies().forEach((cookie) => jar.set(cookie));
+    const { error } = await client.auth.signInWithPassword({ email, password });
+    if (error)
+      return {
+        message: "No pudimos ingresar. Revisá el correo y la contraseña.",
+      };
+    redirect("/inicio");
+  }
+
+  // From here on a new password is being chosen (sign-up or reset).
+  const confirm = String(form.get("passwordConfirm") ?? "");
+  const rejectPassword = (
+    field: "password" | "passwordConfirm",
+    message: string,
+  ): AuthResult => ({
+    message: "Revisá los campos indicados.",
+    fieldErrors: { [field]: message },
+  });
+  // Both checks are cheap and local; the leak lookup comes last and never blocks
+  // when the service is unreachable.
+  const checkPassword = async (context: { email?: string; name?: string }) => {
+    const problem = validateNewPassword({ password, confirm, ...context });
+    if (problem)
+      return rejectPassword(problem.field, PASSWORD_MESSAGES[problem.issue]);
+    const leaked = await pwnedCount(password);
+    if (leaked === null) console.warn("auth.pwned_unavailable");
+    if (leaked)
+      return rejectPassword(
+        "password",
+        "Esa contraseña apareció en filtraciones de datos. Elegí otra.",
+      );
+    return null;
+  };
+
   if (mode === "signup") {
+    if (!credentials.shape.email.safeParse(email).success)
+      return {
+        message: "Revisá los campos indicados.",
+        fieldErrors: { email: "Ingresá un correo válido." },
+      };
     const displayName = String(form.get("displayName") ?? "").trim();
     if (displayName.length < 2 || displayName.length > 100)
       return {
@@ -68,6 +112,11 @@ export async function authAction(
           displayName: "Ingresá tu nombre (entre 2 y 100 caracteres).",
         },
       };
+    const rejected = await checkPassword({ email, name: displayName });
+    if (rejected) return rejected;
+    const client = await serverClient();
+    const jar = await cookies();
+    revokedOfflineCookies().forEach((cookie) => jar.set(cookie));
     const { error } = await client.auth.signUp({
       email,
       password,
@@ -77,32 +126,38 @@ export async function authAction(
       },
     });
     if (error)
-      return {
-        message:
-          "No se pudo registrar la cuenta. Verificá los datos o intentá nuevamente.",
-      };
+      return authFailure(
+        error,
+        "No se pudo registrar la cuenta. Verificá los datos o intentá nuevamente.",
+      );
     return {
       ok: true,
       message:
         "Revisá tu correo para verificar la cuenta. Después ingresá y solicitá acceso; un administrador debe aprobarlo.",
     };
   }
-  if (mode === "update") {
-    const {
-      data: { user },
-      error: verificationError,
-    } = await client.auth.getUser();
-    if (verificationError || !user)
-      return { message: "El enlace expiró. Solicitá uno nuevo." };
-    const { error } = await client.auth.updateUser({ password });
-    if (error) return { message: "No se pudo actualizar la contraseña." };
-    redirect("/inicio");
-  }
-  const { error } = await client.auth.signInWithPassword({ email, password });
-  if (error)
-    return {
-      message: "No pudimos ingresar. Revisá el correo y la contraseña.",
-    };
+
+  // mode === "update": the session comes from the recovery link, so the form
+  // asks for the new password only (never the email again).
+  const client = await serverClient();
+  const jar = await cookies();
+  revokedOfflineCookies().forEach((cookie) => jar.set(cookie));
+  const {
+    data: { user },
+    error: verificationError,
+  } = await client.auth.getUser();
+  if (verificationError || !user)
+    return { message: "El enlace expiró. Solicitá uno nuevo." };
+  const rejected = await checkPassword({
+    email: user.email ?? undefined,
+    name:
+      typeof user.user_metadata?.display_name === "string"
+        ? user.user_metadata.display_name
+        : undefined,
+  });
+  if (rejected) return rejected;
+  const { error } = await client.auth.updateUser({ password });
+  if (error) return authFailure(error, "No se pudo actualizar la contraseña.");
   redirect("/inicio");
 }
 export async function signOut() {

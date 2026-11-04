@@ -3,6 +3,12 @@ export const credentials = z.object({
   email: z.email().max(254),
   password: z.string().min(10, "Usá al menos 10 caracteres.").max(128),
 });
+// Signing in never re-checks the password policy: accounts made under an older
+// rule must still be able to enter. Only presence and a sane ceiling.
+export const loginInput = z.object({
+  email: z.email().max(254),
+  password: z.string().min(1).max(128),
+});
 export const adminInput = z
   .object({
     orgId: z.uuid(),

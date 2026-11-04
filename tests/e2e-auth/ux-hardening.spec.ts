@@ -110,6 +110,9 @@ test("alta con nombre vacío de espacios muestra error vinculado sin enviar corr
     .getByLabel("Contraseña", { exact: true })
     .fill("clave-ficticia-segura");
   await page
+    .getByLabel("Repetí la contraseña", { exact: true })
+    .fill("clave-ficticia-segura");
+  await page
     .getByRole("button", { name: "Crear una cuenta", exact: true })
     .click();
   const name = page.getByLabel("Nombre visible", { exact: true });
