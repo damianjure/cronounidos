@@ -4,6 +4,10 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Auditoría de UX, fase 1 (lectura del código) — 04/11/2026 · PR pendiente (borrador)
+
+- Informe [UX-AUDITORIA-FASE1-2026-11-04](informes/UX-AUDITORIA-FASE1-2026-11-04.md): 10 hallazgos de comprensión sobre «Mi espacio» (Inicio, Mi área, Configuración, Avisos, Feedback, Disponibilidad y Más). Es lectura del código: **no se vio ninguna pantalla ni se probó con personas**; cada hallazgo indica cómo confirmarlo en dispositivo. Sin cambios en la app. Lo más urgente de confirmar: si en escritorio hay alguna ruta visible para cerrar sesión (U2).
+
 ### Docs ordenados, Prettier exigido y procedimiento local — 03/11/2026 · PR pendiente (borrador)
 
 - `docs/` reorganizado en `informes/`, `producto/` y `archivo/` (37 documentos fechados, `diagramas/` y `qa/`), con los enlaces reescritos y los 7 enlaces rotos de `investigacion/` corregidos. Detalle: [DECISIONS](DECISIONS.md#reorganización-de-docs--03112026).
