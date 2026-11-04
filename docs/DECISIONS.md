@@ -573,3 +573,7 @@ Decisiones del propietario tras la auditoría UX/UI, aplicadas en la migración 
 ## Acceso a demos internas — 04/11/2026 (A-08)
 
 El propietario pidió restringir `/demo/*` tras elegir entre acceso invitado e inicio de sesión. Se exige una sesión autenticada en cada página (incluidas cuentas pendientes); no se agrega un requisito de Admin ni se conceden permisos sobre datos reales. Sin sesión o sin configuración se devuelve el mismo 404. La comprobación corre en servidor en cada solicitud, no solo en un layout. No cambia grants ni políticas RLS y no necesita una migración de base.
+
+## Participantes tras la auditoría — 04/11/2026 (FB-C-03)
+
+El propietario aceptó mantener el 404 fuera de Admin/Programa, sin ampliar visibilidad. La página se limita al acceso existente de gestión de participantes (Admin y Responsable de Programa, comprobado por `list_meeting_groups`), no muestra una lista vacía a otros perfiles. Los RPC de consulta/confirmación personal conservan sus reglas: este cambio de pantalla no modifica grants ni políticas RLS.

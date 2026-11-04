@@ -165,11 +165,14 @@ export default async function Positions({
         </div>
         <p className="coverage-state">{coverageStateLabel(coverage)}</p>
       </section>
-      <p className="notice">
-        Los puestos y su cobertura son operativos: se actualizan inmediatamente.
-        No modifican las actividades publicadas. Cada reemplazo comienza
-        pendiente y conserva el historial anterior.
-      </p>
+      <details className="page-help">
+        <summary>Cómo se actualizan los puestos y su cobertura</summary>
+        <p>
+          Los puestos y su cobertura son operativos: se actualizan
+          inmediatamente. No modifican las actividades publicadas. Cada
+          reemplazo comienza pendiente y conserva el historial anterior.
+        </p>
+      </details>
       {query.error && (
         <p role="alert" className="error">
           {query.error === "conflicto"

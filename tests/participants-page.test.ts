@@ -70,11 +70,11 @@ const render = async (rows: unknown[]) => {
 };
 beforeEach(() => vi.resetAllMocks());
 
-it("shows the Puestos tab as the current section", async () => {
+it("shows Participantes, not Puestos, as the current section", async () => {
   const html = await render([row(1)]);
   expect(html).toContain('aria-label="Secciones de la reunión"');
   expect(html).toMatch(
-    /aria-current="page"[^>]*href="\/cronograma\/[^"]+\/puestos"/,
+    /aria-current="page"[^>]*href="\/cronograma\/[^"]+\/participantes"/,
   );
 });
 
@@ -102,4 +102,44 @@ it("keeps Confirmar and No puede in view and tucks Quitar into the menu", async 
 it("offers no Quitar when the row cannot be removed", async () => {
   const html = await render([row(1, { canRemove: false })]);
   expect(html).not.toContain(">Quitar<");
+});
+
+it.each(["Forbidden", "permission denied"])(
+  "denies the whole page before reading participant rows (%s)",
+  async (message) => {
+    const rpc = vi
+      .fn()
+      .mockResolvedValue({ data: null, error: { message, code: "42501" } });
+    m.access.mockResolvedValue({
+      state: "approved",
+      orgId: "org",
+      client: { rpc },
+    });
+    await expect(
+      Participants({
+        params: Promise.resolve({ id }),
+        searchParams: Promise.resolve({}),
+      }),
+    ).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledWith("list_meeting_groups", { p_org: "org" });
+  },
+);
+it("does not disguise a groups transport failure as an empty page", async () => {
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    client: {
+      rpc: vi.fn().mockResolvedValue({
+        data: null,
+        error: { message: "connection lost", code: "08006" },
+      }),
+    },
+  });
+  await expect(
+    Participants({
+      params: Promise.resolve({ id }),
+      searchParams: Promise.resolve({}),
+    }),
+  ).rejects.toThrow("No se pudieron verificar los permisos de participantes.");
 });
