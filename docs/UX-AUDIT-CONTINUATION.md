@@ -1,6 +1,6 @@
 # Continuación de los arreglos de la auditoría UX/UI
 
-Documento de traspaso entre agentes. Estado al 04/11/2026: slices 0–3 hechos con límites de verificación en STATUS; siguen 4–9. Rama local `feat/ux-audit-fixes-2` , sin push ni PR.
+Documento de traspaso entre agentes. Estado al 04/11/2026: slices 0–4 hechos con límites de verificación en STATUS; sigue 5, esperando decisión FB-C-03. Rama local `feat/ux-audit-fixes-2` , sin push ni PR.
 
 ## Fuentes (leer antes de tocar nada)
 
@@ -21,11 +21,14 @@ Documento de traspaso entre agentes. Estado al 04/11/2026: slices 0–3 hechos c
 - Slice 1 (`97cbd79`): componentes compartidos (fechas iOS, barra inferior, motivo con rango, hora 24 h, «Deshacer» 8 s, etc.).
 - Slice 2 (`29aadf8`, `50180c6`): `material_capabilities`; el Responsable edita, comparte y ve cobertura de puestos de su equipo; Personas oculta para Colabora/Solo ve/Consulta; 404 único.
 
-## Pendiente (en orden)
+- Slice 3 (`be2c5f0`, `e9f07f3`): acceso y cuenta; límites en STATUS.
+- Slice 4: envío/reenvío de revisión y error legible; verificación completa en STATUS.
+
+## Continuación (en orden)
 
 3. Acceso/cuenta (A): construido en dos unidades; `be2c5f0` protege demos y salida, más perfil/público. A-08 resuelto: exigir sesión, sin filtro nuevo de rol. `/salida` pide confirmar cuando hay sesión y solo anuncia cierre después del `signOut`. Ver STATUS para tests y límites (incluido simulador pendiente).
 4. Cronograma/editor (B): FB-B-01/FB-H-07, ocultar «Enviar a revisión» sin borrador con cambios, texto «Primero editá el cronograma» y mapear `'Draft revision required'` en `readableError` (`src/lib/editor/model.ts`, `src/lib/editor/review.ts`).
-5. En vivo/puestos/participantes/equipo (C): decisión abierta FB-C-03 (`participantes` denegado o solo lectura). «En vivo» en la barra inferior para quien pueda iniciar/cerrar. Colores de estado C-08.
+5. En vivo/puestos/participantes/equipo (C): **esperando al propietario antes de escribir código**; decisión abierta FB-C-03 (`participantes` denegado o solo lectura). «En vivo» en la barra inferior para quien pueda iniciar/cerrar. Colores de estado C-08.
 6. Confirmaciones/cobertura/calendario/avisos (D): decisión abierta FB-D-01 (calendario para Solo ve/Consulta; `docs/DECISIONS.md` y los tests dicen «solo reuniones donde participa»). Colores D-05.
 7. Repertorio/pedidos (E): decisiones abiertas FB-E-02/03 (Responsable de Música ve la biblioteca; «hacer pedidos» solo Pastor).
 8. Personas/admin/Más (F), incl. FB-H-05 (`extraLinks` invertido).

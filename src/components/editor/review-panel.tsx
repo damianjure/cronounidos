@@ -27,6 +27,8 @@ export function ReviewPanel({
   dirty,
   busy,
   blockCount,
+  revisionId,
+  publishedRevisionId,
   timezone,
 }: {
   meetingId: string;
@@ -37,6 +39,8 @@ export function ReviewPanel({
   dirty: boolean;
   busy: boolean;
   blockCount: number;
+  revisionId: string | null;
+  publishedRevisionId: string | null;
   timezone: string;
 }) {
   const [working, setWorking] = useState(false);
@@ -48,8 +52,15 @@ export function ReviewPanel({
     dirty,
     busy,
     blockCount,
+    revisionId,
+    publishedRevisionId,
   });
-  if (!state.showSubmit && !state.showPending && !state.showReturned)
+  if (
+    !state.showSubmit &&
+    !state.showPending &&
+    !state.showReturned &&
+    !state.submitNote
+  )
     return null;
   async function send() {
     setWorking(true);
@@ -109,11 +120,9 @@ export function ReviewPanel({
           >
             {state.resubmit ? "Reenviar a revisión" : "Enviar a revisión"}
           </Button>
-          {state.submitNote && (
-            <p className="review-note">{state.submitNote}</p>
-          )}
         </>
       )}
+      {state.submitNote && <p className="review-note">{state.submitNote}</p>}
       {state.showReview && (
         <Button
           variant="outline"

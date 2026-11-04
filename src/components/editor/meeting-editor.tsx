@@ -61,6 +61,7 @@ import { BlockPicker } from "./block-picker";
 import { CatalogChoices as Choices } from "./catalog-choices";
 import { useUnsavedChanges } from "./use-unsaved-changes";
 import { ReviewPanel } from "./review-panel";
+import { reviewAfterSave } from "@/lib/editor/review";
 import type { MeetingReview } from "@/lib/editor/review";
 import {
   blockPresentation,
@@ -347,6 +348,7 @@ export function MeetingEditor({
       setLastSaved(result.snapshot);
       // Publishing the draft closes its pending review (the database clears it).
       if (publish) setReview(null);
+      else setReview(reviewAfterSave);
       // Success is transient; errors stay inline next to the work.
       toast.success(
         demo
@@ -480,6 +482,8 @@ export function MeetingEditor({
       dirty={dirty}
       busy={busy}
       blockCount={snapshot.blocks.length}
+      revisionId={snapshot.revisionId}
+      publishedRevisionId={snapshot.publishedRevisionId}
       timezone={snapshot.metadata.timezone}
     />
   );

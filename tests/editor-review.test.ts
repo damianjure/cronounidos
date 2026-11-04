@@ -8,7 +8,11 @@ import {
   returnReview,
   submitForReview,
 } from "../src/app/(interno)/cronograma/actions";
-import { reviewPanelState, reviewSchema } from "../src/lib/editor/review";
+import {
+  reviewAfterSave,
+  reviewPanelState,
+  reviewSchema,
+} from "../src/lib/editor/review";
 
 const meeting = "11111111-1111-4111-8111-111111111111";
 const pending = {
@@ -21,7 +25,14 @@ const pending = {
 };
 
 describe("reviewPanelState", () => {
-  const base = { dirty: false, busy: false, blockCount: 2, review: null };
+  const base = {
+    dirty: false,
+    busy: false,
+    blockCount: 2,
+    review: null,
+    revisionId: "draft",
+    publishedRevisionId: "published",
+  };
   it("offers sending to who cannot publish, and asks to save first", () => {
     expect(reviewPanelState({ ...base, canPublish: false })).toMatchObject({
       showSubmit: true,
@@ -94,6 +105,52 @@ describe("reviewPanelState", () => {
       }).staleNote,
     ).toContain("editó después");
   });
+  it.each([
+    [null, null],
+    ["published", "published"],
+    [null, "published"],
+  ])(
+    "hides submission without a saved draft (%s, %s)",
+    (revisionId, publishedRevisionId) => {
+      const state = reviewPanelState({
+        ...base,
+        canPublish: false,
+        revisionId,
+        publishedRevisionId,
+      });
+      expect(state.showSubmit).toBe(false);
+      expect(state.submitNote).toBe(
+        "Primero editá el cronograma: no hay cambios para revisar.",
+      );
+    },
+  );
+  it("allows the first saved draft before initial publication", () => {
+    expect(
+      reviewPanelState({
+        ...base,
+        canPublish: false,
+        publishedRevisionId: null,
+      }),
+    ).toMatchObject({ showSubmit: true, submitDisabled: false });
+  });
+  it("asks to save unsaved changes without offering an invalid submission", () => {
+    expect(
+      reviewPanelState({
+        ...base,
+        canPublish: false,
+        revisionId: "published",
+        dirty: true,
+      }),
+    ).toMatchObject({
+      showSubmit: false,
+      submitNote: "Guardá el borrador antes de enviarlo a revisión.",
+    });
+  });
+  it("does not tell publishers to create a draft for review", () => {
+    expect(
+      reviewPanelState({ ...base, canPublish: true, revisionId: null }),
+    ).toMatchObject({ showSubmit: false, submitNote: null });
+  });
   it("parses the database payload and rejects other shapes", () => {
     expect(reviewSchema.parse(null)).toBeNull();
     expect(reviewSchema.parse(pending)?.status).toBe("pending");
@@ -102,6 +159,20 @@ describe("reviewPanelState", () => {
 });
 
 describe("review actions", () => {
+  it("explains a draft removed or published before the review request", async () => {
+    m.context.mockResolvedValue({
+      client: {
+        rpc: vi.fn().mockResolvedValue({
+          data: null,
+          error: { code: "P0001", message: "Draft revision required" },
+        }),
+      },
+    });
+    await expect(submitForReview(meeting, 4)).resolves.toEqual({
+      ok: false,
+      message: "Primero editá el cronograma: no hay cambios para revisar.",
+    });
+  });
   it("send the saved version and return the review", async () => {
     const rpc = vi
       .fn()
@@ -157,5 +228,29 @@ describe("review actions", () => {
       ok: false,
       message: "Acceso no autorizado.",
     });
+  });
+});
+
+describe("reviewAfterSave", () => {
+  it("makes a pending review resendable immediately after a successful save", () => {
+    const next = reviewAfterSave(pending);
+    expect(next).toMatchObject({ status: "pending", stale: true });
+    expect(pending.stale).toBe(false);
+    expect(
+      reviewPanelState({
+        canPublish: false,
+        review: next,
+        dirty: false,
+        busy: false,
+        revisionId: "draft",
+        publishedRevisionId: "published",
+        blockCount: 1,
+      }),
+    ).toMatchObject({ showSubmit: true, resubmit: true });
+  });
+  it("does not invent reviews or alter a returned review", () => {
+    expect(reviewAfterSave(null)).toBeNull();
+    const returned = { ...pending, status: "returned" as const };
+    expect(reviewAfterSave(returned)).toBe(returned);
   });
 });
