@@ -21,6 +21,8 @@ import {
   adjustPosition,
   replaceBlockPerson,
 } from "./actions";
+
+export const metadata = { title: "Puestos" };
 const labels = {
   pending: "Pendiente",
   confirmed: "Confirmado",
@@ -214,25 +216,28 @@ export default async function Positions({
               {c.justification ? (
                 <p>Excepción registrada: {c.justification}</p>
               ) : c.canExcept && !view.closed ? (
-                <form action={justifyConflict} className="auth-form">
-                  <RequiredLegend />
-                  <input name="meetingId" type="hidden" value={id} />
-                  <input
-                    name="fingerprint"
-                    type="hidden"
-                    value={c.fingerprint}
-                  />
-                  <label className="field">
-                    <RequiredLabel>Motivo de excepción</RequiredLabel>
-                    <textarea
-                      name="reason"
-                      minLength={10}
-                      maxLength={2000}
-                      required
+                <details className="fold-form">
+                  <summary>Registrar excepción con motivo</summary>
+                  <form action={justifyConflict} className="auth-form">
+                    <RequiredLegend />
+                    <input name="meetingId" type="hidden" value={id} />
+                    <input
+                      name="fingerprint"
+                      type="hidden"
+                      value={c.fingerprint}
                     />
-                  </label>
-                  <SubmitButton>Registrar excepción</SubmitButton>
-                </form>
+                    <label className="field">
+                      <RequiredLabel>Motivo de excepción</RequiredLabel>
+                      <textarea
+                        name="reason"
+                        minLength={10}
+                        maxLength={2000}
+                        required
+                      />
+                    </label>
+                    <SubmitButton>Registrar excepción</SubmitButton>
+                  </form>
+                </details>
               ) : (
                 <p className="notice">
                   Requiere revisión por un responsable con acceso a ambas

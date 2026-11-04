@@ -26,7 +26,8 @@ a {
 }
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 button,
@@ -461,7 +462,8 @@ p {
   font-weight: var(--weight-strong);
 }
 .field input,
-.field select {
+.field select,
+.field textarea {
   width: 100%;
   padding: var(--space-3) var(--space-3);
   min-height: 46px;
@@ -1000,8 +1002,8 @@ p {
 .editor-choices input[type="checkbox"],
 .copy-options input[type="checkbox"],
 .notice input[type="checkbox"] {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   flex-shrink: 0;
 }
 .selection-row {
@@ -4410,4 +4412,95 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   align-items: center;
   gap: var(--space-2);
   font-size: var(--text-sm);
+}
+
+/* Baseline so a bare <textarea> is always a visible box, in both themes. */
+textarea {
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+}
+.field textarea {
+  min-height: 96px;
+  line-height: 1.5;
+  resize: vertical;
+}
+/* Errors must not look like information: danger border + tint, text stays readable. */
+.notice.error,
+.notice[role="alert"] {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, var(--bg));
+  color: var(--text);
+}
+/* Secondary navigation under a page title: quiet pills, not loose text. */
+.page-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block: var(--space-2) var(--space-5);
+}
+.page-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding-inline: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  background: var(--panel);
+}
+.page-links a:hover,
+.page-links a[aria-current="page"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+/* Long forms inside list rows stay folded until asked for. */
+.fold-form > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding-inline: var(--space-4);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+}
+.fold-form[open] > summary {
+  margin-bottom: var(--space-3);
+}
+/* Primary action sits on the title row instead of floating below the filters. */
+.section-title-split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+/* Touch/pointer targets: WCAG 2.5.8 asks for at least 24px; keep rows comfortable. */
+input[type="checkbox"],
+input[type="radio"] {
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  flex: none;
+  padding: 0;
+  accent-color: var(--accent);
+}
+label:has(> input[type="checkbox"]),
+label:has(> input[type="radio"]) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+}
+main li > a:first-child,
+main > a:first-child,
+.share-program-page > a:first-child,
+main p > a:only-child {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
 }

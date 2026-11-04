@@ -31,6 +31,8 @@ import {
   meetingPill,
   nextPendingArea,
 } from "@/lib/home-admin";
+
+export const metadata = { title: "Inicio" };
 export default async function Dashboard() {
   const access = await requireAccess();
   if (access.state !== "approved") return null;

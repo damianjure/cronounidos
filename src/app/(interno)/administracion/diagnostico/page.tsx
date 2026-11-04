@@ -3,6 +3,8 @@ import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { AccessDenied } from "@/components/access-denied";
 import { diagnosticEvents } from "@/lib/diagnostics";
+
+export const metadata = { title: "Diagnóstico" };
 const zone = "America/Argentina/Buenos_Aires";
 const periods = [1, 7, 30] as const;
 const backlog = z.object({

@@ -2,6 +2,8 @@ import { AgendaView } from "@/components/agenda/agenda-view";
 import { PrintButton, PrintSheet } from "@/components/agenda/print-sheet";
 import { demoEditor } from "@/lib/editor/demo";
 import { editorAgenda } from "@/lib/agenda/model";
+
+export const metadata = { title: "Demo del cronograma" };
 export const dynamic = "force-dynamic";
 export default function DemoAgenda() {
   const { snapshot, catalog } = demoEditor();

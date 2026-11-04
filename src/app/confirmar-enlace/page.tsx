@@ -7,6 +7,7 @@ import { CONFIRM_COPY, parseConfirmLink } from "@/lib/confirm-link";
 // The address carries a one-time token: keep it out of search results and out
 // of the Referer header of anything this page loads.
 export const metadata: Metadata = {
+  title: "Confirmar enlace",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 };

@@ -10,6 +10,8 @@ import {
   feedbackCategory,
   feedbackTotals,
 } from "@/lib/feedback/model";
+
+export const metadata = { title: "Feedback del equipo" };
 export default async function AdminFeedback({
   searchParams,
 }: {

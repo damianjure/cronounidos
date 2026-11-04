@@ -8,6 +8,8 @@ import { loadNavContext } from "@/lib/nav-context";
 import { navigationFor, type NavKey } from "@/lib/nav";
 import { Bell, CalendarDays, LogIn, UserRound } from "lucide-react";
 import { navIcons as icons } from "@/components/nav-icons";
+
+export const metadata = { title: "Más" };
 // Every NavKey sits in exactly one group; «Tu cuenta» stays last.
 const moreGroups: { title: string; keys: NavKey[] }[] = [
   {

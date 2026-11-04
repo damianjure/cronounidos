@@ -7,6 +7,8 @@ import { requireAccess } from "@/lib/auth";
 import { ScopedAgenda } from "@/components/agenda/scoped-agenda";
 import { ShareWhatsApp } from "@/components/agenda/share-whatsapp";
 import { PrintButton, PrintSheet } from "@/components/agenda/print-sheet";
+
+export const metadata = { title: "Vista del cronograma" };
 export default async function Consultation({
   params,
 }: {

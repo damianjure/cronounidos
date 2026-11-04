@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { publicClient } from "@/lib/supabase/public";
 import { PublicAgenda, type PublicRow } from "@/components/public-agenda";
 import { parsePublicNow } from "@/lib/public-now";
+
+export const metadata = { title: "Agenda de la reunión" };
 export const dynamic = "force-dynamic";
 export default async function Meeting({
   params,

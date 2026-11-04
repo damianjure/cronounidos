@@ -11,6 +11,8 @@ import {
 } from "@/lib/staffing/people-matrix";
 import { staffPosition } from "@/app/(interno)/cronograma/[id]/puestos/actions";
 
+export const metadata = { title: "Matriz de personas" };
+
 // «Personas» view of the coverage matrix (U13): who confirmed, who has not
 // answered, who is not available, who is free. Tapping an EMPTY position lists
 // the people available for it; assigning goes through the existing flow.

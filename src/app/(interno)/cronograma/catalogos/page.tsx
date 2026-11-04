@@ -24,6 +24,8 @@ import {
   replaceTemplateDefinition,
 } from "./actions";
 
+export const metadata = { title: "Tipos y plantillas" };
+
 const messages: Record<string, string> = {
   campos: "Revisá el nombre y los campos del tipo.",
   datos: "Los datos enviados no son válidos.",

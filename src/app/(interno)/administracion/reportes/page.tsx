@@ -4,6 +4,8 @@ import { requireAccess } from "@/lib/auth";
 import { AccessDenied } from "@/components/access-denied";
 import { dateLabel, timeLabel } from "@/lib/date-label";
 import { reportRange, timingReport, timingRows } from "@/lib/reports";
+
+export const metadata = { title: "Reportes" };
 type Report = {
   teams: { team: string; required: number; confirmed: number }[];
   people: { person: string; assignments: number; declined: number }[];

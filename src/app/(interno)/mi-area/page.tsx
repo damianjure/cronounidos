@@ -20,6 +20,8 @@ import {
 } from "./actions";
 import { z } from "zod";
 
+export const metadata = { title: "Mi área" };
+
 const blockRows = z.array(z.object({ blockKey: z.uuid(), name: z.string() }));
 const messages: Record<string, string> = {
   "ok=tarea": "Tarea guardada.",

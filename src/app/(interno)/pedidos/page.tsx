@@ -6,6 +6,8 @@ import { requestList } from "@/lib/music/repertoire";
 import { answerRequest, sendRequest } from "./actions";
 import { EmptyState } from "@/components/empty-state";
 
+export const metadata = { title: "Pedidos" };
+
 export default async function Requests({
   searchParams,
 }: {

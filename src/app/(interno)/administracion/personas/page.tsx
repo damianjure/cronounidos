@@ -9,6 +9,8 @@ import {
   type SpecialRole,
 } from "@/lib/area-roles";
 
+export const metadata = { title: "Personas y accesos" };
+
 type Profile = { display_name: string; email: string | null } | null;
 
 /** Admin · Personas con pendientes: pending accounts first, then everyone's roles. */

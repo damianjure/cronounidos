@@ -9,6 +9,8 @@ import {
   participantMatrixRows,
 } from "@/lib/staffing/coverage";
 import { CoverageMatrix } from "@/components/coverage-matrix";
+
+export const metadata = { title: "Matriz de cobertura" };
 export default async function Coverage({
   searchParams,
 }: {

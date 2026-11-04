@@ -8,6 +8,8 @@ import { errorText } from "@/lib/music/errors";
 import { addLibrarySong } from "./actions";
 import { EmptyState } from "@/components/empty-state";
 
+export const metadata = { title: "Biblioteca de canciones" };
+
 const tagText: Record<string, string> = {
   choir: "Coro",
   music: "Música",

@@ -10,6 +10,8 @@ import {
 import { SubmitButton } from "@/components/submit-button";
 import { removeAreaMember, saveAreaMember } from "../actions";
 
+export const metadata = { title: "Equipo del área" };
+
 const messages: Record<string, string> = {
   equipo: "Equipo actualizado.",
   quitada: "Persona quitada del área.",

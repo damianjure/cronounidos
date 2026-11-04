@@ -27,6 +27,8 @@ import {
   retryResourceFileCleanup,
 } from "./upload";
 
+export const metadata = { title: "Contenidos reutilizables" };
+
 function valueOrNull(value: unknown) {
   return typeof value === "string" ? value : null;
 }

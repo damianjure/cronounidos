@@ -5,6 +5,8 @@ import { InstallApp } from "@/components/install-app";
 import { ThemeSelect } from "@/components/theme-select";
 import { accessContext } from "@/lib/auth";
 
+export const metadata = { title: "Configuración" };
+
 // Only administrators get the link; a failed lookup shows nothing rather than guessing.
 async function canSeeSystemStatus() {
   try {

@@ -20,6 +20,8 @@ import {
 } from "./actions";
 import { EmptyState } from "@/components/empty-state";
 
+export const metadata = { title: "Repertorio" };
+
 const okText: Record<string, string> = {
   agregada: "Canción agregada.",
   quitada: "Canción quitada.",

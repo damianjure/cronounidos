@@ -19,6 +19,8 @@ import {
   requestSwapFromNotice,
   respondFromNotice,
 } from "./actions";
+
+export const metadata = { title: "Avisos" };
 const zone = "America/Argentina/Buenos_Aires";
 const okMessages: Record<string, string> = {
   confirmed: "Confirmaste la asignación.",

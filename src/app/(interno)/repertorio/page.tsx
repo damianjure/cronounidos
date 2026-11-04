@@ -4,6 +4,8 @@ import { dateLabel } from "@/lib/date-label";
 import { EmptyState } from "@/components/empty-state";
 import { repertoireView, songCountLabel } from "@/lib/music/repertoire";
 
+export const metadata = { title: "Repertorio y material" };
+
 // Entry point: upcoming meetings, each with the repertoire and the Material tab.
 // Each destination checks the caller's role itself.
 export default async function Repertoire() {
@@ -50,11 +52,10 @@ export default async function Repertoire() {
               {dateLabel(m.date)}
               {counts.get(m.id) ? ` · ${counts.get(m.id)}` : ""}
             </p>
-            <p>
+            <nav className="page-links" aria-label={`Contenido de ${m.title}`}>
               <Link href={`/repertorio/${m.id}`}>Repertorio</Link>
-              {" · "}
               <Link href={`/material/${m.id}`}>Material de Multimedia</Link>
-            </p>
+            </nav>
           </li>
         ))}
       </ul>

@@ -17,6 +17,8 @@ import {
   removeParticipant,
 } from "./actions";
 
+export const metadata = { title: "Participantes" };
+
 const errors: Record<string, string> = {
   permiso: "No tenés permiso para esa acción.",
   repetido: "Esa persona o grupo ya está en el bloque.",
@@ -89,9 +91,9 @@ export default async function Participants({
       {production ? (
         <EditorTabs id={id} current="puestos" />
       ) : (
-        <p>
+        <nav className="page-links" aria-label="Volver">
           <Link href={`/cronograma/${id}`}>Volver al cronograma</Link>
-        </p>
+        </nav>
       )}
       {query.error && (
         <p role="alert" className="error">

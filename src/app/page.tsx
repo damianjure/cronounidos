@@ -8,6 +8,8 @@ import { UpcomingMeetings } from "@/components/upcoming-meetings";
 import { accessContext } from "@/lib/auth";
 import { summarizeMeetings } from "@/lib/agenda/public-summary";
 import { parsePublicNow } from "@/lib/public-now";
+
+export const metadata = { title: "Agenda" };
 export const dynamic = "force-dynamic";
 // A broken session check must not take the public agenda down with it.
 async function signedIn() {

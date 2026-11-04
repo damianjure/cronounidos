@@ -7,6 +7,8 @@ import { errorText } from "@/lib/music/errors";
 import { blockLinks, materialView } from "@/lib/music/repertoire";
 import { addLink, addNote, markPrepared } from "./actions";
 
+export const metadata = { title: "Material" };
+
 const okText: Record<string, string> = {
   preparado: "Bloque marcado como preparado.",
   nota: "Canción y letra cargadas. El bloque vuelve a «Nuevo» hasta que Multimedia lo revise.",

@@ -16,6 +16,8 @@ import {
 } from "@/lib/area-roles";
 import { saveMemberAccess } from "../actions";
 
+export const metadata = { title: "Ficha de persona" };
+
 type Profile = {
   display_name: string;
   email: string | null;

@@ -19,6 +19,8 @@ import {
   grantPermission,
   revokePermission,
 } from "./actions";
+
+export const metadata = { title: "Administración" };
 export default async function Admin({
   searchParams,
 }: {

@@ -10,6 +10,8 @@ import {
   linkOwnPerson,
   removeUnavailability,
 } from "./actions";
+
+export const metadata = { title: "Mi disponibilidad" };
 const okMessages: Record<string, string> = {
   agregado: "Días guardados. Planificación los verá al asignar.",
   quitado: "Días quitados.",

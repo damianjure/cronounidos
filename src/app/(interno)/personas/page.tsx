@@ -23,6 +23,8 @@ import {
   removeTeamMember,
 } from "./actions";
 
+export const metadata = { title: "Personas y equipos" };
+
 type Person = {
   id: string;
   first_name: string;

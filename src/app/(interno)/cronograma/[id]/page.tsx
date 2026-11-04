@@ -8,6 +8,8 @@ import {
 import { EditorTabs } from "@/components/editor/editor-tabs";
 import { MeetingEditor } from "@/components/editor/meeting-editor";
 import { requireAccess } from "@/lib/auth";
+
+export const metadata = { title: "Editor de reunión" };
 export default async function Editor({
   params,
   searchParams,

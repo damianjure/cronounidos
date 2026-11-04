@@ -13,6 +13,8 @@ import {
 } from "@/components/editor/team-responsibles";
 import { addTeamLink, removeTeamLink, saveTeamNotes } from "./actions";
 
+export const metadata = { title: "Contenido del equipo" };
+
 const responseSchema = z.object({
   meetingId: z.uuid(),
   version: z.number().int().positive(),

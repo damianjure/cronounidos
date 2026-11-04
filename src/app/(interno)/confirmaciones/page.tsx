@@ -18,6 +18,8 @@ import {
 import { OverflowMenu } from "@/components/overflow-menu";
 import { respondAssignments } from "./actions";
 
+export const metadata = { title: "Confirmaciones" };
+
 function ResponseForm({
   meetingId,
   personId,
@@ -242,18 +244,16 @@ export default async function Confirmations({
           <h2>
             {snapshot.title} · {dateLabel(snapshot.date)}
           </h2>
-          <p>
+          <nav className="page-links" aria-label="Acciones de la reunión">
             <Link href={`/cronograma/${snapshot.meetingId}/participantes`}>
               Participantes
             </Link>
-          </p>
-          {canStaff && (
-            <p>
+            {canStaff && (
               <Link href={`/cronograma/${snapshot.meetingId}/puestos`}>
                 Gestionar puestos
               </Link>
-            </p>
-          )}
+            )}
+          </nav>
           <details>
             <summary>¿Qué pasa si digo que no puedo?</summary>
             <p className="muted">
@@ -327,7 +327,7 @@ export default async function Confirmations({
               <ul className="member-list">
                 {person.rows.map((row) => (
                   <li key={row.id}>
-                    <h4>{row.activity}</h4>
+                    <h3>{row.activity}</h3>
                     <p>
                       {row.teamName ?? "Sin equipo"} ·{" "}
                       {row.roleName ?? "Sin rol"} ·{" "}
