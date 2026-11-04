@@ -9,8 +9,7 @@ import { credentials, loginInput } from "@/lib/auth-validation";
 import { authFailure, authFailureMessage } from "@/lib/auth-errors";
 import { CONFIRM_COPY, parseConfirmLink } from "@/lib/confirm-link";
 import type { EmailOtpType } from "@supabase/supabase-js";
-import { pwnedCount } from "@/lib/password-breach";
-import { PASSWORD_MESSAGES, validateNewPassword } from "@/lib/password-policy";
+import { checkNewPassword, closeOtherSessions } from "@/lib/password-check";
 import { supabaseConfig } from "@/lib/env";
 import { accessRequestOrgSlug } from "@/lib/access-request";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
@@ -77,28 +76,8 @@ export async function authAction(
 
   // From here on a new password is being chosen (sign-up or reset).
   const confirm = String(form.get("passwordConfirm") ?? "");
-  const rejectPassword = (
-    field: "password" | "passwordConfirm",
-    message: string,
-  ): AuthResult => ({
-    message: "Revisá los campos indicados.",
-    fieldErrors: { [field]: message },
-  });
-  // Both checks are cheap and local; the leak lookup comes last and never blocks
-  // when the service is unreachable.
-  const checkPassword = async (context: { email?: string; name?: string }) => {
-    const problem = validateNewPassword({ password, confirm, ...context });
-    if (problem)
-      return rejectPassword(problem.field, PASSWORD_MESSAGES[problem.issue]);
-    const leaked = await pwnedCount(password);
-    if (leaked === null) console.warn("auth.pwned_unavailable");
-    if (leaked)
-      return rejectPassword(
-        "password",
-        "Esa contraseña apareció en filtraciones de datos. Elegí otra.",
-      );
-    return null;
-  };
+  const checkPassword = (context: { email?: string; name?: string }) =>
+    checkNewPassword({ password, confirm, ...context });
 
   if (mode === "signup") {
     if (!credentials.shape.email.safeParse(email).success)
@@ -160,6 +139,9 @@ export async function authAction(
   if (rejected) return rejected;
   const { error } = await client.auth.updateUser({ password });
   if (error) return authFailure(error, "No se pudo actualizar la contraseña.");
+  // Whoever else had this account open (a lost phone, a shared computer, someone
+  // who guessed the old password) is signed out; this session stays.
+  await closeOtherSessions(client);
   redirect("/inicio");
 }
 // The step that actually uses the one-time link. It is a form POST on purpose:
