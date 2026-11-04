@@ -8,8 +8,6 @@ import { AccessDenied } from "@/components/access-denied";
 import { timeLabel } from "@/lib/date-label";
 import { browserClient } from "@/lib/supabase/browser";
 import {
-  deviationLabel,
-  startDeviationLabel,
   timerStatus,
   durationLabel,
   liveSnapshot,
@@ -20,6 +18,11 @@ import {
   peopleSummary,
   type LiveSnapshot,
 } from "@/lib/live/model";
+import {
+  rhythmLabel,
+  startOffsetLabel,
+  closingOffsetLabel,
+} from "@/lib/live/presentation";
 import { freeTimeLabel, guestLabel, resourceHref } from "@/lib/agenda/model";
 import {
   canActAsController,
@@ -447,11 +450,8 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         : "En espera entre actividades";
   const overtime = focus.overtimeSeconds > 0;
   const status = timerStatus(focus);
-  const nowTag = focus.free
-    ? "Libre"
-    : overtime
-      ? `Ahora · pasado +${minutesLabel(focus.overtimeSeconds)}`
-      : "Ahora";
+  const nowTag = focus.free ? "Libre" : "Ahora";
+  const rhythm = rhythmLabel(focus);
   const progress = active
     ? Math.min(
         100,
@@ -535,12 +535,24 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           Previsto: {clock(Date.parse(b.plannedStart))} —{" "}
           {clock(Date.parse(b.plannedStart) + b.durationSeconds * 1000)}
         </p>
-        <p>
-          Real: {b.actualStart ? clock(Date.parse(b.actualStart)) : "—"} —{" "}
-          {b.actualEnd ? clock(Date.parse(b.actualEnd)) : "—"}
-          {b.actualStart &&
-            ` · ${durationLabel(b.elapsedSeconds)} · Desvío de inicio: ${deviationLabel(b.deviationSeconds)}`}
-        </p>
+        <dl className="live-facts">
+          <dt>Real</dt>
+          <dd>
+            {b.actualStart
+              ? `${clock(Date.parse(b.actualStart))} – ${b.actualEnd ? clock(Date.parse(b.actualEnd)) : "en curso"}`
+              : finished
+                ? "No ejecutada"
+                : "No iniciada"}
+          </dd>
+          {b.actualStart && (
+            <>
+              <dt>Duración</dt>
+              <dd>{durationLabel(b.elapsedSeconds)}</dd>
+              <dt>Inicio respecto al plan</dt>
+              <dd>{startOffsetLabel(b.deviationSeconds)}</dd>
+            </>
+          )}
+        </dl>
         {b.status === "pending" && !finished && (
           <p>Inicio estimado: {clock(b.estimatedStart)}</p>
         )}
@@ -576,7 +588,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               : realtime
                 ? "En línea"
                 : "Actualización cada 10 s"}
-            {screenAwake ? " · Pantalla siempre encendida" : ""}
+            {screenAwake ? " · Pantalla activa" : ""}
           </p>
         </div>
         <div className="editor-toolbar">
@@ -606,14 +618,23 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       {snapshot.status === "ready" && pendingAnswers > 0 && (
         <p className="live-prestart">
           <span>
-            Antes de empezar: {snapshot.confirmations!.unavailable} no
-            disponible · {snapshot.confirmations!.pending} sin responder
+            Antes de empezar:{" "}
+            {[
+              snapshot.confirmations!.unavailable > 0
+                ? `${snapshot.confirmations!.unavailable} no disponible${snapshot.confirmations!.unavailable === 1 ? "" : "s"}`
+                : null,
+              snapshot.confirmations!.pending > 0
+                ? `${snapshot.confirmations!.pending} sin responder`
+                : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
           </span>
           <Link
             className="button button-outline"
             href={`/confirmaciones?meeting=${snapshot.meetingId}`}
           >
-            Ver
+            Ver confirmaciones
           </Link>
         </p>
       )}
@@ -633,14 +654,52 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 {active && (
                   <div className="live-now-head">
                     <p className="live-tag">{nowTag}</p>
-                    {status && (
-                      <p className="live-status" data-state={status.state}>
-                        {status.label}
-                      </p>
-                    )}
                   </div>
                 )}
                 <h2>{heading}</h2>
+                {finished && snapshot.closedAt && (
+                  <>
+                    <dl className="live-facts">
+                      <dt>Cierre real</dt>
+                      <dd>{clock(Date.parse(snapshot.closedAt))}</dd>
+                      <dt>Actividades</dt>
+                      <dd>
+                        {
+                          snapshot.blocks.filter(
+                            (b) => b.actualStart && b.kind !== "free",
+                          ).length
+                        }{" "}
+                        de{" "}
+                        {
+                          snapshot.blocks.filter((b) => b.kind !== "free")
+                            .length
+                        }{" "}
+                        ejecutadas
+                      </dd>
+                      <dt>Cierre respecto al plan</dt>
+                      <dd>
+                        {closingOffsetLabel(
+                          (Date.parse(snapshot.closedAt) -
+                            (snapshot.blocks.length
+                              ? Math.max(
+                                  ...snapshot.blocks.map(
+                                    (b) =>
+                                      Date.parse(b.plannedStart) +
+                                      b.durationSeconds * 1000,
+                                  ),
+                                )
+                              : Date.parse(snapshot.closedAt))) /
+                            1000,
+                        )}
+                      </dd>
+                    </dl>
+                    <p className="muted">
+                      Las solicitudes de feedback se programan a partir de las{" "}
+                      {clock(Date.parse(snapshot.closedAt) + 10 * 60 * 1000)}{" "}
+                      (10 minutos después del cierre).
+                    </p>
+                  </>
+                )}
                 {active && (
                   <>
                     {/* The operator reads what is left, not what has passed. */}
@@ -686,17 +745,11 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                     <div className="live-progress" aria-hidden="true">
                       <span style={{ width: `${progress}%` }} />
                     </div>
-                    <p
-                      className="live-deviation"
-                      data-warn={
-                        startDeviationLabel(active.deviationSeconds).includes(
-                          "otro día",
-                        ) || undefined
-                      }
-                      aria-label="Desvío de inicio"
-                    >
-                      {startDeviationLabel(active.deviationSeconds)}
-                    </p>
+                    {rhythm && (
+                      <p className="live-deviation" aria-label="Ritmo">
+                        {rhythm}
+                      </p>
+                    )}
                   </>
                 )}
               </section>
@@ -854,7 +907,10 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         </div>
       </div>
       {snapshot.canOperate && snapshot.status === "running" && (
-        <section className="notice" aria-label="Control del vivo">
+        <section
+          className="notice live-control-panel"
+          aria-label="Control del vivo"
+        >
           {watching ? (
             confirmTake ? (
               <>
@@ -894,31 +950,34 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 >
                   Soltar el control
                 </Button>
-                <label className="live-handover">
-                  Ceder a{" "}
-                  <select
-                    defaultValue=""
-                    disabled={pending || !online}
-                    onFocus={() => {
-                      if (!candidates.length)
-                        void readLiveCandidates(initial.meetingId).then(
-                          setCandidates,
-                        );
-                    }}
-                    onChange={(e) => void handOver(e.target.value)}
-                  >
-                    <option value="" disabled>
-                      Elegir Producción o Admin
-                    </option>
-                    {candidates
-                      .filter((c) => c.name)
-                      .map((c) => (
-                        <option key={c.userId} value={c.userId}>
-                          {c.name}
-                        </option>
-                      ))}
-                  </select>
-                </label>
+                <details className="live-handover">
+                  <summary className="button button-outline">Ceder a…</summary>
+                  <label className="field">
+                    Persona que recibe el control
+                    <select
+                      defaultValue=""
+                      disabled={pending || !online}
+                      onFocus={() => {
+                        if (!candidates.length)
+                          void readLiveCandidates(initial.meetingId).then(
+                            setCandidates,
+                          );
+                      }}
+                      onChange={(e) => void handOver(e.target.value)}
+                    >
+                      <option value="" disabled>
+                        Elegir Programa o Admin
+                      </option>
+                      {candidates
+                        .filter((c) => c.name)
+                        .map((c) => (
+                          <option key={c.userId} value={c.userId}>
+                            {c.name}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                </details>
               </>
             )
           )}
@@ -1050,9 +1109,9 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           >
             <div className="live-stage-head">
               <p className="live-tag">{active ? nowTag : "Ahora"}</p>
-              {active && status && (
+              {active && status && rhythm && (
                 <span className="live-stage-status" data-state={status.state}>
-                  {status.label}
+                  {rhythm}
                 </span>
               )}
             </div>

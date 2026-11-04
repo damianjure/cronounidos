@@ -119,17 +119,43 @@ it("gives the stage message its own, larger type instead of the next-activity si
   );
 });
 
-// A3d: «En hora» is read next to «AHORA», not under the clock.
-it("puts the on-time status in the header row of the Ahora card, before the clock", () => {
+// C-01 supersedes A3d: one rhythm verdict, not health plus start offset.
+it("shows a single rhythm verdict without a duplicate on-time status", () => {
   const html = render(true);
-  const head =
-    html.match(/<div class="live-now-head">([\s\S]*?)<\/div>/)?.[1] ?? "";
-  expect(head).toContain('class="live-tag"');
-  expect(head).toMatch(/<p class="live-status" data-state="ok">En hora<\/p>/);
-  const card = html.slice(html.indexOf('aria-label="Actividad en curso"'));
-  expect(card.indexOf("live-status")).toBeLessThan(
-    card.indexOf('class="live-timer"'),
-  );
+  expect(html).toContain('aria-label="Ritmo">En hora</p>');
+  expect(html).not.toContain('class="live-status"');
+});
+it("explains running and unstarted rows without empty time slots", () => {
+  const html = render(true);
+  expect(html).toContain("en curso");
+  expect(html).toContain("No iniciada");
+  expect(html).not.toContain("Desvío de inicio:");
+  expect(html).toContain("Inicio respecto al plan");
+});
+it("summarizes the real closure without counting unstarted activities", () => {
+  const initial = {
+    ...snapshot(false),
+    status: "finished" as const,
+    activeBlockId: null,
+    closedAt: "2099-11-01T13:08:00Z",
+  };
+  initial.blocks[0].status = "finished";
+  initial.blocks[0].actualEnd = initial.closedAt;
+  const html = renderToStaticMarkup(h(LiveConsole, { initial }));
+  expect(html).toContain("Cierre real");
+  expect(html).toContain("1 de 2 ejecutadas");
+  expect(html).toContain("12 min adelantado");
+  expect(html).toContain("10:18 (10 minutos después del cierre)");
+  expect(html).toContain("No ejecutada");
+});
+it("omits zero confirmation categories from the prestart notice", () => {
+  const initial = {
+    ...snapshot(true, null, true, "ready"),
+    confirmations: { pending: 4, unavailable: 0 },
+  };
+  const html = renderToStaticMarkup(h(LiveConsole, { initial }));
+  expect(html).toContain("Antes de empezar: 4 sin responder");
+  expect(html).not.toContain("0 no disponible");
 });
 
 it("the stage scales the clock, the title and the status up for a distant reader", () => {

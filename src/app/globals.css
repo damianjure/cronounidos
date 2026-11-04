@@ -4743,3 +4743,10 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .page-help { margin-block: var(--space-4); }
 .page-help > summary { min-height: 44px; padding-block: var(--space-2); color: var(--muted); }
 .page-help > p { margin-top: var(--space-2); }
+
+/* Execution facts wrap independently rather than mixing empty time slots. */
+.live-facts { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:var(--space-2) var(--space-3); margin-block:var(--space-3); }
+.live-facts dt { color:var(--muted); }
+.live-facts dd { margin:0; overflow-wrap:anywhere; }
+.live-control-panel { margin-top:var(--space-5); }
+.live-handover { flex-direction:column; align-items:stretch; max-width:28rem; }
