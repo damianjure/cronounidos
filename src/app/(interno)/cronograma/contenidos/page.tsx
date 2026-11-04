@@ -255,7 +255,7 @@ export default async function Contents({
                           Confirmo que quiero eliminar este recurso
                           <RequiredMark />
                         </label>
-                        <SubmitButton variant="ghost">
+                        <SubmitButton variant="danger">
                           Eliminar archivo privado
                         </SubmitButton>
                       </form>
@@ -291,7 +291,7 @@ export default async function Contents({
                     <form action={deleteCatalogItem}>
                       <input type="hidden" name="kind" value={kind} />
                       <input type="hidden" name="id" value={item.id} />
-                      <SubmitButton variant="ghost">Eliminar</SubmitButton>
+                      <SubmitButton variant="danger">Eliminar</SubmitButton>
                     </form>
                   </>
                 )}

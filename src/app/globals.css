@@ -218,6 +218,12 @@ p {
   background: transparent;
   color: inherit;
 }
+/* Destructive actions look different from «Editar»: danger border and text. */
+.button-danger {
+  border-color: var(--danger);
+  background: var(--panel);
+  color: var(--danger);
+}
 .logo {
   display: flex;
   min-height: 44px;

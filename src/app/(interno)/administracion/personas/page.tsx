@@ -86,7 +86,7 @@ export default async function AdminPeople({
                   "Correo no disponible"}
               </p>
               <Link
-                className="button"
+                className="button button-primary"
                 href={`/administracion/personas/${m.user_id}`}
               >
                 Revisar y aprobar
