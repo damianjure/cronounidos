@@ -6,6 +6,8 @@ import {
   provisionAccountInline,
   sendDirectoryRequest,
   approveDirectoryRequest,
+  cancelDirectoryInvitation,
+  renewDirectoryInvitation,
 } from "@/app/(interno)/administracion/inline-actions";
 import { Button } from "@/components/ui/button";
 import { useFormFeedback } from "@/components/form-feedback";
@@ -139,6 +141,10 @@ export function DirectoryRequestControls({
   );
   const { ref, attrs, error } = useFormFeedback(state);
   const fieldId = useId();
+  if (status === "cancelled")
+    return (
+      <p className="muted">Invitación cancelada: ya no habilita a nadie.</p>
+    );
   if (status === "approved")
     return (
       <p className="muted">
@@ -255,5 +261,52 @@ export function DirectoryRequestControls({
         </p>
       )}
     </form>
+  );
+}
+
+// Cancel or renew a live invitation. Cancelling is final for that invitation
+// (a new one has to be sent); renewing gives it 30 more days.
+export function InvitationActions({ id }: { id: string }) {
+  const [cancelState, cancel, cancelling] = useActionState(
+    cancelDirectoryInvitation,
+    { message: "" },
+  );
+  const [renewState, renew, renewing] = useActionState(
+    renewDirectoryInvitation,
+    { message: "" },
+  );
+  const message = cancelState.message || renewState.message;
+  const ok = cancelState.message ? cancelState.ok : renewState.ok;
+  return (
+    <div className="toolbar">
+      <form action={renew}>
+        <input type="hidden" name="requestId" value={id} />
+        <Button
+          type="submit"
+          variant="outline"
+          disabled={renewing || cancelling}
+        >
+          Renovar 30 días
+        </Button>
+      </form>
+      <form action={cancel}>
+        <input type="hidden" name="requestId" value={id} />
+        <Button
+          type="submit"
+          variant="outline"
+          disabled={renewing || cancelling}
+        >
+          Cancelar invitación
+        </Button>
+      </form>
+      {message && (
+        <p
+          role={ok ? "status" : "alert"}
+          className={ok ? "form-message" : "form-message error"}
+        >
+          {message}
+        </p>
+      )}
+    </div>
   );
 }

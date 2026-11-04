@@ -154,3 +154,48 @@ export async function approveDirectoryRequest(
       "Acceso aprobado y persona vinculada explícitamente. Los permisos previos se conservaron.",
   };
 }
+
+async function invitationAction(
+  form: FormData,
+  rpcName: "cancel_directory_invitation" | "renew_directory_invitation",
+  done: string,
+): Promise<FormResult> {
+  const id = z.uuid().safeParse(form.get("requestId"));
+  if (!id.success) return { message: "Solicitud inválida." };
+  const a = await requireAccess();
+  if (a.state !== "approved") return { message: "Volvé a ingresar." };
+  const result = await a.client
+    .rpc(rpcName, { p_org: a.orgId, p_request: id.data })
+    .then(
+      (r) => r,
+      () => ({ data: false, error: true }),
+    );
+  if (result.error || result.data !== true)
+    return {
+      message: "No se pudo completar. La invitación ya cambió de estado.",
+    };
+  revalidatePath("/administracion");
+  return { ok: true, message: done };
+}
+export async function cancelDirectoryInvitation(
+  _previous: FormResult,
+  form: FormData,
+): Promise<FormResult> {
+  void _previous;
+  return invitationAction(
+    form,
+    "cancel_directory_invitation",
+    "Invitación cancelada. Ya no habilita a nadie.",
+  );
+}
+export async function renewDirectoryInvitation(
+  _previous: FormResult,
+  form: FormData,
+): Promise<FormResult> {
+  void _previous;
+  return invitationAction(
+    form,
+    "renew_directory_invitation",
+    "Invitación renovada por 30 días más.",
+  );
+}

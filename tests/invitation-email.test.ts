@@ -1,0 +1,133 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { invitationData, invitationRole } from "@/lib/invitation-roles";
+
+const html = readFileSync("supabase/templates/invite.html", "utf8");
+
+describe("invitationRole", () => {
+  it.each([
+    ["member", "Integrante"],
+    ["leader", "Responsable de Música"],
+    ["editor", "Editor de cronogramas"],
+    ["planner", "Producción"],
+    ["admin", "Administrador"],
+  ])("%s is called %s", (role, label) =>
+    expect(invitationRole(role, "Música").label).toBe(label),
+  );
+  it("a leader without a team still reads well", () => {
+    expect(invitationRole("leader").label).toBe("Responsable de equipo");
+  });
+  it("every role lists what it can do, never more than the template shows", () => {
+    for (const role of ["member", "leader", "editor", "planner", "admin"]) {
+      const c = invitationRole(role);
+      expect(c.perms.length).toBeGreaterThan(0);
+      expect(c.perms.length).toBeLessThanOrEqual(3);
+    }
+  });
+  it("the base roles say what they cannot do", () => {
+    expect(invitationRole("member").limits).toMatch(/No podés/);
+    expect(invitationRole("editor").limits).toMatch(/permisos/);
+  });
+  it("an unknown role falls back to the base one, never to a bigger one", () => {
+    expect(invitationRole("root").label).toBe("Integrante");
+  });
+});
+
+describe("invitationData", () => {
+  it("carries who invites, the organization, the role and its permissions", () => {
+    const d = invitationData({
+      displayName: "Ana Pérez",
+      inviter: "Damián",
+      org: "Unidos",
+      role: "editor",
+    });
+    expect(d).toMatchObject({
+      display_name: "Ana Pérez",
+      invited_by: "Damián",
+      org_name: "Unidos",
+      role_label: "Editor de cronogramas",
+    });
+    expect(d.perm_1).toBeDefined();
+  });
+  it("leaves out what is unknown instead of printing «undefined» or «null»", () => {
+    const d = invitationData({ displayName: "Ana", role: "member" });
+    expect(d).not.toHaveProperty("invited_by");
+    expect(d).not.toHaveProperty("org_name");
+    expect(JSON.stringify(d)).not.toMatch(/undefined|null/);
+  });
+  it("drops markup characters typed into a name so they cannot reach the email", () => {
+    const d = invitationData({
+      displayName: 'Ana <script>alert("x")</script>',
+      inviter: "<b>Damián</b>",
+      org: "A&B",
+      role: "leader",
+      team: "Mú<sica>",
+    });
+    for (const v of Object.values(d)) expect(v).not.toMatch(/[<>&"`]/);
+    expect(d.role_label).toBe("Responsable de Música");
+  });
+  it("trims overly long values", () => {
+    expect(
+      invitationData({ displayName: "x".repeat(500), role: "member" })
+        .display_name.length,
+    ).toBe(100);
+  });
+});
+
+describe("invite.html", () => {
+  it("is Spanish, has exactly one button and the single-use link through our page", () => {
+    expect(html).toContain('lang="es"');
+    expect(html.match(/Aceptar invitación<\/a>/g)).toHaveLength(1);
+    expect(html).toContain(
+      "{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=invite",
+    );
+  });
+  it("reads every value the app sends", () => {
+    for (const key of [
+      "invited_by",
+      "display_name",
+      "org_name",
+      "role_label",
+      "role_summary",
+      "role_limits",
+      "perm_1",
+      "perm_2",
+      "perm_3",
+    ])
+      expect(html).toContain(`.Data.${key}`);
+  });
+  it("every value the template reads is one the app actually sends", () => {
+    // The roles list different numbers of permissions; the template guards each.
+    const sent = new Set(
+      ["member", "leader", "editor", "planner", "admin"].flatMap((role) =>
+        Object.keys(
+          invitationData({
+            displayName: "A",
+            inviter: "B",
+            org: "C",
+            role,
+            team: "D",
+          }),
+        ),
+      ),
+    );
+    for (const m of html.matchAll(/\.Data\.([a-z_0-9]+)/g))
+      expect(sent.has(m[1]), m[1]).toBe(true);
+  });
+  it("says both ways in, the validity and what to do if it was not expected", () => {
+    expect(html).toContain("Continuar con Google");
+    expect(html).toContain("30 días");
+    expect(html).toContain("Si no esperabas esta invitación");
+    expect(html).toContain("{{ .Email }}");
+  });
+  it("never carries a password or a code, and loads nothing from outside", () => {
+    expect(html).not.toMatch(/\{\{\s*\.Token\s*\}\}/);
+    expect(html).not.toMatch(/contraseña temporal/i);
+    expect(html).not.toMatch(/<img|<script|url\(|@import|<link/i);
+  });
+  it("has a preview line, a visible fallback address and no layout that needs CSS classes", () => {
+    expect(html).toContain("display:none");
+    expect(html).toContain("copiá esta dirección");
+    expect(html).not.toMatch(/class="/);
+  });
+});
