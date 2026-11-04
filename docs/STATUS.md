@@ -49,7 +49,14 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ### Para ver con el propietario
 
-- **Plan de testeo full, análisis de UX y recorrido guiado:** [PLAN-TESTEO-FULL-Y-RECORRIDO-2026-11-04](producto/PLAN-TESTEO-FULL-Y-RECORRIDO-2026-11-04.md). Es un plan, **sin ejecutar**, y hay que revisarlo con el propietario: tiene seis decisiones abiertas (conexión USB, cuentas en Preview, voluntarios, si se puede reorganizar el menú, la librería Motion y dónde vive el recorrido). Solo la Fase 1 (auditoría de UX por lectura del código) está hecha, en el PR #120.
+- **Plan de testeo full, análisis de UX y recorrido guiado:** [PLAN-TESTEO-FULL-Y-RECORRIDO-2026-11-04](producto/PLAN-TESTEO-FULL-Y-RECORRIDO-2026-11-04.md). Es un plan, **sin ejecutar**, y hay que revisarlo con el propietario: tiene seis decisiones abiertas (conexión USB, cuentas en Preview, voluntarios, si se puede reorganizar el menú, la librería Motion y dónde vive el recorrido). Estado por fase:
+  - **0 · Preparación** (cuentas por rol en Preview, celular con USB): pendiente; necesita las decisiones 1 y 2.
+  - **1 · Auditoría de UX por lectura del código:** hecha **solo en parte**, en el PR #120 (Inicio, Mi área, Configuración, Avisos, Feedback, Disponibilidad y Más). Falta leer el editor, el modo en vivo, Administración, Repertorio, Pedidos, Calendario, Confirmaciones y el registro.
+  - **2 · Recorrido funcional más UX por rol en dispositivo real:** pendiente; necesita USB y cuentas.
+  - **3 · Pruebas por tarea con voluntarios:** pendiente; necesita la decisión 3.
+  - **4 · Informe de UX con recomendación para «Mi espacio»:** pendiente; necesita la decisión del propietario.
+  - **5 · Arreglos de UX en PRs chicos:** pendiente; necesita la decisión 4 y aprobación.
+  - **6 · Recorrido guiado con Motion:** pendiente; necesita las decisiones 5 y 6, y va después de la fase 5.
 
 ### Contraseñas, perfil e invitaciones (03–04/11/2026)
 
