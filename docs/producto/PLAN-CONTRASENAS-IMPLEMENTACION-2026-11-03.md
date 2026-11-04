@@ -78,7 +78,7 @@ Tests: un GET nunca llama a `verifyOtp`; un tipo inválido redirige a `?error=en
 - **`secure_password_change = true`** en `config.toml` y en el panel.
 - **Pantalla `/mi-area/clave`**, enlazada desde «Mis datos»: con clave propia pide la actual, la nueva y su repetición; la actual se verifica con un cliente descartable (`persistSession: false`) y `signInWithPassword`, que se cierra enseguida; después `updateUser` y `signOut({ scope: "others" })`. No se usa `current_password` porque depende de una variable de GoTrue que no se ve configurable en el proyecto alojado. **Solo Google:** «Agregar contraseña», sin clave actual; si el último ingreso fue hace más de 10 minutos, pide volver a entrar con Google.
 
-## 5. Altas de administración con contraseña temporal (P5)
+## 5. Altas de administración con contraseña temporal (P5) — hecho el 03/11/2026: se eliminó la opción
 
 - «Invitar por correo» pasa a ser la opción por defecto y recomendada; ya pasa por `/auth/confirm` → `/actualizar-clave` **[V]**.
 - **Decidido: se elimina el modo «crear con contraseña temporal»** (quitar la opción de `access-forms.tsx`, de `adminInput`, de `provisionAccount` y sus tests). Lo que sigue describía forzar el cambio y queda como alternativa descartada: `app_metadata: { password_must_change: true }` al crear (`app_metadata` no lo edita ni la persona ni el navegador); `proxy.ts` o el `layout` interno redirige a `/actualizar-clave?motivo=temporal` mientras exista la marca; al guardar la nueva, una función de servidor con el cliente de administración borra la marca. La temporal no se vuelve a mostrar y se valida con la misma política, sin el chequeo de filtraciones. Riesgo: una vía más con `service_role`, solo del lado del servidor.

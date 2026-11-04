@@ -10,19 +10,21 @@ it("validación email/clave y altas", () => {
   expect(
     adminInput.safeParse({
       orgId: "not-uuid",
-      mode: "invite",
       email: "bad",
       displayName: "x",
     }).success,
   ).toBe(false);
-  expect(
-    adminInput.safeParse({
-      orgId: "10000000-0000-4000-8000-000000000001",
-      mode: "create",
-      email: "ficticio@example.invalid",
-      displayName: "Prueba",
-    }).success,
-  ).toBe(false);
+  const valid = {
+    orgId: "10000000-0000-4000-8000-000000000001",
+    email: "ficticio@example.invalid",
+    displayName: "Prueba",
+  };
+  expect(adminInput.safeParse(valid).success).toBe(true);
+  expect(adminInput.safeParse({ ...valid, mode: "invite" }).success).toBe(true);
+  // No temporary passwords: that mode is refused outright.
+  expect(adminInput.safeParse({ ...valid, mode: "create" }).success).toBe(
+    false,
+  );
 });
 it("redirect nunca sale del sitio", () => {
   expect(safeRedirect("//evil.test")).toBe("/inicio");

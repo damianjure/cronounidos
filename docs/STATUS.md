@@ -22,6 +22,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 - **Revisión del Supabase real (solo lectura, 03/11):** plan Free; una sola cuenta (la del administrador, con correo y Google); ninguna invitación enviada nunca; migración de perfil sin aplicar. Detalle en la sección 0 del plan de implementación. **No se pudo ver** la configuración de Auth (plantillas, largo mínimo, cambio seguro, avisos).
 - **Decidido:** largo 10, chequeo propio, sin captcha, se elimina la contraseña temporal; **invitación como pre-aprobación** (PR propio, pendiente) y un [mail de invitación](producto/EMAIL-INVITACION-2026-11-03.md) con el rol y los permisos (propuesta, sin implementar). El #113 (perfil y foto) se fusionó en `main` el 03/11/2026 y su migración está aplicada en producción. **Sin verificar:** NIST SP 800-63B-4 y OWASP no se pudieron abrir desde la sesión.
 
+### Contraseñas robustas, parte 5: se elimina la contraseña temporal — 03/11/2026 · PR apilado sobre la parte 4
+
+- Las altas hechas por un líder **solo se invitan por correo**: el formulario ya no ofrece «Crear con contraseña temporal» ni el campo de contraseña, y `provisionAccount` ya no llama a `createUser`. La persona elige su propia contraseña al aceptar la invitación; ni el administrador ni el sistema conocen una clave.
+- Un formulario viejo o un pedido a mano con `mode=create` **se rechaza** (no se degrada a invitación) y una contraseña enviada por error se ignora. Los E2E que crean usuarios por la API de servicio no cambian.
+- Tests: la invitación completa la membresía; resultado incierto y rechazo de Auth no borran nada; `mode=create` se rechaza sin llamar a Auth; el formulario solo tiene nombre y correo. **Sin E2E.**
+
 ### Contraseñas robustas, parte 4: después del cambio y «Cambiar contraseña» — 03/11/2026 · PR apilado sobre la parte 3
 
 - **Cierre de sesiones:** al elegir una contraseña nueva (recuperación, invitación o cambio) se cierran las otras sesiones de la cuenta y la actual queda abierta; si cerrarlas falla, el cambio igual se hace y queda un aviso de texto fijo (`auth.signout_others_failed`).
