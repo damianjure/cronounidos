@@ -234,6 +234,7 @@ export function DetailSheet({
     <dialog
       ref={dialog}
       className="detail-sheet"
+      aria-modal="true"
       aria-label={label}
       aria-labelledby={label ? undefined : heading}
       onCancel={(event) => {

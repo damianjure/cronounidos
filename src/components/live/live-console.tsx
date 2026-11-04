@@ -1022,6 +1022,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           ref={stageDialog}
           className="live-stage"
           aria-labelledby="live-stage-now"
+          aria-modal="true"
           onClose={closeStage}
         >
           <div className="live-stage-top">

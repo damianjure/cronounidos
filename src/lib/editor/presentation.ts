@@ -24,6 +24,26 @@ export function blockPresentation(name: string) {
       kind: "announcement",
       description: "Comunicados y recursos del encuentro",
     } as const;
+  if (/intercesion|oracion/.test(text))
+    return {
+      kind: "prayer",
+      description: "Oración e intercesión por el encuentro",
+    } as const;
+  if (/ofrenda|diezmo/.test(text))
+    return {
+      kind: "offering",
+      description: "Momento de ofrendas y quién lo dirige",
+    } as const;
+  if (/bienvenida|recepcion/.test(text))
+    return {
+      kind: "welcome",
+      description: "Recibimiento de quienes llegan",
+    } as const;
+  if (/cierre|despedida|bendicion/.test(text))
+    return {
+      kind: "closing",
+      description: "Cierre y despedida del encuentro",
+    } as const;
   if (/sonido|audio|tecnic/.test(text))
     return {
       kind: "audio",
