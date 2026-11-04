@@ -1,5 +1,20 @@
 # Decisiones aprobadas — Crono Unidos
 
+## Roles por equipo y área Programa — 03/11/2026 (rama `feat/roles-programa`, no mergeada)
+
+Esta sección **reemplaza** lo anterior donde choque (los apartados viejos siguen más abajo como historia; los puntos reemplazados llevan una nota).
+
+- **Un solo modelo de acceso.** Globales: Admin y Consulta. Por equipo: Responsable, Colabora y Solo ve. «Solo Admin es global; todo lo demás vive dentro de un equipo.»
+- **Programa reemplaza a Producción.** Cinco equipos base con candado (Música, Sonido, Stream, Multimedia, Programa; no se renombran, archivan ni borran). El Responsable de Programa hace lo que hacía Producción; el Colabora de Programa edita y prepara el borrador, pero **no publica**. Las cuentas Producción y Editor se migraron a niveles en Programa (respaldo en `private.legacy_access_backup_*`); las filas `special_roles(production)` quedan guardadas y sin efecto. El menú y «Mi área» ya no leen `production`.
+- **Perfil Editor retirado del alta.** El valor `edit_schedule` queda en la base. Las solicitudes viejas de Editor o Planificador se bloquean («Solicitud antigua: elegí el acceso nuevo»).
+- **Nombrar niveles:** Responsable solo lo nombra Admin; Colabora y Solo ve, Admin, el Responsable del equipo y el Responsable de Programa; nadie toca su propio nivel ni baja a un Responsable.
+- **Interruptores por área** (no por persona) para los Colabora. **«Puede asignar» arranca apagado también en Programa** (decisión del propietario, 03/11/2026). Fijos solo Responsable: gestionar el equipo, aprobar tareas propuestas, nombrar Responsables, dar cuentas, contactos.
+- **Publicar** (`publish`): solo Responsable de Programa y Admin. Un Colabora «Envía a revisión»; quien publica aprueba o devuelve con motivo (1–500). Se revisa y publica el borrador completo, todo o nada. Quien envió recibe un aviso interno al devolverlo (título, fecha y motivo).
+- **Vivo:** iniciar y cerrar la reunión, Responsable de Programa o Admin; ceder y tomar el control, Responsable o Colabora de Programa con el interruptor, o Admin.
+- **Tareas de Programa a otras áreas** quedan como «Propuesta» (no cuentan para cobertura, estado ni avisos) hasta que el Responsable del área —o Admin— las acepta o rechaza. Quien propone las ve, pero no las decide (opción conservadora; el propietario puede cambiarla).
+- **Cumpleaños, nota (280) y contactos** los ven Admin, Responsable de Programa y el Responsable del equipo de la persona. Un `manage_contacts` suelto o un líder solo por permisos dejan de leer contactos (confirmado 03/11/2026).
+- **Reemplazadas por lo anterior:** «Producción = …» y «Tres preguntas por persona» (U1), «Producción consulta / matriz y calendario de Producción» (U13), «ceder solo a Producción» (U11), «Productores con permiso de publicación publican; el editor prepara» (ahora `publish`), y el perfil de cinco valores del alta.
+
 ## PR 1.2 · Excepción puntual de integración (#55–#58)
 
 El propietario autorizó expresamente integrar la cadena y hacer merge a `main`, con conocimiento de que puede disparar el despliegue a producción. La excepción acepta la verificación local y la separación documentada de fallos de la base en lugar de GitHub Actions, cuyos jobs no arrancan por facturación. **Actions sigue no ejecutado/no disponible: no se considera verde.**
@@ -26,7 +41,7 @@ Durante la reparación de auditoría, el propietario eligió explícitamente **�
 ## U1 · Roles por área y ficha de Admin — 28/10/2026
 
 - Los roles por área y el rol especial viven en `area_roles` y `special_roles` y los asigna solo Admin con `save_member_access`. Se reflejan en `permission_grants` con `source='area_role'`, de modo que `private.can`, los grants manuales y las pruebas RLS existentes no cambian. Mapeo completo en [DATABASE.md](DATABASE.md).
-- Producción = `plan`, `assign`, `edit_roles`, `confirm`, `read_people`, `read_content`, `operate_live` sin `manage_contacts` («contactos privados no se abren por ser Producción»). Es el preset `planner` actual menos contactos, así que cualquier chequeo de Producción basado en `plan` sigue valiendo.
+- ~~Producción = `plan`, `assign`, `edit_roles`, `confirm`, `read_people`, `read_content`, `operate_live` sin `manage_contacts` («contactos privados no se abren por ser Producción»). Es el preset `planner` actual menos contactos, así que cualquier chequeo de Producción basado en `plan` sigue valiendo.~~ _Reemplazado el 03/11/2026: el paquete lo derivan los niveles en Programa._
 - Colabora y Solo ve no agregan facultades (A27). Responsable obtiene el preset `leader` del área. Consulta no agrega nada todavía. El Responsable no puede crear cuentas ni nombrar responsables; la gestión de Colabora/Solo ve es U3.
 - Los roles se asignan a cuentas con membresía; las personas sin cuenta siguen en el directorio. «Hasta cuándo» hoy es siempre «Sin vencimiento» (los pases temporales siguen congelados).
 - Las migraciones de U1 se escribieron y probaron solo en PGlite; no se aplicaron al Supabase compartido con Production.
@@ -65,7 +80,7 @@ No se modificó aplicación ni base de datos en esta fase. El diagrama por roles
 
 Simplifica la presentación de C01–C62 sin anularlos. Dirección de producto, no implementación. Lo que el [plan del 26/10](PLAN-PROXIMOS-PASOS-2026-10-26.md) congeló (pases temporales por encuentro, colaboradores con vencimiento, solicitudes del pastor) sigue congelado para construir.
 
-- **Tres preguntas por persona.** (1) Rol por área (Música, Sonido, Stream, Multimedia; Escenario fuera del piloto): Responsable, Colabora o Solo ve; con al menos un área la persona ya es parte del equipo. (2) Rol especial opcional, uno solo: Producción, Consulta o Admin (por defecto, ninguno). No existe un nivel «Equipo» que elegir (variante B, 27/10/2026). (3) Pases temporales con vencimiento: Productor temporal y Conducción. La función de trabajo ("camarógrafo", "pastor") describe la tarea y **no concede permisos**. La ficha de la persona resume: Puede ver / Puede publicar / Puede conducir / Hasta cuándo.
+- _(Reemplazado el 03/11/2026: ya no hay rol especial Producción; ver la sección «Roles por equipo y área Programa».)_ **Tres preguntas por persona.** (1) Rol por área (Música, Sonido, Stream, Multimedia; Escenario fuera del piloto): Responsable, Colabora o Solo ve; con al menos un área la persona ya es parte del equipo. (2) Rol especial opcional, uno solo: Producción, Consulta o Admin (por defecto, ninguno). No existe un nivel «Equipo» que elegir (variante B, 27/10/2026). (3) Pases temporales con vencimiento: Productor temporal y Conducción. La función de trabajo ("camarógrafo", "pastor") describe la tarea y **no concede permisos**. La ficha de la persona resume: Puede ver / Puede publicar / Puede conducir / Hasta cuándo.
 - **Visibilidad en cuatro capas.** Pública (cualquiera), Reunión (todos los asignados a esa reunión: programa publicado, indicaciones de áreas, responsables, estado, repertorio compartido), Mi área (borradores, archivos, notas, cifrados, material del mensaje), Privada (solo Admin: contactos y feedback posterior).
 - **Pastor:** rol especial Consulta más "puede hacer pedidos". No es un rol propio.
 - **Repertorio en la capa Reunión:** canciones, orden, tonalidad, BPM y letra. Cifrados, arreglos y notas internas quedan en Mi área de Música.
