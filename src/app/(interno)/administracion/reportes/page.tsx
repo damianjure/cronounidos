@@ -86,7 +86,10 @@ export default async function Reports({
         </div>
       </div>
       <AdminTabs current="reportes" />
-      <form className="editor-toolbar" aria-label="Período del reporte">
+      <form
+        className="editor-toolbar report-range"
+        aria-label="Período del reporte"
+      >
         <RequiredLegend />
         <label className="field">
           <RequiredLabel>Desde</RequiredLabel>

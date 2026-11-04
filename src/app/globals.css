@@ -4654,3 +4654,40 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   font-size: var(--text-sm);
 }
 
+
+/* Admin sections: four pills that wrap instead of hiding one off-screen. */
+.admin-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow-x: visible;
+}
+@media (min-width: 720px) {
+  .admin-tabs {
+    grid-template-columns: repeat(4, auto);
+  }
+}
+
+/* Reportes: the two date fields share the row without overlapping. */
+.report-range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  align-items: end;
+}
+.report-range > :first-child,
+.report-range > button {
+  grid-column: 1/-1;
+}
+.report-range .field {
+  min-width: 0;
+  margin: 0;
+}
+.report-range input {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  display: block;
+  -webkit-appearance: none;
+  appearance: none;
+}

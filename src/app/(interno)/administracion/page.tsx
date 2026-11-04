@@ -156,9 +156,9 @@ export default async function Admin({
         <section className="panel">
           <h2>Solicitudes pendientes</h2>
           <p className="muted">
-            Editor permite cronogramas y contenidos, sin gestión de contactos,
-            cuentas o permisos. La aprobación agrega permisos: no revoca accesos
-            anteriores. Revisá los permisos efectivos si cambiás un perfil.
+            Aprobar agrega permisos; no revoca los anteriores. El Editor
+            gestiona cronogramas y contenidos, sin contactos, cuentas ni
+            permisos.
           </p>
           <ul className="member-list">
             {data
@@ -194,7 +194,6 @@ export default async function Admin({
                         )}
                       </div>
                     </div>
-                    <p className="footer-note">Cuenta: {m.user_id}</p>
                     <form action={approveMember}>
                       <input type="hidden" name="orgId" value={a.orgId} />
                       <input type="hidden" name="userId" value={m.user_id} />
