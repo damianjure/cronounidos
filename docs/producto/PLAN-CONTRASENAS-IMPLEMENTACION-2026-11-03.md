@@ -58,7 +58,7 @@ Verificación en cada PR: `npm run check`. Los E2E autenticados necesitan Supaba
 
 **Cómo separarlo del PR #113 (perfil):** el #113 ya toca `auth-form.tsx` y `globals.css`. Opciones: (a) rama `claude/passwords-1` creada desde la del #113, con PR apilado; (b) esperar a que se fusione el #113 y rebasar sobre `main`. El commit de documentación del plan conviene moverlo al PR de contraseñas.
 
-## 3. Escáneres de correo que gastan el enlace (P3)
+## 3. Escáneres de correo que gastan el enlace (P3) — hecho el 03/11/2026
 
 Problema documentado por Supabase: los escáneres hacen un GET al enlace y, como es de un solo uso, la persona lo encuentra vencido. Hoy `GET /auth/confirm` llama a `verifyOtp` **[V]**.
 
