@@ -121,13 +121,34 @@ it("does not even ask for the inbox of a Colabora or a Solo ve", async () => {
   }
 });
 
-it("hides the section when the database refuses or there is nothing pending", async () => {
+it("reports a failed inbox query instead of showing it as empty", async () => {
+  const notice = "No se pudo cargar la bandeja de borradores por aprobar";
   m.pending = { data: null, error: { message: "Forbidden" } };
   mount({ admin: true });
-  expect(await render()).not.toContain("Borradores esperando aprobación");
+  let html = await render();
+  expect(html).toContain(notice);
+  expect(html).not.toContain("Borradores esperando aprobación");
+  m.pending = { data: [{ nonsense: true }], error: null };
+  mount({ admin: true });
+  html = await render();
+  expect(html).toContain(notice);
+  expect(html).not.toContain("Borradores esperando aprobación");
+});
+
+it("shows neither the section nor an error when nothing is pending", async () => {
   m.pending = { data: [], error: null };
   mount({ admin: true });
-  expect(await render()).not.toContain("Borradores esperando aprobación");
+  const html = await render();
+  expect(html).not.toContain("Borradores esperando aprobación");
+  expect(html).not.toContain("No se pudo cargar la bandeja");
+});
+
+it("does not report an inbox error to who never asks for the inbox", async () => {
+  mount({
+    programLevel: "collaborator",
+    areas: [{ teamId: uid(10), name: "Programa", level: "collaborator" }],
+  });
+  expect(await render()).not.toContain("No se pudo cargar la bandeja");
 });
 
 const proposal = (over: Record<string, unknown> = {}) => ({

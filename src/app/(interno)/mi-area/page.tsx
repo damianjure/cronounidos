@@ -67,13 +67,16 @@ export default async function MyArea({
     (ctx?.programLevel === "responsible" ||
       ctx?.programLevel === "collaborator") &&
     programTeamId !== null;
-  // Only who can publish gets the inbox; a refusal or bad shape just hides it.
+  // Only who can publish gets the inbox. A failed query is reported, not shown
+  // as an empty inbox.
   const inboxResult = privileged
     ? await a.client.rpc("list_pending_reviews", { p_org: a.orgId })
     : null;
   const inbox = inboxResult
     ? pendingReviewsSchema.safeParse(inboxResult.data)
     : null;
+  const inboxFailed =
+    inbox !== null && (!inbox.success || !!inboxResult?.error);
   const pendingReviews =
     inbox?.success && !inboxResult?.error ? inbox.data : [];
   // Admin and the Programa Responsable follow every area; the rest only their own.
@@ -134,6 +137,12 @@ export default async function MyArea({
         <p role="alert" className="notice error">
           No se pudo completar la acción. Puede que ya no tengas permiso o que
           la reunión se haya cerrado.
+        </p>
+      )}
+      {inboxFailed && (
+        <p role="alert" className="notice error">
+          No se pudo cargar la bandeja de borradores por aprobar. Recargá la
+          página; si sigue igual, avisale a un administrador.
         </p>
       )}
       <PendingReviews reviews={pendingReviews} />
