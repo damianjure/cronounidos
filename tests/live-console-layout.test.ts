@@ -32,7 +32,12 @@ const block = (
   actualEnd: status === "finished" ? start : null,
   status,
 });
-const snapshot = (canOperate: boolean, stageMessage: string | null = null) =>
+const snapshot = (
+  canOperate: boolean,
+  stageMessage: string | null = null,
+  canLead = canOperate,
+  status: "ready" | "running" = "running",
+) =>
   liveSnapshot.parse({
     stageMessage: stageMessage
       ? { id: uid(30), body: stageMessage, at: "2099-11-01T13:04:00Z" }
@@ -42,8 +47,9 @@ const snapshot = (canOperate: boolean, stageMessage: string | null = null) =>
     revisionId: uid(2),
     timezone: "America/Argentina/Buenos_Aires",
     version: 3,
-    status: "running",
+    status,
     canOperate,
+    canLead,
     startedAt: "2099-11-01T13:00:00Z",
     closedAt: null,
     activeBlockId: uid(10),
@@ -140,4 +146,25 @@ it("the stage scales the clock, the title and the status up for a distant reader
   expect(cssValue(".live-stage-status", "font-weight")).toBe(
     "var(--weight-bold)",
   );
+});
+
+it("hides start and close from an operator who cannot lead, with a clear note", () => {
+  const ready = (lead: boolean) =>
+    renderToStaticMarkup(
+      h(LiveConsole, { initial: snapshot(true, null, lead, "ready") }),
+    );
+  expect(ready(true)).toContain("Iniciar reunión");
+  const blocked = ready(false);
+  expect(blocked).not.toContain("Iniciar reunión");
+  expect(blocked).toContain(
+    "Solo el Responsable de Programa o un administrador puede iniciar",
+  );
+  const running = (lead: boolean) =>
+    renderToStaticMarkup(
+      h(LiveConsole, { initial: snapshot(true, null, lead, "running") }),
+    );
+  expect(running(true)).toContain("Cerrar reunión definitivamente");
+  const noClose = running(false);
+  expect(noClose).not.toContain("Cerrar reunión definitivamente");
+  expect(noClose).toContain("puede cerrar la reunión");
 });

@@ -142,6 +142,10 @@ insert into public.people(id,org_id,first_name,last_name) values ('${pForeign}',
   ]);
   await rpc(admin, "save_member_access", [org, self, pSelf, null, "[]"]);
   await rpc(admin, "save_member_access", [org, stranger, null, null, "[]"]);
+  // Slice 7 (S8): only the Responsable de Programa or Admin start and close
+  // the live, so the operator of this suite is a Responsable de Programa.
+  await db.exec(`select private.ensure_base_teams('${org}');
+insert into public.area_roles(org_id,user_id,team_id,level) select '${org}','${operator}',id,'responsible' from public.teams where org_id='${org}' and area_key='program'`);
 });
 afterAll(async () => db.close());
 
@@ -502,7 +506,7 @@ it("captures individual participants for feedback when the live starts", async (
     null,
   );
   await rpc(production, "confirm_participant", [away, "unavailable", null, 1]);
-  await rpc(production, "transition_live", [
+  await rpc(operator, "transition_live", [
     m.meetingId,
     0,
     crypto.randomUUID(),

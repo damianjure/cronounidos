@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crono Unidos: pantallas con datos cargados, antes y después (media fidelidad)</title>
+<style>
+/* Valores copiados de src/app/tokens.css. Documento de diseño, no un componente. */
+:root{--bg:#f2eee0;--panel:#fdf8ea;--text:#4f5b62;--muted:#5a6861;--line:#dcd9c3;--control:#727d84;--accent:#447328;--wash:#e6ebc8;--danger:#b23c40;
+--sans:"Nunito Sans","Avenir Next",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#e4e0cf;color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+.board{max-width:1200px;margin:0 auto;padding:32px 24px 64px}
+h1{font-size:28px;margin:0 0 8px}
+.lead{color:var(--muted);max-width:72ch;line-height:1.55;margin:0 0 8px}
+h2{font-size:20px;margin:40px 0 4px}
+.sub{color:var(--muted);font-size:14px;max-width:80ch;line-height:1.5;margin:0 0 14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.col>h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px;color:var(--muted)}
+.col.after>h3{color:var(--accent)}
+.frame{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:12px;min-height:300px}
+.frame.dark{--bg:#2a2f36;--panel:#333942;--text:#e6e8eb;--muted:#b0b7bf;--line:#464d57;--control:#858c94;--accent:#7fb6ea;--wash:#38424e;color:var(--text)}
+.ttl{font-size:22px;font-weight:600;margin:0 0 6px}
+.p{color:var(--muted);font-size:11px;margin:2px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0}
+.lab{font-size:11px;font-weight:700;margin:8px 0 3px;display:block}
+.in{height:28px;border:1px solid var(--control);border-radius:6px;background:var(--bg);padding:6px 8px;font-size:11px}
+.ta{height:70px;border:1px solid var(--control);border-radius:6px;background:var(--bg);padding:6px 8px;font-size:11px;color:var(--muted)}
+.ghosted{height:70px;border:0;color:transparent}
+.btn{display:inline-flex;align-items:center;height:26px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:11px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.dark .btn.pri{color:#10222f}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.pills span{border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:11px;background:var(--panel)}
+.pills span.on{border-color:var(--accent);color:var(--accent)}
+.notice{border:1px solid var(--line);background:var(--wash);border-radius:6px;padding:8px 10px;font-size:11px;margin:8px 0}
+.notice.err{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,var(--bg))}
+.fold{display:inline-block;border:1px solid var(--control);border-radius:6px;padding:5px 10px;font-weight:700;font-size:11px;margin-top:6px}
+.row{border-top:1px solid var(--line);padding:8px 0}
+.note{margin-top:8px;font-size:12px;color:var(--text);background:#fff3d6;border-left:3px solid #8a5300;padding:6px 10px;border-radius:4px}
+.tag{font-size:10px;color:var(--muted)}
+@media(max-width:900px){.pair{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="board">
+<h1>Pantallas con datos cargados: antes y después</h1>
+<p class="lead">Wireframes de media fidelidad con los tokens reales. Salen de recorrer la app con el programa ENP 2026 cargado (2 reuniones, 30 personas, 12 canciones, ~45 recursos). Los cambios ya están aplicados en el código.</p>
+
+<h2>1. Caja de texto invisible (Pedidos, modo oscuro)</h2>
+<p class="sub">Antes: el «Pedido» no mostraba borde ni fondo. Había que adivinar dónde escribir. Pasaba en todos los formularios con <code>&lt;textarea&gt;</code> sin clase propia.</p>
+<div class="pair">
+<div class="col"><h3>Antes</h3><div class="frame dark">
+<div class="ttl">Nuevo pedido</div>
+<span class="lab">Reunión</span><div class="in">ENP 2026 · Viernes 6 de noviembre</div>
+<span class="lab">Para</span><div class="in">Alabanza y Adoración</div>
+<span class="lab">Pedido</span><div class="ta ghosted"></div>
+<div class="btn pri" style="width:100%;justify-content:center;margin-top:8px">Enviar pedido</div>
+<div class="note">No se ve ningún campo entre «Pedido» y el botón.</div></div></div>
+<div class="col after"><h3>Después</h3><div class="frame dark">
+<div class="ttl">Nuevo pedido</div>
+<span class="lab">Reunión</span><div class="in">ENP 2026 · Viernes 6 de noviembre</div>
+<span class="lab">Para</span><div class="in">Alabanza y Adoración</div>
+<span class="lab">Pedido</span><div class="ta">Escribí qué necesitás…</div>
+<div class="btn pri" style="width:100%;justify-content:center;margin-top:8px">Enviar pedido</div>
+<div class="note">Borde <code>--control</code>, fondo <code>--bg</code>, alto mínimo 96px, redimensionable en vertical. Regla base para todo <code>textarea</code> + test que la protege.</div></div></div>
+</div>
+
+<h2>2. Solapamientos de Puestos (18.900 px de alto con datos reales)</h2>
+<p class="sub">Antes: cada solapamiento mostraba su formulario completo abierto. Con 10 conflictos, la página se vuelve un muro de formularios repetidos.</p>
+<div class="pair">
+<div class="col"><h3>Antes</h3><div class="frame">
+<div class="ttl">Solapamientos</div>
+<div class="row"><b>Renata Ejemplo 07</b><div class="p">Puesto / Actividad paralela · 08:50–09:00</div>
+<span class="lab">Motivo de excepción *</span><div class="ta"></div><div class="btn pri" style="margin-top:6px">Registrar excepción</div></div>
+<div class="row"><b>Renata Ejemplo 07</b><div class="p">Actividad principal / Puesto · 08:50–09:00</div>
+<span class="lab">Motivo de excepción *</span><div class="ta"></div><div class="btn pri" style="margin-top:6px">Registrar excepción</div></div>
+<div class="note">Cada fila repite el formulario completo.</div></div></div>
+<div class="col after"><h3>Después</h3><div class="frame">
+<div class="ttl">Solapamientos</div>
+<div class="row"><b>Renata Ejemplo 07</b><div class="p">Puesto / Actividad paralela · 08:50–09:00</div><span class="fold">▸ Registrar excepción con motivo</span></div>
+<div class="row"><b>Renata Ejemplo 07</b><div class="p">Actividad principal / Puesto · 08:50–09:00</div><span class="fold">▸ Registrar excepción con motivo</span></div>
+<div class="row"><b>Bruno Ejemplo 08</b><div class="p">Puesto / Actividad paralela · 18:00–19:00</div><span class="fold">▸ Registrar excepción con motivo</span></div>
+<div class="note">El formulario se despliega solo al pedirlo (<code>details.fold-form</code>). La lista se lee de un vistazo.</div></div></div>
+</div>
+
+<h2>3. Enlaces secundarios y selector de reunión</h2>
+<p class="sub">Antes: «Volver al cronograma · Confirmaciones · Participantes», «Gestionar puestos» y las reuniones de Confirmaciones eran texto suelto; no parecían clicables ni mostraban cuál está activa.</p>
+<div class="pair">
+<div class="col"><h3>Antes</h3><div class="frame">
+<div class="ttl">Confirmaciones</div>
+<div class="p" style="text-decoration:underline">6 de noviembre de 2026 · ENP 2026 · Viernes &nbsp;&nbsp; 7 de noviembre de 2026 · ENP 2026 · Sábado</div>
+<div class="p" style="margin-top:10px">Participantes<br>Gestionar puestos</div>
+<div class="note">Todo parece el mismo texto. No se distingue la reunión activa.</div></div></div>
+<div class="col after"><h3>Después</h3><div class="frame">
+<div class="ttl">Confirmaciones</div>
+<div class="pills"><span class="on">6 nov · ENP Viernes</span><span>7 nov · ENP Sábado</span></div>
+<div class="pills"><span>Gestionar puestos</span></div>
+<div class="note"><code>.page-links</code>: píldoras de 40px de alto, borde visible, la activa en acento (<code>aria-current="page"</code>).</div></div></div>
+</div>
+
+<h2>4. Modo en vivo de un borrador</h2>
+<p class="sub">Antes: un error de sincronización con el mismo color que un aviso informativo, aunque la causa era simplemente que la reunión no está publicada.</p>
+<div class="pair">
+<div class="col"><h3>Antes</h3><div class="frame">
+<div class="ttl">Modo en vivo</div>
+<div class="notice">No se pudo sincronizar la reunión. Revisá tu conexión y permisos. Solo reuniones publicadas y usuarios autorizados.</div>
+<div class="p" style="margin-top:10px">Volver al cronograma</div>
+<div class="note">Suena a falla de red. La causa real es «es un borrador».</div></div></div>
+<div class="col after"><h3>Después</h3><div class="frame">
+<div class="ttl">Modo en vivo</div>
+<div class="notice">Esta reunión todavía es un borrador. El modo en vivo se activa cuando la publicás.</div>
+<div class="pills"><span>Volver al cronograma</span></div>
+<div class="notice err" style="margin-top:14px">Ejemplo de error real: No se pudo sincronizar. Revisá tu conexión.</div>
+<div class="note">Mensaje específico para borradores. Los errores reales llevan borde y tinte de peligro (<code>.notice.error</code>, <code>.notice[role=alert]</code>).</div></div></div>
+</div>
+
+<h2>5. Segunda pasada: Confirmaciones, Personas, listas con invitados</h2>
+<p class="sub">Confirmaciones: 13.080 px → 2.279 px. Personas: «Agregar persona» sube a la fila del título. Listas de actividades: máximo 2 invitados y «y N más».</p>
+<div class="pair">
+<div class="col"><h3>Antes</h3><div class="frame">
+<div class="ttl" style="font-size:16px">Personas</div>
+<div class="p">Buscar persona · Equipo · Estado · Orden</div>
+<div class="p">30 resultados &nbsp; <span class="btn">Limpiar filtros</span></div>
+<div class="btn" style="margin-top:8px">Agregar persona</div>
+<div class="row"><b>Lucía Ejemplo 01</b> (siempre abierta, 2 roles, formularios repetidos)</div>
+<div class="row"><b>Mateo Ejemplo 02</b> (siempre abierta, 4 roles…)</div>
+<div class="note">30 tarjetas abiertas, cada rol con su historial y su formulario.</div></div></div>
+<div class="col after"><h3>Después</h3><div class="frame">
+<div class="row" style="border:0;display:flex;justify-content:space-between;align-items:center"><div class="ttl" style="font-size:16px;margin:0">Personas</div><span class="btn">Agregar persona</span></div>
+<div class="p">Buscar persona · Equipo · Estado · Orden · 30 resultados</div>
+<div class="card"><b>▾ Lucía Ejemplo 01</b> <span class="tag" style="float:right">2 roles · 1 pendientes</span>
+<div class="row"><div>Bienvenida · Coordinador general · <b>Pendiente</b></div><span class="btn pri">Confirmar</span> <span class="btn">Volver a pendiente</span></div></div>
+<div class="card">▸ Mateo Ejemplo 02 <span class="tag" style="float:right">4 roles · 3 pendientes</span></div>
+<div class="note">Solo la primera persona abierta; resumen de pendientes en cada encabezado; info a la izquierda y acciones a la derecha.</div></div></div>
+</div>
+
+<h2>6. Barrido por roles: objetivos táctiles, casillas y encabezados</h2>
+<p class="sub">Medido con 6 roles y modo oscuro (84 pantallas únicas). Objetivos de menos de 24 px: 37 → 0. Casillas: 13–22 px (algunas estiradas a 266×13) → 24 px. Encabezados saltados en Confirmaciones: corregido.</p>
+<div class="pair">
+<div class="col"><h3>Antes</h3><div class="frame">
+<div class="ttl" style="font-size:16px">Puestos · confirmar cambio</div>
+<div class="row" style="border:0"><span style="display:inline-block;width:100%;height:13px;border:1px solid var(--control);border-radius:2px"></span></div>
+<div class="p">Casilla estirada: 266×13 px (se confundía con una barra).</div>
+<div class="p" style="margin-top:10px">Repertorio · Material de Multimedia &nbsp;(22 px de alto)</div>
+<div class="p">‹ Crono &nbsp;(22 px de alto)</div>
+<div class="note">Objetivos por debajo de 24 px (WCAG 2.5.8) y casillas deformes.</div></div></div>
+<div class="col after"><h3>Después</h3><div class="frame">
+<div class="ttl" style="font-size:16px">Puestos · confirmar cambio</div>
+<div class="row" style="border:0;display:flex;gap:10px;align-items:center;min-height:44px"><span style="width:24px;height:24px;border:2px solid var(--control);border-radius:4px;display:inline-block"></span><span>Confirmo el cambio</span></div>
+<div class="pills"><span>Repertorio</span><span>Material de Multimedia</span></div>
+<div class="p" style="min-height:32px;display:flex;align-items:center">‹ Crono</div>
+<div class="note">Casillas de 24 px con fila de 44 px; enlaces sueltos con 32 px mínimo; grupos de enlaces como píldoras (<code>.page-links</code>).</div></div></div>
+</div>
+
+<h2>Pendiente (no implementado)</h2>
+<p class="sub">Foco que no vuelve al disparador en «Revisar invitación…» (no reproducido a mano, probable falso positivo del script). Resumen de pendientes global arriba de Confirmaciones («46 sin responder»), filtro «solo pendientes», y alinear el «No puedo» con los botones de cada fila.</p>
+</div>
+</body>
+</html>

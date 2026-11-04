@@ -1,6 +1,10 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-const m = vi.hoisted(() => ({ access: vi.fn() }));
+const m = vi.hoisted(() => ({
+  access: vi.fn(),
+  profile: vi.fn(),
+  claim: vi.fn(),
+}));
 vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({
   redirect: (path: string) => {
@@ -8,6 +12,14 @@ vi.mock("next/navigation", () => ({
   },
 }));
 vi.mock("@/lib/auth", () => ({ accessContext: m.access }));
+vi.mock("@/lib/supabase/server", () => ({
+  serverClient: async () => ({
+    rpc: m.claim,
+    from: () => ({
+      select: () => ({ eq: () => ({ maybeSingle: m.profile }) }),
+    }),
+  }),
+}));
 vi.mock("@/app/auth/actions", () => ({
   requestAccess: vi.fn(),
   signOut: vi.fn(),
@@ -23,6 +35,22 @@ beforeEach(() => {
   vi.resetAllMocks();
   vi.unstubAllEnvs();
   m.access.mockResolvedValue({ state: "pending", user: { id: "u" } });
+  m.profile.mockResolvedValue({ data: { profile_completed_at: "2026-11-03" } });
+  m.claim.mockResolvedValue({ data: { approved: false, reason: "none" } });
+});
+
+it("sends an account that has not completed its data to the profile form first", async () => {
+  m.profile.mockResolvedValue({ data: { profile_completed_at: null } });
+  await expect(render()).rejects.toThrow("redirect:/completar-perfil");
+});
+
+it("does not block when completion is unknown (read failed or migration pending)", async () => {
+  m.profile.mockResolvedValue({ data: null });
+  await expect(render()).resolves.toContain("Estamos revisando tu cuenta");
+});
+
+it("confirms the saved data after the form", async () => {
+  expect(await render({ perfil: "1" })).toContain("Datos guardados");
 });
 
 it("shows the handoff copy and actions with no organization field", async () => {
@@ -60,4 +88,53 @@ it("sends approved and anonymous sessions elsewhere", async () => {
   await expect(render()).rejects.toThrow("redirect:/inicio");
   m.access.mockResolvedValue({ state: "anonymous" });
   await expect(render()).rejects.toThrow("redirect:/ingresar");
+});
+
+it("shows the saved data and a way to edit it", async () => {
+  m.profile.mockResolvedValue({
+    data: {
+      profile_completed_at: "2026-11-03",
+      display_name: "Ana Pérez",
+      first_name: "Ana",
+      last_name: "Pérez",
+      phone: "+54 11 5555 0100",
+      avatar_path: null,
+    },
+  });
+  const html = await render();
+  expect(html).toContain("Ana Pérez");
+  expect(html).toContain("+54 11 5555 0100");
+  expect(html).toContain("AP");
+  expect(html).toContain('href="/completar-perfil"');
+});
+
+it("tells the person when Google's photo could not be copied", async () => {
+  expect(await render({ perfil: "1", foto: "error" })).toContain(
+    "No pudimos traer tu foto",
+  );
+});
+
+it("an invited account with a verified email is enabled right away: straight to the app", async () => {
+  m.claim.mockResolvedValue({ data: { approved: true, orgId: "org" } });
+  await expect(render()).rejects.toThrow("redirect:/inicio");
+  expect(m.claim).toHaveBeenCalledWith("claim_my_invitation");
+});
+it.each([
+  ["not invited", { data: { approved: false, reason: "none" } }],
+  [
+    "needs an administrator",
+    { data: { approved: false, reason: "needs_admin" } },
+  ],
+  [
+    "the call fails (or the database does not have it yet)",
+    { data: null, error: { message: "x" } },
+  ],
+])("%s: the page works as before", async (_n, result) => {
+  m.claim.mockResolvedValue(result);
+  await expect(render()).resolves.toContain("Estamos revisando tu cuenta");
+});
+it("the invitation is checked before asking for the profile data", async () => {
+  m.profile.mockResolvedValue({ data: { profile_completed_at: null } });
+  m.claim.mockResolvedValue({ data: { approved: true } });
+  await expect(render()).rejects.toThrow("redirect:/inicio");
 });

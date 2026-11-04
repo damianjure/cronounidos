@@ -9,6 +9,7 @@ import { LinkProgress } from "./link-progress";
 import { NoticeBell } from "./notice-bell";
 import { useDisplayMode } from "./display-mode";
 import { RouteArrival } from "./route-arrival";
+import { MenuDismiss } from "./menu-dismiss";
 import { isSectionActive } from "@/lib/schedule-list";
 import { navCrumbs, navigationFor, type NavKey } from "@/lib/nav";
 import { useNavContext } from "./use-nav-context";
@@ -185,6 +186,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         )}
       </header>
       <RouteArrival />
+      <MenuDismiss />
       <main id="contenido" className="main">
         {!guest && <LiveMessageBanner />}
         <MobileLayoutContext.Provider value={!desktop || mobile}>

@@ -18,14 +18,13 @@ vi.mock("@/lib/supabase/admin", () => ({ adminClient: mocks.adminClient }));
 import { provisionUser } from "@/app/(interno)/administracion/actions";
 const org = "00000000-0000-4000-8000-000000000001";
 const user = "00000000-0000-4000-8000-000000000099";
-function form(mode = "invite") {
+function form(extra: Record<string, string> = {}) {
   const data = new FormData();
   for (const [k, v] of Object.entries({
     orgId: org,
     email: "persona@example.invalid",
     displayName: "Persona ficticia",
-    mode,
-    password: "clave-ficticia-segura",
+    ...extra,
   }))
     data.set(k, v);
   return data;
@@ -48,10 +47,10 @@ beforeEach(() => {
     fn.mockResolvedValue({ data: { user: { id: user } }, error: null });
   mocks.rpc.mockResolvedValue({ error: null });
 });
-it.each(["invite", "create"])(
-  "%s completa la membresía sin compensaciones destructivas",
-  async (mode) => {
-    await expect(provisionUser(form(mode))).rejects.toThrow(
+it.each([[{}], [{ mode: "invite" }]])(
+  "la invitación %j completa la membresía sin compensaciones destructivas",
+  async (extra) => {
+    await expect(provisionUser(form(extra))).rejects.toThrow(
       "redirect:/administracion?ok=alta",
     );
     expect(mocks.rpc).toHaveBeenCalledWith("register_invited_member", {
@@ -61,18 +60,15 @@ it.each(["invite", "create"])(
     expect(mocks.deleteUser).not.toHaveBeenCalled();
   },
 );
-it.each(["invite", "create"])(
-  "%s conserva identidad y membresía ante resultado incierto",
-  async (mode) => {
-    mocks.rpc.mockResolvedValue({
-      error: { message: "network response lost after possible commit" },
-    });
-    await expect(provisionUser(form(mode))).rejects.toThrow(
-      "redirect:/administracion?error=membresia",
-    );
-    expect(mocks.deleteUser).not.toHaveBeenCalled();
-  },
-);
+it("la invitación conserva identidad y membresía ante resultado incierto", async () => {
+  mocks.rpc.mockResolvedValue({
+    error: { message: "network response lost after possible commit" },
+  });
+  await expect(provisionUser(form())).rejects.toThrow(
+    "redirect:/administracion?error=membresia",
+  );
+  expect(mocks.deleteUser).not.toHaveBeenCalled();
+});
 it("reenviar invitación a una cuenta preexistente no la elimina ante un fallo", async () => {
   mocks.rpc.mockResolvedValue({ error: { message: "Forbidden" } });
   await expect(provisionUser(form())).rejects.toThrow("error=membresia");
@@ -107,18 +103,15 @@ it.each(["", "not a url", "javascript:alert(1)"])(
     expect(mocks.create).not.toHaveBeenCalled();
   },
 );
-it.each(["invite", "create"])(
-  "%s rechazado por Auth no registra ni borra usuarios",
-  async (mode) => {
-    (mode === "invite" ? mocks.invite : mocks.create).mockResolvedValue({
-      data: { user: null },
-      error: { message: "rejected" },
-    });
-    await expect(provisionUser(form(mode))).rejects.toThrow("error=alta");
-    expect(mocks.rpc).not.toHaveBeenCalled();
-    expect(mocks.deleteUser).not.toHaveBeenCalled();
-  },
-);
+it("una invitación rechazada por Auth no registra ni borra usuarios", async () => {
+  mocks.invite.mockResolvedValue({
+    data: { user: null },
+    error: { message: "rejected" },
+  });
+  await expect(provisionUser(form())).rejects.toThrow("error=alta");
+  expect(mocks.rpc).not.toHaveBeenCalled();
+  expect(mocks.deleteUser).not.toHaveBeenCalled();
+});
 it("error lanzado por RPC también conserva la cuenta y se informa", async () => {
   mocks.rpc.mockRejectedValue(new Error("transport failure"));
   await expect(provisionUser(form())).rejects.toThrow("error=membresia");
@@ -133,5 +126,26 @@ it("invitación conserva el prefijo de la app", async () => {
   );
   expect(mocks.invite.mock.calls[0][1].redirectTo).toBe(
     "https://crono.example.invalid/crono/auth/confirm",
+  );
+});
+
+it("nunca se crea una cuenta con una contraseña que conozca el administrador", async () => {
+  // A leftover form (or a hand-made request) asking for a temporary password.
+  await expect(
+    provisionUser(
+      form({ mode: "create", password: "clave-que-sabe-el-admin" }),
+    ),
+  ).rejects.toThrow("redirect:/administracion?error=datos");
+  expect(mocks.create).not.toHaveBeenCalled();
+  expect(mocks.invite).not.toHaveBeenCalled();
+  expect(mocks.rpc).not.toHaveBeenCalled();
+});
+it("una contraseña enviada por error se ignora y la cuenta se invita igual", async () => {
+  await expect(
+    provisionUser(form({ password: "clave-que-sabe-el-admin" })),
+  ).rejects.toThrow("redirect:/administracion?ok=alta");
+  expect(mocks.create).not.toHaveBeenCalled();
+  expect(JSON.stringify(mocks.invite.mock.calls)).not.toContain(
+    "clave-que-sabe-el-admin",
   );
 });

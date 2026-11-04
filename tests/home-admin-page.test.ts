@@ -9,6 +9,7 @@ const m = vi.hoisted(() => ({
   notifications: 0,
   name: "Ana Pérez" as string | null,
 }));
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/lib/nav-context", () => ({ loadNavContext: m.roles }));
 vi.mock("@/app/auth/actions", () => ({ signOut: vi.fn() }));

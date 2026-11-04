@@ -8,12 +8,17 @@ import {
   selectableLevels,
 } from "@/lib/area-roles";
 import { SubmitButton } from "@/components/submit-button";
-import { removeAreaMember, saveAreaMember } from "../actions";
+import { AreaSwitchesSection } from "@/components/area-switches";
+import { areaSwitchRows } from "@/lib/area-switches";
+import { removeAreaMember, saveAreaMember, saveAreaSwitches } from "../actions";
 
 const messages: Record<string, string> = {
   equipo: "Equipo actualizado.",
   quitada: "Persona quitada del área.",
+  interruptores: "Interruptores guardados.",
 };
+
+export const metadata = { title: "Equipo del área" };
 
 /** U3 · Responsable «Equipo del área»: people with an account, Integrante. */
 export default async function AreaTeam({
@@ -25,7 +30,25 @@ export default async function AreaTeam({
   if (a.state !== "approved") return null;
   const params = await searchParams;
   const ctx = await loadNavContext(a.client, a.orgId, a.user.id);
-  const managed = (ctx?.areas ?? []).filter((x) => x.level === "responsible");
+  const own = (ctx?.areas ?? []).filter((x) => x.level === "responsible");
+  // Admin manages every active team; Responsable only their own.
+  const adminTeams = ctx?.admin
+    ? (
+        (
+          await a.client
+            .from("teams")
+            .select("id,name")
+            .eq("org_id", a.orgId)
+            .eq("active", true)
+            .order("name")
+        ).data ?? []
+      ).map((t) => ({
+        teamId: t.id as string,
+        name: t.name as string,
+        level: "responsible" as const,
+      }))
+    : [];
+  const managed = ctx?.admin ? adminTeams : own;
   const area = managed.find((x) => x.teamId === params.area) ?? managed[0];
   if (!area)
     return (
@@ -40,6 +63,11 @@ export default async function AreaTeam({
   const team = areaTeamSchema.safeParse(result.data);
   if (result.error || !team.success)
     throw new Error("No se pudo cargar el equipo del área.");
+  const switchStates = await a.client.rpc("area_switch_states", {
+    p_org: a.orgId,
+    p_team: area.teamId,
+  });
+  const switches = areaSwitchRows.safeParse(switchStates.data);
   return (
     <>
       <div className="page-heading">
@@ -65,6 +93,35 @@ export default async function AreaTeam({
       {params.error && (
         <p role="alert" className="notice error">
           No se pudo completar el cambio.
+        </p>
+      )}
+      {managed.length > 1 && (
+        <nav aria-label="Áreas">
+          <ul className="member-list">
+            {managed.map((x) => (
+              <li key={x.teamId}>
+                <Link
+                  href={`/mi-area/equipo?area=${x.teamId}`}
+                  aria-current={x.teamId === area.teamId ? "page" : undefined}
+                >
+                  {x.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+      {switches.success ? (
+        <AreaSwitchesSection
+          teamId={area.teamId}
+          areaName={area.name}
+          rows={switches.data}
+          canEdit
+          action={saveAreaSwitches}
+        />
+      ) : (
+        <p role="alert" className="notice error">
+          No se pudieron cargar los interruptores del área.
         </p>
       )}
       <section className="panel" aria-labelledby="members-title">

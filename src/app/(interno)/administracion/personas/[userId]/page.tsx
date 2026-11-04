@@ -23,6 +23,8 @@ type Profile = {
 } | null;
 
 /** Admin · aprobar ficha: link person, area roles, special role, then the summary. */
+export const metadata = { title: "Ficha de persona" };
+
 export default async function AdminMemberCard({
   params,
   searchParams,

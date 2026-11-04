@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { areaLevels, specialRoles } from "./area-roles";
-import type { NavAccess, NavContext } from "./nav";
+import { isProducer, type NavAccess, type NavContext } from "./nav";
 
 export function navAccessFor(
   hasSession: boolean,
@@ -32,7 +32,9 @@ const areaRows = z.array(
   z.object({
     team_id: z.uuid(),
     level: z.enum(areaLevels),
-    teams: z.object({ name: z.string() }).nullable(),
+    teams: z
+      .object({ name: z.string(), area_key: z.string().nullable() })
+      .nullable(),
   }),
 );
 const specialRows = z.array(z.object({ role: z.enum(specialRoles) }));
@@ -46,9 +48,14 @@ export function toNavContext(
   const a = areaRows.safeParse(areas);
   const s = specialRows.safeParse(special);
   if (!a.success || !s.success) return null;
+  // `production` rows are kept in the database but no longer mean anything:
+  // Programa (the team's area_key) replaced them.
+  const global = s.data.find((row) => row.role !== "production")?.role;
+  const program = a.data.find((row) => row.teams?.area_key === "program");
   return {
-    admin: admin || s.data[0]?.role === "admin",
-    special: s.data[0]?.role ?? null,
+    admin: admin || global === "admin",
+    special: global === "admin" || global === "consulta" ? global : null,
+    programLevel: program?.level ?? null,
     areas: a.data.map((row) => ({
       teamId: row.team_id,
       name: row.teams?.name ?? "Área",
@@ -77,7 +84,7 @@ const localDate = (timeZone: string, now: Date) => {
 /**
  * Pure so it can be tested. «Today» is read in each meeting's own timezone.
  * Only published meetings can be followed live, and anyone may follow today's
- * (the console enforces its own read rules). On other days Producción/Admin get
+ * (the console enforces its own read rules). On other days the Programa Responsable and Admin get
  * the next draft or published meeting.
  */
 export function meetingFocus(
@@ -136,7 +143,7 @@ export async function loadNavContext(
       string | undefined);
   const areasQuery = client
     .from("area_roles")
-    .select("team_id,level,teams(name)")
+    .select("team_id,level,teams(name,area_key)")
     .eq("user_id", userId);
   const specialQuery = client
     .from("special_roles")
@@ -160,7 +167,7 @@ export async function loadNavContext(
     !admin.error && !!admin.data,
   );
   if (!context) return null;
-  const producer = context.admin || context.special === "production";
+  const producer = isProducer(context);
   // A lookup failure only hides En vivo / Próxima; the rest of the menu stays.
   const since = new Date(Date.now() - 2 * 86_400_000)
     .toISOString()

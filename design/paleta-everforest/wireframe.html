@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe — paleta Everforest / Diff oscuro</title>
+<style>
+/* Tokens sampled from the two reference images.
+   Light  = Everforest preview (cream, olive border, slate + sage ink).
+   Dark   = diff view (charcoal surfaces, muted red/green washes, blue/orange accents). */
+.theme[data-theme="light"] {
+  --bg: #faf5e8;
+  --panel: #fdf8ea;
+  --panel-2: #f2eee0;
+  --pill: #edead9;
+  --line: #dcd9c3;
+  --border: #6f7d4d;
+  --text: #4f5b62;
+  --muted: #5f6d66;
+  --ink: #727d84;
+  --sage: #a6aea3;
+  --accent: #4a7a2e;
+  --accent-on: #fdf8ea;
+  --ok: #3d6a26;       --ok-bg: #e6ebc8;
+  --warn: #8a6100;     --warn-bg: #f3e3b3;
+  --bad: #b23c40;      --bad-bg: #f3d3cf;
+  --neutral-bg: #e6e2cc;
+  --focus: #4a7a2e;
+}
+.theme[data-theme="dark"] {
+  --bg: #272b30;
+  --panel: #31363c;
+  --panel-2: #3f4448;
+  --pill: #474d52;
+  --line: #4a5056;
+  --border: #6b7280;
+  --text: #d5dae0;
+  --muted: #9aa0a7;
+  --ink: #aab1b9;
+  --sage: #6d747b;
+  --accent: #7cc4ea;
+  --accent-on: #1d2227;
+  --ok: #a3d9ad;       --ok-bg: #3b5342;
+  --warn: #f2cc4b;     --warn-bg: #4d4220;
+  --bad: #e7a3a8;      --bad-bg: #5a3d43;
+  --neutral-bg: #474d52;
+  --focus: #7cc4ea;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: #1b1e22; color: #d5dae0; }
+.page { max-width: 1280px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+.lead { color: #9aa0a7; margin: 0 0 24px; font-size: 14px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+@media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+
+.theme { background: var(--bg); color: var(--text); border: 2px solid var(--border); border-radius: 16px; padding: 16px; }
+.theme > h2 { margin: 0 0 12px; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.swatches { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.sw { font: 11px/1.2 ui-monospace, Menlo, monospace; color: var(--muted); }
+.sw i { display: block; width: 52px; height: 28px; border-radius: 6px; border: 1px solid var(--line); margin-bottom: 3px; }
+.label { font-size: 12px; color: var(--muted); margin: 16px 0 6px; }
+
+/* Frames */
+.frame { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.desktop { display: grid; grid-template-columns: 128px 1fr; min-height: 470px; }
+.side { background: var(--panel-2); border-right: 1px solid var(--line); padding: 14px 10px; display: flex; flex-direction: column; gap: 6px; }
+.logo { font-weight: 700; color: var(--accent); margin: 0 6px 10px; }
+.nav { padding: 8px 10px; border-radius: 8px; font-size: 13px; color: var(--muted); }
+.nav.on { background: var(--bg); color: var(--text); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
+.main { padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.head { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+.title { font-size: 18px; font-weight: 700; margin: 0; }
+.sub { font-size: 13px; color: var(--muted); }
+.btn { border: 1px solid var(--line); background: var(--panel-2); color: var(--text); border-radius: 999px; padding: 6px 14px; font-size: 13px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-on); font-weight: 600; }
+
+.chip { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.ok { background: var(--ok-bg); color: var(--ok); }
+.warn { background: var(--warn-bg); color: var(--warn); }
+.bad { background: var(--bad-bg); color: var(--bad); }
+.neutral { background: var(--neutral-bg); color: var(--muted); }
+
+.cover { display: flex; gap: 10px; align-items: center; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.cover { flex-wrap: wrap; }
+.cover .bar { flex: 1; min-width: 90px; height: 8px; border-radius: 999px; background: var(--pill); overflow: hidden; }
+.cover .bar b { display: block; height: 100%; width: 83%; background: var(--warn); }
+.cover strong { font-size: 18px; }
+
+.tl { display: flex; flex-direction: column; gap: 8px; }
+.row { display: grid; grid-template-columns: 44px 18px 1fr; gap: 8px; align-items: start; }
+.time { font: 600 13px/1.2 ui-monospace, Menlo, monospace; color: var(--muted); padding-top: 12px; }
+.grip { width: 18px; height: 40px; margin-top: 4px; border-radius: 6px; background:
+  radial-gradient(circle, var(--sage) 1.5px, transparent 2px) 0 0 / 6px 6px; opacity: .9; }
+.card { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.card.focus { border-color: var(--focus); box-shadow: 0 0 0 2px var(--focus); }
+.card .t { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; font-weight: 600; font-size: 14px; }
+.card .d { font-size: 12px; color: var(--muted); font-weight: 400; }
+.people { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.sk { height: 8px; border-radius: 999px; background: var(--ink); width: 44%; margin-top: 8px; }
+.sk.l { background: var(--sage); width: 70%; }
+.par { margin: 6px 0 0 12px; padding-left: 10px; border-left: 3px solid var(--sage); font-size: 12px; color: var(--muted); }
+.dnd { border: 2px dashed var(--border); border-radius: 10px; padding: 8px; text-align: center; font-size: 12px; color: var(--muted); background: var(--panel-2); }
+
+/* Mobile */
+.phones { display: flex; justify-content: center; }
+.phone { width: 320px; max-width: 100%; min-height: 560px; display: flex; flex-direction: column; border: 6px solid var(--line); border-radius: 28px; background: var(--panel); overflow: hidden; }
+.ptop { padding: 14px 14px 10px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); background: var(--panel-2); }
+.pbody { padding: 12px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.tabs { display: flex; gap: 6px; }
+.tab { flex: 1; text-align: center; padding: 6px 0; font-size: 13px; border-radius: 8px; color: var(--muted); background: var(--pill); }
+.tab.on { background: var(--accent); color: var(--accent-on); font-weight: 600; }
+.bottom { display: flex; justify-content: space-around; padding: 10px 8px 14px; border-top: 1px solid var(--line); background: var(--panel-2); font-size: 11px; color: var(--muted); }
+.bottom div { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.bottom i { width: 22px; height: 22px; border-radius: 7px; background: var(--sage); }
+.bottom .on { color: var(--accent); font-weight: 700; }
+.bottom .on i { background: var(--accent); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Crono US — wireframe, tema claro y oscuro</h1>
+  <p class="lead">Colores tomados de las dos capturas: claro = Everforest (crema, borde oliva, tinta pizarra/salvia); oscuro = vista de diff (carbón con lavados rojo/verde y acentos azul/naranja).</p>
+
+  <div class="grid">
+    <!-- LIGHT / DARK, generated as two identical bodies -->
+    <section class="theme" data-theme="light">
+      <h2>Claro · Everforest</h2>
+      <div class="swatches" id="sw-light"></div>
+      <div class="label">Escritorio · editor de cronograma</div>
+      <div class="frame desktop" data-tpl="desktop"></div>
+      <div class="label">Móvil · mismo cronograma</div>
+      <div class="phones"><div class="phone" data-tpl="phone"></div></div>
+    </section>
+
+    <section class="theme" data-theme="dark">
+      <h2>Oscuro · Diff</h2>
+      <div class="swatches" id="sw-dark"></div>
+      <div class="label">Escritorio · editor de cronograma</div>
+      <div class="frame desktop" data-tpl="desktop"></div>
+      <div class="label">Móvil · mismo cronograma</div>
+      <div class="phones"><div class="phone" data-tpl="phone"></div></div>
+    </section>
+  </div>
+</div>
+
+<template id="tpl-desktop">
+  <aside class="side">
+    <div class="logo">Crono US</div>
+    <div class="nav on">Cronograma</div>
+    <div class="nav">En vivo</div>
+    <div class="nav">Personas</div>
+    <div class="nav">Canciones</div>
+    <div class="nav">Feedback</div>
+  </aside>
+  <div class="main">
+    <div class="head">
+      <div>
+        <h3 class="title">Reunión del domingo</h3>
+        <div class="sub">Borrador · 09:30 – 10:50 · 4 actividades</div>
+      </div>
+      <div style="display:flex;gap:6px"><span class="btn">Vista previa</span><span class="btn primary">Publicar</span></div>
+    </div>
+    <div class="cover">
+      <div><div class="sub">Cobertura</div><strong>83%</strong></div>
+      <div class="bar"><b></b></div>
+      <span class="chip warn">Amarillo · falta 1 rol</span>
+    </div>
+    <div class="tl">
+      <div class="row"><div class="time">09:30</div><div class="grip"></div>
+        <div class="card"><div class="t">Apertura y alabanza <span class="d">25 min</span></div>
+          <div class="people"><span class="chip ok">Ana · Voz · Confirmado</span><span class="chip ok">Luis · Teclado · Confirmado</span></div></div></div>
+      <div class="row"><div class="time">09:55</div><div class="grip"></div>
+        <div class="card focus"><div class="t">Anuncios <span class="d">5 min</span></div>
+          <div class="people"><span class="chip warn">Marta · Pendiente</span></div>
+          <div class="par">Subactividad paralela: Video de bienvenida</div></div></div>
+      <div class="row"><div class="time">10:00</div><div class="grip"></div>
+        <div class="card"><div class="t">Predicación <span class="d">40 min</span></div>
+          <div class="people"><span class="chip ok">Pastor · Confirmado</span><span class="chip bad">Sonido · No disponible</span></div>
+          <div class="sk"></div><div class="sk l"></div></div></div>
+      <div class="dnd">Soltá aquí · o usá los botones ↑ ↓</div>
+      <div class="row"><div class="time">10:40</div><div class="grip"></div>
+        <div class="card"><div class="t">Cierre <span class="d">10 min</span></div>
+          <div class="people"><span class="chip neutral">Sin posiciones</span></div></div></div>
+    </div>
+    <div class="legend"><span class="chip ok">Confirmado</span><span class="chip warn">Pendiente</span><span class="chip bad">No disponible</span><span class="chip neutral">Sin posiciones</span></div>
+  </div>
+</template>
+
+<template id="tpl-phone">
+  <div class="ptop"><strong>Domingo</strong><span class="chip warn">83%</span></div>
+  <div class="pbody">
+    <div class="tabs"><span class="tab on">Cronograma</span><span class="tab">Equipo</span><span class="tab">Notas</span></div>
+    <div class="card"><div class="t">09:30 · Apertura <span class="d">25 min</span></div>
+      <div class="people"><span class="chip ok">Ana · Confirmado</span></div></div>
+    <div class="card focus"><div class="t">09:55 · Anuncios <span class="d">5 min</span></div>
+      <div class="people"><span class="chip warn">Marta · Pendiente</span></div>
+      <div style="display:flex;gap:6px;margin-top:8px"><span class="btn primary" style="flex:1;text-align:center">Confirmar</span><span class="btn" style="flex:1;text-align:center">No puedo</span></div></div>
+    <div class="card"><div class="t">10:00 · Predicación <span class="d">40 min</span></div>
+      <div class="people"><span class="chip ok">Pastor · Confirmado</span></div>
+      <div class="sk"></div><div class="sk l"></div></div>
+    <div class="card"><div class="t">10:40 · Cierre <span class="d">10 min</span></div>
+      <div class="people"><span class="chip neutral">Sin posiciones</span></div></div>
+  </div>
+  <div class="bottom">
+    <div class="on"><i></i>Inicio</div><div><i></i>En vivo</div><div><i></i>Equipo</div><div><i></i>Más</div>
+  </div>
+</template>
+
+<script>
+for (const el of document.querySelectorAll("[data-tpl]")) {
+  el.append(document.getElementById("tpl-" + el.dataset.tpl).content.cloneNode(true));
+}
+const names = ["bg","panel","panel-2","pill","line","border","text","muted","ink","sage","accent","ok","warn","bad"];
+for (const t of ["light","dark"]) {
+  const host = document.querySelector(`.theme[data-theme=${t}]`);
+  const cs = getComputedStyle(host);
+  const box = document.getElementById("sw-" + t);
+  for (const n of names) {
+    const v = cs.getPropertyValue("--" + n).trim();
+    const d = document.createElement("div");
+    d.className = "sw";
+    d.innerHTML = `<i style="background:var(--${n})"></i>${n}<br>${v}`;
+    box.append(d);
+  }
+}
+</script>
+</body>
+</html>

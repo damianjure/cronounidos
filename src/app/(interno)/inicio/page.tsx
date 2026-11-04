@@ -1,4 +1,9 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Avatar } from "@/components/avatar";
+import { initials } from "@/lib/avatar";
+import { avatarUrls } from "@/lib/profile-photo";
+import { profileCompletion } from "@/lib/profile";
 import { ChevronRight } from "lucide-react";
 import { appPath } from "@/lib/app-path";
 import { dateLabel, timeLabel } from "@/lib/date-label";
@@ -18,6 +23,7 @@ import {
 } from "@/lib/welcome";
 import { acknowledgeWelcome } from "./actions";
 import { loadNavContext } from "@/lib/nav-context";
+import { isProducer } from "@/lib/nav";
 import { areaOverviewSchema } from "@/lib/area-prep";
 import {
   areaChip,
@@ -26,6 +32,8 @@ import {
   meetingPill,
   nextPendingArea,
 } from "@/lib/home-admin";
+export const metadata = { title: "Inicio" };
+
 export default async function Dashboard() {
   const access = await requireAccess();
   if (access.state !== "approved") return null;
@@ -57,11 +65,18 @@ export default async function Dashboard() {
       // Decoration only: a failed read just drops the greeting.
       access.client
         .from("profiles")
-        .select("display_name")
+        .select("display_name,avatar_path,profile_completed_at")
         .eq("user_id", access.user.id)
         .maybeSingle(),
     ]);
+  // First entry: complete the data before the dashboard. Unknown (read failed
+  // or migration pending) never blocks.
+  if (profileCompletion(profile.data) === false) redirect("/completar-perfil");
   const greeting = firstName(profile.data?.display_name);
+  // Decoration: no photo (or a failed link) shows the initials.
+  const greetingPhoto = (
+    await avatarUrls(access.client, [profile.data?.avatar_path])
+  ).get(profile.data?.avatar_path ?? "");
   // A failed or malformed summary just hides the card.
   const introParsed = welcome.safeParse(intro.data);
   const firstEntry = introParsed.success ? introParsed.data : null;
@@ -73,7 +88,7 @@ export default async function Dashboard() {
     access.orgId,
     access.user.id,
   );
-  const seesAreas = !!roles && (roles.admin || roles.special === "production");
+  const seesAreas = !!roles && isProducer(roles);
   const nextMeeting = upcoming.data?.[0];
   // A failed read just keeps the planned label.
   const nextLive = nextMeeting
@@ -196,7 +211,16 @@ export default async function Dashboard() {
     <>
       <div className="page-heading">
         <div>
-          {greeting && <p className="muted">Hola, {greeting}</p>}
+          {greeting && (
+            <p className="muted profile-summary">
+              <Avatar
+                url={greetingPhoto}
+                initials={initials("", "", profile.data?.display_name ?? "")}
+                size="sm"
+              />
+              Hola, {greeting}
+            </p>
+          )}
           <h1>Inicio</h1>
         </div>
       </div>

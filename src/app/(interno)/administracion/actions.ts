@@ -35,8 +35,7 @@ export async function provisionUser(form: FormData) {
     orgId: form.get("orgId"),
     email: form.get("email"),
     displayName: form.get("displayName"),
-    mode: form.get("mode"),
-    password: form.get("password") || undefined,
+    mode: form.get("mode") || undefined,
   });
   if (!parsed.success) redirect("/administracion?error=datos");
   const p = parsed.data;

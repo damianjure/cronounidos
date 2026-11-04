@@ -153,6 +153,8 @@ function tabHref(meetingId: string, showAll: boolean) {
   return `/confirmaciones?meeting=${meetingId}${showAll ? "&ver=todos" : ""}`;
 }
 
+export const metadata = { title: "Confirmaciones" };
+
 export default async function Confirmations({
   searchParams,
 }: {
@@ -242,18 +244,16 @@ export default async function Confirmations({
           <h2>
             {snapshot.title} · {dateLabel(snapshot.date)}
           </h2>
-          <p>
+          <nav className="page-links" aria-label="Acciones de la reunión">
             <Link href={`/cronograma/${snapshot.meetingId}/participantes`}>
               Participantes
             </Link>
-          </p>
-          {canStaff && (
-            <p>
+            {canStaff && (
               <Link href={`/cronograma/${snapshot.meetingId}/puestos`}>
                 Gestionar puestos
               </Link>
-            </p>
-          )}
+            )}
+          </nav>
           <details>
             <summary>¿Qué pasa si digo que no puedo?</summary>
             <p className="muted">

@@ -98,6 +98,9 @@ it("«Crear persona» valida el nombre y usa el alta del directorio", async () =
       // Same normalisation as the /personas create: empty contacts are null.
       email: null,
       phone: null,
+      // Slice 8: birthday and note are optional and default to null.
+      birthday: null,
+      note: null,
       teams: [{ teamId, roleIds: [] }],
       access: null,
     },

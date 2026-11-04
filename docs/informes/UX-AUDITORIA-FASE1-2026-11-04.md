@@ -6,6 +6,8 @@
 
 **Cambios en la app:** ninguno. Solo este documento.
 
+**Base del código y actualización.** El análisis se hizo sobre `13307fb`. Al traer `main` (`fb7a4c0`, 04/11/2026) se volvieron a comprobar U1, U3, U4, U5, U6, U8 y U9: **siguen valiendo**, con números de línea corridos unas pocas líneas (`mas/page.tsx` y `mi-area/page.tsx` cambiaron). Dos cambios de `main` importan: **«Producción» dejó de ser un rol** (lo reemplazó el equipo «Programa», con nivel Responsable/Colabora) y **Más → «Tu cuenta» ahora incluye «Mis datos»** (`/completar-perfil`).
+
 ## 1. Corrección a lo dicho antes
 
 Se dijo que «no existe una pantalla Mi espacio». Es inexacto: **«Mi espacio» existe como nombre, pero no como pantalla propia**. Es un alias de `/inicio`:
@@ -28,9 +30,8 @@ Ver sección 1. Un ícono de persona sugiere perfil o cuenta (cambiar clave, sal
 **Confirmar:** pregunta 5 s («¿qué esperás que abra este ícono?»), prueba de ubicación.
 **Dirección posible (no decidida):** un solo nombre para `/inicio`; el ícono de persona abre un menú de cuenta.
 
-### U2 · En escritorio no se ve cómo cerrar sesión — P1 si se confirma
-«Cerrar sesión» solo existe en `/mas` (`mas/page.tsx:120-124`) y en `/pendiente`. La barra lateral de escritorio **no enlaza a `/mas`** (su pie solo tiene «Ver agenda pública», `shell.tsx:132-134`), y `/mas` solo se enlaza desde la barra inferior (`shell.tsx:203`). Tampoco aparece «Avisos» en la barra lateral (solo la campana del encabezado).
-**Confirmar en navegador de escritorio:** ¿hay alguna ruta visible a «Cerrar sesión»? Puede que el modo «Mobile» del selector de escritorio muestre la barra inferior; eso la haría alcanzable pero no evidente. Si no hay ruta, sube a P0 de usabilidad.
+### U2 · Cerrar sesión en escritorio — SIN EFECTO
+Hallazgo retirado el 04/11/2026: el propietario informó que ya lo resolvió. **No se verificó en el código ni en pantalla** y no cuenta en el informe. Lo que motivó la duda, tal como estaba en `13307fb`: «Cerrar sesión» solo existía en `/mas` y la barra lateral de escritorio no enlazaba a `/mas`.
 
 ### U3 · Los grupos no coinciden entre escritorio y celular, ni con lo que contienen — P2
 | Elemento | Barra lateral (`shell.tsx:25-41`) | «Más» (`mas/page.tsx:12-27`) |
@@ -57,7 +58,7 @@ Para alguien nuevo no es evidente si «equipo» y «área» son lo mismo, ni si 
 
 ### U5 · Mi área: jerga, ruido y un callejón sin salida — P2
 Mi área apila cuatro paneles (próximo paso, estado, tareas, indicaciones por bloque) con muchos formularios (`mi-area/page.tsx`).
-- Subtítulo «**Preparación de la reunión, aparte de la cobertura de personas**» (`:89`): «cobertura» es un concepto interno de Producción; para un integrante no explica nada.
+- Subtítulo «**Preparación de la reunión, aparte de la cobertura de personas**» (`:89`): «cobertura» es un concepto interno de coordinación (Programa, antes Producción); para un integrante no explica nada.
 - Para cambiar de reunión hay que elegir y apretar «**Ver**» (`:141`): es un formulario GET, no un cambio inmediato; fácil de no ver y de pensar que ya se cambió.
 - «**Tu próximo paso**» aparece en Inicio y en Mi área (`:195`, `:241`) con el mismo rótulo y distinto contenido.
 - Estados «Pendiente / Lista / No interviene» y conteo «N de M necesarias»: «necesarias» no se define en la pantalla.
@@ -69,7 +70,7 @@ Mi área apila cuatro paneles (próximo paso, estado, tareas, indicaciones por b
 - Subtítulo «Tu espacio de trabajo, a tu manera» (`configuracion/page.tsx:31`) usa «espacio» con otro sentido (U1).
 - «**Zona horaria**» se ve como un ajuste pero es texto fijo con una píldora (`:47-52`): no se puede cambiar y no explica por qué.
 - **No hay cuenta ni notificaciones aquí.** No encontré en el código leído ninguna preferencia de notificaciones (la búsqueda de «preferenc» solo da `display-mode.tsx`): hoy «notificaciones» es solo la bandeja `/avisos`. Si la gente espera elegir qué le avisan, la app no lo ofrece y tampoco lo dice.
-- No hay cambio de contraseña ni de datos propios desde Configuración (queda por verificar si existe otra ruta: `actualizar-clave` y `recuperar` existen como páginas públicas).
+- Los datos propios ya tienen ruta desde `main`: Más → «Tu cuenta» → «Mis datos» (`/completar-perfil`); no está en Configuración ni en la barra lateral. Cambio de contraseña: queda por verificar si existe una ruta desde dentro de la sesión (`actualizar-clave` y `recuperar` son páginas públicas).
 
 ### U7 · Avisos: acciones que no son de avisos — P3
 Junto a «Marcar todo como leído» hay «**Agregar a mi calendario**» (`avisos/page.tsx:138-146`), que descarga un archivo `.ics` de **asignaciones**, no de avisos. El texto no dice que descarga un archivo ni qué incluye. El vacío («Todavía no tenés avisos… te avisamos acá») está bien resuelto.
@@ -107,7 +108,7 @@ Además, «**Cronograma**» nombra a la colección de reuniones y al programa de
 | Mi feedback | Más → Mi feedback (**2** toques, bajo el grupo «Personas») | 1 (barra lateral «Gente») |
 | Cambiar el tema | Más → Configuración (**2** toques, bajo el grupo «Administración») | 1 (barra lateral «Cuenta») |
 | Marcar días que no puedo | Más → Mi disponibilidad (**2** toques, bajo «Personas») | 1 |
-| Cerrar sesión | Más → final de la página (**1**, abajo) | **sin ruta visible (U2)** |
+| Cerrar sesión | Más → final de la página (**1**, abajo) | sin dato (U2 sin efecto) |
 
 Estos números salen del código del menú; en la Fase 2 se miden con el celular real.
 
@@ -116,7 +117,7 @@ Estos números salen del código del menú; en la Fase 2 se miden con el celular
 | Término | Dónde aparece | Observación |
 |---|---|---|
 | área / equipo | Mi área, Equipo del área, Personas y equipos, Contenido de tu equipo | Misma entidad, dos palabras (U4) |
-| cobertura | Subtítulo de Mi área, Matriz de cobertura | Concepto de Producción; confunde en Mi área (U5) |
+| cobertura | Subtítulo de Mi área, Matriz de cobertura | Concepto de coordinación (Programa, antes Producción); confunde en Mi área (U5) |
 | necesarias / opcionales | Tareas del área | Sin definición en pantalla |
 | cierre efectivo | Mi feedback | Interno (U8) |
 | Integrante / Colabora / Solo ve / Solo ver | Roles | Varios nombres para dos niveles (U10) |
@@ -126,12 +127,11 @@ La pasada completa del glosario incluye el editor, el modo en vivo y Administrac
 
 ## 5. Qué se confirma en la Fase 2 y la Fase 3
 
-1. **Escritorio:** ¿existe alguna ruta visible para cerrar sesión? (U2).
-2. **Celular 375×812 y escritorio 1280×800, con cada rol:** densidad medida de Inicio, Mi área, Configuración, Avisos, Feedback y Disponibilidad (scroll, controles, palabras sobre el pliegue).
-3. **Cinco segundos:** Inicio, Mi área y Configuración con 3 a 5 voluntarios.
-4. **Tareas sin pistas:** «cambiá el tema», «cerrá sesión», «fijate si tenés avisos», «dejá tu feedback», «marcá que el 15 no estás», «marcá tu área como lista», «cambiá a otra reunión en Mi área».
-5. **Prueba de ubicación:** dónde buscaría cada cosa en el menú, por rol y por dispositivo.
-6. **Glosario:** «señalá qué es un área y qué es un equipo».
+1. **Celular 375×812 y escritorio 1280×800, con cada rol:** densidad medida de Inicio, Mi área, Configuración, Avisos, Feedback y Disponibilidad (scroll, controles, palabras sobre el pliegue).
+2. **Cinco segundos:** Inicio, Mi área y Configuración con 3 a 5 voluntarios.
+3. **Tareas sin pistas:** «cambiá el tema», «cerrá sesión», «fijate si tenés avisos», «dejá tu feedback», «marcá que el 15 no estás», «marcá tu área como lista», «cambiá a otra reunión en Mi área».
+4. **Prueba de ubicación:** dónde buscaría cada cosa en el menú, por rol y por dispositivo.
+5. **Glosario:** «señalá qué es un área y qué es un equipo».
 
 ## 6. Límites de este informe
 

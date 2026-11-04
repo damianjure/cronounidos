@@ -44,6 +44,8 @@ function Hidden({ id, version }: { id: string; version: number }) {
   );
 }
 
+export const metadata = { title: "Repertorio" };
+
 export default async function RepertoirePage({
   params,
   searchParams,

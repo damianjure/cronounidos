@@ -196,6 +196,7 @@ insert into public.permission_grants(org_id,subject_user_id,permission)
     grants(ROLE.operators, ["operate_live", "read_agenda"]),
     grants(ROLE.planners, [
       "plan",
+      "publish",
       "read_content",
       "read_people",
       "assign",

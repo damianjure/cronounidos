@@ -8,6 +8,7 @@ import { dateTimeLabel } from "@/lib/date-label";
 import { unavailableOn } from "@/lib/availability/model";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
+import { AccessDenied } from "@/components/access-denied";
 import { staffing, conflicts, blockStaffing } from "@/lib/staffing/model";
 import { coverageProgress, type MatrixRow } from "@/lib/staffing/coverage";
 import { EditorTabs } from "@/components/editor/editor-tabs";
@@ -42,6 +43,8 @@ const coverageStateLabel = (c: ReturnType<typeof coverageProgress>): string =>
         : c.criticalMissing
           ? "Falta confirmar un puesto crítico"
           : "Cobertura parcial";
+export const metadata = { title: "Puestos" };
+
 export default async function Positions({
   params,
   searchParams,
@@ -59,9 +62,7 @@ export default async function Positions({
   if (error) {
     if (error.message.includes("Forbidden"))
       return (
-        <p className="notice">
-          Necesitás asignación y lectura de personas para gestionar puestos.
-        </p>
+        <AccessDenied reason="Gestionar puestos es para Admin, el Responsable de Programa y los Responsables de área." />
       );
     throw new Error("No se pudieron consultar los puestos.");
   }
@@ -214,25 +215,28 @@ export default async function Positions({
               {c.justification ? (
                 <p>Excepción registrada: {c.justification}</p>
               ) : c.canExcept && !view.closed ? (
-                <form action={justifyConflict} className="auth-form">
-                  <RequiredLegend />
-                  <input name="meetingId" type="hidden" value={id} />
-                  <input
-                    name="fingerprint"
-                    type="hidden"
-                    value={c.fingerprint}
-                  />
-                  <label className="field">
-                    <RequiredLabel>Motivo de excepción</RequiredLabel>
-                    <textarea
-                      name="reason"
-                      minLength={10}
-                      maxLength={2000}
-                      required
+                <details className="fold-form">
+                  <summary>Registrar excepción con motivo</summary>
+                  <form action={justifyConflict} className="auth-form">
+                    <RequiredLegend />
+                    <input name="meetingId" type="hidden" value={id} />
+                    <input
+                      name="fingerprint"
+                      type="hidden"
+                      value={c.fingerprint}
                     />
-                  </label>
-                  <SubmitButton>Registrar excepción</SubmitButton>
-                </form>
+                    <label className="field">
+                      <RequiredLabel>Motivo de excepción</RequiredLabel>
+                      <textarea
+                        name="reason"
+                        minLength={10}
+                        maxLength={2000}
+                        required
+                      />
+                    </label>
+                    <SubmitButton>Registrar excepción</SubmitButton>
+                  </form>
+                </details>
               ) : (
                 <p className="notice">
                   Requiere revisión por un responsable con acceso a ambas

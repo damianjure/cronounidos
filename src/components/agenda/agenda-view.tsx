@@ -57,7 +57,11 @@ export function AgendaView({
                   {b.free && b.end ? `${b.start}–${b.end} · ` : ""}
                   {b.durationSeconds / 60} min
                   {b.guests?.length
-                    ? ` · Invitado: ${b.guests.map(guestLabel).join(", ")}`
+                    ? ` · Invitado: ${
+                        b.guests.length > 2
+                          ? `${b.guests.slice(0, 2).map(guestLabel).join(", ")} y ${b.guests.length - 2} más`
+                          : b.guests.map(guestLabel).join(", ")
+                      }`
                     : ""}
                   {b.teams.length
                     ? ` · ${b.teams.map((t) => t.name).join(", ")}`

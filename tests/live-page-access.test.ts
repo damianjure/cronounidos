@@ -43,7 +43,7 @@ it("keeps unavailable published state distinct from permission denial", async ()
       params: Promise.resolve({ id: "11111111-1111-4111-8111-111111111111" }),
     }),
   );
-  expect(html).toContain("Solo reuniones publicadas y usuarios autorizados.");
+  expect(html).toContain("todavía es un borrador");
   expect(html).not.toContain("No tenés acceso a esto");
 });
 

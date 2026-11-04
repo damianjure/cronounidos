@@ -926,7 +926,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       )}
       {operating && (
         <section className="live-actionbar" aria-label="Acciones en vivo">
-          <details className="live-more">
+          <details className="live-more" data-menu>
             <summary aria-label="Más acciones">
               <Ellipsis size={20} aria-hidden="true" />
             </summary>
@@ -947,7 +947,13 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               >
                 Sincronizar ahora
               </Button>
-              {snapshot.status === "running" && (
+              {snapshot.status === "running" && !snapshot.canLead && (
+                <p className="muted" data-testid="live-lead-note">
+                  Solo el Responsable de Programa o un administrador puede
+                  cerrar la reunión.
+                </p>
+              )}
+              {snapshot.status === "running" && snapshot.canLead && (
                 <details>
                   <summary>Cerrar reunión</summary>
                   <p>
@@ -974,7 +980,12 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               )}
             </div>
           </details>
-          {snapshot.status === "ready" ? (
+          {snapshot.status === "ready" && !snapshot.canLead ? (
+            <p className="muted" data-testid="live-lead-note">
+              Solo el Responsable de Programa o un administrador puede iniciar
+              la reunión.
+            </p>
+          ) : snapshot.status === "ready" ? (
             confirmStart ? (
               <>
                 <Button

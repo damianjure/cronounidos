@@ -1,7 +1,12 @@
+import { Avatar } from "@/components/avatar";
+import { initials } from "@/lib/avatar";
+import { avatarUrls } from "@/lib/profile-photo";
+import { birthdayLabel } from "@/lib/profile";
 import Link from "next/link";
 import {
   ProvisionAccountForm,
   DirectoryRequestControls,
+  InvitationActions,
 } from "@/components/directory/access-forms";
 import { requireAccess } from "@/lib/auth";
 import { AccessDenied } from "@/components/access-denied";
@@ -14,6 +19,8 @@ import {
   grantPermission,
   revokePermission,
 } from "./actions";
+export const metadata = { title: "Administración" };
+
 export default async function Admin({
   searchParams,
 }: {
@@ -31,7 +38,7 @@ export default async function Admin({
   const requestsResult = await a.client
     .from("directory_access_requests")
     .select(
-      "id,person_id,email,requested_role,team_id,status,user_id,people(first_name,last_name)",
+      "id,person_id,email,requested_role,special_role,area_levels,team_id,status,user_id,people(first_name,last_name)",
     )
     .eq("org_id", a.orgId)
     .order("id");
@@ -40,12 +47,55 @@ export default async function Admin({
       "No se pudieron consultar las solicitudes de acceso del directorio.",
     );
   const accessRequests = requestsResult.data ?? [];
+  // Expiry and how each invitation was decided. Decoration: a failed read just
+  // hides these lines (and a database without the columns yet keeps working).
+  const inviteExtrasResult = await a.client
+    .from("directory_access_requests")
+    .select("id,approved_via,approved_at,expires_at")
+    .eq("org_id", a.orgId);
+  const invitationExtras = new Map(
+    (inviteExtrasResult.error ? [] : (inviteExtrasResult.data ?? [])).map(
+      (r) => [
+        r.id as string,
+        r as {
+          approved_via: string | null;
+          approved_at: string | null;
+          expires_at: string | null;
+        },
+      ],
+    ),
+  );
+  const dayLabel = (iso: string) =>
+    iso.slice(0, 10).split("-").reverse().join("/");
   const { data, error } = await a.client
     .from("memberships")
     .select("id,user_id,status,profiles(display_name,email)")
     .eq("org_id", a.orgId)
     .eq("status", "pending");
   if (error) throw new Error("No se pudieron consultar las solicitudes.");
+  // Phone, birthday and photo of the people asking for access. Decoration: a
+  // failed read (or a database without these columns yet) just hides them.
+  const extrasResult = await a.client
+    .from("profiles")
+    .select("user_id,phone,birth_date,avatar_path")
+    .in(
+      "user_id",
+      (data ?? []).map((m) => m.user_id),
+    );
+  const extras = new Map(
+    (extrasResult.error ? [] : (extrasResult.data ?? [])).map((p) => [
+      p.user_id as string,
+      p as {
+        phone: string | null;
+        birth_date: string | null;
+        avatar_path: string | null;
+      },
+    ]),
+  );
+  const photos = await avatarUrls(
+    a.client,
+    [...extras.values()].map((e) => e.avatar_path),
+  );
   const { data: teams, error: teamsError } = await a.client
     .from("teams")
     .select("id,name")
@@ -118,49 +168,67 @@ export default async function Admin({
                     (r) => r.user_id === m.user_id && r.status !== "approved",
                   ),
               )
-              .map((m) => (
-                <li key={m.id}>
-                  <strong>
-                    {(m.profiles as unknown as { display_name: string } | null)
-                      ?.display_name || m.user_id}
-                  </strong>
-                  <p className="muted">
-                    {(m.profiles as unknown as { email: string | null })
-                      ?.email || "Correo no disponible"}
-                  </p>
-                  <p className="footer-note">Cuenta: {m.user_id}</p>
-                  <form action={approveMember}>
-                    <input type="hidden" name="orgId" value={a.orgId} />
-                    <input type="hidden" name="userId" value={m.user_id} />
-                    <label>
-                      Permiso inicial{" "}
-                      <select name="role" aria-label="Permiso inicial">
-                        <option value="member">Integrante</option>
-                        <option value="leader">Responsable de equipo</option>
-                        <option value="editor">
-                          Editor de cronogramas y contenidos
-                        </option>
-                        <option value="planner">Planificador</option>
-                        <option value="admin">Administrador</option>
-                      </select>
-                    </label>
-                    <label>
-                      Equipo{" "}
-                      <select name="teamId" aria-label="Equipo">
-                        <option value="">
-                          Sin equipo (integrante, editor, planificador o admin)
-                        </option>
-                        {teams?.map((t) => (
-                          <option key={t.id} value={t.id}>
-                            {t.name}
+              .map((m) => {
+                const name =
+                  (m.profiles as unknown as { display_name: string } | null)
+                    ?.display_name || m.user_id;
+                const extra = extras.get(m.user_id);
+                return (
+                  <li key={m.id}>
+                    <div className="profile-summary">
+                      <Avatar
+                        url={photos.get(extra?.avatar_path ?? "")}
+                        initials={initials("", "", name)}
+                      />
+                      <div>
+                        <strong>{name}</strong>
+                        <span className="muted">
+                          {(m.profiles as unknown as { email: string | null })
+                            ?.email || "Correo no disponible"}
+                          {extra?.phone ? ` · ${extra.phone}` : ""}
+                        </span>
+                        {extra?.birth_date && (
+                          <span className="muted">
+                            Cumpleaños: {birthdayLabel(extra.birth_date)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <p className="footer-note">Cuenta: {m.user_id}</p>
+                    <form action={approveMember}>
+                      <input type="hidden" name="orgId" value={a.orgId} />
+                      <input type="hidden" name="userId" value={m.user_id} />
+                      <label>
+                        Permiso inicial{" "}
+                        <select name="role" aria-label="Permiso inicial">
+                          <option value="member">Integrante</option>
+                          <option value="leader">Responsable de equipo</option>
+                          <option value="editor">
+                            Editor de cronogramas y contenidos
                           </option>
-                        ))}
-                      </select>
-                    </label>
-                    <SubmitButton>Aprobar acceso</SubmitButton>
-                  </form>
-                </li>
-              ))}
+                          <option value="planner">Planificador</option>
+                          <option value="admin">Administrador</option>
+                        </select>
+                      </label>
+                      <label>
+                        Equipo{" "}
+                        <select name="teamId" aria-label="Equipo">
+                          <option value="">
+                            Sin equipo (integrante, editor, planificador o
+                            admin)
+                          </option>
+                          {teams?.map((t) => (
+                            <option key={t.id} value={t.id}>
+                              {t.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <SubmitButton>Aprobar acceso</SubmitButton>
+                    </form>
+                  </li>
+                );
+              })}
           </ul>
           {!data?.length && (
             <p className="muted">No hay solicitudes pendientes.</p>
@@ -192,11 +260,36 @@ export default async function Admin({
             const roleNames: Record<string, string> = {
               member: "Integrante",
               leader: "Responsable de equipo",
-              editor: "Editor",
-              planner: "Planificador",
+              editor: "Editor (solicitud antigua: elegí el acceso nuevo)",
+              planner:
+                "Planificador (solicitud antigua: elegí el acceso nuevo)",
               admin: "Administrador",
+              consulta: "Consulta",
             };
-            const summary = `${person?.first_name ?? "Persona"} ${person?.last_name ?? ""} · ${roleNames[request.requested_role] ?? request.requested_role}${request.team_id ? ` · ${teams?.find((t) => t.id === request.team_id)?.name ?? "Equipo"}` : ""}`;
+            const levelNames: Record<string, string> = {
+              responsible: "Responsable",
+              collaborator: "Colabora",
+              viewer: "Solo ve",
+            };
+            const teamName = (teamId: string | null) =>
+              teams?.find((t) => t.id === teamId)?.name ?? "Equipo";
+            const access = request.requested_role
+              ? `${roleNames[request.requested_role] ?? request.requested_role}${request.team_id ? ` · ${teamName(request.team_id)}` : ""}`
+              : [
+                  ...(request.special_role
+                    ? [roleNames[request.special_role]]
+                    : []),
+                  ...(
+                    (request.area_levels as {
+                      team: string;
+                      level: string;
+                    }[]) ?? []
+                  ).map(
+                    (l) =>
+                      `${teamName(l.team)}: ${levelNames[l.level] ?? l.level}`,
+                  ),
+                ].join(" · ") || "Integrante";
+            const summary = `${person?.first_name ?? "Persona"} ${person?.last_name ?? ""} · ${access}`;
             return (
               <li key={request.id}>
                 <h3>{summary}</h3>
@@ -209,10 +302,40 @@ export default async function Admin({
                         pending: "Pendiente de aprobación",
                         needs_review: "Requiere revisión",
                         approved: "Aprobado",
+                        cancelled: "Cancelada",
                       } as Record<string, string>
                     )[request.status]
                   }
                 </p>
+                {(() => {
+                  const extra = invitationExtras.get(request.id);
+                  if (
+                    request.status === "approved" &&
+                    extra?.approved_via === "invitation"
+                  )
+                    return (
+                      <p className="muted">
+                        Entró con la invitación
+                        {extra.approved_at
+                          ? ` el ${dayLabel(extra.approved_at)}`
+                          : ""}
+                        : se aplicó el rol que elegiste, sin un segundo paso.
+                      </p>
+                    );
+                  if (request.status === "pending" && extra?.expires_at)
+                    return (
+                      <p className="muted">
+                        Invitación vigente hasta el {dayLabel(extra.expires_at)}
+                        . Con el mismo correo verificado, la persona queda
+                        habilitada sin un segundo paso (salvo si el rol es
+                        Administrador).
+                      </p>
+                    );
+                  return null;
+                })()}
+                {request.status === "pending" && (
+                  <InvitationActions id={request.id} />
+                )}
                 <DirectoryRequestControls
                   key={`${request.id}:${request.status}`}
                   id={request.id}
@@ -311,6 +434,7 @@ export default async function Admin({
                         ["read_people", "Consultar personas"],
                         ["read_content", "Consultar notas y contenidos"],
                         ["plan", "Planificar"],
+                        ["publish", "Publicar cronogramas"],
                         [
                           "edit_schedule",
                           "Editar cronogramas y responsables de bloques",

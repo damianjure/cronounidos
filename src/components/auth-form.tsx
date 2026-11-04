@@ -28,7 +28,10 @@ export function AuthForm({
     displayName: "",
     email: "",
     password: "",
+    passwordConfirm: "",
   });
+  const [showPassword, setShowPassword] = useState(false);
+  const choosing = mode === "signup" || mode === "update";
   const input = (name: keyof typeof values) => ({
     ...attrs(name),
     disabled: pending,
@@ -70,26 +73,28 @@ export function AuthForm({
             {fieldError("displayName")}
           </label>
         )}
-        <label className="field">
-          <FieldLabel marked={mode !== "login"}>
-            {mode === "login" ? "Correo" : "Correo electrónico"}
-          </FieldLabel>
-          <input
-            type="email"
-            aria-label="Correo electrónico"
-            name="email"
-            {...input("email")}
-            autoComplete="email"
-            required
-            maxLength={254}
-          />
-          {fieldError("email")}
-        </label>
+        {mode !== "update" && (
+          <label className="field">
+            <FieldLabel marked={mode !== "login"}>
+              {mode === "login" ? "Correo" : "Correo electrónico"}
+            </FieldLabel>
+            <input
+              type="email"
+              aria-label="Correo electrónico"
+              name="email"
+              {...input("email")}
+              autoComplete="email"
+              required
+              maxLength={254}
+            />
+            {fieldError("email")}
+          </label>
+        )}
         {mode !== "recover" && (
           <label className="field">
             <FieldLabel marked={mode !== "login"}>Contraseña</FieldLabel>
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               name="password"
               {...input("password")}
               aria-label="Contraseña"
@@ -111,9 +116,35 @@ export function AuthForm({
             {fieldError("password")}
             {mode !== "login" && (
               <span id="password-requirements" className="muted">
-                Al menos 10 caracteres.
+                Al menos 10 caracteres. Una frase larga es mejor que una clave
+                con símbolos. Evitá tu nombre, tu correo y las claves comunes.
               </span>
             )}
+          </label>
+        )}
+        {choosing && (
+          <label className="field">
+            <FieldLabel marked>Repetí la contraseña</FieldLabel>
+            <input
+              type={showPassword ? "text" : "password"}
+              name="passwordConfirm"
+              {...input("passwordConfirm")}
+              aria-label="Repetí la contraseña"
+              autoComplete="new-password"
+              maxLength={128}
+              required
+            />
+            {fieldError("passwordConfirm")}
+          </label>
+        )}
+        {mode !== "recover" && (
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={showPassword}
+              onChange={(e) => setShowPassword(e.target.checked)}
+            />
+            Mostrar contraseña
           </label>
         )}
         {state.message && (
@@ -142,6 +173,9 @@ export function AuthForm({
         </p>
       )}
       <div className="auth-links">
+        {mode === "update" && (
+          <Link href="/recuperar">¿El enlace venció? Pedí uno nuevo</Link>
+        )}
         {mode !== "login" && <Link href="/ingresar">Ya tengo cuenta</Link>}
         {mode === "login" && (
           <>
@@ -219,6 +253,9 @@ function GoogleSignInButton({ lead = false }: { lead?: boolean }) {
           {state.message}
         </p>
       )}
+      <p className="muted">
+        Google comparte tu nombre, correo y foto. No pedimos nada más.
+      </p>
       {lead ? (
         <p className="auth-divider muted">o con tu correo</p>
       ) : (

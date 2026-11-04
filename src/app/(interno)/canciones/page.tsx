@@ -13,6 +13,8 @@ const tagText: Record<string, string> = {
   music: "Música",
   both: "Coro y Música",
 };
+export const metadata = { title: "Biblioteca de canciones" };
+
 export default async function Songs({
   searchParams,
 }: {
@@ -117,9 +119,8 @@ export default async function Songs({
         {flash}
         {addPanel}
         <p className="notice">
-          Necesitás permiso de lectura de contenidos de la organización. Las
-          canciones de tus actividades se consultan desde su cronograma según
-          tus permisos.
+          La biblioteca es para Producción, Admin y responsables de área. Las
+          canciones de tus actividades se ven desde su cronograma.
         </p>
       </>
     );

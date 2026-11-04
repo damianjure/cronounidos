@@ -39,6 +39,8 @@ const sections: { kind: CatalogKind; label: string }[] = [
   { kind: "resources", label: "Recursos" },
 ];
 
+export const metadata = { title: "Contenidos reutilizables" };
+
 export default async function Contents({
   searchParams,
 }: {

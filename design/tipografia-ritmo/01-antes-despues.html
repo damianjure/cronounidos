@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crono Unidos: tipografía y ritmo, antes y después</title>
+<style>
+:root{--bg:#f1f5f7;--panel:#fff;--text:#19384b;--muted:#526b7a;--line:#d9e3e9;--accent:#165c7d;--wash:#e8f2f6;--status-green:#15803d;--status-yellow:#8a5300;--status-red:#b42318;
+--sans:"Avenir Next","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#dfe6ea;color:var(--text);font-family:var(--sans)}
+.board{max-width:1000px;margin:0 auto;padding:32px 24px 48px}
+.board>h1{font-size:28px;line-height:1.2;margin:0 0 8px}
+.board>p{margin:0 0 32px;color:var(--muted);max-width:65ch;line-height:1.55}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}
+.col>h2{font-size:14px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin:0 0 12px;color:var(--muted)}
+.phone{width:390px;max-width:100%;background:var(--bg);border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.phone p,.phone h1,.phone h2,.phone h3{margin:0}
+.phone a:focus-visible,.phone button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;background:var(--accent);color:#fff;font:inherit;border:0}
+.tag{display:inline-block;border-radius:8px;border:1px solid var(--line);background:var(--wash)}
+.muted{color:var(--muted)}
+
+/* ANTES: valores reales de globals.css (h1 clamp, h2 sin line-height, 13/14 mezclados, 24 en todo) */
+.before{padding:28px 24px 40px;font-size:16px;line-height:1.55}
+.before h1{font-size:28.8px;font-weight:600;line-height:1.16;letter-spacing:-.03em}
+.before .lead{margin-top:12px;font-size:14px}
+.before .stack{display:grid;gap:24px;margin-top:28px}
+.before .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px}
+.before .st{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.before h2{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.before h3{font-size:16px;font-weight:600}
+.before .meta{font-size:13px}
+.before .row{padding:12px 0;border-top:1px solid var(--line)}
+.before .tag{font-size:14px;padding:8px;line-height:1.45}
+
+/* DESPUÉS: escala 14/16/20/28, leading en 3 valores, 3 niveles de aire */
+.after{padding:24px 16px 48px;font-size:16px;line-height:1.55}
+.after h1{font-size:28px;font-weight:700;line-height:1.2;letter-spacing:-.02em}
+.after .lead{margin-top:8px;font-size:16px;color:var(--muted)}
+.after .stack{display:grid;gap:32px;margin-top:32px}
+.after .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.after .st{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.after h2{font-size:20px;font-weight:600;line-height:1.25;letter-spacing:-.01em}
+.after h3{font-size:16px;font-weight:600;line-height:1.35}
+.after .meta{font-size:14px;line-height:1.4}
+.after .row{padding:12px 0;border-top:1px solid var(--line);display:grid;gap:4px}
+.after .row:first-of-type{border-top:0;padding-top:0}
+.after .tag{font-size:14px;line-height:1.4;padding:4px 8px}
+.after .eyebrow{font-size:14px;font-weight:600;line-height:1.4;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.before .eyebrow{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+
+.scale{margin-top:48px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px}
+.scale h2{font-size:20px;line-height:1.25;margin:0 0 16px}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.4}
+th,td{text-align:left;padding:8px 12px 8px 0;border-top:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);border-top:0}
+code{font-family:ui-monospace,Menlo,monospace;font-size:14px}
+@media(max-width:860px){.pair{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="board">
+  <h1>Tipografía y ritmo: antes y después</h1>
+  <p>Pantalla de Inicio de Producción en móvil (390 px). A la izquierda, los valores servidos hoy por <code>globals.css</code>; a la derecha, la escala corregida. Mismo contenido, mismos colores, misma fuente.</p>
+
+  <div class="pair">
+    <section class="col" aria-labelledby="b">
+      <h2 id="b">Antes</h2>
+      <div class="phone"><div class="before">
+        <p class="eyebrow">Producción</p>
+        <h1>Inicio de Producción</h1>
+        <p class="lead muted">Domingo 2 de noviembre · 10:00. Revisá cobertura y preparación antes de abrir la reunión.</p>
+        <div class="stack">
+          <section class="panel" aria-labelledby="b1">
+            <div class="st"><h2 id="b1">Próxima reunión</h2><span class="tag">Falta 1 puesto</span></div>
+            <h3>Reunión de domingo</h3>
+            <p class="meta muted">10:00 – 12:15 · Salón principal</p>
+            <p style="margin-top:12px"><a class="btn" href="#">Abrir reunión</a></p>
+          </section>
+          <section class="panel" aria-labelledby="b2">
+            <div class="st"><h2 id="b2">Cobertura por puestos</h2></div>
+            <div class="row"><h3>Sonido</h3><p class="meta muted">Marcos Benítez · confirmado</p></div>
+            <div class="row"><h3>Video</h3><p class="meta muted">Sin asignar · puesto crítico</p></div>
+            <div class="row"><h3>Plataforma</h3><p class="meta muted">Lucía Ferrero · pendiente</p></div>
+          </section>
+          <section class="panel" aria-labelledby="b3">
+            <div class="st"><h2 id="b3">Pendientes del área</h2></div>
+            <p>Faltan dos tareas necesarias: probar el micrófono inalámbrico y cargar la presentación del discurso.</p>
+          </section>
+        </div>
+      </div></div>
+    </section>
+
+    <section class="col" aria-labelledby="a">
+      <h2 id="a">Después</h2>
+      <div class="phone"><div class="after">
+        <p class="eyebrow">Producción</p>
+        <h1>Inicio de Producción</h1>
+        <p class="lead">Domingo 2 de noviembre · 10:00. Revisá cobertura y preparación antes de abrir la reunión.</p>
+        <div class="stack">
+          <section class="panel" aria-labelledby="a1">
+            <div class="st"><h2 id="a1">Próxima reunión</h2><span class="tag">Falta 1 puesto</span></div>
+            <h3>Reunión de domingo</h3>
+            <p class="meta muted">10:00 – 12:15 · Salón principal</p>
+            <p style="margin-top:16px"><a class="btn" href="#">Abrir reunión</a></p>
+          </section>
+          <section class="panel" aria-labelledby="a2">
+            <div class="st"><h2 id="a2">Cobertura por puestos</h2></div>
+            <div class="row"><h3>Sonido</h3><p class="meta muted">Marcos Benítez · confirmado</p></div>
+            <div class="row"><h3>Video</h3><p class="meta muted">Sin asignar · puesto crítico</p></div>
+            <div class="row"><h3>Plataforma</h3><p class="meta muted">Lucía Ferrero · pendiente</p></div>
+          </section>
+          <section class="panel" aria-labelledby="a3">
+            <div class="st"><h2 id="a3">Pendientes del área</h2></div>
+            <p>Faltan dos tareas necesarias: probar el micrófono inalámbrico y cargar la presentación del discurso.</p>
+          </section>
+        </div>
+      </div></div>
+    </section>
+  </div>
+
+  <section class="scale" aria-labelledby="s">
+    <h2 id="s">Escala corregida</h2>
+    <table>
+      <thead><tr><th>Rol</th><th>Tamaño</th><th>Peso</th><th>Interlínea</th><th>Token</th></tr></thead>
+      <tbody>
+        <tr><td>Título de página (h1)</td><td>28 px (36 px desde 768 px)</td><td>700</td><td>1.2</td><td><code>--text-xl</code>, <code>--text-2xl</code></td></tr>
+        <tr><td>Título de sección (h2)</td><td>20 px</td><td>600</td><td>1.25</td><td><code>--text-lg</code></td></tr>
+        <tr><td>Título de ítem (h3), cuerpo</td><td>16 px</td><td>600 / 400</td><td>1.35 / 1.55</td><td><code>--text-md</code></td></tr>
+        <tr><td>Metadatos, etiquetas, chips</td><td>14 px</td><td>400 / 600</td><td>1.4</td><td><code>--text-sm</code> (absorbe <code>--text-xs</code>)</td></tr>
+        <tr><td>Espaciado dentro de un componente</td><td>8 · 12 · 16 px</td><td></td><td></td><td><code>--space-2/3/4</code></td></tr>
+        <tr><td>Entre componentes</td><td>24 px</td><td></td><td></td><td><code>--space-5</code></td></tr>
+        <tr><td>Entre secciones</td><td>32 px móvil · 48 px escritorio</td><td></td><td></td><td><code>--space-6</code>, <code>--space-7</code></td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>

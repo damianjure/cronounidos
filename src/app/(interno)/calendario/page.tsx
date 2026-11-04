@@ -17,6 +17,8 @@ import {
   participantCoverageRows,
   withParticipants,
 } from "@/lib/staffing/coverage";
+export const metadata = { title: "Calendario" };
+
 export default async function Calendar({
   searchParams,
 }: {

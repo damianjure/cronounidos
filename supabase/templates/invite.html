@@ -1,8 +1,73 @@
 <!doctype html>
 <html lang="es">
-  <body>
-    <p>Te invitaron a Crono Unidos.</p>
-    <p><a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=invite">Aceptar invitación</a></p>
-    <p>El acceso al equipo requiere aprobación de un administrador.</p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Te invitaron a Crono US</title>
+  </head>
+  <!--
+    Invitation email. Layout in tables and styles inline, because mail clients
+    ignore classes and CSS variables. The colours are the fixed values of the
+    "Papel y tinta" palette in src/app/tokens.css: fondo #f6f1e7, panel #fffaf0,
+    texto #1d1b16, texto suave #5b5547, línea #d9d0bd, acento #1f3a7a.
+    The {{ .Data.* }} values are set by the administrator when inviting
+    (src/lib/invitation-roles.ts) and only describe the role; the real
+    permissions come from the database. No password or code ever goes here.
+  -->
+  <body style="margin:0;padding:0;background:#f6f1e7;">
+    <!-- Preheader: the preview line next to the subject. -->
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f6f1e7;">
+      Entrá con este mismo correo para ver tu lugar en el equipo.
+    </div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f1e7;">
+      <tr>
+        <td align="center" style="padding:24px 12px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fffaf0;border:1px solid #d9d0bd;border-radius:12px;">
+            <tr>
+              <td style="padding:28px 24px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.55;color:#1d1b16;">
+                <p style="margin:0 0 16px;font-size:14px;color:#5b5547;">Crono US</p>
+                <h1 style="margin:0 0 16px;font-size:22px;line-height:1.25;color:#1d1b16;">
+                  {{ if .Data.invited_by }}{{ .Data.invited_by }} te invitó a Crono US{{ else }}Te invitaron a Crono US{{ end }}
+                </h1>
+                <p style="margin:0 0 16px;">
+                  {{ if .Data.display_name }}Hola, {{ .Data.display_name }}. {{ end }}Crono US es la aplicación donde el equipo{{ if .Data.org_name }} de {{ .Data.org_name }}{{ end }} arma y sigue el programa de cada reunión: quién hace qué, a qué hora y cómo va el domingo.
+                </p>
+                {{ if .Data.role_label }}
+                <p style="margin:0 0 8px;"><strong>Tu lugar: {{ .Data.role_label }}.</strong> {{ .Data.role_summary }}</p>
+                <p style="margin:0 0 8px;">Con este lugar vas a poder:</p>
+                <ul style="margin:0 0 16px;padding-left:20px;">
+                  {{ if .Data.perm_1 }}<li style="margin:0 0 4px;">{{ .Data.perm_1 }}</li>{{ end }}
+                  {{ if .Data.perm_2 }}<li style="margin:0 0 4px;">{{ .Data.perm_2 }}</li>{{ end }}
+                  {{ if .Data.perm_3 }}<li style="margin:0 0 4px;">{{ .Data.perm_3 }}</li>{{ end }}
+                </ul>
+                {{ if .Data.role_limits }}<p style="margin:0 0 16px;">{{ .Data.role_limits }}</p>{{ end }}
+                {{ end }}
+                <table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 20px;">
+                  <tr>
+                    <td style="background:#1f3a7a;border-radius:8px;">
+                      <a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=invite" style="display:inline-block;padding:14px 24px;font-size:16px;font-weight:600;color:#fffaf0;text-decoration:none;">Aceptar invitación</a>
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin:0 0 16px;">
+                  Podés entrar de dos maneras, siempre con este mismo correo (<strong>{{ .Email }}</strong>): elegir una contraseña con el botón de arriba, o tocar <strong>«Continuar con Google»</strong> en la pantalla de ingreso.
+                </p>
+                <p style="margin:0 0 16px;">
+                  La invitación vale 30 días. Si el botón ya no funciona, pedile a quien te invitó que te la reenvíe.
+                </p>
+                <p style="margin:0 0 16px;font-size:14px;color:#5b5547;">
+                  Si el botón no se ve, copiá esta dirección en el navegador:<br />
+                  <span style="word-break:break-all;">{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=invite</span>
+                </p>
+                <p style="margin:0;font-size:14px;color:#5b5547;">
+                  Si no esperabas esta invitación, ignorá este mensaje. Nadie entra a Crono US sin que un líder lo haya invitado.
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
   </body>
 </html>

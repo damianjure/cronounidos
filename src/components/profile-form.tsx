@@ -1,0 +1,217 @@
+"use client";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { completeProfile } from "@/app/completar-perfil/actions";
+import { Avatar } from "@/components/avatar";
+import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
+import { SubmitButton } from "@/components/submit-button";
+import { useFormFeedback } from "@/components/form-feedback";
+import { shrinkPhoto } from "@/lib/avatar-client";
+import type { ProfileFieldKey, ProfilePrefill } from "@/lib/profile";
+
+const FIELD: Record<
+  ProfileFieldKey,
+  {
+    label: string;
+    required: boolean;
+    autoComplete: string;
+    type?: string;
+    inputMode?: "tel";
+    hint?: string;
+  }
+> = {
+  firstName: { label: "Nombre", required: true, autoComplete: "given-name" },
+  lastName: { label: "Apellido", required: true, autoComplete: "family-name" },
+  phone: {
+    label: "Teléfono",
+    required: false,
+    autoComplete: "tel",
+    type: "tel",
+    inputMode: "tel",
+    hint: "Opcional. Solo lo ven los líderes que aprueban tu cuenta.",
+  },
+  birthDate: {
+    label: "Fecha de cumpleaños",
+    required: false,
+    autoComplete: "bday",
+    type: "date",
+    hint: "Opcional. Solo la ven los líderes que administran tu equipo.",
+  },
+};
+
+function PhotoField({
+  avatarUrl,
+  initials,
+  googlePhoto,
+  error,
+}: {
+  avatarUrl: string | null;
+  initials: string;
+  googlePhoto: boolean;
+  error: React.ReactNode;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [problem, setProblem] = useState("");
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview);
+    },
+    [preview],
+  );
+  async function choose(file: File | undefined) {
+    setProblem("");
+    setPreview(null);
+    if (!file || !input.current) return;
+    try {
+      const small = await shrinkPhoto(file);
+      const transfer = new DataTransfer();
+      transfer.items.add(small);
+      input.current.files = transfer.files;
+      setPreview(URL.createObjectURL(small));
+    } catch {
+      input.current.value = "";
+      setProblem(
+        "No pudimos leer esa imagen. Probá con otra (JPG, PNG o WebP).",
+      );
+    }
+  }
+  return (
+    <div className="photo-field">
+      <div className="photo-field-row">
+        <Avatar url={preview ?? avatarUrl} initials={initials} size="lg" />
+        <div style={{ display: "grid", gap: "var(--space-2)" }}>
+          <span className="field-label">
+            Foto{!googlePhoto ? " (opcional)" : ""}
+          </span>
+          <label className="button button-outline" htmlFor="profile-photo">
+            {avatarUrl || preview ? "Cambiar foto" : "Elegir una foto"}
+          </label>
+        </div>
+      </div>
+      <input
+        ref={input}
+        id="profile-photo"
+        name="photo"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="visually-hidden"
+        aria-describedby="profile-photo-hint"
+        onChange={(e) => void choose(e.target.files?.[0])}
+      />
+      {googlePhoto && (
+        <label className="check">
+          <input type="checkbox" name="useGooglePhoto" defaultChecked />
+          Usar mi foto de Google
+        </label>
+      )}
+      {avatarUrl && (
+        <label className="check">
+          <input type="checkbox" name="removePhoto" />
+          Quitar mi foto
+        </label>
+      )}
+      <span id="profile-photo-hint" className="muted">
+        JPG, PNG o WebP. La achicamos antes de enviarla. La ven solo los líderes
+        que aprueban tu cuenta.
+      </span>
+      {problem && (
+        <span className="field-error" role="alert">
+          {problem}
+        </span>
+      )}
+      {error}
+    </div>
+  );
+}
+
+export function ProfileForm({
+  email,
+  prefill,
+  provider,
+  avatarUrl,
+  googlePhoto,
+}: {
+  email: string | null;
+  prefill: ProfilePrefill;
+  provider: "google" | "email";
+  avatarUrl: string | null;
+  // Google supplied a picture and there is no saved photo yet.
+  googlePhoto: boolean;
+}) {
+  const [state, action] = useActionState(completeProfile, { message: "" });
+  const { ref, attrs, error } = useFormFeedback(state);
+  const initials =
+    [prefill.values.firstName, prefill.values.lastName]
+      .map((p) => p.trim()[0])
+      .filter(Boolean)
+      .join("")
+      .toUpperCase() || "?";
+  const photo = (
+    <PhotoField
+      avatarUrl={avatarUrl}
+      initials={initials}
+      googlePhoto={googlePhoto}
+      error={error("photo")}
+    />
+  );
+  return (
+    <form action={action} ref={ref}>
+      <RequiredLegend />
+      {email && (
+        <p className="muted">
+          Cuenta: <strong>{email}</strong>
+          {provider === "google" && " (de tu cuenta de Google)"}
+        </p>
+      )}
+      {provider === "google" && photo}
+      {prefill.order.map((key) => {
+        const f = FIELD[key];
+        const hintId = `profile-${key}-hint`;
+        const fromProvider = prefill.fromProvider.includes(key);
+        const note = fromProvider ? "Tomado de tu cuenta de Google." : f.hint;
+        return (
+          <label className="field" key={key}>
+            {f.required ? (
+              <RequiredLabel>{f.label}</RequiredLabel>
+            ) : (
+              <span className="field-label">{f.label}</span>
+            )}
+            <input
+              name={key}
+              type={f.type ?? "text"}
+              inputMode={f.inputMode}
+              autoComplete={f.autoComplete}
+              defaultValue={prefill.values[key]}
+              required={f.required}
+              maxLength={key === "phone" ? 30 : key === "birthDate" ? 10 : 60}
+              min={key === "birthDate" ? "1900-01-01" : undefined}
+              {...attrs(key)}
+              aria-describedby={
+                [attrs(key)["aria-describedby"], note ? hintId : undefined]
+                  .filter(Boolean)
+                  .join(" ") || undefined
+              }
+            />
+            {note && (
+              <span id={hintId} className="muted">
+                {note}
+              </span>
+            )}
+            {error(key)}
+          </label>
+        );
+      })}
+      {provider !== "google" && photo}
+      {state.message && (
+        <p
+          className={`form-message ${state.ok ? "" : "error"}`}
+          tabIndex={-1}
+          role={state.ok ? "status" : "alert"}
+        >
+          {state.message}
+        </p>
+      )}
+      <SubmitButton>Guardar y continuar</SubmitButton>
+    </form>
+  );
+}

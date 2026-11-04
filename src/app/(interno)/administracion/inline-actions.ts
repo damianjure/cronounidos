@@ -48,8 +48,7 @@ export async function provisionAccountInline(
     orgId: a.orgId,
     email: form.get("email"),
     displayName: form.get("displayName"),
-    mode: form.get("mode"),
-    password: form.get("password") || undefined,
+    mode: form.get("mode") || undefined,
   });
   if (!parsed.success)
     return {
@@ -59,10 +58,6 @@ export async function provisionAccountInline(
         displayName: {
           name: "displayName",
           message: "Usá entre 2 y 100 caracteres.",
-        },
-        password: {
-          name: "password",
-          message: "Usá entre 10 y 128 caracteres.",
         },
       }),
     };
@@ -88,9 +83,7 @@ export async function provisionAccountInline(
   return {
     ok: true,
     message:
-      parsed.data.mode === "invite"
-        ? "Invitación solicitada; cuenta pendiente de aprobación. No confirma entrega del correo."
-        : "Cuenta creada, pendiente de aprobación. No se asignaron permisos automáticamente.",
+      "Invitación solicitada; cuenta pendiente de aprobación. No confirma entrega del correo.",
   };
 }
 export async function sendDirectoryRequest(
@@ -148,6 +141,16 @@ export async function approveDirectoryRequest(
       (result) => result,
       () => ({ error: true }),
     );
+  if (result.error) {
+    const text = String((result.error as { message?: unknown }).message ?? "");
+    if (text.includes("Legacy request"))
+      return { message: "Solicitud antigua: elegí el acceso nuevo." };
+    if (text.includes("Access already defined"))
+      return {
+        message:
+          "La cuenta ya tiene accesos definidos. Cambialos desde Accesos; la solicitud no se aplicó.",
+      };
+  }
   if (result.error)
     return {
       message:
@@ -160,4 +163,49 @@ export async function approveDirectoryRequest(
     message:
       "Acceso aprobado y persona vinculada explícitamente. Los permisos previos se conservaron.",
   };
+}
+
+async function invitationAction(
+  form: FormData,
+  rpcName: "cancel_directory_invitation" | "renew_directory_invitation",
+  done: string,
+): Promise<FormResult> {
+  const id = z.uuid().safeParse(form.get("requestId"));
+  if (!id.success) return { message: "Solicitud inválida." };
+  const a = await requireAccess();
+  if (a.state !== "approved") return { message: "Volvé a ingresar." };
+  const result = await a.client
+    .rpc(rpcName, { p_org: a.orgId, p_request: id.data })
+    .then(
+      (r) => r,
+      () => ({ data: false, error: true }),
+    );
+  if (result.error || result.data !== true)
+    return {
+      message: "No se pudo completar. La invitación ya cambió de estado.",
+    };
+  revalidatePath("/administracion");
+  return { ok: true, message: done };
+}
+export async function cancelDirectoryInvitation(
+  _previous: FormResult,
+  form: FormData,
+): Promise<FormResult> {
+  void _previous;
+  return invitationAction(
+    form,
+    "cancel_directory_invitation",
+    "Invitación cancelada. Ya no habilita a nadie.",
+  );
+}
+export async function renewDirectoryInvitation(
+  _previous: FormResult,
+  form: FormData,
+): Promise<FormResult> {
+  void _previous;
+  return invitationAction(
+    form,
+    "renew_directory_invitation",
+    "Invitación renovada por 30 días más.",
+  );
 }
