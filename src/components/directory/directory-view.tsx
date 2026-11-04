@@ -254,8 +254,11 @@ export function DirectoryView({
         </section>
       ) : (
         <section className="panel">
-          <div className="section-title">
+          <div className="section-title section-title-split">
             <h2>{initialView === "equipos" ? "Equipos" : "Personas"}</h2>
+            <div className="directory-add">
+              {initialView === "equipos" ? addTeam : addPerson}
+            </div>
           </div>
           <div className="directory-toolbar">
             <label className="field directory-search">
@@ -330,9 +333,6 @@ export function DirectoryView({
               Limpiar filtros
             </button>
           </div>
-          <div className="directory-add">
-            {initialView === "equipos" ? addTeam : addPerson}
-          </div>
           {initialView === "personas" ? (
             <ul className="directory-list" aria-label="Personas del directorio">
               {visiblePeople.map((person) => (
@@ -382,7 +382,7 @@ export function DirectoryView({
                     )}
                   </div>
                   {!mobile && person.actions && (
-                    <details className="directory-manage">
+                    <details className="directory-manage" data-menu>
                       <summary aria-label={`Gestionar ${person.name}`}>
                         Gestionar
                       </summary>

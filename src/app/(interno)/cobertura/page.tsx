@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
+import { AccessDenied } from "@/components/access-denied";
 import { calendarSnapshot, monthRange } from "@/lib/calendar/model";
 import {
   matrixRows,
@@ -9,6 +10,8 @@ import {
   participantMatrixRows,
 } from "@/lib/staffing/coverage";
 import { CoverageMatrix } from "@/components/coverage-matrix";
+export const metadata = { title: "Matriz de cobertura" };
+
 export default async function Coverage({
   searchParams,
 }: {
@@ -39,9 +42,7 @@ export default async function Coverage({
   if (calendar.error || matrix.error) {
     if ((calendar.error ?? matrix.error)?.message.includes("Forbidden"))
       return (
-        <p className="notice">
-          Esta matriz es para Producción y Admin.
-        </p>
+        <AccessDenied reason="Esta sección es para Producción y Admin." />
       );
     throw new Error("No se pudo consultar la cobertura.");
   }

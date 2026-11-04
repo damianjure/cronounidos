@@ -113,7 +113,7 @@ it("duplicateMeeting still returns the copied snapshot", async () => {
 
 it("save and duplicate return the access message when permission was lost", async () => {
   const message =
-    "Necesitás un perfil Editor o permisos de planificación completos para editar cronogramas.";
+    "Necesitás el rol Producción o Admin para editar cronogramas.";
   m.context.mockRejectedValue(new Error(message));
   await expect(saveMeeting(snapshot)).resolves.toEqual({ ok: false, message });
   await expect(

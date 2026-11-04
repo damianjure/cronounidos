@@ -25,6 +25,8 @@ const errors: Record<string, string> = {
   disponibilidad: "La persona marcó que no está disponible. Elegí otra persona o registrá un motivo acordado de excepción.",
 };
 
+export const metadata = { title: "Participantes" };
+
 export default async function Participants({
   params,
   searchParams,

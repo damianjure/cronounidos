@@ -41,6 +41,8 @@ const icons: Record<NavKey, typeof Settings> = {
   administracion: KeyRound,
   configuracion: Settings,
 };
+export const metadata = { title: "Más" };
+
 export default async function More() {
   const access = await accessContext();
   if (access.state === "anonymous") redirect("/");

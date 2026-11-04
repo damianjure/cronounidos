@@ -6,6 +6,8 @@ import { requireAccess } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { listFilters, listHref, escapeSearch } from "@/lib/schedule-list";
 import { CancelMeetingForm } from "@/components/editor/cancel-meeting-form";
+export const metadata = { title: "Cronograma" };
+
 export default async function Schedule({
   searchParams,
 }: {

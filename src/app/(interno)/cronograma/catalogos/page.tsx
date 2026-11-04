@@ -6,7 +6,11 @@ import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/submit-button";
 import { BlockTypeForm } from "@/components/editor/block-type-form";
 import { fieldDefinition } from "@/lib/editor/model";
-import { editorContext } from "@/lib/editor/server";
+import { AccessDenied } from "@/components/access-denied";
+import {
+  editorContext,
+  EditorPermissionDeniedError,
+} from "@/lib/editor/server";
 import {
   applyTemplateSelected,
   deleteBlockType,
@@ -24,12 +28,21 @@ const messages: Record<string, string> = {
   reunion: "No se pudo cargar la reunión para la plantilla.",
 };
 
+export const metadata = { title: "Tipos y plantillas" };
+
 export default async function Catalogos({
   searchParams,
 }: {
   searchParams: Promise<{ error?: string; tipo?: string; plantilla?: string }>;
 }) {
-  const a = await editorContext();
+  let a: Awaited<ReturnType<typeof editorContext>>;
+  try {
+    a = await editorContext();
+  } catch (error) {
+    if (error instanceof EditorPermissionDeniedError)
+      return <AccessDenied reason={error.reason} />;
+    throw error;
+  }
   const [types, templates, meetings, params] = await Promise.all([
     a.client.from("block_types").select("id,name,version,field_schema_json").eq("org_id", a.orgId).order("name"),
     a.client.from("meeting_templates").select("id,name,definition_version").eq("org_id", a.orgId).order("name"),

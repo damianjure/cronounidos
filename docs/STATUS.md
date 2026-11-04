@@ -15,6 +15,14 @@
 - Sin verificación manual con cuentas de Supabase: `.env.local` no existe y no se inició ni alteró Supabase. No hubo cambios de permisos, datos, migraciones, push o deploy. Los archivos preexistentes/no relacionados en `.claude/` y `design/` siguen intactos.
 - Durante la sesión se observó HEAD en `68402b1` (`fix(ui): add spacing between sibling panels under the page content`), que contiene tanto el override CSS guest como una regla de espaciado de paneles ajena a PR 1.1. No ejecuté un comando de commit; dejé ese commit y la regla tal como estaban.
 
+## Rediseño · PR 1.2 — pantalla unificada de acceso denegado · local, sin PR
+
+- `src/components/access-denied.tsx` unifica título, motivo y «Volver a Inicio» en Administración (incluye Personas), Reportes, Diagnóstico, Feedback admin, En vivo y rutas del editor. `EditorPermissionDeniedError` distingue el permiso editorial del error genérico.
+- En En vivo, la clasificación compartida separa `Forbidden` (acceso denegado) de reuniones no publicadas/no disponibles y errores técnicos tanto en la acción de servidor como en el polling cliente. IDs inválidos y recursos ausentes conservan `notFound()`; no se cambiaron Auth, reglas de autorización, RLS ni migraciones.
+- Verificación: `npm run check` pasa después de la integración; `npm run test:rls` pasa (**451 tests en 42 archivos**); suite focalizada de guards/Live **46/46**; integración PGlite de roles y pantalla **19/19**; E2E pública **94 passed, 18 skipped**; `git diff --check` limpio. PGlite carga las migraciones en una base efímera, asigna Consulta/Colabora/Producción con `save_member_access`, consulta `has_permission(administer)` y renderiza el componente real de Administración.
+- La E2E autenticada de navegador para esos roles está añadida, pero no se ejecutó: Supabase local estaba apagado. No se inició Supabase ni se usaron datos reales/remotos. La verificación manual de roles queda diferida hasta la pasada final del propietario. La revisión independiente no encontró bloqueos y consideró cumplida la cobertura automatizada; la E2E de navegador sigue pendiente.
+- El assess nativo fue `unassessable` por archivos sin declarar, sin candidato ni `reviewDue`; no se inició una revisión nativa. `.claude/` y `design/` permanecen intactos. Cambios locales sin commit; no hubo push ni deploy.
+
 - **Traspaso del último sprint:** [documento para Claude](ULTIMO-SPRINT.md), corte29/10: inventario local, cambios aún sin commit, migraciones/contratos, pruebas, pendientes y preparación de Production. No hubo despliegue en este cierre.
 
 

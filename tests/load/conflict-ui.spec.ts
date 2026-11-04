@@ -236,7 +236,7 @@ test("editor: duplicar después de perder el permiso muestra el motivo", async (
     // Regression: production hid this behind "Minified React error #441".
     // The access check (editorContext) answers before the RPC does.
     await expect(notice).toContainText(
-      "Necesitás un perfil Editor o permisos de planificación completos",
+      "Necesitás el rol Producción o Admin",
     );
     observed.duplicarSinPermiso = {
       message: (await notice.textContent())?.trim(),

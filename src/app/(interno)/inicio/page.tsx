@@ -15,6 +15,8 @@ import { LEVEL_LABEL, SPECIAL_LABEL, showWelcome, welcome } from "@/lib/welcome"
 import { acknowledgeWelcome } from "./actions";
 import { loadNavContext } from "@/lib/nav-context";
 import { areaOverviewSchema, areaProgress, stateLabel } from "@/lib/area-prep";
+export const metadata = { title: "Inicio" };
+
 export default async function Dashboard() {
   const access = await requireAccess();
   if (access.state !== "approved") return null;

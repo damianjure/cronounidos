@@ -2,6 +2,8 @@ import { DisplayModeSelect } from "@/components/display-mode";
 import { InstallApp } from "@/components/install-app";
 import { ThemeSelect } from "@/components/theme-select";
 import { supabaseConfig } from "@/lib/env";
+export const metadata = { title: "Configuración" };
+
 export default function Settings() {
   return (
     <>

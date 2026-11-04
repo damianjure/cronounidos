@@ -12,6 +12,8 @@ const messages: Record<string, string> = {
 };
 
 /** U3 · Responsable «Equipo del área»: people with an account, Colabora / Solo ve. */
+export const metadata = { title: "Equipo del área" };
+
 export default async function AreaTeam({
   searchParams,
 }: {

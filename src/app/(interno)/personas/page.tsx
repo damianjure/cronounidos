@@ -63,6 +63,8 @@ function DeleteForm({
   );
 }
 
+export const metadata = { title: "Personas y equipos" };
+
 export default async function People({
   searchParams,
 }: {

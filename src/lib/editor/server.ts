@@ -3,16 +3,25 @@ import { cache } from "react";
 import { accessContext } from "@/lib/auth";
 import { snapshotSchema, type Catalog, fieldDefinition } from "./model";
 import { z } from "zod";
+export class EditorPermissionDeniedError extends Error {
+  readonly reason = "Crear y editar reuniones es para Producción y Admin.";
+
+  constructor() {
+    super(
+      "Necesitás el rol Producción o Admin para editar cronogramas.",
+    );
+    this.name = "EditorPermissionDeniedError";
+  }
+}
+
 export const editorContext = cache(async function editorContext() {
   const a = await accessContext();
   if (a.state !== "approved") throw new Error("Acceso no autorizado.");
   const { data, error } = await a.client.rpc("can_edit_meetings", {
     p_org: a.orgId,
   });
-  if (error || !data)
-    throw new Error(
-      "Necesitás un perfil Editor o permisos de planificación completos para editar cronogramas.",
-    );
+  if (error) throw new Error("No se pudieron verificar los permisos.");
+  if (!data) throw new EditorPermissionDeniedError();
   return a;
 });
 export async function loadSnapshot(meetingId: string) {

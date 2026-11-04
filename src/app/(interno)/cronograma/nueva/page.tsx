@@ -1,5 +1,12 @@
-import { editorContext, loadCatalog } from "@/lib/editor/server";
+import { AccessDenied } from "@/components/access-denied";
+import {
+  editorContext,
+  EditorPermissionDeniedError,
+  loadCatalog,
+} from "@/lib/editor/server";
 import { NewMeetingForm } from "@/components/editor/new-meeting-form";
+export const metadata = { title: "Nueva reunión" };
+
 export default async function NewMeeting({
   searchParams,
 }: {
@@ -13,7 +20,14 @@ export default async function NewMeeting({
     new Date(`${date}T12:00:00Z`).toISOString().slice(0, 10) === date
       ? date
       : undefined;
-  const a = await editorContext();
+  let a: Awaited<ReturnType<typeof editorContext>>;
+  try {
+    a = await editorContext();
+  } catch (error) {
+    if (error instanceof EditorPermissionDeniedError)
+      return <AccessDenied reason={error.reason} />;
+    throw error;
+  }
   const [catalog, result] = await Promise.all([
     loadCatalog(),
     a.client.from("meeting_templates").select("id,name").eq("org_id", a.orgId),

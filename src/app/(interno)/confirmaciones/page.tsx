@@ -35,6 +35,8 @@ function ResponseForm({ meetingId, personId, rows, bulk = false }: {
   </div>;
 }
 
+export const metadata = { title: "Confirmaciones" };
+
 export default async function Confirmations({ searchParams }: {
   searchParams: Promise<{ meeting?: string; error?: string; ok?: string }>;
 }) {
@@ -63,21 +65,20 @@ export default async function Confirmations({ searchParams }: {
     <div className="page-heading"><div><h1>Confirmaciones</h1></div></div>
     {query.error && <p role="alert" className="notice error">{query.error === "conflicto" ? "Alguien cambió esta respuesta recién. Revisala y volvé a guardar." : query.error === "motivo" ? "Contanos por qué no podés (mínimo 3 caracteres)." : "No se pudo guardar. Probá de nuevo."}</p>}
     {query.ok && <p role="status" className="notice">Respuestas guardadas.</p>}
-    <nav className="auth-links" aria-label="Reuniones para confirmar">{meetings.map(meeting =>
+    <nav className="page-links" aria-label="Reuniones para confirmar">{meetings.map(meeting =>
       <Link key={meeting.id} href={`/confirmaciones?meeting=${meeting.id}`} aria-current={meeting.id === selected ? "page" : undefined}>{dateLabel(meeting.date)} · {meeting.title}</Link>)}</nav>
     {!snapshot && <section className="panel empty"><h2>No tenés nada para responder</h2><p className="muted">Cuando te asignen en una reunión, la vas a ver acá.</p></section>}
     {snapshot && <>
       <h2>{snapshot.title} · {dateLabel(snapshot.date)}</h2>
-      <p><Link href={`/cronograma/${snapshot.meetingId}/participantes`}>Participantes</Link></p>
-      {canStaff&&<p><Link href={`/cronograma/${snapshot.meetingId}/puestos`}>Gestionar puestos</Link></p>}
+      <nav className="page-links" aria-label="Acciones de la reunión"><Link href={`/cronograma/${snapshot.meetingId}/participantes`}>Participantes</Link>{canStaff&&<Link href={`/cronograma/${snapshot.meetingId}/puestos`}>Gestionar puestos</Link>}</nav>
       <details><summary>¿Qué pasa si digo que no puedo?</summary><p className="muted">Tu puesto queda libre y Producción busca a otra persona.</p></details>
-      {groupByPerson(snapshot.assignments).map(person => <section key={person.personId} className="panel" style={{ marginBottom: 20 }} aria-label={`Asignaciones de ${person.name}`}>
-        <h3>{person.name}</h3>
+      {groupByPerson(snapshot.assignments).map((person, index) => <details key={person.personId} className="panel person-card" open={index === 0} aria-label={`Asignaciones de ${person.name}`}>
+        <summary><span className="person-card-name">{person.name}</span><span className="muted">{person.rows.length} {person.rows.length === 1 ? "rol" : "roles"} · {person.rows.filter(r => r.status === "pending").length} pendientes</span></summary>
         {person.rows.length > 1 && person.rows.length <= 100 && <><p className="muted">Responder los {person.rows.length} roles visibles de esta persona en una sola operación:</p><ResponseForm meetingId={snapshot.meetingId} personId={person.personId} rows={person.rows} bulk /></>}
-        <ul className="member-list">{person.rows.map(row => <li key={row.id}>
-          <h4>{row.activity}</h4>
+        <ul className="member-list">{person.rows.map(row => <li key={row.id} className="confirm-row">
+          <div className="confirm-row-info"><h4>{row.activity}</h4>
           <p>{row.teamName ?? "Sin equipo"} · {row.roleName ?? "Sin rol"} · <strong>{confirmationLabels[row.status]}</strong></p>
-          {row.status === "unavailable" && row.declineReason && <p className="muted">Motivo: {row.declineReason}</p>}
+          {row.status === "unavailable" && row.declineReason && <p className="muted">Motivo: {row.declineReason}</p>}</div>
           <ResponseForm meetingId={snapshot.meetingId} personId={person.personId} rows={[row]} />
           <details><summary>Historial de respuestas</summary>
             <ol>{row.history.map((event,index) => <li key={`${event.at}-${index}`}>
@@ -88,7 +89,7 @@ export default async function Confirmations({ searchParams }: {
             </li>)}</ol>
           </details>
         </li>)}</ul>
-      </section>)}
+      </details>)}
     </>}
   </>;
 }

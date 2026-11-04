@@ -13,6 +13,8 @@ const okText: Record<string, string> = {
   enlace: "Enlace agregado.",
 };
 
+export const metadata = { title: "Material" };
+
 export default async function Material({
   params,
   searchParams,

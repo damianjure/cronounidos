@@ -43,6 +43,32 @@ it("records why a live transition failed, keeping the user message", async () =>
   ]);
 });
 
+it("uses the shared denial reason for a Forbidden live transition", async () => {
+  rpc.mockImplementation(async (fn: string) =>
+    fn === "transition_live"
+      ? { error: { message: "Forbidden: operator required" } }
+      : { error: null },
+  );
+  expect(await operateLive(command)).toMatchObject({
+    ok: false,
+    denied: true,
+    message: "No tenés permiso para operar esta reunión.",
+  });
+});
+
+it("keeps a technical transition failure distinct from access denial", async () => {
+  rpc.mockImplementation(async (fn: string) =>
+    fn === "transition_live"
+      ? { error: { message: "database unavailable" } }
+      : { error: null },
+  );
+  expect(await operateLive(command)).toMatchObject({
+    ok: false,
+    denied: false,
+    message: "No se pudo realizar la transición. Revisá conexión, permiso y estado actual.",
+  });
+});
+
 it("records control failures by kind", async () => {
   rpc.mockImplementation(async (fn: string) =>
     fn === "release_live_control"

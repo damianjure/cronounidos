@@ -24,6 +24,8 @@ const rows = z.array(
     note: z.string().nullable(),
   }),
 );
+export const metadata = { title: "Mi disponibilidad" };
+
 export default async function Availability({
   searchParams,
 }: {

@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { PublicAgenda, type PublicRow } from "@/components/public-agenda";
 import { parsePublicNow } from "@/lib/public-now";
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Agenda" };
+
 export default async function Home() {
   const client = publicClient();
   const result = client

@@ -22,6 +22,8 @@ const responseSchema = z.object({
   })),
 });
 
+export const metadata = { title: "Contenido del equipo" };
+
 export default async function TeamNotes({
   params,
   searchParams,

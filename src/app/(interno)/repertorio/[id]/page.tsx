@@ -38,6 +38,8 @@ function Hidden({ id, version }: { id: string; version: number }) {
   return <><input type="hidden" name="meetingId" value={id} /><input type="hidden" name="expectedVersion" value={version} /></>;
 }
 
+export const metadata = { title: "Repertorio" };
+
 export default async function RepertoirePage({
   params,
   searchParams,

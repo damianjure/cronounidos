@@ -3,6 +3,8 @@ import { dateTimeLabel } from "@/lib/date-label";
 import { requireAccess } from "@/lib/auth";
 import { FeedbackForm } from "@/components/feedback-form";
 import { ownFeedbackRequests } from "@/lib/feedback/model";
+export const metadata = { title: "Mi feedback" };
+
 export default async function Feedback({
   searchParams,
 }: {

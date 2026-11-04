@@ -38,10 +38,10 @@ Los nombres ya son por función y se conservan. Los valores son los de `tokens.c
 | Fondo | `--bg` | `#f2eee0` | `#272b30` |
 | Superficie | `--panel` | `#fdf8ea` | `#31363c` |
 | Texto principal | `--text` | `#4f5b62` | `#d5dae0` |
-| Texto secundario | `--muted` | `#5f6d66` | `#9aa0a7` |
+| Texto secundario | `--muted` | `#5a6861` | `#b0b7bf` |
 | Borde | `--line` | `#dcd9c3` | `#4a5056` |
 | Control (borde de campos) | `--control` | `#727d84` | `#858c94` |
-| Acento | `--accent` | `#4a7a2e` (verde musgo) | `#7cc4ea` (celeste) |
+| Acento | `--accent` | `#447328` (verde musgo) | `#7cc4ea` (celeste) |
 | Botón primario | `--primary-bg` | `var(--accent)`, texto crema | `#7cc4ea`, texto `#1d2227` |
 | Selección suave | `--wash` | `#e6ebc8` | `#364651` |
 | Lateral | `--sidebar` | `#f2eee0` (= fondo) | `#272b30` (= fondo) |
@@ -53,7 +53,7 @@ Notas de la migración:
 
 - **Lateral sin barra azul:** comparte el fondo de la página y lo separa una línea `--line` (`border-right` en `globals.css`). Los tokens `--on-sidebar*`, `--sidebar-*`, `--brand-mark-*`, `--intro-link-*` y `--status-dot` son pares `light-dark()` que siguen el tema.
 - **Amarillo en oscuro:** `#f2cc4b` sobre `#4d4220` (opción C, «mostaza claro»). El `#e5b07f` sobre `#4d4132` anterior se leía marrón.
-- **Contraste:** `--muted` claro se ajustó de `#6b7a73` a `#5f6d66` para llegar a 4.5:1 sobre `--bg` y `--panel`. No se auditó de nuevo cada combinación real (ver más abajo).
+- **Contraste:** `--muted` claro se ajustó de `#6b7a73` a `#5f6d66` y el 2026-11-04 a `#5a6861`; `--accent` claro de `#4a7a2e` a `#447328`. Ambos llegan a 4.5:1 como texto sobre `--bg`, `--panel`, `--wash` y los fondos de estado en vivo (auditoría de escritorio 2026-11-03, hallazgo A2). El texto del logo ya no usa opacidad. En oscuro `--muted` pasó de `#9aa0a7` a `#b0b7bf` (era 3.7:1 sobre `--wash`). La píldora usa `--status-green` sobre `--wash`. `tests/contrast-tokens.test.ts` verifica estos pares.
 - **Sin migrar:** `--live-now-*`/`--live-next-*` (azul/petróleo del modo en vivo) y `--doc-blue` (papel). El azul del modo en vivo es un marcador semántico («Ahora»); decidir si pasa a la paleta nueva.
 - **Duplicados por consolidar:** `--danger`, `--status-red` y `--sync-offline` son tres rojos para el mismo significado. `--status-green` y `--sync-online` son dos verdes. `--coverage-stripe-gray/red/green` repiten `--status-*` y pueden ser alias.
 

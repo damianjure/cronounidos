@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
+import { AccessDenied } from "@/components/access-denied";
 import { calendarSnapshot, monthRange } from "@/lib/calendar/model";
 import { staffing } from "@/lib/staffing/model";
 import { SubmitButton } from "@/components/submit-button";
@@ -14,6 +15,10 @@ import { staffPosition } from "@/app/(interno)/cronograma/[id]/puestos/actions";
 // «Personas» view of the coverage matrix (U13): who confirmed, who has not
 // answered, who is not available, who is free. Tapping an EMPTY position lists
 // the people available for it; assigning goes through the existing flow.
+const onlyProduction = "Esta sección es para Producción y Admin.";
+
+export const metadata = { title: "Matriz de personas" };
+
 export default async function PeopleMatrix({
   searchParams,
 }: {
@@ -36,8 +41,7 @@ export default async function PeopleMatrix({
     p_to: range.to,
   });
   const forbidden = (calendar.error ?? { message: "" }).message.includes("Forbidden");
-  if (forbidden)
-    return <p className="notice">Esta matriz es para Producción y Admin.</p>;
+  if (forbidden) return <AccessDenied reason={onlyProduction} />;
   if (calendar.error) throw new Error("No se pudo consultar el calendario.");
   const meetings = calendarSnapshot.parse(calendar.data).meetings;
   const selected = meetings.find((m) => m.id === query.reunion) ?? meetings[0];
@@ -49,7 +53,13 @@ export default async function PeopleMatrix({
       <span className="button" aria-current="page">Personas</span>
     </nav>
   );
-  if (!selected)
+  if (!selected) {
+    // An empty month and a missing permission look the same here (the
+    // calendar RPC returns no rows instead of failing), so check first.
+    const { data: canPlan } = await access.client.rpc("can_edit_meetings", {
+      p_org: access.orgId,
+    });
+    if (!canPlan) return <AccessDenied reason={onlyProduction} />;
     return (
       <>
         <h1>Matriz · Personas</h1>
@@ -57,12 +67,13 @@ export default async function PeopleMatrix({
         <p className="panel empty">No hay reuniones en este mes.</p>
       </>
     );
+  }
   const [matrix, staff] = await Promise.all([
     access.client.rpc("people_matrix", { p_meeting: selected.id }),
     access.client.rpc("get_meeting_staffing", { p_meeting: selected.id }),
   ]);
   if (matrix.error?.message.includes("Forbidden"))
-    return <p className="notice">Esta matriz es para Producción y Admin.</p>;
+    return <AccessDenied reason={onlyProduction} />;
   if (matrix.error || staff.error)
     throw new Error("No se pudo consultar la matriz de personas.");
   const groups = groupByState(peopleMatrix.parse(matrix.data));

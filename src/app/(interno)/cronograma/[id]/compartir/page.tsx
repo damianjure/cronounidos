@@ -4,6 +4,8 @@ import { z } from "zod";
 import { loadShareProgram } from "@/lib/share-program/server";
 import { ShareProgram } from "@/components/share-program/share-program";
 import "@/components/share-program/share-program.css";
+export const metadata = { title: "Compartir programa" };
+
 export default async function ShareProgramPage({
   params,
 }: {

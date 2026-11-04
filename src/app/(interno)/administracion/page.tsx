@@ -4,6 +4,7 @@ import {
   DirectoryRequestControls,
 } from "@/components/directory/access-forms";
 import { requireAccess } from "@/lib/auth";
+import { AccessDenied } from "@/components/access-denied";
 import { SubmitButton } from "@/components/submit-button";
 import {
   approveMember,
@@ -12,6 +13,8 @@ import {
   grantPermission,
   revokePermission,
 } from "./actions";
+export const metadata = { title: "Administración" };
+
 export default async function Admin({
   searchParams,
 }: {
@@ -25,12 +28,7 @@ export default async function Admin({
   );
   if (permError) throw new Error("No se pudieron verificar los permisos.");
   if (!allowed)
-    return (
-      <section className="panel">
-        <h1>Administración</h1>
-        <p>Tu cuenta no tiene permiso para administrar accesos.</p>
-      </section>
-    );
+    return <AccessDenied reason="Hace falta el permiso de administración." />;
   const requestsResult = await a.client
     .from("directory_access_requests")
     .select(

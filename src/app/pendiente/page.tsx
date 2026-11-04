@@ -5,6 +5,8 @@ import { accessContext } from "@/lib/auth";
 import { requestAccess } from "@/app/auth/actions";
 import { LogoutForm } from "@/components/logout-form";
 import { SubmitButton } from "@/components/submit-button";
+export const metadata = { title: "Acceso pendiente" };
+
 export default async function Pending({
   searchParams,
 }: {

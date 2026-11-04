@@ -1,6 +1,6 @@
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
-import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
+import { AccessDenied } from "@/components/access-denied";
 import { dateLabel, timeLabel } from "@/lib/date-label";
 import { reportRange, timingReport, timingRows } from "@/lib/reports";
 type Report = {
@@ -13,6 +13,8 @@ const signed = (value: number | null) =>
   value === null ? "—" : `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value)} min`;
 const percent = (part: number, total: number) =>
   total ? `${Math.round((part / total) * 100)}%` : "—";
+export const metadata = { title: "Reportes" };
+
 export default async function Reports({
   searchParams,
 }: {
@@ -25,7 +27,10 @@ export default async function Reports({
     p_permission: "administer",
     p_team: null,
   });
-  if (allowed.error || !allowed.data) notFound();
+  if (allowed.error)
+    throw new Error("No se pudieron verificar los permisos.");
+  if (!allowed.data)
+    return <AccessDenied reason="Hace falta el permiso de administración." />;
   const query = await searchParams;
   const { from, to } = reportRange(query);
   const { data, error } = await access.client.rpc("admin_report", {

@@ -630,7 +630,7 @@ export function MeetingEditor({
             className="editor-actionbar"
             aria-label="Acciones del cronograma"
           >
-            <details className="editor-secondary">
+            <details className="editor-secondary" data-menu>
               <summary aria-label="Más acciones">
                 <MoreHorizontal size={20} aria-hidden="true" />
               </summary>
@@ -677,7 +677,7 @@ export function MeetingEditor({
               >
                 {demo ? "Simular publicación" : "Publicar cambios"}
               </Button>
-              <details className="editor-secondary">
+              <details className="editor-secondary" data-menu>
                 <summary>Más acciones</summary>
                 {secondaryActions}
               </details>
@@ -957,7 +957,7 @@ export function MeetingEditor({
               <>
                 <div className="section-title">
                   <h2>Detalle de actividad</h2>
-                  <details className="block-menu">
+                  <details className="block-menu" data-menu>
                     <summary aria-label="Más acciones de actividad">⋯</summary>
                     <Button
                       disabled={busy}

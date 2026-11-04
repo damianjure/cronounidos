@@ -16,10 +16,10 @@
   --bg: #f2eee0;
   --panel: #fdf8ea;
   --text: #4f5b62;
-  --muted: #5f6d66;
+  --muted: #5a6861;
   --line: #dcd9c3;
   --control: #727d84;
-  --accent: #4a7a2e;
+  --accent: #447328;
   /* Primary button fill; dark theme uses a deeper, more saturated tone than --accent. */
   --primary-bg: var(--accent);
   --primary-text: var(--panel);
@@ -62,7 +62,7 @@
   --status-red: #b23c40;
   --status-yellow: #8a5300;
   --status-green: #3d6a26;
-  --status-gray: #5f6d66;
+  --status-gray: #5a6861;
   /* Live mode: Ahora (blue), Sigue (lilac), overtime (red); always labelled. */
   --live-now-bg: #e3efff;
   --live-now-line: #4a7fcf;
@@ -81,16 +81,16 @@
   --brand-mark-bg: light-dark(#e6ebc8, #3b5342);
   --brand-mark-fg: light-dark(#3d6a26, #a3d9ad);
   --on-sidebar: light-dark(#4f5b62, #d5dae0);
-  --on-sidebar-muted: light-dark(#5f6d66, #9aa0a7);
-  --intro-link-bg: light-dark(#4a7a2e, #7cc4ea);
+  --on-sidebar-muted: light-dark(#5a6861, #9aa0a7);
+  --intro-link-bg: light-dark(#447328, #7cc4ea);
   --intro-link-fg: light-dark(#fdf8ea, #1d2227);
-  --status-dot: light-dark(#4a7a2e, #a3d9ad);
+  --status-dot: light-dark(#447328, #a3d9ad);
   /* Desktop sidebar navigation: light-dark pairs follow color-scheme. */
   --sidebar-text: light-dark(#4f5b62, #d5dae0);
-  --sidebar-link: light-dark(#5f6d66, #aab1b9);
+  --sidebar-link: light-dark(#5a6861, #aab1b9);
   --sidebar-active-bg: light-dark(#e6ebc8, #364651);
   --sidebar-active-fg: light-dark(#2f4f1c, #eaf6fc);
-  --sidebar-footer: light-dark(#5f6d66, #9aa0a7);
+  --sidebar-footer: light-dark(#5a6861, #9aa0a7);
   /* Coverage stripe (always paired with a label); lighter in dark so none reads brown. */
   --coverage-stripe-gray: light-dark(#727d84, #9aa0a7);
   --coverage-stripe-red: light-dark(#b23c40, #e7a3a8);
@@ -131,7 +131,7 @@
   --bg: #272b30;
   --panel: #31363c;
   --text: #d5dae0;
-  --muted: #9aa0a7;
+  --muted: #b0b7bf;
   --line: #4a5056;
   --control: #858c94;
   --accent: #7cc4ea;
@@ -145,7 +145,7 @@
   --status-red: #e7a3a8;
   --status-yellow: #f2cc4b;
   --status-green: #a3d9ad;
-  --status-gray: #9aa0a7;
+  --status-gray: #b0b7bf;
   --live-now-bg: #16324d;
   --live-now-line: #6f9be0;
   --live-now-tag: #9cc4ff;

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { MoreHorizontal } from "lucide-react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
+import { AccessDenied } from "@/components/access-denied";
 import { timeLabel } from "@/lib/date-label";
 import { browserClient } from "@/lib/supabase/browser";
 import {
@@ -26,6 +27,7 @@ import {
 } from "@/lib/live/model";
 import { sendClientEvent } from "@/lib/client-beacon";
 import { driftMs, updateLatencyMs } from "@/lib/live/diagnostics";
+import { liveReadFailure } from "@/lib/live/errors";
 import { nextStep, partIndicator, runningPart } from "@/lib/program/parts";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import { LiveMessageComposer } from "./live-message-composer";
@@ -52,6 +54,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const [snapshot, setSnapshot] = useState<LiveSnapshot | null>(initial);
   const [now, setNow] = useState(Date.parse(initial.serverNow));
   const [message, setMessage] = useState("");
+  const [accessDenied, setAccessDenied] = useState(false);
   const [pending, setPending] = useState(false);
   const [online, setOnline] = useState(true);
   const [realtime, setRealtime] = useState(false);
@@ -90,8 +93,9 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       setMessage(result.message);
       if (result.denied) {
         denied.current = true;
-        setSnapshot(null);
+        setAccessDenied(true);
       }
+      if (result.denied || result.unavailable) setSnapshot(null);
       return;
     }
     if (denied.current) return;
@@ -138,17 +142,18 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       // code: treat them like a thrown network error (offline handling below).
       if (error && !error.code) throw new Error("network");
       const parsed = error ? null : liveSnapshot.safeParse(data);
+      const failure = error ? liveReadFailure(error.message) : null;
       const result: LiveResult =
         parsed && parsed.success
           ? { ok: true, snapshot: parsed.data }
           : {
               ok: false,
-              message:
-                "No se pudo sincronizar la reunión. Revisá tu conexión y permisos.",
-              denied:
-                !!error &&
-                (error.message.includes("Forbidden") ||
-                  error.message.includes("Published meeting")),
+              ...(failure ?? {
+                message:
+                  "No se pudo sincronizar la reunión. Revisá tu conexión y permisos.",
+                denied: false,
+                unavailable: false,
+              }),
             };
       apply(result, started);
       if (result.ok) {
@@ -404,7 +409,13 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       if (mounted.current) setPending(false);
     }
   }
-  if (!snapshot)
+  if (!snapshot) {
+    if (accessDenied)
+      return (
+        <AccessDenied
+          reason={message || "No tenés permiso para operar esta reunión."}
+        />
+      );
     return (
       <>
         <h1>Modo en vivo</h1>
@@ -414,6 +425,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         </p>
       </>
     );
+  }
   const timing = liveTiming(snapshot, now);
   const focus = liveFocus(snapshot, timing, now);
   const { active, next } = focus;
@@ -865,7 +877,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       )}
       {operating && (
         <section className="live-actionbar" aria-label="Acciones en vivo">
-          <details className="live-more">
+          <details className="live-more" data-menu>
             <summary aria-label="Más acciones">
               <MoreHorizontal size={20} aria-hidden="true" />
             </summary>

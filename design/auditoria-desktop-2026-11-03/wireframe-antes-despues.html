@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crono Unidos: auditoría de escritorio, antes y después (wireframes de densidad media)</title>
+<style>
+/* Valores copiados de src/app/tokens.css (tema claro). Es un documento de diseño, no un componente. */
+:root{--bg:#f2eee0;--panel:#fdf8ea;--text:#4f5b62;--muted:#5f6d66;--line:#dcd9c3;--accent:#4a7a2e;--wash:#e6ebc8;--danger:#b23c40;--sidebar:#f2eee0;--live-now-bg:#e3efff;--live-now-tag:#1d4f9c;--live-over-bg:#ffe3e0;--live-over-tag:#a1271d;--status-yellow:#8a5300;
+--sans:"Nunito Sans","Avenir Next",system-ui,sans-serif;--note:#8a5300}
+*{box-sizing:border-box}
+body{margin:0;background:#e4e0cf;color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+.board{max-width:1240px;margin:0 auto;padding:32px 24px 64px}
+h1{font-size:28px;line-height:1.2;margin:0 0 8px;text-wrap:balance}
+.lead{margin:0 0 24px;color:var(--muted);max-width:72ch;line-height:1.55}
+h2.sec{font-size:20px;margin:40px 0 4px;text-wrap:balance}
+.sub{margin:0 0 14px;color:var(--muted);font-size:14px;max-width:80ch;line-height:1.5}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.col>h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px;color:var(--muted)}
+.col.after>h3{color:var(--accent)}
+.frame{position:relative;height:380px;display:flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:11px;line-height:1.35}
+.frame.tall{height:430px}
+.cut::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(transparent,var(--bg))}
+/* piezas */
+.sb{width:132px;flex:none;border-right:1px solid var(--line);padding:10px 8px;background:var(--sidebar);display:flex;flex-direction:column}
+.sb .logo{display:flex;gap:6px;align-items:center;margin-bottom:10px}
+.sb .logo b{display:block;font-size:12px}
+.sb .logo small{display:block;font-size:9px;color:var(--muted)}
+.mk{width:18px;height:18px;border-radius:6px;background:var(--wash);border:1.5px solid var(--accent);flex:none}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav.scroll{overflow:auto;flex:1}
+.nav .grp{font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:8px 6px 2px}
+.nav a{display:flex;gap:6px;align-items:center;min-height:24px;padding:0 6px;border-radius:6px;color:var(--muted);font-size:11px}
+.nav a.two{min-height:32px}
+.nav a.on{background:var(--wash);color:var(--accent);font-weight:600}
+.ic{width:10px;height:10px;border:1.5px solid currentColor;border-radius:3px;flex:none}
+.foot{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
+.who{display:flex;gap:6px;align-items:center;padding:4px 6px;border-radius:6px}
+.av{width:20px;height:20px;border-radius:50%;background:var(--wash);color:var(--accent);font-size:8px;font-weight:700;display:grid;place-items:center;flex:none}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{height:34px;border-bottom:1px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:10px;color:var(--muted);flex:none}
+.top .r{display:flex;gap:6px;align-items:center}
+.box{border:1px solid var(--line);border-radius:6px;padding:2px 7px;background:var(--panel);color:var(--text)}
+.badge{background:var(--danger);color:#fff;border-radius:99px;font-size:8px;padding:0 4px;margin-left:3px}
+.body{padding:12px;flex:1;min-height:0;overflow:hidden}
+.ttl{font-size:20px;line-height:1.1;font-weight:600;margin:0 0 4px;color:var(--text)}
+.ttl.sm{font-size:15px}
+.p{font-size:10px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:6px}
+.card .h{font-weight:600;font-size:11.5px;margin-bottom:2px}
+.hero{background:var(--accent);color:var(--panel);border-radius:8px;padding:8px 10px;margin-bottom:6px}
+.btn{display:inline-flex;align-items:center;height:22px;padding:0 8px;border:1px solid var(--line);border-radius:6px;font-size:10px;background:var(--panel);color:var(--text);white-space:nowrap}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.dng{color:var(--danger);border-color:var(--danger)}
+.pill{display:inline-block;border-radius:99px;padding:0 6px;font-size:9px;background:var(--wash);color:var(--accent)}
+.pill.warn{background:#f6e7c4;color:var(--status-yellow)}
+.pill.grey{background:#e7e5d6;color:var(--muted)}
+.bar{height:6px;border-radius:3px;background:var(--line);margin:3px 0}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sp{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:8px}
+.rail .card{margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:10px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:9px;padding:3px 4px;border-bottom:1px solid var(--line)}
+td{padding:4px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:6px 0}
+.tabs a{padding:4px 8px;font-size:10px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a.on{color:var(--accent);border-color:var(--accent);font-weight:600}
+.menu{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px;box-shadow:0 6px 16px rgba(60,60,40,.18);width:150px;z-index:3}
+.menu a{display:block;padding:5px 8px;border-radius:5px;font-size:10px}
+.menu a.dng{color:var(--danger)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:3px 0}
+.clock{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--live-over-tag);line-height:1}
+.live{background:var(--live-over-bg);border:1px solid #c4372b;border-radius:8px;padding:8px}
+.now{background:var(--live-now-bg);border-radius:6px;padding:5px 7px;margin-bottom:4px}
+.n{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--note);color:#fff;font-style:normal;font-size:9px;font-weight:700;vertical-align:1px;margin-right:2px}
+.abs{position:absolute}
+/* notas */
+.notes{margin:8px 0 0;padding:0;list-style:none;font-size:12.5px;line-height:1.45;color:var(--text)}
+.notes li{margin:0 0 5px;display:flex;gap:6px}
+.notes b{font-weight:700}
+.tag{font-size:10px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px;white-space:nowrap}
+.cmp{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:13px}
+.cmp th,.cmp td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cmp th{font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:var(--wash);padding:0 4px;border-radius:4px}
+@media (max-width:980px){.pair{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="board">
+<h1>Crono Unidos en escritorio: antes y después</h1>
+<p class="lead">Seis pantallas representativas de la auditoría del 2026-11-03 (<code>docs/qa/auditoria-ux-desktop-2026-11-03/REPORT.md</code>), dibujadas con densidad media: estructura, jerarquía y textos reales, sin pulido final. «Antes» refleja lo medido en 1440×900; «Después» es la propuesta. Los números ① marcan el cambio y remiten a los hallazgos (A = alta, M = media). Solo se usan tokens existentes: no se agrega ningún color nuevo.</p>
+
+<!-- 1. SHELL -->
+<h2 class="sec">1 · Estructura general: menú, cabecera y cuenta</h2>
+<p class="sub">Hallazgos A1, M6, M7, M8. El menú pasa de 13 ítems planos a 4 grupos con scroll propio y pie fijo; la cuenta deja de ser un enlace llamado «Mi espacio».</p>
+<div class="pair">
+  <div class="col"><h3>Antes · 1280×720</h3>
+    <div class="frame cut">
+      <aside class="sb">
+        <div class="logo"><span class="mk"></span><span><b>Crono US</b><small>Unidos para Servir</small></span></div>
+        <nav class="nav">
+          <a class="on"><span class="ic"></span>Inicio</a><a><span class="ic"></span>Crono</a>
+          <a class="two"><span class="ic"></span>Personas y equipos</a><a><span class="ic"></span>Calendario</a>
+          <a><span class="ic"></span>Confirmaciones</a><a><span class="ic"></span>Próxima</a>
+          <a class="two"><span class="ic"></span>Biblioteca de canciones</a><a class="two"><span class="ic"></span>Repertorio y material</a>
+          <a><span class="ic"></span>Pedidos</a><a><span class="ic"></span>Mi disponibilidad</a>
+          <a><span class="ic"></span>Mi feedback</a><a><span class="ic"></span>Administración</a><a><span class="ic"></span>Configuración</a>
+        </nav>
+      </aside>
+      <div class="main"><div class="top"><span>Unidos para Servir</span><span class="r"><span class="box">🔔</span><span class="box">Mi espacio</span></span></div>
+        <div class="body"><p class="ttl">Inicio</p><p class="p">Contenido…</p></div></div>
+    </div>
+    <ul class="notes"><li><i class="n">!</i><span>«Mi feedback», «Administración» y «Configuración» quedan fuera de pantalla: la barra es fija y no hace scroll <span class="tag">A1</span></span></li>
+    <li><i class="n">!</i><span>«Unidos para Servir» dos veces; «Mi espacio» solo lleva a Inicio <span class="tag">M7</span></span></li></ul>
+  </div>
+  <div class="col after"><h3>Después · 1280×720</h3>
+    <div class="frame">
+      <aside class="sb">
+        <div class="logo"><span class="mk"></span><span><b>Crono US</b><small>Unidos para Servir</small></span></div>
+        <nav class="nav scroll">
+          <div class="grp">Trabajo</div>
+          <a class="on"><span class="ic"></span>Inicio</a><a><span class="ic"></span>Crono</a><a><span class="ic"></span>Calendario</a><a><span class="ic"></span>Próxima</a>
+          <div class="grp">Gente</div>
+          <a><span class="ic"></span>Personas</a><a><span class="ic"></span>Confirmaciones</a><a><span class="ic"></span>Disponibilidad</a>
+          <div class="grp">Contenido</div>
+          <a><span class="ic"></span>Canciones</a><a><span class="ic"></span>Repertorio</a><a><span class="ic"></span>Pedidos</a>
+          <a><span class="ic"></span>Mi feedback</a>
+        </nav>
+        <div class="foot nav"><a><span class="ic"></span>Administración</a><a><span class="ic"></span>Configuración</a>
+          <div class="who"><span class="av">AE</span><span><b style="font-size:10px">Alex E.</b><br><span class="p">Admin ▾</span></span></div></div>
+      </aside>
+      <div class="main"><div class="top"><span>Inicio</span><span class="r"><span class="box">🔔<span class="badge">2</span></span></span></div>
+        <div class="body"><p class="ttl">Inicio</p><p class="p">Contenido…</p></div></div>
+    </div>
+    <ul class="notes"><li><i class="n">1</i><span>La zona del menú hace scroll; Administración, Configuración y la cuenta quedan fijas abajo <span class="tag">A1</span></span></li>
+    <li><i class="n">2</i><span>Etiquetas de una línea («Personas», «Canciones») y grupos con nombre; íconos iguales en menú y «Más» <span class="tag">M6</span></span></li>
+    <li><i class="n">3</i><span>La cabecera muestra el contexto de la página; la cuenta es un menú real (avatar + rol) y la campana lleva contador <span class="tag">M7</span></span></li>
+    <li><i class="n">4</i><span>Páginas públicas: sin hueco de 244 px a la izquierda <span class="tag">M8</span></span></li></ul>
+  </div>
+</div>
+
+<!-- 2. INICIO -->
+<h2 class="sec">2 · Inicio</h2>
+<p class="sub">Hallazgos M1, M3 y baja prioridad. Dos columnas: lo que hay que hacer a la izquierda, contexto a la derecha. Los títulos de tarjeta se distinguen por peso, no solo por tamaño.</p>
+<div class="pair">
+  <div class="col"><h3>Antes · 9 tarjetas en una columna</h3>
+    <div class="frame tall cut"><aside class="sb"><div class="logo"><span class="mk"></span><span><b>Crono US</b></span></div><nav class="nav"><a class="on"><span class="ic"></span>Inicio</a><a><span class="ic"></span>Crono</a></nav></aside>
+      <div class="main"><div class="top"><span>Unidos para Servir</span><span class="box">Mi espacio</span></div>
+      <div class="body"><p class="ttl">Inicio</p>
+        <div class="hero"><b style="font-size:9px">REUNIÓN EN CURSO</b><br>DEMO_Reunion_celulary<br><span style="font-size:10px">8 nov · 0 de 4 áreas listas</span></div>
+        <div class="card"><div class="h">Para hacer</div><span class="pill">Áreas</span> <span class="p">4 áreas pendientes</span></div>
+        <div class="card"><div class="h">Preparación por área</div><div class="p">Alabanza <span class="pill">Pendiente</span> · Sin tareas</div><div class="p">FOH <span class="pill">Pendiente</span> · Sin tareas</div><div class="p">LSA <span class="pill">Pendiente</span></div></div>
+        <div class="card"><div class="h">Tus asignaciones</div><div class="p">No tenés nada para responder.</div></div>
+        <div class="card"><div class="h">Próximas reuniones</div><div class="p">DEMO_Reunion · 8 nov</div></div>
+        <div class="card"><div class="h">Tu cuenta está lista</div><div class="p">Rol: Admin</div></div>
+      </div></div></div>
+    <ul class="notes"><li><i class="n">!</i><span>Todo a ancho completo: hay que hacer scroll para llegar a «Próximas reuniones» <span class="tag">M3</span></span></li>
+    <li><i class="n">!</i><span>«Pendiente» en verde (color de éxito); «Tu cuenta» repite el menú <span class="tag">M10</span></span></li></ul>
+  </div>
+  <div class="col after"><h3>Después · rejilla 2 columnas</h3>
+    <div class="frame tall"><aside class="sb"><div class="logo"><span class="mk"></span><span><b>Crono US</b></span></div><nav class="nav"><a class="on"><span class="ic"></span>Inicio</a><a><span class="ic"></span>Crono</a></nav></aside>
+      <div class="main"><div class="top"><span>Inicio</span><span class="box">🔔<span class="badge">2</span></span></div>
+      <div class="body"><p class="ttl">Inicio</p>
+        <div class="hero row sp"><span><b style="font-size:9px">EN CURSO · 8 NOV</b><br>DEMO_Reunion_celulary<br><span style="font-size:10px">0 de 4 áreas listas</span></span><span class="btn" style="background:var(--panel)">Abrir en vivo</span></div>
+        <div class="grid2">
+          <div>
+            <div class="card"><div class="h">Preparación por área <span class="p">· 4 pendientes</span></div>
+              <table><tr><th>Área</th><th>Estado</th><th>Tareas</th></tr>
+              <tr><td>Alabanza y Adoración</td><td><span class="pill warn">Pendiente</span></td><td>0</td></tr>
+              <tr><td>FOH / Audio</td><td><span class="pill warn">Pendiente</span></td><td>0</td></tr>
+              <tr><td>LSA</td><td><span class="pill warn">Pendiente</span></td><td>0</td></tr>
+              <tr><td>Media</td><td><span class="pill warn">Pendiente</span></td><td>0</td></tr></table></div>
+            <div class="card"><div class="h">Tu próximo paso</div><p class="p" style="margin:0 0 4px">Preparar la próxima reunión y publicarla.</p><span class="btn pri">Preparar una reunión</span></div>
+          </div>
+          <div class="rail">
+            <div class="card"><div class="h">Tus asignaciones</div><div class="p">Nada para responder.</div></div>
+            <div class="card"><div class="h">Próximas reuniones</div><div class="p">8 nov · DEMO_Reunion · <span class="pill">Publicada</span></div></div>
+            <div class="card"><div class="h">Atajos</div><div class="p">Cronograma · Personas · Confirmaciones</div></div>
+          </div></div>
+      </div></div></div>
+    <ul class="notes"><li><i class="n">1</i><span>La tarjeta «Tu cuenta está lista» se puede descartar y desaparece; «Tu cuenta» sale de la página (vive en el menú) <span class="tag">M3</span></span></li>
+    <li><i class="n">2</i><span>Estados con color semántico: «Pendiente» en ámbar, «Publicada» en verde <span class="tag">M10</span></span></li>
+    <li><i class="n">3</i><span>Tabla para el estado por área (cabe en una vista); títulos de tarjeta en 600 sobre cuerpo en 400 <span class="tag">M1</span></span></li></ul>
+  </div>
+</div>
+
+<!-- 3. ADMIN PERSONAS -->
+<h2 class="sec">3 · Administración › Personas</h2>
+<p class="sub">Hallazgos M2, M3. La acción principal («Revisar y aprobar») pasa a ser la más visible, y la lista se vuelve tabla.</p>
+<div class="pair">
+  <div class="col"><h3>Antes</h3>
+    <div class="frame tall cut"><aside class="sb"><div class="logo"><span class="mk"></span><span><b>Crono US</b></span></div><nav class="nav"><a><span class="ic"></span>Inicio</a><a class="on"><span class="ic"></span>Administración</a></nav></aside>
+      <div class="main"><div class="top"><span>Unidos para Servir</span><span class="box">Mi espacio</span></div>
+      <div class="body"><div class="row sp"><p class="ttl">Personas</p><span class="btn">Volver a accesos</span></div>
+        <div class="card"><div class="h">Con pendientes <span class="pill">1</span></div><b style="font-size:10px">Audit pendiente</b><div class="p">audit-ux-pendiente@…</div><span class="btn ghost">Revisar y aprobar</span></div>
+        <div class="card"><div class="h">Con acceso</div>
+          <b style="font-size:10px">Audit admin</b> <span class="pill">Admin</span><div class="p">Sin áreas asignadas</div><span class="btn">Abrir ficha</span><div class="bar"></div>
+          <b style="font-size:10px">Audit produccion</b> <span class="pill">Producción</span><div class="p">Sin áreas asignadas</div><span class="btn">Abrir ficha</span></div>
+      </div></div></div>
+    <ul class="notes"><li><i class="n">!</i><span>«Revisar y aprobar» es un botón fantasma, menos visible que «Abrir ficha» <span class="tag">M2</span></span></li>
+    <li><i class="n">!</i><span>Cada persona ocupa ~150 px: 9 personas = 1.800 px de página <span class="tag">M3</span></span></li></ul>
+  </div>
+  <div class="col after"><h3>Después</h3>
+    <div class="frame tall"><aside class="sb"><div class="logo"><span class="mk"></span><span><b>Crono US</b></span></div><nav class="nav"><a><span class="ic"></span>Inicio</a><a class="on"><span class="ic"></span>Administración</a></nav></aside>
+      <div class="main"><div class="top"><span>Administración › Personas</span><span class="box">🔔</span></div>
+      <div class="body"><div class="row sp"><p class="ttl">Personas</p><span class="btn">Volver a accesos</span></div>
+        <div class="card row sp" style="background:var(--wash)"><span><b>1 cuenta espera aprobación</b><br><span class="p">Audit pendiente · audit-ux-pendiente@…</span></span><span class="btn pri">Revisar y aprobar</span></div>
+        <div class="row" style="margin:4px 0"><span class="box" style="flex:1">Buscar por nombre…</span><span class="box">Rol ▾</span><span class="box">Área ▾</span></div>
+        <div class="card" style="padding:4px 6px"><table><tr><th>Persona</th><th>Rol</th><th>Áreas</th><th></th></tr>
+          <tr><td>Audit admin</td><td><span class="pill">Admin</span></td><td class="p">—</td><td><span class="btn ghost">Abrir ficha ›</span></td></tr>
+          <tr><td>Audit produccion</td><td><span class="pill">Producción</span></td><td class="p">—</td><td><span class="btn ghost">Abrir ficha ›</span></td></tr>
+          <tr><td>Audit consulta</td><td><span class="pill grey">Consulta</span></td><td class="p">—</td><td><span class="btn ghost">Abrir ficha ›</span></td></tr>
+          <tr><td>Audit responsable</td><td><span class="pill grey">Sin rol especial</span></td><td class="p">Media · Responsable</td><td><span class="btn ghost">Abrir ficha ›</span></td></tr>
+          <tr><td>Audit colabora</td><td><span class="pill grey">Sin rol especial</span></td><td class="p">Alabanza · Colabora</td><td><span class="btn ghost">Abrir ficha ›</span></td></tr></table></div>
+      </div></div></div>
+    <ul class="notes"><li><i class="n">1</i><span>Banner de pendientes arriba, con la acción primaria; desaparece cuando no hay pendientes <span class="tag">M2</span></span></li>
+    <li><i class="n">2</i><span>Tabla con búsqueda y filtros: 5+ personas por pantalla, rol y áreas en columnas <span class="tag">M3</span></span></li>
+    <li><i class="n">3</i><span>Filas con altura de 40 px y toda la fila navegable (no solo el botón) <span class="tag">M9</span></span></li></ul>
+  </div>
+</div>
+
+<!-- 4. DENEGADO -->
+<h2 class="sec">4 · Acceso denegado, un solo patrón</h2>
+<p class="sub">Hallazgo A3. Hoy hay 4 formatos y copia obsoleta («perfil Editor»). Un único componente con motivo, quién puede dar acceso y salida clara.</p>
+<div class="pair">
+  <div class="col"><h3>Antes · 4 variantes</h3>
+    <div class="frame"><div class="main"><div class="body">
+      <div class="card" style="text-align:center"><p class="ttl" style="font-size:17px">No tenés acceso a esto</p><p class="p">Hace falta el perfil Editor para crear reuniones.</p><span class="p"><u>Volver a Inicio</u></span><div class="p" style="margin-top:3px">/cronograma/nueva · /catalogos · /contenidos · /cronograma/[id]</div></div>
+      <div class="card"><p class="p" style="margin:0">Esta matriz es para Producción y Admin.</p><div class="p">/cobertura (sin tarjeta ni salida)</div></div>
+      <div class="card"><p class="p" style="margin:0">Necesitás asignación y lectura de personas para gestionar puestos.</p><div class="p">/puestos · /canciones · /repertorio</div></div>
+      <div class="card"><b style="font-size:11px">No encontramos esta reunión</b><div class="p">/compartir · /equipos/[t] (parece un 404)</div></div>
+      <div class="card"><b style="font-size:11px">No hay reuniones en este mes.</b><div class="p">/cobertura/personas (estado vacío engañoso)</div></div>
+    </div></div></div>
+    <ul class="notes"><li><i class="n">!</i><span>«Editor» ya no existe en el modelo de roles; la copia vive en <code>src/lib/editor/server.ts:7</code> <span class="tag">A3</span></span></li></ul>
+  </div>
+  <div class="col after"><h3>Después · un componente</h3>
+    <div class="frame"><aside class="sb"><div class="logo"><span class="mk"></span><span><b>Crono US</b></span></div><nav class="nav"><a><span class="ic"></span>Inicio</a><a class="on"><span class="ic"></span>Crono</a></nav></aside>
+      <div class="main"><div class="top"><span>Crono › Tipos y plantillas</span><span class="box">🔔</span></div><div class="body">
+      <div class="card" style="padding:14px 16px;max-width:300px;margin:18px auto 0">
+        <div class="row"><span class="av" style="width:24px;height:24px">🔒</span><p class="ttl sm" style="margin:0">Esta sección es para Producción y Admin</p></div>
+        <p class="p" style="margin:8px 0 6px">Tu rol actual es <b>Consulta</b>: podés ver el cronograma, pero no editar plantillas.</p>
+        <p class="p" style="margin:0 0 8px">¿Necesitás acceso? Pedíselo a una persona con rol Admin.</p>
+        <div class="row"><span class="btn pri">Volver a Crono</span><span class="btn">Ver quién es Admin</span></div></div>
+      </div></div></div>
+    <ul class="notes"><li><i class="n">1</i><span>Título con el <b>quién</b> (rol requerido), no con la regla técnica <span class="tag">A3</span></span></li>
+    <li><i class="n">2</i><span>Muestra tu rol actual y qué sí podés hacer; salida primaria visible (botón, no texto suelto)</span></li>
+    <li><i class="n">3</i><span>«No encontramos esta reunión» queda solo para ids inexistentes; el vacío falso desaparece <span class="tag">A3</span></span></li></ul>
+  </div>
+</div>
+
+<!-- 5. EDITOR -->
+<h2 class="sec">5 · Editor de reunión: pestañas, menú y controles</h2>
+<p class="sub">Hallazgos A4, M2, M4, M5. Pestañas reales con estado, «Más acciones» como menú anclado que cierra con Esc y clic afuera, y la acción de peligro separada.</p>
+<div class="pair">
+  <div class="col"><h3>Antes</h3>
+    <div class="frame tall"><aside class="sb"><div class="logo"><span class="mk"></span><span><b>Crono US</b></span></div><nav class="nav"><a class="on"><span class="ic"></span>Crono</a></nav></aside>
+      <div class="main"><div class="top"><span>Unidos para Servir</span><span class="box">Mi espacio</span></div>
+      <div class="body"><div class="row"><span class="btn">Ver sin editar</span><span class="btn">Puestos</span><span class="btn">En vivo</span></div>
+        <div class="row sp" style="margin:6px 0"><span><b style="font-size:15px">DEMO_Reunion_celulary</b><br><span class="pill warn">Borrador · hay versión publicada</span></span><span class="row"><span class="btn">Guardar borrador</span><span class="btn pri">Publicar cambios</span><span class="btn">▶ Más acciones</span></span></div>
+        <div class="grid2"><div class="card"><div class="h">Actividades</div><span class="btn pri">+ Agregar bloque</span> <span class="btn">+ Tiempo libre</span> <span style="color:var(--muted);font-size:10px">Bloque predefinido… ▾</span><div class="bar"></div><div class="card" style="background:var(--wash)">10:00 Alabanza y Adoración · 20 min</div></div>
+        <div class="card"><div class="h">Detalle de actividad <span class="p">···</span></div><div class="p" style="color:var(--accent)">Actividad&nbsp; Equipo&nbsp; Canciones&nbsp; Mensaje&nbsp; Anuncios&nbsp; Recursos</div><div class="bar"></div><div class="p">Nombre · Equipo ▾ · Visibilidad ▾</div></div></div>
+        <div class="card"><div class="p">▶ Datos de la reunión</div></div><div class="card"><div class="p">▶ Duplicar reunión</div></div>
+      </div></div></div>
+    <ul class="notes"><li><i class="n">!</i><span>Las «pestañas» son enlaces verdes sin estado activo ni <code>role=tab</code> <span class="tag">M4</span></span></li>
+    <li><i class="n">!</i><span>«Más acciones» no cierra con Esc ni clic afuera <span class="tag">A4</span>; «Bloque predefinido…» sin caja <span class="tag">M4</span></span></li></ul>
+  </div>
+  <div class="col after"><h3>Después</h3>
+    <div class="frame tall"><aside class="sb"><div class="logo"><span class="mk"></span><span><b>Crono US</b></span></div><nav class="nav"><a class="on"><span class="ic"></span>Crono</a></nav></aside>
+      <div class="main"><div class="top"><span>Crono › DEMO_Reunion_celulary</span><span class="box">🔔</span></div>
+      <div class="body" style="position:relative"><div class="row sp"><p class="ttl" style="margin:0">DEMO_Reunion_celulary</p><span class="row"><span class="btn">Guardar borrador</span><span class="btn pri">Publicar cambios</span><span class="btn">Más acciones ▾</span></span></div>
+        <div class="row" style="margin:2px 0 4px"><span class="pill warn">Borrador · hay versión publicada</span><span class="p">Todo guardado · 8 nov · 10:00–10:20</span></div>
+        <div class="tabs"><a class="on">Actividades</a><a>Datos</a><a>Puestos</a><a>Vista previa</a></div>
+        <div class="grid2" style="grid-template-columns:1fr"><div class="card"><div class="row sp"><div class="h">Actividades</div><span class="row"><span class="btn pri">+ Agregar bloque</span><span class="btn">Tiempo libre</span><span class="box">Predefinido ▾</span></span></div><div class="card" style="background:var(--wash);margin-top:6px">⠿ 10:00 Alabanza y Adoración · 20 min <span class="p">↑ ↓</span></div></div>
+        <div class="card"><div class="tabs" style="margin-top:0"><a class="on">Actividad</a><a>Equipo</a><a>Canciones</a><a>Más ▾</a></div><div class="p">Nombre · Equipo ▾ · Visibilidad ▾</div></div></div>
+        <div class="menu" style="right:12px;top:48px"><a>Duplicar reunión</a><a>Guardar como plantilla</a><a>Ver agenda pública</a><hr><a class="dng">Cancelar reunión…</a></div>
+      </div></div></div>
+    <ul class="notes"><li><i class="n">1</i><span>Pestañas con subrayado y estado (<code>role=tablist</code>, flechas ←/→); «Datos de la reunión» y «Duplicar» pasan a pestaña/menú <span class="tag">M4</span></span></li>
+    <li><i class="n">2</i><span>Menú anclado: Esc y clic afuera cierran, foco vuelve al botón; «Cancelar reunión…» separada, en rojo y con confirmación <span class="tag">A4 · M2</span></span></li>
+    <li><i class="n">3</i><span>El título es el <code>h1</code> de la página; todos los selects con caja y flecha iguales</span></li></ul>
+  </div>
+</div>
+
+<!-- 6. EN VIVO -->
+<h2 class="sec">6 · En vivo</h2>
+<p class="sub">Hallazgo M3. Quien opera necesita ver el cronómetro y el control a la vez; hoy el control queda debajo del pliegue.</p>
+<div class="pair">
+  <div class="col"><h3>Antes</h3>
+    <div class="frame tall cut"><aside class="sb"><div class="logo"><span class="mk"></span><span><b>Crono US</b></span></div><nav class="nav"><a class="on"><span class="ic"></span>Próxima</a></nav></aside>
+      <div class="main"><div class="top"><span>Unidos para Servir</span><span class="box">Mi espacio</span></div>
+      <div class="body"><div class="row sp"><p class="ttl" style="font-size:17px">En vivo · DEMO_Reunion</p><span class="row"><span class="btn">Vista escenario</span><span class="btn">Cronograma</span></span></div>
+        <div class="live" style="width:60%"><span class="pill" style="background:var(--live-over-tag);color:#fff">AHORA · PASADO +36 H</span><p style="margin:4px 0 2px">Alabanza y Adoración</p><div class="clock">+35:59:40</div><div class="bar" style="background:var(--danger)"></div></div>
+        <div class="card" style="margin-top:6px"><div class="h">Después: cierre de la reunión</div></div>
+        <div class="card"><div class="h">Planificado vs. real</div><div class="now">Alabanza y Adoración · Real: 11:27 — —</div></div>
+        <div class="card" style="background:var(--wash)"><span class="p">Admin tiene el control: podés mirar, no avanzar.</span> <span class="btn">Tomar el control</span></div>
+      </div></div></div>
+    <ul class="notes"><li><i class="n">!</i><span>«Tomar el control» queda al final, bajo el pliegue; mitad derecha vacía <span class="tag">M3</span></span></li>
+    <li><i class="n">!</i><span>«Real: 11:27 — —»: marcadores sin explicar <span class="tag">baja</span></span></li></ul>
+  </div>
+  <div class="col after"><h3>Después</h3>
+    <div class="frame tall"><aside class="sb"><div class="logo"><span class="mk"></span><span><b>Crono US</b></span></div><nav class="nav"><a class="on"><span class="ic"></span>Próxima</a></nav></aside>
+      <div class="main"><div class="top"><span>En vivo · DEMO_Reunion</span><span class="r"><span class="p">● En línea</span><span class="box">🔔</span></span></div>
+      <div class="body"><div class="card row sp" style="background:var(--wash)"><span class="p"><b>Control:</b> Admin · solo podés mirar</span><span class="row"><span class="btn pri">Tomar el control</span><span class="btn">Vista escenario</span></span></div>
+        <div class="grid2">
+          <div class="live"><span class="pill" style="background:var(--live-over-tag);color:#fff">AHORA · +36 H 5 MIN</span><p style="margin:4px 0 2px;font-size:12px">Alabanza y Adoración</p><div class="clock" style="font-size:38px">+35:59:40</div><div class="p" style="margin:3px 0">Plan 20 min · transcurrido 36:19:40 · inició −142 h 33 min</div><div class="bar" style="background:var(--danger)"></div></div>
+          <div><div class="card"><div class="h">Sigue</div><div class="p">Cierre de la reunión (cerrala desde «Más acciones»)</div></div>
+            <div class="card"><div class="h">Planificado vs. real</div><table><tr><th></th><th>Previsto</th><th>Real</th></tr><tr><td>Alabanza</td><td>10:00–10:20</td><td>11:27–en curso</td></tr></table></div></div>
+        </div>
+      </div></div></div>
+    <ul class="notes"><li><i class="n">1</i><span>Barra de control arriba y a la vista, con la acción primaria; siempre visible sin scroll <span class="tag">M3</span></span></li>
+    <li><i class="n">2</i><span>Cronómetro en cifras tabulares (<code>tabular-nums</code>) para que no salte; «Sigue» a la derecha del reloj</span></li>
+    <li><i class="n">3</i><span>«Real» dice «en curso» en vez de guiones <span class="tag">baja</span></span></li></ul>
+  </div>
+</div>
+
+<!-- TRANSVERSAL -->
+<h2 class="sec">Cambios transversales (tokens y reglas)</h2>
+<p class="sub">Todo se resuelve en <code>src/app/tokens.css</code> y <code>globals.css</code>; ninguna pantalla agrega colores propios.</p>
+<table class="cmp">
+<tr><th>Tema</th><th>Antes (medido)</th><th>Después (propuesta)</th><th>Hallazgo</th></tr>
+<tr><td>Texto secundario</td><td>#70787b sobre #f2eee0 = 3,87:1 a 13 px</td><td>Usar <code>--muted</code> (#5f6d66, ≈5,2:1) sin opacidad extra; mínimo 4,5:1 verificado por prueba de contraste</td><td>A2</td></tr>
+<tr><td>Píldoras y enlaces verdes</td><td>#4a7a2e sobre #e6ebc8 = 4,15:1</td><td>Texto de píldora en <code>--status-green</code> (#3d6a26) o fondo más claro; enlaces ≥4,5:1</td><td>A2</td></tr>
+<tr><td>Escala tipográfica</td><td>11,2 · 12,8 · 13 · 14 · 16 · 20 · 28 · 42,4 · 80 px</td><td>13 · 14 · 16 · 20 · 28 · 40 (+ 80 solo para el reloj). Se eliminan 11,2 y 12,8 (se funden en 13). Un solo tamaño de <code>h1</code> en la app</td><td>M1</td></tr>
+<tr><td>Jerarquía</td><td>Título de tarjeta 20 px / 400 ≈ cuerpo</td><td>Título de tarjeta 16 px / 600; cuerpo 14–16 / 400; <code>text-wrap: balance</code> en títulos</td><td>M1</td></tr>
+<tr><td>Títulos de pestaña</td><td>«Crono US» en 89 de 90 pantallas</td><td><code>generateMetadata</code> por página: «Personas · Crono US», «Editor · DEMO… · Crono US»</td><td>A5</td></tr>
+<tr><td>Área de clic</td><td>Enlaces de 22 px; casillas 13–22 px</td><td>≥ 40 px de alto en escritorio (24 px es el mínimo WCAG); casillas con etiqueta clicable y <code>accent-color</code> del tema</td><td>M9</td></tr>
+<tr><td>Radios concéntricos</td><td>Mismo radio en tarjeta y botón interno</td><td>Radio exterior = radio interior + padding (12 ← 8 + 4)</td><td>M5</td></tr>
+<tr><td>Íconos</td><td>Dos íconos distintos para un mismo destino; 6 de 9 tipos de bloque con el mismo ícono</td><td>Un ícono por destino (menú = «Más»); un ícono por tipo de bloque; trazo 1,5 junto a texto 400</td><td>M6 · M5</td></tr>
+</table>
+
+<h2 class="sec">Movimiento (qué se anima y qué no)</h2>
+<p class="sub">Criterio: la frecuencia de uso decide. Se reutilizan <code>--ease-out</code>, <code>--duration-press</code> y <code>--scale-press</code> que ya existen en los tokens.</p>
+<table class="cmp">
+<tr><th>Interacción</th><th>Frecuencia</th><th>Decisión</th></tr>
+<tr><td>Navegar por el menú, abrir/cerrar pestañas</td><td>Cientos de veces al día</td><td>Sin animación: cambio instantáneo</td></tr>
+<tr><td>Botones al presionar</td><td>Muy alta</td><td><code>scale(0.96)</code> en 140 ms, <code>ease-out</code>; solo <code>transform</code></td></tr>
+<tr><td>Menú «Más acciones» y desplegables</td><td>Ocasional</td><td>150 ms, opacidad + <code>scale(0.96→1)</code> con origen en el botón; salida más rápida (100 ms); Esc cierra al instante</td></tr>
+<tr><td>Modales («Agregar bloque», «Agregar persona»)</td><td>Ocasional</td><td>200 ms, opacidad + leve desplazamiento; centrados (sin origen); mismo patrón de cierre (✕ + Esc)</td></tr>
+<tr><td>Cronómetro en vivo</td><td>Continuo</td><td>Sin animación; cifras tabulares; el color y el texto (AHORA / SIGUE / PASADO) dan el estado, no el movimiento</td></tr>
+<tr><td>Todo lo anterior con <code>prefers-reduced-motion</code></td><td>—</td><td>Se mantiene solo el cambio de opacidad; sin <code>transform</code></td></tr>
+</table>
+
+<h2 class="sec">Reglas de accesibilidad que acompañan los cambios</h2>
+<p class="sub">Comprobadas contra la guía de interfaces web: foco visible en todo control, <code>aria-expanded</code> y <code>role=menu/tablist</code> donde corresponda, acciones destructivas con confirmación o deshacer, errores junto al campo con foco en el primero, un único <code>h1</code> por página (hoy faltan en Cobertura y en el editor) y el enlace «Saltar al contenido», que ya existe y se conserva.</p>
+</div>
+</body>
+</html>

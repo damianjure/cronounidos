@@ -2,6 +2,8 @@ import { googleAuthEnabled } from "@/lib/google-auth";
 import { AuthForm } from "@/components/auth-form";
 import { supabaseConfig } from "@/lib/env";
 import { SetupNotice } from "@/components/setup-notice";
+export const metadata = { title: "Ingresar" };
+
 export default async function Login({
   searchParams,
 }: {

@@ -4,6 +4,7 @@ import { dateTimeLabel } from "@/lib/date-label";
 import { unavailableOn } from "@/lib/availability/model";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
+import { AccessDenied } from "@/components/access-denied";
 import { staffing, conflicts, blockStaffing } from "@/lib/staffing/model";
 import { SubmitButton } from "@/components/submit-button";
 import { Field } from "@/components/ui/field";
@@ -19,6 +20,8 @@ const labels = {
   confirmed: "Confirmado",
   unavailable: "No disponible",
 };
+export const metadata = { title: "Puestos" };
+
 export default async function Positions({
   params,
   searchParams,
@@ -36,9 +39,7 @@ export default async function Positions({
   if (error) {
     if (error.message.includes("Forbidden"))
       return (
-        <p className="notice">
-          Necesitás asignación y lectura de personas para gestionar puestos.
-        </p>
+        <AccessDenied reason="Gestionar puestos es para Producción, Admin y responsables de área." />
       );
     throw new Error("No se pudieron consultar los puestos.");
   }
@@ -109,11 +110,11 @@ export default async function Positions({
   return (
     <>
       <h1>Puestos · {view.title}</h1>
-      <p>
-        <Link href={`/cronograma/${id}`}>Volver al cronograma</Link> ·{" "}
-        <Link href={`/confirmaciones?meeting=${id}`}>Confirmaciones</Link> ·{" "}
+      <nav className="page-links" aria-label="Secciones de la reunión">
+        <Link href={`/cronograma/${id}`}>Volver al cronograma</Link>
+        <Link href={`/confirmaciones?meeting=${id}`}>Confirmaciones</Link>
         <Link href={`/cronograma/${id}/participantes`}>Participantes</Link>
-      </p>
+      </nav>
       <p className="notice">
         Los puestos y su cobertura son operativos: se actualizan inmediatamente.
         No modifican las actividades publicadas. Cada reemplazo comienza
@@ -160,6 +161,8 @@ export default async function Positions({
               {c.justification ? (
                 <p>Excepción registrada: {c.justification}</p>
               ) : c.canExcept && !view.closed ? (
+                <details className="fold-form">
+                <summary>Registrar excepción con motivo</summary>
                 <form action={justifyConflict} className="auth-form">
                   <RequiredLegend />
                   <input name="meetingId" type="hidden" value={id} />
@@ -179,6 +182,7 @@ export default async function Positions({
                   </label>
                   <SubmitButton>Registrar excepción</SubmitButton>
                 </form>
+                </details>
               ) : (
                 <p className="notice">
                   Requiere revisión por un responsable con acceso a ambas

@@ -5,6 +5,8 @@ import { errorText } from "@/lib/music/errors";
 import { requestList } from "@/lib/music/repertoire";
 import { answerRequest, sendRequest } from "./actions";
 
+export const metadata = { title: "Pedidos" };
+
 export default async function Requests({
   searchParams,
 }: {

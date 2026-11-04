@@ -30,6 +30,8 @@ const messages: Record<string, string> = {
 };
 
 /** Responsable «Mi área» / Colabora: tasks and area state for one meeting. */
+export const metadata = { title: "Mi área" };
+
 export default async function MyArea({
   searchParams,
 }: {
