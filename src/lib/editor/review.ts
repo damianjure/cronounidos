@@ -38,8 +38,12 @@ export function reviewPanelState({
 }) {
   const pending = review?.status === "pending";
   const returned = review?.status === "returned";
+  // The sender may resend a pending review whose draft changed since sending:
+  // the database refreshes the covered version without repeating the notice.
+  const resubmit = pending && Boolean(review?.stale);
   return {
-    showSubmit: !canPublish && !pending,
+    showSubmit: !canPublish && (!pending || resubmit),
+    resubmit: !canPublish && resubmit,
     submitDisabled: busy || dirty || blockCount === 0,
     submitNote: dirty ? "Guardá el borrador antes de enviarlo a revisión." : null,
     showPending: pending,

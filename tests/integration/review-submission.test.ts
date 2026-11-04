@@ -294,14 +294,27 @@ describe("review submission", () => {
         await outcome(programCollab, `select * from private.meeting_reviews`),
       ).not.toBe("ALLOWED");
     });
-    it("keeps the published meeting untouched while a review is pending", async () => {
-      const m = await meetingState();
-      const rows = await actor(
+    it("never shows anon the pending draft or the review while it waits", async () => {
+      // A draft block name that exists only in the pending draft.
+      await saveDraft(programCollab, "Solo en el borrador pendiente");
+      expect(await submit(programCollab)).toBe("ALLOWED");
+      expect(await review(programResp)).toMatchObject({ status: "pending" });
+      for (const table of [
+        "private.meeting_reviews",
+        "public.meetings",
+        "public.meeting_revisions",
+        "public.meeting_blocks",
+      ])
+        expect([table, await outcome(null, `select * from ${table}`)]).toEqual([
+          table,
+          expect.stringMatching(/permission denied/),
+        ]);
+      const agenda = await actor(
         null,
-        `select count(*)::int n from public.meetings where id='${meeting}' and published_revision_id='${m.published}'`,
-      ).catch(() => ({ rows: [{ n: 0 }] }));
-      // Whatever anon can read of the meeting, it never carries the draft.
-      expect(JSON.stringify(rows.rows)).not.toContain(m.draft ?? "none");
+        `select activity from public.public_agenda('${meeting}')`,
+      );
+      expect(agenda.rows.length).toBeGreaterThan(0);
+      expect(JSON.stringify(agenda.rows)).not.toContain("borrador pendiente");
     });
   });
 });

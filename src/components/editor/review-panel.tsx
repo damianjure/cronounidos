@@ -95,7 +95,7 @@ export function ReviewPanel({
             disabled={state.submitDisabled || working}
             onClick={() => void send()}
           >
-            Enviar a revisión
+            {state.resubmit ? "Reenviar a revisión" : "Enviar a revisión"}
           </Button>
           {state.submitNote && <p className="review-note">{state.submitNote}</p>}
         </>

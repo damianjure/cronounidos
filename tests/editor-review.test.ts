@@ -49,6 +49,29 @@ describe("reviewPanelState", () => {
       reviewPanelState({ ...base, canPublish: false, review: returned }),
     ).toMatchObject({ showSubmit: true, showReturned: true });
   });
+  it("lets the sender resend a pending review whose draft changed since sending", () => {
+    const stale = { ...pending, stale: true };
+    expect(
+      reviewPanelState({ ...base, canPublish: false, review: stale }),
+    ).toMatchObject({
+      showSubmit: true,
+      resubmit: true,
+      showPending: true,
+      submitDisabled: false,
+    });
+    // Unsaved edits still have to be saved before resending.
+    expect(
+      reviewPanelState({ ...base, canPublish: false, review: stale, dirty: true })
+        .submitDisabled,
+    ).toBe(true);
+    // Up to date: nothing to resend; publishers never get the button.
+    expect(
+      reviewPanelState({ ...base, canPublish: false, review: pending }).resubmit,
+    ).toBe(false);
+    expect(
+      reviewPanelState({ ...base, canPublish: true, review: stale }).showSubmit,
+    ).toBe(false);
+  });
   it("flags a draft edited after sending", () => {
     expect(
       reviewPanelState({ ...base, canPublish: true, review: { ...pending, stale: true } })
