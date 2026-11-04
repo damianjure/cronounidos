@@ -63,21 +63,35 @@ describe("review submission", () => {
     version = (r.rows[0].s as { version: number }).version;
   };
   const submit = (who: number | null) =>
-    outcome(who, `select public.submit_meeting_for_review('${meeting}',${version})`);
+    outcome(
+      who,
+      `select public.submit_meeting_for_review('${meeting}',${version})`,
+    );
   const ret = (who: number | null, reason: string) =>
-    outcome(who, `select public.return_meeting_review('${meeting}','${reason}')`);
+    outcome(
+      who,
+      `select public.return_meeting_review('${meeting}','${reason}')`,
+    );
   const review = async (who: number | null) =>
     (await actor(who, `select public.get_meeting_review('${meeting}') r`))
       .rows[0].r as Record<string, unknown> | null;
   const meetingState = async () =>
     (
-      await db.query<{ published: string | null; version: number; draft: string | null }>(
+      await db.query<{
+        published: string | null;
+        version: number;
+        draft: string | null;
+      }>(
         `select published_revision_id published, version, draft_revision_id draft from public.meetings where id='${meeting}'`,
       )
     ).rows[0];
   const notices = async (user: number) =>
     (
-      await db.query<{ kind: string; payload_json: Record<string, unknown>; read_at: string | null }>(
+      await db.query<{
+        kind: string;
+        payload_json: Record<string, unknown>;
+        read_at: string | null;
+      }>(
         `select kind::text, payload_json, read_at from public.assignment_notifications where user_id='${id(user)}' and kind::text='review_pending'`,
       )
     ).rows;
@@ -175,7 +189,7 @@ describe("review submission", () => {
         admin,
         `select public.create_editor_meeting('${org}','${metadata}'::jsonb,null) r`,
       );
-      const other = (created.rows[0].r as { meetingId: string; version: number });
+      const other = created.rows[0].r as { meetingId: string; version: number };
       await actor(
         admin,
         `select public.publish_editor_snapshot('${other.meetingId}',${other.version},'${metadata}'::jsonb,'${blocks("X")}'::jsonb)`,
@@ -200,10 +214,19 @@ describe("review submission", () => {
       const respNotes = await notices(programResp);
       expect(adminNotes).toHaveLength(1);
       expect(respNotes).toHaveLength(1);
-      for (const who of [programCollab, programCollab2, programViewer, musicResp, outsider]) {
+      for (const who of [
+        programCollab,
+        programCollab2,
+        programViewer,
+        musicResp,
+        outsider,
+      ]) {
         expect(await notices(who)).toHaveLength(0);
       }
-      expect(Object.keys(respNotes[0].payload_json).sort()).toEqual(["date", "title"]);
+      expect(Object.keys(respNotes[0].payload_json).sort()).toEqual([
+        "date",
+        "title",
+      ]);
     });
     it("sending again while pending adds nothing, even after editing the draft", async () => {
       expect(await submit(programCollab)).toBe("ALLOWED");
@@ -237,7 +260,9 @@ describe("review submission", () => {
       expect(await review(programResp)).toMatchObject({ status: "pending" });
     });
     it("returns with a reason that the sender can read", async () => {
-      expect(await ret(programResp, "Falta el horario de ensayo")).toBe("ALLOWED");
+      expect(await ret(programResp, "Falta el horario de ensayo")).toBe(
+        "ALLOWED",
+      );
       expect(await review(programCollab)).toMatchObject({
         status: "returned",
         returnReason: "Falta el horario de ensayo",
@@ -248,7 +273,10 @@ describe("review submission", () => {
     it("sending again after a return asks for a new review and a new notice once read", async () => {
       // The earlier notice is still unread: one grouped notice only.
       expect(await submit(programCollab)).toBe("ALLOWED");
-      expect(await review(programResp)).toMatchObject({ status: "pending", returnReason: null });
+      expect(await review(programResp)).toMatchObject({
+        status: "pending",
+        returnReason: null,
+      });
       expect(await notices(programResp)).toHaveLength(1);
       await db.exec(
         `update public.assignment_notifications set read_at=now() where kind::text='review_pending'`,
@@ -285,7 +313,10 @@ describe("review submission", () => {
         await outcome(null, `select public.get_meeting_review('${meeting}')`),
       ).not.toBe("ALLOWED");
       expect(
-        await outcome(outsider, `select public.get_meeting_review('${meeting}')`),
+        await outcome(
+          outsider,
+          `select public.get_meeting_review('${meeting}')`,
+        ),
       ).toMatch(/Forbidden/);
       expect(
         await outcome(null, `select * from private.meeting_reviews`),

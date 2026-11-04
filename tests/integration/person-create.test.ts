@@ -91,11 +91,14 @@ it("rolls back every row and retry receipt when a late function/contact/access s
   for (const data of [
     { ...payload, teams: [{ teamId: team, roleIds: [role, id(302)] }] },
     { ...payload, email: "invalid" },
-    { ...payload, access: {
+    {
+      ...payload,
+      access: {
         email: null,
         special: null,
         levels: [{ teamId: id(201), level: "responsible" }],
-      } },
+      },
+    },
     { ...payload, teams: [{ teamId: id(201), roleIds: [] }] },
   ])
     await expect(create(1, 402, data)).rejects.toThrow();

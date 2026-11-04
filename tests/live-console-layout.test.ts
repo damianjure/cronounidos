@@ -156,7 +156,9 @@ it("hides start and close from an operator who cannot lead, with a clear note", 
   expect(ready(true)).toContain("Iniciar reunión y primera actividad");
   const blocked = ready(false);
   expect(blocked).not.toContain("Iniciar reunión y primera actividad");
-  expect(blocked).toContain("Solo el Responsable de Programa o un administrador puede iniciar");
+  expect(blocked).toContain(
+    "Solo el Responsable de Programa o un administrador puede iniciar",
+  );
   const running = (lead: boolean) =>
     renderToStaticMarkup(
       h(LiveConsole, { initial: snapshot(true, null, lead, "running") }),

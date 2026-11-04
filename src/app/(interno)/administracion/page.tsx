@@ -238,7 +238,8 @@ export default async function Admin({
               member: "Integrante",
               leader: "Responsable de equipo",
               editor: "Editor (solicitud antigua: elegí el acceso nuevo)",
-              planner: "Planificador (solicitud antigua: elegí el acceso nuevo)",
+              planner:
+                "Planificador (solicitud antigua: elegí el acceso nuevo)",
               admin: "Administrador",
               consulta: "Consulta",
             };
@@ -255,8 +256,14 @@ export default async function Admin({
                   ...(request.special_role
                     ? [roleNames[request.special_role]]
                     : []),
-                  ...((request.area_levels as { team: string; level: string }[]) ?? []).map(
-                    (l) => `${teamName(l.team)}: ${levelNames[l.level] ?? l.level}`,
+                  ...(
+                    (request.area_levels as {
+                      team: string;
+                      level: string;
+                    }[]) ?? []
+                  ).map(
+                    (l) =>
+                      `${teamName(l.team)}: ${levelNames[l.level] ?? l.level}`,
                   ),
                 ].join(" · ") || "Integrante";
             const summary = `${person?.first_name ?? "Persona"} ${person?.last_name ?? ""} · ${access}`;

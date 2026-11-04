@@ -18,14 +18,25 @@ async function actor(n: number, query: string, params: unknown[] = []) {
     await db.exec("reset role");
   }
 }
-const base = { firstName: "Ana", lastName: "Demo", active: true, email: null, phone: null };
+const base = {
+  firstName: "Ana",
+  lastName: "Demo",
+  active: true,
+  email: null,
+  phone: null,
+};
 const teams = [music, sound, stream].map((teamId) => ({ teamId, roleIds: [] }));
-async function create(n: number, key: number, access: unknown, extra: object = {}) {
-  const r = await actor(n, "select public.create_directory_person($1,$2,$3) id", [
-    org,
-    id(key),
-    JSON.stringify({ ...base, teams, access, ...extra }),
-  ]);
+async function create(
+  n: number,
+  key: number,
+  access: unknown,
+  extra: object = {},
+) {
+  const r = await actor(
+    n,
+    "select public.create_directory_person($1,$2,$3) id",
+    [org, id(key), JSON.stringify({ ...base, teams, access, ...extra })],
+  );
   return (r.rows[0] as { id: string }).id;
 }
 const request = async (person: string) =>
@@ -46,7 +57,9 @@ async function effective(user: number) {
   const q = async (sql: string) => (await db.query(sql, [id(user)])).rows;
   return {
     special: await q("select role from public.special_roles where user_id=$1"),
-    areas: await q("select team_id,level from public.area_roles where user_id=$1 order by team_id"),
+    areas: await q(
+      "select team_id,level from public.area_roles where user_id=$1 order by team_id",
+    ),
     grants: await q(
       "select permission,team_id,source from public.permission_grants where subject_user_id=$1 order by permission::text,team_id nulls first,source nulls first",
     ),
@@ -79,7 +92,11 @@ it("stores a new request as a special role and per-team levels, with no legacy p
     { teamId: sound, level: "collaborator" },
     { teamId: stream, level: "viewer" },
   ];
-  const p = await create(1, 400, { email: "a@example.invalid", special: null, levels });
+  const p = await create(1, 400, {
+    email: "a@example.invalid",
+    special: null,
+    levels,
+  });
   const row = (
     await db.query(
       "select requested_role,special_role,area_levels,team_id from public.directory_access_requests where person_id=$1",
@@ -92,39 +109,100 @@ it("stores a new request as a special role and per-team levels, with no legacy p
     area_levels: levels.map((l) => ({ team: l.teamId, level: l.level })),
     team_id: null,
   });
-  const admin = await create(1, 401, { email: null, special: "admin", levels: [] });
-  const consulta = await create(1, 402, { email: null, special: "consulta", levels: [] });
+  const admin = await create(1, 401, {
+    email: null,
+    special: "admin",
+    levels: [],
+  });
+  const consulta = await create(1, 402, {
+    email: null,
+    special: "consulta",
+    levels: [],
+  });
   const rows = (
     await db.query(
       "select special_role from public.directory_access_requests where person_id in ($1,$2) order by special_role",
       [admin, consulta],
     )
   ).rows;
-  expect(rows).toEqual([{ special_role: "admin" }, { special_role: "consulta" }]);
+  expect(rows).toEqual([
+    { special_role: "admin" },
+    { special_role: "consulta" },
+  ]);
 });
 it("rejects legacy profiles, production, bad shapes and levels on teams the person does not have", async () => {
   const bad: [number, unknown, RegExp][] = [
     [410, { email: null, role: "editor", teamId: null }, /Legacy access/],
     [411, { email: null, role: "planner", teamId: null }, /Legacy access/],
     [412, { email: null, role: "admin", teamId: null }, /Legacy access/],
-    [413, { email: null, special: "production", levels: [] }, /Invalid special role/],
-    [414, { email: null, special: "editor", levels: [] }, /Invalid special role/],
-    [415, { email: null, special: null, levels: [{ teamId: music, level: "owner" }] }, /Invalid level/],
-    [416, { email: null, special: null, levels: [{ teamId: music, level: "viewer" }, { teamId: music, level: "collaborator" }] }, /Duplicate area/],
-    [417, { email: null, special: null, levels: [{ teamId: id(299), level: "viewer" }] }, /Level team must be a person team/],
+    [
+      413,
+      { email: null, special: "production", levels: [] },
+      /Invalid special role/,
+    ],
+    [
+      414,
+      { email: null, special: "editor", levels: [] },
+      /Invalid special role/,
+    ],
+    [
+      415,
+      {
+        email: null,
+        special: null,
+        levels: [{ teamId: music, level: "owner" }],
+      },
+      /Invalid level/,
+    ],
+    [
+      416,
+      {
+        email: null,
+        special: null,
+        levels: [
+          { teamId: music, level: "viewer" },
+          { teamId: music, level: "collaborator" },
+        ],
+      },
+      /Duplicate area/,
+    ],
+    [
+      417,
+      {
+        email: null,
+        special: null,
+        levels: [{ teamId: id(299), level: "viewer" }],
+      },
+      /Level team must be a person team/,
+    ],
     [418, { email: null, special: null, levels: "x" }, /Invalid levels/],
   ];
   for (const [key, access, error] of bad)
     await expect(create(1, key, access)).rejects.toThrow(error);
   await expect(
-    create(1, 419, { email: null, special: null, levels: [{ teamId: music, level: "responsible" }] }, { teams: [] }),
+    create(
+      1,
+      419,
+      {
+        email: null,
+        special: null,
+        levels: [{ teamId: music, level: "responsible" }],
+      },
+      { teams: [] },
+    ),
   ).rejects.toThrow(/Level team must be a person team/);
 });
 it("a Responsable cannot request any access, so cannot request Responsable", async () => {
   await expect(
-    create(2, 430, { email: null, special: null, levels: [{ teamId: music, level: "responsible" }] }),
+    create(2, 430, {
+      email: null,
+      special: null,
+      levels: [{ teamId: music, level: "responsible" }],
+    }),
   ).rejects.toThrow(/Forbidden/);
-  await expect(create(2, 431, { email: null, special: null, levels: [] })).rejects.toThrow(/Forbidden/);
+  await expect(
+    create(2, 431, { email: null, special: null, levels: [] }),
+  ).rejects.toThrow(/Forbidden/);
 });
 it("approving a new request equals calling save_member_access directly (levels)", async () => {
   const levels = [
@@ -146,14 +224,26 @@ it("approving a new request equals calling save_member_access directly (levels)"
   expect(via.status).toEqual([{ status: "approved" }]);
   expect(via).toEqual(await effective(4));
   expect(
-    (await db.query("select person_id from public.profiles where user_id=$1", [id(3)])).rows,
+    (
+      await db.query("select person_id from public.profiles where user_id=$1", [
+        id(3),
+      ])
+    ).rows,
   ).toEqual([{ person_id: p }]);
   expect(
-    (await db.query("select status from public.directory_access_requests where id=$1", [req])).rows,
+    (
+      await db.query(
+        "select status from public.directory_access_requests where id=$1",
+        [req],
+      )
+    ).rows,
   ).toEqual([{ status: "approved" }]);
 });
 it("approves Admin and Consulta requests like save_member_access; replay is idempotent", async () => {
-  for (const [key, user, special, twin] of [[441, 5, "admin", 15], [442, 6, "consulta", 16]] as const) {
+  for (const [key, user, special, twin] of [
+    [441, 5, "admin", 15],
+    [442, 6, "consulta", 16],
+  ] as const) {
     const p = await create(1, key, { email: null, special, levels: [] });
     const req = await request(p);
     await invited(req, user);
@@ -161,7 +251,11 @@ it("approves Admin and Consulta requests like save_member_access; replay is idem
     const first = await effective(user);
     await actor(1, "select public.approve_directory_access($1,$2)", [org, req]);
     expect(await effective(user)).toEqual(first);
-    await actor(1, "select public.save_member_access($1,$2,null,$3,'[]')", [org, id(twin), special]);
+    await actor(1, "select public.save_member_access($1,$2,null,$3,'[]')", [
+      org,
+      id(twin),
+      special,
+    ]);
     expect(first).toEqual(await effective(twin));
     expect(first.special).toEqual([{ role: special }]);
   }
@@ -173,48 +267,93 @@ it("approves Admin and Consulta requests like save_member_access; replay is idem
   ).toEqual([{ ok: false }]);
 });
 it("only Admin approves: a Responsable and a planner-like assign holder are refused", async () => {
-  const p = await create(1, 450, { email: null, special: null, levels: [{ teamId: sound, level: "viewer" }] });
+  const p = await create(1, 450, {
+    email: null,
+    special: null,
+    levels: [{ teamId: sound, level: "viewer" }],
+  });
   const req = await request(p);
   await invited(req, 9);
-  await expect(actor(2, "select public.approve_directory_access($1,$2)", [org, req])).rejects.toThrow(/Forbidden/);
+  await expect(
+    actor(2, "select public.approve_directory_access($1,$2)", [org, req]),
+  ).rejects.toThrow(/Forbidden/);
   expect((await effective(9)).areas).toEqual([]);
 });
 it("refuses to overwrite an account that already has roles", async () => {
-  const p = await create(1, 451, { email: null, special: null, levels: [{ teamId: sound, level: "viewer" }] });
+  const p = await create(1, 451, {
+    email: null,
+    special: null,
+    levels: [{ teamId: sound, level: "viewer" }],
+  });
   const req = await request(p);
   await invited(req, 2);
-  await expect(actor(1, "select public.approve_directory_access($1,$2)", [org, req])).rejects.toThrow(/Access already defined/);
-  expect((await effective(2)).areas).toEqual([{ team_id: music, level: "responsible" }]);
+  await expect(
+    actor(1, "select public.approve_directory_access($1,$2)", [org, req]),
+  ).rejects.toThrow(/Access already defined/);
+  expect((await effective(2)).areas).toEqual([
+    { team_id: music, level: "responsible" },
+  ]);
 });
-async function legacy(key: number, user: number, role: string, team: string | null) {
+async function legacy(
+  key: number,
+  user: number,
+  role: string,
+  team: string | null,
+) {
   const p = await create(1, key, null);
   await db.query(
     "insert into public.directory_access_requests(org_id,person_id,requested_role,team_id,status,user_id,created_by) values($1,$2,$3,$4,'pending',$5,$6)",
     [org, p, role, team, id(user), id(1)],
   );
   return (
-    await db.query<{ id: string }>("select id from public.directory_access_requests where person_id=$1", [p])
+    await db.query<{ id: string }>(
+      "select id from public.directory_access_requests where person_id=$1",
+      [p],
+    )
   ).rows[0].id;
 }
 it("old pending requests: admin, member and leader map conservatively; editor and planner are blocked", async () => {
-  await actor(1, "select public.approve_directory_access($1,$2)", [org, await legacy(460, 10, "admin", null)]);
+  await actor(1, "select public.approve_directory_access($1,$2)", [
+    org,
+    await legacy(460, 10, "admin", null),
+  ]);
   expect((await effective(10)).special).toEqual([{ role: "admin" }]);
-  await actor(1, "select public.approve_directory_access($1,$2)", [org, await legacy(461, 11, "member", null)]);
+  await actor(1, "select public.approve_directory_access($1,$2)", [
+    org,
+    await legacy(461, 11, "member", null),
+  ]);
   const member = await effective(11);
   expect(member.areas).toEqual([]);
   expect(member.special).toEqual([]);
   expect(member.status).toEqual([{ status: "approved" }]);
-  expect(member.grants.map((g) => (g as { permission: string }).permission)).toEqual(["read_agenda"]);
-  await actor(1, "select public.approve_directory_access($1,$2)", [org, await legacy(462, 12, "leader", music)]);
-  expect((await effective(12)).areas).toEqual([{ team_id: music, level: "responsible" }]);
-  for (const [key, user, role] of [[463, 13, "editor"], [464, 14, "planner"]] as const) {
+  expect(
+    member.grants.map((g) => (g as { permission: string }).permission),
+  ).toEqual(["read_agenda"]);
+  await actor(1, "select public.approve_directory_access($1,$2)", [
+    org,
+    await legacy(462, 12, "leader", music),
+  ]);
+  expect((await effective(12)).areas).toEqual([
+    { team_id: music, level: "responsible" },
+  ]);
+  for (const [key, user, role] of [
+    [463, 13, "editor"],
+    [464, 14, "planner"],
+  ] as const) {
     const req = await legacy(key, user, role, null);
-    await expect(actor(1, "select public.approve_directory_access($1,$2)", [org, req])).rejects.toThrow(/Legacy request/);
+    await expect(
+      actor(1, "select public.approve_directory_access($1,$2)", [org, req]),
+    ).rejects.toThrow(/Legacy request/);
     const after = await effective(user);
     expect(after.status).toEqual([{ status: "pending" }]);
     expect(after.grants).toEqual([]);
     expect(
-      (await db.query("select status from public.directory_access_requests where id=$1", [req])).rows,
+      (
+        await db.query(
+          "select status from public.directory_access_requests where id=$1",
+          [req],
+        )
+      ).rows,
     ).toEqual([{ status: "pending" }]);
   }
 });
@@ -234,12 +373,15 @@ it("a new row cannot carry a legacy role together with the new access fields", a
   ).rejects.toThrow();
   await expect(
     db.query(
-      "insert into public.directory_access_requests(org_id,person_id,special_role,area_levels,created_by) values($1,$2,null,'[{\"team\":\"x\",\"level\":\"boss\"}]',$3)",
+      'insert into public.directory_access_requests(org_id,person_id,special_role,area_levels,created_by) values($1,$2,null,\'[{"team":"x","level":"boss"}]\',$3)',
       [org, p, id(1)],
     ),
   ).rejects.toThrow();
 });
 it("approve_member still approves an existing account directly (not reachable from requests)", async () => {
-  await actor(1, "select public.approve_member($1,$2,'member',null)", [org, id(17)]);
+  await actor(1, "select public.approve_member($1,$2,'member',null)", [
+    org,
+    id(17),
+  ]);
   expect((await effective(17)).status).toEqual([{ status: "approved" }]);
 });

@@ -55,9 +55,17 @@ describe("task proposals", () => {
       who,
       `select public.propose_area_task('${meeting}','${team}','${title}',null,true) as id`,
     );
-  const newProposal = async (title: string, team = music, who = programCollab) =>
-    (await propose(who, team, title)).rows[0].id as string;
-  const saveTask = (who: number, team: string, title: string, people: string[] = []) =>
+  const newProposal = async (
+    title: string,
+    team = music,
+    who = programCollab,
+  ) => (await propose(who, team, title)).rows[0].id as string;
+  const saveTask = (
+    who: number,
+    team: string,
+    title: string,
+    people: string[] = [],
+  ) =>
     actor(
       who,
       `select public.save_area_task('${meeting}','${team}',null,'${title}',null,true,'${JSON.stringify(people)}'::jsonb,null) as id`,
@@ -115,11 +123,19 @@ describe("task proposals", () => {
     music = await team("music");
     sound = await team("sound");
     await save(programResp, [{ team: program, level: "responsible" }]);
-    await save(programCollab, [{ team: program, level: "collaborator" }], `'${pProgramCollab}'`);
+    await save(
+      programCollab,
+      [{ team: program, level: "collaborator" }],
+      `'${pProgramCollab}'`,
+    );
     await save(programCollab2, [{ team: program, level: "collaborator" }]);
     await save(programViewer, [{ team: program, level: "viewer" }]);
     await save(musicResp, [{ team: music, level: "responsible" }]);
-    await save(musicCollab, [{ team: music, level: "collaborator" }], `'${pMusicCollab}'`);
+    await save(
+      musicCollab,
+      [{ team: music, level: "collaborator" }],
+      `'${pMusicCollab}'`,
+    );
     await save(soundResp, [{ team: sound, level: "responsible" }]);
   });
   afterAll(async () => await db.close());
@@ -128,7 +144,9 @@ describe("task proposals", () => {
     it("a normal task still counts, notifies and gives access", async () => {
       const t = await saveTask(musicResp, music, "Ensayo", [pMusicCollab]);
       expect(await state()).toBe("pending");
-      expect((await notices(musicCollab)).map((n) => n.kind)).toEqual(["task_assigned"]);
+      expect((await notices(musicCollab)).map((n) => n.kind)).toEqual([
+        "task_assigned",
+      ]);
       expect(await taskAccess(musicCollab)).toBe(true);
       await actor(musicResp, `select public.set_area_task_done('${t}',true)`);
       expect(await state()).toBe("ready");
@@ -151,30 +169,64 @@ describe("task proposals", () => {
       expect(row.proposed_by).toBe(id(programCollab));
     });
     it("denies viewers, other areas, outsiders, anon, Programa itself and bad input", async () => {
-      for (const who of [programViewer, musicResp, musicCollab, soundResp, outsider, admin]) {
+      for (const who of [
+        programViewer,
+        musicResp,
+        musicCollab,
+        soundResp,
+        outsider,
+        admin,
+      ]) {
         const r = await outcome(
           who,
           `select public.propose_area_task('${meeting}','${music}','X',null,true)`,
         );
         expect([who, r]).toEqual([who, expect.stringMatching(/Forbidden/)]);
       }
-      expect(await outcome(null, `select public.propose_area_task('${meeting}','${music}','X',null,true)`)).not.toBe("ALLOWED");
-      expect(await outcome(programCollab, `select public.propose_area_task('${meeting}','${program}','X',null,true)`)).toMatch(/Forbidden/);
-      expect(await outcome(programCollab, `select public.propose_area_task('${meeting}','${music}','   ',null,true)`)).toMatch(/Invalid/);
-      expect(await outcome(programCollab, `select public.propose_area_task('${meeting}','${music}','X',null,null)`)).toMatch(/Invalid/);
+      expect(
+        await outcome(
+          null,
+          `select public.propose_area_task('${meeting}','${music}','X',null,true)`,
+        ),
+      ).not.toBe("ALLOWED");
+      expect(
+        await outcome(
+          programCollab,
+          `select public.propose_area_task('${meeting}','${program}','X',null,true)`,
+        ),
+      ).toMatch(/Forbidden/);
+      expect(
+        await outcome(
+          programCollab,
+          `select public.propose_area_task('${meeting}','${music}','   ',null,true)`,
+        ),
+      ).toMatch(/Invalid/);
+      expect(
+        await outcome(
+          programCollab,
+          `select public.propose_area_task('${meeting}','${music}','X',null,null)`,
+        ),
+      ).toMatch(/Invalid/);
     });
   });
 
   describe("a proposal is not a real task", () => {
     it("does not count for the area state or the overview", async () => {
       const real = await saveTask(musicResp, music, "Real");
-      await actor(musicResp, `select public.set_area_task_done('${real}',true)`);
+      await actor(
+        musicResp,
+        `select public.set_area_task_done('${real}',true)`,
+      );
       expect(await state()).toBe("ready");
       const p = await newProposal("Sin contar");
       expect(await state()).toBe("ready");
       const overview = (
         await actor(admin, `select public.area_overview('${meeting}') r`)
-      ).rows[0].r as { teamId: string; required: number; requiredDone: number }[];
+      ).rows[0].r as {
+        teamId: string;
+        required: number;
+        requiredDone: number;
+      }[];
       const m = overview.find((o) => o.teamId === music)!;
       expect([Number(m.required), Number(m.requiredDone)]).toEqual([1, 1]);
       // accepting makes it count: the area goes back to pending
@@ -209,7 +261,10 @@ describe("task proposals", () => {
         ),
       ).rejects.toThrow(/Forbidden/);
       expect((await notices(musicCollab)).length).toBe(before);
-      await actor(musicResp, `select public.accept_area_task_proposal('${p2}')`);
+      await actor(
+        musicResp,
+        `select public.accept_area_task_proposal('${p2}')`,
+      );
       await actor(
         musicResp,
         `select public.save_area_task('${meeting}','${music}','${p2}','Aviso 2',null,true,'["${pMusicCollab}"]'::jsonb,null)`,
@@ -237,24 +292,38 @@ describe("task proposals", () => {
         `insert into public.area_task_assignees(task_id,org_id,person_id,is_responsible) values('${p}','${org}','${pMusicCollab}',false)`,
       );
       const seen = async (who: number) =>
-        (await actor(who, `select id from public.area_tasks where id='${p}'`)).rows.length;
+        (await actor(who, `select id from public.area_tasks where id='${p}'`))
+          .rows.length;
       expect(await seen(programCollab)).toBe(1);
       expect(await seen(musicResp)).toBe(1);
       expect(await seen(admin)).toBe(1);
       for (const who of [programCollab2, musicCollab, soundResp, outsider])
         expect([who, await seen(who)]).toEqual([who, 0]);
       const prep = (
-        await actor(musicResp, `select public.list_area_prep('${meeting}','${music}') r`)
-      ).rows[0].r as { tasks: { id: string }[]; proposals: { id: string; canDecide: boolean }[] };
+        await actor(
+          musicResp,
+          `select public.list_area_prep('${meeting}','${music}') r`,
+        )
+      ).rows[0].r as {
+        tasks: { id: string }[];
+        proposals: { id: string; canDecide: boolean }[];
+      };
       expect(prep.tasks.map((t) => t.id)).not.toContain(p);
-      expect(prep.proposals.filter((r) => r.id === p).map((r) => r.canDecide)).toEqual([true]);
+      expect(
+        prep.proposals.filter((r) => r.id === p).map((r) => r.canDecide),
+      ).toEqual([true]);
       await actor(musicResp, `select public.reject_area_task_proposal('${p}')`);
     });
     it("hides proposals from a member who only holds task access", async () => {
-      const real = await saveTask(musicResp, music, "Con acceso", [pMusicCollab]);
+      const real = await saveTask(musicResp, music, "Con acceso", [
+        pMusicCollab,
+      ]);
       const p = await newProposal("Oculta");
       const prep = (
-        await actor(musicCollab, `select public.list_area_prep('${meeting}','${music}') r`)
+        await actor(
+          musicCollab,
+          `select public.list_area_prep('${meeting}','${music}') r`,
+        )
       ).rows[0].r as { tasks: { id: string }[]; proposals: unknown[] };
       expect(prep.tasks.map((t) => t.id)).toEqual([real]);
       expect(prep.proposals).toEqual([]);
@@ -265,13 +334,29 @@ describe("task proposals", () => {
 
   describe("who accepts and rejects", () => {
     it("lets only the area Responsable and Admin accept or reject", async () => {
-      for (const fn of ["accept_area_task_proposal", "reject_area_task_proposal"]) {
+      for (const fn of [
+        "accept_area_task_proposal",
+        "reject_area_task_proposal",
+      ]) {
         const p = await newProposal(`Decide ${fn}`);
-        for (const who of [programCollab, programResp, programCollab2, musicCollab, soundResp, outsider]) {
+        for (const who of [
+          programCollab,
+          programResp,
+          programCollab2,
+          musicCollab,
+          soundResp,
+          outsider,
+        ]) {
           const r = await outcome(who, `select public.${fn}('${p}')`);
-          expect([fn, who, r]).toEqual([fn, who, expect.stringMatching(/Forbidden/)]);
+          expect([fn, who, r]).toEqual([
+            fn,
+            who,
+            expect.stringMatching(/Forbidden/),
+          ]);
         }
-        expect(await outcome(null, `select public.${fn}('${p}')`)).not.toBe("ALLOWED");
+        expect(await outcome(null, `select public.${fn}('${p}')`)).not.toBe(
+          "ALLOWED",
+        );
         expect(await statusOf(p)).toBe("proposed");
         await actor(admin, `select public.${fn}('${p}')`);
         await db.exec(`delete from public.area_tasks where id='${p}'`);
@@ -279,7 +364,12 @@ describe("task proposals", () => {
     });
     it("a proposer cannot approve their own proposal without managing the area", async () => {
       const p = await newProposal("Propia", music, programResp);
-      expect(await outcome(programResp, `select public.accept_area_task_proposal('${p}')`)).toMatch(/Forbidden/);
+      expect(
+        await outcome(
+          programResp,
+          `select public.accept_area_task_proposal('${p}')`,
+        ),
+      ).toMatch(/Forbidden/);
       await actor(musicResp, `select public.reject_area_task_proposal('${p}')`);
     });
     it("accepting makes a real task and is idempotent", async () => {
@@ -287,7 +377,11 @@ describe("task proposals", () => {
       await actor(musicResp, `select public.accept_area_task_proposal('${p}')`);
       expect(await statusOf(p)).toBe("active");
       const stamp = async () =>
-        (await db.query(`select updated_at from public.area_tasks where id='${p}'`)).rows[0];
+        (
+          await db.query(
+            `select updated_at from public.area_tasks where id='${p}'`,
+          )
+        ).rows[0];
       const first = await stamp();
       await actor(musicResp, `select public.accept_area_task_proposal('${p}')`);
       expect(await stamp()).toEqual(first);
@@ -301,7 +395,12 @@ describe("task proposals", () => {
       expect(await statusOf(p)).toBeUndefined();
       await actor(musicResp, `select public.reject_area_task_proposal('${p}')`);
       const real = await saveTask(musicResp, music, "Real 2");
-      expect(await outcome(musicResp, `select public.reject_area_task_proposal('${real}')`)).toMatch(/Not a proposal/);
+      expect(
+        await outcome(
+          musicResp,
+          `select public.reject_area_task_proposal('${real}')`,
+        ),
+      ).toMatch(/Not a proposal/);
       await actor(musicResp, `select public.delete_area_task('${real}')`);
     });
   });

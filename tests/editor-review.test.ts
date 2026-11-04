@@ -33,9 +33,9 @@ describe("reviewPanelState", () => {
     expect(dirty.submitNote).toContain("Guardá el borrador");
   });
   it("does not offer sending to who can publish; shows pending changes instead", () => {
-    expect(
-      reviewPanelState({ ...base, canPublish: true }).showSubmit,
-    ).toBe(false);
+    expect(reviewPanelState({ ...base, canPublish: true }).showSubmit).toBe(
+      false,
+    );
     expect(
       reviewPanelState({ ...base, canPublish: true, review: pending }),
     ).toMatchObject({ showReview: true, showPending: true });
@@ -43,8 +43,16 @@ describe("reviewPanelState", () => {
   it("shows «En espera» to the sender instead of the button, and the return reason", () => {
     expect(
       reviewPanelState({ ...base, canPublish: false, review: pending }),
-    ).toMatchObject({ showSubmit: false, showPending: true, showReview: false });
-    const returned = { ...pending, status: "returned" as const, returnReason: "Falta algo" };
+    ).toMatchObject({
+      showSubmit: false,
+      showPending: true,
+      showReview: false,
+    });
+    const returned = {
+      ...pending,
+      status: "returned" as const,
+      returnReason: "Falta algo",
+    };
     expect(
       reviewPanelState({ ...base, canPublish: false, review: returned }),
     ).toMatchObject({ showSubmit: true, showReturned: true });
@@ -61,12 +69,17 @@ describe("reviewPanelState", () => {
     });
     // Unsaved edits still have to be saved before resending.
     expect(
-      reviewPanelState({ ...base, canPublish: false, review: stale, dirty: true })
-        .submitDisabled,
+      reviewPanelState({
+        ...base,
+        canPublish: false,
+        review: stale,
+        dirty: true,
+      }).submitDisabled,
     ).toBe(true);
     // Up to date: nothing to resend; publishers never get the button.
     expect(
-      reviewPanelState({ ...base, canPublish: false, review: pending }).resubmit,
+      reviewPanelState({ ...base, canPublish: false, review: pending })
+        .resubmit,
     ).toBe(false);
     expect(
       reviewPanelState({ ...base, canPublish: true, review: stale }).showSubmit,
@@ -74,8 +87,11 @@ describe("reviewPanelState", () => {
   });
   it("flags a draft edited after sending", () => {
     expect(
-      reviewPanelState({ ...base, canPublish: true, review: { ...pending, stale: true } })
-        .staleNote,
+      reviewPanelState({
+        ...base,
+        canPublish: true,
+        review: { ...pending, stale: true },
+      }).staleNote,
     ).toContain("editó después");
   });
   it("parses the database payload and rejects other shapes", () => {
@@ -114,14 +130,19 @@ describe("review actions", () => {
   it("return needs a reason and never reaches the database without one", async () => {
     const rpc = vi.fn();
     m.context.mockResolvedValue({ client: { rpc } });
-    await expect(returnReview(meeting, "   ")).resolves.toMatchObject({ ok: false });
+    await expect(returnReview(meeting, "   ")).resolves.toMatchObject({
+      ok: false,
+    });
     expect(rpc).not.toHaveBeenCalled();
   });
   it("return sends the trimmed reason", async () => {
     const rpc = vi
       .fn()
       .mockResolvedValueOnce({ data: null, error: null })
-      .mockResolvedValueOnce({ data: { ...pending, status: "returned", returnReason: "Falta" }, error: null });
+      .mockResolvedValueOnce({
+        data: { ...pending, status: "returned", returnReason: "Falta" },
+        error: null,
+      });
     m.context.mockResolvedValue({ client: { rpc } });
     const result = await returnReview(meeting, "  Falta  ");
     expect(result).toMatchObject({ ok: true });

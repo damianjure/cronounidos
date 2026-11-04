@@ -3,7 +3,10 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useReasonPrompt } from "@/components/ui/reason-dialog";
-import { returnReview, submitForReview } from "@/app/(interno)/cronograma/actions";
+import {
+  returnReview,
+  submitForReview,
+} from "@/app/(interno)/cronograma/actions";
 import {
   PENDING_LABEL,
   SENT_MESSAGE,
@@ -36,8 +39,15 @@ export function ReviewPanel({
   const [working, setWorking] = useState(false);
   const [error, setError] = useState("");
   const [reasonDialog, askReason] = useReasonPrompt();
-  const state = reviewPanelState({ canPublish, review, dirty, busy, blockCount });
-  if (!state.showSubmit && !state.showPending && !state.showReturned) return null;
+  const state = reviewPanelState({
+    canPublish,
+    review,
+    dirty,
+    busy,
+    blockCount,
+  });
+  if (!state.showSubmit && !state.showPending && !state.showReturned)
+    return null;
   async function send() {
     setWorking(true);
     setError("");
@@ -97,7 +107,9 @@ export function ReviewPanel({
           >
             {state.resubmit ? "Reenviar a revisión" : "Enviar a revisión"}
           </Button>
-          {state.submitNote && <p className="review-note">{state.submitNote}</p>}
+          {state.submitNote && (
+            <p className="review-note">{state.submitNote}</p>
+          )}
         </>
       )}
       {state.showReview && (

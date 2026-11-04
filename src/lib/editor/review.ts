@@ -45,7 +45,9 @@ export function reviewPanelState({
     showSubmit: !canPublish && (!pending || resubmit),
     resubmit: !canPublish && resubmit,
     submitDisabled: busy || dirty || blockCount === 0,
-    submitNote: dirty ? "Guardá el borrador antes de enviarlo a revisión." : null,
+    submitNote: dirty
+      ? "Guardá el borrador antes de enviarlo a revisión."
+      : null,
     showPending: pending,
     showReview: canPublish && pending,
     showReturned: !canPublish && returned,

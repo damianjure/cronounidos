@@ -26,9 +26,9 @@ describe("birthday input", () => {
       month: 3,
       year: null,
     });
-    expect(birthdayInput.parse({ day: "29", month: "2", year: "2000" })).toEqual(
-      { day: 29, month: 2, year: 2000 },
-    );
+    expect(
+      birthdayInput.parse({ day: "29", month: "2", year: "2000" }),
+    ).toEqual({ day: 29, month: 2, year: 2000 });
   });
   it("rejects impossible dates", () => {
     for (const v of [
@@ -69,10 +69,19 @@ describe("person create input carries birthday and note", () => {
   });
   it("parses both and rejects bad values", () => {
     expect(
-      personCreateInput.parse({ ...base, birthday: { day: 2, month: 7 }, note: " ok " }),
+      personCreateInput.parse({
+        ...base,
+        birthday: { day: 2, month: 7 },
+        note: " ok ",
+      }),
     ).toMatchObject({ birthday: { day: 2, month: 7, year: null }, note: "ok" });
-    expect(personCreateInput.safeParse({ ...base, birthday: { day: 31, month: 2 } }).success).toBe(false);
-    expect(personCreateInput.safeParse({ ...base, note: "x".repeat(281) }).success).toBe(false);
+    expect(
+      personCreateInput.safeParse({ ...base, birthday: { day: 31, month: 2 } })
+        .success,
+    ).toBe(false);
+    expect(
+      personCreateInput.safeParse({ ...base, note: "x".repeat(281) }).success,
+    ).toBe(false);
   });
 });
 
@@ -81,7 +90,10 @@ describe("readPersonPrivate", () => {
     ({
       from: (table: string) => ({
         select: () => ({
-          eq: async () => ({ data: error ? null : rows[table], error: error ? { code: error } : null }),
+          eq: async () => ({
+            data: error ? null : rows[table],
+            error: error ? { code: error } : null,
+          }),
         }),
       }),
     }) as never;
@@ -89,11 +101,17 @@ describe("readPersonPrivate", () => {
     const out = await readPersonPrivate(
       client({
         person_birthdays: [{ person_id: "p1", day: 5, month: 3, year: null }],
-        person_notes: [{ person_id: "p1", note: "n" }, { person_id: "p2", note: "m" }],
+        person_notes: [
+          { person_id: "p1", note: "n" },
+          { person_id: "p2", note: "m" },
+        ],
       }),
       "org",
     );
-    expect(out.get("p1")).toEqual({ birthday: { day: 5, month: 3, year: null }, note: "n" });
+    expect(out.get("p1")).toEqual({
+      birthday: { day: 5, month: 3, year: null },
+      note: "n",
+    });
     expect(out.get("p2")).toEqual({ birthday: null, note: "m" });
     expect(out.get("p3")).toBeUndefined();
   });

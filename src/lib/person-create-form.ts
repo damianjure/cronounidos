@@ -1,6 +1,9 @@
 export type BirthdayParts = { day: string; month: string; year: string };
 export type BirthdayFormResult =
-  | { ok: true; value: { day: string; month: string; year: string | null } | null }
+  | {
+      ok: true;
+      value: { day: string; month: string; year: string | null } | null;
+    }
   | { ok: false; message: string };
 
 export const PARTIAL_BIRTHDAY_MESSAGE =
@@ -8,7 +11,9 @@ export const PARTIAL_BIRTHDAY_MESSAGE =
 
 // A birthday needs day and month; only the year may be left out. Any partial
 // input is an explicit error instead of being dropped silently.
-export function parseBirthdayParts(parts: Partial<BirthdayParts>): BirthdayFormResult {
+export function parseBirthdayParts(
+  parts: Partial<BirthdayParts>,
+): BirthdayFormResult {
   const day = (parts.day ?? "").trim();
   const month = (parts.month ?? "").trim();
   const year = (parts.year ?? "").trim();
@@ -18,7 +23,10 @@ export function parseBirthdayParts(parts: Partial<BirthdayParts>): BirthdayFormR
 }
 
 // Splits the value of a date input (yyyy-mm-dd) into the parts the server reads.
-export function birthdayPartsFromDate(date: string, withoutYear: boolean): BirthdayParts {
+export function birthdayPartsFromDate(
+  date: string,
+  withoutYear: boolean,
+): BirthdayParts {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
   if (!match) return { day: "", month: "", year: "" };
   return {
@@ -49,7 +57,10 @@ export function buildAccessPayload(input: {
   selectedTeamIds: string[];
 }) {
   if (!input.canAdmin)
-    return { special: "" as AccessSpecial, levels: [] as { teamId: string; level: AccessLevel }[] };
+    return {
+      special: "" as AccessSpecial,
+      levels: [] as { teamId: string; level: AccessLevel }[],
+    };
   return {
     special: input.special,
     levels: input.selectedTeamIds.flatMap((teamId) => {
@@ -66,6 +77,8 @@ export function describeAccess(
   const parts: string[] = [];
   if (payload.special) parts.push(SPECIAL_LABEL[payload.special]);
   for (const l of payload.levels)
-    parts.push(`${LEVEL_LABEL[l.level]} en ${teamNames[l.teamId] ?? "un equipo"}`);
+    parts.push(
+      `${LEVEL_LABEL[l.level]} en ${teamNames[l.teamId] ?? "un equipo"}`,
+    );
   return parts.length ? parts.join("; ") : "Sin acceso";
 }

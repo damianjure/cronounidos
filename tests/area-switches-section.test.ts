@@ -18,7 +18,13 @@ const rows = areaSwitchNames.map((s) => ({
 }));
 const html = async (props: { canEdit: boolean }) => {
   const { prelude } = await prerender(
-    AreaSwitchesSection({ teamId: team, areaName: "Música", rows, action: async () => {}, ...props }),
+    AreaSwitchesSection({
+      teamId: team,
+      areaName: "Música",
+      rows,
+      action: async () => {},
+      ...props,
+    }),
   );
   const out: string[] = [];
   const reader = prelude.getReader();

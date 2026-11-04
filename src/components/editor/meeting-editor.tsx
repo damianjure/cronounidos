@@ -726,7 +726,7 @@ export function MeetingEditor({
                 )}
               </div>
               {publishNote}
-            {reviewNode}
+              {reviewNode}
             </div>
             <div className="editor-toolbar">
               <span

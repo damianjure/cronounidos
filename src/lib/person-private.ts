@@ -3,7 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 const daysInMonth = (month: number, year: number | null) =>
   month === 2
-    ? year === null || (year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0))
+    ? year === null ||
+      (year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0))
       ? 29
       : 28
     : [4, 6, 9, 11].includes(month)
@@ -55,7 +56,10 @@ export async function readPersonPrivate(
   const out = new Map<string, PersonPrivate>();
   try {
     const [birthdays, notes] = await Promise.all([
-      client.from("person_birthdays").select("person_id,day,month,year").eq("org_id", orgId),
+      client
+        .from("person_birthdays")
+        .select("person_id,day,month,year")
+        .eq("org_id", orgId),
       client.from("person_notes").select("person_id,note").eq("org_id", orgId),
     ]);
     if (birthdays.error || notes.error) return out;

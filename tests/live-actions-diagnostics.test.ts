@@ -58,7 +58,12 @@ it("records why a live transition failed, keeping the user message", async () =>
 it("gives start and close their own message when the person cannot lead the live", async () => {
   rpc.mockImplementation(async (fn: string) =>
     fn === "transition_live"
-      ? { error: { message: "Only the Responsable or Admin can start or close the meeting" } }
+      ? {
+          error: {
+            message:
+              "Only the Responsable or Admin can start or close the meeting",
+          },
+        }
       : { error: null },
   );
   const result = await operateLive(command);

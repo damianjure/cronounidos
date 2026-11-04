@@ -51,9 +51,7 @@ export async function createPerson(
             email: form.get("accessEmail") || "",
             special: form.get("accessSpecial") || null,
             levels,
-            ...(form.get("accessRole")
-              ? { role: form.get("accessRole") }
-              : {}),
+            ...(form.get("accessRole") ? { role: form.get("accessRole") } : {}),
           }
         : null,
   });
@@ -63,20 +61,27 @@ export async function createPerson(
       fieldErrors: fieldErrors(
         parsed.error.issues,
         Object.fromEntries(
-          ["firstName", "lastName", "email", "phone", "birthday", "note", "teams", "access"].map(
-            (name) => [
+          [
+            "firstName",
+            "lastName",
+            "email",
+            "phone",
+            "birthday",
+            "note",
+            "teams",
+            "access",
+          ].map((name) => [
+            name,
+            {
               name,
-              {
-                name,
-                message:
-                  name === "access"
-                    ? "Revisá el rol especial, los niveles por equipo y el correo de acceso."
-                    : name === "teams"
-                      ? "Revisá equipos y funciones."
-                      : "Revisá este dato y sus límites.",
-              },
-            ],
-          ),
+              message:
+                name === "access"
+                  ? "Revisá el rol especial, los niveles por equipo y el correo de acceso."
+                  : name === "teams"
+                    ? "Revisá equipos y funciones."
+                    : "Revisá este dato y sus límites.",
+            },
+          ]),
         ),
       ),
     };

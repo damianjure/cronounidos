@@ -22,24 +22,41 @@ const client = (switches: unknown, teams: unknown[] = []) => ({
   rpc: (name: string, args: unknown) => {
     calls.push({ name, args });
     if (name === "list_area_team")
-      return Promise.resolve({ data: { members: [{ userId: user, name: "Ana", level: "responsible" }], candidates: [] }, error: null });
+      return Promise.resolve({
+        data: {
+          members: [{ userId: user, name: "Ana", level: "responsible" }],
+          candidates: [],
+        },
+        error: null,
+      });
     if (name === "area_switch_states") return Promise.resolve(switches);
     return Promise.resolve({ data: null, error: null });
   },
   from: () => {
     const c: Record<string, unknown> = {};
     for (const k of ["select", "eq", "order"]) c[k] = () => c;
-    c.then = (ok: (v: unknown) => unknown) => Promise.resolve({ data: teams, error: null }).then(ok);
+    c.then = (ok: (v: unknown) => unknown) =>
+      Promise.resolve({ data: teams, error: null }).then(ok);
     return c;
   },
 });
 const okRows = {
-  data: areaSwitchNames.map((s) => ({ switch: s, enabled: s === "assign", updated_by: null, updated_at: null })),
+  data: areaSwitchNames.map((s) => ({
+    switch: s,
+    enabled: s === "assign",
+    updated_by: null,
+    updated_at: null,
+  })),
   error: null,
 };
 async function render(ctx: unknown, c: unknown, area = team) {
   m.nav.mockResolvedValue(ctx);
-  m.access.mockResolvedValue({ state: "approved", orgId: "org", user: { id: user }, client: c });
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    user: { id: user },
+    client: c,
+  });
   const el = await AreaTeam({ searchParams: Promise.resolve({ area }) });
   const { prelude } = await prerender(el as never);
   const reader = prelude.getReader();
@@ -51,31 +68,67 @@ async function render(ctx: unknown, c: unknown, area = team) {
   }
   return out;
 }
-beforeEach(() => { calls.length = 0; });
+beforeEach(() => {
+  calls.length = 0;
+});
 
 it("Responsable sees the switches of their area", async () => {
-  const out = await render({ admin: false, special: null, areas: [{ teamId: team, name: "Música", level: "responsible" }] }, client(okRows));
+  const out = await render(
+    {
+      admin: false,
+      special: null,
+      areas: [{ teamId: team, name: "Música", level: "responsible" }],
+    },
+    client(okRows),
+  );
   expect(out).toContain("Interruptores del área");
   expect(out).toMatch(/name="assign"[^>]*checked/);
-  expect(calls.find((c) => c.name === "area_switch_states")?.args).toEqual({ p_org: "org", p_team: team });
+  expect(calls.find((c) => c.name === "area_switch_states")?.args).toEqual({
+    p_org: "org",
+    p_team: team,
+  });
 });
 
 it("Admin picks any active team and sees its switches", async () => {
-  const out = await render({ admin: true, special: "admin", areas: [] }, client(okRows, [{ id: team, name: "Música" }, { id: other, name: "Sonido" }]), other);
+  const out = await render(
+    { admin: true, special: "admin", areas: [] },
+    client(okRows, [
+      { id: team, name: "Música" },
+      { id: other, name: "Sonido" },
+    ]),
+    other,
+  );
   expect(out).toContain("Sonido");
   expect(out).toContain("Interruptores del área");
-  expect(calls.find((c) => c.name === "area_switch_states")?.args).toEqual({ p_org: "org", p_team: other });
+  expect(calls.find((c) => c.name === "area_switch_states")?.args).toEqual({
+    p_org: "org",
+    p_team: other,
+  });
 });
 
 it("a Colabora gets the clear refusal and no switches", async () => {
-  const out = await render({ admin: false, special: null, areas: [{ teamId: team, name: "Música", level: "collaborator" }] }, client(okRows));
+  const out = await render(
+    {
+      admin: false,
+      special: null,
+      areas: [{ teamId: team, name: "Música", level: "collaborator" }],
+    },
+    client(okRows),
+  );
   expect(out).toContain("Solo la persona responsable");
   expect(out).not.toContain("Interruptores del área");
   expect(calls.some((c) => c.name === "area_switch_states")).toBe(false);
 });
 
 it("shows an error instead of fake switches when the states cannot load", async () => {
-  const out = await render({ admin: false, special: null, areas: [{ teamId: team, name: "Música", level: "responsible" }] }, client({ data: null, error: { message: "Forbidden" } }));
+  const out = await render(
+    {
+      admin: false,
+      special: null,
+      areas: [{ teamId: team, name: "Música", level: "responsible" }],
+    },
+    client({ data: null, error: { message: "Forbidden" } }),
+  );
   expect(out).toContain("No se pudieron cargar los interruptores del área.");
   expect(out).not.toContain("Guardar interruptores");
 });

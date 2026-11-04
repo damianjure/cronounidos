@@ -166,30 +166,60 @@ describe("handing over and taking control", () => {
   it("hands over to a Responsable, a Colabora with the switch and Admin", async () => {
     const { m } = await started(resp);
     await handOver(resp, m.meetingId, collab);
-    expect(((await rpc(collab, "get_live_control", [m.meetingId])) as { isMe: boolean }).isMe).toBe(true);
+    expect(
+      (
+        (await rpc(collab, "get_live_control", [m.meetingId])) as {
+          isMe: boolean;
+        }
+      ).isMe,
+    ).toBe(true);
     await handOver(collab, m.meetingId, admin);
     await handOver(admin, m.meetingId, resp);
-    expect(((await rpc(resp, "get_live_control", [m.meetingId])) as { isMe: boolean }).isMe).toBe(true);
+    expect(
+      (
+        (await rpc(resp, "get_live_control", [m.meetingId])) as {
+          isMe: boolean;
+        }
+      ).isMe,
+    ).toBe(true);
   });
   it("rejects a plain member, a loose grant and a Colabora of another area", async () => {
     const { m } = await started(resp);
     for (const to of [member, loose, musicCollab])
-      await expect(handOver(resp, m.meetingId, to)).rejects.toThrow(/Invalid recipient/);
+      await expect(handOver(resp, m.meetingId, to)).rejects.toThrow(
+        /Invalid recipient/,
+      );
   });
   it("with the Programa switch off a Colabora is no longer a recipient nor can take", async () => {
     const { m } = await started(resp);
-    await rpc(resp, "set_area_switch", [org, programTeam, "operate_live", false]);
+    await rpc(resp, "set_area_switch", [
+      org,
+      programTeam,
+      "operate_live",
+      false,
+    ]);
     try {
-      await expect(handOver(resp, m.meetingId, collab)).rejects.toThrow(/Invalid recipient/);
+      await expect(handOver(resp, m.meetingId, collab)).rejects.toThrow(
+        /Invalid recipient/,
+      );
       await expect(take(collab, m.meetingId)).rejects.toThrow(/Forbidden/);
     } finally {
-      await rpc(resp, "set_area_switch", [org, programTeam, "operate_live", true]);
+      await rpc(resp, "set_area_switch", [
+        org,
+        programTeam,
+        "operate_live",
+        true,
+      ]);
     }
   });
   it("lists Responsable, Colabora with the switch and Admin as candidates", async () => {
     const { m } = await started(resp);
-    const rows = (await rpc(resp, "live_control_candidates", [m.meetingId])) as { userId: string }[];
-    expect(rows.map((r) => r.userId).sort()).toEqual([admin, collab, resp].sort());
+    const rows = (await rpc(resp, "live_control_candidates", [
+      m.meetingId,
+    ])) as { userId: string }[];
+    expect(rows.map((r) => r.userId).sort()).toEqual(
+      [admin, collab, resp].sort(),
+    );
   });
   it("take requires operate_live and being Programa or Admin", async () => {
     const { m } = await started(resp);

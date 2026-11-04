@@ -65,7 +65,10 @@ describe("area switches", () => {
     ).rows.map((r) => r.permission);
   const canLive = async (user: number) =>
     (
-      await actor(user, `select public.has_permission('${org}','operate_live') r`)
+      await actor(
+        user,
+        `select public.has_permission('${org}','operate_live') r`,
+      )
     ).rows[0].r;
   const states = async (user: number, team: string) =>
     Object.fromEntries(
@@ -152,9 +155,9 @@ describe("area switches", () => {
       expect((await states(admin, music)).confirm).toBe(false);
     });
     it("rejects unknown switches", async () => {
-      await expect(
-        setSwitch(admin, music, "administer", true),
-      ).rejects.toThrow(/Invalid switch/);
+      await expect(setSwitch(admin, music, "administer", true)).rejects.toThrow(
+        /Invalid switch/,
+      );
       await expect(setSwitch(admin, music, "plan", true)).rejects.toThrow(
         /Invalid switch/,
       );
@@ -194,9 +197,13 @@ describe("area switches", () => {
       expect(await teamPerms(viewer, music)).toEqual([]);
       expect(await orgPerms(soundCollab)).toEqual([]);
       const resp = await teamPerms(musicResp, music);
-      expect(resp).toEqual(
-        ["assign", "confirm", "edit_roles", "read_content", "read_people"],
-      );
+      expect(resp).toEqual([
+        "assign",
+        "confirm",
+        "edit_roles",
+        "read_content",
+        "read_people",
+      ]);
       await setSwitch(musicResp, music, "assign", false);
       expect(await teamPerms(musicResp, music)).toEqual(resp);
     });
@@ -276,7 +283,10 @@ describe("area switches", () => {
       await setSwitch(musicResp, music, "assign", true);
       await setSwitch(musicResp, music, "assign", true);
       await setSwitch(musicResp, music, "assign", false);
-      const rows = await db.query<{ permission: string; team_id: string | null }>(
+      const rows = await db.query<{
+        permission: string;
+        team_id: string | null;
+      }>(
         `select permission::text, team_id from public.permission_grants where subject_user_id='${id(loose)}' and source is null and permission<>'read_agenda' order by 1`,
       );
       expect(rows.rows.map((r) => r.permission)).toEqual(["assign", "confirm"]);
@@ -286,7 +296,9 @@ describe("area switches", () => {
 
   describe("reading the switches", () => {
     it("people with a level in the team read the states, strangers do not", async () => {
-      expect(Object.keys(await states(musicCollab, music)).sort()).toEqual(SWITCHES);
+      expect(Object.keys(await states(musicCollab, music)).sort()).toEqual(
+        SWITCHES,
+      );
       expect(Object.keys(await states(viewer, music)).sort()).toEqual(SWITCHES);
       await expect(states(soundResp, music)).rejects.toThrow(/Forbidden/);
     });

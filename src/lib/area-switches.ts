@@ -17,12 +17,30 @@ export const areaSwitchLabels: Record<
   AreaSwitchName,
   { label: string; hint: string }
 > = {
-  assign: { label: "Asignar personas", hint: "Sumar personas a las tareas y posiciones." },
-  confirm: { label: "Confirmar asistencia", hint: "Marcar confirmaciones en nombre de otras personas." },
-  read_people: { label: "Ver personas", hint: "Consultar el directorio de personas." },
-  read_content: { label: "Ver contenido", hint: "Leer canciones, anuncios y materiales." },
-  edit_roles: { label: "Editar funciones", hint: "Cambiar las funciones de cada posición." },
-  operate_live: { label: "Operar en vivo", hint: "Conducir la reunión en vivo." },
+  assign: {
+    label: "Asignar personas",
+    hint: "Sumar personas a las tareas y posiciones.",
+  },
+  confirm: {
+    label: "Confirmar asistencia",
+    hint: "Marcar confirmaciones en nombre de otras personas.",
+  },
+  read_people: {
+    label: "Ver personas",
+    hint: "Consultar el directorio de personas.",
+  },
+  read_content: {
+    label: "Ver contenido",
+    hint: "Leer canciones, anuncios y materiales.",
+  },
+  edit_roles: {
+    label: "Editar funciones",
+    hint: "Cambiar las funciones de cada posición.",
+  },
+  operate_live: {
+    label: "Operar en vivo",
+    hint: "Conducir la reunión en vivo.",
+  },
 };
 
 export const areaSwitchRows = z.array(

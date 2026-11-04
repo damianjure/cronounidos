@@ -1,11 +1,19 @@
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-vi.mock("@/app/(interno)/personas/create-actions", () => ({ createPerson: vi.fn() }));
+vi.mock("@/app/(interno)/personas/create-actions", () => ({
+  createPerson: vi.fn(),
+}));
 import { PersonCreateForm } from "@/components/directory/person-create-panel";
 
 const props = {
-  teams: [{ id: "00000000-0000-4000-8000-0000000000b1", name: "Sonido", active: true }],
+  teams: [
+    {
+      id: "00000000-0000-4000-8000-0000000000b1",
+      name: "Sonido",
+      active: true,
+    },
+  ],
   roles: [],
   canContact: true,
   onDirty: () => {},

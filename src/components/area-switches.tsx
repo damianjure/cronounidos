@@ -24,9 +24,10 @@ export function AreaSwitchesSection({
     <section className="panel" aria-labelledby="switches-title">
       <h2 id="switches-title">Interruptores del área</h2>
       <p className="muted">
-        Definen qué puede hacer cada Integrante (Colabora) de {areaName}. Gestionar el
-        equipo, aprobar tareas propuestas, nombrar responsables, dar cuentas y ver
-        contactos siguen siendo solo de la persona responsable.
+        Definen qué puede hacer cada Integrante (Colabora) de {areaName}.
+        Gestionar el equipo, aprobar tareas propuestas, nombrar responsables,
+        dar cuentas y ver contactos siguen siendo solo de la persona
+        responsable.
       </p>
       {!canEdit && (
         <p role="note" className="notice">

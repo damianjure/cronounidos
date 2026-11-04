@@ -232,7 +232,7 @@ async function Preparation({
         </Link>
       </section>
     );
-    const { tasks, state, canManage, proposals } = parsed.data;
+  const { tasks, state, canManage, proposals } = parsed.data;
   const progress = areaProgress(tasks);
   const nextTask =
     tasks.find((t) => t.required && !t.done) ?? tasks.find((t) => !t.done);

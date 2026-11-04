@@ -2,9 +2,24 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 const rpc = vi.fn();
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("@/lib/directory-invitation", () => ({ sendDirectoryInvitation: vi.fn() }));
+vi.mock("@/lib/directory-invitation", () => ({
+  sendDirectoryInvitation: vi.fn(),
+}));
 vi.mock("@/lib/auth", () => ({
-  requireAccess: async () => ({ state: "approved", orgId: "org", client: { rpc, from: () => ({ select: () => ({ eq: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) }) }) } }),
+  requireAccess: async () => ({
+    state: "approved",
+    orgId: "org",
+    client: {
+      rpc,
+      from: () => ({
+        select: () => ({
+          eq: () => ({
+            eq: () => ({ maybeSingle: async () => ({ data: null }) }),
+          }),
+        }),
+      }),
+    },
+  }),
 }));
 import { createPerson } from "@/app/(interno)/personas/create-actions";
 
@@ -22,17 +37,34 @@ const form = (extra: Record<string, string> = {}) => {
 };
 beforeEach(() => {
   rpc.mockReset();
-  rpc.mockResolvedValue({ data: "00000000-0000-4000-8000-0000000000aa", error: null });
+  rpc.mockResolvedValue({
+    data: "00000000-0000-4000-8000-0000000000aa",
+    error: null,
+  });
 });
 
 it("sends day, month, optional year and the trimmed note to the RPC", async () => {
-  const r = await createPerson({ message: "" }, form({ birthdayDay: "5", birthdayMonth: "3", birthdayYear: "", note: " hola " }));
+  const r = await createPerson(
+    { message: "" },
+    form({
+      birthdayDay: "5",
+      birthdayMonth: "3",
+      birthdayYear: "",
+      note: " hola ",
+    }),
+  );
   expect(r.ok).toBe(true);
-  expect(rpc.mock.calls[0][1].p_data).toMatchObject({ birthday: { day: 5, month: 3, year: null }, note: "hola" });
+  expect(rpc.mock.calls[0][1].p_data).toMatchObject({
+    birthday: { day: 5, month: 3, year: null },
+    note: "hola",
+  });
 });
 it("sends null for both when the form leaves them empty", async () => {
   await createPerson({ message: "" }, form());
-  expect(rpc.mock.calls[0][1].p_data).toMatchObject({ birthday: null, note: null });
+  expect(rpc.mock.calls[0][1].p_data).toMatchObject({
+    birthday: null,
+    note: null,
+  });
 });
 it("rejects an impossible date or a 281-character note before any RPC", async () => {
   const cases: Record<string, string>[] = [
@@ -54,7 +86,12 @@ it("sends the special role and the levels as the new access object", async () =>
   const levels = [{ teamId: team, level: "collaborator" }];
   await createPerson(
     { message: "" },
-    withTeam({ accessEnabled: "on", accessSpecial: "consulta", accessLevels: JSON.stringify(levels), accessEmail: "a@example.invalid" }),
+    withTeam({
+      accessEnabled: "on",
+      accessSpecial: "consulta",
+      accessLevels: JSON.stringify(levels),
+      accessEmail: "a@example.invalid",
+    }),
   );
   expect(rpc.mock.calls[0][1].p_data.access).toEqual({
     email: "a@example.invalid",
@@ -73,7 +110,10 @@ it("rejects editor, planner and production requests before any RPC", async () =>
     { accessSpecial: "production" },
     { accessSpecial: "editor" },
   ]) {
-    const r = await createPerson({ message: "" }, withTeam({ accessEnabled: "on", ...extra }));
+    const r = await createPerson(
+      { message: "" },
+      withTeam({ accessEnabled: "on", ...extra }),
+    );
     expect(r.ok).toBeUndefined();
     expect(r.fieldErrors).toBeDefined();
   }
@@ -82,7 +122,10 @@ it("rejects editor, planner and production requests before any RPC", async () =>
 
 it("rejects a birthday with month and year but no day, without calling the RPC", async () => {
   rpc.mockClear();
-  const r = await createPerson({ message: "" }, form({ birthdayMonth: "3", birthdayYear: "1990" }));
+  const r = await createPerson(
+    { message: "" },
+    form({ birthdayMonth: "3", birthdayYear: "1990" }),
+  );
   expect(r.ok).toBeUndefined();
   expect(r.fieldErrors?.birthday).toMatch(/día y el mes/);
   expect(rpc).not.toHaveBeenCalled();

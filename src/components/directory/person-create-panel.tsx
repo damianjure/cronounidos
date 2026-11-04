@@ -339,9 +339,21 @@ export function PersonCreateForm({
                 />{" "}
                 No guardar el año
               </label>
-              <input type="hidden" name="birthdayDay" value={birthdayParts.day} />
-              <input type="hidden" name="birthdayMonth" value={birthdayParts.month} />
-              <input type="hidden" name="birthdayYear" value={birthdayParts.year} />
+              <input
+                type="hidden"
+                name="birthdayDay"
+                value={birthdayParts.day}
+              />
+              <input
+                type="hidden"
+                name="birthdayMonth"
+                value={birthdayParts.month}
+              />
+              <input
+                type="hidden"
+                name="birthdayYear"
+                value={birthdayParts.year}
+              />
               <div className="field">
                 <label htmlFor={`${id}-note`}>Nota interna</label>
                 <textarea
@@ -422,7 +434,11 @@ export function PersonCreateForm({
                 name="accessEnabled"
                 value={accessEnabled ? "on" : ""}
               />
-              <input type="hidden" name="accessSpecial" value={access.special} />
+              <input
+                type="hidden"
+                name="accessSpecial"
+                value={access.special}
+              />
               <input
                 type="hidden"
                 name="accessLevels"
@@ -446,9 +462,9 @@ export function PersonCreateForm({
               <h3>Revisar antes de invitar</h3>
               <p>
                 Persona: {values.firstName} {values.lastName}. Destinatario:{" "}
-                {values.accessEmail}. Acceso pedido: {describeAccess(access, teamNames)}. La
-                cuenta seguirá pendiente; no se vinculan cuentas existentes
-                automáticamente.
+                {values.accessEmail}. Acceso pedido:{" "}
+                {describeAccess(access, teamNames)}. La cuenta seguirá
+                pendiente; no se vinculan cuentas existentes automáticamente.
               </p>
               <div className="toolbar">
                 <Button
@@ -492,11 +508,7 @@ export function PersonCreateForm({
                 <Button
                   type="button"
                   variant="outline"
-                  disabled={
-                    pending ||
-                    !accessEnabled ||
-                    !values.accessEmail
-                  }
+                  disabled={pending || !accessEnabled || !values.accessEmail}
                   ref={reviewTrigger}
                   onClick={() => setConfirm(true)}
                 >
