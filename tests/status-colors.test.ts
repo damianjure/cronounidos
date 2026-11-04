@@ -51,4 +51,11 @@ describe("status colours", () => {
       /\.editor-toolbar \+ \.editor-toolbar \{\s*margin-top: var\(--space-3\);/,
     );
   });
+
+  it("uses arrows for the month buttons of Cobertura, like the calendar", () => {
+    const page = read("src/app/(interno)/cobertura/page.tsx");
+    expect(page).toMatch(/aria-label="Mes anterior"[\s\S]*?<ChevronLeft/);
+    expect(page).toMatch(/aria-label="Mes siguiente"[\s\S]*?<ChevronRight/);
+    expect(page).not.toMatch(/>\s*Mes (anterior|siguiente)\s*</);
+  });
 });
