@@ -4,11 +4,14 @@ import type { AreaLevel, SpecialRole } from "./area-roles";
 // every page and RPC still enforces its own rules; this only chooses what to show.
 export type NavContext = {
   admin: boolean;
-  special: SpecialRole | null;
+  /** Global roles left after Programa replaced Producción: Consulta or Admin. */
+  special: Exclude<SpecialRole, "production"> | null;
+  /** Level in the Programa team (area_key «program»), if the person has one. */
+  programLevel: AreaLevel | null;
   areas: { teamId: string; name: string; level: AreaLevel }[];
   /** Today's published meeting this person may follow live, if any. */
   live?: { meetingId: string } | null;
-  /** Next meeting for Producción/Admin on days without one. */
+  /** Next meeting for the Programa Responsable / Admin on days without one. */
   next?: { meetingId: string; published: boolean } | null;
 };
 export type NavKey =
@@ -57,6 +60,11 @@ const legacy: NavItem[] = [
   item("configuracion", "/configuracion", "Configuración"),
 ];
 
+/** Admin or Programa Responsable: the roles that replaced Producción. */
+export const isProducer = (
+  context: Pick<NavContext, "admin" | "programLevel">,
+) => context.admin || context.programLevel === "responsible";
+
 export type NavAccess = "anonymous" | "pending" | "approved" | "loading";
 
 export function navigationFor(
@@ -78,13 +86,21 @@ export function navigationFor(
       ],
       all: legacy,
     };
-  const producer = context.admin || context.special === "production";
+  const producer = isProducer(context);
+  // A Programa Colabora edits the schedule, so Cronograma stays in the menu.
+  const programStaff =
+    context.programLevel === "responsible" ||
+    context.programLevel === "collaborator";
   const hasArea = context.areas.length > 0;
   // An Integrante (Colabora / Solo ve) gets the short menu; a Responsable keeps
   // what it already had, and Consulta is not shortened by also having an area.
   const responsible = context.areas.some((a) => a.level === "responsible");
   const member =
-    hasArea && !producer && !responsible && context.special !== "consulta";
+    hasArea &&
+    !producer &&
+    !responsible &&
+    !programStaff &&
+    context.special !== "consulta";
   const crono = item("cronograma", "/cronograma", "Cronograma");
   const calendario = item("calendario", "/calendario", "Calendario");
   const confirmaciones = item(

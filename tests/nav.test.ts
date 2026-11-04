@@ -4,6 +4,7 @@ import { navigationFor, type NavContext } from "@/lib/nav";
 const ctx = (over: Partial<NavContext> = {}): NavContext => ({
   admin: false,
   special: null,
+  programLevel: null,
   areas: [],
   ...over,
 });
@@ -81,12 +82,34 @@ describe("navigationFor", () => {
     expect(labels(nav.all)).toContain("Cronograma");
     expect(labels(nav.all)).toContain("Confirmaciones");
   });
-  it("shows Producción Personas, read-only, and no Administración", () => {
-    const nav = navigationFor(ctx({ special: "production" }));
+  it("shows the Programa Responsable Personas, read-only, and no Administración", () => {
+    const nav = navigationFor(ctx({ programLevel: "responsible" }));
     const personas = nav.all.find((i) => i.key === "personas");
     expect(personas).toMatchObject({ readOnly: true });
     expect(labels(nav.all)).not.toContain("Administración");
     expect(labels(nav.primary)).toEqual(["Inicio", "Cronograma", "Pedidos"]);
+  });
+  it("gives a Programa Colabora Cronograma but not Personas or Administración", () => {
+    const nav = navigationFor(
+      ctx({
+        programLevel: "collaborator",
+        areas: [{ ...area("collaborator"), name: "Programa" }],
+      }),
+    );
+    const all = labels(nav.all);
+    expect(all).toContain("Cronograma");
+    expect(all).toContain("Mi área");
+    expect(all).not.toContain("Personas y equipos");
+    expect(all).not.toContain("Administración");
+  });
+  it("gives a Programa Solo ve the short menu", () => {
+    const nav = navigationFor(
+      ctx({
+        programLevel: "viewer",
+        areas: [{ ...area("viewer"), name: "Programa" }],
+      }),
+    );
+    expect(labels(nav.all)).not.toContain("Cronograma");
   });
   it("lets Admin manage Personas and see Administración", () => {
     const nav = navigationFor(ctx({ admin: true, special: "admin" }));
@@ -95,7 +118,7 @@ describe("navigationFor", () => {
   });
   it("adds tabs when someone has several roles", () => {
     const nav = navigationFor(
-      ctx({ special: "production", areas: [area("responsible")] }),
+      ctx({ programLevel: "responsible", areas: [area("responsible")] }),
     );
     expect(labels(nav.all)).toEqual(
       expect.arrayContaining(["Mi área", "Personas y equipos"]),
@@ -137,7 +160,10 @@ describe("navigationFor", () => {
     expect(nav.more[0]?.label).toBe("Mi área");
   });
   it("puts En vivo in the bar on a meeting day for Producción and Admin", () => {
-    for (const roles of [{ special: "production" as const }, { admin: true }]) {
+    for (const roles of [
+      { programLevel: "responsible" as const },
+      { admin: true },
+    ]) {
       const nav = navigationFor(ctx({ ...roles, live: { meetingId: "m1" } }));
       expect(nav.primary[2]).toMatchObject({
         key: "enVivo",
@@ -150,7 +176,7 @@ describe("navigationFor", () => {
   it("offers Próxima in Más on other days: live if published, editor if draft", () => {
     const published = navigationFor(
       ctx({
-        special: "production",
+        programLevel: "responsible",
         next: { meetingId: "m2", published: true },
       }),
     );
@@ -236,7 +262,7 @@ describe("navigation role matrix", () => {
     },
     {
       role: "Producción",
-      context: ctx({ special: "production" }),
+      context: ctx({ programLevel: "responsible" }),
       primary: ["inicio", "cronograma", "pedidos"],
       more: [
         "calendario",

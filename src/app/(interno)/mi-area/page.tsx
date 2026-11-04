@@ -3,6 +3,7 @@ import { requireAccess } from "@/lib/auth";
 import { dateLabel } from "@/lib/date-label";
 import { listFilters } from "@/lib/schedule-list";
 import { loadNavContext } from "@/lib/nav-context";
+import { isProducer } from "@/lib/nav";
 import {
   areaPrepSchema,
   areaProgress,
@@ -39,7 +40,7 @@ export default async function MyArea({
   if (a.state !== "approved") return null;
   const params = await searchParams;
   const ctx = await loadNavContext(a.client, a.orgId, a.user.id);
-  const privileged = !!ctx && (ctx.admin || ctx.special === "production");
+  const privileged = !!ctx && isProducer(ctx);
   const mine = ctx?.areas ?? [];
   const teams = privileged
     ? ((
@@ -51,9 +52,11 @@ export default async function MyArea({
           .order("name")
       ).data ?? [])
     : [];
-  const areas = mine.length
-    ? mine.map((x) => ({ id: x.teamId, name: x.name }))
-    : teams.map((t) => ({ id: t.id, name: t.name as string }));
+  // Admin and the Programa Responsable follow every area; the rest only their own.
+  const areas =
+    mine.length && !privileged
+      ? mine.map((x) => ({ id: x.teamId, name: x.name }))
+      : teams.map((t) => ({ id: t.id, name: t.name as string }));
   if (areas.length === 0)
     return (
       <section className="panel">
@@ -141,7 +144,7 @@ export default async function MyArea({
               orgId={a.orgId}
               meeting={meeting.id}
               team={area.id}
-              production={ctx?.special === "production"}
+              production={ctx?.programLevel === "responsible"}
             />
           )}
         </>
@@ -229,7 +232,11 @@ async function Preparation({
             <input type="hidden" name="meeting" value={meeting} />
             <input type="hidden" name="team" value={team} />
             {/* One tap saves: a select plus a separate save button was easy to leave unsaved. */}
-            <div className="area-state-choice" role="group" aria-label="Cambiar estado">
+            <div
+              className="area-state-choice"
+              role="group"
+              aria-label="Cambiar estado"
+            >
               {areaStates.map((s) => (
                 <SubmitButton
                   key={s}
@@ -266,7 +273,7 @@ async function Preparation({
                 <span className="pill">
                   {task.done
                     ? task.doneByProduction
-                      ? "Listo · Producción"
+                      ? "Listo · Programa"
                       : "Lista"
                     : "Pendiente"}
                 </span>
@@ -292,7 +299,7 @@ async function Preparation({
                     {task.done
                       ? "Reabrir"
                       : production && !canManage
-                        ? "Marcar Listo · Producción"
+                        ? "Marcar Listo · Programa"
                         : "Marcar lista"}
                   </SubmitButton>
                 </form>
