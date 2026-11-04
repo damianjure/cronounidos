@@ -50,6 +50,10 @@ function Hidden({ id, version }: { id: string; version: number }) {
 export const metadata = { title: "Repertorio" };
 
 // The song cards are panels: .member-list would zero their padding.
+function titleHasDate(title: string, date: string) {
+  const month = dateLabel(date).split(" de ")[1];
+  return Boolean(month) && title.toLowerCase().includes(month.toLowerCase());
+}
 const MUSICAL_KEYS = [
   "C",
   "C#",
@@ -112,8 +116,11 @@ export default async function RepertoirePage({
     .select("title,date")
     .eq("id", id)
     .maybeSingle();
+  // Titles like «ENP 2026 · Viernes 6 de noviembre» already carry the date.
   const meetingLine = meetingRow.data
-    ? `${meetingRow.data.title} · ${dateLabel(meetingRow.data.date)}`
+    ? titleHasDate(meetingRow.data.title, meetingRow.data.date)
+      ? meetingRow.data.title
+      : `${meetingRow.data.title} · ${dateLabel(meetingRow.data.date)}`
     : null;
 
   if (data.scope === "music")

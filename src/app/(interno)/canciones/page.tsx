@@ -245,7 +245,9 @@ export default async function Songs({
         ).map(([value, label]) => (
           <Link
             key={label}
-            className={tag === value ? "button" : "button button-outline"}
+            className={
+              tag === value ? "button button-primary" : "button button-outline"
+            }
             href={tagLink(value)}
             aria-current={tag === value ? "true" : undefined}
           >
@@ -378,7 +380,10 @@ export default async function Songs({
             title="Todavía no cargaste canciones"
             hint="Agregá las que usan en las reuniones y quedan listas para armar el repertorio."
             action={
-              <Link className="button" href="/canciones?agregar=1">
+              <Link
+                className="button button-primary"
+                href="/canciones?agregar=1"
+              >
                 Agregar la primera canción
               </Link>
             }
