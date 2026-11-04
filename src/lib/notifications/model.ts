@@ -19,6 +19,8 @@ export const noticeKind = z.enum([
   "material_new",
   "request_received",
   "request_answered",
+  "review_pending",
+  "review_returned",
 ]);
 export type NoticeKind = z.infer<typeof noticeKind>;
 // Payload frozen by the database when the notice was created.
@@ -183,6 +185,20 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
         title: `${p.person ?? "Alguien"} respondió tu pedido`,
         detail: [p.message, meeting].filter(Boolean).join(" · "),
       };
+    // Draft review (slice 12/13): title and date only; the reason is the one
+    // the publisher wrote for the sender.
+    case "review_pending":
+      return {
+        title: "Hay un borrador esperando tu aprobación",
+        detail: meeting,
+      };
+    case "review_returned":
+      return {
+        title: "Te devolvieron el borrador",
+        detail: [meeting, p.reason && `Motivo: ${p.reason}`]
+          .filter(Boolean)
+          .join(" · "),
+      };
     case "schedule_changed": {
       const timeChanged = !!(p.previousDate || p.previousTime);
       const before = when(p.previousDate ?? p.date, p.previousTime ?? p.time);
@@ -223,6 +239,9 @@ export function noticeLink(kind: NoticeKind, meetingId: string) {
     case "request_received":
     case "request_answered":
       return { href: "/pedidos", label: "Ver pedidos" };
+    case "review_pending":
+    case "review_returned":
+      return { href: `/cronograma/${meetingId}`, label: "Abrir el editor" };
     default:
       return null;
   }

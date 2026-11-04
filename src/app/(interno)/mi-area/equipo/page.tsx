@@ -2,7 +2,11 @@ import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { loadNavContext } from "@/lib/nav-context";
 import { areaTeamSchema } from "@/lib/area-prep";
-import { levelChoiceLabel, levelLabel, selectableLevels } from "@/lib/area-roles";
+import {
+  levelChoiceLabel,
+  levelLabel,
+  selectableLevels,
+} from "@/lib/area-roles";
 import { SubmitButton } from "@/components/submit-button";
 import { AreaSwitchesSection } from "@/components/area-switches";
 import { areaSwitchRows } from "@/lib/area-switches";
@@ -27,14 +31,20 @@ export default async function AreaTeam({
   const own = (ctx?.areas ?? []).filter((x) => x.level === "responsible");
   // Admin manages every active team; Responsable only their own.
   const adminTeams = ctx?.admin
-    ? ((
-        await a.client
-          .from("teams")
-          .select("id,name")
-          .eq("org_id", a.orgId)
-          .eq("active", true)
-          .order("name")
-      ).data ?? []).map((t) => ({ teamId: t.id as string, name: t.name as string, level: "responsible" as const }))
+    ? (
+        (
+          await a.client
+            .from("teams")
+            .select("id,name")
+            .eq("org_id", a.orgId)
+            .eq("active", true)
+            .order("name")
+        ).data ?? []
+      ).map((t) => ({
+        teamId: t.id as string,
+        name: t.name as string,
+        level: "responsible" as const,
+      }))
     : [];
   const managed = ctx?.admin ? adminTeams : own;
   const area = managed.find((x) => x.teamId === params.area) ?? managed[0];

@@ -201,3 +201,68 @@ export async function saveAreaSwitches(form: FormData) {
   revalidatePath("/mi-area/equipo");
   redirect(`${base}&ok=interruptores`);
 }
+
+const proposalBack = (meeting: string, team: string, flag: string) =>
+  back(meeting, team, flag);
+
+/** Accept or reject a task Programa proposed; the database decides who may. */
+export async function decideAreaProposal(form: FormData) {
+  const where = ids.safeParse({
+    meeting: form.get("meeting"),
+    team: form.get("team"),
+  });
+  const task = z.uuid().safeParse(form.get("task"));
+  const decision = z.enum(["accept", "reject"]).safeParse(form.get("decision"));
+  if (!where.success || !task.success || !decision.success)
+    redirect("/mi-area?error=datos");
+  const { meeting, team } = where.data;
+  const client = await context();
+  const { error } = await client.rpc(
+    decision.data === "accept"
+      ? "accept_area_task_proposal"
+      : "reject_area_task_proposal",
+    { p_task: task.data },
+  );
+  if (error) redirect(proposalBack(meeting, team, "error=propuesta"));
+  revalidatePath("/mi-area");
+  redirect(
+    proposalBack(
+      meeting,
+      team,
+      decision.data === "accept"
+        ? "ok=propuesta-aceptada"
+        : "ok=propuesta-rechazada",
+    ),
+  );
+}
+
+const proposalInput = z.object({
+  title: z.string().trim().min(1).max(120),
+  note: z.string().trim().max(1000),
+});
+
+/** Programa proposes a task to another area; it stays «Propuesta» until its Responsable accepts. */
+export async function proposeAreaTask(form: FormData) {
+  const where = ids.safeParse({
+    meeting: form.get("meeting"),
+    team: form.get("team"),
+  });
+  if (!where.success) redirect("/mi-area?error=datos");
+  const { meeting, team } = where.data;
+  const parsed = proposalInput.safeParse({
+    title: form.get("title") ?? "",
+    note: form.get("note") ?? "",
+  });
+  if (!parsed.success) redirect(proposalBack(meeting, team, "error=propuesta"));
+  const client = await context();
+  const { error } = await client.rpc("propose_area_task", {
+    p_meeting: meeting,
+    p_team: team,
+    p_title: parsed.data.title,
+    p_note: parsed.data.note || null,
+    p_required: form.get("required") === "on",
+  });
+  if (error) redirect(proposalBack(meeting, team, "error=propuesta"));
+  revalidatePath("/mi-area");
+  redirect(proposalBack(meeting, team, "ok=propuesta-enviada"));
+}
