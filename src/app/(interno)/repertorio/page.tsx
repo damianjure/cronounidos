@@ -34,11 +34,10 @@ export default async function Repertoire() {
           <li className="panel" key={m.id}>
             <h2>{m.title}</h2>
             <p className="muted">{dateLabel(m.date)}</p>
-            <p>
+            <nav className="page-links" aria-label={`Contenido de ${m.title}`}>
               <Link href={`/repertorio/${m.id}`}>Repertorio</Link>
-              {" · "}
               <Link href={`/material/${m.id}`}>Material de Multimedia</Link>
-            </p>
+            </nav>
           </li>
         ))}
       </ul>

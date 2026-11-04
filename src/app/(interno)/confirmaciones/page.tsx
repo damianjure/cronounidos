@@ -76,7 +76,7 @@ export default async function Confirmations({ searchParams }: {
         <summary><span className="person-card-name">{person.name}</span><span className="muted">{person.rows.length} {person.rows.length === 1 ? "rol" : "roles"} · {person.rows.filter(r => r.status === "pending").length} pendientes</span></summary>
         {person.rows.length > 1 && person.rows.length <= 100 && <><p className="muted">Responder los {person.rows.length} roles visibles de esta persona en una sola operación:</p><ResponseForm meetingId={snapshot.meetingId} personId={person.personId} rows={person.rows} bulk /></>}
         <ul className="member-list">{person.rows.map(row => <li key={row.id} className="confirm-row">
-          <div className="confirm-row-info"><h4>{row.activity}</h4>
+          <div className="confirm-row-info"><h3>{row.activity}</h3>
           <p>{row.teamName ?? "Sin equipo"} · {row.roleName ?? "Sin rol"} · <strong>{confirmationLabels[row.status]}</strong></p>
           {row.status === "unavailable" && row.declineReason && <p className="muted">Motivo: {row.declineReason}</p>}</div>
           <ResponseForm meetingId={snapshot.meetingId} personId={person.personId} rows={[row]} />

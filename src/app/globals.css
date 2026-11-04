@@ -925,8 +925,8 @@ p {
 .editor-choices input[type="checkbox"],
 .copy-options input[type="checkbox"],
 .notice input[type="checkbox"] {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   flex-shrink: 0;
 }
 .selection-row {
@@ -1885,8 +1885,8 @@ a.directory-chip {
   min-height: 44px;
 }
 .member-choice input {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   flex-shrink: 0;
 }
 
@@ -2981,4 +2981,31 @@ h3 {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+}
+
+/* Touch/pointer targets: WCAG 2.5.8 asks for at least 24px; keep rows comfortable. */
+input[type="checkbox"],
+input[type="radio"] {
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  flex: none;
+  padding: 0;
+  accent-color: var(--accent);
+}
+label:has(> input[type="checkbox"]),
+label:has(> input[type="radio"]) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+}
+/* A link that is the whole content of a list item or paragraph is a standalone target, not inline text. */
+main li > a:first-child,
+main > a:first-child,
+.share-program-page > a:first-child,
+main p > a:only-child {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
 }

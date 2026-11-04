@@ -15,3 +15,9 @@ describe("textarea baseline", () => {
     expect(css).toMatch(/\.field textarea,\s*\n?\.field select|\.field select,\s*\n\.field textarea/);
   });
 });
+
+describe("pointer targets", () => {
+  it("keeps checkboxes and radios at least 24px", () => {
+    expect(css).toMatch(/input\[type="checkbox"\],\s*input\[type="radio"\]\s*\{[^}]*width:\s*24px[^}]*height:\s*24px/);
+  });
+});

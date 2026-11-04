@@ -135,8 +135,26 @@ h2{font-size:20px;margin:40px 0 4px}
 <div class="note">Solo la primera persona abierta; resumen de pendientes en cada encabezado; info a la izquierda y acciones a la derecha.</div></div></div>
 </div>
 
+<h2>6. Barrido por roles: objetivos táctiles, casillas y encabezados</h2>
+<p class="sub">Medido con 6 roles y modo oscuro (84 pantallas únicas). Objetivos de menos de 24 px: 37 → 0. Casillas: 13–22 px (algunas estiradas a 266×13) → 24 px. Encabezados saltados en Confirmaciones: corregido.</p>
+<div class="pair">
+<div class="col"><h3>Antes</h3><div class="frame">
+<div class="ttl" style="font-size:16px">Puestos · confirmar cambio</div>
+<div class="row" style="border:0"><span style="display:inline-block;width:100%;height:13px;border:1px solid var(--control);border-radius:2px"></span></div>
+<div class="p">Casilla estirada: 266×13 px (se confundía con una barra).</div>
+<div class="p" style="margin-top:10px">Repertorio · Material de Multimedia &nbsp;(22 px de alto)</div>
+<div class="p">‹ Crono &nbsp;(22 px de alto)</div>
+<div class="note">Objetivos por debajo de 24 px (WCAG 2.5.8) y casillas deformes.</div></div></div>
+<div class="col after"><h3>Después</h3><div class="frame">
+<div class="ttl" style="font-size:16px">Puestos · confirmar cambio</div>
+<div class="row" style="border:0;display:flex;gap:10px;align-items:center;min-height:44px"><span style="width:24px;height:24px;border:2px solid var(--control);border-radius:4px;display:inline-block"></span><span>Confirmo el cambio</span></div>
+<div class="pills"><span>Repertorio</span><span>Material de Multimedia</span></div>
+<div class="p" style="min-height:32px;display:flex;align-items:center">‹ Crono</div>
+<div class="note">Casillas de 24 px con fila de 44 px; enlaces sueltos con 32 px mínimo; grupos de enlaces como píldoras (<code>.page-links</code>).</div></div></div>
+</div>
+
 <h2>Pendiente (no implementado)</h2>
-<p class="sub">Resumen de pendientes global arriba de Confirmaciones («46 sin responder»), filtro «solo pendientes», y alinear el «No puedo» con los botones de cada fila.</p>
+<p class="sub">Foco que no vuelve al disparador en «Revisar invitación…» (no reproducido a mano, probable falso positivo del script). Resumen de pendientes global arriba de Confirmaciones («46 sin responder»), filtro «solo pendientes», y alinear el «No puedo» con los botones de cada fila.</p>
 </div>
 </body>
 </html>

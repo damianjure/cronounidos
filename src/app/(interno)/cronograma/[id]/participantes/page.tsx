@@ -78,14 +78,12 @@ export default async function Participants({
   return (
     <>
       <h1>Participantes · {meeting.data?.title ?? "Reunión"}</h1>
-      <p>
+      <nav className="page-links" aria-label="Secciones de la reunión">
         <Link href={`/cronograma/${id}`}>Volver al cronograma</Link>
         {production && (
-          <>
-            {" "}· <Link href={`/cronograma/${id}/puestos`}>Puestos</Link>
-          </>
+          <Link href={`/cronograma/${id}/puestos`}>Puestos</Link>
         )}
-      </p>
+      </nav>
       {query.error && (
         <p role="alert" className="error">
           {errors[query.error] ?? errors.guardar}
