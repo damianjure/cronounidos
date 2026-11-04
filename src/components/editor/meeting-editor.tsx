@@ -496,7 +496,7 @@ export function MeetingEditor({
           : {
               title: "¿Publicar los cambios?",
               description:
-                "Reemplazan la agenda que ven los lectores. Podés seguir editando un nuevo borrador después.",
+                "Los cambios reemplazan la agenda que ven los lectores. Podés seguir editando un nuevo borrador después.",
               confirmLabel: "Publicar cambios",
               cancelLabel: "Seguir editando",
             },

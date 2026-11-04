@@ -2490,8 +2490,8 @@ h3 {
   gap: 0;
 }
 .shell:has(.editor-actionbar) .editor-block .duration-field input {
-  width: 84px;
-  padding: var(--space-2) 38px var(--space-2) var(--space-2);
+  width: 78px;
+  padding: var(--space-2) 34px var(--space-2) var(--space-2);
   appearance: textfield;
 }
 .shell:has(.editor-actionbar)
