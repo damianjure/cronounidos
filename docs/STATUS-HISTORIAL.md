@@ -1048,3 +1048,32 @@ No se modificaron base remota, secretos, permisos, migraciones, infraestructura 
 - **Causa en el código:** un fallo de red hacia Auth (`AuthRetryableFetchError`, status 0) o un límite de tasa (429) no se consideraban caída, por lo que `accessContext` devolvía «anónimo»: redirección al login y `/api/offline/snapshot` respondía 401, lo que borra la copia sin conexión. Ahora `authUnavailable` (`src/lib/auth-errors.ts`) trata status 0, 429 y 5xx como indisponibilidad: 503 en el proxy (sin caché) y error en `accessContext`. El 503 del proxy alcanza a cualquier request cuando Auth no responde; es deliberado, porque sin Auth no se puede decidir el acceso y es preferible a mostrar el login.
 - **Recomendación de configuración (no aplicada):** mantener sin `timebox` ni `inactivity_timeout` en Auth > Sessions. Si se activara el timeout por inactividad, que sea ≥ 30 días. No se cambió ningún ajuste remoto.
 - **Límite conocido:** se pide contraseña solo si el refresh token fue revocado (cierre de sesión manual o cambio de contraseña) o la sesión se eliminó en Auth. Es el comportamiento esperado.
+
+## Rama `feat/access-denied-ui` (PR #124) — registro antes del merge con `main`
+
+## Paleta Everforest / carbón — 03/11/2026 · commit local en feat/access-denied-ui, sin push
+
+- Decisión del propietario: reemplaza el petróleo/celeste y el azul PDF. Claro = Everforest (crema, acento verde musgo `#4a7a2e`); oscuro = carbón con acento celeste `#7cc4ea` y amarillo mostaza `#f2cc4b` (el anterior tiraba a marrón). El lateral ya no es azul: comparte el fondo de la página y lleva una línea separadora (`border-right` en `globals.css`).
+- Cambios: `src/app/tokens.css`, espejo `src/lib/design-tokens.ts`, `globals.css` (borde del lateral), `tests/e2e/ux-hardening.spec.ts` (color del navegador) y `DESIGN.md`. Referencia visual: `design/paleta-everforest/` (`wireframe.html`, `opciones.html`).
+- Verificación: `vitest run` 1198/1198, `tsc --noEmit` limpio, `/demo/sistema` revisado en claro y oscuro. No verificado: lateral autenticado (sin Supabase local) ni E2E.
+- Pendiente: `--live-now-*`/`--live-next-*` (azul/petróleo del modo en vivo) y `--doc-blue` (papel) se dejaron como estaban; decidir si pasan a la paleta nueva.
+
+### Rediseño · PR 1.1 — navegación de invitado y cuenta pendiente · local, sin PR
+
+- Invitados y sesiones pendientes ya no reciben navegación interna en el shell. Invitados ven marca e «Ingresar»; la pantalla pendiente conserva sus acciones de agenda pública y cierre de sesión, sin barras lateral/inferior. El estado de acceso se confirma en cliente antes de mostrar enlaces internos; ante carga/error se ocultan. El acceso directo a «Más» redirige invitados a la agenda pública y cuentas pendientes a `/pendiente`.
+- Cambios locales en `src/lib/nav.ts`, `src/lib/nav-context.ts`, `src/components/use-nav-context.ts`, `src/components/shell.tsx`, `src/app/mas/page.tsx`, `src/app/globals.css` y pruebas unitarias/E2E. Se conserva el fallback de `navigationFor(null)` para llamadas sin estado explícito; el logo público se fuerza visible en desktop solamente en el shell guest. RED observado para guest/pending, fallback y clasificación de sesión; 28 pruebas focalizadas pasan.
+- Verificación final: `npm run check` pasa; `npm run test:rls` pasa (448 tests); navegación focalizada 28/28; suite E2E completa pasa (94 passed, 18 skipped). Las dos fallas previas eran una aserción E2E antigua que esperaba texto distinto al ya mostrado por el registro; se corrigió solo esa expectativa, sin cambiar la UI.
+- Sin verificación manual con cuentas de Supabase: `.env.local` no existe y no se inició ni alteró Supabase. No hubo cambios de permisos, datos, migraciones, push o deploy. Los archivos preexistentes/no relacionados en `.claude/` y `design/` siguen intactos.
+- Durante la sesión se observó HEAD en `68402b1` (`fix(ui): add spacing between sibling panels under the page content`), que contiene tanto el override CSS guest como una regla de espaciado de paneles ajena a PR 1.1. No ejecuté un comando de commit; dejé ese commit y la regla tal como estaban.
+
+### Rediseño · PR 1.2 — pantalla unificada de acceso denegado · local, sin PR
+
+- `src/components/access-denied.tsx` unifica título, motivo y «Volver a Inicio» en Administración (incluye Personas), Reportes, Diagnóstico, Feedback admin, En vivo y rutas del editor. `EditorPermissionDeniedError` distingue el permiso editorial del error genérico.
+- En En vivo, la clasificación compartida separa `Forbidden` (acceso denegado) de reuniones no publicadas/no disponibles y errores técnicos tanto en la acción de servidor como en el polling cliente. IDs inválidos y recursos ausentes conservan `notFound()`; no se cambiaron Auth, reglas de autorización, RLS ni migraciones.
+- Verificación: `npm run check` pasa después de la integración; `npm run test:rls` pasa (**451 tests en 42 archivos**); suite focalizada de guards/Live **46/46**; integración PGlite de roles y pantalla **19/19**; E2E pública **94 passed, 18 skipped**; `git diff --check` limpio. PGlite carga las migraciones en una base efímera, asigna Consulta/Colabora/Producción con `save_member_access`, consulta `has_permission(administer)` y renderiza el componente real de Administración.
+- La E2E autenticada de navegador para esos roles está añadida, pero no se ejecutó: Supabase local estaba apagado. No se inició Supabase ni se usaron datos reales/remotos. La verificación manual de roles queda diferida hasta la pasada final del propietario. La revisión independiente no encontró bloqueos y consideró cumplida la cobertura automatizada; la E2E de navegador sigue pendiente.
+- El assess nativo fue `unassessable` por archivos sin declarar, sin candidato ni `reviewDue`; no se inició una revisión nativa. `.claude/` y `design/` permanecen intactos. Cambios locales sin commit; no hubo push ni deploy.
+
+- **Traspaso del último sprint:** [documento para Claude](ULTIMO-SPRINT.md), corte29/10: inventario local, cambios aún sin commit, migraciones/contratos, pruebas, pendientes y preparación de Production. No hubo despliegue en este cierre.
+||||||| base
+- **Traspaso del último sprint:** [documento para Claude](ULTIMO-SPRINT.md), corte29/10: inventario local, cambios aún sin commit, migraciones/contratos, pruebas, pendientes y preparación de Production. No hubo despliegue en este cierre.

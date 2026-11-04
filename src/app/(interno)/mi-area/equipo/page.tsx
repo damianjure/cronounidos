@@ -18,6 +18,8 @@ const messages: Record<string, string> = {
   interruptores: "Interruptores guardados.",
 };
 
+export const metadata = { title: "Equipo del área" };
+
 /** U3 · Responsable «Equipo del área»: people with an account, Integrante. */
 export default async function AreaTeam({
   searchParams,

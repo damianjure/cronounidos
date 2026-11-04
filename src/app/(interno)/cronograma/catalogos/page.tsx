@@ -33,6 +33,8 @@ const messages: Record<string, string> = {
   reunion: "No se pudo cargar la reunión para la plantilla.",
 };
 
+export const metadata = { title: "Tipos y plantillas" };
+
 export default async function Catalogos({
   searchParams,
 }: {

@@ -21,6 +21,8 @@ async function canSeeSystemStatus() {
     return false;
   }
 }
+export const metadata = { title: "Configuración" };
+
 export default async function Settings() {
   const system = await canSeeSystemStatus();
   return (

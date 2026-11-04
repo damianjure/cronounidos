@@ -103,6 +103,8 @@ function figures(result: z.infer<typeof backlog>): Figure[] {
         },
   ];
 }
+export const metadata = { title: "Diagnóstico" };
+
 export default async function DiagnosticBacklog({
   searchParams,
 }: {

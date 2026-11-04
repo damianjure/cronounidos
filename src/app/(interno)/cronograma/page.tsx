@@ -15,6 +15,8 @@ import {
 } from "@/lib/schedule-list";
 import { CancelMeetingForm } from "@/components/editor/cancel-meeting-form";
 import { OverflowMenu } from "@/components/overflow-menu";
+export const metadata = { title: "Cronograma" };
+
 export default async function Schedule({
   searchParams,
 }: {

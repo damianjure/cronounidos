@@ -1143,7 +1143,7 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
       if (identity.kind === "member")
         await expect(
           tab.getByText(
-            "Necesitás asignación y lectura de personas para gestionar puestos.",
+            "Gestionar puestos es para Admin, el Responsable de Programa y los Responsables de área.",
           ),
         ).toBeVisible();
       else {

@@ -40,6 +40,8 @@ function figures(report: Report): Figure[] {
     },
   ];
 }
+export const metadata = { title: "Reportes" };
+
 export default async function Reports({
   searchParams,
 }: {

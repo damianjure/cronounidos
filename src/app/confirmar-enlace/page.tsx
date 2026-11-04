@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { confirmLink } from "@/app/auth/actions";
 import { SubmitButton } from "@/components/submit-button";
@@ -6,7 +5,8 @@ import { CONFIRM_COPY, parseConfirmLink } from "@/lib/confirm-link";
 
 // The address carries a one-time token: keep it out of search results and out
 // of the Referer header of anything this page loads.
-export const metadata: Metadata = {
+export const metadata = {
+  title: "Confirmar enlace",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 };

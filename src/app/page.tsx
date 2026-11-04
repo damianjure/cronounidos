@@ -18,6 +18,8 @@ async function signedIn() {
     return false;
   }
 }
+export const metadata = { title: "Agenda" };
+
 export default async function Home() {
   const client = publicClient();
   const result = client

@@ -5,7 +5,8 @@ import { snapshotSchema, type Catalog, fieldDefinition } from "./model";
 import { z } from "zod";
 import { reviewSchema, type MeetingReview } from "./review";
 export class EditorPermissionDeniedError extends Error {
-  readonly reason = "Hace falta el perfil Editor para crear reuniones.";
+  readonly reason =
+    "Crear y editar reuniones es para Admin y el equipo de Programa.";
 
   constructor() {
     super(

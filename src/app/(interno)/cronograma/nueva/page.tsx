@@ -5,6 +5,8 @@ import {
   loadCatalog,
 } from "@/lib/editor/server";
 import { NewMeetingForm } from "@/components/editor/new-meeting-form";
+export const metadata = { title: "Nueva reunión" };
+
 export default async function NewMeeting({
   searchParams,
 }: {

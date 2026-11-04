@@ -10,6 +10,8 @@ import { initials } from "@/lib/avatar";
 import { avatarUrls } from "@/lib/profile-photo";
 import { profileCompletion } from "@/lib/profile";
 import { serverClient } from "@/lib/supabase/server";
+export const metadata = { title: "Acceso pendiente" };
+
 export default async function Pending({
   searchParams,
 }: {

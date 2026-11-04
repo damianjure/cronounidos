@@ -26,6 +26,8 @@ const moreGroups: { title: string; keys: NavKey[] }[] = [
   { title: "Personas", keys: ["personas", "disponibilidad", "feedback"] },
   { title: "Administración", keys: ["administracion", "configuracion"] },
 ];
+export const metadata = { title: "Más" };
+
 export default async function More() {
   const access = await accessContext();
   if (access.state === "anonymous") redirect("/");

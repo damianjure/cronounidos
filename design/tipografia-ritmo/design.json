@@ -1,0 +1,7 @@
+{
+  "title": "Tipografía y ritmo visual",
+  "brief": "Auditoría tipográfica y de espaciado de Crono Unidos, con pantalla antes/después (Inicio de Producción, móvil)",
+  "artboards": [
+    { "file": "01-antes-despues.html", "title": "Antes y después", "tradeoff": "Menos tamaños y más aire entre secciones; 13 px desaparece y la pantalla se alarga unos 60 px", "width": 1000, "height": 1200 }
+  ]
+}

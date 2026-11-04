@@ -128,12 +128,14 @@ it("anon cannot call it", async () => {
   await expect(complete(null, "Ana", "Pérez", null)).rejects.toThrow();
 });
 it("there is no direct UPDATE path: a client cannot write phone or completion itself", async () => {
-  const r = await as(
-    stranger,
-    "update public.profiles set phone='+54 11 5555 0101' where user_id=$1 returning user_id",
-    [stranger],
-  );
-  expect(r).toHaveLength(0);
+  // No write grant and no write policy: the statement is refused outright.
+  await expect(
+    as(
+      stranger,
+      "update public.profiles set phone='+54 11 5555 0101' where user_id=$1 returning user_id",
+      [stranger],
+    ),
+  ).rejects.toThrow(/permission denied/);
   expect((await profile(stranger)).phone).toBeNull();
 });
 it("a stranger cannot read someone else's phone; the org admin can", async () => {

@@ -6,6 +6,8 @@ import { LogoutForm } from "@/components/logout-form";
 import { SubmitButton } from "@/components/submit-button";
 import { hasPassword, signedInRecently } from "@/lib/password-account";
 
+export const metadata = { title: "Contraseña" };
+
 export default async function ChangePassword() {
   const access = await accessContext();
   if (access.state === "unconfigured" || access.state === "anonymous")

@@ -5,7 +5,7 @@ import { isLength, tokenGroups } from "@/lib/design-system";
 
 // Read at build time: the catalog always matches src/app/tokens.css.
 export const dynamic = "force-static";
-export const metadata = { title: "Sistema de diseño · Crono US" };
+export const metadata = { title: "Sistema de diseño" };
 
 export default function DesignSystem() {
   const groups = tokenGroups(

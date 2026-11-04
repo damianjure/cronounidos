@@ -21,7 +21,9 @@ it("shows the shared denial screen when editorContext denies creation", async ()
     await NewMeeting({ searchParams: Promise.resolve({}) }),
   );
   expect(html).toContain("No tenés acceso a esto");
-  expect(html).toContain("Hace falta el perfil Editor para crear reuniones.");
+  expect(html).toContain(
+    "Crear y editar reuniones es para Admin y el equipo de Programa.",
+  );
   expect(html).toContain('href="/inicio">Volver a Inicio</a>');
 });
 

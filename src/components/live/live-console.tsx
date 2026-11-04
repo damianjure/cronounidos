@@ -926,7 +926,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       )}
       {operating && (
         <section className="live-actionbar" aria-label="Acciones en vivo">
-          <details className="live-more">
+          <details className="live-more" data-menu>
             <summary aria-label="Más acciones">
               <Ellipsis size={20} aria-hidden="true" />
             </summary>

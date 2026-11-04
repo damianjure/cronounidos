@@ -9,6 +9,8 @@ import Link from "next/link";
 import { LogoutForm } from "@/components/logout-form";
 import { SubmitButton } from "@/components/submit-button";
 
+export const metadata = { title: "Completar perfil" };
+
 export default async function CompleteProfile() {
   const access = await accessContext();
   if (access.state === "unconfigured" || access.state === "anonymous")

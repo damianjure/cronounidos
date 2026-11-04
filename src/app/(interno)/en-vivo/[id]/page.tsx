@@ -4,6 +4,8 @@ import { z } from "zod";
 import { readLive } from "./actions";
 import { LiveConsole } from "@/components/live/live-console";
 import { AccessDenied } from "@/components/access-denied";
+export const metadata = { title: "En vivo" };
+
 export default async function LivePage({
   params,
 }: {
@@ -18,10 +20,19 @@ export default async function LivePage({
     return (
       <>
         <h1>Modo en vivo</h1>
-        <p className="notice" role="alert">
-          {result.message} Solo reuniones publicadas y usuarios autorizados.
-        </p>
-        <Link href="/cronograma">Volver al cronograma</Link>
+        {result.unavailable ? (
+          <p className="notice" role="status">
+            Esta reunión todavía es un borrador. El modo en vivo se activa
+            cuando la publicás.
+          </p>
+        ) : (
+          <p className="notice" role="alert">
+            {result.message} Solo reuniones publicadas y usuarios autorizados.
+          </p>
+        )}
+        <nav className="page-links" aria-label="Volver">
+          <Link href={`/cronograma/${id}`}>Volver al cronograma</Link>
+        </nav>
       </>
     );
   return (

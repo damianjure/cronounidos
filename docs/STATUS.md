@@ -4,6 +4,10 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Pantalla de acceso denegado, títulos de página y paleta Everforest (PR #124, `feat/access-denied-ui`)
+
+- Pantalla única «No tenés acceso a esto» con texto según rol, errores del en vivo, arreglos de UX de escritorio (menú, títulos, enlaces de sección) y la paleta Everforest / carbón. Se trajo `main` a la rama; en conflicto, la lógica y el modelo de roles de `main` ganaron, y la paleta de esta rama reemplaza a «Papel y tinta». Registro anterior en [STATUS-HISTORIAL.md](STATUS-HISTORIAL.md).
+
 ### Roles por equipo y área Programa (rama `feat/roles-programa`, 03/11/2026)
 
 - Slice 1 de 13 (T1 / S12, seguridad): migración `20261103090000_team_protection` (**aplicada a Producción**): equipos base (con `area_key`) no se renombran, archivan, re-keyean ni borran, `area_key` solo la asigna Admin y una vez, y `team_memberships` registra `added_by` / `added_at`. RED observado (9 de 12 fallas en `tests/integration/team-protection.test.ts`), luego verde; `npm run test:rls` (43 archivos, 465 pruebas), lint y typecheck pasan. Al editar o borrar un equipo base, la pantalla de Personas explica el rechazo («Este es un equipo base: no se puede renombrar, archivar ni eliminar.» / «Los equipos base no se pueden eliminar.») en vez del mensaje genérico; RED observado (2 fallas en `tests/directory-action.test.ts`), luego verde, 995 unitarios pasan. **No visto en pantalla con sesión real.** Aviso de la revisión cerrado con la migración `20261103090500_team_membership_audit_lock` (**aplicada a Producción**): un UPDATE por API ya no cambia `added_by` / `added_at` (RED observado, 1 falla; luego verde, `npm run test:rls` 44 archivos / 473 pruebas). Plan, specs y log en `odd/tasks/roles-programa.md`.
@@ -95,7 +99,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 - **En dispositivo o pantalla:** modo claro y escritorio de A1/A2/A3; días con 2 o más reuniones y coberturas verde/roja (A2); nombres largos e invitados (A3a); guardado desde la barra fija y pestañas de la hoja (A3b); «Último cuarto», «Pasado de tiempo» y la vista escenario en proyector a 3 m (A3d, 4.1, 4.2); barra inferior real de 57 px y editor con 5 filas (fase 1 de wireframes); barra inferior a 375 px (1.5); PWA instalada.
 - **Modo en vivo y roles:** «Ceder a», «Cerrar reunión», el aviso de feedback posterior, «Estirar 2 min» y «Cortar ya»; la pasada manual por rol (Consulta, Colabora, Producción).
 - **Wireframes de alta fidelidad ([#102](https://github.com/damianjure/cronounidos/pull/102)):** falta la prueba e2e, la comparación visual antes/después y la decisión de entrega.
-- **Paleta «Papel y tinta»:** falta la revisión visual completa de todas las pantallas y el e2e en navegador.
+- **Paleta Everforest / carbón** (reemplaza a «Papel y tinta», PR #124; detalle en [STATUS-HISTORIAL.md](STATUS-HISTORIAL.md)): falta la revisión visual completa de todas las pantallas y el e2e en navegador.
 
 ### Decisiones del propietario
 

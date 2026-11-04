@@ -535,7 +535,7 @@ El propietario autorizó el 03/11 una limpieza en dos grupos; los hallazgos est�
 
 **Consecuencias**
 - `.agents/` contenía las *skills* de agentes del proyecto; las sesiones que las usaban dejan de encontrarlas. Para restaurarlas: `git checkout 72af62e -- .agents`.
-- El «objetivo» azul-PDF de `DESIGN.md` y sus referencias aprobadas ya no tienen archivos en el árbol; la paleta vigente es «Papel y tinta» (`src/app/tokens.css`).
+- El «objetivo» azul-PDF de `DESIGN.md` y sus referencias aprobadas ya no tienen archivos en el árbol; la paleta vigente es Everforest / carbón (`src/app/tokens.css`; reemplazó a «Papel y tinta»).
 - El repositorio no pesa menos: los archivos siguen en el historial.
 - Dependabot puede volver a proponer ESLint 10 y TypeScript 7 en su próxima corrida semanal.
 
