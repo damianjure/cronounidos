@@ -79,7 +79,7 @@ export default async function AdminPeople({
         )}
         <ul className="member-list">
           {pendingMembers.map((m) => (
-            <li key={m.user_id}>
+            <li key={m.user_id} className="member-row">
               <strong>{name(m.profiles, m.user_id)}</strong>
               <p className="muted">
                 {(m.profiles as unknown as Profile)?.email ||
