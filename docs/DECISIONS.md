@@ -463,7 +463,7 @@ Decisiones de construcción dentro de lo ya aprobado el 27/10 (no hay reglas de 
 
 ## Roles por equipo · slice 12, enviar a revisión — 03/11/2026 (S6)
 
-- **Quién conserva `publish` (default conservador, a confirmar por el usuario).** El Responsable de Programa y el Admin; el Colabora de Programa solo prepara y envía a revisión. No se amplió a nadie más (resuelve la decisión abierta de L9/L12).
+- **Quién conserva `publish` (default conservador, **confirmado por el usuario 03/11/2026: «Sí, confirmado»**).** El Responsable de Programa y el Admin; el Colabora de Programa solo prepara y envía a revisión. No se amplió a nadie más (resuelve la decisión abierta de L9/L12).
 - **Versionado.** La revisión cubre el borrador completo: publicar es todo o nada. Participantes y asignaciones no se versionan aparte (ya viven fuera de las revisiones); nada se publica parcialmente.
 - **Transiciones en la base.** Enviar (`editor_allowed`), devolver con motivo (`plan` y `publish`) y publicar (`publish_revision`, sin cambios) son funciones con guardas; el cliente solo decide qué botón mostrar.
 - **Aviso.** Un solo aviso interno agrupado por reunión y por quien publica, con título y fecha únicamente; idempotente mientras no se lea.
