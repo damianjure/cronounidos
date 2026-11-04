@@ -2,6 +2,7 @@
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import { useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Catalog } from "@/lib/editor/model";
 import { blockPresentation, searchText } from "@/lib/editor/presentation";
@@ -50,6 +51,7 @@ export function BlockPicker({
       ref={dialog}
       className="block-picker"
       aria-labelledby="block-picker-title"
+      aria-modal="true"
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -57,9 +59,15 @@ export function BlockPicker({
     >
       <div className="section-title">
         <h2 id="block-picker-title">Agregar bloque</h2>
-        <Button type="button" variant="ghost" onClick={onClose}>
-          Cancelar
-        </Button>
+        <button
+          type="button"
+          className="icon-button"
+          aria-label="Cerrar"
+          title="Cerrar"
+          onClick={onClose}
+        >
+          <X size={20} aria-hidden="true" />
+        </button>
       </div>
       {typeId === null ? (
         <>
