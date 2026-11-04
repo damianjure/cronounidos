@@ -4,7 +4,10 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
-Nada abierto de mi lado: todos los PR de esta línea de trabajo están fusionados en `main`.
+### Arreglos de la auditoría UX/UI — en curso (04/11/2026)
+
+- Rama local `feat/ux-audit-fixes-2` (el nombre `feat/ux-audit-fixes` ya lo usa otro worktree), sin push ni PR. Slice 0: integrados 17 commits de las ramas de auditoría B (6), F (5) y E (6 de UI) sin conflictos. Verificado: `eslint src tests scripts`, `typecheck`, `format:check`, `build` y tests en verde (con `--maxWorkers=2`; con todos los workers la suite integrada agota el tiempo por carga). Falta: componentes compartidos, permisos/RLS, y los slices por área.
+- La migración `material_capabilities` de la rama E va dentro del slice de permisos.
 
 ### Auditorías de UX — cerradas, salvo decisiones de diseño (04/11/2026)
 
