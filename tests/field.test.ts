@@ -33,3 +33,16 @@ it("marks an error as invalid and announces it next to the field", () => {
     '<span class="field-error" id="motivo-error">Escribí de 3 a 300 caracteres.</span>',
   );
 });
+
+it("styles sibling controls in Field, not only controls nested in a label", async () => {
+  const { cssValue } = await import("./helpers/css-rules");
+  for (const selector of [
+    '.field-group > input:not([type="checkbox"], [type="radio"], [type="hidden"])',
+    ".field-group > select",
+    ".field-group > textarea",
+  ]) {
+    expect(cssValue(selector, "border")).toBe("1px solid var(--line)");
+    expect(cssValue(selector, "background")).toBe("var(--bg)");
+    expect(cssValue(selector, "min-height")).toBeDefined();
+  }
+});

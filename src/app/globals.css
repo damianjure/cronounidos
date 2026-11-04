@@ -527,7 +527,10 @@ p {
 }
 .field input,
 .field select,
-.field textarea {
+.field textarea,
+.field-group > input:not([type="checkbox"], [type="radio"], [type="hidden"]),
+.field-group > select,
+.field-group > textarea {
   width: 100%;
   padding: var(--space-3) var(--space-3);
   min-height: 46px;
@@ -555,7 +558,8 @@ p {
   -webkit-appearance: none;
   text-align: start;
 }
-.field textarea {
+.field textarea,
+.field-group > textarea {
   min-height: 96px;
   line-height: 1.5;
   resize: vertical;
