@@ -89,7 +89,7 @@ describe("navigationFor", () => {
     expect(labels(nav.all)).not.toContain("Administración");
     expect(labels(nav.primary)).toEqual(["Inicio", "Cronograma", "Pedidos"]);
   });
-  it("gives a Programa Colabora Cronograma but not Personas or Administración", () => {
+  it("gives a Programa Colabora Cronograma and Personas, but not Administración", () => {
     const nav = navigationFor(
       ctx({
         programLevel: "collaborator",
@@ -99,7 +99,7 @@ describe("navigationFor", () => {
     const all = labels(nav.all);
     expect(all).toContain("Cronograma");
     expect(all).toContain("Mi área");
-    expect(all).not.toContain("Personas y equipos");
+    expect(all).toContain("Personas y equipos");
     expect(all).not.toContain("Administración");
   });
   it("gives a Programa Solo ve the short menu", () => {
@@ -228,9 +228,15 @@ describe("navigation role matrix", () => {
     "feedback",
     "configuracion",
   ];
+  // A Responsable reads their own team in Personas (owner decision 3, 04/11/2026).
   const responsible = {
     primary: ["inicio", "miArea", "cronograma", "calendario"],
-    more: common,
+    more: [
+      "confirmaciones",
+      "personas",
+      ...common.filter((k) => k !== "confirmaciones"),
+    ],
+    personasReadOnly: true,
   };
   const integrante = {
     primary: ["inicio", "miArea", "calendario"],

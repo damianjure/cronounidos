@@ -10,6 +10,7 @@ import {
 import { TeamPanels } from "@/components/directory/team-panels";
 import { AddMembers } from "@/components/directory/add-members";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { DirectoryView } from "@/components/directory/directory-view";
 import {
   accountLabel,
@@ -79,6 +80,12 @@ export default async function People({
 }) {
   const a = await requireAccess();
   if (a.state !== "approved") return null;
+  // Colabora, Solo ve and Consulta cannot read people: the page does not exist
+  // for them, rather than showing an empty list.
+  const allowed = await a.client.rpc("can_view_people", { p_org: a.orgId });
+  if (allowed.error)
+    throw new Error("No se pudo comprobar el acceso a Personas.");
+  if (!allowed.data) notFound();
   const [
     functionsResult,
     peopleResult,

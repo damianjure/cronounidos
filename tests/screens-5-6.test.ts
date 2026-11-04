@@ -66,7 +66,8 @@ it("«Más» groups its links under short headings, «Tu cuenta» last", async (
   const member = await text(More());
   // Inicio no longer links these: a member still reaches them from «Más».
   expect(member).toContain("qa@cronounidos.invalid");
-  expect(member).toContain('href="/personas"');
+  // Solo ve / Colabora never see Personas, not even as a link in «Más».
+  expect(member).not.toContain('href="/personas"');
   expect(member).toContain('href="/confirmaciones"');
   m.nav.mockResolvedValue(null);
   const html = await text(More());

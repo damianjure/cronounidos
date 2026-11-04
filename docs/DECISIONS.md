@@ -559,3 +559,13 @@ Con GitHub Actions apagado ([entrada anterior](#github-actions-apagado--03112026
 - **Regla de fusión**: no se fusiona un PR sin el bloque de `verify` del último commit pegado en él, y sin pasos fallidos. La comprueba quien fusiona; no hay forma de imponerla desde GitHub (el plan Free no permite proteger `main`).
 - **Prettier es obligatorio** para `src/`, `tests/`, `scripts/` y los `.ts`/`.mjs` de la raíz (`npm run format`, `npm run format:check`). Se reformatearon 163 archivos en un commit de estilo aparte, comprobado con `prettier --debug-check`, lint, tipos, 1471 tests y build; ese commit está en `.git-blame-ignore-revs`.
 - **Límite reconocido**: es una convención que depende de las personas. Si se vuelve a activar Actions, `ci.yml` ya ejecuta los mismos pasos y este procedimiento pasa a ser un complemento.
+
+## Permisos del Responsable de área y 404 único — 04/11/2026
+
+Decisiones del propietario tras la auditoría UX/UI, aplicadas en la migración `20261104140000_responsable_area_permissions`:
+
+- El Responsable de un equipo (no de Programa) **edita el contenido de los bloques de su equipo**, **comparte una reunión** publicada y **ve la cobertura de puestos de su equipo**. Sigue sin `plan`, `publish` ni `operate_live`.
+- La cobertura de puestos se filtra a los equipos que lidera; la matriz de personas y la cobertura de participantes siguen solo para Producción.
+- El calendario conserva su regla (el resto solo ve las reuniones donde participa), salvo el Responsable, que ve las publicadas. Qué ve Solo ve/Consulta queda como pregunta abierta.
+- **Personas** es para Admin, Programa (incluido Colabora) y el Responsable de su equipo. Colabora, Solo ve y Consulta no la ven: se oculta el acceso, no se muestra una lista vacía.
+- Una pantalla sin permiso responde siempre el mismo 404, sin revelar si el ID existe.

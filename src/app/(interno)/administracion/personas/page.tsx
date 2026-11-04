@@ -1,7 +1,7 @@
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import { AdminTabs } from "@/components/admin/admin-tabs";
 import { requireAccess } from "@/lib/auth";
-import { AccessDenied } from "@/components/access-denied";
 import {
   levelLabel,
   specialRoleLabel,
@@ -26,8 +26,7 @@ export default async function AdminPeople({
     { p_org: a.orgId, p_permission: "administer", p_team: null },
   );
   if (permError) throw new Error("No se pudieron verificar los permisos.");
-  if (!allowed)
-    return <AccessDenied reason="Hace falta el permiso de administración." />;
+  if (!allowed) notFound();
   const [members, areaRoles, specials, teams] = await Promise.all([
     a.client
       .from("memberships")

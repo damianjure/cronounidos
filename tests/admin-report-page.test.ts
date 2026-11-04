@@ -47,14 +47,11 @@ it("shows coverage with a percentage and load per person for the chosen period",
   expect(html).toContain("<td>Media</td><td>4</td><td>3</td><td>75%</td>");
   expect(html).toContain("<td>Ana Ficticia</td><td>5</td><td>1</td>");
 });
-it("shows the shared denial screen without loading report data when unprivileged", async () => {
+it("answers the shared 404 without loading report data when unprivileged", async () => {
   m.rpc.mockResolvedValue({ data: false, error: null });
-  const html = renderToStaticMarkup(
-    await Reports({ searchParams: Promise.resolve({}) }),
+  await expect(Reports({ searchParams: Promise.resolve({}) })).rejects.toThrow(
+    "404",
   );
-  expect(html).toContain("No tenés acceso a esto");
-  expect(html).toContain("Hace falta el permiso de administración.");
-  expect(html).toContain('href="/inicio">Volver a Inicio</a>');
   expect(m.rpc).toHaveBeenCalledTimes(1);
 });
 

@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import {
   RequiredLabel,
   RequiredLegend,
@@ -9,7 +10,6 @@ import { safeUrl } from "@/lib/editor/model";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/submit-button";
-import { AccessDenied } from "@/components/access-denied";
 import {
   editorContext,
   EditorPermissionDeniedError,
@@ -50,8 +50,7 @@ export default async function Contents({
   try {
     a = await editorContext();
   } catch (error) {
-    if (error instanceof EditorPermissionDeniedError)
-      return <AccessDenied reason={error.reason} />;
+    if (error instanceof EditorPermissionDeniedError) notFound();
     throw error;
   }
   const queries = await Promise.all([

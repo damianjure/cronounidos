@@ -151,7 +151,9 @@ export function navigationFor(
     calendario,
     !member && confirmaciones,
     next,
-    producer && personas,
+    // Personas: Admin and Programa (incl. Colabora), and the Responsable of an
+    // area for their own team. Colabora, Solo ve and Consulta do not get it.
+    (producer || programStaff || responsible) && personas,
     item("canciones", "/canciones", "Biblioteca de canciones"),
     item("repertorio", "/repertorio", "Repertorio y material"),
     !member && pedidos,

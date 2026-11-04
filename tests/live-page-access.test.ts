@@ -13,21 +13,17 @@ import LivePage from "../src/app/(interno)/en-vivo/[id]/page";
 
 beforeEach(() => vi.resetAllMocks());
 
-it("shows the shared denial screen for a forbidden live meeting", async () => {
+it("answers the shared 404 for a forbidden live meeting", async () => {
   m.readLive.mockResolvedValue({
     ok: false,
     message: "No tenés permiso para operar esta reunión.",
     denied: true,
   });
-  const html = renderToStaticMarkup(
-    await LivePage({
+  await expect(
+    LivePage({
       params: Promise.resolve({ id: "11111111-1111-4111-8111-111111111111" }),
     }),
-  );
-  expect(html).toContain("No tenés acceso a esto");
-  expect(html).toContain("No tenés permiso para operar esta reunión.");
-  expect(html).toContain('href="/inicio">Volver a Inicio</a>');
-  expect(html).not.toContain("Solo reuniones publicadas");
+  ).rejects.toThrow("404");
 });
 
 it("keeps unavailable published state distinct from permission denial", async () => {

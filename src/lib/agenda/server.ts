@@ -119,7 +119,7 @@ const agendaFactRows = z.array(
 export async function loadAgenda(id: string): Promise<Agenda> {
   const a = await requireAccess();
   if (a.state !== "approved") notFound();
-  const [meeting, edit, own] = await Promise.all([
+  const [meeting, edit, own, share] = await Promise.all([
     a.client
       .from("meetings")
       .select("id,title,status,published_revision_id,draft_revision_id")
@@ -132,8 +132,9 @@ export async function loadAgenda(id: string): Promise<Agenda> {
       .select("person_id")
       .eq("user_id", a.user.id)
       .maybeSingle(),
+    a.client.rpc("can_share_program", { p_org: a.orgId }),
   ]);
-  if (meeting.error || edit.error || own.error)
+  if (meeting.error || edit.error || own.error || share.error)
     throw new Error("No se pudo consultar la reunión.");
   if (!meeting.data) notFound();
   const m = meeting.data;
@@ -374,7 +375,7 @@ export async function loadAgenda(id: string): Promise<Agenda> {
     canEdit: Boolean(
       edit.data && !["finished", "cancelled"].includes(m.status),
     ),
-    canShare: Boolean(edit.data),
+    canShare: Boolean(share.data),
     blocks: projected,
     viewer,
   };

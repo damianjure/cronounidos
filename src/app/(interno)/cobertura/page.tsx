@@ -2,7 +2,6 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
-import { AccessDenied } from "@/components/access-denied";
 import { calendarSnapshot, monthRange } from "@/lib/calendar/model";
 import {
   matrixRows,
@@ -35,16 +34,15 @@ export default async function Coverage({
   const access = await requireAccess();
   if (access.state !== "approved") return null;
   const args = { p_org: access.orgId, p_from: range.from, p_to: range.to };
-  const [calendar, matrix, participants] = await Promise.all([
+  const [calendar, matrix, participants, planner] = await Promise.all([
     access.client.rpc("calendar_overview", args),
     access.client.rpc("coverage_matrix", args),
     access.client.rpc("participant_coverage", args),
+    access.client.rpc("can_edit_meetings", { p_org: access.orgId }),
   ]);
   if (calendar.error || matrix.error) {
     if ((calendar.error ?? matrix.error)?.message.includes("Forbidden"))
-      return (
-        <AccessDenied reason="Esta sección es para Admin y el Responsable de Programa." />
-      );
+      notFound();
     throw new Error("No se pudo consultar la cobertura.");
   }
   const meetings = calendarSnapshot.parse(calendar.data).meetings;
@@ -87,12 +85,15 @@ export default async function Coverage({
         <span className="button" aria-current="page">
           Puestos
         </span>
-        <Link
-          className="button button-outline"
-          href={`/cobertura/personas?month=${month}`}
-        >
-          Personas
-        </Link>
+        {/* The people matrix lists everyone: Producción and Admin only. */}
+        {planner.data === true && (
+          <Link
+            className="button button-outline"
+            href={`/cobertura/personas?month=${month}`}
+          >
+            Personas
+          </Link>
+        )}
       </nav>
       <nav className="editor-toolbar" aria-label="Mes de cobertura">
         <Link

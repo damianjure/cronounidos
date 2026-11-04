@@ -8,7 +8,6 @@ import { dateTimeLabel } from "@/lib/date-label";
 import { unavailableOn } from "@/lib/availability/model";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
-import { AccessDenied } from "@/components/access-denied";
 import { staffing, conflicts, blockStaffing } from "@/lib/staffing/model";
 import { coverageProgress, type MatrixRow } from "@/lib/staffing/coverage";
 import { EditorTabs } from "@/components/editor/editor-tabs";
@@ -60,10 +59,7 @@ export default async function Positions({
     p_meeting: id,
   });
   if (error) {
-    if (error.message.includes("Forbidden"))
-      return (
-        <AccessDenied reason="Gestionar puestos es para Admin, el Responsable de Programa y los Responsables de área." />
-      );
+    if (error.message.includes("Forbidden")) notFound();
     throw new Error("No se pudieron consultar los puestos.");
   }
   const view = staffing.parse(data);

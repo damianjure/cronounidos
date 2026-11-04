@@ -1,7 +1,7 @@
+import { notFound } from "next/navigation";
 import { AdminTabs } from "@/components/admin/admin-tabs";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
-import { AccessDenied } from "@/components/access-denied";
 import { diagnosticEvents } from "@/lib/diagnostics";
 const zone = "America/Argentina/Buenos_Aires";
 const periods = [1, 7, 30] as const;
@@ -118,8 +118,7 @@ export default async function DiagnosticBacklog({
     p_team: null,
   });
   if (allowed.error) throw new Error("No se pudieron verificar los permisos.");
-  if (!allowed.data)
-    return <AccessDenied reason="Hace falta el permiso de administración." />;
+  if (!allowed.data) notFound();
   const requested = Number((await searchParams).dias);
   const days = periods.find((p) => p === requested) ?? 7;
   const { data, error } = await access.client.rpc("diagnostic_backlog", {

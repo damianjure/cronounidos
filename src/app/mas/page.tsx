@@ -47,13 +47,9 @@ export default async function More() {
     context,
     access.state === "approved" ? "approved" : "loading",
   ).all;
+  // Personas is not here: navigationFor already lists it for the roles that may
+  // open it, and the others must not be offered a page they cannot use.
   const extraLinks = [
-    {
-      key: "personas" as const,
-      href: "/personas",
-      label: "Personas y equipos",
-      Icon: icons.personas,
-    },
     {
       key: "confirmaciones" as const,
       href: "/confirmaciones",

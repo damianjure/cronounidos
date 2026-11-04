@@ -107,10 +107,13 @@ export default async function Calendar({
     ...meeting,
     startLocalTime: times.get(meeting.id),
   }));
-  const { data: canCreate, error: permissionError } = await access.client.rpc(
-    "can_edit_meetings",
-    { p_org: access.orgId },
-  );
+  const [
+    { data: canCreate, error: permissionError },
+    { data: canSeeCoverage },
+  ] = await Promise.all([
+    access.client.rpc("can_edit_meetings", { p_org: access.orgId }),
+    access.client.rpc("can_view_coverage", { p_org: access.orgId }),
+  ]);
   if (permissionError)
     throw new Error("No se pudieron verificar los permisos del calendario.");
   const monthTitle = new Intl.DateTimeFormat("es-AR", {
@@ -135,12 +138,14 @@ export default async function Calendar({
           </p>
         </div>
       </div>
-      <p>
-        <Link className="forward-link" href={`/cobertura?month=${month}`}>
-          Ver matriz de cobertura
-          <ChevronRight size={18} aria-hidden="true" />
-        </Link>
-      </p>
+      {canSeeCoverage === true && (
+        <p>
+          <Link className="forward-link" href={`/cobertura?month=${month}`}>
+            Ver matriz de cobertura
+            <ChevronRight size={18} aria-hidden="true" />
+          </Link>
+        </p>
+      )}
       <section className="panel calendar-panel" aria-label="Calendario mensual">
         <div className="section-title">
           <h2>{monthTitle}</h2>
