@@ -3,6 +3,7 @@ import { cache } from "react";
 import { accessContext } from "@/lib/auth";
 import { snapshotSchema, type Catalog, fieldDefinition } from "./model";
 import { z } from "zod";
+import { reviewSchema, type MeetingReview } from "./review";
 export class EditorPermissionDeniedError extends Error {
   readonly reason = "Hace falta el perfil Editor para crear reuniones.";
 
@@ -43,6 +44,25 @@ export async function canPublish() {
   } catch {
     console.error("can_publish_meetings failed", "unavailable");
     return false;
+  }
+}
+// The pending review (or returned reason) of a draft. Fails closed to «no
+// review» so a missing migration never takes the editor down.
+export async function loadReview(meetingId: string): Promise<MeetingReview> {
+  const a = await editorContext();
+  try {
+    const { data, error } = await a.client.rpc("get_meeting_review", {
+      p_meeting: meetingId,
+    });
+    if (error) {
+      console.error("get_meeting_review failed", error.code ?? "unknown");
+      return null;
+    }
+    const parsed = reviewSchema.safeParse(data);
+    return parsed.success ? parsed.data : null;
+  } catch {
+    console.error("get_meeting_review failed", "unavailable");
+    return null;
   }
 }
 export async function loadSnapshot(meetingId: string) {

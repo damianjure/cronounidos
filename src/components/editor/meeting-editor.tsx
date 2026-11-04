@@ -60,6 +60,8 @@ import { EditorDetail } from "./editor-detail";
 import { BlockPicker } from "./block-picker";
 import { CatalogChoices as Choices } from "./catalog-choices";
 import { useUnsavedChanges } from "./use-unsaved-changes";
+import { ReviewPanel } from "./review-panel";
+import type { MeetingReview } from "@/lib/editor/review";
 import {
   blockPresentation,
   editorHeadingSummary,
@@ -96,6 +98,7 @@ export function MeetingEditor({
   unavailability = [],
   canCreatePerson = demo,
   canPublish = true,
+  initialReview = null,
 }: {
   initial: EditorSnapshot;
   catalog: Catalog;
@@ -105,6 +108,8 @@ export function MeetingEditor({
   canCreatePerson?: boolean;
   // Drafting and publishing are separate permissions; the database enforces it.
   canPublish?: boolean;
+  // Pending or returned review of the draft (S6); null when there is none.
+  initialReview?: MeetingReview;
   // Marked days of people the session can assign (dates only, no notes).
   unavailability?: { person_id: string; starts_on: string; ends_on: string }[];
 }) {
@@ -122,6 +127,7 @@ export function MeetingEditor({
   );
   const [confirmDialog, confirm] = useConfirm();
   const [reasonDialog, askReason] = useReasonPrompt();
+  const [review, setReview] = useState<MeetingReview>(initialReview);
   const details = useDetailStack<AgendaFrame>();
   const editBefore = useRef<EditorSnapshot | null>(null);
   const [snapshot, setSnapshot] = useState(initial);
@@ -334,6 +340,8 @@ export function MeetingEditor({
     );
     if (result.ok) {
       setLastSaved(result.snapshot);
+      // Publishing the draft closes its pending review (the database clears it).
+      if (publish) setReview(null);
       // Success is transient; errors stay inline next to the work.
       toast.success(
         demo
@@ -455,6 +463,18 @@ export function MeetingEditor({
     <p className="editor-publication-note" role="note">
       {publish.note}
     </p>
+  );
+  const reviewNode = !demo && (
+    <ReviewPanel
+      meetingId={snapshot.meetingId}
+      version={snapshot.version}
+      review={review}
+      onReview={setReview}
+      canPublish={canPublish}
+      dirty={dirty}
+      busy={busy}
+      blockCount={snapshot.blocks.length}
+    />
   );
   async function requestPublish() {
     const current = snapshot;
@@ -648,6 +668,7 @@ export function MeetingEditor({
               </p>
             )}
             {publishNote}
+            {reviewNode}
           </div>
           {/* Fixed above the bottom navigation; first in DOM so focus order
               follows the visual priority of the primary actions. */}
@@ -690,6 +711,7 @@ export function MeetingEditor({
                 )}
               </div>
               {publishNote}
+            {reviewNode}
             </div>
             <div className="editor-toolbar">
               <span
