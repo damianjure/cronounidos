@@ -247,6 +247,14 @@ export default async function People({
                 teams.some((t) => t.id === m.team_id),
             )
             .map((m) => m.team_id),
+          roles: [
+            ...new Set(
+              functions
+                .filter((f) => f.person_id === person.id)
+                .map((f) => roles.find((r) => r.id === f.role_id)?.name)
+                .filter((n): n is string => Boolean(n)),
+            ),
+          ],
           contact: (() => {
             const contact = contacts.find(
               (entry) => entry.person_id === person.id,

@@ -1718,6 +1718,23 @@ h1 {
   width: 100%;
   min-width: 0;
 }
+.directory-status.is-active {
+  background: var(--coverage-green-bg);
+  color: var(--coverage-green-fg);
+  border-color: transparent;
+}
+.directory-status.is-inactive {
+  color: var(--muted);
+}
+@container (max-width: 659px) {
+  .directory-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .directory-toolbar > .directory-search,
+  .directory-toolbar > .field:nth-child(2):nth-last-child(3) {
+    grid-column: 1/-1;
+  }
+}
 .directory-search-input {
   display: flex;
   align-items: center;
@@ -1769,6 +1786,13 @@ h1 {
   display: block;
   font-size: var(--text-xs);
   margin-top: var(--space-1);
+}
+.directory-person-main small {
+  margin-top: 0;
+  line-height: 1.3;
+}
+.directory-person {
+  gap: var(--space-2);
 }
 .directory-avatar {
   display: grid;

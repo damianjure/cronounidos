@@ -20,6 +20,7 @@ type PersonCard = {
   name: string;
   active: boolean;
   teamIds: string[];
+  roles: string[];
   account: string | null;
   contact?: ReactNode;
   actions: ReactNode;
@@ -248,7 +249,7 @@ export function DirectoryView({
           </div>
           <div className="directory-toolbar">
             <label className="field directory-search">
-              <span>
+              <span className="visually-hidden">
                 Buscar {initialView === "equipos" ? "equipo" : "persona"}
               </span>
               <span className="directory-search-input">
@@ -289,7 +290,7 @@ export function DirectoryView({
                   setFilter({ state: e.target.value as DirectoryState })
                 }
               >
-                <option value="all">Todos los estados</option>
+                <option value="all">Todos</option>
                 <option value="active">Activos</option>
                 <option value="inactive">Inactivos</option>
               </select>
@@ -310,14 +311,16 @@ export function DirectoryView({
             <p className="muted" aria-live="polite">
               {resultCount} {resultCount === 1 ? "resultado" : "resultados"}
             </p>
-            <button
-              className="button button-outline"
-              type="button"
-              onClick={reset}
-            >
-              <X size={16} aria-hidden="true" />
-              Limpiar filtros
-            </button>
+            {(query || state !== "all" || team || sort !== "asc") && (
+              <button
+                className="button button-outline"
+                type="button"
+                onClick={reset}
+              >
+                <X size={16} aria-hidden="true" />
+                Limpiar filtros
+              </button>
+            )}
           </div>
           {initialView === "personas" ? (
             <ul className="directory-list" aria-label="Personas del directorio">
@@ -340,9 +343,11 @@ export function DirectoryView({
                       >
                         <strong>{person.name}</strong>
                       </button>
-                      <small className="muted">
-                        {person.active ? "Persona activa" : "Persona inactiva"}
-                      </small>
+                      {person.roles.length > 0 && (
+                        <small className="muted">
+                          {person.roles.join(" · ")}
+                        </small>
+                      )}
                       {!mobile && person.contact}
                       {person.account && (
                         <small className="muted">{person.account}</small>
@@ -350,6 +355,11 @@ export function DirectoryView({
                     </div>
                   </div>
                   <div className="directory-tags">
+                    <span
+                      className={`directory-chip directory-status ${person.active ? "is-active" : "is-inactive"}`}
+                    >
+                      {person.active ? "Activa" : "Inactiva"}
+                    </span>
                     {person.teamIds.length ? (
                       person.teamIds.map((id) => {
                         const t = teams.find((t) => t.id === id);
