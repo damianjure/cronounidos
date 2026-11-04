@@ -315,7 +315,16 @@ export default async function Confirmations({
                     {activitiesLabel(person.rows.length)}
                   </p>
                 </div>
-                <span className="pill">
+                <span
+                  className="pill"
+                  data-tone={
+                    personStatus(person.rows) === "pending"
+                      ? "pending"
+                      : personStatus(person.rows) === "unavailable"
+                        ? "alert"
+                        : undefined
+                  }
+                >
                   {confirmationLabels[personStatus(person.rows)]}
                 </span>
               </div>

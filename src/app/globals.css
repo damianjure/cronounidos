@@ -636,6 +636,16 @@ p {
   font-size: var(--text-xs);
   color: var(--status-green);
 }
+/* Green means done. Things that still wait on someone use the warning pair,
+   and a decline uses the danger pair (the label always says it too). */
+.pill[data-tone="pending"] {
+  background: var(--coverage-yellow-bg);
+  color: var(--coverage-yellow-fg);
+}
+.pill[data-tone="alert"] {
+  background: var(--coverage-red-bg);
+  color: var(--coverage-red-fg);
+}
 .member-list {
   list-style: none;
   padding: 0;
@@ -650,6 +660,14 @@ p {
   gap: var(--space-3);
   flex-wrap: wrap;
   margin-top: var(--space-3);
+}
+/* The answers row spaces itself; its inner form must not add a second margin
+   or «No puedo» sits lower than «Confirmar». */
+.member-list li > .editor-toolbar {
+  margin-top: var(--space-3);
+}
+.member-list .editor-toolbar > form {
+  margin-top: 0;
 }
 .member-list select {
   min-height: 44px;
@@ -725,7 +743,7 @@ p {
 }
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
   /* Visitors have no sidebar, so they get no 244px gap either. */
-  .shell:not(.guest-shell):not([data-preview="mobile"]) {
+  .shell:not(.guest-shell):not(.auth-shell):not([data-preview="mobile"]) {
     padding-left: 244px;
   }
   .shell:not([data-preview="mobile"]) .sidebar {
@@ -889,6 +907,11 @@ p {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
+}
+/* Two toolbars in a row (Cobertura: view and month) keep the same gap
+   between rows that they have between buttons. */
+.editor-toolbar + .editor-toolbar {
+  margin-top: var(--space-3);
 }
 .editor-metadata {
   margin-bottom: var(--space-5);
@@ -1273,6 +1296,8 @@ h1 {
 .coverage-badge[data-coverage="yellow"] { background: var(--coverage-yellow-bg); color: var(--coverage-yellow-fg); }
 .coverage-badge[data-coverage="green"] { background: var(--coverage-green-bg); color: var(--coverage-green-fg); }
 .coverage-dot { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 var(--space-2); border: 1px solid var(--line); border-radius: 999px; background: var(--wash); color: var(--text); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.coverage-dot[data-coverage="gray"],
+.coverage-badge[data-coverage="gray"] { background: var(--bg); color: var(--muted); border-color: var(--control); }
 .coverage-dot[data-coverage="red"] { background: var(--coverage-red-bg); color: var(--coverage-red-fg); }
 .coverage-dot[data-coverage="yellow"] { background: var(--coverage-yellow-bg); color: var(--coverage-yellow-fg); }
 .coverage-dot[data-coverage="green"] { background: var(--coverage-green-bg); color: var(--coverage-green-fg); }
@@ -4218,7 +4243,7 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   display: none;
 }
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  .shell:not([data-preview="mobile"]) {
+  .shell:not(.guest-shell):not(.auth-shell):not([data-preview="mobile"]) {
     padding-left: 248px;
   }
   .shell:not([data-preview="mobile"]) .sidebar {

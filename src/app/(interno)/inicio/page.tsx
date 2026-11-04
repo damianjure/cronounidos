@@ -336,7 +336,9 @@ export default async function Dashboard() {
           <ul className="home-todo">
             {todo.map((entry) => (
               <li key={entry.href}>
-                <span className="pill">{entry.tag}</span>
+                <span className="pill" data-tone="pending">
+                  {entry.tag}
+                </span>
                 <span>{entry.label}</span>
                 <Link href={entry.href} aria-label={entry.description}>
                   {entry.action}
