@@ -658,6 +658,20 @@ p {
   border-radius: var(--radius-sm);
   padding: var(--space-2);
 }
+/* Pending accounts: name and email on the left, the main action on the right
+   on desktop, so each row is one line high instead of three. */
+@media (min-width: 1024px) {
+  .member-list .member-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-5);
+    align-items: center;
+  }
+  .member-list .member-row > .button {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
 .placeholder {
   display: flex;
   gap: var(--space-4);
@@ -710,7 +724,8 @@ p {
   }
 }
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  .shell:not([data-preview="mobile"]) {
+  /* Visitors have no sidebar, so they get no 244px gap either. */
+  .shell:not(.guest-shell):not([data-preview="mobile"]) {
     padding-left: 244px;
   }
   .shell:not([data-preview="mobile"]) .sidebar {
