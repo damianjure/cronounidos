@@ -4763,3 +4763,5 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .position-actions > button { flex:1; }
 .position-actions .overflow-menu > summary { margin:0; }
 .position-card:has(.position-actions) { padding:var(--space-4); gap:var(--space-2); }
+
+.live-awake { display:inline-flex; vertical-align:middle; margin-inline-start:var(--space-1); }

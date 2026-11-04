@@ -3,6 +3,9 @@ import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
 
+vi.mock("@/components/live/use-wake-lock", () => ({
+  useWakeLock: (enabled: boolean) => enabled,
+}));
 vi.mock("@/lib/supabase/browser", () => ({ browserClient: () => null }));
 vi.mock("@/app/(interno)/en-vivo/[id]/actions", () => ({
   operateLive: vi.fn(),
@@ -209,4 +212,12 @@ it("keeps the planned start before the meeting starts, without a running delay",
   const html = renderToStaticMarkup(h(LiveConsole, { initial }));
   expect(html).toContain('aria-label="Inicio previsto">10:00');
   expect(html).not.toContain(" · demorado ");
+});
+
+it("keeps wake lock visible as an accessible icon instead of a second status sentence", () => {
+  const html = render(true);
+  expect(html).toContain(
+    'class="live-awake" role="img" aria-label="Pantalla siempre encendida"',
+  );
+  expect(html).not.toContain(" · Pantalla activa");
 });

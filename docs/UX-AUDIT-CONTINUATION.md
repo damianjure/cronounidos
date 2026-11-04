@@ -1,6 +1,6 @@
 # Continuación de los arreglos de la auditoría UX/UI
 
-Documento de traspaso entre agentes. Estado al 04/11/2026: slices 0–4 hechos con límites de verificación en STATUS; slice 5 en construcción; FB-C-03 resuelto: mantener 404 sin ampliar permisos. Rama local `feat/ux-audit-fixes-2` , sin push ni PR.
+Documento de traspaso entre agentes. Estado al 04/11/2026: slices 0–5 construidos, con límites de verificación en STATUS y UX-AUDIT-SLICE-5; slice 6 espera FB-D-01. Rama local `feat/ux-audit-fixes-2` , sin push ni PR.
 
 ## Fuentes (leer antes de tocar nada)
 
@@ -28,13 +28,13 @@ Documento de traspaso entre agentes. Estado al 04/11/2026: slices 0–4 hechos c
 
 3. Acceso/cuenta (A): construido en dos unidades; `be2c5f0` protege demos y salida, más perfil/público. A-08 resuelto: exigir sesión, sin filtro nuevo de rol. `/salida` pide confirmar cuando hay sesión y solo anuncia cierre después del `signOut`. Ver STATUS para tests y límites (incluido simulador pendiente).
 4. Cronograma/editor (B): FB-B-01/FB-H-07, ocultar «Enviar a revisión» sin borrador con cambios, texto «Primero editá el cronograma» y mapear `'Draft revision required'` en `readableError` (`src/lib/editor/model.ts`, `src/lib/editor/review.ts`).
-5. En vivo/puestos/participantes/equipo (C): **en construcción**; FB-C-03 resuelto por el propietario: conservar el 404 fuera del acceso de gestión de Admin/Responsable de Programa, sin ampliar permisos. Código en `5c5ed28`, `f3755c3`, `00c5401`, `6ec2f96` y unidad de motivo de equipo. Ver STATUS: 1522 unitarios, 677 integración y build verdes. Falta recorrido autenticado y reproducir FB-C-05. «En vivo» ya tiene tests para Admin/Programa en día de reunión; no ampliar a otros días por inferencia. Colima autorizado pero `colima start` bloqueado por `boot session ID: operation not permitted`: requiere arranque desde Terminal del usuario; no forzar limpieza/permisos.
+5. En vivo/puestos/participantes/equipo (C): **construido y verificado con límites**; ver `docs/UX-AUDIT-SLICE-5.md`. FB-C-03 conserva 404 fuera de Admin/Responsable de Programa. Puestos compactos, ritmo/cierre legibles, C-09/FB-H-08 reproducido y corregido en `9b39e43`. En vivo disponible para Admin/Programa en reunión del día; FB-C-04/05 no reproducidos en el recorrido. 1524 unitarios, 677 integración, lint/tipos/formato/build y navegador autenticado verdes. Sin simulador ni suite E2E CLI completa. Colima autorizado e iniciado manualmente; seis contenedores de Crono restaurados a detenido, fixtures borradas y FK sin huérfanos.
 6. Confirmaciones/cobertura/calendario/avisos (D): decisión abierta FB-D-01 (calendario para Solo ve/Consulta; `docs/DECISIONS.md` y los tests dicen «solo reuniones donde participa»). Colores D-05.
 7. Repertorio/pedidos (E): decisiones abiertas FB-E-02/03 (Responsable de Música ve la biblioteca; «hacer pedidos» solo Pastor).
 8. Personas/admin/Más (F), incl. FB-H-05 (`extraLinks` invertido).
 9. Cierre: reproducir FB-H-13 (aviso «1 Issue» de dnd-kit) y FB-H-15 (`contenidos` lanza Error) en build de producción (si no se reproducen, anotar y cerrar); operar el vivo como Colabora con `operate_live`; abrir `/feedback/admin`; E2E mobile/desktop; STATUS.
 
-No reproducidos hasta ahora (anotados en STATUS): FB-H-01, FB-H-06, C-09/FB-H-08, desborde del menú «…».
+No reproducidos hasta ahora (anotados en STATUS): FB-H-01, FB-H-06, desborde del menú «…».
 
 ## Verificación ampliada y offline (pedido posterior del propietario)
 

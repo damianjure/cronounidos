@@ -588,7 +588,16 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               : realtime
                 ? "En línea"
                 : "Actualización cada 10 s"}
-            {screenAwake ? " · Pantalla activa" : ""}
+            {screenAwake && (
+              <span
+                className="live-awake"
+                role="img"
+                aria-label="Pantalla siempre encendida"
+                title="Pantalla siempre encendida"
+              >
+                <Monitor size={14} aria-hidden="true" />
+              </span>
+            )}
           </p>
         </div>
         <div className="editor-toolbar">
