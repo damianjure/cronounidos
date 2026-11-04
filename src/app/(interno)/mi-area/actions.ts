@@ -202,9 +202,6 @@ export async function saveAreaSwitches(form: FormData) {
   redirect(`${base}&ok=interruptores`);
 }
 
-const proposalBack = (meeting: string, team: string, flag: string) =>
-  back(meeting, team, flag);
-
 /** Accept or reject a task Programa proposed; the database decides who may. */
 export async function decideAreaProposal(form: FormData) {
   const where = ids.safeParse({
@@ -223,10 +220,10 @@ export async function decideAreaProposal(form: FormData) {
       : "reject_area_task_proposal",
     { p_task: task.data },
   );
-  if (error) redirect(proposalBack(meeting, team, "error=propuesta"));
+  if (error) redirect(back(meeting, team, "error=propuesta"));
   revalidatePath("/mi-area");
   redirect(
-    proposalBack(
+    back(
       meeting,
       team,
       decision.data === "accept"
@@ -253,7 +250,7 @@ export async function proposeAreaTask(form: FormData) {
     title: form.get("title") ?? "",
     note: form.get("note") ?? "",
   });
-  if (!parsed.success) redirect(proposalBack(meeting, team, "error=propuesta"));
+  if (!parsed.success) redirect(back(meeting, team, "error=propuesta"));
   const client = await context();
   const { error } = await client.rpc("propose_area_task", {
     p_meeting: meeting,
@@ -262,7 +259,7 @@ export async function proposeAreaTask(form: FormData) {
     p_note: parsed.data.note || null,
     p_required: form.get("required") === "on",
   });
-  if (error) redirect(proposalBack(meeting, team, "error=propuesta"));
+  if (error) redirect(back(meeting, team, "error=propuesta"));
   revalidatePath("/mi-area");
-  redirect(proposalBack(meeting, team, "ok=propuesta-enviada"));
+  redirect(back(meeting, team, "ok=propuesta-enviada"));
 }
