@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
@@ -97,8 +98,9 @@ export default async function Coverage({
         <Link
           className="button button-outline"
           href={`/cobertura?month=${range.previous}`}
+          aria-label="Mes anterior"
         >
-          Mes anterior
+          <ChevronLeft size={20} aria-hidden="true" />
         </Link>
         <Link
           className="button button-outline"
@@ -109,8 +111,9 @@ export default async function Coverage({
         <Link
           className="button button-outline"
           href={`/cobertura?month=${range.next}`}
+          aria-label="Mes siguiente"
         >
-          Mes siguiente
+          <ChevronRight size={20} aria-hidden="true" />
         </Link>
       </nav>
       <CoverageMatrix key={month} meetings={meetings} rows={rows} />

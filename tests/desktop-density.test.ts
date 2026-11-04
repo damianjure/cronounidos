@@ -6,12 +6,16 @@ import { expect, it } from "vitest";
 const css = readFileSync("src/app/globals.css", "utf8");
 
 it("reserves the sidebar gutter only when the sidebar exists", () => {
-  expect(css).toContain(
-    '.shell:not(.guest-shell):not([data-preview="mobile"]) {\n    padding-left: 244px;',
-  );
-  expect(css).not.toMatch(
-    /\.shell:not\(\[data-preview="mobile"\]\) \{\s*padding-left: 244px/,
-  );
+  // Every rule that sets the gutter must skip visitors: a later rule used to
+  // override the first one and keep 248px of empty space on public pages.
+  const gutters = [
+    ...css.matchAll(/(\.shell[^{,]*)\{\s*padding-left:\s*24[48]px/g),
+  ].map((match) => match[1]);
+  expect(gutters.length).toBeGreaterThan(0);
+  for (const selector of gutters) {
+    expect(selector).toContain(":not(.guest-shell)");
+    expect(selector).toContain(":not(.auth-shell)");
+  }
 });
 
 it("lays pending accounts out in one row on desktop", () => {
