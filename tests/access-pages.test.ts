@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { createElement } from "react";
 const m = vi.hoisted(() => ({ access: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ accessContext: m.access }));
@@ -22,6 +23,14 @@ import LogoutCleanup from "@/components/logout-cleanup";
 import System from "@/app/demo/sistema/page";
 import Agenda from "@/app/demo/cronograma/page";
 import Editor from "@/app/demo/editor/page";
+
+it("offers sign in and the public agenda after sign out", () => {
+  const html = renderToStaticMarkup(createElement(LogoutCleanup));
+  expect(html).toContain('href="/ingresar"');
+  expect(html).toContain('href="/"');
+  expect(html).toMatch(/button-primary[^>]*>Ingresar/);
+  expect(html).toMatch(/button-outline[^>]*>Volver a la agenda/);
+});
 
 beforeEach(() => vi.resetAllMocks());
 it.each(["anonymous", "unconfigured"])("blocks demos for %s", async (state) => {

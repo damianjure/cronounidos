@@ -40,7 +40,7 @@ export default function LogoutCleanup() {
       <h1>Sesión cerrada</h1>
       <p className="muted">
         {status === "ready"
-          ? "Ya podés volver a la agenda pública."
+          ? "Podés volver a ingresar o consultar la agenda pública."
           : status === "failed"
             ? "La sesión se cerró, pero no pudimos confirmar el borrado de la copia local. Cerrá otras pestañas de Crono y reintentá antes de compartir este dispositivo."
             : "Limpiando cachés del dispositivo…"}
@@ -53,7 +53,10 @@ export default function LogoutCleanup() {
           Reintentar limpieza
         </button>
       )}
-      <Link href="/" className="button button-primary">
+      <Link href="/ingresar" className="button button-primary">
+        Ingresar
+      </Link>
+      <Link href="/" className="button button-outline">
         Volver a la agenda
       </Link>
     </section>
