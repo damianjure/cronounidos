@@ -152,8 +152,13 @@ export function navigationFor(
     !member && confirmaciones,
     next,
     // Personas: Admin and Programa (incl. Colabora), and the Responsable of an
-    // area for their own team. Colabora, Solo ve and Consulta do not get it.
-    (producer || programStaff || responsible) && personas,
+    // area for their own team. A Colabora also gets the read-only directory
+    // of teammates, Responsables and Admins (row-filtered by RLS).
+    (producer ||
+      programStaff ||
+      responsible ||
+      context.areas.some((a) => a.level === "collaborator")) &&
+      personas,
     item("canciones", "/canciones", "Biblioteca de canciones"),
     item("repertorio", "/repertorio", "Repertorio y material"),
     !member && pedidos,

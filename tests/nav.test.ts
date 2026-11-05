@@ -67,6 +67,7 @@ describe("navigationFor", () => {
         "Inicio",
         "Mi área",
         "Calendario",
+        ...(level === "collaborator" ? ["Personas y equipos"] : []),
         "Biblioteca de canciones",
         "Repertorio y material",
         "Mi disponibilidad",
@@ -297,6 +298,8 @@ describe("navigation role matrix", () => {
       role: "Colabora",
       context: ctx({ areas: [area("collaborator")] }),
       ...integrante,
+      more: ["personas", ...integrante.more],
+      personasReadOnly: true,
     },
     {
       role: "Solo ve",

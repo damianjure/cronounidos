@@ -97,6 +97,7 @@ export default async function People({
     adminResult,
     contactsResult,
     contactsPermission,
+    referencesResult,
     params,
   ] = await Promise.all([
     a.client
@@ -146,6 +147,7 @@ export default async function People({
       p_permission: "manage_contacts",
       p_team: null,
     }),
+    a.client.rpc("directory_team_references", { p_org: a.orgId }),
     searchParams,
   ]);
   if (
@@ -157,7 +159,8 @@ export default async function People({
     assignResult.error ||
     editResult.error ||
     adminResult.error ||
-    contactsPermission.error
+    contactsPermission.error ||
+    referencesResult.error
   )
     throw new Error("No se pudo cargar el directorio.");
   const contacts = contactsResult.error
@@ -173,6 +176,10 @@ export default async function People({
   const teams = (teamsResult.data ?? []) as Team[];
   const roles = (rolesResult.data ?? []) as Role[];
   const members = (membersResult.data ?? []) as Membership[];
+  const references = (referencesResult.data ?? []) as {
+    person_id: string;
+    label: string;
+  }[];
   const functions = functionsResult.data ?? [];
   const permissions = await teamPermissions(
     teams,
@@ -261,6 +268,9 @@ export default async function People({
                 .map((f) => roles.find((r) => r.id === f.role_id)?.name)
                 .filter((n): n is string => Boolean(n)),
             ),
+            ...references
+              .filter((reference) => reference.person_id === person.id)
+              .map((reference) => reference.label),
           ],
           contact: (() => {
             const contact = contacts.find(

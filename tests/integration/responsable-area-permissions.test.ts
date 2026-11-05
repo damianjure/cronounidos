@@ -54,13 +54,12 @@ describe("predicates", () => {
       expect(await flag(u, "can_view_people"), `people ${u}`).toBe(true);
   });
   it("never reach Colabora, Solo ve, Consulta or an unassigned member", async () => {
-    for (const fn of [
-      "can_share_program",
-      "can_view_coverage",
-      "can_view_people",
-    ])
+    for (const fn of ["can_share_program", "can_view_coverage"])
       for (const u of [U.musicCollab, U.musicViewer, U.pastor, U.plain])
         expect(await flag(u, fn), `${fn} ${u}`).toBe(false);
+    expect(await flag(U.musicCollab, "can_view_people")).toBe(true);
+    for (const u of [U.musicViewer, U.pastor, U.plain])
+      expect(await flag(u, "can_view_people")).toBe(false);
   });
 });
 

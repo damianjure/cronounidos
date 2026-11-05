@@ -4,6 +4,11 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Slice 8 — Personas / directorio (construido con límites, 05/11/2026)
+
+- Decisión del propietario: Colabora ve a las personas de su propio equipo, a los Responsables de todos los equipos y a Administración. Datos privados de perfil permanecen restringidos. Migración `20261105020000_collaborator_people_directory.sql`; el directorio es read-only y RLS filtra filas. RLS filtra el directorio de nombres y expone la etiqueta «Responsable · Equipo» / «Administración», nunca correos ni datos privados. Solo lectura; contactos, cumpleaños y notas privadas no cambian. **Pasaron:** ESLint, TypeScript, formato, build, 1549 unitarios/195 archivos y **682 integración/63 archivos**; RLS comprueba compañeros, responsables, admins, roles denegados, tenant y etiquetas. F-01–F-07 de UX ya estaban implementados en la rama y se conservaron; no repetí la inspección en simulador/navegador. Sin E2E automatizado. Slice 8 cerrado con esos límites.
+
+
 ### Slice 7 — Repertorio y pedidos (construido con límites, 05/11/2026)
 
 - Decisiones del propietario: Responsable y Colabora de Música pueden leer la biblioteca; Pastor y Consulta pueden crear pedidos. Se registró la regla en DECISIONS. FB-E-02 implementado: la pantalla, RPC de búsqueda y RLS permiten lectura de biblioteca para `private.is_music_writer` (Responsable/Colabora de Música) sin ampliar otros roles ni cambiar escritura. Cifrados/notas mantienen su RLS actual. Migración `20261105010000_music_library_reader.sql`; tests RLS, RPC y UI focales pasan. Verificación completa: ESLint, TypeScript, formato, build, **1549 unitarios / 196 archivos** y **678 integración / 62 archivos** verdes. FB-E-03: el modelo ya representa Pastor como rol Consulta; se conserva esa autorización y su prueba de creación existente. No se amplían pedidos a otros roles. El informe de auditoría E ya daba por corregidos E-01–E-11 salvo el ajuste parcial de E-03 y FB-E-04 informativo; se inspeccionó el estado de esos componentes y se mantuvieron sus cambios existentes. **No se repitió** un recorrido autenticado de navegador en este sub-slice; los límites visuales previos constan en el informe de auditoría. Slice 7 cerrado con ese límite.

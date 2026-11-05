@@ -587,3 +587,8 @@ El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el 
 
 - El Responsable **y** Colabora de Música pueden leer la biblioteca compartida de canciones. Solo lectura de biblioteca; no cambia el permiso de escritura musical ni la visibilidad de contenido de otras áreas. Se conserva el filtro de RLS por organización; acordes/notas privadas siguen con sus políticas existentes.
 - Pastor **y** rol especial Consulta pueden crear pedidos. El modelo vigente ya representa a Pastor mediante `special_roles.role = 'consulta'`; `private.is_pastor` ya concede creación a ese rol, y se conserva la respuesta del primer destinatario como cierre. No se agrega un permiso global ni se abre el envío a otros usuarios.
+
+
+## Personas para Colabora — slice 8 — 05/11/2026
+
+- Colabora puede consultar el directorio de nombres de las personas de sus propios equipos, los Responsables de todos los equipos activos y las personas con Administración (por rol especial o permiso `administer`). No puede gestionar el directorio. Solo lectura de identidad/equipo; contactos, cumpleaños y notas privadas siguen sujetos a la audiencia y políticas previas (Admin, Responsable de Programa y Responsable del equipo de la persona). Solo ve y Consulta no reciben acceso a la página por este cambio.
