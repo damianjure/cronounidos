@@ -142,7 +142,7 @@ it("por persona: rol y cantidad de actividades, estado, «Confirmar» y «No pue
   ]);
   const html = await render();
   expect(html).toContain("Director musical, 2 actividades");
-  expect(html).toContain(">Pendiente</span>");
+  expect(html).toContain(" Pendiente</span>");
   const menu = html.match(
     /<details class="overflow-menu"[\s\S]*?<\/details>/,
   )![0];
@@ -314,4 +314,25 @@ it("does not leave middle-dot separators orphaned at the start of wrapped lines"
   expect(html).toContain("1 no puede");
   expect(html).not.toContain(" · 1 no puede");
   expect(html).not.toContain(" · 2 actividades");
+});
+
+it("distinguishes confirmation states with both color and a decorative symbol", async () => {
+  setup([
+    assignment(1, ana, "Ana Ficticia", "confirmed"),
+    assignment(2, beto, "Beto Ficticio", "pending"),
+    assignment(
+      3,
+      "20000000-0000-4000-8000-000000000003",
+      "Ceci Ficticia",
+      "unavailable",
+    ),
+  ]);
+  const html = await render({ ver: "todos" });
+  expect(html).toContain(
+    'data-tone="success"><span aria-hidden="true">✓</span>',
+  );
+  expect(html).toContain(
+    'data-tone="pending"><span aria-hidden="true">◷</span>',
+  );
+  expect(html).toContain('data-tone="alert"><span aria-hidden="true">!</span>');
 });

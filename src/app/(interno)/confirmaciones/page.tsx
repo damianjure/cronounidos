@@ -373,9 +373,16 @@ export default async function Confirmations({
                       ? "pending"
                       : personStatus(person.rows) === "unavailable"
                         ? "alert"
-                        : undefined
+                        : "success"
                   }
                 >
+                  <span aria-hidden="true">
+                    {personStatus(person.rows) === "pending"
+                      ? "◷"
+                      : personStatus(person.rows) === "unavailable"
+                        ? "!"
+                        : "✓"}
+                  </span>{" "}
                   {confirmationLabels[personStatus(person.rows)]}
                 </span>
               </div>

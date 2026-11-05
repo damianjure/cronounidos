@@ -4,7 +4,6 @@ import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { calendarSnapshot, monthRange } from "@/lib/calendar/model";
 import { staffing } from "@/lib/staffing/model";
-import { SubmitButton } from "@/components/submit-button";
 import {
   availablePeople,
   candidatesFor,
