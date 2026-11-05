@@ -102,3 +102,14 @@ describe("counts read as words, not as (s) suffixes", () => {
     expect(countLabel(0, "recurso", "recursos")).toBe("0 recursos");
   });
 });
+
+describe("titleHasDate", () => {
+  it("detects a date already written in the title", async () => {
+    const { titleHasDate } = await import("@/lib/schedule-list");
+    expect(
+      titleHasDate("ENP 2026 · Viernes 6 de noviembre", "2026-11-06"),
+    ).toBe(true);
+    expect(titleHasDate("Reunión de oración", "2026-11-06")).toBe(false);
+    expect(titleHasDate("ENP · 7 de noviembre", "2026-11-06")).toBe(false);
+  });
+});

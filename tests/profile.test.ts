@@ -75,7 +75,7 @@ describe("profileInput", () => {
 });
 
 describe("profilePrefill", () => {
-  it("Google with name and surname: only the phone is missing, and it goes first", () => {
+  it("Google keeps required fields before optional details", () => {
     const p = profilePrefill(
       {
         display_name: "Ana Pérez",
@@ -85,7 +85,7 @@ describe("profilePrefill", () => {
       },
       "google",
     );
-    expect(p.order).toEqual(["phone", "birthDate", "firstName", "lastName"]);
+    expect(p.order).toEqual(["firstName", "lastName", "phone", "birthDate"]);
     expect(p.fromProvider).toEqual(["firstName", "lastName"]);
     expect(p.values).toMatchObject({ firstName: "Ana", lastName: "Pérez" });
   });
@@ -114,12 +114,12 @@ describe("profilePrefill", () => {
     });
     expect(p.fromProvider).toEqual([]);
   });
-  it("a surname the provider did not give is listed before the name it did", () => {
+  it("required field order is stable when the provider omitted the surname", () => {
     const p = profilePrefill(
       { display_name: "Ana", first_name: "Ana", profile_completed_at: null },
       "google",
     );
-    expect(p.order).toEqual(["lastName", "phone", "birthDate", "firstName"]);
+    expect(p.order).toEqual(["firstName", "lastName", "phone", "birthDate"]);
   });
   it("after saving, the Google note disappears", () => {
     const p = profilePrefill(

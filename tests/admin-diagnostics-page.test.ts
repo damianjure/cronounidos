@@ -100,12 +100,9 @@ it("says so when nothing failed and when the backlog cannot load", async () => {
   expect(await render()).toContain("No se pudo cargar el diagnóstico.");
 });
 
-it("shows the shared denial screen without loading diagnostics when unprivileged", async () => {
+it("answers the shared 404 without loading diagnostics when unprivileged", async () => {
   m.rpc.mockResolvedValue({ data: false, error: null });
-  const html = await render();
-  expect(html).toContain("No tenés acceso a esto");
-  expect(html).toContain("Hace falta el permiso de administración.");
-  expect(html).toContain('href="/inicio">Volver a Inicio</a>');
+  await expect(render()).rejects.toThrow("404");
   expect(m.rpc).toHaveBeenCalledTimes(1);
 });
 

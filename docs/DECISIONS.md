@@ -559,3 +559,36 @@ Con GitHub Actions apagado ([entrada anterior](#github-actions-apagado--03112026
 - **Regla de fusión**: no se fusiona un PR sin el bloque de `verify` del último commit pegado en él, y sin pasos fallidos. La comprueba quien fusiona; no hay forma de imponerla desde GitHub (el plan Free no permite proteger `main`).
 - **Prettier es obligatorio** para `src/`, `tests/`, `scripts/` y los `.ts`/`.mjs` de la raíz (`npm run format`, `npm run format:check`). Se reformatearon 163 archivos en un commit de estilo aparte, comprobado con `prettier --debug-check`, lint, tipos, 1471 tests y build; ese commit está en `.git-blame-ignore-revs`.
 - **Límite reconocido**: es una convención que depende de las personas. Si se vuelve a activar Actions, `ci.yml` ya ejecuta los mismos pasos y este procedimiento pasa a ser un complemento.
+
+## Permisos del Responsable de área y 404 único — 04/11/2026
+
+Decisiones del propietario tras la auditoría UX/UI, aplicadas en la migración `20261104140000_responsable_area_permissions`:
+
+- El Responsable de un equipo (no de Programa) **edita el contenido de los bloques de su equipo**, **comparte una reunión** publicada y **ve la cobertura de puestos de su equipo**. Sigue sin `plan`, `publish` ni `operate_live`.
+- La cobertura de puestos se filtra a los equipos que lidera; la matriz de personas y la cobertura de participantes siguen solo para Producción.
+- El calendario conserva su regla (el resto solo ve las reuniones donde participa), salvo el Responsable, que ve las publicadas. Qué ve Solo ve/Consulta queda como pregunta abierta.
+- **Personas** es para Admin, Programa (incluido Colabora) y el Responsable de su equipo. Colabora, Solo ve y Consulta no la ven: se oculta el acceso, no se muestra una lista vacía.
+- Una pantalla sin permiso responde siempre el mismo 404, sin revelar si el ID existe.
+
+## Acceso a demos internas — 04/11/2026 (A-08)
+
+El propietario pidió restringir `/demo/*` tras elegir entre acceso invitado e inicio de sesión. Se exige una sesión autenticada en cada página (incluidas cuentas pendientes); no se agrega un requisito de Admin ni se conceden permisos sobre datos reales. Sin sesión o sin configuración se devuelve el mismo 404. La comprobación corre en servidor en cada solicitud, no solo en un layout. No cambia grants ni políticas RLS y no necesita una migración de base.
+
+## Participantes tras la auditoría — 04/11/2026 (FB-C-03)
+
+El propietario aceptó mantener el 404 fuera de Admin/Programa, sin ampliar visibilidad. La página se limita al acceso existente de gestión de participantes (Admin y Responsable de Programa, comprobado por `list_meeting_groups`), no muestra una lista vacía a otros perfiles. Los RPC de consulta/confirmación personal conservan sus reglas: este cambio de pantalla no modifica grants ni políticas RLS.
+
+## Calendario de Solo ve y Consulta — 05/11/2026 (FB-D-01)
+
+El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el calendario únicamente las reuniones donde participan. No se amplían permisos ni se muestran todas las reuniones publicadas por defecto. Un calendario vacío no implica error si la cuenta no participa en reuniones de ese período.
+
+
+## Auditoría UX — slice 7, FB-E-02/03 — 05/11/2026
+
+- El Responsable **y** Colabora de Música pueden leer la biblioteca compartida de canciones. Solo lectura de biblioteca; no cambia el permiso de escritura musical ni la visibilidad de contenido de otras áreas. Se conserva el filtro de RLS por organización; acordes/notas privadas siguen con sus políticas existentes.
+- Pastor **y** rol especial Consulta pueden crear pedidos. El modelo vigente ya representa a Pastor mediante `special_roles.role = 'consulta'`; `private.is_pastor` ya concede creación a ese rol, y se conserva la respuesta del primer destinatario como cierre. No se agrega un permiso global ni se abre el envío a otros usuarios.
+
+
+## Personas para Colabora — slice 8 — 05/11/2026
+
+- Colabora puede consultar el directorio de nombres de las personas de sus propios equipos, los Responsables de todos los equipos activos y las personas con Administración (por rol especial o permiso `administer`). No puede gestionar el directorio. Solo lectura de identidad/equipo; contactos, cumpleaños y notas privadas siguen sujetos a la audiencia y políticas previas (Admin, Responsable de Programa y Responsable del equipo de la persona). Solo ve y Consulta no reciben acceso a la página por este cambio.

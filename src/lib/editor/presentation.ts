@@ -1,3 +1,4 @@
+import { titleHasDate } from "@/lib/schedule-list";
 import type { EditorBlock } from "@/lib/editor/model";
 // Presentation hints only: never restrict configurable types or change their schema.
 export function searchText(value: string) {
@@ -57,6 +58,7 @@ export function blockPresentation(name: string) {
 const displayDate = (isoDate: string) => isoDate.split("-").reverse().join("/");
 // One-line schedule plus independent publication and edit states for headings.
 export function editorHeadingSummary({
+  title,
   date,
   startLocalTime,
   endLabel,
@@ -66,6 +68,7 @@ export function editorHeadingSummary({
   busy,
   dirty,
 }: {
+  title?: string;
   date: string;
   startLocalTime: string;
   endLabel: string;
@@ -80,11 +83,14 @@ export function editorHeadingSummary({
   }).format(totalMinutes);
   const otherDay =
     endDate && endDate !== date ? ` (${displayDate(endDate)})` : "";
+  // The title often carries the date already; do not repeat it.
+  const datePrefix =
+    title && titleHasDate(title, date) ? "" : `${displayDate(date)} · `;
   return {
     schedule:
       totalMinutes > 0
-        ? `${displayDate(date)} · ${startLocalTime}–${endLabel}${otherDay} · ${minutes} min`
-        : `${displayDate(date)} · ${startLocalTime} · sin actividades`,
+        ? `${datePrefix}${startLocalTime}–${endLabel}${otherDay} · ${minutes} min`
+        : `${datePrefix}${startLocalTime} · sin actividades`,
     // The draft is always what is edited; the pill says whether a published
     // version exists alongside it, the note says what publishing affects.
     draftBadge: published

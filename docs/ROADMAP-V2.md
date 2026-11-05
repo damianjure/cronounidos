@@ -2,6 +2,8 @@
 
 **Fecha:** 23/10/2026. **Estado:** dirección prioritaria aprobada por el propietario; plan técnico propuesto, implementación no iniciada.
 
+> **Actualización 05/11/2026:** el cierre local de los arreglos de auditoría UX (slices 0–9) es trabajo de mantenimiento independiente; no inicia ni marca como hechas las unidades V2-0–V2-6. Ver el estado de entrega y sus pendientes de certificación en [STATUS.md](STATUS.md).
+
 > **Precisiones del 26/10/2026:** [módulos, roles y permisos](producto/MODULOS-ROLES-Y-PERMISOS-2026-10-26.md) amplía la definición a Pastor, Escenario/backline y producción temporal. El propietario confirmó productores múltiples que conducen/habilitan conducción, designación temporal por administración/productores autorizados y pedidos del pastor directos al equipo sin edición/aprobación del programa. Incorporar estos contratos en V2-0 antes de diseñar permisos/vistas/cues; lista/nombres de módulos, vigencias, cierre y protocolo fino siguen por decidir. No inicia implementación ni convierte el plan técnico previo en contrato cerrado; [DECISIONS](DECISIONS.md) separa los criterios confirmados.
 
 Evolucionar Crono US para que cada persona sepa qué debe hacer y cuándo, reutilizando el cronograma, permisos y motor en vivo existentes. No crear otra aplicación ni reconstruir el scaffolding.

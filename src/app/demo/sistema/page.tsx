@@ -1,13 +1,15 @@
+import { requireDemoSession } from "@/lib/auth-pages";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Button } from "@/components/ui/button";
 import { isLength, tokenGroups } from "@/lib/design-system";
 
-// Read at build time: the catalog always matches src/app/tokens.css.
-export const dynamic = "force-static";
+// Read from the single token source, after checking the session.
+export const dynamic = "force-dynamic";
 export const metadata = { title: "Sistema de diseño" };
 
-export default function DesignSystem() {
+export default async function DesignSystem() {
+  await requireDemoSession();
   const groups = tokenGroups(
     readFileSync(join(process.cwd(), "src/app/tokens.css"), "utf8"),
   );

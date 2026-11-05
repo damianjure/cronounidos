@@ -1,3 +1,14 @@
+## Auditoría UX/UI — slices 0–9 construidos en rama local, 04–05/11/2026
+
+Continuación local en `feat/ux-audit-fixes-2`; sin push, PR, merge, despliegue ni cambios remotos. Se cerraron los arreglos de UX y permisos aprobados para los slices 3–9; los slices 0–2 ya estaban hechos en esta rama. Referencias: [STATUS actual](STATUS.md), [decisiones](DECISIONS.md) y [guía de continuidad](UX-AUDIT-CONTINUATION.md).
+
+- Slices 3–6: acceso/cuenta y `/salida`; editor/revisión; en vivo, puestos, participantes y equipo; confirmaciones, cobertura, calendario y avisos; lector offline con tokens y temas. La rama contiene `be2c5f0`, `e9f07f3`, `753b23d`, `4f37bbe`, `5c5ed28`, `f3755c3`, `00c5401`, `6ec2f96`, `92e077e`, `9b39e43`, `b02d7e1`, `4eb4acf`, `1f27f08`, `012f689`, `8cdff1a`, `e19028d`, `238cb28`, `16d848f`, `7bd9e9e` y `de7d140` (entre otros de documentación).
+- Slice 7: biblioteca musical de solo lectura para Responsable/Colabora Música y conservación de la autorización de pedidos de Consulta/Pastor; migración `20261105010000_music_library_reader.sql`. Commits `93b9d37`, `783b137`.
+- Slice 8: directorio de referentes para Colabora —compañeros propios, Responsables de todos los equipos y Administración— sin ampliar lectura de datos privados; migración `20261105020000_collaborator_people_directory.sql`. Commit `f4c8e0f`.
+- Slice 9: revisión del editor, `/cronograma/contenidos` y `/feedback/admin` en build de producción; documentación de límites y pendientes. Commits `02b5f60` y `000ed21`.
+- Verificación final local: ESLint, TypeScript, Prettier, build, **1549 pruebas unitarias / 195 archivos**, **682 de integración / 63 archivos**; tests live/predicados adicionales, **25/25**. Editor a 390 px sin overlay «1 Issue» ni desborde; contenido y feedback admin cargaron.
+- Límites abiertos: E2E CLI bloqueado antes de ejecutar por `EPERM` en `test-results/pr-1-1-focused`; faltan certificación visual de Colabora con `operate_live`, simulador iPhone 17e, PWA instalada/offline y algunos recorridos autenticados. Lista consolidada en [STATUS.md](STATUS.md#pendientes-de-verificaci%C3%B3n-ux-sin-cambios-de-producto-autorizados). Estos son pendientes de certificación, no defectos confirmados.
+
 ## Pantalla de acceso denegado, títulos de página y paleta Everforest — fusionado en `main` ([#124](https://github.com/damianjure/cronounidos/pull/124))
 
 > Movido desde «En curso» de [STATUS.md](STATUS.md) el 04/11/2026, al fusionarse el PR.

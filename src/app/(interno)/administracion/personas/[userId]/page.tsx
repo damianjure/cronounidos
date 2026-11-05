@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { SubmitButton } from "@/components/submit-button";
 import { requireAccess } from "@/lib/auth";
-import { AccessDenied } from "@/components/access-denied";
 import {
   accessSummary,
   selectableLevels,
@@ -41,8 +40,7 @@ export default async function AdminMemberCard({
     { p_org: a.orgId, p_permission: "administer", p_team: null },
   );
   if (permError) throw new Error("No se pudieron verificar los permisos.");
-  if (!allowed)
-    return <AccessDenied reason="Hace falta el permiso de administración." />;
+  if (!allowed) notFound();
   const [member, people, teams, areaRoles, special, grants] = await Promise.all(
     [
       a.client

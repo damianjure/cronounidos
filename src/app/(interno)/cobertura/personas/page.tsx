@@ -1,9 +1,9 @@
+import { notFound } from "next/navigation";
+import { CoverageMeetingPicker } from "@/components/coverage-meeting-picker";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
-import { AccessDenied } from "@/components/access-denied";
 import { calendarSnapshot, monthRange } from "@/lib/calendar/model";
 import { staffing } from "@/lib/staffing/model";
-import { SubmitButton } from "@/components/submit-button";
 import {
   availablePeople,
   candidatesFor,
@@ -15,9 +15,6 @@ import { staffPosition } from "@/app/(interno)/cronograma/[id]/puestos/actions";
 // «Personas» view of the coverage matrix (U13): who confirmed, who has not
 // answered, who is not available, who is free. Tapping an EMPTY position lists
 // the people available for it; assigning goes through the existing flow.
-const onlyProduction =
-  "Esta sección es para Admin y el Responsable de Programa.";
-
 export const metadata = { title: "Matriz de personas" };
 
 export default async function PeopleMatrix({
@@ -44,7 +41,7 @@ export default async function PeopleMatrix({
   const forbidden = (calendar.error ?? { message: "" }).message.includes(
     "Forbidden",
   );
-  if (forbidden) return <AccessDenied reason={onlyProduction} />;
+  if (forbidden) notFound();
   if (calendar.error) throw new Error("No se pudo consultar el calendario.");
   const meetings = calendarSnapshot.parse(calendar.data).meetings;
   const selected = meetings.find((m) => m.id === query.reunion) ?? meetings[0];
@@ -67,10 +64,10 @@ export default async function PeopleMatrix({
     const { data: canPlan } = await access.client.rpc("can_edit_meetings", {
       p_org: access.orgId,
     });
-    if (!canPlan) return <AccessDenied reason={onlyProduction} />;
+    if (!canPlan) notFound();
     return (
       <>
-        <h1>Matriz · Personas</h1>
+        <h1>Matriz de cobertura</h1>
         {tabs}
         <p className="panel empty">No hay reuniones en este mes.</p>
       </>
@@ -80,8 +77,7 @@ export default async function PeopleMatrix({
     access.client.rpc("people_matrix", { p_meeting: selected.id }),
     access.client.rpc("get_meeting_staffing", { p_meeting: selected.id }),
   ]);
-  if (matrix.error?.message.includes("Forbidden"))
-    return <AccessDenied reason={onlyProduction} />;
+  if (matrix.error?.message.includes("Forbidden")) notFound();
   if (matrix.error || staff.error)
     throw new Error("No se pudo consultar la matriz de personas.");
   const groups = groupByState(peopleMatrix.parse(matrix.data));
@@ -105,22 +101,19 @@ export default async function PeopleMatrix({
   const byPosition = new Map(options);
   return (
     <>
-      <h1>Matriz · Personas</h1>
+      <div className="page-heading">
+        <div>
+          <h1>Matriz de cobertura</h1>
+          <p className="muted">Personas de la reunión seleccionada.</p>
+        </div>
+      </div>
       {tabs}
-      <form className="field" method="get">
-        <input type="hidden" name="month" value={month} />
-        <label>
-          Reunión{" "}
-          <select name="reunion" defaultValue={selected.id}>
-            {meetings.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.date} · {m.title}
-              </option>
-            ))}
-          </select>
-        </label>{" "}
-        <SubmitButton>Ver</SubmitButton>
-      </form>
+      <CoverageMeetingPicker
+        month={month}
+        selected={selected.id}
+        meetings={meetings}
+      />
+      <p className="muted">{selected.title}</p>
       <div className="grid">
         {groups.map((g) => (
           <section className="panel" key={g.state} data-state={g.state}>

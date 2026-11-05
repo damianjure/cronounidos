@@ -54,5 +54,7 @@ export async function respondAssignments(form: FormData) {
     `/cronograma/${value.meetingId}/puestos`,
   ])
     revalidatePath(path);
-  redirect(`${url}&ok=1`);
+  redirect(
+    `${url}&ok=1&guardada=${value.personId}#respuesta-${value.personId}`,
+  );
 }

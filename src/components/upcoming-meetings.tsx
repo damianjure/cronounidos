@@ -3,6 +3,7 @@ import { timeLabel } from "@/lib/date-label";
 import {
   durationLabel,
   meetingDayLabel,
+  upperFirst,
   type PublicMeeting,
 } from "@/lib/agenda/public-summary";
 
@@ -17,7 +18,7 @@ export function UpcomingMeetings({
     <div className="upcoming">
       <section className="panel upcoming-next">
         <p className="pill">Próxima reunión</p>
-        <h2>{meetingDayLabel(next.startsAt, next.timezone)}</h2>
+        <h2>{upperFirst(meetingDayLabel(next.startsAt, next.timezone))}</h2>
         <p className="upcoming-when">
           <time dateTime={next.startsAt}>
             {timeLabel(next.startsAt, next.timezone)}
@@ -43,7 +44,9 @@ export function UpcomingMeetings({
             {later.map((m) => (
               <li key={m.id}>
                 <Link href={`/reuniones/${m.id}`}>
-                  <span>{meetingDayLabel(m.startsAt, m.timezone)}</span>
+                  <span>
+                    {upperFirst(meetingDayLabel(m.startsAt, m.timezone))}
+                  </span>
                   <time dateTime={m.startsAt}>
                     {timeLabel(m.startsAt, m.timezone)}
                   </time>

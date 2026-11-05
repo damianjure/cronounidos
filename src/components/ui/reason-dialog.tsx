@@ -7,8 +7,13 @@ export type ReasonOptions = {
   description: string;
   confirmLabel: string;
   cancelLabel: string;
+  // Accepted length of the reason; defaults to 3–300 characters.
+  minLength?: number;
+  maxLength?: number;
 };
-// Asks for a short reason (3–300 characters); resolves null when cancelled.
+const DEFAULT_MIN = 3;
+const DEFAULT_MAX = 300;
+// Asks for a short reason; resolves null when cancelled.
 export function useReasonPrompt() {
   const [options, setOptions] = useState<ReasonOptions | null>(null);
   const [text, setText] = useState("");
@@ -36,6 +41,8 @@ export function useReasonPrompt() {
       }),
     [],
   );
+  const min = options?.minLength ?? DEFAULT_MIN;
+  const max = options?.maxLength ?? DEFAULT_MAX;
   const dialog = (
     <AlertDialog.Root
       open={Boolean(options)}
@@ -63,14 +70,14 @@ export function useReasonPrompt() {
             id={fieldId}
             className="reason-input"
             value={text}
-            maxLength={300}
+            maxLength={max}
             aria-invalid={invalid || undefined}
             aria-describedby={invalid ? `${fieldId}-error` : undefined}
             onChange={(event) => setText(event.target.value)}
           />
           {invalid && (
             <p id={`${fieldId}-error`} className="error" role="alert">
-              Escribí un motivo de 3 a 300 caracteres.
+              {reasonRangeMessage(min, max)}
             </p>
           )}
           <div className="confirm-actions">
@@ -80,7 +87,7 @@ export function useReasonPrompt() {
             <Button
               onClick={() => {
                 const reason = text.trim();
-                if (reason.length < 3 || reason.length > 300) {
+                if (reason.length < min || reason.length > max) {
                   setInvalid(true);
                   return;
                 }
@@ -95,4 +102,10 @@ export function useReasonPrompt() {
     </AlertDialog.Root>
   );
   return [dialog, ask] as const;
+}
+
+export function reasonRangeMessage(min: number, max: number) {
+  return min <= 1
+    ? `Escribí un motivo de hasta ${max} caracteres.`
+    : `Escribí un motivo de ${min} a ${max} caracteres.`;
 }

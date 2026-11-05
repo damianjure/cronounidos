@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import {
   RequiredLabel,
   RequiredLegend,
@@ -10,7 +11,6 @@ import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/submit-button";
 import { BlockTypeForm } from "@/components/editor/block-type-form";
 import { fieldDefinition } from "@/lib/editor/model";
-import { AccessDenied } from "@/components/access-denied";
 import { OverflowMenu } from "@/components/overflow-menu";
 import {
   editorContext,
@@ -44,8 +44,7 @@ export default async function Catalogos({
   try {
     a = await editorContext();
   } catch (error) {
-    if (error instanceof EditorPermissionDeniedError)
-      return <AccessDenied reason={error.reason} />;
+    if (error instanceof EditorPermissionDeniedError) notFound();
     throw error;
   }
   const [types, templates, meetings, params] = await Promise.all([
@@ -78,7 +77,7 @@ export default async function Catalogos({
           <h1>Tipos y plantillas</h1>
           <p className="muted">
             Los cambios de definición afectan a nuevas instancias. Las reuniones
-            existentes conservan su snapshot.
+            existentes conservan la definición con la que se crearon.
           </p>
         </div>
         <Button asChild variant="outline">

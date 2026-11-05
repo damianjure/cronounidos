@@ -105,7 +105,10 @@ it("fila de editor: fecha, nombre, pastilla de estado y «Abrir editor» a la vi
   const html = await render();
   const [, rowMenu] = menus(html);
   expect(html).toContain('<time dateTime="2026-11-08">');
-  expect(html).toMatch(/<span class="pill[^"]*">Borrador<\/span>/);
+  expect(html).toMatch(
+    /<span class="pill[^"]*" data-state="draft"[^>]*>Borrador<\/span>/,
+  );
+  expect(html).toContain("Solo la ven quienes la editan.");
   expect(html).toContain("Abrir editor");
   expect(rowMenu).toContain("Cancelar reunión");
   expect(rowMenu).toContain("Ver cronograma");

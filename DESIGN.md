@@ -61,6 +61,10 @@ Notas de la migración:
 
 Antes de implementar, comprobar contraste de texto, controles y foco en cada combinación real; las imágenes aprobadas no pasaron una auditoría de accesibilidad. La dirección oscura (A63) usa fondo unificado lateral/contenido, paneles carbón diferenciados y acento celeste (antes azul); referencia: `.impeccable/mocks/decision/crono-mobile/tareas-escritorio-oscuro-propuesta.png`. Son valores de intención, no igualdad píxel a píxel con la imagen. Los estados semánticos conservan etiquetas y significado: no se convierten al azul.
 
+## Pantalla sin conexión — 04/11/2026
+
+El lector offline conserva los mismos tokens y el tema claro/oscuro/sistema de la aplicación (incluido el cambio desde otra pestaña). `/offline.css` se genera de `src/app/tokens.css` más un layout de lectura; no contiene una paleta mantenida aparte. El service worker guarda ese CSS público junto al HTML y el lector, nunca documentos autenticados. Al cambiar estos recursos o los tokens usados por el lector se debe renovar la versión de caché del worker (ahora `v7`) para actualizar instalaciones anteriores. La escala es de 16 px con los títulos/espaciados de tokens; sin red usa el respaldo Avenir Next / Segoe UI / sans-serif, sin descargar una fuente nueva. Se mantiene la copia de solo lectura, su caducidad y el vínculo estricto con la cuenta.
+
 ## Escalas
 
 Definidas en `tokens.css` (30/10/2026). En `globals.css` ya se usan donde el valor coincidía exactamente (sin cambio visual: 248 espaciados, 35 tamaños de fuente, 38 pesos y 43 radios).

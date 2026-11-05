@@ -16,6 +16,9 @@ export const reviewSchema = z
   .nullable();
 export type MeetingReview = z.infer<typeof reviewSchema>;
 
+export const DRAFT_REQUIRED_MESSAGE =
+  "Primero editá el cronograma: no hay cambios para revisar.";
+
 export const PENDING_LABEL = "En espera de aprobación";
 export const SENT_MESSAGE =
   "Enviado. En espera de aprobación de Responsable de Programa.";
@@ -29,24 +32,36 @@ export function reviewPanelState({
   dirty,
   busy,
   blockCount,
+  revisionId,
+  publishedRevisionId,
 }: {
   canPublish: boolean;
   review: MeetingReview;
   dirty: boolean;
   busy: boolean;
   blockCount: number;
+  revisionId: string | null;
+  publishedRevisionId: string | null;
 }) {
+  // The snapshot falls back to the published revision when no draft exists.
+  const hasSavedDraft =
+    revisionId !== null && revisionId !== publishedRevisionId;
   const pending = review?.status === "pending";
   const returned = review?.status === "returned";
   // The sender may resend a pending review whose draft changed since sending:
   // the database refreshes the covered version without repeating the notice.
   const resubmit = pending && Boolean(review?.stale);
+  const maySubmit = !canPublish && (!pending || resubmit);
   return {
-    showSubmit: !canPublish && (!pending || resubmit),
-    resubmit: !canPublish && resubmit,
-    submitDisabled: busy || dirty || blockCount === 0,
-    submitNote: dirty
-      ? "Guardá el borrador antes de enviarlo a revisión."
+    showSubmit: maySubmit && hasSavedDraft,
+    resubmit: !canPublish && hasSavedDraft && resubmit,
+    submitDisabled: busy || dirty || !hasSavedDraft || blockCount === 0,
+    submitNote: maySubmit
+      ? dirty
+        ? "Guardá el borrador antes de enviarlo a revisión."
+        : !hasSavedDraft
+          ? DRAFT_REQUIRED_MESSAGE
+          : null
       : null,
     showPending: pending,
     showReview: canPublish && pending,
@@ -56,4 +71,10 @@ export function reviewPanelState({
         ? "El borrador se editó después de enviarlo."
         : null,
   };
+}
+
+// A successful save increments the server version; a pending review now covers
+// an older version, even if the editor stays open instead of reloading.
+export function reviewAfterSave(review: MeetingReview): MeetingReview {
+  return review?.status === "pending" ? { ...review, stale: true } : review;
 }

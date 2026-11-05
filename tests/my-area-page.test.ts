@@ -74,7 +74,7 @@ it("picks area and meeting with two selects in a plain GET form", async () => {
   expect(html).toMatch(/<select[^>]*name="meeting"/);
   expect(html).not.toContain('aria-label="Áreas"');
   expect(html).not.toContain('aria-label="Reuniones"');
-  expect(html).toContain("Encuentro B · ");
+  expect(html).toContain("8 nov · Encuentro B");
 });
 
 it("marks the current area and meeting as selected", async () => {
@@ -163,4 +163,12 @@ it("no next step remains when every task is done", async () => {
 it("a viewer sees the «Solo ver» chip", async () => {
   mount([{ teamId: uid(10), name: "Música", level: "viewer" }]);
   expect(await render()).toContain("Solo ver");
+});
+
+it("marks pending area state as pending, never as ready", async () => {
+  withPrep(() => prep([]));
+  const html = await render();
+  expect(html).toMatch(
+    /class="pill" data-tone="pending"[^>]*>.*Pendiente<\/span>/,
+  );
 });

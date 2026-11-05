@@ -1,0 +1,59 @@
+import { expect, it } from "vitest";
+import {
+  rhythmLabel,
+  startOffsetLabel,
+  closingOffsetLabel,
+} from "@/lib/live/presentation";
+import { liveFocus, liveSnapshot, liveTiming } from "@/lib/live/model";
+const initial = liveSnapshot.parse({
+  meetingId: "10000000-0000-4000-8000-000000000001",
+  revisionId: "10000000-0000-4000-8000-000000000002",
+  title: "Ficticia",
+  timezone: "UTC",
+  version: 1,
+  status: "running",
+  canOperate: true,
+  startedAt: "2026-11-04T10:00:00Z",
+  closedAt: null,
+  activeBlockId: "10000000-0000-4000-8000-000000000003",
+  serverNow: "2026-11-04T10:12:00Z",
+  blocks: [
+    {
+      id: "10000000-0000-4000-8000-000000000003",
+      name: "Actividad",
+      durationSeconds: 600,
+      plannedStart: "2026-11-04T10:09:00Z",
+      actualStart: "2026-11-04T10:00:00Z",
+      actualEnd: null,
+      status: "running",
+    },
+  ],
+});
+it("gives overtime precedence over the earlier start", () => {
+  const now = Date.parse(initial.serverNow);
+  expect(rhythmLabel(liveFocus(initial, liveTiming(initial, now), now))).toBe(
+    "Pasado 2 min",
+  );
+});
+it.each([
+  [0, "En hora"],
+  [-540, "9 min adelantado"],
+  [120, "2 min demorado"],
+  [50000, "Programada para otro día"],
+])("labels start offset %s without signed jargon", (seconds, label) => {
+  expect(startOffsetLabel(Number(seconds))).toBe(label);
+});
+it("does not call free time overtime", () => {
+  const snapshot = {
+    ...initial,
+    blocks: initial.blocks.map((b) => ({ ...b, kind: "free" as const })),
+  };
+  const now = Date.parse(snapshot.serverNow);
+  expect(
+    rhythmLabel(liveFocus(snapshot, liveTiming(snapshot, now), now)),
+  ).toBeNull();
+});
+
+it("does not call a much earlier closure a meeting planned for another day", () => {
+  expect(closingOffsetLabel(-13 * 3600)).toBe("13 h adelantado");
+});

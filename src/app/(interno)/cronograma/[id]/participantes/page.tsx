@@ -44,6 +44,19 @@ export default async function Participants({
   const query = await searchParams;
   const access = await requireAccess();
   if (access.state !== "approved") return null;
+  // Keep the page behind the existing production guard. Personal confirmation
+  // RPCs keep their narrower read rules; this does not change database grants.
+  const groupsResult = await access.client.rpc("list_meeting_groups", {
+    p_org: access.orgId,
+  });
+  if (groupsResult.error) {
+    if (
+      groupsResult.error.code === "42501" ||
+      groupsResult.error.message.includes("Forbidden")
+    )
+      notFound();
+    throw new Error("No se pudieron verificar los permisos de participantes.");
+  }
   const listed = await access.client.rpc("list_meeting_participants", {
     p_meeting: id,
   });
@@ -68,12 +81,9 @@ export default async function Participants({
           .order("sort_order")
       ).data ?? [])
     : [];
-  // Groups and people to add are Producción's: anyone else only sees their rows.
-  const groupsResult = await access.client.rpc("list_meeting_groups", {
-    p_org: access.orgId,
-  });
-  const production = !groupsResult.error;
-  const groups = production ? groupRows.parse(groupsResult.data) : [];
+  // The page guard above has already established production access.
+  const production = true;
+  const groups = groupRows.parse(groupsResult.data);
   const people = production
     ? ((
         await access.client
@@ -87,9 +97,14 @@ export default async function Participants({
   const summary = participantCoverage(rows);
   return (
     <>
-      <h1>Participantes · {meeting.data?.title ?? "Reunión"}</h1>
+      <div className="page-heading">
+        <div>
+          <h1>Participantes</h1>
+          <p className="muted">{meeting.data?.title ?? "Reunión"}</p>
+        </div>
+      </div>
       {production ? (
-        <EditorTabs id={id} current="puestos" />
+        <EditorTabs id={id} current="participantes" />
       ) : (
         <p>
           <Link href={`/cronograma/${id}`}>Volver al cronograma</Link>
@@ -110,11 +125,17 @@ export default async function Participants({
           )}
         </p>
       )}
-      <p className="notice">
-        Cada participante o grupo cuenta como un puesto requerido en la
-        cobertura: {summary.confirmed}/{summary.total} confirmados. Los
-        invitados de una vez no están acá: siguen en el editor.
-      </p>
+      <details className="page-help">
+        <summary>
+          Cómo cuentan en la cobertura · {summary.confirmed}/{summary.total}{" "}
+          confirmados
+        </summary>
+        <p>
+          Cada participante o grupo cuenta como un puesto requerido en la
+          cobertura: {summary.confirmed}/{summary.total} confirmados. Los
+          invitados de una vez no están acá: siguen en el editor.
+        </p>
+      </details>
       {production && (
         <section className="panel">
           <h2>Agregar al bloque</h2>

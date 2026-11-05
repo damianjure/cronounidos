@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { Avatar } from "@/components/avatar";
 import { initials } from "@/lib/avatar";
 import { avatarUrls } from "@/lib/profile-photo";
@@ -9,7 +10,6 @@ import {
   InvitationActions,
 } from "@/components/directory/access-forms";
 import { requireAccess } from "@/lib/auth";
-import { AccessDenied } from "@/components/access-denied";
 import { SubmitButton } from "@/components/submit-button";
 import { AdminTabs } from "@/components/admin/admin-tabs";
 import {
@@ -33,8 +33,7 @@ export default async function Admin({
     { p_org: a.orgId, p_permission: "administer", p_team: null },
   );
   if (permError) throw new Error("No se pudieron verificar los permisos.");
-  if (!allowed)
-    return <AccessDenied reason="Hace falta el permiso de administración." />;
+  if (!allowed) notFound();
   const requestsResult = await a.client
     .from("directory_access_requests")
     .select(
@@ -156,9 +155,9 @@ export default async function Admin({
         <section className="panel">
           <h2>Solicitudes pendientes</h2>
           <p className="muted">
-            Editor permite cronogramas y contenidos, sin gestión de contactos,
-            cuentas o permisos. La aprobación agrega permisos: no revoca accesos
-            anteriores. Revisá los permisos efectivos si cambiás un perfil.
+            Aprobar agrega permisos; no revoca los anteriores. El Editor
+            gestiona cronogramas y contenidos, sin contactos, cuentas ni
+            permisos.
           </p>
           <ul className="member-list">
             {data
@@ -194,7 +193,6 @@ export default async function Admin({
                         )}
                       </div>
                     </div>
-                    <p className="footer-note">Cuenta: {m.user_id}</p>
                     <form action={approveMember}>
                       <input type="hidden" name="orgId" value={a.orgId} />
                       <input type="hidden" name="userId" value={m.user_id} />

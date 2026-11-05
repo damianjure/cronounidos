@@ -43,15 +43,24 @@ const assignment = (
   teamName: "Música",
   roleName,
   activity,
-  history: [],
+  history: [] as {
+    event: string;
+    at: string;
+    status: string | null;
+    previousStatus: string | null;
+  }[],
 });
 
-function setup(assignments: ReturnType<typeof assignment>[]) {
+function setup(
+  assignments: ReturnType<typeof assignment>[],
+  title = "General",
+  date = "2026-10-25",
+) {
   m.rpc.mockImplementation((name: string) => {
     if (name === "confirmation_meetings")
       return Promise.resolve({
         data: [
-          { id: meetingId, title: "General", date: "2026-10-25" },
+          { id: meetingId, title, date },
           { id: otherMeeting, title: "Jóvenes", date: "2026-11-01" },
         ],
         error: null,
@@ -60,8 +69,8 @@ function setup(assignments: ReturnType<typeof assignment>[]) {
       return Promise.resolve({
         data: {
           meetingId,
-          title: "General",
-          date: "2026-10-25",
+          title,
+          date,
           assignments,
         },
         error: null,
@@ -87,10 +96,10 @@ beforeEach(() => {
 it("una pestaña por reunión con día corto y nombre; la elegida queda marcada", async () => {
   setup([assignment(1, ana, "Ana Ficticia", "pending")]);
   const html = await render();
-  expect(html).toContain("25 oct · General");
-  expect(html).toContain("1 nov · Jóvenes");
-  expect(html).toMatch(/<a aria-current="page"[^>]*>25 oct · General<\/a>/);
-  expect(html).not.toMatch(/<a aria-current="page"[^>]*>1 nov · Jóvenes<\/a>/);
+  expect(html).toContain('aria-label="25 oct · General"');
+  expect(html).toContain('aria-label="1 nov · Jóvenes"');
+  expect(html).toMatch(/<a aria-current="page"[^>]*>25 oct<\/a>/);
+  expect(html).not.toMatch(/<a aria-current="page"[^>]*>1 nov<\/a>/);
 });
 
 it("resume cuántos confirmaron y cuántos faltan", async () => {
@@ -132,8 +141,8 @@ it("por persona: rol y cantidad de actividades, estado, «Confirmar» y «No pue
     assignment(2, beto, "Beto Ficticio", "pending", "Cierre"),
   ]);
   const html = await render();
-  expect(html).toContain("Director musical · 2 actividades");
-  expect(html).toContain(">Pendiente</span>");
+  expect(html).toContain("Director musical, 2 actividades");
+  expect(html).toContain(" Pendiente</span>");
   const menu = html.match(
     /<details class="overflow-menu"[\s\S]*?<\/details>/,
   )![0];
@@ -166,4 +175,164 @@ it("el resumen no se anuncia como estado: «Respuestas guardadas» sigue siendo 
   const html = await render({ ok: "1" });
   expect(html.match(/role="status"/g)).toHaveLength(1);
   expect(html).toMatch(/role="status"[^>]*>Respuestas guardadas/);
+});
+
+it("uses short meeting tabs without duplicating the title", async () => {
+  setup([assignment(1, ana, "Ana Ficticia", "pending")]);
+  const html = await render();
+  expect(html).toContain('aria-label="25 oct · General"');
+  expect(html).toContain(">25 oct</a>");
+  expect(html).not.toContain(">25 oct · General</a>");
+});
+
+it("marks each current answer instead of offering the same response again", async () => {
+  setup([
+    assignment(1, beto, "Beto Ficticio", "confirmed"),
+    assignment(2, beto, "Beto Ficticio", "pending", "Cierre"),
+    assignment(3, beto, "Beto Ficticio", "unavailable", "Oración"),
+  ]);
+  const html = await render({ ver: "todos" });
+  expect(html).toContain('aria-label="Estado actual: Confirmado"');
+  expect(html).toContain('aria-label="Estado actual: No disponible"');
+  expect(html).toContain(">Volver a pendiente</button>");
+});
+
+it("marks a single already-confirmed assignment without offering Confirmar again", async () => {
+  setup([assignment(1, ana, "Ana Ficticia", "confirmed")]);
+  const html = await render({ ver: "todos" });
+  expect(html).toContain('aria-label="Estado actual: Confirmado"');
+  expect(html).not.toContain(">Confirmar</button>");
+});
+
+it("does not repeat the date when it is already included in the meeting title", async () => {
+  setup(
+    [assignment(1, ana, "Ana Ficticia", "pending")],
+    "Encuentro · Domingo 25 de octubre",
+  );
+  const html = await render();
+  expect(html).toContain("<h2>Encuentro · Domingo 25 de octubre</h2>");
+  expect(html).not.toContain("Domingo 25 de octubre · 25 de octubre de 2026");
+});
+it("keeps the date visible when the title does not contain it", async () => {
+  setup([assignment(1, ana, "Ana Ficticia", "pending")]);
+  expect(await render()).toContain("<h2>General · 25 de octubre de 2026</h2>");
+});
+
+it("provides full-width decline form with a Spanish prompt, cancel and server fields", async () => {
+  setup([assignment(1, beto, "Beto Ficticio", "pending")]);
+  const html = await render();
+  expect(html).toContain('class="decline-form"');
+  expect(html).toContain("¿Por qué no podés? (mínimo 3 caracteres)");
+  expect(html).toContain('placeholder="Escribí el motivo…"');
+  expect(html).toContain('name="reason"');
+  expect(html).toContain('name="expected"');
+  expect(html).toContain("Avisar que no puedo");
+  expect(html).toContain(">Cancelar</button>");
+});
+
+it("marks a single unavailable assignment without offering the same decline again", async () => {
+  setup([assignment(1, ana, "Ana Ficticia", "unavailable")]);
+  const html = await render({ ver: "todos" });
+  expect(html).toContain('aria-label="Estado actual: No disponible"');
+  expect(html).not.toContain(">No puedo</summary>");
+  expect(html).toContain(">Volver a pendiente</button>");
+});
+
+it("only calls it undo when the last response actually replaced pending", async () => {
+  const confirmed = {
+    ...assignment(1, beto, "Beto Ficticio", "confirmed"),
+    history: [
+      {
+        event: "responded",
+        at: "2026-10-25T13:00:00Z",
+        status: "confirmed",
+        previousStatus: "pending",
+      },
+    ],
+  };
+  setup([confirmed, assignment(2, beto, "Beto Ficticio", "pending", "Cierre")]);
+  expect(await render({ ver: "todos" })).toContain(">Deshacer</button>");
+  const afterDecline = {
+    ...confirmed,
+    history: [
+      {
+        event: "responded",
+        at: "2026-10-25T13:00:00Z",
+        status: "confirmed",
+        previousStatus: "unavailable",
+      },
+    ],
+  };
+  setup([
+    afterDecline,
+    assignment(2, beto, "Beto Ficticio", "pending", "Cierre"),
+  ]);
+  const html = await render({ ver: "todos" });
+  expect(html).not.toContain(">Deshacer</button>");
+  expect(html).toContain(">Volver a pendiente</button>");
+});
+
+it("keeps the just-saved confirmed person in pending view with feedback at the card", async () => {
+  setup([
+    assignment(1, ana, "Ana Ficticia", "confirmed"),
+    assignment(2, beto, "Beto Ficticio", "pending"),
+  ]);
+  const html = await render({ ok: "1", guardada: ana });
+  expect(html).toContain('id="respuesta-' + ana + '"');
+  expect(html).toContain("Asignaciones de Ana Ficticia");
+  expect(html).toContain("Respuesta guardada en esta tarjeta.");
+  expect(html.indexOf("Respuesta guardada en esta tarjeta.")).toBeGreaterThan(
+    html.indexOf("Asignaciones de Ana Ficticia"),
+  );
+});
+
+it("offers exact undo for one response whose prior state was pending", async () => {
+  const item = {
+    ...assignment(1, ana, "Ana Ficticia", "confirmed"),
+    history: [
+      {
+        event: "responded",
+        at: "2026-10-25T13:00:00Z",
+        status: "confirmed",
+        previousStatus: "pending",
+      },
+    ],
+  };
+  setup([item]);
+  const html = await render({ ver: "todos", ok: "1", guardada: ana });
+  expect(html).toContain(">Deshacer</button>");
+  expect(html).toContain('name="expected"');
+});
+
+it("does not leave middle-dot separators orphaned at the start of wrapped lines", async () => {
+  setup([
+    assignment(1, beto, "Beto Ficticio", "pending"),
+    assignment(2, beto, "Beto Ficticio", "unavailable", "Cierre"),
+  ]);
+  const html = await render();
+  expect(html).toContain("Director musical, 2 actividades");
+  expect(html).toContain("1 no puede");
+  expect(html).not.toContain(" · 1 no puede");
+  expect(html).not.toContain(" · 2 actividades");
+});
+
+it("distinguishes confirmation states with both color and a decorative symbol", async () => {
+  setup([
+    assignment(1, ana, "Ana Ficticia", "confirmed"),
+    assignment(2, beto, "Beto Ficticio", "pending"),
+    assignment(
+      3,
+      "20000000-0000-4000-8000-000000000003",
+      "Ceci Ficticia",
+      "unavailable",
+    ),
+  ]);
+  const html = await render({ ver: "todos" });
+  expect(html).toContain(
+    'data-tone="success"><span aria-hidden="true">✓</span>',
+  );
+  expect(html).toContain(
+    'data-tone="pending"><span aria-hidden="true">◷</span>',
+  );
+  expect(html).toContain('data-tone="alert"><span aria-hidden="true">!</span>');
 });

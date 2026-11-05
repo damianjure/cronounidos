@@ -163,7 +163,7 @@ test("directorio: persona, equipo, rol e integrante por UI", async ({
   });
   await page
     .getByRole("navigation", { name: "Secciones del directorio" })
-    .getByRole("link", { name: "Invitaciones y accesos", exact: true })
+    .getByRole("link", { name: "Accesos", exact: true })
     .click();
   await expect(
     page.getByRole("link", {
@@ -1161,7 +1161,7 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
       await expect(
         tab
           .getByRole("navigation", { name: "Secciones del directorio" })
-          .getByRole("link", { name: "Invitaciones y accesos", exact: true }),
+          .getByRole("link", { name: "Accesos", exact: true }),
       ).toHaveCount(0);
       await expect(
         tab

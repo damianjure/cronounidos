@@ -3,7 +3,6 @@ import Link from "next/link";
 import { z } from "zod";
 import { readLive } from "./actions";
 import { LiveConsole } from "@/components/live/live-console";
-import { AccessDenied } from "@/components/access-denied";
 export const metadata = { title: "En vivo" };
 
 export default async function LivePage({
@@ -14,8 +13,8 @@ export default async function LivePage({
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const result = await readLive(id);
-  if (!result.ok && result.denied)
-    return <AccessDenied reason={result.message} />;
+  // Same 404 as a meeting that does not exist: no hint about which ones do.
+  if (!result.ok && result.denied) notFound();
   if (!result.ok)
     return (
       <>

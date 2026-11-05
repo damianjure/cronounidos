@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
+import { reviewPanelState } from "@/lib/editor/review";
 import { emptyBlock } from "@/lib/editor/model";
 
 // Slice 12 (S6): «Enviar a revisión». A Colabora who prepares the draft hands it
@@ -194,6 +195,27 @@ describe("review submission", () => {
         admin,
         `select public.publish_editor_snapshot('${other.meetingId}',${other.version},'${metadata}'::jsonb,'${blocks("X")}'::jsonb)`,
       );
+      const editor = (
+        await actor(
+          programCollab,
+          `select public.get_editor_snapshot('${other.meetingId}') s`,
+        )
+      ).rows[0].s as {
+        revisionId: string | null;
+        publishedRevisionId: string | null;
+      };
+      // The API falls back to published content, but it is not a draft to send.
+      expect(editor.revisionId).toBe(editor.publishedRevisionId);
+      expect(
+        reviewPanelState({
+          ...editor,
+          canPublish: false,
+          review: null,
+          dirty: false,
+          busy: false,
+          blockCount: 1,
+        }).showSubmit,
+      ).toBe(false);
       const v = (
         await db.query<{ version: number }>(
           `select version from public.meetings where id='${other.meetingId}'`,

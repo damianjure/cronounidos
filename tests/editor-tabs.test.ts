@@ -24,3 +24,11 @@ it("la navegación se nombra y «Ver sin editar» ya no flota entre las pestaña
   expect(html).toContain('aria-label="Secciones de la reunión"');
   expect(html).not.toContain("Ver sin editar");
 });
+
+it("marks a dedicated Participantes tab only when that page is selected", () => {
+  const html = renderToStaticMarkup(
+    h(EditorTabs, { id, current: "participantes" }),
+  );
+  expect(html).toMatch(/aria-current="page"[^>]*href="[^"]+\/participantes"/);
+  expect(html).not.toMatch(/aria-current="page"[^>]*href="[^"]+\/puestos"/);
+});

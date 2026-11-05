@@ -22,7 +22,7 @@ const render = (
     }),
   );
 
-it("Google: asks first for what Google lacks and marks what it brought", () => {
+it("Google: required names precede optional fields and retain provider hints", () => {
   const html = render(
     {
       display_name: "Ana Pérez",
@@ -32,8 +32,8 @@ it("Google: asks first for what Google lacks and marks what it brought", () => {
     },
     "google",
   );
-  expect(html.indexOf('name="phone"')).toBeLessThan(
-    html.indexOf('name="firstName"'),
+  expect(html.indexOf('name="firstName"')).toBeLessThan(
+    html.indexOf('name="phone"'),
   );
   expect(html).toContain('value="Ana"');
   expect(html).toContain("Tomado de tu cuenta de Google.");

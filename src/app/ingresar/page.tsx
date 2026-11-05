@@ -1,8 +1,12 @@
+import { redirectSignedIn } from "@/lib/auth-pages";
 import { googleAuthEnabled } from "@/lib/google-auth";
 import Link from "next/link";
 import { AuthForm } from "@/components/auth-form";
 import { supabaseConfig } from "@/lib/env";
 import { SetupNotice } from "@/components/setup-notice";
+// Session-dependent pages must not freeze the unconfigured build state.
+export const dynamic = "force-dynamic";
+
 export const metadata = { title: "Ingresar" };
 
 export default async function Login({
@@ -10,6 +14,7 @@ export default async function Login({
 }: {
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
+  await redirectSignedIn();
   const params = await searchParams;
   return (
     <>
@@ -20,7 +25,7 @@ export default async function Login({
             ? "Falta conectar Supabase para verificar el enlace."
             : params.error === "google"
               ? "No se completó el acceso con Google. Intentá de nuevo o usá tu correo."
-              : "El enlace no es válido o expiró. Solicitá uno nuevo."}
+              : "El enlace no es válido o venció."}
           {params.error !== "configuracion" && params.error !== "google" && (
             <>
               {" "}

@@ -11,6 +11,8 @@ import {
   listHref,
   escapeSearch,
   statusLabel,
+  stateHint,
+  titleHasDate,
   liveLabel,
 } from "@/lib/schedule-list";
 import { CancelMeetingForm } from "@/components/editor/cancel-meeting-form";
@@ -158,19 +160,34 @@ export default async function Schedule({
             const cancelled = m.status === "cancelled";
             const open = !cancelled && m.status !== "finished";
             return (
-              <li key={m.id}>
+              <li key={m.id} data-state={m.status}>
                 <div className="schedule-row">
                   <div className="schedule-row-main">
                     <h2>
                       <Link href={`/cronograma/${m.id}/ver`}>{m.title}</Link>
                     </h2>
                     <p className="muted">
-                      <time dateTime={m.date}>{dateLabel(m.date)}</time>{" "}
-                      <span className="pill">{statusLabel(m.status)}</span>
+                      {!titleHasDate(m.title, m.date) && (
+                        <time dateTime={m.date}>{dateLabel(m.date)}</time>
+                      )}{" "}
+                      <span
+                        className="pill schedule-state"
+                        data-state={m.status}
+                        data-tone={
+                          m.status === "draft"
+                            ? "pending"
+                            : m.status === "cancelled"
+                              ? "alert"
+                              : undefined
+                        }
+                      >
+                        {statusLabel(m.status)}
+                      </span>
                       {m.draft_revision_id && m.published_revision_id
                         ? " · Con cambios sin publicar"
                         : ""}
                     </p>
+                    <p className="schedule-state-hint">{stateHint(m.status)}</p>
                   </div>
                   <div className="meeting-row-actions">
                     {open && permission.data && (

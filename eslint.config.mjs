@@ -6,6 +6,7 @@ export default defineConfig([
   ...ts,
   globalIgnores([
     ".claude/worktrees/**", // Copias de trabajo locales de otras sesiones.
+    ".worktrees/**",
     ".next/**",
     ".next-*/**",
     "coverage/**",

@@ -10,6 +10,9 @@ import { initials } from "@/lib/avatar";
 import { avatarUrls } from "@/lib/profile-photo";
 import { profileCompletion } from "@/lib/profile";
 import { serverClient } from "@/lib/supabase/server";
+// Session-dependent pages must not freeze the unconfigured build state.
+export const dynamic = "force-dynamic";
+
 export const metadata = { title: "Acceso pendiente" };
 
 export default async function Pending({
@@ -30,6 +33,7 @@ export default async function Pending({
     profile_completed_at?: string | null;
   } | null = null;
   let photo: string | undefined;
+  let invitationReason: string | undefined;
   if (a.state === "pending") {
     const client = await serverClient();
     // An administrator invited this email: if this is that very account and its
@@ -37,6 +41,7 @@ export default async function Pending({
     // invitation, another email, expired, admin role) stays pending as before,
     // and a failed or missing call never blocks the page.
     const claimed = await client.rpc("claim_my_invitation");
+    invitationReason = claimed.error ? undefined : claimed.data?.reason;
     if (claimed.data?.approved === true) redirect("/inicio");
     ({ data: own } = await client
       .from("profiles")
@@ -53,14 +58,15 @@ export default async function Pending({
   const params = await searchParams;
   const configured = accessRequestOrgSlug() !== null;
   return (
-    <section className="panel auth-form">
+    <section className="panel auth-form pending-account">
       <h1>Estamos revisando tu cuenta</h1>
       <p className="muted" style={{ marginTop: 16 }}>
-        Un líder tiene que aprobarla. Te avisamos por correo.
+        Un líder tiene que aprobarla.
       </p>
       {!configured || params.error === "configuracion" ? (
         <p role="status" className="form-message">
-          No se puede solicitar acceso en este momento. Avisale a un líder.
+          Todavía no podemos enviar tu solicitud. Escribile a tu líder y él
+          puede invitarte.
         </p>
       ) : (
         params.error && (
@@ -68,6 +74,16 @@ export default async function Pending({
             No se pudo solicitar acceso. Intentá nuevamente.
           </p>
         )
+      )}
+      {invitationReason === "expired" && (
+        <p className="notice" role="status">
+          Tu invitación venció. Pedí acceso y un líder la revisa.
+        </p>
+      )}
+      {invitationReason === "needs_admin" && (
+        <p className="notice" role="status">
+          Esta invitación necesita a un administrador.
+        </p>
       )}
       {params.perfil && (
         <p role="status" className="form-message">
@@ -111,7 +127,11 @@ export default async function Pending({
       )}
       {configured && (
         <form action={requestAccess}>
-          <SubmitButton>Solicitar acceso</SubmitButton>
+          <SubmitButton disabled={params.solicitado === "1"}>
+            {params.solicitado === "1"
+              ? "Solicitud enviada"
+              : "Solicitar acceso"}
+          </SubmitButton>
         </form>
       )}
       <Link href="/" className="button">

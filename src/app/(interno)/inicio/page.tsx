@@ -7,6 +7,7 @@ import { profileCompletion } from "@/lib/profile";
 import { ChevronRight } from "lucide-react";
 import { appPath } from "@/lib/app-path";
 import { dateLabel, timeLabel } from "@/lib/date-label";
+import { titleHasDate } from "@/lib/schedule-list";
 import { listFilters } from "@/lib/schedule-list";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
@@ -291,15 +292,18 @@ export default async function Dashboard() {
               {nextMeeting.title}
             </Link>
           </h2>
-          <p>
-            <time dateTime={nextMeeting.date}>
-              {dateLabel(nextMeeting.date)}
-            </time>
-          </p>
+          {!titleHasDate(nextMeeting.title, nextMeeting.date) && (
+            <p>
+              <time dateTime={nextMeeting.date}>
+                {dateLabel(nextMeeting.date)}
+              </time>
+            </p>
+          )}
           {totalAreas > 0 && (
             <>
               <p className="home-next-areas">
                 Áreas listas {readyAreas} de {totalAreas}
+                {readyAreas === 0 ? " · Sin empezar" : ""}
               </p>
               <div
                 className="home-progress"
