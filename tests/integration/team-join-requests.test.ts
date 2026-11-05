@@ -127,3 +127,19 @@ it("nobody can write the table directly", async () => {
 it("a person with no invitation cannot request teams", async () => {
   await expect(submit(2, [media])).rejects.toThrow();
 });
+it("a rejected team is not counted as sent and stays rejected", async () => {
+  await resolve(2, (await requestId(music))!, false).catch(() => undefined);
+  const media_ = (await requestId(media))!;
+  expect(media_).toBeDefined();
+  const sent = await submit(10, [media]);
+  expect(sent[0].r).toBe(0);
+  expect((await rows(10)).find((r) => r.team_id === media)?.status).toBe(
+    "rejected",
+  );
+});
+it("a suspended account cannot request teams", async () => {
+  await db.exec(
+    `update public.memberships set status='suspended' where user_id='${invitee}'`,
+  );
+  await expect(submit(10, [music])).rejects.toThrow();
+});

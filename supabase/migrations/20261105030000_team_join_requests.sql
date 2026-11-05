@@ -49,6 +49,7 @@ declare
   v_person uuid;
   v_team uuid;
   v_count integer := 0;
+  v_n integer;
 begin
   if auth.uid() is null then raise exception 'Not authenticated'; end if;
   select r.person_id into v_person
@@ -58,6 +59,9 @@ begin
     and (r.expires_at is null or r.expires_at > now())
   order by r.invited_at desc nulls last limit 1;
   if v_person is null then raise exception 'No invitation'; end if;
+  if exists (select 1 from public.memberships m where m.org_id = p_org and m.user_id = auth.uid() and m.status = 'suspended') then
+    raise exception 'Suspended account';
+  end if;
 
   update public.team_join_requests
      set status = 'cancelled', decided_at = now()
@@ -76,7 +80,8 @@ begin
     on conflict (org_id, user_id, team_id) do update
       set status = 'pending', requested_at = now(), decided_by = null, decided_at = null
       where public.team_join_requests.status = 'cancelled';
-    v_count := v_count + 1;
+    get diagnostics v_n = row_count;
+    v_count := v_count + v_n;
   end loop;
   return v_count;
 end $$;
