@@ -16,7 +16,7 @@ Rama: feat/invitaciones-sin-friccion · Entrega: ask-on-risk · Runner: vitest (
 ## Tasks
 - T1 · S2,S3,S7 · inline · Migración: tabla de solicitudes de equipo + RLS + funciones (enviar, resolver) + tests de integración · Risk: item 2 (seguridad/RLS) y 1 (migración) · HECHO · 5a743e6 + corrección de avisos del verificador (sin bloqueos; conteo de rechazados y cuenta suspendida) · integración 692/692
 - T2 · S4,S5,S8,A1 · inline · Migración: vincular al reclamar invitación + función de sugerencia/vínculo propio verificado + tests · Risk: item 2 · HECHO · ed06264 + corrección (contacto no roba personas con invitación vigente) · integración 708/708 · verificador sin bloqueos
-- T3 · S1 · inline · UI: paso de equipos al aceptar (lee equipos de la invitación; confirmar/corregir/agregar) + tests · pendiente
+- T3 · S1 · inline · UI: paso de equipos al aceptar (lee equipos de la invitación; confirmar/corregir/agregar) + tests · HECHO · my_team_invitation (solo lectura, solo la invitación propia) + «Tus equipos» en /completar-perfil · suite completa 2284/2284, eslint y tsc limpios · sin verificador independiente (solo lectura propia)
 - T4 · S3 · inline · UI: bandeja de solicitudes para admin y responsable · pendiente
 - T5 · S5 · inline · UI: sugerencia de un clic en «Vincular tu cuenta» · pendiente
 - T6 · cierre · docs/STATUS.md, DECISIONS si corresponde, verificación completa · pendiente
