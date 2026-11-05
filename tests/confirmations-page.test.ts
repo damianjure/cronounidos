@@ -212,3 +212,23 @@ it("keeps the date visible when the title does not contain it", async () => {
   setup([assignment(1, ana, "Ana Ficticia", "pending")]);
   expect(await render()).toContain("<h2>General · 25 de octubre de 2026</h2>");
 });
+
+it("provides full-width decline form with a Spanish prompt, cancel and server fields", async () => {
+  setup([assignment(1, beto, "Beto Ficticio", "pending")]);
+  const html = await render();
+  expect(html).toContain('class="decline-form"');
+  expect(html).toContain("¿Por qué no podés? (mínimo 3 caracteres)");
+  expect(html).toContain('placeholder="Escribí el motivo…"');
+  expect(html).toContain('name="reason"');
+  expect(html).toContain('name="expected"');
+  expect(html).toContain("Avisar que no puedo");
+  expect(html).toContain(">Cancelar</button>");
+});
+
+it("marks a single unavailable assignment without offering the same decline again", async () => {
+  setup([assignment(1, ana, "Ana Ficticia", "unavailable")]);
+  const html = await render({ ver: "todos" });
+  expect(html).toContain('aria-label="Estado actual: No disponible"');
+  expect(html).not.toContain(">No puedo</summary>");
+  expect(html).toContain(">Volver a pendiente</button>");
+});

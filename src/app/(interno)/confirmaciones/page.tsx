@@ -1,3 +1,4 @@
+import { DeclineForm } from "@/components/confirmations/decline-form";
 import Link from "next/link";
 import { dateLabel, dateTimeLabel, shortDateLabel } from "@/lib/date-label";
 import { notFound } from "next/navigation";
@@ -77,25 +78,7 @@ function ResponseForm({
           No disponible
         </button>
       ) : (
-        <details>
-          <summary>No puedo</summary>
-          <form action={respondAssignments}>
-            {hidden}
-            <label>
-              ¿Por qué no podés?
-              <textarea
-                name="reason"
-                required
-                minLength={3}
-                maxLength={300}
-                rows={2}
-              />
-            </label>
-            <SubmitButton name="status" value="unavailable" variant="outline">
-              Enviar
-            </SubmitButton>
-          </form>
-        </details>
+        <DeclineForm hidden={hidden} />
       )}
     </div>
   );
@@ -144,25 +127,18 @@ function PersonActions({
         )}
       </form>
       {/* Declining always carries a reason the leader can read. */}
-      <details>
-        <summary>No puedo</summary>
-        <form action={respondAssignments}>
-          {hidden}
-          <label>
-            ¿Por qué no podés?
-            <textarea
-              name="reason"
-              required
-              minLength={3}
-              maxLength={300}
-              rows={2}
-            />
-          </label>
-          <SubmitButton name="status" value="unavailable" variant="outline">
-            Enviar
-          </SubmitButton>
-        </form>
-      </details>
+      {person.rows.every((row) => row.status === "unavailable") ? (
+        <button
+          type="button"
+          className="button button-outline"
+          disabled
+          aria-label="Estado actual: No disponible"
+        >
+          No disponible
+        </button>
+      ) : (
+        <DeclineForm hidden={hidden} />
+      )}
       <OverflowMenu label={`Más opciones de ${person.name}`}>
         <form action={respondAssignments}>
           {hidden}
