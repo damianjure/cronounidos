@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { CoverageMeetingPicker } from "@/components/coverage-meeting-picker";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { calendarSnapshot, monthRange } from "@/lib/calendar/model";
@@ -67,7 +68,7 @@ export default async function PeopleMatrix({
     if (!canPlan) notFound();
     return (
       <>
-        <h1>Matriz · Personas</h1>
+        <h1>Matriz de cobertura</h1>
         {tabs}
         <p className="panel empty">No hay reuniones en este mes.</p>
       </>
@@ -101,22 +102,19 @@ export default async function PeopleMatrix({
   const byPosition = new Map(options);
   return (
     <>
-      <h1>Matriz · Personas</h1>
+      <div className="page-heading">
+        <div>
+          <h1>Matriz de cobertura</h1>
+          <p className="muted">Personas de la reunión seleccionada.</p>
+        </div>
+      </div>
       {tabs}
-      <form className="field" method="get">
-        <input type="hidden" name="month" value={month} />
-        <label>
-          Reunión{" "}
-          <select name="reunion" defaultValue={selected.id}>
-            {meetings.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.date} · {m.title}
-              </option>
-            ))}
-          </select>
-        </label>{" "}
-        <SubmitButton>Ver</SubmitButton>
-      </form>
+      <CoverageMeetingPicker
+        month={month}
+        selected={selected.id}
+        meetings={meetings}
+      />
+      <p className="muted">{selected.title}</p>
       <div className="grid">
         {groups.map((g) => (
           <section className="panel" key={g.state} data-state={g.state}>

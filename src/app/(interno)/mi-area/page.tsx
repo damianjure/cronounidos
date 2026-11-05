@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
-import { dateLabel } from "@/lib/date-label";
+import { AreaPicker } from "@/components/area/area-picker";
 import { listFilters } from "@/lib/schedule-list";
 import { loadNavContext } from "@/lib/nav-context";
 import { isProducer } from "@/lib/nav";
@@ -155,31 +155,13 @@ export default async function MyArea({
         </section>
       ) : (
         <>
-          <form method="get" className="area-picker">
-            {areas.length > 1 && (
-              <label className="field">
-                Área
-                <select name="area" defaultValue={area.id}>
-                  {areas.map((x) => (
-                    <option key={x.id} value={x.id}>
-                      {x.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            <label className="field">
-              Reunión
-              <select name="meeting" defaultValue={meeting?.id}>
-                {meetings.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.title} · {dateLabel(m.date)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <SubmitButton variant="outline">Ver</SubmitButton>
-          </form>
+          <AreaPicker
+            areas={areas}
+            area={area.id}
+            meetings={meetings}
+            meeting={meeting?.id}
+          />
+          {meeting && <p className="muted">{meeting.title}</p>}
           {meeting && (
             <Preparation
               client={a.client}

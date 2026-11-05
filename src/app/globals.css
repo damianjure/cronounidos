@@ -4784,3 +4784,10 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   color: var(--status-gray);
   border-color: var(--control);
 }
+.coverage-meeting-picker { margin-block: var(--space-4); }
+.coverage-meeting-picker > button { justify-self: start; }
+.area-team-list { display:grid; gap:var(--space-2); list-style:none; padding:0; margin-block:var(--space-4); }
+.area-team-link { display:flex; justify-content:space-between; align-items:center; gap:var(--space-3); min-height:52px; padding:var(--space-3); border:1px solid var(--line); border-radius:var(--radius); background:var(--panel); color:var(--text); text-decoration:none; }
+.area-team-link[aria-current="page"] { border-color:var(--accent); font-weight:var(--weight-bold); }
+/* More specific than the generic first-link-in-list compact rule. */
+.area-team-list li > a.area-team-link { display:flex; min-height:52px; }

@@ -74,7 +74,7 @@ it("picks area and meeting with two selects in a plain GET form", async () => {
   expect(html).toMatch(/<select[^>]*name="meeting"/);
   expect(html).not.toContain('aria-label="Áreas"');
   expect(html).not.toContain('aria-label="Reuniones"');
-  expect(html).toContain("Encuentro B · ");
+  expect(html).toContain("8 nov · Encuentro B");
 });
 
 it("marks the current area and meeting as selected", async () => {

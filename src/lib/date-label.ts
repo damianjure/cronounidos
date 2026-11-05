@@ -60,3 +60,26 @@ export function dateTimeLabel(value: string | number | Date, timeZone: string) {
     ? timeFormatter(timeZone, false, true).format(date).replace(", ", " ")
     : "—";
 }
+
+// Preserve distinguishing names; only remove a separate trailing segment that
+// repeats the same date. Invalid dates stay visible rather than being guessed.
+export function meetingOptionLabel(iso: string, title: string) {
+  const long = dateLabel(iso);
+  if (long === iso) return `${iso} · ${title}`;
+  const day = long.replace(/ de \d{4}$/, "");
+  const segments = title.split(" · ");
+  const last = segments.at(-1)?.toLocaleLowerCase("es-AR") ?? "";
+  const dateText = day.toLocaleLowerCase("es-AR");
+  if (
+    segments.length > 1 &&
+    (last === dateText ||
+      last.endsWith(` ${dateText}`) ||
+      last.endsWith(` ${long.toLocaleLowerCase("es-AR")}`))
+  )
+    segments.pop();
+  const weekday = new Intl.DateTimeFormat("es-AR", {
+    weekday: "short",
+    timeZone: "UTC",
+  }).format(new Date(`${iso}T12:00:00Z`));
+  return `${weekday} ${shortDateLabel(iso)} · ${segments.join(" · ")}`;
+}
