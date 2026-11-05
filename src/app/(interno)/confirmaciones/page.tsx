@@ -41,37 +41,62 @@ function ResponseForm({
       />
     </>
   );
+  const status = rows[0]?.status;
   return (
     <div className="editor-toolbar">
       <form action={respondAssignments} className="editor-toolbar">
         {hidden}
-        <SubmitButton name="status" value="confirmed" variant="outline">
-          Confirmar
-        </SubmitButton>
-        <SubmitButton name="status" value="pending" variant="ghost">
-          Volver a pendiente
-        </SubmitButton>
+        {status === "confirmed" ? (
+          <button
+            type="button"
+            className="button button-outline"
+            disabled
+            aria-label="Estado actual: Confirmado"
+          >
+            ✓ Confirmado
+          </button>
+        ) : (
+          <SubmitButton name="status" value="confirmed" variant="outline">
+            Confirmar
+          </SubmitButton>
+        )}
+        {status !== "pending" && (
+          <SubmitButton name="status" value="pending" variant="outline">
+            Deshacer
+          </SubmitButton>
+        )}
       </form>
       {/* Declining always carries a reason the leader can read. */}
-      <details>
-        <summary>No puedo</summary>
-        <form action={respondAssignments}>
-          {hidden}
-          <label>
-            ¿Por qué no podés?
-            <textarea
-              name="reason"
-              required
-              minLength={3}
-              maxLength={300}
-              rows={2}
-            />
-          </label>
-          <SubmitButton name="status" value="unavailable" variant="outline">
-            Enviar
-          </SubmitButton>
-        </form>
-      </details>
+      {status === "unavailable" ? (
+        <button
+          type="button"
+          className="button button-outline"
+          disabled
+          aria-label="Estado actual: No disponible"
+        >
+          No disponible
+        </button>
+      ) : (
+        <details>
+          <summary>No puedo</summary>
+          <form action={respondAssignments}>
+            {hidden}
+            <label>
+              ¿Por qué no podés?
+              <textarea
+                name="reason"
+                required
+                minLength={3}
+                maxLength={300}
+                rows={2}
+              />
+            </label>
+            <SubmitButton name="status" value="unavailable" variant="outline">
+              Enviar
+            </SubmitButton>
+          </form>
+        </details>
+      )}
     </div>
   );
 }
@@ -103,9 +128,20 @@ function PersonActions({
     <div className="person-actions">
       <form action={respondAssignments} className="editor-toolbar">
         {hidden}
-        <SubmitButton name="status" value="confirmed" variant="outline">
-          Confirmar
-        </SubmitButton>
+        {person.rows.every((row) => row.status === "confirmed") ? (
+          <button
+            type="button"
+            className="button button-outline"
+            disabled
+            aria-label="Estado actual: Confirmado"
+          >
+            ✓ Confirmado
+          </button>
+        ) : (
+          <SubmitButton name="status" value="confirmed" variant="outline">
+            Confirmar
+          </SubmitButton>
+        )}
       </form>
       {/* Declining always carries a reason the leader can read. */}
       <details>
@@ -193,6 +229,14 @@ export default async function Confirmations({
       throw new Error("No se pudieron verificar los permisos de puestos.");
     canStaff = !staff.error;
   }
+  const longDate = snapshot ? dateLabel(snapshot.date) : "";
+  const shortLongDate = longDate.replace(/ de \d{4}$/, "");
+  const titleIncludesDate =
+    snapshot &&
+    shortLongDate !== snapshot.date &&
+    snapshot.title
+      .toLocaleLowerCase("es-AR")
+      .includes(shortLongDate.toLocaleLowerCase("es-AR"));
   const showAll = query.ver === "todos";
   const totals = summarize(snapshot?.assignments ?? []);
   const everyone = groupByPerson(snapshot?.assignments ?? []);
@@ -243,7 +287,8 @@ export default async function Confirmations({
       {snapshot && (
         <>
           <h2>
-            {snapshot.title} · {dateLabel(snapshot.date)}
+            {snapshot.title}
+            {!titleIncludesDate && ` · ${longDate}`}
           </h2>
           <nav className="page-links" aria-label="Acciones de la reunión">
             <Link href={`/cronograma/${snapshot.meetingId}/participantes`}>

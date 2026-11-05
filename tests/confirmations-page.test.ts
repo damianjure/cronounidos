@@ -46,12 +46,16 @@ const assignment = (
   history: [],
 });
 
-function setup(assignments: ReturnType<typeof assignment>[]) {
+function setup(
+  assignments: ReturnType<typeof assignment>[],
+  title = "General",
+  date = "2026-10-25",
+) {
   m.rpc.mockImplementation((name: string) => {
     if (name === "confirmation_meetings")
       return Promise.resolve({
         data: [
-          { id: meetingId, title: "General", date: "2026-10-25" },
+          { id: meetingId, title, date },
           { id: otherMeeting, title: "Jóvenes", date: "2026-11-01" },
         ],
         error: null,
@@ -60,8 +64,8 @@ function setup(assignments: ReturnType<typeof assignment>[]) {
       return Promise.resolve({
         data: {
           meetingId,
-          title: "General",
-          date: "2026-10-25",
+          title,
+          date,
           assignments,
         },
         error: null,
@@ -174,4 +178,37 @@ it("uses short meeting tabs without duplicating the title", async () => {
   expect(html).toContain('aria-label="25 oct · General"');
   expect(html).toContain(">25 oct</a>");
   expect(html).not.toContain(">25 oct · General</a>");
+});
+
+it("marks each current answer instead of offering the same response again", async () => {
+  setup([
+    assignment(1, beto, "Beto Ficticio", "confirmed"),
+    assignment(2, beto, "Beto Ficticio", "pending", "Cierre"),
+    assignment(3, beto, "Beto Ficticio", "unavailable", "Oración"),
+  ]);
+  const html = await render({ ver: "todos" });
+  expect(html).toContain('aria-label="Estado actual: Confirmado"');
+  expect(html).toContain('aria-label="Estado actual: No disponible"');
+  expect(html).toContain(">Deshacer</button>");
+});
+
+it("marks a single already-confirmed assignment without offering Confirmar again", async () => {
+  setup([assignment(1, ana, "Ana Ficticia", "confirmed")]);
+  const html = await render({ ver: "todos" });
+  expect(html).toContain('aria-label="Estado actual: Confirmado"');
+  expect(html).not.toContain(">Confirmar</button>");
+});
+
+it("does not repeat the date when it is already included in the meeting title", async () => {
+  setup(
+    [assignment(1, ana, "Ana Ficticia", "pending")],
+    "Encuentro · Domingo 25 de octubre",
+  );
+  const html = await render();
+  expect(html).toContain("<h2>Encuentro · Domingo 25 de octubre</h2>");
+  expect(html).not.toContain("Domingo 25 de octubre · 25 de octubre de 2026");
+});
+it("keeps the date visible when the title does not contain it", async () => {
+  setup([assignment(1, ana, "Ana Ficticia", "pending")]);
+  expect(await render()).toContain("<h2>General · 25 de octubre de 2026</h2>");
 });
