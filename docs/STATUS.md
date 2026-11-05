@@ -8,7 +8,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 - `/salida`: «Ingresar» como acción principal y agenda como secundaria, sin alterar la limpieza. Commit `7329ffb` subido a `main`; pasaron 22 tests focales, typecheck, lint, formato, 2232 tests generales y build local de producción. Falta prueba visual autenticada; despliegue no verificado.
 - Los slices UX 0–9 fueron incorporados a `main` mediante PR #139; las referencias anteriores a ausencia de merge describen el estado previo. Sus límites de certificación permanecen abiertos.
-- Menú de cuenta: construcción local parcial con Mi espacio, Mis datos y Cerrar sesión; reutiliza el cierre con Escape/clic externo y quita los enlaces provisionales del sidebar. ESLint y formato focales pasan. Faltan foto/iniciales, pruebas y verificación visual; no está terminado. Invitaciones sin fricción siguen pendientes.
+- Menú de cuenta: incluye Mi espacio, Mis datos y Cerrar sesión; reutiliza el cierre con Escape/clic externo. El avatar local usa foto firmada o iniciales cuando no hay foto o Storage devuelve un error. Pasaron 9 pruebas nuevas de menú y avatar con dependencias simuladas. Falta probar con sesión real y verificar teclado, foco y diseño en móvil/escritorio; la imagen aún no vuelve a iniciales si el navegador falla al cargar una URL ya firmada. Invitaciones sin fricción siguen pendientes.
 
 ### Slice 9 — Cierre de auditoría (construido con límites, 05/11/2026)
 

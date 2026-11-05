@@ -2,7 +2,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Clock, Ellipsis, UserRound } from "lucide-react";
+import { Clock, Ellipsis } from "lucide-react";
 import { Button } from "./ui/button";
 import { MobileLayoutContext } from "./use-mobile-layout";
 import { LinkProgress } from "./link-progress";
@@ -16,6 +16,7 @@ import { useNavContext } from "./use-nav-context";
 import { navIcons as icons } from "./nav-icons";
 import { LogoutForm } from "./logout-form";
 import { SubmitButton } from "./submit-button";
+import { AccountAvatar } from "./account-avatar";
 // Starts empty and needs Supabase Realtime, so it loads after hydration.
 const LiveMessageBanner = dynamic(
   () =>
@@ -177,7 +178,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <NoticeBell />
               <details className="overflow-menu" data-menu>
                 <summary aria-label="Menú de cuenta" title="Menú de cuenta">
-                  <UserRound size={20} aria-hidden="true" />
+                  <AccountAvatar key={path} path={path} />
                 </summary>
                 <div className="overflow-menu-panel">
                   <Link href="/inicio">Mi espacio</Link>
