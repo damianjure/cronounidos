@@ -577,3 +577,7 @@ El propietario pidió restringir `/demo/*` tras elegir entre acceso invitado e i
 ## Participantes tras la auditoría — 04/11/2026 (FB-C-03)
 
 El propietario aceptó mantener el 404 fuera de Admin/Programa, sin ampliar visibilidad. La página se limita al acceso existente de gestión de participantes (Admin y Responsable de Programa, comprobado por `list_meeting_groups`), no muestra una lista vacía a otros perfiles. Los RPC de consulta/confirmación personal conservan sus reglas: este cambio de pantalla no modifica grants ni políticas RLS.
+
+## Calendario de Solo ve y Consulta — 05/11/2026 (FB-D-01)
+
+El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el calendario únicamente las reuniones donde participan. No se amplían permisos ni se muestran todas las reuniones publicadas por defecto. Un calendario vacío no implica error si la cuenta no participa en reuniones de ese período.

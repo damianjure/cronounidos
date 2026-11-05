@@ -226,8 +226,9 @@ export default async function Confirmations({
             key={meeting.id}
             href={tabHref(meeting.id, showAll)}
             aria-current={meeting.id === selected ? "page" : undefined}
+            aria-label={`${shortDateLabel(meeting.date)} · ${meeting.title}`}
           >
-            {shortDateLabel(meeting.date)} · {meeting.title}
+            {shortDateLabel(meeting.date)}
           </Link>
         ))}
       </nav>

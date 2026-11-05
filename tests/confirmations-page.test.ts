@@ -87,10 +87,10 @@ beforeEach(() => {
 it("una pestaña por reunión con día corto y nombre; la elegida queda marcada", async () => {
   setup([assignment(1, ana, "Ana Ficticia", "pending")]);
   const html = await render();
-  expect(html).toContain("25 oct · General");
-  expect(html).toContain("1 nov · Jóvenes");
-  expect(html).toMatch(/<a aria-current="page"[^>]*>25 oct · General<\/a>/);
-  expect(html).not.toMatch(/<a aria-current="page"[^>]*>1 nov · Jóvenes<\/a>/);
+  expect(html).toContain('aria-label="25 oct · General"');
+  expect(html).toContain('aria-label="1 nov · Jóvenes"');
+  expect(html).toMatch(/<a aria-current="page"[^>]*>25 oct<\/a>/);
+  expect(html).not.toMatch(/<a aria-current="page"[^>]*>1 nov<\/a>/);
 });
 
 it("resume cuántos confirmaron y cuántos faltan", async () => {
@@ -166,4 +166,12 @@ it("el resumen no se anuncia como estado: «Respuestas guardadas» sigue siendo 
   const html = await render({ ok: "1" });
   expect(html.match(/role="status"/g)).toHaveLength(1);
   expect(html).toMatch(/role="status"[^>]*>Respuestas guardadas/);
+});
+
+it("uses short meeting tabs without duplicating the title", async () => {
+  setup([assignment(1, ana, "Ana Ficticia", "pending")]);
+  const html = await render();
+  expect(html).toContain('aria-label="25 oct · General"');
+  expect(html).toContain(">25 oct</a>");
+  expect(html).not.toContain(">25 oct · General</a>");
 });
