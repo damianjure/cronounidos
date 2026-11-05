@@ -143,3 +143,19 @@ describe("area status visual semantics", () => {
     expect(stateTone("not_involved")).toBe("neutral");
   });
 });
+
+it("does not color the selected pending or inactive controls as ready", async () => {
+  const { cssValue } = await import("./helpers/css-rules");
+  expect(
+    cssValue(
+      '.area-state-choice > button[aria-pressed="true"][value="pending"]',
+      "background",
+    ),
+  ).toBe("var(--coverage-yellow-bg)");
+  expect(
+    cssValue(
+      '.area-state-choice > button[aria-pressed="true"][value="not_involved"]',
+      "color",
+    ),
+  ).toBe("var(--status-gray)");
+});
