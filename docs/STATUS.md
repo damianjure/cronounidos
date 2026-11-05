@@ -85,6 +85,17 @@ Estos puntos son pendientes de certificación, no defectos confirmados. No impli
 
 ## Pendiente
 
+### Para ver con el propietario
+
+- **Plan de testeo full, análisis de UX y recorrido guiado:** [PLAN-TESTEO-FULL-Y-RECORRIDO-2026-11-04](producto/PLAN-TESTEO-FULL-Y-RECORRIDO-2026-11-04.md). Es un plan, **sin ejecutar y en pausa por pedido del propietario (04/11/2026)**; al retomar, leer su sección 8 («Pausa y para retomar»), que lista lo ya respondido y lo que falta: de sus seis decisiones, el propietario resolvió cuatro el 04/11 (USB opción A, menú reorganizable, Motion aprobado, recorrido dentro de la app y como demo). **Quedan abiertas (el propietario las responderá al retomar):** las cuentas de prueba en Preview, los voluntarios y confirmar que el Android es físico. Dispositivos previstos: un Android y un iPhone simulado. **Bloqueo de la opción A:** la computadora del propietario no ofrece sus carpetas a sesiones en la nube (`not_available`); la app de Claude ya está actualizada, pero la carpeta «Crono Unidos» sigue sin aparecer compartida. Estado por fase:
+  - **0 · Preparación** (cuentas por rol en Preview, celular con USB): pendiente; necesita la decisión 2 (cuentas) y desbloquear la conexión USB.
+  - **1 · Auditoría de UX por lectura del código:** hecha **solo en parte**, en el PR #120 (Inicio, Mi área, Configuración, Avisos, Feedback, Disponibilidad y Más). Falta leer el editor, el modo en vivo, Administración, Repertorio, Pedidos, Calendario, Confirmaciones y el registro.
+  - **2 · Recorrido funcional más UX por rol en dispositivo real:** pendiente; necesita USB y cuentas.
+  - **3 · Pruebas por tarea con voluntarios:** pendiente; necesita la decisión 3.
+  - **4 · Informe de UX con recomendación para «Mi espacio»:** pendiente; necesita la decisión del propietario.
+  - **5 · Arreglos de UX en PRs chicos:** pendiente; la decisión 4 ya está tomada, falta la aprobación de cada cambio.
+  - **6 · Recorrido guiado con Motion:** pendiente; decisiones 5 y 6 ya tomadas; va después de la fase 5.
+
 ### Contraseñas, perfil e invitaciones (03–04/11/2026)
 
 **Autorizaciones y acciones del propietario**
