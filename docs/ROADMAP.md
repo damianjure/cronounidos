@@ -4,6 +4,10 @@
 
 Cada sprint termina con código ejecutable, commits, migraciones reproducibles y pruebas.
 
+## Seguimiento — auditoría UX/UI, slices 0–9 (04–05/11/2026)
+
+El trabajo local de auditoría UX se llevó a cabo en la rama `feat/ux-audit-fixes-2` como mantenimiento y cierre de hallazgos, no como reapertura de sprints ni como implementación del Roadmap V2. Los slices 0–9 están construidos; el estado exacto, commits, pruebas, límites y verificaciones pendientes están en [STATUS.md](STATUS.md) y [UX-AUDIT-CONTINUATION.md](UX-AUDIT-CONTINUATION.md). No hubo push, PR, merge ni cambios de Supabase remoto. La certificación visual del simulador/PWA y E2E mobile/desktop sigue pendiente.
+
 ## Sprint 0 — Proyecto base (cerrado)
 Next.js App Router TS strict; Tailwind/shadcn, dnd-kit; estructura limpia; tema light/dark/system; navegación Mobile + Desktop, selector de previsualización solo desktop; PWA manifest, íconos y caché prudente; .env.example y README.
 

@@ -36,6 +36,8 @@ Documento de continuidad. Estado al 05/11/2026: slices 0–9 construidos en la r
 
 No reproducidos hasta ahora (anotados en STATUS): FB-H-01, FB-H-06, desborde del menú «…».
 
+La checklist consolidada de lo que resta certificar —incluidos recorridos de Colabora, simulador, PWA y E2E— está en [STATUS.md](STATUS.md#pendientes-de-verificaci%C3%B3n-ux-sin-cambios-de-producto-autorizados). No hay un cambio de producto pendiente de decisión para estos slices.
+
 ## Verificación ampliada y offline (pedido posterior del propietario)
 
 Se priorizó comprobar y corregir el aspecto offline sin resolver por inferencia los permisos del slice 5. La pantalla ya usa tokens vigentes y tema de la app; el worker `v7` incluye `/offline.css` público. Se verificaron en navegador la caída real del servidor en `/` y `/crono`, claro/oscuro, copia autorizada ficticia, cambio de tema entre pestañas y ocultación de una copia abierta al cerrar sesión en otra. Los resultados completos y límites están en STATUS. E2E CLI bloqueado antes de ejecutar por cierre del navegador (Chrome `SIGABRT`, Chromium de Playwright `SIGTRAP`); no declararlo verde. El intento de instalar Chromium descargó el navegador, pero terminó con EPERM al retirar `ms-playwright/__dirlock`; no forzar limpieza ni modificar permisos. La cobertura adicional se canceló sin informe al no avanzar; no hay porcentaje nuevo certificado.
