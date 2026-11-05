@@ -8,6 +8,8 @@ const stateNames: Record<AreaState, string> = {
   not_involved: "No interviene",
 };
 export const stateLabel = (state: AreaState) => stateNames[state];
+export const stateTone = (state: AreaState) =>
+  state === "pending" ? "pending" : state === "ready" ? "success" : "neutral";
 
 type ProgressTask = { required: boolean; done: boolean };
 /** Only Necesarias count toward the area state (A20 precisions). */

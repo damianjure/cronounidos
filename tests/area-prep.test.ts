@@ -134,3 +134,12 @@ describe("areaPrepSchema", () => {
     ).toThrow();
   });
 });
+
+describe("area status visual semantics", () => {
+  it("keeps pending amber, ready green and not-involved neutral", async () => {
+    const { stateTone } = await import("@/lib/area-prep");
+    expect(stateTone("pending")).toBe("pending");
+    expect(stateTone("ready")).toBe("success");
+    expect(stateTone("not_involved")).toBe("neutral");
+  });
+});

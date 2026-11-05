@@ -10,6 +10,7 @@ import {
   areaStates,
   indicationRows,
   stateLabel,
+  stateTone,
 } from "@/lib/area-prep";
 import { pendingReviewsSchema } from "@/lib/review-inbox";
 import { PendingReviews } from "@/components/area/pending-reviews";
@@ -287,7 +288,13 @@ async function Preparation({
       )}
       <section className="panel" aria-labelledby="state-title">
         <h2 id="state-title">
-          Estado del área <span className="pill">{stateLabel(state)}</span>
+          Estado del área{" "}
+          <span className="pill" data-tone={stateTone(state)}>
+            <span aria-hidden="true">
+              {state === "pending" ? "◷" : state === "ready" ? "✓" : "—"}{" "}
+            </span>
+            {stateLabel(state)}
+          </span>
         </h2>
         <p className="muted">
           {progress.label}

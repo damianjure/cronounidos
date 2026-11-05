@@ -676,6 +676,11 @@ p {
   background: var(--coverage-yellow-bg);
   color: var(--coverage-yellow-fg);
 }
+.pill[data-tone="neutral"] {
+  background: var(--panel);
+  color: var(--status-gray);
+  border: 1px solid var(--control);
+}
 .pill[data-tone="alert"] {
   background: var(--coverage-red-bg);
   color: var(--coverage-red-fg);

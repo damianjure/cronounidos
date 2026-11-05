@@ -164,3 +164,11 @@ it("a viewer sees the «Solo ver» chip", async () => {
   mount([{ teamId: uid(10), name: "Música", level: "viewer" }]);
   expect(await render()).toContain("Solo ver");
 });
+
+it("marks pending area state as pending, never as ready", async () => {
+  withPrep(() => prep([]));
+  const html = await render();
+  expect(html).toMatch(
+    /class="pill" data-tone="pending"[^>]*>.*Pendiente<\/span>/,
+  );
+});
