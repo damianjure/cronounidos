@@ -223,3 +223,13 @@ it("the suggestion does not expose the contact email", async () => {
     "source",
   ]);
 });
+it("a contact email never takes a person who has a live invitation for another account", async () => {
+  await user(40);
+  await user(41, { member: "approved" });
+  await personRow(40, "u41@example.invalid");
+  await invitation(40, { role: "member" });
+  expect(await suggestion(41)).toBeNull();
+  await expect(accept(41)).rejects.toThrow();
+  expect((await claim(40)).approved).toBe(true);
+  expect(await linked(40)).toBe(person(40));
+});

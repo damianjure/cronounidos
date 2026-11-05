@@ -74,6 +74,12 @@ begin
   end if;
 
   if exists(select 1 from public.profiles where person_id = v_person) then return null; end if;
+  -- A person with a live invitation for another account is that account's.
+  if v_source = 'contact_email' and exists(
+    select 1 from public.directory_access_requests r
+    where r.person_id = v_person and r.status in ('pending', 'sending')
+      and r.user_id is distinct from auth.uid() and (r.expires_at is null or r.expires_at > now())
+  ) then return null; end if;
   select p.first_name || ' ' || p.last_name into v_name from public.people p where p.id = v_person;
   return jsonb_build_object('orgId', v_org, 'personId', v_person, 'name', v_name, 'source', v_source);
 end $$;
