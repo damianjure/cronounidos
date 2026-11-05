@@ -1,6 +1,6 @@
 # Continuación de los arreglos de la auditoría UX/UI
 
-Documento de traspaso entre agentes. Estado al 04/11/2026: slices 0–5 construidos, con límites de verificación en STATUS y UX-AUDIT-SLICE-5; slice 6 en construcción; FB-D-01 resuelto. Rama local `feat/ux-audit-fixes-2` , sin push ni PR.
+Documento de continuidad. Estado al 05/11/2026: slices 0–9 construidos en la rama local `feat/ux-audit-fixes-2`, con límites explícitos en STATUS; sin push ni PR. El directorio pedido para Colabora se implementó en slice 8. A-08, FB-C-03, FB-D-01 y FB-E-02/03 quedaron resueltas por decisión del propietario.
 
 ## Fuentes (leer antes de tocar nada)
 
@@ -32,7 +32,7 @@ Documento de traspaso entre agentes. Estado al 04/11/2026: slices 0–5 construi
 6. Confirmaciones/cobertura/calendario/avisos (D): **construido con límites documentados en STATUS**. FB-D-01 resuelto: Solo ve/Consulta ven solo reuniones donde participan; sin ampliar permisos. FB-D-02 comprobado con Consulta. Falta verificar FB-D-04 con persona ficticia vinculada, avisos leídos/no leídos, símbolos de Confirmaciones en navegador y calendario de Consulta con participación; no declarar esas pruebas como aprobadas.
 7. Repertorio/pedidos (E): **construido con límites**. FB-E-02/03 decididos por el propietario (05/11): Responsable y Colabora de Música leen la biblioteca; Pastor y rol Consulta pueden crear pedidos. RLS y test de migración `20261105010000_music_library_reader.sql`; interfaz existente E-01–E-11 ver informe en STATUS. Suite completa pasó. Sin recorrido autenticado de navegador en este sub-slice.
 8. Personas/admin/Más (F): construido. Decisión del propietario 05/11: Colabora ve compañeros de sus equipos, Responsables de todos los equipos y Administración; solo datos de directorio. Migración RLS `20261105020000_collaborator_people_directory.sql`, con pruebas de acceso y datos privados preservados. UX F-01–F-07 preexistente en esta rama. Límites visuales/E2E en STATUS.
-9. Cierre: reproducir FB-H-13 (aviso «1 Issue» de dnd-kit) y FB-H-15 (`contenidos` lanza Error) en build de producción (si no se reproducen, anotar y cerrar); operar el vivo como Colabora con `operate_live`; abrir `/feedback/admin`; E2E mobile/desktop; STATUS.
+9. Cierre: construido con límites en STATUS. FB-H-13 no se reprodujo en el editor del build de producción a 390 px (sin «1 Issue», `nextjs-portal` ni desborde); FB-H-15 no se reprodujo en `/cronograma/contenidos` como Admin; `/feedback/admin` abrió y mostró estado vacío legítimo. El usuario Colabora con `operate_live` no se recorrió en UI: no se alteró el rol del fixture ni el vivo de otra reunión para simularlo. La suite E2E se intentó, pero Playwright quedó bloqueado antes de ejecutar por `EPERM` al borrar un directorio de `test-results`; sin E2E mobile/desktop certificado. Simulador/PWA tampoco verificados. STATUS conserva comandos y resultados.
 
 No reproducidos hasta ahora (anotados en STATUS): FB-H-01, FB-H-06, desborde del menú «…».
 
