@@ -4,9 +4,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
-### Slice 7 — FB-E-02/03 (en construcción, 05/11/2026)
+### Slice 7 — Repertorio y pedidos (construido con límites, 05/11/2026)
 
-- Decisiones del propietario: Responsable y Colabora de Música pueden leer la biblioteca; Pastor y Consulta pueden crear pedidos. Se registró la regla en DECISIONS. FB-E-02 implementado: la pantalla, RPC de búsqueda y RLS permiten lectura de biblioteca para `private.is_music_writer` (Responsable/Colabora de Música) sin ampliar otros roles ni cambiar escritura. Cifrados/notas mantienen su RLS actual. Migración `20261105010000_music_library_reader.sql`; tests RLS, RPC y UI focales pasan. Verificación completa: ESLint, TypeScript, formato, build, **1549 unitarios / 196 archivos** y **678 integración / 62 archivos** verdes. FB-E-03: el modelo ya representa Pastor como rol Consulta; se conserva esa autorización y su prueba de creación existente. No se amplían pedidos a otros roles. Sin recorrido autenticado de navegador en este sub-slice; validar visualmente en slice 7 al continuar.
+- Decisiones del propietario: Responsable y Colabora de Música pueden leer la biblioteca; Pastor y Consulta pueden crear pedidos. Se registró la regla en DECISIONS. FB-E-02 implementado: la pantalla, RPC de búsqueda y RLS permiten lectura de biblioteca para `private.is_music_writer` (Responsable/Colabora de Música) sin ampliar otros roles ni cambiar escritura. Cifrados/notas mantienen su RLS actual. Migración `20261105010000_music_library_reader.sql`; tests RLS, RPC y UI focales pasan. Verificación completa: ESLint, TypeScript, formato, build, **1549 unitarios / 196 archivos** y **678 integración / 62 archivos** verdes. FB-E-03: el modelo ya representa Pastor como rol Consulta; se conserva esa autorización y su prueba de creación existente. No se amplían pedidos a otros roles. El informe de auditoría E ya daba por corregidos E-01–E-11 salvo el ajuste parcial de E-03 y FB-E-04 informativo; se inspeccionó el estado de esos componentes y se mantuvieron sus cambios existentes. **No se repitió** un recorrido autenticado de navegador en este sub-slice; los límites visuales previos constan en el informe de auditoría. Slice 7 cerrado con ese límite.
 
 
 ### Arreglos de la auditoría UX/UI — en curso (04/11/2026)
