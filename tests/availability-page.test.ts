@@ -24,7 +24,12 @@ function setup(admin: boolean, personId: string | null = null) {
     return q;
   };
   m.rpc.mockImplementation(async (name: string) => ({
-    data: name === "has_permission" ? admin : [],
+    data:
+      name === "has_permission"
+        ? admin
+        : name === "my_person_suggestion"
+          ? null
+          : [],
     error: null,
   }));
   m.access.mockResolvedValue({
@@ -63,4 +68,62 @@ it("shows neither when the account is already linked", async () => {
   const html = await render();
   expect(html).not.toContain("Vincularme");
   expect(html).not.toContain("Pedir vínculo");
+  expect(m.rpc).not.toHaveBeenCalledWith("my_person_suggestion");
 });
+
+const suggestion = {
+  orgId: "00000000-0000-4000-8000-000000000001",
+  personId: ana,
+  name: "Ana Ficticia",
+  source: "contact_email",
+};
+function suggested(
+  admin: boolean,
+  data: unknown = suggestion,
+  error: unknown = null,
+) {
+  setup(admin);
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "my_person_suggestion"
+      ? { data, error }
+      : { data: name === "has_permission" ? admin : [], error: null },
+  );
+}
+it("offers a one-click server suggestion without a client-selected identity", async () => {
+  suggested(false);
+  const html = await render();
+  expect(m.rpc).toHaveBeenCalledWith("my_person_suggestion");
+  expect(html).toContain("Vincular tu cuenta");
+  expect(html).toContain("Ana Ficticia");
+  expect(html).toContain("Confirmar vínculo");
+  expect(html).not.toContain('name="personId"');
+  expect(html).not.toContain(ana);
+});
+it("keeps the admin selector alongside the suggestion", async () => {
+  suggested(true);
+  const html = await render();
+  expect(html).toContain("Confirmar vínculo");
+  expect(html).toContain('name="personId"');
+  expect(html).toContain("Vincularme");
+});
+it("keeps the existing help when no suggestion exists", async () => {
+  suggested(false, null);
+  const html = await render();
+  expect(html).toContain("Pedir vínculo");
+  expect(html).not.toContain("Confirmar vínculo");
+  expect(html).not.toContain('role="alert"');
+});
+it.each([
+  [null, { message: "Database unavailable" }],
+  [{ name: "Untrusted partial result" }, null],
+])(
+  "announces a failed suggestion read without offering confirmation",
+  async (data, error) => {
+    suggested(false, data, error);
+    const html = await render();
+    expect(html).toContain('role="alert"');
+    expect(html).toContain("No se pudo consultar el vínculo sugerido");
+    expect(html).not.toContain("Confirmar vínculo");
+    expect(html).toContain("Pedir vínculo");
+  },
+);

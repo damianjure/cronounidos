@@ -6,6 +6,7 @@ import { Field } from "@/components/ui/field";
 import { rangeLabel } from "@/lib/availability/model";
 import { linkRequestWhatsappUrl } from "@/lib/share";
 import {
+  acceptOwnPersonSuggestion,
   addUnavailability,
   linkOwnPerson,
   removeUnavailability,
@@ -32,6 +33,14 @@ const rows = z.array(
     note: z.string().nullable(),
   }),
 );
+const personSuggestion = z
+  .object({
+    orgId: z.uuid(),
+    personId: z.uuid(),
+    name: z.string().trim().min(1),
+    source: z.enum(["invitation", "contact_email"]),
+  })
+  .nullable();
 export const metadata = { title: "Mi disponibilidad" };
 
 export default async function Availability({
@@ -53,6 +62,13 @@ export default async function Availability({
     : (own.data?.person_id as string | null | undefined);
   const mine = !!personId && personId === own.data?.person_id;
   if (!personId) {
+    const suggested = await access.client.rpc("my_person_suggestion");
+    const parsedSuggestion = personSuggestion.safeParse(suggested.data);
+    const suggestionError = !!suggested.error || !parsedSuggestion.success;
+    const suggestion =
+      !suggestionError && parsedSuggestion.success
+        ? parsedSuggestion.data
+        : null;
     const admin = await access.client.rpc("has_permission", {
       p_org: access.orgId,
       p_permission: "administer",
@@ -77,9 +93,33 @@ export default async function Availability({
             {errorMessages[query.error]}
           </p>
         )}
+        {suggestionError && (
+          <p className="notice error" role="alert">
+            No se pudo consultar el vínculo sugerido. Volvé a intentar.
+          </p>
+        )}
+        {suggestion && (
+          <section className="panel" aria-labelledby="suggested-link-title">
+            <h2 id="suggested-link-title">Vincular tu cuenta</h2>
+            <p>
+              Encontramos a <strong>{suggestion.name}</strong> en el directorio
+              con tu correo verificado. Confirmá si sos vos.
+            </p>
+            <p className="muted">
+              Vincular tu cuenta no agrega permisos ni te suma a equipos.
+            </p>
+            <form action={acceptOwnPersonSuggestion}>
+              <SubmitButton pendingText="Vinculando…">
+                Confirmar vínculo
+              </SubmitButton>
+            </form>
+          </section>
+        )}
         {isAdmin ? (
           <section className="panel" aria-labelledby="link-self-title">
-            <h2 id="link-self-title">Vincular tu cuenta</h2>
+            <h2 id="link-self-title">
+              {suggestion ? "Elegir otra persona" : "Vincular tu cuenta"}
+            </h2>
             <form action={linkOwnPerson} className="field-grid">
               <label className="field">
                 <RequiredLabel>Tu persona en el directorio</RequiredLabel>
