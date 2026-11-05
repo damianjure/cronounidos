@@ -826,6 +826,9 @@ p {
   }
   .sidebar-footer {
     margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
     font-size: var(--text-xs);
     color: var(--sidebar-footer);
   }
@@ -833,6 +836,9 @@ p {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+  }
+  .sidebar-signout {
+    margin-top: var(--space-2);
   }
   .shell:not([data-preview="mobile"]) .bottom-nav {
     display: none;

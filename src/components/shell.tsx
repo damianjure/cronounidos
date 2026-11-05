@@ -14,6 +14,8 @@ import { isSectionActive } from "@/lib/schedule-list";
 import { navCrumbs, navigationFor, type NavKey } from "@/lib/nav";
 import { useNavContext } from "./use-nav-context";
 import { navIcons as icons } from "./nav-icons";
+import { LogoutForm } from "./logout-form";
+import { SubmitButton } from "./submit-button";
 // Starts empty and needs Supabase Realtime, so it loads after hydration.
 const LiveMessageBanner = dynamic(
   () =>
@@ -173,14 +175,20 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </nav>
             <div className="topbar-actions">
               <NoticeBell />
-              <Link
-                className="icon-button"
-                href="/inicio"
-                aria-label="Mi espacio"
-                title="Mi espacio"
-              >
-                <UserRound size={20} aria-hidden="true" />
-              </Link>
+              <details className="overflow-menu" data-menu>
+                <summary aria-label="Menú de cuenta" title="Menú de cuenta">
+                  <UserRound size={20} aria-hidden="true" />
+                </summary>
+                <div className="overflow-menu-panel">
+                  <Link href="/inicio">Mi espacio</Link>
+                  <Link href="/completar-perfil">Mis datos</Link>
+                  <LogoutForm>
+                    <SubmitButton variant="outline" pendingText="Cerrando…">
+                      Cerrar sesión
+                    </SubmitButton>
+                  </LogoutForm>
+                </div>
+              </details>
             </div>
           </>
         )}
