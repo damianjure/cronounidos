@@ -253,7 +253,33 @@ describe("filtering the library by tag", () => {
     expect(await titles("both")).toEqual(["Etiqueta ambas"]);
     expect(await titles("nope")).toEqual([]);
   });
-  it("keeps the old three-argument call working and still refuses callers without read access", async () => {
+  it("lets Música Responsable and Colabora read songs through the library and RLS only", async () => {
+    const song = (await add(U.musicResp, "Lectura de equipo", "music")).rows[0]
+      .song;
+    for (const u of [U.musicResp, U.musicCollab]) {
+      const found = await as(
+        db,
+        u,
+        `select id from public.search_song_library('${org}','Lectura de equipo',1)`,
+      );
+      expect(found.rows.map((r) => r.id)).toContain(song);
+      const direct = await as(
+        db,
+        u,
+        `select id from public.songs where id='${song}'`,
+      );
+      expect(direct.rows).toHaveLength(1);
+    }
+    for (const u of [U.musicViewer, U.mmResp, U.plain]) {
+      const denied = await as(
+        db,
+        u,
+        `select id from public.songs where id='${song}'`,
+      );
+      expect(denied.rows).toHaveLength(0);
+    }
+  });
+  it("keeps the old three-argument call and denies a plain member", async () => {
     const rows = (
       await as(
         db,

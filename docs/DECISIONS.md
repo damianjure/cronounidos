@@ -581,3 +581,9 @@ El propietario aceptó mantener el 404 fuera de Admin/Programa, sin ampliar visi
 ## Calendario de Solo ve y Consulta — 05/11/2026 (FB-D-01)
 
 El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el calendario únicamente las reuniones donde participan. No se amplían permisos ni se muestran todas las reuniones publicadas por defecto. Un calendario vacío no implica error si la cuenta no participa en reuniones de ese período.
+
+
+## Auditoría UX — slice 7, FB-E-02/03 — 05/11/2026
+
+- El Responsable **y** Colabora de Música pueden leer la biblioteca compartida de canciones. Solo lectura de biblioteca; no cambia el permiso de escritura musical ni la visibilidad de contenido de otras áreas. Se conserva el filtro de RLS por organización; acordes/notas privadas siguen con sus políticas existentes.
+- Pastor **y** rol especial Consulta pueden crear pedidos. El modelo vigente ya representa a Pastor mediante `special_roles.role = 'consulta'`; `private.is_pastor` ya concede creación a ese rol, y se conserva la respuesta del primer destinatario como cierre. No se agrega un permiso global ni se abre el envío a otros usuarios.

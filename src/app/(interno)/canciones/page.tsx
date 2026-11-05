@@ -112,7 +112,7 @@ export default async function Songs({
       )}
     </>
   );
-  if (!canRead)
+  if (!canRead && !canWrite)
     return (
       <>
         <h1>Canciones</h1>
