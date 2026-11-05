@@ -43,7 +43,12 @@ const assignment = (
   teamName: "Música",
   roleName,
   activity,
-  history: [],
+  history: [] as {
+    event: string;
+    at: string;
+    status: string | null;
+    previousStatus: string | null;
+  }[],
 });
 
 function setup(
@@ -136,7 +141,7 @@ it("por persona: rol y cantidad de actividades, estado, «Confirmar» y «No pue
     assignment(2, beto, "Beto Ficticio", "pending", "Cierre"),
   ]);
   const html = await render();
-  expect(html).toContain("Director musical · 2 actividades");
+  expect(html).toContain("Director musical, 2 actividades");
   expect(html).toContain(">Pendiente</span>");
   const menu = html.match(
     /<details class="overflow-menu"[\s\S]*?<\/details>/,
@@ -189,7 +194,7 @@ it("marks each current answer instead of offering the same response again", asyn
   const html = await render({ ver: "todos" });
   expect(html).toContain('aria-label="Estado actual: Confirmado"');
   expect(html).toContain('aria-label="Estado actual: No disponible"');
-  expect(html).toContain(">Deshacer</button>");
+  expect(html).toContain(">Volver a pendiente</button>");
 });
 
 it("marks a single already-confirmed assignment without offering Confirmar again", async () => {
@@ -231,4 +236,82 @@ it("marks a single unavailable assignment without offering the same decline agai
   expect(html).toContain('aria-label="Estado actual: No disponible"');
   expect(html).not.toContain(">No puedo</summary>");
   expect(html).toContain(">Volver a pendiente</button>");
+});
+
+it("only calls it undo when the last response actually replaced pending", async () => {
+  const confirmed = {
+    ...assignment(1, beto, "Beto Ficticio", "confirmed"),
+    history: [
+      {
+        event: "responded",
+        at: "2026-10-25T13:00:00Z",
+        status: "confirmed",
+        previousStatus: "pending",
+      },
+    ],
+  };
+  setup([confirmed, assignment(2, beto, "Beto Ficticio", "pending", "Cierre")]);
+  expect(await render({ ver: "todos" })).toContain(">Deshacer</button>");
+  const afterDecline = {
+    ...confirmed,
+    history: [
+      {
+        event: "responded",
+        at: "2026-10-25T13:00:00Z",
+        status: "confirmed",
+        previousStatus: "unavailable",
+      },
+    ],
+  };
+  setup([
+    afterDecline,
+    assignment(2, beto, "Beto Ficticio", "pending", "Cierre"),
+  ]);
+  const html = await render({ ver: "todos" });
+  expect(html).not.toContain(">Deshacer</button>");
+  expect(html).toContain(">Volver a pendiente</button>");
+});
+
+it("keeps the just-saved confirmed person in pending view with feedback at the card", async () => {
+  setup([
+    assignment(1, ana, "Ana Ficticia", "confirmed"),
+    assignment(2, beto, "Beto Ficticio", "pending"),
+  ]);
+  const html = await render({ ok: "1", guardada: ana });
+  expect(html).toContain('id="respuesta-' + ana + '"');
+  expect(html).toContain("Asignaciones de Ana Ficticia");
+  expect(html).toContain("Respuesta guardada en esta tarjeta.");
+  expect(html.indexOf("Respuesta guardada en esta tarjeta.")).toBeGreaterThan(
+    html.indexOf("Asignaciones de Ana Ficticia"),
+  );
+});
+
+it("offers exact undo for one response whose prior state was pending", async () => {
+  const item = {
+    ...assignment(1, ana, "Ana Ficticia", "confirmed"),
+    history: [
+      {
+        event: "responded",
+        at: "2026-10-25T13:00:00Z",
+        status: "confirmed",
+        previousStatus: "pending",
+      },
+    ],
+  };
+  setup([item]);
+  const html = await render({ ver: "todos", ok: "1", guardada: ana });
+  expect(html).toContain(">Deshacer</button>");
+  expect(html).toContain('name="expected"');
+});
+
+it("does not leave middle-dot separators orphaned at the start of wrapped lines", async () => {
+  setup([
+    assignment(1, beto, "Beto Ficticio", "pending"),
+    assignment(2, beto, "Beto Ficticio", "unavailable", "Cierre"),
+  ]);
+  const html = await render();
+  expect(html).toContain("Director musical, 2 actividades");
+  expect(html).toContain("1 no puede");
+  expect(html).not.toContain(" · 1 no puede");
+  expect(html).not.toContain(" · 2 actividades");
 });

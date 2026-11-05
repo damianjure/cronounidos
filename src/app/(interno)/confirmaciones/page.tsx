@@ -1,3 +1,4 @@
+import { SavedNotice } from "@/components/confirmations/saved-notice";
 import { DeclineForm } from "@/components/confirmations/decline-form";
 import Link from "next/link";
 import { dateLabel, dateTimeLabel, shortDateLabel } from "@/lib/date-label";
@@ -43,6 +44,11 @@ function ResponseForm({
     </>
   );
   const status = rows[0]?.status;
+  const lastEvent = rows[0]?.history.at(-1);
+  const revertsLastResponse =
+    lastEvent &&
+    lastEvent.status === status &&
+    lastEvent.previousStatus === "pending";
   return (
     <div className="editor-toolbar">
       <form action={respondAssignments} className="editor-toolbar">
@@ -63,7 +69,7 @@ function ResponseForm({
         )}
         {status !== "pending" && (
           <SubmitButton name="status" value="pending" variant="outline">
-            Deshacer
+            {revertsLastResponse ? "Deshacer" : "Volver a pendiente"}
           </SubmitButton>
         )}
       </form>
@@ -107,6 +113,14 @@ function PersonActions({
       />
     </>
   );
+  const single = person.rows.length === 1 ? person.rows[0] : null;
+  const lastEvent = single?.history.at(-1);
+  const canUndo =
+    single &&
+    single.status !== "pending" &&
+    lastEvent &&
+    lastEvent.status === single.status &&
+    lastEvent.previousStatus === "pending";
   return (
     <div className="person-actions">
       <form action={respondAssignments} className="editor-toolbar">
@@ -123,6 +137,11 @@ function PersonActions({
         ) : (
           <SubmitButton name="status" value="confirmed" variant="outline">
             Confirmar
+          </SubmitButton>
+        )}
+        {canUndo && (
+          <SubmitButton name="status" value="pending" variant="outline">
+            Deshacer
           </SubmitButton>
         )}
       </form>
@@ -174,6 +193,7 @@ export default async function Confirmations({
     meeting?: string;
     error?: string;
     ok?: string;
+    guardada?: string;
     ver?: string;
   }>;
 }) {
@@ -214,11 +234,18 @@ export default async function Confirmations({
       .toLocaleLowerCase("es-AR")
       .includes(shortLongDate.toLocaleLowerCase("es-AR"));
   const showAll = query.ver === "todos";
+  const savedPerson =
+    query.ok && z.uuid().safeParse(query.guardada).success
+      ? query.guardada
+      : undefined;
   const totals = summarize(snapshot?.assignments ?? []);
   const everyone = groupByPerson(snapshot?.assignments ?? []);
   const people = showAll
     ? everyone
-    : everyone.filter((person) => needsResponse(person.rows));
+    : everyone.filter(
+        (person) =>
+          needsResponse(person.rows) || person.personId === savedPerson,
+      );
   return (
     <>
       <div className="page-heading">
@@ -235,7 +262,7 @@ export default async function Confirmations({
               : "No se pudo guardar. Probá de nuevo."}
         </p>
       )}
-      {query.ok && (
+      {query.ok && !savedPerson && (
         <p role="status" className="notice">
           Respuestas guardadas.
         </p>
@@ -289,7 +316,7 @@ export default async function Confirmations({
                 {totals.pending}{" "}
                 {totals.pending === 1 ? "pendiente" : "pendientes"}
                 {totals.unavailable > 0 &&
-                  ` · ${totals.unavailable} ${totals.unavailable === 1 ? "no puede" : "no pueden"}`}
+                  `, ${totals.unavailable} ${totals.unavailable === 1 ? "no puede" : "no pueden"}`}
               </p>
               <nav
                 className="schedule-periods"
@@ -326,14 +353,16 @@ export default async function Confirmations({
           {people.map((person) => (
             <section
               key={person.personId}
+              id={`respuesta-${person.personId}`}
               className="panel person-card"
               aria-label={`Asignaciones de ${person.name}`}
             >
+              {person.personId === savedPerson && <SavedNotice />}
               <div className="person-head">
                 <div>
                   <h3>{person.name}</h3>
                   <p className="muted">
-                    {rolesLabel(person.rows)} ·{" "}
+                    {rolesLabel(person.rows)},{" "}
                     {activitiesLabel(person.rows.length)}
                   </p>
                 </div>
@@ -360,8 +389,8 @@ export default async function Confirmations({
                   <li key={row.id}>
                     <h4>{row.activity}</h4>
                     <p>
-                      {row.teamName ?? "Sin equipo"} ·{" "}
-                      {row.roleName ?? "Sin rol"} ·{" "}
+                      {row.teamName ?? "Sin equipo"},{" "}
+                      {row.roleName ?? "Sin rol"},{" "}
                       <strong>{confirmationLabels[row.status]}</strong>
                     </p>
                     {row.status === "unavailable" && row.declineReason && (
