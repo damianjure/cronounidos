@@ -15,7 +15,7 @@ Rama: feat/invitaciones-sin-friccion · Entrega: ask-on-risk · Runner: vitest (
 
 ## Tasks
 - T1 · S2,S3,S7 · inline · Migración: tabla de solicitudes de equipo + RLS + funciones (enviar, resolver) + tests de integración · Risk: item 2 (seguridad/RLS) y 1 (migración) · HECHO · 5a743e6 + corrección de avisos del verificador (sin bloqueos; conteo de rechazados y cuenta suspendida) · integración 692/692
-- T2 · S4,S5,S8,A1 · inline · Migración: vincular al reclamar invitación + función de sugerencia/vínculo propio verificado + tests · Risk: item 2 · pendiente
+- T2 · S4,S5,S8,A1 · inline · Migración: vincular al reclamar invitación + función de sugerencia/vínculo propio verificado + tests · Risk: item 2 · código listo: 15 tests, integración 707/707; falta verificador independiente
 - T3 · S1 · inline · UI: paso de equipos al aceptar (lee equipos de la invitación; confirmar/corregir/agregar) + tests · pendiente
 - T4 · S3 · inline · UI: bandeja de solicitudes para admin y responsable · pendiente
 - T5 · S5 · inline · UI: sugerencia de un clic en «Vincular tu cuenta» · pendiente
@@ -24,3 +24,5 @@ Rama: feat/invitaciones-sin-friccion · Entrega: ask-on-risk · Runner: vitest (
 ## Log
 - L1 (2026-11-05): «Dale: “Haz eso” para habilitar las pruebas de invitaciones y el bloque de invitaciones sin fricción.» / «Sí, empezá»
 - L2: mapa del flujo (explorador): `claim_my_invitation` solo se llama desde `src/app/pendiente/page.tsx`; no hay tabla de solicitudes de equipo; `directory_access_requests` es admin-only por RLS; `private.led_teams` sirve para el alcance del responsable; no existe función de vínculo invocable por el usuario.
+
+- L3 (2026-11-05): decisión del propietario sobre A1: «Sí, vincular» (invitaciones de admin/editor vinculan al reclamar con email verificado; el acceso sigue esperando a un admin).
