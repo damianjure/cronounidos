@@ -1,5 +1,4 @@
 import { beforeAll, afterAll, describe, expect, it, vi } from "vitest";
-import { renderToStaticMarkup } from "react-dom/server";
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
 const mocks = vi.hoisted(() => ({ access: vi.fn() }));
@@ -322,30 +321,28 @@ async function assertSharedAdminDenial(role: {
       },
     },
   });
-  const html = renderToStaticMarkup(
-    await Admin({ searchParams: Promise.resolve({}) }),
+  // Owner decision 4 (04/11/2026): no permission is always Next's 404.
+  await expect(Admin({ searchParams: Promise.resolve({}) })).rejects.toThrow(
+    "NEXT_HTTP_ERROR_FALLBACK;404",
   );
-  expect(html).toContain("No tenés acceso a esto");
-  expect(html).toContain("Hace falta el permiso de administración.");
-  expect(html).toContain('href="/inicio">Volver a Inicio</a>');
 }
 
-describe("shared access denial for actual roles", () => {
-  it("Consulta receives the shared Administration denial", async () => {
+describe("shared access 404 for actual roles", () => {
+  it("Consulta receives the shared Administration 404", async () => {
     await assertSharedAdminDenial({
       label: "Consulta",
       special: "consulta",
       areas: [],
     });
   });
-  it("Colabora receives the shared Administration denial", async () => {
+  it("Colabora receives the shared Administration 404", async () => {
     await assertSharedAdminDenial({
       label: "Colabora",
       special: null,
       areas: [{ team: music, level: "collaborator" }],
     });
   });
-  it("Producción receives the shared Administration denial", async () => {
+  it("Producción receives the shared Administration 404", async () => {
     await assertSharedAdminDenial({
       label: "Producción",
       special: "production",

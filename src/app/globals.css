@@ -218,6 +218,12 @@ p {
   background: transparent;
   color: inherit;
 }
+/* Destructive actions look different from «Editar»: danger border and text. */
+.button-danger {
+  border-color: var(--danger);
+  background: var(--panel);
+  color: var(--danger);
+}
 .logo {
   display: flex;
   min-height: 44px;
@@ -438,7 +444,10 @@ p {
   display: grid;
   /* Three to five tabs depending on role and day (U2). */
   grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  /* Equal columns, but never narrower than the longest label ("Cronograma"). */
+  grid-auto-columns: minmax(min-content, 1fr);
+  /* Five tabs at 375px: a gap and inner padding keep neighbouring labels apart. */
+  column-gap: var(--space-1);
   padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom));
   z-index: 20;
   /* 4 + 48 + 4 + 1px border; fixed bars above it read this height. */
@@ -450,6 +459,8 @@ p {
   justify-content: center;
   gap: var(--space-1);
   min-height: 48px;
+  padding-inline: var(--space-1);
+  text-align: center;
   touch-action: manipulation;
   font-size: var(--text-xs);
   color: var(--muted);
@@ -516,7 +527,10 @@ p {
 }
 .field input,
 .field select,
-.field textarea {
+.field textarea,
+.field-group > input:not([type="checkbox"], [type="radio"], [type="hidden"]),
+.field-group > select,
+.field-group > textarea {
   width: 100%;
   padding: var(--space-3) var(--space-3);
   min-height: 46px;
@@ -525,7 +539,27 @@ p {
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
 }
-.field textarea {
+/* iOS draws date, time and week inputs with their own intrinsic width. */
+.field {
+  min-width: 0;
+}
+.field input[type="date"],
+.field input[type="time"],
+.field input[type="week"],
+.field input[type="month"],
+.field input[type="datetime-local"] {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  /* Without this iOS keeps the control's intrinsic width and it overflows
+     the card (reproduced on iPhone 17e). */
+  appearance: none;
+  -webkit-appearance: none;
+  text-align: start;
+}
+.field textarea,
+.field-group > textarea {
   min-height: 96px;
   line-height: 1.5;
   resize: vertical;
@@ -538,6 +572,17 @@ p {
 }
 .error {
   color: var(--danger);
+}
+/* Same treatment as .notice.error: a danger-tinted box instead of red text on
+   the green wash, which read as information. */
+.form-message.error {
+  border: 1px solid var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, var(--bg));
+  color: var(--text);
+}
+.notice a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .auth-links {
   display: flex;
@@ -562,7 +607,6 @@ p {
 }
 .upcoming-next h2 {
   margin: 0;
-  text-transform: capitalize;
 }
 .upcoming-when {
   display: flex;
@@ -589,13 +633,9 @@ p {
   min-height: 44px;
   padding: var(--space-3) 0;
   border-bottom: 1px solid var(--line);
-  text-transform: capitalize;
 }
 .upcoming-later li:last-child a {
   border: 0;
-}
-.upcoming-later .muted {
-  text-transform: none;
 }
 .agenda-signin {
   margin-top: var(--space-5);
@@ -630,6 +670,21 @@ p {
   font-size: var(--text-xs);
   color: var(--status-green);
 }
+/* Green means done. Things that still wait on someone use the warning pair,
+   and a decline uses the danger pair (the label always says it too). */
+.pill[data-tone="pending"] {
+  background: var(--coverage-yellow-bg);
+  color: var(--coverage-yellow-fg);
+}
+.pill[data-tone="neutral"] {
+  background: var(--panel);
+  color: var(--status-gray);
+  border: 1px solid var(--control);
+}
+.pill[data-tone="alert"] {
+  background: var(--coverage-red-bg);
+  color: var(--coverage-red-fg);
+}
 .member-list {
   list-style: none;
   padding: 0;
@@ -645,12 +700,34 @@ p {
   flex-wrap: wrap;
   margin-top: var(--space-3);
 }
+/* The answers row spaces itself; its inner form must not add a second margin
+   or «No puedo» sits lower than «Confirmar». */
+.member-list li > .editor-toolbar {
+  margin-top: var(--space-3);
+}
+.member-list .editor-toolbar > form {
+  margin-top: 0;
+}
 .member-list select {
   min-height: 44px;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   padding: var(--space-2);
+}
+/* Pending accounts: name and email on the left, the main action on the right
+   on desktop, so each row is one line high instead of three. */
+@media (min-width: 1024px) {
+  .member-list .member-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-5);
+    align-items: center;
+  }
+  .member-list .member-row > .button {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
 }
 .placeholder {
   display: flex;
@@ -704,7 +781,8 @@ p {
   }
 }
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  .shell:not([data-preview="mobile"]) {
+  /* Visitors have no sidebar, so they get no 244px gap either. */
+  .shell:not(.guest-shell):not(.auth-shell):not([data-preview="mobile"]) {
     padding-left: 244px;
   }
   .shell:not([data-preview="mobile"]) .sidebar {
@@ -757,6 +835,10 @@ p {
     min-height: 44px;
   }
   .shell:not([data-preview="mobile"]) .bottom-nav {
+    display: none;
+  }
+  /* The sidebar already lists these groups; /mas keeps only «Tu cuenta». */
+  .shell:not([data-preview="mobile"]) .more-in-sidebar {
     display: none;
   }
   .shell:not(.guest-shell):not([data-preview="mobile"]) .topbar .logo {
@@ -868,6 +950,11 @@ p {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
+}
+/* Two toolbars in a row (Cobertura: view and month) keep the same gap
+   between rows that they have between buttons. */
+.editor-toolbar + .editor-toolbar {
+  margin-top: var(--space-3);
 }
 .editor-metadata {
   margin-bottom: var(--space-5);
@@ -1252,6 +1339,8 @@ h1 {
 .coverage-badge[data-coverage="yellow"] { background: var(--coverage-yellow-bg); color: var(--coverage-yellow-fg); }
 .coverage-badge[data-coverage="green"] { background: var(--coverage-green-bg); color: var(--coverage-green-fg); }
 .coverage-dot { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 var(--space-2); border: 1px solid var(--line); border-radius: 999px; background: var(--wash); color: var(--text); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.coverage-dot[data-coverage="gray"],
+.coverage-badge[data-coverage="gray"] { background: var(--bg); color: var(--muted); border-color: var(--control); }
 .coverage-dot[data-coverage="red"] { background: var(--coverage-red-bg); color: var(--coverage-red-fg); }
 .coverage-dot[data-coverage="yellow"] { background: var(--coverage-yellow-bg); color: var(--coverage-yellow-fg); }
 .coverage-dot[data-coverage="green"] { background: var(--coverage-green-bg); color: var(--coverage-green-fg); }
@@ -1328,7 +1417,7 @@ h1 {
 .live-sync[data-state="polling"] .live-sync-dot { background:var(--sync-polling); }
 .live-sync[data-state="offline"] { color:var(--text); font-weight:var(--weight-bold); }
 .live-sync[data-state="offline"] .live-sync-dot { background:var(--sync-offline); }
-.live-prestart { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-2) var(--space-3); margin:var(--space-4) 0 0; padding:var(--space-3) var(--space-4); border:1px solid var(--warning-line); border-radius:var(--radius); background:var(--coverage-yellow-bg); color:var(--coverage-yellow-fg); font-weight:var(--weight-strong); }
+.live-prestart { max-width:none; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-2) var(--space-3); margin:var(--space-4) 0; padding:var(--space-3) var(--space-4); border:1px solid var(--warning-line); border-radius:var(--radius); background:var(--coverage-yellow-bg); color:var(--coverage-yellow-fg); font-weight:var(--weight-strong); }
 .live-prestart .button { min-height:44px; }
 .live-more { position:static; }
 .live-more > summary { list-style:none; display:flex; align-items:center; justify-content:center; min-height:52px; min-width:52px; padding:0; border:1px solid var(--control); border-radius:var(--radius); cursor:pointer; font-weight:var(--weight-strong); }
@@ -1617,6 +1706,15 @@ h1 {
   padding: var(--space-2) var(--space-4);
   font-size: var(--text-sm);
 }
+.directory-summary {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.directory-summary-pending {
+  color: var(--coverage-yellow-fg);
+  font-weight: var(--weight-bold);
+}
 .directory-scope {
   margin: -8px 0 0;
   font-size: var(--text-xs);
@@ -1658,6 +1756,23 @@ h1 {
 .directory-toolbar select {
   width: 100%;
   min-width: 0;
+}
+.directory-status.is-active {
+  background: var(--coverage-green-bg);
+  color: var(--coverage-green-fg);
+  border-color: transparent;
+}
+.directory-status.is-inactive {
+  color: var(--muted);
+}
+@container (max-width: 659px) {
+  .directory-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .directory-toolbar > .directory-search,
+  .directory-toolbar > .field:nth-child(2):nth-last-child(3) {
+    grid-column: 1/-1;
+  }
 }
 .directory-search-input {
   display: flex;
@@ -1710,6 +1825,13 @@ h1 {
   display: block;
   font-size: var(--text-xs);
   margin-top: var(--space-1);
+}
+.directory-person-main small {
+  margin-top: 0;
+  line-height: 1.3;
+}
+.directory-person {
+  gap: var(--space-2);
 }
 .directory-avatar {
   display: grid;
@@ -2316,6 +2438,7 @@ h3 {
   font-size: var(--text-lg);
   line-height: 1.2;
 }
+.editor-mobile-schedule,
 .editor-mobile-heading p {
   font-size: var(--text-md);
   font-weight: var(--weight-strong);
@@ -2439,8 +2562,8 @@ h3 {
   gap: 0;
 }
 .shell:has(.editor-actionbar) .editor-block .duration-field input {
-  width: 68px;
-  padding: var(--space-2) var(--space-6) var(--space-2) var(--space-2);
+  width: 78px;
+  padding: var(--space-2) 34px var(--space-2) var(--space-2);
   appearance: textfield;
 }
 .shell:has(.editor-actionbar)
@@ -3009,17 +3132,19 @@ h3 {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-/* Long titles are cut with an ellipsis (full name in title); icon stays put. */
+/* Long titles wrap up to two lines (full name in title); icon stays put. */
 .shell .editor-timeline .editor-block .block-name-line {
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-1);
-  white-space: nowrap;
   min-width: 0;
 }
 .shell .editor-timeline .editor-block .block-name-line strong {
   min-width: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 .block-meta {
   grid-area: meta;
@@ -3332,6 +3457,12 @@ main p > a:only-child {
   flex: 1 1 260px;
   min-width: 0;
 }
+.member-list li[data-state="published"] { border-left: 3px solid var(--status-green); padding-left: var(--space-3); }
+.member-list li[data-state="draft"] { border-left: 2px dashed var(--coverage-yellow-fg); padding-left: var(--space-3); }
+.schedule-state::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: var(--space-2); border-radius: 50%; background: currentColor; }
+.schedule-state[data-state="draft"] { border: 1px dashed currentColor; }
+.schedule-state[data-state="draft"]::before { background: transparent; border: 1px dashed currentColor; }
+.schedule-state-hint { margin: var(--space-1) 0 0; font-size: var(--text-xs); color: var(--muted); }
 .schedule-row .meeting-row-actions {
   margin-top: 0;
 }
@@ -3357,7 +3488,8 @@ main p > a:only-child {
   right: 0;
   z-index: 5;
   display: grid;
-  min-width: 220px;
+  min-width: min(220px, calc(100vw - var(--space-6)));
+  max-width: calc(100vw - var(--space-6));
   margin-top: var(--space-2);
   padding: var(--space-2);
   background: var(--panel);
@@ -3365,6 +3497,7 @@ main p > a:only-child {
   border-radius: var(--radius);
   box-shadow: 0 8px 24px var(--shadow-medium);
 }
+.schedule-row .overflow-menu-panel { right: auto; left: 0; max-width: calc(100vw - var(--space-6)); }
 .overflow-menu-panel a,
 .overflow-menu-panel button {
   display: flex;
@@ -3517,6 +3650,31 @@ main p > a:only-child {
   align-items: flex-start;
   gap: var(--space-3);
   margin-block: var(--space-3);
+}
+/* «No puedo» is an answer like «Confirmar»: same height, border and radius,
+   so the row of answers reads as one aligned set of buttons. */
+.person-actions > details,
+.editor-toolbar > details {
+  align-self: flex-start;
+}
+.person-actions > details > summary,
+.editor-toolbar > details > summary {
+  min-height: 44px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  font-weight: var(--weight-strong);
+  white-space: nowrap;
+}
+.person-actions > details > summary::after,
+.editor-toolbar > details > summary::after {
+  margin-left: var(--space-1);
+}
+.person-actions > details[open],
+.editor-toolbar > details[open] {
+  flex-basis: 100%;
 }
 .live-timer[data-state="ok"],
 .live-stage-timer[data-state="ok"] {
@@ -4172,7 +4330,7 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   display: none;
 }
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  .shell:not([data-preview="mobile"]) {
+  .shell:not(.guest-shell):not(.auth-shell):not([data-preview="mobile"]) {
     padding-left: 248px;
   }
   .shell:not([data-preview="mobile"]) .sidebar {
@@ -4536,3 +4694,100 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   font-size: var(--text-sm);
 }
 
+
+/* Admin sections: four pills that wrap instead of hiding one off-screen. */
+.admin-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow-x: visible;
+}
+@media (min-width: 720px) {
+  .admin-tabs {
+    grid-template-columns: repeat(4, auto);
+  }
+}
+
+/* Reportes: the two date fields share the row without overlapping. */
+.report-range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  align-items: end;
+}
+.report-range > :first-child,
+.report-range > button {
+  grid-column: 1/-1;
+}
+.report-range .field {
+  min-width: 0;
+  margin: 0;
+}
+.report-range input {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  display: block;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.diag-period {
+  align-items: flex-end;
+}
+.diag-period .field {
+  margin: 0;
+}
+
+/* Access audit: a readable public activity and evenly spaced pending actions. */
+.public-agenda .agenda-row { display: grid; grid-template-columns: 75px minmax(0, 1fr) auto; cursor: default; }
+.pending-account { display: grid; gap: var(--space-4); }
+.pending-account form { margin-top: 0; }
+@media (max-width: 767px) {
+  .public-agenda .agenda-row { grid-template-columns: 1fr auto; }
+  .public-agenda .agenda-row > span:not(.muted) { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* Audit C: keep explanatory copy available without pushing the work down. */
+.page-help { margin-block: var(--space-4); }
+.page-help > summary { min-height: 44px; padding-block: var(--space-2); color: var(--muted); }
+.page-help > p { margin-top: var(--space-2); }
+
+/* Execution facts wrap independently rather than mixing empty time slots. */
+.live-facts { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:var(--space-2) var(--space-3); margin-block:var(--space-3); }
+.live-facts dt { color:var(--muted); }
+.live-facts dd { margin:0; overflow-wrap:anywhere; }
+.live-control-panel { margin-top:var(--space-5); }
+.live-handover { flex-direction:column; align-items:stretch; max-width:28rem; }
+
+/* Priority is importance, not confirmation: neutral shapes, labelled states. */
+.position-head .pill[data-priority] { background:var(--panel); color:var(--text); border:1px solid var(--control); }
+.position-head .pill[data-priority="critical"] { font-weight:var(--weight-bold); border-width:2px; }
+.position-head .pill[data-priority="required"] { border-style:dashed; }
+.position-actions { display:flex; align-items:center; gap:var(--space-2); }
+.position-actions > button { flex:1; }
+.position-actions .overflow-menu > summary { margin:0; }
+.position-card:has(.position-actions) { padding:var(--space-4); gap:var(--space-2); }
+
+.live-awake { display:inline-flex; vertical-align:middle; margin-inline-start:var(--space-1); }
+
+.decline-form { display:grid; gap:var(--space-2); margin-top:var(--space-2); }
+.decline-form > button { width:100%; }
+
+.area-state-choice > button[aria-pressed="true"][value="pending"] {
+  background: var(--coverage-yellow-bg);
+  color: var(--coverage-yellow-fg);
+  border-color: var(--warning-line);
+}
+.area-state-choice > button[aria-pressed="true"][value="not_involved"] {
+  background: var(--panel);
+  color: var(--status-gray);
+  border-color: var(--control);
+}
+.coverage-meeting-picker { margin-block: var(--space-4); }
+.coverage-meeting-picker > button { justify-self: start; }
+.area-team-list { display:grid; gap:var(--space-2); list-style:none; padding:0; margin-block:var(--space-4); }
+.area-team-link { display:flex; justify-content:space-between; align-items:center; gap:var(--space-3); min-height:52px; padding:var(--space-3); border:1px solid var(--line); border-radius:var(--radius); background:var(--panel); color:var(--text); text-decoration:none; }
+.area-team-link[aria-current="page"] { border-color:var(--accent); font-weight:var(--weight-bold); }
+/* More specific than the generic first-link-in-list compact rule. */
+.area-team-list li > a.area-team-link { display:flex; min-height:52px; }

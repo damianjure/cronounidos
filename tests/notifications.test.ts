@@ -289,3 +289,16 @@ it("review_returned carries the reason and leads to the editor", () => {
     `/cronograma/${n.meeting_id}`,
   );
 });
+
+it("does not repeat a date already in a review notice meeting title", () => {
+  for (const kind of ["review_pending", "review_returned"]) {
+    const detail = noticeText(
+      notice(kind, { title: "ENP · Domingo 25 de octubre" }),
+    ).detail;
+    expect(detail).toContain("ENP · 25 de octubre de 2099 · 10:00 · Media");
+    expect(detail).not.toContain("Domingo 25 de octubre");
+    expect(
+      noticeText(notice(kind, { title: "ENP · 125 de octubre" })).detail,
+    ).toContain("125 de octubre");
+  }
+});

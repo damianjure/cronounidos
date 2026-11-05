@@ -1,4 +1,4 @@
-import { AccessDenied } from "@/components/access-denied";
+import { notFound } from "next/navigation";
 import {
   editorContext,
   EditorPermissionDeniedError,
@@ -24,8 +24,7 @@ export default async function NewMeeting({
   try {
     a = await editorContext();
   } catch (error) {
-    if (error instanceof EditorPermissionDeniedError)
-      return <AccessDenied reason={error.reason} />;
+    if (error instanceof EditorPermissionDeniedError) notFound();
     throw error;
   }
   const [catalog, result] = await Promise.all([

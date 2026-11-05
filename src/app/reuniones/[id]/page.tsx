@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { publicClient } from "@/lib/supabase/public";
 import { PublicAgenda, type PublicRow } from "@/components/public-agenda";
@@ -20,6 +21,9 @@ export default async function Meeting({
   const now = await client.rpc("public_now", { p_meeting: id });
   return (
     <section className="panel">
+      <Link href="/" className="button button-ghost">
+        ‹ Agenda
+      </Link>
       <h1>Agenda de la reunión</h1>
       <PublicAgenda
         rows={data as PublicRow[]}

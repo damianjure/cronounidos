@@ -1,5 +1,4 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { renderToStaticMarkup } from "react-dom/server";
 const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
@@ -21,27 +20,21 @@ beforeEach(() => {
   m.rpc.mockResolvedValue({ data: false, error: null });
 });
 
-it("shows the shared denial screen before loading the people list", async () => {
-  const html = renderToStaticMarkup(
-    await AdminPeople({ searchParams: Promise.resolve({}) }),
-  );
-  expect(html).toContain("No tenés acceso a esto");
-  expect(html).toContain("Hace falta el permiso de administración.");
-  expect(html).toContain('href="/inicio">Volver a Inicio</a>');
+it("answers the shared 404 before loading the people list", async () => {
+  await expect(
+    AdminPeople({ searchParams: Promise.resolve({}) }),
+  ).rejects.toThrow("404");
   expect(m.rpc).toHaveBeenCalledTimes(1);
 });
 
-it("shows the shared denial screen before loading a member record", async () => {
-  const html = renderToStaticMarkup(
-    await AdminMemberCard({
+it("answers the shared 404 before loading a member record", async () => {
+  await expect(
+    AdminMemberCard({
       params: Promise.resolve({
         userId: "11111111-1111-4111-8111-111111111111",
       }),
       searchParams: Promise.resolve({}),
     }),
-  );
-  expect(html).toContain("No tenés acceso a esto");
-  expect(html).toContain("Hace falta el permiso de administración.");
-  expect(html).toContain('href="/inicio">Volver a Inicio</a>');
+  ).rejects.toThrow("404");
   expect(m.rpc).toHaveBeenCalledTimes(1);
 });

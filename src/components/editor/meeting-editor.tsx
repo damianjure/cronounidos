@@ -61,6 +61,7 @@ import { BlockPicker } from "./block-picker";
 import { CatalogChoices as Choices } from "./catalog-choices";
 import { useUnsavedChanges } from "./use-unsaved-changes";
 import { ReviewPanel } from "./review-panel";
+import { reviewAfterSave } from "@/lib/editor/review";
 import type { MeetingReview } from "@/lib/editor/review";
 import {
   blockPresentation,
@@ -347,6 +348,7 @@ export function MeetingEditor({
       setLastSaved(result.snapshot);
       // Publishing the draft closes its pending review (the database clears it).
       if (publish) setReview(null);
+      else setReview(reviewAfterSave);
       // Success is transient; errors stay inline next to the work.
       toast.success(
         demo
@@ -449,6 +451,7 @@ export function MeetingEditor({
   });
   const unavailable = unavailableOn(unavailability, snapshot.metadata.date);
   const headingSummary = editorHeadingSummary({
+    title: snapshot.metadata.title,
     date: snapshot.metadata.date,
     startLocalTime: snapshot.metadata.startLocalTime,
     endLabel,
@@ -479,6 +482,9 @@ export function MeetingEditor({
       dirty={dirty}
       busy={busy}
       blockCount={snapshot.blocks.length}
+      revisionId={snapshot.revisionId}
+      publishedRevisionId={snapshot.publishedRevisionId}
+      timezone={snapshot.metadata.timezone}
     />
   );
   async function requestPublish() {
@@ -495,7 +501,7 @@ export function MeetingEditor({
           : {
               title: "¿Publicar los cambios?",
               description:
-                "Reemplazan la agenda que ven los lectores. Podés seguir editando un nuevo borrador después.",
+                "Los cambios reemplazan la agenda que ven los lectores. Podés seguir editando un nuevo borrador después.",
               confirmLabel: "Publicar cambios",
               cancelLabel: "Seguir editando",
             },
@@ -658,8 +664,10 @@ export function MeetingEditor({
         <>
           <div className="editor-mobile-heading">
             <h1>{snapshot.metadata.title}</h1>
-            <p>{headingSummary.schedule}</p>
             <div className="editor-mobile-state">
+              <span className="editor-mobile-schedule">
+                {headingSummary.schedule}
+              </span>
               <span className="editor-draft-badge">
                 {headingSummary.draftBadge}
               </span>

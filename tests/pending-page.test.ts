@@ -57,9 +57,7 @@ it("shows the handoff copy and actions with no organization field", async () => 
   vi.stubEnv("ACCESS_REQUEST_ORG_SLUG", "unidos-demo");
   const html = await render();
   expect(html).toContain("Estamos revisando tu cuenta");
-  expect(html).toContain(
-    "Un líder tiene que aprobarla. Te avisamos por correo.",
-  );
+  expect(html).toContain("Un líder tiene que aprobarla.");
   expect(html).toContain("Solicitar acceso");
   expect(html).toContain('href="/">Ver agenda pública</a>');
   expect(html).toContain("Cerrar sesión");
@@ -75,7 +73,7 @@ it.each(["", "BAD"])(
     vi.stubEnv("ACCESS_REQUEST_ORG_SLUG", slug);
     const html = await render();
     expect(html).toContain(
-      "No se puede solicitar acceso en este momento. Avisale a un líder.",
+      "Todavía no podemos enviar tu solicitud. Escribile a tu líder y él puede invitarte.",
     );
     expect(html).not.toContain("Solicitar acceso");
     expect(html).toContain("Ver agenda pública");
@@ -137,4 +135,18 @@ it("the invitation is checked before asking for the profile data", async () => {
   m.profile.mockResolvedValue({ data: { profile_completed_at: null } });
   m.claim.mockResolvedValue({ data: { approved: true } });
   await expect(render()).rejects.toThrow("redirect:/inicio");
+});
+
+it.each([
+  ["expired", "Tu invitación venció"],
+  ["needs_admin", "Esta invitación necesita a un administrador"],
+])("explains invitation reason %s", async (reason, copy) => {
+  m.claim.mockResolvedValue({ data: { approved: false, reason } });
+  expect(await render()).toContain(copy);
+});
+it("marks a submitted request without promising an email", async () => {
+  vi.stubEnv("ACCESS_REQUEST_ORG_SLUG", "unidos-demo");
+  const html = await render({ solicitado: "1" });
+  expect(html).toMatch(/<button[^>]*disabled[^>]*>Solicitud enviada<\/button>/);
+  expect(html).not.toContain("Te avisamos por correo");
 });

@@ -4,7 +4,11 @@ import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
 import { externalService } from "@/lib/media-links";
 import { errorText } from "@/lib/music/errors";
-import { blockLinks, materialView } from "@/lib/music/repertoire";
+import {
+  blockLinks,
+  materialCapabilities,
+  materialView,
+} from "@/lib/music/repertoire";
 import { addLink, addNote, markPrepared } from "./actions";
 
 const okText: Record<string, string> = {
@@ -42,6 +46,13 @@ export default async function Material({
     (await a.client.rpc("list_block_links", { p_meeting: id })).data,
   );
   const linkRows = links.success ? links.data : [];
+  // Without the answer, show nothing writable: the actions re-check anyway.
+  const capsParsed = materialCapabilities.safeParse(
+    (await a.client.rpc("material_capabilities", { p_meeting: id })).data,
+  );
+  const caps = capsParsed.success
+    ? capsParsed.data
+    : { canMark: false, canLink: false, canNoteAll: false, noteBlocks: [] };
   return (
     <>
       <div className="page-heading">
@@ -66,13 +77,19 @@ export default async function Material({
       )}
       {view.data.blocks.map((b) => (
         <section
-          className="panel"
+          className="panel stack"
           key={b.blockKey}
           aria-labelledby={`b-${b.blockKey}`}
         >
-          <h2 id={`b-${b.blockKey}`}>
-            {b.name} · {b.state === "prepared" ? "Preparado" : "Nuevo"}
-          </h2>
+          <div className="editor-toolbar">
+            <span
+              className="pill"
+              data-tone={b.state === "prepared" ? undefined : "pending"}
+            >
+              {b.state === "prepared" ? "Preparado" : "Nuevo"}
+            </span>
+          </div>
+          <h2 id={`b-${b.blockKey}`}>{b.name}</h2>
           {b.songs.map((s) => (
             <div key={s.songId}>
               <h3>{s.title}</h3>
@@ -96,7 +113,7 @@ export default async function Material({
               </pre>
             </div>
           ))}
-          <ul>
+          <ul style={{ margin: 0, paddingLeft: "var(--space-4)" }}>
             {linkRows
               .filter((l) => l.blockKey === b.blockKey)
               .map((l) => (
@@ -110,7 +127,7 @@ export default async function Material({
           </ul>
           {!view.data.locked && (
             <>
-              {b.state === "new" && (
+              {caps.canMark && b.state === "new" && (
                 <form action={markPrepared}>
                   <input type="hidden" name="meetingId" value={id} />
                   <input type="hidden" name="blockKey" value={b.blockKey} />
@@ -122,43 +139,51 @@ export default async function Material({
                   <SubmitButton>Marcar como preparado</SubmitButton>
                 </form>
               )}
-              <details>
-                <summary>Cargar canción y letra de un grupo o especial</summary>
-                <form action={addNote} className="stack">
-                  <input type="hidden" name="meetingId" value={id} />
-                  <input type="hidden" name="blockKey" value={b.blockKey} />
-                  <label className="field">
-                    Canción
-                    <input name="title" required maxLength={120} />
-                  </label>
-                  <label className="field">
-                    Letra
-                    <textarea
-                      name="lyrics"
-                      required
-                      rows={6}
-                      maxLength={20000}
-                    />
-                  </label>
-                  <SubmitButton variant="outline">Cargar</SubmitButton>
-                </form>
-              </details>
-              <details>
-                <summary>Agregar enlace (Canva, Drive…)</summary>
-                <form action={addLink} className="stack">
-                  <input type="hidden" name="meetingId" value={id} />
-                  <input type="hidden" name="blockKey" value={b.blockKey} />
-                  <label className="field">
-                    Nombre
-                    <input name="label" required maxLength={80} />
-                  </label>
-                  <label className="field">
-                    Enlace
-                    <input name="url" type="url" required maxLength={2048} />
-                  </label>
-                  <SubmitButton variant="outline">Agregar enlace</SubmitButton>
-                </form>
-              </details>
+              {(caps.canNoteAll || caps.noteBlocks.includes(b.blockKey)) && (
+                <details className="panel">
+                  <summary>
+                    Cargar canción y letra de un grupo o especial
+                  </summary>
+                  <form action={addNote} className="stack">
+                    <input type="hidden" name="meetingId" value={id} />
+                    <input type="hidden" name="blockKey" value={b.blockKey} />
+                    <label className="field">
+                      Canción
+                      <input name="title" required maxLength={120} />
+                    </label>
+                    <label className="field">
+                      Letra
+                      <textarea
+                        name="lyrics"
+                        required
+                        rows={6}
+                        maxLength={20000}
+                      />
+                    </label>
+                    <SubmitButton variant="outline">Cargar</SubmitButton>
+                  </form>
+                </details>
+              )}
+              {caps.canLink && (
+                <details className="panel">
+                  <summary>Agregar enlace (Canva, Drive…)</summary>
+                  <form action={addLink} className="stack">
+                    <input type="hidden" name="meetingId" value={id} />
+                    <input type="hidden" name="blockKey" value={b.blockKey} />
+                    <label className="field">
+                      Nombre
+                      <input name="label" required maxLength={80} />
+                    </label>
+                    <label className="field">
+                      Enlace
+                      <input name="url" type="url" required maxLength={2048} />
+                    </label>
+                    <SubmitButton variant="outline">
+                      Agregar enlace
+                    </SubmitButton>
+                  </form>
+                </details>
+              )}
             </>
           )}
         </section>

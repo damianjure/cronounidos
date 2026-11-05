@@ -1,5 +1,4 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { renderToStaticMarkup } from "react-dom/server";
 const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("next/navigation", () => ({
@@ -19,12 +18,9 @@ beforeEach(() => {
   m.rpc.mockResolvedValue({ data: false, error: null });
 });
 
-it("shows the shared denial screen before loading private feedback", async () => {
-  const html = renderToStaticMarkup(
-    await AdminFeedback({ searchParams: Promise.resolve({}) }),
-  );
-  expect(html).toContain("No tenés acceso a esto");
-  expect(html).toContain("Hace falta el permiso de administración.");
-  expect(html).toContain('href="/inicio">Volver a Inicio</a>');
+it("answers the shared 404 before loading private feedback", async () => {
+  await expect(
+    AdminFeedback({ searchParams: Promise.resolve({}) }),
+  ).rejects.toThrow("404");
   expect(m.rpc).toHaveBeenCalledTimes(1);
 });

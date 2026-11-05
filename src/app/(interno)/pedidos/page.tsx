@@ -8,6 +8,12 @@ import { EmptyState } from "@/components/empty-state";
 
 export const metadata = { title: "Pedidos" };
 
+// Meeting titles like «ENP 2026 · Viernes 6 de noviembre» already carry the date.
+function titleHasDate(title: string, date: string) {
+  const month = dateLabel(date).split(" de ")[1];
+  return Boolean(month) && title.toLowerCase().includes(month.toLowerCase());
+}
+
 export default async function Requests({
   searchParams,
 }: {
@@ -63,16 +69,31 @@ export default async function Requests({
           {errorText[query.error] ?? errorText.datos}
         </p>
       )}
-      <ul className="member-list">
+      <ul
+        className="stack"
+        style={{ listStyle: "none", padding: 0, margin: 0 }}
+      >
         {inbox.map((r) => (
           <li className="panel" key={r.id}>
+            <div className="editor-toolbar">
+              <span
+                className="pill"
+                data-tone={r.state === "pending" ? "pending" : undefined}
+              >
+                {r.state === "pending" ? "Pendiente" : "Respondido"}
+              </span>
+              <span className="pill">Para {r.to}</span>
+            </div>
             <h2>{r.body}</h2>
             <p className="muted">
-              {r.meetingTitle} · {dateLabel(r.date)} · de{" "}
-              {r.sender ?? "Producción"} para {r.to} ·{" "}
-              {r.state === "pending"
-                ? "Pendiente"
-                : `Respondido por ${r.answeredBy ?? "el área"}`}
+              {r.meetingTitle}
+              {titleHasDate(r.meetingTitle, r.date)
+                ? ""
+                : ` · ${dateLabel(r.date)}`}
+              {r.sender ? ` · de ${r.sender}` : ""}
+              {r.state === "answered" && r.answeredBy
+                ? ` · respondió ${r.answeredBy}`
+                : ""}
             </p>
             {r.answer && <p>{r.answer}</p>}
             {r.canAnswer && (
@@ -80,7 +101,7 @@ export default async function Requests({
                 <input type="hidden" name="requestId" value={r.id} />
                 <label className="field">
                   Respuesta
-                  <textarea name="text" required rows={2} maxLength={2000} />
+                  <textarea name="text" required rows={3} maxLength={2000} />
                 </label>
                 <SubmitButton variant="outline">Responder</SubmitButton>
               </form>

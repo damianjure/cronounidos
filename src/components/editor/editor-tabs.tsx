@@ -6,7 +6,7 @@ export function EditorTabs({
   current = "actividades",
 }: {
   id: string;
-  current?: "actividades" | "puestos";
+  current?: "actividades" | "puestos" | "participantes";
 }) {
   return (
     <nav className="editor-tabs" aria-label="Secciones de la reunión">
@@ -22,6 +22,11 @@ export function EditorTabs({
       >
         Puestos
       </Link>
+      {current === "participantes" && (
+        <Link aria-current="page" href={`/cronograma/${id}/participantes`}>
+          Participantes
+        </Link>
+      )}
       <Link href={`/en-vivo/${id}`}>En vivo</Link>
     </nav>
   );

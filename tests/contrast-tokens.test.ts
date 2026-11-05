@@ -60,6 +60,19 @@ describe("text contrast on the surfaces the app uses", () => {
       ).toBeGreaterThanOrEqual(4.5);
     });
   }
+  // WCAG 1.4.11: the border of an input must reach 3:1 against what it sits on.
+  for (const [theme, css] of [
+    ["light", light],
+    ["dark", dark],
+  ] as const) {
+    for (const surface of ["bg", "panel", "wash"]) {
+      it(`${theme}: control border on --${surface} is at least 3:1`, () => {
+        expect(
+          ratio(token(css, "control", light), token(css, surface, light)),
+        ).toBeGreaterThanOrEqual(3);
+      });
+    }
+  }
   it("keeps the logo tagline readable without opacity", () => {
     const css = readFileSync("src/app/globals.css", "utf8").replace(
       /\/\*[\s\S]*?\*\//g,

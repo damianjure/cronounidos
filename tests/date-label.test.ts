@@ -25,3 +25,17 @@ it("keeps invalid instants visible instead of throwing", () => {
   expect(timeLabel("not-a-date", zone)).toBe("—");
   expect(dateTimeLabel("not-a-date", zone)).toBe("—");
 });
+
+it("shortens a dated meeting option without losing the distinctive title", async () => {
+  const { meetingOptionLabel } = await import("@/lib/date-label");
+  expect(
+    meetingOptionLabel("2026-11-06", "ENP 2026 · Viernes 6 de noviembre"),
+  ).toBe("vie 6 nov · ENP 2026");
+  expect(meetingOptionLabel("2026-11-06", "Celebración")).toBe(
+    "vie 6 nov · Celebración",
+  );
+  expect(meetingOptionLabel("2026-11-06", "Viernes 6 de noviembre")).toBe(
+    "vie 6 nov · Viernes 6 de noviembre",
+  );
+  expect(meetingOptionLabel("invalid", "Prueba")).toBe("invalid · Prueba");
+});

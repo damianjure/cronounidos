@@ -1,0 +1,61 @@
+"use client";
+import { clearDirectorySearch } from "@/components/directory/use-directory-search";
+import { ownsAppCache } from "@/lib/app-path";
+import { revokeOfflineIdentity } from "@/lib/offline/identity";
+import { deleteOfflineDatabase } from "@/lib/offline/store";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+export default function LogoutCleanup() {
+  const [status, setStatus] = useState<"cleaning" | "ready" | "failed">(
+    "cleaning",
+  );
+  useEffect(() => {
+    async function clear() {
+      try {
+        clearDirectorySearch();
+      } catch {
+        /* Storage can be disabled; cache cleanup must still run. */
+      }
+      try {
+        revokeOfflineIdentity();
+      } catch {
+        /* Cookie gate still fails closed when storage is denied. */
+      }
+      // The read-only offline copy must not outlive the session.
+      const deleted = await deleteOfflineDatabase();
+      if ("caches" in window) {
+        await Promise.all(
+          (await caches.keys())
+            .filter(ownsAppCache)
+            .map((k) => caches.delete(k)),
+        );
+      }
+      navigator.serviceWorker?.controller?.postMessage("LOGOUT");
+      setStatus(deleted ? "ready" : "failed");
+    }
+    clear().catch(() => setStatus("failed"));
+  }, []);
+  return (
+    <section className="panel empty">
+      <h1>Sesión cerrada</h1>
+      <p className="muted">
+        {status === "ready"
+          ? "Ya podés volver a la agenda pública."
+          : status === "failed"
+            ? "La sesión se cerró, pero no pudimos confirmar el borrado de la copia local. Cerrá otras pestañas de Crono y reintentá antes de compartir este dispositivo."
+            : "Limpiando cachés del dispositivo…"}
+      </p>
+      {status === "failed" && (
+        <button
+          className="button button-outline"
+          onClick={() => window.location.reload()}
+        >
+          Reintentar limpieza
+        </button>
+      )}
+      <Link href="/" className="button button-primary">
+        Volver a la agenda
+      </Link>
+    </section>
+  );
+}

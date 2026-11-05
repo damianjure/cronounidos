@@ -1,0 +1,61 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+// Audit 2026-11-03 (M10): green meant both «done» and «waiting», and the
+// «no positions» coverage state (gray by rule) rendered green because the
+// default surface of this palette is a green wash.
+const css = readFileSync("src/app/globals.css", "utf8");
+const read = (path: string) => readFileSync(path, "utf8");
+const rule = (selector: string) =>
+  css.match(new RegExp(`${selector}\\s*\\{([^}]*)\\}`))?.[1] ?? "";
+
+describe("status colours", () => {
+  it("renders the gray coverage state with neutral tokens, not the green wash", () => {
+    const gray = css.match(
+      /\.coverage-dot\[data-coverage="gray"\],\s*\.coverage-badge\[data-coverage="gray"\]\s*\{([^}]*)\}/,
+    )?.[1];
+    expect(gray).toContain("background: var(--bg)");
+    expect(gray).toContain("color: var(--muted)");
+    expect(gray).not.toContain("--wash");
+  });
+
+  it("gives pending pills the warning pair and declines the danger pair", () => {
+    expect(rule('\\.pill\\[data-tone="pending"\\]')).toContain(
+      "--coverage-yellow-bg",
+    );
+    expect(rule('\\.pill\\[data-tone="alert"\\]')).toContain(
+      "--coverage-red-bg",
+    );
+  });
+
+  it("marks a person's pending and declined answers in Confirmaciones", () => {
+    const page = read("src/app/(interno)/confirmaciones/page.tsx");
+    expect(page).toContain('"pending"');
+    expect(page).toMatch(/data-tone=\{[\s\S]*"alert"/);
+  });
+
+  it("marks the «Falta resolver» tags on Inicio as pending", () => {
+    expect(read("src/app/(interno)/inicio/page.tsx")).toMatch(
+      /className="pill"\s+data-tone="pending"/,
+    );
+  });
+
+  it("does not add a second top margin to the answers row", () => {
+    expect(css).toMatch(
+      /\.member-list \.editor-toolbar > form \{\s*margin-top: 0;/,
+    );
+  });
+
+  it("separates two toolbars that follow each other", () => {
+    expect(css).toMatch(
+      /\.editor-toolbar \+ \.editor-toolbar \{\s*margin-top: var\(--space-3\);/,
+    );
+  });
+
+  it("uses arrows for the month buttons of Cobertura, like the calendar", () => {
+    const page = read("src/app/(interno)/cobertura/page.tsx");
+    expect(page).toMatch(/aria-label="Mes anterior"[\s\S]*?<ChevronLeft/);
+    expect(page).toMatch(/aria-label="Mes siguiente"[\s\S]*?<ChevronRight/);
+    expect(page).not.toMatch(/>\s*Mes (anterior|siguiente)\s*</);
+  });
+});

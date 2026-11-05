@@ -34,11 +34,12 @@ const song = (n: number, title: string): Song => ({
 const mount = ({
   songs = [] as Song[],
   write = true,
+  read = true,
   suggestions = [] as unknown[],
 } = {}) => {
   m.rpc.mockImplementation(async (name: string) => {
-    if (name === "has_permission" || name === "can_edit_meetings")
-      return { data: true, error: null };
+    if (name === "has_permission") return { data: read, error: null };
+    if (name === "can_edit_meetings") return { data: true, error: null };
     if (name === "can_write_music") return { data: write, error: null };
     if (name === "suggest_library_songs")
       return { data: suggestions, error: null };
@@ -182,4 +183,11 @@ it("a tag filter on a database without the migration falls back to the full list
   const html = await render({ etiqueta: "choir" });
   expect(html).toContain("Cuán grande es Él");
   expect(html).toContain("El filtro por etiqueta todavía no está disponible");
+});
+
+it("shows the library to a Música collaborator who may write but lacks org-wide read_content", async () => {
+  mount({ songs: [song(3, "Canción de Música")], read: false, write: true });
+  const html = await render();
+  expect(html).toContain("Canción de Música");
+  expect(html).not.toContain("La biblioteca es para Producción");
 });

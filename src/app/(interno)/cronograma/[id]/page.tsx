@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import { AccessDenied } from "@/components/access-denied";
 import {
   EditorPermissionDeniedError,
   canPublish as loadCanPublish,
@@ -36,8 +35,7 @@ export default async function Editor({
       loadReview(id),
     ]);
   } catch (error) {
-    if (error instanceof EditorPermissionDeniedError)
-      return <AccessDenied reason={error.reason} />;
+    if (error instanceof EditorPermissionDeniedError) notFound();
     throw error;
   }
   // Future marked days only; RLS limits rows to people this session can assign.

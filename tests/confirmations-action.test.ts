@@ -44,14 +44,14 @@ beforeEach(() => {
 it("sin filtro explícito vuelve a la reunión como antes", async () => {
   await run(form());
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/confirmaciones?meeting=${meeting}&ok=1`,
+    `/confirmaciones?meeting=${meeting}&ok=1&guardada=${person}#respuesta-${person}`,
   );
 });
 
 it("conserva la vista «Todos» al guardar y al fallar", async () => {
   await run(form({ ver: "todos" }));
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/confirmaciones?meeting=${meeting}&ver=todos&ok=1`,
+    `/confirmaciones?meeting=${meeting}&ver=todos&ok=1&guardada=${person}#respuesta-${person}`,
   );
   m.rpc.mockResolvedValue({ error: { message: "boom" } });
   await run(form({ ver: "todos" }));
@@ -63,7 +63,7 @@ it("conserva la vista «Todos» al guardar y al fallar", async () => {
 it("ignora cualquier otro valor del filtro y no cambia lo que se envía al RPC", async () => {
   await run(form({ ver: "//evil" }));
   expect(m.redirect).toHaveBeenLastCalledWith(
-    `/confirmaciones?meeting=${meeting}&ok=1`,
+    `/confirmaciones?meeting=${meeting}&ok=1&guardada=${person}#respuesta-${person}`,
   );
   expect(m.rpc).toHaveBeenCalledWith("respond_assignments", {
     p_meeting: meeting,

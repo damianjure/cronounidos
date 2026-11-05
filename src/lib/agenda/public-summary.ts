@@ -33,6 +33,11 @@ export function meetingDayLabel(startsAt: string, timezone: string) {
   return `${part("weekday")} ${part("day")} de ${part("month")}`;
 }
 
+// Only the first letter: CSS «capitalize» would also turn «de» into «De».
+export function upperFirst(text: string) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 // The public agenda returns every public block of the upcoming meetings, ordered
 // by start. The home page needs one line per meeting: when it starts, how long
 // it lasts and, for the first one that has not ended, what is running.

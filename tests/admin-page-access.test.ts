@@ -1,8 +1,12 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { renderToStaticMarkup } from "react-dom/server";
 const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("next/navigation", () => ({
+  notFound: vi.fn(() => {
+    throw new Error("404");
+  }),
+}));
 import Admin from "../src/app/(interno)/administracion/page";
 
 beforeEach(() => {
@@ -15,12 +19,9 @@ beforeEach(() => {
   m.rpc.mockResolvedValue({ data: false, error: null });
 });
 
-it("shows the shared denial screen before loading administration data", async () => {
-  const html = renderToStaticMarkup(
-    await Admin({ searchParams: Promise.resolve({}) }),
+it("answers the shared 404 before loading administration data", async () => {
+  await expect(Admin({ searchParams: Promise.resolve({}) })).rejects.toThrow(
+    "404",
   );
-  expect(html).toContain("No tenés acceso a esto");
-  expect(html).toContain("Hace falta el permiso de administración.");
-  expect(html).toContain('href="/inicio">Volver a Inicio</a>');
   expect(m.rpc).toHaveBeenCalledTimes(1);
 });

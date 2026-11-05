@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { loadNavContext } from "@/lib/nav-context";
@@ -49,16 +51,10 @@ export default async function AreaTeam({
       }))
     : [];
   const managed = ctx?.admin ? adminTeams : own;
-  const area = managed.find((x) => x.teamId === params.area) ?? managed[0];
-  if (!area)
-    return (
-      <section className="panel">
-        <h1>Equipo del área</h1>
-        <p className="muted">
-          Solo la persona responsable de un área puede gestionar su equipo.
-        </p>
-      </section>
-    );
+  const area = params.area
+    ? managed.find((x) => x.teamId === params.area)
+    : managed[0];
+  if (!area) notFound();
   const result = await a.client.rpc("list_area_team", { p_team: area.teamId });
   const team = areaTeamSchema.safeParse(result.data);
   if (result.error || !team.success)
@@ -97,14 +93,16 @@ export default async function AreaTeam({
       )}
       {managed.length > 1 && (
         <nav aria-label="Áreas">
-          <ul className="member-list">
+          <ul className="area-team-list">
             {managed.map((x) => (
               <li key={x.teamId}>
                 <Link
                   href={`/mi-area/equipo?area=${x.teamId}`}
+                  className="area-team-link"
                   aria-current={x.teamId === area.teamId ? "page" : undefined}
                 >
                   {x.name}
+                  <ChevronRight size={18} aria-hidden="true" />
                 </Link>
               </li>
             ))}

@@ -40,7 +40,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <DisplayModeProvider>
         <InstallProvider>{children}</InstallProvider>
         {/* Top center keeps toasts clear of the mobile navigation and action bars. */}
-        <Toaster position="top-center" closeButton />
+        {/* 8 s, not Sonner's 4 s: the toast sits over the header and a late tap on
+            «Deshacer» used to land on the bell once it had gone. */}
+        <Toaster position="top-center" closeButton duration={8000} />
       </DisplayModeProvider>
     </ThemeProvider>
   );

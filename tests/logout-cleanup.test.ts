@@ -15,7 +15,7 @@ vi.mock("react", async (importOriginal) => ({
     m.effects.push(cb);
   },
 }));
-import Logout from "@/app/salida/page";
+import Logout from "@/components/logout-cleanup";
 beforeEach(() => {
   vi.clearAllMocks();
   m.effects.length = 0;

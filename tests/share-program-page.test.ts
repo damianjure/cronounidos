@@ -106,10 +106,10 @@ beforeEach(() => {
 });
 
 describe("server permission and published-only loading", () => {
-  it("requires the Admin/Producción grant checked in the database", async () => {
+  it("requires the share permission (editors and Responsables) checked in the database", async () => {
     m.rpc.mockResolvedValue({ data: false, error: null });
     await expect(loadShareProgram(ID)).rejects.toThrow("404");
-    expect(m.rpc).toHaveBeenCalledWith("can_edit_meetings", { p_org: "org" });
+    expect(m.rpc).toHaveBeenCalledWith("can_share_program", { p_org: "org" });
     expect(m.selects).toEqual([]);
   });
   it("fails closed when the permission check errors", async () => {

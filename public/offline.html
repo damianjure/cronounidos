@@ -1,1 +1,44 @@
-<!doctype html><html lang="es-AR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1b2a52"><title>Sin conexión · Crono US</title><style>body{font:18px system-ui;background:#f6f1e7;color:#1b2a52;max-width:36rem;padding:4rem 1.5rem;margin:auto}a{color:inherit}section{margin-top:1.5rem}h2{font-size:1.15rem}h3{font-size:1rem}</style><h1>Estás sin conexión</h1><p>El vivo y las acciones necesitan conexión. Mientras tanto, esto es lo último que guardamos en este dispositivo.</p><div id="offline-data"></div><p><a href="">Volver a intentar</a></p><script>var s=document.createElement('script');s.src=(location.pathname==='/crono'||location.pathname.indexOf('/crono/')===0?'/crono/':'/')+'offline-reader.js';document.body.appendChild(s)</script></html>
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="">
+<title>Sin conexión · Crono US</title>
+<script id="offline-theme">
+(function () {
+  var prefix = location.pathname === '/crono' || location.pathname.indexOf('/crono/') === 0 ? '/crono' : '';
+  var media = window.matchMedia('(prefers-color-scheme: dark)');
+  function apply() {
+    var preference;
+    try { preference = window.localStorage.getItem('theme'); } catch (_) {}
+    var dark = preference === 'dark' || (preference !== 'light' && media.matches);
+    document.documentElement.classList.toggle('dark', dark);
+    var color = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta && color) meta.content = color;
+  }
+  apply();
+  media.addEventListener('change', apply);
+  window.addEventListener('storage', function (event) { if (!event.key || event.key === 'theme') apply(); });
+  var sheet = document.createElement('link');
+  sheet.rel = 'stylesheet';
+  sheet.href = prefix + '/offline.css';
+  sheet.onload = apply;
+  document.head.appendChild(sheet);
+})();
+</script>
+</head>
+<body>
+<header class="offline-brand">Crono US</header>
+<main id="contenido">
+<span class="offline-label">Sin conexión · Solo lectura</span>
+<h1>Estás sin conexión</h1>
+<p class="offline-intro">El vivo y las acciones necesitan conexión. Mientras tanto, esto es lo último que guardamos en este dispositivo.</p>
+<div id="offline-data" aria-live="polite"></div>
+<noscript><p>Activá JavaScript para consultar la copia guardada en este dispositivo.</p></noscript>
+<p><a class="offline-retry" href="">Volver a intentar</a></p>
+</main>
+<script>var s=document.createElement('script');s.src=(location.pathname==='/crono'||location.pathname.indexOf('/crono/')===0?'/crono/':'/')+'offline-reader.js';document.body.appendChild(s)</script>
+</body>
+</html>

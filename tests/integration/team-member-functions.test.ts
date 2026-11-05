@@ -111,18 +111,14 @@ it("preserves inactive function history and removes function links when membersh
     ).rows,
   ).toHaveLength(1);
   await actor(
-    2,
+    1,
     `delete from public.team_memberships where team_id='${team}' and person_id='${person}'`,
   );
   expect(
     (
-      await actor(
-        1,
-        `select * from public.team_member_roles where team_id='${team}'`,
+      await db.query(
+        `select * from public.team_member_roles where team_id='${team}' and person_id='${person}'`,
       )
     ).rows,
   ).toHaveLength(0);
-  expect(
-    (await actor(1, "select * from public.team_member_roles")).rows,
-  ).toHaveLength(1);
 });

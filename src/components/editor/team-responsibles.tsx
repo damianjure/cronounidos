@@ -33,11 +33,13 @@ export function TeamResponsibles({
   teamId,
   blockId,
   data,
+  availabilityException = false,
 }: {
   meetingId: string;
   teamId: string;
   blockId: string;
   data: Data;
+  availabilityException?: boolean;
 }) {
   const block = data.blocks.find((entry) => entry.id === blockId);
   if (!block) return null;
@@ -111,10 +113,17 @@ export function TeamResponsibles({
             ))}
           </select>
         </label>
-        <label className="field">
-          Motivo, si la persona marcó que no está disponible ese día
-          <input name="unavailableReason" maxLength={300} />
-        </label>
+        <details open={availabilityException}>
+          <summary>Excepción de disponibilidad</summary>
+          <label className="field">
+            Motivo, si la persona marcó que no está disponible ese día
+            <input name="unavailableReason" minLength={3} maxLength={300} />
+          </label>
+          <p className="muted">
+            Solo si acordaron la excepción. Entre 3 y 300 caracteres; queda
+            registrada para planificación.
+          </p>
+        </details>
         <Button variant="outline" disabled={!data.people.length}>
           Agregar responsable del equipo
         </Button>

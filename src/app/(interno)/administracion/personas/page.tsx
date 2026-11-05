@@ -1,7 +1,7 @@
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import { AdminTabs } from "@/components/admin/admin-tabs";
 import { requireAccess } from "@/lib/auth";
-import { AccessDenied } from "@/components/access-denied";
 import {
   levelLabel,
   specialRoleLabel,
@@ -26,8 +26,7 @@ export default async function AdminPeople({
     { p_org: a.orgId, p_permission: "administer", p_team: null },
   );
   if (permError) throw new Error("No se pudieron verificar los permisos.");
-  if (!allowed)
-    return <AccessDenied reason="Hace falta el permiso de administración." />;
+  if (!allowed) notFound();
   const [members, areaRoles, specials, teams] = await Promise.all([
     a.client
       .from("memberships")
@@ -79,14 +78,14 @@ export default async function AdminPeople({
         )}
         <ul className="member-list">
           {pendingMembers.map((m) => (
-            <li key={m.user_id}>
+            <li key={m.user_id} className="member-row">
               <strong>{name(m.profiles, m.user_id)}</strong>
               <p className="muted">
                 {(m.profiles as unknown as Profile)?.email ||
                   "Correo no disponible"}
               </p>
               <Link
-                className="button"
+                className="button button-primary"
                 href={`/administracion/personas/${m.user_id}`}
               >
                 Revisar y aprobar
@@ -110,7 +109,7 @@ export default async function AdminPeople({
               (r) => r.user_id === m.user_id,
             );
             return (
-              <li key={m.user_id}>
+              <li key={m.user_id} className="member-row">
                 <h3>
                   {name(m.profiles, m.user_id)}{" "}
                   {special && (

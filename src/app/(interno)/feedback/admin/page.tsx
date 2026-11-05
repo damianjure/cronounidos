@@ -3,7 +3,6 @@ import { dateLabel } from "@/lib/date-label";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
-import { AccessDenied } from "@/components/access-denied";
 import {
   adminFeedbackRows,
   feedbackLabels,
@@ -26,8 +25,7 @@ export default async function AdminFeedback({
   });
   if (permission.error)
     throw new Error("No se pudieron verificar los permisos.");
-  if (!permission.data)
-    return <AccessDenied reason="Hace falta el permiso de administración." />;
+  if (!permission.data) notFound();
   const { meeting } = await searchParams;
   if (meeting && !z.uuid().safeParse(meeting).success) notFound();
   const result = await access.client

@@ -134,3 +134,28 @@ describe("areaPrepSchema", () => {
     ).toThrow();
   });
 });
+
+describe("area status visual semantics", () => {
+  it("keeps pending amber, ready green and not-involved neutral", async () => {
+    const { stateTone } = await import("@/lib/area-prep");
+    expect(stateTone("pending")).toBe("pending");
+    expect(stateTone("ready")).toBe("success");
+    expect(stateTone("not_involved")).toBe("neutral");
+  });
+});
+
+it("does not color the selected pending or inactive controls as ready", async () => {
+  const { cssValue } = await import("./helpers/css-rules");
+  expect(
+    cssValue(
+      '.area-state-choice > button[aria-pressed="true"][value="pending"]',
+      "background",
+    ),
+  ).toBe("var(--coverage-yellow-bg)");
+  expect(
+    cssValue(
+      '.area-state-choice > button[aria-pressed="true"][value="not_involved"]',
+      "color",
+    ),
+  ).toBe("var(--status-gray)");
+});

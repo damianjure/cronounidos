@@ -47,9 +47,9 @@ export default async function Settings() {
         <div className="settings-row">
           <div>
             <h3>Zona horaria</h3>
-            <p className="muted">America/Argentina/Buenos_Aires</p>
+            <p className="muted">Buenos Aires (GMT−3)</p>
           </div>
-          <span className="pill">Buenos Aires</span>
+          <span className="muted">Se usa para mostrar los horarios.</span>
         </div>
         <InstallApp />
       </section>

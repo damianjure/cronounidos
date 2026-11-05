@@ -59,6 +59,14 @@ export default async function TeamNotes({
   const parsed = responseSchema.safeParse(data);
   if (error || !parsed.success) notFound();
   const snapshot = parsed.data;
+  // The scoped RPC authorizes this team before we read its display name.
+  const team = await a.client
+    .from("teams")
+    .select("name")
+    .eq("id", teamId)
+    .maybeSingle();
+  if (team.error) throw new Error("No se pudo consultar el nombre del equipo.");
+  if (!team.data) notFound();
   const permissions = await Promise.all(
     ["assign", "read_people"].map((permission) =>
       a.client.rpc("has_permission", {
@@ -88,7 +96,7 @@ export default async function TeamNotes({
     <>
       <div className="page-heading">
         <div>
-          <h1>Contenido de tu equipo</h1>
+          <h1>Contenido · {team.data.name}</h1>
           <p className="muted">
             {snapshot.title}. Solo se muestran y editan las notas, campos,
             enlaces y responsables autorizados de los bloques de este equipo.
@@ -122,11 +130,15 @@ export default async function TeamNotes({
                   : "Nota guardada en borrador."}
         </p>
       )}
-      <p className="notice">
-        Guardar crea un borrador nuevo; si la reunión está publicada, su versión
-        visible sigue intacta hasta que alguien con permiso global publique los
-        cambios. No se envían datos de otros equipos a esta página.
-      </p>
+      <details className="page-help">
+        <summary>Guardar crea un borrador</summary>
+        <p>
+          Guardar crea un borrador nuevo; si la reunión está publicada, su
+          versión visible sigue intacta hasta que alguien con permiso global
+          publique los cambios. No se envían datos de otros equipos a esta
+          página.
+        </p>
+      </details>
       <section className="panel">
         <h2>Bloques de tu equipo</h2>
         {!snapshot.blocks.length && (
@@ -169,6 +181,7 @@ export default async function TeamNotes({
                   teamId={teamId}
                   blockId={block.id}
                   data={responsibles}
+                  availabilityException={query.error === "disponibilidad"}
                 />
               )}
               <div className="editor-fields">

@@ -44,7 +44,10 @@ export default async function Repertoire() {
           </p>
         </div>
       </div>
-      <ul className="member-list">
+      <ul
+        className="stack"
+        style={{ listStyle: "none", padding: 0, margin: 0 }}
+      >
         {(found.data ?? []).map((m) => (
           <li className="panel" key={m.id}>
             <h2>{m.title}</h2>

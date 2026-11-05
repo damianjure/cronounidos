@@ -10,6 +10,7 @@ import {
 import { TeamPanels } from "@/components/directory/team-panels";
 import { AddMembers } from "@/components/directory/add-members";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { DirectoryView } from "@/components/directory/directory-view";
 import {
   accountLabel,
@@ -57,7 +58,7 @@ function DeleteForm({
         <input type="hidden" name="kind" value={kind} />
         <input type="hidden" name="id" value={id} />
         <input type="hidden" name="teamId" value={teamId ?? ""} />
-        <SubmitButton variant="ghost">Confirmar eliminación</SubmitButton>
+        <SubmitButton variant="danger">Confirmar eliminación</SubmitButton>
       </form>
     </details>
   );
@@ -79,6 +80,12 @@ export default async function People({
 }) {
   const a = await requireAccess();
   if (a.state !== "approved") return null;
+  // Colabora, Solo ve and Consulta cannot read people: the page does not exist
+  // for them, rather than showing an empty list.
+  const allowed = await a.client.rpc("can_view_people", { p_org: a.orgId });
+  if (allowed.error)
+    throw new Error("No se pudo comprobar el acceso a Personas.");
+  if (!allowed.data) notFound();
   const [
     functionsResult,
     peopleResult,
@@ -90,6 +97,7 @@ export default async function People({
     adminResult,
     contactsResult,
     contactsPermission,
+    referencesResult,
     params,
   ] = await Promise.all([
     a.client
@@ -139,6 +147,7 @@ export default async function People({
       p_permission: "manage_contacts",
       p_team: null,
     }),
+    a.client.rpc("directory_team_references", { p_org: a.orgId }),
     searchParams,
   ]);
   if (
@@ -150,7 +159,8 @@ export default async function People({
     assignResult.error ||
     editResult.error ||
     adminResult.error ||
-    contactsPermission.error
+    contactsPermission.error ||
+    referencesResult.error
   )
     throw new Error("No se pudo cargar el directorio.");
   const contacts = contactsResult.error
@@ -166,6 +176,10 @@ export default async function People({
   const teams = (teamsResult.data ?? []) as Team[];
   const roles = (rolesResult.data ?? []) as Role[];
   const members = (membersResult.data ?? []) as Membership[];
+  const references = (referencesResult.data ?? []) as {
+    person_id: string;
+    label: string;
+  }[];
   const functions = functionsResult.data ?? [];
   const permissions = await teamPermissions(
     teams,
@@ -232,7 +246,6 @@ export default async function People({
         storageScope={`${a.orgId}:${a.user.id}`}
         key={`${view}:${params.team ?? ""}`}
         initialView={view}
-        defaultView={!params.view}
         selectedTeam={params.team ?? null}
         selectedPerson={params.person ?? null}
         canAdmin={canAdmin}
@@ -248,6 +261,17 @@ export default async function People({
                 teams.some((t) => t.id === m.team_id),
             )
             .map((m) => m.team_id),
+          roles: [
+            ...new Set(
+              functions
+                .filter((f) => f.person_id === person.id)
+                .map((f) => roles.find((r) => r.id === f.role_id)?.name)
+                .filter((n): n is string => Boolean(n)),
+            ),
+            ...references
+              .filter((reference) => reference.person_id === person.id)
+              .map((reference) => reference.label),
+          ],
           contact: (() => {
             const contact = contacts.find(
               (entry) => entry.person_id === person.id,

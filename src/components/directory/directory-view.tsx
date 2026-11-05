@@ -20,6 +20,7 @@ type PersonCard = {
   name: string;
   active: boolean;
   teamIds: string[];
+  roles: string[];
   account: string | null;
   contact?: ReactNode;
   actions: ReactNode;
@@ -36,7 +37,6 @@ export type DirectoryViewProps = {
   storageScope: string;
   people: PersonCard[];
   teams: TeamCard[];
-  defaultView?: boolean;
   selectedPerson?: string | null;
   initialView: "personas" | "equipos" | "invitaciones";
   selectedTeam: string | null;
@@ -51,7 +51,6 @@ export function DirectoryView({
   people,
   teams,
   initialView: requestedView,
-  defaultView = false,
   selectedPerson,
   selectedTeam,
   canAdmin,
@@ -62,7 +61,7 @@ export function DirectoryView({
 }: DirectoryViewProps) {
   const mobile = useMobileLayout();
   const router = useRouter();
-  const initialView = defaultView && mobile ? "equipos" : requestedView;
+  const initialView = requestedView;
   const personSheet = useDetailStack<string>();
   const currentPerson = people.find(
     (p) => p.id === (personSheet.current ?? selectedPerson),
@@ -104,7 +103,6 @@ export function DirectoryView({
         ? a.name.localeCompare(b.name, "es")
         : b.name.localeCompare(a.name, "es"),
     );
-  const activePeople = people.filter((p) => p.active).length;
   const resultCount =
     initialView === "equipos" ? visibleTeams.length : visiblePeople.length;
   function reset() {
@@ -151,36 +149,24 @@ export function DirectoryView({
           {currentPerson.actions}
         </DetailSheet>
       )}
-      <div
-        className="directory-stats"
+      <p
+        className="directory-summary"
         aria-label="Resumen del directorio visible"
       >
-        <span>
-          <Users size={18} />
-          <strong>{people.length}</strong>{" "}
-          {people.length === 1 ? "persona" : "personas"}
-        </span>
-        <span>
-          <UserRound size={18} />
-          <strong>{activePeople}</strong>{" "}
-          {activePeople === 1 ? "persona activa" : "personas activas"}
-        </span>
-        <span>
-          <Users size={18} />
-          <strong>{teams.length}</strong>{" "}
-          {teams.length === 1 ? "equipo" : "equipos"}
-        </span>
-        {canAdmin && pendingCount !== null && (
-          <span>
-            <Mail size={18} />
-            <strong>{pendingCount}</strong>{" "}
-            {pendingCount === 1 ? "acceso pendiente" : "accesos pendientes"}
-          </span>
-        )}
-      </div>
-      <p className="muted directory-scope">
-        Los números corresponden a los datos visibles para tu cuenta. Persona
-        activa no significa cuenta habilitada.
+        {people.length} {people.length === 1 ? "persona" : "personas"} ·{" "}
+        {teams.length} {teams.length === 1 ? "equipo" : "equipos"}
+        {canAdmin && pendingCount ? (
+          <>
+            {" · "}
+            <Link
+              className="directory-summary-pending"
+              href="/personas?view=invitaciones"
+            >
+              {pendingCount}{" "}
+              {pendingCount === 1 ? "acceso pendiente" : "accesos pendientes"}
+            </Link>
+          </>
+        ) : null}
       </p>
       <nav className="directory-tabs" aria-label="Secciones del directorio">
         <Link
@@ -203,7 +189,7 @@ export function DirectoryView({
             aria-current={initialView === "invitaciones" ? "page" : undefined}
           >
             <Mail size={18} />
-            Invitaciones y accesos
+            Accesos
           </Link>
         )}
       </nav>
@@ -263,7 +249,7 @@ export function DirectoryView({
           </div>
           <div className="directory-toolbar">
             <label className="field directory-search">
-              <span>
+              <span className="visually-hidden">
                 Buscar {initialView === "equipos" ? "equipo" : "persona"}
               </span>
               <span className="directory-search-input">
@@ -304,7 +290,7 @@ export function DirectoryView({
                   setFilter({ state: e.target.value as DirectoryState })
                 }
               >
-                <option value="all">Todos los estados</option>
+                <option value="all">Todos</option>
                 <option value="active">Activos</option>
                 <option value="inactive">Inactivos</option>
               </select>
@@ -325,14 +311,16 @@ export function DirectoryView({
             <p className="muted" aria-live="polite">
               {resultCount} {resultCount === 1 ? "resultado" : "resultados"}
             </p>
-            <button
-              className="button button-outline"
-              type="button"
-              onClick={reset}
-            >
-              <X size={16} aria-hidden="true" />
-              Limpiar filtros
-            </button>
+            {(query || state !== "all" || team || sort !== "asc") && (
+              <button
+                className="button button-outline"
+                type="button"
+                onClick={reset}
+              >
+                <X size={16} aria-hidden="true" />
+                Limpiar filtros
+              </button>
+            )}
           </div>
           {initialView === "personas" ? (
             <ul className="directory-list" aria-label="Personas del directorio">
@@ -355,9 +343,11 @@ export function DirectoryView({
                       >
                         <strong>{person.name}</strong>
                       </button>
-                      <small className="muted">
-                        {person.active ? "Persona activa" : "Persona inactiva"}
-                      </small>
+                      {person.roles.length > 0 && (
+                        <small className="muted">
+                          {person.roles.join(" · ")}
+                        </small>
+                      )}
                       {!mobile && person.contact}
                       {person.account && (
                         <small className="muted">{person.account}</small>
@@ -365,6 +355,11 @@ export function DirectoryView({
                     </div>
                   </div>
                   <div className="directory-tags">
+                    <span
+                      className={`directory-chip directory-status ${person.active ? "is-active" : "is-inactive"}`}
+                    >
+                      {person.active ? "Activa" : "Inactiva"}
+                    </span>
                     {person.teamIds.length ? (
                       person.teamIds.map((id) => {
                         const t = teams.find((t) => t.id === id);
@@ -428,7 +423,11 @@ export function DirectoryView({
                   ? "No encontramos a nadie"
                   : "No encontramos equipos"
               }
-              hint="Revisá el nombre o quitá los filtros."
+              hint={
+                initialView === "personas" && people.length === 0
+                  ? "Tu cuenta no puede ver personas de otros equipos."
+                  : "Revisá el nombre o quitá los filtros."
+              }
             />
           )}
         </section>

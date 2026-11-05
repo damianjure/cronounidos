@@ -63,10 +63,9 @@ const blockRows = z.array(
   }),
 );
 
-// A45: only Admin and Producción generate either PDF. Roles by area (U1) do not
-// exist yet, so Producción is the organization-wide planner grant the meeting
-// editor already requires (plan + read_people + read_content + assign or
-// edit_schedule); `administer` satisfies it too. Checked in the database.
+// A45: Admin and Producción generate either PDF, and so does the Responsable of
+// an area (owner decision, 04/11/2026). Checked in the database
+// (`can_share_program`: the editor permission, or leading some team).
 export async function canShareProgram(
   client: {
     rpc: (
@@ -76,7 +75,7 @@ export async function canShareProgram(
   },
   orgId: string,
 ) {
-  const { data, error } = await client.rpc("can_edit_meetings", {
+  const { data, error } = await client.rpc("can_share_program", {
     p_org: orgId,
   });
   if (error) throw new Error("No se pudo comprobar el permiso para compartir.");

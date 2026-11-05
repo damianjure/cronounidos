@@ -2,7 +2,7 @@ import { appPath } from "@/lib/app-path";
 import { dateLabel } from "@/lib/date-label";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
-import { SongLinks } from "@/components/song-links";
+import { songLinks } from "@/lib/media-links";
 import { SubmitButton } from "@/components/submit-button";
 import { errorText } from "@/lib/music/errors";
 import { addLibrarySong } from "./actions";
@@ -112,7 +112,7 @@ export default async function Songs({
       )}
     </>
   );
-  if (!canRead)
+  if (!canRead && !canWrite)
     return (
       <>
         <h1>Canciones</h1>
@@ -218,15 +218,23 @@ export default async function Songs({
         )}
       </div>
       {flash}
-      <form className="editor-toolbar" action={appPath("/canciones")}>
-        <label className="field">
+      <form
+        className="editor-toolbar"
+        style={{ alignItems: "flex-end" }}
+        action={appPath("/canciones")}
+      >
+        <label className="field" style={{ flex: "1 1 12rem" }}>
           Buscar por título o artista
           <input type="search" name="q" defaultValue={q} maxLength={200} />
         </label>
         {tag && <input type="hidden" name="etiqueta" value={tag} />}
         <button className="button button-outline">Buscar</button>
       </form>
-      <nav className="editor-toolbar" aria-label="Filtrar por etiqueta">
+      <nav
+        className="editor-toolbar"
+        style={{ marginBottom: "var(--space-4)" }}
+        aria-label="Filtrar por etiqueta"
+      >
         {(
           [
             [null, "Todas"],
@@ -237,7 +245,9 @@ export default async function Songs({
         ).map(([value, label]) => (
           <Link
             key={label}
-            className="button button-outline"
+            className={
+              tag === value ? "button button-primary" : "button button-outline"
+            }
             href={tagLink(value)}
             aria-current={tag === value ? "true" : undefined}
           >
@@ -256,48 +266,95 @@ export default async function Songs({
         Página {page}, hasta 50 canciones por página. El acceso a Spotify o
         YouTube depende de su disponibilidad y permisos.
       </p>
-      <ul className="member-list">
+      <ul
+        className="stack"
+        style={{ listStyle: "none", padding: 0, margin: 0 }}
+      >
         {filtered.map((s) => (
           <li className="panel" key={s.id}>
             <h2>{s.title}</h2>
             <p className="muted">
-              {s.artist ?? "Sin artista indicado"} ·{" "}
-              {s.active ? "Activa" : "Inactiva"}
-              {metaById.get(s.id)
-                ? ` · ${tagText[metaById.get(s.id)!.area_tag]}`
-                : ""}
+              {s.artist ?? "Sin artista indicado"}
               {metaById.get(s.id)?.added_by_name
                 ? ` · la cargó ${metaById.get(s.id)!.added_by_name}`
                 : ""}
-              {extra.get(s.id)?.bpm ? ` · ${extra.get(s.id)!.bpm} BPM` : ""}
             </p>
+            <div className="editor-toolbar">
+              {metaById.get(s.id) && (
+                <span className="pill">
+                  {tagText[metaById.get(s.id)!.area_tag]}
+                </span>
+              )}
+              {!s.active && <span className="pill">Inactiva</span>}
+              {extra.get(s.id)?.bpm ? (
+                <span className="pill">{extra.get(s.id)!.bpm} BPM</span>
+              ) : null}
+            </div>
             <p className="muted">
               {lastPlayed.get(s.id)
                 ? `Última vez: ${dateLabel(lastPlayed.get(s.id)!)}`
                 : "Todavía no se cantó en un cronograma publicado."}
             </p>
-            {extra.get(s.id)?.lyrics_url && (
-              <p>
+            <div className="editor-toolbar">
+              {extra.get(s.id)?.lyrics_url && (
                 <a
+                  className="button button-outline"
                   href={extra.get(s.id)!.lyrics_url!}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Letra o acordes
+                  Letra o acordes ↗
                 </a>
-              </p>
-            )}
-            <SongLinks spotifyUrl={s.spotify_url} youtubeUrl={s.youtube_url} />
-            {!s.spotify_url && !s.youtube_url && (
-              <p className="muted">Sin enlaces de referencia.</p>
-            )}
+              )}
+              {songLinks({
+                spotifyUrl: s.spotify_url,
+                youtubeUrl: s.youtube_url,
+              }).map((link) => (
+                <a
+                  className="button button-outline"
+                  key={link.label}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {link.label} ↗
+                </a>
+              ))}
+            </div>
+            {!s.spotify_url &&
+              !s.youtube_url &&
+              !extra.get(s.id)?.lyrics_url && (
+                <p className="muted">Sin enlaces de referencia.</p>
+              )}
           </li>
         ))}
       </ul>
-      <nav aria-label="Páginas de canciones" className="toolbar">
-        {page > 1 && <Link href={pageLink(page - 1)}>Anterior</Link>}
-        {rows.length > 50 && <Link href={pageLink(page + 1)}>Siguiente</Link>}
-      </nav>
+      {(page > 1 || rows.length > 50) && (
+        <nav
+          aria-label="Páginas de canciones"
+          className="editor-toolbar"
+          style={{ justifyContent: "space-between", alignItems: "center" }}
+        >
+          {page > 1 ? (
+            <Link className="button button-outline" href={pageLink(page - 1)}>
+              ← Anterior
+            </Link>
+          ) : (
+            <span />
+          )}
+          <span className="muted">
+            Página {page} · {(page - 1) * 50 + 1}–
+            {(page - 1) * 50 + filtered.length}
+          </span>
+          {rows.length > 50 ? (
+            <Link className="button button-outline" href={pageLink(page + 1)}>
+              Siguiente →
+            </Link>
+          ) : (
+            <span />
+          )}
+        </nav>
+      )}
       {!filtered.length &&
         (q ? (
           <EmptyState
@@ -323,7 +380,10 @@ export default async function Songs({
             title="Todavía no cargaste canciones"
             hint="Agregá las que usan en las reuniones y quedan listas para armar el repertorio."
             action={
-              <Link className="button" href="/canciones?agregar=1">
+              <Link
+                className="button button-primary"
+                href="/canciones?agregar=1"
+              >
                 Agregar la primera canción
               </Link>
             }

@@ -9,6 +9,9 @@ import Link from "next/link";
 import { LogoutForm } from "@/components/logout-form";
 import { SubmitButton } from "@/components/submit-button";
 
+// Session-dependent pages must not freeze the unconfigured build state.
+export const dynamic = "force-dynamic";
+
 export const metadata = { title: "Completar perfil" };
 
 export default async function CompleteProfile() {
@@ -37,9 +40,11 @@ export default async function CompleteProfile() {
       <p className="muted" style={{ marginTop: 12 }}>
         {again
           ? "Podés corregirlos cuando quieras."
-          : provider === "google"
-            ? "Traemos lo que Google comparte con tu permiso. Falta lo siguiente. Guardar tus datos no habilita la cuenta: un líder la aprueba aparte."
-            : "Es un paso corto. Guardar tus datos no habilita la cuenta: un líder la aprueba aparte."}
+          : access.state === "approved"
+            ? "Tu cuenta ya está aprobada. Con estos datos tu equipo te encuentra más fácil."
+            : provider === "google"
+              ? "Traemos lo que Google comparte con tu permiso. Falta lo siguiente. Guardar tus datos no habilita la cuenta: un líder la aprueba aparte."
+              : "Es un paso corto. Guardar tus datos no habilita la cuenta: un líder la aprueba aparte."}
       </p>
       <ProfileForm
         email={access.user.email ?? null}

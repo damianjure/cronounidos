@@ -99,7 +99,7 @@ export async function checkOfflineBrowser(page, origin, prefix = "") {
   const ownCache = await page.evaluate(
     async (prefix) =>
       (await caches.keys()).includes(
-        `chrono-public-shell:${prefix ? "crono" : "root"}:v6`,
+        `chrono-public-shell:${prefix ? "crono" : "root"}:v7`,
       ),
     prefix,
   );
@@ -132,7 +132,7 @@ export async function checkOfflineBrowser(page, origin, prefix = "") {
       true,
     );
     checked.push(
-      "bound snapshot readable with actual network offline and SW v6",
+      "bound snapshot readable with actual network offline and SW v7",
     );
 
     // Changing only the current binding must not reveal a previous user's copy.

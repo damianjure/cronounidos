@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
+import { dateLabel } from "@/lib/date-label";
 import { SubmitButton } from "@/components/submit-button";
 import { externalService } from "@/lib/media-links";
 import { errorText } from "@/lib/music/errors";
@@ -16,6 +17,7 @@ import {
   removeLink,
   removeSong,
   savePlaylist,
+  saveSongPrivate,
   shareRepertoire,
 } from "./actions";
 import { EmptyState } from "@/components/empty-state";
@@ -28,6 +30,7 @@ const okText: Record<string, string> = {
   compartido: "Repertorio compartido. Las otras áreas reciben un aviso.",
   enlace: "Enlace agregado.",
   "enlace-quitado": "Enlace quitado.",
+  privado: "Cifrado y nota interna guardados.",
 };
 const tagText = {
   choir: "Coro",
@@ -45,6 +48,28 @@ function Hidden({ id, version }: { id: string; version: number }) {
 }
 
 export const metadata = { title: "Repertorio" };
+
+// The song cards are panels: .member-list would zero their padding.
+function titleHasDate(title: string, date: string) {
+  const month = dateLabel(date).split(" de ")[1];
+  return Boolean(month) && title.toLowerCase().includes(month.toLowerCase());
+}
+const MUSICAL_KEYS = [
+  "C",
+  "C#",
+  "Db",
+  "D",
+  "Eb",
+  "E",
+  "F",
+  "F#",
+  "G",
+  "Ab",
+  "A",
+  "Bb",
+  "B",
+].flatMap((k) => [k, `${k}m`]);
+const plainList = { listStyle: "none", padding: 0, margin: 0 } as const;
 
 export default async function RepertoirePage({
   params,
@@ -86,6 +111,17 @@ export default async function RepertoirePage({
   );
   const linkRows = links.success ? links.data : [];
   const data = view.data;
+  const meetingRow = await a.client
+    .from("meetings")
+    .select("title,date")
+    .eq("id", id)
+    .maybeSingle();
+  // Titles like «ENP 2026 · Viernes 6 de noviembre» already carry the date.
+  const meetingLine = meetingRow.data
+    ? titleHasDate(meetingRow.data.title, meetingRow.data.date)
+      ? meetingRow.data.title
+      : `${meetingRow.data.title} · ${dateLabel(meetingRow.data.date)}`
+    : null;
 
   if (data.scope === "music")
     return (
@@ -94,6 +130,7 @@ export default async function RepertoirePage({
         data={data}
         q={(query.q ?? "").slice(0, 200)}
         links={linkRows}
+        meetingLine={meetingLine}
         message={message}
         a={a}
       />
@@ -106,6 +143,11 @@ export default async function RepertoirePage({
       <div className="page-heading">
         <div>
           <h1>Repertorio</h1>
+          {meetingLine && (
+            <p>
+              <strong>{meetingLine}</strong>
+            </p>
+          )}
           <p className="muted">
             {data.scope === "multimedia"
               ? data.inPreparation
@@ -116,10 +158,12 @@ export default async function RepertoirePage({
                 : "Música todavía no compartió el repertorio."}
           </p>
         </div>
-        <Link href="/repertorio">Volver</Link>
+        <Link className="button button-outline" href="/repertorio">
+          ← Reuniones
+        </Link>
       </div>
       {message}
-      <ol className="member-list">
+      <ol className="stack" style={plainList}>
         {items.map((s) => (
           <li className="panel" key={s.songId}>
             <h2>{s.title}</h2>
@@ -155,6 +199,7 @@ async function MusicScreen({
   data,
   q,
   links,
+  meetingLine,
   message,
   a,
 }: {
@@ -162,6 +207,7 @@ async function MusicScreen({
   data: MusicView;
   q: string;
   links: { id: string; blockKey: string; label: string; url: string }[];
+  meetingLine: string | null;
   message: React.ReactNode;
   a: Extract<Awaited<ReturnType<typeof requireAccess>>, { state: "approved" }>;
 }) {
@@ -197,6 +243,11 @@ async function MusicScreen({
       <div className="page-heading">
         <div>
           <h1>Repertorio</h1>
+          {meetingLine && (
+            <p>
+              <strong>{meetingLine}</strong>
+            </p>
+          )}
           <p className="muted">
             {data.locked
               ? "El vivo ya empezó: el repertorio quedó bloqueado."
@@ -205,191 +256,239 @@ async function MusicScreen({
                 : "Todavía no lo compartiste con las otras áreas."}
           </p>
         </div>
-        <Link href="/repertorio">Volver</Link>
+        <Link className="button button-outline" href="/repertorio">
+          ← Reuniones
+        </Link>
       </div>
       {message}
-      <ol className="member-list">
-        {data.items.map((s) => (
-          <li className="panel" key={s.songId}>
-            <h2>{s.title}</h2>
-            <p className="muted">
-              {data.blocks.find((b) => b.blockKey === s.blockKey)?.name ??
-                "Bloque"}
-              {s.key ? ` · Tono ${s.key}` : ""}
-            </p>
-            {s.chords && (
-              <pre style={{ whiteSpace: "pre-wrap" }}>{s.chords}</pre>
-            )}
-            {s.notes && <p className="muted">Nota interna: {s.notes}</p>}
-            {editable && (
-              <div className="toolbar">
-                {(["up", "down"] as const).map((dir) => (
-                  <form action={moveSong} key={dir}>
+      <div className="stack">
+        <ol className="stack" style={plainList}>
+          {data.items.map((s) => (
+            <li className="panel" key={s.songId}>
+              <h2>{s.title}</h2>
+              <p className="muted">
+                {data.blocks.find((b) => b.blockKey === s.blockKey)?.name ??
+                  "Bloque"}
+                {s.key ? ` · Tono ${s.key}` : ""}
+              </p>
+              {s.chords && (
+                <pre style={{ whiteSpace: "pre-wrap" }}>{s.chords}</pre>
+              )}
+              {s.notes && <p className="muted">Nota interna: {s.notes}</p>}
+              {editable && (
+                <details>
+                  <summary>Cifrado y nota interna</summary>
+                  <form action={saveSongPrivate} className="stack">
                     <Hidden id={id} version={data.version} />
                     <input type="hidden" name="songId" value={s.songId} />
-                    <input type="hidden" name="dir" value={dir} />
-                    <SubmitButton
-                      variant="outline"
-                      aria-label={
-                        dir === "up" ? `Subir ${s.title}` : `Bajar ${s.title}`
-                      }
-                    >
-                      {dir === "up" ? "Subir" : "Bajar"}
-                    </SubmitButton>
+                    <p className="muted">
+                      Solo Música lo ve y vale para todas las reuniones donde
+                      esté esta canción.
+                    </p>
+                    <label className="field">
+                      Cifrado
+                      <textarea
+                        name="chords"
+                        rows={5}
+                        maxLength={20000}
+                        defaultValue={s.chords ?? ""}
+                      />
+                    </label>
+                    <label className="field">
+                      Nota interna
+                      <textarea
+                        name="notes"
+                        rows={3}
+                        maxLength={5000}
+                        defaultValue={s.notes ?? ""}
+                      />
+                    </label>
+                    <SubmitButton variant="outline">Guardar</SubmitButton>
                   </form>
-                ))}
-                <form action={removeSong}>
-                  <Hidden id={id} version={data.version} />
-                  <input type="hidden" name="songId" value={s.songId} />
-                  <SubmitButton variant="outline">Quitar</SubmitButton>
-                </form>
-              </div>
-            )}
-          </li>
-        ))}
-      </ol>
-      {!data.items.length && (
-        <EmptyState
-          title="Todavía no hay canciones en este repertorio"
-          hint="Agregá la primera desde el buscador."
-        />
-      )}
-
-      {editable && (
-        <section className="panel" aria-labelledby="add-song">
-          <h2 id="add-song">Agregar canción</h2>
-          <form action={`/repertorio/${id}`} className="editor-toolbar">
-            <label className="field">
-              Escribí el título para ver si ya está en la biblioteca
-              <input type="search" name="q" defaultValue={q} maxLength={200} />
-            </label>
-            <button className="button button-outline">Buscar</button>
-          </form>
-          {suggestions.map((s) => (
-            <form action={addSong} className="toolbar" key={s.id}>
-              <Hidden id={id} version={data.version} />
-              <input type="hidden" name="songId" value={s.id} />
-              <span>
-                {s.title}{" "}
-                <span className="muted">
-                  · {s.artist ?? "Sin artista"} · {tagText[s.area_tag]}
-                </span>
-              </span>
-              {blockSelect}
-              <SubmitButton variant="outline">Agregar esta</SubmitButton>
-            </form>
-          ))}
-          {q.length >= 2 && !suggestions.length && (
-            <p className="muted">
-              No hay coincidencias: podés cargarla como nueva.
-            </p>
-          )}
-          <form action={addSong} className="stack">
-            <Hidden id={id} version={data.version} />
-            <p className="muted">
-              ¿No está? Cargala nueva; queda en la biblioteca con tu nombre.
-            </p>
-            <label className="field">
-              Título
-              <input name="title" defaultValue={q} required maxLength={200} />
-            </label>
-            <label className="field">
-              Artista (opcional)
-              <input name="artist" maxLength={200} />
-            </label>
-            <label className="field">
-              Etiqueta
-              <select name="tag" defaultValue="music">
-                <option value="music">Música</option>
-                <option value="choir">Coro</option>
-                <option value="both">Coro y Música</option>
-              </select>
-            </label>
-            {blockSelect}
-            <label className="field">
-              Tono (opcional)
-              <input name="key" maxLength={12} />
-            </label>
-            <SubmitButton>Cargar y agregar</SubmitButton>
-          </form>
-        </section>
-      )}
-
-      {editable && (
-        <form action={savePlaylist} className="panel stack">
-          <Hidden id={id} version={data.version} />
-          <label className="field">
-            Playlist de Spotify o YouTube (opcional)
-            <input
-              name="playlist"
-              type="url"
-              defaultValue={data.playlist ?? ""}
-              maxLength={2048}
-            />
-          </label>
-          <SubmitButton variant="outline">Guardar playlist</SubmitButton>
-        </form>
-      )}
-      {!editable && data.playlist && (
-        <p>
-          <a href={data.playlist} target="_blank" rel="noopener noreferrer">
-            Abrir la playlist
-          </a>
-        </p>
-      )}
-
-      {data.canShare && !data.locked && (
-        <form action={shareRepertoire} className="panel">
-          <Hidden id={id} version={data.version} />
-          <p className="muted">
-            Se comparte la copia con canciones, orden, tonos, letras y playlist.
-            Los cifrados y las notas internas quedan en Música.
-          </p>
-          <SubmitButton>
-            {data.sharedVersion
-              ? "Volver a compartir repertorio"
-              : "Compartir repertorio"}
-          </SubmitButton>
-        </form>
-      )}
-
-      <section className="panel" aria-labelledby="links">
-        <h2 id="links">Enlaces en las notas del bloque</h2>
-        <p className="muted">
-          Se abren en su proveedor (Canva, Drive…). Crono no descarga ni cambia
-          permisos.
-        </p>
-        <ul>
-          {links.map((l) => (
-            <li key={l.id}>
-              <a href={l.url} target="_blank" rel="noopener noreferrer">
-                {l.label}
-              </a>
-              <span className="muted"> · {externalService(l.url)}</span>
-              <form action={removeLink} style={{ display: "inline" }}>
-                <Hidden id={id} version={data.version} />
-                <input type="hidden" name="linkId" value={l.id} />
-                <SubmitButton variant="outline">Quitar</SubmitButton>
-              </form>
+                </details>
+              )}
+              {editable && (
+                <div className="editor-toolbar">
+                  {(["up", "down"] as const).map((dir) => (
+                    <form action={moveSong} key={dir}>
+                      <Hidden id={id} version={data.version} />
+                      <input type="hidden" name="songId" value={s.songId} />
+                      <input type="hidden" name="dir" value={dir} />
+                      <SubmitButton
+                        variant="outline"
+                        aria-label={
+                          dir === "up" ? `Subir ${s.title}` : `Bajar ${s.title}`
+                        }
+                      >
+                        {dir === "up" ? "Subir" : "Bajar"}
+                      </SubmitButton>
+                    </form>
+                  ))}
+                  <form action={removeSong}>
+                    <Hidden id={id} version={data.version} />
+                    <input type="hidden" name="songId" value={s.songId} />
+                    <SubmitButton variant="outline">Quitar</SubmitButton>
+                  </form>
+                </div>
+              )}
             </li>
           ))}
-        </ul>
-        {data.canWrite && (
-          <form action={addLink} className="stack">
+        </ol>
+        {!data.items.length && (
+          <EmptyState
+            title="Todavía no hay canciones en este repertorio"
+            hint="Agregá la primera desde el buscador."
+          />
+        )}
+
+        {editable && (
+          <section className="panel" aria-labelledby="add-song">
+            <h2 id="add-song">Agregar canción</h2>
+            <form action={`/repertorio/${id}`} className="editor-toolbar">
+              <label className="field">
+                Escribí el título para ver si ya está en la biblioteca
+                <input
+                  type="search"
+                  name="q"
+                  defaultValue={q}
+                  maxLength={200}
+                />
+              </label>
+              <button className="button button-outline">Buscar</button>
+            </form>
+            {suggestions.map((s) => (
+              <form action={addSong} className="editor-toolbar" key={s.id}>
+                <Hidden id={id} version={data.version} />
+                <input type="hidden" name="songId" value={s.id} />
+                <span>
+                  {s.title}{" "}
+                  <span className="muted">
+                    · {s.artist ?? "Sin artista"} · {tagText[s.area_tag]}
+                  </span>
+                </span>
+                {blockSelect}
+                <SubmitButton variant="outline">Agregar esta</SubmitButton>
+              </form>
+            ))}
+            {q.length >= 2 && !suggestions.length && (
+              <p className="muted">
+                No hay coincidencias: podés cargarla como nueva.
+              </p>
+            )}
+            <form action={addSong} className="stack">
+              <Hidden id={id} version={data.version} />
+              <p className="muted">
+                ¿No está? Cargala nueva; queda en la biblioteca con tu nombre.
+              </p>
+              <label className="field">
+                Título
+                <input name="title" defaultValue={q} required maxLength={200} />
+              </label>
+              <label className="field">
+                Artista (opcional)
+                <input name="artist" maxLength={200} />
+              </label>
+              <label className="field">
+                Etiqueta
+                <select name="tag" defaultValue="music">
+                  <option value="music">Música</option>
+                  <option value="choir">Coro</option>
+                  <option value="both">Coro y Música</option>
+                </select>
+              </label>
+              {blockSelect}
+              <label className="field">
+                Tono (opcional)
+                <select name="key" defaultValue="">
+                  <option value="">Sin tono</option>
+                  {MUSICAL_KEYS.map((k) => (
+                    <option key={k} value={k}>
+                      {k}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <SubmitButton>Cargar y agregar</SubmitButton>
+            </form>
+          </section>
+        )}
+
+        {editable && (
+          <form action={savePlaylist} className="panel stack">
             <Hidden id={id} version={data.version} />
-            {blockSelect}
             <label className="field">
-              Nombre
-              <input name="label" required maxLength={80} />
+              Playlist de Spotify o YouTube (opcional)
+              <input
+                name="playlist"
+                type="url"
+                defaultValue={data.playlist ?? ""}
+                maxLength={2048}
+              />
             </label>
-            <label className="field">
-              Enlace
-              <input name="url" type="url" required maxLength={2048} />
-            </label>
-            <SubmitButton variant="outline">Agregar enlace</SubmitButton>
+            <SubmitButton variant="outline">Guardar playlist</SubmitButton>
           </form>
         )}
-      </section>
+        {!editable && data.playlist && (
+          <p>
+            <a href={data.playlist} target="_blank" rel="noopener noreferrer">
+              Abrir la playlist
+            </a>
+          </p>
+        )}
+
+        {data.canShare && !data.locked && (
+          <form action={shareRepertoire} className="panel">
+            <Hidden id={id} version={data.version} />
+            <p className="muted">
+              Se comparte la copia con canciones, orden, tonos, letras y
+              playlist. Los cifrados y las notas internas quedan en Música.
+            </p>
+            <SubmitButton>
+              {data.sharedVersion
+                ? "Volver a compartir repertorio"
+                : "Compartir repertorio"}
+            </SubmitButton>
+          </form>
+        )}
+
+        <section className="panel" aria-labelledby="links">
+          <h2 id="links">Enlaces en las notas del bloque</h2>
+          <p className="muted">
+            Se abren en su proveedor (Canva, Drive…). Crono no descarga ni
+            cambia permisos.
+          </p>
+          <ul>
+            {links.map((l) => (
+              <li key={l.id}>
+                <a href={l.url} target="_blank" rel="noopener noreferrer">
+                  {l.label}
+                </a>
+                <span className="muted"> · {externalService(l.url)}</span>
+                <form action={removeLink} style={{ display: "inline" }}>
+                  <Hidden id={id} version={data.version} />
+                  <input type="hidden" name="linkId" value={l.id} />
+                  <SubmitButton variant="outline">Quitar</SubmitButton>
+                </form>
+              </li>
+            ))}
+          </ul>
+          {data.canWrite && (
+            <form action={addLink} className="stack">
+              <Hidden id={id} version={data.version} />
+              {blockSelect}
+              <label className="field">
+                Nombre
+                <input name="label" required maxLength={80} />
+              </label>
+              <label className="field">
+                Enlace
+                <input name="url" type="url" required maxLength={2048} />
+              </label>
+              <SubmitButton variant="outline">Agregar enlace</SubmitButton>
+            </form>
+          )}
+        </section>
+      </div>
     </>
   );
 }

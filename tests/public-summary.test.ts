@@ -3,6 +3,7 @@ import {
   durationLabel,
   meetingDayLabel,
   summarizeMeetings,
+  upperFirst,
 } from "../src/lib/agenda/public-summary";
 import type { PublicRow } from "../src/components/public-agenda";
 
@@ -37,6 +38,15 @@ describe("durationLabel", () => {
     [60, "1 min"],
   ])("%i seconds is %s", (seconds, label) => {
     expect(durationLabel(seconds)).toBe(label);
+  });
+});
+
+describe("upperFirst", () => {
+  it("capitalizes only the first letter, never the «de»", () => {
+    expect(upperFirst(meetingDayLabel(SUN8, TZ))).toBe(
+      "Domingo 8 de noviembre",
+    );
+    expect(upperFirst("")).toBe("");
   });
 });
 
