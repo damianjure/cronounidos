@@ -592,3 +592,9 @@ El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el 
 ## Personas para Colabora — slice 8 — 05/11/2026
 
 - Colabora puede consultar el directorio de nombres de las personas de sus propios equipos, los Responsables de todos los equipos activos y las personas con Administración (por rol especial o permiso `administer`). No puede gestionar el directorio. Solo lectura de identidad/equipo; contactos, cumpleaños y notas privadas siguen sujetos a la audiencia y políticas previas (Admin, Responsable de Programa y Responsable del equipo de la persona). Solo ve y Consulta no reciben acceso a la página por este cambio.
+
+## Solicitudes de equipo y vínculo sugerido — 05/11/2026
+
+- La pertenencia de equipo propuesta por una persona invitada es una solicitud pendiente, nunca concede acceso por sí misma. Admin puede ver/resolver solicitudes de su organización; el Responsable solo las de su equipo. La resolución continúa usando `resolve_team_request`, que revalida permisos y estado en la base.
+- La bandeja del Responsable expone únicamente id y nombres de solicitudes pendientes mediante un RPC `SECURITY DEFINER` acotado. No se amplía RLS del directorio: la política de lectura directa de la tabla se limita al autor de la solicitud o a Admin, evitando que un Responsable consulte columnas adicionales o historial directo.
+- La sugerencia de vínculo se recalcula en la RPC al confirmar; el cliente no envía ID de persona. Vincular identidad no concede permisos ni agrega pertenencias. Las migraciones son locales y requieren flujo normal de release antes de cualquier aplicación remota.

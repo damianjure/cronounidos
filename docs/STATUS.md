@@ -4,6 +4,20 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Invitaciones sin fricción — T4–T6 construidos localmente (05/11/2026)
+
+- Rama `feat/invitaciones-sin-friccion`. T1–T3 construidos previamente. T4 agrega bandeja para Admin y Responsable y dos migraciones aditivas locales: RPC de lectura mínima de solicitudes pendientes, y RLS que limita el `SELECT` directo a las solicitudes propias o a Admin. T5 agrega vínculo de cuenta sugerido y confirmación de un clic, además del selector de Admin. Contrato y registro: [tarea](../odd/tasks/invitaciones-sin-friccion.md).
+- Verificación local: suite completa **2321/2321**, lint, TypeScript, formato, build de producción y `git diff --check` pasaron antes del refuerzo final de RLS. Con el refuerzo final: pruebas focales de bandeja/solicitudes **40/40**, incluyendo aislamiento por org/rol, invisibilidad mediante `people` RLS, bloqueo de `SELECT` directo del Responsable y acceso propio/Admin. Revisión independiente de seguridad de T4: **aprobada**; la función `SECURITY DEFINER` devuelve únicamente id y etiquetas de solicitudes pendientes, y la política directa no permite a responsables consultar filas/columnas adicionales.
+- Las migraciones se probaron en PGlite; no se aplicaron al Supabase local ni remoto. No hubo verificación autenticada en navegador ni E2E de estas pantallas. No desplegado en Production.
+
+### Pruebas locales de invitaciones — pendiente (05/11/2026)
+
+- Bloqueado hasta que Supabase local termine de iniciar en Colima. `supabase start` está descargando imágenes desde `public.ecr.aws` con timeouts TLS intermitentes; aún no confirmó inicio ni se ejecutaron migraciones o pruebas de invitaciones. No aplicar migraciones remotas. Mantener este pendiente sin actualizar hasta retomar y verificar `supabase status` saludable.
+
+### Auditoría visual de capturas — 05/11/2026
+
+- Se guardó la revisión de 12 capturas en [UX-AUDITORIA-CAPTURAS-2026-11-05](informes/UX-AUDITORIA-CAPTURAS-2026-11-05.md). Es una evaluación heurística visual con la skill `dashboard-ux-ui-reviewer`, no una prueba de flujos ni de la app actual. Hallazgos principales: estados vacíos y onboarding necesitan orientar mejor; jerarquía de acciones y Administración merecen validación. La diferencia de tema claro/oscuro observada no se considera defecto porque el sistema admite ambos. Sin cambios de producto/código.
+
 ### Seguimiento local — 05/11/2026
 
 - `/salida`: «Ingresar» como acción principal y agenda como secundaria, sin alterar la limpieza. Commit `7329ffb` subido a `main`; pasaron 22 tests focales, typecheck, lint, formato, 2232 tests generales y build local de producción. Falta prueba visual autenticada; despliegue no verificado.

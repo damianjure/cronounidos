@@ -70,7 +70,7 @@ Empezá por [STATUS.md](STATUS.md): distingue lo desplegado, las reparaciones lo
 ## Diseño y UX
 - Sistema de diseño: [../DESIGN.md](../DESIGN.md) (único documento vigente). Historial: [GUIA-VISUAL.md](GUIA-VISUAL.md), [MATRIZ-UI.md](MATRIZ-UI.md).
 - Textos de la interfaz: [REVISION-TEXTOS-2026-10-30.md](informes/REVISION-TEXTOS-2026-10-30.md) (reglas de redacción y terminología unificada).
-- Auditorías y cierres: [UX-HARDENING-2026-10-20.md](archivo/UX-HARDENING-2026-10-20.md), [CIERRE-UX-2026-10-21.md](archivo/CIERRE-UX-2026-10-21.md), [UI-SECOND-PASS.md](UI-SECOND-PASS.md).
+- Auditorías y cierres: [UX-HARDENING-2026-10-20.md](archivo/UX-HARDENING-2026-10-20.md), [CIERRE-UX-2026-10-21.md](archivo/CIERRE-UX-2026-10-21.md), [UI-SECOND-PASS.md](UI-SECOND-PASS.md), [auditoría visual de capturas — 05/11](informes/UX-AUDITORIA-CAPTURAS-2026-11-05.md).
 
 ## Historial de sprints y revisiones
 - Sprints: [0–1](SPRINTS-0-1.md), [2](SPRINT-2.md) ([cierre](SPRINT-2-CLOSURE.md)), [3](SPRINT-3.md) ([cierre](SPRINT-3-CLOSURE.md)), [4](SPRINT-4.md), [5](SPRINT-5.md).

@@ -79,15 +79,36 @@ it("an invited person's team choice is a pending request that grants nothing", a
   expect(await inTeam(music)).toBe(false);
   expect(await inTeam(media)).toBe(false);
 });
+it("does not expose pending requester names through the general directory RLS", async () => {
+  const visible = await as<{ first_name: string | null }>(
+    2,
+    "select p.first_name from public.team_join_requests r left join public.people p on p.id=r.person_id and p.org_id=r.org_id where r.team_id=$1 and r.status='pending'",
+    [music],
+  );
+  expect(visible).toEqual([]);
+});
 it("sending again replaces the pending set instead of duplicating it", async () => {
   await submit(10, [music]);
   const all = await rows(10);
   expect(all.find((r) => r.team_id === music)?.status).toBe("pending");
   expect(all.find((r) => r.team_id === media)?.status).toBe("cancelled");
 });
-it("a responsable sees and resolves only the requests of their own team", async () => {
+it("a responsable cannot bypass the minimal inbox by selecting the table directly", async () => {
   await submit(10, [music, media]);
-  expect((await rows(2)).map((r) => r.team_id)).toEqual([music]);
+  expect(await rows(2)).toEqual([]);
+});
+it("a responsable sees and resolves only their own team's requests through the guarded function", async () => {
+  await submit(10, [music, media]);
+  expect(await rows(2)).toEqual([]);
+  expect(
+    (
+      await as<{ id: string }>(
+        2,
+        "select id::text from public.list_team_join_requests($1,null)",
+        [org],
+      )
+    ).map((r) => r.id),
+  ).toEqual([await requestId(music)]);
   await expect(resolve(2, (await requestId(media))!, true)).rejects.toThrow();
   expect(await inTeam(media)).toBe(false);
   await resolve(2, (await requestId(music))!, true);

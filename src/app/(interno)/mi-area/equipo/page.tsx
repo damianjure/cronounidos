@@ -1,3 +1,5 @@
+import { loadTeamRequestInbox } from "@/lib/team-request-inbox";
+import { TeamRequestInbox } from "@/components/team-request-inbox";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
@@ -59,6 +61,11 @@ export default async function AreaTeam({
   const team = areaTeamSchema.safeParse(result.data);
   if (result.error || !team.success)
     throw new Error("No se pudo cargar el equipo del área.");
+  const teamRequests = await loadTeamRequestInbox(
+    a.client,
+    a.orgId,
+    area.teamId,
+  );
   const switchStates = await a.client.rpc("area_switch_states", {
     p_org: a.orgId,
     p_team: area.teamId,
@@ -109,6 +116,7 @@ export default async function AreaTeam({
           </ul>
         </nav>
       )}
+      <TeamRequestInbox {...teamRequests} />
       {switches.success ? (
         <AreaSwitchesSection
           teamId={area.teamId}
