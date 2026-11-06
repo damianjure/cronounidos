@@ -145,3 +145,51 @@ it("«Eliminar tipo» lives in the ⋯ menu of each type", async () => {
   expect(menu![0]).toContain('aria-label="Más acciones de Alabanza"');
   expect(html.match(/Eliminar tipo/g)).toHaveLength(1);
 });
+
+it("types and templates are compact rows, one open at a time, with every delete in a ⋯ menu", async () => {
+  m.editor.mockResolvedValue({
+    orgId: "org",
+    client: {
+      from: (name: string) =>
+        table(
+          name === "block_types"
+            ? [
+                {
+                  id: "t1",
+                  name: "Alabanza",
+                  version: 2,
+                  field_schema_json: [],
+                },
+              ]
+            : name === "meeting_templates"
+              ? [
+                  { id: "p1", name: "Domingo", definition_version: 3 },
+                  { id: "p2", name: "Especial", definition_version: 1 },
+                ]
+              : [],
+        ),
+    },
+  });
+  const html = await text(Catalogos({ searchParams: Promise.resolve({}) }));
+  // One exclusive accordion for every row (type or template).
+  expect(html.match(/<details name="catalog-item"/g)).toHaveLength(3);
+  expect(html).toContain("Alabanza</span> <span");
+  expect(html).toContain("0 campos");
+  // The definition cannot be overwritten silently: the notice stays.
+  expect(html).toContain(
+    "Los cambios de definición afectan a nuevas instancias",
+  );
+  // Every delete sits inside its row's ⋯ menu, never loose on the page.
+  const menus = [
+    ...html.matchAll(/<details class="overflow-menu">.*?<\/details>/gs),
+  ].map((x) => x[0]);
+  expect(menus).toHaveLength(3);
+  expect(menus.filter((x) => x.includes("Eliminar plantilla"))).toHaveLength(2);
+  expect(menus.filter((x) => x.includes("Eliminar tipo"))).toHaveLength(1);
+  expect(html.match(/Eliminar plantilla/g)).toHaveLength(2);
+  // The template actions are still there, inside the row.
+  expect(html.match(/Renombrar plantilla/g)).toHaveLength(2);
+  expect(
+    html.match(/Actualizar plantilla para futuras reuniones/g),
+  ).toHaveLength(2);
+});
