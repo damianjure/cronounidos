@@ -13,7 +13,7 @@ export function AccessDenied({ reason }: { reason: string }) {
       <p className="muted">
         ¿Lo necesitás? Pedile acceso a una persona con rol Admin.
       </p>
-      <Link className="button" href="/inicio">
+      <Link className="button button-outline" href="/inicio">
         Volver a Inicio
       </Link>
     </section>

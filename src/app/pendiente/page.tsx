@@ -134,7 +134,7 @@ export default async function Pending({
           </SubmitButton>
         </form>
       )}
-      <Link href="/" className="button">
+      <Link href="/" className="button button-outline">
         Ver agenda pública
       </Link>
       <LogoutForm>

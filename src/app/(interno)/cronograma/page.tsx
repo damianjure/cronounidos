@@ -278,7 +278,10 @@ export default async function Schedule({
               }
               action={
                 permission.data ? (
-                  <Link className="button" href="/cronograma/nueva">
+                  <Link
+                    className="button button-primary"
+                    href="/cronograma/nueva"
+                  >
                     Crear reunión
                   </Link>
                 ) : (

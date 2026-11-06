@@ -261,7 +261,7 @@ export default async function Participants({
                         />
                       </label>
                       <button
-                        className="button"
+                        className="button button-primary"
                         name="status"
                         value="confirmed"
                       >
