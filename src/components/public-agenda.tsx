@@ -29,12 +29,12 @@ export function PublicAgenda({
         const first = blocks[0];
         return (
           <section key={id}>
-            <h3>
+            <h2>
               {new Intl.DateTimeFormat("es-AR", {
                 timeZone: first.timezone,
                 dateStyle: "full",
               }).format(new Date(first.starts_at))}
-            </h3>
+            </h2>
             {blocks.map((r, i) => (
               <div
                 className={`agenda-row${r.is_free ? " is-free" : ""}`}

@@ -610,6 +610,10 @@ form.auth-form {
   display: grid;
   gap: var(--space-5);
 }
+.public-agenda h2 {
+  font-size: var(--text-md);
+  line-height: var(--leading-snug);
+}
 .upcoming {
   display: grid;
   gap: var(--space-5);
@@ -3046,7 +3050,7 @@ h3 {
     color: var(--paper-ink);
     font-size: 11pt;
   }
-  .print-sheet h1 {
+  .print-sheet h2 {
     font-size: 16pt;
     margin-bottom: 12pt;
   }
