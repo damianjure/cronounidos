@@ -177,12 +177,12 @@ export default async function Participants({
               Función (bienvenida, oración, cierre…)
               <input name="function" maxLength={80} />
             </label>
-            <SubmitButton>Agregar participante o grupo</SubmitButton>
             <label className="field">
               Motivo de excepción de disponibilidad (opcional, solo para una
               persona)
               <input name="unavailableReason" minLength={3} maxLength={300} />
             </label>
+            <SubmitButton>Agregar participante o grupo</SubmitButton>
           </form>
           <details>
             <summary>Crear un grupo (coro, quinteto…)</summary>

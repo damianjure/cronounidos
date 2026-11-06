@@ -143,3 +143,10 @@ it("does not disguise a groups transport failure as an empty page", async () => 
     }),
   ).rejects.toThrow("No se pudieron verificar los permisos de participantes.");
 });
+
+it("places the availability exception reason before submitting", async () => {
+  const html = await render([]);
+  const reason = html.indexOf('name="unavailableReason"');
+  expect(reason).toBeGreaterThan(-1);
+  expect(reason).toBeLessThan(html.indexOf("Agregar participante o grupo"));
+});
