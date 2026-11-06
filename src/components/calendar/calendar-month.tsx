@@ -50,7 +50,7 @@ export function MonthNav({
       <Link
         className="button button-outline"
         href="/calendario"
-        aria-label="Mes actual"
+        aria-label="Hoy, mes actual"
       >
         Hoy
       </Link>

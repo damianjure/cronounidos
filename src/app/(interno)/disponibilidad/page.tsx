@@ -85,8 +85,10 @@ export default async function Availability({
     return (
       <>
         <h1>Disponibilidad</h1>
-        <p className="notice">
-          Tu cuenta todavía no está vinculada a una persona del directorio.
+        <p className="notice warning">
+          <strong>Falta vincular tu cuenta.</strong> Tu cuenta todavía no está
+          vinculada a una persona del directorio, por eso no podés cargar tu
+          disponibilidad.
         </p>
         {query.error && errorMessages[query.error] && (
           <p className="notice error" role="alert">
@@ -140,18 +142,22 @@ export default async function Availability({
             </form>
           </section>
         ) : (
-          <p>
+          <div>
             <a
-              className="button"
+              className="button button-outline"
               href={linkRequestWhatsappUrl(
                 (own.data?.display_name as string | null | undefined) ?? "",
               )}
               target="_blank"
               rel="noopener noreferrer"
             >
-              Pedir vínculo
+              Pedir vínculo por WhatsApp
             </a>
-          </p>
+            <p className="muted">
+              Se abre WhatsApp con el mensaje escrito. Elegí a quién enviarlo:
+              una persona líder o de administración.
+            </p>
+          </div>
         )}
       </>
     );

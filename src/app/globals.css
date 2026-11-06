@@ -394,6 +394,12 @@ p {
   background: color-mix(in srgb, var(--danger) 10%, var(--bg));
   color: var(--text);
 }
+/* Blocking-but-recoverable state: warning tint from the status tokens, not the success-looking wash. */
+.notice.warning {
+  border-color: color-mix(in srgb, var(--status-yellow) 45%, var(--line));
+  background: color-mix(in srgb, var(--status-yellow) 10%, var(--bg));
+  color: var(--text);
+}
 /* Secondary navigation under a page title: quiet pills, not loose text. */
 .page-links {
   display: flex;
