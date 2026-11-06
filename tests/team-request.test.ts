@@ -104,3 +104,23 @@ it("reports a database failure instead of pretending it was sent", async () => {
     "redirect:/completar-perfil?equipos=error",
   );
 });
+it("does not claim a request was sent when the database created none", async () => {
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "my_team_invitation"
+      ? { data: { orgId: "org-1", requested: [] }, error: null }
+      : { data: 0, error: null },
+  );
+  await expect(requestTeams(form(A))).rejects.toThrow(
+    "redirect:/completar-perfil?equipos=sin-cambios",
+  );
+});
+it("reports an empty selection as withdrawal, not as a newly sent request", async () => {
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "my_team_invitation"
+      ? { data: { orgId: "org-1", requested: [A] }, error: null }
+      : { data: 0, error: null },
+  );
+  await expect(requestTeams(form())).rejects.toThrow(
+    "redirect:/completar-perfil?equipos=retiradas",
+  );
+});

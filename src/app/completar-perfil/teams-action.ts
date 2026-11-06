@@ -18,13 +18,17 @@ export async function requestTeams(form: FormData): Promise<void> {
       ? (info as { orgId: string }).orgId
       : null;
   if (!orgId) redirect("/completar-perfil");
-  const { error } = await client.rpc("submit_my_team_requests", {
+  const teamIds = teamIdsFromForm(form);
+  const { data: count, error } = await client.rpc("submit_my_team_requests", {
     p_org: orgId,
-    p_teams: teamIdsFromForm(form),
+    p_teams: teamIds,
   });
-  redirect(
-    error
-      ? "/completar-perfil?equipos=error"
-      : "/completar-perfil?equipos=enviado",
-  );
+  const result = error
+    ? "error"
+    : teamIds.length === 0
+      ? "retiradas"
+      : typeof count === "number" && count > 0
+        ? "enviado"
+        : "sin-cambios";
+  redirect(`/completar-perfil?equipos=${result}`);
 }

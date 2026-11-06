@@ -53,3 +53,20 @@ it("announces the result: sent as status, failure as alert", async () => {
     'role="alert"',
   );
 });
+it("renders a modal that confirms requests and makes withdrawal explicit", async () => {
+  m.rpc.mockResolvedValue({ data: info, error: null });
+  const html = renderToStaticMarkup(await TeamChoice({}));
+  expect(html).toContain('aria-modal="true"');
+  expect(html).toContain("Confirmá tu pedido");
+  expect(html).toContain("Retirar solicitudes");
+  expect(html).toContain("no se enviará ningún pedido nuevo");
+  expect(html).toContain("Revisar solicitud");
+});
+it("does not show the old generic success notice for a zero-row result", async () => {
+  m.rpc.mockResolvedValue({ data: info, error: null });
+  const html = renderToStaticMarkup(
+    await TeamChoice({ notice: "sin-cambios" }),
+  );
+  expect(html).toContain("No se creó una solicitud nueva");
+  expect(html).not.toContain("Listo: pedimos esos equipos");
+});
