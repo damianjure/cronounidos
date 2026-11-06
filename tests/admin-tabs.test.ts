@@ -1,6 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { AdminTabs } from "@/components/admin/admin-tabs";
+import { readFileSync } from "node:fs";
+import { AdminTabs, AdminViews } from "@/components/admin/admin-tabs";
 
 const m = vi.hoisted(() => ({ access: vi.fn() }));
 vi.mock("server-only", () => ({}));
@@ -127,4 +128,55 @@ it("explains why the last administrator cannot be revoked", async () => {
   mount();
   const html = await render({ error: "ultimo-admin" });
   expect(html).toContain("último permiso de administración");
+});
+
+it("splits Accesos by task on a phone: Solicitudes by default, one view active", async () => {
+  mount();
+  const html = await render();
+  expect(html).toContain('aria-label="Tareas de accesos"');
+  expect(html).toMatch(
+    /href="\/administracion\?vista=solicitudes"[^>]*>Solicitudes/,
+  );
+  expect(html).toMatch(/href="\/administracion\?vista=invitar"[^>]*>Invitar</);
+  const active = (view: string) =>
+    new RegExp(
+      `data-view="${view}"[^>]*data-active="true"|data-active="true"[^>]*data-view="${view}"`,
+    );
+  expect(html).toMatch(active("solicitudes"));
+  expect(html).not.toMatch(active("cuentas"));
+  expect(html).not.toMatch(active("invitar"));
+  // Every section is still rendered: desktop shows them all, nothing is removed.
+  for (const text of [
+    "Solicitudes pendientes",
+    "Alta o invitación",
+    "Accesos solicitados desde Personas",
+    "Cuentas y permisos granulares",
+  ])
+    expect(html).toContain(text);
+});
+
+it("the chosen view comes from the URL and an unknown one falls back", async () => {
+  mount();
+  const cuentas = await render({ vista: "cuentas" });
+  expect(cuentas).toMatch(/data-view="cuentas"[^>]*data-active="true"/);
+  const unknown = await render({ vista: "otra" });
+  expect(unknown).toMatch(/data-view="solicitudes"[^>]*data-active="true"/);
+});
+
+it("counts pending requests and accounts in the task tabs", () => {
+  const html = renderToStaticMarkup(
+    AdminViews({ current: "cuentas", pending: 3, accounts: 6 }),
+  );
+  expect(html).toContain("Solicitudes · 3");
+  expect(html).toContain("Cuentas · 6");
+  expect(html).not.toContain("Invitar ·");
+  expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+});
+
+it("task tabs and hiding apply only on phones", () => {
+  const css = readFileSync("src/app/globals.css", "utf8");
+  expect(css).toMatch(/\.admin-views \{ display: none; \}/);
+  expect(css).toMatch(
+    /@media \(max-width: 700px\) \{\s*\.admin-views \{ display: flex;[\s\S]*?\.admin-view\[data-active="false"\] \{ display: none; \}/,
+  );
 });
