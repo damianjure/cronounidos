@@ -164,3 +164,22 @@ it("a suspended account cannot request teams", async () => {
   );
   await expect(submit(10, [music])).rejects.toThrow();
 });
+
+it("indexes request foreign keys and evaluates auth.uid once in its RLS policy", async () => {
+  const indexes = await db.query<{ indexname: string }>(
+    "select indexname from pg_indexes where schemaname='public' and tablename='team_join_requests'",
+  );
+  const indexNames = indexes.rows.map((row) => row.indexname);
+  expect(indexNames).toEqual(
+    expect.arrayContaining([
+      "team_join_requests_decided_by_idx",
+      "team_join_requests_org_person_idx",
+      "team_join_requests_org_team_idx",
+      "team_join_requests_user_idx",
+    ]),
+  );
+  const policies = await db.query<{ qual: string }>(
+    "select pg_get_expr(polqual, polrelid) as qual from pg_policy where polrelid='public.team_join_requests'::regclass and polname='read_rows'",
+  );
+  expect(policies.rows[0]?.qual.toLowerCase()).toContain("select auth.uid");
+});
