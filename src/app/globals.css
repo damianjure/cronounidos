@@ -1303,8 +1303,8 @@ h1 {
   /* Number on top, dots at the bottom: both fit in the 44px cell. */
   .calendar-day h3 .calendar-day-select { display: flex; justify-content: center; align-items: flex-start; padding-top: var(--space-1); }
   .calendar-month-mobile .calendar-selected-day { margin-top: var(--space-3); padding-top: var(--space-3); }
-  /* Leaves the title and one meeting visible above the bottom navigation. */
-  .calendar-selected-day h3 { scroll-margin-bottom: calc(var(--bottom-nav-h) + 128px + env(safe-area-inset-bottom)); }
+  /* Leaves the title and the whole first meeting card above the bottom navigation. */
+  .calendar-selected-day h3 { scroll-margin-bottom: calc(var(--bottom-nav-h) + 176px + env(safe-area-inset-bottom)); }
 }
 .calendar-add {
   display: flex;

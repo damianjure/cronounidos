@@ -229,7 +229,7 @@ export function CalendarMonth({
                   </span>
                 )}
                 {rows.length > 1 ? (
-                  <details>
+                  <details open={day === selected}>
                     <summary aria-label={`${rows.length} reuniones el ${day}`}>
                       {rows.length} reuniones
                     </summary>
