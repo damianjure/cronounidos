@@ -9,6 +9,8 @@ Continuación local en `feat/ux-audit-fixes-2`; sin push, PR, merge, despliegue 
 - Verificación final local: ESLint, TypeScript, Prettier, build, **1549 pruebas unitarias / 195 archivos**, **682 de integración / 63 archivos**; tests live/predicados adicionales, **25/25**. Editor a 390 px sin overlay «1 Issue» ni desborde; contenido y feedback admin cargaron.
 - Límites abiertos: E2E CLI bloqueado antes de ejecutar por `EPERM` en `test-results/pr-1-1-focused`; faltan certificación visual de Colabora con `operate_live`, simulador iPhone 17e, PWA instalada/offline y algunos recorridos autenticados. Lista consolidada en [STATUS.md](STATUS.md#pendientes-de-verificaci%C3%B3n-ux-sin-cambios-de-producto-autorizados). Estos son pendientes de certificación, no defectos confirmados.
 
+> **Nota posterior — 06/11/2026:** los slices 0–9 fueron incorporados a `main` mediante [PR #139](https://github.com/damianjure/cronounidos/pull/139) el 05/11/2026 (ver [STATUS.md](STATUS.md), «Seguimiento local — 05/11/2026»). El texto «sin push, PR, merge, despliegue» de esta entrada describe el estado previo a ese merge y se conserva como histórico.
+
 ## Pantalla de acceso denegado, títulos de página y paleta Everforest — fusionado en `main` ([#124](https://github.com/damianjure/cronounidos/pull/124))
 
 > Movido desde «En curso» de [STATUS.md](STATUS.md) el 04/11/2026, al fusionarse el PR.
