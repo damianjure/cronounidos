@@ -170,6 +170,18 @@ export default async function Dashboard() {
   // A person who cannot edit already gets "Respondé tus asignaciones" as
   // their next step, so the same count is not repeated as a to-do row.
   const nextStepAsksToRespond = !canEdit && !permissionsFailed;
+  // That step then shows the first assignment itself, so every assignment
+  // appears once: the first in the step, the rest under «Otras asignaciones».
+  const stepShowsAssignment = nextStepAsksToRespond && assignments.length > 0;
+  const listedAssignments = stepShowsAssignment
+    ? assignments.slice(1)
+    : assignments;
+  // The same meeting is not repeated as the big next-meeting card, unless that
+  // card carries the area progress this person works from.
+  const nextIsAssigned =
+    !!nextMeeting && assignments.some((a) => a.id === nextMeeting.id);
+  const hideNextCard =
+    stepShowsAssignment && nextIsAssigned && totalAreas === 0;
   const todo = [
     assignments.length > 0 &&
       !nextStepAsksToRespond && {
@@ -229,6 +241,30 @@ export default async function Dashboard() {
           <h1>Inicio</h1>
         </div>
       </div>
+      {showWelcome(firstEntry) && firstEntry && (
+        <section className="panel" aria-labelledby="welcome-title">
+          <h2 id="welcome-title">Tu cuenta está lista</h2>
+          {firstEntry.special && (
+            <p>
+              Rol: <strong>{SPECIAL_LABEL[firstEntry.special]}</strong>
+            </p>
+          )}
+          {firstEntry.areas.length > 0 ? (
+            <ul className="welcome-areas">
+              {firstEntry.areas.map((a) => (
+                <li key={a.team} className="pill">
+                  {a.team} · {LEVEL_LABEL[a.level]}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">Todavía no tenés un área asignada.</p>
+          )}
+          <form action={acknowledgeWelcome}>
+            <SubmitButton>Listo</SubmitButton>
+          </form>
+        </section>
+      )}
       {!(canEdit && nextMeeting) && (
         <section className="panel home-step" aria-labelledby="next-step-title">
           <p className="home-next-kicker">Tu próximo paso</p>
@@ -236,46 +272,56 @@ export default async function Dashboard() {
             <p id="next-step-title" className="muted" role="status">
               No pudimos verificar tus permisos. Probá de nuevo en un rato.
             </p>
+          ) : stepShowsAssignment ? (
+            <>
+              <h2 id="next-step-title">{assignments[0].title}</h2>
+              <p className="muted">
+                <time dateTime={assignments[0].startsAt}>
+                  {dateLabel(assignments[0].date)} ·{" "}
+                  {timeLabel(assignments[0].startsAt, zone)}
+                </time>
+              </p>
+              <Button asChild>
+                <Link
+                  href={`/confirmaciones?meeting=${assignments[0].id}`}
+                  aria-label={`Responder asignaciones de ${assignments[0].title}`}
+                >
+                  Responder
+                </Link>
+              </Button>
+              {!assignmentsFailed && (
+                <p>
+                  <a
+                    href={appPath("/api/calendario/mis-asignaciones")}
+                    download
+                  >
+                    Agregar a mi calendario
+                  </a>
+                </p>
+              )}
+            </>
           ) : (
             <>
               <h2 id="next-step-title">
-                {canEdit
-                  ? "Prepará la próxima reunión"
-                  : assignments.length
-                    ? `Respondé tus asignaciones (${assignments.length})`
-                    : "Mirá el cronograma"}
+                {canEdit ? "Prepará la próxima reunión" : "Mirá el cronograma"}
               </h2>
               <p className="muted">
                 {canEdit
                   ? "Publicala cuando esté lista."
-                  : assignments.length
-                    ? "Confirmá si podés estar en cada una."
-                    : assignmentsFailed
-                      ? "Mirá el cronograma y tus asignaciones."
-                      : "No tenés nada para responder."}
+                  : assignmentsFailed
+                    ? "Mirá el cronograma y tus asignaciones."
+                    : "No tenés nada para responder."}
               </p>
               <Button asChild>
-                <Link
-                  href={
-                    canEdit
-                      ? "/cronograma/nueva"
-                      : assignments.length
-                        ? "/confirmaciones"
-                        : "/cronograma"
-                  }
-                >
-                  {canEdit
-                    ? "Preparar una reunión"
-                    : assignments.length
-                      ? "Responder"
-                      : "Ver cronograma"}
+                <Link href={canEdit ? "/cronograma/nueva" : "/cronograma"}>
+                  {canEdit ? "Preparar una reunión" : "Ver cronograma"}
                 </Link>
               </Button>
             </>
           )}
         </section>
       )}
-      {nextMeeting && nextCard && (
+      {nextMeeting && nextCard && !hideNextCard && (
         <section className="home-next" aria-labelledby="next-meeting-title">
           <p className="home-next-kicker">{nextCard.kicker}</p>
           <p>
@@ -406,59 +452,69 @@ export default async function Dashboard() {
             : "Nada pendiente · Sin reuniones próximas"}
         </p>
       )}
-      {!nothingPending && (
-        <section
-          className="panel home-fold"
-          aria-labelledby="assignments-title"
-        >
-          <details open={canEdit || assignmentsFailed || undefined}>
-            <summary>
-              <h2 id="assignments-title">
-                Tus asignaciones
-                {assignments.length ? ` · ${assignments.length}` : ""}
-              </h2>
-            </summary>
-            {!assignmentsFailed && assignments.length > 0 && (
-              <p>
-                <a href={appPath("/api/calendario/mis-asignaciones")} download>
-                  Agregar a mi calendario
-                </a>
-              </p>
-            )}
-            {assignmentsFailed ? (
-              <p className="muted" role="status">
-                No pudimos cargar tus asignaciones. Probá de nuevo en un rato.
-              </p>
-            ) : assignments.length ? (
-              <ul className="member-list">
-                {assignments.map((meeting) => (
-                  <li key={meeting.id} className="home-assignment">
-                    <div>
-                      <strong>{meeting.title}</strong>
-                      <p className="muted">
-                        <time dateTime={meeting.startsAt}>
-                          {dateLabel(meeting.date)} ·{" "}
-                          {timeLabel(meeting.startsAt, zone)}
-                        </time>
-                      </p>
-                    </div>
-                    <Button asChild variant="outline">
-                      <Link
-                        href={`/confirmaciones?meeting=${meeting.id}`}
-                        aria-label={`Responder asignaciones de ${meeting.title}`}
-                      >
-                        Responder
-                      </Link>
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="muted">No tenés nada para responder.</p>
-            )}
-          </details>
-        </section>
-      )}
+      {!nothingPending &&
+        !(stepShowsAssignment && listedAssignments.length === 0) && (
+          <section
+            className="panel home-fold"
+            aria-labelledby="assignments-title"
+          >
+            <details open={canEdit || assignmentsFailed || undefined}>
+              <summary>
+                <h2 id="assignments-title">
+                  {stepShowsAssignment
+                    ? "Otras asignaciones"
+                    : "Tus asignaciones"}
+                  {listedAssignments.length
+                    ? ` · ${listedAssignments.length}`
+                    : ""}
+                </h2>
+              </summary>
+              {!assignmentsFailed &&
+                !stepShowsAssignment &&
+                assignments.length > 0 && (
+                  <p>
+                    <a
+                      href={appPath("/api/calendario/mis-asignaciones")}
+                      download
+                    >
+                      Agregar a mi calendario
+                    </a>
+                  </p>
+                )}
+              {assignmentsFailed ? (
+                <p className="muted" role="status">
+                  No pudimos cargar tus asignaciones. Probá de nuevo en un rato.
+                </p>
+              ) : listedAssignments.length ? (
+                <ul className="member-list">
+                  {listedAssignments.map((meeting) => (
+                    <li key={meeting.id} className="home-assignment">
+                      <div>
+                        <strong>{meeting.title}</strong>
+                        <p className="muted">
+                          <time dateTime={meeting.startsAt}>
+                            {dateLabel(meeting.date)} ·{" "}
+                            {timeLabel(meeting.startsAt, zone)}
+                          </time>
+                        </p>
+                      </div>
+                      <Button asChild variant="outline">
+                        <Link
+                          href={`/confirmaciones?meeting=${meeting.id}`}
+                          aria-label={`Responder asignaciones de ${meeting.title}`}
+                        >
+                          Responder
+                        </Link>
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="muted">No tenés nada para responder.</p>
+              )}
+            </details>
+          </section>
+        )}
       {!nothingPending && (
         <section className="panel home-fold" aria-labelledby="upcoming-title">
           <details open={upcomingFailed || undefined}>
@@ -499,51 +555,6 @@ export default async function Dashboard() {
               </p>
             )}
           </details>
-        </section>
-      )}
-      {showWelcome(firstEntry) && firstEntry && (
-        <section className="panel" aria-labelledby="welcome-title">
-          <h2 id="welcome-title">Tu cuenta está lista</h2>
-          {firstEntry.special && (
-            <p>
-              Rol: <strong>{SPECIAL_LABEL[firstEntry.special]}</strong>
-            </p>
-          )}
-          {firstEntry.areas.length > 0 ? (
-            <ul className="welcome-areas">
-              {firstEntry.areas.map((a) => (
-                <li key={a.team} className="pill">
-                  {a.team} · {LEVEL_LABEL[a.level]}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="muted">Todavía no tenés un área asignada.</p>
-          )}
-          {firstEntry.next ? (
-            <>
-              <p>
-                Tu próxima asignación:{" "}
-                <Link href={`/cronograma/${firstEntry.next.meetingId}/ver`}>
-                  {firstEntry.next.title}
-                </Link>{" "}
-                · {dateLabel(firstEntry.next.date)}
-                {firstEntry.next.detail ? ` · ${firstEntry.next.detail}` : ""}
-              </p>
-              <p>
-                <Link
-                  href={`/cronograma/${firstEntry.next.meetingId}/participantes`}
-                >
-                  Confirmar participación
-                </Link>
-              </p>
-            </>
-          ) : (
-            <p className="muted">Todavía no tenés asignaciones próximas.</p>
-          )}
-          <form action={acknowledgeWelcome}>
-            <SubmitButton>Listo</SubmitButton>
-          </form>
         </section>
       )}
     </>

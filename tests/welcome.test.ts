@@ -13,6 +13,18 @@ describe("first entry summary", () => {
   it("shows only when unseen and there is something to say", () => {
     expect(showWelcome(null)).toBe(false);
     expect(showWelcome(base)).toBe(false);
+    // The next assignment alone does not warrant the card: it lives in Inicio's next step.
+    expect(
+      showWelcome({
+        ...base,
+        next: {
+          meetingId: "11111111-1111-4111-8111-111111111111",
+          title: "Domingo",
+          date: "2029-10-07",
+          detail: "",
+        },
+      }),
+    ).toBe(false);
     expect(showWelcome({ ...base, special: "production" })).toBe(true);
     expect(showWelcome({ ...base, seen: true, special: "admin" })).toBe(false);
   });

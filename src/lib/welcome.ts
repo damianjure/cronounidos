@@ -33,8 +33,9 @@ export const SPECIAL_LABEL = {
   admin: "Admin",
 } as const;
 
-// Only worth showing when the person has never dismissed it and there is
-// something to say.
+// Only worth showing when the person has never dismissed it and there is a
+// role or an area to say. The next assignment lives in «Tu próximo paso», not
+// here, so it alone does not warrant the card.
 export function showWelcome(w: Welcome | null) {
-  return !!w && !w.seen && (!!w.special || w.areas.length > 0 || !!w.next);
+  return !!w && !w.seen && (!!w.special || w.areas.length > 0);
 }
