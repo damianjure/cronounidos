@@ -4768,6 +4768,13 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .member-list h3 a {
   color: inherit;
 }
+@media (max-width: 767px) {
+  .schedule-row-main h2 a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
 .auth-google button {
   gap: var(--space-2);
 }
