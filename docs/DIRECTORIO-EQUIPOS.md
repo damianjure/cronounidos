@@ -1,5 +1,8 @@
 # Personas y equipos — mejora autorizada, 18/10/2026
 
+> **Lectura vigente:** este documento conserva evidencia, planes y límites de distintas fechas. Para conocer el estado actual de implementación, pruebas y publicación consultá [STATUS.md](STATUS.md); no interpretes un resultado o pendiente histórico como confirmación actual. Ver [registro de consolidación](CONSOLIDACION-DOCUMENTAL.md).
+
+
 ## Ampliación autorizada — 20/10/2026
 
 Se incorporan contactos opcionales separados de Auth y del directorio general. La política vigente y activación local se detallan en [Contactos del directorio](CONTACTOS-DIRECTORIO.md). Esta ampliación sí agrega una migración/RLS propios; las restricciones históricas de la primera entrega se conservan debajo como registro.

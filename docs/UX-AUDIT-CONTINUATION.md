@@ -1,5 +1,8 @@
 # Continuación de los arreglos de la auditoría UX/UI
 
+> **Traspaso histórico:** los estados de rama, permisos y pendientes de este documento son de la auditoría de su fecha; los slices 0–9 se integraron según [STATUS.md](STATUS.md). Para decisiones y estado vigentes consultar STATUS y DECISIONS.
+
+
 Documento de continuidad. Estado al 05/11/2026: slices 0–9 construidos en la rama local `feat/ux-audit-fixes-2`, con límites explícitos en STATUS; sin push ni PR. El directorio pedido para Colabora se implementó en slice 8. A-08, FB-C-03, FB-D-01 y FB-E-02/03 quedaron resueltas por decisión del propietario.
 
 ## Fuentes (leer antes de tocar nada)

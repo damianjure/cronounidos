@@ -1,4 +1,4 @@
-# Correo de feedback — Production operativa
+# Correo de feedback — diseño y evidencia histórica
 
 > **Estado histórico 17/10/2026:** recepción del aviso técnico verificada por metadata de Gmail (bandeja de entrada, categoría Promociones), con coincidencia exacta entre Message-ID recibido y provider_message_id del outbox accepted. SPF, DKIM y DMARC pasaron. No se envió otro correo ni se marcó como leído. Esto verifica ese envío de Preview; no configura SMTP de Auth ni variables de Production, y tampoco demuestra que el remitente tenga una bandeja/alias para recibir respuestas.
 
@@ -27,7 +27,7 @@ Código preparado y migraciones 30–33 aplicadas en local y en el proyecto inde
 
 El TTL documentado por Brevo es limitado; la ventana automática conservadora de diez minutos evita tratar una clave como protección eterna después de una caída prolongada. Referencias: [idempotencia de Brevo](https://developers.brevo.com/docs/heterogenous-versions-batch-emails), [API de envío](https://developers.brevo.com/reference/send-transac-email), [pg_net](https://supabase.com/docs/guides/database/extensions/pg_net), [Cron + Vault](https://supabase.com/docs/guides/functions/schedule-functions).
 
-## Activación segura, paso a paso — todavía NO ejecutada
+## Activación segura — guía del checkpoint histórico del 16/10
 
 ### 1. Preparar Brevo
 

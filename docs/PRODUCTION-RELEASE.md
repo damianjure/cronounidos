@@ -1,5 +1,8 @@
 # Lanzamiento de Crono US — 19/10/2026
 
+> **Lectura vigente:** este documento conserva evidencia, planes y límites de distintas fechas. Para conocer el estado actual de implementación, pruebas y publicación consultá [STATUS.md](STATUS.md); no interpretes un resultado o pendiente histórico como confirmación actual. Ver [registro de consolidación](CONSOLIDACION-DOCUMENTAL.md).
+
+
 ## Autorización y destino
 
 El propietario autoriza completar configuración, publicar Production y conectar **https://unidos.digital/crono**, incluidos DNS, sin requerir intervención cuando existan accesos suficientes. No autoriza contratar planes ni ampliar funcionalidades a WhatsApp/ProPresenter. No se modifican Caja Chica ni Docu Media.

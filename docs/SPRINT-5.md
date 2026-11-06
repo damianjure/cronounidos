@@ -1,5 +1,8 @@
 # Sprint 5 — Feedback y salida a producción
 
+> **Corte histórico:** los estados y pendientes de este sprint corresponden a sus fechas. Para estado actual y evidencia posterior consultar [STATUS.md](STATUS.md).
+
+
 ## En curso: feedback y worker de correo implementados; activación y Production pendientes
 
 El cierre efectivo y la revisión congelada provienen de Sprint 4. No se considera suficiente mostrar un formulario ni ejecutar un job manual: hay que probar scheduler, permisos, idempotencia, entrega in-app y, cuando esté configurado, email.

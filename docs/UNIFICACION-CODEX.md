@@ -1,5 +1,7 @@
 # Unificación Códex — Crono Unidos
 
+> **Contexto actual:** este documento conserva los acuerdos A01–A65 y el corte de la sesión del 28/10, no el estado de construcción actual. La implementación se retomó posteriormente; consultar [STATUS.md](STATUS.md), las decisiones posteriores en [DECISIONS.md](DECISIONS.md) y la identidad vigente en [DESIGN.md](../DESIGN.md). No interpretar como vigentes las afirmaciones históricas de pausa, falta total de código o paleta azul PDF.
+
 > **Aclaración del propietario, 29/10/2026:** para repertorio/material, Colabora/Solo ve de Música o Multimedia accede a **todas las reuniones del área**, sin exigir tarea/participación por reunión. Es una excepción específica al alcance por tarea de A27, no permiso para otras organizaciones ni para cifrados/notas privadas de Música, y no amplía otras pantallas. Responsable/Admin conservan alcance. Detalle en `DECISIONS.md`; implementación/pruebas/entorno vigentes en `STATUS.md`.
 
 **Base de trabajo: 27/10/2026 · Documento editable · Sin implementación autorizada.**

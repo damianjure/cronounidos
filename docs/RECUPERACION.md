@@ -13,7 +13,7 @@ Custodia local privada: `/Users/damian/.local/share/crono-us/releases/2026-10-19
 ## Procedimiento ante incidente
 
 1. Distinguir fallo de app, configuración, proveedor o datos. No restaurar una base para resolver un deployment defectuoso. Conservar logs privados y redactar datos/secretos antes de compartirlos.
-2. Para rollback de app, inspeccionar primero el deployment anterior y sus variables compiladas; promover solo una versión compatible con `/crono` y las 35 migraciones. No volver a un artefacto con clave servidor inválida ni al sender temporal. Mantener DNS y base intactos. Versiones anteriores descritas en `PRODUCTION-RELEASE.md`; no asumir que todas son aptas para rollback.
+2. Para rollback de app, inspeccionar primero el deployment anterior y sus variables compiladas; promover solo una versión compatible con `/crono` y con el ledger de migraciones y esquema realmente aplicados al entorno confirmado (35 migraciones correspondían al snapshot histórico del 19/10). No volver a un artefacto con clave servidor inválida ni al sender temporal. Mantener DNS y base intactos. Versiones anteriores descritas en `PRODUCTION-RELEASE.md`; no asumir que todas son aptas para rollback.
 3. Si hay envíos duplicados o credenciales comprometidas, desactivar el canal de email y coordinar worker/Vault/Vercel antes de reanudar. No ejecutar outbox manualmente para corregir una espera. Las solicitudes/feedback existentes no deben borrarse.
 4. Para recuperación de datos, crear un destino **nuevo y aislado**, sin tráfico, email ni scheduler. Verificar hash cifrado contra el manifiesto; recuperar clave mediante CLI de Infisical, nunca chat/argumentos de proceso visibles. Descifrar con permisos 0600 en carpeta 0700; verificar hash del payload. Limpiar planos después de la recuperación.
 5. Restaurar mediante PostgreSQL 17 compatible y documentación oficial vigente. El archivo incluye objetos de Auth/Storage y ledger: resolver compatibilidad de plataforma, extensiones, roles/propietarios y dependencias antes de aplicar. **No ejecutar el bootstrap de Docker sobre el Supabase activo**: elimina el schema público de un contenedor desechable. No copiar el rol temporal `cli_login_postgres`. Usar plataforma/soporte para objetos administrados si falta permiso; no ampliar permisos públicos para conseguir un restore.
@@ -23,7 +23,7 @@ Custodia local privada: `/Users/damian/.local/share/crono-us/releases/2026-10-19
 ## Operación habitual
 
 - Revisar deployments/logs de Vercel y ejecuciones `crono-unidos-feedback-dispatch` / `crono-unidos-feedback-email`, fallos/reintentos/outbox y errores Auth/Storage. No copiar cuerpos privados de feedback en logs.
-- Canal activo Production: cierre efectivo → solicitud/aviso después de 10 minutos y resolución del cron → email. El piloto con líderes debe avisarles que recibiran correo; no cerrar reuniones reales como prueba inadvertida.
+- Según la evidencia histórica del 19/10, canal activo en Production (estado actual no revalidado): cierre efectivo → solicitud/aviso después de 10 minutos y resolución del cron → email. El piloto con líderes debe avisarles que recibiran correo; no cerrar reuniones reales como prueba inadvertida.
 - Responsable del proyecto: propietario Damian Jure. No hay cobertura de soporte/SLA externo acordado.
 - Pendiente operativo explícito: acordar copia externa cifrada y periodicidad/retención; repetir recuperación cuando cambien schema, Auth o Storage. PWA física y piloto real siguen abiertos, guiados por el propietario.
 

@@ -1,10 +1,10 @@
 # Acceso con Google — ampliación autorizada
 
-20/10/2026. **Código implementado y probado localmente; proveedor remoto guardado/habilitado por el propietario; ingreso real y sesión persistente comprobados en Preview para su cuenta. Production Google sigue apagado.** `GOOGLE_AUTH_ENABLED` permanece desactivado por defecto. Email/contraseña continúa funcionando.
+20/10/2026. **Código implementado y probado localmente; proveedor remoto guardado/habilitado por el propietario; ingreso real y sesión persistente comprobados en Preview para su cuenta. En ese corte Production Google seguía apagado; el estado remoto actual no se revalidó.** `GOOGLE_AUTH_ENABLED` permanece desactivado por defecto. Email/contraseña continúa funcionando.
 
 ## Qué hace
 
-Supabase Auth con PKCE identifica a la persona. La sesión sigue pasando por `getUser`, perfil aprobado, membresía y permisos/RLS existentes. Google no aprueba cuentas ni otorga acceso a equipos. No se solicitan permisos de Drive, contactos, calendario ni tokens offline. Client Secret no pertenece a Next.js, al cliente ni a `NEXT_PUBLIC_*`.
+Supabase Auth con PKCE identifica a la persona. La sesión sigue pasando por `getUser`, perfil aprobado, membresía y permisos/RLS existentes. Google por sí mismo no otorga acceso a equipos; una invitación vigente y un correo verificado pueden activar la preaprobación conforme a las reglas de la base, mientras algunos roles siguen requiriendo aprobación administrativa. No se solicitan permisos de Drive, contactos, calendario ni tokens offline. Client Secret no pertenece a Next.js, al cliente ni a `NEXT_PUBLIC_*`.
 
 ## Configuración pendiente, en orden
 

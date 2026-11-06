@@ -67,7 +67,7 @@ Implementado, activado en el Supabase compartido y en Preview; pendiente de prue
 
 ## Pendientes posteriores
 - **Pantalla «Sesión cerrada» con «Ingresar»** (pedido 05/11/2026): commit `7329ffb` en `main`; falta prueba visual autenticada y verificar despliegue. Ver `STATUS.md`.
-- **Invitaciones sin fricción — bloque de dos pedidos** (05/11/2026, sin hacer; un solo flujo, se hacen juntos): (a) la persona invitada confirma o propone sus equipos al entrar, y queda pendiente hasta que admin o responsable lo valide; (b) admins y encargados invitados quedan vinculados a su persona y a los equipos de la invitación sin pasos extra, solo con email verificado y sin mezclar permiso con pertenencia. Detalle en `STATUS.md`.
+- **Invitaciones sin fricción — bloque de dos pedidos** (05/11/2026, construido en la rama local; faltan verificaciones y pasos de release): (a) la persona invitada confirma o propone sus equipos al entrar, y queda pendiente hasta que admin o responsable lo valide; (b) admins y encargados invitados quedan vinculados a su persona y a los equipos de la invitación sin pasos extra, solo con email verificado y sin mezclar permiso con pertenencia. Alcance y límites en `STATUS.md`.
 - **Menú de cuenta en el topbar** (acordado 05/11/2026): ícono de persona con «Mi espacio», «Mis datos» y «Cerrar sesión»; ver `STATUS.md`.
 - ~~Llevar `codex/ui-audit-second-pass` y `codex/live-mode-v2` a `main` y a Production~~ — hecho el 22/10/2026 (`243087c`).
 - **Huecos entre actividades** (pedido del propietario, 22/10/2026): poder dejar tiempo «libre» o «sin actividad» en el cronograma, sobre todo para programas de eventos, sin afectar las reuniones que hoy son continuas.

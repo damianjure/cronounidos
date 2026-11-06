@@ -1,5 +1,8 @@
 # Sprint 3 — Equipos y cobertura
 
+> **Corte histórico:** los estados y pendientes de este sprint corresponden a sus fechas. Para estado actual y evidencia posterior consultar [STATUS.md](STATUS.md).
+
+
 ## Estado vigente — 16/10/2026
 
 **Cerrado funcionalmente.** Ver [cierre y evidencia vigente](SPRINT-3-CLOSURE.md): puestos por plantilla/reunión, reemplazos, conflictos con excepción y matriz/calendario completos. Las secciones siguientes conservan el historial de las entregas iniciales y sus pruebas. Sprints 4 y 5 no iniciados; Production y QA remota integral pendientes.
