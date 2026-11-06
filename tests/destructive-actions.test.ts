@@ -23,7 +23,7 @@ describe("destructive actions", () => {
     ],
     [
       "src/app/(interno)/cronograma/catalogos/page.tsx",
-      /variant="danger">Eliminar plantilla/,
+      /variant="danger">\s*Eliminar plantilla/,
     ],
     [
       "src/app/(interno)/cronograma/contenidos/page.tsx",

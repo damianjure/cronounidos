@@ -90,7 +90,7 @@ it("shows the happy path unchanged", async () => {
   expect(html).not.toContain("No pudimos cargar");
 });
 
-it("links the next assignment to the participants page so a participant can confirm", async () => {
+it("the welcome sits above the next step and does not repeat the assignment", async () => {
   setup({});
   const id = "11111111-1111-4111-8111-111111111111";
   const base = m.rpc.getMockImplementation()!;
@@ -100,7 +100,7 @@ it("links the next assignment to the participants page so a participant can conf
           data: {
             seen: false,
             special: null,
-            areas: [],
+            areas: [{ team: "Música", level: "collaborator" }],
             next: {
               meetingId: id,
               title: "Domingo",
@@ -113,8 +113,14 @@ it("links the next assignment to the participants page so a participant can conf
       : base(name),
   );
   const html = await render();
-  expect(html).toContain(`href="/cronograma/${id}/participantes"`);
-  expect(html).toContain("Confirmar participación");
+  expect(html).toContain("Tu cuenta está lista");
+  expect(html).toContain("Música");
+  expect(html.indexOf("Tu cuenta está lista")).toBeLessThan(
+    html.indexOf("Tu próximo paso"),
+  );
+  expect(html).not.toContain("Tu próxima asignación");
+  expect(html).not.toContain("Confirmar participación");
+  expect(html).not.toContain(`/cronograma/${id}/participantes`);
 });
 it("the assignments fold opens only when loading them failed", async () => {
   setup({

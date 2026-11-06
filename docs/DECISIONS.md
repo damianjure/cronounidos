@@ -604,3 +604,11 @@ El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el 
 - La pertenencia de equipo propuesta por una persona invitada es una solicitud pendiente, nunca concede acceso por sí misma. Admin puede ver/resolver solicitudes de su organización; el Responsable solo las de su equipo. La resolución continúa usando `resolve_team_request`, que revalida permisos y estado en la base.
 - La bandeja del Responsable expone únicamente id y nombres de solicitudes pendientes mediante un RPC `SECURITY DEFINER` acotado. No se amplía RLS del directorio: la política de lectura directa de la tabla se limita al autor de la solicitud o a Admin, evitando que un Responsable consulte columnas adicionales o historial directo.
 - La sugerencia de vínculo se recalcula en la RPC al confirmar; el cliente no envía ID de persona. Vincular identidad no concede permisos ni agrega pertenencias. Las migraciones son locales y requieren flujo normal de release antes de cualquier aplicación remota.
+
+## Pendientes de la revisión independiente de UX — 06/11/2026
+
+- **Aprobar no es pertenecer a un equipo.** Aprobar da acceso a la aplicación y agrega los permisos del perfil elegido; no quita permisos anteriores y no pone a la persona en ningún equipo. El campo «Equipo» del formulario de aprobación solo aparece, y es obligatorio, con «Responsable de equipo»; con los demás perfiles no se envía. Sin cambios de permisos ni de la RPC `approve_member_core`.
+- **`.button` no tiene superficie propia.** Cada uso nombra su variante (`button-primary` o `button-outline`) y un test falla si aparece `className="button"` suelto; la única excepción es la pestaña actual de Cobertura (`span.button[aria-current]`).
+- **Inicio del integrante:** cada asignación aparece una sola vez; la bienvenida reducida va arriba la primera vez; con una reunión que coincide con la asignada se muestra solo la asignación.
+- **Tipos y plantillas:** filas compactas con un elemento abierto por vez y eliminación siempre en el menú ⋯.
+- **Calendario:** la leyenda se pliega en móvil y queda abierta en escritorio; los umbrales (incluida la regla «verde = 90 % o más y críticos confirmados») siguen como texto dentro del pliegue.

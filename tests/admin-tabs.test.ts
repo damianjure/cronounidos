@@ -29,6 +29,7 @@ const rows: Record<string, unknown[]> = {
     { id: uid(20), subject_user_id: uid(2), permission: "plan", team_id: null },
   ],
 };
+let pendingRows: unknown[] = [];
 const mount = () => {
   m.access.mockResolvedValue({
     state: "approved",
@@ -70,7 +71,7 @@ const mount = () => {
                         },
                       },
                     ]
-                  : []
+                  : pendingRows
                 : (rows[table] ?? []),
           }).then(ok);
         return c;
@@ -80,7 +81,10 @@ const mount = () => {
 };
 const render = async (params: Record<string, string> = {}) =>
   renderToStaticMarkup(await Admin({ searchParams: Promise.resolve(params) }));
-beforeEach(() => vi.resetAllMocks());
+beforeEach(() => {
+  vi.resetAllMocks();
+  pendingRows = [];
+});
 
 it("renders the four sections with the current one marked", () => {
   const html = renderToStaticMarkup(AdminTabs({ current: "reportes" }));
@@ -179,4 +183,27 @@ it("task tabs and hiding apply only on phones", () => {
   expect(css).toMatch(
     /@media \(max-width: 700px\) \{\s*\.admin-views \{ display: flex;[\s\S]*?\.admin-view\[data-active="false"\] \{ display: none; \}/,
   );
+});
+
+it("states once what approving does and does not do, with no team field by default", async () => {
+  pendingRows = [
+    {
+      id: uid(30),
+      user_id: uid(3),
+      status: "pending",
+      profiles: { display_name: "Lucía", email: "l@x" },
+    },
+  ];
+  mount();
+  const html = await render();
+  const text = html.replace(/<[^>]+>/g, "");
+  const once = (s: string) => text.split(s).length - 1;
+  expect(once("No te pone en ningún equipo: eso se asigna aparte.")).toBe(1);
+  expect(text).toContain(
+    "Aprobar da acceso a la aplicación y agrega los permisos del perfil elegido; no quita permisos anteriores.",
+  );
+  expect(text).not.toContain("Aprobar agrega permisos");
+  expect(text).not.toContain("La aprobación agrega permisos iniciales");
+  expect(html).toContain("Aprobar acceso");
+  expect(html).not.toContain('name="teamId" aria-label="Equipo"');
 });

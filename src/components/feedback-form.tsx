@@ -60,7 +60,11 @@ export function FeedbackForm({ requestId }: { requestId: string }) {
         borrador permanece solo mientras esta página siga abierta.
       </p>
       {state.message && <p role="alert">{state.message}</p>}
-      <button className="button" type="submit" disabled={pending}>
+      <button
+        className="button button-primary"
+        type="submit"
+        disabled={pending}
+      >
         {pending ? "Enviando…" : "Enviar feedback"}
       </button>
     </form>

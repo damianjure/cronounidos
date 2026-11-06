@@ -7,11 +7,9 @@ import {
 } from "@/components/calendar/calendar-month";
 import type { CalendarMeeting } from "@/lib/calendar/model";
 
-it("the legend is one short line that names each color in words", () => {
+it("the legend names each color in words, in a line and in a phone fold", () => {
   const html = renderToStaticMarkup(createElement(CalendarLegend));
-  expect(html).not.toContain("<details");
-  expect(html).not.toContain("<ul");
-  expect(html.match(/<p/g)).toHaveLength(1);
+  const line = html.match(/<p class="muted calendar-legend">([^]*?)<\/p>/)![1];
   for (const text of [
     "Borde = cobertura",
     "verde 90% o más y críticos confirmados",
@@ -20,7 +18,20 @@ it("the legend is one short line that names each color in words", () => {
     "gris sin puestos",
     "Punto = tipo de reunión",
   ])
-    expect(html).toContain(text);
+    expect(line).toContain(text);
+  const fold = html.match(
+    /<details class="muted calendar-legend-fold">([^]*?)<\/details>/,
+  )![1];
+  expect(fold).toContain("<summary>¿Qué significan los colores?</summary>");
+  expect(fold).not.toContain(" open");
+  for (const text of [
+    "Verde: 90% o más y críticos confirmados",
+    "Naranja: 60–89% o falta un crítico",
+    "Rojo: menos de 60%",
+    "Gris: sin puestos",
+    "Punto = tipo de reunión",
+  ])
+    expect(fold).toContain(text);
 });
 
 const meeting = (confirmed: number, total: number, criticalMissing = false) =>

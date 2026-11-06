@@ -13,6 +13,7 @@ import {
 } from "@/components/directory/access-forms";
 import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
+import { ApproveRoleFields } from "@/components/admin/approve-role-fields";
 import { AdminTabs, AdminViews } from "@/components/admin/admin-tabs";
 import {
   approveMember,
@@ -189,9 +190,10 @@ export default async function Admin({
           <section className="panel">
             <h2>Solicitudes pendientes</h2>
             <p className="muted">
-              Aprobar agrega permisos; no revoca los anteriores. El Editor
-              gestiona cronogramas y contenidos, sin contactos, cuentas ni
-              permisos.
+              Aprobar da acceso a la aplicación y agrega los permisos del perfil
+              elegido; no quita permisos anteriores. No te pone en ningún
+              equipo: eso se asigna aparte. El Editor gestiona cronogramas y
+              contenidos, sin contactos, cuentas ni permisos.
             </p>
             <ul className="member-list">
               {pendingMembers.map((m) => {
@@ -223,33 +225,7 @@ export default async function Admin({
                     <form action={approveMember}>
                       <input type="hidden" name="orgId" value={a.orgId} />
                       <input type="hidden" name="userId" value={m.user_id} />
-                      <label>
-                        Permiso inicial{" "}
-                        <select name="role" aria-label="Permiso inicial">
-                          <option value="member">Integrante</option>
-                          <option value="leader">Responsable de equipo</option>
-                          <option value="editor">
-                            Editor de cronogramas y contenidos
-                          </option>
-                          <option value="planner">Planificador</option>
-                          <option value="admin">Administrador</option>
-                        </select>
-                      </label>
-                      <label>
-                        Equipo{" "}
-                        <select name="teamId" aria-label="Equipo">
-                          <option value="">Sin equipo</option>
-                          {teams?.map((t) => (
-                            <option key={t.id} value={t.id}>
-                              {t.name}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <p className="muted">
-                        Sin equipo vale para integrante, editor, planificador o
-                        admin.
-                      </p>
+                      <ApproveRoleFields teams={teams ?? []} />
                       <SubmitButton>Aprobar acceso</SubmitButton>
                     </form>
                   </li>
@@ -389,8 +365,8 @@ export default async function Admin({
         <section className="panel" style={{ marginTop: 24 }}>
           <h2>Cuentas y permisos</h2>
           <p className="muted">
-            La aprobación agrega permisos iniciales. Acá podés vincular una
-            persona y agregar o revocar acciones por equipo.
+            Acá podés vincular una persona y agregar o revocar acciones por
+            equipo.
           </p>
           <ul className="member-list">
             {members?.map((m) => (

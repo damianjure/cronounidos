@@ -277,20 +277,67 @@ it("opens with the next meeting, then what to do, before the long sections", asy
   );
 });
 
-it("an Integrante with assignments sees them once as the next step, not again as a to-do row", async () => {
+const A = "22222222-2222-4222-8222-222222222222";
+const B = "33333333-3333-4333-8333-333333333333";
+const C = "44444444-4444-4444-8444-444444444444";
+const integrante = (ids: [string, string][], upcomingId?: string) => {
   m.rpc.mockResolvedValue({ data: false, error: null });
   m.mine.mockResolvedValue({
-    data: [
-      row(
-        "22222222-2222-4222-8222-222222222222",
-        "Encuentro A",
-        "2099-11-01T13:30:00Z",
-      ),
-    ],
+    data: ids.map(([id, title], i) =>
+      row(id, title, `2099-11-0${i + 1}T13:30:00Z`),
+    ),
     error: null,
   });
+  if (upcomingId)
+    m.upcoming.mockResolvedValue({
+      data: [
+        {
+          id: upcomingId,
+          title: "Encuentro A",
+          date: "2099-11-01",
+          status: "published",
+        },
+      ],
+      error: null,
+    });
+};
+
+it("an Integrante sees one assignment once, as the next step, with no list or repeated to-do", async () => {
+  integrante([[A, "Encuentro A"]]);
   const html = renderToStaticMarkup(await Dashboard());
-  expect(html).toContain("Respondé tus asignaciones (1)");
-  expect(html).toContain("Tus asignaciones");
+  expect(html).toContain("Tu próximo paso");
+  expect(html).toContain('<h2 id="next-step-title">Encuentro A</h2>');
+  expect(html).toContain(`href="/confirmaciones?meeting=${A}"`);
+  expect(html.match(/>Responder</g)).toHaveLength(1);
+  expect(html.match(/Agregar a mi calendario/g)).toHaveLength(1);
+  expect(html).not.toContain("Tus asignaciones");
+  expect(html).not.toContain("Otras asignaciones");
+  expect(html).not.toContain("Respondé tus asignaciones");
   expect(html).not.toContain("1 asignación por responder");
+});
+
+it("with three assignments the first is the step and the other two are «Otras asignaciones»", async () => {
+  integrante([
+    [A, "Encuentro A"],
+    [B, "Encuentro B"],
+    [C, "Encuentro C"],
+  ]);
+  const html = renderToStaticMarkup(await Dashboard());
+  expect(html).toContain('<h2 id="next-step-title">Encuentro A</h2>');
+  expect(html).toContain("Otras asignaciones · 2");
+  expect(html).not.toContain("Tus asignaciones");
+  expect(html.match(/>Responder</g)).toHaveLength(3);
+  expect(html.match(/Encuentro A/g)).toHaveLength(2); // heading + aria-label
+  expect(html.match(/Encuentro B/g)).toHaveLength(2);
+  expect(html.match(/Agregar a mi calendario/g)).toHaveLength(1);
+});
+
+it("the big next-meeting card is not repeated when it is the assigned meeting", async () => {
+  integrante([[A, "Encuentro A"]], A);
+  const same = renderToStaticMarkup(await Dashboard());
+  expect(same).not.toContain("Próxima reunión");
+  expect(same).toContain('<h2 id="next-step-title">Encuentro A</h2>');
+  integrante([[A, "Encuentro A"]], "55555555-5555-4555-8555-555555555555");
+  const other = renderToStaticMarkup(await Dashboard());
+  expect(other).toContain("Próxima reunión");
 });
