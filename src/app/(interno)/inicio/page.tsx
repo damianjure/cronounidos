@@ -396,7 +396,9 @@ export default async function Dashboard() {
       {nothingPending && (
         <p className="empty home-empty-line" role="status">
           {nextMeeting
-            ? "Nada pendiente · No hay más reuniones próximas"
+            ? pendingAreas > 0
+              ? "No hay más reuniones próximas"
+              : "Nada pendiente · No hay más reuniones próximas"
             : "Nada pendiente · Sin reuniones próximas"}
         </p>
       )}
@@ -521,7 +523,7 @@ export default async function Dashboard() {
                 <Link href={`/cronograma/${firstEntry.next.meetingId}/ver`}>
                   {firstEntry.next.title}
                 </Link>{" "}
-                · {firstEntry.next.date}
+                · {dateLabel(firstEntry.next.date)}
                 {firstEntry.next.detail ? ` · ${firstEntry.next.detail}` : ""}
               </p>
               <p>

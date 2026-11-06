@@ -37,3 +37,11 @@ it("separates songs not found from an empty catalog", () => {
     "Cuando planificación cargue la primera, la vas a ver acá.",
   );
 });
+it("explains why a repertoire cannot receive songs when it is read-only", () => {
+  const source = read("src/app/(interno)/repertorio/[id]/page.tsx");
+  expect(source).toContain("Agregá la primera desde el buscador.");
+  expect(source).toContain(
+    "El repertorio quedó bloqueado y ya no admite canciones.",
+  );
+  expect(source).toContain("Quien arma el repertorio puede agregarlas.");
+});

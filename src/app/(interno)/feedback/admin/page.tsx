@@ -82,7 +82,7 @@ export default async function AdminFeedback({
         <div>
           <h1>Feedback del equipo</h1>
           <p className="muted">
-            Respuestas identificadas, exclusivamente para administradores.
+            Respuestas identificadas, solo para administradores.
           </p>
         </div>
         <Link href="/feedback">Mi feedback</Link>
@@ -103,23 +103,30 @@ export default async function AdminFeedback({
       ) : (
         <>
           <h2>{meetings.find((m) => m.id === selected)?.title}</h2>
-          <p className="notice">
-            {totals.submitted} respuesta{totals.submitted === 1 ? "" : "s"} de{" "}
-            {totals.requested} solicitud{totals.requested === 1 ? "" : "es"}.
-            Las solicitudes se generan a partir de diez minutos del cierre
-            efectivo.
-          </p>
-          <ul>
-            {feedbackCategory.options.map((category) => (
-              <li key={category}>
-                {feedbackLabels[category]}: {totals.categories[category]}
-              </li>
-            ))}
-          </ul>
-          {rows.length === 0 && (
-            <p className="muted">
-              Aún no hay solicitudes generadas para esta reunión.
-            </p>
+          {rows.length === 0 ? (
+            <section className="panel empty">
+              <h3>Todavía no hay solicitudes para esta reunión.</h3>
+              <p className="muted">
+                Las solicitudes se generan a partir de diez minutos después del
+                cierre de la reunión.
+              </p>
+            </section>
+          ) : (
+            <>
+              <p className="notice">
+                {totals.submitted} respuesta{totals.submitted === 1 ? "" : "s"}{" "}
+                de {totals.requested} solicitud
+                {totals.requested === 1 ? "" : "es"}. Las solicitudes se generan
+                a partir de diez minutos del cierre efectivo.
+              </p>
+              <ul>
+                {feedbackCategory.options.map((category) => (
+                  <li key={category}>
+                    {feedbackLabels[category]}: {totals.categories[category]}
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
           {rows.map((row) => (
             <article key={row.requestId} className="panel feedback-card">

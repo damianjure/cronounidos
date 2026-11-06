@@ -37,8 +37,8 @@ export default async function Feedback({
         <div>
           <h1>Mi feedback</h1>
           <p className="muted">
-            Cuando una reunión cierra, te llega una solicitud para contarnos
-            cómo fue. Aparece a partir de diez minutos del cierre efectivo.
+            Las solicitudes aparecen a partir de diez minutos después del cierre
+            de una reunión.
           </p>
         </div>
         {admin.data && (
@@ -60,12 +60,12 @@ export default async function Feedback({
         </p>
       )}
       <p className="notice">
-        Solo administración puede leer las respuestas. Una vez enviada, no se
-        puede editar y vas a ver el estado, no el comentario guardado.
+        Solo administración puede consultar las respuestas. Una vez enviada no
+        se puede editar, y verás el estado, no el comentario guardado.
       </p>
       {requests.length === 0 && (
         <section className="panel empty">
-          <h2>No tenés solicitudes de feedback</h2>
+          <h2>Todavía no tenés solicitudes de feedback.</h2>
           <p className="muted">
             No hace falta mantener esta página abierta: los avisos se generan
             desde el servidor.

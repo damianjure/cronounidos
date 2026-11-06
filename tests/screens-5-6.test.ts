@@ -85,13 +85,12 @@ it("«Más» groups its links under short headings, «Tu cuenta» last", async (
   expect(html.indexOf('aria-label="Más opciones"')).toBe(-1);
 });
 
-it("the 404 says why it can happen", () => {
+it("the 404 points to the link and to administration", () => {
   const html = renderToStaticMarkup(h(NotFound));
   expect(html).toContain("No encontramos esta página");
   for (const reason of [
-    "el enlace esté mal escrito",
-    "la página ya no exista",
-    "Si necesitabas entrar a algo, pedí acceso a administración.",
+    "Revisá el enlace",
+    "consultá con administración si necesitás acceso.",
   ])
     expect(html).toContain(reason);
   expect(html).toContain('href="/"');
