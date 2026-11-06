@@ -19,6 +19,9 @@ test-results-*/
 playwright-report-*/
 .playwright-mcp/
 
+# Local Git worktree checkouts are not project source.
+/.worktrees/
+
 next-env.d.ts
 .vercel
 
