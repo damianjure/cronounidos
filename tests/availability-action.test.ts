@@ -9,6 +9,7 @@ vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidate }));
 vi.mock("next/navigation", () => ({ redirect: m.redirect }));
 import {
+  acceptOwnPersonSuggestion,
   addUnavailability,
   justifyUnavailable,
   removeUnavailability,
@@ -167,4 +168,25 @@ it("reports a failed link without claiming success", async () => {
   await linkOwnPerson(form({ personId: person }));
   expect(m.redirect).toHaveBeenCalledWith("/disponibilidad?error=vincular");
   expect(m.redirect).not.toHaveBeenCalledWith("/disponibilidad?ok=vinculado");
+});
+
+it("accepts only the server-selected identity with no RPC arguments", async () => {
+  m.rpc.mockResolvedValue({ data: { personId: person }, error: null });
+  await acceptOwnPersonSuggestion();
+  expect(m.rpc.mock.calls).toEqual([["accept_my_person_suggestion"]]);
+  expect(m.redirect).toHaveBeenCalledWith("/disponibilidad?ok=vinculado");
+  expect(m.revalidate).toHaveBeenCalledWith("/disponibilidad");
+  expect(m.revalidate).toHaveBeenCalledWith("/inicio");
+});
+it("does not accept a suggestion without an approved session", async () => {
+  m.access.mockResolvedValue({ state: "pending" });
+  await acceptOwnPersonSuggestion();
+  expect(m.rpc).not.toHaveBeenCalled();
+  expect(m.redirect).toHaveBeenCalledWith("/ingresar");
+});
+it("reports a stale or denied suggestion without success or revalidation", async () => {
+  m.rpc.mockResolvedValue({ data: null, error: { message: "No suggestion" } });
+  await acceptOwnPersonSuggestion();
+  expect(m.redirect).toHaveBeenCalledWith("/disponibilidad?error=vincular");
+  expect(m.revalidate).not.toHaveBeenCalled();
 });

@@ -1,5 +1,7 @@
 # Roadmap de continuidad — Unificación Códex
 
+> **Contexto actual:** se conserva el plan del 28/10 como antecedente de alcance. La implementación se retomó posteriormente y la identidad vigente está en [DESIGN.md](../DESIGN.md); para el avance y las pendientes actuales consultar [STATUS.md](STATUS.md). No asumir que toda la propuesta fue implementada.
+
 **28/10/2026 · Plan de referencia, no ejecución autorizada. Implementación postergada.**
 
 [Continuidad](archivo/CONTINUIDAD-CODEX-2026-10-28.md) y [Unificación Códex](UNIFICACION-CODEX.md) precisan el objetivo. El [roadmap del 27/10](producto/ROADMAP-PILOTO-2026-10-27.md) se conserva como antecedente U1–U15; sus afirmaciones absolutas «sin código» y sus pendientes se deben contrastar con el código al retomar.

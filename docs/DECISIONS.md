@@ -1,10 +1,12 @@
 # Decisiones aprobadas — Crono Unidos
 
-## Roles por equipo y área Programa — 03/11/2026 (rama `feat/roles-programa`, no mergeada)
+## Roles por equipo y área Programa — decisión 03/11/2026 (PR #121 integrado en main según STATUS)
 
 Esta sección **reemplaza** lo anterior donde choque (los apartados viejos siguen más abajo como historia; los puntos reemplazados llevan una nota).
 
 - **Un solo modelo de acceso.** Globales: Admin y Consulta. Por equipo: Responsable, Colabora y Solo ve. «Solo Admin es global; todo lo demás vive dentro de un equipo.»
+
+  **Aclaración:** la frase citada se conserva como antecedente, pero no describe todo el modelo: Consulta también es un rol especial de organización; los niveles Responsable, Colabora y Solo ve son por equipo. Consulta no equivale a Admin ni recibe sus permisos.
 - **Programa reemplaza a Producción.** Cinco equipos base con candado (Música, Sonido, Stream, Multimedia, Programa; no se renombran, archivan ni borran). El Responsable de Programa hace lo que hacía Producción; el Colabora de Programa edita y prepara el borrador, pero **no publica**. Las cuentas Producción y Editor se migraron a niveles en Programa (respaldo en `private.legacy_access_backup_*`); las filas `special_roles(production)` quedan guardadas y sin efecto. El menú y «Mi área» ya no leen `production`.
 - **Perfil Editor retirado del alta.** El valor `edit_schedule` queda en la base. Las solicitudes viejas de Editor o Planificador se bloquean («Solicitud antigua: elegí el acceso nuevo»).
 - **Nombrar niveles:** Responsable solo lo nombra Admin; Colabora y Solo ve, Admin, el Responsable del equipo y el Responsable de Programa; nadie toca su propio nivel ni baja a un Responsable.
@@ -243,6 +245,8 @@ La idempotencia externa tiene TTL, no duración infinita: payload/key congelados
 - **Actualización 17/10/2026:** recorrido hecho y header cambiado a `Content-Security-Policy`. La única violación propia era la prueba `new Function` de zod v4 (no rompe nada porque zod usa otro camino), y se evita con `z.config({ jitless: true })` en `providers.tsx`. El toolbar de Vercel (`vercel.live`) se permite en `script-src`/`frame-src` solo con `VERCEL_ENV=preview`; en cualquier otro entorno `frame-src 'none'`.
 
 ## Altas de usuarios: limpieza ante fallo — 17/10/2026
+
+> **Reemplazado:** no seguir la instrucción de borrado de este apartado. La [corrección posterior](#corrección-de-compensación-de-cuentas--17102026) conserva la cuenta Auth y exige reconciliar la membresía. Se mantiene el texto original solo como historial.
 
 - Si `register_invited_member` falla después de crear/invitar la cuenta en Auth, `provisionUser` elimina esa cuenta con el cliente privilegiado de servidor (`error=membresia`, se puede reintentar con el mismo correo). Si el borrado también falla, `error=membresia-huerfana` pide eliminarla desde Supabase Auth. Una invitación ya enviada queda con enlace inválido.
 
@@ -564,6 +568,8 @@ Con GitHub Actions apagado ([entrada anterior](#github-actions-apagado--03112026
 
 Decisiones del propietario tras la auditoría UX/UI, aplicadas en la migración `20261104140000_responsable_area_permissions`:
 
+> **Actualización posterior:** la pregunta del calendario de Solo ve/Consulta se resolvió el 05/11, y Colabora recibió acceso acotado al directorio nominal en el slice 8. Ver los apartados posteriores de este documento; los puntos siguientes conservan el alcance del 04/11.
+
 - El Responsable de un equipo (no de Programa) **edita el contenido de los bloques de su equipo**, **comparte una reunión** publicada y **ve la cobertura de puestos de su equipo**. Sigue sin `plan`, `publish` ni `operate_live`.
 - La cobertura de puestos se filtra a los equipos que lidera; la matriz de personas y la cobertura de participantes siguen solo para Producción.
 - El calendario conserva su regla (el resto solo ve las reuniones donde participa), salvo el Responsable, que ve las publicadas. Qué ve Solo ve/Consulta queda como pregunta abierta.
@@ -592,3 +598,9 @@ El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el 
 ## Personas para Colabora — slice 8 — 05/11/2026
 
 - Colabora puede consultar el directorio de nombres de las personas de sus propios equipos, los Responsables de todos los equipos activos y las personas con Administración (por rol especial o permiso `administer`). No puede gestionar el directorio. Solo lectura de identidad/equipo; contactos, cumpleaños y notas privadas siguen sujetos a la audiencia y políticas previas (Admin, Responsable de Programa y Responsable del equipo de la persona). Solo ve y Consulta no reciben acceso a la página por este cambio.
+
+## Solicitudes de equipo y vínculo sugerido — 05/11/2026
+
+- La pertenencia de equipo propuesta por una persona invitada es una solicitud pendiente, nunca concede acceso por sí misma. Admin puede ver/resolver solicitudes de su organización; el Responsable solo las de su equipo. La resolución continúa usando `resolve_team_request`, que revalida permisos y estado en la base.
+- La bandeja del Responsable expone únicamente id y nombres de solicitudes pendientes mediante un RPC `SECURITY DEFINER` acotado. No se amplía RLS del directorio: la política de lectura directa de la tabla se limita al autor de la solicitud o a Admin, evitando que un Responsable consulte columnas adicionales o historial directo.
+- La sugerencia de vínculo se recalcula en la RPC al confirmar; el cliente no envía ID de persona. Vincular identidad no concede permisos ni agrega pertenencias. Las migraciones son locales y requieren flujo normal de release antes de cualquier aplicación remota.

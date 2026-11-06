@@ -11,6 +11,7 @@ vi.mock("@/lib/supabase/server", () => ({
   }),
 }));
 vi.mock("@/components/profile-form", () => ({ ProfileForm: () => null }));
+vi.mock("@/components/team-choice", () => ({ TeamChoice: () => null }));
 vi.mock("@/app/auth/actions", () => ({ signOut: vi.fn() }));
 import Profile, { dynamic } from "@/app/completar-perfil/page";
 beforeEach(() => {
@@ -25,16 +26,18 @@ it.each(["email", "google"])(
       state: "approved",
       user: { id: "u", app_metadata: { provider } },
     });
-    const html = renderToStaticMarkup(await Profile());
+    const html = renderToStaticMarkup(
+      await Profile({ searchParams: Promise.resolve({}) }),
+    );
     expect(html).toContain("Tu cuenta ya está aprobada");
     expect(html).not.toContain("un líder la aprueba aparte");
   },
 );
 it("still explains approval to a pending account", async () => {
   m.access.mockResolvedValue({ state: "pending", user: { id: "u" } });
-  expect(renderToStaticMarkup(await Profile())).toContain(
-    "un líder la aprueba aparte",
-  );
+  expect(
+    renderToStaticMarkup(await Profile({ searchParams: Promise.resolve({}) })),
+  ).toContain("un líder la aprueba aparte");
 });
 it("does not freeze account-specific copy at build time", () => {
   expect(dynamic).toBe("force-dynamic");

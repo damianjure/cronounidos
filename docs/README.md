@@ -2,19 +2,23 @@
 
 Empezá por [STATUS.md](STATUS.md): distingue lo desplegado, las reparaciones locales y lo pendiente de aceptación; [STATUS-HISTORIAL.md](STATUS-HISTORIAL.md) conserva el registro fechado completo. El propietario retomó la implementación después de la pausa del 28/10; [Continuidad del 28/10](archivo/CONTINUIDAD-CODEX-2026-10-28.md) conserva aquel cierre histórico, no una prohibición vigente de trabajar localmente. El resto se agrupa por tema. Los documentos con fecha en el nombre son registros de una pasada concreta, no se reescriben.
 
+La revisión documental está inventariada en [CONSOLIDACION-MATRIZ.md](CONSOLIDACION-MATRIZ.md) y su bitácora en [CONSOLIDACION-DOCUMENTAL.md](CONSOLIDACION-DOCUMENTAL.md). La matriz separa lectura, contraste, dictamen y límites; que un documento esté revisado no convierte sus afirmaciones históricas en estado vigente.
+
 ## Cómo está organizada esta carpeta
 
 | Dónde | Qué hay | Regla |
 | --- | --- | --- |
-| Raíz de `docs/` | Documentos vivos, sin fecha en el nombre: estado, PRD, decisiones, arquitectura, datos, operación y guías de interfaz. | Se editan; cada cambio de estado va en [STATUS.md](STATUS.md). |
+| Raíz de `docs/` | Fuentes vigentes (STATUS, PRD, decisiones, arquitectura, operación y guías) junto con algunos registros históricos conservados por compatibilidad de rutas. | Consultar la matriz para el rol y límite de cada documento; actualizar el estado actual en [STATUS.md](STATUS.md). |
 | [`informes/`](informes/) | Informes fechados: uno por pasada de revisión. | No se reescriben; una pasada nueva es un informe nuevo. |
 | [`producto/`](producto/) | Referencia de producto: fichas de módulos, matrices de permisos, planes, contratos de funciones y diagramas. Son acuerdos o propuestas; no prueban que algo esté implementado. | Se consultan para construir lo que sigue. |
 | [`archivo/`](archivo/) | Registros de pasadas ya cerradas: cierres, revisiones, auditorías, pasadas de UX y capturas de QA. | Solo lectura; para el estado de hoy usar STATUS. |
-| `investigacion/`, `briefs/`, `redisenio-2026-10/`, `wireframes/` | Material de trabajo por tema. | Sin cambios. |
+| `investigacion/`, `briefs/`, `redisenio-2026-10/`, `wireframes/` | Investigación fechada, propuestas, plan histórico y maquetas. | Consultar como antecedentes; no inferir aprobación, permisos o implementación. |
 
-**Convención de nombres:** un archivo vivo no lleva fecha. Uno fechado (`NOMBRE-AAAA-MM-DD.md`) es un registro y va en `informes/`, `producto/` o `archivo/`.
+**Convención de nombres:** las fuentes vigentes suelen evitar fecha en el nombre; los artefactos fechados son snapshots y se conservan en las carpetas temáticas o rutas históricas existentes. Hay excepciones en la raíz: no moverlas automáticamente ni romper enlaces.
 
-## Verificación vigente
+## Verificación y antecedentes
+
+Para el estado vigente de la rama local consultá [STATUS.md](STATUS.md); los informes fechados son evidencia histórica, no certificación de la versión actual. Ver [registro de consolidación](CONSOLIDACION-DOCUMENTAL.md).
 
 - [Informe del proyecto — 03/11](informes/INFORME-PROYECTO-2026-11-03.md): panorama contrastado con el código de `main` (`f51c430`): arquitectura, seguridad, calidad con cifras medidas ese día, estado de entrega, hallazgos priorizados y qué documentos leer. Cada dato lleva su etiqueta de evidencia.
 - [Último sprint — traspaso técnico para Claude](ULTIMO-SPRINT.md): reparaciones locales, evidencia, commits/cambios sin guardar, migraciones, pendientes y gates para preparar Production. No es autorización ni constancia de deploy.
@@ -28,14 +32,14 @@ Empezá por [STATUS.md](STATUS.md): distingue lo desplegado, las reparaciones lo
 - Las cifras y los «pendiente/sin implementar» de cierres anteriores describen su fecha y rama; para decidir qué falta hoy, usar STATUS, no sumar esos pendientes históricos automáticamente.
 
 ## Producto y decisiones
-- [Rediseño: qué quedó hecho y qué sigue pendiente](REDISENO-PENDIENTES.md): fases 1–5 ya en `main`, fase 6 (datos de prueba) y los pendientes y decisiones abiertas del propietario. Antes se llamaba `ULTIMO-ULTIMO-ULTIMO.md`.
-- [Kit del piloto físico — 28/10](producto/PILOTO-FISICO-2026-10-28.md): preparación, recorrido, medición de latencia por video y planilla para probar Production con voluntarios reales.
+- [Rediseño: qué quedó hecho y qué sigue pendiente](REDISENO-PENDIENTES.md): resumen fechado de fases 1–5 y asuntos de ese corte. **No usar sus pendientes/decisiones como estado actual**: consultar STATUS y el historial de consolidación. Antes se llamaba `ULTIMO-ULTIMO-ULTIMO.md`.
+- [Kit del piloto físico — 28/10](producto/PILOTO-FISICO-2026-10-28.md): antecedente con guion, medición de latencia por video y planilla. **No usarlo sin actualización:** sus afirmaciones sobre offline, roles y Production corresponden a ese corte; contrastar con STATUS y el entorno antes del piloto.
 - [Diagramas para explicar Crono](producto/diagramas/crono-roles-2026-10-28/README.md): grafo por roles y mapa en ocho paneles, con imagen y fuente editable; objetivo acordado, no prueba de implementación.
 - [Continuidad Códex — 28/10](archivo/CONTINUIDAD-CODEX-2026-10-28.md): cierre, acuerdos vigentes, pendientes reales y cómo retomar sin implementar por inferencia.
 - [Roadmap de continuidad](ROADMAP-UNIFICACION-CODEX.md): mapa de alcance U1–U15 más tareas/PDF y gates técnicos futuros; no autorización de ejecución.
-- [Sistema de diseño](../DESIGN.md): documento único de diseño y UI; identidad azul PDF, tokens por función y reglas. Los valores servidos están en `src/app/tokens.css`.
+- [Sistema de diseño](../DESIGN.md): documento único de diseño y UI; identidad Everforest / carbón, tokens por función y reglas. Los valores servidos están en `src/app/tokens.css`.
 - [Unificación Códex](UNIFICACION-CODEX.md): base editable que compara PDFs objetivo, código existente y decisiones; separa construcción aprobada, postergado/reemplazado y dudas pendientes.
-- [Pendientes para seguir (27/10)](archivo/PENDIENTES-2026-10-27.md): registro histórico de lo que quedaba tras aquel plan; para el cierre vigente usar Continuidad del 28/10.
+- [Pendientes para seguir (27/10)](archivo/PENDIENTES-2026-10-27.md): registro histórico de lo que quedaba tras aquel plan; para el estado actual usar STATUS.
 - [Plan de próximos pasos](producto/PLAN-PROXIMOS-PASOS-2026-10-26.md): síntesis de tres revisiones (dos agentes, cinco subagentes y un debate con benchmark de mercado); veredicto, decisiones pendientes, orden de trabajo, lo congelado y guion del piloto. Propuesta sin código.
 - [Matriz consolidada de módulos y permisos](producto/MATRIZ-MODULOS-Y-PERMISOS-2026-10-26.md): lectura corta de C01–C62, publicaciones/colaboradores con alcance/audiencia/vigencia, perfiles y pendientes; acuerdos de producto, no funciones implementadas.
 - [Escenario y backline — ficha de alcance](producto/ESCENARIO-MODULO-ALCANCE-2026-10-26.md): área activable por producción/responsable autorizado, publicación antes/durante vivo y avisos Crono/email; diseño técnico pendiente.
@@ -62,15 +66,15 @@ Empezá por [STATUS.md](STATUS.md): distingue lo desplegado, las reparaciones lo
 - [PRODUCCION-CHECKLIST.md](PRODUCCION-CHECKLIST.md), [PRODUCTION-RELEASE.md](PRODUCTION-RELEASE.md), [RECUPERACION.md](RECUPERACION.md).
 
 ## Funciones
-- Editor: [DESKTOP-EDITOR.md](DESKTOP-EDITOR.md), [MOBILE-UX.md](MOBILE-UX.md), [EDITOR-CONTACTOS-2026-10-21.md](producto/EDITOR-CONTACTOS-2026-10-21.md).
+- Editor: [MOBILE-UX.md](MOBILE-UX.md) es el complemento de interacción móvil enlazado desde DESIGN; [DESKTOP-EDITOR.md](DESKTOP-EDITOR.md) es un cierre histórico, no una guía actual de permisos o estado; [EDITOR-CONTACTOS-2026-10-21.md](producto/EDITOR-CONTACTOS-2026-10-21.md) es antecedente de producto.
 - Directorio y equipos: [CONTACTOS-DIRECTORIO.md](CONTACTOS-DIRECTORIO.md), [DIRECTORIO-EQUIPOS.md](DIRECTORIO-EQUIPOS.md), [FUNCIONES-EQUIPO-2026-10-21.md](producto/FUNCIONES-EQUIPO-2026-10-21.md).
 - Recursos y canciones: [RECURSOS-Y-CANCIONES.md](RECURSOS-Y-CANCIONES.md).
 - Modo en vivo: [MODO-EN-VIVO-V2.md](MODO-EN-VIVO-V2.md), [LATENCIA-EN-VIVO-BASELINE.md](LATENCIA-EN-VIVO-BASELINE.md).
 
 ## Diseño y UX
 - Sistema de diseño: [../DESIGN.md](../DESIGN.md) (único documento vigente). Historial: [GUIA-VISUAL.md](GUIA-VISUAL.md), [MATRIZ-UI.md](MATRIZ-UI.md).
-- Textos de la interfaz: [REVISION-TEXTOS-2026-10-30.md](informes/REVISION-TEXTOS-2026-10-30.md) (reglas de redacción y terminología unificada).
-- Auditorías y cierres: [UX-HARDENING-2026-10-20.md](archivo/UX-HARDENING-2026-10-20.md), [CIERRE-UX-2026-10-21.md](archivo/CIERRE-UX-2026-10-21.md), [UI-SECOND-PASS.md](UI-SECOND-PASS.md).
+- Textos de la interfaz: [REVISION-TEXTOS-2026-10-30.md](informes/REVISION-TEXTOS-2026-10-30.md) (diagnóstico y propuestas del 30/10; contrastar las sugerencias con permisos y terminología vigentes antes de aplicarlas).
+- Auditorías y cierres: [UX-HARDENING-2026-10-20.md](archivo/UX-HARDENING-2026-10-20.md), [CIERRE-UX-2026-10-21.md](archivo/CIERRE-UX-2026-10-21.md), [UI-SECOND-PASS.md](UI-SECOND-PASS.md), [auditoría visual de capturas — 05/11](informes/UX-AUDITORIA-CAPTURAS-2026-11-05.md).
 
 ## Historial de sprints y revisiones
 - Sprints: [0–1](SPRINTS-0-1.md), [2](SPRINT-2.md) ([cierre](SPRINT-2-CLOSURE.md)), [3](SPRINT-3.md) ([cierre](SPRINT-3-CLOSURE.md)), [4](SPRINT-4.md), [5](SPRINT-5.md).

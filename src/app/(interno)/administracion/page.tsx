@@ -1,3 +1,5 @@
+import { loadTeamRequestInbox } from "@/lib/team-request-inbox";
+import { TeamRequestInbox } from "@/components/team-request-inbox";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/avatar";
 import { initials } from "@/lib/avatar";
@@ -121,6 +123,7 @@ export default async function Admin({
   ]);
   if (membersError || peopleError || grantsError)
     throw new Error("No se pudieron cargar los accesos.");
+  const teamRequests = await loadTeamRequestInbox(a.client, a.orgId, null);
   const params = await searchParams;
   return (
     <>
@@ -131,6 +134,7 @@ export default async function Admin({
         </div>
       </div>
       <AdminTabs current="accesos" />
+      <TeamRequestInbox {...teamRequests} />
       {params.error === "ultimo-admin" ? (
         <p role="alert" className="notice error">
           No se puede quitar el último permiso de administración: dejá a otra

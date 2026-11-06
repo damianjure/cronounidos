@@ -25,7 +25,7 @@
 - Diagnóstico del piloto: `/api/client-event` (sesión aprobada, 1 KB, campos en lista blanca) y las acciones del vivo guardan eventos en `private.diagnostic_events`; Admin los ve agrupados en `/administracion/diagnostico`. La copia sin conexión encola su apertura en `localStorage` y se envía al volver la red.
 
 ## Futuro
-WhatsApp Business Platform para convocatorias y respuestas; importación/sincronización de biblioteca ProPresenter; Google OAuth y ampliación a nativo si se justifica. No bloquear estas integraciones con modelos de datos exclusivamente textuales.
+WhatsApp Business Platform para convocatorias y respuestas; importación/sincronización de biblioteca ProPresenter y ampliación a nativo si se justifica. Google OAuth tiene implementación y evidencia histórica documentadas en [GOOGLE-AUTH.md](GOOGLE-AUTH.md); no se infiere activación remota actual. No bloquear integraciones futuras con modelos de datos exclusivamente textuales.
 
 
 ## Privacidad de contactos — 20/10/2026

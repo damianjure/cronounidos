@@ -1,5 +1,8 @@
 # Sprint 2 — editor (14/10/2026)
 
+> **Corte histórico:** los estados y pendientes de este sprint corresponden a sus fechas. Para estado actual y evidencia posterior consultar [STATUS.md](STATUS.md).
+
+
 ## Estado vigente (16/10/2026)
 
 **Sprint 2 cerrado funcionalmente** tras reparar F1–F7 del review y validar Supabase local, Chrome desktop/mobile, CI y Preview protegida. El detalle de aceptación, límites y evidencias está en [`SPRINT-2-CLOSURE.md`](SPRINT-2-CLOSURE.md). **El MVP completo y Production no están listos**: Sprints 4–5 siguen pendientes (Sprint 3 cerrado; ver `SPRINT-3-CLOSURE.md`). Las notas cronológicas siguientes conservan estados históricos y no reemplazan el cierre vigente.

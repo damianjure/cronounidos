@@ -2,7 +2,7 @@
 
 > Estado vigente consolidado: ver `STATUS.md`. Snapshot 16/10/2026: Sprints 0–4 cerrados funcionalmente; Sprint 5 implementa feedback in-app y worker Brevo, pero sigue abierto por activación/prueba real de correo y gates de Production. **33 migraciones** aplicadas en local y en el Supabase independiente `ivmhgizuofxdvvvzdxnl`. Estado del canal y credenciales en `EMAIL.md`; las entradas posteriores son checkpoints históricos, no el estado vigente.
 
-## Estado actual
+## Snapshot histórico — 16–17/10/2026
 
 La Preview protegida de Vercel `crono-unidos` está conectada solo a `damianjure/cronounidos` y al Supabase independiente **Crono Unidos** (`ivmhgizuofxdvvvzdxnl`, São Paulo), sin seed remota. La organización `Unidos para Servir` (`unidos`) y el primer administrador están configurados. Variables y credenciales están limitadas a Preview; no se habilitó Production.
 
@@ -12,21 +12,22 @@ Preflight de solo lectura del 17/10: Vercel `crono-unidos`, rama Production **ma
 
 ## Historial y procedimientos de configuración
 
-Los recuentos de migraciones, pruebas y pendientes en los checkpoints siguientes describen su fecha de ejecución; se conservan como evidencia histórica. Para el estado actual usar este encabezado, `ROADMAP.md`, `SPRINT-5.md` y `EMAIL.md`.
+Los recuentos de migraciones, pruebas y pendientes en los checkpoints siguientes describen su fecha de ejecución; se conservan como evidencia histórica. Para el estado actual consultar `STATUS.md`; este encabezado y los demás checkpoints son evidencia de sus fechas.
 
 ## 1. Entorno local
 
 Node.js 24 LTS, npm y Supabase CLI. Se verificó con CLI 2.101.0. Docker debe estar iniciado para usar el stack completo de Supabase. En este host Colima ya funciona; `supabase start` completo chocó con el bind mount del socket Docker del servicio opcional `vector`, pero `supabase start --exclude vector` levantó el resto de servicios necesarios. No usar `db reset` en el entorno local ya probado si se desea conservar sus cuentas ficticias.
 
+El paso de copia siguiente conserva un `.env.local` existente; no reemplazarlo sin respaldo y autorización.
+
 ```sh
 npm ci
-cp .env.example .env.local
-supabase start
-supabase db reset --local
+test -e .env.local || cp .env.example .env.local
+supabase start --exclude vector
 npm run dev
 ```
 
-`db reset --local` es destructivo **solo para la base local de este proyecto**. Usarlo únicamente en un entorno de desarrollo descartable. Nunca agregar `--linked` sin revisar y confirmar el destino. El `project_id` de `supabase/config.toml` es `cronounidos`.
+**Reset local opcional y destructivo:** `supabase db reset --local` reinicia la base y puede borrar datos locales. Ejecutarlo únicamente sobre una instancia descartable del proyecto correcto, después de verificar destino y aceptar la pérdida de datos; nunca como paso rutinario. Nunca agregar `--linked` sin revisar y confirmar el destino. El `project_id` de `supabase/config.toml` es `cronounidos`.
 
 Las seeds locales contienen una organización `unidos-demo`, personas y equipos totalmente ficticios. No contienen correos, contraseñas, notas ni datos reales. No cargar la seed de demostración en producción.
 
@@ -55,7 +56,7 @@ Nunca poner secret/service-role keys en `NEXT_PUBLIC_*`, GitHub, logs o formular
 - Habilitar email/contraseña, autorregistro y **confirmación de correo**. En `config.toml` local está habilitada la confirmación y la contraseña mínima es de 10 caracteres.
 - Site URL igual a `APP_URL`. Agregar exactamente los redirect URLs necesarios para `/auth/callback`, `/auth/confirm` y `/actualizar-clave`. Configurar cada preview explícitamente; no usar comodines generales en producción. El registro, la invitación y la recuperación envían `redirectTo` a `/auth/confirm`; el servidor verifica OTP y después redirige al destino canónico `APP_URL`. El callback PKCE permanece para otros enlaces con `code`.
 - Configurar SMTP en producción y los límites de Auth. Para registro público, habilitar CAPTCHA/protección contra abuso desde Supabase antes de una apertura amplia; no se integró un proveedor CAPTCHA en estos sprints.
-- Google OAuth y anonymous sign-ins deben mantenerse deshabilitados: no forman parte de esta etapa.
+- Google OAuth tiene integración documentada en `GOOGLE-AUTH.md`; verificar la configuración del entorno específico antes de habilitarlo. Anonymous sign-ins no forman parte del alcance.
 - Las tres plantillas de desarrollo local están versionadas en `supabase/templates/` y configuradas en `config.toml`. Reproducirlas en el proyecto remoto: los enlaces SSR deben ir al verificador con `token_hash`, no al enlace de verificación implícita de Supabase que devuelve la sesión en el fragmento. No incluir tokens en logs:
 
 ```html
@@ -66,7 +67,7 @@ Nunca poner secret/service-role keys en `NEXT_PUBLIC_*`, GitHub, logs o formular
 
 Cada fragmento corresponde a su propia plantilla. Invitación/recuperación verifican OTP en servidor y luego abren `/actualizar-clave`. `/auth/callback` también admite el intercambio PKCE de `code` de la SDK. No pasar destinos arbitrarios por query string. Al cambiar las plantillas locales, reiniciar con `supabase stop` (sin `--no-backup`) y `supabase start --exclude vector` si Colima no admite el bind mount de ese servicio opcional.
 
-Flujo: registrarse → verificar correo → ingresar → solicitar acceso con el slug `unidos` → administrador aprueba. Hasta entonces, `/inicio`, `/personas`, `/administracion`, `/cronograma` y `/calendario` no entregan datos internos. Las altas/invitaciones desde administración también quedan pendientes. Las contraseñas creadas por admin no tienen caducidad forzada implementada: preferir invitación por email; si se usa alta directa, entregar la clave por canal seguro y pedir cambio inmediato.
+Flujo de referencia: registrarse → verificar correo → ingresar → solicitar acceso → administrador aprueba. Las invitaciones vigentes pueden preaprobar según rol y reglas del servidor; los casos que requieren administración siguen pendientes. Consultar `STATUS.md`, `DECISIONS.md` y el código para el estado y las condiciones; no asumir que una sesión de Auth concede permisos.
 
 ## 4. Primer administrador (bootstrap confiable)
 

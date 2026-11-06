@@ -1,5 +1,8 @@
 # Último sprint — chequeo, reparaciones y traspaso a producción
 
+> **Lectura vigente:** este documento conserva evidencia, planes y límites de distintas fechas. Para conocer el estado actual de implementación, pruebas y publicación consultá [STATUS.md](STATUS.md); no interpretes un resultado o pendiente histórico como confirmación actual. Ver [registro de consolidación](CONSOLIDACION-DOCUMENTAL.md).
+
+
 **Corte: 29/10/2026 · Proyecto: Crono US / cronounidos · Destinatario: Claude y propietario.**
 
 Este documento reúne el sprint de auditoría y reparación local: qué cambió, qué se probó, qué falta guardar/subir y cómo preparar un release compatible. **No es una constancia de despliegue ni de aceptación integral.** Durante este sprint no se hicieron push, merges en GitHub, deploys, migraciones remotas ni envíos de correo reales.

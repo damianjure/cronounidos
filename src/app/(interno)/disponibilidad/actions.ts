@@ -80,6 +80,17 @@ export async function justifyUnavailable(
 }
 
 const linkOwnInput = z.object({ personId: z.uuid() });
+// No identity is accepted from the form: the database recomputes the verified
+// account's suggestion when confirming, including stale/occupied-person checks.
+export async function acceptOwnPersonSuggestion() {
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const { error } = await access.client.rpc("accept_my_person_suggestion");
+  if (error) return redirect("/disponibilidad?error=vincular");
+  refresh();
+  return redirect("/disponibilidad?ok=vinculado");
+}
+
 // An administrator links their own account to a directory person. The RPC
 // enforces `administer` as well; checking first gives a clear message.
 export async function linkOwnPerson(form: FormData) {

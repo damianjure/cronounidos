@@ -8,13 +8,18 @@ import { serverClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import { LogoutForm } from "@/components/logout-form";
 import { SubmitButton } from "@/components/submit-button";
+import { TeamChoice } from "@/components/team-choice";
 
 // Session-dependent pages must not freeze the unconfigured build state.
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Completar perfil" };
 
-export default async function CompleteProfile() {
+export default async function CompleteProfile({
+  searchParams,
+}: {
+  searchParams?: Promise<{ equipos?: string }>;
+}) {
   const access = await accessContext();
   if (access.state === "unconfigured" || access.state === "anonymous")
     redirect("/ingresar");
@@ -31,6 +36,7 @@ export default async function CompleteProfile() {
   const provider =
     access.user.app_metadata?.provider === "google" ? "google" : "email";
   const again = !!data.profile_completed_at;
+  const notice = (await searchParams)?.equipos;
   const photo = (await avatarUrls(client, [data.avatar_path])).get(
     data.avatar_path ?? "",
   );
@@ -53,6 +59,7 @@ export default async function CompleteProfile() {
         avatarUrl={photo ?? null}
         googlePhoto={!data.avatar_path && !!googlePictureUrl(access.user)}
       />
+      <TeamChoice notice={notice} />
       {again && (
         <div className="auth-links">
           <Link href="/cambiar-clave">Cambiar o agregar contraseña</Link>

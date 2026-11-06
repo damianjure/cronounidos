@@ -1,5 +1,8 @@
 # Crono US — cierre hacia Production
 
+> **Lectura vigente:** este documento conserva evidencia, planes y límites de distintas fechas. Para conocer el estado actual de implementación, pruebas y publicación consultá [STATUS.md](STATUS.md); no interpretes un resultado o pendiente histórico como confirmación actual. Ver [registro de consolidación](CONSOLIDACION-DOCUMENTAL.md).
+
+
 Checkpoint actualizado 19/10/2026; estado detallado del corte en `PRODUCTION-RELEASE.md`. Fuente funcional: `STATUS.md`, roadmap y documentos de cierre. **No declarar Production lista ni habilitarla solo por tener pruebas locales verdes.**
 
 ## Sprints
