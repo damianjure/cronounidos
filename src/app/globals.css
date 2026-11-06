@@ -4974,3 +4974,20 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .area-team-link[aria-current="page"] { border-color:var(--accent); font-weight:var(--weight-bold); }
 /* More specific than the generic first-link-in-list compact rule. */
 .area-team-list li > a.area-team-link { display:flex; min-height:52px; }
+
+/* Phones: loose text links and secondary pills reach the 44px touch minimum. */
+@media (max-width: 700px) {
+  .page-links a,
+  .forward-link,
+  .directory-summary-pending,
+  main li > a:first-child,
+  main > a:first-child,
+  .share-program-page > a:first-child,
+  main p > a:only-child {
+    min-height: 44px;
+  }
+  .directory-summary-pending {
+    display: inline-flex;
+    align-items: center;
+  }
+}
