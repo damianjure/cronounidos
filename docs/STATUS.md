@@ -4,6 +4,18 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### UX móvil — cinco wireframes aprobados e implementados (06/11/2026, rama `claude/ux-movil-e96b31`)
+
+Informe: [UX-MOVIL-2026-11-06](informes/UX-MOVIL-2026-11-06.md). Seis commits locales, sin push. Pasan lint, tipos, `format:check`, 2348 tests y `npm run build`. **Solo hay verificación por tests de código/CSS y, durante el desarrollo, mediciones en emulación 390 × 844; la instancia local no estaba disponible al cerrar, así que la revisión visual final (claro/oscuro) y la prueba en teléfono físico quedan pendientes.**
+
+- **Calendario:** al tocar un día se lleva el detalle a la vista (solo móvil, respeta «reducir movimiento»); se quitó el `<select>` duplicado en móvil. La leyenda se dejó en una línea (no se plegó).
+- **Repertorio de reunión:** «Cargar nueva», Playlist, Compartir y Enlaces plegados con resumen; el buscador sigue visible.
+- **Participantes:** selector Persona | Grupo; el motivo de excepción solo aparece con Persona. El ritmo de etiquetas (`form.auth-form`) se corrigió en CSS y alcanza a otros formularios que usan esa clase.
+- **Reportes → Puntualidad:** resumen apilado (título, fecha y tres cifras). La tabla interna no se apiló (sigue con desplazamiento horizontal).
+- **Administración:** en teléfono, pestañas Solicitudes / Cuentas / Invitar con contadores (`?vista=`); en escritorio sigue todo igual. **Desvío del wireframe:** las cuentas usan una fila con dos botones en lugar de menú ⋯ (un test fija «Suspender acceso» visible). No se tocó el texto sobre aprobación (decisión abierta).
+- **Zonas táctiles:** 44 px en píldoras `page-links`, enlaces de avance y enlaces sueltos en móvil, y en Avisos.
+- **Sin cambios:** permisos, separación borrador/publicado, WhatsApp/ProPresenter. M7 (doble barra fija del editor) y M9 (línea de Inicio) siguen sin decidir.
+
 ### Ajustes UX locales — 06/11/2026
 
 - En vivo indica que falta cerrar al finalizar todas las actividades y ofrece el cierre explícito a quien tiene autorización y control. En Participantes, el motivo de excepción precede al envío. Cambios locales sin despliegue; verificación visual y E2E autenticada pendientes.
