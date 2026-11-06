@@ -65,8 +65,8 @@ export default async function Pending({
       </p>
       {!configured || params.error === "configuracion" ? (
         <p role="status" className="form-message">
-          Todavía no podemos enviar tu solicitud. Escribile a tu líder y él
-          puede invitarte.
+          Todavía no podemos enviar tu solicitud. Escribile a tu líder y puede
+          invitarte.
         </p>
       ) : (
         params.error && (

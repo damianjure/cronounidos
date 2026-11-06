@@ -4,6 +4,7 @@ import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
 import { EditorTabs } from "@/components/editor/editor-tabs";
 import { OverflowMenu } from "@/components/overflow-menu";
+import { ParticipantTarget } from "@/components/participant-target";
 import {
   STATUS_LABEL,
   groupRows,
@@ -151,37 +152,13 @@ export default async function Participants({
                 ))}
               </select>
             </label>
-            <label className="field">
-              Persona
-              <select name="personId" defaultValue="">
-                <option value="">— o elegí un grupo —</option>
-                {people.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.first_name} {p.last_name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="field">
-              Grupo
-              <select name="groupId" defaultValue="">
-                <option value="">—</option>
-                {groups.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="field">
-              Función (bienvenida, oración, cierre…)
-              <input name="function" maxLength={80} />
-            </label>
-            <label className="field">
-              Motivo de excepción de disponibilidad (opcional, solo para una
-              persona)
-              <input name="unavailableReason" minLength={3} maxLength={300} />
-            </label>
+            <ParticipantTarget
+              people={people.map((p) => ({
+                id: p.id,
+                label: `${p.first_name} ${p.last_name}`,
+              }))}
+              groups={groups.map((g) => ({ id: g.id, label: g.name }))}
+            />
             <SubmitButton>Agregar participante o grupo</SubmitButton>
           </form>
           <details>

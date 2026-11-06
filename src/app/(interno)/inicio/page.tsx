@@ -167,18 +167,22 @@ export default async function Dashboard() {
   const responsibleArea = !!roles?.areas.some((a) => a.level === "responsible");
   // What needs the person now; each line has one action that goes where it
   // gets done.
+  // A person who cannot edit already gets "Respondé tus asignaciones" as
+  // their next step, so the same count is not repeated as a to-do row.
+  const nextStepAsksToRespond = !canEdit && !permissionsFailed;
   const todo = [
-    assignments.length > 0 && {
-      tag: "Asignación",
-      label: `${assignments.length} ${
-        assignments.length === 1
-          ? "asignación por responder"
-          : "asignaciones por responder"
-      }`,
-      action: "Ver",
-      description: "Ver asignaciones por responder",
-      href: "#assignments-title",
-    },
+    assignments.length > 0 &&
+      !nextStepAsksToRespond && {
+        tag: "Asignación",
+        label: `${assignments.length} ${
+          assignments.length === 1
+            ? "asignación por responder"
+            : "asignaciones por responder"
+        }`,
+        action: "Ver",
+        description: "Ver asignaciones por responder",
+        href: "#assignments-title",
+      },
     pendingAreas > 0 && {
       tag: "Áreas",
       label: `${pendingAreas} ${
