@@ -337,7 +337,13 @@ async function MusicScreen({
         {!data.items.length && (
           <EmptyState
             title="Todavía no hay canciones en este repertorio"
-            hint="Agregá la primera desde el buscador."
+            hint={
+              editable
+                ? "Agregá la primera desde el buscador."
+                : data.locked
+                  ? "El repertorio quedó bloqueado y ya no admite canciones."
+                  : "Quien arma el repertorio puede agregarlas."
+            }
           />
         )}
 

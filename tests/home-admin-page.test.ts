@@ -192,9 +192,9 @@ it("«Siguientes» lists the meetings after the main one", async () => {
 it("says so when there is no meeting after the main one", async () => {
   m.upcoming = [upcoming[0]];
   const html = await render();
-  expect(plain(html)).toContain(
-    "Nada pendiente · No hay más reuniones próximas",
-  );
+  // Areas are still pending, so «Nada pendiente» would contradict the page.
+  expect(plain(html)).toContain("No hay más reuniones próximas");
+  expect(plain(html)).not.toContain("Nada pendiente");
 });
 
 it("a Responsable without admin rights gets a link to Mi área", async () => {

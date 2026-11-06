@@ -387,7 +387,7 @@ export default async function Admin({
       </div>
       <div {...section("cuentas")}>
         <section className="panel" style={{ marginTop: 24 }}>
-          <h2>Cuentas y permisos granulares</h2>
+          <h2>Cuentas y permisos</h2>
           <p className="muted">
             La aprobación agrega permisos iniciales. Acá podés vincular una
             persona y agregar o revocar acciones por equipo.

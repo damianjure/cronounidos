@@ -150,3 +150,12 @@ it("places the availability exception reason before submitting", async () => {
   expect(reason).toBeGreaterThan(-1);
   expect(reason).toBeLessThan(html.indexOf("Agregar participante"));
 });
+
+it("chooses Persona or Grupo once instead of two selects joined by «o»", async () => {
+  const html = await render([]);
+  expect(html).toContain('name="targetKind" checked="" value="person"');
+  expect(html).toContain('name="targetKind" value="group"');
+  expect(html).toContain('name="personId"');
+  expect(html).not.toContain('name="groupId"');
+  expect(html).not.toContain("— o elegí un grupo —");
+});

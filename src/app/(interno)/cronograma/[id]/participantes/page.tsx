@@ -4,7 +4,7 @@ import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
 import { EditorTabs } from "@/components/editor/editor-tabs";
 import { OverflowMenu } from "@/components/overflow-menu";
-import { ParticipantFields } from "@/components/participants/participant-fields";
+import { ParticipantTarget } from "@/components/participant-target";
 import {
   STATUS_LABEL,
   groupRows,
@@ -152,13 +152,14 @@ export default async function Participants({
                 ))}
               </select>
             </label>
-            <ParticipantFields
+            <ParticipantTarget
               people={people.map((p) => ({
                 id: p.id,
                 label: `${p.first_name} ${p.last_name}`,
               }))}
               groups={groups.map((g) => ({ id: g.id, label: g.name }))}
             />
+            <SubmitButton>Agregar participante o grupo</SubmitButton>
           </form>
           <details>
             <summary>Crear un grupo (coro, quinteto…)</summary>

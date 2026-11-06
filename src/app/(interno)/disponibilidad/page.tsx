@@ -85,10 +85,8 @@ export default async function Availability({
     return (
       <>
         <h1>Disponibilidad</h1>
-        <p className="notice warning">
-          <strong>Falta vincular tu cuenta.</strong> Tu cuenta todavía no está
-          vinculada a una persona del directorio, por eso no podés cargar tu
-          disponibilidad.
+        <p className="notice">
+          Tu cuenta todavía no está vinculada a una persona del directorio.
         </p>
         {query.error && errorMessages[query.error] && (
           <p className="notice error" role="alert">
@@ -142,7 +140,14 @@ export default async function Availability({
             </form>
           </section>
         ) : (
-          <div>
+          <section className="panel" aria-labelledby="request-link-title">
+            <h2 id="request-link-title">
+              Vinculá tu cuenta para registrar disponibilidad
+            </h2>
+            <p>
+              Si no encontrás tu nombre o necesitás ayuda, consultá con
+              administración.
+            </p>
             <a
               className="button button-outline"
               href={linkRequestWhatsappUrl(
@@ -151,13 +156,12 @@ export default async function Availability({
               target="_blank"
               rel="noopener noreferrer"
             >
-              Pedir vínculo por WhatsApp
+              Pedir vínculo
             </a>
             <p className="muted">
-              Se abre WhatsApp con el mensaje escrito. Elegí a quién enviarlo:
-              una persona líder o de administración.
+              Se abre WhatsApp con el mensaje escrito; elegí a quién enviarlo.
             </p>
-          </div>
+          </section>
         )}
       </>
     );

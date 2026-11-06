@@ -150,7 +150,7 @@ it("splits Accesos by task on a phone: Solicitudes by default, one view active",
     "Solicitudes pendientes",
     "Alta o invitación",
     "Accesos solicitados desde Personas",
-    "Cuentas y permisos granulares",
+    "Cuentas y permisos",
   ])
     expect(html).toContain(text);
 });

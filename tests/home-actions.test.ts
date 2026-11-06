@@ -276,3 +276,21 @@ it("opens with the next meeting, then what to do, before the long sections", asy
     'href="/cronograma/66666666-6666-4666-8666-666666666666"',
   );
 });
+
+it("an Integrante with assignments sees them once as the next step, not again as a to-do row", async () => {
+  m.rpc.mockResolvedValue({ data: false, error: null });
+  m.mine.mockResolvedValue({
+    data: [
+      row(
+        "22222222-2222-4222-8222-222222222222",
+        "Encuentro A",
+        "2099-11-01T13:30:00Z",
+      ),
+    ],
+    error: null,
+  });
+  const html = renderToStaticMarkup(await Dashboard());
+  expect(html).toContain("Respondé tus asignaciones (1)");
+  expect(html).toContain("Tus asignaciones");
+  expect(html).not.toContain("1 asignación por responder");
+});
