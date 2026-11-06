@@ -73,7 +73,7 @@ it.each(["", "BAD"])(
     vi.stubEnv("ACCESS_REQUEST_ORG_SLUG", slug);
     const html = await render();
     expect(html).toContain(
-      "Todavía no podemos enviar tu solicitud. Escribile a tu líder y él puede invitarte.",
+      "Todavía no podemos enviar tu solicitud. Escribile a tu líder y puede invitarte.",
     );
     expect(html).not.toContain("Solicitar acceso");
     expect(html).toContain("Ver agenda pública");

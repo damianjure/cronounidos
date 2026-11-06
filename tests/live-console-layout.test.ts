@@ -221,3 +221,32 @@ it("keeps wake lock visible as an accessible icon instead of a second status sen
   );
   expect(html).not.toContain(" · Pantalla activa");
 });
+
+it("shows explicit closure only after all activities finish and only to a lead", () => {
+  const renderDone = (lead: boolean, operate = true) => {
+    const initial = snapshot(operate, null, lead);
+    initial.activeBlockId = null;
+    initial.blocks = initial.blocks.map((b) => ({
+      ...b,
+      status: "finished" as const,
+      actualEnd: b.plannedStart,
+    }));
+    return renderToStaticMarkup(h(LiveConsole, { initial }));
+  };
+  const lead = renderDone(true);
+  expect(lead).toContain("Actividades finalizadas. Falta cerrar la reunión");
+  expect(lead).toContain(
+    'class="button button-primary">Cerrar reunión</summary>',
+  );
+  expect(lead).toContain("Confirmo el cierre definitivo de la reunión");
+  expect(lead).not.toContain("Iniciar siguiente actividad");
+  expect(lead).not.toContain("aún pendientes");
+  expect(lead).not.toContain("live-all-done-note");
+  expect(renderDone(false)).toContain(
+    "Pedile a un líder que cierre la reunión",
+  );
+  expect(renderDone(false)).not.toContain("Cerrar reunión definitivamente");
+  expect(renderDone(false, false)).not.toContain(
+    "Cerrar reunión definitivamente",
+  );
+});

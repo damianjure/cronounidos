@@ -26,7 +26,7 @@ it("month navigation shows chevrons around Hoy and keeps its accessible names", 
     "lucide-chevron-right",
   ]);
   expect(html).toContain('aria-label="Mes anterior"');
-  expect(html).toContain('aria-label="Mes actual"');
+  expect(html).toContain('aria-label="Hoy, mes actual"');
   expect(html).toContain('aria-label="Mes siguiente"');
   expect(html).toContain('href="/calendario?month=2026-09"');
   expect(html).toContain('href="/calendario?month=2026-11"');

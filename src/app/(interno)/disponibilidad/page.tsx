@@ -140,9 +140,16 @@ export default async function Availability({
             </form>
           </section>
         ) : (
-          <p>
+          <section className="panel" aria-labelledby="request-link-title">
+            <h2 id="request-link-title">
+              Vinculá tu cuenta para registrar disponibilidad
+            </h2>
+            <p>
+              Si no encontrás tu nombre o necesitás ayuda, consultá con
+              administración.
+            </p>
             <a
-              className="button"
+              className="button button-outline"
               href={linkRequestWhatsappUrl(
                 (own.data?.display_name as string | null | undefined) ?? "",
               )}
@@ -151,7 +158,10 @@ export default async function Availability({
             >
               Pedir vínculo
             </a>
-          </p>
+            <p className="muted">
+              Se abre WhatsApp con el mensaje escrito; elegí a quién enviarlo.
+            </p>
+          </section>
         )}
       </>
     );

@@ -337,7 +337,13 @@ async function MusicScreen({
         {!data.items.length && (
           <EmptyState
             title="Todavía no hay canciones en este repertorio"
-            hint="Agregá la primera desde el buscador."
+            hint={
+              editable
+                ? "Agregá la primera desde el buscador."
+                : data.locked
+                  ? "El repertorio quedó bloqueado y ya no admite canciones."
+                  : "Quien arma el repertorio puede agregarlas."
+            }
           />
         )}
 
@@ -375,58 +381,75 @@ async function MusicScreen({
                 No hay coincidencias: podés cargarla como nueva.
               </p>
             )}
-            <form action={addSong} className="stack">
-              <Hidden id={id} version={data.version} />
-              <p className="muted">
-                ¿No está? Cargala nueva; queda en la biblioteca con tu nombre.
-              </p>
-              <label className="field">
-                Título
-                <input name="title" defaultValue={q} required maxLength={200} />
-              </label>
-              <label className="field">
-                Artista (opcional)
-                <input name="artist" maxLength={200} />
-              </label>
-              <label className="field">
-                Etiqueta
-                <select name="tag" defaultValue="music">
-                  <option value="music">Música</option>
-                  <option value="choir">Coro</option>
-                  <option value="both">Coro y Música</option>
-                </select>
-              </label>
-              {blockSelect}
-              <label className="field">
-                Tono (opcional)
-                <select name="key" defaultValue="">
-                  <option value="">Sin tono</option>
-                  {MUSICAL_KEYS.map((k) => (
-                    <option key={k} value={k}>
-                      {k}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <SubmitButton>Cargar y agregar</SubmitButton>
-            </form>
+            <details
+              className="song-fold"
+              open={q.length >= 2 && !suggestions.length}
+            >
+              <summary>¿No está? Cargarla nueva</summary>
+              <form action={addSong} className="stack">
+                <Hidden id={id} version={data.version} />
+                <p className="muted">Queda en la biblioteca con tu nombre.</p>
+                <label className="field">
+                  Título
+                  <input
+                    name="title"
+                    defaultValue={q}
+                    required
+                    maxLength={200}
+                  />
+                </label>
+                <label className="field">
+                  Artista (opcional)
+                  <input name="artist" maxLength={200} />
+                </label>
+                <label className="field">
+                  Etiqueta
+                  <select name="tag" defaultValue="music">
+                    <option value="music">Música</option>
+                    <option value="choir">Coro</option>
+                    <option value="both">Coro y Música</option>
+                  </select>
+                </label>
+                {blockSelect}
+                <label className="field">
+                  Tono (opcional)
+                  <select name="key" defaultValue="">
+                    <option value="">Sin tono</option>
+                    {MUSICAL_KEYS.map((k) => (
+                      <option key={k} value={k}>
+                        {k}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <SubmitButton>Cargar y agregar</SubmitButton>
+              </form>
+            </details>
           </section>
         )}
 
         {editable && (
-          <form action={savePlaylist} className="panel stack">
-            <Hidden id={id} version={data.version} />
-            <label className="field">
-              Playlist de Spotify o YouTube (opcional)
-              <input
-                name="playlist"
-                type="url"
-                defaultValue={data.playlist ?? ""}
-                maxLength={2048}
-              />
-            </label>
-            <SubmitButton variant="outline">Guardar playlist</SubmitButton>
-          </form>
+          <details className="panel song-fold">
+            <summary>
+              Playlist
+              <span className="muted">
+                {data.playlist ? "Configurada" : "Sin playlist"}
+              </span>
+            </summary>
+            <form action={savePlaylist} className="stack">
+              <Hidden id={id} version={data.version} />
+              <label className="field">
+                Playlist de Spotify o YouTube (opcional)
+                <input
+                  name="playlist"
+                  type="url"
+                  defaultValue={data.playlist ?? ""}
+                  maxLength={2048}
+                />
+              </label>
+              <SubmitButton variant="outline">Guardar playlist</SubmitButton>
+            </form>
+          </details>
         )}
         {!editable && data.playlist && (
           <p>
@@ -437,22 +460,37 @@ async function MusicScreen({
         )}
 
         {data.canShare && !data.locked && (
-          <form action={shareRepertoire} className="panel">
-            <Hidden id={id} version={data.version} />
-            <p className="muted">
-              Se comparte la copia con canciones, orden, tonos, letras y
-              playlist. Los cifrados y las notas internas quedan en Música.
-            </p>
-            <SubmitButton>
-              {data.sharedVersion
-                ? "Volver a compartir repertorio"
-                : "Compartir repertorio"}
-            </SubmitButton>
-          </form>
+          <details className="panel song-fold">
+            <summary>
+              Compartir repertorio
+              <span className="muted">
+                {data.sharedVersion
+                  ? `Versión ${data.sharedVersion}`
+                  : "Sin compartir"}
+              </span>
+            </summary>
+            <form action={shareRepertoire}>
+              <Hidden id={id} version={data.version} />
+              <p className="muted">
+                Se comparte la copia con canciones, orden, tonos, letras y
+                playlist. Los cifrados y las notas internas quedan en Música.
+              </p>
+              <SubmitButton>
+                {data.sharedVersion
+                  ? "Volver a compartir repertorio"
+                  : "Compartir repertorio"}
+              </SubmitButton>
+            </form>
+          </details>
         )}
 
-        <section className="panel" aria-labelledby="links">
-          <h2 id="links">Enlaces en las notas del bloque</h2>
+        <details className="panel song-fold">
+          <summary>
+            <h2 id="links">Enlaces en las notas del bloque</h2>
+            <span className="muted">
+              {links.length === 1 ? "1 enlace" : `${links.length} enlaces`}
+            </span>
+          </summary>
           <p className="muted">
             Se abren en su proveedor (Canva, Drive…). Crono no descarga ni
             cambia permisos.
@@ -487,7 +525,7 @@ async function MusicScreen({
               <SubmitButton variant="outline">Agregar enlace</SubmitButton>
             </form>
           )}
-        </section>
+        </details>
       </div>
     </>
   );

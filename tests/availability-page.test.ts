@@ -56,7 +56,11 @@ it("offers an unlinked administrator «Vincularme» with the directory", async (
 it("offers anyone else «Pedir vínculo» as a prepared WhatsApp message", async () => {
   setup(false);
   const html = await render();
+  expect(html).toContain("Vinculá tu cuenta para registrar disponibilidad");
+  expect(html).toContain("consultá con administración");
+  expect(html).toContain('class="button button-outline"');
   expect(html).toContain("Pedir vínculo");
+  expect(html).toContain("elegí a quién enviarlo");
   expect(html).toContain("https://wa.me/?text=");
   expect(html).toContain(encodeURIComponent("Cuenta Ficticia"));
   expect(html).not.toContain("Vincularme");

@@ -70,7 +70,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <Link
             href="/"
             className="logo"
-            aria-label="Crono US · agenda pública"
+            aria-label="Crono US Unidos para Servir · agenda pública"
           >
             <span className="brand-mark">
               <Clock size={25} aria-hidden="true" />

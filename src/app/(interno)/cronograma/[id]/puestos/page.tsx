@@ -193,15 +193,25 @@ export default async function Positions({
       )}
       {query.ok && <p role="status">Cambios guardados.</p>}
       {view.closed && (
-        <p className="notice">La reunión está cerrada; no admite cambios.</p>
+        <p className="notice">
+          <strong>Reunión cerrada · solo lectura.</strong> Se muestran las
+          asignaciones finales; ya no admiten cambios.
+        </p>
       )}
       <section className="panel">
         <h2>Solapamientos</h2>
-        <p>
-          Se compara el borrador de esta reunión con los planes vigentes de
-          otras reuniones. Para resolver: reprogramá desde el cronograma,
-          reemplazá la persona o registrá una excepción con motivo.
-        </p>
+        {view.closed ? (
+          <p>
+            Solapamientos de las asignaciones finales. La reunión cerrada ya no
+            admite cambios.
+          </p>
+        ) : (
+          <p>
+            Se compara el borrador de esta reunión con los planes vigentes de
+            otras reuniones. Para resolver: reprogramá desde el cronograma,
+            reemplazá la persona o registrá una excepción con motivo.
+          </p>
+        )}
         {!overlaps.length && <p>Sin solapamientos detectados.</p>}
         <ul className="member-list">
           {overlaps.map((c) => (
@@ -249,11 +259,18 @@ export default async function Positions({
       </section>
       <section className="panel" style={{ marginTop: 24 }}>
         <h2>Responsables de actividades</h2>
-        <p>
-          Los reemplazos de actividades se guardan en el borrador. La persona
-          publicada y su respuesta se conservan hasta que un planificador
-          publique los cambios.
-        </p>
+        {view.closed ? (
+          <p>
+            Responsables finales de cada actividad. La reunión cerrada ya no
+            admite reemplazos.
+          </p>
+        ) : (
+          <p>
+            Los reemplazos de actividades se guardan en el borrador. La persona
+            publicada y su respuesta se conservan hasta que un planificador
+            publique los cambios.
+          </p>
+        )}
         <ul className="member-list">
           {blockPeople.map((a) => (
             <li key={a.id}>

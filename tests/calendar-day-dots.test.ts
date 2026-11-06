@@ -83,9 +83,12 @@ it("on phones the legend detail and the old count badge are hidden", () => {
   expect(cssValue(".calendar-day-count", "display", phone)).toBe("none");
 });
 
-it("phone cells keep the 44px day button plus room for the dots", () => {
+it("phone cells are 44px: the number sits on top and the dots at the bottom", () => {
   const phone = /max-width:\s*700px/;
-  expect(cssValue(".calendar-day", "min-height", phone)).toBe("56px");
+  expect(cssValue(".calendar-day", "min-height", phone)).toBe("44px");
+  expect(
+    cssValue(".calendar-day h3 .calendar-day-select", "align-items", phone),
+  ).toBe("flex-start");
 });
 
 it("the in-cell create link no longer stretches phone cells", () => {

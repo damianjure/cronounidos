@@ -126,9 +126,17 @@ it("shows planned against real times per finished meeting, in minutes", async ()
     expect.objectContaining({ p_org: "org" }),
   );
   expect(html).toContain("Puntualidad");
-  expect(html).toContain("1 de 2 actividades a tiempo");
-  expect(html).toContain("Empezó +2 min");
-  expect(html).toContain("Duró 28 min de 30 (−2 min)");
+  const summary = html.match(
+    /<summary class="timing-summary">.*?<\/summary>/s,
+  )?.[0];
+  expect(summary).toBeDefined();
+  // Name and date, then three labelled figures; each label sits beside its value.
+  expect(summary).toContain("<strong>Celebración</strong>");
+  expect(summary).toMatch(/A tiempo<\/span><strong>1 de 2<\/strong>/);
+  expect(summary).toMatch(/Empezó<\/span><strong>\+2 min<\/strong>/);
+  expect(summary).toMatch(
+    /Duró<\/span><strong>28 de 30 min<\/strong><span class="muted">−2 min<\/span>/,
+  );
   expect(html).toContain(
     "<td>Bienvenida</td><td>10:00</td><td>10:02</td><td>+2 min</td><td>10 min</td><td>12 min</td><td>+2 min</td>",
   );

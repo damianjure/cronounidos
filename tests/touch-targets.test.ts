@@ -49,3 +49,22 @@ it("gives the program logo a descriptive alternative text", () => {
     'alt="Logo de la organización"',
   );
 });
+it("raises loose links, pills and forward links to 44px on phones", () => {
+  const block = css.slice(css.lastIndexOf("/* Phones: loose text links"));
+  expect(block).toMatch(/@media\s*\(max-width:\s*700px\)/);
+  for (const selector of [
+    ".page-links a",
+    ".forward-link",
+    ".directory-summary-pending",
+    "main p > a:only-child",
+    "main li > a:first-child",
+  ])
+    expect(block).toContain(selector);
+  expect(block).toMatch(/min-height:\s*44px/);
+});
+it("marks the loose notice links in Avisos as touch links", () => {
+  const source = read("src/app/(interno)/avisos/page.tsx");
+  expect(
+    source.match(/className="touch-link"/g)?.length,
+  ).toBeGreaterThanOrEqual(3);
+});

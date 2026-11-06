@@ -17,8 +17,8 @@ it("the public agenda does not repeat the brand line the header already shows", 
 it("the desktop top bar no longer repeats the brand line the sidebar shows", async () => {
   const { readFileSync } = await import("node:fs");
   const shell = readFileSync("src/components/shell.tsx", "utf8");
-  // Only the two logo blocks (sidebar and guest header) say it.
-  expect(shell.match(/Unidos para Servir/g)).toHaveLength(2);
+  // Two logo blocks (sidebar and guest header) say it, plus the auth-header link name, which must contain its visible text (WCAG 2.5.3).
+  expect(shell.match(/Unidos para Servir/g)).toHaveLength(3);
   expect(shell).not.toContain('<span className="muted">Unidos para Servir');
   expect(readFileSync("src/app/globals.css", "utf8")).not.toMatch(
     /\.topbar > \.muted/,

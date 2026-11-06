@@ -175,8 +175,19 @@ it("renders one card per post with who holds it and Reemplazar in view", async (
 it("offers no change actions on a closed meeting", async () => {
   mount([position(1, "Guitarra", "required", "confirmed")], true);
   const html = await render();
-  expect(html).toContain("La reunión está cerrada");
+  expect(html).toContain("Reunión cerrada · solo lectura.");
+  expect(html).toContain("ya no admiten cambios");
   expect(html).not.toContain(">Reemplazar</button>");
+  expect(html).not.toContain("se guardan en el borrador");
+  expect(html).not.toContain("Se compara el borrador");
+});
+
+it("keeps the draft guidance on an open meeting", async () => {
+  mount([position(1, "Guitarra", "required", "confirmed")]);
+  const html = await render();
+  expect(html).toContain("Se compara el borrador");
+  expect(html).toContain("se guardan en el borrador");
+  expect(html).not.toContain("solo lectura");
 });
 
 it("moves Participantes and Confirmaciones into the overflow menu", async () => {

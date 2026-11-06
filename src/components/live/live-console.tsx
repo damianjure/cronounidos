@@ -438,6 +438,10 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const { active, next } = focus;
   const finished = snapshot.status === "finished";
   const waiting = snapshot.status === "ready";
+  const allDone =
+    snapshot.status === "running" &&
+    snapshot.blocks.length > 0 &&
+    snapshot.blocks.every((block) => block.status === "finished");
   const clock = (instant: number) => timeLabel(instant, snapshot.timezone);
   const heading = finished
     ? "Reunión cerrada"
@@ -447,7 +451,9 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         : active.name
       : snapshot.status === "ready"
         ? "Lista para iniciar"
-        : "En espera entre actividades";
+        : allDone
+          ? "Actividades finalizadas. Falta cerrar la reunión"
+          : "En espera entre actividades";
   const overtime = focus.overtimeSeconds > 0;
   const status = timerStatus(focus);
   const nowTag = focus.free ? "Libre" : "Ahora";
@@ -484,20 +490,24 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
     : 0;
   const step = nextStep(snapshot);
   const partNow = runningPart(active ?? undefined);
-  const advance = snapshot.canOperate && snapshot.status === "running" && (
-    <Button
-      disabled={pending || !online || (!active && !next)}
-      onClick={() => void operate(step.kind === "part" ? "next_part" : "next")}
-    >
-      {step.kind === "part"
-        ? step.label
-        : focus.free && nextName
-          ? `Empezar ${nextName}`
-          : active
-            ? "Finalizar y avanzar"
-            : "Iniciar siguiente actividad"}
-    </Button>
-  );
+  const advance = snapshot.canOperate &&
+    snapshot.status === "running" &&
+    !allDone && (
+      <Button
+        disabled={pending || !online || (!active && !next)}
+        onClick={() =>
+          void operate(step.kind === "part" ? "next_part" : "next")
+        }
+      >
+        {step.kind === "part"
+          ? step.label
+          : focus.free && nextName
+            ? `Empezar ${nextName}`
+            : active
+              ? "Finalizar y avanzar"
+              : "Iniciar siguiente actividad"}
+      </Button>
+    );
   const done = finished
     ? []
     : timing.blocks.filter((b) => b.status === "finished");
@@ -666,6 +676,12 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                   </div>
                 )}
                 <h2>{heading}</h2>
+                {allDone && !snapshot.canLead && (
+                  <p className="muted" data-testid="live-all-done-note">
+                    Lo cierra el Responsable de Programa o un administrador.
+                    Pedile a un líder que cierre la reunión.
+                  </p>
+                )}
                 {finished && snapshot.closedAt && (
                   <>
                     <dl className="live-facts">
@@ -1021,33 +1037,61 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                   cerrar la reunión.
                 </p>
               )}
-              {snapshot.status === "running" && snapshot.canLead && (
-                <details>
-                  <summary>Cerrar reunión</summary>
-                  <p>
-                    El cierre es irreversible. Las actividades aún pendientes
-                    quedarán sin ejecutar. El feedback se programará desde el
-                    cierre efectivo, no desde la hora prevista.
-                  </p>
-                  <label className="live-close-confirm">
-                    <input
-                      type="checkbox"
-                      checked={closeAcknowledged}
-                      onChange={(e) => setCloseAcknowledged(e.target.checked)}
-                    />{" "}
-                    Confirmo el cierre definitivo de la reunión.
-                  </label>
-                  <Button
-                    variant="outline"
-                    disabled={pending || !online || !closeAcknowledged}
-                    onClick={() => void operate("close")}
-                  >
-                    Cerrar reunión definitivamente
-                  </Button>
-                </details>
-              )}
+              {snapshot.status === "running" &&
+                snapshot.canLead &&
+                !allDone && (
+                  <details>
+                    <summary>Cerrar reunión</summary>
+                    <p>
+                      El cierre es irreversible. Las actividades aún pendientes
+                      quedarán sin ejecutar. El feedback se programará desde el
+                      cierre efectivo, no desde la hora prevista.
+                    </p>
+                    <label className="live-close-confirm">
+                      <input
+                        type="checkbox"
+                        checked={closeAcknowledged}
+                        onChange={(e) => setCloseAcknowledged(e.target.checked)}
+                      />{" "}
+                      Confirmo el cierre definitivo de la reunión.
+                    </label>
+                    <Button
+                      variant="outline"
+                      disabled={pending || !online || !closeAcknowledged}
+                      onClick={() => void operate("close")}
+                    >
+                      Cerrar reunión definitivamente
+                    </Button>
+                  </details>
+                )}
             </div>
           </details>
+          {allDone && snapshot.canLead && (
+            <details>
+              <summary className="button button-primary">
+                Cerrar reunión
+              </summary>
+              <p>
+                El cierre es irreversible. El feedback se programará desde el
+                cierre efectivo, no desde la hora prevista.
+              </p>
+              <label className="live-close-confirm">
+                <input
+                  type="checkbox"
+                  checked={closeAcknowledged}
+                  onChange={(e) => setCloseAcknowledged(e.target.checked)}
+                />{" "}
+                Confirmo el cierre definitivo de la reunión.
+              </label>
+              <Button
+                variant="outline"
+                disabled={pending || !online || !closeAcknowledged}
+                onClick={() => void operate("close")}
+              >
+                Cerrar reunión definitivamente
+              </Button>
+            </details>
+          )}
           {snapshot.status === "ready" && !snapshot.canLead ? (
             <p className="muted" data-testid="live-lead-note">
               Solo el Responsable de Programa o un administrador puede iniciar

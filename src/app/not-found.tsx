@@ -3,7 +3,7 @@ export default function NotFound() {
   return (
     <MissingPage
       title="No encontramos esta página"
-      description="Puede ser que el enlace esté mal escrito o que la página ya no exista. Si necesitabas entrar a algo, pedí acceso a administración."
+      description="Revisá el enlace o consultá con administración si necesitás acceso."
       href="/"
       label="Volver al inicio"
     />

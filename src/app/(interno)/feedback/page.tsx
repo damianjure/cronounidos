@@ -37,8 +37,8 @@ export default async function Feedback({
         <div>
           <h1>Mi feedback</h1>
           <p className="muted">
-            Tus solicitudes aparecen a partir de diez minutos del cierre
-            efectivo de una reunión.
+            Las solicitudes aparecen a partir de diez minutos después del cierre
+            de una reunión.
           </p>
         </div>
         {admin.data && (
@@ -60,13 +60,12 @@ export default async function Feedback({
         </p>
       )}
       <p className="notice">
-        Solo administradores pueden consultar las respuestas. Después de enviar
-        verás el estado, no el comentario guardado. Una respuesta enviada no se
-        puede editar.
+        Solo administración puede consultar las respuestas. Una vez enviada no
+        se puede editar, y verás el estado, no el comentario guardado.
       </p>
       {requests.length === 0 && (
         <section className="panel empty">
-          <h2>No tenés solicitudes de feedback</h2>
+          <h2>Todavía no tenés solicitudes de feedback.</h2>
           <p className="muted">
             No hace falta mantener esta página abierta: los avisos se generan
             desde el servidor.
@@ -85,7 +84,10 @@ export default async function Feedback({
             {dateTimeLabel(request.dueAt, "America/Argentina/Buenos_Aires")}
           </p>
           {request.submittedAt ? (
-            <p role="status">Respuesta enviada</p>
+            <>
+              <p role="status">Respuesta enviada</p>
+              <p className="muted">No podés ver ni editar lo que escribiste.</p>
+            </>
           ) : (
             <FeedbackForm requestId={request.id} />
           )}

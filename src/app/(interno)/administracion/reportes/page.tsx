@@ -194,12 +194,31 @@ export default async function Reports({
             const { rows, summary } = timingRows(meeting);
             return (
               <details key={meeting.meetingId}>
-                <summary>
-                  <strong>{meeting.title}</strong> · {dateLabel(meeting.date)} —{" "}
-                  {summary.onTime} de {summary.total} actividades a tiempo ·
-                  Empezó {signed(summary.startDiff)} · Duró{" "}
-                  {summary.actualMinutes} min de {summary.plannedMinutes} (
-                  {signed(summary.totalDiff)})
+                <summary className="timing-summary">
+                  <span className="timing-title">
+                    <strong>{meeting.title}</strong>
+                    <span className="muted">{dateLabel(meeting.date)}</span>
+                  </span>
+                  <span className="timing-metrics">
+                    <span>
+                      <span className="muted">A tiempo</span>
+                      <strong>
+                        {summary.onTime} de {summary.total}
+                      </strong>
+                      <span className="muted">actividades</span>
+                    </span>
+                    <span>
+                      <span className="muted">Empezó</span>
+                      <strong>{signed(summary.startDiff)}</strong>
+                    </span>
+                    <span>
+                      <span className="muted">Duró</span>
+                      <strong>
+                        {summary.actualMinutes} de {summary.plannedMinutes} min
+                      </strong>
+                      <span className="muted">{signed(summary.totalDiff)}</span>
+                    </span>
+                  </span>
                 </summary>
                 <table>
                   <caption>Actividades de {meeting.title}</caption>

@@ -309,13 +309,23 @@ export default async function Notices({
                     <p className="muted">Este pedido ya fue resuelto.</p>
                   ))}
                 {canRespond(notice.kind) && (
-                  <Link href={`/cronograma/${notice.meeting_id}/ver`}>
+                  <Link
+                    className="touch-link"
+                    href={`/cronograma/${notice.meeting_id}/ver`}
+                  >
                     Ver reunión
                   </Link>
                 )}
-                {link && <Link href={link.href}>{link.label}</Link>}
+                {link && (
+                  <Link className="touch-link" href={link.href}>
+                    {link.label}
+                  </Link>
+                )}
                 {isPlannerNotice(notice.kind) && (
-                  <Link href={`/cronograma/${notice.meeting_id}/puestos`}>
+                  <Link
+                    className="touch-link"
+                    href={`/cronograma/${notice.meeting_id}/puestos`}
+                  >
                     Gestionar puestos
                   </Link>
                 )}
