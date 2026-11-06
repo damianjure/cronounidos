@@ -1,5 +1,7 @@
 # Notas de implementación de Sprints 0/1
 
+> **Nota de reconciliación — 06/11/2026:** este documento está congelado a los Sprints 0/1. La paleta `#163c53` y la estructura de arranque aquí descritas quedaron desactualizadas: el diseño vigente usa Everforest / `src/app/tokens.css`. Para el estado técnico actual, ver [ARCHITECTURE.md](ARCHITECTURE.md), [DATABASE.md](DATABASE.md) y [STATUS.md](STATUS.md). El cuerpo se conserva como histórico.
+
 Estas son concretizaciones técnicas del PRD, no cambios del alcance aprobado.
 
 ## Privacidad de columnas
