@@ -2,7 +2,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useMobileLayout } from "@/components/use-mobile-layout";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   monthRange,
   summary,
@@ -134,6 +134,20 @@ export function CalendarMonth({
 }) {
   const mobile = useMobileLayout();
   const [selected, setSelected] = useState(initialDay);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const shown = useRef(selected);
+  // On a phone the agenda sits under the grid: bring its title into view after
+  // a tap, only when it was off screen ("nearest" never moves what is visible).
+  useEffect(() => {
+    if (shown.current === selected) return;
+    shown.current = selected;
+    if (!window.matchMedia("(max-width: 700px)").matches) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    heading.current?.scrollIntoView({
+      block: "nearest",
+      behavior: calm ? "auto" : "smooth",
+    });
+  }, [selected]);
   const grouped = useMemo(() => {
     const days = new Map<string, CalendarMeeting[]>();
     for (const meeting of meetings) {
@@ -228,22 +242,24 @@ export function CalendarMonth({
         className="calendar-selected-day"
         aria-label="Agenda del día seleccionado"
       >
-        <label className="field">
-          Día seleccionado
-          <select
-            aria-label="Día seleccionado"
-            value={selected}
-            onChange={(event) => setSelected(event.target.value)}
-          >
-            {range.days.map((day) => (
-              <option value={day} key={day}>
-                {day.split("-").reverse().join("/")}
-              </option>
-            ))}
-          </select>
-        </label>
+        {!mobile && (
+          <label className="field">
+            Día seleccionado
+            <select
+              aria-label="Día seleccionado"
+              value={selected}
+              onChange={(event) => setSelected(event.target.value)}
+            >
+              {range.days.map((day) => (
+                <option value={day} key={day}>
+                  {day.split("-").reverse().join("/")}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <div aria-live="polite" aria-atomic="true">
-          <h3>{dayTitle}</h3>
+          <h3 ref={heading}>{dayTitle}</h3>
           {dayMeetings.length ? (
             <ul className="member-list">
               {dayMeetings.map((meeting) => (

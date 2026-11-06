@@ -1282,9 +1282,18 @@ h1 {
 
 .calendar-day .calendar-meeting strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 @media(max-width:700px) {
-  .calendar-panel .section-title { display: block; }
-  .calendar-panel nav { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap:var(--space-1); width:100%; margin-top:var(--space-3); }
-  .calendar-panel nav .button { white-space:normal; padding:var(--space-2) var(--space-1); text-align:center; }
+  /* Month title and navigation share one row so the agenda fits under the grid. */
+  .calendar-panel .section-title { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+  .calendar-panel .section-title h2 { margin: 0; min-width: 0; }
+  .calendar-panel nav { display: flex; gap:var(--space-1); flex: none; margin: 0; }
+  .calendar-panel nav .button { white-space:normal; padding:var(--space-2) var(--space-1); min-width: 44px; text-align:center; }
+  .calendar-panel .calendar-legend { margin: var(--space-2) 0; }
+  .calendar-grid { margin-top: var(--space-2); }
+  /* Number on top, dots at the bottom: both fit in the 44px cell. */
+  .calendar-day h3 .calendar-day-select { display: flex; justify-content: center; align-items: flex-start; padding-top: var(--space-1); }
+  .calendar-month-mobile .calendar-selected-day { margin-top: var(--space-3); padding-top: var(--space-3); }
+  /* Leaves the title and one meeting visible above the bottom navigation. */
+  .calendar-selected-day h3 { scroll-margin-bottom: calc(var(--bottom-nav-h) + 128px + env(safe-area-inset-bottom)); }
 }
 .calendar-add {
   display: flex;
@@ -2394,7 +2403,7 @@ h3 {
 @media (max-width: 700px) {
   .calendar-day > details,
   .calendar-day > .calendar-meeting { display: none; }
-  .calendar-day { position: relative; min-height: 56px; }
+  .calendar-day { position: relative; min-height: 44px; }
   .calendar-day-count { display: none; }
   .calendar-day-dots {
     position: absolute;
