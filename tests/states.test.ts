@@ -36,6 +36,18 @@ it("renders the error state as an alert with a retry button and no jargon", asyn
   expect(html).toContain("Reintentar");
   expect(html).not.toMatch(/error 5\d\d|exception|stack|undefined/i);
 });
+it("the page-level error state is the page's only h1", async () => {
+  const { ErrorState } = await import("@/components/error-state");
+  const page = renderToStaticMarkup(
+    h(ErrorState, { title: "Falla", page: true }),
+  );
+  expect(page).toContain("<h1>Falla</h1>");
+  const inline = renderToStaticMarkup(h(ErrorState, { title: "Falla" }));
+  expect(inline).toContain("<h2>Falla</h2>");
+  expect(readFileSync("src/app/(interno)/error.tsx", "utf8")).toContain(
+    "ErrorState page",
+  );
+});
 it("renders nothing for the offline banner while online (server render)", async () => {
   const { OfflineBanner } = await import("@/components/offline-banner");
   expect(renderToStaticMarkup(h(OfflineBanner))).toBe("");
