@@ -70,16 +70,15 @@ it("an empty day has no dots", () => {
   expect(cell(html([]), "2026-10-18")).not.toContain("calendar-dot");
 });
 
-it("the legend keeps its full wording but marks the detail to hide on phones", () => {
+it("the legend line shows from tablet up and the fold only on phones", () => {
   const out = renderToStaticMarkup(h(CalendarLegend));
-  expect(out).toMatch(/<span class="calendar-legend-detail">[^<]*verde 90%/);
-  expect(out).toContain("Punto = tipo de reunión");
-  expect(out.match(/<p/g)).toHaveLength(1);
-});
-
-it("on phones the legend detail and the old count badge are hidden", () => {
+  expect(out).toMatch(/<p class="muted calendar-legend">[^<]*verde 90%/);
+  expect(out).toContain("calendar-legend-fold");
   const phone = /max-width:\s*700px/;
-  expect(cssValue(".calendar-legend-detail", "display", phone)).toBe("none");
+  expect(cssValue(".calendar-legend", "display", phone)).toBe("none");
+  expect(
+    cssValue(".calendar-legend-fold", "display", /min-width:\s*701px/),
+  ).toBe("none");
   expect(cssValue(".calendar-day-count", "display", phone)).toBe("none");
 });
 

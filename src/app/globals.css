@@ -1295,7 +1295,6 @@ h1 {
   .calendar-panel .section-title h2 { margin: 0; min-width: 0; }
   .calendar-panel nav { display: flex; gap:var(--space-1); flex: none; margin: 0; }
   .calendar-panel nav .button { white-space:normal; padding:var(--space-2) var(--space-1); min-width: 44px; text-align:center; }
-  .calendar-panel .calendar-legend { margin: var(--space-2) 0; }
   .calendar-grid { margin-top: var(--space-2); }
   /* Number on top, dots at the bottom: both fit in the 44px cell. */
   .calendar-day h3 .calendar-day-select { display: flex; justify-content: center; align-items: flex-start; padding-top: var(--space-1); }
@@ -2423,7 +2422,10 @@ h3 {
     gap: 3px;
     pointer-events: none;
   }
-  .calendar-legend-detail { display: none; }
+  .calendar-legend { display: none; }
+  .calendar-legend-fold { margin: var(--space-2) 0; }
+  .calendar-legend-fold summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+  .calendar-legend-fold ul { margin: var(--space-1) 0; padding-left: var(--space-4); }
   /* Creating goes through the selected-day card; the in-cell link only shows for keyboard focus. */
   .calendar-day .calendar-add { position: absolute; width: 1px; height: 1px; min-height: 0; min-width: 0; overflow: hidden; clip-path: inset(50%); }
   .calendar-day .calendar-add:focus-visible { width: 44px; height: 44px; clip-path: none; background: var(--panel); z-index: 1; }
@@ -2995,6 +2997,14 @@ h3 {
 .calendar-legend {
   margin: var(--space-3) 0 var(--space-4);
   font-size: var(--text-sm);
+}
+.calendar-legend-fold {
+  font-size: var(--text-sm);
+}
+@media (min-width: 701px) {
+  .calendar-legend-fold {
+    display: none;
+  }
 }
 .field-group {
   display: grid;

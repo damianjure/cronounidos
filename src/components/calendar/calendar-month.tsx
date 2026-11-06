@@ -16,18 +16,39 @@ const dayLabel = (day: string) =>
     new Date(`${day}T12:00:00`),
   );
 
-// One line, colors named in words: the border is never the only signal.
+// Colors are always named in words: the border is never the only signal. The
+// full line shows from tablet up; on a phone the same words sit inside a fold
+// so the month grid keeps the screen. Both come from `COVERAGE_LEGEND`.
+const COVERAGE_LEGEND = [
+  ["Verde", "90% o más y críticos confirmados"],
+  ["Naranja", "60–89% o falta un crítico"],
+  ["Rojo", "menos de 60%"],
+  ["Gris", "sin puestos"],
+] as const;
+
 export function CalendarLegend() {
   return (
-    <p className="muted calendar-legend">
-      Borde = cobertura
-      <span className="calendar-legend-detail">
-        {" "}
-        de puestos requeridos: verde 90% o más y críticos confirmados · naranja
-        60–89% o falta un crítico · rojo menos de 60% · gris sin puestos
-      </span>
-      . Punto = tipo de reunión.
-    </p>
+    <>
+      <p className="muted calendar-legend">
+        Borde = cobertura de puestos requeridos:{" "}
+        {COVERAGE_LEGEND.map(
+          ([name, rule]) => `${name.toLowerCase()} ${rule}`,
+        ).join(" · ")}
+        . Punto = tipo de reunión.
+      </p>
+      <details className="muted calendar-legend-fold">
+        <summary>¿Qué significan los colores?</summary>
+        <p>Borde = cobertura de puestos requeridos</p>
+        <ul>
+          {COVERAGE_LEGEND.map(([name, rule]) => (
+            <li key={name}>
+              {name}: {rule}
+            </li>
+          ))}
+        </ul>
+        <p>Punto = tipo de reunión</p>
+      </details>
+    </>
   );
 }
 // Chevrons and «Hoy»: short labels; the accessible names stay spelled out.
