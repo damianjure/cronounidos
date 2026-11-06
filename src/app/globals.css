@@ -437,6 +437,14 @@ p {
 .fold-form[open] > summary {
   margin-bottom: var(--space-3);
 }
+/* Secondary song forms: a 44px row with a muted status; the form opens below. */
+.song-fold > summary {
+  gap: var(--space-3);
+  font-weight: var(--weight-strong);
+}
+.song-fold > summary h2 { margin: 0; font-size: inherit; }
+.song-fold > summary .muted { font-weight: var(--weight-regular); font-size: var(--text-sm); }
+.song-fold[open] > summary { margin-bottom: var(--space-3); }
 :root {
   --bottom-nav-h: 57px;
 }
