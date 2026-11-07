@@ -1,7 +1,8 @@
-import { test, expect } from "../helpers/local-browser";
+import { test, expect } from "../../helpers/local-browser";
+import { demoGoto } from "../../helpers/demo-login";
 import AxeBuilder from "@axe-core/playwright";
 test.beforeEach(async ({ page }) => {
-  await page.goto("/demo/editor");
+  await demoGoto(page, "/demo/editor");
   await expect(
     page.getByText("Demostración con datos ficticios", { exact: true }),
   ).toBeAttached();
@@ -9,7 +10,10 @@ test.beforeEach(async ({ page }) => {
 test("mobile: actividades en la primera pantalla y acciones fijas", async ({
   page,
 }, info) => {
-  test.skip(info.project.name !== "mobile", "Layout específico mobile.");
+  test.skip(
+    !info.project.name.startsWith("mobile"),
+    "Layout específico mobile.",
+  );
   const rows = page.locator(".editor-timeline .editor-block");
   await expect(rows.first()).toBeInViewport({ ratio: 1 });
   await expect(page.locator(".editor-heading")).toHaveCount(0);
@@ -92,7 +96,10 @@ test("mobile: actividades en la primera pantalla y acciones fijas", async ({
 test("mobile: barra de acciones conserva publicación confirmada y rollback", async ({
   page,
 }, info) => {
-  test.skip(info.project.name !== "mobile", "Layout específico mobile.");
+  test.skip(
+    !info.project.name.startsWith("mobile"),
+    "Layout específico mobile.",
+  );
   const bar = page.getByRole("region", { name: "Acciones del cronograma" });
   const duration = page.getByLabel("Duración de Prueba de sonido, minutos", {
     exact: true,
@@ -122,7 +129,10 @@ test("mobile: barra de acciones conserva publicación confirmada y rollback", as
   );
 });
 test("desktop conserva barra superior y resumen", async ({ page }, info) => {
-  test.skip(info.project.name !== "desktop", "Layout específico desktop.");
+  test.skip(
+    !info.project.name.startsWith("desktop"),
+    "Layout específico desktop.",
+  );
   await expect(page.locator(".editor-metadata")).toBeVisible();
   await expect(
     page.getByRole("region", { name: "Acciones del cronograma" }),
@@ -134,7 +144,10 @@ test("desktop conserva barra superior y resumen", async ({ page }, info) => {
 test("editor mobile sin violaciones axe en claro y oscuro", async ({
   page,
 }, info) => {
-  test.skip(info.project.name !== "mobile", "Layout específico mobile.");
+  test.skip(
+    !info.project.name.startsWith("mobile"),
+    "Layout específico mobile.",
+  );
   for (const scheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: scheme });
     await page.reload();

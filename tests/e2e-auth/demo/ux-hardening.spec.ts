@@ -1,8 +1,9 @@
-import { test, expect } from "../helpers/local-browser";
+import { test, expect } from "../../helpers/local-browser";
+import { demoGoto } from "../../helpers/demo-login";
 test("selector de bloques no abre teclado móvil y conserva búsqueda desktop", async ({
   page,
 }, info) => {
-  await page.goto("/demo/editor");
+  await demoGoto(page, "/demo/editor");
   const add = page
     .getByRole("button", { name: "Agregar bloque", exact: true })
     .first();
@@ -14,26 +15,30 @@ test("selector de bloques no abre teclado móvil y conserva búsqueda desktop", 
   const picker = page.getByRole("dialog", { name: "Agregar bloque" });
   await expect(picker).toBeVisible();
   await expect(
-    picker.getByRole(info.project.name === "mobile" ? "button" : "searchbox", {
-      name:
-        info.project.name === "mobile" ? "Cancelar" : "Buscar tipo de bloque",
-      exact: true,
-    }),
+    picker.getByRole(
+      info.project.name.startsWith("mobile") ? "button" : "searchbox",
+      {
+        name: info.project.name.startsWith("mobile")
+          ? "Cerrar"
+          : "Buscar tipo de bloque",
+        exact: true,
+      },
+    ),
   ).toBeFocused();
   await picker
     .getByRole("button", { name: /Actividad personalizada Actividad/ })
     .click();
   await expect(
-    info.project.name === "mobile"
-      ? picker.getByRole("button", { name: "Cancelar", exact: true })
+    info.project.name.startsWith("mobile")
+      ? picker.getByRole("button", { name: "Cerrar", exact: true })
       : picker.getByRole("textbox", { name: "Nombre del bloque", exact: true }),
   ).toBeFocused();
   await picker
     .getByRole("button", { name: "Cambiar tipo", exact: true })
     .click();
   await expect(
-    info.project.name === "mobile"
-      ? picker.getByRole("button", { name: "Cancelar", exact: true })
+    info.project.name.startsWith("mobile")
+      ? picker.getByRole("button", { name: "Cerrar", exact: true })
       : picker.getByRole("searchbox", {
           name: "Buscar tipo de bloque",
           exact: true,
@@ -68,7 +73,7 @@ test("logout borra búsqueda privada del directorio sin tocar otra app", async (
   });
   await page.goto("/salida");
   await expect(
-    page.getByText("Ya podés volver a la agenda pública."),
+    page.getByText("Podés volver a ingresar o consultar la agenda pública."),
   ).toBeVisible();
   expect(
     await page.evaluate(() =>

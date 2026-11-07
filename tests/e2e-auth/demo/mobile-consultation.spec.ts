@@ -1,9 +1,10 @@
-import { test, expect } from "../helpers/local-browser";
+import { test, expect } from "../../helpers/local-browser";
+import { demoGoto } from "../../helpers/demo-login";
 import AxeBuilder from "@axe-core/playwright";
 test("consulta por niveles: equipo, canciones, notas, Atrás y retorno de foco", async ({
   page,
 }, info) => {
-  await page.goto("/demo/cronograma");
+  await demoGoto(page, "/demo/cronograma");
   await expect(
     page.getByRole("button", { name: /Mover|Arrastrar/ }),
   ).toHaveCount(0);
@@ -12,7 +13,7 @@ test("consulta por niveles: equipo, canciones, notas, Atrás y retorno de foco",
   });
   await trigger.click();
   const dialog = page
-    .getByRole(info.project.name === "mobile" ? "dialog" : "region")
+    .getByRole(info.project.name.startsWith("mobile") ? "dialog" : "region")
     .filter({ has: page.getByRole("button", { name: "Cerrar detalles" }) });
   await expect(dialog).toHaveAccessibleName("Alabanza y Adoración");
   await dialog.getByRole("button", { name: /Equipo ficticio/ }).click();
@@ -49,16 +50,16 @@ test("consulta por niveles: equipo, canciones, notas, Atrás y retorno de foco",
 test("opcional vacío no aparece y cerrar un nivel profundo vuelve a la lista", async ({
   page,
 }, info) => {
-  await page.goto("/demo/cronograma");
+  await demoGoto(page, "/demo/cronograma");
   await page.getByRole("button", { name: /10:00 Prueba de sonido/ }).click();
   const dialog = page
-    .getByRole(info.project.name === "mobile" ? "dialog" : "region")
+    .getByRole(info.project.name.startsWith("mobile") ? "dialog" : "region")
     .filter({ has: page.getByRole("button", { name: "Cerrar detalles" }) });
   await expect(dialog.getByRole("heading", { name: "Canciones" })).toHaveCount(
     0,
   );
   await dialog.getByRole("button", { name: "Cerrar detalles" }).click();
-  await page.goto("/demo/cronograma");
+  await demoGoto(page, "/demo/cronograma");
   await page
     .getByRole("button", { name: /10:10 Alabanza y Adoración/ })
     .click();
@@ -78,10 +79,10 @@ test("mobile: consultar bloque, editar separado y confirmar descarte al volver",
   page,
 }, info) => {
   test.skip(
-    info.project.name !== "mobile",
+    !info.project.name.startsWith("mobile"),
     "Recorrido específico mobile; desktop mantiene panel lateral.",
   );
-  await page.goto("/demo/editor");
+  await demoGoto(page, "/demo/editor");
   const trigger = page.locator(".block-select").first();
   await trigger.click();
   await page
@@ -129,14 +130,14 @@ test("consulta móvil oscura y preview Mobile conservan panel, foco y contraste"
 }, info) => {
   await page.goto("/configuracion");
   await page.getByLabel("Tema").selectOption("dark");
-  if (info.project.name === "desktop") {
+  if (info.project.name.startsWith("desktop")) {
     await page.getByRole("button", { name: "Vista Desktop" }).click();
     await expect(page.locator(".shell")).toHaveAttribute(
       "data-preview",
       "mobile",
     );
   }
-  await page.goto("/demo/cronograma");
+  await demoGoto(page, "/demo/cronograma");
   await page
     .getByRole("button", { name: /10:10 Alabanza y Adoración/ })
     .click();

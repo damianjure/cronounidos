@@ -19,7 +19,7 @@ Dato que ordena el trabajo: **ningún test lee los dos componentes como texto**,
 1. Cada paso es un PR **sin cambios de comportamiento**: se mueve código, no se reescribe.
 2. Red de seguridad **antes** de mover:
    - Tests unitarios (Vitest) para lo que se extrae como lógica o como hook, con temporizadores falsos donde haya tiempo.
-   - E2E sin sesión: los de `tests/e2e/editor*.spec.ts` ejercitan el editor sobre `/demo/editor` sin backend (`npm run verify -- --e2e`). **Línea de base del 03/11/2026:** toda la suite sin sesión (114 tests, desktop y móvil) da 96 pasan, 18 omitidos y 0 fallan, en 2,1 minutos.
+   - E2E sin sesión: los de `tests/e2e-auth/demo/editor*.spec.ts` ejercitan el editor sobre `/demo/editor` con una sesión ficticia (`npm run test:e2e:auth:local`; desde A-08 `/demo/*` exige sesión). **Línea de base del 03/11/2026:** toda la suite sin sesión (114 tests, desktop y móvil) da 96 pasan, 18 omitidos y 0 fallan, en 2,1 minutos.
    - E2E autenticados (Docker y Supabase local, `npm run verify -- --e2e-auth`): **obligatorios** para tocar guardado, versiones o el modo en vivo.
 3. `npm run verify` completo en cada PR ([CONTRIBUTING](../CONTRIBUTING.md)).
 

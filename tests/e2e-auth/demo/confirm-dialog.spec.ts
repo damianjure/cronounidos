@@ -1,7 +1,8 @@
-import { test, expect } from "../helpers/local-browser";
+import { test, expect } from "../../helpers/local-browser";
+import { demoGoto } from "../../helpers/demo-login";
 import AxeBuilder from "@axe-core/playwright";
 test.beforeEach(async ({ page }) => {
-  await page.goto("/demo/editor");
+  await demoGoto(page, "/demo/editor");
   await expect(
     page.getByText("Demostración con datos ficticios", { exact: true }),
   ).toBeAttached();

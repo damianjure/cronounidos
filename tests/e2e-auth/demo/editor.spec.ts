@@ -2,11 +2,12 @@ import {
   focusMove,
   openMobileEdit,
   finishMobileEdit,
-} from "../helpers/mobile-editor";
-import { test, expect } from "../helpers/local-browser";
+} from "../../helpers/mobile-editor";
+import { test, expect } from "../../helpers/local-browser";
+import { demoGoto } from "../../helpers/demo-login";
 import AxeBuilder from "@axe-core/playwright";
 test.beforeEach(async ({ page }) => {
-  await page.goto("/demo/editor");
+  await demoGoto(page, "/demo/editor");
   await expect(
     page.getByText("Demostración con datos ficticios", { exact: true }),
   ).toBeVisible();
@@ -123,7 +124,7 @@ test("drag físico con mouse o dedo cambia el orden", async ({
   const y = from!.y + from!.height / 2;
   const endX = to!.x + to!.width / 2;
   const endY = to!.y + to!.height / 2;
-  if (testInfo.project.name === "desktop") {
+  if (testInfo.project.name.startsWith("desktop")) {
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(endX, endY, { steps: 15 });
