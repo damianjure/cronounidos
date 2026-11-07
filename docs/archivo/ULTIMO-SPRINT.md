@@ -1,6 +1,6 @@
 # Último sprint — chequeo, reparaciones y traspaso a producción
 
-> **Lectura vigente:** este documento conserva evidencia, planes y límites de distintas fechas. Para conocer el estado actual de implementación, pruebas y publicación consultá [STATUS.md](STATUS.md); no interpretes un resultado o pendiente histórico como confirmación actual. Ver [registro de consolidación](CONSOLIDACION-DOCUMENTAL.md).
+> **Lectura vigente:** este documento conserva evidencia, planes y límites de distintas fechas. Para conocer el estado actual de implementación, pruebas y publicación consultá [STATUS.md](../STATUS.md); no interpretes un resultado o pendiente histórico como confirmación actual. Ver [registro de consolidación](../CONSOLIDACION-DOCUMENTAL.md).
 
 
 **Corte: 29/10/2026 · Proyecto: Crono US / cronounidos · Destinatario: Claude y propietario.**
@@ -241,7 +241,7 @@ CLI local probado2.121.0; PostgreSQL17; Node24. El CI fijaba Supabase2.101.0: ve
 
 ### Obligatorios antes del release candidato
 
-> Actualizado 29/10 en SHA `a60d971`: ver [cierre de pendientes locales](archivo/CIERRE-PENDIENTES-LOCALES-2026-10-29.md). Revisión final independiente hecha y hallazgos corregidos; sigue abierto el CI remoto (requiere push).
+> Actualizado 29/10 en SHA `a60d971`: ver [cierre de pendientes locales](CIERRE-PENDIENTES-LOCALES-2026-10-29.md). Revisión final independiente hecha y hallazgos corregidos; sigue abierto el CI remoto (requiere push).
 
 - [x] **Arreglar el teardown E2E:** `tests/e2e-auth/cleanup.ts` tiene lista antigua y usa `session_replication_role=replica`; no cubre todas las tablas nuevas. Inventariar FK/historial/usuarios/blobs/colas y limpiar solo el fixture identificado, en orden/estrategia verificados. Probar dos ejecuciones seguidas, ausencia de huérfanos y preservación de otra organización. No convertir una limpieza incompleta en éxito.
 - [x] **Cerrar reproducción estándar:** las pruebas de esta tanda omitieron ese teardown mediante configs temporales y conservaron fixtures. `scripts/run-auth-e2e-local.mjs` busca el stack del cwd; no detecta automáticamente el audit stack. Preparar un stack propio o añadir soporte explícito y validado; nunca quitar guards loopback/proyecto para que arranque.

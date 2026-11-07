@@ -43,4 +43,4 @@ El launcher Impeccable no es ejecutable (126); se leyeron sus playbooks directam
 
 ## Continuación local — 20/10/2026
 
-El propietario autorizó reparar los seis hallazgos de la auditoría complementaria y actualizar guías. El [cierre UX posterior](archivo/UX-HARDENING-2026-10-20.md) describe esas correcciones y su verificación, independientes de la fuente `db158fe` desplegada en la Preview citada arriba. No se atribuyen a ese despliegue cambios todavía locales.
+El propietario autorizó reparar los seis hallazgos de la auditoría complementaria y actualizar guías. El [cierre UX posterior](UX-HARDENING-2026-10-20.md) describe esas correcciones y su verificación, independientes de la fuente `db158fe` desplegada en la Preview citada arriba. No se atribuyen a ese despliegue cambios todavía locales.

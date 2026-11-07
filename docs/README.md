@@ -21,7 +21,7 @@ La revisión documental está inventariada en [CONSOLIDACION-MATRIZ.md](CONSOLID
 Para el estado vigente de la rama local consultá [STATUS.md](STATUS.md); los informes fechados son evidencia histórica, no certificación de la versión actual. Ver [registro de consolidación](CONSOLIDACION-DOCUMENTAL.md).
 
 - [Informe del proyecto — 03/11](informes/INFORME-PROYECTO-2026-11-03.md): panorama contrastado con el código de `main` (`f51c430`): arquitectura, seguridad, calidad con cifras medidas ese día, estado de entrega, hallazgos priorizados y qué documentos leer. Cada dato lleva su etiqueta de evidencia.
-- [Último sprint — traspaso técnico para Claude](ULTIMO-SPRINT.md): reparaciones locales, evidencia, commits/cambios sin guardar, migraciones, pendientes y gates para preparar Production. No es autorización ni constancia de deploy.
+- [Último sprint — traspaso técnico para Claude](archivo/ULTIMO-SPRINT.md): reparaciones locales, evidencia, commits/cambios sin guardar, migraciones, pendientes y gates para preparar Production. No es autorización ni constancia de deploy.
 - [Cierre de pendientes locales 29/10](archivo/CIERRE-PENDIENTES-LOCALES-2026-10-29.md): teardown E2E reconstruido, suites autenticada, `/crono` y pública, cobertura, build y `npm audit` sobre `a60d971`; sin push ni deploy.
 - [Gates A/B de producción 29/10](archivo/GATES-AB-PRODUCCION-2026-10-29.md): inventario solo lectura de Vercel y Supabase; ledger 83 = `main`, 23 pendientes; respaldo pendiente del propietario.
 - [Runbook de la ventana de release](RUNBOOK-VENTANA-RELEASE.md): ensayo de upgrade 83→106 desde el estado de `main`, orden migrar-primero, secuencia, rollback y precondiciones del PR #31.
@@ -36,7 +36,7 @@ Para el estado vigente de la rama local consultá [STATUS.md](STATUS.md); los in
 - [Kit del piloto físico — 28/10](producto/PILOTO-FISICO-2026-10-28.md): antecedente con guion, medición de latencia por video y planilla. **No usarlo sin actualización:** sus afirmaciones sobre offline, roles y Production corresponden a ese corte; contrastar con STATUS y el entorno antes del piloto.
 - [Diagramas para explicar Crono](producto/diagramas/crono-roles-2026-10-28/README.md): grafo por roles y mapa en ocho paneles, con imagen y fuente editable; objetivo acordado, no prueba de implementación.
 - [Continuidad Códex — 28/10](archivo/CONTINUIDAD-CODEX-2026-10-28.md): cierre, acuerdos vigentes, pendientes reales y cómo retomar sin implementar por inferencia.
-- [Roadmap de continuidad](ROADMAP-UNIFICACION-CODEX.md): mapa de alcance U1–U15 más tareas/PDF y gates técnicos futuros; no autorización de ejecución.
+- [Roadmap de continuidad](archivo/ROADMAP-UNIFICACION-CODEX.md): mapa de alcance U1–U15 más tareas/PDF y gates técnicos futuros; no autorización de ejecución.
 - [Sistema de diseño](../DESIGN.md): documento único de diseño y UI; identidad Everforest / carbón, tokens por función y reglas. Los valores servidos están en `src/app/tokens.css`.
 - [Unificación Códex](UNIFICACION-CODEX.md): base editable que compara PDFs objetivo, código existente y decisiones; separa construcción aprobada, postergado/reemplazado y dudas pendientes.
 - [Pendientes para seguir (27/10)](archivo/PENDIENTES-2026-10-27.md): registro histórico de lo que quedaba tras aquel plan; para el estado actual usar STATUS.
@@ -74,9 +74,9 @@ Para el estado vigente de la rama local consultá [STATUS.md](STATUS.md); los in
 ## Diseño y UX
 - Sistema de diseño: [../DESIGN.md](../DESIGN.md) (único documento vigente). Historial: [GUIA-VISUAL.md](GUIA-VISUAL.md), [MATRIZ-UI.md](MATRIZ-UI.md).
 - Textos de la interfaz: [REVISION-TEXTOS-2026-10-30.md](informes/REVISION-TEXTOS-2026-10-30.md) (diagnóstico y propuestas del 30/10; contrastar las sugerencias con permisos y terminología vigentes antes de aplicarlas).
-- Auditorías y cierres: [UX-HARDENING-2026-10-20.md](archivo/UX-HARDENING-2026-10-20.md), [CIERRE-UX-2026-10-21.md](archivo/CIERRE-UX-2026-10-21.md), [UI-SECOND-PASS.md](UI-SECOND-PASS.md), [auditoría visual de capturas — 05/11](informes/UX-AUDITORIA-CAPTURAS-2026-11-05.md).
+- Auditorías y cierres: [UX-HARDENING-2026-10-20.md](archivo/UX-HARDENING-2026-10-20.md), [CIERRE-UX-2026-10-21.md](archivo/CIERRE-UX-2026-10-21.md), [UI-SECOND-PASS.md](archivo/UI-SECOND-PASS.md), [auditoría visual de capturas — 05/11](informes/UX-AUDITORIA-CAPTURAS-2026-11-05.md).
 
 ## Historial de sprints y revisiones
-- Sprints: [0–1](SPRINTS-0-1.md), [2](SPRINT-2.md) ([cierre](SPRINT-2-CLOSURE.md)), [3](SPRINT-3.md) ([cierre](SPRINT-3-CLOSURE.md)), [4](SPRINT-4.md), [5](SPRINT-5.md).
+- Sprints: [0–1](archivo/SPRINTS-0-1.md), [2](archivo/SPRINT-2.md) ([cierre](archivo/SPRINT-2-CLOSURE.md)), [3](archivo/SPRINT-3.md) ([cierre](archivo/SPRINT-3-CLOSURE.md)), [4](archivo/SPRINT-4.md), [5](archivo/SPRINT-5.md).
 - Revisiones: [2026-10-15](archivo/REVIEW-2026-10-15.md), [2026-10-17](archivo/REVIEW-2026-10-17.md), [2026-10-17 (Codex)](archivo/REVIEW-2026-10-17-CODEX.md).
 - Evidencia de QA: carpetas bajo [qa/](archivo/qa/).

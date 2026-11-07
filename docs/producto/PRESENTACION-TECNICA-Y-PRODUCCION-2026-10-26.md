@@ -167,6 +167,6 @@ Se necesita alguien que mantenga el programa y publique los cambios, responsable
 | Canciones y materiales | `src/app/(interno)/canciones/page.tsx`, `src/app/(interno)/cronograma/contenidos/`, `src/lib/editor/catalog-input.ts`; migración `20261022140000_song_details.sql`. |
 | Consulta, impresión y público | `src/lib/agenda/server.ts`, `src/components/agenda/print-sheet.tsx`, `src/components/public-agenda.tsx`. |
 | Vivo y mensajes | `src/components/live/live-console.tsx`, `src/lib/live/model.ts`, acciones de `en-vivo/[id]`, [guía del vivo](../MODO-EN-VIVO-V2.md). |
-| Feedback y reportes | `src/lib/feedback/model.ts`, `src/lib/reports.ts`, `src/app/(interno)/administracion/reportes/page.tsx`, [Sprint 5](../SPRINT-5.md). |
+| Feedback y reportes | `src/lib/feedback/model.ts`, `src/lib/reports.ts`, `src/app/(interno)/administracion/reportes/page.tsx`, [Sprint 5](../archivo/SPRINT-5.md). |
 | Instalación y conectividad | `src/app/manifest.ts`, `public/sw.js`, [latencia](../LATENCIA-EN-VIVO-BASELINE.md), [carga local](../archivo/CARGA-Y-CONCURRENCIA-2026-10-26.md). |
 | Futuro expresamente separado | [Roadmap v2](../ROADMAP-V2.md): dependencias, prioridad contextual, vistas por tarea y cues con acuses. |

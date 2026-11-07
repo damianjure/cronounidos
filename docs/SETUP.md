@@ -153,7 +153,7 @@ Cambiar `NUEVO` por un identificador nuevo en cada ejecución. Playwright admite
 
 ## Cierre Sprint 3 — configuración pendiente
 
-Las migraciones 19–23 no necesitan API keys ni variables nuevas. Ver `SPRINT-3-CLOSURE.md` para evidencia y límites. Antes de Production: revisar Leaked Password Protection (actualmente desactivada y sujeta al plan disponible), remitente/SMTP exclusivos, variables de Production y redirects/dominio; repetir QA Auth/RLS remota con roles distintos y dispositivos físicos. No se cambió plan de Supabase ni facturación.
+Las migraciones 19–23 no necesitan API keys ni variables nuevas. Ver `archivo/SPRINT-3-CLOSURE.md` para evidencia y límites. Antes de Production: revisar Leaked Password Protection (actualmente desactivada y sujeta al plan disponible), remitente/SMTP exclusivos, variables de Production y redirects/dominio; repetir QA Auth/RLS remota con roles distintos y dispositivos físicos. No se cambió plan de Supabase ni facturación.
 
 ## Preferencia de Production confirmada — 16/10/2026
 
@@ -163,7 +163,7 @@ El usuario eligió usar un subdominio de `damianjure.com` y crear un remitente e
 
 Migraciones 24–26 aplicadas localmente y en `ivmhgizuofxdvvvzdxnl`, con dry-runs limitados a los archivos nuevos y sin seeds remotos. Realtime publica `meeting_live_state`; anon no ejecuta las RPCs de live ni lee el estado. El rol técnico `supabase_realtime_admin` recibe solo SELECT de `meeting_id` para descubrir el filtro, manteniendo RLS sin política para ese rol y sin grants de otras columnas. La comprobación previa al primer componente de feedback confirmó cero ejecuciones remotas existentes, por lo que no hubo participantes históricos que reconstruir.
 
-La captura privada de participantes de Sprint 5 ya existe, pero aún no hay generación de solicitudes +10 min, notificaciones, formulario, panel ni envío de email. No se debe interpretar la captura ni el texto de cierre de la consola como feedback funcionando. No hay variables nuevas de configuración para live/captura. El CI del arreglo de Realtime y la Preview se verifican antes de cerrar Sprint 4; ver `SPRINT-4.md` y `SPRINT-5.md`.
+La captura privada de participantes de Sprint 5 ya existe, pero aún no hay generación de solicitudes +10 min, notificaciones, formulario, panel ni envío de email. No se debe interpretar la captura ni el texto de cierre de la consola como feedback funcionando. No hay variables nuevas de configuración para live/captura. El CI del arreglo de Realtime y la Preview se verifican antes de cerrar Sprint 4; ver `archivo/SPRINT-4.md` y `archivo/SPRINT-5.md`.
 
 ### Núcleo de feedback local — 16/10/2026
 
