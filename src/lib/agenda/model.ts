@@ -92,6 +92,24 @@ export function resourceHref(id: string, url: string | null, hasFile: boolean) {
   if (hasFile) return appPath(`/recursos/${z.uuid().parse(id)}`);
   return safeUrl.safeParse(url).success ? url! : undefined;
 }
+// Visual group of a row so a long day reads in chunks. Derived from what the
+// block already says (name, guests, teams); nothing is stored for it.
+export type AgendaTone = "music" | "speaker" | "forum" | "rest";
+const REST_NAME =
+  /^(café|cafe|almuerzo|descanso|preparación|preparacion|break)(?!\p{L})/iu;
+/^(café|cafe|almuerzo|descanso|preparación|preparacion|break)\b/i;
+const MUSIC_NAME = /alabanza|adoración|adoracion|música|musica/i;
+export function agendaTone(
+  b: Pick<AgendaBlock, "name" | "free" | "guests" | "teams">,
+): AgendaTone | undefined {
+  const name = b.name.trim();
+  if (b.free || REST_NAME.test(name)) return "rest";
+  if (/^foro(?!\p{L})/iu.test(name)) return "forum";
+  if (MUSIC_NAME.test(name) || b.teams.some((t) => MUSIC_NAME.test(t.name)))
+    return "music";
+  if (b.guests?.length) return "speaker";
+  return undefined;
+}
 export function freeTimeLabel(name: string) {
   const own = name.trim();
   return own && own !== FREE_TIME_NAME ? `Libre · ${own}` : "Libre";

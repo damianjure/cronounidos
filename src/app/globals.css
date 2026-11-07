@@ -1052,6 +1052,24 @@ form.auth-form {
   border-color: var(--accent);
   background: var(--wash);
 }
+/* A coloured edge groups rows by kind (music, speakers, forums); rest rows
+   (café, lunch, preparation) are lighter so the talks stand out. */
+.agenda-row[data-tone="music"] { --tone: var(--coverage-stripe-yellow); }
+.agenda-row[data-tone="speaker"] { --tone: var(--accent); }
+.agenda-row[data-tone="forum"] { --tone: var(--coverage-stripe-green); }
+.agenda-row[data-tone="rest"] { --tone: var(--coverage-stripe-gray); }
+.agenda-row[data-tone] {
+  border-left: 4px solid var(--tone);
+  padding-left: var(--space-3);
+}
+.agenda-row[data-tone="rest"] {
+  padding-block: var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+.agenda-row[data-tone="rest"] strong {
+  font-weight: var(--weight-regular);
+}
 /* Tiempo libre: time without an activity, grey and dashed. */
 .agenda-row.is-free,
 .agenda-row.is-free:last-child {

@@ -5,6 +5,7 @@ import { DetailSheet, useDetailStack } from "@/components/ui/detail-sheet";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import {
   freeTimeLabel,
+  agendaTone,
   guestLabel,
   type AgendaBlock,
   type AgendaSection,
@@ -37,6 +38,7 @@ export function AgendaView({
             <button
               type="button"
               className={`agenda-row${b.free ? " is-free" : ""}`}
+              data-tone={agendaTone(b)}
               aria-expanded={
                 stack.root?.kind === "block" && stack.root.block.id === b.id
               }
