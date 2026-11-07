@@ -994,6 +994,9 @@ form.auth-form {
   grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
   gap: var(--space-4);
   margin: var(--space-4) 0;
+  /* A field with a hint must not stretch its neighbours: the grid would hand
+     the extra row height to their inputs and the controls stop lining up. */
+  align-items: start;
 }
 .editor-layout {
   display: grid;
@@ -4877,6 +4880,8 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 @media (min-width: 720px) {
   .admin-tabs {
     grid-template-columns: repeat(4, auto);
+    /* Compact pills on the left instead of stretched across a wide page. */
+    justify-content: start;
   }
 }
 
@@ -5086,5 +5091,10 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   .live-heading .editor-toolbar .button.live-exit {
     width: auto;
     padding: 0 var(--space-3);
+  }
+  /* Without min-width:0 the nowrap title keeps its full width and slides under
+     the buttons instead of ending in an ellipsis. */
+  .live-heading > div:first-child {
+    min-width: 0;
   }
 }

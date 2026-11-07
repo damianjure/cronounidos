@@ -4,6 +4,11 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Orden de escritorio y verificación visual — 06/11/2026 (rama `fix/escritorio-orden`)
+- Tres ajustes de CSS: las pastillas de Administración quedan compactas a la izquierda desde 720 px; en `.field-grid` un campo con ayuda ya no estira a sus vecinos (fechas y texto de Disponibilidad miden lo mismo, 51 px); el título de la consola en vivo se recorta con puntos suspensivos en vez de deslizarse bajo los botones. Tests en `tests/desktop-tidy.test.ts`. Unitarios: 2379/2379.
+- Verificado en el navegador integrado: Disponibilidad a 1440 px (alturas iguales, comprobado con CSS inyectado). **No verificado:** el resto de roles, tablet, modo oscuro y la instalación de la PWA.
+- **E2E de Playwright (escritorio + móvil, sin backend): 52 pasaron, 57 fallaron, 13 omitidas.** Los fallos vienen de que `/demo/*` devuelve 404 sin sesión desde `be2c5f0`; las especificaciones aún las usan. No es regresión de estos cambios. Pendiente: adaptar las especificaciones a sesión o a la variante `test:e2e:auth:local` (no corrida).
+
 ### UX móvil — cinco wireframes aprobados e implementados (06/11/2026, rama `claude/ux-movil-e96b31`)
 
 Informe: [UX-MOVIL-2026-11-06](informes/UX-MOVIL-2026-11-06.md). Seis commits locales, sin push. Pasan lint, tipos, `format:check`, 2348 tests y `npm run build`. **Solo hay verificación por tests de código/CSS y, durante el desarrollo, mediciones en emulación 390 × 844; la instancia local no estaba disponible al cerrar, así que la revisión visual final (claro/oscuro) y la prueba en teléfono físico quedan pendientes.**
