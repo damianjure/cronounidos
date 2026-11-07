@@ -1,6 +1,6 @@
 # Continuación de los arreglos de la auditoría UX/UI
 
-> **Traspaso histórico:** los estados de rama, permisos y pendientes de este documento son de la auditoría de su fecha; los slices 0–9 se integraron según [STATUS.md](STATUS.md). Para decisiones y estado vigentes consultar STATUS y DECISIONS.
+> **Traspaso histórico:** los estados de rama, permisos y pendientes de este documento son de la auditoría de su fecha; los slices 0–9 se integraron según [STATUS.md](../STATUS.md). Para decisiones y estado vigentes consultar STATUS y DECISIONS.
 
 
 Documento de continuidad. Estado al 05/11/2026: slices 0–9 construidos en la rama local `feat/ux-audit-fixes-2`, con límites explícitos en STATUS; sin push ni PR. El directorio pedido para Colabora se implementó en slice 8. A-08, FB-C-03, FB-D-01 y FB-E-02/03 quedaron resueltas por decisión del propietario.
@@ -39,7 +39,7 @@ Documento de continuidad. Estado al 05/11/2026: slices 0–9 construidos en la r
 
 No reproducidos hasta ahora (anotados en STATUS): FB-H-01, FB-H-06, desborde del menú «…».
 
-La checklist consolidada de lo que resta certificar —incluidos recorridos de Colabora, simulador, PWA y E2E— está en [STATUS.md](STATUS.md#pendientes-de-verificaci%C3%B3n-ux-sin-cambios-de-producto-autorizados). No hay un cambio de producto pendiente de decisión para estos slices.
+La checklist consolidada de lo que resta certificar —incluidos recorridos de Colabora, simulador, PWA y E2E— está en [STATUS.md](../STATUS.md#pendientes-de-verificaci%C3%B3n-ux-sin-cambios-de-producto-autorizados). No hay un cambio de producto pendiente de decisión para estos slices.
 
 ## Verificación ampliada y offline (pedido posterior del propietario)
 

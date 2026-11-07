@@ -1,6 +1,6 @@
 ## Auditoría UX/UI — slices 0–9 construidos en rama local, 04–05/11/2026
 
-Continuación local en `feat/ux-audit-fixes-2`; sin push, PR, merge, despliegue ni cambios remotos. Se cerraron los arreglos de UX y permisos aprobados para los slices 3–9; los slices 0–2 ya estaban hechos en esta rama. Referencias: [STATUS actual](STATUS.md), [decisiones](DECISIONS.md) y [guía de continuidad](UX-AUDIT-CONTINUATION.md).
+Continuación local en `feat/ux-audit-fixes-2`; sin push, PR, merge, despliegue ni cambios remotos. Se cerraron los arreglos de UX y permisos aprobados para los slices 3–9; los slices 0–2 ya estaban hechos en esta rama. Referencias: [STATUS actual](STATUS.md), [decisiones](DECISIONS.md) y [guía de continuidad](archivo/UX-AUDIT-CONTINUATION.md).
 
 - Slices 3–6: acceso/cuenta y `/salida`; editor/revisión; en vivo, puestos, participantes y equipo; confirmaciones, cobertura, calendario y avisos; lector offline con tokens y temas. La rama contiene `be2c5f0`, `e9f07f3`, `753b23d`, `4f37bbe`, `5c5ed28`, `f3755c3`, `00c5401`, `6ec2f96`, `92e077e`, `9b39e43`, `b02d7e1`, `4eb4acf`, `1f27f08`, `012f689`, `8cdff1a`, `e19028d`, `238cb28`, `16d848f`, `7bd9e9e` y `de7d140` (entre otros de documentación).
 - Slice 7: biblioteca musical de solo lectura para Responsable/Colabora Música y conservación de la autorización de pedidos de Consulta/Pastor; migración `20261105010000_music_library_reader.sql`. Commits `93b9d37`, `783b137`.
@@ -226,7 +226,7 @@ Implementados para todos los roles: componentes compartidos, hoja de actividad, 
 
 **Continuidad de esta sesión (proyecto `crono unidos` en Engram):** PRs [#55](https://github.com/damianjure/cronounidos/pull/55)–[#58](https://github.com/damianjure/cronounidos/pull/58) abiertos como borradores y sin merge; `npm run check`, RLS 451/451, guards/Live 46/46, PGlite roles 19/19 y E2E pública 94 aprobadas/18 omitidas, más revisión independiente sin bloqueos de alcance automatizado. E2E autenticada y `/crono` completas fallidas en job-53 y en la base de job-57; corrección focalizada 10/10 en job-59, lint/tipos/1206 unitarios verdes en job-60; validación manual de roles pendiente; Actions sin ejecutar por facturación. Excepción puntual del propietario autoriza integrar esta cadena a `main` con estas limitaciones; integración todavía pendiente en este corte. No se tocó Supabase real, datos, secretos, permisos ni migraciones. El siguiente trabajo de implementación sale del handoff y requiere decidir su alcance por PR; este registro no autoriza esas fases por sí solo.
 
-- **Traspaso del último sprint:** [documento para Claude](ULTIMO-SPRINT.md), corte29/10: inventario local, cambios aún sin commit, migraciones/contratos, pruebas, pendientes y preparación de Production. No hubo despliegue en ese cierre.
+- **Traspaso del último sprint:** [documento para Claude](archivo/ULTIMO-SPRINT.md), corte29/10: inventario local, cambios aún sin commit, migraciones/contratos, pruebas, pendientes y preparación de Production. No hubo despliegue en ese cierre.
 
 
 ## Carga con esqueleto — 30/10/2026 · rama `feat/skeleton-loading`
@@ -501,7 +501,7 @@ Completado el pedido de [grafo por roles y mapa en ocho paneles](producto/diagra
 2. [UNIFICACION-CODEX.md](UNIFICACION-CODEX.md): A01–A65, existente/objetivo/postergado y trazabilidad.
 3. [DESIGN.md](../DESIGN.md) y paleta objetivo (retirado del árbol; ver [DECISIONS](DECISIONS.md#limpieza-del-árbol--03112026)): azul convencional de PDF, lateral con el fondo general, claro/oscuro y jerarquías elegidas; no aplicados al código.
 4. Referencias conservadas (retirado del árbol; ver [DECISIONS](DECISIONS.md#limpieza-del-árbol--03112026)): 8 maquetas con alcance y 2 copias idénticas de PDFs fuente, con manifest de hashes. Coral en imágenes anteriores es histórico: composición aprobada, color reemplazado.
-5. [ROADMAP-UNIFICACION-CODEX.md](ROADMAP-UNIFICACION-CODEX.md): alcance de continuidad, incluyendo tareas y exportación antes del piloto; secuencia técnica orientativa, sin autorización de ejecución.
+5. [ROADMAP-UNIFICACION-CODEX.md](archivo/ROADMAP-UNIFICACION-CODEX.md): alcance de continuidad, incluyendo tareas y exportación antes del piloto; secuencia técnica orientativa, sin autorización de ejecución.
 
 ### Corrección final A65
 
@@ -963,7 +963,7 @@ Rauno + Web Design Guidelines completadas en el alcance documentado: **4 mejoras
 
 ## Segunda pasada UI — cierre 20/10/2026, Preview lista
 
-Rama `codex/ui-audit-second-pass`, alcance visual aprobado (1B/2A): acceso enfocado, controles distinguibles, navegación activa por sección, listado próximas/historial con búsqueda y paginación, agenda del día en calendario y detalle lateral desktop con navegación anidada mobile conservada. [Cambios, pruebas y límites](UI-SECOND-PASS.md).
+Rama `codex/ui-audit-second-pass`, alcance visual aprobado (1B/2A): acceso enfocado, controles distinguibles, navegación activa por sección, listado próximas/historial con búsqueda y paginación, agenda del día en calendario y detalle lateral desktop con navegación anidada mobile conservada. [Cambios, pruebas y límites](archivo/UI-SECOND-PASS.md).
 
 Vista aditiva `meeting_list` (`security_invoker`, solo SELECT authenticated, sin notas/personas) probada localmente para filtrar metadatos vigentes sin filtrar borradores privados. Propietario autorizó aplicarla al Supabase compartido **después de las pruebas locales** y preparar Preview; **aplicada y verificada remotamente; Preview desplegada, sin promoción a Production**. Production app permanece sin reemplazo; `main` sigue en `3715f73`. Falta aceptación visual del propietario antes de promover.
 

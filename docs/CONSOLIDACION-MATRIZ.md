@@ -36,7 +36,7 @@ No equivale a verificar cada afirmación contra código o Production. La evidenc
 | [DECISIONS.md](DECISIONS.md) | Decisiones con supersesiones | Conservar; aclarar estados posteriores con STATUS y decisiones sin borrar trazabilidad. | No implica despliegue ni ejecución completa. |
 | [ROADMAP.md](ROADMAP.md) | Plan original y seguimiento histórico | Conservar; aclarar estados posteriores con STATUS y decisiones sin borrar trazabilidad. | No implica despliegue ni ejecución completa. |
 | [ROADMAP-V2.md](ROADMAP-V2.md) | Dirección y contratos de evolución | Conservar; aclarar estados posteriores con STATUS y decisiones sin borrar trazabilidad. | No implica despliegue ni ejecución completa. |
-| [ROADMAP-UNIFICACION-CODEX.md](ROADMAP-UNIFICACION-CODEX.md) | Alcance histórico de continuidad | Conservar; aclarar estados posteriores con STATUS y decisiones sin borrar trazabilidad. | No implica despliegue ni ejecución completa. |
+| [ROADMAP-UNIFICACION-CODEX.md](archivo/ROADMAP-UNIFICACION-CODEX.md) | Alcance histórico de continuidad | Conservar; aclarar estados posteriores con STATUS y decisiones sin borrar trazabilidad. | No implica despliegue ni ejecución completa. |
 | [UNIFICACION-CODEX.md](UNIFICACION-CODEX.md) | Trazabilidad A01–A65 | Conservar; aclarar estados posteriores con STATUS y decisiones sin borrar trazabilidad. | No implica despliegue ni ejecución completa. |
 | [ALTA-UNIFICADA-2026-10-21.md](briefs/ALTA-UNIFICADA-2026-10-21.md) | Brief histórico del alta | Conservar dirección y escenarios. | No prueba aceptación posterior. |
 
@@ -44,17 +44,17 @@ No equivale a verificar cada afirmación contra código o Production. La evidenc
 
 | Documento | Función y dictamen | Límite |
 | --- | --- | --- |
-| [UX-AUDIT-CONTINUATION.md](UX-AUDIT-CONTINUATION.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
-| [UX-AUDIT-SLICE-5.md](UX-AUDIT-SLICE-5.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
-| [SPRINT-2-CLOSURE.md](SPRINT-2-CLOSURE.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
-| [SPRINT-3-CLOSURE.md](SPRINT-3-CLOSURE.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
+| [UX-AUDIT-CONTINUATION.md](archivo/UX-AUDIT-CONTINUATION.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
+| [UX-AUDIT-SLICE-5.md](archivo/UX-AUDIT-SLICE-5.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
+| [SPRINT-2-CLOSURE.md](archivo/SPRINT-2-CLOSURE.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
+| [SPRINT-3-CLOSURE.md](archivo/SPRINT-3-CLOSURE.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
 | [archivo/CONTINUIDAD-CODEX-2026-10-28.md](archivo/CONTINUIDAD-CODEX-2026-10-28.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
 | [archivo/PENDIENTES-2026-10-27.md](archivo/PENDIENTES-2026-10-27.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
-| [SPRINT-2.md](SPRINT-2.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
-| [SPRINT-3.md](SPRINT-3.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
-| [SPRINT-4.md](SPRINT-4.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
-| [SPRINT-5.md](SPRINT-5.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
-| [SPRINTS-0-1.md](SPRINTS-0-1.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
+| [SPRINT-2.md](archivo/SPRINT-2.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
+| [SPRINT-3.md](archivo/SPRINT-3.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
+| [SPRINT-4.md](archivo/SPRINT-4.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
+| [SPRINT-5.md](archivo/SPRINT-5.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
+| [SPRINTS-0-1.md](archivo/SPRINTS-0-1.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
 | [archivo/CIERRE-LIMPIEZA-REGRESION-2026-10-29.md](archivo/CIERRE-LIMPIEZA-REGRESION-2026-10-29.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
 | [archivo/CIERRE-PENDIENTES-LOCALES-2026-10-29.md](archivo/CIERRE-PENDIENTES-LOCALES-2026-10-29.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
 | [archivo/REVIEW-2026-10-15.md](archivo/REVIEW-2026-10-15.md) | Conservar evidencia y decisiones del corte; STATUS para seguimiento actual | Lectura íntegra; contraste parcial; no certifica Production actual. |
@@ -106,7 +106,7 @@ No equivale a verificar cada afirmación contra código o Production. La evidenc
 | Documento | Dictamen | Límite |
 | --- | --- | --- |
 | [PRODUCTION-RELEASE.md](PRODUCTION-RELEASE.md) | Conservar evidencia histórica y sus límites; consultar STATUS para estado actual. | Lectura íntegra, sin verificación remota. |
-| [ULTIMO-SPRINT.md](ULTIMO-SPRINT.md) | Conservar evidencia histórica y sus límites; consultar STATUS para estado actual. | Lectura íntegra, sin verificación remota. |
+| [ULTIMO-SPRINT.md](archivo/ULTIMO-SPRINT.md) | Conservar evidencia histórica y sus límites; consultar STATUS para estado actual. | Lectura íntegra, sin verificación remota. |
 | [archivo/CARGA-Y-CONCURRENCIA-2026-10-26.md](archivo/CARGA-Y-CONCURRENCIA-2026-10-26.md) | Conservar evidencia histórica y sus límites; consultar STATUS para estado actual. | Lectura íntegra, sin verificación remota. |
 | [archivo/CIERRE-UX-2026-10-21.md](archivo/CIERRE-UX-2026-10-21.md) | Conservar evidencia histórica y sus límites; consultar STATUS para estado actual. | Lectura íntegra, sin verificación remota. |
 | [archivo/GATES-AB-PRODUCCION-2026-10-29.md](archivo/GATES-AB-PRODUCCION-2026-10-29.md) | Conservar evidencia histórica y sus límites; consultar STATUS para estado actual. | Lectura íntegra, sin verificación remota. |
@@ -124,7 +124,7 @@ No equivale a verificar cada afirmación contra código o Production. La evidenc
 | [REDISENO-PENDIENTES.md](REDISENO-PENDIENTES.md) | Handoff del rediseño, fases, dependencias y pendientes propios de su corte. | Histórico; conservar, usar STATUS actual para pendientes. | Estados, identidad “Papel y tinta” y decisiones no deben trasladarse como vigentes sin contraste. |
 | [REFACTOR-ARCHIVOS-GRANDES.md](REFACTOR-ARCHIVOS-GRANDES.md) | Plan de refactor seguro (extracciones, regresiones, criterio de neutralidad CSS). | Plan histórico no ejecutado; conservar como antecedente, no como deuda confirmada. | Líneas base/umbrales fechados; comparar checkout actual antes de crear tareas. |
 | [REFERENCIA-DESKTOP-TECNOIGLESIA.md](REFERENCIA-DESKTOP-TECNOIGLESIA.md) | Benchmark observacional de patrones y límites de lo que la grabación permite inferir. | Histórico; conservar como insumo, no especificación de producto. | Interacción observada no prueba persistencia, estados de error ni implementación equivalente. |
-| [UI-SECOND-PASS.md](UI-SECOND-PASS.md) | Cierre de segunda pasada en Preview, fixes, CI y límites/rollback. | Histórico; conservar sin presentar como estado actual. | No certifica Production; cifras, CI y servicios deben revalidarse para cualquier release. |
+| [UI-SECOND-PASS.md](archivo/UI-SECOND-PASS.md) | Cierre de segunda pasada en Preview, fixes, CI y límites/rollback. | Histórico; conservar sin presentar como estado actual. | No certifica Production; cifras, CI y servicios deben revalidarse para cualquier release. |
 | [wireframes/README.md](wireframes/README.md) | Índice de artboards locales y sus canvas JSON. | Referencia de navegación; conservar como guía de artefactos. | `*.dc.html` requiere runtime `support.js` no incluido; preview es estático, no evidencia funcional. Links de Artifact no se comprobaron en remoto. |
 
 ## Registro de consolidación — lectura íntegra

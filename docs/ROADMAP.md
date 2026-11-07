@@ -6,7 +6,7 @@ Cada sprint termina con código ejecutable, commits, migraciones reproducibles y
 
 ## Seguimiento — auditoría UX/UI, slices 0–9 (04–05/11/2026)
 
-El trabajo de auditoría UX se llevó a cabo en la rama `feat/ux-audit-fixes-2` como mantenimiento, no como implementación del Roadmap V2. Los slices 0–9 fueron incorporados a `main` por PR #139; sus pruebas, límites y verificaciones pendientes están en [STATUS.md](STATUS.md) y [UX-AUDIT-CONTINUATION.md](UX-AUDIT-CONTINUATION.md). La certificación visual del simulador/PWA y E2E mobile/desktop sigue pendiente. El merge no acredita aplicación de migraciones remotas ni despliegue verificado.
+El trabajo de auditoría UX se llevó a cabo en la rama `feat/ux-audit-fixes-2` como mantenimiento, no como implementación del Roadmap V2. Los slices 0–9 fueron incorporados a `main` por PR #139; sus pruebas, límites y verificaciones pendientes están en [STATUS.md](STATUS.md) y [UX-AUDIT-CONTINUATION.md](archivo/UX-AUDIT-CONTINUATION.md). La certificación visual del simulador/PWA y E2E mobile/desktop sigue pendiente. El merge no acredita aplicación de migraciones remotas ni despliegue verificado.
 
 ## Sprint 0 — Proyecto base (cerrado)
 Next.js App Router TS strict; Tailwind/shadcn, dnd-kit; estructura limpia; tema light/dark/system; navegación Mobile + Desktop, selector de previsualización solo desktop; PWA manifest, íconos y caché prudente; .env.example y README.
@@ -14,16 +14,16 @@ Next.js App Router TS strict; Tailwind/shadcn, dnd-kit; estructura limpia; tema 
 ## Sprint 1 — Datos y autorización (cerrado)
 Migrations Supabase: org/personas/usuarios/equipos/roles/permisos; reuniones y versiones; bloques, contenidos y asignaciones. Auth email con aprobación y altas/invitaciones. RLS por administrador, planificador, responsable, integrante e invitado; seeds ficticios y tests de aislamiento.
 
-## Sprint 2 — Editor (cerrado funcionalmente; ver `SPRINT-2-CLOSURE.md`)
+## Sprint 2 — Editor (cerrado funcionalmente; ver `archivo/SPRINT-2-CLOSURE.md`)
 Crear/editar/publicar/duplicar reuniones con selección de datos y confirmaciones reseteadas; editor timeline drag táctil/mouse/teclado y recálculo; bloques configurables por instancia/plantilla con notas/URLs; A&A con músicos y canciones, mensajes, anuncios, recursos, subactividades paralelas.
 
-## Sprint 3 — Equipos y cobertura (cerrado funcionalmente; ver `SPRINT-3-CLOSURE.md`)
+## Sprint 3 — Equipos y cobertura (cerrado funcionalmente; ver `archivo/SPRINT-3-CLOSURE.md`)
 Confirmaciones manuales individuales/masivas, rechazo y reemplazo con historial; conflictos con excepción; calendario mensual con indicador tipo+estado, roles críticos, próximas 3 reuniones; matriz de cobertura de equipos y roles.
 
-## Sprint 4 — Publicación y Modo en vivo (cerrado funcionalmente; ver `SPRINT-4.md`)
+## Sprint 4 — Publicación y Modo en vivo (cerrado funcionalmente; ver `archivo/SPRINT-4.md`)
 Mantener borrador y publicado separados; vista pública mínima. Operación con cronómetro, hora real vs prevista, ETA, estado en vivo y próximo bloque; sincronización y tolerancia a reconexiones.
 
-## Sprint 5 — Feedback y salida a producción (implementado y Production operativa; aceptación física/piloto pendiente; ver `SPRINT-5.md`)
+## Sprint 5 — Feedback y salida a producción (implementado y Production operativa; aceptación física/piloto pendiente; ver `archivo/SPRINT-5.md`)
 Cierre de reunión, generación idempotente de feedback a +10 min, avisos in-app y email cuando esté configurado; formulario breve y panel estrictamente admin. Pruebas RLS, mobile/desktop, performance y accesibilidad. Integrar Vercel y entorno de producción.
 
 ## Definition of Done

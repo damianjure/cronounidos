@@ -1,6 +1,6 @@
 # Sprint 3 — Equipos y cobertura
 
-> **Corte histórico:** los estados y pendientes de este sprint corresponden a sus fechas. Para estado actual y evidencia posterior consultar [STATUS.md](STATUS.md).
+> **Corte histórico:** los estados y pendientes de este sprint corresponden a sus fechas. Para estado actual y evidencia posterior consultar [STATUS.md](../STATUS.md).
 
 
 ## Estado vigente — 16/10/2026
