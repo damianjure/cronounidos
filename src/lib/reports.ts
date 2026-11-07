@@ -83,3 +83,16 @@ export function timingRows(meeting: TimingMeeting) {
     },
   };
 }
+
+// Whole minutes up to 3 hours; beyond that hours (and days past 2), so a
+// session that closed days late reads "2 d 3 h" and not "4380 min".
+export function durationLabel(minutes: number) {
+  const m = Math.round(Math.abs(minutes));
+  if (m < 180) return `${m} min`;
+  const hours = Math.floor(m / 60);
+  const rest = m % 60;
+  if (hours < 48) return rest ? `${hours} h ${rest} min` : `${hours} h`;
+  const days = Math.floor(hours / 24);
+  const h = hours % 24;
+  return h ? `${days} d ${h} h` : `${days} d`;
+}
