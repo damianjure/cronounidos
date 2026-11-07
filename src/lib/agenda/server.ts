@@ -244,6 +244,7 @@ export async function loadAgenda(id: string): Promise<Agenda> {
         end,
         durationSeconds: b.duration_seconds,
         free: b.kind === "free",
+        header: b.kind === "header",
         guests: [...b.block_guests]
           .sort((x, y) => x.sort_order - y.sort_order)
           .map(({ name, role }) => ({ name, role })),

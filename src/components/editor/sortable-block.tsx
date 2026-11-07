@@ -3,7 +3,11 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, ArrowUp, ArrowDown } from "lucide-react";
 import { BlockIcon } from "./block-icon";
-import { isFreeBlock, type EditorBlock } from "@/lib/editor/model";
+import {
+  isFreeBlock,
+  isHeaderBlock,
+  type EditorBlock,
+} from "@/lib/editor/model";
 import { countLabel, rowPeople } from "@/lib/editor/presentation";
 export function SortableBlock({
   block,
@@ -54,6 +58,7 @@ export function SortableBlock({
     isDragging,
   } = useSortable({ id: block.clientKey });
   const free = isFreeBlock(block);
+  const header = isHeaderBlock(block);
   const who = rowPeople(block, people);
   return (
     <li
@@ -64,7 +69,7 @@ export function SortableBlock({
       }}
       data-drag-key={block.clientKey}
       data-dragging={isDragging || undefined}
-      className={`editor-block ${free ? "is-free" : ""} ${selected ? "selected" : ""} ${keyboardTarget ? "keyboard-target" : ""}`}
+      className={`editor-block ${free ? "is-free" : ""} ${header ? "is-header" : ""} ${selected ? "selected" : ""} ${keyboardTarget ? "keyboard-target" : ""}`}
     >
       <button
         ref={setActivatorNodeRef}
@@ -107,7 +112,13 @@ export function SortableBlock({
         title={block.name}
         onClick={onSelect}
       >
-        {free ? (
+        {header ? (
+          <span className="block-name-line">
+            <strong>
+              <span className="free-label">SECCIÓN</span> · {block.name}
+            </strong>
+          </span>
+        ) : free ? (
           <span className="block-name-line">
             <strong>
               <span className="free-label">LIBRE</span> · {block.name}
@@ -128,7 +139,9 @@ export function SortableBlock({
         onClick={onSelect}
       >
         <small className="block-meta-line">
-          {free ? (
+          {header ? (
+            "Sin tiempo"
+          ) : free ? (
             "Sin actividad"
           ) : (
             <>
@@ -164,24 +177,30 @@ export function SortableBlock({
           </small>
         )}
       </span>
-      <label className="duration-field">
-        <span className="visually-hidden">
-          Duración de {block.name}, minutos
-        </span>
-        <input
-          aria-label={`Duración de ${block.name}, minutos`}
-          type="number"
-          min={0}
-          max={1440}
-          step={0.5}
-          value={block.durationSeconds / 60}
-          disabled={busy}
-          onFocus={onFocusDuration}
-          onChange={(e) => onDuration(Math.round(Number(e.target.value) * 60))}
-          onBlur={onBlurDuration}
-        />
-        <span>min</span>
-      </label>
+      {header ? (
+        <span className="duration-field" aria-hidden="true" />
+      ) : (
+        <label className="duration-field">
+          <span className="visually-hidden">
+            Duración de {block.name}, minutos
+          </span>
+          <input
+            aria-label={`Duración de ${block.name}, minutos`}
+            type="number"
+            min={0}
+            max={1440}
+            step={0.5}
+            value={block.durationSeconds / 60}
+            disabled={busy}
+            onFocus={onFocusDuration}
+            onChange={(e) =>
+              onDuration(Math.round(Number(e.target.value) * 60))
+            }
+            onBlur={onBlurDuration}
+          />
+          <span>min</span>
+        </label>
+      )}
       <div className="move-actions">
         <button
           className="icon-button"

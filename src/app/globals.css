@@ -1052,6 +1052,32 @@ form.auth-form {
   border-color: var(--accent);
   background: var(--wash);
 }
+/* Section header: a title with its time range; the rows under it are indented. */
+.agenda-section {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  align-items: baseline;
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--wash);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+.agenda-section strong {
+  color: var(--accent);
+}
+.agenda-list > li[data-in-section] {
+  margin-left: var(--space-3);
+  border-left: 2px solid var(--line);
+}
+.editor-block.is-header {
+  background: var(--wash);
+  border-color: var(--accent);
+}
+.editor-block.is-header .block-select strong {
+  color: var(--accent);
+}
 /* A coloured edge groups rows by kind (music, speakers, forums); rest rows
    (café, lunch, preparation) are lighter so the talks stand out. */
 .agenda-row[data-tone="music"] { --tone: var(--coverage-stripe-yellow); }

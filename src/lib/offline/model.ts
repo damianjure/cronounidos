@@ -51,18 +51,20 @@ export function projectAgenda(agenda: Agenda): OfflineMeeting {
     id: agenda.meetingId,
     title: agenda.title,
     date: agenda.date,
-    blocks: agenda.blocks.map((block) => ({
-      name: block.name,
-      start: block.start,
-      ...(block.end ? { end: block.end } : {}),
-      durationSeconds: block.durationSeconds,
-      free: !!block.free,
-      songs: (
-        block.sections.find((s) => s.title === "Canciones")?.items ?? []
-      ).map((song) => ({
-        title: song.title,
-        ...(song.text ? { artist: song.text } : {}),
+    blocks: agenda.blocks
+      .filter((block) => !block.header)
+      .map((block) => ({
+        name: block.name,
+        start: block.start,
+        ...(block.end ? { end: block.end } : {}),
+        durationSeconds: block.durationSeconds,
+        free: !!block.free,
+        songs: (
+          block.sections.find((s) => s.title === "Canciones")?.items ?? []
+        ).map((song) => ({
+          title: song.title,
+          ...(song.text ? { artist: song.text } : {}),
+        })),
       })),
-    })),
   };
 }
