@@ -35,13 +35,17 @@ import {
   safeUrl,
   emptyBlock,
   freeBlock,
+  headerBlock,
   isFreeBlock,
+  isHeaderBlock,
+  HEADER_NAME,
   FREE_TIME_NAME,
   splitFullName,
   reorder,
   plannedTimes,
   snapshotSchema,
   defaultCopyOptions,
+  DEFAULT_TIMEZONE,
   copyForPreview,
   validateFields,
   type Catalog,
@@ -175,6 +179,9 @@ export function MeetingEditor({
   const times = plannedTimes(snapshot.metadata, snapshot.blocks);
   const active = snapshot.blocks.find((b) => b.clientKey === selected);
   const activeFree = active ? isFreeBlock(active) : false;
+  const activeHeader = active ? isHeaderBlock(active) : false;
+  // Free time and section headers carry no activity details.
+  const activeLean = activeFree || activeHeader;
   const currentType = catalog.blockTypes.find(
     (t) => t.id === active?.blockTypeId,
   );
@@ -282,7 +289,9 @@ export function MeetingEditor({
     toast(
       isFreeBlock(block)
         ? "Tiempo libre agregado al borrador. Guardá para conservarlo."
-        : "Bloque agregado al borrador. Guardá para conservarlo.",
+        : isHeaderBlock(block)
+          ? "Encabezado agregado al borrador. Guardá para conservarlo."
+          : "Bloque agregado al borrador. Guardá para conservarlo.",
     );
   }
   const edit = (patch: Partial<EditorBlock>) => {
@@ -616,7 +625,7 @@ export function MeetingEditor({
         </label>
         <label className="field">
           Zona horaria
-          <input
+          <select
             value={snapshot.metadata.timezone}
             onChange={(e) =>
               setSnapshot((s) => ({
@@ -624,7 +633,14 @@ export function MeetingEditor({
                 metadata: { ...s.metadata, timezone: e.target.value },
               }))
             }
-          />
+          >
+            <option value={DEFAULT_TIMEZONE}>Buenos Aires (Argentina)</option>
+            {snapshot.metadata.timezone !== DEFAULT_TIMEZONE && (
+              <option value={snapshot.metadata.timezone}>
+                {snapshot.metadata.timezone}
+              </option>
+            )}
+          </select>
         </label>
         {[
           ["meetingTypeId", "Tipo", catalog.meetingTypes],
@@ -821,6 +837,15 @@ export function MeetingEditor({
                 <Plus size={18} />
                 Tiempo libre
               </Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={busy}
+                onClick={() => addBlock(headerBlock())}
+              >
+                <Plus size={18} />
+                Encabezado
+              </Button>
               <PredefinedBlockMenu
                 disabled={busy}
                 onAdd={(key) => addBlock(predefinedBlock(key))}
@@ -975,6 +1000,14 @@ export function MeetingEditor({
               <Plus size={18} />
               Tiempo libre
             </Button>
+            <Button
+              disabled={busy}
+              variant="outline"
+              onClick={() => addBlock(headerBlock())}
+            >
+              <Plus size={18} />
+              Encabezado
+            </Button>
           </div>
         </section>
         <EditorDetail
@@ -984,7 +1017,7 @@ export function MeetingEditor({
           error={error}
           title={active?.name || "Editar actividad"}
           subtitle={
-            active && !activeFree
+            active && !activeLean
               ? editorDetailSubtitle(
                   active.name,
                   currentType?.name,
@@ -1091,13 +1124,15 @@ export function MeetingEditor({
                   </details>
                 </div>
                 <p className="muted detail-context">
-                  {activeFree
-                    ? "Tiempo sin actividad: suma su duración y corre los horarios siguientes."
-                    : blockPresentation(currentType?.name ?? active.name)
-                        .description}
+                  {activeHeader
+                    ? "Título de sección: agrupa las filas que siguen y no suma tiempo."
+                    : activeFree
+                      ? "Tiempo sin actividad: suma su duración y corre los horarios siguientes."
+                      : blockPresentation(currentType?.name ?? active.name)
+                          .description}
                 </p>
                 <nav
-                  hidden={activeFree}
+                  hidden={activeLean}
                   className="detail-section-nav"
                   aria-label="Secciones de la actividad"
                 >
@@ -1119,17 +1154,27 @@ export function MeetingEditor({
                     data-detail-section="activity"
                   >
                     <label className="field">
-                      {activeFree
-                        ? "Nombre (opcional)"
-                        : "Nombre de la actividad"}
+                      {activeHeader
+                        ? "Nombre del encabezado"
+                        : activeFree
+                          ? "Nombre (opcional)"
+                          : "Nombre de la actividad"}
                       <input
                         value={active.name}
                         maxLength={200}
-                        placeholder={activeFree ? FREE_TIME_NAME : undefined}
+                        placeholder={
+                          activeHeader
+                            ? HEADER_NAME
+                            : activeFree
+                              ? FREE_TIME_NAME
+                              : undefined
+                        }
                         onChange={(e) => edit({ name: e.target.value })}
                         onBlur={(e) => {
                           if (activeFree && !e.target.value.trim())
                             edit({ name: FREE_TIME_NAME });
+                          if (activeHeader && !e.target.value.trim())
+                            edit({ name: HEADER_NAME });
                         }}
                       />
                     </label>
@@ -1149,7 +1194,7 @@ export function MeetingEditor({
                         Mostrar en la agenda pública como «Libre»
                       </label>
                     )}
-                    {!activeFree && (
+                    {!activeLean && (
                       <>
                         <label className="field">
                           Equipo principal
@@ -1214,7 +1259,7 @@ export function MeetingEditor({
                     )}
                   </fieldset>
                 </div>
-                {!activeFree && (
+                {!activeLean && (
                   <>
                     <div
                       data-detail-tab="personas"

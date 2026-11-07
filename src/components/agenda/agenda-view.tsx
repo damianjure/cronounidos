@@ -5,6 +5,8 @@ import { DetailSheet, useDetailStack } from "@/components/ui/detail-sheet";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import {
   freeTimeLabel,
+  agendaTone,
+  sectionRange,
   guestLabel,
   type AgendaBlock,
   type AgendaSection,
@@ -32,46 +34,59 @@ export function AgendaView({
       className={`agenda-workspace${side && stack.current ? " with-detail" : ""}`}
     >
       <ol className="agenda-list" aria-label="Actividades del cronograma">
-        {blocks.map((b) => (
-          <li key={b.id}>
-            <button
-              type="button"
-              className={`agenda-row${b.free ? " is-free" : ""}`}
-              aria-expanded={
-                stack.root?.kind === "block" && stack.root.block.id === b.id
+        {blocks.map((b, i) =>
+          b.header ? (
+            <li key={b.id} className="agenda-section">
+              <strong>{b.name}</strong>
+              <span className="muted">{sectionRange(blocks, i)}</span>
+            </li>
+          ) : (
+            <li
+              key={b.id}
+              data-in-section={
+                blocks.slice(0, i).some((x) => x.header) || undefined
               }
-              onClick={() => {
-                onOpen?.(b.id);
-                stack.openRoot({ kind: "block", block: b });
-              }}
             >
-              <time>{b.start}</time>
-              <span>
-                <strong>{b.free ? freeTimeLabel(b.name) : b.name}</strong>
-                {b.relevance && (
-                  <span className="pill agenda-tag">
-                    {b.relevance === "mine" ? "Mío" : "Mi equipo"}
-                  </span>
-                )}
-                <small>
-                  {b.free && b.end ? `${b.start}–${b.end} · ` : ""}
-                  {b.durationSeconds / 60} min
-                  {b.guests?.length
-                    ? ` · Invitado: ${
-                        b.guests.length > 2
-                          ? `${b.guests.slice(0, 2).map(guestLabel).join(", ")} y ${b.guests.length - 2} más`
-                          : b.guests.map(guestLabel).join(", ")
-                      }`
-                    : ""}
-                  {b.teams.length
-                    ? ` · ${b.teams.map((t) => t.name).join(", ")}`
-                    : ""}
-                </small>
-              </span>
-              <ChevronRight size={18} aria-hidden="true" />
-            </button>
-          </li>
-        ))}
+              <button
+                type="button"
+                className={`agenda-row${b.free ? " is-free" : ""}`}
+                data-tone={agendaTone(b)}
+                aria-expanded={
+                  stack.root?.kind === "block" && stack.root.block.id === b.id
+                }
+                onClick={() => {
+                  onOpen?.(b.id);
+                  stack.openRoot({ kind: "block", block: b });
+                }}
+              >
+                <time>{b.start}</time>
+                <span>
+                  <strong>{b.free ? freeTimeLabel(b.name) : b.name}</strong>
+                  {b.relevance && (
+                    <span className="pill agenda-tag">
+                      {b.relevance === "mine" ? "Mío" : "Mi equipo"}
+                    </span>
+                  )}
+                  <small>
+                    {b.free && b.end ? `${b.start}–${b.end} · ` : ""}
+                    {b.durationSeconds / 60} min
+                    {b.guests?.length
+                      ? ` · Invitado: ${
+                          b.guests.length > 2
+                            ? `${b.guests.slice(0, 2).map(guestLabel).join(", ")} y ${b.guests.length - 2} más`
+                            : b.guests.map(guestLabel).join(", ")
+                        }`
+                      : ""}
+                    {b.teams.length
+                      ? ` · ${b.teams.map((t) => t.name).join(", ")}`
+                      : ""}
+                  </small>
+                </span>
+                <ChevronRight size={18} aria-hidden="true" />
+              </button>
+            </li>
+          ),
+        )}
       </ol>
       {!blocks.length && (
         <p className="empty muted">

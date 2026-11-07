@@ -4,7 +4,7 @@ import { useFormFeedback } from "@/components/form-feedback";
 import { useState, useActionState } from "react";
 import { createMeeting } from "@/app/(interno)/cronograma/actions";
 import { Button } from "@/components/ui/button";
-import type { CatalogItem } from "@/lib/editor/model";
+import { DEFAULT_TIMEZONE, type CatalogItem } from "@/lib/editor/model";
 export function NewMeetingForm({
   types,
   series,
@@ -24,7 +24,7 @@ export function NewMeetingForm({
     title: "",
     date: defaultDate ?? "",
     startLocalTime: "10:00",
-    timezone: "America/Argentina/Buenos_Aires",
+    timezone: DEFAULT_TIMEZONE,
     meetingTypeId: "",
     seriesId: "",
     templateId: "",
@@ -125,13 +125,14 @@ export function NewMeetingForm({
         </label>
         <label className="field">
           <RequiredLabel>Zona horaria</RequiredLabel>
-          <input
+          <select
             aria-label="Zona horaria"
             name="timezone"
             {...input("timezone")}
-
             required
-          />
+          >
+            <option value={DEFAULT_TIMEZONE}>Buenos Aires (Argentina)</option>
+          </select>
           {fieldError("timezone")}
         </label>
         <label className="field">

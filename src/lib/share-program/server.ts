@@ -152,32 +152,40 @@ export async function loadShareProgram(id: string): Promise<ShareProgramState> {
     scheduledStart: r.scheduled_start,
     revision: r.revision,
     publishedAt: r.published_at,
-    blocks: blockRows.parse(blocks.data ?? []).map((b) => ({
-      id: b.client_key,
-      name: b.name,
-      durationSeconds: b.duration_seconds,
-      visibility: b.visibility,
-      free: b.kind === "free",
-      people: b.block_assignment_links.flatMap(({ assignments: x }) =>
-        x?.people
-          ? [{ name: fullName(x.people), role: x.roles?.name ?? "Responsable" }]
-          : [],
-      ),
-      guests: [...b.block_guests]
-        .sort((x, y) => x.sort_order - y.sort_order)
-        .map(({ name, role }) => ({ name, role })),
-      subactivities: [...b.block_subactivities]
-        .sort((x, y) => x.offset_seconds - y.offset_seconds)
-        .map((s) => ({
-          title: s.title,
-          offsetSeconds: s.offset_seconds,
-          durationSeconds: s.duration_seconds,
-          person: s.people ? fullName(s.people) : null,
-        })),
-      songs: [...b.block_songs]
-        .sort((x, y) => x.sort_order - y.sort_order)
-        .flatMap(({ songs }) => (songs ? [songs.title] : [])),
-    })),
+    blocks: blockRows
+      .parse(blocks.data ?? [])
+      .filter((b) => b.kind !== "header")
+      .map((b) => ({
+        id: b.client_key,
+        name: b.name,
+        durationSeconds: b.duration_seconds,
+        visibility: b.visibility,
+        free: b.kind === "free",
+        people: b.block_assignment_links.flatMap(({ assignments: x }) =>
+          x?.people
+            ? [
+                {
+                  name: fullName(x.people),
+                  role: x.roles?.name ?? "Responsable",
+                },
+              ]
+            : [],
+        ),
+        guests: [...b.block_guests]
+          .sort((x, y) => x.sort_order - y.sort_order)
+          .map(({ name, role }) => ({ name, role })),
+        subactivities: [...b.block_subactivities]
+          .sort((x, y) => x.offset_seconds - y.offset_seconds)
+          .map((s) => ({
+            title: s.title,
+            offsetSeconds: s.offset_seconds,
+            durationSeconds: s.duration_seconds,
+            person: s.people ? fullName(s.people) : null,
+          })),
+        songs: [...b.block_songs]
+          .sort((x, y) => x.sort_order - y.sort_order)
+          .flatMap(({ songs }) => (songs ? [songs.title] : [])),
+      })),
   };
   return {
     kind: "ready",

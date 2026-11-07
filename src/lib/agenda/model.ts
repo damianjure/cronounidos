@@ -7,6 +7,7 @@ import {
   type EditorSnapshot,
   plannedTimes,
   isFreeBlock,
+  isHeaderBlock,
   FREE_TIME_NAME,
 } from "@/lib/editor/model";
 
@@ -31,6 +32,8 @@ export type AgendaBlock = {
   durationSeconds: number;
   // Free time: no activity, shown as «Libre».
   free?: boolean;
+  // Section title: no time, no people; groups the rows that follow.
+  header?: boolean;
   people: AgendaPerson[];
   // One-time guests: name and role, not directory people.
   guests?: AgendaGuest[];
@@ -92,6 +95,36 @@ export function resourceHref(id: string, url: string | null, hasFile: boolean) {
   if (hasFile) return appPath(`/recursos/${z.uuid().parse(id)}`);
   return safeUrl.safeParse(url).success ? url! : undefined;
 }
+// «09:30–12:30»: from the first row after a header to the end of the last row
+// before the next header (or the end of the day).
+export function sectionRange(
+  blocks: Pick<AgendaBlock, "header" | "start" | "end">[],
+  index: number,
+) {
+  const rows: typeof blocks = [];
+  for (let i = index + 1; i < blocks.length && !blocks[i].header; i++)
+    rows.push(blocks[i]);
+  const first = rows[0];
+  const last = rows[rows.length - 1];
+  return first && last?.end ? `${first.start}–${last.end}` : "";
+}
+// Visual group of a row so a long day reads in chunks. Derived from what the
+// block already says (name, guests, teams); nothing is stored for it.
+export type AgendaTone = "music" | "speaker" | "forum" | "rest";
+const REST_NAME =
+  /^(café|cafe|almuerzo|descanso|preparación|preparacion|break)(?!\p{L})/iu;
+const MUSIC_NAME = /alabanza|adoración|adoracion|música|musica/i;
+export function agendaTone(
+  b: Pick<AgendaBlock, "name" | "free" | "guests" | "teams">,
+): AgendaTone | undefined {
+  const name = b.name.trim();
+  if (b.free || REST_NAME.test(name)) return "rest";
+  if (/^foro(?!\p{L})/iu.test(name)) return "forum";
+  if (MUSIC_NAME.test(name) || b.teams.some((t) => MUSIC_NAME.test(t.name)))
+    return "music";
+  if (b.guests?.length) return "speaker";
+  return undefined;
+}
 export function freeTimeLabel(name: string) {
   const own = name.trim();
   return own && own !== FREE_TIME_NAME ? `Libre · ${own}` : "Libre";
@@ -128,6 +161,7 @@ export function editorAgenda(
       end: times[index].endLabel,
       durationSeconds: b.durationSeconds,
       free: isFreeBlock(b),
+      header: isHeaderBlock(b),
       guests: b.guests,
       people,
       teams: [...teamIds].flatMap((id) => {

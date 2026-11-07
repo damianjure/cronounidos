@@ -100,9 +100,10 @@ export const blockSchema = z.object({
   name: z.string().trim().min(1).max(200),
   durationSeconds: z.number().int().min(0).max(86400),
   visibility: z.enum(["public", "internal"]),
-  // "free" is time without an activity ("Tiempo libre"). Older snapshots
-  // have no kind: they are activities.
-  kind: z.enum(["activity", "free"]).optional(),
+  // "free" is time without an activity ("Tiempo libre"); "header" is a named
+  // section title with no time. Older snapshots have no kind: they are
+  // activities.
+  kind: z.enum(["activity", "free", "header"]).optional(),
   notes: z.string().max(12000),
   // "Indicación para en vivo": shown to the operator in the Sigue card.
   liveNote: z.string().trim().max(140).default(""),
@@ -119,6 +120,8 @@ export const blockSchema = z.object({
   parts: z.array(partSchema).max(MAX_BLOCK_PARTS).default([]),
   subactivities: z.array(subactivitySchema).max(100),
 });
+/** The only zone offered in the editor; stored values from before stay valid. */
+export const DEFAULT_TIMEZONE = "America/Argentina/Buenos_Aires";
 export const metadataSchema = z.object({
   title: z.string().trim().min(1).max(200),
   date: z
@@ -163,18 +166,26 @@ export const snapshotSchema = z
           path: ["blocks", index],
         });
       keys.add(b.clientKey);
+      if (isHeaderBlock(b) && b.durationSeconds !== 0)
+        ctx.addIssue({
+          code: "custom",
+          message: "Un encabezado no lleva tiempo.",
+          path: ["blocks", index, "durationSeconds"],
+        });
       if (
-        isFreeBlock(b) &&
+        (isFreeBlock(b) || isHeaderBlock(b)) &&
         (b.responsibles.length || b.subactivities.length || b.guests.length)
       )
         ctx.addIssue({
           code: "custom",
-          message: "El tiempo libre no lleva responsables ni paralelas.",
+          message: isHeaderBlock(b)
+            ? "Un encabezado no lleva responsables ni paralelas."
+            : "El tiempo libre no lleva responsables ni paralelas.",
           path: ["blocks", index],
         });
       if (b.parts.length) {
         const total = b.parts.reduce((n, p) => n + p.durationSeconds, 0);
-        if (isFreeBlock(b) || total !== b.durationSeconds)
+        if (isFreeBlock(b) || isHeaderBlock(b) || total !== b.durationSeconds)
           ctx.addIssue({
             code: "custom",
             message: "Las partes deben sumar la duración del bloque.",
@@ -342,6 +353,14 @@ export function addGuest(
 export const FREE_TIME_NAME = "Tiempo libre";
 export function isFreeBlock(block: Pick<EditorBlock, "kind">) {
   return block.kind === "free";
+}
+export function isHeaderBlock(block: Pick<EditorBlock, "kind">) {
+  return block.kind === "header";
+}
+export const HEADER_NAME = "Nueva sección";
+// A section title: named, no time, nothing assigned to it.
+export function headerBlock(name = HEADER_NAME): EditorBlock {
+  return { ...emptyBlock(name), kind: "header", durationSeconds: 0 };
 }
 export function freeBlock(): EditorBlock {
   return { ...emptyBlock(FREE_TIME_NAME), kind: "free" };

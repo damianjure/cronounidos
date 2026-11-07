@@ -79,6 +79,7 @@ export default async function Participants({
           .from("meeting_blocks")
           .select("client_key,name,sort_order")
           .eq("revision_id", revisionId)
+          .neq("kind", "header")
           .order("sort_order")
       ).data ?? [])
     : [];
