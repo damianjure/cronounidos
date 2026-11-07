@@ -3,17 +3,27 @@ import { AdminTabs } from "@/components/admin/admin-tabs";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { requireAccess } from "@/lib/auth";
 import { dateLabel, timeLabel } from "@/lib/date-label";
-import { reportRange, timingReport, timingRows } from "@/lib/reports";
+import {
+  durationLabel,
+  reportRange,
+  timingReport,
+  timingRows,
+} from "@/lib/reports";
 type Report = {
   teams: { team: string; required: number; confirmed: number }[];
   people: { person: string; assignments: number; declined: number }[];
 };
 const zone = "America/Argentina/Buenos_Aires";
-// Signed whole minutes, with a true minus sign: "+2 min", "−4 min".
+// Signed duration, with a true minus sign: "+2 min", "−4 min", "+2 d 3 h".
 const signed = (value: number | null) =>
   value === null
     ? "—"
-    : `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value)} min`;
+    : `${value > 0 ? "+" : value < 0 ? "−" : ""}${durationLabel(value)}`;
+// "28 de 30 min" while both are short; otherwise each side gets its unit.
+const ranOf = (actual: number, planned: number) =>
+  actual < 180 && planned < 180
+    ? `${actual} de ${planned} min`
+    : `${durationLabel(actual)} de ${durationLabel(planned)}`;
 const percent = (part: number, total: number) =>
   total ? `${Math.round((part / total) * 100)}%` : "—";
 type Figure = { state: "ok" | "warn" | "bad" | "none"; text: string };
@@ -214,7 +224,7 @@ export default async function Reports({
                     <span>
                       <span className="muted">Duró</span>
                       <strong>
-                        {summary.actualMinutes} de {summary.plannedMinutes} min
+                        {ranOf(summary.actualMinutes, summary.plannedMinutes)}
                       </strong>
                       <span className="muted">{signed(summary.totalDiff)}</span>
                     </span>
@@ -244,11 +254,11 @@ export default async function Reports({
                             : "No ejecutada"}
                         </td>
                         <td>{signed(row.startDiff)}</td>
-                        <td>{row.plannedMinutes} min</td>
+                        <td>{durationLabel(row.plannedMinutes)}</td>
                         <td>
                           {row.actualMinutes === null
                             ? "—"
-                            : `${row.actualMinutes} min`}
+                            : durationLabel(row.actualMinutes)}
                         </td>
                         <td>{signed(row.durationDiff)}</td>
                       </tr>

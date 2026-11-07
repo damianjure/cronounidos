@@ -5051,10 +5051,40 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 }
 .catalog-details > summary {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: var(--space-2);
   min-height: 44px;
   cursor: pointer;
   font-weight: var(--weight-strong);
+}
+/* Only the name wraps; version and field count stay on one line so rows align. */
+.catalog-details > summary > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.catalog-details > summary > .pill,
+.catalog-details > summary > .muted {
+  flex: none;
+  white-space: nowrap;
+}
+/* Live console: the bottom navigation is hidden so the action bar is the only
+   fixed bar; «Salir» in the heading is the way out. */
+.shell[data-live] {
+  --bottom-nav-h: 0px;
+}
+.shell[data-live] .bottom-nav {
+  display: none;
+}
+.live-exit {
+  gap: var(--space-2);
+}
+@media (max-width: 1023px) {
+  .live-heading {
+    padding-right: calc(44px + 96px + var(--space-3));
+  }
+  .live-heading .editor-toolbar .button.live-exit {
+    width: auto;
+    padding: 0 var(--space-3);
+  }
 }
