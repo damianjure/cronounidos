@@ -278,3 +278,19 @@ begin
   return result;
 end
 $function$;
+
+-- The area-prep picker lists activities, not section titles.
+CREATE OR REPLACE FUNCTION public.list_area_blocks(p_meeting uuid, p_team uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare m public.meetings;
+begin
+  select * into m from public.meetings where id = p_meeting;
+  if m.id is null or not private.can_see_area(m.org_id, m.id, p_team) then raise exception 'Forbidden'; end if;
+  return coalesce((
+    select jsonb_agg(jsonb_build_object('blockKey', b.client_key, 'name', b.name, 'durationSeconds', b.duration_seconds) order by b.sort_order)
+    from public.meeting_blocks b where b.revision_id = coalesce(m.draft_revision_id, m.published_revision_id) and b.kind <> 'header'), '[]'::jsonb);
+end $function$;
