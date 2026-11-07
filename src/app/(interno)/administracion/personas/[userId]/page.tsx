@@ -125,8 +125,8 @@ export default async function AdminMemberCard({
         <input type="hidden" name="orgId" value={a.orgId} />
         <input type="hidden" name="userId" value={userId} />
         <h2>1. Persona del directorio</h2>
-        <label>
-          Vincular con{" "}
+        <label className="field">
+          Vincular con
           <select name="personId" defaultValue={profile?.person_id ?? ""}>
             <option value="">Sin vincular</option>
             {people.data?.map((p) => (
@@ -144,8 +144,8 @@ export default async function AdminMemberCard({
         <ul className="member-list">
           {teams.data?.map((t) => (
             <li key={t.id}>
-              <label>
-                {t.name}{" "}
+              <label className="field">
+                {t.name}
                 <select name={`area:${t.id}`} defaultValue={levelOf(t.id)}>
                   <option value="">Sin rol en esta área</option>
                   {selectableLevels(levelOf(t.id) as AreaLevel | "").map(
@@ -161,8 +161,8 @@ export default async function AdminMemberCard({
           ))}
         </ul>
         <h2>3. Rol especial (opcional)</h2>
-        <label>
-          Rol especial{" "}
+        <label className="field">
+          Rol especial
           <select name="special" defaultValue={currentSpecial ?? ""}>
             <option value="">{specialRoleLabel(null)}</option>
             {specialRoles.map((r) => (

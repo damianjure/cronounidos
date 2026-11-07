@@ -23,20 +23,28 @@ const uid = (n: number) =>
   `40000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const rows: Record<string, unknown[]> = {
   directory_access_requests: [],
-  teams: [{ id: uid(5), name: "Música" }],
+  teams: [
+    { id: uid(5), name: "Música", active: true },
+    { id: uid(6), name: "Archivado", active: false },
+  ],
   people: [],
   permission_grants: [
     { id: uid(20), subject_user_id: uid(2), permission: "plan", team_id: null },
   ],
 };
 let pendingRows: unknown[] = [];
+let inbox: unknown = true;
 const mount = () => {
   m.access.mockResolvedValue({
     state: "approved",
     orgId: "org",
     user: { id: uid(1) },
     client: {
-      rpc: () => Promise.resolve({ data: true, error: null }),
+      rpc: (name: string) =>
+        Promise.resolve({
+          data: name === "list_team_join_requests" ? inbox : true,
+          error: null,
+        }),
       from: (table: string) => {
         const c: Record<string, unknown> = {};
         let notPending = false;
@@ -181,7 +189,7 @@ it("task tabs and hiding apply only on phones", () => {
   const css = readFileSync("src/app/globals.css", "utf8");
   expect(css).toMatch(/\.admin-views \{ display: none; \}/);
   expect(css).toMatch(
-    /@media \(max-width: 700px\) \{\s*\.admin-views \{ display: flex;[\s\S]*?\.admin-view\[data-active="false"\] \{ display: none; \}/,
+    /@media \(max-width: 700px\) \{[\s\S]*?\.admin-views \{\s*display: flex;[\s\S]*?\.admin-view\[data-active="false"\] \{ display: none; \}/,
   );
 });
 
@@ -206,4 +214,56 @@ it("states once what approving does and does not do, with no team field by defau
   expect(text).not.toContain("La aprobación agrega permisos iniciales");
   expect(html).toContain("Aprobar acceso");
   expect(html).not.toContain('name="teamId" aria-label="Equipo"');
+});
+
+it("offers only active teams in the permission scope and the approval, and no retired profiles", async () => {
+  pendingRows = [
+    {
+      id: uid(31),
+      user_id: uid(4),
+      status: "pending",
+      profiles: { display_name: "Marcos", email: "m@x" },
+    },
+  ];
+  mount();
+  const html = await render();
+  expect(html).toContain("Toda la organización");
+  expect(html).toContain("Música");
+  expect(html).not.toContain("Archivado");
+  expect(html).toContain('value="leader"');
+  expect(html).not.toContain('value="editor"');
+  expect(html).not.toContain('value="planner"');
+  expect(html).not.toContain("El Editor gestiona");
+});
+
+it("does not show an empty «Solicitudes para sumarse a equipos» above the account requests", async () => {
+  pendingRows = [
+    {
+      id: uid(32),
+      user_id: uid(4),
+      status: "pending",
+      profiles: { display_name: "Marcos", email: "m@x" },
+    },
+  ];
+  inbox = [];
+  mount();
+  try {
+    const html = await render();
+    expect(html).not.toContain("Solicitudes para sumarse a equipos");
+    expect(html).toContain("Solicitudes pendientes");
+    inbox = [{ id: uid(40), personName: "Marcos", teamName: "Música" }];
+    expect(await render()).toContain("Solicitudes para sumarse a equipos");
+  } finally {
+    inbox = true;
+  }
+});
+
+it("the second level of Accesos is underlined, not another row of pills", () => {
+  const css = readFileSync("src/app/globals.css", "utf8");
+  const block = css.match(/\.admin-views a \{[^}]*\}/)![0];
+  expect(block).toContain("border-radius: 0");
+  expect(block).toContain("border-bottom: 3px solid transparent");
+  expect(css).toMatch(
+    /\.admin-views a\[aria-current="page"\] \{\s*border-bottom-color: var\(--accent\)/,
+  );
 });

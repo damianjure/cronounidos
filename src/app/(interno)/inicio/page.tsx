@@ -168,7 +168,9 @@ export default async function Dashboard() {
   // What needs the person now; each line has one action that goes where it
   // gets done.
   // A person who cannot edit already gets "Respondé tus asignaciones" as
-  // their next step, so the same count is not repeated as a to-do row.
+  // their next step, and one who can edit sees «Tus asignaciones» open right
+  // below, so the same count is repeated as a to-do row only when permissions
+  // could not be read and neither of those appears.
   const nextStepAsksToRespond = !canEdit && !permissionsFailed;
   // That step then shows the first assignment itself, so every assignment
   // appears once: the first in the step, the rest under «Otras asignaciones».
@@ -184,7 +186,7 @@ export default async function Dashboard() {
     stepShowsAssignment && nextIsAssigned && totalAreas === 0;
   const todo = [
     assignments.length > 0 &&
-      !nextStepAsksToRespond && {
+      permissionsFailed && {
         tag: "Asignación",
         label: `${assignments.length} ${
           assignments.length === 1
@@ -261,7 +263,7 @@ export default async function Dashboard() {
             <p className="muted">Todavía no tenés un área asignada.</p>
           )}
           <form action={acknowledgeWelcome}>
-            <SubmitButton>Listo</SubmitButton>
+            <SubmitButton variant="outline">Listo</SubmitButton>
           </form>
         </section>
       )}
@@ -348,6 +350,11 @@ export default async function Dashboard() {
                 {dateLabel(nextMeeting.date)}
               </time>
             </p>
+          )}
+          {nextCard.live && canEdit && (
+            <Button asChild>
+              <Link href={`/en-vivo/${nextMeeting.id}`}>Abrir en vivo</Link>
+            </Button>
           )}
           {totalAreas > 0 && (
             <>
