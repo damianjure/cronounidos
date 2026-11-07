@@ -42,6 +42,7 @@ import {
   plannedTimes,
   snapshotSchema,
   defaultCopyOptions,
+  DEFAULT_TIMEZONE,
   copyForPreview,
   validateFields,
   type Catalog,
@@ -616,7 +617,7 @@ export function MeetingEditor({
         </label>
         <label className="field">
           Zona horaria
-          <input
+          <select
             value={snapshot.metadata.timezone}
             onChange={(e) =>
               setSnapshot((s) => ({
@@ -624,7 +625,14 @@ export function MeetingEditor({
                 metadata: { ...s.metadata, timezone: e.target.value },
               }))
             }
-          />
+          >
+            <option value={DEFAULT_TIMEZONE}>Buenos Aires (Argentina)</option>
+            {snapshot.metadata.timezone !== DEFAULT_TIMEZONE && (
+              <option value={snapshot.metadata.timezone}>
+                {snapshot.metadata.timezone}
+              </option>
+            )}
+          </select>
         </label>
         {[
           ["meetingTypeId", "Tipo", catalog.meetingTypes],

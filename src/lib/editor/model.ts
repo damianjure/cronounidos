@@ -119,6 +119,8 @@ export const blockSchema = z.object({
   parts: z.array(partSchema).max(MAX_BLOCK_PARTS).default([]),
   subactivities: z.array(subactivitySchema).max(100),
 });
+/** The only zone offered in the editor; stored values from before stay valid. */
+export const DEFAULT_TIMEZONE = "America/Argentina/Buenos_Aires";
 export const metadataSchema = z.object({
   title: z.string().trim().min(1).max(200),
   date: z
