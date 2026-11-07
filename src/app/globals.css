@@ -1352,7 +1352,8 @@ h1 {
 /* Approved coverage study: dense table, readable single-meeting mobile view. */
 .coverage-month { margin-block: var(--space-5) var(--space-3); }
 .coverage-month::first-letter { text-transform: uppercase; }
-.coverage-table-scroll { margin-block: var(--space-5); overflow: auto; max-height: 70vh; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+/* contain: paint keeps the sticky header cells from widening the document scroll. */
+.coverage-table-scroll { margin-block: var(--space-5); overflow: auto; contain: paint; max-height: 70vh; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 .coverage-table-scroll table { border-collapse: separate; border-spacing: 0; width: 100%; }
 .coverage-table-scroll caption { text-align: left; padding: var(--space-4) var(--space-5); color: var(--muted); }
 .coverage-table-scroll th, .coverage-table-scroll td { padding: var(--space-4) var(--space-5); min-width: 185px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
@@ -2246,6 +2247,9 @@ a.directory-chip {
 .field textarea,
 .field input,
 .field select,
+.field-group > input:not([type="checkbox"], [type="radio"], [type="hidden"]),
+.field-group > select,
+.field-group > textarea,
 .duration-field input {
   border-color: var(--control);
   font-size: var(--text-md);
@@ -3857,26 +3861,34 @@ main p > a:only-child {
 /* Accesos by task: only on phones; desktop keeps every section visible. */
 .admin-views { display: none; }
 @media (max-width: 700px) {
-  .admin-views { display: flex; gap: var(--space-2); margin-bottom: var(--space-4); overflow-x: auto; }
+  /* Second level: underlined tabs, so they read as views inside the section
+     chosen above, not as another row of the same pills. */
+  .admin-views {
+    display: flex;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+    overflow-x: auto;
+    border-bottom: 1px solid var(--line);
+  }
   .admin-views a {
     flex: none;
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    padding: 0 var(--space-4);
-    border: 1px solid var(--control);
-    border-radius: var(--radius-pill);
-    background: var(--panel);
-    color: var(--text);
+    padding: 0 var(--space-1);
+    border: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--muted);
     font-size: var(--text-sm);
     white-space: nowrap;
     text-decoration: none;
   }
   .admin-views a[aria-current="page"] {
-    background: var(--wash);
-    border-color: var(--accent);
-    color: var(--accent);
-    font-weight: var(--weight-strong);
+    border-bottom-color: var(--accent);
+    color: var(--text);
+    font-weight: var(--weight-bold);
   }
   .admin-view[data-active="false"] { display: none; }
   /* Accounts: name and state, then both actions on one row instead of stacked. */

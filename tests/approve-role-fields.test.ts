@@ -16,7 +16,7 @@ const render = (role: string) => {
 };
 
 describe("approve role fields", () => {
-  it.each(["member", "editor", "planner", "admin"])(
+  it.each(["member", "admin"])(
     "does not offer or submit a team for %s",
     (role) => {
       const html = render(role);
@@ -25,6 +25,14 @@ describe("approve role fields", () => {
       expect(html).not.toContain("Sin equipo");
     },
   );
+
+  it("no longer offers the retired Editor and Planificador profiles", () => {
+    const html = render("member");
+    expect(html).not.toContain('value="editor"');
+    expect(html).not.toContain('value="planner"');
+    expect(html).toContain('value="leader"');
+    expect(html).toContain('value="admin"');
+  });
 
   it("asks for a required team only for Responsable de equipo", () => {
     const html = render("leader");

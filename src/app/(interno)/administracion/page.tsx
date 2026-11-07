@@ -100,9 +100,12 @@ export default async function Admin({
   );
   const { data: teams, error: teamsError } = await a.client
     .from("teams")
-    .select("id,name")
+    .select("id,name,active")
     .eq("org_id", a.orgId);
   if (teamsError) throw new Error("No se pudieron consultar los equipos.");
+  // Archived teams keep their name for old requests and grants, but cannot be
+  // chosen in a new approval or permission.
+  const activeTeams = (teams ?? []).filter((t) => t.active);
   const [
     { data: members, error: membersError },
     { data: people, error: peopleError },
@@ -162,9 +165,13 @@ export default async function Admin({
         pending={pendingCount}
         accounts={members?.length ?? 0}
       />
-      <div {...section("solicitudes")}>
-        <TeamRequestInbox {...teamRequests} />
-      </div>
+      {/* An empty inbox says nothing the account requests below do not, and
+          would push them down: it appears only with rows or an error. */}
+      {(teamRequests.error || teamRequests.rows.length > 0) && (
+        <div {...section("solicitudes")}>
+          <TeamRequestInbox {...teamRequests} />
+        </div>
+      )}
       {params.error === "ultimo-admin" ? (
         <p role="alert" className="notice error">
           No se puede quitar el último permiso de administración: dejá a otra
@@ -192,8 +199,7 @@ export default async function Admin({
             <p className="muted">
               Aprobar da acceso a la aplicación y agrega los permisos del perfil
               elegido; no quita permisos anteriores. No te pone en ningún
-              equipo: eso se asigna aparte. El Editor gestiona cronogramas y
-              contenidos, sin contactos, cuentas ni permisos.
+              equipo: eso se asigna aparte.
             </p>
             <ul className="member-list">
               {pendingMembers.map((m) => {
@@ -225,7 +231,7 @@ export default async function Admin({
                     <form action={approveMember}>
                       <input type="hidden" name="orgId" value={a.orgId} />
                       <input type="hidden" name="userId" value={m.user_id} />
-                      <ApproveRoleFields teams={teams ?? []} />
+                      <ApproveRoleFields teams={activeTeams} />
                       <SubmitButton>Aprobar acceso</SubmitButton>
                     </form>
                   </li>
@@ -467,7 +473,7 @@ export default async function Admin({
                       Ámbito{" "}
                       <select name="teamId">
                         <option value="">Toda la organización</option>
-                        {teams?.map((t) => (
+                        {activeTeams.map((t) => (
                           <option key={t.id} value={t.id}>
                             {t.name}
                           </option>

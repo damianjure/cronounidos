@@ -24,8 +24,6 @@ export function ApproveRoleFields({
         >
           <option value="member">Integrante</option>
           <option value="leader">Responsable de equipo</option>
-          <option value="editor">Editor de cronogramas y contenidos</option>
-          <option value="planner">Planificador</option>
           <option value="admin">Administrador</option>
         </select>
       </label>

@@ -8,6 +8,7 @@ const m = vi.hoisted(() => ({
   upcoming: [] as unknown[],
   notifications: 0,
   name: "Ana Pérez" as string | null,
+  live: null as string | null,
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
@@ -50,6 +51,7 @@ beforeEach(() => {
   m.upcoming = upcoming;
   m.notifications = 0;
   m.name = "Ana Pérez";
+  m.live = null;
   m.roles.mockResolvedValue(admin);
   m.rpc.mockImplementation(async (name: string) => {
     if (name === "area_overview")
@@ -83,7 +85,11 @@ beforeEach(() => {
           return {
             select: () => ({
               eq: () => ({
-                maybeSingle: () => Promise.resolve({ data: null, error: null }),
+                maybeSingle: () =>
+                  Promise.resolve({
+                    data: m.live ? { status: m.live } : null,
+                    error: null,
+                  }),
               }),
             }),
           };
@@ -216,4 +222,21 @@ it("an Integrante does not get that link", async () => {
     areas: [{ teamId: T1, name: "Anfitriones", level: "collaborator" }],
   });
   expect(await render()).not.toContain('href="/mi-area">Mi área</a>');
+});
+
+it("with the meeting running, the primary action is «Abrir en vivo» and the areas link stays secondary", async () => {
+  m.live = "running";
+  const html = await render();
+  expect(html).toContain("Reunión en curso");
+  expect(html).toMatch(
+    new RegExp(`href="/en-vivo/${M1}"[^>]*>Abrir en vivo</a>`),
+  );
+  expect(html).toContain("Completar áreas pendientes");
+  expect(html.indexOf("Abrir en vivo")).toBeLessThan(
+    html.indexOf("Completar áreas pendientes"),
+  );
+});
+
+it("without a running meeting there is no «Abrir en vivo»", async () => {
+  expect(await render()).not.toContain("Abrir en vivo");
 });

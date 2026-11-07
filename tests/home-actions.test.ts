@@ -265,12 +265,13 @@ it("opens with the next meeting, then what to do, before the long sections", asy
   });
   const html = renderToStaticMarkup(await Dashboard());
   const hero = html.indexOf("Próxima reunión");
-  const todo = html.indexOf("Falta resolver");
   expect(hero).toBeGreaterThan(-1);
   expect(html.indexOf("Reunión dominical")).toBeGreaterThan(hero);
-  expect(todo).toBeGreaterThan(hero);
-  expect(html.indexOf("Tus asignaciones")).toBeGreaterThan(todo);
-  expect(html).toContain("1 asignación por responder");
+  // Who can edit sees the assignments open below, so the same count is not
+  // also a «Falta resolver» row.
+  expect(html).not.toContain("Falta resolver");
+  expect(html).not.toContain("1 asignación por responder");
+  expect(html.indexOf("Tus asignaciones")).toBeGreaterThan(hero);
   // A planner opens the meeting in the editor; the hero links there.
   expect(html).toContain(
     'href="/cronograma/66666666-6666-4666-8666-666666666666"',
