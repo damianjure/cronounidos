@@ -5099,6 +5099,126 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   }
 }
 
+/* ==== Pase de alineación y ritmo vertical ====
+   «Vista Mobile» en la compu muestra una caja de 430px dentro de un navegador
+   ancho: los @media (max-width) del celular no se activan ahí. Se espejan
+   acá solo las reglas móviles que cambian espaciado, para que la vista previa
+   se vea igual que un celular real. */
+.shell[data-preview="mobile"] .main { padding-inline: var(--space-4); }
+.shell[data-preview="mobile"] .panel { padding: var(--space-4); }
+.shell[data-preview="mobile"] .settings-row {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.shell[data-preview="mobile"] .member-list .member-row { display: block; }
+.shell[data-preview="mobile"] .main:has(.schedule-bar) > .panel {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.shell[data-preview="mobile"] .main:has(.schedule-bar) .page-heading { gap: var(--space-3); }
+.shell[data-preview="mobile"] .main:has(.schedule-bar) .page-heading .editor-toolbar { display: flex; width: 100%; }
+.shell[data-preview="mobile"] .main:has(.schedule-bar) .page-heading .editor-toolbar > .button { flex: 1; min-height: 48px; }
+.shell[data-preview="mobile"] .calendar-panel { padding: var(--space-2); }
+.shell[data-preview="mobile"] .calendar-grid { gap: 1px; }
+.shell[data-preview="mobile"] .calendar-day { padding: 0; position: relative; min-height: 44px; }
+.shell[data-preview="mobile"] .calendar-day h3 { padding: 0; }
+.shell[data-preview="mobile"] .calendar-day h3 .calendar-day-select { width: calc(100% + 2px); margin-inline: -1px; }
+.shell[data-preview="mobile"] .calendar-day > details,
+.shell[data-preview="mobile"] .calendar-day > .calendar-meeting { display: none; }
+.shell[data-preview="mobile"] .calendar-day-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3px;
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  pointer-events: none;
+}
+.shell[data-preview="mobile"] .calendar-legend { display: none; }
+.shell[data-preview="mobile"] .calendar-legend-fold { display: block; margin: var(--space-2) 0; }
+.shell[data-preview="mobile"] .calendar-legend-fold summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.shell[data-preview="mobile"] .calendar-legend-fold ul { margin: var(--space-1) 0; padding-left: var(--space-4); }
+.shell[data-preview="mobile"] .calendar-day .calendar-add { position: absolute; width: 1px; height: 1px; min-height: 0; min-width: 0; overflow: hidden; clip-path: inset(50%); }
+.shell[data-preview="mobile"] .calendar-day .calendar-add:focus-visible { width: 44px; height: 44px; clip-path: none; background: var(--panel); z-index: 1; }
+
+/* Título con píldora o contador: centrados entre sí, no sobre la línea base. */
+h2:has(> .pill),
+h3:has(> .pill) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Listas: la última fila no cierra con línea ni relleno extra dentro de la tarjeta. */
+.member-list li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+/* Cuentas y permisos / Con acceso: acciones y detalle con un mismo ritmo. */
+.member-list li > p:has(> .button),
+.member-list li > .button,
+.member-list li > details { margin-top: var(--space-3); }
+
+/* Reuniones: el relleno de la tarjeta ya da el aire; la barra no suma otro. */
+.panel > .schedule-bar:first-child { margin-top: 0; }
+.schedule-bar .schedule-filters { align-items: center; }
+
+/* Invitaciones y accesos: párrafos y botón con aire parejo. */
+.directory-access {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+}
+.directory-access > h2,
+.directory-access > p { margin: 0; }
+
+/* Menú de cuenta: «Cerrar sesión» es un ítem más, separado por una línea. */
+.overflow-menu-panel a:hover,
+.overflow-menu-panel button:hover { background: var(--wash); border-radius: var(--radius-sm); }
+.overflow-menu-panel form {
+  margin: var(--space-1) 0 0;
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--line);
+}
+.overflow-menu-panel form .button {
+  width: 100%;
+  justify-content: flex-start;
+  border-color: transparent;
+  background: transparent;
+}
+
+/* Calendario: mes y flechas en una sola fila. */
+.calendar-panel .section-title { align-items: center; flex-wrap: nowrap; }
+.calendar-panel .section-title h2 { margin: 0; min-width: 0; }
+.calendar-panel .section-title .editor-toolbar { flex-wrap: nowrap; gap: var(--space-2); flex: none; }
+
+/* Vacíos y tarjetas hermanas: separación entre bloques. */
+.main > .empty + .panel,
+.main > .panel + .empty,
+.main > .muted + .empty { margin-top: var(--space-5); }
+.main > .add-song + p { margin-top: var(--space-3); }
+.panel > h2 + .member-list > li:first-child,
+.panel > p + .member-list > li:first-child { padding-top: var(--space-3); }
+
+/* Campos en una fila con alturas distintas (p. ej. «Nota» con ayuda): cada uno
+   conserva etiqueta pegada a su control en lugar de repartir el sobrante. */
+.field { align-content: start; }
+.field-grid { align-items: start; }
+.meeting-tab-title {
+  max-width: 18ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Confirmaciones: pregunta plegable, resumen con filtros y lista, a un ritmo parejo. */
+.confirmation-summary { margin-block: var(--space-3) var(--space-4); }
+.main > details:has(+ .confirmation-summary),
+.main details:has(+ .confirmation-summary) { margin-top: var(--space-2); }
+
 .coverage-overview { display: grid; gap: var(--space-4); margin-block: var(--space-4); }
 .coverage-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: var(--space-3); margin: 0; }
 .coverage-stats > div { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-3); }
