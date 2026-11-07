@@ -610,6 +610,10 @@ form.auth-form {
   display: grid;
   gap: var(--space-5);
 }
+.public-agenda h2 {
+  font-size: var(--text-md);
+  line-height: var(--leading-snug);
+}
 .upcoming {
   display: grid;
   gap: var(--space-5);
@@ -1299,8 +1303,8 @@ h1 {
   /* Number on top, dots at the bottom: both fit in the 44px cell. */
   .calendar-day h3 .calendar-day-select { display: flex; justify-content: center; align-items: flex-start; padding-top: var(--space-1); }
   .calendar-month-mobile .calendar-selected-day { margin-top: var(--space-3); padding-top: var(--space-3); }
-  /* Leaves the title and one meeting visible above the bottom navigation. */
-  .calendar-selected-day h3 { scroll-margin-bottom: calc(var(--bottom-nav-h) + 128px + env(safe-area-inset-bottom)); }
+  /* Leaves the title and the whole first meeting card above the bottom navigation. */
+  .calendar-selected-day h3 { scroll-margin-bottom: calc(var(--bottom-nav-h) + 176px + env(safe-area-inset-bottom)); }
 }
 .calendar-add {
   display: flex;
@@ -3046,7 +3050,7 @@ h3 {
     color: var(--paper-ink);
     font-size: 11pt;
   }
-  .print-sheet h1 {
+  .print-sheet h2 {
     font-size: 16pt;
     margin-bottom: 12pt;
   }
@@ -4763,6 +4767,13 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .member-list h2 a,
 .member-list h3 a {
   color: inherit;
+}
+@media (max-width: 767px) {
+  .schedule-row-main h2 a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
 }
 .auth-google button {
   gap: var(--space-2);

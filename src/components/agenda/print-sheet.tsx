@@ -20,7 +20,7 @@ export function PrintSheet({
 }) {
   return (
     <section className="print-only print-sheet" aria-hidden="true">
-      <h1>{[title, date && dateLabel(date)].filter(Boolean).join(" · ")}</h1>
+      <h2>{[title, date && dateLabel(date)].filter(Boolean).join(" · ")}</h2>
       <ol>
         {blocks.map((block) => (
           <li key={block.id}>

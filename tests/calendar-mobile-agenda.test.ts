@@ -43,6 +43,24 @@ it("phone cells are 44px tall and keep the day button at least 44px", () => {
 
 it("the agenda title keeps room above the bottom navigation when scrolled into view", () => {
   expect(css).toMatch(
-    /\.calendar-selected-day h3 \{ scroll-margin-bottom: calc\(var\(--bottom-nav-h\)/,
+    /\.calendar-selected-day h3 \{ scroll-margin-bottom: calc\(var\(--bottom-nav-h\) \+ 176px/,
+  );
+});
+
+it("the selected day's meetings dropdown arrives open", () => {
+  const two = [
+    { id: "a", title: "Uno", date: "2026-11-13", status: "published" },
+    { id: "b", title: "Dos", date: "2026-11-13", status: "published" },
+  ] as unknown as Parameters<typeof CalendarMonth>[0]["meetings"];
+  const html = renderToStaticMarkup(
+    h(CalendarMonth, {
+      meetings: two,
+      range,
+      canCreate: false,
+      initialDay: "2026-11-13",
+    }),
+  );
+  expect(html).toMatch(
+    /<details open=""><summary aria-label="2 reuniones el 2026-11-13"/,
   );
 });

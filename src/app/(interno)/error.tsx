@@ -15,5 +15,7 @@ export default function InternalError({
   useEffect(() => {
     sendClientEvent("client_error", { name: error.name, digest: error.digest });
   }, [error]);
-  return <ErrorState title="No pudimos cargar esta página" onRetry={reset} />;
+  return (
+    <ErrorState page title="No pudimos cargar esta página" onRetry={reset} />
+  );
 }
