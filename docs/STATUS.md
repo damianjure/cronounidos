@@ -4,6 +4,11 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Orden de escritorio y verificación visual — 06/11/2026 (rama `fix/escritorio-orden`)
+- Tres ajustes de CSS: las pastillas de Administración quedan compactas a la izquierda desde 720 px; en `.field-grid` un campo con ayuda ya no estira a sus vecinos (fechas y texto de Disponibilidad miden lo mismo, 51 px); el título de la consola en vivo se recorta con puntos suspensivos en vez de deslizarse bajo los botones. Tests en `tests/desktop-tidy.test.ts`. Unitarios: 2379/2379.
+- Verificado en el navegador integrado: Disponibilidad a 1440 px (alturas iguales, comprobado con CSS inyectado). **No verificado:** el resto de roles, tablet, modo oscuro y la instalación de la PWA.
+- **E2E arreglados:** las 9 especificaciones que usaban `/demo/*` (404 sin sesión desde A-08) pasaron a `tests/e2e-auth/demo/` y entran con un miembro ficticio (`tests/helpers/demo-login.ts`); se actualizaron nombres de proyecto (`desktop-auth`/`mobile-auth`), el botón «Cerrar» del selector de bloques y el texto de `/salida`; el test de logout con cachés pasó a `tests/e2e-auth/logout-cache.spec.ts`; el del enlace público «Ingresar» queda omitido (solo existe para invitados). Resultados locales: sin backend 46/46 (más el de logout, movido), demos autenticadas 55 pasan y 19 omitidas por proyecto, 0 fallan. **No corrida** la suite autenticada completa ni la variante `/crono`.
+
 ### UX móvil — cinco wireframes aprobados e implementados (06/11/2026, rama `claude/ux-movil-e96b31`)
 
 Informe: [UX-MOVIL-2026-11-06](informes/UX-MOVIL-2026-11-06.md). Seis commits locales, sin push. Pasan lint, tipos, `format:check`, 2348 tests y `npm run build`. **Solo hay verificación por tests de código/CSS y, durante el desarrollo, mediciones en emulación 390 × 844; la instancia local no estaba disponible al cerrar, así que la revisión visual final (claro/oscuro) y la prueba en teléfono físico quedan pendientes.**

@@ -1,7 +1,8 @@
-import { test, expect } from "../helpers/local-browser";
-import { focusMove } from "../helpers/mobile-editor";
+import { test, expect } from "../../helpers/local-browser";
+import { demoGoto } from "../../helpers/demo-login";
+import { focusMove } from "../../helpers/mobile-editor";
 test.beforeEach(async ({ page }) => {
-  await page.goto("/demo/editor");
+  await demoGoto(page, "/demo/editor");
   await expect(
     page.getByText("Demostración con datos ficticios", { exact: true }),
   ).toBeAttached();
@@ -41,7 +42,7 @@ test("eliminar actividad no pregunta: avisa y permite deshacer", async ({
   page,
 }, info) => {
   test.skip(
-    info.project.name !== "desktop",
+    !info.project.name.startsWith("desktop"),
     "El detalle lateral con Eliminar es el flujo desktop.",
   );
   let native = false;

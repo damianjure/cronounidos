@@ -1,4 +1,5 @@
-import { test, expect } from "../helpers/local-browser";
+import { test, expect } from "../../helpers/local-browser";
+import { demoGoto } from "../../helpers/demo-login";
 test("ingreso enfocado: sin menú interno, enlaces amplios y sin regla de alta", async ({
   page,
 }) => {
@@ -27,13 +28,13 @@ test("ingreso enfocado: sin menú interno, enlaces amplios y sin regla de alta",
 test("detalle: teclado retorna al equipo y escritorio conserva agenda interactiva", async ({
   page,
 }, info) => {
-  await page.goto("/demo/cronograma");
+  await demoGoto(page, "/demo/cronograma");
   const first = page.getByRole("button", {
     name: /10:10 Alabanza y Adoración/,
   });
   await first.click();
   const detail = page.getByRole(
-    info.project.name === "mobile" ? "dialog" : "region",
+    info.project.name.startsWith("mobile") ? "dialog" : "region",
     { name: "Alabanza y Adoración", exact: true },
   );
   const team = detail.getByRole("button", { name: /Equipo ficticio/ });
@@ -45,7 +46,7 @@ test("detalle: teclado retorna al equipo y escritorio conserva agenda interactiv
     path: `/tmp/crono-ui-detail-${info.project.name}.png`,
     fullPage: true,
   });
-  if (info.project.name === "desktop") {
+  if (info.project.name.startsWith("desktop")) {
     await team.click();
     await expect(
       page.getByRole("region", { name: "Equipo ficticio", exact: true }),

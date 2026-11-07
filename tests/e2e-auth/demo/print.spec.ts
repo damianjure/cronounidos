@@ -1,8 +1,9 @@
-import { test, expect } from "../helpers/local-browser";
+import { test, expect } from "../../helpers/local-browser";
+import { demoGoto } from "../../helpers/demo-login";
 test("imprimir: la hoja muestra el cronograma y oculta la interfaz", async ({
   page,
 }) => {
-  await page.goto("/demo/cronograma");
+  await demoGoto(page, "/demo/cronograma");
   await expect(
     page.getByRole("button", { name: "Imprimir o guardar PDF" }),
   ).toBeVisible();

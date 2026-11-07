@@ -150,23 +150,6 @@ test("manifiesto, íconos, service worker y offline sin datos privados", async (
   ).toBeVisible();
   await context.setOffline(false);
 });
-test("logout limpia cachés propias sin afectar otra aplicación", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready;
-    const testCache = await caches.open("chrono-public-shell:root:test");
-    const unrelated = await caches.open("other-app-test");
-    await unrelated.put("/other-app", new Response("other app"));
-    await testCache.put("/internal-test", new Response("test only"));
-  });
-  await page.goto("/salida");
-  await expect(
-    page.getByText("Ya podés volver a la agenda pública."),
-  ).toBeVisible();
-  expect(await page.evaluate(() => caches.keys())).toEqual(["other-app-test"]);
-});
 test("login/registro con etiquetas y aviso sin backend", async ({ page }) => {
   await page.goto("/ingresar");
   await page.getByLabel("Correo electrónico").fill("persona@example.invalid");
