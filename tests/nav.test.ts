@@ -182,8 +182,9 @@ describe("navigationFor", () => {
       }),
     );
     expect(labels(published.primary)).not.toContain("En vivo");
-    expect(published.more.slice(0, 3)).toEqual([
+    expect(published.more.slice(0, 4)).toEqual([
       expect.objectContaining({ label: "Calendario" }),
+      expect.objectContaining({ label: "Matriz de cobertura" }),
       expect.objectContaining({ label: "Confirmaciones" }),
       expect.objectContaining({ label: "Próxima", href: "/en-vivo/m2" }),
     ]);
@@ -233,6 +234,7 @@ describe("navigation role matrix", () => {
   const responsible = {
     primary: ["inicio", "miArea", "cronograma", "calendario"],
     more: [
+      "cobertura",
       "confirmaciones",
       "personas",
       ...common.filter((k) => k !== "confirmaciones"),
@@ -256,6 +258,7 @@ describe("navigation role matrix", () => {
       primary: ["inicio", "cronograma", "personas"],
       more: [
         "calendario",
+        "cobertura",
         "confirmaciones",
         "canciones",
         "repertorio",
@@ -273,6 +276,7 @@ describe("navigation role matrix", () => {
       primary: ["inicio", "cronograma", "pedidos"],
       more: [
         "calendario",
+        "cobertura",
         "confirmaciones",
         "personas",
         "canciones",

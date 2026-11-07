@@ -117,6 +117,18 @@ export function CoverageMatrix({
                 </tr>
               ))}
             </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">Total de la reunión</th>
+                {meetings.map((m) => (
+                  <td key={m.id}>
+                    <CoverageDot
+                      rows={rows.filter((r) => r.meetingId === m.id)}
+                    />
+                  </td>
+                ))}
+              </tr>
+            </tfoot>
           </table>
         </div>
       )}

@@ -127,3 +127,53 @@ export function withParticipants<
     };
   });
 }
+
+// Month overview shown above the matrix: totals plus the meetings that still
+// need attention. Optional posts never count; participants arrive as rows.
+export function monthCoverageStats(
+  meetings: { id: string; title: string; date: string }[],
+  rows: MatrixRow[],
+  today: string,
+) {
+  const required = rows.filter((r) => r.priority !== "optional");
+  const count = (list: MatrixRow[], status: MatrixRow["status"]) =>
+    list.filter((r) => r.status === status).length;
+  const criticalOpen = required.filter(
+    (r) => r.priority === "critical" && r.status !== "confirmed",
+  );
+  const attention = meetings
+    .filter((m) => m.date >= today)
+    .map((m) => {
+      const own = required.filter((r) => r.meetingId === m.id);
+      return {
+        id: m.id,
+        title: m.title,
+        date: m.date,
+        missing: own.length - count(own, "confirmed"),
+        pending: count(own, "pending") + own.filter((r) => !r.status).length,
+        unavailable: count(own, "unavailable"),
+        criticalMissing: own.filter(
+          (r) => r.priority === "critical" && r.status !== "confirmed",
+        ).length,
+      };
+    })
+    .filter((m) => m.missing > 0)
+    .sort(
+      (a, b) =>
+        Number(b.criticalMissing > 0) - Number(a.criticalMissing > 0) ||
+        a.date.localeCompare(b.date),
+    );
+  const confirmed = count(required, "confirmed");
+  return {
+    meetings: meetings.length,
+    total: required.length,
+    confirmed,
+    percent: required.length
+      ? Math.round((confirmed / required.length) * 100)
+      : null,
+    pending: required.length - confirmed - count(required, "unavailable"),
+    unavailable: count(required, "unavailable"),
+    criticalOpen: criticalOpen.length,
+    attention,
+  };
+}

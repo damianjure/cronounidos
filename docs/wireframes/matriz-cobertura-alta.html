@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matriz de cobertura — wireframe alta fidelidad</title>
+<style>
+:root{--paper:#f6f2ea;--ink:#1f2328;--muted:#5d6670;--line:#d9d2c3;--card:#fffdf8;--accent:#2f4b6e;
+--g-bg:#e7f3eb;--g-fg:#205c36;--y-bg:#fff3d6;--y-fg:#755500;--r-bg:#fce9e7;--r-fg:#92251d;--n-bg:#eceff1;--n-fg:#4b555c}
+*{box-sizing:border-box}body{margin:0;background:#cfc8b8;font:14px/1.45 system-ui,sans-serif;color:var(--ink);padding:24px}
+h1.t{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#4a4437;margin:0 0 12px}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.desk{width:1040px;background:var(--paper);border:1px solid #8c8470;border-radius:10px;display:flex;overflow:hidden;box-shadow:0 8px 24px #0003}
+.side{width:210px;background:#ece6d8;border-right:1px solid var(--line);padding:16px 10px}
+.brand{font-weight:700;padding:4px 10px 14px}
+.side a{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:13px}
+.side a.on{background:var(--ink);color:#fff}
+.side a.new{outline:2px dashed #c2410c;outline-offset:1px}
+.tag{margin-left:auto;background:#c2410c;color:#fff;font-size:11px;border-radius:10px;padding:3px 8px}
+.ico{width:14px;height:14px;border:1.5px solid currentColor;border-radius:3px;display:inline-block}
+.main{flex:1;padding:22px 26px}
+h1{margin:0;font-size:24px}.muted{color:var(--muted)}
+.bar{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+.btn{border:1px solid var(--ink);border-radius:6px;padding:6px 12px;font-size:13px;background:transparent}
+.btn.on{background:var(--ink);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.stat small{display:block;color:var(--muted);font-size:12px}.stat b{font-size:24px}
+.stat.alert b{color:var(--r-fg)}.stat.alert{background:var(--r-bg)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.panel h2{font-size:15px;margin:0 0 8px}
+.att{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}
+.att:first-of-type{border-top:0}
+.pill{border-radius:10px;padding:3px 10px;font-size:12px;font-weight:600}
+.pr{background:var(--r-bg);color:var(--r-fg)}.py{background:var(--y-bg);color:var(--y-fg)}
+table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line)}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:center;font-size:13px}
+th:first-child{text-align:left;min-width:150px}thead th{background:#ece6d8}
+th small{display:block;font-weight:400;color:var(--muted)}
+tfoot th,tfoot td{background:#f1ece0;font-weight:700}
+.dot{display:inline-block;min-width:44px;border-radius:12px;padding:4px 10px;font-weight:600;border-left:4px solid}
+.g{background:var(--g-bg);color:var(--g-fg);border-color:#3d6a26}.y{background:var(--y-bg);color:var(--y-fg);border-color:#ad6500}
+.r{background:var(--r-bg);color:var(--r-fg);border-color:#b23c40}.n{background:var(--n-bg);color:var(--n-fg);border-color:#727d84}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.phone{width:340px;background:var(--paper);border:1px solid #8c8470;border-radius:26px;padding:16px 14px 0;box-shadow:0 8px 24px #0003;overflow:hidden}
+.phone h1{font-size:20px}.phone .stats{grid-template-columns:1fr 1fr}
+.li{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.tab{display:flex;justify-content:space-around;border-top:1px solid var(--line);margin:14px -14px 0;padding:10px 0;background:#ece6d8;font-size:11px}
+.ann{max-width:340px;background:#fff7ed;border:1px solid #fdba74;border-radius:8px;padding:12px 14px;font-size:13px}
+.ann li{margin:4px 0}
+</style></head><body>
+<h1 class="t">Matriz de cobertura · Escritorio (alta fidelidad)</h1>
+<div class="row">
+<div class="desk">
+  <nav class="side"><div class="brand">Crono US</div>
+    <a><i class="ico"></i>Inicio</a><a><i class="ico"></i>Cronograma</a><a><i class="ico"></i>Personas y equipos</a>
+    <a><i class="ico"></i>Calendario</a>
+    <a class="on new"><i class="ico"></i>Matriz de cobertura <span class="tag">nuevo</span></a>
+    <a><i class="ico"></i>Confirmaciones</a><a><i class="ico"></i>Canciones</a><a><i class="ico"></i>Pedidos</a><a><i class="ico"></i>Configuración</a>
+  </nav>
+  <section class="main">
+    <div class="muted" style="font-size:12px">Matriz de cobertura</div>
+    <h1>Matriz de cobertura</h1>
+    <p class="muted" style="margin:2px 0">Reuniones × equipos y roles. Revisá los puestos confirmados sin exponer datos personales.</p>
+    <div class="bar"><span class="btn">‹</span><b style="padding:5px 8px">Noviembre 2026</b><span class="btn">›</span>
+      <span style="flex:1"></span><span class="btn on">Puestos</span><span class="btn">Personas</span><span class="btn">Calendario</span></div>
+
+    <div class="stats">
+      <div class="stat"><small>Reuniones</small><b>4</b></div>
+      <div class="stat"><small>Confirmados</small><b>31/44</b> <small style="display:inline">· 70%</small></div>
+      <div class="stat"><small>Sin responder</small><b>9</b></div>
+      <div class="stat"><small>No pueden</small><b>4</b></div>
+      <div class="stat alert"><small>Críticos sin confirmar</small><b>2</b></div>
+    </div>
+
+    <div class="panel"><h2>Para atender</h2>
+      <div class="att"><span><b>Domingo 15 de nov</b> · Reunión general</span><span><span class="pill pr">2 críticos</span> faltan 6 · 1 no puede</span></div>
+      <div class="att"><span><b>Domingo 22 de nov</b> · Reunión general</span><span><span class="pill py">faltan 4</span></span></div>
+      <div class="att"><span><b>Sábado 28 de nov</b> · Ensayo</span><span><span class="pill py">faltan 3</span> · 2 no pueden</span></div>
+    </div>
+
+    <table>
+      <caption style="text-align:left;padding:6px 0;color:var(--muted)">Confirmados / posiciones requeridas · 4 reuniones</caption>
+      <thead><tr><th>Equipo y rol</th>
+        <th>Reunión general<small>dom 8 nov</small></th><th>Reunión general<small>dom 15 nov</small></th>
+        <th>Reunión general<small>dom 22 nov</small></th><th>Ensayo<small>sáb 28 nov</small></th></tr></thead>
+      <tbody>
+        <tr><th>Alabanza<small>Director</small></th><td><span class="dot g">1/1</span></td><td><span class="dot r">0/1</span></td><td><span class="dot g">1/1</span></td><td><span class="dot g">1/1</span></td></tr>
+        <tr><th>Alabanza<small>Guitarra</small></th><td><span class="dot g">2/2</span></td><td><span class="dot y">1/2</span></td><td><span class="dot y">1/2</span></td><td><span class="dot n">—</span></td></tr>
+        <tr><th>Sonido<small>Técnico</small></th><td><span class="dot g">1/1</span></td><td><span class="dot r">0/1</span></td><td><span class="dot r">0/1</span></td><td><span class="dot y">1/2</span></td></tr>
+        <tr><th>Participantes<small>Orador</small></th><td><span class="dot g">1/1</span></td><td><span class="dot g">1/1</span></td><td><span class="dot y">0/1</span></td><td><span class="dot n">—</span></td></tr>
+      </tbody>
+      <tfoot><tr><th>Total de la reunión</th><td><span class="dot g">11/11</span></td><td><span class="dot r">7/13</span></td><td><span class="dot y">8/12</span></td><td><span class="dot y">5/8</span></td></tr></tfoot>
+    </table>
+    <div class="legend"><span class="dot r">Menos de 60%</span><span class="dot y">60–89% o falta crítico</span><span class="dot g">≥90% y críticos confirmados</span><span class="dot n">Sin requeridos</span></div>
+    <p class="muted" style="font-size:12px">Los opcionales no cuentan. Un crítico pendiente impide el verde. No se muestran nombres ni notas privadas.</p>
+  </section>
+</div>
+
+<div>
+  <h1 class="t">Móvil</h1>
+  <div class="phone">
+    <h1>Matriz de cobertura</h1><p class="muted" style="margin:0">Noviembre 2026</p>
+    <div class="stats"><div class="stat"><small>Confirmados</small><b>31/44</b></div><div class="stat alert"><small>Críticos sin confirmar</small><b>2</b></div></div>
+    <div class="panel"><h2>Para atender</h2>
+      <div class="li"><span><b>Dom 15 nov</b><br><small class="muted">faltan 6</small></span><span class="pill pr">2 críticos</span></div>
+      <div class="li"><span><b>Dom 22 nov</b><br><small class="muted">faltan 4</small></span><span class="pill py">4</span></div></div>
+    <div class="panel"><b>Reunión</b><br><span class="btn" style="display:block;margin:6px 0">dom 15 nov · Reunión general ▾</span>
+      <div class="li"><span><b>Alabanza · Director</b><br><small class="muted">Crítico</small></span><span class="dot r">0/1</span></div>
+      <div class="li"><span><b>Sonido · Técnico</b><br><small class="muted">Requerido</small></span><span class="dot r">0/1</span></div></div>
+    <div class="tab"><span>Inicio</span><span>Cronograma</span><span>Calendario</span><b style="color:#c2410c">Más ●</b></div>
+  </div>
+</div>
+
+<div class="ann"><b>Qué cambia</b>
+  <ol><li>Entrada propia en el menú: <b>Matriz de cobertura</b>, junto a Calendario (desktop y «Más» en móvil). La ven Admin, Programa Responsable y Responsables de área.</li>
+  <li>Resumen del mes: reuniones, confirmados y %, sin responder, no pueden, críticos abiertos.</li>
+  <li><b>Para atender</b>: próximas reuniones con huecos, críticas primero.</li>
+  <li>Fila <b>Total de la reunión</b> al pie de la tabla.</li>
+  <li>El link en Calendario se mantiene como atajo.</li></ol></div>
+</div>
+</body></html>
