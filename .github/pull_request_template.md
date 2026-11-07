@@ -1,7 +1,7 @@
 ## Qué cambia y por qué
 
 ## Cómo se verificó
-GitHub Actions está apagado: la verificación es local y obligatoria (ver CONTRIBUTING.md).
+GitHub Actions corre la verificación en cada PR (ver CONTRIBUTING.md); acá se anota además lo que se probó en local.
 - [ ] Pegué acá el bloque de `npm run verify` **del último commit de este PR** (si cambié algo después, lo corrí de nuevo)
 - [ ] E2E que correspondan (`npm run verify -- --e2e` o `-- --e2e-auth`); si no los corrí, lo digo acá
 - [ ] Sin claves, `.env*` ni datos reales de personas

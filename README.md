@@ -35,7 +35,7 @@ Para conectar datos, copiá `.env.example` a `.env.local` y completá las variab
 
 ## Verificación
 
-GitHub Actions está apagado: la verificación es local y obligatoria. `npm run verify` corre todo y deja un bloque para pegar en el PR (ver [CONTRIBUTING.md](CONTRIBUTING.md)). Los pasos sueltos:
+GitHub Actions verifica cada PR y `main` (reactivado el 07/11/2026). En local, `npm run verify` corre todo y deja un bloque para pegar en el PR (ver [CONTRIBUTING.md](CONTRIBUTING.md)). Los pasos sueltos:
 
 ```sh
 npm run verify
@@ -61,7 +61,7 @@ Las E2E usan el build de producción sin backend configurado. La suite SQL/RLS u
 - `supabase/migrations/`: esquema, RLS, constraints, RPCs y snapshots reproducibles.
 - `supabase/seed.sql`: solo identidades ficticias de dominio, **sin usuarios Auth**.
 - `tests/`: dominio, Auth mockeado, SQL/RLS ejecutado y PWA; Playwright desktop/mobile.
-- `.github/workflows/ci.yml`: lint, typecheck, tests/cobertura, build y E2E base/autenticadas. **GitHub Actions está apagado desde el 03/11/2026**: la verificación es local (ver [CONTRIBUTING.md](CONTRIBUTING.md)).
+- `.github/workflows/ci.yml`: lint, typecheck, tests/cobertura, build y E2E base/autenticadas. **GitHub Actions está activo desde el 07/11/2026** (estuvo apagado del 03 al 07/11 por falta de runner); la verificación local sigue disponible (ver [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## Reglas del producto
 

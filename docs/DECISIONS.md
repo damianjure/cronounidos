@@ -614,3 +614,10 @@ El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el 
 - **Calendario:** la leyenda se pliega en móvil y queda abierta en escritorio; los umbrales (incluida la regla «verde = 90 % o más y críticos confirmados») siguen como texto dentro del pliegue.
 - **Rutas sin permiso responden HTTP 200 (H7), aceptado:** las páginas que muestran «No encontramos esta página» por falta de permiso (p. ej. `/administracion` con un rol menor) responden 200 y no 404, porque el contenido se decide dentro del streaming de `loading.tsx`. Son rutas privadas, sin indexación y sin filtrar datos; no se corrige (decisión del dueño, 06/11/2026). `/no-existe` sí responde 404. Se evita así introducir verificaciones previas al streaming que cambien la navegación de todas las pantallas.
 - **Consola en vivo sin navegación inferior (H15/M7, decisión del dueño 06/11/2026):** en `/en-vivo/*` la barra de navegación inferior se oculta y la barra de acciones es la única fija. La cabecera tiene un botón «Salir» (a Inicio), visible también en móvil, para no depender del gesto atrás del sistema.
+
+## GitHub Actions reactivado — 07/11/2026
+
+- El propietario pidió reactivar GitHub Actions (estaba apagado desde el 03/11 porque los trabajos no recibían runner). Se activó en la configuración del repositorio y `.github/workflows/ci.yml` vuelve a correr en cada PR y en `main`. Reemplaza a «GitHub Actions apagado — 03/11/2026».
+- La verificación local (`npm run verify`, hook `pre-push`) se mantiene como forma rápida de comprobar antes de subir; ya no es la única barrera.
+- Si los trabajos vuelven a terminar sin runner (`runner_id: 0`), la causa es de la cuenta (cupo o facturación) y no del workflow: revisar Settings → Billing antes de tocar el CI.
+- Licencia: si el repositorio se hiciera público, la elegida es MIT; mientras sea privado no se agrega `LICENSE`.

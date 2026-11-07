@@ -9,11 +9,11 @@ Repositorio privado. Antes de empezar leé [AGENTS.md](AGENTS.md) y [docs/STATUS
 4. PR en borrador hasta que `npm run verify` pase en local; pegar su bloque en el PR y usar la plantilla.
 5. Actualizar [docs/STATUS.md](docs/STATUS.md) con cada cambio de estado y [docs/DECISIONS.md](docs/DECISIONS.md) con cada decisión.
 
-## Verificación local (obligatoria: no hay CI)
-GitHub Actions está apagado desde el 03/11/2026 ([DECISIONS](docs/DECISIONS.md#github-actions-apagado--03112026)). Un PR en rojo o en verde en GitHub no dice nada de su código: la verificación depende de quien contribuye. Hay dos barreras.
+## Verificación
+GitHub Actions se reactivó el 07/11/2026 ([DECISIONS](docs/DECISIONS.md#github-actions-reactivado--07112026)) y corre `.github/workflows/ci.yml` en cada PR y en `main`: es la verificación de referencia y tiene que estar en verde para fusionar. La verificación local sigue siendo la forma rápida de llegar al PR sin sorpresas. Hay dos barreras locales:
 
 1. **Al subir (`pre-push`, automática).** Corre lint, tipos, formato y tests. Se activa sola con `npm install` (`prepare`) o a mano: `git config core.hooksPath .githooks`. Se puede saltear con `--no-verify`, así que no es una garantía.
-2. **Antes de fusionar (manual, obligatoria).** `npm run verify` corre lint, tipos, formato, tests con cobertura, build y auditoría de dependencias, y al final imprime un bloque en Markdown con el commit y el resultado de cada paso. **Ese bloque se pega en el PR y tiene que ser del último commit**: si se cambió algo después, se vuelve a correr. Quien fusiona comprueba que el SHA coincide con la cabeza del PR y que ningún paso falló.
+2. **Antes de abrir el PR (manual).** `npm run verify` corre lint, tipos, formato, tests con cobertura, build y auditoría de dependencias, y al final imprime un bloque en Markdown con el commit y el resultado de cada paso. **Ese bloque se pega en el PR y tiene que ser del último commit**: si se cambió algo después, se vuelve a correr. Quien fusiona comprueba que el SHA coincide con la cabeza del PR y que ningún paso falló.
 
 ```sh
 npm run verify                   # lo obligatorio
