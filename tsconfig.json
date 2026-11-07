@@ -41,7 +41,9 @@
     ".next-subpath-e2e/types/**/*.ts",
     ".next-subpath-e2e/dev/types/**/*.ts",
     ".next-phone/types/**/*.ts",
-    ".next-phone/dev/types/**/*.ts"
+    ".next-phone/dev/types/**/*.ts",
+    ".next-ux-audit-terminal/types/**/*.ts",
+    ".next-ux-audit-terminal/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",
