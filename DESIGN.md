@@ -193,7 +193,7 @@ Todos son historial o complemento; ninguno define valores ni reglas por su cuent
 | [MOBILE-UX](docs/MOBILE-UX.md) | Contrato de interacción móvil y consulta, vigente como complemento |
 | [GUIA-VISUAL](docs/GUIA-VISUAL.md) (sus imágenes, `docs/design/visual-guide-v1/`, se retiraron del árbol) | Propuesta visual del 18/10, histórica |
 | [BOOTSTRAP-DESIGN](docs/BOOTSTRAP-DESIGN.md) (la salida `design-system/reference/ui-ux-pro-max.generated.md` se retiró del árbol) | Skills instaladas y salida del generador (violeta/dorado), **no aprobada** |
-| [UX-AUDIT](docs/archivo/UX-AUDIT-2026-10-20.md), [UX-HARDENING](docs/archivo/UX-HARDENING-2026-10-20.md), [UI-SECOND-PASS](docs/UI-SECOND-PASS.md), [CIERRE-UX](docs/archivo/CIERRE-UX-2026-10-21.md) | Auditorías y cierres de la segunda pasada |
+| [UX-AUDIT](docs/archivo/UX-AUDIT-2026-10-20.md), [UX-HARDENING](docs/archivo/UX-HARDENING-2026-10-20.md), [UI-SECOND-PASS](docs/archivo/UI-SECOND-PASS.md), [CIERRE-UX](docs/archivo/CIERRE-UX-2026-10-21.md) | Auditorías y cierres de la segunda pasada |
 | [UX-EXPLORATION](docs/archivo/UX-EXPLORATION-2026-10-20.md), [UX-FOLLOWUP](docs/archivo/UX-FOLLOWUP-2026-10-20.md), [UX-SKILLS-REVIEW](docs/archivo/UX-SKILLS-REVIEW-2026-10-21.md), [UX-WIREFRAMES-INTEGRALES](docs/archivo/UX-WIREFRAMES-INTEGRALES-2026-10-21.md) | Exploraciones y wireframes |
 | [MATRIZ-UI](docs/MATRIZ-UI.md) | Matriz de cobertura y marca «Crono US» |
 | [Unificación Códex](docs/UNIFICACION-CODEX.md), [Continuidad](docs/archivo/CONTINUIDAD-CODEX-2026-10-28.md) | Acuerdos A01–A65 y cómo retomar |
