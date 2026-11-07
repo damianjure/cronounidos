@@ -5098,3 +5098,13 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
     min-width: 0;
   }
 }
+
+.coverage-overview { display: grid; gap: var(--space-4); margin-block: var(--space-4); }
+.coverage-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: var(--space-3); margin: 0; }
+.coverage-stats > div { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-3); }
+.coverage-stats dt { font-size: 0.85rem; }
+.coverage-stats dd { margin: 0; font-size: 1.6rem; font-weight: 700; }
+.coverage-stats dd small { font-size: 0.9rem; font-weight: 400; }
+.coverage-stats > div[data-alert="true"] dd { color: var(--coverage-red-fg); }
+.coverage-attention { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.coverage-attention li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); }

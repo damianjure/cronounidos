@@ -5,6 +5,7 @@ import { requireAccess } from "@/lib/auth";
 import { calendarSnapshot, monthRange } from "@/lib/calendar/model";
 import {
   matrixRows,
+  monthCoverageStats,
   participantCoverageFailed,
   participantCoverageRows,
   participantMatrixRows,
@@ -57,6 +58,17 @@ export default async function Coverage({
     ...matrixRows.parse(matrix.data),
     ...(extra.success ? participantMatrixRows(extra.data) : []),
   ];
+  const today = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "America/Argentina/Buenos_Aires",
+  }).format(new Date());
+  const stats = monthCoverageStats(meetings, rows, today);
+  const shortDay = (date: string) =>
+    new Intl.DateTimeFormat("es-AR", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      timeZone: "UTC",
+    }).format(new Date(`${date}T12:00:00Z`));
   return (
     <>
       <div className="page-heading">
@@ -117,6 +129,59 @@ export default async function Coverage({
           <ChevronRight size={20} aria-hidden="true" />
         </Link>
       </nav>
+      {stats.meetings > 0 && (
+        <section className="coverage-overview" aria-label="Resumen del mes">
+          <dl className="coverage-stats">
+            <div>
+              <dt>Reuniones</dt>
+              <dd>{stats.meetings}</dd>
+            </div>
+            <div>
+              <dt>Confirmados</dt>
+              <dd>
+                {stats.confirmed}/{stats.total}
+                {stats.percent !== null && <small> · {stats.percent}%</small>}
+              </dd>
+            </div>
+            <div>
+              <dt>Sin responder</dt>
+              <dd>{stats.pending}</dd>
+            </div>
+            <div>
+              <dt>No pueden</dt>
+              <dd>{stats.unavailable}</dd>
+            </div>
+            <div data-alert={stats.criticalOpen > 0 ? "true" : undefined}>
+              <dt>Críticos sin confirmar</dt>
+              <dd>{stats.criticalOpen}</dd>
+            </div>
+          </dl>
+          <div className="panel">
+            <h2>Para atender</h2>
+            {stats.attention.length ? (
+              <ul className="coverage-attention">
+                {stats.attention.slice(0, 5).map((m) => (
+                  <li key={m.id}>
+                    <Link href={`/cronograma/${m.id}`}>
+                      <strong>{m.title}</strong>
+                    </Link>
+                    <span className="muted">
+                      {shortDay(m.date)} · faltan {m.missing}
+                      {m.criticalMissing > 0 &&
+                        ` (${m.criticalMissing} crítico${m.criticalMissing > 1 ? "s" : ""})`}
+                      {m.unavailable > 0 && ` · ${m.unavailable} no pueden`}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted">
+                Nada pendiente: las próximas reuniones tienen todo confirmado.
+              </p>
+            )}
+          </div>
+        </section>
+      )}
       <CoverageMatrix key={month} meetings={meetings} rows={rows} />
     </>
   );

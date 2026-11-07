@@ -21,6 +21,7 @@ export type NavKey =
   | "proxima"
   | "cronograma"
   | "calendario"
+  | "cobertura"
   | "personas"
   | "confirmaciones"
   | "canciones"
@@ -149,6 +150,9 @@ export function navigationFor(
   const rest: NavItem[] = present([
     producer && hasArea && miArea,
     calendario,
+    // Same audience as can_view_coverage: Producción/Admin and area leaders.
+    (producer || responsible) &&
+      item("cobertura", "/cobertura", "Matriz de cobertura"),
     !member && confirmaciones,
     next,
     // Personas: Admin and Programa (incl. Colabora), and the Responsable of an
