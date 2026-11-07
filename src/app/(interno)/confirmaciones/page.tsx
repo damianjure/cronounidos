@@ -268,16 +268,25 @@ export default async function Confirmations({
         </p>
       )}
       <nav className="meeting-tabs" aria-label="Reuniones para confirmar">
-        {meetings.map((meeting) => (
-          <Link
-            key={meeting.id}
-            href={tabHref(meeting.id, showAll)}
-            aria-current={meeting.id === selected ? "page" : undefined}
-            aria-label={`${shortDateLabel(meeting.date)} · ${meeting.title}`}
-          >
-            {shortDateLabel(meeting.date)}
-          </Link>
-        ))}
+        {meetings.map((meeting) => {
+          const short = shortDateLabel(meeting.date);
+          // Two meetings on one day would read as identical chips.
+          const repeated =
+            meetings.filter((m) => shortDateLabel(m.date) === short).length > 1;
+          return (
+            <Link
+              key={meeting.id}
+              href={tabHref(meeting.id, showAll)}
+              aria-current={meeting.id === selected ? "page" : undefined}
+              aria-label={`${short} · ${meeting.title}`}
+            >
+              {short}
+              {repeated && (
+                <span className="meeting-tab-title"> · {meeting.title}</span>
+              )}
+            </Link>
+          );
+        })}
       </nav>
       {!snapshot && (
         <section className="panel empty">
