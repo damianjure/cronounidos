@@ -627,6 +627,10 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           >
             Cronograma
           </Link>
+          <Link className="button button-outline live-exit" href="/inicio">
+            <LogOut size={20} aria-hidden="true" />
+            Salir
+          </Link>
         </div>
       </div>
       {message && (

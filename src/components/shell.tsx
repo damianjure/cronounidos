@@ -98,6 +98,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div
       className={guest ? "shell guest-shell" : "shell"}
       data-preview={desktop && mobile ? "mobile" : "desktop"}
+      data-live={path.startsWith("/en-vivo/") ? "" : undefined}
     >
       <a className="skip-link" href="#contenido">
         Saltar al contenido
