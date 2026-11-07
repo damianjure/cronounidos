@@ -4,6 +4,11 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Exportación de tokens de diseño — 07/11/2026
+
+- Creado `design/tokens.json` como instantánea de los 103 tokens de `src/app/tokens.css` por tema (claro y oscuro), siguiendo `DESIGN.md`. Conserva unidades y referencias `var(...)`, resuelve los pares `light-dark()` por tema e incluye los valores heredados en oscuro. El CSS sigue siendo la única fuente de verdad; el JSON no modifica la aplicación ni se sincroniza automáticamente.
+- Verificación estructural con Python: JSON válido, igualdad de nombres y valores con el CSS en ambos temas y referencias de tokens existentes. No se ejecutaron tests de la app ni build: solo se agregó una exportación de datos y esta nota, sin cambios de comportamiento.
+
 ### Orden de escritorio y verificación visual — 06/11/2026 (rama `fix/escritorio-orden`)
 - Tres ajustes de CSS: las pastillas de Administración quedan compactas a la izquierda desde 720 px; en `.field-grid` un campo con ayuda ya no estira a sus vecinos (fechas y texto de Disponibilidad miden lo mismo, 51 px); el título de la consola en vivo se recorta con puntos suspensivos en vez de deslizarse bajo los botones. Tests en `tests/desktop-tidy.test.ts`. Unitarios: 2379/2379.
 - Verificado en el navegador integrado: Disponibilidad a 1440 px (alturas iguales, comprobado con CSS inyectado). **No verificado:** el resto de roles, tablet, modo oscuro y la instalación de la PWA.
