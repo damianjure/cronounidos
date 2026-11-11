@@ -24,4 +24,4 @@ Leé este archivo y toda la carpeta `docs/` ANTES de empezar; el estado vigente 
 - No copiar datos reales de personas, teléfonos, notas o feedback en semillas; usar datos ficticios.
 
 ## Criterios de entrega
-Lint, typecheck, tests y build funcionando; tests de cobertura/críticos, permisos/RLS, versiones publicadas, drag&drop, confirmaciones y modo vivo; pruebas E2E mobile/desktop y PWA. Documentar cualquier limitación con precisión. No implementar WhatsApp, Google OAuth ni ProPresenter en el MVP sin aprobación nueva.
+Lint, typecheck, tests y build funcionando; tests de cobertura/críticos, permisos/RLS, versiones publicadas, drag&drop, confirmaciones y modo vivo; pruebas E2E mobile/desktop y PWA. Documentar cualquier limitación con precisión. No implementar WhatsApp ni ProPresenter en el MVP sin aprobación nueva (Google OAuth quedó aprobado el 11/11/2026; ver `docs/DECISIONS.md`).

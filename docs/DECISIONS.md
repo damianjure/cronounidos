@@ -636,3 +636,8 @@ El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el 
 - **Borrador para Responsables:** `get_draft_snapshot(p_meeting)` devuelve el snapshot del editor a quien es Responsable de un equipo activo que sea base o cuyo Responsable nombró Administración (los Responsables de equipos que gestiona Programa no leen el borrador: así Programa no delega esa lectura); RLS de borradores sin cambios, guardar y publicar siguen cerrados. Falta la pantalla de solo lectura (etapas 6/7).
 - **Pantalla mínima:** «Equipo del área» (`/mi-area/equipo`) usa `list_area_team` (ahora con la puerta de `can_manage_faculties`) y `list_manageable_teams`; agregar o quitar personas conserva la puerta de `can_manage_area`.
 
+
+## V2 · Etapa 3 — Google OAuth e invitación directa de Administración — 11/11/2026
+
+- **Google OAuth aprobado por el propietario** para la entrada a la aplicación (reconfirmado el 11/11/2026 al pedir la etapa 3). `AGENTS.md` solo sigue excluyendo WhatsApp y ProPresenter del MVP sin aprobación nueva.
+- **Una invitación de Administración entra directo por Google, sin segunda aprobación manual** (sección 6 del plan V2), sabiendo que quien controle ese correo de Google queda con control total. Solo Administración puede crear esa invitación y se canjea únicamente con correo verificado.
