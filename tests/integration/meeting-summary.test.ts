@@ -114,3 +114,21 @@ it("solo planificación y administración lo ven; nadie de otro equipo ni otra o
     await expect(summary(n)).rejects.toThrow(/Forbidden/);
   await expect(summary(null)).rejects.toThrow(/permission denied/);
 });
+
+it("cuenta a quién se avisará al publicar: personas con puesto y cuenta aprobada, una vez cada una", async () => {
+  const r = async () =>
+    (
+      (
+        await as(
+          3,
+          `select public.meeting_summary('${meeting}')->>'recipients' n`,
+        )
+      ).rows[0] as { n: string }
+    ).n;
+  expect(await r()).toBe("1");
+  // Sin cuenta no hay aviso: Sin Cuenta tiene un puesto pero ninguna cuenta.
+  await db.exec(
+    `insert into public.assignments(org_id,meeting_id,position_id,person_id) values('${org}','${meeting}','${id(334)}','${sinCuenta}')`,
+  );
+  expect(await r()).toBe("1");
+});
