@@ -77,21 +77,22 @@ it("pending or unknown-review never resends and known identity recovers membersh
 });
 it("claims exactly once and preserves known user after membership failure", async () => {
   const f = fixture();
-  f.rpc.mockImplementation(async (name: string) =>
-    name === "claim_directory_invitation"
-      ? {
-          data: {
-            ready: true,
-            status: "sending",
-            attemptId: attempt,
-            email: "demo@example.invalid",
-            personId: person,
-          },
-          error: null,
-        }
-      : name === "register_invited_member"
-        ? { error: true }
-        : { data: true, error: null },
+  f.rpc.mockImplementation(
+    async (name: string, args?: { p_registered?: boolean }) =>
+      name === "claim_directory_invitation"
+        ? {
+            data: {
+              ready: true,
+              status: "sending",
+              attemptId: attempt,
+              email: "demo@example.invalid",
+              personId: person,
+            },
+            error: null,
+          }
+        : name === "finish_directory_invitation" && args?.p_registered
+          ? { error: { message: "membership" } }
+          : { data: true, error: null },
   );
   invite.mockResolvedValue({ data: { user: { id: person } }, error: null });
   const result = await sendDirectoryInvitation(f.client, org, requestId);
@@ -104,6 +105,82 @@ it("claims exactly once and preserves known user after membership failure", asyn
     p_user: person,
     p_registered: false,
   });
+});
+it("the account is registered by finishing, so whoever may manage the invitation can send it", async () => {
+  const f = fixture();
+  f.rpc.mockImplementation(async (name: string) =>
+    name === "claim_directory_invitation"
+      ? {
+          data: {
+            ready: true,
+            status: "sending",
+            attemptId: attempt,
+            email: "demo@example.invalid",
+            personId: person,
+          },
+          error: null,
+        }
+      : { data: true, error: null },
+  );
+  invite.mockResolvedValue({ data: { user: { id: person } }, error: null });
+  expect((await sendDirectoryInvitation(f.client, org, requestId)).ok).toBe(
+    true,
+  );
+  expect(f.rpc).toHaveBeenCalledWith(
+    "finish_directory_invitation",
+    expect.objectContaining({ p_user: person, p_registered: true }),
+  );
+  expect(f.rpc).not.toHaveBeenCalledWith(
+    "register_invited_member",
+    expect.anything(),
+  );
+});
+it("an email that already has an account attaches the invitation to it and sends no sign-up email", async () => {
+  const f = fixture();
+  f.rpc.mockImplementation(async (name: string) =>
+    name === "claim_directory_invitation"
+      ? {
+          data: {
+            ready: true,
+            status: "sending",
+            attemptId: attempt,
+            email: "demo@example.invalid",
+            personId: person,
+          },
+          error: null,
+        }
+      : { data: true, error: null },
+  );
+  const lookup = vi.fn().mockResolvedValue({ data: person, error: null });
+  adminClient.mockReturnValue({
+    auth: { admin: { inviteUserByEmail: invite } },
+    rpc: lookup,
+  });
+  invite.mockResolvedValue({
+    data: { user: null },
+    error: { code: "email_exists", status: 422, message: "registered" },
+  });
+  const result = await sendDirectoryInvitation(f.client, org, requestId);
+  expect(result.ok).toBe(true);
+  expect(result.message).toMatch(/ya tiene cuenta/i);
+  expect(lookup).toHaveBeenCalledWith("auth_user_id_by_email", {
+    p_email: "demo@example.invalid",
+  });
+  expect(f.rpc).toHaveBeenCalledWith(
+    "finish_directory_invitation",
+    expect.objectContaining({ p_user: person, p_registered: true }),
+  );
+  // A provider error that is not «already registered» stays uncertain.
+  const g = fixture();
+  g.rpc.mockImplementation(f.rpc.getMockImplementation()!);
+  invite.mockResolvedValue({
+    data: { user: null },
+    error: { code: "unexpected_failure", status: 500, message: "boom" },
+  });
+  lookup.mockClear();
+  const failed = await sendDirectoryInvitation(g.client, org, requestId);
+  expect(failed.ok).not.toBe(true);
+  expect(lookup).not.toHaveBeenCalled();
 });
 it("unavailable person never claims; timeout is recorded uncertain without retry", async () => {
   const f = fixture();

@@ -53,7 +53,7 @@ export async function sendDirectoryInvitation(
       : {
           ok: true,
           message:
-            "Membresía recuperada sin reenviar correo. Falta aprobación administrativa.",
+            "Membresía recuperada sin reenviar correo. La invitación queda pendiente.",
         };
   }
   let service: ReturnType<typeof adminClient>;
@@ -106,7 +106,7 @@ export async function sendDirectoryInvitation(
   // that line out; it never blocks the invitation.
   const context = await inviteContext(client, orgId, request.data.team_id);
   let userId: string | null = null;
-  let registered = false;
+  let existingAccount = false;
   try {
     const response = await service.auth.admin.inviteUserByEmail(claim.email, {
       redirectTo: `${origin}/auth/confirm`,
@@ -120,38 +120,68 @@ export async function sendDirectoryInvitation(
     });
     if (!response.error && response.data.user) {
       userId = response.data.user.id;
-      const membership = await client.rpc("register_invited_member", {
-        p_org: orgId,
-        p_user: userId,
+    } else if (isAlreadyRegistered(response.error)) {
+      // The email already has an account: no sign-up email. The invitation is
+      // attached to that account and applies (adding, never replacing) when its
+      // owner next enters with the verified email.
+      const found = await service.rpc("auth_user_id_by_email", {
+        p_email: claim.email,
       });
-      registered = !membership.error;
+      if (!found.error && typeof found.data === "string") {
+        userId = found.data;
+        existingAccount = true;
+      }
     }
   } catch {
     /* A timeout does not prove the provider rolled back. Preserve identity. */
   }
-  const finish = await client.rpc("finish_directory_invitation", {
+  // Finishing also registers the membership (a person who is not an
+  // administrator cannot call register_invited_member). If that fails the known
+  // account is still recorded for a later, mail-free retry.
+  let registered = false;
+  let finish = await client.rpc("finish_directory_invitation", {
     p_org: orgId,
     p_request: requestId,
     p_attempt: claim.attemptId,
     p_user: userId,
-    p_registered: registered,
+    p_registered: userId !== null,
   });
+  if (userId !== null && finish.error) {
+    finish = await client.rpc("finish_directory_invitation", {
+      p_org: orgId,
+      p_request: requestId,
+      p_attempt: claim.attemptId,
+      p_user: userId,
+      p_registered: false,
+    });
+  } else registered = userId !== null && finish.data === true;
   if (finish.error || !finish.data)
     return {
       message:
         "Persona guardada. El resultado del acceso no se pudo confirmar; verificá la solicitud antes de reenviar. No se borró ninguna cuenta.",
     };
+  if (registered && existingAccount)
+    return {
+      ok: true,
+      message:
+        "Esa persona ya tiene cuenta: no se envió un correo de alta. Va a ver el acceso la próxima vez que entre con ese correo.",
+    };
   return registered
     ? {
         ok: true,
         message:
-          "Invitación solicitada y cuenta pendiente de aprobación. Esto no confirma la entrega del correo.",
+          "Invitación guardada y correo solicitado. Esto no confirma que el correo haya llegado.",
       }
     : {
         message: userId
           ? "Cuenta conservada; falló el registro de membresía. Reintentá solo el registro, sin crear otra persona ni reenviar correo."
           : "Persona guardada; el envío no se pudo confirmar. Requiere revisión antes de reenviar.",
       };
+}
+
+function isAlreadyRegistered(error: unknown) {
+  const e = error as { code?: string; status?: number } | null;
+  return Boolean(e) && (e?.code === "email_exists" || e?.status === 422);
 }
 
 async function inviteContext(
