@@ -19,6 +19,38 @@ function catalogSaveFailure(): FormResult {
   };
 }
 
+// The preacher is not a column of messages: it lives in message_preachers and
+// is written by set_message_preacher (who plans may name it; only Administración
+// and Responsable de Programa change «oculto», sent only when the form had the box).
+const preacherInput = z.object({
+  person: z.union([z.uuid(), z.literal("")]),
+  hiddenControl: z.string().optional(),
+  hidden: z.string().optional(),
+});
+async function savePreacher(
+  client: Awaited<ReturnType<typeof editorContext>>["client"],
+  messageId: string,
+  form: FormData,
+): Promise<boolean> {
+  // A form without the select (the person may not see a hidden name) never
+  // clears or changes the preacher.
+  const named = form.has("preacherPersonId");
+  const p = preacherInput.safeParse({
+    person: form.get("preacherPersonId") ?? "",
+    hiddenControl: form.get("preacherHiddenControl") ?? undefined,
+    hidden: form.get("preacherHidden") ?? undefined,
+  });
+  if (!p.success) return false;
+  if (!named && !p.data.hiddenControl) return true;
+  const { error } = await client.rpc("set_message_preacher", {
+    p_message: messageId,
+    p_person: named ? p.data.person || null : null,
+    p_hidden: p.data.hiddenControl ? p.data.hidden === "on" : null,
+    p_clear: named && p.data.person === "",
+  });
+  return !error;
+}
+
 export async function saveCatalogItem(
   _previous: FormResult,
   form: FormData,
@@ -72,10 +104,6 @@ export async function saveCatalogItem(
                 name: "seriesId",
                 message: "Volvé a seleccionar la serie.",
               },
-              preacher_person_id: {
-                name: "preacherPersonId",
-                message: "Volvé a seleccionar la persona.",
-              },
               resource_type: {
                 name: "resourceType",
                 message: "Elegí un tipo de recurso válido.",
@@ -112,13 +140,27 @@ export async function saveCatalogItem(
         .select("id")
         .maybeSingle();
       if (error || !data) return catalogSaveFailure();
+      if (
+        kind.data === "messages" &&
+        !(await savePreacher(a.client, validId.data, form))
+      )
+        return catalogSaveFailure();
     }
   } else {
-    const { error } = await a.client.from(kind.data).insert({
-      ...values,
-      org_id: a.orgId,
-    });
+    const { data, error } = await a.client
+      .from(kind.data)
+      .insert({
+        ...values,
+        org_id: a.orgId,
+      })
+      .select("id")
+      .single();
     if (error) return catalogSaveFailure();
+    if (
+      kind.data === "messages" &&
+      !(await savePreacher(a.client, data.id, form))
+    )
+      return catalogSaveFailure();
   }
   revalidatePath("/cronograma/contenidos");
   revalidatePath("/canciones");

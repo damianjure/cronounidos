@@ -21,7 +21,7 @@ type Values = {
   resourceType: string;
   active: boolean;
 };
-export type CatalogFormItem = { id: string } & Values;
+export type CatalogFormItem = { id: string; preacherHidden?: boolean } & Values;
 const empty: Values = {
   title: "",
   artist: "",
@@ -41,7 +41,9 @@ export function CatalogForm({
   item,
   series,
   people,
+  preacher = { canSee: true, canHide: false },
 }: {
+  preacher?: { canSee: boolean; canHide: boolean };
   kind: CatalogKind;
   item?: CatalogFormItem;
   series: { id: string; title: string }[];
@@ -206,22 +208,40 @@ export function CatalogForm({
             </select>
             {fieldError("seriesId")}
           </label>
-          <label className="field">
-            Predicador
-            <select
-              aria-label="Predicador"
-              name="preacherPersonId"
-              {...control("preacherPersonId")}
-            >
-              <option value="">Sin predicador</option>
-              {people.map((entry) => (
-                <option key={entry.id} value={entry.id}>
-                  {entry.title}
-                </option>
-              ))}
-            </select>
-            {fieldError("preacherPersonId")}
-          </label>
+          {preacher.canSee ? (
+            <label className="field">
+              Predicador
+              <select
+                aria-label="Predicador"
+                name="preacherPersonId"
+                {...control("preacherPersonId")}
+              >
+                <option value="">Sin predicador</option>
+                {people.map((entry) => (
+                  <option key={entry.id} value={entry.id}>
+                    {entry.title}
+                  </option>
+                ))}
+              </select>
+              {fieldError("preacherPersonId")}
+            </label>
+          ) : (
+            <p className="muted">
+              El predicador está oculto: solo lo ven Administración, Programa,
+              Pastor y Multimedia.
+            </p>
+          )}
+          {preacher.canHide && (
+            <label className="check">
+              <input type="hidden" name="preacherHiddenControl" value="1" />
+              <input
+                type="checkbox"
+                name="preacherHidden"
+                defaultChecked={Boolean(item?.preacherHidden)}
+              />{" "}
+              Ocultar el nombre del predicador (se muestra «Predicador»)
+            </label>
+          )}
         </div>
       )}
       {kind === "resources" && (

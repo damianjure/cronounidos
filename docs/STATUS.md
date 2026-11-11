@@ -4,6 +4,14 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### V2 etapa 9 — Predicador oculto (riesgo alto) — 11/11/2026 (rama `feat/v2-e9-predicador`, sin push)
+
+Especificación y registro: [odd/tasks/v2-e9-predicador.md](../odd/tasks/v2-e9-predicador.md). Migraciones `20261118130000` y `20261118140000`.
+
+- **Hecho:** un único lugar para el predicador (`message_preachers`, con migración sin pérdida), nombre oculto por mensaje que cambian Administración y Responsable de Programa, visible a Administración, Programa (Responsable), Pastor y Multimedia (Responsable); el programa muestra «Predicador: nombre» o «Predicador»; catálogo con el control.
+- **Pruebas:** `tests/integration/hidden-preacher.test.ts` (15), `tests/agenda-preacher.test.ts` (3), `tests/preacher-text.test.ts`. Revisión RLS por subagente.
+- **No verificado:** navegador y E2E; copia offline real; límites en `DECISIONS.md`.
+
 ### V2 etapa 8 — Notas dirigidas entre equipos (riesgo alto) — 11/11/2026 (rama `claude/v2-e8-notas-b3cf84`, sin push)
 
 Especificación y registro: [odd/tasks/v2-e8-notas.md](../odd/tasks/v2-e8-notas.md). Migraciones `20261118090000` a `20261118120000`.

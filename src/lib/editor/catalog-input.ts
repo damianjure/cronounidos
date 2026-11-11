@@ -70,12 +70,10 @@ export function parseCatalogInput(kind: CatalogKind, form: FormData) {
         .object({
           title,
           series_id: optionalUuid,
-          preacher_person_id: optionalUuid,
         })
         .parse({
           ...common,
           series_id: nullable("seriesId"),
-          preacher_person_id: nullable("preacherPersonId"),
         });
     case "resources":
       return z

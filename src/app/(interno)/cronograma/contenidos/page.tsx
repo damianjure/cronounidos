@@ -64,7 +64,21 @@ export default async function Contents({
       .eq("active", true)
       .order("first_name"),
     searchParams,
+    a.client.rpc("message_preachers", { p_org: a.orgId }),
+    a.client.rpc("preacher_controls", { p_org: a.orgId }),
   ]);
+  const preacherRows = (
+    Array.isArray((queries[7] as { data: unknown }).data)
+      ? (queries[7] as { data: unknown[] }).data
+      : []
+  ) as { messageId: string; hidden: boolean; personId: string | null }[];
+  const controls = ((queries[8] as { data: unknown }).data ?? {
+    canSee: false,
+    canHide: false,
+  }) as {
+    canSee: boolean;
+    canHide: boolean;
+  };
   const params = queries[6] as {
     error?: string;
     ok?: string;
@@ -123,7 +137,12 @@ export default async function Contents({
           )}
           <details>
             <summary>Agregar {label.toLowerCase()}</summary>
-            <ItemForm kind={kind} series={series} people={people} />
+            <ItemForm
+              kind={kind}
+              series={series}
+              people={people}
+              preacher={{ canSee: true, canHide: controls.canHide }}
+            />
           </details>
           {kind === "resources" && (
             <details>
@@ -277,14 +296,25 @@ export default async function Contents({
                           description: String(item.description ?? ""),
                           seriesId: String(item.series_id ?? ""),
                           preacherPersonId: String(
-                            item.preacher_person_id ?? "",
+                            preacherRows.find((r) => r.messageId === item.id)
+                              ?.personId ?? "",
                           ),
+                          preacherHidden:
+                            preacherRows.find((r) => r.messageId === item.id)
+                              ?.hidden ?? false,
                           url: String(item.url ?? ""),
                           resourceType: String(item.resource_type ?? "link"),
                           active: item.active === true,
                         }}
                         series={series}
                         people={people}
+                        preacher={{
+                          canSee:
+                            controls.canSee ||
+                            !preacherRows.find((r) => r.messageId === item.id)
+                              ?.hidden,
+                          canHide: controls.canHide,
+                        }}
                       />
                     </details>
                     <form action={deleteCatalogItem}>

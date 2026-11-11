@@ -1,4 +1,5 @@
 import "server-only";
+import { preacherRows, preacherText } from "@/lib/preacher";
 import { songLinks } from "@/lib/media-links";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -170,6 +171,14 @@ export async function loadAgenda(id: string): Promise<Agenda> {
   ]);
   if (revision.error || blocks.error)
     throw new Error("No se pudo cargar el cronograma autorizado.");
+  // The preacher comes only from message_preachers, which already hides the
+  // name from whoever may not see it. If it cannot be read, no name is shown.
+  const preachers = preacherRows.safeParse(
+    (await a.client.rpc("message_preachers", { p_org: a.orgId })).data,
+  );
+  const preacherByMessage = new Map(
+    (preachers.success ? preachers.data : []).map((p) => [p.messageId, p]),
+  );
   if (!revision.data) notFound();
   const r = revision.data;
   // «Mío / Mi equipo» only exists for an account linked to a person. The user's
@@ -309,7 +318,15 @@ export async function loadAgenda(id: string): Promise<Agenda> {
             items: [...b.block_messages]
               .sort((a, b) => a.sort_order - b.sort_order)
               .flatMap(({ messages: s }) =>
-                s ? [{ id: s.id, title: s.title }] : [],
+                s
+                  ? [
+                      {
+                        id: s.id,
+                        title: s.title,
+                        text: preacherText(preacherByMessage.get(s.id)),
+                      },
+                    ]
+                  : [],
               ),
           },
           {

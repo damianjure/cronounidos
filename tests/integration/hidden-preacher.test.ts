@@ -197,6 +197,45 @@ describe("ninguna otra vía lee el nombre", () => {
   });
 });
 
+describe("limpiar, ocultar sin persona y equipos inactivos", () => {
+  it("p_clear quita la persona pero conserva la fila si sigue oculto", async () => {
+    await w.as(
+      U.admin,
+      `select public.set_message_preacher('${msg}',null,true,true)`,
+    );
+    const r = (await rows(U.admin)).find((x) => x.messageId === msg)!;
+    expect(r.hidden).toBe(true);
+    expect(r.personId).toBeNull();
+    expect(r.name).toBeNull();
+    await w.as(
+      U.admin,
+      `select public.set_message_preacher('${msg}',null,false,true)`,
+    );
+    expect(
+      (await rows(U.admin)).find((x) => x.messageId === msg),
+    ).toBeUndefined();
+    await setP(U.admin, preacherPerson, true);
+  });
+  it("un Responsable de Multimedia de un equipo inactivo ya no lo ve", async () => {
+    await w.db.exec(
+      `update public.teams set active=false where id='${w.teams.multimedia}'`,
+    );
+    expect(JSON.stringify(await rows(mmResp))).not.toContain(WITNESS);
+    await w.db.exec(
+      `update public.teams set active=true where id='${w.teams.multimedia}'`,
+    );
+  });
+  it("un mensaje de otra organización no aparece al consultar la propia", async () => {
+    const other = id(960);
+    await w.db.exec(
+      `insert into public.people(id,org_id,first_name,last_name) values('${id(961)}','${id(101)}','AJENO-${WITNESS}','Q');
+       insert into public.messages(id,org_id,title) values('${other}','${id(101)}','Ajeno');
+       insert into public.message_preachers(message_id,org_id,person_id) values('${other}','${id(101)}','${id(961)}')`,
+    );
+    expect(JSON.stringify(await rows(U.admin))).not.toContain("AJENO");
+  });
+});
+
 describe("el catálogo de mensajes sigue igual", () => {
   it("quien planifica crea y edita títulos sin tocar al predicador", async () => {
     await w.as(
