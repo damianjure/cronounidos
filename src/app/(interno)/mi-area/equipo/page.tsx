@@ -190,7 +190,7 @@ export default async function AreaTeam({
         roster={roster}
         invitations={invitations}
         links={links}
-        canLink={!t.isProgramTeam}
+        canLink
       />
       <section className="panel" aria-labelledby="members-title">
         <h2 id="members-title">Personas del área</h2>

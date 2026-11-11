@@ -645,3 +645,10 @@ El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el 
 - **Cuenta que ya existe:** la invitación suma (nivel más alto por equipo, rol especial conservado, Pastor agregado) y no manda correo de alta; se aplica al entrar a Inicio. No quita nada de lo que la cuenta ya tenía.
 - **Enlace para Integrantes** (decisiones mías, a confirmar): excluye el equipo Programa (un Integrante de Programa deriva `plan` y `edit_schedule` globales); se muestra una sola vez y solo se guarda su hash; abrirlo no consume, se usa al confirmar con sesión y correo verificado; al canjear se crea una persona nueva desde el perfil si la cuenta no tiene una, lo que puede duplicar a alguien ya cargado en el directorio (se unifica a mano).
 - **Pendiente de decisión menor:** una solicitud vieja con `requested_role = 'admin'` creada por un administrador ahora también entra directo (antes esperaba aprobación). Las de editor y planner siguen esperando.
+
+### V2 · Etapa 3 — respuestas del propietario (11/11/2026)
+
+1. Invitaciones de Administración pendientes de antes: «Que entren directo». Se mantiene lo implementado.
+2. Enlace para Integrantes y el equipo Programa: «Permitir Programa». **Reemplaza** la exclusión de Programa anotada arriba: el enlace también da nivel Integrante de Programa (nunca Responsable ni Administración). Migración `20261114130000`.
+3. Reutilizar la solicitud de quien ya entró y perder quién invitó antes: «Aceptable».
+4. Pantalla en Personas para que el Responsable de Programa invite a Pastor, Responsables e Integrantes de Programa: «Agregarla ahora». Hecha (panel «Invitar con acceso»).
