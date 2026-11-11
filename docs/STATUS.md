@@ -4,6 +4,14 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### V2 etapa 11 — Programas paralelos como reunión hija (riesgo alto) — 11/11/2026 (rama `feat/v2-e11-paralelos`, sin push)
+
+Especificación y registro: [odd/tasks/v2-e11-paralelos.md](../odd/tasks/v2-e11-paralelos.md). Migración `20261118150000`.
+
+- **Hecho:** `meetings.parent_meeting_id` (un nivel, inmutable); la hija se lee por id solo quien la planifica o participa (`private.program_ok`); no aparece como reunión aparte en agenda pública, `meeting_list` (cronograma, calendario, Inicio) ni listados de la organización; quien no participa ve solo «Otra actividad en curso» (conteo, sin título ni hora); cancelar la principal cancela las hijas; «Agregar programa paralelo» en el editor; vivo, control, cierre y feedback propios por `meeting_id`; cruce de personas por la detección de la etapa 4.
+- **Superficies cubiertas:** agenda pública y `public_now`, `meeting_list`, `calendar_overview`, matrices de cobertura, `admin_report`, disponibilidad, listas de pedidos, notas, repertorio y catálogos.
+- **No verificado:** navegador real y wireframe de «Agregar programa paralelo» (sin wireframe; se siguió lo implementado).
+
 ### V2 etapa 9 — Predicador oculto (riesgo alto) — 11/11/2026 (rama `feat/v2-e9-predicador`, sin push)
 
 Especificación y registro: [odd/tasks/v2-e9-predicador.md](../odd/tasks/v2-e9-predicador.md). Migraciones `20261118130000` y `20261118140000`.

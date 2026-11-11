@@ -17,10 +17,11 @@ Un programa paralelo es una **reunión hija**: una fila de `meetings` con `paren
 
 ## Tasks
 - T1 inventario de lecturas de `meetings` (listados vs por id) — Log L2
-- T2 pruebas RED + migración: columna, visibilidad, creación, cancelación en cascada — S1–S3, S6
+- T2 pruebas + migración: columna, visibilidad, creación, cancelación en cascada — S1–S3, S6, S7 — ee9fd74
 - T3 listados limpios (agenda pública, calendario, cronograma, Inicio, disponibilidad, resumen) — S3
-- T4 vivo/control/cierre/feedback por programa — S2, S4, S8
-- T5 UI: agregar programa, chips, «Otra actividad en curso» — S1, S3
+- T3 listados incluidos en la migración y `.is("parent_meeting_id", null)` en pedidos, notas, repertorio y catálogos — 3d94a02
+- T4 vivo/control/cierre/feedback por programa — S2, S4, S8 — b91e8d1
+- T5 UI: agregar programa, chips, «Otra actividad en curso» — S1, S3 — 3d94a02
 - T6 revisión rls-reviewer + verificación independiente + STATUS/DECISIONS
 
 ## Log
