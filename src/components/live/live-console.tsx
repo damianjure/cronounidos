@@ -29,8 +29,12 @@ import {
   canActAsController,
   liveBroadcastAdvance,
   liveControl,
+  liveRelay,
+  LIVE_HEARTBEAT_MS,
   type LiveControl,
+  type LiveRelay,
 } from "@/lib/live/model";
+import { relayNotice, startHeartbeat } from "@/lib/live/relay";
 import { sendClientEvent } from "@/lib/client-beacon";
 import { driftMs, updateLatencyMs } from "@/lib/live/diagnostics";
 import { liveReadFailure } from "@/lib/live/errors";
@@ -45,6 +49,7 @@ import {
   handOverLive,
   operateLive,
   readLiveCandidates,
+  setLiveSubstitute,
   type LiveCandidate,
   type LiveResult,
 } from "@/app/(interno)/en-vivo/[id]/actions";
@@ -74,6 +79,9 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   // Producción or Admin accounts that can receive control (A25).
   const [candidates, setCandidates] = useState<LiveCandidate[]>([]);
   const [confirmTake, setConfirmTake] = useState(false);
+  // Etapa 10: estado del relevo (señal de vida de quien controla).
+  const [relay, setRelay] = useState<LiveRelay | null>(null);
+  const [relayReadAt, setRelayReadAt] = useState(0);
   const stageDialog = useRef<HTMLDialogElement>(null);
   const stageTrigger = useRef<HTMLButtonElement>(null);
   const screenAwake = useWakeLock(snapshot?.status === "running");
@@ -135,6 +143,12 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
     reference.current = { local, server };
     setNow(server);
   }, []);
+  const applyRelay = useCallback((next: LiveRelay) => {
+    const ref = reference.current;
+    setRelayReadAt(ref ? ref.server + performance.now() - ref.local : 0);
+    setRelay(next);
+    setControl(next);
+  }, []);
   const refresh = useCallback(async () => {
     if (!navigator.onLine) return;
     const started = performance.now();
@@ -165,14 +179,25 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             };
       apply(result, started);
       if (result.ok) {
-        const held = await supabase.current!.rpc("get_live_control", {
+        const relayRead = await supabase.current!.rpc("get_live_relay", {
           p_meeting: initial.meetingId,
         });
-        const parsedControl = held.error
+        const parsedRelay = relayRead.error
           ? null
-          : liveControl.safeParse(held.data);
-        if (mounted.current && parsedControl?.success)
-          setControl(parsedControl.data);
+          : liveRelay.safeParse(relayRead.data);
+        if (parsedRelay?.success) {
+          if (mounted.current) applyRelay(parsedRelay.data);
+        } else {
+          // Database without the relay migration: plain control state.
+          const held = await supabase.current!.rpc("get_live_control", {
+            p_meeting: initial.meetingId,
+          });
+          const parsedControl = held.error
+            ? null
+            : liveControl.safeParse(held.data);
+          if (mounted.current && parsedControl?.success)
+            setControl(parsedControl.data);
+        }
       }
       if (result.ok) {
         if (disconnectedAt.current !== null) {
@@ -202,7 +227,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         );
       }
     }
-  }, [apply, initial.meetingId]);
+  }, [apply, applyRelay, initial.meetingId]);
   useEffect(() => {
     mounted.current = true;
     reference.current = {
@@ -405,12 +430,69 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       if (mounted.current) setPending(false);
     }
   }
+  const running = snapshot?.status === "running";
+  const iControl = Boolean(control?.isMe);
+  const canOperate = Boolean(snapshot?.canOperate);
+  // Señal de vida: solo la consola que controla, mientras el vivo corre.
+  useEffect(() => {
+    if (!running || !iControl || !canOperate) return;
+    return startHeartbeat({
+      intervalMs: LIVE_HEARTBEAT_MS,
+      canSend: () => navigator.onLine,
+      send: async () => {
+        const { data, error } = await (supabase.current ??=
+          browserClient()).rpc("live_heartbeat", {
+          p_meeting: initial.meetingId,
+        });
+        if (error) throw new Error(error.code ?? "network");
+        const parsed = liveRelay.safeParse(data);
+        return parsed.success ? parsed.data : null;
+      },
+      onResult: (next) => {
+        if (mounted.current) applyRelay(next);
+      },
+    });
+  }, [running, iControl, canOperate, initial.meetingId, applyRelay]);
+  // Quien no controla mira el estado cada pocos segundos para enterarse del
+  // corte sin esperar a la consulta general.
+  useEffect(() => {
+    if (!running || iControl || !canOperate) return;
+    const timer = setInterval(async () => {
+      if (document.visibilityState !== "visible" || !navigator.onLine) return;
+      try {
+        const { data, error } = await (supabase.current ??=
+          browserClient()).rpc("get_live_relay", {
+          p_meeting: initial.meetingId,
+        });
+        const parsed = error ? null : liveRelay.safeParse(data);
+        if (parsed?.success && mounted.current) applyRelay(parsed.data);
+      } catch {
+        // La consulta general ya maneja la falta de red.
+      }
+    }, LIVE_HEARTBEAT_MS);
+    return () => clearInterval(timer);
+  }, [running, iControl, canOperate, initial.meetingId, applyRelay]);
+  async function chooseSubstitute(userId: string) {
+    if (pending || !online) return;
+    setPending(true);
+    try {
+      const result = await setLiveSubstitute(initial.meetingId, userId || null);
+      if (!result.ok) setMessage(result.message);
+      await refresh();
+    } finally {
+      if (mounted.current) setPending(false);
+    }
+  }
   async function changeControl(action: "take" | "release") {
     if (pending || !online) return;
     setPending(true);
     setConfirmTake(false);
     try {
-      const result = await controlLive(initial.meetingId, action);
+      const result = await controlLive(
+        initial.meetingId,
+        action,
+        action === "take" ? (control?.takenAt ?? null) : undefined,
+      );
       if (!result.ok) setMessage(result.message);
       await refresh();
     } finally {
@@ -484,6 +566,10 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const holdsControl = canActAsController(control);
   const operating = snapshot.canOperate && !finished && holdsControl;
   const watching = snapshot.canOperate && !finished && !holdsControl;
+  const lostNotice = relayNotice(
+    relay,
+    relay && relayReadAt ? now - relayReadAt : 0,
+  );
   const nextAll = next ? blockPeople(next) : [];
   const nextPeople = next && peopleSummary(nextAll);
   const pendingAnswers = snapshot.confirmations
@@ -793,6 +879,40 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 aria-label="Próxima actividad"
               >
                 {waiting && <p className="live-ready">Lista para iniciar</p>}
+                {waiting && snapshot.canLead && (
+                  <label className="field">
+                    Suplente del control (opcional)
+                    <select
+                      value=""
+                      disabled={pending || !online}
+                      onFocus={() => {
+                        if (!candidates.length)
+                          void readLiveCandidates(initial.meetingId).then(
+                            setCandidates,
+                          );
+                      }}
+                      onChange={(e) =>
+                        void chooseSubstitute(
+                          e.target.value === "none" ? "" : e.target.value,
+                        )
+                      }
+                    >
+                      <option value="">
+                        {relay?.substituteName ?? "Sin suplente"}
+                      </option>
+                      {relay?.substituteName && (
+                        <option value="none">Quitar suplente</option>
+                      )}
+                      {candidates
+                        .filter((c) => c.name)
+                        .map((c) => (
+                          <option key={c.userId} value={c.userId}>
+                            {c.name}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                )}
                 <p className="live-tag">
                   {nextTag} · {nextWhen}
                 </p>
@@ -941,7 +1061,20 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           className="notice live-control-panel"
           aria-label="Control del vivo"
         >
-          {watching ? (
+          {watching && lostNotice?.kind === "lost" ? (
+            <>
+              <p role="alert">
+                {lostNotice.highlighted && <strong>Sos el suplente. </strong>}
+                {lostNotice.text}
+              </p>
+              <Button
+                disabled={pending || !online}
+                onClick={() => void changeControl("take")}
+              >
+                Tomar el control
+              </Button>
+            </>
+          ) : watching ? (
             <TakeControl
               online={online}
               pending={pending}
@@ -951,6 +1084,16 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               onCancel={() => setConfirmTake(false)}
               onConfirm={() => void changeControl("take")}
             />
+          ) : control && !control.hasController && !finished ? (
+            <>
+              <p role="alert">El vivo está sin controlador</p>
+              <Button
+                disabled={pending || !online}
+                onClick={() => void changeControl("take")}
+              >
+                Tomar el control
+              </Button>
+            </>
           ) : (
             control?.isMe && (
               <>

@@ -318,6 +318,16 @@ export const liveControl = z.object({
   controllerName: z.string().nullable().optional(),
 });
 export type LiveControl = z.infer<typeof liveControl>;
+// Etapa 10: señal de vida y aviso de desconexión (get_live_relay).
+export const liveRelay = liveControl.extend({
+  silentSeconds: z.number().int().nonnegative().nullable(),
+  lost: z.boolean(),
+  substituteName: z.string().nullable(),
+  isSubstitute: z.boolean(),
+});
+export type LiveRelay = z.infer<typeof liveRelay>;
+export const LIVE_LOST_AFTER_SECONDS = 30;
+export const LIVE_HEARTBEAT_MS = 5000;
 // An operator may act unless someone else currently holds control.
 export function canActAsController(control: LiveControl | null) {
   return !control?.hasController || control.isMe;

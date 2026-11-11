@@ -615,6 +615,15 @@ El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el 
 - **Rutas sin permiso responden HTTP 200 (H7), aceptado:** las páginas que muestran «No encontramos esta página» por falta de permiso (p. ej. `/administracion` con un rol menor) responden 200 y no 404, porque el contenido se decide dentro del streaming de `loading.tsx`. Son rutas privadas, sin indexación y sin filtrar datos; no se corrige (decisión del dueño, 06/11/2026). `/no-existe` sí responde 404. Se evita así introducir verificaciones previas al streaming que cambien la navegación de todas las pantallas.
 - **Consola en vivo sin navegación inferior (H15/M7, decisión del dueño 06/11/2026):** en `/en-vivo/*` la barra de navegación inferior se oculta y la barra de acciones es la única fija. La cabecera tiene un botón «Salir» (a Inicio), visible también en móvil, para no depender del gesto atrás del sistema.
 
+## Relevo del control del vivo — 11/11/2026 (V2 etapa 10)
+
+- **Toma manual, sin traspaso automático** (decisión del propietario). Se reutiliza `take_live_control` tal cual (autorización: `operate_live` + `user_is_live_delegate`); la nueva `claim_live_control` solo agrega la comparación con el instante de toma que vio la pantalla. Si alguien tomó o soltó entre medio, no cambia nada y devuelve quién tiene el control; un vivo sin controlador se toma libremente.
+- **Señal de vida en tabla aparte** (`private.live_heartbeat`) para que el latido no dispare el broadcast de `private.live_control`. El silencio se mide con el reloj del servidor; el aviso aparece a los 30 s y los segundos mostrados siguen corriendo en la pantalla entre lecturas (cada 5 s para quien no controla).
+- **Sin controlador:** solo tras soltar el control. Con el controlador perdido, Administración toma el control y recién entonces cierra (el cierre sigue exigiendo ser quien controla); no se cambió `transition_live`.
+- **Suplente:** puntero opcional (`private.live_substitute`) fijado por Responsable de Programa o Administración antes de empezar; no otorga nada, solo destaca el aviso. Debe ser alguien que ya pueda tomar el control.
+- **Regreso:** quien controlaba recibe «<nombre> tiene el control» (su señal ya no cuenta); si su acceso no permite volver a tomarlo, la consola le dice que espere a que se lo cedan (la comprobación es el rechazo de `take_live_control`, sin duplicar su regla).
+
+
 
 ## V2 · Etapa 2 — Accesos — 11/11/2026
 

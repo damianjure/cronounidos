@@ -4,6 +4,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### V2 etapa 10 — Relevo del control del vivo — 11/11/2026 (rama `claude/v2-e10-relevo-vivo-853e83`, sin push)
+
+- Hecho: señal de vida de la consola que controla (cada 5 s), aviso «<nombre> perdió la conexión hace N s» con «Tomar el control» a los 30 s sin señal, toma manual con comparación (gana la primera persona; la otra ve quién tomó), «El vivo está sin controlador», suplente opcional antes de empezar (solo destaca su aviso). Migración nueva `20261113090000_live_relay.sql` (aditiva); `take_live_control` y los permisos no se tocaron. Documento ODD: `odd/tasks/v2-e10-relevo-vivo.md`.
+- Pruebas: `tests/integration/live-relay.test.ts` (10), `tests/live-relay.test.ts` (4), ampliación de `tests/live-actions-diagnostics.test.ts`. Revisión RLS por subagente: sin bloqueantes.
+- **No verificado:** E2E autenticados en móvil y escritorio y la consola en un navegador real (no hay Docker/Supabase local en esta máquina); carrera real entre dos transacciones paralelas (las pruebas de toma simultánea son secuenciales sobre PGlite, la comparación se apoya en el bloqueo de la fila de la reunión); no se aplicó nada a ninguna base remota.
+
 ### V2 · Etapa 2 — Accesos — 11/11/2026 (rama `feat/v2-e2-accesos`, sin push ni PR)
 
 Especificación y registro: [odd/tasks/v2-e2-accesos.md](../odd/tasks/v2-e2-accesos.md). Nueve migraciones aditivas nuevas (`20261112100000` a `20261112180000`) y una unidad por commit.
