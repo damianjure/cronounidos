@@ -4,6 +4,15 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### V2 etapa 5 — Ensayos de equipo (riesgo alto) — 11/11/2026 (rama `feat/v2-e5-ensayos`, sin push)
+
+Especificación y registro: [odd/tasks/v2-e5-ensayos.md](../odd/tasks/v2-e5-ensayos.md). Cuatro migraciones aditivas (`20261117090000` a `20261117120000`).
+
+- **Hecho:** una reunión con `owner_team_id` es un ensayo privado: lo ven el equipo dueño, Administración, el Responsable de un equipo con invitación aceptada y las personas asignadas; no `anon`, ni Programa, ni otros equipos. El Responsable crea, edita y publica su ensayo sin revisión (`create_team_rehearsal`, `save/publish_rehearsal_snapshot`) e invita a otros equipos (pendiente/aceptada/rechazada/cancelada). `public_agenda` y `public_now` lo excluyen; las ~100 funciones definer que leen `meetings` se reescribieron para respetar la audiencia, y toda tabla con `meeting_id` tiene una política restrictiva. Pantallas `/ensayos`, `/ensayos/nuevo`, `/ensayos/[id]` e invitación con Aceptar/Rechazar en Inicio.
+- **Pruebas:** `tests/integration/team-rehearsals-visibility.test.ts` (8), `team-rehearsals-invitations.test.ts` (6), `tests/rehearsal.test.ts`.
+- **No hecho a propósito:** retirar un equipo ya aceptado, ensayo en vivo y el editor completo (el programa del ensayo se arma con una lista simple: actividad y minutos); avisos por correo.
+- **No verificado:** E2E y navegador; las pruebas RED de las tres migraciones se escribieron después del código; reminders/feedback automáticos (sin sesión) no cubren ensayos.
+
 ### V2 etapa 3 — Invitaciones — 11/11/2026 (rama `v2-e3-invitaciones`, sin push ni PR)
 
 Especificación, tareas y registro: [odd/tasks/v2-e3-invitaciones.md](../odd/tasks/v2-e3-invitaciones.md). Cuatro migraciones aditivas (`20261114090000` a `20261114120000`), una por commit.
@@ -14,7 +23,6 @@ Especificación, tareas y registro: [odd/tasks/v2-e3-invitaciones.md](../odd/tas
 - **No verificado:** la prueba real con Google (ver pasos abajo), correo real, navegador, teléfono y E2E (no hay Docker/Supabase local); la carrera de dos canjes simultáneos se probó en secuencia sobre PGlite (el bloqueo `for update` es el estándar, pero no se ejercitó con dos conexiones).
 - **Pasos para la prueba real con Google (pendiente, solo en un entorno de prueba):** 1) en un Supabase de prueba exclusivo con Google habilitado y `GOOGLE_AUTH_ENABLED=true` (ver [GOOGLE-AUTH.md](GOOGLE-AUTH.md)); 2) con una cuenta de Administración crear una invitación de Administración para un correo de Google de prueba y enviarla; 3) con ese correo entrar con «Continuar con Google»: debe llegar a Inicio con permisos de Administración sin segundo paso; 4) repetir con un Integrante invitado por un Responsable de equipo; 5) con un correo de Google distinto al invitado: debe quedar pendiente sin permisos; 6) invitar a una cuenta ya existente y comprobar que, al entrar, suma el acceso sin quitar el anterior; 7) crear un enlace de Integrante, abrirlo sin sesión (no debe consumirse), entrar con Google y confirmar «Unirme al equipo»: una segunda cuenta no debe poder usarlo.
 
-||||||| parent of 924eb80 (docs(v2): estado y decisiones de la etapa 4)
 
 ### V2 etapa 7 — Resumen de Programa, publicación y tareas — 11/11/2026 (rama `feat/v2-e7-resumen`, sin push)
 

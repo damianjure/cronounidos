@@ -42,7 +42,7 @@ export default async function Rehearsals() {
           <p className="muted">Reuniones privadas de un equipo.</p>
         </div>
         {canCreate ? (
-          <Link className="button" href="/ensayos/nuevo">
+          <Link className="button button-primary" href="/ensayos/nuevo">
             Nuevo ensayo
           </Link>
         ) : null}

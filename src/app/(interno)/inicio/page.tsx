@@ -341,7 +341,11 @@ export default async function Dashboard() {
                     name="invitation"
                     value={i.invitation_id}
                   />
-                  <button className="button" name="accept" value="si">
+                  <button
+                    className="button button-primary"
+                    name="accept"
+                    value="si"
+                  >
                     Aceptar
                   </button>
                   <button
