@@ -22,7 +22,10 @@ const moreGroups: { title: string; keys: NavKey[] }[] = [
       "miArea",
     ],
   },
-  { title: "Música y pedidos", keys: ["canciones", "repertorio", "pedidos", "notas"] },
+  {
+    title: "Música y pedidos",
+    keys: ["canciones", "repertorio", "pedidos", "notas"],
+  },
   { title: "Personas", keys: ["personas", "disponibilidad", "feedback"] },
   { title: "Administración", keys: ["administracion", "configuracion"] },
 ];
