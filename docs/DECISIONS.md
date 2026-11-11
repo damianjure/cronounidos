@@ -679,3 +679,31 @@ El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el 
 - Lectura invitada: aceptada la invitación, el Responsable ve el ensayo publicado; el resto de su equipo, solo si queda asignado.
 - Seguridad por defecto: toda función definer nueva o reescrita que lea `meetings` pasa por `private.rehearsal_ok`; las tablas con `meeting_id` llevan la política restrictiva `rehearsal_audience`.
 - El programa del ensayo se edita con una lista simple (actividad y minutos) hasta que el editor completo admita al Responsable.
+
+
+## Notas dirigidas entre equipos — 11/11/2026 (V2 etapa 8)
+
+- Envía quien integra Música, Sonido, Stream, Sonido Stream, Multimedia o Programa (nivel o nómina); Administración, Pastor y Producción sin equipo leen según las reglas pero no envían. Los destinatarios son esos mismos equipos.
+- Acceso calculado al abrir (`private.note_can_read`): nota general = autora, integrantes de los equipos destinatarios (si está vinculada a una reunión, solo quienes tienen asignación confirmada en ella con ese equipo) y Administración; nota con menciones = autora y mencionados que siguen en un equipo destinatario. Administración NO la lee por su rol. Salir y volver al equipo o perder y recuperar la confirmación quita y devuelve el acceso, sin mecanismo aparte.
+- El título de la reunión vinculada solo se muestra (y solo se puede vincular) a quien lee esa reunión; los avisos `note_received`/`note_reply` no llevan texto, reunión ni fecha de reunión y apuntan a `/notas`. Para eso `assignment_notifications.meeting_id` admite nulo.
+- Pantallas sin wireframe (el aprobado solo muestra la lectura): `/notas` (bandeja, archivadas, nueva nota con equipos, reunión opcional y menciones) y `/notas/[id]` (respuestas, archivar, no leída, eliminar), con el sistema de diseño vigente. Menú «Notas entre equipos» para quien integra un equipo o administra/planifica.
+- Menciones: lista de personas de los equipos elegidos visible solo a quien puede enviar (`team_note_candidates`); decisión consciente, tope de 6 equipos y 50 menciones.
+
+
+## Predicador oculto — 11/11/2026 (V2 etapa 9)
+
+- **Único lugar:** `message_preachers` (por mensaje del catálogo; tabla cerrada, se lee solo con `message_preachers(org)`). Recibió sin pérdida `messages.preacher_person_id` (conteo verificado en prueba) y esa columna se retiró. Responsables, participantes e invitados de un bloque siguen siendo listas genéricas: el sistema no las trata como «el predicador», así que quien carga el nombre a mano en ellas lo muestra como cualquier otro dato.
+- Ocultar y elegir se hacen en el catálogo de Mensajes (`/cronograma/contenidos`), no dentro del bloque: el wireframe solo muestra el resultado («Predicador»). Ocultar es por mensaje, no por bloque ni congelado por revisión: lo cambian solo Administración y Responsable de Programa; nombrar al predicador sigue requiriendo `plan`.
+- Ven el nombre oculto: Administración, Responsable de Programa, Pastor (`pastor_access`) y Responsable de Multimedia; con varios accesos alcanza uno. Quien no lo ve recibe «Predicador», sin etiqueta «reservado»; su formulario del catálogo no muestra ni puede borrar al predicador.
+- Salidas: hoy solo el programa (borrador/publicado, texto impreso o PDF y copia offline, que salen de `loadAgenda` por persona) muestra al predicador; calendario, vivo, escenario, avisos y compartir (enlace público con título y fecha) no leen mensajes. No hay búsqueda por mensaje.
+- Límites: un Pastor sin lectura del contenido no ve el ítem del Mensaje en el programa (no hay regla nueva de lectura); la copia offline ya guardada no se invalida si después se oculta el nombre; no se registra quién cambió al predicador.
+
+
+## Programas paralelos como reunión hija — 11/11/2026 (V2 etapa 11)
+
+- Se aparta del plan (entidad «programa» y migración de cada reunión): un programa paralelo es una fila de `meetings` con `parent_meeting_id`. Cada programa tiene así, sin migrar datos, sus revisiones, borrador, publicación, vivo, control con relevo, cierre y feedback. Lo confirmó el propietario el 11/11/2026 al describirlo como «una reunión más, en el mismo lapso de tiempo», con cruces de personas solo como aviso y equipos que pueden no estar en la principal.
+- Costo aceptado: hay que impedir que la hija salga como reunión aparte (agenda pública, listados, calendario, Inicio, disponibilidad, resumen); se resuelve y se prueba por superficie, y la lista de superficies cubiertas queda en `odd/tasks/v2-e11-paralelos.md`.
+- Criterio único de «listar»: `parent_meeting_id is null` sobre la columna de `meetings`, definido una vez en la vista `meeting_list` (que usan calendario, Inicio, cronograma, Mi área, nav y snapshot offline) y repetido como la misma condición en las funciones org-wide, parchadas por la migración, que falla si un parche no aplica. Abrir por id usa `program_ok` (quien planifica, participa con la hija publicada o tiene un bloque de su equipo); el resto ve solo «Otra actividad en curso» (conteo, sin título ni hora). Una hija en borrador solo la leen Administración y planificación.
+- Inventario que falla ante un listado nuevo: `tests/integration/parallel-listing-inventory.test.ts` (toda función que lee `meetings` org-wide lleva el criterio o está clasificada con su motivo; una hija testigo no sale en ningún listado de la organización) y `tests/parallel-listing-queries.test.ts` (consultas de servidor sobre `meetings`). Límite: la clasificación de funciones se apoya en los nombres de los argumentos (meeting/revision/block…) y en una lista revisada a mano.
+- Alternativa descartada: una función `is_listable(meeting)` llamada desde cada lector; no se adoptó porque obliga a reescribir ~20 funciones en vez de extender el filtro ya presente, con más riesgo que la condición de columna. Otra descartada: entidad «programa» separada del plan (migrar cada reunión).
+- Borrar la principal con hijas se rechaza por clave foránea (no deja huérfanas); cancelarla cancela las hijas.

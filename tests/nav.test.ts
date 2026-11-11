@@ -70,6 +70,7 @@ describe("navigationFor", () => {
         ...(level === "collaborator" ? ["Personas y equipos"] : []),
         "Biblioteca de canciones",
         "Repertorio y material",
+        "Notas entre equipos",
         "Mi disponibilidad",
         "Mi feedback",
         "Configuración",
@@ -228,7 +229,9 @@ describe("navigation role matrix", () => {
       "cobertura",
       "confirmaciones",
       "personas",
-      ...common.filter((k) => k !== "confirmaciones"),
+      ...common
+        .filter((k) => k !== "confirmaciones")
+        .flatMap((k) => (k === "pedidos" ? [k, "notas"] : [k])),
     ],
     personasReadOnly: true,
   };
@@ -237,6 +240,7 @@ describe("navigation role matrix", () => {
     more: [
       "canciones",
       "repertorio",
+      "notas",
       "disponibilidad",
       "feedback",
       "configuracion",
@@ -254,6 +258,7 @@ describe("navigation role matrix", () => {
         "canciones",
         "repertorio",
         "pedidos",
+        "notas",
         "disponibilidad",
         "feedback",
         "administracion",
@@ -272,6 +277,7 @@ describe("navigation role matrix", () => {
         "personas",
         "canciones",
         "repertorio",
+        "notas",
         "disponibilidad",
         "feedback",
         "configuracion",

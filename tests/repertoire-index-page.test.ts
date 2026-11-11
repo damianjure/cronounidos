@@ -42,7 +42,7 @@ const mount = (views: Record<string, unknown>) => {
       rpc: (name: string, args: unknown) => m.rpc(name, args),
       from: () => {
         const c: Record<string, unknown> = {};
-        for (const k of ["select", "gte", "neq", "order"]) c[k] = () => c;
+        for (const k of ["select", "gte", "neq", "order", "is"]) c[k] = () => c;
         c.limit = () =>
           Promise.resolve({
             data: [

@@ -1,0 +1,99 @@
+"use server";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { requireAccess } from "@/lib/auth";
+import { noteErrorCode } from "@/lib/team-notes";
+
+const ids = (form: FormData, name: string) =>
+  form.getAll(name).filter((v): v is string => typeof v === "string");
+
+const createInput = z.object({
+  body: z.string().trim().min(1).max(2000),
+  meetingId: z.union([z.uuid(), z.literal("")]),
+  teams: z.array(z.uuid()).min(1).max(6),
+  mentions: z.array(z.uuid()).max(50),
+});
+export async function sendNote(form: FormData) {
+  const p = createInput.safeParse({
+    body: form.get("body"),
+    meetingId: form.get("meetingId") ?? "",
+    teams: ids(form, "team"),
+    mentions: ids(form, "mention"),
+  });
+  if (!p.success) return redirect("/notas?error=datos");
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const { data, error } = await access.client.rpc("create_team_note", {
+    p_org: access.orgId,
+    p_meeting: p.data.meetingId || null,
+    p_teams: p.data.teams,
+    p_mentions: p.data.mentions,
+    p_body: p.data.body,
+  });
+  if (error) return redirect(`/notas?error=${noteErrorCode(error.message)}`);
+  revalidatePath("/notas");
+  return redirect(`/notas/${data}?ok=enviada`);
+}
+
+const replyInput = z.object({
+  noteId: z.uuid(),
+  body: z.string().trim().min(1).max(500),
+});
+export async function replyNote(form: FormData) {
+  const p = replyInput.safeParse(Object.fromEntries(form));
+  if (!p.success) {
+    const id = z.uuid().safeParse(form.get("noteId"));
+    return redirect(id.success ? `/notas/${id.data}?error=datos` : "/notas");
+  }
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const { error } = await access.client.rpc("reply_team_note", {
+    p_note: p.data.noteId,
+    p_body: p.data.body,
+  });
+  if (error)
+    return redirect(
+      `/notas/${p.data.noteId}?error=${noteErrorCode(error.message)}`,
+    );
+  revalidatePath("/notas");
+  return redirect(`/notas/${p.data.noteId}?ok=respondida`);
+}
+
+const idInput = z.object({ noteId: z.uuid() });
+export async function deleteNote(form: FormData) {
+  const p = idInput.safeParse(Object.fromEntries(form));
+  if (!p.success) return redirect("/notas?error=datos");
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const { error } = await access.client.rpc("delete_team_note", {
+    p_note: p.data.noteId,
+  });
+  if (error) return redirect(`/notas?error=${noteErrorCode(error.message)}`);
+  revalidatePath("/notas");
+  return redirect("/notas?ok=eliminada");
+}
+
+const stateInput = z.object({
+  noteId: z.uuid(),
+  change: z.enum(["archive", "unarchive", "unread"]),
+});
+export async function changeNoteState(form: FormData) {
+  const p = stateInput.safeParse(Object.fromEntries(form));
+  if (!p.success) return redirect("/notas?error=datos");
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const { error } = await access.client.rpc("set_team_note_state", {
+    p_note: p.data.noteId,
+    p_read: p.data.change === "unread" ? false : null,
+    p_archived:
+      p.data.change === "archive"
+        ? true
+        : p.data.change === "unarchive"
+          ? false
+          : null,
+  });
+  if (error) return redirect(`/notas?error=${noteErrorCode(error.message)}`);
+  revalidatePath("/notas");
+  return redirect("/notas");
+}

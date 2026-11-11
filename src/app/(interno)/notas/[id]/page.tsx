@@ -1,0 +1,105 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import { requireAccess } from "@/lib/auth";
+import { SubmitButton } from "@/components/submit-button";
+import { noteDetail, noteErrorText } from "@/lib/team-notes";
+import { changeNoteState, deleteNote, replyNote } from "../actions";
+
+export const metadata = { title: "Nota entre equipos" };
+
+export default async function NotePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ ok?: string; error?: string }>;
+}) {
+  const { id } = await params;
+  const query = await searchParams;
+  if (!z.uuid().safeParse(id).success) notFound();
+  const a = await requireAccess();
+  if (a.state !== "approved") return null;
+  // Opening marks it as read; the database refuses anyone who may not read it.
+  const { data, error } = await a.client.rpc("open_team_note", { p_note: id });
+  const note = noteDetail.safeParse(data);
+  if (error || !note.success) notFound();
+  const n = note.data;
+  return (
+    <>
+      <div className="page-heading">
+        <div>
+          <p className="muted">
+            <Link href="/notas">← Notas entre equipos</Link>
+          </p>
+          <h1>Nota para {n.teams.join(", ")}</h1>
+          <p className="muted">
+            {n.mine ? "Escribiste vos" : `de ${n.author}`}
+            {n.meetingTitle ? ` · ${n.meetingTitle}` : ""}
+            {n.mentions.length
+              ? ` · Solo la leen ${n.mine ? "vos y " : ""}${n.mentions.join(", ")}`
+              : ""}
+          </p>
+        </div>
+      </div>
+      {query.ok && (
+        <p className="notice" role="status">
+          Listo.
+        </p>
+      )}
+      {query.error && (
+        <p className="notice" role="alert">
+          {noteErrorText[query.error] ?? noteErrorText.datos}
+        </p>
+      )}
+      <section className="panel">
+        <p style={{ whiteSpace: "pre-wrap" }}>{n.body}</p>
+      </section>
+      <ul
+        className="stack"
+        style={{ listStyle: "none", padding: 0, margin: 0 }}
+      >
+        {n.replies.map((r) => (
+          <li className="panel" key={r.id}>
+            <p className="muted">{r.mine ? "Vos" : r.author}</p>
+            <p style={{ whiteSpace: "pre-wrap" }}>{r.body}</p>
+          </li>
+        ))}
+      </ul>
+      <form action={replyNote} className="panel stack">
+        <input type="hidden" name="noteId" value={n.id} />
+        <label className="field">
+          Respuesta (hasta 500 caracteres; no se edita)
+          <textarea name="body" required rows={3} maxLength={500} />
+        </label>
+        <SubmitButton>Responder</SubmitButton>
+      </form>
+      <div className="editor-toolbar">
+        <form action={changeNoteState}>
+          <input type="hidden" name="noteId" value={n.id} />
+          <input
+            type="hidden"
+            name="change"
+            value={n.archived ? "unarchive" : "archive"}
+          />
+          <SubmitButton variant="outline">
+            {n.archived ? "Sacar de archivadas" : "Archivar"}
+          </SubmitButton>
+        </form>
+        <form action={changeNoteState}>
+          <input type="hidden" name="noteId" value={n.id} />
+          <input type="hidden" name="change" value="unread" />
+          <SubmitButton variant="outline">Marcar como no leída</SubmitButton>
+        </form>
+        {n.mine && (
+          <form action={deleteNote}>
+            <input type="hidden" name="noteId" value={n.id} />
+            <SubmitButton variant="outline">
+              Eliminar nota y respuestas
+            </SubmitButton>
+          </form>
+        )}
+      </div>
+    </>
+  );
+}

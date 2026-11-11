@@ -4,6 +4,30 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### V2 etapa 11 — Programas paralelos como reunión hija (riesgo alto) — 11/11/2026 (rama `feat/v2-e11-paralelos`, sin push)
+
+Especificación y registro: [odd/tasks/v2-e11-paralelos.md](../odd/tasks/v2-e11-paralelos.md). Migración `20261118150000`.
+
+- **Hecho:** `meetings.parent_meeting_id` (un nivel, inmutable); la hija se lee por id solo quien la planifica o participa (`private.program_ok`); no aparece como reunión aparte en agenda pública, `meeting_list` (cronograma, calendario, Inicio) ni listados de la organización; quien no participa ve solo «Otra actividad en curso» (conteo, sin título ni hora); cancelar la principal cancela las hijas; «Agregar programa paralelo» en el editor; vivo, control, cierre y feedback propios por `meeting_id`; cruce de personas por la detección de la etapa 4.
+- **Superficies cubiertas:** agenda pública y `public_now`, `meeting_list`, `calendar_overview`, matrices de cobertura, `admin_report`, disponibilidad, listas de pedidos, notas, repertorio y catálogos.
+- **No verificado:** navegador real y wireframe de «Agregar programa paralelo» (sin wireframe; se siguió lo implementado).
+
+### V2 etapa 9 — Predicador oculto (riesgo alto) — 11/11/2026 (rama `feat/v2-e9-predicador`, sin push)
+
+Especificación y registro: [odd/tasks/v2-e9-predicador.md](../odd/tasks/v2-e9-predicador.md). Migraciones `20261118130000` y `20261118140000`.
+
+- **Hecho:** un único lugar para el predicador (`message_preachers`, con migración sin pérdida), nombre oculto por mensaje que cambian Administración y Responsable de Programa, visible a Administración, Programa (Responsable), Pastor y Multimedia (Responsable); el programa muestra «Predicador: nombre» o «Predicador»; catálogo con el control.
+- **Pruebas:** `tests/integration/hidden-preacher.test.ts` (15), `tests/agenda-preacher.test.ts` (3), `tests/preacher-text.test.ts`. Revisión RLS por subagente.
+- **No verificado:** navegador y E2E; copia offline real; límites en `DECISIONS.md`.
+
+### V2 etapa 8 — Notas dirigidas entre equipos (riesgo alto) — 11/11/2026 (rama `claude/v2-e8-notas-b3cf84`, sin push)
+
+Especificación y registro: [odd/tasks/v2-e8-notas.md](../odd/tasks/v2-e8-notas.md). Migraciones `20261118090000` a `20261118120000`.
+
+- **Hecho:** notas a uno o varios equipos (general o con menciones), vinculadas o no a una reunión, respuestas de hasta 500 caracteres sin edición, bandeja por persona (leída, archivada), eliminación por la autora con sus respuestas, avisos sin contenido y pantallas `/notas`.
+- **Pruebas:** `tests/integration/team-notes.test.ts` (22), ajustes de `tests/nav*.test.ts`. Revisión RLS por subagente: sin bloqueantes; las advertencias (título de reunión no visible, fecha en avisos, topes) se corrigieron en `20261118110000`.
+- **No verificado:** E2E y navegador (sin Docker); las pantallas no se vieron renderizadas; sin aviso por correo; carreras reales entre conexiones.
+
 ### V2 etapa 5 — Ensayos de equipo (riesgo alto) — 11/11/2026 (rama `feat/v2-e5-ensayos`, sin push)
 
 Especificación y registro: [odd/tasks/v2-e5-ensayos.md](../odd/tasks/v2-e5-ensayos.md). Cinco migraciones aditivas (`20261117090000` a `20261117130000`).

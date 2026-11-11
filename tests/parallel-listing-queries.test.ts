@@ -1,0 +1,38 @@
+import { expect, it } from "vitest";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+// Etapa 11: toda consulta de servidor sobre `meetings` o lista reuniones con el
+// criterio `parent_meeting_id`, o está clasificada aquí como lectura por id o con
+// otro filtro. Un listado nuevo sin criterio hace fallar esta prueba.
+const REVIEWED: Record<string, string> = {
+  "src/app/(interno)/cronograma/[id]/participantes/page.tsx": "por id",
+  "src/app/(interno)/cronograma/[id]/puestos/page.tsx": "por id",
+  "src/app/(interno)/repertorio/[id]/page.tsx": "por id",
+  "src/app/(interno)/ensayos/[id]/page.tsx": "por id",
+  "src/app/(interno)/ensayos/page.tsx":
+    "solo ensayos de equipo (owner_team_id)",
+  "src/app/(interno)/feedback/admin/page.tsx":
+    "feedback por programa cerrado (S2)",
+  "src/lib/agenda/server.ts": "por id",
+  "src/lib/share-program/server.ts": "por id",
+};
+const walk = (d: string): string[] =>
+  readdirSync(d).flatMap((n) => {
+    const p = join(d, n);
+    return statSync(p).isDirectory() ? walk(p) : /\.tsx?$/.test(n) ? [p] : [];
+  });
+it("cada consulta sobre meetings excluye hijas o está clasificada", () => {
+  const files = walk("src").filter((f) =>
+    /\.from\(\s*["']meetings["']\s*\)/.test(readFileSync(f, "utf8")),
+  );
+  const open = files.filter(
+    (f) =>
+      !readFileSync(f, "utf8").includes("parent_meeting_id") &&
+      !(f in REVIEWED),
+  );
+  expect(open, "consultas nuevas sobre meetings sin criterio de hija").toEqual(
+    [],
+  );
+  const stale = Object.keys(REVIEWED).filter((f) => !files.includes(f));
+  expect(stale).toEqual([]);
+});

@@ -21,6 +21,8 @@ export const noticeKind = z.enum([
   "request_answered",
   "review_pending",
   "review_returned",
+  "note_received",
+  "note_reply",
 ]);
 export type NoticeKind = z.infer<typeof noticeKind>;
 // Payload frozen by the database when the notice was created.
@@ -58,7 +60,8 @@ export const assignmentNotice = z.object({
   id: z.uuid(),
   kind: noticeKind,
   assignment_id: z.uuid().nullable(),
-  meeting_id: z.uuid(),
+  // Null for a note not linked to a meeting.
+  meeting_id: z.uuid().nullable(),
   payload_json: noticePayload,
   created_at: z.string(),
   read_at: z.string().nullable(),
@@ -192,6 +195,16 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
         title: `${p.person ?? "Alguien"} te hizo un pedido`,
         detail: [p.message, meeting].filter(Boolean).join(" · "),
       };
+    case "note_received":
+      return {
+        title: `${p.person ?? "Alguien"} te dejó una nota`,
+        detail: "Abrila en Notas entre equipos.",
+      };
+    case "note_reply":
+      return {
+        title: `${p.person ?? "Alguien"} respondió una nota`,
+        detail: "Abrila en Notas entre equipos.",
+      };
     case "request_answered":
       return {
         title: `${p.person ?? "Alguien"} respondió tu pedido`,
@@ -241,7 +254,10 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
 }
 // Where a repertoire, material or request notice leads; other kinds have
 // their own links in Avisos.
-export function noticeLink(kind: NoticeKind, meetingId: string) {
+export function noticeLink(kind: NoticeKind, meetingId: string | null) {
+  if (kind === "note_received" || kind === "note_reply")
+    return { href: "/notas", label: "Ver notas" };
+  if (!meetingId) return null;
   switch (kind) {
     case "repertoire_shared":
     case "area_reset":

@@ -25,6 +25,8 @@ import Editor from "../src/app/(interno)/cronograma/[id]/page";
 const session = (publish: { data: unknown; error: unknown }) => {
   const rpc = vi.fn(async (name: string) => {
     if (name === "can_publish_meetings") return publish;
+    if (name === "parallel_programs")
+      return { data: null, error: { message: "Forbidden" } };
     return { data: true, error: null };
   });
   const query = {
