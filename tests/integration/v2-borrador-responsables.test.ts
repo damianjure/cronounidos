@@ -139,3 +139,29 @@ describe("reading is not editing or publishing", () => {
     expect(b.rows).toEqual([]);
   });
 });
+
+describe("Responsables of teams Programa runs do not read drafts", () => {
+  it("Programa cannot delegate draft reading by creating a team and naming a Responsable", async () => {
+    const t = (
+      await w.as<{ id: string }>(
+        U.programResp,
+        `select public.create_team('${org}','Jóvenes') as id`,
+      )
+    ).rows[0].id;
+    await w.as(
+      U.programResp,
+      `select public.set_team_responsible('${t}','${id(U.musicCollab)}',true)`,
+    );
+    await expect(draftOf(U.musicCollab)).rejects.toThrow();
+  });
+
+  it("a Responsable of an inactive team does not read either", async () => {
+    await w.db.query(
+      `update public.teams set active=false where id='${w.teams.music}'`,
+    );
+    await expect(draftOf(U.musicResp)).rejects.toThrow();
+    await w.db.query(
+      `update public.teams set active=true where id='${w.teams.music}'`,
+    );
+  });
+});

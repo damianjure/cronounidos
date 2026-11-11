@@ -18,12 +18,13 @@ Objetivo: modelo de accesos de V2 en la base y en Administración/Personas. Rama
 
 - T1 (S9) pruebas de la matriz actual en verde — hecho, commit d4b7f20
 - T2 (S3) Sonido Stream — hecho, commit fd3b74c (migración 20261111100000)
-- T3 (S2) retiro de «Observa» + migración de datos — hecho (migración 20261111110000), commit 87a9832
-- T4 (S1) Pastor combinable — hecho (migración 20261111120000)
-- T5 (S4, S5) facultades individuales y retiro de interruptores — hecho (migración 20261111130000)
-- T6 (S6) gestión de equipos por Programa — hecho (migración 20261111140000)
-- T7 (S7) lectura del borrador para Responsables de equipo — hecho (migración 20261111150000)
-- T8 (S8) pantallas — pendiente
+- T3 (S2) retiro de «Observa» + migración de datos — hecho, commit 769a95c (migración 20261111110000)
+- T4 (S1) Pastor combinable — hecho, commit f0f30ed (migración 20261111120000)
+- T5 (S4, S5) facultades individuales y retiro de interruptores — hecho, commits 4d1aaa8 y 44f21fa (migraciones 20261111130000 y 20261111160000, esta última de endurecimiento tras `rls-reviewer`)
+- T6 (S6) gestión de equipos por Programa — hecho, commit d1b067a (migración 20261111140000)
+- T7 (S7) lectura del borrador para Responsables de equipo — hecho, commit e2e8116 (migración 20261111150000)
+- T8 (S8) pantallas — hecho, commits 999c179 (migración 20261111170000) y 107ea58 (pantalla `/mi-area/equipo`; casilla Pastor en la ficha ya iba en f0f30ed)
+- T9a endurecimiento 2 tras `rls-reviewer` — hecho (migración 20261111180000)
 - T9 cierre: `rls-reviewer`, verificación independiente, `verify`, docs — pendiente
 
 Ruta: todas inline (sin razón de escritor delegado). Riesgo alto (permisos y datos de cuentas).
@@ -38,3 +39,4 @@ Ruta: todas inline (sin razón de escritor delegado). Riesgo alto (permisos y da
 - L6 T6 (dato que faltaba, resuelto sin decisión de producto): `teams` no guardaba quién creó un equipo. Se agrega `teams.program_managed` (default false para todo lo existente: nadie gana nada): lo pone en true un trigger cuando crea el equipo un Responsable de Programa (por la función `create_team` o por inserción directa) o Administración con `authorize_program_team`; solo Administración lo cambia. Programa gestiona facultades de un equipo con `program_managed` solo mientras no tenga Responsable (`private.can_manage_faculties`), y nombra/retira Responsables con `set_team_responsible` solo en equipos `program_managed` que no son base ni Programa. Los equipos base no los gestiona Programa salvo que Administración los autorice.
 - L7 T7: `public.get_draft_snapshot(p_meeting)` devuelve el mismo snapshot del editor a quien es Responsable de algún equipo activo (o ya podía editar); RLS de borradores sin cambios; guardar y publicar siguen cerrados. El Pastor solo no lo lee (etapa 9). Falta la pantalla de solo lectura (etapas 6/7).
 - L8 `rls-reviewer` (migraciones T2-T5): sin escalada directa. Hallazgo bloqueante condicionado a decisión del propietario: las filas `viewer` de Música/Multimedia que pasan a Integrante ganan capacidades por NIVEL (no por grant): escribir en la biblioteca de Música (`is_music_writer`), subir material de Multimedia, recibir/leer/responder pedidos entre equipos y ver el directorio de personas/compañeros (`can_view_directory_person`, `can_view_people`). Se mantiene la conversión ordenada por el plan y se reporta como decisión pendiente (alternativa: borrar la fila). Advertencias atendidas en la migración de endurecimiento: carrera en `set_member_faculty` (bloqueo de `memberships`) y política sin initplan. Advertencia aceptada y documentada: una facultad de Programa es org-wide, así que `edit_roles` de un Integrante de Programa permite crear/editar/borrar equipos no base (igual que el Responsable de Programa).
+- L9 `rls-reviewer` (migraciones T6-T8): sin bloqueantes. Atendido en `20261111180000`: lectura del borrador no la da ser Responsable de un equipo `program_managed` sin clave base (Programa no delega); bloqueo de `memberships` en `set_team_responsible`; `create_team` rechaza nombres que mapean a una clave base; `list_area_team` devuelve `candidates` vacío a quien no puede usarlos. Aceptado: Administración puede autorizar un equipo base para Programa (facultades sin Responsable); sin tope de equipos por usuario.

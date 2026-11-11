@@ -106,3 +106,25 @@ describe("list_manageable_teams", () => {
     expect(await manageable(U.musicCollab)).toEqual([]);
   });
 });
+
+describe("account names are not handed to who cannot use them", () => {
+  it("returns no candidates to a Programa that only manages faculties of an authorized base team", async () => {
+    await w.as(
+      U.admin,
+      `select public.authorize_program_team('${w.teams.sound}', true)`,
+    );
+    const r = await listTeam(U.programResp, w.teams.sound);
+    expect(r.canManageMembers).toBe(false);
+    expect(r.canNameResponsible).toBe(false);
+    expect(r.candidates).toEqual([]);
+  });
+
+  it("still returns them to a Responsable and to who can name Responsables", async () => {
+    expect(
+      (await listTeam(U.musicResp, w.teams.music)).candidates.length,
+    ).toBeGreaterThan(0);
+    expect(
+      (await listTeam(U.programResp, jovenes)).candidates.length,
+    ).toBeGreaterThan(0);
+  });
+});

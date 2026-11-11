@@ -270,3 +270,29 @@ describe("faculties of teams without Responsable", () => {
     expect(await managed(mine)).toBe(true);
   });
 });
+
+describe("hardening (second review)", () => {
+  it("create_team refuses a name that maps to a base team key", async () => {
+    for (const name of ["Música", "sonido stream", "PROGRAMA"])
+      await expect(create(U.programResp, name)).rejects.toThrow(/Invalid name/);
+  });
+
+  it("naming a Responsable waits for a concurrent faculty change on the same account", async () => {
+    const t = await teamId(U.programResp, "Carrera");
+    await w.as(
+      U.programResp,
+      `select public.set_team_responsible('${t}','${id(U.musicCollab)}',true)`,
+    );
+    // the account is now Responsable: a faculty can no longer be set on it
+    await expect(
+      w.as(
+        U.programResp,
+        `select public.set_member_faculty('${org}','${t}','${id(U.musicCollab)}','assign',true)`,
+      ),
+    ).rejects.toThrow();
+    const left = await w.db.query(
+      `select 1 from public.member_faculties where team_id='${t}'`,
+    );
+    expect(left.rows).toHaveLength(0);
+  });
+});

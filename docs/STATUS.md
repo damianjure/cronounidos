@@ -4,6 +4,15 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### V2 · Etapa 2 — Accesos — 11/11/2026 (rama `feat/v2-e2-accesos`, sin push ni PR)
+
+Especificación y registro: [odd/tasks/v2-e2-accesos.md](../odd/tasks/v2-e2-accesos.md). Ocho migraciones aditivas nuevas (`20261111100000` a `20261111170000`) y una unidad por commit.
+
+- **Hecho:** pruebas de la matriz de permisos vigente; Sonido Stream como sexta clave base (`sound_stream`); retiro de «Observa» (las filas `viewer` pasan a Integrante, salvo las de Programa, que se eliminan); Pastor combinable (`pastor_access`); facultades individuales por persona y equipo (`member_faculties`: asignar, confirmar a otros, editar funciones y, solo en Programa, controlar el vivo) con retiro de los interruptores por equipo sin conversión; Programa crea equipos y nombra Responsables (`teams.program_managed`); lectura del borrador para Responsables (`get_draft_snapshot`); pantalla mínima «Equipo del área» con facultades, nombrar Responsable, autorizar a Programa y crear equipo; casilla Pastor en la ficha de Administración.
+- **No hecho a propósito:** pantalla de solo lectura del borrador (etapas 6/7) y lectura del borrador por el Pastor solo (etapa 9).
+- **Decisión pendiente del propietario:** las filas `viewer` de Música/Multimedia que pasan a Integrante ganan capacidades por nivel (escribir en la biblioteca de Música, subir material de Multimedia, pedidos entre equipos, ver el directorio). Se mantuvo la conversión que ordena el plan; la alternativa es borrar esas filas como se hizo con Programa. Ver `DECISIONS.md`.
+- **Sin verificar:** navegador real, teléfono, correo y producción. No hay Docker local: las pruebas de base corren sobre PGlite con todas las migraciones y la E2E autenticada no se puede correr aquí.
+
 ### V2 etapa 1 — defectos de V1 — 11/11/2026 (rama `fix/v2-e1-defectos-v1`, sin push)
 
 Detalle y commits en `odd/tasks/v2-e1-defectos-v1.md`. Arreglados: Mi área abre la reunión pedida y distingue error de lista vacía (S1, S2); filtro vacío con un solo mensaje (S8); control del vivo deshabilitado sin red (S7); repetición semanal con tareas y «Empezar vacías» (S5, migración `20261111090000`); guardar/publicar con respuesta perdida consulta el estado real y habla en español (S4); shell offline se reconstruye tras cambiar de cuenta (S6); publicar un borrador cambiado tras enviarlo a revisión se rechaza en servidor (S3, migración `20261111100000`). S9: contraste y nombres accesibles validados a mano y descartados (guardia en `tests/pill-button-contrast.test.ts`).
