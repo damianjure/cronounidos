@@ -13,6 +13,12 @@ self.addEventListener('activate', event => {
  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => owned(key) && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });
 self.addEventListener('message', event => {
+ // A new session (or an anonymous visit) after LOGOUT: put back any missing shell file.
+ if (event.data === 'ENSURE_SHELL') event.waitUntil(caches.open(CACHE).then(async cache => {
+  const missing = [];
+  for (const file of SHELL) if (!(await cache.match(file))) missing.push(file);
+  if (missing.length) await cache.addAll(missing);
+ }).catch(() => {}));
  if (event.data === 'LOGOUT') event.waitUntil(Promise.all([
   caches.keys().then(keys => Promise.all(keys.filter(owned).map(key => caches.delete(key)))),
   // Read-only offline copy (IndexedDB) goes with the session.

@@ -54,6 +54,24 @@ export async function saveMeeting(
   if (error) return { ok: false, message: readableError(error) };
   return { ok: true, snapshot: snapshotSchema.parse(data) };
 }
+// What is stored right now; lets the editor check a save or publish whose
+// answer was lost before it reports anything.
+export async function readEditorSnapshot(
+  meetingId: string,
+): Promise<EditorResult> {
+  const id = z.uuid().safeParse(meetingId);
+  if (!id.success) return { ok: false, message: "Reunión inválida." };
+  const editor = await editorAccess();
+  if (!editor.ok) return editor;
+  const { data, error } = await editor.access.client.rpc(
+    "get_editor_snapshot",
+    {
+      p_meeting: id.data,
+    },
+  );
+  if (error) return { ok: false, message: readableError(error) };
+  return { ok: true, snapshot: snapshotSchema.parse(data) };
+}
 type ReviewResult =
   { ok: true; review: MeetingReview } | { ok: false; message: string };
 async function readReview(
@@ -183,6 +201,8 @@ export async function createMeeting(
       p_metadata: parsed.data,
       p_template: template,
       p_dates: dates,
+      // «Copiarlas» is the default; «Empezar vacías» applies to every date.
+      p_copy_indications: form.get("indications") !== "empty",
     });
     if (error) return { message: readableError(error) };
     revalidatePath("/cronograma");

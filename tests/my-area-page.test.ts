@@ -5,6 +5,7 @@ const m = vi.hoisted(() => ({
   access: vi.fn(),
   nav: vi.fn(),
   meetings: vi.fn(),
+  byId: vi.fn(),
 }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/lib/nav-context", () => ({ loadNavContext: m.nav }));
@@ -24,6 +25,7 @@ const chain = (result: () => unknown) => {
   const c: Record<string, unknown> = {};
   for (const k of ["select", "eq", "gte", "in", "order"]) c[k] = () => c;
   c.limit = () => Promise.resolve(result());
+  c.maybeSingle = () => Promise.resolve(m.byId());
   c.then = (ok: (v: unknown) => unknown) =>
     Promise.resolve({ data: [], error: null }).then(ok);
   return c;
@@ -171,4 +173,45 @@ it("marks pending area state as pending, never as ready", async () => {
   expect(html).toMatch(
     /class="pill" data-tone="pending"[^>]*>.*Pendiente<\/span>/,
   );
+});
+
+const outside = uid(9);
+it("opens the requested meeting even when it is not among the first six", async () => {
+  mount([{ teamId: uid(10), name: "Música", level: "collaborator" }]);
+  m.byId.mockReturnValue({
+    data: {
+      id: outside,
+      title: "Encuentro lejano",
+      date: "2099-12-20",
+      status: "published",
+    },
+    error: null,
+  });
+  const html = await render({ meeting: outside });
+  expect(html).toContain("Encuentro lejano");
+  expect(html).toMatch(new RegExp(`<option value="${outside}" selected`));
+  expect(html).not.toContain("Encuentro A</p>");
+});
+it("says so, and shows no other meeting, when the requested one cannot be opened", async () => {
+  mount([{ teamId: uid(10), name: "Música", level: "collaborator" }]);
+  m.byId.mockReturnValue({ data: null, error: null });
+  const html = await render({ meeting: outside });
+  expect(html).toContain("No encontramos esa reunión");
+  expect(html).not.toContain("Sin tareas en esta reunión");
+  expect(html).not.toContain('<p class="muted">Encuentro A</p>');
+});
+it("a failed meeting list is an error with a retry, not an empty list", async () => {
+  mount([{ teamId: uid(10), name: "Música", level: "collaborator" }]);
+  m.meetings.mockReturnValue({ data: null, error: { message: "boom" } });
+  const html = await render();
+  expect(html).toContain("No pudimos cargar las reuniones");
+  expect(html).toContain("Reintentar");
+  expect(html).not.toContain("No hay próximas reuniones para preparar");
+});
+it("an empty but successful list still says there are no meetings", async () => {
+  mount([{ teamId: uid(10), name: "Música", level: "collaborator" }]);
+  m.meetings.mockReturnValue({ data: [], error: null });
+  const html = await render();
+  expect(html).toContain("No hay próximas reuniones para preparar");
+  expect(html).not.toContain("Reintentar");
 });

@@ -1,0 +1,41 @@
+import { expect, it } from "vitest";
+import { createElement as h } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { TakeControl } from "../src/components/live/take-control";
+
+const render = (over: Partial<Parameters<typeof TakeControl>[0]>) =>
+  renderToStaticMarkup(
+    h(TakeControl, {
+      online: true,
+      pending: false,
+      confirming: false,
+      controllerName: "Ana",
+      onAsk: () => {},
+      onCancel: () => {},
+      onConfirm: () => {},
+      ...over,
+    }),
+  );
+const button = (html: string, label: string) =>
+  html.match(new RegExp(`<button[^>]*>${label}</button>`))?.[0] ?? "";
+
+it("offline, «Tomar el control» is disabled and the reason is visible", () => {
+  const html = render({ online: false });
+  expect(button(html, "Tomar el control")).toContain("disabled");
+  expect(html).toContain("Sin conexión: no se puede tomar el control");
+});
+it("offline, the confirmation button is disabled too", () => {
+  const html = render({ online: false, confirming: true });
+  expect(button(html, "Sí, tomar el control")).toContain("disabled");
+  expect(html).toContain("Sin conexión");
+});
+it("online, both buttons work and no offline reason shows", () => {
+  for (const confirming of [false, true]) {
+    const html = render({ confirming });
+    const label = confirming ? "Sí, tomar el control" : "Tomar el control";
+    expect(button(html, label)).not.toBe("");
+    expect(button(html, label)).not.toContain("disabled");
+    expect(html).not.toContain("Sin conexión");
+  }
+  expect(render({}).includes("Ana tiene el control")).toBe(true);
+});

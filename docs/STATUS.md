@@ -4,6 +4,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### V2 etapa 1 — defectos de V1 — 11/11/2026 (rama `fix/v2-e1-defectos-v1`, sin push)
+
+Detalle y commits en `odd/tasks/v2-e1-defectos-v1.md`. Arreglados: Mi área abre la reunión pedida y distingue error de lista vacía (S1, S2); filtro vacío con un solo mensaje (S8); control del vivo deshabilitado sin red (S7); repetición semanal con tareas y «Empezar vacías» (S5, migración `20261111090000`); guardar/publicar con respuesta perdida consulta el estado real y habla en español (S4); shell offline se reconstruye tras cambiar de cuenta (S6); publicar un borrador cambiado tras enviarlo a revisión se rechaza en servidor (S3, migración `20261111100000`). S9: contraste y nombres accesibles validados a mano y descartados (guardia en `tests/pill-button-contrast.test.ts`).
+
+**No verificado:** E2E con navegador real de S4 (respuesta abortada) y S6 (dos cuentas con PWA), escáner axe, teléfono físico; las migraciones no se aplicaron a ninguna base remota. **Aviso:** un publicador que guarda el borrador por separado lo deja desactualizado y debe devolverlo (la pantalla solo ofrece reenviar a quien no publica).
+
 ### Exportación de tokens de diseño — 07/11/2026
 
 - Creado `design/tokens.json` como instantánea de los 103 tokens de `src/app/tokens.css` por tema (claro y oscuro), siguiendo `DESIGN.md`. Conserva unidades y referencias `var(...)`, resuelve los pares `light-dark()` por tema e incluye los valores heredados en oscuro. El CSS sigue siendo la única fuente de verdad; el JSON no modifica la aplicación ni se sincroniza automáticamente.

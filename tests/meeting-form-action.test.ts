@@ -48,7 +48,24 @@ it("a weekly series creates every date through one transactional call", async ()
     }),
     p_template: null,
     p_dates: ["2029-11-04", "2029-11-11", "2029-11-18"],
+    p_copy_indications: true,
   });
+});
+it("«Empezar vacías» applies to every date of the series", async () => {
+  const rpc = vi.fn().mockResolvedValue({ data: ["a", "b"], error: null });
+  m.context.mockResolvedValue({ orgId: "org", client: { rpc } });
+  await createMeeting(
+    { message: "" },
+    meetingForm({
+      repeatUntil: "2029-11-11",
+      templateId: "00000000-0000-4000-8000-000000000001",
+      indications: "empty",
+    }),
+  );
+  expect(rpc).toHaveBeenCalledWith(
+    "create_meeting_series",
+    expect.objectContaining({ p_copy_indications: false }),
+  );
 });
 it("an end date that yields one meeting is a field error, not a database call", async () => {
   const rpc = vi.fn();

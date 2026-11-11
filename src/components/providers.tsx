@@ -2,7 +2,9 @@
 import { appPath } from "@/lib/app-path";
 import { designTokens } from "@/lib/design-tokens";
 import { ThemeProvider, useTheme } from "next-themes";
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { ensureOfflineShell } from "@/lib/pwa-shell";
 import { z } from "zod";
 import { DisplayModeProvider } from "./display-mode";
 import { InstallProvider } from "./install-app";
@@ -28,6 +30,10 @@ function BrowserThemeColor() {
   return null;
 }
 export function Providers({ children }: { children: React.ReactNode }) {
+  const path = usePathname();
+  useEffect(() => {
+    ensureOfflineShell(path).catch(() => {});
+  }, [path]);
   useEffect(() => {
     if ("serviceWorker" in navigator)
       navigator.serviceWorker

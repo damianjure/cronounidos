@@ -105,8 +105,40 @@ export default async function MyArea({
     .order("date")
     .order("id")
     .limit(6);
-  const meetings = upcoming.data ?? [];
-  const meeting = meetings.find((m) => m.id === params.meeting) ?? meetings[0];
+  // A failed read is an error, never an empty list.
+  const listFailed = !!upcoming.error;
+  const listed = listFailed ? [] : (upcoming.data ?? []);
+  // A meeting asked for by link may be outside the first six (or already
+  // past): load it by id. If it can't be opened, say so; never open another.
+  let meeting = params.meeting
+    ? listed.find((m) => m.id === params.meeting)
+    : listed[0];
+  let requestedMissing = false;
+  let requestedFailed = false;
+  if (params.meeting && !meeting && !listFailed) {
+    if (!z.uuid().safeParse(params.meeting).success) requestedMissing = true;
+    else {
+      const one = await a.client
+        .from("meeting_list")
+        .select("id,title,date,status")
+        .eq("org_id", a.orgId)
+        .eq("id", params.meeting)
+        .in("status", ["draft", "published"])
+        .maybeSingle();
+      if (one.error) requestedFailed = true;
+      else if (one.data) meeting = one.data;
+      else requestedMissing = true;
+    }
+  }
+  const meetings =
+    meeting && !listed.some((m) => m.id === meeting?.id)
+      ? [...listed, meeting]
+      : listed;
+  const retryHref = `/mi-area?${new URLSearchParams(
+    Object.entries({ area: area.id, meeting: params.meeting }).filter(
+      (e): e is [string, string] => !!e[1],
+    ),
+  )}`;
   const flag = Object.keys(messages).find((k) => `ok=${params.ok}` === k);
   return (
     <>
@@ -149,12 +181,34 @@ export default async function MyArea({
         </p>
       )}
       <PendingReviews reviews={pendingReviews} />
-      {meetings.length === 0 ? (
+      {listFailed ? (
+        <section className="panel">
+          <p className="notice error" role="alert">
+            No pudimos cargar las reuniones. Probá de nuevo.
+          </p>
+          <Link className="button button-outline" href={retryHref}>
+            Reintentar
+          </Link>
+        </section>
+      ) : meetings.length === 0 && !requestedMissing && !requestedFailed ? (
         <section className="panel">
           <p className="muted">No hay próximas reuniones para preparar.</p>
         </section>
       ) : (
         <>
+          {requestedMissing && (
+            <p role="alert" className="notice error">
+              No encontramos esa reunión o no tenés permiso para abrirla.
+            </p>
+          )}
+          {requestedFailed && (
+            <p role="alert" className="notice error">
+              No pudimos cargar esa reunión.{" "}
+              <Link className="link-action" href={retryHref}>
+                Reintentar
+              </Link>
+            </p>
+          )}
           <AreaPicker
             areas={areas}
             area={area.id}

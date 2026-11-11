@@ -20,11 +20,14 @@ export function AgendaView({
   editHref,
   onEdit,
   onOpen,
+  hideEmpty = false,
 }: {
   blocks: AgendaBlock[];
   editHref?: string;
   onEdit?: (id: string) => void;
   onOpen?: (id: string) => void;
+  /** A caller that already explains why the list is empty (a filter). */
+  hideEmpty?: boolean;
 }) {
   const stack = useDetailStack<AgendaFrame>();
   const mobile = useMobileLayout();
@@ -88,7 +91,7 @@ export function AgendaView({
           ),
         )}
       </ol>
-      {!blocks.length && (
+      {!blocks.length && !hideEmpty && (
         <p className="empty muted">
           Todavía no hay actividades en este cronograma.
         </p>

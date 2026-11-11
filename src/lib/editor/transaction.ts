@@ -1,4 +1,5 @@
 import type { EditorSnapshot } from "./model";
+import { NETWORK_MESSAGE, isNetworkError } from "./recovery";
 export async function optimisticSave(
   before: EditorSnapshot,
   next: EditorSnapshot,
@@ -14,7 +15,11 @@ export async function optimisticSave(
     commit(before);
     return {
       ok: false as const,
-      error: error instanceof Error ? error.message : "No se pudo guardar.",
+      error: isNetworkError(error)
+        ? NETWORK_MESSAGE
+        : error instanceof Error
+          ? error.message
+          : "No se pudo guardar.",
     };
   }
 }
