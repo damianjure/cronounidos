@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paletas V2</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e9e7e2;color:#2b2f33;font:16px/1.4 "Nunito Sans","Avenir Next",sans-serif}
+.page{max-width:1400px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:28px;margin:0 0 8px}
+.lead{color:#4a5055;max-width:820px;margin:0 0 32px}
+.opt{background:#fff;border-radius:20px;padding:20px;margin-bottom:28px}
+.opt h2{margin:0 0 4px;font-size:20px}
+.opt p.d{margin:0 0 16px;color:#4a5055;max-width:820px}
+.pair{display:flex;gap:24px;flex-wrap:wrap}
+.ph{width:340px;max-width:100%;border-radius:24px;overflow:hidden;border:1px solid #0002}
+.scr{padding:16px;background:var(--bg);color:var(--text)}
+.top{display:flex;justify-content:space-between;font-weight:700;font-size:14px;margin-bottom:12px}
+.top span:last-child{color:var(--muted);font-weight:600}
+.hello{font-size:26px;font-weight:700;margin:0}
+.sub{color:var(--muted);margin:0 0 14px}
+.emph{background:var(--eb);color:var(--ef);border-radius:16px;padding:18px}
+.eye{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--em)}
+.t{font-size:24px;font-weight:700;margin:6px 0 2px}
+.m{color:var(--em);font-size:14px}
+.btns{display:flex;gap:8px;margin-top:14px}
+.b{flex:1;min-height:44px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:14px}
+.b1{background:var(--bb);color:var(--bf)}
+.b2{border:1px solid var(--em);color:var(--ef)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-top:14px}
+.it{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-top:1px solid var(--line);font-size:14px}
+.it:first-child{border-top:0}
+.it b{display:block;font-size:15px}
+.it small{color:var(--muted)}
+.st{font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--okb);color:var(--okf)}
+.st.w{background:var(--wb);color:var(--wf)}
+.pri{margin-top:14px;min-height:44px;border-radius:10px;display:grid;place-items:center;font-weight:700;background:var(--accent);color:var(--onacc)}
+.live{margin-top:14px;background:#e4e9f6;border-left:4px solid #4a63a8;border-radius:10px;padding:10px 12px;font-size:14px;color:#1f3a7a;font-weight:700}
+.dk .live{background:#26324a;color:#c9d6f5;border-color:#7e98dc}
+.cr{font-size:13px;color:#4a5055;margin-top:10px;line-height:1.6}
+.cr b{color:#2b2f33}
+.sw{display:flex;gap:6px;margin-top:8px}
+.sw i{width:28px;height:28px;border-radius:6px;border:1px solid #0002;display:block}
+</style></head><body><div class="page">
+<h1>Cuatro paletas sin verde</h1>
+<p class="lead">Ninguna usa verde en fondo, tarjeta ni botón; «✓ Publicado/Confirmado» sigue en verde como estado de éxito (con ícono y texto). Cada opción muestra el mismo Inicio en claro y en oscuro: fondo, tarjeta oscura de énfasis, botón principal y estados. El aviso del vivo queda en el azul actual en todas. Abajo de cada teléfono van los contrastes calculados (AA pide 4.5 para texto).</p>
+<div id="o"></div>
+</div>
+<script>
+const O=[
+ {n:'A · Tinta y papel',d:'Azul tinta muy oscuro, casi negro, sobre papel cálido. Sobrio y editorial. Se distingue del azul del vivo porque es mucho más oscuro y apagado.',
+  L:{bg:'#f4f1ea',panel:'#fdfbf6',text:'#2f3540',muted:'#545b66',line:'#dedad0',eb:'#1f2a3a',ef:'#f5f2ea',em:'#c9d0db',bb:'#f5f2ea',bf:'#1f2a3a',accent:'#2c3a52',onacc:'#f5f2ea'},
+  D:{bg:'#16191f',panel:'#1f232b',text:'#e3e6eb',muted:'#adb3bd',line:'#363c47',eb:'#2a3447',ef:'#eef1f6',em:'#c3cbd8',bb:'#d9cfb8',bf:'#1b1d22',accent:'#d9cfb8',onacc:'#1b1d22'}},
+ {n:'B · Arcilla y crema',d:'Terracota cálida, con identidad propia. El oscuro es un marrón carbón, sin gris azulado.',
+  L:{bg:'#f6f0e6',panel:'#fffaf2',text:'#4a423c',muted:'#62584f',line:'#e3d9c9',eb:'#7d3f28',ef:'#fff6ec',em:'#f0d3c3',bb:'#fff6ec',bf:'#6a3420',accent:'#8a4a30',onacc:'#fff6ec'},
+  D:{bg:'#221e1b',panel:'#2d2824',text:'#e6dfd8',muted:'#bbb1a7',line:'#463e38',eb:'#6a3a28',ef:'#fbefe6',em:'#e8c8b6',bb:'#f0b597',bf:'#2a160c',accent:'#f0b597',onacc:'#2a160c'}},
+ {n:'C · Ciruela',d:'Violeta ciruela profundo: cálido, sereno y poco común. El oscuro es un carbón con un toque ciruela.',
+  L:{bg:'#f5f1ee',panel:'#fdfbf9',text:'#3f3742',muted:'#5d5460',line:'#e0d9d6',eb:'#4a2b48',ef:'#faf3f6',em:'#e2cbe0',bb:'#faf3f6',bf:'#4a2b48',accent:'#5e3a5b',onacc:'#faf3f6'},
+  D:{bg:'#1e1a1f',panel:'#28232a',text:'#e8e1e9',muted:'#b9aebb',line:'#423a44',eb:'#4a3149',ef:'#f8eff7',em:'#dcc6da',bb:'#e3b8dc',bf:'#241322',accent:'#e3b8dc',onacc:'#241322'}},
+ {n:'D · Grafito y ámbar',d:'Neutro: la tarjeta es grafito y el único color es un ámbar para el botón principal. El oscuro es negro cálido.',
+  L:{bg:'#f3f2ef',panel:'#fcfbf9',text:'#33312e',muted:'#57544f',line:'#dddad4',eb:'#2e2c29',ef:'#f7f5f0',em:'#d6d2ca',bb:'#f2b544',bf:'#2a1d05',accent:'#8a5a00',onacc:'#fffaf0'},
+  D:{bg:'#1b1a18',panel:'#252321',text:'#e8e5df',muted:'#b5b0a7',line:'#3e3b37',eb:'#34312c',ef:'#f5f2ec',em:'#d3cdc2',bb:'#f2b544',bf:'#2a1d05',accent:'#f2b544',onacc:'#2a1d05'}}
+];
+const ST={L:{okb:'#e7f3eb',okf:'#205c36',wb:'#fff3d6',wf:'#755500'},D:{okb:'#203b2c',okf:'#a9dfbb',wb:'#4d4220',wf:'#f2cc4b'}};
+function lum(h){h=h.slice(1);return[0,2,4].map(i=>{let c=parseInt(h.substr(i,2),16)/255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)}).reduce((a,c,i)=>a+c*[.2126,.7152,.0722][i],0)}
+function cr(a,b){const x=lum(a),y=lum(b);return((Math.max(x,y)+.05)/(Math.min(x,y)+.05)).toFixed(1)}
+function phone(p,mode){const v=Object.assign({},p,ST[mode]);const s=Object.entries(v).map(([k,x])=>'--'+k+':'+x).join(';');
+ return `<div><div class="ph ${mode=='D'?'dk':''}"><div class="scr" style="${s}">
+ <div class="top"><span>Crono US</span><span>${mode=='L'?'Claro':'Oscuro'}</span></div>
+ <p class="hello">Hola, Lucía</p><p class="sub">Domingo 15 de noviembre</p>
+ <div class="live">● En vivo · Reunión general · Ahora: Alabanza</div>
+ <div class="emph" style="margin-top:14px"><div class="eye">Tu próxima participación</div><div class="t">Sonido principal</div><div class="m">Reunión general · 10:00 a 11:30</div>
+ <div class="btns"><span class="b b1">✓ Confirmo</span><span class="b b2">✕ No puedo</span></div></div>
+ <div class="card"><div class="it"><span><b>Reunión general</b><small>Dom · 10:00</small></span><span class="st">✓ Publicado</span></div>
+ <div class="it"><span><b>Ensayo de Música</b><small>Jue · 20:00</small></span><span class="st w">◔ Por aceptar</span></div></div>
+ <div class="pri">Continuar borrador</div></div></div>
+ <div class="cr">Texto/fondo <b>${cr(p.text,p.bg)}</b> · secundario <b>${cr(p.muted,p.bg)}</b> · tarjeta <b>${cr(p.ef,p.eb)}</b> · botón <b>${cr(p.onacc,p.accent)}</b></div>
+ <div class="sw"><i style="background:${p.bg}"></i><i style="background:${p.panel}"></i><i style="background:${p.eb}"></i><i style="background:${p.accent}"></i></div></div>`}
+document.getElementById('o').innerHTML=O.map(o=>`<section class="opt"><h2>${o.n}</h2><p class="d">${o.d}</p><div class="pair">${phone(o.L,'L')}${phone(o.D,'D')}</div></section>`).join('');
+</script></body></html>
