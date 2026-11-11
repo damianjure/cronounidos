@@ -22,3 +22,5 @@ Objetivo: el Responsable sabe quién puede cada fecha antes de armar el equipo. 
 ## Log
 - L1 (2026-11-11) Pedido: implementar la etapa 4 del plan V2 siguiendo el Anexo A y los wireframes de `docs/wireframes/v2-etapa-1/` (lámina 1, 3A y 3B).
 - L2 Los avisos al publicar ya salen de triggers diferidos sobre `meetings.published_revision_id` (`20261022090000`); agregar a alguien al borrador no avisa. S4 «la convocatoria sale al publicar» ya se cumple y no se toca.
+- L3 Revisión RLS (subagente): bloqueante FK `on delete set null` con `org_id not null` (confirmado por prueba roja) y advertencias de datos de reuniones en borrador y de miembros que salieron; corregidos en `20261115110000_availability_fixes.sql`. Tareas T1–T4 hechas en commits `feat(db)`, `feat(disponibilidad)`. Asignar desde el tablero, el cruce con otro equipo y el orden en el editor quedan sin hacer.
+

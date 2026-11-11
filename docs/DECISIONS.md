@@ -652,3 +652,13 @@ El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el 
 2. Enlace para Integrantes y el equipo Programa: «Permitir Programa». **Reemplaza** la exclusión de Programa anotada arriba: el enlace también da nivel Integrante de Programa (nunca Responsable ni Administración). Migración `20261114130000`.
 3. Reutilizar la solicitud de quien ya entró y perder quién invitó antes: «Aceptable».
 4. Pantalla en Personas para que el Responsable de Programa invite a Pastor, Responsables e Integrantes de Programa: «Agregarla ahora». Hecha (panel «Invitar con acceso»).
+||||||| parent of 924eb80 (docs(v2): estado y decisiones de la etapa 4)
+
+## Disponibilidad por fecha — 11/11/2026 (V2 etapa 4)
+
+- **Datos en `private.availability_requests`**, sin acceso de cliente: una fila por equipo, persona y fecha; solo se lee y escribe por RPC (`request_availability`, `respond_availability`, `resend_availability`, `list_my_availability_requests`, `team_availability`, `list_askable_teams`). Consultan y ven el tablero planificación y quien asigna en ese equipo.
+- **La ausencia gana:** una ausencia cargada devuelve «no puedo» en todos los equipos aunque la persona haya respondido «puedo»; al retirarla vuelve lo respondido. La nota de la ausencia nunca sale del tablero.
+- **«Puedo» es un compromiso:** al asignar a esa persona (equipo y fecha) el puesto nace confirmado (`private.confirm_if_available`); no cambia cuándo sale el aviso, que sigue siendo al publicar. Una vez asignada no puede cambiar su respuesta.
+- **Reenvío manual, sin recordatorios automáticos:** `resend_availability` solo sube la consulta en la lista de la persona; no envía un aviso aparte (decisión de alcance de esta entrega).
+- **La persona no ve datos de reuniones sin publicar** en sus consultas.
+
