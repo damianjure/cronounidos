@@ -149,3 +149,50 @@ it.each([
     expect(await readLive(meetingId)).toMatchObject({ ok: false, ...expected });
   },
 );
+
+// Etapa 10: toma con comparación del instante visto.
+it("take without a seen instant keeps calling take_live_control as before", async () => {
+  rpc.mockResolvedValue({ error: null });
+  expect(await controlLive(meetingId, "take")).toEqual({ ok: true });
+  expect(rpc).toHaveBeenCalledWith("take_live_control", {
+    p_meeting: meetingId,
+  });
+});
+
+it("take with a seen instant compares through claim_live_control", async () => {
+  const seen = "2029-10-01T13:00:00.000Z";
+  rpc.mockResolvedValue({ data: { ok: true }, error: null });
+  expect(await controlLive(meetingId, "take", seen)).toEqual({ ok: true });
+  expect(rpc).toHaveBeenCalledWith("claim_live_control", {
+    p_meeting: meetingId,
+    p_seen_taken_at: seen,
+  });
+});
+
+it("reports that someone else took control first, without a generic failure", async () => {
+  rpc.mockResolvedValue({
+    data: { ok: false, reason: "already_taken" },
+    error: null,
+  });
+  expect(
+    await controlLive(meetingId, "take", "2029-10-01T13:00:00.000Z"),
+  ).toEqual({
+    ok: false,
+    alreadyTaken: true,
+    message: "Otra persona ya tomó el control.",
+  });
+});
+
+it("tells a person whose access does not allow taking to wait for a handover", async () => {
+  rpc.mockImplementation(async (fn: string) =>
+    fn === "claim_live_control"
+      ? { data: null, error: { message: "Forbidden" } }
+      : { error: null },
+  );
+  expect(
+    await controlLive(meetingId, "take", "2029-10-01T13:00:00.000Z"),
+  ).toEqual({
+    ok: false,
+    message: "Tu acceso no permite tomar el control: esperá a que te lo cedan.",
+  });
+});

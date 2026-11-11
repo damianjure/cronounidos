@@ -15,11 +15,6 @@ const org = "10000000-0000-4000-8000-000000000001",
   pedro = id(4),
   reader = id(5),
   scoped = id(6);
-const names: Record<string, string> = {
-  [ana]: "Ana",
-  [maria]: "María",
-  [pedro]: "Pedro",
-};
 async function rpc(user: string | null, name: string, args: unknown[]) {
   await db.exec(
     `set role ${user ? "authenticated" : "anon"};select set_config('request.jwt.claim.sub','${user ?? ""}',false)`,
