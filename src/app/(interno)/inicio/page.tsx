@@ -24,6 +24,7 @@ import {
   welcome,
 } from "@/lib/welcome";
 import { acknowledgeWelcome } from "./actions";
+import { respondInvitation } from "../ensayos/actions";
 import { loadNavContext } from "@/lib/nav-context";
 import { isProducer } from "@/lib/nav";
 import { areaOverviewSchema } from "@/lib/area-prep";
@@ -299,8 +300,63 @@ export default async function Dashboard() {
     !upcomingFailed &&
     !assignments.length &&
     !following.length;
+  // V2 · etapa 5: invitaciones a ensayos de otros equipos (solo ve las suyas el
+  // Responsable del equipo invitado). Una lectura fallida no bloquea el Inicio.
+  const rehearsalInvites = z
+    .array(
+      z.object({
+        invitation_id: z.uuid(),
+        title: z.string(),
+        date: z.string(),
+        start_local_time: z.string(),
+        owner_team_name: z.string(),
+        team_name: z.string(),
+      }),
+    )
+    .safeParse(
+      (await access.client.rpc("my_rehearsal_invitations")).data ?? [],
+    );
   return (
     <>
+      {rehearsalInvites.success && rehearsalInvites.data.length > 0 ? (
+        <section className="panel" aria-labelledby="rehearsal-inv-title">
+          <h2 id="rehearsal-inv-title">Invitación a ensayo</h2>
+          <ul className="member-list">
+            {rehearsalInvites.data.map((i) => (
+              <li key={i.invitation_id}>
+                <strong>
+                  {i.owner_team_name} invita a {i.team_name}
+                </strong>
+                <div className="muted">
+                  {i.title} · {dateLabel(i.date)} ·{" "}
+                  {i.start_local_time.slice(0, 5)}
+                </div>
+                <p className="muted">
+                  Si aceptás, {i.team_name} verá este ensayo y podrás asignar
+                  personas.
+                </p>
+                <form action={respondInvitation} className="inline-form">
+                  <input
+                    type="hidden"
+                    name="invitation"
+                    value={i.invitation_id}
+                  />
+                  <button className="button" name="accept" value="si">
+                    Aceptar
+                  </button>
+                  <button
+                    className="button button-outline"
+                    name="accept"
+                    value="no"
+                  >
+                    Rechazar
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <div className="page-heading">
         <div>
           {greeting && (

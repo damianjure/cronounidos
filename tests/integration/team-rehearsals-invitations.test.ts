@@ -58,13 +58,22 @@ update public.meetings set published_revision_id='${genRev}',status='published' 
 });
 afterAll(async () => await db.close());
 const visible = async (n: number | null, table = "meetings") =>
-  (await as(n, `select id from public.${table} order by 1`).catch(() => ({ rows: [] }))).rows.map((r) => (r as { id: string }).id);
+  (
+    await as(n, `select id from public.${table} order by 1`).catch(() => ({
+      rows: [],
+    }))
+  ).rows.map((r) => (r as { id: string }).id);
 const invite = (n: number, team: string) =>
   as(n, `select public.invite_team_to_rehearsal('${rehearsal}','${team}') id`);
 const invitations = async () =>
-  (await db.query(`select team_id,status,id from public.rehearsal_invitations where meeting_id='${rehearsal}'`)).rows as { team_id: string; status: string; id: string }[];
+  (
+    await db.query(
+      `select team_id,status,id from public.rehearsal_invitations where meeting_id='${rehearsal}'`,
+    )
+  ).rows as { team_id: string; status: string; id: string }[];
 it("solo el Responsable del equipo dueño invita, y no a su propio equipo", async () => {
-  rehearsal = ((await as(4, rehearsalSql(musica))).rows[0] as { id: string }).id;
+  rehearsal = ((await as(4, rehearsalSql(musica))).rows[0] as { id: string })
+    .id;
   await expect(invite(6, sonido)).rejects.toThrow(/Forbidden/);
   await expect(invite(5, sonido)).rejects.toThrow(/Forbidden/);
   await expect(invite(3, sonido)).rejects.toThrow(/Forbidden/);
@@ -72,28 +81,64 @@ it("solo el Responsable del equipo dueño invita, y no a su propio equipo", asyn
   await invite(4, sonido);
   await invite(4, multimedia);
   await expect(invite(4, sonido)).rejects.toThrow(/Already invited/);
-  expect((await invitations()).map((i) => i.status)).toEqual(["pending", "pending"]);
+  expect((await invitations()).map((i) => i.status)).toEqual([
+    "pending",
+    "pending",
+  ]);
 });
 it("la invitación pendiente no da lectura; el panel lo ven los dos lados", async () => {
   expect(await visible(6)).not.toContain(rehearsal);
-  const mine = await as(6, `select title,owner_team_name,team_name from public.my_rehearsal_invitations()`);
-  expect(mine.rows).toEqual([{ title: "Ensayo de Música", owner_team_name: "Música", team_name: "Sonido" }]);
-  expect((await as(5, `select team_name,status from public.rehearsal_invitations_for('${rehearsal}') order by 1`)).rows).toHaveLength(2);
-  await expect(as(6, `select * from public.rehearsal_invitations_for('${rehearsal}')`)).rejects.toThrow(/Forbidden/);
+  const mine = await as(
+    6,
+    `select title,owner_team_name,team_name from public.my_rehearsal_invitations()`,
+  );
+  expect(mine.rows).toEqual([
+    {
+      title: "Ensayo de Música",
+      owner_team_name: "Música",
+      team_name: "Sonido",
+    },
+  ]);
+  expect(
+    (
+      await as(
+        5,
+        `select team_name,status from public.rehearsal_invitations_for('${rehearsal}') order by 1`,
+      )
+    ).rows,
+  ).toHaveLength(2);
+  await expect(
+    as(6, `select * from public.rehearsal_invitations_for('${rehearsal}')`),
+  ).rejects.toThrow(/Forbidden/);
 });
 it("solo el Responsable del equipo invitado responde, una vez", async () => {
   const sonidoInv = (await invitations()).find((i) => i.team_id === sonido)!.id;
-  await expect(as(4, `select public.respond_rehearsal_invitation('${sonidoInv}',true)`)).rejects.toThrow(/Forbidden/);
-  await expect(as(7, `select public.respond_rehearsal_invitation('${sonidoInv}',true)`)).rejects.toThrow(/Forbidden/);
-  await expect(as(8, `select public.respond_rehearsal_invitation('${sonidoInv}',true)`)).rejects.toThrow(/Forbidden/);
-  await as(6, `select public.respond_rehearsal_invitation('${sonidoInv}',true)`);
-  await expect(as(6, `select public.respond_rehearsal_invitation('${sonidoInv}',false)`)).rejects.toThrow(/Not pending/);
-  expect((await as(6, `select * from public.my_rehearsal_invitations()`)).rows).toEqual([]);
+  await expect(
+    as(4, `select public.respond_rehearsal_invitation('${sonidoInv}',true)`),
+  ).rejects.toThrow(/Forbidden/);
+  await expect(
+    as(7, `select public.respond_rehearsal_invitation('${sonidoInv}',true)`),
+  ).rejects.toThrow(/Forbidden/);
+  await expect(
+    as(8, `select public.respond_rehearsal_invitation('${sonidoInv}',true)`),
+  ).rejects.toThrow(/Forbidden/);
+  await as(
+    6,
+    `select public.respond_rehearsal_invitation('${sonidoInv}',true)`,
+  );
+  await expect(
+    as(6, `select public.respond_rehearsal_invitation('${sonidoInv}',false)`),
+  ).rejects.toThrow(/Not pending/);
+  expect(
+    (await as(6, `select * from public.my_rehearsal_invitations()`)).rows,
+  ).toEqual([]);
 });
 it("aceptada: la ve el Responsable invitado, no el resto de su equipo salvo que lo asignen", async () => {
   expect(await visible(6)).toContain(rehearsal);
   expect(await visible(8)).not.toContain(rehearsal);
-  await db.exec(`insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index) values('${id(330)}','${org}','${rehearsal}','${sonido}','${id(211)}','required',1);insert into public.assignments(org_id,meeting_id,position_id,person_id) values('${org}','${rehearsal}','${id(330)}','${pBeto}')`);
+  await db.exec(
+    `insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index) values('${id(330)}','${org}','${rehearsal}','${sonido}','${id(211)}','required',1);insert into public.assignments(org_id,meeting_id,position_id,person_id) values('${org}','${rehearsal}','${id(330)}','${pBeto}')`,
+  );
   expect(await visible(8)).toContain(rehearsal);
   expect(await visible(7)).not.toContain(rehearsal);
   expect(await visible(3)).not.toContain(rehearsal);
@@ -101,21 +146,46 @@ it("aceptada: la ve el Responsable invitado, no el resto de su equipo salvo que 
 it("rechazada o cancelada no da lectura; se puede volver a invitar", async () => {
   const mm = (await invitations()).find((i) => i.team_id === multimedia)!.id;
   await as(4, `select public.cancel_rehearsal_invitation('${mm}')`);
-  await expect(as(7, `select public.respond_rehearsal_invitation('${mm}',true)`)).rejects.toThrow(/Not pending/);
+  await expect(
+    as(7, `select public.respond_rehearsal_invitation('${mm}',true)`),
+  ).rejects.toThrow(/Not pending/);
   expect(await visible(7)).not.toContain(rehearsal);
   await invite(4, multimedia);
   const again = (await invitations()).find((i) => i.team_id === multimedia)!;
   expect(again.status).toBe("pending");
-  await as(7, `select public.respond_rehearsal_invitation('${again.id}',false)`);
-  expect((await invitations()).find((i) => i.team_id === multimedia)!.status).toBe("rejected");
+  await as(
+    7,
+    `select public.respond_rehearsal_invitation('${again.id}',false)`,
+  );
+  expect(
+    (await invitations()).find((i) => i.team_id === multimedia)!.status,
+  ).toBe("rejected");
   expect(await visible(7)).not.toContain(rehearsal);
-  await expect(as(4, `select public.cancel_rehearsal_invitation('${again.id}')`)).rejects.toThrow(/Only pending/);
+  await expect(
+    as(4, `select public.cancel_rehearsal_invitation('${again.id}')`),
+  ).rejects.toThrow(/Only pending/);
   const sonidoInv = (await invitations()).find((i) => i.team_id === sonido)!.id;
-  await expect(as(4, `select public.cancel_rehearsal_invitation('${sonidoInv}')`)).rejects.toThrow(/Only pending/);
+  await expect(
+    as(4, `select public.cancel_rehearsal_invitation('${sonidoInv}')`),
+  ).rejects.toThrow(/Only pending/);
 });
 it("las invitaciones no se escriben directo desde el cliente", async () => {
-  await expect(as(4, `insert into public.rehearsal_invitations(org_id,meeting_id,team_id,invited_by) values('${org}','${rehearsal}','${sonido}','${id(4)}')`)).rejects.toThrow(/permission denied/);
-  await expect(as(null, `select * from public.rehearsal_invitations`)).rejects.toThrow(/permission denied/);
-  await expect(as(4, `insert into public.meetings(org_id,title,date,start_local_time,owner_team_id) values('${org}','x',current_date,'10:00','${musica}')`)).rejects.toThrow();
-  await expect(as(null, `select public.create_team_rehearsal('${musica}','{}')`)).rejects.toThrow(/permission denied/);
+  await expect(
+    as(
+      4,
+      `insert into public.rehearsal_invitations(org_id,meeting_id,team_id,invited_by) values('${org}','${rehearsal}','${sonido}','${id(4)}')`,
+    ),
+  ).rejects.toThrow(/permission denied/);
+  await expect(
+    as(null, `select * from public.rehearsal_invitations`),
+  ).rejects.toThrow(/permission denied/);
+  await expect(
+    as(
+      4,
+      `insert into public.meetings(org_id,title,date,start_local_time,owner_team_id) values('${org}','x',current_date,'10:00','${musica}')`,
+    ),
+  ).rejects.toThrow();
+  await expect(
+    as(null, `select public.create_team_rehearsal('${musica}','{}')`),
+  ).rejects.toThrow(/permission denied/);
 });

@@ -59,10 +59,9 @@ update public.meetings set published_revision_id='${genRev}',status='published' 
 afterAll(async () => await db.close());
 const visible = async (n: number | null, table = "meetings") =>
   (
-    await as(
-      n,
-      `select id from public.${table} order by 1`,
-    ).catch(() => ({ rows: [] }))
+    await as(n, `select id from public.${table} order by 1`).catch(() => ({
+      rows: [],
+    }))
   ).rows.map((r) => (r as { id: string }).id);
 it("solo el Responsable del equipo (o Administración) crea un ensayo de ese equipo", async () => {
   await expect(as(6, rehearsalSql(musica))).rejects.toThrow(/Forbidden/);
@@ -80,7 +79,8 @@ it("lo ve el equipo dueño y Administración; no Programa, otros equipos ni anon
   expect(await visible(4)).toContain(rehearsal);
   expect(await visible(5)).toContain(rehearsal);
   expect(await visible(1)).toContain(rehearsal);
-  for (const n of [3, 6, 7, 8]) expect(await visible(n)).not.toContain(rehearsal);
+  for (const n of [3, 6, 7, 8])
+    expect(await visible(n)).not.toContain(rehearsal);
   // La reunión general sigue como siempre.
   expect(await visible(3)).toContain(general);
   expect(await visible(7)).toContain(general);
@@ -88,7 +88,9 @@ it("lo ve el equipo dueño y Administración; no Programa, otros equipos ni anon
 });
 it("sus revisiones no se filtran a Programa ni a otros equipos", async () => {
   const rev = (
-    await db.query(`select draft_revision_id r from public.meetings where id='${rehearsal}'`)
+    await db.query(
+      `select draft_revision_id r from public.meetings where id='${rehearsal}'`,
+    )
   ).rows[0] as { r: string };
   for (const n of [3, 6, 7, 8])
     expect(await visible(n, "meeting_revisions")).not.toContain(rev.r);
@@ -96,26 +98,64 @@ it("sus revisiones no se filtran a Programa ni a otros equipos", async () => {
     expect(await visible(n, "meeting_revisions")).toContain(rev.r);
 });
 const publishWithBlock = async () => {
-  const snap = (await as(4, `select public.get_rehearsal_snapshot('${rehearsal}') s`)).rows[0] as { s: { version: number; metadata: unknown } };
+  const snap = (
+    await as(4, `select public.get_rehearsal_snapshot('${rehearsal}') s`)
+  ).rows[0] as { s: { version: number; metadata: unknown } };
   const block = {
-    id: null, clientKey: "11111111-1111-4111-8111-111111111111", blockTypeId: null, teamId: null,
-    name: "Prueba de sonido", durationSeconds: 600, visibility: "public", notes: "", liveNote: "",
-    fieldSchema: [], customFields: {}, songIds: [], songKeys: {}, announcementIds: [], messageIds: [],
-    resourceIds: [], responsibles: [], guests: [], parts: [], subactivities: [],
+    id: null,
+    clientKey: "11111111-1111-4111-8111-111111111111",
+    blockTypeId: null,
+    teamId: null,
+    name: "Prueba de sonido",
+    durationSeconds: 600,
+    visibility: "public",
+    notes: "",
+    liveNote: "",
+    fieldSchema: [],
+    customFields: {},
+    songIds: [],
+    songKeys: {},
+    announcementIds: [],
+    messageIds: [],
+    resourceIds: [],
+    responsibles: [],
+    guests: [],
+    parts: [],
+    subactivities: [],
   };
-  await as(4, `select public.publish_rehearsal_snapshot('${rehearsal}',${snap.s.version},'${JSON.stringify(snap.s.metadata)}'::jsonb,'${JSON.stringify([block])}'::jsonb)`);
+  await as(
+    4,
+    `select public.publish_rehearsal_snapshot('${rehearsal}',${snap.s.version},'${JSON.stringify(snap.s.metadata)}'::jsonb,'${JSON.stringify([block])}'::jsonb)`,
+  );
 };
 it("anon no ve el ensayo publicado en public_agenda ni public_now; la general sí", async () => {
   await publishWithBlock();
-  expect((await db.query(`select status from public.meetings where id='${rehearsal}'`)).rows[0]).toEqual({ status: "published" });
-  const ag = await as(null, `select distinct meeting_id from public.public_agenda()`);
+  expect(
+    (
+      await db.query(
+        `select status from public.meetings where id='${rehearsal}'`,
+      )
+    ).rows[0],
+  ).toEqual({ status: "published" });
+  const ag = await as(
+    null,
+    `select distinct meeting_id from public.public_agenda()`,
+  );
   const ids = ag.rows.map((r) => (r as { meeting_id: string }).meeting_id);
   expect(ids).toContain(general);
   expect(ids).not.toContain(rehearsal);
-  expect((await as(null, `select * from public.public_agenda('${rehearsal}')`)).rows).toEqual([]);
+  expect(
+    (await as(null, `select * from public.public_agenda('${rehearsal}')`)).rows,
+  ).toEqual([]);
   // En vivo: aunque estuviera corriendo, public_now no lo muestra.
-  await db.exec(`insert into public.meeting_live_state(meeting_id,org_id,revision_id,status,started_at) select m.id,m.org_id,m.published_revision_id,'running',now() from public.meetings m where m.id='${rehearsal}'`).catch(() => undefined);
-  expect((await as(null, `select * from public.public_now('${rehearsal}')`)).rows).toEqual([]);
+  await db
+    .exec(
+      `insert into public.meeting_live_state(meeting_id,org_id,revision_id,status,started_at) select m.id,m.org_id,m.published_revision_id,'running',now() from public.meetings m where m.id='${rehearsal}'`,
+    )
+    .catch(() => undefined);
+  expect(
+    (await as(null, `select * from public.public_now('${rehearsal}')`)).rows,
+  ).toEqual([]);
   expect(await visible(null)).toEqual([]);
 });
 it("toda tabla que cuelga de una reunión tiene la política de audiencia", async () => {
@@ -127,20 +167,80 @@ it("toda tabla que cuelga de una reunión tiene la política de audiencia", asyn
 const range = `'${org}', current_date, current_date + 40`;
 it("las funciones de lectura (calendario, cobertura, editor, vivo, resumen) no filtran el ensayo", async () => {
   const cal = async (n: number) =>
-    JSON.stringify((await as(n, `select public.calendar_overview(${range}) v`).catch(() => ({ rows: [] }))).rows);
+    JSON.stringify(
+      (
+        await as(n, `select public.calendar_overview(${range}) v`).catch(
+          () => ({ rows: [] }),
+        )
+      ).rows,
+    );
   expect(await cal(4)).toContain(rehearsal);
   expect(await cal(1)).toContain(rehearsal);
   for (const n of [3, 7, 8]) expect(await cal(n)).not.toContain(rehearsal);
   for (const n of [3, 6, 7]) {
-    const cov = await as(n, `select public.coverage_matrix(${range}) v`).catch(() => ({ rows: [] }));
+    const cov = await as(n, `select public.coverage_matrix(${range}) v`).catch(
+      () => ({ rows: [] }),
+    );
     expect(JSON.stringify(cov.rows)).not.toContain(rehearsal);
-    await expect(as(n, `select public.get_editor_snapshot('${rehearsal}')`)).rejects.toThrow(/Forbidden|not found/i);
-    await expect(as(n, `select public.get_live_snapshot('${rehearsal}')`)).rejects.toThrow();
-    await expect(as(n, `select public.meeting_summary('${rehearsal}')`)).rejects.toThrow();
-    await expect(as(n, `select public.people_matrix('${rehearsal}')`)).rejects.toThrow();
+    await expect(
+      as(n, `select public.get_editor_snapshot('${rehearsal}')`),
+    ).rejects.toThrow(/Forbidden|not found/i);
+    await expect(
+      as(n, `select public.get_live_snapshot('${rehearsal}')`),
+    ).rejects.toThrow();
+    await expect(
+      as(n, `select public.meeting_summary('${rehearsal}')`),
+    ).rejects.toThrow();
+    await expect(
+      as(n, `select public.people_matrix('${rehearsal}')`),
+    ).rejects.toThrow();
   }
   // Programa (plan) no puede editar ni cancelar un ensayo ajeno aunque conozca el id.
-  await expect(as(3, `select public.cancel_editor_meeting('${rehearsal}',1)`)).rejects.toThrow();
-  await expect(as(3, `select public.get_rehearsal_snapshot('${rehearsal}')`)).rejects.toThrow(/Forbidden/);
-  expect((await as(4, `select public.get_editor_snapshot('${rehearsal}')`).catch(() => ({ rows: [] }))).rows.length).toBeGreaterThanOrEqual(0);
+  await expect(
+    as(3, `select public.cancel_editor_meeting('${rehearsal}',1)`),
+  ).rejects.toThrow();
+  await expect(
+    as(3, `select public.get_rehearsal_snapshot('${rehearsal}')`),
+  ).rejects.toThrow(/Forbidden/);
+  expect(
+    (
+      await as(4, `select public.get_editor_snapshot('${rehearsal}')`).catch(
+        () => ({ rows: [] }),
+      )
+    ).rows.length,
+  ).toBeGreaterThanOrEqual(0);
+});
+it("los destinatarios de avisos del ensayo son solo su audiencia (no Programa ni Multimedia)", async () => {
+  await db
+    .exec(
+      `insert into public.special_roles(org_id,user_id,role) values('${org}','${id(3)}','production') on conflict do nothing`,
+    )
+    .catch(() => undefined);
+  const r = await db.query(
+    `select user_id from private.meeting_audience('${rehearsal}') order by 1`,
+  );
+  const users = r.rows.map((x) => (x as { user_id: string }).user_id);
+  expect(users).toContain(id(4));
+  expect(users).toContain(id(1));
+  for (const n of [3, 7]) expect(users).not.toContain(id(n));
+  const g = await db.query(
+    `select user_id from private.meeting_audience('${general}')`,
+  );
+  expect(g.rows.length).toBeGreaterThan(0);
+});
+it("las funciones reescritas siguen funcionando con reuniones normales", async () => {
+  await expect(
+    as(1, `select public.get_editor_snapshot('${general}')`),
+  ).resolves.toBeTruthy();
+  await expect(
+    as(1, `select public.meeting_summary('${general}')`),
+  ).resolves.toBeTruthy();
+  await expect(
+    as(1, `select public.people_matrix('${general}')`),
+  ).resolves.toBeTruthy();
+  await expect(
+    as(1, `select public.get_live_snapshot('${general}')`),
+  ).resolves.toBeTruthy();
+  const cal = await as(3, `select public.calendar_overview(${range}) v`);
+  expect(JSON.stringify(cal.rows)).toContain(general);
 });

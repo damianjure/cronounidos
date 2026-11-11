@@ -12,7 +12,7 @@
 do $$
 declare
   r record; d text; n text; patched integer := 0; unknown text[] := '{}';
-  readers text[] := array['meeting_audience','meeting_day','notice_visible_assignments','live_topic_readable','open_meeting'];
+  readers text[] := array['meeting_day','notice_visible_assignments','live_topic_readable','open_meeting'];
   -- Creators (insert general meetings) and a function that reaches the meeting only through open_meeting.
   skipped text[] := array['create_editor_meeting','claim_area_task'];
 begin
@@ -27,9 +27,9 @@ begin
   loop
     d := pg_get_functiondef(r.oid);
     n := d;
-    n := regexp_replace(n, '(from\s+public\.meetings\s+where\s+id\s*=\s*)([A-Za-z_][A-Za-z0-9_.]*)', '\1\2 and private.rehearsal_ok(\2)', 'gi');
+    n := regexp_replace(n, '(from\s+public\.meetings\s+where\s+id\s*=\s*)([A-Za-z_][A-Za-z0-9_.]*)(::\w+)?', '\1\2\3 and private.rehearsal_ok(\2)', 'gi');
     n := regexp_replace(n, '(from\s+public\.meetings\s+where\s+id\s*=\s*)(\(target->>''id''\)::uuid)', '\1\2 and private.rehearsal_ok(\2)', 'gi');
-    n := regexp_replace(n, '(from\s+public\.meetings\s+where\s+)(?!id\s*=)', '\1(owner_team_id is null or private.rehearsal_ok(id)) and ', 'gi');
+    n := regexp_replace(n, '(from\s+)public\.meetings(\s+where\s+)(?!id\s*=)', '\1(select * from public.meetings where owner_team_id is null or private.rehearsal_ok(id)) meetings\2', 'gi');
     n := regexp_replace(n, '(join\s+public\.meetings\s+)(?!on\y)([A-Za-z_]\w*)(\s+on\s+)', '\1\2\3(\2.owner_team_id is null or private.rehearsal_ok(\2.id)) and ', 'gi');
     n := regexp_replace(n, '(from\s+)public\.meetings(\s+)(?!(?:where|join|left|inner|order|group|limit|for|on)\y)([A-Za-z_]\w*)', '\1(select * from public.meetings where owner_team_id is null or private.rehearsal_ok(id))\2\3', 'gi');
     if n = d then
