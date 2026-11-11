@@ -122,7 +122,7 @@ describe("who invites what", () => {
         U.admin,
         2,
         mail(2),
-        "production",
+        null,
         levels([t.program, "responsible"]),
       ),
     ).toBeTruthy();

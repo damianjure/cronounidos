@@ -98,22 +98,18 @@ beforeAll(async () => {
 });
 afterAll(async () => db.close());
 
-it("an admin invitation links the verified account to its person but still waits for an administrator", async () => {
+it("an admin invitation links the verified account to its person and enters directly (V2 stage 3)", async () => {
   await user(10);
   await personRow(10);
   await invitation(10, { role: null, special: "admin" });
-  expect(await claim(10)).toMatchObject({
-    approved: false,
-    reason: "needs_admin",
-    linked: true,
-  });
+  expect(await claim(10)).toMatchObject({ approved: true });
   expect(await linked(10)).toBe(person(10));
-  expect(await access(10)).toBe(0);
+  expect(await access(10)).toBeGreaterThan(0);
   const req = await db.query<{ status: string }>(
     "select status from public.directory_access_requests where user_id=$1",
     [id(10)],
   );
-  expect(req.rows[0].status).toBe("pending");
+  expect(req.rows[0].status).toBe("approved");
 });
 it("an old editor invitation also links without granting anything", async () => {
   await user(11);
