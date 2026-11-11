@@ -40,7 +40,7 @@ const sidebarGroups: { title: string; keys: NavKey[] }[] = [
     ],
   },
   { title: "Gente", keys: ["personas", "disponibilidad", "feedback"] },
-  { title: "Música", keys: ["canciones", "repertorio", "pedidos"] },
+  { title: "Música", keys: ["canciones", "repertorio", "pedidos", "notas"] },
   { title: "Cuenta", keys: ["administracion", "configuracion"] },
 ];
 export function Shell({ children }: { children: React.ReactNode }) {

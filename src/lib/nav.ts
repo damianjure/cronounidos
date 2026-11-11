@@ -27,6 +27,7 @@ export type NavKey =
   | "canciones"
   | "repertorio"
   | "pedidos"
+  | "notas"
   | "disponibilidad"
   | "feedback"
   | "administracion"
@@ -83,6 +84,7 @@ export function navigationFor(
         item("canciones", "/canciones", "Biblioteca de canciones"),
         item("repertorio", "/repertorio", "Repertorio y material"),
         item("pedidos", "/pedidos", "Pedidos"),
+        item("notas", "/notas", "Notas entre equipos"),
         item("disponibilidad", "/disponibilidad", "Mi disponibilidad"),
       ],
       all: legacy,
@@ -110,6 +112,7 @@ export function navigationFor(
     "Confirmaciones",
   );
   const pedidos = item("pedidos", "/pedidos", "Pedidos");
+  const notas = item("notas", "/notas", "Notas entre equipos");
   const personas = item(
     "personas",
     "/personas",
@@ -166,6 +169,8 @@ export function navigationFor(
     item("canciones", "/canciones", "Biblioteca de canciones"),
     item("repertorio", "/repertorio", "Repertorio y material"),
     !member && pedidos,
+    // Notes: anyone in a team can send and read; the page enforces who may.
+    (hasArea || producer) && notas,
     item("disponibilidad", "/disponibilidad", "Mi disponibilidad"),
     item("feedback", "/feedback", "Mi feedback"),
     context.admin &&
