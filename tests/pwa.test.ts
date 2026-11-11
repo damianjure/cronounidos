@@ -7,11 +7,13 @@ type WorkerEvent = {
   waitUntil?: (p: Promise<unknown>) => void;
   respondWith?: (p: Promise<unknown>) => void;
 };
-function worker(prefix = "") {
+function worker(prefix = "", cached = true) {
   const handlers = new Map<string, (e: WorkerEvent) => void>();
   const cache = {
     addAll: vi.fn(async () => {}),
-    match: vi.fn(async () => new Response("Offline público")),
+    match: vi.fn(async () =>
+      cached ? new Response("Offline público") : undefined,
+    ),
   };
   const caches = {
     open: vi.fn(async () => cache),
@@ -301,3 +303,36 @@ it.each(["", "/crono"])(
     expect(w.caches.open).not.toHaveBeenCalled();
   },
 );
+
+// V2 etapa 1 (S6): LOGOUT deletes the shell; the next session must rebuild it
+// or the offline reader never opens for the new account.
+it("ENSURE_SHELL rebuilds the shell that LOGOUT deleted", async () => {
+  const w = worker("", false);
+  let pending: Promise<unknown> | undefined;
+  w.handlers.get("message")!({
+    data: "ENSURE_SHELL",
+    waitUntil: (p) => {
+      pending = p;
+    },
+  });
+  await pending;
+  expect(w.cache.addAll).toHaveBeenCalledWith([
+    "/offline.html",
+    "/offline.css",
+    "/offline-reader.js",
+    "/icons/icon-192.png",
+    "/icons/icon-512.png",
+  ]);
+});
+it("ENSURE_SHELL leaves an intact shell alone", async () => {
+  const w = worker("", true);
+  let pending: Promise<unknown> | undefined;
+  w.handlers.get("message")!({
+    data: "ENSURE_SHELL",
+    waitUntil: (p) => {
+      pending = p;
+    },
+  });
+  await pending;
+  expect(w.cache.addAll).not.toHaveBeenCalled();
+});
