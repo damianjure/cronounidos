@@ -109,7 +109,7 @@ describe("review inbox and return notice", () => {
     await save(programResp, [{ team: program, level: "responsible" }]);
     await save(programCollab, [{ team: program, level: "collaborator" }]);
     await save(programCollab2, [{ team: program, level: "collaborator" }]);
-    await save(programViewer, [{ team: program, level: "viewer" }]);
+    await save(programViewer, []);
     const created = await actor(
       admin,
       `select public.create_editor_meeting('${org}','${metadata}'::jsonb,null) r`,

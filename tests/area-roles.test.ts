@@ -67,45 +67,30 @@ describe("accessSummary", () => {
 });
 
 describe("selectable levels", () => {
-  it("offers Responsable and Integrante, never the retired Solo ve", () => {
-    expect(selectableLevels("")).toEqual(["responsible", "collaborator"]);
-    expect(selectableLevels("collaborator")).toEqual([
-      "responsible",
-      "collaborator",
-    ]);
+  it("offers Responsable and Integrante, never the retired Observa", () => {
+    expect(selectableLevels()).toEqual(["responsible", "collaborator"]);
+    expect(selectableLevels()).toEqual(["responsible", "collaborator"]);
   });
-  it("keeps Solo ve only for who already has it, so saving never drops the role", () => {
-    expect(selectableLevels("viewer")).toEqual([
-      "responsible",
-      "collaborator",
-      "viewer",
-    ]);
-  });
-  it("still accepts the stored value when saving", () => {
-    const out = saveAccessInput.parse({
-      orgId: "00000000-0000-4000-8000-000000000001",
-      userId: "00000000-0000-4000-8000-000000000002",
-      personId: "",
-      special: "",
-      areas: { "00000000-0000-4000-8000-000000000003": "viewer" },
-    });
-    expect(out.areas).toEqual([
-      { team: "00000000-0000-4000-8000-000000000003", level: "viewer" },
-    ]);
+  it("refuses the retired Observa (viewer) when saving", () => {
+    expect(() =>
+      saveAccessInput.parse({
+        orgId: "00000000-0000-4000-8000-000000000001",
+        userId: "00000000-0000-4000-8000-000000000002",
+        personId: "",
+        special: "",
+        areas: { "00000000-0000-4000-8000-000000000003": "viewer" },
+      }),
+    ).toThrow();
   });
 });
 
 describe("labels and input", () => {
   it("names levels and special roles in Spanish", () => {
     expect(levelLabel("responsible")).toBe("Responsable");
-    // Both non-responsible levels read as one role; the stored values stay.
     expect(levelLabel("collaborator")).toBe("Integrante");
-    expect(levelLabel("viewer")).toBe("Integrante");
-    expect(areaLevels).toEqual(["responsible", "collaborator", "viewer"]);
+    expect(areaLevels).toEqual(["responsible", "collaborator"]);
     expect(levelChoiceLabel("collaborator")).toBe("Integrante");
     expect(levelChoiceLabel("responsible")).toBe("Responsable");
-    // The old level keeps its own wording where it is still selected.
-    expect(levelChoiceLabel("viewer")).toContain("solo ve");
     expect(specialRoleLabel("production")).toBe("Producción");
     expect(specialRoleLabel(null)).toBe("Ninguno");
   });

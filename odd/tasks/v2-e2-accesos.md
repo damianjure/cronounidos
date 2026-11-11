@@ -16,9 +16,9 @@ Objetivo: modelo de accesos de V2 en la base y en Administración/Personas. Rama
 
 ## Tasks
 
-- T1 (S9) pruebas de la matriz actual en verde — commit: pendiente
-- T2 (S3) Sonido Stream — pendiente
-- T3 (S2) retiro de «Observa» + migración de datos — pendiente
+- T1 (S9) pruebas de la matriz actual en verde — hecho, commit d4b7f20
+- T2 (S3) Sonido Stream — hecho, commit fd3b74c (migración 20261111100000)
+- T3 (S2) retiro de «Observa» + migración de datos — hecho (migración 20261111110000), commit 87a9832
 - T4 (S1) Pastor combinable — pendiente
 - T5 (S4, S5) facultades individuales y retiro de interruptores — pendiente
 - T6 (S6) gestión de equipos por Programa — pendiente
@@ -32,3 +32,4 @@ Ruta: todas inline (sin razón de escritor delegado). Riesgo alto (permisos y da
 
 - L1 (2026-11-11, pedido original): implementar la etapa 2 (Accesos) de V2 según `docs/V2-PLAN-ETAPA-1.md`: Pastor combinable; retiro de «Observa» (migrar `viewer` a Integrante); Sonido Stream sexta clave base; facultades individuales (asignar, confirmar a otros, editar funciones) por persona y equipo, apagadas por defecto, gestionadas por Responsable de equipo o Administración; retiro de `area_switches` sin conversión; Programa crea equipos, nombra Responsables y gestiona facultades de equipos sin Responsable creados por Programa o autorizados por Administración; lectura del borrador para Responsables de equipo; pantallas mínimas.
 - L2 Mapa (definiciones efectivas, volcadas desde PGlite con todas las migraciones): `private.is_pastor` lee `special_roles.role='consulta'`; `special_roles` admite production/consulta/admin (una fila por cuenta); `save_member_access_core` borra y reescribe `area_roles` y `special_roles`; `sync_org_derived_grants` deriva grants de `area_roles`+`special_roles`+`area_switches` (`collaborator_org_grants`/`collaborator_team_grants`); `ensure_base_teams` ya tiene `stream` (Stream) → Sonido Stream es una sexta clave nueva `sound_stream`; `teams` no tiene dato de creador ni de gestión por Programa; la política de INSERT de `teams` exige `edit_roles` y ninguna pantalla crea equipos hoy; `permission_grants` solo se escribe vía funciones o por Administración.
+- L3 T3: las filas `viewer` pasan a `collaborator` EXCEPTO las de Programa, que se eliminan: un Integrante de Programa deriva `plan`/`edit_schedule` (facultades de más para quien no tenía ninguna). Decisión mía, a confirmar por el propietario. Las filas `viewer` de Música/Multimedia sí pasan a Integrante, y un Integrante de Música escribe en la biblioteca (`is_music_writer` es por nivel, no por permiso): es lo que ordena el plan («migrar a Integrante»), se informa como riesgo. Pruebas obsoletas de «Solo ve» (lectura sin escritura en repertorio) se retiraron.

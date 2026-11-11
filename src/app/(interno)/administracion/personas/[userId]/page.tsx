@@ -10,7 +10,6 @@ import {
   levelChoiceLabel,
   specialRoles,
   specialRoleLabel,
-  type AreaLevel,
   type SpecialRole,
 } from "@/lib/area-roles";
 import { saveMemberAccess } from "../actions";
@@ -148,13 +147,11 @@ export default async function AdminMemberCard({
                 {t.name}
                 <select name={`area:${t.id}`} defaultValue={levelOf(t.id)}>
                   <option value="">Sin rol en esta área</option>
-                  {selectableLevels(levelOf(t.id) as AreaLevel | "").map(
-                    (l) => (
-                      <option key={l} value={l}>
-                        {levelChoiceLabel(l)}
-                      </option>
-                    ),
-                  )}
+                  {selectableLevels().map((l) => (
+                    <option key={l} value={l}>
+                      {levelChoiceLabel(l)}
+                    </option>
+                  ))}
                 </select>
               </label>
             </li>

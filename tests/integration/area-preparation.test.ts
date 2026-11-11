@@ -116,7 +116,7 @@ beforeAll(async () => {
     [resp, null, [{ team: media, level: "responsible" }], `'${pRespP}'`],
     [collab, null, [{ team: media, level: "collaborator" }], `'${pCollab}'`],
     [collab2, null, [{ team: media, level: "collaborator" }], `'${pCollab2}'`],
-    [viewer, null, [{ team: media, level: "viewer" }], "null"],
+    [viewer, null, [], "null"],
     [prod, "production", [], "null"],
     [soundResp, null, [{ team: sound, level: "responsible" }], "null"],
   ] as const)

@@ -281,7 +281,6 @@ export default async function Admin({
               const levelNames: Record<string, string> = {
                 responsible: "Responsable",
                 collaborator: "Colabora",
-                viewer: "Solo ve",
               };
               const teamName = (teamId: string | null) =>
                 teams?.find((t) => t.id === teamId)?.name ?? "Equipo";

@@ -122,7 +122,7 @@ describe("review submission", () => {
     await save(programResp, [{ team: program, level: "responsible" }]);
     await save(programCollab, [{ team: program, level: "collaborator" }]);
     await save(programCollab2, [{ team: program, level: "collaborator" }]);
-    await save(programViewer, [{ team: program, level: "viewer" }]);
+    await save(programViewer, []);
     await save(musicResp, [{ team: music, level: "responsible" }]);
     // A published meeting the draft is then edited against.
     const created = await actor(

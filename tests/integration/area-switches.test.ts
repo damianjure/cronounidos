@@ -109,7 +109,7 @@ describe("area switches", () => {
     await save(musicCollab, [{ team: music, level: "collaborator" }]);
     await save(soundResp, [{ team: sound, level: "responsible" }]);
     await save(soundCollab, [{ team: sound, level: "collaborator" }]);
-    await save(viewer, [{ team: music, level: "viewer" }]);
+    await save(viewer, []);
   });
   afterAll(async () => await db.close());
 
@@ -224,7 +224,7 @@ describe("area switches", () => {
       expect(await canLive(musicCollab)).toBe(true);
       await actor(
         musicResp,
-        `select public.save_area_member('${music}','${id(musicCollab)}','viewer')`,
+        `select public.remove_area_member('${music}','${id(musicCollab)}')`,
       );
       expect(await teamPerms(musicCollab, music)).toEqual([]);
       expect(await canLive(musicCollab)).toBe(false);
@@ -299,7 +299,9 @@ describe("area switches", () => {
       expect(Object.keys(await states(musicCollab, music)).sort()).toEqual(
         SWITCHES,
       );
-      expect(Object.keys(await states(viewer, music)).sort()).toEqual(SWITCHES);
+      expect(Object.keys(await states(musicCollab, music)).sort()).toEqual(
+        SWITCHES,
+      );
       await expect(states(soundResp, music)).rejects.toThrow(/Forbidden/);
     });
   });

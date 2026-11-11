@@ -28,14 +28,16 @@ export class World {
   teams: Record<string, string> = {};
   foreignTeam = id(400);
 
-  static async create(extraUsers = 0): Promise<World> {
+  /** `stopBefore`: apply only migrations that sort before it (to rehearse one migration over old data). */
+  static async create(extraUsers = 0, stopBefore?: string): Promise<World> {
     const w = new World();
     w.db = new PGlite();
     await w.db.exec(
       `create role service_role nologin;create role supabase_realtime_admin nologin;create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
     );
     for (const f of readdirSync("supabase/migrations").sort())
-      await w.db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
+      if (!stopBefore || f < stopBefore)
+        await w.db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
     const users = Array.from({ length: 13 + extraUsers }, (_, i) => i + 1);
     const home = users.filter(
       (n) => n !== U.foreignAdmin && n !== U.foreignResp,
@@ -55,6 +57,13 @@ export class World {
     ).rows)
       w.teams[r.area_key] = r.id;
     return w;
+  }
+
+  /** Applies the migrations from `first` on (the ones `create` held back). */
+  async applyFrom(first: string) {
+    for (const f of readdirSync("supabase/migrations").sort())
+      if (f >= first)
+        await this.db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
   }
 
   async as<T = Record<string, unknown>>(n: number | null, sql: string) {

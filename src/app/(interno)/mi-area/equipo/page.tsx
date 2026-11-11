@@ -6,11 +6,7 @@ import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { loadNavContext } from "@/lib/nav-context";
 import { areaTeamSchema } from "@/lib/area-prep";
-import {
-  levelChoiceLabel,
-  levelLabel,
-  selectableLevels,
-} from "@/lib/area-roles";
+import { levelLabel } from "@/lib/area-roles";
 import { SubmitButton } from "@/components/submit-button";
 import { AreaSwitchesSection } from "@/components/area-switches";
 import { areaSwitchRows } from "@/lib/area-switches";
@@ -139,26 +135,6 @@ export default async function AreaTeam({
               <span className="pill">{levelLabel(m.level)}</span>
               {m.level !== "responsible" && (
                 <>
-                  {m.level === "viewer" && (
-                    // «Solo ve» is retired: only whoever still has it can move to Integrante.
-                    <form action={saveAreaMember}>
-                      <input type="hidden" name="team" value={area.teamId} />
-                      <input type="hidden" name="user" value={m.userId} />
-                      <label className="field">
-                        Rol
-                        <select name="level" defaultValue={m.level}>
-                          {selectableLevels(m.level)
-                            .filter((l) => l !== "responsible")
-                            .map((l) => (
-                              <option key={l} value={l}>
-                                {levelChoiceLabel(l)}
-                              </option>
-                            ))}
-                        </select>
-                      </label>
-                      <SubmitButton variant="outline">Cambiar</SubmitButton>
-                    </form>
-                  )}
                   <form action={removeAreaMember}>
                     <input type="hidden" name="team" value={area.teamId} />
                     <input type="hidden" name="user" value={m.userId} />

@@ -110,7 +110,7 @@ it("marks a draft edited after it was sent", async () => {
 });
 
 it("does not even ask for the inbox of a Colabora or a Solo ve", async () => {
-  for (const level of ["collaborator", "viewer"]) {
+  for (const level of ["collaborator"]) {
     mount({
       programLevel: level,
       areas: [{ teamId: uid(10), name: "Programa", level }],
@@ -191,7 +191,7 @@ it("shows a proposal read-only, without buttons, to who cannot decide", async ()
     programLevel: "collaborator",
     areas: [
       { teamId: uid(10), name: "Programa", level: "collaborator" },
-      { teamId: uid(11), name: "Sonido", level: "viewer" },
+      { teamId: uid(11), name: "Sonido", level: "collaborator" },
     ],
   });
   const html = await render({ area: uid(11) });
@@ -209,7 +209,7 @@ it("offers to propose a task only from Programa to another area", async () => {
     programLevel: "responsible",
     areas: [
       { teamId: uid(10), name: "Programa", level: "responsible" },
-      { teamId: uid(11), name: "Sonido", level: "viewer" },
+      { teamId: uid(11), name: "Sonido", level: "collaborator" },
     ],
   });
   expect(await render({ area: uid(11) })).toContain("Proponer una tarea");

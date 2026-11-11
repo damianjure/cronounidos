@@ -134,7 +134,7 @@ export async function saveAreaIndication(form: FormData) {
 const member = z.object({
   team: z.uuid(),
   user: z.uuid(),
-  level: z.enum(["collaborator", "viewer"]).optional(),
+  level: z.enum(["collaborator"]).optional(),
 });
 export async function saveAreaMember(form: FormData) {
   const parsed = member.safeParse({

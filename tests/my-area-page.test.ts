@@ -68,7 +68,7 @@ beforeEach(() => vi.resetAllMocks());
 it("picks area and meeting with two selects in a plain GET form", async () => {
   mount([
     { teamId: uid(10), name: "Música", level: "collaborator" },
-    { teamId: uid(11), name: "Multimedia", level: "viewer" },
+    { teamId: uid(11), name: "Multimedia", level: "collaborator" },
   ]);
   const html = await render();
   expect(html).toMatch(/<form[^>]*method="get"/);
@@ -82,7 +82,7 @@ it("picks area and meeting with two selects in a plain GET form", async () => {
 it("marks the current area and meeting as selected", async () => {
   mount([
     { teamId: uid(10), name: "Música", level: "collaborator" },
-    { teamId: uid(11), name: "Multimedia", level: "viewer" },
+    { teamId: uid(11), name: "Multimedia", level: "collaborator" },
   ]);
   const html = await render({ area: uid(11), meeting: uid(2) });
   expect(html).toMatch(new RegExp(`<option value="${uid(11)}" selected`));
@@ -161,10 +161,6 @@ it("the next step is the first unfinished required task", async () => {
 it("no next step remains when every task is done", async () => {
   withPrep(() => prep([task(21, { done: true })]));
   expect(await render()).not.toContain("Tu próximo paso");
-});
-it("a viewer sees the «Solo ver» chip", async () => {
-  mount([{ teamId: uid(10), name: "Música", level: "viewer" }]);
-  expect(await render()).toContain("Solo ver");
 });
 
 it("marks pending area state as pending, never as ready", async () => {

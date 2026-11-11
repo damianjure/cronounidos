@@ -114,15 +114,13 @@ describe("Programa derived grants", () => {
         `select public.save_area_member('${program}','${id(plain)}','collaborator')`,
       );
       expect(await perms(plain)).toEqual(COLLABORATOR);
-      await actor(
-        resp,
-        `select public.save_area_member('${program}','${id(plain)}','viewer')`,
-      );
-      expect(await perms(plain)).toEqual([]);
-      await actor(
-        resp,
-        `select public.save_area_member('${program}','${id(plain)}','collaborator')`,
-      );
+      await expect(
+        actor(
+          resp,
+          `select public.save_area_member('${program}','${id(plain)}','viewer')`,
+        ),
+      ).rejects.toThrow(/Invalid level/);
+      expect(await perms(plain)).toEqual(COLLABORATOR);
       await actor(
         resp,
         `select public.remove_area_member('${program}','${id(plain)}')`,

@@ -9,7 +9,7 @@ const ctx = (over: Partial<NavContext> = {}): NavContext => ({
   ...over,
 });
 const labels = (items: { label: string }[]) => items.map((i) => i.label);
-const area = (level: "responsible" | "collaborator" | "viewer") => ({
+const area = (level: "responsible" | "collaborator") => ({
   teamId: "t1",
   name: "Multimedia",
   level,
@@ -58,7 +58,7 @@ describe("navigationFor", () => {
     ]);
     expect(labels(nav.all)).toContain("Mi área");
   });
-  it.each(["collaborator", "viewer"] as const)(
+  it.each(["collaborator"] as const)(
     "gives an Integrante (%s) the short menu: no Cronograma, Confirmaciones or Pedidos",
     (level) => {
       const nav = navigationFor(ctx({ areas: [area(level)] }));
@@ -78,7 +78,7 @@ describe("navigationFor", () => {
   );
   it("does not shorten the menu of a Consulta account that also has an area", () => {
     const nav = navigationFor(
-      ctx({ special: "consulta", areas: [area("viewer")] }),
+      ctx({ special: "consulta", areas: [area("collaborator")] }),
     );
     expect(labels(nav.all)).toContain("Cronograma");
     expect(labels(nav.all)).toContain("Confirmaciones");
@@ -102,15 +102,6 @@ describe("navigationFor", () => {
     expect(all).toContain("Mi área");
     expect(all).toContain("Personas y equipos");
     expect(all).not.toContain("Administración");
-  });
-  it("gives a Programa Solo ve the short menu", () => {
-    const nav = navigationFor(
-      ctx({
-        programLevel: "viewer",
-        areas: [{ ...area("viewer"), name: "Programa" }],
-      }),
-    );
-    expect(labels(nav.all)).not.toContain("Cronograma");
   });
   it("lets Admin manage Personas and see Administración", () => {
     const nav = navigationFor(ctx({ admin: true, special: "admin" }));
@@ -304,11 +295,6 @@ describe("navigation role matrix", () => {
       ...integrante,
       more: ["personas", ...integrante.more],
       personasReadOnly: true,
-    },
-    {
-      role: "Solo ve",
-      context: ctx({ areas: [area("viewer")] }),
-      ...integrante,
     },
   ])(
     "$role sees exactly its menu",

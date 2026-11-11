@@ -138,14 +138,13 @@ describe("role to grant mapping", () => {
     expect(await can(resp, "plan")).toBe(false);
     expect(await can(resp, "administer")).toBe(false);
   });
-  it("Colabora and Solo ve add no powers beyond reading the agenda (A27)", async () => {
+  it("Colabora adds no powers beyond reading the agenda (A27)", async () => {
     await actor(
       admin,
       save(plain, null, [{ team: music, level: "collaborator" }]),
     );
     expect(await can(plain, "assign", music)).toBe(false);
     expect(await can(plain, "confirm", music)).toBe(false);
-    await actor(admin, save(plain, null, [{ team: music, level: "viewer" }]));
     expect(await can(plain, "read_content", music)).toBe(false);
     expect(await can(plain, "read_agenda")).toBe(true);
   });
@@ -252,7 +251,7 @@ describe("approval, person link and validation", () => {
       actor(
         admin,
         save(plain, null, [
-          { team: music, level: "viewer" },
+          { team: music, level: "collaborator" },
           { team: music, level: "responsible" },
         ]),
       ),

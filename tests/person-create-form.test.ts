@@ -50,14 +50,14 @@ describe("access payload", () => {
       buildAccessPayload({
         canAdmin: true,
         special: "consulta",
-        levels: { t1: "responsible", t2: "viewer", gone: "viewer" },
+        levels: { t1: "responsible", t2: "collaborator", gone: "collaborator" },
         selectedTeamIds: [t1, t2],
       }),
     ).toEqual({
       special: "consulta",
       levels: [
         { teamId: t1, level: "responsible" },
-        { teamId: t2, level: "viewer" },
+        { teamId: t2, level: "collaborator" },
       ],
     });
   });

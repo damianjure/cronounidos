@@ -120,7 +120,7 @@ describe("birthday, note and contacts of a person (S10)", () => {
     await save(musicResp, [{ team: music, level: "responsible" }]);
     await save(soundResp, [{ team: sound, level: "responsible" }]);
     await save(collabOn, [{ team: music, level: "collaborator" }]);
-    await save(viewer, [{ team: music, level: "viewer" }]);
+    await save(viewer, []);
     await save(consulta, [], "consulta");
     await as(musicResp, "select public.set_area_switch($1,$2,'assign',true)", [
       org,

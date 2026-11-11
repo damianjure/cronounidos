@@ -106,7 +106,7 @@ export const areaTeamSchema = z.object({
     z.object({
       userId: z.uuid(),
       name: z.string(),
-      level: z.enum(["responsible", "collaborator", "viewer"]),
+      level: z.enum(["responsible", "collaborator"]),
     }),
   ),
   candidates: z.array(z.object({ userId: z.uuid(), name: z.string() })),
