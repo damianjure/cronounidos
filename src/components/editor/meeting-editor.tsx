@@ -1,4 +1,5 @@
 "use client";
+import { saveWithRecovery } from "@/lib/editor/recovery";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { appPath } from "@/lib/app-path";
 import Link from "next/link";
@@ -26,6 +27,7 @@ import { unavailableOn } from "@/lib/availability/model";
 import { justifyUnavailable } from "@/app/(interno)/disponibilidad/actions";
 import {
   saveMeeting,
+  readEditorSnapshot,
   duplicateMeeting,
   quickCreatePerson,
 } from "@/app/(interno)/cronograma/actions";
@@ -347,9 +349,12 @@ export function MeetingEditor({
               : s.publishedRevisionId,
           };
         }
-        const saved = await saveMeeting(s, publish);
-        if (!saved.ok) throw new Error(saved.message);
-        return saved.snapshot;
+        return saveWithRecovery({
+          send: () => saveMeeting(s, publish),
+          read: () => readEditorSnapshot(s.meetingId),
+          sent: s,
+          publish,
+        });
       },
       setSnapshot,
     );
