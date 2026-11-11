@@ -336,3 +336,24 @@ it("avisa si alguien ya sirve en otro equipo ese día, solo a quien consulta al 
     as(null, `select * from public.team_cross_assignments('${team}',null)`),
   ).rejects.toThrow(/permission denied/);
 });
+
+it("el aviso de cruce ignora reuniones canceladas, otras fechas y el propio equipo", async () => {
+  const cross = (n: number, days: number[]) =>
+    as(
+      n,
+      `select person_id from public.team_cross_assignments('${team}',array[${days.map(d).join(",")}]::date[])`,
+    );
+  expect((await cross(5, [11])).rows).toEqual([]);
+  expect((await cross(1, [10])).rows).toEqual([{ person_id: beto }]);
+  await db.exec(
+    `update public.meetings set status='cancelled' where id='${meeting}'`,
+  );
+  expect((await cross(5, [10])).rows).toEqual([]);
+  await db.exec(
+    `update public.meetings set status='draft' where id='${meeting}'`,
+  );
+  await db.exec(
+    `update public.assignments set status='unavailable' where position_id='${id(350)}'`,
+  );
+  expect((await cross(5, [10])).rows).toEqual([]);
+});

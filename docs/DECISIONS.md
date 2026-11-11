@@ -662,3 +662,4 @@ El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el 
 - **Reenvío manual, sin recordatorios automáticos:** `resend_availability` solo sube la consulta en la lista de la persona; no envía un aviso aparte (decisión de alcance de esta entrega).
 - **La persona no ve datos de reuniones sin publicar** en sus consultas.
 
+- **Aviso de cruce:** `team_cross_assignments` dice quién del equipo ya sirve en otro equipo esa fecha, con solo el nombre del otro equipo, a quien consulta al equipo. Cuenta reuniones en borrador (sirve para armar antes de publicar) y excluye canceladas o terminadas; la revisión de seguridad lo marcó como fuga menor del borrador del otro equipo y se aceptó así.
