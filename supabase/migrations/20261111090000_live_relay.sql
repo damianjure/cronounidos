@@ -28,7 +28,7 @@ create index live_substitute_user_idx on private.live_substitute(user_id);
 
 -- Same read scope as get_live_control. Silence is measured with the server
 -- clock, so a skewed phone clock cannot invent or hide a disconnection.
-create function public.get_live_relay(p_meeting uuid) returns jsonb language plpgsql stable security definer set search_path='' as $$
+create function public.get_live_relay(p_meeting uuid) returns jsonb language plpgsql security definer set search_path='' as $$
 declare m public.meetings; c private.live_control; hb private.live_heartbeat; sub private.live_substitute;
  holder text; subname text; seen timestamptz; silent integer;
 begin
@@ -75,7 +75,8 @@ begin
  select * into m from public.meetings where id=p_meeting for update;
  if not found then raise exception 'Forbidden';end if;
  select * into c from private.live_control where meeting_id=m.id;
- if c.meeting_id is not null and c.controller_user_id is distinct from auth.uid() and c.taken_at is distinct from p_seen_taken_at then
+ -- A released (controller-less) live is free to take, whatever the screen saw.
+ if c.controller_user_id is not null and c.controller_user_id is distinct from auth.uid() and c.taken_at is distinct from p_seen_taken_at then
   if not private.can(m.org_id,'operate_live') then raise exception 'Forbidden';end if;
   return jsonb_build_object('ok',false,'reason','already_taken','control',public.get_live_relay(m.id));
  end if;

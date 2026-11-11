@@ -274,3 +274,33 @@ it("S6: el suplente se marca antes de empezar y solo destaca su aviso", async ()
   // Se puede quitar.
   await rpc(ana, "set_live_substitute", [next.meetingId, null]);
 });
+
+it("un vivo sin controlador se toma libremente aunque la pantalla esté desactualizada", async () => {
+  const { id: m } = await running();
+  const stale = (await relay(maria, m)).takenAt;
+  await rpc(ana, "release_live_control", [m]);
+  const taken = await claim(maria, m, stale);
+  expect(taken.ok).toBe(true);
+  expect(taken.control.controllerName).toBe("María");
+});
+
+it("anon no ejecuta nada y las tablas nuevas no se leen directo", async () => {
+  const { id: m } = await running();
+  for (const [name, args] of [
+    ["get_live_relay", [m]],
+    ["live_heartbeat", [m]],
+    ["claim_live_control", [m, null]],
+    ["set_live_substitute", [m, null]],
+  ] as const)
+    await expect(rpc(null, name, [...args])).rejects.toThrow();
+  const r = await db.query<{ t: string; rls: boolean; a: boolean; u: boolean }>(
+    `select c.relname t,c.relrowsecurity rls,has_table_privilege('anon',c.oid,'select') a,has_table_privilege('authenticated',c.oid,'select') u from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='private' and c.relname in ('live_heartbeat','live_substitute')`,
+  );
+  expect(r.rows).toHaveLength(2);
+  for (const row of r.rows) {
+    expect(row.rls).toBe(true);
+    expect(row.a || row.u).toBe(false);
+  }
+  const json = JSON.stringify(await relay(maria, m));
+  expect(json).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-4/);
+});
