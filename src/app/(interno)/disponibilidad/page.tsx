@@ -1,4 +1,5 @@
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
+import Link from "next/link";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
@@ -10,11 +11,15 @@ import {
   addUnavailability,
   linkOwnPerson,
   removeUnavailability,
+  respondAvailability,
 } from "./actions";
+import { answerLabel } from "@/lib/availability/dates";
+import { dateLabel } from "@/lib/date-label";
 const okMessages: Record<string, string> = {
   agregado: "Días guardados. Planificación los verá al asignar.",
   quitado: "Días quitados.",
   vinculado: "Cuenta vinculada a tu persona.",
+  respuesta: "Respuesta guardada.",
 };
 const errorMessages: Record<string, string> = {
   rango:
@@ -23,7 +28,20 @@ const errorMessages: Record<string, string> = {
   guardar: "No se pudo guardar. Intentá de nuevo.",
   datos: "Elegí una persona de la lista.",
   vincular: "No se pudo vincular la cuenta. Intentá de nuevo.",
+  asignada:
+    "Ya te asignaron en esa fecha. Hablá con quien asigna para cambiar tu respuesta.",
+  noconsultada: "Esa fecha ya no está en tus consultas.",
 };
+const requestRows = z.array(
+  z.object({
+    team_id: z.uuid(),
+    team_name: z.string(),
+    date: z.string(),
+    answer: z.enum(["can", "cannot", "pending"]),
+    auto_absence: z.boolean(),
+    responded_at: z.string().nullable(),
+  }),
+);
 const rows = z.array(
   z.object({
     id: z.uuid(),
@@ -177,6 +195,15 @@ export default async function Availability({
   const days = rows.safeParse(listed.data);
   if (listed.error || !days.success)
     throw new Error("No se pudo cargar la disponibilidad.");
+  const askable = mine
+    ? await access.client.rpc("list_askable_teams", { p_org: access.orgId })
+    : null;
+  const canAsk = Array.isArray(askable?.data) && askable.data.length > 0;
+  const asked = mine
+    ? await access.client.rpc("list_my_availability_requests")
+    : null;
+  const requests = asked ? requestRows.safeParse(asked.data) : null;
+  const requestsFailed = !!asked && (!!asked.error || !requests?.success);
   const name = person.data
     ? `${person.data.first_name} ${person.data.last_name}`
     : null;
@@ -206,6 +233,69 @@ export default async function Availability({
         <p className="notice error" role="alert">
           {errorMessages[query.error]}
         </p>
+      )}
+      {canAsk && (
+        <p>
+          <Link className="button button-outline" href="/disponibilidad/equipo">
+            Consultar disponibilidad de mi equipo
+          </Link>
+        </p>
+      )}
+      {mine && (requestsFailed || !!requests?.data?.length) && (
+        <section className="panel" aria-labelledby="asked-title">
+          <h2 id="asked-title">¿Podés servir en estas fechas?</h2>
+          {requestsFailed ? (
+            <p className="notice error" role="alert">
+              No se pudieron cargar tus consultas. Volvé a intentar.
+            </p>
+          ) : (
+            <ul className="member-list">
+              {requests?.data?.map((r) => (
+                <li key={`${r.team_id}-${r.date}`} className="home-assignment">
+                  <div>
+                    <strong>{dateLabel(r.date)}</strong>
+                    <p className="muted">
+                      {r.team_name} ·{" "}
+                      {r.auto_absence
+                        ? "No disponible (por tu ausencia cargada)"
+                        : answerLabel[r.answer]}
+                      {r.responded_at && !r.auto_absence
+                        ? ` · Respuesta guardada · ${new Date(
+                            r.responded_at,
+                          ).toLocaleTimeString("es-AR", {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}`
+                        : ""}
+                    </p>
+                  </div>
+                  {!r.auto_absence && (
+                    <form action={respondAvailability}>
+                      <input type="hidden" name="teamId" value={r.team_id} />
+                      <input type="hidden" name="date" value={r.date} />
+                      <SubmitButton
+                        name="response"
+                        value="can"
+                        variant={r.answer === "can" ? "default" : "outline"}
+                        pendingText="Guardando…"
+                      >
+                        Disponible
+                      </SubmitButton>{" "}
+                      <SubmitButton
+                        name="response"
+                        value="cannot"
+                        variant={r.answer === "cannot" ? "default" : "outline"}
+                        pendingText="Guardando…"
+                      >
+                        No disponible
+                      </SubmitButton>
+                    </form>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       )}
       <section className="panel" aria-labelledby="add-days-title">
         <h2 id="add-days-title">Agregar días</h2>

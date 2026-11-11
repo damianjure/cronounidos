@@ -114,3 +114,69 @@ export async function linkOwnPerson(form: FormData) {
   refresh();
   return redirect("/disponibilidad?ok=vinculado");
 }
+
+// V2 · etapa 4: consulta por fecha. Cada respuesta se guarda sola.
+import {
+  availabilityError,
+  collectDates,
+  requestForm,
+  responseForm,
+} from "@/lib/availability/dates";
+export async function respondAvailability(form: FormData) {
+  const parsed = responseForm.safeParse({
+    teamId: form.get("teamId"),
+    date: form.get("date"),
+    response: form.get("response"),
+  });
+  if (!parsed.success) return redirect("/disponibilidad?error=guardar");
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const { error } = await access.client.rpc("respond_availability", {
+    p_team: parsed.data.teamId,
+    p_date: parsed.data.date,
+    p_response: parsed.data.response,
+  });
+  if (error)
+    return redirect(
+      `/disponibilidad?error=${availabilityError(error.message)}`,
+    );
+  refresh();
+  return redirect("/disponibilidad?ok=respuesta");
+}
+export async function requestAvailability(form: FormData) {
+  const teamId = String(form.get("teamId") ?? "");
+  const url = `/disponibilidad/equipo?equipo=${z.uuid().safeParse(teamId).success ? teamId : ""}`;
+  const parsed = requestForm.safeParse({ teamId, dates: collectDates(form) });
+  if (!parsed.success) return redirect(`${url}&error=fechas`);
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const { error } = await access.client.rpc("request_availability", {
+    p_team: parsed.data.teamId,
+    p_dates: parsed.data.dates,
+    p_people: null,
+  });
+  if (error)
+    return redirect(`${url}&error=${availabilityError(error.message)}`);
+  refresh();
+  return redirect(`${url}&ok=consultada`);
+}
+export async function resendAvailability(form: FormData) {
+  const teamId = z.uuid().safeParse(form.get("teamId"));
+  const date = z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .safeParse(form.get("date"));
+  if (!teamId.success || !date.success)
+    return redirect("/disponibilidad/equipo");
+  const url = `/disponibilidad/equipo?equipo=${teamId.data}`;
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const { error } = await access.client.rpc("resend_availability", {
+    p_team: teamId.data,
+    p_date: date.data,
+  });
+  if (error)
+    return redirect(`${url}&error=${availabilityError(error.message)}`);
+  refresh();
+  return redirect(`${url}&ok=reenviada`);
+}

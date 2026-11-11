@@ -56,8 +56,7 @@ export function candidatesFor(
     .sort(
       (a, b) =>
         Number(a.busy) - Number(b.busy) ||
-        Number(available.has(b.personId)) -
-          Number(available.has(a.personId)) ||
+        Number(available.has(b.personId)) - Number(available.has(a.personId)) ||
         a.name.localeCompare(b.name, "es"),
     );
 }

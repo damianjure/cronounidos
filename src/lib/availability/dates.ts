@@ -1,0 +1,45 @@
+import { z } from "zod";
+// V2 · etapa 4: consulta de disponibilidad por fecha.
+const isoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+/** The next `count` Sundays (and today if it is one), as ISO days. */
+export function upcomingSundays(from: string, count = 8): string[] {
+  const start = new Date(`${from}T00:00:00Z`);
+  const offset = (7 - start.getUTCDay()) % 7;
+  return Array.from({ length: count }, (_, i) => {
+    const d = new Date(start.getTime() + (offset + i * 7) * 86400000);
+    return d.toISOString().slice(0, 10);
+  });
+}
+
+export const requestForm = z.object({
+  teamId: z.uuid(),
+  dates: z.array(isoDay).min(1, "Elegí al menos una fecha.").max(31),
+});
+
+/** Checked dates plus the optional free date, without duplicates. */
+export function collectDates(form: FormData): string[] {
+  const picked = form.getAll("dates").map(String);
+  const extra = String(form.get("extra") ?? "").trim();
+  return [...new Set([...picked, ...(extra ? [extra] : [])])].sort();
+}
+
+export const responseForm = z.object({
+  teamId: z.uuid(),
+  date: isoDay,
+  response: z.enum(["can", "cannot"]),
+});
+
+export const answerLabel = {
+  can: "Disponible",
+  cannot: "No disponible",
+  pending: "Sin responder",
+} as const;
+
+export function availabilityError(message: string) {
+  if (message.includes("Already assigned")) return "asignada";
+  if (message.includes("Not requested")) return "noconsultada";
+  if (message.includes("Invalid dates")) return "fechas";
+  if (message.includes("Forbidden")) return "permiso";
+  return "guardar";
+}
