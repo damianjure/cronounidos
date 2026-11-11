@@ -884,3 +884,24 @@ describe("the one-use link for Integrantes", () => {
     ).rejects.toThrow();
   });
 });
+
+describe("looking up an existing account by email", () => {
+  it("is only for the service role", async () => {
+    await newUser(120);
+    const lookup = (role: string) =>
+      w.db.exec(`set role ${role}`).then(async () => {
+        try {
+          return (
+            await w.db.query<{ r: string | null }>(
+              `select public.auth_user_id_by_email('U120@example.invalid') r`,
+            )
+          ).rows[0].r;
+        } finally {
+          await w.db.exec("reset role");
+        }
+      });
+    expect(await lookup("service_role")).toBe(user(120));
+    await expect(lookup("authenticated")).rejects.toThrow();
+    await expect(lookup("anon")).rejects.toThrow();
+  });
+});
