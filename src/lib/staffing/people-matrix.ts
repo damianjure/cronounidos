@@ -48,11 +48,16 @@ export function groupByState(people: MatrixPerson[]) {
 export function candidatesFor(
   list: AvailablePerson[],
   unavailable: ReadonlySet<string> = new Set(),
+  // V2 · etapa 4: quienes dijeron «puedo» para esa fecha van primero.
+  available: ReadonlySet<string> = new Set(),
 ) {
   return list
     .filter((p) => !unavailable.has(p.personId))
     .sort(
       (a, b) =>
-        Number(a.busy) - Number(b.busy) || a.name.localeCompare(b.name, "es"),
+        Number(a.busy) - Number(b.busy) ||
+        Number(available.has(b.personId)) -
+          Number(available.has(a.personId)) ||
+        a.name.localeCompare(b.name, "es"),
     );
 }

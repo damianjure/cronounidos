@@ -86,16 +86,41 @@ export default async function PeopleMatrix({
     .flatMap((t) =>
       t.positions
         .filter((p) => !p.assignment)
-        .map((p) => ({ ...p, team: t.name })),
+        .map((p) => ({ ...p, team: t.name, teamId: t.id })),
     )
     .slice(0, 30);
+  // V2 · etapa 4: quienes dijeron «puedo» para esta fecha van primero. Si la
+  // lectura falla se mantiene el orden de siempre (no cambia quién se ofrece).
+  const canByTeam = new Map<string, Set<string>>();
+  await Promise.all(
+    [...new Set(empty.map((p) => p.teamId))].map(async (teamId) => {
+      const r = await access.client.rpc("team_availability", {
+        p_team: teamId,
+        p_dates: [selected.date],
+      });
+      const rows = Array.isArray(r.data) ? r.data : [];
+      canByTeam.set(
+        teamId,
+        new Set(
+          rows
+            .filter((x: { answer?: string }) => x.answer === "can")
+            .map((x: { person_id: string }) => x.person_id),
+        ),
+      );
+    }),
+  );
   const options = await Promise.all(
     empty.map(async (p) => {
       const r = await access.client.rpc("available_people_for_position", {
         p_position: p.id,
       });
       const parsed = availablePeople.safeParse(r.data);
-      return [p.id, parsed.success ? candidatesFor(parsed.data) : []] as const;
+      return [
+        p.id,
+        parsed.success
+          ? candidatesFor(parsed.data, new Set(), canByTeam.get(p.teamId))
+          : [],
+      ] as const;
     }),
   );
   const byPosition = new Map(options);

@@ -239,3 +239,76 @@ it("una vez asignada, la persona ya no puede cambiar su «puedo»", async () => 
     /Already assigned/,
   );
 });
+it("lista los equipos donde se puede consultar, sin otros", async () => {
+  const teams = async (n: number) =>
+    (
+      (await as(n, `select public.list_askable_teams('${org}') t`)).rows[0] as {
+        t: { teamId: string }[];
+      }
+    ).t.map((x) => x.teamId);
+  expect(await teams(5)).toEqual([team]);
+  expect((await teams(3)).sort()).toEqual([team, otherTeam].sort());
+  expect(await teams(4)).toEqual([]);
+  await expect(
+    as(null, `select public.list_askable_teams('${org}')`),
+  ).rejects.toThrow(/permission denied/);
+});
+it("borrar una reunión vinculada desvincula la consulta sin romper el borrado", async () => {
+  await db.exec(`delete from public.meetings where id='${id(302)}'`);
+  expect(
+    (
+      await db.query(
+        `select count(*)::int n from private.availability_requests where date=current_date+17 and meeting_id is null`,
+      )
+    ).rows,
+  ).toEqual([{ n: 2 }]);
+});
+it("la persona consultada no ve título ni hora de una reunión sin publicar", async () => {
+  const rows = (
+    await as(
+      4,
+      `select meeting_id,meeting_title,start_local_time from public.list_my_availability_requests()`,
+    )
+  ).rows as Record<string, unknown>[];
+  expect(rows.length).toBeGreaterThan(0);
+  for (const r of rows)
+    expect(r).toEqual({
+      meeting_id: null,
+      meeting_title: null,
+      start_local_time: null,
+    });
+});
+it("solo «puedo» sin ausencia entra confirmado: «no puedo», ausencia u otro equipo quedan por confirmar", async () => {
+  const pos = [id(340), id(341), id(342)];
+  await db.exec(
+    pos
+      .map(
+        (p, i) =>
+          `insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index) values('${p}','${org}','${meeting}','${team}','${role}','required',${i + 5});`,
+      )
+      .join(""),
+  );
+  await db.exec(
+    `update private.availability_requests set response='cannot' where person_id='${sinCuenta}' and date=current_date+10`,
+  );
+  await db.exec(
+    `insert into public.assignments(org_id,meeting_id,position_id,person_id) values('${org}','${meeting}','${pos[0]}','${sinCuenta}')`,
+  );
+  await db.exec(
+    `update private.availability_requests set response='can' where person_id='${sinCuenta}' and date=current_date+10;insert into public.person_unavailability(org_id,person_id,starts_on,ends_on) values('${org}','${sinCuenta}',current_date+10,current_date+10);insert into private.assignment_unavailability_overrides(meeting_id,person_id,org_id,reason,created_by) values('${meeting}','${sinCuenta}','${org}','Motivo de prueba','${id(3)}')`,
+  );
+  await db.exec(
+    `insert into public.assignments(org_id,meeting_id,position_id,person_id) values('${org}','${meeting}','${pos[1]}','${sinCuenta}')`,
+  );
+  const r = await db.query(
+    `select status from public.assignments where position_id in ('${pos[0]}','${pos[1]}') order by position_id`,
+  );
+  expect(r.rows).toEqual([{ status: "pending" }, { status: "pending" }]);
+});
+it("quien salió del equipo ya no aparece en el tablero", async () => {
+  await db.exec(
+    `delete from public.team_memberships where person_id='${sinCuenta}' and team_id='${team}'`,
+  );
+  const rows = (await board(5, team, [10, 17])).rows as { person_id: string }[];
+  expect(rows.some((x) => x.person_id === sinCuenta)).toBe(false);
+});

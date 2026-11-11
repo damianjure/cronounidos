@@ -50,4 +50,16 @@ describe("people matrix", () => {
     expect(out.map((p) => p.name)).toEqual(["Ana", "Zoe"]);
     expect(out.find((p) => p.name === "Zoe")?.busy).toBe(true);
   });
+  it("candidates who said «puedo» for the date come first, then the rest by name; busy still last", () => {
+    const ana = { personId: id(), name: "Ana", busy: false };
+    const beto = { personId: id(), name: "Beto", busy: false };
+    const zoe = { personId: id(), name: "Zoe", busy: false };
+    const busy = { personId: id(), name: "Abel", busy: true };
+    const out = candidatesFor(
+      [ana, beto, zoe, busy],
+      new Set(),
+      new Set([zoe.personId, busy.personId]),
+    );
+    expect(out.map((p) => p.name)).toEqual(["Zoe", "Ana", "Beto", "Abel"]);
+  });
 });
