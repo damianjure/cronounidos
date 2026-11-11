@@ -64,6 +64,7 @@ export default async function Catalogos({
         "id,title,date,version,status,published_revision_id,draft_revision_id",
       )
       .eq("org_id", a.orgId)
+      .is("parent_meeting_id", null)
       .order("date", { ascending: false })
       .limit(100),
     searchParams,

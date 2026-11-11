@@ -28,6 +28,7 @@ export default async function Requests({
     a.client
       .from("meetings")
       .select("id,title,date")
+      .is("parent_meeting_id", null)
       .gte("date", today)
       .neq("status", "cancelled")
       .order("date")

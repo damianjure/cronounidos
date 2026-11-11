@@ -9,6 +9,10 @@ import {
 import { EditorTabs } from "@/components/editor/editor-tabs";
 import { MeetingEditor } from "@/components/editor/meeting-editor";
 import { requireAccess } from "@/lib/auth";
+import {
+  ParallelPrograms,
+  type ParallelData,
+} from "@/components/editor/parallel-programs";
 export const metadata = { title: "Editor de reunión" };
 
 export default async function Editor({
@@ -16,7 +20,7 @@ export default async function Editor({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ block?: string }>;
+  searchParams: Promise<{ block?: string; paralelo?: string }>;
 }) {
   const { id } = await params;
   const query = await searchParams;
@@ -57,8 +61,32 @@ export default async function Editor({
         p_team: null,
       })
     ).data === true;
+  // Only a main program has parallel programs; a child answers Forbidden.
+  const parallel =
+    access.state === "approved"
+      ? await access.client.rpc("parallel_programs", { p_parent: id })
+      : null;
+  const isMain = !!parallel && !parallel.error;
+  const canAddParallel =
+    isMain &&
+    access.state === "approved" &&
+    (
+      await access.client.rpc("has_permission", {
+        p_org: access.orgId,
+        p_permission: "plan",
+        p_team: null,
+      })
+    ).data === true;
   return (
     <>
+      {isMain && (
+        <ParallelPrograms
+          parentId={id}
+          data={parallel.data as ParallelData}
+          canAdd={canAddParallel}
+          error={query.paralelo}
+        />
+      )}
       <MeetingEditor
         tabs={<EditorTabs id={id} />}
         initial={snapshot}

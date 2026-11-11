@@ -15,6 +15,7 @@ export default async function Repertoire() {
   const found = await a.client
     .from("meetings")
     .select("id,title,date")
+    .is("parent_meeting_id", null)
     .gte("date", today)
     .neq("status", "cancelled")
     .order("date")

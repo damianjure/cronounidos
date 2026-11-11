@@ -113,7 +113,7 @@ it("Nueva reunión asks for Tipo and Plantilla before the title", () => {
 
 const table = (rows: unknown[]) => {
   const c: Record<string, unknown> = {};
-  for (const k of ["select", "eq", "order"]) c[k] = () => c;
+  for (const k of ["select", "eq", "order", "is"]) c[k] = () => c;
   c.limit = () => Promise.resolve({ data: rows, error: null });
   c.then = (ok: (v: unknown) => unknown) =>
     Promise.resolve({ data: rows, error: null }).then(ok);
