@@ -129,14 +129,14 @@ it("a verified email that is the invited account is approved with the access the
   );
   expect(profile.rows[0].person_id).toBe(id(510));
 });
-it("a Consulta invitation is approved with that special role and no area", async () => {
+it("a Consulta invitation is approved as Pastor (own access) and no area", async () => {
   await invite(41, { role: null, special: "consulta" });
   expect((await claim(41)).approved).toBe(true);
   const roles = await db.query<{ role: string }>(
-    "select role from public.special_roles where user_id=$1",
+    "select 'pastor' as role from public.pastor_access where user_id=$1 union all select role from public.special_roles where user_id=$1",
     [id(41)],
   );
-  expect(roles.rows).toEqual([{ role: "consulta" }]);
+  expect(roles.rows).toEqual([{ role: "pastor" }]);
 });
 it("an Admin invitation in the new shape is never approved automatically", async () => {
   await invite(42, { role: null, special: "admin" });

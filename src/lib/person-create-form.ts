@@ -43,7 +43,7 @@ export const LEVEL_LABEL: Record<AccessLevel, string> = {
   collaborator: "Colabora",
 };
 export const SPECIAL_LABEL: Record<Exclude<AccessSpecial, "">, string> = {
-  consulta: "Consulta",
+  consulta: "Pastor",
   admin: "Administrador",
 };
 

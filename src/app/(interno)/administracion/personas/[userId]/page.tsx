@@ -8,7 +8,7 @@ import {
   accessSummary,
   selectableLevels,
   levelChoiceLabel,
-  specialRoles,
+  assignableSpecialRoles,
   specialRoleLabel,
   type SpecialRole,
 } from "@/lib/area-roles";
@@ -40,8 +40,8 @@ export default async function AdminMemberCard({
   );
   if (permError) throw new Error("No se pudieron verificar los permisos.");
   if (!allowed) notFound();
-  const [member, people, teams, areaRoles, special, grants] = await Promise.all(
-    [
+  const [member, people, teams, areaRoles, special, pastor, grants] =
+    await Promise.all([
       a.client
         .from("memberships")
         .select("status,profiles(display_name,email,person_id)")
@@ -71,18 +71,24 @@ export default async function AdminMemberCard({
         .eq("user_id", userId)
         .maybeSingle(),
       a.client
+        .from("pastor_access")
+        .select("user_id")
+        .eq("org_id", a.orgId)
+        .eq("user_id", userId)
+        .maybeSingle(),
+      a.client
         .from("permission_grants")
         .select("permission,team_id")
         .eq("org_id", a.orgId)
         .eq("subject_user_id", userId),
-    ],
-  );
+    ]);
   if (
     member.error ||
     people.error ||
     teams.error ||
     areaRoles.error ||
     special.error ||
+    pastor.error ||
     grants.error
   )
     throw new Error("No se pudo cargar la ficha.");
@@ -93,6 +99,7 @@ export default async function AdminMemberCard({
     areaRoles.data?.find((r) => r.team_id === team)?.level ?? "";
   const currentSpecial =
     (special.data?.role as SpecialRole | undefined) ?? null;
+  const isPastor = !!pastor.data;
   const summary = accessSummary(grants.data ?? [], teams.data ?? []);
   const flags = await searchParams;
   return (
@@ -162,7 +169,7 @@ export default async function AdminMemberCard({
           Rol especial
           <select name="special" defaultValue={currentSpecial ?? ""}>
             <option value="">{specialRoleLabel(null)}</option>
-            {specialRoles.map((r) => (
+            {assignableSpecialRoles.map((r) => (
               <option key={r} value={r}>
                 {specialRoleLabel(r)}
               </option>
@@ -172,6 +179,16 @@ export default async function AdminMemberCard({
         <p className="muted">
           Admin puede todo, incluso conducir el vivo, sin necesitar Producción.
         </p>
+        <label className="field">
+          <span>
+            <input type="checkbox" name="pastor" defaultChecked={isPastor} />{" "}
+            Pastor
+          </span>
+          <span className="muted">
+            Se suma a cualquier otro acceso y no amplía ninguno: recibe pedidos
+            y lee la agenda.
+          </span>
+        </label>
         <SubmitButton>
           {pending ? "Aprobar y guardar" : "Guardar ficha"}
         </SubmitButton>

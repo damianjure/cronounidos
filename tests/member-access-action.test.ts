@@ -36,7 +36,17 @@ it("sends the whole ficha to one RPC after the Admin check", async () => {
     p_person: null,
     p_special: "production",
     p_areas: [{ team, level: "responsible" }],
+    p_pastor: false,
   });
+});
+it("sends Pastor together with the rest of the ficha (combinable, one call)", async () => {
+  const data = form();
+  data.set("pastor", "on");
+  await expect(saveMemberAccess(data)).rejects.toThrow("redirect:");
+  expect(m.rpc).toHaveBeenCalledWith(
+    "save_member_access",
+    expect.objectContaining({ p_special: "production", p_pastor: true }),
+  );
 });
 it("rejects invalid input before authorizing or calling the database", async () => {
   await expect(saveMemberAccess(form({ special: "pastor" }))).rejects.toThrow(

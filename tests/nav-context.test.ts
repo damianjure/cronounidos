@@ -27,8 +27,9 @@ describe("toNavContext", () => {
             teams: { name: "Multimedia", area_key: "multimedia" },
           },
         ],
-        [{ role: "consulta" }],
+        [],
         false,
+        true,
       ),
     ).toEqual({
       admin: false,
@@ -36,6 +37,19 @@ describe("toNavContext", () => {
       programLevel: null,
       areas: [{ teamId: team, name: "Multimedia", level: "responsible" }],
     });
+  });
+  it("Pastor (pastor_access) combines with Administración: admin wins the badge, Pastor is not lost for the team level", () => {
+    const rows = [
+      {
+        team_id: team,
+        level: "responsible",
+        teams: { name: "Multimedia", area_key: "multimedia" },
+      },
+    ];
+    const both = toNavContext(rows, [{ role: "admin" }], false, true);
+    expect(both).toMatchObject({ admin: true, special: "admin" });
+    expect(both?.areas).toHaveLength(1);
+    expect(toNavContext(rows, [], false, false)?.special).toBeNull();
   });
   it("derives the Programa level from the program team, never from a production row", () => {
     const ctx = toNavContext(

@@ -57,6 +57,9 @@ async function effective(user: number) {
   const q = async (sql: string) => (await db.query(sql, [id(user)])).rows;
   return {
     special: await q("select role from public.special_roles where user_id=$1"),
+    pastor: await q(
+      "select true as pastor from public.pastor_access where user_id=$1",
+    ),
     areas: await q(
       "select team_id,level from public.area_roles where user_id=$1 order by team_id",
     ),
@@ -257,7 +260,11 @@ it("approves Admin and Consulta requests like save_member_access; replay is idem
       special,
     ]);
     expect(first).toEqual(await effective(twin));
-    expect(first.special).toEqual([{ role: special }]);
+    // «consulta» is the legacy name of Pastor: stored in pastor_access, not as a special role.
+    expect(first.special).toEqual(
+      special === "consulta" ? [] : [{ role: special }],
+    );
+    expect(first.pastor).toHaveLength(special === "consulta" ? 1 : 0);
   }
   expect(
     (await actor(5, "select private.can($1,'administer') ok", [org])).rows,

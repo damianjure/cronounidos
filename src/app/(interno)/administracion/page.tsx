@@ -276,7 +276,7 @@ export default async function Admin({
                 planner:
                   "Planificador (solicitud antigua: elegí el acceso nuevo)",
                 admin: "Administrador",
-                consulta: "Consulta",
+                consulta: "Pastor",
               };
               const levelNames: Record<string, string> = {
                 responsible: "Responsable",

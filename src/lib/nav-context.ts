@@ -44,6 +44,7 @@ export function toNavContext(
   areas: unknown,
   special: unknown,
   admin: boolean,
+  pastor = false,
 ): NavContext | null {
   const a = areaRows.safeParse(areas);
   const s = specialRows.safeParse(special);
@@ -54,7 +55,8 @@ export function toNavContext(
   const program = a.data.find((row) => row.teams?.area_key === "program");
   return {
     admin: admin || global === "admin",
-    special: global === "admin" || global === "consulta" ? global : null,
+    // Pastor is its own access (pastor_access); the nav still names it «consulta».
+    special: global === "admin" ? "admin" : pastor ? "consulta" : null,
     programLevel: program?.level ?? null,
     areas: a.data.map((row) => ({
       teamId: row.team_id,
@@ -149,7 +151,11 @@ export async function loadNavContext(
     .from("special_roles")
     .select("role")
     .eq("user_id", userId);
-  const [areas, special, admin] = await Promise.all([
+  const pastorQuery = client
+    .from("pastor_access")
+    .select("user_id")
+    .eq("user_id", userId);
+  const [areas, special, admin, pastor] = await Promise.all([
     org ? areasQuery.eq("org_id", org) : areasQuery,
     org ? specialQuery.eq("org_id", org) : specialQuery,
     org
@@ -159,12 +165,14 @@ export async function loadNavContext(
           p_team: null,
         })
       : Promise.resolve({ data: null, error: null }),
+    org ? pastorQuery.eq("org_id", org) : pastorQuery,
   ]);
-  if (areas.error || special.error) return null;
+  if (areas.error || special.error || pastor.error) return null;
   const context = toNavContext(
     areas.data,
     special.data,
     !admin.error && !!admin.data,
+    (pastor.data?.length ?? 0) > 0,
   );
   if (!context) return null;
   const producer = isProducer(context);
