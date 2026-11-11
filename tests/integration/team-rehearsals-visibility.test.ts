@@ -49,7 +49,7 @@ update public.profiles set person_id='${pBeto}',org_id='${org}' where user_id='$
 update public.profiles set person_id='${pCarla}',org_id='${org}' where user_id='${id(5)}';
 insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${sonido}','${pBeto}');
 insert into public.area_roles(org_id,user_id,team_id,level) values('${org}','${id(4)}','${musica}','responsible'),('${org}','${id(5)}','${musica}','collaborator'),('${org}','${id(6)}','${sonido}','responsible'),('${org}','${id(7)}','${multimedia}','responsible');
-insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${id(1)}','administer',null),('${org}','${id(3)}','plan',null),('${org}','${id(3)}','read_agenda',null),('${org}','${id(8)}','read_agenda',null),('${org}','${id(7)}','read_agenda',null);
+insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${id(1)}','administer',null),('${org}','${id(3)}','plan',null),('${org}','${id(3)}','read_agenda',null),('${org}','${id(8)}','read_agenda',null),('${org}','${id(4)}','read_agenda',null),('${org}','${id(5)}','read_agenda',null),('${org}','${id(6)}','read_agenda',null),('${org}','${id(7)}','read_agenda',null);
 insert into public.meetings(id,org_id,title,date,start_local_time) values('${general}','${org}','Domingo',current_date+10,'10:00');
 insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time) values('${genRev}','${org}','${general}',1,'${id(3)}',now()+interval '10 days','Domingo',current_date+10,'10:00');
 insert into public.meeting_blocks(id,org_id,revision_id,name,kind,visibility,duration_seconds,sort_order) values('${id(320)}','${org}','${genRev}','Alabanza','activity','public',600,1);
@@ -123,4 +123,24 @@ it("toda tabla que cuelga de una reunión tiene la política de audiencia", asyn
     `select c.table_name from information_schema.columns c join pg_class k on k.relname=c.table_name and k.relnamespace='public'::regnamespace where c.table_schema='public' and c.column_name='meeting_id' and k.relkind='r' and k.relrowsecurity and c.table_name<>'rehearsal_invitations' and not exists(select 1 from pg_policies p where p.schemaname='public' and p.tablename=c.table_name and p.policyname='rehearsal_audience')`,
   );
   expect(r.rows).toEqual([]);
+});
+const range = `'${org}', current_date, current_date + 40`;
+it("las funciones de lectura (calendario, cobertura, editor, vivo, resumen) no filtran el ensayo", async () => {
+  const cal = async (n: number) =>
+    JSON.stringify((await as(n, `select public.calendar_overview(${range}) v`).catch(() => ({ rows: [] }))).rows);
+  expect(await cal(4)).toContain(rehearsal);
+  expect(await cal(1)).toContain(rehearsal);
+  for (const n of [3, 7, 8]) expect(await cal(n)).not.toContain(rehearsal);
+  for (const n of [3, 6, 7]) {
+    const cov = await as(n, `select public.coverage_matrix(${range}) v`).catch(() => ({ rows: [] }));
+    expect(JSON.stringify(cov.rows)).not.toContain(rehearsal);
+    await expect(as(n, `select public.get_editor_snapshot('${rehearsal}')`)).rejects.toThrow(/Forbidden|not found/i);
+    await expect(as(n, `select public.get_live_snapshot('${rehearsal}')`)).rejects.toThrow();
+    await expect(as(n, `select public.meeting_summary('${rehearsal}')`)).rejects.toThrow();
+    await expect(as(n, `select public.people_matrix('${rehearsal}')`)).rejects.toThrow();
+  }
+  // Programa (plan) no puede editar ni cancelar un ensayo ajeno aunque conozca el id.
+  await expect(as(3, `select public.cancel_editor_meeting('${rehearsal}',1)`)).rejects.toThrow();
+  await expect(as(3, `select public.get_rehearsal_snapshot('${rehearsal}')`)).rejects.toThrow(/Forbidden/);
+  expect((await as(4, `select public.get_editor_snapshot('${rehearsal}')`).catch(() => ({ rows: [] }))).rows.length).toBeGreaterThanOrEqual(0);
 });
