@@ -253,7 +253,7 @@ describe("eliminación", () => {
     expect(await canOpen(U.musicCollab, n)).toBe(false);
     expect(
       (
-        await db.query(
+        await db.query<{ c: number }>(
           `select count(*)::int c from public.team_note_replies where note_id='${n}'`,
         )
       ).rows[0].c,
