@@ -17,7 +17,7 @@ function pick(name: string, theme: 0 | 1): string {
   if (ref) return pick(ref[1], theme);
   const colors = hex(value);
   if (!colors.length) throw new Error(`--${name}: ${value}`);
-  return colors.length === 2 ? colors[theme] : colors[0];
+  return (colors.length === 2 ? colors[theme] : colors[0]) as string;
 }
 const lum = (h: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => {
