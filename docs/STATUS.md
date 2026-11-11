@@ -6,7 +6,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ### V2 etapa 5 — Ensayos de equipo (riesgo alto) — 11/11/2026 (rama `feat/v2-e5-ensayos`, sin push)
 
-Especificación y registro: [odd/tasks/v2-e5-ensayos.md](../odd/tasks/v2-e5-ensayos.md). Cuatro migraciones aditivas (`20261117090000` a `20261117120000`).
+Especificación y registro: [odd/tasks/v2-e5-ensayos.md](../odd/tasks/v2-e5-ensayos.md). Cinco migraciones aditivas (`20261117090000` a `20261117130000`).
 
 - **Hecho:** una reunión con `owner_team_id` es un ensayo privado: lo ven el equipo dueño, Administración, el Responsable de un equipo con invitación aceptada y las personas asignadas; no `anon`, ni Programa, ni otros equipos. El Responsable crea, edita y publica su ensayo sin revisión (`create_team_rehearsal`, `save/publish_rehearsal_snapshot`) e invita a otros equipos (pendiente/aceptada/rechazada/cancelada). `public_agenda` y `public_now` lo excluyen; las ~100 funciones definer que leen `meetings` se reescribieron para respetar la audiencia, y toda tabla con `meeting_id` tiene una política restrictiva. Pantallas `/ensayos`, `/ensayos/nuevo`, `/ensayos/[id]` e invitación con Aceptar/Rechazar en Inicio.
 - **Pruebas:** `tests/integration/team-rehearsals-visibility.test.ts` (8), `team-rehearsals-invitations.test.ts` (6), `tests/rehearsal.test.ts`.

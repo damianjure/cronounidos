@@ -20,3 +20,4 @@ Rama `feat/v2-e5-ensayos` (sale de `origin/main`+e7). Runner: vitest (`npm test`
 ## Log
 - L1 (11/11/2026) Usuario: «Ok» a «¿Sigo con la 5?». Plan V2 etapa 5.
 - L2 Mapa de lectura de `meetings` (explorador): RLS `meetings` foundation:328, `revision_visible` foundation:120, `meeting_required_positions`, `assignments`, `meeting_live_state`; definer: `public_agenda` (section_headers:214), `public_now`, `calendar_overview`, `coverage_matrix`, `participant_coverage`, `people_matrix`, `get_agenda_relevance`, `get_live_snapshot/relay`, `meeting_tasks_for_me`, `meeting_audience`, `notice_visible_assignments`. Editor (`editor_allowed(org)`) exige `plan`.
+- L3 Verificación independiente: S1–S6 OK, sin bloqueantes. Advertencia (duplicar un ensayo como Administración creaba una copia pública) corregida en `20261117130000`: los ensayos no se duplican. Sin probar: Programa con todos los permisos del editor sobre `apply_template_selected`/`duplicate`.

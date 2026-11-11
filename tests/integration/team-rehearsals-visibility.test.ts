@@ -244,3 +244,11 @@ it("las funciones reescritas siguen funcionando con reuniones normales", async (
   const cal = await as(3, `select public.calendar_overview(${range}) v`);
   expect(JSON.stringify(cal.rows)).toContain(general);
 });
+it("un ensayo no se duplica (la copia perdería la privacidad)", async () => {
+  await expect(
+    as(
+      1,
+      `select public.duplicate_editor_meeting('${rehearsal}','{"title":"x","date":"2030-01-01","startLocalTime":"20:00","timezone":"America/Argentina/Buenos_Aires"}'::jsonb,'{"structure":true,"responsibles":false,"songs":true,"announcements":true,"notes":true,"resources":true}'::jsonb)`,
+    ),
+  ).rejects.toThrow(/Rehearsal cannot be duplicated/);
+});
