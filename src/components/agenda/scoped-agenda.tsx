@@ -67,7 +67,11 @@ export function ScopedAgenda({
             : "Tu equipo no tiene actividades en esta reunión."}
         </p>
       )}
-      <AgendaView blocks={visible} editHref={editHref} />
+      <AgendaView
+        blocks={visible}
+        editHref={editHref}
+        hideEmpty={scope !== "all"}
+      />
     </>
   );
 }
