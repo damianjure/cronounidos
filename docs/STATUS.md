@@ -16,6 +16,12 @@ Especificación, tareas y registro: [odd/tasks/v2-e3-invitaciones.md](../odd/tas
 
 ||||||| parent of 924eb80 (docs(v2): estado y decisiones de la etapa 4)
 
+### V2 etapa 6 — Vistas del cronograma e Inicio — 11/11/2026 (rama `feat/v2-e6-vistas`, sin push)
+
+- Hecho: la consulta del cronograma ofrece General, Mi equipo y Mi programa (antes Todo, Mío, Mi equipo); Mi equipo y Mi programa muestran «Tareas de la reunión» (las del equipo y las asignadas a la persona) y avisan si no se pudieron cargar. Inicio pide hasta cuatro reuniones, muestra «N fechas de disponibilidad por responder» (o que no se pudieron leer) y tiene como máximo tres asuntos por atender. Sin migraciones. Documento ODD: `odd/tasks/v2-e6-vistas-inicio.md`.
+- Pruebas: `tests/scoped-agenda-views.test.ts` (4), ampliación de `tests/inicio-degraded.test.ts`; `tests/home-actions.test.ts` pasó de 3 a 4 reuniones a propósito. Revisión de acceso a datos por subagente: sin bloqueantes; sugiere fijar con pruebas de integración la lectura de `area_tasks` (no hechas).
+- **No hecho / no verificado:** plegado de bloques ajenos en una línea, etiqueta «Participás», tarjeta oscura de énfasis, asuntos del Inicio de Programa por prioridad crítico/requerido/tarea, tareas debajo de cada actividad (los datos son por equipo y reunión); E2E y navegador real (sin Docker); sin aplicar nada a bases remotas.
+
 ### V2 etapa 4 — Disponibilidad por fecha y asignación — 11/11/2026 (rama `feat/v2-e4-disponibilidad`, sin push)
 
 - Hecho: consulta de varias fechas por equipo (aunque la reunión no exista), respuesta «Disponible / No disponible» por persona, fecha y equipo, la ausencia cargada responde «no puedo» sola y gana sobre lo respondido, vínculo con la reunión al crearla, reenvío manual, quien dijo «puedo» entra confirmado al asignarlo, y en la matriz de personas quienes dijeron «puedo» van primero. Pantallas: sección «¿Podés servir en estas fechas?» en `/disponibilidad` y tablero del Responsable en `/disponibilidad/equipo`. Migraciones nuevas `20261115090000`, `20261115100000`, `20261115110000`, `20261115120000`. El tablero tiene «Asignar» (lleva a Puestos de la reunión) y aviso «También sirve en <equipo> ese día»; en Puestos, quienes dijeron «puedo» van primero y se rotulan «disponible». Documento ODD: `odd/tasks/v2-e4-disponibilidad.md`.
