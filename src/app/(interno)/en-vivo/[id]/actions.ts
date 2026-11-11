@@ -189,24 +189,50 @@ export async function handOverLive(
   revalidatePath(`/en-vivo/${meetingId}`);
   return { ok: true };
 }
-export type LiveControlResult = { ok: true } | { ok: false; message: string };
+export type LiveControlResult =
+  | { ok: true }
+  | { ok: false; message: string; alreadyTaken?: boolean };
+// `seenTakenAt` is the take instant the screen last read (etapa 10): when
+// someone else took control after that, nothing changes and the caller is told.
 export async function controlLive(
   meetingId: string,
   action: "take" | "release",
+  seenTakenAt?: string | null,
 ): Promise<LiveControlResult> {
   if (
     !z.uuid().safeParse(meetingId).success ||
-    !["take", "release"].includes(action)
+    !["take", "release"].includes(action) ||
+    (seenTakenAt != null && Number.isNaN(Date.parse(seenTakenAt)))
   )
     return { ok: false, message: "Operación inválida." };
   const access = await requireAccess();
   if (access.state !== "approved")
     return { ok: false, message: "Sesión no autorizada." };
-  const { error } = await access.client.rpc(
-    action === "take" ? "take_live_control" : "release_live_control",
-    { p_meeting: meetingId },
-  );
+  const compare = action === "take" && seenTakenAt !== undefined;
+  const { data, error } = compare
+    ? await access.client.rpc("claim_live_control", {
+        p_meeting: meetingId,
+        p_seen_taken_at: seenTakenAt,
+      })
+    : await access.client.rpc(
+        action === "take" ? "take_live_control" : "release_live_control",
+        { p_meeting: meetingId },
+      );
+  if (!error && compare) {
+    const claimed = z
+      .object({ ok: z.boolean(), reason: z.string().optional() })
+      .safeParse(data);
+    if (claimed.success && !claimed.data.ok) {
+      await recordLiveError(access, "control", "already_taken", meetingId);
+      return {
+        ok: false,
+        alreadyTaken: true,
+        message: "Otra persona ya tomó el control.",
+      };
+    }
+  }
   if (error) {
+    const forbidden = error.message.includes("Forbidden");
     await recordLiveError(
       access,
       "control",
@@ -214,7 +240,9 @@ export async function controlLive(
         ? "not_controller"
         : error.message.includes("not running")
           ? "not_running"
-          : "failed",
+          : forbidden
+            ? "forbidden"
+            : "failed",
       meetingId,
     );
     return {
@@ -223,9 +251,40 @@ export async function controlLive(
         ? "Ya no tenés el control del vivo."
         : error.message.includes("not running")
           ? "La reunión no está en curso."
-          : "No se pudo cambiar el control. Revisá tu conexión y permisos.",
+          : forbidden
+            ? "Tu acceso no permite tomar el control: esperá a que te lo cedan."
+            : "No se pudo cambiar el control. Revisá tu conexión y permisos.",
     };
   }
+  revalidatePath(`/en-vivo/${meetingId}`);
+  return { ok: true };
+}
+// Suplente opcional, antes de empezar (null lo quita).
+export async function setLiveSubstitute(
+  meetingId: string,
+  userId: string | null,
+): Promise<LiveControlResult> {
+  if (
+    !z.uuid().safeParse(meetingId).success ||
+    (userId !== null && !z.uuid().safeParse(userId).success)
+  )
+    return { ok: false, message: "Operación inválida." };
+  const access = await requireAccess();
+  if (access.state !== "approved")
+    return { ok: false, message: "Sesión no autorizada." };
+  const { error } = await access.client.rpc("set_live_substitute", {
+    p_meeting: meetingId,
+    p_user: userId,
+  });
+  if (error)
+    return {
+      ok: false,
+      message: error.message.includes("already started")
+        ? "La reunión ya empezó: el suplente no se cambia."
+        : error.message.includes("Invalid substitute")
+          ? "Esa persona no puede tomar el control del vivo."
+          : "No se pudo guardar el suplente. Revisá tu conexión y permisos.",
+    };
   revalidatePath(`/en-vivo/${meetingId}`);
   return { ok: true };
 }
