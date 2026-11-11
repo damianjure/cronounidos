@@ -312,3 +312,27 @@ it("quien salió del equipo ya no aparece en el tablero", async () => {
   const rows = (await board(5, team, [10, 17])).rows as { person_id: string }[];
   expect(rows.some((x) => x.person_id === sinCuenta)).toBe(false);
 });
+
+it("avisa si alguien ya sirve en otro equipo ese día, solo a quien consulta al equipo", async () => {
+  await db.exec(
+    `insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${team}','${beto}');
+     insert into public.roles(id,org_id,team_id,name) values('${id(211)}','${org}','${otherTeam}','Voz');
+     insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index) values('${id(350)}','${org}','${meeting}','${otherTeam}','${id(211)}','required',1);
+     insert into public.assignments(org_id,meeting_id,position_id,person_id) values('${org}','${meeting}','${id(350)}','${beto}')`,
+  );
+  const rows = (
+    await as(
+      5,
+      `select person_id,date::text,other_team from public.team_cross_assignments('${team}',array[${d(10)}]::date[])`,
+    )
+  ).rows;
+  expect(rows).toEqual([
+    { person_id: beto, date: expect.any(String), other_team: "Alabanza" },
+  ]);
+  await expect(
+    as(6, `select * from public.team_cross_assignments('${team}',null)`),
+  ).rejects.toThrow(/Forbidden/);
+  await expect(
+    as(null, `select * from public.team_cross_assignments('${team}',null)`),
+  ).rejects.toThrow(/permission denied/);
+});
