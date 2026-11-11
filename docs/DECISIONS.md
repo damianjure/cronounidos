@@ -697,3 +697,9 @@ El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el 
 - Ven el nombre oculto: Administración, Responsable de Programa, Pastor (`pastor_access`) y Responsable de Multimedia; con varios accesos alcanza uno. Quien no lo ve recibe «Predicador», sin etiqueta «reservado»; su formulario del catálogo no muestra ni puede borrar al predicador.
 - Salidas: hoy solo el programa (borrador/publicado, texto impreso o PDF y copia offline, que salen de `loadAgenda` por persona) muestra al predicador; calendario, vivo, escenario, avisos y compartir (enlace público con título y fecha) no leen mensajes. No hay búsqueda por mensaje.
 - Límites: un Pastor sin lectura del contenido no ve el ítem del Mensaje en el programa (no hay regla nueva de lectura); la copia offline ya guardada no se invalida si después se oculta el nombre; no se registra quién cambió al predicador.
+
+
+## Programas paralelos como reunión hija — 11/11/2026 (V2 etapa 11)
+
+- Se aparta del plan (entidad «programa» y migración de cada reunión): un programa paralelo es una fila de `meetings` con `parent_meeting_id`. Cada programa tiene así, sin migrar datos, sus revisiones, borrador, publicación, vivo, control con relevo, cierre y feedback. Lo confirmó el propietario el 11/11/2026 al describirlo como «una reunión más, en el mismo lapso de tiempo», con cruces de personas solo como aviso y equipos que pueden no estar en la principal.
+- Costo aceptado: hay que impedir que la hija salga como reunión aparte (agenda pública, listados, calendario, Inicio, disponibilidad, resumen); se resuelve y se prueba por superficie, y la lista de superficies cubiertas queda en `odd/tasks/v2-e11-paralelos.md`.
