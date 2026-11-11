@@ -1,0 +1,40 @@
+// V2 · etapa 5: textos y cálculos de los ensayos de equipo (sin acceso a datos).
+export const INVITATION_LABEL: Record<string, string> = {
+  pending: "Invitación enviada",
+  accepted: "Aceptó",
+  rejected: "Rechazó",
+  cancelled: "Cancelada",
+};
+export function privacyLine(ownerTeam: string): string {
+  return `Privado: lo ven ${ownerTeam} y los equipos que acepten`;
+}
+// «20:00» + duraciones → horario de cada bloque y hora de cierre.
+export function programTimes(
+  startLocalTime: string,
+  durationsSeconds: number[],
+): { starts: string[]; end: string } {
+  const [h, m] = startLocalTime.split(":").map((x) => Number.parseInt(x, 10));
+  let minutes = (h || 0) * 60 + (m || 0);
+  const fmt = (t: number) =>
+    `${String(Math.floor(t / 60) % 24).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+  const starts = durationsSeconds.map((d) => {
+    const s = fmt(minutes);
+    minutes += Math.round(d / 60);
+    return s;
+  });
+  return { starts, end: fmt(minutes) };
+}
+export const REHEARSAL_ERRORS: Record<string, string> = {
+  Forbidden: "No tenés permiso para hacer esto con este ensayo.",
+  "Already invited": "Ese equipo ya tiene una invitación vigente.",
+  "Not pending": "La invitación ya fue respondida.",
+  "Only pending": "Solo se puede cancelar una invitación sin respuesta.",
+  "Meeting closed": "El ensayo ya terminó o fue cancelado.",
+  "Version conflict":
+    "Otra persona cambió el ensayo; recargá e intentá de nuevo.",
+  "Invalid team": "Elegí otro equipo.",
+};
+export function rehearsalError(message: string): string {
+  const hit = Object.keys(REHEARSAL_ERRORS).find((k) => message.includes(k));
+  return hit ? REHEARSAL_ERRORS[hit] : "No se pudo guardar. Intentá de nuevo.";
+}

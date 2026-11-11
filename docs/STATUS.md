@@ -4,6 +4,15 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### V2 etapa 5 — Ensayos de equipo (riesgo alto) — 11/11/2026 (rama `feat/v2-e5-ensayos`, sin push)
+
+Especificación y registro: [odd/tasks/v2-e5-ensayos.md](../odd/tasks/v2-e5-ensayos.md). Cinco migraciones aditivas (`20261117090000` a `20261117130000`).
+
+- **Hecho:** una reunión con `owner_team_id` es un ensayo privado: lo ven el equipo dueño, Administración, el Responsable de un equipo con invitación aceptada y las personas asignadas; no `anon`, ni Programa, ni otros equipos. El Responsable crea, edita y publica su ensayo sin revisión (`create_team_rehearsal`, `save/publish_rehearsal_snapshot`) e invita a otros equipos (pendiente/aceptada/rechazada/cancelada). `public_agenda` y `public_now` lo excluyen; las ~100 funciones definer que leen `meetings` se reescribieron para respetar la audiencia, y toda tabla con `meeting_id` tiene una política restrictiva. Pantallas `/ensayos`, `/ensayos/nuevo`, `/ensayos/[id]` e invitación con Aceptar/Rechazar en Inicio.
+- **Pruebas:** `tests/integration/team-rehearsals-visibility.test.ts` (8), `team-rehearsals-invitations.test.ts` (6), `tests/rehearsal.test.ts`.
+- **No hecho a propósito:** retirar un equipo ya aceptado, ensayo en vivo y el editor completo (el programa del ensayo se arma con una lista simple: actividad y minutos); avisos por correo.
+- **No verificado:** E2E y navegador; las pruebas RED de las tres migraciones se escribieron después del código; reminders/feedback automáticos (sin sesión) no cubren ensayos.
+
 ### V2 etapa 3 — Invitaciones — 11/11/2026 (rama `v2-e3-invitaciones`, sin push ni PR)
 
 Especificación, tareas y registro: [odd/tasks/v2-e3-invitaciones.md](../odd/tasks/v2-e3-invitaciones.md). Cuatro migraciones aditivas (`20261114090000` a `20261114120000`), una por commit.
@@ -13,6 +22,27 @@ Especificación, tareas y registro: [odd/tasks/v2-e3-invitaciones.md](../odd/tas
 - **No hecho a propósito:** nada pendiente de las respuestas del propietario del 11/11/2026 salvo cerrar `verify` y `test:rls` sobre el commit final.
 - **No verificado:** la prueba real con Google (ver pasos abajo), correo real, navegador, teléfono y E2E (no hay Docker/Supabase local); la carrera de dos canjes simultáneos se probó en secuencia sobre PGlite (el bloqueo `for update` es el estándar, pero no se ejercitó con dos conexiones).
 - **Pasos para la prueba real con Google (pendiente, solo en un entorno de prueba):** 1) en un Supabase de prueba exclusivo con Google habilitado y `GOOGLE_AUTH_ENABLED=true` (ver [GOOGLE-AUTH.md](GOOGLE-AUTH.md)); 2) con una cuenta de Administración crear una invitación de Administración para un correo de Google de prueba y enviarla; 3) con ese correo entrar con «Continuar con Google»: debe llegar a Inicio con permisos de Administración sin segundo paso; 4) repetir con un Integrante invitado por un Responsable de equipo; 5) con un correo de Google distinto al invitado: debe quedar pendiente sin permisos; 6) invitar a una cuenta ya existente y comprobar que, al entrar, suma el acceso sin quitar el anterior; 7) crear un enlace de Integrante, abrirlo sin sesión (no debe consumirse), entrar con Google y confirmar «Unirme al equipo»: una segunda cuenta no debe poder usarlo.
+
+
+### V2 etapa 7 — Resumen de Programa, publicación y tareas — 11/11/2026 (rama `feat/v2-e7-resumen`, sin push)
+
+- Hecho: **«Me encargo»** (tomar, terminar y soltar tareas libres del equipo desde la vista de consulta; gana la primera persona); **Resumen de Programa** por reunión (`/cronograma/[id]/resumen`: «Necesitan atención» con hasta tres asuntos, Puestos separando sin asignar y por confirmar, Tareas, Vivo); **asuntos por prioridad** en el Inicio de quien planifica (pendiente de la etapa 6); **ventana de publicación** con a cuántas personas se avisa y los pendientes conocidos (una lectura fallida pide reintentar antes de publicar); **autoguardado** silencioso tras 4 s con «Guardar ahora» (antes «Guardar borrador»). Migraciones nuevas `20261116090000`, `…100000`, `…110000`, `…120000`. Documento ODD: `odd/tasks/v2-e7-resumen-publicacion.md`.
+- Pruebas: `tests/integration/area-task-claim.test.ts` (7), `meeting-summary.test.ts` (6), `tests/meeting-summary-page.test.ts`, `publish-preview*.test.ts`, `editor-autosave.test.ts`, ampliaciones de `inicio-degraded` y `scoped-agenda-views`. Revisión RLS por subagente: sin bloqueantes; corregidos deadlock potencial, «claimable» en reuniones terminadas y nombre vacío.
+- **No verificado / no hecho:** el autoguardado solo se probó por su regla (`shouldAutosave`), no sobre el editor completo; E2E en móvil y escritorio (sin Docker; las E2E que nombraban «Guardar borrador» se actualizaron sin correrlas); carrera real entre dos «Me encargo» simultáneos (las pruebas son secuenciales; la exclusión se apoya en el bloqueo de la fila y el índice único); «Me encargo» no avisa al Responsable. Si el Responsable edita una tarea tomada con «Me encargo», `save_area_task` la reasigna y quien la tomó ya no puede soltarla desde la vista (ver `DECISIONS.md`). Los avisos al publicar son atómicos con la publicación: no existe «avisos que fallaron» (ver ODD, L2).
+
+### V2 etapa 6 — Vistas del cronograma e Inicio — 11/11/2026 (rama `feat/v2-e6-vistas`, sin push)
+
+- Hecho: la consulta del cronograma ofrece General, Mi equipo y Mi programa (antes Todo, Mío, Mi equipo); Mi equipo y Mi programa muestran «Tareas de la reunión» (las del equipo y las asignadas a la persona) y avisan si no se pudieron cargar. Inicio pide hasta cuatro reuniones, muestra «N fechas de disponibilidad por responder» (o que no se pudieron leer) y tiene como máximo tres asuntos por atender. Sin migraciones. Documento ODD: `odd/tasks/v2-e6-vistas-inicio.md`.
+- Pruebas: `tests/scoped-agenda-views.test.ts` (4), ampliación de `tests/inicio-degraded.test.ts`; `tests/home-actions.test.ts` pasó de 3 a 4 reuniones a propósito. Revisión de acceso a datos por subagente: sin bloqueantes; sugiere fijar con pruebas de integración la lectura de `area_tasks` (no hechas).
+- Después: los bloques ajenos se pliegan en una línea y la etiqueta de lo propio es «Participás».
+- **Pendiente para después (leer al llegar a la etapa):** asuntos del Inicio de Programa por prioridad crítico/requerido/tarea (etapa 7); tarjeta oscura de énfasis (cuando se cierre la paleta); chips con contador y «puedo primero» en el selector del editor (opcional). Descartado: tareas colgadas de cada actividad.
+- **No verificado:** E2E (`tests/e2e-auth/mio-mi-equipo.spec.ts` actualizado pero no corrido) y navegador real (sin Docker); sin aplicar nada a bases remotas.
+
+### V2 etapa 4 — Disponibilidad por fecha y asignación — 11/11/2026 (rama `feat/v2-e4-disponibilidad`, sin push)
+
+- Hecho: consulta de varias fechas por equipo (aunque la reunión no exista), respuesta «Disponible / No disponible» por persona, fecha y equipo, la ausencia cargada responde «no puedo» sola y gana sobre lo respondido, vínculo con la reunión al crearla, reenvío manual, quien dijo «puedo» entra confirmado al asignarlo, y en la matriz de personas quienes dijeron «puedo» van primero. Pantallas: sección «¿Podés servir en estas fechas?» en `/disponibilidad` y tablero del Responsable en `/disponibilidad/equipo`. Migraciones nuevas `20261115090000`, `20261115100000`, `20261115110000`, `20261115120000`. El tablero tiene «Asignar» (lleva a Puestos de la reunión) y aviso «También sirve en <equipo> ese día»; en Puestos, quienes dijeron «puedo» van primero y se rotulan «disponible». Documento ODD: `odd/tasks/v2-e4-disponibilidad.md`.
+- Pruebas: `tests/integration/availability-dates.test.ts` (12), `tests/availability-dates.test.ts` (4) y el orden en `tests/people-matrix.test.ts`. Revisión RLS por subagente: un bloqueante (FK con `on delete set null`) y advertencias corregidas en `20261115110000`.
+- **No verificado:** E2E en móvil y escritorio y las pantallas en navegador real (sin Docker/Supabase local); no se aplicó nada a bases remotas; el selector del editor de bloques (no el de Puestos) no ordena por «puedo»; los chips de fecha con contador del wireframe son texto; sin aviso por correo/interno al consultar (la persona ve la consulta en `/disponibilidad`); la regla de cambio de horario no se tocó.
 
 ### V2 etapa 10 — Relevo del control del vivo — 11/11/2026 (rama `claude/v2-e10-relevo-vivo-853e83`, sin push)
 

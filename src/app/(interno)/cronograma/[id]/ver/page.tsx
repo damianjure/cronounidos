@@ -4,17 +4,41 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { loadAgenda } from "@/lib/agenda/server";
 import { requireAccess } from "@/lib/auth";
-import { ScopedAgenda } from "@/components/agenda/scoped-agenda";
+import {
+  ScopedAgenda,
+  type ViewTasks,
+} from "@/components/agenda/scoped-agenda";
 import { ShareWhatsApp } from "@/components/agenda/share-whatsapp";
 import { PrintButton, PrintSheet } from "@/components/agenda/print-sheet";
 export const metadata = { title: "Vista del cronograma" };
+const taskRow = z.object({
+  task_id: z.uuid(),
+  title: z.string(),
+  required: z.boolean(),
+  done: z.boolean(),
+  responsible_name: z.string().nullable(),
+  mine: z.boolean(),
+  claimable: z.boolean(),
+});
+const taskMessages: Record<string, string> = {
+  "tomada-ok": "Listo: te encargás de la tarea.",
+  soltada: "Soltaste la tarea.",
+  hecha: "Tarea terminada.",
+  tomada: "Otra persona ya se encarga de esa tarea.",
+  permiso: "No podés tomar esa tarea.",
+  cerrada: "La reunión ya está cerrada.",
+  guardar: "No se pudo guardar. Intentá de nuevo.",
+};
 
 export default async function Consultation({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ tarea?: string }>;
 }) {
   const { id } = await params;
+  const { tarea } = await searchParams;
   if (!z.uuid().safeParse(id).success) notFound();
   const agenda = await loadAgenda(id);
   // While live runs, "En vivo" is the main action; a failed read keeps editing first.
@@ -27,6 +51,33 @@ export default async function Consultation({
         .maybeSingle()
     : null;
   const running = live?.data?.status === "running";
+  // V2 · etapa 6: tareas de la reunión para «Mi equipo» y «Mi programa». Las
+  // filas ya vienen filtradas por la política de lectura de las tareas.
+  let tasks: ViewTasks | undefined;
+  if (access.client && agenda.viewer) {
+    const result = await access.client.rpc("meeting_tasks_for_me", {
+      p_meeting: id,
+    });
+    const rows = z.array(taskRow).safeParse(result.data);
+    if (result.error || !rows.success) {
+      tasks = { failed: true, team: [], mine: [] };
+    } else {
+      const view = (t: z.infer<typeof taskRow>) => ({
+        id: t.task_id,
+        title: t.title,
+        required: t.required,
+        done: t.done,
+        responsibleName: t.responsible_name?.trim() || null,
+        mine: t.mine,
+        claimable: t.claimable,
+      });
+      tasks = {
+        failed: false,
+        team: rows.data.map(view),
+        mine: rows.data.filter((t) => t.mine).map(view),
+      };
+    }
+  }
   const state =
     agenda.status === "cancelled"
       ? "Cancelada"
@@ -52,6 +103,14 @@ export default async function Consultation({
           {running && (
             <Link className="button button-primary" href={`/en-vivo/${id}`}>
               En vivo
+            </Link>
+          )}
+          {agenda.canEdit && (
+            <Link
+              className="button button-outline"
+              href={`/cronograma/${id}/resumen`}
+            >
+              Resumen
             </Link>
           )}
           {agenda.canEdit && (
@@ -110,12 +169,22 @@ export default async function Consultation({
           Hay cambios sin publicar. Podés revisarlos desde Editar cronograma.
         </p>
       )}
+      {tarea && taskMessages[tarea] && (
+        <p
+          className={`notice${["tomada", "permiso", "cerrada", "guardar"].includes(tarea) ? " error" : ""}`}
+          role="status"
+        >
+          {taskMessages[tarea]}
+        </p>
+      )}
       <section className="panel">
         <h2>Cronograma</h2>
         <ScopedAgenda
           blocks={agenda.blocks}
           editHref={agenda.canEdit ? `/cronograma/${id}` : undefined}
           personalized={!!agenda.viewer}
+          tasks={tasks}
+          meetingId={id}
         />
       </section>
     </>

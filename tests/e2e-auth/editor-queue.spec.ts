@@ -94,7 +94,7 @@ for (const failure of [0, 1, 2]) {
       await focusMove(page, "Mover A abajo");
       await started;
       await expect(
-        page.getByRole("button", { name: "Guardar borrador", exact: true }),
+        page.getByRole("button", { name: "Guardar ahora", exact: true }),
       ).toBeDisabled();
       await expect(
         page.getByRole("spinbutton", {
@@ -129,7 +129,7 @@ for (const failure of [0, 1, 2]) {
       await expect.poll(() => posts).toBe(2);
     }
     await expect(
-      page.getByRole("button", { name: "Guardar borrador", exact: true }),
+      page.getByRole("button", { name: "Guardar ahora", exact: true }),
     ).toBeEnabled();
     const expected =
       failure === 1
@@ -154,7 +154,7 @@ for (const failure of [0, 1, 2]) {
       await page.unroute(`**/cronograma/${id}`);
       await focusMove(page, `Mover ${expected[0]} abajo`);
       await expect(
-        page.getByRole("button", { name: "Guardar borrador", exact: true }),
+        page.getByRole("button", { name: "Guardar ahora", exact: true }),
       ).toBeEnabled();
       await page.reload();
       await expect.poll(names).toEqual([expected[1], expected[0], expected[2]]);

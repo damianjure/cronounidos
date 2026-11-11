@@ -28,6 +28,7 @@ import { justifyUnavailable } from "@/app/(interno)/disponibilidad/actions";
 import {
   saveMeeting,
   readEditorSnapshot,
+  loadPublishPreview,
   duplicateMeeting,
   quickCreatePerson,
 } from "@/app/(interno)/cronograma/actions";
@@ -65,6 +66,8 @@ import { predefinedBlock } from "@/lib/program/parts";
 import { EditorDetail } from "./editor-detail";
 import { BlockPicker } from "./block-picker";
 import { CatalogChoices as Choices } from "./catalog-choices";
+import { AUTOSAVE_DELAY_MS, shouldAutosave } from "@/lib/editor/autosave";
+import { describePublish } from "@/lib/editor/publish-preview";
 import { useUnsavedChanges } from "./use-unsaved-changes";
 import { ReviewPanel } from "./review-panel";
 import { reviewAfterSave } from "@/lib/editor/review";
@@ -151,6 +154,7 @@ export function MeetingEditor({
   const [busy, setBusy] = useState(false);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
   const pending = useRef(false);
+  const autosave = useRef<() => Promise<boolean>>(async () => false);
   // Moves requested while a save is in flight. They are shown optimistically
   // and replayed, in order, on top of the persisted result (never on a stale
   // version). A failed save discards them together with its rollback.
@@ -190,6 +194,13 @@ export function MeetingEditor({
   const [lastSaved, setLastSaved] = useState(initial);
   const dirty = JSON.stringify(snapshot) !== JSON.stringify(lastSaved);
   useUnsavedChanges(dirty || busy);
+  // V2 · etapa 7: guardado silencioso tras una pausa. Un error frena el
+  // reintento automático hasta que la persona guarde a mano.
+  useEffect(() => {
+    if (!shouldAutosave({ dirty, busy, error, demo })) return;
+    const timer = setTimeout(() => void autosave.current(), AUTOSAVE_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [snapshot, dirty, busy, error, demo]);
   const totalMinutes =
     snapshot.blocks.reduce((total, block) => total + block.durationSeconds, 0) /
     60;
@@ -321,6 +332,7 @@ export function MeetingEditor({
     before = snapshot,
     publish = false,
     undo?: () => void,
+    silent = false,
   ): Promise<boolean> {
     if (pending.current) return false;
     const validated = snapshotSchema.safeParse(next);
@@ -333,7 +345,7 @@ export function MeetingEditor({
     setError("");
     setMessage("");
     // The save toast reflects the save in flight, never a previous success.
-    toast.loading("Guardando…", { id: "editor-save" });
+    if (!silent) toast.loading("Guardando…", { id: "editor-save" });
     const result = await optimisticSave(
       before,
       next,
@@ -363,22 +375,26 @@ export function MeetingEditor({
       // Publishing the draft closes its pending review (the database clears it).
       if (publish) setReview(null);
       else setReview(reviewAfterSave);
-      // Success is transient; errors stay inline next to the work.
-      toast.success(
-        demo
-          ? "Cambio simulado. No se guardaron datos reales."
-          : publish
-            ? "Cambios publicados."
-            : "Borrador guardado. La agenda publicada no cambió.",
-        // One save toast at a time: a newer save replaces the previous one.
-        {
-          id: "editor-save",
-          action: undo ? { label: "Deshacer", onClick: undo } : undefined,
-        },
-      );
+      // Success is transient; errors stay inline next to the work. The silent
+      // autosave only updates the status next to the title.
+      if (!silent)
+        toast.success(
+          demo
+            ? "Cambio simulado. No se guardaron datos reales."
+            : publish
+              ? "Cambios publicados."
+              : "Borrador guardado. La agenda publicada no cambió.",
+          // One save toast at a time: a newer save replaces the previous one.
+          {
+            id: "editor-save",
+            action: undo ? { label: "Deshacer", onClick: undo } : undefined,
+          },
+        );
     } else {
       toast.dismiss("editor-save");
-      setError(result.error);
+      setError(
+        silent ? `No se pudo guardar solo. ${result.error}` : result.error,
+      );
     }
     pending.current = false;
     setBusy(false);
@@ -460,6 +476,8 @@ export function MeetingEditor({
 
   // Toast actions run after later renders: read the current handlers.
   const latest = useRef({ requestMove });
+  // Siempre guarda el estado más reciente, no el de cuando se armó el temporizador.
+  autosave.current = () => persist(snapshot, snapshot, false, undefined, true);
   useEffect(() => {
     latest.current = { requestMove };
   });
@@ -503,6 +521,19 @@ export function MeetingEditor({
   );
   async function requestPublish() {
     const current = snapshot;
+    // Destinatarios y pendientes conocidos. Sin permiso para ver el resumen se
+    // publica con el texto de siempre; cualquier otro fallo pide reintentar.
+    let notice =
+      "Los cambios reemplazan la agenda que ven los lectores. Podés seguir editando un nuevo borrador después.";
+    if (!demo) {
+      const preview = await loadPublishPreview(current.meetingId);
+      if (preview.ok)
+        notice = `${describePublish(preview.preview)} Podés seguir editando un nuevo borrador después.`;
+      else if (preview.message !== "forbidden") {
+        setError(preview.message);
+        return;
+      }
+    }
     if (
       await confirm(
         demo
@@ -514,8 +545,7 @@ export function MeetingEditor({
             }
           : {
               title: "¿Publicar los cambios?",
-              description:
-                "Los cambios reemplazan la agenda que ven los lectores. Podés seguir editando un nuevo borrador después.",
+              description: notice,
               confirmLabel: "Publicar cambios",
               cancelLabel: "Seguir editando",
             },
@@ -722,7 +752,7 @@ export function MeetingEditor({
               variant="outline"
               onClick={() => void persist(snapshot)}
             >
-              Guardar borrador
+              Guardar ahora
             </Button>
             <Button
               disabled={publish.disabled}
@@ -770,7 +800,7 @@ export function MeetingEditor({
                 variant="outline"
                 onClick={() => void persist(snapshot)}
               >
-                Guardar borrador
+                Guardar ahora
               </Button>
               <Button
                 disabled={publish.disabled}

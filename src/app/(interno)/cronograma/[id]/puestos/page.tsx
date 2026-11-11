@@ -106,12 +106,32 @@ export default async function Positions({
   const unavailable = day
     ? unavailableOn(away.data ?? [], day)
     : new Set<string>();
-  const byAvailability = <T extends { id: string }>(people: T[]) =>
-    [...people].sort(
-      (a, b) => Number(unavailable.has(a.id)) - Number(unavailable.has(b.id)),
+  // V2 · etapa 4: quienes dijeron «puedo» para esta fecha van primero. Solo lo
+  // ve quien puede consultar al equipo; si la lectura falla, queda el orden de
+  // siempre.
+  const canSaid = new Set<string>();
+  if (day)
+    await Promise.all(
+      view.teams.map(async (t) => {
+        const r = await access.client.rpc("team_availability", {
+          p_team: t.id,
+          p_dates: [day],
+        });
+        if (!Array.isArray(r.data)) return;
+        for (const x of r.data as { person_id: string; answer: string }[])
+          if (x.answer === "can") canSaid.add(x.person_id);
+      }),
     );
+  const rank = (id: string) =>
+    unavailable.has(id) ? 2 : canSaid.has(id) ? 0 : 1;
+  const byAvailability = <T extends { id: string }>(people: T[]) =>
+    [...people].sort((a, b) => rank(a.id) - rank(b.id));
   const personLabel = (p: { id: string; name: string }) =>
-    unavailable.has(p.id) ? `${p.name} · no disponible ese día` : p.name;
+    unavailable.has(p.id)
+      ? `${p.name} · no disponible ese día`
+      : canSaid.has(p.id)
+        ? `${p.name} · disponible`
+        : p.name;
   let unscopedPeople: { id: string; name: string }[] = [];
   if (blockPeople.some((a) => a.teamId === null)) {
     const people = await access.client

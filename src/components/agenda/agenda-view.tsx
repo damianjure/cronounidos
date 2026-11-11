@@ -21,6 +21,7 @@ export function AgendaView({
   onEdit,
   onOpen,
   hideEmpty = false,
+  folded,
 }: {
   blocks: AgendaBlock[];
   editHref?: string;
@@ -28,6 +29,8 @@ export function AgendaView({
   onOpen?: (id: string) => void;
   /** A caller that already explains why the list is empty (a filter). */
   hideEmpty?: boolean;
+  /** V2 · etapa 6: actividades ajenas a la vista, en una línea sin acciones. */
+  folded?: { ids: ReadonlySet<string>; note: string };
 }) {
   const stack = useDetailStack<AgendaFrame>();
   const mobile = useMobileLayout();
@@ -42,6 +45,13 @@ export function AgendaView({
             <li key={b.id} className="agenda-section">
               <strong>{b.name}</strong>
               <span className="muted">{sectionRange(blocks, i)}</span>
+            </li>
+          ) : folded?.ids.has(b.id) ? (
+            <li key={b.id} className="agenda-folded muted">
+              <time>{b.start}</time>
+              <span>
+                {b.free ? freeTimeLabel(b.name) : b.name} · {folded.note}
+              </span>
             </li>
           ) : (
             <li
@@ -67,7 +77,7 @@ export function AgendaView({
                   <strong>{b.free ? freeTimeLabel(b.name) : b.name}</strong>
                   {b.relevance && (
                     <span className="pill agenda-tag">
-                      {b.relevance === "mine" ? "Mío" : "Mi equipo"}
+                      {b.relevance === "mine" ? "Participás" : "Mi equipo"}
                     </span>
                   )}
                   <small>

@@ -72,6 +72,42 @@ export async function readEditorSnapshot(
   if (error) return { ok: false, message: readableError(error) };
   return { ok: true, snapshot: snapshotSchema.parse(data) };
 }
+// V2 · etapa 7: lo que la ventana de publicación muestra. Una lectura fallida
+// no se disfraza de «sin pendientes»: el editor pide reintentar antes de publicar.
+const previewSchema = z.object({
+  recipients: z.number(),
+  positions: z.object({
+    unassigned: z.number(),
+    pending: z.number(),
+    criticalUnassigned: z.number(),
+  }),
+});
+export async function loadPublishPreview(
+  meetingId: string,
+): Promise<
+  | { ok: true; preview: z.infer<typeof previewSchema> }
+  | { ok: false; message: string }
+> {
+  const id = z.uuid().safeParse(meetingId);
+  if (!id.success) return { ok: false, message: "Reunión inválida." };
+  const editor = await editorAccess();
+  if (!editor.ok) return editor;
+  const { data, error } = await editor.access.client.rpc("meeting_summary", {
+    p_meeting: id.data,
+  });
+  // Quien publica sin poder planificar no recibe el resumen: se publica con el
+  // aviso de siempre, sin inventar números.
+  if (error?.message.includes("Forbidden"))
+    return { ok: false, message: "forbidden" };
+  const parsed = previewSchema.safeParse(data);
+  if (error || !parsed.success)
+    return {
+      ok: false,
+      message:
+        "No pudimos leer los pendientes de la reunión. Reintentá antes de publicar.",
+    };
+  return { ok: true, preview: parsed.data };
+}
 type ReviewResult =
   { ok: true; review: MeetingReview } | { ok: false; message: string };
 async function readReview(

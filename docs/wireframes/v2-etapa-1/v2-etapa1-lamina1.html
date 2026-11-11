@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crono V2 · Etapa 1 · Lámina 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+<style>
+/* Valores copiados de src/app/tokens.css (03/11/2026). --emphasis-* es PROPUESTO, no existe todavía. */
+:root{
+  --bg:#f2eee0;--panel:#fdf8ea;--text:#4f5b62;--muted:#5a6861;--line:#dcd9c3;--control:#727d84;
+  --accent:#447328;--primary-bg:var(--accent);--primary-text:#fdf8ea;--wash:#e6ebc8;
+  --ok-bg:#e7f3eb;--ok-fg:#205c36;--warn-bg:#fff3d6;--warn-fg:#755500;--bad-bg:#fce9e7;--bad-fg:#92251d;
+  --neutral-bg:#ebe7d6;--neutral-fg:#5a6861;
+  --emphasis-bg:#3d5a28;--emphasis-fg:#fdf8ea;--emphasis-muted:#d9e3c8;--emphasis-btn-bg:#fdf8ea;--emphasis-btn-fg:#2f4f1c;
+  --shadow:#0001;--radius:12px;--radius-sm:8px;color-scheme:light;
+}
+.dark{
+  --bg:#272b30;--panel:#31363c;--text:#d5dae0;--muted:#b0b7bf;--line:#4a5056;--control:#8d949c;
+  --accent:#7cc4ea;--primary-bg:#7cc4ea;--primary-text:#1d2227;--wash:#364651;
+  --ok-bg:#203b2c;--ok-fg:#a9dfbb;--warn-bg:#4d4220;--warn-fg:#f2cc4b;--bad-bg:#422824;--bad-fg:#ffb4ab;
+  --neutral-bg:#3a4047;--neutral-fg:#c3c9d0;
+  --emphasis-bg:#3b5342;--emphasis-fg:#eef3ea;--emphasis-muted:#c9d8cc;--emphasis-btn-bg:#7cc4ea;--emphasis-btn-fg:#1d2227;
+  --shadow:#0003;color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 "Nunito Sans","Avenir Next","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.page{max-width:1320px;margin:0 auto;padding:32px 16px 64px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+h1.doc{font-size:28px;line-height:1.2;margin:4px 0 8px;font-weight:700}
+.kicker{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.lead{color:var(--muted);max-width:760px;margin:0}
+.toggle{border:1px solid var(--control);background:var(--panel);color:var(--text);border-radius:999px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;min-height:44px}
+.decisions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.decisions span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+section.group{margin-top:48px}
+section.group>h2{font-size:20px;margin:0 0 4px}
+section.group>p{color:var(--muted);margin:0 0 24px;max-width:760px}
+.row{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+figure{margin:0;width:390px;max-width:100%}
+figcaption{margin:0 0 8px}
+figcaption b{display:block;font-size:16px}
+figcaption small{color:var(--muted);font-size:14px}
+.note{color:var(--muted);font-size:14px;margin:12px 4px 0;line-height:1.5}
+.note strong{color:var(--text)}
+.phone{width:390px;max-width:100%;background:var(--bg);border:1px solid var(--line);border-radius:28px;overflow:hidden;box-shadow:0 8px 24px var(--shadow);display:flex;flex-direction:column}
+.screen{padding:0 16px 24px;flex:1}
+.appbar{display:flex;align-items:center;justify-content:space-between;padding:16px;gap:8px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700}
+.brand .mark{width:28px;height:28px;border-radius:8px;background:var(--wash);color:var(--accent);display:grid;place-items:center}
+.iconbtn{width:44px;height:44px;display:grid;place-items:center;border-radius:999px;color:var(--text);position:relative}
+.iconbtn .dot{position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:99px;background:var(--accent)}
+.back{display:flex;align-items:center;gap:4px;font-weight:600;color:var(--text);min-height:44px}
+svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i.sm{width:16px;height:16px}
+h2.hello{font-size:28px;line-height:1.2;margin:4px 0 4px;font-weight:700}
+.sub{color:var(--muted);margin:0}
+.sec{margin-top:24px}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px}
+.sec-h.sec{margin-top:24px}
+.sec-h h3{font-size:16px;margin:0;font-weight:700}
+.sec-h a{font-size:14px;font-weight:600;color:var(--accent);text-decoration:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.list{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.item{display:flex;gap:12px;align-items:center;padding:12px 16px;min-height:56px;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .grow{flex:1;min-width:0}
+.item b{display:block;font-weight:600}
+.item small{color:var(--muted);font-size:14px}
+.chev{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+.st{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:600;border-radius:999px;padding:2px 10px 2px 8px;white-space:nowrap}
+.st.ok{background:var(--ok-bg);color:var(--ok-fg)}
+.st.warn{background:var(--warn-bg);color:var(--warn-fg)}
+.st.bad{background:var(--bad-bg);color:var(--bad-fg)}
+.st.neu{background:var(--neutral-bg);color:var(--neutral-fg)}
+.st.acc{background:var(--wash);color:var(--accent)}
+.emph{background:var(--emphasis-bg);color:var(--emphasis-fg);border-radius:16px;padding:20px}
+.emph .eyebrow{font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--emphasis-muted)}
+.emph .title{font-size:28px;line-height:1.2;font-weight:700;margin:8px 0 4px}
+.emph .meta{color:var(--emphasis-muted);font-size:16px}
+.emph hr{border:0;border-top:1px solid color-mix(in srgb,var(--emphasis-fg) 25%,transparent);margin:16px 0}
+.emph .q{font-weight:700;margin:0 0 12px}
+.emph .st{background:color-mix(in srgb,var(--emphasis-fg) 14%,transparent);color:var(--emphasis-fg)}
+.btns{display:flex;gap:8px}
+.btn{flex:1;min-height:48px;border-radius:10px;font:inherit;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;padding:0 16px}
+.btn.primary{background:var(--primary-bg);color:var(--primary-text)}
+.btn.ghost{background:transparent;border-color:var(--control);color:var(--text)}
+.btn.small{min-height:44px;flex:none;font-size:14px;padding:0 12px}
+.emph .btn.primary{background:var(--emphasis-btn-bg);color:var(--emphasis-btn-fg)}
+.emph .btn.ghost{border-color:color-mix(in srgb,var(--emphasis-fg) 55%,transparent);color:var(--emphasis-fg)}
+.date{width:48px;text-align:center;flex:none;line-height:1.1}
+.date .m{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.date .d{font-size:24px;font-weight:700}
+.livebar{display:flex;align-items:center;gap:12px;background:var(--emphasis-bg);color:var(--emphasis-fg);border-radius:12px;padding:12px 16px;margin-top:8px}
+.livebar .grow{flex:1}
+.livebar small{color:var(--emphasis-muted);font-size:14px;display:block}
+.pulse{width:10px;height:10px;border-radius:99px;background:var(--emphasis-fg);flex:none}
+@media (prefers-reduced-motion:no-preference){.pulse{animation:p 2s ease-in-out infinite}@keyframes p{50%{opacity:.35}}}
+.tabbar{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--panel);padding:4px 4px 12px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;color:var(--muted);padding:8px 0;min-height:52px;border-radius:10px}
+.tab.on{color:var(--accent);background:var(--wash)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--neutral-bg);border-radius:12px;padding:4px;gap:4px;margin-top:16px}
+.seg span{text-align:center;font-size:14px;font-weight:600;padding:10px 4px;border-radius:9px;color:var(--muted)}
+.seg span.on{background:var(--panel);color:var(--text);box-shadow:0 1px 2px var(--shadow)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;margin-top:12px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--wash);border-color:var(--accent);color:var(--accent)}
+.chip .n{font-variant-numeric:tabular-nums;color:var(--muted)}
+.chip.on .n{color:var(--accent)}
+.tl{position:relative;margin-top:12px}
+.blk{display:grid;grid-template-columns:48px 32px 1fr;gap:8px;position:relative;padding-bottom:16px}
+.blk .time{font-weight:700;font-variant-numeric:tabular-nums;padding-top:10px;text-align:right;font-size:14px}
+.blk .rail{position:relative;display:flex;justify-content:center}
+.blk .rail::before{content:"";position:absolute;top:0;bottom:-16px;width:2px;background:var(--line)}
+.blk:last-child .rail::before{bottom:50%}
+.node{position:relative;width:32px;height:32px;border-radius:99px;background:var(--panel);border:2px solid var(--line);display:grid;place-items:center;color:var(--muted);margin-top:4px}
+.node.mine{border-color:var(--accent);color:var(--accent);background:var(--wash)}
+.blk .body{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.blk .body.mine{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.blk .body b{font-weight:700}
+.blk .body .l2{color:var(--muted);font-size:14px;margin-top:2px}
+.blk .body .l3{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.notebox{margin-top:10px;background:var(--wash);border-radius:10px;padding:10px 12px;font-size:14px}
+.notebox .to{font-weight:700;display:flex;gap:6px;align-items:center;margin-bottom:2px}
+.collapsed{display:grid;grid-template-columns:48px 32px 1fr;gap:8px;padding-bottom:16px;position:relative}
+.collapsed .rail{position:relative;display:flex;justify-content:center}
+.collapsed .rail::before{content:"";position:absolute;top:0;bottom:-16px;border-left:2px dashed var(--line)}
+.collapsed .body{color:var(--muted);font-size:14px;padding:8px 0;display:flex;align-items:center;gap:6px}
+.endrow{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;padding:8px 4px 0;border-top:1px dashed var(--line);margin-top:4px}
+.ask{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:12px}
+.ask-h{display:flex;gap:12px;align-items:center}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.opt{min-height:48px;border-radius:10px;border:1px solid var(--control);display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:15px}
+.opt.sel-ok{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-fg)}
+.opt.sel-bad{background:var(--bad-bg);color:var(--bad-fg);border-color:var(--bad-fg)}
+.later{display:block;text-align:center;margin-top:8px;font-size:14px;font-weight:600;color:var(--accent);min-height:44px;line-height:44px}
+.saved{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--muted);margin-top:8px}
+.alert{display:flex;gap:10px;border-radius:12px;padding:12px 14px;font-size:14px;margin-top:12px}
+.alert.warn{background:var(--warn-bg);color:var(--warn-fg)}
+.alert.bad{background:var(--bad-bg);color:var(--bad-fg)}
+.alert b{display:block;font-size:15px}
+.alert a{color:inherit;font-weight:700}
+.person{display:flex;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);min-height:64px}
+.person:first-child{border-top:0}
+.avatar{width:36px;height:36px;border-radius:99px;background:var(--neutral-bg);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.person .grow{flex:1;min-width:0}
+.person b{display:block;font-weight:600}
+.slot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:16px}
+.legend .card h4{margin:0 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.legend .card div{display:flex;flex-wrap:wrap;gap:8px}
+.live-top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;gap:8px}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--ok-fg)}
+.sync i{width:8px;height:8px;border-radius:99px;background:currentColor;display:inline-block}
+.sync.off{color:var(--bad-fg)}
+.who{font-size:14px;color:var(--muted)}
+.timer{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;margin:12px 0 4px}
+.bar{height:8px;border-radius:99px;background:color-mix(in srgb,var(--emphasis-fg) 22%,transparent);overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:62%;background:var(--emphasis-fg)}
+.pr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;font-size:14px}
+.pr div{background:color-mix(in srgb,var(--emphasis-fg) 10%,transparent);border-radius:10px;padding:8px 10px}
+.pr b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.ctrl{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:16px}
+.ctrl .btn{min-height:56px}
+.nextcard{margin-top:12px}
+.nextcard .lbl{font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.dim{opacity:.55}
+.field{margin-top:14px}
+.field label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+.input{border:1px solid var(--control);border-radius:10px;background:var(--panel);min-height:48px;padding:12px 14px}
+.help{font-size:14px;color:var(--muted);margin-top:2px}
+.checkrow{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-top:1px solid var(--line)}
+.checkrow:first-child{border-top:0}
+.checkrow .grow{flex:1}
+.box{width:22px;height:22px;border-radius:6px;border:2px solid var(--control);flex:none;display:grid;place-items:center;margin-top:1px}
+.box.on{background:var(--accent);border-color:var(--accent);color:var(--primary-text)}
+.steps{margin-top:8px}
+.step{display:grid;grid-template-columns:28px 1fr;gap:12px;position:relative;padding-bottom:18px}
+.step::before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--line)}
+.step:last-child::before{display:none}
+.step .dotn{width:28px;height:28px;border-radius:99px;display:grid;place-items:center;border:2px solid var(--line);background:var(--panel);color:var(--muted)}
+.step.done .dotn{background:var(--ok-bg);border-color:var(--ok-fg);color:var(--ok-fg)}
+.step.now .dotn{border-color:var(--warn-fg);color:var(--warn-fg);background:var(--warn-bg)}
+.step b{display:block}
+.step small{color:var(--muted);font-size:14px}
+.diff{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.diff th{text-align:left;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.diff td{padding:8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.diff td.old{color:var(--muted);text-decoration:line-through}
+.diff td.new{font-weight:700}
+.big-ok{display:flex;gap:12px;align-items:center;background:var(--ok-bg);color:var(--ok-fg);border-radius:12px;padding:14px 16px;margin-top:16px}
+.big-ok b{display:block;font-size:18px}
+.readonly{display:flex;gap:8px;align-items:center;background:var(--neutral-bg);color:var(--neutral-fg);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600;margin-top:12px}
+@media (max-width:440px){.page{padding:24px 12px}.row{gap:24px}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <div>
+      <div class="kicker">Crono Unidos V2 · Etapa 1 · Lámina 1</div>
+      <h1 class="doc">Inicio, Cronograma y Disponibilidad</h1>
+      <p class="lead">Fidelidad media para revisión. Dirección H (editorial, crema y musgo) sobre los tokens reales de <code>tokens.css</code>, en claro y oscuro. Datos ficticios. No es una interfaz implementada.</p>
+      <div class="decisions"><span>Base: H</span><span>Todo Nunito Sans</span><span>«Cronograma»</span><span>Inicio · Cronograma · Mi equipo · Más</span><span>Vivo sin navegación inferior</span></div>
+    </div>
+    <button class="toggle" id="t" type="button">Ver en oscuro</button>
+  </div>
+
+  <section class="group">
+    <h2>Vocabulario de estados</h2>
+    <p>Un solo juego de nombres en toda la app, siempre con ícono y texto. Si un bloque no tiene novedad, no lleva píldora.</p>
+    <div class="legend">
+      <div class="card"><h4>Asignación de una persona</h4><div><span class="st neu" data-i="circle">Sin asignar</span><span class="st warn" data-i="clock">Por confirmar</span><span class="st ok" data-i="check">Confirmado</span><span class="st bad" data-i="x">No puede</span></div></div>
+      <div class="card"><h4>Bloque durante el vivo</h4><div><span class="st ok" data-i="check">Hecho</span><span class="st acc" data-i="dot">Ahora</span><span class="st neu" data-i="arrow">Sigue</span></div></div>
+      <div class="card"><h4>Versión del programa</h4><div><span class="st neu" data-i="edit">Borrador</span><span class="st warn" data-i="eye">En revisión</span><span class="st ok" data-i="check">Publicado</span></div></div>
+      <div class="card"><h4>Disponibilidad por fecha</h4><div><span class="st neu" data-i="circle">Sin responder</span><span class="st ok" data-i="check">Disponible</span><span class="st bad" data-i="x">No disponible</span></div></div>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>01 · Inicio según el acceso</h2>
+    <p>Arriba lo que la persona tiene que hacer. Hasta tres asuntos y hasta cuatro reuniones. Si hay una reunión en vivo, aparece un aviso en la página (no flotante) que abre la consola.</p>
+    <div class="row">
+      <figure>
+        <figcaption><b>1A · Integrante de equipo</b><small>Lucía · Sonido · tiene una participación por confirmar</small></figcaption>
+        <div class="phone">
+          <div class="appbar"><div class="brand"><span class="mark" data-i="cal"></span>Crono US</div><span class="iconbtn" aria-label="Avisos, 2 sin leer" data-i="bell"><span class="dot"></span></span></div>
+          <div class="screen">
+            <h2 class="hello">Hola, Lucía</h2>
+            <p class="sub">Domingo 15 de noviembre</p>
+            <div class="emph sec">
+              <div class="eyebrow">Tu próxima participación</div>
+              <div class="title">Sonido principal</div>
+              <div class="meta num">Reunión general · Dom 15 nov · 10:00 a 11:30</div>
+              <div style="margin-top:12px"><span class="st" data-i="clock">Por confirmar</span></div>
+              <hr>
+              <p class="q">¿Podés confirmar tu participación?</p>
+              <div class="btns"><span class="btn primary" data-i="check">Confirmo</span><span class="btn ghost" data-i="x">No puedo</span></div>
+            </div>
+            <div class="sec">
+              <div class="sec-h"><h3>Para atender</h3><a>Ver todo (2)</a></div>
+              <div class="list">
+                <div class="item"><span data-i="cal"></span><div class="grow"><b>Responder disponibilidad</b><small>Sonido · 3 fechas de diciembre</small></div><span class="chev" data-i="chev"></span></div>
+                <div class="item"><span data-i="task"></span><div class="grow"><b>Revisar micrófonos</b><small>Reunión general · antes del sábado</small></div><span class="btn ghost small">Me encargo</span></div>
+              </div>
+            </div>
+            <div class="sec">
+              <div class="sec-h"><h3>Próximas reuniones</h3><a>Ver todas</a></div>
+              <div class="list">
+                <div class="item"><div class="date"><div class="m">Nov</div><div class="d num">15</div></div><div class="grow"><b>Reunión general</b><small class="num">Dom · 10:00 · participás</small></div><span class="st ok" data-i="check">Publicado</span></div>
+                <div class="item"><div class="date"><div class="m">Nov</div><div class="d num">19</div></div><div class="grow"><b>Ensayo de Música</b><small class="num">Jue · 20:00 · Sonido invitado</small></div><span class="st warn" data-i="clock">Por aceptar</span></div>
+                <div class="item"><div class="date"><div class="m">Nov</div><div class="d num">21</div></div><div class="grow"><b>Reunión de jóvenes</b><small class="num">Sáb · 19:00</small></div><span class="chev" data-i="chev"></span></div>
+              </div>
+            </div>
+          </div>
+          <nav class="tabbar"><span class="tab on" data-i="home">Inicio</span><span class="tab" data-i="cal">Cronograma</span><span class="tab" data-i="users">Mi equipo</span><span class="tab" data-i="more">Más</span></nav>
+        </div>
+        <p class="note">La tarjeta oscura es la única de la pantalla: es lo que la persona tiene que hacer. Al confirmar pasa a <strong>✓ Confirmado</strong> solo cuando el servidor lo guarda; mientras tanto el botón dice «Guardando…» y queda deshabilitado (heurísticas 01 y 05). «No puedo» abre un paso para dejar un motivo opcional y deshacer.</p>
+      </figure>
+
+      <figure>
+        <figcaption><b>1B · Responsable de Programa</b><small>Marina · hay una reunión en vivo y otra en preparación</small></figcaption>
+        <div class="phone">
+          <div class="appbar"><div class="brand"><span class="mark" data-i="cal"></span>Crono US</div><span class="iconbtn" aria-label="Avisos" data-i="bell"></span></div>
+          <div class="screen">
+            <h2 class="hello">Hola, Marina</h2>
+            <p class="sub">Domingo 15 de noviembre</p>
+            <div class="livebar"><span class="pulse" aria-hidden="true"></span><div class="grow"><b>En vivo · Reunión general</b><small>Ahora: Alabanza · 4 min de demora</small></div><span data-i="chev"></span></div>
+            <div class="sec card">
+              <div class="slot"><div style="display:flex;gap:12px;align-items:center"><div class="date"><div class="m">Nov</div><div class="d num">21</div></div><div><b>Reunión de jóvenes</b><div class="sub num" style="font-size:14px">Sáb · 19:00 a 21:00</div></div></div><span class="st neu" data-i="edit">Borrador</span></div>
+              <div style="margin-top:16px;font-weight:700">3 asuntos por atender</div>
+              <div class="list" style="margin-top:8px">
+                <div class="item"><span class="st bad" data-i="alert">Crítico</span><div class="grow"><b>Sonido · sin asignar</b></div><span class="chev" data-i="chev"></span></div>
+                <div class="item"><span class="st warn" data-i="clock">Requerido</span><div class="grow"><b>Bienvenida · por confirmar</b></div><span class="chev" data-i="chev"></span></div>
+                <div class="item"><span class="st neu" data-i="task">Tarea</span><div class="grow"><b>Preparar lecturas</b></div><span class="chev" data-i="chev"></span></div>
+              </div>
+              <div class="btns" style="margin-top:12px"><span class="btn primary">Continuar borrador</span></div>
+            </div>
+            <div class="sec">
+              <div class="sec-h"><h3>Próximas reuniones</h3><a>Ver todas</a></div>
+              <div class="list"><div class="item"><div class="date"><div class="m">Nov</div><div class="d num">22</div></div><div class="grow"><b>Reunión general</b><small class="num">Dom · 10:00</small></div><span class="st warn" data-i="eye">En revisión</span></div></div>
+            </div>
+            <div class="alert bad"><span data-i="alert"></span><div><b>No se pudieron cargar los puestos de la reunión del 29</b>El resto del Inicio está al día. <a>Reintentar</a></div></div>
+          </div>
+          <nav class="tabbar"><span class="tab on" data-i="home">Inicio</span><span class="tab" data-i="cal">Cronograma</span><span class="tab" data-i="users">Mi equipo</span><span class="tab" data-i="more">Más</span></nav>
+        </div>
+        <p class="note">El aviso de vivo es parte de la página: no tapa nada. Los asuntos siguen la prioridad acordada: crítico, requerido y tarea. Si una lectura falla, se muestra el error con reintento, <strong>nunca un cero</strong> (heurística 09).</p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>02 · Cronograma: General, Mi equipo y Mi programa</h2>
+    <p>La misma reunión publicada en tres vistas. Hora a la izquierda, nodo con ícono por tipo de bloque, tarjeta sobria. Lo tuyo se marca con borde de acento; lo ajeno no se esconde, se pliega.</p>
+    <div class="row">
+      <figure>
+        <figcaption><b>2A · General</b><small>Cualquier persona con acceso a la reunión</small></figcaption>
+        <div class="phone">
+          <div class="appbar"><span class="back" data-i="back">Reuniones</span><span class="iconbtn" aria-label="Más acciones" data-i="dots"></span></div>
+          <div class="screen">
+            <div style="display:flex;gap:12px;align-items:center"><div class="date"><div class="m">Nov</div><div class="d num">15</div></div><div><h2 class="hello" style="font-size:24px;margin:0">Reunión general</h2><div class="sub num">Domingo · 10:00 a 11:30</div></div></div>
+            <div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="st ok" data-i="check">Publicado</span><small class="sub" style="font-size:14px">versión de las 09:42</small></div>
+            <div class="seg"><span class="on">General</span><span>Mi equipo</span><span>Mi programa</span></div>
+            <div class="chips"><span class="chip on">Programa principal</span><span class="chip">Niños · paralelo</span></div>
+            <div class="tl">
+              <div class="blk"><div class="time num">10:00</div><div class="rail"><span class="node" data-i="users"></span></div><div class="body"><b>Bienvenida</b><div class="l2 num">10 min · Programa</div></div></div>
+              <div class="blk"><div class="time num">10:10</div><div class="rail"><span class="node mine" data-i="music"></span></div><div class="body mine"><b>Alabanza</b><div class="l2 num">25 min · Música · Sonido</div><div class="l3"><span class="st acc" data-i="user">Participás</span></div></div></div>
+              <div class="blk"><div class="time num">10:35</div><div class="rail"><span class="node" data-i="book"></span></div><div class="body"><b>Mensaje</b><div class="l2 num">40 min · Serie Esperanza · Predicador</div></div></div>
+              <div class="blk"><div class="time num">11:15</div><div class="rail"><span class="node" data-i="mega"></span></div><div class="body"><b>Cierre y avisos</b><div class="l2 num">15 min · Programa</div></div></div>
+            </div>
+            <div class="endrow num"><span>Final previsto</span><b>11:30</b></div>
+          </div>
+          <nav class="tabbar"><span class="tab" data-i="home">Inicio</span><span class="tab on" data-i="cal">Cronograma</span><span class="tab" data-i="users">Mi equipo</span><span class="tab" data-i="more">Más</span></nav>
+        </div>
+        <p class="note">Los programas paralelos se eligen con chips: cada uno tiene su línea y su horario. Predicador oculto, según lo acordado: quien no puede verlo lee «Predicador» a secas, sin nombre, candado ni «reservado». La duración va en texto; la altura proporcional queda sin decidir.</p>
+      </figure>
+
+      <figure>
+        <figcaption><b>2B · Mi equipo</b><small>Integrante de Sonido</small></figcaption>
+        <div class="phone">
+          <div class="appbar"><span class="back" data-i="back">Reuniones</span><span class="iconbtn" aria-label="Más acciones" data-i="dots"></span></div>
+          <div class="screen">
+            <div style="display:flex;gap:12px;align-items:center"><div class="date"><div class="m">Nov</div><div class="d num">15</div></div><div><h2 class="hello" style="font-size:24px;margin:0">Reunión general</h2><div class="sub num">Domingo · 10:00 a 11:30</div></div></div>
+            <div class="seg"><span>General</span><span class="on">Mi equipo</span><span>Mi programa</span></div>
+            <div class="chips"><span class="chip on">Sonido</span><span class="chip">Multimedia</span></div>
+            <div class="card" style="margin-top:12px;padding:12px 16px"><div class="slot"><b>Sonido</b><span class="st warn" data-i="clock">1 por confirmar</span></div><div class="sub" style="font-size:14px;margin-top:4px">3 de 4 puestos confirmados · 1 tarea pendiente</div></div>
+            <div class="tl">
+              <div class="collapsed"><div></div><div class="rail"></div><div class="body"><span data-i="chevd" class="sm"></span>Bienvenida · sin Sonido</div></div>
+              <div class="blk"><div class="time num">10:10</div><div class="rail"><span class="node mine" data-i="music"></span></div><div class="body mine"><b>Alabanza</b><div class="l2">Lucía · consola · Andrés · monitores</div><div class="l3"><span class="st ok" data-i="check">Lucía</span><span class="st warn" data-i="clock">Andrés</span></div>
+                <div class="notebox"><div class="to"><span data-i="note" class="sm"></span>Nota de Música para Sonido</div>Dos guitarras acústicas; el bajo va por línea.</div></div></div>
+              <div class="blk"><div class="time num">10:35</div><div class="rail"><span class="node mine" data-i="book"></span></div><div class="body mine"><b>Mensaje</b><div class="l2">Lucía · micrófono de solapa</div>
+                <div class="notebox"><div class="to"><span data-i="note" class="sm"></span>Nota de Programa para Sonido</div>Hay un testimonio a mitad: micrófono de mano listo.</div></div></div>
+              <div class="collapsed"><div></div><div class="rail"></div><div class="body"><span data-i="chevd" class="sm"></span>Cierre y avisos · sin Sonido</div></div>
+            </div>
+          </div>
+          <nav class="tabbar"><span class="tab" data-i="home">Inicio</span><span class="tab on" data-i="cal">Cronograma</span><span class="tab" data-i="users">Mi equipo</span><span class="tab" data-i="more">Más</span></nav>
+        </div>
+        <p class="note">Los bloques sin el equipo quedan plegados en una línea, para no perder el orden de la reunión (heurística 06). Las notas dirigidas dicen <strong>de quién y para quién</strong>; solo las ve el equipo destinatario.</p>
+      </figure>
+
+      <figure>
+        <figcaption><b>2C · Mi programa</b><small>Lucía · sus participaciones y tareas</small></figcaption>
+        <div class="phone">
+          <div class="appbar"><span class="back" data-i="back">Reuniones</span><span class="iconbtn" aria-label="Más acciones" data-i="dots"></span></div>
+          <div class="screen">
+            <div style="display:flex;gap:12px;align-items:center"><div class="date"><div class="m">Nov</div><div class="d num">15</div></div><div><h2 class="hello" style="font-size:24px;margin:0">Reunión general</h2><div class="sub num">Domingo · 10:00 a 11:30</div></div></div>
+            <div class="seg"><span>General</span><span>Mi equipo</span><span class="on">Mi programa</span></div>
+            <div class="sec-h sec"><h3>Tus participaciones</h3></div>
+            <div class="tl" style="margin-top:0">
+              <div class="blk"><div class="time num">10:10</div><div class="rail"><span class="node mine" data-i="music"></span></div><div class="body mine"><b>Alabanza</b><div class="l2">Sonido · consola</div><div class="l3"><span class="st ok" data-i="check">Confirmado</span></div></div></div>
+              <div class="blk"><div class="time num">10:35</div><div class="rail"><span class="node mine" data-i="book"></span></div><div class="body mine"><b>Mensaje</b><div class="l2">Sonido · micrófono de solapa</div><div class="l3"><span class="st ok" data-i="check">Confirmado</span></div></div></div>
+              <div class="blk"><div class="time num">11:00</div><div class="rail"><span class="node" data-i="circle"></span></div><div class="body"><b>Otra actividad en curso</b><div class="l2">No participás en este bloque</div></div></div>
+            </div>
+            <div class="sec">
+              <div class="sec-h"><h3>Tareas de la reunión</h3><a>Ver terminadas (1)</a></div>
+              <div class="list">
+                <div class="item"><span data-i="task"></span><div class="grow"><b>Revisar micrófonos</b><small>Necesaria · antes del sábado · sin encargado</small></div><span class="btn ghost small">Me encargo</span></div>
+                <div class="item"><span data-i="task"></span><div class="grow"><b>Probar transmisión</b><small>Opcional · vos te encargás</small></div><span class="btn ghost small" data-i="check">Hecha</span></div>
+              </div>
+            </div>
+          </div>
+          <nav class="tabbar"><span class="tab" data-i="home">Inicio</span><span class="tab on" data-i="cal">Cronograma</span><span class="tab" data-i="users">Mi equipo</span><span class="tab" data-i="more">Más</span></nav>
+        </div>
+        <p class="note">«Me encargo» es la única acción de cada tarea. Al tocarla, la fila muestra «Guardando…» y luego «Vos te encargás» con opción de <strong>Soltar</strong> (heurística 03). Un bloque paralelo no autorizado aparece solo como «Otra actividad en curso».</p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>03 · Disponibilidad por fecha</h2>
+    <p>El Responsable de equipo consulta varias fechas; cada persona responde por fecha y por equipo; el Responsable asigna. «Disponible» no es una asignación: la persona queda «Disponible · sin puesto» hasta que la asignen.</p>
+    <div class="row">
+      <figure>
+        <figcaption><b>3A · Integrante responde</b><small>Lucía · consulta de Sonido para diciembre</small></figcaption>
+        <div class="phone">
+          <div class="appbar"><span class="back" data-i="back">Inicio</span></div>
+          <div class="screen">
+            <h2 class="hello" style="font-size:24px">¿Podés servir en estas fechas?</h2>
+            <p class="sub">Sonido · consulta de Andrés · respondé cada fecha por separado</p>
+            <div class="ask"><div class="ask-h"><div class="date"><div class="m">Dic</div><div class="d num">6</div></div><div><b>Domingo · Reunión general</b><div class="sub num" style="font-size:14px">10:00 a 11:30</div></div></div>
+              <div class="opts"><span class="opt sel-ok" data-i="check">Disponible</span><span class="opt" data-i="x">No disponible</span></div><div class="saved"><span data-i="check" class="sm"></span>Respuesta guardada · 09:12</div></div>
+            <div class="ask"><div class="ask-h"><div class="date"><div class="m">Dic</div><div class="d num">13</div></div><div><b>Domingo · Reunión general</b><div class="sub num" style="font-size:14px">10:00 a 11:30</div></div></div>
+              <div class="opts"><span class="opt" data-i="check">Disponible</span><span class="opt sel-bad" data-i="x">No disponible</span></div><div class="saved"><span data-i="check" class="sm"></span>Respuesta guardada · 09:12</div></div>
+            <div class="ask"><div class="ask-h"><div class="date"><div class="m">Dic</div><div class="d num">20</div></div><div><b>Domingo · Fecha sin reunión todavía</b><div class="sub" style="font-size:14px">Horario por confirmar</div></div></div>
+              <div class="opts"><span class="opt" data-i="check">Disponible</span><span class="opt" data-i="x">No disponible</span></div><span class="later">Responder después</span></div>
+          </div>
+          <nav class="tabbar"><span class="tab on" data-i="home">Inicio</span><span class="tab" data-i="cal">Cronograma</span><span class="tab" data-i="users">Mi equipo</span><span class="tab" data-i="more">Más</span></nav>
+        </div>
+        <p class="note">Cada respuesta se guarda sola y lo confirma con hora; no hay un «Enviar» final que se pueda olvidar (heurísticas 01 y 05). Se puede cambiar hasta que el Responsable asigne. Si el guardado falla, la opción vuelve atrás y aparece «No se guardó · Reintentar».</p>
+      </figure>
+
+      <figure>
+        <figcaption><b>3B · Responsable consulta y asigna</b><small>Andrés · Responsable de Sonido · domingo 6</small></figcaption>
+        <div class="phone">
+          <div class="appbar"><span class="back" data-i="back">Mi equipo</span><span class="btn ghost small" data-i="plus">Consultar fechas</span></div>
+          <div class="screen">
+            <h2 class="hello" style="font-size:24px">Disponibilidad de Sonido</h2>
+            <div class="chips" style="margin-top:8px"><span class="chip on"><b class="num">Dom 6</b></span><span class="chip num">Dom 13</span><span class="chip num">Dom 20</span><span class="chip num">Dom 27</span></div>
+            <div class="card" style="margin-top:12px;padding:12px 16px"><div class="slot"><b>Reunión general · 10:00</b><span class="st warn" data-i="clock">1 puesto libre</span></div><div class="sub" style="font-size:14px;margin-top:4px">Consola: Lucía · Monitores: Tomás · Stream: sin asignar</div></div>
+            <div class="chips"><span class="chip on">Disponibles <span class="n">3</span></span><span class="chip">Sin responder <span class="n">2</span></span><span class="chip">No disponibles <span class="n">1</span></span></div>
+            <div class="list" style="margin-top:8px">
+              <div class="person"><span class="avatar">LU</span><div class="grow"><b>Lucía</b><span class="st ok" data-i="check">Asignada · Consola</span></div></div>
+              <div class="person"><span class="avatar">TO</span><div class="grow"><b>Tomás</b><span class="st ok" data-i="check">Asignado · Monitores</span></div></div>
+              <div class="person"><span class="avatar">SO</span><div class="grow"><b>Sofía</b><span class="st acc" data-i="check">Disponible · sin puesto</span></div><span class="btn primary small">Asignar</span></div>
+            </div>
+            <div class="alert warn"><span data-i="alert"></span><div><b>Sofía también sirve en Multimedia ese día</b>De 10:35 a 11:15. Podés asignarla igual indicando un motivo.</div></div>
+            <div class="alert bad"><span data-i="alert"></span><div><b>No se pudieron cargar 2 respuestas</b>Las demás están al día. <a>Reintentar</a></div></div>
+          </div>
+          <nav class="tabbar"><span class="tab" data-i="home">Inicio</span><span class="tab" data-i="cal">Cronograma</span><span class="tab on" data-i="users">Mi equipo</span><span class="tab" data-i="more">Más</span></nav>
+        </div>
+        <p class="note">Los chips de fecha y de respuesta tienen contador (idea de ROX). El cruce con otro equipo se avisa <strong>antes</strong> de asignar, con la salida explicada (heurística 05).</p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>Pendientes de esta lámina</h2>
+    <p><strong>Token nuevo propuesto, sin aplicar:</strong> <code>--emphasis-bg</code> / <code>--emphasis-fg</code> para la tarjeta oscura de la dirección H. Hay que medir el contraste AA antes de aprobarlo. Sigue en la lámina 2.</p>
+  </section>
+</div>
+
+<script>
+const P={
+ cal:'<rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
+ bell:'<path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/>',
+ home:'<path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ more:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+ dots:'<circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/>',
+ check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+ x:'<path d="M6 6l12 12M18 6 6 18"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ circle:'<circle cx="12" cy="12" r="8"/>',
+ dot:'<circle cx="12" cy="12" r="4" fill="currentColor"/>',
+ arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+ eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ chev:'<path d="m9 6 6 6-6 6"/>', chevd:'<path d="m6 9 6 6 6-6"/>', back:'<path d="m15 6-6 6 6 6"/>',
+ task:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+ alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/>',
+ music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+ book:'<path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/>',
+ mega:'<path d="M3 10v4h4l8 4V6L7 10z"/><path d="M19 9a4 4 0 0 1 0 6"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ note:'<path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h4"/>',
+ pause:'<path d="M9 5v14M15 5v14"/>', next:'<path d="M5 5l9 7-9 7z"/><path d="M19 5v14"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>'
+};
+document.querySelectorAll('[data-i]').forEach(el=>{
+  const k=el.dataset.i, sm=el.classList.contains('sm')||el.classList.contains('st');
+  el.insertAdjacentHTML('afterbegin','<svg class="i'+(sm?' sm':'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(P[k]||'')+'</svg>');
+});
+const t=document.getElementById('t'),root=document.documentElement;
+function set(d){root.classList.toggle('dark',d);t.textContent=d?'Ver en claro':'Ver en oscuro';}
+try{set(/[?&]tema=oscuro/.test(location.search)||(!/[?&]tema=claro/.test(location.search)&&matchMedia('(prefers-color-scheme: dark)').matches))}catch(e){}
+t.addEventListener('click',()=>set(!root.classList.contains('dark')));
+</script>
+</body>
+</html>

@@ -652,3 +652,30 @@ El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el 
 2. Enlace para Integrantes y el equipo Programa: «Permitir Programa». **Reemplaza** la exclusión de Programa anotada arriba: el enlace también da nivel Integrante de Programa (nunca Responsable ni Administración). Migración `20261114130000`.
 3. Reutilizar la solicitud de quien ya entró y perder quién invitó antes: «Aceptable».
 4. Pantalla en Personas para que el Responsable de Programa invite a Pastor, Responsables e Integrantes de Programa: «Agregarla ahora». Hecha (panel «Invitar con acceso»).
+
+## Disponibilidad por fecha — 11/11/2026 (V2 etapa 4)
+
+- **Datos en `private.availability_requests`**, sin acceso de cliente: una fila por equipo, persona y fecha; solo se lee y escribe por RPC (`request_availability`, `respond_availability`, `resend_availability`, `list_my_availability_requests`, `team_availability`, `list_askable_teams`). Consultan y ven el tablero planificación y quien asigna en ese equipo.
+- **La ausencia gana:** una ausencia cargada devuelve «no puedo» en todos los equipos aunque la persona haya respondido «puedo»; al retirarla vuelve lo respondido. La nota de la ausencia nunca sale del tablero.
+- **«Puedo» es un compromiso:** al asignar a esa persona (equipo y fecha) el puesto nace confirmado (`private.confirm_if_available`); no cambia cuándo sale el aviso, que sigue siendo al publicar. Una vez asignada no puede cambiar su respuesta.
+- **Reenvío manual, sin recordatorios automáticos:** `resend_availability` solo sube la consulta en la lista de la persona; no envía un aviso aparte (decisión de alcance de esta entrega).
+- **La persona no ve datos de reuniones sin publicar** en sus consultas.
+
+- **Aviso de cruce:** `team_cross_assignments` dice quién del equipo ya sirve en otro equipo esa fecha, con solo el nombre del otro equipo, a quien consulta al equipo. Cuenta reuniones en borrador (sirve para armar antes de publicar) y excluye canceladas o terminadas; la revisión de seguridad lo marcó como fuga menor del borrador del otro equipo y se aceptó así.
+
+## Resumen, publicación y «Me encargo» — 11/11/2026 (V2 etapa 7)
+
+- **«Me encargo» sin tocar la lectura de tareas:** la lista de tareas del equipo sale de `meeting_tasks_for_me` (sin notas, solo reuniones publicadas, solo equipos de quien llama) en lugar de ampliar la política de `area_tasks`. `claimed` distingue lo tomado por la persona de lo asignado por el Responsable: solo lo primero se puede soltar, y soltar reabre la tarea si estaba hecha.
+- **Edición del Responsable sobre una tarea tomada:** `save_area_task` borra y reinserta asignados, así que reasigna y quien la tomó pierde el «Soltar»; se acepta (el Responsable manda) y queda anotado.
+- **Resumen de Programa solo para quien planifica o administra** (`meeting_summary`); lo interno es `meeting_summary_core`, no ejecutable por clientes. Los asuntos van por prioridad: crítico, requerido, tarea; los puestos opcionales no cuentan.
+- **Un aviso por persona ya se cumple y es atómico con la publicación:** no existe un estado «publicado pero avisos fallidos» (wireframe 7B); la ventana informa a cuántas personas se avisará. El resultado incierto de publicar se comprueba como desde la etapa 1.
+- **«Guardar borrador» pasa a «Guardar ahora»** con autoguardado silencioso a los 4 s; un error frena el reintento automático hasta que se guarde a mano.
+
+
+## Ensayos privados de equipo — 11/11/2026 (V2 etapa 5)
+
+- Un ensayo es una reunión con `owner_team_id`; ese campo no se cambia por la vía directa. Programa (`plan`) **no** lo ve salvo que sea del equipo o esté asignado; Administración sí.
+- Invitar: solo el Responsable del equipo dueño (o Administración). Responder: solo el Responsable del equipo invitado, una vez. Cancelar: solo una invitación sin respuesta; retirar a un equipo que ya aceptó queda para después (ensayo en vivo).
+- Lectura invitada: aceptada la invitación, el Responsable ve el ensayo publicado; el resto de su equipo, solo si queda asignado.
+- Seguridad por defecto: toda función definer nueva o reescrita que lea `meetings` pasa por `private.rehearsal_ok`; las tablas con `meeting_id` llevan la política restrictiva `rehearsal_audience`.
+- El programa del ensayo se edita con una lista simple (actividad y minutos) hasta que el editor completo admita al Responsable.
