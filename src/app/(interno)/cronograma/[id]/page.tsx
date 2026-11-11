@@ -66,7 +66,10 @@ export default async function Editor({
     access.state === "approved"
       ? await access.client.rpc("parallel_programs", { p_parent: id })
       : null;
-  const isMain = !!parallel && !parallel.error;
+  const isMain =
+    !!parallel &&
+    !parallel.error &&
+    Array.isArray((parallel.data as ParallelData | null)?.programs);
   const canAddParallel =
     isMain &&
     access.state === "approved" &&
