@@ -80,3 +80,23 @@ it("sin tareas lo dice claro", async () => {
   });
   expect(out).toContain("No hay tareas para tu equipo");
 });
+
+it("en Mi equipo y Mi programa lo ajeno se pliega en una línea y no se pierde el orden", async () => {
+  const team = await html("team");
+  const rows = [...team.matchAll(/<li[^>]*>(.*?)<\/li>/g)].map((x) => x[1]);
+  expect(rows).toHaveLength(3);
+  expect(rows[2]).toContain("Bloque c · fuera de tu equipo");
+  expect(rows[2]).not.toContain("<button");
+  expect(rows[0]).toContain("<button");
+  const mine = await html("mine");
+  expect(mine).toContain("Bloque b · no participás");
+  expect(mine).toContain("Bloque c · no participás");
+  expect(mine).not.toContain("Se ocultan");
+  // General no pliega nada.
+  expect(await html("all")).not.toContain("agenda-folded");
+});
+it("la etiqueta de una actividad propia dice «Participás»", async () => {
+  const out = await html("all");
+  expect(out).toContain("Participás");
+  expect(out).not.toContain(">Mío<");
+});

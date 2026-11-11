@@ -20,7 +20,9 @@ Especificación, tareas y registro: [odd/tasks/v2-e3-invitaciones.md](../odd/tas
 
 - Hecho: la consulta del cronograma ofrece General, Mi equipo y Mi programa (antes Todo, Mío, Mi equipo); Mi equipo y Mi programa muestran «Tareas de la reunión» (las del equipo y las asignadas a la persona) y avisan si no se pudieron cargar. Inicio pide hasta cuatro reuniones, muestra «N fechas de disponibilidad por responder» (o que no se pudieron leer) y tiene como máximo tres asuntos por atender. Sin migraciones. Documento ODD: `odd/tasks/v2-e6-vistas-inicio.md`.
 - Pruebas: `tests/scoped-agenda-views.test.ts` (4), ampliación de `tests/inicio-degraded.test.ts`; `tests/home-actions.test.ts` pasó de 3 a 4 reuniones a propósito. Revisión de acceso a datos por subagente: sin bloqueantes; sugiere fijar con pruebas de integración la lectura de `area_tasks` (no hechas).
-- **No hecho / no verificado:** plegado de bloques ajenos en una línea, etiqueta «Participás», tarjeta oscura de énfasis, asuntos del Inicio de Programa por prioridad crítico/requerido/tarea, tareas debajo de cada actividad (los datos son por equipo y reunión); E2E y navegador real (sin Docker); sin aplicar nada a bases remotas.
+- Después: los bloques ajenos se pliegan en una línea y la etiqueta de lo propio es «Participás».
+- **Pendiente para después (leer al llegar a la etapa):** asuntos del Inicio de Programa por prioridad crítico/requerido/tarea (etapa 7); tarjeta oscura de énfasis (cuando se cierre la paleta); chips con contador y «puedo primero» en el selector del editor (opcional). Descartado: tareas colgadas de cada actividad.
+- **No verificado:** E2E (`tests/e2e-auth/mio-mi-equipo.spec.ts` actualizado pero no corrido) y navegador real (sin Docker); sin aplicar nada a bases remotas.
 
 ### V2 etapa 4 — Disponibilidad por fecha y asignación — 11/11/2026 (rama `feat/v2-e4-disponibilidad`, sin push)
 

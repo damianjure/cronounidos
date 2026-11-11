@@ -24,7 +24,7 @@ function sql(query: string) {
 }
 const uuid = (text: string) => text.match(/[0-9a-f-]{36}/g)!;
 
-test("cronograma: Todo / Mío / Mi equipo filtra sin perder el orden y avisa lo oculto", async ({
+test("cronograma: General / Mi equipo / Mi programa pliega lo ajeno sin perder el orden", async ({
   page,
 }, info) => {
   test.setTimeout(90000);
@@ -114,32 +114,36 @@ select p.id||','||t.id||','||o.id from p,t,o,m;`),
   const rows = list.getByRole("listitem");
   await expect(rows).toHaveCount(4);
   const group = page.getByRole("group", { name: "Ver actividades" });
-  await expect(group.getByRole("radio", { name: /^Todo \(4\)/ })).toBeChecked();
-  // Tags are written words, not only colour, and «Mío» wins over the team.
-  await expect(rows.nth(0)).toContainText("Mío");
+  await expect(
+    group.getByRole("radio", { name: /^General \(4\)/ }),
+  ).toBeChecked();
+  // Tags are written words, not only colour, and «Participás» wins over the team.
+  await expect(rows.nth(0)).toContainText("Participás");
   await expect(rows.nth(2)).toContainText("Mi equipo");
-  await expect(rows.nth(1)).not.toContainText("Mío");
+  await expect(rows.nth(1)).not.toContainText("Participás");
   await expect(rows.nth(1)).not.toContainText("Mi equipo");
 
-  await group.getByRole("radio", { name: /^Mío \(1\)/ }).check();
-  await expect(rows).toHaveCount(1);
+  await group.getByRole("radio", { name: /^Mi programa \(1\)/ }).check();
+  await expect(rows).toHaveCount(4);
   await expect(rows.first()).toContainText("Actividad mía");
+  await expect(rows.nth(1)).toContainText("no participás");
   await expect(page.locator("p.notice[role=status]")).toContainText(
-    "Filtro activo: Mío",
+    "Filtro activo: Mi programa",
   );
   await expect(page.locator("p.notice[role=status]")).toContainText(
-    "Se ocultan 3 actividades",
+    "3 actividades quedan plegadas",
   );
 
   await group.getByRole("radio", { name: /^Mi equipo \(2\)/ }).check();
-  await expect(rows).toHaveCount(2);
+  await expect(rows).toHaveCount(4);
   await expect(rows.nth(0)).toContainText("Actividad mía");
-  await expect(rows.nth(1)).toContainText("Actividad de mi equipo");
+  await expect(rows.nth(1)).toContainText("fuera de tu equipo");
+  await expect(rows.nth(2)).toContainText("Actividad de mi equipo");
   await expect(page.locator("p.notice[role=status]")).toContainText(
-    "Se ocultan 2 actividades",
+    "2 actividades quedan plegadas",
   );
 
-  await page.getByRole("button", { name: "Volver a Todo" }).click();
+  await page.getByRole("button", { name: "Volver a General" }).click();
   await expect(rows).toHaveCount(4);
   await expect(page.locator("p.notice[role=status]")).toHaveCount(0);
   // The choice never reaches the URL.

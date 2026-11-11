@@ -65,8 +65,8 @@ export function ScopedAgenda({
         <p className="notice" role="status">
           Filtro activo: {LABELS[scope]}.{" "}
           {hidden > 0
-            ? `Se ocultan ${hidden} actividad${hidden === 1 ? "" : "es"}, por eso los horarios pueden saltar.`
-            : "No se oculta ninguna actividad."}{" "}
+            ? `${hidden} actividad${hidden === 1 ? " queda plegada" : "es quedan plegadas"} en una línea para conservar el orden.`
+            : "No se pliega ninguna actividad."}{" "}
           <Button variant="outline" onClick={() => setScope("all")}>
             Volver a General
           </Button>
@@ -80,9 +80,19 @@ export function ScopedAgenda({
         </p>
       )}
       <AgendaView
-        blocks={visible}
+        blocks={blocks}
         editHref={editHref}
         hideEmpty={scope !== "all"}
+        folded={
+          scope === "all"
+            ? undefined
+            : {
+                ids: new Set(
+                  blocks.filter((b) => !visible.includes(b)).map((b) => b.id),
+                ),
+                note: scope === "mine" ? "no participás" : "fuera de tu equipo",
+              }
+        }
       />
       {tasks && scope !== "all" && (
         <section aria-labelledby="view-tasks-title">
