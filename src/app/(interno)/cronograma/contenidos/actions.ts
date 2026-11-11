@@ -147,20 +147,19 @@ export async function saveCatalogItem(
         return catalogSaveFailure();
     }
   } else {
-    const { data, error } = await a.client
-      .from(kind.data)
-      .insert({
-        ...values,
-        org_id: a.orgId,
-      })
-      .select("id")
-      .single();
-    if (error) return catalogSaveFailure();
-    if (
-      kind.data === "messages" &&
-      !(await savePreacher(a.client, data.id, form))
-    )
-      return catalogSaveFailure();
+    const row = { ...values, org_id: a.orgId };
+    if (kind.data === "messages") {
+      const { data, error } = await a.client
+        .from("messages")
+        .insert(row)
+        .select("id")
+        .single();
+      if (error || !(await savePreacher(a.client, data.id, form)))
+        return catalogSaveFailure();
+    } else {
+      const { error } = await a.client.from(kind.data).insert(row);
+      if (error) return catalogSaveFailure();
+    }
   }
   revalidatePath("/cronograma/contenidos");
   revalidatePath("/canciones");
