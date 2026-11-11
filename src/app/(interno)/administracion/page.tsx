@@ -13,6 +13,11 @@ import {
 } from "@/components/directory/access-forms";
 import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
+import {
+  DELIVERY_NOTE,
+  emailInvitationState,
+  stateLabel,
+} from "@/lib/invitations";
 import { ApproveRoleFields } from "@/components/admin/approve-role-fields";
 import { AdminTabs, AdminViews } from "@/components/admin/admin-tabs";
 import {
@@ -305,18 +310,26 @@ export default async function Admin({
                 <li key={request.id}>
                   <h3>{summary}</h3>
                   <p className="muted">
-                    {
-                      (
-                        {
-                          draft: "Sin invitación",
-                          sending: "Envío en curso",
-                          pending: "Pendiente de aprobación",
-                          needs_review: "Requiere revisión",
-                          approved: "Aprobado",
-                          cancelled: "Cancelada",
-                        } as Record<string, string>
-                      )[request.status]
-                    }
+                    {request.status === "pending" ||
+                    request.status === "approved" ||
+                    request.status === "cancelled"
+                      ? stateLabel[
+                          emailInvitationState({
+                            status: request.status,
+                            expires_at:
+                              invitationExtras.get(request.id)?.expires_at ??
+                              null,
+                          })
+                        ]
+                      : (
+                          {
+                            draft: "Sin invitación",
+                            sending: "Envío en curso",
+                            needs_review: "Requiere revisión",
+                          } as Record<string, string>
+                        )[request.status]}
+                    {" · "}
+                    {DELIVERY_NOTE}
                   </p>
                   {(() => {
                     const extra = invitationExtras.get(request.id);
@@ -339,7 +352,7 @@ export default async function Admin({
                           Invitación vigente hasta el{" "}
                           {dayLabel(extra.expires_at)}. Con el mismo correo
                           verificado, la persona queda habilitada sin un segundo
-                          paso (salvo si el rol es Administrador).
+                          paso, también si el acceso es de Administración.
                         </p>
                       );
                     return null;
