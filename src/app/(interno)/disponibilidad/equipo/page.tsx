@@ -25,7 +25,11 @@ const board = z.array(
     answer: z.enum(["can", "cannot", "pending"]),
     auto_absence: z.boolean(),
     assigned: z.boolean(),
+    meeting_id: z.uuid().nullable(),
   }),
+);
+const cross = z.array(
+  z.object({ person_id: z.uuid(), date: z.string(), other_team: z.string() }),
 );
 export default async function TeamAvailability({
   searchParams,
@@ -48,6 +52,21 @@ export default async function TeamAvailability({
   });
   const rows = board.safeParse(result.data);
   const failed = !!result.error || !rows.success;
+  // El aviso de cruce es un complemento: si falla, el tablero sigue igual.
+  const crossRows = cross.safeParse(
+    (
+      await access.client.rpc("team_cross_assignments", {
+        p_team: team.teamId,
+        p_dates: null,
+      })
+    ).data,
+  );
+  const otherTeam = new Map(
+    (crossRows.success ? crossRows.data : []).map((c) => [
+      `${c.person_id}|${c.date}`,
+      c.other_team,
+    ]),
+  );
   const today = new Date().toISOString().slice(0, 10);
   const byDate = new Map<string, z.infer<typeof board>>();
   for (const r of rows.success ? rows.data : [])
@@ -149,7 +168,22 @@ export default async function TeamAvailability({
                             : answerLabel[p.answer]}
                         {p.auto_absence ? " · por ausencia cargada" : ""}
                       </p>
+                      {otherTeam.has(`${p.person_id}|${date}`) && (
+                        <p className="notice">
+                          También sirve en{" "}
+                          {otherTeam.get(`${p.person_id}|${date}`)} ese día.
+                          Podés asignarla igual indicando un motivo.
+                        </p>
+                      )}
                     </div>
+                    {p.answer === "can" && !p.assigned && p.meeting_id && (
+                      <Link
+                        className="button button-outline"
+                        href={`/cronograma/${p.meeting_id}/puestos`}
+                      >
+                        Asignar
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>
