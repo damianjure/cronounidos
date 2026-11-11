@@ -93,7 +93,7 @@ describe("program as a base area (all migrations)", () => {
   });
   afterAll(async () => await db.close());
   describe("ensure_base_teams for a new organization", () => {
-    it("creates the five base teams, once", async () => {
+    it("creates the six base teams, once (V2 adds Sonido Stream)", async () => {
       const fresh = id(110);
       await db.exec(
         `insert into public.organizations(id,name,slug) values('${fresh}','Nueva','program-fresh')`,
@@ -107,7 +107,7 @@ describe("program as a base area (all migrations)", () => {
       await db.exec(`select private.ensure_base_teams('${fresh}')`);
       const got = (await rows()).rows;
       expect(got.map((r) => [r.area_key, r.name])).toEqual(
-        [...BASE]
+        [...BASE, ["sound_stream", "Sonido Stream"] as const]
           .sort((a, b) => a[0].localeCompare(b[0]))
           .map(([k, n]) => [k, n]),
       );
