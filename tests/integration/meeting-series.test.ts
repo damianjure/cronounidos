@@ -1,4 +1,4 @@
-import { beforeAll, afterAll, it, expect } from "vitest";
+import { beforeAll, afterAll, describe, it, expect } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
 let db: PGlite;
@@ -112,4 +112,101 @@ it("all or nothing: a bad date, a duplicate or a member's call creates none", as
     ]),
   ).rejects.toThrow(/Forbidden/);
   expect(await count()).toBe(3);
+});
+
+// V2 etapa 1 (S5): every date of the series gets the same template copy as an
+// individual creation: area tasks always, indications only when asked.
+describe("series from a template", () => {
+  const media = id(201);
+  const template = id(777);
+  const dates = ["2031-03-02", "2031-03-09"];
+  const stats = async (ids: string[]) =>
+    (
+      await db.query<{ tasks: number; indications: number; note: number }>(
+        `select
+           (select count(*)::int from public.area_tasks where meeting_id = any($1::uuid[])) tasks,
+           (select count(*)::int from public.block_indications where meeting_id = any($1::uuid[]) and team_id is not null) indications,
+           (select count(*)::int from public.meeting_blocks b join public.meetings m on m.draft_revision_id = b.revision_id
+              where m.id = any($1::uuid[]) and b.live_note is not null) note`,
+        [ids],
+      )
+    ).rows[0];
+  beforeAll(async () => {
+    const defn = JSON.stringify({
+      blocks: [
+        {
+          name: "Bienvenida",
+          durationSeconds: 300,
+          liveNote: "General de plantilla",
+          areaIndications: { [media]: "Logo en pantalla" },
+        },
+      ],
+    });
+    await db.exec(
+      `insert into public.meeting_templates(id,org_id,name,definition_json) values('${template}','${org}','Domingo serie','${defn}');
+       insert into public.template_area_tasks(org_id,template_id,team_id,title,required) values('${org}','${template}','${media}','Preparar proyector',true)`,
+    );
+  });
+  it("copies tasks and indications to every date by default", async () => {
+    const ids = (await rpc(admin, "create_meeting_series", [
+      org,
+      { ...series, title: "Serie con plantilla" },
+      template,
+      dates,
+    ])) as string[];
+    expect(await stats(ids)).toEqual({ tasks: 2, indications: 2, note: 2 });
+  });
+  it("«Empezar vacías» keeps the tasks but drops indications and the general note", async () => {
+    const ids = (await rpc(admin, "create_meeting_series", [
+      org,
+      { ...series, title: "Serie vacía" },
+      template,
+      ["2031-04-06", "2031-04-13"],
+      false,
+    ])) as string[];
+    expect(await stats(ids)).toEqual({ tasks: 2, indications: 0, note: 0 });
+  });
+  it("anon cannot call it, and a member without editor access creates nothing", async () => {
+    await expect(
+      actor(
+        null,
+        `select public.create_meeting_series($1,$2::jsonb,$3,$4::date[],false) result`,
+        [org, series, template, dates],
+      ),
+    ).rejects.toThrow();
+    const before = await count();
+    await expect(
+      rpc(member, "create_meeting_series", [
+        org,
+        { ...series, title: "Serie ficticia" },
+        template,
+        ["2031-06-01", "2031-06-08"],
+        true,
+      ]),
+    ).rejects.toThrow(/Forbidden/);
+    expect(await count()).toBe(before);
+  });
+  it("an invalid template rolls the whole series back", async () => {
+    const before = await count();
+    await expect(
+      rpc(admin, "create_meeting_series", [
+        org,
+        { ...series, title: "Serie ficticia" },
+        id(778),
+        ["2031-07-06", "2031-07-13"],
+        true,
+      ]),
+    ).rejects.toThrow(/Invalid template/);
+    expect(await count()).toBe(before);
+  });
+  it("without a template nothing is copied", async () => {
+    const ids = (await rpc(admin, "create_meeting_series", [
+      org,
+      { ...series, title: "Serie sin plantilla" },
+      null,
+      ["2031-05-04", "2031-05-11"],
+      false,
+    ])) as string[];
+    expect(await stats(ids)).toEqual({ tasks: 0, indications: 0, note: 0 });
+  });
 });

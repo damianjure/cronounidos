@@ -183,6 +183,8 @@ export async function createMeeting(
       p_metadata: parsed.data,
       p_template: template,
       p_dates: dates,
+      // «Copiarlas» is the default; «Empezar vacías» applies to every date.
+      p_copy_indications: form.get("indications") !== "empty",
     });
     if (error) return { message: readableError(error) };
     revalidatePath("/cronograma");

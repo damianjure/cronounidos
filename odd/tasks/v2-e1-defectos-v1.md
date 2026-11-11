@@ -17,7 +17,7 @@ Objetivo: corregir los defectos de V1 ya reproducidos (plan `docs/V2-PLAN-ETAPA-
 - T7 S8 inline — hecho, ada759d
 - T6 S7 inline — hecho, 3fff48e
 - T8 S9 inline — hecho (todo descartado, ver Log); prueba de guardia de contraste
-- T4 S5 migración nueva — pendiente
+- T4 S5 migración `20261111090000_series_template_prep.sql` — hecho; rls-reviewer sin bloqueantes (L3)
 - T3 S4 inline — pendiente
 - T5 S6 inline — pendiente
 - T2 S3 migración nueva, commit propio, rls-reviewer — pendiente
@@ -28,3 +28,4 @@ L2 T8/S9 validación manual, sin escáner (no se levantó el stack):
 - Contraste `.pill` (verde, amarillo, gris, rojo) y `.button-primary`, claro y oscuro, calculado desde `tokens.css`: 5.20–8.35, todos ≥ 4.5:1 → descartado. Queda `tests/pill-button-contrast.test.ts` como guardia.
 - Nombre accesible del menú de cuenta (`shell.tsx`): el botón no tiene texto visible; las iniciales del avatar son `aria-hidden` → no hay desajuste visible/accesible → descartado.
 - `/ingresar` y `/registro`: texto visible «Correo»/«Correo electrónico», «Contraseña», «Nombre visible», «Repetí la contraseña»; el `aria-label` es igual o lo contiene (login: «Correo» ⊂ «Correo electrónico») → cumple → descartado. No se pudo confirmar qué nodo exacto marcó axe.
+L3 T4: definición efectiva de `create_meeting_series` = la de 20261022160000 (ninguna migración posterior la toca). La migración nueva reemplaza la firma de 4 args por una de 5 (`p_copy_indications default true`), por lo que hace `drop function` de la vieja; llamadas de 4 args siguen resolviendo. Copia tareas e indicaciones por fecha con `copy_template_area_prep`; todo o nada. rls-reviewer: sin bloqueantes; se agregaron pruebas de anon, miembro sin acceso y plantilla inválida con rollback.
