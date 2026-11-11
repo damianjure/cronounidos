@@ -655,12 +655,16 @@ describe("the one-use link for Integrantes", () => {
       )
     ).rows[0].s;
 
-  it("Administración, Responsable de Programa and the team's Responsable create it; nobody else, and never for Programa", async () => {
+  it("Administración, Responsable de Programa and the team's Responsable create it; nobody else", async () => {
     for (const by of [U.admin, U.programResp, U.musicResp])
       expect((await make(by, t.music)).token.length).toBeGreaterThanOrEqual(32);
     for (const by of [U.soundResp, U.musicCollab, U.programCollab, U.pastor])
       await expect(make(by, t.music)).rejects.toThrow();
     for (const by of [U.admin, U.programResp])
+      expect((await make(by, t.program)).token.length).toBeGreaterThanOrEqual(
+        32,
+      );
+    for (const by of [U.musicResp, U.programCollab, U.pastor])
       await expect(make(by, t.program)).rejects.toThrow();
     await expect(make(U.foreignAdmin, t.music)).rejects.toThrow();
     await expect(
@@ -727,6 +731,23 @@ describe("the one-use link for Integrantes", () => {
         )
       ).rows,
     ).toEqual([{ by: id(U.musicResp) }]);
+  });
+
+  it("a link for Programa gives Integrante de Programa and never Responsable or Administración", async () => {
+    const l = await make(U.programResp, t.program);
+    await newUser(160);
+    expect(await redeem(160, l.token)).toMatchObject({
+      joined: true,
+      teamId: t.program,
+    });
+    expect(await rolesOf(160)).toEqual(["program:collaborator"]);
+    expect(await has(160, "special_roles")).toBe(false);
+    expect(await linkState(l.id)).toBe("accepted");
+    await newUser(161);
+    expect(await redeem(161, l.token)).toMatchObject({
+      joined: false,
+      reason: "used",
+    });
   });
 
   it("a second account cannot use it, and two accounts at once leave exactly one winner", async () => {
