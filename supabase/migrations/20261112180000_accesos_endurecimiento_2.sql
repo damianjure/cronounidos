@@ -2,8 +2,10 @@
 --
 -- * is_team_responsible (draft reading) ignores Responsables of teams that Programa
 --   runs (program_managed, no base key): Programa could otherwise delegate the
---   reading of every draft by creating a team and naming a Responsable. A base team
---   (area_key) or a team Administración names the Responsable of keeps it.
+--   reading of every draft by creating a team and naming a Responsable. Only the
+--   Responsables of base teams (area_key) and of teams that are not program_managed
+--   keep it (a program_managed team never gives it, even if Administración names
+--   its Responsable).
 -- * set_team_responsible takes the same membership lock as set_member_faculty and
 --   remove_area_member, so a faculty cannot be inserted after the promotion.
 -- * create_team refuses names that map to a base team key (no look-alike team).

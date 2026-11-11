@@ -3,7 +3,7 @@ import { U, World, id, org, otherOrg } from "../helpers/access-world";
 
 // V2 stage 2, S1: Pastor is its own access (pastor_access), combinable with
 // Administración and with team levels. private.is_pastor reads it.
-const MIGRATION = "20261111120000_pastor_combinable.sql";
+const MIGRATION = "20261112120000_pastor_combinable.sql";
 const isPastor = async (w: World, user: number, o = org) =>
   (
     await w.db.query<{ r: boolean }>(

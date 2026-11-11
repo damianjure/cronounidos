@@ -6,7 +6,7 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ### V2 · Etapa 2 — Accesos — 11/11/2026 (rama `feat/v2-e2-accesos`, sin push ni PR)
 
-Especificación y registro: [odd/tasks/v2-e2-accesos.md](../odd/tasks/v2-e2-accesos.md). Ocho migraciones aditivas nuevas (`20261111100000` a `20261111170000`) y una unidad por commit.
+Especificación y registro: [odd/tasks/v2-e2-accesos.md](../odd/tasks/v2-e2-accesos.md). Nueve migraciones aditivas nuevas (`20261112100000` a `20261112180000`) y una unidad por commit.
 
 - **Hecho:** pruebas de la matriz de permisos vigente; Sonido Stream como sexta clave base (`sound_stream`); retiro de «Observa» (las filas `viewer` pasan a Integrante, salvo las de Programa, que se eliminan); Pastor combinable (`pastor_access`); facultades individuales por persona y equipo (`member_faculties`: asignar, confirmar a otros, editar funciones y, solo en Programa, controlar el vivo) con retiro de los interruptores por equipo sin conversión; Programa crea equipos y nombra Responsables (`teams.program_managed`); lectura del borrador para Responsables (`get_draft_snapshot`); pantalla mínima «Equipo del área» con facultades, nombrar Responsable, autorizar a Programa y crear equipo; casilla Pastor en la ficha de Administración.
 - **No hecho a propósito:** pantalla de solo lectura del borrador (etapas 6/7) y lectura del borrador por el Pastor solo (etapa 9).

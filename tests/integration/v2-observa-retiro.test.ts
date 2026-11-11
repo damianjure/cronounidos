@@ -4,7 +4,7 @@ import { U, World, id, org } from "../helpers/access-world";
 // V2 stage 2, S2: «Observa» (viewer) is retired. Existing viewer rows become
 // Integrante (collaborator) and the value is refused everywhere.
 const PERSON = id(300);
-const MIGRATION = "20261111110000_retiro_observa.sql";
+const MIGRATION = "20261112110000_retiro_observa.sql";
 
 describe("data migration of viewer rows", () => {
   let w: World;

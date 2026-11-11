@@ -4,7 +4,7 @@ import { U, World, id, org } from "../helpers/access-world";
 // V2 stage 2, S4/S5: individual faculties (asignar, confirmar a otros, editar
 // funciones; control del vivo in Programa) per person and team, off by default.
 // The per-team switches (area_switches) are retired without conversion.
-const MIGRATION = "20261111130000_facultades_individuales.sql";
+const MIGRATION = "20261112130000_facultades_individuales.sql";
 const FACULTIES = ["assign", "confirm", "edit_roles"] as const;
 
 let w: World;
