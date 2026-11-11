@@ -1,6 +1,12 @@
 "use client";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
+import {
+  claimTask,
+  finishTask,
+  releaseTask,
+} from "@/app/(interno)/cronograma/[id]/ver/actions";
 import { AgendaView } from "@/components/agenda/agenda-view";
 import {
   scopeAgenda,
@@ -21,6 +27,9 @@ export type ViewTask = {
   title: string;
   required: boolean;
   done: boolean;
+  responsibleName: string | null;
+  mine: boolean;
+  claimable: boolean;
 };
 export type ViewTasks = { failed: boolean; team: ViewTask[]; mine: ViewTask[] };
 
@@ -31,11 +40,13 @@ export function ScopedAgenda({
   editHref,
   personalized,
   tasks,
+  meetingId,
 }: {
   blocks: AgendaBlock[];
   editHref?: string;
   personalized: boolean;
   tasks?: ViewTasks;
+  meetingId?: string;
 }) {
   const [scope, setScope] = useState<AgendaScope>("all");
   // A shared literal name joins every copy in the document into one radio
@@ -111,8 +122,58 @@ export function ScopedAgenda({
                     <p className="muted">
                       {t.required ? "Necesaria" : "Opcional"}
                       {t.done ? " · Hecha" : ""}
+                      {!t.done && t.mine ? " · Vos te encargás" : ""}
+                      {!t.mine && t.responsibleName
+                        ? ` · ${t.responsibleName} se encarga`
+                        : ""}
                     </p>
                   </div>
+                  {meetingId && (t.claimable || (t.mine && !t.done)) && (
+                    <div>
+                      {t.claimable && (
+                        <form action={claimTask}>
+                          <input
+                            type="hidden"
+                            name="meetingId"
+                            value={meetingId}
+                          />
+                          <input type="hidden" name="taskId" value={t.id} />
+                          <SubmitButton pendingText="Guardando…">
+                            Me encargo
+                          </SubmitButton>
+                        </form>
+                      )}
+                      {t.mine && !t.done && (
+                        <>
+                          <form action={finishTask}>
+                            <input
+                              type="hidden"
+                              name="meetingId"
+                              value={meetingId}
+                            />
+                            <input type="hidden" name="taskId" value={t.id} />
+                            <SubmitButton pendingText="Guardando…">
+                              Terminar
+                            </SubmitButton>
+                          </form>
+                          <form action={releaseTask}>
+                            <input
+                              type="hidden"
+                              name="meetingId"
+                              value={meetingId}
+                            />
+                            <input type="hidden" name="taskId" value={t.id} />
+                            <SubmitButton
+                              variant="outline"
+                              pendingText="Guardando…"
+                            >
+                              Soltar
+                            </SubmitButton>
+                          </form>
+                        </>
+                      )}
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>

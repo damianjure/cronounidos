@@ -11,13 +11,34 @@ import {
 import { ShareWhatsApp } from "@/components/agenda/share-whatsapp";
 import { PrintButton, PrintSheet } from "@/components/agenda/print-sheet";
 export const metadata = { title: "Vista del cronograma" };
+const taskRow = z.object({
+  task_id: z.uuid(),
+  title: z.string(),
+  required: z.boolean(),
+  done: z.boolean(),
+  responsible_name: z.string().nullable(),
+  mine: z.boolean(),
+  claimable: z.boolean(),
+});
+const taskMessages: Record<string, string> = {
+  "tomada-ok": "Listo: te encargás de la tarea.",
+  soltada: "Soltaste la tarea.",
+  hecha: "Tarea terminada.",
+  tomada: "Otra persona ya se encarga de esa tarea.",
+  permiso: "No podés tomar esa tarea.",
+  cerrada: "La reunión ya está cerrada.",
+  guardar: "No se pudo guardar. Intentá de nuevo.",
+};
 
 export default async function Consultation({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ tarea?: string }>;
 }) {
   const { id } = await params;
+  const { tarea } = await searchParams;
   if (!z.uuid().safeParse(id).success) notFound();
   const agenda = await loadAgenda(id);
   // While live runs, "En vivo" is the main action; a failed read keeps editing first.
@@ -34,36 +55,26 @@ export default async function Consultation({
   // filas ya vienen filtradas por la política de lectura de las tareas.
   let tasks: ViewTasks | undefined;
   if (access.client && agenda.viewer) {
-    const [rows, assigned] = await Promise.all([
-      access.client
-        .from("area_tasks")
-        .select("id,team_id,title,required,done,status")
-        .eq("meeting_id", id)
-        .eq("status", "active")
-        .order("created_at"),
-      agenda.viewer.personId
-        ? access.client
-            .from("area_task_assignees")
-            .select("task_id")
-            .eq("person_id", agenda.viewer.personId)
-        : Promise.resolve({ data: [], error: null }),
-    ]);
-    if (rows.error || assigned.error) {
+    const result = await access.client.rpc("meeting_tasks_for_me", {
+      p_meeting: id,
+    });
+    const rows = z.array(taskRow).safeParse(result.data);
+    if (result.error || !rows.success) {
       tasks = { failed: true, team: [], mine: [] };
     } else {
-      const mineIds = new Set((assigned.data ?? []).map((a) => a.task_id));
-      const teamIds = new Set(agenda.viewer.teamIds);
-      const all = rows.data ?? [];
-      const view = (t: (typeof all)[number]) => ({
-        id: t.id,
+      const view = (t: z.infer<typeof taskRow>) => ({
+        id: t.task_id,
         title: t.title,
         required: t.required,
         done: t.done,
+        responsibleName: t.responsible_name?.trim() || null,
+        mine: t.mine,
+        claimable: t.claimable,
       });
       tasks = {
         failed: false,
-        team: all.filter((t) => teamIds.has(t.team_id)).map(view),
-        mine: all.filter((t) => mineIds.has(t.id)).map(view),
+        team: rows.data.map(view),
+        mine: rows.data.filter((t) => t.mine).map(view),
       };
     }
   }
@@ -150,6 +161,14 @@ export default async function Consultation({
           Hay cambios sin publicar. Podés revisarlos desde Editar cronograma.
         </p>
       )}
+      {tarea && taskMessages[tarea] && (
+        <p
+          className={`notice${["tomada", "permiso", "cerrada", "guardar"].includes(tarea) ? " error" : ""}`}
+          role="status"
+        >
+          {taskMessages[tarea]}
+        </p>
+      )}
       <section className="panel">
         <h2>Cronograma</h2>
         <ScopedAgenda
@@ -157,6 +176,7 @@ export default async function Consultation({
           editHref={agenda.canEdit ? `/cronograma/${id}` : undefined}
           personalized={!!agenda.viewer}
           tasks={tasks}
+          meetingId={id}
         />
       </section>
     </>
