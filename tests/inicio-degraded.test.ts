@@ -163,3 +163,50 @@ it("does not block when completion is unknown, and greets with the initials when
   expect(html).toContain("Hola, Ana");
   expect(html).toContain(">AP<");
 });
+
+it("avisa las consultas de disponibilidad por responder, y si no se pudieron leer lo dice", async () => {
+  setup({});
+  const base = m.rpc.getMockImplementation()!;
+  const rows = (answers: string[]) =>
+    answers.map((answer, i) => ({
+      team_id: "t",
+      team_name: "Sonido",
+      date: `2029-12-0${i + 1}`,
+      answer,
+      auto_absence: false,
+    }));
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "list_my_availability_requests"
+      ? { data: rows(["pending", "can", "pending"]), error: null }
+      : base(name),
+  );
+  const html = await render();
+  expect(html).toContain("2 fechas de disponibilidad por responder");
+  expect(html).toContain('href="/disponibilidad"');
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "list_my_availability_requests"
+      ? { data: null, error: failure }
+      : base(name),
+  );
+  const failed = await render();
+  expect(failed).toContain("No pudimos leer tus consultas de disponibilidad");
+  expect(failed).not.toContain("fechas de disponibilidad por responder");
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "list_my_availability_requests"
+      ? { data: rows(["can", "cannot"]), error: null }
+      : base(name),
+  );
+  expect(await render()).not.toContain("disponibilidad por responder");
+});
+it("pide hasta cuatro próximas reuniones", async () => {
+  setup({});
+  const limits: number[] = [];
+  m.from.mockImplementation((table: string) => {
+    const q = chain({ data: [], error: null, count: 0 });
+    if (table === "meeting_list") q.limit = (n: number) => (limits.push(n), q);
+    return q;
+  });
+  await render();
+  expect(limits).toContain(4);
+  expect(limits).not.toContain(3);
+});

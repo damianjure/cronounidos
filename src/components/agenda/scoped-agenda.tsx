@@ -8,11 +8,21 @@ import {
   type AgendaScope,
 } from "@/lib/agenda/model";
 
+// V2 · etapa 6: las tres vistas de la misma reunión. «Mi programa» es lo que
+// la persona hace (antes «Mío»); «Mi equipo» suma lo de sus equipos.
 const LABELS: Record<AgendaScope, string> = {
-  all: "Todo",
-  mine: "Mío",
+  all: "General",
   team: "Mi equipo",
+  mine: "Mi programa",
 };
+const ORDER: AgendaScope[] = ["all", "team", "mine"];
+export type ViewTask = {
+  id: string;
+  title: string;
+  required: boolean;
+  done: boolean;
+};
+export type ViewTasks = { failed: boolean; team: ViewTask[]; mine: ViewTask[] };
 
 // Todo / Mío / Mi equipo over the same schedule. The default is Todo: the
 // choice is local to this screen and nothing about it goes into the URL.
@@ -20,10 +30,12 @@ export function ScopedAgenda({
   blocks,
   editHref,
   personalized,
+  tasks,
 }: {
   blocks: AgendaBlock[];
   editHref?: string;
   personalized: boolean;
+  tasks?: ViewTasks;
 }) {
   const [scope, setScope] = useState<AgendaScope>("all");
   // A shared literal name joins every copy in the document into one radio
@@ -37,7 +49,7 @@ export function ScopedAgenda({
     <>
       <fieldset className="agenda-scope">
         <legend>Ver actividades</legend>
-        {(Object.keys(LABELS) as AgendaScope[]).map((s) => (
+        {ORDER.map((s) => (
           <label key={s}>
             <input
               type="radio"
@@ -56,7 +68,7 @@ export function ScopedAgenda({
             ? `Se ocultan ${hidden} actividad${hidden === 1 ? "" : "es"}, por eso los horarios pueden saltar.`
             : "No se oculta ninguna actividad."}{" "}
           <Button variant="outline" onClick={() => setScope("all")}>
-            Volver a Todo
+            Volver a General
           </Button>
         </p>
       )}
@@ -72,6 +84,37 @@ export function ScopedAgenda({
         editHref={editHref}
         hideEmpty={scope !== "all"}
       />
+      {tasks && scope !== "all" && (
+        <section aria-labelledby="view-tasks-title">
+          <h3 id="view-tasks-title">Tareas de la reunión</h3>
+          {tasks.failed ? (
+            <p className="notice error" role="alert">
+              No se pudieron cargar las tareas. Volvé a abrir la reunión para
+              reintentar.
+            </p>
+          ) : (scope === "mine" ? tasks.mine : tasks.team).length ? (
+            <ul className="member-list">
+              {(scope === "mine" ? tasks.mine : tasks.team).map((t) => (
+                <li key={t.id} className="home-assignment">
+                  <div>
+                    <strong>{t.title}</strong>
+                    <p className="muted">
+                      {t.required ? "Necesaria" : "Opcional"}
+                      {t.done ? " · Hecha" : ""}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">
+              {scope === "mine"
+                ? "No tenés tareas en esta reunión."
+                : "No hay tareas para tu equipo en esta reunión."}
+            </p>
+          )}
+        </section>
+      )}
     </>
   );
 }

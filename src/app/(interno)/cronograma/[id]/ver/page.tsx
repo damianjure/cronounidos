@@ -4,7 +4,10 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { loadAgenda } from "@/lib/agenda/server";
 import { requireAccess } from "@/lib/auth";
-import { ScopedAgenda } from "@/components/agenda/scoped-agenda";
+import {
+  ScopedAgenda,
+  type ViewTasks,
+} from "@/components/agenda/scoped-agenda";
 import { ShareWhatsApp } from "@/components/agenda/share-whatsapp";
 import { PrintButton, PrintSheet } from "@/components/agenda/print-sheet";
 export const metadata = { title: "Vista del cronograma" };
@@ -27,6 +30,43 @@ export default async function Consultation({
         .maybeSingle()
     : null;
   const running = live?.data?.status === "running";
+  // V2 · etapa 6: tareas de la reunión para «Mi equipo» y «Mi programa». Las
+  // filas ya vienen filtradas por la política de lectura de las tareas.
+  let tasks: ViewTasks | undefined;
+  if (access.client && agenda.viewer) {
+    const [rows, assigned] = await Promise.all([
+      access.client
+        .from("area_tasks")
+        .select("id,team_id,title,required,done,status")
+        .eq("meeting_id", id)
+        .eq("status", "active")
+        .order("created_at"),
+      agenda.viewer.personId
+        ? access.client
+            .from("area_task_assignees")
+            .select("task_id")
+            .eq("person_id", agenda.viewer.personId)
+        : Promise.resolve({ data: [], error: null }),
+    ]);
+    if (rows.error || assigned.error) {
+      tasks = { failed: true, team: [], mine: [] };
+    } else {
+      const mineIds = new Set((assigned.data ?? []).map((a) => a.task_id));
+      const teamIds = new Set(agenda.viewer.teamIds);
+      const all = rows.data ?? [];
+      const view = (t: (typeof all)[number]) => ({
+        id: t.id,
+        title: t.title,
+        required: t.required,
+        done: t.done,
+      });
+      tasks = {
+        failed: false,
+        team: all.filter((t) => teamIds.has(t.team_id)).map(view),
+        mine: all.filter((t) => mineIds.has(t.id)).map(view),
+      };
+    }
+  }
   const state =
     agenda.status === "cancelled"
       ? "Cancelada"
@@ -116,6 +156,7 @@ export default async function Consultation({
           blocks={agenda.blocks}
           editHref={agenda.canEdit ? `/cronograma/${id}` : undefined}
           personalized={!!agenda.viewer}
+          tasks={tasks}
         />
       </section>
     </>

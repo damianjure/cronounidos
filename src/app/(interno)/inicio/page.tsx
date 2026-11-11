@@ -47,7 +47,7 @@ export default async function Dashboard() {
   } catch {
     /* the page opens as before */
   }
-  const [notifications, edit, admin, upcoming, mine, intro, profile] =
+  const [notifications, edit, admin, upcoming, mine, intro, profile, asked] =
     await Promise.all([
       access.client
         .from("personal_notifications")
@@ -67,7 +67,7 @@ export default async function Dashboard() {
         .in("status", ["draft", "published"])
         .order("date")
         .order("id")
-        .limit(3),
+        .limit(4),
       // Only the caller's own published assignments, never the meetings an
       // administrator can confirm for others.
       access.client.rpc("my_assignment_calendar"),
@@ -78,6 +78,8 @@ export default async function Dashboard() {
         .select("display_name,avatar_path,profile_completed_at")
         .eq("user_id", access.user.id)
         .maybeSingle(),
+      // V2 · etapa 4: consultas de disponibilidad por responder.
+      access.client.rpc("list_my_availability_requests"),
     ]);
   // First entry: complete the data before the dashboard. Unknown (read failed
   // or migration pending) never blocks.
@@ -193,7 +195,29 @@ export default async function Dashboard() {
     !!nextMeeting && assignments.some((a) => a.id === nextMeeting.id);
   const hideNextCard =
     stepShowsAssignment && nextIsAssigned && totalAreas === 0;
+  const askedFailed = !!asked.error;
+  const pendingDates = Array.isArray(asked.data)
+    ? (asked.data as { answer?: string; auto_absence?: boolean }[]).filter(
+        (r) => r.answer === "pending" && !r.auto_absence,
+      ).length
+    : 0;
   const todo = [
+    askedFailed && {
+      tag: "Disponibilidad",
+      label: "No pudimos leer tus consultas de disponibilidad",
+      action: "Ver",
+      description: "Ver tus consultas de disponibilidad",
+      href: "/disponibilidad",
+    },
+    pendingDates > 0 && {
+      tag: "Disponibilidad",
+      label: `${pendingDates} ${
+        pendingDates === 1 ? "fecha" : "fechas"
+      } de disponibilidad por responder`,
+      action: "Responder",
+      description: "Responder disponibilidad",
+      href: "/disponibilidad",
+    },
     assignments.length > 0 &&
       permissionsFailed && {
         tag: "Asignación",
@@ -222,7 +246,10 @@ export default async function Dashboard() {
       description: "Responder feedback",
       href: "/feedback",
     },
-  ].filter(Boolean) as {
+  ]
+    .filter(Boolean)
+    // Hasta tres asuntos por atender (plan V2, etapa 6).
+    .slice(0, 3) as {
     tag: string;
     label: string;
     action: string;

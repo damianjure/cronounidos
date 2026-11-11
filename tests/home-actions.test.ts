@@ -98,7 +98,7 @@ it("upcoming authorized list opens consultation without exposing edit", async ()
   const html = renderToStaticMarkup(await Dashboard());
   expect(html).toContain("/cronograma/meeting/ver");
   expect(html).toContain("1 de noviembre");
-  expect(m.upcoming).toHaveBeenCalledWith(3);
+  expect(m.upcoming).toHaveBeenCalledWith(4);
 });
 
 it("account details leave Inicio for «Más»", async () => {
