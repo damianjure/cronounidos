@@ -905,3 +905,120 @@ describe("looking up an existing account by email", () => {
     await expect(lookup("anon")).rejects.toThrow();
   });
 });
+
+describe("hardening after review", () => {
+  const memberOf = async (n: number) =>
+    (
+      await w.db.query(
+        `select 1 from public.memberships where user_id='${user(n)}'`,
+      )
+    ).rows.length > 0;
+  it("a non-administrator cannot attach another account to an invitation, nor give it a membership", async () => {
+    await newPerson(130, t.music);
+    const req = await invite(
+      U.musicResp,
+      130,
+      mail(130),
+      null,
+      levels([t.music, "collaborator"]),
+    );
+    const claimed = (
+      await w.as<{ r: { attemptId: string } }>(
+        U.musicResp,
+        `select public.claim_directory_invitation('${org}','${req}') r`,
+      )
+    ).rows[0].r;
+    await w.db.exec(
+      `insert into auth.users(id,email,email_confirmed_at) values('${user(131)}','ajena@example.invalid',now())`,
+    );
+    for (const registered of ["false", "true"])
+      await expect(
+        w.as(
+          U.musicResp,
+          `select public.finish_directory_invitation('${org}','${req}','${claimed.attemptId}','${user(131)}',${registered})`,
+        ),
+      ).rejects.toThrow();
+    expect(await memberOf(131)).toBe(false);
+    // A wrong attempt creates no membership either.
+    await newUser(130);
+    expect(
+      (
+        await w.as<{ r: boolean }>(
+          U.musicResp,
+          `select public.finish_directory_invitation('${org}','${req}','${id(999)}','${user(130)}',true) r`,
+        )
+      ).rows[0].r,
+    ).toBe(false);
+    expect(await memberOf(130)).toBe(true); // created by newUser, not by the call
+    await w.db.exec(
+      `delete from public.memberships where user_id='${user(130)}'`,
+    );
+    expect(
+      (
+        await w.as<{ r: boolean }>(
+          U.musicResp,
+          `select public.finish_directory_invitation('${org}','${req}','${id(999)}','${user(130)}',true) r`,
+        )
+      ).rows[0].r,
+    ).toBe(false);
+    expect(await memberOf(130)).toBe(false);
+  });
+
+  it("resuming only works for the invited email when the caller is not an administrator", async () => {
+    await newPerson(132, t.music);
+    const req = await invite(
+      U.musicResp,
+      132,
+      mail(132),
+      null,
+      levels([t.music, "collaborator"]),
+    );
+    await w.db.exec(
+      `insert into auth.users(id,email,email_confirmed_at) values('${user(133)}','otra@example.invalid',now());
+       update public.directory_access_requests set status='needs_review',user_id='${user(133)}' where id='${req}'`,
+    );
+    await expect(
+      w.as(
+        U.musicResp,
+        `select public.resume_directory_membership('${org}','${req}')`,
+      ),
+    ).rejects.toThrow();
+    expect(await memberOf(133)).toBe(false);
+  });
+
+  it("a link refused for identity leaves no membership behind", async () => {
+    const l = (
+      await w.as<{ r: { token: string } }>(
+        U.musicResp,
+        `select public.create_member_link('${org}','${t.music}') r`,
+      )
+    ).rows[0].r;
+    await w.db.exec(
+      `insert into auth.users(id,email,email_confirmed_at) values('${user(134)}','${mail(134)}',now())`,
+    );
+    await w.db.exec(
+      `update public.profiles set org_id='${id(101)}' where user_id='${user(134)}'`,
+    );
+    await w.db.exec(
+      `insert into public.people(id,org_id,first_name,last_name) values('${person(134)}','${id(101)}','Fo','Ra');
+       update public.profiles set person_id='${person(134)}' where user_id='${user(134)}'`,
+    );
+    const r = (
+      await asUser<{ r: { joined: boolean; reason?: string } }>(
+        134,
+        `select public.redeem_member_link('${l.token}') r`,
+      )
+    ).rows[0].r;
+    expect(r).toMatchObject({ joined: false, reason: "identity_conflict" });
+    expect(await memberOf(134)).toBe(false);
+  });
+
+  it("cancelling an unknown link answers like an unauthorized one", async () => {
+    await expect(
+      w.as(
+        U.musicResp,
+        `select public.cancel_member_link('${org}','${id(998)}')`,
+      ),
+    ).rejects.toThrow();
+  });
+});
