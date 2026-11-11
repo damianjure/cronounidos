@@ -679,3 +679,12 @@ El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el 
 - Lectura invitada: aceptada la invitación, el Responsable ve el ensayo publicado; el resto de su equipo, solo si queda asignado.
 - Seguridad por defecto: toda función definer nueva o reescrita que lea `meetings` pasa por `private.rehearsal_ok`; las tablas con `meeting_id` llevan la política restrictiva `rehearsal_audience`.
 - El programa del ensayo se edita con una lista simple (actividad y minutos) hasta que el editor completo admita al Responsable.
+
+
+## Notas dirigidas entre equipos — 11/11/2026 (V2 etapa 8)
+
+- Envía quien integra Música, Sonido, Stream, Sonido Stream, Multimedia o Programa (nivel o nómina); Administración, Pastor y Producción sin equipo leen según las reglas pero no envían. Los destinatarios son esos mismos equipos.
+- Acceso calculado al abrir (`private.note_can_read`): nota general = autora, integrantes de los equipos destinatarios (si está vinculada a una reunión, solo quienes tienen asignación confirmada en ella con ese equipo) y Administración; nota con menciones = autora y mencionados que siguen en un equipo destinatario. Administración NO la lee por su rol. Salir y volver al equipo o perder y recuperar la confirmación quita y devuelve el acceso, sin mecanismo aparte.
+- El título de la reunión vinculada solo se muestra (y solo se puede vincular) a quien lee esa reunión; los avisos `note_received`/`note_reply` no llevan texto, reunión ni fecha de reunión y apuntan a `/notas`. Para eso `assignment_notifications.meeting_id` admite nulo.
+- Pantallas sin wireframe (el aprobado solo muestra la lectura): `/notas` (bandeja, archivadas, nueva nota con equipos, reunión opcional y menciones) y `/notas/[id]` (respuestas, archivar, no leída, eliminar), con el sistema de diseño vigente. Menú «Notas entre equipos» para quien integra un equipo o administra/planifica.
+- Menciones: lista de personas de los equipos elegidos visible solo a quien puede enviar (`team_note_candidates`); decisión consciente, tope de 6 equipos y 50 menciones.

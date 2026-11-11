@@ -4,6 +4,14 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### V2 etapa 8 — Notas dirigidas entre equipos (riesgo alto) — 11/11/2026 (rama `claude/v2-e8-notas-b3cf84`, sin push)
+
+Especificación y registro: [odd/tasks/v2-e8-notas.md](../odd/tasks/v2-e8-notas.md). Migraciones `20261118090000` a `20261118120000`.
+
+- **Hecho:** notas a uno o varios equipos (general o con menciones), vinculadas o no a una reunión, respuestas de hasta 500 caracteres sin edición, bandeja por persona (leída, archivada), eliminación por la autora con sus respuestas, avisos sin contenido y pantallas `/notas`.
+- **Pruebas:** `tests/integration/team-notes.test.ts` (22), ajustes de `tests/nav*.test.ts`. Revisión RLS por subagente: sin bloqueantes; las advertencias (título de reunión no visible, fecha en avisos, topes) se corrigieron en `20261118110000`.
+- **No verificado:** E2E y navegador (sin Docker); las pantallas no se vieron renderizadas; sin aviso por correo; carreras reales entre conexiones.
+
 ### V2 etapa 5 — Ensayos de equipo (riesgo alto) — 11/11/2026 (rama `feat/v2-e5-ensayos`, sin push)
 
 Especificación y registro: [odd/tasks/v2-e5-ensayos.md](../odd/tasks/v2-e5-ensayos.md). Cinco migraciones aditivas (`20261117090000` a `20261117130000`).
