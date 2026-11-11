@@ -1,4 +1,5 @@
 "use client";
+import { TakeControl } from "@/components/live/take-control";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Ellipsis, LogOut, Monitor } from "lucide-react";
@@ -941,40 +942,22 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           aria-label="Control del vivo"
         >
           {watching ? (
-            confirmTake ? (
-              <>
-                <p>
-                  ¿Tomar el control? La otra persona dejará de poder avanzar la
-                  reunión.
-                </p>
-                <Button
-                  disabled={pending}
-                  onClick={() => void changeControl("take")}
-                >
-                  Sí, tomar el control
-                </Button>{" "}
-                <Button variant="outline" onClick={() => setConfirmTake(false)}>
-                  Cancelar
-                </Button>
-              </>
-            ) : (
-              <>
-                <p role="status">
-                  {control?.controllerName ?? "Otra persona"} tiene el control:
-                  podés mirar, no avanzar.
-                </p>
-                <Button variant="outline" onClick={() => setConfirmTake(true)}>
-                  Tomar el control
-                </Button>
-              </>
-            )
+            <TakeControl
+              online={online}
+              pending={pending}
+              confirming={confirmTake}
+              controllerName={control?.controllerName ?? null}
+              onAsk={() => setConfirmTake(true)}
+              onCancel={() => setConfirmTake(false)}
+              onConfirm={() => void changeControl("take")}
+            />
           ) : (
             control?.isMe && (
               <>
                 <p>Tenés el control del vivo.</p>
                 <Button
                   variant="outline"
-                  disabled={pending}
+                  disabled={pending || !online}
                   onClick={() => void changeControl("release")}
                 >
                   Soltar el control
