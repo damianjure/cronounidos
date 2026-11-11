@@ -626,6 +626,7 @@ describe("an invitation to an account that already exists", () => {
 
 describe("the one-use link for Integrantes", () => {
   type Link = { id: string; token: string };
+  beforeAll(async () => await newUser(110));
   const make = async (by: number, team: string) =>
     (
       await w.as<{ r: Link }>(
@@ -683,15 +684,16 @@ describe("the one-use link for Integrantes", () => {
     expect(cols.rows).toEqual([]);
   });
 
-  it("opening it consumes nothing, even for anonymous visitors, and says what it is for", async () => {
+  it("opening it consumes nothing, anonymous visitors cannot ask, and a signed-in one sees what it is for", async () => {
     const l = await make(U.musicResp, t.music);
-    expect(await peek(null, l.token)).toMatchObject({
+    expect(await peek(110, l.token)).toMatchObject({
       state: "pending",
       team: "Música",
     });
-    expect(await peek(null, l.token)).toMatchObject({ state: "pending" });
+    expect(await peek(110, l.token)).toMatchObject({ state: "pending" });
     expect(await linkState(l.id)).toBe("pending");
-    expect(await peek(null, "no-existe-0123456789")).toEqual({
+    await expect(peek(null, l.token)).rejects.toThrow();
+    expect(await peek(110, "no-existe-0123456789")).toEqual({
       state: "invalid",
     });
     await newUser(100);
@@ -739,7 +741,7 @@ describe("the one-use link for Integrantes", () => {
     const loser = a.joined ? b : a;
     expect(loser).toMatchObject({ joined: false, reason: "used" });
     expect((await rolesOf(102)).length + (await rolesOf(103)).length).toBe(1);
-    expect(await peek(null, l.token)).toEqual({ state: "accepted" });
+    expect(await peek(110, l.token)).toEqual({ state: "accepted" });
   });
 
   it("an unverified email does not redeem and does not consume", async () => {
@@ -784,8 +786,8 @@ describe("the one-use link for Integrantes", () => {
       reason: "invalid",
     });
     expect(await rolesOf(105)).toEqual([]);
-    expect(await peek(null, old.token)).toEqual({ state: "expired" });
-    expect(await peek(null, gone.token)).toEqual({ state: "cancelled" });
+    expect(await peek(110, old.token)).toEqual({ state: "expired" });
+    expect(await peek(110, gone.token)).toEqual({ state: "cancelled" });
   });
 
   it("only who may invite cancels it", async () => {

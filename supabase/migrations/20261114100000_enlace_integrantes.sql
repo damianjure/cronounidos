@@ -64,13 +64,16 @@ begin
   return found;
 end $$;
 
--- What a visitor sees on opening the link. Consumes nothing; anonymous callers
--- may ask because the token is the secret. A valid link reveals only the team
--- and organization names.
+-- What a signed-in visitor sees on opening the link. Consumes nothing. Anonymous
+-- callers cannot ask (the project's contract keeps anon off every definer
+-- function): a visitor who is not signed in sees a generic page and the
+-- details appear after signing in. A valid link reveals only the team and
+-- organization names.
 create function public.peek_member_link(p_token text) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare l public.member_invite_links;
 begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
   if p_token is null or length(p_token) not between 20 and 200 then return jsonb_build_object('state', 'invalid'); end if;
   select * into l from public.member_invite_links where token_hash = encode(sha256(convert_to(p_token, 'utf8')), 'hex');
   if not found then return jsonb_build_object('state', 'invalid'); end if;
@@ -139,5 +142,4 @@ revoke all on function private.may_manage_link_as(uuid, uuid, uuid) from public,
 revoke all on function public.create_member_link(uuid, uuid), public.cancel_member_link(uuid, uuid),
   public.peek_member_link(text), public.redeem_member_link(text) from public, anon;
 grant execute on function public.create_member_link(uuid, uuid), public.cancel_member_link(uuid, uuid),
-  public.redeem_member_link(text) to authenticated;
-grant execute on function public.peek_member_link(text) to anon, authenticated;
+  public.peek_member_link(text), public.redeem_member_link(text) to authenticated;
