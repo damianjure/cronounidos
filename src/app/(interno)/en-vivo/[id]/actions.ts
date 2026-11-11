@@ -190,8 +190,7 @@ export async function handOverLive(
   return { ok: true };
 }
 export type LiveControlResult =
-  | { ok: true }
-  | { ok: false; message: string; alreadyTaken?: boolean };
+  { ok: true } | { ok: false; message: string; alreadyTaken?: boolean };
 // `seenTakenAt` is the take instant the screen last read (etapa 10): when
 // someone else took control after that, nothing changes and the caller is told.
 export async function controlLive(
