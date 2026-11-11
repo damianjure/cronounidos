@@ -7,4 +7,8 @@ language sql stable security definer set search_path = '' as $$
   select u.id from auth.users u where lower(u.email) = lower(btrim(p_email)) limit 1
 $$;
 revoke all on function public.auth_user_id_by_email(text) from public, anon, authenticated;
-grant execute on function public.auth_user_id_by_email(text) to service_role;
+do $$ begin
+  if exists(select 1 from pg_roles where rolname = 'service_role') then
+    grant execute on function public.auth_user_id_by_email(text) to service_role;
+  end if;
+end $$;
