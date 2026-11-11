@@ -93,3 +93,11 @@ it("el vínculo es de un nivel y no cambia", async () => {
   await expect(db.exec(`update public.meetings set parent_meeting_id=null where id='${child}'`)).rejects.toThrow(/Parent cannot change/);
   await expect(as(3, `select public.create_parallel_program('${child}','Nieto','10:00')`)).rejects.toThrow();
 });
+it("regla 4: borrar la principal con hijas se rechaza, no deja huérfanas", async () => {
+  await expect(
+    db.exec(`delete from public.meetings where id='${main}'`),
+  ).rejects.toThrow(/foreign key|violates/i);
+  expect(
+    (await db.query(`select id from public.meetings where id='${child}'`)).rows,
+  ).toHaveLength(1);
+});
