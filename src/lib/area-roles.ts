@@ -1,35 +1,31 @@
 import { z } from "zod";
 
-export const areaLevels = ["responsible", "collaborator", "viewer"] as const;
+export const areaLevels = ["responsible", "collaborator"] as const;
+// «consulta» is the legacy name of Pastor: it is no longer stored as a special
+// role (pastor_access holds it) but the nav and welcome contexts still use it.
 export const specialRoles = ["production", "consulta", "admin"] as const;
+/** Special roles an Admin can set on a ficha; Pastor is its own checkbox. */
+export const assignableSpecialRoles = ["production", "admin"] as const;
 export type AreaLevel = (typeof areaLevels)[number];
 export type SpecialRole = (typeof specialRoles)[number];
 
-// Collaborator and viewer read as one role on screen; the stored values do not
-// change. «Solo ve» is retired from the choices (selectableLevels) but kept in
-// the database, so nobody who already has it loses the role.
+// «Observa» (viewer) was retired in V2: its rows became Integrante.
 const levelNames: Record<AreaLevel, string> = {
   responsible: "Responsable",
   collaborator: "Integrante",
-  viewer: "Integrante",
-};
-const choiceNames: Record<AreaLevel, string> = {
-  responsible: "Responsable",
-  collaborator: "Integrante",
-  viewer: "Integrante · solo ve (anterior)",
 };
 const specialNames: Record<SpecialRole, string> = {
   production: "Producción",
-  consulta: "Consulta",
+  consulta: "Pastor",
   admin: "Admin",
 };
 export const levelLabel = (level: AreaLevel) => levelNames[level];
-export const levelChoiceLabel = (level: AreaLevel) => choiceNames[level];
-/** Levels a control may offer; the retired viewer shows up only for who has it. */
-export const selectableLevels = (current: AreaLevel | ""): AreaLevel[] =>
-  current === "viewer"
-    ? ["responsible", "collaborator", "viewer"]
-    : ["responsible", "collaborator"];
+export const levelChoiceLabel = (level: AreaLevel) => levelNames[level];
+/** Levels a control may offer. */
+export const selectableLevels = (): AreaLevel[] => [
+  "responsible",
+  "collaborator",
+];
 export const specialRoleLabel = (role: SpecialRole | null) =>
   role ? specialNames[role] : "Ninguno";
 
@@ -75,7 +71,12 @@ export const saveAccessInput = z.object({
   personId: optionalUuid,
   special: z.preprocess(
     (v) => (v === "" || v === null || v === undefined ? null : v),
-    z.enum(specialRoles).nullable(),
+    z.enum(assignableSpecialRoles).nullable(),
+  ),
+  // Pastor is combinable with any other access; the form always sends it.
+  pastor: z.preprocess(
+    (v) => v === "on" || v === "true" || v === true,
+    z.boolean(),
   ),
   // team id -> level; "" means the person is not in that area.
   areas: z

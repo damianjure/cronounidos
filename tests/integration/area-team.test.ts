@@ -2,7 +2,7 @@ import { beforeAll, afterAll, describe, expect, it } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
 
-// U3: the area Responsable adds, changes (Colabora / Solo ve) and removes people
+// U3: the area Responsable adds, changes (Colabora) and removes people
 // who already have an account. No accounts, no responsables, no other areas.
 let db: PGlite;
 const id = (n: number) =>
@@ -95,17 +95,18 @@ afterAll(async () => await db.close());
 describe("who manages the team", () => {
   it("lets the area Responsable add, change and remove people with an account", async () => {
     const before = await grantCount();
-    await actor(resp, setMember(media, candidate, "viewer"));
-    expect(await level(candidate)).toBe("viewer");
+    await expect(
+      actor(resp, setMember(media, candidate, "viewer")),
+    ).rejects.toThrow(/Invalid level/);
     await actor(resp, setMember(media, candidate, "collaborator"));
     expect(await level(candidate)).toBe("collaborator");
-    // Colabora / Solo ve add no permissions of their own.
+    // Colabora add no permissions of their own.
     expect(await grantCount()).toBe(before);
     await actor(resp, removeMember(media, candidate));
     expect(await level(candidate)).toBeNull();
   });
   it("records who granted it", async () => {
-    await actor(resp, setMember(media, candidate, "viewer"));
+    await actor(resp, setMember(media, candidate, "collaborator"));
     const r = await db.query<{ granted_by: string }>(
       `select granted_by from public.area_roles where user_id='${id(candidate)}' and team_id='${media}'`,
     );
@@ -120,14 +121,14 @@ describe("who manages the team", () => {
   it("rejects Colabora, Solo ve, Producción, other areas' Responsables, outsiders, other orgs and anon", async () => {
     for (const who of [collab, prod, soundResp, candidate, foreignAdmin])
       await expect(
-        actor(who, setMember(media, candidate, "viewer")),
+        actor(who, setMember(media, candidate, "collaborator")),
       ).rejects.toThrow(/Forbidden/);
     for (const who of [collab, prod, soundResp, foreignAdmin])
       await expect(actor(who, removeMember(media, collab))).rejects.toThrow(
         /Forbidden/,
       );
     await expect(
-      actor(null, setMember(media, candidate, "viewer")),
+      actor(null, setMember(media, candidate, "collaborator")),
     ).rejects.toThrow();
     expect(await level(collab)).toBe("collaborator");
   });
@@ -136,7 +137,7 @@ describe("who manages the team", () => {
       await expect(
         actor(
           who,
-          `insert into public.area_roles(org_id,user_id,team_id,level) values('${org}','${id(candidate)}','${media}','viewer')`,
+          `insert into public.area_roles(org_id,user_id,team_id,level) values('${org}','${id(candidate)}','${media}','collaborator')`,
         ),
       ).rejects.toThrow();
   });
@@ -156,21 +157,21 @@ describe("what the Responsable cannot do", () => {
   });
   it("cannot change or remove a Responsable, itself included", async () => {
     await expect(
-      actor(resp, setMember(media, otherResp, "viewer")),
+      actor(resp, setMember(media, otherResp, "collaborator")),
     ).rejects.toThrow(/Forbidden/);
     await expect(actor(resp, removeMember(media, otherResp))).rejects.toThrow(
       /Forbidden/,
     );
-    await expect(actor(resp, setMember(media, resp, "viewer"))).rejects.toThrow(
-      /Forbidden/,
-    );
+    await expect(
+      actor(resp, setMember(media, resp, "collaborator")),
+    ).rejects.toThrow(/Forbidden/);
     expect(await level(resp)).toBe("responsible");
     expect(await level(otherResp)).toBe("responsible");
   });
   it("cannot add accounts: pending, suspended, other-org users and non-members are refused", async () => {
     for (const who of [pending, suspended, foreignMember])
       await expect(
-        actor(resp, setMember(media, who, "viewer")),
+        actor(resp, setMember(media, who, "collaborator")),
       ).rejects.toThrow(/Invalid|Forbidden/);
     await expect(
       actor(
@@ -181,9 +182,9 @@ describe("what the Responsable cannot do", () => {
   });
   it("cannot reach another area or touch special roles", async () => {
     await expect(
-      actor(resp, setMember(sound, candidate, "viewer")),
+      actor(resp, setMember(sound, candidate, "collaborator")),
     ).rejects.toThrow(/Forbidden/);
-    await actor(resp, setMember(media, prod, "viewer"));
+    await actor(resp, setMember(media, prod, "collaborator"));
     const sr = await db.query(
       `select role from public.special_roles where user_id='${id(prod)}'`,
     );

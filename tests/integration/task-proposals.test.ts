@@ -129,7 +129,7 @@ describe("task proposals", () => {
       `'${pProgramCollab}'`,
     );
     await save(programCollab2, [{ team: program, level: "collaborator" }]);
-    await save(programViewer, [{ team: program, level: "viewer" }]);
+    await save(programViewer, []);
     await save(musicResp, [{ team: music, level: "responsible" }]);
     await save(
       musicCollab,

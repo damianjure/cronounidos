@@ -42,7 +42,6 @@ it("accepts a special role and per-team levels only on teams of the person", () 
     { special: "consulta" },
     { levels: [{ teamId: id, level: "responsible" }] },
     { levels: [{ teamId: id, level: "collaborator" }] },
-    { levels: [{ teamId: id, level: "viewer" }] },
     {},
   ])
     expect(personCreateInput.safeParse(acc(extra)).success).toBe(true);
@@ -59,6 +58,7 @@ it("rejects legacy profiles, production, unknown levels, duplicates and foreign 
     { special: "production" },
     { special: "editor" },
     { levels: [{ teamId: id, level: "owner" }] },
+    { levels: [{ teamId: id, level: "viewer" }] },
     {
       levels: [
         { teamId: id, level: "viewer" },

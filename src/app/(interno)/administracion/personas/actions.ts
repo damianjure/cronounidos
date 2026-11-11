@@ -14,6 +14,7 @@ export async function saveMemberAccess(form: FormData) {
     userId: form.get("userId"),
     personId: form.get("personId"),
     special: form.get("special"),
+    pastor: form.get("pastor"),
     areas,
   });
   if (!parsed.success) {
@@ -33,6 +34,7 @@ export async function saveMemberAccess(form: FormData) {
     p_person: p.personId,
     p_special: p.special,
     p_areas: p.areas,
+    p_pastor: p.pastor,
   });
   if (error) redirect(`/administracion/personas/${p.userId}?error=ficha`);
   redirect(`/administracion/personas/${p.userId}?ok=ficha`);

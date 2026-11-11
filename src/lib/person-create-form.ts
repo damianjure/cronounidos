@@ -36,15 +36,14 @@ export function birthdayPartsFromDate(
   };
 }
 
-export type AccessLevel = "responsible" | "collaborator" | "viewer";
+export type AccessLevel = "responsible" | "collaborator";
 export type AccessSpecial = "" | "consulta" | "admin";
 export const LEVEL_LABEL: Record<AccessLevel, string> = {
   responsible: "Responsable",
   collaborator: "Colabora",
-  viewer: "Solo ve",
 };
 export const SPECIAL_LABEL: Record<Exclude<AccessSpecial, "">, string> = {
-  consulta: "Consulta",
+  consulta: "Pastor",
   admin: "Administrador",
 };
 

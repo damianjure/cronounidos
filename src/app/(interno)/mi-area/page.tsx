@@ -145,11 +145,6 @@ export default async function MyArea({
       <div className="page-heading">
         <div>
           <h1>Mi área · {area.name}</h1>
-          {mine.find((x) => x.teamId === area.id)?.level === "viewer" && (
-            <p>
-              <span className="pill live-readonly">Solo ver</span>
-            </p>
-          )}
           <p className="muted">
             Preparación de la reunión, aparte de la cobertura de personas.
           </p>

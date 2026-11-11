@@ -58,7 +58,8 @@ export async function createWorld(): Promise<PGlite> {
     );
   await save(U.musicResp, null, [{ team: music, level: "responsible" }]);
   await save(U.musicCollab, null, [{ team: music, level: "collaborator" }]);
-  await save(U.musicViewer, null, [{ team: music, level: "viewer" }]);
+  // «Observa» was retired in V2: this account is a plain member without area.
+  await save(U.musicViewer, null, []);
   await save(U.mmResp, null, [{ team: multimedia, level: "responsible" }]);
   await save(U.mmCollab, null, [{ team: multimedia, level: "collaborator" }]);
   await save(U.soundResp, null, [{ team: sound, level: "responsible" }]);

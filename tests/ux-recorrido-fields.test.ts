@@ -12,12 +12,12 @@ it("fields in .field-group get the same visible control border as .field", () =>
   expect(block).toContain("border-color: var(--control)");
 });
 
-it("the person's file wraps its three selects in .field so they are styled controls", () => {
+it("the person's file wraps its selects and the Pastor checkbox in .field so they are styled controls", () => {
   const src = readFileSync(
     "src/app/(interno)/administracion/personas/[userId]/page.tsx",
     "utf8",
   );
-  expect(src.match(/<label className="field">/g)).toHaveLength(3);
+  expect(src.match(/<label className="field">/g)).toHaveLength(4);
   expect(src).not.toMatch(/<label>\s*(Vincular|Rol especial|\{t\.name\})/);
 });
 

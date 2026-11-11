@@ -106,11 +106,25 @@ export const areaTeamSchema = z.object({
     z.object({
       userId: z.uuid(),
       name: z.string(),
-      level: z.enum(["responsible", "collaborator", "viewer"]),
+      level: z.enum(["responsible", "collaborator"]),
+      faculties: z.array(z.string()).default([]),
     }),
   ),
   candidates: z.array(z.object({ userId: z.uuid(), name: z.string() })),
+  canManageMembers: z.boolean().default(false),
+  canNameResponsible: z.boolean().default(false),
+  isProgramTeam: z.boolean().default(false),
 });
+
+export const manageableTeamsSchema = z.array(
+  z.object({
+    teamId: z.uuid(),
+    name: z.string(),
+    areaKey: z.string().nullable(),
+    programManaged: z.boolean(),
+    hasResponsible: z.boolean(),
+  }),
+);
 
 const text = (max: number) => z.string().trim().max(max);
 export const saveTaskInput = z

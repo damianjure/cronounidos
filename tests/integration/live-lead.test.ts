@@ -116,7 +116,13 @@ select private.ensure_base_teams('${org}');`);
   await level(resp, program, "responsible");
   await level(collab, program, "collaborator");
   await level(musicCollab, music, "collaborator");
-  await rpc(resp, "set_area_switch", [org, program, "operate_live", true]);
+  await rpc(resp, "set_member_faculty", [
+    org,
+    program,
+    collab,
+    "operate_live",
+    true,
+  ]);
   programTeam = program;
 });
 afterAll(async () => db.close());
@@ -130,12 +136,12 @@ describe("start and close are for the Responsable de Programa or Admin", () => {
     const run = await go(await snap(admin, other.meetingId), "start", admin);
     expect((await go(run, "close", admin)).status).toBe("finished");
   });
-  it("a Colabora with the switch, a loose operate_live and another area cannot start", async () => {
+  it("a Colabora with the faculty, a loose operate_live and another area cannot start", async () => {
     const m = await meeting();
     const ready = await snap(admin, m.meetingId);
     for (const who of [collab, loose])
       await expect(go(ready, "start", who)).rejects.toThrow(START_ONLY);
-    // No switch in Música: no operate_live at all, so Forbidden comes first.
+    // No faculty in Música: no operate_live at all, so Forbidden comes first.
     await expect(go(ready, "start", musicCollab)).rejects.toThrow(/Forbidden/);
   });
   it("a Colabora operates intermediate steps once handed control, but cannot close", async () => {
@@ -163,7 +169,7 @@ describe("start and close are for the Responsable de Programa or Admin", () => {
 });
 
 describe("handing over and taking control", () => {
-  it("hands over to a Responsable, a Colabora with the switch and Admin", async () => {
+  it("hands over to a Responsable, a Colabora with the faculty and Admin", async () => {
     const { m } = await started(resp);
     await handOver(resp, m.meetingId, collab);
     expect(
@@ -190,11 +196,12 @@ describe("handing over and taking control", () => {
         /Invalid recipient/,
       );
   });
-  it("with the Programa switch off a Colabora is no longer a recipient nor can take", async () => {
+  it("with the faculty off a Colabora is no longer a recipient nor can take", async () => {
     const { m } = await started(resp);
-    await rpc(resp, "set_area_switch", [
+    await rpc(resp, "set_member_faculty", [
       org,
       programTeam,
+      collab,
       "operate_live",
       false,
     ]);
@@ -204,15 +211,16 @@ describe("handing over and taking control", () => {
       );
       await expect(take(collab, m.meetingId)).rejects.toThrow(/Forbidden/);
     } finally {
-      await rpc(resp, "set_area_switch", [
+      await rpc(resp, "set_member_faculty", [
         org,
         programTeam,
+        collab,
         "operate_live",
         true,
       ]);
     }
   });
-  it("lists Responsable, Colabora with the switch and Admin as candidates", async () => {
+  it("lists Responsable, Colabora with the faculty and Admin as candidates", async () => {
     const { m } = await started(resp);
     const rows = (await rpc(resp, "live_control_candidates", [
       m.meetingId,

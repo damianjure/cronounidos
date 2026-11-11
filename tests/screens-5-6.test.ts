@@ -61,13 +61,13 @@ it("«Más» groups its links under short headings, «Tu cuenta» last", async (
   m.nav.mockResolvedValue({
     admin: false,
     special: null,
-    areas: [{ teamId: "t", name: "Media", level: "viewer" }],
+    areas: [{ teamId: "t", name: "Media", level: "collaborator" }],
   });
   const member = await text(More());
   // Inicio no longer links these: a member still reaches them from «Más».
   expect(member).toContain("qa@cronounidos.invalid");
-  // Solo ve / Colabora never see Personas, not even as a link in «Más».
-  expect(member).not.toContain('href="/personas"');
+  // An Integrante reaches Personas y equipos (read-only) from «Más»; Observa is retired.
+  expect(member).toContain('href="/personas"');
   expect(member).toContain('href="/confirmaciones"');
   m.nav.mockResolvedValue(null);
   const html = await text(More());

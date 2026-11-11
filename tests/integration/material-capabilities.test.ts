@@ -1,14 +1,5 @@
 import { beforeAll, afterAll, describe, expect, it } from "vitest";
-import {
-  Db,
-  U,
-  as,
-  createWorld,
-  id,
-  meeting,
-  multimedia,
-  org,
-} from "../helpers/music-fixture";
+import { Db, U, as, createWorld, id, meeting } from "../helpers/music-fixture";
 
 // The Material screen only offers what the caller can actually do: «Solo ve»
 // of Multimedia reads, Colabora/Responsable write, Producción/Admin add notes.
@@ -19,9 +10,6 @@ const caps = async (u: number) =>
 
 beforeAll(async () => {
   db = await createWorld();
-  await db.exec(
-    `insert into public.area_roles(org_id,user_id,team_id,level) values('${org}','${id(U.plain)}','${multimedia}','viewer')`,
-  );
 });
 afterAll(async () => await db.close());
 

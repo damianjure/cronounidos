@@ -149,7 +149,6 @@ describe("what each viewer gets", () => {
       "Prédica",
     ]);
     expect(r.canWrite).toBe(true);
-    expect((await get(U.musicViewer)).canWrite).toBe(false);
     expect((await get(U.musicResp)).canShare).toBe(true);
     expect(r.canShare).toBe(false);
   });
@@ -159,16 +158,6 @@ describe("what each viewer gets", () => {
         chords: "C G Am F",
         notes: "no subir el tono",
       });
-  });
-  it("keeps chords and private notes from Música Solo ve, like the song_private policy", async () => {
-    const r = await get(U.musicViewer);
-    expect(r.scope).toBe("music");
-    expect(r.items[0]).toMatchObject({
-      title: "Canción Uno",
-      lyrics: "Letra uno",
-    });
-    expect(JSON.stringify(r)).not.toMatch(/C G Am F|no subir el tono/);
-    expect(r.canWrite).toBe(false);
   });
   it("gives Multimedia song + lyrics «en preparación» before anything is shared, and no chords, notes, keys or playlist", async () => {
     for (const u of [U.mmResp, U.mmCollab]) {

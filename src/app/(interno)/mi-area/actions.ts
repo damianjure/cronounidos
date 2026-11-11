@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { areaStates, saveTaskInput } from "@/lib/area-prep";
-import { areaSwitchNames, areaSwitchRows } from "@/lib/area-switches";
+import { facultyChanges } from "@/lib/member-faculties";
 
 // Every action only forwards to a SECURITY DEFINER function that decides who
 // may do it; nothing here grants anything. A refusal ends as a redirect.
@@ -134,7 +134,7 @@ export async function saveAreaIndication(form: FormData) {
 const member = z.object({
   team: z.uuid(),
   user: z.uuid(),
-  level: z.enum(["collaborator", "viewer"]).optional(),
+  level: z.enum(["collaborator"]).optional(),
 });
 export async function saveAreaMember(form: FormData) {
   const parsed = member.safeParse({
@@ -156,6 +156,86 @@ export async function saveAreaMember(form: FormData) {
   redirect(`${base}&ok=equipo`);
 }
 
+const facultiesInput = z.object({ team: z.uuid(), user: z.uuid() });
+/** One on/off per faculty of the team; the database decides who may set them. */
+export async function saveMemberFaculties(form: FormData) {
+  const parsed = facultiesInput.safeParse({
+    team: form.get("team"),
+    user: form.get("user"),
+  });
+  if (!parsed.success) redirect("/mi-area/equipo?error=datos");
+  const a = await requireAccess();
+  if (a.state !== "approved") redirect("/ingresar");
+  const base = `/mi-area/equipo?area=${parsed.data.team}`;
+  const changes = facultyChanges(
+    form.getAll("faculty").map(String),
+    form.get("program") === "1",
+  );
+  for (const c of changes) {
+    const { error } = await a.client.rpc("set_member_faculty", {
+      p_org: a.orgId,
+      p_team: parsed.data.team,
+      p_user: parsed.data.user,
+      p_faculty: c.faculty,
+      p_enabled: c.enabled,
+    });
+    if (error) redirect(`${base}&error=equipo`);
+  }
+  revalidatePath("/mi-area/equipo");
+  redirect(`${base}&ok=facultades`);
+}
+
+const teamName = z.object({ name: z.string().trim().min(1).max(60) });
+/** Programa (or Admin) creates a team; the database marks it as Programa-run. */
+export async function createProgramTeam(form: FormData) {
+  const parsed = teamName.safeParse({ name: form.get("name") ?? "" });
+  if (!parsed.success) redirect("/mi-area/equipo?error=datos");
+  const a = await requireAccess();
+  if (a.state !== "approved") redirect("/ingresar");
+  const { data, error } = await a.client.rpc("create_team", {
+    p_org: a.orgId,
+    p_name: parsed.data.name,
+  });
+  const id = z.uuid().safeParse(data);
+  if (error || !id.success) redirect("/mi-area/equipo?error=equipo");
+  revalidatePath("/mi-area/equipo");
+  redirect(`/mi-area/equipo?area=${id.data}&ok=equipo-creado`);
+}
+
+/** Names (`enabled=on`) or removes the Responsable of a team. */
+export async function setTeamResponsible(form: FormData) {
+  const parsed = facultiesInput.safeParse({
+    team: form.get("team"),
+    user: form.get("user"),
+  });
+  if (!parsed.success) redirect("/mi-area/equipo?error=datos");
+  const client = await context();
+  const { error } = await client.rpc("set_team_responsible", {
+    p_team: parsed.data.team,
+    p_user: parsed.data.user,
+    p_enabled: form.get("enabled") === "on",
+  });
+  const base = `/mi-area/equipo?area=${parsed.data.team}`;
+  if (error) redirect(`${base}&error=equipo`);
+  revalidatePath("/mi-area/equipo");
+  redirect(`${base}&ok=responsable`);
+}
+
+/** Admin only: lets Programa manage a team that has no Responsable. */
+export async function authorizeProgramTeam(form: FormData) {
+  const team = z.uuid().safeParse(form.get("team"));
+  if (!team.success) redirect("/mi-area/equipo?error=datos");
+  const client = await context();
+  const { error } = await client.rpc("authorize_program_team", {
+    p_team: team.data,
+    p_enabled: form.get("enabled") === "on",
+  });
+  const base = `/mi-area/equipo?area=${team.data}`;
+  if (error) redirect(`${base}&error=equipo`);
+  revalidatePath("/mi-area/equipo");
+  redirect(`${base}&ok=autorizado`);
+}
+
 export async function removeAreaMember(form: FormData) {
   const parsed = member.omit({ level: true }).safeParse({
     team: form.get("team"),
@@ -171,35 +251,6 @@ export async function removeAreaMember(form: FormData) {
   if (error) redirect(`${base}&error=equipo`);
   revalidatePath("/mi-area/equipo");
   redirect(`${base}&ok=quitada`);
-}
-
-/** S4 · Forwards only the switches that changed; set_area_switch decides who may. */
-export async function saveAreaSwitches(form: FormData) {
-  const team = z.uuid().safeParse(form.get("team"));
-  if (!team.success) redirect("/mi-area/equipo?error=datos");
-  const a = await requireAccess();
-  if (a.state !== "approved") redirect("/ingresar");
-  const base = `/mi-area/equipo?area=${team.data}`;
-  const current = await a.client.rpc("area_switch_states", {
-    p_org: a.orgId,
-    p_team: team.data,
-  });
-  const rows = areaSwitchRows.safeParse(current.data);
-  if (current.error || !rows.success) redirect(`${base}&error=interruptores`);
-  const was = new Map(rows.data.map((r) => [r.switch, r.enabled]));
-  for (const name of areaSwitchNames) {
-    const wanted = form.get(name) === "on";
-    if (was.get(name) === wanted) continue;
-    const { error } = await a.client.rpc("set_area_switch", {
-      p_org: a.orgId,
-      p_team: team.data,
-      p_switch: name,
-      p_enabled: wanted,
-    });
-    if (error) redirect(`${base}&error=interruptores`);
-  }
-  revalidatePath("/mi-area/equipo");
-  redirect(`${base}&ok=interruptores`);
 }
 
 /** Accept or reject a task Programa proposed; the database decides who may. */

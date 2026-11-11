@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from "node:fs";
 
 // Slice 8 (S10): birthday and internal note live in their own tables; Admin,
 // the Responsable de Programa and the Responsable of the person's team read
-// them (and contacts). Everyone else, including a Colabora with switches, no.
+// them (and contacts). Everyone else, including a Colabora with faculties, no.
 const id = (n: number) =>
   `96000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const org = id(100);
@@ -120,16 +120,12 @@ describe("birthday, note and contacts of a person (S10)", () => {
     await save(musicResp, [{ team: music, level: "responsible" }]);
     await save(soundResp, [{ team: sound, level: "responsible" }]);
     await save(collabOn, [{ team: music, level: "collaborator" }]);
-    await save(viewer, [{ team: music, level: "viewer" }]);
+    await save(viewer, []);
     await save(consulta, [], "consulta");
-    await as(musicResp, "select public.set_area_switch($1,$2,'assign',true)", [
-      org,
-      music,
-    ]);
     await as(
       musicResp,
-      "select public.set_area_switch($1,$2,'read_people',true)",
-      [org, music],
+      "select public.set_member_faculty($1,$2,$3,'assign',true)",
+      [org, music, id(collabOn)],
     );
     await db.exec(`insert into public.people(id,org_id,first_name,last_name) values
  ('${pMusic}','${org}','Persona','Música'),('${pSound}','${org}','Persona','Sonido'),('${pNoTeam}','${org}','Persona','SinEquipo');
@@ -147,7 +143,7 @@ describe("birthday, note and contacts of a person (S10)", () => {
       expect(await contactsSeen(musicResp)).toEqual([pMusic]);
       expect(await contactsSeen(soundResp)).toEqual([pSound]);
     });
-    it("a Colabora with assign and read_people switched on sees no contact", async () => {
+    it("a Colabora with the «puede asignar» faculty sees no contact", async () => {
       expect(await contactsSeen(collabOn)).toEqual([]);
     });
     it("Colabora de Programa, Solo ve, a plain member, Consulta and anon see none", async () => {
@@ -276,7 +272,7 @@ describe("birthday, note and contacts of a person (S10)", () => {
       expect(await birthdaysSeen(musicResp)).toEqual([pMusic]);
       expect(await notesSeen(soundResp)).toEqual([pSound]);
     });
-    it("hides both from Colabora with switches, Colabora de Programa, Solo ve, member, Consulta and anon", async () => {
+    it("hides both from Colabora with faculties, Colabora de Programa, Solo ve, member, Consulta and anon", async () => {
       for (const u of [
         collabOn,
         programCollab,

@@ -8,7 +8,7 @@ export const welcome = z.object({
   areas: z.array(
     z.object({
       team: z.string(),
-      level: z.enum(["responsible", "collaborator", "viewer"]),
+      level: z.enum(["responsible", "collaborator"]),
     }),
   ),
   next: z
@@ -25,11 +25,10 @@ export type Welcome = z.infer<typeof welcome>;
 export const LEVEL_LABEL = {
   responsible: levelLabel("responsible"),
   collaborator: levelLabel("collaborator"),
-  viewer: levelLabel("viewer"),
 } as const;
 export const SPECIAL_LABEL = {
   production: "Producción",
-  consulta: "Consulta",
+  consulta: "Pastor",
   admin: "Admin",
 } as const;
 

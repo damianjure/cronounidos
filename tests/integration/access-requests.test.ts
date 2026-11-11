@@ -57,6 +57,9 @@ async function effective(user: number) {
   const q = async (sql: string) => (await db.query(sql, [id(user)])).rows;
   return {
     special: await q("select role from public.special_roles where user_id=$1"),
+    pastor: await q(
+      "select true as pastor from public.pastor_access where user_id=$1",
+    ),
     areas: await q(
       "select team_id,level from public.area_roles where user_id=$1 order by team_id",
     ),
@@ -90,7 +93,7 @@ it("stores a new request as a special role and per-team levels, with no legacy p
   const levels = [
     { teamId: music, level: "responsible" },
     { teamId: sound, level: "collaborator" },
-    { teamId: stream, level: "viewer" },
+    { teamId: stream, level: "collaborator" },
   ];
   const p = await create(1, 400, {
     email: "a@example.invalid",
@@ -160,7 +163,7 @@ it("rejects legacy profiles, production, bad shapes and levels on teams the pers
         email: null,
         special: null,
         levels: [
-          { teamId: music, level: "viewer" },
+          { teamId: music, level: "collaborator" },
           { teamId: music, level: "collaborator" },
         ],
       },
@@ -171,7 +174,7 @@ it("rejects legacy profiles, production, bad shapes and levels on teams the pers
       {
         email: null,
         special: null,
-        levels: [{ teamId: id(299), level: "viewer" }],
+        levels: [{ teamId: id(299), level: "collaborator" }],
       },
       /Level team must be a person team/,
     ],
@@ -208,7 +211,7 @@ it("approving a new request equals calling save_member_access directly (levels)"
   const levels = [
     { teamId: music, level: "responsible" },
     { teamId: sound, level: "collaborator" },
-    { teamId: stream, level: "viewer" },
+    { teamId: stream, level: "collaborator" },
   ];
   const p = await create(1, 440, { email: null, special: null, levels });
   const req = await request(p);
@@ -257,7 +260,11 @@ it("approves Admin and Consulta requests like save_member_access; replay is idem
       special,
     ]);
     expect(first).toEqual(await effective(twin));
-    expect(first.special).toEqual([{ role: special }]);
+    // «consulta» is the legacy name of Pastor: stored in pastor_access, not as a special role.
+    expect(first.special).toEqual(
+      special === "consulta" ? [] : [{ role: special }],
+    );
+    expect(first.pastor).toHaveLength(special === "consulta" ? 1 : 0);
   }
   expect(
     (await actor(5, "select private.can($1,'administer') ok", [org])).rows,
@@ -270,7 +277,7 @@ it("only Admin approves: a Responsable and a planner-like assign holder are refu
   const p = await create(1, 450, {
     email: null,
     special: null,
-    levels: [{ teamId: sound, level: "viewer" }],
+    levels: [{ teamId: sound, level: "collaborator" }],
   });
   const req = await request(p);
   await invited(req, 9);
@@ -283,7 +290,7 @@ it("refuses to overwrite an account that already has roles", async () => {
   const p = await create(1, 451, {
     email: null,
     special: null,
-    levels: [{ teamId: sound, level: "viewer" }],
+    levels: [{ teamId: sound, level: "collaborator" }],
   });
   const req = await request(p);
   await invited(req, 2);

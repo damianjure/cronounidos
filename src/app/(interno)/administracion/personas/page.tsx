@@ -27,7 +27,7 @@ export default async function AdminPeople({
   );
   if (permError) throw new Error("No se pudieron verificar los permisos.");
   if (!allowed) notFound();
-  const [members, areaRoles, specials, teams] = await Promise.all([
+  const [members, areaRoles, specials, pastors, teams] = await Promise.all([
     a.client
       .from("memberships")
       .select("user_id,status,profiles(display_name,email)")
@@ -38,13 +38,20 @@ export default async function AdminPeople({
       .select("user_id,team_id,level")
       .eq("org_id", a.orgId),
     a.client.from("special_roles").select("user_id,role").eq("org_id", a.orgId),
+    a.client.from("pastor_access").select("user_id").eq("org_id", a.orgId),
     a.client
       .from("teams")
       .select("id,name")
       .eq("org_id", a.orgId)
       .order("name"),
   ]);
-  if (members.error || areaRoles.error || specials.error || teams.error)
+  if (
+    members.error ||
+    areaRoles.error ||
+    specials.error ||
+    pastors.error ||
+    teams.error
+  )
     throw new Error("No se pudieron cargar las personas.");
   const params = await searchParams;
   const name = (p: unknown, fallback: string) =>
@@ -114,6 +121,9 @@ export default async function AdminPeople({
                   {name(m.profiles, m.user_id)}{" "}
                   {special && (
                     <span className="pill">{specialRoleLabel(special)}</span>
+                  )}
+                  {pastors.data?.some((x) => x.user_id === m.user_id) && (
+                    <span className="pill">{specialRoleLabel("consulta")}</span>
                   )}
                 </h3>
                 <p className="muted">
