@@ -5,14 +5,14 @@ Objetivo: modelo de accesos de V2 en la base y en Administración/Personas. Rama
 ## Specs
 
 - S1 Pastor combinable: acceso propio por cuenta (`pastor_access`), compatible con Administración y con niveles de equipo; `private.is_pastor` lo lee. «Consulta» deja de ser rol especial excluyente.
-- S2 Retiro de «Observa»: las filas `viewer` de `area_roles` pasan a `collaborator`; el valor desaparece de las validaciones (`area_roles_level_check`, `save_member_access_core`, `valid_area_levels`, `create_directory_person`, `save_area_member`) y de `src/lib/area-roles.ts`.
+- S2 Retiro de «Observa»: las filas `viewer` de `area_roles` pasan a `collaborator`; el valor desaparece de las validaciones (`area_roles_level_check`, `save_member_access_core`, `valid_area_levels`, `create_directory_person`, `save_area_member`) y de `src/lib/area-roles.ts`. [CUMPLIDO]
 - S3 Sonido Stream: sexta clave de equipo base (`sound_stream`), con la misma protección (`ensure_base_teams`, `guard_base_team`, check de `area_key`) y nómina propia.
 - S4 Facultades individuales «puede asignar», «puede confirmar a otros», «puede editar funciones» (más control del vivo en Programa), por persona y por equipo, apagadas por defecto. Las gestiona el Responsable del equipo o Administración.
 - S5 Los interruptores por equipo (`area_switches`) se retiran SIN conversión automática.
 - S6 Gestión de equipos por Programa: el Responsable de Programa crea equipos y nombra Responsables; gestiona las facultades de los equipos sin Responsable que creó Programa o que autorice Administración (no cualquier equipo sin Responsable).
 - S7 Lectura del borrador para Responsables de equipo, sin editar ni publicar.
 - S8 Pantallas: lo mínimo en Administración y Personas, con componentes existentes.
-- S9 Cada permiso existente que se toca sigue igual (matriz de la sección 3 del plan, casos negativos entre equipos y organizaciones, accesos combinados, revocación con pantalla abierta). Nadie gana facultades de más al migrar.
+- S9 Cada permiso existente que se toca sigue igual (matriz de la sección 3 del plan, casos negativos entre equipos y organizaciones, accesos combinados, revocación con pantalla abierta). Nadie gana facultades de más al migrar. [CUMPLIDO]
 
 ## Tasks
 
@@ -41,4 +41,4 @@ Ruta: todas inline (sin razón de escritor delegado). Riesgo alto (permisos y da
 - L8 `rls-reviewer` (migraciones T2-T5): sin escalada directa. Hallazgo bloqueante condicionado a decisión del propietario: las filas `viewer` de Música/Multimedia que pasan a Integrante ganan capacidades por NIVEL (no por grant): escribir en la biblioteca de Música (`is_music_writer`), subir material de Multimedia, recibir/leer/responder pedidos entre equipos y ver el directorio de personas/compañeros (`can_view_directory_person`, `can_view_people`). Se mantiene la conversión ordenada por el plan y se reporta como decisión pendiente (alternativa: borrar la fila). Advertencias atendidas en la migración de endurecimiento: carrera en `set_member_faculty` (bloqueo de `memberships`) y política sin initplan. Advertencia aceptada y documentada: una facultad de Programa es org-wide, así que `edit_roles` de un Integrante de Programa permite crear/editar/borrar equipos no base (igual que el Responsable de Programa).
 - L9 `rls-reviewer` (migraciones T6-T8): sin bloqueantes. Atendido en `20261112180000`: lectura del borrador no la da ser Responsable de un equipo `program_managed` sin clave base (Programa no delega); bloqueo de `memberships` en `set_team_responsible`; `create_team` rechaza nombres que mapean a una clave base; `list_area_team` devuelve `candidates` vacío a quien no puede usarlos. Aceptado: Administración puede autorizar un equipo base para Programa (facultades sin Responsable); sin tope de equipos por usuario.
 - L10 Verificación independiente (11/11/2026): sin bloqueantes; S1, S3-S7 cumplen, S2/S9 «parcial» solo por la decisión pendiente de `viewer` (que además de Música/Multimedia hace ganar `can_view_people` a Integrantes de Sonido y Stream) y S8 sin verificación visual. Migraciones renumeradas a `20261112100000`..`20261112180000` por colisión con la etapa 1 (PR #157).
-
+- L11 (2026-11-11, decisión del propietario, verbatim): 1. «Observa» en Música, Multimedia, Sonido y Stream: «Pasarlas a Integrante». 2. «Observa» en Programa: «Borrarlas». Se mantiene lo implementado (L3, L8, L10). Con esto quedan cerrados S2 y S9.
