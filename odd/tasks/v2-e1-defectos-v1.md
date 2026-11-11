@@ -13,10 +13,10 @@ Objetivo: corregir los defectos de V1 ya reproducidos (plan `docs/V2-PLAN-ETAPA-
 - S9 Hallazgos de accesibilidad: validar a mano, corregir lo confirmado, anotar lo descartado. Colores solo en `src/app/tokens.css`.
 
 ## Tasks (orden: T1, T7, T6, T8, T4, T3, T5, T2)
-- T1 S1,S2 inline — hecho (commit T1)
-- T7 S8 inline — pendiente
-- T6 S7 inline — pendiente
-- T8 S9 inline — pendiente
+- T1 S1,S2 inline — hecho, b6217fe
+- T7 S8 inline — hecho, ada759d
+- T6 S7 inline — hecho, 3fff48e
+- T8 S9 inline — hecho (todo descartado, ver Log); prueba de guardia de contraste
 - T4 S5 migración nueva — pendiente
 - T3 S4 inline — pendiente
 - T5 S6 inline — pendiente
@@ -24,3 +24,7 @@ Objetivo: corregir los defectos de V1 ya reproducidos (plan `docs/V2-PLAN-ETAPA-
 
 ## Log
 L1 (2026-11-11, propietario vía sesión): «Corregí los defectos de V1 de Crono Unidos (etapa 1 del plan de la versión 2) ... Anexo B (sección 9): requisitos S1 a S9 y tareas T1 a T8, en el orden sugerido (T1, T7, T6, T8, T4, T3, T5, T2) ... no hagas push ni abras pull request.»
+L2 T8/S9 validación manual, sin escáner (no se levantó el stack):
+- Contraste `.pill` (verde, amarillo, gris, rojo) y `.button-primary`, claro y oscuro, calculado desde `tokens.css`: 5.20–8.35, todos ≥ 4.5:1 → descartado. Queda `tests/pill-button-contrast.test.ts` como guardia.
+- Nombre accesible del menú de cuenta (`shell.tsx`): el botón no tiene texto visible; las iniciales del avatar son `aria-hidden` → no hay desajuste visible/accesible → descartado.
+- `/ingresar` y `/registro`: texto visible «Correo»/«Correo electrónico», «Contraseña», «Nombre visible», «Repetí la contraseña»; el `aria-label` es igual o lo contiene (login: «Correo» ⊂ «Correo electrónico») → cumple → descartado. No se pudo confirmar qué nodo exacto marcó axe.
