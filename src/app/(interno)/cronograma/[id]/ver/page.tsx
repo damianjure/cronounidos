@@ -107,6 +107,14 @@ export default async function Consultation({
           )}
           {agenda.canEdit && (
             <Link
+              className="button button-outline"
+              href={`/cronograma/${id}/resumen`}
+            >
+              Resumen
+            </Link>
+          )}
+          {agenda.canEdit && (
+            <Link
               className={`button ${running ? "button-outline" : "button-primary"}`}
               href={`/cronograma/${id}`}
             >

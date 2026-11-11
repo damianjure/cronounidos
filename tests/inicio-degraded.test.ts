@@ -210,3 +210,37 @@ it("pide hasta cuatro próximas reuniones", async () => {
   expect(limits).toContain(4);
   expect(limits).not.toContain(3);
 });
+
+it("Programa ve hasta tres asuntos de la próxima reunión por prioridad, y si falla la lectura lo dice", async () => {
+  const id = "11111111-1111-4111-8111-111111111111";
+  setup({
+    upcoming: {
+      data: [{ id, title: "Domingo", date: "2029-11-22", status: "published" }],
+      error: null,
+    },
+    can: { data: true, error: null },
+  });
+  const base = m.rpc.getMockImplementation()!;
+  const attention = [
+    { kind: "critical", label: "Consola · Sonido · sin asignar" },
+    { kind: "required", label: "Bienvenida · Programa · por confirmar" },
+    { kind: "task", label: "Preparar lecturas" },
+  ];
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "meeting_summary"
+      ? { data: { attention }, error: null }
+      : base(name),
+  );
+  const html = await render();
+  expect(html).toContain("Consola · Sonido · sin asignar");
+  expect(html).toContain("Bienvenida · Programa · por confirmar");
+  expect(html).toContain("Preparar lecturas");
+  expect(html.indexOf("Consola")).toBeLessThan(html.indexOf("Bienvenida ·"));
+  expect(html).toContain(`href="/cronograma/${id}/resumen"`);
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "meeting_summary" ? { data: null, error: failure } : base(name),
+  );
+  const failed = await render();
+  expect(failed).toContain("No pudimos leer los asuntos de la próxima reunión");
+  expect(failed).not.toContain("Consola · Sonido");
+});

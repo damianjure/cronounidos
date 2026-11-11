@@ -195,6 +195,25 @@ export default async function Dashboard() {
     !!nextMeeting && assignments.some((a) => a.id === nextMeeting.id);
   const hideNextCard =
     stepShowsAssignment && nextIsAssigned && totalAreas === 0;
+  // V2 · etapa 7: quien planifica ve qué falta en la próxima reunión. Sin
+  // permiso no hay asuntos; cualquier otro fallo se dice, nunca parece «al día».
+  const summary =
+    canEdit && nextMeeting
+      ? await access.client.rpc("meeting_summary", {
+          p_meeting: nextMeeting.id,
+        })
+      : null;
+  const summaryDenied = !!summary?.error?.message.includes("Forbidden");
+  const summaryFailed = !!summary?.error && !summaryDenied;
+  const attention: { kind: string; label: string }[] =
+    summary && !summary.error && Array.isArray(summary.data?.attention)
+      ? summary.data.attention
+      : [];
+  const KIND_TAG: Record<string, string> = {
+    critical: "Crítico",
+    required: "Requerido",
+    task: "Tarea",
+  };
   const askedFailed = !!asked.error;
   const pendingDates = Array.isArray(asked.data)
     ? (asked.data as { answer?: string; auto_absence?: boolean }[]).filter(
@@ -202,6 +221,24 @@ export default async function Dashboard() {
       ).length
     : 0;
   const todo = [
+    ...(summaryFailed && nextMeeting
+      ? [
+          {
+            tag: "Programa",
+            label: "No pudimos leer los asuntos de la próxima reunión",
+            action: "Reintentar",
+            description: "Reintentar leer los asuntos de la próxima reunión",
+            href: `/cronograma/${nextMeeting.id}/resumen`,
+          },
+        ]
+      : []),
+    ...attention.map((a) => ({
+      tag: KIND_TAG[a.kind] ?? "Asunto",
+      label: a.label,
+      action: "Ver",
+      description: `Ver ${a.label}`,
+      href: `/cronograma/${nextMeeting?.id}/resumen`,
+    })),
     askedFailed && {
       tag: "Disponibilidad",
       label: "No pudimos leer tus consultas de disponibilidad",
