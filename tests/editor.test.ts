@@ -430,3 +430,7 @@ it("addGuest respeta el tope de 20 y no repite nombres", () => {
     guests: [{ name: "x".repeat(120), role: "" }],
   });
 });
+
+it("explains a refused publication of a draft edited after it was sent to review", () => {
+  expect(readableError({ message: "Review out of date" })).toMatch(/reenvíen/);
+});

@@ -20,7 +20,7 @@ Objetivo: corregir los defectos de V1 ya reproducidos (plan `docs/V2-PLAN-ETAPA-
 - T4 S5 migración `20261111090000_series_template_prep.sql` — hecho; rls-reviewer sin bloqueantes (L3)
 - T3 S4 inline — hecho (`src/lib/editor/recovery.ts`, acción `readEditorSnapshot`)
 - T5 S6 inline — hecho (mensaje `ENSURE_SHELL` en `public/sw.js`)
-- T2 S3 migración nueva, commit propio, rls-reviewer — pendiente
+- T2 S3 migración `20261111100000_publish_blocks_stale_review.sql`, commit propio — hecho; rls-reviewer sin bloqueantes (L6)
 
 ## Log
 L1 (2026-11-11, propietario vía sesión): «Corregí los defectos de V1 de Crono Unidos (etapa 1 del plan de la versión 2) ... Anexo B (sección 9): requisitos S1 a S9 y tareas T1 a T8, en el orden sugerido (T1, T7, T6, T8, T4, T3, T5, T2) ... no hagas push ni abras pull request.»
@@ -31,3 +31,4 @@ L2 T8/S9 validación manual, sin escáner (no se levantó el stack):
 L3 T4: definición efectiva de `create_meeting_series` = la de 20261022160000 (ninguna migración posterior la toca). La migración nueva reemplaza la firma de 4 args por una de 5 (`p_copy_indications default true`), por lo que hace `drop function` de la vieja; llamadas de 4 args siguen resolviendo. Copia tareas e indicaciones por fecha con `copy_template_area_prep`; todo o nada. rls-reviewer: sin bloqueantes; se agregaron pruebas de anon, miembro sin acceso y plantilla inválida con rollback.
 L4 T3: ante error de red al guardar/publicar el editor lee el estado almacenado; «aterrizó» = versión +1 (y, al publicar, nueva revisión publicada). Limitación: la versión no prueba autoría; si otra persona guardó justo en ese instante se vería como propio. Probado con pruebas unitarias del helper; no con E2E de respuesta abortada.
 L5 T5: `public/sw.js` acepta `ENSURE_SHELL` y repone los archivos del shell que falten; `Providers` lo pide en cada carga salvo en `/salida`. Probado con el worker simulado (`tests/pwa.test.ts`) y `tests/pwa-shell.test.ts`. **No corrido** el E2E real con dos cuentas en Chromium.
+L6 T2: definición efectiva leída con `pg_get_functiondef` tras reproducir todas las migraciones. Se redefinen `publish_revision` y `publish_editor_snapshot` completas (guardas previas conservadas) más 'Review out of date'. `publish_editor_snapshot` compara contra la versión que el publicador cargó y re-basa la revisión a su propio guardado. rls-reviewer: sin bloqueantes; menor aplicado (el permiso `publish` se comprueba antes de revelar la revisión). Decisión a vigilar: un publicador que guardó el borrador por separado lo deja «stale» y no puede reenviarlo (la UI solo ofrece reenviar a quien no publica): debe devolverlo o esperar el reenvío. El plan pide exactamente este rechazo; no se rediseñó la pantalla.

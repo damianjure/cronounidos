@@ -370,4 +370,72 @@ describe("review submission", () => {
       expect(JSON.stringify(agenda.rows)).not.toContain("borrador pendiente");
     });
   });
+
+  // V2 etapa 1 (S3): a draft edited after it was sent cannot be published
+  // until it is sent again; publishing with no pending review is unchanged.
+  describe("stale review", () => {
+    const publishSnapshot = (who: number, name: string) =>
+      outcome(
+        who,
+        `select public.publish_editor_snapshot('${meeting}',${version},'${metadata}'::jsonb,'${blocks(name)}'::jsonb)`,
+      );
+    it("is refused by both publish entry points and nothing changes", async () => {
+      await saveDraft(programCollab, "Para revisar");
+      expect(await submit(programCollab)).toBe("ALLOWED");
+      await saveDraft(programCollab2, "Editado después de enviar");
+      expect(await review(programResp)).toMatchObject({ stale: true });
+      const before = await meetingState();
+      const draft = before.draft;
+      expect(
+        await outcome(
+          programResp,
+          `select public.publish_revision('${meeting}','${draft}',${version})`,
+        ),
+      ).toMatch(/Review out of date/);
+      expect(await publishSnapshot(programResp, "Directo")).toMatch(
+        /Review out of date/,
+      );
+      expect(await meetingState()).toEqual(before);
+      expect(await review(programResp)).toMatchObject({
+        status: "pending",
+        stale: true,
+      });
+    });
+    it("a drafter without publish gets the permission error and the review is untouched", async () => {
+      const covered = () =>
+        db.query(
+          `select submitted_version from private.meeting_reviews where meeting_id='${meeting}'`,
+        );
+      const before = (await covered()).rows;
+      expect(await publishSnapshot(programCollab, "No puede")).toMatch(
+        /Publish permission required/,
+      );
+      expect((await covered()).rows).toEqual(before);
+    });
+    it("is allowed again after the sender sends it again", async () => {
+      expect(await submit(programCollab2)).toBe("ALLOWED");
+      expect(await review(programResp)).toMatchObject({ stale: false });
+      expect(await publishSnapshot(programResp, "Ya reenviado")).toBe(
+        "ALLOWED",
+      );
+      version = (await meetingState()).version;
+      expect(await review(programResp)).toBeNull();
+    });
+    it("publishing with no pending review keeps working", async () => {
+      await saveDraft(programCollab, "Sin revisión");
+      expect(await review(programResp)).toBeNull();
+      expect(await publishSnapshot(programResp, "Sin revisión")).toBe(
+        "ALLOWED",
+      );
+      version = (await meetingState()).version;
+    });
+    it("a returned review does not block publishing", async () => {
+      await saveDraft(programCollab, "Para devolver");
+      expect(await submit(programCollab)).toBe("ALLOWED");
+      expect(await ret(programResp, "Falta algo")).toBe("ALLOWED");
+      await saveDraft(programCollab, "Corregido sin reenviar");
+      expect(await publishSnapshot(programResp, "Corregido")).toBe("ALLOWED");
+      version = (await meetingState()).version;
+    });
+  });
 });

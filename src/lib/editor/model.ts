@@ -509,6 +509,8 @@ export function readableError(
     return "Otra persona modificó la reunión. Recargá antes de volver a guardar.";
   if (error.message?.includes("Publish permission required"))
     return "No tenés permiso para publicar. El borrador no se publicó; pedile a quien publica que lo revise y lo publique.";
+  if (error.message?.includes("Review out of date"))
+    return "El borrador cambió después de enviarse a revisión. Pedí que lo reenvíen (o devolvelo) antes de publicar.";
   if (error.message?.includes("Draft revision required"))
     return DRAFT_REQUIRED_MESSAGE;
   if (error.message?.includes("No pending review"))
