@@ -1,0 +1,34 @@
+# V2 · Etapa 2 — Accesos
+
+Objetivo: modelo de accesos de V2 en la base y en Administración/Personas. Rama `feat/v2-e2-accesos` (salida de `chore/docs-v2`). Entrega: sin push ni PR (lo decide el propietario). Corredor de pruebas: `vitest` (integración sobre PGlite con todas las migraciones, `npm run test:rls`).
+
+## Specs
+
+- S1 Pastor combinable: acceso propio por cuenta (`pastor_access`), compatible con Administración y con niveles de equipo; `private.is_pastor` lo lee. «Consulta» deja de ser rol especial excluyente.
+- S2 Retiro de «Observa»: las filas `viewer` de `area_roles` pasan a `collaborator`; el valor desaparece de las validaciones (`area_roles_level_check`, `save_member_access_core`, `valid_area_levels`, `create_directory_person`, `save_area_member`) y de `src/lib/area-roles.ts`.
+- S3 Sonido Stream: sexta clave de equipo base (`sound_stream`), con la misma protección (`ensure_base_teams`, `guard_base_team`, check de `area_key`) y nómina propia.
+- S4 Facultades individuales «puede asignar», «puede confirmar a otros», «puede editar funciones» (más control del vivo en Programa), por persona y por equipo, apagadas por defecto. Las gestiona el Responsable del equipo o Administración.
+- S5 Los interruptores por equipo (`area_switches`) se retiran SIN conversión automática.
+- S6 Gestión de equipos por Programa: el Responsable de Programa crea equipos y nombra Responsables; gestiona las facultades de los equipos sin Responsable que creó Programa o que autorice Administración (no cualquier equipo sin Responsable).
+- S7 Lectura del borrador para Responsables de equipo, sin editar ni publicar.
+- S8 Pantallas: lo mínimo en Administración y Personas, con componentes existentes.
+- S9 Cada permiso existente que se toca sigue igual (matriz de la sección 3 del plan, casos negativos entre equipos y organizaciones, accesos combinados, revocación con pantalla abierta). Nadie gana facultades de más al migrar.
+
+## Tasks
+
+- T1 (S9) pruebas de la matriz actual en verde — commit: pendiente
+- T2 (S3) Sonido Stream — pendiente
+- T3 (S2) retiro de «Observa» + migración de datos — pendiente
+- T4 (S1) Pastor combinable — pendiente
+- T5 (S4, S5) facultades individuales y retiro de interruptores — pendiente
+- T6 (S6) gestión de equipos por Programa — pendiente
+- T7 (S7) lectura del borrador para Responsables de equipo — pendiente
+- T8 (S8) pantallas — pendiente
+- T9 cierre: `rls-reviewer`, verificación independiente, `verify`, docs — pendiente
+
+Ruta: todas inline (sin razón de escritor delegado). Riesgo alto (permisos y datos de cuentas).
+
+## Log
+
+- L1 (2026-11-11, pedido original): implementar la etapa 2 (Accesos) de V2 según `docs/V2-PLAN-ETAPA-1.md`: Pastor combinable; retiro de «Observa» (migrar `viewer` a Integrante); Sonido Stream sexta clave base; facultades individuales (asignar, confirmar a otros, editar funciones) por persona y equipo, apagadas por defecto, gestionadas por Responsable de equipo o Administración; retiro de `area_switches` sin conversión; Programa crea equipos, nombra Responsables y gestiona facultades de equipos sin Responsable creados por Programa o autorizados por Administración; lectura del borrador para Responsables de equipo; pantallas mínimas.
+- L2 Mapa (definiciones efectivas, volcadas desde PGlite con todas las migraciones): `private.is_pastor` lee `special_roles.role='consulta'`; `special_roles` admite production/consulta/admin (una fila por cuenta); `save_member_access_core` borra y reescribe `area_roles` y `special_roles`; `sync_org_derived_grants` deriva grants de `area_roles`+`special_roles`+`area_switches` (`collaborator_org_grants`/`collaborator_team_grants`); `ensure_base_teams` ya tiene `stream` (Stream) → Sonido Stream es una sexta clave nueva `sound_stream`; `teams` no tiene dato de creador ni de gestión por Programa; la política de INSERT de `teams` exige `edit_roles` y ninguna pantalla crea equipos hoy; `permission_grants` solo se escribe vía funciones o por Administración.
