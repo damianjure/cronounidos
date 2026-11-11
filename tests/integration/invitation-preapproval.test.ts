@@ -138,13 +138,11 @@ it("a Consulta invitation is approved as Pastor (own access) and no area", async
   );
   expect(roles.rows).toEqual([{ role: "pastor" }]);
 });
-it("an Admin invitation in the new shape is never approved automatically", async () => {
+it("an Admin invitation in the new shape enters directly (V2 stage 3, owner decision of 11/11/2026)", async () => {
   await invite(42, { role: null, special: "admin" });
-  expect(await claim(42)).toMatchObject({
-    approved: false,
-    reason: "needs_admin",
-  });
-  expect((await request(42))?.status).toBe("pending");
+  expect(await claim(42)).toMatchObject({ approved: true });
+  expect((await request(42))?.status).toBe("approved");
+  expect((await grants(42)).map((x) => x.permission)).toContain("administer");
 });
 it("an old editor request waits for an administrator to redo the access", async () => {
   await invite(43, { role: "editor" });
@@ -193,14 +191,22 @@ it("an expired invitation is not approved", async () => {
   expect(await claim(16)).toMatchObject({ approved: false, reason: "expired" });
   expect((await approved(16)).status).toBe("pending");
 });
-it("an invitation for the admin role is never approved automatically", async () => {
+it("an old invitation for the admin role also enters directly, only if the administrator who made it still is one", async () => {
   await invite(17, { role: "admin" });
-  expect(await claim(17)).toMatchObject({
+  expect(await claim(17)).toMatchObject({ approved: true });
+  expect((await grants(17)).map((x) => x.permission)).toContain("administer");
+  await invite(44, { role: "admin" });
+  await db.exec(
+    `delete from public.permission_grants where subject_user_id='${id(1)}' and permission='administer'`,
+  );
+  expect(await claim(44)).toMatchObject({
     approved: false,
-    reason: "needs_admin",
+    reason: "inviter_revoked",
   });
-  expect(await grants(17)).toEqual([]);
-  expect((await approved(17)).status).toBe("pending");
+  expect(await grants(44)).toEqual([]);
+  await db.exec(
+    `insert into public.permission_grants(org_id,subject_user_id,permission) values ('${org}','${admin}','administer')`,
+  );
 });
 it("a cancelled invitation is not approved", async () => {
   await invite(18, { status: "cancelled" });

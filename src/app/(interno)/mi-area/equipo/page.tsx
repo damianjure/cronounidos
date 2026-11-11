@@ -10,6 +10,13 @@ import { facultiesFor } from "@/lib/member-faculties";
 import { levelLabel } from "@/lib/area-roles";
 import { SubmitButton } from "@/components/submit-button";
 import {
+  TeamInvitations,
+  type InvitationRow,
+  type LinkRow,
+  type RosterPerson,
+} from "@/components/team-invitations";
+import { emailInvitationState, memberLinkState } from "@/lib/invitations";
+import {
   authorizeProgramTeam,
   createProgramTeam,
   removeAreaMember,
@@ -61,6 +68,68 @@ export default async function AreaTeam({
     area.teamId,
   );
   const t = team.data;
+  // Invitations of this team. A failed read just leaves the panel empty: RLS
+  // already limits each list to what this person may manage.
+  const day = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
+  const [rosterRead, requestsRead, linksRead] = await Promise.all([
+    a.client
+      .from("team_memberships")
+      .select("person_id,people(first_name,last_name)")
+      .eq("org_id", a.orgId)
+      .eq("team_id", area.teamId),
+    a.client
+      .from("directory_access_requests")
+      .select(
+        "id,person_id,email,status,expires_at,area_levels,requested_role,people(first_name,last_name)",
+      )
+      .eq("org_id", a.orgId),
+    a.client
+      .from("member_invite_links")
+      .select("id,created_at,expires_at,cancelled_at,redeemed_at")
+      .eq("org_id", a.orgId)
+      .eq("team_id", area.teamId)
+      .order("created_at", { ascending: false }),
+  ]);
+  const fullName = (p: unknown) => {
+    const x = (Array.isArray(p) ? p[0] : p) as {
+      first_name?: string;
+      last_name?: string;
+    } | null;
+    return `${x?.first_name ?? "Persona"} ${x?.last_name ?? ""}`.trim();
+  };
+  const invitations: InvitationRow[] = (requestsRead.data ?? [])
+    .filter(
+      (r) =>
+        !r.requested_role &&
+        ((r.area_levels as { team: string }[]) ?? []).some(
+          (l) => l.team === area.teamId,
+        ),
+    )
+    .map((r) => ({
+      id: r.id as string,
+      name: fullName(r.people),
+      email: r.email as string | null,
+      status: r.status as string,
+      state: emailInvitationState(
+        r as { status: string; expires_at: string | null },
+      ),
+      until: r.expires_at ? day(r.expires_at as string) : null,
+    }));
+  const busy = new Set(
+    (requestsRead.data ?? [])
+      .filter((r) => ["pending", "sending", "needs_review"].includes(r.status))
+      .map((r) => r.person_id as string),
+  );
+  const roster: RosterPerson[] = (rosterRead.data ?? [])
+    .filter((m) => !busy.has(m.person_id as string))
+    .map((m) => ({ id: m.person_id as string, name: fullName(m.people) }))
+    .sort((x, y) => x.name.localeCompare(y.name, "es"));
+  const links: LinkRow[] = (linksRead.data ?? []).map((l) => ({
+    id: l.id as string,
+    state: memberLinkState(l as never),
+    createdAt: day(l.created_at as string),
+    until: day(l.expires_at as string),
+  }));
   const faculties = facultiesFor(t.isProgramTeam);
   const namable = [
     ...t.members.filter((m) => m.level === "collaborator"),
@@ -116,6 +185,13 @@ export default async function AreaTeam({
         </nav>
       )}
       <TeamRequestInbox {...teamRequests} />
+      <TeamInvitations
+        team={area.teamId}
+        roster={roster}
+        invitations={invitations}
+        links={links}
+        canLink
+      />
       <section className="panel" aria-labelledby="members-title">
         <h2 id="members-title">Personas del área</h2>
         <ul className="member-list">

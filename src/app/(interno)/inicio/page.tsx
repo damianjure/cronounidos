@@ -12,6 +12,7 @@ import { listFilters } from "@/lib/schedule-list";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { requireAccess } from "@/lib/auth";
+import { resumeMemberLink } from "@/lib/auth-pages";
 import { calendarAssignment } from "@/lib/calendar/ics";
 import { onboardingSteps } from "@/lib/onboarding";
 import { homeNextCard } from "@/lib/home-next";
@@ -38,6 +39,14 @@ export const metadata = { title: "Inicio" };
 export default async function Dashboard() {
   const access = await requireAccess();
   if (access.state !== "approved") return null;
+  await resumeMemberLink();
+  // An account that already exists receives an invitation here (it adds access,
+  // never replaces it). A failed call never blocks the page.
+  try {
+    await access.client.rpc("claim_my_invitation");
+  } catch {
+    /* the page opens as before */
+  }
   const [notifications, edit, admin, upcoming, mine, intro, profile] =
     await Promise.all([
       access.client

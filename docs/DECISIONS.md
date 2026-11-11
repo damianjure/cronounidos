@@ -636,3 +636,19 @@ El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el 
 - **Borrador para Responsables:** `get_draft_snapshot(p_meeting)` devuelve el snapshot del editor a quien es Responsable de un equipo activo que sea base o cuyo Responsable nombró Administración (los Responsables de equipos que gestiona Programa no leen el borrador: así Programa no delega esa lectura); RLS de borradores sin cambios, guardar y publicar siguen cerrados. Falta la pantalla de solo lectura (etapas 6/7).
 - **Pantalla mínima:** «Equipo del área» (`/mi-area/equipo`) usa `list_area_team` (ahora con la puerta de `can_manage_faculties`) y `list_manageable_teams`; agregar o quitar personas conserva la puerta de `can_manage_area`.
 
+
+## V2 · Etapa 3 — Google OAuth e invitación directa de Administración — 11/11/2026
+
+- **Google OAuth aprobado por el propietario** para la entrada a la aplicación (reconfirmado el 11/11/2026 al pedir la etapa 3). `AGENTS.md` solo sigue excluyendo WhatsApp y ProPresenter del MVP sin aprobación nueva.
+- **Una invitación de Administración entra directo por Google, sin segunda aprobación manual** (sección 6 del plan V2), sabiendo que quien controle ese correo de Google queda con control total. Solo Administración puede crear esa invitación y se canjea únicamente con correo verificado.
+- **Quién invita, una sola regla** (`private.user_may_invite`): Administración a cualquier acceso; Responsable de Programa a Integrantes, Responsables (no de Programa), Integrantes de Programa y Pastor; Responsable de equipo solo a Integrantes de su equipo y de su nómina. Se evalúa al crear, al gestionar y, para quien creó la invitación, otra vez al canjear: si perdió el derecho, la invitación no entra. Quienes no son Administración escriben por funciones, no por la tabla.
+- **Cuenta que ya existe:** la invitación suma (nivel más alto por equipo, rol especial conservado, Pastor agregado) y no manda correo de alta; se aplica al entrar a Inicio. No quita nada de lo que la cuenta ya tenía.
+- **Enlace para Integrantes** (decisiones mías, a confirmar): excluye el equipo Programa (un Integrante de Programa deriva `plan` y `edit_schedule` globales); se muestra una sola vez y solo se guarda su hash; abrirlo no consume, se usa al confirmar con sesión y correo verificado; al canjear se crea una persona nueva desde el perfil si la cuenta no tiene una, lo que puede duplicar a alguien ya cargado en el directorio (se unifica a mano).
+- **Pendiente de decisión menor:** una solicitud vieja con `requested_role = 'admin'` creada por un administrador ahora también entra directo (antes esperaba aprobación). Las de editor y planner siguen esperando.
+
+### V2 · Etapa 3 — respuestas del propietario (11/11/2026)
+
+1. Invitaciones de Administración pendientes de antes: «Que entren directo». Se mantiene lo implementado.
+2. Enlace para Integrantes y el equipo Programa: «Permitir Programa». **Reemplaza** la exclusión de Programa anotada arriba: el enlace también da nivel Integrante de Programa (nunca Responsable ni Administración). Migración `20261114130000`.
+3. Reutilizar la solicitud de quien ya entró y perder quién invitó antes: «Aceptable».
+4. Pantalla en Personas para que el Responsable de Programa invite a Pastor, Responsables e Integrantes de Programa: «Agregarla ahora». Hecha (panel «Invitar con acceso»).

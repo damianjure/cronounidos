@@ -10,6 +10,7 @@ import { initials } from "@/lib/avatar";
 import { avatarUrls } from "@/lib/profile-photo";
 import { profileCompletion } from "@/lib/profile";
 import { serverClient } from "@/lib/supabase/server";
+import { resumeMemberLink } from "@/lib/auth-pages";
 // Session-dependent pages must not freeze the unconfigured build state.
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,7 @@ export default async function Pending({
   const a = await accessContext();
   if (a.state === "approved") redirect("/inicio");
   if (a.state === "anonymous") redirect("/ingresar");
+  await resumeMemberLink();
   // First entry: the data the sign-in did not bring, before asking for access.
   let own: {
     first_name?: string | null;
@@ -36,9 +38,10 @@ export default async function Pending({
   let invitationReason: string | undefined;
   if (a.state === "pending") {
     const client = await serverClient();
-    // An administrator invited this email: if this is that very account and its
-    // email is verified, the invitation is the approval. Anything else (no
-    // invitation, another email, expired, admin role) stays pending as before,
+    // Someone with the right invited this email: if this is that very account
+    // and its email is verified, the invitation is the approval (also for
+    // Administración, V2 stage 3). Anything else (no invitation, another
+    // email, expired, the inviter lost the right) stays pending,
     // and a failed or missing call never blocks the page.
     const claimed = await client.rpc("claim_my_invitation");
     invitationReason = claimed.error ? undefined : claimed.data?.reason;
@@ -83,6 +86,18 @@ export default async function Pending({
       {invitationReason === "needs_admin" && (
         <p className="notice" role="status">
           Esta invitación necesita a un administrador.
+        </p>
+      )}
+      {invitationReason === "inviter_revoked" && (
+        <p className="notice" role="status">
+          Quien te invitó ya no puede dar este acceso. Pedí una invitación
+          nueva.
+        </p>
+      )}
+      {invitationReason === "identity_conflict" && (
+        <p className="notice" role="status">
+          Tu cuenta ya está vinculada a otra persona. Hablá con un
+          administrador.
         </p>
       )}
       {params.perfil && (

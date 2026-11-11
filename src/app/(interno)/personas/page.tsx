@@ -17,6 +17,13 @@ import {
   type DirectoryAccount,
 } from "@/lib/directory-presentation";
 import { requireAccess } from "@/lib/auth";
+import { loadNavContext } from "@/lib/nav-context";
+import { ProgramInvitations } from "@/components/program-invitations";
+import {
+  accessOptions,
+  canInviteProgramAccess,
+  type ProgramInviteTeam,
+} from "@/lib/program-invites";
 import { SubmitButton } from "@/components/submit-button";
 import {
   addTeamMember,
@@ -30,7 +37,7 @@ type Person = {
   last_name: string;
   active: boolean;
 };
-type Team = { id: string; name: string; active: boolean };
+type Team = ProgramInviteTeam;
 type Role = {
   id: string;
   team_id: string | null;
@@ -111,7 +118,7 @@ export default async function People({
       .order("first_name"),
     a.client
       .from("teams")
-      .select("id,name,active")
+      .select("id,name,active,area_key")
       .eq("org_id", a.orgId)
       .order("name"),
     a.client
@@ -196,6 +203,18 @@ export default async function People({
   const can = (teamId: string, permission: "assign" | "edit") =>
     Boolean(permissions.find((entry) => entry.id === teamId)?.[permission]);
   const canAdmin = Boolean(adminResult.data);
+  // Only the Responsable de Programa gets this panel; the database decides
+  // again (private.user_may_invite) when an invitation is created.
+  const invitePanel = canInviteProgramAccess(
+    await loadNavContext(a.client, a.orgId, a.user.id),
+  ) ? (
+    <ProgramInvitations
+      people={people
+        .filter((p) => p.active)
+        .map((p) => ({ id: p.id, name: `${p.first_name} ${p.last_name}` }))}
+      options={accessOptions(teams)}
+    />
+  ) : null;
   // Account metadata is consulted only after a server-side admin check. Never
   // fetch Auth identities or emails to decorate a directory visible to leaders.
   const accountRows: { personId: string | null; account: DirectoryAccount }[] =
@@ -235,6 +254,7 @@ export default async function People({
         </div>
       </div>
       <DirectoryNotice />
+      {invitePanel}
       {contactsResult.error && (
         <p className="notice error" role="alert">
           No se pudieron cargar los contactos. El directorio sigue disponible;
