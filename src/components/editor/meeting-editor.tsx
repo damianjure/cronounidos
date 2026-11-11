@@ -28,6 +28,7 @@ import { justifyUnavailable } from "@/app/(interno)/disponibilidad/actions";
 import {
   saveMeeting,
   readEditorSnapshot,
+  loadPublishPreview,
   duplicateMeeting,
   quickCreatePerson,
 } from "@/app/(interno)/cronograma/actions";
@@ -65,6 +66,7 @@ import { predefinedBlock } from "@/lib/program/parts";
 import { EditorDetail } from "./editor-detail";
 import { BlockPicker } from "./block-picker";
 import { CatalogChoices as Choices } from "./catalog-choices";
+import { describePublish } from "@/lib/editor/publish-preview";
 import { useUnsavedChanges } from "./use-unsaved-changes";
 import { ReviewPanel } from "./review-panel";
 import { reviewAfterSave } from "@/lib/editor/review";
@@ -503,6 +505,19 @@ export function MeetingEditor({
   );
   async function requestPublish() {
     const current = snapshot;
+    // Destinatarios y pendientes conocidos. Sin permiso para ver el resumen se
+    // publica con el texto de siempre; cualquier otro fallo pide reintentar.
+    let notice =
+      "Los cambios reemplazan la agenda que ven los lectores. Podés seguir editando un nuevo borrador después.";
+    if (!demo) {
+      const preview = await loadPublishPreview(current.meetingId);
+      if (preview.ok)
+        notice = `${describePublish(preview.preview)} Podés seguir editando un nuevo borrador después.`;
+      else if (preview.message !== "forbidden") {
+        setError(preview.message);
+        return;
+      }
+    }
     if (
       await confirm(
         demo
@@ -514,8 +529,7 @@ export function MeetingEditor({
             }
           : {
               title: "¿Publicar los cambios?",
-              description:
-                "Los cambios reemplazan la agenda que ven los lectores. Podés seguir editando un nuevo borrador después.",
+              description: notice,
               confirmLabel: "Publicar cambios",
               cancelLabel: "Seguir editando",
             },
