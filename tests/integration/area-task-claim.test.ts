@@ -157,3 +157,26 @@ it("no se toman tareas propuestas ni de reuniones sin publicar; anon no entra", 
     as(null, `select public.claim_area_task('${task(1)}')`),
   ).rejects.toThrow(/permission denied/);
 });
+
+it("en una reunión terminada se leen las tareas pero no se pueden tomar", async () => {
+  await db
+    .exec(`update public.meetings set status='published' where id='${meeting}'`)
+    .catch(() => {});
+  await db.exec(
+    `update public.meetings set status='finished' where id='${meeting}'`,
+  );
+  const rows = (await mine(4)).rows as { claimable: boolean }[];
+  expect(rows.length).toBeGreaterThan(0);
+  expect(rows.every((r) => !r.claimable)).toBe(true);
+  await expect(
+    as(4, `select public.claim_area_task('${task(2)}')`),
+  ).rejects.toThrow(/Meeting closed/);
+});
+it("sin responsable, el nombre es null y no un espacio", async () => {
+  await db.exec(
+    `update public.meetings set status='published' where id='${meeting}';insert into public.area_tasks(id,org_id,meeting_id,team_id,title,required) values('${task(9)}','${org}','${meeting}','${team}','Sin encargado',true)`,
+  );
+  const rows = (await mine(4)).rows as { responsible_name: string | null }[];
+  expect(rows.some((r) => r.responsible_name === null)).toBe(true);
+  expect(rows.every((r) => r.responsible_name !== " ")).toBe(true);
+});

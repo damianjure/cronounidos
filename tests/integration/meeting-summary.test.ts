@@ -132,3 +132,10 @@ it("cuenta a quién se avisará al publicar: personas con puesto y cuenta aproba
   );
   expect(await r()).toBe("1");
 });
+
+it("la lectura interna no la llama ningún cliente y anon queda afuera", async () => {
+  for (const n of [1, 3, null])
+    await expect(
+      as(n, `select public.meeting_summary_core('${meeting}')`),
+    ).rejects.toThrow(/permission denied/);
+});

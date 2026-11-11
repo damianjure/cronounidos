@@ -663,3 +663,12 @@ El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el 
 - **La persona no ve datos de reuniones sin publicar** en sus consultas.
 
 - **Aviso de cruce:** `team_cross_assignments` dice quién del equipo ya sirve en otro equipo esa fecha, con solo el nombre del otro equipo, a quien consulta al equipo. Cuenta reuniones en borrador (sirve para armar antes de publicar) y excluye canceladas o terminadas; la revisión de seguridad lo marcó como fuga menor del borrador del otro equipo y se aceptó así.
+
+## Resumen, publicación y «Me encargo» — 11/11/2026 (V2 etapa 7)
+
+- **«Me encargo» sin tocar la lectura de tareas:** la lista de tareas del equipo sale de `meeting_tasks_for_me` (sin notas, solo reuniones publicadas, solo equipos de quien llama) en lugar de ampliar la política de `area_tasks`. `claimed` distingue lo tomado por la persona de lo asignado por el Responsable: solo lo primero se puede soltar, y soltar reabre la tarea si estaba hecha.
+- **Edición del Responsable sobre una tarea tomada:** `save_area_task` borra y reinserta asignados, así que reasigna y quien la tomó pierde el «Soltar»; se acepta (el Responsable manda) y queda anotado.
+- **Resumen de Programa solo para quien planifica o administra** (`meeting_summary`); lo interno es `meeting_summary_core`, no ejecutable por clientes. Los asuntos van por prioridad: crítico, requerido, tarea; los puestos opcionales no cuentan.
+- **Un aviso por persona ya se cumple y es atómico con la publicación:** no existe un estado «publicado pero avisos fallidos» (wireframe 7B); la ventana informa a cuántas personas se avisará. El resultado incierto de publicar se comprueba como desde la etapa 1.
+- **«Guardar borrador» pasa a «Guardar ahora»** con autoguardado silencioso a los 4 s; un error frena el reintento automático hasta que se guarde a mano.
+

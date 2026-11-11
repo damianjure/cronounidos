@@ -17,6 +17,11 @@ vi.mock("react", async (orig) => {
 vi.mock("@/components/use-mobile-layout", () => ({
   useMobileLayout: () => true,
 }));
+vi.mock("../src/app/(interno)/cronograma/[id]/ver/actions", () => ({
+  claimTask: vi.fn(),
+  releaseTask: vi.fn(),
+  finishTask: vi.fn(),
+}));
 import { ScopedAgenda } from "../src/components/agenda/scoped-agenda";
 
 const block = {
