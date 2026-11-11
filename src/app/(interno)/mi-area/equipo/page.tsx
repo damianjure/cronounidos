@@ -8,14 +8,11 @@ import { loadNavContext } from "@/lib/nav-context";
 import { areaTeamSchema } from "@/lib/area-prep";
 import { levelLabel } from "@/lib/area-roles";
 import { SubmitButton } from "@/components/submit-button";
-import { AreaSwitchesSection } from "@/components/area-switches";
-import { areaSwitchRows } from "@/lib/area-switches";
-import { removeAreaMember, saveAreaMember, saveAreaSwitches } from "../actions";
+import { removeAreaMember, saveAreaMember } from "../actions";
 
 const messages: Record<string, string> = {
   equipo: "Equipo actualizado.",
   quitada: "Persona quitada del área.",
-  interruptores: "Interruptores guardados.",
 };
 
 export const metadata = { title: "Equipo del área" };
@@ -62,11 +59,6 @@ export default async function AreaTeam({
     a.orgId,
     area.teamId,
   );
-  const switchStates = await a.client.rpc("area_switch_states", {
-    p_org: a.orgId,
-    p_team: area.teamId,
-  });
-  const switches = areaSwitchRows.safeParse(switchStates.data);
   return (
     <>
       <div className="page-heading">
@@ -113,19 +105,6 @@ export default async function AreaTeam({
         </nav>
       )}
       <TeamRequestInbox {...teamRequests} />
-      {switches.success ? (
-        <AreaSwitchesSection
-          teamId={area.teamId}
-          areaName={area.name}
-          rows={switches.data}
-          canEdit
-          action={saveAreaSwitches}
-        />
-      ) : (
-        <p role="alert" className="notice error">
-          No se pudieron cargar los interruptores del área.
-        </p>
-      )}
       <section className="panel" aria-labelledby="members-title">
         <h2 id="members-title">Personas del área</h2>
         <ul className="member-list">
