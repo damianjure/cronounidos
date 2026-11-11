@@ -21,7 +21,7 @@ test("mobile: actividades en la primera pantalla y acciones fijas", async ({
     "18/10/2026 · 10:00–11:05 · 65 min",
   );
   const bar = page.getByRole("region", { name: "Acciones del cronograma" });
-  for (const name of ["Guardar borrador", "Simular publicación"])
+  for (const name of ["Guardar ahora", "Simular publicación"])
     await expect(bar.getByRole("button", { name, exact: true })).toBeInViewport(
       { ratio: 1 },
     );
@@ -108,9 +108,7 @@ test("mobile: barra de acciones conserva publicación confirmada y rollback", as
   await expect(page.locator(".editor-mobile-heading")).toContainText(
     "Cambios sin guardar",
   );
-  await bar
-    .getByRole("button", { name: "Guardar borrador", exact: true })
-    .click();
+  await bar.getByRole("button", { name: "Guardar ahora", exact: true }).click();
   await expect(page.locator(".editor-mobile-heading")).toContainText(
     "Guardado ✓",
   );
@@ -138,7 +136,7 @@ test("desktop conserva barra superior y resumen", async ({ page }, info) => {
     page.getByRole("region", { name: "Acciones del cronograma" }),
   ).toHaveCount(0);
   await expect(
-    page.getByRole("button", { name: "Guardar borrador", exact: true }),
+    page.getByRole("button", { name: "Guardar ahora", exact: true }),
   ).toBeVisible();
 });
 test("editor mobile sin violaciones axe en claro y oscuro", async ({

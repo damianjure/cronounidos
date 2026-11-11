@@ -235,7 +235,7 @@ test("prefijo: Storage privado y alta/edición/publicación real en Supabase loc
   await page.getByLabel("Notas privadas", { exact: true }).fill(privateNote);
   await finishMobileEdit(page);
   await page
-    .getByRole("button", { name: "Guardar borrador", exact: true })
+    .getByRole("button", { name: "Guardar ahora", exact: true })
     .click();
   await page.getByRole("button", { name: "Publicar", exact: true }).click();
   await page
