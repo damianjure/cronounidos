@@ -52,4 +52,5 @@ Todas las rutas son `inline` (Risk: none; sin ítem de riesgo alto, sin Writer t
 - L12 (T10): alta sin «Nombre visible» (`displayName` ya no se pide ni se envía; el perfil queda con «Nueva cuenta» hasta «Completá tus datos»). Avatar: sin `key={path}` en el shell y sin volver al ícono genérico ante un refresco fallido.
 - L13 (T12): `saveAreaTask` y `addUnavailability` pasan a `(prev, form) => FormResult`; el motivo de «No disponible» de Puestos no se migró (`cronograma/[id]/puestos/actions.ts`).
 - L15 (Puestos): `ActionForm` (cliente) envía a mano para que React no resetee el formulario; `staffPosition`, `replaceBlockPerson` y `justifyConflict` responden `FormResult`. `staffPosition` también la usa `cobertura/personas/page.tsx`, que pasó a `ActionForm` (toca un archivo fuera del plan de E13, sin conflicto con E12 según la sección 2).
-- L14 (cierre): `npm run check` en verde. Pendiente: E2E, navegador, lector de pantalla y espejo en Engram.
+- L14 (cierre): `npm run check` en verde. Pendiente: navegador, lector de pantalla y espejo en Engram.
+- L16 (E2E, 12/11/2026): suite completa 124/20/10; las 10 fallas eran specs desactualizados (URL con `?creada=1`, «Inicio», zona horaria oculta); corregidos y `flows`, `ux-followup`, `ux-hardening` pasan 36/36. Suite completa no repetida.

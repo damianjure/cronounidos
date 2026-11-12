@@ -57,8 +57,8 @@ Origen: partes A, C y D del informe. Detalle y criterios de «hecho» en la Part
 - [x] **`.button` sin variante:** ya resuelto; quedan solo dos usos aceptados (`DECISIONS.md:611`) y hay guardia `tests/button-variants.test.ts` (E13 T11 solo comprueba).
 - [x] **Inicio «Nada pendiente»:** ya resuelto (`inicio/page.tsx:657-663` distingue `pendingAreas > 0`); E13 T11 lo comprueba.
 - [x] **`/calendario` «Hoy»:** ya resuelto (`calendar-month.tsx:74`, `aria-label="Hoy, mes actual"`); E13 T11 lo comprueba.
-- [x] **Texto perdido al fallar en Puestos** (acta L1566): resuelto en E13 T12 (tareas del área, «Agregar días», y en Puestos el motivo de «No disponible», el reemplazo y la excepción con `ActionForm`). *(Falta verlo en navegador y con E2E.)*
-- [ ] **Correr los E2E de E13** (`npm run test:e2e:auth:local`): se actualizaron textos en `availability`, `ux-followup`, `shell-stability`, `ux-hardening` y `flows` sin poder correrlos. *(Origen: E13.)*
+- [x] **Texto perdido al fallar en Puestos** (acta L1566): resuelto en E13 T12 (tareas del área, «Agregar días», y en Puestos el motivo de «No disponible», el reemplazo y la excepción con `ActionForm`). *(Falta verlo en navegador; E2E corridos.)*
+- [x] **Correr los E2E de E13** (`npm run test:e2e:auth:local`): corridos el 12/11/2026 contra el Supabase local (Colima); la suite completa dio 124 pasan, 20 omitidas y 10 fallas por specs desactualizados (`flows`, `ux-followup`, `ux-hardening`); corregidos, esos tres archivos pasan 36/36 en escritorio y móvil.
 - [ ] **Ver en navegador lo de E13:** nota de cierre sobre la barra de acciones del vivo (T3), hora planificada y hora real antes de iniciar (T8), «Nueva reunión» sin selectores mudos (T6), avisos breves (T5) y el avatar de la cuenta (T10). *(Origen: E13; no se vio ninguna pantalla.)*
 
 ## 3. Lo que el acta pide y hoy falta o está a medias

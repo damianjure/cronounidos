@@ -10,7 +10,7 @@ async function login(page: Page) {
   await page.getByRole("button", { name: "Ingresar", exact: true }).click();
   await expect(page).toHaveURL(/\/inicio$/);
 }
-test("error de zona horaria identifica campo y conserva todos los valores", async ({
+test("un error del servidor en Nueva reunión conserva todos los valores", async ({
   page,
 }) => {
   await login(page);
@@ -19,21 +19,16 @@ test("error de zona horaria identifica campo y conserva todos los valores", asyn
     .getByLabel("Título", { exact: true })
     .fill("Reunión ficticia a corregir");
   await page.getByLabel("Fecha", { exact: true }).fill("2026-11-20");
-  // La zona horaria es un <select> de una sola opción: se fuerza un valor
-  // inválido (como lo haría una petición manipulada) para ejercer el error del servidor.
-  await page.getByLabel("Zona horaria", { exact: true }).evaluate((el) => {
-    const select = el as HTMLSelectElement;
-    select.add(new Option("INVALID", "INVALID"));
-    select.value = "INVALID";
+  // Nueva reunión ya no ofrece la zona horaria: viaja como campo oculto. Se
+  // fuerza un valor inválido (como lo haría una petición manipulada) para
+  // ejercer el error del servidor.
+  await page.locator('input[name="timezone"]').evaluate((el) => {
+    (el as HTMLInputElement).value = "INVALID";
   });
   await page
     .getByRole("button", { name: "Crear borrador", exact: true })
     .click();
-  const zone = page.getByLabel("Zona horaria", { exact: true });
-  await expect(zone).toHaveAttribute("aria-invalid", "true");
-  await expect(zone).toBeFocused();
-  // El <select> no tiene la opción inválida tras recargar, así que su valor
-  // no se puede conservar; sí se conservan los demás campos.
+  // Se conservan los demás campos.
   await expect(page.getByLabel("Título", { exact: true })).toHaveValue(
     "Reunión ficticia a corregir",
   );

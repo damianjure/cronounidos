@@ -146,7 +146,10 @@ test("seguimiento UX: Inicio usa ruta protegida y primer paso respeta la sesión
   ).toHaveCount(0);
   // Desde el 05/11 «Inicio» vive dentro del menú de cuenta.
   await page.getByLabel("Menú de cuenta").click();
-  await page.getByRole("link", { name: "Inicio", exact: true }).click();
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "Inicio", exact: true })
+    .click();
   await expect(page).toHaveURL(/\/inicio$/);
   await expect(page.getByLabel("Contraseña", { exact: true })).toHaveCount(0);
   await page.goto("/mas");
