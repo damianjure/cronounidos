@@ -2,7 +2,7 @@
 
 Preparado el 12/11/2026. **No autoriza ejecutar nada**: cada paso remoto lo decide y lo corre el propietario. Esta rama no aplicó nada a producción ni a ninguna base remota; todo lo medido acá salió de una base local descartable con datos ficticios.
 
-Alcance: llevar la base de producción de la versión `20261106031058` (la última que figura aplicada en el remoto, según [STATUS.md](STATUS.md)) a `20261119110000`. Son **43 migraciones aditivas** más el código de la V2.
+Alcance: llevar la base de producción de la versión `20261106031058` (la última que figura aplicada en el remoto, según [STATUS.md](STATUS.md)) a `20261119120000`. Son **44 migraciones aditivas** más el código de la V2.
 
 ## 0. Antes de empezar (decisiones y comprobaciones del propietario)
 
@@ -12,7 +12,7 @@ Alcance: llevar la base de producción de la versión `20261106031058` (la últi
    select version from supabase_migrations.schema_migrations
    where version > '20261106031058' order by version;
    ```
-   Si devuelve filas, esas migraciones ya están aplicadas: no se repiten. Si no devuelve nada, se aplican las 43.
+   Si devuelve filas, esas migraciones ya están aplicadas: no se repiten. Si no devuelve nada, se aplican las 44.
 3. **Consultas de lectura previas** (sección 1): sus resultados te dicen qué va a cambiar para cada persona. Decidí las cuatro cuestiones de la sección 2 antes de aplicar.
 4. Elegí una ventana sin reunión en vivo ni ensayo en curso. No hay migración «hacia atrás»: el retroceso es restaurar el respaldo (sección 6).
 
@@ -106,7 +106,7 @@ Solo con la decisión explícita del propietario y apuntando al proyecto correct
 
 1. `supabase migration list --linked` y confirmá que lo pendiente son las migraciones de la sección 7, en ese orden.
 2. `supabase db push --dry-run`: debe listar solo esas migraciones.
-3. `supabase db push`. En el ensayo local las 43 se aplicaron sin error.
+3. `supabase db push`. En el ensayo local las 44 se aplicaron sin error.
 4. Desplegar el código de la V2 (si Vercel todavía no lo tiene), inmediatamente después.
 5. Comprobaciones de la sección 5.
 
@@ -114,7 +114,7 @@ Solo con la decisión explícita del propietario y apuntando al proyecto correct
 
 ## 5. Comprobaciones posteriores
 
-1. Ledger: `select max(version), count(*) from supabase_migrations.schema_migrations;` → `20261119110000`.
+1. Ledger: `select max(version), count(*) from supabase_migrations.schema_migrations;` → `20261119120000`.
 2. Repetí el inventario 1.6 y comparalo con el de antes. Diferencias esperadas: ningún `area_roles viewer`; más Integrantes (los convertidos); ningún `special_roles consulta` (pasaron a `pastor_access`); un equipo nuevo (`Sonido Stream`).
 3. Nadie ganó permisos: comparar, por cuenta, `permission_grants` antes y después (mismo recorrido que `scripts/rehearsal-v2/snapshot.sql`). Lo único que debe desaparecer son facultades de los interruptores retirados.
 4. Entrar con una cuenta de cada tipo y revisar: Administración, Responsable de Programa, Integrante, Pastor y una cuenta sin acceso (debe ver el 404 unificado en páginas sin permiso).
@@ -130,7 +130,7 @@ Las migraciones son aditivas pero **tres cambian datos de forma irreversible**: 
 - Si ya se usó: no restaurar sin hablarlo, porque se perderían los cambios hechos después; corregir hacia adelante con una migración nueva y, si hace falta, volver solo el código.
 - Los datos de lectura previa (sección 1) y `respaldo-v2.sql` sirven para reponer manualmente filas «Observa» o interruptores.
 
-## 7. Orden exacto de las migraciones (43)
+## 7. Orden exacto de las migraciones (44)
 
 ```text
 01. 20261107090000_section_headers.sql
@@ -175,7 +175,8 @@ Las migraciones son aditivas pero **tres cambian datos de forma irreversible**: 
 40. 20261118160000_parallel_programs_draft_fix.sql
 41. 20261119090000_pastor_lee_mensajes.sql
 42. 20261119100000_confirmation_meetings_ambiguous_id.sql
-43. 20261119110000_pastor_lee_mensajes_sin_hijas.sql
+44. 20261119120000_pastor_lee_mensajes_sin_hijas.sql
+44. 20261119120000_pastor_lee_mensajes_sin_ensayos.sql
 ```
 
 ## 8. Tareas manuales del propietario (no se pueden hacer desde el repositorio)
@@ -190,6 +191,6 @@ Las migraciones son aditivas pero **tres cambian datos de forma irreversible**: 
 
 Ensayo local (`scripts/rehearsal-v2/run.sh`): base reiniciada a `20261106031058`, 1 organización, 12 cuentas, 6 equipos, 4 filas «Observa» (2 en Programa, 2 en otros equipos), 2 Pastores con «consulta» (uno además Integrante de Sonido), 1 de Producción, 1 Administrador, interruptores activos, 5 solicitudes pendientes (una invitación Admin), 3 mensajes (2 con predicador), 3 reuniones con 4 revisiones y un vivo cerrado.
 
-Resultado: las 43 migraciones aplicaron sin error. Se conservaron organización, membresías, personas, mensajes, reuniones, revisiones, bloques, vínculos y el vivo cerrado. Las 4 filas «Observa» dejaron 0: 2 se borraron (Programa) y 2 pasaron a Integrante. Los 2 «consulta» pasaron a Pastor. El predicador de los 2 mensajes se movió sin pérdida. Las solicitudes pendientes siguieron (la de «Observa» en Programa quedó sin niveles). **Ninguna cuenta ganó permisos**; la única que perdió fue la del interruptor retirado (`assign` y `read_content` en Música).
+Resultado: las 44 migraciones aplicaron sin error. Se conservaron organización, membresías, personas, mensajes, reuniones, revisiones, bloques, vínculos y el vivo cerrado. Las 4 filas «Observa» dejaron 0: 2 se borraron (Programa) y 2 pasaron a Integrante. Los 2 «consulta» pasaron a Pastor. El predicador de los 2 mensajes se movió sin pérdida. Las solicitudes pendientes siguieron (la de «Observa» en Programa quedó sin niveles). **Ninguna cuenta ganó permisos**; la única que perdió fue la del interruptor retirado (`assign` y `read_content` en Música).
 
 No se ensayó: la app vieja contra la base nueva (la brecha de despliegue de la sección 0.1), datos reales ni su volumen, el proveedor de Google, ni el rendimiento con el tamaño real de producción.
