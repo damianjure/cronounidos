@@ -63,7 +63,6 @@ insert into public.permission_grants(org_id,subject_user_id,permission) values('
   const pastor = await mk("pred-pastor");
   sql(
     `insert into public.pastor_access(org_id,user_id) values('${orgId}','${pastor.id}');
-insert into public.permission_grants(org_id,subject_user_id,permission) values('${orgId}','${pastor.id}','read_content');
 insert into public.permission_grants(org_id,subject_user_id,permission) values('${orgId}','${planner.id}','plan'),('${orgId}','${planner.id}','edit_schedule'),('${orgId}','${planner.id}','read_people'),('${orgId}','${planner.id}','read_content');`,
   );
   const personId = sql(
@@ -173,9 +172,8 @@ insert into public.permission_grants(org_id,subject_user_id,permission) values('
     expect(body).not.toContain("Zeta");
     await ctx.close();
 
-    // 2) Pastor: control positivo, ve «Predicador: nombre». Lleva además
-    // `read_content`: un Pastor sin él no ve el ítem del mensaje en la agenda
-    // (hallazgo del cierre, ver odd/tasks/v2-cierre.md, D1).
+    // 2) Pastor sin otras facultades: control positivo, ve «Predicador: nombre»
+    // (D1 del cierre: el Pastor lee los mensajes de la agenda).
     const ctx2 = await browser.newContext(info.project.use);
     const page2 = await ctx2.newPage();
     await login(page2, pastor.email);
