@@ -74,10 +74,7 @@
   --status-yellow: #8a5300;
   --status-green: #3d6a26;
   --status-gray: #5a6861;
-  /* Live mode: Ahora (blue), Sigue (lilac), overtime (red); always labelled. */
-  --live-now-bg: #e4e9f6;
-  --live-now-line: #4a63a8;
-  --live-now-tag: #1f3a7a;
+  /* Live mode: Ahora (emphasis card), Sigue (lilac), overtime (red); always labelled. */
   --live-next-bg: #efe8d6;
   --live-next-line: #857a62;
   --live-next-tag: #5b5547;
@@ -85,6 +82,15 @@
   --live-over-line: #c4372b;
   --live-over-tag: #a1271d;
   --live-tag-text: #ffffff;
+
+  /* Emphasis card (direction H): the single dark card per screen. Values from
+     design/wireframes/v2. AA contrast measured 2026-11-12: fg/bg 7.35, muted/bg 5.86,
+     btn-fg/btn-bg 8.77 (light); fg/bg 7.45, muted/bg 5.67, btn-fg/btn-bg 8.35 (dark). */
+  --emphasis-bg: #3d5a28;
+  --emphasis-fg: #fdf8ea;
+  --emphasis-muted: #d9e3c8;
+  --emphasis-btn-bg: #fdf8ea;
+  --emphasis-btn-fg: #2f4f1c;
 
   /* Browser toolbar color before the theme is known (mirrored in TS). */
   --browser-chrome: #f2eee0;
@@ -157,9 +163,6 @@
   --status-yellow: #f2cc4b;
   --status-green: #a3d9ad;
   --status-gray: #b0b7bf;
-  --live-now-bg: #16324d;
-  --live-now-line: #6f9be0;
-  --live-now-tag: #9cc4ff;
   --live-next-bg: #183441;
   --live-next-line: #5f97ab;
   --live-next-tag: #87d3ef;
@@ -167,5 +170,10 @@
   --live-over-line: #ff8a80;
   --live-over-tag: #ffb3ab;
   --live-tag-text: #14203f;
+  --emphasis-bg: #3b5342;
+  --emphasis-fg: #eef3ea;
+  --emphasis-muted: #c9d8cc;
+  --emphasis-btn-bg: #7cc4ea;
+  --emphasis-btn-fg: #1d2227;
   color-scheme: dark;
 }

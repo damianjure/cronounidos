@@ -35,7 +35,6 @@ describe("text contrast on the surfaces the app uses", () => {
     "panel",
     "wash",
     "live-over-bg",
-    "live-now-bg",
     "live-next-bg",
   ];
   for (const [theme, css] of [
@@ -53,6 +52,17 @@ describe("text contrast on the surfaces the app uses", () => {
           expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5);
         });
       }
+    }
+    for (const [fg, bg] of [
+      ["emphasis-fg", "emphasis-bg"],
+      ["emphasis-muted", "emphasis-bg"],
+      ["emphasis-btn-fg", "emphasis-btn-bg"],
+    ]) {
+      it(`${theme}: --${fg} on --${bg} is at least 4.5:1`, () => {
+        expect(
+          ratio(token(css, fg, light), token(css, bg, light)),
+        ).toBeGreaterThanOrEqual(4.5);
+      });
     }
     it(`${theme}: pill text (--status-green) on --wash is at least 4.5:1`, () => {
       expect(
