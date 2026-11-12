@@ -1526,8 +1526,9 @@ test("en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
     await expect(
       second.getByRole("heading", { name: "Reunión cerrada", exact: true }),
     ).toBeVisible();
+    // Desde el 04/11 el bloque no ejecutado lo dice en su estado y en «Real».
     await expect(page.getByText("No ejecutada", { exact: true })).toHaveCount(
-      1,
+      2,
     );
     await page.reload();
     await expect(
