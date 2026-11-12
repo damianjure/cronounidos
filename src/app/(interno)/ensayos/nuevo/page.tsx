@@ -51,7 +51,7 @@ export default async function NewRehearsal({
         <p className="muted">
           Es privado: lo ve tu equipo y los equipos que acepten tu invitación.
         </p>
-        <label>
+        <label className="field">
           Equipo
           <select name="team" defaultValue={teams[0].id}>
             {teams.map((t) => (
@@ -61,15 +61,15 @@ export default async function NewRehearsal({
             ))}
           </select>
         </label>
-        <label>
+        <label className="field">
           Nombre
           <input name="title" required maxLength={120} defaultValue="Ensayo" />
         </label>
-        <label>
+        <label className="field">
           Fecha
           <input name="date" type="date" required />
         </label>
-        <label>
+        <label className="field">
           Hora de inicio
           <input name="time" type="time" required defaultValue="20:00" />
         </label>
