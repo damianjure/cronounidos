@@ -175,7 +175,7 @@ Las migraciones son aditivas pero **tres cambian datos de forma irreversible**: 
 40. 20261118160000_parallel_programs_draft_fix.sql
 41. 20261119090000_pastor_lee_mensajes.sql
 42. 20261119100000_confirmation_meetings_ambiguous_id.sql
-44. 20261119120000_pastor_lee_mensajes_sin_hijas.sql
+43. 20261119110000_pastor_lee_mensajes_sin_hijas.sql
 44. 20261119120000_pastor_lee_mensajes_sin_ensayos.sql
 ```
 
