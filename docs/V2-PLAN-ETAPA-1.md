@@ -28,12 +28,25 @@ Uso real: reunión los domingos, reunión de jóvenes los sábados y ensayos de 
 
 Eventos con varias jornadas, franjas de turnos dentro de una reunión, colaboradores por un día, cancelación con espera de 30 minutos, cancelación durante el vivo, eliminación con histórico, mensajes del Pastor, tareas independientes de reunión, delegación y propuestas ampliadas de tareas, recordatorios de letras, renumeración de series, avisos con la aplicación cerrada (Web Push), importación y exportación de ProPresenter.
 
-No se descartan: se deciden cuando haya uso real.
+Agregados el 12/11/2026 por decisión del propietario:
+
+- **Retirar un equipo invitado con el ensayo en vivo** (etapa 5; acta L1648–1650). Los ensayos todavía no tienen vivo (P9). Retirar un equipo que ya aceptó, fuera del vivo, sí se construye (E18 T11).
+- **Borrado del historial** por el propietario con doble confirmación (acta L2195; P16). E21 construye solo la consulta.
+- **Plazos de retención** de notas, mensajes, feedback y registros (acta L1156; P17). Solo se construye la caducidad de avisos a 48 h (E21 T4); no se borra contenido hasta fijar plazos.
+
+**Ya no es diferida:** la cesión del control a un Responsable de equipo confirmado, que la etapa 10 dejaba para después, se construye en E15 T9 con aceptación de un toque de quien recibe; si no acepta, quien cedió conserva el control (P15, 12/11/2026).
+
+No se descartan. **Criterio (P18, 12/11/2026):** ninguno entra en las etapas 12 a 21; cada uno «se decide cuando una reunión real lo necesite dos veces».
 
 ### Reglas que cambian respecto del acta
 
-- **Cambio de horario:** una sola regla. Si cambia el día, o el horario más de una hora, se avisa y quienes habían confirmado vuelven a confirmar. Se elimina la excepción del domingo por la mañana.
-- **Relevo del vivo:** se reemplaza la cadena automática (secundaria con aceptación, esperas y orden de designación) por la toma manual descripta en la etapa 10, confirmada por el propietario el 11/11/2026.
+- **Cambio de horario:** una sola regla. Si cambia el día, o el horario más de una hora, se avisa y quienes habían confirmado vuelven a confirmar. Se elimina la excepción del domingo por la mañana. Decidida por el propietario el 11/11/2026.
+- **Relevo del vivo:** se reemplaza la cadena automática (secundaria con aceptación, esperas y orden de designación) por la toma manual descripta en la etapa 10, confirmada por el propietario el 11/11/2026, con el ofrecimiento al suplente del punto siguiente.
+- **Suplente del vivo (12/11/2026):** al perder la señal el titular, se le ofrece el control al suplente y lo acepta con un toque. Tiene una ventana exclusiva de 30 s más (60 s desde la última señal); duración confirmada por el propietario el 12/11/2026. Si no responde, cualquier persona autorizada puede tomarlo. Reemplaza el «solo destacado» de la etapa 10 (punto 6). Se construye en E15 T1.
+- **Modelo de invitación (12/11/2026):** la invitación a un equipo siempre pide que la persona acepte, equipo por equipo, también para pasar de Integrante a Responsable. Dos excepciones entran directas: la invitación a Administración y la invitación a Pastor. No se conservan «Otorgar acceso por correo» ni el aumento directo de nivel para equipos (acta L667, L671); bajar de nivel o sacar de un equipo se aplica directo con aviso. Las invitaciones de equipo pendientes se convierten en ofertas a aceptar con su vigencia original. La única vía para invitar es Personas. Reemplaza la entrada directa para todo de la etapa 3. Se construye en E16 (plan de las etapas 12 a 21).
+- **Agenda pública sin serie (12/11/2026):** la agenda pública no muestra nombre ni número de serie; queda como hoy y `AGENTS.md:21` no cambia. Contradice el acta (L1786, aprobado en L1833). El nombre y el número de serie se siguen mostrando juntos dentro de la reunión.
+
+- **Nombre del equipo «Stream» (12/11/2026):** pasa a llamarse «Transmisión» solo en el nombre visible (la clave interna `stream` no cambia), para distinguirlo de «Sonido Stream». El acta (L66) lo llama «Stream».
 
 ## 2. Qué ya tiene V1 y qué falta
 
@@ -277,10 +290,10 @@ La dirección visual y los wireframes corren en paralelo desde ahora y tienen qu
 
 ## 6. Decisiones del propietario — 11/11/2026
 
-No quedan decisiones de producto abiertas para la etapa 1.
+**Corregido el 12/11/2026.** Este plan decía «No quedan decisiones de producto abiertas para la etapa 1». No era así: lo contradecían el modelo de invitación y las consultas abiertas del acta (L2606). Las decisiones de esta lista valen para las etapas 1 a 11. El propietario tomó después otras decisiones (modelo de invitación, suplente del vivo, agenda pública sin serie y las respuestas P1 a P20 del 12/11/2026), que están en §1 «Reglas que cambian» y «Queda para después», en [DECISIONS.md](DECISIONS.md), en [PENDIENTES.md](PENDIENTES.md) §0 y §7 y en [V2-PLAN-ETAPAS-12-21.md](V2-PLAN-ETAPAS-12-21.md) §16. Lo que sigue abierto se lleva en PENDIENTES.
 
-- **Relevo del vivo:** toma manual con aviso de desconexión, sin traspaso automático.
-- **Administración por invitación:** entra directo por Google, sin segunda aprobación.
+- **Relevo del vivo:** toma manual con aviso de desconexión, sin traspaso automático. Ampliado el 12/11/2026 con el ofrecimiento al suplente (§1 «Reglas que cambian»).
+- **Administración por invitación:** entra directo por Google, sin segunda aprobación. Desde el 12/11/2026 también entra directa la invitación a Pastor; las de equipo piden aceptación (§1 «Reglas que cambian»).
 - **Interruptores por equipo:** se retiran sin conversión; hoy hay un solo Integrante y sus facultades se dan a mano.
 - **Mensajes del Pastor:** fuera de la etapa 1.
 - **Ensayos:** los ve todo el equipo dueño; de los equipos invitados, solo las personas asignadas.

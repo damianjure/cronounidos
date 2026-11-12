@@ -1,6 +1,6 @@
 # CLAUDE.md — cronounidos
 
-Las reglas obligatorias están en [AGENTS.md](AGENTS.md); leelo primero. El estado vigente está en [docs/STATUS.md](docs/STATUS.md) (actualizalo con cada cambio de estado), el alcance en [docs/PRD.md](docs/PRD.md) y las decisiones en [docs/DECISIONS.md](docs/DECISIONS.md).
+Las reglas obligatorias están en [AGENTS.md](AGENTS.md); leelo primero. El estado vigente está en [docs/STATUS.md](docs/STATUS.md) (actualizalo con cada cambio de estado), el alcance en [docs/PRD.md](docs/PRD.md) y las decisiones en [docs/DECISIONS.md](docs/DECISIONS.md). Lo que falta construir o terminar, en orden, está en [docs/PENDIENTES.md](docs/PENDIENTES.md): agregá ahí todo pendiente nuevo con su origen y tachá lo que se termine.
 
 ## Comandos
 - `npm run check` — lint + typecheck + format:check + tests + build.

@@ -2,6 +2,8 @@
 
 El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL.md](STATUS-HISTORIAL.md).
 
+**Lo que falta construir o terminar, y su orden, está en [PENDIENTES.md](PENDIENTES.md).** Este archivo cuenta lo hecho; cuando algo del otro se termina, se tacha allá y se anota acá con su verificación.
+
 ## En curso
 
 ### Vínculo automático cuenta–persona — 12/11/2026 (rama `fix/vinculo-cuenta-persona`, sin commit ni push)
