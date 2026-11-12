@@ -170,3 +170,22 @@ it("redirects to the new draft flagging the success, never on an error", async (
   );
   expect(redirect).not.toHaveBeenCalled();
 });
+
+// V2 E13 · S6: the form no longer asks for a timezone; Buenos Aires is the default.
+it("accepts a form without timezone and uses Buenos Aires", async () => {
+  const rpc = vi
+    .fn()
+    .mockResolvedValue({ data: null, error: { message: "x" } });
+  m.context.mockResolvedValue({ orgId: "org", client: { rpc } });
+  const f = meetingForm({});
+  f.delete("timezone");
+  await createMeeting({ message: "" }, f);
+  expect(rpc).toHaveBeenCalledWith(
+    "create_editor_meeting",
+    expect.objectContaining({
+      p_metadata: expect.objectContaining({
+        timezone: "America/Argentina/Buenos_Aires",
+      }),
+    }),
+  );
+});

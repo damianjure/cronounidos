@@ -12,6 +12,7 @@ import {
   metadataSchema,
   copyOptionsSchema,
   readableError,
+  DEFAULT_TIMEZONE,
   type EditorSnapshot,
   type CopyOptions,
   type Metadata,
@@ -221,7 +222,7 @@ export async function createMeeting(
     title: form.get("title"),
     date: form.get("date"),
     startLocalTime: form.get("startLocalTime"),
-    timezone: form.get("timezone"),
+    timezone: form.get("timezone") || DEFAULT_TIMEZONE,
     meetingTypeId: form.get("meetingTypeId") || null,
     seriesId: form.get("seriesId") || null,
   });

@@ -96,11 +96,50 @@ it("the 404 points to the link and to administration", () => {
   expect(html).toContain('href="/"');
 });
 
+// V2 E13 · S6: no mute selectors, no timezone control (acta L1768).
+const renderNew = (props: Record<string, unknown>) =>
+  renderToStaticMarkup(h(NewMeetingForm, props as never));
+it("Nueva reunión hides Tipo, Plantilla and Serie when they have nothing to choose", () => {
+  const html = renderNew({ types: [], series: [], templates: [] });
+  for (const label of ["Tipo", "Plantilla", "Serie"])
+    expect(html).not.toContain(`aria-label="${label}"`);
+  expect(html).not.toContain("Sin tipo");
+  expect(html).not.toContain("Sin plantilla");
+  expect(html).not.toContain("Sin serie");
+  expect(html).toContain('aria-label="Título"');
+});
+it("Nueva reunión points to where templates are created when there are none", () => {
+  const html = renderNew({ types: [], series: [], templates: [] });
+  expect(html).toContain('href="/cronograma/catalogos"');
+  expect(
+    renderNew({
+      types: [],
+      series: [],
+      templates: [{ id: "p", name: "Base" }],
+    }),
+  ).not.toContain('href="/cronograma/catalogos"');
+});
+it("Nueva reunión has no timezone control but still sends Buenos Aires", () => {
+  const html = renderNew({
+    types: [{ id: "t", name: "Dominical" }],
+    series: [{ id: "s", name: "Serie" }],
+    templates: [{ id: "p", name: "Base" }],
+  });
+  expect(html).not.toContain("Zona horaria");
+  expect(html).not.toContain("Hora de Buenos Aires");
+  expect(html).toMatch(
+    /<input[^>]*type="hidden"[^>]*name="timezone"[^>]*value="America\/Argentina\/Buenos_Aires"|<input[^>]*name="timezone"[^>]*type="hidden"[^>]*value="America\/Argentina\/Buenos_Aires"/,
+  );
+  // Choices that exist are still offered.
+  for (const label of ["Tipo", "Plantilla", "Serie"])
+    expect(html).toContain(`aria-label="${label}"`);
+});
+
 it("Nueva reunión asks for Tipo and Plantilla before the title", () => {
   const html = renderToStaticMarkup(
     h(NewMeetingForm, {
       types: [{ id: "t", name: "Dominical" }],
-      series: [],
+      series: [{ id: "s", name: "Serie" }],
       templates: [{ id: "p", name: "Base" }],
     } as never),
   );

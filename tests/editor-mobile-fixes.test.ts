@@ -12,11 +12,11 @@ it("the action bar buttons shrink their labels on narrow phones", () => {
   );
 });
 
-it("the timezone is Buenos Aires, offered as a choice and not free text", () => {
+it("the timezone is Buenos Aires, a choice in the editor and a fixed default in Nueva reunión", () => {
   expect(DEFAULT_TIMEZONE).toBe("America/Argentina/Buenos_Aires");
   expect(editor).toMatch(/Zona horaria\s*<select/);
-  expect(form).toMatch(
-    /aria-label="Zona horaria"[\s\S]*?<select|<select[\s\S]*?aria-label="Zona horaria"/,
-  );
-  expect(form).toContain("Buenos Aires (Argentina)");
+  // Nueva reunión no longer offers the choice (V2 E13 · S6, acta L1768): it
+  // sends the default as a hidden field instead.
+  expect(form).not.toContain('aria-label="Zona horaria"');
+  expect(form).toContain('name="timezone"');
 });
