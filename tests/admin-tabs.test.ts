@@ -14,7 +14,6 @@ vi.mock("@/components/submit-button", async () => {
   };
 });
 vi.mock("@/components/directory/access-forms", () => ({
-  ProvisionAccountForm: () => null,
   DirectoryRequestControls: () => null,
 }));
 import Admin from "../src/app/(interno)/administracion/page";
@@ -160,7 +159,7 @@ it("splits Accesos by task on a phone: Solicitudes by default, one view active",
   // Every section is still rendered: desktop shows them all, nothing is removed.
   for (const text of [
     "Solicitudes pendientes",
-    "Alta o invitación",
+    "Invitar a alguien",
     "Accesos solicitados desde Personas",
     "Cuentas y permisos",
   ])
@@ -266,4 +265,13 @@ it("the second level of Accesos is underlined, not another row of pills", () => 
   expect(css).toMatch(
     /\.admin-views a\[aria-current="page"\] \{\s*border-bottom-color: var\(--accent\)/,
   );
+});
+
+it("has a single way to invite: Administración points to Personas instead of its own account form", async () => {
+  mount();
+  const html = await render({ vista: "invitar" });
+  expect(html).not.toContain("Alta o invitación");
+  expect(html).not.toContain("Revisar invitación");
+  expect(html).toMatch(/href="\/personas\?view=personas"[^>]*>Ir a Personas</);
+  expect(html).toContain("Agregar persona");
 });

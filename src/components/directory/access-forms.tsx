@@ -3,7 +3,6 @@ import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { useReviewFocus } from "@/components/use-review-focus";
 import { useActionState, useState, useId } from "react";
 import {
-  provisionAccountInline,
   sendDirectoryRequest,
   approveDirectoryRequest,
   cancelDirectoryInvitation,
@@ -11,19 +10,6 @@ import {
 } from "@/app/(interno)/administracion/inline-actions";
 import { Button } from "@/components/ui/button";
 import { useFormFeedback } from "@/components/form-feedback";
-/** Lámina 5A: qué pasa al enviar, antes de enviar (dos rutas de ingreso). */
-function WhatWillHappen() {
-  return (
-    <section className="invite-what" aria-label="Qué va a pasar">
-      <h3>Qué va a pasar</h3>
-      <p>
-        Le llega un correo. Si entra con Google, los accesos quedan activos al
-        ingresar. Si usa correo y contraseña, recibe un segundo correo para
-        activar la cuenta.
-      </p>
-    </section>
-  );
-}
 const INVITE_STEPS: { key: string; label: string }[] = [
   { key: "sent", label: "Invitación enviada" },
   { key: "activate", label: "Esperando que active su cuenta" },
@@ -54,116 +40,6 @@ function InviteSteps({ status }: { status: string }) {
         </li>
       ))}
     </ol>
-  );
-}
-export function ProvisionAccountForm() {
-  const id = useId();
-  const [values, setValues] = useState({ displayName: "", email: "" });
-  const [confirm, setConfirm] = useState(false);
-  const { trigger: reviewTrigger, confirm: reviewConfirm } =
-    useReviewFocus(confirm);
-  const [state, action, pending] = useActionState(provisionAccountInline, {
-    message: "",
-  });
-  const { ref, attrs, error } = useFormFeedback(state);
-  return (
-    <form
-      ref={ref}
-      action={action}
-      className="editor-fields"
-      onReset={(e) => e.preventDefault()}
-      onSubmit={(e) => {
-        if (!confirm && !state.userId) {
-          e.preventDefault();
-          setConfirm(true);
-        }
-      }}
-    >
-      <RequiredLegend />
-      <fieldset
-        disabled={
-          pending || state.ok || state.uncertain || Boolean(state.userId)
-        }
-        className="person-create-section"
-      >
-        {(["displayName", "email"] as const).map((name) => (
-          <div className="field" key={name}>
-            <label htmlFor={`${id}-${name}`}>
-              <RequiredLabel>
-                {name === "displayName" ? "Nombre visible" : "Correo"}
-              </RequiredLabel>
-            </label>
-            <input
-              id={`${id}-${name}`}
-              type={name === "email" ? "email" : "text"}
-              name={name}
-              required
-              minLength={name === "displayName" ? 2 : undefined}
-              maxLength={name === "displayName" ? 100 : 254}
-              value={values[name]}
-              {...attrs(name)}
-              onChange={(e) => {
-                setValues((v) => ({ ...v, [name]: e.target.value }));
-                setConfirm(false);
-              }}
-            />
-            {error(name)}
-          </div>
-        ))}
-      </fieldset>
-      {state.userId && !state.ok && (
-        <input type="hidden" name="resumeUserId" value={state.userId} />
-      )}
-      {state.message && (
-        <p
-          tabIndex={-1}
-          className={state.ok ? "form-message" : "form-message error"}
-          role={state.ok ? "status" : "alert"}
-        >
-          {state.message}
-        </p>
-      )}
-      {!state.ok && !state.uncertain && !state.userId && !confirm && (
-        <WhatWillHappen />
-      )}
-      {!state.ok &&
-        !state.uncertain &&
-        (state.userId ? (
-          <Button type="submit" disabled={pending}>
-            Reintentar solo el registro
-          </Button>
-        ) : confirm ? (
-          <section className="notice">
-            <h3>Confirmar acceso pendiente</h3>
-            <p>
-              {values.email} · Se solicitará un correo de invitación. La persona
-              elige su propia contraseña. No se aprueba ni vincula una persona
-              automáticamente.
-            </p>
-            <div className="toolbar">
-              <Button ref={reviewConfirm} type="submit" disabled={pending}>
-                {pending ? "Procesando…" : "Confirmar invitación"}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={pending}
-                onClick={() => setConfirm(false)}
-              >
-                Volver sin enviar
-              </Button>
-            </div>
-          </section>
-        ) : (
-          <Button
-            ref={reviewTrigger}
-            type="button"
-            onClick={() => setConfirm(true)}
-          >
-            Revisar invitación…
-          </Button>
-        ))}
-    </form>
   );
 }
 export function DirectoryRequestControls({

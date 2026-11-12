@@ -18,8 +18,8 @@ Decididos: P5 (única vía: Personas), P6 (`needs_name` antes de canjear), P7 (e
 
 ## Tasks
 - T1 S1 inline — hecho, 1ebc474
-- T2 S3 inline — hecho
-- T3 S2,S4 inline — pendiente
+- T2 S3 inline — hecho, c0595c0
+- T3 S2,S4 inline — hecho (dc2c141 búsqueda de duplicados; siguiente commit: Administración enlaza a Personas y se retira `ProvisionAccountForm`/`provisionAccountInline`). Pendiente de T3: que el panel «Invitar al equipo» del Responsable reutilice el componente de Personas (no hecho; se anota en PENDIENTES) y retirar `provisionUser` (`administracion/actions.ts`, solo lo usa `tests/admin-provision.test.ts`; decisión del propietario).
 - T4 S2 migración `20261120090000_member_link_person_lookup.sql`; inline · rls-reviewer · verificación independiente · commit propio — pendiente
 - T5 S5 inline — pendiente
 - T6 S6 migración `20261120100000_summary_assigned_without_account.sql`; inline · rls-reviewer — pendiente
@@ -31,3 +31,4 @@ Decididos: P5 (única vía: Personas), P6 (`needs_name` antes de canjear), P7 (e
 ## Log
 L1 (2026-11-12, propietario): «Vas a construir la etapa E12 («Usable en producción») de Crono Unidos V2. […] Tarea por tarea. Cada regla nueva arranca con una prueba que falle (RED), luego GREEN, luego refactor. Commits chicos por tarea en Conventional Commits, con tests y docs. No hagas push, PR ni merge […] NO apliques ninguna migración a producción ni consultes la base de producción sin mi «sí» explícito.»
 L2 (2026-11-12, propietario): «OK, adelante» al resumen de T1 a T3.
+L3 T3: no quedan usos de `ProvisionAccountForm` ni `provisionAccountInline` (grep en `src` y `tests`); se retiraron con su prueba. `provisionUser` queda: sigue testeado y es una acción de servidor exportada, retirarla toca superficie de seguridad. La prueba de altura de controles (`touch-targets`) pasó a apuntar a `person-create-panel.tsx`, que ahora es el formulario de alta.
