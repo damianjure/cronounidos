@@ -20,14 +20,14 @@ Rama `chore/v2-cierre` (salida de `main`), sin push ni PR. Ruta: inline. Pruebas
 ## Tasks
 
 - T0 Entorno: Docker (colima) y stack local de este repo arriba (el stack «cronounidos-ux-audit» se detuvo con permiso del propietario)
-- T1 (S2) verify completo — pendiente
+- T1 (S2) verify completo — hecho (L7)
 - T2 (S3) concurrencia real — hecho (3/3)
 - T3 (S4) predicador oculto — hecho (D1 resuelto; ver L5)
 - T4 (S5) axe — hecho (escritorio y móvil, claro y oscuro)
 - T5 (S7) ensayo de migración — pendiente
-- T6 (S8) runbook — pendiente
-- T7 (S10) diseño — pendiente
-- T8 (S12) docs e informe — pendiente
+- T6 (S8) runbook — hecho (docs/RUNBOOK-V2.md)
+- T7 (S10) diseño — hecho salvo la tarjeta oscura (paleta no cerrada) y chips por fecha (requieren datos nuevos)
+- T8 (S12) docs e informe — hecho
 
 ## Log
 
@@ -40,3 +40,5 @@ Rama `chore/v2-cierre` (salida de `main`), sin push ni PR. Ruta: inline. Pruebas
   - Desactualizados confirmados, la cadena que buscan ya no existe en `src/`: «Guardar borrador» (`demo/editor-desktop`, `demo/toast-undo`, `flows` edición parcial), «Abrir en YouTube/Spotify ↗» (`flows` contenidos, `ux-followup`), «Perfil solicitado» (`unified-person`), «Editar definición» (`flows` tipos y plantillas), región «Tus asignaciones» que ahora es «Otras asignaciones» según el estado (`home`).
   - Probables desactualizados, sin confirmar: `availability` («Asignar» en `details/summary`), `ux-hardening` (el campo «Zona horaria» ya no es un input), `flows` en vivo («No ejecutada» aparece 2 veces), `flows` confirmaciones (región «Asignaciones de …»; el texto sí existe en `confirmaciones/page.tsx`).
   - Sin clasificar (timeout sin mensaje útil o causa no establecida): `editor-permissions`, `flows` Sprint 3, `feedback` (el enlace «Responder feedback» existe en `inicio/page.tsx:284` pero no aparece tras 30 s: puede ser regresión o el worker del scheduler local).
+- L7 (2026-11-12) Defectos y resultado. D2 `confirmation_meetings` con `id` ambiguo (2f94975, migración `20261119100000`, prueba de integración). D3 `/mi-area/equipo` con `isProgramTeam` nulo para equipos sin `area_key` (8024aca, `area-team-schema-null.test.ts`). Las 15 fallas de escritorio de L6 eran specs desactualizados salvo D3 (que enmascaraba `editor-permissions`/`feedback`); se alinearon los specs. En el primer `verify` completo: avatar (actualizado) y 5 `hookTimeout` de PGlite (186 migraciones; `hookTimeout` 120 s, b27d751). `Build` falló dos veces con `TypeError ... WasmHash` por `.next` viejo; `rm -rf .next .next-auth-e2e` lo resuelve. Primera corrida móvil: 2 fallas, ambas specs desactualizados (el selector «Día seleccionado» es solo de escritorio; `/personas` abre en Personas), corregidos en df9c443.
+- L8 Resultado final: `npm run verify -- --e2e --e2e-auth` (commit b27d751): Lint, Tipos, Prettier, Tests y cobertura (324 archivos, 2744 pruebas), Build, Auditoría y E2E sin sesión OK. E2E autenticados: 132 OK + 2 fallas móviles de spec; tras df9c443 la suite autenticada completa (`npm run test:e2e:auth:local`, escritorio y móvil) dio 134 OK, 20 omitidas, 0 fallas. No se repitió `verify` entero tras df9c443 (solo cambió código de pruebas E2E).
