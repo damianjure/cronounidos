@@ -5484,5 +5484,5 @@ h3:has(> .pill) {
 /* Lámina 7A: tabla «Qué cambia» dentro de la confirmación de publicar. */
 .publish-diff{width:100%;border-collapse:collapse;font-size:.875rem;margin:.75rem 0}
 .publish-diff caption{text-align:left;font-weight:600;padding-bottom:.375rem}
-.publish-diff th,.publish-diff td{text-align:left;padding:.375rem .5rem;border-bottom:1px solid var(--border)}
+.publish-diff th,.publish-diff td{text-align:left;padding:.375rem .5rem;border-bottom:1px solid var(--line)}
 .publish-diff th{color:var(--muted);font-weight:500}
