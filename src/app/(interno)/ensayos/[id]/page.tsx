@@ -154,7 +154,9 @@ export default async function Rehearsal({
                         name="invitation"
                         value={r.invitation_id}
                       />
-                      <SubmitButton variant="outline">Cancelar invitación</SubmitButton>
+                      <SubmitButton variant="outline">
+                        Cancelar invitación
+                      </SubmitButton>
                     </form>
                   ) : null}
                 </li>
