@@ -6,6 +6,7 @@ import { z } from "zod";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
 import { editorContext } from "@/lib/editor/server";
 import { reviewSchema, type MeetingReview } from "@/lib/editor/review";
+import { cancelErrorMessage } from "@/lib/editor/cancel-message";
 import { personCreateInput } from "@/lib/person-create-input";
 import {
   snapshotSchema,
@@ -319,16 +320,7 @@ export async function cancelMeeting(input: {
     p_meeting: meeting.data,
     p_expected_version: version.data,
   });
-  if (error)
-    return {
-      ok: false,
-      message: error.message?.includes("Meeting closed")
-        ? "La reunión ya estaba cerrada o cancelada."
-        : readableError(error).replace(
-            /^No se pudo guardar\.[^]*$/,
-            "No se pudo cancelar la reunión. Revisá permisos o cambios recientes.",
-          ),
-    };
+  if (error) return { ok: false, message: cancelErrorMessage(error) };
   revalidatePath("/cronograma");
   revalidatePath("/");
   revalidatePath(`/reuniones/${meeting.data}`);
