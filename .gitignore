@@ -32,3 +32,8 @@ tmp/
 
 # Generated agent context
 .clauderules
+
+# Claude Code (local)
+.claude/worktrees/
+.claude/settings.local.json
+.claude/launch.json
