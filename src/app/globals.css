@@ -5453,3 +5453,12 @@ h3:has(> .pill) {
 .home-step-actions > * { flex: 1; min-height: 48px; justify-content: center; }
 .home-step .button-outline { background: transparent; color: var(--emphasis-fg); border-color: color-mix(in srgb, var(--emphasis-fg) 55%, transparent); }
 .home-step .st { background: color-mix(in srgb, var(--emphasis-fg) 14%, transparent); color: var(--emphasis-fg); }
+
+/* Relevo ofrecido y vivo sin controlador (láminas 4B/4C). */
+.live-alert { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-3); align-items: start; padding: var(--space-4); border-radius: var(--radius); }
+.live-alert > p { margin: 0; font-weight: var(--weight-strong); }
+.live-alert > button, .live-alert > .live-readonly { grid-column: 1 / -1; }
+.live-alert[data-tone="warn"] { background: var(--coverage-yellow-bg); color: var(--coverage-yellow-fg); }
+.live-alert[data-tone="bad"] { background: var(--coverage-red-bg); color: var(--coverage-red-fg); }
+.live-readonly { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--text-sm); }
+.live-control-panel:has(.live-alert) { background: transparent; border: 0; padding: 0; }
