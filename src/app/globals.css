@@ -5473,3 +5473,16 @@ h3:has(> .pill) {
 .invite-steps li[data-state="done"] > span { background: var(--status-green); border-color: var(--status-green); color: var(--panel); }
 .invite-steps li[data-state="now"] > span { border-color: var(--accent); color: var(--accent); }
 .invite-steps li[data-state="todo"] { color: var(--muted); font-weight: var(--weight-regular); }
+
+/* Ensayo privado e invitación recibida (láminas 6A/6B). */
+.rehearsal-private { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0; color: var(--muted); font-weight: var(--weight-strong); }
+.rehearsal-invite { background: var(--emphasis-bg); color: var(--emphasis-fg); border-color: var(--emphasis-bg); border-radius: 16px; }
+.rehearsal-invite .muted { color: var(--emphasis-muted); }
+.rehearsal-invite .button-primary { background: var(--emphasis-btn-bg); color: var(--emphasis-btn-fg); border-color: var(--emphasis-btn-bg); }
+.rehearsal-invite .button-outline { background: transparent; color: var(--emphasis-fg); border-color: color-mix(in srgb, var(--emphasis-fg) 55%, transparent); }
+
+/* Lámina 7A: tabla «Qué cambia» dentro de la confirmación de publicar. */
+.publish-diff{width:100%;border-collapse:collapse;font-size:.875rem;margin:.75rem 0}
+.publish-diff caption{text-align:left;font-weight:600;padding-bottom:.375rem}
+.publish-diff th,.publish-diff td{text-align:left;padding:.375rem .5rem;border-bottom:1px solid var(--border)}
+.publish-diff th{color:var(--muted);font-weight:500}

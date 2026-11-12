@@ -323,7 +323,10 @@ export default async function Dashboard() {
   return (
     <>
       {rehearsalInvites.success && rehearsalInvites.data.length > 0 ? (
-        <section className="panel" aria-labelledby="rehearsal-inv-title">
+        <section
+          className="panel rehearsal-invite"
+          aria-labelledby="rehearsal-inv-title"
+        >
           <h2 id="rehearsal-inv-title">Invitación a ensayo</h2>
           <ul className="member-list">
             {rehearsalInvites.data.map((i) => (

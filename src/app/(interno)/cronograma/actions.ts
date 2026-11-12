@@ -108,6 +108,42 @@ export async function loadPublishPreview(
     };
   return { ok: true, preview: parsed.data };
 }
+// Lámina 7A: los bloques de la versión publicada, para mostrar qué cambia.
+export async function loadPublishedBlocks(meetingId: string): Promise<
+  | {
+      ok: true;
+      blocks: { clientKey: string; name: string; durationSeconds: number }[];
+    }
+  | { ok: false; message: string }
+> {
+  const id = z.uuid().safeParse(meetingId);
+  if (!id.success) return { ok: false, message: "Reunión inválida." };
+  const editor = await editorAccess();
+  if (!editor.ok) return editor;
+  const client = editor.access.client;
+  const meeting = await client
+    .from("meetings")
+    .select("published_revision_id")
+    .eq("id", id.data)
+    .maybeSingle();
+  if (meeting.error) return { ok: false, message: "No se pudo leer." };
+  if (!meeting.data?.published_revision_id) return { ok: true, blocks: [] };
+  const rows = await client
+    .from("meeting_blocks")
+    .select("client_key,name,duration_seconds,kind")
+    .eq("revision_id", meeting.data.published_revision_id)
+    .neq("kind", "header")
+    .order("sort_order");
+  if (rows.error) return { ok: false, message: "No se pudo leer." };
+  return {
+    ok: true,
+    blocks: (rows.data ?? []).map((r) => ({
+      clientKey: r.client_key,
+      name: r.name,
+      durationSeconds: r.duration_seconds,
+    })),
+  };
+}
 type ReviewResult =
   { ok: true; review: MeetingReview } | { ok: false; message: string };
 async function readReview(

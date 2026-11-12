@@ -1,4 +1,5 @@
 "use client";
+import { diffBlocks } from "@/lib/editor/block-diff";
 import { saveWithRecovery } from "@/lib/editor/recovery";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { appPath } from "@/lib/app-path";
@@ -29,6 +30,7 @@ import {
   saveMeeting,
   readEditorSnapshot,
   loadPublishPreview,
+  loadPublishedBlocks,
   duplicateMeeting,
   quickCreatePerson,
 } from "@/app/(interno)/cronograma/actions";
@@ -534,6 +536,44 @@ export function MeetingEditor({
         return;
       }
     }
+    let body: React.ReactNode = undefined;
+    if (!demo) {
+      const published = await loadPublishedBlocks(current.meetingId);
+      if (published.ok && published.blocks.length) {
+        const changes = diffBlocks(
+          published.blocks,
+          current.blocks
+            .filter((b) => b.kind !== "header")
+            .map((b) => ({
+              clientKey: b.clientKey,
+              name: b.name,
+              durationSeconds: b.durationSeconds,
+            })),
+        );
+        if (changes.length)
+          body = (
+            <table className="publish-diff">
+              <caption>Qué cambia</caption>
+              <thead>
+                <tr>
+                  <th>Bloque</th>
+                  <th>Publicado</th>
+                  <th>Ahora</th>
+                </tr>
+              </thead>
+              <tbody>
+                {changes.map((c) => (
+                  <tr key={c.key}>
+                    <td>{c.name}</td>
+                    <td>{c.before}</td>
+                    <td>{c.after}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          );
+      }
+    }
     if (
       await confirm(
         demo
@@ -546,6 +586,7 @@ export function MeetingEditor({
           : {
               title: "¿Publicar los cambios?",
               description: notice,
+              body,
               confirmLabel: "Publicar cambios",
               cancelLabel: "Seguir editando",
             },

@@ -6,6 +6,9 @@ import { dateLabel } from "@/lib/date-label";
 import { snapshotSchema } from "@/lib/editor/model";
 import { INVITATION_LABEL, privacyLine, programTimes } from "@/lib/rehearsal";
 import { SubmitButton } from "@/components/submit-button";
+import { DateTile } from "@/components/date-tile";
+import { StatusPill } from "@/components/status-pill";
+import { Lock } from "lucide-react";
 import {
   addBlock,
   cancelInvitation,
@@ -97,14 +100,20 @@ export default async function Rehearsal({
         </p>
       ) : null}
       <div className="page-heading">
-        <div>
-          <h1>{m.title}</h1>
-          <p className="muted">
-            {dateLabel(m.date)} · {m.start_local_time.slice(0, 5)} ·{" "}
-            {m.status === "draft" ? "Borrador" : "Publicado"}
-          </p>
-          <p className="pill">{privacyLine(owner.data?.name ?? "su equipo")}</p>
+        <div className="home-card-head">
+          <DateTile date={m.date} />
+          <div>
+            <h1>{m.title}</h1>
+            <p className="muted">
+              {dateLabel(m.date)} · {m.start_local_time.slice(0, 5)} ·{" "}
+              {m.status === "draft" ? "Borrador" : "Publicado"}
+            </p>
+          </div>
         </div>
+        <p className="rehearsal-private">
+          <Lock size={16} aria-hidden="true" />
+          {privacyLine(owner.data?.name ?? "su equipo")}
+        </p>
       </div>
       {rows.length > 0 || manager ? (
         <section className="panel" aria-labelledby="inv-title">
@@ -115,8 +124,25 @@ export default async function Rehearsal({
             <ul className="member-list">
               {rows.map((r) => (
                 <li key={r.invitation_id}>
-                  <strong>{r.team_name}</strong> ·{" "}
-                  {INVITATION_LABEL[r.status] ?? r.status}
+                  <strong>{r.team_name}</strong>{" "}
+                  <StatusPill
+                    tone={
+                      r.status === "accepted"
+                        ? "ok"
+                        : r.status === "pending"
+                          ? "warn"
+                          : "neutral"
+                    }
+                    icon={
+                      r.status === "accepted"
+                        ? "check"
+                        : r.status === "pending"
+                          ? "clock"
+                          : "alert"
+                    }
+                  >
+                    {INVITATION_LABEL[r.status] ?? r.status}
+                  </StatusPill>
                   {r.status === "accepted" && r.responded_by_name
                     ? ` (${r.responded_by_name})`
                     : ""}
@@ -128,7 +154,7 @@ export default async function Rehearsal({
                         name="invitation"
                         value={r.invitation_id}
                       />
-                      <SubmitButton>Cancelar invitación</SubmitButton>
+                      <SubmitButton variant="outline">Cancelar invitación</SubmitButton>
                     </form>
                   ) : null}
                 </li>
