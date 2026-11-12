@@ -84,6 +84,7 @@ insert into public.permission_grants(org_id,subject_user_id,permission) values('
       })
     ).error,
   ).toBeNull();
+  sql(`select private.ensure_base_teams('${orgId}')`);
   const soundTeam = sql(
     `select id from public.teams where org_id='${orgId}' and area_key='sound'`,
   );

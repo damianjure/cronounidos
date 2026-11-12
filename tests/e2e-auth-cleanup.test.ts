@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { cleanupSql, disposableUserEmail } from "./e2e-auth/cleanup";
 
@@ -56,5 +57,25 @@ describe("E2E auth teardown", () => {
     expect(disposableUserEmail.test("reg-1-admin@cronounidos.invalid")).toBe(
       false,
     );
+  });
+
+  it("deletes every private table keyed only by meeting_id (V2 added heartbeat and substitute)", () => {
+    const sql = cleanupSql("11111111-1111-4111-8111-111111111111", []);
+    const migrations = readdirSync("supabase/migrations")
+      .sort()
+      .map((f) => readFileSync(`supabase/migrations/${f}`, "utf8"))
+      .join("\n");
+    const keyed = [
+      ...migrations.matchAll(
+        /create table (?:if not exists )?private\.(\w+)\s*\(([\s\S]{0,500})/g,
+      ),
+    ]
+      .filter(([, , body]) => /meeting_id/.test(body) && !/org_id/.test(body))
+      .map(([, table]) => table);
+    expect(keyed.length).toBeGreaterThan(0);
+    for (const table of keyed)
+      expect(sql, table).toContain(
+        `delete from private.${table} where meeting_id`,
+      );
   });
 });
