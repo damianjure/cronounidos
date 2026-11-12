@@ -42,7 +42,7 @@ Origen: revisión de UX en producción del 12/11/2026. Los dos de severidad 4 im
 - [ ] **Panel «Invitar al equipo» del Responsable:** que reutilice el componente de Personas acotado a su equipo (P5; quedó fuera de E12 T3).
 - [ ] **Retirar `provisionUser`** (`administracion/actions.ts`): ningún código lo usa, solo `tests/admin-provision.test.ts`. Acción de servidor exportada: decide el propietario.
 - [ ] **«Primeros pasos» para quien no es administrador** (hoy solo lo ve quien tiene `onboarding_counts`). Decisión de producto; Inicio también lo toca E13.
-- [ ] **Verificación de E12 que falta:** `npm run test:concurrency` para el canje de enlace; E2E (`tests/e2e-auth/unified-person.spec.ts` ampliado; los dos E2E cuyo texto cambió de aprobación no se corrieron); verificación independiente de T4 aparte de `rls-reviewer`; casos de T4 sin probar (persona de otra organización, invitación viva de otra cuenta); ninguna pantalla vista en navegador.
+- [ ] **Verificación de E12 que falta:** correr `flows.spec.ts:937` (Sprint 3, «Excepción registrada») y `flows.spec.ts:1594` (listado) contra la línea base para saber si son de E12 (fallaron en `mobile-auth`, solas y en la suite); estado de directorio vacío y aviso de duplicados en navegador; verificación independiente de T4 aparte de `rls-reviewer`; casos de T4 sin probar (persona de otra organización, invitación viva de otra cuenta). Hecho el 12/11/2026 en local: navegador de T1, T3, T5 a T9, `npm run test:concurrency` y la suite E2E (ver `STATUS.md`).
 
 ## 2. Defectos y pulido ya identificados
 
