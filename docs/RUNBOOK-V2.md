@@ -22,11 +22,11 @@ Pegalas una por una en el editor SQL de Supabase del proyecto de producción. An
 
 **1.1 Invitaciones pendientes de Administración**
 ```sql
-select r.id, r.email, r.status, r.requested_role, r.special_role, r.created_at, r.expires_at
+select r.id, r.email, r.status, r.requested_role, r.special_role, r.invited_at, r.expires_at
 from public.directory_access_requests r
 where r.status in ('pending','sending','needs_review')
   and (r.requested_role = 'admin' or r.special_role = 'admin')
-order by r.created_at;
+order by r.invited_at;
 ```
 La V2 vuelve a comprobar, al canjear, que quien invitó conserve la autoridad. Una invitación Admin pendiente se conserva; si su emisor ya no es Administración, no se canjea.
 
