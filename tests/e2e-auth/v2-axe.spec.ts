@@ -98,6 +98,10 @@ test("axe: pantallas nuevas de V2 sin violaciones, en claro y oscuro", async ({
     for (const route of routes) {
       await page.goto(route);
       await page.waitForLoadState("networkidle");
+      // Una pantalla en error también puede pasar axe: se descarta aparte.
+      await expect(
+        page.getByRole("heading", { name: "No pudimos cargar esta página" }),
+      ).toHaveCount(0);
       const heading = page.getByRole("heading").first();
       await heading.waitFor({ state: "attached" }).catch(() => undefined);
       // Todas las reglas por defecto (incluye wcag21a), como el resto de la suite.

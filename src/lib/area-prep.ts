@@ -113,7 +113,11 @@ export const areaTeamSchema = z.object({
   candidates: z.array(z.object({ userId: z.uuid(), name: z.string() })),
   canManageMembers: z.boolean().default(false),
   canNameResponsible: z.boolean().default(false),
-  isProgramTeam: z.boolean().default(false),
+  // Un equipo sin area_key (propio) llega con null: cuenta como falso.
+  isProgramTeam: z
+    .boolean()
+    .nullish()
+    .transform((v) => v ?? false),
 });
 
 export const manageableTeamsSchema = z.array(
