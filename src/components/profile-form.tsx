@@ -27,7 +27,7 @@ const FIELD: Record<
     autoComplete: "tel",
     type: "tel",
     inputMode: "tel",
-    hint: "Opcional. Solo lo ven los líderes que aprueban tu cuenta.",
+    hint: "Opcional. Solo lo ve Administración, que revisa tu cuenta.",
   },
   birthDate: {
     label: "Fecha de cumpleaños",
@@ -111,8 +111,8 @@ function PhotoField({
         </label>
       )}
       <span id="profile-photo-hint" className="muted">
-        JPG, PNG o WebP. La achicamos antes de enviarla. La ven solo los líderes
-        que aprueban tu cuenta.
+        JPG, PNG o WebP. La achicamos antes de enviarla. La ve solo
+        Administración, que revisa tu cuenta.
       </span>
       {problem && (
         <span className="field-error" role="alert">

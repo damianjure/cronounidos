@@ -162,7 +162,9 @@ test("login/registro con etiquetas y aviso sin backend", async ({ page }) => {
   );
   await page.getByRole("link", { name: "Crear cuenta" }).click();
   await expect(
-    page.getByText("Después de crearla, un líder aprueba tu cuenta."),
+    page.getByText(
+      "Si te invitaron, entrás directo. Si no, Administración revisa tu cuenta.",
+    ),
   ).toBeVisible();
 });
 test("los campos obligatorios de registro y recuperación llevan asterisco y leyenda", async ({

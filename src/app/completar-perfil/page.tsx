@@ -49,8 +49,8 @@ export default async function CompleteProfile({
           : access.state === "approved"
             ? "Tu cuenta ya está aprobada. Con estos datos tu equipo te encuentra más fácil."
             : provider === "google"
-              ? "Traemos lo que Google comparte con tu permiso. Falta lo siguiente. Guardar tus datos no habilita la cuenta: un líder la aprueba aparte."
-              : "Es un paso corto. Guardar tus datos no habilita la cuenta: un líder la aprueba aparte."}
+              ? "Traemos lo que Google comparte con tu permiso. Falta lo siguiente. Guardar tus datos no habilita la cuenta: Administración la revisa aparte, salvo que te hayan invitado."
+              : "Es un paso corto. Guardar tus datos no habilita la cuenta: Administración la revisa aparte, salvo que te hayan invitado."}
       </p>
       <ProfileForm
         email={access.user.email ?? null}

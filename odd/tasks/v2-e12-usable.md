@@ -20,8 +20,8 @@ Decididos: P5 (única vía: Personas), P6 (`needs_name` antes de canjear), P7 (e
 - T1 S1 inline — hecho, 1ebc474
 - T2 S3 inline — hecho, c0595c0
 - T3 S2,S4 inline — hecho (dc2c141 búsqueda de duplicados; siguiente commit: Administración enlaza a Personas y se retira `ProvisionAccountForm`/`provisionAccountInline`). Pendiente de T3: que el panel «Invitar al equipo» del Responsable reutilice el componente de Personas (no hecho; se anota en PENDIENTES) y retirar `provisionUser` (`administracion/actions.ts`, solo lo usa `tests/admin-provision.test.ts`; decisión del propietario).
-- T4 S2 migración `20261120090000_member_link_person_lookup.sql`; inline · rls-reviewer · verificación independiente · commit propio — hecho salvo verificación independiente y carrera real (ver L4)
-- T5 S5 inline — pendiente
+- T4 S2 migración `20261120090000_member_link_person_lookup.sql`; inline · rls-reviewer · verificación independiente · commit propio — hecho, 9cfec96; falta verificación independiente aparte y carrera real (ver L4)
+- T5 S5 inline — hecho
 - T6 S6 migración `20261120100000_summary_assigned_without_account.sql`; inline · rls-reviewer — pendiente
 - T7 S7 inline — pendiente
 - T8 S8 inline — pendiente
@@ -33,3 +33,5 @@ L1 (2026-11-12, propietario): «Vas a construir la etapa E12 («Usable en produc
 L2 (2026-11-12, propietario): «OK, adelante» al resumen de T1 a T3.
 L3 T3: no quedan usos de `ProvisionAccountForm` ni `provisionAccountInline` (grep en `src` y `tests`); se retiraron con su prueba. `provisionUser` queda: sigue testeado y es una acción de servidor exportada, retirarla toca superficie de seguridad. La prueba de altura de controles (`touch-targets`) pasó a apuntar a `person-create-panel.tsx`, que ahora es el formulario de alta.
 L4 T4: `rls-reviewer` sin bloqueantes. Advertencias: (1) carrera de dos cuentas sobre la misma persona: se agregó `pg_advisory_xact_lock` defensivo (no esperable: el correo de auth es único); (2) a diferencia de `my_person_suggestion`, el canje no exige membresía previa (la crea el canje): quien edite `person_contacts` puede dejar que una cuenta con ese correo verificado se vincule a esa persona al canjear un enlace emitido por alguien autorizado; **decisión del propietario**; (3) un perfil con `display_name` «Nueva cuenta» y sin nombre ahora devuelve `needs_name` en vez de crear persona (pedido). Pruebas agregadas: sin nombre, coincidencia por correo, correo compartido o persona ya vinculada, persona inactiva, sin verificar, `anon`. Sin probar: persona de otra organización y persona con invitación viva de otra cuenta; `npm run test:concurrency` (necesita el stack local de Supabase).
+L5 (2026-11-12, propietario): sobre la advertencia 2 de T4: «Aceptarlo tal cual, seguí con T5». El canje vincula por correo verificado sin exigir membresía previa.
+L6 T5: texto único en `src/lib/access-note.ts` («Si te invitaron, entrás directo. Si no, Administración revisa tu cuenta.»; el plan lo marca «a validar»). Se usa en ingreso y alta (una sola vez en `/registro`, con o sin Google). Se reemplazó «un líder aprueba» por Administración en completar-perfil, pendiente y el formulario de perfil; también las cadenas de dos E2E (`tests/e2e/foundation.spec.ts`, `tests/e2e-auth/demo/ui-second-pass.spec.ts`), que no se corrieron. `access-forms.tsx:20` ya no existe (se retiró el formulario en T3).
