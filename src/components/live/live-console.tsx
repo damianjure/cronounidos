@@ -535,7 +535,9 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       : snapshot.status === "ready"
         ? "Lista para iniciar"
         : allDone
-          ? "Actividades finalizadas. Falta cerrar la reunión"
+          ? snapshot.canLead
+            ? "Actividades finalizadas. Falta cerrar la reunión"
+            : "Actividades finalizadas. Falta que Programa o Administración cierre la reunión"
           : "En espera entre actividades";
   const overtime = focus.overtimeSeconds > 0;
   const status = timerStatus(focus);
@@ -1146,6 +1148,15 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           )}
         </section>
       )}
+      {operating &&
+        snapshot.status === "running" &&
+        !snapshot.canLead &&
+        !allDone && (
+          <p className="muted" data-testid="live-lead-note">
+            Solo el Responsable de Programa o un administrador puede cerrar la
+            reunión.
+          </p>
+        )}
       {operating && (
         <section className="live-actionbar" aria-label="Acciones en vivo">
           <details className="live-more" data-menu>
@@ -1169,12 +1180,6 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               >
                 Sincronizar ahora
               </Button>
-              {snapshot.status === "running" && !snapshot.canLead && (
-                <p className="muted" data-testid="live-lead-note">
-                  Solo el Responsable de Programa o un administrador puede
-                  cerrar la reunión.
-                </p>
-              )}
               {snapshot.status === "running" &&
                 snapshot.canLead &&
                 !allDone && (

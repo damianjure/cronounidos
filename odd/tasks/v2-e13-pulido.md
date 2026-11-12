@@ -23,9 +23,9 @@ Corredor de pruebas: vitest (`npm test`); verificación: `npm run check`. Plan: 
 
 Todas las rutas son `inline` (Risk: none; sin ítem de riesgo alto, sin Writer trigger).
 
-- [ ] T1 · S1 · inline · `tests/today-buenos-aires.test.ts` · commit: —
-- [ ] T2 · S2 · inline · `tests/cancel-meeting-recovery.test.ts` · commit: —
-- [ ] T3 · S3 · inline · `tests/live-console-layout.test.ts` · commit: —
+- [x] T1 · S1 · inline · `tests/today-buenos-aires.test.ts` · RED 9/11 → GREEN 11/11 · commit 29145a7
+- [x] T2 · S2 · inline · `tests/cancel-meeting-recovery.test.ts` · RED 9/9 → GREEN · commit 475482f
+- [x] T3 · S3 · inline · `tests/live-console-layout.test.ts` · RED 2/2 → GREEN · commit (ver git log)
 - [ ] T4 · S4 · inline · commit: —
 - [ ] T5 · S5 · inline · commit: —
 - [ ] T6 · S6 · inline · commit: —
@@ -41,3 +41,7 @@ Todas las rutas son `inline` (Risk: none; sin ítem de riesgo alto, sin Writer t
 - **L1 (12/11/2026, pedido original):** «Vas a construir la etapa E13 («Defectos y pulido») de Crono Unidos V2. [...] NO uses la carpeta principal del proyecto. [...] E13 no tiene migraciones. Si una tarea parece pedir una, frená y avisame. Colores solo en src/app/tokens.css. Datos de prueba ficticios. [...] «Letra copiada» NO entra en E13 (va con E20). D4 en «Ceder a…» del vivo exige migración y va a E15, no a E13. [...] No hagas push, PR ni merge.»
 - L2 (12/11/2026): el propietario dio el OK para empezar con T1, T2 y T3.
 - L3: el worktree no traía `node_modules`; se instala con `npm ci` en el worktree.
+- L4: Mirror en Engram `odd/v2-e13-pulido/tasks` **pendiente**: no hay herramienta de Engram en esta sesión; este archivo es la copia vigente.
+- L5 (T1): `argentinaDate` reutilizada en 7 pantallas (las 6 del plan + `cronograma/[id]`) y en `reportRange`. Las pantallas son componentes de servidor con base: la prueba comprueba la función a las 22:30 y 00:30 de Buenos Aires y que cada archivo use el helper (guardia de código), no renderiza cada pantalla.
+- L6 (T2): `cancelMeeting` pasa de `redirect` a devolver resultado; nueva `readMeetingState` lee `meetings.status,version` por RLS (sin migración). Se ajustaron dos pruebas existentes (`schedule-page`: mocks; `destructive-actions`: regex del botón).
+- L7 (T3): ya existía una nota visible con «todo finalizado» y sin `canLead` (`live-all-done-note`); faltaba el título con quién cierra y sacar `live-lead-note` de «Más acciones». Para quien sí puede cerrar el título sigue «Falta cerrar la reunión». Sin verificación visual: la nota queda sobre la barra de acciones y no se vio en navegador.

@@ -250,3 +250,30 @@ it("shows explicit closure only after all activities finish and only to a lead",
     "Cerrar reunión definitivamente",
   );
 });
+
+// V2 E13 · D3: the reason a meeting is still open must be readable without
+// opening «Más acciones», and the title says who can close it.
+it("tells a reader who cannot close who does, in the title and outside folded panels", () => {
+  const done = snapshot(true, null, false);
+  done.activeBlockId = null;
+  done.blocks = done.blocks.map((b) => ({
+    ...b,
+    status: "finished" as const,
+    actualEnd: b.plannedStart,
+  }));
+  const html = renderToStaticMarkup(h(LiveConsole, { initial: done }));
+  expect(html).toContain(
+    "Actividades finalizadas. Falta que Programa o Administración cierre la reunión",
+  );
+  expect(html).toContain('data-testid="live-all-done-note"');
+});
+
+it("shows the closing-permission note of an operator who is not a lead outside «Más acciones»", () => {
+  const html = renderToStaticMarkup(
+    h(LiveConsole, { initial: snapshot(true, null, false) }),
+  );
+  const note = html.indexOf('data-testid="live-lead-note"');
+  const folded = html.indexOf('class="live-more"');
+  expect(note).toBeGreaterThan(-1);
+  expect(note).toBeLessThan(folded);
+});
