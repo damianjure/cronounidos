@@ -105,27 +105,14 @@ test("directorio conserva contexto y entradas inválidas; filtros sobreviven rel
     page.getByRole("searchbox", { name: "Buscar equipo", exact: true }),
   ).toHaveValue("");
 });
-test("alta con nombre vacío de espacios muestra error vinculado sin enviar correo", async ({
+test("alta no pide el nombre: se completa después en «Completá tus datos»", async ({
   page,
 }) => {
   await page.goto("/registro");
-  await page.getByLabel("Nombre visible", { exact: true }).fill("  ");
-  await page
-    .getByLabel("Correo electrónico", { exact: true })
-    .fill("no-create@cronounidos.invalid");
-  await page
-    .getByLabel("Contraseña", { exact: true })
-    .fill("clave-ficticia-segura");
-  await page
-    .getByLabel("Repetí la contraseña", { exact: true })
-    .fill("clave-ficticia-segura");
-  await page
-    .getByRole("button", { name: "Crear una cuenta", exact: true })
-    .click();
-  const name = page.getByLabel("Nombre visible", { exact: true });
-  await expect(name).toBeFocused();
-  await expect(name).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByLabel("Nombre visible", { exact: true })).toHaveCount(
+    0,
+  );
   await expect(
     page.getByLabel("Correo electrónico", { exact: true }),
-  ).toHaveValue("no-create@cronounidos.invalid");
+  ).toBeVisible();
 });

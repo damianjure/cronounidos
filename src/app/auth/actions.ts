@@ -85,15 +85,9 @@ export async function authAction(
         message: "Revisá los campos indicados.",
         fieldErrors: { email: "Ingresá un correo válido." },
       };
-    const displayName = String(form.get("displayName") ?? "").trim();
-    if (displayName.length < 2 || displayName.length > 100)
-      return {
-        message: "Ingresá tu nombre (entre 2 y 100 caracteres).",
-        fieldErrors: {
-          displayName: "Ingresá tu nombre (entre 2 y 100 caracteres).",
-        },
-      };
-    const rejected = await checkPassword({ email, name: displayName });
+    // The name is asked once, in «Completá tus datos»; until then the profile
+    // keeps the database placeholder (V2 E13 · S10).
+    const rejected = await checkPassword({ email });
     if (rejected) return rejected;
     const client = await serverClient();
     const jar = await cookies();
@@ -103,7 +97,6 @@ export async function authAction(
       password,
       options: {
         emailRedirectTo: `${origin}/auth/confirm`,
-        data: { display_name: displayName },
       },
     });
     if (error)

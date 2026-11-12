@@ -25,7 +25,6 @@ export function AuthForm({
   });
   const { ref: formRef, attrs, error: fieldError } = useFormFeedback(state);
   const [values, setValues] = useState({
-    displayName: "",
     email: "",
     password: "",
     passwordConfirm: "",
@@ -58,21 +57,6 @@ export function AuthForm({
       {mode === "login" && googleEnabled && <GoogleSignInButton lead />}
       <form onSubmit={revokeCopy} action={action} ref={formRef}>
         {mode !== "login" && <RequiredLegend />}
-        {mode === "signup" && (
-          <label className="field">
-            <FieldLabel marked>Nombre visible</FieldLabel>
-            <input
-              aria-label="Nombre visible"
-              name="displayName"
-              {...input("displayName")}
-              autoComplete="name"
-              required
-              minLength={2}
-              maxLength={100}
-            />
-            {fieldError("displayName")}
-          </label>
-        )}
         {mode !== "update" && (
           <label className="field">
             <FieldLabel marked={mode !== "login"}>

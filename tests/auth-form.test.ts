@@ -112,12 +112,8 @@ it("choosing a new password from the email link does not ask for the email again
 });
 it("sign-up asks to repeat the password and says what is rejected", () => {
   const html = render("signup");
-  expect(names(html)).toEqual([
-    "displayName",
-    "email",
-    "password",
-    "passwordConfirm",
-  ]);
+  expect(names(html)).toEqual(["email", "password", "passwordConfirm"]);
+  expect(html).not.toContain("Nombre visible");
   expect(html).toContain("Repetí la contraseña");
   expect(html).toContain("Evitá tu nombre, tu correo y las claves comunes");
 });
