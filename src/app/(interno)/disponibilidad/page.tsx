@@ -62,7 +62,7 @@ const personSuggestion = z
     source: z.enum(["invitation", "contact_email"]),
   })
   .nullable();
-export const metadata = { title: "Mi disponibilidad" };
+export const metadata = { title: "Disponibilidad" };
 
 export default async function Availability({
   searchParams,
@@ -228,7 +228,7 @@ export default async function Availability({
         <div>
           <h1>
             {mine
-              ? "Mi disponibilidad"
+              ? "Disponibilidad"
               : `Disponibilidad${name ? ` de ${name}` : ""}`}
           </h1>
           <p className="muted">

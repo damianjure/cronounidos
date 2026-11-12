@@ -62,7 +62,7 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
   await login(page, email);
   await page.goto("/disponibilidad");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Mi disponibilidad",
+    "Disponibilidad",
   );
   await page.getByLabel("Desde").fill(day);
   await page.getByLabel("Nota (opcional)").fill("Viaje familiar");

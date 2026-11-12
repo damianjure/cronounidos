@@ -87,7 +87,7 @@ it("marks the current area and meeting as selected", async () => {
   const html = await render({ area: uid(11), meeting: uid(2) });
   expect(html).toMatch(new RegExp(`<option value="${uid(11)}" selected`));
   expect(html).toMatch(new RegExp(`<option value="${uid(2)}" selected`));
-  expect(html).toContain("Mi área · Multimedia");
+  expect(html).toContain("Equipo · Multimedia");
 });
 
 it("shows no area select when there is a single area", async () => {

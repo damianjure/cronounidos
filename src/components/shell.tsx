@@ -182,7 +182,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   <AccountAvatar key={path} path={path} />
                 </summary>
                 <div className="overflow-menu-panel">
-                  <Link href="/inicio">Mi espacio</Link>
+                  <Link href="/inicio">Inicio</Link>
                   <Link href="/completar-perfil">Mis datos</Link>
                   <LogoutForm>
                     <SubmitButton variant="outline" pendingText="Cerrando…">

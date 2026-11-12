@@ -594,7 +594,7 @@ export default async function Dashboard() {
       )}
       {responsibleArea && (
         <p>
-          <Link href="/mi-area">Mi área</Link>
+          <Link href="/mi-area">Mi equipo</Link>
         </p>
       )}
       {todo.length > 0 && !todoInCard && (

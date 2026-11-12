@@ -39,7 +39,7 @@ const messages: Record<string, string> = {
 };
 
 /** Responsable «Mi área» / Colabora: tasks and area state for one meeting. */
-export const metadata = { title: "Mi área" };
+export const metadata = { title: "Mi equipo" };
 
 export default async function MyArea({
   searchParams,
@@ -90,7 +90,7 @@ export default async function MyArea({
   if (areas.length === 0)
     return (
       <section className="panel">
-        <h1>Mi área</h1>
+        <h1>Mi equipo</h1>
         <p className="muted">Todavía no tenés un área asignada.</p>
       </section>
     );
@@ -144,7 +144,7 @@ export default async function MyArea({
     <>
       <div className="page-heading">
         <div>
-          <h1>Mi área · {area.name}</h1>
+          <h1>Equipo · {area.name}</h1>
           <p className="muted">
             Preparación de la reunión, aparte de la cobertura de personas.
           </p>

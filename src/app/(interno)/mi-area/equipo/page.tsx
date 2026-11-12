@@ -153,7 +153,7 @@ export default async function AreaTeam({
           className="button button-outline"
           href={`/mi-area?area=${area.teamId}`}
         >
-          Volver a Mi área
+          Volver a Mi equipo
         </Link>
       </div>
       {params.ok && messages[params.ok] && (
