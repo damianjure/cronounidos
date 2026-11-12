@@ -6,6 +6,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { emptyBlock, snapshotSchema } from "@/lib/editor/model";
+import { cleanupSql } from "../e2e-auth/cleanup";
 import { localPostgresEnvironment } from "../../scripts/lib/local-postgres.mjs";
 
 const dbUrl = process.env.E2E_DB_URL ?? "";
@@ -104,10 +105,10 @@ run("concurrencia sobre Postgres real", () => {
     );
   });
   afterAll(async () => {
-    // Base local descartable: se borra lo creado con el prefijo de esta corrida.
-    await psql(`set session_replication_role = replica;
-      delete from public.organizations where id='${org}';
-      delete from auth.users where email like 'conc-${tag}-%';`);
+    // Misma limpieza que el teardown E2E: borra todas las filas de la
+    // organización y de las cuentas y verifica que no queden FK colgadas.
+    const users = [1, 2, 3, 4, 5, 10, 11, 12, 13, 14].map(uid);
+    await ok(cleanupSql(org, users));
   });
 
   async function runningLive() {

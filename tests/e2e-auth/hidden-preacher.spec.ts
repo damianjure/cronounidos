@@ -59,11 +59,10 @@ update public.profiles set approved_at=now() where user_id='${id}';
 insert into public.permission_grants(org_id,subject_user_id,permission) values('${orgId}','${id}','read_agenda');`);
     return { email, id };
   };
-  const planner = await mk("pred-plan"); // planifica y comparte, pero no ve el oculto
+  const planner = await mk("pred-sonido"); // Responsable de Sonido: lee y comparte, pero no ve el oculto
   const pastor = await mk("pred-pastor");
   sql(
-    `insert into public.permission_grants(org_id,subject_user_id,permission) values('${orgId}','${planner.id}','plan');
-insert into public.pastor_access(org_id,user_id) values('${orgId}','${pastor.id}');`,
+    `insert into public.pastor_access(org_id,user_id) values('${orgId}','${pastor.id}');`,
   );
   const personId = sql(
     `insert into public.people(org_id,first_name,last_name) values('${orgId}','${WITNESS}','Ficticio') returning id`,
@@ -82,6 +81,20 @@ insert into public.pastor_access(org_id,user_id) values('${orgId}','${pastor.id}
       await admin.auth.signInWithPassword({
         email: "e2e-admin@cronounidos.invalid",
         password: process.env.E2E_TEST_PASSWORD!,
+      })
+    ).error,
+  ).toBeNull();
+  const soundTeam = sql(
+    `select id from public.teams where org_id='${orgId}' and area_key='sound'`,
+  );
+  expect(
+    (
+      await admin.rpc("save_member_access", {
+        p_org: orgId,
+        p_user: planner.id,
+        p_person: null,
+        p_special: null,
+        p_areas: [{ team: soundTeam, level: "responsible" }],
       })
     ).error,
   ).toBeNull();
@@ -130,6 +143,8 @@ insert into public.pastor_access(org_id,user_id) values('${orgId}','${pastor.id}
     const page = await ctx.newPage();
     await login(page, planner.email);
     await page.goto(`/cronograma/${meeting.meetingId}/ver`);
+    await page.getByRole("button", { name: /Mensaje.*30 min/ }).click();
+    await page.getByRole("button", { name: `Mensaje ${suffix}` }).click();
     await expect(page.getByText("Predicador", { exact: true })).toBeVisible();
     expect(await page.content()).not.toContain(WITNESS);
     expect(await page.content()).not.toContain("Ficticio");
@@ -173,6 +188,8 @@ insert into public.pastor_access(org_id,user_id) values('${orgId}','${pastor.id}
     const page2 = await ctx2.newPage();
     await login(page2, pastor.email);
     await page2.goto(`/cronograma/${meeting.meetingId}/ver`);
+    await page2.getByRole("button", { name: /Mensaje.*30 min/ }).click();
+    await page2.getByRole("button", { name: `Mensaje ${suffix}` }).click();
     await expect(page2.getByText(`Predicador: ${WITNESS}`)).toBeVisible();
     await ctx2.close();
   } finally {
