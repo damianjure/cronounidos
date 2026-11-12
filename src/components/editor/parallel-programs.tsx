@@ -45,11 +45,11 @@ export function ParallelPrograms({
       {canAdd && (
         <form action={addParallelProgram} className="editor-toolbar">
           <input type="hidden" name="parentId" value={parentId} />
-          <label>
+          <label className="field">
             Nombre
             <input name="name" required maxLength={80} />
           </label>
-          <label>
+          <label className="field">
             Hora
             <input name="start" type="time" required defaultValue="10:00" />
           </label>
