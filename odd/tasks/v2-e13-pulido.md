@@ -25,7 +25,7 @@ Todas las rutas son `inline` (Risk: none; sin ítem de riesgo alto, sin Writer t
 
 - [x] T1 · S1 · inline · `tests/today-buenos-aires.test.ts` · RED 9/11 → GREEN 11/11 · commit 29145a7
 - [x] T2 · S2 · inline · `tests/cancel-meeting-recovery.test.ts` · RED 9/9 → GREEN · commit 475482f
-- [x] T3 · S3 · inline · `tests/live-console-layout.test.ts` · RED 2/2 → GREEN · commit (ver git log)
+- [x] T3 · S3 · inline · `tests/live-console-layout.test.ts` · RED 2/2 → GREEN · commit 561e138
 - [ ] T4 · S4 · inline · commit: —
 - [ ] T5 · S5 · inline · commit: —
 - [ ] T6 · S6 · inline · commit: —
