@@ -40,7 +40,7 @@ export default async function setup() {
   const sql = `begin;
 insert into public.organizations(name,slug,timezone) values('Organización E2E ficticia','crono-e2e','America/Argentina/Buenos_Aires') on conflict(slug) do nothing;
 insert into public.memberships(org_id,user_id,status) select id,'${userId}'::uuid,'approved' from public.organizations where slug='crono-e2e' on conflict(org_id,user_id) do update set status='approved';
-update public.profiles set approved_at=now() where user_id='${userId}'::uuid;
+update public.profiles set approved_at=now(), profile_completed_at=coalesce(profile_completed_at, now()) where user_id='${userId}'::uuid;
 insert into public.permission_grants(org_id,subject_user_id,permission) select id,'${userId}'::uuid,'administer' from public.organizations where slug='crono-e2e' on conflict do nothing;
 commit;`;
   try {

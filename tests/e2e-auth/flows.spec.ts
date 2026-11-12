@@ -217,8 +217,9 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
   await expect(
     page.getByRole("heading", { name: songName, exact: true }),
   ).toBeVisible();
+  // El catálogo (/canciones) rotula los enlaces solo con el servicio.
   await expect(
-    page.getByRole("link", { name: "Abrir en YouTube ↗", exact: true }),
+    page.getByRole("link", { name: "YouTube ↗", exact: true }),
   ).toHaveAttribute("target", "_blank");
   await page.goto("/cronograma/contenidos");
   for (const [provider, url] of [
@@ -403,13 +404,12 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
     .fill("Referencia ficticia");
   await addType.getByRole("button", { name: "Agregar campo al tipo" }).click();
   await addType.getByRole("button", { name: "Crear tipo" }).click();
+  // Cada tipo es un <li> con un desplegable cuyo resumen lleva nombre y versión.
   const typeRow = page
-    .locator("li")
-    .filter({ has: page.getByRole("heading", { name: new RegExp(typeName) }) });
+    .locator("li.catalog-item")
+    .filter({ has: page.locator("summary", { hasText: typeName }) });
   await expect(typeRow).toContainText("v1");
-  const editType = typeRow
-    .locator("details")
-    .filter({ hasText: "Editar definición" });
+  const editType = typeRow.locator("details").first();
   await editType.locator("summary").click();
   await editType
     .getByRole("textbox", { name: "Nombre del tipo" })
@@ -418,9 +418,9 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
     .getByRole("button", { name: "Guardar nueva versión del tipo" })
     .click();
   await expect(
-    page.locator("li").filter({
-      has: page.getByRole("heading", { name: new RegExp(typeName) }),
-    }),
+    page
+      .locator("li.catalog-item")
+      .filter({ has: page.locator("summary", { hasText: typeName }) }),
   ).toContainText("v2");
 
   await page.goto("/cronograma/nueva");
@@ -430,7 +430,7 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
   await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}$/);
   await addActivity(page, typeName);
   await finishMobileEdit(page);
-  await page.getByRole("button", { name: "Guardar borrador" }).click();
+  await page.getByRole("button", { name: "Guardar ahora" }).click();
   await page.locator(".editor-secondary > summary").click();
   await expect(
     page.getByRole("button", { name: "Guardar como plantilla" }),
@@ -609,7 +609,7 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
       response.request().method() === "POST" &&
       response.url().endsWith(`/cronograma/${meetingId}`),
   );
-  await page.getByRole("button", { name: "Guardar borrador" }).click();
+  await page.getByRole("button", { name: "Guardar ahora" }).click();
   expect((await saved).ok()).toBe(true);
   await expect(
     page
@@ -619,7 +619,7 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
 
   await page.goto(`/cronograma/${meetingId}/equipos/${teamId}`);
   await expect(
-    page.getByRole("heading", { name: "Contenido de tu equipo" }),
+    page.getByRole("heading", { name: "Bloques de tu equipo" }),
   ).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Nota interna" })).toHaveValue(
     "Nota de mi equipo",
@@ -769,7 +769,7 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
     .locator(".person-actions")
     .getByRole("button", { name: "Confirmar", exact: true })
     .click();
-  await expect(page.getByRole("status")).toContainText("Respuestas guardadas");
+  await expect(page.getByRole("status")).toContainText("Respuesta guardada");
   await expect(group.locator("li > p > strong")).toHaveText([
     "Confirmado",
     "Confirmado",
@@ -782,8 +782,10 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   // Declining needs a reason: an empty form is rejected by the browser, so the response is never sent without one.
   await first.locator("summary", { hasText: /^No puedo$/ }).click();
   await first.getByLabel(/^¿Por qué no podés/).fill("Viaje por trabajo");
-  await first.getByRole("button", { name: "Enviar", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("Respuestas guardadas");
+  await first
+    .getByRole("button", { name: "Avisar que no puedo", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText("Respuesta guardada");
   await expect(first.locator(":scope > p > strong")).toHaveText(
     "No disponible",
   );
@@ -1138,7 +1140,7 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
           .getByRole("button", { name: "Confirmar", exact: true })
           .click();
         await expect(tab.getByRole("status")).toContainText(
-          "Respuestas guardadas",
+          "Respuesta guardada",
         );
       } else {
         await expect(tab.getByText("Todo confirmado.")).toBeVisible();
@@ -1146,9 +1148,8 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
       await tab.goto(`/cronograma/${meeting.meetingId}/puestos`);
       if (identity.kind === "member")
         await expect(
-          tab.getByText(
-            "Gestionar puestos es para Admin, el Responsable de Programa y los Responsables de área.",
-          ),
+          // Desde el 04/11/2026 la ruta sin permiso responde el 404 unificado.
+          tab.getByRole("heading", { name: "No encontramos esta página" }),
         ).toBeVisible();
       else {
         await expect(

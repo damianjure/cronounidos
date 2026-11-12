@@ -96,7 +96,7 @@ test("seguimiento UX: canción conserva todos los campos, sección y foco ante a
     page.getByRole("heading", { name: title, exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Abrir en Spotify ↗", exact: true }),
+    page.getByRole("link", { name: "Spotify ↗", exact: true }),
   ).toHaveAttribute("rel", "noopener noreferrer");
 });
 test("seguimiento UX: recurso conserva título y tipo al rechazar HTTP", async ({

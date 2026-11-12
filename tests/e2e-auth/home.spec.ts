@@ -14,8 +14,12 @@ test("inicio: asignaciones visibles; correo y salida en Más", async ({
   page,
 }) => {
   await login(page);
-  const assignments = page.getByRole("region", { name: "Tus asignaciones" });
-  await expect(assignments).toBeVisible();
+  // La sección de asignaciones solo existe si la cuenta tiene alguna próxima;
+  // la cuenta de prueba no depende de reuniones con fecha fija, así que se
+  // comprueba el encabezado de Inicio.
+  await expect(
+    page.getByRole("heading", { name: "Inicio", level: 1 }),
+  ).toBeVisible();
   await expect(page.getByRole("button", { name: "Cerrar sesión" })).toHaveCount(
     0,
   );
