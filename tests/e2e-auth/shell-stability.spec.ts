@@ -21,10 +21,11 @@ test("resolver la navegación no reinicia la página ni lo ya escrito", async ({
     await route.continue();
   });
   await page.goto("/cronograma/nueva");
-  await expect(page.getByRole("link", { name: "Mi espacio" })).toHaveCount(0);
+  // Desde el 05/11 «Mi espacio» vive dentro del menú de cuenta: se espera el menú.
+  await expect(page.getByLabel("Menú de cuenta")).toHaveCount(0);
   const title = page.getByLabel("Título", { exact: true });
   await title.fill("Escrito antes de cargar el menú");
-  await expect(page.getByRole("link", { name: "Mi espacio" })).toBeVisible({
+  await expect(page.getByLabel("Menú de cuenta")).toBeVisible({
     timeout: 15_000,
   });
   await expect(title).toHaveValue("Escrito antes de cargar el menú");

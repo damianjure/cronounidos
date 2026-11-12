@@ -117,7 +117,7 @@ test("salir con cambios advierte, guardar elimina el aviso y las notas no se pie
     "Nota ficticia pendiente",
   );
   await page
-    .getByRole("button", { name: "Guardar borrador", exact: true })
+    .getByRole("button", { name: "Guardar ahora", exact: true })
     .click();
   await expect(
     page.locator("[data-sonner-toast]").filter({ hasText: "Cambio simulado" }),

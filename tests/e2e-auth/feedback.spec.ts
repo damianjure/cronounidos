@@ -77,7 +77,7 @@ test("feedback: scheduler real, aviso propio, respuesta y privacidad administrat
   const userId = member.data.user!.id;
   for (const id of [orgId, userId]) expect(id).toMatch(/^[0-9a-f-]{36}$/i);
   sql(
-    `insert into public.memberships(org_id,user_id,status) values('${orgId}','${userId}','approved');update public.profiles set approved_at=now() where user_id='${userId}';`,
+    `insert into public.memberships(org_id,user_id,status) values('${orgId}','${userId}','approved');update public.profiles set approved_at=now(), profile_completed_at=now() where user_id='${userId}';`,
   );
   const metadata = {
     title: `Feedback ${suffix}`,
@@ -278,26 +278,13 @@ test("feedback: scheduler real, aviso propio, respuesta y privacidad administrat
     const denied = await context.request.get(
       `/feedback/admin?meeting=${m.meetingId}`,
     );
-    expect(denied.status()).toBe(200);
+    expect(denied.status()).toBe(200); // el 404 llega por streaming
     expect(await denied.text()).not.toContain(comment);
     await own.goto(`/feedback/admin?meeting=${m.meetingId}`);
-    const denialPanel = own.getByRole("region", {
-      name: "No tenés acceso a esto",
-      exact: true,
-    });
-    await expect(denialPanel).toHaveCount(1);
+    // Desde el 04/11/2026 toda página sin permiso responde el 404 unificado.
     await expect(
-      denialPanel.getByRole("heading", {
-        name: "No tenés acceso a esto",
-        exact: true,
-      }),
+      own.getByRole("heading", { name: "No encontramos esta página" }),
     ).toBeVisible();
-    await expect(denialPanel.getByRole("paragraph")).toHaveText(
-      "Hace falta el permiso de administración.",
-    );
-    await expect(
-      denialPanel.getByRole("link", { name: "Volver a Inicio", exact: true }),
-    ).toHaveAttribute("href", "/inicio");
     await expect(own.getByText(comment, { exact: true })).toHaveCount(0);
     await own.goto("/inicio");
     await expect(

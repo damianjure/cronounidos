@@ -217,8 +217,9 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
   await expect(
     page.getByRole("heading", { name: songName, exact: true }),
   ).toBeVisible();
+  // El catálogo (/canciones) rotula los enlaces solo con el servicio.
   await expect(
-    page.getByRole("link", { name: "Abrir en YouTube ↗", exact: true }),
+    page.getByRole("link", { name: "YouTube ↗", exact: true }),
   ).toHaveAttribute("target", "_blank");
   await page.goto("/cronograma/contenidos");
   for (const [provider, url] of [
@@ -403,13 +404,12 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
     .fill("Referencia ficticia");
   await addType.getByRole("button", { name: "Agregar campo al tipo" }).click();
   await addType.getByRole("button", { name: "Crear tipo" }).click();
+  // Cada tipo es un <li> con un desplegable cuyo resumen lleva nombre y versión.
   const typeRow = page
-    .locator("li")
-    .filter({ has: page.getByRole("heading", { name: new RegExp(typeName) }) });
+    .locator("li.catalog-item")
+    .filter({ has: page.locator("summary", { hasText: typeName }) });
   await expect(typeRow).toContainText("v1");
-  const editType = typeRow
-    .locator("details")
-    .filter({ hasText: "Editar definición" });
+  const editType = typeRow.locator("details").first();
   await editType.locator("summary").click();
   await editType
     .getByRole("textbox", { name: "Nombre del tipo" })
@@ -418,9 +418,9 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
     .getByRole("button", { name: "Guardar nueva versión del tipo" })
     .click();
   await expect(
-    page.locator("li").filter({
-      has: page.getByRole("heading", { name: new RegExp(typeName) }),
-    }),
+    page
+      .locator("li.catalog-item")
+      .filter({ has: page.locator("summary", { hasText: typeName }) }),
   ).toContainText("v2");
 
   await page.goto("/cronograma/nueva");
@@ -430,7 +430,7 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
   await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}$/);
   await addActivity(page, typeName);
   await finishMobileEdit(page);
-  await page.getByRole("button", { name: "Guardar borrador" }).click();
+  await page.getByRole("button", { name: "Guardar ahora" }).click();
   await page.locator(".editor-secondary > summary").click();
   await expect(
     page.getByRole("button", { name: "Guardar como plantilla" }),
@@ -440,7 +440,7 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
     .fill(templateName);
   await page.getByRole("button", { name: "Guardar como plantilla" }).click();
   await expect(
-    page.getByRole("heading", { name: new RegExp(templateName) }),
+    page.locator("summary", { hasText: templateName }),
   ).toBeVisible();
 
   const selectedName = `Seleccionada ${suffix}`;
@@ -453,9 +453,9 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
   await page.getByRole("button", { name: "Crear borrador" }).click();
   await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}$/);
   await page.goto("/cronograma/catalogos");
-  const templateRow = page.locator("li").filter({
-    has: page.getByRole("heading", { name: new RegExp(templateName) }),
-  });
+  const templateRow = page
+    .locator("li.catalog-item")
+    .filter({ has: page.locator("summary", { hasText: templateName }) });
   const actionFits = await templateRow.evaluate((row) => {
     const button = row.querySelector<HTMLButtonElement>(
       ".catalog-template-action",
@@ -473,11 +473,16 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
     actionFits.left >= actionFits.rowLeft &&
       actionFits.right <= actionFits.rowRight - 8,
   ).toBe(true);
-  const selective = templateRow.locator("details").filter({
-    has: page.locator("summary", {
-      hasText: "Aplicar v1 a reuniones existentes",
-    }),
-  });
+  // La plantilla es un desplegable que contiene otro: se toma el más interno.
+  const selective = templateRow
+    .locator("details")
+    .filter({
+      has: page.locator("summary", {
+        hasText: "Aplicar v1 a reuniones existentes",
+      }),
+    })
+    .last();
+  await templateRow.locator("summary").first().click();
   await selective.locator("summary").click();
   await selective.getByLabel(new RegExp(selectedName)).check();
   await selective.locator('input[name="confirm"]').check();
@@ -609,7 +614,7 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
       response.request().method() === "POST" &&
       response.url().endsWith(`/cronograma/${meetingId}`),
   );
-  await page.getByRole("button", { name: "Guardar borrador" }).click();
+  await page.getByRole("button", { name: "Guardar ahora" }).click();
   expect((await saved).ok()).toBe(true);
   await expect(
     page
@@ -619,7 +624,7 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
 
   await page.goto(`/cronograma/${meetingId}/equipos/${teamId}`);
   await expect(
-    page.getByRole("heading", { name: "Contenido de tu equipo" }),
+    page.getByRole("heading", { name: "Bloques de tu equipo" }),
   ).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Nota interna" })).toHaveValue(
     "Nota de mi equipo",
@@ -769,7 +774,7 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
     .locator(".person-actions")
     .getByRole("button", { name: "Confirmar", exact: true })
     .click();
-  await expect(page.getByRole("status")).toContainText("Respuestas guardadas");
+  await expect(page.getByRole("status")).toContainText("Respuesta guardada");
   await expect(group.locator("li > p > strong")).toHaveText([
     "Confirmado",
     "Confirmado",
@@ -782,8 +787,10 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   // Declining needs a reason: an empty form is rejected by the browser, so the response is never sent without one.
   await first.locator("summary", { hasText: /^No puedo$/ }).click();
   await first.getByLabel(/^¿Por qué no podés/).fill("Viaje por trabajo");
-  await first.getByRole("button", { name: "Enviar", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("Respuestas guardadas");
+  await first
+    .getByRole("button", { name: "Avisar que no puedo", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText("Respuesta guardada");
   await expect(first.locator(":scope > p > strong")).toHaveText(
     "No disponible",
   );
@@ -861,9 +868,18 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
         .evaluate((el) => el.getBoundingClientRect().height),
     ).toBeLessThan(700);
   }
-  await page
-    .getByLabel("Día seleccionado", { exact: true })
-    .selectOption("2026-11-20");
+  // The day selector exists only on desktop; on phones each day cell is a button.
+  if (info.project.name === "desktop-auth")
+    await page
+      .getByLabel("Día seleccionado", { exact: true })
+      .selectOption("2026-11-20");
+  else
+    await page
+      .getByRole("button", {
+        name: "Ver reuniones del 20 de noviembre",
+        exact: true,
+      })
+      .click();
   await expect(
     page.getByRole("region", { name: "Agenda del día seleccionado" }),
   ).toContainText(metadata.title);
@@ -885,9 +901,17 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
       exact: true,
     })
     .click();
-  await expect(
-    page.getByLabel("Día seleccionado", { exact: true }),
-  ).toHaveValue("2026-11-01");
+  if (info.project.name === "desktop-auth")
+    await expect(
+      page.getByLabel("Día seleccionado", { exact: true }),
+    ).toHaveValue("2026-11-01");
+  else
+    await expect(
+      page.getByRole("button", {
+        name: "Ver reuniones del 1 de noviembre",
+        exact: true,
+      }),
+    ).toHaveAttribute("aria-pressed", "true");
   await expect(
     page.getByRole("link", { name: "Mes siguiente" }),
   ).toHaveAttribute("href", "/calendario?month=2026-12");
@@ -1022,6 +1046,8 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
   await expect(
     page.getByRole("heading", { name: "Solapamientos", exact: true }),
   ).toBeVisible();
+  // La excepción vive en un desplegable «Registrar excepción con motivo».
+  await page.getByText("Registrar excepción con motivo").first().click();
   const exception = page
     .locator("form")
     .filter({ has: page.locator('textarea[name="reason"]') })
@@ -1059,10 +1085,12 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
   });
   await expect(position).toContainText("Crítico");
   await expect(position).toContainText("Vacante");
-  await position.locator("summary", { hasText: /^Asignar$/ }).click();
-  await position.locator('select[name="personId"]').selectOption(person.id);
-  await position.locator('input[name="ack"]').last().check();
-  await position.getByRole("button", { name: "Guardar asignación" }).click();
+  // «Asignar» abre una hoja de detalle (diálogo).
+  await position.getByRole("button", { name: "Asignar", exact: true }).click();
+  const assignSheet = page.getByRole("dialog", { name: /^Asignar/ });
+  await assignSheet.locator('select[name="personId"]').selectOption(person.id);
+  await assignSheet.locator('input[name="ack"]').last().check();
+  await assignSheet.getByRole("button", { name: "Guardar asignación" }).click();
   await expect(position).toContainText("Pendiente");
   expect(
     (
@@ -1134,7 +1162,7 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
           .getByRole("button", { name: "Confirmar", exact: true })
           .click();
         await expect(tab.getByRole("status")).toContainText(
-          "Respuestas guardadas",
+          "Respuesta guardada",
         );
       } else {
         await expect(tab.getByText("Todo confirmado.")).toBeVisible();
@@ -1142,9 +1170,10 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
       await tab.goto(`/cronograma/${meeting.meetingId}/puestos`);
       if (identity.kind === "member")
         await expect(
-          tab.getByText(
-            "Gestionar puestos es para Admin, el Responsable de Programa y los Responsables de área.",
-          ),
+          // Desde el 04/11/2026 la ruta sin permiso responde el 404 unificado.
+          tab.getByRole("heading", {
+            name: /^No encontramos esta (página|reunión)$/,
+          }),
         ).toBeVisible();
       else {
         await expect(
@@ -1155,9 +1184,19 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
         ).toHaveCount(0);
       }
       await tab.goto("/personas?view=invitaciones");
+      // Sin permiso, la vista de invitaciones responde el 404 unificado.
       await expect(
-        tab.getByRole("heading", { name: "Personas y equipos", exact: true }),
+        tab.getByRole("heading", {
+          name: /^(Personas y equipos|No encontramos esta página)$/,
+          level: 1,
+        }),
       ).toBeVisible();
+      await expect(
+        tab.getByRole("link", {
+          name: "Gestionar invitaciones y accesos",
+          exact: true,
+        }),
+      ).toHaveCount(0);
       await expect(
         tab
           .getByRole("navigation", { name: "Secciones del directorio" })
@@ -1168,30 +1207,32 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
           .locator(".directory")
           .getByText(/Cuenta aprobada|Cuenta pendiente|Sin cuenta vinculada/),
       ).toHaveCount(0);
-      await expect(
-        tab.getByRole("link", {
-          name: "Gestionar invitaciones y accesos",
-          exact: true,
-        }),
-      ).toHaveCount(0);
     } finally {
       await context.close();
     }
   }
   await page.reload();
-  await position.locator("summary", { hasText: /^Reemplazar$/ }).click();
+  // Reemplazar abre una hoja de detalle; el historial está en «Más opciones».
   await position
+    .getByRole("button", { name: "Reemplazar", exact: true })
+    .click();
+  const replaceSheet = page.getByRole("dialog", { name: /^Reemplazar/ });
+  await replaceSheet
     .locator('select[name="personId"]')
     .selectOption(replacement.id);
-  await position.locator('input[name="ack"]').last().check();
-  await position.getByRole("button", { name: "Guardar asignación" }).click();
-  await expect(position).toContainText(
-    `${replacement.first_name} Ficticio · Pendiente`,
-  );
-  await position
-    .locator("summary", { hasText: "Historial de personas" })
+  await replaceSheet.locator('input[name="ack"]').last().check();
+  await replaceSheet
+    .getByRole("button", { name: "Guardar asignación" })
     .click();
-  await expect(position).toContainText("Confirmado · Reemplazado");
+  await expect(position).toContainText(`${replacement.first_name} Ficticio`);
+  await expect(position).toContainText("Pendiente");
+  await position.getByLabel(/^Más opciones de/).click();
+  await page
+    .getByRole("button", { name: "Historial de personas", exact: true })
+    .click();
+  await expect(
+    page.getByRole("dialog", { name: /^Historial de personas/ }),
+  ).toContainText("Confirmado · Reemplazado");
   const emptyMeeting = await client.rpc("create_editor_meeting", {
     p_org: org,
     p_metadata: {
@@ -1521,8 +1562,9 @@ test("en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
     await expect(
       second.getByRole("heading", { name: "Reunión cerrada", exact: true }),
     ).toBeVisible();
+    // Desde el 04/11 el bloque no ejecutado lo dice en su estado y en «Real».
     await expect(page.getByText("No ejecutada", { exact: true })).toHaveCount(
-      1,
+      2,
     );
     await page.reload();
     await expect(

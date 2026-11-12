@@ -4,17 +4,24 @@ export function Avatar({
   url,
   initials,
   size = "md",
+  cssInitials = false,
 }: {
   url?: string | null;
   initials: string;
   size?: "sm" | "md" | "lg";
+  /** Draw the initials with CSS so they are not text inside a labelled control. */
+  cssInitials?: boolean;
 }) {
   return (
-    <span className={`avatar avatar-${size}`} aria-hidden="true">
+    <span
+      className={`avatar avatar-${size}`}
+      aria-hidden="true"
+      data-initials={cssInitials && !url ? initials : undefined}
+    >
       {url ? (
         // eslint-disable-next-line @next/next/no-img-element -- private signed URL, not optimizable.
         <img src={url} alt="" referrerPolicy="no-referrer" />
-      ) : (
+      ) : cssInitials ? null : (
         initials
       )}
     </span>

@@ -125,11 +125,12 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
     const p = await planner.newPage();
     await login(p, "e2e-admin@cronounidos.invalid");
     await p.goto(`/cronograma/${meeting.meetingId}/puestos`);
-    const position = p
-      .locator("details")
-      .filter({ has: p.locator("summary", { hasText: /^Asignar$/ }) })
-      .first();
-    await position.locator("summary").click();
+    // «Asignar» abre una hoja de detalle (diálogo), ya no un desplegable.
+    await p
+      .getByRole("button", { name: "Asignar", exact: true })
+      .first()
+      .click();
+    const position = p.getByRole("dialog", { name: /^Asignar/ });
     const option = position.getByRole("option", {
       name: `Disponible Ficticia ${suffix} · no disponible ese día`,
     });
@@ -147,11 +148,13 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
         `select count(*) from public.assignments where meeting_id='${meeting.meetingId}' and person_id='${personId}'`,
       ),
     ).toBe("0");
-    const again = p
-      .locator("details")
-      .filter({ has: p.locator("summary", { hasText: /^Asignar$/ }) })
-      .first();
-    await again.locator("summary").click();
+    // Tras el error la hoja sigue abierta; si se cerró, se vuelve a abrir.
+    if (!(await position.isVisible()))
+      await p
+        .getByRole("button", { name: "Asignar", exact: true })
+        .first()
+        .click();
+    const again = position;
     await again
       .getByRole("combobox", { name: "Persona del equipo" })
       .selectOption({ value: personId });

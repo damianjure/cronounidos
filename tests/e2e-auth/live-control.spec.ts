@@ -98,6 +98,8 @@ test("en vivo: el control se cede, lo toma otra persona y se recupera con confir
   expect(created.error).toBeNull();
   const operatorId = created.data.user!.id;
   try {
+    // Desde el 03/11 solo toman el control Administración o un Responsable de
+    // Programa (private.user_is_live_delegate): un `operate_live` suelto no basta.
     execFileSync(
       "psql",
       [
@@ -110,7 +112,7 @@ test("en vivo: el control se cede, lo toma otra persona y se recupera con confir
         `begin;
 insert into public.memberships(org_id,user_id,status) values('${orgId}'::uuid,'${operatorId}'::uuid,'approved') on conflict(org_id,user_id) do update set status='approved';
 update public.profiles set approved_at=now() where user_id='${operatorId}'::uuid;
-insert into public.permission_grants(org_id,subject_user_id,permission) values('${orgId}'::uuid,'${operatorId}'::uuid,'operate_live') on conflict do nothing;
+select private.ensure_base_teams('${orgId}'::uuid);
 commit;`,
       ],
       {
@@ -118,6 +120,30 @@ commit;`,
         env: localPostgresEnvironment(process.env.E2E_DB_URL!),
       },
     );
+    const programTeam = execFileSync(
+      "psql",
+      [
+        "--no-psqlrc",
+        process.env.E2E_DB_URL!,
+        "-Atc",
+        `select id from public.teams where org_id='${orgId}'::uuid and area_key='program'`,
+      ],
+      {
+        encoding: "utf8",
+        env: localPostgresEnvironment(process.env.E2E_DB_URL!),
+      },
+    ).trim();
+    expect(
+      (
+        await client.rpc("save_member_access", {
+          p_org: orgId,
+          p_user: operatorId,
+          p_person: null,
+          p_special: null,
+          p_areas: [{ team: programTeam, level: "responsible" }],
+        })
+      ).error,
+    ).toBeNull();
     const second = createClient(url, process.env.E2E_PUBLISHABLE_KEY!, options);
     expect(
       (await second.auth.signInWithPassword({ email: address, password }))

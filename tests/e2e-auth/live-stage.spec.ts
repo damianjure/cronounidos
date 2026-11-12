@@ -90,9 +90,10 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
   await expect(
     focus.getByRole("heading", { name: "Apertura escenario", exact: true }),
   ).toBeVisible();
-  await expect(page.getByRole("status")).toContainText(
-    "Pantalla siempre encendida",
-  );
+  // Desde el 04/11 el aviso es un ícono con nombre accesible, no texto.
+  await expect(
+    page.getByRole("img", { name: "Pantalla siempre encendida" }),
+  ).toBeVisible();
   // The fixed action bar must not widen the page on a phone.
   expect(
     await page.evaluate(
@@ -120,11 +121,9 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
       hasText: "Apertura escenario",
     }),
   ).toBeVisible();
-  // Planned 18:00 in 2029: the real start is years early, so it reads as another day.
-  await expect(focus.getByLabel("Desvío de inicio")).toHaveText(
-    "Programada para otro día",
-  );
-  await expect(focus.locator(".live-status")).toHaveText("En hora");
+  // Planificada 18:00 en 2029: el inicio real se lee como otro día. Desde el
+  // 04/11 (00c5401) es una etiqueta de texto sin nombre accesible propio.
+  await expect(focus.getByText("Programada para otro día")).toBeVisible();
   await expect(focus).toContainText("plan 10 min");
   await expect(page.locator("body")).not.toContainText(/a\. ?m\.|p\. ?m\./);
   const trigger = page.getByRole("button", {

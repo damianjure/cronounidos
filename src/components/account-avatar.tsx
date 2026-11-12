@@ -44,7 +44,12 @@ export function AccountAvatar({ path }: { path: string }) {
     };
   }, [path]);
   return profile && (profile.url || profile.initials) ? (
-    <Avatar url={profile.url} initials={profile.initials} size="sm" />
+    <Avatar
+      url={profile.url}
+      initials={profile.initials}
+      size="sm"
+      cssInitials
+    />
   ) : (
     <UserRound size={20} aria-hidden="true" />
   );

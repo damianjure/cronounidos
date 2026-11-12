@@ -16,6 +16,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:rls": "vitest run tests/integration",
+    "test:concurrency": "node scripts/run-concurrency-local.mjs",
     "test:e2e": "playwright test",
     "test:e2e:subpath:local": "E2E_BASE_PATH=/crono node scripts/run-auth-e2e-local.mjs",
     "test:e2e:auth:local": "node scripts/run-auth-e2e-local.mjs",

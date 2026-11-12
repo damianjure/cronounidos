@@ -151,9 +151,14 @@ export default async function TeamAvailability({
               style={{ marginTop: 20 }}
             >
               <h2 id={`fecha-${date}`}>{dateLabel(date)}</h2>
-              <p className="muted">
-                Disponibles {count("can")} · Sin responder {count("pending")} ·
-                No disponibles {count("cannot")}
+              <p>
+                <span className="pill">Disponibles {count("can")}</span>{" "}
+                <span className="pill" data-tone="pending">
+                  Sin responder {count("pending")}
+                </span>{" "}
+                <span className="pill" data-tone="alert">
+                  No disponibles {count("cannot")}
+                </span>
               </p>
               <ul className="member-list">
                 {people.map((p) => (

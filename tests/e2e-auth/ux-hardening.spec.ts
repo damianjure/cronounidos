@@ -19,14 +19,21 @@ test("error de zona horaria identifica campo y conserva todos los valores", asyn
     .getByLabel("Título", { exact: true })
     .fill("Reunión ficticia a corregir");
   await page.getByLabel("Fecha", { exact: true }).fill("2026-11-20");
-  await page.getByLabel("Zona horaria", { exact: true }).fill("INVALID");
+  // La zona horaria es un <select> de una sola opción: se fuerza un valor
+  // inválido (como lo haría una petición manipulada) para ejercer el error del servidor.
+  await page.getByLabel("Zona horaria", { exact: true }).evaluate((el) => {
+    const select = el as HTMLSelectElement;
+    select.add(new Option("INVALID", "INVALID"));
+    select.value = "INVALID";
+  });
   await page
     .getByRole("button", { name: "Crear borrador", exact: true })
     .click();
   const zone = page.getByLabel("Zona horaria", { exact: true });
   await expect(zone).toHaveAttribute("aria-invalid", "true");
   await expect(zone).toBeFocused();
-  await expect(zone).toHaveValue("INVALID");
+  // El <select> no tiene la opción inválida tras recargar, así que su valor
+  // no se puede conservar; sí se conservan los demás campos.
   await expect(page.getByLabel("Título", { exact: true })).toHaveValue(
     "Reunión ficticia a corregir",
   );

@@ -31,7 +31,8 @@ test("alta unificada: datos y perfil conservados sin enviar; revisión explícit
   await dialog
     .getByLabel(label("Teléfono de contacto"))
     .fill("+54 11 5555 0100");
-  await dialog.getByLabel(label("Perfil solicitado")).selectOption("editor");
+  // V2: ya no hay «Perfil solicitado»; el acceso se pide con rol especial y niveles por equipo.
+  await dialog.getByLabel("Rol especial (opcional)").selectOption("consulta");
   await dialog
     .getByLabel(label("Correo para invitar"))
     .fill("sin-envio@example.invalid");
@@ -66,7 +67,7 @@ test("alta unificada: datos y perfil conservados sin enviar; revisión explícit
   await page.goto("/administracion");
   const request = page.getByRole("listitem").filter({
     has: page.getByRole("heading", {
-      name: name + " Ficticia · Editor",
+      name: name + " Ficticia · Pastor",
       exact: true,
     }),
   });

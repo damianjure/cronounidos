@@ -4,6 +4,17 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### V2 cierre — verificación, defectos y preparación de producción — 12/11/2026 (rama `chore/v2-cierre`, sin push)
+
+Especificación y registro: [odd/tasks/v2-cierre.md](../odd/tasks/v2-cierre.md). Guía para aplicar en producción: [RUNBOOK-V2.md](RUNBOOK-V2.md). Diagramas de roles vigentes: [ROLES-V2.md](ROLES-V2.md). **No se aplicó nada a producción ni a ninguna base remota.**
+
+- **Hecho:** stack local de Supabase y E2E autenticado en navegador real (escritorio); concurrencia sobre Postgres real (`npm run test:concurrency`: dos personas tomando el control del vivo, dos «Me encargo» y dos cuentas canjeando el mismo enlace; gana exactamente una cada vez); predicador oculto verificado en pantalla, PDF, enlace de WhatsApp, copia offline y respuesta del servidor; axe de las pantallas nuevas en claro y oscuro; ensayo de migración local con datos ficticios (`scripts/rehearsal-v2/run.sh`).
+- **Defectos corregidos con prueba:** teardown del E2E dejaba `live_heartbeat`/`live_substitute`; nombre accesible de las iniciales del avatar y de la tarjeta del calendario (WCAG 2.5.3); `confirmation_meetings` fallaba con «id» ambiguo y rompía `/confirmaciones` (migración `20261119100000`); `/mi-area/equipo` caía con un equipo propio sin `area_key` (`isProgramTeam` nulo); el Pastor leía mensajes de borradores, hijas y ensayos (migraciones `20261119090000`, `110000` y `120000`).
+- **Decisión D1 (propietario):** un Pastor sin otras facultades lee los mensajes de la agenda publicada; ver [DECISIONS.md](DECISIONS.md).
+- **Specs desactualizados alineados** con la UI vigente (guardar ahora, hojas de asignación, 404 unificado, perfil Editor retirado, copy de confirmaciones, tipos y plantillas).
+- **No verificado:** la app vieja contra la base nueva (brecha de despliegue); el proveedor de Google real; datos y volumen reales de producción; el diseño oscuro de énfasis (pendiente, ver abajo).
+- **Pendiente de diseño:** tarjeta oscura de énfasis (`--emphasis-bg/--emphasis-fg`): el token está aprobado pero la paleta no está cerrada (el propietario quiere ajustar el azul), así que no se aplicó ni se inventaron colores. Chips con contador en Disponibilidad: hecho solo para el resumen por fecha de «Mi equipo» (sin cambiar datos); los chips de fecha con contador requieren datos por fecha y quedan fuera.
+
 ### V2 etapa 11 — Programas paralelos como reunión hija (riesgo alto) — 11/11/2026 (rama `feat/v2-e11-paralelos`, sin push)
 
 Especificación y registro: [odd/tasks/v2-e11-paralelos.md](../odd/tasks/v2-e11-paralelos.md). Migración `20261118150000`.

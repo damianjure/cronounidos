@@ -13,7 +13,7 @@ test("guardar muestra un aviso temporal, no un bloque fijo", async ({
   page,
 }) => {
   await page
-    .getByRole("button", { name: "Guardar borrador", exact: true })
+    .getByRole("button", { name: "Guardar ahora", exact: true })
     .click();
   const toast = page.locator("[data-sonner-toast]").filter({
     hasText: "Cambio simulado. No se guardaron datos reales.",
@@ -21,7 +21,7 @@ test("guardar muestra un aviso temporal, no un bloque fijo", async ({
   await expect(toast).toBeVisible();
   await expect(page.locator("p.notice[role=status]")).toHaveCount(0);
   await page
-    .getByRole("button", { name: "Guardar borrador", exact: true })
+    .getByRole("button", { name: "Guardar ahora", exact: true })
     .click();
   await expect(toast).toHaveCount(1);
 });

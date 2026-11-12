@@ -103,25 +103,19 @@ commit;`);
 
     await login(page, email, password);
     await page.goto("/administracion");
-    // Target the accessible panel, not React's hidden streaming copy.
-    const denied = page.getByRole("region", {
-      name: "No tenés acceso a esto",
-      exact: true,
-    });
-    await expect(denied).toHaveCount(1);
+    // Desde el 04/11/2026 toda página sin permiso responde el mismo 404
+    // (no revela que la ruta existe): ver docs/STATUS.md, slice 2.
     await expect(
-      denied.getByRole("heading", {
-        name: "No tenés acceso a esto",
-        exact: true,
-      }),
+      page.getByRole("heading", { name: "No encontramos esta página" }),
     ).toBeVisible();
-    await expect(denied.getByRole("paragraph")).toHaveText(
-      "Hace falta el permiso de administración.",
-    );
-    await expect(denied.getByRole("paragraph")).toBeVisible();
     await expect(
-      denied.getByRole("link", { name: "Volver a Inicio", exact: true }),
-    ).toHaveAttribute("href", "/inicio");
+      page.getByText(
+        "Revisá el enlace o consultá con administración si necesitás acceso.",
+      ),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Volver al inicio", exact: true }),
+    ).toHaveAttribute("href", "/");
   } finally {
     const ids = `array['${userId}'::uuid]::uuid[]`;
     localSql(`begin;
@@ -135,7 +129,7 @@ commit;`);
   }
 }
 
-test("Consulta recibe la pantalla compartida al abrir Administración", async ({
+test("Consulta recibe el 404 unificado al abrir Administración", async ({
   page,
 }) => {
   await assertRoleDenied(page, {
@@ -145,7 +139,7 @@ test("Consulta recibe la pantalla compartida al abrir Administración", async ({
   });
 });
 
-test("Colabora recibe la pantalla compartida al abrir Administración", async ({
+test("Colabora recibe el 404 unificado al abrir Administración", async ({
   page,
 }) => {
   await assertRoleDenied(page, {
@@ -155,7 +149,7 @@ test("Colabora recibe la pantalla compartida al abrir Administración", async ({
   });
 });
 
-test("Producción recibe la pantalla compartida al abrir Administración", async ({
+test("Producción recibe el 404 unificado al abrir Administración", async ({
   page,
 }) => {
   await assertRoleDenied(page, {

@@ -216,7 +216,7 @@ test("mobile: equipos primero, pestañas y alta múltiple sin cuentas ni duplica
     .select("id", { count: "exact", head: true })
     .eq("org_id", org);
   await login(page);
-  await page.goto("/personas");
+  await page.goto("/personas?view=equipos");
   await expect(
     page
       .getByRole("navigation", { name: "Secciones del directorio" })
