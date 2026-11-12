@@ -9,6 +9,9 @@ vi.mock("@/lib/auth", () => ({
   requireAccess: m.access,
 }));
 vi.mock("@/components/editor/editor-tabs", () => ({ EditorTabs: () => null }));
+vi.mock("@/app/(interno)/cronograma/[id]/actions", () => ({
+  addParallelProgram: vi.fn(),
+}));
 vi.mock("@/components/editor/meeting-editor", () => ({
   MeetingEditor: (props: { canPublish: boolean }) => {
     m.props(props);
@@ -87,4 +90,28 @@ it("announces «Borrador creado» only when arriving from a successful create", 
     'data-flash-toast="Borrador creado"',
   );
   expect(await render()).not.toContain("data-flash-toast");
+});
+
+// V2 E13 · S7: the title and the activities come first; the parallel programs
+// are a secondary block under the editor.
+it("puts «Programas paralelos» after the editor, not above the title", async () => {
+  const rpc = vi.fn(async (name: string) => {
+    if (name === "parallel_programs")
+      return { data: { programs: [], others: 1 }, error: null };
+    return { data: true, error: null };
+  });
+  const query = {
+    select: () => query,
+    gte: async () => ({ data: [], error: null }),
+  };
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    client: { rpc, from: () => query },
+  });
+  const html = await render();
+  const editor = html.indexOf("canPublish=");
+  const parallel = html.indexOf('aria-label="Programas paralelos"');
+  expect(editor).toBeGreaterThan(-1);
+  expect(parallel).toBeGreaterThan(editor);
 });

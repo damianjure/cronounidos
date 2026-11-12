@@ -89,14 +89,6 @@ export default async function Editor({
   return (
     <>
       {query.creada === "1" && <FlashToast message="Borrador creado" />}
-      {isMain && (
-        <ParallelPrograms
-          parentId={id}
-          data={parallel.data as ParallelData}
-          canAdd={canAddParallel}
-          error={query.paralelo}
-        />
-      )}
       <MeetingEditor
         tabs={<EditorTabs id={id} />}
         initial={snapshot}
@@ -107,6 +99,15 @@ export default async function Editor({
         canPublish={canPublish}
         initialReview={review}
       />
+      {/* Secondary block: the title and activities come first (V2 E13 · S7). */}
+      {isMain && (
+        <ParallelPrograms
+          parentId={id}
+          data={parallel.data as ParallelData}
+          canAdd={canAddParallel}
+          error={query.paralelo}
+        />
+      )}
     </>
   );
 }
