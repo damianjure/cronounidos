@@ -100,3 +100,21 @@ it("does not display a signature that resolves after leaving the page", async ()
   await Promise.resolve();
   expect(m.setState).not.toHaveBeenCalled();
 });
+
+// V2 E13 · S10: the account icon flipped between initials and the generic
+// icon on every navigation. It must keep what it already showed.
+it("keeps the last avatar when a refresh fails instead of falling back to the generic icon", async () => {
+  m.getUser.mockRejectedValue(new Error("offline"));
+  runEffect();
+  await vi.waitFor(() => expect(m.getUser).toHaveBeenCalled());
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(m.setState).not.toHaveBeenCalledWith(null);
+});
+
+it("the shell keeps one avatar across navigations instead of remounting it per path", async () => {
+  const { readFileSync } = await import("node:fs");
+  const shell = readFileSync("src/components/shell.tsx", "utf8");
+  expect(shell).toMatch(/<AccountAvatar\s+path=\{path\}\s*\/>/);
+  expect(shell).not.toMatch(/<AccountAvatar[^>]*key=/);
+});
