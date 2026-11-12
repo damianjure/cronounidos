@@ -1,4 +1,6 @@
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 body {
   margin: 0;
   background: var(--bg);
@@ -12,11 +14,28 @@ body {
   padding: var(--space-4) var(--space-5);
   font-weight: var(--weight-bold);
 }
-main { max-width: 48rem; margin: auto; padding: var(--space-5) var(--space-4); }
-h1 { font-size: var(--text-xl); line-height: var(--leading-tight); margin: var(--space-4) 0; }
-h2 { font-size: var(--text-lg); line-height: var(--leading-snug); margin: 0 0 var(--space-3); }
-h3 { font-size: var(--text-md); margin: var(--space-4) 0 var(--space-2); }
-p { margin: 0 0 var(--space-4); }
+main {
+  max-width: 48rem;
+  margin: auto;
+  padding: var(--space-5) var(--space-4);
+}
+h1 {
+  font-size: var(--text-xl);
+  line-height: var(--leading-tight);
+  margin: var(--space-4) 0;
+}
+h2 {
+  font-size: var(--text-lg);
+  line-height: var(--leading-snug);
+  margin: 0 0 var(--space-3);
+}
+h3 {
+  font-size: var(--text-md);
+  margin: var(--space-4) 0 var(--space-2);
+}
+p {
+  margin: 0 0 var(--space-4);
+}
 .offline-label {
   display: inline-block;
   border: 1px solid var(--warning-line);
@@ -27,8 +46,11 @@ p { margin: 0 0 var(--space-4); }
   font-size: var(--text-sm);
   font-weight: var(--weight-strong);
 }
-.offline-intro { color: var(--muted); }
-#offline-data > p, #offline-data section {
+.offline-intro {
+  color: var(--muted);
+}
+#offline-data > p,
+#offline-data section {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -36,9 +58,19 @@ p { margin: 0 0 var(--space-4); }
   margin: 0 0 var(--space-4);
   overflow-wrap: anywhere;
 }
-ul { list-style: none; padding: 0; margin: 0; }
-li { padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
-li:last-child { border-bottom: 0; padding-bottom: 0; }
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+li {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
 .offline-retry {
   display: inline-flex;
   min-height: 44px;
@@ -51,4 +83,7 @@ li:last-child { border-bottom: 0; padding-bottom: 0; }
   font-weight: var(--weight-strong);
   text-decoration: none;
 }
-a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}

@@ -119,7 +119,7 @@ export function navigationFor(
     "Personas y equipos",
     !context.admin,
   );
-  const miArea = item("miArea", "/mi-area", "Mi área");
+  const miArea = item("miArea", "/mi-area", "Mi equipo");
   const live = context.live
     ? item("enVivo", `/en-vivo/${context.live.meetingId}`, "En vivo")
     : null;
@@ -146,8 +146,8 @@ export function navigationFor(
       ])
     : present([
         item("inicio", "/inicio", "Inicio"),
-        hasArea && miArea,
         !member && crono,
+        hasArea && miArea,
         live ?? calendario,
       ]);
   const rest: NavItem[] = present([

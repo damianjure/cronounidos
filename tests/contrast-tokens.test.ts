@@ -30,13 +30,7 @@ function ratio(a: string, b: string) {
 }
 
 describe("text contrast on the surfaces the app uses", () => {
-  const surfaces = [
-    "bg",
-    "panel",
-    "wash",
-    "live-over-bg",
-    "live-next-bg",
-  ];
+  const surfaces = ["bg", "panel", "wash", "live-over-bg", "live-next-bg"];
   for (const [theme, css] of [
     ["light", light],
     ["dark", dark],

@@ -4,6 +4,13 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### V2: láminas de wireframes en la interfaz — 12/11/2026 (rama `claude/v2-laminas-ui-d56dac`) — PARCIAL
+
+- **Hecho y visto en navegador (390 px, claro y oscuro):** tokens `--emphasis-*` (valores exactos de las láminas; AA medido: claro 7,35 / 5,86 / 8,77, oscuro 7,45 / 5,67 / 8,35 para texto, texto atenuado y botón); tarjeta de énfasis en «Tu próximo paso» de Inicio; barra inferior Inicio · Cronograma · Mi equipo · Más (la etiqueta «Mi área» pasó a «Mi equipo» en la navegación).
+- **Hecho en CSS, sin ver renderizado:** tarjeta «Ahora» del vivo y fila actual del cronograma con énfasis (se eliminaron `--live-now-*`); aviso de mensaje del vivo con énfasis y dentro del flujo.
+- **Pendiente (no hecho):** 1A/1B completos (fecha ancla, asuntos Crítico/Requerido/Tarea, error con «Reintentar»), 2A–2C, 3A–3B, 4A–4C (consola En vivo completa), 5A–5B, 6A–6B, 7A–7B, 8A y el vocabulario de estados con ícono. Requieren cambios de marcado y datos de prueba por pantalla.
+- **Diferencia conocida:** 7B «avisos que fallaron» no existe en la app (avisos atómicos); no se inventa backend.
+
 ### Migraciones de V2 aplicadas a producción — 12/11/2026
 
 - **Hecho (con «sí» explícito del propietario, paso por paso):** respaldo confirmado por el propietario; lecturas previas 1.2–1.6 en la base de producción (proyecto «Crono Unidos»): 0 «Observa», 0 predicadores, 0 Pastores/Producción, 0 interruptores activos, 0 solicitudes. `supabase db push` aplicó las 44 migraciones sin error; ledger en `20261119120000` (186 migraciones); inventario sin cambios salvo el equipo nuevo «Sonido Stream» (6 equipos). Asesor de seguridad: 0 errores y 3 avisos sin revisar uno por uno. La brecha Vercel/base queda cerrada.
