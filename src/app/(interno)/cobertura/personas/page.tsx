@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { ActionForm } from "@/components/action-form";
 import { CoverageMeetingPicker } from "@/components/coverage-meeting-picker";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
@@ -176,7 +177,7 @@ export default async function PeopleMatrix({
                   <p className="muted">Nadie disponible para este puesto.</p>
                 )}
                 {(byPosition.get(p.id) ?? []).map((c) => (
-                  <form
+                  <ActionForm
                     action={staffPosition}
                     className="editor-toolbar"
                     key={c.personId}
@@ -191,7 +192,7 @@ export default async function PeopleMatrix({
                       {c.busy ? " · ya tiene otra tarea en esta reunión" : ""}
                     </span>
                     <button className="button button-outline">Asignar</button>
-                  </form>
+                  </ActionForm>
                 ))}
               </details>
             </li>

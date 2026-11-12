@@ -78,3 +78,19 @@ export const blockStaffing = z.array(
     status: z.enum(["pending", "confirmed", "unavailable"]),
   }),
 );
+
+// What the Puestos page says for each error code. The forms with free text get
+// the same sentence in their own state, so what was typed is not lost.
+export const staffingMessages: Record<string, string> = {
+  conflicto:
+    "La reunión cambió. Revisá los datos actualizados antes de reintentar.",
+  disponibilidad:
+    "Esa persona marcó que no está disponible ese día. Elegila de nuevo y escribí el motivo para asignarla igual.",
+  motivo: "El motivo debe tener entre 3 y 300 caracteres.",
+  justificacion:
+    "El motivo de la excepción debe tener entre 10 y 2000 caracteres, sin contar espacios al principio ni al final.",
+  confirmar: "Marcá la casilla de confirmación antes de guardar el cambio.",
+  datos:
+    "Faltan datos o no son válidos. Revisá el formulario y volvé a intentar.",
+  guardar: "No se pudo guardar. Revisá permisos y pertenencia al equipo.",
+};

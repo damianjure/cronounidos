@@ -9,7 +9,13 @@ import { dateTimeLabel } from "@/lib/date-label";
 import { unavailableOn } from "@/lib/availability/model";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
-import { staffing, conflicts, blockStaffing } from "@/lib/staffing/model";
+import {
+  staffing,
+  conflicts,
+  blockStaffing,
+  staffingMessages,
+} from "@/lib/staffing/model";
+import { ActionForm } from "@/components/action-form";
 import { coverageProgress, type MatrixRow } from "@/lib/staffing/coverage";
 import { EditorTabs } from "@/components/editor/editor-tabs";
 import { OverflowMenu } from "@/components/overflow-menu";
@@ -196,19 +202,7 @@ export default async function Positions({
       </details>
       {query.error && (
         <p role="alert" className="error">
-          {query.error === "conflicto"
-            ? "La reunión cambió. Revisá los datos actualizados antes de reintentar."
-            : query.error === "disponibilidad"
-              ? "Esa persona marcó que no está disponible ese día. Elegila de nuevo y escribí el motivo para asignarla igual."
-              : query.error === "motivo"
-                ? "El motivo debe tener entre 3 y 300 caracteres."
-                : query.error === "justificacion"
-                  ? "El motivo de la excepción debe tener entre 10 y 2000 caracteres, sin contar espacios al principio ni al final."
-                  : query.error === "confirmar"
-                    ? "Marcá la casilla de confirmación antes de guardar el cambio."
-                    : query.error === "datos"
-                      ? "Faltan datos o no son válidos. Revisá el formulario y volvé a intentar."
-                      : "No se pudo guardar. Revisá permisos y pertenencia al equipo."}
+          {staffingMessages[query.error] ?? staffingMessages.guardar}
         </p>
       )}
       {query.ok && <p role="status">Cambios guardados.</p>}
@@ -247,7 +241,7 @@ export default async function Positions({
               ) : c.canExcept && !view.closed ? (
                 <details className="fold-form">
                   <summary>Registrar excepción con motivo</summary>
-                  <form action={justifyConflict} className="auth-form">
+                  <ActionForm action={justifyConflict} className="auth-form">
                     <RequiredLegend />
                     <input name="meetingId" type="hidden" value={id} />
                     <input
@@ -265,7 +259,7 @@ export default async function Positions({
                       />
                     </label>
                     <SubmitButton>Registrar excepción</SubmitButton>
-                  </form>
+                  </ActionForm>
                 </details>
               ) : (
                 <p className="notice">
@@ -301,7 +295,7 @@ export default async function Positions({
               {!view.closed && (
                 <details>
                   <summary>Proponer reemplazo en borrador</summary>
-                  <form action={replaceBlockPerson} className="auth-form">
+                  <ActionForm action={replaceBlockPerson} className="auth-form">
                     <RequiredLegend />
                     <input name="meetingId" type="hidden" value={id} />
                     <input name="assignmentId" type="hidden" value={a.id} />
@@ -355,7 +349,7 @@ export default async function Positions({
                       <RequiredMark />
                     </label>
                     <SubmitButton>Proponer reemplazo</SubmitButton>
-                  </form>
+                  </ActionForm>
                 </details>
               )}
             </li>
@@ -493,7 +487,10 @@ export default async function Positions({
                     }
                     assign={
                       !view.closed ? (
-                        <form action={staffPosition} className="auth-form">
+                        <ActionForm
+                          action={staffPosition}
+                          className="auth-form"
+                        >
                           <RequiredLegend />
                           <input type="hidden" name="meetingId" value={id} />
                           <input
@@ -562,7 +559,7 @@ export default async function Positions({
                             <RequiredMark />
                           </label>
                           <SubmitButton>Guardar asignación</SubmitButton>
-                        </form>
+                        </ActionForm>
                       ) : undefined
                     }
                     history={

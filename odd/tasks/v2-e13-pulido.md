@@ -34,7 +34,7 @@ Todas las rutas son `inline` (Risk: none; sin ítem de riesgo alto, sin Writer t
 - [~] T9 · S9 · inline · commit 41dca22 · guardia, ya pasaba (no RED); lector de pantalla pendiente (E14 T6)
 - [x] T10 · S10 · inline · commits 518b40d, 5b920fe, 34b55a0
 - [x] T11 · S11 · inline · commit 3acd6e7 · guardas ya en verde (no RED)
-- [~] T12 · S12 · inline · commits 6257b0c, de6955f, 99bfbf3 · falta conservar el motivo en Puestos
+- [x] T12 · S12 · inline · commits 6257b0c, de6955f, 99bfbf3 · Puestos en el commit siguiente
 
 ## Log
 
@@ -51,4 +51,5 @@ Todas las rutas son `inline` (Risk: none; sin ítem de riesgo alto, sin Writer t
 - L11 (T9): sin reproducción posible sin lector de pantalla; solo se guardó la estructura. No se tacha en PENDIENTES.
 - L12 (T10): alta sin «Nombre visible» (`displayName` ya no se pide ni se envía; el perfil queda con «Nueva cuenta» hasta «Completá tus datos»). Avatar: sin `key={path}` en el shell y sin volver al ícono genérico ante un refresco fallido.
 - L13 (T12): `saveAreaTask` y `addUnavailability` pasan a `(prev, form) => FormResult`; el motivo de «No disponible» de Puestos no se migró (`cronograma/[id]/puestos/actions.ts`).
+- L15 (Puestos): `ActionForm` (cliente) envía a mano para que React no resetee el formulario; `staffPosition`, `replaceBlockPerson` y `justifyConflict` responden `FormResult`. `staffPosition` también la usa `cobertura/personas/page.tsx`, que pasó a `ActionForm` (toca un archivo fuera del plan de E13, sin conflicto con E12 según la sección 2).
 - L14 (cierre): `npm run check` en verde. Pendiente: E2E, navegador, lector de pantalla y espejo en Engram.

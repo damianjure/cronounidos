@@ -32,36 +32,92 @@ beforeEach(() => {
   });
   m.rpc.mockResolvedValue({ data: null, error: null });
 });
+const none = { message: "" };
 // Invalid input returns to the page with a readable code instead of throwing:
 // a thrown message never reaches the browser in production.
-it("returns to the page when the exception reason is too short once trimmed", async () => {
+// The three forms with free text answer with their own state instead (acta
+// L1566), so the reason the person typed is still in the form.
+it("answers in the form when the exception reason is too short once trimmed", async () => {
+  const result = await justifyConflict(
+    none,
+    form({
+      meetingId: meeting,
+      fingerprint: "a".repeat(32),
+      reason: "ok        ",
+    }),
+  );
+  expect(m.rpc).not.toHaveBeenCalled();
+  expect(m.redirect).not.toHaveBeenCalled();
+  expect(result.message).toMatch(/entre 10 y 2000 caracteres/);
+});
+it("returns to the page when a priority change is not confirmed", async () => {
   await expect(
-    justifyConflict(
-      form({
-        meetingId: meeting,
-        fingerprint: "a".repeat(32),
-        reason: "ok        ",
-      }),
-    ),
+    adjustPosition(form({ meetingId: meeting, version: "1" })),
   ).resolves.toBeUndefined();
   expect(m.rpc).not.toHaveBeenCalled();
-  expect(m.redirect).toHaveBeenCalledWith(`${back}?error=justificacion`);
+  expect(m.redirect).toHaveBeenCalledWith(`${back}?error=confirmar`);
 });
-it("returns to the page when a change is not confirmed", async () => {
-  for (const action of [adjustPosition, replaceBlockPerson])
-    await expect(
-      action(form({ meetingId: meeting, version: "1" })),
-    ).resolves.toBeUndefined();
+it("answers in the form when a replacement is not confirmed", async () => {
+  const result = await replaceBlockPerson(
+    none,
+    form({ meetingId: meeting, version: "1" }),
+  );
   expect(m.rpc).not.toHaveBeenCalled();
-  expect(m.redirect).toHaveBeenNthCalledWith(1, `${back}?error=confirmar`);
-  expect(m.redirect).toHaveBeenNthCalledWith(2, `${back}?error=confirmar`);
+  expect(m.redirect).not.toHaveBeenCalled();
+  expect(result.message).toMatch(/casilla de confirmación/);
 });
-it("returns to the page when position or assignment data is invalid", async () => {
-  for (const action of [configurePosition, staffPosition])
-    await expect(action(form({ meetingId: meeting }))).resolves.toBeUndefined();
+it("returns to the page when position data is invalid", async () => {
+  await expect(
+    configurePosition(form({ meetingId: meeting })),
+  ).resolves.toBeUndefined();
   expect(m.rpc).not.toHaveBeenCalled();
-  expect(m.redirect).toHaveBeenNthCalledWith(1, `${back}?error=datos`);
-  expect(m.redirect).toHaveBeenNthCalledWith(2, `${back}?error=datos`);
+  expect(m.redirect).toHaveBeenCalledWith(`${back}?error=datos`);
+});
+it("answers in the form when assignment data is invalid", async () => {
+  const result = await staffPosition(none, form({ meetingId: meeting }));
+  expect(m.rpc).not.toHaveBeenCalled();
+  expect(m.redirect).not.toHaveBeenCalled();
+  expect(result.message).toMatch(/Faltan datos/);
+});
+// The reason for an unavailable person is what gets lost when the answer is a
+// redirect: every failure of these forms stays in the form.
+const person = "00000000-0000-4000-8000-000000000003";
+const staff = (over: Record<string, string> = {}) =>
+  form({
+    meetingId: meeting,
+    version: "1",
+    positionId: position,
+    personId: person,
+    expected: "",
+    status: "",
+    respondedAt: "",
+    ack: "yes",
+    unavailableReason: "Única operadora disponible",
+    ...over,
+  });
+it.each([
+  ["Person unavailable", /no está disponible ese día/],
+  ["Version conflict", /La reunión cambió/],
+  ["anything else", /No se pudo guardar/],
+])("staffing: database error %s stays in the form", async (message, text) => {
+  m.rpc.mockResolvedValue({ data: null, error: { message } });
+  const result = await staffPosition(none, staff({ unavailableReason: "" }));
+  expect(result.message).toMatch(text);
+  expect(m.redirect).not.toHaveBeenCalled();
+});
+it("staffing: a reason outside 3 to 300 characters stays in the form", async () => {
+  const result = await staffPosition(none, staff({ unavailableReason: "no" }));
+  expect(result.message).toMatch(/entre 3 y 300/);
+  expect(m.redirect).not.toHaveBeenCalled();
+});
+it("staffing: success records the reason, assigns and goes back with ok", async () => {
+  await staffPosition(none, staff());
+  expect(m.rpc).toHaveBeenCalledWith("justify_unavailable_assignment", {
+    p_meeting: meeting,
+    p_person: person,
+    p_reason: "Única operadora disponible",
+  });
+  expect(m.redirect).toHaveBeenCalledWith(`${back}?ok=1`);
 });
 it("falls back to the schedule when the meeting id itself is invalid", async () => {
   await configurePosition(form({ meetingId: "../x" }));

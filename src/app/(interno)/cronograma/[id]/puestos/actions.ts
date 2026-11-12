@@ -2,7 +2,12 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAccess } from "@/lib/auth";
-import { configureRequest, staffRequest } from "@/lib/staffing/model";
+import {
+  configureRequest,
+  staffRequest,
+  staffingMessages,
+} from "@/lib/staffing/model";
+import type { FormResult } from "@/lib/ux-forms";
 export async function configurePosition(form: FormData) {
   const value = configureRequest.safeParse(Object.fromEntries(form));
   if (!value.success) return invalid(form, "datos");
@@ -19,14 +24,17 @@ export async function configurePosition(form: FormData) {
   });
   finish(p.meetingId, error?.message);
 }
-export async function staffPosition(form: FormData) {
+export async function staffPosition(
+  _previous: FormResult,
+  form: FormData,
+): Promise<FormResult> {
   const value = staffRequest.safeParse({
     ...Object.fromEntries(form),
     expected: form.get("expected") || null,
     status: form.get("status") || null,
     respondedAt: form.get("respondedAt") || null,
   });
-  if (!value.success) return invalid(form, "datos");
+  if (!value.success) return inForm("datos");
   const p = value.data;
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
@@ -36,7 +44,7 @@ export async function staffPosition(form: FormData) {
     p.personId,
     form,
   );
-  if (reason) return finish(p.meetingId, reason);
+  if (reason) return finishInForm(p.meetingId, reason);
   const { error } = await access.client.rpc("staff_meeting_position", {
     p_position: p.positionId,
     p_version: p.version,
@@ -45,7 +53,7 @@ export async function staffPosition(form: FormData) {
     p_status: p.status,
     p_responded_at: p.respondedAt,
   });
-  finish(p.meetingId, error?.message);
+  return finishInForm(p.meetingId, error?.message);
 }
 // A reason typed in the form is recorded before assigning someone who marked
 // the meeting day as unavailable; without it the database refuses.
@@ -83,7 +91,7 @@ function invalid(form: FormData, code: string) {
       : "/cronograma",
   );
 }
-function finish(id: string, error?: string) {
+function revalidateStaffing(id: string) {
   for (const path of [
     "/calendario",
     "/cobertura",
@@ -92,15 +100,31 @@ function finish(id: string, error?: string) {
     `/cronograma/${id}/puestos`,
   ])
     revalidatePath(path);
+}
+// The forms with free text keep the person on the form with the message, so
+// the reason they typed is not lost (acta L1566). Only success leaves.
+const inForm = (code: string): FormResult => ({
+  message: staffingMessages[code] ?? staffingMessages.guardar,
+});
+function finishInForm(id: string, error?: string): FormResult {
+  if (error) return inForm(errorCode(error));
+  revalidateStaffing(id);
+  return redirect(`/cronograma/${id}/puestos?ok=1`);
+}
+function finish(id: string, error?: string) {
+  revalidateStaffing(id);
   redirect(
     `/cronograma/${id}/puestos${error ? `?error=${errorCode(error)}` : "?ok=1"}`,
   );
 }
 
-export async function justifyConflict(form: FormData) {
+export async function justifyConflict(
+  _previous: FormResult,
+  form: FormData,
+): Promise<FormResult> {
   const { exceptionRequest } = await import("@/lib/staffing/model");
   const value = exceptionRequest.safeParse(Object.fromEntries(form));
-  if (!value.success) return invalid(form, "justificacion");
+  if (!value.success) return inForm("justificacion");
   const p = value.data;
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
@@ -109,7 +133,7 @@ export async function justifyConflict(form: FormData) {
     p_fingerprint: p.fingerprint,
     p_reason: p.reason,
   });
-  finish(p.meetingId, error?.message);
+  return finishInForm(p.meetingId, error?.message);
 }
 
 export async function adjustPosition(form: FormData) {
@@ -137,7 +161,10 @@ export async function adjustPosition(form: FormData) {
   finish(p.meetingId, error?.message);
 }
 
-export async function replaceBlockPerson(form: FormData) {
+export async function replaceBlockPerson(
+  _previous: FormResult,
+  form: FormData,
+): Promise<FormResult> {
   const { z } = await import("zod");
   const value = z
     .object({
@@ -148,7 +175,7 @@ export async function replaceBlockPerson(form: FormData) {
       ack: z.literal("yes"),
     })
     .safeParse(Object.fromEntries(form));
-  if (!value.success) return invalid(form, "confirmar");
+  if (!value.success) return inForm("confirmar");
   const p = value.data;
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
@@ -158,12 +185,12 @@ export async function replaceBlockPerson(form: FormData) {
     p.personId,
     form,
   );
-  if (reason) return finish(p.meetingId, reason);
+  if (reason) return finishInForm(p.meetingId, reason);
   const { error } = await access.client.rpc("replace_block_person", {
     p_meeting: p.meetingId,
     p_version: p.version,
     p_assignment: p.assignmentId,
     p_person: p.personId,
   });
-  finish(p.meetingId, error?.message);
+  return finishInForm(p.meetingId, error?.message);
 }
