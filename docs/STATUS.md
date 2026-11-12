@@ -4,12 +4,18 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
-### V2: láminas de wireframes en la interfaz — 12/11/2026 (rama `claude/v2-laminas-ui-d56dac`) — PARCIAL
+### V2: láminas de wireframes en la interfaz — 12/11/2026 (rama `claude/v2-laminas-ui-d56dac`) — PARCIAL (ver diferencias)
 
-- **Hecho y visto en navegador (390 px, claro y oscuro):** tokens `--emphasis-*` (valores exactos de las láminas; AA medido: claro 7,35 / 5,86 / 8,77, oscuro 7,45 / 5,67 / 8,35 para texto, texto atenuado y botón); tarjeta de énfasis en «Tu próximo paso» de Inicio; barra inferior Inicio · Cronograma · Mi equipo · Más (la etiqueta «Mi área» pasó a «Mi equipo» en la navegación).
-- **Hecho en CSS, sin ver renderizado:** tarjeta «Ahora» del vivo y fila actual del cronograma con énfasis (se eliminaron `--live-now-*`); aviso de mensaje del vivo con énfasis y dentro del flujo.
-- **Pendiente (no hecho):** 1A/1B completos (fecha ancla, asuntos Crítico/Requerido/Tarea, error con «Reintentar»), 2A–2C, 3A–3B, 4A–4C (consola En vivo completa), 5A–5B, 6A–6B, 7A–7B, 8A y el vocabulario de estados con ícono. Requieren cambios de marcado y datos de prueba por pantalla.
-- **Diferencia conocida:** 7B «avisos que fallaron» no existe en la app (avisos atómicos); no se inventa backend.
+- **Hecho y visto en navegador (390 px; capturas en `design/wireframes/v2/capturas/`):** tokens `--emphasis-*` (valores exactos; AA: claro 7,35 / 5,86 / 8,77, oscuro 7,45 / 5,67 / 8,35); vocabulario de estados con ícono y texto (`StatusPill`); Inicio (1A/1B parcial): tarjeta de énfasis «Tu próximo paso», barra «En vivo» dentro de la página, asuntos con píldora Crítico/Requerido/Tarea; barra inferior Inicio · Cronograma · Mi equipo · Más; Cronograma (2A) como línea de tiempo con nodo y tarjeta, lo propio con borde de acento, ajeno plegado; consola En vivo (4A): tarjeta «Ahora» de énfasis, «Sigue» sobria, acción principal «Siguiente: X» (sin barra inferior). `--live-now-*` eliminados.
+- **Hecho sin verlo renderizado:** Disponibilidad (3A): píldora por respuesta y contador «N por responder» (la cuenta demo no está vinculada a una persona). Claro y escritorio solo se vieron en Inicio.
+- **Diferencias con las láminas (no hechas, con motivo):**
+  - 1A: sin ficha de fecha ancla ni «Para atender» con «Me encargo» en Inicio (hay que reordenar la página); 1B: asuntos en «Falta resolver», no dentro de la tarjeta del borrador.
+  - 2A–2C: nodos sin ícono por tipo de bloque, pestañas General / Mi equipo / Mi programa no vistas (requieren cuenta de Integrante con asignaciones), notas «de X para Y» sin restilar.
+  - 3B: aviso de cruce con otro equipo antes de asignar: no hay dato en la app.
+  - 4B/4C: relevo ofrecido y vivo sin controlador no restilados ni vistos; «Pausar» y «Terminar dentro de ⋮» no reordenados; la consola conserva su barra de acciones.
+  - 5A/5B (Invitar: «Qué va a pasar», pasos), 6A/6B (ensayo privado e invitación con tarjeta de énfasis), 7A/7B (Revisar cambios con tabla de qué cambia y resultado; 7B avisos fallidos no existe porque los avisos son atómicos) y 8A (Pastor en consulta): sin implementar.
+  - Cambio de contrato de pruebas: el botón principal del vivo ahora dice «Siguiente: X»; los E2E aceptan ambos textos y no se corrieron.
+- **Cuenta y datos de prueba:** solo en la base local (cuentas `@demo.invalid` con contraseña de prueba; reunión de prueba publicada y en curso).
 
 ### Migraciones de V2 aplicadas a producción — 12/11/2026
 
