@@ -164,7 +164,7 @@ test("latencia en vivo: avance del operador hasta cada pantalla", async ({
     const watchers = viewers.map((page) => watchHeading(page, expected));
     const operatorWatch = watchHeading(operator, expected);
     await operator
-      .getByRole("button", { name: "Finalizar y avanzar", exact: true })
+      .getByRole("button", { name: /^(Finalizar y avanzar|Siguiente: .+)$/ })
       .click();
     const tc = await operator.evaluate(
       () => (window as unknown as { __tc: number }).__tc,

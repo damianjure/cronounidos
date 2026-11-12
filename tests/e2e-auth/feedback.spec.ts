@@ -121,7 +121,7 @@ test("feedback: scheduler real, aviso propio, respuesta y privacidad administrat
     .getByRole("button", { name: "Confirmar inicio", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Finalizar y avanzar", exact: true }),
+    page.getByRole("button", { name: /^(Finalizar y avanzar|Siguiente: .+)$/ }),
   ).toBeEnabled();
   sql(
     `select private.capture_live_participant('${m.meetingId}',null,'${userId}');`,

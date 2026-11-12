@@ -591,7 +591,9 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           : focus.free && nextName
             ? `Empezar ${nextName}`
             : active
-              ? "Finalizar y avanzar"
+              ? nextName
+                ? `Siguiente: ${nextName}`
+                : "Finalizar y avanzar"
               : "Iniciar siguiente actividad"}
       </Button>
     );

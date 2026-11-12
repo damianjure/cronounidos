@@ -5409,3 +5409,15 @@ h3:has(> .pill) {
 .agenda-list > li.agenda-folded::before,
 .agenda-list > li.agenda-folded::after { content: none; }
 .agenda-tag { background: var(--accent); color: var(--primary-text); }
+
+/* ---- Consola En vivo (lámina 4): Ahora = énfasis; Sigue = tarjeta sobria ---- */
+.live-now[data-active]:not([data-overtime]) .live-timer { color: var(--emphasis-fg); }
+.live-now[data-active] .live-timer-caption { color: var(--emphasis-muted); }
+.live-now[data-active] .live-deviation { background: transparent; border-color: color-mix(in srgb, var(--emphasis-fg) 40%, transparent); color: var(--emphasis-fg); }
+.live-next { background: var(--panel); border-color: var(--line); }
+.live-next .live-tag { background: var(--status-neutral-bg); color: var(--status-neutral-fg); }
+.live-next[data-prepare], .live-next[data-hero] { border-color: var(--accent); border-width: 2px; }
+.live-next[data-hero]:not([data-prepare]) { background: var(--emphasis-bg); color: var(--emphasis-fg); border-color: var(--emphasis-bg); border-radius: 16px; }
+.live-next[data-hero]:not([data-prepare]) .live-tag { background: color-mix(in srgb, var(--emphasis-fg) 14%, transparent); color: var(--emphasis-fg); }
+.live-next[data-hero]:not([data-prepare]) .muted, .live-next[data-hero]:not([data-prepare]) .live-ready { color: var(--emphasis-muted); }
+.live-note { border-color: var(--line); }

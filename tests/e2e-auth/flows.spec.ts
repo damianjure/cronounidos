@@ -1504,7 +1504,9 @@ test("en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
         ),
     );
     await expect(
-      page.getByRole("button", { name: "Finalizar y avanzar", exact: true }),
+      page.getByRole("button", {
+        name: /^(Finalizar y avanzar|Siguiente: .+)$/,
+      }),
     ).toBeDisabled();
     await expect(page.locator(".live-sync")).toContainText("Sin conexión");
     await page.unroute(`**/rest/v1/rpc/get_live_snapshot`);
@@ -1512,10 +1514,12 @@ test("en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
     await page.evaluate(() => Reflect.deleteProperty(navigator, "onLine"));
     await expect(page.locator(".live-sync")).toContainText("Sin conexión");
     await expect(
-      page.getByRole("button", { name: "Finalizar y avanzar", exact: true }),
+      page.getByRole("button", {
+        name: /^(Finalizar y avanzar|Siguiente: .+)$/,
+      }),
     ).toBeDisabled();
     await second
-      .getByRole("button", { name: "Finalizar y avanzar", exact: true })
+      .getByRole("button", { name: /^(Finalizar y avanzar|Siguiente: .+)$/ })
       .click();
     await expect(
       second
