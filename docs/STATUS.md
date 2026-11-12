@@ -4,6 +4,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Cierre V2 — fusión y revisión visual — 12/11/2026
+
+- **Hecho:** PR [#166](https://github.com/damianjure/cronounidos/pull/166) fusionado en `main` (pre-push: lint, tipos, formato y 2744 tests en verde). Vercel ya despliega `main`: producción sirve (o está por servir) el código de V2 contra la base **sin migrar**; ver RUNBOOK-V2 §0.1.
+- **Revisión visual:** [informe](informes/V2-REVISION-VISUAL-2026-11-12.md). Solo pantallas públicas (sin Docker/Supabase local); las pantallas con sesión **no se verificaron en navegador**.
+- **No hecho:** ninguna migración aplicada a ninguna base remota.
+
 ### V2 cierre — verificación, defectos y preparación de producción — 12/11/2026 (rama `chore/v2-cierre`, sin push)
 
 Especificación y registro: [odd/tasks/v2-cierre.md](../odd/tasks/v2-cierre.md). Guía para aplicar en producción: [RUNBOOK-V2.md](RUNBOOK-V2.md). Diagramas de roles vigentes: [ROLES-V2.md](ROLES-V2.md). **No se aplicó nada a producción ni a ninguna base remota.**
