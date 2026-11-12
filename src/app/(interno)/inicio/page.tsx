@@ -6,6 +6,7 @@ import { avatarUrls } from "@/lib/profile-photo";
 import { profileCompletion } from "@/lib/profile";
 import { ChevronRight } from "lucide-react";
 import { StatusPill, issuePill } from "@/components/status-pill";
+import { DateTile } from "@/components/date-tile";
 import { appPath } from "@/lib/app-path";
 import { dateLabel, timeLabel } from "@/lib/date-label";
 import { titleHasDate } from "@/lib/schedule-list";
@@ -317,6 +318,8 @@ export default async function Dashboard() {
     .safeParse(
       (await access.client.rpc("my_rehearsal_invitations")).data ?? [],
     );
+  const todoInCard =
+    canEdit && !!nextMeeting && !!nextCard && !hideNextCard && todo.length > 0;
   return (
     <>
       {rehearsalInvites.success && rehearsalInvites.data.length > 0 ? (
@@ -476,19 +479,22 @@ export default async function Dashboard() {
               {meetingPill({ status: nextMeeting.status, live: nextCard.live })}
             </StatusPill>
           </p>
-          <h2 id="next-meeting-title">
-            <Link
-              href={
-                nextCard.live && canEdit
-                  ? `/en-vivo/${nextMeeting.id}`
-                  : canEdit
-                    ? `/cronograma/${nextMeeting.id}`
-                    : `/cronograma/${nextMeeting.id}/ver`
-              }
-            >
-              {nextMeeting.title}
-            </Link>
-          </h2>
+          <div className="home-card-head">
+            <DateTile date={nextMeeting.date} />
+            <h2 id="next-meeting-title">
+              <Link
+                href={
+                  nextCard.live && canEdit
+                    ? `/en-vivo/${nextMeeting.id}`
+                    : canEdit
+                      ? `/cronograma/${nextMeeting.id}`
+                      : `/cronograma/${nextMeeting.id}/ver`
+                }
+              >
+                {nextMeeting.title}
+              </Link>
+            </h2>
+          </div>
           {!titleHasDate(nextMeeting.title, nextMeeting.date) && (
             <p>
               <time dateTime={nextMeeting.date}>
@@ -534,6 +540,27 @@ export default async function Dashboard() {
               )}
             </>
           )}
+          {todoInCard && (
+            <div className="home-card-issues">
+              <h3 id="todo-title">
+                {todo.length} {todo.length === 1 ? "asunto" : "asuntos"} · Para
+                atender
+              </h3>
+              <ul className="home-todo">
+                {todo.map((entry) => (
+                  <li key={entry.href}>
+                    <StatusPill {...issuePill(entry.tag)}>
+                      {entry.tag}
+                    </StatusPill>
+                    <span>{entry.label}</span>
+                    <Link href={entry.href} aria-label={entry.description}>
+                      {entry.action}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
       )}
       {responsibleArea && (
@@ -541,9 +568,9 @@ export default async function Dashboard() {
           <Link href="/mi-area">Mi área</Link>
         </p>
       )}
-      {todo.length > 0 && (
+      {todo.length > 0 && !todoInCard && (
         <section className="panel" aria-labelledby="todo-title">
-          <h2 id="todo-title">Falta resolver</h2>
+          <h2 id="todo-title">Para atender</h2>
           <ul className="home-todo">
             {todo.map((entry) => (
               <li key={entry.href}>
@@ -675,7 +702,8 @@ export default async function Dashboard() {
           <details open={upcomingFailed || undefined}>
             <summary>
               <h2 id="upcoming-title">
-                Siguientes{following.length ? ` · ${following.length}` : ""}
+                Próximas reuniones
+                {following.length ? ` · ${following.length}` : ""}
               </h2>
             </summary>
             {upcomingFailed ? (
@@ -686,19 +714,23 @@ export default async function Dashboard() {
             ) : following.length ? (
               <ul className="member-list">
                 {following.map((meeting) => (
-                  <li key={meeting.id}>
-                    <Link
-                      className="touch-link"
-                      href={`/cronograma/${meeting.id}/ver`}
-                    >
-                      {meeting.title}
-                    </Link>
-                    <p className="muted">
-                      <time dateTime={meeting.date}>
-                        {dateLabel(meeting.date)}
-                      </time>{" "}
-                      · {meeting.status === "draft" ? "Borrador" : "Publicado"}
-                    </p>
+                  <li key={meeting.id} className="home-meeting-item">
+                    <DateTile date={meeting.date} />
+                    <div>
+                      <Link
+                        className="touch-link"
+                        href={`/cronograma/${meeting.id}/ver`}
+                      >
+                        {meeting.title}
+                      </Link>
+                      <p className="muted">
+                        <time dateTime={meeting.date}>
+                          {dateLabel(meeting.date)}
+                        </time>{" "}
+                        ·{" "}
+                        {meeting.status === "draft" ? "Borrador" : "Publicado"}
+                      </p>
+                    </div>
                   </li>
                 ))}
               </ul>

@@ -268,8 +268,8 @@ it("opens with the next meeting, then what to do, before the long sections", asy
   expect(hero).toBeGreaterThan(-1);
   expect(html.indexOf("Reunión dominical")).toBeGreaterThan(hero);
   // Who can edit sees the assignments open below, so the same count is not
-  // also a «Falta resolver» row.
-  expect(html).not.toContain("Falta resolver");
+  // also a «Para atender» row.
+  expect(html).not.toContain("Para atender");
   expect(html).not.toContain("1 asignación por responder");
   expect(html.indexOf("Tus asignaciones")).toBeGreaterThan(hero);
   // A planner opens the meeting in the editor; the hero links there.

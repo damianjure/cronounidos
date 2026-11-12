@@ -5421,3 +5421,13 @@ h3:has(> .pill) {
 .live-next[data-hero]:not([data-prepare]) .live-tag { background: color-mix(in srgb, var(--emphasis-fg) 14%, transparent); color: var(--emphasis-fg); }
 .live-next[data-hero]:not([data-prepare]) .muted, .live-next[data-hero]:not([data-prepare]) .live-ready { color: var(--emphasis-muted); }
 .live-note { border-color: var(--line); }
+
+/* Inicio: fecha ancla y asuntos dentro de la tarjeta (láminas 1A/1B). */
+.date-tile { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 48px; height: 52px; flex: none; border-radius: var(--radius-sm); background: var(--wash); color: var(--accent); line-height: 1.1; }
+.date-tile > span { font-size: var(--text-xs); text-transform: uppercase; font-weight: var(--weight-bold); }
+.date-tile > strong { font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
+.home-card-head { display: flex; align-items: center; gap: var(--space-3); }
+.home-card-head h2 { margin: 0; }
+.home-meeting-item { display: flex; align-items: center; gap: var(--space-3); }
+.home-card-issues { border-top: 1px solid var(--line); padding-top: var(--space-3); }
+.home-card-issues h3 { margin: 0 0 var(--space-2); font-size: var(--text-md); }

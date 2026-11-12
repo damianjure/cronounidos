@@ -34,7 +34,7 @@ describe("status colours", () => {
     expect(page).toMatch(/data-tone=\{[\s\S]*"alert"/);
   });
 
-  it("marks the «Falta resolver» tags on Inicio with an icon status pill", () => {
+  it("marks the «Para atender» tags on Inicio with an icon status pill", () => {
     expect(read("src/app/(interno)/inicio/page.tsx")).toMatch(
       /<StatusPill \{\.\.\.issuePill\(entry\.tag\)\}>/,
     );
