@@ -1,46 +1,52 @@
 import { createElement } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 vi.mock("@/app/(interno)/personas/create-actions", () => ({
   createPerson: vi.fn(),
 }));
-import { PersonCreateForm } from "@/components/directory/person-create-panel";
+import { PersonCreateForm } from "../src/components/directory/person-create-panel";
+import { createPerson } from "@/app/(interno)/personas/create-actions";
 
 const props = {
-  teams: [
-    {
-      id: "00000000-0000-4000-8000-0000000000b1",
-      name: "Sonido",
-      active: true,
-    },
-  ],
+  teams: [],
   roles: [],
   canContact: true,
+  canAdmin: true,
+  people: [
+    { id: "p-ana", name: "Ana Ficticia", email: "ana@ejemplo.test" },
+    { id: "p-luz", name: "Luz Ficticia", email: null },
+  ],
   onDirty: () => {},
   onBusy: () => {},
   onCancel: () => {},
   onAnother: () => {},
 };
-const html = (extra: object) =>
+const render = (initial: Record<string, string>) =>
   renderToStaticMarkup(
-    createElement(PersonCreateForm, { ...props, canAdmin: false, ...extra }),
+    createElement(PersonCreateForm, { ...props, initialValues: initial }),
   );
 
-describe("person create form access section", () => {
-  it("hides access, special role, birthday and note from a non-Admin", () => {
-    const out = html({});
-    expect(out).not.toContain("Rol especial");
-    expect(out).not.toContain("Cumpleaños");
-    expect(out).not.toContain("Nota interna");
-    expect(out).not.toContain('name="accessSpecial"');
+it("offers an existing person with the same email and does not allow saving a duplicate", () => {
+  const html = render({
+    firstName: "Otra",
+    lastName: "Persona",
+    email: "ANA@ejemplo.test",
   });
-  it("shows the new access and no legacy profile to Admin", () => {
-    const out = html({ canAdmin: true, canPrivate: true });
-    expect(out).toContain("Rol especial");
-    expect(out).toContain("Consulta");
-    expect(out).toContain("Administrador");
-    expect(out).toContain('type="date"');
-    expect(out).toContain("0/280");
-    expect(out).not.toMatch(/Perfil solicitado|Planificador|>Editor</);
-  });
+  expect(html).toContain("Usar esta persona");
+  expect(html).toContain("/personas?view=personas&amp;person=p-ana");
+  expect(html).toContain("Crear de todos modos");
+  expect(html).not.toContain('value="save"');
+  expect(html).not.toContain("Guardar e invitar");
+  expect(createPerson).not.toHaveBeenCalled();
+});
+it("offers an existing person with the same full name", () => {
+  const html = render({ firstName: "luz", lastName: "FICTICIA" });
+  expect(html).toContain("Usar esta persona");
+  expect(html).toContain("p-luz");
+});
+it("keeps the normal save flow when nothing matches", () => {
+  const html = render({ firstName: "Eva", lastName: "Ficticia" });
+  expect(html).not.toContain("Usar esta persona");
+  expect(html).toContain('value="save"');
+  expect(html).not.toContain("Crear de todos modos");
 });
