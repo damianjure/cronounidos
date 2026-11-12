@@ -10,6 +10,7 @@ import { linkRequestWhatsappUrl } from "@/lib/share";
 import {
   acceptOwnPersonSuggestion,
   addUnavailability,
+  createOwnPerson,
   linkOwnPerson,
   removeUnavailability,
   respondAvailability,
@@ -29,6 +30,14 @@ const errorMessages: Record<string, string> = {
   guardar: "No se pudo guardar. Intentá de nuevo.",
   datos: "Elegí una persona de la lista.",
   vincular: "No se pudo vincular la cuenta. Intentá de nuevo.",
+  crear: "No se pudo crear tu persona. Intentá de nuevo.",
+  crear_ambiguous:
+    "Tu cuenta está aprobada en más de una organización: no podemos elegir por vos. Vinculala con una persona existente.",
+  crear_suggestion:
+    "Ya hay una persona con tu correo verificado en el directorio. Confirmá el vínculo sugerido en lugar de crear otra.",
+  crear_not_approved:
+    "Tu cuenta todavía no está aprobada, así que no se puede crear tu persona.",
+  crear_no_profile: "No encontramos tu perfil. Cerrá sesión y volvé a entrar.",
   asignada:
     "Ya te asignaron en esa fecha. Hablá con quien asigna para cambiar tu respuesta.",
   noconsultada: "Esa fecha ya no está en tus consultas.",
@@ -109,6 +118,8 @@ export default async function Availability({
           .eq("org_id", access.orgId)
           .order("first_name")
       : null;
+    const directoryEmpty =
+      !!directory && !directory.error && (directory.data?.length ?? 0) === 0;
     return (
       <>
         <h1>Disponibilidad</h1>
@@ -142,7 +153,20 @@ export default async function Availability({
             </form>
           </section>
         )}
-        {isAdmin ? (
+        {isAdmin && directoryEmpty && !suggestion ? (
+          <section className="panel" aria-labelledby="create-self-title">
+            <h2 id="create-self-title">Todavía no hay personas cargadas</h2>
+            <p>
+              Creá tu persona en el directorio con tu nombre y tu cuenta queda
+              vinculada. No suma permisos ni te agrega a equipos.
+            </p>
+            <form action={createOwnPerson}>
+              <SubmitButton pendingText="Creando…">
+                Crear mi persona
+              </SubmitButton>
+            </form>
+          </section>
+        ) : isAdmin ? (
           <section className="panel" aria-labelledby="link-self-title">
             <h2 id="link-self-title">
               {suggestion ? "Elegir otra persona" : "Vincular tu cuenta"}

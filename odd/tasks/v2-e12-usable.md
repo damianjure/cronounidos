@@ -1,0 +1,33 @@
+# V2 etapa 12 — Usable en producción
+Objetivo: una cuenta nueva puede usar la app (plan `docs/V2-PLAN-ETAPAS-12-21.md` §3). Rama `feat/v2-e12-usable` (desde `docs/v2-etapas-12-21`). Entrega: un commit por tarea, sin push, PR ni merge. Runner: vitest (`npm run check`, `npm run test:rls`).
+Migraciones: rango `20261120…`; `20261119130000_ensure_my_person` ya existe y no se reescribe ni se aplica a producción.
+
+## Specs
+- S1 «"Tu persona en el directorio" sin callejón. Si la lista está vacía, ofrecer crearla, no obligar a elegir.»
+- S2 «"Alta o invitación" crea la persona o la busca antes de crear una nueva, en vez de dejar una cuenta sin persona. Quitar el nombre provisorio "Nueva persona".»
+- S3 «Personas con 0 personas: no culpar a un permiso; ofrecer "Agregar persona".»
+- S4 «Una sola vía para invitar (hoy "Invitar con acceso" en Personas y "Alta o invitación" en Administración).»
+- S5 «Textos de aprobación que se contradicen: unificar lo que dicen Administración, ingreso y alta sobre si "un líder aprueba" o la invitación entra directo; quitar el aviso repetido en la pantalla de alta.»
+- S6 «Confirmación de publicar: decir que la reunión aparece en la agenda pública; mostrar pendientes y destinatarios (pedido de la etapa 7, S3); explicar "No se avisará a nadie" cuando las personas asignadas no tienen cuenta. En el editor, "Publicar" hoy es el botón principal grande: revisar su jerarquía.»
+- S7 «Puestos: "0 de 0 puestos requeridos confirmados" convive con responsables "Pendiente" en las actividades; que cobertura y asignaciones se lean como una sola cosa.»
+- S8 «Mi área abre "Multimedia" sin explicar por qué ni dejar cambiar de área.»
+- S9 «Confirmaciones promete "la vas a ver acá" a quien no tiene persona vinculada.»
+- S10 «"Primeros pasos" debe incluir vincular la cuenta.»
+- S11 «Vínculo cuenta↔persona: definirlo por escrito en el acta y en el plan (hoy ninguno lo hace) y dejarlo en `DECISIONS.md`», con «qué crea la persona, cómo se busca un duplicado, qué pasa con el nombre provisorio».
+Decididos: P5 (única vía: Personas), P6 (`needs_name` antes de canjear), P7 (el directorio real lo cargan el propietario o Administración después de E12).
+
+## Tasks
+- T1 S1 inline — pendiente
+- T2 S3 inline — pendiente
+- T3 S2,S4 inline — pendiente
+- T4 S2 migración `20261120090000_member_link_person_lookup.sql`; inline · rls-reviewer · verificación independiente · commit propio — pendiente
+- T5 S5 inline — pendiente
+- T6 S6 migración `20261120100000_summary_assigned_without_account.sql`; inline · rls-reviewer — pendiente
+- T7 S7 inline — pendiente
+- T8 S8 inline — pendiente
+- T9 S9,S10 inline — pendiente
+- T10 S11 documentos — pendiente
+
+## Log
+L1 (2026-11-12, propietario): «Vas a construir la etapa E12 («Usable en producción») de Crono Unidos V2. […] Tarea por tarea. Cada regla nueva arranca con una prueba que falle (RED), luego GREEN, luego refactor. Commits chicos por tarea en Conventional Commits, con tests y docs. No hagas push, PR ni merge […] NO apliques ninguna migración a producción ni consultes la base de producción sin mi «sí» explícito.»
+L2 (2026-11-12, propietario): «OK, adelante» al resumen de T1 a T3.
