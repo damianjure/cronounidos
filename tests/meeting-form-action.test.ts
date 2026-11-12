@@ -133,3 +133,40 @@ it("«Crear persona» valida el nombre y usa el alta del directorio", async () =
     }),
   ).toMatchObject({ ok: false });
 });
+
+// V2 E13 · D5: the editor opens with «Borrador creado», and only after the create.
+it("redirects to the new draft flagging the success, never on an error", async () => {
+  const { redirect } = await import("next/navigation");
+  vi.mocked(redirect).mockClear();
+  const snapshot = {
+    meetingId: "11111111-1111-4111-8111-111111111111",
+    version: 1,
+    revisionId: null,
+    publishedRevisionId: null,
+    metadata: {
+      title: "Reunión ficticia",
+      date: "2029-11-04",
+      startLocalTime: "10:00",
+      timezone: "America/Argentina/Buenos_Aires",
+      meetingTypeId: null,
+      seriesId: null,
+    },
+    blocks: [],
+  };
+  const rpc = vi.fn().mockResolvedValue({ data: snapshot, error: null });
+  m.context.mockResolvedValue({ orgId: "org", client: { rpc } });
+  await createMeeting(
+    { message: "" },
+    meetingForm({ title: "Reunión ficticia" }),
+  );
+  expect(redirect).toHaveBeenCalledWith(
+    "/cronograma/11111111-1111-4111-8111-111111111111?creada=1",
+  );
+  vi.mocked(redirect).mockClear();
+  rpc.mockResolvedValue({ data: null, error: { message: "boom" } });
+  await createMeeting(
+    { message: "" },
+    meetingForm({ title: "Reunión ficticia" }),
+  );
+  expect(redirect).not.toHaveBeenCalled();
+});

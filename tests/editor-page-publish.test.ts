@@ -39,11 +39,11 @@ const session = (publish: { data: unknown; error: unknown }) => {
     client: { rpc, from: () => query },
   });
 };
-const render = async () =>
+const render = async (query: Record<string, string> = {}) =>
   renderToStaticMarkup(
     await Editor({
       params: Promise.resolve({ id: "11111111-1111-4111-8111-111111111111" }),
-      searchParams: Promise.resolve({}),
+      searchParams: Promise.resolve(query),
     }),
   );
 
@@ -78,4 +78,13 @@ it("keeps the editor usable with publishing disabled when the lookup is rejected
     client: { rpc, from: () => query },
   });
   expect(await render()).toContain("canPublish=false");
+});
+
+// V2 E13 · D5: «Borrador creado» arrives with the redirect that follows the create.
+it("announces «Borrador creado» only when arriving from a successful create", async () => {
+  session({ data: true, error: null });
+  expect(await render({ creada: "1" })).toContain(
+    'data-flash-toast="Borrador creado"',
+  );
+  expect(await render()).not.toContain("data-flash-toast");
 });

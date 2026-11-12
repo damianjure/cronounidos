@@ -297,7 +297,7 @@ export async function createMeeting(
     if (copied.error)
       redirect(`/cronograma/${snapshot.meetingId}?plantilla=tareas`);
   }
-  redirect(`/cronograma/${snapshot.meetingId}`);
+  redirect(`/cronograma/${snapshot.meetingId}?creada=1`);
 }
 
 // Returns a value (not a redirect) so the form can check the real state when

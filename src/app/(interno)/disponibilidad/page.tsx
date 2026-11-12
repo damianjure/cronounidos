@@ -1,4 +1,5 @@
 import { StatusPill } from "@/components/status-pill";
+import { FlashToast } from "@/components/flash-toast";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import Link from "next/link";
 import { z } from "zod";
@@ -237,11 +238,20 @@ export default async function Availability({
           </p>
         </div>
       </div>
-      {query.ok && okMessages[query.ok] && (
-        <p className="notice" role="status">
-          {okMessages[query.ok]}
-        </p>
+      {(query.ok === "agregado" || query.ok === "quitado") && (
+        <FlashToast
+          message="Disponibilidad actualizada"
+          description={okMessages[query.ok]}
+        />
       )}
+      {query.ok &&
+        query.ok !== "agregado" &&
+        query.ok !== "quitado" &&
+        okMessages[query.ok] && (
+          <p className="notice" role="status">
+            {okMessages[query.ok]}
+          </p>
+        )}
       {query.error && errorMessages[query.error] && (
         <p className="notice error" role="alert">
           {errorMessages[query.error]}

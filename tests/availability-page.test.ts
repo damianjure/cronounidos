@@ -148,3 +148,17 @@ it.each([
     expect(html).toContain("Pedir vínculo");
   },
 );
+
+// V2 E13 · D5: a brief notice only after the write succeeded (acta L1841).
+it("announces «Disponibilidad actualizada» as a brief toast after a saved change", async () => {
+  setup(true, ana);
+  for (const ok of ["agregado", "quitado"]) {
+    const html = await render({ ok });
+    expect(html).toContain('data-flash-toast="Disponibilidad actualizada"');
+  }
+});
+it("shows no success toast on a plain visit or after an error", async () => {
+  setup(true, ana);
+  expect(await render()).not.toContain("data-flash-toast");
+  expect(await render({ error: "guardar" })).not.toContain("data-flash-toast");
+});

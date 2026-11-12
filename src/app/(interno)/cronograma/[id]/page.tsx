@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { FlashToast } from "@/components/flash-toast";
 import {
   EditorPermissionDeniedError,
   canPublish as loadCanPublish,
@@ -21,7 +22,11 @@ export default async function Editor({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ block?: string; paralelo?: string }>;
+  searchParams: Promise<{
+    block?: string;
+    paralelo?: string;
+    creada?: string;
+  }>;
 }) {
   const { id } = await params;
   const query = await searchParams;
@@ -83,6 +88,7 @@ export default async function Editor({
     ).data === true;
   return (
     <>
+      {query.creada === "1" && <FlashToast message="Borrador creado" />}
       {isMain && (
         <ParallelPrograms
           parentId={id}
