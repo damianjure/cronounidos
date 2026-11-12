@@ -1,0 +1,76 @@
+"use client";
+import { useActionState, useState } from "react";
+import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
+import { SubmitButton } from "@/components/submit-button";
+import { Field } from "@/components/ui/field";
+import { useFormFeedback } from "@/components/form-feedback";
+import { addUnavailability } from "@/app/(interno)/disponibilidad/actions";
+
+// Controlled, so a rejected save keeps the dates and the note (acta L1566).
+export function AddDaysForm({
+  personId,
+  today,
+  mine,
+}: {
+  personId: string;
+  today: string;
+  mine: boolean;
+}) {
+  const [state, action] = useActionState(addUnavailability, { message: "" });
+  const { ref } = useFormFeedback(state);
+  const [values, setValues] = useState({ startsOn: "", endsOn: "", note: "" });
+  const set =
+    (name: keyof typeof values) =>
+    (event: React.ChangeEvent<HTMLInputElement>) =>
+      setValues((v) => ({ ...v, [name]: event.target.value }));
+  return (
+    <form action={action} ref={ref} className="field-grid">
+      <RequiredLegend />
+      <input type="hidden" name="personId" value={personId} />
+      {state.message && (
+        <p className="notice error" role="alert" tabIndex={-1}>
+          {state.message}
+        </p>
+      )}
+      <label className="field">
+        <RequiredLabel>Desde</RequiredLabel>
+        <input
+          type="date"
+          name="startsOn"
+          min={today}
+          required
+          value={values.startsOn}
+          onChange={set("startsOn")}
+        />
+      </label>
+      <label className="field">
+        Hasta (opcional)
+        <input
+          type="date"
+          name="endsOn"
+          min={today}
+          value={values.endsOn}
+          onChange={set("endsOn")}
+        />
+      </label>
+      <Field
+        id="nota"
+        label="Nota (opcional)"
+        hint={`Solo la ven ${mine ? "vos" : "esta persona"} y administración.`}
+      >
+        {(attrs) => (
+          <input
+            name="note"
+            maxLength={300}
+            value={values.note}
+            onChange={set("note")}
+            {...attrs}
+          />
+        )}
+      </Field>
+      <div>
+        <SubmitButton>Guardar días</SubmitButton>
+      </div>
+    </form>
+  );
+}

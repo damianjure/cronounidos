@@ -32,20 +32,25 @@ beforeEach(() => {
   });
   m.rpc.mockResolvedValue({ data: row, error: null });
 });
-it("validates before calling the database", async () => {
-  await addUnavailability(
+const none = { message: "" };
+// Acta L1566: a mistake answers with the form's state, so what was typed stays.
+it("validates before calling the database and answers without leaving the page", async () => {
+  const result = await addUnavailability(
+    none,
     form({
       personId: person,
       startsOn: "2029-12-09",
       endsOn: "2029-12-01",
-      note: "",
+      note: "Viaje",
     }),
   );
   expect(m.rpc).not.toHaveBeenCalled();
-  expect(m.redirect).toHaveBeenCalledWith(`${back}&error=rango`);
+  expect(m.redirect).not.toHaveBeenCalled();
+  expect(result.message).toMatch(/Revisá las fechas/);
 });
 it("adds a range for the person and returns to their page", async () => {
   await addUnavailability(
+    none,
     form({
       personId: person,
       startsOn: "2029-12-09",
@@ -62,20 +67,22 @@ it("adds a range for the person and returns to their page", async () => {
   expect(m.redirect).toHaveBeenLastCalledWith(`${back}&ok=agregado`);
 });
 it.each([
-  ["Invalid range", "rango"],
-  ["Forbidden", "permiso"],
-  ["anything else", "guardar"],
-])("maps database error %s", async (message, code) => {
+  ["Invalid range", /Revisá las fechas/],
+  ["Forbidden", /No tenés permiso/],
+  ["anything else", /No se pudo guardar/],
+])("maps database error %s to a message in the form", async (message, text) => {
   m.rpc.mockResolvedValue({ data: null, error: { message } });
-  await addUnavailability(
+  const result = await addUnavailability(
+    none,
     form({
       personId: person,
       startsOn: "2029-12-09",
       endsOn: "2029-12-09",
-      note: "",
+      note: "Viaje",
     }),
   );
-  expect(m.redirect).toHaveBeenLastCalledWith(`${back}&error=${code}`);
+  expect(result.message).toMatch(text);
+  expect(m.redirect).not.toHaveBeenCalled();
 });
 it("removes one range", async () => {
   await removeUnavailability(form({ id: row, personId: person }));

@@ -162,3 +162,14 @@ it("shows no success toast on a plain visit or after an error", async () => {
   expect(await render()).not.toContain("data-flash-toast");
   expect(await render({ error: "guardar" })).not.toContain("data-flash-toast");
 });
+
+it("still offers the add-days form with its fields after becoming a controlled form", async () => {
+  setup(true, ana);
+  const html = await render();
+  expect(html).toContain("Agregar días");
+  expect(html).toContain('name="startsOn"');
+  expect(html).toContain('name="endsOn"');
+  expect(html).toContain('name="note"');
+  expect(html).toContain("Guardar días");
+  expect(html).toContain("Solo la ven");
+});

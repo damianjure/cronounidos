@@ -1,16 +1,15 @@
 import { StatusPill } from "@/components/status-pill";
 import { FlashToast } from "@/components/flash-toast";
-import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
+import { AddDaysForm } from "@/components/availability/add-days-form";
+import { RequiredLabel } from "@/components/ui/required";
 import Link from "next/link";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
-import { Field } from "@/components/ui/field";
 import { rangeLabel } from "@/lib/availability/model";
 import { linkRequestWhatsappUrl } from "@/lib/share";
 import {
   acceptOwnPersonSuggestion,
-  addUnavailability,
   linkOwnPerson,
   removeUnavailability,
   respondAvailability,
@@ -353,28 +352,7 @@ export default async function Availability({
       )}
       <section className="panel" aria-labelledby="add-days-title">
         <h2 id="add-days-title">Agregar días</h2>
-        <form action={addUnavailability} className="field-grid">
-          <RequiredLegend />
-          <input type="hidden" name="personId" value={personId} />
-          <label className="field">
-            <RequiredLabel>Desde</RequiredLabel>
-            <input type="date" name="startsOn" min={today} required />
-          </label>
-          <label className="field">
-            Hasta (opcional)
-            <input type="date" name="endsOn" min={today} />
-          </label>
-          <Field
-            id="nota"
-            label="Nota (opcional)"
-            hint={`Solo la ven ${mine ? "vos" : "esta persona"} y administración.`}
-          >
-            {(attrs) => <input name="note" maxLength={300} {...attrs} />}
-          </Field>
-          <div>
-            <SubmitButton>Guardar días</SubmitButton>
-          </div>
-        </form>
+        <AddDaysForm personId={personId} today={today} mine={mine} />
       </section>
       <section
         className="panel"
