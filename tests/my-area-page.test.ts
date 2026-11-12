@@ -242,14 +242,14 @@ it("opens an administrator's own team first and explains why every area is liste
     { teamId: uid(10), name: "Música", level: "collaborator" },
   ]);
   const html = await render();
-  expect(html).toContain("Mi área · Música");
+  expect(html).toContain("Equipo · Música");
   expect(html).toContain("Ves todas las áreas porque sos Administración");
   expect(html).toMatch(/<select[^>]*name="area"/);
 });
 it("says which area it opened and how to change it when the privileged person has no team", async () => {
   mountPrivileged({ admin: false, programLevel: "responsible" }, []);
   const html = await render();
-  expect(html).toContain("Mi área · Multimedia");
+  expect(html).toContain("Equipo · Multimedia");
   expect(html).toContain(
     "Ves todas las áreas porque sos Responsable de Programa",
   );
