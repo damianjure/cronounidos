@@ -277,3 +277,26 @@ it("shows the closing-permission note of an operator who is not a lead outside �
   expect(note).toBeGreaterThan(-1);
   expect(note).toBeLessThan(folded);
 });
+
+// V2 E13 · S8: before starting, the planned «10:00» must not read as a clock.
+it("before starting, the planned time is secondary and the real time stands out", () => {
+  const initial = snapshot(false, null, false, "ready");
+  initial.activeBlockId = null;
+  initial.startedAt = null;
+  initial.blocks = initial.blocks.map((b) => ({
+    ...b,
+    status: "pending",
+    actualStart: null,
+    actualEnd: null,
+  }));
+  const html = renderToStaticMarkup(h(LiveConsole, { initial }));
+  expect(html).toContain(
+    'class="live-planned-start" aria-label="Inicio previsto">10:00',
+  );
+  expect(html).not.toContain('class="live-timer"');
+  expect(html).toMatch(/class="muted live-clock" data-waiting="true"/);
+  expect(cssValue(".live-planned-start", "font-size")).toBe("var(--text-lg)");
+  expect(cssValue(".live-clock[data-waiting]", "font-size")).toBe(
+    "var(--text-xl)",
+  );
+});

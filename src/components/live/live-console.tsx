@@ -673,7 +673,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               </span>
             </p>
           )}
-          <p className="muted live-clock">
+          <p className="muted live-clock" data-waiting={waiting || undefined}>
             <time>{timeLabel(now, snapshot.timezone, { seconds: true })}</time>{" "}
             · {finished ? "Cierre efectivo" : "Fin estimado"}{" "}
             {clock(timing.eta)}
@@ -922,7 +922,10 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 </p>
                 <h2>{nextName}</h2>
                 {waiting && (
-                  <p className="live-timer" aria-label="Inicio previsto">
+                  <p
+                    className="live-planned-start"
+                    aria-label="Inicio previsto"
+                  >
                     {clock(Date.parse(next.plannedStart))}
                   </p>
                 )}
