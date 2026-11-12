@@ -26,15 +26,15 @@ Todas las rutas son `inline` (Risk: none; sin ítem de riesgo alto, sin Writer t
 - [x] T1 · S1 · inline · `tests/today-buenos-aires.test.ts` · RED 9/11 → GREEN 11/11 · commit 29145a7
 - [x] T2 · S2 · inline · `tests/cancel-meeting-recovery.test.ts` · RED 9/9 → GREEN · commit 475482f
 - [x] T3 · S3 · inline · `tests/live-console-layout.test.ts` · RED 2/2 → GREEN · commit 561e138
-- [ ] T4 · S4 · inline · commit: —
-- [ ] T5 · S5 · inline · commit: —
-- [ ] T6 · S6 · inline · commit: —
-- [ ] T7 · S7 · inline · commit: —
-- [ ] T8 · S8 · inline · commit: —
-- [ ] T9 · S9 · inline · commit: — (lector de pantalla: pendiente, E14 T6)
-- [ ] T10 · S10 · inline · commit: —
-- [ ] T11 · S11 · inline · commit: —
-- [ ] T12 · S12 · inline · commit: —
+- [x] T4 · S4 · inline · commit a81c88b
+- [x] T5 · S5 · inline · commit a7d6711
+- [x] T6 · S6 · inline · commit 625977b
+- [x] T7 · S7 · inline · commit 38be4c0
+- [x] T8 · S8 · inline · commit fa24263
+- [~] T9 · S9 · inline · commit 41dca22 · guardia, ya pasaba (no RED); lector de pantalla pendiente (E14 T6)
+- [x] T10 · S10 · inline · commits 518b40d, 5b920fe, 34b55a0
+- [x] T11 · S11 · inline · commit 3acd6e7 · guardas ya en verde (no RED)
+- [~] T12 · S12 · inline · commits 6257b0c, de6955f, 99bfbf3 · falta conservar el motivo en Puestos
 
 ## Log
 
@@ -45,3 +45,10 @@ Todas las rutas son `inline` (Risk: none; sin ítem de riesgo alto, sin Writer t
 - L5 (T1): `argentinaDate` reutilizada en 7 pantallas (las 6 del plan + `cronograma/[id]`) y en `reportRange`. Las pantallas son componentes de servidor con base: la prueba comprueba la función a las 22:30 y 00:30 de Buenos Aires y que cada archivo use el helper (guardia de código), no renderiza cada pantalla.
 - L6 (T2): `cancelMeeting` pasa de `redirect` a devolver resultado; nueva `readMeetingState` lee `meetings.status,version` por RLS (sin migración). Se ajustaron dos pruebas existentes (`schedule-page`: mocks; `destructive-actions`: regex del botón).
 - L7 (T3): ya existía una nota visible con «todo finalizado» y sin `canLead` (`live-all-done-note`); faltaba el título con quién cierra y sacar `live-lead-note` de «Más acciones». Para quien sí puede cerrar el título sigue «Falta cerrar la reunión». Sin verificación visual: la nota queda sobre la barra de acciones y no se vio en navegador.
+- L8 (T4): `nameCollisions` en `src/lib/account-labels.ts`; el correo se muestra solo en «Cuentas y permisos» cuando el nombre se repite. Las solicitudes pendientes ya mostraban el correo.
+- L9 (T5): `FlashToast` (cliente) + marcador oculto `data-flash-toast`. «Cambios publicados.» ya existía: guardia de código en `tests/flash-toast.test.ts`. Los avisos viajan con `?ok=` o `?creada=1` tras un redirect de éxito.
+- L10 (T6): los selectores sin opciones se ocultan; «Plantilla» vacía enlaza a `/cronograma/catalogos`. `createMeeting` usa Buenos Aires si el formulario no trae zona.
+- L11 (T9): sin reproducción posible sin lector de pantalla; solo se guardó la estructura. No se tacha en PENDIENTES.
+- L12 (T10): alta sin «Nombre visible» (`displayName` ya no se pide ni se envía; el perfil queda con «Nueva cuenta» hasta «Completá tus datos»). Avatar: sin `key={path}` en el shell y sin volver al ícono genérico ante un refresco fallido.
+- L13 (T12): `saveAreaTask` y `addUnavailability` pasan a `(prev, form) => FormResult`; el motivo de «No disponible» de Puestos no se migró (`cronograma/[id]/puestos/actions.ts`).
+- L14 (cierre): `npm run check` en verde. Pendiente: E2E, navegador, lector de pantalla y espejo en Engram.

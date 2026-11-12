@@ -43,20 +43,23 @@ Origen: revisión de UX en producción del 12/11/2026. Los dos de severidad 4 im
 
 Origen: partes A, C y D del informe. Detalle y criterios de «hecho» en la Parte D.
 
-- [ ] **D1.** Fecha mínima en Buenos Aires, no en UTC, en 6 pantallas (`disponibilidad`, `disponibilidad/equipo`, `pedidos`, `repertorio`, `notas`, `ensayos`). Acta L1564.
-- [ ] **D2.** Respuesta perdida al cancelar una reunión: comprobar el estado real antes de reintentar (`cancel-meeting-form.tsx`). Acta L2436.
-- [ ] **D3.** El título del vivo «Falta cerrar la reunión» (`live-console.tsx:538`) con el motivo en un panel plegado (`STATUS.md:171`). *(E13 T3.)* **Separado de D3b:** el formulario de tareas permite elegir quién «cierra» sin tildarlo como asignado (`task-form.tsx:78-91`, acta L1562). *(E13 T12.)*
-- [ ] **D4.** Dos cuentas con el mismo nombre visible (acta L2305): el selector del caso es «Ceder a…» del vivo (`live-console.tsx:1134-1140`, muestra solo el nombre de `live_control_candidates`); distinguirlas exige una migración *(E15 T9)*. En Administración el correo ya se ve *(E13 T4)*.
-- [ ] **D5.** Avisos breves (toasts) donde el acta los pide: «Borrador creado», «Canción agregada», «Disponibilidad actualizada», «Cambios publicados», solo tras éxito. Acta §21.4 (L1838–1852). Hoy `sonner` solo está en el editor. «Letra copiada» no se puede hacer todavía: la acción de copiar la letra no existe (va con E20 T9).
-- [ ] **Nueva reunión:** «Tipo», «Plantilla» y «Serie» con una sola opción y sin atajo para crear; sacar «Zona horaria». No hay pantalla para crear tipos de reunión. *(Sev. 2 y 2.)*
-- [ ] **Editor:** «Programas paralelos» aparece arriba del título y de las actividades; moverlo. *(Sev. 2.)*
-- [ ] **Vivo antes de iniciar:** el «10:00» enorme se lee como un reloj; achicar la hora planificada y destacar la real. *(Sev. 2.)*
-- [ ] **«Cargando la agenda»** queda en el árbol accesible tras cargar; comprobar con un lector de pantalla y corregir. *(Sev. 2.)*
-- [ ] **Nombres «Mi…» y «Administración» repetido en Más;** alta que pide el nombre dos veces; ícono de cuenta que cambia entre iniciales y genérico. *(Sev. 2, 2 y 1.)*
+- [x] **D1.** Fecha mínima en Buenos Aires, no en UTC, en 6 pantallas (`disponibilidad`, `disponibilidad/equipo`, `pedidos`, `repertorio`, `notas`, `ensayos`). Acta L1564. *(Hecho en E13 T1, 12/11/2026.)*
+- [x] **D2.** Respuesta perdida al cancelar una reunión: comprobar el estado real antes de reintentar (`cancel-meeting-form.tsx`). Acta L2436. *(Hecho en E13 T2.)*
+- [x] **D3.** El título del vivo «Falta cerrar la reunión» (`live-console.tsx:538`) con el motivo en un panel plegado (`STATUS.md:171`). *(E13 T3.)* **Separado de D3b:** el formulario de tareas permite elegir quién «cierra» sin tildarlo como asignado (`task-form.tsx:78-91`, acta L1562). *(E13 T12.)* *(Hecho en E13 T3; sin verificación visual.)*
+- [ ] **D4.** Dos cuentas con el mismo nombre visible (acta L2305): el selector del caso es «Ceder a…» del vivo (`live-console.tsx:1134-1140`, muestra solo el nombre de `live_control_candidates`); distinguirlas exige una migración *(E15 T9)*. En Administración el correo ya se ve *(E13 T4)*. *(E13 T4 resolvió Administración: el correo aparece junto al nombre cuando se repite. «Ceder a…» sigue pendiente en E15 T9.)*
+- [x] **D5.** Avisos breves (toasts) donde el acta los pide: «Borrador creado», «Canción agregada», «Disponibilidad actualizada», «Cambios publicados», solo tras éxito. Acta §21.4 (L1838–1852). Hoy `sonner` solo está en el editor. «Letra copiada» no se puede hacer todavía: la acción de copiar la letra no existe (va con E20 T9). *(Hecho en E13 T5 salvo «Letra copiada», que va con E20 T9.)*
+- [x] **Nueva reunión:** «Tipo», «Plantilla» y «Serie» con una sola opción y sin atajo para crear; sacar «Zona horaria». No hay pantalla para crear tipos de reunión. *(Sev. 2 y 2.)* *(Hecho en E13 T6; «Tipo» y «Serie» sin atajo: la pantalla de tipos va en E19 T9.)*
+- [x] **Editor:** «Programas paralelos» aparece arriba del título y de las actividades; moverlo. *(Sev. 2.)* *(Hecho en E13 T7.)*
+- [x] **Vivo antes de iniciar:** el «10:00» enorme se lee como un reloj; achicar la hora planificada y destacar la real. *(Sev. 2.)* *(Hecho en E13 T8; sin verificación visual.)*
+- [ ] **«Cargando la agenda»** queda en el árbol accesible tras cargar; comprobar con un lector de pantalla y corregir. *(Sev. 2.)* *(E13 T9 dejó una guardia de la estructura del esqueleto; falta la comprobación con lector de pantalla, E14 T6.)*
+- [x] **Nombres «Mi…» y «Administración» repetido en Más;** alta que pide el nombre dos veces; ícono de cuenta que cambia entre iniciales y genérico. *(Sev. 2, 2 y 1.)* *(Hecho en E13 T10.)*
 - [x] **Texto de cierre del vivo:** ya resuelto en el código (`live-console.tsx:1207-1215`, rama `allDone`); solo falta comprobarlo con prueba (E13 T11).
 - [x] **`.button` sin variante:** ya resuelto; quedan solo dos usos aceptados (`DECISIONS.md:611`) y hay guardia `tests/button-variants.test.ts` (E13 T11 solo comprueba).
 - [x] **Inicio «Nada pendiente»:** ya resuelto (`inicio/page.tsx:657-663` distingue `pendingAreas > 0`); E13 T11 lo comprueba.
 - [x] **`/calendario` «Hoy»:** ya resuelto (`calendar-month.tsx:74`, `aria-label="Hoy, mes actual"`); E13 T11 lo comprueba.
+- [ ] **Texto perdido al fallar en Puestos** (acta L1566): E13 T12 lo resolvió en tareas del área y en «Agregar días» de Disponibilidad; falta el motivo de «No disponible» en «Proponer reemplazo» y en la asignación de puestos (`cronograma/[id]/puestos/actions.ts`: hoy redirigen con error). *(Origen: E13 T12(c).)*
+- [ ] **Correr los E2E de E13** (`npm run test:e2e:auth:local`): se actualizaron textos en `availability`, `ux-followup`, `shell-stability`, `ux-hardening` y `flows` sin poder correrlos. *(Origen: E13.)*
+- [ ] **Ver en navegador lo de E13:** nota de cierre sobre la barra de acciones del vivo (T3), hora planificada y hora real antes de iniciar (T8), «Nueva reunión» sin selectores mudos (T6), avisos breves (T5) y el avatar de la cuenta (T10). *(Origen: E13; no se vio ninguna pantalla.)*
 
 ## 3. Lo que el acta pide y hoy falta o está a medias
 

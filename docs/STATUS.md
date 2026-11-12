@@ -6,6 +6,14 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### E13 · Defectos y pulido — 12/11/2026 (rama `feat/v2-e13-pulido`, desde `docs/v2-etapas-12-21`, sin push)
+
+- **Hecho (documento `odd/tasks/v2-e13-pulido.md`, 12 tareas, un commit por tarea, sin migraciones):** T1 «hoy» en Buenos Aires en seis pantallas, en `cronograma/[id]` y en `reportRange`; T2 cancelar reunión con comprobación del estado real si se pierde la respuesta; T3 título del vivo con quién cierra y nota fuera de «Más acciones»; T4 correo junto al nombre en Administración cuando dos cuentas se llaman igual; T5 avisos breves («Borrador creado», «Canción agregada», «Disponibilidad actualizada») solo tras éxito; T6 Nueva reunión sin selectores mudos ni zona horaria; T7 «Programas paralelos» debajo del editor; T8 hora planificada chica y hora real destacada antes de iniciar; T10 nombres según P8, «Ajustes» en vez de «Administración» repetido en Más, alta sin «Nombre visible», avatar estable; T11 guardas de lo ya resuelto; T12 «quien cierra» queda asignada, «Agregar puestos» con ayuda, y tareas y «Agregar días» conservan lo escrito ante un error.
+- **Verificado:** `npm run check` en verde (lint sin errores, 2807 tests, build). Cada regla nueva arrancó con una prueba en rojo, salvo T9 y T11 (guardas que ya pasaban, anotado en el documento ODD).
+- **No verificado:** ningún E2E (se actualizaron textos en cinco specs sin correrlos); ninguna pantalla en navegador (la nota del vivo, la hora planificada, Nueva reunión, los avisos y el avatar solo tienen prueba de marcado estático); lector de pantalla para T9 (queda en E14 T6); el espejo en Engram quedó pendiente porque la sesión no tenía esa herramienta.
+- **No hecho:** el motivo de «No disponible» en Puestos sigue perdiéndose ante un error; «Letra copiada» (E20 T9); «Ceder a…» del vivo (E15 T9); pantalla de tipos de reunión (E19 T9).
+- **Decisiones al implementar:** T3 deja «Falta cerrar la reunión» para quien sí puede cerrar; la guardia de las seis pantallas de T1 comprueba el código porque son componentes de servidor con base; «Tipo» y «Serie» sin opciones se ocultan sin enlace (solo «Plantilla» lo tiene); el alta ya no valida la clave contra el nombre (la política sigue rechazándola contra el correo y, al cambiarla, contra el nombre guardado).
+
 ### Vínculo automático cuenta–persona — 12/11/2026 (rama `fix/vinculo-cuenta-persona`, sin commit ni push)
 
 - **Problema (visto en producción):** el directorio tenía 0 personas y las 2 cuentas estaban sin vincular; Disponibilidad pedía elegir «Tu persona en el directorio» de una lista vacía, sin salida. Solo el enlace de Integrantes creaba la persona.
