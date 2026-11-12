@@ -26,7 +26,7 @@ Decididos: P5 (única vía: Personas), P6 (`needs_name` antes de canjear), P7 (e
 - T7 S7 inline — hecho
 - T8 S8 inline — hecho
 - T9 S9,S10 inline — hecho
-- T10 S11 documentos — pendiente
+- T10 S11 documentos — hecho
 
 ## Log
 L1 (2026-11-12, propietario): «Vas a construir la etapa E12 («Usable en producción») de Crono Unidos V2. […] Tarea por tarea. Cada regla nueva arranca con una prueba que falle (RED), luego GREEN, luego refactor. Commits chicos por tarea en Conventional Commits, con tests y docs. No hagas push, PR ni merge […] NO apliques ninguna migración a producción ni consultes la base de producción sin mi «sí» explícito.»
@@ -39,3 +39,5 @@ L7 T6: migración con `create or replace public.meeting_summary` que suma `assig
 L8 T7: sin puestos requeridos y con responsables de actividades «Pendiente», el resumen de cobertura lo dice («N responsables de actividades por confirmar») y enlaza a la sección de responsables (ancla `responsables-actividades`). La fórmula de cobertura no cambia (`AGENTS.md:14`). Solo se cuentan responsables de actividades (`get_block_staffing`), no puestos opcionales.
 L9 T8: Mi área abre primero el equipo propio de Administración o del Responsable de Programa (antes, el primero alfabético: «Multimedia») y explica por qué ve todas las áreas; el selector «Área» ya se mostraba cuando hay más de una. La explicación aparece solo para esos dos roles. Sin equipo propio abre la primera de la lista y lo dice.
 L10 T9: «Primeros pasos» suma «Vincular tu cuenta a tu persona» (primero, enlaza a `/disponibilidad`), hecho según el resultado de `ensure_my_person` que Inicio ya llama; si no se pudo leer, el paso se omite. Confirmaciones sin reuniones lee `profiles.person_id` y, si la cuenta no tiene persona, muestra cómo vincularla en lugar de «la vas a ver acá»; si la lectura falla conserva el texto de siempre. Limitación: «Primeros pasos» solo lo ven administradores (quien tiene `onboarding_counts`), así que una cuenta sin persona que no sea administradora ve el pedido de vínculo en Disponibilidad y Confirmaciones, no ahí.
+L11 (2026-11-12, propietario): «Dejalo pendiente, seguí con T10»: «Primeros pasos» para no administradores queda en PENDIENTES.
+L12 T10: entrada «Vínculo cuenta–persona» en `DECISIONS.md`, regla en el plan de la etapa 1 (§1 «Reglas que cambian»), cierre en `PENDIENTES.md` §1 y `STATUS.md`. S11 pedía también el acta: no se toca (documento de entrada del propietario); queda anotado. Verificación: documentos pasivos, lectura estructural y `npm run check`.
