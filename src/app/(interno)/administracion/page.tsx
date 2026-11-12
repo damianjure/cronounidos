@@ -1,3 +1,4 @@
+import { nameCollisions } from "@/lib/account-labels";
 import { loadTeamRequestInbox } from "@/lib/team-request-inbox";
 import { TeamRequestInbox } from "@/components/team-request-inbox";
 import { notFound } from "next/navigation";
@@ -145,6 +146,13 @@ export default async function Admin({
     "data-view": name,
     "data-active": view === name,
   });
+  // Two accounts may share a visible name: the e-mail tells them apart.
+  const sharedName = nameCollisions(
+    (members ?? []).map((m) => ({
+      name: (m.profiles as unknown as { display_name: string | null } | null)
+        ?.display_name,
+    })),
+  );
   const pendingMembers = (data ?? []).filter(
     (m) =>
       !accessRequests.some(
@@ -396,6 +404,15 @@ export default async function Admin({
                     {m.status === "approved" ? "Aprobado" : "Suspendido"}
                   </span>
                 </h3>
+                {sharedName(
+                  (m.profiles as unknown as { display_name: string | null })
+                    ?.display_name,
+                ) && (
+                  <p className="muted" data-testid="account-email">
+                    {(m.profiles as unknown as { email: string | null })
+                      ?.email || "Correo no disponible"}
+                  </p>
+                )}
                 <p>
                   <Link
                     className="button button-outline"

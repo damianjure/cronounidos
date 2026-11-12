@@ -33,6 +33,7 @@ const rows: Record<string, unknown[]> = {
   ],
 };
 let pendingRows: unknown[] = [];
+let memberRows: unknown[] | null = null;
 let inbox: unknown = true;
 const mount = () => {
   m.access.mockResolvedValue({
@@ -57,30 +58,32 @@ const mount = () => {
           Promise.resolve({
             error: null,
             data:
-              table === "memberships"
-                ? notPending
-                  ? [
-                      {
-                        user_id: uid(1),
-                        status: "approved",
-                        profiles: {
-                          display_name: "Damián",
-                          person_id: null,
-                          email: "d@x",
+              table === "memberships" && notPending && memberRows
+                ? memberRows
+                : table === "memberships"
+                  ? notPending
+                    ? [
+                        {
+                          user_id: uid(1),
+                          status: "approved",
+                          profiles: {
+                            display_name: "Damián",
+                            person_id: null,
+                            email: "d@x",
+                          },
                         },
-                      },
-                      {
-                        user_id: uid(2),
-                        status: "approved",
-                        profiles: {
-                          display_name: "Ana",
-                          person_id: null,
-                          email: "a@x",
+                        {
+                          user_id: uid(2),
+                          status: "approved",
+                          profiles: {
+                            display_name: "Ana",
+                            person_id: null,
+                            email: "a@x",
+                          },
                         },
-                      },
-                    ]
-                  : pendingRows
-                : (rows[table] ?? []),
+                      ]
+                    : pendingRows
+                  : (rows[table] ?? []),
           }).then(ok);
         return c;
       },
@@ -92,6 +95,7 @@ const render = async (params: Record<string, string> = {}) =>
 beforeEach(() => {
   vi.resetAllMocks();
   pendingRows = [];
+  memberRows = null;
 });
 
 it("renders the four sections with the current one marked", () => {
@@ -266,4 +270,30 @@ it("the second level of Accesos is underlined, not another row of pills", () => 
   expect(css).toMatch(
     /\.admin-views a\[aria-current="page"\] \{\s*border-bottom-color: var\(--accent\)/,
   );
+});
+
+// V2 E13 · D4 (acta L2305): two accounts with the same visible name cannot be
+// told apart in the list; the e-mail goes next to the name only then.
+const account = (n: number, name: string, email: string) => ({
+  user_id: uid(n),
+  status: "approved",
+  profiles: { display_name: name, person_id: null, email },
+});
+it("shows the e-mail of accounts that share a visible name", async () => {
+  memberRows = [
+    account(1, "Ana", "ana.uno@x"),
+    account(2, "Ana", "ana.dos@x"),
+    account(3, "Beto", "beto@x"),
+  ];
+  mount();
+  const html = await render();
+  expect(html).toContain("ana.uno@x");
+  expect(html).toContain("ana.dos@x");
+  expect(html).not.toContain("beto@x");
+});
+it("keeps the list as it was when no name repeats", async () => {
+  memberRows = [account(1, "Ana", "ana@x"), account(2, "Beto", "beto@x")];
+  mount();
+  const html = await render();
+  expect(html).not.toContain('data-testid="account-email"');
 });
