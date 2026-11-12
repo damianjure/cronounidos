@@ -9,10 +9,14 @@ import Availability from "../src/app/(interno)/disponibilidad/page";
 
 const me = "00000000-0000-4000-8000-0000000000aa";
 const ana = "00000000-0000-4000-8000-0000000000b1";
-function setup(admin: boolean, personId: string | null = null) {
+function setup(
+  admin: boolean,
+  personId: string | null = null,
+  people: unknown[] = [{ id: ana, first_name: "Ana", last_name: "Ficticia" }],
+) {
   const tables: Record<string, unknown> = {
     profiles: { person_id: personId, display_name: "Cuenta Ficticia" },
-    people: [{ id: ana, first_name: "Ana", last_name: "Ficticia" }],
+    people,
   };
   const query = (table: string) => {
     const q: Record<string, unknown> = {
@@ -172,4 +176,36 @@ it("still offers the add-days form with its fields after becoming a controlled f
   expect(html).toContain('name="note"');
   expect(html).toContain("Guardar días");
   expect(html).toContain("Solo la ven");
+});
+
+it("offers an administrator with an empty directory «Crear mi persona», not an empty selector", async () => {
+  setup(true, null, []);
+  const base = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation(async (name: string, ...rest: unknown[]) =>
+    name === "ensure_my_person"
+      ? { data: { linked: false, reason: "ambiguous" }, error: null }
+      : base(name, ...rest),
+  );
+  const html = await render();
+  expect(html).not.toContain("Elegí una persona");
+  expect(html).not.toContain('name="personId"');
+  expect(html).toContain("Crear mi persona");
+});
+it("keeps the selector for an administrator whose directory has people", async () => {
+  setup(true);
+  const html = await render();
+  expect(html).toContain("Elegí una persona");
+  expect(html).not.toContain("Crear mi persona");
+});
+it("never offers «Crear mi persona» to a non administrator", async () => {
+  setup(false, null, []);
+  const html = await render();
+  expect(html).not.toContain("Crear mi persona");
+  expect(html).toContain("Pedir vínculo");
+});
+it("explains a failed creation with a message and no dead end", async () => {
+  setup(true, null, []);
+  const html = await render({ error: "crear" });
+  expect(html).toContain('role="alert"');
+  expect(html).toContain("Crear mi persona");
 });

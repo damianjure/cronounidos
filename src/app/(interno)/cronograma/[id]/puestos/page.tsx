@@ -166,6 +166,11 @@ export default async function Positions({
       })),
     ),
   );
+  // Coverage counts required posts only. When there are none but activity
+  // leaders still wait for an answer, say it so both read as one picture.
+  const pendingLeaders = blockPeople.filter(
+    (a) => a.status === "pending",
+  ).length;
   return (
     <>
       <div className="page-heading">
@@ -191,6 +196,14 @@ export default async function Positions({
           <span style={{ width: `${coverage.percent}%` }} />
         </div>
         <p className="coverage-state">{coverageStateLabel(coverage)}</p>
+        {coverage.total === 0 && pendingLeaders > 0 && (
+          <p>
+            {pendingLeaders === 1
+              ? "1 responsable de actividad por confirmar"
+              : `${pendingLeaders} responsables de actividades por confirmar`}
+            . <Link href="#responsables-actividades">Ver responsables</Link>
+          </p>
+        )}
       </section>
       <details className="page-help">
         <summary>Cómo se actualizan los puestos y su cobertura</summary>
@@ -271,7 +284,11 @@ export default async function Positions({
           ))}
         </ul>
       </section>
-      <section className="panel" style={{ marginTop: 24 }}>
+      <section
+        className="panel"
+        id="responsables-actividades"
+        style={{ marginTop: 24 }}
+      >
         <h2>Responsables de actividades</h2>
         {view.closed ? (
           <p>

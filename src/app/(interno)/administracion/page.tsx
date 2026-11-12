@@ -8,7 +8,6 @@ import { avatarUrls } from "@/lib/profile-photo";
 import { birthdayLabel } from "@/lib/profile";
 import Link from "next/link";
 import {
-  ProvisionAccountForm,
   DirectoryRequestControls,
   InvitationActions,
 } from "@/components/directory/access-forms";
@@ -258,11 +257,19 @@ export default async function Admin({
         </div>
         <div {...section("invitar")}>
           <section className="panel auth-form">
-            <h2>Alta o invitación</h2>
+            <h2>Invitar a alguien</h2>
             <p className="muted">
-              La cuenta queda pendiente hasta que la apruebes.
+              Se invita desde Personas: primero la persona en el directorio
+              («Agregar persona») y después su acceso, en un solo lugar. Quien
+              recibe una invitación entra directo; sin invitación, la cuenta
+              queda pendiente hasta que Administración la apruebe.
             </p>
-            <ProvisionAccountForm />
+            <Link
+              className="button button-outline"
+              href="/personas?view=personas"
+            >
+              Ir a Personas
+            </Link>
           </section>
         </div>
       </div>

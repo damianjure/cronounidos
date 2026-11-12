@@ -27,17 +27,22 @@ Nada de esto se programa sin una respuesta.
 Origen: revisión de UX en producción del 12/11/2026. Los dos de severidad 4 impiden usar la app con una cuenta nueva.
 
 - [ ] **Aplicar a producción la migración `20261119130000_ensure_my_person`** y comprobar el vínculo entre cuenta y persona. Está en el repo (`68ee882`) y no aplicada. Antes, revisión de `rls-reviewer`. *(Sev. 4; la lleva la sesión que arregla el vínculo.)*
-- [ ] **«Tu persona en el directorio» sin callejón.** Si la lista está vacía, ofrecer crearla, no obligar a elegir. *(Sev. 4; Disponibilidad.)*
-- [ ] **«Alta o invitación» crea la persona** o la busca antes de crear una nueva, en vez de dejar una cuenta sin persona. Quitar el nombre provisorio «Nueva persona». *(Sev. 4.)*
-- [ ] **Personas con 0 personas:** no culpar a un permiso; ofrecer «Agregar persona». *(Sev. 3.)*
-- [ ] **Una sola vía para invitar** (hoy «Invitar con acceso» en Personas y «Alta o invitación» en Administración). *(Sev. 2.)*
-- [ ] **Textos de aprobación que se contradicen:** unificar lo que dicen Administración, ingreso y alta sobre si «un líder aprueba» o la invitación entra directo; quitar el aviso repetido en la pantalla de alta. *(Sev. 3 y 1.)*
-- [ ] **Confirmación de publicar:** decir que la reunión aparece en la agenda pública; mostrar pendientes y destinatarios (pedido de la etapa 7, S3); explicar «No se avisará a nadie» cuando las personas asignadas no tienen cuenta. En el editor, «Publicar» hoy es el botón principal grande: revisar su jerarquía. *(Sev. 3, dos hallazgos.)*
-- [ ] **Puestos:** «0 de 0 puestos requeridos confirmados» convive con responsables «Pendiente» en las actividades; que cobertura y asignaciones se lean como una sola cosa. *(Sev. 3.)*
-- [ ] **Mi área** abre «Multimedia» sin explicar por qué ni dejar cambiar de área. *(Sev. 3.)*
-- [ ] **Confirmaciones** promete «la vas a ver acá» a quien no tiene persona vinculada. *(Sev. 3; se resuelve al cerrar el vínculo.)*
-- [ ] **«Primeros pasos»** debe incluir vincular la cuenta. *(Sev. 2.)*
+- [x] **«Tu persona en el directorio» sin callejón.** Si la lista está vacía, ofrecer crearla, no obligar a elegir. *(Sev. 4; Disponibilidad.)* **Hecho 12/11/2026 (E12 T1):** «Crear mi persona» para Administración con directorio vacío; salida para el resto.
+- [x] **«Alta o invitación» crea la persona** o la busca antes de crear una nueva, en vez de dejar una cuenta sin persona. Quitar el nombre provisorio «Nueva persona». *(Sev. 4.)* **Hecho (E12 T3 y T4):** el alta de Personas ofrece «Usar esta persona» y el canje del enlace vincula por correo verificado y pide el nombre (`needs_name`). **La migración `20261120090000` no está aplicada.**
+- [x] **Personas con 0 personas:** no culpar a un permiso; ofrecer «Agregar persona». *(Sev. 3.)* **Hecho (E12 T2).**
+- [x] **Una sola vía para invitar** (hoy «Invitar con acceso» en Personas y «Alta o invitación» en Administración). *(Sev. 2.)* **Hecho en Administración (E12 T3):** enlaza a Personas. Falta lo del panel del Responsable (abajo).
+- [x] **Textos de aprobación que se contradicen:** unificar lo que dicen Administración, ingreso y alta sobre si «un líder aprueba» o la invitación entra directo; quitar el aviso repetido en la pantalla de alta. *(Sev. 3 y 1.)* **Hecho (E12 T5)** con el texto «Si te invitaron, entrás directo. Si no, Administración revisa tu cuenta.»; **falta que el propietario lo valide.**
+- [x] **Confirmación de publicar:** decir que la reunión aparece en la agenda pública; mostrar pendientes y destinatarios (pedido de la etapa 7, S3); explicar «No se avisará a nadie» cuando las personas asignadas no tienen cuenta. En el editor, «Publicar» hoy es el botón principal grande: revisar su jerarquía. *(Sev. 3, dos hallazgos.)* **Hecho (E12 T6):** agenda pública, causa de «No se avisará a nadie» y «Publicar» como botón secundario. **La migración `20261120100000` no está aplicada.**
+- [x] **Puestos:** «0 de 0 puestos requeridos confirmados» convive con responsables «Pendiente» en las actividades; que cobertura y asignaciones se lean como una sola cosa. *(Sev. 3.)* **Hecho (E12 T7).**
+- [x] **Mi área** abre «Multimedia» sin explicar por qué ni dejar cambiar de área. *(Sev. 3.)* **Hecho (E12 T8).**
+- [x] **Confirmaciones** promete «la vas a ver acá» a quien no tiene persona vinculada. *(Sev. 3; se resuelve al cerrar el vínculo.)* **Hecho (E12 T9).**
+- [x] **«Primeros pasos»** debe incluir vincular la cuenta. *(Sev. 2.)* **Hecho (E12 T9)** para quien ve «Primeros pasos» (administradores).
 - [ ] **Datos reales en el directorio.** Producción tiene 0 personas; sin ellas no hay asignaciones ni confirmaciones. *(Depende de la decisión del propietario sobre quién las carga.)*
+- [ ] **Aplicar a producción las migraciones de E12** `20261120090000_member_link_person_lookup` y `20261120100000_summary_assigned_without_account`, después de `20261119130000_ensure_my_person`. Pasaron por `rls-reviewer` sin bloqueantes; requieren el «sí» del propietario.
+- [ ] **Panel «Invitar al equipo» del Responsable:** que reutilice el componente de Personas acotado a su equipo (P5; quedó fuera de E12 T3).
+- [ ] **Retirar `provisionUser`** (`administracion/actions.ts`): ningún código lo usa, solo `tests/admin-provision.test.ts`. Acción de servidor exportada: decide el propietario.
+- [ ] **«Primeros pasos» para quien no es administrador** (hoy solo lo ve quien tiene `onboarding_counts`). Decisión de producto; Inicio también lo toca E13.
+- [ ] **Verificación de E12 que falta:** `npm run test:concurrency` para el canje de enlace; E2E (`tests/e2e-auth/unified-person.spec.ts` ampliado; los dos E2E cuyo texto cambió de aprobación no se corrieron); verificación independiente de T4 aparte de `rls-reviewer`; casos de T4 sin probar (persona de otra organización, invitación viva de otra cuenta); ninguna pantalla vista en navegador.
 
 ## 2. Defectos y pulido ya identificados
 
@@ -73,7 +78,7 @@ Origen: partes B y C. Ordenado por cuánto afecta al uso de los domingos. Cada �
 - [ ] **Suspensión y eliminación de cuenta:** la suspensión existe; falta eliminar y la presentación acordada (L959–963).
 - [ ] **Retirar un equipo invitado ya aceptado** (L1636–1646). Declarado como no hecho en `STATUS.md`.
 - [ ] **Invitación a varios equipos con aceptar o rechazar por equipo; cancelar por equipo; aviso a quien invitó e historial** (L645, 659, 661–665), según lo que se decida en la sección 0.
-- [ ] **Vínculo cuenta↔persona:** definirlo por escrito en el acta y en el plan (hoy ninguno lo hace) y dejarlo en `DECISIONS.md`.
+- [x] **Vínculo cuenta↔persona:** definirlo por escrito en el acta y en el plan (hoy ninguno lo hace) y dejarlo en `DECISIONS.md`. **Hecho en `DECISIONS.md` y en el plan de la etapa 1 (E12 T10, 12/11/2026); falta el acta, que no lo define.**
 
 **Después:**
 

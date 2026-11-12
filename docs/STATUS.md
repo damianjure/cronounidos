@@ -16,6 +16,18 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 - **No hecho:** «Letra copiada» (E20 T9); «Ceder a…» del vivo (E15 T9); pantalla de tipos de reunión (E19 T9).
 - **Decisiones al implementar:** T3 deja «Falta cerrar la reunión» para quien sí puede cerrar; la guardia de las seis pantallas de T1 comprueba el código porque son componentes de servidor con base; «Tipo» y «Serie» sin opciones se ocultan sin enlace (solo «Plantilla» lo tiene); el alta ya no valida la clave contra el nombre (la política sigue rechazándola contra el correo y, al cambiarla, contra el nombre guardado).
 
+
+### V2 E12 · Usable en producción — 12/11/2026 (rama `feat/v2-e12-usable`, 11 commits con este, sin push)
+
+Especificación y registro: [odd/tasks/v2-e12-usable.md](../odd/tasks/v2-e12-usable.md). Plan: [V2-PLAN-ETAPAS-12-21](V2-PLAN-ETAPAS-12-21.md) §3. Regla del vínculo: [DECISIONS.md](DECISIONS.md#vínculo-cuenta–persona--12112026-v2-e12). **No se aplicó nada a producción ni a ninguna base.**
+
+- **Hecho (T1 a T10):** Disponibilidad con «Crear mi persona» si el directorio está vacío; Personas vacía sin culpar a un permiso; alta de Personas que ofrece «Usar esta persona» y Administración que enlaza a Personas (se retiraron `ProvisionAccountForm` y `provisionAccountInline`); canje del enlace que busca la persona por correo verificado y pide el nombre (`needs_name`) en lugar de «Nueva persona»; texto único de acceso; confirmación de publicar con agenda pública y causa del «No se avisará a nadie», con «Publicar» como botón secundario; Puestos con responsables pendientes; Mi área abre el equipo propio; Confirmaciones sin persona y paso «Vincular tu cuenta a tu persona».
+- **Migraciones nuevas (no aplicadas):** `20261120090000_member_link_person_lookup.sql` (T4) y `20261120100000_summary_assigned_without_account.sql` (T6). Las dos pasaron por `rls-reviewer` sin bloqueantes. Ya había otra sin aplicar: `20261119130000_ensure_my_person.sql`.
+- **Verificado:** `npm run check` en verde en cada tarea (último: 2802 tests, build); `npm run test:rls` en verde tras T4 (985 tests, PGlite); pruebas escritas antes del cambio y vistas fallar en cada regla nueva.
+- **No verificado:** `npm run test:concurrency`; los E2E (dos cambiaron de texto y no se corrieron); verificación independiente de T4 aparte de `rls-reviewer`; casos de T4 con persona de otra organización o invitación viva de otra cuenta; ninguna pantalla vista en navegador; el texto de acceso del propietario sin validar.
+- **No hecho:** panel «Invitar al equipo» del Responsable con el componente de Personas; retirar `provisionUser`; «Primeros pasos» para no administradores (ver [PENDIENTES.md](PENDIENTES.md) §1).
+- **Riesgo:** T4 ítems 2 y 3 (canje de invitación; decisión del propietario de vincular por correo verificado sin membresía previa); T6, campos opcionales en `meeting_summary`.
+
 ### Vínculo automático cuenta–persona — 12/11/2026 (rama `fix/vinculo-cuenta-persona`, sin commit ni push)
 
 - **Problema (visto en producción):** el directorio tenía 0 personas y las 2 cuentas estaban sin vincular; Disponibilidad pedía elegir «Tu persona en el directorio» de una lista vacía, sin salida. Solo el enlace de Integrantes creaba la persona.

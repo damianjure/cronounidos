@@ -21,13 +21,13 @@ import MyArea from "../src/app/(interno)/mi-area/page";
 
 const uid = (n: number) =>
   `30000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
-const chain = (result: () => unknown) => {
+const chain = (result: () => unknown, rows: unknown[] = []) => {
   const c: Record<string, unknown> = {};
   for (const k of ["select", "eq", "gte", "in", "order"]) c[k] = () => c;
   c.limit = () => Promise.resolve(result());
   c.maybeSingle = () => Promise.resolve(m.byId());
   c.then = (ok: (v: unknown) => unknown) =>
-    Promise.resolve({ data: [], error: null }).then(ok);
+    Promise.resolve({ data: rows, error: null }).then(ok);
   return c;
 };
 const mount = (areas: { teamId: string; name: string; level: string }[]) => {
@@ -210,4 +210,52 @@ it("an empty but successful list still says there are no meetings", async () => 
   const html = await render();
   expect(html).toContain("No hay próximas reuniones para preparar");
   expect(html).not.toContain("Reintentar");
+});
+
+// Admin and Programa Responsable see every team; the page must open their own
+// and say why they see the others.
+const teamRows = [
+  { id: uid(11), name: "Multimedia", area_key: null },
+  { id: uid(10), name: "Música", area_key: null },
+  { id: uid(12), name: "Programa", area_key: "program" },
+];
+function mountPrivileged(
+  context: Record<string, unknown>,
+  areas: { teamId: string; name: string; level: string }[],
+) {
+  mount(areas);
+  m.nav.mockResolvedValue({ special: null, areas, ...context });
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    user: { id: "u" },
+    client: {
+      rpc: () =>
+        Promise.resolve({ data: null, error: { message: "Forbidden" } }),
+      from: (table: string) =>
+        table === "teams" ? chain(m.meetings, teamRows) : chain(m.meetings),
+    },
+  });
+}
+it("opens an administrator's own team first and explains why every area is listed", async () => {
+  mountPrivileged({ admin: true, programLevel: null }, [
+    { teamId: uid(10), name: "Música", level: "collaborator" },
+  ]);
+  const html = await render();
+  expect(html).toContain("Mi área · Música");
+  expect(html).toContain("Ves todas las áreas porque sos Administración");
+  expect(html).toMatch(/<select[^>]*name="area"/);
+});
+it("says which area it opened and how to change it when the privileged person has no team", async () => {
+  mountPrivileged({ admin: false, programLevel: "responsible" }, []);
+  const html = await render();
+  expect(html).toContain("Mi área · Multimedia");
+  expect(html).toContain(
+    "Ves todas las áreas porque sos Responsable de Programa",
+  );
+  expect(html).toContain("Elegí otra en «Área»");
+});
+it("an Integrante gets no explanation: they only have their own areas", async () => {
+  mount([{ teamId: uid(10), name: "Música", level: "collaborator" }]);
+  expect(await render()).not.toContain("Ves todas las áreas");
 });

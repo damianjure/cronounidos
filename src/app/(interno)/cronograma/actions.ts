@@ -77,6 +77,8 @@ export async function readEditorSnapshot(
 // no se disfraza de «sin pendientes»: el editor pide reintentar antes de publicar.
 const previewSchema = z.object({
   recipients: z.number(),
+  assignedWithoutAccount: z.number().optional(),
+  onPublicAgenda: z.boolean().optional(),
   positions: z.object({
     unassigned: z.number(),
     pending: z.number(),

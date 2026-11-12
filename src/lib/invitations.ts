@@ -60,6 +60,8 @@ const joinMessages: Record<string, string> = {
   suspended: "Tu cuenta está suspendida. Hablá con un administrador.",
   identity_conflict:
     "Tu cuenta ya está vinculada a otra persona de otra organización. Hablá con un administrador.",
+  needs_name:
+    "Antes de unirte, completá tu nombre en «Tus datos». El enlace no se usó.",
   already_member: "Ya sos parte de este equipo. El enlace no se usó.",
 };
 export function linkJoinMessage(reason: string | undefined) {

@@ -30,14 +30,14 @@ it.each(["email", "google"])(
       await Profile({ searchParams: Promise.resolve({}) }),
     );
     expect(html).toContain("Tu cuenta ya está aprobada");
-    expect(html).not.toContain("un líder la aprueba aparte");
+    expect(html).not.toContain("Administración la revisa aparte");
   },
 );
 it("still explains approval to a pending account", async () => {
   m.access.mockResolvedValue({ state: "pending", user: { id: "u" } });
   expect(
     renderToStaticMarkup(await Profile({ searchParams: Promise.resolve({}) })),
-  ).toContain("un líder la aprueba aparte");
+  ).toContain("Administración la revisa aparte");
 });
 it("does not freeze account-specific copy at build time", () => {
   expect(dynamic).toBe("force-dynamic");

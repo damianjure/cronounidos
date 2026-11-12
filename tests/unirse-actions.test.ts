@@ -71,6 +71,21 @@ it("a refused link comes back with the reason and keeps the link", async () => {
   await expect(joinTeam(form({ token }))).rejects.toThrow("&r=error");
   expect(m.set).not.toHaveBeenCalled();
 });
+it("without a name in the profile it keeps the link and sends the person to complete their data", async () => {
+  m.rpc.mockResolvedValue({
+    data: { joined: false, reason: "needs_name" },
+    error: null,
+  });
+  await expect(joinTeam(form({ token }))).rejects.toThrow(
+    "REDIRECT:/completar-perfil",
+  );
+  expect(m.set).toHaveBeenCalledWith(
+    "unirse",
+    token,
+    expect.objectContaining({ httpOnly: true, maxAge: 3600 }),
+  );
+  expect(m.rpc).toHaveBeenCalledTimes(1);
+});
 it("«Ahora no» clears the kept link without redeeming", async () => {
   await expect(dismissLink()).rejects.toThrow("REDIRECT:/inicio");
   expect(m.set).toHaveBeenCalledWith(

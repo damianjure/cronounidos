@@ -52,8 +52,14 @@ export default async function Dashboard() {
   }
   // Every approved account gets its own directory person (never a duplicate
   // of one that matches its verified email; that one is still confirmed).
+  // Whether the account has its person feeds «Primeros pasos»; unknown stays null.
+  let linked: boolean | null = null;
   try {
-    await access.client.rpc("ensure_my_person");
+    const ensured = await access.client.rpc("ensure_my_person");
+    const parsed = z
+      .object({ linked: z.boolean() })
+      .safeParse(ensured.error ? null : ensured.data);
+    if (parsed.success) linked = parsed.data.linked;
   } catch {
     /* the page opens as before */
   }
@@ -164,7 +170,7 @@ export default async function Dashboard() {
           ).data,
         )
     : null;
-  const steps = counts?.success ? onboardingSteps(counts.data) : [];
+  const steps = counts?.success ? onboardingSteps(counts.data, { linked }) : [];
   // Finished steps collapse into a count; only what is left is listed.
   const setup = steps.filter((step) => !step.done);
   const zone = "America/Argentina/Buenos_Aires";

@@ -101,6 +101,32 @@ export async function acceptOwnPersonSuggestion() {
   return redirect("/disponibilidad?ok=vinculado");
 }
 
+const ensureReasons = new Set([
+  "ambiguous",
+  "suggestion",
+  "not_approved",
+  "no_profile",
+]);
+// Retries the account's own person creation (E12 T1). The database decides:
+// nothing is accepted from the form and no permission is granted.
+export async function createOwnPerson() {
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const { data, error } = await access.client.rpc("ensure_my_person");
+  const parsed = z
+    .object({ linked: z.boolean(), reason: z.string().optional() })
+    .safeParse(data);
+  if (error || !parsed.success) return redirect("/disponibilidad?error=crear");
+  if (!parsed.data.linked) {
+    const reason = parsed.data.reason ?? "";
+    return redirect(
+      `/disponibilidad?error=${ensureReasons.has(reason) ? `crear_${reason}` : "crear"}`,
+    );
+  }
+  refresh();
+  return redirect("/disponibilidad?ok=vinculado");
+}
+
 // An administrator links their own account to a directory person. The RPC
 // enforces `administer` as well; checking first gives a clear message.
 export async function linkOwnPerson(form: FormData) {

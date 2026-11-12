@@ -20,3 +20,20 @@ it("the timezone is Buenos Aires, a choice in the editor and a fixed default in 
   expect(form).not.toContain('aria-label="Zona horaria"');
   expect(form).toContain('name="timezone"');
 });
+
+it("«Publicar» is not the primary button next to «Guardar ahora»", () => {
+  const publish = [
+    ...editor.matchAll(
+      /<Button([^>]*)onClick=\{\(\) => void requestPublish\(\)\}/g,
+    ),
+  ];
+  expect(publish.length).toBeGreaterThanOrEqual(2);
+  for (const m of publish) expect(m[1]).toContain('variant="outline"');
+  const save = [
+    ...editor.matchAll(
+      /<Button([^>]*)onClick=\{\(\) => void persist\(snapshot\)\}[^>]*>\s*Guardar ahora/g,
+    ),
+  ];
+  expect(save.length).toBeGreaterThanOrEqual(2);
+  for (const m of save) expect(m[1]).not.toContain('variant="outline"');
+});

@@ -28,4 +28,37 @@ describe("ventana de publicación", () => {
   it("sin pendientes no los menciona", () => {
     expect(describePublish(base)).not.toContain("Pendientes");
   });
+  it("sin destinatarios explica la causa cuando hay asignados sin cuenta", () => {
+    const text = describePublish({
+      ...base,
+      recipients: 0,
+      assignedWithoutAccount: 6,
+    });
+    expect(text).toContain("No se avisará a nadie");
+    expect(text).toContain("6 personas asignadas no tienen cuenta");
+  });
+  it("con destinatarios aclara a quién no llega el aviso", () => {
+    const text = describePublish({
+      ...base,
+      recipients: 3,
+      assignedWithoutAccount: 1,
+    });
+    expect(text).toContain("Se avisará a 3 personas");
+    expect(text).toContain("1 persona asignada no tiene cuenta");
+  });
+  it("sin asignados sin cuenta no lo menciona", () => {
+    expect(
+      describePublish({ ...base, assignedWithoutAccount: 0 }),
+    ).not.toContain("no tiene");
+    expect(describePublish(base)).not.toContain("sin cuenta");
+  });
+  it("dice que la reunión aparece en la agenda pública solo si es cierto", () => {
+    expect(describePublish({ ...base, onPublicAgenda: true })).toContain(
+      "La reunión va a aparecer en la agenda pública.",
+    );
+    expect(describePublish({ ...base, onPublicAgenda: false })).not.toContain(
+      "agenda pública.",
+    );
+    expect(describePublish(base)).not.toContain("va a aparecer");
+  });
 });

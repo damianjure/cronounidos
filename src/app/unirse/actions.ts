@@ -39,6 +39,14 @@ export async function joinTeam(form: FormData) {
     (await cookies()).set(LINK_COOKIE, "", { ...cookieOptions(), maxAge: 0 });
     redirect("/inicio");
   }
+  if (!result.error && data?.reason === "needs_name") {
+    // Nothing was consumed: keep the link, ask for the name, come back here.
+    (await cookies()).set(LINK_COOKIE, token, {
+      ...cookieOptions(),
+      maxAge: 60 * 60,
+    });
+    redirect("/completar-perfil");
+  }
   redirect(
     `/unirse?t=${token}&r=${encodeURIComponent(result.error ? "error" : (data?.reason ?? "error"))}`,
   );

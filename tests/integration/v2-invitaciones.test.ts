@@ -733,6 +733,119 @@ describe("the one-use link for Integrantes", () => {
     ).toEqual([{ by: id(U.musicResp) }]);
   });
 
+  const peopleCount = async () =>
+    Number(
+      (
+        await w.db.query<{ n: number }>(
+          `select count(*)::int n from public.people where org_id='${org}'`,
+        )
+      ).rows[0].n,
+    );
+  const unnamed = (n: number) =>
+    w.db.exec(
+      `update public.profiles set first_name=null,last_name=null,display_name='Nueva cuenta' where user_id='${user(n)}'`,
+    );
+  const contact = (n: number, email: string) =>
+    w.db.exec(
+      `insert into public.person_contacts(org_id,person_id,email) values('${org}','${person(n)}','${email}')`,
+    );
+  const personOf = async (n: number) =>
+    (
+      await w.db.query<{ p: string | null }>(
+        `select person_id::text p from public.profiles where user_id='${user(n)}'`,
+      )
+    ).rows[0].p;
+
+  it("without a name it asks for one before redeeming: no «Nueva persona", async () => {
+    const l = await make(U.musicResp, t.music);
+    await newUser(170);
+    await unnamed(170);
+    const before = await peopleCount();
+    expect(await redeem(170, l.token)).toEqual({
+      joined: false,
+      reason: "needs_name",
+    });
+    expect(await peopleCount()).toBe(before);
+    expect(await personOf(170)).toBeNull();
+    expect(await rolesOf(170)).toEqual([]);
+    expect(await linkState(l.id)).toBe("pending");
+    const named = await w.db.query(
+      `select 1 from public.people where first_name='Nueva persona'`,
+    );
+    expect(named.rows).toEqual([]);
+    // After completing the profile the same link works.
+    await w.db.exec(
+      `update public.profiles set first_name='Eva',last_name='Ficticia',display_name='Eva Ficticia' where user_id='${user(170)}'`,
+    );
+    expect(await redeem(170, l.token)).toMatchObject({ joined: true });
+    expect(await personOf(170)).not.toBeNull();
+  });
+
+  it("links the directory person whose contact email is the account's verified email instead of duplicating it", async () => {
+    const l = await make(U.musicResp, t.music);
+    await newPerson(171);
+    await contact(171, mail(172));
+    await newUser(172);
+    const before = await peopleCount();
+    expect(await redeem(172, l.token)).toMatchObject({ joined: true });
+    expect(await peopleCount()).toBe(before);
+    expect(await personOf(172)).toBe(person(171));
+    const inTeam = await w.db.query(
+      `select 1 from public.team_memberships where person_id='${person(171)}' and team_id='${t.music}'`,
+    );
+    expect(inTeam.rows.length).toBe(1);
+  });
+
+  it("an email shared by two people, or a person already linked to another account, is never guessed", async () => {
+    const l = await make(U.musicResp, t.music);
+    await newPerson(173);
+    await newPerson(174);
+    await contact(173, mail(175));
+    await contact(174, mail(175));
+    await newUser(175);
+    const before = await peopleCount();
+    expect(await redeem(175, l.token)).toMatchObject({ joined: true });
+    expect(await peopleCount()).toBe(before + 1);
+    expect([person(173), person(174)]).not.toContain(await personOf(175));
+    const l2 = await make(U.musicResp, t.music);
+    await newPerson(176);
+    await contact(176, mail(177));
+    await newUser(176);
+    await w.db.exec(
+      `update public.profiles set person_id='${person(176)}',org_id='${org}' where user_id='${user(176)}'`,
+    );
+    await newUser(177);
+    expect(await redeem(177, l2.token)).toMatchObject({ joined: true });
+    expect(await personOf(177)).not.toBe(person(176));
+  });
+
+  it("an inactive person, or an unverified account, is never linked by email", async () => {
+    const l = await make(U.musicResp, t.music);
+    await newPerson(178);
+    await contact(178, mail(179));
+    await w.db.exec(
+      `update public.people set active=false where id='${person(178)}'`,
+    );
+    await newUser(179);
+    expect(await redeem(179, l.token)).toMatchObject({ joined: true });
+    expect(await personOf(179)).not.toBe(person(178));
+    await newPerson(180);
+    await contact(180, mail(181));
+    await newUser(181, false);
+    expect(await redeem(181, l.token)).toMatchObject({
+      joined: false,
+      reason: "unverified",
+    });
+    expect(await personOf(181)).toBeNull();
+  });
+
+  it("anon cannot redeem a team link", async () => {
+    const l = await make(U.musicResp, t.music);
+    await expect(
+      w.as(null, `select public.redeem_member_link('${l.token}')`),
+    ).rejects.toThrow();
+  });
+
   it("a link for Programa gives Integrante de Programa and never Responsable or Administración", async () => {
     const l = await make(U.programResp, t.program);
     await newUser(160);

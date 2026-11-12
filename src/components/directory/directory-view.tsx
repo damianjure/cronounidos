@@ -66,6 +66,9 @@ export function DirectoryView({
   const currentPerson = people.find(
     (p) => p.id === (personSheet.current ?? selectedPerson),
   );
+  // An empty list is an empty directory (not a missing permission) when the
+  // user is the one who can load people.
+  const emptyDirectory = people.length === 0 && Boolean(addPerson);
   const params = useSearchParams();
   const filters = directoryFilters(params);
   const { state, team, sort } = filters;
@@ -420,12 +423,16 @@ export function DirectoryView({
             <EmptyState
               title={
                 initialView === "personas"
-                  ? "No encontramos a nadie"
+                  ? emptyDirectory
+                    ? "Todavía no hay personas cargadas"
+                    : "No encontramos a nadie"
                   : "No encontramos equipos"
               }
               hint={
                 initialView === "personas" && people.length === 0
-                  ? "Tu cuenta no puede ver personas de otros equipos."
+                  ? emptyDirectory
+                    ? "Usá «Agregar persona» para cargar la primera."
+                    : "Tu cuenta no puede ver personas de otros equipos."
                   : "Revisá el nombre o quitá los filtros."
               }
             />

@@ -1,5 +1,7 @@
 "use server";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { LINK_COOKIE, isLinkToken } from "@/lib/invitations";
 import { accessContext } from "@/lib/auth";
 import { googlePictureUrl } from "@/lib/avatar";
 import { profileInput } from "@/lib/profile";
@@ -98,6 +100,9 @@ export async function completeProfile(
   // A different extension leaves the old file behind: delete it.
   if (previous && ((path && path !== previous) || remove))
     await removeAvatarFile(client, previous);
+  // A person sent here by a team link comes back to it with the name filled in.
+  if (isLinkToken((await cookies()).get(LINK_COOKIE)?.value))
+    redirect("/unirse");
   redirect(
     access.state === "approved"
       ? "/inicio"

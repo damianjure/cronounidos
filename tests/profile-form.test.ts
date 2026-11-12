@@ -54,7 +54,7 @@ it("email: starts with empty required name fields and an optional phone", () => 
     html.match(new RegExp(`<input[^>]*name="${name}"[^>]*>`))?.[0] ?? "";
   expect(input("firstName")).toContain("required");
   expect(input("phone")).not.toContain("required");
-  expect(html).toContain("Opcional. Solo lo ven los líderes");
+  expect(html).toContain("Opcional. Solo lo ve Administración");
 });
 
 it("Google: the photo block comes first, with the Google box ticked by default", () => {

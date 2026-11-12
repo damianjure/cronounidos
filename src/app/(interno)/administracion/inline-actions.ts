@@ -1,91 +1,9 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireAccess, requireAdmin } from "@/lib/auth";
-import { adminInput } from "@/lib/auth-validation";
-import { fieldErrors, type FormResult } from "@/lib/ux-forms";
-import { provisionAccount } from "@/lib/account-provisioning";
+import { requireAccess } from "@/lib/auth";
+import type { FormResult } from "@/lib/ux-forms";
 import { sendDirectoryInvitation } from "@/lib/directory-invitation";
-export type ProvisionResult = FormResult & {
-  userId?: string;
-  uncertain?: boolean;
-};
-export async function provisionAccountInline(
-  _previous: ProvisionResult,
-  form: FormData,
-): Promise<ProvisionResult> {
-  const a = await requireAccess();
-  if (a.state !== "approved") return { message: "Volvé a ingresar." };
-  let client;
-  try {
-    client = await requireAdmin(a.orgId);
-  } catch {
-    return { message: "No tenés permiso para gestionar accesos." };
-  }
-  const resume = form.get("resumeUserId");
-  if (resume) {
-    const id = z.uuid().safeParse(resume);
-    if (!id.success) return { message: "Identidad inválida." };
-    const result = await client
-      .rpc("register_invited_member", { p_org: a.orgId, p_user: id.data })
-      .then(
-        (result) => result,
-        () => ({ error: true }),
-      );
-    if (result.error)
-      return {
-        message:
-          "La cuenta se conserva; no se pudo recuperar la membresía. No se reenvió correo.",
-        userId: id.data,
-      };
-    revalidatePath("/administracion");
-    return {
-      ok: true,
-      message: "Membresía recuperada sin reenviar correo. Falta aprobación.",
-    };
-  }
-  const parsed = adminInput.safeParse({
-    orgId: a.orgId,
-    email: form.get("email"),
-    displayName: form.get("displayName"),
-    mode: form.get("mode") || undefined,
-  });
-  if (!parsed.success)
-    return {
-      message: "Revisá los campos indicados.",
-      fieldErrors: fieldErrors(parsed.error.issues, {
-        email: { name: "email", message: "Ingresá un correo válido." },
-        displayName: {
-          name: "displayName",
-          message: "Usá entre 2 y 100 caracteres.",
-        },
-      }),
-    };
-  const result = await provisionAccount(parsed.data, client);
-  if (result.code === "configuracion")
-    return {
-      message:
-        "Falta configuración segura del servicio. No se creó una cuenta ni se envió correo.",
-    };
-  if (result.code === "alta")
-    return {
-      message:
-        "No se pudo confirmar la operación. Verificá la cuenta en Supabase Auth antes de volver a intentar; no se borró ninguna identidad.",
-      uncertain: true,
-    };
-  if (result.code === "membresia")
-    return {
-      message:
-        "La cuenta se conserva, pero no se confirmó su membresía. Reintentá solo el registro, sin reenviar correo.",
-      userId: result.userId,
-    };
-  revalidatePath("/administracion");
-  return {
-    ok: true,
-    message:
-      "Invitación solicitada; cuenta pendiente de aprobación. No confirma entrega del correo.",
-  };
-}
 export async function sendDirectoryRequest(
   _previous: FormResult,
   form: FormData,

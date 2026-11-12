@@ -83,10 +83,16 @@ export default async function MyArea({
   const pendingReviews =
     inbox?.success && !inboxResult?.error ? inbox.data : [];
   // Admin and the Programa Responsable follow every area; the rest only their own.
+  // Their own teams come first, so the page opens where they work and not on
+  // whichever team sorts first.
+  const ownIds = new Set(mine.map((x) => x.teamId));
   const areas =
     mine.length && !privileged
       ? mine.map((x) => ({ id: x.teamId, name: x.name }))
-      : teams.map((t) => ({ id: t.id, name: t.name as string }));
+      : [
+          ...teams.filter((t) => ownIds.has(t.id)),
+          ...teams.filter((t) => !ownIds.has(t.id)),
+        ].map((t) => ({ id: t.id, name: t.name as string }));
   if (areas.length === 0)
     return (
       <section className="panel">
@@ -148,6 +154,17 @@ export default async function MyArea({
           <p className="muted">
             Preparación de la reunión, aparte de la cobertura de personas.
           </p>
+          {privileged && (
+            <p className="muted">
+              Ves todas las áreas porque sos{" "}
+              {ctx?.admin ? "Administración" : "Responsable de Programa"}.{" "}
+              {ownIds.has(area.id)
+                ? "Abrimos tu equipo; podés cambiar de área abajo."
+                : params.area
+                  ? "Cambiá de área en «Área»."
+                  : "Abrimos la primera de la lista. Elegí otra en «Área»."}
+            </p>
+          )}
         </div>
         {mine.find((x) => x.teamId === area.id)?.level === "responsible" && (
           <Link

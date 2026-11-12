@@ -47,6 +47,7 @@ No se descartan. **Criterio (P18, 12/11/2026):** ninguno entra en las etapas 12 
 - **Agenda pública sin serie (12/11/2026):** la agenda pública no muestra nombre ni número de serie; queda como hoy y `AGENTS.md:21` no cambia. Contradice el acta (L1786, aprobado en L1833). El nombre y el número de serie se siguen mostrando juntos dentro de la reunión.
 
 - **Nombre del equipo «Stream» (12/11/2026):** pasa a llamarse «Transmisión» solo en el nombre visible (la clave interna `stream` no cambia), para distinguirlo de «Sonido Stream». El acta (L66) lo llama «Stream».
+- **Vínculo cuenta–persona (12/11/2026):** una cuenta aprobada tiene su propia persona del directorio; si ya hay una con su correo verificado no se crea otra, y el canje del enlace de Integrantes nunca crea «Nueva persona»: sin nombre pide completarlo antes. Vincular no da permisos. El detalle está en [DECISIONS.md](DECISIONS.md#vínculo-cuenta–persona--12112026-v2-e12). El acta no lo define.
 
 ## 2. Qué ya tiene V1 y qué falta
 

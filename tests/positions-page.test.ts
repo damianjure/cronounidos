@@ -64,7 +64,19 @@ const chain = (data: unknown) => {
     Promise.resolve({ data: [], error: null }).then(ok);
   return c;
 };
-const mount = (positions: ReturnType<typeof position>[], closed = false) => {
+const block = (n: number, status: "pending" | "confirmed" | "unavailable") => ({
+  id: uid(500 + n),
+  personId: person(n).id,
+  personName: person(n).name,
+  teamId: uid(900),
+  roleName: "Responsable",
+  status,
+});
+const mount = (
+  positions: ReturnType<typeof position>[],
+  closed = false,
+  blocks: ReturnType<typeof block>[] = [],
+) => {
   m.access.mockResolvedValue({
     state: "approved",
     orgId: "org",
@@ -72,7 +84,12 @@ const mount = (positions: ReturnType<typeof position>[], closed = false) => {
       rpc: (name: string) =>
         Promise.resolve({
           error: null,
-          data: name === "get_meeting_staffing" ? view(positions, closed) : [],
+          data:
+            name === "get_meeting_staffing"
+              ? view(positions, closed)
+              : name === "get_block_staffing"
+                ? blocks
+                : [],
         }),
       from: () =>
         chain({
@@ -261,4 +278,27 @@ it("names the add-positions form «Agregar puestos» and explains crítico, requ
   );
   expect(html).toContain("Requerido: cuenta para la cobertura.");
   expect(html).toContain("Opcional: suma, pero no cuenta para la cobertura.");
+});
+
+it("with no required posts but pending activity leads, the summary says so and links to them", async () => {
+  mount([], false, [
+    block(1, "pending"),
+    block(2, "pending"),
+    block(3, "confirmed"),
+  ]);
+  const html = await render();
+  expect(html).toContain("0 de 0");
+  expect(html).toContain("2 responsables de actividades por confirmar");
+  expect(html).toContain('href="#responsables-actividades"');
+  expect(html).toContain('id="responsables-actividades"');
+});
+it("does not add that line when there are required posts or nothing pending", async () => {
+  mount([position(1, "Guitarra", "required", "pending")], false, [
+    block(1, "pending"),
+  ]);
+  expect(await render()).not.toContain("por confirmar");
+  mount([], false, [block(1, "confirmed")]);
+  expect(await render()).not.toContain("responsables de actividades por");
+  mount([]);
+  expect(await render()).not.toContain("responsables de actividades por");
 });

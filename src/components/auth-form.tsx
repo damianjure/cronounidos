@@ -1,4 +1,5 @@
 "use client";
+import { ACCESS_NOTE } from "@/lib/access-note";
 import { revokeOfflineIdentity } from "@/lib/offline/identity";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import Link from "next/link";
@@ -51,7 +52,7 @@ export function AuthForm({
       <h1>{heading ?? title}</h1>
       {mode === "signup" && (
         <p className="muted" style={{ marginTop: 12 }}>
-          Después de crearla, un líder aprueba tu cuenta.
+          {ACCESS_NOTE}
         </p>
       )}
       {mode === "login" && googleEnabled && <GoogleSignInButton lead />}
@@ -151,11 +152,7 @@ export function AuthForm({
         </Button>
       </form>
       {googleEnabled && mode === "signup" && <GoogleSignInButton />}
-      {mode === "login" && (
-        <p className="muted">
-          ¿Primera vez? Un líder aprueba tu cuenta antes de que puedas entrar.
-        </p>
-      )}
+      {mode === "login" && <p className="muted">¿Primera vez? {ACCESS_NOTE}</p>}
       <div className="auth-links">
         {mode === "update" && (
           <Link href="/recuperar">¿El enlace venció? Pedí uno nuevo</Link>
@@ -240,13 +237,7 @@ function GoogleSignInButton({ lead = false }: { lead?: boolean }) {
       <p className="muted">
         Google comparte tu nombre, correo y foto. No pedimos nada más.
       </p>
-      {lead ? (
-        <p className="auth-divider muted">o con tu correo</p>
-      ) : (
-        <p className="muted">
-          Si es tu primera vez, un líder aprueba tu cuenta.
-        </p>
-      )}
+      {lead ? <p className="auth-divider muted">o con tu correo</p> : null}
     </form>
   );
 }
