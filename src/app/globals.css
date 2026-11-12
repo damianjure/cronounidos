@@ -5354,3 +5354,58 @@ h3:has(> .pill) {
 .live-bar small { display: block; color: var(--emphasis-muted); font-size: var(--text-xs); }
 .live-bar-pulse { width: 10px; height: 10px; border-radius: 99px; background: var(--emphasis-fg); flex: none; }
 .home-todo li { padding-block: var(--space-2); }
+
+/* ---- Cronograma como línea de tiempo (láminas 2A–2C) ---- */
+.agenda-list > li:not(.agenda-section) {
+  position: relative;
+  padding-left: var(--space-5);
+}
+.agenda-list > li:not(.agenda-section)::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+.agenda-list > li:not(.agenda-section)::after {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 22px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--panel);
+  border: 2px solid var(--control);
+}
+.agenda-list > li:has(.agenda-tag)::after {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.agenda-list > li:not(.agenda-section) > .agenda-row {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left-width: 1px;
+  border-radius: var(--radius);
+  margin: var(--space-1) 0;
+  padding: var(--space-3) var(--space-4);
+}
+.agenda-list > li:has(.agenda-tag) > .agenda-row {
+  background: var(--wash);
+  border-color: var(--accent);
+  border-width: 2px;
+}
+.agenda-row time { color: var(--muted); font-weight: var(--weight-strong); }
+.agenda-list > li.agenda-folded {
+  padding-left: var(--space-5);
+  min-height: 32px;
+  align-items: center;
+  border-left: 2px solid var(--line);
+  margin-left: 7px;
+  padding-left: var(--space-4);
+}
+.agenda-list > li.agenda-folded::before,
+.agenda-list > li.agenda-folded::after { content: none; }
+.agenda-tag { background: var(--accent); color: var(--primary-text); }
