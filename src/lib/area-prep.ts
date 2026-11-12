@@ -152,7 +152,16 @@ export const saveTaskInput = z
       )
       .default(null),
   })
-  .refine((v) => v.responsible === null || v.people.includes(v.responsible), {
-    message: "La responsable debe estar entre las personas asignadas.",
-    path: ["responsible"],
+  // The one who closes is also assigned: choosing «cierra» used to be rejected
+  // when the person was not ticked (acta L1562).
+  .transform((v) => ({
+    ...v,
+    people:
+      v.responsible && !v.people.includes(v.responsible)
+        ? [...v.people, v.responsible]
+        : v.people,
+  }))
+  .refine((v) => v.people.length <= 20, {
+    message: "Una tarea admite hasta 20 personas.",
+    path: ["people"],
   });
