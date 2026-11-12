@@ -440,7 +440,7 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
     .fill(templateName);
   await page.getByRole("button", { name: "Guardar como plantilla" }).click();
   await expect(
-    page.getByRole("heading", { name: new RegExp(templateName) }),
+    page.locator("summary", { hasText: templateName }),
   ).toBeVisible();
 
   const selectedName = `Seleccionada ${suffix}`;
@@ -453,9 +453,9 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
   await page.getByRole("button", { name: "Crear borrador" }).click();
   await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}$/);
   await page.goto("/cronograma/catalogos");
-  const templateRow = page.locator("li").filter({
-    has: page.getByRole("heading", { name: new RegExp(templateName) }),
-  });
+  const templateRow = page
+    .locator("li.catalog-item")
+    .filter({ has: page.locator("summary", { hasText: templateName }) });
   const actionFits = await templateRow.evaluate((row) => {
     const button = row.querySelector<HTMLButtonElement>(
       ".catalog-template-action",
@@ -473,11 +473,16 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
     actionFits.left >= actionFits.rowLeft &&
       actionFits.right <= actionFits.rowRight - 8,
   ).toBe(true);
-  const selective = templateRow.locator("details").filter({
-    has: page.locator("summary", {
-      hasText: "Aplicar v1 a reuniones existentes",
-    }),
-  });
+  // La plantilla es un desplegable que contiene otro: se toma el más interno.
+  const selective = templateRow
+    .locator("details")
+    .filter({
+      has: page.locator("summary", {
+        hasText: "Aplicar v1 a reuniones existentes",
+      }),
+    })
+    .last();
+  await templateRow.locator("summary").first().click();
   await selective.locator("summary").click();
   await selective.getByLabel(new RegExp(selectedName)).check();
   await selective.locator('input[name="confirm"]').check();
@@ -1149,7 +1154,9 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
       if (identity.kind === "member")
         await expect(
           // Desde el 04/11/2026 la ruta sin permiso responde el 404 unificado.
-          tab.getByRole("heading", { name: "No encontramos esta página" }),
+          tab.getByRole("heading", {
+            name: /^No encontramos esta (página|reunión)$/,
+          }),
         ).toBeVisible();
       else {
         await expect(
@@ -1160,9 +1167,19 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
         ).toHaveCount(0);
       }
       await tab.goto("/personas?view=invitaciones");
+      // Sin permiso, la vista de invitaciones responde el 404 unificado.
       await expect(
-        tab.getByRole("heading", { name: "Personas y equipos", exact: true }),
+        tab.getByRole("heading", {
+          name: /^(Personas y equipos|No encontramos esta página)$/,
+          level: 1,
+        }),
       ).toBeVisible();
+      await expect(
+        tab.getByRole("link", {
+          name: "Gestionar invitaciones y accesos",
+          exact: true,
+        }),
+      ).toHaveCount(0);
       await expect(
         tab
           .getByRole("navigation", { name: "Secciones del directorio" })
@@ -1173,30 +1190,32 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
           .locator(".directory")
           .getByText(/Cuenta aprobada|Cuenta pendiente|Sin cuenta vinculada/),
       ).toHaveCount(0);
-      await expect(
-        tab.getByRole("link", {
-          name: "Gestionar invitaciones y accesos",
-          exact: true,
-        }),
-      ).toHaveCount(0);
     } finally {
       await context.close();
     }
   }
   await page.reload();
-  await position.locator("summary", { hasText: /^Reemplazar$/ }).click();
+  // Reemplazar abre una hoja de detalle; el historial está en «Más opciones».
   await position
+    .getByRole("button", { name: "Reemplazar", exact: true })
+    .click();
+  const replaceSheet = page.getByRole("dialog", { name: /^Reemplazar/ });
+  await replaceSheet
     .locator('select[name="personId"]')
     .selectOption(replacement.id);
-  await position.locator('input[name="ack"]').last().check();
-  await position.getByRole("button", { name: "Guardar asignación" }).click();
-  await expect(position).toContainText(
-    `${replacement.first_name} Ficticio · Pendiente`,
-  );
-  await position
-    .locator("summary", { hasText: "Historial de personas" })
+  await replaceSheet.locator('input[name="ack"]').last().check();
+  await replaceSheet
+    .getByRole("button", { name: "Guardar asignación" })
     .click();
-  await expect(position).toContainText("Confirmado · Reemplazado");
+  await expect(position).toContainText(`${replacement.first_name} Ficticio`);
+  await expect(position).toContainText("Pendiente");
+  await position.getByLabel(/^Más opciones de/).click();
+  await page
+    .getByRole("button", { name: "Historial de personas", exact: true })
+    .click();
+  await expect(
+    page.getByRole("dialog", { name: /^Historial de personas/ }),
+  ).toContainText("Confirmado · Reemplazado");
   const emptyMeeting = await client.rpc("create_editor_meeting", {
     p_org: org,
     p_metadata: {
