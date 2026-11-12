@@ -1022,6 +1022,8 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
   await expect(
     page.getByRole("heading", { name: "Solapamientos", exact: true }),
   ).toBeVisible();
+  // La excepción vive en un desplegable «Registrar excepción con motivo».
+  await page.getByText("Registrar excepción con motivo").first().click();
   const exception = page
     .locator("form")
     .filter({ has: page.locator('textarea[name="reason"]') })
@@ -1059,10 +1061,12 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
   });
   await expect(position).toContainText("Crítico");
   await expect(position).toContainText("Vacante");
-  await position.locator("summary", { hasText: /^Asignar$/ }).click();
-  await position.locator('select[name="personId"]').selectOption(person.id);
-  await position.locator('input[name="ack"]').last().check();
-  await position.getByRole("button", { name: "Guardar asignación" }).click();
+  // «Asignar» abre una hoja de detalle (diálogo).
+  await position.getByRole("button", { name: "Asignar", exact: true }).click();
+  const assignSheet = page.getByRole("dialog", { name: /^Asignar/ });
+  await assignSheet.locator('select[name="personId"]').selectOption(person.id);
+  await assignSheet.locator('input[name="ack"]').last().check();
+  await assignSheet.getByRole("button", { name: "Guardar asignación" }).click();
   await expect(position).toContainText("Pendiente");
   expect(
     (

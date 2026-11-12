@@ -46,6 +46,18 @@ describe("Pastor lee mensajes de la agenda publicada", () => {
     expect(await ids(U.pastor, "messages", "id")).toEqual([pub]);
     expect(await ids(U.pastor, "block_messages", "message_id")).toEqual([pub]);
   });
+  it("no lee mensajes de un programa paralelo (hija)", async () => {
+    await w.db.exec(
+      `insert into public.messages(id,org_id,title) values('${id(954)}','${org}','De la hija');
+       insert into public.meetings(id,org_id,title,date,start_local_time,parent_meeting_id) values('${id(965)}','${org}','Hija','2031-03-02','10:00','${id(960)}');
+       insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time) values('${id(966)}','${org}','${id(965)}',1,'${id(1)}',now(),'Hija','2031-03-02','10:00');
+       insert into public.meeting_blocks(id,org_id,revision_id,sort_order,name,duration_seconds,client_key) values('${id(967)}','${org}','${id(966)}',0,'BH',60,'${id(972)}');
+       insert into public.block_messages(org_id,block_id,message_id) values('${org}','${id(967)}','${id(954)}');
+       update public.meeting_revisions set published_at=now() where id='${id(966)}';
+       update public.meetings set published_revision_id='${id(966)}',status='published' where id='${id(965)}'`,
+    );
+    expect(await ids(U.pastor, "messages", "id")).toEqual([pub]);
+  });
   it("no amplía nada más: canciones cerradas, sin facultad y sin escritura", async () => {
     expect(await count(U.pastor, "songs")).toBe(0);
     expect(await w.can(U.pastor, "read_content")).toBe(false);
