@@ -406,7 +406,11 @@ export default async function Dashboard() {
       )}
       {!(canEdit && nextMeeting) && (
         <section className="panel home-step" aria-labelledby="next-step-title">
-          <p className="home-next-kicker">Tu próximo paso</p>
+          <p className="home-next-kicker">
+            {stepShowsAssignment
+              ? "Tu próxima participación"
+              : "Tu próximo paso"}
+          </p>
           {permissionsFailed ? (
             <p id="next-step-title" className="muted" role="status">
               No pudimos verificar tus permisos. Probá de nuevo en un rato.
@@ -420,14 +424,29 @@ export default async function Dashboard() {
                   {timeLabel(assignments[0].startsAt, zone)}
                 </time>
               </p>
-              <Button asChild>
+              <p>
+                <StatusPill tone="warn" icon="clock">
+                  Por confirmar
+                </StatusPill>
+              </p>
+              <hr className="home-step-rule" />
+              <p>¿Podés confirmar tu participación?</p>
+              <div className="home-step-actions">
+                <Button asChild>
+                  <Link
+                    href={`/confirmaciones?meeting=${assignments[0].id}`}
+                    aria-label={`Responder asignaciones de ${assignments[0].title}`}
+                  >
+                    Confirmo
+                  </Link>
+                </Button>
                 <Link
+                  className="button button-outline"
                   href={`/confirmaciones?meeting=${assignments[0].id}`}
-                  aria-label={`Responder asignaciones de ${assignments[0].title}`}
                 >
-                  Responder
+                  No puedo
                 </Link>
-              </Button>
+              </div>
               {!assignmentsFailed && (
                 <p>
                   <a

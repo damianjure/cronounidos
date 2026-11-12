@@ -5431,3 +5431,25 @@ h3:has(> .pill) {
 .home-meeting-item { display: flex; align-items: center; gap: var(--space-3); }
 .home-card-issues { border-top: 1px solid var(--line); padding-top: var(--space-3); }
 .home-card-issues h3 { margin: 0 0 var(--space-2); font-size: var(--text-md); }
+
+/* Línea de tiempo: nodo con ícono, pestañas segmentadas y notas dirigidas (2A–2C). */
+.agenda-list > li:not(.agenda-section)::after { content: none; }
+.agenda-node { position: absolute; left: -2px; top: 16px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); border: 2px solid var(--control); color: var(--muted); }
+.agenda-list > li { position: relative; }
+.agenda-list > li:has(.agenda-tag) .agenda-node { background: var(--accent); border-color: var(--accent); color: var(--primary-text); }
+.agenda-scope { display: flex; gap: 0; padding: 4px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--panel); }
+.agenda-scope legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.agenda-scope label { position: relative; flex: 1; justify-content: center; text-align: center; border-radius: var(--radius-pill); font-weight: var(--weight-strong); font-size: var(--text-sm); padding-inline: var(--space-2); cursor: pointer; }
+.agenda-scope input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.agenda-scope label:has(input:checked) { background: var(--wash); color: var(--accent); }
+.agenda-scope label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+.meeting-notes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.note-box { background: var(--wash); border-radius: var(--radius-sm); padding: var(--space-3); }
+.note-box p { margin: 0; }
+.note-to { font-size: var(--text-xs); font-weight: var(--weight-bold); color: var(--muted); margin-bottom: var(--space-1) !important; }
+
+.home-step-rule { border: 0; border-top: 1px solid color-mix(in srgb, var(--emphasis-fg) 25%, transparent); margin: var(--space-2) 0; width: 100%; }
+.home-step-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.home-step-actions > * { flex: 1; min-height: 48px; justify-content: center; }
+.home-step .button-outline { background: transparent; color: var(--emphasis-fg); border-color: color-mix(in srgb, var(--emphasis-fg) 55%, transparent); }
+.home-step .st { background: color-mix(in srgb, var(--emphasis-fg) 14%, transparent); color: var(--emphasis-fg); }

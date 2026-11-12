@@ -306,10 +306,11 @@ const integrante = (ids: [string, string][], upcomingId?: string) => {
 it("an Integrante sees one assignment once, as the next step, with no list or repeated to-do", async () => {
   integrante([[A, "Encuentro A"]]);
   const html = renderToStaticMarkup(await Dashboard());
-  expect(html).toContain("Tu próximo paso");
+  expect(html).toContain("Tu próxima participación");
   expect(html).toContain('<h2 id="next-step-title">Encuentro A</h2>');
   expect(html).toContain(`href="/confirmaciones?meeting=${A}"`);
-  expect(html.match(/>Responder</g)).toHaveLength(1);
+  expect(html.match(/>Confirmo</g)).toHaveLength(1);
+  expect(html.match(/>No puedo</g)).toHaveLength(1);
   expect(html.match(/Agregar a mi calendario/g)).toHaveLength(1);
   expect(html).not.toContain("Tus asignaciones");
   expect(html).not.toContain("Otras asignaciones");
@@ -327,7 +328,8 @@ it("with three assignments the first is the step and the other two are «Otras a
   expect(html).toContain('<h2 id="next-step-title">Encuentro A</h2>');
   expect(html).toContain("Otras asignaciones · 2");
   expect(html).not.toContain("Tus asignaciones");
-  expect(html.match(/>Responder</g)).toHaveLength(3);
+  expect(html.match(/>Responder</g)).toHaveLength(2);
+  expect(html.match(/>Confirmo</g)).toHaveLength(1);
   expect(html.match(/Encuentro A/g)).toHaveLength(2); // heading + aria-label
   expect(html.match(/Encuentro B/g)).toHaveLength(2);
   expect(html.match(/Agregar a mi calendario/g)).toHaveLength(1);
