@@ -4,6 +4,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Migraciones de V2 aplicadas a producción — 12/11/2026
+
+- **Hecho (con «sí» explícito del propietario, paso por paso):** respaldo confirmado por el propietario; lecturas previas 1.2–1.6 en la base de producción (proyecto «Crono Unidos»): 0 «Observa», 0 predicadores, 0 Pastores/Producción, 0 interruptores activos, 0 solicitudes. `supabase db push` aplicó las 44 migraciones sin error; ledger en `20261119120000` (186 migraciones); inventario sin cambios salvo el equipo nuevo «Sonido Stream» (6 equipos). Asesor de seguridad: 0 errores y 3 avisos sin revisar uno por uno. La brecha Vercel/base queda cerrada.
+- **No verificado:** ingreso con una cuenta de cada tipo, `/confirmaciones` y el resto de pantallas V2 con sesión en navegador, Google como proveedor y revisión de los 3 avisos del asesor.
+- **Runbook:** la consulta 1.1 usaba `created_at` (no existe); ahora `invited_at`.
+
 ### Cierre V2 — fusión y revisión visual — 12/11/2026
 
 - **Hecho:** PR [#166](https://github.com/damianjure/cronounidos/pull/166) fusionado en `main` (pre-push: lint, tipos, formato y 2744 tests en verde). Vercel ya despliega `main`: producción sirve (o está por servir) el código de V2 contra la base **sin migrar**; ver RUNBOOK-V2 §0.1.
