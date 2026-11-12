@@ -19,11 +19,11 @@ Rama `chore/v2-cierre` (salida de `main`), sin push ni PR. Ruta: inline. Pruebas
 
 ## Tasks
 
-- T0 Entorno: Docker (colima) arriba; stack local de este repo BLOQUEADO por puertos 54321/54322 ocupados por el stack «cronounidos-ux-audit»
+- T0 Entorno: Docker (colima) y stack local de este repo arriba (el stack «cronounidos-ux-audit» se detuvo con permiso del propietario)
 - T1 (S2) verify completo — pendiente
-- T2 (S3) concurrencia real — pendiente
-- T3 (S4) predicador oculto — pendiente
-- T4 (S5) axe — pendiente
+- T2 (S3) concurrencia real — hecho (3/3)
+- T3 (S4) predicador oculto — hecho (D1 resuelto; ver L5)
+- T4 (S5) axe — hecho (escritorio y móvil, claro y oscuro)
 - T5 (S7) ensayo de migración — pendiente
 - T6 (S8) runbook — pendiente
 - T7 (S10) diseño — pendiente
@@ -34,3 +34,9 @@ Rama `chore/v2-cierre` (salida de `main`), sin push ni PR. Ruta: inline. Pruebas
 - L1 (2026-11-11, pedido original, resumido; el texto completo está en la sesión): cerrar la V2 de Crono Unidos en tres partes: A verificación (Docker + stack local, verify con e2e y e2e-auth, concurrencia real, predicador oculto, axe), B preparación de producción (ensayo de migraciones, `docs/RUNBOOK-V2.md`, sin tocar remotos), C detalles de diseño (chips Disponibilidad, tarjeta oscura condicionada, `docs/ROLES-V2.md`). No agregar funciones; no leer `.env`.
 - L2 Entorno: Docker CLI instalado pero el motor no corría; se levantó `colima start` (4 CPU, 6 GB) y se usa `DOCKER_HOST=unix:///Users/damian/.colima/default/docker.sock` solo en esta sesión (el contexto por defecto de Docker apunta a otro socket).
 - L3 Bloqueo: `supabase start` falla (`Bind for 0.0.0.0:54322 failed: port is already allocated`). Los puertos los ocupa un stack previo de otro proyecto local, `cronounidos-ux-audit` (12 contenedores, arrancaron solos con colima). `scripts/run-auth-e2e-local.mjs` y `scripts/lib/local-postgres.mjs` fijan 127.0.0.1:54321/54322, así que no sirve levantar un stack paralelo en otros puertos. Detener ese stack fue denegado por el clasificador de permisos; no se tocó. Se espera decisión del propietario. Nada de la parte A ni del ensayo de la parte B se ejecutó.
+- L4 (2026-11-12) Axe: 2 defectos confirmados y corregidos con prueba: nombre accesible de las iniciales del avatar (`avatar-css-initials.test.ts`) y de la tarjeta del calendario (`calendar-label-in-name.test.ts`, 9b15d91). `v2-axe.spec.ts` pasa 2/2.
+- L5 (2026-11-12) D1 (decidido por el propietario): el Pastor sin `read_content` lee los mensajes de la agenda publicada. Migración `20261119090000_pastor_lee_mensajes.sql` (c22f4f6); la revisión RLS halló una regresión (lectura por bloque de equipo) y una fuga de borrador, corregidas con prueba. Falta una segunda pasada del revisor.
+- L6 (2026-11-12) Suite autenticada completa, escritorio (con la migración D1): 56 pasan, 15 fallan, 6 omitidos. Clasificación (sin tocar código):
+  - Desactualizados confirmados, la cadena que buscan ya no existe en `src/`: «Guardar borrador» (`demo/editor-desktop`, `demo/toast-undo`, `flows` edición parcial), «Abrir en YouTube/Spotify ↗» (`flows` contenidos, `ux-followup`), «Perfil solicitado» (`unified-person`), «Editar definición» (`flows` tipos y plantillas), región «Tus asignaciones» que ahora es «Otras asignaciones» según el estado (`home`).
+  - Probables desactualizados, sin confirmar: `availability` («Asignar» en `details/summary`), `ux-hardening` (el campo «Zona horaria» ya no es un input), `flows` en vivo («No ejecutada» aparece 2 veces), `flows` confirmaciones (región «Asignaciones de …»; el texto sí existe en `confirmaciones/page.tsx`).
+  - Sin clasificar (timeout sin mensaje útil o causa no establecida): `editor-permissions`, `flows` Sprint 3, `feedback` (el enlace «Responder feedback» existe en `inicio/page.tsx:284` pero no aparece tras 30 s: puede ser regresión o el worker del scheduler local).
