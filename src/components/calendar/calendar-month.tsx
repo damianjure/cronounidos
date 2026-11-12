@@ -111,12 +111,20 @@ export function MeetingLink({
   compact?: boolean;
 }) {
   const state = summary(meeting);
+  // The name starts with exactly what is drawn (WCAG 2.5.3) and only then
+  // adds the detail that the compact card leaves out.
+  const detail =
+    state.percentage === null
+      ? "Sin puestos"
+      : `${Math.floor(state.percentage)}%`;
+  const long = `${meeting.typeName ?? "Sin tipo"} · ${state.label}`;
+  const label = `${meeting.startLocalTime ? `${meeting.startLocalTime} · ` : ""}${meeting.title} ${compact ? detail : long}${meeting.draft ? " · Borrador" : ""}${compact ? ` · ${long}` : ""}`;
   return (
     <Link
       className="calendar-meeting"
       data-coverage={state.color}
       title={meeting.title}
-      aria-label={`${meeting.startLocalTime ? `${meeting.startLocalTime} · ` : ""}${meeting.title} · ${meeting.typeName ?? "Sin tipo"} · ${state.label}${meeting.draft ? " · Borrador" : ""}`}
+      aria-label={label}
       href={`/cronograma/${meeting.id}/ver`}
     >
       <span
@@ -128,7 +136,7 @@ export function MeetingLink({
         <strong>
           {meeting.startLocalTime && <time>{meeting.startLocalTime} · </time>}
           {meeting.title}
-        </strong>
+        </strong>{" "}
         <small>
           {compact
             ? state.percentage === null
