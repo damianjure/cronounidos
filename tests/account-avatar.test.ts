@@ -68,7 +68,9 @@ it("uses initials without asking Storage when there is no photo", async () => {
   expect(m.sign).not.toHaveBeenCalled();
   m.state = { initials: "AL", url: null };
   const html = renderToStaticMarkup(AccountAvatar({ path: "/inicio" }));
-  expect(html).toContain(">AL</span>");
+  // Las iniciales se dibujan por CSS (data-initials) para que el nombre accesible
+  // no repita un texto aria-hidden (WCAG 2.5.3).
+  expect(html).toContain('data-initials="AL"');
   expect(html).not.toContain("<img");
 });
 

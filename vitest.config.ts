@@ -6,7 +6,9 @@ export default defineConfig({
     fsModuleCache: false,
     include: ["tests/**/*.test.{ts,mjs}"],
     testTimeout: 30000,
-    hookTimeout: 30000,
+    // Cada prueba de integración reaplica todas las migraciones en PGlite (186);
+    // con las suites en paralelo y cobertura, 30 s ya no alcanzaba (cierre V2).
+    hookTimeout: 120000,
     coverage: {
       provider: "v8",
       include: [
