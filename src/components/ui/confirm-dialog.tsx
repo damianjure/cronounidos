@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 export type ConfirmOptions = {
   title: string;
   description?: string;
+  /** Contenido extra bajo la descripción (p. ej. la tabla de qué cambia). */
+  body?: React.ReactNode;
   confirmLabel: string;
   cancelLabel: string;
 };
@@ -62,6 +64,7 @@ export function useConfirm() {
               {options?.title}
             </AlertDialog.Description>
           )}
+          {options?.body}
           <div className="confirm-actions">
             <AlertDialog.Cancel asChild>
               <Button variant="outline">{options?.cancelLabel}</Button>

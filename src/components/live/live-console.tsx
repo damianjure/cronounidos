@@ -2,7 +2,7 @@
 import { TakeControl } from "@/components/live/take-control";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Ellipsis, LogOut, Monitor } from "lucide-react";
+import { AlertTriangle, Ellipsis, Eye, LogOut, Monitor } from "lucide-react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
 import { AccessDenied } from "@/components/access-denied";
@@ -591,7 +591,9 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           : focus.free && nextName
             ? `Empezar ${nextName}`
             : active
-              ? "Finalizar y avanzar"
+              ? nextName
+                ? `Siguiente: ${nextName}`
+                : "Finalizar y avanzar"
               : "Iniciar siguiente actividad"}
       </Button>
     );
@@ -1062,7 +1064,8 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           aria-label="Control del vivo"
         >
           {watching && lostNotice?.kind === "lost" ? (
-            <>
+            <div className="live-alert" data-tone="warn">
+              <AlertTriangle size={20} aria-hidden="true" />
               <p role="alert">
                 {lostNotice.highlighted && <strong>Sos el suplente. </strong>}
                 {lostNotice.text}
@@ -1073,7 +1076,11 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               >
                 Tomar el control
               </Button>
-            </>
+              <p className="live-readonly">
+                <Eye size={16} aria-hidden="true" />
+                Solo ver hasta que aceptes el control
+              </p>
+            </div>
           ) : watching ? (
             <TakeControl
               online={online}
@@ -1085,7 +1092,8 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               onConfirm={() => void changeControl("take")}
             />
           ) : control && !control.hasController && !finished ? (
-            <>
+            <div className="live-alert" data-tone="bad">
+              <AlertTriangle size={20} aria-hidden="true" />
               <p role="alert">El vivo está sin controlador</p>
               <Button
                 disabled={pending || !online}
@@ -1093,7 +1101,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               >
                 Tomar el control
               </Button>
-            </>
+            </div>
           ) : (
             control?.isMe && (
               <>

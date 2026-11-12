@@ -2,6 +2,7 @@ import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { noteList } from "@/lib/team-notes";
 import { loadAgenda } from "@/lib/agenda/server";
 import { requireAccess } from "@/lib/auth";
 import {
@@ -78,6 +79,14 @@ export default async function Consultation({
       };
     }
   }
+  // Notas entre equipos vinculadas a esta reunión: la base ya decide quién las lee.
+  const notesResult = access.client
+    ? await access.client.rpc("list_team_notes", { p_org: access.orgId })
+    : null;
+  const parsedNotes = noteList.safeParse(notesResult?.data ?? []);
+  const meetingNotes = parsedNotes.success
+    ? parsedNotes.data.filter((n) => n.meetingId === id && !n.archived)
+    : [];
   const state =
     agenda.status === "cancelled"
       ? "Cancelada"
@@ -187,6 +196,21 @@ export default async function Consultation({
           meetingId={id}
         />
       </section>
+      {meetingNotes.length > 0 && (
+        <section className="panel" aria-labelledby="meeting-notes-title">
+          <h2 id="meeting-notes-title">Notas entre equipos</h2>
+          <ul className="meeting-notes">
+            {meetingNotes.map((n) => (
+              <li key={n.id} className="note-box">
+                <p className="note-to">
+                  Nota de {n.author} para {n.teams.join(", ")}
+                </p>
+                <p>{n.body}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   );
 }

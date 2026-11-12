@@ -157,7 +157,7 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
   ).toBeFocused();
   // The stage opens with its controls folded: a stray tap cannot end the activity.
   const advance = stage.getByRole("button", {
-    name: "Finalizar y avanzar",
+    name: /^(Finalizar y avanzar|Siguiente: .+)$/,
     exact: true,
   });
   await expect(advance).toHaveCount(0);

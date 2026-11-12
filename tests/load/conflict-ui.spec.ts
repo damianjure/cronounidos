@@ -196,7 +196,9 @@ test("en vivo: dos operadores presionan avanzar casi a la vez", async ({
   );
   for (const p of [a, b]) await p.goto(`/en-vivo/${m.meetingId}`);
   const press = (p: Page) =>
-    p.getByRole("button", { name: "Finalizar y avanzar", exact: true }).click();
+    p
+      .getByRole("button", { name: /^(Finalizar y avanzar|Siguiente: .+)$/ })
+      .click();
   await Promise.all([press(a), press(b)]);
   await a.waitForTimeout(3000);
   const alerts = async (p: Page) =>

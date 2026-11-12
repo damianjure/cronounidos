@@ -43,29 +43,33 @@ describe("navigationFor", () => {
   it("gives a plain member no Mi área, Personas or Administración", () => {
     const nav = navigationFor(ctx());
     const all = labels(nav.all);
-    expect(all).not.toContain("Mi área");
+    expect(all).not.toContain("Mi equipo");
     expect(all).not.toContain("Personas y equipos");
     expect(all).not.toContain("Administración");
     expect(all).toContain("Confirmaciones");
   });
-  it("keeps Cronograma in the bottom bar for a Responsable, next to Mi área", () => {
+  it("keeps Cronograma in the bottom bar for a Responsable, next to Mi equipo", () => {
     const nav = navigationFor(ctx({ areas: [area("responsible")] }));
     expect(labels(nav.primary)).toEqual([
       "Inicio",
-      "Mi área",
       "Cronograma",
+      "Mi equipo",
       "Calendario",
     ]);
-    expect(labels(nav.all)).toContain("Mi área");
+    expect(labels(nav.all)).toContain("Mi equipo");
   });
   it.each(["collaborator"] as const)(
     "gives an Integrante (%s) the short menu: no Cronograma, Confirmaciones or Pedidos",
     (level) => {
       const nav = navigationFor(ctx({ areas: [area(level)] }));
-      expect(labels(nav.primary)).toEqual(["Inicio", "Mi área", "Calendario"]);
+      expect(labels(nav.primary)).toEqual([
+        "Inicio",
+        "Mi equipo",
+        "Calendario",
+      ]);
       expect(labels(nav.all)).toEqual([
         "Inicio",
-        "Mi área",
+        "Mi equipo",
         "Calendario",
         ...(level === "collaborator" ? ["Personas y equipos"] : []),
         "Biblioteca de canciones",
@@ -100,7 +104,7 @@ describe("navigationFor", () => {
     );
     const all = labels(nav.all);
     expect(all).toContain("Cronograma");
-    expect(all).toContain("Mi área");
+    expect(all).toContain("Mi equipo");
     expect(all).toContain("Personas y equipos");
     expect(all).not.toContain("Administración");
   });
@@ -114,7 +118,7 @@ describe("navigationFor", () => {
       ctx({ programLevel: "responsible", areas: [area("responsible")] }),
     );
     expect(labels(nav.all)).toEqual(
-      expect.arrayContaining(["Mi área", "Personas y equipos"]),
+      expect.arrayContaining(["Mi equipo", "Personas y equipos"]),
     );
   });
   it("Consulta only sees the common menu", () => {
@@ -150,7 +154,7 @@ describe("navigationFor", () => {
       "Cronograma",
       "Personas y equipos",
     ]);
-    expect(nav.more[0]?.label).toBe("Mi área");
+    expect(nav.more[0]?.label).toBe("Mi equipo");
   });
   it("puts En vivo in the bar on a meeting day for Producción and Admin", () => {
     for (const roles of [
@@ -191,7 +195,7 @@ describe("navigationFor", () => {
     const day = navigationFor(
       ctx({ areas: [area("collaborator")], live: { meetingId: "m1" } }),
     );
-    expect(labels(day.primary)).toEqual(["Inicio", "Mi área", "En vivo"]);
+    expect(labels(day.primary)).toEqual(["Inicio", "Mi equipo", "En vivo"]);
     expect(day.primary.find((i) => i.key === "enVivo")?.href).toBe(
       "/en-vivo/m1",
     );
@@ -200,12 +204,16 @@ describe("navigationFor", () => {
     );
     expect(labels(responsible.primary)).toEqual([
       "Inicio",
-      "Mi área",
       "Cronograma",
+      "Mi equipo",
       "En vivo",
     ]);
     const other = navigationFor(ctx({ areas: [area("collaborator")] }));
-    expect(labels(other.primary)).toEqual(["Inicio", "Mi área", "Calendario"]);
+    expect(labels(other.primary)).toEqual([
+      "Inicio",
+      "Mi equipo",
+      "Calendario",
+    ]);
     expect(labels(other.all)).not.toContain("Próxima");
   });
 });
@@ -224,7 +232,7 @@ describe("navigation role matrix", () => {
   ];
   // A Responsable reads their own team in Personas (owner decision 3, 04/11/2026).
   const responsible = {
-    primary: ["inicio", "miArea", "cronograma", "calendario"],
+    primary: ["inicio", "cronograma", "miArea", "calendario"],
     more: [
       "cobertura",
       "confirmaciones",

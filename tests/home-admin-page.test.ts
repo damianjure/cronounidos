@@ -165,11 +165,11 @@ it("offers no completion button when every area is ready", async () => {
   expect(await render()).not.toContain("Completar áreas pendientes");
 });
 
-it("«Falta resolver» lists pending areas and unanswered feedback with an action each", async () => {
+it("«Para atender» lists pending areas and unanswered feedback with an action each", async () => {
   m.notifications = 1;
   const html = await render();
   expect(html).not.toContain("Para hacer");
-  const section = html.slice(html.indexOf("Falta resolver"));
+  const section = html.slice(html.indexOf("Para atender"));
   expect(plain(section)).toContain("1 área pendiente");
   expect(plain(section)).toContain("1 feedback sin responder");
   expect(html).toContain('aria-label="Responder feedback"');
@@ -186,13 +186,12 @@ it("lists the areas as chips with done over required, never «Sin tareas necesar
   expect(html).toMatch(/<h2 id="areas-title">Áreas<\/h2>/);
 });
 
-it("«Siguientes» lists the meetings after the main one", async () => {
+it("«Próximas reuniones» lists the meetings after the main one", async () => {
   const html = await render();
-  const rest = html.slice(html.indexOf("Siguientes"));
-  expect(html).toContain("Siguientes");
+  const rest = html.slice(html.indexOf("Próximas reuniones"));
+  expect(html).toContain("Próximas reuniones");
   expect(rest).toContain("Reunión siguiente");
   expect(rest).not.toContain("Reunión dominical");
-  expect(html).not.toContain("Próximas reuniones");
 });
 
 it("says so when there is no meeting after the main one", async () => {
@@ -229,7 +228,7 @@ it("with the meeting running, the primary action is «Abrir en vivo» and the ar
   const html = await render();
   expect(html).toContain("Reunión en curso");
   expect(html).toMatch(
-    new RegExp(`href="/en-vivo/${M1}"[^>]*>Abrir en vivo</a>`),
+    new RegExp(`href="/en-vivo/${M1}"[^>]*>[\\s\\S]*Abrir en vivo`),
   );
   expect(html).toContain("Completar áreas pendientes");
   expect(html.indexOf("Abrir en vivo")).toBeLessThan(

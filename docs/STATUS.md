@@ -4,6 +4,19 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### V2: láminas de wireframes en la interfaz — 12/11/2026 (rama `claude/v2-laminas-ui-d56dac`, PR #172) — HECHO salvo 3B, 7B y «Pausar»
+
+- **Hecho y visto en navegador (390 px oscuro; capturas en `design/wireframes/v2/capturas/`):** tokens `--emphasis-*` (valores exactos; AA: claro 7,35 / 5,86 / 8,77, oscuro 7,45 / 5,67 / 8,35) y `--status-neutral-*`; vocabulario de estados con ícono y texto (`StatusPill`); Inicio 1A/1B (ficha de fecha, «Para atender» con asuntos dentro de la tarjeta, barra «En vivo», «Tu próxima participación» con Confirmo / No puedo); barra inferior Inicio · Cronograma · Mi equipo · Más; Cronograma 2A–2C (línea de tiempo con ícono por tipo, pestañas General / Mi equipo / Mi programa, notas «de X para Y»); En vivo 4A–4C (tarjeta «Ahora» de énfasis, «Sigue», aviso de relevo, vivo sin controlador); Invitar 5A/5B («Qué va a pasar» y pasos de estado); ensayo 6A y su invitación en Inicio 6B; «Qué cambia» al publicar 7A (`loadPublishedBlocks` solo lee); Pastor en consulta 8A («Solo ver»). `--live-now-*` eliminados.
+- **Visto además en claro y escritorio:** Inicio y la invitación de ensayo (6B). El resto solo en oscuro 390 px.
+- **Hecho sin verlo renderizado:** Disponibilidad (3A): píldora por respuesta y contador «N por responder» (la cuenta demo de Administración no está vinculada a una persona).
+- **Diferencias con las láminas (no hechas, con motivo):**
+  - 3B: aviso de cruce con otro equipo antes de asignar: no hay dato en la app.
+  - 7B: avisos fallidos: no existen porque los avisos son atómicos.
+  - «Pausar» en el vivo: el backend no tiene pausa; «Terminar» ya está dentro de ⋮ («Cerrar reunión»).
+  - Sin cambios de base, RLS ni migraciones.
+- **Contrato de pruebas:** el botón principal del vivo ahora dice «Siguiente: X»; los E2E aceptan ambos textos.
+- **Cuenta y datos de prueba:** solo en la base local (cuentas `@demo.invalid` con contraseña de prueba; reunión de prueba publicada y en curso).
+
 ### Migraciones de V2 aplicadas a producción — 12/11/2026
 
 - **Hecho (con «sí» explícito del propietario, paso por paso):** respaldo confirmado por el propietario; lecturas previas 1.2–1.6 en la base de producción (proyecto «Crono Unidos»): 0 «Observa», 0 predicadores, 0 Pastores/Producción, 0 interruptores activos, 0 solicitudes. `supabase db push` aplicó las 44 migraciones sin error; ledger en `20261119120000` (186 migraciones); inventario sin cambios salvo el equipo nuevo «Sonido Stream» (6 equipos). Asesor de seguridad: 0 errores y 3 avisos sin revisar uno por uno. La brecha Vercel/base queda cerrada.

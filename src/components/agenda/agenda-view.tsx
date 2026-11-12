@@ -1,6 +1,14 @@
 "use client";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import {
+  BookOpen,
+  ChevronRight,
+  Circle,
+  Coffee,
+  Mic,
+  Music,
+  Users,
+} from "lucide-react";
 import { DetailSheet, useDetailStack } from "@/components/ui/detail-sheet";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import {
@@ -11,6 +19,30 @@ import {
   type AgendaBlock,
   type AgendaSection,
 } from "@/lib/agenda/model";
+const NODE_ICONS = {
+  music: Music,
+  speaker: Mic,
+  forum: Users,
+  rest: Coffee,
+} as const;
+/** Nodo de la línea de tiempo: ícono por tipo de bloque (lámina V2). */
+function Node({ block }: { block: AgendaBlock }) {
+  const tone = agendaTone(block);
+  const Icon = tone
+    ? NODE_ICONS[tone]
+    : block.sections?.length
+      ? BookOpen
+      : Circle;
+  return (
+    <span className="agenda-node" aria-hidden="true">
+      <Icon
+        size={Icon === Circle ? 6 : 14}
+        strokeWidth={2}
+        fill={Icon === Circle ? "currentColor" : "none"}
+      />
+    </span>
+  );
+}
 export type AgendaFrame =
   | { kind: "block"; block: AgendaBlock }
   | { kind: "team"; team: AgendaBlock["teams"][number] }
@@ -60,6 +92,7 @@ export function AgendaView({
                 blocks.slice(0, i).some((x) => x.header) || undefined
               }
             >
+              <Node block={b} />
               <button
                 type="button"
                 className={`agenda-row${b.free ? " is-free" : ""}`}

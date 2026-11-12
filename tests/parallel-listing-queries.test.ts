@@ -7,6 +7,8 @@ import { join } from "node:path";
 const REVIEWED: Record<string, string> = {
   "src/app/(interno)/cronograma/[id]/participantes/page.tsx": "por id",
   "src/app/(interno)/cronograma/[id]/puestos/page.tsx": "por id",
+  "src/app/(interno)/cronograma/actions.ts":
+    "por id (publicada de una reunión)",
   "src/app/(interno)/repertorio/[id]/page.tsx": "por id",
   "src/app/(interno)/ensayos/[id]/page.tsx": "por id",
   "src/app/(interno)/ensayos/page.tsx":
