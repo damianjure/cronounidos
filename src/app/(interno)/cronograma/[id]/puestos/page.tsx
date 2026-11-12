@@ -367,7 +367,7 @@ export default async function Positions({
           <h2>{team.name}</h2>
           {team.configure && !view.closed && (
             <details>
-              <summary>Agregar puestos requeridos</summary>
+              <summary>Agregar puestos</summary>
               <form action={configurePosition} className="auth-form">
                 <RequiredLegend />
                 <input type="hidden" name="meetingId" value={id} />
@@ -390,6 +390,11 @@ export default async function Positions({
                     <option value="required">Requerido</option>
                     <option value="optional">Opcional</option>
                   </select>
+                  <small>
+                    Crítico: cuenta para la cobertura y el verde exige que esté
+                    confirmado. Requerido: cuenta para la cobertura. Opcional:
+                    suma, pero no cuenta para la cobertura.
+                  </small>
                 </label>
                 <label className="field">
                   <RequiredLabel>Cantidad</RequiredLabel>

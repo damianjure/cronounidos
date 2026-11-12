@@ -1069,7 +1069,7 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
     })
     .locator("details")
     .filter({
-      has: page.locator("summary", { hasText: "Agregar puestos requeridos" }),
+      has: page.locator("summary", { hasText: "Agregar puestos" }),
     });
   await add.locator("summary").click();
   await add.locator('select[name="roleId"]').selectOption(role.data!.id);
@@ -1180,7 +1180,7 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
           tab.getByRole("heading", { name: "Solapamientos", exact: true }),
         ).toBeVisible();
         await expect(
-          tab.locator("summary", { hasText: "Agregar puestos requeridos" }),
+          tab.locator("summary", { hasText: "Agregar puestos" }),
         ).toHaveCount(0);
       }
       await tab.goto("/personas?view=invitaciones");

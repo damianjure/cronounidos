@@ -248,3 +248,17 @@ it("keeps concurrency guards and acknowledgment in the server-provided assignmen
   expect(html).toContain('name="unavailableReason"');
   expect(html).toContain('maxLength="300"');
 });
+
+// Acta L1565: the form said «requeridos» although the selector also offers
+// Crítico and Opcional. It says what it does and explains the three levels.
+it("names the add-positions form «Agregar puestos» and explains crítico, requerido and opcional", async () => {
+  mount([position(1, "Guitarra", "required", "confirmed")]);
+  const html = await render();
+  expect(html).toContain("<summary>Agregar puestos</summary>");
+  expect(html).not.toContain("Agregar puestos requeridos");
+  expect(html).toContain(
+    "Crítico: cuenta para la cobertura y el verde exige que esté confirmado.",
+  );
+  expect(html).toContain("Requerido: cuenta para la cobertura.");
+  expect(html).toContain("Opcional: suma, pero no cuenta para la cobertura.");
+});
