@@ -30,7 +30,7 @@ function Node({ block }: { block: AgendaBlock }) {
   const tone = agendaTone(block);
   const Icon = tone
     ? NODE_ICONS[tone]
-    : block.sections.length
+    : block.sections?.length
       ? BookOpen
       : Circle;
   return (
