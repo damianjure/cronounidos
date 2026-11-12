@@ -25,7 +25,7 @@ Decididos: P5 (única vía: Personas), P6 (`needs_name` antes de canjear), P7 (e
 - T6 S6 migración `20261120100000_summary_assigned_without_account.sql`; inline · rls-reviewer — hecho
 - T7 S7 inline — hecho
 - T8 S8 inline — hecho
-- T9 S9,S10 inline — pendiente
+- T9 S9,S10 inline — hecho
 - T10 S11 documentos — pendiente
 
 ## Log
@@ -38,3 +38,4 @@ L6 T5: texto único en `src/lib/access-note.ts` («Si te invitaron, entrás dire
 L7 T6: migración con `create or replace public.meeting_summary` que suma `assignedWithoutAccount` y `onPublicAgenda` (el plan nombraba solo el primero; el segundo da la frase «La reunión va a aparecer en la agenda pública» sin afirmarla para reuniones hijas o de equipo). `rls-reviewer` sin bloqueantes; puerta y `recipients` idénticos. `onPublicAgenda` replica la regla de `public_agenda` (owner_team_id y parent_meeting_id nulos) y no mira el estado publicado: se evalúa antes de publicar. Una reunión de equipo no es legible por quien planifica fuera del equipo (RLS), por eso la prueba usa una reunión hija. Jerarquía: «Guardar ahora» pasa a botón principal y «Publicar» a `outline` (decisión de diseño del plan; revisable). Los esquemas del cliente los reciben como opcionales para convivir con una base sin esta migración.
 L8 T7: sin puestos requeridos y con responsables de actividades «Pendiente», el resumen de cobertura lo dice («N responsables de actividades por confirmar») y enlaza a la sección de responsables (ancla `responsables-actividades`). La fórmula de cobertura no cambia (`AGENTS.md:14`). Solo se cuentan responsables de actividades (`get_block_staffing`), no puestos opcionales.
 L9 T8: Mi área abre primero el equipo propio de Administración o del Responsable de Programa (antes, el primero alfabético: «Multimedia») y explica por qué ve todas las áreas; el selector «Área» ya se mostraba cuando hay más de una. La explicación aparece solo para esos dos roles. Sin equipo propio abre la primera de la lista y lo dice.
+L10 T9: «Primeros pasos» suma «Vincular tu cuenta a tu persona» (primero, enlaza a `/disponibilidad`), hecho según el resultado de `ensure_my_person` que Inicio ya llama; si no se pudo leer, el paso se omite. Confirmaciones sin reuniones lee `profiles.person_id` y, si la cuenta no tiene persona, muestra cómo vincularla en lugar de «la vas a ver acá»; si la lectura falla conserva el texto de siempre. Limitación: «Primeros pasos» solo lo ven administradores (quien tiene `onboarding_counts`), así que una cuenta sin persona que no sea administradora ve el pedido de vínculo en Disponibilidad y Confirmaciones, no ahí.

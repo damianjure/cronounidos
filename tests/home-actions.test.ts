@@ -228,6 +228,23 @@ it("administrators see first-use steps until the organization is set up", async 
     "Primeros pasos",
   );
 });
+it("first-use steps include linking the account while it has no person", async () => {
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "onboarding_counts"
+      ? {
+          data: { teams: 1, people: 1, roles: 1, meetings: 1, members: 2 },
+          error: null,
+        }
+      : name === "ensure_my_person"
+        ? { data: { linked: false, reason: "ambiguous" }, error: null }
+        : { data: true, error: null },
+  );
+  const html = renderToStaticMarkup(await Dashboard());
+  expect(html).toContain("Primeros pasos");
+  expect(html).toContain("Vincular tu cuenta a tu persona");
+  expect(html).toContain('href="/disponibilidad"');
+  expect(html).toContain("5 de 6 listos");
+});
 it("non-administrators never see the first-use steps", async () => {
   m.rpc.mockResolvedValue({ data: false, error: null });
   expect(renderToStaticMarkup(await Dashboard())).not.toContain(

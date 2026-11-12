@@ -6,8 +6,24 @@ export type OnboardingCounts = {
   members: number;
 };
 // First-use checklist for administrators, in the order the app needs it.
-export function onboardingSteps(c: OnboardingCounts) {
+// `linked` is whether the account already has its directory person; null or
+// absent (not read) leaves the step out instead of nagging on a guess.
+export function onboardingSteps(
+  c: OnboardingCounts,
+  own: { linked?: boolean | null } = {},
+) {
+  const link =
+    typeof own.linked === "boolean"
+      ? [
+          {
+            label: "Vincular tu cuenta a tu persona",
+            href: "/disponibilidad",
+            done: own.linked,
+          },
+        ]
+      : [];
   return [
+    ...link,
     {
       label: "Crear los equipos",
       href: "/personas?view=equipos",
