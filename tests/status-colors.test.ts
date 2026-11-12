@@ -34,9 +34,9 @@ describe("status colours", () => {
     expect(page).toMatch(/data-tone=\{[\s\S]*"alert"/);
   });
 
-  it("marks the «Falta resolver» tags on Inicio as pending", () => {
+  it("marks the «Falta resolver» tags on Inicio with an icon status pill", () => {
     expect(read("src/app/(interno)/inicio/page.tsx")).toMatch(
-      /className="pill"\s+data-tone="pending"/,
+      /<StatusPill \{\.\.\.issuePill\(entry\.tag\)\}>/,
     );
   });
 

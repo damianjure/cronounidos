@@ -1,3 +1,4 @@
+import { StatusPill } from "@/components/status-pill";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import Link from "next/link";
 import { z } from "zod";
@@ -204,6 +205,9 @@ export default async function Availability({
     : null;
   const requests = asked ? requestRows.safeParse(asked.data) : null;
   const requestsFailed = !!asked && (!!asked.error || !requests?.success);
+  const pendingCount = (requests?.data ?? []).filter(
+    (r) => r.answer === "pending" && !r.auto_absence,
+  ).length;
   const name = person.data
     ? `${person.data.first_name} ${person.data.last_name}`
     : null;
@@ -244,6 +248,18 @@ export default async function Availability({
       {mine && (requestsFailed || !!requests?.data?.length) && (
         <section className="panel" aria-labelledby="asked-title">
           <h2 id="asked-title">¿Podés servir en estas fechas?</h2>
+          {!requestsFailed && (
+            <p>
+              <StatusPill
+                tone={pendingCount > 0 ? "warn" : "ok"}
+                icon={pendingCount > 0 ? "clock" : "check"}
+              >
+                {pendingCount > 0
+                  ? `${pendingCount} por responder`
+                  : "Todo respondido"}
+              </StatusPill>
+            </p>
+          )}
           {requestsFailed ? (
             <p className="notice error" role="alert">
               No se pudieron cargar tus consultas. Volvé a intentar.
@@ -254,6 +270,25 @@ export default async function Availability({
                 <li key={`${r.team_id}-${r.date}`} className="home-assignment">
                   <div>
                     <strong>{dateLabel(r.date)}</strong>
+                    <p>
+                      {r.auto_absence ? (
+                        <StatusPill tone="neutral" icon="clock">
+                          No disponible
+                        </StatusPill>
+                      ) : r.answer === "can" ? (
+                        <StatusPill tone="ok" icon="check">
+                          Disponible
+                        </StatusPill>
+                      ) : r.answer === "cannot" ? (
+                        <StatusPill tone="bad" icon="alert">
+                          No disponible
+                        </StatusPill>
+                      ) : (
+                        <StatusPill tone="warn" icon="clock">
+                          Por responder
+                        </StatusPill>
+                      )}
+                    </p>
                     <p className="muted">
                       {r.team_name} ·{" "}
                       {r.auto_absence
