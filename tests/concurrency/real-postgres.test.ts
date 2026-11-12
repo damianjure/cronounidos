@@ -218,6 +218,10 @@ run("concurrencia sobre Postgres real", () => {
       admin,
       `public.create_member_link('${org}','${mediaTeam}')`,
     );
+    // Desde E12 el canje exige nombre antes de crear la persona (needs_name).
+    await ok(`
+      update public.profiles set first_name='Cora', last_name='Canje', display_name='Cora Canje' where user_id='${uid(12)}';
+      update public.profiles set first_name='Dino', last_name='Canje', display_name='Dino Canje' where user_id='${uid(13)}';`);
     const results = await race(
       [uid(12), uid(13)].map((user) => ({
         user,
