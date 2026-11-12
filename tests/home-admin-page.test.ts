@@ -229,7 +229,7 @@ it("with the meeting running, the primary action is «Abrir en vivo» and the ar
   const html = await render();
   expect(html).toContain("Reunión en curso");
   expect(html).toMatch(
-    new RegExp(`href="/en-vivo/${M1}"[^>]*>Abrir en vivo</a>`),
+    new RegExp(`href="/en-vivo/${M1}"[^>]*>[\\s\\S]*Abrir en vivo`),
   );
   expect(html).toContain("Completar áreas pendientes");
   expect(html.indexOf("Abrir en vivo")).toBeLessThan(

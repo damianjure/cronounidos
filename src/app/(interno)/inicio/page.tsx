@@ -5,6 +5,7 @@ import { initials } from "@/lib/avatar";
 import { avatarUrls } from "@/lib/profile-photo";
 import { profileCompletion } from "@/lib/profile";
 import { ChevronRight } from "lucide-react";
+import { StatusPill, issuePill } from "@/components/status-pill";
 import { appPath } from "@/lib/app-path";
 import { dateLabel, timeLabel } from "@/lib/date-label";
 import { titleHasDate } from "@/lib/schedule-list";
@@ -460,9 +461,20 @@ export default async function Dashboard() {
         <section className="home-next" aria-labelledby="next-meeting-title">
           <p className="home-next-kicker">{nextCard.kicker}</p>
           <p>
-            <span className="pill">
+            <StatusPill
+              tone={
+                nextCard.live || nextMeeting.status !== "draft"
+                  ? "ok"
+                  : "neutral"
+              }
+              icon={
+                nextCard.live || nextMeeting.status !== "draft"
+                  ? "check"
+                  : "edit"
+              }
+            >
               {meetingPill({ status: nextMeeting.status, live: nextCard.live })}
-            </span>
+            </StatusPill>
           </p>
           <h2 id="next-meeting-title">
             <Link
@@ -485,9 +497,14 @@ export default async function Dashboard() {
             </p>
           )}
           {nextCard.live && canEdit && (
-            <Button asChild>
-              <Link href={`/en-vivo/${nextMeeting.id}`}>Abrir en vivo</Link>
-            </Button>
+            <Link className="live-bar" href={`/en-vivo/${nextMeeting.id}`}>
+              <span className="live-bar-pulse" aria-hidden="true" />
+              <span>
+                <strong>En vivo · {nextMeeting.title}</strong>
+                <small>Abrir en vivo</small>
+              </span>
+              <ChevronRight size={18} aria-hidden="true" />
+            </Link>
           )}
           {totalAreas > 0 && (
             <>
@@ -530,9 +547,7 @@ export default async function Dashboard() {
           <ul className="home-todo">
             {todo.map((entry) => (
               <li key={entry.href}>
-                <span className="pill" data-tone="pending">
-                  {entry.tag}
-                </span>
+                <StatusPill {...issuePill(entry.tag)}>{entry.tag}</StatusPill>
                 <span>{entry.label}</span>
                 <Link href={entry.href} aria-label={entry.description}>
                   {entry.action}
