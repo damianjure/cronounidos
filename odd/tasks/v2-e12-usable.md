@@ -17,8 +17,8 @@ Migraciones: rango `20261120…`; `20261119130000_ensure_my_person` ya existe y 
 Decididos: P5 (única vía: Personas), P6 (`needs_name` antes de canjear), P7 (el directorio real lo cargan el propietario o Administración después de E12).
 
 ## Tasks
-- T1 S1 inline — pendiente
-- T2 S3 inline — pendiente
+- T1 S1 inline — hecho, 1ebc474
+- T2 S3 inline — hecho
 - T3 S2,S4 inline — pendiente
 - T4 S2 migración `20261120090000_member_link_person_lookup.sql`; inline · rls-reviewer · verificación independiente · commit propio — pendiente
 - T5 S5 inline — pendiente
