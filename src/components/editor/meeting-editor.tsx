@@ -788,15 +788,12 @@ export function MeetingEditor({
               </summary>
               {secondaryActions}
             </details>
-            <Button
-              disabled={busy}
-              variant="outline"
-              onClick={() => void persist(snapshot)}
-            >
+            <Button disabled={busy} onClick={() => void persist(snapshot)}>
               Guardar ahora
             </Button>
             <Button
               disabled={publish.disabled}
+              variant="outline"
               aria-describedby={
                 snapshot.blocks.length ? undefined : "publish-reason"
               }
@@ -836,15 +833,12 @@ export function MeetingEditor({
               >
                 {headingSummary.status}
               </span>
-              <Button
-                disabled={busy}
-                variant="outline"
-                onClick={() => void persist(snapshot)}
-              >
+              <Button disabled={busy} onClick={() => void persist(snapshot)}>
                 Guardar ahora
               </Button>
               <Button
                 disabled={publish.disabled}
+                variant="outline"
                 onClick={() => void requestPublish()}
               >
                 {demo ? "Simular publicación" : "Publicar"}
