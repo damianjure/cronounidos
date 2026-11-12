@@ -5,6 +5,7 @@ const m = vi.hoisted(() => ({
   current: vi.fn(),
   upload: vi.fn(),
   remove: vi.fn(),
+  cookie: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ accessContext: m.access }));
@@ -16,6 +17,9 @@ vi.mock("@/lib/supabase/server", () => ({
     }),
     storage: { from: () => ({ upload: m.upload, remove: m.remove }) },
   }),
+}));
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: (name: string) => m.cookie(name) }),
 }));
 vi.mock("next/navigation", () => ({
   redirect: (to: string) => {
@@ -50,6 +54,7 @@ const run = (f = form()) => completeProfile({ message: "" }, f);
 beforeEach(() => {
   vi.resetAllMocks();
   vi.unstubAllGlobals();
+  m.cookie.mockReturnValue(undefined);
   m.access.mockResolvedValue({ state: "pending", user: { id: "u1" } });
   m.rpc.mockResolvedValue({ error: null });
   m.current.mockResolvedValue({ data: { avatar_path: null } });
@@ -218,4 +223,13 @@ it("«quitar» clears the photo and deletes the file", async () => {
     expect.objectContaining({ p_avatar_path: null, p_clear_avatar: true }),
   );
   expect(m.remove).toHaveBeenCalledWith(["u1/avatar.jpg"]);
+});
+
+it("goes back to the kept team link after saving the data it asked for", async () => {
+  m.cookie.mockImplementation((name: string) =>
+    name === "unirse" ? { value: "d".repeat(64) } : undefined,
+  );
+  await expect(run()).rejects.toThrow("redirect:/unirse");
+  m.cookie.mockReturnValue({ value: "no-es-un-enlace" });
+  await expect(run()).rejects.toThrow("redirect:/pendiente?perfil=1");
 });
