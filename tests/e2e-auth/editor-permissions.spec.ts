@@ -58,7 +58,7 @@ test("Editor: cronograma accesible, sin gestión de directorio/contactos/cuentas
       .filter({ hasText: "Editor DEMO" });
     await pending
       .getByLabel("Permiso inicial", { exact: true })
-      .selectOption("editor");
+      .selectOption("member");
     await page.screenshot({
       path: info.outputPath("editor-approval.png"),
       fullPage: false,
@@ -69,6 +69,32 @@ test("Editor: cronograma accesible, sin gestión de directorio/contactos/cuentas
     await expect(page.getByRole("status")).toContainText(
       "Operación completada",
     );
+    // V2: ya no existe el perfil «Editor». Su equivalente es Integrante de
+    // Programa (plan y edit_schedule globales, sin contactos ni cuentas).
+    const programTeam = execFileSync(
+      "psql",
+      [
+        "--no-psqlrc",
+        process.env.E2E_DB_URL!,
+        "-Atc",
+        `select private.ensure_base_teams('${org}'::uuid); select id from public.teams where org_id='${org}'::uuid and area_key='program'`,
+      ],
+      { encoding: "utf8" },
+    )
+      .trim()
+      .split("\n")
+      .pop()!;
+    expect(
+      (
+        await admin.rpc("save_member_access", {
+          p_org: org,
+          p_user: userId,
+          p_person: null,
+          p_special: null,
+          p_areas: [{ team: programTeam, level: "collaborator" }],
+        })
+      ).error,
+    ).toBeNull();
     await page.context().clearCookies();
     const reader = createClient(url, process.env.E2E_PUBLISHABLE_KEY!, options);
     expect(
@@ -125,24 +151,13 @@ test("Editor: cronograma accesible, sin gestión de directorio/contactos/cuentas
       page.getByRole("button", { name: "Guardar contacto", exact: true }),
     ).toHaveCount(0);
     await page.goto("/administracion");
-    const denied = page.getByRole("region", {
-      name: "No tenés acceso a esto",
-      exact: true,
-    });
-    await expect(denied).toHaveCount(1);
+    // Desde el 04/11/2026 toda página sin permiso responde el mismo 404.
     await expect(
-      denied.getByRole("heading", {
-        name: "No tenés acceso a esto",
-        exact: true,
-      }),
+      page.getByRole("heading", { name: "No encontramos esta página" }),
     ).toBeVisible();
-    await expect(denied.getByRole("paragraph")).toHaveText(
-      "Hace falta el permiso de administración.",
-    );
-    await expect(denied.getByRole("paragraph")).toBeVisible();
     await expect(
-      denied.getByRole("link", { name: "Volver a Inicio", exact: true }),
-    ).toHaveAttribute("href", "/inicio");
+      page.getByRole("link", { name: "Volver al inicio", exact: true }),
+    ).toHaveAttribute("href", "/");
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     expect(
       await page.evaluate(
