@@ -4854,6 +4854,10 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   color: var(--muted);
   font-weight: var(--weight-bold);
 }
+/* Iniciales del menú de cuenta: no son texto del control (WCAG 2.5.3). */
+.avatar[data-initials]::before {
+  content: attr(data-initials);
+}
 .avatar img {
   width: 100%;
   height: 100%;

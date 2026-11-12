@@ -116,7 +116,7 @@ export function MeetingLink({
       className="calendar-meeting"
       data-coverage={state.color}
       title={meeting.title}
-      aria-label={`${meeting.title}${meeting.startLocalTime ? ` · ${meeting.startLocalTime}` : ""} · ${meeting.typeName ?? "Sin tipo"} · ${state.label}${meeting.draft ? " · Borrador" : ""}`}
+      aria-label={`${meeting.startLocalTime ? `${meeting.startLocalTime} · ` : ""}${meeting.title} · ${meeting.typeName ?? "Sin tipo"} · ${state.label}${meeting.draft ? " · Borrador" : ""}`}
       href={`/cronograma/${meeting.id}/ver`}
     >
       <span

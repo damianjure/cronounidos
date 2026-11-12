@@ -144,6 +144,8 @@ test("seguimiento UX: Mi espacio usa ruta protegida y primer paso respeta la ses
   await expect(
     page.getByText("La base de Crono US ya está conectada.", { exact: false }),
   ).toHaveCount(0);
+  // Desde el 05/11 «Mi espacio» vive dentro del menú de cuenta.
+  await page.getByLabel("Menú de cuenta").click();
   await page.getByRole("link", { name: "Mi espacio", exact: true }).click();
   await expect(page).toHaveURL(/\/inicio$/);
   await expect(page.getByLabel("Contraseña", { exact: true })).toHaveCount(0);
