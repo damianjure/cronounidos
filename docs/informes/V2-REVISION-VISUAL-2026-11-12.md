@@ -1,21 +1,29 @@
 # Revisión visual de V2 — 12/11/2026
 
-**Límite:** sin Docker ni Supabase local activo (Docker apagado) no se pudo entrar con sesión. Solo se revisaron las pantallas públicas. Las pantallas con sesión (Inicio por rol, Mi área / Equipo, Disponibilidad, Ensayos, Invitaciones, Resumen de Programa, ventana de publicación, consola En vivo / relevo, «Agregar programa paralelo») **no se vieron en navegador**; quedan cubiertas solo por E2E, axe y pruebas previas.
+## Método y límites
+- Primera pasada (sin sesión): solo pantallas públicas (`/ingresar`, `/unirse` con enlace inválido, `/mas` sin sesión). No hubo diferencias, pero esas pantallas no están en los wireframes: **no cuenta como comparación**.
+- Segunda pasada (con sesión): Supabase **local** (Colima + `supabase start`, todas las migraciones) con cuatro usuarios ficticios (`@demo.invalid`: Admin, Responsable, Integrante, Pastor) y una reunión de prueba, app en `127.0.0.1:3140`. Producción no se usó.
+- Navegador integrado, 390 px oscuro y escritorio claro. Las capturas se vieron en el navegador; no se guardaron como archivos.
 
-## Revisado (navegador integrado, `next dev`)
-| Pantalla | Vista | Resultado |
+## Visto con sesión
+| Pantalla | Rol | Resultado |
 |---|---|---|
-| `/ingresar` | 390 px claro | Sin desborde horizontal (scrollWidth = 390), fondo de token, jerarquía correcta. |
-| `/ingresar` | escritorio oscuro | Tarjeta centrada, contraste correcto. |
-| `/unirse` (enlace inválido) | escritorio oscuro | Mensaje «Enlace no válido» con acción a la agenda pública; correcto. |
-| `/mas` sin sesión | escritorio oscuro | Redirige a la agenda pública (esqueleto de carga); correcto. |
+| Inicio | Admin, Pastor | Carga sin errores; el Pastor ve «Tu cuenta está lista · Rol: Pastor». |
+| Mi área | Admin | Carga; vacía por falta de reuniones. |
+| Ensayos | Admin, Pastor | Vacío correcto. |
+| Personas y accesos | Admin | Lista cuentas con su nivel. |
+| Cronograma / Editor | Admin | Crear borrador y abrir el editor funcionan. |
+| Resumen de la reunión | Admin | Cabecera, Necesitan atención, Programa, Puestos y Tareas, como en el plan. |
+| Administración | Pastor | 404 unificado, como indica el runbook. |
 
-## Diferencias corregidas
-Ninguna: no se encontraron diferencias claras en lo revisado.
+## Corregido
+- «Agregar programa paralelo»: los campos Nombre y Hora no tenían borde ni fondo y las etiquetas se pegaban («Hora10:00»). Se aplicó `.field` (PR #169).
 
-## Decisiones pendientes (solo listadas)
-- Tarjeta oscura de énfasis (ver `v2-pending-items-by-stage`/paleta).
+## Para decidir (solo listado)
+- Tarjeta oscura de énfasis (`--emphasis-bg/--emphasis-fg`, aprobado y sin aplicar).
 - Chips de fecha con contador.
+- El panel «Programas paralelos» va antes del título de la reunión (`h2` antes del `h1`): ¿es deliberado?
+- En escritorio el menú lateral marca dos ítems a la vez («Cronograma» y «Próximas»).
 
-## Pendiente de revisión con sesión
-Levantar `supabase start` (requiere Docker) y repetir el recorrido de las pantallas con sesión en 390 px y escritorio, claro y oscuro.
+## No verificado
+Comparación detallada con las láminas (`docs/wireframes/v2-etapa-1/`); Disponibilidad (3A/3B), Ensayos con datos, Invitaciones y `/unirse` con enlace válido, ventana de publicación, consola En vivo / relevo, Resumen de Programa con datos, Integrante y Responsable, oscuro en escritorio y claro en móvil.
