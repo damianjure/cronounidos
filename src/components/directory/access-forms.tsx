@@ -11,6 +11,51 @@ import {
 } from "@/app/(interno)/administracion/inline-actions";
 import { Button } from "@/components/ui/button";
 import { useFormFeedback } from "@/components/form-feedback";
+/** Lámina 5A: qué pasa al enviar, antes de enviar (dos rutas de ingreso). */
+function WhatWillHappen() {
+  return (
+    <section className="invite-what" aria-label="Qué va a pasar">
+      <h3>Qué va a pasar</h3>
+      <p>
+        Le llega un correo. Si entra con Google, los accesos quedan activos al
+        ingresar. Si usa correo y contraseña, recibe un segundo correo para
+        activar la cuenta.
+      </p>
+    </section>
+  );
+}
+const INVITE_STEPS: { key: string; label: string }[] = [
+  { key: "sent", label: "Invitación enviada" },
+  { key: "activate", label: "Esperando que active su cuenta" },
+  { key: "approved", label: "Acceso aprobado" },
+];
+/** Lámina 5B: la invitación como pasos con ícono y texto. */
+function InviteSteps({ status }: { status: string }) {
+  const at =
+    status === "approved"
+      ? 2
+      : status === "pending" || status === "needs_review"
+        ? 1
+        : status === "sending"
+          ? 0
+          : -1;
+  if (at < 0) return null;
+  return (
+    <ol className="invite-steps" aria-label="Estado de la invitación">
+      {INVITE_STEPS.map((step, i) => (
+        <li
+          key={step.key}
+          data-state={i < at ? "done" : i === at ? "now" : "todo"}
+        >
+          <span aria-hidden="true">
+            {i < at || (i === at && at === 2) ? "✓" : i + 1}
+          </span>
+          {step.label}
+        </li>
+      ))}
+    </ol>
+  );
+}
 export function ProvisionAccountForm() {
   const id = useId();
   const [values, setValues] = useState({ displayName: "", email: "" });
@@ -78,6 +123,9 @@ export function ProvisionAccountForm() {
           {state.message}
         </p>
       )}
+      {!state.ok && !state.uncertain && !state.userId && !confirm && (
+        <WhatWillHappen />
+      )}
       {!state.ok &&
         !state.uncertain &&
         (state.userId ? (
@@ -141,15 +189,19 @@ export function DirectoryRequestControls({
   );
   const { ref, attrs, error } = useFormFeedback(state);
   const fieldId = useId();
+  const steps = <InviteSteps status={status} />;
   if (status === "cancelled")
     return (
       <p className="muted">Invitación cancelada: ya no habilita a nadie.</p>
     );
   if (status === "approved")
     return (
-      <p className="muted">
-        Acceso aprobado. Revisá los permisos efectivos antes de reducirlos.
-      </p>
+      <>
+        {steps}
+        <p className="muted">
+          Acceso aprobado. Revisá los permisos efectivos antes de reducirlos.
+        </p>
+      </>
     );
   if (status === "needs_review" && !userKnown)
     return (
@@ -161,6 +213,7 @@ export function DirectoryRequestControls({
   if (status === "sending")
     return (
       <form ref={ref} action={action}>
+        {steps}
         <input type="hidden" name="requestId" value={id} />
         <p>Envío en curso o pendiente de confirmar.</p>
         <Button variant="outline" disabled={pending}>

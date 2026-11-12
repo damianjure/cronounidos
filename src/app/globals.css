@@ -5462,3 +5462,14 @@ h3:has(> .pill) {
 .live-alert[data-tone="bad"] { background: var(--coverage-red-bg); color: var(--coverage-red-fg); }
 .live-readonly { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--text-sm); }
 .live-control-panel:has(.live-alert) { background: transparent; border: 0; padding: 0; }
+
+/* Invitar persona (láminas 5A/5B). */
+.invite-what { background: var(--wash); border-radius: var(--radius); padding: var(--space-3) var(--space-4); }
+.invite-what h3 { margin: 0 0 var(--space-1); font-size: var(--text-md); }
+.invite-what p { margin: 0; }
+.invite-steps { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: grid; gap: var(--space-2); }
+.invite-steps li { display: flex; align-items: center; gap: var(--space-3); font-weight: var(--weight-strong); }
+.invite-steps li > span { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: var(--text-xs); border: 2px solid var(--control); color: var(--muted); }
+.invite-steps li[data-state="done"] > span { background: var(--status-green); border-color: var(--status-green); color: var(--panel); }
+.invite-steps li[data-state="now"] > span { border-color: var(--accent); color: var(--accent); }
+.invite-steps li[data-state="todo"] { color: var(--muted); font-weight: var(--weight-regular); }
