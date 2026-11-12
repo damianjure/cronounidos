@@ -300,24 +300,57 @@ export async function createMeeting(
   redirect(`/cronograma/${snapshot.meetingId}`);
 }
 
-export async function cancelMeeting(form: FormData) {
-  const meeting = z.uuid().safeParse(form.get("meetingId"));
-  const version = z.coerce
-    .number()
-    .int()
-    .positive()
-    .safeParse(form.get("version"));
-  if (!meeting.success || !version.success) redirect("/cronograma?error=datos");
-  const a = await editorContext();
-  const { error } = await a.client.rpc("cancel_editor_meeting", {
+// Returns a value (not a redirect) so the form can check the real state when
+// the answer is lost (acta L2436).
+export async function cancelMeeting(input: {
+  meetingId: string;
+  version: number;
+}): Promise<{ ok: true } | { ok: false; message: string }> {
+  const meeting = z.uuid().safeParse(input.meetingId);
+  const version = z.number().int().positive().safeParse(input.version);
+  if (!meeting.success || !version.success)
+    return { ok: false, message: "Datos inválidos." };
+  const editor = await editorAccess();
+  if (!editor.ok) return editor;
+  const { error } = await editor.access.client.rpc("cancel_editor_meeting", {
     p_meeting: meeting.data,
     p_expected_version: version.data,
   });
-  if (error) redirect("/cronograma?error=cancelar");
+  if (error)
+    return {
+      ok: false,
+      message: error.message?.includes("Meeting closed")
+        ? "La reunión ya estaba cerrada o cancelada."
+        : readableError(error).replace(
+            /^No se pudo guardar\.[^]*$/,
+            "No se pudo cancelar la reunión. Revisá permisos o cambios recientes.",
+          ),
+    };
   revalidatePath("/cronograma");
   revalidatePath("/");
   revalidatePath(`/reuniones/${meeting.data}`);
-  redirect("/cronograma?cancelled=1");
+  return { ok: true };
+}
+// What is stored for a meeting right now; lets the cancel form check a
+// cancellation whose answer was lost before it reports anything.
+export async function readMeetingState(
+  meetingId: string,
+): Promise<
+  | { ok: true; state: { status: string; version: number } }
+  | { ok: false; message: string }
+> {
+  const id = z.uuid().safeParse(meetingId);
+  if (!id.success) return { ok: false, message: "Reunión inválida." };
+  const editor = await editorAccess();
+  if (!editor.ok) return editor;
+  const { data, error } = await editor.access.client
+    .from("meetings")
+    .select("status,version")
+    .eq("id", id.data)
+    .maybeSingle();
+  if (error || !data)
+    return { ok: false, message: "No pudimos leer el estado de la reunión." };
+  return { ok: true, state: { status: data.status, version: data.version } };
 }
 // «Crear persona» from the editor: the same directory create as /personas,
 // with the same permission (`assign`), without contacts or access.

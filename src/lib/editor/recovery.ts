@@ -62,3 +62,68 @@ export async function saveWithRecovery({
   if (!answer.ok) throw new Error(answer.message);
   return answer.snapshot;
 }
+
+// Cancelling a meeting is versioned: a cancel whose answer never arrived may
+// still have been written. Before reporting anything, read what is stored.
+export type CancelOutcome =
+  | { kind: "cancelled"; message: string }
+  | { kind: "failed"; message: string; retry: boolean };
+type CancelSend = { ok: true } | { ok: false; message: string };
+type MeetingStateRead =
+  | { ok: true; state: { status: string; version: number } }
+  | { ok: false; message: string };
+
+export async function cancelWithRecovery({
+  send,
+  read,
+  sentVersion,
+}: {
+  send: () => Promise<CancelSend>;
+  read: () => Promise<MeetingStateRead>;
+  sentVersion: number;
+}): Promise<CancelOutcome> {
+  let answer: CancelSend;
+  try {
+    answer = await send();
+  } catch (error) {
+    if (!isNetworkError(error))
+      return {
+        kind: "failed",
+        retry: true,
+        message: "No se pudo cancelar la reunión. Intentá nuevamente.",
+      };
+    let stored: MeetingStateRead;
+    try {
+      stored = await read();
+    } catch {
+      stored = { ok: false, message: NETWORK_MESSAGE };
+    }
+    if (!stored.ok)
+      return {
+        kind: "failed",
+        retry: false,
+        message: `${NETWORK_MESSAGE} No pudimos confirmar si se canceló: recargá la página para ver el estado real antes de repetirlo.`,
+      };
+    if (stored.state.status === "cancelled")
+      return {
+        kind: "cancelled",
+        message:
+          "La reunión ya quedó cancelada: se perdió la respuesta, pero el cambio se guardó. No hace falta repetirlo.",
+      };
+    if (stored.state.version === sentVersion)
+      return {
+        kind: "failed",
+        retry: true,
+        message: `${NETWORK_MESSAGE} La reunión no se canceló.`,
+      };
+    return {
+      kind: "failed",
+      retry: false,
+      message:
+        "Otra persona modificó la reunión. Recargá antes de volver a intentar cancelarla.",
+    };
+  }
+  if (!answer.ok)
+    return { kind: "failed", retry: true, message: answer.message };
+  return { kind: "cancelled", message: "Reunión cancelada." };
+}

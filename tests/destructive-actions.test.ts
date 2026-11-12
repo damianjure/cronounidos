@@ -35,7 +35,7 @@ describe("destructive actions", () => {
     ],
     [
       "src/components/editor/cancel-meeting-form.tsx",
-      /variant="danger">Cancelar reunión/,
+      /variant="danger"[^>]*>\s*Cancelar reunión/,
     ],
     [
       "src/app/(interno)/personas/page.tsx",

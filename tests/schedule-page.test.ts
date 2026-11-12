@@ -5,6 +5,10 @@ const m = vi.hoisted(() => ({ access: vi.fn(), rows: vi.fn(), rpc: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/app/(interno)/cronograma/actions", () => ({
   cancelMeeting: vi.fn(),
+  readMeetingState: vi.fn(),
+}));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
 import Schedule from "../src/app/(interno)/cronograma/page";
 import { cssValue } from "./helpers/css-rules";
