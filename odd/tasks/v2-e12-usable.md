@@ -23,7 +23,7 @@ Decididos: P5 (única vía: Personas), P6 (`needs_name` antes de canjear), P7 (e
 - T4 S2 migración `20261120090000_member_link_person_lookup.sql`; inline · rls-reviewer · verificación independiente · commit propio — hecho, 9cfec96; falta verificación independiente aparte y carrera real (ver L4)
 - T5 S5 inline — hecho
 - T6 S6 migración `20261120100000_summary_assigned_without_account.sql`; inline · rls-reviewer — hecho
-- T7 S7 inline — pendiente
+- T7 S7 inline — hecho
 - T8 S8 inline — pendiente
 - T9 S9,S10 inline — pendiente
 - T10 S11 documentos — pendiente
@@ -36,3 +36,4 @@ L4 T4: `rls-reviewer` sin bloqueantes. Advertencias: (1) carrera de dos cuentas 
 L5 (2026-11-12, propietario): sobre la advertencia 2 de T4: «Aceptarlo tal cual, seguí con T5». El canje vincula por correo verificado sin exigir membresía previa.
 L6 T5: texto único en `src/lib/access-note.ts` («Si te invitaron, entrás directo. Si no, Administración revisa tu cuenta.»; el plan lo marca «a validar»). Se usa en ingreso y alta (una sola vez en `/registro`, con o sin Google). Se reemplazó «un líder aprueba» por Administración en completar-perfil, pendiente y el formulario de perfil; también las cadenas de dos E2E (`tests/e2e/foundation.spec.ts`, `tests/e2e-auth/demo/ui-second-pass.spec.ts`), que no se corrieron. `access-forms.tsx:20` ya no existe (se retiró el formulario en T3).
 L7 T6: migración con `create or replace public.meeting_summary` que suma `assignedWithoutAccount` y `onPublicAgenda` (el plan nombraba solo el primero; el segundo da la frase «La reunión va a aparecer en la agenda pública» sin afirmarla para reuniones hijas o de equipo). `rls-reviewer` sin bloqueantes; puerta y `recipients` idénticos. `onPublicAgenda` replica la regla de `public_agenda` (owner_team_id y parent_meeting_id nulos) y no mira el estado publicado: se evalúa antes de publicar. Una reunión de equipo no es legible por quien planifica fuera del equipo (RLS), por eso la prueba usa una reunión hija. Jerarquía: «Guardar ahora» pasa a botón principal y «Publicar» a `outline` (decisión de diseño del plan; revisable). Los esquemas del cliente los reciben como opcionales para convivir con una base sin esta migración.
+L8 T7: sin puestos requeridos y con responsables de actividades «Pendiente», el resumen de cobertura lo dice («N responsables de actividades por confirmar») y enlaza a la sección de responsables (ancla `responsables-actividades`). La fórmula de cobertura no cambia (`AGENTS.md:14`). Solo se cuentan responsables de actividades (`get_block_staffing`), no puestos opcionales.
