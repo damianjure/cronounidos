@@ -76,10 +76,18 @@ export default async function Availability({
     .eq("user_id", access.user.id)
     .maybeSingle();
   const requested = z.uuid().safeParse(query.persona);
-  const personId = requested.success
-    ? requested.data
-    : (own.data?.person_id as string | null | undefined);
-  const mine = !!personId && personId === own.data?.person_id;
+  let ownPerson = own.data?.person_id as string | null | undefined;
+  if (!ownPerson && !requested.success) {
+    // An approved account without a person gets its own one, so the page is
+    // never an empty «elegí una persona» dead end. A failure falls back below.
+    const ensured = await access.client.rpc("ensure_my_person");
+    const parsed = z
+      .object({ linked: z.literal(true), personId: z.uuid() })
+      .safeParse(ensured.data);
+    if (!ensured.error && parsed.success) ownPerson = parsed.data.personId;
+  }
+  const personId = requested.success ? requested.data : ownPerson;
+  const mine = !!personId && personId === ownPerson;
   if (!personId) {
     const suggested = await access.client.rpc("my_person_suggestion");
     const parsedSuggestion = personSuggestion.safeParse(suggested.data);

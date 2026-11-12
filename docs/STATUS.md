@@ -4,6 +4,13 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Vínculo automático cuenta–persona — 12/11/2026 (rama `fix/vinculo-cuenta-persona`, sin commit ni push)
+
+- **Problema (visto en producción):** el directorio tenía 0 personas y las 2 cuentas estaban sin vincular; Disponibilidad pedía elegir «Tu persona en el directorio» de una lista vacía, sin salida. Solo el enlace de Integrantes creaba la persona.
+- **Hecho:** migración `20261119130000_ensure_my_person.sql` con `ensure_my_person()`: una cuenta aprobada en una sola organización y sin persona recibe la suya (nombre y apellido del perfil o del nombre visible; sin equipos ni permisos). No duplica si el directorio ya tiene una persona con su correo verificado (sigue la confirmación con un clic) y no adivina entre dos organizaciones. Se llama al abrir Inicio y Disponibilidad. Revisada por `rls-reviewer` sin bloqueantes.
+- **Pruebas:** `tests/integration/ensure-my-person.test.ts` (8) y un caso nuevo en `tests/availability-page.test.ts`, en RED antes del cambio; `npm run check` en verde (2755 tests).
+- **No hecho:** aplicar la migración a producción (requiere tu «sí»); pantalla vacía de Personas con mensaje engañoso; el alta sigue pidiendo solo «Nombre visible».
+
 ### V2: láminas de wireframes en la interfaz — 12/11/2026 (rama `claude/v2-laminas-ui-d56dac`, PR #172) — HECHO salvo 3B, 7B y «Pausar»
 
 - **Hecho y visto en navegador (390 px oscuro; capturas en `design/wireframes/v2/capturas/`):** tokens `--emphasis-*` (valores exactos; AA: claro 7,35 / 5,86 / 8,77, oscuro 7,45 / 5,67 / 8,35) y `--status-neutral-*`; vocabulario de estados con ícono y texto (`StatusPill`); Inicio 1A/1B (ficha de fecha, «Para atender» con asuntos dentro de la tarjeta, barra «En vivo», «Tu próxima participación» con Confirmo / No puedo); barra inferior Inicio · Cronograma · Mi equipo · Más; Cronograma 2A–2C (línea de tiempo con ícono por tipo, pestañas General / Mi equipo / Mi programa, notas «de X para Y»); En vivo 4A–4C (tarjeta «Ahora» de énfasis, «Sigue», aviso de relevo, vivo sin controlador); Invitar 5A/5B («Qué va a pasar» y pasos de estado); ensayo 6A y su invitación en Inicio 6B; «Qué cambia» al publicar 7A (`loadPublishedBlocks` solo lee); Pastor en consulta 8A («Solo ver»). `--live-now-*` eliminados.

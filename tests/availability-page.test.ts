@@ -75,6 +75,23 @@ it("shows neither when the account is already linked", async () => {
   expect(m.rpc).not.toHaveBeenCalledWith("my_person_suggestion");
 });
 
+it("links an unlinked account to its own new person instead of a dead end", async () => {
+  setup(true);
+  const base = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation(async (name: string, ...rest: unknown[]) =>
+    name === "ensure_my_person"
+      ? {
+          data: { linked: true, reason: "created", personId: ana },
+          error: null,
+        }
+      : base(name, ...rest),
+  );
+  const html = await render();
+  expect(m.rpc).toHaveBeenCalledWith("ensure_my_person");
+  expect(html).not.toContain("todavía no está vinculada");
+  expect(html).not.toContain("Vincularme");
+});
+
 const suggestion = {
   orgId: "00000000-0000-4000-8000-000000000001",
   personId: ana,

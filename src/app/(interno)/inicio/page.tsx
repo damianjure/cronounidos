@@ -50,6 +50,13 @@ export default async function Dashboard() {
   } catch {
     /* the page opens as before */
   }
+  // Every approved account gets its own directory person (never a duplicate
+  // of one that matches its verified email; that one is still confirmed).
+  try {
+    await access.client.rpc("ensure_my_person");
+  } catch {
+    /* the page opens as before */
+  }
   const [notifications, edit, admin, upcoming, mine, intro, profile, asked] =
     await Promise.all([
       access.client
