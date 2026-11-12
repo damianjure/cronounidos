@@ -5,6 +5,7 @@ import { errorText } from "@/lib/music/errors";
 import { requestList } from "@/lib/music/repertoire";
 import { answerRequest, sendRequest } from "./actions";
 import { EmptyState } from "@/components/empty-state";
+import { argentinaDate } from "@/lib/schedule-list";
 
 export const metadata = { title: "Pedidos" };
 
@@ -22,7 +23,7 @@ export default async function Requests({
   const query = await searchParams;
   const a = await requireAccess();
   if (a.state !== "approved") return null;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = argentinaDate();
   const [list, meetings, teams, pastors] = await Promise.all([
     a.client.rpc("list_requests"),
     a.client

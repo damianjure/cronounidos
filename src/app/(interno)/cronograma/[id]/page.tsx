@@ -13,6 +13,7 @@ import {
   ParallelPrograms,
   type ParallelData,
 } from "@/components/editor/parallel-programs";
+import { argentinaDate } from "@/lib/schedule-list";
 export const metadata = { title: "Editor de reunión" };
 
 export default async function Editor({
@@ -48,7 +49,7 @@ export default async function Editor({
       ? await access.client
           .from("person_unavailability")
           .select("person_id,starts_on,ends_on")
-          .gte("ends_on", new Date().toISOString().slice(0, 10))
+          .gte("ends_on", argentinaDate())
       : { data: [], error: null };
   if (away.error) throw new Error("No se pudo consultar la disponibilidad.");
   // «Crear persona» is offered only to who can already create people.

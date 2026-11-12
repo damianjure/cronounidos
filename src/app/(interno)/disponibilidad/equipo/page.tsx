@@ -6,6 +6,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { answerLabel, upcomingSundays } from "@/lib/availability/dates";
 import { dateLabel } from "@/lib/date-label";
 import { requestAvailability, resendAvailability } from "../actions";
+import { argentinaDate } from "@/lib/schedule-list";
 export const metadata = { title: "Disponibilidad del equipo" };
 const okMessages: Record<string, string> = {
   consultada: "Consulta enviada. Las respuestas aparecen acá.",
@@ -67,7 +68,7 @@ export default async function TeamAvailability({
       c.other_team,
     ]),
   );
-  const today = new Date().toISOString().slice(0, 10);
+  const today = argentinaDate();
   const byDate = new Map<string, z.infer<typeof board>>();
   for (const r of rows.success ? rows.data : [])
     byDate.set(r.date, [...(byDate.get(r.date) ?? []), r]);

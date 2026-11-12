@@ -16,6 +16,7 @@ import {
 } from "./actions";
 import { answerLabel } from "@/lib/availability/dates";
 import { dateLabel } from "@/lib/date-label";
+import { argentinaDate } from "@/lib/schedule-list";
 const okMessages: Record<string, string> = {
   agregado: "Días guardados. Planificación los verá al asignar.",
   quitado: "Días quitados.",
@@ -219,7 +220,7 @@ export default async function Availability({
   const name = person.data
     ? `${person.data.first_name} ${person.data.last_name}`
     : null;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = argentinaDate();
   return (
     <>
       <div className="page-heading">
