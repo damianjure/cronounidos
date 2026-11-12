@@ -45,3 +45,14 @@ it("someone who cannot create sees the empty day but no create button", () => {
   expect(html).toContain("No hay reuniones este día");
   expect(html).not.toContain("+ Crear reunión para el");
 });
+
+// V2 E13 · S11 (regression guard, already green): the accessible name of «Hoy»
+// contains its visible text (WCAG 2.5.3, label in name).
+it("«Hoy» has an accessible name that starts with its visible text", () => {
+  const html = renderToStaticMarkup(
+    h(MonthNav, { previous: "2026-09", next: "2026-11" }),
+  );
+  const label = html.match(/aria-label="(Hoy[^"]*)"/)?.[1];
+  expect(label).toBeDefined();
+  expect(label!.startsWith("Hoy")).toBe(true);
+});

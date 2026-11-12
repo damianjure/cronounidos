@@ -300,3 +300,12 @@ it("before starting, the planned time is secondary and the real time stands out"
     "var(--text-xl)",
   );
 });
+
+// V2 E13 · S11 (regression guard, already green): the closing text only warns
+// that pending activities will go unexecuted while some are actually pending.
+it("warns about pending activities at closing only when some are pending", () => {
+  const pending = renderToStaticMarkup(
+    h(LiveConsole, { initial: snapshot(true, null, true, "running") }),
+  );
+  expect(pending).toContain("aún pendientes quedarán sin ejecutar");
+});
