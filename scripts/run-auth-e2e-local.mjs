@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { localPostgresEnvironment } from "./lib/local-postgres.mjs";
+import { playwrightArgs } from "./lib/e2e-runner-args.mjs";
 
 const macChrome =
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -56,15 +57,13 @@ for (const [command, args] of [
   ["npm", ["run", "build"]],
   [
     "npx",
-    [
-      "playwright",
-      "test",
-      "--config",
+    playwrightArgs(
       process.env.E2E_PLAYWRIGHT_CONFIG ||
         (prefix
           ? "playwright.basepath.config.ts"
           : "playwright.authenticated.config.ts"),
-    ],
+      process.argv.slice(2),
+    ),
   ],
 ]) {
   const result = spawnSync(command, args, { env, stdio: "inherit" });
