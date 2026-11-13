@@ -15,6 +15,8 @@ import {
   type ParallelData,
 } from "@/components/editor/parallel-programs";
 import { argentinaDate } from "@/lib/schedule-list";
+import { LiveChangesPanel } from "@/components/live/live-changes-panel";
+import { liveChangeHistory, livePendingChanges } from "@/lib/live/model";
 export const metadata = { title: "Editor de reunión" };
 
 export default async function Editor({
@@ -86,6 +88,47 @@ export default async function Editor({
         p_team: null,
       })
     ).data === true;
+  // E15 T7: once the meeting is live, who leads it can send changes to the live.
+  const liveRow =
+    access.state === "approved"
+      ? await access.client
+          .from("meeting_live_state")
+          .select("status")
+          .eq("meeting_id", id)
+          .maybeSingle()
+      : null;
+  const liveStatus =
+    liveRow?.data?.status === "running" ||
+    liveRow?.data?.status === "interrupted"
+      ? liveRow.data.status
+      : null;
+  let liveChanges: {
+    pending: ReturnType<typeof livePendingChanges.parse>;
+    history: ReturnType<typeof liveChangeHistory.parse>;
+  } | null = null;
+  if (liveStatus && access.state === "approved") {
+    // The history answers only to who can lead the live: that is who may send.
+    const history = await access.client.rpc("get_live_change_history", {
+      p_meeting: id,
+    });
+    const parsedHistory = history.error
+      ? null
+      : liveChangeHistory.safeParse(history.data);
+    if (parsedHistory?.success) {
+      const pending = await access.client.rpc("get_live_pending_changes", {
+        p_meeting: id,
+      });
+      const parsedPending = pending.error
+        ? null
+        : livePendingChanges.safeParse(pending.data);
+      liveChanges = {
+        pending: parsedPending?.success
+          ? parsedPending.data
+          : { pending: false },
+        history: parsedHistory.data,
+      };
+    }
+  }
   return (
     <>
       {query.creada === "1" && <FlashToast message="Borrador creado" />}
@@ -99,6 +142,16 @@ export default async function Editor({
         canPublish={canPublish}
         initialReview={review}
       />
+      {liveStatus && liveChanges && (
+        <LiveChangesPanel
+          meetingId={id}
+          liveStatus={liveStatus}
+          canSend
+          initial={liveChanges.pending}
+          history={liveChanges.history}
+          timezone={snapshot.metadata.timezone}
+        />
+      )}
       {/* Secondary block: the title and activities come first (V2 E13 · S7). */}
       {isMain && (
         <ParallelPrograms

@@ -77,7 +77,19 @@ sequenceDiagram
   C->>S: puede volver a tomarlo si su acceso lo permite
 ```
 
-Sin traspaso automático ni cadena de suplentes. El suplente solo destaca el aviso. Si nadie lo toma: «El vivo está sin controlador»; Administración siempre puede cerrar la reunión. Quién puede tomar el control no cambió: Administración, Responsable de Programa o quien tenga la facultad de control del vivo.
+Con 30 a 59 s sin señal, si hay suplente solo él puede tomar el control («Tomar el control» con aviso); a los 60 s se abre a todas las personas habilitadas. Sin suplente no hay ventana: toma la primera persona habilitada. No hay traspaso automático ni cadena de suplentes. Si nadie lo toma: «El vivo está sin controlador»; Administración siempre puede cerrar la reunión.
+
+**Quién puede tomar, recibir o iniciar y cerrar (E15):**
+
+| Quién | Inicia y cierra | Toma el control | Recibe una cesión | Cede, interrumpe y envía cambios |
+| --- | --- | --- | --- | --- |
+| Administración, Responsable de Programa | Sí | Sí, también con el control en uso | Sí | Sí |
+| Integrante de Programa con la facultad de vivo | Solo si está confirmado en esa reunión | Control libre o perdido (en la ventana del suplente, solo si es el suplente), confirmado | Sí, confirmado | No |
+| Responsable de otro equipo con la facultad | No | No directamente | Sí, confirmado en esa reunión | No |
+
+**Cesión:** quien controla (o Administración) ofrece el control a una persona de la lista; la oferta vale 2 minutos y solo mientras siga el mismo control. Hasta que la persona acepta con un toque, el control no cambia. Si no acepta, la rechaza o vence, sigue quien cedió. Cualquier persona habilitada puede tomar el control igual y eso anula la oferta.
+
+**Se pierde el control** si se quita la facultad de vivo (aviso único) o si quien debe estar confirmado deja de estarlo en esa reunión; en ambos casos el control queda libre.
 
 ## 6. Lo que sigue igual
 

@@ -13,7 +13,15 @@ export type RelayNotice =
   | { kind: "none" }
   | { kind: "mine" }
   | { kind: "other" }
-  | { kind: "lost"; text: string; highlighted: boolean };
+  | {
+      kind: "lost";
+      text: string;
+      highlighted: boolean;
+      // The control is offered to the substitute (30 to 60 s of silence).
+      offered: boolean;
+      substituteName: string | null;
+      offerSecondsLeft: number | null;
+    };
 
 // `elapsedMs` es lo que pasó desde que se leyó el estado: los segundos del
 // aviso siguen corriendo, pero que haya aviso lo decide siempre el servidor.
@@ -30,6 +38,12 @@ export function relayNotice(
     kind: "lost",
     text: lostMessage(relay.controllerName ?? null, seconds),
     highlighted: relay.isSubstitute,
+    offered: relay.offerActive,
+    substituteName: relay.substituteName,
+    offerSecondsLeft:
+      relay.offerSecondsLeft === null
+        ? null
+        : Math.max(0, relay.offerSecondsLeft - Math.floor(elapsedMs / 1000)),
   };
 }
 

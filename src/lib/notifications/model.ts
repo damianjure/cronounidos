@@ -23,6 +23,9 @@ export const noticeKind = z.enum([
   "review_returned",
   "note_received",
   "note_reply",
+  "meeting_closed",
+  "live_interrupted",
+  "live_resumed",
   "invitation_accepted",
   "invitation_rejected",
   "invitation_cancelled",
@@ -209,6 +212,28 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
       return {
         title: `${p.person ?? "Alguien"} te hizo un pedido`,
         detail: [p.message, meeting].filter(Boolean).join(" · "),
+      };
+    case "meeting_closed":
+      return {
+        title: `Terminó ${p.title}`,
+        detail: [
+          p.person ? `Cerró ${p.person}` : null,
+          p.activity
+            ? `«${p.activity}» terminó por el cierre de la reunión`
+            : null,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      };
+    case "live_interrupted":
+      return {
+        title: `Se interrumpió ${p.title}`,
+        detail: p.person ? `Lo confirmó ${p.person}` : "",
+      };
+    case "live_resumed":
+      return {
+        title: `Se reanudó ${p.title}`,
+        detail: p.person ? `Lo reanudó ${p.person}` : "",
       };
     case "note_received":
       return {

@@ -60,15 +60,19 @@ export default async function Schedule({
   // cancel it, so the list must not offer it. A failed read keeps the button;
   // the action then explains the refusal.
   const startedLive = new Set<string>();
+  const interruptedLive = new Set<string>();
   if (rows.data?.length) {
     const live = await a.client
       .from("meeting_live_state")
-      .select("meeting_id")
+      .select("meeting_id, status")
       .in(
         "meeting_id",
         rows.data.map((row) => row.id),
       );
-    for (const entry of live.data ?? []) startedLive.add(entry.meeting_id);
+    for (const entry of live.data ?? []) {
+      startedLive.add(entry.meeting_id);
+      if (entry.status === "interrupted") interruptedLive.add(entry.meeting_id);
+    }
   }
   return (
     <>
@@ -198,6 +202,11 @@ export default async function Schedule({
                       >
                         {statusLabel(m.status)}
                       </span>
+                      {interruptedLive.has(m.id) && (
+                        <span className="pill" data-tone="alert">
+                          Jornada interrumpida
+                        </span>
+                      )}
                       {m.draft_revision_id && m.published_revision_id
                         ? " · Con cambios sin publicar"
                         : ""}

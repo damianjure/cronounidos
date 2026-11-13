@@ -244,6 +244,149 @@ run("concurrencia sobre Postgres real", () => {
     expect(members).toBe("1");
   });
 
+  // E15 T11: carreras del vivo completo. Con dos sesiones de verdad.
+  const outcome = (r: { ok: boolean; value?: string; error?: string }) =>
+    r.ok ? JSON.parse(r.value ?? "null") : r.error;
+
+  it("E15 T11: dos confirmaciones de la misma interrupción a la vez: gana exactamente una", async () => {
+    const meeting = await runningLive();
+    await rpc(lead[0], `public.request_live_interruption('${meeting}')`);
+    await rpc(
+      lead[0],
+      `public.answer_live_interruption('${meeting}','interrupt')`,
+    );
+    const results = await race(
+      lead.map((user) => ({
+        user,
+        call: `public.confirm_live_interruption('${meeting}','interrupt')::text`,
+      })),
+    );
+    expect(
+      results.filter((r) => r.ok),
+      JSON.stringify(results),
+    ).toHaveLength(1);
+    const loser = results.find((r) => !r.ok) as { error: string };
+    expect(loser.error).toMatch(/Meeting not running|No pending interruption/);
+    expect(
+      await ok(
+        `select count(*) from private.live_interruptions where meeting_id='${meeting}' and status='confirmed'`,
+      ),
+    ).toBe("1");
+    expect(
+      await ok(
+        `select status from public.meeting_live_state where meeting_id='${meeting}'`,
+      ),
+    ).toBe("interrupted");
+  });
+
+  it("E15 T11: aplicar cambios frente a otra toma del control: nunca aplica quien ya no controla", async () => {
+    const meeting = await runningLive();
+    const meta = JSON.stringify({
+      title: "Carrera",
+      date: "2031-10-01",
+      startLocalTime: "10:00",
+      timezone: "America/Argentina/Buenos_Aires",
+      meetingTypeId: null,
+      seriesId: null,
+    });
+    const draft = snapshotSchema.parse(
+      await rpc(admin, `public.get_draft_snapshot('${meeting}')`),
+    );
+    await rpc(
+      admin,
+      `public.save_editor_snapshot('${meeting}',${draft.version},'${meta}'::jsonb,'${JSON.stringify([...draft.blocks, { ...emptyBlock("Agregada"), durationSeconds: 100 }])}'::jsonb)`,
+    );
+    await rpc(admin, `public.send_live_changes('${meeting}')`);
+    const pending = await rpc(
+      lead[0],
+      `public.get_live_pending_changes('${meeting}')`,
+    );
+    const revision = pending.revisionId as string;
+    expect(revision).toBeTruthy();
+    const results = await race([
+      {
+        user: lead[0],
+        call: `public.apply_live_changes('${meeting}','${revision}',false)::text`,
+      },
+      { user: lead[1], call: `public.take_live_control('${meeting}')::text` },
+    ]);
+    // La toma siempre sale; aplicar sale o dice que otra persona controla.
+    expect(results[1].ok, JSON.stringify(results[1])).toBe(true);
+    if (!results[0].ok) {
+      expect(results[0].error).toMatch(/Another operator has control/);
+    }
+    expect(
+      await ok(
+        `select controller_user_id from private.live_control where meeting_id='${meeting}'`,
+      ),
+    ).toBe(lead[1]);
+    const applied =
+      (await ok(
+        `select (revision_id='${revision}')::text from public.meeting_live_state where meeting_id='${meeting}'`,
+      )) === "true";
+    const stillPending = await ok(
+      `select count(*) from private.live_pending_changes where meeting_id='${meeting}'`,
+    );
+    // O se aplicó y ya no queda pendiente, o no se aplicó y sigue pendiente.
+    expect(applied).toBe(results[0].ok);
+    expect(stillPending).toBe(applied ? "0" : "1");
+  });
+
+  it("E15 T11: aceptar la cesión frente a otra toma: el control termina en una sola persona y la cesión cuenta una vez", async () => {
+    const meeting = await runningLive();
+    await rpc(
+      lead[0],
+      `public.hand_over_live_control('${meeting}','${lead[1]}')`,
+    );
+    const results = await race([
+      {
+        user: lead[1],
+        call: `public.accept_live_handover('${meeting}')::text`,
+      },
+      { user: admin, call: `public.take_live_control('${meeting}')::text` },
+    ]);
+    results.forEach((r) => expect(r.ok, JSON.stringify(r)).toBe(true));
+    const accepted = outcome(results[0]).ok === true;
+    // Quien toma siempre termina con el control (aceptar antes o después, o la
+    // oferta muere con la toma).
+    expect(
+      await ok(
+        `select controller_user_id from private.live_control where meeting_id='${meeting}'`,
+      ),
+    ).toBe(admin);
+    expect(
+      await ok(
+        `select count(*) from private.live_control_events where meeting_id='${meeting}' and action='handover'`,
+      ),
+    ).toBe(accepted ? "1" : "0");
+  });
+
+  it("E15 T11: aceptar frente a cancelar la cesión: gana exactamente una", async () => {
+    const meeting = await runningLive();
+    await rpc(
+      lead[0],
+      `public.hand_over_live_control('${meeting}','${lead[1]}')`,
+    );
+    const results = await race([
+      {
+        user: lead[1],
+        call: `public.accept_live_handover('${meeting}')::text`,
+      },
+      {
+        user: lead[0],
+        call: `public.decline_live_handover('${meeting}')::text`,
+      },
+    ]);
+    results.forEach((r) => expect(r.ok, JSON.stringify(r)).toBe(true));
+    const wins = results.map((r) => outcome(r).ok === true);
+    expect(wins.filter(Boolean)).toHaveLength(1);
+    expect(
+      await ok(
+        `select controller_user_id from private.live_control where meeting_id='${meeting}'`,
+      ),
+    ).toBe(wins[0] ? lead[1] : lead[0]);
+  });
+
   // E16: aceptar y cancelar la misma oferta de equipo a la vez. Ambas toman el
   // bloqueo de fila de la oferta, así que una sola gana y el estado final es
   // coherente con quien ganó (nunca «aceptada» con el acceso sin dar, ni

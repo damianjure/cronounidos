@@ -77,13 +77,15 @@ export async function operateLive(input: unknown): Promise<LiveResult> {
       ok: false,
       message: leadOnly
         ? "Solo el Responsable de Programa o un administrador puede iniciar o cerrar la reunión."
-        : error.message.includes("Another operator has control")
-          ? "Otra persona tiene el control del vivo. Tomalo para poder operar."
-          : error.message.toLowerCase().includes("conflict")
-            ? "Otro operador cambió la reunión. Se actualizará el estado; revisalo antes de volver a operar."
-            : denied
-              ? "No tenés permiso para operar esta reunión."
-              : "No se pudo realizar la transición. Revisá conexión, permiso y estado actual.",
+        : error.message.includes("Confirmation required")
+          ? "Para iniciar o cerrar tenés que estar confirmado en esta reunión."
+          : error.message.includes("Another operator has control")
+            ? "Otra persona tiene el control del vivo. Tomalo para poder operar."
+            : error.message.toLowerCase().includes("conflict")
+              ? "Otro operador cambió la reunión. Se actualizará el estado; revisalo antes de volver a operar."
+              : denied
+                ? "No tenés permiso para operar esta reunión."
+                : "No se pudo realizar la transición. Revisá conexión, permiso y estado actual.",
       denied,
     };
   }
@@ -142,8 +144,9 @@ export async function clearLiveMessage(
     ? { ok: false, message: "No se pudo quitar el mensaje del escenario." }
     : { ok: true };
 }
-export type LiveCandidate = { userId: string; name: string };
-// Accounts that can receive control: Producción or Admin only (A25).
+export type LiveCandidate = { userId: string; name: string; detail: string };
+// Who can receive control (E15 T9): Admin, Responsables, and confirmed
+// Integrantes or team Responsables; `detail` tells equal names apart.
 export async function readLiveCandidates(
   meetingId: string,
 ): Promise<LiveCandidate[]> {
@@ -155,7 +158,13 @@ export async function readLiveCandidates(
   });
   if (error) return [];
   return z
-    .array(z.object({ userId: z.uuid(), name: z.string() }))
+    .array(
+      z.object({
+        userId: z.uuid(),
+        name: z.string(),
+        detail: z.string().default(""),
+      }),
+    )
     .catch([])
     .parse(data);
 }
@@ -180,7 +189,7 @@ export async function handOverLive(
     return {
       ok: false,
       message: error.message.includes("Invalid recipient")
-        ? "El control solo se cede a una persona con rol Producción o Admin."
+        ? "Esa persona no puede recibir el control: tiene que estar confirmada en esta reunión y tener la facultad de vivo."
         : error.message.includes("Not the controller")
           ? "Ya no tenés el control del vivo."
           : "No se pudo ceder el control. Revisá tu conexión y permisos.",
@@ -189,18 +198,48 @@ export async function handOverLive(
   revalidatePath(`/en-vivo/${meetingId}`);
   return { ok: true };
 }
+// E15 T9: the recipient's tap (or who offered cancelling it).
+export async function answerLiveHandover(
+  meetingId: string,
+  answer: "accept" | "decline",
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  if (!z.uuid().safeParse(meetingId).success)
+    return { ok: false, message: "Operación inválida." };
+  const access = await requireAccess();
+  if (access.state !== "approved")
+    return { ok: false, message: "Sesión no autorizada." };
+  const { data, error } = await access.client.rpc(
+    answer === "accept" ? "accept_live_handover" : "decline_live_handover",
+    { p_meeting: meetingId },
+  );
+  if (error) {
+    await recordLiveError(access, "control", "handover", meetingId);
+    return {
+      ok: false,
+      message: "No se pudo responder a la cesión. Revisá tu conexión.",
+    };
+  }
+  const parsed = z.object({ ok: z.boolean() }).safeParse(data);
+  revalidatePath(`/en-vivo/${meetingId}`);
+  if (parsed.success && !parsed.data.ok)
+    return {
+      ok: false,
+      message: "La cesión ya no está vigente: venció o cambió el control.",
+    };
+  return { ok: true };
+}
 export type LiveControlResult =
   { ok: true } | { ok: false; message: string; alreadyTaken?: boolean };
 // `seenTakenAt` is the take instant the screen last read (etapa 10): when
 // someone else took control after that, nothing changes and the caller is told.
 export async function controlLive(
   meetingId: string,
-  action: "take" | "release",
+  action: "take" | "release" | "accept",
   seenTakenAt?: string | null,
 ): Promise<LiveControlResult> {
   if (
     !z.uuid().safeParse(meetingId).success ||
-    !["take", "release"].includes(action) ||
+    !["take", "release", "accept"].includes(action) ||
     (seenTakenAt != null && Number.isNaN(Date.parse(seenTakenAt)))
   )
     return { ok: false, message: "Operación inválida." };
@@ -208,6 +247,28 @@ export async function controlLive(
   if (access.state !== "approved")
     return { ok: false, message: "Sesión no autorizada." };
   const compare = action === "take" && seenTakenAt !== undefined;
+  if (action === "accept") {
+    const accepted = await access.client.rpc("accept_live_offer", {
+      p_meeting: meetingId,
+    });
+    if (accepted.error) {
+      await recordLiveError(access, "control", "failed", meetingId);
+      return {
+        ok: false,
+        message:
+          "No se pudo aceptar el control. Revisá tu conexión y volvé a intentar.",
+      };
+    }
+    const parsed = z.object({ ok: z.boolean() }).safeParse(accepted.data);
+    if (parsed.success && !parsed.data.ok)
+      return {
+        ok: false,
+        alreadyTaken: true,
+        message: "Ya pasó el tiempo del ofrecimiento o otra persona lo tomó.",
+      };
+    revalidatePath(`/en-vivo/${meetingId}`);
+    return { ok: true };
+  }
   const { data, error } = compare
     ? await access.client.rpc("claim_live_control", {
         p_meeting: meetingId,
@@ -222,11 +283,19 @@ export async function controlLive(
       .object({ ok: z.boolean(), reason: z.string().optional() })
       .safeParse(data);
     if (claimed.success && !claimed.data.ok) {
-      await recordLiveError(access, "control", "already_taken", meetingId);
+      const offered = claimed.data.reason === "offered_to_substitute";
+      await recordLiveError(
+        access,
+        "control",
+        offered ? "offered" : "already_taken",
+        meetingId,
+      );
       return {
         ok: false,
         alreadyTaken: true,
-        message: "Otra persona ya tomó el control.",
+        message: offered
+          ? "Se le ofreció el control al suplente: podés tomarlo en unos segundos si no responde."
+          : "Otra persona ya tomó el control.",
       };
     }
   }
@@ -250,9 +319,11 @@ export async function controlLive(
         ? "Ya no tenés el control del vivo."
         : error.message.includes("not running")
           ? "La reunión no está en curso."
-          : forbidden
-            ? "Tu acceso no permite tomar el control: esperá a que te lo cedan."
-            : "No se pudo cambiar el control. Revisá tu conexión y permisos.",
+          : error.message.includes("Confirmation required")
+            ? "Para tomar el control tenés que estar confirmado en esta reunión."
+            : forbidden
+              ? "Tu acceso no permite tomar el control: esperá a que te lo cedan."
+              : "No se pudo cambiar el control. Revisá tu conexión y permisos.",
     };
   }
   revalidatePath(`/en-vivo/${meetingId}`);
@@ -285,5 +356,186 @@ export async function setLiveSubstitute(
           : "No se pudo guardar el suplente. Revisá tu conexión y permisos.",
     };
   revalidatePath(`/en-vivo/${meetingId}`);
+  return { ok: true };
+}
+// E15 T4: «Interrumpir jornada». Quien decide es el servidor (can_lead_live).
+export async function interruptLive(
+  meetingId: string,
+  action: "request" | "answer" | "confirm" | "cancel",
+  choice?: "finish" | "interrupt" | null,
+): Promise<LiveControlResult> {
+  if (
+    !z.uuid().safeParse(meetingId).success ||
+    !["request", "answer", "confirm", "cancel"].includes(action) ||
+    (choice != null && !["finish", "interrupt"].includes(choice)) ||
+    (action === "answer" && choice == null)
+  )
+    return { ok: false, message: "Operación inválida." };
+  const access = await requireAccess();
+  if (access.state !== "approved")
+    return { ok: false, message: "Sesión no autorizada." };
+  const { error } = await access.client.rpc(`${action}_live_interruption`, {
+    p_meeting: meetingId,
+    ...(action === "answer" ? { p_answer: choice } : {}),
+    ...(action === "confirm" ? { p_activity: choice ?? null } : {}),
+  });
+  if (error) {
+    await recordLiveError(access, "control", "interruption_failed", meetingId);
+    const m = error.message;
+    return {
+      ok: false,
+      message: m.includes("Controller answer required")
+        ? "Falta la respuesta de quien controla el vivo. Si no responde, podés confirmar pasados 2 minutos."
+        : m.includes("already requested")
+          ? "Ya hay una interrupción pendiente."
+          : m.includes("not running")
+            ? "La reunión no está en curso."
+            : m.includes("No pending")
+              ? "La solicitud ya no está pendiente."
+              : m.includes("Forbidden")
+                ? "No tenés permiso para esta acción."
+                : "No se pudo completar. Revisá tu conexión y volvé a intentar.",
+    };
+  }
+  revalidatePath(`/en-vivo/${meetingId}`);
+  return { ok: true };
+}
+// E15 T5: reanudar la jornada interrumpida o cerrarla («Cerrar jornada»).
+export async function resumeLive(
+  meetingId: string,
+  blockId: string | null,
+  remainingSeconds: number | null,
+): Promise<LiveControlResult> {
+  if (
+    !z.uuid().safeParse(meetingId).success ||
+    (blockId !== null && !z.uuid().safeParse(blockId).success) ||
+    (remainingSeconds !== null &&
+      !(Number.isInteger(remainingSeconds) && remainingSeconds > 0))
+  )
+    return { ok: false, message: "Operación inválida." };
+  const access = await requireAccess();
+  if (access.state !== "approved")
+    return { ok: false, message: "Sesión no autorizada." };
+  const { error } = await access.client.rpc("resume_live", {
+    p_meeting: meetingId,
+    p_block: blockId,
+    p_remaining: remainingSeconds,
+  });
+  if (error) {
+    await recordLiveError(access, "control", "resume_failed", meetingId);
+    return { ok: false, message: resumeFailure(error.message) };
+  }
+  revalidatePath(`/en-vivo/${meetingId}`);
+  return { ok: true };
+}
+export async function closeInterruptedLive(
+  meetingId: string,
+): Promise<LiveControlResult> {
+  if (!z.uuid().safeParse(meetingId).success)
+    return { ok: false, message: "Operación inválida." };
+  const access = await requireAccess();
+  if (access.state !== "approved")
+    return { ok: false, message: "Sesión no autorizada." };
+  const { error } = await access.client.rpc("close_interrupted_live", {
+    p_meeting: meetingId,
+  });
+  if (error) {
+    await recordLiveError(access, "control", "close_failed", meetingId);
+    return { ok: false, message: resumeFailure(error.message) };
+  }
+  revalidatePath(`/en-vivo/${meetingId}`);
+  return { ok: true };
+}
+function resumeFailure(m: string) {
+  return m.includes("not interrupted")
+    ? "La jornada ya no está interrumpida."
+    : m.includes("Invalid remaining")
+      ? "El tiempo restante no puede ser menor al propuesto ni mayor a la duración planificada."
+      : m.includes("Activity choice")
+        ? "Elegí si se continúa la actividad interrumpida o se pasa a otra."
+        : m.includes("Invalid activity")
+          ? "Esa actividad ya no está pendiente."
+          : m.includes("Forbidden")
+            ? "No tenés permiso para esta acción."
+            : "No se pudo completar. Revisá tu conexión y volvé a intentar.";
+}
+// E15 T7: enviar y aplicar los cambios del programa durante el vivo.
+export async function sendLiveChanges(
+  meetingId: string,
+): Promise<LiveControlResult> {
+  if (!z.uuid().safeParse(meetingId).success)
+    return { ok: false, message: "Operación inválida." };
+  const access = await requireAccess();
+  if (access.state !== "approved")
+    return { ok: false, message: "Sesión no autorizada." };
+  const { error } = await access.client.rpc("send_live_changes", {
+    p_meeting: meetingId,
+  });
+  if (error) {
+    await recordLiveError(access, "control", "send_changes_failed", meetingId);
+    return { ok: false, message: changesFailure(error.message) };
+  }
+  revalidatePath(`/en-vivo/${meetingId}`);
+  revalidatePath(`/cronograma/${meetingId}`);
+  return { ok: true };
+}
+export async function applyLiveChanges(
+  meetingId: string,
+  revisionId: string,
+  includeCurrent: boolean,
+): Promise<LiveControlResult> {
+  if (
+    !z.uuid().safeParse(meetingId).success ||
+    !z.uuid().safeParse(revisionId).success ||
+    typeof includeCurrent !== "boolean"
+  )
+    return { ok: false, message: "Operación inválida." };
+  const access = await requireAccess();
+  if (access.state !== "approved")
+    return { ok: false, message: "Sesión no autorizada." };
+  const { error } = await access.client.rpc("apply_live_changes", {
+    p_meeting: meetingId,
+    p_revision: revisionId,
+    p_include_current: includeCurrent,
+  });
+  if (error) {
+    await recordLiveError(access, "control", "apply_changes_failed", meetingId);
+    return { ok: false, message: changesFailure(error.message) };
+  }
+  revalidatePath(`/en-vivo/${meetingId}`);
+  revalidatePath(`/cronograma/${meetingId}`);
+  return { ok: true };
+}
+function changesFailure(m: string) {
+  return m.includes("Another operator has control")
+    ? "Solo quien controla el vivo puede aplicar los cambios."
+    : m.includes("Pending changes changed")
+      ? "Los cambios pendientes se actualizaron. Revisalos de nuevo."
+      : m.includes("Current activity removed")
+        ? "Los cambios quitan la actividad en curso: confirmalo para aplicarlos."
+        : m.includes("not running")
+          ? "La jornada no está en curso. Reanudala para aplicar los cambios."
+          : m.includes("Publish permission")
+            ? "Necesitás permiso de publicar para enviar cambios al vivo."
+            : m.includes("not live")
+              ? "La reunión todavía no empezó en vivo."
+              : m.includes("Forbidden")
+                ? "No tenés permiso para esta acción."
+                : "No se pudo completar. Revisá tu conexión y volvé a intentar.";
+}
+// E15 T8: «Entendido» on «Ya no tenés el control».
+export async function dismissControlLoss(
+  meetingId: string,
+): Promise<LiveControlResult> {
+  if (!z.uuid().safeParse(meetingId).success)
+    return { ok: false, message: "Operación inválida." };
+  const access = await requireAccess();
+  if (access.state !== "approved")
+    return { ok: false, message: "Sesión no autorizada." };
+  const { error } = await access.client.rpc("dismiss_live_control_loss", {
+    p_meeting: meetingId,
+  });
+  if (error)
+    return { ok: false, message: "No se pudo confirmar. Volvé a intentar." };
   return { ok: true };
 }
