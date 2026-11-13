@@ -34,7 +34,10 @@ import {
   duplicateMeeting,
   quickCreatePerson,
 } from "@/app/(interno)/cronograma/actions";
-import { saveTemplate } from "@/app/(interno)/cronograma/catalogos/actions";
+import {
+  saveBlockTemplate,
+  saveTemplate,
+} from "@/app/(interno)/cronograma/catalogos/actions";
 import {
   addGuest,
   safeUrl,
@@ -68,6 +71,7 @@ import { CustomFields } from "./custom-fields";
 import { SortableBlock } from "./sortable-block";
 import { PartsEditor, PredefinedBlockMenu } from "./parts-editor";
 import { predefinedBlock } from "@/lib/program/parts";
+import { blockFromTemplate } from "@/lib/editor/templates";
 import { EditorDetail } from "./editor-detail";
 import { BlockPicker } from "./block-picker";
 import { DeleteBlockDialog } from "./delete-block-dialog";
@@ -982,6 +986,14 @@ export function MeetingEditor({
               <PredefinedBlockMenu
                 disabled={busy}
                 onAdd={(key) => addBlock(predefinedBlock(key))}
+                templates={catalog.blockTemplates}
+                onAddTemplate={(templateId) => {
+                  const template = catalog.blockTemplates?.find(
+                    (t) => t.id === templateId,
+                  );
+                  if (template)
+                    addBlock(blockFromTemplate(template.definition));
+                }}
               />
             </div>
           </div>
@@ -1230,6 +1242,21 @@ export function MeetingEditor({
                       <Copy size={16} />
                       Duplicar actividad
                     </Button>
+                    {!demo && !activeHeader && !activeFree && (
+                      <Button
+                        disabled={busy}
+                        variant="ghost"
+                        onClick={async () => {
+                          const result = await saveBlockTemplate({
+                            name: active.name,
+                            block: active,
+                          });
+                          toast(result.message);
+                        }}
+                      >
+                        Guardar como plantilla de bloque
+                      </Button>
+                    )}
                     <button
                       className="icon-button"
                       aria-label={`Eliminar ${active.name}`}

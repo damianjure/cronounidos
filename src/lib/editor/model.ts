@@ -255,6 +255,23 @@ export type Catalog = {
   })[];
   meetingTypes: CatalogItem[];
   series: CatalogItem[];
+  /** Reusable blocks with their parts (E19); absent in older fixtures. */
+  blockTemplates?: (CatalogItem & { definition: BlockTemplateShape })[];
+};
+export type BlockTemplateShape = {
+  name: string;
+  durationSeconds: number;
+  visibility?: "public" | "internal";
+  blockTypeId?: string | null;
+  notes?: string;
+  liveNote?: string;
+  parts: {
+    clientKey: string;
+    title: string;
+    durationSeconds: number;
+    note: string;
+    areaNotes: Record<string, string>;
+  }[];
 };
 export function validateFields(
   schema: FieldDefinition[],

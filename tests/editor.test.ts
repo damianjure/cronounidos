@@ -17,7 +17,11 @@ import {
   readableError,
   fieldDefinition,
 } from "@/lib/editor/model";
-import { templateBlocks } from "@/lib/editor/templates";
+import {
+  templateBlocks,
+  blockTemplateDefinition,
+  blockFromTemplate,
+} from "@/lib/editor/templates";
 import { parseCatalogInput } from "@/lib/editor/catalog-input";
 import { hasResourceSignature } from "@/lib/editor/upload-validation";
 const fixture = () => ({
@@ -499,4 +503,32 @@ it("quitar un bloque devuelve el bloque y su posición para deshacer", () => {
   expect(result.removed?.name).toBe("Dos");
   expect(result.blocks.map((b) => b.name)).toEqual(["Uno"]);
   expect(removeBlock(s.blocks, "nope").blocks).toBe(s.blocks);
+});
+it("una plantilla de bloque lleva partes e indicaciones pero no personas, y aplicarla crea claves nuevas", () => {
+  const block = {
+    ...emptyBlock("Bautismo"),
+    durationSeconds: 600,
+    notes: "Indicación",
+    parts: [
+      {
+        clientKey: crypto.randomUUID(),
+        title: "Lectura",
+        personId: crypto.randomUUID(),
+        durationSeconds: 600,
+        note: "",
+        areaNotes: {},
+      },
+    ],
+  };
+  const definition = blockTemplateDefinition(block);
+  expect(definition.parts[0]).not.toHaveProperty("personId");
+  expect(definition.durationSeconds).toBe(600);
+  const applied = blockFromTemplate(definition);
+  expect(applied.name).toBe("Bautismo");
+  expect(applied.parts[0].title).toBe("Lectura");
+  expect(applied.parts[0].clientKey).not.toBe(block.parts[0].clientKey);
+  expect(applied.clientKey).not.toBe(block.clientKey);
+  // Editing the applied copy leaves the stored definition untouched.
+  applied.parts[0].title = "Editada";
+  expect(definition.parts[0].title).toBe("Lectura");
 });

@@ -1,7 +1,12 @@
 import "server-only";
 import { cache } from "react";
 import { accessContext } from "@/lib/auth";
-import { snapshotSchema, type Catalog, fieldDefinition } from "./model";
+import {
+  snapshotSchema,
+  type BlockTemplateShape,
+  type Catalog,
+  fieldDefinition,
+} from "./model";
 import { z } from "zod";
 import { reviewSchema, type MeetingReview } from "./review";
 export class EditorPermissionDeniedError extends Error {
@@ -111,7 +116,21 @@ export async function loadCatalog(): Promise<Catalog> {
   const roles = items(2),
     blockTypes = items(3),
     resources = items(7);
+  // Reusable block templates: optional, never blocks the editor if missing.
+  const templates = await a.client
+    .from("block_templates")
+    .select("id,name,definition_json")
+    .eq("org_id", a.orgId)
+    .order("name");
+  const blockTemplates = (templates.error ? [] : (templates.data ?? [])).map(
+    (r) => ({
+      id: String(r.id),
+      name: String(r.name),
+      definition: r.definition_json as BlockTemplateShape,
+    }),
+  );
   return {
+    blockTemplates,
     teams: items(0),
     people: items(1),
     roles: results[2].map((r, i) => ({

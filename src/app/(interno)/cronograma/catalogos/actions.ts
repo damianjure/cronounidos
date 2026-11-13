@@ -4,8 +4,15 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { editorContext } from "@/lib/editor/server";
-import { fieldDefinition, snapshotSchema } from "@/lib/editor/model";
-import { templateBlocks } from "@/lib/editor/templates";
+import {
+  blockSchema,
+  fieldDefinition,
+  snapshotSchema,
+} from "@/lib/editor/model";
+import {
+  blockTemplateDefinition,
+  templateBlocks,
+} from "@/lib/editor/templates";
 
 const nameSchema = z.string().trim().min(2).max(120);
 const fieldSchema = z
@@ -220,5 +227,41 @@ export async function applyTemplateSelected(form: FormData) {
   }
   revalidatePath("/cronograma");
   revalidatePath("/");
+  done("plantilla");
+}
+
+// E19 T3: a block with its parts as a reusable template. Applying one copies it
+// into the draft; editing the copy never touches the stored template.
+export async function saveBlockTemplate(input: {
+  name: string;
+  block: unknown;
+}): Promise<{ ok: boolean; message: string }> {
+  const a = await editorContext();
+  const name = nameSchema.safeParse(input.name);
+  const block = blockSchema.safeParse(input.block);
+  if (!name.success || !block.success)
+    return { ok: false, message: "Revisá el nombre y la actividad." };
+  const { error } = await a.client.rpc("save_block_template", {
+    p_org: a.orgId,
+    p_name: name.data,
+    p_definition: blockTemplateDefinition(block.data),
+  });
+  if (error)
+    return {
+      ok: false,
+      message: "No se pudo guardar la plantilla de bloque. Reintentá.",
+    };
+  revalidatePath("/cronograma");
+  return { ok: true, message: "Plantilla de bloque guardada." };
+}
+
+export async function deleteBlockTemplate(form: FormData) {
+  const a = await editorContext();
+  const id = idSchema.safeParse(form.get("id"));
+  if (!id.success) redirect("/cronograma/catalogos?error=datos");
+  const { error } = await a.client.rpc("delete_block_template", {
+    p_id: id.data,
+  });
+  if (error) redirect("/cronograma/catalogos?error=guardar");
   done("plantilla");
 }
