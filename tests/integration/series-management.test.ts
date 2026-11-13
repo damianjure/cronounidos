@@ -305,3 +305,94 @@ describe("P13: the public agenda shows neither name nor number of the series", (
     ]);
   });
 });
+
+describe("review fixes (rls-reviewer and independent verifier)", () => {
+  it("series cannot be written directly: only the RPCs rename, create or archive", async () => {
+    const s = await serie(U.admin, "Serie sin escritura directa");
+    expect(
+      await t.outcome(
+        U.programResp,
+        `update public.series set title='Hackeada' where id='${s}'`,
+      ),
+    ).toMatch(/permission denied/);
+    expect(
+      await t.outcome(
+        U.admin,
+        `insert into public.series(org_id,title) values('${org}','HACKEADA')`,
+      ),
+    ).toMatch(/permission denied/);
+    expect(
+      await t.outcome(U.admin, `delete from public.series where id='${s}'`),
+    ).toMatch(/permission denied/);
+    expect(
+      (
+        await t.w.db.query<{ title: string }>(
+          `select title from public.series where id='${s}'`,
+        )
+      ).rows[0].title,
+    ).toBe("Serie sin escritura directa");
+  });
+
+  it("an empty series can be deleted through its RPC; one with meetings cannot", async () => {
+    const empty = await serie(U.admin, "Serie vacía");
+    await t.w.as(
+      U.programResp,
+      `select public.delete_empty_series('${empty}')`,
+    );
+    expect(
+      (await t.w.db.query(`select 1 from public.series where id='${empty}'`))
+        .rows,
+    ).toHaveLength(0);
+    const used = await serie(U.admin, "Serie con reuniones");
+    await meeting(used, "2033-04-03");
+    await expect(
+      t.w.as(U.admin, `select public.delete_empty_series('${used}')`),
+    ).rejects.toThrow();
+    expect(
+      await t.outcome(U.plain, `select public.delete_empty_series('${used}')`),
+    ).toMatch(/Forbidden/);
+  });
+
+  it("the preview counts only visible meetings and numbering skips team meetings", async () => {
+    const s = await serie(U.admin, "Serie con ensayo oculto");
+    await meeting(s, "2033-02-01");
+    await meeting(s, "2033-02-08");
+    const hidden = await meeting(s, "2033-02-15");
+    await t.w.db.exec(
+      `update public.meetings set owner_team_id='${t.teams.sound}' where id='${hidden}'`,
+    );
+    expect(await numbers(s)).toEqual([
+      ["2033-02-01", 1],
+      ["2033-02-08", 2],
+      ["2033-02-15", null],
+    ]);
+    const preview = async (date: string) =>
+      (
+        await t.rows(
+          U.programResp,
+          `select public.series_renumber_preview('${s}','${date}','10:00',null) n`,
+        )
+      )[0].n;
+    expect(await preview("2033-01-25")).toBe(2);
+    expect(await preview("2033-02-20")).toBe(0);
+  });
+
+  it("anon and people without planning rights cannot call the series functions", async () => {
+    const s = await serie(U.admin, "Serie para anon");
+    for (const sql of [
+      `select public.find_or_create_series('${org}','x')`,
+      `select public.series_summary('${s}')`,
+      `select public.rename_series('${s}','x',0)`,
+      `select public.set_series_archived('${s}',true)`,
+      `select public.series_renumber_preview('${s}','2033-01-01','10:00',null)`,
+      `select public.delete_empty_series('${s}')`,
+    ])
+      expect(await t.outcome(null, sql)).toMatch(/permission denied/);
+    expect(
+      await t.outcome(
+        U.plain,
+        `select public.series_renumber_preview('${s}','2033-01-01','10:00',null)`,
+      ),
+    ).toMatch(/Forbidden/);
+  });
+});

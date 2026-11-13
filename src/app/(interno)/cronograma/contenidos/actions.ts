@@ -118,7 +118,19 @@ export async function saveCatalogItem(
     const validId = z.uuid().safeParse(id);
     if (!validId.success)
       return { message: "Registro inválido. Volvé a abrir el formulario." };
-    if (kind.data === "resources") {
+    if (kind.data === "series") {
+      const { data: summary, error: summaryError } = await a.client.rpc(
+        "series_summary",
+        { p_series: validId.data },
+      );
+      if (summaryError || !summary) return catalogSaveFailure();
+      const { error } = await a.client.rpc("rename_series", {
+        p_series: validId.data,
+        p_name: (values as { title: string }).title,
+        p_expected_count: (summary as { count: number }).count,
+      });
+      if (error) return catalogSaveFailure();
+    } else if (kind.data === "resources") {
       const resource = values as {
         title: string;
         url: string;
@@ -148,7 +160,13 @@ export async function saveCatalogItem(
     }
   } else {
     const row = { ...values, org_id: a.orgId };
-    if (kind.data === "messages") {
+    if (kind.data === "series") {
+      const { error } = await a.client.rpc("find_or_create_series", {
+        p_org: a.orgId,
+        p_name: (values as { title: string }).title,
+      });
+      if (error) return catalogSaveFailure();
+    } else if (kind.data === "messages") {
       const { data, error } = await a.client
         .from("messages")
         .insert(row)
@@ -172,7 +190,12 @@ export async function deleteCatalogItem(form: FormData) {
   if (!kind.success || !id.success)
     redirect("/cronograma/contenidos?error=datos");
   const a = await editorContext();
-  if (kind.data === "resources") {
+  if (kind.data === "series") {
+    const { error } = await a.client.rpc("delete_empty_series", {
+      p_series: id.data,
+    });
+    if (error) redirect("/cronograma/contenidos?error=uso");
+  } else if (kind.data === "resources") {
     const { error } = await a.client.rpc("delete_unlinked_url_resource", {
       p_resource: id.data,
     });
