@@ -1290,3 +1290,31 @@ describe("E16 · offers instead of team access", () => {
     expect(await offers(306)).toMatchObject([{ status: "cancelled" }]);
   });
 });
+
+// E16 T10: the person who creates the one-use link may add a reference or
+// nickname (at most 80 characters); only who may manage the link reads it.
+describe("E16 · link reference", () => {
+  const read = async (id: string, by: number) =>
+    (
+      await w.as<{ reference: string | null }>(
+        by,
+        `select reference from public.member_invite_links where id='${id}'`,
+      )
+    ).rows;
+  it("stores the trimmed reference, blank means none, 81 characters fail, and the old two-argument call still works", async () => {
+    const mk = async (ref: string | null) =>
+      (
+        await w.as<{ r: { id: string } }>(
+          U.musicResp,
+          `select public.create_member_link('${org}','${t.music}'${ref === null ? "" : `, ${ref === "" ? "''" : `'${ref}'`}`}) r`,
+        )
+      ).rows[0].r.id;
+    const a = await mk("  Pablo del coro ");
+    expect((await read(a, U.musicResp))[0].reference).toBe("Pablo del coro");
+    expect((await read(await mk(""), U.musicResp))[0].reference).toBeNull();
+    expect((await read(await mk(null), U.musicResp))[0].reference).toBeNull();
+    await expect(mk("x".repeat(81))).rejects.toThrow();
+    // Someone who does not manage music does not read it.
+    expect(await read(a, U.soundResp)).toEqual([]);
+  });
+});

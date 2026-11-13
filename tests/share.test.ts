@@ -1,4 +1,4 @@
-import { it, expect } from "vitest";
+import { it, expect, vi } from "vitest";
 import { publicAgendaUrl, whatsappShareUrl } from "@/lib/share";
 const id = "10000000-0000-4000-8000-000000000001";
 it("builds the public agenda link under the app base path", () => {
@@ -36,4 +36,57 @@ it("falls back to a generic greeting when the account has no display name", asyn
   const { linkRequestWhatsappUrl } = await import("@/lib/share");
   const text = new URL(linkRequestWhatsappUrl("  ")).searchParams.get("text");
   expect(text).toMatch(/^Hola, tengo una cuenta en Crono US/);
+});
+
+// E16 T10: «Compartir» opens the native sheet from a user action; without it the
+// link is copied. The text never promises delivery or reading.
+it("shares the invitation link through the native sheet when it exists", async () => {
+  const { shareInvitation } = await import("@/lib/share");
+  const share = vi.fn().mockResolvedValue(undefined);
+  const writeText = vi.fn();
+  const r = await shareInvitation("https://x.invalid/unirse?t=abc", {
+    share,
+    clipboard: { writeText },
+  });
+  expect(r).toBe("shared");
+  expect(share).toHaveBeenCalledWith({
+    title: "Invitación a Crono US",
+    text: expect.stringContaining("https://x.invalid/unirse?t=abc"),
+    url: "https://x.invalid/unirse?t=abc",
+  });
+  expect(writeText).not.toHaveBeenCalled();
+});
+it("falls back to copying when there is no navigator.share, and says so when nothing works", async () => {
+  const { shareInvitation } = await import("@/lib/share");
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  expect(
+    await shareInvitation("https://x.invalid/u", { clipboard: { writeText } }),
+  ).toBe("copied");
+  expect(writeText).toHaveBeenCalledWith("https://x.invalid/u");
+  expect(await shareInvitation("https://x.invalid/u", {})).toBe("unavailable");
+});
+it("copies when the person cancels or the native sheet fails, except an explicit cancel", async () => {
+  const { shareInvitation } = await import("@/lib/share");
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  const abort = Object.assign(new Error("x"), { name: "AbortError" });
+  expect(
+    await shareInvitation("https://x.invalid/u", {
+      share: vi.fn().mockRejectedValue(abort),
+      clipboard: { writeText },
+    }),
+  ).toBe("cancelled");
+  expect(writeText).not.toHaveBeenCalled();
+  expect(
+    await shareInvitation("https://x.invalid/u", {
+      share: vi.fn().mockRejectedValue(new Error("boom")),
+      clipboard: { writeText },
+    }),
+  ).toBe("copied");
+});
+it("the invitation text does not promise delivery, reading or WhatsApp", async () => {
+  const { invitationShareText, SHARE_NOTE } = await import("@/lib/share");
+  const text = invitationShareText("https://x.invalid/u");
+  expect(text).toContain("https://x.invalid/u");
+  expect(text).not.toMatch(/entreg|recib|le[ií]d/i);
+  expect(SHARE_NOTE).toMatch(/no confirma/i);
 });

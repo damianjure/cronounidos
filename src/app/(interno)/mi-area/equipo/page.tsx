@@ -86,7 +86,7 @@ export default async function AreaTeam({
       .eq("org_id", a.orgId),
     a.client
       .from("member_invite_links")
-      .select("id,created_at,expires_at,cancelled_at,redeemed_at")
+      .select("id,created_at,expires_at,cancelled_at,redeemed_at,reference")
       .eq("org_id", a.orgId)
       .eq("team_id", area.teamId)
       .order("created_at", { ascending: false }),
@@ -130,6 +130,7 @@ export default async function AreaTeam({
     state: memberLinkState(l as never),
     createdAt: day(l.created_at as string),
     until: day(l.expires_at as string),
+    reference: (l.reference as string | null) ?? null,
   }));
   // E16 T9: the other active teams a Responsable can ask for their people.
   const otherTeams = (
