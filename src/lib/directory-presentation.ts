@@ -28,6 +28,7 @@ export function accountLabel(accounts: DirectoryAccount[] | null) {
   if (accounts.length > 1) return "Varias cuentas vinculadas";
   const a = accounts[0];
   if (a.status === "suspended") return "Cuenta suspendida";
+  if (a.status === "deleted") return "Cuenta eliminada";
   return a.status === "approved" && a.approved
     ? "Cuenta aprobada"
     : "Cuenta pendiente";

@@ -34,6 +34,8 @@ const REVIEWED_UNGUARDED: Record<string, string> = {
     "notas dirigidas; la reunión es solo contexto de la nota, filtrada por rehearsal_audience",
   "public.remove_team_member":
     "retira a una persona de su equipo en todos los programas: sus asignaciones futuras del equipo no dependen de la hija",
+  "public.account_deletion_preview":
+    "cuenta las asignaciones futuras de una persona, en todos los programas; no lista reuniones",
   "private.can_view_directory_person":
     "directorio de nombres: comparte reunión con una asignación propia, de cualquier programa de la misma reunión",
   "public.timing_report":
