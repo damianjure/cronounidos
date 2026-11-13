@@ -363,3 +363,107 @@ it("the big next-meeting card is not repeated when it is the assigned meeting", 
   const other = renderToStaticMarkup(await Dashboard());
   expect(other).toContain("Próxima reunión");
 });
+
+const MEETING = "22222222-2222-4222-8222-222222222222";
+const ME = "55555555-5555-4555-8555-555555555555";
+const ASSIGNMENT = "66666666-6666-4666-8666-666666666661";
+const snapshot = (personId: string) => ({
+  meetingId: MEETING,
+  title: "Encuentro A",
+  date: "2099-11-01",
+  assignments: [
+    {
+      id: ASSIGNMENT,
+      status: "pending",
+      respondedAt: null,
+      personId,
+      personName: "Ana Ficticia",
+      teamName: "Música",
+      roleName: null,
+      activity: "Alabanza",
+      history: [],
+    },
+  ],
+});
+// Same client as beforeEach, with the profile (person id) and the snapshot.
+const withOwnPerson = (snap: unknown, personId: string | null = ME) => {
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "get_meeting_confirmations"
+      ? { data: snap, error: snap ? null : { message: "boom" } }
+      : { data: false, error: null },
+  );
+  const access = {
+    state: "approved",
+    orgId: "org",
+    user: { id: "user", email: "qa@cronounidos.invalid" },
+    client: {
+      rpc: (name: string, args: unknown) =>
+        name === "my_assignment_calendar"
+          ? m.mine(name, args)
+          : m.rpc(name, args),
+      from: (table: string) => {
+        const chain: Record<string, unknown> = {
+          select: () => chain,
+          eq: () => chain,
+          is: () => Promise.resolve({ error: null, count: 0 }),
+          gte: () => chain,
+          in: () => chain,
+          order: () => chain,
+          limit: m.upcoming,
+          maybeSingle: () =>
+            Promise.resolve({
+              data:
+                table === "profiles"
+                  ? {
+                      display_name: "Ana Ficticia",
+                      avatar_path: null,
+                      profile_completed_at: "2026-11-01T00:00:00Z",
+                      person_id: personId,
+                    }
+                  : null,
+              error: null,
+            }),
+        };
+        return chain;
+      },
+    },
+  };
+  m.access.mockResolvedValue(access);
+};
+it("an Integrante confirms or declines from Inicio without opening Confirmaciones", async () => {
+  m.mine.mockResolvedValue({
+    data: [row(MEETING, "Encuentro A", "2099-11-01T13:30:00Z")],
+    error: null,
+  });
+  withOwnPerson(snapshot(ME));
+  const html = renderToStaticMarkup(await Dashboard());
+  expect(m.rpc).toHaveBeenCalledWith("get_meeting_confirmations", {
+    p_meeting: MEETING,
+  });
+  expect(html).toContain('name="volver" value="inicio"');
+  expect(html).toContain(`name="personId" value="${ME}"`);
+  expect(html).toContain('name="expected"');
+  expect(html).toContain(ASSIGNMENT);
+  expect(html).toContain(">Confirmo<");
+  expect(html).toContain("<summary>No puedo</summary>");
+  expect(html).not.toContain(">Ver y confirmar<");
+});
+it("falls back to the links when the person or the snapshot is unknown", async () => {
+  m.mine.mockResolvedValue({
+    data: [row(MEETING, "Encuentro A", "2099-11-01T13:30:00Z")],
+    error: null,
+  });
+  withOwnPerson(null);
+  expect(renderToStaticMarkup(await Dashboard())).toContain(
+    ">Ver y confirmar<",
+  );
+  withOwnPerson(snapshot(ME), null);
+  expect(renderToStaticMarkup(await Dashboard())).toContain(
+    ">Ver y confirmar<",
+  );
+  // A snapshot with nobody's row for this person has nothing to answer.
+  withOwnPerson(snapshot("77777777-7777-4777-8777-777777777777"));
+  expect(renderToStaticMarkup(await Dashboard())).toContain(
+    ">Ver y confirmar<",
+  );
+});

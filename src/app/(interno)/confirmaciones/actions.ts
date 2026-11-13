@@ -31,6 +31,8 @@ export async function respondAssignments(form: FormData) {
     );
   const value = parsed.data;
   // Keep the "Todos" view the person was working in; any other value is dropped.
+  // Answering from Inicio returns there; any other value is dropped.
+  const fromHome = form.get("volver") === "inicio";
   const url = `/confirmaciones?meeting=${value.meetingId}${form.get("ver") === "todos" ? "&ver=todos" : ""}`;
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
@@ -54,6 +56,7 @@ export async function respondAssignments(form: FormData) {
     `/cronograma/${value.meetingId}/puestos`,
   ])
     revalidatePath(path);
+  if (fromHome) redirect("/inicio");
   redirect(
     `${url}&ok=1&guardada=${value.personId}#respuesta-${value.personId}`,
   );

@@ -73,3 +73,19 @@ it("ignora cualquier otro valor del filtro y no cambia lo que se envía al RPC",
     p_reason: null,
   });
 });
+
+it("responder desde Inicio vuelve a Inicio; si falla, muestra el error en Confirmaciones", async () => {
+  await run(form({ volver: "inicio" }));
+  expect(m.redirect).toHaveBeenLastCalledWith("/inicio");
+  m.rpc.mockResolvedValue({ error: { message: "boom" } });
+  await run(form({ volver: "inicio" }));
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    `/confirmaciones?meeting=${meeting}&error=guardar`,
+  );
+});
+it("ignora cualquier otro valor de «volver»", async () => {
+  await run(form({ volver: "//evil" }));
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    `/confirmaciones?meeting=${meeting}&ok=1&guardada=${person}#respuesta-${person}`,
+  );
+});
