@@ -227,4 +227,37 @@ describe("task: I can't do it / needs a responsible", () => {
     expect((await task("Auto reclamo")).needs_responsible).toBe(false);
     expect((await offerOf(t)).status).toBe("cancelled");
   });
+
+  it("a finished task cannot be given up", async () => {
+    const t = await x.task(
+      x.teams.music,
+      "Ya hecha",
+      [P.musicCollab],
+      P.musicCollab,
+    );
+    await x.w.as(U.musicResp, `select public.set_area_task_done('${t}',true)`);
+    expect(await cantDo(U.musicCollab, t)).toMatch(/Forbidden/);
+  });
+
+  it("only people who can see the proposal read it", async () => {
+    const t = await x.task(
+      x.teams.music,
+      "Visibilidad",
+      [P.musicCollab],
+      P.musicCollab,
+    );
+    await cantDo(U.musicCollab, t);
+    await propose(U.musicResp, t, P.musicResp);
+    const seen = async (who: number | null) =>
+      x.outcome(who, "select * from public.area_task_handoffs");
+    expect(await seen(null)).not.toBe("ALLOWED");
+    expect(
+      (await x.rows(U.soundCollab, "select * from public.area_task_handoffs"))
+        .length,
+    ).toBe(0);
+    expect(
+      (await x.rows(U.musicResp, "select * from public.area_task_handoffs"))
+        .length,
+    ).toBeGreaterThan(0);
+  });
 });

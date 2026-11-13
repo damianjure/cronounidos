@@ -3,7 +3,21 @@ import Link from "next/link";
 import { DisplayModeSelect } from "@/components/display-mode";
 import { InstallApp } from "@/components/install-app";
 import { ThemeSelect } from "@/components/theme-select";
+import { SubmitButton } from "@/components/submit-button";
 import { accessContext } from "@/lib/auth";
+import { saveReminderHour } from "./actions";
+
+// The caller's own hour for task reminders; null shows the default (17:00).
+async function myReminderHour() {
+  try {
+    const access = await accessContext();
+    if (access.state !== "approved") return null;
+    const { data, error } = await access.client.rpc("my_task_reminder_hour");
+    return error || typeof data !== "number" ? 17 : data;
+  } catch {
+    return null;
+  }
+}
 
 // Only administrators get the link; a failed lookup shows nothing rather than guessing.
 async function canSeeSystemStatus() {
@@ -23,8 +37,14 @@ async function canSeeSystemStatus() {
 }
 export const metadata = { title: "Configuración" };
 
-export default async function Settings() {
+export default async function Settings({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
+  const params = await searchParams;
   const system = await canSeeSystemStatus();
+  const reminderHour = await myReminderHour();
   return (
     <>
       <div className="page-heading">
@@ -53,6 +73,38 @@ export default async function Settings() {
         </div>
         <InstallApp />
       </section>
+      {reminderHour !== null && (
+        <section className="panel" aria-labelledby="reminder-title">
+          <h2 id="reminder-title">Recordatorios de tareas</h2>
+          {params.ok === "hora" && (
+            <p role="status" className="notice">
+              Hora guardada.
+            </p>
+          )}
+          {params.error === "hora" && (
+            <p role="alert" className="notice error">
+              No se pudo guardar la hora. Probá de nuevo.
+            </p>
+          )}
+          <form action={saveReminderHour} className="settings-row">
+            <label>
+              Avisarme el día anterior a las
+              <select name="hour" defaultValue={String(reminderHour)}>
+                {Array.from({ length: 24 }, (_, h) => (
+                  <option key={h} value={h}>
+                    {String(h).padStart(2, "0")}:00
+                  </option>
+                ))}
+              </select>
+            </label>
+            <SubmitButton variant="outline">Guardar</SubmitButton>
+          </form>
+          <p className="muted">
+            Hora de Buenos Aires. Por defecto son las 17:00. Las tareas con
+            fecha límite también avisan cuando se vencen.
+          </p>
+        </section>
+      )}
       <DisplayModeSelect />
       {system && (
         <section className="panel">

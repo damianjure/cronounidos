@@ -208,4 +208,195 @@ describe("cancel and reactivate tasks", () => {
     ).rows[0].r;
     expect(prep.tasks.find((k) => k.id === t)?.overdue).toBe(true);
   });
+
+  describe("delete and restore (T13, S11)", () => {
+    const remove = (who: number, t: string, reason = "Creada por error") =>
+      x.outcome(who, `select public.remove_area_task('${t}','${reason}')`);
+    const restore = (who: number, t: string) =>
+      x.outcome(who, `select public.restore_area_task('${t}')`);
+    const events = async (t: string) =>
+      (
+        await x.w.db.query<{
+          kind: string;
+          reason: string | null;
+          actor_user_id: string;
+        }>(
+          `select kind, reason, actor_user_id from public.area_task_events where task_id='${t}' order by created_at, id`,
+        )
+      ).rows;
+    const prepOf = async (who: number, team: string) =>
+      (
+        await x.w.as<{
+          r: {
+            tasks: { id: string; assignees: { reviewPending?: boolean }[] }[];
+            cancelled: { id: string }[];
+            deleted: { id: string; reason: string }[];
+          };
+        }>(who, `select public.list_area_prep('${meeting}','${team}') r`)
+      ).rows[0].r;
+
+    it("the legacy delete_area_task still removes the task from the list", async () => {
+      const t = await x.task(x.teams.music, "Legado", [P.musicCollab]);
+      expect(
+        await x.outcome(U.musicResp, `select public.delete_area_task('${t}')`),
+      ).toBe("ALLOWED");
+      expect(
+        (await prepOf(U.musicResp, x.teams.music)).tasks.map((k) => k.id),
+      ).not.toContain(t);
+    });
+
+    it("needs a reason and the right person; the task leaves the list but history keeps who and when", async () => {
+      const t = await x.task(
+        x.teams.music,
+        "Por error",
+        [P.musicCollab],
+        P.musicCollab,
+      );
+      expect(await remove(U.musicResp, t, " ")).toMatch(/Invalid/);
+      for (const who of [U.musicCollab, U.soundResp, U.plain])
+        expect([who, await remove(who, t)]).toEqual([
+          who,
+          expect.stringMatching(/Forbidden/),
+        ]);
+      expect(await remove(U.musicResp, t)).toBe("ALLOWED");
+      expect(await remove(U.musicResp, t)).toBe("ALLOWED"); // idempotent
+      expect(await x.status(t)).toBe("deleted");
+      const prep = await prepOf(U.musicResp, x.teams.music);
+      expect(prep.tasks.map((k) => k.id)).not.toContain(t);
+      expect(prep.cancelled.map((k) => k.id)).not.toContain(t);
+      expect(prep.deleted).toEqual([]); // only Administración sees the deleted list
+      const adminPrep = await prepOf(U.admin, x.teams.music);
+      expect(adminPrep.deleted.find((k) => k.id === t)?.reason).toBe(
+        "Creada por error",
+      );
+      const ev = (await events(t)).filter((e) => e.kind === "deleted");
+      expect(ev).toHaveLength(1);
+      expect(ev[0].reason).toBe("Creada por error");
+      expect(ev[0].actor_user_id).toBeTruthy();
+      // The Responsable cannot read the deleted row directly.
+      expect(
+        await x.rows(
+          U.musicResp,
+          `select 1 from public.area_tasks where id='${t}'`,
+        ),
+      ).toEqual([]);
+      expect(
+        (
+          await x.rows(
+            U.admin,
+            `select 1 from public.area_tasks where id='${t}'`,
+          )
+        ).length,
+      ).toBe(1);
+      expect(
+        (await x.notices(U.musicCollab, "task_removed")).length,
+      ).toBeGreaterThan(0);
+    });
+
+    it("only Administración restores; it comes back pending with its assignments", async () => {
+      const t = await x.task(
+        x.teams.music,
+        "Restaurable",
+        [P.musicCollab, P.musicResp],
+        P.musicCollab,
+      );
+      await x.w.as(
+        U.musicResp,
+        `select public.set_area_task_done('${t}',true)`,
+      );
+      await remove(U.musicResp, t);
+      for (const who of [U.musicResp, U.musicCollab, U.programResp])
+        expect([who, await restore(who, t)]).toEqual([
+          who,
+          expect.stringMatching(/Forbidden/),
+        ]);
+      expect(await restore(U.admin, t)).toBe("ALLOWED");
+      expect(await restore(U.admin, t)).toBe("ALLOWED"); // idempotent
+      const row = (
+        await x.w.db.query<{ status: string; done: boolean; n: number }>(
+          `select status, done, (select count(*)::int from public.area_task_assignees where task_id=t.id) n from public.area_tasks t where id='${t}'`,
+        )
+      ).rows[0];
+      expect(row).toEqual({ status: "active", done: false, n: 2 });
+      expect((await events(t)).map((e) => e.kind)).toEqual(
+        expect.arrayContaining(["deleted", "restored"]),
+      );
+    });
+
+    it("an assignment of someone who left the team waits for review and is not reactivated", async () => {
+      const t = await x.task(
+        x.teams.music,
+        "Salió",
+        [P.musicCollab, P.musicResp],
+        P.musicCollab,
+      );
+      await remove(U.musicResp, t);
+      await x.w.db.exec(
+        `delete from public.team_memberships where team_id='${x.teams.music}' and person_id='${P.musicCollab}'`,
+      );
+      await restore(U.admin, t);
+      const prep = await prepOf(U.musicResp, x.teams.music);
+      const task = prep.tasks.find((k) => k.id === t);
+      expect(task?.assignees.filter((a) => a.reviewPending)).toHaveLength(1);
+      expect(
+        (
+          await x.w.db.query<{ r: boolean }>(
+            `select is_responsible r from public.area_task_assignees where task_id='${t}' and person_id='${P.musicCollab}'`,
+          )
+        ).rows[0].r,
+      ).toBe(false);
+      expect(
+        (
+          await x.w.db.query<{ n: boolean }>(
+            `select needs_responsible n from public.area_tasks where id='${t}'`,
+          )
+        ).rows[0].n,
+      ).toBe(true);
+      // The person who left no longer gets access through that task.
+      expect(
+        (
+          await x.w
+            .as<{ r: boolean }>(
+              U.musicCollab,
+              `select private.has_task_access('${x.w.teams.music && "00000000-0000-0000-0000-000000000000"}','${meeting}','${x.teams.music}') r`,
+            )
+            .catch(() => ({ rows: [{ r: false }] }))
+        ).rows[0].r,
+      ).toBe(false);
+      await x.w.db.exec(
+        `insert into public.team_memberships(org_id,team_id,person_id) select org_id,'${x.teams.music}','${P.musicCollab}' from public.people where id='${P.musicCollab}'`,
+      );
+    });
+
+    it("restoring schedules only reminders that have not happened yet", async () => {
+      const past = await x.task(x.teams.music, "Restaurada vieja", [
+        P.musicCollab,
+      ]);
+      const future = await x.task(x.teams.music, "Restaurada futura", [
+        P.musicCollab,
+      ]);
+      await x.w.db.exec(
+        `update public.area_tasks set due_date='2027-05-10' where id='${future}';
+         update public.area_tasks set due_date='2027-05-01' where id='${past}'`,
+      );
+      await remove(U.musicResp, past);
+      await remove(U.musicResp, future);
+      await restore(U.admin, past);
+      await restore(U.admin, future);
+      const n = async () =>
+        (await x.notices(U.musicCollab)).filter(
+          (k) => k.kind === "task_reminder" || k.kind === "task_overdue",
+        ).length;
+      const before = await n();
+      // 5/5: the old task is already overdue (nothing is sent for it), the future one is still ahead.
+      await x.w.db.query(
+        `select private.dispatch_task_reminders('2027-05-05T12:00:00Z')`,
+      );
+      expect(await n()).toBe(before);
+      await x.w.db.query(
+        `select private.dispatch_task_reminders('2027-05-09T20:00:00Z')`,
+      );
+      expect(await n()).toBe(before + 1);
+    });
+  });
 });

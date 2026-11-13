@@ -16,6 +16,8 @@ export const noticeKind = z.enum([
   "task_reset",
   "task_cancelled",
   "task_reactivated",
+  "task_reminder",
+  "task_overdue",
   "task_needs_responsible",
   "task_responsible_offer",
   "task_responsible_declined",
@@ -66,6 +68,8 @@ const noticePayload = z.object({
   songs: z.array(z.string()).optional(),
   previousSongs: z.array(z.string()).optional(),
   person: z.string().optional(),
+  // Grouped reminders: how many tasks the notice covers.
+  count: z.number().optional(),
   // Why someone declined; only on planner_unavailable_response notices.
   reason: z.string().optional(),
   proposedPerson: z.string().optional(),
@@ -151,6 +155,22 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
       return {
         title: `Se reactivó la tarea «${p.activity ?? "sin título"}»`,
         detail: meeting,
+      };
+    case "task_reminder":
+      return {
+        title:
+          (p.count ?? 1) > 1
+            ? `Mañana vencen ${p.count} tareas`
+            : "Mañana vence una tarea",
+        detail: [p.activity, meeting].filter(Boolean).join(" · "),
+      };
+    case "task_overdue":
+      return {
+        title:
+          (p.count ?? 1) > 1
+            ? `Se vencieron ${p.count} tareas`
+            : "Se venció una tarea",
+        detail: [p.activity, meeting].filter(Boolean).join(" · "),
       };
     case "task_needs_responsible":
       return {

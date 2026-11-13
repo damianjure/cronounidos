@@ -238,6 +238,8 @@ describe("task notices", () => {
       | "task_reset"
       | "task_cancelled"
       | "task_reactivated"
+      | "task_reminder"
+      | "task_overdue"
       | "task_needs_responsible"
       | "task_responsible_offer"
       | "task_responsible_declined",
@@ -288,6 +290,15 @@ describe("task notices", () => {
     expect(noticeText(notice("task_responsible_declined")).title).toContain(
       "no aceptó encargarse",
     );
+  });
+  it("groups reminders and says when tasks expired", () => {
+    expect(noticeText(notice("task_reminder")).title).toBe(
+      "Mañana vence una tarea",
+    );
+    expect(noticeText(notice("task_overdue")).title).toBe(
+      "Se venció una tarea",
+    );
+    expect(canRespond("task_reminder")).toBe(false);
   });
   it("is informational: no response buttons", () => {
     expect(canRespond("task_assigned")).toBe(false);

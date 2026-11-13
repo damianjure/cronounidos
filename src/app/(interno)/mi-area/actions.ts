@@ -3,7 +3,12 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
-import { areaStates, saveTaskInput, taskReason } from "@/lib/area-prep";
+import {
+  areaStates,
+  dueDateInput,
+  saveTaskInput,
+  taskReason,
+} from "@/lib/area-prep";
 import { facultyChanges } from "@/lib/member-faculties";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
 
@@ -54,8 +59,14 @@ export async function saveAreaTask(
         },
       }),
     };
+  const due = dueDateInput.safeParse(form.get("due"));
+  if (!due.success)
+    return {
+      message: "Revisá los campos indicados.",
+      fieldErrors: { due: "La fecha límite no es válida." },
+    };
   const client = await context();
-  const { error } = await client.rpc("save_area_task", {
+  const { data: savedId, error } = await client.rpc("save_area_task", {
     p_meeting: meeting,
     p_team: team,
     p_task: taskId.success ? taskId.data : null,
@@ -69,6 +80,21 @@ export async function saveAreaTask(
     return {
       message:
         "No se pudo guardar la tarea. Revisá tus permisos o si cambió la reunión; lo que escribiste sigue acá.",
+    };
+  // The due date is its own call (the save RPC keeps its signature); it only
+  // reschedules reminders when the date really changed.
+  const dueError = savedId
+    ? (
+        await client.rpc("set_area_task_due", {
+          p_task: savedId as string,
+          p_due: due.data as string,
+        })
+      ).error
+    : null;
+  if (dueError)
+    return {
+      message:
+        "La tarea se guardó, pero no se pudo guardar la fecha límite. Probá de nuevo.",
     };
   revalidatePath("/mi-area");
   redirect(back(meeting, team, "ok=tarea"));

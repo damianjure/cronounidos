@@ -26,8 +26,8 @@ Reglas del propietario: no push/PR/merge; nada a producción ni consulta a produ
 | T1 | S9 | inline | hecha (regresión: 5 pruebas en verde desde el inicio, sin migración) | ver commit |
 | T12 | S10 | inline · rls-reviewer | hecha (RED→GREEN, 10 pruebas; rls-reviewer: 1 alto, 2 medios corregidos) | ver commit T12+T2 |
 | T2 | S1 | inline · rls-reviewer | hecha (RED→GREEN, 9 pruebas; revisión junto con T12) | ver commit T12+T2 |
-| T3 | S2 | inline · rls-reviewer | pendiente | |
-| T4 | S2 | inline · rls-reviewer | pendiente | |
+| T3 | S2 | inline · rls-reviewer | hecha (RED→GREEN, 7 pruebas; sin altos) | ver commit T3+T4 |
+| T4 | S2 | inline · rls-reviewer | hecha (RED→GREEN, 2+1 pruebas; corte de 24 h interpretado, ver L6) | ver commit T3+T4 |
 | T13 | S11 | inline · rls-reviewer · verificación independiente | pendiente | |
 | T5 | S3 | inline · rls-reviewer | pendiente | |
 | T6 | S3 | inline · rls-reviewer · verificación independiente | pendiente | |
@@ -46,3 +46,4 @@ Reglas del propietario: no push/PR/merge; nada a producción ni consulta a produ
 - L3: T12 agrega `due_date` a `area_tasks` (no existía; T3 lo usa) y la tabla `area_task_events` (historial compartido con T13). Los archivos de T12 se numeraron `20261124083000/084000` (antes que T2 `085000/090000`) porque T2 usa sus helpers y ambos redefinen `list_area_prep` (gana la última). Regla: toda redefinición posterior de `list_area_prep` debe conservar los campos anteriores.
 - L4: rls-reviewer sobre T12: (alto) Programa sin Responsable no veía las canceladas → `can_see_area` y la política de lectura ahora usan `can_manage_faculties`; (medio) orden de locks reunión→tarea en cancelar/reactivar y en T2; el estado previo se guarda en el evento «reactivated». Pendiente conocido: `set_area_task_done` no usa lock ni guarda de estado, una tarea cancelada en paralelo podría quedar con `done` (se corrige en reactivar, que la deja pendiente). Las tablas con `meeting_id` necesitan la política `rehearsal_audience` (la exige `team-rehearsals-visibility.test.ts`).
 - L5: T12 y T2 se commitearon juntos (comparten `list_area_prep`, modelo y pantalla de Mi equipo).
+- L6: T3 agrega `set_area_task_due` y el campo «Fecha límite» del formulario (la fecha no tenía dónde cargarse). T4: el corte de 24 h se interpretó como «una reunión que empieza en menos de 24 h no recibe un recordatorio nuevo de "confirmá tu asignación"» (el acta L804–808 no está en el repo; **a confirmar con el propietario**). rls-reviewer sobre T2–T4: sin altos; medios corregidos en `20261124115000` (destinatarios alineados con `can_manage_faculties`, tarea hecha no se puede ceder) y filtro de personas activas en el despacho. Aceptado: `profiles.task_reminder_hour` legible por compañeros de equipo (poco sensible); si `pg_cron` falta, el job no se programa (verificar tras aplicar).

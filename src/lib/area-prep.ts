@@ -158,6 +158,12 @@ export const manageableTeamsSchema = z.array(
 /** Reason typed when cancelling or deleting a task: required, up to 300 letters. */
 export const taskReason = z.string().trim().min(1).max(300);
 
+/** Due date typed in the task form: empty clears it. */
+export const dueDateInput = z.preprocess(
+  (v) => (v === "" || v === undefined || v === null ? null : v),
+  z.iso.date().nullable(),
+);
+
 const text = (max: number) => z.string().trim().max(max);
 export const saveTaskInput = z
   .object({

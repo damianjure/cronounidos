@@ -31,6 +31,7 @@ import {
   setAreaTaskDone,
 } from "./actions";
 import { z } from "zod";
+import { dateLabel } from "@/lib/date-label";
 
 const blockRows = z.array(z.object({ blockKey: z.uuid(), name: z.string() }));
 const messages: Record<string, string> = {
@@ -420,6 +421,9 @@ async function Preparation({
                 </span>
               </h3>
               {task.note && <p>{task.note}</p>}
+              {task.dueDate && (
+                <p className="muted">Fecha límite: {dateLabel(task.dueDate)}</p>
+              )}
               <p className="muted">
                 {task.assignees.length
                   ? task.assignees
