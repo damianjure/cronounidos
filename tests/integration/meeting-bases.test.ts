@@ -255,3 +255,153 @@ describe("asking availability from a base", () => {
     expect(rows.rows.length).toBeGreaterThan(0);
   });
 });
+
+// E19 T6 (S6): create a meeting from a base. The answers asked from that base
+// and date are linked to it; a second meeting from the same base and date
+// warns first and never copies or moves the answers.
+describe("creating a meeting from a base", () => {
+  const metaFor = (date: string, title = "Domingo desde base") =>
+    JSON.stringify({
+      title,
+      date,
+      startLocalTime: "10:00",
+      timezone: "America/Argentina/Buenos_Aires",
+      meetingTypeId: null,
+      seriesId: null,
+    });
+  const create = (who: number, base: string, date: string, force = false) =>
+    t.w.as<{ r: Record<string, unknown> }>(
+      who,
+      `select public.create_meeting_from_base('${org}','${base}','${metaFor(date)}'::jsonb,null,${force}) r`,
+    );
+  const linked = async (date: string, team: string) =>
+    (
+      await t.w.db.query<{ meeting_id: string | null }>(
+        `select meeting_id from private.availability_requests where date='${date}' and team_id='${team}'`,
+      )
+    ).rows.map((r) => r.meeting_id);
+  let base = "",
+    other = "";
+  beforeAll(async () => {
+    base = (await saveBase(U.programResp, "Base A", null, "{0}", "10:00"))
+      .rows[0].id;
+    other = (await saveBase(U.programResp, "Base B", null, "{0}", "19:00"))
+      .rows[0].id;
+  });
+
+  it("summarises the answers for a base and date before creating, and links them on create", async () => {
+    const date = sunday(10);
+    await t.w.as(
+      U.musicResp,
+      `select public.request_availability_for_base('${base}','${t.teams.music}','{${date}}'::date[])`,
+    );
+    const summary = (
+      await t.rows(
+        U.admin,
+        `select public.base_answer_summary('${base}','${date}') s`,
+      )
+    )[0].s as { total: number; pending: number };
+    expect(summary.total).toBeGreaterThan(0);
+    expect(summary.pending).toBe(summary.total);
+    const made = (await create(U.admin, base, date)).rows[0].r;
+    expect(made.duplicate).toBe(false);
+    const ids = await linked(date, t.teams.music);
+    expect(new Set(ids)).toEqual(new Set([made.meetingId]));
+    expect(
+      (
+        await t.w.db.query<{ b: string }>(
+          `select base_id b from public.meetings where id='${made.meetingId}'`,
+        )
+      ).rows[0].b,
+    ).toBe(base);
+  });
+
+  it("warns about a duplicate and, if the user insists, keeps the answers with the first meeting", async () => {
+    const date = sunday(10);
+    const first = (
+      await t.w.db.query<{ id: string }>(
+        `select id from public.meetings where base_id='${base}'`,
+      )
+    ).rows[0].id;
+    const warned = (await create(U.admin, base, date)).rows[0].r;
+    expect(warned).toMatchObject({ duplicate: true, meetingId: first });
+    expect(
+      (
+        await t.w.db.query(
+          `select 1 from public.meetings where base_id='${base}'`,
+        )
+      ).rows,
+    ).toHaveLength(1);
+    const second = (await create(U.admin, base, date, true)).rows[0].r;
+    expect(second.duplicate).toBe(false);
+    expect(second.meetingId).not.toBe(first);
+    expect(new Set(await linked(date, t.teams.music))).toEqual(
+      new Set([first]),
+    );
+  });
+
+  it("answers asked from another base on the same date stay unlinked", async () => {
+    const date = sunday(11);
+    await t.w.as(
+      U.soundResp,
+      `select public.request_availability_for_base('${other}','${t.teams.sound}','{${date}}'::date[])`,
+    );
+    await create(U.admin, base, date);
+    expect(new Set(await linked(date, t.teams.sound))).toEqual(new Set([null]));
+    await create(U.admin, other, date);
+    expect((await linked(date, t.teams.sound)).every((m) => m !== null)).toBe(
+      true,
+    );
+  });
+
+  it("a meeting created without a base still links the answers asked by date (unchanged)", async () => {
+    const date = sunday(12);
+    await t.w.as(
+      U.musicResp,
+      `select public.request_availability(${"'" + t.teams.music + "'"},'{${date}}'::date[])`,
+    );
+    await t.w.as(
+      U.admin,
+      `select public.create_editor_meeting('${org}','${metaFor(date, "Sin base")}'::jsonb,null)`,
+    );
+    expect((await linked(date, t.teams.music)).every((m) => m !== null)).toBe(
+      true,
+    );
+  });
+
+  it("warns, without blocking, when the date is outside the base pattern; refuses forbidden, archived and unknown bases", async () => {
+    const monday = new Date(sunday(13) + "T00:00:00Z");
+    monday.setUTCDate(monday.getUTCDate() + 1);
+    const out = (await create(U.admin, base, monday.toISOString().slice(0, 10)))
+      .rows[0].r;
+    expect(out).toMatchObject({ duplicate: false, outsidePattern: true });
+    expect(
+      await t.outcome(
+        U.plain,
+        `select public.create_meeting_from_base('${org}','${base}','${metaFor(sunday(14))}'::jsonb,null,false)`,
+      ),
+    ).toMatch(/Forbidden/);
+    expect(
+      await t.outcome(
+        U.admin,
+        `select public.create_meeting_from_base('${org}','${musicOwn}','${metaFor(sunday(14))}'::jsonb,null,false)`,
+      ),
+    ).not.toMatch(/Forbidden/);
+    await t.w.as(
+      U.programResp,
+      `select public.set_meeting_base_archived('${other}',true)`,
+    );
+    expect(
+      await t.outcome(
+        U.admin,
+        `select public.create_meeting_from_base('${org}','${other}','${metaFor(sunday(14))}'::jsonb,null,false)`,
+      ),
+    ).toMatch(/Invalid base/);
+    expect(
+      await t.outcome(
+        U.admin,
+        `select public.create_meeting_from_base('${org}','${crypto.randomUUID()}','${metaFor(sunday(14))}'::jsonb,null,false)`,
+      ),
+    ).toMatch(/Invalid base/);
+  });
+});

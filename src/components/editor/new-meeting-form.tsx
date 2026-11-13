@@ -2,8 +2,11 @@
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { useFormFeedback } from "@/components/form-feedback";
 import Link from "next/link";
-import { useState, useActionState } from "react";
-import { createMeeting } from "@/app/(interno)/cronograma/actions";
+import { useEffect, useState, useActionState } from "react";
+import {
+  baseAnswerSummary,
+  createMeeting,
+} from "@/app/(interno)/cronograma/actions";
 import { Button } from "@/components/ui/button";
 import { DEFAULT_TIMEZONE, type CatalogItem } from "@/lib/editor/model";
 export function NewMeetingForm({
@@ -11,11 +14,18 @@ export function NewMeetingForm({
   series,
   templates,
   defaultDate,
+  bases = [],
 }: {
   defaultDate?: string;
   types: CatalogItem[];
   series: CatalogItem[];
   templates: CatalogItem[];
+  bases?: {
+    id: string;
+    name: string;
+    weekdays: number[];
+    startLocalTime: string;
+  }[];
 }) {
   const [state, action, pending] = useActionState(createMeeting, {
     message: "",
@@ -28,8 +38,43 @@ export function NewMeetingForm({
     meetingTypeId: "",
     seriesId: "",
     templateId: "",
+    baseId: "",
     repeatUntil: "",
   });
+  const base = bases.find((b) => b.id === values.baseId);
+  const outsidePattern =
+    !!base &&
+    !!values.date &&
+    !base.weekdays.includes(new Date(`${values.date}T12:00:00Z`).getUTCDay());
+  // Answers asked from the base for the chosen date: only when complete and
+  // authorized; a failed load says so and offers to retry.
+  const [answers, setAnswers] = useState<
+    | { state: "idle" }
+    | { state: "loading" }
+    | { state: "failed" }
+    | { state: "none" }
+    | { state: "ready"; total: number; can: number; pending: number }
+  >({ state: "idle" });
+  const [reload, setReload] = useState(0);
+  useEffect(() => {
+    if (!values.baseId || !values.date) return;
+    let current = true;
+    void Promise.resolve().then(
+      () => current && setAnswers({ state: "loading" }),
+    );
+    baseAnswerSummary(values.baseId, values.date).then(
+      (r) => {
+        if (!current) return;
+        if (!r.ok) setAnswers({ state: "failed" });
+        else if (!r.summary) setAnswers({ state: "none" });
+        else setAnswers({ state: "ready", ...r.summary });
+      },
+      () => current && setAnswers({ state: "failed" }),
+    );
+    return () => {
+      current = false;
+    };
+  }, [values.baseId, values.date, reload]);
   const input = (name: string) => ({
     ...attrs(name),
     disabled: pending,
@@ -72,6 +117,51 @@ export function NewMeetingForm({
             Todavía no hay plantillas.{" "}
             <Link href="/cronograma/catalogos">Crear una plantilla</Link>
           </p>
+        )}
+        {bases.length > 0 && (
+          <label className="field">
+            Reunión habitual (opcional)
+            <select
+              aria-label="Reunión habitual"
+              name="baseId"
+              {...input("baseId")}
+            >
+              <option value="">Sin reunión habitual</option>
+              {bases.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name} · {b.startLocalTime}
+                </option>
+              ))}
+            </select>
+            {fieldError("baseId")}
+            {base && outsidePattern && (
+              <small role="status">
+                La fecha no coincide con los días de esta reunión habitual.
+                Podés continuar tras revisarla.
+              </small>
+            )}
+            {base && values.date && answers.state === "ready" && (
+              <small role="status">
+                Se vincularán {answers.total} respuestas ({answers.can}{" "}
+                disponibles, {answers.pending} sin responder).
+              </small>
+            )}
+            {base && values.date && answers.state === "none" && (
+              <small role="status">No hay respuestas para esa fecha.</small>
+            )}
+            {base && values.date && answers.state === "failed" && (
+              <small role="alert">
+                No se pudieron cargar las respuestas.{" "}
+                <button
+                  type="button"
+                  className="link-button"
+                  onClick={() => setReload((n) => n + 1)}
+                >
+                  Reintentar
+                </button>
+              </small>
+            )}
+          </label>
         )}
         {values.templateId && (
           <fieldset className="field">
@@ -161,6 +251,31 @@ export function NewMeetingForm({
               aria-label="Nueva fecha límite"
               disabled={pending}
             />
+          </fieldset>
+        )}
+        {state.fieldErrors?.duplicate && (
+          <fieldset className="field">
+            <legend>Posible reunión duplicada</legend>
+            <Link
+              className="button button-outline"
+              href={`/cronograma/${state.fieldErrors.duplicate}`}
+            >
+              Ver reunión existente
+            </Link>
+            <Button
+              name="forceDuplicate"
+              value="yes"
+              variant="outline"
+              disabled={pending}
+            >
+              Crear otra reunión
+            </Button>
+            <Link className="button button-ghost" href="/cronograma">
+              Cancelar
+            </Link>
+            <small>
+              Las respuestas ya vinculadas siguen con la primera reunión.
+            </small>
           </fieldset>
         )}
         {state.fieldErrors?.overlap && (

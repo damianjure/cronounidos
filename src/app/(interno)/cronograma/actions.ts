@@ -332,12 +332,35 @@ export async function createMeeting(
     revalidatePath("/cronograma");
     return redirect(`/cronograma?serie=${dates.length}`);
   }
-  const { data, error } = await a.client.rpc("create_editor_meeting", {
-    p_org: a.orgId,
-    p_metadata: parsed.data,
-    p_template: template,
-  });
+  // E19 T6: from a habitual base the answers asked for that base and date are
+  // linked; a second meeting from the same base and date asks first.
+  const baseId = String(form.get("baseId") || "");
+  if (baseId && !z.uuid().safeParse(baseId).success)
+    return {
+      message: "Reunión habitual inválida.",
+      fieldErrors: { baseId: "Seleccioná una reunión habitual válida." },
+    };
+  const { data, error } = baseId
+    ? await a.client.rpc("create_meeting_from_base", {
+        p_org: a.orgId,
+        p_base: baseId,
+        p_metadata: parsed.data,
+        p_template: template,
+        p_force: form.get("forceDuplicate") === "yes",
+      })
+    : await a.client.rpc("create_editor_meeting", {
+        p_org: a.orgId,
+        p_metadata: parsed.data,
+        p_template: template,
+      });
   if (error) return { message: readableError(error) };
+  const duplicate = data as { duplicate?: boolean; meetingId?: string } | null;
+  if (baseId && duplicate?.duplicate === true && duplicate.meetingId)
+    return {
+      message:
+        "Ya hay una reunión creada desde esta reunión habitual para esa fecha. Puede ser un duplicado.",
+      fieldErrors: { duplicate: duplicate.meetingId },
+    };
   const snapshot = snapshotSchema.parse(data);
   if (template) {
     // «Copiarlas» is the default; the area tasks always arrive empty (A18).
@@ -444,4 +467,32 @@ export async function quickCreatePerson(input: {
     personId: result.data as string,
     name: `${payload.firstName} ${payload.lastName}`,
   };
+}
+
+// E19 T6: how many answers asked from a base for that date will be linked.
+// Null when nothing was asked, or the caller may not see it.
+export async function baseAnswerSummary(
+  baseId: string,
+  date: string,
+): Promise<
+  | {
+      ok: true;
+      summary: {
+        total: number;
+        can: number;
+        cannot: number;
+        pending: number;
+      } | null;
+    }
+  | { ok: false }
+> {
+  if (!z.uuid().safeParse(baseId).success || !/^\d{4}-\d{2}-\d{2}$/.test(date))
+    return { ok: false };
+  const a = await editorContext();
+  const { data, error } = await a.client.rpc("base_answer_summary", {
+    p_base: baseId,
+    p_date: date,
+  });
+  if (error) return { ok: false };
+  return { ok: true, summary: data ?? null };
 }
