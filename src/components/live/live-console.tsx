@@ -1400,9 +1400,11 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           data-testid="live-control-revoked"
         >
           <p>
-            <strong>Ya no tenés el control.</strong> Se desactivó tu facultad de
-            operar el vivo. Ya no podés avanzar las actividades desde esta
-            pantalla.
+            <strong>Ya no tenés el control.</strong>{" "}
+            {relay.controlRevokedReason === "confirmation"
+              ? "Dejaste de estar confirmado en esta reunión."
+              : "Se desactivó tu facultad de operar el vivo."}{" "}
+            Ya no podés avanzar las actividades desde esta pantalla.
           </p>
           <Button disabled={pending} onClick={() => void understoodLoss()}>
             Entendido

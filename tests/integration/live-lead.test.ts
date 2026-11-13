@@ -457,3 +457,81 @@ describe("E15 T8: facultad de vivo del Integrante de Programa", () => {
     }
   });
 });
+
+describe("E15 T10: pérdida de confirmación", () => {
+  const holder = async (meetingId: string) =>
+    (
+      await db.query<{ controller_user_id: string | null }>(
+        `select controller_user_id from private.live_control where meeting_id='${meetingId}'`,
+      )
+    ).rows[0].controller_user_id;
+  const revokes = async (meetingId: string) =>
+    (
+      await db.query<{ n: number }>(
+        `select count(*)::int n from private.live_control_events where meeting_id='${meetingId}' and action='revoke'`,
+      )
+    ).rows[0].n;
+  async function integranteControlling() {
+    const { m } = await started(resp);
+    await confirmIn(m.meetingId, collab);
+    await handOver(resp, m.meetingId, collab);
+    return m;
+  }
+  for (const [label, change] of [
+    ["says «no puedo»", "update public.assignments set status='unavailable'"],
+    ["goes back to pending", "update public.assignments set status='pending'"],
+  ] as const) {
+    it(`an Integrante controlling who ${label} loses the control, once, with a warning`, async () => {
+      const m = await integranteControlling();
+      expect(await holder(m.meetingId)).toBe(collab);
+      await db.exec(`${change} where meeting_id='${m.meetingId}'`);
+      expect(await holder(m.meetingId)).toBeNull();
+      expect(await revokes(m.meetingId)).toBe(1);
+      expect(
+        (
+          (await rpc(collab, "get_live_relay", [m.meetingId])) as {
+            controlRevoked: boolean;
+            controlRevokedReason: string;
+          }
+        ).controlRevokedReason,
+      ).toBe("confirmation");
+      // Any further change does not revoke again.
+      await db.exec(`${change} where meeting_id='${m.meetingId}'`);
+      expect(await revokes(m.meetingId)).toBe(1);
+    });
+  }
+  it("the control is free afterwards: the Responsable takes it manually", async () => {
+    const m = await integranteControlling();
+    await db.exec(
+      `update public.assignments set status='unavailable' where meeting_id='${m.meetingId}'`,
+    );
+    await take(resp, m.meetingId);
+    expect(await holder(m.meetingId)).toBe(resp);
+  });
+  it("an Integrante who is still confirmed through another assignment keeps the control", async () => {
+    const m = await integranteControlling();
+    await confirmIn(m.meetingId, collab);
+    await db.exec(
+      `update public.assignments set status='unavailable' where id=(select id from public.assignments where meeting_id='${m.meetingId}' order by id limit 1)`,
+    );
+    expect(await holder(m.meetingId)).toBe(collab);
+    expect(await revokes(m.meetingId)).toBe(0);
+  });
+  it("the Responsable de Programa and Admin never lose the control for this", async () => {
+    const { m } = await started(resp);
+    await confirmIn(m.meetingId, resp);
+    await db.exec(
+      `update public.assignments set status='unavailable' where meeting_id='${m.meetingId}'`,
+    );
+    expect(await holder(m.meetingId)).toBe(resp);
+  });
+  it("another meeting's change does not touch this control", async () => {
+    const m = await integranteControlling();
+    const other = await meeting();
+    await confirmIn(other.meetingId, collab);
+    await db.exec(
+      `update public.assignments set status='unavailable' where meeting_id='${other.meetingId}'`,
+    );
+    expect(await holder(m.meetingId)).toBe(collab);
+  });
+});

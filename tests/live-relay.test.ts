@@ -14,6 +14,7 @@ const base: LiveRelay = {
   offerActive: false,
   offerSecondsLeft: null,
   controlRevoked: false,
+  controlRevokedReason: null,
   handover: {
     pending: false,
     toMe: false,
@@ -154,4 +155,18 @@ it("E15 T9: la cesión pendiente llega en el relay y sin ella no hay oferta", as
       },
     }).handover,
   ).toMatchObject({ pending: true, toMe: true, secondsLeft: 90 });
+});
+
+it("E15 T10: el relay dice por qué se perdió el control", async () => {
+  const { liveRelay } = await import("@/lib/live/model");
+  expect(
+    liveRelay.parse({
+      ...base,
+      controlRevoked: true,
+      controlRevokedReason: "confirmation",
+    }).controlRevokedReason,
+  ).toBe("confirmation");
+  const { controlRevokedReason: _d, ...rest } = base;
+  void _d;
+  expect(liveRelay.parse(rest).controlRevokedReason).toBeNull();
 });

@@ -426,3 +426,20 @@ it("E15 T9: the recipient's name is hidden from readers who do not operate the l
     rpc(reader, "live_control_candidates", [m.meetingId]),
   ).rejects.toThrow();
 });
+
+it("E15 T10: a Responsable of another team who stops being confirmed loses the control", async () => {
+  const { user, personId } = await teamResponsible(
+    "Rita",
+    "rita2@ejemplo.test",
+  );
+  const { m } = await running();
+  await confirmPerson(m.meetingId, personId);
+  await handOver(operator, m.meetingId, user);
+  expect((await control(user, m.meetingId)).isMe).toBe(true);
+  await db.exec(
+    `update public.assignments set status='unavailable' where meeting_id='${m.meetingId}' and person_id='${personId}'`,
+  );
+  const c = await control(user, m.meetingId);
+  expect(c.isMe).toBe(false);
+  expect(c.hasController).toBe(false);
+});

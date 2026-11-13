@@ -331,6 +331,11 @@ export const liveRelay = liveControl.extend({
   offerSecondsLeft: z.number().int().nonnegative().nullable().default(null),
   // E15 T8: the control was taken away (faculty turned off); shown until «Entendido».
   controlRevoked: z.boolean().default(false),
+  // E15 T10: why it was lost: faculty turned off or no longer confirmed.
+  controlRevokedReason: z
+    .enum(["faculty", "confirmation"])
+    .nullable()
+    .default(null),
   // E15 T9: a handover offer waiting for the recipient's tap (2 minutes).
   handover: z
     .object({
