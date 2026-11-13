@@ -68,10 +68,24 @@ const sharedItem = z.object({
   position: z.number(),
   key: nullableText,
 });
+const linkFields = { spotifyUrl: nullableText, youtubeUrl: nullableText };
 export const multimediaScope = z.object({
   scope: z.literal("multimedia"),
   inPreparation: z.boolean(),
-  items: z.array(sharedItem.omit({ key: true })),
+  items: z.array(sharedItem.omit({ key: true }).extend(linkFields)),
+});
+// Sonido y Sonido Stream ven las canciones desde la carga (E20 T5). Sonido suma
+// los cifrados; las notas privadas de Música nunca llegan.
+const soundItem = sharedItem.extend(linkFields);
+export const soundScope = z.object({
+  scope: z.literal("sound"),
+  playlist: nullableText,
+  items: z.array(soundItem.extend({ chords: nullableText })),
+});
+export const soundStreamScope = z.object({
+  scope: z.literal("sound_stream"),
+  playlist: nullableText,
+  items: z.array(soundItem),
 });
 export const sharedScope = z.object({
   scope: z.literal("shared"),
@@ -87,6 +101,8 @@ export const sharedScope = z.object({
 export const repertoireView = z.discriminatedUnion("scope", [
   musicScope,
   multimediaScope,
+  soundScope,
+  soundStreamScope,
   sharedScope,
 ]);
 export type RepertoireView = z.infer<typeof repertoireView>;
@@ -155,5 +171,18 @@ export const requestList = z.array(
     to: z.string(),
     answeredBy: nullableText,
     canAnswer: z.boolean(),
+  }),
+);
+
+// Revisión de Multimedia tras corregir una letra (E20 T7).
+export const lyricsReviews = z.array(
+  z.object({
+    songId: z.uuid(),
+    title: z.string(),
+    status: z.enum(["pending", "reviewed"]),
+    via: z.enum(["reviewed", "propresenter"]).nullable(),
+    by: nullableText,
+    at: nullableText,
+    changedAt: z.string(),
   }),
 );

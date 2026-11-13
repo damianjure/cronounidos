@@ -78,3 +78,38 @@ export async function addLink(form: FormData) {
   revalidatePath(`/material/${r.meetingId}`);
   return back(r.meetingId, "ok", "enlace");
 }
+
+// «Revisé la letra» o «Actualicé en ProPresenter» (esta última también da por
+// revisada la corrección). No existe «no requiere actualización».
+export async function markLyricsReviewed(form: FormData) {
+  const parsed = z
+    .object({
+      meetingId: z.uuid(),
+      songId: z.uuid(),
+      via: z.enum(["reviewed", "propresenter"]),
+    })
+    .safeParse(Object.fromEntries(form));
+  if (!parsed.success) {
+    const id = z.uuid().safeParse(form.get("meetingId"));
+    return id.success
+      ? back(id.data, "error", "datos")
+      : redirect("/repertorio");
+  }
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const { error } = await access.client.rpc("mark_lyrics_reviewed", {
+    p_meeting: parsed.data.meetingId,
+    p_song: parsed.data.songId,
+    p_via: parsed.data.via,
+  });
+  if (error)
+    return back(parsed.data.meetingId, "error", rpcErrorCode(error.message));
+  revalidatePath(`/material/${parsed.data.meetingId}`);
+  return back(
+    parsed.data.meetingId,
+    "ok",
+    parsed.data.via === "propresenter"
+      ? "letra-propresenter"
+      : "letra-revisada",
+  );
+}

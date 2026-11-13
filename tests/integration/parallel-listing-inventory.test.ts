@@ -54,6 +54,12 @@ const REVIEWED_UNGUARDED: Record<string, string> = {
   "public.meeting_time_overlaps":
     "aviso al crear: reuniones del mismo día en cualquier programa que ocupan ese horario",
   "private.live_topic_readable": "autoriza un tópico por id",
+  "public.my_mentioned_feedback":
+    "feedback propio por programa: la persona lee lo que la mencionó, también de la hija (E20)",
+  "public.list_advance_repertoires":
+    "repertorios por adelantado: la reunión es solo contexto del pedido (E20 T8)",
+  "private.advance_candidates":
+    "candidatas a recibir un repertorio por adelantado: cada programa, hija incluida, tiene su propio repertorio (E20 T8)",
 };
 async function as(n: number | null, sql: string) {
   await db.exec(

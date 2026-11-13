@@ -798,3 +798,19 @@ El vínculo entre una cuenta y su persona del directorio no da permisos: solo de
 - **Una sola vía para invitar (P5):** Personas. Administración enlaza a Personas (se retiró «Alta o invitación»). Falta que el panel del Responsable reutilice el mismo componente (ver PENDIENTES).
 - **Texto de acceso único (E12 T5):** «Si te invitaron, entrás directo. Si no, Administración revisa tu cuenta.» en ingreso, alta, completar perfil y pendiente. Texto sujeto a validación del propietario.
 - **Confirmación de publicar (E12 T6):** dice que la reunión aparece en la agenda pública (solo si no es de equipo ni hija) y por qué «No se avisará a nadie» cuando las personas asignadas no tienen cuenta. «Publicar» pasa a botón secundario junto a «Guardar ahora» porque una reunión de prueba quedó publicada creyendo que era un borrador.
+
+## Feedback con menciones — 13/11/2026 (V2 E20, P14)
+
+El propietario autorizó el 12/11/2026 cambiar `AGENTS.md:17` («Texto privado SOLO legible por administradores»). Regla nueva, del acta L241, L255, L257, L263 y L265:
+
+- **Sin mención:** el texto del feedback lo leen solo la persona autora y Administración.
+- **`@Responsable`:** además lo lee la persona Responsable del equipo mencionada (todo el envío).
+- **`@Equipo`** (por ejemplo `@Sonido`): además lo leen las personas de ese equipo que **trabajaron en esa reunión** (registro de participación), no todo el equipo.
+- **Avisos** sin el texto privado ni en la notificación ni en el correo; una sola vez por persona aunque la mencionen dos veces.
+- **Histórico:** quien lo pudo leer lo sigue leyendo aunque después salga del equipo (L265).
+- Sigue sin leerlo: un Responsable no mencionado, el resto del equipo, otro Integrante, `anon`.
+
+## E20 · Interpretaciones al implementar — 13/11/2026
+- «Base» del repertorio previo = tipo de reunión (`meeting_types`); el acta no está en el repo. Pendiente de confirmar (PENDIENTES E20-b).
+- «Repetir con advertencia»: el repertorio no admite la misma canción dos veces (clave (reunión, canción)); se avisa sin agregarla (E20-a).
+- El aviso de letra corregida va a las personas responsables o colaboradoras de Multimedia, Sonido y Sonido Stream, no solo a las asignadas a la reunión.

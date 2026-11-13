@@ -14,7 +14,7 @@ Leé este archivo y toda la carpeta `docs/` ANTES de empezar; el estado vigente 
 - Roles critical/required/optional; cobertura = posiciones requeridas confirmadas / posiciones requeridas. Rojo <60%, amarillo 60–89%, verde >=90% SOLO si todos los roles críticos están confirmados; sin posiciones => gris.
 - Confirmaciones: pendiente/confirmado/no_disponible; manuales, individuales o masivas por persona; al duplicar se reinician a pendiente; conservar rechazo y reemplazo en historial.
 - En vivo: transiciones autorizadas, cronómetros basados en instantes reales, hora planificada vs real, adelanto/demora, ETA estimada, Realtime y cierre explícito.
-- A los 10 minutos del cierre efectivo: crear solicitudes de feedback idempotentes y notificaciones internas; email cuando exista proveedor configurado. Texto privado SOLO legible por administradores.
+- A los 10 minutos del cierre efectivo: crear solicitudes de feedback idempotentes y notificaciones internas; email cuando exista proveedor configurado. Texto privado legible por la persona autora, por administradores y, solo si la autora los menciona con `@`, por el Responsable o el equipo mencionado (las personas del equipo que trabajaron en esa reunión); sin mención, solo autora y administradores (DECISIONS.md, E20).
 
 ## Seguridad
 - Supabase Auth con aprobación de usuarios nuevos, autorización granular por equipo/acción y Row Level Security en todas las tablas expuestas.

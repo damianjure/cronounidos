@@ -87,3 +87,31 @@ it("el panel admite los 500 caracteres Unicode que permite PostgreSQL", () => {
       .success,
   ).toBe(false);
 });
+
+// V2 E20 T2: menciones del feedback (@Responsable, @Equipo).
+import { mentionsFromForm } from "@/lib/feedback/model";
+describe("menciones", () => {
+  const team = "00000000-0000-4000-8000-0000000000aa";
+  it("el envío sin menciones sigue igual", () => {
+    expect(
+      feedbackSubmission.parse({
+        requestId: id,
+        category: "all_good",
+        comment: null,
+      }),
+    ).not.toHaveProperty("mentions");
+    expect(mentionsFromForm(new FormData())).toEqual([]);
+  });
+  it("lee equipos y Responsables marcados, sin repetir y con tope", () => {
+    const f = new FormData();
+    f.append("mention", `team:${team}`);
+    f.append("mention", `responsible:${team}`);
+    f.append("mention", `team:${team}`);
+    f.append("mention", "mal:formato");
+    f.append("mention", "team:no-es-uuid");
+    expect(mentionsFromForm(f)).toEqual([
+      { kind: "team", id: team },
+      { kind: "responsible", id: team },
+    ]);
+  });
+});

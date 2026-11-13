@@ -2,7 +2,12 @@ import Link from "next/link";
 import { dateTimeLabel } from "@/lib/date-label";
 import { requireAccess } from "@/lib/auth";
 import { FeedbackForm } from "@/components/feedback-form";
-import { ownFeedbackRequests } from "@/lib/feedback/model";
+import {
+  feedbackLabels,
+  mentionOptions,
+  mentionedFeedbackRows,
+  ownFeedbackRequests,
+} from "@/lib/feedback/model";
 export const metadata = { title: "Feedback" };
 
 export default async function Feedback({
@@ -24,6 +29,14 @@ export default async function Feedback({
     .sort(
       (a, b) => Number(a.submittedAt !== null) - Number(b.submittedAt !== null),
     );
+  const teamsResult = await access.client.rpc("feedback_mention_options", {
+    p_org: access.orgId,
+  });
+  const teams = mentionOptions.safeParse(teamsResult.data);
+  const mentionedResult = await access.client.rpc("my_mentioned_feedback", {
+    p_org: access.orgId,
+  });
+  const mentioned = mentionedFeedbackRows.safeParse(mentionedResult.data);
   const admin = await access.client.rpc("has_permission", {
     p_org: access.orgId,
     p_permission: "administer",
@@ -60,8 +73,9 @@ export default async function Feedback({
         </p>
       )}
       <p className="notice">
-        Solo administración puede consultar las respuestas. Una vez enviada no
-        se puede editar, y verás el estado, no el comentario guardado.
+        Las respuestas las leen administración y, si quien escribe menciona con
+        @, las personas mencionadas. Una vez enviada no se puede editar, y verás
+        el estado, no el comentario guardado.
       </p>
       {requests.length === 0 && (
         <section className="panel empty">
@@ -70,6 +84,25 @@ export default async function Feedback({
             No hace falta mantener esta página abierta: los avisos se generan
             desde el servidor.
           </p>
+        </section>
+      )}
+      {mentioned.success && mentioned.data.length > 0 && (
+        <section className="panel" aria-labelledby="mentioned">
+          <h2 id="mentioned">Feedback donde te mencionaron</h2>
+          <ul className="stack" style={{ listStyle: "none", padding: 0 }}>
+            {mentioned.data.map((f) => (
+              <li key={f.requestId}>
+                <strong>{f.title}</strong> · {feedbackLabels[f.category]} ·{" "}
+                {f.author}
+                {f.comment && <p>{f.comment}</p>}
+                <p className="muted">
+                  {f.via === "responsible"
+                    ? "Te mencionaron como Responsable."
+                    : "Mencionaron a tu equipo y trabajaste en esa reunión."}
+                </p>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
       {requests.map((request) => (
@@ -89,7 +122,10 @@ export default async function Feedback({
               <p className="muted">No podés ver ni editar lo que escribiste.</p>
             </>
           ) : (
-            <FeedbackForm requestId={request.id} />
+            <FeedbackForm
+              requestId={request.id}
+              teams={teams.success ? teams.data : []}
+            />
           )}
         </section>
       ))}
