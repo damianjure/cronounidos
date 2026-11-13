@@ -102,6 +102,9 @@ export default async function AdminMemberCard({
     open_tasks?: number;
     leads_teams?: string[];
     member_teams?: string[];
+    removes_login?: boolean;
+    identities?: number;
+    shared_account?: boolean;
   };
   const profile = member.data.profiles as unknown as Profile;
   const pending = member.data.status === "pending";
@@ -237,11 +240,20 @@ export default async function AdminMemberCard({
         >
           <h2>Eliminar cuenta</h2>
           <p className="muted">
-            Es una desactivación definitiva: la persona deja de poder ingresar y
-            no hay forma de reactivarla. Su ficha en el directorio y su
-            historial se conservan.
+            Es definitivo y no se puede deshacer.{" "}
+            {effects.shared_account
+              ? "Esta cuenta también pertenece a otra organización: solo sale de esta; su ingreso y sus datos de perfil no se tocan."
+              : "La persona deja de poder ingresar, se quitan sus formas de ingreso y se borran sus datos de perfil (correo, teléfono, fecha de nacimiento, foto y nombre de la cuenta)."}{" "}
+            La persona en el directorio, sus asignaciones y su historial se
+            conservan.
           </p>
           <ul>
+            {effects.removes_login && (
+              <li>
+                Se bloquea el ingreso y se quitan {effects.identities ?? 0}{" "}
+                formas de ingreso
+              </li>
+            )}
             <li>
               Asignaciones futuras que quedan para revisión:{" "}
               {effects.future_assignments ?? 0}
@@ -262,7 +274,7 @@ export default async function AdminMemberCard({
             <label className="field">
               <span>
                 <input type="checkbox" name="confirm" /> Entiendo que es
-                definitivo y quiero eliminar esta cuenta
+                definitivo: se quita el ingreso y se borran los datos de perfil
               </span>
             </label>
             <SubmitButton>Eliminar cuenta</SubmitButton>

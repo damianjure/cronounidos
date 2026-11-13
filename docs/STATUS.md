@@ -6,6 +6,13 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### V2 · P11 eliminar cuenta: ingreso, identidades y perfil — 13/11/2026 (rama `claude/pensive-volhard-4f5ab9`, sin push, sin aplicar a ninguna base)
+
+- **Decisión del propietario (13/11/2026):** al eliminar una cuenta se bloquea el ingreso, se quitan las identidades de ingreso y se borran los datos de perfil; la persona, sus asignaciones y su historial se conservan; la fila de `auth.users` no se borra.
+- **Construido:** migración nueva `20261128100000_account_deletion_scrub.sql` (no edita `20261123150000`): `delete_member_account` pone `banned_until` a 100 años, borra `auth.identities` y `auth.sessions` y vacía correo, nombre, apellido, teléfono, nacimiento y foto del perfil (`display_name` = «Cuenta eliminada»); una guarda impide que una sesión abierta vuelva a cargar datos. Si la cuenta tiene otra organización viva, solo sale de esta (ingreso y perfil intactos). `account_deletion_preview` suma `removes_login`, `identities`, `profile_data_cleared`, `shared_account`; la ficha y la confirmación lo dicen.
+- **Comprobado:** tests en RED primero (4 fallaban), ahora `account-deletion.test.ts` 18/18 y `npm run test:rls` 100 archivos / 1182 tests en verde en PGlite (con un `auth.identities`/`auth.sessions` simulado); revisión de `rls-reviewer` aplicada (serializa por cuenta, ban finito).
+- **No verificado:** contra Auth real (GoTrue) ni Postgres de Supabase; no se aplicó a producción.
+
 ### V2 E20 · Feedback y repertorio — 13/11/2026 (rama `claude/v2-e20-feedback-repertorio-19e05f`, sin push, sin PR; migraciones solo en pruebas PGlite)
 
 Especificación y registro: [odd/tasks/v2-e20-feedback-repertorio.md](../odd/tasks/v2-e20-feedback-repertorio.md). Plan: [V2-PLAN-ETAPAS-12-21](V2-PLAN-ETAPAS-12-21.md) §11. **No se aplicó nada a producción ni se consultó su base.**
