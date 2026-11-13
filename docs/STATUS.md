@@ -18,7 +18,7 @@ Especificación y registro: [odd/tasks/v2-e12-usable.md](../odd/tasks/v2-e12-usa
 - **No hecho:** panel «Invitar al equipo» del Responsable con el componente de Personas; retirar `provisionUser`; «Primeros pasos» para no administradores (ver [PENDIENTES.md](PENDIENTES.md) §1).
 - **Riesgo:** T4 ítems 2 y 3 (canje de invitación; decisión del propietario de vincular por correo verificado sin membresía previa); T6, campos opcionales en `meeting_summary`.
 
-### Vínculo automático cuenta–persona — 12/11/2026 (rama `fix/vinculo-cuenta-persona`, sin commit ni push)
+### Vínculo automático cuenta–persona — 12/11/2026 (rama `fix/vinculo-cuenta-persona`, commit `68ee882`, sin fusionar)
 
 - **Problema (visto en producción):** el directorio tenía 0 personas y las 2 cuentas estaban sin vincular; Disponibilidad pedía elegir «Tu persona en el directorio» de una lista vacía, sin salida. Solo el enlace de Integrantes creaba la persona.
 - **Hecho:** migración `20261119130000_ensure_my_person.sql` con `ensure_my_person()`: una cuenta aprobada en una sola organización y sin persona recibe la suya (nombre y apellido del perfil o del nombre visible; sin equipos ni permisos). No duplica si el directorio ya tiene una persona con su correo verificado (sigue la confirmación con un clic) y no adivina entre dos organizaciones. Se llama al abrir Inicio y Disponibilidad. Revisada por `rls-reviewer` sin bloqueantes.
