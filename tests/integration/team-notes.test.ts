@@ -482,3 +482,131 @@ describe("otra organización", () => {
     void music;
   });
 });
+
+describe("avisos y bandeja (E17 T10)", () => {
+  const noteNotices = async (u: number, nid: string, kind: string) =>
+    (
+      await db.query<{ c: number }>(
+        `select count(*)::int c from public.assignment_notifications where user_id='${idOf(u)}' and kind='${kind}' and payload_json->>'noteId'='${nid}'`,
+      )
+    ).rows[0].c;
+  const archive = (u: number, nid: string) =>
+    as(db, u, `select public.set_team_note_state('${nid}', null, true)`);
+  const archivedFor = async (u: number, nid: string) =>
+    (
+      (await as(db, u, `select public.list_team_notes('${org}') as r`)).rows[0]
+        .r as { id: string; archived: boolean }[]
+    ).find((x) => x.id === nid)?.archived;
+
+  it("cada respuesta avisa a la autora y a quienes pueden leer, incluida Administración en una nota general, salvo a quien respondió", async () => {
+    const n = await mk(U.musicCollab, [sound]);
+    await reply(U.soundResp, n);
+    for (const u of [U.musicCollab, U.assigned, U.admin])
+      expect(await noteNotices(u, n, "note_reply")).toBe(1);
+    expect(await noteNotices(U.soundResp, n, "note_reply")).toBe(0);
+    expect(await noteNotices(U.mmResp, n, "note_reply")).toBe(0);
+    await reply(U.assigned, n); // otra respuesta: aviso nuevo, sin avisar a quien respondió
+    expect(await noteNotices(U.soundResp, n, "note_reply")).toBe(1);
+    expect(await noteNotices(U.assigned, n, "note_reply")).toBe(1);
+  });
+  it("en una nota con menciones, Administración no recibe avisos de respuesta", async () => {
+    const n = await mk(U.musicCollab, [sound], { mentions: [U.assigned] });
+    await reply(U.assigned, n);
+    expect(await noteNotices(U.musicCollab, n, "note_reply")).toBe(1);
+    expect(await noteNotices(U.admin, n, "note_reply")).toBe(0);
+    expect(await noteNotices(U.soundResp, n, "note_reply")).toBe(0);
+  });
+  it("Administración responde una nota general", async () => {
+    const n = await mk(U.musicCollab, [sound]);
+    await reply(U.admin, n, "Revisado");
+    expect(await noteNotices(U.musicCollab, n, "note_reply")).toBe(1);
+  });
+  it("una respuesta a una nota archivada la hace reaparecer, también para quien no respondió", async () => {
+    const n = await mk(U.musicCollab, [sound]);
+    await archive(U.soundResp, n);
+    await archive(U.assigned, n);
+    expect(await archivedFor(U.soundResp, n)).toBe(true);
+    await reply(U.assigned, n);
+    expect(await archivedFor(U.soundResp, n)).toBe(false);
+    expect(await archivedFor(U.assigned, n)).toBe(true); // quien respondió la mantiene
+  });
+  it("al perder el acceso el aviso desaparece y no vuelve al regresar al equipo", async () => {
+    const n = await mk(U.musicCollab, [sound]);
+    expect(await noteNotices(U.assigned, n, "note_received")).toBe(1);
+    await asSvc(
+      `delete from public.area_roles where user_id='${idOf(U.assigned)}' and team_id='${sound}'`,
+    );
+    expect(await noteNotices(U.assigned, n, "note_received")).toBe(0);
+    await asSvc(
+      `insert into public.area_roles(org_id,user_id,team_id,level) values('${org}','${idOf(U.assigned)}','${sound}','collaborator')`,
+    );
+    expect(await noteNotices(U.assigned, n, "note_received")).toBe(0);
+    const nueva = await mk(U.musicCollab, [sound]);
+    expect(await noteNotices(U.assigned, nueva, "note_received")).toBe(1);
+  });
+  it("al perder la confirmación el aviso desaparece; al recuperarla vuelve una sola vez", async () => {
+    await asSvc(
+      `update public.assignments set status='confirmed' where meeting_id='${meeting}'; update public.meetings set published_revision_id=(select id from public.meeting_revisions where meeting_id='${meeting}' limit 1) where id='${meeting}'`,
+    );
+    const n = await mk(U.musicCollab, [sound], { meeting });
+    expect(await noteNotices(U.assigned, n, "note_received")).toBe(1);
+    for (let i = 0; i < 2; i++) {
+      await asSvc(
+        `update public.assignments set status='pending' where meeting_id='${meeting}'`,
+      );
+      expect(await noteNotices(U.assigned, n, "note_received")).toBe(0);
+      await asSvc(
+        `update public.assignments set status='confirmed' where meeting_id='${meeting}'`,
+      );
+      expect(await noteNotices(U.assigned, n, "note_received")).toBe(1);
+    }
+    await asSvc(
+      `update public.meetings set published_revision_id=null where id='${meeting}'`,
+    );
+  });
+  it("la autora que sale del equipo conserva sus avisos de respuesta", async () => {
+    const n = await mk(U.assigned, [sound]);
+    await reply(U.soundResp, n);
+    expect(await noteNotices(U.assigned, n, "note_reply")).toBe(1);
+    await asSvc(
+      `delete from public.area_roles where user_id='${idOf(U.assigned)}' and team_id='${sound}'`,
+    );
+    expect(await noteNotices(U.assigned, n, "note_reply")).toBe(1);
+    await asSvc(
+      `insert into public.area_roles(org_id,user_id,team_id,level) values('${org}','${idOf(U.assigned)}','${sound}','collaborator')`,
+    );
+  });
+  it("borrar la nota retira sus avisos", async () => {
+    const n = await mk(U.musicCollab, [sound]);
+    expect(await noteNotices(U.assigned, n, "note_received")).toBe(1);
+    await as(db, U.musicCollab, `select public.delete_team_note('${n}')`);
+    expect(await noteNotices(U.assigned, n, "note_received")).toBe(0);
+  });
+  it("quien perdió el equipo no recibe respuestas posteriores; perder el aviso de una nota no toca el de otra", async () => {
+    const a = await mk(U.musicCollab, [sound]);
+    const b = await mk(U.musicCollab, [multimedia]);
+    await asSvc(
+      `delete from public.area_roles where user_id='${idOf(U.assigned)}' and team_id='${sound}'`,
+    );
+    await reply(U.soundResp, a);
+    expect(await noteNotices(U.assigned, a, "note_reply")).toBe(0);
+    expect(await noteNotices(U.mmResp, b, "note_received")).toBe(1);
+    await asSvc(
+      `insert into public.area_roles(org_id,user_id,team_id,level) values('${org}','${idOf(U.assigned)}','${sound}','collaborator')`,
+    );
+  });
+  it("los avisos siguen sin llevar el texto", async () => {
+    const n = await mk(U.musicCollab, [sound]);
+    await reply(U.soundResp, n, "TEXTO-RESPUESTA-SECRETA");
+    const rows = (
+      await db.query<{ p: string }>(
+        `select payload_json::text p from public.assignment_notifications where payload_json->>'noteId'='${n}'`,
+      )
+    ).rows;
+    expect(rows.length).toBeGreaterThan(0);
+    for (const r of rows) {
+      expect(r.p).not.toContain(WITNESS);
+      expect(r.p).not.toContain("TEXTO-RESPUESTA-SECRETA");
+    }
+  });
+});
