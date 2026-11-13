@@ -6,6 +6,11 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Fix E2E-3/E2E-4 · `/avisos` con tipos de aviso desconocidos — 13/11/2026 (rama `fix/avisos-tipos-desconocidos`)
+
+- **Causa:** `noticeKind` (app) no incluía `feedback_mention`, `meeting_observation`, `lyrics_updated` ni `lyrics_review_pending`; un aviso así en la lista rompía la validación y `/avisos` lanzaba «No se pudieron cargar tus avisos.». Agregados con texto, y enlace para observaciones y feedback.
+- **Verificación:** prueba nueva en rojo→verde (compara el enum de la base en migraciones con el de la app), `swaps.spec.ts` y `availability.spec.ts` en verde en escritorio y móvil.
+
 ### E2E completo contra la línea base — 13/11/2026 (solo documentos)
 
 - **Cómo se corrió:** `npm run test:e2e:auth:local` sobre un stack libre (Supabase local en Colima, sin otra corrida activa, con las migraciones de `main` y las de E19 aplicadas solo en local; la base conserva datos del recorrido en navegador). Escritorio y móvil.
