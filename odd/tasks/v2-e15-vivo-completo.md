@@ -15,7 +15,7 @@ Fuente: `docs/V2-PLAN-ETAPAS-12-21.md` §6, S1 a S10 (citas literales del acta a
 - T6 S6 · pendiente (alto riesgo)
 - T7 S6 · pendiente
 - T8 S7 · pendiente (alto riesgo)
-- T9 S8 · pendiente (requiere aclarar si la cesión sin respuesta vence sola)
+- T9 S8 · pendiente (decidido 13/11/2026: la cesión sin respuesta vence a los 2 min y quien cedió conserva el control; alguien habilitado puede tomarlo igual)
 - T10 S9 · pendiente
 - T11 carreras reales · pendiente
 - T12 docs · pendiente

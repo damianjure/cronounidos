@@ -215,7 +215,7 @@ El plan detallado de las etapas E12 a E21 está en [V2-PLAN-ETAPAS-12-21](V2-PLA
 
 - [ ] **P11, alcance de la desactivación.** La opción recomendada decía «sin ingreso ni identidades, datos de perfil borrados, persona y historial conservados»; la respuesta registrada dice solo «estado "eliminada", sin borrar la fila de Auth». ¿Se quitan las identidades de ingreso y se borran los datos del perfil, o solo se bloquea el ingreso? Lo necesita E17 T8.
 - [ ] **P2, quién puede invitar a Pastor con entrada directa.** Hoy invitan a Pastor Administración y Responsable de Programa (`DECISIONS.md`, etapa 3, «Quién invita»). ¿La entrada directa vale para las dos, o solo cuando invita Administración (como la de Administración, que solo ella crea)? Lo necesita E16 T3.
-- [ ] **P15, cesión sin respuesta.** «Si no acepta, quien cedió conserva el control», pero no se dice si la cesión pendiente vence sola (y en cuánto) o queda abierta hasta que quien recibe responda o quien cedió la cancele. Lo necesita E15 T9.
+- [x] **P15, cesión sin respuesta.** Decidido el 13/11/2026: vence sola a los 2 minutos, quien cedió conserva el control, y alguien habilitado puede tomarlo igual (`DECISIONS.md`). Se construye en E15 T9.
 
 ---
 
