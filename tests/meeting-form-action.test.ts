@@ -224,12 +224,10 @@ it("a meeting from a base goes through create_meeting_from_base with that base",
 });
 it("a duplicate from the same base and date warns and creates nothing else", async () => {
   const existing = "00000000-0000-4000-8000-0000000000c2";
-  const rpc = vi
-    .fn()
-    .mockResolvedValue({
-      data: { duplicate: true, meetingId: existing },
-      error: null,
-    });
+  const rpc = vi.fn().mockResolvedValue({
+    data: { duplicate: true, meetingId: existing },
+    error: null,
+  });
   m.context.mockResolvedValue({ orgId: "org", client: { rpc } });
   expect(
     await createMeeting({ message: "" }, meetingForm({ baseId })),
@@ -257,4 +255,42 @@ it("a template deadline already past asks for another one before creating", asyn
     "create_editor_meeting",
     expect.anything(),
   );
+});
+
+it("«Nombre de la serie» finds or creates the series and sends its id", async () => {
+  const seriesId = "00000000-0000-4000-8000-0000000000d1";
+  const rpc = vi
+    .fn()
+    .mockImplementation(async (name: string) =>
+      name === "find_or_create_series"
+        ? { data: seriesId, error: null }
+        : { data: null, error: { message: "stop" } },
+    );
+  m.context.mockResolvedValue({ orgId: "org", client: { rpc } });
+  await createMeeting(
+    { message: "" },
+    meetingForm({ seriesName: " Fe en acción " }),
+  );
+  expect(rpc).toHaveBeenCalledWith("find_or_create_series", {
+    p_org: "org",
+    p_name: "Fe en acción",
+  });
+  expect(rpc).toHaveBeenCalledWith(
+    "create_editor_meeting",
+    expect.objectContaining({
+      p_metadata: expect.objectContaining({ seriesId }),
+    }),
+  );
+});
+it("an archived series name asks to reactivate it, without creating the meeting", async () => {
+  const rpc = vi
+    .fn()
+    .mockResolvedValue({ data: null, error: { message: "Series archived" } });
+  m.context.mockResolvedValue({ orgId: "org", client: { rpc } });
+  expect(
+    await createMeeting({ message: "" }, meetingForm({ seriesName: "Vieja" })),
+  ).toMatchObject({
+    fieldErrors: { seriesName: expect.stringContaining("archivada") },
+  });
+  expect(rpc).toHaveBeenCalledTimes(1);
 });

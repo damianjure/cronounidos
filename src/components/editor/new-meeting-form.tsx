@@ -36,7 +36,7 @@ export function NewMeetingForm({
     date: defaultDate ?? "",
     startLocalTime: "10:00",
     meetingTypeId: "",
-    seriesId: "",
+    seriesName: "",
     templateId: "",
     baseId: "",
     repeatUntil: "",
@@ -202,6 +202,23 @@ export function NewMeetingForm({
           {fieldError("title")}
         </label>
         <label className="field">
+          Nombre de la serie (opcional)
+          <input
+            aria-label="Nombre de la serie"
+            name="seriesName"
+            list="series-names"
+            maxLength={120}
+            autoComplete="off"
+            {...input("seriesName")}
+          />
+          <datalist id="series-names">
+            {series.map((item) => (
+              <option key={item.id} value={item.name} />
+            ))}
+          </datalist>
+          {fieldError("seriesName")}
+        </label>
+        <label className="field">
           <RequiredLabel>Fecha</RequiredLabel>
           <input
             type="date"
@@ -298,26 +315,6 @@ export function NewMeetingForm({
           {fieldError("repeatUntil")}
           <small>Crea hasta 12 reuniones iguales, una por semana.</small>
         </label>
-        {[["seriesId", "Serie", series]]
-          .filter(([, , items]) => (items as CatalogItem[]).length > 0)
-          .map(([name, label, items]) => (
-            <label className="field" key={name as string}>
-              {label as string}
-              <select
-                aria-label={String(label)}
-                name={name as string}
-                {...input(String(name))}
-              >
-                <option value="">Sin {String(label).toLowerCase()}</option>
-                {(items as CatalogItem[]).map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-              {fieldError(String(name))}
-            </label>
-          ))}
         {state.message && (
           <p className="form-message error" role="alert" tabIndex={-1}>
             {state.message}

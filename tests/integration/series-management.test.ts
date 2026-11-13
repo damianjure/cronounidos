@@ -40,8 +40,29 @@ const numbers = async (series: string) =>
       `select date::text, series_number n from public.meetings where series_id='${series}' order by date, start_local_time, id`,
     )
   ).rows.map((r) => [r.date, r.n]);
-const setStatus = (id: string, status: string) =>
-  t.w.db.exec(`update public.meetings set status='${status}' where id='${id}'`);
+// «finished» needs a published revision (existing guard): publish through the
+// public RPC first, then close the meeting the way the live console would.
+const setStatus = async (id: string, status: string) => {
+  if (status === "finished") {
+    const m = (
+      await t.w.db.query<{
+        date: string;
+        time: string;
+        series: string | null;
+        version: number;
+      }>(
+        `select date::text, start_local_time::text time, series_id series, version from public.meetings where id='${id}'`,
+      )
+    ).rows[0];
+    await t.w.as(
+      U.admin,
+      `select public.publish_editor_snapshot('${id}',${m.version},'${meta(m.date, m.series, m.time.slice(0, 5))}'::jsonb,'[]'::jsonb)`,
+    );
+  }
+  await t.w.db.exec(
+    `update public.meetings set status='${status}' where id='${id}'`,
+  );
+};
 
 describe("series by name", () => {
   it("finds an existing series ignoring case and spaces, creates otherwise", async () => {

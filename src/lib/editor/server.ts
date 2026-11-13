@@ -103,6 +103,7 @@ export async function loadCatalog(): Promise<Catalog> {
         ["teams", "people", "roles", "songs", "announcements"].includes(table)
       )
         query = query.eq("active", true);
+      if (table === "series") query = query.is("archived_at", null);
       const { data, error } = await query;
       if (error) throw new Error(`No se pudo cargar el catálogo ${table}.`);
       return (data ?? []) as unknown as Record<string, unknown>[];

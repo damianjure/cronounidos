@@ -250,6 +250,25 @@ export async function createMeeting(
       ),
     };
   const a = await editorContext();
+  // E19 T7: «Nombre de la serie» is a free name below the title: an existing
+  // series with that name (ignoring case) is reused, otherwise it is created.
+  const seriesName = String(form.get("seriesName") || "").trim();
+  if (seriesName) {
+    const found = await a.client.rpc("find_or_create_series", {
+      p_org: a.orgId,
+      p_name: seriesName,
+    });
+    if (found.error)
+      return {
+        message: "Revisá el nombre de la serie.",
+        fieldErrors: {
+          seriesName: found.error.message.includes("Series archived")
+            ? "Esa serie está archivada. Reactivala para usarla."
+            : "Ingresá un nombre de hasta 120 caracteres.",
+        },
+      };
+    parsed.data.seriesId = String(found.data);
+  }
   const template = form.get("templateId") || null;
   if (template && !z.uuid().safeParse(template).success)
     return {
