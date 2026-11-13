@@ -169,6 +169,123 @@ describe("nota vinculada a una reunión: solo confirmados", () => {
   });
 });
 
+describe("salir y volver al equipo destinatario (E17 T9)", () => {
+  const events = async (user: number, nid: string) =>
+    (
+      await db.query<{ kind: string; reason: string | null }>(
+        `select kind, reason from public.team_note_access_events where note_id='${nid}' and user_id='${idOf(user)}' order by created_at, kind`,
+      )
+    ).rows;
+  const leave = () =>
+    asSvc(
+      `delete from public.area_roles where user_id='${idOf(U.assigned)}' and team_id='${sound}'`,
+    );
+  const back = () =>
+    asSvc(
+      `insert into public.area_roles(org_id,user_id,team_id,level) values('${org}','${idOf(U.assigned)}','${sound}','collaborator')`,
+    );
+  it("una nota general anterior no vuelve; la nueva sí; la autora y Administración conservan", async () => {
+    const vieja = await mk(U.musicCollab, [sound]);
+    expect(await canOpen(U.assigned, vieja)).toBe(true);
+    await leave();
+    expect(await canOpen(U.assigned, vieja)).toBe(false);
+    await back();
+    expect(await canOpen(U.assigned, vieja)).toBe(false);
+    expect(await listed(U.assigned)).not.toContain(vieja);
+    const nueva = await mk(U.musicCollab, [sound]);
+    expect(await canOpen(U.assigned, nueva)).toBe(true);
+    expect(await canOpen(U.musicCollab, vieja)).toBe(true);
+    expect(await canOpen(U.admin, vieja)).toBe(true);
+  });
+  it("registra quién pierde el acceso, y no duplica", async () => {
+    const n = await mk(U.musicCollab, [sound]);
+    await leave();
+    await back();
+    await leave();
+    const ev = await events(U.assigned, n);
+    expect(ev).toEqual([{ kind: "lost_team", reason: "left_team" }]);
+    await back();
+  });
+  it("salir por la nómina (no solo por el nivel) también corta; quien sigue en el equipo no pierde", async () => {
+    const n = await mk(U.musicCollab, [sound]);
+    // sale de un equipo ajeno a la nota: conserva
+    await asSvc(
+      `delete from public.area_roles where user_id='${idOf(U.assigned)}' and team_id='${music}'`,
+    );
+    expect(await canOpen(U.assigned, n)).toBe(true);
+    expect(await events(U.assigned, n)).toEqual([]);
+  });
+  it("la confirmación perdida y recuperada queda registrada y recupera la nota de la reunión", async () => {
+    await asSvc(
+      `update public.assignments set status='confirmed' where meeting_id='${meeting}'`,
+    );
+    await asSvc(
+      `update public.meetings set published_revision_id=(select id from public.meeting_revisions where meeting_id='${meeting}' limit 1) where id='${meeting}'`,
+    );
+    const n = await mk(U.musicCollab, [sound], { meeting });
+    await asSvc(
+      `update public.assignments set status='pending' where meeting_id='${meeting}'`,
+    );
+    await asSvc(
+      `update public.assignments set status='confirmed' where meeting_id='${meeting}'`,
+    );
+    const ev = (await events(U.assigned, n)).map((e) => e.kind);
+    expect(ev).toContain("lost_confirmation");
+    expect(ev).toContain("regained_confirmation");
+    expect(await canOpen(U.assigned, n)).toBe(true);
+    await asSvc(
+      `update public.meetings set published_revision_id=null where id='${meeting}'`,
+    );
+  });
+  it("reemplazar todos los niveles de la cuenta (borrar y reinsertar) no es salir", async () => {
+    const n = await mk(U.musicCollab, [sound]);
+    await asSvc(
+      `delete from public.area_roles where user_id='${idOf(U.assigned)}'; insert into public.area_roles(org_id,user_id,team_id,level) values('${org}','${idOf(U.assigned)}','${sound}','collaborator')`,
+    );
+    expect(await canOpen(U.assigned, n)).toBe(true);
+    expect(await events(U.assigned, n)).toEqual([]);
+  });
+  it("editar los accesos de una cuenta suspendida no es salir del equipo", async () => {
+    const n = await mk(U.musicCollab, [sound]);
+    await asSvc(
+      `update public.memberships set status='suspended' where user_id='${idOf(U.assigned)}'; delete from public.area_roles where user_id='${idOf(U.assigned)}'; insert into public.area_roles(org_id,user_id,team_id,level) values('${org}','${idOf(U.assigned)}','${sound}','collaborator'); update public.memberships set status='approved' where user_id='${idOf(U.assigned)}'`,
+    );
+    expect(await canOpen(U.assigned, n)).toBe(true);
+    expect(await events(U.assigned, n)).toEqual([]);
+  });
+  it("desvincular a la persona de la cuenta quita su nómina y no la recupera al revincular", async () => {
+    const pid = (
+      await db.query<{ person_id: string }>(
+        `select person_id from public.profiles where user_id='${idOf(U.assigned)}' and org_id='${org}'`,
+      )
+    ).rows[0].person_id;
+    await asSvc(
+      `delete from public.area_roles where user_id='${idOf(U.assigned)}' and team_id='${sound}'; insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${sound}','${pid}') on conflict do nothing`,
+    );
+    const n = await mk(U.musicCollab, [sound]);
+    expect(await canOpen(U.assigned, n)).toBe(true); // sigue por la nómina
+    await asSvc(
+      `update public.profiles set person_id=null where user_id='${idOf(U.assigned)}' and org_id='${org}'`,
+    );
+    expect(await canOpen(U.assigned, n)).toBe(false);
+    await asSvc(
+      `update public.profiles set person_id='${pid}' where user_id='${idOf(U.assigned)}' and org_id='${org}'`,
+    );
+    expect(await canOpen(U.assigned, n)).toBe(false);
+    await asSvc(
+      `delete from public.team_memberships where person_id='${pid}' and team_id='${sound}'; insert into public.area_roles(org_id,user_id,team_id,level) values('${org}','${idOf(U.assigned)}','${sound}','collaborator')`,
+    );
+  });
+  it("las tablas de eventos no se leen ni escriben directo", async () => {
+    await expect(
+      as(db, U.assigned, `select * from public.team_note_access_events`),
+    ).rejects.toThrow(/permission denied/);
+    await expect(
+      as(db, null, `select * from public.team_note_access_events`),
+    ).rejects.toThrow(/permission denied/);
+  });
+});
+
 describe("nota con menciones", () => {
   it("solo la autora y los mencionados; Administración no", async () => {
     const n = await mk(U.musicCollab, [sound], { mentions: [U.assigned] });
@@ -189,7 +306,7 @@ describe("nota con menciones", () => {
       mk(U.musicCollab, [sound], { mentions: [U.plain] }),
     ).rejects.toThrow();
   });
-  it("el mencionado que sale del equipo pierde el acceso y lo recupera al volver", async () => {
+  it("el mencionado que sale del equipo pierde el acceso y, al volver, no recupera la nota vieja (E17 T9)", async () => {
     const n = await mk(U.musicCollab, [sound], { mentions: [U.assigned] });
     await asSvc(
       `delete from public.area_roles where user_id='${idOf(U.assigned)}' and team_id='${sound}'`,
@@ -198,7 +315,11 @@ describe("nota con menciones", () => {
     await asSvc(
       `insert into public.area_roles(org_id,user_id,team_id,level) values('${org}','${idOf(U.assigned)}','${sound}','collaborator')`,
     );
-    expect(await canOpen(U.assigned, n)).toBe(true);
+    expect(await canOpen(U.assigned, n)).toBe(false);
+    expect(await listed(U.assigned)).not.toContain(n);
+    const nueva = await mk(U.musicCollab, [sound], { mentions: [U.assigned] });
+    expect(await canOpen(U.assigned, nueva)).toBe(true);
+    expect(await canOpen(U.musicCollab, n)).toBe(true); // la autora conserva
   });
   it("lista de personas mencionables: solo de los equipos elegidos, y solo para quien envía", async () => {
     const r = (
