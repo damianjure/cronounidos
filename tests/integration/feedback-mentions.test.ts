@@ -135,3 +135,39 @@ describe("menciones del feedback", () => {
     ).toMatch(/Forbidden|permission denied/);
   });
 });
+
+describe("R-20: equipos que se pueden mencionar en esa reunión", () => {
+  beforeAll(async () => {
+    // An earlier case removed Ana from Sonido; she is back for this one.
+    await db.exec(
+      `insert into public.team_memberships(org_id,team_id,person_id) values('${ids.org}','${ids.sonido}','${ids.ana}') on conflict do nothing`,
+    );
+  });
+  const options = async (n: number, r = req(1)) =>
+    (
+      (await as(n, `select public.feedback_request_mention_options('${r}') r`))
+        .rows[0] as { r: { id: string; name: string }[] }
+    ).r;
+  it("ofrece solo los equipos que trabajaron en la reunión de la solicitud", async () => {
+    const names = (await options(6)).map((t) => t.name);
+    expect(names).toEqual(["Alabanza", "Sonido"]);
+    expect(names).not.toContain("Multimedia");
+  });
+  it("solo la persona dueña de la solicitud la consulta", async () => {
+    expect(
+      await outcome(
+        4,
+        `select public.feedback_request_mention_options('${req(1)}')`,
+      ),
+    ).toMatch(/Forbidden/);
+  });
+  it("la lista de toda la organización sigue igual", async () => {
+    const all = (
+      (await as(6, `select public.feedback_mention_options('${ids.org}') r`))
+        .rows[0] as { r: { name: string }[] }
+    ).r;
+    expect(all.map((t) => t.name)).toEqual(
+      expect.arrayContaining(["Alabanza", "Multimedia", "Sonido"]),
+    );
+  });
+});

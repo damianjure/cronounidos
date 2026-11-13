@@ -29,10 +29,25 @@ export default async function Feedback({
     .sort(
       (a, b) => Number(a.submittedAt !== null) - Number(b.submittedAt !== null),
     );
-  const teamsResult = await access.client.rpc("feedback_mention_options", {
-    p_org: access.orgId,
-  });
-  const teams = mentionOptions.safeParse(teamsResult.data);
+  // R-20: each open request offers only the teams that worked in its own
+  // meeting. A failed read leaves that form without mentions (never blocks it).
+  const teamsByRequest = new Map(
+    await Promise.all(
+      requests
+        .filter((r) => !r.submittedAt)
+        .map(async (r) => {
+          const read = await access.client.rpc(
+            "feedback_request_mention_options",
+            { p_request: r.id },
+          );
+          const parsed = mentionOptions.safeParse(read.data);
+          return [
+            r.id,
+            parsed.success && !read.error ? parsed.data : [],
+          ] as const;
+        }),
+    ),
+  );
   const mentionedResult = await access.client.rpc("my_mentioned_feedback", {
     p_org: access.orgId,
   });
@@ -124,7 +139,7 @@ export default async function Feedback({
           ) : (
             <FeedbackForm
               requestId={request.id}
-              teams={teams.success ? teams.data : []}
+              teams={teamsByRequest.get(request.id) ?? []}
             />
           )}
         </section>
