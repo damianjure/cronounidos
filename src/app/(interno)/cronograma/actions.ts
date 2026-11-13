@@ -259,6 +259,29 @@ export async function createMeeting(
   // E18 T9: same start = identical (choose one); a start inside another meeting
   // = partial overlap (allowed, with a warning). Only for a single meeting.
   const until = String(form.get("repeatUntil") || "");
+  // E19 T4: a template deadline already past on the chosen date must be
+  // replaced before anything is created («Sin plazo» or another day).
+  const pastMode = String(form.get("pastDue") || "");
+  const pastDate = String(form.get("pastDueDate") || "");
+  let pastDue: { mode: "none" } | { mode: "date"; date: string } | null = null;
+  if (template && !until) {
+    const past = await a.client.rpc("template_past_deadlines", {
+      p_org: a.orgId,
+      p_template: template,
+      p_date: parsed.data.date,
+    });
+    if (typeof past.data === "number" && past.data > 0) {
+      if (pastMode === "none") pastDue = { mode: "none" };
+      else if (pastMode === "date" && /^\d{4}-\d{2}-\d{2}$/.test(pastDate))
+        pastDue = { mode: "date", date: pastDate };
+      else
+        return {
+          message:
+            "Algunos plazos de la plantilla ya pasaron para esta fecha. Elegí «Sin plazo» u otra fecha límite.",
+          fieldErrors: { pastDue: "pastDue" },
+        };
+    }
+  }
   if (!until && form.get("ack") !== "yes") {
     const found = await a.client.rpc("meeting_time_overlaps", {
       p_org: a.orgId,
@@ -322,6 +345,7 @@ export async function createMeeting(
       p_meeting: snapshot.meetingId,
       p_template: template,
       p_copy_indications: form.get("indications") !== "empty",
+      p_past_due: pastDue,
     });
     if (copied.error)
       redirect(`/cronograma/${snapshot.meetingId}?plantilla=tareas`);

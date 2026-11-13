@@ -133,6 +133,36 @@ export function NewMeetingForm({
           />
           {fieldError("startLocalTime")}
         </label>
+        {state.fieldErrors?.pastDue && (
+          <fieldset className="field">
+            <legend>Plazos de la plantilla que ya pasaron</legend>
+            <label>
+              <input
+                type="radio"
+                name="pastDue"
+                value="none"
+                defaultChecked
+                disabled={pending}
+              />{" "}
+              Sin plazo
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="pastDue"
+                value="date"
+                disabled={pending}
+              />{" "}
+              Usar esta fecha límite para todas
+            </label>
+            <input
+              type="date"
+              name="pastDueDate"
+              aria-label="Nueva fecha límite"
+              disabled={pending}
+            />
+          </fieldset>
+        )}
         {state.fieldErrors?.overlap && (
           <label className="field">
             <input type="checkbox" name="ack" value="yes" disabled={pending} />{" "}
