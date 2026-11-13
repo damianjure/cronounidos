@@ -14,3 +14,16 @@ supabase db dump --local --data-only -f "$OUT/before-data.sql"
 supabase migration up --local
 psql "$DB" -q -f scripts/rehearsal-v2/snapshot.sql > "$OUT/after.txt"
 diff "$OUT/before.txt" "$OUT/after.txt" || true
+
+# --- por etapa (E21, 13/11/2026): recuento de lo que debe conservarse tras la última migración.
+# Mismas consultas que el ensayo en PGlite (tests/integration/stage-upgrade-rehearsal.test.ts):
+# IDs, membresías, asignaciones, historial y publicado/borrador. Solo lectura.
+psql "$DB" -q -t -A <<'SQL' > "$OUT/preserved-after.txt"
+select 'memberships|'||count(*) from public.memberships;
+select 'assignments|'||count(*) from public.assignments;
+select 'assignment_events|'||count(*) from public.assignment_events;
+select 'meetings published|'||count(*) from public.meetings where published_revision_id is not null;
+select 'meetings draft|'||count(*) from public.meetings where draft_revision_id is not null;
+select 'jobs|'||coalesce((select string_agg(jobname, ',' order by jobname) from cron.job where jobname like 'crono-unidos-%'), '(sin pg_cron o sin trabajos)');
+SQL
+cat "$OUT/preserved-after.txt"
