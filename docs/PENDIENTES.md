@@ -103,12 +103,12 @@ Origen: partes B y C. Ordenado por cuánto afecta al uso de los domingos. Cada �
 
 - [ ] **Feedback completo:** «Enviar una observación», menciones con `@`, participación parcial y su corrección (L237–265). Hoy solo existe el feedback de V1 a los 10 minutos.
 - [ ] **Repertorio y letras:** lectura para Sonido y Sonido Stream desde la carga, repertorio previo y propagación de correcciones de letra con aviso (L128–132, 1686–1702, 1727–1751).
-- [ ] **Editor del cronograma:** «agregar aquí» entre actividades y deslizar para borrar (L1920–1934, 2098). Arrastrar ya existe.
+- [x] **Editor del cronograma:** «agregar aquí» entre actividades y deslizar para borrar (L1920–1934, 2098). Arrastrar ya existe. *(Hecho en E19 T1; el gesto táctil no se verificó en dispositivo.)*
 - [ ] **Tareas V2:** «No puedo hacerla», «Necesita responsable», recordatorios y plazos relativos de plantilla (L675–722, 2141–2147, 2199–2201).
-- [ ] **Partes como plantilla** (L2137–2139).
+- [x] **Partes como plantilla** (L2137–2139). *(Hecho en E19 T2.)*
 - [ ] **Asignación:** función principal y asignación automática; cruces de horario y reemplazo en vivo; reuniones idénticas (L746–790, 2100, 2105).
 - [ ] **Disponibilidad que no cargó:** poder crear y publicar con advertencia, y nota persistente (L1790–1796).
-- [ ] **Reuniones habituales, bases de reunión y series:** nombre, unificación (L1614–1628, 1676–1684, 1768–1796). Hoy solo hay semanas repetidas, de 2 a 12 fechas.
+- [x] **Reuniones habituales, bases de reunión y series:** nombre, unificación (L1614–1628, 1676–1684, 1768–1796). *(Hecho en E19 T4–T9; no se unifican series duplicadas ni se renumera el pasado.)*
 - [x] **Equipos:** sucesión de Responsable, autonomía y desactivación de facultades al salir (L82–90); historial de facultades (L80); directorio para Integrantes (L92); Responsable de participación por reunión (L802, 921). **Hecho en E17 (13/11/2026, rama `claude/v2-e17-cuentas-equipos-a91f47`, sin push ni aplicar a ninguna base; sin verlo en navegador).** Quedan, anotados al construir:
   - [ ] **Aplicar las migraciones `20261123…` a una copia local con Docker y a producción** (con «sí» del propietario); ensayar T1 (renombre) y T8 (estado de cuentas) sobre datos existentes.
   - [x] **P11 resuelta (13/11/2026):** al eliminar una cuenta se bloquea el ingreso, se quitan identidades y se borran los datos de perfil; persona e historial se conservan. Hecho en la migración `20261128100000` (aplicada a producción el 13/11/2026). Quedan: [ ] aplicarla a producción con «sí» y ensayarla contra Auth real; [ ] decidir qué hacer con `auth.users.email`/`raw_user_meta_data` (hoy intactos) y con el archivo de la foto en Storage (queda sin referencia: SQL no puede borrarlo); [ ] la persona sigue enlazada a la cuenta eliminada (`profiles.person_id` único): decidir si hace falta desvincularla para reusar la persona con otra cuenta; [ ] la guarda de perfil también frena un cambio de correo en `auth.users` de una cuenta eliminada, y se decide por membresías (no por el ban): una membresía nueva posterior reabriría escrituras de perfil (inocuo: sigue baneada).
@@ -125,7 +125,7 @@ Origen: partes B y C. Ordenado por cuánto afecta al uso de los domingos. Cada �
 - [ ] **Solicitud para unirse con nota; Responsable que pide sumar a otro equipo; apodo; Web Share para invitar** (L631–655).
 - [ ] **Historial de acciones; retención y eliminación de datos** (L1156, 2193–2195).
 - [ ] **Facultad de vivo del Integrante de Programa** y cesión del control (L179–181, 1429–1447).
-- [ ] **Calendario «Reunión de equipo · [equipo]»** (L1664).
+- [x] **Calendario «Reunión de equipo · [equipo]»** (L1664). *(Hecho en E19 T10.)*
 - [ ] **Plan de reversión de la migración** y validación integral (L2596, 2653, 2625–2637).
 
 ### Pendientes que dejó E18 (13/11/2026)
@@ -263,3 +263,13 @@ El plan detallado de las etapas E12 a E21 está en [V2-PLAN-ETAPAS-12-21](V2-PLA
 - [ ] **E20-c.** Sin E2E nuevo para observación, participación, menciones ni revisión de letras (`tests/e2e-auth/feedback.spec.ts` sin ampliar). Origen: E20.
 - [ ] **E20-d.** El email de feedback no se reenvía si una solicitud se reabre por reconocer a una persona retirada. Origen: E20 T4.
 - [ ] **E20-e.** El campo «actividad» de la observación es texto libre, no una referencia a la actividad. Origen: E20 T1.
+
+## Pendientes nuevos de E19 (13/11/2026)
+- [ ] **Pantalla de tareas de plantilla:** el plazo relativo y la persona sugerida existen en datos y funciones, pero no hay pantalla para editarlos ni para mostrar la persona sugerida. *(Origen: E19 T3.)*
+- [ ] **Vista previa de plantilla** (acta L1768) y **reuniones de equipo desde plantilla** (L1630): no construidas. *(E19.)*
+- [ ] **Tarea en dos bloques:** el modelo no relaciona tareas con bloques (`area_tasks` cuelga de la reunión y el equipo); el diálogo de borrar no las lista. *(E19 T1.)*
+- [ ] **Dos bases el mismo día para el mismo equipo** no se pueden consultar por separado: `availability_requests` es único por (equipo, persona, fecha). *(E19 T5.)*
+- [ ] **Ventana de concurrencia** al etiquetar solicitudes en `request_availability_for_base`, y **diferencia horaria** entre `template_past_deadlines` (Buenos Aires) y `copy_template_area_prep` (zona de la reunión). *(E19 T3/T5, aceptados.)*
+- [ ] **Decisión del propietario:** dónde se muestra el nombre y el número de serie (hoy línea interna en el detalle de la reunión), y quién escribe `meeting_types` (hoy `plan`). *(E19 T8/T9.)*
+- [ ] **Verificar en dispositivo** el deslizar para borrar y escribir el E2E `tests/e2e-auth/editor-insert-delete.spec.ts` cuando haya stack local. *(E19 T1.)*
+- [ ] **Defecto ajeno a E19:** `docs/STATUS.md` tiene un marcador de conflicto suelto (`|||||||`) heredado de una fusión; limpiarlo.
