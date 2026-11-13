@@ -92,6 +92,13 @@ function ResponseForm({
 
 // One set of answers per person, covering every assignment they have in the
 // meeting. The less common ones live in the menu.
+// E18 T14 (S12): the meeting post is confirmed once; specific activities are
+// answered one by one. Only when a person has both kinds does the top action
+// cover the meeting posts alone.
+const MEETING_POST = "Puesto de la reunión";
+const splitRows = (rows: ConfirmationRow[]) =>
+  rows.some((r) => r.activity === MEETING_POST) &&
+  rows.some((r) => r.activity !== MEETING_POST);
 function PersonActions({
   meetingId,
   person,
@@ -101,6 +108,9 @@ function PersonActions({
   person: { personId: string; name: string; rows: ConfirmationRow[] };
   showAll: boolean;
 }) {
+  const scoped = splitRows(person.rows)
+    ? person.rows.filter((r) => r.activity === MEETING_POST)
+    : person.rows;
   const hidden = (
     <>
       {showAll && <input type="hidden" name="ver" value="todos" />}
@@ -109,11 +119,11 @@ function PersonActions({
       <input
         type="hidden"
         name="expected"
-        value={JSON.stringify(expectedRows(person.rows))}
+        value={JSON.stringify(expectedRows(scoped))}
       />
     </>
   );
-  const single = person.rows.length === 1 ? person.rows[0] : null;
+  const single = scoped.length === 1 ? scoped[0] : null;
   const lastEvent = single?.history.at(-1);
   const canUndo =
     single &&
@@ -125,7 +135,7 @@ function PersonActions({
     <div className="person-actions">
       <form action={respondAssignments} className="editor-toolbar">
         {hidden}
-        {person.rows.every((row) => row.status === "confirmed") ? (
+        {scoped.every((row) => row.status === "confirmed") ? (
           <button
             type="button"
             className="button button-outline"
@@ -146,7 +156,7 @@ function PersonActions({
         )}
       </form>
       {/* Declining always carries a reason the leader can read. */}
-      {person.rows.every((row) => row.status === "unavailable") ? (
+      {scoped.every((row) => row.status === "unavailable") ? (
         <button
           type="button"
           className="button button-outline"
@@ -479,14 +489,17 @@ export default async function Confirmations({
                     {row.status === "unavailable" && row.declineReason && (
                       <p className="muted">Motivo: {row.declineReason}</p>
                     )}
-                    {person.rows.length > 1 && (
-                      <ResponseForm
-                        meetingId={snapshot.meetingId}
-                        personId={person.personId}
-                        rows={[row]}
-                        showAll={showAll}
-                      />
-                    )}
+                    {person.rows.length > 1 &&
+                      !(
+                        splitRows(person.rows) && row.activity === MEETING_POST
+                      ) && (
+                        <ResponseForm
+                          meetingId={snapshot.meetingId}
+                          personId={person.personId}
+                          rows={[row]}
+                          showAll={showAll}
+                        />
+                      )}
                     <details>
                       <summary>Historial de respuestas</summary>
                       <ol>
