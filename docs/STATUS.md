@@ -6,6 +6,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Recorrido en navegador de E15 a E20 y P11 — 13/11/2026 (solo anotado)
+
+- **Qué se hizo:** recorrido en el navegador integrado (móvil 375×812, más una pasada de escritorio del editor) contra el Supabase local en Colima con las 258 migraciones de `main` más las de E19, con cuentas ficticias de Administración, Responsable e Integrante. Se armaron datos por la interfaz (actividades, serie de tres reuniones, tarea, feedback) y por SQL local (una asignación y una solicitud de feedback).
+- **Resultado:** 25 defectos anotados en [PENDIENTES.md](PENDIENTES.md) «Defectos del recorrido en navegador» (R-1 a R-25: 12 de severidad 2 y 13 de severidad 1; ninguno de 3 o 4). **No se corrigió nada.**
+- **No se recorrió:** invitaciones de E16, cesión de control y «Aplicar cambios» de E15, la mayor parte de E18, repertorio y letras de E20, suspensión de cuenta, teclado; el detalle y el porqué están en la misma sección. Sin E2E nuevo ni push.
+
 ### V2 E18, E20 y P11 en `main` y en producción — 13/11/2026 (PR #179 a #182, fusionados en `main`)
 
 - **Fusión (comprobada con git):** E18 (PR #181), E20 (PR #182), P11 (PR #180, migración `20261128100000`) y la decisión de P11 (PR #179) están en `origin/main` (último merge `e877bbb`). `main` tiene 258 migraciones: 33 más que las 225 de E12 a E17 (E18: 20 archivos `20261124…`; E20: 12 `20261126…`; P11: 1 `20261128…`).
