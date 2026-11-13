@@ -6,6 +6,15 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### V2 E20 · Feedback y repertorio — 13/11/2026 (rama `claude/v2-e20-feedback-repertorio-19e05f`, sin push, sin PR; migraciones solo en pruebas PGlite)
+
+Especificación y registro: [odd/tasks/v2-e20-feedback-repertorio.md](../odd/tasks/v2-e20-feedback-repertorio.md). Plan: [V2-PLAN-ETAPAS-12-21](V2-PLAN-ETAPAS-12-21.md) §11. **No se aplicó nada a producción ni se consultó su base.**
+
+- **Hecho:** T1 observaciones de reunión (`20261126085000`, `090000`); T2 feedback con menciones `@` (`095000`, `100000`; `AGENTS.md:17` y `DECISIONS.md` actualizados, P14); T3/T4 registro y corrección de participación parcial con efectos en el feedback (`110000`); T5 Sonido y Sonido Stream ven canciones con letra, tonalidad, acordes y enlaces según su alcance, sin notas privadas (`120000`); T6 corrección de letra con historial, congelado de reuniones terminadas, aviso «Letra actualizada» en el vivo (`125000`, `130000`); T7 revisión de letras por Multimedia con «Actualicé en ProPresenter» manual (`140000`); T8 repertorio previo por fecha o tipo de reunión, con elección y reintento (`150000`, `155000`); T9 agregar canción con resultado parcial, repetida y sin letra, y «Letra copiada» (sin migración).
+- **Verificado:** `npm run test:rls` en verde tras corregir dos inventarios (política `rehearsal_audience` en `advance_repertoires`; tres lectores clasificados en `parallel-listing-inventory`). Cada regla nueva arrancó con prueba en rojo.
+- **Decisiones al implementar:** «base» se interpreta como tipo de reunión; «Repetir con advertencia» no agrega la canción de nuevo (la clave (reunión, canción) lo impide), solo avisa; la página de participación está en `cronograma/[id]/participacion`.
+- **No verificado:** ninguna pantalla en navegador con sesión; sin E2E nuevo; el email de feedback no se reenvía al reabrir una solicitud.
+
 ### V2 E12 a E17 en producción — 13/11/2026 (PR #174 a #177, fusionados en `main`)
 
 - **Fusión:** E12/E13 (`main` en `0976efc`), y luego E15, E16 y E17 (`main` en `fc3e477`) con los PR #175, #176, #177 y #174. Vercel desplegó `main` (estado `success`; `/crono/ingresar` responde 200, sin sesión).
