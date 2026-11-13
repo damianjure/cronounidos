@@ -40,6 +40,8 @@ ${[
   "live_heartbeat",
   "live_substitute",
   "live_interruptions",
+  "live_pending_changes",
+  "live_change_events",
   "meeting_live_events",
 ]
   .map(
