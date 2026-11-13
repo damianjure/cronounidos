@@ -20,6 +20,7 @@ export const noticeKind = z.enum([
   "task_overdue",
   "primary_function_changed",
   "live_replacement_needed",
+  "rehearsal_team_withdrawn",
   "live_replacement_proposed",
   "live_replacement_accepted",
   "task_needs_responsible",
@@ -158,6 +159,11 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
     case "task_reactivated":
       return {
         title: `Se reactivó la tarea «${p.activity ?? "sin título"}»`,
+        detail: meeting,
+      };
+    case "rehearsal_team_withdrawn":
+      return {
+        title: `${p.team ?? "Tu equipo"} fue retirado del ensayo`,
         detail: meeting,
       };
     case "live_replacement_needed":

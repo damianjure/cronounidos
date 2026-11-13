@@ -242,6 +242,7 @@ describe("task notices", () => {
       | "task_overdue"
       | "primary_function_changed"
       | "live_replacement_needed"
+      | "rehearsal_team_withdrawn"
       | "replacement_needed"
       | "live_replacement_proposed"
       | "live_replacement_accepted"
@@ -310,6 +311,12 @@ describe("task notices", () => {
       "función principal",
     );
     expect(canRespond("primary_function_changed")).toBe(false);
+  });
+  it("tells about a team withdrawn from a rehearsal", () => {
+    expect(noticeText(notice("rehearsal_team_withdrawn")).title).toContain(
+      "retirado",
+    );
+    expect(canRespond("rehearsal_team_withdrawn")).toBe(false);
   });
   it("tells about live replacement", () => {
     for (const k of [
