@@ -39,3 +39,14 @@ export function offerAnswerMessage(reason: string | undefined) {
     "No pudimos registrar tu respuesta. Probá de nuevo."
   );
 }
+
+/**
+ * The line Inicio shows after answering an offer (`?oferta=…`): what was done,
+ * or why it could not be. Nothing when the page was not reached by answering.
+ */
+export function offerResultMessage(code: string | undefined) {
+  if (!code) return null;
+  if (code === "aceptada") return "Aceptaste la invitación.";
+  if (code === "rechazada") return "Rechazaste la invitación.";
+  return offerAnswerMessage(code);
+}

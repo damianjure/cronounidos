@@ -6,6 +6,7 @@ import {
   levelLabel,
   offerAnswerMessage,
   offerList,
+  offerResultMessage,
 } from "@/lib/invitation-offers";
 
 vi.mock("server-only", () => ({}));
@@ -112,5 +113,19 @@ describe("invitation notices", () => {
     expect(noticeText(notice("invitation_activated"))).toMatchObject({
       title: "Ana Pérez completó su cuenta",
     });
+  });
+});
+
+describe("offerResultMessage (aviso en Inicio tras responder)", () => {
+  it("dice lo que se hizo al aceptar o rechazar", () => {
+    expect(offerResultMessage("aceptada")).toBe("Aceptaste la invitación.");
+    expect(offerResultMessage("rechazada")).toBe("Rechazaste la invitación.");
+  });
+  it("explica los motivos de rechazo y no muestra nada sin parámetro", () => {
+    expect(offerResultMessage("cancelled")).toMatch(/se canceló/);
+    expect(offerResultMessage("expired")).toMatch(/venció/);
+    expect(offerResultMessage("error")).toMatch(/No pudimos/);
+    expect(offerResultMessage(undefined)).toBeNull();
+    expect(offerResultMessage("")).toBeNull();
   });
 });
