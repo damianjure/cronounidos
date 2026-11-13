@@ -36,3 +36,11 @@ export function teamIdsFromForm(form: FormData): string[] {
     .filter((v): v is string => typeof v === "string" && UUID.test(v));
   return [...new Set(ids)];
 }
+
+/** The optional note (at most 500 characters; the database refuses more). */
+export const NOTE_MAX = 500;
+export function noteFromForm(form: FormData): string | null {
+  const v = form.get("note");
+  const note = typeof v === "string" ? v.trim() : "";
+  return note === "" ? null : note;
+}

@@ -6,6 +6,24 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### V2 E17 · Cuentas y equipos — 13/11/2026 (rama `claude/v2-e17-cuentas-equipos-a91f47`, sin push)
+
+Especificación y registro: [odd/tasks/v2-e17-cuentas-equipos.md](../odd/tasks/v2-e17-cuentas-equipos.md). Plan: [V2-PLAN-ETAPAS-12-21](V2-PLAN-ETAPAS-12-21.md) §8. **No se aplicó nada a producción ni a ninguna base (Docker apagado: solo PGlite).**
+
+- **Hecho:** T11 Responsable de participación por reunión (`20261123180000`; «Falta elegir responsable» en Puestos y Resumen, no bloquea publicar); T10 avisos de notas (`20261123170000`: el aviso desaparece al perder el acceso y vuelve sin duplicar; cada respuesta avisa y desarchiva); T9 notas (`20261123160000`: salir y volver al equipo no recupera las notas anteriores; eventos de acceso; suspender y reactivar no cuenta como salir, a confirmar); T8 eliminar cuenta (`20261123145000`, `150000`: estado definitivo «eliminada», efectos a la vista y confirmación; Auth, persona e historial se conservan; P11 sigue abierta); T7 suspensión de cuenta (`20261123135000`, `140000`: degrada a «pendiente» las futuras confirmadas, avisos, registro); T6 directorio para Integrantes (`20261123130000`: asignados a su misma reunión o tarea); T5 retirar a un Integrante (`20261123115000`, `120000`; `remove_team_member`, ya no se borra la nómina por la API); T4 salida y regreso (solo pruebas: ya funcionaba); T3 sucesión y aceptación del Responsable (`20261123105000`, `110000`; propuesta que la persona acepta desde Inicio); T2 historial de facultades (`20261123100000`, lista en «Equipo del área»); T1 «Transmisión» (migración `20261123090000`: nombre visible del equipo `stream`; `area_key_for` acepta `transmision`; clave interna intacta).
+- **No verificado:** el renombre sobre datos ya existentes de producción (la prueba corre sobre bases recién armadas).
+
+### V2 E16 · Invitaciones: modelo mixto — 13/11/2026 (rama `claude/v2-e16-invitaciones-mixtas-acc5ed`, sin push)
+
+Especificación y registro: [odd/tasks/v2-e16-invitaciones-mixtas.md](../odd/tasks/v2-e16-invitaciones-mixtas.md). Plan: [V2-PLAN-ETAPAS-12-21](V2-PLAN-ETAPAS-12-21.md) §7. **No se aplicó nada a producción ni a ninguna base (Docker apagado: solo PGlite); en producción solo se hizo el conteo de T1.**
+
+- **Hecho (T2 a T10):** tabla `invitation_team_offers` con conversión de invitaciones pendientes; el canje (`claim_my_invitation`, `redeem_member_link`, `approve_directory_request`) crea ofertas y solo Administración y Pastor entran directos; `respond_invitation_offer`, `cancel_invitation_offer`, `my_invitation_offers`; bandeja única en Inicio; avisos de aceptación, rechazo, cancelación y activación; `invitation_history` y su pantalla en Administración; `save_member_access` avisa al bajar de nivel o sacar de un equipo (`access_reduced`); solicitud de equipo con nota (≤500) que leen solo quien corresponde, y al aprobarla se da Integrante; el Responsable puede pedir que una persona se sume a otro equipo (lo resuelve el Responsable destino y la persona acepta); referencia o apodo y «Compartir» en el enlace de Integrantes.
+- **Migraciones nuevas (no aplicadas a producción):** `20261122090000`, `100000`, `105000`, `110000`, `120000`, `125000`, `130000`, `140000`, `150000`, `160000`. Todas pasaron por `rls-reviewer` sin hallazgos altos pendientes; T2 y T3 además con verificación independiente.
+- **Verificado:** `npm run check` y `npm run test:rls` en verde; cada regla nueva arrancó con prueba en rojo. Pruebas antiguas cambiadas a propósito (ya no hay entrada directa de equipos).
+- **No verificado:** carrera real aceptar/cancelar (`test:concurrency`, requiere Docker); pantallas en navegador; E2E.
+- **T1 (13/11/2026, con «sí» del propietario, solo lectura en producción):** 0 invitaciones de equipo pendientes (0 vigentes, 0 vencidas): la conversión de P4 no convierte nada ahí.
+- **No hecho:** el E2E `invitation-offers.spec.ts` y la carrera real (requieren Docker).
+
 ### E14 · Recorridos con datos de prueba — 12/11/2026 (rama `integ/v2-e12-e13`, solo documentos; la rama está subida a origin)
 
 Informe: [informes/RECORRIDOS-V2-2026-11-12.md](informes/RECORRIDOS-V2-2026-11-12.md). No programó: verificó y anotó.

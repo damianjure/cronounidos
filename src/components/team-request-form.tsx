@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/submit-button";
 import { requestTeams } from "@/app/completar-perfil/teams-action";
-import type { TeamChoiceRow } from "@/lib/team-request";
+import { NOTE_MAX, type TeamChoiceRow } from "@/lib/team-request";
 
 const RESULTS: Record<
   string,
@@ -89,6 +89,15 @@ export function TeamRequestForm({
           </span>
         </label>
       ))}
+      <label className="field">
+        <span>Nota (opcional)</span>
+        <textarea
+          name="note"
+          maxLength={NOTE_MAX}
+          rows={3}
+          placeholder="Por ejemplo, qué instrumento tocás. La leen quien te pidió sumarte y quienes responden el pedido."
+        />
+      </label>
       <Button type="button" onClick={review}>
         Revisar solicitud
       </Button>

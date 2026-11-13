@@ -12,6 +12,7 @@ function RequestControls({ row }: { row: TeamRequestRow }) {
     <li>
       <strong>{row.personName}</strong>
       <p>{row.teamName}</p>
+      {row.note ? <p className="muted">Nota: {row.note}</p> : null}
       <form
         action={action}
         aria-label={`Resolver solicitud de ${row.personName} para ${row.teamName}`}

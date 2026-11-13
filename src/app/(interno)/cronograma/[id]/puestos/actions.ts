@@ -194,3 +194,25 @@ export async function replaceBlockPerson(
   });
   return finishInForm(p.meetingId, error?.message);
 }
+
+/** Responsable de participación del equipo en esta reunión (E17 T11). Vacío lo deja sin elegir. */
+export async function setParticipationLead(form: FormData) {
+  const { z } = await import("zod");
+  const value = z
+    .object({
+      meetingId: z.uuid(),
+      teamId: z.uuid(),
+      personId: z.union([z.uuid(), z.literal("")]),
+    })
+    .safeParse(Object.fromEntries(form));
+  if (!value.success) return invalid(form, "datos");
+  const p = value.data;
+  const access = await requireAccess();
+  if (access.state !== "approved") redirect("/ingresar");
+  const { error } = await access.client.rpc("set_participation_lead", {
+    p_meeting: p.meetingId,
+    p_team: p.teamId,
+    p_person: p.personId || null,
+  });
+  finish(p.meetingId, error?.message);
+}

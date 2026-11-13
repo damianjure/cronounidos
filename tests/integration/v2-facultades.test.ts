@@ -263,6 +263,48 @@ describe("individual faculties", () => {
     expect(await w.can(U.other, "assign", t.music)).toBe(false);
   });
 
+  // E17 T4 (S4): salida y regreso. Las facultades no sobreviven a la membresía y
+  // al volver (por cualquier camino) empiezan apagadas.
+  it("E17 T4: sacar a la persona y sumarla de nuevo (Responsable) la deja con todo apagado", async () => {
+    const t = w.teams;
+    await w.save(U.other, null, [{ team: t.music, level: "collaborator" }]);
+    await grant(U.musicResp, t.music, U.other, "assign");
+    await grant(U.musicResp, t.music, U.other, "edit_roles");
+    await w.as(
+      U.musicResp,
+      `select public.remove_area_member('${t.music}','${id(U.other)}')`,
+    );
+    await w.as(
+      U.musicResp,
+      `select public.save_area_member('${t.music}','${id(U.other)}','collaborator')`,
+    );
+    expect(await faculties(U.other, t.music)).toEqual([]);
+    for (const f of FACULTIES)
+      expect(await w.can(U.other, f, t.music)).toBe(false);
+    await w.save(U.other, null, []);
+  });
+
+  it("E17 T4: quien deja de ser Responsable y queda de Integrante empieza sin facultades", async () => {
+    const t = w.teams;
+    await w.save(U.other, null, [{ team: t.music, level: "responsible" }]);
+    await w.save(U.other, null, [{ team: t.music, level: "collaborator" }]);
+    expect(await faculties(U.other, t.music)).toEqual([]);
+    for (const f of FACULTIES)
+      expect(await w.can(U.other, f, t.music)).toBe(false);
+    await w.save(U.other, null, []);
+  });
+
+  it("E17 T4: el control del vivo de Programa también se apaga al salir y no vuelve", async () => {
+    const t = w.teams;
+    await w.save(U.other, null, [{ team: t.program, level: "collaborator" }]);
+    await grant(U.programResp, t.program, U.other, "operate_live");
+    expect(await w.can(U.other, "operate_live", t.program)).toBe(true);
+    await w.save(U.other, null, []);
+    await w.save(U.other, null, [{ team: t.program, level: "collaborator" }]);
+    expect(await w.can(U.other, "operate_live", t.program)).toBe(false);
+    await w.save(U.other, null, []);
+  });
+
   it("becoming Responsable replaces faculties with the team's own scope; nothing is added org-wide", async () => {
     const t = w.teams;
     await w.save(U.other, null, [{ team: t.music, level: "collaborator" }]);

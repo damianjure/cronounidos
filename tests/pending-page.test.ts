@@ -138,7 +138,7 @@ it("the invitation is checked before asking for the profile data", async () => {
 });
 
 it.each([
-  ["expired", "Tu invitación venció"],
+  ["expired", "Esta invitación venció. Pedí una nueva a quien te invitó"],
   ["needs_admin", "Esta invitación necesita a un administrador"],
 ])("explains invitation reason %s", async (reason, copy) => {
   m.claim.mockResolvedValue({ data: { approved: false, reason } });

@@ -118,7 +118,7 @@ beforeEach(() => {
     },
   });
 });
-const render = async () => renderToStaticMarkup(await Dashboard());
+const render = async () => renderToStaticMarkup(await Dashboard({}));
 const plain = (html: string) =>
   html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 

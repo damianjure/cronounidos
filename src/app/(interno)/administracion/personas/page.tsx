@@ -32,7 +32,7 @@ export default async function AdminPeople({
       .from("memberships")
       .select("user_id,status,profiles(display_name,email)")
       .eq("org_id", a.orgId)
-      .neq("status", "suspended"),
+      .not("status", "in", "(suspended,deleted)"),
     a.client
       .from("area_roles")
       .select("user_id,team_id,level")
