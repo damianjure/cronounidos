@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { dateLabel } from "@/lib/date-label";
 import { privacyLine } from "@/lib/rehearsal";
+import { argentinaDate } from "@/lib/schedule-list";
 export const metadata = { title: "Ensayos" };
 
 export default async function Rehearsals() {
@@ -13,7 +14,7 @@ export default async function Rehearsals() {
       .select("id,title,date,start_local_time,status,owner_team_id")
       .not("owner_team_id", "is", null)
       .neq("status", "cancelled")
-      .gte("date", new Date().toISOString().slice(0, 10))
+      .gte("date", argentinaDate())
       .order("date")
       .order("start_local_time"),
     access.client

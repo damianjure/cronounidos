@@ -27,7 +27,7 @@ const moreGroups: { title: string; keys: NavKey[] }[] = [
     keys: ["canciones", "repertorio", "pedidos", "notas"],
   },
   { title: "Personas", keys: ["personas", "disponibilidad", "feedback"] },
-  { title: "Administración", keys: ["administracion", "configuracion"] },
+  { title: "Ajustes", keys: ["administracion", "configuracion"] },
 ];
 export const metadata = { title: "Más" };
 
@@ -79,12 +79,9 @@ export default async function More() {
             .map(({ key, href, label }) => ({ key, href, label })),
         ];
         if (!links.length) return null;
-        // Without «Administración» the group only holds the person's settings.
-        const heading =
-          title === "Administración" &&
-          !links.some((l) => l.key === "administracion")
-            ? "Ajustes"
-            : title;
+        // The group is «Ajustes»: titling it «Administración» repeated the
+        // name of its own link (V2 E13 · S10).
+        const heading = title;
         return (
           <section key={title} className="more-in-sidebar">
             <h2 className="more-group-title">{heading}</h2>
@@ -119,7 +116,7 @@ export default async function More() {
         </Link>
         <Link href="/inicio">
           <House />
-          Mi espacio
+          Inicio
           <LinkProgress />
         </Link>
         <Link href="/">

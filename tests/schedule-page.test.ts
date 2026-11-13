@@ -1,10 +1,19 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
-const m = vi.hoisted(() => ({ access: vi.fn(), rows: vi.fn(), rpc: vi.fn() }));
+const m = vi.hoisted(() => ({
+  access: vi.fn(),
+  rows: vi.fn(),
+  rpc: vi.fn(),
+  live: vi.fn(),
+}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/app/(interno)/cronograma/actions", () => ({
   cancelMeeting: vi.fn(),
+  readMeetingState: vi.fn(),
+}));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
 import Schedule from "../src/app/(interno)/cronograma/page";
 import { cssValue } from "./helpers/css-rules";
@@ -50,12 +59,16 @@ const menus = (html: string) =>
 
 beforeEach(() => {
   vi.resetAllMocks();
+  m.live.mockResolvedValue({ data: [], error: null });
   m.access.mockResolvedValue({
     state: "approved",
     orgId: "org",
     client: {
       rpc: m.rpc,
-      from: () => {
+      from: (table: string) => {
+        // Which listed meetings already started live (a row in the live state).
+        if (table === "meeting_live_state")
+          return { select: () => ({ in: m.live }) };
         const chain: Record<string, unknown> = {};
         for (const method of [
           "select",
@@ -184,4 +197,23 @@ it("el resumen de «Filtros» es un objetivo táctil de 44 px", () => {
   expect(cssValue(".schedule-more-filters > summary", "min-height")).toBe(
     "44px",
   );
+});
+
+it("does not offer «Cancelar reunión» once the meeting started live (the database freezes it)", async () => {
+  const live = row({ status: "published", published_revision_id: "p" });
+  setup(true, [live]);
+  m.live.mockResolvedValue({ data: [{ meeting_id: live.id }], error: null });
+  const html = await render();
+  expect(html).not.toContain("Cancelar reunión");
+  expect(html).toContain("Modo en vivo");
+});
+it("still offers «Cancelar reunión» for a published meeting that has not started", async () => {
+  setup(true, [row({ status: "published", published_revision_id: "p" })]);
+  expect(await render()).toContain("Cancelar reunión");
+});
+it("keeps «Abrir editor» for a meeting that started live", async () => {
+  const live = row({ status: "published", published_revision_id: "p" });
+  setup(true, [live]);
+  m.live.mockResolvedValue({ data: [{ meeting_id: live.id }], error: null });
+  expect(await render()).toContain("Abrir editor");
 });

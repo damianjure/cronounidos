@@ -5,6 +5,7 @@ import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { areaStates, saveTaskInput } from "@/lib/area-prep";
 import { facultyChanges } from "@/lib/member-faculties";
+import { fieldErrors, type FormResult } from "@/lib/ux-forms";
 
 // Every action only forwards to a SECURITY DEFINER function that decides who
 // may do it; nothing here grants anything. A refusal ends as a redirect.
@@ -18,7 +19,12 @@ async function context() {
   return a.client;
 }
 
-export async function saveAreaTask(form: FormData) {
+// Answers with the form's own state instead of redirecting on a mistake, so the
+// form keeps what was typed (acta L1566). Only success leaves the page.
+export async function saveAreaTask(
+  _previous: FormResult,
+  form: FormData,
+): Promise<FormResult> {
   const where = ids.safeParse({
     meeting: form.get("meeting"),
     team: form.get("team"),
@@ -33,7 +39,21 @@ export async function saveAreaTask(form: FormData) {
     people: form.getAll("people"),
     responsible: form.get("responsible"),
   });
-  if (!parsed.success) redirect(back(meeting, team, "error=tarea"));
+  if (!parsed.success)
+    return {
+      message: "Revisá los campos indicados.",
+      fieldErrors: fieldErrors(parsed.error.issues, {
+        title: {
+          name: "title",
+          message: "Escribí la tarea (hasta 120 letras).",
+        },
+        note: { name: "note", message: "La nota admite hasta 1000 letras." },
+        people: {
+          name: "people",
+          message: "Una tarea admite hasta 20 personas.",
+        },
+      }),
+    };
   const client = await context();
   const { error } = await client.rpc("save_area_task", {
     p_meeting: meeting,
@@ -45,7 +65,11 @@ export async function saveAreaTask(form: FormData) {
     p_assignees: parsed.data.people,
     p_responsible: parsed.data.responsible,
   });
-  if (error) redirect(back(meeting, team, "error=tarea"));
+  if (error)
+    return {
+      message:
+        "No se pudo guardar la tarea. Revisá tus permisos o si cambió la reunión; lo que escribiste sigue acá.",
+    };
   revalidatePath("/mi-area");
   redirect(back(meeting, team, "ok=tarea"));
 }

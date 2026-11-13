@@ -9,10 +9,14 @@ import Availability from "../src/app/(interno)/disponibilidad/page";
 
 const me = "00000000-0000-4000-8000-0000000000aa";
 const ana = "00000000-0000-4000-8000-0000000000b1";
-function setup(admin: boolean, personId: string | null = null) {
+function setup(
+  admin: boolean,
+  personId: string | null = null,
+  people: unknown[] = [{ id: ana, first_name: "Ana", last_name: "Ficticia" }],
+) {
   const tables: Record<string, unknown> = {
     profiles: { person_id: personId, display_name: "Cuenta Ficticia" },
-    people: [{ id: ana, first_name: "Ana", last_name: "Ficticia" }],
+    people,
   };
   const query = (table: string) => {
     const q: Record<string, unknown> = {
@@ -75,6 +79,23 @@ it("shows neither when the account is already linked", async () => {
   expect(m.rpc).not.toHaveBeenCalledWith("my_person_suggestion");
 });
 
+it("links an unlinked account to its own new person instead of a dead end", async () => {
+  setup(true);
+  const base = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation(async (name: string, ...rest: unknown[]) =>
+    name === "ensure_my_person"
+      ? {
+          data: { linked: true, reason: "created", personId: ana },
+          error: null,
+        }
+      : base(name, ...rest),
+  );
+  const html = await render();
+  expect(m.rpc).toHaveBeenCalledWith("ensure_my_person");
+  expect(html).not.toContain("todavía no está vinculada");
+  expect(html).not.toContain("Vincularme");
+});
+
 const suggestion = {
   orgId: "00000000-0000-4000-8000-000000000001",
   personId: ana,
@@ -131,3 +152,67 @@ it.each([
     expect(html).toContain("Pedir vínculo");
   },
 );
+
+// V2 E13 · D5: a brief notice only after the write succeeded (acta L1841).
+it("announces «Disponibilidad actualizada» as a brief toast after a saved change", async () => {
+  setup(true, ana);
+  for (const ok of ["agregado", "quitado"]) {
+    const html = await render({ ok });
+    expect(html).toContain('data-flash-toast="Disponibilidad actualizada"');
+  }
+});
+it("shows no success toast on a plain visit or after an error", async () => {
+  setup(true, ana);
+  expect(await render()).not.toContain("data-flash-toast");
+  expect(await render({ error: "guardar" })).not.toContain("data-flash-toast");
+});
+
+it("still offers the add-days form with its fields after becoming a controlled form", async () => {
+  setup(true, ana);
+  const html = await render();
+  expect(html).toContain("Agregar días");
+  expect(html).toContain('name="startsOn"');
+  expect(html).toContain('name="endsOn"');
+  expect(html).toContain('name="note"');
+  expect(html).toContain("Guardar días");
+  expect(html).toContain("Solo la ven");
+});
+
+it("offers an administrator with an empty directory «Crear mi persona», not an empty selector", async () => {
+  setup(true, null, []);
+  const base = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation(async (name: string, ...rest: unknown[]) =>
+    name === "ensure_my_person"
+      ? { data: { linked: false, reason: "ambiguous" }, error: null }
+      : base(name, ...rest),
+  );
+  const html = await render();
+  expect(html).not.toContain("Elegí una persona");
+  expect(html).not.toContain('name="personId"');
+  expect(html).toContain("Crear mi persona");
+});
+it("keeps the selector for an administrator whose directory has people", async () => {
+  setup(true);
+  const html = await render();
+  expect(html).toContain("Elegí una persona");
+  expect(html).not.toContain("Crear mi persona");
+});
+it("never offers «Crear mi persona» to a non administrator", async () => {
+  setup(false, null, []);
+  const html = await render();
+  expect(html).not.toContain("Crear mi persona");
+  expect(html).toContain("Pedir vínculo");
+});
+it("explains a failed creation with a message and no dead end", async () => {
+  setup(true, null, []);
+  const html = await render({ error: "crear" });
+  expect(html).toContain('role="alert"');
+  expect(html).toContain("Crear mi persona");
+});
+
+it("tells an account without a name to complete its profile first", async () => {
+  setup(true, null, []);
+  const html = await render({ error: "crear_needs_name" });
+  expect(html).toContain("Falta tu nombre en el perfil");
+  expect(html).toContain('role="alert"');
+});

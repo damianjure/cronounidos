@@ -9,7 +9,13 @@ import { dateTimeLabel } from "@/lib/date-label";
 import { unavailableOn } from "@/lib/availability/model";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
-import { staffing, conflicts, blockStaffing } from "@/lib/staffing/model";
+import {
+  staffing,
+  conflicts,
+  blockStaffing,
+  staffingMessages,
+} from "@/lib/staffing/model";
+import { ActionForm } from "@/components/action-form";
 import { coverageProgress, type MatrixRow } from "@/lib/staffing/coverage";
 import { EditorTabs } from "@/components/editor/editor-tabs";
 import { OverflowMenu } from "@/components/overflow-menu";
@@ -160,6 +166,11 @@ export default async function Positions({
       })),
     ),
   );
+  // Coverage counts required posts only. When there are none but activity
+  // leaders still wait for an answer, say it so both read as one picture.
+  const pendingLeaders = blockPeople.filter(
+    (a) => a.status === "pending",
+  ).length;
   return (
     <>
       <div className="page-heading">
@@ -185,6 +196,14 @@ export default async function Positions({
           <span style={{ width: `${coverage.percent}%` }} />
         </div>
         <p className="coverage-state">{coverageStateLabel(coverage)}</p>
+        {coverage.total === 0 && pendingLeaders > 0 && (
+          <p>
+            {pendingLeaders === 1
+              ? "1 responsable de actividad por confirmar"
+              : `${pendingLeaders} responsables de actividades por confirmar`}
+            . <Link href="#responsables-actividades">Ver responsables</Link>
+          </p>
+        )}
       </section>
       <details className="page-help">
         <summary>Cómo se actualizan los puestos y su cobertura</summary>
@@ -196,19 +215,7 @@ export default async function Positions({
       </details>
       {query.error && (
         <p role="alert" className="error">
-          {query.error === "conflicto"
-            ? "La reunión cambió. Revisá los datos actualizados antes de reintentar."
-            : query.error === "disponibilidad"
-              ? "Esa persona marcó que no está disponible ese día. Elegila de nuevo y escribí el motivo para asignarla igual."
-              : query.error === "motivo"
-                ? "El motivo debe tener entre 3 y 300 caracteres."
-                : query.error === "justificacion"
-                  ? "El motivo de la excepción debe tener entre 10 y 2000 caracteres, sin contar espacios al principio ni al final."
-                  : query.error === "confirmar"
-                    ? "Marcá la casilla de confirmación antes de guardar el cambio."
-                    : query.error === "datos"
-                      ? "Faltan datos o no son válidos. Revisá el formulario y volvé a intentar."
-                      : "No se pudo guardar. Revisá permisos y pertenencia al equipo."}
+          {staffingMessages[query.error] ?? staffingMessages.guardar}
         </p>
       )}
       {query.ok && <p role="status">Cambios guardados.</p>}
@@ -247,7 +254,7 @@ export default async function Positions({
               ) : c.canExcept && !view.closed ? (
                 <details className="fold-form">
                   <summary>Registrar excepción con motivo</summary>
-                  <form action={justifyConflict} className="auth-form">
+                  <ActionForm action={justifyConflict} className="auth-form">
                     <RequiredLegend />
                     <input name="meetingId" type="hidden" value={id} />
                     <input
@@ -265,7 +272,7 @@ export default async function Positions({
                       />
                     </label>
                     <SubmitButton>Registrar excepción</SubmitButton>
-                  </form>
+                  </ActionForm>
                 </details>
               ) : (
                 <p className="notice">
@@ -277,7 +284,11 @@ export default async function Positions({
           ))}
         </ul>
       </section>
-      <section className="panel" style={{ marginTop: 24 }}>
+      <section
+        className="panel"
+        id="responsables-actividades"
+        style={{ marginTop: 24 }}
+      >
         <h2>Responsables de actividades</h2>
         {view.closed ? (
           <p>
@@ -301,7 +312,7 @@ export default async function Positions({
               {!view.closed && (
                 <details>
                   <summary>Proponer reemplazo en borrador</summary>
-                  <form action={replaceBlockPerson} className="auth-form">
+                  <ActionForm action={replaceBlockPerson} className="auth-form">
                     <RequiredLegend />
                     <input name="meetingId" type="hidden" value={id} />
                     <input name="assignmentId" type="hidden" value={a.id} />
@@ -355,7 +366,7 @@ export default async function Positions({
                       <RequiredMark />
                     </label>
                     <SubmitButton>Proponer reemplazo</SubmitButton>
-                  </form>
+                  </ActionForm>
                 </details>
               )}
             </li>
@@ -367,7 +378,7 @@ export default async function Positions({
           <h2>{team.name}</h2>
           {team.configure && !view.closed && (
             <details>
-              <summary>Agregar puestos requeridos</summary>
+              <summary>Agregar puestos</summary>
               <form action={configurePosition} className="auth-form">
                 <RequiredLegend />
                 <input type="hidden" name="meetingId" value={id} />
@@ -390,6 +401,11 @@ export default async function Positions({
                     <option value="required">Requerido</option>
                     <option value="optional">Opcional</option>
                   </select>
+                  <small>
+                    Crítico: cuenta para la cobertura y el verde exige que esté
+                    confirmado. Requerido: cuenta para la cobertura. Opcional:
+                    suma, pero no cuenta para la cobertura.
+                  </small>
                 </label>
                 <label className="field">
                   <RequiredLabel>Cantidad</RequiredLabel>
@@ -488,7 +504,10 @@ export default async function Positions({
                     }
                     assign={
                       !view.closed ? (
-                        <form action={staffPosition} className="auth-form">
+                        <ActionForm
+                          action={staffPosition}
+                          className="auth-form"
+                        >
                           <RequiredLegend />
                           <input type="hidden" name="meetingId" value={id} />
                           <input
@@ -557,7 +576,7 @@ export default async function Positions({
                             <RequiredMark />
                           </label>
                           <SubmitButton>Guardar asignación</SubmitButton>
-                        </form>
+                        </ActionForm>
                       ) : undefined
                     }
                     history={

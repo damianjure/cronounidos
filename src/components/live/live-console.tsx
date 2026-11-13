@@ -23,6 +23,7 @@ import {
   rhythmLabel,
   startOffsetLabel,
   closingOffsetLabel,
+  substituteCandidates,
 } from "@/lib/live/presentation";
 import { freeTimeLabel, guestLabel, resourceHref } from "@/lib/agenda/model";
 import {
@@ -535,7 +536,9 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       : snapshot.status === "ready"
         ? "Lista para iniciar"
         : allDone
-          ? "Actividades finalizadas. Falta cerrar la reunión"
+          ? snapshot.canLead
+            ? "Actividades finalizadas. Falta cerrar la reunión"
+            : "Actividades finalizadas. Falta que Programa o Administración cierre la reunión"
           : "En espera entre actividades";
   const overtime = focus.overtimeSeconds > 0;
   const status = timerStatus(focus);
@@ -671,7 +674,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               </span>
             </p>
           )}
-          <p className="muted live-clock">
+          <p className="muted live-clock" data-waiting={waiting || undefined}>
             <time>{timeLabel(now, snapshot.timezone, { seconds: true })}</time>{" "}
             · {finished ? "Cierre efectivo" : "Fin estimado"}{" "}
             {clock(timing.eta)}
@@ -905,13 +908,14 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                       {relay?.substituteName && (
                         <option value="none">Quitar suplente</option>
                       )}
-                      {candidates
-                        .filter((c) => c.name)
-                        .map((c) => (
-                          <option key={c.userId} value={c.userId}>
-                            {c.name}
-                          </option>
-                        ))}
+                      {substituteCandidates(
+                        candidates,
+                        relay?.substituteName,
+                      ).map((c) => (
+                        <option key={c.userId} value={c.userId}>
+                          {c.name}
+                        </option>
+                      ))}
                     </select>
                   </label>
                 )}
@@ -920,7 +924,10 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 </p>
                 <h2>{nextName}</h2>
                 {waiting && (
-                  <p className="live-timer" aria-label="Inicio previsto">
+                  <p
+                    className="live-planned-start"
+                    aria-label="Inicio previsto"
+                  >
                     {clock(Date.parse(next.plannedStart))}
                   </p>
                 )}
@@ -1146,6 +1153,15 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           )}
         </section>
       )}
+      {operating &&
+        snapshot.status === "running" &&
+        !snapshot.canLead &&
+        !allDone && (
+          <p className="muted" data-testid="live-lead-note">
+            Solo el Responsable de Programa o un administrador puede cerrar la
+            reunión.
+          </p>
+        )}
       {operating && (
         <section className="live-actionbar" aria-label="Acciones en vivo">
           <details className="live-more" data-menu>
@@ -1169,12 +1185,6 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               >
                 Sincronizar ahora
               </Button>
-              {snapshot.status === "running" && !snapshot.canLead && (
-                <p className="muted" data-testid="live-lead-note">
-                  Solo el Responsable de Programa o un administrador puede
-                  cerrar la reunión.
-                </p>
-              )}
               {snapshot.status === "running" &&
                 snapshot.canLead &&
                 !allDone && (

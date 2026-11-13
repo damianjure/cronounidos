@@ -336,3 +336,48 @@ it("distinguishes confirmation states with both color and a decorative symbol", 
   );
   expect(html).toContain('data-tone="alert"><span aria-hidden="true">!</span>');
 });
+
+function noMeetings(personId: string | null, readError = false) {
+  m.rpc.mockImplementation((name: string) =>
+    Promise.resolve(
+      name === "confirmation_meetings"
+        ? { data: [], error: null }
+        : { data: null, error: { message: "Forbidden" } },
+    ),
+  );
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    user: { id: "u" },
+    client: {
+      rpc: m.rpc,
+      from: () => ({
+        select: () => ({
+          eq: () => ({
+            maybeSingle: () =>
+              Promise.resolve(
+                readError
+                  ? { data: null, error: { message: "db" } }
+                  : { data: { person_id: personId }, error: null },
+              ),
+          }),
+        }),
+      }),
+    },
+  });
+}
+it("tells an account without a linked person how to link it instead of promising assignments", async () => {
+  noMeetings(null);
+  const html = await render();
+  expect(html).not.toContain("la vas a ver acá");
+  expect(html).toContain("Tu cuenta todavía no está vinculada a una persona");
+  expect(html).toContain('href="/disponibilidad"');
+});
+it("keeps the promise for a linked account, and when the link is unknown", async () => {
+  noMeetings("30000000-0000-4000-8000-000000000009");
+  expect(await render()).toContain("la vas a ver acá");
+  noMeetings(null, true);
+  const html = await render();
+  expect(html).toContain("la vas a ver acá");
+  expect(html).not.toContain("todavía no está vinculada");
+});

@@ -30,8 +30,8 @@ it("gives checkbox rows a 44px touch target", () => {
   );
 });
 it("wraps the invitation form's inputs in a field so they get the control height", () => {
-  expect(read("src/components/directory/access-forms.tsx")).toMatch(
-    /<div className="field" key=\{name\}>\s*<label htmlFor=\{`\$\{id\}-\$\{name\}`\}>/,
+  expect(read("src/components/directory/person-create-panel.tsx")).toMatch(
+    /<div className="field">\s*<label htmlFor=\{`\$\{id\}-\$\{name\}`\}>/,
   );
 });
 it("keeps calendar day buttons wide enough on phones", () => {

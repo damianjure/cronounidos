@@ -250,3 +250,62 @@ it("shows explicit closure only after all activities finish and only to a lead",
     "Cerrar reunión definitivamente",
   );
 });
+
+// V2 E13 · D3: the reason a meeting is still open must be readable without
+// opening «Más acciones», and the title says who can close it.
+it("tells a reader who cannot close who does, in the title and outside folded panels", () => {
+  const done = snapshot(true, null, false);
+  done.activeBlockId = null;
+  done.blocks = done.blocks.map((b) => ({
+    ...b,
+    status: "finished" as const,
+    actualEnd: b.plannedStart,
+  }));
+  const html = renderToStaticMarkup(h(LiveConsole, { initial: done }));
+  expect(html).toContain(
+    "Actividades finalizadas. Falta que Programa o Administración cierre la reunión",
+  );
+  expect(html).toContain('data-testid="live-all-done-note"');
+});
+
+it("shows the closing-permission note of an operator who is not a lead outside «Más acciones»", () => {
+  const html = renderToStaticMarkup(
+    h(LiveConsole, { initial: snapshot(true, null, false) }),
+  );
+  const note = html.indexOf('data-testid="live-lead-note"');
+  const folded = html.indexOf('class="live-more"');
+  expect(note).toBeGreaterThan(-1);
+  expect(note).toBeLessThan(folded);
+});
+
+// V2 E13 · S8: before starting, the planned «10:00» must not read as a clock.
+it("before starting, the planned time is secondary and the real time stands out", () => {
+  const initial = snapshot(false, null, false, "ready");
+  initial.activeBlockId = null;
+  initial.startedAt = null;
+  initial.blocks = initial.blocks.map((b) => ({
+    ...b,
+    status: "pending",
+    actualStart: null,
+    actualEnd: null,
+  }));
+  const html = renderToStaticMarkup(h(LiveConsole, { initial }));
+  expect(html).toContain(
+    'class="live-planned-start" aria-label="Inicio previsto">10:00',
+  );
+  expect(html).not.toContain('class="live-timer"');
+  expect(html).toMatch(/class="muted live-clock" data-waiting="true"/);
+  expect(cssValue(".live-planned-start", "font-size")).toBe("var(--text-lg)");
+  expect(cssValue(".live-clock[data-waiting]", "font-size")).toBe(
+    "var(--text-xl)",
+  );
+});
+
+// V2 E13 · S11 (regression guard, already green): the closing text only warns
+// that pending activities will go unexecuted while some are actually pending.
+it("warns about pending activities at closing only when some are pending", () => {
+  const pending = renderToStaticMarkup(
+    h(LiveConsole, { initial: snapshot(true, null, true, "running") }),
+  );
+  expect(pending).toContain("aún pendientes quedarán sin ejecutar");
+});

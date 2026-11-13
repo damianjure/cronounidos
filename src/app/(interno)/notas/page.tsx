@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/empty-state";
 import { dateLabel } from "@/lib/date-label";
 import { noteCandidates, noteErrorText, noteList } from "@/lib/team-notes";
 import { sendNote } from "./actions";
+import { argentinaDate } from "@/lib/schedule-list";
 
 export const metadata = { title: "Notas entre equipos" };
 
@@ -25,7 +26,7 @@ export default async function Notes({
   const query = await searchParams;
   const a = await requireAccess();
   if (a.state !== "approved") return null;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = argentinaDate();
   const [list, teams, meetings] = await Promise.all([
     a.client.rpc("list_team_notes", { p_org: a.orgId }),
     a.client

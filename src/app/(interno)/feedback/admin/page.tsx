@@ -85,7 +85,7 @@ export default async function AdminFeedback({
             Respuestas identificadas, solo para administradores.
           </p>
         </div>
-        <Link href="/feedback">Mi feedback</Link>
+        <Link href="/feedback">Feedback</Link>
       </div>
       <nav className="auth-links" aria-label="Reuniones con feedback">
         {meetings.map((m) => (

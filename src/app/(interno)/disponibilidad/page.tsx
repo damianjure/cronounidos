@@ -1,21 +1,23 @@
 import { StatusPill } from "@/components/status-pill";
-import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
+import { FlashToast } from "@/components/flash-toast";
+import { AddDaysForm } from "@/components/availability/add-days-form";
+import { RequiredLabel } from "@/components/ui/required";
 import Link from "next/link";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
-import { Field } from "@/components/ui/field";
 import { rangeLabel } from "@/lib/availability/model";
 import { linkRequestWhatsappUrl } from "@/lib/share";
 import {
   acceptOwnPersonSuggestion,
-  addUnavailability,
+  createOwnPerson,
   linkOwnPerson,
   removeUnavailability,
   respondAvailability,
 } from "./actions";
 import { answerLabel } from "@/lib/availability/dates";
 import { dateLabel } from "@/lib/date-label";
+import { argentinaDate } from "@/lib/schedule-list";
 const okMessages: Record<string, string> = {
   agregado: "Días guardados. Planificación los verá al asignar.",
   quitado: "Días quitados.",
@@ -29,6 +31,16 @@ const errorMessages: Record<string, string> = {
   guardar: "No se pudo guardar. Intentá de nuevo.",
   datos: "Elegí una persona de la lista.",
   vincular: "No se pudo vincular la cuenta. Intentá de nuevo.",
+  crear: "No se pudo crear tu persona. Intentá de nuevo.",
+  crear_ambiguous:
+    "Tu cuenta está aprobada en más de una organización: no podemos elegir por vos. Pedile a Administración que la vincule.",
+  crear_suggestion:
+    "Ya hay una persona con tu correo verificado en el directorio. Confirmá el vínculo sugerido en lugar de crear otra.",
+  crear_not_approved:
+    "Tu cuenta todavía no está aprobada, así que no se puede crear tu persona.",
+  crear_no_profile: "No encontramos tu perfil. Cerrá sesión y volvé a entrar.",
+  crear_needs_name:
+    "Falta tu nombre en el perfil. Completalo en «Completá tus datos» y volvé acá.",
   asignada:
     "Ya te asignaron en esa fecha. Hablá con quien asigna para cambiar tu respuesta.",
   noconsultada: "Esa fecha ya no está en tus consultas.",
@@ -60,7 +72,7 @@ const personSuggestion = z
     source: z.enum(["invitation", "contact_email"]),
   })
   .nullable();
-export const metadata = { title: "Mi disponibilidad" };
+export const metadata = { title: "Disponibilidad" };
 
 export default async function Availability({
   searchParams,
@@ -76,10 +88,18 @@ export default async function Availability({
     .eq("user_id", access.user.id)
     .maybeSingle();
   const requested = z.uuid().safeParse(query.persona);
-  const personId = requested.success
-    ? requested.data
-    : (own.data?.person_id as string | null | undefined);
-  const mine = !!personId && personId === own.data?.person_id;
+  let ownPerson = own.data?.person_id as string | null | undefined;
+  if (!ownPerson && !requested.success) {
+    // An approved account without a person gets its own one, so the page is
+    // never an empty «elegí una persona» dead end. A failure falls back below.
+    const ensured = await access.client.rpc("ensure_my_person");
+    const parsed = z
+      .object({ linked: z.literal(true), personId: z.uuid() })
+      .safeParse(ensured.data);
+    if (!ensured.error && parsed.success) ownPerson = parsed.data.personId;
+  }
+  const personId = requested.success ? requested.data : ownPerson;
+  const mine = !!personId && personId === ownPerson;
   if (!personId) {
     const suggested = await access.client.rpc("my_person_suggestion");
     const parsedSuggestion = personSuggestion.safeParse(suggested.data);
@@ -101,6 +121,8 @@ export default async function Availability({
           .eq("org_id", access.orgId)
           .order("first_name")
       : null;
+    const directoryEmpty =
+      !!directory && !directory.error && (directory.data?.length ?? 0) === 0;
     return (
       <>
         <h1>Disponibilidad</h1>
@@ -134,7 +156,20 @@ export default async function Availability({
             </form>
           </section>
         )}
-        {isAdmin ? (
+        {isAdmin && directoryEmpty && !suggestion ? (
+          <section className="panel" aria-labelledby="create-self-title">
+            <h2 id="create-self-title">Todavía no hay personas cargadas</h2>
+            <p>
+              Creá tu persona en el directorio con tu nombre y tu cuenta queda
+              vinculada. No suma permisos ni te agrega a equipos.
+            </p>
+            <form action={createOwnPerson}>
+              <SubmitButton pendingText="Creando…">
+                Crear mi persona
+              </SubmitButton>
+            </form>
+          </section>
+        ) : isAdmin ? (
           <section className="panel" aria-labelledby="link-self-title">
             <h2 id="link-self-title">
               {suggestion ? "Elegir otra persona" : "Vincular tu cuenta"}
@@ -211,14 +246,14 @@ export default async function Availability({
   const name = person.data
     ? `${person.data.first_name} ${person.data.last_name}`
     : null;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = argentinaDate();
   return (
     <>
       <div className="page-heading">
         <div>
           <h1>
             {mine
-              ? "Mi disponibilidad"
+              ? "Disponibilidad"
               : `Disponibilidad${name ? ` de ${name}` : ""}`}
           </h1>
           <p className="muted">
@@ -228,11 +263,20 @@ export default async function Availability({
           </p>
         </div>
       </div>
-      {query.ok && okMessages[query.ok] && (
-        <p className="notice" role="status">
-          {okMessages[query.ok]}
-        </p>
+      {(query.ok === "agregado" || query.ok === "quitado") && (
+        <FlashToast
+          message="Disponibilidad actualizada"
+          description={okMessages[query.ok]}
+        />
       )}
+      {query.ok &&
+        query.ok !== "agregado" &&
+        query.ok !== "quitado" &&
+        okMessages[query.ok] && (
+          <p className="notice" role="status">
+            {okMessages[query.ok]}
+          </p>
+        )}
       {query.error && errorMessages[query.error] && (
         <p className="notice error" role="alert">
           {errorMessages[query.error]}
@@ -334,28 +378,7 @@ export default async function Availability({
       )}
       <section className="panel" aria-labelledby="add-days-title">
         <h2 id="add-days-title">Agregar días</h2>
-        <form action={addUnavailability} className="field-grid">
-          <RequiredLegend />
-          <input type="hidden" name="personId" value={personId} />
-          <label className="field">
-            <RequiredLabel>Desde</RequiredLabel>
-            <input type="date" name="startsOn" min={today} required />
-          </label>
-          <label className="field">
-            Hasta (opcional)
-            <input type="date" name="endsOn" min={today} />
-          </label>
-          <Field
-            id="nota"
-            label="Nota (opcional)"
-            hint={`Solo la ven ${mine ? "vos" : "esta persona"} y administración.`}
-          >
-            {(attrs) => <input name="note" maxLength={300} {...attrs} />}
-          </Field>
-          <div>
-            <SubmitButton>Guardar días</SubmitButton>
-          </div>
-        </form>
+        <AddDaysForm personId={personId} today={today} mine={mine} />
       </section>
       <section
         className="panel"

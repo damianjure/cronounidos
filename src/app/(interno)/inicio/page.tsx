@@ -26,6 +26,13 @@ import {
   welcome,
 } from "@/lib/welcome";
 import { acknowledgeWelcome } from "./actions";
+import { respondAssignments } from "../confirmaciones/actions";
+import { DeclineForm } from "@/components/confirmations/decline-form";
+import {
+  confirmationSnapshot,
+  expectedRows,
+  type ConfirmationRow,
+} from "@/lib/confirmations/model";
 import { respondInvitation } from "../ensayos/actions";
 import { loadNavContext } from "@/lib/nav-context";
 import { isProducer } from "@/lib/nav";
@@ -47,6 +54,19 @@ export default async function Dashboard() {
   // never replaces it). A failed call never blocks the page.
   try {
     await access.client.rpc("claim_my_invitation");
+  } catch {
+    /* the page opens as before */
+  }
+  // Every approved account gets its own directory person (never a duplicate
+  // of one that matches its verified email; that one is still confirmed).
+  // Whether the account has its person feeds «Primeros pasos»; unknown stays null.
+  let linked: boolean | null = null;
+  try {
+    const ensured = await access.client.rpc("ensure_my_person");
+    const parsed = z
+      .object({ linked: z.boolean() })
+      .safeParse(ensured.error ? null : ensured.data);
+    if (parsed.success) linked = parsed.data.linked;
   } catch {
     /* the page opens as before */
   }
@@ -78,7 +98,7 @@ export default async function Dashboard() {
       // Decoration only: a failed read just drops the greeting.
       access.client
         .from("profiles")
-        .select("display_name,avatar_path,profile_completed_at")
+        .select("display_name,avatar_path,profile_completed_at,person_id")
         .eq("user_id", access.user.id)
         .maybeSingle(),
       // V2 · etapa 4: consultas de disponibilidad por responder.
@@ -157,7 +177,7 @@ export default async function Dashboard() {
           ).data,
         )
     : null;
-  const steps = counts?.success ? onboardingSteps(counts.data) : [];
+  const steps = counts?.success ? onboardingSteps(counts.data, { linked }) : [];
   // Finished steps collapse into a count; only what is left is listed.
   const setup = steps.filter((step) => !step.done);
   const zone = "America/Argentina/Buenos_Aires";
@@ -189,6 +209,32 @@ export default async function Dashboard() {
   // That step then shows the first assignment itself, so every assignment
   // appears once: the first in the step, the rest under «Otras asignaciones».
   const stepShowsAssignment = nextStepAsksToRespond && assignments.length > 0;
+  // Answer from here when the person's own rows can be read; otherwise the
+  // links to Confirmaciones remain (never a form without the rows it answers).
+  let inline: { personId: string; expected: unknown[] } | null = null;
+  const ownPersonId = profile.data?.person_id;
+  if (stepShowsAssignment && ownPersonId) {
+    try {
+      const response = await access.client.rpc("get_meeting_confirmations", {
+        p_meeting: assignments[0].id,
+      });
+      const parsed = confirmationSnapshot.safeParse(
+        response.error ? null : response.data,
+      );
+      if (parsed.success) {
+        const own = parsed.data.assignments.filter(
+          (a) => a.personId === ownPersonId,
+        );
+        if (own.length > 0)
+          inline = {
+            personId: ownPersonId,
+            expected: expectedRows(own as ConfirmationRow[]),
+          };
+      }
+    } catch {
+      /* the links keep working */
+    }
+  }
   const listedAssignments = stepShowsAssignment
     ? assignments.slice(1)
     : assignments;
@@ -434,22 +480,70 @@ export default async function Dashboard() {
               </p>
               <hr className="home-step-rule" />
               <p>¿Podés confirmar tu participación?</p>
-              <div className="home-step-actions">
-                <Button asChild>
+              {inline ? (
+                <div className="home-step-actions">
+                  <form action={respondAssignments}>
+                    <input type="hidden" name="volver" value="inicio" />
+                    <input
+                      type="hidden"
+                      name="meetingId"
+                      value={assignments[0].id}
+                    />
+                    <input
+                      type="hidden"
+                      name="personId"
+                      value={inline.personId}
+                    />
+                    <input
+                      type="hidden"
+                      name="expected"
+                      value={JSON.stringify(inline.expected)}
+                    />
+                    <SubmitButton name="status" value="confirmed">
+                      Confirmo
+                    </SubmitButton>
+                  </form>
+                  <DeclineForm
+                    hidden={
+                      <>
+                        <input type="hidden" name="volver" value="inicio" />
+                        <input
+                          type="hidden"
+                          name="meetingId"
+                          value={assignments[0].id}
+                        />
+                        <input
+                          type="hidden"
+                          name="personId"
+                          value={inline.personId}
+                        />
+                        <input
+                          type="hidden"
+                          name="expected"
+                          value={JSON.stringify(inline.expected)}
+                        />
+                      </>
+                    }
+                  />
+                </div>
+              ) : (
+                <div className="home-step-actions">
+                  <Button asChild>
+                    <Link
+                      href={`/confirmaciones?meeting=${assignments[0].id}`}
+                      aria-label={`Responder asignaciones de ${assignments[0].title}`}
+                    >
+                      Ver y confirmar
+                    </Link>
+                  </Button>
                   <Link
+                    className="button button-outline"
                     href={`/confirmaciones?meeting=${assignments[0].id}`}
-                    aria-label={`Responder asignaciones de ${assignments[0].title}`}
                   >
-                    Confirmo
+                    Ver y avisar que no puedo
                   </Link>
-                </Button>
-                <Link
-                  className="button button-outline"
-                  href={`/confirmaciones?meeting=${assignments[0].id}`}
-                >
-                  No puedo
-                </Link>
-              </div>
+                </div>
+              )}
               {!assignmentsFailed && (
                 <p>
                   <a
@@ -587,7 +681,7 @@ export default async function Dashboard() {
       )}
       {responsibleArea && (
         <p>
-          <Link href="/mi-area">Mi área</Link>
+          <Link href="/mi-area">Mi equipo</Link>
         </p>
       )}
       {todo.length > 0 && !todoInCard && (

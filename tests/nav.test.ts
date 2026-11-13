@@ -23,7 +23,7 @@ describe("navigationFor", () => {
       "Calendario",
       "Personas y equipos",
       "Confirmaciones",
-      "Mi feedback",
+      "Feedback",
       "Configuración",
     ]);
   });
@@ -75,8 +75,8 @@ describe("navigationFor", () => {
         "Biblioteca de canciones",
         "Repertorio y material",
         "Notas entre equipos",
-        "Mi disponibilidad",
-        "Mi feedback",
+        "Disponibilidad",
+        "Feedback",
         "Configuración",
       ]);
     },

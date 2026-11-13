@@ -9,6 +9,9 @@ vi.mock("@/lib/auth", () => ({
   requireAccess: m.access,
 }));
 vi.mock("@/components/editor/editor-tabs", () => ({ EditorTabs: () => null }));
+vi.mock("@/app/(interno)/cronograma/[id]/actions", () => ({
+  addParallelProgram: vi.fn(),
+}));
 vi.mock("@/components/editor/meeting-editor", () => ({
   MeetingEditor: (props: { canPublish: boolean }) => {
     m.props(props);
@@ -39,11 +42,11 @@ const session = (publish: { data: unknown; error: unknown }) => {
     client: { rpc, from: () => query },
   });
 };
-const render = async () =>
+const render = async (query: Record<string, string> = {}) =>
   renderToStaticMarkup(
     await Editor({
       params: Promise.resolve({ id: "11111111-1111-4111-8111-111111111111" }),
-      searchParams: Promise.resolve({}),
+      searchParams: Promise.resolve(query),
     }),
   );
 
@@ -78,4 +81,37 @@ it("keeps the editor usable with publishing disabled when the lookup is rejected
     client: { rpc, from: () => query },
   });
   expect(await render()).toContain("canPublish=false");
+});
+
+// V2 E13 · D5: «Borrador creado» arrives with the redirect that follows the create.
+it("announces «Borrador creado» only when arriving from a successful create", async () => {
+  session({ data: true, error: null });
+  expect(await render({ creada: "1" })).toContain(
+    'data-flash-toast="Borrador creado"',
+  );
+  expect(await render()).not.toContain("data-flash-toast");
+});
+
+// V2 E13 · S7: the title and the activities come first; the parallel programs
+// are a secondary block under the editor.
+it("puts «Programas paralelos» after the editor, not above the title", async () => {
+  const rpc = vi.fn(async (name: string) => {
+    if (name === "parallel_programs")
+      return { data: { programs: [], others: 1 }, error: null };
+    return { data: true, error: null };
+  });
+  const query = {
+    select: () => query,
+    gte: async () => ({ data: [], error: null }),
+  };
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    client: { rpc, from: () => query },
+  });
+  const html = await render();
+  const editor = html.indexOf("canPublish=");
+  const parallel = html.indexOf('aria-label="Programas paralelos"');
+  expect(editor).toBeGreaterThan(-1);
+  expect(parallel).toBeGreaterThan(editor);
 });

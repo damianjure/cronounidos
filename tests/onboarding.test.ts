@@ -27,3 +27,19 @@ it("is complete once every step is done", () => {
     }).every((s) => s.done),
   ).toBe(true);
 });
+
+const counts = { teams: 1, people: 1, roles: 1, meetings: 1, members: 2 };
+it("starts with linking the account, done once the account has a person", () => {
+  const todo = onboardingSteps(counts, { linked: false });
+  expect(todo[0]).toEqual({
+    label: "Vincular tu cuenta a tu persona",
+    href: "/disponibilidad",
+    done: false,
+  });
+  expect(onboardingSteps(counts, { linked: true })[0].done).toBe(true);
+  expect(todo).toHaveLength(6);
+});
+it("leaves the step out when it is not known whether the account is linked", () => {
+  expect(onboardingSteps(counts)).toHaveLength(5);
+  expect(onboardingSteps(counts, { linked: null })).toHaveLength(5);
+});

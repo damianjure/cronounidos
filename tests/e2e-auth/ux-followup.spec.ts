@@ -129,7 +129,7 @@ test("seguimiento UX: recurso conserva título y tipo al rechazar HTTP", async (
   );
   await expect(form).toHaveAttribute("open", "");
 });
-test("seguimiento UX: Mi espacio usa ruta protegida y primer paso respeta la sesión", async ({
+test("seguimiento UX: Inicio usa ruta protegida y primer paso respeta la sesión", async ({
   page,
   browser,
 }, info) => {
@@ -144,15 +144,18 @@ test("seguimiento UX: Mi espacio usa ruta protegida y primer paso respeta la ses
   await expect(
     page.getByText("La base de Crono US ya está conectada.", { exact: false }),
   ).toHaveCount(0);
-  // Desde el 05/11 «Mi espacio» vive dentro del menú de cuenta.
+  // Desde el 05/11 «Inicio» vive dentro del menú de cuenta.
   await page.getByLabel("Menú de cuenta").click();
-  await page.getByRole("link", { name: "Mi espacio", exact: true }).click();
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "Inicio", exact: true })
+    .click();
   await expect(page).toHaveURL(/\/inicio$/);
   await expect(page.getByLabel("Contraseña", { exact: true })).toHaveCount(0);
   await page.goto("/mas");
   await page
     .getByRole("navigation", { name: "Tu cuenta", exact: true })
-    .getByRole("link", { name: "Mi espacio", exact: true })
+    .getByRole("link", { name: "Inicio", exact: true })
     .click();
   await expect(page).toHaveURL(/\/inicio$/);
   const anon = await browser.newContext();

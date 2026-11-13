@@ -225,6 +225,18 @@ export default async function Confirmations({
       throw new Error("No se pudieron verificar los permisos de puestos.");
     canStaff = !staff.error;
   }
+  // Nothing to answer: say why. An account without a person never gets
+  // assignments, so promising them would be false. A failed read keeps the
+  // usual text.
+  let unlinked = false;
+  if (!snapshot) {
+    const own = await access.client
+      .from("profiles")
+      .select("person_id")
+      .eq("user_id", access.user.id)
+      .maybeSingle();
+    unlinked = !own.error && !own.data?.person_id;
+  }
   const longDate = snapshot ? dateLabel(snapshot.date) : "";
   const shortLongDate = longDate.replace(/ de \d{4}$/, "");
   const titleIncludesDate =
@@ -288,7 +300,18 @@ export default async function Confirmations({
           );
         })}
       </nav>
-      {!snapshot && (
+      {!snapshot && unlinked && (
+        <section className="panel empty">
+          <h2>Tu cuenta todavía no está vinculada a una persona</h2>
+          <p className="muted">
+            Sin ese vínculo no te podemos mostrar tus asignaciones.
+          </p>
+          <Link className="button button-outline" href="/disponibilidad">
+            Vincular mi cuenta
+          </Link>
+        </section>
+      )}
+      {!snapshot && !unlinked && (
         <section className="panel empty">
           <h2>No tenés nada para responder</h2>
           <p className="muted">

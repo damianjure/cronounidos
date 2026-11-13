@@ -191,3 +191,13 @@ it("shows the library to a Música collaborator who may write but lacks org-wide
   expect(html).toContain("Canción de Música");
   expect(html).not.toContain("La biblioteca es para Producción");
 });
+
+// V2 E13 · D5.
+it("announces «Canción agregada» as a brief toast only after the song was added", async () => {
+  mount();
+  expect(await render({ ok: "1" })).toContain(
+    'data-flash-toast="Canción agregada"',
+  );
+  expect(await render()).not.toContain("data-flash-toast");
+  expect(await render({ error: "datos" })).not.toContain("data-flash-toast");
+});

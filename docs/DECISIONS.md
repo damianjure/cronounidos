@@ -716,3 +716,57 @@ El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el 
 - **Tarjeta oscura de énfasis: no se aplica** hasta cerrar la paleta (el azul está por ajustar); no se inventan colores.
 - **Producción:** no se aplica nada sin decisión explícita del propietario; el orden, las lecturas previas, el respaldo y el retroceso están en [RUNBOOK-V2.md](RUNBOOK-V2.md). Las tres migraciones que cambian datos de forma irreversible (borrar «Observa» de Programa, mover el predicador, retirar interruptores por equipo) se dejan para que el propietario las confirme antes.
 
+## Alcance de E12 a E21 y criterio de los diferidos — 12/11/2026
+
+- **Construir todo, por etapas (decisión del propietario).** Lo que el acta pide y no se construyó entra en las etapas E12 a E21, en el orden de [PENDIENTES.md](PENDIENTES.md) §6; el plan detallado es [V2-PLAN-ETAPAS-12-21.md](V2-PLAN-ETAPAS-12-21.md).
+- **Los diferidos ya declarados no entran en E12–E21 (P18).** Eventos de varias jornadas, cancelación con espera, eliminación con histórico, mensajes del Pastor, Web Push, ProPresenter y el resto de la lista «Queda para después» del plan etapa 1. Criterio: cada uno «se decide cuando una reunión real lo necesite dos veces».
+- **Paleta y tarjeta oscura de énfasis fuera de E12–E21 (P19)** hasta que el propietario cierre el azul en `src/app/tokens.css`.
+- **Datos reales del directorio (P7):** los cargan el propietario o Administración, por Personas, después de E12. No es una tarea de código; E14 usa datos de prueba en local.
+- **Nombres del menú (P8):** «Inicio» (por «Mi espacio»), «Mi equipo», «Mis datos», «Disponibilidad» y «Feedback» (sin «Mi»); el título de área pasa a «Equipo · <nombre>» en vez de «Mi área · <nombre>» (E13 T10).
+
+## Invitaciones: modelo mixto — 12/11/2026 (V2 E16)
+
+- **Aceptación por equipo siempre; Administración y Pastor entran directos (decisión del propietario; P2 confirmada dos veces).** Reemplaza, para los niveles de equipo, la entrada directa de la etapa 3 (entrada «Cuenta que ya existe» del 11/11/2026). La entrada directa de Administración se mantiene y se suma la de Pastor. Declarado en «Reglas que cambian» del plan etapa 1.
+- **No se conservan «Otorgar acceso por correo» ni el aumento directo de nivel para equipos (P3).** Pasar de Integrante a Responsable también pide aceptación. Bajar de nivel o sacar de un equipo se aplica directo y se avisa por notificación interna (acta L661).
+- **Invitaciones de equipo pendientes (P4):** se convierten en ofertas a aceptar y conservan su vigencia original. Antes de migrar se cuenta cuántas hay con una consulta de solo lectura en producción que requiere el «sí» del propietario (E16 T1–T2).
+- **Una sola vía para invitar (P5):** Personas («Agregar persona» → «Invitar con acceso»). El panel «Invitar al equipo» del Responsable reutiliza el mismo componente acotado a su equipo; Administración enlaza a Personas (E12 T3).
+- **Enlace de Integrantes sin nombre en el perfil (P6):** se pide el nombre en «Completá tus datos» antes de canjear (`needs_name`); ya no se crea «Nueva persona» (E12 T4).
+
+## Vivo: suplente, cesión e interrupción — 12/11/2026 (V2 E15)
+
+- **El suplente recibe el control ofrecido (decisión del propietario).** Al perder la señal el titular, se le ofrece el control al suplente y lo acepta con un toque. Ventana exclusiva de 30 s más, 60 s desde la última señal (P1; duración confirmada por el propietario el 12/11/2026). Si no responde, cualquier persona autorizada puede tomarlo. Reemplaza lo anotado sobre el suplente el 11/11/2026 en la etapa 10 («no otorga nada, solo destaca el aviso»); el resto del relevo de la etapa 10 se conserva.
+- **La cesión del control pide aceptación de un toque (P15).** Si quien recibe no acepta, quien cedió conserva el control. Con esto la cesión a un Responsable de equipo confirmado deja de estar diferida (E15 T9).
+- **«Renovar» la jornada interrumpida significa reanudarla (P20),** como lo desarrolla el acta L2042–2048 (E15 T5).
+
+## Cuentas, equipos y notas — 12/11/2026 (V2 E17)
+
+- **«Stream» pasa a llamarse «Transmisión»** (video y cámaras); «Sonido Stream» sigue (audio de la transmisión). La clave interna `stream` no cambia: solo el nombre visible. Es una excepción, decidida por el propietario, al acta L66 (los equipos base no se renombran).
+- **Notas con mecanismo propio, como el acta.** Se registra quién pierde y quién recupera acceso al cambiar su equipo o su confirmación; al volver a un equipo no se recuperan las notas anteriores. Reemplaza el acceso calculado al abrir de la etapa 8 («sin mecanismo aparte», entrada del 11/11/2026). Alto riesgo: contenido privado (E17 T9–T10).
+- **Pastor como acceso propio:** se confirma tal como está construido (`pastor_access`).
+- **Eliminar una cuenta es desactivación definitiva (P11):** estado «eliminada», sin borrar la fila de Auth hasta decidir la retención; no se borran la persona ni su historial (E17 T8).
+
+## Tareas y asignación — 12/11/2026 (V2 E18)
+
+- **Entran todas las acciones de tareas (P10):** cancelar, eliminar, reactivar y restaurar (acta L708–712) y confirmar actividades específicas por separado de la reunión (L2100). Se aparta de la opción recomendada, que dejaba eliminar, restaurar y la confirmación por actividad para después. E18 pasa de 12 a 15 tareas.
+- **Entra la hora personal de recordatorios (P12):** solo la preferencia, 17:00 por defecto, con el corte de 24 h (E18 T4).
+- **Retirar un equipo invitado durante el vivo queda para después (P9):** los ensayos todavía no tienen vivo. Retirarlo de una reunión futura sí se construye (E18 T11).
+
+## Agenda pública, feedback e historial — 12/11/2026 (V2 E19–E21)
+
+- **La agenda pública no muestra nombre ni número de serie (P13).** Queda como hoy y `AGENTS.md:21` no cambia. Contradice el acta (L1786, aprobado en L1833) y se declara en «Reglas que cambian» del plan etapa 1. La numeración de series se construye solo dentro de la aplicación (E19 T8).
+- **Se autoriza cambiar `AGENTS.md:17` para el feedback con menciones (P14).** El cambio se hace al abrir E20, antes de construir las menciones, con su propia entrada en este archivo y verificación independiente. Hasta entonces `AGENTS.md:17` sigue vigente.
+- **Se difiere el borrado del historial (P16).** E21 construye solo la consulta; nadie borra historial por la aplicación.
+- **Solo caduca el aviso operativo a 48 h (P17)** del cierre o la cancelación (acta L824). No se borra contenido de notas, mensajes, feedback ni registros hasta fijar plazos.
+
+## Vínculo cuenta–persona — 12/11/2026 (V2 E12)
+
+El vínculo entre una cuenta y su persona del directorio no da permisos: solo deja ver las propias asignaciones, confirmar y responder disponibilidad. Reglas, tal como están construidas:
+
+- **Cuenta aprobada, una persona propia.** `ensure_my_person()` (migración `20261119130000`; Inicio y Disponibilidad la llaman) crea la persona de una cuenta aprobada en **una sola** organización y sin persona, con el nombre y apellido del perfil o el nombre visible partido; no suma equipos ni permisos. Es idempotente. Con dos organizaciones aprobadas devuelve `ambiguous` y no elige.
+- **Duplicado: se busca antes de crear.** Con un correo de contacto del directorio igual al correo **verificado** de la cuenta, no se crea otra persona: queda la confirmación de un clic (`my_person_suggestion`, `reason: suggestion`). En el alta de Personas, antes de guardar se buscan personas con el mismo correo de contacto o el mismo nombre completo y se ofrece «Usar esta persona»; guardar un duplicado exige «Crear de todos modos» (E12 T3).
+- **Nombre provisorio «Nueva persona»: eliminado (P6).** `redeem_member_link` (migración `20261120090000`) ya no lo usa. Sin nombre en el perfil (nombre vacío y nombre visible «Nueva cuenta») devuelve `needs_name` sin escribir nada ni consumir el enlace; `/unirse` guarda el enlace, manda a «Completá tus datos» y vuelve (E12 T4). **Corrección de la auditoría (migración `20261120110000`):** `ensure_my_person` tampoco inventa ya «Sin nombre»: sin nombre devuelve `needs_name`, no crea persona y la app manda a «Completá tus datos» primero.
+- **El canje por enlace vincula por correo verificado, sin exigir membresía previa (decisión del propietario, 12/11/2026).** A diferencia de `my_person_suggestion`, el canje no pide membresía previa porque la crea el propio canje. Riesgo aceptado: quien pueda editar los contactos de una persona puede dejar que una cuenta con ese correo verificado se vincule a ella al canjear un enlace emitido por alguien autorizado. Se vincula solo con exactamente una persona activa de la organización del enlace, sin otro perfil vinculado y sin invitación viva de otra cuenta; nunca se elige entre dos.
+- **Quien no se puede vincular solo** ve una salida: Administración, «Crear mi persona» con directorio vacío (E12 T1); el resto, «Pedir vínculo». Confirmaciones sin persona explica cómo vincular en lugar de prometer asignaciones, y «Primeros pasos» incluye «Vincular tu cuenta a tu persona» (E12 T9; lo ve solo quien ve «Primeros pasos»).
+- **Una sola vía para invitar (P5):** Personas. Administración enlaza a Personas (se retiró «Alta o invitación»). Falta que el panel del Responsable reutilice el mismo componente (ver PENDIENTES).
+- **Texto de acceso único (E12 T5):** «Si te invitaron, entrás directo. Si no, Administración revisa tu cuenta.» en ingreso, alta, completar perfil y pendiente. Texto sujeto a validación del propietario.
+- **Confirmación de publicar (E12 T6):** dice que la reunión aparece en la agenda pública (solo si no es de equipo ni hija) y por qué «No se avisará a nadie» cuando las personas asignadas no tienen cuenta. «Publicar» pasa a botón secundario junto a «Guardar ahora» porque una reunión de prueba quedó publicada creyendo que era un borrador.

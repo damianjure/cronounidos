@@ -179,10 +179,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <NoticeBell />
               <details className="overflow-menu" data-menu>
                 <summary aria-label="Menú de cuenta" title="Menú de cuenta">
-                  <AccountAvatar key={path} path={path} />
+                  <AccountAvatar path={path} />
                 </summary>
                 <div className="overflow-menu-panel">
-                  <Link href="/inicio">Mi espacio</Link>
+                  <Link href="/inicio">Inicio</Link>
                   <Link href="/completar-perfil">Mis datos</Link>
                   <LogoutForm>
                     <SubmitButton variant="outline" pendingText="Cerrando…">

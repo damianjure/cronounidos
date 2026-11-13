@@ -3,7 +3,11 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
-import { availabilityRequest } from "@/lib/availability/model";
+import {
+  availabilityRequest,
+  unavailabilityErrors,
+} from "@/lib/availability/model";
+import type { FormResult } from "@/lib/ux-forms";
 const back = (personId: unknown) =>
   `/disponibilidad?persona=${z.uuid().safeParse(personId).success ? personId : ""}`;
 function databaseError(message: string) {
@@ -16,10 +20,15 @@ function refresh() {
   for (const path of ["/disponibilidad", "/cronograma", "/inicio"])
     revalidatePath(path);
 }
-export async function addUnavailability(form: FormData) {
+// Answers with the form's state on a mistake so the dates and the note stay
+// where they were typed (acta L1566); only success leaves the form.
+export async function addUnavailability(
+  _previous: FormResult,
+  form: FormData,
+): Promise<FormResult> {
   const parsed = availabilityRequest.safeParse(Object.fromEntries(form));
   const url = back(form.get("personId"));
-  if (!parsed.success) return redirect(`${url}&error=rango`);
+  if (!parsed.success) return { message: unavailabilityErrors.rango };
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
   const value = parsed.data;
@@ -29,7 +38,8 @@ export async function addUnavailability(form: FormData) {
     p_ends: value.endsOn,
     p_note: value.note,
   });
-  if (error) return redirect(`${url}&error=${databaseError(error.message)}`);
+  if (error)
+    return { message: unavailabilityErrors[databaseError(error.message)] };
   refresh();
   return redirect(`${url}&ok=agregado`);
 }
@@ -87,6 +97,33 @@ export async function acceptOwnPersonSuggestion() {
   if (access.state !== "approved") return redirect("/ingresar");
   const { error } = await access.client.rpc("accept_my_person_suggestion");
   if (error) return redirect("/disponibilidad?error=vincular");
+  refresh();
+  return redirect("/disponibilidad?ok=vinculado");
+}
+
+const ensureReasons = new Set([
+  "ambiguous",
+  "suggestion",
+  "not_approved",
+  "no_profile",
+  "needs_name",
+]);
+// Retries the account's own person creation (E12 T1). The database decides:
+// nothing is accepted from the form and no permission is granted.
+export async function createOwnPerson() {
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const { data, error } = await access.client.rpc("ensure_my_person");
+  const parsed = z
+    .object({ linked: z.boolean(), reason: z.string().optional() })
+    .safeParse(data);
+  if (error || !parsed.success) return redirect("/disponibilidad?error=crear");
+  if (!parsed.data.linked) {
+    const reason = parsed.data.reason ?? "";
+    return redirect(
+      `/disponibilidad?error=${ensureReasons.has(reason) ? `crear_${reason}` : "crear"}`,
+    );
+  }
   refresh();
   return redirect("/disponibilidad?ok=vinculado");
 }

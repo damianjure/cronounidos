@@ -59,7 +59,7 @@ it("login lists the recovery and sign-up links and the first-time note", () => {
   const html = login();
   const plain = text(html);
   expect(plain).toContain(
-    "¿Primera vez? Un líder aprueba tu cuenta antes de que puedas entrar.",
+    "¿Primera vez? Si te invitaron, entrás directo. Si no, Administración revisa tu cuenta.",
   );
   expect(html).toContain('href="/recuperar">Olvidé mi contraseña</a>');
   expect(html).toContain('href="/registro">Crear cuenta</a>');
@@ -112,12 +112,8 @@ it("choosing a new password from the email link does not ask for the email again
 });
 it("sign-up asks to repeat the password and says what is rejected", () => {
   const html = render("signup");
-  expect(names(html)).toEqual([
-    "displayName",
-    "email",
-    "password",
-    "passwordConfirm",
-  ]);
+  expect(names(html)).toEqual(["email", "password", "passwordConfirm"]);
+  expect(html).not.toContain("Nombre visible");
   expect(html).toContain("Repetí la contraseña");
   expect(html).toContain("Evitá tu nombre, tu correo y las claves comunes");
 });
@@ -144,4 +140,28 @@ it("the repeat field has no native length rule, so the browser does not show its
     html.match(/<input[^>]*name="passwordConfirm"[^>]*>/)?.[0] ?? "";
   expect(repeat).toContain("required");
   expect(repeat).not.toContain("minLength");
+});
+
+const NOTE =
+  "Si te invitaron, entrás directo. Si no, Administración revisa tu cuenta.";
+it("the approval text no longer says «un líder aprueba» on any auth screen", () => {
+  for (const mode of ["login", "signup"] as const)
+    for (const googleEnabled of [true, false])
+      expect(
+        text(
+          renderToStaticMarkup(
+            createElement(AuthForm, { mode, googleEnabled }),
+          ),
+        ),
+      ).not.toContain("líder");
+});
+it("sign-up says it once, with or without Google", () => {
+  for (const googleEnabled of [true, false]) {
+    const plain = text(
+      renderToStaticMarkup(
+        createElement(AuthForm, { mode: "signup", googleEnabled }),
+      ),
+    );
+    expect(plain.split(NOTE)).toHaveLength(2);
+  }
 });

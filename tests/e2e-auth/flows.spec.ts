@@ -427,7 +427,7 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
   await page.locator('input[name="title"]').fill(meetingName);
   await page.locator('input[name="date"]').fill("2026-11-16");
   await page.getByRole("button", { name: "Crear borrador" }).click();
-  await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}$/);
+  await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
   await addActivity(page, typeName);
   await finishMobileEdit(page);
   await page.getByRole("button", { name: "Guardar ahora" }).click();
@@ -451,7 +451,7 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
     .locator('select[name="templateId"]')
     .selectOption({ label: templateName });
   await page.getByRole("button", { name: "Crear borrador" }).click();
-  await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}$/);
+  await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
   await page.goto("/cronograma/catalogos");
   const templateRow = page
     .locator("li.catalog-item")
@@ -501,7 +501,7 @@ test("reunión: crea borrador y cancela conservando historial", async ({
   await page.locator('input[name="title"]').fill(title);
   await page.locator('input[name="date"]').fill("2026-11-15");
   await page.getByRole("button", { name: "Crear borrador" }).click();
-  await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}$/);
+  await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
   await page.goto("/cronograma");
   const row = page
     .locator("li")
@@ -573,8 +573,8 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
   await page.locator('input[name="title"]').fill(`Reunión notas ${suffix}`);
   await page.locator('input[name="date"]').fill("2026-11-18");
   await page.getByRole("button", { name: "Crear borrador" }).click();
-  await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}$/);
-  const meetingId = page.url().split("/").pop();
+  await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
+  const meetingId = new URL(page.url()).pathname.split("/").pop();
   await addActivity(page);
   await page
     .getByRole("combobox", { name: "Equipo principal" })
@@ -612,7 +612,7 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
   const saved = page.waitForResponse(
     (response) =>
       response.request().method() === "POST" &&
-      response.url().endsWith(`/cronograma/${meetingId}`),
+      new URL(response.url()).pathname === `/cronograma/${meetingId}`,
   );
   await page.getByRole("button", { name: "Guardar ahora" }).click();
   expect((await saved).ok()).toBe(true);
@@ -1069,7 +1069,7 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
     })
     .locator("details")
     .filter({
-      has: page.locator("summary", { hasText: "Agregar puestos requeridos" }),
+      has: page.locator("summary", { hasText: "Agregar puestos" }),
     });
   await add.locator("summary").click();
   await add.locator('select[name="roleId"]').selectOption(role.data!.id);
@@ -1180,7 +1180,7 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
           tab.getByRole("heading", { name: "Solapamientos", exact: true }),
         ).toBeVisible();
         await expect(
-          tab.locator("summary", { hasText: "Agregar puestos requeridos" }),
+          tab.locator("summary", { hasText: "Agregar puestos" }),
         ).toHaveCount(0);
       }
       await tab.goto("/personas?view=invitaciones");

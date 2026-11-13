@@ -24,7 +24,7 @@ it("offers the account links and sign-out in the member topbar", () => {
   const topbar = html.split('<header class="topbar">')[1].split("</header>")[0];
   expect(topbar).toContain("data-menu");
   expect(topbar).toContain('aria-label="Menú de cuenta"');
-  expect(topbar).toContain('href="/inicio">Mi espacio');
+  expect(topbar).toContain('href="/inicio">Inicio');
   expect(topbar).toContain('href="/completar-perfil">Mis datos');
   expect(topbar).toMatch(/<form[\s\S]*type="submit"[\s\S]*Cerrar sesión/);
 });

@@ -36,9 +36,9 @@ export function AccountAvatar({ path }: { path: string }) {
       if (active)
         setProfile({ initials: name, url: photo?.data?.signedUrl ?? null });
     }
-    load().catch(() => {
-      if (active) setProfile(null);
-    });
+    // A failed refresh keeps what is already shown: dropping to the generic
+    // icon made the avatar flip between initials and icon (V2 E13 · S10).
+    load().catch(() => {});
     return () => {
       active = false;
     };

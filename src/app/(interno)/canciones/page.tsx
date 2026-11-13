@@ -1,4 +1,5 @@
 import { appPath } from "@/lib/app-path";
+import { FlashToast } from "@/components/flash-toast";
 import { dateLabel } from "@/lib/date-label";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
@@ -101,9 +102,10 @@ export default async function Songs({
   const flash = (
     <>
       {query.ok && (
-        <p className="notice" role="status">
-          Canción agregada a la biblioteca.
-        </p>
+        <FlashToast
+          message="Canción agregada"
+          description="Quedó en la biblioteca."
+        />
       )}
       {query.error && (
         <p className="notice" role="alert">

@@ -27,7 +27,7 @@ test("alta unificada: datos y perfil conservados sin enviar; revisión explícit
   await dialog.getByLabel(label("Apellido")).fill("Ficticia");
   await dialog
     .getByLabel(label("Correo de contacto"))
-    .fill("contacto@example.invalid");
+    .fill(`contacto-${Date.now()}@example.invalid`); // único por corrida: el mismo correo activa el aviso de duplicados
   await dialog
     .getByLabel(label("Teléfono de contacto"))
     .fill("+54 11 5555 0100");

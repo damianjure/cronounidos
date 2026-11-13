@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FlashToast } from "@/components/flash-toast";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
 import { dateLabel } from "@/lib/date-label";
@@ -23,7 +24,6 @@ import {
 import { EmptyState } from "@/components/empty-state";
 
 const okText: Record<string, string> = {
-  agregada: "Canción agregada.",
   quitada: "Canción quitada.",
   movida: "Orden actualizado.",
   playlist: "Playlist guardada.",
@@ -87,7 +87,8 @@ export default async function RepertoirePage({
   const view = repertoireView.safeParse(found.data);
   const message = (
     <>
-      {query.ok && okText[query.ok] && (
+      {query.ok === "agregada" && <FlashToast message="Canción agregada" />}
+      {query.ok && query.ok !== "agregada" && okText[query.ok] && (
         <p className="notice" role="status">
           {okText[query.ok]}
         </p>

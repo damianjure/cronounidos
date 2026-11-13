@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { FlashToast } from "@/components/flash-toast";
 import {
   EditorPermissionDeniedError,
   canPublish as loadCanPublish,
@@ -13,6 +14,7 @@ import {
   ParallelPrograms,
   type ParallelData,
 } from "@/components/editor/parallel-programs";
+import { argentinaDate } from "@/lib/schedule-list";
 export const metadata = { title: "Editor de reunión" };
 
 export default async function Editor({
@@ -20,7 +22,11 @@ export default async function Editor({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ block?: string; paralelo?: string }>;
+  searchParams: Promise<{
+    block?: string;
+    paralelo?: string;
+    creada?: string;
+  }>;
 }) {
   const { id } = await params;
   const query = await searchParams;
@@ -48,7 +54,7 @@ export default async function Editor({
       ? await access.client
           .from("person_unavailability")
           .select("person_id,starts_on,ends_on")
-          .gte("ends_on", new Date().toISOString().slice(0, 10))
+          .gte("ends_on", argentinaDate())
       : { data: [], error: null };
   if (away.error) throw new Error("No se pudo consultar la disponibilidad.");
   // «Crear persona» is offered only to who can already create people.
@@ -82,14 +88,7 @@ export default async function Editor({
     ).data === true;
   return (
     <>
-      {isMain && (
-        <ParallelPrograms
-          parentId={id}
-          data={parallel.data as ParallelData}
-          canAdd={canAddParallel}
-          error={query.paralelo}
-        />
-      )}
+      {query.creada === "1" && <FlashToast message="Borrador creado" />}
       <MeetingEditor
         tabs={<EditorTabs id={id} />}
         initial={snapshot}
@@ -100,6 +99,15 @@ export default async function Editor({
         canPublish={canPublish}
         initialReview={review}
       />
+      {/* Secondary block: the title and activities come first (V2 E13 · S7). */}
+      {isMain && (
+        <ParallelPrograms
+          parentId={id}
+          data={parallel.data as ParallelData}
+          canAdd={canAddParallel}
+          error={query.paralelo}
+        />
+      )}
     </>
   );
 }

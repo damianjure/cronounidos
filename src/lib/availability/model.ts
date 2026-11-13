@@ -3,6 +3,14 @@ import { dateLabel } from "@/lib/date-label";
 const isoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Usá una fecha válida.");
 const days = (from: string, to: string) =>
   (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000;
+// What the form says when saving days fails; the page shows the same texts for
+// the redirect-based actions.
+export const unavailabilityErrors = {
+  rango:
+    "Revisá las fechas: la final no puede ser anterior a la inicial, hasta 180 días por vez y no en el pasado.",
+  permiso: "No tenés permiso para cargar la disponibilidad de esta persona.",
+  guardar: "No se pudo guardar. Intentá de nuevo.",
+} as const;
 // Mirrors the database rules of public.add_unavailability.
 export const availabilityRequest = z
   .object({

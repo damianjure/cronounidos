@@ -133,6 +133,50 @@ it("cuenta a quién se avisará al publicar: personas con puesto y cuenta aproba
   expect(await r()).toBe("1");
 });
 
+it("cuenta las personas asignadas sin cuenta sin cambiar los destinatarios, y dice si va a la agenda pública", async () => {
+  const read = async (m = meeting) =>
+    (
+      await as(
+        3,
+        `select public.meeting_summary('${m}')->>'recipients' r, public.meeting_summary('${m}')->>'assignedWithoutAccount' w, public.meeting_summary('${m}')->>'onPublicAgenda' p`,
+      )
+    ).rows[0] as { r: string; w: string; p: string };
+  // Ana (con cuenta) y Sin Cuenta (sin cuenta) tienen puesto: el aviso es solo a una.
+  expect(await read()).toEqual({ r: "1", w: "1", p: "true" });
+});
+it("una reunión hija no aparece en la agenda pública", async () => {
+  await db.exec(
+    `update public.meetings set parent_meeting_id='${meeting}' where id='${meeting2}'`,
+  );
+  const r = (
+    (
+      await as(
+        3,
+        `select public.meeting_summary('${meeting2}')->>'onPublicAgenda' p`,
+      )
+    ).rows[0] as { p: string }
+  ).p;
+  expect(r).toBe("false");
+});
+
+it("anon no puede leer el resumen público y una asignación no disponible no cuenta como sin cuenta", async () => {
+  await expect(
+    as(null, `select public.meeting_summary('${meeting}')`),
+  ).rejects.toThrow(/permission denied/);
+  await db.exec(
+    `update public.assignments set status='unavailable' where meeting_id='${meeting}' and person_id='${sinCuenta}'`,
+  );
+  const w = (
+    (
+      await as(
+        3,
+        `select public.meeting_summary('${meeting}')->>'assignedWithoutAccount' w`,
+      )
+    ).rows[0] as { w: string }
+  ).w;
+  expect(w).toBe("0");
+});
+
 it("la lectura interna no la llama ningún cliente y anon queda afuera", async () => {
   for (const n of [1, 3, null])
     await expect(

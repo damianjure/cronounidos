@@ -58,7 +58,7 @@ const legacy: NavItem[] = [
   item("calendario", "/calendario", "Calendario"),
   item("personas", "/personas", "Personas y equipos"),
   item("confirmaciones", "/confirmaciones", "Confirmaciones"),
-  item("feedback", "/feedback", "Mi feedback"),
+  item("feedback", "/feedback", "Feedback"),
   item("configuracion", "/configuracion", "Configuración"),
 ];
 
@@ -85,7 +85,7 @@ export function navigationFor(
         item("repertorio", "/repertorio", "Repertorio y material"),
         item("pedidos", "/pedidos", "Pedidos"),
         item("notas", "/notas", "Notas entre equipos"),
-        item("disponibilidad", "/disponibilidad", "Mi disponibilidad"),
+        item("disponibilidad", "/disponibilidad", "Disponibilidad"),
       ],
       all: legacy,
     };
@@ -171,8 +171,8 @@ export function navigationFor(
     !member && pedidos,
     // Notes: anyone in a team can send and read; the page enforces who may.
     (hasArea || producer) && notas,
-    item("disponibilidad", "/disponibilidad", "Mi disponibilidad"),
-    item("feedback", "/feedback", "Mi feedback"),
+    item("disponibilidad", "/disponibilidad", "Disponibilidad"),
+    item("feedback", "/feedback", "Feedback"),
     context.admin &&
       item("administracion", "/administracion", "Administración"),
     item("configuracion", "/configuracion", "Configuración"),

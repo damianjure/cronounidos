@@ -56,7 +56,6 @@ const form = (
   password = "una-frase-larga-y-propia",
 ) => {
   const f = new FormData();
-  f.set("displayName", "Persona ficticia");
   f.set("email", email);
   f.set("password", password);
   f.set("passwordConfirm", password);
@@ -353,7 +352,6 @@ it("signup usa APP_URL fija y no otorga membresía", async () => {
     expect.objectContaining({
       options: {
         emailRedirectTo: "https://chrono.example.invalid/auth/confirm",
-        data: { display_name: "Persona ficticia" },
       },
     }),
   );
@@ -516,20 +514,17 @@ it("solicitud de acceso comunica un error del backend", async () => {
     p_slug: "unidos",
   });
 });
-it.each(["", "x", "x".repeat(101)])(
-  "signup valida nombre visible %s",
-  async (name) => {
-    const f = form();
-    f.set("displayName", name);
-    expect(await authAction("signup", { message: "" }, f)).toEqual({
-      message: "Ingresá tu nombre (entre 2 y 100 caracteres).",
-      fieldErrors: {
-        displayName: "Ingresá tu nombre (entre 2 y 100 caracteres).",
-      },
-    });
-    expect(mocks.signup).not.toHaveBeenCalled();
-  },
-);
+// V2 E13 · S10: the name is asked once, in «Completá tus datos»; the sign-up
+// no longer asks for it and the database keeps its «Nueva cuenta» placeholder.
+it("signup no pide el nombre visible ni lo envía", async () => {
+  const f = form();
+  f.set("displayName", "Persona ficticia");
+  expect(await authAction("signup", { message: "" }, f)).toMatchObject({
+    ok: true,
+  });
+  const options = mocks.signup.mock.calls[0][0].options;
+  expect(options).not.toHaveProperty("data");
+});
 
 it("Google desactivado falla cerrado y no llama al proveedor", async () => {
   vi.stubEnv("GOOGLE_AUTH_ENABLED", "false");
@@ -717,15 +712,6 @@ it.each([
     { password: "1234567890", passwordConfirm: "1234567890" },
     "password",
     /muy común/,
-  ],
-  [
-    "con el nombre",
-    {
-      password: "mi-persona-ficticia-1",
-      passwordConfirm: "mi-persona-ficticia-1",
-    },
-    "password",
-    /tu nombre/,
   ],
   [
     "con el correo",

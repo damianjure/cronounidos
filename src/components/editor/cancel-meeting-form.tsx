@@ -1,9 +1,45 @@
 "use client";
 
-import { useRef } from "react";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
-import { cancelMeeting } from "@/app/(interno)/cronograma/actions";
+import {
+  cancelMeeting,
+  readMeetingState,
+} from "@/app/(interno)/cronograma/actions";
+import { cancelWithRecovery, type CancelOutcome } from "@/lib/editor/recovery";
+
+// Presentational part: what the person sees for each outcome. A cancelled
+// meeting, or a failure that must not be repeated blindly, offers no button.
+export function CancelMeetingView({
+  outcome,
+  pending,
+  onRequest,
+}: {
+  outcome: CancelOutcome | null;
+  pending: boolean;
+  onRequest: () => void;
+}) {
+  const offerButton = !outcome || (outcome.kind === "failed" && outcome.retry);
+  return (
+    <div>
+      {outcome && (
+        <p
+          className={outcome.kind === "failed" ? "notice error" : "notice"}
+          role={outcome.kind === "failed" ? "alert" : "status"}
+        >
+          {outcome.message}
+        </p>
+      )}
+      {offerButton && (
+        <Button variant="danger" disabled={pending} onClick={onRequest}>
+          Cancelar reunión
+        </Button>
+      )}
+    </div>
+  );
+}
 
 export function CancelMeetingForm({
   id,
@@ -12,35 +48,37 @@ export function CancelMeetingForm({
   id: string;
   version: number;
 }) {
+  const router = useRouter();
   const [confirmDialog, confirm] = useConfirm();
-  const confirmed = useRef(false);
+  const [outcome, setOutcome] = useState<CancelOutcome | null>(null);
+  const [pending, startTransition] = useTransition();
+  const request = async () => {
+    const ok = await confirm({
+      title: "¿Cancelar esta reunión?",
+      description:
+        "Dejará de verse en la agenda pública. Se conserva el historial y no se puede deshacer.",
+      confirmLabel: "Cancelar reunión",
+      cancelLabel: "Volver",
+    });
+    if (!ok) return;
+    startTransition(async () => {
+      const result = await cancelWithRecovery({
+        send: () => cancelMeeting({ meetingId: id, version }),
+        read: () => readMeetingState(id),
+        sentVersion: version,
+      });
+      setOutcome(result);
+      if (result.kind === "cancelled") router.push("/cronograma?cancelled=1");
+    });
+  };
   return (
-    <form
-      action={cancelMeeting}
-      onSubmit={(event) => {
-        if (confirmed.current) {
-          confirmed.current = false;
-          return;
-        }
-        event.preventDefault();
-        const form = event.currentTarget;
-        void confirm({
-          title: "¿Cancelar esta reunión?",
-          description:
-            "Dejará de verse en la agenda pública. Se conserva el historial y no se puede deshacer.",
-          confirmLabel: "Cancelar reunión",
-          cancelLabel: "Volver",
-        }).then((ok) => {
-          if (!ok) return;
-          confirmed.current = true;
-          form.requestSubmit();
-        });
-      }}
-    >
-      <input type="hidden" name="meetingId" value={id} />
-      <input type="hidden" name="version" value={version} />
-      <Button variant="danger">Cancelar reunión</Button>
+    <>
+      <CancelMeetingView
+        outcome={outcome}
+        pending={pending}
+        onRequest={() => void request()}
+      />
       {confirmDialog}
-    </form>
+    </>
   );
 }

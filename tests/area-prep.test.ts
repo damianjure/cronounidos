@@ -88,11 +88,31 @@ describe("saveTaskInput", () => {
       saveTaskInput.parse({ title: "x", note: "n".repeat(1001), people: [] }),
     ).toThrow();
   });
-  it("requires the responsible to be among the assignees", () => {
+  // Acta L1562: «cierra» without being ticked as assigned used to be rejected,
+  // which lost the form. The person who closes is now also an assignee.
+  it("adds the one who closes to the assignees instead of rejecting the task", () => {
+    const closer = "11111111-1111-4111-8111-111111111111";
+    const other = "22222222-2222-4222-8222-222222222222";
+    expect(
+      saveTaskInput.parse({ title: "x", people: [], responsible: closer }),
+    ).toMatchObject({ people: [closer], responsible: closer });
+    expect(
+      saveTaskInput.parse({
+        title: "x",
+        people: [other, closer],
+        responsible: closer,
+      }).people,
+    ).toEqual([other, closer]);
+  });
+  it("still rejects more than 20 assignees once the closer is added", () => {
+    const people = Array.from(
+      { length: 20 },
+      (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`,
+    );
     expect(() =>
       saveTaskInput.parse({
         title: "x",
-        people: [],
+        people,
         responsible: "11111111-1111-4111-8111-111111111111",
       }),
     ).toThrow();

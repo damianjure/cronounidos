@@ -1,6 +1,7 @@
 "use client";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { useFormFeedback } from "@/components/form-feedback";
+import Link from "next/link";
 import { useState, useActionState } from "react";
 import { createMeeting } from "@/app/(interno)/cronograma/actions";
 import { Button } from "@/components/ui/button";
@@ -24,7 +25,6 @@ export function NewMeetingForm({
     title: "",
     date: defaultDate ?? "",
     startLocalTime: "10:00",
-    timezone: DEFAULT_TIMEZONE,
     meetingTypeId: "",
     seriesId: "",
     templateId: "",
@@ -42,27 +42,37 @@ export function NewMeetingForm({
       <h1>Nueva reunión</h1>
       <form action={action} ref={formRef}>
         <RequiredLegend />
+        {/* A selector with only «Sin …» says nothing: it appears when there is
+            something to choose (V2 E13 · S6). */}
         {[
           ["meetingTypeId", "Tipo", types],
           ["templateId", "Plantilla", templates],
-        ].map(([name, label, items]) => (
-          <label className="field" key={name as string}>
-            {label as string}
-            <select
-              aria-label={String(label)}
-              name={name as string}
-              {...input(String(name))}
-            >
-              <option value="">Sin {String(label).toLowerCase()}</option>
-              {(items as CatalogItem[]).map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-            {fieldError(String(name))}
-          </label>
-        ))}
+        ]
+          .filter(([, , items]) => (items as CatalogItem[]).length > 0)
+          .map(([name, label, items]) => (
+            <label className="field" key={name as string}>
+              {label as string}
+              <select
+                aria-label={String(label)}
+                name={name as string}
+                {...input(String(name))}
+              >
+                <option value="">Sin {String(label).toLowerCase()}</option>
+                {(items as CatalogItem[]).map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+              {fieldError(String(name))}
+            </label>
+          ))}
+        {templates.length === 0 && (
+          <p className="muted">
+            Todavía no hay plantillas.{" "}
+            <Link href="/cronograma/catalogos">Crear una plantilla</Link>
+          </p>
+        )}
         {values.templateId && (
           <fieldset className="field">
             <legend>Indicaciones de la plantilla</legend>
@@ -123,18 +133,8 @@ export function NewMeetingForm({
           />
           {fieldError("startLocalTime")}
         </label>
-        <label className="field">
-          <RequiredLabel>Zona horaria</RequiredLabel>
-          <select
-            aria-label="Zona horaria"
-            name="timezone"
-            {...input("timezone")}
-            required
-          >
-            <option value={DEFAULT_TIMEZONE}>Buenos Aires (Argentina)</option>
-          </select>
-          {fieldError("timezone")}
-        </label>
+        {/* The only zone is Buenos Aires: sent as a fixed value, not asked. */}
+        <input type="hidden" name="timezone" value={DEFAULT_TIMEZONE} />
         <label className="field">
           Repetir cada semana hasta (opcional)
           <input
@@ -147,24 +147,26 @@ export function NewMeetingForm({
           {fieldError("repeatUntil")}
           <small>Crea hasta 12 reuniones iguales, una por semana.</small>
         </label>
-        {[["seriesId", "Serie", series]].map(([name, label, items]) => (
-          <label className="field" key={name as string}>
-            {label as string}
-            <select
-              aria-label={String(label)}
-              name={name as string}
-              {...input(String(name))}
-            >
-              <option value="">Sin {String(label).toLowerCase()}</option>
-              {(items as CatalogItem[]).map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-            {fieldError(String(name))}
-          </label>
-        ))}
+        {[["seriesId", "Serie", series]]
+          .filter(([, , items]) => (items as CatalogItem[]).length > 0)
+          .map(([name, label, items]) => (
+            <label className="field" key={name as string}>
+              {label as string}
+              <select
+                aria-label={String(label)}
+                name={name as string}
+                {...input(String(name))}
+              >
+                <option value="">Sin {String(label).toLowerCase()}</option>
+                {(items as CatalogItem[]).map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+              {fieldError(String(name))}
+            </label>
+          ))}
         {state.message && (
           <p className="form-message error" role="alert" tabIndex={-1}>
             {state.message}

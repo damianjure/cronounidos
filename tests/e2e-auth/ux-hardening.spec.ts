@@ -10,7 +10,7 @@ async function login(page: Page) {
   await page.getByRole("button", { name: "Ingresar", exact: true }).click();
   await expect(page).toHaveURL(/\/inicio$/);
 }
-test("error de zona horaria identifica campo y conserva todos los valores", async ({
+test("un error del servidor en Nueva reunión conserva todos los valores", async ({
   page,
 }) => {
   await login(page);
@@ -19,21 +19,16 @@ test("error de zona horaria identifica campo y conserva todos los valores", asyn
     .getByLabel("Título", { exact: true })
     .fill("Reunión ficticia a corregir");
   await page.getByLabel("Fecha", { exact: true }).fill("2026-11-20");
-  // La zona horaria es un <select> de una sola opción: se fuerza un valor
-  // inválido (como lo haría una petición manipulada) para ejercer el error del servidor.
-  await page.getByLabel("Zona horaria", { exact: true }).evaluate((el) => {
-    const select = el as HTMLSelectElement;
-    select.add(new Option("INVALID", "INVALID"));
-    select.value = "INVALID";
+  // Nueva reunión ya no ofrece la zona horaria: viaja como campo oculto. Se
+  // fuerza un valor inválido (como lo haría una petición manipulada) para
+  // ejercer el error del servidor.
+  await page.locator('input[name="timezone"]').evaluate((el) => {
+    (el as HTMLInputElement).value = "INVALID";
   });
   await page
     .getByRole("button", { name: "Crear borrador", exact: true })
     .click();
-  const zone = page.getByLabel("Zona horaria", { exact: true });
-  await expect(zone).toHaveAttribute("aria-invalid", "true");
-  await expect(zone).toBeFocused();
-  // El <select> no tiene la opción inválida tras recargar, así que su valor
-  // no se puede conservar; sí se conservan los demás campos.
+  // Se conservan los demás campos.
   await expect(page.getByLabel("Título", { exact: true })).toHaveValue(
     "Reunión ficticia a corregir",
   );
@@ -105,27 +100,14 @@ test("directorio conserva contexto y entradas inválidas; filtros sobreviven rel
     page.getByRole("searchbox", { name: "Buscar equipo", exact: true }),
   ).toHaveValue("");
 });
-test("alta con nombre vacío de espacios muestra error vinculado sin enviar correo", async ({
+test("alta no pide el nombre: se completa después en «Completá tus datos»", async ({
   page,
 }) => {
   await page.goto("/registro");
-  await page.getByLabel("Nombre visible", { exact: true }).fill("  ");
-  await page
-    .getByLabel("Correo electrónico", { exact: true })
-    .fill("no-create@cronounidos.invalid");
-  await page
-    .getByLabel("Contraseña", { exact: true })
-    .fill("clave-ficticia-segura");
-  await page
-    .getByLabel("Repetí la contraseña", { exact: true })
-    .fill("clave-ficticia-segura");
-  await page
-    .getByRole("button", { name: "Crear una cuenta", exact: true })
-    .click();
-  const name = page.getByLabel("Nombre visible", { exact: true });
-  await expect(name).toBeFocused();
-  await expect(name).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByLabel("Nombre visible", { exact: true })).toHaveCount(
+    0,
+  );
   await expect(
     page.getByLabel("Correo electrónico", { exact: true }),
-  ).toHaveValue("no-create@cronounidos.invalid");
+  ).toBeVisible();
 });

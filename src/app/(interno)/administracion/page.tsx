@@ -1,3 +1,4 @@
+import { nameCollisions } from "@/lib/account-labels";
 import { loadTeamRequestInbox } from "@/lib/team-request-inbox";
 import { TeamRequestInbox } from "@/components/team-request-inbox";
 import { notFound } from "next/navigation";
@@ -7,7 +8,6 @@ import { avatarUrls } from "@/lib/profile-photo";
 import { birthdayLabel } from "@/lib/profile";
 import Link from "next/link";
 import {
-  ProvisionAccountForm,
   DirectoryRequestControls,
   InvitationActions,
 } from "@/components/directory/access-forms";
@@ -145,6 +145,13 @@ export default async function Admin({
     "data-view": name,
     "data-active": view === name,
   });
+  // Two accounts may share a visible name: the e-mail tells them apart.
+  const sharedName = nameCollisions(
+    (members ?? []).map((m) => ({
+      name: (m.profiles as unknown as { display_name: string | null } | null)
+        ?.display_name,
+    })),
+  );
   const pendingMembers = (data ?? []).filter(
     (m) =>
       !accessRequests.some(
@@ -250,11 +257,19 @@ export default async function Admin({
         </div>
         <div {...section("invitar")}>
           <section className="panel auth-form">
-            <h2>Alta o invitación</h2>
+            <h2>Invitar a alguien</h2>
             <p className="muted">
-              La cuenta queda pendiente hasta que la apruebes.
+              Se invita desde Personas: primero la persona en el directorio
+              («Agregar persona») y después su acceso, en un solo lugar. Quien
+              recibe una invitación entra directo; sin invitación, la cuenta
+              queda pendiente hasta que Administración la apruebe.
             </p>
-            <ProvisionAccountForm />
+            <Link
+              className="button button-outline"
+              href="/personas?view=personas"
+            >
+              Ir a Personas
+            </Link>
           </section>
         </div>
       </div>
@@ -396,6 +411,15 @@ export default async function Admin({
                     {m.status === "approved" ? "Aprobado" : "Suspendido"}
                   </span>
                 </h3>
+                {sharedName(
+                  (m.profiles as unknown as { display_name: string | null })
+                    ?.display_name,
+                ) && (
+                  <p className="muted" data-testid="account-email">
+                    {(m.profiles as unknown as { email: string | null })
+                      ?.email || "Correo no disponible"}
+                  </p>
+                )}
                 <p>
                   <Link
                     className="button button-outline"

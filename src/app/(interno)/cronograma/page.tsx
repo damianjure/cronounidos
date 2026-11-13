@@ -56,6 +56,20 @@ export default async function Schedule({
     .array(z.object({ id: z.uuid(), name: z.string() }))
     .parse(noteTeams.data ?? []);
   const hasRows = Boolean(rows.data?.length);
+  // A meeting that already started live is frozen: the database refuses to
+  // cancel it, so the list must not offer it. A failed read keeps the button;
+  // the action then explains the refusal.
+  const startedLive = new Set<string>();
+  if (rows.data?.length) {
+    const live = await a.client
+      .from("meeting_live_state")
+      .select("meeting_id")
+      .in(
+        "meeting_id",
+        rows.data.map((row) => row.id),
+      );
+    for (const entry of live.data ?? []) startedLive.add(entry.meeting_id);
+  }
   return (
     <>
       <div className="page-heading">
@@ -159,6 +173,7 @@ export default async function Schedule({
           {rows.data?.slice(0, pageSize).map((m) => {
             const cancelled = m.status === "cancelled";
             const open = !cancelled && m.status !== "finished";
+            const cancellable = open && !startedLive.has(m.id);
             return (
               <li key={m.id} data-state={m.status}>
                 <div className="schedule-row">
@@ -230,7 +245,7 @@ export default async function Schedule({
                             {liveLabel(m.status)}
                           </Link>
                         )}
-                        {open && (
+                        {cancellable && (
                           <CancelMeetingForm id={m.id} version={m.version} />
                         )}
                       </OverflowMenu>

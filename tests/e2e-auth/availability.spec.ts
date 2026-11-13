@@ -62,12 +62,12 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
   await login(page, email);
   await page.goto("/disponibilidad");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Mi disponibilidad",
+    "Disponibilidad",
   );
   await page.getByLabel("Desde").fill(day);
   await page.getByLabel("Nota (opcional)").fill("Viaje familiar");
   await page.getByRole("button", { name: "Guardar días", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("Días guardados");
+  await expect(page.getByText("Días guardados")).toBeVisible();
   await expect(page.getByText("16 de diciembre de 2029")).toBeVisible();
   await expect(page.getByText("Viaje familiar")).toBeVisible();
   const axe = await new AxeBuilder({ page })
@@ -180,7 +180,7 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
       exact: true,
     })
     .click();
-  await expect(page.getByRole("status")).toContainText("Días quitados");
+  await expect(page.getByText("Días quitados")).toBeVisible();
   await expect(page.getByText("No hay días marcados.")).toBeVisible();
 
   // The person answers from the notice; planning hears about it.

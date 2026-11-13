@@ -1,0 +1,227 @@
+# Pendientes: lo que falta construir o terminar
+
+**Creado:** 12/11/2026. **Es el único lugar donde se lleva lo que falta.** Está ordenado: lo primero es lo próximo a terminar. Cuando algo se hace, se tacha acá y se anota en [STATUS.md](STATUS.md). Cuando aparece algo nuevo (en una revisión, en el uso real o en el acta), se agrega acá con su origen.
+
+**Qué no reemplaza:** [STATUS.md](STATUS.md) sigue siendo el estado de lo hecho; [DECISIONS.md](DECISIONS.md), las decisiones; [PRD.md](PRD.md), el alcance. Los pendientes que hoy están sueltos en `STATUS.md` (por etapa) y en [REDISENO-PENDIENTES.md](REDISENO-PENDIENTES.md) se recogen acá; allá quedan como historia.
+
+**Origen de la primera carga:** [UX-Y-PLAN-V2-2026-11-12](informes/UX-Y-PLAN-V2-2026-11-12.md) (revisión de UX, comparación del plan con el acta leída completa y cruce con código y base), más lo que ya figuraba en `STATUS.md`.
+
+**Leyenda:** `[ ]` pendiente · `[~]` decidido, falta ejecutar · `[x]` hecho · **Sev.** es la severidad de la revisión de UX (0 a 4) · **Acta Lnnn** es la línea de [VERSION-2-ENTREGA-FINAL](VERSION-2-ENTREGA-FINAL.md).
+
+---
+
+## 0. Decisiones del propietario que desbloquean trabajo
+
+Nada de esto se programa sin una respuesta.
+- [x] **Modelo de invitación — decidido 12/11/2026:** aceptación por equipo siempre; entran directas Administración y Pastor. Declarado en «Reglas que cambian» del plan. **Falta:** el documento de tareas de E16.
+- [x] **Alcance de lo que no se construyó — decidido 12/11/2026:** construir todo, por etapas. Orden confirmado en la sección 6 (E12 a E21); cada etapa abre su documento `odd/tasks/<etapa>.md`.
+- [x] **Equipos «Stream» y «Sonido Stream» — decidido 12/11/2026:** los dos quedan; «Stream» pasa a llamarse «Transmisión». **Falta:** renombrar en la base y las pantallas (E17).
+- [x] **«Propuestas» del plan — decididas 12/11/2026:** Pastor como acceso propio, confirmado. Notas: mecanismo propio como el acta (cambia la simplificación de la etapa 8). Suplente del vivo: se le ofrece el control y lo acepta (cambia «solo destacado»). **Falta:** reflejarlo en el plan y en `DECISIONS.md`, y abrir las tareas en E17 y E15.
+- [x] **«Propuestas» del plan:** resueltas el 12/11/2026 (ver arriba).
+- [x] **Condición para decidir los diferidos:** «se decide cuando una reunión real lo necesite dos veces» (P18).
+- [x] **«No quedan decisiones de producto abiertas»:** corregido en la sección 6 del plan.
+- [ ] **Paleta y tarjeta oscura de énfasis.** El token está aprobado pero el propietario quiere ajustar el azul (`STATUS.md`); sin esto no se aplica.
+
+## 1. Próximo a terminar: dejar usable lo que ya está en producción
+
+Origen: revisión de UX en producción del 12/11/2026. Los dos de severidad 4 impiden usar la app con una cuenta nueva.
+
+- [ ] **Aplicar a producción la migración `20261119130000_ensure_my_person`** y comprobar el vínculo entre cuenta y persona. Está en el repo (`68ee882`) y no aplicada. Antes, revisión de `rls-reviewer`. *(Sev. 4; la lleva la sesión que arregla el vínculo.)*
+- [x] **«Tu persona en el directorio» sin callejón.** Si la lista está vacía, ofrecer crearla, no obligar a elegir. *(Sev. 4; Disponibilidad.)* **Hecho 12/11/2026 (E12 T1):** «Crear mi persona» para Administración con directorio vacío; salida para el resto.
+- [x] **«Alta o invitación» crea la persona** o la busca antes de crear una nueva, en vez de dejar una cuenta sin persona. Quitar el nombre provisorio «Nueva persona». *(Sev. 4.)* **Hecho (E12 T3 y T4):** el alta de Personas ofrece «Usar esta persona» y el canje del enlace vincula por correo verificado y pide el nombre (`needs_name`). **La migración `20261120090000` no está aplicada.**
+- [x] **Personas con 0 personas:** no culpar a un permiso; ofrecer «Agregar persona». *(Sev. 3.)* **Hecho (E12 T2).**
+- [x] **Una sola vía para invitar** (hoy «Invitar con acceso» en Personas y «Alta o invitación» en Administración). *(Sev. 2.)* **Hecho en Administración (E12 T3):** enlaza a Personas. Falta lo del panel del Responsable (abajo).
+- [x] **Textos de aprobación que se contradicen:** unificar lo que dicen Administración, ingreso y alta sobre si «un líder aprueba» o la invitación entra directo; quitar el aviso repetido en la pantalla de alta. *(Sev. 3 y 1.)* **Hecho (E12 T5)** con el texto «Si te invitaron, entrás directo. Si no, Administración revisa tu cuenta.»; **falta que el propietario lo valide.**
+- [x] **Confirmación de publicar:** decir que la reunión aparece en la agenda pública; mostrar pendientes y destinatarios (pedido de la etapa 7, S3); explicar «No se avisará a nadie» cuando las personas asignadas no tienen cuenta. En el editor, «Publicar» hoy es el botón principal grande: revisar su jerarquía. *(Sev. 3, dos hallazgos.)* **Hecho (E12 T6):** agenda pública, causa de «No se avisará a nadie» y «Publicar» como botón secundario. **La migración `20261120100000` no está aplicada.**
+- [x] **Puestos:** «0 de 0 puestos requeridos confirmados» convive con responsables «Pendiente» en las actividades; que cobertura y asignaciones se lean como una sola cosa. *(Sev. 3.)* **Hecho (E12 T7).**
+- [x] **Mi área** abre «Multimedia» sin explicar por qué ni dejar cambiar de área. *(Sev. 3.)* **Hecho (E12 T8).**
+- [x] **Confirmaciones** promete «la vas a ver acá» a quien no tiene persona vinculada. *(Sev. 3; se resuelve al cerrar el vínculo.)* **Hecho (E12 T9).**
+- [x] **«Primeros pasos»** debe incluir vincular la cuenta. *(Sev. 2.)* **Hecho (E12 T9)** para quien ve «Primeros pasos» (administradores).
+- [ ] **Datos reales en el directorio.** Producción tiene 0 personas; sin ellas no hay asignaciones ni confirmaciones. *(Depende de la decisión del propietario sobre quién las carga.)*
+- [ ] **Aplicar a producción las migraciones de E12** `20261120090000_member_link_person_lookup`, `20261120100000_summary_assigned_without_account` y `20261120110000_ensure_my_person_needs_name`, después de `20261119130000_ensure_my_person`. Pasaron por `rls-reviewer` sin bloqueantes; requieren el «sí» del propietario.
+- [ ] **Panel «Invitar al equipo» del Responsable:** que reutilice el componente de Personas acotado a su equipo (P5; quedó fuera de E12 T3).
+- [ ] **Retirar `provisionUser`** (`administracion/actions.ts`): ningún código lo usa, solo `tests/admin-provision.test.ts`. Acción de servidor exportada: decide el propietario.
+- [ ] **«Primeros pasos» para quien no es administrador** (hoy solo lo ve quien tiene `onboarding_counts`). Decisión de producto; Inicio también lo toca E13.
+- [ ] **Auditoría de E12 (12/11/2026, subagente de solo lectura): inconsistencias a resolver.**
+  - ~~**Grave — «Sin nombre»**~~ **Corregido (12/11/2026, migración `20261120110000`, `rls-reviewer` sin bloqueantes):** `ensure_my_person` devuelve `needs_name` sin nombre y no crea persona; Disponibilidad lo explica. **Migración no aplicada a producción.**
+  - **Orden de despliegue:** «Crear mi persona» (T1) llama a `ensure_my_person`; sin la migración `20261119130000` en producción la llamada falla y el callejón sigue. Primero migraciones (con el «sí» del propietario), después fusión.
+  - **Duplicados con P7:** si las cuentas abren Inicio antes de que se cargue el directorio real, cada una se crea su persona; al cargar después a las reales solo avisa el alta de Personas por nombre. Suposición, sin probar.
+  - **Canje con correo repetido:** `redeem_member_link` cuenta filas de contacto sin `distinct` (`20261120090000`, línea 34); una persona con dos contactos del mismo correo no se encuentra y se crea otra. Suposición, sin probar.
+  - ~~Mensaje de `crear_ambiguous`~~ **Corregido:** ahora dice «Pedile a Administración que la vincule».
+  - **Concurrencia:** `d2d3993` solo prueba que el enlace se usa una vez; la carrera por correo con `pg_advisory_xact_lock` sigue sin probarse.
+  - **Plan vs. realidad:** el plan §0.2 propone rama `fix/v2-e12-usable-produccion` y salir de `main` tras fusionar `fix/vinculo-cuenta-persona`; E12 salió de `docs/v2-etapas-12-21` (`feat/v2-e12-usable`). El reparto de archivos con E13 (§2) se queda corto: también chocan `puestos/page.tsx`, `mi-area/page.tsx`, `inicio/page.tsx`, `auth-form.tsx` y `cronograma/actions.ts`, y existe `integ/v2-e12-e13`.
+  - **Faltó del plan:** `npm run verify` al cerrar y ampliar `unified-person.spec.ts` con «cuenta nueva sin persona → Disponibilidad».
+  - **Tildes a medias:** «Una sola vía para invitar», «Primeros pasos» y «Vínculo… acta» están marcados `[x]` pero hechos en parte (el resto figura aparte).
+  - **No hay «B2»** en el plan de etapas 12–21; lo más cercano es «B.2 L44/L671» del informe UX (vínculo cuenta↔persona), cubierto en `DECISIONS.md` y `V2-PLAN-ETAPA-1.md`, no en el acta.
+- [ ] **Verificación de E12 que falta (repaso del 12/11/2026 sobre la rama `integ/v2-e12-e13`):** los E2E `flows.spec.ts:937` y `:1594` pasaron al repetirlos con el stack libre (las fallas de la corrida completa eran de la carpeta de artefactos de Playwright, no de la app). **Siguen sin verificar:** (`npm run test:concurrency` da 3/3 desde el 12/11/2026; la carrera por correo de T4 no está cubierta) verificación independiente de T4 aparte de `rls-reviewer`; casos de T4 sin probar (persona de otra organización o invitación viva de otra cuenta); estado de directorio vacío y aviso de duplicados en navegador (la cuenta de prueba recibió su persona sola, no se vio «Crear mi persona»). **Visto en navegador:** confirmación de publicar (agenda pública y «No se avisará a nadie»), «Publicar» como botón secundario, Administración que enlaza a Personas.
+
+## 2. Defectos y pulido ya identificados
+
+Origen: partes A, C y D del informe. Detalle y criterios de «hecho» en la Parte D.
+
+- [x] **D1.** Fecha mínima en Buenos Aires, no en UTC, en 6 pantallas (`disponibilidad`, `disponibilidad/equipo`, `pedidos`, `repertorio`, `notas`, `ensayos`). Acta L1564. *(Hecho en E13 T1, 12/11/2026.)*
+- [x] **D2.** Respuesta perdida al cancelar una reunión: comprobar el estado real antes de reintentar (`cancel-meeting-form.tsx`). Acta L2436. *(Hecho en E13 T2.)*
+- [x] **D3.** El título del vivo «Falta cerrar la reunión» (`live-console.tsx:538`) con el motivo en un panel plegado (`STATUS.md:171`). *(E13 T3.)* **Separado de D3b:** el formulario de tareas permite elegir quién «cierra» sin tildarlo como asignado (`task-form.tsx:78-91`, acta L1562). *(E13 T12.)* *(Hecho en E13 T3; sin verificación visual.)*
+- [ ] **D4.** Dos cuentas con el mismo nombre visible (acta L2305): el selector del caso es «Ceder a…» del vivo (`live-console.tsx:1134-1140`, muestra solo el nombre de `live_control_candidates`); distinguirlas exige una migración *(E15 T9)*. En Administración el correo ya se ve *(E13 T4)*. *(E13 T4 resolvió Administración: el correo aparece junto al nombre cuando se repite. «Ceder a…» sigue pendiente en E15 T9.)*
+- [x] **D5.** Avisos breves (toasts) donde el acta los pide: «Borrador creado», «Canción agregada», «Disponibilidad actualizada», «Cambios publicados», solo tras éxito. Acta §21.4 (L1838–1852). Hoy `sonner` solo está en el editor. «Letra copiada» no se puede hacer todavía: la acción de copiar la letra no existe (va con E20 T9). *(Hecho en E13 T5 salvo «Letra copiada», que va con E20 T9.)*
+- [x] **Nueva reunión:** «Tipo», «Plantilla» y «Serie» con una sola opción y sin atajo para crear; sacar «Zona horaria». No hay pantalla para crear tipos de reunión. *(Sev. 2 y 2.)* *(Hecho en E13 T6; «Tipo» y «Serie» sin atajo: la pantalla de tipos va en E19 T9.)*
+- [x] **Editor:** «Programas paralelos» aparece arriba del título y de las actividades; moverlo. *(Sev. 2.)* *(Hecho en E13 T7.)*
+- [x] **Vivo antes de iniciar:** el «10:00» enorme se lee como un reloj; achicar la hora planificada y destacar la real. *(Sev. 2.)* *(Hecho en E13 T8; sin verificación visual.)*
+- [ ] **«Cargando la agenda»** queda en el árbol accesible tras cargar; comprobar con un lector de pantalla y corregir. *(Sev. 2.)* *(E13 T9 dejó una guardia de la estructura del esqueleto; falta la comprobación con lector de pantalla, E14 T6.)* *(12/11/2026: en navegador, tras cargar «Nueva reunión» ya no queda ningún nodo «Cargando» en el árbol; no reemplaza el lector de pantalla.)*
+- [x] **Nombres «Mi…» y «Administración» repetido en Más;** alta que pide el nombre dos veces; ícono de cuenta que cambia entre iniciales y genérico. *(Sev. 2, 2 y 1.)* *(Hecho en E13 T10.)*
+- [x] **Texto de cierre del vivo:** ya resuelto en el código (`live-console.tsx:1207-1215`, rama `allDone`); solo falta comprobarlo con prueba (E13 T11).
+- [x] **`.button` sin variante:** ya resuelto; quedan solo dos usos aceptados (`DECISIONS.md:611`) y hay guardia `tests/button-variants.test.ts` (E13 T11 solo comprueba).
+- [x] **Inicio «Nada pendiente»:** ya resuelto (`inicio/page.tsx:657-663` distingue `pendingAreas > 0`); E13 T11 lo comprueba.
+- [x] **`/calendario` «Hoy»:** ya resuelto (`calendar-month.tsx:74`, `aria-label="Hoy, mes actual"`); E13 T11 lo comprueba.
+- [x] **Texto perdido al fallar en Puestos** (acta L1566): resuelto en E13 T12 (tareas del área, «Agregar días», y en Puestos el motivo de «No disponible», el reemplazo y la excepción con `ActionForm`). *(Falta verlo en navegador; E2E corridos.)*
+- [x] **No ofrecer «Cancelar reunión» si el vivo ya empezó** (visto en navegador el 12/11/2026): la lista consulta `meeting_live_state` y no muestra el botón cuando hay fila; el mensaje de la acción también se corrigió («Esta reunión ya empezó en vivo y no se puede cancelar»). Sin migración. **Hecho y visto en navegador:** la reunión con vivo iniciado conserva «Abrir editor» y «Modo en vivo», sin cancelar. *(Origen: repaso de E12+E13.)*
+- [x] **Correr los E2E de E13** (`npm run test:e2e:auth:local`): corridos el 12/11/2026 contra el Supabase local (Colima); la suite completa dio 124 pasan, 20 omitidas y 10 fallas por specs desactualizados (`flows`, `ux-followup`, `ux-hardening`); corregidos, esos tres archivos pasan 36/36 en escritorio y móvil.
+- [ ] **Ver en navegador lo de E13.** **Visto el 12/11/2026 (móvil, cuenta ficticia local):** «Nueva reunión» sin selectores mudos ni zona horaria (T6), aviso «Borrador creado» (T5), «Programas paralelos» al final del editor (T7), título «Falta cerrar la reunión» con la nota del control visible para quien cierra (T3), hora real grande y planificada chica antes de iniciar (T8), «Mi equipo», «Ajustes» e «Inicio» en Más (T10). **Falta:** el título del vivo para quien no puede cerrar (necesita una segunda cuenta), los avisos «Canción agregada» y «Disponibilidad actualizada» (T5), el avatar sin parpadeo (T10), el aspecto en claro y en escritorio, y «Mi equipo» con áreas. *(Origen: E13.)*
+
+## 3. Lo que el acta pide y hoy falta o está a medias
+
+Origen: partes B y C. Ordenado por cuánto afecta al uso de los domingos. Cada ítem pasa a «Queda para después» o se construye según la decisión de la sección 0.
+
+**Primero (afecta al uso real):**
+
+- [ ] **Interrumpir y reanudar la jornada en vivo** (acta L2036–2052). No existe. Solo Administración o Responsable de Programa.
+- [ ] **Cierre del vivo completo:** avisar la actividad en curso al cerrar y registrar quién cerró (L207–213, 1177).
+- [ ] **Cambios durante el vivo:** aplicar, agrupar y ver historial (L1059–1116).
+- [ ] **Suspensión y eliminación de cuenta:** la suspensión existe; falta eliminar y la presentación acordada (L959–963).
+- [ ] **Retirar un equipo invitado ya aceptado** (L1636–1646). Declarado como no hecho en `STATUS.md`.
+- [ ] **Invitación a varios equipos con aceptar o rechazar por equipo; cancelar por equipo; aviso a quien invitó e historial** (L645, 659, 661–665), según lo que se decida en la sección 0.
+- [x] **Vínculo cuenta↔persona:** definirlo por escrito en el acta y en el plan (hoy ninguno lo hace) y dejarlo en `DECISIONS.md`. **Hecho en `DECISIONS.md` y en el plan de la etapa 1 (E12 T10, 12/11/2026); falta el acta, que no lo define.**
+
+**Después:**
+
+- [ ] **Feedback completo:** «Enviar una observación», menciones con `@`, participación parcial y su corrección (L237–265). Hoy solo existe el feedback de V1 a los 10 minutos.
+- [ ] **Repertorio y letras:** lectura para Sonido y Sonido Stream desde la carga, repertorio previo y propagación de correcciones de letra con aviso (L128–132, 1686–1702, 1727–1751).
+- [ ] **Editor del cronograma:** «agregar aquí» entre actividades y deslizar para borrar (L1920–1934, 2098). Arrastrar ya existe.
+- [ ] **Tareas V2:** «No puedo hacerla», «Necesita responsable», recordatorios y plazos relativos de plantilla (L675–722, 2141–2147, 2199–2201).
+- [ ] **Partes como plantilla** (L2137–2139).
+- [ ] **Asignación:** función principal y asignación automática; cruces de horario y reemplazo en vivo; reuniones idénticas (L746–790, 2100, 2105).
+- [ ] **Disponibilidad que no cargó:** poder crear y publicar con advertencia, y nota persistente (L1790–1796).
+- [ ] **Reuniones habituales, bases de reunión y series:** nombre, unificación (L1614–1628, 1676–1684, 1768–1796). Hoy solo hay semanas repetidas, de 2 a 12 fechas.
+- [ ] **Equipos:** sucesión de Responsable, autonomía y desactivación de facultades al salir (L82–90); historial de facultades (L80); directorio para Integrantes (L92); Responsable de participación por reunión (L802, 921).
+- [ ] **Solicitud para unirse con nota; Responsable que pide sumar a otro equipo; apodo; Web Share para invitar** (L631–655).
+- [ ] **Historial de acciones; retención y eliminación de datos** (L1156, 2193–2195).
+- [ ] **Facultad de vivo del Integrante de Programa** y cesión del control (L179–181, 1429–1447).
+- [ ] **Calendario «Reunión de equipo · [equipo]»** (L1664).
+- [ ] **Plan de reversión de la migración** y validación integral (L2596, 2653, 2625–2637).
+
+## 4. Verificación que falta
+
+Casi todo lo hecho de V2 figura en `STATUS.md` como «no verificado en navegador ni E2E».
+
+- [ ] **Recorridos con datos de prueba:** armar y publicar, asignar y confirmar, y el vivo. Los prepara la sesión de datos de prueba; no se iniciaron ni se cerraron en producción. *(12/11/2026, E14 parcial: línea base y 134 E2E en verde, recorridos armar/publicar/cancelar/vivo hechos con una cuenta; vivo con segunda cuenta y asignar/confirmar hechos a mano; T8 (producción, solo lectura) hecho; sin red y sin controlador recorridos; faltan VoiceOver y Google real. Informe: `docs/informes/RECORRIDOS-V2-2026-11-12.md`.)*
+- [x] **Pulido hallado en E14 (Sev. 3).** *(Origen: `docs/informes/RECORRIDOS-V2-2026-11-12.md`; corregido el 13/11/2026 sobre `integ/v2-e12-e13`, cada regla con su prueba en rojo primero; sin verlo en navegador.)* «Borrador · hay versión publicada» ahora dice «Publicada · sin cambios pendientes» cuando el borrador no difiere de lo publicado; «Suplente del control» ya no repite a la persona elegida; «394 h adelantado» pasa a «Planificada para otro día» desde 24 h de diferencia; el runner `scripts/run-auth-e2e-local.mjs` pasa a Playwright los specs y opciones que se le dan (`npm run test:e2e:auth:local -- <spec> -g <texto>`). «Confirmo»/«No puedo» de Inicio: ver el ítem siguiente (ahora responden desde Inicio; «Ver y confirmar» queda como respaldo).
+- [x] **Confirmar y rechazar desde Inicio** sin abrir Confirmaciones. **Hecho 13/11/2026 (decisión del propietario: «Sí, construirlo»):** «Confirmo» y «No puedo» (con motivo) responden con la misma acción y las mismas comprobaciones que Confirmaciones y vuelven a Inicio; si no se pueden leer las asignaciones propias quedan los enlaces «Ver y confirmar». Con prueba en rojo primero; **sin verlo en navegador ni E2E.**
+- [ ] **Activar «protección contra contraseñas filtradas»** en Supabase (Authentication) de producción; y pedir a `rls-reviewer` que confirme que las 189 funciones `SECURITY DEFINER` invocables por cuentas ingresadas verifican permisos. *(Origen: E14 T8, asesor de seguridad.)*
+- [ ] **Blindar las funciones RPC (hallazgo de `rls-reviewer`, E14):** prueba que llame a cada función `SECURITY DEFINER` con una cuenta de otra organización; confirmar que `get_meeting_confirmations` puede devolver el estado de otras personas a cualquier miembro; validar `p_person` en `justify_unavailable_assignment`; no usar `rehearsal_ok` como única guarda. Sin gravedad alta ni media. *(Origen: E14 T8.)*
+- [ ] **Aplicar a producción las 3 migraciones de E12** (`20261119130000`, `20261120090000`, `20261120100000`) con «sí» del propietario. *(Origen: E14 T8, único desfase.)*
+- [ ] **Runner E2E ignora specs:** `scripts/run-auth-e2e-local.mjs` corre siempre toda la suite aunque se le pasen archivos. *(Origen: E14 T1.)*
+- [ ] **E2E y navegador real** de las etapas 1 (S4, S6), 6 (`mio-mi-equipo.spec.ts`) y siguientes.
+- [ ] **Pruebas de integración de lectura de `area_tasks`** (sugerido por la revisión de acceso de la etapa 6).
+- [ ] **Google real:** probar el ingreso con Google en un Supabase de prueba exclusivo (pasos en `STATUS.md` y [GOOGLE-AUTH.md](GOOGLE-AUTH.md)).
+- [x] **Brecha de despliegue:** cerrada el 12/11 (`STATUS.md:31`); E14 T8 solo lo confirma.
+- [ ] **Datos y volumen reales de producción.**
+- [ ] **Control del vivo sin red** (S7 de la etapa 1): comprobar en el código y el navegador; el cruce solo leyó el plan.
+- [ ] **Lector de pantalla** sobre las pantallas con «Cargando…».
+
+## 5. Documentos que hay que poner al día
+
+- [x] **Plan de la etapa 1, «Reglas que cambian»:** hecho el 12/11/2026. Se agregaron el modelo de invitación (con Administración y Pastor directos), el suplente del vivo, la agenda pública sin serie y la fecha de la decisión del cambio de horario (11/11/2026). También se corrigió «No quedan decisiones de producto abiertas» en su §6.
+- [x] **Plan, «Queda para después»:** hecho el 12/11/2026. (a) De la sección 3 quedan sin construir el borrado del historial (P16) y los plazos de retención de contenido (P17): agregados. (b) Retirar un equipo invitado con el ensayo en vivo (etapa 5, P9): agregado. Ceder el control a un Responsable de equipo (etapa 10) ya no es diferido: lo construye E15 T9 con aceptación (P15), y así se aclara. La lista final se revisa al cerrar E21 (T7).
+- [x] **`DECISIONS.md`, Google OAuth:** la entrada del 11/11/2026 ya existe (`DECISIONS.md:640-642`); no hay nada que hacer.
+- [ ] **`DECISIONS.md`:** anotar el pedido de toasts del acta §21.4 con su alcance.
+- [ ] **Diagramas de la sección 11 del acta:** redibujar según lo avisa el plan (§3).
+- [ ] **Interruptores por equipo retirados sin conversión** (etapa 2): confirmar que las facultades del único Integrante se dieron a mano después del cambio; hoy no hay registro de que se hizo.
+- [ ] **`STATUS.md`:** pasar a este archivo los «Pendiente para después» sueltos por etapa, y dejar solo el enlace.
+
+---
+
+## 6. Orden de las etapas (confirmado el 12/11/2026)
+
+Sigue la decisión «construir todo, por etapas». Continúa la numeración del [plan](V2-PLAN-ETAPA-1.md), que llega hasta la 11. Cada etapa abre su documento `odd/tasks/<etapa>.md`, rama propia y commits por unidad. El criterio de orden: primero lo que impide usar la app, después lo que afecta al domingo, después lo que depende de lo anterior.
+
+| Etapa | Contenido (origen) | Depende de | Riesgo | En paralelo con |
+| --- | --- | --- | --- | --- |
+| **E12 · Usable en producción** | Sección 1: vínculo cuenta–persona aplicado, alta que crea o busca la persona, Personas vacía, una sola vía para invitar, textos de aprobación, confirmación de publicar, Puestos, Mi área, «Primeros pasos». | Nada. Hay que aplicar la migración `ensure_my_person` (requiere tu «sí»). | Alto en la migración; medio en las pantallas | E13 |
+| **E13 · Defectos y pulido** | Sección 2: D1 a D5 y los hallazgos de severidad 2 y 1. | Nada | Bajo | E12 (cuidar que no toquen las mismas pantallas) |
+| **E14 · Recorridos con datos de prueba** | Sección 4: armar y publicar, asignar y confirmar, y el vivo, con los datos de prueba. Su resultado puede agregar tareas. | Datos de prueba (los prepara otra sesión) y E12 | Bajo (solo mira) | E13 |
+| **E15 · Vivo completo** | Interrumpir y reanudar; cierre con actividad en curso y registro de quién cerró; cambios durante el vivo (aplicar, agrupar, historial); facultad de vivo del Integrante de Programa y cesión del control. | La base de relevo de la etapa 10 (ya hecha) | Alto: cambia el contrato del vivo | E16 |
+| **E16 · Invitaciones: modelo mixto** | Frontera entre acceso directo y aceptación; aceptar o rechazar por equipo; cancelar por equipo; aviso a quien invitó e historial; solicitud con nota; Responsable que pide sumar a otro equipo; apodo y Web Share. | E12 (el vínculo) y la decisión de la frontera | Alto: puerta de entrada | E15 |
+| **E17 · Cuentas y equipos** | Sucesión de Responsable y autonomía de equipo; historial de facultades; directorio para Integrantes; suspensión y eliminación de cuenta; Responsable de participación por reunión; nombres de los equipos Stream. | E16 | Alto: permisos y datos | — |
+| **E18 · Tareas y asignación** | Tareas V2 («No puedo hacerla», «Necesita responsable», recordatorios); función principal y asignación automática; cruces de horario, reemplazo y reuniones idénticas; disponibilidad que no cargó; retirar un equipo invitado ya aceptado. | E17 (facultades) | Medio a alto | — |
+| **E19 · Editor, plantillas y series** | Insertar entre actividades y deslizar para borrar; partes como plantilla; tareas de plantilla con plazo relativo; reuniones habituales, bases y series; creación de reunión; calendario de equipo. | E18 (plazos de tareas) | Medio | — |
+| **E20 · Feedback y repertorio** | Feedback completo (observación, `@`, participación parcial); repertorio previo; lectura de canciones para Sonido y Sonido Stream; cambios de letra con aviso. | E15 (el cierre del vivo) | Medio | E19 |
+| **E21 · Historial, retención y cierre** | Historial de acciones; retención y eliminación de datos; plan de reversión; validación integral (hitos 0 y 10 del acta). | Todas | Medio | — |
+
+**Por qué este orden:**
+- E12 y E13 primero porque sin ellas una cuenta nueva no puede usar la app.
+- E15 antes que las invitaciones porque el vivo es lo que más importa el domingo, y no depende de las otras.
+- E16 y E17 van en ese orden: los permisos del equipo se apoyan en cómo entra la persona.
+- E18 y E19 al final del grueso porque dependen de las facultades y dejan los cambios de modelo de menor uso para después.
+- E14 corre apenas haya datos de prueba y puede reordenar todo lo que sigue.
+
+**Para que dos sesiones no se pisen:** E12 y E13 tocan pantallas parecidas, y E15 y E16 tocan `supabase/`. Si van en paralelo, cada una con rama y carpeta propias, y las migraciones con timestamps que no choquen.
+
+**Confirmado el 12/11/2026:** el orden, la numeración E12 a E21 (los recorridos con datos de prueba son la E14, que no se programa: solo verifica) y las decisiones de abajo.
+
+---
+
+**Decisiones que fijan el contenido de las etapas (12/11/2026):**
+
+- **E16 · Invitaciones:** aceptación por equipo siempre. Entran directas la invitación a Administración y la invitación a Pastor (P2). Es lo más cercano al acta (L661–670) salvo esas dos excepciones. Queda por declarar en «Reglas que cambian» del plan.
+- **E17 · Cuentas y equipos:** «Stream» pasa a llamarse **Transmisión** (video y cámaras) y «Sonido Stream» sigue (audio de la transmisión). La clave interna `stream` no cambia; solo el nombre visible.
+- **Notas (se rehace en E17):** mecanismo propio como el acta: se registra quién pierde y quién recupera acceso al cambiar su equipo o su confirmación; al volver a un equipo no se recuperan las notas. Es alto riesgo (contenido privado). Reemplaza la «simplificación» de la etapa 8.
+- **Suplente del vivo (E15):** al perder la señal el titular, se le **ofrece** el control al suplente y lo acepta con un toque, con ventana exclusiva de 30 s más (60 s desde la última señal; duración confirmada el 12/11/2026). Si no responde, lo puede tomar cualquier persona autorizada.
+- **Pastor como acceso propio:** se confirma tal como está construido.
+
+## 7. Cómo construirlo
+
+El plan detallado de las etapas E12 a E21 está en [V2-PLAN-ETAPAS-12-21](V2-PLAN-ETAPAS-12-21.md): 107 tareas activas (eran 105: E18 pasa de 12 a 15 por P10 y E21 de 7 a 6 por P16), con archivos reales a tocar, pruebas, riesgo, dependencias y la matriz que lleva cada hallazgo del informe a su etapa (sección 13). La lista de archivos por etapa está en su sección 14; los cambios que obliga a otros documentos, en la 15.
+
+- [x] **Preguntas abiertas del plan (sección 16): P1 a P20 respondidas el 12/11/2026.** Respuestas abajo. Reflejadas el 12/11/2026 en el plan de las etapas (cada etapa, §13–§15 y §16, ahora «Decisiones tomadas»), en el plan etapa 1 («Reglas que cambian», «Queda para después» y §6) y en `DECISIONS.md` (seis entradas del 12/11/2026).
+- [ ] **Confirmar las 19 rutas «a confirmar»** del plan al abrir cada etapa.
+- [x] **Corregir el informe:** hecho el 12/11/2026 en las secciones 2, 4 y 5 de este archivo y en las partes C y D del informe (correcciones de la sección 1 del plan).
+
+**Respuestas del 12/11/2026 (P1 a P20):**
+
+| # | Decisión | Efecto |
+| :-: | --- | --- |
+| P1 | Se eligió «sin ventana exclusiva», pero al resolver el choque quedó la regla «se le ofrece y acepta» | Vale el ofrecimiento al suplente con ventana exclusiva de 30 s más (60 s desde la última señal): duración confirmada por el propietario el 12/11/2026 (E15 T1). |
+| P2 | La invitación a Pastor entra directa (confirmado dos veces) | Se suma a Administración como excepción al «aceptación siempre» (E16). |
+| P3 | No se conservan «Otorgar acceso por correo» ni el aumento directo de nivel para equipos | Aceptación por equipo siempre, también para subir de Integrante a Responsable; bajar o sacar de un equipo se aplica directo con aviso (E16 T7). |
+| P4 | Las invitaciones pendientes se convierten en ofertas a aceptar | Conservan su vigencia original; antes se cuenta cuántas hay, con consulta de solo lectura que requiere tu «sí» (E16 T1–T2). |
+| P5 | La única vía para invitar es Personas | «Agregar persona» → «Invitar con acceso»; el panel del Responsable reutiliza el componente; Administración enlaza a Personas (E12 T3). |
+| P6 | Pedir el nombre antes de canjear el enlace | Sin nombre en el perfil, se lleva a «Completá tus datos» (`needs_name`) en vez de crear «Nueva persona» (E12 T4). |
+| P7 | Vos o Administración cargan el directorio, después de E12 | Por la pantalla de Personas; E14 usa datos de prueba en local. |
+| P8 | Nombres según la propuesta del plan | «Inicio», «Mi equipo», «Mis datos», «Disponibilidad» y «Feedback»; título «Equipo · <nombre>» (E13 T10). |
+| P9 | Retirar equipo invitado en el vivo queda para después | Los ensayos todavía no tienen vivo. Se anota en «Queda para después» del plan. |
+| P10 | Entran todas las acciones de tareas | Cancelar, eliminar, reactivar, restaurar y confirmar por actividad en E18. **E18 crece.** |
+| P11 | Desactivación definitiva de la cuenta | Estado «eliminada»; sin borrar la fila de Auth hasta decidir la retención (E17 T8). |
+| P12 | Entra la hora personal de recordatorios | Solo la preferencia, 17:00 por defecto, corte de 24 h (E18 T4). |
+| P13 | La agenda pública no muestra nombre ni número de serie | Contradice el acta (L1786, aprobado en L1833): **declararlo en «Reglas que cambian»**. `AGENTS.md:21` no cambia; se quita la tarea E19 T8 o se reduce. |
+| P14 | Se autoriza cambiar `AGENTS.md:17` para el feedback con menciones | Al abrir E20, con entrada en `DECISIONS.md` y verificación independiente. |
+| P15 | La cesión del control pide aceptación de un toque | Si no acepta, quien cedió conserva el control (E15 T9). |
+| P16 | Se difiere el borrado del historial | E21 hace solo la consulta. |
+| P17 | Solo caduca el aviso a 48 h | No se borra contenido hasta fijar plazos (E21 T4). |
+| P18 | Los diferidos del plan no entran en E12–E21 | Cada uno se decide cuando una reunión real lo necesite dos veces. |
+| P19 | La paleta queda fuera de E12–E21 | Pendiente hasta que cierres el azul en `src/app/tokens.css`. |
+| P20 | «Renovar» la jornada interrumpida significa reanudarla | Como lo desarrolla el acta L2042–2048 (E15 T5). |
+
+**Para aclarar** (lo que las respuestas no resuelven; no se eligió ninguna opción):
+
+- [ ] **P11, alcance de la desactivación.** La opción recomendada decía «sin ingreso ni identidades, datos de perfil borrados, persona y historial conservados»; la respuesta registrada dice solo «estado "eliminada", sin borrar la fila de Auth». ¿Se quitan las identidades de ingreso y se borran los datos del perfil, o solo se bloquea el ingreso? Lo necesita E17 T8.
+- [ ] **P2, quién puede invitar a Pastor con entrada directa.** Hoy invitan a Pastor Administración y Responsable de Programa (`DECISIONS.md`, etapa 3, «Quién invita»). ¿La entrada directa vale para las dos, o solo cuando invita Administración (como la de Administración, que solo ella crea)? Lo necesita E16 T3.
+- [ ] **P15, cesión sin respuesta.** «Si no acepta, quien cedió conserva el control», pero no se dice si la cesión pendiente vence sola (y en cuánto) o queda abierta hasta que quien recibe responda o quien cedió la cancele. Lo necesita E15 T9.
+
+---
+
+## Cómo se mantiene
+
+1. Todo lo que falta entra acá con su origen, aunque sea chico. Si no está acá, no está pendiente.
+2. El orden es de prioridad. Lo primero de la sección 1 es lo próximo; no se salta a la sección 3 sin cerrar lo bloqueante.
+3. Cada tarea que se empieza arranca con una prueba que falle y, si toca datos, pasa por `rls-reviewer`.
+4. Al terminar algo: se tacha acá, se anota en `STATUS.md` con la verificación que sí se hizo y la que no.

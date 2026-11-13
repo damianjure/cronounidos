@@ -3,7 +3,7 @@ import { dateTimeLabel } from "@/lib/date-label";
 import { requireAccess } from "@/lib/auth";
 import { FeedbackForm } from "@/components/feedback-form";
 import { ownFeedbackRequests } from "@/lib/feedback/model";
-export const metadata = { title: "Mi feedback" };
+export const metadata = { title: "Feedback" };
 
 export default async function Feedback({
   searchParams,
@@ -35,7 +35,7 @@ export default async function Feedback({
     <>
       <div className="page-heading">
         <div>
-          <h1>Mi feedback</h1>
+          <h1>Feedback</h1>
           <p className="muted">
             Las solicitudes aparecen a partir de diez minutos después del cierre
             de una reunión.

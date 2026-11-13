@@ -65,6 +65,7 @@ export function editorHeadingSummary({
   endDate,
   totalMinutes,
   published,
+  unpublishedChanges = true,
   busy,
   dirty,
 }: {
@@ -75,6 +76,8 @@ export function editorHeadingSummary({
   endDate: string;
   totalMinutes: number;
   published: boolean;
+  // Draft differs from the published version (defaults to true: the safe wording).
+  unpublishedChanges?: boolean;
   busy: boolean;
   dirty: boolean;
 }) {
@@ -94,12 +97,16 @@ export function editorHeadingSummary({
     // The draft is always what is edited; the pill says whether a published
     // version exists alongside it, the note says what publishing affects.
     draftBadge: published
-      ? "Borrador · hay versión publicada"
+      ? unpublishedChanges || dirty
+        ? "Borrador · hay versión publicada"
+        : "Publicada · sin cambios pendientes"
       : "Borrador · sin publicar",
-    // Unpublished needs no note: the draft pill already says it.
-    publication: published
-      ? "La versión publicada no cambia hasta que publiques."
-      : "",
+    // Unpublished needs no note: the draft pill already says it. Without
+    // pending changes there is nothing to explain either.
+    publication:
+      published && (unpublishedChanges || dirty)
+        ? "La versión publicada no cambia hasta que publiques."
+        : "",
     endForecast: `Finalización prevista ${endLabel}${otherDay} · ${minutes} min`,
     status: busy ? "Guardando…" : dirty ? "Cambios sin guardar" : "Guardado ✓",
   };

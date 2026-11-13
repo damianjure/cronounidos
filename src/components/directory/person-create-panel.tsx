@@ -9,6 +9,10 @@ import { useFormFeedback } from "@/components/form-feedback";
 import { createPerson } from "@/app/(interno)/personas/create-actions";
 import type { PersonCreateResult } from "@/lib/person-create-input";
 import {
+  findPersonMatches,
+  type PersonMatchCandidate,
+} from "@/lib/person-matches";
+import {
   birthdayPartsFromDate,
   buildAccessPayload,
   describeAccess,
@@ -29,6 +33,9 @@ export type PersonCreateOptions = {
   canAdmin: boolean;
   // Birthday and note are private data: only Admin writes them at creation.
   canPrivate?: boolean;
+  // Directory people the user can see: a new person that looks like one of
+  // them is offered as «Usar esta persona» before a duplicate is created.
+  people?: PersonMatchCandidate[];
 };
 export function PersonCreatePanel(options: PersonCreateOptions) {
   const [dirty, setDirty] = useState(false);
@@ -82,11 +89,18 @@ export function PersonCreateForm({
   canContact,
   canAdmin,
   canPrivate = false,
+  people = [],
+  initialValues,
   onDirty,
   onBusy,
   onCancel,
   onAnother,
 }: PersonCreateOptions & {
+  initialValues?: Partial<{
+    firstName: string;
+    lastName: string;
+    email: string;
+  }>;
   onDirty: (dirty: boolean) => void;
   onBusy: (busy: boolean) => void;
   onCancel: () => void;
@@ -95,9 +109,9 @@ export function PersonCreateForm({
   const id = useId();
   const [key] = useState(() => crypto.randomUUID());
   const [values, setValues] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
+    firstName: initialValues?.firstName ?? "",
+    lastName: initialValues?.lastName ?? "",
+    email: initialValues?.email ?? "",
     phone: "",
     active: true,
     accessSpecial: "" as AccessSpecial,
@@ -136,7 +150,12 @@ export function PersonCreateForm({
   const accessEnabled = Boolean(access.special || access.levels.length);
   const teamNames = Object.fromEntries(teams.map((t) => [t.id, t.name]));
   const birthdayParts = birthdayPartsFromDate(values.birthday, values.noYear);
+  const [allowDuplicate, setAllowDuplicate] = useState(false);
+  const matches = findPersonMatches(people, values);
+  const blockedByMatch = matches.length > 0 && !allowDuplicate;
   const update = (name: keyof typeof values, value: string | boolean) => {
+    if (name === "firstName" || name === "lastName" || name === "email")
+      setAllowDuplicate(false);
     setValues((v) => ({ ...v, [name]: value }));
     setConfirm(false);
     onDirty(true);
@@ -223,6 +242,36 @@ export function PersonCreateForm({
               Persona activa
             </label>
           </fieldset>
+          {matches.length > 0 && (
+            <section className="notice" aria-label="Personas parecidas">
+              <h3>¿Ya está en el directorio?</h3>
+              <ul>
+                {matches.map((m) => (
+                  <li key={m.id}>
+                    {m.name}{" "}
+                    <span className="muted">
+                      ({m.reason === "email" ? "mismo correo" : "mismo nombre"})
+                    </span>{" "}
+                    <Link
+                      href={`/personas?view=personas&person=${m.id}`}
+                      onClick={() => onCancel()}
+                    >
+                      Usar esta persona
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {!allowDuplicate && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setAllowDuplicate(true)}
+                >
+                  Crear de todos modos
+                </Button>
+              )}
+            </section>
+          )}
           <fieldset disabled={pending} className="person-create-section">
             <legend>Equipos y funciones</legend>
             <p className="muted">
@@ -457,7 +506,18 @@ export function PersonCreateForm({
               {state.message}
             </p>
           )}
-          {confirm ? (
+          {blockedByMatch ? (
+            <div className="toolbar">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={pending}
+                onClick={onCancel}
+              >
+                Cancelar
+              </Button>
+            </div>
+          ) : confirm ? (
             <section className="notice" aria-label="Confirmar invitación">
               <h3>Revisar antes de invitar</h3>
               <p>
