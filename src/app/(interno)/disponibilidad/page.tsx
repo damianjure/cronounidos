@@ -33,12 +33,14 @@ const errorMessages: Record<string, string> = {
   vincular: "No se pudo vincular la cuenta. Intentá de nuevo.",
   crear: "No se pudo crear tu persona. Intentá de nuevo.",
   crear_ambiguous:
-    "Tu cuenta está aprobada en más de una organización: no podemos elegir por vos. Vinculala con una persona existente.",
+    "Tu cuenta está aprobada en más de una organización: no podemos elegir por vos. Pedile a Administración que la vincule.",
   crear_suggestion:
     "Ya hay una persona con tu correo verificado en el directorio. Confirmá el vínculo sugerido en lugar de crear otra.",
   crear_not_approved:
     "Tu cuenta todavía no está aprobada, así que no se puede crear tu persona.",
   crear_no_profile: "No encontramos tu perfil. Cerrá sesión y volvé a entrar.",
+  crear_needs_name:
+    "Falta tu nombre en el perfil. Completalo en «Completá tus datos» y volvé acá.",
   asignada:
     "Ya te asignaron en esa fecha. Hablá con quien asigna para cambiar tu respuesta.",
   noconsultada: "Esa fecha ya no está en tus consultas.",

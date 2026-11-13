@@ -106,6 +106,7 @@ const ensureReasons = new Set([
   "suggestion",
   "not_approved",
   "no_profile",
+  "needs_name",
 ]);
 // Retries the account's own person creation (E12 T1). The database decides:
 // nothing is accepted from the form and no permission is granted.

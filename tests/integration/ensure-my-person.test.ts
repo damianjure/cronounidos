@@ -162,14 +162,15 @@ it("does not guess between two organizations", async () => {
   expect((await profile(7)).person_id).toBeNull();
 });
 
-it("treats the «Nueva cuenta» placeholder as no name", async () => {
+it("asks for the name instead of inventing «Sin nombre» (placeholder profile)", async () => {
   await user(8);
-  const r = await ensure(8);
-  expect(r.linked).toBe(true);
-  expect(await personName(r.personId!)).toEqual({
-    first_name: "Sin nombre",
-    last_name: "",
+  const people = await count("select count(*) c from public.people");
+  expect(await ensure(8)).toMatchObject({
+    linked: false,
+    reason: "needs_name",
   });
+  expect(await count("select count(*) c from public.people")).toBe(people);
+  expect((await profile(8)).person_id).toBeNull();
 });
 
 it("is not callable without a session", async () => {

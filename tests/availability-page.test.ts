@@ -209,3 +209,10 @@ it("explains a failed creation with a message and no dead end", async () => {
   expect(html).toContain('role="alert"');
   expect(html).toContain("Crear mi persona");
 });
+
+it("tells an account without a name to complete its profile first", async () => {
+  setup(true, null, []);
+  const html = await render({ error: "crear_needs_name" });
+  expect(html).toContain("Falta tu nombre en el perfil");
+  expect(html).toContain('role="alert"');
+});
