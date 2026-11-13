@@ -76,6 +76,7 @@ const mount = (
   positions: ReturnType<typeof position>[],
   closed = false,
   blocks: ReturnType<typeof block>[] = [],
+  leads: unknown[] = [],
 ) => {
   m.access.mockResolvedValue({
     state: "approved",
@@ -89,7 +90,9 @@ const mount = (
               ? view(positions, closed)
               : name === "get_block_staffing"
                 ? blocks
-                : [],
+                : name === "participation_leads"
+                  ? leads
+                  : [],
         }),
       from: () =>
         chain({
@@ -301,4 +304,20 @@ it("does not add that line when there are required posts or nothing pending", as
   expect(await render()).not.toContain("responsables de actividades por");
   mount([]);
   expect(await render()).not.toContain("responsables de actividades por");
+});
+
+const missingLead = {
+  teamId: uid(900),
+  teamName: "Música",
+  chosen: false,
+  canSet: true,
+  personId: null,
+  personName: null,
+  candidates: [],
+};
+it("R-10: an open meeting still asks for the missing lead; a finished one does not", async () => {
+  mount([], false, [], [missingLead]);
+  expect(await render()).toContain("Falta elegir responsable");
+  mount([], true, [], [missingLead]);
+  expect(await render()).not.toContain("Falta elegir responsable");
 });

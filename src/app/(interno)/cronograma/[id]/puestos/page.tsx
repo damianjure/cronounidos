@@ -605,7 +605,7 @@ export default async function Positions({
                     Responsable de participación:{" "}
                     <strong>{lead.personName ?? "ya elegido"}</strong>
                   </p>
-                ) : (
+                ) : view.closed ? null : (
                   <p>
                     <span className="pill">Falta elegir responsable</span>{" "}
                     <span className="muted">
