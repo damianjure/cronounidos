@@ -367,3 +367,33 @@ export const liveResumeOptions = z.object({
   ),
 });
 export type LiveResumeOptions = z.infer<typeof liveResumeOptions>;
+
+// E15 T7: cambios del programa pendientes de aplicar (get_live_pending_changes).
+export const livePendingSummary = z.object({
+  added: z.array(z.string()),
+  removed: z.array(z.string()),
+  changed: z.array(z.string()),
+  reordered: z.boolean(),
+  currentChanged: z.boolean(),
+  currentRemoved: z.boolean(),
+});
+export const livePendingChanges = z.object({
+  pending: z.boolean(),
+  revisionId: z.uuid().optional(),
+  sentAt: instant.optional(),
+  sentByName: z.string().nullable().optional(),
+  isController: z.boolean().optional(),
+  summary: livePendingSummary.optional(),
+});
+export type LivePendingChanges = z.infer<typeof livePendingChanges>;
+// get_live_change_history: who sent / applied / withdrew changes and when.
+export const liveChangeHistory = z.array(
+  z.object({
+    kind: z.enum(["sent", "withdrawn", "applied"]),
+    at: instant,
+    byName: z.string().nullable(),
+    includeCurrent: z.boolean().nullable(),
+    summary: livePendingSummary.nullable(),
+  }),
+);
+export type LiveChangeHistory = z.infer<typeof liveChangeHistory>;

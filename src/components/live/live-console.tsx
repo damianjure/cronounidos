@@ -13,6 +13,7 @@ import {
   durationLabel,
   liveSnapshot,
   liveInterruption,
+  livePendingChanges,
   liveResumeOptions,
   liveFocus,
   liveTiming,
@@ -20,6 +21,7 @@ import {
   blockPeople,
   peopleSummary,
   type LiveInterruption,
+  type LivePendingChanges,
   type LiveResumeOptions,
   type LiveSnapshot,
 } from "@/lib/live/model";
@@ -41,6 +43,7 @@ import {
 } from "@/lib/live/model";
 import { relayNotice, startHeartbeat } from "@/lib/live/relay";
 import { interruptionView } from "@/lib/live/interruption";
+import { pendingChangesView } from "@/lib/live/pending-changes";
 import { sendClientEvent } from "@/lib/client-beacon";
 import { driftMs, updateLatencyMs } from "@/lib/live/diagnostics";
 import { liveReadFailure } from "@/lib/live/errors";
@@ -51,6 +54,7 @@ import { StageMessage } from "./stage-message";
 import { LiveMessageComposer } from "./live-message-composer";
 import { useWakeLock } from "./use-wake-lock";
 import {
+  applyLiveChanges,
   closeInterruptedLive,
   controlLive,
   handOverLive,
@@ -94,6 +98,8 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const [interruption, setInterruption] = useState<LiveInterruption | null>(
     null,
   );
+  const [pendingChanges, setPendingChanges] =
+    useState<LivePendingChanges | null>(null);
   const [resumeOptions, setResumeOptions] = useState<LiveResumeOptions | null>(
     null,
   );
@@ -209,6 +215,20 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             : liveInterruption.safeParse(asked.data);
           if (mounted.current) setInterruption(parsedAsk?.data ?? null);
         } else if (mounted.current) setInterruption(null);
+        if (
+          result.snapshot.canOperate &&
+          (result.snapshot.status === "running" ||
+            result.snapshot.status === "interrupted")
+        ) {
+          const askedChanges = await supabase.current!.rpc(
+            "get_live_pending_changes",
+            { p_meeting: initial.meetingId },
+          );
+          const parsedPending = askedChanges.error
+            ? null
+            : livePendingChanges.safeParse(askedChanges.data);
+          if (mounted.current) setPendingChanges(parsedPending?.data ?? null);
+        } else if (mounted.current) setPendingChanges(null);
         if (
           result.snapshot.status === "interrupted" &&
           result.snapshot.canLead
@@ -555,6 +575,21 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       if (mounted.current) setPending(false);
     }
   }
+  async function applyChanges(includeCurrent: boolean) {
+    if (pending || !online || !pendingChanges?.revisionId) return;
+    setPending(true);
+    try {
+      const result = await applyLiveChanges(
+        initial.meetingId,
+        pendingChanges.revisionId,
+        includeCurrent,
+      );
+      if (!result.ok) setMessage(result.message);
+      await refresh();
+    } finally {
+      if (mounted.current) setPending(false);
+    }
+  }
   async function resume() {
     if (pending || !online || !resumeOptions) return;
     const continuing = resumeOptions.interrupted?.id === resumeChoice;
@@ -663,6 +698,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
     snapshot.status,
     snapshot.canLead,
   );
+  const changes = pendingChangesView(pendingChanges, snapshot.status);
   const requestInterruption = interrupted.canRequest && (
     <details>
       <summary>Interrumpir jornada</summary>
@@ -1281,6 +1317,67 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               </>
             )
           )}
+        </section>
+      )}
+      {changes.show && snapshot.canOperate && (
+        <section
+          className="notice live-pending-changes"
+          aria-label="Cambios del programa"
+          data-testid="live-pending-changes"
+        >
+          <p role="status">
+            <strong>{changes.notice}.</strong>
+            {pendingChanges?.sentByName
+              ? ` Los envió ${pendingChanges.sentByName}.`
+              : ""}
+          </p>
+          <details>
+            <summary>Revisar los cambios</summary>
+            <ul>
+              {changes.lines.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+            {changes.currentQuestion === "changed" && (
+              <p>
+                Hay cambios en la actividad en curso. Podés dejarla como está
+                ejecutándose o aplicarle los cambios también.
+              </p>
+            )}
+            {changes.currentQuestion === "removed" && (
+              <p>
+                Los cambios quitan la actividad en curso. Si los aplicás, esa
+                actividad termina ahora y queda sin actividad en curso.
+              </p>
+            )}
+            {changes.canApply ? (
+              <>
+                {changes.currentQuestion !== "removed" && (
+                  <Button
+                    disabled={pending || !online}
+                    onClick={() => void applyChanges(false)}
+                  >
+                    {changes.currentQuestion === "changed"
+                      ? "Aplicar sin tocar la actividad en curso"
+                      : "Aplicar cambios"}
+                  </Button>
+                )}{" "}
+                {changes.currentQuestion !== "none" && (
+                  <Button
+                    variant="outline"
+                    disabled={pending || !online}
+                    onClick={() => void applyChanges(true)}
+                  >
+                    {changes.currentQuestion === "removed"
+                      ? "Aplicar y quitar la actividad en curso"
+                      : "Aplicar también a la actividad en curso"}
+                  </Button>
+                )}
+              </>
+            ) : (
+              <p className="muted">{changes.blocked}</p>
+            )}
+          </details>
         </section>
       )}
       {interrupted.kind === "interrupted" &&

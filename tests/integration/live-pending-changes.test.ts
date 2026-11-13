@@ -161,7 +161,7 @@ async function live() {
   );
   return { m: published.meetingId, s, draft };
 }
-let version = new Map<string, number>();
+const version = new Map<string, number>();
 async function save(
   m: string,
   d: Snap,

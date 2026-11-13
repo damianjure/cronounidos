@@ -418,3 +418,67 @@ function resumeFailure(m: string) {
             ? "No tenés permiso para esta acción."
             : "No se pudo completar. Revisá tu conexión y volvé a intentar.";
 }
+// E15 T7: enviar y aplicar los cambios del programa durante el vivo.
+export async function sendLiveChanges(
+  meetingId: string,
+): Promise<LiveControlResult> {
+  if (!z.uuid().safeParse(meetingId).success)
+    return { ok: false, message: "Operación inválida." };
+  const access = await requireAccess();
+  if (access.state !== "approved")
+    return { ok: false, message: "Sesión no autorizada." };
+  const { error } = await access.client.rpc("send_live_changes", {
+    p_meeting: meetingId,
+  });
+  if (error) {
+    await recordLiveError(access, "control", "send_changes_failed", meetingId);
+    return { ok: false, message: changesFailure(error.message) };
+  }
+  revalidatePath(`/en-vivo/${meetingId}`);
+  revalidatePath(`/cronograma/${meetingId}`);
+  return { ok: true };
+}
+export async function applyLiveChanges(
+  meetingId: string,
+  revisionId: string,
+  includeCurrent: boolean,
+): Promise<LiveControlResult> {
+  if (
+    !z.uuid().safeParse(meetingId).success ||
+    !z.uuid().safeParse(revisionId).success ||
+    typeof includeCurrent !== "boolean"
+  )
+    return { ok: false, message: "Operación inválida." };
+  const access = await requireAccess();
+  if (access.state !== "approved")
+    return { ok: false, message: "Sesión no autorizada." };
+  const { error } = await access.client.rpc("apply_live_changes", {
+    p_meeting: meetingId,
+    p_revision: revisionId,
+    p_include_current: includeCurrent,
+  });
+  if (error) {
+    await recordLiveError(access, "control", "apply_changes_failed", meetingId);
+    return { ok: false, message: changesFailure(error.message) };
+  }
+  revalidatePath(`/en-vivo/${meetingId}`);
+  revalidatePath(`/cronograma/${meetingId}`);
+  return { ok: true };
+}
+function changesFailure(m: string) {
+  return m.includes("Another operator has control")
+    ? "Solo quien controla el vivo puede aplicar los cambios."
+    : m.includes("Pending changes changed")
+      ? "Los cambios pendientes se actualizaron. Revisalos de nuevo."
+      : m.includes("Current activity removed")
+        ? "Los cambios quitan la actividad en curso: confirmalo para aplicarlos."
+        : m.includes("not running")
+          ? "La jornada no está en curso. Reanudala para aplicar los cambios."
+          : m.includes("Publish permission")
+            ? "Necesitás permiso de publicar para enviar cambios al vivo."
+            : m.includes("not live")
+              ? "La reunión todavía no empezó en vivo."
+              : m.includes("Forbidden")
+                ? "No tenés permiso para esta acción."
+                : "No se pudo completar. Revisá tu conexión y volvé a intentar.";
+}

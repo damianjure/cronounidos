@@ -35,6 +35,8 @@ const session = (publish: { data: unknown; error: unknown }) => {
   const query = {
     select: () => query,
     gte: async () => ({ data: [], error: null }),
+    eq: () => query,
+    maybeSingle: async () => ({ data: null, error: null }),
   };
   m.access.mockResolvedValue({
     state: "approved",
@@ -74,6 +76,8 @@ it("keeps the editor usable with publishing disabled when the lookup is rejected
   const query = {
     select: () => query,
     gte: async () => ({ data: [], error: null }),
+    eq: () => query,
+    maybeSingle: async () => ({ data: null, error: null }),
   };
   m.access.mockResolvedValue({
     state: "approved",
@@ -103,6 +107,8 @@ it("puts «Programas paralelos» after the editor, not above the title", async (
   const query = {
     select: () => query,
     gte: async () => ({ data: [], error: null }),
+    eq: () => query,
+    maybeSingle: async () => ({ data: null, error: null }),
   };
   m.access.mockResolvedValue({
     state: "approved",
