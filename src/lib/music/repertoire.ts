@@ -173,3 +173,16 @@ export const requestList = z.array(
     canAnswer: z.boolean(),
   }),
 );
+
+// Revisión de Multimedia tras corregir una letra (E20 T7).
+export const lyricsReviews = z.array(
+  z.object({
+    songId: z.uuid(),
+    title: z.string(),
+    status: z.enum(["pending", "reviewed"]),
+    via: z.enum(["reviewed", "propresenter"]).nullable(),
+    by: nullableText,
+    at: nullableText,
+    changedAt: z.string(),
+  }),
+);

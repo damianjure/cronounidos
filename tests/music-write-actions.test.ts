@@ -160,3 +160,30 @@ it("avisa sin impedir cuando la canción agregada no tiene letra", async () => {
     "?ok=agregada-sin-letra",
   );
 });
+
+// V2 E20 T7: marcas de revisión de letra de Multimedia.
+import { markLyricsReviewed } from "@/app/(interno)/material/[id]/actions";
+function reviewForm(via: string) {
+  const f = new FormData();
+  f.set("meetingId", meeting);
+  f.set("songId", song);
+  f.set("via", via);
+  return f;
+}
+it.each([
+  ["reviewed", "?ok=letra-revisada"],
+  ["propresenter", "?ok=letra-propresenter"],
+])("«%s» llama a la base con la marca elegida", async (via, url) => {
+  await expect(markLyricsReviewed(reviewForm(via))).rejects.toThrow(url);
+  expect(m.rpc).toHaveBeenCalledWith("mark_lyrics_reviewed", {
+    p_meeting: meeting,
+    p_song: song,
+    p_via: via,
+  });
+});
+it("no ofrece «no requiere actualización»", async () => {
+  await expect(markLyricsReviewed(reviewForm("not_required"))).rejects.toThrow(
+    "?error=datos",
+  );
+  expect(m.rpc).not.toHaveBeenCalled();
+});

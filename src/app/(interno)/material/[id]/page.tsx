@@ -6,15 +6,20 @@ import { externalService } from "@/lib/media-links";
 import { errorText } from "@/lib/music/errors";
 import {
   blockLinks,
+  lyricsReviews,
   materialCapabilities,
   materialView,
 } from "@/lib/music/repertoire";
-import { addLink, addNote, markPrepared } from "./actions";
+import { CopyLyricsButton } from "@/components/copy-lyrics-button";
+import { addLink, addNote, markLyricsReviewed, markPrepared } from "./actions";
 
 const okText: Record<string, string> = {
   preparado: "Bloque marcado como preparado.",
   nota: "Canción y letra cargadas. El bloque vuelve a «Nuevo» hasta que Multimedia lo revise.",
   enlace: "Enlace agregado.",
+  "letra-revisada": "Letra marcada como revisada.",
+  "letra-propresenter":
+    "Marcada como actualizada en ProPresenter: la letra quedó revisada.",
 };
 
 export const metadata = { title: "Material" };
@@ -46,6 +51,10 @@ export default async function Material({
     (await a.client.rpc("list_block_links", { p_meeting: id })).data,
   );
   const linkRows = links.success ? links.data : [];
+  const reviews = lyricsReviews.safeParse(
+    (await a.client.rpc("lyrics_review_status", { p_meeting: id })).data,
+  );
+  const reviewRows = reviews.success ? reviews.data : [];
   // Without the answer, show nothing writable: the actions re-check anyway.
   const capsParsed = materialCapabilities.safeParse(
     (await a.client.rpc("material_capabilities", { p_meeting: id })).data,
@@ -75,6 +84,47 @@ export default async function Material({
           {errorText[query.error] ?? errorText.datos}
         </p>
       )}
+      {reviewRows.length > 0 && (
+        <section className="panel stack" aria-labelledby="lyrics-reviews">
+          <h2 id="lyrics-reviews">Letras corregidas</h2>
+          <ul style={{ margin: 0, paddingLeft: "var(--space-4)" }}>
+            {reviewRows.map((r) => (
+              <li key={r.songId}>
+                <strong>{r.title}</strong>{" "}
+                {r.status === "pending" ? (
+                  <span className="pill" data-tone="pending">
+                    Para revisar
+                  </span>
+                ) : (
+                  <span className="pill">
+                    {r.via === "propresenter"
+                      ? "Actualizada en ProPresenter"
+                      : "Revisada"}
+                    {r.by ? ` por ${r.by}` : ""}
+                  </span>
+                )}
+                {r.status === "pending" && (
+                  <div className="editor-toolbar">
+                    {(
+                      [
+                        ["reviewed", "Revisé la letra"],
+                        ["propresenter", "Actualicé en ProPresenter"],
+                      ] as const
+                    ).map(([via, label]) => (
+                      <form action={markLyricsReviewed} key={via}>
+                        <input type="hidden" name="meetingId" value={id} />
+                        <input type="hidden" name="songId" value={r.songId} />
+                        <input type="hidden" name="via" value={via} />
+                        <SubmitButton variant="outline">{label}</SubmitButton>
+                      </form>
+                    ))}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {view.data.blocks.map((b) => (
         <section
           className="panel stack"
@@ -94,9 +144,12 @@ export default async function Material({
             <div key={s.songId}>
               <h3>{s.title}</h3>
               {s.lyrics ? (
-                <pre className="muted" style={{ whiteSpace: "pre-wrap" }}>
-                  {s.lyrics}
-                </pre>
+                <>
+                  <pre className="muted" style={{ whiteSpace: "pre-wrap" }}>
+                    {s.lyrics}
+                  </pre>
+                  <CopyLyricsButton lyrics={s.lyrics} title={s.title} />
+                </>
               ) : (
                 <p className="muted">Sin letra todavía.</p>
               )}
