@@ -10,7 +10,7 @@ Rama `integ/v2-e12-e13` (E12 + E13 integradas). Stack Supabase local, datos fict
 | `npm run test:rls` | 990/990, 90 archivos |
 | `npm run test:concurrency` | 3/3 |
 | E2E autenticados (`test:e2e:auth:local`) | 134 pasadas, 20 omitidas, 0 fallas. El script corrió la suite completa aunque se le pasaron 7 specs (ignora los argumentos); incluye `editor-queue`, `logout-cache`, `mio-mi-equipo`, `live-control`, `availability`, `hidden-preacher`, `v2-axe` |
-| `tests/e2e/offline-identity.spec.ts` | **no corrió**: falta el navegador de Playwright (`npx playwright install`); descargarlo requiere permiso |
+| `tests/e2e/offline-identity.spec.ts` | 2/2 (escritorio y móvil), tras instalar el navegador de Playwright con permiso del propietario |
 
 ## Recorridos en navegador (móvil 390 px, tema claro, cuenta de administración)
 
@@ -28,9 +28,7 @@ Rama `integ/v2-e12-e13` (E12 + E13 integradas). Stack Supabase local, datos fict
 - **T7, Google real**: requiere que el propietario configure el proveedor en un Supabase de prueba exclusivo.
 - **T8, producción (solo lectura)**: requiere «sí» explícito del propietario.
 - **Vivo con segunda cuenta** (relevo, sin controlador, título para quien no lidera), avisos «Canción agregada» y «Disponibilidad actualizada», avatar, escritorio y tema oscuro manual: sin recorrer.
-- **offline-identity**: ver arriba.
 
 ## Hallazgos nuevos
 
 1. El runner `scripts/run-auth-e2e-local.mjs` ignora los specs que se le pasan: siempre corre todo (~12 min).
-2. `tests/e2e/offline-identity.spec.ts` necesita el navegador de Playwright instalado.
