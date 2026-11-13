@@ -7,7 +7,12 @@ import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { loadNavContext } from "@/lib/nav-context";
 import { areaTeamSchema, manageableTeamsSchema } from "@/lib/area-prep";
-import { facultiesFor } from "@/lib/member-faculties";
+import {
+  facultiesFor,
+  facultyEventLine,
+  facultyHelp,
+  facultyHistorySchema,
+} from "@/lib/member-faculties";
 import { levelLabel } from "@/lib/area-roles";
 import { SubmitButton } from "@/components/submit-button";
 import {
@@ -69,6 +74,10 @@ export default async function AreaTeam({
     area.teamId,
   );
   const t = team.data;
+  const historyRead = facultyHistorySchema.safeParse(
+    (await a.client.rpc("list_faculty_history", { p_team: area.teamId })).data,
+  );
+  const history = historyRead.success ? historyRead.data : [];
   // Invitations of this team. A failed read just leaves the panel empty: RLS
   // already limits each list to what this person may manage.
   const day = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
@@ -233,6 +242,7 @@ export default async function AreaTeam({
                           defaultChecked={m.faculties.includes(f.key)}
                         />{" "}
                         {f.label}
+                        <span className="muted"> — {facultyHelp(f.key)}</span>
                       </label>
                     ))}
                   </fieldset>
@@ -260,6 +270,18 @@ export default async function AreaTeam({
             </li>
           ))}
         </ul>
+      </section>
+      <section className="panel" aria-labelledby="history-title">
+        <h2 id="history-title">Historial de facultades</h2>
+        {history.length === 0 ? (
+          <p className="muted">Todavía no se activó ninguna facultad.</p>
+        ) : (
+          <ul className="member-list">
+            {history.map((e, i) => (
+              <li key={i}>{facultyEventLine(e)}</li>
+            ))}
+          </ul>
+        )}
       </section>
       {t.canNameResponsible && (
         <section className="panel" aria-labelledby="responsible-title">

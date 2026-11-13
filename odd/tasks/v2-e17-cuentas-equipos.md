@@ -22,7 +22,7 @@ Reglas del propietario: no push/PR/merge; nada a producción ni consulta a produ
 | T | S | Ruta | Estado | Commit |
 | --- | --- | --- | --- | --- |
 | T1 | S1 | inline · rls-reviewer | hecha (RED→GREEN, 4 pruebas; rls-reviewer sin hallazgos altos ni medios) | ver commit |
-| T2 | S2 | inline · rls-reviewer | pendiente | — |
+| T2 | S2 | inline · rls-reviewer | hecha (RED→GREEN, 6+2 pruebas) | ver commit |
 | T3 | S3 | inline · rls-reviewer · verificación independiente | pendiente | — |
 | T4 | S4 | inline | pendiente | — |
 | T5 | S5 | inline · rls-reviewer | pendiente | — |
@@ -39,3 +39,4 @@ Reglas del propietario: no push/PR/merge; nada a producción ni consulta a produ
 - L1 (13/11/2026, pedido original de la sesión que me abrió): «Construí la etapa E17 «Cuentas y equipos» de Crono Unidos V2. Está definida en `docs/V2-PLAN-ETAPAS-12-21.md` §8 (requisitos, 12 tareas, archivos, datos, pruebas, riesgo). […] Las migraciones son aditivas, usan los timestamps reservados para E17 en el plan §0.1, y pasan por el agente `rls-reviewer` antes de commitear. El riesgo de la etapa es alto: pedí verificación independiente en las tareas que toquen permisos, cuentas o datos. […] NO hagas push, PR ni merge. NO apliques ninguna migración a producción ni consultes la base de producción (el proyecto Supabase `ivmhgizuofxdvvvzdxnl`) sin un «sí» explícito del propietario […] Solo se usa el Supabase local […]. E15 (vivo completo) corre en paralelo en otra rama y otra sesión: no toques sus archivos (consola del vivo, `live_*`).»
 - L2: Docker apagado: todas las pruebas de base corren en PGlite (`tests/integration`, `npm run test:rls`).
 - L3: T1. Migración `20261123090000`. `rls-reviewer`: tres bajos aceptados (si ya existe otro equipo «Transmisión» el UPDATE lo salta y queda «Stream»; un equipo suelto «Transmisión» se resuelve como `stream`; el renombre de datos existentes no tiene prueba porque PGlite aplica todo desde cero). Prueba antigua cambiada a propósito: `program-area-seed` espera «Transmisión» en una organización nueva.
+- L4: T2. Migración `20261123100000`: `private.member_faculty_events` (sin FK, RLS activada, sin grants), disparador sobre insert/delete de `member_faculties` (volver a activar una ya activa es UPDATE: no registra), `list_faculty_history(p_team)` para quien gestiona facultades. Pantalla: lista y explicación por facultad en «Equipo del área». `rls-reviewer` sin altos ni medios; bajo corregido (RLS). Sin prueba: camino de Programa sobre equipo sin Responsable ni otra organización (lo cubre `can_manage_faculties`, ya probado en `v2-programa-equipos`).
