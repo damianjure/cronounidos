@@ -59,7 +59,7 @@ La regla se evalúa al crear, al gestionar y otra vez al canjear (si quien invit
 | Ensayo de equipo | sí | no | su equipo y equipos con invitación aceptada | solo si está asignado o es del equipo dueño | no | nunca |
 | Programa paralelo (hija) | sí | sí | quien la planifica o participa | quien participa; el resto ve «Otra actividad en curso» | según participación | no aparece |
 | Nombre del predicador oculto | sí | sí (y es quien lo oculta, junto con Administración) | solo Responsable de Multimedia | «Predicador» | sí | no |
-| Notas entre equipos | notas generales sí; las que mencionan a alguien, no | si su equipo es destinatario | si su equipo es destinatario | si su equipo es destinatario; si la nota va ligada a una reunión, solo quien está confirmado en ella | no | no |
+| Notas entre equipos (quien sale de un equipo no recupera al volver las notas anteriores) | notas generales sí; las que mencionan a alguien, no | si su equipo es destinatario | si su equipo es destinatario | si su equipo es destinatario; si la nota va ligada a una reunión, solo quien está confirmado en ella | no | no |
 
 ## 5. Relevo del vivo (etapa 10)
 
@@ -77,7 +77,19 @@ sequenceDiagram
   C->>S: puede volver a tomarlo si su acceso lo permite
 ```
 
-Sin traspaso automático ni cadena de suplentes. El suplente solo destaca el aviso. Si nadie lo toma: «El vivo está sin controlador»; Administración siempre puede cerrar la reunión. Quién puede tomar el control no cambió: Administración, Responsable de Programa o quien tenga la facultad de control del vivo.
+Con 30 a 59 s sin señal, si hay suplente solo él puede tomar el control («Tomar el control» con aviso); a los 60 s se abre a todas las personas habilitadas. Sin suplente no hay ventana: toma la primera persona habilitada. No hay traspaso automático ni cadena de suplentes. Si nadie lo toma: «El vivo está sin controlador»; Administración siempre puede cerrar la reunión.
+
+**Quién puede tomar, recibir o iniciar y cerrar (E15):**
+
+| Quién | Inicia y cierra | Toma el control | Recibe una cesión | Cede, interrumpe y envía cambios |
+| --- | --- | --- | --- | --- |
+| Administración, Responsable de Programa | Sí | Sí, también con el control en uso | Sí | Sí |
+| Integrante de Programa con la facultad de vivo | Solo si está confirmado en esa reunión | Control libre o perdido (en la ventana del suplente, solo si es el suplente), confirmado | Sí, confirmado | No |
+| Responsable de otro equipo con la facultad | No | No directamente | Sí, confirmado en esa reunión | No |
+
+**Cesión:** quien controla (o Administración) ofrece el control a una persona de la lista; la oferta vale 2 minutos y solo mientras siga el mismo control. Hasta que la persona acepta con un toque, el control no cambia. Si no acepta, la rechaza o vence, sigue quien cedió. Cualquier persona habilitada puede tomar el control igual y eso anula la oferta.
+
+**Se pierde el control** si se quita la facultad de vivo (aviso único) o si quien debe estar confirmado deja de estarlo en esa reunión; en ambos casos el control queda libre.
 
 ## 6. Lo que sigue igual
 

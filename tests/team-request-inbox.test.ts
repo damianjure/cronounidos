@@ -84,6 +84,57 @@ it("unapproved session cannot mutate", async () => {
   expect((await resolveTeamRequest({}, f)).error).toBeTruthy();
   expect(m.rpc).not.toHaveBeenCalled();
 });
+it("adds the note of each pending request the caller may read, and a failed note read never blocks the list", async () => {
+  const rpc = vi.fn().mockImplementation(async (name: string) =>
+    name === "list_team_join_requests"
+      ? {
+          data: [{ id, personName: "Ana Prueba", teamName: "Música" }],
+          error: null,
+        }
+      : { data: [{ id, note: "Toco la guitarra" }], error: null },
+  );
+  const ok = await loadTeamRequestInbox(
+    { rpc } as unknown as SupabaseClient,
+    "org",
+    null,
+  );
+  expect(ok.rows[0].note).toBe("Toco la guitarra");
+  expect(rpc).toHaveBeenCalledWith("team_join_request_notes", {
+    p_org: "org",
+    p_team: null,
+  });
+  const failing = vi.fn().mockImplementation(async (name: string) =>
+    name === "list_team_join_requests"
+      ? {
+          data: [{ id, personName: "Ana Prueba", teamName: "Música" }],
+          error: null,
+        }
+      : { data: null, error: { message: "x" } },
+  );
+  const r = await loadTeamRequestInbox(
+    { rpc: failing } as unknown as SupabaseClient,
+    "org",
+    null,
+  );
+  expect(r.error).toBeNull();
+  expect(r.rows[0].note).toBeUndefined();
+});
+it("shows the note under the request", () => {
+  const html = renderToStaticMarkup(
+    createElement(TeamRequestInbox, {
+      rows: [
+        {
+          id,
+          personName: "Ana Prueba",
+          teamName: "Música",
+          note: "Toco la guitarra",
+        },
+      ],
+      error: null,
+    }),
+  );
+  expect(html).toContain("Toco la guitarra");
+});
 it("renders names and independent accessible approve/reject controls", () => {
   const html = renderToStaticMarkup(
     createElement(TeamRequestInbox, {

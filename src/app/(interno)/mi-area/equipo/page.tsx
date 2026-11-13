@@ -1,12 +1,18 @@
 import { loadTeamRequestInbox } from "@/lib/team-request-inbox";
 import { TeamRequestInbox } from "@/components/team-request-inbox";
+import { CrossTeamRequest } from "@/components/cross-team-request";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { loadNavContext } from "@/lib/nav-context";
 import { areaTeamSchema, manageableTeamsSchema } from "@/lib/area-prep";
-import { facultiesFor } from "@/lib/member-faculties";
+import {
+  facultiesFor,
+  facultyEventLine,
+  facultyHelp,
+  facultyHistorySchema,
+} from "@/lib/member-faculties";
 import { levelLabel } from "@/lib/area-roles";
 import { SubmitButton } from "@/components/submit-button";
 import {
@@ -30,7 +36,8 @@ const messages: Record<string, string> = {
   quitada: "Persona quitada del área.",
   facultades: "Facultades guardadas.",
   "equipo-creado": "Equipo creado.",
-  responsable: "Responsable actualizado.",
+  responsable:
+    "Listo. Si nombraste a alguien, la persona tiene que aceptar antes de que el equipo pase a ser autónomo; hasta entonces sigue como estaba.",
   autorizado: "Autorización de Programa actualizada.",
 };
 
@@ -68,6 +75,10 @@ export default async function AreaTeam({
     area.teamId,
   );
   const t = team.data;
+  const historyRead = facultyHistorySchema.safeParse(
+    (await a.client.rpc("list_faculty_history", { p_team: area.teamId })).data,
+  );
+  const history = historyRead.success ? historyRead.data : [];
   // Invitations of this team. A failed read just leaves the panel empty: RLS
   // already limits each list to what this person may manage.
   const day = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
@@ -85,7 +96,7 @@ export default async function AreaTeam({
       .eq("org_id", a.orgId),
     a.client
       .from("member_invite_links")
-      .select("id,created_at,expires_at,cancelled_at,redeemed_at")
+      .select("id,created_at,expires_at,cancelled_at,redeemed_at,reference")
       .eq("org_id", a.orgId)
       .eq("team_id", area.teamId)
       .order("created_at", { ascending: false }),
@@ -129,7 +140,21 @@ export default async function AreaTeam({
     state: memberLinkState(l as never),
     createdAt: day(l.created_at as string),
     until: day(l.expires_at as string),
+    reference: (l.reference as string | null) ?? null,
   }));
+  // E16 T9: the other active teams a Responsable can ask for their people.
+  const otherTeams = (
+    (
+      await a.client
+        .from("teams")
+        .select("id,name,active")
+        .eq("org_id", a.orgId)
+        .eq("active", true)
+    ).data ?? []
+  )
+    .filter((x) => x.id !== area.teamId)
+    .map((x) => ({ id: x.id as string, name: x.name as string }))
+    .sort((x, y) => x.name.localeCompare(y.name, "es"));
   const faculties = facultiesFor(t.isProgramTeam);
   const namable = [
     ...t.members.filter((m) => m.level === "collaborator"),
@@ -185,6 +210,7 @@ export default async function AreaTeam({
         </nav>
       )}
       <TeamRequestInbox {...teamRequests} />
+      <CrossTeamRequest people={roster} teams={otherTeams} />
       <TeamInvitations
         team={area.teamId}
         roster={roster}
@@ -217,6 +243,7 @@ export default async function AreaTeam({
                           defaultChecked={m.faculties.includes(f.key)}
                         />{" "}
                         {f.label}
+                        <span className="muted"> — {facultyHelp(f.key)}</span>
                       </label>
                     ))}
                   </fieldset>
@@ -245,9 +272,26 @@ export default async function AreaTeam({
           ))}
         </ul>
       </section>
+      <section className="panel" aria-labelledby="history-title">
+        <h2 id="history-title">Historial de facultades</h2>
+        {history.length === 0 ? (
+          <p className="muted">Todavía no se activó ninguna facultad.</p>
+        ) : (
+          <ul className="member-list">
+            {history.map((e, i) => (
+              <li key={i}>{facultyEventLine(e)}</li>
+            ))}
+          </ul>
+        )}
+      </section>
       {t.canNameResponsible && (
         <section className="panel" aria-labelledby="responsible-title">
           <h2 id="responsible-title">Nombrar Responsable</h2>
+          <p className="muted">
+            La persona recibe un aviso y tiene que aceptar. Hasta que acepte, el
+            equipo se gestiona como hasta ahora; al aceptar pasa a ser autónomo
+            y conserva las facultades de sus Integrantes.
+          </p>
           <form action={setTeamResponsible}>
             <input type="hidden" name="team" value={area.teamId} />
             <input type="hidden" name="enabled" value="on" />

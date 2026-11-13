@@ -12,7 +12,7 @@ import {
   specialRoleLabel,
   type SpecialRole,
 } from "@/lib/area-roles";
-import { saveMemberAccess } from "../actions";
+import { deleteMemberAccount, saveMemberAccess } from "../actions";
 
 type Profile = {
   display_name: string;
@@ -92,7 +92,17 @@ export default async function AdminMemberCard({
     grants.error
   )
     throw new Error("No se pudo cargar la ficha.");
-  if (!member.data) notFound();
+  if (!member.data || member.data.status === "deleted") notFound();
+  const { data: preview } = await a.client.rpc("account_deletion_preview", {
+    p_org: a.orgId,
+    p_user: userId,
+  });
+  const effects = (preview ?? {}) as {
+    future_assignments?: number;
+    open_tasks?: number;
+    leads_teams?: string[];
+    member_teams?: string[];
+  };
   const profile = member.data.profiles as unknown as Profile;
   const pending = member.data.status === "pending";
   const levelOf = (team: string) =>
@@ -119,7 +129,11 @@ export default async function AdminMemberCard({
       <AdminTabs current="personas" />
       {flags.error && (
         <p role="alert" className="notice error">
-          No se pudo guardar la ficha. Revisá los datos e intentá de nuevo.
+          {flags.error === "eliminar-confirmar"
+            ? "Para eliminar la cuenta tenés que marcar la confirmación."
+            : flags.error === "eliminar"
+              ? "No se pudo eliminar la cuenta."
+              : "No se pudo guardar la ficha. Revisá los datos e intentá de nuevo."}
         </p>
       )}
       {flags.ok && (
@@ -215,6 +229,46 @@ export default async function AdminMemberCard({
           </p>
         )}
       </section>
+      {userId !== a.user.id && (
+        <section
+          className="panel"
+          style={{ marginTop: 24 }}
+          aria-label="Eliminar cuenta"
+        >
+          <h2>Eliminar cuenta</h2>
+          <p className="muted">
+            Es una desactivación definitiva: la persona deja de poder ingresar y
+            no hay forma de reactivarla. Su ficha en el directorio y su
+            historial se conservan.
+          </p>
+          <ul>
+            <li>
+              Asignaciones futuras que quedan para revisión:{" "}
+              {effects.future_assignments ?? 0}
+            </li>
+            <li>Tareas abiertas asignadas: {effects.open_tasks ?? 0}</li>
+            {(effects.leads_teams ?? []).length > 0 && (
+              <li>
+                Deja sin Responsable a: {(effects.leads_teams ?? []).join(", ")}
+              </li>
+            )}
+            {(effects.member_teams ?? []).length > 0 && (
+              <li>Sale de: {(effects.member_teams ?? []).join(", ")}</li>
+            )}
+          </ul>
+          <form action={deleteMemberAccount}>
+            <input type="hidden" name="orgId" value={a.orgId} />
+            <input type="hidden" name="userId" value={userId} />
+            <label className="field">
+              <span>
+                <input type="checkbox" name="confirm" /> Entiendo que es
+                definitivo y quiero eliminar esta cuenta
+              </span>
+            </label>
+            <SubmitButton>Eliminar cuenta</SubmitButton>
+          </form>
+        </section>
+      )}
     </>
   );
 }

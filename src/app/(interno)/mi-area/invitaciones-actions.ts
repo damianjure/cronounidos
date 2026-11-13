@@ -4,7 +4,7 @@ import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { appBaseUrl } from "@/lib/app-path";
 import { sendDirectoryInvitation } from "@/lib/directory-invitation";
-import { memberLinkUrl } from "@/lib/invitations";
+import { memberLinkUrl, referenceFromForm } from "@/lib/invitations";
 import type { FormResult } from "@/lib/ux-forms";
 
 // Every action only forwards to a SECURITY DEFINER function that decides who
@@ -103,7 +103,11 @@ export async function createTeamLink(
   const a = await requireAccess();
   if (a.state !== "approved") return { message: "Volvé a ingresar." };
   const created = await a.client
-    .rpc("create_member_link", { p_org: a.orgId, p_team: team.data })
+    .rpc("create_member_link", {
+      p_org: a.orgId,
+      p_team: team.data,
+      p_reference: referenceFromForm(form),
+    })
     .then(
       (r) => r,
       () => ({ data: null, error: { message: "" } }),

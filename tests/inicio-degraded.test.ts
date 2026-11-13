@@ -55,7 +55,7 @@ beforeEach(() => {
     client: { from: m.from, rpc: m.rpc },
   });
 });
-const render = async () => renderToStaticMarkup(await Dashboard());
+const render = async () => renderToStaticMarkup(await Dashboard({}));
 
 it("keeps the page when one card query fails and flags only that card", async () => {
   setup({ upcoming: { data: null, error: failure } });

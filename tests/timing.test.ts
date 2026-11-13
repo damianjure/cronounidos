@@ -51,6 +51,7 @@ it("compara inicio y duración previstos con los reales, en minutos", () => {
       onTime: false,
       executed: true,
       free: false,
+      endedByClose: false,
     },
     {
       name: "Mensaje",
@@ -63,6 +64,7 @@ it("compara inicio y duración previstos con los reales, en minutos", () => {
       onTime: true,
       executed: true,
       free: false,
+      endedByClose: false,
     },
     {
       name: "Cierre",
@@ -75,6 +77,7 @@ it("compara inicio y duración previstos con los reales, en minutos", () => {
       onTime: false,
       executed: false,
       free: false,
+      endedByClose: false,
     },
   ]);
 });
@@ -128,4 +131,44 @@ it("lista el tiempo libre como Libre y no lo cuenta como actividad", () => {
     plannedMinutes: 35,
   });
   expect(timingRows(meeting).rows.every((r) => !r.free)).toBe(true);
+});
+
+it("E15: una actividad cortada por el cierre se marca y se sabe quién cerró; los informes viejos siguen leyéndose", () => {
+  const meeting = timingReport.parse([
+    {
+      meetingId: "00000000-0000-4000-8000-000000000001",
+      title: "Reunión",
+      date: "2030-01-05",
+      plannedStart: "2030-01-05T13:00:00Z",
+      startedAt: "2030-01-05T13:02:00Z",
+      closedAt: "2030-01-05T13:30:00Z",
+      closedBy: "Ana",
+      plannedSeconds: 1800,
+      actualSeconds: 1680,
+      blocks: [
+        {
+          name: "Mensaje",
+          plannedStart: "2030-01-05T13:10:00Z",
+          plannedSeconds: 1200,
+          actualStart: "2030-01-05T13:14:00Z",
+          actualSeconds: 960,
+          endedByClose: true,
+        },
+      ],
+    },
+    {
+      meetingId: "00000000-0000-4000-8000-000000000002",
+      title: "Vieja",
+      date: "2029-01-05",
+      plannedStart: "2029-01-05T13:00:00Z",
+      startedAt: "2029-01-05T13:00:00Z",
+      closedAt: "2029-01-05T14:00:00Z",
+      plannedSeconds: 600,
+      actualSeconds: 3600,
+      blocks: [],
+    },
+  ]);
+  expect(meeting[0].closedBy).toBe("Ana");
+  expect(timingRows(meeting[0]).rows[0].endedByClose).toBe(true);
+  expect(meeting[1].closedBy).toBeNull();
 });

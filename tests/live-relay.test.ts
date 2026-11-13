@@ -11,6 +11,17 @@ const base: LiveRelay = {
   lost: false,
   substituteName: null,
   isSubstitute: false,
+  offerActive: false,
+  offerSecondsLeft: null,
+  controlRevoked: false,
+  controlRevokedReason: null,
+  handover: {
+    pending: false,
+    toMe: false,
+    byMe: false,
+    toName: null,
+    secondsLeft: 0,
+  },
 };
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -41,6 +52,31 @@ it("qué ve cada consola", () => {
       0,
     ),
   ).toMatchObject({ kind: "lost", highlighted: true });
+});
+
+it("E15: el ofrecimiento al suplente se ve distinto para él y para los demás, y su cuenta regresiva sigue corriendo", () => {
+  const offered = {
+    ...base,
+    lost: true,
+    silentSeconds: 40,
+    substituteName: "Pedro",
+    offerActive: true,
+    offerSecondsLeft: 20,
+  };
+  expect(relayNotice({ ...offered, isSubstitute: true }, 0)).toMatchObject({
+    kind: "lost",
+    highlighted: true,
+    offered: true,
+  });
+  expect(relayNotice(offered, 5000)).toMatchObject({
+    offered: true,
+    highlighted: false,
+    substituteName: "Pedro",
+    offerSecondsLeft: 15,
+  });
+  expect(
+    relayNotice({ ...offered, offerActive: false, offerSecondsLeft: null }, 0),
+  ).toMatchObject({ offered: false, offerSecondsLeft: null });
 });
 
 it("la señal se manda enseguida y cada pocos segundos, sin solaparse", async () => {
@@ -85,4 +121,52 @@ it("sin red no manda ni rompe, y retoma al volver", async () => {
     expect.objectContaining({ isMe: true }),
   );
   stop();
+});
+
+it("E15 T8: el aviso «Ya no tenés el control» llega en el relay y sin él no se muestra", async () => {
+  const { liveRelay } = await import("@/lib/live/model");
+  const { controlRevoked: _drop, ...rest } = base;
+  void _drop;
+  expect(liveRelay.parse(rest).controlRevoked).toBe(false);
+  expect(
+    liveRelay.parse({ ...rest, controlRevoked: true }).controlRevoked,
+  ).toBe(true);
+});
+
+it("E15 T9: la cesión pendiente llega en el relay y sin ella no hay oferta", async () => {
+  const { liveRelay } = await import("@/lib/live/model");
+  const { handover: _drop, ...rest } = base;
+  void _drop;
+  expect(liveRelay.parse(rest).handover).toMatchObject({
+    pending: false,
+    toMe: false,
+    byMe: false,
+    secondsLeft: 0,
+  });
+  expect(
+    liveRelay.parse({
+      ...rest,
+      handover: {
+        pending: true,
+        toMe: true,
+        byMe: false,
+        toName: "Rita",
+        secondsLeft: 90,
+      },
+    }).handover,
+  ).toMatchObject({ pending: true, toMe: true, secondsLeft: 90 });
+});
+
+it("E15 T10: el relay dice por qué se perdió el control", async () => {
+  const { liveRelay } = await import("@/lib/live/model");
+  expect(
+    liveRelay.parse({
+      ...base,
+      controlRevoked: true,
+      controlRevokedReason: "confirmation",
+    }).controlRevokedReason,
+  ).toBe("confirmation");
+  const { controlRevokedReason: _d, ...rest } = base;
+  void _d;
+  expect(liveRelay.parse(rest).controlRevokedReason).toBeNull();
 });

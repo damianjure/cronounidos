@@ -27,6 +27,7 @@ import {
   justifyConflict,
   adjustPosition,
   replaceBlockPerson,
+  setParticipationLead,
 } from "./actions";
 const labels = {
   pending: "Pendiente",
@@ -49,6 +50,14 @@ const coverageStateLabel = (c: ReturnType<typeof coverageProgress>): string =>
         : c.criticalMissing
           ? "Falta confirmar un puesto crítico"
           : "Cobertura parcial";
+type ParticipationLead = {
+  teamId: string;
+  personId: string | null;
+  personName: string | null;
+  chosen: boolean;
+  canSet: boolean;
+  candidates: { id: string; name: string }[];
+};
 export const metadata = { title: "Puestos" };
 
 export default async function Positions({
@@ -83,6 +92,17 @@ export default async function Positions({
   if (blockResult.error)
     throw new Error("No se pudieron consultar los responsables.");
   const blockPeople = blockStaffing.parse(blockResult.data);
+  // E17 T11: Responsable de participación por equipo. Si la lectura falla, la
+  // pantalla sigue sin esa parte (no bloquea nada).
+  const leadResult = await access.client.rpc("participation_leads", {
+    p_meeting: id,
+  });
+  const leadByTeam = new Map(
+    (Array.isArray(leadResult.data)
+      ? (leadResult.data as ParticipationLead[])
+      : []
+    ).map((l) => [l.teamId, l]),
+  );
   // Same day the database checks: draft, else published, else the meeting row.
   const meetingRow = await access.client
     .from("meetings")
@@ -376,6 +396,49 @@ export default async function Positions({
       {view.teams.map((team) => (
         <section className="panel" key={team.id} style={{ marginTop: 24 }}>
           <h2>{team.name}</h2>
+          {(() => {
+            const lead = leadByTeam.get(team.id);
+            if (!lead) return null;
+            return (
+              <div aria-label={`Responsable de participación de ${team.name}`}>
+                {lead.chosen ? (
+                  <p>
+                    Responsable de participación:{" "}
+                    <strong>{lead.personName ?? "ya elegido"}</strong>
+                  </p>
+                ) : (
+                  <p>
+                    <span className="pill">Falta elegir responsable</span>{" "}
+                    <span className="muted">
+                      No impide publicar. Se elige entre quienes dijeron
+                      «puedo».
+                    </span>
+                  </p>
+                )}
+                {lead.canSet && !view.closed && (
+                  <form action={setParticipationLead} className="auth-form">
+                    <input type="hidden" name="meetingId" value={id} />
+                    <input type="hidden" name="teamId" value={team.id} />
+                    <label className="field">
+                      Responsable de participación
+                      <select
+                        name="personId"
+                        defaultValue={lead.personId ?? ""}
+                      >
+                        <option value="">Sin elegir</option>
+                        {lead.candidates.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <SubmitButton variant="outline">Guardar</SubmitButton>
+                  </form>
+                )}
+              </div>
+            );
+          })()}
           {team.configure && !view.closed && (
             <details>
               <summary>Agregar puestos</summary>

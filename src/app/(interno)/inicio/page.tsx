@@ -34,6 +34,9 @@ import {
   type ConfirmationRow,
 } from "@/lib/confirmations/model";
 import { respondInvitation } from "../ensayos/actions";
+import { InvitationOffers } from "@/components/invitation-offers";
+import { ResponsibleProposals } from "@/components/responsible-proposals";
+import { offerList, offerResultMessage } from "@/lib/invitation-offers";
 import { loadNavContext } from "@/lib/nav-context";
 import { isProducer } from "@/lib/nav";
 import { areaOverviewSchema } from "@/lib/area-prep";
@@ -46,7 +49,12 @@ import {
 } from "@/lib/home-admin";
 export const metadata = { title: "Inicio" };
 
-export default async function Dashboard() {
+export default async function Dashboard({
+  searchParams,
+}: {
+  searchParams?: Promise<{ oferta?: string }>;
+}) {
+  const offerResult = offerResultMessage((await searchParams)?.oferta);
   const access = await requireAccess();
   if (access.state !== "approved") return null;
   await resumeMemberLink();
@@ -364,10 +372,62 @@ export default async function Dashboard() {
     .safeParse(
       (await access.client.rpc("my_rehearsal_invitations")).data ?? [],
     );
+  // E16: the teams of an invitation are offers; one block, each team apart.
+  const offers = offerList.safeParse(
+    (await access.client.rpc("my_invitation_offers")).data ?? [],
+  );
+  // E17 T3: pending proposals to be Responsable of a team (RLS: only mine).
+  const proposalRows =
+    (
+      await access.client
+        .from("team_responsible_proposals")
+        .select("id,team_id,proposed_by")
+        .eq("user_id", access.user.id)
+        .eq("status", "pending")
+    ).data ?? [];
+  const proposalTeams = proposalRows.length
+    ? ((
+        await access.client
+          .from("teams")
+          .select("id,name")
+          .in(
+            "id",
+            proposalRows.map((r) => r.team_id as string),
+          )
+      ).data ?? [])
+    : [];
+  const proposals = proposalRows.map((r) => ({
+    id: r.id as string,
+    team:
+      (proposalTeams.find((t) => t.id === r.team_id)?.name as string) ??
+      "un equipo",
+    proposedBy: null as string | null,
+  }));
+  const heldTeams =
+    offers.success && offers.data.length > 0
+      ? ((
+          await access.client
+            .from("area_roles")
+            .select("team_id")
+            .eq("user_id", access.user.id)
+        ).data ?? [])
+      : [];
   const todoInCard =
     canEdit && !!nextMeeting && !!nextCard && !hideNextCard && todo.length > 0;
   return (
     <>
+      <ResponsibleProposals proposals={proposals} />
+      {offerResult ? (
+        <p
+          className={`notice${/^Acept|^Rechaz/.test(offerResult) ? "" : " error"}`}
+          role="status"
+        >
+          {offerResult}
+        </p>
+      ) : null}
+      {offers.success ? (
+        <InvitationOffers offers={offers.data} accepted={heldTeams.length} />
+      ) : null}
       {rehearsalInvites.success && rehearsalInvites.data.length > 0 ? (
         <section
           className="panel rehearsal-invite"

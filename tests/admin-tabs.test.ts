@@ -49,7 +49,7 @@ const mount = () => {
         const c: Record<string, unknown> = {};
         let notPending = false;
         for (const k of ["select", "eq", "order", "in"]) c[k] = () => c;
-        c.neq = () => {
+        c.neq = c.not = () => {
           notPending = true;
           return c;
         };

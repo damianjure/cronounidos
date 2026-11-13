@@ -6,9 +6,11 @@ export const liveSnapshot = z.object({
   revisionId: z.uuid(),
   timezone: z.string(),
   version: z.number().int().nonnegative(),
-  status: z.enum(["ready", "running", "finished"]),
+  status: z.enum(["ready", "running", "interrupted", "finished"]),
   canOperate: z.boolean(),
   canLead: z.boolean().default(false),
+  // E15 T8: starts and closes (Responsable, Admin or a confirmed Integrante).
+  canStartClose: z.boolean().default(false),
   startedAt: instant.nullable(),
   closedAt: instant.nullable(),
   activeBlockId: z.uuid().nullable(),
@@ -324,6 +326,32 @@ export const liveRelay = liveControl.extend({
   lost: z.boolean(),
   substituteName: z.string().nullable(),
   isSubstitute: z.boolean(),
+  // E15: the substitute alone may take it until 60 s since the last signal.
+  offerActive: z.boolean().default(false),
+  offerSecondsLeft: z.number().int().nonnegative().nullable().default(null),
+  // E15 T8: the control was taken away (faculty turned off); shown until «Entendido».
+  controlRevoked: z.boolean().default(false),
+  // E15 T10: why it was lost: faculty turned off or no longer confirmed.
+  controlRevokedReason: z
+    .enum(["faculty", "confirmation"])
+    .nullable()
+    .default(null),
+  // E15 T9: a handover offer waiting for the recipient's tap (2 minutes).
+  handover: z
+    .object({
+      pending: z.boolean(),
+      toMe: z.boolean(),
+      byMe: z.boolean(),
+      toName: z.string().nullable(),
+      secondsLeft: z.number().int().nonnegative(),
+    })
+    .default({
+      pending: false,
+      toMe: false,
+      byMe: false,
+      toName: null,
+      secondsLeft: 0,
+    }),
 });
 export type LiveRelay = z.infer<typeof liveRelay>;
 export const LIVE_LOST_AFTER_SECONDS = 30;
@@ -332,3 +360,65 @@ export const LIVE_HEARTBEAT_MS = 5000;
 export function canActAsController(control: LiveControl | null) {
   return !control?.hasController || control.isMe;
 }
+
+// E15 T4: pedido de «Interrumpir jornada» (get_live_interruption).
+export const liveInterruption = z.object({
+  pending: z.boolean(),
+  requestedByName: z.string().nullable(),
+  answer: z.enum(["finish", "interrupt"]).nullable(),
+  secondsSinceRequest: z.number().int().nonnegative().nullable(),
+  canConfirm: z.boolean(),
+  isController: z.boolean(),
+});
+export type LiveInterruption = z.infer<typeof liveInterruption>;
+
+// E15 T5: qué se puede hacer al reanudar (get_live_resume_options).
+export const liveResumeOptions = z.object({
+  interrupted: z
+    .object({
+      id: z.uuid(),
+      name: z.string(),
+      durationSeconds: z.number().int().nonnegative(),
+      executedSeconds: z.number().int().nonnegative(),
+      remainingSeconds: z.number().int().nonnegative(),
+    })
+    .nullable(),
+  pending: z.array(
+    z.object({
+      id: z.uuid(),
+      name: z.string(),
+      durationSeconds: z.number().int().nonnegative(),
+    }),
+  ),
+});
+export type LiveResumeOptions = z.infer<typeof liveResumeOptions>;
+
+// E15 T7: cambios del programa pendientes de aplicar (get_live_pending_changes).
+export const livePendingSummary = z.object({
+  added: z.array(z.string()),
+  removed: z.array(z.string()),
+  changed: z.array(z.string()),
+  reordered: z.boolean(),
+  currentChanged: z.boolean(),
+  currentRemoved: z.boolean(),
+});
+export const livePendingChanges = z.object({
+  pending: z.boolean(),
+  revisionId: z.uuid().optional(),
+  sentAt: instant.optional(),
+  sentByName: z.string().nullable().optional(),
+  isController: z.boolean().optional(),
+  summary: livePendingSummary.optional(),
+});
+export type LivePendingChanges = z.infer<typeof livePendingChanges>;
+// get_live_change_history: who sent / applied / withdrew changes and when.
+export const liveChangeHistory = z.array(
+  z.object({
+    kind: z.enum(["sent", "withdrawn", "applied"]),
+    at: instant,
+    byName: z.string().nullable(),
+    includeCurrent: z.boolean().nullable(),
+    summary: livePendingSummary.nullable(),
+  }),
+);
+export type LiveChangeHistory = z.infer<typeof liveChangeHistory>;

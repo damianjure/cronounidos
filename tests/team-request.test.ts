@@ -1,5 +1,9 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { teamChoiceRows, teamIdsFromForm } from "@/lib/team-request";
+import {
+  noteFromForm,
+  teamChoiceRows,
+  teamIdsFromForm,
+} from "@/lib/team-request";
 
 const A = "11111111-1111-4111-8111-111111111111";
 const B = "22222222-2222-4222-8222-222222222222";
@@ -75,7 +79,31 @@ it("asks the database for the caller's own organization and sends only valid tea
   expect(m.rpc).toHaveBeenCalledWith("submit_my_team_requests", {
     p_org: "org-1",
     p_teams: [A, B],
+    p_note: null,
   });
+});
+it("sends the optional note trimmed, and none when it is blank", async () => {
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "my_team_invitation"
+      ? { data: { orgId: "org-1" }, error: null }
+      : { data: 1, error: null },
+  );
+  const withNote = form(A);
+  withNote.set("note", "  Toco la guitarra  ");
+  await requestTeams(withNote).catch(() => undefined);
+  expect(m.rpc).toHaveBeenCalledWith("submit_my_team_requests", {
+    p_org: "org-1",
+    p_teams: [A],
+    p_note: "Toco la guitarra",
+  });
+  expect(noteFromForm(withNote)).toBe("Toco la guitarra");
+  const blank = form(A);
+  blank.set("note", "   ");
+  expect(noteFromForm(blank)).toBeNull();
+  expect(noteFromForm(form(A))).toBeNull();
+  const long = form(A);
+  long.set("note", "x".repeat(501));
+  expect(noteFromForm(long)).toHaveLength(501);
 });
 it("never trusts an organization or user sent by the form", async () => {
   m.rpc.mockResolvedValue({ data: { orgId: "org-1" }, error: null });

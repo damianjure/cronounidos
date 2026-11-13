@@ -23,6 +23,24 @@ export const noticeKind = z.enum([
   "review_returned",
   "note_received",
   "note_reply",
+  "meeting_closed",
+  "live_interrupted",
+  "live_resumed",
+  "invitation_accepted",
+  "invitation_rejected",
+  "invitation_cancelled",
+  "invitation_activated",
+  "access_reduced",
+  "responsible_proposed",
+  "responsible_accepted",
+  "responsible_declined",
+  "team_manager_changed",
+  "faculties_summary",
+  "program_teams_managed",
+  "member_removed",
+  "replacement_needed",
+  "suspension_review",
+  "team_lead_suspended",
 ]);
 export type NoticeKind = z.infer<typeof noticeKind>;
 // Payload frozen by the database when the notice was created.
@@ -195,6 +213,28 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
         title: `${p.person ?? "Alguien"} te hizo un pedido`,
         detail: [p.message, meeting].filter(Boolean).join(" · "),
       };
+    case "meeting_closed":
+      return {
+        title: `Terminó ${p.title}`,
+        detail: [
+          p.person ? `Cerró ${p.person}` : null,
+          p.activity
+            ? `«${p.activity}» terminó por el cierre de la reunión`
+            : null,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      };
+    case "live_interrupted":
+      return {
+        title: `Se interrumpió ${p.title}`,
+        detail: p.person ? `Lo confirmó ${p.person}` : "",
+      };
+    case "live_resumed":
+      return {
+        title: `Se reanudó ${p.title}`,
+        detail: p.person ? `Lo reanudó ${p.person}` : "",
+      };
     case "note_received":
       return {
         title: `${p.person ?? "Alguien"} te dejó una nota`,
@@ -204,6 +244,47 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
       return {
         title: `${p.person ?? "Alguien"} respondió una nota`,
         detail: "Abrila en Notas entre equipos.",
+      };
+    // Invitation offers (E16): no meeting; the payload names the person and team.
+    case "invitation_accepted":
+      return {
+        title: `${p.person ?? "Alguien"} aceptó la invitación a ${p.team ?? "un equipo"}`,
+        detail: "El acceso ya está activo.",
+      };
+    case "invitation_rejected":
+      return {
+        title: `${p.person ?? "Alguien"} no aceptó la invitación a ${p.team ?? "un equipo"}`,
+        detail: "Conserva los accesos que ya tenía.",
+      };
+    case "invitation_cancelled":
+      return {
+        title: `Se canceló tu invitación a ${p.team ?? "un equipo"}`,
+        detail: "No hace falta que respondas.",
+      };
+    // E17 T3: the database writes the whole sentence into the payload title.
+    case "responsible_proposed":
+    case "responsible_accepted":
+    case "responsible_declined":
+    case "team_manager_changed":
+    case "faculties_summary":
+    case "program_teams_managed":
+    case "member_removed":
+    case "replacement_needed":
+    case "suspension_review":
+    case "team_lead_suspended":
+      return { title: p.title, detail: p.message ?? "" };
+    case "access_reduced":
+      return {
+        title: `Cambió tu acceso a ${p.team ?? "un equipo"}`,
+        detail:
+          "Se aplicó de inmediato; consultá a quien administra si tenés dudas.",
+      };
+    case "invitation_activated":
+      return {
+        title: `${p.person ?? "Alguien"} completó su cuenta`,
+        detail: p.team
+          ? `Todavía no aceptó ${p.team}.`
+          : "Todavía no aceptó ningún equipo.",
       };
     case "request_answered":
       return {

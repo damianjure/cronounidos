@@ -80,7 +80,8 @@ export default async function Pending({
       )}
       {invitationReason === "expired" && (
         <p className="notice" role="status">
-          Tu invitación venció. Pedí acceso y Administración la revisa.
+          Esta invitación venció. Pedí una nueva a quien te invitó, o pedí
+          acceso y Administración lo revisa.
         </p>
       )}
       {invitationReason === "needs_admin" && (

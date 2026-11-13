@@ -38,6 +38,8 @@ type Relay = {
   lost: boolean;
   substituteName: string | null;
   isSubstitute: boolean;
+  offerActive: boolean;
+  offerSecondsLeft: number | null;
 };
 const relay = async (u: string, m: string) =>
   (await rpc(u, "get_live_relay", [m])) as Relay;
@@ -277,6 +279,158 @@ it("un vivo sin controlador se toma libremente aunque la pantalla esté desactua
   const taken = await claim(maria, m, stale);
   expect(taken.ok).toBe(true);
   expect(taken.control.controllerName).toBe("María");
+});
+
+async function withSubstitute() {
+  const m = await meeting();
+  await rpc(ana, "set_live_substitute", [m.meetingId, pedro]);
+  const ready = liveSnapshot.parse(
+    await rpc(ana, "get_live_snapshot", [m.meetingId]),
+  );
+  const s = await transition(ready, "start", ana);
+  return s.meetingId;
+}
+
+it("E15 T1: a los 30 s el suplente recibe el ofrecimiento y lo acepta con un toque; nadie más puede tomar hasta los 60 s", async () => {
+  const id = await withSubstitute();
+  await silence(id, 20);
+  expect((await relay(pedro, id)).offerActive).toBe(false);
+  expect(await rpc(pedro, "accept_live_offer", [id])).toMatchObject({
+    ok: false,
+    reason: "no_offer",
+  });
+  await silence(id, 25);
+  const forPedro = await relay(pedro, id);
+  expect(forPedro.offerActive).toBe(true);
+  expect(forPedro.offerSecondsLeft).toBeLessThanOrEqual(15);
+  const seen = forPedro.takenAt;
+  // Someone else authorized cannot take it during the exclusive window.
+  const blocked = await claim(maria, id, seen);
+  expect(blocked.ok).toBe(false);
+  expect(blocked.reason).toBe("offered_to_substitute");
+  expect((await relay(ana, id)).controllerName).toBe("Ana");
+  // The substitute accepts: single winner, the controller is now Pedro.
+  expect(await rpc(pedro, "accept_live_offer", [id])).toMatchObject({
+    ok: true,
+  });
+  const after = await relay(pedro, id);
+  expect(after.isMe).toBe(true);
+  expect(after.offerActive).toBe(false);
+});
+
+it("E15 T1: vencida la ventana (60 s) cualquier autorizado toma, y el suplente ya no tiene oferta", async () => {
+  const id = await withSubstitute();
+  await silence(id, 70);
+  const r = await relay(maria, id);
+  expect(r.lost).toBe(true);
+  expect(r.offerActive).toBe(false);
+  expect(await rpc(pedro, "accept_live_offer", [id])).toMatchObject({
+    ok: false,
+    reason: "no_offer",
+  });
+  expect((await claim(maria, id, r.takenAt)).ok).toBe(true);
+});
+
+it("E15 T1: solo el suplente acepta; sin suplente todo queda como en la etapa 10", async () => {
+  const id = await withSubstitute();
+  await silence(id, 40);
+  await expect(rpc(maria, "accept_live_offer", [id])).rejects.toThrow(
+    /Forbidden/,
+  );
+  await expect(rpc(scoped, "accept_live_offer", [id])).rejects.toThrow(
+    /Forbidden/,
+  );
+  await expect(rpc(null, "accept_live_offer", [id])).rejects.toThrow();
+  const plain = await running();
+  await silence(plain.id, 40);
+  const r = await relay(maria, plain.id);
+  expect(r.offerActive).toBe(false);
+  expect(r.offerSecondsLeft).toBeNull();
+  expect((await claim(maria, plain.id, r.takenAt)).ok).toBe(true);
+});
+
+it("E15 T1: un vivo terminado no ofrece nada, y take_live_control directo sigue funcionando como en la etapa 10", async () => {
+  const id = await withSubstitute();
+  await silence(id, 40);
+  // The exclusive window is on the compare-and-swap take; the direct take is
+  // not touched (S10), so another authorized person can still use it.
+  await rpc(maria, "take_live_control", [id]);
+  expect((await relay(maria, id)).isMe).toBe(true);
+  await silence(id, 40);
+  expect((await relay(ana, id)).offerActive).toBe(true);
+  const snap = liveSnapshot.parse(await rpc(maria, "get_live_snapshot", [id]));
+  await transition(snap, "close", maria);
+  expect((await relay(ana, id)).offerActive).toBe(false);
+  expect(await rpc(pedro, "accept_live_offer", [id])).toMatchObject({
+    ok: false,
+    reason: "no_offer",
+  });
+});
+
+it("E15 T2: cerrar con una actividad en curso la termina con el cierre, queda marcada, registra quién cerró y avisa a las personas asignadas", async () => {
+  const { id: m, s } = await running();
+  // Pedro and María are assigned (visible notice state); Ana (who closes) too.
+  await db.exec(
+    `insert into private.assignment_notice_state(assignment_id,user_id,org_id,meeting_id,visible,payload_json)
+     select gen_random_uuid(),u,'${org}','${m}',true,'{"title":"Reunión de relevo ficticia","date":"2029-10-01","time":"10:00","team":"Música","role":"Voz"}'::jsonb
+     from unnest(array['${pedro}','${pedro}','${maria}','${ana}']::uuid[]) u;
+     insert into private.assignment_notice_state(assignment_id,user_id,org_id,meeting_id,visible,payload_json)
+     values (gen_random_uuid(),'${reader}','${org}','${m}',false,'{"title":"x","date":"2029-10-01"}'::jsonb)`,
+  );
+  const closed = await transition(s, "close", ana);
+  expect(closed.status).toBe("finished");
+  const marks = await db.query<{ n: number }>(
+    `select count(*)::int n from private.block_executions where meeting_id='${m}' and ended_by_close and actual_ended_at is not null and actual_started_at<actual_ended_at`,
+  );
+  expect(marks.rows[0].n).toBe(1);
+  const notes = await db.query<{ u: string; p: Record<string, string> }>(
+    `select user_id::text u, payload_json p from public.assignment_notifications where meeting_id='${m}' and kind='meeting_closed' order by user_id`,
+  );
+  expect(notes.rows.map((r) => r.u).sort()).toEqual([maria, pedro].sort());
+  expect(notes.rows[0].p).toMatchObject({ person: "Ana", activity: "Primera" });
+  expect(notes.rows[0].p.role).toBeUndefined();
+  // One notice per person (Pedro has two assignments); not to the closer nor to
+  // someone whose assignment is no longer visible.
+  expect(notes.rows).toHaveLength(2);
+  await expect(
+    rpc(maria, "timing_report", [org, "2029-09-01", "2029-11-01"]),
+  ).rejects.toThrow(/Forbidden/);
+  const grants = await db.query<{ a: boolean; u: boolean }>(
+    `select has_function_privilege('anon','private.live_close_record()','execute') a, has_function_privilege('authenticated','private.live_close_record()','execute') u`,
+  );
+  expect(grants.rows[0]).toEqual({ a: false, u: false });
+  const report = (await rpc(admin, "timing_report", [
+    org,
+    "2029-09-01",
+    "2029-11-01",
+  ])) as {
+    meetingId: string;
+    closedBy: string | null;
+    blocks: { name: string; endedByClose: boolean }[];
+  }[];
+  const row = report.find((r) => r.meetingId === m)!;
+  expect(row.closedBy).toBe("Ana");
+  expect(row.blocks.filter((b) => b.endedByClose).map((b) => b.name)).toEqual([
+    "Primera",
+  ]);
+});
+
+it("E15 T2: cerrar sin actividad en curso no marca nada y no repite avisos al cerrar de nuevo", async () => {
+  const { id: m, s } = await running();
+  const second = await transition(s, "next", ana);
+  const idle = await transition(second, "finish_block", ana);
+  expect(idle.status).toBe("running");
+  const snap = liveSnapshot.parse(await rpc(ana, "get_live_snapshot", [m]));
+  const closed = await transition(snap, "close", ana);
+  expect(closed.status).toBe("finished");
+  const marks = await db.query<{ n: number }>(
+    `select count(*)::int n from private.block_executions where meeting_id='${m}' and ended_by_close`,
+  );
+  expect(marks.rows[0].n).toBe(0);
+  const dup = await db.query<{ n: number }>(
+    `select count(*)::int n from public.assignment_notifications where meeting_id='${m}' and kind='meeting_closed'`,
+  );
+  expect(dup.rows[0].n).toBe(0);
 });
 
 it("anon no ejecuta nada y las tablas nuevas no se leen directo", async () => {

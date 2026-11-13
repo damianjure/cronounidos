@@ -23,6 +23,8 @@ export const timingReport = z.array(
     plannedStart: z.string(),
     startedAt: z.string(),
     closedAt: z.string(),
+    // Who closed the live meeting (absent in older reports).
+    closedBy: z.string().nullable().default(null),
     plannedSeconds: z.number(),
     actualSeconds: z.number(),
     blocks: z.array(
@@ -34,6 +36,8 @@ export const timingReport = z.array(
         plannedSeconds: z.number(),
         actualStart: z.string().nullable(),
         actualSeconds: z.number().nullable(),
+        // The activity was still running when the meeting was closed.
+        endedByClose: z.boolean().default(false),
       }),
     ),
   }),
@@ -65,6 +69,7 @@ export function timingRows(meeting: TimingMeeting) {
         executed &&
         b.actualSeconds! <= b.plannedSeconds + ON_TIME_GRACE_SECONDS,
       executed,
+      endedByClose: b.endedByClose,
     };
   });
   // Free time is listed but is not an activity that can be on time or missed.

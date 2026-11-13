@@ -12,11 +12,17 @@ import {
   timerStatus,
   durationLabel,
   liveSnapshot,
+  liveInterruption,
+  livePendingChanges,
+  liveResumeOptions,
   liveFocus,
   liveTiming,
   minutesLabel,
   blockPeople,
   peopleSummary,
+  type LiveInterruption,
+  type LivePendingChanges,
+  type LiveResumeOptions,
   type LiveSnapshot,
 } from "@/lib/live/model";
 import {
@@ -36,6 +42,8 @@ import {
   type LiveRelay,
 } from "@/lib/live/model";
 import { relayNotice, startHeartbeat } from "@/lib/live/relay";
+import { interruptionView } from "@/lib/live/interruption";
+import { pendingChangesView } from "@/lib/live/pending-changes";
 import { sendClientEvent } from "@/lib/client-beacon";
 import { driftMs, updateLatencyMs } from "@/lib/live/diagnostics";
 import { liveReadFailure } from "@/lib/live/errors";
@@ -46,10 +54,16 @@ import { StageMessage } from "./stage-message";
 import { LiveMessageComposer } from "./live-message-composer";
 import { useWakeLock } from "./use-wake-lock";
 import {
+  applyLiveChanges,
+  closeInterruptedLive,
+  dismissControlLoss,
   controlLive,
   handOverLive,
+  answerLiveHandover,
+  interruptLive,
   operateLive,
   readLiveCandidates,
+  resumeLive,
   setLiveSubstitute,
   type LiveCandidate,
   type LiveResult,
@@ -83,6 +97,20 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   // Etapa 10: estado del relevo (señal de vida de quien controla).
   const [relay, setRelay] = useState<LiveRelay | null>(null);
   const [relayReadAt, setRelayReadAt] = useState(0);
+  const [interruption, setInterruption] = useState<LiveInterruption | null>(
+    null,
+  );
+  const [pendingChanges, setPendingChanges] =
+    useState<LivePendingChanges | null>(null);
+  const [resumeOptions, setResumeOptions] = useState<LiveResumeOptions | null>(
+    null,
+  );
+  const [resumeChoice, setResumeChoice] = useState("");
+  const [resumeMinutes, setResumeMinutes] = useState("");
+  const [closeDayAck, setCloseDayAck] = useState(false);
+  const [interruptChoice, setInterruptChoice] = useState<
+    "finish" | "interrupt"
+  >("interrupt");
   const stageDialog = useRef<HTMLDialogElement>(null);
   const stageTrigger = useRef<HTMLButtonElement>(null);
   const screenAwake = useWakeLock(snapshot?.status === "running");
@@ -180,6 +208,41 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             };
       apply(result, started);
       if (result.ok) {
+        if (result.snapshot.status === "running") {
+          const asked = await supabase.current!.rpc("get_live_interruption", {
+            p_meeting: initial.meetingId,
+          });
+          const parsedAsk = asked.error
+            ? null
+            : liveInterruption.safeParse(asked.data);
+          if (mounted.current) setInterruption(parsedAsk?.data ?? null);
+        } else if (mounted.current) setInterruption(null);
+        if (
+          result.snapshot.canOperate &&
+          (result.snapshot.status === "running" ||
+            result.snapshot.status === "interrupted")
+        ) {
+          const askedChanges = await supabase.current!.rpc(
+            "get_live_pending_changes",
+            { p_meeting: initial.meetingId },
+          );
+          const parsedPending = askedChanges.error
+            ? null
+            : livePendingChanges.safeParse(askedChanges.data);
+          if (mounted.current) setPendingChanges(parsedPending?.data ?? null);
+        } else if (mounted.current) setPendingChanges(null);
+        if (
+          result.snapshot.status === "interrupted" &&
+          result.snapshot.canLead
+        ) {
+          const asked = await supabase.current!.rpc("get_live_resume_options", {
+            p_meeting: initial.meetingId,
+          });
+          const parsedOptions = asked.error
+            ? null
+            : liveResumeOptions.safeParse(asked.data);
+          if (mounted.current) setResumeOptions(parsedOptions?.data ?? null);
+        } else if (mounted.current) setResumeOptions(null);
         const relayRead = await supabase.current!.rpc("get_live_relay", {
           p_meeting: initial.meetingId,
         });
@@ -484,7 +547,18 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       if (mounted.current) setPending(false);
     }
   }
-  async function changeControl(action: "take" | "release") {
+  async function answerHandover(answer: "accept" | "decline") {
+    if (pending || !online) return;
+    setPending(true);
+    try {
+      const result = await answerLiveHandover(initial.meetingId, answer);
+      if (!result.ok) setMessage(result.message);
+      await refresh();
+    } finally {
+      if (mounted.current) setPending(false);
+    }
+  }
+  async function changeControl(action: "take" | "release" | "accept") {
     if (pending || !online) return;
     setPending(true);
     setConfirmTake(false);
@@ -495,6 +569,80 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         action === "take" ? (control?.takenAt ?? null) : undefined,
       );
       if (!result.ok) setMessage(result.message);
+      await refresh();
+    } finally {
+      if (mounted.current) setPending(false);
+    }
+  }
+  async function interrupt(
+    action: "request" | "answer" | "confirm" | "cancel",
+    choice?: "finish" | "interrupt" | null,
+  ) {
+    if (pending || !online) return;
+    setPending(true);
+    try {
+      const result = await interruptLive(initial.meetingId, action, choice);
+      if (!result.ok) setMessage(result.message);
+      await refresh();
+    } finally {
+      if (mounted.current) setPending(false);
+    }
+  }
+  async function applyChanges(includeCurrent: boolean) {
+    if (pending || !online || !pendingChanges?.revisionId) return;
+    setPending(true);
+    try {
+      const result = await applyLiveChanges(
+        initial.meetingId,
+        pendingChanges.revisionId,
+        includeCurrent,
+      );
+      if (!result.ok) setMessage(result.message);
+      await refresh();
+    } finally {
+      if (mounted.current) setPending(false);
+    }
+  }
+  async function understoodLoss() {
+    if (pending) return;
+    setPending(true);
+    try {
+      await dismissControlLoss(initial.meetingId);
+      await refresh();
+    } finally {
+      if (mounted.current) setPending(false);
+    }
+  }
+  async function resume() {
+    if (pending || !online || !resumeOptions) return;
+    const continuing = resumeOptions.interrupted?.id === resumeChoice;
+    const minutes = Number(resumeMinutes);
+    setPending(true);
+    try {
+      const result = await resumeLive(
+        initial.meetingId,
+        resumeChoice && resumeChoice !== "none" ? resumeChoice : null,
+        continuing && resumeMinutes !== "" && minutes > 0
+          ? Math.round(minutes * 60)
+          : null,
+      );
+      if (!result.ok) setMessage(result.message);
+      else {
+        setResumeChoice("");
+        setResumeMinutes("");
+      }
+      await refresh();
+    } finally {
+      if (mounted.current) setPending(false);
+    }
+  }
+  async function closeDay() {
+    if (pending || !online || !closeDayAck) return;
+    setPending(true);
+    try {
+      const result = await closeInterruptedLive(initial.meetingId);
+      if (!result.ok) setMessage(result.message);
+      else setCloseDayAck(false);
       await refresh();
     } finally {
       if (mounted.current) setPending(false);
@@ -517,6 +665,8 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       </>
     );
   }
+  // A Responsable or Admin always can; a confirmed Integrante too (E15 T8).
+  const canStartClose = snapshot.canStartClose || snapshot.canLead;
   const timing = liveTiming(snapshot, now);
   const focus = liveFocus(snapshot, timing, now);
   const { active, next } = focus;
@@ -536,7 +686,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       : snapshot.status === "ready"
         ? "Lista para iniciar"
         : allDone
-          ? snapshot.canLead
+          ? canStartClose
             ? "Actividades finalizadas. Falta cerrar la reunión"
             : "Actividades finalizadas. Falta que Programa o Administración cierre la reunión"
           : "En espera entre actividades";
@@ -568,6 +718,30 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
     }`;
   const holdsControl = canActAsController(control);
   const operating = snapshot.canOperate && !finished && holdsControl;
+  const interrupted = interruptionView(
+    interruption,
+    snapshot.status,
+    snapshot.canLead,
+  );
+  const changes = pendingChangesView(pendingChanges, snapshot.status);
+  const requestInterruption = interrupted.canRequest && (
+    <details>
+      <summary>Interrumpir jornada</summary>
+      <p>
+        La jornada se detiene y se avisa a las personas asignadas. Se conservan
+        las actividades realizadas y sus tiempos; las que no empezaron quedan
+        como no realizadas. Si otra persona controla el vivo, primero se le
+        pregunta si la actividad en curso terminó o se interrumpió.
+      </p>
+      <Button
+        variant="outline"
+        disabled={pending || !online}
+        onClick={() => void interrupt("request")}
+      >
+        Pedir la interrupción
+      </Button>
+    </details>
+  );
   const watching = snapshot.canOperate && !finished && !holdsControl;
   const lostNotice = relayNotice(
     relay,
@@ -772,7 +946,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                   </div>
                 )}
                 <h2>{heading}</h2>
-                {allDone && !snapshot.canLead && (
+                {allDone && !canStartClose && (
                   <p className="muted" data-testid="live-all-done-note">
                     Lo cierra el Responsable de Programa o un administrador.
                     Pedile a un líder que cierre la reunión.
@@ -884,7 +1058,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 aria-label="Próxima actividad"
               >
                 {waiting && <p className="live-ready">Lista para iniciar</p>}
-                {waiting && snapshot.canLead && (
+                {waiting && canStartClose && (
                   <label className="field">
                     Suplente del control (opcional)
                     <select
@@ -1077,12 +1251,29 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 {lostNotice.highlighted && <strong>Sos el suplente. </strong>}
                 {lostNotice.text}
               </p>
-              <Button
-                disabled={pending || !online}
-                onClick={() => void changeControl("take")}
-              >
-                Tomar el control
-              </Button>
+              {lostNotice.offered && lostNotice.highlighted ? (
+                <Button
+                  disabled={pending || !online}
+                  onClick={() => void changeControl("accept")}
+                >
+                  Aceptar el control
+                </Button>
+              ) : lostNotice.offered ? (
+                <p className="muted" role="status">
+                  Se le ofreció el control a{" "}
+                  {lostNotice.substituteName ?? "la persona suplente"}
+                  {lostNotice.offerSecondsLeft !== null
+                    ? `. Si no responde, podés tomarlo en ${lostNotice.offerSecondsLeft} s.`
+                    : "."}
+                </p>
+              ) : (
+                <Button
+                  disabled={pending || !online}
+                  onClick={() => void changeControl("take")}
+                >
+                  Tomar el control
+                </Button>
+              )}
               <p className="live-readonly">
                 <Eye size={16} aria-hidden="true" />
                 Solo ver hasta que aceptes el control
@@ -1136,13 +1327,13 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                       onChange={(e) => void handOver(e.target.value)}
                     >
                       <option value="" disabled>
-                        Elegir Programa o Admin
+                        Elegir quién recibe
                       </option>
                       {candidates
                         .filter((c) => c.name)
                         .map((c) => (
                           <option key={c.userId} value={c.userId}>
-                            {c.name}
+                            {c.detail ? `${c.name} · ${c.detail}` : c.name}
                           </option>
                         ))}
                     </select>
@@ -1153,9 +1344,346 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           )}
         </section>
       )}
+      {snapshot.canOperate &&
+        snapshot.status === "running" &&
+        relay?.handover.pending &&
+        (relay.handover.toMe || relay.handover.byMe) && (
+          <section
+            className="notice live-control-offer"
+            aria-label="Cesión del control"
+            data-testid="live-handover-offer"
+          >
+            {relay.handover.toMe ? (
+              <>
+                <p role="status">
+                  <strong>Te ofrecen el control del vivo.</strong> Hasta que
+                  aceptes, lo sigue teniendo quien lo cedió.
+                  {` Vence en ${relay.handover.secondsLeft} s.`}
+                </p>
+                <Button
+                  disabled={pending || !online}
+                  onClick={() => void answerHandover("accept")}
+                >
+                  Aceptar el control
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={pending || !online}
+                  onClick={() => void answerHandover("decline")}
+                >
+                  Ahora no
+                </Button>
+              </>
+            ) : (
+              <>
+                <p role="status">
+                  Esperando que {relay.handover.toName ?? "la persona"} acepte
+                  el control. Seguís con el control hasta que lo haga.
+                  {` Vence en ${relay.handover.secondsLeft} s.`}
+                </p>
+                <Button
+                  variant="outline"
+                  disabled={pending || !online}
+                  onClick={() => void answerHandover("decline")}
+                >
+                  Cancelar la cesión
+                </Button>
+              </>
+            )}
+          </section>
+        )}
+      {relay?.controlRevoked && (
+        <section
+          className="notice live-control-lost"
+          role="alertdialog"
+          aria-label="Ya no tenés el control"
+          data-testid="live-control-revoked"
+        >
+          <p>
+            <strong>Ya no tenés el control.</strong>{" "}
+            {relay.controlRevokedReason === "confirmation"
+              ? "Dejaste de estar confirmado en esta reunión."
+              : "Se desactivó tu facultad de operar el vivo."}{" "}
+            Ya no podés avanzar las actividades desde esta pantalla.
+          </p>
+          <Button disabled={pending} onClick={() => void understoodLoss()}>
+            Entendido
+          </Button>
+        </section>
+      )}
+      {changes.show && snapshot.canOperate && (
+        <section
+          className="notice live-pending-changes"
+          aria-label="Cambios del programa"
+          data-testid="live-pending-changes"
+        >
+          <p role="status">
+            <strong>{changes.notice}.</strong>
+            {pendingChanges?.sentByName
+              ? ` Los envió ${pendingChanges.sentByName}.`
+              : ""}
+          </p>
+          <details>
+            <summary>Revisar los cambios</summary>
+            <ul>
+              {changes.lines.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+            {changes.currentQuestion === "changed" && (
+              <p>
+                Hay cambios en la actividad en curso. Podés dejarla como está
+                ejecutándose o aplicarle los cambios también.
+              </p>
+            )}
+            {changes.currentQuestion === "removed" && (
+              <p>
+                Los cambios quitan la actividad en curso. Si los aplicás, esa
+                actividad termina ahora y queda sin actividad en curso.
+              </p>
+            )}
+            {changes.canApply ? (
+              <>
+                {changes.currentQuestion !== "removed" && (
+                  <Button
+                    disabled={pending || !online}
+                    onClick={() => void applyChanges(false)}
+                  >
+                    {changes.currentQuestion === "changed"
+                      ? "Aplicar sin tocar la actividad en curso"
+                      : "Aplicar cambios"}
+                  </Button>
+                )}{" "}
+                {changes.currentQuestion !== "none" && (
+                  <Button
+                    variant="outline"
+                    disabled={pending || !online}
+                    onClick={() => void applyChanges(true)}
+                  >
+                    {changes.currentQuestion === "removed"
+                      ? "Aplicar y quitar la actividad en curso"
+                      : "Aplicar también a la actividad en curso"}
+                  </Button>
+                )}
+              </>
+            ) : (
+              <p className="muted">{changes.blocked}</p>
+            )}
+          </details>
+        </section>
+      )}
+      {interrupted.kind === "interrupted" &&
+        (snapshot.canOperate || snapshot.canLead) && (
+          <p className="notice" role="status" data-testid="live-interrupted">
+            Jornada interrumpida. Las actividades realizadas y sus tiempos se
+            conservan.
+          </p>
+        )}
+      {interrupted.kind === "interrupted" &&
+        snapshot.canLead &&
+        resumeOptions && (
+          <section
+            className="notice live-resume"
+            aria-label="Reanudar la jornada"
+            data-testid="live-resume"
+          >
+            <p>
+              <strong>Reanudar la jornada.</strong> Elegí cómo sigue. La
+              interrupción no cuenta como tiempo de ejecución.
+            </p>
+            <label>
+              Cómo sigue{" "}
+              <select
+                value={resumeChoice}
+                onChange={(e) => {
+                  setResumeChoice(e.target.value);
+                  setResumeMinutes("");
+                }}
+              >
+                <option value="">Elegir…</option>
+                {resumeOptions.interrupted && (
+                  <option value={resumeOptions.interrupted.id}>
+                    Continuar «{resumeOptions.interrupted.name}»
+                  </option>
+                )}
+                {resumeOptions.pending.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    Pasar a «{p.name}»
+                  </option>
+                ))}
+                {!resumeOptions.interrupted && (
+                  <option value="none">Sin actividad en curso</option>
+                )}
+              </select>
+            </label>
+            {resumeOptions.interrupted &&
+              resumeChoice === resumeOptions.interrupted.id && (
+                <label>
+                  Minutos restantes{" "}
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min={Math.max(
+                      1,
+                      Math.ceil(
+                        resumeOptions.interrupted.remainingSeconds / 60,
+                      ),
+                    )}
+                    max={Math.floor(
+                      resumeOptions.interrupted.durationSeconds / 60,
+                    )}
+                    placeholder={String(
+                      Math.ceil(
+                        resumeOptions.interrupted.remainingSeconds / 60,
+                      ),
+                    )}
+                    value={resumeMinutes}
+                    onChange={(e) => setResumeMinutes(e.target.value)}
+                  />
+                  <span className="muted">
+                    {" "}
+                    Ya se ejecutaron{" "}
+                    {Math.floor(
+                      resumeOptions.interrupted.executedSeconds / 60,
+                    )}{" "}
+                    min de{" "}
+                    {Math.floor(resumeOptions.interrupted.durationSeconds / 60)}
+                    .
+                    {resumeOptions.interrupted.remainingSeconds === 0
+                      ? " Ya llegó al tiempo planificado: indicá el tiempo adicional."
+                      : ""}
+                  </span>
+                </label>
+              )}
+            <Button
+              disabled={
+                pending ||
+                !online ||
+                !resumeChoice ||
+                (resumeOptions.interrupted?.id === resumeChoice &&
+                  resumeOptions.interrupted.remainingSeconds === 0 &&
+                  resumeMinutes === "")
+              }
+              onClick={() => void resume()}
+            >
+              Reanudar la jornada
+            </Button>
+            <details>
+              <summary>Cerrar jornada</summary>
+              <p>
+                El cierre es definitivo: la jornada ya no se podrá reanudar y el
+                feedback se programará desde este cierre. Las actividades
+                pendientes quedarán sin ejecutar.
+              </p>
+              <label className="live-close-confirm">
+                <input
+                  type="checkbox"
+                  checked={closeDayAck}
+                  onChange={(e) => setCloseDayAck(e.target.checked)}
+                />{" "}
+                Confirmo el cierre definitivo de la jornada.
+              </label>
+              <Button
+                variant="outline"
+                disabled={pending || !online || !closeDayAck}
+                onClick={() => void closeDay()}
+              >
+                Cerrar jornada definitivamente
+              </Button>
+            </details>
+          </section>
+        )}
+      {interrupted.kind === "pending" &&
+        (snapshot.canOperate || snapshot.canLead) && (
+          <section
+            className="notice live-interruption"
+            aria-label="Interrupción pendiente"
+            data-testid="live-interruption-pending"
+          >
+            <p role="status">
+              <strong>Interrupción pendiente.</strong>{" "}
+              {interrupted.requestedByName
+                ? `La pidió ${interrupted.requestedByName}. `
+                : ""}
+              El vivo continúa hasta que se confirme.
+            </p>
+            {interrupted.askController && (
+              <>
+                <p>La actividad en curso, ¿terminó o se interrumpió?</p>
+                <Button
+                  disabled={pending || !online}
+                  onClick={() => void interrupt("answer", "finish")}
+                >
+                  Terminó
+                </Button>{" "}
+                <Button
+                  variant="outline"
+                  disabled={pending || !online}
+                  onClick={() => void interrupt("answer", "interrupt")}
+                >
+                  Se interrumpió
+                </Button>
+              </>
+            )}
+            {interrupted.canConfirm && (
+              <>
+                {interrupted.needsChoice && (
+                  <label>
+                    Actividad en curso{" "}
+                    <select
+                      value={interruptChoice}
+                      onChange={(e) =>
+                        setInterruptChoice(
+                          e.target.value as "finish" | "interrupt",
+                        )
+                      }
+                    >
+                      <option value="interrupt">Dejarla interrumpida</option>
+                      <option value="finish">Finalizarla ahora</option>
+                    </select>
+                  </label>
+                )}{" "}
+                <Button
+                  disabled={pending || !online}
+                  onClick={() =>
+                    void interrupt(
+                      "confirm",
+                      interrupted.needsChoice ? interruptChoice : null,
+                    )
+                  }
+                >
+                  Confirmar la interrupción
+                </Button>
+              </>
+            )}
+            {interrupted.canCancel && (
+              <>
+                {" "}
+                <Button
+                  variant="outline"
+                  disabled={pending || !online}
+                  onClick={() => void interrupt("cancel")}
+                >
+                  Cancelar la solicitud
+                </Button>
+              </>
+            )}
+            {interrupted.canCancel && !interrupted.canConfirm && (
+              <p className="muted">
+                Se puede confirmar cuando quien controla responda o pasen 2
+                minutos.
+              </p>
+            )}
+          </section>
+        )}
+      {!operating && interrupted.canRequest && (
+        <section className="live-actionbar" aria-label="Interrumpir jornada">
+          {requestInterruption}
+        </section>
+      )}
       {operating &&
         snapshot.status === "running" &&
-        !snapshot.canLead &&
+        !canStartClose &&
         !allDone && (
           <p className="muted" data-testid="live-lead-note">
             Solo el Responsable de Programa o un administrador puede cerrar la
@@ -1185,36 +1713,39 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               >
                 Sincronizar ahora
               </Button>
-              {snapshot.status === "running" &&
-                snapshot.canLead &&
-                !allDone && (
-                  <details>
-                    <summary>Cerrar reunión</summary>
-                    <p>
-                      El cierre es irreversible. Las actividades aún pendientes
-                      quedarán sin ejecutar. El feedback se programará desde el
-                      cierre efectivo, no desde la hora prevista.
-                    </p>
-                    <label className="live-close-confirm">
-                      <input
-                        type="checkbox"
-                        checked={closeAcknowledged}
-                        onChange={(e) => setCloseAcknowledged(e.target.checked)}
-                      />{" "}
-                      Confirmo el cierre definitivo de la reunión.
-                    </label>
-                    <Button
-                      variant="outline"
-                      disabled={pending || !online || !closeAcknowledged}
-                      onClick={() => void operate("close")}
-                    >
-                      Cerrar reunión definitivamente
-                    </Button>
-                  </details>
-                )}
+              {requestInterruption}
+              {snapshot.status === "running" && canStartClose && !allDone && (
+                <details>
+                  <summary>Cerrar reunión</summary>
+                  <p>
+                    El cierre es irreversible.{" "}
+                    {active
+                      ? `La actividad en curso («${active.name}») terminará ahora, a la hora del cierre. `
+                      : ""}
+                    Las actividades aún pendientes quedarán sin ejecutar. El
+                    feedback se programará desde el cierre efectivo, no desde la
+                    hora prevista.
+                  </p>
+                  <label className="live-close-confirm">
+                    <input
+                      type="checkbox"
+                      checked={closeAcknowledged}
+                      onChange={(e) => setCloseAcknowledged(e.target.checked)}
+                    />{" "}
+                    Confirmo el cierre definitivo de la reunión.
+                  </label>
+                  <Button
+                    variant="outline"
+                    disabled={pending || !online || !closeAcknowledged}
+                    onClick={() => void operate("close")}
+                  >
+                    Cerrar reunión definitivamente
+                  </Button>
+                </details>
+              )}
             </div>
           </details>
-          {allDone && snapshot.canLead && (
+          {allDone && canStartClose && (
             <details>
               <summary className="button button-primary">
                 Cerrar reunión
@@ -1240,7 +1771,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               </Button>
             </details>
           )}
-          {snapshot.status === "ready" && !snapshot.canLead ? (
+          {snapshot.status === "ready" && !canStartClose ? (
             <p className="muted" data-testid="live-lead-note">
               Solo el Responsable de Programa o un administrador puede iniciar
               la reunión.

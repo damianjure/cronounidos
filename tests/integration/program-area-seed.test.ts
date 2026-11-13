@@ -14,7 +14,7 @@ const LAST = "20261103092200";
 const BASE = [
   ["music", "Música"],
   ["sound", "Sonido"],
-  ["stream", "Stream"],
+  ["stream", "Transmisión"],
   ["multimedia", "Multimedia"],
   ["program", "Programa"],
 ] as const;
