@@ -22,19 +22,23 @@ Reglas del propietario: no push/PR/merge; nada a producción ni consulta a produ
 
 | T | S | Ruta | Estado | Commit |
 | --- | --- | --- | --- | --- |
-| T10a | S9 | inline · verificación independiente | pendiente | |
-| T1 | S1 | inline · rls-reviewer | pendiente | |
-| T2 | S2 | inline · rls-reviewer · verificación independiente | pendiente | |
-| T3 | S3 | inline · rls-reviewer | pendiente | |
-| T4 | S3 | inline · rls-reviewer | pendiente | |
-| T5 | S4 | inline · rls-reviewer · verificación independiente | pendiente | |
-| T6 | S5 | inline · rls-reviewer · verificación independiente | pendiente | |
-| T7 | S6 | inline · rls-reviewer | pendiente | |
-| T8 | S7 | inline · rls-reviewer | pendiente | |
-| T9 | S8 | inline | pendiente | |
-| T10b | docs | inline | pendiente | |
+| T10a | S9 | inline · verificación independiente | hecha | e674d3d |
+| T1 | S1 | inline · rls-reviewer | hecha | 6a4dfe5, e8b2c61 |
+| T2 | S2 | inline · rls-reviewer · verificación independiente | hecha | 6a4dfe5, cae569f |
+| T3 | S3 | inline · rls-reviewer | hecha | 652bb74, e8b2c61 |
+| T4 | S3 | inline · rls-reviewer | hecha | 652bb74 |
+| T5 | S4 | inline · rls-reviewer · verificación independiente | hecha | e94a4fb |
+| T6 | S5 | inline · rls-reviewer · verificación independiente | hecha | 7024a19, 9ec58ec |
+| T7 | S6 | inline · rls-reviewer | hecha | 24fe9f3, d8903c0 |
+| T8 | S7 | inline · rls-reviewer | hecha | 095f7cf, f590d1a |
+| T9 | S8 | inline | hecha | 1c37c77 |
+| T10b | docs | inline | hecha | este cierre |
 
 ## Log
 
 - L1 (13/11/2026, pedido original de la sesión que me abrió): «Construí la etapa E20 «Feedback y repertorio» de Crono Unidos V2, definida en `docs/V2-PLAN-ETAPAS-12-21.md` §11 (requisitos S1–S6 y siguientes, tareas, archivos, datos, pruebas, riesgo). […] Abrí `odd/tasks/v2-e20-feedback-repertorio.md` antes del primer cambio de código (specs con citas textuales, tareas, log), con tests en RED antes de cada cambio y commits por unidad con tests y docs. Las migraciones son aditivas y usan solo el prefijo reservado `20261126…` […] NO hagas push, PR ni merge […] NO apliques migraciones a producción ni consultes la base de producción […] solo base local […] E18 corre en paralelo […] no toques sus archivos.»
 - L2: Docker apagado al abrir (se verificará); las pruebas de base corren en PGlite.
+- **Decisiones al implementar:** T9 no necesitó migración (`add_library_song` ya devuelve la canción existente); «Repetir con advertencia» no puede repetir una canción (clave (reunión, canción) y `save_repertoire`), solo avisa; «base» se interpreta como tipo de reunión; la página de participación es `cronograma/[id]/participacion`; algunas pruebas (acciones de T7, `feedback_mention_options`) se escribieron junto con el código.
+- **Revisión de RLS** (`rls-reviewer`, 11 migraciones): sin hallazgos críticos ni altos. Corregidos en `20261126155000` y `20261126157000`: política `rehearsal_audience` en `advance_repertoires`; `live_lyrics_updates` solo da títulos de canciones compartidas a quien no es de Música/Sonido/Multimedia; `list_participation` valida el equipo contra la organización; el aviso de letra sale también con el vivo interrumpido. Quedan como observaciones: faltan pruebas de aislamiento entre organizaciones y de `anon` en los tests nuevos; sin tope de frecuencia en observaciones; `save_song_lyrics` no permite borrar la letra.
+- **Verificación independiente** (T2, T5, T6, S9): CUMPLE, sin bloqueadores. Advertencias: avisos a todo el equipo de Multimedia/Sonido/Sonido Stream (confirmar con el propietario); dos sobrecargas de `submit_meeting_feedback` que deben mantenerse alineadas.
+- **Cierre:** `npm run test:rls` en verde antes de los ajustes de revisión; `npm run check` ver STATUS. Riesgo: ítem 2 (feedback y canciones), ítem 1 (letras en copias compartidas), ítem 3 (`AGENTS.md:17`).

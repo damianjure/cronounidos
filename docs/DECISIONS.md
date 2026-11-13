@@ -807,3 +807,8 @@ El propietario autorizó el 12/11/2026 cambiar `AGENTS.md:17` («Texto privado S
 - **Avisos** sin el texto privado ni en la notificación ni en el correo; una sola vez por persona aunque la mencionen dos veces.
 - **Histórico:** quien lo pudo leer lo sigue leyendo aunque después salga del equipo (L265).
 - Sigue sin leerlo: un Responsable no mencionado, el resto del equipo, otro Integrante, `anon`.
+
+## E20 · Interpretaciones al implementar — 13/11/2026
+- «Base» del repertorio previo = tipo de reunión (`meeting_types`); el acta no está en el repo. Pendiente de confirmar (PENDIENTES E20-b).
+- «Repetir con advertencia»: el repertorio no admite la misma canción dos veces (clave (reunión, canción)); se avisa sin agregarla (E20-a).
+- El aviso de letra corregida va a las personas responsables o colaboradoras de Multimedia, Sonido y Sonido Stream, no solo a las asignadas a la reunión.
