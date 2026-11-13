@@ -111,7 +111,7 @@ Origen: partes B y C. Ordenado por cuánto afecta al uso de los domingos. Cada �
 - [ ] **Reuniones habituales, bases de reunión y series:** nombre, unificación (L1614–1628, 1676–1684, 1768–1796). Hoy solo hay semanas repetidas, de 2 a 12 fechas.
 - [x] **Equipos:** sucesión de Responsable, autonomía y desactivación de facultades al salir (L82–90); historial de facultades (L80); directorio para Integrantes (L92); Responsable de participación por reunión (L802, 921). **Hecho en E17 (13/11/2026, rama `claude/v2-e17-cuentas-equipos-a91f47`, sin push ni aplicar a ninguna base; sin verlo en navegador).** Quedan, anotados al construir:
   - [ ] **Aplicar las migraciones `20261123…` a una copia local con Docker y a producción** (con «sí» del propietario); ensayar T1 (renombre) y T8 (estado de cuentas) sobre datos existentes.
-  - [ ] **P11 sigue abierta:** qué datos de perfil e identidades se quitan al eliminar una cuenta (hoy solo se bloquea el ingreso).
+  - [x] **P11 decidida (13/11/2026):** al eliminar una cuenta se bloquea el ingreso, se quitan las identidades de ingreso y se borran los datos de perfil; la persona, sus asignaciones y su historial se conservan; la fila de Auth no se borra hasta decidir la retención (E21). **Falta construirlo:** hoy solo se bloquea el ingreso (migración `20261123150000`); se hace con una migración nueva y aditiva.
   - [ ] **E17 T3:** dos nombramientos simultáneos de Responsable hacen fallar al segundo por unicidad; el editor de Administración nombra sin aceptación; las propuestas no vencen.
   - [ ] **E17 T7:** un Responsable puede confirmar por una cuenta suspendida; las asignaciones creadas durante la suspensión no se marcan; falta una marca visible «para revisión» en Puestos.
   - [ ] **E17 T8:** el mensaje de invitaciones a una cuenta eliminada es genérico (`Account deleted`); falta mostrar «cuenta eliminada» al ingresar (hoy cae en «esperando aprobación»).
@@ -232,7 +232,7 @@ El plan detallado de las etapas E12 a E21 está en [V2-PLAN-ETAPAS-12-21](V2-PLA
 
 **Para aclarar** (lo que las respuestas no resuelven; no se eligió ninguna opción):
 
-- [ ] **P11, alcance de la desactivación.** La opción recomendada decía «sin ingreso ni identidades, datos de perfil borrados, persona y historial conservados»; la respuesta registrada dice solo «estado "eliminada", sin borrar la fila de Auth». ¿Se quitan las identidades de ingreso y se borran los datos del perfil, o solo se bloquea el ingreso? Lo necesita E17 T8.
+- [x] **P11, alcance de la desactivación — decidido 13/11/2026:** bloquear el ingreso, quitar las identidades de ingreso y borrar los datos de perfil; persona y historial se conservan; sin borrar la fila de Auth. **Falta construirlo** (ver arriba, E17).
 - [ ] **P2, quién puede invitar a Pastor con entrada directa.** Hoy invitan a Pastor Administración y Responsable de Programa (`DECISIONS.md`, etapa 3, «Quién invita»). ¿La entrada directa vale para las dos, o solo cuando invita Administración (como la de Administración, que solo ella crea)? Lo necesita E16 T3.
 - [x] **P15, cesión sin respuesta.** Decidido el 13/11/2026: vence sola a los 2 minutos, quien cedió conserva el control, y alguien habilitado puede tomarlo igual (`DECISIONS.md`). Se construye en E15 T9.
 

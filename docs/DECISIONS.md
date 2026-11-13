@@ -758,6 +758,7 @@ El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el 
 - **Notas con mecanismo propio, como el acta.** Se registra quién pierde y quién recupera acceso al cambiar su equipo o su confirmación; al volver a un equipo no se recuperan las notas anteriores. Reemplaza el acceso calculado al abrir de la etapa 8 («sin mecanismo aparte», entrada del 11/11/2026). Alto riesgo: contenido privado (E17 T9–T10).
 - **Pastor como acceso propio:** se confirma tal como está construido (`pastor_access`).
 - **Eliminar una cuenta es desactivación definitiva (P11):** estado «eliminada», sin borrar la fila de Auth hasta decidir la retención; no se borran la persona ni su historial (E17 T8).
+  - *Alcance decidido por el propietario el 13/11/2026:* se bloquea el ingreso, se quitan las identidades de ingreso y se borran los datos de perfil; la persona, sus asignaciones y su historial se conservan; la fila de Auth no se borra hasta decidir la retención (E21). Pendiente de construir: hoy solo se bloquea el ingreso.
 
 ### Cómo quedó construido — 13/11/2026 (E17, rama `claude/v2-e17-cuentas-equipos-a91f47`, sin aplicar a ninguna base)
 
