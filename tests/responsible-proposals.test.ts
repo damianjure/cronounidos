@@ -101,6 +101,8 @@ describe("propuesta de Responsable (E17 T3)", () => {
       "team_manager_changed",
       "faculties_summary",
       "program_teams_managed",
+      "member_removed",
+      "replacement_needed",
     ];
     for (const k of kinds)
       expect(noticeText(notice(k, { message: "Detalle" }))).toEqual({
