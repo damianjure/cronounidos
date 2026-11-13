@@ -122,7 +122,7 @@ export default async function Admin({
       .from("memberships")
       .select("user_id,status,profiles(display_name,person_id,email)")
       .eq("org_id", a.orgId)
-      .neq("status", "pending"),
+      .not("status", "in", "(pending,deleted)"),
     a.client
       .from("people")
       .select("id,first_name,last_name")

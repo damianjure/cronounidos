@@ -72,7 +72,7 @@ describe("quién puede y con qué confirmación", () => {
     expect(await status(U.soundCollab)).toBe("approved");
   });
 
-  it("no elimina la cuenta propia ni la de otra organización, ni deja la organización sin administrador", async () => {
+  it("no elimina la cuenta propia ni la de otra organización, y quien fue eliminado ya no puede eliminar", async () => {
     await expect(del(U.admin, U.admin)).rejects.toThrow(
       /Forbidden|own account/,
     );

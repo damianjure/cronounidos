@@ -229,44 +229,46 @@ export default async function AdminMemberCard({
           </p>
         )}
       </section>
-      <section
-        className="panel"
-        style={{ marginTop: 24 }}
-        aria-label="Eliminar cuenta"
-      >
-        <h2>Eliminar cuenta</h2>
-        <p className="muted">
-          Es una desactivación definitiva: la persona deja de poder ingresar y
-          no hay forma de reactivarla. Su ficha en el directorio y su historial
-          se conservan.
-        </p>
-        <ul>
-          <li>
-            Asignaciones futuras que quedan para revisión:{" "}
-            {effects.future_assignments ?? 0}
-          </li>
-          <li>Tareas abiertas asignadas: {effects.open_tasks ?? 0}</li>
-          {(effects.leads_teams ?? []).length > 0 && (
+      {userId !== a.user.id && (
+        <section
+          className="panel"
+          style={{ marginTop: 24 }}
+          aria-label="Eliminar cuenta"
+        >
+          <h2>Eliminar cuenta</h2>
+          <p className="muted">
+            Es una desactivación definitiva: la persona deja de poder ingresar y
+            no hay forma de reactivarla. Su ficha en el directorio y su
+            historial se conservan.
+          </p>
+          <ul>
             <li>
-              Deja sin Responsable a: {(effects.leads_teams ?? []).join(", ")}
+              Asignaciones futuras que quedan para revisión:{" "}
+              {effects.future_assignments ?? 0}
             </li>
-          )}
-          {(effects.member_teams ?? []).length > 0 && (
-            <li>Sale de: {(effects.member_teams ?? []).join(", ")}</li>
-          )}
-        </ul>
-        <form action={deleteMemberAccount}>
-          <input type="hidden" name="orgId" value={a.orgId} />
-          <input type="hidden" name="userId" value={userId} />
-          <label className="field">
-            <span>
-              <input type="checkbox" name="confirm" /> Entiendo que es
-              definitivo y quiero eliminar esta cuenta
-            </span>
-          </label>
-          <SubmitButton>Eliminar cuenta</SubmitButton>
-        </form>
-      </section>
+            <li>Tareas abiertas asignadas: {effects.open_tasks ?? 0}</li>
+            {(effects.leads_teams ?? []).length > 0 && (
+              <li>
+                Deja sin Responsable a: {(effects.leads_teams ?? []).join(", ")}
+              </li>
+            )}
+            {(effects.member_teams ?? []).length > 0 && (
+              <li>Sale de: {(effects.member_teams ?? []).join(", ")}</li>
+            )}
+          </ul>
+          <form action={deleteMemberAccount}>
+            <input type="hidden" name="orgId" value={a.orgId} />
+            <input type="hidden" name="userId" value={userId} />
+            <label className="field">
+              <span>
+                <input type="checkbox" name="confirm" /> Entiendo que es
+                definitivo y quiero eliminar esta cuenta
+              </span>
+            </label>
+            <SubmitButton>Eliminar cuenta</SubmitButton>
+          </form>
+        </section>
+      )}
     </>
   );
 }
