@@ -410,6 +410,33 @@ describe("answering and cancelling offers", () => {
     await w.save(U.musicResp, null, [{ team: t.music, level: "responsible" }]);
   });
 
+  it("an offer that came from a one-use link can be accepted, and activates the team", async () => {
+    await w.db.exec(
+      `insert into auth.users(id,email,email_confirmed_at) values('${acct(120)}','${mailN(120)}',now());
+       update public.profiles set first_name='Persona',last_name='R120',display_name='Persona R120' where user_id='${acct(120)}';
+       insert into public.memberships(org_id,user_id,status) values('${org}','${acct(120)}','pending');`,
+    );
+    const l = (
+      await w.as<{ r: { token: string } }>(
+        U.musicResp,
+        `select public.create_member_link('${org}','${t.music}') r`,
+      )
+    ).rows[0].r;
+    const joined = await rpc<{ joined: boolean }>(
+      acct(120),
+      `select public.redeem_member_link('${l.token}') r`,
+    );
+    expect(joined.joined).toBe(true);
+    expect(await rolesOf(120)).toEqual([]);
+    const o = await offerOf(120, t.music);
+    expect(await respond(120, o, true)).toMatchObject({ ok: true });
+    expect(await rolesOf(120)).toEqual(["music:collaborator"]);
+    const roster = await w.db.query(
+      `select 1 from public.team_memberships tm join public.profiles p on p.person_id=tm.person_id where p.user_id='${acct(120)}' and tm.team_id='${t.music}'`,
+    );
+    expect(roster.rows.length).toBe(1);
+  });
+
   it("my_invitation_offers lists only my pending offers, with the team name", async () => {
     await invited(106, [[t.sound, "responsible"]]);
     const rows = await rpc<{ team: string; level: string }[]>(

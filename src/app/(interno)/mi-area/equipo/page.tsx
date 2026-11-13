@@ -1,5 +1,6 @@
 import { loadTeamRequestInbox } from "@/lib/team-request-inbox";
 import { TeamRequestInbox } from "@/components/team-request-inbox";
+import { CrossTeamRequest } from "@/components/cross-team-request";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
@@ -130,6 +131,19 @@ export default async function AreaTeam({
     createdAt: day(l.created_at as string),
     until: day(l.expires_at as string),
   }));
+  // E16 T9: the other active teams a Responsable can ask for their people.
+  const otherTeams = (
+    (
+      await a.client
+        .from("teams")
+        .select("id,name,active")
+        .eq("org_id", a.orgId)
+        .eq("active", true)
+    ).data ?? []
+  )
+    .filter((x) => x.id !== area.teamId)
+    .map((x) => ({ id: x.id as string, name: x.name as string }))
+    .sort((x, y) => x.name.localeCompare(y.name, "es"));
   const faculties = facultiesFor(t.isProgramTeam);
   const namable = [
     ...t.members.filter((m) => m.level === "collaborator"),
@@ -185,6 +199,7 @@ export default async function AreaTeam({
         </nav>
       )}
       <TeamRequestInbox {...teamRequests} />
+      <CrossTeamRequest people={roster} teams={otherTeams} />
       <TeamInvitations
         team={area.teamId}
         roster={roster}
