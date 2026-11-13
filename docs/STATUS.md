@@ -6,6 +6,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Corrección de defectos del recorrido — fix/editor-y-fixture — 13/11/2026 (rama local, sin push)
+
+- **Corregidos:** R-1,R-2.
+- **Verificación:** pruebas nuevas (el editor con reunión inexistente responde «No encontramos esta reunión»; cada rol del fixture se guarda con `save_member_access` real sobre PGlite) vistas en rojo y luego en verde; sin migraciones
+- **No verificado:** no se corrió el script del fixture contra Supabase local (prohibido en esta sesión); ningún efecto visual visto en navegador
+
 ### Recorrido en navegador de E15 a E20 y P11 — 13/11/2026 (solo anotado)
 
 - **Qué se hizo:** recorrido en el navegador integrado (móvil 375×812, más una pasada de escritorio del editor) contra el Supabase local en Colima con las 258 migraciones de `main` más las de E19, con cuentas ficticias de Administración, Responsable e Integrante. Se armaron datos por la interfaz (actividades, serie de tres reuniones, tarea, feedback) y por SQL local (una asignación y una solicitud de feedback).

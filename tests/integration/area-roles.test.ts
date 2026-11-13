@@ -349,3 +349,25 @@ describe("shared access 404 for actual roles", () => {
     });
   });
 });
+
+describe("R-2: the local fixture roles", () => {
+  it("every role of scripts/fixtures/local-roles.mjs is accepted by save_member_access", async () => {
+    const { fixtureRoles } =
+      await import("../../scripts/fixtures/local-roles-data.mjs");
+    const roles = fixtureRoles(music) as {
+      key: string;
+      approve?: boolean;
+      special?: string | null;
+      areas?: { team: string; level: string }[];
+    }[];
+    expect(roles.map((r) => r.key)).toContain("solo-ve");
+    for (const r of roles.filter((x) => x.approve !== false))
+      await actor(admin, save(plain, r.special ?? null, r.areas ?? []));
+    // Nobody keeps the retired «viewer» level.
+    expect(
+      roles
+        .flatMap((r) => r.areas ?? [])
+        .every((a) => ["responsible", "collaborator"].includes(a.level)),
+    ).toBe(true);
+  });
+});

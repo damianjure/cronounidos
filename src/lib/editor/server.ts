@@ -16,6 +16,14 @@ export class EditorPermissionDeniedError extends Error {
   }
 }
 
+/** R-1: the meeting does not exist, or is not visible to this person. */
+export class MeetingNotFoundError extends Error {
+  constructor() {
+    super("No encontramos esta reunión.");
+    this.name = "MeetingNotFoundError";
+  }
+}
+
 export const editorContext = cache(async function editorContext() {
   const a = await accessContext();
   if (a.state !== "approved") throw new Error("Acceso no autorizado.");
@@ -71,6 +79,9 @@ export async function loadSnapshot(meetingId: string) {
   const { data, error } = await a.client.rpc("get_editor_snapshot", {
     p_meeting: meetingId,
   });
+  // The database answers «Forbidden» for an unknown id and for another
+  // organization's meeting alike: both read as «not found».
+  if (error?.message.includes("Forbidden")) throw new MeetingNotFoundError();
   if (error)
     throw new Error(
       "No se pudo cargar el borrador. Verificá tus permisos y las migraciones.",
