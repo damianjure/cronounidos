@@ -36,7 +36,7 @@ import {
 import { respondInvitation } from "../ensayos/actions";
 import { InvitationOffers } from "@/components/invitation-offers";
 import { ResponsibleProposals } from "@/components/responsible-proposals";
-import { offerList } from "@/lib/invitation-offers";
+import { offerList, offerResultMessage } from "@/lib/invitation-offers";
 import { loadNavContext } from "@/lib/nav-context";
 import { isProducer } from "@/lib/nav";
 import { areaOverviewSchema } from "@/lib/area-prep";
@@ -49,7 +49,12 @@ import {
 } from "@/lib/home-admin";
 export const metadata = { title: "Inicio" };
 
-export default async function Dashboard() {
+export default async function Dashboard({
+  searchParams,
+}: {
+  searchParams?: Promise<{ oferta?: string }>;
+}) {
+  const offerResult = offerResultMessage((await searchParams)?.oferta);
   const access = await requireAccess();
   if (access.state !== "approved") return null;
   await resumeMemberLink();
@@ -412,6 +417,14 @@ export default async function Dashboard() {
   return (
     <>
       <ResponsibleProposals proposals={proposals} />
+      {offerResult ? (
+        <p
+          className={`notice${/^Acept|^Rechaz/.test(offerResult) ? "" : " error"}`}
+          role="status"
+        >
+          {offerResult}
+        </p>
+      ) : null}
       {offers.success ? (
         <InvitationOffers offers={offers.data} accepted={heldTeams.length} />
       ) : null}
