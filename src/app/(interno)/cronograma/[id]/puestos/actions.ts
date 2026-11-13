@@ -284,3 +284,22 @@ export async function respondLiveReplacement(form: FormData) {
   });
   finish(p.meetingId, error?.message);
 }
+
+/** E18 T10: «Reintentar carga» de la disponibilidad que no se vinculó a la reunión. */
+export async function retryAvailabilityLink(form: FormData) {
+  const meetingId = String(form.get("meetingId") ?? "");
+  if (!/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(meetingId))
+    redirect("/cronograma");
+  const access = await requireAccess();
+  if (access.state !== "approved") redirect("/ingresar");
+  const { data, error } = await access.client.rpc("retry_availability_link", {
+    p_meeting: meetingId,
+  });
+  revalidateStaffing(meetingId);
+  const left = Array.isArray(data)
+    ? (data[0] as { pending?: number })?.pending
+    : 0;
+  redirect(
+    `/cronograma/${meetingId}/puestos?${error ? "error=guardar" : left ? "disp=parcial" : "disp=ok"}`,
+  );
+}

@@ -29,6 +29,7 @@ import {
   replaceBlockPerson,
   setParticipationLead,
   liveReplacement,
+  retryAvailabilityLink,
 } from "./actions";
 const labels = {
   pending: "Pendiente",
@@ -66,7 +67,7 @@ export default async function Positions({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string; ok?: string }>;
+  searchParams: Promise<{ error?: string; ok?: string; disp?: string }>;
 }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
@@ -104,6 +105,15 @@ export default async function Positions({
       : []
     ).map((l) => [l.teamId, l]),
   );
+  // E18 T10: respuestas de disponibilidad del día que no se vincularon.
+  const linkStatus = await access.client.rpc("availability_link_status", {
+    p_meeting: id,
+  });
+  const unlinkedAvailability = Array.isArray(linkStatus.data)
+    ? Number(
+        (linkStatus.data[0] as { pending?: number } | undefined)?.pending ?? 0,
+      )
+    : 0;
   // E18 T8: pedidos de reemplazo de la reunión (la política de lectura filtra).
   const replacementsResult = await access.client
     .from("live_replacements")
@@ -258,6 +268,21 @@ export default async function Positions({
         </p>
       )}
       {query.ok && <p role="status">Cambios guardados.</p>}
+      {query.disp === "ok" && <p role="status">Disponibilidad actualizada.</p>}
+      {unlinkedAvailability > 0 && !view.closed && (
+        <div className="notice" role="status">
+          <p>
+            Hay {unlinkedAvailability} respuesta
+            {unlinkedAvailability === 1 ? "" : "s"} de disponibilidad de este
+            día sin cargar en la reunión. Podés seguir trabajando; al publicar
+            se te va a advertir.
+          </p>
+          <form action={retryAvailabilityLink}>
+            <input name="meetingId" type="hidden" value={id} />
+            <SubmitButton>Reintentar carga</SubmitButton>
+          </form>
+        </div>
+      )}
       {view.closed && (
         <p className="notice">
           <strong>Reunión cerrada · solo lectura.</strong> Se muestran las
