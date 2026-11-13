@@ -18,6 +18,8 @@ import {
   emailInvitationState,
   stateLabel,
 } from "@/lib/invitations";
+import { InvitationHistory } from "@/components/invitation-history";
+import { historyRows } from "@/lib/invitation-history";
 import { ApproveRoleFields } from "@/components/admin/approve-role-fields";
 import { AdminTabs, AdminViews } from "@/components/admin/admin-tabs";
 import {
@@ -133,6 +135,10 @@ export default async function Admin({
   if (membersError || peopleError || grantsError)
     throw new Error("No se pudieron cargar los accesos.");
   const teamRequests = await loadTeamRequestInbox(a.client, a.orgId, null);
+  // E16: invitation history (a failed read shows the empty state, never blocks).
+  const history = historyRows.safeParse(
+    (await a.client.rpc("invitation_history", { p_org: a.orgId })).data ?? [],
+  );
   const params = await searchParams;
   // On a phone the page shows one task at a time; on desktop every section stays.
   const views = ["solicitudes", "cuentas", "invitar"] as const;
@@ -395,6 +401,9 @@ export default async function Admin({
         </section>
       </div>
       <div {...section("cuentas")}>
+        <div style={{ marginTop: 24 }}>
+          <InvitationHistory rows={history.success ? history.data : []} />
+        </div>
         <section className="panel" style={{ marginTop: 24 }}>
           <h2>Cuentas y permisos</h2>
           <p className="muted">

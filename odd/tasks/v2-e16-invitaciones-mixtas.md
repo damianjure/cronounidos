@@ -24,7 +24,7 @@ Decisiones que mandan: P2 (Pastor directo), P3 (subir de nivel pide aceptación;
 | T3 | S1, S2 | inline · rls-reviewer · verificación independiente | hecha (RED→GREEN) | ver commit |
 | T4 | S2 | inline · rls-reviewer | hecha (con T5 y la base de T6 en un solo commit) | ver commit |
 | T5 | S3 | inline · rls-reviewer | hecha (con T4) | ver commit |
-| T6 | S4 | inline · rls-reviewer | base de datos hecha; pantalla de historial en Administración pendiente | — |
+| T6 | S4 | inline · rls-reviewer | hecha (base en el commit de T4/T5; pantalla en el commit siguiente) | ver commit |
 | T7 | S5 | inline | pendiente | — |
 | T8 | S6 | inline | pendiente | — |
 | T9 | S7 | inline | pendiente | — |
