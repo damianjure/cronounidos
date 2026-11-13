@@ -767,9 +767,15 @@ El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el 
 - **Retirar a un Integrante (T5):** quita sus asignaciones futuras de ese equipo (también las confirmadas), avisa a la persona, al Responsable y a Programa, y registra autor y fecha; conserva la cuenta y los demás equipos.
 - **Directorio para Integrantes (T6):** suma a las personas asignadas a su misma reunión o tarea; no abre teléfono ni correo.
 - **Suspensión (T7):** las asignaciones futuras confirmadas pasan a «pendiente» con marca «para revisión» (así no cuentan como confirmadas en ninguna cobertura); avisos a Responsables y Programa (y a Administración si conducía un equipo); al reactivar no se devuelve lo que otra persona ya cubrió; registro con autor y fecha.
-- **Eliminar una cuenta (T8):** estado definitivo «eliminada» con efectos a la vista y confirmación explícita; solo Administración, nunca la propia cuenta; ninguna ruta la reactiva ni le da accesos. **P11 sigue abierta:** no se tocan el perfil ni las identidades de ingreso, solo se bloquea el ingreso.
+- **Eliminar una cuenta (T8):** estado definitivo «eliminada» con efectos a la vista y confirmación explícita; solo Administración, nunca la propia cuenta; ninguna ruta la reactiva ni le da accesos. **P11 se resolvió después** (ver «P11 resuelta», abajo).
 - **Notas (T9–T10):** salir de todos los equipos destinatarios corta las notas existentes y volver no las recupera; los avisos acompañan (desaparecen al perder el acceso, vuelven una vez al recuperar la confirmación, cada respuesta avisa y desarchiva). **Suspender y reactivar no cuenta como salir del equipo** (confirmado por el propietario el 13/11/2026): la cuenta vuelve con las notas que ya leía, incluidas las enviadas durante la suspensión.
 - **Responsable de participación (T11):** por reunión y equipo, entre quienes dijeron «puedo» para la fecha; lo elige el Responsable del equipo, Programa o Administración; sin elegir se muestra «Falta elegir responsable» en Puestos y en el Resumen, sin impedir publicar.
+
+## P11 resuelta — 13/11/2026
+
+- **Eliminar una cuenta** bloquea el ingreso, quita las identidades de ingreso y borra los datos de perfil (correo, nombre, apellido, teléfono, nacimiento, foto); la persona, sus asignaciones y su historial se conservan; la fila de `auth.users` no se borra. Decidido por el propietario; construido en la migración `20261128100000`.
+- **Cuenta compartida:** si tiene membresía viva en otra organización, solo sale de esta; ingreso, identidades y perfil no se tocan (se muestra en la confirmación).
+- **Abierto:** `auth.users.email`, la foto en Storage y el enlace persona↔cuenta quedan como están (PENDIENTES).
 
 ## Tareas y asignación — 12/11/2026 (V2 E18)
 

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { U, World, id, org } from "../helpers/access-world";
+import { U, World, id, org, otherOrg } from "../helpers/access-world";
 
 // V2 E17 T8 (S8): eliminar una cuenta es una desactivación definitiva (P11): estado
 // «eliminada», sin borrar la fila de Auth ni la persona ni su historial. Solo
@@ -234,3 +234,125 @@ describe("eliminar", () => {
     expect(ev.rows).toHaveLength(1);
   });
 });
+
+// P11 (decidido por el propietario el 13/11/2026): eliminar una cuenta bloquea el
+// ingreso, quita las identidades de ingreso y borra los datos de perfil; la
+// persona, sus asignaciones y su historial se conservan; auth.users no se borra.
+describe("P11: ingreso bloqueado, identidades y datos de perfil", () => {
+  const T = U.programCollab; // cuenta con perfil completo y dos identidades
+  const keep = U.viewer; // cuenta que no se toca: nada cambia
+  const prof = async (u: number) =>
+    (
+      await w.db.query<Record<string, unknown>>(
+        `select display_name,email,first_name,last_name,phone,birth_date,avatar_path,person_id from public.profiles where user_id='${id(u)}'`,
+      )
+    ).rows[0];
+  const count = async (sql: string) => (await w.db.query(sql)).rows.length;
+  beforeAll(async () => {
+    await w.db.exec(`
+      insert into public.people(id,org_id,first_name,last_name) values('${id(850)}','${org}','Bea','Ficticia');
+      update public.profiles set org_id='${org}', person_id='${id(850)}', email='bea@example.invalid', first_name='Bea', last_name='Ficticia', display_name='Bea Ficticia',
+        phone='+54 11 5555 0000', birth_date=date '1990-01-01', avatar_path='${id(T)}/avatar.png' where user_id='${id(T)}';
+      update public.profiles set email='keep@example.invalid', first_name='Keep', last_name='Ficticia', phone='+54 11 5555 1111' where user_id='${id(keep)}';
+      insert into auth.identities(user_id,provider) values('${id(T)}','google'),('${id(T)}','email'),('${id(keep)}','google');
+      insert into auth.sessions(user_id) values('${id(T)}'),('${id(keep)}');`);
+  });
+
+  it("la vista previa dice que se bloquea el ingreso, cuántas identidades se quitan y que se borran los datos de perfil", async () => {
+    const p = (await preview(U.admin, T)).rows[0].p as Record<string, unknown>;
+    expect(p.removes_login).toBe(true);
+    expect(p.identities).toBe(2);
+    expect(p.profile_data_cleared).toBe(true);
+    expect(p.person_kept).toBe(true);
+  });
+
+  it("eliminar bloquea el ingreso, quita identidades y sesiones, y borra los datos de perfil", async () => {
+    await del(U.admin, T);
+    const u = (
+      await w.db.query<{ banned: boolean }>(
+        `select banned_until > now() as banned from auth.users where id='${id(T)}'`,
+      )
+    ).rows;
+    expect(u).toEqual([{ banned: true }]); // la fila de auth.users queda
+    expect(
+      await count(`select 1 from auth.identities where user_id='${id(T)}'`),
+    ).toBe(0);
+    expect(
+      await count(`select 1 from auth.sessions where user_id='${id(T)}'`),
+    ).toBe(0);
+    const pr = await prof(T);
+    expect(pr).toMatchObject({
+      display_name: "Cuenta eliminada",
+      email: null,
+      first_name: null,
+      last_name: null,
+      phone: null,
+      birth_date: null,
+      avatar_path: null,
+    });
+  });
+
+  it("la persona, su asignación y su historial se conservan", async () => {
+    expect(pr_person(await prof(T))).toBe(id(850));
+    expect(
+      await count(
+        `select 1 from public.people where id='${id(850)}' and first_name='Bea'`,
+      ),
+    ).toBe(1);
+    expect(
+      await count(
+        `select 1 from public.account_status_events where user_id='${id(T)}' and status='deleted'`,
+      ),
+    ).toBe(1);
+  });
+
+  it("otras cuentas no se tocan", async () => {
+    expect(await prof(keep)).toMatchObject({
+      email: "keep@example.invalid",
+      first_name: "Keep",
+      phone: "+54 11 5555 1111",
+    });
+    expect(
+      await count(`select 1 from auth.identities where user_id='${id(keep)}'`),
+    ).toBe(1);
+    expect(
+      await count(`select 1 from auth.sessions where user_id='${id(keep)}'`),
+    ).toBe(1);
+    const b = await w.db.query(
+      `select banned_until from auth.users where id='${id(keep)}'`,
+    );
+    expect(b.rows[0]).toEqual({ banned_until: null });
+  });
+
+  it("una sesión que quedó abierta no puede volver a cargar datos de perfil", async () => {
+    await expect(
+      w.as(
+        T,
+        `select public.complete_my_profile('Otra','Persona','+54 11 5555 2222',null,null,false)`,
+      ),
+    ).rejects.toThrow(/Account deleted/);
+    expect((await prof(T)).first_name).toBeNull();
+  });
+
+  it("si la cuenta tiene otra organización viva, solo sale de esta: ingreso, identidades y perfil se mantienen", async () => {
+    const S = U.plain;
+    await w.db.exec(`
+      insert into public.memberships(org_id,user_id,status) values('${otherOrg}','${id(S)}','approved');
+      update public.profiles set first_name='Cora', phone='+54 11 5555 3333' where user_id='${id(S)}';
+      insert into auth.identities(user_id,provider) values('${id(S)}','google');`);
+    const p = (await preview(U.admin, S)).rows[0].p as Record<string, unknown>;
+    expect(p.removes_login).toBe(false);
+    expect(p.profile_data_cleared).toBe(false);
+    await del(U.admin, S);
+    expect(await status(S)).toBe("deleted");
+    expect(
+      await count(`select 1 from auth.identities where user_id='${id(S)}'`),
+    ).toBe(1);
+    expect((await prof(S)).first_name).toBe("Cora");
+    const b = await w.db.query(
+      `select banned_until from auth.users where id='${id(S)}'`,
+    );
+    expect(b.rows[0]).toEqual({ banned_until: null });
+  });
+});
+const pr_person = (r: Record<string, unknown>) => r.person_id;
