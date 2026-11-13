@@ -18,7 +18,7 @@ import {
   type ConfirmationRow,
 } from "@/lib/confirmations/model";
 import { OverflowMenu } from "@/components/overflow-menu";
-import { respondAssignments } from "./actions";
+import { answerLiveReplacement, respondAssignments } from "./actions";
 
 function ResponseForm({
   meetingId,
@@ -201,6 +201,18 @@ export default async function Confirmations({
   if (access.state !== "approved") return null;
   const query = await searchParams;
   if (query.meeting && !z.uuid().safeParse(query.meeting).success) notFound();
+  const proposalsResult = await access.client.rpc(
+    "my_live_replacement_proposals",
+  );
+  const proposals = (
+    Array.isArray(proposalsResult.data) ? proposalsResult.data : []
+  ) as {
+    id: string;
+    meeting_title: string;
+    team_name: string;
+    role_name: string;
+    original_name: string;
+  }[];
   const { data, error } = await access.client.rpc("confirmation_meetings", {
     p_org: access.orgId,
   });
@@ -278,6 +290,38 @@ export default async function Confirmations({
         <p role="status" className="notice">
           Respuestas guardadas.
         </p>
+      )}
+      {proposals.length > 0 && (
+        <section className="panel" aria-label="Reemplazos que te proponen">
+          <h2>Te proponen un reemplazo ahora</h2>
+          <ul className="member-list">
+            {proposals.map((r) => (
+              <li key={r.id}>
+                <p>
+                  Reemplazar a {r.original_name} en {r.role_name} ({r.team_name}
+                  ) · {r.meeting_title}
+                </p>
+                <form action={answerLiveReplacement} className="editor-toolbar">
+                  <input type="hidden" name="request" value={r.id} />
+                  <button
+                    name="accept"
+                    value="yes"
+                    className="button button-primary"
+                  >
+                    Acepto reemplazar
+                  </button>
+                  <button
+                    name="accept"
+                    value="no"
+                    className="button button-outline"
+                  >
+                    No puedo
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       <nav className="meeting-tabs" aria-label="Reuniones para confirmar">
         {meetings.map((meeting) => {

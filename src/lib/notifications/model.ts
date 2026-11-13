@@ -19,6 +19,9 @@ export const noticeKind = z.enum([
   "task_reminder",
   "task_overdue",
   "primary_function_changed",
+  "live_replacement_needed",
+  "live_replacement_proposed",
+  "live_replacement_accepted",
   "task_needs_responsible",
   "task_responsible_offer",
   "task_responsible_declined",
@@ -156,6 +159,23 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
       return {
         title: `Se reactivó la tarea «${p.activity ?? "sin título"}»`,
         detail: meeting,
+      };
+    case "live_replacement_needed":
+      return {
+        title: `${p.person ?? "Alguien"} necesita reemplazo en ${p.role ?? "un puesto"}`,
+        detail: [meeting, p.team, p.reason && `Motivo: ${p.reason}`]
+          .filter(Boolean)
+          .join(" · "),
+      };
+    case "live_replacement_proposed":
+      return {
+        title: `Te proponen reemplazar a ${p.person ?? "otra persona"} en ${p.role ?? "un puesto"}`,
+        detail: [meeting, p.team].filter(Boolean).join(" · "),
+      };
+    case "live_replacement_accepted":
+      return {
+        title: `${p.person ?? "Alguien"} aceptó el reemplazo en ${p.role ?? "un puesto"}`,
+        detail: [meeting, p.team].filter(Boolean).join(" · "),
       };
     case "primary_function_changed":
       return {

@@ -28,6 +28,7 @@ import {
   adjustPosition,
   replaceBlockPerson,
   setParticipationLead,
+  liveReplacement,
 } from "./actions";
 const labels = {
   pending: "Pendiente",
@@ -102,6 +103,24 @@ export default async function Positions({
       ? (leadResult.data as ParticipationLead[])
       : []
     ).map((l) => [l.teamId, l]),
+  );
+  // E18 T8: pedidos de reemplazo de la reunión (la política de lectura filtra).
+  const replacementsResult = await access.client
+    .from("live_replacements")
+    .select(
+      "id,team_id,position_id,assignment_id,original_person_id,status,reason,proposed_person_id,manual,requested_at",
+    )
+    .eq("meeting_id", id)
+    .in("status", ["needed", "proposed", "accepted"])
+    .order("requested_at");
+  const replacements = replacementsResult.data ?? [];
+  const staffNames = new Map(
+    view.teams.flatMap((t) => t.people.map((x) => [x.id, x.name] as const)),
+  );
+  const positionLabel = new Map(
+    view.teams.flatMap((t) =>
+      t.positions.map((x) => [x.id, `${x.role} ${x.index}`] as const),
+    ),
   );
   // Same day the database checks: draft, else published, else the meeting row.
   const meetingRow = await access.client
@@ -244,6 +263,161 @@ export default async function Positions({
           <strong>Reunión cerrada · solo lectura.</strong> Se muestran las
           asignaciones finales; ya no admiten cambios.
         </p>
+      )}
+      {(replacements.length > 0 || !view.closed) && (
+        <section className="panel" id="reemplazos">
+          <h2>Reemplazos durante la reunión</h2>
+          <p>
+            Si alguien no puede seguir, el puesto queda sin cubrir hasta que una
+            persona concreta acepta. Una propuesta por vez; si la persona no
+            tiene cuenta, registrá el reemplazo a mano.
+          </p>
+          {!replacements.length && <p>Sin pedidos de reemplazo abiertos.</p>}
+          <ul className="member-list">
+            {replacements.map((r) => (
+              <li key={r.id}>
+                <h3>
+                  {positionLabel.get(r.position_id) ?? "Puesto"} ·{" "}
+                  {r.status === "needed"
+                    ? "Necesita reemplazo"
+                    : r.status === "proposed"
+                      ? "Propuesta pendiente"
+                      : r.manual
+                        ? "Reemplazo registrado a mano"
+                        : "Reemplazo aceptado"}
+                </h3>
+                <p>
+                  Persona original:{" "}
+                  {staffNames.get(r.original_person_id) ?? "—"}
+                  {r.proposed_person_id
+                    ? ` · Reemplazo: ${staffNames.get(r.proposed_person_id) ?? "—"}`
+                    : ""}
+                  {r.reason ? ` · Motivo: ${r.reason}` : ""}
+                </p>
+                {!view.closed && (
+                  <div className="row-actions">
+                    {r.status === "needed" && (
+                      <>
+                        <form action={liveReplacement} className="auth-form">
+                          <input name="meetingId" type="hidden" value={id} />
+                          <input
+                            name="operation"
+                            type="hidden"
+                            value="propose"
+                          />
+                          <input name="target" type="hidden" value={r.id} />
+                          <label className="field">
+                            <span>Proponer a</span>
+                            <select name="personId" required defaultValue="">
+                              <option value="" disabled>
+                                Elegí una persona
+                              </option>
+                              {(
+                                view.teams
+                                  .find((t) => t.id === r.team_id)
+                                  ?.people.filter(
+                                    (x) => x.id !== r.original_person_id,
+                                  ) ?? []
+                              ).map((x) => (
+                                <option key={x.id} value={x.id}>
+                                  {x.name}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <SubmitButton>Proponer</SubmitButton>
+                        </form>
+                        <form action={liveReplacement} className="auth-form">
+                          <input name="meetingId" type="hidden" value={id} />
+                          <input
+                            name="operation"
+                            type="hidden"
+                            value="record"
+                          />
+                          <input name="target" type="hidden" value={r.id} />
+                          <label className="field">
+                            <span>Registrar a mano (sin cuenta)</span>
+                            <select name="personId" required defaultValue="">
+                              <option value="" disabled>
+                                Elegí una persona
+                              </option>
+                              {(
+                                view.teams
+                                  .find((t) => t.id === r.team_id)
+                                  ?.people.filter(
+                                    (x) => x.id !== r.original_person_id,
+                                  ) ?? []
+                              ).map((x) => (
+                                <option key={x.id} value={x.id}>
+                                  {x.name}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <SubmitButton>Registrar</SubmitButton>
+                        </form>
+                      </>
+                    )}
+                    {r.status === "proposed" && (
+                      <form action={liveReplacement} className="auth-form">
+                        <input name="meetingId" type="hidden" value={id} />
+                        <input name="operation" type="hidden" value="cancel" />
+                        <input name="target" type="hidden" value={r.id} />
+                        <SubmitButton>Cancelar propuesta</SubmitButton>
+                      </form>
+                    )}
+                    <form action={liveReplacement} className="auth-form">
+                      <input name="meetingId" type="hidden" value={id} />
+                      <input name="operation" type="hidden" value="return" />
+                      <input name="target" type="hidden" value={r.id} />
+                      <SubmitButton>
+                        {r.status === "accepted"
+                          ? "La persona original vuelve"
+                          : "Ya no necesita reemplazo"}
+                      </SubmitButton>
+                    </form>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+          {!view.closed && (
+            <details className="fold-form">
+              <summary>Pedir reemplazo de un puesto</summary>
+              <form action={liveReplacement} className="auth-form">
+                <input name="meetingId" type="hidden" value={id} />
+                <input name="operation" type="hidden" value="request" />
+                <label className="field">
+                  <span>Puesto</span>
+                  <select name="target" required defaultValue="">
+                    <option value="" disabled>
+                      Elegí un puesto asignado
+                    </option>
+                    {view.teams.flatMap((t) =>
+                      t.positions
+                        .filter(
+                          (x) =>
+                            x.assignment &&
+                            x.assignment.status !== "unavailable",
+                        )
+                        .map((x) => (
+                          <option key={x.id} value={x.assignment!.id}>
+                            {t.name} · {x.role} {x.index} ·{" "}
+                            {x.assignment!.personName}
+                          </option>
+                        )),
+                    )}
+                  </select>
+                </label>
+                <label className="field">
+                  <span>Motivo (opcional)</span>
+                  <input name="reason" maxLength={300} />
+                </label>
+                <SubmitButton>Necesita reemplazo</SubmitButton>
+              </form>
+            </details>
+          )}
+        </section>
       )}
       <section className="panel">
         <h2>Solapamientos</h2>

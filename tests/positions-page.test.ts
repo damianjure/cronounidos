@@ -58,7 +58,7 @@ const view = (positions: ReturnType<typeof position>[], closed = false) => ({
 });
 const chain = (data: unknown) => {
   const c: Record<string, unknown> = {};
-  for (const k of ["select", "eq", "lte", "gte", "order"]) c[k] = () => c;
+  for (const k of ["select", "eq", "in", "lte", "gte", "order"]) c[k] = () => c;
   c.maybeSingle = () => Promise.resolve({ data, error: null });
   c.then = (ok: (v: unknown) => unknown) =>
     Promise.resolve({ data: [], error: null }).then(ok);

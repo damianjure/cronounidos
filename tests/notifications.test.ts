@@ -241,6 +241,10 @@ describe("task notices", () => {
       | "task_reminder"
       | "task_overdue"
       | "primary_function_changed"
+      | "live_replacement_needed"
+      | "replacement_needed"
+      | "live_replacement_proposed"
+      | "live_replacement_accepted"
       | "task_needs_responsible"
       | "task_responsible_offer"
       | "task_responsible_declined",
@@ -306,6 +310,16 @@ describe("task notices", () => {
       "función principal",
     );
     expect(canRespond("primary_function_changed")).toBe(false);
+  });
+  it("tells about live replacement", () => {
+    for (const k of [
+      "live_replacement_needed",
+      "live_replacement_proposed",
+      "live_replacement_accepted",
+    ] as const) {
+      expect(noticeText(notice(k)).title).toContain("reempla");
+      expect(canRespond(k)).toBe(false);
+    }
   });
   it("is informational: no response buttons", () => {
     expect(canRespond("task_assigned")).toBe(false);

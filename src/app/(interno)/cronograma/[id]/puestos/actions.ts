@@ -79,6 +79,8 @@ async function justifyIfRequested(
 function errorCode(error: string) {
   if (error.includes("Person unavailable")) return "disponibilidad";
   if (error.includes("Invalid reason")) return "motivo";
+  if (error.includes("Replacement changed")) return "reemplazo";
+  if (error.includes("Not live")) return "envivo";
   return error.toLowerCase().includes("conflict") ? "conflicto" : "guardar";
 }
 // Invalid input goes back to the page with a code the page explains: a thrown
@@ -213,6 +215,72 @@ export async function setParticipationLead(form: FormData) {
     p_meeting: p.meetingId,
     p_team: p.teamId,
     p_person: p.personId || null,
+  });
+  finish(p.meetingId, error?.message);
+}
+
+/** E18 T8: reemplazo durante la reunión (pedir, proponer, registrar, cancelar propuesta, volver). */
+export async function liveReplacement(form: FormData) {
+  const { z } = await import("zod");
+  const value = z
+    .object({
+      meetingId: z.uuid(),
+      operation: z.enum(["request", "propose", "record", "cancel", "return"]),
+      target: z.uuid(),
+      personId: z.union([z.uuid(), z.literal("")]).optional(),
+      reason: z.string().max(300).optional(),
+    })
+    .safeParse(Object.fromEntries(form));
+  if (!value.success) return invalid(form, "datos");
+  const p = value.data;
+  const access = await requireAccess();
+  if (access.state !== "approved") redirect("/ingresar");
+  const person = p.personId || null;
+  if ((p.operation === "propose" || p.operation === "record") && !person)
+    return invalid(form, "datos");
+  const { error } =
+    p.operation === "request"
+      ? await access.client.rpc("request_live_replacement", {
+          p_assignment: p.target,
+          p_reason: p.reason?.trim() || null,
+        })
+      : p.operation === "propose"
+        ? await access.client.rpc("propose_live_replacement", {
+            p_request: p.target,
+            p_person: person,
+          })
+        : p.operation === "record"
+          ? await access.client.rpc("record_live_replacement", {
+              p_request: p.target,
+              p_person: person,
+            })
+          : p.operation === "cancel"
+            ? await access.client.rpc("cancel_live_replacement_proposal", {
+                p_request: p.target,
+              })
+            : await access.client.rpc("return_live_replacement", {
+                p_request: p.target,
+              });
+  finish(p.meetingId, error?.message);
+}
+
+/** La persona propuesta acepta o rechaza (desde Mis asignaciones o la consola). */
+export async function respondLiveReplacement(form: FormData) {
+  const { z } = await import("zod");
+  const value = z
+    .object({
+      meetingId: z.uuid(),
+      request: z.uuid(),
+      accept: z.enum(["yes", "no"]),
+    })
+    .safeParse(Object.fromEntries(form));
+  if (!value.success) return invalid(form, "datos");
+  const p = value.data;
+  const access = await requireAccess();
+  if (access.state !== "approved") redirect("/ingresar");
+  const { error } = await access.client.rpc("respond_live_replacement", {
+    p_request: p.request,
+    p_accept: p.accept === "yes",
   });
   finish(p.meetingId, error?.message);
 }
