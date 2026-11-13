@@ -98,4 +98,17 @@ describe("availability link recovery", () => {
       ),
     ).toMatch(/denied|permission/i);
   });
+  it("a team manager only recovers their own team's answers", async () => {
+    await x.w.db.exec(
+      `update private.availability_requests set meeting_id=null where date='${day}' and id in ('${rq(2)}','${rq(3)}')`,
+    );
+    const r = (
+      await x.rows(
+        U.soundResp,
+        `select * from public.retry_availability_link('${meeting}')`,
+      )
+    )[0] as { linked: number; pending: number };
+    expect(r.linked).toBe(1); // only the sound request (rq 3)
+    expect((await linked()).find((l) => l.id === rq(2))?.meeting_id).toBeNull();
+  });
 });
