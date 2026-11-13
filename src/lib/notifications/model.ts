@@ -36,6 +36,8 @@ export const noticeKind = z.enum([
   "program_teams_managed",
   "member_removed",
   "replacement_needed",
+  "suspension_review",
+  "team_lead_suspended",
 ]);
 export type NoticeKind = z.infer<typeof noticeKind>;
 // Payload frozen by the database when the notice was created.
@@ -243,6 +245,8 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
     case "program_teams_managed":
     case "member_removed":
     case "replacement_needed":
+    case "suspension_review":
+    case "team_lead_suspended":
       return { title: p.title, detail: p.message ?? "" };
     case "access_reduced":
       return {
