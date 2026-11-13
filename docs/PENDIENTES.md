@@ -15,8 +15,8 @@
 Nada de esto se programa sin una respuesta.
 - [x] **Modelo de invitación — decidido 12/11/2026:** aceptación por equipo siempre; entran directas Administración y Pastor. Declarado en «Reglas que cambian» del plan. **Falta:** el documento de tareas de E16.
 - [x] **Alcance de lo que no se construyó — decidido 12/11/2026:** construir todo, por etapas. Orden confirmado en la sección 6 (E12 a E21); cada etapa abre su documento `odd/tasks/<etapa>.md`.
-- [x] **Equipos «Stream» y «Sonido Stream» — decidido 12/11/2026:** los dos quedan; «Stream» pasa a llamarse «Transmisión». **Falta:** renombrar en la base y las pantallas (E17).
-- [x] **«Propuestas» del plan — decididas 12/11/2026:** Pastor como acceso propio, confirmado. Notas: mecanismo propio como el acta (cambia la simplificación de la etapa 8). Suplente del vivo: se le ofrece el control y lo acepta (cambia «solo destacado»). **Falta:** reflejarlo en el plan y en `DECISIONS.md`, y abrir las tareas en E17 y E15.
+- [x] **Equipos «Stream» y «Sonido Stream» — decidido 12/11/2026:** los dos quedan; «Stream» pasa a llamarse «Transmisión». **Hecho en E17 T1 (13/11/2026, sin aplicar a ninguna base):** nombre visible «Transmisión»; falta el ensayo previo en copia local con datos reales y aplicarlo a producción con el «sí» del propietario.
+- [x] **«Propuestas» del plan — decididas 12/11/2026:** Pastor como acceso propio, confirmado. Notas: mecanismo propio como el acta (cambia la simplificación de la etapa 8). Suplente del vivo: se le ofrece el control y lo acepta (cambia «solo destacado»). Reflejado en el plan etapa 1 y en `DECISIONS.md` (E17 T12).
 - [x] **«Propuestas» del plan:** resueltas el 12/11/2026 (ver arriba).
 - [x] **Condición para decidir los diferidos:** «se decide cuando una reunión real lo necesite dos veces» (P18).
 - [x] **«No quedan decisiones de producto abiertas»:** corregido en la sección 6 del plan.
@@ -104,7 +104,14 @@ Origen: partes B y C. Ordenado por cuánto afecta al uso de los domingos. Cada �
 - [ ] **Asignación:** función principal y asignación automática; cruces de horario y reemplazo en vivo; reuniones idénticas (L746–790, 2100, 2105).
 - [ ] **Disponibilidad que no cargó:** poder crear y publicar con advertencia, y nota persistente (L1790–1796).
 - [ ] **Reuniones habituales, bases de reunión y series:** nombre, unificación (L1614–1628, 1676–1684, 1768–1796). Hoy solo hay semanas repetidas, de 2 a 12 fechas.
-- [ ] **Equipos:** sucesión de Responsable, autonomía y desactivación de facultades al salir (L82–90); historial de facultades (L80); directorio para Integrantes (L92); Responsable de participación por reunión (L802, 921).
+- [x] **Equipos:** sucesión de Responsable, autonomía y desactivación de facultades al salir (L82–90); historial de facultades (L80); directorio para Integrantes (L92); Responsable de participación por reunión (L802, 921). **Hecho en E17 (13/11/2026, rama `claude/v2-e17-cuentas-equipos-a91f47`, sin push ni aplicar a ninguna base; sin verlo en navegador).** Quedan, anotados al construir:
+  - [ ] **Aplicar las migraciones `20261123…` a una copia local con Docker y a producción** (con «sí» del propietario); ensayar T1 (renombre) y T8 (estado de cuentas) sobre datos existentes.
+  - [ ] **P11 sigue abierta:** qué datos de perfil e identidades se quitan al eliminar una cuenta (hoy solo se bloquea el ingreso).
+  - [ ] **E17 T3:** dos nombramientos simultáneos de Responsable hacen fallar al segundo por unicidad; el editor de Administración nombra sin aceptación; las propuestas no vencen.
+  - [ ] **E17 T7:** un Responsable puede confirmar por una cuenta suspendida; las asignaciones creadas durante la suspensión no se marcan; falta una marca visible «para revisión» en Puestos.
+  - [ ] **E17 T8:** el mensaje de invitaciones a una cuenta eliminada es genérico (`Account deleted`); falta mostrar «cuenta eliminada» al ingresar (hoy cae en «esperando aprobación»).
+  - [ ] **E17 T9–T10:** los avisos de nota anteriores a la migración no llevan `noteId` y no se retiran; quien se suma por primera vez a un equipo lee las notas anteriores; un cambio de `team_id` por UPDATE no corta el acceso; las asignaciones con equipo derivado de la posición no registran el evento de confirmación.
+  - [ ] **E17 T11:** si quien fue elegido pasa a «no puedo» y vuelve a «puedo», reaparece como elegido; falta probar ensayos privados y reuniones terminadas; sin pantalla en navegador.
 - [ ] **Solicitud para unirse con nota; Responsable que pide sumar a otro equipo; apodo; Web Share para invitar** (L631–655).
 - [ ] **Historial de acciones; retención y eliminación de datos** (L1156, 2193–2195).
 - [ ] **Facultad de vivo del Integrante de Programa** y cesión del control (L179–181, 1429–1447).

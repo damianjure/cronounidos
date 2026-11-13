@@ -221,7 +221,7 @@ Cada etapa se entrega en cambios chicos, con sus pruebas y documentación. Las m
 
 **Datos:** tablas nuevas de notas, destinatarios y respuestas, tomando el esqueleto de `meeting_requests` (destino por equipo, lectura por función, avisos).
 
-**Simplificación propuesta para la primera versión:** el acceso se calcula al abrir la nota, según pertenencia y confirmación en ese momento. Las reglas finas de qué pasa al salir y volver a un equipo se prueban como casos, sin construir un mecanismo aparte.
+**Cómo quedó (E17 T9–T10, reemplaza la «simplificación» de la primera versión):** mecanismo propio, como el acta. Se registra quién pierde y quién recupera el acceso (`team_note_access_events`): al dejar de pertenecer a todos los equipos destinatarios se pierden las notas existentes y al volver no se recuperan; se reciben las nuevas. La confirmación perdida y recuperada de una reunión vinculada sigue siendo dinámica y queda registrada. El aviso desaparece al perder el acceso y vuelve una sola vez al recuperar la confirmación; cada respuesta avisa a la autora y a quienes pueden leer (Administración en notas generales), salvo a quien respondió, y desarchiva la nota. Detalle en [DECISIONS.md](DECISIONS.md), «Cuentas, equipos y notas».
 
 **Pruebas:** persona no mencionada, Administración frente a una nota con menciones, pérdida y recuperación de la confirmación, eliminación con respuestas.
 

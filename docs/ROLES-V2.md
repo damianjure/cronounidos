@@ -59,7 +59,7 @@ La regla se evalúa al crear, al gestionar y otra vez al canjear (si quien invit
 | Ensayo de equipo | sí | no | su equipo y equipos con invitación aceptada | solo si está asignado o es del equipo dueño | no | nunca |
 | Programa paralelo (hija) | sí | sí | quien la planifica o participa | quien participa; el resto ve «Otra actividad en curso» | según participación | no aparece |
 | Nombre del predicador oculto | sí | sí (y es quien lo oculta, junto con Administración) | solo Responsable de Multimedia | «Predicador» | sí | no |
-| Notas entre equipos | notas generales sí; las que mencionan a alguien, no | si su equipo es destinatario | si su equipo es destinatario | si su equipo es destinatario; si la nota va ligada a una reunión, solo quien está confirmado en ella | no | no |
+| Notas entre equipos (quien sale de un equipo no recupera al volver las notas anteriores) | notas generales sí; las que mencionan a alguien, no | si su equipo es destinatario | si su equipo es destinatario | si su equipo es destinatario; si la nota va ligada a una reunión, solo quien está confirmado en ella | no | no |
 
 ## 5. Relevo del vivo (etapa 10)
 
