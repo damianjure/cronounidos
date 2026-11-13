@@ -195,12 +195,12 @@ export type LiveControlResult =
 // someone else took control after that, nothing changes and the caller is told.
 export async function controlLive(
   meetingId: string,
-  action: "take" | "release",
+  action: "take" | "release" | "accept",
   seenTakenAt?: string | null,
 ): Promise<LiveControlResult> {
   if (
     !z.uuid().safeParse(meetingId).success ||
-    !["take", "release"].includes(action) ||
+    !["take", "release", "accept"].includes(action) ||
     (seenTakenAt != null && Number.isNaN(Date.parse(seenTakenAt)))
   )
     return { ok: false, message: "Operación inválida." };
@@ -208,6 +208,28 @@ export async function controlLive(
   if (access.state !== "approved")
     return { ok: false, message: "Sesión no autorizada." };
   const compare = action === "take" && seenTakenAt !== undefined;
+  if (action === "accept") {
+    const accepted = await access.client.rpc("accept_live_offer", {
+      p_meeting: meetingId,
+    });
+    if (accepted.error) {
+      await recordLiveError(access, "control", "failed", meetingId);
+      return {
+        ok: false,
+        message:
+          "No se pudo aceptar el control. Revisá tu conexión y volvé a intentar.",
+      };
+    }
+    const parsed = z.object({ ok: z.boolean() }).safeParse(accepted.data);
+    if (parsed.success && !parsed.data.ok)
+      return {
+        ok: false,
+        alreadyTaken: true,
+        message: "Ya pasó el tiempo del ofrecimiento o otra persona lo tomó.",
+      };
+    revalidatePath(`/en-vivo/${meetingId}`);
+    return { ok: true };
+  }
   const { data, error } = compare
     ? await access.client.rpc("claim_live_control", {
         p_meeting: meetingId,
@@ -222,11 +244,19 @@ export async function controlLive(
       .object({ ok: z.boolean(), reason: z.string().optional() })
       .safeParse(data);
     if (claimed.success && !claimed.data.ok) {
-      await recordLiveError(access, "control", "already_taken", meetingId);
+      const offered = claimed.data.reason === "offered_to_substitute";
+      await recordLiveError(
+        access,
+        "control",
+        offered ? "offered" : "already_taken",
+        meetingId,
+      );
       return {
         ok: false,
         alreadyTaken: true,
-        message: "Otra persona ya tomó el control.",
+        message: offered
+          ? "Se le ofreció el control al suplente: podés tomarlo en unos segundos si no responde."
+          : "Otra persona ya tomó el control.",
       };
     }
   }

@@ -38,6 +38,8 @@ type Relay = {
   lost: boolean;
   substituteName: string | null;
   isSubstitute: boolean;
+  offerActive: boolean;
+  offerSecondsLeft: number | null;
 };
 const relay = async (u: string, m: string) =>
   (await rpc(u, "get_live_relay", [m])) as Relay;
@@ -277,6 +279,92 @@ it("un vivo sin controlador se toma libremente aunque la pantalla esté desactua
   const taken = await claim(maria, m, stale);
   expect(taken.ok).toBe(true);
   expect(taken.control.controllerName).toBe("María");
+});
+
+async function withSubstitute() {
+  const m = await meeting();
+  await rpc(ana, "set_live_substitute", [m.meetingId, pedro]);
+  const ready = liveSnapshot.parse(
+    await rpc(ana, "get_live_snapshot", [m.meetingId]),
+  );
+  const s = await transition(ready, "start", ana);
+  return s.meetingId;
+}
+
+it("E15 T1: a los 30 s el suplente recibe el ofrecimiento y lo acepta con un toque; nadie más puede tomar hasta los 60 s", async () => {
+  const id = await withSubstitute();
+  await silence(id, 20);
+  expect((await relay(pedro, id)).offerActive).toBe(false);
+  expect(await rpc(pedro, "accept_live_offer", [id])).toMatchObject({
+    ok: false,
+    reason: "no_offer",
+  });
+  await silence(id, 25);
+  const forPedro = await relay(pedro, id);
+  expect(forPedro.offerActive).toBe(true);
+  expect(forPedro.offerSecondsLeft).toBeLessThanOrEqual(15);
+  const seen = forPedro.takenAt;
+  // Someone else authorized cannot take it during the exclusive window.
+  const blocked = await claim(maria, id, seen);
+  expect(blocked.ok).toBe(false);
+  expect(blocked.reason).toBe("offered_to_substitute");
+  expect((await relay(ana, id)).controllerName).toBe("Ana");
+  // The substitute accepts: single winner, the controller is now Pedro.
+  expect(await rpc(pedro, "accept_live_offer", [id])).toMatchObject({
+    ok: true,
+  });
+  const after = await relay(pedro, id);
+  expect(after.isMe).toBe(true);
+  expect(after.offerActive).toBe(false);
+});
+
+it("E15 T1: vencida la ventana (60 s) cualquier autorizado toma, y el suplente ya no tiene oferta", async () => {
+  const id = await withSubstitute();
+  await silence(id, 70);
+  const r = await relay(maria, id);
+  expect(r.lost).toBe(true);
+  expect(r.offerActive).toBe(false);
+  expect(await rpc(pedro, "accept_live_offer", [id])).toMatchObject({
+    ok: false,
+    reason: "no_offer",
+  });
+  expect((await claim(maria, id, r.takenAt)).ok).toBe(true);
+});
+
+it("E15 T1: solo el suplente acepta; sin suplente todo queda como en la etapa 10", async () => {
+  const id = await withSubstitute();
+  await silence(id, 40);
+  await expect(rpc(maria, "accept_live_offer", [id])).rejects.toThrow(
+    /Forbidden/,
+  );
+  await expect(rpc(scoped, "accept_live_offer", [id])).rejects.toThrow(
+    /Forbidden/,
+  );
+  await expect(rpc(null, "accept_live_offer", [id])).rejects.toThrow();
+  const plain = await running();
+  await silence(plain.id, 40);
+  const r = await relay(maria, plain.id);
+  expect(r.offerActive).toBe(false);
+  expect(r.offerSecondsLeft).toBeNull();
+  expect((await claim(maria, plain.id, r.takenAt)).ok).toBe(true);
+});
+
+it("E15 T1: un vivo terminado no ofrece nada, y take_live_control directo sigue funcionando como en la etapa 10", async () => {
+  const id = await withSubstitute();
+  await silence(id, 40);
+  // The exclusive window is on the compare-and-swap take; the direct take is
+  // not touched (S10), so another authorized person can still use it.
+  await rpc(maria, "take_live_control", [id]);
+  expect((await relay(maria, id)).isMe).toBe(true);
+  await silence(id, 40);
+  expect((await relay(ana, id)).offerActive).toBe(true);
+  const snap = liveSnapshot.parse(await rpc(maria, "get_live_snapshot", [id]));
+  await transition(snap, "close", maria);
+  expect((await relay(ana, id)).offerActive).toBe(false);
+  expect(await rpc(pedro, "accept_live_offer", [id])).toMatchObject({
+    ok: false,
+    reason: "no_offer",
+  });
 });
 
 it("anon no ejecuta nada y las tablas nuevas no se leen directo", async () => {

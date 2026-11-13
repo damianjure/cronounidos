@@ -1,0 +1,27 @@
+# V2 etapa 15 — Vivo completo
+Objetivo: que el vivo cubra lo que pasa un domingo real. Rama `feat/v2-e15-vivo-completo` desde `integ/v2-e12-e13`. Entrega: commits por unidad, sin push. Runner: `npx vitest run` (PGlite) y `npm run test:concurrency`. El plan completo y las tareas T1 a T12 con sus archivos están en `docs/V2-PLAN-ETAPAS-12-21.md` §6; este documento lleva el avance.
+
+## Specs
+Fuente: `docs/V2-PLAN-ETAPAS-12-21.md` §6, S1 a S10 (citas literales del acta ahí; no se resumen acá).
+- S1 Suplente: al perder la señal el titular (30 s) se le **ofrece** el control al suplente y lo acepta con un toque; ventana exclusiva hasta 60 s desde la última señal; vencida, lo puede tomar cualquier persona autorizada. (P1, confirmada 12/11/2026.)
+- S2 Interrumpir · S3 Reanudar · S4 Interrupción frente a cierre · S5 Cierre completo · S6 Cambios durante el vivo · S7 Facultad de vivo del Integrante de Programa · S8 Cesión con aceptación (P15) · S9 Pérdida de confirmación · S10 Restricciones (no redefinir quién toma el control fuera de S7–S9; migraciones aditivas).
+
+## Tasks
+- T1 S1 · inline · `rls-reviewer` · HECHO (sin commit del propio documento): `20261121090000_live_substitute_offer.sql`; sin columnas nuevas, la ventana se calcula con el mismo reloj del servidor. Pruebas en `tests/integration/live-relay.test.ts` (3 nuevas), `tests/live-relay.test.ts` (1 nueva). Consola: «Aceptar el control» para el suplente y cuenta regresiva para los demás.
+- T2 S5 · pendiente
+- T3 S2 · pendiente (alto riesgo: verificación independiente)
+- T4 S2 · pendiente
+- T5 S3, S4 · pendiente
+- T6 S6 · pendiente (alto riesgo)
+- T7 S6 · pendiente
+- T8 S7 · pendiente (alto riesgo)
+- T9 S8 · pendiente (requiere aclarar si la cesión sin respuesta vence sola)
+- T10 S9 · pendiente
+- T11 carreras reales · pendiente
+- T12 docs · pendiente
+
+## Log
+- L1 (2026-11-13) Pedido del propietario: «Sigamos con el siguiente pendiente» (el 2 de las tres propuestas: E15 · Vivo completo).
+- L2 T1: el plan decía `offered_at`/`accepted_at` en `private.live_substitute`; no hacen falta: la oferta se deriva de los segundos sin señal (30 a 59) y de que haya suplente. Límite conocido: `take_live_control` directo no se toca (S10) y no aplica la ventana; la consola usa `claim_live_control`, que sí.
+- L3 T1: pruebas escritas después de la migración (no se vio ROJO primero); cubren ventana, vencimiento, quién acepta y regresión sin suplente.
+- L4 T1 revisión `rls-reviewer`: sin bloqueantes; corregido que la oferta exige el vivo en curso y el helper volátil. Queda anotado (S10): `take_live_control` directo salta la ventana; es de UX, no un límite de seguridad.

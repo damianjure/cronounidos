@@ -324,6 +324,9 @@ export const liveRelay = liveControl.extend({
   lost: z.boolean(),
   substituteName: z.string().nullable(),
   isSubstitute: z.boolean(),
+  // E15: the substitute alone may take it until 60 s since the last signal.
+  offerActive: z.boolean().default(false),
+  offerSecondsLeft: z.number().int().nonnegative().nullable().default(null),
 });
 export type LiveRelay = z.infer<typeof liveRelay>;
 export const LIVE_LOST_AFTER_SECONDS = 30;

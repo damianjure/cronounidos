@@ -484,7 +484,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       if (mounted.current) setPending(false);
     }
   }
-  async function changeControl(action: "take" | "release") {
+  async function changeControl(action: "take" | "release" | "accept") {
     if (pending || !online) return;
     setPending(true);
     setConfirmTake(false);
@@ -1077,12 +1077,29 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 {lostNotice.highlighted && <strong>Sos el suplente. </strong>}
                 {lostNotice.text}
               </p>
-              <Button
-                disabled={pending || !online}
-                onClick={() => void changeControl("take")}
-              >
-                Tomar el control
-              </Button>
+              {lostNotice.offered && lostNotice.highlighted ? (
+                <Button
+                  disabled={pending || !online}
+                  onClick={() => void changeControl("accept")}
+                >
+                  Aceptar el control
+                </Button>
+              ) : lostNotice.offered ? (
+                <p className="muted" role="status">
+                  Se le ofreció el control a{" "}
+                  {lostNotice.substituteName ?? "la persona suplente"}
+                  {lostNotice.offerSecondsLeft !== null
+                    ? `. Si no responde, podés tomarlo en ${lostNotice.offerSecondsLeft} s.`
+                    : "."}
+                </p>
+              ) : (
+                <Button
+                  disabled={pending || !online}
+                  onClick={() => void changeControl("take")}
+                >
+                  Tomar el control
+                </Button>
+              )}
               <p className="live-readonly">
                 <Eye size={16} aria-hidden="true" />
                 Solo ver hasta que aceptes el control

@@ -11,6 +11,8 @@ const base: LiveRelay = {
   lost: false,
   substituteName: null,
   isSubstitute: false,
+  offerActive: false,
+  offerSecondsLeft: null,
 };
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -41,6 +43,31 @@ it("qué ve cada consola", () => {
       0,
     ),
   ).toMatchObject({ kind: "lost", highlighted: true });
+});
+
+it("E15: el ofrecimiento al suplente se ve distinto para él y para los demás, y su cuenta regresiva sigue corriendo", () => {
+  const offered = {
+    ...base,
+    lost: true,
+    silentSeconds: 40,
+    substituteName: "Pedro",
+    offerActive: true,
+    offerSecondsLeft: 20,
+  };
+  expect(relayNotice({ ...offered, isSubstitute: true }, 0)).toMatchObject({
+    kind: "lost",
+    highlighted: true,
+    offered: true,
+  });
+  expect(relayNotice(offered, 5000)).toMatchObject({
+    offered: true,
+    highlighted: false,
+    substituteName: "Pedro",
+    offerSecondsLeft: 15,
+  });
+  expect(
+    relayNotice({ ...offered, offerActive: false, offerSecondsLeft: null }, 0),
+  ).toMatchObject({ offered: false, offerSecondsLeft: null });
 });
 
 it("la señal se manda enseguida y cada pocos segundos, sin solaparse", async () => {
