@@ -23,3 +23,29 @@ export async function saveReminderHour(form: FormData) {
   revalidatePath("/configuracion");
   redirect("/configuracion?ok=hora");
 }
+
+// The person chooses their primary function in one team (E18 T5).
+const primary = z.object({
+  team: z.uuid(),
+  person: z.uuid(),
+  role: z.preprocess((v) => (v === "" ? null : v), z.uuid().nullable()),
+});
+
+export async function savePrimaryFunction(form: FormData) {
+  const parsed = primary.safeParse({
+    team: form.get("team"),
+    person: form.get("person"),
+    role: form.get("role"),
+  });
+  if (!parsed.success) redirect("/configuracion?error=funcion");
+  const a = await requireAccess();
+  if (a.state !== "approved") redirect("/ingresar");
+  const { error } = await a.client.rpc("set_primary_function", {
+    p_team: parsed.data.team,
+    p_person: parsed.data.person,
+    p_role: parsed.data.role,
+  });
+  if (error) redirect("/configuracion?error=funcion");
+  revalidatePath("/configuracion");
+  redirect("/configuracion?ok=funcion");
+}

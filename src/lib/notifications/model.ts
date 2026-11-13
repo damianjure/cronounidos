@@ -18,6 +18,7 @@ export const noticeKind = z.enum([
   "task_reactivated",
   "task_reminder",
   "task_overdue",
+  "primary_function_changed",
   "task_needs_responsible",
   "task_responsible_offer",
   "task_responsible_declined",
@@ -155,6 +156,13 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
       return {
         title: `Se reactivó la tarea «${p.activity ?? "sin título"}»`,
         detail: meeting,
+      };
+    case "primary_function_changed":
+      return {
+        title: p.role
+          ? `${p.person ?? "Alguien"}: función principal ${p.role}`
+          : `${p.person ?? "Alguien"}: sin función principal`,
+        detail: [p.team, p.message].filter(Boolean).join(" · "),
       };
     case "task_reminder":
       return {

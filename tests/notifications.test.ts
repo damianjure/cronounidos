@@ -240,6 +240,7 @@ describe("task notices", () => {
       | "task_reactivated"
       | "task_reminder"
       | "task_overdue"
+      | "primary_function_changed"
       | "task_needs_responsible"
       | "task_responsible_offer"
       | "task_responsible_declined",
@@ -299,6 +300,12 @@ describe("task notices", () => {
       "Se venció una tarea",
     );
     expect(canRespond("task_reminder")).toBe(false);
+  });
+  it("tells about a primary function change", () => {
+    expect(noticeText(notice("primary_function_changed")).title).toContain(
+      "función principal",
+    );
+    expect(canRespond("primary_function_changed")).toBe(false);
   });
   it("is informational: no response buttons", () => {
     expect(canRespond("task_assigned")).toBe(false);
