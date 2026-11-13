@@ -91,3 +91,13 @@ begin
 end $$;
 revoke all on function public.submit_meeting_feedback(uuid, text, text, jsonb), public.my_mentioned_feedback(uuid) from public, anon;
 grant execute on function public.submit_meeting_feedback(uuid, text, text, jsonb), public.my_mentioned_feedback(uuid) to authenticated;
+
+-- Equipos que se pueden mencionar (solo nombres; cualquier integrante de la organización).
+create function public.feedback_mention_options(p_org uuid) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not private.is_member(p_org) then raise exception 'Forbidden'; end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('id', t.id, 'name', t.name) order by t.name) from public.teams t where t.org_id = p_org), '[]'::jsonb);
+end $$;
+revoke all on function public.feedback_mention_options(uuid) from public, anon;
+grant execute on function public.feedback_mention_options(uuid) to authenticated;

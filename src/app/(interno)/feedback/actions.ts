@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAccess } from "@/lib/auth";
-import { feedbackSubmission } from "@/lib/feedback/model";
+import { feedbackSubmission, mentionsFromForm } from "@/lib/feedback/model";
 export async function submitFeedback(form: FormData) {
   const parsed = feedbackSubmission.safeParse({
     requestId: form.get("requestId"),
@@ -12,10 +12,12 @@ export async function submitFeedback(form: FormData) {
   if (!parsed.success) redirect("/feedback?error=datos");
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
+  const mentions = mentionsFromForm(form);
   const { error } = await access.client.rpc("submit_meeting_feedback", {
     p_request: parsed.data.requestId,
     p_category: parsed.data.category,
     p_comment: parsed.data.comment,
+    ...(mentions.length ? { p_mentions: mentions } : {}),
   });
   if (error) redirect("/feedback?error=guardar");
   for (const path of ["/feedback", "/feedback/admin", "/inicio"])
@@ -43,11 +45,13 @@ export async function submitFeedbackInline(
       message:
         "La sesión no está disponible. Conservamos el borrador en esta página.",
     };
+  const mentions = mentionsFromForm(form);
   const result = await access.client
     .rpc("submit_meeting_feedback", {
       p_request: parsed.data.requestId,
       p_category: parsed.data.category,
       p_comment: parsed.data.comment,
+      ...(mentions.length ? { p_mentions: mentions } : {}),
     })
     .then(
       (result) => result,

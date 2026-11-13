@@ -113,4 +113,25 @@ describe("menciones del feedback", () => {
   it("solo la autora envía su respuesta", async () => {
     expect(await submit([], 4)).toMatch(/Forbidden/);
   });
+  it("ofrece a quien escribe los equipos que puede mencionar, solo a integrantes", async () => {
+    const r = await as(
+      6,
+      `select public.feedback_mention_options('${ids.org}') r`,
+    );
+    const names = (r.rows[0].r as { id: string; name: string }[]).map(
+      (t) => t.name,
+    );
+    expect(names).toEqual(
+      expect.arrayContaining(["Sonido", "Alabanza", "Multimedia"]),
+    );
+    expect(
+      await outcome(7, `select public.feedback_mention_options('${ids.org}')`),
+    ).toMatch(/Forbidden/);
+    expect(
+      await outcome(
+        null,
+        `select public.feedback_mention_options('${ids.org}')`,
+      ),
+    ).toMatch(/Forbidden|permission denied/);
+  });
 });
