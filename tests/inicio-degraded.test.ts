@@ -244,3 +244,45 @@ it("Programa ve hasta tres asuntos de la próxima reunión por prioridad, y si f
   expect(failed).toContain("No pudimos leer los asuntos de la próxima reunión");
   expect(failed).not.toContain("Consola · Sonido");
 });
+
+// R-15: an assigned task (overdue or not) shows up in Inicio.
+const openTask = (over: Record<string, unknown> = {}) => ({
+  taskId: "33333333-3333-4333-8333-333333333333",
+  title: "Armar proyección",
+  required: true,
+  dueDate: "2020-01-01",
+  overdue: true,
+  meetingId: "11111111-1111-4111-8111-111111111111",
+  meetingTitle: "Domingo 1",
+  meetingDate: "2029-10-07",
+  teamId: "22222222-2222-4222-8222-222222222222",
+  teamName: "Media",
+  ...over,
+});
+it("R-15: shows the assigned overdue task instead of «nada pendiente»", async () => {
+  setup({});
+  const base = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "my_open_tasks" ? { data: [openTask()], error: null } : base(name),
+  );
+  const html = await render();
+  expect(html).toContain("Armar proyección");
+  expect(html).toContain("Vencida");
+  expect(html).toContain(
+    'href="/mi-area?area=22222222-2222-4222-8222-222222222222&amp;meeting=11111111-1111-4111-8111-111111111111"',
+  );
+  expect(html).toContain("Tenés tareas pendientes");
+  expect(html).not.toContain("Mirá el cronograma");
+  expect(html).not.toContain("Nada pendiente");
+});
+it("R-15: a failed or empty read of tasks leaves Inicio as it was", async () => {
+  setup({});
+  const base = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "my_open_tasks" ? { data: null, error: failure } : base(name),
+  );
+  const html = await render();
+  expect(html).toContain("Mirá el cronograma");
+  expect(html).toContain("No tenés nada para responder");
+  expect(html).not.toContain("Vencida");
+});

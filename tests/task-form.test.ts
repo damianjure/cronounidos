@@ -69,3 +69,42 @@ it("explains before sending that the one who closes is also assigned", () => {
   expect(html).toContain("Quien cierra queda asignada a la tarea");
   expect(html).toContain("Ej.: Cargar las letras");
 });
+
+// R-16: a deadline that already passed makes the task be born «Vencida».
+it("R-16: warns before saving when the deadline already passed", async () => {
+  const { pastDueWarning } = await import("@/lib/area-prep");
+  const now = new Date("2026-11-13T15:00:00Z");
+  expect(pastDueWarning("2026-11-12", now)).toMatch(/Vencida/);
+  expect(pastDueWarning("2026-11-13", now)).toBeNull();
+  expect(pastDueWarning("2026-11-20", now)).toBeNull();
+  expect(pastDueWarning("", now)).toBeNull();
+  const html = renderToStaticMarkup(
+    h(TaskForm, {
+      meeting,
+      team,
+      candidates: [],
+      task: {
+        id: "44444444-4444-4444-8444-444444444444",
+        title: "Armar proyección",
+        note: null,
+        required: true,
+        done: false,
+        doneAt: null,
+        doneByProduction: false,
+        canClose: true,
+        dueDate: "2020-01-01",
+        overdue: true,
+        needsResponsible: false,
+        canSayCantDo: false,
+        offer: null,
+        assignees: [],
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      } as any,
+    }),
+  );
+  expect(html).toContain("ya pasó");
+  const future = renderToStaticMarkup(
+    h(TaskForm, { meeting, team, candidates: [] }),
+  );
+  expect(future).not.toContain("ya pasó");
+});

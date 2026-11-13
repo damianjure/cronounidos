@@ -209,3 +209,33 @@ export const saveTaskInput = z
     message: "Una tarea admite hasta 20 personas.",
     path: ["people"],
   });
+
+/**
+ * R-16: a deadline before today (Buenos Aires day) makes the task be born
+ * «Vencida». The form says so before saving; it never blocks.
+ */
+export function pastDueWarning(due: string, now: Date = new Date()) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(due)) return null;
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Argentina/Buenos_Aires",
+  }).format(now);
+  return due < today
+    ? "Esa fecha ya pasó: la tarea va a quedar Vencida desde que la guardes."
+    : null;
+}
+
+/** R-15: my unfinished tasks, as Inicio reads them (public.my_open_tasks). */
+export const myOpenTasksSchema = z.array(
+  z.object({
+    taskId: z.uuid(),
+    title: z.string(),
+    required: z.boolean(),
+    dueDate: z.string().nullable(),
+    overdue: z.boolean(),
+    meetingId: z.uuid(),
+    meetingTitle: z.string(),
+    meetingDate: z.string(),
+    teamId: z.uuid(),
+    teamName: z.string(),
+  }),
+);

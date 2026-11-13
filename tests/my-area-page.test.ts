@@ -259,3 +259,15 @@ it("an Integrante gets no explanation: they only have their own areas", async ()
   mount([{ teamId: uid(10), name: "Música", level: "collaborator" }]);
   expect(await render()).not.toContain("Ves todas las áreas");
 });
+
+it("R-16: an overdue task wears an alert pill, a pending one does not", async () => {
+  withPrep(() =>
+    prep([
+      task(31, { required: true, dueDate: "2020-01-01", overdue: true }),
+      task(32, { required: true }),
+    ]),
+  );
+  const html = await render();
+  expect(html).toMatch(/data-tone="alert"[^>]*>(<[^>]+>)*Vencida/);
+  expect(html).not.toMatch(/data-tone="alert"[^>]*>(<[^>]+>)*Pendiente/);
+});
