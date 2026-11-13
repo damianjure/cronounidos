@@ -970,6 +970,8 @@ Negativos de visibilidad del historial; caducidad con reuniones no cerradas, can
 
 Rama `feat/v2-e21-historial-cierre` desde `main` con todas las anteriores fusionadas. Sin paralelo.
 
+**Nota de construcción (13/11/2026):** las migraciones salieron como `20261129090000_action_history.sql` y `20261129090500_notice_expiry.sql` (prefijo decidido por el propietario; ver `DECISIONS.md`, «E21 · Historial, retención y cierre»). T3 quedó como prueba dentro de `action-history.test.ts`; T5 sumó `tests/integration/stage-upgrade-rehearsal.test.ts`.
+
 ### Qué del informe se completa
 
 | Hallazgo | Origen | Hecho cuando |

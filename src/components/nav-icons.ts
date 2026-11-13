@@ -4,6 +4,7 @@ import {
   CalendarDays,
   ClipboardList,
   Grid3x3,
+  History,
   House,
   Inbox,
   LayoutList,
@@ -36,6 +37,7 @@ export const navIcons: Record<NavKey, typeof House> = {
   notas: StickyNote,
   disponibilidad: CalendarCheck,
   feedback: MessageSquare,
+  historial: History,
   administracion: UserCog,
   configuracion: Settings,
 };
