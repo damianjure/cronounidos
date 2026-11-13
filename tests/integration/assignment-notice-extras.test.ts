@@ -81,6 +81,17 @@ it("reminds pending assignments within three days, once", async () => {
     as(4, "select private.send_assignment_reminders()"),
   ).rejects.toThrow(/permission denied/);
 });
+it("a meeting that starts in less than 24 hours gets no new reminder (E18 T4)", async () => {
+  const near = id(304),
+    nearAsg = id(504);
+  await db.exec(`${meeting(near, id(314), 0).replace("now()+interval '0 days'", "now()+interval '6 hours'")}
+insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority) values('${id(334)}','${org}','${near}','${team}','${role}','critical');
+insert into public.assignments(id,org_id,meeting_id,position_id,person_id) values('${nearAsg}','${org}','${near}','${id(334)}','${ana}');`);
+  await db.exec("select private.send_assignment_reminders()");
+  expect(
+    (await kinds(4, "reminder_pending")).map((r) => r.assignment_id),
+  ).toEqual([asg1]);
+});
 it("a confirmed assignment gets no reminder", async () => {
   const confirmed = id(503);
   await db.exec(`${meeting(id(303), id(313), 1)}

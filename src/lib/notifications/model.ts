@@ -14,6 +14,18 @@ export const noticeKind = z.enum([
   "task_assigned",
   "task_removed",
   "task_reset",
+  "task_cancelled",
+  "task_reactivated",
+  "task_reminder",
+  "task_overdue",
+  "primary_function_changed",
+  "live_replacement_needed",
+  "rehearsal_team_withdrawn",
+  "live_replacement_proposed",
+  "live_replacement_accepted",
+  "task_needs_responsible",
+  "task_responsible_offer",
+  "task_responsible_declined",
   "repertoire_shared",
   "area_reset",
   "material_new",
@@ -61,6 +73,8 @@ const noticePayload = z.object({
   songs: z.array(z.string()).optional(),
   previousSongs: z.array(z.string()).optional(),
   person: z.string().optional(),
+  // Grouped reminders: how many tasks the notice covers.
+  count: z.number().optional(),
   // Why someone declined; only on planner_unavailable_response notices.
   reason: z.string().optional(),
   proposedPerson: z.string().optional(),
@@ -133,6 +147,84 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
     case "task_reset":
       return {
         title: `Se cambió la tarea «${p.activity ?? "sin título"}»: volvió a pendiente`,
+        detail: meeting,
+      };
+    case "task_cancelled":
+      return {
+        title: `Se canceló la tarea «${p.activity ?? "sin título"}»`,
+        detail: [meeting, p.reason && `Motivo: ${p.reason}`]
+          .filter(Boolean)
+          .join(" · "),
+      };
+    case "task_reactivated":
+      return {
+        title: `Se reactivó la tarea «${p.activity ?? "sin título"}»`,
+        detail: meeting,
+      };
+    case "rehearsal_team_withdrawn":
+      return {
+        title: `${p.team ?? "Tu equipo"} fue retirado del ensayo`,
+        detail: meeting,
+      };
+    case "live_replacement_needed":
+      return {
+        title: `${p.person ?? "Alguien"} necesita reemplazo en ${p.role ?? "un puesto"}`,
+        detail: [meeting, p.team, p.reason && `Motivo: ${p.reason}`]
+          .filter(Boolean)
+          .join(" · "),
+      };
+    case "live_replacement_proposed":
+      return {
+        title: `Te proponen reemplazar a ${p.person ?? "otra persona"} en ${p.role ?? "un puesto"}`,
+        detail: [meeting, p.team].filter(Boolean).join(" · "),
+      };
+    case "live_replacement_accepted":
+      return {
+        title: `${p.person ?? "Alguien"} aceptó el reemplazo en ${p.role ?? "un puesto"}`,
+        detail: [meeting, p.team].filter(Boolean).join(" · "),
+      };
+    case "primary_function_changed":
+      return {
+        title: p.role
+          ? `${p.person ?? "Alguien"}: función principal ${p.role}`
+          : `${p.person ?? "Alguien"}: sin función principal`,
+        detail: [p.team, p.message].filter(Boolean).join(" · "),
+      };
+    case "task_reminder":
+      return {
+        title:
+          (p.count ?? 1) > 1
+            ? `Mañana vencen ${p.count} tareas`
+            : "Mañana vence una tarea",
+        detail: [p.activity, meeting].filter(Boolean).join(" · "),
+      };
+    case "task_overdue":
+      return {
+        title:
+          (p.count ?? 1) > 1
+            ? `Se vencieron ${p.count} tareas`
+            : "Se venció una tarea",
+        detail: [p.activity, meeting].filter(Boolean).join(" · "),
+      };
+    case "task_needs_responsible":
+      return {
+        title: `La tarea «${p.activity ?? "sin título"}» necesita responsable`,
+        detail: [
+          p.person && `${p.person} indicó que no puede hacerla`,
+          p.reason && `Motivo: ${p.reason}`,
+          meeting,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      };
+    case "task_responsible_offer":
+      return {
+        title: `Te propusieron encargarte de la tarea «${p.activity ?? "sin título"}»`,
+        detail: meeting,
+      };
+    case "task_responsible_declined":
+      return {
+        title: `${p.person ?? "Una persona"} no aceptó encargarse de «${p.activity ?? "sin título"}»`,
         detail: meeting,
       };
     case "reminder_pending":

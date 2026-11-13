@@ -4,6 +4,7 @@ export const INVITATION_LABEL: Record<string, string> = {
   accepted: "Aceptó",
   rejected: "Rechazó",
   cancelled: "Cancelada",
+  withdrawn: "Retirado",
 };
 export function privacyLine(ownerTeam: string): string {
   return `Privado: lo ven ${ownerTeam} y los equipos que acepten`;
@@ -29,6 +30,9 @@ export const REHEARSAL_ERRORS: Record<string, string> = {
   "Already invited": "Ese equipo ya tiene una invitación vigente.",
   "Not pending": "La invitación ya fue respondida.",
   "Only pending": "Solo se puede cancelar una invitación sin respuesta.",
+  "Only accepted": "Solo se puede retirar a un equipo que ya aceptó.",
+  "Meeting is live":
+    "No se puede retirar a un equipo mientras el ensayo está en vivo.",
   "Meeting closed": "El ensayo ya terminó o fue cancelado.",
   "Version conflict":
     "Otra persona cambió el ensayo; recargá e intentá de nuevo.",

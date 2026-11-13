@@ -189,3 +189,72 @@ it("las invitaciones no se escriben directo desde el cliente", async () => {
     as(null, `select public.create_team_rehearsal('${musica}','{}')`),
   ).rejects.toThrow(/permission denied/);
 });
+
+// E18 T11 (S8): withdrawing an invited team that already accepted.
+it("retirar a un equipo que ya aceptó: solo el dueño; quita asignaciones y acceso, avisa y conserva el historial", async () => {
+  const sonidoInv = (await invitations()).find((i) => i.team_id === sonido)!.id;
+  const task = id(340);
+  await db.exec(
+    `insert into public.area_tasks(id,org_id,meeting_id,team_id,title,required,status) values('${task}','${org}','${rehearsal}','${sonido}','Probar cables',true,'active')`,
+  );
+  expect(await visible(8)).toContain(rehearsal); // Beto, assigned
+  await expect(
+    as(6, `select public.withdraw_rehearsal_team('${sonidoInv}')`),
+  ).rejects.toThrow(/Forbidden/);
+  await expect(
+    as(3, `select public.withdraw_rehearsal_team('${sonidoInv}')`),
+  ).rejects.toThrow(/Forbidden/);
+  await as(4, `select public.withdraw_rehearsal_team('${sonidoInv}')`);
+  const inv = (
+    await db.query(
+      `select status, withdrawn_by, withdrawn_at is not null w, responded_by from public.rehearsal_invitations where id='${sonidoInv}'`,
+    )
+  ).rows[0] as {
+    status: string;
+    withdrawn_by: string;
+    w: boolean;
+    responded_by: string;
+  };
+  expect(inv.status).toBe("withdrawn");
+  expect(inv.w).toBe(true);
+  expect(inv.withdrawn_by).toBe(id(4));
+  expect(inv.responded_by).toBe(id(6)); // the acceptance stays
+  expect(await visible(6)).not.toContain(rehearsal);
+  expect(await visible(8)).not.toContain(rehearsal);
+  // Their assignments stop counting; the task stops counting; history remains.
+  expect(
+    (
+      await db.query(
+        `select status::text from public.assignments where meeting_id='${rehearsal}' and position_id='${id(330)}'`,
+      )
+    ).rows,
+  ).toEqual([{ status: "unavailable" }]);
+  expect(
+    (await db.query(`select status from public.area_tasks where id='${task}'`))
+      .rows,
+  ).toEqual([{ status: "cancelled" }]);
+  const notified = (
+    await db.query(
+      `select user_id from public.assignment_notifications where meeting_id='${rehearsal}' and kind::text='rehearsal_team_withdrawn' order by 1`,
+    )
+  ).rows.map((r) => (r as { user_id: string }).user_id);
+  expect(notified).toEqual(expect.arrayContaining([id(6), id(8)]));
+  expect(
+    (
+      await db.query(
+        `select event from public.rehearsal_invitation_events where invitation_id='${sonidoInv}' order by at, id`,
+      )
+    ).rows,
+  ).toEqual([{ event: "withdrawn" }]);
+  await expect(
+    as(4, `select public.withdraw_rehearsal_team('${sonidoInv}')`),
+  ).rejects.toThrow(/Only accepted/);
+});
+it("una nueva invitación tras el retiro pide aceptar de nuevo", async () => {
+  await invite(4, sonido);
+  const again = (await invitations()).find((i) => i.team_id === sonido)!;
+  expect(again.status).toBe("pending");
+  expect(await visible(6)).not.toContain(rehearsal);
+  await as(6, `select public.respond_rehearsal_invitation('${again.id}',true)`);
+  expect(await visible(6)).toContain(rehearsal);
+});

@@ -6,7 +6,9 @@ vi.mock("@/lib/auth", () => ({ accessContext: m.ctx }));
 import Settings from "../src/app/configuracion/page";
 
 const render = async () => {
-  const { prelude } = await prerender(await Settings());
+  const { prelude } = await prerender(
+    await Settings({ searchParams: Promise.resolve({}) }),
+  );
   return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
 };
 const as = (state: string, admin = false) => {
@@ -63,4 +65,14 @@ it("keeps rendering the device settings when the session check throws", async ()
   const html = await render();
   expect(html).toContain("Este dispositivo");
   expect(html).not.toContain("Estado del sistema");
+});
+
+it("offers the personal reminder hour (17:00 by default) only to someone signed in (E18 T4)", async () => {
+  as("approved");
+  const html = await render();
+  expect(html).toContain("Recordatorios de tareas");
+  expect(html).toContain("Avisarme el día anterior a las");
+  expect(html).toMatch(/<option value="17" selected[^>]*>17:00<\/option>/);
+  as("anonymous");
+  expect(await render()).not.toContain("Recordatorios de tareas");
 });
