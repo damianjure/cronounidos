@@ -6,6 +6,15 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### E14 · Recorridos con datos de prueba — 12/11/2026 (rama `integ/v2-e12-e13`, solo documentos, sin push)
+
+Informe: [informes/RECORRIDOS-V2-2026-11-12.md](informes/RECORRIDOS-V2-2026-11-12.md). No programó: verificó y anotó.
+
+- **Verificado:** `npm run check` verde (2866 pruebas); `test:rls` 990/990; `test:concurrency` 3/3; E2E con sesión 134 pasadas, 20 omitidas, 0 fallas; `offline-identity` 2/2. En navegador (móvil, dos cuentas ficticias): armar y publicar, cancelar borrador, asignar y confirmar, y el vivo (iniciar, suplente, relevo con confirmación, cuenta que no puede cerrar, cierre y feedback a 10 minutos), sin controlador y sin red (simulada en la página).
+- **Producción, solo lectura (con «sí» del propietario):** brecha de despliegue cerrada (186 migraciones iguales al repo); las 3 migraciones de E12 siguen sin aplicar; 3 cuentas, sin accesos viejos sin mapear; asesor de seguridad: 3 avisos WARN (agenda pública intencional, 189 funciones `SECURITY DEFINER` revisadas por `rls-reviewer` sin hallazgos altos ni medios, protección de contraseñas filtradas desactivada).
+- **No verificado:** VoiceOver sobre «Cargando…» (E14 T6, requiere a una persona); ingreso con Google real (T7, requiere un Supabase de prueba con el proveedor); corte de red real en el vivo; avanzar sin controlador; escritorio y tema oscuro manual; avisos «Canción agregada» y «Disponibilidad actualizada»; que las facultades del único Integrante «se dieron a mano» (no hay registro).
+- **Defectos hallados (Sev. 3, a PENDIENTES):** «Confirmo»/«No puedo» de Inicio no confirman; «Borrador · hay versión publicada» tras publicar; «Suplente del control» repite a la persona; «394 h adelantado» al cerrar una reunión de otro día; el runner E2E ignora los specs que se le pasan.
+
 ### E13 · Defectos y pulido — 12/11/2026 (rama `feat/v2-e13-pulido`, desde `docs/v2-etapas-12-21`, sin push)
 
 - **Hecho (documento `odd/tasks/v2-e13-pulido.md`, 12 tareas, un commit por tarea, sin migraciones):** T1 «hoy» en Buenos Aires en seis pantallas, en `cronograma/[id]` y en `reportRange`; T2 cancelar reunión con comprobación del estado real si se pierde la respuesta; T3 título del vivo con quién cierra y nota fuera de «Más acciones»; T4 correo junto al nombre en Administración cuando dos cuentas se llaman igual; T5 avisos breves («Borrador creado», «Canción agregada», «Disponibilidad actualizada») solo tras éxito; T6 Nueva reunión sin selectores mudos ni zona horaria; T7 «Programas paralelos» debajo del editor; T8 hora planificada chica y hora real destacada antes de iniciar; T10 nombres según P8, «Ajustes» en vez de «Administración» repetido en Más, alta sin «Nombre visible», avatar estable; T11 guardas de lo ya resuelto; T12 «quien cierra» queda asignada, «Agregar puestos» con ayuda, y tareas y «Agregar días» conservan lo escrito ante un error.
