@@ -170,9 +170,7 @@ describe("what each viewer gets", () => {
       ]);
       expect(r.items[0].lyrics).toBe("Letra uno");
       const text = JSON.stringify(r);
-      expect(text).not.toMatch(
-        /C G Am F|no subir el tono|chords|notes|"key"/,
-      );
+      expect(text).not.toMatch(/C G Am F|no subir el tono|chords|notes|"key"/);
     }
   });
   it("shows other areas nothing before sharing", async () => {

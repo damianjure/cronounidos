@@ -9,7 +9,9 @@ import { actor, bootstrap, createDb, id, ids } from "./support/e20-db";
 let db: PGlite;
 let as: ReturnType<typeof actor>["as"];
 let outcome: ReturnType<typeof actor>["outcome"];
-const rev = id(310), pos = id(330), pos2 = id(331);
+const rev = id(310),
+  pos = id(330),
+  pos2 = id(331);
 beforeAll(async () => {
   db = await createDb();
   await bootstrap(db);
@@ -27,11 +29,32 @@ select private.dispatch_due_feedback();
 });
 afterAll(async () => await db.close());
 
-type Row = { personId: string; state: string | null; effective: string; note: string | null; setBy: string | null; history: unknown[] };
+type Row = {
+  personId: string;
+  state: string | null;
+  effective: string;
+  note: string | null;
+  setBy: string | null;
+  history: unknown[];
+};
 const rows = async (n: number, team = ids.sonido) =>
-  (await as(n, `select public.list_participation('${ids.meeting}','${team}') r`)).rows[0].r as Row[];
-const set = (n: number | null, person: string, state: string, note = "", team = ids.sonido) =>
-  outcome(n, `select public.set_participation('${ids.meeting}','${team}','${person}','${state}','${note}')`);
+  (
+    await as(
+      n,
+      `select public.list_participation('${ids.meeting}','${team}') r`,
+    )
+  ).rows[0].r as Row[];
+const set = (
+  n: number | null,
+  person: string,
+  state: string,
+  note = "",
+  team = ids.sonido,
+) =>
+  outcome(
+    n,
+    `select public.set_participation('${ids.meeting}','${team}','${person}','${state}','${note}')`,
+  );
 const requests = async (person: string) =>
   (
     await db.query<{ c: number }>(
@@ -39,28 +62,45 @@ const requests = async (person: string) =>
     )
   ).rows[0].c;
 const notices = async (user: number) =>
-  (await db.query<{ c: number }>(`select count(*)::int c from public.personal_notifications where user_id='${id(user)}'`)).rows[0].c;
+  (
+    await db.query<{ c: number }>(
+      `select count(*)::int c from public.personal_notifications where user_id='${id(user)}'`,
+    )
+  ).rows[0].c;
 
 describe("registro de participación", () => {
   it("confirmada y sin corrección cuenta como participante", async () => {
     const r = await rows(5);
-    expect(r.find((x) => x.personId === ids.ana)).toMatchObject({ state: null, effective: "worked" });
+    expect(r.find((x) => x.personId === ids.ana)).toMatchObject({
+      state: null,
+      effective: "worked",
+    });
     expect(r.find((x) => x.personId === ids.cris)?.effective).toBe("worked");
   });
   it("quién puede registrar: Responsable del equipo y Administración", async () => {
     expect(await set(8, ids.ana, "partial")).toMatch(/Forbidden/);
     expect(await set(9, ids.ana, "partial")).toMatch(/Forbidden/); // Responsable de otro equipo
     expect(await set(4, ids.ana, "partial")).toMatch(/Forbidden/);
-    expect(await set(null, ids.ana, "partial")).toMatch(/Forbidden|permission denied/);
+    expect(await set(null, ids.ana, "partial")).toMatch(
+      /Forbidden|permission denied/,
+    );
     expect(await set(5, ids.ana, "mal")).toMatch(/Invalid/);
   });
   it("participación parcial con nota; la corrección guarda autor e historial", async () => {
-    expect(await set(5, ids.ana, "partial", "Se retiró a las 11")).toBe("ALLOWED");
+    expect(await set(5, ids.ana, "partial", "Se retiró a las 11")).toBe(
+      "ALLOWED",
+    );
     const a = (await rows(5)).find((x) => x.personId === ids.ana)!;
-    expect(a).toMatchObject({ state: "partial", effective: "partial", note: "Se retiró a las 11" });
+    expect(a).toMatchObject({
+      state: "partial",
+      effective: "partial",
+      note: "Se retiró a las 11",
+    });
     expect(a.setBy).toBeTruthy();
     expect(await set(1, ids.ana, "worked")).toBe("ALLOWED");
-    expect((await rows(1)).find((x) => x.personId === ids.ana)!.history).toHaveLength(2);
+    expect(
+      (await rows(1)).find((x) => x.personId === ids.ana)!.history,
+    ).toHaveLength(2);
   });
   it("la solicitud de quien se retiró (parcial) se conserva", async () => {
     await set(5, ids.ana, "partial");
@@ -74,16 +114,38 @@ describe("registro de participación", () => {
     expect(await notices(10)).toBe(0);
     await db.exec("select private.dispatch_due_feedback()");
     expect(await requests(ids.cris)).toBe(0);
-    const rid = (await db.query<{ id: string }>(`select id from private.feedback_requests where person_id='${ids.cris}'`)).rows[0].id;
-    expect(await outcome(10, `select public.submit_meeting_feedback('${rid}','all_good','x')`)).toMatch(/withdrawn/i);
-    const mine = (await as(10, `select public.my_feedback_requests('${ids.org}') r`)).rows[0].r as unknown[];
+    const rid = (
+      await db.query<{ id: string }>(
+        `select id from private.feedback_requests where person_id='${ids.cris}'`,
+      )
+    ).rows[0].id;
+    expect(
+      await outcome(
+        10,
+        `select public.submit_meeting_feedback('${rid}','all_good','x')`,
+      ),
+    ).toMatch(/withdrawn/i);
+    const mine = (
+      await as(10, `select public.my_feedback_requests('${ids.org}') r`)
+    ).rows[0].r as unknown[];
     expect(mine).toHaveLength(0);
   });
   it("lo ya enviado se conserva aunque después se corrija", async () => {
-    const r = (await db.query<{ id: string }>(`select id from private.feedback_requests where person_id='${ids.ana}'`)).rows[0].id;
-    expect(await outcome(4, `select public.submit_meeting_feedback('${r}','all_good','Todo bien')`)).toBe("ALLOWED");
+    const r = (
+      await db.query<{ id: string }>(
+        `select id from private.feedback_requests where person_id='${ids.ana}'`,
+      )
+    ).rows[0].id;
+    expect(
+      await outcome(
+        4,
+        `select public.submit_meeting_feedback('${r}','all_good','Todo bien')`,
+      ),
+    ).toBe("ALLOWED");
     expect(await set(5, ids.ana, "not_worked")).toBe("ALLOWED");
-    const kept = await db.query<{ c: number }>(`select count(*)::int c from private.meeting_feedback where request_id='${r}'`);
+    const kept = await db.query<{ c: number }>(
+      `select count(*)::int c from private.meeting_feedback where request_id='${r}'`,
+    );
     expect(kept.rows[0].c).toBe(1);
     expect(await requests(ids.ana)).toBe(1);
   });
@@ -103,10 +165,14 @@ describe("registro de participación", () => {
     expect(await notices(10)).toBe(1);
   });
   it("@Equipo usa el registro: quien no trabajó no lee", async () => {
-    const t = await db.query<{ p: string }>(`select private.team_worked_in_meeting('${ids.meeting}','${ids.sonido}') p`);
+    const t = await db.query<{ p: string }>(
+      `select private.team_worked_in_meeting('${ids.meeting}','${ids.sonido}') p`,
+    );
     expect(t.rows.map((x) => x.p)).toContain(ids.cris);
     await set(5, ids.cris, "not_worked");
-    const t2 = await db.query<{ p: string }>(`select private.team_worked_in_meeting('${ids.meeting}','${ids.sonido}') p`);
+    const t2 = await db.query<{ p: string }>(
+      `select private.team_worked_in_meeting('${ids.meeting}','${ids.sonido}') p`,
+    );
     expect(t2.rows.map((x) => x.p)).not.toContain(ids.cris);
   });
 });

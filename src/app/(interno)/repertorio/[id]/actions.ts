@@ -57,11 +57,10 @@ async function draft(form: FormData) {
   };
 }
 
-async function persist(
+async function save(
   d: Awaited<ReturnType<typeof draft>>,
   items: RepertoireEntry[],
   playlist: string | null,
-  okCode: string,
 ) {
   const { error } = await d.access.client.rpc("save_repertoire", {
     p_meeting: d.meetingId,
@@ -69,6 +68,16 @@ async function persist(
     p_playlist: playlist,
     p_expected_version: d.version,
   });
+  return error;
+}
+
+async function persist(
+  d: Awaited<ReturnType<typeof draft>>,
+  items: RepertoireEntry[],
+  playlist: string | null,
+  okCode: string,
+) {
+  const error = await save(d, items, playlist);
   if (error) return back(d.meetingId, "error", rpcErrorCode(error.message));
   revalidatePath(`/repertorio/${d.meetingId}`);
   return back(d.meetingId, "ok", okCode);
@@ -96,6 +105,7 @@ export async function addSong(form: FormData) {
   if (!p.success || (!p.data.songId && !(p.data.title && p.data.tag)))
     return back(d.meetingId, "error", "datos");
   let songId = p.data.songId;
+  let savedNew = false;
   if (!songId) {
     const created = await d.access.client.rpc("add_library_song", {
       p_org: d.access.orgId,
@@ -106,8 +116,11 @@ export async function addSong(form: FormData) {
     if (created.error || typeof created.data !== "string")
       return back(d.meetingId, "error", rpcErrorCode(created.error?.message));
     songId = created.data;
+    savedNew = true;
   }
-  return persist(
+  if (d.items.some((x) => x.songId === songId))
+    return back(d.meetingId, "error", "repetida");
+  const error = await save(
     d,
     addItem(d.items, {
       songId,
@@ -115,8 +128,28 @@ export async function addSong(form: FormData) {
       key: p.data.key ?? null,
     }),
     d.playlist,
-    "agregada",
   );
+  if (error) {
+    // La canción ya está en la biblioteca: se informa el resultado parcial y
+    // «Reintentar agregar» usa esa misma canción, sin crear otra.
+    if (savedNew)
+      return redirect(
+        `/repertorio/${d.meetingId}?error=parcial&song=${songId}&block=${p.data.blockKey}`,
+      );
+    return back(d.meetingId, "error", rpcErrorCode(error.message));
+  }
+  revalidatePath(`/repertorio/${d.meetingId}`);
+  // Sin letra no se impide agregar: solo se avisa.
+  const after = await d.access.client.rpc("get_repertoire", {
+    p_meeting: d.meetingId,
+  });
+  const view = repertoireView.safeParse(after.data);
+  const added =
+    view.success && view.data.scope === "music"
+      ? view.data.items.find((i) => i.songId === songId)
+      : undefined;
+  const noLyrics = added !== undefined && !(added.lyrics ?? "").trim();
+  return back(d.meetingId, "ok", noLyrics ? "agregada-sin-letra" : "agregada");
 }
 
 export async function removeSong(form: FormData) {

@@ -41,14 +41,23 @@ const canRead = async (n: number) =>
 describe("menciones del feedback", () => {
   it("la firma anterior sigue igual: sin mención solo autora y Administración", async () => {
     expect(
-      await outcome(6, `select public.submit_meeting_feedback('${req(1)}','problem','${SECRET}')`),
+      await outcome(
+        6,
+        `select public.submit_meeting_feedback('${req(1)}','problem','${SECRET}')`,
+      ),
     ).toBe("ALLOWED");
-    for (const n of [2, 3, 4, 5, 8, 9, 10]) expect(await canRead(n)).toBe(false);
-    const admin = await as(1, `select public.admin_meeting_feedback('${ids.org}','${ids.meeting}') r`);
+    for (const n of [2, 3, 4, 5, 8, 9, 10])
+      expect(await canRead(n)).toBe(false);
+    const admin = await as(
+      1,
+      `select public.admin_meeting_feedback('${ids.org}','${ids.meeting}') r`,
+    );
     expect(JSON.stringify(admin.rows[0])).toContain(SECRET);
   });
   it("@Equipo: lo leen quienes trabajaron en esa reunión, no todo el equipo", async () => {
-    await db.exec(`delete from private.meeting_feedback;update private.feedback_requests set submitted_at=null`);
+    await db.exec(
+      `delete from private.meeting_feedback;update private.feedback_requests set submitted_at=null`,
+    );
     expect(await submit([{ kind: "team", id: ids.sonido }])).toBe("ALLOWED");
     expect(await canRead(4)).toBe(true); // Ana trabajó
     expect(await canRead(10)).toBe(false); // Cris es del equipo y no trabajó
@@ -56,17 +65,25 @@ describe("menciones del feedback", () => {
     expect(await canRead(9)).toBe(false);
     expect(await canRead(8)).toBe(false);
     expect(await canRead(7)).toBe(false);
-    expect(await outcome(null, `select public.my_mentioned_feedback('${ids.org}')`)).toMatch(/Forbidden|permission denied/);
+    expect(
+      await outcome(null, `select public.my_mentioned_feedback('${ids.org}')`),
+    ).toMatch(/Forbidden|permission denied/);
   });
   it("@Responsable: lo lee el Responsable de ese equipo y nadie más del equipo", async () => {
-    await db.exec(`delete from private.feedback_readers;delete from private.meeting_feedback;update private.feedback_requests set submitted_at=null;delete from public.assignment_notifications`);
-    expect(await submit([{ kind: "responsible", id: ids.sonido }])).toBe("ALLOWED");
+    await db.exec(
+      `delete from private.feedback_readers;delete from private.meeting_feedback;update private.feedback_requests set submitted_at=null;delete from public.assignment_notifications`,
+    );
+    expect(await submit([{ kind: "responsible", id: ids.sonido }])).toBe(
+      "ALLOWED",
+    );
     expect(await canRead(5)).toBe(true);
     expect(await canRead(4)).toBe(false);
     expect(await canRead(9)).toBe(false);
   });
   it("avisa a los destinatarios sin el texto y sin duplicar", async () => {
-    await db.exec(`delete from private.feedback_readers;delete from private.meeting_feedback;update private.feedback_requests set submitted_at=null;delete from public.assignment_notifications`);
+    await db.exec(
+      `delete from private.feedback_readers;delete from private.meeting_feedback;update private.feedback_requests set submitted_at=null;delete from public.assignment_notifications`,
+    );
     expect(
       await submit([
         { kind: "responsible", id: ids.sonido },
@@ -81,11 +98,15 @@ describe("menciones del feedback", () => {
     expect(JSON.stringify(n.rows)).not.toContain("privado");
   });
   it("el histórico sobrevive a la salida del equipo (L265)", async () => {
-    await db.exec(`delete from public.team_memberships where person_id='${ids.ana}' and team_id='${ids.sonido}'`);
+    await db.exec(
+      `delete from public.team_memberships where person_id='${ids.ana}' and team_id='${ids.sonido}'`,
+    );
     expect(await canRead(4)).toBe(true);
   });
   it("no se menciona a quien no existe ni se mezclan organizaciones", async () => {
-    await db.exec(`delete from private.feedback_readers;delete from private.meeting_feedback;update private.feedback_requests set submitted_at=null`);
+    await db.exec(
+      `delete from private.feedback_readers;delete from private.meeting_feedback;update private.feedback_requests set submitted_at=null`,
+    );
     expect(await submit([{ kind: "team", id: id(999) }])).toMatch(/Invalid/);
     expect(await submit([{ kind: "algo", id: ids.sonido }])).toMatch(/Invalid/);
   });

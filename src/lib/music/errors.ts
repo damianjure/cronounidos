@@ -25,5 +25,9 @@ export const errorText: Record<string, string> = {
   enlace: "Usá un enlace https válido, sin usuario ni contraseña.",
   vacio: "Agregá al menos una canción antes de compartir.",
   "sin-material": "Todavía no hay material en ese bloque.",
+  parcial:
+    "La canción se guardó en la biblioteca, pero no se pudo agregar al repertorio.",
+  repetida:
+    "Esa canción ya está en el repertorio de esta reunión: no se agregó otra vez.",
   datos: "Revisá los datos e intentá de nuevo.",
 };
