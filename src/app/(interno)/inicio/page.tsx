@@ -34,6 +34,8 @@ import {
   type ConfirmationRow,
 } from "@/lib/confirmations/model";
 import { respondInvitation } from "../ensayos/actions";
+import { InvitationOffers } from "@/components/invitation-offers";
+import { offerList } from "@/lib/invitation-offers";
 import { loadNavContext } from "@/lib/nav-context";
 import { isProducer } from "@/lib/nav";
 import { areaOverviewSchema } from "@/lib/area-prep";
@@ -364,10 +366,26 @@ export default async function Dashboard() {
     .safeParse(
       (await access.client.rpc("my_rehearsal_invitations")).data ?? [],
     );
+  // E16: the teams of an invitation are offers; one block, each team apart.
+  const offers = offerList.safeParse(
+    (await access.client.rpc("my_invitation_offers")).data ?? [],
+  );
+  const heldTeams =
+    offers.success && offers.data.length > 0
+      ? ((
+          await access.client
+            .from("area_roles")
+            .select("team_id")
+            .eq("user_id", access.user.id)
+        ).data ?? [])
+      : [];
   const todoInCard =
     canEdit && !!nextMeeting && !!nextCard && !hideNextCard && todo.length > 0;
   return (
     <>
+      {offers.success ? (
+        <InvitationOffers offers={offers.data} accepted={heldTeams.length} />
+      ) : null}
       {rehearsalInvites.success && rehearsalInvites.data.length > 0 ? (
         <section
           className="panel rehearsal-invite"

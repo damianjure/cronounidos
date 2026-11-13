@@ -1,0 +1,111 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import { assignmentNoticeList, noticeText } from "@/lib/notifications/model";
+import {
+  type InvitationOffer,
+  levelLabel,
+  offerAnswerMessage,
+  offerList,
+} from "@/lib/invitation-offers";
+
+vi.mock("server-only", () => ({}));
+vi.mock("@/app/(interno)/invitation-offer-actions", () => ({
+  respondOffer: async () => undefined,
+}));
+import { InvitationOffers } from "@/components/invitation-offers";
+
+const offer = (extra: Partial<InvitationOffer> = {}): InvitationOffer => ({
+  id: "00000000-0000-4000-8000-000000000001",
+  team_id: "00000000-0000-4000-8000-000000000002",
+  team: "Sonido",
+  level: "collaborator" as const,
+  expires_at: "2099-12-01T12:00:00+00:00",
+  invited_by: "Ana Pérez",
+  ...extra,
+});
+const notice = (kind: string, extra: Record<string, string> = {}) =>
+  assignmentNoticeList.parse([
+    {
+      id: "00000000-0000-4000-8000-000000000001",
+      kind,
+      assignment_id: null,
+      meeting_id: null,
+      payload_json: {
+        title: "Invitación a Sonido",
+        date: "2099-10-25",
+        team: "Sonido",
+        person: "Ana Pérez",
+        ...extra,
+      },
+      created_at: "2099-10-20T12:00:00+00:00",
+      read_at: null,
+    },
+  ])[0];
+
+describe("invitation offers", () => {
+  it("names the level in the team's words", () => {
+    expect(levelLabel("collaborator")).toBe("Integrante");
+    expect(levelLabel("responsible")).toBe("Responsable");
+  });
+  it("reads the offers the database lists and drops malformed rows", () => {
+    expect(offerList.safeParse([offer()]).success).toBe(true);
+    expect(offerList.safeParse([{ ...offer(), level: "admin" }]).success).toBe(
+      false,
+    );
+  });
+  it("explains why an answer did not apply", () => {
+    expect(offerAnswerMessage("expired")).toMatch(/venció/);
+    expect(offerAnswerMessage("cancelled")).toMatch(/canceló/);
+    expect(offerAnswerMessage("unverified")).toMatch(/correo/);
+    expect(offerAnswerMessage(undefined)).toMatch(/No pudimos/);
+  });
+  it("shows ONE notification with each team answered apart, and no reason field", () => {
+    const html = renderToStaticMarkup(
+      InvitationOffers({
+        offers: [
+          offer(),
+          offer({
+            id: "00000000-0000-4000-8000-000000000003",
+            team: "Música",
+            level: "responsible",
+          }),
+        ],
+        accepted: 0,
+      }),
+    );
+    expect(html.match(/<section/g)).toHaveLength(1);
+    expect(html).toContain("Sonido");
+    expect(html).toContain("Música");
+    expect(html.match(/>Aceptar</g)).toHaveLength(2);
+    expect(html.match(/>Rechazar</g)).toHaveLength(2);
+    expect(html).not.toMatch(/<textarea|motivo/i);
+    expect(html).toContain("Ana Pérez");
+    expect(html).toContain("Todavía no aceptaste ningún equipo");
+  });
+  it("renders nothing without offers", () => {
+    expect(
+      renderToStaticMarkup(InvitationOffers({ offers: [], accepted: 0 })),
+    ).toBe("");
+  });
+});
+
+describe("invitation notices", () => {
+  it("tell who invited about the answer", () => {
+    expect(noticeText(notice("invitation_accepted"))).toMatchObject({
+      title: "Ana Pérez aceptó la invitación a Sonido",
+    });
+    expect(noticeText(notice("invitation_rejected"))).toMatchObject({
+      title: "Ana Pérez no aceptó la invitación a Sonido",
+    });
+  });
+  it("tell the person that a team was cancelled, without email", () => {
+    expect(noticeText(notice("invitation_cancelled"))).toMatchObject({
+      title: "Se canceló tu invitación a Sonido",
+    });
+  });
+  it("tell who invited that the account was activated", () => {
+    expect(noticeText(notice("invitation_activated"))).toMatchObject({
+      title: "Ana Pérez completó su cuenta",
+    });
+  });
+});

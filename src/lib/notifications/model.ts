@@ -23,6 +23,10 @@ export const noticeKind = z.enum([
   "review_returned",
   "note_received",
   "note_reply",
+  "invitation_accepted",
+  "invitation_rejected",
+  "invitation_cancelled",
+  "invitation_activated",
 ]);
 export type NoticeKind = z.infer<typeof noticeKind>;
 // Payload frozen by the database when the notice was created.
@@ -204,6 +208,29 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
       return {
         title: `${p.person ?? "Alguien"} respondió una nota`,
         detail: "Abrila en Notas entre equipos.",
+      };
+    // Invitation offers (E16): no meeting; the payload names the person and team.
+    case "invitation_accepted":
+      return {
+        title: `${p.person ?? "Alguien"} aceptó la invitación a ${p.team ?? "un equipo"}`,
+        detail: "El acceso ya está activo.",
+      };
+    case "invitation_rejected":
+      return {
+        title: `${p.person ?? "Alguien"} no aceptó la invitación a ${p.team ?? "un equipo"}`,
+        detail: "Conserva los accesos que ya tenía.",
+      };
+    case "invitation_cancelled":
+      return {
+        title: `Se canceló tu invitación a ${p.team ?? "un equipo"}`,
+        detail: "No hace falta que respondas.",
+      };
+    case "invitation_activated":
+      return {
+        title: `${p.person ?? "Alguien"} completó su cuenta`,
+        detail: p.team
+          ? `Todavía no aceptó ${p.team}.`
+          : "Todavía no aceptó ningún equipo.",
       };
     case "request_answered":
       return {

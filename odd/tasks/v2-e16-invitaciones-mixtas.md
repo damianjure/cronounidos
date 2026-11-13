@@ -22,9 +22,9 @@ Decisiones que mandan: P2 (Pastor directo), P3 (subir de nivel pide aceptación;
 | T1 | S1 | inline · bloqueada: requiere «sí» del propietario | pendiente | — |
 | T2 | S1, S2 | inline · rls-reviewer | hecha (RED→GREEN, 8 pruebas; rls-reviewer sin hallazgos altos) | ver commit |
 | T3 | S1, S2 | inline · rls-reviewer · verificación independiente | hecha (RED→GREEN) | ver commit |
-| T4 | S2 | inline | pendiente | — |
-| T5 | S3 | inline | pendiente | — |
-| T6 | S4 | inline | pendiente | — |
+| T4 | S2 | inline · rls-reviewer | hecha (con T5 y la base de T6 en un solo commit) | ver commit |
+| T5 | S3 | inline · rls-reviewer | hecha (con T4) | ver commit |
+| T6 | S4 | inline · rls-reviewer | base de datos hecha; pantalla de historial en Administración pendiente | — |
 | T7 | S5 | inline | pendiente | — |
 | T8 | S6 | inline | pendiente | — |
 | T9 | S7 | inline | pendiente | — |
@@ -37,3 +37,4 @@ Decisiones que mandan: P2 (Pastor directo), P3 (subir de nivel pide aceptación;
 - L3: T2. Las ofertas se crean al registrar la cuenta invitada (no al canjear): `private.create_offers_for_request` es el único punto; Administración por invitación no tiene ofertas (directa); Pastor es acceso especial, no un equipo, y sigue directo. Las ofertas de un enlace de un solo uso llevan `link_id` (sin invitación). `rls-reviewer` pidió pruebas de insert/delete directos, lectura por `created_by` y casos excluidos: agregadas.
 - L4: T3. Migración `20261122100000`. Decisiones: (a) la oferta se crea al registrar la cuenta (`finish`/`resume`) y, como red de seguridad idempotente, también en `claim_my_invitation`; (b) el canje del enlace aprueba la cuenta (el invitador la avaló) y deja la oferta, el acceso y la nómina del equipo se dan al aceptar (T4); (c) la aprobación manual de un administrador (`p_via <> 'invitation'`) sigue dando todo el acceso y cancela las ofertas pendientes (el administrador lo otorga explícitamente); (d) `cancel_directory_invitation` cancela las ofertas pendientes (hallazgo del verificador independiente). Pruebas antiguas cambiadas a propósito: 7 en `v2-invitaciones.test.ts` y 1 en `invitation-preapproval.test.ts` (esperaban entrada directa de equipos).
 - L5: Pendiente anotado por el verificador (bajo): solicitudes legacy `requested_role='leader'` siguen dando Responsable directo al canjear; no se tocó (no hay invitaciones nuevas con esa forma). Y `respond_invitation_offer` (T4) debe ser idempotente ante dos ofertas pendientes para la misma persona y equipo (enlace + invitación).
+- L6: T4+T5 comparten migración (`20261122110000`) y un solo commit, junto con la base de datos de T6 (`20261122105000` tipos de aviso, `20261122120000` aviso de activación e historial), porque las pruebas de integración comparten archivo. Aceptar o rechazar: `respond_invitation_offer` (idempotente, bajo bloqueo de fila, correo verificado, vigencia, `inviter_revoked`, identidad); cancelar: `cancel_invitation_offer`; bandeja única `InvitationOffers` en Inicio. Aceptar aprueba la cuenta igual que el canje (el invitador la avaló). El texto de invitación vencida en `/pendiente` ahora dice que necesita una nueva. `rls-reviewer` T4/T5 sin hallazgos altos; medio (membresía `pending` acepta) aceptado como diseño y anotado; agregadas pruebas de `email_mismatch`, `inviter_revoked` y `anon`. **No verificado:** carrera real aceptar/cancelar en Postgres (Docker apagado; `row lock` probado solo por lectura del código).
