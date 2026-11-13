@@ -6,6 +6,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Recorrido en navegador de E15 a E20 y P11 — 13/11/2026 (solo anotado)
+
+- **Qué se hizo:** recorrido en el navegador integrado (móvil 375×812, más una pasada de escritorio del editor) contra el Supabase local en Colima con las 258 migraciones de `main` más las de E19, con cuentas ficticias de Administración, Responsable e Integrante. Se armaron datos por la interfaz (actividades, serie de tres reuniones, tarea, feedback) y por SQL local (una asignación y una solicitud de feedback).
+- **Resultado:** 25 defectos anotados en [PENDIENTES.md](PENDIENTES.md) «Defectos del recorrido en navegador» (R-1 a R-25: 12 de severidad 2 y 13 de severidad 1; ninguno de 3 o 4). **No se corrigió nada.**
+- **No se recorrió:** invitaciones de E16, cesión de control y «Aplicar cambios» de E15, la mayor parte de E18, repertorio y letras de E20, suspensión de cuenta, teclado; el detalle y el porqué están en la misma sección. Sin E2E nuevo ni push.
+
 ### V2 · P11 eliminar cuenta: ingreso, identidades y perfil — 13/11/2026 (rama `claude/pensive-volhard-4f5ab9`, sin push, sin aplicar a ninguna base)
 
 - **Decisión del propietario (13/11/2026):** al eliminar una cuenta se bloquea el ingreso, se quitan las identidades de ingreso y se borran los datos de perfil; la persona, sus asignaciones y su historial se conservan; la fila de `auth.users` no se borra.
