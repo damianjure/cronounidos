@@ -1,0 +1,129 @@
+import { z } from "zod";
+
+// Read side of public.action_history() (E21): who did what, newest first. The
+// database decides who may read what; this file only parses and words it.
+export const PAGE_SIZE = 25;
+
+export const historySources = {
+  assignments: "Asignaciones",
+  removals: "Bajas de equipo",
+  faculties: "Facultades",
+  tasks: "Tareas",
+  rehearsals: "Ensayos",
+  participation: "Participación",
+  live: "En vivo",
+  participants: "Invitados",
+  accounts: "Cuentas",
+  notes: "Notas (accesos)",
+  lyrics: "Letras",
+} as const;
+export type HistorySource = keyof typeof historySources;
+const isSource = (v: string): v is HistorySource => v in historySources;
+
+export const historyPage = z.object({
+  total: z.number().int().nonnegative(),
+  rows: z.array(
+    z.object({
+      at: z.string(),
+      source: z.string(),
+      kind: z.string(),
+      teamId: z.string().nullable(),
+      teamName: z.string().nullable(),
+      meetingId: z.string().nullable(),
+      meetingTitle: z.string().nullable(),
+      meetingDate: z.string().nullable(),
+      actorId: z.string().nullable(),
+      actorName: z.string().nullable(),
+      subject: z.string().nullable(),
+      detail: z.record(z.string(), z.unknown()).default({}),
+    }),
+  ),
+});
+export type HistoryRow = z.infer<typeof historyPage>["rows"][number];
+
+const isoDay = /^\d{4}-\d{2}-\d{2}$/;
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export type HistoryQuery = {
+  equipo?: string;
+  fuente?: string;
+  desde?: string;
+  hasta?: string;
+  pagina?: string;
+};
+export type HistoryFilters = {
+  team: string | null;
+  source: HistorySource | null;
+  from: string | null;
+  to: string | null;
+  page: number;
+};
+// Anything malformed is dropped (never sent to the database).
+export function historyFilters(query: HistoryQuery): HistoryFilters {
+  const page = Number.parseInt(query.pagina ?? "1", 10);
+  return {
+    team: query.equipo && uuid.test(query.equipo) ? query.equipo : null,
+    source: query.fuente && isSource(query.fuente) ? query.fuente : null,
+    from: query.desde && isoDay.test(query.desde) ? query.desde : null,
+    to: query.hasta && isoDay.test(query.hasta) ? query.hasta : null,
+    page: Number.isFinite(page) && page > 0 && page < 100000 ? page : 1,
+  };
+}
+
+const zone = "-03:00"; // Argentina has no daylight saving time.
+export function historyRpcArgs(orgId: string, f: HistoryFilters) {
+  return {
+    p_org: orgId,
+    p_team: f.team,
+    p_source: f.source,
+    p_actor: null,
+    p_from: f.from ? `${f.from}T00:00:00${zone}` : null,
+    p_to: f.to ? `${f.to}T23:59:59.999${zone}` : null,
+    p_limit: PAGE_SIZE,
+    p_offset: (f.page - 1) * PAGE_SIZE,
+  };
+}
+
+const words: Record<string, string> = {
+  "assignments:created": "Se creó una asignación",
+  "assignments:changed": "Cambió una asignación",
+  "assignments:replacement_proposed": "Se propuso un reemplazo",
+  "removals:member_removed": "Se retiró a una persona del equipo",
+  "faculties:enabled": "Se habilitó una facultad",
+  "faculties:disabled": "Se quitó una facultad",
+  "tasks:cancelled": "Se canceló una tarea",
+  "tasks:reactivated": "Se reactivó una tarea",
+  "tasks:deleted": "Se eliminó una tarea",
+  "tasks:restored": "Se restauró una tarea",
+  "tasks:cant_do": "Una persona no puede hacer una tarea",
+  "tasks:proposed": "Se propuso una tarea",
+  "tasks:accepted": "Se aceptó una propuesta de tarea",
+  "tasks:declined": "Se rechazó una propuesta de tarea",
+  "tasks:proposal_cancelled": "Se canceló una propuesta de tarea",
+  "rehearsals:withdrawn": "Un equipo se retiró de un ensayo",
+  "participation:state_recorded": "Se registró la participación",
+  "live:start": "Comenzó la reunión en vivo",
+  "live:close": "Se cerró la reunión en vivo",
+  "live:control_start": "Se tomó el control del en vivo",
+  "live:control_take": "Se tomó el control del en vivo",
+  "live:control_release": "Se soltó el control del en vivo",
+  "live:changes_sent": "Se enviaron cambios al en vivo",
+  "live:changes_withdrawn": "Se retiraron cambios pendientes del en vivo",
+  "live:changes_applied": "Se aplicaron cambios al en vivo",
+  "participants:created": "Se agregó una persona invitada",
+  "participants:removed": "Se quitó una persona invitada",
+  "participants:responded": "Una persona invitada respondió",
+  "accounts:suspended": "Se suspendió una cuenta",
+  "accounts:reactivated": "Se reactivó una cuenta",
+  "notes:lost_team":
+    "Una persona perdió el acceso a una nota por salir del equipo",
+  "notes:lost_confirmation":
+    "Una persona perdió el acceso a una nota por perder su confirmación",
+  "notes:regained_confirmation": "Una persona recuperó el acceso a una nota",
+  "lyrics:lyrics_changed": "Se corrigió la letra de una canción",
+};
+export function historyWords(row: Pick<HistoryRow, "source" | "kind">) {
+  return (
+    words[`${row.source}:${row.kind}`] ??
+    `${isSource(row.source) ? historySources[row.source] : row.source}: ${row.kind}`
+  );
+}

@@ -30,6 +30,7 @@ export type NavKey =
   | "notas"
   | "disponibilidad"
   | "feedback"
+  | "historial"
   | "administracion"
   | "configuracion";
 export type NavItem = {
@@ -173,6 +174,10 @@ export function navigationFor(
     (hasArea || producer) && notas,
     item("disponibilidad", "/disponibilidad", "Disponibilidad"),
     item("feedback", "/feedback", "Feedback"),
+    // Administración reaches it from its tabs; a Responsable reads their team's.
+    !context.admin &&
+      responsible &&
+      item("historial", "/administracion/historial", "Historial"),
     context.admin &&
       item("administracion", "/administracion", "Administración"),
     item("configuracion", "/configuracion", "Configuración"),
