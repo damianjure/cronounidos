@@ -38,3 +38,23 @@ it("checks session and revalidates only confirmed success", async () => {
   expect((await submitFeedbackInline({ message: "" }, form())).ok).toBe(true);
   expect(revalidatePath).toHaveBeenCalledTimes(3);
 });
+
+// V2 E20 T2: con menciones se usa la firma nueva; sin ellas, la de siempre.
+it("envía las menciones marcadas y no las inventa", async () => {
+  rpc.mockResolvedValue({ error: null });
+  await submitFeedbackInline({ message: "" }, form());
+  expect(rpc).toHaveBeenLastCalledWith("submit_meeting_feedback", {
+    p_request: "90000000-0000-4000-8000-000000000001",
+    p_category: "all_good",
+    p_comment: "Comentario ficticio",
+  });
+  const f = form();
+  f.append("mention", "team:90000000-0000-4000-8000-0000000000aa");
+  await submitFeedbackInline({ message: "" }, f);
+  expect(rpc).toHaveBeenLastCalledWith("submit_meeting_feedback", {
+    p_request: "90000000-0000-4000-8000-000000000001",
+    p_category: "all_good",
+    p_comment: "Comentario ficticio",
+    p_mentions: [{ kind: "team", id: "90000000-0000-4000-8000-0000000000aa" }],
+  });
+});

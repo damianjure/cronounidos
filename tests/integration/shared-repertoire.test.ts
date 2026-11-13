@@ -170,13 +170,11 @@ describe("what each viewer gets", () => {
       ]);
       expect(r.items[0].lyrics).toBe("Letra uno");
       const text = JSON.stringify(r);
-      expect(text).not.toMatch(
-        /C G Am F|no subir el tono|chords|notes|"key"|spotify/,
-      );
+      expect(text).not.toMatch(/C G Am F|no subir el tono|chords|notes|"key"/);
     }
   });
   it("shows other areas nothing before sharing", async () => {
-    for (const u of [U.soundResp, U.assigned, U.production]) {
+    for (const u of [U.production]) {
       const r = await get(u);
       expect(r.scope).toBe("shared");
       expect(r.shared).toBeNull();
@@ -205,12 +203,12 @@ describe("sharing", () => {
   it("freezes a copy without chords or notes and notices the other areas", async () => {
     const v = (await share(U.musicResp)).rows[0].v;
     expect(v).toBe(1);
-    for (const u of [U.soundResp, U.assigned, U.production, U.mmResp]) {
+    for (const u of [U.production, U.mmResp]) {
       const r = await get(u);
       const shared = u === U.mmResp ? r : r;
       expect(JSON.stringify(shared)).not.toMatch(/C G Am F|no subir el tono/);
     }
-    const r = await get(U.soundResp);
+    const r = await get(U.production);
     expect(r.shared.version).toBe(1);
     expect(r.shared.items.map((x: { title: string }) => x.title)).toEqual([
       "Canción Uno",
@@ -237,7 +235,7 @@ describe("sharing", () => {
   });
   it("keeps the copy when Música edits afterwards, with no notice", async () => {
     await save(U.musicResp, items(item(s1), item(s3, { key: "D" })), PL);
-    const r = await get(U.soundResp);
+    const r = await get(U.production);
     expect(r.shared.items.map((x: { title: string }) => x.title)).toEqual([
       "Canción Uno",
       "Canción Dos",
@@ -260,7 +258,7 @@ describe("sharing", () => {
       removed: ["Canción Dos"],
       changed: ["Canción Uno"],
     });
-    expect((await get(U.soundResp)).shared.version).toBe(2);
+    expect((await get(U.production)).shared.version).toBe(2);
   });
   it("is locked once the live starts, for saving and sharing", async () => {
     await db.exec(

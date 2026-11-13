@@ -122,6 +122,22 @@ export default async function Consultation({
               Resumen
             </Link>
           )}
+          {!agenda.canEdit && agenda.status !== "cancelled" && (
+            <Link
+              className="button button-outline"
+              href={`/cronograma/${id}/observacion`}
+            >
+              Enviar una observación
+            </Link>
+          )}
+          {agenda.status === "finished" && (
+            <Link
+              className="button button-outline"
+              href={`/cronograma/${id}/participacion`}
+            >
+              Participación
+            </Link>
+          )}
           {agenda.canEdit && (
             <Link
               className={`button ${running ? "button-outline" : "button-primary"}`}

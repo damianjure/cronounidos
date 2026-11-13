@@ -44,6 +44,7 @@ import {
 import { relayNotice, startHeartbeat } from "@/lib/live/relay";
 import { interruptionView } from "@/lib/live/interruption";
 import { pendingChangesView } from "@/lib/live/pending-changes";
+import { LyricsUpdatedSignal } from "@/components/live/lyrics-updated-signal";
 import { sendClientEvent } from "@/lib/client-beacon";
 import { driftMs, updateLatencyMs } from "@/lib/live/diagnostics";
 import { liveReadFailure } from "@/lib/live/errors";
@@ -1411,6 +1412,10 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           </Button>
         </section>
       )}
+      <LyricsUpdatedSignal
+        meetingId={initial.meetingId}
+        active={snapshot.status === "running"}
+      />
       {changes.show && snapshot.canOperate && (
         <section
           className="notice live-pending-changes"

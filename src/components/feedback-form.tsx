@@ -3,8 +3,19 @@ import { RequiredLegend, RequiredMark } from "@/components/ui/required";
 import { useActionState, useState } from "react";
 import { submitFeedbackInline } from "@/app/(interno)/feedback/actions";
 import { feedbackCategory, feedbackLabels } from "@/lib/feedback/model";
-export function FeedbackForm({ requestId }: { requestId: string }) {
+export function FeedbackForm({
+  requestId,
+  teams = [],
+}: {
+  requestId: string;
+  teams?: { id: string; name: string }[];
+}) {
   const [category, setCategory] = useState("");
+  const [mentions, setMentions] = useState<string[]>([]);
+  const toggle = (value: string) =>
+    setMentions((m) =>
+      m.includes(value) ? m.filter((x) => x !== value) : [...m, value],
+    );
   const [comment, setComment] = useState("");
   const [state, action, pending] = useActionState(submitFeedbackInline, {
     message: "",
@@ -12,7 +23,8 @@ export function FeedbackForm({ requestId }: { requestId: string }) {
   if (state.ok)
     return (
       <p role="status">
-        Respuesta enviada. El comentario queda reservado a administración.
+        Respuesta enviada. El comentario lo leen administración y, si
+        mencionaste a alguien, las personas mencionadas.
       </p>
     );
   return (
@@ -55,6 +67,36 @@ export function FeedbackForm({ requestId }: { requestId: string }) {
         readOnly={pending}
         aria-describedby={`privacy-${requestId}`}
       />
+      {teams.length > 0 && (
+        <fieldset disabled={pending}>
+          <legend>Mencionar con @ (opcional)</legend>
+          <p className="muted">
+            Quien menciones podrá leer todo tu envío. Si no mencionás a nadie,
+            solo lo leen administración y vos.
+          </p>
+          {teams.map((t) => (
+            <div key={t.id}>
+              {(["team", "responsible"] as const).map((kind) => {
+                const value = `${kind}:${t.id}`;
+                return (
+                  <label key={kind} className="feedback-choice">
+                    <input
+                      type="checkbox"
+                      name="mention"
+                      value={value}
+                      checked={mentions.includes(value)}
+                      onChange={() => toggle(value)}
+                    />
+                    {kind === "team"
+                      ? `@${t.name} (quienes trabajaron en la reunión)`
+                      : `@Responsable de ${t.name}`}
+                  </label>
+                );
+              })}
+            </div>
+          ))}
+        </fieldset>
+      )}
       <p id={`privacy-${requestId}`} className="muted">
         No incluyas contraseñas ni datos sensibles de otras personas. El
         borrador permanece solo mientras esta página siga abierta.

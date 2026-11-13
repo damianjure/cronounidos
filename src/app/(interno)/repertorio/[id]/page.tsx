@@ -22,6 +22,7 @@ import {
   shareRepertoire,
 } from "./actions";
 import { EmptyState } from "@/components/empty-state";
+import { CopyLyricsButton } from "@/components/copy-lyrics-button";
 
 const okText: Record<string, string> = {
   quitada: "Canción quitada.",
@@ -76,7 +77,13 @@ export default async function RepertoirePage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ q?: string; ok?: string; error?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    ok?: string;
+    error?: string;
+    song?: string;
+    block?: string;
+  }>;
 }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
@@ -87,7 +94,15 @@ export default async function RepertoirePage({
   const view = repertoireView.safeParse(found.data);
   const message = (
     <>
-      {query.ok === "agregada" && <FlashToast message="Canción agregada" />}
+      {(query.ok === "agregada" || query.ok === "agregada-sin-letra") && (
+        <FlashToast message="Canción agregada" />
+      )}
+      {query.ok === "agregada-sin-letra" && (
+        <p className="notice" role="status">
+          La canción no tiene letra cargada. Se agregó igual; Multimedia no
+          tendrá qué proyectar hasta que Música la cargue.
+        </p>
+      )}
       {query.ok && query.ok !== "agregada" && okText[query.ok] && (
         <p className="notice" role="status">
           {okText[query.ok]}
@@ -124,6 +139,21 @@ export default async function RepertoirePage({
       : `${meetingRow.data.title} · ${dateLabel(meetingRow.data.date)}`
     : null;
 
+  const uuid = /^[0-9a-f-]{36}$/i;
+  const retry =
+    query.error === "parcial" &&
+    data.scope === "music" &&
+    data.canWrite &&
+    uuid.test(query.song ?? "") &&
+    uuid.test(query.block ?? "") ? (
+      <form action={addSong} className="editor-toolbar">
+        <Hidden id={id} version={data.version} />
+        <input type="hidden" name="songId" value={query.song} />
+        <input type="hidden" name="blockKey" value={query.block} />
+        <SubmitButton variant="outline">Reintentar agregar</SubmitButton>
+      </form>
+    ) : null;
+
   if (data.scope === "music")
     return (
       <MusicScreen
@@ -133,12 +163,13 @@ export default async function RepertoirePage({
         links={linkRows}
         meetingLine={meetingLine}
         message={message}
+        retry={retry}
         a={a}
       />
     );
 
   const items =
-    data.scope === "multimedia" ? data.items : (data.shared?.items ?? []);
+    data.scope === "shared" ? (data.shared?.items ?? []) : data.items;
   return (
     <>
       <div className="page-heading">
@@ -150,13 +181,15 @@ export default async function RepertoirePage({
             </p>
           )}
           <p className="muted">
-            {data.scope === "multimedia"
-              ? data.inPreparation
-                ? "En preparación: Música todavía no lo compartió o lo está cambiando."
-                : "Música lo compartió."
-              : data.shared
-                ? `Copia compartida · versión ${data.shared.version}. Se mantiene hasta que Música la comparta de nuevo.`
-                : "Música todavía no compartió el repertorio."}
+            {data.scope === "sound" || data.scope === "sound_stream"
+              ? "Lo ves desde la carga: Música todavía puede cambiarlo."
+              : data.scope === "multimedia"
+                ? data.inPreparation
+                  ? "En preparación: Música todavía no lo compartió o lo está cambiando."
+                  : "Música lo compartió."
+                : data.shared
+                  ? `Copia compartida · versión ${data.shared.version}. Se mantiene hasta que Música la comparta de nuevo.`
+                  : "Música todavía no compartió el repertorio."}
           </p>
         </div>
         <Link className="button button-outline" href="/repertorio">
@@ -172,10 +205,42 @@ export default async function RepertoirePage({
               {s.artist ?? ""}
               {"key" in s && s.key ? ` · Tono ${s.key}` : ""}
             </p>
+            {"chords" in s && typeof s.chords === "string" && s.chords ? (
+              <pre style={{ whiteSpace: "pre-wrap" }}>{s.chords}</pre>
+            ) : null}
+            {"spotifyUrl" in s &&
+            typeof s.spotifyUrl === "string" &&
+            s.spotifyUrl ? (
+              <p>
+                <a
+                  href={s.spotifyUrl}
+                  rel="noreferrer noopener"
+                  target="_blank"
+                >
+                  Spotify
+                </a>
+              </p>
+            ) : null}
+            {"youtubeUrl" in s &&
+            typeof s.youtubeUrl === "string" &&
+            s.youtubeUrl ? (
+              <p>
+                <a
+                  href={s.youtubeUrl}
+                  rel="noreferrer noopener"
+                  target="_blank"
+                >
+                  YouTube
+                </a>
+              </p>
+            ) : null}
             {s.lyrics && (
-              <pre className="muted" style={{ whiteSpace: "pre-wrap" }}>
-                {s.lyrics}
-              </pre>
+              <>
+                <pre className="muted" style={{ whiteSpace: "pre-wrap" }}>
+                  {s.lyrics}
+                </pre>
+                <CopyLyricsButton lyrics={s.lyrics} title={s.title} />
+              </>
             )}
           </li>
         ))}
@@ -202,6 +267,7 @@ async function MusicScreen({
   links,
   meetingLine,
   message,
+  retry,
   a,
 }: {
   id: string;
@@ -210,6 +276,7 @@ async function MusicScreen({
   links: { id: string; blockKey: string; label: string; url: string }[];
   meetingLine: string | null;
   message: React.ReactNode;
+  retry: React.ReactNode;
   a: Extract<Awaited<ReturnType<typeof requireAccess>>, { state: "approved" }>;
 }) {
   const suggestions =
@@ -262,6 +329,7 @@ async function MusicScreen({
         </Link>
       </div>
       {message}
+      {retry}
       <div className="stack">
         <ol className="stack" style={plainList}>
           {data.items.map((s) => (
@@ -274,6 +342,17 @@ async function MusicScreen({
               </p>
               {s.chords && (
                 <pre style={{ whiteSpace: "pre-wrap" }}>{s.chords}</pre>
+              )}
+              {s.lyrics ? (
+                <details>
+                  <summary>Letra</summary>
+                  <pre className="muted" style={{ whiteSpace: "pre-wrap" }}>
+                    {s.lyrics}
+                  </pre>
+                  <CopyLyricsButton lyrics={s.lyrics} title={s.title} />
+                </details>
+              ) : (
+                <p className="muted">Sin letra cargada.</p>
               )}
               {s.notes && <p className="muted">Nota interna: {s.notes}</p>}
               {editable && (

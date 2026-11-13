@@ -65,7 +65,7 @@ Origen: partes A, C y D del informe. Detalle y criterios de «hecho» en la Part
 - [x] **D2.** Respuesta perdida al cancelar una reunión: comprobar el estado real antes de reintentar (`cancel-meeting-form.tsx`). Acta L2436. *(Hecho en E13 T2.)*
 - [x] **D3.** El título del vivo «Falta cerrar la reunión» (`live-console.tsx:538`) con el motivo en un panel plegado (`STATUS.md:171`). *(E13 T3.)* **Separado de D3b:** el formulario de tareas permite elegir quién «cierra» sin tildarlo como asignado (`task-form.tsx:78-91`, acta L1562). *(E13 T12.)* *(Hecho en E13 T3; sin verificación visual.)*
 - [x] **D4.** Dos cuentas con el mismo nombre visible (acta L2305): el selector del caso es «Ceder a…» del vivo (`live-console.tsx:1134-1140`, muestra solo el nombre de `live_control_candidates`); distinguirlas exige una migración *(E15 T9)*. En Administración el correo ya se ve *(E13 T4)*. *(E13 T4 resolvió Administración: el correo aparece junto al nombre cuando se repite. «Ceder a…» sigue pendiente en E15 T9.)* *(Hecho en E15 T9: «Ceder a…» muestra equipo y correo enmascarado.)*
-- [x] **D5.** Avisos breves (toasts) donde el acta los pide: «Borrador creado», «Canción agregada», «Disponibilidad actualizada», «Cambios publicados», solo tras éxito. Acta §21.4 (L1838–1852). Hoy `sonner` solo está en el editor. «Letra copiada» no se puede hacer todavía: la acción de copiar la letra no existe (va con E20 T9). *(Hecho en E13 T5 salvo «Letra copiada», que va con E20 T9.)*
+- [x] **D5.** Avisos breves (toasts) donde el acta los pide: «Borrador creado», «Canción agregada», «Disponibilidad actualizada», «Cambios publicados», solo tras éxito. Acta §21.4 (L1838–1852). Hoy `sonner` solo está en el editor. «Letra copiada» hecho en E20 T9. *(Hecho en E13 T5 salvo «Letra copiada», que va con E20 T9.)*
 - [x] **Nueva reunión:** «Tipo», «Plantilla» y «Serie» con una sola opción y sin atajo para crear; sacar «Zona horaria». No hay pantalla para crear tipos de reunión. *(Sev. 2 y 2.)* *(Hecho en E13 T6; «Tipo» y «Serie» sin atajo: la pantalla de tipos va en E19 T9.)*
 - [x] **Editor:** «Programas paralelos» aparece arriba del título y de las actividades; moverlo. *(Sev. 2.)* *(Hecho en E13 T7.)*
 - [x] **Vivo antes de iniciar:** el «10:00» enorme se lee como un reloj; achicar la hora planificada y destacar la real. *(Sev. 2.)* *(Hecho en E13 T8; sin verificación visual.)*
@@ -256,3 +256,10 @@ El plan detallado de las etapas E12 a E21 está en [V2-PLAN-ETAPAS-12-21](V2-PLA
 2. El orden es de prioridad. Lo primero de la sección 1 es lo próximo; no se salta a la sección 3 sin cerrar lo bloqueante.
 3. Cada tarea que se empieza arranca con una prueba que falle y, si toca datos, pasa por `rls-reviewer`.
 4. Al terminar algo: se tacha acá, se anota en `STATUS.md` con la verificación que sí se hizo y la que no.
+
+## Pendientes nuevos de E20 (13/11/2026)
+- [ ] **E20-a.** «Repetir con advertencia» no puede repetir una canción en el mismo repertorio (clave primaria (reunión, canción) y `save_repertoire`); hoy solo avisa. Confirmar con el propietario si debe poder repetirse. Origen: E20 T9.
+- [ ] **E20-b.** «Base» del repertorio previo se interpretó como tipo de reunión (`meeting_types`); el acta no está en el repo. Confirmar. Origen: E20 T8.
+- [ ] **E20-c.** Sin E2E nuevo para observación, participación, menciones ni revisión de letras (`tests/e2e-auth/feedback.spec.ts` sin ampliar). Origen: E20.
+- [ ] **E20-d.** El email de feedback no se reenvía si una solicitud se reabre por reconocer a una persona retirada. Origen: E20 T4.
+- [ ] **E20-e.** El campo «actividad» de la observación es texto libre, no una referencia a la actividad. Origen: E20 T1.
