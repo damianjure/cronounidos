@@ -23,3 +23,43 @@ export function linkRequestWhatsappUrl(displayName: string) {
   const text = `Hola, ${who}. Mi cuenta de Crono US todavía no está vinculada a mi persona del directorio. ¿Pueden vincularla para que pueda cargar mi disponibilidad?`;
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
+
+// E16 T10: the native share sheet opens from a user action and its result proves
+// neither delivery nor reading; without it the link is copied. No WhatsApp
+// integration (AGENTS.md).
+export const SHARE_NOTE =
+  "Compartir abre las opciones de tu teléfono y no confirma que el enlace haya llegado ni que lo hayan leído.";
+export function invitationShareText(url: string) {
+  return `Te invito a sumarte a un equipo en Crono US: ${url}`;
+}
+export type ShareEnv = {
+  share?: (data: { title: string; text: string; url: string }) => Promise<void>;
+  clipboard?: { writeText: (text: string) => Promise<void> };
+};
+export async function shareInvitation(
+  url: string,
+  env: ShareEnv,
+): Promise<"shared" | "copied" | "cancelled" | "unavailable"> {
+  if (env.share) {
+    try {
+      await env.share({
+        title: "Invitación a Crono US",
+        text: invitationShareText(url),
+        url,
+      });
+      return "shared";
+    } catch (e) {
+      // The person closed the sheet: nothing else to do.
+      if (e instanceof Error && e.name === "AbortError") return "cancelled";
+    }
+  }
+  if (env.clipboard) {
+    try {
+      await env.clipboard.writeText(url);
+      return "copied";
+    } catch {
+      return "unavailable";
+    }
+  }
+  return "unavailable";
+}

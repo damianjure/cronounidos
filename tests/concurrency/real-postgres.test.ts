@@ -243,4 +243,48 @@ run("concurrencia sobre Postgres real", () => {
     );
     expect(members).toBe("1");
   });
+
+  // E16: aceptar y cancelar la misma oferta de equipo a la vez. Ambas toman el
+  // bloqueo de fila de la oferta, así que una sola gana y el estado final es
+  // coherente con quien ganó (nunca «aceptada» con el acceso sin dar, ni
+  // «cancelada» con el acceso dado).
+  it("la persona acepta una oferta de equipo mientras Administración la cancela: queda un solo resultado coherente", async () => {
+    const invitee = uid(14);
+    const request = `9c300000-0000-4000-8000-${tag}000001`;
+    await ok(`
+      insert into public.people(id,org_id,first_name,last_name) values('${person(3)}','${org}','Eva','Oferta');
+      insert into public.directory_access_requests(id,org_id,person_id,email,special_role,area_levels,created_by,status,user_id,invited_at,expires_at)
+      values('${request}','${org}','${person(3)}','conc-${tag}-14@example.invalid',null,
+        '[{"team":"${mediaTeam}","level":"collaborator"}]'::jsonb,'${admin}','pending','${invitee}',now(),now() + interval '30 days');
+      select private.create_offers_for_request('${request}');`);
+    const offer = await ok(
+      `select id from public.invitation_team_offers where request_id='${request}' and team_id='${mediaTeam}'`,
+    );
+    const results = await race([
+      {
+        user: invitee,
+        call: `public.respond_invitation_offer('${offer}', true)::text`,
+      },
+      { user: admin, call: `public.cancel_invitation_offer('${offer}')::text` },
+    ]);
+    results.forEach((r) => expect(r.ok, JSON.stringify(r)).toBe(true));
+    const accept = JSON.parse((results[0] as { value: string }).value);
+    const cancelled = (results[1] as { value: string }).value === "true";
+    // Exactly one of the two changed the offer.
+    expect(accept.ok === true).not.toBe(cancelled);
+    const status = await ok(
+      `select status from public.invitation_team_offers where id='${offer}'`,
+    );
+    const hasRole = await ok(
+      `select count(*) from public.area_roles where org_id='${org}' and team_id='${mediaTeam}' and user_id='${invitee}'`,
+    );
+    if (cancelled) {
+      expect(status).toBe("cancelled");
+      expect(accept.reason).toBe("cancelled");
+      expect(hasRole).toBe("0");
+    } else {
+      expect(status).toBe("accepted");
+      expect(hasRole).toBe("1");
+    }
+  });
 });

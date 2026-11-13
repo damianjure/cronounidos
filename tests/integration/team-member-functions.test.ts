@@ -110,8 +110,8 @@ it("preserves inactive function history and removes function links when membersh
       )
     ).rows,
   ).toHaveLength(1);
-  await actor(
-    1,
+  // E17 T5: the API no longer deletes memberships directly (remove_team_member does).
+  await db.exec(
     `delete from public.team_memberships where team_id='${team}' and person_id='${person}'`,
   );
   expect(

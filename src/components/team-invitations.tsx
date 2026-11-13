@@ -11,8 +11,10 @@ import {
   retryTeamInvitation,
 } from "@/app/(interno)/mi-area/invitaciones-actions";
 import type { FormResult } from "@/lib/ux-forms";
+import { SHARE_NOTE, shareInvitation } from "@/lib/share";
 import {
   DELIVERY_NOTE,
+  REFERENCE_MAX,
   stateLabel,
   type InvitationState,
 } from "@/lib/invitations";
@@ -30,6 +32,7 @@ export type LinkRow = {
   state: InvitationState;
   createdAt: string;
   until: string;
+  reference?: string | null;
 };
 export type RosterPerson = { id: string; name: string };
 
@@ -65,6 +68,7 @@ export function TeamInvitations({
     message: "",
   });
   const [copied, setCopied] = useState(false);
+  const [shared, setShared] = useState<string | null>(null);
   const { ref, attrs, error } = useFormFeedback(invite);
   return (
     <section className="panel" aria-labelledby={`${id}-title`}>
@@ -149,6 +153,15 @@ export function TeamInvitations({
           </p>
           <form action={linkAction}>
             <input type="hidden" name="team" value={team} />
+            <div className="field">
+              <label htmlFor={`${id}-ref`}>Referencia o apodo (opcional)</label>
+              <input
+                id={`${id}-ref`}
+                name="reference"
+                maxLength={REFERENCE_MAX}
+                placeholder="Para reconocer el enlace en tu lista"
+              />
+            </div>
             <Button type="submit" variant="outline" disabled={linking}>
               {linking ? "Creando…" : "Crear enlace"}
             </Button>
@@ -169,13 +182,36 @@ export function TeamInvitations({
                 }
               >
                 {copied ? "Copiado" : "Copiar enlace"}
+              </Button>{" "}
+              <Button
+                type="button"
+                variant="outline"
+                onClick={async () => {
+                  const r = await shareInvitation(link.url!, {
+                    share:
+                      typeof navigator.share === "function"
+                        ? (d) => navigator.share(d)
+                        : undefined,
+                    clipboard: navigator.clipboard,
+                  });
+                  setShared(r);
+                }}
+              >
+                Compartir
               </Button>
+              <p className="muted" role="status">
+                {shared === "copied"
+                  ? "Enlace copiado: pegalo donde quieras enviarlo. "
+                  : ""}
+                {SHARE_NOTE}
+              </p>
             </div>
           )}
           {links.length > 0 && (
             <ul className="member-list">
               {links.map((l) => (
                 <li key={l.id}>
+                  {l.reference ? <strong>{l.reference} · </strong> : null}
                   Enlace creado el {l.createdAt}{" "}
                   <span className="pill">{stateLabel[l.state]}</span>
                   {l.state === "pending" && (

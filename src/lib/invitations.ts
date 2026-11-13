@@ -70,3 +70,11 @@ export function linkJoinMessage(reason: string | undefined) {
     "No pudimos unirte con este enlace. Probá de nuevo o pedí uno nuevo."
   );
 }
+
+/** The reference or nickname of a link: trimmed, none when blank, at most 80. */
+export const REFERENCE_MAX = 80;
+export function referenceFromForm(form: FormData): string | null {
+  const v = form.get("reference");
+  const ref = typeof v === "string" ? v.trim().slice(0, REFERENCE_MAX) : "";
+  return ref === "" ? null : ref;
+}

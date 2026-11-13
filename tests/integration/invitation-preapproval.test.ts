@@ -94,7 +94,7 @@ beforeAll(async () => {
 });
 afterAll(async () => db.close());
 
-it("a verified email that is the invited account is approved with the access the administrator chose, attributed to them", async () => {
+it("a verified email that is the invited account is approved and linked, and the team the administrator chose is an offer attributed to them", async () => {
   await invite(10, {
     role: null,
     levels: JSON.stringify([{ team, level: "responsible" }]),
@@ -106,23 +106,29 @@ it("a verified email that is the invited account is approved with the access the
     decided: true,
   });
   expect(await approved(10)).toMatchObject({ status: "approved" });
-  const roles = await db.query<{
-    team_id: string;
-    level: string;
-    granted_by: string;
-  }>(
-    "select team_id::text, level, granted_by::text from public.area_roles where user_id=$1",
+  // E16: the team is an offer attributed to the inviter, not access.
+  const roles = await db.query(
+    "select 1 from public.area_roles where user_id=$1",
     [id(10)],
   );
-  expect(roles.rows).toEqual([
-    { team_id: team, level: "responsible", granted_by: admin },
-  ]);
-  const g = await grants(10);
-  expect(g.map((x) => x.permission)).toEqual(
-    expect.arrayContaining(["read_agenda", "assign", "confirm"]),
+  expect(roles.rows).toEqual([]);
+  const offer = await db.query<{
+    team_id: string;
+    level: string;
+    created_by: string;
+    status: string;
+  }>(
+    "select team_id::text, level, created_by::text, status from public.invitation_team_offers where user_id=$1",
+    [id(10)],
   );
-  // No publish: only Responsable de Programa and Admin publish.
-  expect(g.map((x) => x.permission)).not.toContain("publish");
+  expect(offer.rows).toEqual([
+    {
+      team_id: team,
+      level: "responsible",
+      created_by: admin,
+      status: "pending",
+    },
+  ]);
   const profile = await db.query<{ person_id: string }>(
     "select person_id::text from public.profiles where user_id=$1",
     [id(10)],

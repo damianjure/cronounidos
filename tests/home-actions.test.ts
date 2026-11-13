@@ -61,7 +61,7 @@ beforeEach(() => {
 });
 it("planner gets creation CTA only through existing permission RPC", async () => {
   m.rpc.mockResolvedValue({ data: true, error: null });
-  const html = renderToStaticMarkup(await Dashboard());
+  const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).toContain("Preparar una reunión");
   expect(html).toContain('href="/cronograma/nueva"');
   expect(m.rpc).toHaveBeenCalledWith("can_edit_meetings", { p_org: "org" });
@@ -69,14 +69,14 @@ it("planner gets creation CTA only through existing permission RPC", async () =>
 });
 it("reader gets consultation and no admin or creation affordance", async () => {
   m.rpc.mockResolvedValue({ data: false, error: null });
-  const html = renderToStaticMarkup(await Dashboard());
+  const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).toContain("Ver cronograma");
   expect(html).not.toContain("/cronograma/nueva");
   expect(html).not.toContain("Administrar accesos");
 });
 it("permission lookup failure is not a false lack-of-permission fallback", async () => {
   m.rpc.mockResolvedValue({ data: null, error: { message: "private db" } });
-  const html = renderToStaticMarkup(await Dashboard());
+  const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).toContain("No pudimos verificar tus permisos");
   expect(html).not.toContain("Preparar una reunión");
   expect(html).not.toContain("Ver cronograma</a></button>");
@@ -95,7 +95,7 @@ it("upcoming authorized list opens consultation without exposing edit", async ()
     ],
     error: null,
   });
-  const html = renderToStaticMarkup(await Dashboard());
+  const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).toContain("/cronograma/meeting/ver");
   expect(html).toContain("1 de noviembre");
   expect(m.upcoming).toHaveBeenCalledWith(4);
@@ -103,7 +103,7 @@ it("upcoming authorized list opens consultation without exposing edit", async ()
 
 it("account details leave Inicio for «Más»", async () => {
   m.rpc.mockResolvedValue({ data: false, error: null });
-  const html = renderToStaticMarkup(await Dashboard());
+  const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).not.toContain("Cerrar sesión");
   expect(html).not.toContain("qa@cronounidos.invalid");
 });
@@ -152,7 +152,7 @@ it("assignments list only the caller's own meetings, once each, with a link to r
     ],
     error: null,
   });
-  const html = renderToStaticMarkup(await Dashboard());
+  const html = renderToStaticMarkup(await Dashboard({}));
   // Never the meetings an administrator merely can confirm for others.
   expect(m.rpc).not.toHaveBeenCalledWith(
     "confirmation_meetings",
@@ -184,20 +184,20 @@ it("an administrator without own assignments sees none, even with meetings to ma
         }
       : { data: true, error: null },
   );
-  const html = renderToStaticMarkup(await Dashboard());
+  const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).not.toContain("Ajena");
   expect(html).toContain("Nada pendiente");
   expect(html).not.toContain("Agregar a mi calendario");
 });
 it("without assignments to answer it says so", async () => {
   m.rpc.mockResolvedValue({ data: false, error: null });
-  const html = renderToStaticMarkup(await Dashboard());
+  const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).toContain("No tenés nada para responder");
 });
 it("assignment lookup failure is not shown as an empty list", async () => {
   m.rpc.mockResolvedValue({ data: false, error: null });
   m.mine.mockResolvedValue({ data: null, error: { message: "db" } });
-  const html = renderToStaticMarkup(await Dashboard());
+  const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).toContain("No pudimos cargar tus asignaciones");
   expect(html).not.toContain("No tenés asignaciones");
 });
@@ -210,7 +210,7 @@ it("administrators see first-use steps until the organization is set up", async 
         }
       : { data: true, error: null },
   );
-  const html = renderToStaticMarkup(await Dashboard());
+  const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).toContain("Primeros pasos");
   // Only what is left is listed; finished steps become a count.
   expect(html).toContain("1 de 5 listos");
@@ -224,7 +224,7 @@ it("administrators see first-use steps until the organization is set up", async 
         }
       : { data: true, error: null },
   );
-  expect(renderToStaticMarkup(await Dashboard())).not.toContain(
+  expect(renderToStaticMarkup(await Dashboard({}))).not.toContain(
     "Primeros pasos",
   );
 });
@@ -239,7 +239,7 @@ it("first-use steps include linking the account while it has no person", async (
         ? { data: { linked: false, reason: "ambiguous" }, error: null }
         : { data: true, error: null },
   );
-  const html = renderToStaticMarkup(await Dashboard());
+  const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).toContain("Primeros pasos");
   expect(html).toContain("Vincular tu cuenta a tu persona");
   expect(html).toContain('href="/disponibilidad"');
@@ -247,7 +247,7 @@ it("first-use steps include linking the account while it has no person", async (
 });
 it("non-administrators never see the first-use steps", async () => {
   m.rpc.mockResolvedValue({ data: false, error: null });
-  expect(renderToStaticMarkup(await Dashboard())).not.toContain(
+  expect(renderToStaticMarkup(await Dashboard({}))).not.toContain(
     "Primeros pasos",
   );
 });
@@ -280,7 +280,7 @@ it("opens with the next meeting, then what to do, before the long sections", asy
     ],
     error: null,
   });
-  const html = renderToStaticMarkup(await Dashboard());
+  const html = renderToStaticMarkup(await Dashboard({}));
   const hero = html.indexOf("Próxima reunión");
   expect(hero).toBeGreaterThan(-1);
   expect(html.indexOf("Reunión dominical")).toBeGreaterThan(hero);
@@ -322,7 +322,7 @@ const integrante = (ids: [string, string][], upcomingId?: string) => {
 
 it("an Integrante sees one assignment once, as the next step, with no list or repeated to-do", async () => {
   integrante([[A, "Encuentro A"]]);
-  const html = renderToStaticMarkup(await Dashboard());
+  const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).toContain("Tu próxima participación");
   expect(html).toContain('<h2 id="next-step-title">Encuentro A</h2>');
   expect(html).toContain(`href="/confirmaciones?meeting=${A}"`);
@@ -343,7 +343,7 @@ it("with three assignments the first is the step and the other two are «Otras a
     [B, "Encuentro B"],
     [C, "Encuentro C"],
   ]);
-  const html = renderToStaticMarkup(await Dashboard());
+  const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).toContain('<h2 id="next-step-title">Encuentro A</h2>');
   expect(html).toContain("Otras asignaciones · 2");
   expect(html).not.toContain("Tus asignaciones");
@@ -356,11 +356,11 @@ it("with three assignments the first is the step and the other two are «Otras a
 
 it("the big next-meeting card is not repeated when it is the assigned meeting", async () => {
   integrante([[A, "Encuentro A"]], A);
-  const same = renderToStaticMarkup(await Dashboard());
+  const same = renderToStaticMarkup(await Dashboard({}));
   expect(same).not.toContain("Próxima reunión");
   expect(same).toContain('<h2 id="next-step-title">Encuentro A</h2>');
   integrante([[A, "Encuentro A"]], "55555555-5555-4555-8555-555555555555");
-  const other = renderToStaticMarkup(await Dashboard());
+  const other = renderToStaticMarkup(await Dashboard({}));
   expect(other).toContain("Próxima reunión");
 });
 
@@ -436,7 +436,7 @@ it("an Integrante confirms or declines from Inicio without opening Confirmacione
     error: null,
   });
   withOwnPerson(snapshot(ME));
-  const html = renderToStaticMarkup(await Dashboard());
+  const html = renderToStaticMarkup(await Dashboard({}));
   expect(m.rpc).toHaveBeenCalledWith("get_meeting_confirmations", {
     p_meeting: MEETING,
   });
@@ -454,16 +454,16 @@ it("falls back to the links when the person or the snapshot is unknown", async (
     error: null,
   });
   withOwnPerson(null);
-  expect(renderToStaticMarkup(await Dashboard())).toContain(
+  expect(renderToStaticMarkup(await Dashboard({}))).toContain(
     ">Ver y confirmar<",
   );
   withOwnPerson(snapshot(ME), null);
-  expect(renderToStaticMarkup(await Dashboard())).toContain(
+  expect(renderToStaticMarkup(await Dashboard({}))).toContain(
     ">Ver y confirmar<",
   );
   // A snapshot with nobody's row for this person has nothing to answer.
   withOwnPerson(snapshot("77777777-7777-4777-8777-777777777777"));
-  expect(renderToStaticMarkup(await Dashboard())).toContain(
+  expect(renderToStaticMarkup(await Dashboard({}))).toContain(
     ">Ver y confirmar<",
   );
 });

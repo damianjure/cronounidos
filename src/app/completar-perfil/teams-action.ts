@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { accessContext } from "@/lib/auth";
 import { serverClient } from "@/lib/supabase/server";
-import { teamIdsFromForm } from "@/lib/team-request";
+import { noteFromForm, teamIdsFromForm } from "@/lib/team-request";
 
 // What the person picks is a REQUEST: it grants nothing until an administrator,
 // or the responsable of that team, accepts it. The organization comes from the
@@ -22,6 +22,7 @@ export async function requestTeams(form: FormData): Promise<void> {
   const { data: count, error } = await client.rpc("submit_my_team_requests", {
     p_org: orgId,
     p_teams: teamIds,
+    p_note: noteFromForm(form),
   });
   const result = error
     ? "error"

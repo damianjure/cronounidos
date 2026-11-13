@@ -448,6 +448,12 @@ export default async function People({
                                   <SubmitButton variant="ghost">
                                     Quitar del equipo
                                   </SubmitButton>
+                                  <p className="muted">
+                                    Conserva su cuenta y sus otros equipos; se
+                                    quitan sus asignaciones futuras de este
+                                    equipo y se avisa al Responsable y a
+                                    Programa.
+                                  </p>
                                 </form>
                               </details>
                             )}

@@ -17,7 +17,7 @@ it("the person's file wraps its selects and the Pastor checkbox in .field so the
     "src/app/(interno)/administracion/personas/[userId]/page.tsx",
     "utf8",
   );
-  expect(src.match(/<label className="field">/g)).toHaveLength(4);
+  expect(src.match(/<label className="field">/g)).toHaveLength(5); // incluye la confirmación de «Eliminar cuenta» (E17 T8)
   expect(src).not.toMatch(/<label>\s*(Vincular|Rol especial|\{t\.name\})/);
 });
 

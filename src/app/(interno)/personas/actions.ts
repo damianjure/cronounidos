@@ -222,20 +222,29 @@ export async function addTeamMembers(form: FormData) {
   done("equipos", teamId);
 }
 
+/**
+ * E17 T5 · retirar a un Integrante: la función de la base quita sus
+ * asignaciones futuras de ese equipo, avisa y deja el registro.
+ */
 export async function removeTeamMember(form: FormData) {
   const id = z.uuid().safeParse(form.get("id"));
   const teamId = z.uuid().safeParse(form.get("teamId"));
   if (!id.success || !teamId.success) fail("datos");
   const a = await context("assign", teamId.data);
-  const { data, error } = await a.client
+  const { data: row } = await a.client
     .from("team_memberships")
-    .delete()
+    .select("person_id")
     .eq("org_id", a.orgId)
     .eq("team_id", teamId.data)
     .eq("id", id.data)
-    .select("id")
     .maybeSingle();
-  if (error || !data) fail("guardar");
+  if (!row) fail("guardar");
+  const { error } = await a.client.rpc("remove_team_member", {
+    p_org: a.orgId,
+    p_team: teamId.data,
+    p_person: row.person_id as string,
+  });
+  if (error) fail("guardar");
   done("equipos", teamId.data);
 }
 
