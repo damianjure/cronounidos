@@ -29,9 +29,9 @@ Reglas del propietario: no push/PR/merge; nada a producción ni consulta a produ
 | T3 | S2 | inline · rls-reviewer | hecha (RED→GREEN, 7 pruebas; sin altos) | ver commit T3+T4 |
 | T4 | S2 | inline · rls-reviewer | hecha (RED→GREEN, 2+1 pruebas; corte de 24 h interpretado, ver L6) | ver commit T3+T4 |
 | T13 | S11 | inline · rls-reviewer · verificación independiente | hecha (RED→GREEN, 15+ pruebas; verificador sin altos, medios corregidos) | ver commit T13 |
-| T5 | S3 | inline · rls-reviewer | pendiente | |
-| T6 | S3 | inline · rls-reviewer · verificación independiente | pendiente | |
-| T7 | S4 | inline · rls-reviewer | pendiente | |
+| T5 | S3 | inline · rls-reviewer | hecha (RED→GREEN, 6 pruebas; revisión junto con T6, sin altos) | ver commit T5 |
+| T6 | S3 | inline · rls-reviewer | hecha (6 pruebas; rls-reviewer: sin altos, un puesto por día y `when others` corregidos) | ver commit T6 |
+| T7 | S4 | inline | hecha (5 pruebas; Responsable de equipo involucrado, Programa, Administración/Producción) | ver commit T7 |
 | T8 | S5 | inline · rls-reviewer · verificación independiente | pendiente | |
 | T9 | S6 | inline | pendiente | |
 | T10 | S7 | inline · rls-reviewer | pendiente | |
@@ -48,3 +48,4 @@ Reglas del propietario: no push/PR/merge; nada a producción ni consulta a produ
 - L5: T12 y T2 se commitearon juntos (comparten `list_area_prep`, modelo y pantalla de Mi equipo).
 - L6: T3 agrega `set_area_task_due` y el campo «Fecha límite» del formulario (la fecha no tenía dónde cargarse). T4: el corte de 24 h se interpretó como «una reunión que empieza en menos de 24 h no recibe un recordatorio nuevo de "confirmá tu asignación"» (el acta L804–808 no está en el repo; **a confirmar con el propietario**). rls-reviewer sobre T2–T4: sin altos; medios corregidos en `20261124115000` (destinatarios alineados con `can_manage_faculties`, tarea hecha no se puede ceder) y filtro de personas activas en el despacho. Aceptado: `profiles.task_reminder_hour` legible por compañeros de equipo (poco sensible); si `pg_cron` falta, el job no se programa (verificar tras aplicar).
 - L7: T13: verificación independiente (rls-reviewer + veredicto por frase de S11): sin altos. Corregido: el despacho de recordatorios salta asignaciones `review_pending`; restaurar limpia los campos de cancelación. Aceptado/pendiente: el directorio de Integrante (`20261123130000`) sigue contando una asignación `review_pending` (fuga menor); no hay aún pantalla para resolver una asignación en revisión (reasignar o descartar: editar la tarea la reemplaza, porque `save_area_task` reescribe las personas); `open_meeting` impide eliminar o restaurar en reuniones finalizadas o canceladas (a confirmar).
+- L8: T6: la asignación automática toma un solo puesto por día (el primero libre de la función en las reuniones no finalizadas, borradores incluidos) y cualquier rechazo del insert deja el «puedo» sin puesto. Pendientes de la revisión: pruebas de concurrencia (dos personas, un puesto), cruce con excepción autorizada, `people.active` en `set_primary_function`, `updated_by` legible. T7: `justify_staffing_conflict` ya no acepta la mera facultad `assign`.
