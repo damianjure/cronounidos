@@ -17,8 +17,14 @@ import { PendingReviews } from "@/components/area/pending-reviews";
 import { SubmitButton } from "@/components/submit-button";
 import { TaskForm } from "@/components/area/task-form";
 import {
+  cancelAreaTask,
   decideAreaProposal,
   deleteAreaTask,
+  cancelTaskProposal,
+  proposeTaskResponsible,
+  reactivateAreaTask,
+  respondTaskResponsible,
+  taskCantDo,
   proposeAreaTask,
   saveAreaIndication,
   setAreaState,
@@ -30,7 +36,15 @@ const blockRows = z.array(z.object({ blockKey: z.uuid(), name: z.string() }));
 const messages: Record<string, string> = {
   "ok=tarea": "Tarea guardada.",
   "ok=borrada": "Tarea quitada de la reunión.",
+  "ok=cancelada": "Tarea cancelada. Se avisó a quienes la tenían.",
+  "ok=reactivada": "Tarea reactivada. Se avisó a quienes la tenían.",
   "ok=cierre": "Cierre actualizado.",
+  "ok=no-puedo":
+    "Avisamos que no podés hacerla: la tarea necesita responsable.",
+  "ok=propuesta-responsable": "Propuesta enviada a la persona.",
+  "ok=responsable-acepto": "Ahora te encargás de la tarea.",
+  "ok=responsable-rechazo": "Respondiste que no. Se avisó al Responsable.",
+  "ok=propuesta-cancelada": "Propuesta cancelada.",
   "ok=estado": "Estado del área actualizado.",
   "ok=indicacion": "Indicación guardada.",
   "ok=propuesta-aceptada": "Propuesta aceptada: ya es una tarea del área.",
@@ -182,8 +196,9 @@ export default async function MyArea({
       )}
       {params.error && (
         <p role="alert" className="notice error">
-          No se pudo completar la acción. Puede que ya no tengas permiso o que
-          la reunión se haya cerrado.
+          {params.error === "motivo"
+            ? "Escribí el motivo (hasta 300 letras)."
+            : "No se pudo completar la acción. Puede que ya no tengas permiso o que la reunión se haya cerrado."}
         </p>
       )}
       {inboxFailed && (
@@ -292,14 +307,15 @@ async function Preparation({
         </Link>
       </section>
     );
-  const { tasks, state, canManage, proposals } = parsed.data;
+  const { tasks, state, canManage, canCancel, proposals, cancelled } =
+    parsed.data;
   const progress = areaProgress(tasks);
   const nextTask =
     tasks.find((t) => t.required && !t.done) ?? tasks.find((t) => !t.done);
   const [blocksResult, indicationsResult, peopleResult] = await Promise.all([
     client.rpc("list_area_blocks", { p_meeting: meeting, p_team: team }),
     client.rpc("list_block_indications", { p_meeting: meeting }),
-    canManage
+    canManage || canCancel
       ? client
           .from("team_memberships")
           .select("person_id,people(first_name,last_name,active)")
@@ -398,7 +414,9 @@ async function Preparation({
                     ? task.doneByProduction
                       ? "Listo · Programa"
                       : "Lista"
-                    : "Pendiente"}
+                    : task.overdue
+                      ? "Vencida"
+                      : "Pendiente"}
                 </span>
               </h3>
               {task.note && <p>{task.note}</p>}
@@ -412,6 +430,84 @@ async function Preparation({
                       .join(" · ")
                   : "Sin personas asignadas"}
               </p>
+              {task.needsResponsible && (
+                <div className="notice" role="status">
+                  <strong>Necesita responsable.</strong>
+                  {task.offer ? (
+                    <>
+                      {" "}
+                      Se lo propusieron a {task.offer.personName}.
+                      {task.offer.mine && (
+                        <form action={respondTaskResponsible}>
+                          <input type="hidden" name="meeting" value={meeting} />
+                          <input type="hidden" name="team" value={team} />
+                          <input
+                            type="hidden"
+                            name="offer"
+                            value={task.offer.id}
+                          />
+                          <button name="accept" value="true" type="submit">
+                            Acepto encargarme
+                          </button>{" "}
+                          <button name="accept" value="false" type="submit">
+                            No puedo
+                          </button>
+                        </form>
+                      )}
+                      {task.offer.canCancel && (
+                        <form action={cancelTaskProposal}>
+                          <input type="hidden" name="meeting" value={meeting} />
+                          <input type="hidden" name="team" value={team} />
+                          <input
+                            type="hidden"
+                            name="offer"
+                            value={task.offer.id}
+                          />
+                          <SubmitButton variant="ghost">
+                            Cancelar propuesta
+                          </SubmitButton>
+                        </form>
+                      )}
+                    </>
+                  ) : (
+                    canCancel && (
+                      <form action={proposeTaskResponsible}>
+                        <input type="hidden" name="meeting" value={meeting} />
+                        <input type="hidden" name="team" value={team} />
+                        <input type="hidden" name="task" value={task.id} />
+                        <label>
+                          Proponer a
+                          <select name="person" required>
+                            {candidates.map((c) => (
+                              <option key={c.personId} value={c.personId}>
+                                {c.name}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <SubmitButton variant="outline">Proponer</SubmitButton>
+                      </form>
+                    )
+                  )}
+                </div>
+              )}
+              {task.canSayCantDo && (
+                <details>
+                  <summary>No puedo hacerla</summary>
+                  <form action={taskCantDo}>
+                    <input type="hidden" name="meeting" value={meeting} />
+                    <input type="hidden" name="team" value={team} />
+                    <input type="hidden" name="task" value={task.id} />
+                    <label>
+                      Motivo (opcional)
+                      <input name="reason" maxLength={300} />
+                    </label>
+                    <SubmitButton variant="ghost">
+                      No puedo hacerla
+                    </SubmitButton>
+                  </form>
+                </details>
+              )}
               {task.canClose && (
                 <form action={setAreaTaskDone}>
                   <input type="hidden" name="meeting" value={meeting} />
@@ -450,6 +546,26 @@ async function Preparation({
                   </form>
                 </details>
               )}
+              {canCancel && (
+                <details>
+                  <summary>Cancelar tarea</summary>
+                  <p className="muted">
+                    La tarea deja de contar para la preparación y de dar
+                    recordatorios; queda en el historial como «Cancelada» y se
+                    avisa a quienes la tenían.
+                  </p>
+                  <form action={cancelAreaTask}>
+                    <input type="hidden" name="meeting" value={meeting} />
+                    <input type="hidden" name="team" value={team} />
+                    <input type="hidden" name="task" value={task.id} />
+                    <label>
+                      Motivo
+                      <input name="reason" required maxLength={300} />
+                    </label>
+                    <SubmitButton variant="ghost">Cancelar tarea</SubmitButton>
+                  </form>
+                </details>
+              )}
             </li>
           ))}
         </ul>
@@ -458,6 +574,31 @@ async function Preparation({
             <summary>Agregar tarea</summary>
             <TaskForm meeting={meeting} team={team} candidates={candidates} />
           </details>
+        )}
+        {cancelled.length > 0 && (
+          <>
+            <h3>Canceladas</h3>
+            <ul className="member-list">
+              {cancelled.map((task) => (
+                <li key={task.id}>
+                  <p>
+                    {task.title} <span className="pill">Cancelada</span>
+                  </p>
+                  {task.reason && (
+                    <p className="muted">Motivo: {task.reason}</p>
+                  )}
+                  {canCancel && (
+                    <form action={reactivateAreaTask}>
+                      <input type="hidden" name="meeting" value={meeting} />
+                      <input type="hidden" name="team" value={team} />
+                      <input type="hidden" name="task" value={task.id} />
+                      <SubmitButton variant="outline">Reactivar</SubmitButton>
+                    </form>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </section>
       {(proposals.length > 0 || canPropose) && (

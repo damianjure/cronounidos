@@ -231,7 +231,18 @@ it("the live banner shows the newest unread live message from the last 15 minute
 });
 
 describe("task notices", () => {
-  const notice = (kind: "task_assigned" | "task_removed" | "task_reset") =>
+  const notice = (
+    kind:
+      | "task_assigned"
+      | "task_removed"
+      | "task_reset"
+      | "task_cancelled"
+      | "task_reactivated"
+      | "task_needs_responsible"
+      | "task_responsible_offer"
+      | "task_responsible_declined",
+    reason?: string,
+  ) =>
     assignmentNotice.parse({
       id: "11111111-1111-4111-8111-111111111111",
       kind,
@@ -242,6 +253,7 @@ describe("task notices", () => {
         date: "2026-11-01",
         team: "Multimedia",
         activity: "Letras",
+        ...(reason ? { reason } : {}),
       },
       created_at: "2026-10-28T10:00:00Z",
       read_at: null,
@@ -255,6 +267,26 @@ describe("task notices", () => {
     );
     expect(noticeText(notice("task_reset")).title).toContain(
       "volvió a pendiente",
+    );
+  });
+  it("tells when a task was cancelled (with the reason) or reactivated", () => {
+    const cancelled = noticeText(notice("task_cancelled", "Ya no hace falta"));
+    expect(cancelled.title).toBe("Se canceló la tarea «Letras»");
+    expect(cancelled.detail).toContain("Motivo: Ya no hace falta");
+    expect(noticeText(notice("task_reactivated")).title).toBe(
+      "Se reactivó la tarea «Letras»",
+    );
+    expect(canRespond("task_cancelled")).toBe(false);
+  });
+  it("says when a task needs a responsible and about the proposal", () => {
+    expect(noticeText(notice("task_needs_responsible")).title).toBe(
+      "La tarea «Letras» necesita responsable",
+    );
+    expect(noticeText(notice("task_responsible_offer")).title).toBe(
+      "Te propusieron encargarte de la tarea «Letras»",
+    );
+    expect(noticeText(notice("task_responsible_declined")).title).toContain(
+      "no aceptó encargarse",
     );
   });
   it("is informational: no response buttons", () => {

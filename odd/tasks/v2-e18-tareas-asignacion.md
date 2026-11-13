@@ -24,8 +24,8 @@ Reglas del propietario: no push/PR/merge; nada a producción ni consulta a produ
 | T | S | Ruta | Estado | Commit |
 | --- | --- | --- | --- | --- |
 | T1 | S9 | inline | hecha (regresión: 5 pruebas en verde desde el inicio, sin migración) | ver commit |
-| T12 | S10 | inline · rls-reviewer | pendiente (antes de T3) | |
-| T2 | S1 | inline · rls-reviewer | pendiente | |
+| T12 | S10 | inline · rls-reviewer | hecha (RED→GREEN, 10 pruebas; rls-reviewer: 1 alto, 2 medios corregidos) | ver commit T12+T2 |
+| T2 | S1 | inline · rls-reviewer | hecha (RED→GREEN, 9 pruebas; revisión junto con T12) | ver commit T12+T2 |
 | T3 | S2 | inline · rls-reviewer | pendiente | |
 | T4 | S2 | inline · rls-reviewer | pendiente | |
 | T13 | S11 | inline · rls-reviewer · verificación independiente | pendiente | |
@@ -43,3 +43,6 @@ Reglas del propietario: no push/PR/merge; nada a producción ni consulta a produ
 
 - L1 (13/11/2026, pedido original de la sesión que me abrió): «Construí la etapa E18 «Tareas y asignación» de Crono Unidos V2, definida en `docs/V2-PLAN-ETAPAS-12-21.md` §9 (requisitos S1–S8, 15 tareas, archivos, datos, pruebas, riesgo). […] Abrí `odd/tasks/v2-e18-tareas-asignacion.md` antes del primer cambio de código (specs con citas textuales, tareas, log), con tests en RED antes de cada cambio y commits por unidad con tests y docs. Las migraciones son aditivas y usan solo el prefijo reservado `20261124…` […]. Todo cambio de RLS o de acceso a datos pasa por el agente `rls-reviewer`; las tareas con riesgo alto (ítems 1–4 del plan) llevan verificación independiente. […] NO hagas push, PR ni merge salvo que el propietario lo pida; NO apliques migraciones a producción ni consultes la base de producción […] sin un «sí» explícito […]; solo base local […]; no toques los Supabase de caja-chica ni docu-media-us; datos de prueba ficticios.»
 - L2: orden de implementación: T1, T12, T2, T3, T4, T13, T5…T11, T14, T15 (T12 antes de T3 para que los recordatorios excluyan canceladas).
+- L3: T12 agrega `due_date` a `area_tasks` (no existía; T3 lo usa) y la tabla `area_task_events` (historial compartido con T13). Los archivos de T12 se numeraron `20261124083000/084000` (antes que T2 `085000/090000`) porque T2 usa sus helpers y ambos redefinen `list_area_prep` (gana la última). Regla: toda redefinición posterior de `list_area_prep` debe conservar los campos anteriores.
+- L4: rls-reviewer sobre T12: (alto) Programa sin Responsable no veía las canceladas → `can_see_area` y la política de lectura ahora usan `can_manage_faculties`; (medio) orden de locks reunión→tarea en cancelar/reactivar y en T2; el estado previo se guarda en el evento «reactivated». Pendiente conocido: `set_area_task_done` no usa lock ni guarda de estado, una tarea cancelada en paralelo podría quedar con `done` (se corrige en reactivar, que la deja pendiente). Las tablas con `meeting_id` necesitan la política `rehearsal_audience` (la exige `team-rehearsals-visibility.test.ts`).
+- L5: T12 y T2 se commitearon juntos (comparten `list_area_prep`, modelo y pantalla de Mi equipo).

@@ -14,6 +14,11 @@ export const noticeKind = z.enum([
   "task_assigned",
   "task_removed",
   "task_reset",
+  "task_cancelled",
+  "task_reactivated",
+  "task_needs_responsible",
+  "task_responsible_offer",
+  "task_responsible_declined",
   "repertoire_shared",
   "area_reset",
   "material_new",
@@ -133,6 +138,39 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
     case "task_reset":
       return {
         title: `Se cambió la tarea «${p.activity ?? "sin título"}»: volvió a pendiente`,
+        detail: meeting,
+      };
+    case "task_cancelled":
+      return {
+        title: `Se canceló la tarea «${p.activity ?? "sin título"}»`,
+        detail: [meeting, p.reason && `Motivo: ${p.reason}`]
+          .filter(Boolean)
+          .join(" · "),
+      };
+    case "task_reactivated":
+      return {
+        title: `Se reactivó la tarea «${p.activity ?? "sin título"}»`,
+        detail: meeting,
+      };
+    case "task_needs_responsible":
+      return {
+        title: `La tarea «${p.activity ?? "sin título"}» necesita responsable`,
+        detail: [
+          p.person && `${p.person} indicó que no puede hacerla`,
+          p.reason && `Motivo: ${p.reason}`,
+          meeting,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      };
+    case "task_responsible_offer":
+      return {
+        title: `Te propusieron encargarte de la tarea «${p.activity ?? "sin título"}»`,
+        detail: meeting,
+      };
+    case "task_responsible_declined":
+      return {
+        title: `${p.person ?? "Una persona"} no aceptó encargarse de «${p.activity ?? "sin título"}»`,
         detail: meeting,
       };
     case "reminder_pending":
