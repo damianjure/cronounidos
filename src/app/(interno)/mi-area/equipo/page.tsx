@@ -7,7 +7,12 @@ import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { loadNavContext } from "@/lib/nav-context";
 import { areaTeamSchema, manageableTeamsSchema } from "@/lib/area-prep";
-import { facultiesFor } from "@/lib/member-faculties";
+import {
+  facultiesFor,
+  facultyEventLine,
+  facultyHelp,
+  facultyHistorySchema,
+} from "@/lib/member-faculties";
 import { levelLabel } from "@/lib/area-roles";
 import { SubmitButton } from "@/components/submit-button";
 import {
@@ -31,7 +36,8 @@ const messages: Record<string, string> = {
   quitada: "Persona quitada del área.",
   facultades: "Facultades guardadas.",
   "equipo-creado": "Equipo creado.",
-  responsable: "Responsable actualizado.",
+  responsable:
+    "Listo. Si nombraste a alguien, la persona tiene que aceptar antes de que el equipo pase a ser autónomo; hasta entonces sigue como estaba.",
   autorizado: "Autorización de Programa actualizada.",
 };
 
@@ -69,6 +75,10 @@ export default async function AreaTeam({
     area.teamId,
   );
   const t = team.data;
+  const historyRead = facultyHistorySchema.safeParse(
+    (await a.client.rpc("list_faculty_history", { p_team: area.teamId })).data,
+  );
+  const history = historyRead.success ? historyRead.data : [];
   // Invitations of this team. A failed read just leaves the panel empty: RLS
   // already limits each list to what this person may manage.
   const day = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
@@ -233,6 +243,7 @@ export default async function AreaTeam({
                           defaultChecked={m.faculties.includes(f.key)}
                         />{" "}
                         {f.label}
+                        <span className="muted"> — {facultyHelp(f.key)}</span>
                       </label>
                     ))}
                   </fieldset>
@@ -261,9 +272,26 @@ export default async function AreaTeam({
           ))}
         </ul>
       </section>
+      <section className="panel" aria-labelledby="history-title">
+        <h2 id="history-title">Historial de facultades</h2>
+        {history.length === 0 ? (
+          <p className="muted">Todavía no se activó ninguna facultad.</p>
+        ) : (
+          <ul className="member-list">
+            {history.map((e, i) => (
+              <li key={i}>{facultyEventLine(e)}</li>
+            ))}
+          </ul>
+        )}
+      </section>
       {t.canNameResponsible && (
         <section className="panel" aria-labelledby="responsible-title">
           <h2 id="responsible-title">Nombrar Responsable</h2>
+          <p className="muted">
+            La persona recibe un aviso y tiene que aceptar. Hasta que acepte, el
+            equipo se gestiona como hasta ahora; al aceptar pasa a ser autónomo
+            y conserva las facultades de sus Integrantes.
+          </p>
           <form action={setTeamResponsible}>
             <input type="hidden" name="team" value={area.teamId} />
             <input type="hidden" name="enabled" value="on" />

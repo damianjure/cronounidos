@@ -748,6 +748,18 @@ El propietario aceptó conservar la regla vigente: Solo ve y Consulta ven en el 
 - **Pastor como acceso propio:** se confirma tal como está construido (`pastor_access`).
 - **Eliminar una cuenta es desactivación definitiva (P11):** estado «eliminada», sin borrar la fila de Auth hasta decidir la retención; no se borran la persona ni su historial (E17 T8).
 
+### Cómo quedó construido — 13/11/2026 (E17, rama `claude/v2-e17-cuentas-equipos-a91f47`, sin aplicar a ninguna base)
+
+- **Transmisión (T1):** solo cambia el nombre visible del equipo con clave `stream`; `area_key_for` acepta `transmision` además de `stream`; «Sonido Stream» no cambia.
+- **Historial de facultades (T2):** cada activación o desactivación deja evento con facultad, autor y fecha; la pantalla explica qué permite antes de activarla.
+- **Sucesión y autonomía (T3–T4):** nombrar Responsable es una propuesta que la persona acepta; mientras no acepta, Programa sigue gestionando; al aceptar el equipo es autónomo y recibe un resumen de facultades; si queda sin Responsable, vuelve a Programa; se avisa a los Integrantes. Las facultades no sobreviven a la salida y al volver empiezan apagadas.
+- **Retirar a un Integrante (T5):** quita sus asignaciones futuras de ese equipo (también las confirmadas), avisa a la persona, al Responsable y a Programa, y registra autor y fecha; conserva la cuenta y los demás equipos.
+- **Directorio para Integrantes (T6):** suma a las personas asignadas a su misma reunión o tarea; no abre teléfono ni correo.
+- **Suspensión (T7):** las asignaciones futuras confirmadas pasan a «pendiente» con marca «para revisión» (así no cuentan como confirmadas en ninguna cobertura); avisos a Responsables y Programa (y a Administración si conducía un equipo); al reactivar no se devuelve lo que otra persona ya cubrió; registro con autor y fecha.
+- **Eliminar una cuenta (T8):** estado definitivo «eliminada» con efectos a la vista y confirmación explícita; solo Administración, nunca la propia cuenta; ninguna ruta la reactiva ni le da accesos. **P11 sigue abierta:** no se tocan el perfil ni las identidades de ingreso, solo se bloquea el ingreso.
+- **Notas (T9–T10):** salir de todos los equipos destinatarios corta las notas existentes y volver no las recupera; los avisos acompañan (desaparecen al perder el acceso, vuelven una vez al recuperar la confirmación, cada respuesta avisa y desarchiva). **Suspender y reactivar no cuenta como salir del equipo** (confirmado por el propietario el 13/11/2026): la cuenta vuelve con las notas que ya leía, incluidas las enviadas durante la suspensión.
+- **Responsable de participación (T11):** por reunión y equipo, entre quienes dijeron «puedo» para la fecha; lo elige el Responsable del equipo, Programa o Administración; sin elegir se muestra «Falta elegir responsable» en Puestos y en el Resumen, sin impedir publicar.
+
 ## Tareas y asignación — 12/11/2026 (V2 E18)
 
 - **Entran todas las acciones de tareas (P10):** cancelar, eliminar, reactivar y restaurar (acta L708–712) y confirmar actividades específicas por separado de la reunión (L2100). Se aparta de la opción recomendada, que dejaba eliminar, restaurar y la confirmación por actividad para después. E18 pasa de 12 a 15 tareas.

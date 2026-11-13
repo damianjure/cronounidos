@@ -28,6 +28,16 @@ export const noticeKind = z.enum([
   "invitation_cancelled",
   "invitation_activated",
   "access_reduced",
+  "responsible_proposed",
+  "responsible_accepted",
+  "responsible_declined",
+  "team_manager_changed",
+  "faculties_summary",
+  "program_teams_managed",
+  "member_removed",
+  "replacement_needed",
+  "suspension_review",
+  "team_lead_suspended",
 ]);
 export type NoticeKind = z.infer<typeof noticeKind>;
 // Payload frozen by the database when the notice was created.
@@ -226,6 +236,18 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
         title: `Se canceló tu invitación a ${p.team ?? "un equipo"}`,
         detail: "No hace falta que respondas.",
       };
+    // E17 T3: the database writes the whole sentence into the payload title.
+    case "responsible_proposed":
+    case "responsible_accepted":
+    case "responsible_declined":
+    case "team_manager_changed":
+    case "faculties_summary":
+    case "program_teams_managed":
+    case "member_removed":
+    case "replacement_needed":
+    case "suspension_review":
+    case "team_lead_suspended":
+      return { title: p.title, detail: p.message ?? "" };
     case "access_reduced":
       return {
         title: `Cambió tu acceso a ${p.team ?? "un equipo"}`,

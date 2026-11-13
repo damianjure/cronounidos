@@ -62,6 +62,17 @@ export default async function MeetingSummary({
       </>
     );
   const s = parsed.data;
+  // E17 T11: pendiente que no impide publicar. Si la lectura falla, no se muestra.
+  const leadResult = await access.client.rpc("participation_leads", {
+    p_meeting: id,
+  });
+  const missingLeads = (
+    Array.isArray(leadResult.data)
+      ? (leadResult.data as { teamName: string; chosen: boolean }[])
+      : []
+  )
+    .filter((l) => !l.chosen)
+    .map((l) => l.teamName);
   return (
     <>
       <Link className="back-link" href="/cronograma">
@@ -79,12 +90,20 @@ export default async function MeetingSummary({
       </div>
       <section className="panel" aria-labelledby="attention-title">
         <h2 id="attention-title">Necesitan atención</h2>
-        {s.attention.length ? (
+        {s.attention.length || missingLeads.length ? (
           <ul className="member-list">
             {s.attention.map((a) => (
               <li key={`${a.kind}-${a.label}`} className="home-assignment">
                 <div>
                   <span className="pill">{KIND[a.kind]}</span> {a.label}
+                </div>
+              </li>
+            ))}
+            {missingLeads.map((team) => (
+              <li key={`lead-${team}`} className="home-assignment">
+                <div>
+                  <span className="pill">Pendiente</span> Falta elegir
+                  responsable · {team}
                 </div>
               </li>
             ))}

@@ -122,7 +122,7 @@ export default async function Admin({
       .from("memberships")
       .select("user_id,status,profiles(display_name,person_id,email)")
       .eq("org_id", a.orgId)
-      .neq("status", "pending"),
+      .not("status", "in", "(pending,deleted)"),
     a.client
       .from("people")
       .select("id,first_name,last_name")
@@ -444,6 +444,12 @@ export default async function Admin({
                     <SubmitButton variant="outline">
                       Suspender acceso
                     </SubmitButton>
+                    <p className="muted">
+                      Sus asignaciones futuras se conservan para revisión pero
+                      no cuentan como confirmadas mientras dure la suspensión;
+                      se avisa a los Responsables y a Programa. No borra la
+                      cuenta ni la persona.
+                    </p>
                   </form>
                 )}
                 {m.status === "suspended" && (
@@ -454,6 +460,9 @@ export default async function Admin({
                     <SubmitButton variant="outline">
                       Reaprobar acceso
                     </SubmitButton>
+                    <p className="muted">
+                      Los puestos que otra persona ya cubrió no se devuelven.
+                    </p>
                   </form>
                 )}
                 <details>
