@@ -1,6 +1,7 @@
 "use client";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { useRef, useState } from "react";
 import { GripVertical, ArrowUp, ArrowDown } from "lucide-react";
 import { BlockIcon } from "./block-icon";
 import {
@@ -8,6 +9,7 @@ import {
   isHeaderBlock,
   type EditorBlock,
 } from "@/lib/editor/model";
+import { swipeReveal } from "@/lib/editor/swipe";
 import { countLabel, rowPeople } from "@/lib/editor/presentation";
 export function SortableBlock({
   block,
@@ -24,6 +26,7 @@ export function SortableBlock({
   onKeyboardMove,
   onKeyboardCancel,
   onSelect,
+  onDelete,
   onMove,
   onDuration,
   onFocusDuration,
@@ -43,6 +46,8 @@ export function SortableBlock({
   onKeyboardMove: (offset: number) => void;
   onKeyboardCancel: () => void;
   onSelect: () => void;
+  /** Asks to delete; the editor decides whether to confirm first. */
+  onDelete?: () => void;
   onMove: (offset: number) => void;
   onDuration: (seconds: number) => void;
   onFocusDuration: () => void;
@@ -57,6 +62,10 @@ export function SortableBlock({
     transition,
     isDragging,
   } = useSortable({ id: block.clientKey });
+  // Horizontal swipe to the left reveals «Borrar»; the gesture alone never
+  // deletes. Vertical movement is left to the page scroll.
+  const [revealed, setRevealed] = useState(false);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
   const free = isFreeBlock(block);
   const header = isHeaderBlock(block);
   const who = rowPeople(block, people);
@@ -68,6 +77,24 @@ export function SortableBlock({
         transition: transition,
       }}
       data-drag-key={block.clientKey}
+      data-swiped={revealed || undefined}
+      onPointerDown={(event) => {
+        if (!onDelete) return;
+        if (event.pointerType === "mouse") return;
+        swipe.current = { x: event.clientX, y: event.clientY };
+      }}
+      onPointerUp={(event) => {
+        const start = swipe.current;
+        swipe.current = null;
+        if (!start) return;
+        const dx = event.clientX - start.x;
+        const dy = event.clientY - start.y;
+        const decision = swipeReveal(dx, dy);
+        if (decision !== "none") setRevealed(decision === "reveal");
+      }}
+      onPointerCancel={() => {
+        swipe.current = null;
+      }}
       data-dragging={isDragging || undefined}
       className={`editor-block ${free ? "is-free" : ""} ${header ? "is-header" : ""} ${selected ? "selected" : ""} ${keyboardTarget ? "keyboard-target" : ""}`}
     >
@@ -219,6 +246,29 @@ export function SortableBlock({
           <ArrowDown size={18} />
         </button>
       </div>
+      {revealed && (
+        <div className="swipe-actions">
+          <button
+            type="button"
+            className="swipe-delete"
+            disabled={busy}
+            aria-label={`Borrar ${block.name}`}
+            onClick={() => {
+              setRevealed(false);
+              onDelete?.();
+            }}
+          >
+            Borrar
+          </button>
+          <button
+            type="button"
+            className="swipe-cancel"
+            onClick={() => setRevealed(false)}
+          >
+            Cancelar
+          </button>
+        </div>
+      )}
     </li>
   );
 }

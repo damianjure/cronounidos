@@ -4,7 +4,7 @@ import { saveWithRecovery } from "@/lib/editor/recovery";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { appPath } from "@/lib/app-path";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import {
@@ -47,6 +47,9 @@ import {
   FREE_TIME_NAME,
   splitFullName,
   reorder,
+  insertBlockAt,
+  removeBlock,
+  describeBlockContent,
   plannedTimes,
   snapshotSchema,
   defaultCopyOptions,
@@ -67,6 +70,7 @@ import { PartsEditor, PredefinedBlockMenu } from "./parts-editor";
 import { predefinedBlock } from "@/lib/program/parts";
 import { EditorDetail } from "./editor-detail";
 import { BlockPicker } from "./block-picker";
+import { DeleteBlockDialog } from "./delete-block-dialog";
 import { CatalogChoices as Choices } from "./catalog-choices";
 import { AUTOSAVE_DELAY_MS, shouldAutosave } from "@/lib/editor/autosave";
 import { describePublish } from "@/lib/editor/publish-preview";
@@ -166,6 +170,9 @@ export function MeetingEditor({
   const [failDemo, setFailDemo] = useState(false);
   const [copyOptions, setCopyOptions] = useState(defaultCopyOptions);
   const [pickerOpen, setPickerOpen] = useState(false);
+  // Position where the picker inserts (null = at the end).
+  const [insertAt, setInsertAt] = useState<number | null>(null);
+  const [deleting, setDeleting] = useState<string | null>(null);
   const [detailTab, setDetailTab] = useState<DetailTab>("datos");
   const [person, setPerson] = useState("");
   const [team, setTeam] = useState("");
@@ -290,10 +297,10 @@ export function MeetingEditor({
     ]);
     return created;
   }
-  function addBlock(block: EditorBlock) {
+  function addBlock(block: EditorBlock, index?: number) {
     setSnapshot((current) => ({
       ...current,
-      blocks: [...current.blocks, block],
+      blocks: insertBlockAt(current.blocks, block, index),
     }));
     selectBlock(block.clientKey);
     if (mobile) {
@@ -308,6 +315,33 @@ export function MeetingEditor({
           ? "Encabezado agregado al borrador. Guardá para conservarlo."
           : "Bloque agregado al borrador. Guardá para conservarlo.",
     );
+  }
+  /** Removes a block from the draft with an undo toast. */
+  function removeWithUndo(key: string) {
+    const { blocks, removed, index } = removeBlock(snapshot.blocks, key);
+    if (!removed) return;
+    setSnapshot((s) => ({ ...s, blocks: removeBlock(s.blocks, key).blocks }));
+    setSelected(blocks[0]?.clientKey ?? "");
+    toast(`${removed.name} se quitó del borrador.`, {
+      action: {
+        label: "Deshacer",
+        onClick: () => {
+          setSnapshot((s) =>
+            s.blocks.some((b) => b.clientKey === removed.clientKey)
+              ? s
+              : { ...s, blocks: insertBlockAt(s.blocks, removed, index) },
+          );
+          setSelected(removed.clientKey);
+        },
+      },
+    });
+  }
+  /** An empty block goes straight away; one with content explains first. */
+  function requestDelete(key: string) {
+    const block = snapshot.blocks.find((b) => b.clientKey === key);
+    if (!block) return;
+    if (describeBlockContent(block).empty) removeWithUndo(key);
+    else setDeleting(key);
   }
   const edit = (patch: Partial<EditorBlock>) => {
     setSnapshot((s) => ({
@@ -862,20 +896,43 @@ export function MeetingEditor({
       {pickerOpen && (
         <BlockPicker
           types={catalog.blockTypes}
-          onClose={() => setPickerOpen(false)}
-          onCreate={(typeId, name, seconds) => {
-            addBlock({
-              ...emptyBlock(
-                name,
-                catalog.blockTypes.find((type) => type.id === typeId),
-              ),
-              name,
-              durationSeconds: seconds,
-            });
+          onClose={() => {
             setPickerOpen(false);
+            setInsertAt(null);
+          }}
+          onCreate={(typeId, name, seconds) => {
+            addBlock(
+              {
+                ...emptyBlock(
+                  name,
+                  catalog.blockTypes.find((type) => type.id === typeId),
+                ),
+                name,
+                durationSeconds: seconds,
+              },
+              insertAt ?? undefined,
+            );
+            setPickerOpen(false);
+            setInsertAt(null);
           }}
         />
       )}
+      {deleting &&
+        (() => {
+          const block = snapshot.blocks.find((b) => b.clientKey === deleting);
+          if (!block) return null;
+          return (
+            <DeleteBlockDialog
+              name={block.name}
+              lines={describeBlockContent(block).lines}
+              onCancel={() => setDeleting(null)}
+              onConfirm={() => {
+                setDeleting(null);
+                removeWithUndo(block.clientKey);
+              }}
+            />
+          );
+        })()}
       {!mobile && demoNotice}
       {error && (
         <p className="notice error" role="alert">
@@ -896,7 +953,10 @@ export function MeetingEditor({
               <Button
                 type="button"
                 disabled={busy}
-                onClick={() => setPickerOpen(true)}
+                onClick={() => {
+                  setInsertAt(null);
+                  setPickerOpen(true);
+                }}
               >
                 <Plus size={18} />
                 Agregar bloque
@@ -972,65 +1032,82 @@ export function MeetingEditor({
                 }
               >
                 {snapshot.blocks.map((b, index) => (
-                  <SortableBlock
-                    key={b.clientKey}
-                    block={b}
-                    typeName={
-                      catalog.blockTypes.find(
-                        (type) => type.id === b.blockTypeId,
-                      )?.name
-                    }
-                    people={catalog.people}
-                    time={times[index]}
-                    index={index}
-                    count={snapshot.blocks.length}
-                    selected={selected === b.clientKey}
-                    busy={busy}
-                    keyboardActive={keyboardDrag?.key === b.clientKey}
-                    keyboardTarget={
-                      keyboardDrag
-                        ? keyboardDrag.target === index
-                        : dragOverId === b.clientKey
-                    }
-                    onKeyboardToggle={() => keyboardToggle(b.clientKey)}
-                    onKeyboardMove={(offset) =>
-                      keyboardMove(b.clientKey, offset)
-                    }
-                    onKeyboardCancel={() => setKeyboardDrag(null)}
-                    onSelect={() => {
-                      selectBlock(b.clientKey);
-                      if (mobile) {
-                        const block = editorAgenda(snapshot, catalog).find(
-                          (item) => item.id === b.clientKey,
-                        );
-                        if (block) details.push({ kind: "block", block });
+                  <Fragment key={b.clientKey}>
+                    <SortableBlock
+                      block={b}
+                      onDelete={() => requestDelete(b.clientKey)}
+                      typeName={
+                        catalog.blockTypes.find(
+                          (type) => type.id === b.blockTypeId,
+                        )?.name
                       }
-                    }}
-                    onMove={(offset) => void move(b.clientKey, offset)}
-                    onDuration={(seconds) =>
-                      setSnapshot((s) => ({
-                        ...s,
-                        blocks: s.blocks.map((block) =>
-                          block.clientKey === b.clientKey
-                            ? { ...block, durationSeconds: seconds }
-                            : block,
-                        ),
-                      }))
-                    }
-                    onFocusDuration={() => {
-                      durationBefore.current = snapshot;
-                    }}
-                    onBlurDuration={() => {
-                      if (
-                        durationBefore.current &&
-                        durationBefore.current.blocks.find(
-                          (before) => before.clientKey === b.clientKey,
-                        )?.durationSeconds !== b.durationSeconds
-                      )
-                        void persist(snapshot, durationBefore.current);
-                      durationBefore.current = null;
-                    }}
-                  />
+                      people={catalog.people}
+                      time={times[index]}
+                      index={index}
+                      count={snapshot.blocks.length}
+                      selected={selected === b.clientKey}
+                      busy={busy}
+                      keyboardActive={keyboardDrag?.key === b.clientKey}
+                      keyboardTarget={
+                        keyboardDrag
+                          ? keyboardDrag.target === index
+                          : dragOverId === b.clientKey
+                      }
+                      onKeyboardToggle={() => keyboardToggle(b.clientKey)}
+                      onKeyboardMove={(offset) =>
+                        keyboardMove(b.clientKey, offset)
+                      }
+                      onKeyboardCancel={() => setKeyboardDrag(null)}
+                      onSelect={() => {
+                        selectBlock(b.clientKey);
+                        if (mobile) {
+                          const block = editorAgenda(snapshot, catalog).find(
+                            (item) => item.id === b.clientKey,
+                          );
+                          if (block) details.push({ kind: "block", block });
+                        }
+                      }}
+                      onMove={(offset) => void move(b.clientKey, offset)}
+                      onDuration={(seconds) =>
+                        setSnapshot((s) => ({
+                          ...s,
+                          blocks: s.blocks.map((block) =>
+                            block.clientKey === b.clientKey
+                              ? { ...block, durationSeconds: seconds }
+                              : block,
+                          ),
+                        }))
+                      }
+                      onFocusDuration={() => {
+                        durationBefore.current = snapshot;
+                      }}
+                      onBlurDuration={() => {
+                        if (
+                          durationBefore.current &&
+                          durationBefore.current.blocks.find(
+                            (before) => before.clientKey === b.clientKey,
+                          )?.durationSeconds !== b.durationSeconds
+                        )
+                          void persist(snapshot, durationBefore.current);
+                        durationBefore.current = null;
+                      }}
+                    />
+                    {index < snapshot.blocks.length - 1 && (
+                      <li className="editor-insert-row">
+                        <button
+                          type="button"
+                          disabled={busy}
+                          aria-label={`Agregar actividad después de ${b.name}`}
+                          onClick={() => {
+                            setInsertAt(index + 1);
+                            setPickerOpen(true);
+                          }}
+                        >
+                          <Plus size={14} aria-hidden="true" /> Agregar aquí
+                        </button>
+                      </li>
+                    )}
+                  </Fragment>
                 ))}
               </ol>
             </SortableContext>
@@ -1051,7 +1128,10 @@ export function MeetingEditor({
             disabled={busy}
             variant="outline"
             className="desktop-editor-control editor-add-block"
-            onClick={() => setPickerOpen(true)}
+            onClick={() => {
+              setInsertAt(null);
+              setPickerOpen(true);
+            }}
           >
             <Plus size={18} />
             Agregar bloque
@@ -1060,7 +1140,10 @@ export function MeetingEditor({
             <Button
               disabled={busy}
               variant="outline"
-              onClick={() => setPickerOpen(true)}
+              onClick={() => {
+                setInsertAt(null);
+                setPickerOpen(true);
+              }}
             >
               <Plus size={18} />
               Agregar actividad
@@ -1151,48 +1234,10 @@ export function MeetingEditor({
                       className="icon-button"
                       aria-label={`Eliminar ${active.name}`}
                       disabled={busy}
-                      onClick={() => {
-                        const index = snapshot.blocks.findIndex(
-                          (b) => b.clientKey === selected,
-                        );
-                        const removed = snapshot.blocks[index];
-                        if (!removed) return;
-                        setSnapshot((s) => ({
-                          ...s,
-                          blocks: s.blocks.filter(
-                            (b) => b.clientKey !== removed.clientKey,
-                          ),
-                        }));
-                        setSelected(
-                          snapshot.blocks.find(
-                            (b) => b.clientKey !== removed.clientKey,
-                          )?.clientKey ?? "",
-                        );
-                        toast(`${removed.name} se quitó del borrador.`, {
-                          action: {
-                            label: "Deshacer",
-                            onClick: () => {
-                              setSnapshot((s) =>
-                                s.blocks.some(
-                                  (b) => b.clientKey === removed.clientKey,
-                                )
-                                  ? s
-                                  : {
-                                      ...s,
-                                      blocks: [
-                                        ...s.blocks.slice(0, index),
-                                        removed,
-                                        ...s.blocks.slice(index),
-                                      ],
-                                    },
-                              );
-                              setSelected(removed.clientKey);
-                            },
-                          },
-                        });
-                      }}
+                      onClick={() => requestDelete(active.clientKey)}
                     >
                       <Trash2 size={18} />
+                      <span className="menu-label">Borrar</span>
                     </button>
                   </details>
                 </div>

@@ -20,8 +20,8 @@ Reglas del propietario: no push/PR/merge; nada a producción; solo PGlite o Supa
 
 | T | S | Ruta | Estado | Commit |
 | --- | --- | --- | --- | --- |
-| T1 | S1 | inline | pendiente | |
-| T2 | S2 | inline | pendiente | |
+| T1 | S1 | inline | hecha (RED→GREEN: 5 pruebas de modelo; «Agregar aquí» entre filas y picker con posición; cancelar no cambia la lista) | commit T1+T2 |
+| T2 | S2 | inline | hecha (RED→GREEN: modelo de borrado + 5 de gesto/estructura; deslizar solo revela «Borrar», menú «Borrar», ventana con consecuencias, deshacer) | commit T1+T2 |
 | T3 | S3 | inline · rls-reviewer | pendiente | |
 | T4 | S4 | inline · rls-reviewer | pendiente | |
 | T5 | S5 | inline · rls-reviewer | pendiente | |
@@ -37,3 +37,4 @@ Reglas del propietario: no push/PR/merge; nada a producción; solo PGlite o Supa
 - L1 (13/11/2026, pedido original de la sesión que me abrió): «Construí la etapa E19 «Editor, plantillas y series» de Crono Unidos V2. Está definida en `docs/V2-PLAN-ETAPAS-12-21.md` §10 (requisitos S1–S9, tareas T1–T11, archivos, pruebas, riesgo) […] NO hagas push, PR ni merge. Commits locales por unidad (Conventional Commits, con tests y docs), uno por tarea. […] NO apliques migraciones a producción ni consultes la base de producción […] Migraciones aditivas, solo con el prefijo `20261125…` […] Cada regla arranca con una prueba en ROJO (observala fallar), por la interfaz pública; por cada función existente que toques, una prueba de que lo anterior sigue igual. Todo cambio de RLS o de acceso a datos pasa por el agente `rls-reviewer` (T3–T8 y T9 si hay migración). Ítem de riesgo alto: T7 […] lleva verificación independiente además de rls-reviewer. P13 (decidido): la agenda pública NO muestra nombre ni número de serie […] No unas series duplicadas, no renumeres series en fechas pasadas, no hagas eventos ni jornadas […] Si algo es una decisión de producto del propietario […] elegí lo más conservador, anotalo en el ODD y en PENDIENTES.md y reportalo al final.»
 - L2: la rama ya salía de `origin/main` (e877bbb, 258 migraciones, última `20261128100000`). Verificado con git antes de escribir.
 - L3: hallazgo para T2: `area_tasks` cuelga de la reunión y el equipo, no de un bloque (no hay relación tarea↔bloque). La ventana de borrado lista lo que sí cuelga del bloque (canciones, indicaciones/notas, partes, paralelas, invitados/responsables, recursos). El caso «tarea en dos bloques conserva la otra relación» no existe en el modelo actual; se anota en PENDIENTES.
+- L4: T1 y T2 comparten `meeting-editor.tsx` y `sortable-block.tsx` (se commitearon juntas). El gesto real de deslizar en móvil NO está verificado (solo la decisión `swipeReveal` y la estructura); el E2E con gesto real queda condicionado a que ande el stack local. Prettier reformateó por error `globals.css` completo: se revirtió y solo se agregó el bloque E19 (no volver a formatear ese archivo).
