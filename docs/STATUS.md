@@ -6,6 +6,13 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### V2 E17 · Cuentas y equipos — 13/11/2026 (rama `claude/v2-e17-cuentas-equipos-a91f47`, sin push)
+
+Especificación y registro: [odd/tasks/v2-e17-cuentas-equipos.md](../odd/tasks/v2-e17-cuentas-equipos.md). Plan: [V2-PLAN-ETAPAS-12-21](V2-PLAN-ETAPAS-12-21.md) §8. **No se aplicó nada a producción ni a ninguna base (Docker apagado: solo PGlite).**
+
+- **Hecho:** T1 «Transmisión» (migración `20261123090000`: nombre visible del equipo `stream`; `area_key_for` acepta `transmision`; clave interna intacta).
+- **No verificado:** el renombre sobre datos ya existentes de producción (la prueba corre sobre bases recién armadas).
+
 ### V2 E16 · Invitaciones: modelo mixto — 13/11/2026 (rama `claude/v2-e16-invitaciones-mixtas-acc5ed`, sin push)
 
 Especificación y registro: [odd/tasks/v2-e16-invitaciones-mixtas.md](../odd/tasks/v2-e16-invitaciones-mixtas.md). Plan: [V2-PLAN-ETAPAS-12-21](V2-PLAN-ETAPAS-12-21.md) §7. **No se aplicó nada a producción ni a ninguna base (Docker apagado: solo PGlite).**
