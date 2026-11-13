@@ -45,6 +45,10 @@ const REVIEWED_UNGUARDED: Record<string, string> = {
   "private.backfill_general_indications": "migración de datos, no un listado",
   "private.send_assignment_reminders":
     "avisos al asignado de su propio programa",
+  "private.dispatch_task_reminders":
+    "avisos a las personas de una tarea: la fecha de la tarea no depende del programa de la reunión",
+  "public.respond_availability":
+    "asigna a quien dijo «puedo» al puesto libre de su función en las reuniones de ese día, de cualquier programa (el puesto ya pertenece a una reunión concreta)",
   "private.live_topic_readable": "autoriza un tópico por id",
 };
 async function as(n: number | null, sql: string) {
