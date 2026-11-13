@@ -61,3 +61,20 @@ export async function respondAssignments(form: FormData) {
     `${url}&ok=1&guardada=${value.personId}#respuesta-${value.personId}`,
   );
 }
+
+/** E18 T8: la persona propuesta acepta o rechaza un reemplazo en vivo. */
+export async function answerLiveReplacement(form: FormData) {
+  const { z } = await import("zod");
+  const value = z
+    .object({ request: z.uuid(), accept: z.enum(["yes", "no"]) })
+    .safeParse(Object.fromEntries(form));
+  if (!value.success) redirect("/confirmaciones?error=guardar");
+  const access = await requireAccess();
+  if (access.state !== "approved") redirect("/ingresar");
+  const { error } = await access.client.rpc("respond_live_replacement", {
+    p_request: value.data.request,
+    p_accept: value.data.accept === "yes",
+  });
+  revalidatePath("/confirmaciones");
+  redirect(error ? "/confirmaciones?error=conflicto" : "/confirmaciones?ok=1");
+}

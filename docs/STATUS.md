@@ -13,6 +13,15 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 - **Comprobado:** tests en RED primero (4 fallaban), ahora `account-deletion.test.ts` 18/18 y `npm run test:rls` 100 archivos / 1182 tests en verde en PGlite (con un `auth.identities`/`auth.sessions` simulado); revisión de `rls-reviewer` aplicada (serializa por cuenta, ban finito).
 - **No verificado:** contra Auth real (GoTrue) ni Postgres de Supabase; no se aplicó a producción.
 
+### V2 E18 · Tareas y asignación — 13/11/2026 (rama `claude/v2-e18-tareas-asignacion-fb206b`, sin push, PR ni fusión)
+
+Especificación y registro: [odd/tasks/v2-e18-tareas-asignacion.md](../odd/tasks/v2-e18-tareas-asignacion.md). Plan: [V2-PLAN-ETAPAS-12-21](V2-PLAN-ETAPAS-12-21.md) §9. **No se aplicó nada a producción ni se consultó la base de producción**; todo se probó contra PGlite (`tests/integration`) y no se usó el Supabase local.
+
+- **Hecho (15 tareas, migraciones `20261124…`, 20 archivos):** lectura de `area_tasks` (T1); «No puedo hacerla» y «Necesita responsable» con propuesta a una persona por vez (T2); recordatorios de tareas y hora personal con corte de 24 h (T3, T4); cancelar/reactivar (T12) y eliminar/restaurar (T13); función principal por persona y equipo (T5); asignación automática al decir «puedo» (T6); solo Responsable de un equipo involucrado, Programa o Administración autorizan un cruce con motivo (T7); reemplazo durante la reunión con propuesta, registro manual y regreso (T8); aviso de reuniones idénticas o superpuestas al crear (T9); recuperar la disponibilidad que no se cargó (T10); retirar a un equipo invitado ya aceptado (T11); confirmar la reunión y las actividades específicas por separado (T14, solo pantalla).
+- **Revisiones:** `rls-reviewer` en T2–T13 (altos y medios corregidos en la misma rama) y verificación independiente en T8 y T13. Hay avisos nuevos (`task_*`, `live_replacement_*`, `rehearsal_team_withdrawn`, `primary_function_changed`).
+- **No verificado:** ninguna pantalla nueva en navegador ni E2E; sin pruebas de concurrencia reales (solo secuenciales en PGlite); `pg_cron` de los recordatorios no se probó (si falta, el job no se programa).
+- **A confirmar con el propietario:** la interpretación del corte de 24 h (T4) y los pendientes de [PENDIENTES §3 «E18»](PENDIENTES.md).
+
 ### V2 E12 a E17 en producción — 13/11/2026 (PR #174 a #177, fusionados en `main`)
 
 - **Fusión:** E12/E13 (`main` en `0976efc`), y luego E15, E16 y E17 (`main` en `fc3e477`) con los PR #175, #176, #177 y #174. Vercel desplegó `main` (estado `success`; `/crono/ingresar` responde 200, sin sesión).

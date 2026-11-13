@@ -3,7 +3,12 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
-import { areaStates, saveTaskInput } from "@/lib/area-prep";
+import {
+  areaStates,
+  dueDateInput,
+  saveTaskInput,
+  taskReason,
+} from "@/lib/area-prep";
 import { facultyChanges } from "@/lib/member-faculties";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
 
@@ -54,8 +59,14 @@ export async function saveAreaTask(
         },
       }),
     };
+  const due = dueDateInput.safeParse(form.get("due"));
+  if (!due.success)
+    return {
+      message: "Revisá los campos indicados.",
+      fieldErrors: { due: "La fecha límite no es válida." },
+    };
   const client = await context();
-  const { error } = await client.rpc("save_area_task", {
+  const { data: savedId, error } = await client.rpc("save_area_task", {
     p_meeting: meeting,
     p_team: team,
     p_task: taskId.success ? taskId.data : null,
@@ -70,6 +81,21 @@ export async function saveAreaTask(
       message:
         "No se pudo guardar la tarea. Revisá tus permisos o si cambió la reunión; lo que escribiste sigue acá.",
     };
+  // The due date is its own call (the save RPC keeps its signature); it only
+  // reschedules reminders when the date really changed.
+  const dueError = savedId
+    ? (
+        await client.rpc("set_area_task_due", {
+          p_task: savedId as string,
+          p_due: due.data as string,
+        })
+      ).error
+    : null;
+  if (dueError)
+    return {
+      message:
+        "La tarea se guardó, pero no se pudo guardar la fecha límite. Probá de nuevo.",
+    };
   revalidatePath("/mi-area");
   redirect(back(meeting, team, "ok=tarea"));
 }
@@ -81,11 +107,141 @@ export async function deleteAreaTask(form: FormData) {
   });
   const task = z.uuid().safeParse(form.get("task"));
   if (!where.success || !task.success) redirect("/mi-area?error=datos");
+  const reason = taskReason.safeParse(form.get("reason"));
+  if (!reason.success)
+    redirect(back(where.data.meeting, where.data.team, "error=motivo"));
   const client = await context();
-  const { error } = await client.rpc("delete_area_task", { p_task: task.data });
+  const { error } = await client.rpc("remove_area_task", {
+    p_task: task.data,
+    p_reason: reason.data,
+  });
   if (error) redirect(back(where.data.meeting, where.data.team, "error=tarea"));
   revalidatePath("/mi-area");
   redirect(back(where.data.meeting, where.data.team, "ok=borrada"));
+}
+
+export async function restoreAreaTask(form: FormData) {
+  const where = ids.safeParse({
+    meeting: form.get("meeting"),
+    team: form.get("team"),
+  });
+  const task = z.uuid().safeParse(form.get("task"));
+  if (!where.success || !task.success) redirect("/mi-area?error=datos");
+  const client = await context();
+  const { error } = await client.rpc("restore_area_task", {
+    p_task: task.data,
+  });
+  if (error) redirect(back(where.data.meeting, where.data.team, "error=tarea"));
+  revalidatePath("/mi-area");
+  redirect(back(where.data.meeting, where.data.team, "ok=restaurada"));
+}
+
+export async function cancelAreaTask(form: FormData) {
+  const where = ids.safeParse({
+    meeting: form.get("meeting"),
+    team: form.get("team"),
+  });
+  const task = z.uuid().safeParse(form.get("task"));
+  if (!where.success || !task.success) redirect("/mi-area?error=datos");
+  const reason = taskReason.safeParse(form.get("reason"));
+  if (!reason.success)
+    redirect(back(where.data.meeting, where.data.team, "error=motivo"));
+  const client = await context();
+  const { error } = await client.rpc("cancel_area_task", {
+    p_task: task.data,
+    p_reason: reason.data,
+  });
+  if (error) redirect(back(where.data.meeting, where.data.team, "error=tarea"));
+  revalidatePath("/mi-area");
+  redirect(back(where.data.meeting, where.data.team, "ok=cancelada"));
+}
+
+export async function reactivateAreaTask(form: FormData) {
+  const where = ids.safeParse({
+    meeting: form.get("meeting"),
+    team: form.get("team"),
+  });
+  const task = z.uuid().safeParse(form.get("task"));
+  if (!where.success || !task.success) redirect("/mi-area?error=datos");
+  const client = await context();
+  const { error } = await client.rpc("reactivate_area_task", {
+    p_task: task.data,
+  });
+  if (error) redirect(back(where.data.meeting, where.data.team, "error=tarea"));
+  revalidatePath("/mi-area");
+  redirect(back(where.data.meeting, where.data.team, "ok=reactivada"));
+}
+
+// «No puedo hacerla» and the one-at-a-time responsible proposal (E18 T2).
+async function handoffAction(
+  form: FormData,
+  rpc:
+    | "task_cant_do"
+    | "propose_task_responsible"
+    | "respond_task_responsible"
+    | "cancel_task_responsible_proposal",
+  args: Record<string, unknown>,
+  ok: string,
+) {
+  const where = ids.safeParse({
+    meeting: form.get("meeting"),
+    team: form.get("team"),
+  });
+  if (!where.success) redirect("/mi-area?error=datos");
+  const client = await context();
+  const { error } = await client.rpc(rpc, args as never);
+  if (error) redirect(back(where.data.meeting, where.data.team, "error=tarea"));
+  revalidatePath("/mi-area");
+  redirect(back(where.data.meeting, where.data.team, `ok=${ok}`));
+}
+
+export async function taskCantDo(form: FormData) {
+  const task = z.uuid().safeParse(form.get("task"));
+  if (!task.success) redirect("/mi-area?error=datos");
+  const reason = String(form.get("reason") ?? "")
+    .trim()
+    .slice(0, 300);
+  return handoffAction(
+    form,
+    "task_cant_do",
+    { p_task: task.data, p_reason: reason },
+    "no-puedo",
+  );
+}
+
+export async function proposeTaskResponsible(form: FormData) {
+  const task = z.uuid().safeParse(form.get("task"));
+  const person = z.uuid().safeParse(form.get("person"));
+  if (!task.success || !person.success) redirect("/mi-area?error=datos");
+  return handoffAction(
+    form,
+    "propose_task_responsible",
+    { p_task: task.data, p_person: person.data },
+    "propuesta-responsable",
+  );
+}
+
+export async function respondTaskResponsible(form: FormData) {
+  const offer = z.uuid().safeParse(form.get("offer"));
+  if (!offer.success) redirect("/mi-area?error=datos");
+  const accept = form.get("accept") === "true";
+  return handoffAction(
+    form,
+    "respond_task_responsible",
+    { p_handoff: offer.data, p_accept: accept },
+    accept ? "responsable-acepto" : "responsable-rechazo",
+  );
+}
+
+export async function cancelTaskProposal(form: FormData) {
+  const offer = z.uuid().safeParse(form.get("offer"));
+  if (!offer.success) redirect("/mi-area?error=datos");
+  return handoffAction(
+    form,
+    "cancel_task_responsible_proposal",
+    { p_handoff: offer.data },
+    "propuesta-cancelada",
+  );
 }
 
 export async function setAreaTaskDone(form: FormData) {

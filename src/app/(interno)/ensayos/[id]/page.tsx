@@ -12,6 +12,7 @@ import { Lock } from "lucide-react";
 import {
   addBlock,
   cancelInvitation,
+  withdrawTeam,
   inviteTeam,
   publishRehearsal,
   removeBlock,
@@ -158,6 +159,33 @@ export default async function Rehearsal({
                         Cancelar invitación
                       </SubmitButton>
                     </form>
+                  ) : null}
+                  {manager && !closed && r.status === "accepted" ? (
+                    <details className="fold-form">
+                      <summary>Retirar equipo</summary>
+                      <form action={withdrawTeam} className="auth-form">
+                        <input type="hidden" name="meeting" value={id} />
+                        <input
+                          type="hidden"
+                          name="invitation"
+                          value={r.invitation_id}
+                        />
+                        <p>
+                          {r.team_name} deja de ver el ensayo, sus asignaciones
+                          y tareas de este ensayo dejan de contar, y se avisa a
+                          su Responsable y a las personas asignadas. Queda
+                          registrado quién lo retiró y cuándo; para volver a
+                          sumarlo hay que invitarlo y que acepte de nuevo.
+                        </p>
+                        <label>
+                          <input type="checkbox" name="confirm" value="yes" />{" "}
+                          Entiendo y quiero retirar al equipo
+                        </label>
+                        <SubmitButton variant="danger">
+                          Retirar equipo
+                        </SubmitButton>
+                      </form>
+                    </details>
                   ) : null}
                 </li>
               ))}

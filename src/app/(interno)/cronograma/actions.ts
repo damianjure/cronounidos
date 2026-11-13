@@ -256,7 +256,32 @@ export async function createMeeting(
       message: "Plantilla inválida.",
       fieldErrors: { templateId: "Seleccioná una plantilla válida." },
     };
+  // E18 T9: same start = identical (choose one); a start inside another meeting
+  // = partial overlap (allowed, with a warning). Only for a single meeting.
   const until = String(form.get("repeatUntil") || "");
+  if (!until && form.get("ack") !== "yes") {
+    const found = await a.client.rpc("meeting_time_overlaps", {
+      p_org: a.orgId,
+      p_date: parsed.data.date,
+      p_start: parsed.data.startLocalTime,
+    });
+    const rows = (Array.isArray(found.data) ? found.data : []) as {
+      title: string;
+      starts_at: string;
+      kind: "identical" | "partial";
+    }[];
+    if (rows.length) {
+      const names = rows
+        .map((r) => `«${r.title}» (${r.starts_at.slice(0, 5)})`)
+        .join(", ");
+      return {
+        message: rows.some((r) => r.kind === "identical")
+          ? `Ya hay una reunión con el mismo inicio: ${names}. Elegí una: abrila desde Reuniones o marcá «Crear igual».`
+          : `Esta reunión empieza dentro de otra: ${names}. Se pueden crear ambas; marcá «Crear igual» para continuar.`,
+        fieldErrors: { overlap: "overlap" },
+      };
+    }
+  }
   if (until) {
     let dates: string[];
     try {
