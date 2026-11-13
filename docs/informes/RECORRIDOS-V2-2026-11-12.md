@@ -27,7 +27,13 @@ Rama `integ/v2-e12-e13` (E12 + E13 integradas). Stack Supabase local, datos fict
 
 - **T6, lector de pantalla** («Cargando la agenda» tras cargar): requiere VoiceOver con una persona.
 - **T7, Google real**: requiere que el propietario configure el proveedor en un Supabase de prueba exclusivo.
-- **Vivo sin red** (controles deshabilitados sin conexión): no se cortó la red en el navegador; lo cubre `live-control.spec.ts`. Sin controlador (nadie con el control) tampoco se recorrió. Avisos «Canción agregada» y «Disponibilidad actualizada», avatar, escritorio y tema oscuro manual: sin recorrer.
+- Avisos «Canción agregada» y «Disponibilidad actualizada», avatar, escritorio y tema oscuro manual: sin recorrer.
+
+## Vivo sin red y sin controlador (navegador, móvil)
+
+- **Sin red** (simulada en la página: `navigator.onLine` en falso, evento `offline` y `fetch` rechazado; no se cortó la red real): el estado pasa a «Sin conexión: lectura estimada. Operaciones deshabilitadas.»; quedan deshabilitados «Finalizar y avanzar», «Soltar el control», «Finalizar actividad sin avanzar», «Sincronizar ahora», «Mostrar en escenario» y «Cerrar reunión definitivamente». Los mensajes rápidos solo llenan el borrador y no envían. Al volver la red, el estado regresa a «Actualización cada 10 s» y los botones se habilitan solos.
+- **Sin controlador** (quien controlaba suelta el control): ambas cuentas ven «El vivo está sin controlador» y «Tomar el control»; la cuenta de producción lo toma sin pedir confirmación (nadie lo tenía) y pasa a ver «Tenés el control del vivo.» con «Soltar el control» y «Ceder a…». Mientras no hay controlador, «Finalizar y avanzar» sigue habilitado para quien puede operar (es la regla `canActAsController`); no se probó avanzar en ese estado.
+- Nota de método: en el panel oculto, el texto leído por script puede quedar desactualizado respecto de lo que muestra la pantalla; las conclusiones se confirmaron con capturas.
 
 ## T8 — Producción, solo lectura (con «sí» del propietario, 12/11/2026)
 
@@ -41,6 +47,10 @@ Proyecto «Crono Unidos» (`ivmhgizuofxdvvvzdxnl`); solo `select`, el listado de
   3. `auth_leaked_password_protection`: la protección contra contraseñas filtradas está desactivada; se activa en el panel de Supabase (Authentication), lo decide el propietario.
   - Informativo: 28 tablas del esquema `private` con RLS y sin políticas (acceso solo por funciones; esperado).
 - Datos reales vistos: 3 cuentas, 13 personas, reuniones: 1 cancelada, 3 borrador, 1 finalizada, 2 publicadas.
+
+## Revisión de `rls-reviewer` (funciones `SECURITY DEFINER`, base local)
+
+Sin hallazgos de gravedad alta o media. De las 189 funciones ejecutables por cuentas ingresadas: ~158 verifican permiso o pertenencia antes de leer o escribir, ~26 usan solo datos propios, 4 son booleanos sobre uno mismo y 2 son públicas (`public_agenda`, `public_now`: solo muestran bloques públicos de la revisión publicada). Ninguna sin verificación visible. Limitación: leyó a mano unas 70 y clasificó el resto por patrón (±3). Dudosas: `rehearsal_ok` es verdadero para reuniones sin dueño de equipo sin mirar la organización (seguro solo porque cada función que lo usa añade su guarda); `claim_live_control` depende de esa función anidada; `get_meeting_confirmations` exige solo ser miembro y no se confirmó que sea intencional que devuelva el estado de otras personas. Observaciones bajas: `justify_unavailable_assignment` no valida `p_person` contra la organización; `create/duplicate_editor_meeting` confían en las claves foráneas compuestas para ids de tipo y serie.
 
 ## Datos de prueba locales usados
 
