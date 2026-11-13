@@ -23,6 +23,7 @@ import {
   cancelTaskProposal,
   proposeTaskResponsible,
   reactivateAreaTask,
+  restoreAreaTask,
   respondTaskResponsible,
   taskCantDo,
   proposeAreaTask,
@@ -36,7 +37,9 @@ import { dateLabel } from "@/lib/date-label";
 const blockRows = z.array(z.object({ blockKey: z.uuid(), name: z.string() }));
 const messages: Record<string, string> = {
   "ok=tarea": "Tarea guardada.",
-  "ok=borrada": "Tarea quitada de la reunión.",
+  "ok=borrada": "Tarea eliminada. Administración puede restaurarla.",
+  "ok=restaurada":
+    "Tarea restaurada: vuelve a pendiente para revisar su estado.",
   "ok=cancelada": "Tarea cancelada. Se avisó a quienes la tenían.",
   "ok=reactivada": "Tarea reactivada. Se avisó a quienes la tenían.",
   "ok=cierre": "Cierre actualizado.",
@@ -308,7 +311,7 @@ async function Preparation({
         </Link>
       </section>
     );
-  const { tasks, state, canManage, canCancel, proposals, cancelled } =
+  const { tasks, state, canManage, canCancel, proposals, cancelled, deleted } =
     parsed.data;
   const progress = areaProgress(tasks);
   const nextTask =
@@ -429,7 +432,7 @@ async function Preparation({
                   ? task.assignees
                       .map(
                         (p) =>
-                          `${p.name}${p.responsible ? " (cierra)" : ""}${p.hasAccount ? "" : " · sin cuenta"}`,
+                          `${p.name}${p.responsible ? " (cierra)" : ""}${p.hasAccount ? "" : " · sin cuenta"}${p.reviewPending ? " · salió del equipo: revisar" : ""}`,
                       )
                       .join(" · ")
                   : "Sin personas asignadas"}
@@ -544,9 +547,17 @@ async function Preparation({
                     <input type="hidden" name="meeting" value={meeting} />
                     <input type="hidden" name="team" value={team} />
                     <input type="hidden" name="task" value={task.id} />
-                    <SubmitButton variant="ghost">
-                      Quitar de esta reunión
-                    </SubmitButton>
+                    <p className="muted">
+                      Eliminar es para tareas creadas por error: desaparece de
+                      la lista y el historial guarda quién la eliminó y cuándo.
+                      Si ya no hace falta pero pasó algo real, usá «Cancelar
+                      tarea».
+                    </p>
+                    <label>
+                      Motivo
+                      <input name="reason" required maxLength={300} />
+                    </label>
+                    <SubmitButton variant="ghost">Eliminar tarea</SubmitButton>
                   </form>
                 </details>
               )}
@@ -599,6 +610,29 @@ async function Preparation({
                       <SubmitButton variant="outline">Reactivar</SubmitButton>
                     </form>
                   )}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {deleted.length > 0 && (
+          <>
+            <h3>Eliminadas</h3>
+            <ul className="member-list">
+              {deleted.map((task) => (
+                <li key={task.id}>
+                  <p>
+                    {task.title} <span className="pill">Eliminada</span>
+                  </p>
+                  {task.reason && (
+                    <p className="muted">Motivo: {task.reason}</p>
+                  )}
+                  <form action={restoreAreaTask}>
+                    <input type="hidden" name="meeting" value={meeting} />
+                    <input type="hidden" name="team" value={team} />
+                    <input type="hidden" name="task" value={task.id} />
+                    <SubmitButton variant="outline">Restaurar</SubmitButton>
+                  </form>
                 </li>
               ))}
             </ul>

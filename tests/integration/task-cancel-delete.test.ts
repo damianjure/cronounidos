@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { e18World, U, P, meeting } from "../helpers/e18-world";
+import { e18World, U, P, meeting, org } from "../helpers/e18-world";
 
 // E18 T12 (S10): cancel and reactivate tasks. «Cancelada» keeps its history,
 // leaves the area preparation and gives no reminders; assignees are told.
@@ -353,14 +353,15 @@ describe("cancel and reactivate tasks", () => {
         ).rows[0].n,
       ).toBe(true);
       // The person who left no longer gets access through that task.
+      await x.w.db.exec(
+        `delete from public.area_task_assignees where person_id='${P.musicCollab}' and task_id<>'${t}'`,
+      );
       expect(
         (
-          await x.w
-            .as<{ r: boolean }>(
-              U.musicCollab,
-              `select private.has_task_access('${x.w.teams.music && "00000000-0000-0000-0000-000000000000"}','${meeting}','${x.teams.music}') r`,
-            )
-            .catch(() => ({ rows: [{ r: false }] }))
+          await x.w.as<{ r: boolean }>(
+            U.musicCollab,
+            `select private.has_task_access('${org}','${meeting}','${x.teams.music}') r`,
+          )
         ).rows[0].r,
       ).toBe(false);
       await x.w.db.exec(
@@ -376,8 +377,8 @@ describe("cancel and reactivate tasks", () => {
         P.musicCollab,
       ]);
       await x.w.db.exec(
-        `update public.area_tasks set due_date='2027-05-10' where id='${future}';
-         update public.area_tasks set due_date='2027-05-01' where id='${past}'`,
+        `update public.area_tasks set due_date=current_date+10 where id='${future}';
+         update public.area_tasks set due_date=current_date-5 where id='${past}'`,
       );
       await remove(U.musicResp, past);
       await remove(U.musicResp, future);
@@ -385,18 +386,77 @@ describe("cancel and reactivate tasks", () => {
       await restore(U.admin, future);
       const n = async () =>
         (await x.notices(U.musicCollab)).filter(
-          (k) => k.kind === "task_reminder" || k.kind === "task_overdue",
+          (k) =>
+            (k.kind === "task_reminder" || k.kind === "task_overdue") &&
+            String(k.payload_json.activity).includes("Restaurada"),
         ).length;
       const before = await n();
-      // 5/5: the old task is already overdue (nothing is sent for it), the future one is still ahead.
-      await x.w.db.query(
-        `select private.dispatch_task_reminders('2027-05-05T12:00:00Z')`,
-      );
+      // The old task is already overdue (nothing is sent for it), the future one is still ahead.
+      await x.w.db.query(`select private.dispatch_task_reminders(now())`);
       expect(await n()).toBe(before);
       await x.w.db.query(
-        `select private.dispatch_task_reminders('2027-05-09T20:00:00Z')`,
+        `select private.dispatch_task_reminders(((current_date+9)::text || ' 20:00:00+00')::timestamptz)`,
       );
       expect(await n()).toBe(before + 1);
+    });
+
+    it("Programa deletes only when it runs the team and the team has no Responsable; anon cannot", async () => {
+      const own = await x.task(x.teams.sound, "Con responsable", []);
+      expect(await remove(U.programResp, own)).toMatch(/Forbidden/);
+      await x.w.db.exec(
+        `update public.teams set program_managed=true where id='${x.teams.stream}'`,
+      );
+      const free = await x.task(x.teams.stream, "Sin responsable 2", []);
+      expect(await remove(U.programResp, free)).toBe("ALLOWED");
+      expect(
+        await x.outcome(null, `select public.remove_area_task('${free}','x')`),
+      ).not.toBe("ALLOWED");
+      expect(
+        await x.outcome(null, `select public.restore_area_task('${free}')`),
+      ).not.toBe("ALLOWED");
+    });
+
+    it("a cancelled task can be deleted and restored; an overdue restored task shows Vencida", async () => {
+      const t = await x.task(x.teams.music, "Cancelada y borrada", [
+        P.musicCollab,
+      ]);
+      await x.w.db.exec(
+        `update public.area_tasks set due_date=current_date-3 where id='${t}'`,
+      );
+      await x.w.as(
+        U.musicResp,
+        `select public.cancel_area_task('${t}','Motivo')`,
+      );
+      await remove(U.musicResp, t);
+      expect(await restore(U.admin, t)).toBe("ALLOWED");
+      const row = (
+        await x.w.db.query<{ status: string; cancel_reason: string | null }>(
+          `select status, cancel_reason from public.area_tasks where id='${t}'`,
+        )
+      ).rows[0];
+      expect(row).toEqual({ status: "active", cancel_reason: null });
+      const prep = await x.w.as<{
+        r: { tasks: { id: string; overdue: boolean }[] };
+      }>(
+        U.musicResp,
+        `select public.list_area_prep('${meeting}','${x.teams.music}') r`,
+      );
+      expect(prep.rows[0].r.tasks.find((k) => k.id === t)?.overdue).toBe(true);
+      const ev = (await events(t)).filter((e) => e.kind === "restored");
+      expect(ev[0].actor_user_id).toBeTruthy();
+    });
+
+    it("a proposal cannot be deleted through remove_area_task", async () => {
+      await x.w.db.exec(
+        `update public.teams set program_managed=true where id='${x.teams.music}'`,
+      );
+      const p = (
+        await x.w.as<{ id: string }>(
+          U.programResp,
+          `select public.propose_area_task('${meeting}','${x.teams.sound}','Propuesta',null,true) as id`,
+        )
+      ).rows[0].id;
+      expect(await remove(U.soundResp, p)).toMatch(/Forbidden/);
     });
   });
 });

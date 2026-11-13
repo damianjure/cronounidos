@@ -48,6 +48,8 @@ const assignee = z.object({
   name: z.string(),
   responsible: z.boolean(),
   hasAccount: z.boolean(),
+  // A restored task whose person left the team waits for review (E18 T13).
+  reviewPending: z.boolean().default(false),
 });
 export const areaTask = z.object({
   id: z.uuid(),
@@ -90,6 +92,12 @@ export const cancelledTask = z.object({
   reason: z.string().nullable(),
   cancelledAt: z.string().nullable(),
 });
+export const deletedTask = z.object({
+  id: z.uuid(),
+  title: z.string(),
+  reason: z.string().nullable(),
+  deletedAt: z.string().nullable(),
+});
 export const areaPrepSchema = z.object({
   meetingId: z.string(),
   teamId: z.string(),
@@ -100,6 +108,8 @@ export const areaPrepSchema = z.object({
   canCancel: z.boolean().default(false),
   tasks: z.array(areaTask),
   cancelled: z.array(cancelledTask).default([]),
+  // Only Administración receives deleted tasks (to restore them).
+  deleted: z.array(deletedTask).default([]),
   // Proposed tasks (S7) stay apart from tasks; the screen for them is a later slice.
   proposals: z.array(areaProposal).default([]),
 });

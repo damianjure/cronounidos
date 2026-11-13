@@ -107,11 +107,33 @@ export async function deleteAreaTask(form: FormData) {
   });
   const task = z.uuid().safeParse(form.get("task"));
   if (!where.success || !task.success) redirect("/mi-area?error=datos");
+  const reason = taskReason.safeParse(form.get("reason"));
+  if (!reason.success)
+    redirect(back(where.data.meeting, where.data.team, "error=motivo"));
   const client = await context();
-  const { error } = await client.rpc("delete_area_task", { p_task: task.data });
+  const { error } = await client.rpc("remove_area_task", {
+    p_task: task.data,
+    p_reason: reason.data,
+  });
   if (error) redirect(back(where.data.meeting, where.data.team, "error=tarea"));
   revalidatePath("/mi-area");
   redirect(back(where.data.meeting, where.data.team, "ok=borrada"));
+}
+
+export async function restoreAreaTask(form: FormData) {
+  const where = ids.safeParse({
+    meeting: form.get("meeting"),
+    team: form.get("team"),
+  });
+  const task = z.uuid().safeParse(form.get("task"));
+  if (!where.success || !task.success) redirect("/mi-area?error=datos");
+  const client = await context();
+  const { error } = await client.rpc("restore_area_task", {
+    p_task: task.data,
+  });
+  if (error) redirect(back(where.data.meeting, where.data.team, "error=tarea"));
+  revalidatePath("/mi-area");
+  redirect(back(where.data.meeting, where.data.team, "ok=restaurada"));
 }
 
 export async function cancelAreaTask(form: FormData) {
