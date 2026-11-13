@@ -5490,3 +5490,26 @@ h3:has(> .pill) {
 .publish-diff caption{text-align:left;font-weight:600;padding-bottom:.375rem}
 .publish-diff th,.publish-diff td{text-align:left;padding:.375rem .5rem;border-bottom:1px solid var(--line)}
 .publish-diff th{color:var(--muted);font-weight:500}
+
+/* R-7: the pending-interruption and resume panels sit above the fixed action
+   bar, so they keep room for it and their controls are plainly boxed. */
+.live-interruption,
+.live-resume {
+  display: grid;
+  gap: var(--space-3);
+  scroll-margin-bottom: calc(var(--bottom-nav-h) + 180px);
+}
+.live-interruption-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+/* R-8: every row of «Más acciones» wears the same outlined control. */
+.live-more-content > details > summary {
+  padding: 0 var(--space-4);
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+}
+.live-more-content > button {
+  width: 100%;
+}

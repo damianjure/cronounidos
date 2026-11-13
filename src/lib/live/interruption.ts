@@ -10,6 +10,8 @@ export type InterruptionView = {
   needsChoice: boolean;
   canCancel: boolean;
   requestedByName: string | null;
+  /** What the controller already answered, if anything. */
+  answer: "finish" | "interrupt" | null;
 };
 
 // What the console shows about «Interrumpir jornada». The server decides who may
@@ -27,6 +29,7 @@ export function interruptionView(
     needsChoice: false,
     canCancel: false,
     requestedByName: null,
+    answer: null,
   };
   if (status === "interrupted") return { ...base, kind: "interrupted" };
   if (status !== "running") return base;
@@ -40,5 +43,6 @@ export function interruptionView(
       canLead && interruption.canConfirm && interruption.answer === null,
     canCancel: canLead,
     requestedByName: interruption.requestedByName,
+    answer: interruption.answer,
   };
 }

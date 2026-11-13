@@ -30,6 +30,7 @@ const summary = z.object({
     }),
   ),
   live: z.string().nullable(),
+  closedBy: z.string().nullable().default(null),
 });
 const KIND = { critical: "Crítico", required: "Requerido", task: "Tarea" };
 const STATUS: Record<string, string> = {
@@ -169,7 +170,7 @@ export default async function MeetingSummary({
           {s.live === "running"
             ? "En vivo ahora."
             : s.live === "finished"
-              ? "Reunión terminada."
+              ? `Reunión terminada${s.closedBy ? `. Cerró ${s.closedBy}` : ""}.`
               : "Todavía no empezó."}{" "}
           <Link href={`/en-vivo/${id}`}>Abrir en vivo</Link>
         </p>
