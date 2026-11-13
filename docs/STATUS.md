@@ -6,6 +6,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Corrección de defectos del recorrido — fix/eliminar-cuenta — 13/11/2026 (rama local, sin push)
+
+- **Corregidos:** R-21,R-22.
+- **Verificación:** pruebas nuevas (Personas con `?ok=eliminada` muestra la confirmación; la ficha dice «1 forma» / «N formas») vistas en rojo y luego en verde; sin migraciones
+- **No verificado:** ningún efecto visual visto en navegador. **R-23 no se corrigió**: depende del árbol de accesibilidad real tras cargar (esqueleto de `loading.tsx`), no se reproduce en pruebas sin navegador ni lector; sigue abierto en PENDIENTES
+
 ### Recorrido en navegador de E15 a E20 y P11 — 13/11/2026 (solo anotado)
 
 - **Qué se hizo:** recorrido en el navegador integrado (móvil 375×812, más una pasada de escritorio del editor) contra el Supabase local en Colima con las 258 migraciones de `main` más las de E19, con cuentas ficticias de Administración, Responsable e Integrante. Se armaron datos por la interfaz (actividades, serie de tres reuniones, tarea, feedback) y por SQL local (una asignación y una solicitud de feedback).
