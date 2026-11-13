@@ -317,7 +317,7 @@ export function MeetingEditor({
         ? "Tiempo libre agregado al borrador. Guardá para conservarlo."
         : isHeaderBlock(block)
           ? "Encabezado agregado al borrador. Guardá para conservarlo."
-          : "Bloque agregado al borrador. Guardá para conservarlo.",
+          : "Actividad agregada al borrador. Guardá para conservarlo.",
     );
   }
   /** Removes a block from the draft with an undo toast. */
@@ -326,6 +326,11 @@ export function MeetingEditor({
     if (!removed) return;
     setSnapshot((s) => ({ ...s, blocks: removeBlock(s.blocks, key).blocks }));
     setSelected(blocks[0]?.clientKey ?? "");
+    // The sheet was editing the block that just went: close it, no discard prompt.
+    if (editStack.current === key) {
+      editBefore.current = null;
+      editStack.close();
+    }
     toast(`${removed.name} se quitó del borrador.`, {
       action: {
         label: "Deshacer",
@@ -963,7 +968,7 @@ export function MeetingEditor({
                 }}
               >
                 <Plus size={18} />
-                Agregar bloque
+                Agregar actividad
               </Button>
               <Button
                 type="button"
@@ -1146,7 +1151,7 @@ export function MeetingEditor({
             }}
           >
             <Plus size={18} />
-            Agregar bloque
+            Agregar actividad
           </Button>
           <div className="editor-add mobile-editor-add">
             <Button
@@ -1216,56 +1221,58 @@ export function MeetingEditor({
                   <h2>Detalle de actividad</h2>
                   <details className="block-menu" data-menu>
                     <summary aria-label="Más acciones de actividad">⋯</summary>
-                    <Button
-                      disabled={busy}
-                      variant="ghost"
-                      onClick={() => {
-                        const copied = copyForPreview(
-                          { ...snapshot, blocks: [active] },
-                          { ...defaultCopyOptions, notes: true },
-                        ).blocks[0];
-                        copied.name = `${active.name.slice(0, 192)} (copia)`;
-                        const index = snapshot.blocks.findIndex(
-                          (b) => b.clientKey === active.clientKey,
-                        );
-                        setSnapshot((s) => ({
-                          ...s,
-                          blocks: [
-                            ...s.blocks.slice(0, index + 1),
-                            copied,
-                            ...s.blocks.slice(index + 1),
-                          ],
-                        }));
-                        selectBlock(copied.clientKey);
-                      }}
-                    >
-                      <Copy size={16} />
-                      Duplicar actividad
-                    </Button>
-                    {!demo && !activeHeader && !activeFree && (
+                    <div className="block-menu-panel">
                       <Button
                         disabled={busy}
                         variant="ghost"
-                        onClick={async () => {
-                          const result = await saveBlockTemplate({
-                            name: active.name,
-                            block: active,
-                          });
-                          toast(result.message);
+                        onClick={() => {
+                          const copied = copyForPreview(
+                            { ...snapshot, blocks: [active] },
+                            { ...defaultCopyOptions, notes: true },
+                          ).blocks[0];
+                          copied.name = `${active.name.slice(0, 192)} (copia)`;
+                          const index = snapshot.blocks.findIndex(
+                            (b) => b.clientKey === active.clientKey,
+                          );
+                          setSnapshot((s) => ({
+                            ...s,
+                            blocks: [
+                              ...s.blocks.slice(0, index + 1),
+                              copied,
+                              ...s.blocks.slice(index + 1),
+                            ],
+                          }));
+                          selectBlock(copied.clientKey);
                         }}
                       >
-                        Guardar como plantilla de bloque
+                        <Copy size={16} />
+                        Duplicar actividad
                       </Button>
-                    )}
-                    <button
-                      className="icon-button"
-                      aria-label={`Eliminar ${active.name}`}
-                      disabled={busy}
-                      onClick={() => requestDelete(active.clientKey)}
-                    >
-                      <Trash2 size={18} />
-                      <span className="menu-label">Borrar</span>
-                    </button>
+                      {!demo && !activeHeader && !activeFree && (
+                        <Button
+                          disabled={busy}
+                          variant="ghost"
+                          onClick={async () => {
+                            const result = await saveBlockTemplate({
+                              name: active.name,
+                              block: active,
+                            });
+                            toast(result.message);
+                          }}
+                        >
+                          Guardar como plantilla de bloque
+                        </Button>
+                      )}
+                      <Button
+                        variant="ghost"
+                        aria-label={`Eliminar ${active.name}`}
+                        disabled={busy}
+                        onClick={() => requestDelete(active.clientKey)}
+                      >
+                        <Trash2 size={16} />
+                        Borrar
+                      </Button>
+                    </div>
                   </details>
                 </div>
                 <p className="muted detail-context">

@@ -58,7 +58,7 @@ export function BlockPicker({
       }}
     >
       <div className="section-title">
-        <h2 id="block-picker-title">Agregar bloque</h2>
+        <h2 id="block-picker-title">Agregar actividad</h2>
         <button
           type="button"
           className="icon-button"
@@ -76,7 +76,7 @@ export function BlockPicker({
             anteriores.
           </p>
           <label className="field">
-            Buscar tipo de bloque
+            Buscar tipo de actividad
             <input
               type="search"
               placeholder="Ej.: Mensaje, Alabanza…"
@@ -168,7 +168,7 @@ export function BlockPicker({
             >
               Cambiar tipo
             </Button>
-            <Button type="submit">Crear bloque</Button>
+            <Button type="submit">Crear actividad</Button>
           </div>
         </form>
       )}

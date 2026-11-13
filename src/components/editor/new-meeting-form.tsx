@@ -114,8 +114,9 @@ export function NewMeetingForm({
           ))}
         {templates.length === 0 && (
           <p className="muted">
-            Todavía no hay plantillas.{" "}
-            <Link href="/cronograma/catalogos">Crear una plantilla</Link>
+            Todavía no hay plantillas. Para crear una, guardá una reunión y
+            elegí «Guardar como plantilla» en el editor.{" "}
+            <Link href="/cronograma/catalogos">Ver los catálogos</Link>
           </p>
         )}
         {bases.length > 0 && (

@@ -5,14 +5,14 @@ test("selector de bloques no abre teclado móvil y conserva búsqueda desktop", 
 }, info) => {
   await demoGoto(page, "/demo/editor");
   const add = page
-    .getByRole("button", { name: "Agregar bloque", exact: true })
+    .getByRole("button", { name: "Agregar actividad", exact: true })
     .first();
   if (await add.isVisible()) await add.click();
   else
     await page
       .getByRole("button", { name: "Agregar actividad", exact: true })
       .click();
-  const picker = page.getByRole("dialog", { name: "Agregar bloque" });
+  const picker = page.getByRole("dialog", { name: "Agregar actividad" });
   await expect(picker).toBeVisible();
   await expect(
     picker.getByRole(
@@ -20,7 +20,7 @@ test("selector de bloques no abre teclado móvil y conserva búsqueda desktop", 
       {
         name: info.project.name.startsWith("mobile")
           ? "Cerrar"
-          : "Buscar tipo de bloque",
+          : "Buscar tipo de actividad",
         exact: true,
       },
     ),
@@ -40,7 +40,7 @@ test("selector de bloques no abre teclado móvil y conserva búsqueda desktop", 
     info.project.name.startsWith("mobile")
       ? picker.getByRole("button", { name: "Cerrar", exact: true })
       : picker.getByRole("searchbox", {
-          name: "Buscar tipo de bloque",
+          name: "Buscar tipo de actividad",
           exact: true,
         }),
   ).toBeFocused();

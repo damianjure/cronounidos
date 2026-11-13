@@ -26,7 +26,7 @@ export function PredefinedBlockMenu({
 }) {
   return (
     <label className="predefined-block">
-      <span className="sr-only">Bloque predefinido</span>
+      <span className="visually-hidden">Bloque predefinido</span>
       <select
         disabled={disabled}
         value=""

@@ -486,13 +486,16 @@ export default async function Catalogos({
                       name="count"
                       value={info?.count ?? 0}
                     />
-                    <input
-                      name="name"
-                      aria-label={`Nombre de la serie ${row.title}`}
-                      defaultValue={row.title}
-                      maxLength={120}
-                      disabled={!info?.canRename}
-                    />
+                    <label className="field">
+                      Nombre de la serie
+                      <input
+                        name="name"
+                        aria-label={`Nombre de la serie ${row.title}`}
+                        defaultValue={row.title}
+                        maxLength={120}
+                        disabled={!info?.canRename}
+                      />
+                    </label>
                     <SubmitButton variant="outline" disabled={!info?.canRename}>
                       Renombrar {info?.count ?? 0} reuniones
                     </SubmitButton>

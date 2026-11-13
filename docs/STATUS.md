@@ -6,6 +6,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Corrección de defectos del recorrido — fix/e19-editor — 13/11/2026 (rama local, sin push)
+
+- **Corregidos:** R-3,R-4,R-5,R-17,R-18,R-24.
+- **Verificación:** pruebas nuevas en tests/e19-recorrido-fixes.test.ts (vistas en rojo y luego en verde): el panel móvil se cierra al borrar la actividad abierta, el menú «…» agrupa sus tres ítems en un solo panel, el editor y el selector dicen «actividad», Nueva reunión sin plantillas explica el camino, el nombre de la serie es un campo con etiqueta y la etiqueta «Bloque predefinido» queda oculta (la clase sr-only no existía en el CSS; ahora sí). Los E2E que citaban «Agregar bloque» se actualizaron sin correrlos.
+- **No verificado:** ningún efecto visual se vio en pantalla (alineación del menú, panel que se cierra, campo de la serie); no se corrieron E2E ni se usó Supabase local; el cierre del panel móvil se comprueba por estructura del código, no con un navegador; «plantilla de bloque» sigue con ese nombre en el menú y el catálogo (decisión del propietario si pasa a «actividad»).
+
 ### Recorrido en navegador de E15 a E20 y P11 — 13/11/2026 (solo anotado)
 
 - **Qué se hizo:** recorrido en el navegador integrado (móvil 375×812, más una pasada de escritorio del editor) contra el Supabase local en Colima con las 258 migraciones de `main` más las de E19, con cuentas ficticias de Administración, Responsable e Integrante. Se armaron datos por la interfaz (actividades, serie de tres reuniones, tarea, feedback) y por SQL local (una asignación y una solicitud de feedback).
