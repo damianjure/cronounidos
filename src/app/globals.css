@@ -5537,3 +5537,26 @@ h3:has(> .pill) {
   border-color: var(--danger);
   color: var(--panel);
 }
+
+/* E19 · calendar filter: main meetings vs team meetings. */
+.calendar-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+}
+.calendar-filter a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  text-decoration: none;
+}
+.calendar-filter a[aria-current="page"] {
+  background: var(--wash);
+  border-color: var(--accent);
+  font-weight: var(--weight-strong);
+}
