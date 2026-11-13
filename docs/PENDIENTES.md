@@ -128,6 +128,18 @@ Origen: partes B y C. Ordenado por cuánto afecta al uso de los domingos. Cada �
 - [ ] **Calendario «Reunión de equipo · [equipo]»** (L1664).
 - [ ] **Plan de reversión de la migración** y validación integral (L2596, 2653, 2625–2637).
 
+### Pendientes que dejó E18 (13/11/2026)
+
+- [ ] **Confirmar el corte de 24 h** (T4) con el acta L804–808: hoy una reunión que empieza en menos de 24 h no recibe un recordatorio nuevo de «confirmá tu asignación».
+- [ ] **Pantalla para resolver una asignación «en revisión»** tras restaurar una tarea (`review_pending`): hoy editar la tarea la reemplaza; el directorio de Integrante (`20261123130000`) todavía cuenta esa asignación.
+- [ ] **`set_area_task_done` sin lock ni guarda de estado:** una tarea cancelada en paralelo puede quedar hecha (se corrige al reactivar).
+- [ ] **`open_meeting` impide eliminar o restaurar tareas** en reuniones finalizadas o canceladas: confirmar si es lo deseado.
+- [ ] **Reemplazo en vivo:** con la reunión interrumpida no se puede cancelar ni volver; no se avisa a la persona original al aceptar o cancelar; falta el aviso en la consola en vivo (hoy solo Puestos y Confirmaciones).
+- [ ] **Función principal:** pantalla del Responsable (`team-functions-form.tsx`) sin conectar; `set_primary_function` no exige persona activa; `updated_by` legible por quien ve el equipo; la asignación automática puede tomar reuniones en borrador.
+- [ ] **Advertir al publicar** con disponibilidad sin cargar (T10): hoy solo hay nota persistente y «Reintentar carga» en Puestos.
+- [ ] **Pruebas que faltan:** concurrencia real (aceptar contra cancelar, cancelar contra reactivar, dos personas con «puedo» sobre un puesto), lectura de `rehearsal_invitation_events` por rol, retiro con persona asignada por otro equipo; recorrido en navegador de todas las pantallas nuevas.
+- [ ] **Aplicar las migraciones `20261124…` a producción:** solo con el «sí» explícito del propietario.
+
 ## 4. Verificación que falta
 
 Casi todo lo hecho de V2 figura en `STATUS.md` como «no verificado en navegador ni E2E».

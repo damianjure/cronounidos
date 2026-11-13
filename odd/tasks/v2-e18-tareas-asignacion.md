@@ -37,7 +37,7 @@ Reglas del propietario: no push/PR/merge; nada a producción ni consulta a produ
 | T10 | S7 | inline · rls-reviewer | hecha (6 pruebas; revisión T9–T11: audiencia y equipo corregidos en 185000) | ver commit T10 y T9–T11 fixes |
 | T11 | S8 | inline · rls-reviewer | hecha (2 pruebas nuevas en team-rehearsals-invitations; revisión: referente de grupo corregido) | ver commit T11 |
 | T14 | S12 | inline | hecha (5 pruebas; la RPC ya respondía por lista de asignaciones: sin migración, solo pantalla) | ver commit T14 |
-| T15 | docs | inline | pendiente | |
+| T15 | docs | inline | hecha (STATUS, DECISIONS, PENDIENTES; `npm run check` y `npm run test:rls` en verde: 3224 + 1268 pruebas) | ver commit T15 |
 
 ## Log
 
