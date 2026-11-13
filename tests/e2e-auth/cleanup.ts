@@ -39,6 +39,7 @@ ${[
   "live_participants",
   "live_heartbeat",
   "live_substitute",
+  "live_interruptions",
   "meeting_live_events",
 ]
   .map(

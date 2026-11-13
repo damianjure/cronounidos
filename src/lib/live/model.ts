@@ -6,7 +6,7 @@ export const liveSnapshot = z.object({
   revisionId: z.uuid(),
   timezone: z.string(),
   version: z.number().int().nonnegative(),
-  status: z.enum(["ready", "running", "finished"]),
+  status: z.enum(["ready", "running", "interrupted", "finished"]),
   canOperate: z.boolean(),
   canLead: z.boolean().default(false),
   startedAt: instant.nullable(),
