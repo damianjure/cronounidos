@@ -12,6 +12,14 @@ import AxeBuilder from "@axe-core/playwright";
 
 const email = "e2e-admin@cronounidos.invalid";
 
+// Nueva reunión rechaza dos reuniones con el mismo inicio (E13), así que cada
+// corrida y cada proyecto necesitan su propio día: fechas fijas chocaban.
+function freeDate(offset: number) {
+  const day = (Math.floor(Date.now() / 1000) % 3000) * 4 + offset;
+  return new Date(Date.UTC(2031, 0, 1) + day * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+}
 async function login(page: Page) {
   await page.goto("/ingresar");
   await page.getByRole("textbox", { name: "Correo electrónico" }).fill(email);
@@ -425,7 +433,7 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
 
   await page.goto("/cronograma/nueva");
   await page.locator('input[name="title"]').fill(meetingName);
-  await page.locator('input[name="date"]').fill("2026-11-16");
+  await page.locator('input[name="date"]').fill(freeDate(0));
   await page.getByRole("button", { name: "Crear borrador" }).click();
   await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
   await addActivity(page, typeName);
@@ -446,7 +454,7 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
   const selectedName = `Seleccionada ${suffix}`;
   await page.goto("/cronograma/nueva");
   await page.locator('input[name="title"]').fill(selectedName);
-  await page.locator('input[name="date"]').fill("2026-11-17");
+  await page.locator('input[name="date"]').fill(freeDate(1));
   await page
     .locator('select[name="templateId"]')
     .selectOption({ label: templateName });
@@ -499,7 +507,7 @@ test("reunión: crea borrador y cancela conservando historial", async ({
   await page.goto("/cronograma/nueva");
   const title = `Reunión ${info.project.name}-${Date.now()}`;
   await page.locator('input[name="title"]').fill(title);
-  await page.locator('input[name="date"]').fill("2026-11-15");
+  await page.locator('input[name="date"]').fill(freeDate(2));
   await page.getByRole("button", { name: "Crear borrador" }).click();
   await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
   await page.goto("/cronograma");
@@ -571,7 +579,7 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
 
   await page.goto("/cronograma/nueva");
   await page.locator('input[name="title"]').fill(`Reunión notas ${suffix}`);
-  await page.locator('input[name="date"]').fill("2026-11-18");
+  await page.locator('input[name="date"]').fill(freeDate(3));
   await page.getByRole("button", { name: "Crear borrador" }).click();
   await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
   const meetingId = new URL(page.url()).pathname.split("/").pop();
