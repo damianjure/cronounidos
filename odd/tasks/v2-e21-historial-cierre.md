@@ -1,6 +1,6 @@
 # V2 E21 · Historial, retención y cierre
 
-Objetivo: Administración y cada Responsable consultan qué pasó y quién lo hizo (solo lectura); los avisos operativos caducan a las 48 h; plan de reversión E12–E20; validación integral. Rama `claude/feat-e21-historial-cierre-2f7f84` (pedida: `feat/v2-e21-historial-cierre`). Entrega: sin push/PR/merge. Pruebas: vitest + PGlite (`tests/integration`), `npm run check`, `npm run test:rls`.
+Objetivo: Administración y cada Responsable consultan qué pasó y quién lo hizo (solo lectura); los avisos operativos caducan a las 48 h; plan de reversión E12–E20; validación integral. Rama `feat/v2-e21-historial-cierre` (renombrada desde `claude/feat-e21-historial-cierre-2f7f84`). Entrega: sin push/PR/merge. Pruebas: vitest + PGlite (`tests/integration`), `npm run check`, `npm run test:rls`.
 
 ## Specs
 
@@ -21,16 +21,18 @@ Citas del plan §12 (`docs/V2-PLAN-ETAPAS-12-21.md`) y de las decisiones del pro
 
 | T | S | Ruta | Estado | Commit |
 | --- | --- | --- | --- | --- |
-| T1 | S1 S5 S9 | inline · rls-reviewer · verificación independiente | pendiente | — |
-| T2 | S1 S9 | inline | pendiente | — |
-| T3 | S5 | inline (prueba de no-borrado, parte de T1) | pendiente | — |
-| T4 | S2 S6 S7 | inline · rls-reviewer · verificación independiente | pendiente | — |
-| T5 | S3 | inline · rls-reviewer | pendiente | — |
-| T6 | S4 | inline | pendiente | — |
-| T7 | docs | inline | pendiente | — |
+| T1 | S1 S5 S9 | inline · rls-reviewer · verificación independiente | hecha · 7aed3df | |
+| T2 | S1 S9 | inline | hecha · 0bdcc7c, fix icono | |
+| T3 | S5 | inline (prueba de no-borrado, parte de T1) | hecha · 7aed3df (dentro de T1) | |
+| T4 | S2 S6 S7 | inline · rls-reviewer · verificación independiente | hecha · fab5a1a | |
+| T5 | S3 | inline · rls-reviewer | hecha · 92094d8, 5acd6b3 | |
+| T6 | S4 | inline | parcial: check y test:rls en verde; concurrencia 7/8, E2E no corrido | |
+| T7 | docs | inline | hecha | |
 
 Riesgo alto: T1 (ítem 2), T4 (ítem 1), T5 (ítem 5). Ruta: todo inline (sin razón de escritor paralelo).
 
 ## Log
 
 - **L1 (13/11/2026, pedido original):** «Construí E21 siguiendo `docs/V2-PLAN-ETAPAS-12-21.md` §12 […] Rama `feat/v2-e21-historial-cierre` […] un commit por tarea.» TAREAS: T1 RPC `action_history` de solo lectura que une las tablas de eventos reales; T2 pantalla `/administracion/historial` con filtros y paginado; T3 prueba de que ningún rol borra historial; T4 caducidad de avisos operativos a 48 h (decidir con el código qué tipos cuentan; `pg_cron` puede no existir: dejarlo seguro si falta); T5 plan de reversión por etapa E12–E20 en `docs/RUNBOOK-V2.md` y ensayo en `scripts/rehearsal-v2/run.sh` (la reversión de P11 es irreversible: decirlo); T6 validación integral con lo que realmente se pueda correr, claro qué NO; T7 cierre de documentos. REGLAS: sin push/PR/merge; sin base remota ni producción; sin `supabase db reset`; migraciones aditivas; datos ficticios; commits con `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
+
+- **L2 (13/11/2026):** revisiones: T1 y T4 sin hallazgos bloqueantes (rls-reviewer y verificador independiente); se agregaron `lyrics_updated` y `review_returned` a los avisos operativos; se descartó el `revoke` sobre `assignment_events` (cambia el error de `rls.test.ts`). T5: runbook corregido (E16 «solo código», valores de enum). Validación: ver STATUS.
