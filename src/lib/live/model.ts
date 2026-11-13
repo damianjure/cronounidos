@@ -346,3 +346,24 @@ export const liveInterruption = z.object({
   isController: z.boolean(),
 });
 export type LiveInterruption = z.infer<typeof liveInterruption>;
+
+// E15 T5: qué se puede hacer al reanudar (get_live_resume_options).
+export const liveResumeOptions = z.object({
+  interrupted: z
+    .object({
+      id: z.uuid(),
+      name: z.string(),
+      durationSeconds: z.number().int().nonnegative(),
+      executedSeconds: z.number().int().nonnegative(),
+      remainingSeconds: z.number().int().nonnegative(),
+    })
+    .nullable(),
+  pending: z.array(
+    z.object({
+      id: z.uuid(),
+      name: z.string(),
+      durationSeconds: z.number().int().nonnegative(),
+    }),
+  ),
+});
+export type LiveResumeOptions = z.infer<typeof liveResumeOptions>;

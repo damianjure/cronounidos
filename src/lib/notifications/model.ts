@@ -24,6 +24,8 @@ export const noticeKind = z.enum([
   "note_received",
   "note_reply",
   "meeting_closed",
+  "live_interrupted",
+  "live_resumed",
 ]);
 export type NoticeKind = z.infer<typeof noticeKind>;
 // Payload frozen by the database when the notice was created.
@@ -207,6 +209,16 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
         ]
           .filter(Boolean)
           .join(" · "),
+      };
+    case "live_interrupted":
+      return {
+        title: `Se interrumpió ${p.title}`,
+        detail: p.person ? `Lo confirmó ${p.person}` : "",
+      };
+    case "live_resumed":
+      return {
+        title: `Se reanudó ${p.title}`,
+        detail: p.person ? `Lo reanudó ${p.person}` : "",
       };
     case "note_received":
       return {

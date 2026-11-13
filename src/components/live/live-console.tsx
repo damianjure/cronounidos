@@ -13,12 +13,14 @@ import {
   durationLabel,
   liveSnapshot,
   liveInterruption,
+  liveResumeOptions,
   liveFocus,
   liveTiming,
   minutesLabel,
   blockPeople,
   peopleSummary,
   type LiveInterruption,
+  type LiveResumeOptions,
   type LiveSnapshot,
 } from "@/lib/live/model";
 import {
@@ -49,11 +51,13 @@ import { StageMessage } from "./stage-message";
 import { LiveMessageComposer } from "./live-message-composer";
 import { useWakeLock } from "./use-wake-lock";
 import {
+  closeInterruptedLive,
   controlLive,
   handOverLive,
   interruptLive,
   operateLive,
   readLiveCandidates,
+  resumeLive,
   setLiveSubstitute,
   type LiveCandidate,
   type LiveResult,
@@ -90,6 +94,12 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const [interruption, setInterruption] = useState<LiveInterruption | null>(
     null,
   );
+  const [resumeOptions, setResumeOptions] = useState<LiveResumeOptions | null>(
+    null,
+  );
+  const [resumeChoice, setResumeChoice] = useState("");
+  const [resumeMinutes, setResumeMinutes] = useState("");
+  const [closeDayAck, setCloseDayAck] = useState(false);
   const [interruptChoice, setInterruptChoice] = useState<
     "finish" | "interrupt"
   >("interrupt");
@@ -199,6 +209,18 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             : liveInterruption.safeParse(asked.data);
           if (mounted.current) setInterruption(parsedAsk?.data ?? null);
         } else if (mounted.current) setInterruption(null);
+        if (
+          result.snapshot.status === "interrupted" &&
+          result.snapshot.canLead
+        ) {
+          const asked = await supabase.current!.rpc("get_live_resume_options", {
+            p_meeting: initial.meetingId,
+          });
+          const parsedOptions = asked.error
+            ? null
+            : liveResumeOptions.safeParse(asked.data);
+          if (mounted.current) setResumeOptions(parsedOptions?.data ?? null);
+        } else if (mounted.current) setResumeOptions(null);
         const relayRead = await supabase.current!.rpc("get_live_relay", {
           p_meeting: initial.meetingId,
         });
@@ -528,6 +550,41 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
     try {
       const result = await interruptLive(initial.meetingId, action, choice);
       if (!result.ok) setMessage(result.message);
+      await refresh();
+    } finally {
+      if (mounted.current) setPending(false);
+    }
+  }
+  async function resume() {
+    if (pending || !online || !resumeOptions) return;
+    const continuing = resumeOptions.interrupted?.id === resumeChoice;
+    const minutes = Number(resumeMinutes);
+    setPending(true);
+    try {
+      const result = await resumeLive(
+        initial.meetingId,
+        resumeChoice && resumeChoice !== "none" ? resumeChoice : null,
+        continuing && resumeMinutes !== "" && minutes > 0
+          ? Math.round(minutes * 60)
+          : null,
+      );
+      if (!result.ok) setMessage(result.message);
+      else {
+        setResumeChoice("");
+        setResumeMinutes("");
+      }
+      await refresh();
+    } finally {
+      if (mounted.current) setPending(false);
+    }
+  }
+  async function closeDay() {
+    if (pending || !online || !closeDayAck) return;
+    setPending(true);
+    try {
+      const result = await closeInterruptedLive(initial.meetingId);
+      if (!result.ok) setMessage(result.message);
+      else setCloseDayAck(false);
       await refresh();
     } finally {
       if (mounted.current) setPending(false);
@@ -1232,6 +1289,120 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             Jornada interrumpida. Las actividades realizadas y sus tiempos se
             conservan.
           </p>
+        )}
+      {interrupted.kind === "interrupted" &&
+        snapshot.canLead &&
+        resumeOptions && (
+          <section
+            className="notice live-resume"
+            aria-label="Reanudar la jornada"
+            data-testid="live-resume"
+          >
+            <p>
+              <strong>Reanudar la jornada.</strong> Elegí cómo sigue. La
+              interrupción no cuenta como tiempo de ejecución.
+            </p>
+            <label>
+              Cómo sigue{" "}
+              <select
+                value={resumeChoice}
+                onChange={(e) => {
+                  setResumeChoice(e.target.value);
+                  setResumeMinutes("");
+                }}
+              >
+                <option value="">Elegir…</option>
+                {resumeOptions.interrupted && (
+                  <option value={resumeOptions.interrupted.id}>
+                    Continuar «{resumeOptions.interrupted.name}»
+                  </option>
+                )}
+                {resumeOptions.pending.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    Pasar a «{p.name}»
+                  </option>
+                ))}
+                {!resumeOptions.interrupted && (
+                  <option value="none">Sin actividad en curso</option>
+                )}
+              </select>
+            </label>
+            {resumeOptions.interrupted &&
+              resumeChoice === resumeOptions.interrupted.id && (
+                <label>
+                  Minutos restantes{" "}
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min={Math.max(
+                      1,
+                      Math.ceil(
+                        resumeOptions.interrupted.remainingSeconds / 60,
+                      ),
+                    )}
+                    max={Math.floor(
+                      resumeOptions.interrupted.durationSeconds / 60,
+                    )}
+                    placeholder={String(
+                      Math.ceil(
+                        resumeOptions.interrupted.remainingSeconds / 60,
+                      ),
+                    )}
+                    value={resumeMinutes}
+                    onChange={(e) => setResumeMinutes(e.target.value)}
+                  />
+                  <span className="muted">
+                    {" "}
+                    Ya se ejecutaron{" "}
+                    {Math.floor(
+                      resumeOptions.interrupted.executedSeconds / 60,
+                    )}{" "}
+                    min de{" "}
+                    {Math.floor(resumeOptions.interrupted.durationSeconds / 60)}
+                    .
+                    {resumeOptions.interrupted.remainingSeconds === 0
+                      ? " Ya llegó al tiempo planificado: indicá el tiempo adicional."
+                      : ""}
+                  </span>
+                </label>
+              )}
+            <Button
+              disabled={
+                pending ||
+                !online ||
+                !resumeChoice ||
+                (resumeOptions.interrupted?.id === resumeChoice &&
+                  resumeOptions.interrupted.remainingSeconds === 0 &&
+                  resumeMinutes === "")
+              }
+              onClick={() => void resume()}
+            >
+              Reanudar la jornada
+            </Button>
+            <details>
+              <summary>Cerrar jornada</summary>
+              <p>
+                El cierre es definitivo: la jornada ya no se podrá reanudar y el
+                feedback se programará desde este cierre. Las actividades
+                pendientes quedarán sin ejecutar.
+              </p>
+              <label className="live-close-confirm">
+                <input
+                  type="checkbox"
+                  checked={closeDayAck}
+                  onChange={(e) => setCloseDayAck(e.target.checked)}
+                />{" "}
+                Confirmo el cierre definitivo de la jornada.
+              </label>
+              <Button
+                variant="outline"
+                disabled={pending || !online || !closeDayAck}
+                onClick={() => void closeDay()}
+              >
+                Cerrar jornada definitivamente
+              </Button>
+            </details>
+          </section>
         )}
       {interrupted.kind === "pending" &&
         (snapshot.canOperate || snapshot.canLead) && (

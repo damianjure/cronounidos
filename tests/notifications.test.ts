@@ -315,3 +315,12 @@ it("E15: avisa que terminó la reunión, quién cerró y la actividad cortada po
     "Cerró Ana",
   );
 });
+
+it("E15: avisa que la jornada se interrumpió y que se reanudó", () => {
+  const stopped = noticeText(notice("live_interrupted", { person: "Ana" }));
+  expect(stopped.title).toBe("Se interrumpió Reunión pública");
+  expect(stopped.detail).toBe("Lo confirmó Ana");
+  const resumed = noticeText(notice("live_resumed", { person: "Ana" }));
+  expect(resumed.title).toBe("Se reanudó Reunión pública");
+  expect(resumed.detail).toBe("Lo reanudó Ana");
+});

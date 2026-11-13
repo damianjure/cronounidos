@@ -359,3 +359,62 @@ export async function interruptLive(
   revalidatePath(`/en-vivo/${meetingId}`);
   return { ok: true };
 }
+// E15 T5: reanudar la jornada interrumpida o cerrarla («Cerrar jornada»).
+export async function resumeLive(
+  meetingId: string,
+  blockId: string | null,
+  remainingSeconds: number | null,
+): Promise<LiveControlResult> {
+  if (
+    !z.uuid().safeParse(meetingId).success ||
+    (blockId !== null && !z.uuid().safeParse(blockId).success) ||
+    (remainingSeconds !== null &&
+      !(Number.isInteger(remainingSeconds) && remainingSeconds > 0))
+  )
+    return { ok: false, message: "Operación inválida." };
+  const access = await requireAccess();
+  if (access.state !== "approved")
+    return { ok: false, message: "Sesión no autorizada." };
+  const { error } = await access.client.rpc("resume_live", {
+    p_meeting: meetingId,
+    p_block: blockId,
+    p_remaining: remainingSeconds,
+  });
+  if (error) {
+    await recordLiveError(access, "control", "resume_failed", meetingId);
+    return { ok: false, message: resumeFailure(error.message) };
+  }
+  revalidatePath(`/en-vivo/${meetingId}`);
+  return { ok: true };
+}
+export async function closeInterruptedLive(
+  meetingId: string,
+): Promise<LiveControlResult> {
+  if (!z.uuid().safeParse(meetingId).success)
+    return { ok: false, message: "Operación inválida." };
+  const access = await requireAccess();
+  if (access.state !== "approved")
+    return { ok: false, message: "Sesión no autorizada." };
+  const { error } = await access.client.rpc("close_interrupted_live", {
+    p_meeting: meetingId,
+  });
+  if (error) {
+    await recordLiveError(access, "control", "close_failed", meetingId);
+    return { ok: false, message: resumeFailure(error.message) };
+  }
+  revalidatePath(`/en-vivo/${meetingId}`);
+  return { ok: true };
+}
+function resumeFailure(m: string) {
+  return m.includes("not interrupted")
+    ? "La jornada ya no está interrumpida."
+    : m.includes("Invalid remaining")
+      ? "El tiempo restante no puede ser menor al propuesto ni mayor a la duración planificada."
+      : m.includes("Activity choice")
+        ? "Elegí si se continúa la actividad interrumpida o se pasa a otra."
+        : m.includes("Invalid activity")
+          ? "Esa actividad ya no está pendiente."
+          : m.includes("Forbidden")
+            ? "No tenés permiso para esta acción."
+            : "No se pudo completar. Revisá tu conexión y volvé a intentar.";
+}
