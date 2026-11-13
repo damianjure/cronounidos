@@ -26,7 +26,7 @@ Nada de esto se programa sin una respuesta.
 
 Origen: revisión de UX en producción del 12/11/2026. Los dos de severidad 4 impiden usar la app con una cuenta nueva.
 
-- [ ] **Aplicar a producción la migración `20261119130000_ensure_my_person`** y comprobar el vínculo entre cuenta y persona. Está en el repo (`68ee882`) y no aplicada. Antes, revisión de `rls-reviewer`. *(Sev. 4; la lleva la sesión que arregla el vínculo.)*
+- [x] **Aplicar a producción la migración `20261119130000_ensure_my_person`** *(aplicada; comprobado el 13/11/2026 con `migration list --linked`)*. **Falta:** comprobar el vínculo entre cuenta y persona con una cuenta real. *(Sev. 4.)*
 - [x] **«Tu persona en el directorio» sin callejón.** Si la lista está vacía, ofrecer crearla, no obligar a elegir. *(Sev. 4; Disponibilidad.)* **Hecho 12/11/2026 (E12 T1):** «Crear mi persona» para Administración con directorio vacío; salida para el resto.
 - [x] **«Alta o invitación» crea la persona** o la busca antes de crear una nueva, en vez de dejar una cuenta sin persona. Quitar el nombre provisorio «Nueva persona». *(Sev. 4.)* **Hecho (E12 T3 y T4):** el alta de Personas ofrece «Usar esta persona» y el canje del enlace vincula por correo verificado y pide el nombre (`needs_name`). **La migración `20261120090000` no está aplicada.**
 - [x] **Personas con 0 personas:** no culpar a un permiso; ofrecer «Agregar persona». *(Sev. 3.)* **Hecho (E12 T2).**
