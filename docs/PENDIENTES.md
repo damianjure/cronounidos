@@ -102,7 +102,8 @@ Origen: partes B y C. Ordenado por cuánto afecta al uso de los domingos. Cada �
 
 Casi todo lo hecho de V2 figura en `STATUS.md` como «no verificado en navegador ni E2E».
 
-- [ ] **Recorridos con datos de prueba:** armar y publicar, asignar y confirmar, y el vivo. Los prepara la sesión de datos de prueba; no se iniciaron ni se cerraron en producción. *(12/11/2026, E14 parcial: línea base y 134 E2E en verde, recorridos armar/publicar/cancelar/vivo hechos con una cuenta; faltan vivo con segunda cuenta y asignar/confirmar manual. Informe: `docs/informes/RECORRIDOS-V2-2026-11-12.md`.)*
+- [ ] **Recorridos con datos de prueba:** armar y publicar, asignar y confirmar, y el vivo. Los prepara la sesión de datos de prueba; no se iniciaron ni se cerraron en producción. *(12/11/2026, E14 parcial: línea base y 134 E2E en verde, recorridos armar/publicar/cancelar/vivo hechos con una cuenta; vivo con segunda cuenta y asignar/confirmar hechos a mano; faltan sin red, sin controlador, VoiceOver, Google real y producción. Informe: `docs/informes/RECORRIDOS-V2-2026-11-12.md`.)*
+- [ ] **Pulido hallado en E14 (Sev. 3):** «Confirmo»/«No puedo» de Inicio son enlaces que no confirman; «Borrador · hay versión publicada» justo tras publicar; «Suplente del control» repite a la persona elegida; «adelantado» de 394 h al cerrar una reunión de otro día. *(Origen: `docs/informes/RECORRIDOS-V2-2026-11-12.md`.)*
 - [ ] **Runner E2E ignora specs:** `scripts/run-auth-e2e-local.mjs` corre siempre toda la suite aunque se le pasen archivos. *(Origen: E14 T1.)*
 - [ ] **E2E y navegador real** de las etapas 1 (S4, S6), 6 (`mio-mi-equipo.spec.ts`) y siguientes.
 - [ ] **Pruebas de integración de lectura de `area_tasks`** (sugerido por la revisión de acceso de la etapa 6).
