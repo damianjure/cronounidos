@@ -331,6 +331,22 @@ export const liveRelay = liveControl.extend({
   offerSecondsLeft: z.number().int().nonnegative().nullable().default(null),
   // E15 T8: the control was taken away (faculty turned off); shown until «Entendido».
   controlRevoked: z.boolean().default(false),
+  // E15 T9: a handover offer waiting for the recipient's tap (2 minutes).
+  handover: z
+    .object({
+      pending: z.boolean(),
+      toMe: z.boolean(),
+      byMe: z.boolean(),
+      toName: z.string().nullable(),
+      secondsLeft: z.number().int().nonnegative(),
+    })
+    .default({
+      pending: false,
+      toMe: false,
+      byMe: false,
+      toName: null,
+      secondsLeft: 0,
+    }),
 });
 export type LiveRelay = z.infer<typeof liveRelay>;
 export const LIVE_LOST_AFTER_SECONDS = 30;

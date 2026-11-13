@@ -102,8 +102,12 @@ async function confirmIn(
     `insert into public.assignments(org_id,meeting_id,block_id,person_id,status) select '${org}','${meetingId}',b.id,'${person}','${status}' from public.meeting_blocks b join public.meetings m on m.published_revision_id=b.revision_id where m.id='${meetingId}' order by b.sort_order limit 1`,
   );
 }
-const handOver = (u: string, meetingId: string, to: string) =>
-  rpc(u, "hand_over_live_control", [meetingId, to]);
+// E15 T9: handing over is an offer; the recipient accepts with one tap.
+async function handOver(u: string, meetingId: string, to: string) {
+  const r = await rpc(u, "hand_over_live_control", [meetingId, to]);
+  await rpc(to, "accept_live_handover", [meetingId]);
+  return r;
+}
 const take = (u: string, meetingId: string) =>
   rpc(u, "take_live_control", [meetingId]);
 
@@ -270,14 +274,19 @@ describe("handing over and taking control", () => {
       ]);
     }
   });
-  it("lists Responsable, Colabora with the faculty and Admin as candidates", async () => {
+  it("lists Responsable and Admin, and the Colabora with the faculty only once confirmed", async () => {
     const { m } = await started(resp);
-    const rows = (await rpc(resp, "live_control_candidates", [
-      m.meetingId,
-    ])) as { userId: string }[];
-    expect(rows.map((r) => r.userId).sort()).toEqual(
-      [admin, collab, resp].sort(),
-    );
+    const ids = async () =>
+      (
+        (await rpc(resp, "live_control_candidates", [m.meetingId])) as {
+          userId: string;
+        }[]
+      )
+        .map((r) => r.userId)
+        .sort();
+    expect(await ids()).toEqual([admin, resp].sort());
+    await confirmIn(m.meetingId, collab);
+    expect(await ids()).toEqual([admin, collab, resp].sort());
   });
   it("take requires operate_live and being Programa or Admin", async () => {
     const { m } = await started(resp);

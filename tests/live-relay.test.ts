@@ -14,6 +14,13 @@ const base: LiveRelay = {
   offerActive: false,
   offerSecondsLeft: null,
   controlRevoked: false,
+  handover: {
+    pending: false,
+    toMe: false,
+    byMe: false,
+    toName: null,
+    secondsLeft: 0,
+  },
 };
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -123,4 +130,28 @@ it("E15 T8: el aviso «Ya no tenés el control» llega en el relay y sin él no 
   expect(
     liveRelay.parse({ ...rest, controlRevoked: true }).controlRevoked,
   ).toBe(true);
+});
+
+it("E15 T9: la cesión pendiente llega en el relay y sin ella no hay oferta", async () => {
+  const { liveRelay } = await import("@/lib/live/model");
+  const { handover: _drop, ...rest } = base;
+  void _drop;
+  expect(liveRelay.parse(rest).handover).toMatchObject({
+    pending: false,
+    toMe: false,
+    byMe: false,
+    secondsLeft: 0,
+  });
+  expect(
+    liveRelay.parse({
+      ...rest,
+      handover: {
+        pending: true,
+        toMe: true,
+        byMe: false,
+        toName: "Rita",
+        secondsLeft: 90,
+      },
+    }).handover,
+  ).toMatchObject({ pending: true, toMe: true, secondsLeft: 90 });
 });

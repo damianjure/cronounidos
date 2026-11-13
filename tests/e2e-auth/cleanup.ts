@@ -43,6 +43,7 @@ ${[
   "live_pending_changes",
   "live_change_events",
   "live_control_loss",
+  "live_handover_offers",
   "meeting_live_events",
 ]
   .map(

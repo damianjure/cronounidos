@@ -59,6 +59,7 @@ import {
   dismissControlLoss,
   controlLive,
   handOverLive,
+  answerLiveHandover,
   interruptLive,
   operateLive,
   readLiveCandidates,
@@ -540,6 +541,17 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
     setPending(true);
     try {
       const result = await setLiveSubstitute(initial.meetingId, userId || null);
+      if (!result.ok) setMessage(result.message);
+      await refresh();
+    } finally {
+      if (mounted.current) setPending(false);
+    }
+  }
+  async function answerHandover(answer: "accept" | "decline") {
+    if (pending || !online) return;
+    setPending(true);
+    try {
+      const result = await answerLiveHandover(initial.meetingId, answer);
       if (!result.ok) setMessage(result.message);
       await refresh();
     } finally {
@@ -1315,13 +1327,13 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                       onChange={(e) => void handOver(e.target.value)}
                     >
                       <option value="" disabled>
-                        Elegir Programa o Admin
+                        Elegir quién recibe
                       </option>
                       {candidates
                         .filter((c) => c.name)
                         .map((c) => (
                           <option key={c.userId} value={c.userId}>
-                            {c.name}
+                            {c.detail ? `${c.name} · ${c.detail}` : c.name}
                           </option>
                         ))}
                     </select>
@@ -1332,6 +1344,54 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           )}
         </section>
       )}
+      {snapshot.canOperate &&
+        snapshot.status === "running" &&
+        relay?.handover.pending &&
+        (relay.handover.toMe || relay.handover.byMe) && (
+          <section
+            className="notice live-control-offer"
+            aria-label="Cesión del control"
+            data-testid="live-handover-offer"
+          >
+            {relay.handover.toMe ? (
+              <>
+                <p role="status">
+                  <strong>Te ofrecen el control del vivo.</strong> Hasta que
+                  aceptes, lo sigue teniendo quien lo cedió.
+                  {` Vence en ${relay.handover.secondsLeft} s.`}
+                </p>
+                <Button
+                  disabled={pending || !online}
+                  onClick={() => void answerHandover("accept")}
+                >
+                  Aceptar el control
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={pending || !online}
+                  onClick={() => void answerHandover("decline")}
+                >
+                  Ahora no
+                </Button>
+              </>
+            ) : (
+              <>
+                <p role="status">
+                  Esperando que {relay.handover.toName ?? "la persona"} acepte
+                  el control. Seguís con el control hasta que lo haga.
+                  {` Vence en ${relay.handover.secondsLeft} s.`}
+                </p>
+                <Button
+                  variant="outline"
+                  disabled={pending || !online}
+                  onClick={() => void answerHandover("decline")}
+                >
+                  Cancelar la cesión
+                </Button>
+              </>
+            )}
+          </section>
+        )}
       {relay?.controlRevoked && (
         <section
           className="notice live-control-lost"

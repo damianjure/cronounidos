@@ -137,8 +137,16 @@ const control = async (u: string, meetingId: string) =>
     isMe: boolean;
     hasController: boolean;
   };
-const handOver = (u: string | null, meetingId: string, to: string) =>
+// E15 T9: handing over is an offer; the recipient accepts with one tap.
+const offer = (u: string | null, meetingId: string, to: string) =>
   rpc(u, "hand_over_live_control", [meetingId, to]);
+const accept = (u: string, meetingId: string) =>
+  rpc(u, "accept_live_handover", [meetingId]);
+async function handOver(u: string | null, meetingId: string, to: string) {
+  const r = await offer(u, meetingId, to);
+  await accept(to, meetingId);
+  return r;
+}
 
 it("the controller hands control to a Producción account and the console follows", async () => {
   const { m, s } = await running();
@@ -151,7 +159,11 @@ it("the controller hands control to a Producción account and the console follow
   const events = await db.query<{ action: string }>(
     `select action from private.live_control_events where meeting_id='${m.meetingId}' order by id`,
   );
-  expect(events.rows.map((r) => r.action)).toEqual(["start", "handover"]);
+  expect(events.rows.map((r) => r.action)).toEqual([
+    "start",
+    "handover_offer",
+    "handover",
+  ]);
 });
 it("only Producción or Admin accounts can receive control (A25)", async () => {
   const { m } = await running();
@@ -227,4 +239,190 @@ select private.ensure_base_teams('${org}');`);
   );
   await handOver(operator, m.meetingId, lead);
   expect((await control(lead, m.meetingId)).isMe).toBe(true);
+});
+
+// ---- E15 T9: handover needs the recipient's tap (P15) ----
+type HandoverState = {
+  pending: boolean;
+  toMe: boolean;
+  byMe: boolean;
+  toName: string | null;
+  secondsLeft: number;
+};
+const handoverOf = async (u: string, meetingId: string) =>
+  (
+    (await rpc(u, "get_live_relay", [meetingId])) as {
+      handover: HandoverState;
+    }
+  ).handover;
+const ageOffer = (meetingId: string, seconds: number) =>
+  db.exec(
+    `update private.live_handover_offers set offered_at = offered_at - interval '${seconds} seconds' where meeting_id='${meetingId}'`,
+  );
+let nextUser = 200;
+// A Responsable of another team (not Programa) with the live faculty on.
+async function teamResponsible(name: string, email: string) {
+  const user = id(nextUser++);
+  const personId = person(nextUser);
+  await db.exec(`insert into auth.users(id,email) values ('${user}','${email}');
+update public.profiles set approved_at=now(), display_name='${name}' where user_id='${user}';
+insert into public.memberships(org_id,user_id,status) values ('${org}','${user}','approved');
+insert into public.people(id,org_id,first_name,last_name) values ('${personId}','${org}','${name}','Equipo');
+update public.profiles set org_id='${org}', person_id='${personId}' where user_id='${user}';
+insert into public.area_roles(org_id,user_id,team_id,level) select '${org}','${user}',id,'responsible' from public.teams where org_id='${org}' and area_key='music';
+insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values ('${org}','${user}','operate_live',null)`);
+  return { user, personId };
+}
+const confirmPerson = (meetingId: string, personId: string) =>
+  db.exec(
+    `insert into public.assignments(org_id,meeting_id,block_id,person_id,status) select '${org}','${meetingId}',b.id,'${personId}','confirmed' from public.meeting_blocks b join public.meetings m on m.published_revision_id=b.revision_id where m.id='${meetingId}' order by b.sort_order limit 1`,
+  );
+
+it("E15 T9: an offer does not move the control until the recipient accepts", async () => {
+  const { m } = await running();
+  await offer(operator, m.meetingId, production);
+  expect((await control(operator, m.meetingId)).isMe).toBe(true);
+  expect((await control(production, m.meetingId)).isMe).toBe(false);
+  expect(await handoverOf(production, m.meetingId)).toMatchObject({
+    pending: true,
+    toMe: true,
+    byMe: false,
+  });
+  expect(await handoverOf(operator, m.meetingId)).toMatchObject({
+    pending: true,
+    toMe: false,
+    byMe: true,
+  });
+  await accept(production, m.meetingId);
+  expect((await control(production, m.meetingId)).isMe).toBe(true);
+  expect((await handoverOf(operator, m.meetingId)).pending).toBe(false);
+});
+it("E15 T9: only the recipient accepts; someone else changes nothing", async () => {
+  const { m } = await running();
+  await offer(operator, m.meetingId, production);
+  for (const who of [admin, operator, reader]) {
+    const r = (await accept(who, m.meetingId).catch(() => ({ ok: false }))) as {
+      ok: boolean;
+    };
+    expect(r.ok).toBe(false);
+  }
+  expect((await control(operator, m.meetingId)).isMe).toBe(true);
+});
+it("E15 T9: declining or cancelling leaves the control with who offered", async () => {
+  const { m } = await running();
+  await offer(operator, m.meetingId, production);
+  await rpc(production, "decline_live_handover", [m.meetingId]);
+  expect((await control(operator, m.meetingId)).isMe).toBe(true);
+  expect((await handoverOf(operator, m.meetingId)).pending).toBe(false);
+  await expect(accept(production, m.meetingId)).resolves.toMatchObject({
+    ok: false,
+  });
+  await offer(operator, m.meetingId, production);
+  await rpc(operator, "decline_live_handover", [m.meetingId]);
+  expect((await handoverOf(production, m.meetingId)).pending).toBe(false);
+  await expect(
+    rpc(reader, "decline_live_handover", [m.meetingId]),
+  ).rejects.toThrow();
+});
+it("E15 T9: without an answer the offer expires after 2 minutes and the control stays", async () => {
+  const { m } = await running();
+  await offer(operator, m.meetingId, production);
+  await ageOffer(m.meetingId, 100);
+  const left = (await handoverOf(operator, m.meetingId)).secondsLeft;
+  expect(left).toBeGreaterThan(0);
+  expect(left).toBeLessThanOrEqual(20);
+  await ageOffer(m.meetingId, 30);
+  expect((await handoverOf(operator, m.meetingId)).pending).toBe(false);
+  await expect(accept(production, m.meetingId)).resolves.toMatchObject({
+    ok: false,
+    reason: "no_offer",
+  });
+  expect((await control(operator, m.meetingId)).isMe).toBe(true);
+});
+it("E15 T9: anyone enabled can still take the control while an offer is pending, and the offer dies", async () => {
+  const { m } = await running();
+  await offer(operator, m.meetingId, production);
+  await rpc(admin, "take_live_control", [m.meetingId]);
+  expect((await control(admin, m.meetingId)).isMe).toBe(true);
+  expect((await handoverOf(production, m.meetingId)).pending).toBe(false);
+  await expect(accept(production, m.meetingId)).resolves.toMatchObject({
+    ok: false,
+  });
+  expect((await control(admin, m.meetingId)).isMe).toBe(true);
+});
+it("E15 T9: a new offer replaces the previous one", async () => {
+  const { m } = await running();
+  await offer(operator, m.meetingId, production);
+  await offer(operator, m.meetingId, admin);
+  await expect(accept(production, m.meetingId)).resolves.toMatchObject({
+    ok: false,
+  });
+  await accept(admin, m.meetingId);
+  expect((await control(admin, m.meetingId)).isMe).toBe(true);
+});
+it("E15 T9: a Responsable of another team is a candidate only once confirmed in that meeting", async () => {
+  const { user, personId } = await teamResponsible("Rita", "rita@ejemplo.test");
+  const { m } = await running();
+  const ids = async () =>
+    (
+      (await rpc(operator, "live_control_candidates", [m.meetingId])) as {
+        userId: string;
+      }[]
+    ).map((r) => r.userId);
+  expect(await ids()).not.toContain(user);
+  await expect(offer(operator, m.meetingId, user)).rejects.toThrow(
+    /Invalid recipient/,
+  );
+  await confirmPerson(m.meetingId, personId);
+  expect(await ids()).toContain(user);
+  await handOver(operator, m.meetingId, user);
+  expect((await control(user, m.meetingId)).isMe).toBe(true);
+  // Confirmed in another meeting does not count.
+  const other2 = await running();
+  await expect(offer(operator, other2.m.meetingId, user)).rejects.toThrow(
+    /Invalid recipient/,
+  );
+});
+it("E15 T9: two candidates with the same name are told apart by team and masked email", async () => {
+  const a = await teamResponsible("Sofía", "sofia.uno@ejemplo.test");
+  const b = await teamResponsible("Sofía", "otra.sofia@ejemplo.test");
+  const { m } = await running();
+  await confirmPerson(m.meetingId, a.personId);
+  await confirmPerson(m.meetingId, b.personId);
+  const rows = (await rpc(operator, "live_control_candidates", [
+    m.meetingId,
+  ])) as { userId: string; name: string; detail: string }[];
+  const sofias = rows.filter((r) => r.name === "Sofía");
+  expect(sofias).toHaveLength(2);
+  expect(new Set(sofias.map((r) => r.detail)).size).toBe(2);
+  for (const s of sofias) {
+    expect(s.detail).toContain("***@ejemplo.test");
+    expect(s.detail).not.toContain("sofia.uno");
+    expect(s.detail).not.toContain("otra.sofia");
+  }
+});
+it("E15 T9: Administración can offer a free control; outsiders learn nothing; anon has no access", async () => {
+  const { m } = await running();
+  await rpc(operator, "release_live_control", [m.meetingId]);
+  await expect(offer(admin, m.meetingId, production)).resolves.toBeTruthy();
+  await accept(production, m.meetingId);
+  expect((await control(production, m.meetingId)).isMe).toBe(true);
+  // Someone with no access to this meeting sees the same error either way.
+  await expect(accept(outsider, m.meetingId)).rejects.toThrow(/Forbidden/);
+  const idle = await meeting();
+  await expect(accept(outsider, idle.meetingId)).rejects.toThrow(/Forbidden/);
+  for (const fn of ["accept_live_handover", "decline_live_handover"])
+    await expect(rpc(null, fn, [m.meetingId])).rejects.toThrow();
+  await expect(
+    db.query("select * from private.live_handover_offers"),
+  ).resolves.toBeTruthy();
+});
+it("E15 T9: the recipient's name is hidden from readers who do not operate the live", async () => {
+  const { m } = await running();
+  await offer(operator, m.meetingId, production);
+  expect((await handoverOf(reader, m.meetingId)).toName).toBeNull();
+  expect((await handoverOf(operator, m.meetingId)).toName).not.toBeNull();
+  await expect(
+    rpc(reader, "live_control_candidates", [m.meetingId]),
+  ).rejects.toThrow();
 });

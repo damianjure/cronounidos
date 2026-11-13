@@ -144,8 +144,9 @@ export async function clearLiveMessage(
     ? { ok: false, message: "No se pudo quitar el mensaje del escenario." }
     : { ok: true };
 }
-export type LiveCandidate = { userId: string; name: string };
-// Accounts that can receive control: Producción or Admin only (A25).
+export type LiveCandidate = { userId: string; name: string; detail: string };
+// Who can receive control (E15 T9): Admin, Responsables, and confirmed
+// Integrantes or team Responsables; `detail` tells equal names apart.
 export async function readLiveCandidates(
   meetingId: string,
 ): Promise<LiveCandidate[]> {
@@ -157,7 +158,13 @@ export async function readLiveCandidates(
   });
   if (error) return [];
   return z
-    .array(z.object({ userId: z.uuid(), name: z.string() }))
+    .array(
+      z.object({
+        userId: z.uuid(),
+        name: z.string(),
+        detail: z.string().default(""),
+      }),
+    )
     .catch([])
     .parse(data);
 }
@@ -182,13 +189,43 @@ export async function handOverLive(
     return {
       ok: false,
       message: error.message.includes("Invalid recipient")
-        ? "El control solo se cede a una persona con rol Producción o Admin."
+        ? "Esa persona no puede recibir el control: tiene que estar confirmada en esta reunión y tener la facultad de vivo."
         : error.message.includes("Not the controller")
           ? "Ya no tenés el control del vivo."
           : "No se pudo ceder el control. Revisá tu conexión y permisos.",
     };
   }
   revalidatePath(`/en-vivo/${meetingId}`);
+  return { ok: true };
+}
+// E15 T9: the recipient's tap (or who offered cancelling it).
+export async function answerLiveHandover(
+  meetingId: string,
+  answer: "accept" | "decline",
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  if (!z.uuid().safeParse(meetingId).success)
+    return { ok: false, message: "Operación inválida." };
+  const access = await requireAccess();
+  if (access.state !== "approved")
+    return { ok: false, message: "Sesión no autorizada." };
+  const { data, error } = await access.client.rpc(
+    answer === "accept" ? "accept_live_handover" : "decline_live_handover",
+    { p_meeting: meetingId },
+  );
+  if (error) {
+    await recordLiveError(access, "control", "handover", meetingId);
+    return {
+      ok: false,
+      message: "No se pudo responder a la cesión. Revisá tu conexión.",
+    };
+  }
+  const parsed = z.object({ ok: z.boolean() }).safeParse(data);
+  revalidatePath(`/en-vivo/${meetingId}`);
+  if (parsed.success && !parsed.data.ok)
+    return {
+      ok: false,
+      message: "La cesión ya no está vigente: venció o cambió el control.",
+    };
   return { ok: true };
 }
 export type LiveControlResult =
