@@ -490,4 +490,87 @@ describe("answering and cancelling offers", () => {
       await expect(history(null)).rejects.toThrow();
     });
   });
+
+  describe("an account that already exists", () => {
+    /** An approved account that is Integrante of music, then invited as `level`. */
+    async function existing(n: number, level: string) {
+      await w.db.exec(
+        `insert into auth.users(id,email,email_confirmed_at) values('${acct(n)}','${mailN(n)}',now());
+         update public.profiles set first_name='Persona',last_name='R${n}',display_name='Persona R${n}' where user_id='${acct(n)}';
+         insert into public.people(id,org_id,first_name,last_name) values('${perm(n)}','${org}','Persona','R${n}');
+         insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${t.music}','${perm(n)}');
+         insert into public.memberships(org_id,user_id,status) values('${org}','${acct(n)}','approved');`,
+      );
+      await w.as(
+        U.admin,
+        `select public.save_member_access('${org}','${acct(n)}','${perm(n)}',null,'[{"team":"${t.music}","level":"collaborator"}]'::jsonb)`,
+      );
+      const req = (
+        await w.as<{ r: string }>(
+          U.admin,
+          `select public.invite_person_access('${org}','${perm(n)}','${mailN(n)}',null,'[{"team":"${t.music}","level":"${level}"}]'::jsonb) r`,
+        )
+      ).rows[0].r;
+      const c = (
+        await w.as<{ r: { attemptId: string } }>(
+          U.admin,
+          `select public.claim_directory_invitation('${org}','${req}') r`,
+        )
+      ).rows[0].r;
+      await w.as(
+        U.admin,
+        `select public.finish_directory_invitation('${org}','${req}','${c.attemptId}','${acct(n)}',true)`,
+      );
+    }
+
+    it("going from Integrante to Responsable is an offer: nothing changes until accepted", async () => {
+      await existing(301, "responsible");
+      await rpc(acct(301), "select public.claim_my_invitation() r");
+      expect(await rolesOf(301)).toEqual(["music:collaborator"]);
+      const o = await offerOf(301, t.music);
+      expect(await respond(301, o, true)).toMatchObject({ ok: true });
+      expect(await rolesOf(301)).toEqual(["music:responsible"]);
+    });
+
+    it("rejecting the raise keeps the level it had", async () => {
+      await existing(302, "responsible");
+      const o = await offerOf(302, t.music);
+      expect(await respond(302, o, false)).toMatchObject({ ok: true });
+      expect(await rolesOf(302)).toEqual(["music:collaborator"]);
+    });
+
+    it("lowering a level or leaving a team applies at once and tells the person; raising or repeating does not", async () => {
+      const set = (areas: string) =>
+        w.as(
+          U.admin,
+          `select public.save_member_access('${org}','${acct(301)}','${perm(301)}',null,'${areas}'::jsonb)`,
+        );
+      const noticesNow = () => notices(acct(301), "access_reduced");
+      await set(`[{"team":"${t.music}","level":"responsible"}]`);
+      expect(await noticesNow()).toBe(0);
+      await set(`[{"team":"${t.music}","level":"collaborator"}]`);
+      expect(await rolesOf(301)).toEqual(["music:collaborator"]);
+      expect(await noticesNow()).toBe(1);
+      await set(`[{"team":"${t.music}","level":"collaborator"}]`);
+      expect(await noticesNow()).toBe(1);
+      await set("[]");
+      expect(await rolesOf(301)).toEqual([]);
+      expect(await noticesNow()).toBe(2);
+    });
+
+    it("a non administrator cannot use the editor, and editing oneself notices nothing", async () => {
+      await expect(
+        w.as(
+          U.musicResp,
+          `select public.save_member_access('${org}','${acct(301)}','${perm(301)}',null,'[]'::jsonb)`,
+        ),
+      ).rejects.toThrow();
+      const before = await notices(id(U.admin), "access_reduced");
+      await w.as(
+        U.admin,
+        `select public.save_member_access('${org}','${id(U.admin)}',null,'admin','[]'::jsonb)`,
+      );
+      expect(await notices(id(U.admin), "access_reduced")).toBe(before);
+    });
+  });
 });

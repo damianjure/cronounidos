@@ -10,11 +10,11 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 Especificación y registro: [odd/tasks/v2-e16-invitaciones-mixtas.md](../odd/tasks/v2-e16-invitaciones-mixtas.md). Plan: [V2-PLAN-ETAPAS-12-21](V2-PLAN-ETAPAS-12-21.md) §7. **No se aplicó nada a producción ni a ninguna base (Docker apagado: solo PGlite).**
 
-- **Hecho (T2 a T6):** tabla `invitation_team_offers` con conversión de invitaciones pendientes; el canje (`claim_my_invitation`, `redeem_member_link`, `approve_directory_request`) crea ofertas y solo Administración y Pastor entran directos; `respond_invitation_offer`, `cancel_invitation_offer`, `my_invitation_offers`; bandeja única en Inicio; avisos de aceptación, rechazo, cancelación y activación; `invitation_history` y su pantalla en Administración.
-- **Migraciones nuevas (no aplicadas a producción):** `20261122090000`, `100000`, `105000`, `110000`, `120000`. Todas pasaron por `rls-reviewer` sin hallazgos altos pendientes; T2 y T3 además con verificación independiente.
+- **Hecho (T2 a T7):** tabla `invitation_team_offers` con conversión de invitaciones pendientes; el canje (`claim_my_invitation`, `redeem_member_link`, `approve_directory_request`) crea ofertas y solo Administración y Pastor entran directos; `respond_invitation_offer`, `cancel_invitation_offer`, `my_invitation_offers`; bandeja única en Inicio; avisos de aceptación, rechazo, cancelación y activación; `invitation_history` y su pantalla en Administración; `save_member_access` avisa al bajar de nivel o sacar de un equipo (`access_reduced`).
+- **Migraciones nuevas (no aplicadas a producción):** `20261122090000`, `100000`, `105000`, `110000`, `120000`, `125000`, `130000`. Todas pasaron por `rls-reviewer` sin hallazgos altos pendientes; T2 y T3 además con verificación independiente.
 - **Verificado:** `npm run check` y `npm run test:rls` en verde; cada regla nueva arrancó con prueba en rojo. Pruebas antiguas cambiadas a propósito (ya no hay entrada directa de equipos).
 - **No verificado:** carrera real aceptar/cancelar (`test:concurrency`, requiere Docker); pantallas en navegador; E2E.
-- **No hecho aún:** T1 (conteo en producción, requiere «sí» del propietario), T7 a T10.
+- **No hecho aún:** T1 (conteo en producción, requiere «sí» del propietario), T8 a T10.
 
 ### E14 · Recorridos con datos de prueba — 12/11/2026 (rama `integ/v2-e12-e13`, solo documentos; la rama está subida a origin)
 

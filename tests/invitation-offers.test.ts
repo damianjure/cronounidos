@@ -103,6 +103,11 @@ describe("invitation notices", () => {
       title: "Se canceló tu invitación a Sonido",
     });
   });
+  it("tell the person that a level was lowered or a team left", () => {
+    expect(noticeText(notice("access_reduced"))).toMatchObject({
+      title: "Cambió tu acceso a Sonido",
+    });
+  });
   it("tell who invited that the account was activated", () => {
     expect(noticeText(notice("invitation_activated"))).toMatchObject({
       title: "Ana Pérez completó su cuenta",
