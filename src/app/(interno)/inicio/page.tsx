@@ -36,7 +36,11 @@ import {
 import { respondInvitation } from "../ensayos/actions";
 import { InvitationOffers } from "@/components/invitation-offers";
 import { ResponsibleProposals } from "@/components/responsible-proposals";
-import { offerList, offerResultMessage } from "@/lib/invitation-offers";
+import {
+  offerList,
+  offerResultMessage,
+  responsibleResultMessage,
+} from "@/lib/invitation-offers";
 import { loadNavContext } from "@/lib/nav-context";
 import { isProducer } from "@/lib/nav";
 import { areaOverviewSchema } from "@/lib/area-prep";
@@ -52,9 +56,11 @@ export const metadata = { title: "Inicio" };
 export default async function Dashboard({
   searchParams,
 }: {
-  searchParams?: Promise<{ oferta?: string }>;
+  searchParams?: Promise<{ oferta?: string; responsable?: string }>;
 }) {
-  const offerResult = offerResultMessage((await searchParams)?.oferta);
+  const query = await searchParams;
+  const offerResult = offerResultMessage(query?.oferta);
+  const responsibleResult = responsibleResultMessage(query?.responsable);
   const access = await requireAccess();
   if (access.state !== "approved") return null;
   await resumeMemberLink();
@@ -416,6 +422,21 @@ export default async function Dashboard({
     canEdit && !!nextMeeting && !!nextCard && !hideNextCard && todo.length > 0;
   return (
     <>
+      {responsibleResult ? (
+        <div
+          className={`notice${responsibleResult.ok ? "" : " error"}`}
+          role="status"
+        >
+          <p>{responsibleResult.text}</p>
+          {responsibleResult.links.map((l) => (
+            <p key={l.href}>
+              <Link className="link-action" href={l.href}>
+                {l.label}
+              </Link>
+            </p>
+          ))}
+        </div>
+      ) : null}
       <ResponsibleProposals proposals={proposals} />
       {offerResult ? (
         <p

@@ -38,6 +38,7 @@ const messages: Record<string, string> = {
   "equipo-creado": "Equipo creado.",
   responsable:
     "Listo. Si nombraste a alguien, la persona tiene que aceptar antes de que el equipo pase a ser autónomo; hasta entonces sigue como estaba.",
+  "propuesta-retirada": "Propuesta retirada. El equipo sigue como estaba.",
   autorizado: "Autorización de Programa actualizada.",
 };
 
@@ -155,11 +156,24 @@ export default async function AreaTeam({
     .filter((x) => x.id !== area.teamId)
     .map((x) => ({ id: x.id as string, name: x.name as string }))
     .sort((x, y) => x.name.localeCompare(y.name, "es"));
+  // R-11: who was proposed as Responsable and has not answered yet.
+  const proposalRead = await a.client
+    .from("team_responsible_proposals")
+    .select("id,user_id")
+    .eq("team_id", area.teamId)
+    .eq("status", "pending");
+  const pendingProposal =
+    ((proposalRead.data ?? []) as { id: string; user_id: string }[])[0] ?? null;
   const faculties = facultiesFor(t.isProgramTeam);
   const namable = [
     ...t.members.filter((m) => m.level === "collaborator"),
     ...t.candidates,
   ].sort((x, y) => x.name.localeCompare(y.name, "es"));
+  const proposedName = pendingProposal
+    ? ([...t.members, ...t.candidates].find(
+        (x) => x.userId === pendingProposal.user_id,
+      )?.name ?? "Una persona")
+    : null;
   return (
     <>
       <div className="page-heading">
@@ -171,7 +185,7 @@ export default async function AreaTeam({
               : "Este equipo no tiene Responsable: desde acá decidís qué puede hacer cada Integrante y nombrás a su Responsable."}{" "}
             {t.canNameResponsible
               ? "No podés crear cuentas."
-              : "No podés crear cuentas ni nombrar responsables: eso lo hace Admin."}
+              : "No podés crear cuentas ni nombrar responsables: eso lo hace Administración."}
           </p>
         </div>
         <Link
@@ -220,6 +234,9 @@ export default async function AreaTeam({
       />
       <section className="panel" aria-labelledby="members-title">
         <h2 id="members-title">Personas del área</h2>
+        {t.members.length === 0 && (
+          <p className="muted">Todavía no hay personas en el área.</p>
+        )}
         <ul className="member-list">
           {t.members.map((m) => (
             <li key={m.userId}>
@@ -253,11 +270,24 @@ export default async function AreaTeam({
                 </form>
               )}
               {m.level === "collaborator" && t.canManageMembers && (
-                <form action={removeAreaMember}>
-                  <input type="hidden" name="team" value={area.teamId} />
-                  <input type="hidden" name="user" value={m.userId} />
-                  <SubmitButton variant="ghost">Quitar del área</SubmitButton>
-                </form>
+                <details>
+                  <summary>Quitar del área</summary>
+                  <p className="muted">
+                    {m.name} deja de ver el área y pierde{" "}
+                    {m.faculties.length === 1
+                      ? "su facultad activa"
+                      : `sus ${m.faculties.length} facultades activas`}
+                    . No se borran sus asignaciones ni su historial, y puede
+                    volver a sumarse cuando quieras.
+                  </p>
+                  <form action={removeAreaMember}>
+                    <input type="hidden" name="team" value={area.teamId} />
+                    <input type="hidden" name="user" value={m.userId} />
+                    <SubmitButton variant="outline">
+                      Confirmar: quitar a {m.name} del área
+                    </SubmitButton>
+                  </form>
+                </details>
               )}
               {m.level === "responsible" && t.canNameResponsible && (
                 <form action={setTeamResponsible}>
@@ -292,6 +322,26 @@ export default async function AreaTeam({
             equipo se gestiona como hasta ahora; al aceptar pasa a ser autónomo
             y conserva las facultades de sus Integrantes.
           </p>
+          {pendingProposal && (
+            <div className="notice" role="status">
+              <p>
+                Propuesta pendiente: <strong>{proposedName}</strong>. Todavía no
+                respondió; hasta entonces el equipo sigue como estaba.
+              </p>
+              <form action={setTeamResponsible}>
+                <input type="hidden" name="team" value={area.teamId} />
+                <input
+                  type="hidden"
+                  name="user"
+                  value={pendingProposal.user_id}
+                />
+                <input type="hidden" name="retire" value="1" />
+                <SubmitButton variant="outline">
+                  Retirar la propuesta
+                </SubmitButton>
+              </form>
+            </div>
+          )}
           <form action={setTeamResponsible}>
             <input type="hidden" name="team" value={area.teamId} />
             <input type="hidden" name="enabled" value="on" />

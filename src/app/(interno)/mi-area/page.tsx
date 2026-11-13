@@ -224,6 +224,23 @@ export default async function MyArea({
       ) : meetings.length === 0 && !requestedMissing && !requestedFailed ? (
         <section className="panel">
           <p className="muted">No hay próximas reuniones para preparar.</p>
+          {areas.length > 1 && (
+            <nav aria-label="Áreas">
+              <ul className="area-team-list">
+                {areas.map((x) => (
+                  <li key={x.id}>
+                    <Link
+                      href={`/mi-area?area=${x.id}`}
+                      className="area-team-link"
+                      aria-current={x.id === area.id ? "page" : undefined}
+                    >
+                      {x.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
         </section>
       ) : (
         <>
