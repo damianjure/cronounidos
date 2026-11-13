@@ -27,8 +27,20 @@ Rama `integ/v2-e12-e13` (E12 + E13 integradas). Stack Supabase local, datos fict
 
 - **T6, lector de pantalla** («Cargando la agenda» tras cargar): requiere VoiceOver con una persona.
 - **T7, Google real**: requiere que el propietario configure el proveedor en un Supabase de prueba exclusivo.
-- **T8, producción (solo lectura)**: requiere «sí» explícito del propietario.
 - **Vivo sin red** (controles deshabilitados sin conexión): no se cortó la red en el navegador; lo cubre `live-control.spec.ts`. Sin controlador (nadie con el control) tampoco se recorrió. Avisos «Canción agregada» y «Disponibilidad actualizada», avatar, escritorio y tema oscuro manual: sin recorrer.
+
+## T8 — Producción, solo lectura (con «sí» del propietario, 12/11/2026)
+
+Proyecto «Crono Unidos» (`ivmhgizuofxdvvvzdxnl`); solo `select`, el listado de migraciones y el asesor de seguridad. No se tocó el proyecto «cajachica» ni se escribió nada.
+
+- **Brecha de despliegue:** cerrada. Producción tiene 186 migraciones, la última `20261119120000`; el repositorio tiene las mismas 186 hasta esa versión. Las 3 migraciones de E12 (`20261119130000`, `20261120090000`, `20261120100000`) **no están aplicadas**: es el único desfase y requiere decisión del propietario.
+- **Facultades de Integrante (etapa 2):** hay 3 cuentas aprobadas. Una es de Programa (Responsable y Colaborador, con todas las facultades), una es administradora y una tiene solo `read_agenda`, sin facultades individuales. El respaldo `private.legacy_access_backup_*` guarda 1 permiso, 0 roles especiales, 0 roles de área y `legacy_access_unmapped` está vacío: no hay accesos viejos sin mapear. No se puede demostrar que las facultades del Integrante «se dieron a mano», porque no hay registro; lo comprobable es que hoy no hay facultades individuales y que nada quedó sin mapear.
+- **Avisos del asesor de seguridad** (3 de nivel WARN, más 1 informativo):
+  1. `anon_security_definer_function_executable`: 2 funciones públicas, `public_agenda` y `public_now`; es la agenda pública, intencional.
+  2. `authenticated_security_definer_function_executable`: 189 funciones que cualquier cuenta ingresada puede invocar por la API; el control de permisos está dentro de cada función. Requiere el repaso de `rls-reviewer` para confirmar que ninguna omite la verificación; no se hizo aquí.
+  3. `auth_leaked_password_protection`: la protección contra contraseñas filtradas está desactivada; se activa en el panel de Supabase (Authentication), lo decide el propietario.
+  - Informativo: 28 tablas del esquema `private` con RLS y sin políticas (acceso solo por funciones; esperado).
+- Datos reales vistos: 3 cuentas, 13 personas, reuniones: 1 cancelada, 3 borrador, 1 finalizada, 2 publicadas.
 
 ## Datos de prueba locales usados
 
