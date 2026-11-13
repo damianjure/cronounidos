@@ -492,6 +492,9 @@ export function MeetingEditor({
     endDate,
     totalMinutes,
     published: Boolean(snapshot.publishedRevisionId),
+    unpublishedChanges:
+      snapshot.revisionId !== null &&
+      snapshot.revisionId !== snapshot.publishedRevisionId,
     busy,
     dirty,
   });

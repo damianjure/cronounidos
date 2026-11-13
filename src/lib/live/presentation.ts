@@ -18,5 +18,16 @@ export function startOffsetLabel(seconds: number) {
 // different day. Keep that fact distinct from the hero's start warning.
 export function closingOffsetLabel(seconds: number) {
   if (Math.abs(seconds) < 60) return "En hora";
+  // A difference of a day or more is a meeting planned for another date, not
+  // a closure «394 h» late.
+  if (Math.abs(seconds) >= 24 * 3600) return "Planificada para otro día";
   return `${minutesLabel(Math.abs(seconds))} ${seconds > 0 ? "demorado" : "adelantado"}`;
+}
+
+// The select already shows the current substitute as its selected option; the
+// list must not offer the same person again (nor people without a name).
+export function substituteCandidates<
+  T extends { name: string | null | undefined },
+>(candidates: T[], currentName: string | null | undefined) {
+  return candidates.filter((c) => c.name && c.name !== currentName);
 }

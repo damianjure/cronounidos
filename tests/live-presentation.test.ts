@@ -3,6 +3,7 @@ import {
   rhythmLabel,
   startOffsetLabel,
   closingOffsetLabel,
+  substituteCandidates,
 } from "@/lib/live/presentation";
 import { liveFocus, liveSnapshot, liveTiming } from "@/lib/live/model";
 const initial = liveSnapshot.parse({
@@ -56,4 +57,27 @@ it("does not call free time overtime", () => {
 
 it("does not call a much earlier closure a meeting planned for another day", () => {
   expect(closingOffsetLabel(-13 * 3600)).toBe("13 h adelantado");
+});
+
+it("does not report hundreds of hours when the meeting was planned for another day", () => {
+  expect(closingOffsetLabel(394 * 3600 + 36 * 60)).toBe(
+    "Planificada para otro día",
+  );
+  expect(closingOffsetLabel(-30 * 3600)).toBe("Planificada para otro día");
+  expect(closingOffsetLabel(23 * 3600)).toBe("23 h demorado");
+});
+
+it("does not repeat the current substitute in the list of candidates", () => {
+  const list = [
+    { userId: "a", name: "Ana Ficticia" },
+    { userId: "b", name: "Beto Ficticio" },
+    { userId: "c", name: null },
+  ];
+  expect(
+    substituteCandidates(list, "Ana Ficticia").map((c) => c.userId),
+  ).toEqual(["b"]);
+  expect(substituteCandidates(list, null).map((c) => c.userId)).toEqual([
+    "a",
+    "b",
+  ]);
 });

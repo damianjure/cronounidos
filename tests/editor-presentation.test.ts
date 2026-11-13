@@ -74,6 +74,25 @@ describe("editor heading summary", () => {
       publication: "La versión publicada no cambia hasta que publiques.",
     });
   });
+  it("says «Publicada» when the draft has no changes beyond the published version", () => {
+    expect(
+      editorHeadingSummary({
+        ...base,
+        published: true,
+        unpublishedChanges: false,
+      }),
+    ).toMatchObject({
+      draftBadge: "Publicada · sin cambios pendientes",
+      publication: "",
+    });
+    expect(
+      editorHeadingSummary({
+        ...base,
+        published: true,
+        unpublishedChanges: true,
+      }).draftBadge,
+    ).toBe("Borrador · hay versión publicada");
+  });
   it("forecasts the planned end, marking another day", () => {
     expect(editorHeadingSummary(base).endForecast).toBe(
       "Finalización prevista 11:05 · 65 min",

@@ -23,6 +23,7 @@ import {
   rhythmLabel,
   startOffsetLabel,
   closingOffsetLabel,
+  substituteCandidates,
 } from "@/lib/live/presentation";
 import { freeTimeLabel, guestLabel, resourceHref } from "@/lib/agenda/model";
 import {
@@ -907,13 +908,14 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                       {relay?.substituteName && (
                         <option value="none">Quitar suplente</option>
                       )}
-                      {candidates
-                        .filter((c) => c.name)
-                        .map((c) => (
-                          <option key={c.userId} value={c.userId}>
-                            {c.name}
-                          </option>
-                        ))}
+                      {substituteCandidates(
+                        candidates,
+                        relay?.substituteName,
+                      ).map((c) => (
+                        <option key={c.userId} value={c.userId}>
+                          {c.name}
+                        </option>
+                      ))}
                     </select>
                   </label>
                 )}
