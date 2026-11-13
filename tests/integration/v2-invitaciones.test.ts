@@ -92,6 +92,12 @@ const rolesOf = async (n: number) =>
       `select (case team_id when '${t.music}' then 'music' when '${t.sound}' then 'sound' when '${t.program}' then 'program' else team_id::text end)||':'||level k from public.area_roles where user_id='${user(n)}' order by 1`,
     )
   ).rows.map((r) => r.k);
+const offerRows = async (n: number) =>
+  (
+    await w.db.query<{ team: string; created_by: string; status: string }>(
+      `select case team_id when '${t.music}' then 'music' when '${t.sound}' then 'sound' when '${t.program}' then 'program' end team, created_by::text, status from public.invitation_team_offers where user_id='${user(n)}' order by 1`,
+    )
+  ).rows;
 const has = async (n: number, table: string) =>
   (await w.db.query(`select 1 from public.${table} where user_id='${user(n)}'`))
     .rows.length > 0;
@@ -383,7 +389,7 @@ describe("the lifecycle for those who invite without being administrators", () =
 });
 
 describe("claiming an invitation", () => {
-  it("a team Responsable's invitation gives that Integrante access, attributed to the inviter", async () => {
+  it("a team Responsable's invitation leaves that Integrante an offer attributed to the inviter, not access", async () => {
     await newPerson(80, t.music);
     const req = await invite(
       U.musicResp,
@@ -396,11 +402,11 @@ describe("claiming an invitation", () => {
     await send(U.musicResp, req, 80);
     expect(await claim(80)).toMatchObject({ approved: true });
     expect(await status(req)).toBe("approved");
-    expect(await rolesOf(80)).toEqual(["music:collaborator"]);
-    const g = await w.db.query<{ by: string }>(
-      `select distinct granted_by::text by from public.area_roles where user_id='${user(80)}'`,
-    );
-    expect(g.rows).toEqual([{ by: id(U.musicResp) }]);
+    // E16: the team is an offer attributed to the inviter, not access.
+    expect(await rolesOf(80)).toEqual([]);
+    expect(await offerRows(80)).toEqual([
+      { team: "music", created_by: id(U.musicResp), status: "pending" },
+    ]);
   });
 
   it("Administración by invitation enters directly and gets control, attributed to the administrator", async () => {
@@ -530,7 +536,7 @@ describe("claiming an invitation", () => {
 });
 
 describe("an invitation to an account that already exists", () => {
-  it("adds the access and never removes what the account already has", async () => {
+  it("adds Pastor, offers the team, and never removes what the account already has", async () => {
     await newPerson(90, t.music);
     await newUser(90, true, "approved");
     await w.db.exec(
@@ -549,10 +555,8 @@ describe("an invitation to an account that already exists", () => {
     );
     await send(U.programResp, req, 90);
     expect(await claim(90)).toMatchObject({ approved: true });
-    expect(await rolesOf(90)).toEqual([
-      "music:collaborator",
-      "sound:collaborator",
-    ]);
+    expect(await rolesOf(90)).toEqual(["sound:collaborator"]);
+    expect((await offerRows(90)).map((o) => o.team)).toEqual(["music"]);
     expect(await has(90, "pastor_access")).toBe(true);
     expect(await status(req)).toBe("approved");
   });
@@ -705,32 +709,24 @@ describe("the one-use link for Integrantes", () => {
     expect(await redeem(100, l.token)).toMatchObject({ joined: true });
   });
 
-  it("redeeming gives Integrante of that team and nothing more, and uses the link up", async () => {
+  it("redeeming leaves an offer for that team and nothing more, and uses the link up", async () => {
     const l = await make(U.musicResp, t.music);
     await newUser(101);
     expect(await redeem(101, l.token)).toMatchObject({ joined: true });
-    expect(await rolesOf(101)).toEqual(["music:collaborator"]);
+    expect(await rolesOf(101)).toEqual([]);
     const m = await w.db.query<{ status: string }>(
       `select status::text from public.memberships where user_id='${user(101)}'`,
     );
     expect(m.rows).toEqual([{ status: "approved" }]);
-    const inTeam = await w.db.query(
-      `select 1 from public.team_memberships tm join public.profiles p on p.person_id=tm.person_id where p.user_id='${user(101)}' and tm.team_id='${t.music}'`,
-    );
-    expect(inTeam.rows.length).toBe(1);
     const g = await w.db.query<{ permission: string }>(
       `select permission::text from public.permission_grants where subject_user_id='${user(101)}' order by 1`,
     );
     expect(g.rows.map((x) => x.permission)).toEqual(["read_agenda"]);
     expect(await has(101, "special_roles")).toBe(false);
     expect(await linkState(l.id)).toBe("accepted");
-    expect(
-      (
-        await w.db.query<{ by: string }>(
-          `select granted_by::text by from public.area_roles where user_id='${user(101)}'`,
-        )
-      ).rows,
-    ).toEqual([{ by: id(U.musicResp) }]);
+    expect(await offerRows(101)).toEqual([
+      { team: "music", created_by: id(U.musicResp), status: "pending" },
+    ]);
   });
 
   const peopleCount = async () =>
@@ -790,10 +786,7 @@ describe("the one-use link for Integrantes", () => {
     expect(await redeem(172, l.token)).toMatchObject({ joined: true });
     expect(await peopleCount()).toBe(before);
     expect(await personOf(172)).toBe(person(171));
-    const inTeam = await w.db.query(
-      `select 1 from public.team_memberships where person_id='${person(171)}' and team_id='${t.music}'`,
-    );
-    expect(inTeam.rows.length).toBe(1);
+    expect((await offerRows(172)).map((o) => o.team)).toEqual(["music"]);
   });
 
   it("an email shared by two people, or a person already linked to another account, is never guessed", async () => {
@@ -846,14 +839,15 @@ describe("the one-use link for Integrantes", () => {
     ).rejects.toThrow();
   });
 
-  it("a link for Programa gives Integrante de Programa and never Responsable or Administración", async () => {
+  it("a link for Programa leaves an Integrante de Programa offer and never Responsable or Administración", async () => {
     const l = await make(U.programResp, t.program);
     await newUser(160);
     expect(await redeem(160, l.token)).toMatchObject({
       joined: true,
       teamId: t.program,
     });
-    expect(await rolesOf(160)).toEqual(["program:collaborator"]);
+    expect(await rolesOf(160)).toEqual([]);
+    expect((await offerRows(160)).map((o) => o.team)).toEqual(["program"]);
     expect(await has(160, "special_roles")).toBe(false);
     expect(await linkState(l.id)).toBe("accepted");
     await newUser(161);
@@ -874,7 +868,9 @@ describe("the one-use link for Integrantes", () => {
     expect([a.joined, b.joined].filter(Boolean).length).toBe(1);
     const loser = a.joined ? b : a;
     expect(loser).toMatchObject({ joined: false, reason: "used" });
-    expect((await rolesOf(102)).length + (await rolesOf(103)).length).toBe(1);
+    expect((await offerRows(102)).length + (await offerRows(103)).length).toBe(
+      1,
+    );
     expect(await peek(110, l.token)).toEqual({ state: "accepted" });
   });
 
@@ -988,10 +984,8 @@ describe("the one-use link for Integrantes", () => {
       `select public.save_member_access('${org}','${user(109)}',null,null,'${levels([t.music, "responsible"])}'::jsonb)`,
     );
     expect(await redeem(109, l.token)).toMatchObject({ joined: true });
-    expect(await rolesOf(109)).toEqual([
-      "music:responsible",
-      "sound:collaborator",
-    ]);
+    expect(await rolesOf(109)).toEqual(["music:responsible"]);
+    expect((await offerRows(109)).map((o) => o.team)).toEqual(["sound"]);
   });
 
   it("the table is private: nobody reads it directly except who can manage the link", async () => {
@@ -1154,5 +1148,145 @@ describe("hardening after review", () => {
         `select public.cancel_member_link('${org}','${id(998)}')`,
       ),
     ).rejects.toThrow();
+  });
+});
+
+// E16 T3: a team in an invitation is an offer; Administración and Pastor enter
+// directly (owner decisions P2/P4). These tests replace on purpose the ones
+// above that expected team access straight from the invitation.
+describe("E16 · offers instead of team access", () => {
+  const offers = async (n: number) =>
+    (
+      await w.db.query<{
+        team_id: string;
+        level: string;
+        status: string;
+        link_id: string | null;
+      }>(
+        `select team_id, level, status, link_id from public.invitation_team_offers where user_id='${user(n)}' order by level`,
+      )
+    ).rows;
+  const flow = async (
+    by: number,
+    n: number,
+    special: string | null,
+    lv: string,
+    ...teams: string[]
+  ) => {
+    await newPerson(n, ...teams);
+    const req = await invite(by, n, mail(n), special, lv);
+    await newUser(n);
+    await send(by, req, n);
+    return req;
+  };
+
+  it("an Integrante invitation leaves a pending offer and no permission", async () => {
+    const req = await flow(
+      U.musicResp,
+      300,
+      null,
+      levels([t.music, "collaborator"]),
+      t.music,
+    );
+    expect(await offers(300)).toMatchObject([
+      { team_id: t.music, level: "collaborator", status: "pending" },
+    ]);
+    expect(await claim(300)).toMatchObject({ approved: true });
+    expect(await status(req)).toBe("approved");
+    expect(await rolesOf(300)).toEqual([]);
+    expect(await offers(300)).toMatchObject([{ status: "pending" }]);
+  });
+
+  it("Administración by invitation still enters directly", async () => {
+    await flow(U.admin, 301, "admin", "[]");
+    expect(await claim(301)).toMatchObject({ approved: true });
+    expect(await offers(301)).toEqual([]);
+    expect(
+      (
+        await w.db.query(
+          `select 1 from public.special_roles where user_id='${user(301)}' and role='admin'`,
+        )
+      ).rows.length,
+    ).toBe(1);
+  });
+
+  it("Pastor enters directly, and the teams that come with it are offers", async () => {
+    await flow(U.admin, 302, "consulta", "[]");
+    expect(await claim(302)).toMatchObject({ approved: true });
+    expect(await has(302, "pastor_access")).toBe(true);
+    await flow(U.admin, 303, "consulta", levels([t.music, "collaborator"]));
+    expect(await claim(303)).toMatchObject({ approved: true });
+    expect(await has(303, "pastor_access")).toBe(true);
+    expect(await rolesOf(303)).toEqual([]);
+    expect(await offers(303)).toMatchObject([{ status: "pending" }]);
+  });
+
+  it("an account that already has access keeps it, and the new team is an offer", async () => {
+    await newUser(304, true, "approved");
+    await newPerson(304, t.music);
+    await w.db.exec(
+      `update public.profiles set person_id='${person(304)}', org_id='${org}' where user_id='${user(304)}'`,
+    );
+    await w.db.exec(
+      `insert into public.area_roles(org_id,user_id,team_id,level,granted_by) values('${org}','${user(304)}','${t.music}','collaborator','${id(U.admin)}')`,
+    );
+    const req = await invite(
+      U.admin,
+      304,
+      mail(304),
+      null,
+      levels([t.sound, "collaborator"]),
+    );
+    await w.db.exec(
+      `update public.directory_access_requests set status='pending', user_id='${user(304)}', invited_at=now(), expires_at=now()+interval '30 days' where id='${req}'`,
+    );
+    await w.db.exec(`select private.create_offers_for_request('${req}')`);
+    expect(await claim(304)).toMatchObject({ approved: true });
+    expect(await rolesOf(304)).toEqual(["music:collaborator"]);
+    expect(await offers(304)).toMatchObject([
+      { team_id: t.sound, status: "pending" },
+    ]);
+  });
+
+  it("redeeming the one-use link leaves an offer, not access", async () => {
+    await newUser(305);
+    const l = (
+      await w.as<{ r: { id: string; token: string } }>(
+        U.musicResp,
+        `select public.create_member_link('${org}','${t.music}') r`,
+      )
+    ).rows[0].r;
+    const r = (
+      await asUser<{ r: { joined: boolean } }>(
+        305,
+        `select public.redeem_member_link('${l.token}') r`,
+      )
+    ).rows[0].r;
+    expect(r.joined).toBe(true);
+    expect(await rolesOf(305)).toEqual([]);
+    expect(await offers(305)).toMatchObject([
+      {
+        team_id: t.music,
+        level: "collaborator",
+        status: "pending",
+        link_id: l.id,
+      },
+    ]);
+  });
+
+  it("cancelling the invitation withdraws its pending offers", async () => {
+    const req = await flow(
+      U.musicResp,
+      306,
+      null,
+      levels([t.music, "collaborator"]),
+      t.music,
+    );
+    expect(await offers(306)).toMatchObject([{ status: "pending" }]);
+    await w.as(
+      U.musicResp,
+      `select public.cancel_directory_invitation('${org}','${req}')`,
+    );
+    expect(await offers(306)).toMatchObject([{ status: "cancelled" }]);
   });
 });
