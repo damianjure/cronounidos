@@ -20,11 +20,20 @@ test.beforeEach(async ({ page }, info) => {
   ).toBeVisible();
 });
 
+// «Agregar aquí» vive como <li class="editor-insert-row"> entre bloques (E19):
+// no es un bloque ni un destino de arrastre, así que los conteos y los índices
+// miran solo las filas de actividad.
+const blockRows = (page: Page) =>
+  page.locator(".editor-timeline > li:not(.editor-insert-row)");
+
 test("selector guiado: cancelar no crea y confirmar crea con nombre y duración", async ({
   page,
 }) => {
-  const rows = page.locator(".editor-timeline > li");
+  const rows = blockRows(page);
   await expect(rows).toHaveCount(4);
+  await expect(
+    page.locator(".editor-timeline > li.editor-insert-row"),
+  ).toHaveCount(3);
   const add = page
     .getByRole("button", { name: "Agregar actividad", exact: true })
     .first();
@@ -209,7 +218,7 @@ test.skip("el enlace público muestra espera sin introducir un boundary de strea
 test("arrastre anticipa el destino, mantiene legibilidad y respeta movimiento reducido", async ({
   page,
 }) => {
-  const rows = page.locator(".editor-timeline > li");
+  const rows = blockRows(page);
   const handle = page.getByRole("button", {
     name: "Arrastrar Prueba de sonido",
     exact: true,
@@ -239,6 +248,27 @@ test("arrastre anticipa el destino, mantiene legibilidad y respeta movimiento re
   await expect(rows.first()).toContainText("Alabanza y Adoración");
 });
 
+test("arrastre con teclado salta las filas «Agregar aquí» y cae en un bloque", async ({
+  page,
+}) => {
+  const rows = blockRows(page);
+  await expect(rows.first()).toContainText("Prueba de sonido");
+  const handle = page.getByRole("button", {
+    name: "Arrastrar Prueba de sonido",
+    exact: true,
+  });
+  await handle.focus();
+  await page.keyboard.press("Space");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Space");
+  await expect(rows.nth(1)).toContainText("Prueba de sonido");
+  await expect(rows.first()).toContainText("Alabanza");
+  await expect(rows).toHaveCount(4);
+  await expect(
+    page.locator(".editor-timeline > li.editor-insert-row"),
+  ).toHaveCount(3);
+});
+
 test("desktop ancho: filas compactas y detalle legible en ambos temas", async ({
   page,
 }, info) => {
@@ -250,7 +280,7 @@ test("desktop ancho: filas compactas y detalle legible en ambos temas", async ({
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    const row = page.locator(".editor-timeline > li").first();
+    const row = blockRows(page).first();
     expect((await row.boundingBox())!.height).toBeLessThan(110);
     expect(
       (await page.locator(".block-detail").boundingBox())!.width,
@@ -279,7 +309,7 @@ test("controles no se superponen y opciones avanzadas es la última sección", a
     );
   for (const width of [1100, 1280, 1450, 1600]) {
     await page.setViewportSize({ width, height: 1000 });
-    const row = page.locator(".editor-timeline > li").first();
+    const row = blockRows(page).first();
     const boxes = await row
       .locator(
         ":scope > button, :scope > .planned-time, :scope > .duration-field, :scope > .move-actions",
@@ -320,7 +350,7 @@ test("controles no se superponen y opciones avanzadas es la última sección", a
 test("tiempo libre: fila gris «LIBRE», suma su duración y panel acotado", async ({
   page,
 }) => {
-  const rows = page.locator(".editor-timeline > li");
+  const rows = blockRows(page);
   await expect(rows).toHaveCount(4);
   await page
     .getByRole("button", { name: "Tiempo libre", exact: true })

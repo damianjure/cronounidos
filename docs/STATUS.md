@@ -74,6 +74,11 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 - **Causa:** los dos eran specs viejos; las pantallas están bien (E18 T14: actividades se responden aparte; primera entrada pide «Completá tus datos»). `flows.spec.ts` responde también la actividad; `invitation-offers.spec.ts` siembra `profile_completed_at` y usa `psql -q`. Sin cambios en la app.
 - **Intermitente visto, no corregido:** `flows.spec.ts:937` en móvil falló una vez en `page.reload()` (`net::ERR_ABORTED`, línea ~1224) y luego pasó 5 de 5.
 
+### Fix E2E-6 · Specs del editor de escritorio cuentan solo bloques — 13/11/2026 (rama `fix/e19-editor-insert-rows`, sobre la de E19)
+
+- **Causa:** «Agregar aquí» agrega `li.editor-insert-row` entre bloques y los specs indexaban `.editor-timeline > li`. El componente está bien: el arrastre usa solo los bloques como destinos; se agregó una prueba de arrastre con teclado que cruza esas filas y cae en un bloque. Los specs ahora usan `blockRows` (excluye las filas de inserción) y fijan que haya una fila entre cada par de bloques. Sin cambios en la app.
+- **Verificación:** 12 de 12 en `demo/editor-desktop.spec.ts` (escritorio); antes fallaban `:23`, `:209` y `:320`.
+
 ### E2E completo contra la línea base — 13/11/2026 (solo documentos)
 
 - **Cómo se corrió:** `npm run test:e2e:auth:local` sobre un stack libre (Supabase local en Colima, sin otra corrida activa, con las migraciones de `main` y las de E19 aplicadas solo en local; la base conserva datos del recorrido en navegador). Escritorio y móvil.
