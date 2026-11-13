@@ -405,3 +405,68 @@ describe("creating a meeting from a base", () => {
     ).toMatch(/Invalid base/);
   });
 });
+
+// rls-reviewer on T3–T6: anon, other organizations and the team/org check.
+describe("review fixes", () => {
+  it("anon cannot call any base function", async () => {
+    const calls = [
+      `select public.save_meeting_base('${org}',null,null,'x','{0}'::smallint[],'10:00')`,
+      `select public.set_meeting_base_archived('${crypto.randomUUID()}',true)`,
+      `select public.request_availability_for_base('${crypto.randomUUID()}','${t.teams.music}','{2031-01-05}'::date[])`,
+      `select public.create_meeting_from_base('${org}','${crypto.randomUUID()}','{}'::jsonb,null,false)`,
+      `select public.base_answer_summary('${crypto.randomUUID()}','2031-01-05')`,
+      `select * from public.list_task_suggestions('${crypto.randomUUID()}')`,
+      `select public.template_past_deadlines('${org}','${crypto.randomUUID()}','2031-01-05')`,
+    ];
+    for (const sql of calls)
+      expect(await t.outcome(null, sql)).toMatch(/permission denied/);
+  });
+
+  it("another organization cannot use, edit or summarise a base", async () => {
+    const id = (await saveBase(U.programResp, "Base de la org")).rows[0].id;
+    expect(
+      await t.outcome(
+        U.foreignAdmin,
+        `select public.set_meeting_base_archived('${id}',true)`,
+      ),
+    ).toMatch(/Forbidden/);
+    expect(
+      await t.outcome(
+        U.foreignAdmin,
+        `select public.save_meeting_base('${org}','${id}',null,'x','{0}'::smallint[],'10:00')`,
+      ),
+    ).toMatch(/Forbidden/);
+    expect(
+      await t.outcome(
+        U.foreignAdmin,
+        `select public.base_answer_summary('${id}','2031-01-05')`,
+      ),
+    ).toMatch(/Forbidden/);
+  });
+
+  it("a team Responsable without editor rights cannot summarise answers", async () => {
+    expect(
+      await t.outcome(
+        U.musicResp,
+        `select public.base_answer_summary('${general}','2031-01-05')`,
+      ),
+    ).toMatch(/Forbidden/);
+  });
+
+  it("a team that does not belong to the base's organization is refused", async () => {
+    const foreign = crypto.randomUUID();
+    await t.w.db.exec(
+      `insert into public.organizations(id,name,slug) values('${foreign}','Otra','otra-e19') on conflict do nothing`,
+    );
+    const ft = crypto.randomUUID();
+    await t.w.db.exec(
+      `insert into public.teams(id,org_id,name) values('${ft}',(select id from public.organizations where slug='otra-e19'),'Equipo ajeno')`,
+    );
+    expect(
+      await t.outcome(
+        U.programResp,
+        `select public.request_availability_for_base('${general}','${ft}','{${sunday(4)}}'::date[])`,
+      ),
+    ).toMatch(/Forbidden/);
+  });
+});
