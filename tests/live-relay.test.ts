@@ -13,6 +13,7 @@ const base: LiveRelay = {
   isSubstitute: false,
   offerActive: false,
   offerSecondsLeft: null,
+  controlRevoked: false,
 };
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -112,4 +113,14 @@ it("sin red no manda ni rompe, y retoma al volver", async () => {
     expect.objectContaining({ isMe: true }),
   );
   stop();
+});
+
+it("E15 T8: el aviso «Ya no tenés el control» llega en el relay y sin él no se muestra", async () => {
+  const { liveRelay } = await import("@/lib/live/model");
+  const { controlRevoked: _drop, ...rest } = base;
+  void _drop;
+  expect(liveRelay.parse(rest).controlRevoked).toBe(false);
+  expect(
+    liveRelay.parse({ ...rest, controlRevoked: true }).controlRevoked,
+  ).toBe(true);
 });

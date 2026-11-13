@@ -79,6 +79,29 @@ async function started(by = resp) {
   const s = await go(await snap(by, m.meetingId), "start", by);
   return { m, s };
 }
+// E15 T8: the Integrante de Programa must be confirmed in the meeting.
+const personOf = new Map<string, string>();
+async function confirmIn(
+  meetingId: string,
+  user: string,
+  status = "confirmed",
+) {
+  let person = personOf.get(user);
+  if (!person) {
+    person = (
+      await db.query<{ id: string }>(
+        `insert into public.people(org_id,first_name,last_name) values('${org}','Persona','${user.slice(-4)}') returning id`,
+      )
+    ).rows[0].id;
+    personOf.set(user, person);
+    await db.exec(
+      `update public.profiles set org_id='${org}',person_id='${person}' where user_id='${user}'`,
+    );
+  }
+  await db.exec(
+    `insert into public.assignments(org_id,meeting_id,block_id,person_id,status) select '${org}','${meetingId}',b.id,'${person}','${status}' from public.meeting_blocks b join public.meetings m on m.published_revision_id=b.revision_id where m.id='${meetingId}' order by b.sort_order limit 1`,
+  );
+}
 const handOver = (u: string, meetingId: string, to: string) =>
   rpc(u, "hand_over_live_control", [meetingId, to]);
 const take = (u: string, meetingId: string) =>
@@ -136,23 +159,37 @@ describe("start and close are for the Responsable de Programa or Admin", () => {
     const run = await go(await snap(admin, other.meetingId), "start", admin);
     expect((await go(run, "close", admin)).status).toBe("finished");
   });
-  it("a Colabora with the faculty, a loose operate_live and another area cannot start", async () => {
+  it("a loose operate_live and another area cannot start", async () => {
     const m = await meeting();
     const ready = await snap(admin, m.meetingId);
-    for (const who of [collab, loose])
-      await expect(go(ready, "start", who)).rejects.toThrow(START_ONLY);
+    await expect(go(ready, "start", loose)).rejects.toThrow(START_ONLY);
     // No faculty in Música: no operate_live at all, so Forbidden comes first.
     await expect(go(ready, "start", musicCollab)).rejects.toThrow(/Forbidden/);
   });
-  it("a Colabora operates intermediate steps once handed control, but cannot close", async () => {
-    const { m, s } = await started(resp);
-    await handOver(resp, m.meetingId, collab);
-    const next = await go(s, "next", collab);
-    expect(next.status).toBe("running");
-    const done = await go(next, "finish_block", collab);
-    await expect(go(done, "close", collab)).rejects.toThrow(START_ONLY);
-    await take(resp, m.meetingId);
-    expect((await go(done, "close", resp)).status).toBe("finished");
+  it("E15 T8: a Colabora with the faculty starts only if confirmed in that meeting, then operates and closes", async () => {
+    const m = await meeting();
+    const ready = await snap(admin, m.meetingId);
+    await expect(go(ready, "start", collab)).rejects.toThrow(
+      /Confirmation required/,
+    );
+    await confirmIn(m.meetingId, collab, "pending");
+    await expect(go(ready, "start", collab)).rejects.toThrow(
+      /Confirmation required/,
+    );
+    await db.exec(
+      `update public.assignments set status='confirmed' where meeting_id='${m.meetingId}'`,
+    );
+    const run = await go(ready, "start", collab);
+    expect(run.status).toBe("running");
+    const next = await go(run, "next", collab);
+    expect((await go(next, "close", collab)).status).toBe("finished");
+  });
+  it("E15 T8: an unavailable or replaced confirmation does not count", async () => {
+    const m = await meeting();
+    await confirmIn(m.meetingId, collab, "unavailable");
+    await expect(
+      go(await snap(admin, m.meetingId), "start", collab),
+    ).rejects.toThrow(/Confirmation required/);
   });
   it("a person without any operate_live is still Forbidden", async () => {
     const { s } = await started(resp);
@@ -165,12 +202,21 @@ describe("start and close are for the Responsable de Programa or Admin", () => {
     expect((await snap(admin, m.meetingId)).canLead).toBe(true);
     expect((await snap(collab, m.meetingId)).canLead).toBe(false);
     expect((await snap(loose, m.meetingId)).canLead).toBe(false);
+    // E15 T8: the Colabora with the faculty starts and closes but does not
+    // interrupt, resume or send changes (those stay with canLead).
+    expect((await snap(collab, m.meetingId)).canStartClose).toBe(true);
+    expect((await snap(resp, m.meetingId)).canStartClose).toBe(true);
+    expect((await snap(loose, m.meetingId)).canStartClose).toBe(false);
   });
 });
 
 describe("handing over and taking control", () => {
   it("hands over to a Responsable, a Colabora with the faculty and Admin", async () => {
     const { m } = await started(resp);
+    await expect(handOver(resp, m.meetingId, collab)).rejects.toThrow(
+      /Invalid recipient/,
+    );
+    await confirmIn(m.meetingId, collab);
     await handOver(resp, m.meetingId, collab);
     expect(
       (
@@ -179,7 +225,11 @@ describe("handing over and taking control", () => {
         }
       ).isMe,
     ).toBe(true);
-    await handOver(collab, m.meetingId, admin);
+    // E15 T8: the Integrante does not hand over; Admin can.
+    await expect(handOver(collab, m.meetingId, admin)).rejects.toThrow(
+      /Forbidden/,
+    );
+    await handOver(admin, m.meetingId, admin);
     await handOver(admin, m.meetingId, resp);
     expect(
       (
@@ -231,9 +281,170 @@ describe("handing over and taking control", () => {
   });
   it("take requires operate_live and being Programa or Admin", async () => {
     const { m } = await started(resp);
+    // E15 T8: the Integrante does not take control away from someone present.
+    await confirmIn(m.meetingId, collab);
+    await expect(take(collab, m.meetingId)).rejects.toThrow(/Forbidden/);
+    await rpc(resp, "release_live_control", [m.meetingId]);
     await take(collab, m.meetingId);
     await take(admin, m.meetingId);
     for (const who of [loose, musicCollab, member])
       await expect(take(who, m.meetingId)).rejects.toThrow(/Forbidden/);
+  });
+});
+
+describe("E15 T8: facultad de vivo del Integrante de Programa", () => {
+  it("an unconfirmed Integrante cannot take a free control; a confirmed one can", async () => {
+    const { m } = await started(resp);
+    await rpc(resp, "release_live_control", [m.meetingId]);
+    await expect(take(collab, m.meetingId)).rejects.toThrow(
+      /Confirmation required/,
+    );
+    await confirmIn(m.meetingId, collab);
+    await take(collab, m.meetingId);
+  });
+  it("a lost control (no signal) can be taken by a confirmed Integrante", async () => {
+    const { m } = await started(resp);
+    await confirmIn(m.meetingId, collab);
+    await db.exec(
+      `update private.live_control set taken_at=taken_at-interval '45 seconds' where meeting_id='${m.meetingId}'`,
+    );
+    await take(collab, m.meetingId);
+    expect(
+      (
+        (await rpc(collab, "get_live_control", [m.meetingId])) as {
+          isMe: boolean;
+        }
+      ).isMe,
+    ).toBe(true);
+  });
+  it("turning the faculty off while controlling removes the control and warns once", async () => {
+    const { m } = await started(resp);
+    await confirmIn(m.meetingId, collab);
+    await handOver(resp, m.meetingId, collab);
+    await rpc(resp, "set_member_faculty", [
+      org,
+      programTeam,
+      collab,
+      "operate_live",
+      false,
+    ]);
+    try {
+      const control = (await rpc(resp, "get_live_control", [m.meetingId])) as {
+        hasController: boolean;
+      };
+      expect(control.hasController).toBe(false);
+      // The old screen cannot operate any more.
+      const s = await snap(resp, m.meetingId);
+      await expect(go(s, "next", collab)).rejects.toThrow(/Forbidden/);
+      const relay = (await rpc(collab, "get_live_relay", [m.meetingId])) as {
+        controlRevoked: boolean;
+      };
+      expect(relay.controlRevoked).toBe(true);
+      await rpc(collab, "dismiss_live_control_loss", [m.meetingId]);
+      expect(
+        (
+          (await rpc(collab, "get_live_relay", [m.meetingId])) as {
+            controlRevoked: boolean;
+          }
+        ).controlRevoked,
+      ).toBe(false);
+      const ev = await db.query<{ a: string; u: string }>(
+        `select action a,previous_user_id::text u from private.live_control_events where meeting_id='${m.meetingId}' and action='revoke'`,
+      );
+      expect(ev.rows).toEqual([{ a: "revoke", u: collab }]);
+    } finally {
+      await rpc(resp, "set_member_faculty", [
+        org,
+        programTeam,
+        collab,
+        "operate_live",
+        true,
+      ]);
+    }
+  });
+  it("turning the faculty off does not touch whoever else controls", async () => {
+    const { m } = await started(resp);
+    await rpc(resp, "set_member_faculty", [
+      org,
+      programTeam,
+      collab,
+      "operate_live",
+      false,
+    ]);
+    try {
+      expect(
+        (
+          (await rpc(resp, "get_live_control", [m.meetingId])) as {
+            isMe: boolean;
+          }
+        ).isMe,
+      ).toBe(true);
+    } finally {
+      await rpc(resp, "set_member_faculty", [
+        org,
+        programTeam,
+        collab,
+        "operate_live",
+        true,
+      ]);
+    }
+  });
+  it("an unconfirmed Integrante cannot close even when the control is free", async () => {
+    const { m } = await started(resp);
+    const s = await snap(resp, m.meetingId);
+    await rpc(resp, "release_live_control", [m.meetingId]);
+    await expect(go(s, "close", collab)).rejects.toThrow(
+      /Confirmation required/,
+    );
+  });
+  it("the Integrante does not interrupt, resume, send changes nor choose the substitute", async () => {
+    const { m } = await started(resp);
+    await expect(
+      rpc(collab, "request_live_interruption", [m.meetingId]),
+    ).rejects.toThrow(/Forbidden/);
+    await expect(
+      rpc(collab, "send_live_changes", [m.meetingId]),
+    ).rejects.toThrow(/Forbidden/);
+    await expect(
+      rpc(collab, "set_live_substitute", [m.meetingId, null]),
+    ).rejects.toThrow(/Forbidden/);
+  });
+  it("a confirmation in another meeting does not let the Integrante start this one", async () => {
+    const other = await meeting();
+    await confirmIn(other.meetingId, collab);
+    const m = await meeting();
+    await expect(
+      go(await snap(admin, m.meetingId), "start", collab),
+    ).rejects.toThrow(/Confirmation required/);
+  });
+  it("another person's warning is not dismissed by someone else", async () => {
+    const { m } = await started(resp);
+    await confirmIn(m.meetingId, collab);
+    await handOver(resp, m.meetingId, collab);
+    await rpc(resp, "set_member_faculty", [
+      org,
+      programTeam,
+      collab,
+      "operate_live",
+      false,
+    ]);
+    try {
+      await rpc(resp, "dismiss_live_control_loss", [m.meetingId]);
+      expect(
+        (
+          (await rpc(collab, "get_live_relay", [m.meetingId])) as {
+            controlRevoked: boolean;
+          }
+        ).controlRevoked,
+      ).toBe(true);
+    } finally {
+      await rpc(resp, "set_member_faculty", [
+        org,
+        programTeam,
+        collab,
+        "operate_live",
+        true,
+      ]);
+    }
   });
 });

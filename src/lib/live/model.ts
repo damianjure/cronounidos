@@ -9,6 +9,8 @@ export const liveSnapshot = z.object({
   status: z.enum(["ready", "running", "interrupted", "finished"]),
   canOperate: z.boolean(),
   canLead: z.boolean().default(false),
+  // E15 T8: starts and closes (Responsable, Admin or a confirmed Integrante).
+  canStartClose: z.boolean().default(false),
   startedAt: instant.nullable(),
   closedAt: instant.nullable(),
   activeBlockId: z.uuid().nullable(),
@@ -327,6 +329,8 @@ export const liveRelay = liveControl.extend({
   // E15: the substitute alone may take it until 60 s since the last signal.
   offerActive: z.boolean().default(false),
   offerSecondsLeft: z.number().int().nonnegative().nullable().default(null),
+  // E15 T8: the control was taken away (faculty turned off); shown until «Entendido».
+  controlRevoked: z.boolean().default(false),
 });
 export type LiveRelay = z.infer<typeof liveRelay>;
 export const LIVE_LOST_AFTER_SECONDS = 30;

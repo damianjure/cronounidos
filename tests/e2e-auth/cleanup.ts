@@ -42,6 +42,7 @@ ${[
   "live_interruptions",
   "live_pending_changes",
   "live_change_events",
+  "live_control_loss",
   "meeting_live_events",
 ]
   .map(

@@ -99,6 +99,28 @@ async function running() {
   const s = await transition(ready, "start", ana);
   return { id: m.meetingId, s };
 }
+// E15 T8: the Integrante de Programa takes the control only when it is free
+// and he is confirmed in the meeting.
+let carlosPerson: string | null = null;
+async function carlosTakes(m: string) {
+  if (!carlosPerson) {
+    carlosPerson = (
+      await db.query<{ id: string }>(
+        `insert into public.people(org_id,first_name,last_name) values('${org}','Carlos','Integrante') returning id`,
+      )
+    ).rows[0].id;
+    await db.exec(
+      `update public.profiles set org_id='${org}',person_id='${carlosPerson}' where user_id='${carlos}'`,
+    );
+  }
+  await db.exec(
+    `insert into public.assignments(org_id,meeting_id,block_id,person_id,status) select '${org}','${m}',b.id,'${carlosPerson}','confirmed' from public.meeting_blocks b join public.meetings mt on mt.published_revision_id=b.revision_id where mt.id='${m}' order by b.sort_order limit 1`,
+  );
+  await db.exec(
+    `update private.live_control set controller_user_id=null where meeting_id='${m}'`,
+  );
+  await rpc(carlos, "take_live_control", [m]);
+}
 beforeAll(async () => {
   db = new PGlite();
   await db.exec(
@@ -179,7 +201,7 @@ it("E15 T3: elegir «dejar interrumpida» conserva el inicio real y marca la act
 
 it("E15 T3: quien controla sin ser Administración ni Responsable de Programa no puede interrumpir ni confirmar", async () => {
   const { id: m } = await running();
-  await rpc(carlos, "take_live_control", [m]);
+  await carlosTakes(m);
   await expect(rpc(carlos, "request_live_interruption", [m])).rejects.toThrow(
     /Forbidden/,
   );
@@ -193,7 +215,7 @@ it("E15 T3: quien controla sin ser Administración ni Responsable de Programa no
 
 it("E15 T3: con otra persona al control, hay que esperar su respuesta (o 2 minutos) y hasta confirmar el vivo continúa", async () => {
   const { id: m } = await running();
-  await rpc(carlos, "take_live_control", [m]);
+  await carlosTakes(m);
   await rpc(ana, "request_live_interruption", [m]);
   const before = await state(ana, m);
   expect(before).toMatchObject({
@@ -226,7 +248,7 @@ it("E15 T3: con otra persona al control, hay que esperar su respuesta (o 2 minut
 
 it("E15 T3: sin respuesta pasan 2 minutos y quien lidera puede confirmar; nadie interrumpido puede avanzar", async () => {
   const { id: m, s } = await running();
-  await rpc(carlos, "take_live_control", [m]);
+  await carlosTakes(m);
   await rpc(ana, "request_live_interruption", [m]);
   await ageRequest(m, 119);
   expect((await state(ana, m)).canConfirm).toBe(false);

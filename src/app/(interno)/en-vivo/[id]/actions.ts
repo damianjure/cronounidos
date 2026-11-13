@@ -77,13 +77,15 @@ export async function operateLive(input: unknown): Promise<LiveResult> {
       ok: false,
       message: leadOnly
         ? "Solo el Responsable de Programa o un administrador puede iniciar o cerrar la reunión."
-        : error.message.includes("Another operator has control")
-          ? "Otra persona tiene el control del vivo. Tomalo para poder operar."
-          : error.message.toLowerCase().includes("conflict")
-            ? "Otro operador cambió la reunión. Se actualizará el estado; revisalo antes de volver a operar."
-            : denied
-              ? "No tenés permiso para operar esta reunión."
-              : "No se pudo realizar la transición. Revisá conexión, permiso y estado actual.",
+        : error.message.includes("Confirmation required")
+          ? "Para iniciar o cerrar tenés que estar confirmado en esta reunión."
+          : error.message.includes("Another operator has control")
+            ? "Otra persona tiene el control del vivo. Tomalo para poder operar."
+            : error.message.toLowerCase().includes("conflict")
+              ? "Otro operador cambió la reunión. Se actualizará el estado; revisalo antes de volver a operar."
+              : denied
+                ? "No tenés permiso para operar esta reunión."
+                : "No se pudo realizar la transición. Revisá conexión, permiso y estado actual.",
       denied,
     };
   }
@@ -280,9 +282,11 @@ export async function controlLive(
         ? "Ya no tenés el control del vivo."
         : error.message.includes("not running")
           ? "La reunión no está en curso."
-          : forbidden
-            ? "Tu acceso no permite tomar el control: esperá a que te lo cedan."
-            : "No se pudo cambiar el control. Revisá tu conexión y permisos.",
+          : error.message.includes("Confirmation required")
+            ? "Para tomar el control tenés que estar confirmado en esta reunión."
+            : forbidden
+              ? "Tu acceso no permite tomar el control: esperá a que te lo cedan."
+              : "No se pudo cambiar el control. Revisá tu conexión y permisos.",
     };
   }
   revalidatePath(`/en-vivo/${meetingId}`);
@@ -481,4 +485,20 @@ function changesFailure(m: string) {
               : m.includes("Forbidden")
                 ? "No tenés permiso para esta acción."
                 : "No se pudo completar. Revisá tu conexión y volvé a intentar.";
+}
+// E15 T8: «Entendido» on «Ya no tenés el control».
+export async function dismissControlLoss(
+  meetingId: string,
+): Promise<LiveControlResult> {
+  if (!z.uuid().safeParse(meetingId).success)
+    return { ok: false, message: "Operación inválida." };
+  const access = await requireAccess();
+  if (access.state !== "approved")
+    return { ok: false, message: "Sesión no autorizada." };
+  const { error } = await access.client.rpc("dismiss_live_control_loss", {
+    p_meeting: meetingId,
+  });
+  if (error)
+    return { ok: false, message: "No se pudo confirmar. Volvé a intentar." };
+  return { ok: true };
 }
