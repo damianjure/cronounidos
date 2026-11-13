@@ -36,7 +36,8 @@ const messages: Record<string, string> = {
   quitada: "Persona quitada del área.",
   facultades: "Facultades guardadas.",
   "equipo-creado": "Equipo creado.",
-  responsable: "Responsable actualizado.",
+  responsable:
+    "Listo. Si nombraste a alguien, la persona tiene que aceptar antes de que el equipo pase a ser autónomo; hasta entonces sigue como estaba.",
   autorizado: "Autorización de Programa actualizada.",
 };
 
@@ -286,6 +287,11 @@ export default async function AreaTeam({
       {t.canNameResponsible && (
         <section className="panel" aria-labelledby="responsible-title">
           <h2 id="responsible-title">Nombrar Responsable</h2>
+          <p className="muted">
+            La persona recibe un aviso y tiene que aceptar. Hasta que acepte, el
+            equipo se gestiona como hasta ahora; al aceptar pasa a ser autónomo
+            y conserva las facultades de sus Integrantes.
+          </p>
           <form action={setTeamResponsible}>
             <input type="hidden" name="team" value={area.teamId} />
             <input type="hidden" name="enabled" value="on" />

@@ -152,6 +152,13 @@ describe("Responsables of teams Programa runs do not read drafts", () => {
       U.programResp,
       `select public.set_team_responsible('${t}','${id(U.musicCollab)}',true)`,
     );
+    const p = await w.db.query<{ id: string }>(
+      `select id from public.team_responsible_proposals where team_id='${t}' and status='pending'`,
+    );
+    await w.as(
+      U.musicCollab,
+      `select public.respond_team_responsible('${p.rows[0].id}',true)`,
+    );
     await expect(draftOf(U.musicCollab)).rejects.toThrow();
   });
 

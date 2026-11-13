@@ -20,8 +20,24 @@ const faculty = (by: number, team: string, user: number, on = true) =>
     by,
     `select public.set_member_faculty('${org}','${team}','${id(user)}','assign',${on})`,
   );
-const naming = (by: number, team: string, user: number, on = true) =>
-  w.as(by, `select public.set_team_responsible('${team}','${id(user)}',${on})`);
+// E17 T3: naming is a proposal; this helper also lets the person accept it.
+const naming = async (by: number, team: string, user: number, on = true) => {
+  const r = await w.as(
+    by,
+    `select public.set_team_responsible('${team}','${id(user)}',${on})`,
+  );
+  if (on) {
+    const p = await w.db.query<{ id: string }>(
+      `select id from public.team_responsible_proposals where team_id='${team}' and user_id='${id(user)}' and status='pending'`,
+    );
+    for (const row of p.rows)
+      await w.as(
+        user,
+        `select public.respond_team_responsible('${row.id}',true)`,
+      );
+  }
+  return r;
+};
 
 beforeAll(async () => {
   w = await World.create();
@@ -279,10 +295,7 @@ describe("hardening (second review)", () => {
 
   it("naming a Responsable waits for a concurrent faculty change on the same account", async () => {
     const t = await teamId(U.programResp, "Carrera");
-    await w.as(
-      U.programResp,
-      `select public.set_team_responsible('${t}','${id(U.musicCollab)}',true)`,
-    );
+    await naming(U.programResp, t, U.musicCollab);
     // the account is now Responsable: a faculty can no longer be set on it
     await expect(
       w.as(
