@@ -367,6 +367,72 @@ it("E15 T1: un vivo terminado no ofrece nada, y take_live_control directo sigue 
   });
 });
 
+it("E15 T2: cerrar con una actividad en curso la termina con el cierre, queda marcada, registra quién cerró y avisa a las personas asignadas", async () => {
+  const { id: m, s } = await running();
+  // Pedro and María are assigned (visible notice state); Ana (who closes) too.
+  await db.exec(
+    `insert into private.assignment_notice_state(assignment_id,user_id,org_id,meeting_id,visible,payload_json)
+     select gen_random_uuid(),u,'${org}','${m}',true,'{"title":"Reunión de relevo ficticia","date":"2029-10-01","time":"10:00","team":"Música","role":"Voz"}'::jsonb
+     from unnest(array['${pedro}','${pedro}','${maria}','${ana}']::uuid[]) u;
+     insert into private.assignment_notice_state(assignment_id,user_id,org_id,meeting_id,visible,payload_json)
+     values (gen_random_uuid(),'${reader}','${org}','${m}',false,'{"title":"x","date":"2029-10-01"}'::jsonb)`,
+  );
+  const closed = await transition(s, "close", ana);
+  expect(closed.status).toBe("finished");
+  const marks = await db.query<{ n: number }>(
+    `select count(*)::int n from private.block_executions where meeting_id='${m}' and ended_by_close and actual_ended_at is not null and actual_started_at<actual_ended_at`,
+  );
+  expect(marks.rows[0].n).toBe(1);
+  const notes = await db.query<{ u: string; p: Record<string, string> }>(
+    `select user_id::text u, payload_json p from public.assignment_notifications where meeting_id='${m}' and kind='meeting_closed' order by user_id`,
+  );
+  expect(notes.rows.map((r) => r.u).sort()).toEqual([maria, pedro].sort());
+  expect(notes.rows[0].p).toMatchObject({ person: "Ana", activity: "Primera" });
+  expect(notes.rows[0].p.role).toBeUndefined();
+  // One notice per person (Pedro has two assignments); not to the closer nor to
+  // someone whose assignment is no longer visible.
+  expect(notes.rows).toHaveLength(2);
+  await expect(
+    rpc(maria, "timing_report", [org, "2029-09-01", "2029-11-01"]),
+  ).rejects.toThrow(/Forbidden/);
+  const grants = await db.query<{ a: boolean; u: boolean }>(
+    `select has_function_privilege('anon','private.live_close_record()','execute') a, has_function_privilege('authenticated','private.live_close_record()','execute') u`,
+  );
+  expect(grants.rows[0]).toEqual({ a: false, u: false });
+  const report = (await rpc(admin, "timing_report", [
+    org,
+    "2029-09-01",
+    "2029-11-01",
+  ])) as {
+    meetingId: string;
+    closedBy: string | null;
+    blocks: { name: string; endedByClose: boolean }[];
+  }[];
+  const row = report.find((r) => r.meetingId === m)!;
+  expect(row.closedBy).toBe("Ana");
+  expect(row.blocks.filter((b) => b.endedByClose).map((b) => b.name)).toEqual([
+    "Primera",
+  ]);
+});
+
+it("E15 T2: cerrar sin actividad en curso no marca nada y no repite avisos al cerrar de nuevo", async () => {
+  const { id: m, s } = await running();
+  const second = await transition(s, "next", ana);
+  const idle = await transition(second, "finish_block", ana);
+  expect(idle.status).toBe("running");
+  const snap = liveSnapshot.parse(await rpc(ana, "get_live_snapshot", [m]));
+  const closed = await transition(snap, "close", ana);
+  expect(closed.status).toBe("finished");
+  const marks = await db.query<{ n: number }>(
+    `select count(*)::int n from private.block_executions where meeting_id='${m}' and ended_by_close`,
+  );
+  expect(marks.rows[0].n).toBe(0);
+  const dup = await db.query<{ n: number }>(
+    `select count(*)::int n from public.assignment_notifications where meeting_id='${m}' and kind='meeting_closed'`,
+  );
+  expect(dup.rows[0].n).toBe(0);
+});
+
 it("anon no ejecuta nada y las tablas nuevas no se leen directo", async () => {
   const { id: m } = await running();
   for (const [name, args] of [

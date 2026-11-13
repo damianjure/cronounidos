@@ -1208,9 +1208,13 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                   <details>
                     <summary>Cerrar reunión</summary>
                     <p>
-                      El cierre es irreversible. Las actividades aún pendientes
-                      quedarán sin ejecutar. El feedback se programará desde el
-                      cierre efectivo, no desde la hora prevista.
+                      El cierre es irreversible.{" "}
+                      {active
+                        ? `La actividad en curso («${active.name}») terminará ahora, a la hora del cierre. `
+                        : ""}
+                      Las actividades aún pendientes quedarán sin ejecutar. El
+                      feedback se programará desde el cierre efectivo, no desde
+                      la hora prevista.
                     </p>
                     <label className="live-close-confirm">
                       <input

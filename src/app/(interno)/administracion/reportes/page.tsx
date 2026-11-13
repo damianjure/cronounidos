@@ -207,7 +207,10 @@ export default async function Reports({
                 <summary className="timing-summary">
                   <span className="timing-title">
                     <strong>{meeting.title}</strong>
-                    <span className="muted">{dateLabel(meeting.date)}</span>
+                    <span className="muted">
+                      {dateLabel(meeting.date)}
+                      {meeting.closedBy ? ` · Cerró ${meeting.closedBy}` : ""}
+                    </span>
                   </span>
                   <span className="timing-metrics">
                     <span>
@@ -259,6 +262,12 @@ export default async function Reports({
                           {row.actualMinutes === null
                             ? "—"
                             : durationLabel(row.actualMinutes)}
+                          {row.endedByClose && (
+                            <span className="muted">
+                              {" "}
+                              · terminó por el cierre de la reunión
+                            </span>
+                          )}
                         </td>
                         <td>{signed(row.durationDiff)}</td>
                       </tr>

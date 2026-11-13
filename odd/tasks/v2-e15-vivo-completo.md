@@ -8,7 +8,7 @@ Fuente: `docs/V2-PLAN-ETAPAS-12-21.md` §6, S1 a S10 (citas literales del acta a
 
 ## Tasks
 - T1 S1 · inline · `rls-reviewer` · HECHO (sin commit del propio documento): `20261121090000_live_substitute_offer.sql`; sin columnas nuevas, la ventana se calcula con el mismo reloj del servidor. Pruebas en `tests/integration/live-relay.test.ts` (3 nuevas), `tests/live-relay.test.ts` (1 nueva). Consola: «Aceptar el control» para el suplente y cuenta regresiva para los demás.
-- T2 S5 · pendiente
+- T2 S5 · HECHO: `20261121095000` y `20261121100000` (sin tocar `transition_live`, que ya cerraba la actividad en curso a la hora del cierre); marca «terminó por el cierre», quién cerró en el informe de tiempos, aviso `meeting_closed` a las personas asignadas, y la confirmación de cierre nombra la actividad en curso. Falta (S5): aviso inmediato al controlador cuando cierra Administración: hoy Administración debe tomar el control antes de cerrar (decisión de la etapa 10), así que el controlador ya fue avisado al perderlo; no se agregó otro aviso. «Cambios sin aplicar» en la confirmación llega con T6.
 - T3 S2 · pendiente (alto riesgo: verificación independiente)
 - T4 S2 · pendiente
 - T5 S3, S4 · pendiente
@@ -25,3 +25,5 @@ Fuente: `docs/V2-PLAN-ETAPAS-12-21.md` §6, S1 a S10 (citas literales del acta a
 - L2 T1: el plan decía `offered_at`/`accepted_at` en `private.live_substitute`; no hacen falta: la oferta se deriva de los segundos sin señal (30 a 59) y de que haya suplente. Límite conocido: `take_live_control` directo no se toca (S10) y no aplica la ventana; la consola usa `claim_live_control`, que sí.
 - L3 T1: pruebas escritas después de la migración (no se vio ROJO primero); cubren ventana, vencimiento, quién acepta y regresión sin suplente.
 - L4 T1 revisión `rls-reviewer`: sin bloqueantes; corregido que la oferta exige el vivo en curso y el helper volátil. Queda anotado (S10): `take_live_control` directo salta la ventana; es de UX, no un límite de seguridad.
+
+- L5 T2 `rls-reviewer`: sin bloqueantes. Corregido: una sola fila de aviso por persona con desempate, lista blanca de claves en el payload del aviso. `timing_report` se copió de la definición vigente en la base local (la que ya filtra ensayos), no del archivo de la etapa 8; sin regresión. Pruebas: `live-relay.test.ts` (2 nuevas), `timing.test.ts`, `notifications.test.ts`. Sin cubrir: avisos en ensayos y reuniones hijas.

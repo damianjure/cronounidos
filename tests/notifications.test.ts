@@ -302,3 +302,16 @@ it("does not repeat a date already in a review notice meeting title", () => {
     ).toContain("125 de octubre");
   }
 });
+
+it("E15: avisa que terminó la reunión, quién cerró y la actividad cortada por el cierre", () => {
+  const closed = noticeText(
+    notice("meeting_closed", { person: "Ana", activity: "Mensaje" }),
+  );
+  expect(closed.title).toBe("Terminó Reunión pública");
+  expect(closed.detail).toBe(
+    "Cerró Ana · «Mensaje» terminó por el cierre de la reunión",
+  );
+  expect(noticeText(notice("meeting_closed", { person: "Ana" })).detail).toBe(
+    "Cerró Ana",
+  );
+});
