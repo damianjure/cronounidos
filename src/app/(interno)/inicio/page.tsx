@@ -453,14 +453,14 @@ export default async function Dashboard() {
                     href={`/confirmaciones?meeting=${assignments[0].id}`}
                     aria-label={`Responder asignaciones de ${assignments[0].title}`}
                   >
-                    Confirmo
+                    Ver y confirmar
                   </Link>
                 </Button>
                 <Link
                   className="button button-outline"
                   href={`/confirmaciones?meeting=${assignments[0].id}`}
                 >
-                  No puedo
+                  Ver y avisar que no puedo
                 </Link>
               </div>
               {!assignmentsFailed && (
