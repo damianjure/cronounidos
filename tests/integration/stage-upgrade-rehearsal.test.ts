@@ -116,6 +116,40 @@ describe("ensayo de actualización por etapa (datos de antes de E12)", () => {
       expect(lost(baseline, await snap(w.db))).toEqual([]);
     });
 
+  it("lo que el runbook dice que cambia, cambió", async () => {
+    const q = async (sql: string) => (await w.db.query(sql)).rows;
+    // E16: las firmas de dos argumentos se reemplazan por una con parámetro final opcional
+    expect(
+      await q(
+        `select pg_get_function_identity_arguments(oid) a from pg_proc where proname in ('submit_my_team_requests','create_member_link') and pronamespace='public'::regnamespace`,
+      ),
+    ).toHaveLength(2);
+    // E17: sin política de borrado de nómina; estado deleted
+    expect(
+      await q(
+        `select 1 from pg_policies where tablename='team_memberships' and policyname='delete_rows'`,
+      ),
+    ).toEqual([]);
+    expect(
+      await q(
+        `select 1 from unnest(enum_range(null::public.member_status)) v where v::text='deleted'`,
+      ),
+    ).toHaveLength(1);
+    // tipos de aviso que no se pueden quitar
+    const kinds = (
+      await q(
+        `select unnest(enum_range(null::public.assignment_notice_kind))::text k`,
+      )
+    ).map((r) => (r as { k: string }).k);
+    for (const k of [
+      "meeting_closed",
+      "live_interrupted",
+      "task_cancelled",
+      "lyrics_updated",
+    ])
+      expect(kinds).toContain(k);
+  });
+
   it("restaurar la copia previa a E21 deja los datos de antes y sin las funciones de E21", async () => {
     // lo que E21 escribe al usarse: una cancelación con su fecha
     await w.as(
