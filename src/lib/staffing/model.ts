@@ -90,6 +90,10 @@ export const staffingMessages: Record<string, string> = {
   justificacion:
     "El motivo de la excepción debe tener entre 10 y 2000 caracteres, sin contar espacios al principio ni al final.",
   confirmar: "Marcá la casilla de confirmación antes de guardar el cambio.",
+  reemplazo:
+    "El pedido de reemplazo cambió mientras lo mirabas. Revisá su estado actual.",
+  envivo:
+    "El reemplazo en vivo solo se puede pedir mientras la reunión está en curso.",
   datos:
     "Faltan datos o no son válidos. Revisá el formulario y volvé a intentar.",
   guardar: "No se pudo guardar. Revisá permisos y pertenencia al equipo.",

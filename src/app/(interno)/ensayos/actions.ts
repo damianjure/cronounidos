@@ -85,6 +85,24 @@ export async function cancelInvitation(data: FormData) {
     error ? rehearsalError(error.message) : "Invitación cancelada.",
   );
 }
+/** E18 T11: retira a un equipo que ya aceptó (pide confirmar en la pantalla). */
+export async function withdrawTeam(data: FormData) {
+  const p = invitationForm.safeParse({
+    meeting: data.get("meeting"),
+    invitation: data.get("invitation"),
+  });
+  if (!p.success) return redirect("/ensayos");
+  if (data.get("confirm") !== "yes")
+    return back(p.data.meeting, "error", "Confirmá el retiro para continuar.");
+  const { error } = await (
+    await client()
+  ).rpc("withdraw_rehearsal_team", { p_invitation: p.data.invitation });
+  return back(
+    p.data.meeting,
+    error ? "error" : "ok",
+    error ? rehearsalError(error.message) : "Equipo retirado.",
+  );
+}
 const respondForm = z.object({
   invitation: uuid,
   accept: z.enum(["si", "no"]),

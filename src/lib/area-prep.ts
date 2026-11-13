@@ -48,6 +48,8 @@ const assignee = z.object({
   name: z.string(),
   responsible: z.boolean(),
   hasAccount: z.boolean(),
+  // A restored task whose person left the team waits for review (E18 T13).
+  reviewPending: z.boolean().default(false),
 });
 export const areaTask = z.object({
   id: z.uuid(),
@@ -58,6 +60,21 @@ export const areaTask = z.object({
   doneAt: z.string().nullable(),
   doneByProduction: z.boolean(),
   canClose: z.boolean(),
+  // Deadline (a Buenos Aires day) and whether it already passed (E18).
+  dueDate: z.string().nullable().default(null),
+  overdue: z.boolean().default(false),
+  // «No puedo hacerla» (E18 T2): the task has no responsible until someone accepts.
+  needsResponsible: z.boolean().default(false),
+  canSayCantDo: z.boolean().default(false),
+  offer: z
+    .object({
+      id: z.uuid(),
+      personName: z.string(),
+      mine: z.boolean(),
+      canCancel: z.boolean(),
+    })
+    .nullable()
+    .default(null),
   assignees: z.array(assignee),
 });
 export type AreaTask = z.infer<typeof areaTask>;
@@ -69,12 +86,30 @@ export const areaProposal = z.object({
   mine: z.boolean(),
   canDecide: z.boolean(),
 });
+export const cancelledTask = z.object({
+  id: z.uuid(),
+  title: z.string(),
+  reason: z.string().nullable(),
+  cancelledAt: z.string().nullable(),
+});
+export const deletedTask = z.object({
+  id: z.uuid(),
+  title: z.string(),
+  reason: z.string().nullable(),
+  deletedAt: z.string().nullable(),
+});
 export const areaPrepSchema = z.object({
   meetingId: z.string(),
   teamId: z.string(),
   state: z.enum(areaStates),
   canManage: z.boolean(),
+  // Who may cancel or reactivate tasks (Responsable, Administración, or Programa
+  // when the team has no Responsable).
+  canCancel: z.boolean().default(false),
   tasks: z.array(areaTask),
+  cancelled: z.array(cancelledTask).default([]),
+  // Only Administración receives deleted tasks (to restore them).
+  deleted: z.array(deletedTask).default([]),
   // Proposed tasks (S7) stay apart from tasks; the screen for them is a later slice.
   proposals: z.array(areaProposal).default([]),
 });
@@ -128,6 +163,15 @@ export const manageableTeamsSchema = z.array(
     programManaged: z.boolean(),
     hasResponsible: z.boolean(),
   }),
+);
+
+/** Reason typed when cancelling or deleting a task: required, up to 300 letters. */
+export const taskReason = z.string().trim().min(1).max(300);
+
+/** Due date typed in the task form: empty clears it. */
+export const dueDateInput = z.preprocess(
+  (v) => (v === "" || v === undefined || v === null ? null : v),
+  z.iso.date().nullable(),
 );
 
 const text = (max: number) => z.string().trim().max(max);

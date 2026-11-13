@@ -133,6 +133,12 @@ export function NewMeetingForm({
           />
           {fieldError("startLocalTime")}
         </label>
+        {state.fieldErrors?.overlap && (
+          <label className="field">
+            <input type="checkbox" name="ack" value="yes" disabled={pending} />{" "}
+            Crear igual
+          </label>
+        )}
         {/* The only zone is Buenos Aires: sent as a fixed value, not asked. */}
         <input type="hidden" name="timezone" value={DEFAULT_TIMEZONE} />
         <label className="field">

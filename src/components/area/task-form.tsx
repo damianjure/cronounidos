@@ -24,6 +24,7 @@ export function TaskForm({
   // Controlled, so a rejected save keeps what was typed (acta L1566).
   const [title, setTitle] = useState(task?.title ?? "");
   const [note, setNote] = useState(task?.note ?? "");
+  const [due, setDue] = useState(task?.dueDate ?? "");
   const [required, setRequired] = useState(task ? task.required : true);
   const [people, setPeople] = useState<string[]>(
     task?.assignees.map((a) => a.personId) ?? [],
@@ -80,6 +81,19 @@ export function TaskForm({
           {...attrs("note")}
         />
         {error("note")}
+      </label>
+      <label className="field">
+        Fecha límite (opcional)
+        <input
+          type="date"
+          name="due"
+          value={due}
+          onChange={(e) => setDue(e.target.value)}
+        />
+        <span className="muted">
+          Vence a las 23:59 de ese día (hora de Buenos Aires). Se recuerda el
+          día anterior a las 17:00.
+        </span>
       </label>
       <label>
         <input
