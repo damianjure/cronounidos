@@ -317,3 +317,45 @@ export async function setLiveSubstitute(
   revalidatePath(`/en-vivo/${meetingId}`);
   return { ok: true };
 }
+// E15 T4: «Interrumpir jornada». Quien decide es el servidor (can_lead_live).
+export async function interruptLive(
+  meetingId: string,
+  action: "request" | "answer" | "confirm" | "cancel",
+  choice?: "finish" | "interrupt" | null,
+): Promise<LiveControlResult> {
+  if (
+    !z.uuid().safeParse(meetingId).success ||
+    !["request", "answer", "confirm", "cancel"].includes(action) ||
+    (choice != null && !["finish", "interrupt"].includes(choice)) ||
+    (action === "answer" && choice == null)
+  )
+    return { ok: false, message: "Operación inválida." };
+  const access = await requireAccess();
+  if (access.state !== "approved")
+    return { ok: false, message: "Sesión no autorizada." };
+  const { error } = await access.client.rpc(`${action}_live_interruption`, {
+    p_meeting: meetingId,
+    ...(action === "answer" ? { p_answer: choice } : {}),
+    ...(action === "confirm" ? { p_activity: choice ?? null } : {}),
+  });
+  if (error) {
+    await recordLiveError(access, "control", "interruption_failed", meetingId);
+    const m = error.message;
+    return {
+      ok: false,
+      message: m.includes("Controller answer required")
+        ? "Falta la respuesta de quien controla el vivo. Si no responde, podés confirmar pasados 2 minutos."
+        : m.includes("already requested")
+          ? "Ya hay una interrupción pendiente."
+          : m.includes("not running")
+            ? "La reunión no está en curso."
+            : m.includes("No pending")
+              ? "La solicitud ya no está pendiente."
+              : m.includes("Forbidden")
+                ? "No tenés permiso para esta acción."
+                : "No se pudo completar. Revisá tu conexión y volvé a intentar.",
+    };
+  }
+  revalidatePath(`/en-vivo/${meetingId}`);
+  return { ok: true };
+}

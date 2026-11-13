@@ -12,11 +12,13 @@ import {
   timerStatus,
   durationLabel,
   liveSnapshot,
+  liveInterruption,
   liveFocus,
   liveTiming,
   minutesLabel,
   blockPeople,
   peopleSummary,
+  type LiveInterruption,
   type LiveSnapshot,
 } from "@/lib/live/model";
 import {
@@ -36,6 +38,7 @@ import {
   type LiveRelay,
 } from "@/lib/live/model";
 import { relayNotice, startHeartbeat } from "@/lib/live/relay";
+import { interruptionView } from "@/lib/live/interruption";
 import { sendClientEvent } from "@/lib/client-beacon";
 import { driftMs, updateLatencyMs } from "@/lib/live/diagnostics";
 import { liveReadFailure } from "@/lib/live/errors";
@@ -48,6 +51,7 @@ import { useWakeLock } from "./use-wake-lock";
 import {
   controlLive,
   handOverLive,
+  interruptLive,
   operateLive,
   readLiveCandidates,
   setLiveSubstitute,
@@ -83,6 +87,12 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   // Etapa 10: estado del relevo (señal de vida de quien controla).
   const [relay, setRelay] = useState<LiveRelay | null>(null);
   const [relayReadAt, setRelayReadAt] = useState(0);
+  const [interruption, setInterruption] = useState<LiveInterruption | null>(
+    null,
+  );
+  const [interruptChoice, setInterruptChoice] = useState<
+    "finish" | "interrupt"
+  >("interrupt");
   const stageDialog = useRef<HTMLDialogElement>(null);
   const stageTrigger = useRef<HTMLButtonElement>(null);
   const screenAwake = useWakeLock(snapshot?.status === "running");
@@ -180,6 +190,15 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             };
       apply(result, started);
       if (result.ok) {
+        if (result.snapshot.status === "running") {
+          const asked = await supabase.current!.rpc("get_live_interruption", {
+            p_meeting: initial.meetingId,
+          });
+          const parsedAsk = asked.error
+            ? null
+            : liveInterruption.safeParse(asked.data);
+          if (mounted.current) setInterruption(parsedAsk?.data ?? null);
+        } else if (mounted.current) setInterruption(null);
         const relayRead = await supabase.current!.rpc("get_live_relay", {
           p_meeting: initial.meetingId,
         });
@@ -500,6 +519,20 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       if (mounted.current) setPending(false);
     }
   }
+  async function interrupt(
+    action: "request" | "answer" | "confirm" | "cancel",
+    choice?: "finish" | "interrupt" | null,
+  ) {
+    if (pending || !online) return;
+    setPending(true);
+    try {
+      const result = await interruptLive(initial.meetingId, action, choice);
+      if (!result.ok) setMessage(result.message);
+      await refresh();
+    } finally {
+      if (mounted.current) setPending(false);
+    }
+  }
   if (!snapshot) {
     if (accessDenied)
       return (
@@ -568,6 +601,29 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
     }`;
   const holdsControl = canActAsController(control);
   const operating = snapshot.canOperate && !finished && holdsControl;
+  const interrupted = interruptionView(
+    interruption,
+    snapshot.status,
+    snapshot.canLead,
+  );
+  const requestInterruption = interrupted.canRequest && (
+    <details>
+      <summary>Interrumpir jornada</summary>
+      <p>
+        La jornada se detiene y se avisa a las personas asignadas. Se conservan
+        las actividades realizadas y sus tiempos; las que no empezaron quedan
+        como no realizadas. Si otra persona controla el vivo, primero se le
+        pregunta si la actividad en curso terminó o se interrumpió.
+      </p>
+      <Button
+        variant="outline"
+        disabled={pending || !online}
+        onClick={() => void interrupt("request")}
+      >
+        Pedir la interrupción
+      </Button>
+    </details>
+  );
   const watching = snapshot.canOperate && !finished && !holdsControl;
   const lostNotice = relayNotice(
     relay,
@@ -1170,6 +1226,101 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           )}
         </section>
       )}
+      {interrupted.kind === "interrupted" &&
+        (snapshot.canOperate || snapshot.canLead) && (
+          <p className="notice" role="status" data-testid="live-interrupted">
+            Jornada interrumpida. Las actividades realizadas y sus tiempos se
+            conservan.
+          </p>
+        )}
+      {interrupted.kind === "pending" &&
+        (snapshot.canOperate || snapshot.canLead) && (
+          <section
+            className="notice live-interruption"
+            aria-label="Interrupción pendiente"
+            data-testid="live-interruption-pending"
+          >
+            <p role="status">
+              <strong>Interrupción pendiente.</strong>{" "}
+              {interrupted.requestedByName
+                ? `La pidió ${interrupted.requestedByName}. `
+                : ""}
+              El vivo continúa hasta que se confirme.
+            </p>
+            {interrupted.askController && (
+              <>
+                <p>La actividad en curso, ¿terminó o se interrumpió?</p>
+                <Button
+                  disabled={pending || !online}
+                  onClick={() => void interrupt("answer", "finish")}
+                >
+                  Terminó
+                </Button>{" "}
+                <Button
+                  variant="outline"
+                  disabled={pending || !online}
+                  onClick={() => void interrupt("answer", "interrupt")}
+                >
+                  Se interrumpió
+                </Button>
+              </>
+            )}
+            {interrupted.canConfirm && (
+              <>
+                {interrupted.needsChoice && (
+                  <label>
+                    Actividad en curso{" "}
+                    <select
+                      value={interruptChoice}
+                      onChange={(e) =>
+                        setInterruptChoice(
+                          e.target.value as "finish" | "interrupt",
+                        )
+                      }
+                    >
+                      <option value="interrupt">Dejarla interrumpida</option>
+                      <option value="finish">Finalizarla ahora</option>
+                    </select>
+                  </label>
+                )}{" "}
+                <Button
+                  disabled={pending || !online}
+                  onClick={() =>
+                    void interrupt(
+                      "confirm",
+                      interrupted.needsChoice ? interruptChoice : null,
+                    )
+                  }
+                >
+                  Confirmar la interrupción
+                </Button>
+              </>
+            )}
+            {interrupted.canCancel && (
+              <>
+                {" "}
+                <Button
+                  variant="outline"
+                  disabled={pending || !online}
+                  onClick={() => void interrupt("cancel")}
+                >
+                  Cancelar la solicitud
+                </Button>
+              </>
+            )}
+            {interrupted.canCancel && !interrupted.canConfirm && (
+              <p className="muted">
+                Se puede confirmar cuando quien controla responda o pasen 2
+                minutos.
+              </p>
+            )}
+          </section>
+        )}
+      {!operating && interrupted.canRequest && (
+        <section className="live-actionbar" aria-label="Interrumpir jornada">
+          {requestInterruption}
+        </section>
+      )}
       {operating &&
         snapshot.status === "running" &&
         !snapshot.canLead &&
@@ -1202,6 +1353,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               >
                 Sincronizar ahora
               </Button>
+              {requestInterruption}
               {snapshot.status === "running" &&
                 snapshot.canLead &&
                 !allDone && (

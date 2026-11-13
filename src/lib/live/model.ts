@@ -335,3 +335,14 @@ export const LIVE_HEARTBEAT_MS = 5000;
 export function canActAsController(control: LiveControl | null) {
   return !control?.hasController || control.isMe;
 }
+
+// E15 T4: pedido de «Interrumpir jornada» (get_live_interruption).
+export const liveInterruption = z.object({
+  pending: z.boolean(),
+  requestedByName: z.string().nullable(),
+  answer: z.enum(["finish", "interrupt"]).nullable(),
+  secondsSinceRequest: z.number().int().nonnegative().nullable(),
+  canConfirm: z.boolean(),
+  isController: z.boolean(),
+});
+export type LiveInterruption = z.infer<typeof liveInterruption>;

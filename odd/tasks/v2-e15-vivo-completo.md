@@ -10,7 +10,7 @@ Fuente: `docs/V2-PLAN-ETAPAS-12-21.md` §6, S1 a S10 (citas literales del acta a
 - T1 S1 · inline · `rls-reviewer` · HECHO (sin commit del propio documento): `20261121090000_live_substitute_offer.sql`; sin columnas nuevas, la ventana se calcula con el mismo reloj del servidor. Pruebas en `tests/integration/live-relay.test.ts` (3 nuevas), `tests/live-relay.test.ts` (1 nueva). Consola: «Aceptar el control» para el suplente y cuenta regresiva para los demás.
 - T2 S5 · HECHO: `20261121095000` y `20261121100000` (sin tocar `transition_live`, que ya cerraba la actividad en curso a la hora del cierre); marca «terminó por el cierre», quién cerró en el informe de tiempos, aviso `meeting_closed` a las personas asignadas, y la confirmación de cierre nombra la actividad en curso. Falta (S5): aviso inmediato al controlador cuando cierra Administración: hoy Administración debe tomar el control antes de cerrar (decisión de la etapa 10), así que el controlador ya fue avisado al perderlo; no se agregó otro aviso. «Cambios sin aplicar» en la confirmación llega con T6.
 - T3 S2 · hecha (base y servidor; migraciones 20261121105000 y 20261121110000; rls-reviewer sin graves; UI en T4). Notas: answer/cancel no comprueban estado running (baja); lectura de get_live_interruption abierta a lectores de agenda.
-- T4 S2 · pendiente
+- T4 S2 · hecha: consola (pedir en «Más acciones» o aparte si no se controla, «Interrupción pendiente», pregunta al controlador, confirmar/cancelar, «Jornada interrumpida») y «Jornada interrumpida» en Cronograma. Inicio no: usa el resumen público y no se abre ese dato (queda anotado). Pruebas: tests/live-interruption-console.test.ts. Sin E2E de navegador todavía (T11).
 - T5 S3, S4 · pendiente
 - T6 S6 · pendiente (alto riesgo)
 - T7 S6 · pendiente
