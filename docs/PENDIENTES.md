@@ -15,7 +15,7 @@
 Nada de esto se programa sin una respuesta.
 - [x] **Modelo de invitación — decidido 12/11/2026:** aceptación por equipo siempre; entran directas Administración y Pastor. Declarado en «Reglas que cambian» del plan. **Falta:** el documento de tareas de E16.
 - [x] **Alcance de lo que no se construyó — decidido 12/11/2026:** construir todo, por etapas. Orden confirmado en la sección 6 (E12 a E21); cada etapa abre su documento `odd/tasks/<etapa>.md`.
-- [x] **Equipos «Stream» y «Sonido Stream» — decidido 12/11/2026:** los dos quedan; «Stream» pasa a llamarse «Transmisión». **Hecho en E17 T1 (13/11/2026, sin aplicar a ninguna base):** nombre visible «Transmisión»; falta el ensayo previo en copia local con datos reales y aplicarlo a producción con el «sí» del propietario.
+- [x] **Equipos «Stream» y «Sonido Stream» — decidido 12/11/2026:** los dos quedan; «Stream» pasa a llamarse «Transmisión». **Hecho en E17 T1 (13/11/2026) y aplicado a producción (migraciones de E17, 13/11/2026):** nombre visible «Transmisión»; no se hizo el ensayo previo en copia local con datos reales.
 - [x] **«Propuestas» del plan — decididas 12/11/2026:** Pastor como acceso propio, confirmado. Notas: mecanismo propio como el acta (cambia la simplificación de la etapa 8). Suplente del vivo: se le ofrece el control y lo acepta (cambia «solo destacado»). Reflejado en el plan etapa 1 y en `DECISIONS.md` (E17 T12).
 - [x] **«Propuestas» del plan:** resueltas el 12/11/2026 (ver arriba).
 - [x] **Condición para decidir los diferidos:** «se decide cuando una reunión real lo necesite dos veces» (P18).
@@ -28,23 +28,23 @@ Origen: revisión de UX en producción del 12/11/2026. Los dos de severidad 4 im
 
 - [x] **Aplicar a producción la migración `20261119130000_ensure_my_person`** *(aplicada; comprobado el 13/11/2026 con `migration list --linked`)*. **Falta:** comprobar el vínculo entre cuenta y persona con una cuenta real. *(Sev. 4.)*
 - [x] **«Tu persona en el directorio» sin callejón.** Si la lista está vacía, ofrecer crearla, no obligar a elegir. *(Sev. 4; Disponibilidad.)* **Hecho 12/11/2026 (E12 T1):** «Crear mi persona» para Administración con directorio vacío; salida para el resto.
-- [x] **«Alta o invitación» crea la persona** o la busca antes de crear una nueva, en vez de dejar una cuenta sin persona. Quitar el nombre provisorio «Nueva persona». *(Sev. 4.)* **Hecho (E12 T3 y T4):** el alta de Personas ofrece «Usar esta persona» y el canje del enlace vincula por correo verificado y pide el nombre (`needs_name`). **La migración `20261120090000` no está aplicada.**
+- [x] **«Alta o invitación» crea la persona** o la busca antes de crear una nueva, en vez de dejar una cuenta sin persona. Quitar el nombre provisorio «Nueva persona». *(Sev. 4.)* **Hecho (E12 T3 y T4):** el alta de Personas ofrece «Usar esta persona» y el canje del enlace vincula por correo verificado y pide el nombre (`needs_name`). Migración `20261120090000` aplicada a producción el 13/11/2026.
 - [x] **Personas con 0 personas:** no culpar a un permiso; ofrecer «Agregar persona». *(Sev. 3.)* **Hecho (E12 T2).**
 - [x] **Una sola vía para invitar** (hoy «Invitar con acceso» en Personas y «Alta o invitación» en Administración). *(Sev. 2.)* **Hecho en Administración (E12 T3):** enlaza a Personas. Falta lo del panel del Responsable (abajo).
 - [x] **Textos de aprobación que se contradicen:** unificar lo que dicen Administración, ingreso y alta sobre si «un líder aprueba» o la invitación entra directo; quitar el aviso repetido en la pantalla de alta. *(Sev. 3 y 1.)* **Hecho (E12 T5)** con el texto «Si te invitaron, entrás directo. Si no, Administración revisa tu cuenta.»; **falta que el propietario lo valide.**
-- [x] **Confirmación de publicar:** decir que la reunión aparece en la agenda pública; mostrar pendientes y destinatarios (pedido de la etapa 7, S3); explicar «No se avisará a nadie» cuando las personas asignadas no tienen cuenta. En el editor, «Publicar» hoy es el botón principal grande: revisar su jerarquía. *(Sev. 3, dos hallazgos.)* **Hecho (E12 T6):** agenda pública, causa de «No se avisará a nadie» y «Publicar» como botón secundario. **La migración `20261120100000` no está aplicada.**
+- [x] **Confirmación de publicar:** decir que la reunión aparece en la agenda pública; mostrar pendientes y destinatarios (pedido de la etapa 7, S3); explicar «No se avisará a nadie» cuando las personas asignadas no tienen cuenta. En el editor, «Publicar» hoy es el botón principal grande: revisar su jerarquía. *(Sev. 3, dos hallazgos.)* **Hecho (E12 T6):** agenda pública, causa de «No se avisará a nadie» y «Publicar» como botón secundario. Migración `20261120100000` aplicada a producción el 13/11/2026.
 - [x] **Puestos:** «0 de 0 puestos requeridos confirmados» convive con responsables «Pendiente» en las actividades; que cobertura y asignaciones se lean como una sola cosa. *(Sev. 3.)* **Hecho (E12 T7).**
 - [x] **Mi área** abre «Multimedia» sin explicar por qué ni dejar cambiar de área. *(Sev. 3.)* **Hecho (E12 T8).**
 - [x] **Confirmaciones** promete «la vas a ver acá» a quien no tiene persona vinculada. *(Sev. 3; se resuelve al cerrar el vínculo.)* **Hecho (E12 T9).**
 - [x] **«Primeros pasos»** debe incluir vincular la cuenta. *(Sev. 2.)* **Hecho (E12 T9)** para quien ve «Primeros pasos» (administradores).
 - [ ] **Datos reales en el directorio.** Producción tiene 0 personas; sin ellas no hay asignaciones ni confirmaciones. *(Depende de la decisión del propietario sobre quién las carga.)*
-- [ ] **Aplicar a producción las migraciones de E12** `20261120090000_member_link_person_lookup`, `20261120100000_summary_assigned_without_account` y `20261120110000_ensure_my_person_needs_name`, después de `20261119130000_ensure_my_person`. Pasaron por `rls-reviewer` sin bloqueantes; requieren el «sí» del propietario.
+- [x] **Aplicar a producción las migraciones de E12** *(aplicadas el 13/11/2026; ver STATUS «V2 E12 a E17 en producción»)* `20261120090000_member_link_person_lookup`, `20261120100000_summary_assigned_without_account` y `20261120110000_ensure_my_person_needs_name`, después de `20261119130000_ensure_my_person`. Pasaron por `rls-reviewer` sin bloqueantes; requieren el «sí» del propietario.
 - [ ] **Panel «Invitar al equipo» del Responsable:** que reutilice el componente de Personas acotado a su equipo (P5; quedó fuera de E12 T3).
 - [ ] **Retirar `provisionUser`** (`administracion/actions.ts`): ningún código lo usa, solo `tests/admin-provision.test.ts`. Acción de servidor exportada: decide el propietario.
 - [ ] **«Primeros pasos» para quien no es administrador** (hoy solo lo ve quien tiene `onboarding_counts`). Decisión de producto; Inicio también lo toca E13.
 - [ ] **Auditoría de E12 (12/11/2026, subagente de solo lectura): inconsistencias a resolver.**
-  - ~~**Grave — «Sin nombre»**~~ **Corregido (12/11/2026, migración `20261120110000`, `rls-reviewer` sin bloqueantes):** `ensure_my_person` devuelve `needs_name` sin nombre y no crea persona; Disponibilidad lo explica. **Migración no aplicada a producción.**
-  - **Orden de despliegue:** «Crear mi persona» (T1) llama a `ensure_my_person`; sin la migración `20261119130000` en producción la llamada falla y el callejón sigue. Primero migraciones (con el «sí» del propietario), después fusión.
+  - ~~**Grave — «Sin nombre»**~~ **Corregido (12/11/2026, migración `20261120110000`, `rls-reviewer` sin bloqueantes):** `ensure_my_person` devuelve `needs_name` sin nombre y no crea persona; Disponibilidad lo explica. Migración aplicada a producción el 13/11/2026.
+  - ~~**Orden de despliegue**~~ *(resuelto: las migraciones ya están en producción)*: «Crear mi persona» (T1) llama a `ensure_my_person`; sin la migración `20261119130000` en producción la llamada falla y el callejón sigue. Primero migraciones (con el «sí» del propietario), después fusión.
   - **Duplicados con P7:** si las cuentas abren Inicio antes de que se cargue el directorio real, cada una se crea su persona; al cargar después a las reales solo avisa el alta de Personas por nombre. Suposición, sin probar.
   - **Canje con correo repetido:** `redeem_member_link` cuenta filas de contacto sin `distinct` (`20261120090000`, línea 34); una persona con dos contactos del mismo correo no se encuentra y se crea otra. Suposición, sin probar.
   - ~~Mensaje de `crear_ambiguous`~~ **Corregido:** ahora dice «Pedile a Administración que la vincule».
@@ -91,27 +91,27 @@ Origen: partes B y C. Ordenado por cuánto afecta al uso de los domingos. Cada �
 
 **Primero (afecta al uso real):**
 
-- [ ] **Interrumpir y reanudar la jornada en vivo** (acta L2036–2052). No existe. Solo Administración o Responsable de Programa.
-- [ ] **Cierre del vivo completo:** avisar la actividad en curso al cerrar y registrar quién cerró (L207–213, 1177).
-- [ ] **Cambios durante el vivo:** aplicar, agrupar y ver historial (L1059–1116).
-- [ ] **Suspensión y eliminación de cuenta:** la suspensión existe; falta eliminar y la presentación acordada (L959–963).
-- [ ] **Retirar un equipo invitado ya aceptado** (L1636–1646). Declarado como no hecho en `STATUS.md`.
-- [ ] **Invitación a varios equipos con aceptar o rechazar por equipo; cancelar por equipo; aviso a quien invitó e historial** (L645, 659, 661–665), según lo que se decida en la sección 0.
+- [x] **Interrumpir y reanudar la jornada en vivo** (acta L2036–2052). *Hecho en E15 T3–T5; sin verlo en navegador.* Solo Administración o Responsable de Programa.
+- [x] **Cierre del vivo completo** *(hecho en E15 T2)*: avisar la actividad en curso al cerrar y registrar quién cerró (L207–213, 1177).
+- [x] **Cambios durante el vivo** *(hecho en E15 T6–T7)*: aplicar, agrupar y ver historial (L1059–1116).
+- [x] **Suspensión y eliminación de cuenta** *(hecho en E17 T7–T8 y P11; sin verlo en navegador)* (L959–963).
+- [x] **Retirar un equipo invitado ya aceptado** (L1636–1646). *Hecho en E18 T11.*
+- [x] **Invitación a varios equipos con aceptar o rechazar por equipo** *(hecho en E16)*; cancelar por equipo; aviso a quien invitó e historial** (L645, 659, 661–665), según lo que se decida en la sección 0.
 - [x] **Vínculo cuenta↔persona:** definirlo por escrito en el acta y en el plan (hoy ninguno lo hace) y dejarlo en `DECISIONS.md`. **Hecho en `DECISIONS.md` y en el plan de la etapa 1 (E12 T10, 12/11/2026); falta el acta, que no lo define.**
 
 **Después:**
 
-- [ ] **Feedback completo:** «Enviar una observación», menciones con `@`, participación parcial y su corrección (L237–265). Hoy solo existe el feedback de V1 a los 10 minutos.
-- [ ] **Repertorio y letras:** lectura para Sonido y Sonido Stream desde la carga, repertorio previo y propagación de correcciones de letra con aviso (L128–132, 1686–1702, 1727–1751).
-- [ ] **Editor del cronograma:** «agregar aquí» entre actividades y deslizar para borrar (L1920–1934, 2098). Arrastrar ya existe.
-- [ ] **Tareas V2:** «No puedo hacerla», «Necesita responsable», recordatorios y plazos relativos de plantilla (L675–722, 2141–2147, 2199–2201).
-- [ ] **Partes como plantilla** (L2137–2139).
-- [ ] **Asignación:** función principal y asignación automática; cruces de horario y reemplazo en vivo; reuniones idénticas (L746–790, 2100, 2105).
-- [ ] **Disponibilidad que no cargó:** poder crear y publicar con advertencia, y nota persistente (L1790–1796).
-- [ ] **Reuniones habituales, bases de reunión y series:** nombre, unificación (L1614–1628, 1676–1684, 1768–1796). Hoy solo hay semanas repetidas, de 2 a 12 fechas.
-- [x] **Equipos:** sucesión de Responsable, autonomía y desactivación de facultades al salir (L82–90); historial de facultades (L80); directorio para Integrantes (L92); Responsable de participación por reunión (L802, 921). **Hecho en E17 (13/11/2026, rama `claude/v2-e17-cuentas-equipos-a91f47`, sin push ni aplicar a ninguna base; sin verlo en navegador).** Quedan, anotados al construir:
-  - [ ] **Aplicar las migraciones `20261123…` a una copia local con Docker y a producción** (con «sí» del propietario); ensayar T1 (renombre) y T8 (estado de cuentas) sobre datos existentes.
-  - [x] **P11 resuelta (13/11/2026):** al eliminar una cuenta se bloquea el ingreso, se quitan identidades y se borran los datos de perfil; persona e historial se conservan. Hecho en la migración `20261128100000` (aplicada a producción el 13/11/2026). Quedan: [ ] aplicarla a producción con «sí» y ensayarla contra Auth real; [ ] decidir qué hacer con `auth.users.email`/`raw_user_meta_data` (hoy intactos) y con el archivo de la foto en Storage (queda sin referencia: SQL no puede borrarlo); [ ] la persona sigue enlazada a la cuenta eliminada (`profiles.person_id` único): decidir si hace falta desvincularla para reusar la persona con otra cuenta; [ ] la guarda de perfil también frena un cambio de correo en `auth.users` de una cuenta eliminada, y se decide por membresías (no por el ban): una membresía nueva posterior reabriría escrituras de perfil (inocuo: sigue baneada).
+- [x] **Feedback completo** *(hecho en E20 T1–T4; sin pantalla en navegador)*: «Enviar una observación», menciones con `@`, participación parcial y su corrección (L237–265). Hoy solo existe el feedback de V1 a los 10 minutos.
+- [x] **Repertorio y letras** *(hecho en E20 T5–T9)*: lectura para Sonido y Sonido Stream desde la carga, repertorio previo y propagación de correcciones de letra con aviso (L128–132, 1686–1702, 1727–1751).
+- [ ] **Editor del cronograma** *(E19, sin construir)*: «agregar aquí» entre actividades y deslizar para borrar (L1920–1934, 2098). Arrastrar ya existe.
+- [x] **Tareas V2** *(hecho en E18 T2–T4, T12–T13)*: «No puedo hacerla», «Necesita responsable», recordatorios y plazos relativos de plantilla (L675–722, 2141–2147, 2199–2201).
+- [ ] **Partes como plantilla** *(E19, sin construir)* (L2137–2139).
+- [x] **Asignación** *(hecho en E18 T5–T9; la pantalla de función principal del Responsable sigue sin conectar, ver «Pendientes que dejó E18»)*: función principal y asignación automática; cruces de horario y reemplazo en vivo; reuniones idénticas (L746–790, 2100, 2105).
+- [x] **Disponibilidad que no cargó** *(hecho en E18 T10; falta advertir al publicar)*: poder crear y publicar con advertencia, y nota persistente (L1790–1796).
+- [ ] **Reuniones habituales, bases de reunión y series** *(E19, sin construir)*: nombre, unificación (L1614–1628, 1676–1684, 1768–1796). Hoy solo hay semanas repetidas, de 2 a 12 fechas.
+- [x] **Equipos:** sucesión de Responsable, autonomía y desactivación de facultades al salir (L82–90); historial de facultades (L80); directorio para Integrantes (L92); Responsable de participación por reunión (L802, 921). **Hecho en E17 (13/11/2026, fusionada en `main` y aplicada a producción; sin verlo en navegador).** Quedan, anotados al construir:
+  - [x] **Aplicar las migraciones `20261123…` a producción:** hecho el 13/11/2026. **No se hizo** el ensayo previo en copia local con Docker de T1 (renombre) ni de T8 (estado de cuentas) sobre datos existentes.
+  - [x] **P11 resuelta (13/11/2026):** al eliminar una cuenta se bloquea el ingreso, se quitan identidades y se borran los datos de perfil; persona e historial se conservan. Hecho en la migración `20261128100000` (aplicada a producción el 13/11/2026). Quedan: [ ] ensayarla contra Auth real (ya está aplicada); [ ] decidir qué hacer con `auth.users.email`/`raw_user_meta_data` (hoy intactos) y con el archivo de la foto en Storage (queda sin referencia: SQL no puede borrarlo); [ ] la persona sigue enlazada a la cuenta eliminada (`profiles.person_id` único): decidir si hace falta desvincularla para reusar la persona con otra cuenta; [ ] la guarda de perfil también frena un cambio de correo en `auth.users` de una cuenta eliminada, y se decide por membresías (no por el ban): una membresía nueva posterior reabriría escrituras de perfil (inocuo: sigue baneada).
   - [ ] **E17 T3:** dos nombramientos simultáneos de Responsable hacen fallar al segundo por unicidad; el editor de Administración nombra sin aceptación; las propuestas no vencen.
   - [ ] **E17 T7:** un Responsable puede confirmar por una cuenta suspendida; las asignaciones creadas durante la suspensión no se marcan; falta una marca visible «para revisión» en Puestos.
   - [ ] **E17 T8:** el mensaje de invitaciones a una cuenta eliminada es genérico (`Account deleted`); falta mostrar «cuenta eliminada» al ingresar (hoy cae en «esperando aprobación»).
@@ -122,11 +122,11 @@ Origen: partes B y C. Ordenado por cuánto afecta al uso de los domingos. Cada �
   - [ ] **E17, carreras reales:** aceptar frente a nuevo nombramiento (T3), suspender mientras se confirma (T7), salir y volver con respuestas en curso (T9–T10): sin prueba concurrente porque Docker está apagado.
   - [ ] **E17, verificación independiente:** corrió en T3, T7, T8 y T9; T10 y T11 solo pasaron por `rls-reviewer` (el plan no pedía más).
   - [ ] **Orden de migraciones entre ramas:** las `20261123…` de E17 van después de las de E15 (`20261121…`) y de E16 (`20261122…`). E17 redefinió `save_member_access`, `private.account_status_changed`, `private.note_readers` y `public.reply_team_note`; si E15 o E16 las tocan de nuevo hay que reconciliar al fusionar.
-- [ ] **Solicitud para unirse con nota; Responsable que pide sumar a otro equipo; apodo; Web Share para invitar** (L631–655).
-- [ ] **Historial de acciones; retención y eliminación de datos** (L1156, 2193–2195).
-- [ ] **Facultad de vivo del Integrante de Programa** y cesión del control (L179–181, 1429–1447).
-- [ ] **Calendario «Reunión de equipo · [equipo]»** (L1664).
-- [ ] **Plan de reversión de la migración** y validación integral (L2596, 2653, 2625–2637).
+- [x] **Solicitud para unirse con nota** *(hecho en E16)*; Responsable que pide sumar a otro equipo; apodo; Web Share para invitar** (L631–655).
+- [ ] **Historial de acciones; retención y eliminación de datos** *(E21, sin construir)* (L1156, 2193–2195).
+- [x] **Facultad de vivo del Integrante de Programa** *(hecho en E15 T8–T9)* y cesión del control (L179–181, 1429–1447).
+- [ ] **Calendario «Reunión de equipo · [equipo]»** *(E19, sin construir)* (L1664).
+- [ ] **Plan de reversión de la migración** *(E21, sin construir)* y validación integral (L2596, 2653, 2625–2637).
 
 ### Pendientes que dejó E18 (13/11/2026)
 
@@ -138,7 +138,7 @@ Origen: partes B y C. Ordenado por cuánto afecta al uso de los domingos. Cada �
 - [ ] **Función principal:** pantalla del Responsable (`team-functions-form.tsx`) sin conectar; `set_primary_function` no exige persona activa; `updated_by` legible por quien ve el equipo; la asignación automática puede tomar reuniones en borrador.
 - [ ] **Advertir al publicar** con disponibilidad sin cargar (T10): hoy solo hay nota persistente y «Reintentar carga» en Puestos.
 - [ ] **Pruebas que faltan:** concurrencia real (aceptar contra cancelar, cancelar contra reactivar, dos personas con «puedo» sobre un puesto), lectura de `rehearsal_invitation_events` por rol, retiro con persona asignada por otro equipo; recorrido en navegador de todas las pantallas nuevas.
-- [ ] **Aplicar las migraciones `20261124…` a producción:** solo con el «sí» explícito del propietario.
+- [x] **Aplicar las migraciones `20261124…` a producción:** aplicadas (propietario, 13/11/2026; ledger 258/258).
 
 ## 4. Verificación que falta
 
@@ -149,9 +149,10 @@ Casi todo lo hecho de V2 figura en `STATUS.md` como «no verificado en navegador
 - [x] **Confirmar y rechazar desde Inicio** sin abrir Confirmaciones. **Hecho 13/11/2026 (decisión del propietario: «Sí, construirlo»):** «Confirmo» y «No puedo» (con motivo) responden con la misma acción y las mismas comprobaciones que Confirmaciones y vuelven a Inicio; si no se pueden leer las asignaciones propias quedan los enlaces «Ver y confirmar». Con prueba en rojo primero; **sin verlo en navegador ni E2E.**
 - [ ] **Activar «protección contra contraseñas filtradas»** en Supabase (Authentication) de producción; y pedir a `rls-reviewer` que confirme que las 189 funciones `SECURITY DEFINER` invocables por cuentas ingresadas verifican permisos. *(Origen: E14 T8, asesor de seguridad.)*
 - [ ] **Blindar las funciones RPC (hallazgo de `rls-reviewer`, E14):** prueba que llame a cada función `SECURITY DEFINER` con una cuenta de otra organización; confirmar que `get_meeting_confirmations` puede devolver el estado de otras personas a cualquier miembro; validar `p_person` en `justify_unavailable_assignment`; no usar `rehearsal_ok` como única guarda. Sin gravedad alta ni media. *(Origen: E14 T8.)*
-- [ ] **Aplicar a producción las 3 migraciones de E12** (`20261119130000`, `20261120090000`, `20261120100000`) con «sí» del propietario. *(Origen: E14 T8, único desfase.)*
+- [x] **Aplicar a producción las 3 migraciones de E12** *(aplicadas el 13/11/2026)* (`20261119130000`, `20261120090000`, `20261120100000`) con «sí» del propietario. *(Origen: E14 T8, único desfase.)*
 - [ ] **Runner E2E ignora specs:** `scripts/run-auth-e2e-local.mjs` corre siempre toda la suite aunque se le pasen archivos. *(Origen: E14 T1.)*
 - [ ] **E2E y navegador real** de las etapas 1 (S4, S6), 6 (`mio-mi-equipo.spec.ts`) y siguientes.
+- [ ] **Recorrido en navegador y E2E de E15 a E20 y P11** (13/11/2026): ninguna de sus pantallas se vio con sesión ni tiene E2E nuevo (aceptar o rechazar por equipo, interrumpir y reanudar, «No puedo hacerla», recordatorios, función principal, observaciones y menciones, «Eliminar cuenta»).
 - [ ] **Pruebas de integración de lectura de `area_tasks`** (sugerido por la revisión de acceso de la etapa 6).
 - [ ] **Google real:** probar el ingreso con Google en un Supabase de prueba exclusivo (pasos en `STATUS.md` y [GOOGLE-AUTH.md](GOOGLE-AUTH.md)).
 - [x] **Brecha de despliegue:** cerrada el 12/11 (`STATUS.md:31`); E14 T8 solo lo confirma.
