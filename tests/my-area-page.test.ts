@@ -272,7 +272,6 @@ it("R-16: an overdue task wears an alert pill, a pending one does not", async ()
   expect(html).not.toMatch(/data-tone="alert"[^>]*>(<[^>]+>)*Pendiente/);
 });
 
-
 it("R-25: with no upcoming meetings a person with two areas can still switch area", async () => {
   mount([
     { teamId: uid(10), name: "Media", level: "responsible" },

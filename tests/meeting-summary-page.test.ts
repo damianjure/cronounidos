@@ -68,7 +68,6 @@ it("R-9: una reunión terminada dice quién la cerró", async () => {
   expect(await render()).toContain("Reunión terminada.");
 });
 
-
 it("R-10: una reunión finalizada no pide responsable ni ofrece «Editar»", async () => {
   m.rpc.mockImplementation((name: string) =>
     Promise.resolve({
