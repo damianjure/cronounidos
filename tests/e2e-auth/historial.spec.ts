@@ -34,8 +34,12 @@ test("historial: se lee, se filtra y no ofrece borrar", async ({ page }) => {
   await page.getByLabel("Desde").fill("2099-01-01");
   await page.getByRole("button", { name: "Filtrar" }).click();
   await expect(page).toHaveURL(/desde=2099-01-01/);
+  // Scoped to main: during the filter navigation a hidden copy of the page can
+  // linger outside it for a moment.
   await expect(
-    page.getByText("No hay acciones registradas con esos filtros"),
+    page
+      .getByRole("main")
+      .getByText("No hay acciones registradas con esos filtros"),
   ).toBeVisible();
 
   const axe = await new AxeBuilder({ page })

@@ -511,7 +511,9 @@ test("reunión: crea borrador y cancela conservando historial", async ({
   await page.locator('input[name="date"]').fill(freeDate(2));
   await page.getByRole("button", { name: "Crear borrador" }).click();
   await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
-  await page.goto("/cronograma");
+  // Search by title: parallel specs fill the first page (25 rows) with
+  // earlier drafts, so this meeting may sit on a later page.
+  await page.goto(`/cronograma?q=${encodeURIComponent(title)}`);
   const row = page
     .locator("li")
     .filter({ has: page.getByRole("heading", { name: title }) });
