@@ -71,6 +71,12 @@ export default async function AdminPeople({
         </div>
       </div>
       <AdminTabs current="personas" />
+      {params.ok === "eliminada" && (
+        <p role="status" className="notice">
+          Cuenta eliminada. Se bloqueó el ingreso y se borraron los datos de
+          perfil; la persona, sus asignaciones y su historial se conservan.
+        </p>
+      )}
       {params.error && (
         <p role="alert" className="notice error">
           No se completó la operación. Revisá los datos.
