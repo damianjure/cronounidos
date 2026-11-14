@@ -189,3 +189,108 @@ it("accepts a form without timezone and uses Buenos Aires", async () => {
     }),
   );
 });
+
+const baseId = "00000000-0000-4000-8000-0000000000b1";
+it("a meeting from a base goes through create_meeting_from_base with that base", async () => {
+  const snapshot = {
+    meetingId: "00000000-0000-4000-8000-0000000000c1",
+    version: 1,
+    revisionId: null,
+    publishedRevisionId: null,
+    metadata: {
+      title: "Domingo",
+      date: "2029-11-04",
+      startLocalTime: "10:00",
+      timezone: "America/Argentina/Buenos_Aires",
+      meetingTypeId: null,
+      seriesId: null,
+    },
+    blocks: [],
+    duplicate: false,
+  };
+  const rpc = vi
+    .fn()
+    .mockImplementation(async (name: string) =>
+      name === "template_past_deadlines"
+        ? { data: 0, error: null }
+        : { data: snapshot, error: null },
+    );
+  m.context.mockResolvedValue({ orgId: "org", client: { rpc } });
+  await createMeeting({ message: "" }, meetingForm({ baseId }));
+  expect(rpc).toHaveBeenCalledWith(
+    "create_meeting_from_base",
+    expect.objectContaining({ p_base: baseId, p_force: false }),
+  );
+});
+it("a duplicate from the same base and date warns and creates nothing else", async () => {
+  const existing = "00000000-0000-4000-8000-0000000000c2";
+  const rpc = vi.fn().mockResolvedValue({
+    data: { duplicate: true, meetingId: existing },
+    error: null,
+  });
+  m.context.mockResolvedValue({ orgId: "org", client: { rpc } });
+  expect(
+    await createMeeting({ message: "" }, meetingForm({ baseId })),
+  ).toMatchObject({ fieldErrors: { duplicate: existing } });
+  // «Crear otra reunión» insists.
+  await createMeeting(
+    { message: "" },
+    meetingForm({ baseId, forceDuplicate: "yes" }),
+  );
+  expect(rpc).toHaveBeenLastCalledWith(
+    "create_meeting_from_base",
+    expect.objectContaining({ p_force: true }),
+  );
+});
+it("a template deadline already past asks for another one before creating", async () => {
+  const rpc = vi.fn().mockResolvedValue({ data: 2, error: null });
+  m.context.mockResolvedValue({ orgId: "org", client: { rpc } });
+  expect(
+    await createMeeting(
+      { message: "" },
+      meetingForm({ templateId: "00000000-0000-4000-8000-000000000001" }),
+    ),
+  ).toMatchObject({ fieldErrors: { pastDue: "pastDue" } });
+  expect(rpc).not.toHaveBeenCalledWith(
+    "create_editor_meeting",
+    expect.anything(),
+  );
+});
+
+it("«Nombre de la serie» finds or creates the series and sends its id", async () => {
+  const seriesId = "00000000-0000-4000-8000-0000000000d1";
+  const rpc = vi
+    .fn()
+    .mockImplementation(async (name: string) =>
+      name === "find_or_create_series"
+        ? { data: seriesId, error: null }
+        : { data: null, error: { message: "stop" } },
+    );
+  m.context.mockResolvedValue({ orgId: "org", client: { rpc } });
+  await createMeeting(
+    { message: "" },
+    meetingForm({ seriesName: " Fe en acción " }),
+  );
+  expect(rpc).toHaveBeenCalledWith("find_or_create_series", {
+    p_org: "org",
+    p_name: "Fe en acción",
+  });
+  expect(rpc).toHaveBeenCalledWith(
+    "create_editor_meeting",
+    expect.objectContaining({
+      p_metadata: expect.objectContaining({ seriesId }),
+    }),
+  );
+});
+it("an archived series name asks to reactivate it, without creating the meeting", async () => {
+  const rpc = vi
+    .fn()
+    .mockResolvedValue({ data: null, error: { message: "Series archived" } });
+  m.context.mockResolvedValue({ orgId: "org", client: { rpc } });
+  expect(
+    await createMeeting({ message: "" }, meetingForm({ seriesName: "Vieja" })),
+  ).toMatchObject({
+    fieldErrors: { seriesName: expect.stringContaining("archivada") },
+  });
+  expect(rpc).toHaveBeenCalledTimes(1);
+});

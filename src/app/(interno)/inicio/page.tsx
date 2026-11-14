@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { requireAccess } from "@/lib/auth";
 import { resumeMemberLink } from "@/lib/auth-pages";
 import { calendarAssignment } from "@/lib/calendar/ics";
-import { onboardingSteps } from "@/lib/onboarding";
+import { onboardingSteps, personalSteps } from "@/lib/onboarding";
 import { homeNextCard } from "@/lib/home-next";
 import { z } from "zod";
 import {
@@ -25,7 +25,7 @@ import {
   showWelcome,
   welcome,
 } from "@/lib/welcome";
-import { acknowledgeWelcome } from "./actions";
+import { acknowledgeWelcome, dismissFirstSteps } from "./actions";
 import { respondAssignments } from "../confirmaciones/actions";
 import { DeclineForm } from "@/components/confirmations/decline-form";
 import {
@@ -36,10 +36,18 @@ import {
 import { respondInvitation } from "../ensayos/actions";
 import { InvitationOffers } from "@/components/invitation-offers";
 import { ResponsibleProposals } from "@/components/responsible-proposals";
-import { offerList, offerResultMessage } from "@/lib/invitation-offers";
+import {
+  offerList,
+  offerResultMessage,
+  responsibleResultMessage,
+} from "@/lib/invitation-offers";
 import { loadNavContext } from "@/lib/nav-context";
 import { isProducer } from "@/lib/nav";
-import { areaOverviewSchema } from "@/lib/area-prep";
+import {
+  areaOverviewSchema,
+  areaTeamSchema,
+  myOpenTasksSchema,
+} from "@/lib/area-prep";
 import {
   areaChip,
   areasReady,
@@ -52,9 +60,11 @@ export const metadata = { title: "Inicio" };
 export default async function Dashboard({
   searchParams,
 }: {
-  searchParams?: Promise<{ oferta?: string }>;
+  searchParams?: Promise<{ oferta?: string; responsable?: string }>;
 }) {
-  const offerResult = offerResultMessage((await searchParams)?.oferta);
+  const query = await searchParams;
+  const offerResult = offerResultMessage(query?.oferta);
+  const responsibleResult = responsibleResultMessage(query?.responsable);
   const access = await requireAccess();
   if (access.state !== "approved") return null;
   await resumeMemberLink();
@@ -185,7 +195,66 @@ export default async function Dashboard({
           ).data,
         )
     : null;
-  const steps = counts?.success ? onboardingSteps(counts.data, { linked }) : [];
+  // Everyone else gets a personal card with only their own steps (no counts,
+  // nobody else's data). Needs the admin read to have succeeded.
+  const personal = !canAdmin && !admin.error;
+  const firstResponsible = roles?.areas.find((a) => a.level === "responsible");
+  let teamMembers: number | null = null;
+  if (personal && firstResponsible) {
+    try {
+      const team = areaTeamSchema.safeParse(
+        (
+          await access.client.rpc("list_area_team", {
+            p_team: firstResponsible.teamId,
+          })
+        ).data,
+      );
+      if (team.success) teamMembers = team.data.members.length;
+    } catch {
+      /* the step is left out */
+    }
+  }
+  // A failed read shows the card as before (never hides on a guess).
+  let dismissed = false;
+  if (personal) {
+    try {
+      dismissed = !!(
+        await access.client
+          .from("first_steps_dismissals")
+          .select("user_id")
+          .eq("user_id", access.user.id)
+          .maybeSingle()
+      ).data;
+    } catch {
+      /* shown as before */
+    }
+  }
+  const steps = counts?.success
+    ? onboardingSteps(counts.data, { linked })
+    : personal && !dismissed
+      ? personalSteps({
+          linked,
+          pendingAssignments:
+            mine.error || !own.success
+              ? null
+              : own.data.filter(
+                  (row) =>
+                    row.status === "pending" &&
+                    new Date(row.starts_at).toLocaleDateString("en-CA", {
+                      timeZone: "America/Argentina/Buenos_Aires",
+                    }) >= today,
+                ).length,
+          pendingDates: asked.error
+            ? null
+            : Array.isArray(asked.data)
+              ? (
+                  asked.data as { answer?: string; auto_absence?: boolean }[]
+                ).filter((r) => r.answer === "pending" && !r.auto_absence)
+                  .length
+              : null,
+          teamMembers,
+        })
+      : [];
   // Finished steps collapse into a count; only what is left is listed.
   const setup = steps.filter((step) => !step.done);
   const zone = "America/Argentina/Buenos_Aires";
@@ -351,11 +420,18 @@ export default async function Dashboard({
     href: string;
   }[];
   const following = nextMeeting ? (upcoming.data ?? []).slice(1) : [];
+  // R-15: a task assigned to me counts as something pending; a failed read
+  // leaves Inicio exactly as it was.
+  const myTasksRead = myOpenTasksSchema.safeParse(
+    (await access.client.rpc("my_open_tasks", { p_org: access.orgId })).data,
+  );
+  const myTasks = myTasksRead.success ? myTasksRead.data : [];
   const nothingPending =
     !assignmentsFailed &&
     !upcomingFailed &&
     !assignments.length &&
-    !following.length;
+    !following.length &&
+    !myTasks.length;
   // V2 · etapa 5: invitaciones a ensayos de otros equipos (solo ve las suyas el
   // Responsable del equipo invitado). Una lectura fallida no bloquea el Inicio.
   const rehearsalInvites = z
@@ -416,6 +492,21 @@ export default async function Dashboard({
     canEdit && !!nextMeeting && !!nextCard && !hideNextCard && todo.length > 0;
   return (
     <>
+      {responsibleResult ? (
+        <div
+          className={`notice${responsibleResult.ok ? "" : " error"}`}
+          role="status"
+        >
+          <p>{responsibleResult.text}</p>
+          {responsibleResult.links.map((l) => (
+            <p key={l.href}>
+              <Link className="link-action" href={l.href}>
+                {l.label}
+              </Link>
+            </p>
+          ))}
+        </div>
+      ) : null}
       <ResponsibleProposals proposals={proposals} />
       {offerResult ? (
         <p
@@ -618,18 +709,36 @@ export default async function Dashboard({
           ) : (
             <>
               <h2 id="next-step-title">
-                {canEdit ? "Prepará la próxima reunión" : "Mirá el cronograma"}
+                {canEdit
+                  ? "Prepará la próxima reunión"
+                  : myTasks.length
+                    ? "Tenés tareas pendientes"
+                    : "Mirá el cronograma"}
               </h2>
               <p className="muted">
                 {canEdit
                   ? "Publicala cuando esté lista."
                   : assignmentsFailed
                     ? "Mirá el cronograma y tus asignaciones."
-                    : "No tenés nada para responder."}
+                    : myTasks.length
+                      ? "Tenés tareas pendientes en tu equipo."
+                      : "No tenés nada para responder."}
               </p>
               <Button asChild>
-                <Link href={canEdit ? "/cronograma/nueva" : "/cronograma"}>
-                  {canEdit ? "Preparar una reunión" : "Ver cronograma"}
+                <Link
+                  href={
+                    canEdit
+                      ? "/cronograma/nueva"
+                      : myTasks.length
+                        ? `/mi-area?area=${myTasks[0].teamId}&meeting=${myTasks[0].meetingId}`
+                        : "/cronograma"
+                  }
+                >
+                  {canEdit
+                    ? "Preparar una reunión"
+                    : myTasks.length
+                      ? "Ver mi tarea"
+                      : "Ver cronograma"}
                 </Link>
               </Button>
             </>
@@ -780,6 +889,13 @@ export default async function Dashboard({
               </li>
             ))}
           </ol>
+          {personal && (
+            <form action={dismissFirstSteps}>
+              <SubmitButton variant="ghost">
+                Descartar «Primeros pasos»
+              </SubmitButton>
+            </form>
+          )}
         </details>
       )}
       {seesAreas && nextMeeting && (
@@ -799,6 +915,36 @@ export default async function Dashboard({
               rato.
             </p>
           )}
+        </section>
+      )}
+      {myTasks.length > 0 && (
+        <section className="panel" aria-labelledby="my-tasks-title">
+          <h2 id="my-tasks-title">Tus tareas</h2>
+          <ul className="member-list">
+            {myTasks.map((t) => (
+              <li key={t.taskId}>
+                <strong>{t.title}</strong>{" "}
+                <span className="pill">
+                  {t.required ? "Necesaria" : "Opcional"}
+                </span>{" "}
+                {t.overdue && (
+                  <span className="pill" data-tone="alert">
+                    Vencida
+                  </span>
+                )}
+                <p className="muted">
+                  {t.teamName} · {t.meetingTitle}
+                  {t.dueDate ? ` · fecha límite ${dateLabel(t.dueDate)}` : ""}
+                </p>
+                <Link
+                  className="link-action"
+                  href={`/mi-area?area=${t.teamId}&meeting=${t.meetingId}`}
+                >
+                  Ver la tarea
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
       {nothingPending && (

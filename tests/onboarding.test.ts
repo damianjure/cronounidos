@@ -43,3 +43,46 @@ it("leaves the step out when it is not known whether the account is linked", () 
   expect(onboardingSteps(counts)).toHaveLength(5);
   expect(onboardingSteps(counts, { linked: null })).toHaveLength(5);
 });
+
+import { personalSteps } from "@/lib/onboarding";
+const base = {
+  linked: true,
+  pendingAssignments: 0,
+  pendingDates: 0,
+  teamMembers: null,
+};
+it("personal steps: nothing pending means everything is done", () => {
+  expect(personalSteps(base).every((s) => s.done)).toBe(true);
+});
+it("personal steps: links, answers and availability, each with its own link", () => {
+  const s = personalSteps({
+    ...base,
+    linked: false,
+    pendingAssignments: 2,
+    pendingDates: 1,
+  });
+  expect(s.map((x) => [x.label, x.done, x.href])).toEqual([
+    ["Vincular tu cuenta a tu persona", false, "/disponibilidad"],
+    ["Responder tus asignaciones", false, "/confirmaciones"],
+    ["Responder tu disponibilidad", false, "/disponibilidad"],
+  ]);
+});
+it("personal steps: unknown data leaves the step out", () => {
+  expect(
+    personalSteps({
+      linked: null,
+      pendingAssignments: null,
+      pendingDates: null,
+      teamMembers: null,
+    }),
+  ).toEqual([]);
+});
+it("personal steps: a Responsable also invites the team, done with more than one member", () => {
+  const one = personalSteps({ ...base, teamMembers: 1 }).at(-1);
+  expect(one).toEqual({
+    label: "Invitar a tu equipo desde «Equipo del área»",
+    href: "/mi-area/equipo",
+    done: false,
+  });
+  expect(personalSteps({ ...base, teamMembers: 2 }).at(-1)?.done).toBe(true);
+});

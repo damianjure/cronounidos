@@ -51,3 +51,53 @@ export function onboardingSteps(
     },
   ];
 }
+
+// «Primeros pasos» for accounts that are not administrators: only what is
+// theirs. Each value is null when it could not be read, which leaves its step
+// out (never nag on a guess). `teamMembers` is null unless the person is a
+// Responsable whose area size was read.
+export function personalSteps(own: {
+  linked: boolean | null;
+  pendingAssignments: number | null;
+  pendingDates: number | null;
+  teamMembers: number | null;
+}) {
+  return [
+    ...(own.linked === null
+      ? []
+      : [
+          {
+            label: "Vincular tu cuenta a tu persona",
+            href: "/disponibilidad",
+            done: own.linked,
+          },
+        ]),
+    ...(own.pendingAssignments === null
+      ? []
+      : [
+          {
+            label: "Responder tus asignaciones",
+            href: "/confirmaciones",
+            done: own.pendingAssignments === 0,
+          },
+        ]),
+    ...(own.pendingDates === null
+      ? []
+      : [
+          {
+            label: "Responder tu disponibilidad",
+            href: "/disponibilidad",
+            done: own.pendingDates === 0,
+          },
+        ]),
+    ...(own.teamMembers === null
+      ? []
+      : [
+          {
+            label: "Invitar a tu equipo desde «Equipo del área»",
+            href: "/mi-area/equipo",
+            done: own.teamMembers > 1,
+          },
+        ]),
+  ];
+}

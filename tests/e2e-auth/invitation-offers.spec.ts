@@ -20,7 +20,7 @@ function sql(query: string) {
     throw Error("Solo fixtures locales");
   return execFileSync(
     "psql",
-    [db, "-X", "-v", "ON_ERROR_STOP=1", "-Atc", query],
+    [db, "-X", "-q", "-v", "ON_ERROR_STOP=1", "-Atc", query],
     { encoding: "utf8" },
   ).trim();
 }
@@ -48,7 +48,7 @@ test("invitación a dos equipos: acepta uno y Administración cancela el otro", 
   const userId = created.data.user!.id;
   const [teamA, teamB, requestId] = sql(`
     insert into public.memberships(org_id,user_id,status) values('${orgId}','${userId}','approved');
-    update public.profiles set approved_at=now() where user_id='${userId}';
+    update public.profiles set approved_at=now(), profile_completed_at=now() where user_id='${userId}';
     with p as (insert into public.people(org_id,first_name,last_name) values('${orgId}','Olga','Oferta ${suffix}') returning id),
     a as (insert into public.teams(org_id,name) values('${orgId}','Equipo Uno ${suffix}') returning id),
     b as (insert into public.teams(org_id,name) values('${orgId}','Equipo Dos ${suffix}') returning id),

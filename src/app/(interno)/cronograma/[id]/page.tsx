@@ -5,6 +5,7 @@ import {
   canPublish as loadCanPublish,
   loadReview,
   loadSnapshot,
+  MeetingNotFoundError,
   loadCatalog,
 } from "@/lib/editor/server";
 import { EditorTabs } from "@/components/editor/editor-tabs";
@@ -47,7 +48,11 @@ export default async function Editor({
       loadReview(id),
     ]);
   } catch (error) {
-    if (error instanceof EditorPermissionDeniedError) notFound();
+    if (
+      error instanceof EditorPermissionDeniedError ||
+      error instanceof MeetingNotFoundError
+    )
+      notFound();
     throw error;
   }
   // Future marked days only; RLS limits rows to people this session can assign.
@@ -129,8 +134,36 @@ export default async function Editor({
       };
     }
   }
+  // E19 T8: name and number of the series, together, in the internal view
+  // only (the public agenda shows neither: P13). A failed read just hides it.
+  const seriesRow =
+    access.state === "approved"
+      ? await access.client
+          .from("meetings")
+          .select("series_id,series_number")
+          .eq("id", id)
+          .maybeSingle()
+      : null;
+  const seriesTitle =
+    access.state === "approved" && seriesRow?.data?.series_id
+      ? (
+          await access.client
+            .from("series")
+            .select("title")
+            .eq("id", seriesRow?.data?.series_id)
+            .maybeSingle()
+        ).data?.title
+      : null;
   return (
     <>
+      {seriesTitle && (
+        <p className="muted meeting-series">
+          Serie: {seriesTitle}
+          {seriesRow?.data?.series_number
+            ? ` · N.º ${seriesRow?.data?.series_number}`
+            : ""}
+        </p>
+      )}
       {query.creada === "1" && <FlashToast message="Borrador creado" />}
       <MeetingEditor
         tabs={<EditorTabs id={id} />}

@@ -15,6 +15,7 @@ import { chmodSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fixtureRoles } from "./local-roles-data.mjs";
 
 const require = createRequire(import.meta.url);
 const { createClient } = require("@supabase/supabase-js");
@@ -121,22 +122,7 @@ must(
   }),
 );
 
-const roles = [
-  { key: "pendiente", approve: false },
-  { key: "consulta", special: "consulta", areas: [] },
-  { key: "solo-ve", special: null, areas: [{ team: TEAM, level: "viewer" }] },
-  {
-    key: "colabora",
-    special: null,
-    areas: [{ team: TEAM, level: "collaborator" }],
-  },
-  {
-    key: "responsable",
-    special: null,
-    areas: [{ team: TEAM, level: "responsible" }],
-  },
-  { key: "produccion", special: "production", areas: [] },
-];
+const roles = fixtureRoles(TEAM);
 const creds = { admin: { email: admin.email, password: admin.password } };
 for (const r of roles) {
   const u = await ensureUser(r.key);

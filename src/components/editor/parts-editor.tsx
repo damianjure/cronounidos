@@ -16,22 +16,36 @@ type Part = EditorBlock["parts"][number];
 export function PredefinedBlockMenu({
   disabled,
   onAdd,
+  templates = [],
+  onAddTemplate,
 }: {
   disabled: boolean;
   onAdd: (key: string) => void;
+  templates?: { id: string; name: string }[];
+  onAddTemplate?: (id: string) => void;
 }) {
   return (
     <label className="predefined-block">
-      <span className="sr-only">Bloque predefinido</span>
+      <span className="visually-hidden">Bloque predefinido</span>
       <select
         disabled={disabled}
         value=""
-        onChange={(e) => e.target.value && onAdd(e.target.value)}
+        onChange={(e) => {
+          const value = e.target.value;
+          if (!value) return;
+          if (value.startsWith("template:")) onAddTemplate?.(value.slice(9));
+          else onAdd(value);
+        }}
       >
         <option value="">Bloque predefinido…</option>
         {PREDEFINED_BLOCKS.map((b) => (
           <option key={b.key} value={b.key}>
             {b.name} · {b.visibility === "public" ? "público" : "interno"}
+          </option>
+        ))}
+        {templates.map((t) => (
+          <option key={t.id} value={`template:${t.id}`}>
+            {t.name} · plantilla propia
           </option>
         ))}
       </select>

@@ -52,6 +52,7 @@ import { nextStep, partIndicator, runningPart } from "@/lib/program/parts";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import { StageControls } from "./stage-controls";
 import { StageMessage } from "./stage-message";
+import { InterruptionPanel } from "./interruption-panel";
 import { LiveMessageComposer } from "./live-message-composer";
 import { useWakeLock } from "./use-wake-lock";
 import {
@@ -958,6 +959,12 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                     <dl className="live-facts">
                       <dt>Cierre real</dt>
                       <dd>{clock(Date.parse(snapshot.closedAt))}</dd>
+                      {snapshot.closedBy && (
+                        <>
+                          <dt>Cerró</dt>
+                          <dd>{snapshot.closedBy}</dd>
+                        </>
+                      )}
                       <dt>Actividades</dt>
                       <dd>
                         {
@@ -1496,8 +1503,8 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               <strong>Reanudar la jornada.</strong> Elegí cómo sigue. La
               interrupción no cuenta como tiempo de ejecución.
             </p>
-            <label>
-              Cómo sigue{" "}
+            <label className="field">
+              Cómo sigue
               <select
                 value={resumeChoice}
                 onChange={(e) => {
@@ -1600,86 +1607,13 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         )}
       {interrupted.kind === "pending" &&
         (snapshot.canOperate || snapshot.canLead) && (
-          <section
-            className="notice live-interruption"
-            aria-label="Interrupción pendiente"
-            data-testid="live-interruption-pending"
-          >
-            <p role="status">
-              <strong>Interrupción pendiente.</strong>{" "}
-              {interrupted.requestedByName
-                ? `La pidió ${interrupted.requestedByName}. `
-                : ""}
-              El vivo continúa hasta que se confirme.
-            </p>
-            {interrupted.askController && (
-              <>
-                <p>La actividad en curso, ¿terminó o se interrumpió?</p>
-                <Button
-                  disabled={pending || !online}
-                  onClick={() => void interrupt("answer", "finish")}
-                >
-                  Terminó
-                </Button>{" "}
-                <Button
-                  variant="outline"
-                  disabled={pending || !online}
-                  onClick={() => void interrupt("answer", "interrupt")}
-                >
-                  Se interrumpió
-                </Button>
-              </>
-            )}
-            {interrupted.canConfirm && (
-              <>
-                {interrupted.needsChoice && (
-                  <label>
-                    Actividad en curso{" "}
-                    <select
-                      value={interruptChoice}
-                      onChange={(e) =>
-                        setInterruptChoice(
-                          e.target.value as "finish" | "interrupt",
-                        )
-                      }
-                    >
-                      <option value="interrupt">Dejarla interrumpida</option>
-                      <option value="finish">Finalizarla ahora</option>
-                    </select>
-                  </label>
-                )}{" "}
-                <Button
-                  disabled={pending || !online}
-                  onClick={() =>
-                    void interrupt(
-                      "confirm",
-                      interrupted.needsChoice ? interruptChoice : null,
-                    )
-                  }
-                >
-                  Confirmar la interrupción
-                </Button>
-              </>
-            )}
-            {interrupted.canCancel && (
-              <>
-                {" "}
-                <Button
-                  variant="outline"
-                  disabled={pending || !online}
-                  onClick={() => void interrupt("cancel")}
-                >
-                  Cancelar la solicitud
-                </Button>
-              </>
-            )}
-            {interrupted.canCancel && !interrupted.canConfirm && (
-              <p className="muted">
-                Se puede confirmar cuando quien controla responda o pasen 2
-                minutos.
-              </p>
-            )}
-          </section>
+          <InterruptionPanel
+            view={interrupted}
+            busy={pending || !online}
+            choice={interruptChoice}
+            onChoice={setInterruptChoice}
+            onAct={(action, choice) => void interrupt(action, choice)}
+          />
         )}
       {!operating && interrupted.canRequest && (
         <section className="live-actionbar" aria-label="Interrumpir jornada">

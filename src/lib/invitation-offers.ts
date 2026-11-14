@@ -50,3 +50,36 @@ export function offerResultMessage(code: string | undefined) {
   if (code === "rechazada") return "Rechazaste la invitación.";
   return offerAnswerMessage(code);
 }
+
+/**
+ * R-12: the line Inicio shows after answering «Te propusieron como Responsable»
+ * (`?responsable=…`). Accepting says what comes next: the faculties summary
+ * (a notice) and where to review them.
+ */
+export function responsibleResultMessage(code: string | undefined) {
+  if (code === "aceptada")
+    return {
+      ok: true,
+      text: "Listo: ahora sos Responsable. Te dejamos un aviso con el resumen de las facultades de tus Integrantes para que lo revises.",
+      links: [
+        { href: "/avisos", label: "Ver el resumen en Avisos" },
+        {
+          href: "/mi-area/equipo",
+          label: "Revisar facultades en Equipo del área",
+        },
+      ],
+    };
+  if (code === "rechazada")
+    return {
+      ok: true,
+      text: "Rechazaste la propuesta. El equipo sigue como estaba y se avisó a quien te propuso.",
+      links: [],
+    };
+  if (code === "error")
+    return {
+      ok: false,
+      text: "No pudimos registrar tu respuesta. Probá de nuevo.",
+      links: [],
+    };
+  return null;
+}

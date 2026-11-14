@@ -113,3 +113,21 @@ describe("propuesta de Responsable (E17 T3)", () => {
       });
   });
 });
+
+describe("R-12: respuesta a la propuesta de Responsable", () => {
+  it("aceptar confirma y lleva al resumen de facultades", async () => {
+    const { responsibleResultMessage } =
+      await import("@/lib/invitation-offers");
+    const done = responsibleResultMessage("aceptada")!;
+    expect(done.ok).toBe(true);
+    expect(done.text).toContain("ahora sos Responsable");
+    expect(done.links.map((l) => l.href)).toEqual([
+      "/avisos",
+      "/mi-area/equipo",
+    ]);
+    expect(responsibleResultMessage("rechazada")!.text).toContain("Rechazaste");
+    expect(responsibleResultMessage("error")!.ok).toBe(false);
+    expect(responsibleResultMessage(undefined)).toBeNull();
+    expect(responsibleResultMessage("otra")).toBeNull();
+  });
+});

@@ -250,6 +250,25 @@ export async function createMeeting(
       ),
     };
   const a = await editorContext();
+  // E19 T7: «Nombre de la serie» is a free name below the title: an existing
+  // series with that name (ignoring case) is reused, otherwise it is created.
+  const seriesName = String(form.get("seriesName") || "").trim();
+  if (seriesName) {
+    const found = await a.client.rpc("find_or_create_series", {
+      p_org: a.orgId,
+      p_name: seriesName,
+    });
+    if (found.error)
+      return {
+        message: "Revisá el nombre de la serie.",
+        fieldErrors: {
+          seriesName: found.error.message.includes("Series archived")
+            ? "Esa serie está archivada. Reactivala para usarla."
+            : "Ingresá un nombre de hasta 120 caracteres.",
+        },
+      };
+    parsed.data.seriesId = String(found.data);
+  }
   const template = form.get("templateId") || null;
   if (template && !z.uuid().safeParse(template).success)
     return {
@@ -259,6 +278,29 @@ export async function createMeeting(
   // E18 T9: same start = identical (choose one); a start inside another meeting
   // = partial overlap (allowed, with a warning). Only for a single meeting.
   const until = String(form.get("repeatUntil") || "");
+  // E19 T4: a template deadline already past on the chosen date must be
+  // replaced before anything is created («Sin plazo» or another day).
+  const pastMode = String(form.get("pastDue") || "");
+  const pastDate = String(form.get("pastDueDate") || "");
+  let pastDue: { mode: "none" } | { mode: "date"; date: string } | null = null;
+  if (template && !until) {
+    const past = await a.client.rpc("template_past_deadlines", {
+      p_org: a.orgId,
+      p_template: template,
+      p_date: parsed.data.date,
+    });
+    if (typeof past.data === "number" && past.data > 0) {
+      if (pastMode === "none") pastDue = { mode: "none" };
+      else if (pastMode === "date" && /^\d{4}-\d{2}-\d{2}$/.test(pastDate))
+        pastDue = { mode: "date", date: pastDate };
+      else
+        return {
+          message:
+            "Algunos plazos de la plantilla ya pasaron para esta fecha. Elegí «Sin plazo» u otra fecha límite.",
+          fieldErrors: { pastDue: "pastDue" },
+        };
+    }
+  }
   if (!until && form.get("ack") !== "yes") {
     const found = await a.client.rpc("meeting_time_overlaps", {
       p_org: a.orgId,
@@ -309,12 +351,35 @@ export async function createMeeting(
     revalidatePath("/cronograma");
     return redirect(`/cronograma?serie=${dates.length}`);
   }
-  const { data, error } = await a.client.rpc("create_editor_meeting", {
-    p_org: a.orgId,
-    p_metadata: parsed.data,
-    p_template: template,
-  });
+  // E19 T6: from a habitual base the answers asked for that base and date are
+  // linked; a second meeting from the same base and date asks first.
+  const baseId = String(form.get("baseId") || "");
+  if (baseId && !z.uuid().safeParse(baseId).success)
+    return {
+      message: "Reunión habitual inválida.",
+      fieldErrors: { baseId: "Seleccioná una reunión habitual válida." },
+    };
+  const { data, error } = baseId
+    ? await a.client.rpc("create_meeting_from_base", {
+        p_org: a.orgId,
+        p_base: baseId,
+        p_metadata: parsed.data,
+        p_template: template,
+        p_force: form.get("forceDuplicate") === "yes",
+      })
+    : await a.client.rpc("create_editor_meeting", {
+        p_org: a.orgId,
+        p_metadata: parsed.data,
+        p_template: template,
+      });
   if (error) return { message: readableError(error) };
+  const duplicate = data as { duplicate?: boolean; meetingId?: string } | null;
+  if (baseId && duplicate?.duplicate === true && duplicate.meetingId)
+    return {
+      message:
+        "Ya hay una reunión creada desde esta reunión habitual para esa fecha. Puede ser un duplicado.",
+      fieldErrors: { duplicate: duplicate.meetingId },
+    };
   const snapshot = snapshotSchema.parse(data);
   if (template) {
     // «Copiarlas» is the default; the area tasks always arrive empty (A18).
@@ -322,6 +387,7 @@ export async function createMeeting(
       p_meeting: snapshot.meetingId,
       p_template: template,
       p_copy_indications: form.get("indications") !== "empty",
+      p_past_due: pastDue,
     });
     if (copied.error)
       redirect(`/cronograma/${snapshot.meetingId}?plantilla=tareas`);
@@ -420,4 +486,32 @@ export async function quickCreatePerson(input: {
     personId: result.data as string,
     name: `${payload.firstName} ${payload.lastName}`,
   };
+}
+
+// E19 T6: how many answers asked from a base for that date will be linked.
+// Null when nothing was asked, or the caller may not see it.
+export async function baseAnswerSummary(
+  baseId: string,
+  date: string,
+): Promise<
+  | {
+      ok: true;
+      summary: {
+        total: number;
+        can: number;
+        cannot: number;
+        pending: number;
+      } | null;
+    }
+  | { ok: false }
+> {
+  if (!z.uuid().safeParse(baseId).success || !/^\d{4}-\d{2}-\d{2}$/.test(date))
+    return { ok: false };
+  const a = await editorContext();
+  const { data, error } = await a.client.rpc("base_answer_summary", {
+    p_base: baseId,
+    p_date: date,
+  });
+  if (error) return { ok: false };
+  return { ok: true, summary: data ?? null };
 }

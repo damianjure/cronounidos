@@ -96,3 +96,95 @@ it("keeps guarded RPC for URL resource edits and returns its failure", async () 
   );
   expect(m.from).not.toHaveBeenCalled();
 });
+
+import {
+  deleteMeetingType,
+  renameSeries,
+  saveMeetingBase,
+  saveMeetingType,
+} from "../src/app/(interno)/cronograma/catalogos/actions";
+const form = (values: Record<string, string | string[]>) => {
+  const f = new FormData();
+  for (const [k, v] of Object.entries(values))
+    for (const one of Array.isArray(v) ? v : [v]) f.append(k, one);
+  return f;
+};
+const redirected = async (run: () => Promise<unknown>) => {
+  try {
+    await run();
+  } catch (e) {
+    return (e as Error).message;
+  }
+  return "";
+};
+it("creating a meeting type inserts it for the organization and refreshes «Nueva reunión»", async () => {
+  const insert = vi.fn().mockResolvedValue({ error: null });
+  m.from.mockReturnValue({ insert });
+  const to = await redirected(() => saveMeetingType(form({ name: "Culto" })));
+  expect(m.from).toHaveBeenCalledWith("meeting_types");
+  expect(insert).toHaveBeenCalledWith(
+    expect.objectContaining({
+      org_id: "org",
+      name: "Culto",
+      color: expect.stringMatching(/^#[0-9a-fA-F]{6}$/),
+    }),
+  );
+  expect(m.revalidate).toHaveBeenCalledWith("/cronograma/nueva");
+  expect(to).toContain("tipoReunion=1");
+});
+it("a meeting type needs a real name and deleting one in use is reported", async () => {
+  const insert = vi.fn();
+  m.from.mockReturnValue({ insert });
+  expect(
+    await redirected(() => saveMeetingType(form({ name: "x" }))),
+  ).toContain("error=datos");
+  expect(insert).not.toHaveBeenCalled();
+  const eq2 = vi.fn().mockResolvedValue({ error: { code: "23503" } });
+  m.from.mockReturnValue({
+    delete: () => ({ eq: () => ({ eq: eq2 }) }),
+  });
+  expect(
+    await redirected(() =>
+      deleteMeetingType(form({ id: "00000000-0000-4000-8000-0000000000e1" })),
+    ),
+  ).toContain("error=uso");
+});
+it("a base is saved through the RPC with its weekdays and time", async () => {
+  m.rpc.mockResolvedValue({ data: "id", error: null });
+  const to = await redirected(() =>
+    saveMeetingBase(
+      form({ name: "Domingo", weekday: ["0", "3"], start: "10:00" }),
+    ),
+  );
+  expect(m.rpc).toHaveBeenCalledWith("save_meeting_base", {
+    p_org: "org",
+    p_id: null,
+    p_team: null,
+    p_name: "Domingo",
+    p_weekdays: [0, 3],
+    p_start: "10:00",
+  });
+  expect(to).toContain("base=1");
+  expect(
+    await redirected(() =>
+      saveMeetingBase(form({ name: "Sin días", start: "10:00" })),
+    ),
+  ).toContain("error=datos");
+});
+it("renaming a whole series that includes private meetings points to Administración", async () => {
+  m.rpc.mockResolvedValue({
+    data: null,
+    error: { message: "Series has private meetings" },
+  });
+  expect(
+    await redirected(() =>
+      renameSeries(
+        form({
+          id: "00000000-0000-4000-8000-0000000000e2",
+          name: "Nueva",
+          count: "3",
+        }),
+      ),
+    ),
+  ).toContain("error=serieprivada");
+});

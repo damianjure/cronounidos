@@ -6,26 +6,155 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
-### V2 · P11 eliminar cuenta: ingreso, identidades y perfil — 13/11/2026 (rama `claude/pensive-volhard-4f5ab9`, sin push, sin aplicar a ninguna base)
+### Integración de lo pendiente en `integ/v2-cierre` — 14/11/2026 (rama local, sin push, nada aplicado a producción)
+
+- **Qué junta (desde `main` `e877bbb`):** `docs/consistencia-e18-e20-p11` (quita la marca de conflicto de este archivo), el recorrido en navegador y la línea base E2E, los 11 arreglos `fix/*` del recorrido y del E2E, E19 (`fix/editor-e19`, que contiene `claude/v2-e19-editor-plantillas-series-bf879f`, más la prueba E2E de `fix/e19-editor-insert-rows`), E21 (`feat/v2-e21-historial-cierre`), «Invitar al equipo» del Responsable (`claude/feat-invitar-equipo-responsable-c6c78a`), «Primeros pasos» para quien no administra (`claude/primeros-pasos-no-admin-fe8c76`) y el retiro de `provisionUser`. **Queda fuera** `fix/e12-cabos-sueltos`: parte de una base anterior a `main` y su `create_team_person` (`20261120120000`) lo reemplaza la de `20261129100000`.
+- **Migraciones:** 273 (258 de producción + 15 nuevas: `20261125…` ×8 de E19, `20261128110000`–`130000` de los arreglos, `20261129090000`/`090500` de E21, `20261129100000` y `20261130090000`). Las de E19 tienen fecha anterior a la última aplicada (`20261128100000`): en producción hará falta `supabase db push --include-all`.
+- **Orden para producción:** primero migraciones y después código es seguro. Ninguna de las 15 agrega tipos de aviso ni borra algo que use el código de `main`; la única que borra y recrea una función (`copy_template_area_prep`) suma un parámetro con valor por defecto y la llamada actual de `cronograma/actions.ts` sigue sirviendo; `main` no escribe directo en `series` (E19 lo revoca).
+- **Conflictos resueltos:** casi todos en STATUS, PENDIENTES y DECISIONS (secciones agregadas por cada rama); en código, `globals.css` (vivo y E19), dos pruebas unitarias con casos nuevos de ambos lados y un import de `inicio/page.tsx`.
+- **Verificado:** `npm run check` en verde (lint 0 errores, tipos, formato, 3495 pruebas, build); `npm run test:rls` 128 archivos / 1427 pruebas; `npm run test:concurrency` 8/8. Supabase local llevado a las 273 migraciones (`migration up --include-all`, aplicaron sin error). E2E completo con sesión: 134 pasan, 21 omitidas, 5 fallan (`main` daba 127/9). Al repetirlos, intercambio (escritorio y móvil) y disponibilidad (móvil) pasaron: intermitentes, anotados en PENDIENTES §4. Crear borrador (móvil) e historial eran specs: la reunión caía en la página 2 del cronograma por los borradores de otro spec en paralelo, y el mensaje vacío del historial aparecía también en una copia oculta durante la navegación; corregidos y 40/40 con `--repeat-each=2` en escritorio y móvil.
+- **No verificado:** ninguna pantalla nueva vista en navegador con sesión; nada contra la base de producción ni en una vista previa de Vercel.
+
+### Corrección de defectos del recorrido — fix/e19-editor — 13/11/2026 (rama local, sin push)
+
+- **Corregidos:** R-3,R-4,R-5,R-17,R-18,R-24.
+- **Verificación:** pruebas nuevas en tests/e19-recorrido-fixes.test.ts (vistas en rojo y luego en verde): el panel móvil se cierra al borrar la actividad abierta, el menú «…» agrupa sus tres ítems en un solo panel, el editor y el selector dicen «actividad», Nueva reunión sin plantillas explica el camino, el nombre de la serie es un campo con etiqueta y la etiqueta «Bloque predefinido» queda oculta (la clase sr-only no existía en el CSS; ahora sí). Los E2E que citaban «Agregar bloque» se actualizaron sin correrlos.
+- **No verificado:** ningún efecto visual se vio en pantalla (alineación del menú, panel que se cierra, campo de la serie); no se corrieron E2E ni se usó Supabase local; el cierre del panel móvil se comprueba por estructura del código, no con un navegador; «plantilla de bloque» sigue con ese nombre en el menú y el catálogo (decisión del propietario si pasa a «actividad»).
+
+### Corrección de defectos del recorrido — fix/vivo — 13/11/2026 (rama local, sin push)
+
+- **Corregidos:** R-6,R-7,R-8,R-9.
+- **Verificación:** pruebas nuevas (reloj quieto con `interruptedAt`, panel de interrupción, estilo del menú, `closedBy` en vivo y resumen) vistas en rojo y luego en verde; migración `20261128110000`
+- **No verificado:** ningún efecto visual visto en navegador (alineación, scroll bajo la barra fija)
+
+### Corrección de defectos del recorrido — fix/tareas — 13/11/2026 (rama local, sin push)
+
+- **Corregidos:** R-15,R-16.
+- **Verificación:** pruebas nuevas (RPC my_open_tasks sobre PGlite, Inicio con tarea vencida y con lectura fallida, aviso de fecha pasada en el formulario, etiqueta «Vencida» con tono de alerta) vistas en rojo y luego en verde; migración `20261128120000`
+- **No verificado:** ningún efecto visual visto en navegador; R-16 no bloquea crear una tarea ya vencida (solo avisa): decisión de producto si debe bloquearse
+
+### Corrección de defectos del recorrido — fix/reunion-finalizada — 13/11/2026 (rama local, sin push)
+
+- **Corregidos:** R-10.
+- **Verificación:** pruebas de Resumen y Puestos (finalizada: sin «Falta elegir responsable» ni «Editar»; abierta: igual que antes) vistas en rojo y luego en verde
+- **No verificado:** no se vio en navegador
+
+### Corrección de defectos del recorrido — fix/feedback — 13/11/2026 (rama local, sin push)
+
+- **Corregidos:** R-19,R-20.
+- **Verificación:** pruebas nuevas (observación sobre reunión cerrada avisa sin mostrar el formulario; RPC feedback_request_mention_options sobre PGlite; la pantalla de Feedback ofrece por solicitud solo los equipos que trabajaron) vistas en rojo y luego en verde; migración `20261128130000`
+- **No verificado:** ningún efecto visual visto en navegador; el estado de la reunión en R-19 se lee de la vista meeting_list
+
+### Corrección de defectos del recorrido — fix/equipo-area — 13/11/2026 (rama local, sin push)
+
+- **Corregidos:** R-11,R-12,R-13,R-14,R-25.
+- **Verificación:** pruebas nuevas (página «Equipo del área»: propuesta pendiente con retiro, confirmación con efectos, Administración y equipo vacío; mensaje de Inicio al responder; selector de área sin reuniones) vistas en rojo y luego en verde; sin migraciones
+- **No verificado:** ningún efecto visual visto en navegador; en R-12 la página de Inicio no tiene prueba de render propia (solo el mensaje y la acción); R-13 describe efectos desde lo que hace remove_area_member, sin contar asignaciones reales
+
+### Corrección de defectos del recorrido — fix/eliminar-cuenta — 13/11/2026 (rama local, sin push)
+
+- **Corregidos:** R-21,R-22.
+- **Verificación:** pruebas nuevas (Personas con `?ok=eliminada` muestra la confirmación; la ficha dice «1 forma» / «N formas») vistas en rojo y luego en verde; sin migraciones
+- **No verificado:** ningún efecto visual visto en navegador. **R-23 no se corrigió**: depende del árbol de accesibilidad real tras cargar (esqueleto de `loading.tsx`), no se reproduce en pruebas sin navegador ni lector; sigue abierto en PENDIENTES
+
+### Corrección de defectos del recorrido — fix/editor-y-fixture — 13/11/2026 (rama local, sin push)
+
+- **Corregidos:** R-1,R-2.
+- **Verificación:** pruebas nuevas (el editor con reunión inexistente responde «No encontramos esta reunión»; cada rol del fixture se guarda con `save_member_access` real sobre PGlite) vistas en rojo y luego en verde; sin migraciones
+- **No verificado:** no se corrió el script del fixture contra Supabase local (prohibido en esta sesión); ningún efecto visual visto en navegador
+
+### Recorrido en navegador de E15 a E20 y P11 — 13/11/2026 (solo anotado)
+
+- **Qué se hizo:** recorrido en el navegador integrado (móvil 375×812, más una pasada de escritorio del editor) contra el Supabase local en Colima con las 258 migraciones de `main` más las de E19, con cuentas ficticias de Administración, Responsable e Integrante. Se armaron datos por la interfaz (actividades, serie de tres reuniones, tarea, feedback) y por SQL local (una asignación y una solicitud de feedback).
+- **Resultado:** 25 defectos anotados en [PENDIENTES.md](PENDIENTES.md) «Defectos del recorrido en navegador» (R-1 a R-25: 12 de severidad 2 y 13 de severidad 1; ninguno de 3 o 4). **No se corrigió nada.**
+- **No se recorrió:** invitaciones de E16, cesión de control y «Aplicar cambios» de E15, la mayor parte de E18, repertorio y letras de E20, suspensión de cuenta, teclado; el detalle y el porqué están en la misma sección. Sin E2E nuevo ni push.
+
+### Fix E2E-3/E2E-4 · `/avisos` con tipos de aviso desconocidos — 13/11/2026 (rama `fix/avisos-tipos-desconocidos`)
+
+- **Causa:** `noticeKind` (app) no incluía `feedback_mention`, `meeting_observation`, `lyrics_updated` ni `lyrics_review_pending`; un aviso así en la lista rompía la validación y `/avisos` lanzaba «No se pudieron cargar tus avisos.». Agregados con texto, y enlace para observaciones y feedback.
+- **Verificación:** prueba nueva en rojo→verde (compara el enum de la base en migraciones con el de la app), `swaps.spec.ts` y `availability.spec.ts` en verde en escritorio y móvil.
+
+### Fix E2E-5 · Crear borrador en los specs — 13/11/2026 (rama `fix/crear-borrador`)
+
+- **Causa:** el spec usaba fechas fijas y la regla de E13 («Ya hay una reunión con el mismo inicio») impedía crear la segunda reunión; la acción funciona. Se corrigió el spec (día propio por corrida). Sin cambios en la app.
+
+### Fix E2E-1/E2E-2 · «Todo confirmado.» e invitaciones en los specs — 13/11/2026 (rama `fix/confirmado-invitaciones`)
+
+- **Causa:** los dos eran specs viejos; las pantallas están bien (E18 T14: actividades se responden aparte; primera entrada pide «Completá tus datos»). `flows.spec.ts` responde también la actividad; `invitation-offers.spec.ts` siembra `profile_completed_at` y usa `psql -q`. Sin cambios en la app.
+- **Intermitente visto, no corregido:** `flows.spec.ts:937` en móvil falló una vez en `page.reload()` (`net::ERR_ABORTED`, línea ~1224) y luego pasó 5 de 5.
+
+### Fix E2E-6 · Specs del editor de escritorio cuentan solo bloques — 13/11/2026 (rama `fix/e19-editor-insert-rows`, sobre la de E19)
+
+- **Causa:** «Agregar aquí» agrega `li.editor-insert-row` entre bloques y los specs indexaban `.editor-timeline > li`. El componente está bien: el arrastre usa solo los bloques como destinos; se agregó una prueba de arrastre con teclado que cruza esas filas y cae en un bloque. Los specs ahora usan `blockRows` (excluye las filas de inserción) y fijan que haya una fila entre cada par de bloques. Sin cambios en la app.
+- **Verificación:** 12 de 12 en `demo/editor-desktop.spec.ts` (escritorio); antes fallaban `:23`, `:209` y `:320`.
+
+### E2E completo contra la línea base — 13/11/2026 (solo documentos)
+
+- **Cómo se corrió:** `npm run test:e2e:auth:local` sobre un stack libre (Supabase local en Colima, sin otra corrida activa, con las migraciones de `main` y las de E19 aplicadas solo en local; la base conserva datos del recorrido en navegador). Escritorio y móvil.
+- **`origin/main` (`e877bbb`):** 127 pasan, 20 omitidas, 9 fallan (6 pruebas distintas, 3 en ambos proyectos), 16,2 min. **Línea base anterior (E14, 12/11/2026, antes de E15 a E20):** 134 pasan, 20 omitidas, 0 fallan.
+- **Rama de E19 (`claude/v2-e19-editor-plantillas-series-bf879f`):** 124 pasan, 20 omitidas, 12 fallan: los mismos 9 más 3 de `tests/e2e-auth/demo/editor-desktop.spec.ts`.
+- **Repetición sobre `main`** (los 4 archivos con fallos, mismo stack, sin otra corrida): 15 pasan, **los mismos 9 vuelven a fallar**, así que no son choques de entorno.
+- **No se investigó la causa** (eso es el bloque 5). Lo único visto en los registros ver PENDIENTES §4. No se corrió el E2E de subruta (`/crono`) ni `test:concurrency`.
+
+### V2 E21 · Historial, retención y cierre — 13/11/2026 (rama `feat/v2-e21-historial-cierre`, sin push, sin fusionar, nada aplicado a ninguna base remota)
+
+Especificación y registro: [odd/tasks/v2-e21-historial-cierre.md](../odd/tasks/v2-e21-historial-cierre.md). Plan: [V2-PLAN-ETAPAS-12-21](V2-PLAN-ETAPAS-12-21.md) §12. Política A del propietario: [DECISIONS.md](DECISIONS.md) («E21 · Historial, retención y cierre»).
+
+- **Hecho:** T1 `public.action_history` (solo lectura; Administración ve todo, cada Responsable su equipo; sin texto privado) en `20261129090000`; T2 pantalla `/administracion/historial` con filtros, paginado y entrada «Historial» para Responsables; T3 prueba de que ningún rol borra historial; T4 caducidad de avisos operativos a 48 h del cierre o la cancelación (`20261129090500`, columna `meetings.cancelled_at`, trabajo `pg_cron` si existe); T5 plan de reversión E12–E21 en `RUNBOOK-V2.md` §10 y ensayo de actualización por etapa en PGlite; T7 documentos.
+- **Verificado (13/11/2026):** `npm run check` en verde (lint 0 errores y 19 avisos previos, tipos, formato, 382 archivos de pruebas con 3343 pasadas y 8 saltadas, build); `npm run test:rls` 121 archivos, 1357 pruebas en verde. T1 y T4 pasaron por `rls-reviewer` y por un verificador independiente en PGlite con otra organización, otro equipo y `anon`; T5 por `rls-reviewer`. Las migraciones de E21 se aplicaron dentro de una transacción con `ROLLBACK` al Postgres local de Supabase (con `pg_cron`): el trabajo `crono-unidos-notice-expiry` se programa, `anon` y `authenticated` no ejecutan la función de caducidad y `anon` no lee el historial. Después (por pedido del propietario) se aplicaron las dos migraciones a la base local con `psql` y se registraron en su historial a mano, porque `supabase migration up` aborta por las migraciones `20261125…` de E19 que esta rama no trae; no se tocó ninguna otra fila del historial local.
+- **No verificado / no se pudo correr:** (1) `npm run test:concurrency`: **8 de 8 en verde** contra el Postgres local (la base local no tiene las migraciones de E21: tiene migraciones `20261125…` de E19 que esta rama no trae y `supabase migration up` aborta con `MigrationMissingLocalError`; no se reparó el historial local). Antes fallaba «dos cuentas que canjean el mismo enlace»: era una prueba vieja, no código de E21. Desde E16 el canje deja una oferta de equipo pendiente (`invitation_team_offers`) y no el rol en `area_roles`; se corrigió la aserción final de la prueba. (2) E2E autenticado (móvil y escritorio, Supabase local en Colima, 13/11/2026, 26,6 min): **129 pasan, 20 omitidas, 9 fallan**. El spec nuevo `tests/e2e-auth/historial.spec.ts` pasa en los dos proyectos, con axe sin violaciones: la pantalla de historial carga con sesión de Administración, muestra los filtros y el vacío con todas las letras, y no ofrece borrar. Los 9 fallos son los mismos que ya fallan en `main` sin E21 (`flows.spec.ts:937` «Todo confirmado.», `invitation-offers.spec.ts:28`, `swaps.spec.ts:25`, `availability.spec.ts:26` y `flows.spec.ts:383`/`:522` en móvil): están registrados como E2E-1 a E2E-5 en la rama de línea base (`claude/fix-e2e-main-8dc45c`, `c6f2294`), no se investigaron acá. Sin ver con cuenta de Responsable ni la PWA. (3) `scripts/rehearsal-v2/run.sh` no se ejecutó (empieza con `supabase db reset`, prohibido en esta sesión). (4) Restauración real de respaldo/PITR, volumen de producción y la caducidad bajo `pg_cron` real (solo se comprobó la programación en una transacción descartada). (5) Los hitos 0 y 10 del acta no se dan por cumplidos: lo corrido son pruebas locales y no dicen nada de producción.
+- **Producción:** las dos migraciones `20261129…` no están aplicadas; hace falta el «sí» del propietario, `--dry-run` y comprobar `cron.job` después (ver [PENDIENTES.md](PENDIENTES.md)).
+
+### Panel «Invitar al equipo» del Responsable con el componente de Personas — 13/11/2026 (rama `claude/feat-invitar-equipo-responsable-c6c78a`, sin push)
+
+- «Equipo del área» ya no tiene formulario propio: usa `ProgramInvitations` («Invitar con acceso») con la única opción «Integrante de <equipo>» sobre la nómina. Se retiró `inviteTeamMember`; `inviteProgramAccess` también refresca `/mi-area/equipo`. Sin migraciones ni cambios de RLS: `private.user_may_invite` es la única autoridad (pruebas negativas ya en `tests/integration/v2-invitaciones.test.ts`). Plan: `odd/tasks/invitar-equipo-responsable.md`.
+- Decisión del propietario (13/11/2026): el Responsable también crea personas nuevas. Migración nueva `20261129100000_create_team_person.sql` (RPC `create_team_person`, solo en su equipo, nunca Programa, duplicados por nombre/correo), **sin aplicar a producción**. Panel «¿No está en la lista?» con «Usar esta persona».
+- Verificado: `npm run check` y `npm run test:rls` en verde. No visto en navegador ni con E2E.
+
+### Retirada de `provisionUser` — 13/11/2026 (rama `chore/retirar-provision-user`, desde `docs/consistencia-e18-e20-p11`, sin push)
+
+- **Hecho:** se quitó la acción de servidor `provisionUser` de `administracion/actions.ts` y su prueba `tests/admin-provision.test.ts`; ningún código la llamaba. Prueba nueva `tests/admin-actions-surface.test.ts`, vista fallar antes del cambio.
+- **Verificado:** `tsc` y `eslint` limpios; las pruebas que mencionan `provisionAccount` o `adminInput` siguen en verde (15 de 15). No se corrió `npm run check` completo ni se vio la pantalla de Administración.
+- **Riesgo:** ninguno funcional (se quita una acción privilegiada sin llamadores); queda `account-provisioning.ts` sin uso, anotado en PENDIENTES.
+
+### V2 E18, E20 y P11 en `main` y en producción — 13/11/2026 (PR #179 a #182, fusionados en `main`)
+
+- **Fusión (comprobada con git):** E18 (PR #181), E20 (PR #182), P11 (PR #180, migración `20261128100000`) y la decisión de P11 (PR #179) están en `origin/main` (último merge `e877bbb`). `main` tiene 258 migraciones: 33 más que las 225 de E12 a E17 (E18: 20 archivos `20261124…`; E20: 12 `20261126…`; P11: 1 `20261128…`).
+- **Producción:** según el propietario (13/11/2026), esas 33 migraciones están aplicadas y el historial queda en 258 de 258 iguales. **Esta sesión no lo volvió a comprobar** contra la base de producción (no se consultó sin su «sí»); el recuento por archivo es lo único verificado acá.
+- **Estado de E19 y E21:** construidas e integradas en `integ/v2-cierre` (ver arriba), sin fusionar en `main` ni aplicar a producción.
+- **No verificado:** ninguna pantalla de E15 a E20 ni de P11 se vio corriendo con sesión ni tiene E2E nuevo. Se agrega en [PENDIENTES.md](PENDIENTES.md) §4.
+- **Documentos corregidos en esta rama:** quedaba una marca de conflicto suelta en este archivo (`|||||||`) y los encabezados de P11, E20, E18, E16, E17 y E12 decían «sin push» o «sin aplicar» aunque ya estaban fusionados y aplicados.
+
+### V2 · P11 eliminar cuenta: ingreso, identidades y perfil — 13/11/2026 (PR #180, fusionado en `main`; migración `20261128100000` aplicada a producción)
 
 - **Decisión del propietario (13/11/2026):** al eliminar una cuenta se bloquea el ingreso, se quitan las identidades de ingreso y se borran los datos de perfil; la persona, sus asignaciones y su historial se conservan; la fila de `auth.users` no se borra.
 - **Construido:** migración nueva `20261128100000_account_deletion_scrub.sql` (no edita `20261123150000`): `delete_member_account` pone `banned_until` a 100 años, borra `auth.identities` y `auth.sessions` y vacía correo, nombre, apellido, teléfono, nacimiento y foto del perfil (`display_name` = «Cuenta eliminada»); una guarda impide que una sesión abierta vuelva a cargar datos. Si la cuenta tiene otra organización viva, solo sale de esta (ingreso y perfil intactos). `account_deletion_preview` suma `removes_login`, `identities`, `profile_data_cleared`, `shared_account`; la ficha y la confirmación lo dicen.
 - **Comprobado:** tests en RED primero (4 fallaban), ahora `account-deletion.test.ts` 18/18 y `npm run test:rls` 100 archivos / 1182 tests en verde en PGlite (con un `auth.identities`/`auth.sessions` simulado); revisión de `rls-reviewer` aplicada (serializa por cuenta, ban finito).
-- **No verificado:** contra Auth real (GoTrue) ni Postgres de Supabase; no se aplicó a producción.
+- **No verificado:** contra Auth real (GoTrue) ni Postgres de Supabase; ninguna pantalla de «Eliminar cuenta» en navegador con sesión ni E2E. Estado en `main` y en producción: ver «E18, E20 y P11 en `main` y en producción» arriba.
 
-### V2 E20 · Feedback y repertorio — 13/11/2026 (rama `claude/v2-e20-feedback-repertorio-19e05f`, sin push, sin PR; migraciones solo en pruebas PGlite)
+### V2 E19 · Editor, plantillas y series — 13/11/2026 (rama `claude/v2-e19-editor-plantillas-series-bf879f`, sin push, PR ni fusión)
 
-Especificación y registro: [odd/tasks/v2-e20-feedback-repertorio.md](../odd/tasks/v2-e20-feedback-repertorio.md). Plan: [V2-PLAN-ETAPAS-12-21](V2-PLAN-ETAPAS-12-21.md) §11. **No se aplicó nada a producción ni se consultó su base.**
+Especificación y registro: [odd/tasks/v2-e19-editor-plantillas-series.md](../odd/tasks/v2-e19-editor-plantillas-series.md). Plan: [V2-PLAN-ETAPAS-12-21](V2-PLAN-ETAPAS-12-21.md) §10. **No se aplicó nada a producción ni se consultó la base de producción**; todo se probó en PGlite.
+
+- **Hecho (migraciones `20261125…`):** «Agregar aquí» entre actividades y deslizar para borrar con diálogo de contenido (T1); plantillas de bloque y de partes (T2, `block_templates`); plazos relativos y persona sugerida en tareas de plantilla, con desplazamiento de fechas y elección si ya pasaron (T3); reuniones habituales o bases y consulta de disponibilidad desde una base (T4, T5); crear reunión desde una base con aviso de duplicado (T6); series por nombre, renombrar con cantidad visible y numeración interna (T7, T8); pantalla de tipos de reunión, bases y nombres de serie en Catálogos (T9); calendario con «Reunión de equipo · [equipo]» y filtro (T10).
+- **Revisiones:** `rls-reviewer` en T3–T8 y verificación independiente de T7 (nombre de serie en reuniones finalizadas). Corregidos: escritura directa a `series` revocada (solo RPC), vista previa de renumeración que filtraba reuniones privadas, reuniones de equipo e hijas fuera de la numeración, bloqueos de concurrencia.
+- **Verificado:** `npm run test:rls` en verde (122 archivos, 1367 pruebas); cada regla arrancó con prueba en rojo.
+- **No verificado:** el gesto de deslizar en dispositivo táctil real (la emulación no lo prueba); ninguna pantalla en navegador con sesión; sin E2E `editor-insert-delete` (no se levantó el stack local); concurrencia real (solo secuencial).
+- **Agenda pública (P13):** no muestra nombre ni número de serie; no se tocó `public_agenda` ni `AGENTS.md:21`.
+- **A confirmar con el propietario:** pantalla exacta del número de serie (hoy línea interna «Serie · N.º n» en el detalle de reunión); permiso de escritura de `meeting_types` (hoy `plan` por RLS, sin migración); el calendario ya mostraba ensayos a quien los puede ver, se les agregó la etiqueta.
+
+### V2 E20 · Feedback y repertorio — 13/11/2026 (PR #182, fusionado en `main`; migraciones `20261126…` aplicadas a producción)
+
+Especificación y registro: [odd/tasks/v2-e20-feedback-repertorio.md](../odd/tasks/v2-e20-feedback-repertorio.md). Plan: [V2-PLAN-ETAPAS-12-21](V2-PLAN-ETAPAS-12-21.md) §11. Construida y probada solo en PGlite; después se fusionó y se aplicó a producción (ver arriba).
 
 - **Hecho:** T1 observaciones de reunión (`20261126085000`, `090000`); T2 feedback con menciones `@` (`095000`, `100000`; `AGENTS.md:17` y `DECISIONS.md` actualizados, P14); T3/T4 registro y corrección de participación parcial con efectos en el feedback (`110000`); T5 Sonido y Sonido Stream ven canciones con letra, tonalidad, acordes y enlaces según su alcance, sin notas privadas (`120000`); T6 corrección de letra con historial, congelado de reuniones terminadas, aviso «Letra actualizada» en el vivo (`125000`, `130000`); T7 revisión de letras por Multimedia con «Actualicé en ProPresenter» manual (`140000`); T8 repertorio previo por fecha o tipo de reunión, con elección y reintento (`150000`, `155000`); T9 agregar canción con resultado parcial, repetida y sin letra, y «Letra copiada» (sin migración).
 - **Verificado:** `npm run test:rls` en verde tras corregir dos inventarios (política `rehearsal_audience` en `advance_repertoires`; tres lectores clasificados en `parallel-listing-inventory`). Cada regla nueva arrancó con prueba en rojo.
 - **Decisiones al implementar:** «base» se interpreta como tipo de reunión; «Repetir con advertencia» no agrega la canción de nuevo (la clave (reunión, canción) lo impide), solo avisa; la página de participación está en `cronograma/[id]/participacion`.
 - **No verificado:** ninguna pantalla en navegador con sesión; sin E2E nuevo; el email de feedback no se reenvía al reabrir una solicitud.
 
-||||||| 90b33ab
-### V2 E18 · Tareas y asignación — 13/11/2026 (rama `claude/v2-e18-tareas-asignacion-fb206b`, sin push, PR ni fusión)
+### V2 E18 · Tareas y asignación — 13/11/2026 (PR #181, fusionado en `main`; migraciones `20261124…` aplicadas a producción)
 
-Especificación y registro: [odd/tasks/v2-e18-tareas-asignacion.md](../odd/tasks/v2-e18-tareas-asignacion.md). Plan: [V2-PLAN-ETAPAS-12-21](V2-PLAN-ETAPAS-12-21.md) §9. **No se aplicó nada a producción ni se consultó la base de producción**; todo se probó contra PGlite (`tests/integration`) y no se usó el Supabase local.
+Especificación y registro: [odd/tasks/v2-e18-tareas-asignacion.md](../odd/tasks/v2-e18-tareas-asignacion.md). Plan: [V2-PLAN-ETAPAS-12-21](V2-PLAN-ETAPAS-12-21.md) §9. Construida y probada solo contra PGlite (`tests/integration`), sin Supabase local; después se fusionó y se aplicó a producción (ver arriba).
 
 - **Hecho (15 tareas, migraciones `20261124…`, 20 archivos):** lectura de `area_tasks` (T1); «No puedo hacerla» y «Necesita responsable» con propuesta a una persona por vez (T2); recordatorios de tareas y hora personal con corte de 24 h (T3, T4); cancelar/reactivar (T12) y eliminar/restaurar (T13); función principal por persona y equipo (T5); asignación automática al decir «puedo» (T6); solo Responsable de un equipo involucrado, Programa o Administración autorizan un cruce con motivo (T7); reemplazo durante la reunión con propuesta, registro manual y regreso (T8); aviso de reuniones idénticas o superpuestas al crear (T9); recuperar la disponibilidad que no se cargó (T10); retirar a un equipo invitado ya aceptado (T11); confirmar la reunión y las actividades específicas por separado (T14, solo pantalla).
 - **Revisiones:** `rls-reviewer` en T2–T13 (altos y medios corregidos en la misma rama) y verificación independiente en T8 y T13. Hay avisos nuevos (`task_*`, `live_replacement_*`, `rehearsal_team_withdrawn`, `primary_function_changed`).
@@ -42,14 +171,14 @@ Especificación y registro: [odd/tasks/v2-e18-tareas-asignacion.md](../odd/tasks
 
 ### V2 E17 · Cuentas y equipos — 13/11/2026 (rama `claude/v2-e17-cuentas-equipos-a91f47`, fusionada en `main`; migraciones aplicadas a producción el 13/11/2026)
 
-Especificación y registro: [odd/tasks/v2-e17-cuentas-equipos.md](../odd/tasks/v2-e17-cuentas-equipos.md). Plan: [V2-PLAN-ETAPAS-12-21](V2-PLAN-ETAPAS-12-21.md) §8. **No se aplicó nada a producción ni a ninguna base (Docker apagado: solo PGlite).**
+Especificación y registro: [odd/tasks/v2-e17-cuentas-equipos.md](../odd/tasks/v2-e17-cuentas-equipos.md). Plan: [V2-PLAN-ETAPAS-12-21](V2-PLAN-ETAPAS-12-21.md) §8. Construida y probada solo en PGlite (Docker apagado); después se fusionó y se aplicó a producción el 13/11/2026 (ver «V2 E12 a E17 en producción»).
 
 - **Hecho:** T11 Responsable de participación por reunión (`20261123180000`; «Falta elegir responsable» en Puestos y Resumen, no bloquea publicar); T10 avisos de notas (`20261123170000`: el aviso desaparece al perder el acceso y vuelve sin duplicar; cada respuesta avisa y desarchiva); T9 notas (`20261123160000`: salir y volver al equipo no recupera las notas anteriores; eventos de acceso; suspender y reactivar no cuenta como salir, a confirmar); T8 eliminar cuenta (`20261123145000`, `150000`: estado definitivo «eliminada», efectos a la vista y confirmación; Auth, persona e historial se conservan; P11 sigue abierta); T7 suspensión de cuenta (`20261123135000`, `140000`: degrada a «pendiente» las futuras confirmadas, avisos, registro); T6 directorio para Integrantes (`20261123130000`: asignados a su misma reunión o tarea); T5 retirar a un Integrante (`20261123115000`, `120000`; `remove_team_member`, ya no se borra la nómina por la API); T4 salida y regreso (solo pruebas: ya funcionaba); T3 sucesión y aceptación del Responsable (`20261123105000`, `110000`; propuesta que la persona acepta desde Inicio); T2 historial de facultades (`20261123100000`, lista en «Equipo del área»); T1 «Transmisión» (migración `20261123090000`: nombre visible del equipo `stream`; `area_key_for` acepta `transmision`; clave interna intacta).
 - **No verificado:** el renombre sobre datos ya existentes de producción (la prueba corre sobre bases recién armadas).
 
 ### V2 E16 · Invitaciones: modelo mixto — 13/11/2026 (rama `claude/v2-e16-invitaciones-mixtas-acc5ed`, fusionada en `main`; migraciones aplicadas a producción el 13/11/2026)
 
-Especificación y registro: [odd/tasks/v2-e16-invitaciones-mixtas.md](../odd/tasks/v2-e16-invitaciones-mixtas.md). Plan: [V2-PLAN-ETAPAS-12-21](V2-PLAN-ETAPAS-12-21.md) §7. **No se aplicó nada a producción ni a ninguna base (Docker apagado: solo PGlite); en producción solo se hizo el conteo de T1.**
+Especificación y registro: [odd/tasks/v2-e16-invitaciones-mixtas.md](../odd/tasks/v2-e16-invitaciones-mixtas.md). Plan: [V2-PLAN-ETAPAS-12-21](V2-PLAN-ETAPAS-12-21.md) §7. Construida y probada solo en PGlite (Docker apagado); en producción hubo el conteo de T1 y después se aplicaron sus migraciones el 13/11/2026 (ver «V2 E12 a E17 en producción»).
 
 - **Hecho (T2 a T10):** tabla `invitation_team_offers` con conversión de invitaciones pendientes; el canje (`claim_my_invitation`, `redeem_member_link`, `approve_directory_request`) crea ofertas y solo Administración y Pastor entran directos; `respond_invitation_offer`, `cancel_invitation_offer`, `my_invitation_offers`; bandeja única en Inicio; avisos de aceptación, rechazo, cancelación y activación; `invitation_history` y su pantalla en Administración; `save_member_access` avisa al bajar de nivel o sacar de un equipo (`access_reduced`); solicitud de equipo con nota (≤500) que leen solo quien corresponde, y al aprobarla se da Integrante; el Responsable puede pedir que una persona se sume a otro equipo (lo resuelve el Responsable destino y la persona acepta); referencia o apodo y «Compartir» en el enlace de Integrantes.
 - **Migraciones nuevas (aplicadas a producción el 13/11/2026):** `20261122090000`, `100000`, `105000`, `110000`, `120000`, `125000`, `130000`, `140000`, `150000`, `160000`. Todas pasaron por `rls-reviewer` sin hallazgos altos pendientes; T2 y T3 además con verificación independiente.
@@ -74,7 +203,7 @@ Informe: [informes/RECORRIDOS-V2-2026-11-12.md](informes/RECORRIDOS-V2-2026-11-1
 - **E2E (12/11/2026, Supabase local sobre Colima):** suite autenticada completa 124 pasan / 20 omitidas / 10 fallan, todas por specs que nombraban textos o URLs viejos (`?creada=1` tras crear, «Inicio», zona horaria oculta); corregidos, `flows`, `ux-followup` y `ux-hardening` pasan 36/36. No se volvió a correr la suite completa tras esas correcciones.
 - **No verificado:** ninguna pantalla en navegador (la nota del vivo, la hora planificada, Nueva reunión, los avisos y el avatar solo tienen prueba de marcado estático); lector de pantalla para T9 (queda en E14 T6); el espejo en Engram quedó pendiente porque la sesión no tenía esa herramienta.
 - **Puestos (12/11/2026):** el motivo de «No disponible», el reemplazo y la excepción con motivo ya no pierden lo escrito: `ActionForm` envía a mano y la acción responde con el mensaje (`tests/staffing-action.test.ts`, `tests/action-form.test.ts`). También lo usa la asignación de `cobertura/personas`; sin navegador ni E2E.
-- **No hecho:** «Letra copiada» (E20 T9); pantalla de tipos de reunión (E19 T9).
+- **No hecho:** «Letra copiada» (E20 T9); pantalla de tipos de reunión (hecha en E19 T9).
 - **E15 · Vivo completo (13/11/2026, rama `feat/v2-e15-vivo-completo`, documento `odd/tasks/v2-e15-vivo-completo.md`, fusionada en `main`):** hechas las 12 tareas (T1 a T12) — suplente con ofrecimiento, cierre completo con quién cerró, interrumpir y reanudar la jornada y «Cerrar jornada», cambios durante el vivo (enviar desde el editor, aviso y «Aplicar cambios» en la consola, historial) y facultad de vivo del Integrante de Programa (inicia/cierra si está confirmado, toma control libre o perdido, aviso único al perder la facultad) y cesión del control con aceptación de un toque (vence a los 2 min; candidatos confirmados; correo enmascarado para nombres iguales) y pérdida de confirmación (quien controla y deja de estar confirmado pierde el control y recibe un aviso). Migraciones `20261121090000` a `20261121160000`, aplicadas a producción el 13/11/2026 por pedido del propietario, junto con las 4 de E12/E13 que faltaban (`20261119130000` a `20261120110000`), con las versiones del historial iguales a los nombres de archivo (las tres de E12 `20261120120000` a `20261120140000` no están en esta rama y siguen sin aplicar: al aplicarlas hará falta `--include-all`). **No verificado:** ninguna pantalla de E15 en navegador ni E2E (queda para T11); los avisos a afectados al aplicar cambios dependen de los disparadores existentes y no tienen prueba propia. **Carreras reales (T11):** `test:concurrency` 7/7 en un Postgres descartable con las migraciones de E15 (cuatro carreras nuevas: dos confirmaciones de interrupción, aplicar frente a otra toma, aceptar frente a otra toma y aceptar frente a cancelar); no prueba RLS. **Documentos (T12):** `DECISIONS.md` (cómo quedó construido) y `ROLES-V2.md` §5. **Falta:** E2E y vista en navegador de las pantallas de E15; la comprobación en producción con cuentas reales.
 - **Decisiones al implementar:** T3 deja «Falta cerrar la reunión» para quien sí puede cerrar; la guardia de las seis pantallas de T1 comprueba el código porque son componentes de servidor con base; «Tipo» y «Serie» sin opciones se ocultan sin enlace (solo «Plantilla» lo tiene); el alta ya no valida la clave contra el nombre (la política sigue rechazándola contra el correo y, al cambiarla, contra el nombre guardado).
 
@@ -84,11 +213,11 @@ Informe: [informes/RECORRIDOS-V2-2026-11-12.md](informes/RECORRIDOS-V2-2026-11-1
 Especificación y registro: [odd/tasks/v2-e12-usable.md](../odd/tasks/v2-e12-usable.md). Plan: [V2-PLAN-ETAPAS-12-21](V2-PLAN-ETAPAS-12-21.md) §3. Regla del vínculo: [DECISIONS.md](DECISIONS.md#vínculo-cuenta–persona--12112026-v2-e12). **No se aplicó nada a producción ni a ninguna base.**
 
 - **Hecho (T1 a T10):** Disponibilidad con «Crear mi persona» si el directorio está vacío; Personas vacía sin culpar a un permiso; alta de Personas que ofrece «Usar esta persona» y Administración que enlaza a Personas (se retiraron `ProvisionAccountForm` y `provisionAccountInline`); canje del enlace que busca la persona por correo verificado y pide el nombre (`needs_name`) en lugar de «Nueva persona»; texto único de acceso; confirmación de publicar con agenda pública y causa del «No se avisará a nadie», con «Publicar» como botón secundario; Puestos con responsables pendientes; Mi área abre el equipo propio; Confirmaciones sin persona y paso «Vincular tu cuenta a tu persona».
-- **Migraciones nuevas (no aplicadas a producción):** `20261120090000_member_link_person_lookup.sql` (T4), `20261120100000_summary_assigned_without_account.sql` (T6) y `20261120110000_ensure_my_person_needs_name.sql` (corrección de la auditoría: sin nombre no se crea persona «Sin nombre»). Las tres pasaron por `rls-reviewer` sin bloqueantes. Ya había otra sin aplicar: `20261119130000_ensure_my_person.sql`.
+- **Migraciones nuevas (aplicadas a producción el 13/11/2026, ver «V2 E12 a E17 en producción»):** `20261120090000_member_link_person_lookup.sql` (T4), `20261120100000_summary_assigned_without_account.sql` (T6) y `20261120110000_ensure_my_person_needs_name.sql` (corrección de la auditoría: sin nombre no se crea persona «Sin nombre»). Las tres pasaron por `rls-reviewer` sin bloqueantes. Ya había otra sin aplicar: `20261119130000_ensure_my_person.sql`.
 - **Verificado:** `npm run check` en verde en cada tarea (último: 2802 tests, build); `npm run test:rls` en verde tras T4 (985 tests, PGlite); pruebas escritas antes del cambio y vistas fallar en cada regla nueva.
 - **Verificado después, en el stack local (12/11/2026; las tres migraciones se aplicaron solo a la base local):** (a) navegador real con cuentas ficticias: autovínculo de Inicio y Disponibilidad (la cuenta sin persona recibe una persona propia, también quien no es administrador), Confirmaciones sin persona («Tu cuenta todavía no está vinculada…» + «Vincular mi cuenta»), Administración («Invitar a alguien»), texto de acceso único en `/registro` y `/ingresar`, confirmación de publicar (agenda pública, «Guardar ahora» principal y «Publicar» secundario), Puestos («2 responsables de actividades por confirmar»), Mi área (explica por qué ve todas las áreas; sin equipo propio abre la primera y lo dice); (b) `npm run test:concurrency`: 3 de 3, una sola ganadora en la carrera del canje (el test falló antes porque creaba cuentas sin nombre y T4 devuelve `needs_name`; se les dio nombre, `d2d3993`); (c) suite E2E autenticada: 131 pasaron, 20 omitidas, 3 fallaron en `mobile-auth`. Una era de E12 (`unified-person.spec.ts`: el escritorio guardaba `contacto@example.invalid` y el móvil caía en el aviso de duplicados, que funciona como se diseñó; se hizo único el correo y pasa). Las otras dos, `flows.spec.ts:937` (Sprint 3) y `flows.spec.ts:1594` (listado), habían fallado mientras otra sesión corría E2E sobre el mismo Supabase (claves reiniciadas, archivos de traza pisados). **Repetidas el 12/11/2026 sin otra corrida activa, con la rama completa (incluida `20261120110000`) y build nuevo: pasan las dos (2 de 2, `mobile-auth`).** La línea base también las pasa: eran choques de entorno, no de E12. La suite completa no se repitió después de eso.
 - **No verificado:** estado de directorio vacío y aviso de duplicados en navegador (el directorio local tiene personas; solo pruebas unitarias); `tests/e2e-auth/demo/ui-second-pass.spec.ts` pasó dentro de la suite autenticada; `tests/e2e/foundation.spec.ts` (el otro con texto cambiado) queda fuera de esa suite y **no se corrió**; los dos fallos de `flows.spec.ts` contra la línea base; verificación independiente de T4 aparte de `rls-reviewer`; casos de T4 con persona de otra organización o invitación viva de otra cuenta; el texto de acceso del propietario sin validar. Producción: nada aplicado.
-- **No hecho:** panel «Invitar al equipo» del Responsable con el componente de Personas; retirar `provisionUser`; «Primeros pasos» para no administradores (ver [PENDIENTES.md](PENDIENTES.md) §1).
+- **No hecho:** panel «Invitar al equipo» del Responsable con el componente de Personas; retirar `provisionUser`.
 - **Riesgo:** T4 ítems 2 y 3 (canje de invitación; decisión del propietario de vincular por correo verificado sin membresía previa); T6, campos opcionales en `meeting_summary`.
 
 ### Vínculo automático cuenta–persona — 12/11/2026 (rama `fix/vinculo-cuenta-persona`, commit `68ee882`, sin fusionar)
@@ -479,3 +608,7 @@ Estos puntos son pendientes de certificación, no defectos confirmados. No impli
 - Mantener este archivo como documento vivo de una página; conservar en el historial el detalle fechado y sus anchors.
 - Si un dato no está claro, enlazar la sección histórica en vez de resumirlo o marcarlo como hecho.
 - Después de fusionar CSS a mano, correr `npm run build`: los tests unitarios no compilan la hoja y una llave perdida en `globals.css` ya rompió el build (hoy lo cubre `tests/css-valid.test.ts`).
+
+## «Primeros pasos» para no administradores (13/11/2026, rama `claude/primeros-pasos-no-admin-fe8c76`, sin fusionar)
+- Inicio muestra a quien no es administrador una tarjeta «Primeros pasos» propia: vincular la cuenta, responder asignaciones pendientes, responder disponibilidad y, para Responsables, invitar al equipo desde «Equipo del área» (hecho con más de un miembro). Se marca sola y desaparece al cumplirse todo; «Descartar» la oculta por cuenta (tabla `first_steps_dismissals`, RLS propia; migración `20261130090000` **sin aplicar a producción**; borrar la fila trae la tarjeta de vuelta). Sin conteos globales ni datos ajenos; administradores sin cambios.
+- Suposiciones: ver `odd/tasks/primeros-pasos-no-admin.md`. Pruebas: `tests/onboarding.test.ts`, `tests/home-first-steps.test.ts`.

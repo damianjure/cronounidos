@@ -3,9 +3,17 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
-import { answerLabel, upcomingSundays } from "@/lib/availability/dates";
+import {
+  answerLabel,
+  baseDates,
+  upcomingSundays,
+} from "@/lib/availability/dates";
 import { dateLabel } from "@/lib/date-label";
-import { requestAvailability, resendAvailability } from "../actions";
+import {
+  requestAvailability,
+  requestAvailabilityFromBase,
+  resendAvailability,
+} from "../actions";
 import { argentinaDate } from "@/lib/schedule-list";
 export const metadata = { title: "Disponibilidad del equipo" };
 const okMessages: Record<string, string> = {
@@ -69,6 +77,30 @@ export default async function TeamAvailability({
     ]),
   );
   const today = argentinaDate();
+  // Habitual bases (general or this team's): asking from one creates no meeting.
+  const bases = z
+    .array(
+      z.object({
+        id: z.uuid(),
+        name: z.string(),
+        team_id: z.uuid().nullable(),
+        weekdays: z.array(z.number()),
+        start_local_time: z.string(),
+      }),
+    )
+    .safeParse(
+      (
+        await access.client
+          .from("meeting_bases")
+          .select("id,name,team_id,weekdays,start_local_time")
+          .eq("org_id", access.orgId)
+          .is("archived_at", null)
+          .order("name")
+      ).data,
+    );
+  const usableBases = (bases.success ? bases.data : []).filter(
+    (b) => b.team_id === null || b.team_id === team.teamId,
+  );
   const byDate = new Map<string, z.infer<typeof board>>();
   for (const r of rows.success ? rows.data : [])
     byDate.set(r.date, [...(byDate.get(r.date) ?? []), r]);
@@ -130,6 +162,41 @@ export default async function TeamAvailability({
           </div>
         </form>
       </section>
+      {usableBases.length > 0 && (
+        <section className="panel" aria-labelledby="base-title">
+          <h2 id="base-title">Consultar desde una reunión habitual</h2>
+          <p className="muted">
+            Consultar no crea reuniones ni borradores: las respuestas se
+            vinculan cuando una persona autorizada crea la reunión.
+          </p>
+          {usableBases.map((b) => (
+            <form
+              key={b.id}
+              action={requestAvailabilityFromBase}
+              className="field-grid"
+            >
+              <input type="hidden" name="teamId" value={team.teamId} />
+              <input type="hidden" name="baseId" value={b.id} />
+              <fieldset className="field">
+                <legend>
+                  {b.name} · {b.start_local_time.slice(0, 5)}
+                </legend>
+                {baseDates(b.weekdays, today, 6).map((d) => (
+                  <label key={d}>
+                    <input type="checkbox" name="dates" value={d} />{" "}
+                    {dateLabel(d)}
+                  </label>
+                ))}
+              </fieldset>
+              <div>
+                <SubmitButton pendingText="Consultando…">
+                  Consultar a todo el equipo
+                </SubmitButton>
+              </div>
+            </form>
+          ))}
+        </section>
+      )}
       {failed ? (
         <p className="notice error" role="alert">
           No se pudieron cargar las respuestas. Las demás pantallas siguen al

@@ -250,8 +250,10 @@ export default async function AdminMemberCard({
           <ul>
             {effects.removes_login && (
               <li>
-                Se bloquea el ingreso y se quitan {effects.identities ?? 0}{" "}
-                formas de ingreso
+                Se bloquea el ingreso y{" "}
+                {(effects.identities ?? 0) === 1
+                  ? "se quita 1 forma de ingreso"
+                  : `se quitan ${effects.identities ?? 0} formas de ingreso`}
               </li>
             )}
             <li>

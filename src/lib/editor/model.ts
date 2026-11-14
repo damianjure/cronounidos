@@ -255,6 +255,23 @@ export type Catalog = {
   })[];
   meetingTypes: CatalogItem[];
   series: CatalogItem[];
+  /** Reusable blocks with their parts (E19); absent in older fixtures. */
+  blockTemplates?: (CatalogItem & { definition: BlockTemplateShape })[];
+};
+export type BlockTemplateShape = {
+  name: string;
+  durationSeconds: number;
+  visibility?: "public" | "internal";
+  blockTypeId?: string | null;
+  notes?: string;
+  liveNote?: string;
+  parts: {
+    clientKey: string;
+    title: string;
+    durationSeconds: number;
+    note: string;
+    areaNotes: Record<string, string>;
+  }[];
 };
 export function validateFields(
   schema: FieldDefinition[],
@@ -372,6 +389,72 @@ export function reorder(blocks: EditorBlock[], key: string, target: number) {
   const [moved] = result.splice(source, 1);
   result.splice(target, 0, moved);
   return result;
+}
+/** Inserts a block at `index` (end when omitted); a null block (cancelled
+ * dialog) leaves the very same list so nothing is created or altered. */
+export function insertBlockAt(
+  blocks: EditorBlock[],
+  block: EditorBlock | null,
+  index?: number,
+) {
+  if (!block) return blocks;
+  const at =
+    index === undefined
+      ? blocks.length
+      : Math.min(Math.max(index, 0), blocks.length);
+  return [...blocks.slice(0, at), block, ...blocks.slice(at)];
+}
+/** Removes a block; returns its position so the removal can be undone. */
+export function removeBlock(blocks: EditorBlock[], key: string) {
+  const index = blocks.findIndex((b) => b.clientKey === key);
+  if (index < 0) return { blocks, removed: null, index: -1 };
+  return {
+    blocks: blocks.filter((b) => b.clientKey !== key),
+    removed: blocks[index],
+    index,
+  };
+}
+const plural = (n: number, one: string, many: string) =>
+  `${n} ${n === 1 ? one : many}`;
+/** What deleting a block would take with it, for the confirmation dialog.
+ * Songs stay in the Library; the rest lives only in the block. Area tasks are
+ * attached to the meeting and team, not to a block, so they are not listed. */
+export function describeBlockContent(
+  block: Pick<
+    EditorBlock,
+    | "songIds"
+    | "notes"
+    | "liveNote"
+    | "parts"
+    | "subactivities"
+    | "guests"
+    | "resourceIds"
+  >,
+) {
+  const lines: string[] = [];
+  if (block.songIds.length)
+    lines.push(
+      `${plural(block.songIds.length, "canción", "canciones")} (quedan en la Biblioteca)`,
+    );
+  if (block.notes.trim() || block.liveNote.trim())
+    lines.push("indicaciones (se quitan con la actividad)");
+  if (block.parts.length)
+    lines.push(
+      `${plural(block.parts.length, "parte (se quita", "partes (se quitan")} con la actividad)`,
+    );
+  if (block.subactivities.length)
+    lines.push(
+      `${plural(block.subactivities.length, "actividad paralela (se quita", "actividades paralelas (se quitan")} con la actividad)`,
+    );
+  if (block.guests.length)
+    lines.push(
+      `${plural(block.guests.length, "invitado (se quita", "invitados (se quitan")} con la actividad)`,
+    );
+  if (block.resourceIds.length)
+    lines.push(
+      `${plural(block.resourceIds.length, "recurso", "recursos")} (se desvinculan; siguen en la Biblioteca)`,
+    );
+  return { empty: lines.length === 0, lines };
 }
 export function zonedStart(metadata: Metadata) {
   const target = Date.parse(`${metadata.date}T${metadata.startLocalTime}:00Z`);

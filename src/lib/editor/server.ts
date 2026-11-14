@@ -1,7 +1,12 @@
 import "server-only";
 import { cache } from "react";
 import { accessContext } from "@/lib/auth";
-import { snapshotSchema, type Catalog, fieldDefinition } from "./model";
+import {
+  snapshotSchema,
+  type BlockTemplateShape,
+  type Catalog,
+  fieldDefinition,
+} from "./model";
 import { z } from "zod";
 import { reviewSchema, type MeetingReview } from "./review";
 export class EditorPermissionDeniedError extends Error {
@@ -13,6 +18,14 @@ export class EditorPermissionDeniedError extends Error {
       "Necesitás un perfil Editor o permisos de planificación completos para editar cronogramas.",
     );
     this.name = "EditorPermissionDeniedError";
+  }
+}
+
+/** R-1: the meeting does not exist, or is not visible to this person. */
+export class MeetingNotFoundError extends Error {
+  constructor() {
+    super("No encontramos esta reunión.");
+    this.name = "MeetingNotFoundError";
   }
 }
 
@@ -71,6 +84,9 @@ export async function loadSnapshot(meetingId: string) {
   const { data, error } = await a.client.rpc("get_editor_snapshot", {
     p_meeting: meetingId,
   });
+  // The database answers «Forbidden» for an unknown id and for another
+  // organization's meeting alike: both read as «not found».
+  if (error?.message.includes("Forbidden")) throw new MeetingNotFoundError();
   if (error)
     throw new Error(
       "No se pudo cargar el borrador. Verificá tus permisos y las migraciones.",
@@ -98,6 +114,7 @@ export async function loadCatalog(): Promise<Catalog> {
         ["teams", "people", "roles", "songs", "announcements"].includes(table)
       )
         query = query.eq("active", true);
+      if (table === "series") query = query.is("archived_at", null);
       const { data, error } = await query;
       if (error) throw new Error(`No se pudo cargar el catálogo ${table}.`);
       return (data ?? []) as unknown as Record<string, unknown>[];
@@ -111,7 +128,21 @@ export async function loadCatalog(): Promise<Catalog> {
   const roles = items(2),
     blockTypes = items(3),
     resources = items(7);
+  // Reusable block templates: optional, never blocks the editor if missing.
+  const templates = await a.client
+    .from("block_templates")
+    .select("id,name,definition_json")
+    .eq("org_id", a.orgId)
+    .order("name");
+  const blockTemplates = (templates.error ? [] : (templates.data ?? [])).map(
+    (r) => ({
+      id: String(r.id),
+      name: String(r.name),
+      definition: r.definition_json as BlockTemplateShape,
+    }),
+  );
   return {
+    blockTemplates,
     teams: items(0),
     people: items(1),
     roles: results[2].map((r, i) => ({

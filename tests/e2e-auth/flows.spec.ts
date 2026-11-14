@@ -12,6 +12,14 @@ import AxeBuilder from "@axe-core/playwright";
 
 const email = "e2e-admin@cronounidos.invalid";
 
+// Nueva reunión rechaza dos reuniones con el mismo inicio (E13), así que cada
+// corrida y cada proyecto necesitan su propio día: fechas fijas chocaban.
+function freeDate(offset: number) {
+  const day = (Math.floor(Date.now() / 1000) % 3000) * 4 + offset;
+  return new Date(Date.UTC(2031, 0, 1) + day * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+}
 async function login(page: Page) {
   await page.goto("/ingresar");
   await page.getByRole("textbox", { name: "Correo electrónico" }).fill(email);
@@ -24,18 +32,19 @@ async function login(page: Page) {
 
 async function addActivity(page: Page, typeName?: string) {
   await finishMobileEdit(page);
-  // Desktop shows "Agregar bloque", mobile "Agregar actividad"; the other is hidden by CSS and ignored by role queries.
+  // Desktop and mobile both say "Agregar actividad" (older text: "Agregar bloque"); the other is hidden by CSS and ignored by role queries.
   await page
     .getByRole("button", { name: /^Agregar (bloque|actividad)$/ })
     .first()
     .click();
-  const picker = page.getByRole("dialog", { name: "Agregar bloque" });
-  if (typeName) await picker.getByLabel("Buscar tipo de bloque").fill(typeName);
+  const picker = page.getByRole("dialog", { name: "Agregar actividad" });
+  if (typeName)
+    await picker.getByLabel("Buscar tipo de actividad").fill(typeName);
   await picker
     .getByRole("button", { name: typeName ?? /Actividad personalizada/ })
     .click();
   await picker
-    .getByRole("button", { name: "Crear bloque", exact: true })
+    .getByRole("button", { name: "Crear actividad", exact: true })
     .click();
 }
 
@@ -425,7 +434,7 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
 
   await page.goto("/cronograma/nueva");
   await page.locator('input[name="title"]').fill(meetingName);
-  await page.locator('input[name="date"]').fill("2026-11-16");
+  await page.locator('input[name="date"]').fill(freeDate(0));
   await page.getByRole("button", { name: "Crear borrador" }).click();
   await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
   await addActivity(page, typeName);
@@ -446,7 +455,7 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
   const selectedName = `Seleccionada ${suffix}`;
   await page.goto("/cronograma/nueva");
   await page.locator('input[name="title"]').fill(selectedName);
-  await page.locator('input[name="date"]').fill("2026-11-17");
+  await page.locator('input[name="date"]').fill(freeDate(1));
   await page
     .locator('select[name="templateId"]')
     .selectOption({ label: templateName });
@@ -499,10 +508,12 @@ test("reunión: crea borrador y cancela conservando historial", async ({
   await page.goto("/cronograma/nueva");
   const title = `Reunión ${info.project.name}-${Date.now()}`;
   await page.locator('input[name="title"]').fill(title);
-  await page.locator('input[name="date"]').fill("2026-11-15");
+  await page.locator('input[name="date"]').fill(freeDate(2));
   await page.getByRole("button", { name: "Crear borrador" }).click();
   await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
-  await page.goto("/cronograma");
+  // Search by title: parallel specs fill the first page (25 rows) with
+  // earlier drafts, so this meeting may sit on a later page.
+  await page.goto(`/cronograma?q=${encodeURIComponent(title)}`);
   const row = page
     .locator("li")
     .filter({ has: page.getByRole("heading", { name: title }) });
@@ -571,7 +582,7 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
 
   await page.goto("/cronograma/nueva");
   await page.locator('input[name="title"]').fill(`Reunión notas ${suffix}`);
-  await page.locator('input[name="date"]').fill("2026-11-18");
+  await page.locator('input[name="date"]').fill(freeDate(3));
   await page.getByRole("button", { name: "Crear borrador" }).click();
   await expect(page).toHaveURL(/\/cronograma\/[0-9a-f-]{36}(\?creada=1)?$/);
   const meetingId = new URL(page.url()).pathname.split("/").pop();
@@ -1159,6 +1170,16 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
       if (identity.kind === "member") {
         await tab
           .locator(".person-actions")
+          .getByRole("button", { name: "Confirmar", exact: true })
+          .click();
+        await expect(tab.getByRole("status")).toContainText(
+          "Respuesta guardada",
+        );
+        // E18 T14: la reunión se confirma una vez y cada actividad específica
+        // se responde aparte; hasta entonces quedaría una pendiente.
+        await tab
+          .getByRole("listitem")
+          .filter({ hasText: "Actividad de prueba" })
           .getByRole("button", { name: "Confirmar", exact: true })
           .click();
         await expect(tab.getByRole("status")).toContainText(

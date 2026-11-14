@@ -31,6 +31,14 @@ vi.mock("@/app/(interno)/cronograma/catalogos/actions", () => ({
   saveBlockType: vi.fn(),
   saveTemplate: vi.fn(),
   createTemplate: vi.fn(),
+  saveBlockTemplate: vi.fn(),
+  deleteBlockTemplate: vi.fn(),
+  saveMeetingType: vi.fn(),
+  deleteMeetingType: vi.fn(),
+  saveMeetingBase: vi.fn(),
+  setMeetingBaseArchived: vi.fn(),
+  renameSeries: vi.fn(),
+  setSeriesArchived: vi.fn(),
 }));
 vi.mock("@/components/logout-form", () => ({ LogoutForm: () => null }));
 vi.mock("@/components/submit-button", async () => {
@@ -130,8 +138,8 @@ it("Nueva reunión has no timezone control but still sends Buenos Aires", () => 
   expect(html).toMatch(
     /<input[^>]*type="hidden"[^>]*name="timezone"[^>]*value="America\/Argentina\/Buenos_Aires"|<input[^>]*name="timezone"[^>]*type="hidden"[^>]*value="America\/Argentina\/Buenos_Aires"/,
   );
-  // Choices that exist are still offered.
-  for (const label of ["Tipo", "Plantilla", "Serie"])
+  // Choices that exist are still offered; the series is typed by name (E19 T7).
+  for (const label of ["Tipo", "Plantilla", "Nombre de la serie"])
     expect(html).toContain(`aria-label="${label}"`);
 });
 
@@ -147,7 +155,10 @@ it("Nueva reunión asks for Tipo and Plantilla before the title", () => {
   expect(at('aria-label="Tipo"')).toBeGreaterThan(-1);
   expect(at('aria-label="Tipo"')).toBeLessThan(at('aria-label="Plantilla"'));
   expect(at('aria-label="Plantilla"')).toBeLessThan(at('aria-label="Título"'));
-  expect(at('aria-label="Título"')).toBeLessThan(at('aria-label="Serie"'));
+  // E19 T7: the «Serie» select became a free «Nombre de la serie» input.
+  expect(at('aria-label="Título"')).toBeLessThan(
+    at('aria-label="Nombre de la serie"'),
+  );
 });
 
 const table = (rows: unknown[]) => {

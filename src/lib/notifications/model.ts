@@ -53,6 +53,10 @@ export const noticeKind = z.enum([
   "replacement_needed",
   "suspension_review",
   "team_lead_suspended",
+  "feedback_mention",
+  "meeting_observation",
+  "lyrics_updated",
+  "lyrics_review_pending",
 ]);
 export type NoticeKind = z.infer<typeof noticeKind>;
 // Payload frozen by the database when the notice was created.
@@ -71,6 +75,7 @@ const noticePayload = z.object({
   durationMin: z.number().optional(),
   previousDurationMin: z.number().optional(),
   songs: z.array(z.string()).optional(),
+  song: z.string().optional(),
   previousSongs: z.array(z.string()).optional(),
   person: z.string().optional(),
   // Grouped reminders: how many tasks the notice covers.
@@ -397,6 +402,24 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
           .filter(Boolean)
           .join(" · "),
       };
+    // E20 / observations / lyrics: the payload carries title, date and (lyrics) the song.
+    case "feedback_mention":
+      return {
+        title: "Te mencionaron en un pedido de feedback",
+        detail: meeting,
+      };
+    case "meeting_observation":
+      return {
+        title: "Hay observaciones nuevas sobre una reunión",
+        detail: meeting,
+      };
+    case "lyrics_updated":
+      return {
+        title: `Cambió la letra de ${p.song ?? "una canción"}`,
+        detail: meeting,
+      };
+    case "lyrics_review_pending":
+      return { title: "Hay letras para revisar", detail: meeting };
     case "schedule_changed": {
       const timeChanged = !!(p.previousDate || p.previousTime);
       const before = when(p.previousDate ?? p.date, p.previousTime ?? p.time);
@@ -443,6 +466,13 @@ export function noticeLink(kind: NoticeKind, meetingId: string | null) {
     case "review_pending":
     case "review_returned":
       return { href: `/cronograma/${meetingId}`, label: "Abrir el editor" };
+    case "meeting_observation":
+      return {
+        href: `/cronograma/${meetingId}/observacion`,
+        label: "Ver observaciones",
+      };
+    case "feedback_mention":
+      return { href: "/feedback", label: "Ver feedback" };
     default:
       return null;
   }

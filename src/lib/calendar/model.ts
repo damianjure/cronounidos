@@ -17,6 +17,8 @@ export const calendarMeeting = z.object({
   unavailable: z.number().int().nonnegative(),
   vacant: z.number().int().nonnegative(),
   criticalMissing: z.boolean(),
+  // Set for meetings owned by a team (rehearsals); absent for main meetings.
+  teamName: z.string().nullable().optional(),
 });
 export const calendarSnapshot = z.object({
   meetings: z.array(calendarMeeting),
@@ -61,4 +63,23 @@ export function monthRange(month: string) {
     days,
     padding: (start.getUTCDay() + 6) % 7,
   };
+}
+
+export type CalendarFilter = "all" | "main" | "team";
+export function calendarFilter(value: string | undefined): CalendarFilter {
+  return value === "main" || value === "team" ? value : "all";
+}
+export function filterMeetings<T extends { teamName?: string | null }>(
+  meetings: T[],
+  filter: CalendarFilter,
+) {
+  if (filter === "all") return meetings;
+  return meetings.filter((m) => (filter === "team") === Boolean(m.teamName));
+}
+export function meetingTitle(
+  meeting: Pick<CalendarMeeting, "title" | "teamName">,
+) {
+  return meeting.teamName
+    ? `Reunión de equipo · ${meeting.teamName}`
+    : meeting.title;
 }

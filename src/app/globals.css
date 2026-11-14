@@ -781,7 +781,8 @@ form.auth-form {
 .more-links a:first-child {
   border-top: 0;
 }
-.visually-hidden {
+.visually-hidden,
+.sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -2244,6 +2245,30 @@ a.directory-chip {
 }
 .block-menu[open] {
   background: var(--panel);
+}
+/* R-4: the three items share one popover instead of flowing loose. */
+.block-menu-panel {
+  position: absolute;
+  right: 0;
+  z-index: 5;
+  display: grid;
+  min-width: min(240px, calc(100vw - var(--space-6)));
+  max-width: calc(100vw - var(--space-6));
+  margin-top: var(--space-2);
+  padding: var(--space-2);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px var(--shadow-medium);
+}
+.block-menu-panel button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  text-align: left;
 }
 .directory-tabs button {
   min-height: 44px;
@@ -5490,3 +5515,97 @@ h3:has(> .pill) {
 .publish-diff caption{text-align:left;font-weight:600;padding-bottom:.375rem}
 .publish-diff th,.publish-diff td{text-align:left;padding:.375rem .5rem;border-bottom:1px solid var(--line)}
 .publish-diff th{color:var(--muted);font-weight:500}
+
+/* R-7: the pending-interruption and resume panels sit above the fixed action
+   bar, so they keep room for it and their controls are plainly boxed. */
+.live-interruption,
+.live-resume {
+  display: grid;
+  gap: var(--space-3);
+  scroll-margin-bottom: calc(var(--bottom-nav-h) + 180px);
+}
+.live-interruption-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+/* R-8: every row of «Más acciones» wears the same outlined control. */
+.live-more-content > details > summary {
+  padding: 0 var(--space-4);
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+}
+.live-more-content > button {
+  width: 100%;
+}
+
+
+/* E19: «Agregar aquí» between activities and swipe-to-delete. */
+.editor-insert-row {
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  margin: calc(var(--space-2) * -1) 0 var(--space-1);
+}
+.editor-insert-row button {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+.editor-insert-row button:hover,
+.editor-insert-row button:focus-visible {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.editor-block {
+  touch-action: pan-y;
+}
+.editor-block .swipe-actions {
+  grid-area: auto;
+  grid-column: 1 / -1;
+  display: flex;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+.editor-block .swipe-actions button {
+  min-height: 44px;
+  min-width: 88px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+}
+.editor-block .swipe-actions .swipe-delete {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--panel);
+}
+
+/* E19 · calendar filter: main meetings vs team meetings. */
+.calendar-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+}
+.calendar-filter a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  text-decoration: none;
+}
+.calendar-filter a[aria-current="page"] {
+  background: var(--wash);
+  border-color: var(--accent);
+  font-weight: var(--weight-strong);
+}

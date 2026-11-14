@@ -3,7 +3,7 @@ import { useActionState, useState } from "react";
 import { SubmitButton } from "@/components/submit-button";
 import { useFormFeedback } from "@/components/form-feedback";
 import { saveAreaTask } from "@/app/(interno)/mi-area/actions";
-import type { AreaTask } from "@/lib/area-prep";
+import { pastDueWarning, type AreaTask } from "@/lib/area-prep";
 
 export type Candidate = { personId: string; name: string };
 
@@ -94,6 +94,11 @@ export function TaskForm({
           Vence a las 23:59 de ese día (hora de Buenos Aires). Se recuerda el
           día anterior a las 17:00.
         </span>
+        {pastDueWarning(due) && (
+          <span className="form-message error" role="status">
+            {pastDueWarning(due)}
+          </span>
+        )}
       </label>
       <label>
         <input

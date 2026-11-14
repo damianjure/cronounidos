@@ -197,6 +197,27 @@ export async function requestAvailability(form: FormData) {
   refresh();
   return redirect(`${url}&ok=consultada`);
 }
+// E19 T5: asking from a habitual base creates requests tagged with it, never a
+// meeting or a draft.
+export async function requestAvailabilityFromBase(form: FormData) {
+  const teamId = String(form.get("teamId") ?? "");
+  const url = `/disponibilidad/equipo?equipo=${z.uuid().safeParse(teamId).success ? teamId : ""}`;
+  const base = z.uuid().safeParse(form.get("baseId"));
+  const parsed = requestForm.safeParse({ teamId, dates: collectDates(form) });
+  if (!parsed.success || !base.success) return redirect(`${url}&error=fechas`);
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const { error } = await access.client.rpc("request_availability_for_base", {
+    p_base: base.data,
+    p_team: parsed.data.teamId,
+    p_dates: parsed.data.dates,
+    p_people: null,
+  });
+  if (error)
+    return redirect(`${url}&error=${availabilityError(error.message)}`);
+  refresh();
+  return redirect(`${url}&ok=consultada`);
+}
 export async function resendAvailability(form: FormData) {
   const teamId = z.uuid().safeParse(form.get("teamId"));
   const date = z

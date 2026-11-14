@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  meetingTitle,
   monthRange,
   summary,
   type CalendarMeeting,
@@ -118,12 +119,13 @@ export function MeetingLink({
       ? "Sin puestos"
       : `${Math.floor(state.percentage)}%`;
   const long = `${meeting.typeName ?? "Sin tipo"} · ${state.label}`;
-  const label = `${meeting.startLocalTime ? `${meeting.startLocalTime} · ` : ""}${meeting.title} ${compact ? detail : long}${meeting.draft ? " · Borrador" : ""}${compact ? ` · ${long}` : ""}`;
+  const title = meetingTitle(meeting);
+  const label = `${meeting.startLocalTime ? `${meeting.startLocalTime} · ` : ""}${title} ${compact ? detail : long}${meeting.draft ? " · Borrador" : ""}${compact ? ` · ${long}` : ""}`;
   return (
     <Link
       className="calendar-meeting"
       data-coverage={state.color}
-      title={meeting.title}
+      title={title}
       aria-label={label}
       href={`/cronograma/${meeting.id}/ver`}
     >
@@ -135,7 +137,7 @@ export function MeetingLink({
       <span>
         <strong>
           {meeting.startLocalTime && <time>{meeting.startLocalTime} · </time>}
-          {meeting.title}
+          {title}
         </strong>{" "}
         <small>
           {compact

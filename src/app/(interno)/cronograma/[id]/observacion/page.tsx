@@ -42,6 +42,18 @@ export default async function Observation({
     p_meeting: id,
   });
   const list = rows.safeParse(read.data);
+  // R-19: say it before offering the form, not after the text was typed. A
+  // failed read keeps the form: the database still decides on send.
+  const statusRead = await access.client
+    .from("meeting_list")
+    .select("status")
+    .eq("id", id)
+    .maybeSingle();
+  const closed =
+    !statusRead.error &&
+    ["finished", "cancelled"].includes(
+      (statusRead.data as { status: string } | null)?.status ?? "",
+    );
   return (
     <>
       <Link className="back-link" href={`/cronograma/${id}/ver`}>
@@ -63,18 +75,24 @@ export default async function Observation({
           {errors[query.error] ?? errors.guardar}
         </p>
       )}
-      <form action={sendObservation} className="panel stack">
-        <input type="hidden" name="meetingId" value={id} />
-        <label className="field">
-          Actividad (opcional)
-          <input name="block" maxLength={100} placeholder="Toda la reunión" />
-        </label>
-        <label className="field">
-          Observación
-          <textarea name="body" rows={4} maxLength={500} required />
-        </label>
-        <SubmitButton>Enviar observación</SubmitButton>
-      </form>
+      {closed ? (
+        <p className="notice" role="status">
+          {errors.cerrada} Ya no se pueden enviar observaciones.
+        </p>
+      ) : (
+        <form action={sendObservation} className="panel stack">
+          <input type="hidden" name="meetingId" value={id} />
+          <label className="field">
+            Actividad (opcional)
+            <input name="block" maxLength={100} placeholder="Toda la reunión" />
+          </label>
+          <label className="field">
+            Observación
+            <textarea name="body" rows={4} maxLength={500} required />
+          </label>
+          <SubmitButton>Enviar observación</SubmitButton>
+        </form>
+      )}
       {list.success && (
         <section className="panel" aria-labelledby="received">
           <h2 id="received">Observaciones recibidas</h2>

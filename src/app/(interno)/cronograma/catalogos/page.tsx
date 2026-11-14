@@ -18,10 +18,17 @@ import {
 } from "@/lib/editor/server";
 import {
   applyTemplateSelected,
+  deleteBlockTemplate,
   deleteBlockType,
+  deleteMeetingType,
   deleteTemplate,
+  renameSeries,
   renameTemplate,
   replaceTemplateDefinition,
+  saveMeetingBase,
+  saveMeetingType,
+  setMeetingBaseArchived,
+  setSeriesArchived,
 } from "./actions";
 
 const messages: Record<string, string> = {
@@ -31,14 +38,25 @@ const messages: Record<string, string> = {
   guardar: "No se pudo guardar el cambio.",
   uso: "No se puede borrar: puede estar en uso por una reunión.",
   reunion: "No se pudo cargar la reunión para la plantilla.",
+  permiso: "No tenés permiso para este cambio.",
+  serieprivada: "Para cambiar esta serie completa, contactá a Administración.",
+  seriedup: "Ya existe otra serie con ese nombre.",
 };
+const WEEKDAYS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
 export const metadata = { title: "Tipos y plantillas" };
 
 export default async function Catalogos({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; tipo?: string; plantilla?: string }>;
+  searchParams: Promise<{
+    error?: string;
+    tipo?: string;
+    plantilla?: string;
+    tipoReunion?: string;
+    base?: string;
+    serie?: string;
+  }>;
 }) {
   let a: Awaited<ReturnType<typeof editorContext>>;
   try {
@@ -47,6 +65,47 @@ export default async function Catalogos({
     if (error instanceof EditorPermissionDeniedError) notFound();
     throw error;
   }
+  // E19: meeting types, habitual bases, series and block templates. A failed
+  // read of these extras hides only that section.
+  const [meetingTypes, bases, teamRows, seriesRows, blockTemplates] =
+    await Promise.all([
+      a.client
+        .from("meeting_types")
+        .select("id,name")
+        .eq("org_id", a.orgId)
+        .order("name"),
+      a.client
+        .from("meeting_bases")
+        .select("id,name,team_id,weekdays,start_local_time,archived_at")
+        .eq("org_id", a.orgId)
+        .order("name"),
+      a.client
+        .from("teams")
+        .select("id,name")
+        .eq("org_id", a.orgId)
+        .eq("active", true)
+        .order("name"),
+      a.client
+        .from("series")
+        .select("id,title,archived_at")
+        .eq("org_id", a.orgId)
+        .order("title")
+        .limit(50),
+      a.client
+        .from("block_templates")
+        .select("id,name")
+        .eq("org_id", a.orgId)
+        .order("name"),
+    ]);
+  const seriesInfo = new Map<string, { count: number; canRename: boolean }>();
+  await Promise.all(
+    (seriesRows.data ?? []).map(async (row) => {
+      const r = await a.client.rpc("series_summary", { p_series: row.id });
+      const v = r.data as { count: number; canRename: boolean } | null;
+      if (!r.error && v) seriesInfo.set(row.id, v);
+    }),
+  );
+  const teamName = new Map((teamRows.data ?? []).map((t) => [t.id, t.name]));
   const [types, templates, meetings, params] = await Promise.all([
     a.client
       .from("block_types")
@@ -90,7 +149,11 @@ export default async function Catalogos({
           {messages[params.error] ?? "No se pudo completar la operación."}
         </p>
       )}
-      {(params.tipo || params.plantilla) && (
+      {(params.tipo ||
+        params.plantilla ||
+        params.tipoReunion ||
+        params.base ||
+        params.serie) && (
         <p className="notice" role="status">
           Cambio guardado.
         </p>
@@ -291,6 +354,202 @@ export default async function Catalogos({
           <p className="muted">Todavía no hay plantillas.</p>
         )}
       </section>
+      <section className="panel" style={{ marginTop: 24 }}>
+        <h2>Tipos de reunión</h2>
+        <p className="muted">
+          Los tipos aparecen en «Tipo» al crear una reunión.
+        </p>
+        <form action={saveMeetingType} className="field-grid">
+          <label className="field">
+            <RequiredLabel>Nombre del tipo</RequiredLabel>
+            <input name="name" minLength={2} maxLength={80} required />
+          </label>
+          <SubmitButton variant="outline">Crear tipo de reunión</SubmitButton>
+        </form>
+        <ul className="member-list">
+          {meetingTypes.data?.map((row) => (
+            <li key={row.id} className="catalog-item">
+              <form action={saveMeetingType} className="field-grid">
+                <input type="hidden" name="id" value={row.id} />
+                <input
+                  name="name"
+                  aria-label={`Nombre de ${row.name}`}
+                  defaultValue={row.name}
+                  minLength={2}
+                  maxLength={80}
+                />
+                <SubmitButton variant="outline">Guardar</SubmitButton>
+              </form>
+              <OverflowMenu label={`Más acciones de ${row.name}`}>
+                <form action={deleteMeetingType}>
+                  <input type="hidden" name="id" value={row.id} />
+                  <SubmitButton variant="danger">Eliminar tipo</SubmitButton>
+                </form>
+              </OverflowMenu>
+            </li>
+          ))}
+        </ul>
+        {!meetingTypes.data?.length && (
+          <p className="muted">Todavía no hay tipos de reunión.</p>
+        )}
+      </section>
+      {!bases.error && (
+        <section className="panel" style={{ marginTop: 24 }}>
+          <h2>Reuniones habituales</h2>
+          <p className="muted">
+            Una base guarda nombre, días y horario. Editarla no cambia las
+            consultas ya enviadas. Consultar disponibilidad desde una base no
+            crea reuniones.
+          </p>
+          <details>
+            <summary>Crear reunión habitual</summary>
+            <form action={saveMeetingBase} className="field-grid">
+              <RequiredLegend />
+              <label className="field">
+                <RequiredLabel>Nombre</RequiredLabel>
+                <input name="name" maxLength={120} required />
+              </label>
+              <fieldset className="field">
+                <legend>Días</legend>
+                {WEEKDAYS.map((d, i) => (
+                  <label key={d}>
+                    <input type="checkbox" name="weekday" value={i} /> {d}
+                  </label>
+                ))}
+              </fieldset>
+              <label className="field">
+                <RequiredLabel>Hora de inicio</RequiredLabel>
+                <input type="time" name="start" defaultValue="10:00" required />
+              </label>
+              <label className="field">
+                Alcance
+                <select name="teamId" defaultValue="">
+                  <option value="">General (todo el programa)</option>
+                  {teamRows.data?.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      Solo {t.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <SubmitButton variant="outline">Crear</SubmitButton>
+            </form>
+          </details>
+          <ul className="member-list">
+            {bases.data?.map((b) => (
+              <li key={b.id} className="catalog-item">
+                <span>
+                  {b.name} ·{" "}
+                  {(b.weekdays as number[]).map((d) => WEEKDAYS[d]).join(", ")}{" "}
+                  · {String(b.start_local_time).slice(0, 5)} ·{" "}
+                  {b.team_id
+                    ? `Solo ${teamName.get(b.team_id) ?? "equipo"}`
+                    : "General"}
+                  {b.archived_at ? " · Archivada" : ""}
+                </span>
+                <form action={setMeetingBaseArchived}>
+                  <input type="hidden" name="id" value={b.id} />
+                  <input
+                    type="hidden"
+                    name="archived"
+                    value={b.archived_at ? "no" : "yes"}
+                  />
+                  <SubmitButton variant="outline">
+                    {b.archived_at ? "Reactivar" : "Archivar"}
+                  </SubmitButton>
+                </form>
+              </li>
+            ))}
+          </ul>
+          {!bases.data?.length && (
+            <p className="muted">Todavía no hay reuniones habituales.</p>
+          )}
+        </section>
+      )}
+      {!seriesRows.error && (
+        <section className="panel" style={{ marginTop: 24 }}>
+          <h2>Series</h2>
+          <p className="muted">
+            Renombrar cambia el nombre en todas las reuniones de la serie, las
+            terminadas incluidas. Solo quien ve todas sus reuniones puede
+            hacerlo.
+          </p>
+          <ul className="member-list">
+            {seriesRows.data?.map((row) => {
+              const info = seriesInfo.get(row.id);
+              return (
+                <li key={row.id} className="catalog-item">
+                  <form action={renameSeries} className="field-grid">
+                    <input type="hidden" name="id" value={row.id} />
+                    <input
+                      type="hidden"
+                      name="count"
+                      value={info?.count ?? 0}
+                    />
+                    <label className="field">
+                      Nombre de la serie
+                      <input
+                        name="name"
+                        aria-label={`Nombre de la serie ${row.title}`}
+                        defaultValue={row.title}
+                        maxLength={120}
+                        disabled={!info?.canRename}
+                      />
+                    </label>
+                    <SubmitButton variant="outline" disabled={!info?.canRename}>
+                      Renombrar {info?.count ?? 0} reuniones
+                    </SubmitButton>
+                    {!info?.canRename && (
+                      <small>
+                        Para cambiar esta serie completa, contactá a
+                        Administración.
+                      </small>
+                    )}
+                  </form>
+                  <form action={setSeriesArchived}>
+                    <input type="hidden" name="id" value={row.id} />
+                    <input
+                      type="hidden"
+                      name="archived"
+                      value={row.archived_at ? "no" : "yes"}
+                    />
+                    <SubmitButton variant="outline">
+                      {row.archived_at ? "Reactivar" : "Archivar"}
+                    </SubmitButton>
+                  </form>
+                </li>
+              );
+            })}
+          </ul>
+          {!seriesRows.data?.length && (
+            <p className="muted">Todavía no hay series.</p>
+          )}
+        </section>
+      )}
+      {!blockTemplates.error && (
+        <section className="panel" style={{ marginTop: 24 }}>
+          <h2>Plantillas de bloque</h2>
+          <p className="muted">
+            Para crear una, abrí una actividad en el editor y elegí «Guardar
+            como plantilla de bloque». Cambiar una parte en una reunión no
+            cambia la plantilla.
+          </p>
+          <ul className="member-list">
+            {blockTemplates.data?.map((row) => (
+              <li key={row.id} className="catalog-item">
+                <span>{row.name}</span>
+                <form action={deleteBlockTemplate}>
+                  <input type="hidden" name="id" value={row.id} />
+                  <SubmitButton variant="danger">Eliminar</SubmitButton>
+                </form>
+              </li>
+            ))}
+          </ul>
+          {!blockTemplates.data?.length && (
+            <p className="muted">Todavía no hay plantillas de bloque.</p>
+          )}
+        </section>
+      )}
     </>
   );
 }

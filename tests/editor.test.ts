@@ -5,6 +5,9 @@ import {
   freeBlock,
   isFreeBlock,
   reorder,
+  insertBlockAt,
+  removeBlock,
+  describeBlockContent,
   plannedTimes,
   snapshotSchema,
   defaultCopyOptions,
@@ -14,7 +17,11 @@ import {
   readableError,
   fieldDefinition,
 } from "@/lib/editor/model";
-import { templateBlocks } from "@/lib/editor/templates";
+import {
+  templateBlocks,
+  blockTemplateDefinition,
+  blockFromTemplate,
+} from "@/lib/editor/templates";
 import { parseCatalogInput } from "@/lib/editor/catalog-input";
 import { hasResourceSignature } from "@/lib/editor/upload-validation";
 const fixture = () => ({
@@ -433,4 +440,95 @@ it("addGuest respeta el tope de 20 y no repite nombres", () => {
 
 it("explains a refused publication of a draft edited after it was sent to review", () => {
   expect(readableError({ message: "Review out of date" })).toMatch(/reenvíen/);
+});
+it("insertar entre dos actividades recalcula las horas siguientes y el final previsto", () => {
+  const s = fixture();
+  s.blocks[0].durationSeconds = 600;
+  s.blocks[1].durationSeconds = 600;
+  const added = { ...emptyBlock("Nueva"), durationSeconds: 900 };
+  const next = insertBlockAt(s.blocks, added, 1);
+  expect(next.map((b) => b.name)).toEqual(["Uno", "Nueva", "Dos"]);
+  const times = plannedTimes(s.metadata, next);
+  // 23:55 + 10 min = 00:05 (next day); the inserted block pushes «Dos» by 15 min.
+  expect(times.map((t) => t.label)).toEqual(["23:55", "00:05", "00:20"]);
+  expect(times[2].endLabel).toBe("00:30");
+  expect(s.blocks.map((b) => b.name)).toEqual(["Uno", "Dos"]);
+});
+it("insertar sin posición agrega al final y una posición fuera de rango se acota", () => {
+  const s = fixture();
+  const added = emptyBlock("Final");
+  expect(insertBlockAt(s.blocks, added).map((b) => b.name)).toEqual([
+    "Uno",
+    "Dos",
+    "Final",
+  ]);
+  expect(insertBlockAt(s.blocks, added, 99).at(-1)?.name).toBe("Final");
+  expect(insertBlockAt(s.blocks, added, -3)[0].name).toBe("Final");
+});
+it("cancelar la ventana no crea una actividad vacía: sin bloque, la lista queda idéntica", () => {
+  const s = fixture();
+  expect(insertBlockAt(s.blocks, null, 1)).toBe(s.blocks);
+});
+it("describir el contenido de un bloque para confirmar el borrado", () => {
+  const empty = emptyBlock("Vacío");
+  expect(describeBlockContent(empty)).toEqual({ empty: true, lines: [] });
+  const full = {
+    ...emptyBlock("Lleno"),
+    songIds: [crypto.randomUUID(), crypto.randomUUID()],
+    notes: "Indicación",
+    liveNote: "En vivo",
+    parts: [
+      {
+        clientKey: crypto.randomUUID(),
+        title: "Parte",
+        personId: null,
+        durationSeconds: 60,
+        note: "",
+        areaNotes: {},
+      },
+    ],
+  };
+  const summary = describeBlockContent(full);
+  expect(summary.empty).toBe(false);
+  expect(summary.lines).toEqual([
+    "2 canciones (quedan en la Biblioteca)",
+    "indicaciones (se quitan con la actividad)",
+    "1 parte (se quita con la actividad)",
+  ]);
+});
+it("quitar un bloque devuelve el bloque y su posición para deshacer", () => {
+  const s = fixture();
+  const result = removeBlock(s.blocks, s.blocks[1].clientKey);
+  expect(result.index).toBe(1);
+  expect(result.removed?.name).toBe("Dos");
+  expect(result.blocks.map((b) => b.name)).toEqual(["Uno"]);
+  expect(removeBlock(s.blocks, "nope").blocks).toBe(s.blocks);
+});
+it("una plantilla de bloque lleva partes e indicaciones pero no personas, y aplicarla crea claves nuevas", () => {
+  const block = {
+    ...emptyBlock("Bautismo"),
+    durationSeconds: 600,
+    notes: "Indicación",
+    parts: [
+      {
+        clientKey: crypto.randomUUID(),
+        title: "Lectura",
+        personId: crypto.randomUUID(),
+        durationSeconds: 600,
+        note: "",
+        areaNotes: {},
+      },
+    ],
+  };
+  const definition = blockTemplateDefinition(block);
+  expect(definition.parts[0]).not.toHaveProperty("personId");
+  expect(definition.durationSeconds).toBe(600);
+  const applied = blockFromTemplate(definition);
+  expect(applied.name).toBe("Bautismo");
+  expect(applied.parts[0].title).toBe("Lectura");
+  expect(applied.parts[0].clientKey).not.toBe(block.parts[0].clientKey);
+  expect(applied.clientKey).not.toBe(block.clientKey);
+  // Editing the applied copy leaves the stored definition untouched.
+  applied.parts[0].title = "Editada";
+  expect(definition.parts[0].title).toBe("Lectura");
 });
