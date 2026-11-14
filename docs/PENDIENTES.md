@@ -398,3 +398,12 @@ Recorrido de E15 a E20 y P11 en el navegador integrado, **solo anotado, nada cor
 - **E20:** participación parcial y su corrección, repertorio previo, lectura de canciones para Sonido y Sonido Stream, «Letra actualizada» y «Letra copiada» (no había canciones ni repertorio).
 - **Transversal:** teclado (no se recorrió sistemáticamente) y escritorio (solo el editor). Quedaron sin enviar: Disponibilidad, Notas y Confirmaciones.
 - **Datos locales que quedaron** (no se tocó `db reset`): «Ensayo de Música» ahora Finalizada con el vivo cerrado y una solicitud de feedback respondida; serie «Domingos demo 2» (3 reuniones, la del 29/11 publicada); una tarea y su asignación al Integrante; `resp` es Responsable de Alabanza; cuenta descartable eliminada.
+
+## Pendientes nuevos del 14/11/2026
+
+Origen: video y capturas del propietario en un Android (Brave) el 14/11/2026.
+
+- [ ] **Arrastrar actividades en el editor salta (celular).** El movimiento termina bien, pero mientras se arrastra la página se desplaza, la tarjeta se va de costado y las filas «Agregar aquí» quedan quietas y se enciman. Causa encontrada: `.shell .editor-timeline .editor-block .drag-handle` pone `touch-action: manipulation` (`globals.css:3316`) y pisa el `touch-action: none` del agarre (`globals.css:1138`), que es lo que el arrastre asume (`meeting-editor.tsx:192`); `tests/editor-phase1.test.ts:140` fija el valor equivocado. Arreglo propuesto: agarre con `none` (y corregir la prueba), arrastre fijo al eje vertical, ocultar «Agregar aquí» mientras se arrastra. *(Sev. 3.)*
+- [ ] **Desborde horizontal en el editor y en la ficha de actividad (celular).** En una reunión larga (660 min, títulos y nombres largos, paralelas) la página queda más ancha que la pantalla: «Publicar» y «Más» se cortan y la ficha de una actividad aparece corrida. No se reprodujo todavía en local; se busca en la pasada (E4 y E10). *(Sev. 3.)*
+- [ ] **Canciones: sugerencias al escribir el título.** Pedido del propietario: sacar «Escribí el título para ver si ya está» y «Ver coincidencias» del panel «Agregar» de `/canciones`; mientras se escribe el título, mostrar las canciones parecidas con íconos de YouTube y Spotify si están cargados, BPM, otros datos útiles y si tiene la letra. Datos: `suggest_library_songs` más una lectura de `songs` (Música ya puede leerla por RLS); no requiere migración.
+- [ ] **Pasada completa en un Android conectado a la Mac.** Plan: [PLAN-PASADA-ANDROID.md](PLAN-PASADA-ANDROID.md). Falta la aprobación del propietario y las decisiones de su §9.
