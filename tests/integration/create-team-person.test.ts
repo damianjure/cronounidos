@@ -79,11 +79,15 @@ describe("create_team_person", () => {
     expect(await count("public.people")).toBe(before);
   });
 
-  it("the Responsable de Programa and Administración cannot use it to fill Programa; only Administración may", async () => {
+  it("only Administración may fill Programa; the Responsable de Programa may not", async () => {
     await expect(
       create(U.programResp, t.program, "Programa", "Intruso"),
     ).rejects.toThrow();
     expect(await create(U.admin, t.music, "Admin", "Crea")).toBeTruthy();
+    expect(await create(U.admin, t.program, "Admin", "Programa")).toBeTruthy();
+    await expect(
+      create(U.pastor, t.program, "Pastor", "Intruso"),
+    ).rejects.toThrow();
   });
 
   it("refuses an inactive team and invalid names", async () => {
@@ -92,6 +96,10 @@ describe("create_team_person", () => {
     await expect(
       create(U.musicResp, t.music, "x".repeat(101), "Prueba"),
     ).rejects.toThrow();
+    await expect(
+      create(U.musicResp, t.music, "Ana", "Correo", "no-es-correo"),
+    ).rejects.toThrow();
+    await expect(create(U.admin, id(9999), "Ana", "Equipo")).rejects.toThrow();
     await w.db.exec(
       `update public.teams set active=false where id='${t.music}'`,
     );
@@ -103,10 +111,11 @@ describe("create_team_person", () => {
     );
   });
 
-  it("refuses a duplicate by full name (ignoring case and accents) or by contact email, unless explicitly allowed", async () => {
+  it("refuses a duplicate by full name (ignoring case and accents) or by the contact email of someone the caller can see, unless explicitly allowed", async () => {
     await w.db.exec(
       `insert into public.people(id,org_id,first_name,last_name) values('${person(1)}','${org}','José','Pérez');
        insert into public.people(id,org_id,first_name,last_name) values('${person(2)}','${org}','Otra','Persona');
+       insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${t.music}','${person(2)}');
        insert into public.person_contacts(org_id,person_id,email) values('${org}','${person(2)}','dup@example.invalid');`,
     );
     await expect(create(U.musicResp, t.music, "jose", "PEREZ")).rejects.toThrow(
@@ -120,6 +129,35 @@ describe("create_team_person", () => {
       await create(U.musicResp, t.music, "José", "Pérez", null, true),
     ).toBeTruthy();
     expect(await count("public.people")).toBe(before + 1);
+  });
+
+  it("never reveals through the email check that a contact of another team exists", async () => {
+    await w.db.exec(
+      `insert into public.people(id,org_id,first_name,last_name) values('${person(3)}','${org}','Ajena','Sonido');
+       insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${t.sound}','${person(3)}');
+       insert into public.person_contacts(org_id,person_id,email) values('${org}','${person(3)}','secreto@example.invalid');`,
+    );
+    await expect(
+      create(
+        U.musicResp,
+        t.music,
+        "Nueva",
+        "Sinrelacion",
+        "secreto@example.invalid",
+      ),
+    ).resolves.toBeTruthy();
+  });
+
+  it("an Integrante who was given the «assign» faculty still cannot add people: only the team's Responsable (or Administración)", async () => {
+    await w.db.exec(
+      `insert into public.permission_grants(org_id,subject_user_id,permission,team_id) values('${org}','${id(U.musicCollab)}','assign','${t.music}')`,
+    );
+    await expect(
+      create(U.musicCollab, t.music, "Con", "Facultad"),
+    ).rejects.toThrow();
+    await w.db.exec(
+      `delete from public.permission_grants where subject_user_id='${id(U.musicCollab)}' and permission='assign' and team_id='${t.music}'`,
+    );
   });
 
   it("the new person can then be invited by their Responsable as Integrante, and by nobody else", async () => {

@@ -251,7 +251,6 @@ function NewPerson({
     message: "",
   });
   const [values, setValues] = useState({ first: "", last: "", email: "" });
-  const [confirmed, setConfirmed] = useState(false);
   const { ref, attrs, error } = useFormFeedback(state);
   const matches = findPersonMatches(
     roster.map((p) => ({ ...p, email: null })),
@@ -332,15 +331,10 @@ function NewPerson({
             Solo sirve para buscar duplicados y para completar la invitación.
           </p>
         </div>
-        {state.duplicate && (
+        {state.duplicate && !state.ok && (
           <label className="field">
-            <input
-              type="checkbox"
-              name="allowDuplicate"
-              checked={confirmed}
-              onChange={(e) => setConfirmed(e.target.checked)}
-            />{" "}
-            Es otra persona: crear de todos modos
+            <input type="checkbox" name="allowDuplicate" /> Es otra persona:
+            crear de todos modos
           </label>
         )}
         <Button type="submit" disabled={pending}>
