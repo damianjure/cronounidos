@@ -1,12 +1,16 @@
 "use client";
 import { useActionState, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { RequiredLabel } from "@/components/ui/required";
+import { useFormFeedback } from "@/components/form-feedback";
 import { ProgramInvitations } from "@/components/program-invitations";
 import { teamAccessOptions } from "@/lib/program-invites";
+import { findPersonMatches } from "@/lib/person-matches";
 import { InvitationActions } from "@/components/directory/access-forms";
 import {
   cancelTeamLink,
   createTeamLink,
+  createTeamPerson,
   retryTeamInvitation,
 } from "@/app/(interno)/mi-area/invitaciones-actions";
 import type { FormResult } from "@/lib/ux-forms";
@@ -64,6 +68,10 @@ export function TeamInvitations({
   const [link, linkAction, linking] = useActionState(createTeamLink, {
     message: "",
   });
+  const [chosen, setChosen] = useState<{
+    id: string;
+    email?: string;
+  } | null>(null);
   const [copied, setCopied] = useState(false);
   const [shared, setShared] = useState<string | null>(null);
   return (
@@ -75,13 +83,17 @@ export function TeamInvitations({
         </p>
       ) : (
         <ProgramInvitations
+          key={`${chosen?.id ?? ""}|${chosen?.email ?? ""}`}
           title="Invitar con acceso"
           intro="Invitás como Integrante a alguien de la lista del equipo."
           people={roster}
           options={teamAccessOptions({ id: team, name: teamName })}
+          selectedPerson={chosen?.id}
+          defaultEmail={chosen?.email}
           open
         />
       )}
+      <NewPerson team={team} roster={roster} onPick={(p) => setChosen(p)} />
       <h3>Invitaciones</h3>
       {invitations.length === 0 ? (
         <p className="muted">Todavía no invitaste a nadie a este equipo.</p>
@@ -221,5 +233,132 @@ function CancelLinkForm({ id }: { id: string }) {
       </Button>
       {notice(state)}
     </form>
+  );
+}
+
+/** «¿No está en la lista?»: adds a person to this team only; inviting is the panel above. */
+function NewPerson({
+  team,
+  roster,
+  onPick,
+}: {
+  team: string;
+  roster: RosterPerson[];
+  onPick: (p: { id: string; email?: string }) => void;
+}) {
+  const id = useId();
+  const [state, action, pending] = useActionState(createTeamPerson, {
+    message: "",
+  });
+  const [values, setValues] = useState({ first: "", last: "", email: "" });
+  const [confirmed, setConfirmed] = useState(false);
+  const { ref, attrs, error } = useFormFeedback(state);
+  const matches = findPersonMatches(
+    roster.map((p) => ({ ...p, email: null })),
+    { firstName: values.first, lastName: values.last, email: values.email },
+  );
+  const set =
+    (key: keyof typeof values) => (e: { target: { value: string } }) =>
+      setValues((v) => ({ ...v, [key]: e.target.value }));
+  return (
+    <details className="panel">
+      <summary>¿No está en la lista?</summary>
+      <p className="muted">
+        Agregás a la persona solo a este equipo; después la invitás arriba.
+        Antes se busca si ya existe.
+      </p>
+      {matches.length > 0 && (
+        <div className="notice" role="status">
+          <p>Ya está en la lista de este equipo:</p>
+          <ul>
+            {matches.map((m) => (
+              <li key={m.id}>
+                {m.name}{" "}
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() =>
+                    onPick({ id: m.id, email: values.email || undefined })
+                  }
+                >
+                  Usar esta persona
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <form ref={ref} action={action} className="editor-fields">
+        <input type="hidden" name="team" value={team} />
+        <div className="field">
+          <label htmlFor={`${id}-first`}>
+            <RequiredLabel>Nombre</RequiredLabel>
+          </label>
+          <input
+            id={`${id}-first`}
+            name="firstName"
+            required
+            maxLength={100}
+            value={values.first}
+            onChange={set("first")}
+            {...attrs("firstName")}
+          />
+          {error("firstName")}
+        </div>
+        <div className="field">
+          <label htmlFor={`${id}-last`}>
+            <RequiredLabel>Apellido</RequiredLabel>
+          </label>
+          <input
+            id={`${id}-last`}
+            name="lastName"
+            required
+            maxLength={100}
+            value={values.last}
+            onChange={set("last")}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor={`${id}-email`}>Correo (opcional)</label>
+          <input
+            id={`${id}-email`}
+            name="email"
+            type="email"
+            maxLength={254}
+            value={values.email}
+            onChange={set("email")}
+          />
+          <p className="muted">
+            Solo sirve para buscar duplicados y para completar la invitación.
+          </p>
+        </div>
+        {state.duplicate && (
+          <label className="field">
+            <input
+              type="checkbox"
+              name="allowDuplicate"
+              checked={confirmed}
+              onChange={(e) => setConfirmed(e.target.checked)}
+            />{" "}
+            Es otra persona: crear de todos modos
+          </label>
+        )}
+        <Button type="submit" disabled={pending}>
+          {pending ? "Guardando…" : "Agregar al equipo"}
+        </Button>
+        {notice(state)}
+        {state.ok && state.personId && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() =>
+              onPick({ id: state.personId!, email: values.email || undefined })
+            }
+          >
+            Invitar a esta persona
+          </Button>
+        )}
+      </form>
+    </details>
   );
 }

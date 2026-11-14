@@ -14,12 +14,16 @@ export function ProgramInvitations({
   title = "Invitar con acceso",
   intro = "Invitás a Pastor, a Responsables o a Integrantes, incluido Programa.",
   open,
+  selectedPerson,
+  defaultEmail,
 }: {
   people: { id: string; name: string }[];
   options: AccessOption[];
   title?: string;
   intro?: string;
   open?: boolean;
+  selectedPerson?: string;
+  defaultEmail?: string;
 }) {
   const id = useId();
   const [state, action, pending] = useActionState(inviteProgramAccess, {
@@ -35,7 +39,7 @@ export function ProgramInvitations({
       <form ref={ref} action={action} className="editor-fields">
         <label className="field">
           Persona
-          <select name="person" required defaultValue="">
+          <select name="person" required defaultValue={selectedPerson ?? ""}>
             <option value="" disabled>
               Elegí una persona
             </option>
@@ -75,6 +79,7 @@ export function ProgramInvitations({
             type="email"
             required
             maxLength={254}
+            defaultValue={defaultEmail}
             {...attrs("email")}
           />
           {error("email")}
