@@ -5,6 +5,7 @@ import {
   canPublish as loadCanPublish,
   loadReview,
   loadSnapshot,
+  MeetingNotFoundError,
   loadCatalog,
 } from "@/lib/editor/server";
 import { EditorTabs } from "@/components/editor/editor-tabs";
@@ -47,7 +48,11 @@ export default async function Editor({
       loadReview(id),
     ]);
   } catch (error) {
-    if (error instanceof EditorPermissionDeniedError) notFound();
+    if (
+      error instanceof EditorPermissionDeniedError ||
+      error instanceof MeetingNotFoundError
+    )
+      notFound();
     throw error;
   }
   // Future marked days only; RLS limits rows to people this session can assign.
