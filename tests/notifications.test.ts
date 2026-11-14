@@ -1,9 +1,12 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   assignmentNotice,
   assignmentNoticeList,
   canRespond,
   isPlannerNotice,
+  noticeKind,
   noticeLink,
   noticeText,
 } from "@/lib/notifications/model";
@@ -394,4 +397,57 @@ it("E15: avisa que la jornada se interrumpió y que se reanudó", () => {
   const resumed = noticeText(notice("live_resumed", { person: "Ana" }));
   expect(resumed.title).toBe("Se reanudó Reunión pública");
   expect(resumed.detail).toBe("Lo reanudó Ana");
+});
+
+describe("notice kinds emitted by the database", () => {
+  const dir = join(process.cwd(), "supabase/migrations");
+  const sql = readdirSync(dir)
+    .filter((f) => f.endsWith(".sql"))
+    .sort()
+    .map((f) => readFileSync(join(dir, f), "utf8"))
+    .join("\n");
+  const created =
+    /create type public\.assignment_notice_kind as enum\s*\(([^)]*)\)/i.exec(
+      sql,
+    );
+  const dbKinds = new Set([
+    ...[...(created?.[1] ?? "").matchAll(/'([a-z_]+)'/g)].map((m) => m[1]),
+    ...[
+      ...sql.matchAll(
+        /alter type public\.assignment_notice_kind add value (?:if not exists )?'([a-z_]+)'/gi,
+      ),
+    ].map((m) => m[1]),
+  ]);
+
+  it("knows every kind the database enum can hold (one unknown kind used to break /avisos)", () => {
+    expect(dbKinds.size).toBeGreaterThan(40);
+    const missing = [...dbKinds].filter(
+      (k) => !(noticeKind.options as string[]).includes(k),
+    );
+    expect(missing).toEqual([]);
+  });
+
+  it.each([
+    "feedback_mention",
+    "meeting_observation",
+    "lyrics_updated",
+    "lyrics_review_pending",
+  ])("describes %s with a title", (kind) => {
+    const text = noticeText(notice(kind));
+    expect(text?.title).toBeTruthy();
+  });
+
+  it("keeps parsing a list that mixes old and new kinds", () => {
+    expect(notice("assigned").kind).toBe("assigned");
+    expect(notice("feedback_mention").kind).toBe("feedback_mention");
+  });
+
+  it("links the new kinds and leaves the old links untouched", () => {
+    expect(noticeLink("meeting_observation", "m1")?.href).toBe(
+      "/cronograma/m1/observacion",
+    );
+    expect(noticeLink("feedback_mention", "m1")?.href).toBe("/feedback");
+    expect(noticeLink("material_new", "m1")?.href).toBe("/material/m1");
+    expect(noticeLink("lyrics_updated", "m1")).toBeNull();
+  });
 });
