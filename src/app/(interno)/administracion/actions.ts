@@ -1,10 +1,8 @@
 "use server";
-import { provisionAccount } from "@/lib/account-provisioning";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { isOrgAdminGrant, remainingAdmins } from "@/lib/last-admin";
 import {
-  adminInput,
   approveMemberInput,
   grantInput,
   linkPersonInput,
@@ -30,21 +28,6 @@ export async function approveMember(form: FormData) {
   if (error) redirect("/administracion?error=aprobacion");
   redirect("/administracion?ok=aprobado");
 }
-export async function provisionUser(form: FormData) {
-  const parsed = adminInput.safeParse({
-    orgId: form.get("orgId"),
-    email: form.get("email"),
-    displayName: form.get("displayName"),
-    mode: form.get("mode") || undefined,
-  });
-  if (!parsed.success) redirect("/administracion?error=datos");
-  const p = parsed.data;
-  const c = await requireAdmin(p.orgId);
-  const result = await provisionAccount(p, c);
-  if (result.code !== "ok") redirect(`/administracion?error=${result.code}`);
-  redirect("/administracion?ok=alta");
-}
-
 export async function linkPerson(form: FormData) {
   const parsed = linkPersonInput.safeParse({
     orgId: form.get("orgId"),

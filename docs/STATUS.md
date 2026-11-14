@@ -6,6 +6,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Retirada de `provisionUser` — 13/11/2026 (rama `chore/retirar-provision-user`, desde `docs/consistencia-e18-e20-p11`, sin push)
+
+- **Hecho:** se quitó la acción de servidor `provisionUser` de `administracion/actions.ts` y su prueba `tests/admin-provision.test.ts`; ningún código la llamaba. Prueba nueva `tests/admin-actions-surface.test.ts`, vista fallar antes del cambio.
+- **Verificado:** `tsc` y `eslint` limpios; las pruebas que mencionan `provisionAccount` o `adminInput` siguen en verde (15 de 15). No se corrió `npm run check` completo ni se vio la pantalla de Administración.
+- **Riesgo:** ninguno funcional (se quita una acción privilegiada sin llamadores); queda `account-provisioning.ts` sin uso, anotado en PENDIENTES.
+
 ### V2 E18, E20 y P11 en `main` y en producción — 13/11/2026 (PR #179 a #182, fusionados en `main`)
 
 - **Fusión (comprobada con git):** E18 (PR #181), E20 (PR #182), P11 (PR #180, migración `20261128100000`) y la decisión de P11 (PR #179) están en `origin/main` (último merge `e877bbb`). `main` tiene 258 migraciones: 33 más que las 225 de E12 a E17 (E18: 20 archivos `20261124…`; E20: 12 `20261126…`; P11: 1 `20261128…`).
