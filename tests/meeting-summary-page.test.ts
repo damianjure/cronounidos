@@ -67,3 +67,32 @@ it("R-9: una reunión terminada dice quién la cerró", async () => {
   m.rpc.mockResolvedValue({ data: { ...data, live: "finished" }, error: null });
   expect(await render()).toContain("Reunión terminada.");
 });
+
+
+it("R-10: una reunión finalizada no pide responsable ni ofrece «Editar»", async () => {
+  m.rpc.mockImplementation((name: string) =>
+    Promise.resolve({
+      data:
+        name === "participation_leads"
+          ? [{ teamName: "Intercesión", chosen: false }]
+          : { ...data, status: "finished", live: "finished", attention: [] },
+      error: null,
+    }),
+  );
+  const html = await render();
+  expect(html).not.toContain("Falta elegir responsable");
+  expect(html).not.toContain(">Editar</a>");
+  expect(html).toContain("Nada pendiente en esta reunión.");
+  m.rpc.mockImplementation((name: string) =>
+    Promise.resolve({
+      data:
+        name === "participation_leads"
+          ? [{ teamName: "Intercesión", chosen: false }]
+          : data,
+      error: null,
+    }),
+  );
+  const open = await render();
+  expect(open).toContain("Falta elegir responsable");
+  expect(open).toContain(">Editar</a>");
+});

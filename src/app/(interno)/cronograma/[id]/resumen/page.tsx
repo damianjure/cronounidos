@@ -67,8 +67,10 @@ export default async function MeetingSummary({
   const leadResult = await access.client.rpc("participation_leads", {
     p_meeting: id,
   });
+  // R-10: a finished or cancelled meeting has nothing left to decide.
+  const over = s.status === "finished" || s.status === "cancelled";
   const missingLeads = (
-    Array.isArray(leadResult.data)
+    Array.isArray(leadResult.data) && !over
       ? (leadResult.data as { teamName: string; chosen: boolean }[])
       : []
   )
@@ -91,7 +93,7 @@ export default async function MeetingSummary({
       </div>
       <section className="panel" aria-labelledby="attention-title">
         <h2 id="attention-title">Necesitan atención</h2>
-        {s.attention.length || missingLeads.length ? (
+        {!over && (s.attention.length || missingLeads.length) ? (
           <ul className="member-list">
             {s.attention.map((a) => (
               <li key={`${a.kind}-${a.label}`} className="home-assignment">
@@ -126,9 +128,11 @@ export default async function MeetingSummary({
           >
             Ver cronograma
           </Link>{" "}
-          <Link className="button button-outline" href={`/cronograma/${id}`}>
-            Editar
-          </Link>
+          {!over && (
+            <Link className="button button-outline" href={`/cronograma/${id}`}>
+              Editar
+            </Link>
+          )}
         </p>
       </section>
       <section
