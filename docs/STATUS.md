@@ -63,6 +63,11 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 - **Causa:** el spec usaba fechas fijas y la regla de E13 («Ya hay una reunión con el mismo inicio») impedía crear la segunda reunión; la acción funciona. Se corrigió el spec (día propio por corrida). Sin cambios en la app.
 
+### Fix E2E-1/E2E-2 · «Todo confirmado.» e invitaciones en los specs — 13/11/2026 (rama `fix/confirmado-invitaciones`)
+
+- **Causa:** los dos eran specs viejos; las pantallas están bien (E18 T14: actividades se responden aparte; primera entrada pide «Completá tus datos»). `flows.spec.ts` responde también la actividad; `invitation-offers.spec.ts` siembra `profile_completed_at` y usa `psql -q`. Sin cambios en la app.
+- **Intermitente visto, no corregido:** `flows.spec.ts:937` en móvil falló una vez en `page.reload()` (`net::ERR_ABORTED`, línea ~1224) y luego pasó 5 de 5.
+
 ### E2E completo contra la línea base — 13/11/2026 (solo documentos)
 
 - **Cómo se corrió:** `npm run test:e2e:auth:local` sobre un stack libre (Supabase local en Colima, sin otra corrida activa, con las migraciones de `main` y las de E19 aplicadas solo en local; la base conserva datos del recorrido en navegador). Escritorio y móvil.

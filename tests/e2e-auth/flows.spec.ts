@@ -1172,6 +1172,16 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
         await expect(tab.getByRole("status")).toContainText(
           "Respuesta guardada",
         );
+        // E18 T14: la reunión se confirma una vez y cada actividad específica
+        // se responde aparte; hasta entonces quedaría una pendiente.
+        await tab
+          .getByRole("listitem")
+          .filter({ hasText: "Actividad de prueba" })
+          .getByRole("button", { name: "Confirmar", exact: true })
+          .click();
+        await expect(tab.getByRole("status")).toContainText(
+          "Respuesta guardada",
+        );
       } else {
         await expect(tab.getByText("Todo confirmado.")).toBeVisible();
       }
