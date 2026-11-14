@@ -49,3 +49,22 @@ it("does not mistake a permission or publication error for a connection one", ()
     /Sin conexión/,
   );
 });
+
+it.each([
+  "canceling statement due to statement timeout",
+  "canceling statement due to lock timeout",
+  "no se encontró la configuración de network del equipo",
+])("does not call a server-side failure a lost connection (%s)", (message) => {
+  expect(liveReadFailure(message).message).toBe(
+    "No se pudo sincronizar la reunión. Revisá tu conexión y permisos.",
+  );
+});
+it.each([
+  "NetworkError when attempting to fetch resource.",
+  "Load failed",
+  "connect ETIMEDOUT 10.0.0.1:443",
+])("still recognizes browser and socket wording (%s)", (message) => {
+  expect(liveReadFailure(message).message).toBe(
+    "Sin conexión. Revisá tu internet.",
+  );
+});

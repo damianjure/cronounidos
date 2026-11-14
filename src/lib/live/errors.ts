@@ -4,8 +4,10 @@ const syncFailure =
   "No se pudo sincronizar la reunión. Revisá tu conexión y permisos.";
 
 // Transport failures carry no PostgREST code, only the fetch/socket wording.
+// Deliberately not bare «network» or «timeout»: server errors such as
+// «canceling statement due to statement timeout» are not a lost connection.
 const connectionLost =
-  /fetch failed|failed to fetch|network|timed? ?out|econn|enotfound|socket hang up/i;
+  /fetch failed|failed to fetch|networkerror|network request failed|network (?:error|timeout)|load failed|econn\w*|enotfound|etimedout|connect timeout|socket hang up|und_err_\w+/i;
 
 // Three causes a live read can fail for: no connection, no permission, or a
 // meeting this account cannot see. The last one is deliberately the same as

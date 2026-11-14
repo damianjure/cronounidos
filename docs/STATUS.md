@@ -6,6 +6,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Vivo: errores del servidor ya no se leen como «Sin conexión» — 14/11/2026 (rama `fix/vivo-errores-conexion`)
+
+- **Hecho:** `src/lib/live/errors.ts` deja de tratar como conexión perdida cualquier mensaje con «network» o «timeout» (por ejemplo «canceling statement due to statement timeout»); reconoce los textos reales de navegador y socket («NetworkError…», «Load failed», `ETIMEDOUT`, `UND_ERR_*`). Rescatado de la rama vieja `chore/a4-tech-debt` (`6b572b2`), solo esta parte.
+- **Verificado:** las 6 pruebas nuevas de `tests/live-errors.test.ts` en rojo antes (4 fallaban) y en verde después; `npm run check` en verde (0 errores de lint, 3501 pruebas, build).
+- **No verificado:** en navegador con un error real del servidor.
+
 ### Integración de lo pendiente en `integ/v2-cierre` — 14/11/2026 (rama local, sin push, nada aplicado a producción)
 
 - **Qué junta (desde `main` `e877bbb`):** `docs/consistencia-e18-e20-p11` (quita la marca de conflicto de este archivo), el recorrido en navegador y la línea base E2E, los 11 arreglos `fix/*` del recorrido y del E2E, E19 (`fix/editor-e19`, que contiene `claude/v2-e19-editor-plantillas-series-bf879f`, más la prueba E2E de `fix/e19-editor-insert-rows`), E21 (`feat/v2-e21-historial-cierre`), «Invitar al equipo» del Responsable (`claude/feat-invitar-equipo-responsable-c6c78a`), «Primeros pasos» para quien no administra (`claude/primeros-pasos-no-admin-fe8c76`) y el retiro de `provisionUser`. **Queda fuera** `fix/e12-cabos-sueltos`: parte de una base anterior a `main` y su `create_team_person` (`20261120120000`) lo reemplaza la de `20261129100000`.
