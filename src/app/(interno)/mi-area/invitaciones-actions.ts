@@ -9,62 +9,8 @@ import type { FormResult } from "@/lib/ux-forms";
 
 // Every action only forwards to a SECURITY DEFINER function that decides who
 // may invite what (private.user_may_invite); nothing here grants anything.
+// Inviting to a team goes through «Invitar con acceso» (personas/invitaciones-actions).
 export type LinkResult = FormResult & { url?: string };
-
-const inviteInput = z.object({
-  team: z.uuid(),
-  person: z.uuid(),
-  email: z.email().max(254),
-});
-
-export async function inviteTeamMember(
-  _previous: FormResult,
-  form: FormData,
-): Promise<FormResult> {
-  void _previous;
-  const parsed = inviteInput.safeParse({
-    team: form.get("team"),
-    person: form.get("person"),
-    email: String(form.get("email") ?? "").trim(),
-  });
-  if (!parsed.success)
-    return {
-      message: "Revisá los campos indicados.",
-      fieldErrors: { email: "Ingresá un correo válido." },
-    };
-  const a = await requireAccess();
-  if (a.state !== "approved") return { message: "Volvé a ingresar." };
-  const created = await a.client
-    .rpc("invite_person_access", {
-      p_org: a.orgId,
-      p_person: parsed.data.person,
-      p_email: parsed.data.email,
-      p_special: null,
-      p_levels: [{ team: parsed.data.team, level: "collaborator" }],
-    })
-    .then(
-      (r) => r,
-      () => ({ data: null, error: { message: "" } }),
-    );
-  if (created.error || typeof created.data !== "string") {
-    const text = String(created.error?.message ?? "");
-    return {
-      message: text.includes("in progress")
-        ? "Esa persona ya tiene una invitación en curso. Cancelala antes de crear otra."
-        : "No podés invitar a esa persona a este equipo.",
-    };
-  }
-  const result = await sendDirectoryInvitation(
-    a.client,
-    a.orgId,
-    created.data,
-  ).catch(() => ({
-    message:
-      "No se pudo confirmar el estado. No crees otra invitación sin revisar la lista.",
-  }));
-  revalidatePath("/mi-area/equipo");
-  return result;
-}
 
 export async function retryTeamInvitation(
   _previous: FormResult,

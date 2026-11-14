@@ -2,9 +2,13 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-const m = vi.hoisted(() => ({ rpc: vi.fn(), send: vi.fn() }));
+const m = vi.hoisted(() => ({
+  rpc: vi.fn(),
+  send: vi.fn(),
+  revalidate: vi.fn(),
+}));
 vi.mock("server-only", () => ({}));
-vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/cache", () => ({ revalidatePath: m.revalidate }));
 vi.mock("@/lib/auth", () => ({
   requireAccess: async () => ({
     state: "approved",
@@ -17,6 +21,7 @@ vi.mock("@/lib/directory-invitation", () => ({
 }));
 import {
   accessOptions,
+  teamAccessOptions,
   canInviteProgramAccess,
   parseAccess,
 } from "@/lib/program-invites";
@@ -115,4 +120,54 @@ it("a refusal from the database sends nothing and invalid input never reaches it
     form({ person, email: "a@example.invalid", access: "admin" }),
   );
   expect(m.rpc).not.toHaveBeenCalled();
+});
+
+it("a team Responsable's panel offers only Integrante of their own team", () => {
+  expect(teamAccessOptions({ id: M, name: "Música" })).toEqual([
+    { value: `collaborator:${M}`, label: "Integrante de Música" },
+  ]);
+});
+
+it("the shared panel is reused for the team: own title, one preselected option, no Pastor or Responsable", () => {
+  const html = renderToStaticMarkup(
+    createElement(ProgramInvitations, {
+      title: "Invitar al equipo",
+      intro: "Invitás como Integrante a alguien de la lista del equipo.",
+      people: [{ id: person, name: "Ana Prueba" }],
+      options: teamAccessOptions({ id: M, name: "Música" }),
+    }),
+  );
+  expect(html).toContain("Invitar al equipo");
+  expect(html).toContain("Integrante de Música");
+  expect(html).not.toContain("Pastor");
+  expect(html).not.toContain("Responsable de");
+  expect(html).toMatch(/<option value="collaborator:[^"]+" selected/);
+});
+
+it("inviting also refreshes the team page", async () => {
+  m.rpc.mockResolvedValue({ data: "req-1", error: null });
+  m.send.mockResolvedValue({ ok: true, message: "hecho" });
+  await inviteProgramAccess(
+    { message: "" },
+    form({ person, email: "ana@example.invalid", access: `collaborator:${M}` }),
+  );
+  expect(m.revalidate).toHaveBeenCalledWith("/personas");
+  expect(m.revalidate).toHaveBeenCalledWith("/mi-area/equipo");
+});
+
+it("a team Responsable's refused invitation (another team, Pastor) sends nothing", async () => {
+  m.rpc.mockResolvedValue({ data: null, error: { message: "Forbidden" } });
+  for (const access of [`collaborator:${P}`, "pastor", `responsible:${M}`]) {
+    const r = await inviteProgramAccess(
+      { message: "" },
+      form({ person, email: "ana@example.invalid", access }),
+    );
+    expect(r.ok).toBeFalsy();
+  }
+  expect(m.send).not.toHaveBeenCalled();
+});
+
+it("the team page no longer has its own invite form", async () => {
+  const actions = await import("@/app/(interno)/mi-area/invitaciones-actions");
+  expect("inviteTeamMember" in actions).toBe(false);
 });

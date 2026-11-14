@@ -11,9 +11,15 @@ import type { AccessOption } from "@/lib/program-invites";
 export function ProgramInvitations({
   people,
   options,
+  title = "Invitar con acceso",
+  intro = "Invitás a Pastor, a Responsables o a Integrantes, incluido Programa.",
+  open,
 }: {
   people: { id: string; name: string }[];
   options: AccessOption[];
+  title?: string;
+  intro?: string;
+  open?: boolean;
 }) {
   const id = useId();
   const [state, action, pending] = useActionState(inviteProgramAccess, {
@@ -21,11 +27,10 @@ export function ProgramInvitations({
   });
   const { ref, attrs, error } = useFormFeedback(state);
   return (
-    <details className="panel">
-      <summary>Invitar con acceso</summary>
+    <details className="panel" open={open}>
+      <summary>{title}</summary>
       <p className="muted">
-        Invitás a Pastor, a Responsables o a Integrantes, incluido Programa.{" "}
-        {DELIVERY_NOTE}
+        {intro} {DELIVERY_NOTE}
       </p>
       <form ref={ref} action={action} className="editor-fields">
         <label className="field">
@@ -43,10 +48,16 @@ export function ProgramInvitations({
         </label>
         <label className="field">
           Acceso
-          <select name="access" required defaultValue="">
-            <option value="" disabled>
-              Elegí el acceso
-            </option>
+          <select
+            name="access"
+            required
+            defaultValue={options.length === 1 ? options[0].value : ""}
+          >
+            {options.length !== 1 && (
+              <option value="" disabled>
+                Elegí el acceso
+              </option>
+            )}
             {options.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}

@@ -1,19 +1,17 @@
 "use client";
 import { useActionState, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { RequiredLabel } from "@/components/ui/required";
-import { useFormFeedback } from "@/components/form-feedback";
+import { ProgramInvitations } from "@/components/program-invitations";
+import { teamAccessOptions } from "@/lib/program-invites";
 import { InvitationActions } from "@/components/directory/access-forms";
 import {
   cancelTeamLink,
   createTeamLink,
-  inviteTeamMember,
   retryTeamInvitation,
 } from "@/app/(interno)/mi-area/invitaciones-actions";
 import type { FormResult } from "@/lib/ux-forms";
 import { SHARE_NOTE, shareInvitation } from "@/lib/share";
 import {
-  DELIVERY_NOTE,
   REFERENCE_MAX,
   stateLabel,
   type InvitationState,
@@ -49,73 +47,40 @@ const notice = (state: FormResult) =>
 
 export function TeamInvitations({
   team,
+  teamName,
   roster,
   invitations,
   links,
   canLink,
 }: {
   team: string;
+  teamName: string;
   roster: RosterPerson[];
   invitations: InvitationRow[];
   links: LinkRow[];
   canLink: boolean;
 }) {
   const id = useId();
-  const [invite, inviteAction, inviting] = useActionState(inviteTeamMember, {
-    message: "",
-  });
   const [link, linkAction, linking] = useActionState(createTeamLink, {
     message: "",
   });
   const [copied, setCopied] = useState(false);
   const [shared, setShared] = useState<string | null>(null);
-  const { ref, attrs, error } = useFormFeedback(invite);
   return (
     <section className="panel" aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`}>Invitar al equipo</h2>
-      <p className="muted">
-        Invitás como Integrante a alguien de la lista del equipo.{" "}
-        {DELIVERY_NOTE}
-      </p>
       {roster.length === 0 ? (
         <p className="muted">
           No hay personas en la lista del equipo para invitar.
         </p>
       ) : (
-        <form ref={ref} action={inviteAction} className="editor-fields">
-          <input type="hidden" name="team" value={team} />
-          <label className="field">
-            Persona
-            <select name="person" required defaultValue="">
-              <option value="" disabled>
-                Elegí una persona
-              </option>
-              {roster.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="field">
-            <label htmlFor={`${id}-email`}>
-              <RequiredLabel>Correo</RequiredLabel>
-            </label>
-            <input
-              id={`${id}-email`}
-              name="email"
-              type="email"
-              required
-              maxLength={254}
-              {...attrs("email")}
-            />
-            {error("email")}
-          </div>
-          <Button type="submit" disabled={inviting}>
-            {inviting ? "Procesando…" : "Invitar"}
-          </Button>
-          {notice(invite)}
-        </form>
+        <ProgramInvitations
+          title="Invitar con acceso"
+          intro="Invitás como Integrante a alguien de la lista del equipo."
+          people={roster}
+          options={teamAccessOptions({ id: team, name: teamName })}
+          open
+        />
       )}
       <h3>Invitaciones</h3>
       {invitations.length === 0 ? (

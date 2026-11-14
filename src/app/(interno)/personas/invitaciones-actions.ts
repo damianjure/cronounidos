@@ -56,5 +56,6 @@ export async function inviteProgramAccess(
       "No se pudo confirmar el estado. No crees otra invitación sin revisar la lista.",
   }));
   revalidatePath("/personas");
+  revalidatePath("/mi-area/equipo");
   return result;
 }
