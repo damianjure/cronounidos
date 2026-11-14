@@ -1,6 +1,6 @@
 # Plan: pasada completa de la app en un Android conectado a la Mac
 
-**Creado:** 14/11/2026. **Revisado:** 14/11/2026, tras la revisión del contradictor (`cortex-adversarial-tester`; ver §10). **Estado:** propuesta, a aprobar. **Dónde se corre:** solo en la Mac, contra el Supabase local, con datos ficticios. Nada de producción.
+**Creado:** 14/11/2026. **Revisado:** 14/11/2026, tras la revisión del contradictor (`cortex-adversarial-tester`; ver §10). **Estado:** aprobado el 14/11/2026, en pausa hasta E0. **Dónde se corre:** solo en la Mac, contra el Supabase local, con datos ficticios. Nada de producción.
 
 **Objetivo:** recorrer toda la app en un teléfono real como la usaría la iglesia un domingo, con una organización de prueba completa (personas, equipos, roles, canciones, programas armados), y terminar con un informe de qué funciona, qué no, qué mejorar y qué dejar como está, incluida la experiencia de uso (UX).
 
@@ -16,8 +16,9 @@
 | Teléfono → Mac | Cable USB y `adb reverse` de los puertos de la app, de Supabase y de Inbucket (correos locales): el teléfono abre `http://localhost:…` como si la app estuviera en él. |
 | Control desde la Mac | Chrome de Android con depuración remota. Lo manejo con Playwright (`_android`, experimental) para navegar, tocar, escribir, leer la página, la consola y la red, y sacar capturas. Plan B si `_android` falla: `adb forward` del socket de DevTools y conexión por CDP. |
 | Evidencia | Capturas de la página (CDP), capturas de pantalla completa (`adb exec-out screencap`) cuando importan la barra del sistema o el teclado, y videos cortos (`adb shell screenrecord`) para gestos. |
-| Segunda persona | El navegador de la Mac **con vista de celular emulada** (no la de escritorio) para lo que necesita dos personas a la vez. Si tenés un segundo teléfono, mejor. |
-| Brave | Vos usás Brave. La pasada principal va en Chrome (el que Playwright controla de forma confiable); repito en Brave los recorridos clave (ingresar, editor, vivo, agenda pública). |
+| Navegador | **Chrome para todo** (decidido 14/11/2026). Sin pasada en Brave. |
+| Segunda persona | El navegador de la Mac **con vista de celular emulada** (no la de escritorio), que manejo yo, para lo que necesita dos personas a la vez (vivo, confirmaciones, invitaciones, intercambios). No hay segundo teléfono. |
+| iPad | Se usa para la etapa **E12 · Safari en iPad** (abajo), no como segunda persona: las pruebas automáticas emulan un iPhone pero con el motor de Chrome (`playwright.config.ts:34`), así que Safari (WebKit) nunca se probó. El iPad no se puede manejar desde Playwright: lo usás vos con el dedo, con la app abierta por la red local de la Mac, y yo te guío y reviso tus capturas (o el Inspector web de Safari en la Mac, con el iPad por cable). **A resolver antes de E12:** el iPad no tiene `adb reverse`, así que entra por la IP de la Mac en la red local, y por `http` en esa IP Safari no registra el service worker ni deja instalar; hace falta servir la app y Supabase por `https` en la red local (certificado local de confianza) o dejar fuera de E12 la instalación y el modo sin red. |
 
 ### Cómo se corta la red de verdad
 
@@ -128,6 +129,21 @@ Cada etapa es una sesión de 1 a 2 horas con un objetivo («carta») y su inform
 | **E9 · Público e instalación** | Agenda pública sin sesión, instalar la app en la pantalla de inicio (con el cable conectado), abrirla sin red (cable desconectado). Web Push está diferido: solo se prueban los avisos dentro de la app. | `/`, `/demo/*` |
 | **E10 · Transversal** | Script de axe y desbordes sobre todas las rutas por clase de rol; TalkBack en tres pantallas; letra grande; claro/oscuro; rotación; teclado que tapa campos; red lenta. | Todas |
 | **E11 · UX** | Dos partes: (a) **recorrido experto** mío con heurísticas de Nielsen adaptadas a móvil; (b) **cinco tareas reales con personas que no armaron la app** (vos y, si se puede, uno o dos de la iglesia), sin guía, mientras yo observo y mido: «armar el domingo y publicarlo», «avisar que no puedo el domingo», «cargar una canción con su enlace y su letra», «sumar a alguien a mi equipo», «llevar el vivo». | Las de cada tarea |
+| **E12 · Safari en iPad** | Los recorridos clave en WebKit y a ancho de tableta: ingresar, Inicio, editor (incluido mover actividades), ver cronograma, vivo, canciones, agenda pública, instalar en la pantalla de inicio. Solo lo que puede cambiar por el motor o el tamaño; no se repite la matriz de roles. | Las de cada recorrido |
+
+### Las cinco tareas de UX (E11, parte b)
+
+Las hace una persona que no armó la app, sin explicación previa, en el teléfono. Yo solo leo la consigna y observo: no ayudo salvo que se trabe más de 2 minutos (y eso se anota como fracaso). De cada una se mide: si la termina, cuánto tarda, cuántos toques sobran, dónde duda o vuelve atrás, y qué dice en voz alta («pensar en voz alta»). Al final, una pregunta: «del 1 al 5, ¿qué tan fácil fue?».
+
+| # | Consigna (lo que se le lee) | Con qué cuenta | Terminada cuando |
+| --- | --- | --- | --- |
+| T1 | «Armá la reunión del próximo domingo con estas actividades [lista en papel] y publicala.» | Resp. Programa | La reunión está publicada con todas las actividades en orden y horario. |
+| T2 | «Te asignaron para el domingo y no podés ir. Avisalo.» | Int. Música | El puesto queda en «No puedo» (o pidió un intercambio) y quien lo asignó recibe el aviso. |
+| T3 | «Cargá esta canción [título, artista, enlace de YouTube y letra en papel] para que la vea el equipo.» | Resp. Música | La canción está en la biblioteca con el enlace y la letra, sin duplicar una existente. |
+| T4 | «Sumá a [nombre] a tu equipo para que pueda ver sus asignaciones.» | Resp. Multimedia | La persona queda en el equipo y recibió la invitación (o la oferta). |
+| T5 | «Llevá el vivo de esta reunión: empezá, avanzá dos actividades y pasale el control a [nombre].» | Resp. Programa + la Mac como segunda persona | El control lo tiene la otra persona y ella lo aceptó. |
+
+Las hacés vos (T1 a T5) y, si se consigue, una o dos personas de la iglesia hacen al menos T2 y T3, que son las que más gente va a usar. Cada tarea se hace una sola vez por persona: si se repite, ya no mide la primera impresión.
 
 **Ya conocido antes de empezar** (se confirma y se mide; no se cuenta como hallazgo nuevo): el arrastre de bloques que salta, el desborde horizontal del editor y de la ficha, el formulario de canciones con buscador aparte (y tu pedido de sugerencias), las pantallas de E15 a E21 nunca vistas con sesión, y los límites ya anotados en `PENDIENTES.md` §2 (control del vivo que se pierde a los 30 s, cuenta regresiva de la cesión por sondeo, Responsable de otro equipo que no toma directo, etc.).
 
@@ -190,13 +206,15 @@ Una fila por prueba, con identificador estable (`E4-07`):
 - Cada etapa deja su informe parcial y su evidencia antes de pasar a la siguiente, y empieza con el control del reloj.
 - Los cambios al entorno local (redirecciones, límites de Auth) se anotan y se deshacen al terminar.
 
-## 9. Lo que necesito que decidas
+## 9. Decisiones del propietario (14/11/2026)
 
-1. **Navegador principal:** Chrome para la pasada completa y Brave solo para los recorridos clave (propuesto), o todo en Brave.
-2. **Segundo dispositivo:** ¿tenés otro teléfono para las pruebas de dos personas? Si no, uso la Mac con vista de celular.
-3. **Ritmo:** propuesto E0 y E1 juntas, después una por vez.
-4. **Arreglos:** confirmar que durante la pasada solo se anota y se arregla después.
-5. **E11 con personas:** ¿podés hacer vos las cinco tareas, y hay alguien de la iglesia que pueda hacer al menos dos?
+1. **Navegador:** Chrome para todo; sin pasada en Brave.
+2. **Segundo dispositivo:** no hay segundo teléfono; la segunda persona es la Mac con vista de celular. El iPad se usa para E12 (Safari).
+3. **Ritmo:** E0 y E1 juntas, después una etapa por vez.
+4. **Arreglos:** durante la pasada solo se anotan; se trabajan después.
+5. **E11:** las cinco tareas las hace el propietario; se busca a una o dos personas de la iglesia para T2 y T3.
+
+**Estado:** aprobado y en pausa; se retoma con E0.
 
 ## 10. Revisión del contradictor (14/11/2026)
 
