@@ -6,6 +6,11 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Panel «Invitar al equipo» del Responsable con el componente de Personas — 13/11/2026 (rama `claude/feat-invitar-equipo-responsable-c6c78a`, sin push)
+
+- «Equipo del área» ya no tiene formulario propio: usa `ProgramInvitations` («Invitar con acceso») con la única opción «Integrante de <equipo>» sobre la nómina. Se retiró `inviteTeamMember`; `inviteProgramAccess` también refresca `/mi-area/equipo`. Sin migraciones ni cambios de RLS: `private.user_may_invite` es la única autoridad (pruebas negativas ya en `tests/integration/v2-invitaciones.test.ts`). Plan: `odd/tasks/invitar-equipo-responsable.md`.
+- Verificado: `npm run check` y `npm run test:rls` en verde. No visto en navegador ni con E2E.
+
 ### V2 E18, E20 y P11 en `main` y en producción — 13/11/2026 (PR #179 a #182, fusionados en `main`)
 
 - **Fusión (comprobada con git):** E18 (PR #181), E20 (PR #182), P11 (PR #180, migración `20261128100000`) y la decisión de P11 (PR #179) están en `origin/main` (último merge `e877bbb`). `main` tiene 258 migraciones: 33 más que las 225 de E12 a E17 (E18: 20 archivos `20261124…`; E20: 12 `20261126…`; P11: 1 `20261128…`).
