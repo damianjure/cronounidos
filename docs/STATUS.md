@@ -12,6 +12,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 - **Verificación:** pruebas nuevas (reloj quieto con `interruptedAt`, panel de interrupción, estilo del menú, `closedBy` en vivo y resumen) vistas en rojo y luego en verde; migración `20261128110000`
 - **No verificado:** ningún efecto visual visto en navegador (alineación, scroll bajo la barra fija)
 
+### Corrección de defectos del recorrido — fix/tareas — 13/11/2026 (rama local, sin push)
+
+- **Corregidos:** R-15,R-16.
+- **Verificación:** pruebas nuevas (RPC my_open_tasks sobre PGlite, Inicio con tarea vencida y con lectura fallida, aviso de fecha pasada en el formulario, etiqueta «Vencida» con tono de alerta) vistas en rojo y luego en verde; migración `20261128120000`
+- **No verificado:** ningún efecto visual visto en navegador; R-16 no bloquea crear una tarea ya vencida (solo avisa): decisión de producto si debe bloquearse
+
 ### Recorrido en navegador de E15 a E20 y P11 — 13/11/2026 (solo anotado)
 
 - **Qué se hizo:** recorrido en el navegador integrado (móvil 375×812, más una pasada de escritorio del editor) contra el Supabase local en Colima con las 258 migraciones de `main` más las de E19, con cuentas ficticias de Administración, Responsable e Integrante. Se armaron datos por la interfaz (actividades, serie de tres reuniones, tarea, feedback) y por SQL local (una asignación y una solicitud de feedback).

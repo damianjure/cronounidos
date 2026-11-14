@@ -413,7 +413,10 @@ async function Preparation({
                 <span className="pill">
                   {task.required ? "Necesaria" : "Opcional"}
                 </span>{" "}
-                <span className="pill">
+                <span
+                  className="pill"
+                  data-tone={!task.done && task.overdue ? "alert" : undefined}
+                >
                   {task.done
                     ? task.doneByProduction
                       ? "Listo · Programa"

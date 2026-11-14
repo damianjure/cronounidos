@@ -22,6 +22,8 @@ const REVIEWED_UNGUARDED: Record<string, string> = {
     "deber de la persona: sus propias confirmaciones, también de la hija",
   "public.my_assignment_calendar":
     "deber de la persona: sus propias asignaciones, también de la hija",
+  "public.my_open_tasks":
+    "deber de la persona: sus propias tareas asignadas, también de la hija (R-15)",
   "public.my_feedback_requests":
     "deber de la persona: feedback propio por programa (S2)",
   "public.my_rehearsal_invitations":

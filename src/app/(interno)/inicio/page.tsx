@@ -39,7 +39,7 @@ import { ResponsibleProposals } from "@/components/responsible-proposals";
 import { offerList, offerResultMessage } from "@/lib/invitation-offers";
 import { loadNavContext } from "@/lib/nav-context";
 import { isProducer } from "@/lib/nav";
-import { areaOverviewSchema } from "@/lib/area-prep";
+import { areaOverviewSchema, myOpenTasksSchema } from "@/lib/area-prep";
 import {
   areaChip,
   areasReady,
@@ -351,11 +351,18 @@ export default async function Dashboard({
     href: string;
   }[];
   const following = nextMeeting ? (upcoming.data ?? []).slice(1) : [];
+  // R-15: a task assigned to me counts as something pending; a failed read
+  // leaves Inicio exactly as it was.
+  const myTasksRead = myOpenTasksSchema.safeParse(
+    (await access.client.rpc("my_open_tasks", { p_org: access.orgId })).data,
+  );
+  const myTasks = myTasksRead.success ? myTasksRead.data : [];
   const nothingPending =
     !assignmentsFailed &&
     !upcomingFailed &&
     !assignments.length &&
-    !following.length;
+    !following.length &&
+    !myTasks.length;
   // V2 · etapa 5: invitaciones a ensayos de otros equipos (solo ve las suyas el
   // Responsable del equipo invitado). Una lectura fallida no bloquea el Inicio.
   const rehearsalInvites = z
@@ -618,18 +625,36 @@ export default async function Dashboard({
           ) : (
             <>
               <h2 id="next-step-title">
-                {canEdit ? "Prepará la próxima reunión" : "Mirá el cronograma"}
+                {canEdit
+                  ? "Prepará la próxima reunión"
+                  : myTasks.length
+                    ? "Tenés tareas pendientes"
+                    : "Mirá el cronograma"}
               </h2>
               <p className="muted">
                 {canEdit
                   ? "Publicala cuando esté lista."
                   : assignmentsFailed
                     ? "Mirá el cronograma y tus asignaciones."
-                    : "No tenés nada para responder."}
+                    : myTasks.length
+                      ? "Tenés tareas pendientes en tu equipo."
+                      : "No tenés nada para responder."}
               </p>
               <Button asChild>
-                <Link href={canEdit ? "/cronograma/nueva" : "/cronograma"}>
-                  {canEdit ? "Preparar una reunión" : "Ver cronograma"}
+                <Link
+                  href={
+                    canEdit
+                      ? "/cronograma/nueva"
+                      : myTasks.length
+                        ? `/mi-area?area=${myTasks[0].teamId}&meeting=${myTasks[0].meetingId}`
+                        : "/cronograma"
+                  }
+                >
+                  {canEdit
+                    ? "Preparar una reunión"
+                    : myTasks.length
+                      ? "Ver mi tarea"
+                      : "Ver cronograma"}
                 </Link>
               </Button>
             </>
@@ -799,6 +824,36 @@ export default async function Dashboard({
               rato.
             </p>
           )}
+        </section>
+      )}
+      {myTasks.length > 0 && (
+        <section className="panel" aria-labelledby="my-tasks-title">
+          <h2 id="my-tasks-title">Tus tareas</h2>
+          <ul className="member-list">
+            {myTasks.map((t) => (
+              <li key={t.taskId}>
+                <strong>{t.title}</strong>{" "}
+                <span className="pill">
+                  {t.required ? "Necesaria" : "Opcional"}
+                </span>{" "}
+                {t.overdue && (
+                  <span className="pill" data-tone="alert">
+                    Vencida
+                  </span>
+                )}
+                <p className="muted">
+                  {t.teamName} · {t.meetingTitle}
+                  {t.dueDate ? ` · fecha límite ${dateLabel(t.dueDate)}` : ""}
+                </p>
+                <Link
+                  className="link-action"
+                  href={`/mi-area?area=${t.teamId}&meeting=${t.meetingId}`}
+                >
+                  Ver la tarea
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
       {nothingPending && (
