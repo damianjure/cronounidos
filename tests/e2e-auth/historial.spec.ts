@@ -1,0 +1,45 @@
+import { test, expect, type Page } from "../helpers/local-browser";
+import AxeBuilder from "@axe-core/playwright";
+
+// V2 E21 T2: el historial de acciones se lee desde Administración, se filtra y
+// es solo de consulta (sin ningún control para borrar).
+const email = "e2e-admin@cronounidos.invalid";
+async function login(page: Page) {
+  await page.goto("/ingresar");
+  await page.getByRole("textbox", { name: "Correo electrónico" }).fill(email);
+  await page
+    .getByRole("textbox", { name: "Contraseña" })
+    .fill(process.env.E2E_TEST_PASSWORD!);
+  await page.getByRole("button", { name: "Ingresar", exact: true }).click();
+  await expect(page).toHaveURL(/\/inicio$/);
+}
+
+test("historial: se lee, se filtra y no ofrece borrar", async ({ page }) => {
+  await login(page);
+  await page.goto("/administracion/historial");
+  await expect(
+    page.getByRole("heading", { name: "Historial", level: 1 }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "Secciones de administración" }),
+  ).toBeVisible();
+  // un error de lectura nunca se disfraza de «vacío»
+  await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
+  await expect(page.getByText("solo de consulta")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /borrar|eliminar/i }),
+  ).toHaveCount(0);
+
+  // un período sin acciones lo dice con todas las letras
+  await page.getByLabel("Desde").fill("2099-01-01");
+  await page.getByRole("button", { name: "Filtrar" }).click();
+  await expect(page).toHaveURL(/desde=2099-01-01/);
+  await expect(
+    page.getByText("No hay acciones registradas con esos filtros"),
+  ).toBeVisible();
+
+  const axe = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  expect(axe.violations).toEqual([]);
+});
