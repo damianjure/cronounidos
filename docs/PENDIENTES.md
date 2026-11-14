@@ -406,4 +406,41 @@ Origen: video y capturas del propietario en un Android (Brave) el 14/11/2026.
 - [ ] **Arrastrar actividades en el editor salta (celular).** El movimiento termina bien, pero mientras se arrastra la página se desplaza, la tarjeta se va de costado y las filas «Agregar aquí» quedan quietas y se enciman. Causa encontrada: `.shell .editor-timeline .editor-block .drag-handle` pone `touch-action: manipulation` (`globals.css:3316`) y pisa el `touch-action: none` del agarre (`globals.css:1138`), que es lo que el arrastre asume (`meeting-editor.tsx:192`); `tests/editor-phase1.test.ts:140` fija el valor equivocado. Arreglo propuesto: agarre con `none` (y corregir la prueba), arrastre fijo al eje vertical, ocultar «Agregar aquí» mientras se arrastra. *(Sev. 3.)*
 - [ ] **Desborde horizontal en el editor y en la ficha de actividad (celular).** En una reunión larga (660 min, títulos y nombres largos, paralelas) la página queda más ancha que la pantalla: «Publicar» y «Más» se cortan y la ficha de una actividad aparece corrida. No se reprodujo todavía en local; se busca en la pasada (E4 y E10). *(Sev. 3.)*
 - [ ] **Canciones: sugerencias al escribir el título.** Pedido del propietario: sacar «Escribí el título para ver si ya está» y «Ver coincidencias» del panel «Agregar» de `/canciones`; mientras se escribe el título, mostrar las canciones parecidas con íconos de YouTube y Spotify si están cargados, BPM, otros datos útiles y si tiene la letra. Datos: `suggest_library_songs` más una lectura de `songs` (Música ya puede leerla por RLS); no requiere migración.
-- [ ] **Pasada completa en un Android conectado a la Mac.** Plan: [PLAN-PASADA-ANDROID.md](PLAN-PASADA-ANDROID.md). Falta la aprobación del propietario y las decisiones de su §9.
+- [x] **Pasada completa en un Android conectado a la Mac** (hecha el 14/11/2026, parcial). Plan: [PLAN-PASADA-ANDROID.md](PLAN-PASADA-ANDROID.md); informe: [PASADA-ANDROID-2026-11-14.md](informes/PASADA-ANDROID-2026-11-14.md).
+
+## Pendientes de la pasada en Android (14/11/2026)
+
+Origen: [informe final](informes/PASADA-ANDROID-2026-11-14.md), en orden de prioridad. Solo se registró; nada está arreglado.
+
+- [ ] **Vivo con corte de red** (E7): cola mínima o reintento visible, decir qué se perdió y recuperar el control al volver.
+- [x] **Repertorio: el buscador da 404** (E3, arreglado 14/11 con `appPath`; no hay otros `<form action="/…">` nativos): `src/app/(interno)/repertorio/[id]/page.tsx:433` sin prefijo `/crono`; revisar todos los `<form action="/…">`.
+- [ ] **Invitación por correo** (E2): confirmar en producción la plantilla de invitación del panel de Supabase y que `/auth/confirm` tolere el enlace o muestre un mensaje útil.
+- [ ] **Confirmar antes de «Eliminar nota y respuestas»** (confirmación de nota hecha el 14/11; falta verificar y, si hace falta, exigir motivo en «Avisar que no puedo») y exigir motivo de 3 caracteres en «Avisar que no puedo» (E6, E5).
+- [ ] **Paralelo, plantilla y duplicar** (E4): avisar al crear paralelo, preguntar si copiar personas, pedir fecha al duplicar.
+- [ ] **Caché sin conexión** (E9): cabecera «Ingresar» con sesión iniciada; revisar qué datos privados quedan guardados al cerrar sesión.
+- [ ] **Seguridad (`rls-reviewer`)** (migración `20261201090000` y su test ya hechos el 14/11; falta lo de pruebas RLS del directorio): migración aditiva que valide permiso antes de «Invalid team» en `create_member_link`; pruebas RLS del directorio de personas para un Integrante (con «ver personas» encendido y apagado; 0 filas de contactos, cumpleaños y notas).
+- [ ] **Historial y diagnóstico** (E8): traducir códigos («control_handover») y jerga («p95», «ms»); mostrar «Instalar app» solo si se puede instalar.
+- [ ] **Accesibilidad** (E10): objetivos táctiles <24 px en cronograma apaisado; nombre accesible de la campana de avisos; reloj del vivo que deja un «·» suelto en Safari.
+- [ ] **Hacer las cinco tareas de UX con personas** (E11 parte b; hoja en [pasada-android-E11-tareas.md](informes/pasada-android-E11-tareas.md)).
+- [ ] **Segunda pasada corta**: TalkBack, letra grande y rotación reales, aceptación de invitación, feedback tras 10 min, instalación y sin red en iOS (`https` local), suplente y vista escenario del vivo.
+- [ ] **Relevamiento de UI** con las capturas conservadas: [índice](informes/pasada-android/INDICE.md) (203 capturas).
+- [ ] **Limpieza de la pasada**: `--limpiar` de la organización de prueba, restaurar `supabase/config.toml`, quitar `adb reverse/forward`, las dos apps del teléfono, apagar el simulador y volver el tema del teléfono a «Seguir sistema».
+- [ ] **Vivo: «Suplente del control» y «Tomar el control»** (complemento 14/11): el selector solo ofrece «Sin suplente» aunque hay cuentas con facultad de operar; quien tiene la facultad ve «Tomar el control» y no pasa nada ni se explica. Confirmar si «interrumpir y reanudar» sigue existiendo.
+- [ ] **Configuración: aviso de éxito al guardar la hora de recordatorios** (complemento 14/11) y explicar que `@` en feedback requiere el selector.
+
+### Hallazgos del lote E2–E6 (14/11/2026)
+- [ ] Borrar canción sin uso: pedir confirmación y avisar.
+- [ ] Aviso superpuesto al diálogo de publicar.
+- [ ] Notas: filtrar «Mencionar a» por los equipos elegidos y distinguir homónimos (dos «Juan Pérez»).
+- [ ] Notas: ofrecer «Sacar de archivadas» desde la lista de archivadas.
+- [ ] Pasada: probar reemplazos, disponibilidad del equipo, vincularse a persona, retirar integrante, eliminar cuenta, sucesión de Responsable.
+- [ ] Disponibilidad: avisar con un mensaje al guardar días marcados.
+- [ ] Ficha de persona: dar una forma visible de retirar de un equipo, y distinguir homónimos (tres «Juan Pérez»).
+- [x] «Quitar del equipo»: pedir confirmación y avisar el resultado (borra asignaciones futuras y notifica).
+- [ ] Confirmaciones: tras «No disponible», ofrecer proponer/buscar reemplazo desde la misma tarjeta (o decir dónde se hace).
+- [ ] Pasada: probar sucesión de Responsable desde «Editar acceso» (único punto sin cubrir de E2).
+
+### Pedidos del propietario durante la pasada (14/11/2026)
+- [ ] **Avisos breves (toasts) en toda la aplicación:** que cada acción con efecto (guardar, quitar, archivar, marcar días, enviar nota, etc.) confirme con un toast tras el éxito. D5 los cubrió solo en algunos puntos; la pasada encontró acciones sin aviso: disponibilidad (guardar días), «Quitar del equipo», borrar canción sin uso, recordatorios, feedback. Revisar además que el toast no tape diálogos (hoy tapa el de publicar).
+- [ ] **Biblioteca de canciones: indicadores de enlaces y de letra.** En cada canción mostrar el símbolo de YouTube y el de Spotify cuando hay enlace (como acceso directo), y un indicador de letra: «Letra cargada» con vínculo para verla, o «Letra no cargada» con la acción para cargarla desde ahí mismo. Origen: pedido del propietario en una conversación anterior, retomado el 14/11/2026. Base existente: URLs de Spotify/YouTube por canción (DECISIONS.md, biblioteca).
+- [ ] **Sucesión de Responsable:** la ficha de la cuenta asigna «Responsable» al instante (sin propuesta ni aceptación, y permite 2 Responsables por equipo); DECISIONS T3–T4 pide propuesta + aceptación. Decidir si es intencional (atajo de Administración) o corregir.

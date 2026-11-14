@@ -106,6 +106,10 @@ const words: Record<string, string> = {
   "live:control_start": "Se tomó el control del en vivo",
   "live:control_take": "Se tomó el control del en vivo",
   "live:control_release": "Se soltó el control del en vivo",
+  "live:control_handover": "Se cedió el control del en vivo",
+  "live:control_handover_offer": "Se ofreció ceder el control del en vivo",
+  "live:control_handover_decline":
+    "Se rechazó la oferta de control del en vivo",
   "live:changes_sent": "Se enviaron cambios al en vivo",
   "live:changes_withdrawn": "Se retiraron cambios pendientes del en vivo",
   "live:changes_applied": "Se aplicaron cambios al en vivo",
