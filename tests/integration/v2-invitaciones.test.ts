@@ -213,6 +213,60 @@ describe("who invites what", () => {
       ).rejects.toThrow();
   });
 
+  it("another team's Responsable cannot invite a person of my nómina, even to their own team; an unknown person is refused", async () => {
+    await newPerson(140, t.music);
+    await expect(
+      invite(
+        U.soundResp,
+        140,
+        mail(140),
+        null,
+        levels([t.music, "collaborator"]),
+      ),
+    ).rejects.toThrow();
+    await expect(
+      invite(
+        U.soundResp,
+        140,
+        mail(140),
+        null,
+        levels([t.sound, "collaborator"]),
+      ),
+    ).rejects.toThrow();
+    await expect(
+      invite(
+        U.musicResp,
+        9999,
+        mail(140),
+        null,
+        levels([t.music, "collaborator"]),
+      ),
+    ).rejects.toThrow();
+  });
+
+  it("a Responsable cannot re-invite someone whose invitation is still in progress", async () => {
+    await newPerson(141, t.music);
+    const req = await invite(
+      U.musicResp,
+      141,
+      mail(141),
+      null,
+      levels([t.music, "collaborator"]),
+    );
+    await w.db.exec(
+      `update public.directory_access_requests set status='pending' where id='${req}'`,
+    );
+    await expect(
+      invite(
+        U.musicResp,
+        141,
+        mail(141),
+        null,
+        levels([t.music, "collaborator"]),
+      ),
+    ).rejects.toThrow(/in progress/);
+  });
+
   it("Integrante, Integrante de Programa, Pastor and outsiders cannot invite", async () => {
     await newPerson(50, t.music);
     for (const by of [U.musicCollab, U.programCollab, U.pastor, U.plain])

@@ -227,6 +227,7 @@ export default async function AreaTeam({
       <CrossTeamRequest people={roster} teams={otherTeams} />
       <TeamInvitations
         team={area.teamId}
+        teamName={area.name}
         roster={roster}
         invitations={invitations}
         links={links}

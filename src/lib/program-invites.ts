@@ -33,6 +33,14 @@ export function accessOptions(teams: ProgramInviteTeam[]): AccessOption[] {
   ];
 }
 
+/** A team Responsable's panel: Integrante of their own team, nothing else. */
+export const teamAccessOptions = (team: {
+  id: string;
+  name: string;
+}): AccessOption[] => [
+  { value: `collaborator:${team.id}`, label: `Integrante de ${team.name}` },
+];
+
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Parses the «access» field into the arguments of invite_person_access. */
