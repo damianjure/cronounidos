@@ -6,6 +6,15 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Integración de lo pendiente en `integ/v2-cierre` — 14/11/2026 (rama local, sin push, nada aplicado a producción)
+
+- **Qué junta (desde `main` `e877bbb`):** `docs/consistencia-e18-e20-p11` (quita la marca de conflicto de este archivo), el recorrido en navegador y la línea base E2E, los 11 arreglos `fix/*` del recorrido y del E2E, E19 (`fix/editor-e19`, que contiene `claude/v2-e19-editor-plantillas-series-bf879f`, más la prueba E2E de `fix/e19-editor-insert-rows`), E21 (`feat/v2-e21-historial-cierre`), «Invitar al equipo» del Responsable (`claude/feat-invitar-equipo-responsable-c6c78a`), «Primeros pasos» para quien no administra (`claude/primeros-pasos-no-admin-fe8c76`) y el retiro de `provisionUser`. **Queda fuera** `fix/e12-cabos-sueltos`: parte de una base anterior a `main` y su `create_team_person` (`20261120120000`) lo reemplaza la de `20261129100000`.
+- **Migraciones:** 273 (258 de producción + 15 nuevas: `20261125…` ×8 de E19, `20261128110000`–`130000` de los arreglos, `20261129090000`/`090500` de E21, `20261129100000` y `20261130090000`). Las de E19 tienen fecha anterior a la última aplicada (`20261128100000`): en producción hará falta `supabase db push --include-all`.
+- **Orden para producción:** primero migraciones y después código es seguro. Ninguna de las 15 agrega tipos de aviso ni borra algo que use el código de `main`; la única que borra y recrea una función (`copy_template_area_prep`) suma un parámetro con valor por defecto y la llamada actual de `cronograma/actions.ts` sigue sirviendo; `main` no escribe directo en `series` (E19 lo revoca).
+- **Conflictos resueltos:** casi todos en STATUS, PENDIENTES y DECISIONS (secciones agregadas por cada rama); en código, `globals.css` (vivo y E19), dos pruebas unitarias con casos nuevos de ambos lados y un import de `inicio/page.tsx`.
+- **Verificado:** `npm run check` en verde (lint 0 errores, tipos, formato, 3495 pruebas, build); `npm run test:rls` 128 archivos / 1427 pruebas; `npm run test:concurrency` 8/8. Supabase local llevado a las 273 migraciones (`migration up --include-all`, aplicaron sin error). E2E completo con sesión: 134 pasan, 21 omitidas, 5 fallan (`main` daba 127/9). Al repetirlos, intercambio (escritorio y móvil) y disponibilidad (móvil) pasaron: intermitentes, anotados en PENDIENTES §4. Crear borrador (móvil) e historial eran specs: la reunión caía en la página 2 del cronograma por los borradores de otro spec en paralelo, y el mensaje vacío del historial aparecía también en una copia oculta durante la navegación; corregidos y 40/40 con `--repeat-each=2` en escritorio y móvil.
+- **No verificado:** ninguna pantalla nueva vista en navegador con sesión; nada contra la base de producción ni en una vista previa de Vercel.
+
 ### Corrección de defectos del recorrido — fix/e19-editor — 13/11/2026 (rama local, sin push)
 
 - **Corregidos:** R-3,R-4,R-5,R-17,R-18,R-24.
@@ -112,7 +121,7 @@ Especificación y registro: [odd/tasks/v2-e21-historial-cierre.md](../odd/tasks/
 
 - **Fusión (comprobada con git):** E18 (PR #181), E20 (PR #182), P11 (PR #180, migración `20261128100000`) y la decisión de P11 (PR #179) están en `origin/main` (último merge `e877bbb`). `main` tiene 258 migraciones: 33 más que las 225 de E12 a E17 (E18: 20 archivos `20261124…`; E20: 12 `20261126…`; P11: 1 `20261128…`).
 - **Producción:** según el propietario (13/11/2026), esas 33 migraciones están aplicadas y el historial queda en 258 de 258 iguales. **Esta sesión no lo volvió a comprobar** contra la base de producción (no se consultó sin su «sí»); el recuento por archivo es lo único verificado acá.
-- **Estado de E19 y E21:** E19 sin fusionar (reserva `20261125…`). E21 construida en su rama con `20261129…` (ver arriba).
+- **Estado de E19 y E21:** construidas e integradas en `integ/v2-cierre` (ver arriba), sin fusionar en `main` ni aplicar a producción.
 - **No verificado:** ninguna pantalla de E15 a E20 ni de P11 se vio corriendo con sesión ni tiene E2E nuevo. Se agrega en [PENDIENTES.md](PENDIENTES.md) §4.
 - **Documentos corregidos en esta rama:** quedaba una marca de conflicto suelta en este archivo (`|||||||`) y los encabezados de P11, E20, E18, E16, E17 y E12 decían «sin push» o «sin aplicar» aunque ya estaban fusionados y aplicados.
 

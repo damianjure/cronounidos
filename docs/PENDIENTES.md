@@ -142,6 +142,11 @@ Origen: partes B y C. Ordenado por cuánto afecta al uso de los domingos. Cada �
 
 ## 4. Verificación que falta
 
+### Integración `integ/v2-cierre` (14/11/2026)
+
+- [ ] **Intermitentes en el E2E integrado:** `swaps.spec.ts:25` (escritorio y móvil, no aparece «Aprobar cambio» en el aviso, límite de 2 min) y `availability.spec.ts:26` (móvil, no aparece el aviso «respondió que no puede»). Fallaron en la corrida completa y pasaron al repetirlos solos; ver si dependen de la carga de la corrida en paralelo.
+- [ ] **Vista previa y producción:** ver las pantallas de E19, E21, «Invitar al equipo» y «Primeros pasos» con sesión en la vista previa de Vercel; aplicar las 15 migraciones a producción con `--include-all` (con «sí» del propietario) antes de fusionar.
+
 ### E2E completo del 13/11/2026: fallos contra la línea base (E14: 0 fallas)
 
 Los 9 fallan igual en `main` y en la rama de E19, y vuelven a fallar al repetirlos solos. Ninguno estaba en la línea base de E14.
