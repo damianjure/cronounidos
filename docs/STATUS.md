@@ -59,6 +59,10 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 - **Causa:** `noticeKind` (app) no incluía `feedback_mention`, `meeting_observation`, `lyrics_updated` ni `lyrics_review_pending`; un aviso así en la lista rompía la validación y `/avisos` lanzaba «No se pudieron cargar tus avisos.». Agregados con texto, y enlace para observaciones y feedback.
 - **Verificación:** prueba nueva en rojo→verde (compara el enum de la base en migraciones con el de la app), `swaps.spec.ts` y `availability.spec.ts` en verde en escritorio y móvil.
 
+### Fix E2E-5 · Crear borrador en los specs — 13/11/2026 (rama `fix/crear-borrador`)
+
+- **Causa:** el spec usaba fechas fijas y la regla de E13 («Ya hay una reunión con el mismo inicio») impedía crear la segunda reunión; la acción funciona. Se corrigió el spec (día propio por corrida). Sin cambios en la app.
+
 ### E2E completo contra la línea base — 13/11/2026 (solo documentos)
 
 - **Cómo se corrió:** `npm run test:e2e:auth:local` sobre un stack libre (Supabase local en Colima, sin otra corrida activa, con las migraciones de `main` y las de E19 aplicadas solo en local; la base conserva datos del recorrido en navegador). Escritorio y móvil.
