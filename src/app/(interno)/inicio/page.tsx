@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { requireAccess } from "@/lib/auth";
 import { resumeMemberLink } from "@/lib/auth-pages";
 import { calendarAssignment } from "@/lib/calendar/ics";
-import { onboardingSteps } from "@/lib/onboarding";
+import { onboardingSteps, personalSteps } from "@/lib/onboarding";
 import { homeNextCard } from "@/lib/home-next";
 import { z } from "zod";
 import {
@@ -25,7 +25,7 @@ import {
   showWelcome,
   welcome,
 } from "@/lib/welcome";
-import { acknowledgeWelcome } from "./actions";
+import { acknowledgeWelcome, dismissFirstSteps } from "./actions";
 import { respondAssignments } from "../confirmaciones/actions";
 import { DeclineForm } from "@/components/confirmations/decline-form";
 import {
@@ -43,7 +43,11 @@ import {
 } from "@/lib/invitation-offers";
 import { loadNavContext } from "@/lib/nav-context";
 import { isProducer } from "@/lib/nav";
-import { areaOverviewSchema, myOpenTasksSchema } from "@/lib/area-prep";
+import {
+  areaOverviewSchema,
+  areaTeamSchema,
+  myOpenTasksSchema,
+} from "@/lib/area-prep";
 import {
   areaChip,
   areasReady,
@@ -191,7 +195,66 @@ export default async function Dashboard({
           ).data,
         )
     : null;
-  const steps = counts?.success ? onboardingSteps(counts.data, { linked }) : [];
+  // Everyone else gets a personal card with only their own steps (no counts,
+  // nobody else's data). Needs the admin read to have succeeded.
+  const personal = !canAdmin && !admin.error;
+  const firstResponsible = roles?.areas.find((a) => a.level === "responsible");
+  let teamMembers: number | null = null;
+  if (personal && firstResponsible) {
+    try {
+      const team = areaTeamSchema.safeParse(
+        (
+          await access.client.rpc("list_area_team", {
+            p_team: firstResponsible.teamId,
+          })
+        ).data,
+      );
+      if (team.success) teamMembers = team.data.members.length;
+    } catch {
+      /* the step is left out */
+    }
+  }
+  // A failed read shows the card as before (never hides on a guess).
+  let dismissed = false;
+  if (personal) {
+    try {
+      dismissed = !!(
+        await access.client
+          .from("first_steps_dismissals")
+          .select("user_id")
+          .eq("user_id", access.user.id)
+          .maybeSingle()
+      ).data;
+    } catch {
+      /* shown as before */
+    }
+  }
+  const steps = counts?.success
+    ? onboardingSteps(counts.data, { linked })
+    : personal && !dismissed
+      ? personalSteps({
+          linked,
+          pendingAssignments:
+            mine.error || !own.success
+              ? null
+              : own.data.filter(
+                  (row) =>
+                    row.status === "pending" &&
+                    new Date(row.starts_at).toLocaleDateString("en-CA", {
+                      timeZone: "America/Argentina/Buenos_Aires",
+                    }) >= today,
+                ).length,
+          pendingDates: asked.error
+            ? null
+            : Array.isArray(asked.data)
+              ? (
+                  asked.data as { answer?: string; auto_absence?: boolean }[]
+                ).filter((r) => r.answer === "pending" && !r.auto_absence)
+                  .length
+              : null,
+          teamMembers,
+        })
+      : [];
   // Finished steps collapse into a count; only what is left is listed.
   const setup = steps.filter((step) => !step.done);
   const zone = "America/Argentina/Buenos_Aires";
@@ -826,6 +889,13 @@ export default async function Dashboard({
               </li>
             ))}
           </ol>
+          {personal && (
+            <form action={dismissFirstSteps}>
+              <SubmitButton variant="ghost">
+                Descartar «Primeros pasos»
+              </SubmitButton>
+            </form>
+          )}
         </details>
       )}
       {seesAreas && nextMeeting && (
