@@ -271,3 +271,24 @@ it("R-16: an overdue task wears an alert pill, a pending one does not", async ()
   expect(html).toMatch(/data-tone="alert"[^>]*>(<[^>]+>)*Vencida/);
   expect(html).not.toMatch(/data-tone="alert"[^>]*>(<[^>]+>)*Pendiente/);
 });
+
+
+it("R-25: with no upcoming meetings a person with two areas can still switch area", async () => {
+  mount([
+    { teamId: uid(10), name: "Media", level: "responsible" },
+    { teamId: uid(11), name: "Alabanza", level: "responsible" },
+  ]);
+  m.meetings.mockReturnValue({ data: [], error: null });
+  const html = await render();
+  expect(html).toContain("No hay próximas reuniones para preparar.");
+  expect(html).toContain('aria-label="Áreas"');
+  expect(html).toContain(`href="/mi-area?area=${uid(11)}"`);
+  expect(html).toContain('aria-current="page"');
+});
+
+it("R-25: a single area gets no switcher when there are no meetings", async () => {
+  mount([{ teamId: uid(10), name: "Media", level: "responsible" }]);
+  m.meetings.mockReturnValue({ data: [], error: null });
+  const html = await render();
+  expect(html).not.toContain('aria-label="Áreas"');
+});

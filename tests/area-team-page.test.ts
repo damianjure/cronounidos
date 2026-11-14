@@ -1,0 +1,152 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import { prerender } from "react-dom/static";
+
+const m = vi.hoisted(() => ({
+  access: vi.fn(),
+  nav: vi.fn(),
+  team: vi.fn(),
+  proposals: vi.fn(),
+}));
+vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("@/lib/nav-context", () => ({ loadNavContext: m.nav }));
+vi.mock("@/lib/team-request-inbox", () => ({
+  loadTeamRequestInbox: async () => ({}),
+}));
+vi.mock("@/components/team-request-inbox", () => ({
+  TeamRequestInbox: () => null,
+}));
+vi.mock("@/components/cross-team-request", () => ({
+  CrossTeamRequest: () => null,
+}));
+vi.mock("@/components/team-invitations", () => ({
+  TeamInvitations: () => null,
+}));
+vi.mock("@/components/submit-button", async () => {
+  const React = await import("react");
+  return {
+    SubmitButton: ({ children }: { children: import("react").ReactNode }) =>
+      React.createElement("button", null, children),
+  };
+});
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  redirect: (to: string) => {
+    throw new Error(`REDIRECT ${to}`);
+  },
+  notFound: () => {
+    throw new Error("NOT_FOUND");
+  },
+}));
+import AreaTeam from "../src/app/(interno)/mi-area/equipo/page";
+
+const uid = (n: number) =>
+  `60000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const teamId = uid(1);
+const chain = (rows: unknown[]) => {
+  const c: Record<string, unknown> = {};
+  for (const k of ["select", "eq", "order"]) c[k] = () => c;
+  c.then = (ok: (v: unknown) => unknown) =>
+    Promise.resolve({ data: rows, error: null }).then(ok);
+  return c;
+};
+const teamData = (over: Record<string, unknown> = {}) => ({
+  members: [
+    {
+      userId: uid(10),
+      name: "Ana Ficticia",
+      level: "collaborator",
+      faculties: ["assign", "confirm"],
+    },
+  ],
+  candidates: [{ userId: uid(11), name: "Beto Ficticio" }],
+  canManageMembers: true,
+  canNameResponsible: true,
+  isProgramTeam: false,
+  ...over,
+});
+function mount(
+  team: ReturnType<typeof teamData>,
+  proposals: { id: string; user_id: string }[] = [],
+) {
+  m.nav.mockResolvedValue({ admin: true, areas: [] });
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    user: { id: "u" },
+    client: {
+      rpc: (name: string) =>
+        Promise.resolve({
+          error: null,
+          data:
+            name === "list_manageable_teams"
+              ? [
+                  {
+                    teamId,
+                    name: "Media",
+                    areaKey: null,
+                    programManaged: false,
+                    hasResponsible: false,
+                  },
+                ]
+              : name === "list_area_team"
+                ? team
+                : [],
+        }),
+      from: (table: string) =>
+        chain(table === "team_responsible_proposals" ? proposals : []),
+    },
+  });
+}
+const render = async (params: Record<string, string> = {}) => {
+  const { prelude } = await prerender(
+    await AreaTeam({ searchParams: Promise.resolve(params) }),
+  );
+  return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
+};
+beforeEach(() => vi.resetAllMocks());
+
+it("R-11: names the pending proposal and offers to withdraw it", async () => {
+  mount(teamData(), [{ id: uid(50), user_id: uid(11) }]);
+  const html = await render();
+  expect(html).toContain("Propuesta pendiente");
+  expect(html).toContain("Beto Ficticio");
+  expect(html).toContain("Retirar la propuesta");
+  expect(html).toContain('name="retire"');
+});
+
+it("R-11: without a pending proposal nothing is announced", async () => {
+  mount(teamData());
+  const html = await render();
+  expect(html).not.toContain("Propuesta pendiente");
+  expect(html).toContain("Nombrar Responsable");
+});
+
+it("R-13: «Quitar del área» asks first and says what changes", async () => {
+  mount(teamData());
+  const html = await render();
+  expect(html).toContain("Ana Ficticia");
+  expect(html).toContain("Quitar del área");
+  expect(html).toContain("Confirmar: quitar a Ana Ficticia del área");
+  expect(html).toContain("2 facultades");
+  expect(html).toContain("No se borran sus asignaciones");
+});
+
+it("R-14: speaks of Administración and says when the area has nobody", async () => {
+  mount(teamData({ members: [], canNameResponsible: false }));
+  const html = await render();
+  expect(html).toContain("eso lo hace Administración");
+  expect(html).not.toContain("eso lo hace Admin.");
+  expect(html).toContain("Todavía no hay personas en el área.");
+});
+
+it("keeps the existing sections for an area with people", async () => {
+  mount(teamData());
+  const html = await render();
+  for (const h of [
+    "Personas del área",
+    "Historial de facultades",
+    "Sumar a alguien con cuenta",
+  ])
+    expect(html).toContain(h);
+  expect(html).toContain("Guardar facultades");
+});

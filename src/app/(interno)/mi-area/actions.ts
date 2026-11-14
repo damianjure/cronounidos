@@ -398,7 +398,9 @@ export async function setTeamResponsible(form: FormData) {
   const base = `/mi-area/equipo?area=${parsed.data.team}`;
   if (error) redirect(`${base}&error=equipo`);
   revalidatePath("/mi-area/equipo");
-  redirect(`${base}&ok=responsable`);
+  redirect(
+    `${base}&ok=${form.get("retire") === "1" ? "propuesta-retirada" : "responsable"}`,
+  );
 }
 
 /** Admin only: lets Programa manage a team that has no Responsable. */
