@@ -26,7 +26,7 @@ Citas del plan §12 (`docs/V2-PLAN-ETAPAS-12-21.md`) y de las decisiones del pro
 | T3 | S5 | inline (prueba de no-borrado, parte de T1) | hecha · 7aed3df (dentro de T1) | |
 | T4 | S2 S6 S7 | inline · rls-reviewer · verificación independiente | hecha · fab5a1a | |
 | T5 | S3 | inline · rls-reviewer | hecha · 92094d8, 5acd6b3 | |
-| T6 | S4 | inline | parcial: check y test:rls en verde; concurrencia 7/8, E2E no corrido | |
+| T6 | S4 | inline | parcial: check y test:rls en verde; concurrencia 8/8, E2E no corrido | |
 | T7 | docs | inline | hecha | |
 
 Riesgo alto: T1 (ítem 2), T4 (ítem 1), T5 (ítem 5). Ruta: todo inline (sin razón de escritor paralelo).
