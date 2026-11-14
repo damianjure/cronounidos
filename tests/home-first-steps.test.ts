@@ -17,9 +17,6 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/lib/nav-context", () => ({ loadNavContext: m.roles }));
 vi.mock("@/app/auth/actions", () => ({ signOut: vi.fn() }));
-vi.mock("next/headers", () => ({
-  cookies: async () => ({ has: () => m.dismissed }),
-}));
 vi.mock("@/components/submit-button", async () => {
   const React = await import("react");
   return {
@@ -95,16 +92,28 @@ beforeEach(() => {
                 is: () => Promise.resolve({ error: null, count: 0 }),
               }),
             }
-          : t === "profiles"
+          : t === "first_steps_dismissals"
             ? {
                 select: () => ({
                   eq: () => ({
                     maybeSingle: () =>
-                      Promise.resolve({ data: person, error: null }),
+                      Promise.resolve({
+                        data: m.dismissed ? { user_id: "user" } : null,
+                        error: null,
+                      }),
                   }),
                 }),
               }
-            : chain,
+            : t === "profiles"
+              ? {
+                  select: () => ({
+                    eq: () => ({
+                      maybeSingle: () =>
+                        Promise.resolve({ data: person, error: null }),
+                    }),
+                  }),
+                }
+              : chain,
     },
   });
 });

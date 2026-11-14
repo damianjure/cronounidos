@@ -17,7 +17,6 @@ import { requireAccess } from "@/lib/auth";
 import { resumeMemberLink } from "@/lib/auth-pages";
 import { calendarAssignment } from "@/lib/calendar/ics";
 import { onboardingSteps, personalSteps } from "@/lib/onboarding";
-import { cookies } from "next/headers";
 import { homeNextCard } from "@/lib/home-next";
 import { z } from "zod";
 import {
@@ -205,11 +204,20 @@ export default async function Dashboard({
       /* the step is left out */
     }
   }
+  // A failed read shows the card as before (never hides on a guess).
   let dismissed = false;
-  try {
-    dismissed = (await cookies()).has("primeros-pasos-descartado");
-  } catch {
-    /* shown as before */
+  if (personal) {
+    try {
+      dismissed = !!(
+        await access.client
+          .from("first_steps_dismissals")
+          .select("user_id")
+          .eq("user_id", access.user.id)
+          .maybeSingle()
+      ).data;
+    } catch {
+      /* shown as before */
+    }
   }
   const steps = counts?.success
     ? onboardingSteps(counts.data, { linked })
