@@ -11,7 +11,12 @@ import {
 import { argentinaDate } from "@/lib/schedule-list";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
-import { calendarSnapshot, monthRange } from "@/lib/calendar/model";
+import {
+  calendarFilter,
+  calendarSnapshot,
+  filterMeetings,
+  monthRange,
+} from "@/lib/calendar/model";
 import {
   participantCoverageFailed,
   participantCoverageRows,
@@ -22,7 +27,7 @@ export const metadata = { title: "Calendario" };
 export default async function Calendar({
   searchParams,
 }: {
-  searchParams: Promise<{ month?: string }>;
+  searchParams: Promise<{ month?: string; filtro?: string }>;
 }) {
   const access = await requireAccess();
   if (access.state !== "approved") return null;
@@ -36,6 +41,7 @@ export default async function Calendar({
   const month =
     query.month ??
     `${parts.find((p) => p.type === "year")!.value}-${parts.find((p) => p.type === "month")!.value}`;
+  const filter = calendarFilter(query.filtro);
   let range;
   try {
     range = monthRange(month);
@@ -86,6 +92,38 @@ export default async function Calendar({
       .parse(result.data);
     for (const row of rows) times.set(row.id, row.start_local_time.slice(0, 5));
   }
+  // Team meetings (rehearsals) carry their team's name. Both reads go through
+  // the caller's RLS, so a rehearsal the caller cannot see never gets a label.
+  const teamByMeeting = new Map<string, string>();
+  for (let index = 0; index < ids.length; index += 100) {
+    const owned = await access.client
+      .from("meetings")
+      .select("id,owner_team_id")
+      .eq("org_id", access.orgId)
+      .not("owner_team_id", "is", null)
+      .in("id", ids.slice(index, index + 100));
+    if (owned.error)
+      throw new Error("No se pudieron consultar los equipos del calendario.");
+    const rows = z
+      .array(z.object({ id: z.uuid(), owner_team_id: z.uuid() }))
+      .parse(owned.data);
+    if (!rows.length) continue;
+    const names = await access.client
+      .from("teams")
+      .select("id,name")
+      .eq("org_id", access.orgId)
+      .in("id", [...new Set(rows.map((row) => row.owner_team_id))]);
+    if (names.error)
+      throw new Error("No se pudieron consultar los equipos del calendario.");
+    const byId = new Map(
+      z
+        .array(z.object({ id: z.uuid(), name: z.string() }))
+        .parse(names.data)
+        .map((team) => [team.id, team.name]),
+    );
+    for (const row of rows)
+      teamByMeeting.set(row.id, byId.get(row.owner_team_id) ?? "Equipo");
+  }
   // Participants and groups count in the coverage of Producción and Admin;
   // for everyone else the call is refused and the counts stay as they were.
   const participants = await access.client.rpc("participant_coverage", {
@@ -102,10 +140,12 @@ export default async function Calendar({
   data.meetings = withParticipants(data.meetings, extraRows).map((meeting) => ({
     ...meeting,
     startLocalTime: times.get(meeting.id),
+    teamName: teamByMeeting.get(meeting.id) ?? null,
   }));
   data.upcoming = withParticipants(data.upcoming, extraRows).map((meeting) => ({
     ...meeting,
     startLocalTime: times.get(meeting.id),
+    teamName: teamByMeeting.get(meeting.id) ?? null,
   }));
   const [
     { data: canCreate, error: permissionError },
@@ -116,6 +156,12 @@ export default async function Calendar({
   ]);
   if (permissionError)
     throw new Error("No se pudieron verificar los permisos del calendario.");
+  const shownMeetings = filterMeetings(data.meetings, filter);
+  const filters = [
+    ["all", "Todas"],
+    ["main", "Reuniones principales"],
+    ["team", "Reuniones de equipo"],
+  ] as const;
   const monthTitle = new Intl.DateTimeFormat("es-AR", {
     year: "numeric",
     month: "long",
@@ -152,9 +198,22 @@ export default async function Calendar({
           <MonthNav previous={range.previous} next={range.next} />
         </div>
         <CalendarLegend />
+        {canCreate === true && (
+          <nav aria-label="Filtrar reuniones" className="calendar-filter">
+            {filters.map(([value, label]) => (
+              <Link
+                key={value}
+                href={`/calendario?month=${month}${value === "all" ? "" : `&filtro=${value}`}`}
+                aria-current={filter === value ? "page" : undefined}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+        )}
         <CalendarMonth
-          key={month}
-          meetings={data.meetings}
+          key={`${month}-${filter}`}
+          meetings={shownMeetings}
           range={range}
           canCreate={Boolean(canCreate)}
           initialDay={

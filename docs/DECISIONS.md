@@ -820,3 +820,11 @@ El propietario autorizó el 12/11/2026 cambiar `AGENTS.md:17` («Texto privado S
 - «Base» del repertorio previo = tipo de reunión (`meeting_types`); el acta no está en el repo. Pendiente de confirmar (PENDIENTES E20-b).
 - «Repetir con advertencia»: el repertorio no admite la misma canción dos veces (clave (reunión, canción)); se avisa sin agregarla (E20-a).
 - El aviso de letra corregida va a las personas responsables o colaboradoras de Multimedia, Sonido y Sonido Stream, no solo a las asignadas a la reunión.
+
+## E19 · Bases, series y plazos — 13/11/2026
+- **Base de reunión (`meeting_bases`):** patrón habitual (tipo, día, hora, equipos). Crear una reunión desde una base copia la plantilla; si ya hay una igual ese día se avisa y se puede «Crear otra reunión». Consultar disponibilidad desde una base marca las solicitudes (`base_id`) y solo esas se vinculan a la reunión creada desde ella.
+- **Series por nombre:** `find_or_create_series` busca sin distinguir mayúsculas (con bloqueo) y no duplica. Renombrar exige ver todas las reuniones de la serie (si hay privadas, «contactá a Administración») y confirma la cantidad. `public.series` ya no se escribe directo: solo por RPC (crear, renombrar, archivar, borrar vacía).
+- **Numeración interna:** las finalizadas conservan su número; las futuras se numeran después de la última finalizada; no se renumera el pasado. Reuniones de equipo e hijas quedan fuera para que los números no revelen reuniones ocultas. La agenda pública sigue sin serie (P13).
+- **Plazos relativos de tareas de plantilla:** días antes de la reunión; si la fecha ya pasó se elige entre fecha de hoy o sin plazo (por defecto se descarta). Al mover la reunión se desplazan los plazos.
+- **Calendario:** las reuniones de equipo ya aparecían a quien puede verlas; ahora se rotulan «Reunión de equipo · [equipo]» y Programa/Administración filtran entre todas, principales y de equipo.
+- **`meeting_types`:** se escribe con el permiso `plan` que ya daba la RLS (opción más conservadora, sin migración).

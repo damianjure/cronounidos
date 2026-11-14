@@ -6,6 +6,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Corrección de defectos del recorrido — fix/e19-editor — 13/11/2026 (rama local, sin push)
+
+- **Corregidos:** R-3,R-4,R-5,R-17,R-18,R-24.
+- **Verificación:** pruebas nuevas en tests/e19-recorrido-fixes.test.ts (vistas en rojo y luego en verde): el panel móvil se cierra al borrar la actividad abierta, el menú «…» agrupa sus tres ítems en un solo panel, el editor y el selector dicen «actividad», Nueva reunión sin plantillas explica el camino, el nombre de la serie es un campo con etiqueta y la etiqueta «Bloque predefinido» queda oculta (la clase sr-only no existía en el CSS; ahora sí). Los E2E que citaban «Agregar bloque» se actualizaron sin correrlos.
+- **No verificado:** ningún efecto visual se vio en pantalla (alineación del menú, panel que se cierra, campo de la serie); no se corrieron E2E ni se usó Supabase local; el cierre del panel móvil se comprueba por estructura del código, no con un navegador; «plantilla de bloque» sigue con ese nombre en el menú y el catálogo (decisión del propietario si pasa a «actividad»).
+
 ### Corrección de defectos del recorrido — fix/vivo — 13/11/2026 (rama local, sin push)
 
 - **Corregidos:** R-6,R-7,R-8,R-9.
@@ -91,6 +97,17 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 - **Comprobado:** tests en RED primero (4 fallaban), ahora `account-deletion.test.ts` 18/18 y `npm run test:rls` 100 archivos / 1182 tests en verde en PGlite (con un `auth.identities`/`auth.sessions` simulado); revisión de `rls-reviewer` aplicada (serializa por cuenta, ban finito).
 - **No verificado:** contra Auth real (GoTrue) ni Postgres de Supabase; ninguna pantalla de «Eliminar cuenta» en navegador con sesión ni E2E. Estado en `main` y en producción: ver «E18, E20 y P11 en `main` y en producción» arriba.
 
+### V2 E19 · Editor, plantillas y series — 13/11/2026 (rama `claude/v2-e19-editor-plantillas-series-bf879f`, sin push, PR ni fusión)
+
+Especificación y registro: [odd/tasks/v2-e19-editor-plantillas-series.md](../odd/tasks/v2-e19-editor-plantillas-series.md). Plan: [V2-PLAN-ETAPAS-12-21](V2-PLAN-ETAPAS-12-21.md) §10. **No se aplicó nada a producción ni se consultó la base de producción**; todo se probó en PGlite.
+
+- **Hecho (migraciones `20261125…`):** «Agregar aquí» entre actividades y deslizar para borrar con diálogo de contenido (T1); plantillas de bloque y de partes (T2, `block_templates`); plazos relativos y persona sugerida en tareas de plantilla, con desplazamiento de fechas y elección si ya pasaron (T3); reuniones habituales o bases y consulta de disponibilidad desde una base (T4, T5); crear reunión desde una base con aviso de duplicado (T6); series por nombre, renombrar con cantidad visible y numeración interna (T7, T8); pantalla de tipos de reunión, bases y nombres de serie en Catálogos (T9); calendario con «Reunión de equipo · [equipo]» y filtro (T10).
+- **Revisiones:** `rls-reviewer` en T3–T8 y verificación independiente de T7 (nombre de serie en reuniones finalizadas). Corregidos: escritura directa a `series` revocada (solo RPC), vista previa de renumeración que filtraba reuniones privadas, reuniones de equipo e hijas fuera de la numeración, bloqueos de concurrencia.
+- **Verificado:** `npm run test:rls` en verde (122 archivos, 1367 pruebas); cada regla arrancó con prueba en rojo.
+- **No verificado:** el gesto de deslizar en dispositivo táctil real (la emulación no lo prueba); ninguna pantalla en navegador con sesión; sin E2E `editor-insert-delete` (no se levantó el stack local); concurrencia real (solo secuencial).
+- **Agenda pública (P13):** no muestra nombre ni número de serie; no se tocó `public_agenda` ni `AGENTS.md:21`.
+- **A confirmar con el propietario:** pantalla exacta del número de serie (hoy línea interna «Serie · N.º n» en el detalle de reunión); permiso de escritura de `meeting_types` (hoy `plan` por RLS, sin migración); el calendario ya mostraba ensayos a quien los puede ver, se les agregó la etiqueta.
+
 ### V2 E20 · Feedback y repertorio — 13/11/2026 (PR #182, fusionado en `main`; migraciones `20261126…` aplicadas a producción)
 
 Especificación y registro: [odd/tasks/v2-e20-feedback-repertorio.md](../odd/tasks/v2-e20-feedback-repertorio.md). Plan: [V2-PLAN-ETAPAS-12-21](V2-PLAN-ETAPAS-12-21.md) §11. Construida y probada solo en PGlite; después se fusionó y se aplicó a producción (ver arriba).
@@ -151,7 +168,7 @@ Informe: [informes/RECORRIDOS-V2-2026-11-12.md](informes/RECORRIDOS-V2-2026-11-1
 - **E2E (12/11/2026, Supabase local sobre Colima):** suite autenticada completa 124 pasan / 20 omitidas / 10 fallan, todas por specs que nombraban textos o URLs viejos (`?creada=1` tras crear, «Inicio», zona horaria oculta); corregidos, `flows`, `ux-followup` y `ux-hardening` pasan 36/36. No se volvió a correr la suite completa tras esas correcciones.
 - **No verificado:** ninguna pantalla en navegador (la nota del vivo, la hora planificada, Nueva reunión, los avisos y el avatar solo tienen prueba de marcado estático); lector de pantalla para T9 (queda en E14 T6); el espejo en Engram quedó pendiente porque la sesión no tenía esa herramienta.
 - **Puestos (12/11/2026):** el motivo de «No disponible», el reemplazo y la excepción con motivo ya no pierden lo escrito: `ActionForm` envía a mano y la acción responde con el mensaje (`tests/staffing-action.test.ts`, `tests/action-form.test.ts`). También lo usa la asignación de `cobertura/personas`; sin navegador ni E2E.
-- **No hecho:** «Letra copiada» (E20 T9); pantalla de tipos de reunión (E19 T9).
+- **No hecho:** «Letra copiada» (E20 T9); pantalla de tipos de reunión (hecha en E19 T9).
 - **E15 · Vivo completo (13/11/2026, rama `feat/v2-e15-vivo-completo`, documento `odd/tasks/v2-e15-vivo-completo.md`, fusionada en `main`):** hechas las 12 tareas (T1 a T12) — suplente con ofrecimiento, cierre completo con quién cerró, interrumpir y reanudar la jornada y «Cerrar jornada», cambios durante el vivo (enviar desde el editor, aviso y «Aplicar cambios» en la consola, historial) y facultad de vivo del Integrante de Programa (inicia/cierra si está confirmado, toma control libre o perdido, aviso único al perder la facultad) y cesión del control con aceptación de un toque (vence a los 2 min; candidatos confirmados; correo enmascarado para nombres iguales) y pérdida de confirmación (quien controla y deja de estar confirmado pierde el control y recibe un aviso). Migraciones `20261121090000` a `20261121160000`, aplicadas a producción el 13/11/2026 por pedido del propietario, junto con las 4 de E12/E13 que faltaban (`20261119130000` a `20261120110000`), con las versiones del historial iguales a los nombres de archivo (las tres de E12 `20261120120000` a `20261120140000` no están en esta rama y siguen sin aplicar: al aplicarlas hará falta `--include-all`). **No verificado:** ninguna pantalla de E15 en navegador ni E2E (queda para T11); los avisos a afectados al aplicar cambios dependen de los disparadores existentes y no tienen prueba propia. **Carreras reales (T11):** `test:concurrency` 7/7 en un Postgres descartable con las migraciones de E15 (cuatro carreras nuevas: dos confirmaciones de interrupción, aplicar frente a otra toma, aceptar frente a otra toma y aceptar frente a cancelar); no prueba RLS. **Documentos (T12):** `DECISIONS.md` (cómo quedó construido) y `ROLES-V2.md` §5. **Falta:** E2E y vista en navegador de las pantallas de E15; la comprobación en producción con cuentas reales.
 - **Decisiones al implementar:** T3 deja «Falta cerrar la reunión» para quien sí puede cerrar; la guardia de las seis pantallas de T1 comprueba el código porque son componentes de servidor con base; «Tipo» y «Serie» sin opciones se ocultan sin enlace (solo «Plantilla» lo tiene); el alta ya no valida la clave contra el nombre (la política sigue rechazándola contra el correo y, al cambiarla, contra el nombre guardado).
 

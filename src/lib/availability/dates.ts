@@ -43,3 +43,21 @@ export function availabilityError(message: string) {
   if (message.includes("Forbidden")) return "permiso";
   return "guardar";
 }
+
+/** The next `count` dates (from `from`, inclusive) that fall on any of the
+ * base's weekdays (0 = Sunday … 6 = Saturday), as ISO days. */
+export function baseDates(
+  weekdays: number[],
+  from: string,
+  count = 8,
+): string[] {
+  if (weekdays.length === 0) return [];
+  const result: string[] = [];
+  const day = new Date(`${from}T00:00:00Z`);
+  for (let i = 0; result.length < count && i < 400; i++) {
+    if (weekdays.includes(day.getUTCDay()))
+      result.push(day.toISOString().slice(0, 10));
+    day.setUTCDate(day.getUTCDate() + 1);
+  }
+  return result;
+}

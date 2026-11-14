@@ -32,18 +32,19 @@ async function login(page: Page) {
 
 async function addActivity(page: Page, typeName?: string) {
   await finishMobileEdit(page);
-  // Desktop shows "Agregar bloque", mobile "Agregar actividad"; the other is hidden by CSS and ignored by role queries.
+  // Desktop and mobile both say "Agregar actividad" (older text: "Agregar bloque"); the other is hidden by CSS and ignored by role queries.
   await page
     .getByRole("button", { name: /^Agregar (bloque|actividad)$/ })
     .first()
     .click();
-  const picker = page.getByRole("dialog", { name: "Agregar bloque" });
-  if (typeName) await picker.getByLabel("Buscar tipo de bloque").fill(typeName);
+  const picker = page.getByRole("dialog", { name: "Agregar actividad" });
+  if (typeName)
+    await picker.getByLabel("Buscar tipo de actividad").fill(typeName);
   await picker
     .getByRole("button", { name: typeName ?? /Actividad personalizada/ })
     .click();
   await picker
-    .getByRole("button", { name: "Crear bloque", exact: true })
+    .getByRole("button", { name: "Crear actividad", exact: true })
     .click();
 }
 

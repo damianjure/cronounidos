@@ -216,20 +216,20 @@ test("prefijo: Storage privado y alta/edición/publicación real en Supabase loc
   ).toHaveAttribute("href", new RegExp("^/crono/cronograma\\?"));
   await page.goto(`${prefix}/cronograma/${meetingId}`);
   const addBlock = page
-    .getByRole("button", { name: "Agregar bloque", exact: true })
+    .getByRole("button", { name: "Agregar actividad", exact: true })
     .first();
   if (await addBlock.isVisible()) await addBlock.click();
   else
     await page
       .getByRole("button", { name: "Agregar actividad", exact: true })
       .click();
-  const picker = page.getByRole("dialog", { name: "Agregar bloque" });
+  const picker = page.getByRole("dialog", { name: "Agregar actividad" });
   const activity = `Actividad prefijo ${suffix}`;
   const privateNote = `Nota privada ${suffix}`;
   await picker.getByRole("button", { name: /Actividad personalizada/ }).click();
   await picker.getByLabel("Nombre del bloque").fill(activity);
   await picker
-    .getByRole("button", { name: "Crear bloque", exact: true })
+    .getByRole("button", { name: "Crear actividad", exact: true })
     .click();
   await openMobileEdit(page);
   await page.getByLabel("Notas privadas", { exact: true }).fill(privateNote);

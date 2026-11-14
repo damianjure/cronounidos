@@ -26,25 +26,25 @@ test("selector guiado: cancelar no crea y confirmar crea con nombre y duración"
   const rows = page.locator(".editor-timeline > li");
   await expect(rows).toHaveCount(4);
   const add = page
-    .getByRole("button", { name: "Agregar bloque", exact: true })
+    .getByRole("button", { name: "Agregar actividad", exact: true })
     .first();
   await add.click();
-  const dialog = page.getByRole("dialog", { name: "Agregar bloque" });
+  const dialog = page.getByRole("dialog", { name: "Agregar actividad" });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByLabel("Buscar tipo de bloque")).toBeFocused();
+  await expect(dialog.getByLabel("Buscar tipo de actividad")).toBeFocused();
   await dialog.getByRole("button", { name: /Actividad personalizada/ }).click();
   await dialog.getByLabel("Nombre del bloque").fill("Cierre técnico");
   await dialog.getByRole("button", { name: "Cerrar", exact: true }).click();
   await expect(rows).toHaveCount(4);
   await expect(add).toBeFocused();
   await add.click();
-  await dialog.getByLabel("Buscar tipo de bloque").fill("mensaje");
+  await dialog.getByLabel("Buscar tipo de actividad").fill("mensaje");
   await dialog.getByRole("button", { name: /Mensaje/ }).click();
   await expect(dialog.getByLabel("Nombre del bloque")).toHaveValue("Mensaje");
   await dialog.getByLabel("Nombre del bloque").fill("Mensaje del domingo");
   await dialog.getByLabel("Duración inicial, minutos").fill("12.5");
   await dialog
-    .getByRole("button", { name: "Crear bloque", exact: true })
+    .getByRole("button", { name: "Crear actividad", exact: true })
     .click();
   await expect(dialog).toHaveCount(0);
   await expect(rows).toHaveCount(5);
@@ -137,10 +137,10 @@ test("desktop claro/oscuro: selector accesible y sin desbordes", async ({
       reducedMotion: "reduce",
     });
     await page
-      .getByRole("button", { name: "Agregar bloque", exact: true })
+      .getByRole("button", { name: "Agregar actividad", exact: true })
       .first()
       .click();
-    const dialog = page.getByRole("dialog", { name: "Agregar bloque" });
+    const dialog = page.getByRole("dialog", { name: "Agregar actividad" });
     await expect(dialog).toBeVisible();
     expect(
       (

@@ -1,4 +1,10 @@
-import { snapshotSchema, type EditorSnapshot } from "./model";
+import {
+  emptyBlock,
+  snapshotSchema,
+  type EditorBlock,
+  type EditorSnapshot,
+  type BlockTemplateShape,
+} from "./model";
 
 /** Template instances are detached from every revision and confirmation. */
 export function templateBlocks(snapshot: EditorSnapshot) {
@@ -16,4 +22,48 @@ export function templateBlocks(snapshot: EditorSnapshot) {
       clientKey: crypto.randomUUID(),
     })),
   }));
+}
+
+/** What a reusable block template stores: the block's own content, never
+ * people (they change) nor catalog links that belong to one meeting. */
+export function blockTemplateDefinition(block: EditorBlock) {
+  return {
+    name: block.name,
+    durationSeconds: block.durationSeconds,
+    visibility: block.visibility,
+    blockTypeId: block.blockTypeId,
+    notes: block.notes,
+    liveNote: block.liveNote,
+    parts: block.parts.map((part) => ({
+      clientKey: part.clientKey,
+      title: part.title,
+      durationSeconds: part.durationSeconds,
+      note: part.note,
+      areaNotes: { ...part.areaNotes },
+    })),
+  };
+}
+export type BlockTemplateDefinition = ReturnType<
+  typeof blockTemplateDefinition
+>;
+
+/** A fresh, detached block built from a stored template. */
+export function blockFromTemplate(
+  definition: BlockTemplateDefinition | BlockTemplateShape,
+) {
+  return {
+    ...emptyBlock(definition.name),
+    name: definition.name,
+    durationSeconds: definition.durationSeconds,
+    visibility: definition.visibility ?? "public",
+    blockTypeId: definition.blockTypeId ?? null,
+    notes: definition.notes ?? "",
+    liveNote: definition.liveNote ?? "",
+    parts: definition.parts.map((part) => ({
+      ...part,
+      clientKey: crypto.randomUUID(),
+      personId: null,
+      areaNotes: { ...part.areaNotes },
+    })),
+  } satisfies EditorBlock;
 }

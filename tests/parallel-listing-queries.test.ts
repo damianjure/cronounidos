@@ -15,6 +15,9 @@ const REVIEWED: Record<string, string> = {
     "solo ensayos de equipo (owner_team_id)",
   "src/app/(interno)/feedback/admin/page.tsx":
     "feedback por programa cerrado (S2)",
+  "src/app/(interno)/calendario/page.tsx":
+    "por id (equipo propietario de reuniones ya listadas por calendar_overview)",
+  "src/app/(interno)/cronograma/[id]/page.tsx": "por id",
   "src/lib/agenda/server.ts": "por id",
   "src/lib/share-program/server.ts": "por id",
 };
