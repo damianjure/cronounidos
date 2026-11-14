@@ -239,7 +239,13 @@ describe("navigation role matrix", () => {
       "personas",
       ...common
         .filter((k) => k !== "confirmaciones")
-        .flatMap((k) => (k === "pedidos" ? [k, "notas"] : [k])),
+        .flatMap((k) =>
+          k === "pedidos"
+            ? [k, "notas"]
+            : k === "configuracion"
+              ? ["historial", k]
+              : [k],
+        ),
     ],
     personasReadOnly: true,
   };

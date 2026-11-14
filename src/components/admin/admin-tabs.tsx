@@ -4,6 +4,7 @@ const sections = [
   { key: "accesos", label: "Accesos", href: "/administracion" },
   { key: "personas", label: "Personas", href: "/administracion/personas" },
   { key: "reportes", label: "Reportes", href: "/administracion/reportes" },
+  { key: "historial", label: "Historial", href: "/administracion/historial" },
   {
     key: "diagnostico",
     label: "Diagnóstico",
@@ -13,7 +14,7 @@ const sections = [
 
 export type AdminSection = (typeof sections)[number]["key"];
 
-// The four screens of Administración, one tap apart.
+// The five screens of Administración, one tap apart.
 export function AdminTabs({ current }: { current: AdminSection }) {
   return (
     <nav className="admin-tabs" aria-label="Secciones de administración">

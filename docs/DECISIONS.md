@@ -828,3 +828,17 @@ El propietario autorizó el 12/11/2026 cambiar `AGENTS.md:17` («Texto privado S
 - **Plazos relativos de tareas de plantilla:** días antes de la reunión; si la fecha ya pasó se elige entre fecha de hoy o sin plazo (por defecto se descarta). Al mover la reunión se desplazan los plazos.
 - **Calendario:** las reuniones de equipo ya aparecían a quien puede verlas; ahora se rotulan «Reunión de equipo · [equipo]» y Programa/Administración filtran entre todas, principales y de equipo.
 - **`meeting_types`:** se escribe con el permiso `plan` que ya daba la RLS (opción más conservadora, sin migración).
+
+
+## E21 · Historial, retención y cierre — política A «mínima» — 13/11/2026
+
+Decidido por el propietario el 13/11/2026 y construido en E21 (migraciones `20261129090000_action_history.sql` y `20261129090500_notice_expiry.sql`; el prefijo `20261129…` reemplaza al `20261127…` del plan porque P11 ya usó `20261128100000` y hay ramas sin fusionar con `20261128110000` a `130000`).
+
+- **Historial y auditoría:** indefinidos y **solo lectura**. Ningún rol, tampoco Administración, los borra por la aplicación (P16 sigue diferido; lo demuestra `tests/integration/action-history.test.ts`).
+- **Quién lo ve:** Administración, completo; cada Responsable, solo las filas de los equipos que lidera. Las fuentes sin equipo (en vivo, invitados, cuentas, accesos a notas, letras) son solo de Administración. Las filas de un ensayo privado de otro equipo no se muestran a un Responsable. Nunca se devuelve texto de notas, motivos, notas de participación, resúmenes de cambios en vivo, datos de invitados ni letras.
+- **Qué no está en el historial:** el feedback y las observaciones de reunión no tienen tabla de eventos; no aparecen. Si se quiere «se envió una observación» como acción, hace falta una fuente nueva (sin cuerpo).
+- **Contenido** (notas, mensajes, feedback, observaciones): sin borrado ni caducidad hasta fijar plazos (P17).
+- **Avisos operativos:** se retiran a las 48 h del cierre efectivo (`meetings.closed_at` con la reunión finalizada) o de la cancelación (`meetings.cancelled_at`, columna nueva fijada por un disparador; las ya canceladas cuentan desde la migración). Una reunión sin cerrar conserva los suyos. «Operativos vinculados a una reunión» son los tipos: `assigned`, `removed`, `meeting_cancelled`, `schedule_changed`, `meeting_closed`, `live_*` (interrumpida, mensaje, reanudada, reemplazos), `replacement_needed`, `reminder_pending`, `swap_rejected`, `planner_*`, `task_*`, `material_new`, `repertoire_shared`, `lyrics_updated`, `review_returned`. Quedan fuera a propósito: notas, feedback, observaciones, invitaciones, pedidos, cuentas y equipos, `review_pending` y `lyrics_review_pending` (trabajo pendiente) y los avisos sin reunión. No se tocan historial, invitaciones ni contenido.
+- **Trabajo programado:** `crono-unidos-notice-expiry` cada hora, solo si existe `pg_cron`; sin él la migración avisa y los avisos no caducan (el lado seguro). Verificarlo después de aplicar.
+- **`auth.users`:** queda como está (correo y metadatos intactos). La foto en Storage se borra por una tarea aparte, después y sin SQL. La persona sigue vinculada a la cuenta eliminada.
+

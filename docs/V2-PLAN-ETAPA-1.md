@@ -31,8 +31,8 @@ Eventos con varias jornadas, franjas de turnos dentro de una reunión, colaborad
 Agregados el 12/11/2026 por decisión del propietario:
 
 - **Retirar un equipo invitado con el ensayo en vivo** (etapa 5; acta L1648–1650). Los ensayos todavía no tienen vivo (P9). Retirar un equipo que ya aceptó, fuera del vivo, sí se construye (E18 T11).
-- **Borrado del historial** por el propietario con doble confirmación (acta L2195; P16). E21 construye solo la consulta.
-- **Plazos de retención** de notas, mensajes, feedback y registros (acta L1156; P17). Solo se construye la caducidad de avisos a 48 h (E21 T4); no se borra contenido hasta fijar plazos.
+- **Borrado del historial** por el propietario con doble confirmación (acta L2195; P16). E21 construyó solo la consulta (13/11/2026): el historial queda indefinido y de solo lectura, con una prueba de que ningún rol lo borra.
+- **Plazos de retención** de notas, mensajes, feedback y registros (acta L1156; P17). Se construyó solo la caducidad de avisos operativos a 48 h (E21 T4, política A del 13/11/2026); no se borra contenido hasta fijar plazos.
 
 **Ya no es diferida:** la cesión del control a un Responsable de equipo confirmado, que la etapa 10 dejaba para después, se construye en E15 T9 con aceptación de un toque de quien recibe; si no acepta, quien cedió conserva el control (P15, 12/11/2026).
 

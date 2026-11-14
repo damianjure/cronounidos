@@ -238,10 +238,16 @@ run("concurrencia sobre Postgres real", () => {
       `select count(*) from public.member_invite_links where id='${link.id}' and redeemed_at is not null`,
     );
     expect(redeemed).toBe("1");
+    // Desde E16 el canje no da el rol: deja UNA oferta de equipo pendiente de
+    // aceptación (invitation_team_offers); el rol llega al aceptarla.
+    const offers = await ok(
+      `select count(*) from public.invitation_team_offers where link_id='${link.id}'`,
+    );
+    expect(offers).toBe("1");
     const members = await ok(
       `select count(*) from public.area_roles where org_id='${org}' and team_id='${mediaTeam}' and user_id in ('${uid(12)}','${uid(13)}')`,
     );
-    expect(members).toBe("1");
+    expect(members).toBe("0");
   });
 
   // E15 T11: carreras del vivo completo. Con dos sesiones de verdad.
