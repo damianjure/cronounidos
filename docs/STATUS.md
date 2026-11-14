@@ -12,6 +12,14 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 - **Resultado:** 25 defectos anotados en [PENDIENTES.md](PENDIENTES.md) «Defectos del recorrido en navegador» (R-1 a R-25: 12 de severidad 2 y 13 de severidad 1; ninguno de 3 o 4). **No se corrigió nada.**
 - **No se recorrió:** invitaciones de E16, cesión de control y «Aplicar cambios» de E15, la mayor parte de E18, repertorio y letras de E20, suspensión de cuenta, teclado; el detalle y el porqué están en la misma sección. Sin E2E nuevo ni push.
 
+### E2E completo contra la línea base — 13/11/2026 (solo documentos)
+
+- **Cómo se corrió:** `npm run test:e2e:auth:local` sobre un stack libre (Supabase local en Colima, sin otra corrida activa, con las migraciones de `main` y las de E19 aplicadas solo en local; la base conserva datos del recorrido en navegador). Escritorio y móvil.
+- **`origin/main` (`e877bbb`):** 127 pasan, 20 omitidas, 9 fallan (6 pruebas distintas, 3 en ambos proyectos), 16,2 min. **Línea base anterior (E14, 12/11/2026, antes de E15 a E20):** 134 pasan, 20 omitidas, 0 fallan.
+- **Rama de E19 (`claude/v2-e19-editor-plantillas-series-bf879f`):** 124 pasan, 20 omitidas, 12 fallan: los mismos 9 más 3 de `tests/e2e-auth/demo/editor-desktop.spec.ts`.
+- **Repetición sobre `main`** (los 4 archivos con fallos, mismo stack, sin otra corrida): 15 pasan, **los mismos 9 vuelven a fallar**, así que no son choques de entorno.
+- **No se investigó la causa** (eso es el bloque 5). Lo único visto en los registros ver PENDIENTES §4. No se corrió el E2E de subruta (`/crono`) ni `test:concurrency`.
+
 ### V2 E18, E20 y P11 en `main` y en producción — 13/11/2026 (PR #179 a #182, fusionados en `main`)
 
 - **Fusión (comprobada con git):** E18 (PR #181), E20 (PR #182), P11 (PR #180, migración `20261128100000`) y la decisión de P11 (PR #179) están en `origin/main` (último merge `e877bbb`). `main` tiene 258 migraciones: 33 más que las 225 de E12 a E17 (E18: 20 archivos `20261124…`; E20: 12 `20261126…`; P11: 1 `20261128…`).

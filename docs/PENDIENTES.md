@@ -142,6 +142,18 @@ Origen: partes B y C. Ordenado por cuánto afecta al uso de los domingos. Cada �
 
 ## 4. Verificación que falta
 
+### E2E completo del 13/11/2026: fallos contra la línea base (E14: 0 fallas)
+
+Los 9 fallan igual en `main` y en la rama de E19, y vuelven a fallar al repetirlos solos. Ninguno estaba en la línea base de E14.
+
+- [ ] **E2E-1 · `flows.spec.ts:937` «Sprint 3» (escritorio y móvil).** No aparece el texto «Todo confirmado.» (línea 1168). Posible origen: E18 T14 (confirmar actividades por separado) cambió el texto o el flujo.
+- [ ] **E2E-2 · `invitation-offers.spec.ts:28` (escritorio y móvil).** No aparece el encabezado «Te invitaron a 2 equipos». Origen probable: E16 (el spec nunca se había corrido: ver E16 (d)).
+- [ ] **E2E-3 · `swaps.spec.ts:25` (escritorio y móvil).** No se encuentra el aviso «Sin leer: … pidió un cambio con …» para «Aprobar cambio». En el servidor aparece «No se pudieron cargar tus avisos.» (`avisos/page.tsx:65` y `:79`) durante la corrida: **puede ser un defecto real de `/avisos`**, no solo un spec viejo.
+- [ ] **E2E-4 · `availability.spec.ts:26` (móvil).** No aparece el aviso «Sin leer: … respondió que no puede». Misma sospecha que E2E-3.
+- [ ] **E2E-5 · `flows.spec.ts:383` y `:522` (móvil).** Tras «Crear borrador» la URL se queda en `/cronograma/nueva` y no llega a `/cronograma/<id>`. Revisar si es el spec (E13 T6, Nueva reunión) o un defecto al crear la reunión.
+- [ ] **E2E-6 · Rama E19: `demo/editor-desktop.spec.ts:23`, `:209`, `:320` (escritorio).** «Agregar aquí» agrega filas `li.editor-insert-row` dentro de `.editor-timeline` y los specs cuentan 7 filas donde esperaban 4; en el arrastre con teclado el destino cae sobre una fila de inserción. Decidir si el spec debe ignorar esas filas o si la fila de inserción rompe el orden por teclado (accesibilidad).
+- [ ] **E2E-7 · Reproducir con la base limpia.** La base local arrastra datos del recorrido y migraciones de E19 que `main` no tiene; confirmar los fallos en un Postgres recién armado antes de corregir.
+
 Casi todo lo hecho de V2 figura en `STATUS.md` como «no verificado en navegador ni E2E».
 
 - [ ] **Recorridos con datos de prueba:** armar y publicar, asignar y confirmar, y el vivo. Los prepara la sesión de datos de prueba; no se iniciaron ni se cerraron en producción. *(12/11/2026, E14 parcial: línea base y 134 E2E en verde, recorridos armar/publicar/cancelar/vivo hechos con una cuenta; vivo con segunda cuenta y asignar/confirmar hechos a mano; T8 (producción, solo lectura) hecho; sin red y sin controlador recorridos; faltan VoiceOver y Google real. Informe: `docs/informes/RECORRIDOS-V2-2026-11-12.md`.)*
