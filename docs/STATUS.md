@@ -24,6 +24,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 - **Verificación:** pruebas de Resumen y Puestos (finalizada: sin «Falta elegir responsable» ni «Editar»; abierta: igual que antes) vistas en rojo y luego en verde
 - **No verificado:** no se vio en navegador
 
+### Corrección de defectos del recorrido — fix/feedback — 13/11/2026 (rama local, sin push)
+
+- **Corregidos:** R-19,R-20.
+- **Verificación:** pruebas nuevas (observación sobre reunión cerrada avisa sin mostrar el formulario; RPC feedback_request_mention_options sobre PGlite; la pantalla de Feedback ofrece por solicitud solo los equipos que trabajaron) vistas en rojo y luego en verde; migración `20261128130000`
+- **No verificado:** ningún efecto visual visto en navegador; el estado de la reunión en R-19 se lee de la vista meeting_list
+
 ### Recorrido en navegador de E15 a E20 y P11 — 13/11/2026 (solo anotado)
 
 - **Qué se hizo:** recorrido en el navegador integrado (móvil 375×812, más una pasada de escritorio del editor) contra el Supabase local en Colima con las 258 migraciones de `main` más las de E19, con cuentas ficticias de Administración, Responsable e Integrante. Se armaron datos por la interfaz (actividades, serie de tres reuniones, tarea, feedback) y por SQL local (una asignación y una solicitud de feedback).
