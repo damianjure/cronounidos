@@ -6,6 +6,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Vivo: errores del servidor ya no se leen como «Sin conexión» — 14/11/2026 (rama `fix/vivo-errores-conexion`)
+
+- **Hecho:** `src/lib/live/errors.ts` deja de tratar como conexión perdida cualquier mensaje con «network» o «timeout» (por ejemplo «canceling statement due to statement timeout»); reconoce los textos reales de navegador y socket («NetworkError…», «Load failed», `ETIMEDOUT`, `UND_ERR_*`). Rescatado de la rama vieja `chore/a4-tech-debt` (`6b572b2`), solo esta parte.
+- **Verificado:** las 6 pruebas nuevas de `tests/live-errors.test.ts` en rojo antes (4 fallaban) y en verde después; `npm run check` en verde (0 errores de lint, 3501 pruebas, build).
+- **No verificado:** en navegador con un error real del servidor.
+
 ### Integración de lo pendiente en `integ/v2-cierre` — 14/11/2026 (fusionada en `main` con el PR #183; migraciones aplicadas a producción)
 
 - **Producción (14/11/2026, solo lectura):** `main` está en `f49a488` (PR #183) y Vercel lo desplegó (estado `success`). `supabase migration list --linked` muestra las 273 migraciones con versión local igual a la remota, sin faltantes: las 15 nuevas de esta integración ya están aplicadas. No queda registrado quién las aplicó ni cuándo. `npm run check` sobre el mismo árbol, en verde (0 errores de lint, 3495 pruebas, build).
