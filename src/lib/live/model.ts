@@ -13,6 +13,10 @@ export const liveSnapshot = z.object({
   canStartClose: z.boolean().default(false),
   startedAt: instant.nullable(),
   closedAt: instant.nullable(),
+  // R-6: when the live was interrupted; the clock stands still from then.
+  interruptedAt: instant.nullable().default(null),
+  // R-9: who closed the meeting (operators only).
+  closedBy: z.string().nullable().default(null),
   activeBlockId: z.uuid().nullable(),
   // Running part inside the active block (U6); null for simple blocks.
   activePartId: z.uuid().nullable().default(null),
@@ -129,6 +133,9 @@ export const liveCommand = z.object({
 });
 export function liveTiming(snapshot: LiveSnapshot, now: number) {
   if (!Number.isFinite(now)) throw new Error("Reloj inválido");
+  // An interruption is not execution: time stops at the instant it began.
+  if (snapshot.status === "interrupted" && snapshot.interruptedAt)
+    now = Math.min(now, Date.parse(snapshot.interruptedAt));
   let cursor = snapshot.closedAt
     ? Date.parse(snapshot.closedAt)
     : snapshot.status === "ready" && snapshot.blocks[0]

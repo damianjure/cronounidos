@@ -29,6 +29,8 @@ function fixture(): LiveSnapshot {
     canStartClose: true,
     startedAt: null,
     closedAt: null,
+    interruptedAt: null,
+    closedBy: null,
     activeBlockId: null,
     activePartId: null,
     serverNow: time(0),

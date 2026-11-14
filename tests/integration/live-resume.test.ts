@@ -323,3 +323,32 @@ insert into private.part_executions(meeting_id,part_id,block_id,actual_started_a
   );
   expect(r.rows).toEqual([{ future: false }]);
 });
+
+it("R-6: la foto del vivo trae interruptedAt solo mientras está interrumpido", async () => {
+  const { m } = await interrupted(240, 30);
+  const frozen = liveSnapshot.parse(await rpc(ana, "get_live_snapshot", [m]));
+  expect(frozen.status).toBe("interrupted");
+  expect(frozen.interruptedAt).not.toBeNull();
+  const block = (await options(ana, m)).interrupted!.id;
+  await rpc(ana, "resume_live", [m, block, null]);
+  const back = liveSnapshot.parse(await rpc(ana, "get_live_snapshot", [m]));
+  expect(back.status).toBe("running");
+  expect(back.interruptedAt).toBeNull();
+});
+
+it("R-9: quién cerró queda en la foto del vivo (solo operadores) y en el resumen", async () => {
+  const { m } = await interrupted(240, 30);
+  const open = liveSnapshot.parse(await rpc(ana, "get_live_snapshot", [m]));
+  expect(open.closedBy).toBeNull();
+  await rpc(ana, "close_interrupted_live", [m]);
+  const closed = liveSnapshot.parse(await rpc(ana, "get_live_snapshot", [m]));
+  expect(closed.status).toBe("finished");
+  expect(closed.closedBy).toBe("Ana");
+  // A reader without operate or plan never sees the name.
+  const seen = liveSnapshot.parse(await rpc(reader, "get_live_snapshot", [m]));
+  expect(seen.closedBy).toBeNull();
+  const summary = (await rpc(admin, "meeting_summary", [m])) as {
+    closedBy: string | null;
+  };
+  expect(summary.closedBy).toBe("Ana");
+});

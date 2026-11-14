@@ -151,6 +151,23 @@ it("summarizes the real closure without counting unstarted activities", () => {
   expect(html).toContain("10:18 (10 minutos después del cierre)");
   expect(html).toContain("No ejecutada");
 });
+it("R-9: the closed live names who closed the meeting", () => {
+  const closed = {
+    ...snapshot(true),
+    status: "finished" as const,
+    activeBlockId: null,
+    closedAt: "2099-11-01T13:08:00Z",
+    closedBy: "Ana Ficticia",
+  };
+  const html = renderToStaticMarkup(
+    h(LiveConsole, { initial: { ...closed, blocks: closed.blocks } }),
+  );
+  expect(html).toContain("<dt>Cerró</dt><dd>Ana Ficticia</dd>");
+  const anon = renderToStaticMarkup(
+    h(LiveConsole, { initial: { ...closed, closedBy: null } }),
+  );
+  expect(anon).not.toContain("<dt>Cerró</dt>");
+});
 it("omits zero confirmation categories from the prestart notice", () => {
   const initial = {
     ...snapshot(true, null, true, "ready"),
