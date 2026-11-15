@@ -64,7 +64,11 @@ it("adds a range for the person and returns to their page", async () => {
     p_ends: "2029-12-09",
     p_note: "Viaje",
   });
-  expect(m.redirect).toHaveBeenLastCalledWith(`${back}&ok=agregado`);
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    expect.stringMatching(
+      new RegExp(`^${back.replace(/[?]/g, "\\?")}&ok=agregado&t=\\d+$`),
+    ),
+  );
 });
 it.each([
   ["Invalid range", /Revisá las fechas/],
