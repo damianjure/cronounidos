@@ -122,6 +122,27 @@ it("sync keeps the old copy on server errors, bad payloads and network failures"
     ).toBe("kept");
   expect(b.dump().size).toBe(1);
 });
+it("si el logout ocurre mientras se guarda, la copia recién escrita se borra (COMP-2)", async () => {
+  const inner = memoryBackend();
+  const controller = new AbortController();
+  // The logout lands during the pending put.
+  const b = {
+    ...inner,
+    put: async (key: string, value: unknown) => {
+      await inner.put(key, value);
+      controller.abort();
+    },
+  };
+  const result = await syncOffline({
+    backend: b,
+    userId: ana,
+    fetcher: async () => res(200, snap(ana, t0)),
+    now: () => t0,
+    signal: controller.signal,
+  });
+  expect(result).toBe("kept");
+  expect(inner.dump().size).toBe(0);
+});
 it("sync does not treat another user's recent copy as fresh", async () => {
   const b = memoryBackend();
   await saveSnapshot(b, snap(ana));

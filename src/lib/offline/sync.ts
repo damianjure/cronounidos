@@ -55,6 +55,13 @@ export async function syncOffline(deps: {
       return "kept";
     if (deps.authorize?.(parsed.data) === false) return "kept";
     await saveSnapshot(deps.backend, parsed.data);
+    // COMP-2: a logout during the put must not leave the private copy behind.
+    // (Only the abort signal: authorize() itself changes the grant that
+    // isCurrent compares, so isCurrent cannot be asked again here.)
+    if (deps.signal?.aborted) {
+      await clearSnapshots(deps.backend);
+      return "kept";
+    }
     return "synced";
   } catch {
     return "kept";
