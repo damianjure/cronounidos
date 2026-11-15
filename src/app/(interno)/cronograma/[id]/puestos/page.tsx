@@ -1,4 +1,5 @@
 import { PositionActions } from "@/components/editor/position-actions";
+import { isUuid } from "@/lib/is-uuid";
 import {
   RequiredLabel,
   RequiredLegend,
@@ -70,7 +71,7 @@ export default async function Positions({
   searchParams: Promise<{ error?: string; ok?: string; disp?: string }>;
 }) {
   const { id } = await params;
-  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  if (!isUuid(id)) notFound();
   const access = await requireAccess();
   if (access.state !== "approved") return null;
   const { data, error } = await access.client.rpc("get_meeting_staffing", {

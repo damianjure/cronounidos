@@ -102,6 +102,11 @@ export default async function History({
         <p className="notice error" role="alert">
           No se pudo leer el historial. Probá de nuevo en un momento.
         </p>
+      ) : !page.rows.length && page.total > 0 ? (
+        <p className="notice" role="status">
+          Esa página no existe: hay {pages} {pages === 1 ? "página" : "páginas"}
+          . <Link href="/administracion/historial">Volver al principio</Link>
+        </p>
       ) : !page.rows.length ? (
         <p className="muted">No hay acciones registradas con esos filtros.</p>
       ) : (

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { isUuid } from "@/lib/is-uuid";
 import { FlashToast } from "@/components/flash-toast";
 import {
   EditorPermissionDeniedError,
@@ -33,7 +34,7 @@ export default async function Editor({
 }) {
   const { id } = await params;
   const query = await searchParams;
-  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  if (!isUuid(id)) notFound();
   let snapshot: Awaited<ReturnType<typeof loadSnapshot>>;
   let catalog: Awaited<ReturnType<typeof loadCatalog>>;
   let access: Awaited<ReturnType<typeof requireAccess>>;

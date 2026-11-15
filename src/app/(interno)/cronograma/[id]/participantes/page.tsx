@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { isUuid } from "@/lib/is-uuid";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
@@ -41,7 +42,7 @@ export default async function Participants({
   searchParams: Promise<{ error?: string; ok?: string }>;
 }) {
   const { id } = await params;
-  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  if (!isUuid(id)) notFound();
   const query = await searchParams;
   const access = await requireAccess();
   if (access.state !== "approved") return null;

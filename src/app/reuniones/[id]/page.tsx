@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { isUuid } from "@/lib/is-uuid";
 import { notFound } from "next/navigation";
 import { publicClient } from "@/lib/supabase/public";
 import { PublicAgenda, type PublicRow } from "@/components/public-agenda";
@@ -12,7 +13,7 @@ export default async function Meeting({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  if (!isUuid(id)) notFound();
   const client = publicClient();
   if (!client) notFound();
   const { data, error } = await client.rpc("public_agenda", { p_meeting: id });
