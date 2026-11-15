@@ -6,6 +6,11 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### T9 / T6 / T4 / T12 · Restos — 15/11/2026 (PR #201 a #209 fusionados en `main`)
+- AUTH-4 (`servicio` ante caída de Supabase), AUTH-5 (rutas públicas sin 503 de texto plano), CRONO-6 (aviso `cleanup=1`), SW-1 (`OfflineSweep` en `/ingresar`), AUTH-3 (cookie `crono-password-reset` de 15 min para fijar contraseña por enlace), VIVO-6 (`newestOnly`), VIVO-5 (el broadcast acepta `interrupted`), AUTH-9/12; AUTH-6 y AUTH-11 quedan por diseño. Sin migraciones nuevas.
+- Verificado con pruebas y `npm run build`; nada probado en pantalla ni en dispositivos; `test:concurrency` y el E2E en vivo no se corrieron.
+- Siguen abiertos (ver `docs/PENDIENTES-DE-REVISION.md`): T4-c (necesita migración y `rls-reviewer`), VIVO-3 resto/4/11/13/15, ADM-2/9/15, COMP-11/2/14, CRONO-7, T1/T2/T7 restos, T8, T10, T11 y el resto de T12; y lo del propietario (panel de Supabase, Samsung, ensayo general).
+
 ### T5 · Equipos desactivados y oráculo — 15/11/2026 (rama `fix/t5-db-activos`)
 
 - **Hecho:** DB-3 y DB-5. Migración aditiva `20261203100000_inactive_team_and_oracle.sql` (cuerpos tomados de la base con todas las migraciones); `rls-reviewer` sin hallazgos. Pruebas de integración en rojo antes (confirmado sin la migración); build, `tsc` y 3566 tests verdes.
