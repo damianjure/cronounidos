@@ -145,6 +145,11 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
     command: Command;
   } | null>(null);
   const mounted = useRef(true);
+  // VIVO-4: only the first server time seeds the clock. Every revalidate brings a
+  // new `initial.serverNow`; depending on it re-subscribed Realtime and rewound
+  // the clock after each «Siguiente».
+  const firstServerNow = useRef(initial.serverNow);
+  const lastFocusRead = useRef(0);
   const denied = useRef(false);
   const supabase = useRef<ReturnType<typeof browserClient> | null>(null);
   const realtimeOk = useRef(false);
@@ -345,8 +350,8 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   }, [apply, applyRelay, initial.meetingId]);
   useEffect(() => {
     mounted.current = true;
-    reference.current = {
-      server: Date.parse(initial.serverNow),
+    reference.current ??= {
+      server: Date.parse(firstServerNow.current),
       local: performance.now(),
     };
     const initialize = setTimeout(() => {
@@ -380,6 +385,10 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       )
         resumedAt.current = performance.now();
       hiddenAt.current = null;
+      // VIVO-11: returning to the tab fires `focus` and `visibilitychange`
+      // together; one read is enough.
+      if (Date.now() - lastFocusRead.current < 500) return;
+      lastFocusRead.current = Date.now();
       void refresh();
     };
     window.addEventListener("online", reconnect);
@@ -455,7 +464,10 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           setTimeout(() => void refresh(), Math.random() * BROADCAST_JITTER_MS);
         })
         .on("broadcast", { event: "live_control" }, () => {
-          if (mounted.current) void refresh();
+          if (!mounted.current) return;
+          // VIVO-11: spread it like the other broadcasts, so every device does
+          // not read at the same instant when control changes hands.
+          setTimeout(() => void refresh(), Math.random() * BROADCAST_JITTER_MS);
         })
         .subscribe((status) => {
           if (mounted.current && status === "CHANNEL_ERROR")
@@ -477,7 +489,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       if (channel) void client.removeChannel(channel);
       if (broadcast) void client.removeChannel(broadcast);
     };
-  }, [initial.meetingId, initial.serverNow, refresh]);
+  }, [initial.meetingId, refresh]);
   useEffect(() => {
     const dialog = stageDialog.current;
     if (!stage || !dialog || dialog.open) return;
