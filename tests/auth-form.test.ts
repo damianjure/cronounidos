@@ -165,3 +165,16 @@ it("sign-up says it once, with or without Google", () => {
     expect(plain.split(NOTE)).toHaveLength(2);
   }
 });
+
+// AUTH-1: older accounts may have a shorter password; the browser must not
+// block the login submit for it. The 10-character rule is for choosing one.
+it("login does not enforce a minimum length, but sign-up and update do", () => {
+  const field = (mode: "login" | "signup" | "update") =>
+    renderToStaticMarkup(
+      createElement(AuthForm, { mode, googleEnabled: false }),
+    ).match(/<input[^>]*name="password"[^>]*>/)?.[0] ?? "";
+  expect(field("login")).not.toContain("minLength");
+  expect(field("login")).not.toContain("minlength");
+  expect(field("signup")).toMatch(/minlength="10"/i);
+  expect(field("update")).toMatch(/minlength="10"/i);
+});

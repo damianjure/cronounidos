@@ -239,3 +239,20 @@ it("rechecks approval despite a recent local copy when force is requested", asyn
   ).toBe("signed-out");
   expect(b.dump().size).toBe(0);
 });
+
+// COMP-1: if writing the new copy fails, the previous good copy must survive
+// (the comment in sync.ts promises it). Clearing first, then putting, lost it.
+it("a failed write keeps the previous good copy", async () => {
+  const b = memoryBackend();
+  await saveSnapshot(b, snap(ana));
+  const failing = {
+    ...b,
+    put: async () => {
+      throw new Error("QuotaExceededError");
+    },
+  };
+  await expect(saveSnapshot(failing, snap(ana, t0 + 5000))).rejects.toThrow(
+    "QuotaExceededError",
+  );
+  expect(await readSnapshot(b, ana, t0 + 6000)).toEqual(snap(ana));
+});

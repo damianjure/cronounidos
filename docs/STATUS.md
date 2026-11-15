@@ -6,6 +6,36 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### T5-a · Ficha de la cuenta y equipos archivados, primer tramo — 15/11/2026 (rama `fix/t1-confirmar-sin-js`, apilada)
+
+- **Hecho:** ADM-1. Guardar la ficha de una cuenta ya no borra sus cargos en equipos archivados (un Responsable incluido): la ficha trae todos los equipos, ofrece solo los activos y reenvía los cargos de los archivados como campos ocultos, con una nota «Cargos en equipos archivados (se conservan al guardar)». Sin migración: `save_member_access_core` ya acepta equipos archivados.
+- **Verificado:** `tests/admin-member-archived-roles.test.ts` (rojo antes, verde después, con un mock que respeta el filtro de la consulta) y `tests/integration/ficha-archived-team.test.ts` sobre PGlite (la base conserva el cargo; sin él, lo borra); `npm run check` en verde.
+- **Falta de T5-a:** ADM-2 (el guardado viejo borra un cargo concedido mientras tanto: pide versión), ADM-3 (permisos derivados revocables suelto), DB-1 (hasta 4 Responsables por equipo, D1), ADM-6/9/12/15, E17 T3, PEND 5. No visto en pantalla. `rls-reviewer` no corrió porque no hay migración ni cambio de RLS; sí hace falta en ADM-3 y DB-1.
+
+### T6 · Copia sin conexión y cierres de sesión, primer tramo — 15/11/2026 (rama `fix/t1-confirmar-sin-js`, apilada)
+
+- **Hecho:** COMP-1 (`saveSnapshot` escribe con un solo `put`: si falla, la copia buena anterior sigue; antes `clear()` + `put()` la perdía) y AUTH-7 (`signOut` oculta la copia sin conexión también cuando el servidor no puede cerrar la sesión; sigue lanzando «No se pudo cerrar la sesión» y no redirige a «Sesión cerrada»).
+- **Verificado:** pruebas nuevas en `tests/offline-store.test.ts` y `tests/auth.test.ts` en rojo antes y verde después; `npm run check` en verde.
+- **Falta de T6:** SW-1 (borrar la copia cuando el servidor cierra la sesión por inactividad, suspensión o desde otro dispositivo; hoy queda hasta 7 días), `onblocked` de `deleteDatabase`, COMP-11 (cabecera «Ingresar» sin red), COMP-2/14/15, AUTH-3, `authorize` después del `await`. No visto en dispositivo.
+
+### T7 · Lo que ve un voluntario, primer tramo — 15/11/2026 (rama `fix/t1-confirmar-sin-js`, apilada)
+
+- **Hecho:** AUTH-1 (el login ya no exige 10 caracteres: quien tiene una clave vieja más corta puede ingresar; sigue vigente al registrarse y al cambiarla) y COMP-3 (`parseNoticeList` descarta una por una las filas de avisos inválidas, así un tipo nuevo en Postgres antes del deploy no tira la bandeja ni el banner del vivo).
+- **Verificado:** pruebas nuevas en `tests/auth-form.test.ts` y `tests/notifications-list.test.ts` en rojo antes y en verde después; `npm run check` en verde (3525 pruebas, build).
+- **Falta de T7:** CONF-1 a 9 y 14, MC-1/MC-2 (feedback propio, decisión D2), D9 (enlazar «Reemplazar»), ICS con `;`. No visto en pantalla.
+
+### T4-a · Vivo robusto, primer tramo — 15/11/2026 (rama `fix/t1-confirmar-sin-js`, apilada sobre T3 y T1)
+
+- **Hecho:** `src/lib/live/run-action.ts` (`runLiveAction`) y el helper `act` de `live-console.tsx` reemplazan el bloque repetido de 8 acciones (ceder, suplente, responder cesión, tomar/soltar/aceptar control, interrumpir, aplicar cambios, reanudar, cerrar el día): borran el aviso anterior al empezar (VIVO-8), muestran el rechazo del servidor y, si la llamada se corta, dicen «No se envió… las acciones no se guardan para después» en vez de fallar sin mensaje; se re-lee la pantalla tras cada intento. `understoodLoss` ahora comprueba `online` (VIVO-12).
+- **Verificado:** `tests/live-run-action.test.ts` (4 casos, en rojo sin el módulo); `npm run check` en verde (3522 pruebas, build).
+- **No verificado / falta de T4-a:** el error «junto al botón» de «Tomar el control» (VIVO-2) sigue en el banner superior; no se corrió `test:concurrency` ni el E2E `live-control.spec.ts` con `setOffline`; el «Sin conexión» de lectura no se borra solo al recuperarse; `safeParse` en `accept` (VIVO-10); re-sincronizar antes de operar. No se vio en pantalla.
+
+### T1 · Confirmar sin JavaScript — 15/11/2026 (rama `fix/t1-confirmar-sin-js`, sobre T3)
+
+- **Hecho:** `ConfirmForm` envía sus controles deshabilitados (`fieldset`) hasta que la página hidrata, así un toque temprano no borra sin preguntar; los 5 borrados de catálogos y contenidos (tipo de actividad, plantilla, tipo de reunión, plantilla de bloque, elemento de la biblioteca) ahora piden confirmar; el checkbox de «Retirar equipo» pasa a `required`. Guarda nueva `tests/danger-buttons-confirm.test.ts`: falla si aparece un botón «danger» fuera de `ConfirmForm` o de un formulario con checkbox de confirmación.
+- **Verificado:** pruebas nuevas en rojo antes y en verde después; `npm run check` en verde (3511 pruebas, build).
+- **Hecho además:** CRONO-4 (los borrados de catálogo con 0 filas ya no dicen «Cambio guardado») y MC-15 (`formNoValidate` en «Confirmar»). **Falta de T1:** el campo `confirmed=1` que exige el servidor, COMP-10, COMP-13, borrar canción (PEND 1) y un solo diálogo compartido por lista; el aspecto del `fieldset` y de los diálogos no se vio en pantalla.
+
 ### T3 · Editor táctil — 15/11/2026 (rama `docs/decisiones-salida-a-prueba`)
 
 - **Hecho:** el agarre del editor vuelve a `touch-action: none` (lo pisaba `manipulation`); el arrastre queda fijo al eje vertical (`lockVerticalAxis`) y «Agregar aquí» se oculta mientras se arrastra (`data-dragging`).
@@ -36,49 +66,49 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 - **Verificado:** `npm run check` en verde (lint 0 errores, tipos, formato, 3495 pruebas, build); `npm run test:rls` 128 archivos / 1427 pruebas; `npm run test:concurrency` 8/8. Supabase local llevado a las 273 migraciones (`migration up --include-all`, aplicaron sin error). E2E completo con sesión: 134 pasan, 21 omitidas, 5 fallan (`main` daba 127/9). Al repetirlos, intercambio (escritorio y móvil) y disponibilidad (móvil) pasaron: intermitentes, anotados en PENDIENTES §4. Crear borrador (móvil) e historial eran specs: la reunión caía en la página 2 del cronograma por los borradores de otro spec en paralelo, y el mensaje vacío del historial aparecía también en una copia oculta durante la navegación; corregidos y 40/40 con `--repeat-each=2` en escritorio y móvil.
 - **No verificado:** ninguna pantalla nueva vista en navegador con sesión, ni en producción ni en una vista previa de Vercel; no se leyeron datos de producción después de aplicar.
 
-### Corrección de defectos del recorrido — fix/e19-editor — 13/11/2026 (rama local, sin push)
+### Corrección de defectos del recorrido — fix/e19-editor — 13/11/2026 (fusionada en `main` con el PR #183)
 
 - **Corregidos:** R-3,R-4,R-5,R-17,R-18,R-24.
 - **Verificación:** pruebas nuevas en tests/e19-recorrido-fixes.test.ts (vistas en rojo y luego en verde): el panel móvil se cierra al borrar la actividad abierta, el menú «…» agrupa sus tres ítems en un solo panel, el editor y el selector dicen «actividad», Nueva reunión sin plantillas explica el camino, el nombre de la serie es un campo con etiqueta y la etiqueta «Bloque predefinido» queda oculta (la clase sr-only no existía en el CSS; ahora sí). Los E2E que citaban «Agregar bloque» se actualizaron sin correrlos.
 - **No verificado:** ningún efecto visual se vio en pantalla (alineación del menú, panel que se cierra, campo de la serie); no se corrieron E2E ni se usó Supabase local; el cierre del panel móvil se comprueba por estructura del código, no con un navegador; «plantilla de bloque» sigue con ese nombre en el menú y el catálogo (decisión del propietario si pasa a «actividad»).
 
-### Corrección de defectos del recorrido — fix/vivo — 13/11/2026 (rama local, sin push)
+### Corrección de defectos del recorrido — fix/vivo — 13/11/2026 (fusionada en `main` con el PR #183)
 
 - **Corregidos:** R-6,R-7,R-8,R-9.
 - **Verificación:** pruebas nuevas (reloj quieto con `interruptedAt`, panel de interrupción, estilo del menú, `closedBy` en vivo y resumen) vistas en rojo y luego en verde; migración `20261128110000`
 - **No verificado:** ningún efecto visual visto en navegador (alineación, scroll bajo la barra fija)
 
-### Corrección de defectos del recorrido — fix/tareas — 13/11/2026 (rama local, sin push)
+### Corrección de defectos del recorrido — fix/tareas — 13/11/2026 (fusionada en `main` con el PR #183)
 
 - **Corregidos:** R-15,R-16.
 - **Verificación:** pruebas nuevas (RPC my_open_tasks sobre PGlite, Inicio con tarea vencida y con lectura fallida, aviso de fecha pasada en el formulario, etiqueta «Vencida» con tono de alerta) vistas en rojo y luego en verde; migración `20261128120000`
 - **No verificado:** ningún efecto visual visto en navegador; R-16 no bloquea crear una tarea ya vencida (solo avisa): decisión de producto si debe bloquearse
 
-### Corrección de defectos del recorrido — fix/reunion-finalizada — 13/11/2026 (rama local, sin push)
+### Corrección de defectos del recorrido — fix/reunion-finalizada — 13/11/2026 (fusionada en `main` con el PR #183)
 
 - **Corregidos:** R-10.
 - **Verificación:** pruebas de Resumen y Puestos (finalizada: sin «Falta elegir responsable» ni «Editar»; abierta: igual que antes) vistas en rojo y luego en verde
 - **No verificado:** no se vio en navegador
 
-### Corrección de defectos del recorrido — fix/feedback — 13/11/2026 (rama local, sin push)
+### Corrección de defectos del recorrido — fix/feedback — 13/11/2026 (fusionada en `main` con el PR #183)
 
 - **Corregidos:** R-19,R-20.
 - **Verificación:** pruebas nuevas (observación sobre reunión cerrada avisa sin mostrar el formulario; RPC feedback_request_mention_options sobre PGlite; la pantalla de Feedback ofrece por solicitud solo los equipos que trabajaron) vistas en rojo y luego en verde; migración `20261128130000`
 - **No verificado:** ningún efecto visual visto en navegador; el estado de la reunión en R-19 se lee de la vista meeting_list
 
-### Corrección de defectos del recorrido — fix/equipo-area — 13/11/2026 (rama local, sin push)
+### Corrección de defectos del recorrido — fix/equipo-area — 13/11/2026 (fusionada en `main` con el PR #183)
 
 - **Corregidos:** R-11,R-12,R-13,R-14,R-25.
 - **Verificación:** pruebas nuevas (página «Equipo del área»: propuesta pendiente con retiro, confirmación con efectos, Administración y equipo vacío; mensaje de Inicio al responder; selector de área sin reuniones) vistas en rojo y luego en verde; sin migraciones
 - **No verificado:** ningún efecto visual visto en navegador; en R-12 la página de Inicio no tiene prueba de render propia (solo el mensaje y la acción); R-13 describe efectos desde lo que hace remove_area_member, sin contar asignaciones reales
 
-### Corrección de defectos del recorrido — fix/eliminar-cuenta — 13/11/2026 (rama local, sin push)
+### Corrección de defectos del recorrido — fix/eliminar-cuenta — 13/11/2026 (fusionada en `main` con el PR #183)
 
 - **Corregidos:** R-21,R-22.
 - **Verificación:** pruebas nuevas (Personas con `?ok=eliminada` muestra la confirmación; la ficha dice «1 forma» / «N formas») vistas en rojo y luego en verde; sin migraciones
 - **No verificado:** ningún efecto visual visto en navegador. **R-23 no se corrigió**: depende del árbol de accesibilidad real tras cargar (esqueleto de `loading.tsx`), no se reproduce en pruebas sin navegador ni lector; sigue abierto en PENDIENTES
 
-### Corrección de defectos del recorrido — fix/editor-y-fixture — 13/11/2026 (rama local, sin push)
+### Corrección de defectos del recorrido — fix/editor-y-fixture — 13/11/2026 (fusionada en `main` con el PR #183)
 
 - **Corregidos:** R-1,R-2.
 - **Verificación:** pruebas nuevas (el editor con reunión inexistente responde «No encontramos esta reunión»; cada rol del fixture se guarda con `save_member_access` real sobre PGlite) vistas en rojo y luego en verde; sin migraciones
@@ -129,7 +159,7 @@ Especificación y registro: [odd/tasks/v2-e21-historial-cierre.md](../odd/tasks/
 ### Panel «Invitar al equipo» del Responsable con el componente de Personas — 13/11/2026 (rama `claude/feat-invitar-equipo-responsable-c6c78a`, sin push)
 
 - «Equipo del área» ya no tiene formulario propio: usa `ProgramInvitations` («Invitar con acceso») con la única opción «Integrante de <equipo>» sobre la nómina. Se retiró `inviteTeamMember`; `inviteProgramAccess` también refresca `/mi-area/equipo`. Sin migraciones ni cambios de RLS: `private.user_may_invite` es la única autoridad (pruebas negativas ya en `tests/integration/v2-invitaciones.test.ts`). Plan: `odd/tasks/invitar-equipo-responsable.md`.
-- Decisión del propietario (13/11/2026): el Responsable también crea personas nuevas. Migración nueva `20261129100000_create_team_person.sql` (RPC `create_team_person`, solo en su equipo, nunca Programa, duplicados por nombre/correo), **sin aplicar a producción**. Panel «¿No está en la lista?» con «Usar esta persona».
+- Decisión del propietario (13/11/2026): el Responsable también crea personas nuevas. Migración nueva `20261129100000_create_team_person.sql` (RPC `create_team_person`, solo en su equipo, nunca Programa, duplicados por nombre/correo), **aplicada a producción con el PR #183 (14/11/2026)** (antes «sin aplicar a producción»). Panel «¿No está en la lista?» con «Usar esta persona».
 - Verificado: `npm run check` y `npm run test:rls` en verde. No visto en navegador ni con E2E.
 
 ### Retirada de `provisionUser` — 13/11/2026 (rama `chore/retirar-provision-user`, desde `docs/consistencia-e18-e20-p11`, sin push)
@@ -213,7 +243,7 @@ Especificación y registro: [odd/tasks/v2-e16-invitaciones-mixtas.md](../odd/tas
 Informe: [informes/RECORRIDOS-V2-2026-11-12.md](informes/RECORRIDOS-V2-2026-11-12.md). No programó: verificó y anotó.
 
 - **Verificado:** `npm run check` verde (2866 pruebas); `test:rls` 990/990; `test:concurrency` 3/3; E2E con sesión 134 pasadas, 20 omitidas, 0 fallas; `offline-identity` 2/2. En navegador (móvil, dos cuentas ficticias): armar y publicar, cancelar borrador, asignar y confirmar, y el vivo (iniciar, suplente, relevo con confirmación, cuenta que no puede cerrar, cierre y feedback a 10 minutos), sin controlador y sin red (simulada en la página).
-- **Producción, solo lectura (con «sí» del propietario):** brecha de despliegue cerrada (186 migraciones iguales al repo); las 3 migraciones de E12 siguen sin aplicar; 3 cuentas, sin accesos viejos sin mapear; asesor de seguridad: 3 avisos WARN (agenda pública intencional, 189 funciones `SECURITY DEFINER` revisadas por `rls-reviewer` sin hallazgos altos ni medios, protección de contraseñas filtradas desactivada).
+- **Producción, solo lectura (con «sí» del propietario):** brecha de despliegue cerrada (186 migraciones iguales al repo); las 3 migraciones de E12 estaban sin aplicar en esa lectura (aplicadas después: producción 273 de 273 el 14/11/2026); 3 cuentas, sin accesos viejos sin mapear; asesor de seguridad: 3 avisos WARN (agenda pública intencional, 189 funciones `SECURITY DEFINER` revisadas por `rls-reviewer` sin hallazgos altos ni medios, protección de contraseñas filtradas desactivada).
 - **No verificado:** VoiceOver sobre «Cargando…» (E14 T6, requiere a una persona); ingreso con Google real (T7, requiere un Supabase de prueba con el proveedor); corte de red real en el vivo; avanzar sin controlador; escritorio y tema oscuro manual; avisos «Canción agregada» y «Disponibilidad actualizada»; que las facultades del único Integrante «se dieron a mano» (no hay registro).
 - **Defectos hallados (Sev. 3, a PENDIENTES):** «Confirmo»/«No puedo» de Inicio no confirman; «Borrador · hay versión publicada» tras publicar; «Suplente del control» repite a la persona; «394 h adelantado» al cerrar una reunión de otro día; el runner E2E ignora los specs que se le pasan. **Corregidos el 13/11/2026** (ver PENDIENTES §2): publicada sin cambios, suplente repetido, «394 h», runner con specs; «Confirmo»/«No puedo» de Inicio ahora responden desde Inicio (13/11/2026; sin navegador ni E2E).
 

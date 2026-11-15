@@ -139,9 +139,13 @@ it("a meeting type needs a real name and deleting one in use is reported", async
     await redirected(() => saveMeetingType(form({ name: "x" }))),
   ).toContain("error=datos");
   expect(insert).not.toHaveBeenCalled();
-  const eq2 = vi.fn().mockResolvedValue({ error: { code: "23503" } });
+  const maybeSingle = vi
+    .fn()
+    .mockResolvedValue({ data: null, error: { code: "23503" } });
   m.from.mockReturnValue({
-    delete: () => ({ eq: () => ({ eq: eq2 }) }),
+    delete: () => ({
+      eq: () => ({ eq: () => ({ select: () => ({ maybeSingle }) }) }),
+    }),
   });
   expect(
     await redirected(() =>

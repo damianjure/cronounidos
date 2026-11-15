@@ -40,7 +40,7 @@ it("escapes text and keeps every line within 75 octets", () => {
       origin: "https://crono.example",
     },
   );
-  expect(ics).toContain("Reunión de domingo\\, especial\; con \\\\ barra");
+  expect(ics).toContain("Reunión de domingo\\, especial\\; con \\\\ barra");
   for (const line of ics.split("\r\n"))
     expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
 });

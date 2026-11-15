@@ -21,7 +21,7 @@ const stamp = (value: string | Date) =>
 const text = (value: string) =>
   value
     .replace(/\\/g, "\\\\")
-    .replace(/;/g, "\;")
+    .replace(/;/g, "\\;")
     .replace(/,/g, "\\,")
     .replace(/\r?\n/g, "\\n");
 // RFC 5545 §3.1: lines over 75 octets continue with CRLF + space.

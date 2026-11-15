@@ -160,10 +160,12 @@ export async function confirmLink(form: FormData) {
 export async function signOut() {
   const c = await serverClient();
   const { error } = await c.auth.signOut();
+  const jar = await cookies();
+  // Hide the offline copy either way: if the server could not close the
+  // session, the person still asked to leave this device.
+  revokedOfflineCookies().forEach((cookie) => jar.set(cookie));
   if (error)
     throw new Error("No se pudo cerrar la sesión. Intentá nuevamente.");
-  const jar = await cookies();
-  revokedOfflineCookies().forEach((cookie) => jar.set(cookie));
   redirect("/salida");
 }
 export async function requestAccess(_form: FormData) {

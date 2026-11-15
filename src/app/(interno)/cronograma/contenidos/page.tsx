@@ -1,3 +1,4 @@
+import { ConfirmForm } from "@/components/confirm-form";
 import { notFound } from "next/navigation";
 import {
   RequiredLabel,
@@ -317,11 +318,19 @@ export default async function Contents({
                         }}
                       />
                     </details>
-                    <form action={deleteCatalogItem}>
+                    <ConfirmForm
+                      action={deleteCatalogItem}
+                      confirm={{
+                        title: "¿Eliminar este elemento?",
+                        description:
+                          "Se borra de la biblioteca y no se puede deshacer.",
+                        confirmLabel: "Eliminar",
+                      }}
+                    >
                       <input type="hidden" name="kind" value={kind} />
                       <input type="hidden" name="id" value={item.id} />
                       <SubmitButton variant="danger">Eliminar</SubmitButton>
-                    </form>
+                    </ConfirmForm>
                   </>
                 )}
               </li>

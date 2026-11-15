@@ -1,3 +1,4 @@
+import { ConfirmForm } from "@/components/confirm-form";
 import { notFound } from "next/navigation";
 import {
   RequiredLabel,
@@ -191,10 +192,18 @@ export default async function Catalogos({
                   />
                 </details>
                 <OverflowMenu label={`Más acciones de ${row.name}`}>
-                  <form action={deleteBlockType}>
+                  <ConfirmForm
+                    action={deleteBlockType}
+                    confirm={{
+                      title: "¿Eliminar este tipo de actividad?",
+                      description:
+                        "No se puede deshacer. Las actividades que ya lo usan no cambian.",
+                      confirmLabel: "Eliminar tipo",
+                    }}
+                  >
                     <input type="hidden" name="id" value={row.id} />
                     <SubmitButton variant="danger">Eliminar tipo</SubmitButton>
-                  </form>
+                  </ConfirmForm>
                 </OverflowMenu>
               </li>
             );
@@ -340,12 +349,20 @@ export default async function Catalogos({
                 </details>
               </details>
               <OverflowMenu label={`Más acciones de ${row.name}`}>
-                <form action={deleteTemplate}>
+                <ConfirmForm
+                  action={deleteTemplate}
+                  confirm={{
+                    title: "¿Eliminar esta plantilla?",
+                    description:
+                      "No se puede deshacer. Las reuniones ya creadas con ella no cambian.",
+                    confirmLabel: "Eliminar plantilla",
+                  }}
+                >
                   <input type="hidden" name="id" value={row.id} />
                   <SubmitButton variant="danger">
                     Eliminar plantilla
                   </SubmitButton>
-                </form>
+                </ConfirmForm>
               </OverflowMenu>
             </li>
           ))}
@@ -381,10 +398,17 @@ export default async function Catalogos({
                 <SubmitButton variant="outline">Guardar</SubmitButton>
               </form>
               <OverflowMenu label={`Más acciones de ${row.name}`}>
-                <form action={deleteMeetingType}>
+                <ConfirmForm
+                  action={deleteMeetingType}
+                  confirm={{
+                    title: "¿Eliminar este tipo de reunión?",
+                    description: "No se puede deshacer.",
+                    confirmLabel: "Eliminar tipo",
+                  }}
+                >
                   <input type="hidden" name="id" value={row.id} />
                   <SubmitButton variant="danger">Eliminar tipo</SubmitButton>
-                </form>
+                </ConfirmForm>
               </OverflowMenu>
             </li>
           ))}
@@ -538,10 +562,17 @@ export default async function Catalogos({
             {blockTemplates.data?.map((row) => (
               <li key={row.id} className="catalog-item">
                 <span>{row.name}</span>
-                <form action={deleteBlockTemplate}>
+                <ConfirmForm
+                  action={deleteBlockTemplate}
+                  confirm={{
+                    title: "¿Eliminar esta plantilla de bloque?",
+                    description: "No se puede deshacer.",
+                    confirmLabel: "Eliminar",
+                  }}
+                >
                   <input type="hidden" name="id" value={row.id} />
                   <SubmitButton variant="danger">Eliminar</SubmitButton>
-                </form>
+                </ConfirmForm>
               </li>
             ))}
           </ul>

@@ -77,12 +77,16 @@ export async function deleteBlockType(form: FormData) {
   const a = await editorContext();
   const id = idSchema.safeParse(form.get("id"));
   if (!id.success) redirect("/cronograma/catalogos?error=datos");
-  const { error } = await a.client
+  const { data, error } = await a.client
     .from("block_types")
     .delete()
     .eq("org_id", a.orgId)
-    .eq("id", id.data);
+    .eq("id", id.data)
+    .select("id")
+    .maybeSingle();
+  // 0 rows (already gone, or RLS filtered it) is not a saved change.
   if (error) redirect("/cronograma/catalogos?error=uso");
+  if (!data) redirect("/cronograma/catalogos?error=conflicto");
   done("tipo");
 }
 
@@ -180,12 +184,16 @@ export async function deleteTemplate(form: FormData) {
   const a = await editorContext();
   const id = idSchema.safeParse(form.get("id"));
   if (!id.success) redirect("/cronograma/catalogos?error=datos");
-  const { error } = await a.client
+  const { data, error } = await a.client
     .from("meeting_templates")
     .delete()
     .eq("org_id", a.orgId)
-    .eq("id", id.data);
+    .eq("id", id.data)
+    .select("id")
+    .maybeSingle();
+  // 0 rows (already gone, or RLS filtered it) is not a saved change.
   if (error) redirect("/cronograma/catalogos?error=uso");
+  if (!data) redirect("/cronograma/catalogos?error=conflicto");
   done("plantilla");
 }
 
@@ -295,12 +303,16 @@ export async function deleteMeetingType(form: FormData) {
   const a = await editorContext();
   const id = idSchema.safeParse(form.get("id"));
   if (!id.success) redirect("/cronograma/catalogos?error=datos");
-  const { error } = await a.client
+  const { data, error } = await a.client
     .from("meeting_types")
     .delete()
     .eq("org_id", a.orgId)
-    .eq("id", id.data);
+    .eq("id", id.data)
+    .select("id")
+    .maybeSingle();
+  // 0 rows (already gone, or RLS filtered it) is not a saved change.
   if (error) redirect("/cronograma/catalogos?error=uso");
+  if (!data) redirect("/cronograma/catalogos?error=conflicto");
   revalidatePath("/cronograma/nueva");
   redirect("/cronograma/catalogos?tipoReunion=1");
 }

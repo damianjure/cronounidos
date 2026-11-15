@@ -48,6 +48,7 @@ import { LyricsUpdatedSignal } from "@/components/live/lyrics-updated-signal";
 import { sendClientEvent } from "@/lib/client-beacon";
 import { driftMs, updateLatencyMs } from "@/lib/live/diagnostics";
 import { liveReadFailure } from "@/lib/live/errors";
+import { runLiveAction } from "@/lib/live/run-action";
 import { nextStep, partIndicator, runningPart } from "@/lib/program/parts";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import { StageControls } from "./stage-controls";
@@ -485,16 +486,22 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       if (mounted.current) setPending(false);
     }
   }
-  async function handOver(userId: string) {
-    if (pending || !online || !userId) return;
+  // Every live action goes through here: see runLiveAction.
+  async function act(
+    call: () => Promise<{ ok: true } | { ok: false; message: string }>,
+    onOk?: () => void,
+  ): Promise<void> {
     setPending(true);
     try {
-      const result = await handOverLive(initial.meetingId, userId);
-      if (!result.ok) setMessage(result.message);
-      await refresh();
+      const result = await runLiveAction({ call, setMessage, refresh });
+      if (result?.ok) onOk?.();
     } finally {
       if (mounted.current) setPending(false);
     }
+  }
+  async function handOver(userId: string) {
+    if (pending || !online || !userId) return;
+    await act(() => handOverLive(initial.meetingId, userId));
   }
   const running = snapshot?.status === "running";
   const iControl = Boolean(control?.isMe);
@@ -540,73 +547,39 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   }, [running, iControl, canOperate, initial.meetingId, applyRelay]);
   async function chooseSubstitute(userId: string) {
     if (pending || !online) return;
-    setPending(true);
-    try {
-      const result = await setLiveSubstitute(initial.meetingId, userId || null);
-      if (!result.ok) setMessage(result.message);
-      await refresh();
-    } finally {
-      if (mounted.current) setPending(false);
-    }
+    await act(() => setLiveSubstitute(initial.meetingId, userId || null));
   }
   async function answerHandover(answer: "accept" | "decline") {
     if (pending || !online) return;
-    setPending(true);
-    try {
-      const result = await answerLiveHandover(initial.meetingId, answer);
-      if (!result.ok) setMessage(result.message);
-      await refresh();
-    } finally {
-      if (mounted.current) setPending(false);
-    }
+    await act(() => answerLiveHandover(initial.meetingId, answer));
   }
   async function changeControl(action: "take" | "release" | "accept") {
     if (pending || !online) return;
-    setPending(true);
     setConfirmTake(false);
-    try {
-      const result = await controlLive(
+    await act(() =>
+      controlLive(
         initial.meetingId,
         action,
         action === "take" ? (control?.takenAt ?? null) : undefined,
-      );
-      if (!result.ok) setMessage(result.message);
-      await refresh();
-    } finally {
-      if (mounted.current) setPending(false);
-    }
+      ),
+    );
   }
   async function interrupt(
     action: "request" | "answer" | "confirm" | "cancel",
     choice?: "finish" | "interrupt" | null,
   ) {
     if (pending || !online) return;
-    setPending(true);
-    try {
-      const result = await interruptLive(initial.meetingId, action, choice);
-      if (!result.ok) setMessage(result.message);
-      await refresh();
-    } finally {
-      if (mounted.current) setPending(false);
-    }
+    await act(() => interruptLive(initial.meetingId, action, choice));
   }
   async function applyChanges(includeCurrent: boolean) {
-    if (pending || !online || !pendingChanges?.revisionId) return;
-    setPending(true);
-    try {
-      const result = await applyLiveChanges(
-        initial.meetingId,
-        pendingChanges.revisionId,
-        includeCurrent,
-      );
-      if (!result.ok) setMessage(result.message);
-      await refresh();
-    } finally {
-      if (mounted.current) setPending(false);
-    }
+    const revisionId = pendingChanges?.revisionId;
+    if (pending || !online || !revisionId) return;
+    await act(() =>
+      applyLiveChanges(initial.meetingId, revisionId, includeCurrent),
+    );
   }
   async function understoodLoss() {
-    if (pending) return;
+    if (pending || !online) return;
     setPending(true);
     try {
       await dismissControlLoss(initial.meetingId);
@@ -619,36 +592,27 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
     if (pending || !online || !resumeOptions) return;
     const continuing = resumeOptions.interrupted?.id === resumeChoice;
     const minutes = Number(resumeMinutes);
-    setPending(true);
-    try {
-      const result = await resumeLive(
-        initial.meetingId,
-        resumeChoice && resumeChoice !== "none" ? resumeChoice : null,
-        continuing && resumeMinutes !== "" && minutes > 0
-          ? Math.round(minutes * 60)
-          : null,
-      );
-      if (!result.ok) setMessage(result.message);
-      else {
+    await act(
+      () =>
+        resumeLive(
+          initial.meetingId,
+          resumeChoice && resumeChoice !== "none" ? resumeChoice : null,
+          continuing && resumeMinutes !== "" && minutes > 0
+            ? Math.round(minutes * 60)
+            : null,
+        ),
+      () => {
         setResumeChoice("");
         setResumeMinutes("");
-      }
-      await refresh();
-    } finally {
-      if (mounted.current) setPending(false);
-    }
+      },
+    );
   }
   async function closeDay() {
     if (pending || !online || !closeDayAck) return;
-    setPending(true);
-    try {
-      const result = await closeInterruptedLive(initial.meetingId);
-      if (!result.ok) setMessage(result.message);
-      else setCloseDayAck(false);
-      await refresh();
-    } finally {
-      if (mounted.current) setPending(false);
-    }
+    await act(
+      () => closeInterruptedLive(initial.meetingId),
+      () => setCloseDayAck(false),
+    );
   }
   if (!snapshot) {
     if (accessDenied)

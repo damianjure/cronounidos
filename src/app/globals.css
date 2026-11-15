@@ -5612,3 +5612,13 @@ h3:has(> .pill) {
   border-color: var(--accent);
   font-weight: var(--weight-strong);
 }
+
+/* ConfirmForm wraps its controls in a fieldset to disable them before
+   hydration; the box itself must not show. */
+.confirm-fieldset {
+  display: contents;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
