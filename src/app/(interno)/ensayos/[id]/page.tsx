@@ -4,7 +4,12 @@ import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { dateLabel } from "@/lib/date-label";
 import { snapshotSchema } from "@/lib/editor/model";
-import { INVITATION_LABEL, privacyLine, programTimes } from "@/lib/rehearsal";
+import {
+  INVITATION_LABEL,
+  knownRehearsalMessage,
+  privacyLine,
+  programTimes,
+} from "@/lib/rehearsal";
 import { SubmitButton } from "@/components/submit-button";
 import { DateTile } from "@/components/date-tile";
 import { StatusPill } from "@/components/status-pill";
@@ -85,19 +90,21 @@ export default async function Rehearsal({
     blocks.map((b) => b.durationSeconds),
   );
   const closed = m.status === "finished" || m.status === "cancelled";
+  const okMessage = knownRehearsalMessage(query.ok);
+  const errorMessage = knownRehearsalMessage(query.error);
   return (
     <>
       <Link className="back-link" href="/ensayos">
         Ensayos
       </Link>
-      {query.ok ? (
+      {query.ok && (query.ok === "creado" || okMessage) ? (
         <p className="notice" role="status">
-          {query.ok === "creado" ? "Ensayo creado." : query.ok}
+          {query.ok === "creado" ? "Ensayo creado." : okMessage}
         </p>
       ) : null}
       {query.error ? (
         <p className="notice error" role="alert">
-          {query.error}
+          {errorMessage ?? "No se pudo completar la acción."}
         </p>
       ) : null}
       <div className="page-heading">

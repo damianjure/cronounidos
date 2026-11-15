@@ -1,5 +1,10 @@
 import { expect, it } from "vitest";
-import { privacyLine, programTimes, rehearsalError } from "@/lib/rehearsal";
+import {
+  knownRehearsalMessage,
+  privacyLine,
+  programTimes,
+  rehearsalError,
+} from "@/lib/rehearsal";
 
 it("dice en texto quién ve el ensayo", () => {
   expect(privacyLine("Música")).toBe(
@@ -19,4 +24,15 @@ it("traduce los errores de la base y no filtra mensajes crudos", () => {
   expect(rehearsalError("boom: secret detail")).toBe(
     "No se pudo guardar. Intentá de nuevo.",
   );
+});
+
+it("CONF-9: solo repite mensajes que la propia app produce", () => {
+  expect(knownRehearsalMessage("Invitación enviada.")).toBe(
+    "Invitación enviada.",
+  );
+  expect(knownRehearsalMessage(rehearsalError("lo que sea"))).toBeTruthy();
+  expect(
+    knownRehearsalMessage("Llamá al 555-1234 para cobrar tu premio"),
+  ).toBeNull();
+  expect(knownRehearsalMessage(undefined)).toBeNull();
 });
