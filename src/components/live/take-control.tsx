@@ -7,6 +7,7 @@ export function TakeControl({
   pending,
   confirming,
   controllerName,
+  error = null,
   onAsk,
   onCancel,
   onConfirm,
@@ -15,6 +16,8 @@ export function TakeControl({
   pending: boolean;
   confirming: boolean;
   controllerName: string | null;
+  // The server's refusal, shown here and not only in the page banner.
+  error?: string | null;
   onAsk: () => void;
   onCancel: () => void;
   onConfirm: () => void;
@@ -24,12 +27,18 @@ export function TakeControl({
       Sin conexión: no se puede tomar el control hasta que vuelva la red.
     </p>
   );
+  const refusal = error && (
+    <p role="alert" className="notice error">
+      {error}
+    </p>
+  );
   return confirming ? (
     <>
       <p>
         ¿Tomar el control? La otra persona dejará de poder avanzar la reunión.
       </p>
       {reason}
+      {refusal}
       <Button disabled={pending || !online} onClick={onConfirm}>
         Sí, tomar el control
       </Button>{" "}
@@ -44,6 +53,7 @@ export function TakeControl({
         avanzar.
       </p>
       {reason}
+      {refusal}
       <Button variant="outline" disabled={!online} onClick={onAsk}>
         Tomar el control
       </Button>

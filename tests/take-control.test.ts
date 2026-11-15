@@ -39,3 +39,18 @@ it("online, both buttons work and no offline reason shows", () => {
   }
   expect(render({}).includes("Ana tiene el control")).toBe(true);
 });
+
+// VIVO-2: the server's refusal must show next to the button, not only in the
+// banner at the top of the page (out of sight on a phone).
+it("shows the server's refusal right next to the button, in both states", () => {
+  for (const confirming of [false, true]) {
+    const html = render({
+      confirming,
+      error: "Para tomar el control tenés que estar confirmado.",
+    });
+    expect(html).toMatch(
+      /<p[^>]*role="alert"[^>]*>Para tomar el control tenés que estar confirmado\.<\/p>/,
+    );
+  }
+  expect(render({})).not.toContain('role="alert"');
+});
