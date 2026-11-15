@@ -24,6 +24,9 @@ const errorMessages: Record<string, string> = {
   fechas: "Elegí al menos una fecha que no haya pasado.",
   permiso: "No tenés permiso para consultar a este equipo.",
   guardar: "No se pudo guardar. Intentá de nuevo.",
+  asignada:
+    "Esa persona ya está asignada en esa fecha: no hace falta consultar.",
+  noconsultada: "Esa fecha ya no está entre las consultas de esa persona.",
 };
 const teams = z.array(z.object({ teamId: z.uuid(), name: z.string() }));
 const board = z.array(

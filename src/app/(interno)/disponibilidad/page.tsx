@@ -16,7 +16,7 @@ import {
   respondAvailability,
 } from "./actions";
 import { answerLabel } from "@/lib/availability/dates";
-import { dateLabel } from "@/lib/date-label";
+import { dateLabel, timeLabel } from "@/lib/date-label";
 import { argentinaDate } from "@/lib/schedule-list";
 const okMessages: Record<string, string> = {
   agregado: "Días guardados. Planificación los verá al asignar.",
@@ -339,12 +339,10 @@ export default async function Availability({
                         ? "No disponible (por tu ausencia cargada)"
                         : answerLabel[r.answer]}
                       {r.responded_at && !r.auto_absence
-                        ? ` · Respuesta guardada · ${new Date(
+                        ? ` · Respuesta guardada · ${timeLabel(
                             r.responded_at,
-                          ).toLocaleTimeString("es-AR", {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}`
+                            "America/Argentina/Buenos_Aires",
+                          )}`
                         : ""}
                     </p>
                   </div>
