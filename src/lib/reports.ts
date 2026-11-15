@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { freeTimeLabel } from "@/lib/agenda/model";
 import { argentinaDate } from "@/lib/schedule-list";
-const isoDay = /^\d{4}-\d{2}-\d{2}$/;
+import { orderedRange } from "@/lib/iso-day";
 // Report period from the query, defaulting to the last 90 days.
 export function reportRange(
   query: { desde?: string; hasta?: string },
@@ -9,10 +9,8 @@ export function reportRange(
 ) {
   const today = argentinaDate(now);
   const ninety = argentinaDate(new Date(now.getTime() - 90 * 86400000));
-  return {
-    from: query.desde && isoDay.test(query.desde) ? query.desde : ninety,
-    to: query.hasta && isoDay.test(query.hasta) ? query.hasta : today,
-  };
+  const range = orderedRange(query.desde, query.hasta);
+  return { from: range.from ?? ninety, to: range.to ?? today };
 }
 // Rows returned by public.timing_report(): finished meetings, frozen plan.
 export const timingReport = z.array(

@@ -92,7 +92,7 @@ beforeEach(() => {
       select: () => query,
       eq: () => query,
       order: async () => result,
-      single: async () => result,
+      maybeSingle: async () => result,
     };
     return query;
   });
@@ -208,7 +208,7 @@ it("membresía nombra la FK de organizations porque area_roles abre un segundo c
       },
       eq: () => query,
       order: async () => result,
-      single: async () => result,
+      maybeSingle: async () => result,
     };
     return query;
   });
@@ -232,7 +232,7 @@ it("verifica identidad primero y consulta membresía/perfil en paralelo sin cach
       select: () => q,
       eq: () => q,
       order: () => wait({ data: [{ org_id: "org-a" }], error: null }),
-      single: () => wait({ data: { approved_at: "2026-10-14" }, error: null }),
+      maybeSingle: () => wait({ data: { approved_at: "2026-10-14" }, error: null }),
     };
     expect(["memberships", "profiles"]).toContain(table);
     return q;
@@ -261,7 +261,7 @@ it("membresía aprobada pero perfil sin aprobación exige aprobación", async ()
       select: () => q,
       eq: () => q,
       order: async () => result,
-      single: async () => result,
+      maybeSingle: async () => result,
     };
     return q;
   });
@@ -307,7 +307,7 @@ it("error de RLS/schema no se silencia como lista vacía", async () => {
     select: () => q,
     eq: () => q,
     order: async () => ({ data: null, error: { message: "schema" } }),
-    single: async () => ({ data: null, error: null }),
+    maybeSingle: async () => ({ data: null, error: null }),
   };
   mocks.from.mockReturnValue(q);
   await expect(accessContext()).rejects.toThrow("consultar la membresía");
@@ -455,7 +455,7 @@ it("membresía vacía y perfil válido sigue pendiente", async () => {
       select: () => q,
       eq: () => q,
       order: async () => result,
-      single: async () => result,
+      maybeSingle: async () => result,
     };
     return q;
   });
@@ -471,7 +471,7 @@ it("error de perfil no se silencia", async () => {
       select: () => q,
       eq: () => q,
       order: async () => result,
-      single: async () => result,
+      maybeSingle: async () => result,
     };
     return q;
   });
@@ -927,4 +927,21 @@ it("si la clave se rechaza, no se cierra ninguna sesión", async () => {
   });
   await authAction("update", { message: "" }, form());
   expect(mocks.signout).not.toHaveBeenCalled();
+});
+
+it("una cuenta sin fila de perfil queda pendiente, no rompe la página (AUTH-2)", async () => {
+  mocks.from.mockImplementation((table: string) => {
+    const result =
+      table === "memberships"
+        ? { data: [{ org_id: "org", status: "approved" }], error: null }
+        : { data: null, error: null };
+    const q = {
+      select: () => q,
+      eq: () => q,
+      order: async () => result,
+      maybeSingle: async () => result,
+    };
+    return q;
+  });
+  expect(await accessContext()).toMatchObject({ state: "pending" });
 });

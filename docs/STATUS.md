@@ -8,8 +8,8 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ### T9 · Errores que salen como 500 — 15/11/2026 (rama `fix/t9-errores-500`, apilada sobre #192)
 
-- **Hecho:** CRONO-14 y MC-13 (parcial), MC-3, CRONO-3, ADM-10. 3543 tests verdes, `tsc` limpio.
-- **No verificado:** nada probado en pantalla; MC-3, CRONO-3 y ADM-10 sin prueba propia. **Falta de T9:** CRONO-1, 2, 6, 7; MC-13 (`titleHasDate`); AUTH-2, 4, 5, 6; COMP-9.
+- **Hecho:** CRONO-14 y MC-13 (parcial), MC-3, CRONO-3, ADM-10, COMP-9, AUTH-2. 3543 tests verdes, `tsc` limpio.
+- **No verificado:** nada probado en pantalla; MC-3, CRONO-3 y ADM-10 sin prueba propia. **Falta de T9:** CRONO-1, 2, 6, 7; MC-13 (`titleHasDate`); AUTH-4, 5, 6.
 
 ### T7 · Confirmaciones — 15/11/2026 (rama `fix/t7-confirmaciones`, apilada sobre #191)
 
