@@ -104,6 +104,15 @@ export const assignmentNotice = z.object({
   read_at: z.string().nullable(),
 });
 export const assignmentNoticeList = z.array(assignmentNotice);
+// Row by row: a notice kind that Postgres knows before this build does (a
+// deploy order accident) must not hide the rest of the inbox.
+export function parseNoticeList(data: unknown): AssignmentNotice[] {
+  if (!Array.isArray(data)) return [];
+  return data.flatMap((row) => {
+    const parsed = assignmentNotice.safeParse(row);
+    return parsed.success ? [parsed.data] : [];
+  });
+}
 export type AssignmentNotice = z.infer<typeof assignmentNotice>;
 const when = (date: string, time?: string) =>
   [dateLabel(date), time].filter(Boolean).join(" · ");

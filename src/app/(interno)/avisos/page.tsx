@@ -7,7 +7,7 @@ import { NoticeCountSync } from "@/components/notice-bell";
 import { dateTimeLabel } from "@/lib/date-label";
 import { confirmationLabels } from "@/lib/confirmations/model";
 import {
-  assignmentNoticeList,
+  parseNoticeList,
   canRespond,
   isPlannerNotice,
   noticeLink,
@@ -60,9 +60,8 @@ export default async function Notices({
     .select("id,kind,assignment_id,meeting_id,payload_json,created_at,read_at")
     .order("created_at", { ascending: false })
     .limit(50);
-  const notices = assignmentNoticeList.safeParse(result.data);
-  if (result.error || !notices.success)
-    throw new Error("No se pudieron cargar tus avisos.");
+  if (result.error) throw new Error("No se pudieron cargar tus avisos.");
+  const notices = { data: parseNoticeList(result.data) };
   const answerable = [
     ...new Set(
       notices.data

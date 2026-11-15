@@ -91,7 +91,7 @@ export function AuthForm({
                   .filter(Boolean)
                   .join(" ") || undefined
               }
-              minLength={10}
+              minLength={mode === "login" ? undefined : 10}
               maxLength={128}
               autoComplete={
                 mode === "login" ? "current-password" : "new-password"

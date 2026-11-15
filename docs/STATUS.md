@@ -6,6 +6,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### T7 · Lo que ve un voluntario, primer tramo — 15/11/2026 (rama `fix/t1-confirmar-sin-js`, apilada)
+
+- **Hecho:** AUTH-1 (el login ya no exige 10 caracteres: quien tiene una clave vieja más corta puede ingresar; sigue vigente al registrarse y al cambiarla) y COMP-3 (`parseNoticeList` descarta una por una las filas de avisos inválidas, así un tipo nuevo en Postgres antes del deploy no tira la bandeja ni el banner del vivo).
+- **Verificado:** pruebas nuevas en `tests/auth-form.test.ts` y `tests/notifications-list.test.ts` en rojo antes y en verde después; `npm run check` en verde (3525 pruebas, build).
+- **Falta de T7:** CONF-1 a 9 y 14, MC-1/MC-2 (feedback propio, decisión D2), D9 (enlazar «Reemplazar»), ICS con `;`. No visto en pantalla.
+
 ### T4-a · Vivo robusto, primer tramo — 15/11/2026 (rama `fix/t1-confirmar-sin-js`, apilada sobre T3 y T1)
 
 - **Hecho:** `src/lib/live/run-action.ts` (`runLiveAction`) y el helper `act` de `live-console.tsx` reemplazan el bloque repetido de 8 acciones (ceder, suplente, responder cesión, tomar/soltar/aceptar control, interrumpir, aplicar cambios, reanudar, cerrar el día): borran el aviso anterior al empezar (VIVO-8), muestran el rechazo del servidor y, si la llamada se corta, dicen «No se envió… las acciones no se guardan para después» en vez de fallar sin mensaje; se re-lee la pantalla tras cada intento. `understoodLoss` ahora comprueba `online` (VIVO-12).

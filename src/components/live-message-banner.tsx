@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { browserClient } from "@/lib/supabase/browser";
 import {
   LIVE_BANNER_MINUTES,
-  assignmentNoticeList,
+  parseNoticeList,
   latestLiveMessage,
   type AssignmentNotice,
 } from "@/lib/notifications/model";
@@ -38,9 +38,8 @@ export function LiveMessageBanner() {
         .gte("created_at", since)
         .order("created_at", { ascending: false })
         .limit(5);
-      const parsed = assignmentNoticeList.safeParse(data ?? []);
-      if (active && parsed.success)
-        setNotice(latestLiveMessage(parsed.data, Date.now()));
+      if (active)
+        setNotice(latestLiveMessage(parseNoticeList(data), Date.now()));
     }
     async function connect() {
       const { data } = await client.auth.getSession();
