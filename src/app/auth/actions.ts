@@ -14,6 +14,7 @@ import { checkNewPassword, closeOtherSessions } from "@/lib/password-check";
 import { supabaseConfig } from "@/lib/env";
 import { accessRequestOrgSlug } from "@/lib/access-request";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
+const RESET_MARK = "crono-password-reset";
 export type AuthResult = FormResult;
 export async function authAction(
   mode: string,
@@ -116,6 +117,8 @@ export async function authAction(
   // asks for the new password only (never the email again).
   const client = await serverClient();
   const jar = await cookies();
+  if (!jar.get(RESET_MARK))
+    return { message: "El enlace expiró. Solicitá uno nuevo." };
   revokedOfflineCookies().forEach((cookie) => jar.set(cookie));
   const {
     data: { user },
@@ -136,6 +139,7 @@ export async function authAction(
   // Whoever else had this account open (a lost phone, a shared computer, someone
   // who guessed the old password) is signed out; this session stays.
   await closeOtherSessions(client);
+  jar.delete(RESET_MARK);
   redirect("/inicio");
 }
 // The step that actually uses the one-time link. It is a form POST on purpose:
@@ -162,7 +166,20 @@ export async function confirmLink(form: FormData) {
         ? "/ingresar?error=servicio"
         : "/ingresar?error=enlace",
     );
-  redirect(CONFIRM_COPY[link.type].next);
+  const next = CONFIRM_COPY[link.type].next;
+  // AUTH-3: only a verified recovery/invite link may reach the password form;
+  // a plain open or stolen session has no such mark and must use changePassword.
+  if (next === "/actualizar-clave")
+    jar.set({
+      name: RESET_MARK,
+      value: "1",
+      maxAge: 15 * 60,
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+    });
+  redirect(next);
 }
 export async function signOut() {
   const c = await serverClient();
