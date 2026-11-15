@@ -104,23 +104,25 @@ export default async function Material({
                     {r.by ? ` por ${r.by}` : ""}
                   </span>
                 )}
-                {r.status === "pending" && (
-                  <div className="editor-toolbar">
-                    {(
-                      [
-                        ["reviewed", "Revisé la letra"],
-                        ["propresenter", "Actualicé en ProPresenter"],
-                      ] as const
-                    ).map(([via, label]) => (
-                      <form action={markLyricsReviewed} key={via}>
-                        <input type="hidden" name="meetingId" value={id} />
-                        <input type="hidden" name="songId" value={r.songId} />
-                        <input type="hidden" name="via" value={via} />
-                        <SubmitButton variant="outline">{label}</SubmitButton>
-                      </form>
-                    ))}
-                  </div>
-                )}
+                {r.status === "pending" &&
+                  caps.canMark &&
+                  !view.data.locked && (
+                    <div className="editor-toolbar">
+                      {(
+                        [
+                          ["reviewed", "Revisé la letra"],
+                          ["propresenter", "Actualicé en ProPresenter"],
+                        ] as const
+                      ).map(([via, label]) => (
+                        <form action={markLyricsReviewed} key={via}>
+                          <input type="hidden" name="meetingId" value={id} />
+                          <input type="hidden" name="songId" value={r.songId} />
+                          <input type="hidden" name="via" value={via} />
+                          <SubmitButton variant="outline">{label}</SubmitButton>
+                        </form>
+                      ))}
+                    </div>
+                  )}
               </li>
             ))}
           </ul>
