@@ -149,9 +149,11 @@ export default async function AdminMemberCard({
             ? "Para eliminar la cuenta tenés que marcar la confirmación."
             : flags.error === "eliminar"
               ? "No se pudo eliminar la cuenta."
-              : flags.error === "limite"
-                ? "Un equipo puede tener hasta 4 Responsables. Quitá a alguien de ese equipo antes de sumar otra persona."
-                : "No se pudo guardar la ficha. Revisá los datos e intentá de nuevo."}
+              : flags.error === "cambio"
+                ? "Los cargos de esta persona cambiaron mientras tenías la ficha abierta (por ejemplo, aceptó una propuesta). No guardamos nada: revisá lo nuevo y volvé a intentar."
+                : flags.error === "limite"
+                  ? "Un equipo puede tener hasta 4 Responsables. Quitá a alguien de ese equipo antes de sumar otra persona."
+                  : "No se pudo guardar la ficha. Revisá los datos e intentá de nuevo."}
         </p>
       )}
       {flags.ok && (
@@ -162,6 +164,15 @@ export default async function AdminMemberCard({
       <form action={saveMemberAccess} className="panel">
         <input type="hidden" name="orgId" value={a.orgId} />
         <input type="hidden" name="userId" value={userId} />
+        <input
+          type="hidden"
+          name="expected"
+          value={JSON.stringify(
+            Object.fromEntries(
+              (areaRoles.data ?? []).map((r) => [r.team_id, r.level]),
+            ),
+          )}
+        />
         <h2>1. Persona del directorio</h2>
         <label className="field">
           Vincular con

@@ -72,3 +72,17 @@ it("propagates a failed Admin check", async () => {
   await expect(saveMemberAccess(form())).rejects.toThrow("Necesitás permiso");
   expect(m.rpc).not.toHaveBeenCalled();
 });
+it("con `expected` usa la versión comprobada y avisa si los cargos cambiaron (ADM-2)", async () => {
+  const expected = JSON.stringify({ [team]: "collaborator" });
+  await expect(saveMemberAccess(form({ expected }))).rejects.toThrow(
+    "redirect:",
+  );
+  expect(m.rpc).toHaveBeenCalledWith(
+    "save_member_access_checked",
+    expect.objectContaining({ p_expected: { [team]: "collaborator" } }),
+  );
+  m.rpc.mockResolvedValue({ error: { message: "Roles changed" } });
+  await expect(saveMemberAccess(form({ expected }))).rejects.toThrow(
+    `redirect:/administracion/personas/${user}?error=cambio`,
+  );
+});
