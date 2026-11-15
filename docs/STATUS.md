@@ -6,6 +6,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### T5-a · Ficha de la cuenta y equipos archivados, primer tramo — 15/11/2026 (rama `fix/t1-confirmar-sin-js`, apilada)
+
+- **Hecho:** ADM-1. Guardar la ficha de una cuenta ya no borra sus cargos en equipos archivados (un Responsable incluido): la ficha trae todos los equipos, ofrece solo los activos y reenvía los cargos de los archivados como campos ocultos, con una nota «Cargos en equipos archivados (se conservan al guardar)». Sin migración: `save_member_access_core` ya acepta equipos archivados.
+- **Verificado:** `tests/admin-member-archived-roles.test.ts` (rojo antes, verde después, con un mock que respeta el filtro de la consulta) y `tests/integration/ficha-archived-team.test.ts` sobre PGlite (la base conserva el cargo; sin él, lo borra); `npm run check` en verde.
+- **Falta de T5-a:** ADM-2 (el guardado viejo borra un cargo concedido mientras tanto: pide versión), ADM-3 (permisos derivados revocables suelto), DB-1 (hasta 4 Responsables por equipo, D1), ADM-6/9/12/15, E17 T3, PEND 5. No visto en pantalla. `rls-reviewer` no corrió porque no hay migración ni cambio de RLS; sí hace falta en ADM-3 y DB-1.
+
 ### T6 · Copia sin conexión y cierres de sesión, primer tramo — 15/11/2026 (rama `fix/t1-confirmar-sin-js`, apilada)
 
 - **Hecho:** COMP-1 (`saveSnapshot` escribe con un solo `put`: si falla, la copia buena anterior sigue; antes `clear()` + `put()` la perdía) y AUTH-7 (`signOut` oculta la copia sin conexión también cuando el servidor no puede cerrar la sesión; sigue lanzando «No se pudo cerrar la sesión» y no redirige a «Sesión cerrada»).

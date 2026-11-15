@@ -53,11 +53,12 @@ export default async function AdminMemberCard({
         .select("id,first_name,last_name")
         .eq("org_id", a.orgId)
         .order("last_name"),
+      // All teams: archived ones are not selectable, but roles held in them
+      // must travel with the form (see archivedRoles).
       a.client
         .from("teams")
-        .select("id,name")
+        .select("id,name,active")
         .eq("org_id", a.orgId)
-        .eq("active", true)
         .order("name"),
       a.client
         .from("area_roles")
@@ -108,12 +109,24 @@ export default async function AdminMemberCard({
   };
   const profile = member.data.profiles as unknown as Profile;
   const pending = member.data.status === "pending";
+  const activeTeams = (teams.data ?? []).filter((t) => t.active);
+  // The save replaces ALL of the account's area roles with what the form
+  // sends, and the form only offers active teams: roles in archived teams are
+  // sent back as hidden fields so saving does not delete them (ADM-1).
+  const archivedRoles = (teams.data ?? [])
+    .filter((t) => !t.active)
+    .map((t) => ({
+      id: t.id,
+      name: t.name,
+      level: areaRoles.data?.find((r) => r.team_id === t.id)?.level ?? "",
+    }))
+    .filter((t) => t.level !== "");
   const levelOf = (team: string) =>
     areaRoles.data?.find((r) => r.team_id === team)?.level ?? "";
   const currentSpecial =
     (special.data?.role as SpecialRole | undefined) ?? null;
   const isPastor = !!pastor.data;
-  const summary = accessSummary(grants.data ?? [], teams.data ?? []);
+  const summary = accessSummary(grants.data ?? [], activeTeams);
   const flags = await searchParams;
   return (
     <>
@@ -165,7 +178,7 @@ export default async function AdminMemberCard({
           (camarógrafo, pastor) no concede permisos.
         </p>
         <ul className="member-list">
-          {teams.data?.map((t) => (
+          {activeTeams.map((t) => (
             <li key={t.id}>
               <label className="field">
                 {t.name}
@@ -181,6 +194,26 @@ export default async function AdminMemberCard({
             </li>
           ))}
         </ul>
+        {archivedRoles.length > 0 && (
+          <p className="muted">
+            Cargos en equipos archivados (se conservan al guardar):{" "}
+            {archivedRoles
+              .map(
+                (t) =>
+                  `${t.name} (${t.level === "responsible" ? "Responsable" : "Integrante"})`,
+              )
+              .join(", ")}
+            .
+          </p>
+        )}
+        {archivedRoles.map((t) => (
+          <input
+            key={t.id}
+            type="hidden"
+            name={`area:${t.id}`}
+            value={t.level}
+          />
+        ))}
         <h2>3. Rol especial (opcional)</h2>
         <label className="field">
           Rol especial
