@@ -23,7 +23,7 @@ export function FeedbackForm({
   if (state.ok)
     return (
       <p role="status">
-        Respuesta enviada. El comentario lo leen administración y, si
+        Respuesta enviada. El comentario lo leen administración y vos y, si
         mencionaste a alguien, las personas mencionadas.
       </p>
     );

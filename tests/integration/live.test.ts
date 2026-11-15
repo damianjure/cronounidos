@@ -412,7 +412,10 @@ it("feedback: cierre efectivo +10 min, avisos idempotentes y comentarios solo ad
   }[];
   const request = requests.find((r) => r.meetingId === m.meetingId)!;
   expect(request).toBeDefined();
+  // D2: la propia respuesta vuelve (category/comment, null mientras no hay).
   expect(Object.keys(request).sort()).toEqual([
+    "category",
+    "comment",
     "dueAt",
     "id",
     "meetingId",
@@ -464,7 +467,9 @@ it("feedback: cierre efectivo +10 min, avisos idempotentes y comentarios solo ad
   const own = JSON.stringify(
     await rpc(operator, "my_feedback_requests", [org]),
   );
-  expect(own).not.toMatch(/Secreto ficticio|problem|comment|category/);
+  // D2: la autora ve su propia respuesta, solo lectura.
+  expect(own).toMatch(/Secreto ficticio/);
+  expect(own).toMatch(/problem/);
   expect(
     (
       (await rpc(operator, "my_feedback_requests", [org])) as typeof requests

@@ -6,6 +6,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### T7 · Feedback propio (D2) — 15/11/2026 (rama `fix/t7-feedback-propio`, apilada sobre #190)
+
+- **Hecho:** MC-2. Migración aditiva `20261202090000_feedback_own_read.sql` (la autora lee su respuesta; otra persona no), modelo, página y textos. Prueba de integración en rojo antes; las dos afirmaciones viejas («la autora no ve su texto») se invirtieron a propósito.
+- **D7 (Google):** ya es la variable `GOOGLE_AUTH_ENABLED` (apagada por defecto; Production la tiene definida, valor cifrado). **Pendiente del propietario:** confirmar que vale `false`.
+- **Pendiente:** aplicar la migración a producción al fusionar (`supabase db push`, autorización del propietario). Sin verificar en pantalla.
+
 ### T2 · Editor — 15/11/2026 (rama `fix/t2-editor`, apilada sobre #189)
 
 - **Hecho:** EDIT-1, EDIT-2, EDIT-3, EDIT-4, EDIT-6. Pruebas nuevas: `review-call.test.ts` y `editor-autosave.test.ts`. 3537 tests verdes.
