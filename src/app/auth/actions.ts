@@ -1,6 +1,7 @@
 "use server";
 import { cookies } from "next/headers";
 import { revokedOfflineCookies } from "@/lib/offline/identity";
+import { authUnavailable } from "@/lib/auth-errors";
 import { googleAuthEnabled, googleAuthorizeUrl } from "@/lib/google-auth";
 import { appBaseUrl } from "@/lib/app-path";
 import { redirect } from "next/navigation";
@@ -154,7 +155,13 @@ export async function confirmLink(form: FormData) {
     token_hash: link.tokenHash,
     type: link.type as EmailOtpType,
   });
-  if (error) redirect("/ingresar?error=enlace");
+  // A Supabase outage or rate limit is not a bad link: the person can retry it.
+  if (error)
+    redirect(
+      authUnavailable(error)
+        ? "/ingresar?error=servicio"
+        : "/ingresar?error=enlace",
+    );
   redirect(CONFIRM_COPY[link.type].next);
 }
 export async function signOut() {
