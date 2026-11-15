@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import {
   DndContext,
+  type Modifier,
   MouseSensor,
   TouchSensor,
   useSensor,
@@ -113,6 +114,9 @@ const DETAIL_TABS = [
   ["mas", "Más"],
 ] as const;
 type DetailTab = (typeof DETAIL_TABS)[number][0];
+// dnd-kit modifier: keep only the vertical movement of the dragged card.
+const lockVerticalAxis: Modifier = ({ transform }) => ({ ...transform, x: 0 });
+
 export function MeetingEditor({
   initial,
   catalog: baseCatalog,
@@ -163,6 +167,7 @@ export function MeetingEditor({
   );
   const [busy, setBusy] = useState(false);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
   const pending = useRef(false);
   const autosave = useRef<() => Promise<boolean>>(async () => false);
   // Moves requested while a save is in flight. They are shown optimistically
@@ -511,6 +516,7 @@ export function MeetingEditor({
   }
   function dragEnd(event: DragEndEvent) {
     setDragOverId(null);
+    setDragging(false);
     if (!event.over || event.active.id === event.over.id) return;
     const target = snapshot.blocks.findIndex(
       (b) => b.clientKey === event.over?.id,
@@ -1030,10 +1036,17 @@ export function MeetingEditor({
               },
             }}
             collisionDetection={closestCenter}
+            // The list only reorders vertically: pin the card to that axis so
+            // it does not slide sideways under the finger.
+            modifiers={[lockVerticalAxis]}
+            onDragStart={() => setDragging(true)}
             onDragOver={(event) =>
               setDragOverId(event.over ? String(event.over.id) : null)
             }
-            onDragCancel={() => setDragOverId(null)}
+            onDragCancel={() => {
+              setDragOverId(null);
+              setDragging(false);
+            }}
             onDragEnd={dragEnd}
           >
             <SortableContext
@@ -1042,6 +1055,7 @@ export function MeetingEditor({
             >
               <ol
                 className="editor-timeline"
+                data-dragging={dragging || undefined}
                 data-drag-over={
                   keyboardDrag
                     ? snapshot.blocks[keyboardDrag.target]?.clientKey

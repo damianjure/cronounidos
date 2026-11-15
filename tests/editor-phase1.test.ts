@@ -125,13 +125,22 @@ it("the full name stays reachable when the title is cut", () => {
   expect(html).toContain('title="Alabanza y adoración"');
 });
 
+// dragging (T3): insert rows hide so they do not stack under the card
+it("«Agregar aquí» rows are hidden while a block is being dragged", () => {
+  expect(
+    cssValue(".editor-timeline[data-dragging] .editor-insert-row", "display"),
+  ).toBe("none");
+});
+
 // focus + touch
 it("row controls keep a visible focus ring and tap-friendly touch action", () => {
   expect(cssValue(`${row} .block-select:focus-visible`, "outline")).toBe(
     "2px solid var(--accent)",
   );
+  // The handle must own the touch gesture: with `manipulation` Chrome Android
+  // takes the drag for a scroll and fires pointercancel (ESTILOS-1).
+  expect(cssValue(`${row} .drag-handle`, "touch-action")).toBe("none");
   for (const sel of [
-    `${row} .drag-handle`,
     `${row} .block-select`,
     `${row} .move-actions .icon-button`,
     ".editor-actionbar > button",

@@ -6,6 +6,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### T3 · Editor táctil — 15/11/2026 (rama `docs/decisiones-salida-a-prueba`)
+
+- **Hecho:** el agarre del editor vuelve a `touch-action: none` (lo pisaba `manipulation`); el arrastre queda fijo al eje vertical (`lockVerticalAxis`) y «Agregar aquí» se oculta mientras se arrastra (`data-dragging`).
+- **Verificado:** `tests/editor-phase1.test.ts` en rojo antes del CSS y verde después; typecheck limpio.
+- **No verificado:** el gesto en el Samsung (Chrome Android) ni el E2E móvil a 360 px con la reunión de 660 min; ESTILOS-8/9 del editor quedan para T11.
+
 ### Pendientes urgentes de la pasada en Android, T0 — 15/11/2026 (PR #186 fusionado en `main`, `3f97c66`; migración aplicada en producción)
 
 - **Hecho (`754f434` y T0):** el buscador del repertorio usa `appPath` (sin 404 bajo `/crono`); `ConfirmForm` pide confirmación antes de eliminar una nota y de quitar a alguien del equipo; historial en español para el traspaso del vivo; migración `20261201090000` (`create_member_link` comprueba el permiso antes de «Invalid team»). En T0 la lógica de envío pasó a `src/lib/confirm-submit.ts` con prueba real; la anterior (`.tsx`) no corría porque Vitest solo incluye `.ts`/`.mjs`.
