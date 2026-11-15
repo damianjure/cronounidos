@@ -1,4 +1,5 @@
 "use client";
+import { newestOnly } from "@/lib/live/newest-only";
 import { TakeControl } from "@/components/live/take-control";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -200,9 +201,11 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
     setRelay(next);
     setControl(next);
   }, []);
+  const reads = useRef(newestOnly());
   const refresh = useCallback(async () => {
     if (!navigator.onLine) return;
     const started = performance.now();
+    const isCurrent = reads.current.start();
     try {
       lastRead.current = Date.now();
       const { data, error } = await (supabase.current ??= browserClient()).rpc(
@@ -228,6 +231,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 unavailable: false,
               }),
             };
+      if (!isCurrent()) return;
       apply(result, started);
       if (!result.ok) readFailureShown.current = true;
       else if (readFailureShown.current && mounted.current) {
@@ -242,8 +246,9 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           const parsedAsk = asked.error
             ? null
             : liveInterruption.safeParse(asked.data);
-          if (mounted.current) setInterruption(parsedAsk?.data ?? null);
-        } else if (mounted.current) setInterruption(null);
+          if (mounted.current && isCurrent())
+            setInterruption(parsedAsk?.data ?? null);
+        } else if (mounted.current && isCurrent()) setInterruption(null);
         if (
           result.snapshot.canOperate &&
           (result.snapshot.status === "running" ||
@@ -256,8 +261,9 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           const parsedPending = askedChanges.error
             ? null
             : livePendingChanges.safeParse(askedChanges.data);
-          if (mounted.current) setPendingChanges(parsedPending?.data ?? null);
-        } else if (mounted.current) setPendingChanges(null);
+          if (mounted.current && isCurrent())
+            setPendingChanges(parsedPending?.data ?? null);
+        } else if (mounted.current && isCurrent()) setPendingChanges(null);
         if (
           result.snapshot.status === "interrupted" &&
           result.snapshot.canLead
@@ -268,8 +274,9 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           const parsedOptions = asked.error
             ? null
             : liveResumeOptions.safeParse(asked.data);
-          if (mounted.current) setResumeOptions(parsedOptions?.data ?? null);
-        } else if (mounted.current) setResumeOptions(null);
+          if (mounted.current && isCurrent())
+            setResumeOptions(parsedOptions?.data ?? null);
+        } else if (mounted.current && isCurrent()) setResumeOptions(null);
         const relayRead = await supabase.current!.rpc("get_live_relay", {
           p_meeting: initial.meetingId,
         });
@@ -277,7 +284,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           ? null
           : liveRelay.safeParse(relayRead.data);
         if (parsedRelay?.success) {
-          if (mounted.current) applyRelay(parsedRelay.data);
+          if (mounted.current && isCurrent()) applyRelay(parsedRelay.data);
         } else {
           // Database without the relay migration: plain control state.
           const held = await supabase.current!.rpc("get_live_control", {
@@ -311,7 +318,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       if (result.ok && mounted.current) setOnline(navigator.onLine);
     } catch {
       disconnectedAt.current ??= performance.now();
-      if (mounted.current) {
+      if (mounted.current && isCurrent()) {
         setOnline(false);
         readFailureShown.current = true;
         setMessage(
