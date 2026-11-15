@@ -21,7 +21,9 @@ export async function respondResponsible(data: FormData) {
   });
   revalidatePath("/inicio");
   const out = error
-    ? "error"
+    ? error.message.includes("Too many responsibles")
+      ? "limite"
+      : "error"
     : p.data.accept === "si"
       ? "aceptada"
       : "rechazada";

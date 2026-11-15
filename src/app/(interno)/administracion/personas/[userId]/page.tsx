@@ -149,7 +149,9 @@ export default async function AdminMemberCard({
             ? "Para eliminar la cuenta tenés que marcar la confirmación."
             : flags.error === "eliminar"
               ? "No se pudo eliminar la cuenta."
-              : "No se pudo guardar la ficha. Revisá los datos e intentá de nuevo."}
+              : flags.error === "limite"
+                ? "Un equipo puede tener hasta 4 Responsables. Quitá a alguien de ese equipo antes de sumar otra persona."
+                : "No se pudo guardar la ficha. Revisá los datos e intentá de nuevo."}
         </p>
       )}
       {flags.ok && (

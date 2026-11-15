@@ -6,6 +6,11 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### T5-b · Tope de Responsables (D1) — 15/11/2026 (rama `fix/t5-responsables`)
+
+- **Hecho:** DB-1. Migración aditiva `20261203090000_responsible_limit.sql` (trigger, hasta 4 Responsables por equipo, con lock por equipo). Pruebas de integración nuevas (`responsible-limit.test.ts`, en rojo antes) y de mensajes; build, `tsc` y 3556 tests verdes.
+- **No verificado:** pantalla real; aceptar una propuesta con el equipo lleno solo se prueba por el mensaje, no de punta a punta. **Falta de T5:** ADM-2 (versión del reemplazo), ADM-3 (grants derivados), ADM-6/9/12/15, DB-3, DB-5, E17 T3 (c).
+
 ### T4-d (parcial) · Cliente del vivo — 15/11/2026 (rama `fix/t4-vivo-cliente`)
 
 - **Hecho:** VIVO-7, VIVO-9 (con `tests/live-relay.test.ts`), VIVO-14. Build, `tsc` y 3551 tests verdes.
