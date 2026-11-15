@@ -3317,7 +3317,7 @@ h3 {
   grid-area: handle;
   align-self: center;
   min-height: 44px;
-  touch-action: manipulation;
+  touch-action: none;
 }
 .shell .editor-timeline .editor-block .planned-time {
   grid-area: time;
@@ -5556,6 +5556,9 @@ h3:has(> .pill) {
   color: var(--muted);
   font-size: 0.8125rem;
   cursor: pointer;
+}
+.editor-timeline[data-dragging] .editor-insert-row {
+  display: none;
 }
 .editor-insert-row button:hover,
 .editor-insert-row button:focus-visible {

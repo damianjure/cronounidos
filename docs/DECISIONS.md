@@ -843,3 +843,11 @@ Decidido por el propietario el 13/11/2026 y construido en E21 (migraciones `2026
 - **Trabajo programado:** `crono-unidos-notice-expiry` cada hora, solo si existe `pg_cron`; sin él la migración avisa y los avisos no caducan (el lado seguro). Verificarlo después de aplicar.
 - **`auth.users`:** queda como está (correo y metadatos intactos). La foto en Storage se borra por una tarea aparte, después y sin SQL. La persona sigue vinculada a la cuenta eliminada.
 
+
+## Decisiones del propietario para la salida a prueba — 15/11/2026
+
+Origen: [PLAN-SALIDA-A-PRUEBA.md](PLAN-SALIDA-A-PRUEBA.md) §B.
+
+- **D1 (Responsables por equipo):** se permiten **hasta 4 Responsables por equipo** (no uno solo, como recomendaba el plan). Afecta T5-b: en lugar de un índice único por equipo, un tope de 4 con consulta previa de cuántos hay hoy en producción; `rls-reviewer` obligatorio.
+- **D2 (feedback propio):** la autora **ve su propio feedback, solo lectura**; hay que corregir el texto «No podés ver lo que escribiste» para que coincida con AGENTS.md:17. Afecta T7 (MC-2).
+- **D7 (Google en la prueba):** se **oculta** el botón de ingreso con Google hasta probarlo en producción.
