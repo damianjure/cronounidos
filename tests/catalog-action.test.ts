@@ -192,3 +192,26 @@ it("renaming a whole series that includes private meetings points to Administrac
     ),
   ).toContain("error=serieprivada");
 });
+it("renombrar una serie desde Contenidos usa el conteo que vio la persona, no uno releído (CRONO-7)", async () => {
+  m.rpc.mockResolvedValue({ data: null, error: null });
+  const f = new FormData();
+  f.set("kind", "series");
+  f.set("id", "00000000-0000-4000-8000-0000000000e3");
+  f.set("title", "Serie renombrada");
+  f.set("expectedCount", "3");
+  await saveCatalogItem({ message: "" }, f).catch(() => undefined);
+  expect(m.rpc).toHaveBeenCalledWith(
+    "rename_series",
+    expect.objectContaining({ p_expected_count: 3 }),
+  );
+  expect(m.rpc).not.toHaveBeenCalledWith("series_summary", expect.anything());
+});
+it("sin el conteo visto, renombrar una serie falla cerrado y no llama a la base (CRONO-7)", async () => {
+  const f = new FormData();
+  f.set("kind", "series");
+  f.set("id", "00000000-0000-4000-8000-0000000000e3");
+  f.set("title", "Serie renombrada");
+  const result = await saveCatalogItem({ message: "" }, f);
+  expect(result.message).toMatch(/abrir la serie/);
+  expect(m.rpc).not.toHaveBeenCalled();
+});

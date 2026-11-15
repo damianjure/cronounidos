@@ -95,6 +95,19 @@ export default async function Contents({
     id: entry.id,
     title: entry.title,
   }));
+  // CRONO-7: the member count the person saw when opening the form; the rename
+  // guard compares it with the live count, so it must come from here.
+  const seriesCounts = new Map<string, number>();
+  await Promise.all(
+    (rows[0].data ?? []).map(async (row) => {
+      const summary = await a.client.rpc("series_summary", {
+        p_series: row.id,
+      });
+      const value = summary.data as { count?: number } | null;
+      if (!summary.error && typeof value?.count === "number")
+        seriesCounts.set(row.id, value.count);
+    }),
+  );
   const people = (peopleResult.data ?? []).map((person) => ({
     id: person.id,
     title: `${person.first_name} ${person.last_name}`,
@@ -286,6 +299,7 @@ export default async function Contents({
                       <summary>Editar</summary>
                       <ItemForm
                         kind={kind}
+                        expectedCount={seriesCounts.get(item.id)}
                         item={{
                           id: item.id,
                           title: item.title,
