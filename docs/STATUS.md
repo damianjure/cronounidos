@@ -8,8 +8,8 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ### T7 · Confirmaciones — 15/11/2026 (rama `fix/t7-confirmaciones`, apilada sobre #191)
 
-- **Hecho:** CONF-1 (con `tests/home-participation.test.ts`), CONF-3, CONF-5, CONF-6. 3540 tests verdes, `tsc` limpio.
-- **No verificado:** CONF-3/5/6 sin prueba propia (cambios de texto, huso y claves); nada probado en pantalla. **Falta de CONF:** 2, 4, 7, 8, 9, 14 y los de rendimiento.
+- **Hecho:** CONF-1 (con `tests/home-participation.test.ts`), CONF-2, CONF-3, CONF-5, CONF-6. 3540 tests verdes, `tsc` limpio.
+- **No verificado:** CONF-3/5/6 sin prueba propia (cambios de texto, huso y claves); nada probado en pantalla. **Falta de CONF:** 4, 7, 8, 9, 14 y los de rendimiento.
 
 ### T7 · Feedback propio (D2) — 15/11/2026 (rama `fix/t7-feedback-propio`, apilada sobre #190)
 

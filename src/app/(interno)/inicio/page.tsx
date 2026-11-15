@@ -40,6 +40,7 @@ import { ResponsibleProposals } from "@/components/responsible-proposals";
 import {
   offerList,
   offerResultMessage,
+  rehearsalResultMessage,
   responsibleResultMessage,
 } from "@/lib/invitation-offers";
 import { loadNavContext } from "@/lib/nav-context";
@@ -61,11 +62,16 @@ export const metadata = { title: "Inicio" };
 export default async function Dashboard({
   searchParams,
 }: {
-  searchParams?: Promise<{ oferta?: string; responsable?: string }>;
+  searchParams?: Promise<{
+    oferta?: string;
+    responsable?: string;
+    ensayo?: string;
+  }>;
 }) {
   const query = await searchParams;
   const offerResult = offerResultMessage(query?.oferta);
   const responsibleResult = responsibleResultMessage(query?.responsable);
+  const rehearsalResult = rehearsalResultMessage(query?.ensayo);
   const access = await requireAccess();
   if (access.state !== "approved") return null;
   await resumeMemberLink();
@@ -501,6 +507,14 @@ export default async function Dashboard({
             </p>
           ))}
         </div>
+      ) : null}
+      {rehearsalResult ? (
+        <p
+          className={`notice${rehearsalResult.ok ? "" : " error"}`}
+          role="status"
+        >
+          {rehearsalResult.text}
+        </p>
       ) : null}
       <ResponsibleProposals proposals={proposals} />
       {offerResult ? (

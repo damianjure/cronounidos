@@ -51,6 +51,20 @@ export function offerResultMessage(code: string | undefined) {
   return offerAnswerMessage(code);
 }
 
+/** CONF-2: line Inicio shows after answering a rehearsal invitation (`?ensayo=…`). */
+export function rehearsalResultMessage(code: string | undefined) {
+  if (code === "aceptado")
+    return { ok: true, text: "Aceptaste la invitación al ensayo." };
+  if (code === "rechazado")
+    return { ok: true, text: "Rechazaste la invitación al ensayo." };
+  if (code === "error")
+    return {
+      ok: false,
+      text: "No se pudo registrar tu respuesta al ensayo. Probá de nuevo o abrí el ensayo.",
+    };
+  return null;
+}
+
 /**
  * R-12: the line Inicio shows after answering «Te propusieron como Responsable»
  * (`?responsable=…`). Accepting says what comes next: the faculties summary
