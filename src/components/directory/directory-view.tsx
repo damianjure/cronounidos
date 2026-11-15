@@ -166,7 +166,9 @@ export function DirectoryView({
               href="/personas?view=invitaciones"
             >
               {pendingCount}{" "}
-              {pendingCount === 1 ? "acceso pendiente" : "accesos pendientes"}
+              {pendingCount === 1
+                ? "cuenta por aprobar"
+                : "cuentas por aprobar"}
             </Link>
           </>
         ) : null}
@@ -205,9 +207,11 @@ export function DirectoryView({
             aprobada.
           </p>
           <p>
-            {pendingCount ?? 0} solicitudes de acceso pendientes de revisión.
-            Este número incluye registros pendientes; no representa correos de
-            invitación enviados.
+            {pendingCount ?? 0}{" "}
+            {pendingCount === 1 ? "cuenta por aprobar" : "cuentas por aprobar"}.
+            Administración puede mostrar un número mayor porque suma también las
+            solicitudes de equipo y de acceso; no cuenta correos de invitación
+            enviados.
           </p>
           <Link className="button button-primary" href="/administracion">
             Gestionar invitaciones y accesos
