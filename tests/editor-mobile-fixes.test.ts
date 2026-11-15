@@ -37,3 +37,16 @@ it("«Publicar» is not the primary button next to «Guardar ahora»", () => {
   expect(save.length).toBeGreaterThanOrEqual(2);
   for (const m of save) expect(m[1]).not.toContain('variant="outline"');
 });
+
+it("EDIT-5: crear persona reintenta con el mismo requestId y no se traga el fallo de red", () => {
+  expect(editor).toContain("createRequestId(firstName, lastName)");
+  expect(editor).toContain("createRequest.current = null");
+  expect(editor).toMatch(/quickCreatePerson\(\{[\s\S]*?\}\)\.catch\(/);
+  expect(editor).not.toMatch(/requestId: crypto\.randomUUID\(\),\s*firstName/);
+});
+
+it("EDIT-13: la vista previa y los bloques publicados se piden en paralelo", () => {
+  expect(editor).toMatch(
+    /Promise\.all\(\[\s*loadPublishPreview\(current\.meetingId\),\s*loadPublishedBlocks\(current\.meetingId\),?\s*\]\)/,
+  );
+});
