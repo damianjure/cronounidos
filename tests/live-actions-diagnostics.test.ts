@@ -196,3 +196,39 @@ it("tells a person whose access does not allow taking to wait for a handover", a
     message: "Tu acceso no permite tomar el control: esperá a que te lo cedan.",
   });
 });
+
+// VIVO-10: accepting an offer must say WHY it failed (not always «revisá tu
+// conexión»), and an unreadable snapshot must not throw after the server has
+// already committed the transition.
+it("accepting an offer explains «Confirmation required» instead of blaming the connection", async () => {
+  rpc.mockImplementation(async (fn: string) =>
+    fn === "accept_live_offer"
+      ? { error: { message: "Confirmation required" } }
+      : { error: null },
+  );
+  const result = await controlLive(meetingId, "accept");
+  expect(result.ok).toBe(false);
+  expect(result.ok || result.message).toContain("confirmado");
+  expect(result.ok || result.message).not.toContain("conexión");
+});
+
+it("a transition whose snapshot cannot be read reports it instead of throwing", async () => {
+  rpc.mockImplementation(async (fn: string) =>
+    fn === "transition_live"
+      ? { data: { not: "a snapshot" }, error: null }
+      : { error: null },
+  );
+  const result = await operateLive(command);
+  expect(result.ok).toBe(false);
+  expect(result.ok || result.message).toMatch(/sincroniz/i);
+});
+
+it("reading an unreadable snapshot reports it instead of throwing", async () => {
+  rpc.mockImplementation(async (fn: string) =>
+    fn === "get_live_snapshot"
+      ? { data: { not: "a snapshot" }, error: null }
+      : { error: null },
+  );
+  const result = await readLive(meetingId);
+  expect(result.ok).toBe(false);
+});

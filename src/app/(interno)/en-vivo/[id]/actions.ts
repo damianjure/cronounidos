@@ -42,7 +42,15 @@ export async function readLive(id: string): Promise<LiveResult> {
     p_meeting: id,
   });
   if (error) return { ok: false, ...liveReadFailure(error.message) };
-  return { ok: true, snapshot: liveSnapshot.parse(data) };
+  const snapshot = liveSnapshot.safeParse(data);
+  if (!snapshot.success)
+    return {
+      ok: false,
+      message:
+        "No se pudo leer el estado del vivo. Reintentá en unos segundos.",
+      denied: false,
+    };
+  return { ok: true, snapshot: snapshot.data };
 }
 export async function operateLive(input: unknown): Promise<LiveResult> {
   const parsed = liveCommand.safeParse(input);
@@ -96,7 +104,17 @@ export async function operateLive(input: unknown): Promise<LiveResult> {
     `/en-vivo/${p.meetingId}`,
   ])
     revalidatePath(path);
-  return { ok: true, snapshot: liveSnapshot.parse(data) };
+  // The transition is already committed: a snapshot we cannot read must not
+  // throw (the screen would show nothing); ask to re-sync instead.
+  const snapshot = liveSnapshot.safeParse(data);
+  if (!snapshot.success)
+    return {
+      ok: false,
+      message:
+        "La acción se realizó, pero no se pudo leer el estado nuevo. Sincronizá antes de volver a operar.",
+      denied: false,
+    };
+  return { ok: true, snapshot: snapshot.data };
 }
 export type LiveMessageResult = { ok: true } | { ok: false; message: string };
 export async function sendLiveMessage(
@@ -255,8 +273,11 @@ export async function controlLive(
       await recordLiveError(access, "control", "failed", meetingId);
       return {
         ok: false,
-        message:
-          "No se pudo aceptar el control. Revisá tu conexión y volvé a intentar.",
+        message: accepted.error.message.includes("Confirmation required")
+          ? "Para aceptar el control tenés que estar confirmado en esta reunión."
+          : accepted.error.message.includes("Forbidden")
+            ? "Tu acceso no permite aceptar el control."
+            : "No se pudo aceptar el control. Revisá tu conexión y volvé a intentar.",
       };
     }
     const parsed = z.object({ ok: z.boolean() }).safeParse(accepted.data);

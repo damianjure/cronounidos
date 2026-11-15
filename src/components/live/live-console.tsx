@@ -97,6 +97,8 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   // Producción or Admin accounts that can receive control (A25).
   const [candidates, setCandidates] = useState<LiveCandidate[]>([]);
   const [confirmTake, setConfirmTake] = useState(false);
+  // Refusal of «Tomar el control», shown next to the button (VIVO-2).
+  const [controlError, setControlError] = useState<string | null>(null);
   // Etapa 10: estado del relevo (señal de vida de quien controla).
   const [relay, setRelay] = useState<LiveRelay | null>(null);
   const [relayReadAt, setRelayReadAt] = useState(0);
@@ -132,6 +134,9 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const lastRead = useRef(0);
   // Pilot diagnostics: when this screen lost the network or went to the
   // background, so the next successful read can report how long it took.
+  // True while the red banner comes from a failed READ: the next good read
+  // clears it (VIVO-8). Action rejections are cleared by the next action.
+  const readFailureShown = useRef(false);
   const disconnectedAt = useRef<number | null>(null);
   const resumedAt = useRef<number | null>(null);
   const hiddenAt = useRef<number | null>(null);
@@ -210,6 +215,11 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               }),
             };
       apply(result, started);
+      if (!result.ok) readFailureShown.current = true;
+      else if (readFailureShown.current && mounted.current) {
+        readFailureShown.current = false;
+        setMessage("");
+      }
       if (result.ok) {
         if (result.snapshot.status === "running") {
           const asked = await supabase.current!.rpc("get_live_interruption", {
@@ -289,6 +299,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       disconnectedAt.current ??= performance.now();
       if (mounted.current) {
         setOnline(false);
+        readFailureShown.current = true;
         setMessage(
           "No se pudo sincronizar. Se conserva la última lectura; no se encolan operaciones offline.",
         );
@@ -490,11 +501,12 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   async function act(
     call: () => Promise<{ ok: true } | { ok: false; message: string }>,
     onOk?: () => void,
-  ): Promise<void> {
+  ) {
     setPending(true);
     try {
       const result = await runLiveAction({ call, setMessage, refresh });
       if (result?.ok) onOk?.();
+      return result;
     } finally {
       if (mounted.current) setPending(false);
     }
@@ -556,13 +568,15 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   async function changeControl(action: "take" | "release" | "accept") {
     if (pending || !online) return;
     setConfirmTake(false);
-    await act(() =>
+    setControlError(null);
+    const result = await act(() =>
       controlLive(
         initial.meetingId,
         action,
         action === "take" ? (control?.takenAt ?? null) : undefined,
       ),
     );
+    if (result && !result.ok) setControlError(result.message);
   }
   async function interrupt(
     action: "request" | "answer" | "confirm" | "cancel",
@@ -1257,6 +1271,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               pending={pending}
               confirming={confirmTake}
               controllerName={control?.controllerName ?? null}
+              error={controlError}
               onAsk={() => setConfirmTake(true)}
               onCancel={() => setConfirmTake(false)}
               onConfirm={() => void changeControl("take")}
@@ -1265,6 +1280,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             <div className="live-alert" data-tone="bad">
               <AlertTriangle size={20} aria-hidden="true" />
               <p role="alert">El vivo está sin controlador</p>
+              {controlError && <p role="alert">{controlError}</p>}
               <Button
                 disabled={pending || !online}
                 onClick={() => void changeControl("take")}

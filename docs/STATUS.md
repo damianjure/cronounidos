@@ -6,6 +6,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### T4-a · Vivo robusto, segundo tramo — 15/11/2026 (rama `fix/t4-vivo-errores`)
+
+- **Hecho:** VIVO-2 (el rechazo de «Tomar el control» se ve junto al botón, también en «El vivo está sin controlador»), VIVO-10 (`accept` explica por qué falla; lecturas con `safeParse`, sin lanzar tras confirmar la transición) y el resto de VIVO-8 (el aviso rojo de lectura se borra con la siguiente lectura buena).
+- **Verificado:** pruebas nuevas en `tests/take-control.test.ts` y `tests/live-actions-diagnostics.test.ts` en rojo antes y verde después; `npm run check` en verde.
+- **No verificado:** la limpieza del aviso de lectura (estado de cliente, sin prueba automática ni E2E de corte de red); el E2E `live-control.spec.ts` con esta rama; pantalla real. **Falta de T4:** VIVO-1/3 (candidatos de suplente y cesión con la regla del servidor), «Finalizar y avanzar» sin controlador y snapshot con «puede tomar» (T4-c, con migración y `rls-reviewer`), T4-d y T4-e.
+
 ### T5-a · Ficha de la cuenta y equipos archivados, primer tramo — 15/11/2026 (rama `fix/t1-confirmar-sin-js`, apilada)
 
 - **Hecho:** ADM-1. Guardar la ficha de una cuenta ya no borra sus cargos en equipos archivados (un Responsable incluido): la ficha trae todos los equipos, ofrece solo los activos y reenvía los cargos de los archivados como campos ocultos, con una nota «Cargos en equipos archivados (se conservan al guardar)». Sin migración: `save_member_access_core` ya acepta equipos archivados.
