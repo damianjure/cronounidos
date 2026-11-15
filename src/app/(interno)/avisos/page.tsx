@@ -201,6 +201,7 @@ export default async function Notices({
                     <SubmitButton
                       name="status"
                       value="confirmed"
+                      formNoValidate
                       aria-describedby={titleId}
                     >
                       Confirmar
