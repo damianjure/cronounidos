@@ -36,7 +36,10 @@ export async function saveMemberAccess(form: FormData) {
     p_areas: p.areas,
     p_pastor: p.pastor,
   });
-  if (error) redirect(`/administracion/personas/${p.userId}?error=ficha`);
+  if (error)
+    redirect(
+      `/administracion/personas/${p.userId}?error=${error.message.includes("Too many responsibles") ? "limite" : "ficha"}`,
+    );
   redirect(`/administracion/personas/${p.userId}?ok=ficha`);
 }
 

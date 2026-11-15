@@ -89,6 +89,12 @@ export function responsibleResultMessage(code: string | undefined) {
       text: "Rechazaste la propuesta. El equipo sigue como estaba y se avisó a quien te propuso.",
       links: [],
     };
+  if (code === "limite")
+    return {
+      ok: false,
+      text: "Ese equipo ya tiene 4 Responsables, el máximo. Avisale a Administración.",
+      links: [],
+    };
   if (code === "error")
     return {
       ok: false,

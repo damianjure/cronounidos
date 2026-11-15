@@ -138,3 +138,10 @@ it("el resultado de responder un ensayo se dice, también el error (CONF-2)", ()
   expect(rehearsalResultMessage("otro")).toBeNull();
   expect(rehearsalResultMessage(undefined)).toBeNull();
 });
+
+import { responsibleResultMessage } from "../src/lib/invitation-offers";
+it("aceptar con el equipo lleno dice por qué (tope de 4 Responsables)", () => {
+  const result = responsibleResultMessage("limite");
+  expect(result?.ok).toBe(false);
+  expect(result?.text).toMatch(/4 Responsables/);
+});
