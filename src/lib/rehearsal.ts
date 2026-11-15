@@ -66,3 +66,14 @@ export function knownRehearsalMessage(
     ? text
     : null;
 }
+
+/** CONF-4: the RPCs raise 'Forbidden' for people who may not manage the rehearsal. */
+export function isForbidden(message: string | null | undefined): boolean {
+  return (message ?? "").includes("Forbidden");
+}
+export function statusLabel(status: string): string {
+  if (status === "draft") return "Borrador";
+  if (status === "finished") return "Finalizado";
+  if (status === "cancelled") return "Cancelado";
+  return "Publicado";
+}

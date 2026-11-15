@@ -4,6 +4,7 @@ const m = vi.hoisted(() => ({
   access: vi.fn(),
   calls: [] as { name: string; args: Record<string, unknown> }[],
   fail: false,
+  failFrom: Infinity,
   newTeam: "40000000-0000-4000-8000-000000000009",
 }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
@@ -26,6 +27,7 @@ const user = "40000000-0000-4000-8000-000000000003";
 beforeEach(() => {
   m.calls.length = 0;
   m.fail = false;
+  m.failFrom = Infinity;
   m.access.mockResolvedValue({
     state: "approved",
     orgId: org,
@@ -34,7 +36,10 @@ beforeEach(() => {
         m.calls.push({ name, args });
         return Promise.resolve({
           data: name === "create_team" ? m.newTeam : null,
-          error: m.fail ? { message: "Forbidden" } : null,
+          error:
+            m.fail || m.calls.length > m.failFrom
+              ? { message: "Forbidden" }
+              : null,
         });
       },
     },
@@ -80,6 +85,14 @@ it("stops at the first refusal and reports it", async () => {
     saveMemberFaculties(form({ team, user, faculty: [] })),
   ).rejects.toThrow(`REDIRECT /mi-area/equipo?area=${team}&error=equipo`);
   expect(m.calls).toHaveLength(1);
+});
+
+it("tells the person when only some faculty changes were saved", async () => {
+  m.failFrom = 1; // the second call is refused, the first already stuck
+  await expect(
+    saveMemberFaculties(form({ team, user, faculty: ["assign", "see"] })),
+  ).rejects.toThrow(`error=facultades-parcial`);
+  expect(m.calls.length).toBeGreaterThan(1);
 });
 
 it("rejects malformed ids before calling the database", async () => {
