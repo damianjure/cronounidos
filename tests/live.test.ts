@@ -353,6 +353,13 @@ it("broadcast: solo una versión más nueva y bien formada dispara la lectura", 
   expect(liveBroadcastAdvance({ ...payload, version: "5" }, 4)).toBe(false);
   expect(liveBroadcastAdvance(null, 4)).toBe(false);
   expect(liveBroadcastAdvance({ ...payload, status: "weird" }, 4)).toBe(false);
+  // VIVO-5: the trigger also sends the interrupted status.
+  expect(
+    liveBroadcastAdvance(
+      { ...payload, status: "interrupted", activeBlockId: null },
+      4,
+    ),
+  ).toBe(true);
 });
 it("control: solo opera quien lo tiene, o cualquiera si está libre; sin dato no bloquea", () => {
   const held = { hasController: true, takenAt: "2029-10-01T13:00:00+00:00" };

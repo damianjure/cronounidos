@@ -309,7 +309,7 @@ export function minutesLabel(seconds: number) {
 // a newer state exists: the full snapshot is still read through the RPC.
 export const liveBroadcast = z.object({
   version: z.number().int().nonnegative(),
-  status: z.enum(["running", "finished"]),
+  status: z.enum(["running", "finished", "interrupted"]),
   activeBlockId: z.uuid().nullable(),
   serverNow: instant,
   startedAt: instant,
