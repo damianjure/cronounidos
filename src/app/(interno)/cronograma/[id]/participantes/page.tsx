@@ -73,7 +73,7 @@ export default async function Participants({
     .eq("id", id)
     .maybeSingle();
   const revisionId =
-    meeting.data?.published_revision_id ?? meeting.data?.draft_revision_id;
+    meeting.data?.draft_revision_id ?? meeting.data?.published_revision_id;
   const blocks = revisionId
     ? ((
         await access.client

@@ -30,6 +30,7 @@ export default async function Editor({
     block?: string;
     paralelo?: string;
     creada?: string;
+    plantilla?: string;
   }>;
 }) {
   const { id } = await params;
@@ -166,6 +167,12 @@ export default async function Editor({
         </p>
       )}
       {query.creada === "1" && <FlashToast message="Borrador creado" />}
+      {query.plantilla === "tareas" && (
+        <p className="notice error" role="alert">
+          El borrador se creó, pero no se pudieron copiar las tareas de área de
+          la reunión habitual. Cargalas a mano desde Mi área.
+        </p>
+      )}
       <MeetingEditor
         tabs={<EditorTabs id={id} />}
         initial={snapshot}
