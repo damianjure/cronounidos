@@ -122,3 +122,22 @@ it("fails closed when the grant cannot be read", async () => {
   expect(calls.deleted).toBe(0);
   expect(m.redirect).toHaveBeenCalledWith("/administracion?error=revocar");
 });
+
+it("no revoca un permiso derivado de un cargo de área (ADM-3)", async () => {
+  const target = {
+    ...grant(grantId, me, "assign", "team-1"),
+    source: "area_role",
+  };
+  const { client, calls } = fakeClient({ permission_grants: [target] }, target);
+  m.admin.mockResolvedValue(client);
+  await revoke();
+  expect(calls.deleted).toBe(0);
+  expect(m.redirect).toHaveBeenCalledWith("/administracion?error=derivado");
+});
+it("un permiso manual sigue pudiéndose revocar", async () => {
+  const target = { ...grant(grantId, me, "plan"), source: null };
+  const { client, calls } = fakeClient({ permission_grants: [target] }, target);
+  m.admin.mockResolvedValue(client);
+  await revoke();
+  expect(calls.deleted).toBe(1);
+});

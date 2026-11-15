@@ -97,11 +97,15 @@ export async function revokePermission(form: FormData) {
   // everyone out, and RLS alone lets an administrator delete their own.
   const target = await c
     .from("permission_grants")
-    .select("id,subject_user_id,permission,team_id")
+    .select("id,subject_user_id,permission,team_id,source")
     .eq("id", p.grantId)
     .eq("org_id", p.orgId)
     .maybeSingle();
   if (target.error || !target.data) redirect("/administracion?error=revocar");
+  // Grants derived from an area role follow that role (ADM-3): revoking one
+  // here would leave a Responsable unable to manage their team.
+  if (target.data.source === "area_role")
+    redirect("/administracion?error=derivado");
   if (isOrgAdminGrant(target.data)) {
     const admins = await c
       .from("permission_grants")
