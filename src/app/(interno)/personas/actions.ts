@@ -183,6 +183,15 @@ export async function addTeamMember(form: FormData) {
   });
   if (!values.success) fail("datos");
   const a = await context("assign", values.data.team_id);
+  // Same rule as addTeamMembers (ADM-12): an inactive person is not added.
+  const person = await a.client
+    .from("people")
+    .select("id")
+    .eq("org_id", a.orgId)
+    .eq("id", values.data.person_id)
+    .eq("active", true)
+    .maybeSingle();
+  if (person.error || !person.data) fail("datos");
   const { error } = await a.client.from("team_memberships").insert({
     ...values.data,
     org_id: a.orgId,

@@ -129,7 +129,7 @@ export default async function Admin({
       .eq("org_id", a.orgId),
     a.client
       .from("permission_grants")
-      .select("id,subject_user_id,permission,team_id")
+      .select("id,subject_user_id,permission,team_id,source")
       .eq("org_id", a.orgId),
   ]);
   if (membersError || peopleError || grantsError)
@@ -190,7 +190,12 @@ export default async function Admin({
           <TeamRequestInbox {...teamRequests} />
         </div>
       )}
-      {params.error === "ultimo-admin" ? (
+      {params.error === "derivado" ? (
+        <p role="alert" className="notice error">
+          Ese permiso viene del cargo de área de la persona. Cambialo en su
+          ficha, no acá.
+        </p>
+      ) : params.error === "ultimo-admin" ? (
         <p role="alert" className="notice error">
           No se puede quitar el último permiso de administración: dejá a otra
           persona aprobada como administradora y volvé a intentar.
@@ -306,7 +311,7 @@ export default async function Admin({
               };
               const levelNames: Record<string, string> = {
                 responsible: "Responsable",
-                collaborator: "Colabora",
+                collaborator: "Integrante",
               };
               const teamName = (teamId: string | null) =>
                 teams?.find((t) => t.id === teamId)?.name ?? "Equipo";
@@ -549,7 +554,13 @@ export default async function Admin({
                           {teams?.find((t) => t.id === g.team_id)?.name ||
                             "Organización"}
                         </span>
-                        <SubmitButton variant="ghost">Revocar</SubmitButton>
+                        {g.source === "area_role" ? (
+                          <span className="muted">
+                            Viene del cargo de área: se cambia en la ficha.
+                          </span>
+                        ) : (
+                          <SubmitButton variant="ghost">Revocar</SubmitButton>
+                        )}
                       </form>
                     ))}
                 </details>
