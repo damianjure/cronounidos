@@ -6,6 +6,11 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### T7 · Confirmaciones — 15/11/2026 (rama `fix/t7-confirmaciones`, apilada sobre #191)
+
+- **Hecho:** CONF-1 (con `tests/home-participation.test.ts`), CONF-2, CONF-3, CONF-5, CONF-6. 3540 tests verdes, `tsc` limpio.
+- **No verificado:** CONF-3/5/6 sin prueba propia (cambios de texto, huso y claves); nada probado en pantalla. **Falta de CONF:** 4, 7, 8, 9, 14 y los de rendimiento.
+
 ### T7 · Feedback propio (D2) — 15/11/2026 (rama `fix/t7-feedback-propio`, apilada sobre #190)
 
 - **Hecho:** MC-2. Migración aditiva `20261202090000_feedback_own_read.sql` (la autora lee su respuesta; otra persona no), modelo, página y textos. Prueba de integración en rojo antes; las dos afirmaciones viejas («la autora no ve su texto») se invirtieron a propósito.

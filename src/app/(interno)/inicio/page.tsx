@@ -19,6 +19,7 @@ import { calendarAssignment } from "@/lib/calendar/ics";
 import { onboardingSteps, personalSteps } from "@/lib/onboarding";
 import { homeNextCard } from "@/lib/home-next";
 import { z } from "zod";
+import { participationMeetings } from "@/lib/home-participation";
 import {
   LEVEL_LABEL,
   SPECIAL_LABEL,
@@ -39,6 +40,7 @@ import { ResponsibleProposals } from "@/components/responsible-proposals";
 import {
   offerList,
   offerResultMessage,
+  rehearsalResultMessage,
   responsibleResultMessage,
 } from "@/lib/invitation-offers";
 import { loadNavContext } from "@/lib/nav-context";
@@ -60,11 +62,16 @@ export const metadata = { title: "Inicio" };
 export default async function Dashboard({
   searchParams,
 }: {
-  searchParams?: Promise<{ oferta?: string; responsable?: string }>;
+  searchParams?: Promise<{
+    oferta?: string;
+    responsable?: string;
+    ensayo?: string;
+  }>;
 }) {
   const query = await searchParams;
   const offerResult = offerResultMessage(query?.oferta);
   const responsibleResult = responsibleResultMessage(query?.responsable);
+  const rehearsalResult = rehearsalResultMessage(query?.ensayo);
   const access = await requireAccess();
   if (access.state !== "approved") return null;
   await resumeMemberLink();
@@ -259,17 +266,9 @@ export default async function Dashboard({
   const setup = steps.filter((step) => !step.done);
   const zone = "America/Argentina/Buenos_Aires";
   const assignments = own.success
-    ? [...new Map(own.data.map((row) => [row.meeting_id, row])).values()]
-        .map((row) => ({
-          id: row.meeting_id,
-          title: row.title,
-          startsAt: row.starts_at,
-          date: new Date(row.starts_at).toLocaleDateString("en-CA", {
-            timeZone: zone,
-          }),
-        }))
-        .filter((meeting) => meeting.date >= today)
-        .slice(0, 3)
+    ? participationMeetings(own.data, today, (startsAt) =>
+        new Date(startsAt).toLocaleDateString("en-CA", { timeZone: zone }),
+      ).slice(0, 3)
     : [];
   const areas = seesAreas && overview?.success ? overview.data : [];
   const pendingAreas = areas.filter((a) => a.state === "pending").length;
@@ -285,7 +284,8 @@ export default async function Dashboard({
   const nextStepAsksToRespond = !canEdit && !permissionsFailed;
   // That step then shows the first assignment itself, so every assignment
   // appears once: the first in the step, the rest under «Otras asignaciones».
-  const stepShowsAssignment = nextStepAsksToRespond && assignments.length > 0;
+  const stepShowsAssignment =
+    nextStepAsksToRespond && !!assignments[0]?.pending;
   // Answer from here when the person's own rows can be read; otherwise the
   // links to Confirmaciones remain (never a form without the rows it answers).
   let inline: { personId: string; expected: unknown[] } | null = null;
@@ -299,8 +299,9 @@ export default async function Dashboard({
         response.error ? null : response.data,
       );
       if (parsed.success) {
+        // Only rows still waiting: «Confirmo» never overwrites a «no puedo».
         const own = parsed.data.assignments.filter(
-          (a) => a.personId === ownPersonId,
+          (a) => a.personId === ownPersonId && a.status === "pending",
         );
         if (own.length > 0)
           inline = {
@@ -506,6 +507,14 @@ export default async function Dashboard({
             </p>
           ))}
         </div>
+      ) : null}
+      {rehearsalResult ? (
+        <p
+          className={`notice${rehearsalResult.ok ? "" : " error"}`}
+          role="status"
+        >
+          {rehearsalResult.text}
+        </p>
       ) : null}
       <ResponsibleProposals proposals={proposals} />
       {offerResult ? (
@@ -832,8 +841,8 @@ export default async function Dashboard({
                 atender
               </h3>
               <ul className="home-todo">
-                {todo.map((entry) => (
-                  <li key={entry.href}>
+                {todo.map((entry, index) => (
+                  <li key={`${entry.href}|${index}`}>
                     <StatusPill {...issuePill(entry.tag)}>
                       {entry.tag}
                     </StatusPill>
@@ -857,8 +866,8 @@ export default async function Dashboard({
         <section className="panel" aria-labelledby="todo-title">
           <h2 id="todo-title">Para atender</h2>
           <ul className="home-todo">
-            {todo.map((entry) => (
-              <li key={entry.href}>
+            {todo.map((entry, index) => (
+              <li key={`${entry.href}|${index}`}>
                 <StatusPill {...issuePill(entry.tag)}>{entry.tag}</StatusPill>
                 <span>{entry.label}</span>
                 <Link href={entry.href} aria-label={entry.description}>

@@ -129,3 +129,12 @@ describe("offerResultMessage (aviso en Inicio tras responder)", () => {
     expect(offerResultMessage("")).toBeNull();
   });
 });
+
+import { rehearsalResultMessage } from "../src/lib/invitation-offers";
+it("el resultado de responder un ensayo se dice, también el error (CONF-2)", () => {
+  expect(rehearsalResultMessage("aceptado")).toMatchObject({ ok: true });
+  expect(rehearsalResultMessage("rechazado")).toMatchObject({ ok: true });
+  expect(rehearsalResultMessage("error")?.ok).toBe(false);
+  expect(rehearsalResultMessage("otro")).toBeNull();
+  expect(rehearsalResultMessage(undefined)).toBeNull();
+});
