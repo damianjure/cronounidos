@@ -157,6 +157,18 @@ it("si el enlace ya se usó o venció, el botón lleva a pedir otro", async () =
     "redirect:/ingresar?error=enlace",
   );
 });
+it("si Supabase está caído o limita, no se dice que el enlace es inválido (AUTH-4)", async () => {
+  for (const error of [
+    { status: 503 },
+    { status: 429 },
+    { name: "AuthRetryableFetchError", status: 0 },
+  ]) {
+    mocks.verifyOtp.mockResolvedValue({ error });
+    await expect(confirmLink(confirmForm())).rejects.toThrow(
+      "redirect:/ingresar?error=servicio",
+    );
+  }
+});
 it("el botón rechaza un tipo o un token inválido sin llamar a Supabase", async () => {
   await expect(confirmLink(confirmForm("x", "recovery"))).rejects.toThrow(
     "redirect:/ingresar?error=enlace",
