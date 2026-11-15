@@ -6,6 +6,11 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### T5 · Equipos desactivados y oráculo — 15/11/2026 (rama `fix/t5-db-activos`)
+
+- **Hecho:** DB-3 y DB-5. Migración aditiva `20261203100000_inactive_team_and_oracle.sql` (cuerpos tomados de la base con todas las migraciones); `rls-reviewer` sin hallazgos. Pruebas de integración en rojo antes (confirmado sin la migración); build, `tsc` y 3566 tests verdes.
+- **No verificado:** pantalla real. **Falta de T5:** ADM-2 (versión del reemplazo), ADM-9, ADM-15, tramo c (E17 T3).
+
 ### T5 · Administración, menores — 15/11/2026 (rama `fix/t5-admin-menores`)
 
 - **Hecho:** ADM-3, ADM-6, ADM-12. Build, `tsc` y la suite verdes. Sin migración.
