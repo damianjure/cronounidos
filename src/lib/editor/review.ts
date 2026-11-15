@@ -78,3 +78,22 @@ export function reviewPanelState({
 export function reviewAfterSave(review: MeetingReview): MeetingReview {
   return review?.status === "pending" ? { ...review, stale: true } : review;
 }
+
+// Runs a review call so the panel never stays locked: `working` is always
+// released and a rejected action becomes a message instead of a silent hang.
+export async function runReviewCall<T extends { ok: boolean }>(
+  setWorking: (working: boolean) => void,
+  call: () => Promise<T>,
+): Promise<T | { ok: false; message: string }> {
+  setWorking(true);
+  try {
+    return await call();
+  } catch {
+    return {
+      ok: false,
+      message: "No se pudo completar. Revisá tu conexión y probá de nuevo.",
+    };
+  } finally {
+    setWorking(false);
+  }
+}

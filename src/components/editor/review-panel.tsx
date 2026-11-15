@@ -12,6 +12,7 @@ import {
   PENDING_LABEL,
   SENT_MESSAGE,
   reviewPanelState,
+  runReviewCall,
   type MeetingReview,
 } from "@/lib/editor/review";
 
@@ -63,10 +64,10 @@ export function ReviewPanel({
   )
     return null;
   async function send() {
-    setWorking(true);
     setError("");
-    const result = await submitForReview(meetingId, version);
-    setWorking(false);
+    const result = await runReviewCall(setWorking, () =>
+      submitForReview(meetingId, version),
+    );
     if (!result.ok) return setError(result.message);
     onReview(result.review);
     toast.success(SENT_MESSAGE);
@@ -82,10 +83,10 @@ export function ReviewPanel({
       maxLength: 500,
     });
     if (!reason) return;
-    setWorking(true);
     setError("");
-    const result = await returnReview(meetingId, reason);
-    setWorking(false);
+    const result = await runReviewCall(setWorking, () =>
+      returnReview(meetingId, reason),
+    );
     if (!result.ok) return setError(result.message);
     onReview(result.review);
     toast.success("Borrador devuelto.");

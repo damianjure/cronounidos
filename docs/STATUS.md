@@ -6,6 +6,11 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### T2 · Editor — 15/11/2026 (rama `fix/t2-editor`, apilada sobre #189)
+
+- **Hecho:** EDIT-1, EDIT-2, EDIT-3, EDIT-4, EDIT-6. Pruebas nuevas: `review-call.test.ts` y `editor-autosave.test.ts`. 3537 tests verdes.
+- **No verificado:** EDIT-1/2/3 son comportamiento de pantalla del editor (diálogo >4 s, hoja en celular, corte de red); sin E2E ni prueba en dispositivo. Falta de T2: EDIT-13 y el resto de menores.
+
 ### T4-a · Vivo robusto, segundo tramo — 15/11/2026 (rama `fix/t4-vivo-errores`)
 
 - **Hecho:** VIVO-2 (el rechazo de «Tomar el control» se ve junto al botón, también en «El vivo está sin controlador»), VIVO-10 (`accept` explica por qué falla; lecturas con `safeParse`, sin lanzar tras confirmar la transición) y el resto de VIVO-8 (el aviso rojo de lectura se borra con la siguiente lectura buena).
