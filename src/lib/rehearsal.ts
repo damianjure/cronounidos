@@ -42,3 +42,27 @@ export function rehearsalError(message: string): string {
   const hit = Object.keys(REHEARSAL_ERRORS).find((k) => message.includes(k));
   return hit ? REHEARSAL_ERRORS[hit] : "No se pudo guardar. Intentá de nuevo.";
 }
+
+// CONF-9: the rehearsal page used to print whatever `?ok=`/`?error=` carried, so a
+// crafted link could show text in the app's own voice. Only messages the app
+// itself produces are shown; anything else is dropped.
+const FIXED_REHEARSAL_MESSAGES = [
+  "Invitación enviada.",
+  "Invitación cancelada.",
+  "Equipo retirado.",
+  "Confirmá el retiro para continuar.",
+  "Ensayo publicado.",
+  "Guardado.",
+  "No se pudo guardar. Intentá de nuevo.",
+];
+export function knownRehearsalMessage(
+  text: string | null | undefined,
+): string | null {
+  if (!text) return null;
+  return [
+    ...FIXED_REHEARSAL_MESSAGES,
+    ...Object.values(REHEARSAL_ERRORS),
+  ].includes(text)
+    ? text
+    : null;
+}
