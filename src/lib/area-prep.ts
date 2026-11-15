@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { argentinaDate } from "@/lib/schedule-list";
 
 export const areaStates = ["pending", "ready", "not_involved"] as const;
 export type AreaState = (typeof areaStates)[number];
@@ -216,9 +217,7 @@ export const saveTaskInput = z
  */
 export function pastDueWarning(due: string, now: Date = new Date()) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(due)) return null;
-  const today = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Argentina/Buenos_Aires",
-  }).format(now);
+  const today = argentinaDate(now);
   return due < today
     ? "Esa fecha ya pasó: la tarea va a quedar Vencida desde que la guardes."
     : null;
