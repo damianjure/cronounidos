@@ -390,7 +390,7 @@ export async function createMeeting(
       p_past_due: pastDue,
     });
     if (copied.error)
-      redirect(`/cronograma/${snapshot.meetingId}?plantilla=tareas`);
+      redirect(`/cronograma/${snapshot.meetingId}?creada=1&plantilla=tareas`);
   }
   redirect(`/cronograma/${snapshot.meetingId}?creada=1`);
 }

@@ -1,3 +1,4 @@
+import { orderedRange } from "@/lib/iso-day";
 import { z } from "zod";
 
 // Read side of public.action_history() (E21): who did what, newest first. The
@@ -41,7 +42,6 @@ export const historyPage = z.object({
 });
 export type HistoryRow = z.infer<typeof historyPage>["rows"][number];
 
-const isoDay = /^\d{4}-\d{2}-\d{2}$/;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export type HistoryQuery = {
   equipo?: string;
@@ -63,8 +63,7 @@ export function historyFilters(query: HistoryQuery): HistoryFilters {
   return {
     team: query.equipo && uuid.test(query.equipo) ? query.equipo : null,
     source: query.fuente && isSource(query.fuente) ? query.fuente : null,
-    from: query.desde && isoDay.test(query.desde) ? query.desde : null,
-    to: query.hasta && isoDay.test(query.hasta) ? query.hasta : null,
+    ...orderedRange(query.desde, query.hasta),
     page: Number.isFinite(page) && page > 0 && page < 100000 ? page : 1,
   };
 }

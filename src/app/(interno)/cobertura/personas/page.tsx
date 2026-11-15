@@ -33,7 +33,12 @@ export default async function PeopleMatrix({
     }).format(new Date());
   const access = await requireAccess();
   if (access.state !== "approved") return null;
-  const range = monthRange(month);
+  let range;
+  try {
+    range = monthRange(month);
+  } catch {
+    notFound();
+  }
   const calendar = await access.client.rpc("calendar_overview", {
     p_org: access.orgId,
     p_from: range.from,

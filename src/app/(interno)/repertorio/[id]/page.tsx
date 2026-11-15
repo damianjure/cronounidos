@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { isUuid } from "@/lib/is-uuid";
 import { FlashToast } from "@/components/flash-toast";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
@@ -87,7 +88,7 @@ export default async function RepertoirePage({
   }>;
 }) {
   const { id } = await params;
-  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  if (!isUuid(id)) notFound();
   const query = await searchParams;
   const a = await requireAccess();
   if (a.state !== "approved") return null;
@@ -140,13 +141,12 @@ export default async function RepertoirePage({
       : `${meetingRow.data.title} · ${dateLabel(meetingRow.data.date)}`
     : null;
 
-  const uuid = /^[0-9a-f-]{36}$/i;
   const retry =
     query.error === "parcial" &&
     data.scope === "music" &&
     data.canWrite &&
-    uuid.test(query.song ?? "") &&
-    uuid.test(query.block ?? "") ? (
+    isUuid(query.song ?? "") &&
+    isUuid(query.block ?? "") ? (
       <form action={addSong} className="editor-toolbar">
         <Hidden id={id} version={data.version} />
         <input type="hidden" name="songId" value={query.song} />

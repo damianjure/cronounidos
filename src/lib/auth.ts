@@ -28,7 +28,7 @@ export const accessContext = cache(async function accessContext() {
       .from("profiles")
       .select("approved_at")
       .eq("user_id", user.id)
-      .single(),
+      .maybeSingle(),
   ]);
   if (membership.error)
     throw new Error(

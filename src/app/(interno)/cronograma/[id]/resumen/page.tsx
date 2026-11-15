@@ -175,7 +175,9 @@ export default async function MeetingSummary({
             ? "En vivo ahora."
             : s.live === "finished"
               ? `Reunión terminada${s.closedBy ? `. Cerró ${s.closedBy}` : ""}.`
-              : "Todavía no empezó."}{" "}
+              : s.live === "interrupted"
+                ? "El vivo quedó interrumpido: hay que retomarlo desde en vivo."
+                : "Todavía no empezó."}{" "}
           <Link href={`/en-vivo/${id}`}>Abrir en vivo</Link>
         </p>
       </section>

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { isUuid } from "@/lib/is-uuid";
 import { FlashToast } from "@/components/flash-toast";
 import {
   EditorPermissionDeniedError,
@@ -29,11 +30,12 @@ export default async function Editor({
     block?: string;
     paralelo?: string;
     creada?: string;
+    plantilla?: string;
   }>;
 }) {
   const { id } = await params;
   const query = await searchParams;
-  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  if (!isUuid(id)) notFound();
   let snapshot: Awaited<ReturnType<typeof loadSnapshot>>;
   let catalog: Awaited<ReturnType<typeof loadCatalog>>;
   let access: Awaited<ReturnType<typeof requireAccess>>;
@@ -165,6 +167,12 @@ export default async function Editor({
         </p>
       )}
       {query.creada === "1" && <FlashToast message="Borrador creado" />}
+      {query.plantilla === "tareas" && (
+        <p className="notice error" role="alert">
+          El borrador se creó, pero no se pudieron copiar las tareas de área de
+          la reunión habitual. Cargalas a mano desde Mi área.
+        </p>
+      )}
       <MeetingEditor
         tabs={<EditorTabs id={id} />}
         initial={snapshot}
