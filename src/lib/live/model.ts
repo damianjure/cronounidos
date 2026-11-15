@@ -268,21 +268,6 @@ function hoursAndMinutes(minutes: number) {
   if (!hours) return `${rest} min`;
   return rest ? `${hours} h ${rest} min` : `${hours} h`;
 }
-// Operators read deviations at a glance: whole minutes, sign first.
-export function deviationLabel(seconds: number) {
-  const minutes = Math.round(Math.abs(seconds) / 60);
-  if (Math.abs(seconds) < 60 || !minutes) return "a tiempo";
-  return `${seconds > 0 ? "+" : "−"}${hoursAndMinutes(minutes)}`;
-}
-// Start deviation as the operator would say it. A gap of half a day or more
-// means the meeting is planned for another day, not that it is that early.
-export function startDeviationLabel(seconds: number) {
-  const abs = Math.abs(seconds);
-  if (abs < 60) return "En hora";
-  if (abs >= 12 * 3600) return "Programada para otro día";
-  const text = hoursAndMinutes(Math.round(abs / 60));
-  return seconds > 0 ? `+${text} tarde` : `${text} antes`;
-}
 export type TimerStatus = {
   state: "ok" | "last-quarter" | "over";
   label: string;
@@ -361,7 +346,6 @@ export const liveRelay = liveControl.extend({
     }),
 });
 export type LiveRelay = z.infer<typeof liveRelay>;
-export const LIVE_LOST_AFTER_SECONDS = 30;
 export const LIVE_HEARTBEAT_MS = 5000;
 // An operator may act unless someone else currently holds control.
 export function canActAsController(control: LiveControl | null) {

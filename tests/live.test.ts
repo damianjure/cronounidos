@@ -1,7 +1,5 @@
 import { it, expect } from "vitest";
 import {
-  deviationLabel,
-  startDeviationLabel,
   timerStatus,
   durationLabel,
   liveTiming,
@@ -112,16 +110,6 @@ it("transiciones exigen token y versión válida", () => {
   ).toBe(false);
 });
 
-it("desvío de inicio legible para el operador, no un cronómetro", () => {
-  expect(deviationLabel(0)).toBe("a tiempo");
-  expect(deviationLabel(59)).toBe("a tiempo");
-  expect(deviationLabel(-59)).toBe("a tiempo");
-  expect(deviationLabel(180)).toBe("+3 min");
-  expect(deviationLabel(-150)).toBe("−3 min");
-  expect(deviationLabel(7680)).toBe("+2 h 8 min");
-  expect(deviationLabel(-460446)).toBe("−127 h 54 min");
-  expect(deviationLabel(7200)).toBe("+2 h");
-});
 it("duraciones previstas en minutos legibles", () => {
   expect(minutesLabel(600)).toBe("10 min");
   expect(minutesLabel(45)).toBe("45 s");
@@ -425,16 +413,4 @@ it("sin actividad en curso o en tiempo libre no hay estado de color", () => {
   s.blocks[0].kind = "free";
   const now = base + 590000;
   expect(timerStatus(liveFocus(s, liveTiming(s, now), now))).toBeNull();
-});
-it("desvío de inicio en palabras: en hora, tarde, antes y otro día", () => {
-  expect(startDeviationLabel(0)).toBe("En hora");
-  expect(startDeviationLabel(59)).toBe("En hora");
-  expect(startDeviationLabel(-59)).toBe("En hora");
-  expect(startDeviationLabel(180)).toBe("+3 min tarde");
-  expect(startDeviationLabel(3600 + 300)).toBe("+1 h 5 min tarde");
-  expect(startDeviationLabel(-120)).toBe("2 min antes");
-  expect(startDeviationLabel(-35 * 3600 - 240)).toBe(
-    "Programada para otro día",
-  );
-  expect(startDeviationLabel(13 * 3600)).toBe("Programada para otro día");
 });
