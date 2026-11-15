@@ -43,3 +43,9 @@ it("names the account group «Inicio» and not «Mi espacio»", async () => {
   const html = await render();
   expect(html).not.toContain("Mi espacio");
 });
+it("una persona sin sesión va a Ingresar, no a la agenda pública (AUTH-12)", async () => {
+  const { redirect } = await import("next/navigation");
+  m.access.mockResolvedValue({ state: "anonymous" });
+  await render().catch(() => undefined);
+  expect(redirect).toHaveBeenCalledWith("/ingresar");
+});

@@ -6,6 +6,9 @@ import { LogoutForm } from "@/components/logout-form";
 import { SubmitButton } from "@/components/submit-button";
 import { hasPassword, signedInRecently } from "@/lib/password-account";
 
+// Session-dependent pages must not freeze the unconfigured build state.
+export const dynamic = "force-dynamic";
+
 export const metadata = { title: "Contraseña" };
 
 export default async function ChangePassword() {
