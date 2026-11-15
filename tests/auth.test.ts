@@ -2,6 +2,8 @@ import { it, expect, vi, beforeEach } from "vitest";
 const mocks = vi.hoisted(() => ({
   pwned: vi.fn(),
   cookieSet: vi.fn(),
+  cookieDelete: vi.fn(),
+  cookieGet: vi.fn(() => ({ value: "1" })),
   getUser: vi.fn(),
   from: vi.fn(),
   rpc: vi.fn(),
@@ -18,7 +20,11 @@ const mocks = vi.hoisted(() => ({
   }),
 }));
 vi.mock("next/headers", () => ({
-  cookies: async () => ({ set: mocks.cookieSet }),
+  cookies: async () => ({
+    set: mocks.cookieSet,
+    get: mocks.cookieGet,
+    delete: mocks.cookieDelete,
+  }),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/password-breach", () => ({ pwnedCount: mocks.pwned }));
@@ -155,6 +161,28 @@ it("si el enlace ya se usó o venció, el botón lleva a pedir otro", async () =
   mocks.verifyOtp.mockResolvedValue({ error: { code: "otp_expired" } });
   await expect(confirmLink(confirmForm())).rejects.toThrow(
     "redirect:/ingresar?error=enlace",
+  );
+});
+it("el modo update exige la marca que deja un enlace de recuperación: una sesión cualquiera no basta (AUTH-3)", async () => {
+  mocks.cookieGet.mockReturnValueOnce(undefined as never);
+  const f = new FormData();
+  f.set("password", "Una-clave-larga-y-rara-93");
+  const result = await authAction("update", { message: "" }, f);
+  expect(result.message).toMatch(/expiró/);
+  expect(mocks.update).not.toHaveBeenCalled();
+});
+it("al verificar un enlace de recuperación se deja la marca de 15 min (AUTH-3)", async () => {
+  mocks.verifyOtp.mockResolvedValue({ error: null });
+  mocks.cookieSet.mockClear();
+  await expect(confirmLink(confirmForm())).rejects.toThrow(
+    "redirect:/actualizar-clave",
+  );
+  expect(mocks.cookieSet).toHaveBeenCalledWith(
+    expect.objectContaining({
+      name: "crono-password-reset",
+      maxAge: 900,
+      httpOnly: true,
+    }),
   );
 });
 it("si Supabase está caído o limita, no se dice que el enlace es inválido (AUTH-4)", async () => {
