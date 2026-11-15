@@ -97,7 +97,7 @@ Origen general: [informe de la pasada](informes/PASADA-ANDROID-2026-11-14.md) y 
 - [ ] **EDIT-12** (simplify · eficiencia · baja) `meeting-editor.tsx:208, 242, 217-236, 1197` — `dirty` hace dos `JSON.stringify` del snapshot en cada render; el estado de arrastre vive en el componente raíz (2148 líneas) y cada `onDragOver` re-renderiza todo. Inferencia (no medido).
 - [ ] **EDIT-13** (simplify · eficiencia · baja) `meeting-editor.tsx:577, 587` — `loadPublishPreview` y `loadPublishedBlocks` en serie; con `Promise.all` baja la espera y la ventana de EDIT-1.
 - [ ] **EDIT-14** (simplify · simplificación · baja) `meeting-editor.tsx:116-2148` — un solo componente de 2148 líneas: cuatro copias de `setSnapshot` de metadata, tres grupos «Agregar actividad / Tiempo libre / Encabezado» (escritorio y celular, ambos en el DOM) y un panel de detalle de ~850 líneas inline. Extraer `DetailPanel`, `AddActions`, `setMeta(patch)`.
-- [ ] **EDIT-15** (code-review · corrección · baja) `parts-editor.tsx:119-126` — el campo «Minutos» redondea y guarda `Number(valor)||0`: «1,5» salta a 2 y borrar lo fuerza a 0; una parte de 30 s se muestra como 1 min.
+- [x] **EDIT-15** *(T2, 15/11/2026: el campo «Minutos» guarda minutos enteros, igual a lo que muestra; sin prueba de pantalla)* (code-review · corrección · baja) `parts-editor.tsx:119-126` — el campo «Minutos» redondea y guarda `Number(valor)||0`: «1,5» salta a 2 y borrar lo fuerza a 0; una parte de 30 s se muestra como 1 min.
 - Cobertura: no hay test de autosave contra publicación (EDIT-1) ni contra la hoja de edición (EDIT-2).
 
 ## C. Administración y personas (`administracion/`, `personas/`, `components/directory`)
@@ -164,7 +164,7 @@ Origen general: [informe de la pasada](informes/PASADA-ANDROID-2026-11-14.md) y 
 - [x] **MC-3** *(T9, 15/11/2026: `cobertura/personas` captura `monthRange` y da 404; sin prueba de pantalla)* (code-review · corrección · media) `cobertura/personas/page.tsx:36` — `monthRange(month)` sin `try/catch` (sí lo tiene `cobertura/page.tsx:29-34`): `?month=foo` da 500 en vez de 404.
 - [ ] **MC-4** (code-review · corrección · media) `notas/page.tsx:32-37,53-58` + `20261118110000_team_notes_review_fixes.sql` — pide candidatos con todos los equipos activos sin tope; la RPC da Forbidden si pasan de 6: si algún día hay más de 6 equipos, el formulario «+ Nueva nota» desaparece sin mensaje. Latente.
 - [ ] **MC-5** (code-review · corrección · baja) `material/[id]/page.tsx:106-121` — «Revisé la letra» / «Actualicé en ProPresenter» se muestran sin mirar `canMark` ni `locked`: UI engañosa (la base protege).
-- [ ] **MC-6** (code-review · corrección · baja) `cobertura/personas/page.tsx:86-92` — `.slice(0, 30)` recorta puestos vacíos sin avisar.
+- [x] **MC-6** *(T8, 15/11/2026: aviso «faltan N puestos vacíos más» cuando se recortan; sin prueba de pantalla)* (code-review · corrección · baja) `cobertura/personas/page.tsx:86-92` — `.slice(0, 30)` recorta puestos vacíos sin avisar.
 - [ ] **MC-7** (simplify · eficiencia · media) `repertorio/page.tsx:26-37` — hasta 12 `get_repertoire` (letras de hasta 20000 caracteres, cifrados, notas) solo para contar canciones.
 - [ ] **MC-8** (simplify · eficiencia · media) `src/lib/agenda/server.ts:176-212`, `material/[id]/page.tsx:50-64` — cascadas de RPC en serie que son independientes (`personId` ya se conoce).
 - [ ] **MC-9** (simplify · eficiencia · baja) `calendario/page.tsx:71-156` — ~5 etapas en serie y dos bucles `for…await`; el mapeo `startLocalTime/teamName` está escrito dos veces.
