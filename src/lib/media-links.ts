@@ -1,6 +1,13 @@
 import { safeUrl } from "@/lib/editor/model";
 export type SongProvider = "spotify" | "youtube";
 export type MediaLink = { label: string; href: string };
+// m.youtube.com is what the phone browser copies.
+const YOUTUBE_HOSTS = [
+  "youtube.com",
+  "www.youtube.com",
+  "m.youtube.com",
+  "music.youtube.com",
+];
 export function songUrl(
   provider: SongProvider,
   value: string | null | undefined,
@@ -24,9 +31,7 @@ export function songUrl(
   let id: string | null = null;
   if (u.hostname === "youtu.be")
     id = u.pathname.match(/^\/([\w-]{11})\/?$/)?.[1] ?? null;
-  else if (
-    ["youtube.com", "www.youtube.com", "music.youtube.com"].includes(u.hostname)
-  ) {
+  else if (YOUTUBE_HOSTS.includes(u.hostname)) {
     if (u.pathname === "/watch") id = u.searchParams.get("v");
     else id = u.pathname.match(/^\/shorts\/([\w-]{11})\/?$/)?.[1] ?? null;
   }
@@ -50,9 +55,7 @@ export function playlistUrl(value: string | null | undefined): string | null {
     if (match) return `https://open.spotify.com/playlist/${match[1]}`;
     throw new Error("Pegá un enlace a una playlist de Spotify.");
   }
-  if (
-    ["youtube.com", "www.youtube.com", "music.youtube.com"].includes(u.hostname)
-  ) {
+  if (YOUTUBE_HOSTS.includes(u.hostname)) {
     const list = u.searchParams.get("list");
     if (
       list &&

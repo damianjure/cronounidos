@@ -1,4 +1,5 @@
 "use client";
+import { minutesLabel } from "@/lib/live/model";
 import Link from "next/link";
 import {
   BookOpen,
@@ -115,7 +116,7 @@ export function AgendaView({
                   )}
                   <small>
                     {b.free && b.end ? `${b.start}–${b.end} · ` : ""}
-                    {b.durationSeconds / 60} min
+                    {minutesLabel(b.durationSeconds)}
                     {b.guests?.length
                       ? ` · Invitado: ${
                           b.guests.length > 2
@@ -187,7 +188,8 @@ export function AgendaDetails({
           {frame.kind === "block" ? (
             <>
               <p className="muted">
-                {frame.block.start} · {frame.block.durationSeconds / 60} min
+                {frame.block.start} ·{" "}
+                {minutesLabel(frame.block.durationSeconds)}
               </p>
               {!!frame.block.people.length && (
                 <section>
