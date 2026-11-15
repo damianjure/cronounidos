@@ -25,6 +25,7 @@ self.addEventListener('message', event => {
   new Promise(resolve => {
    const request = indexedDB.deleteDatabase('crono-offline');
    request.onsuccess = request.onerror = request.onblocked = () => resolve();
+   // A blocked delete stays pending and completes once the other tab closes it.
   }),
  ]));
 });
