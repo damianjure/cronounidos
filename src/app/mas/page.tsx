@@ -33,7 +33,7 @@ export const metadata = { title: "Más" };
 
 export default async function More() {
   const access = await accessContext();
-  if (access.state === "anonymous") redirect("/");
+  if (access.state === "anonymous") redirect("/ingresar");
   if (access.state === "pending") redirect("/pendiente");
   // U2: «Más» lists what the bottom bar does not show for this person's roles.
   // Unknown roles fall back to today's menu (visitors, failed lookups).
@@ -41,15 +41,13 @@ export default async function More() {
     access.state === "approved"
       ? await loadNavContext(access.client, access.orgId, access.user.id)
       : null;
-  const more = navigationFor(
+  const navigation = navigationFor(
     context,
     access.state === "approved" ? "approved" : "loading",
-  ).more;
+  );
+  const more = navigation.more;
   // Inicio no longer lists these; keep them one tap away for every role.
-  const everywhere = navigationFor(
-    context,
-    access.state === "approved" ? "approved" : "loading",
-  ).all;
+  const everywhere = navigation.all;
   // Personas is not here: navigationFor already lists it for the roles that may
   // open it, and the others must not be offered a page they cannot use.
   const extraLinks = [
