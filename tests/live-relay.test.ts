@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { lostMessage, relayNotice, startHeartbeat } from "@/lib/live/relay";
+import {
+  lostMessage,
+  relayNotice,
+  secondsLeftNow,
+  startHeartbeat,
+} from "@/lib/live/relay";
 import type { LiveRelay } from "@/lib/live/model";
 
 const base: LiveRelay = {
@@ -169,4 +174,11 @@ it("E15 T10: el relay dice por qué se perdió el control", async () => {
   const { controlRevokedReason: _d, ...rest } = base;
   void _d;
   expect(liveRelay.parse(rest).controlRevokedReason).toBeNull();
+});
+
+it("la cuenta de la cesión baja con el reloj y no pasa de 0 (VIVO-9)", () => {
+  expect(secondsLeftNow(120, 0)).toBe(120);
+  expect(secondsLeftNow(120, 4999)).toBe(116);
+  expect(secondsLeftNow(120, 5000)).toBe(115);
+  expect(secondsLeftNow(3, 9000)).toBe(0);
 });

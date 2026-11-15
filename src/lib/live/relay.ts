@@ -23,6 +23,12 @@ export type RelayNotice =
       offerSecondsLeft: number | null;
     };
 
+// Segundos que le quedan a una cesión ofrecida: los de la lectura menos lo que
+// pasó desde entonces, sin bajar de 0 (VIVO-9).
+export function secondsLeftNow(secondsLeft: number, elapsedMs: number) {
+  return Math.max(0, secondsLeft - Math.floor(elapsedMs / 1000));
+}
+
 // `elapsedMs` es lo que pasó desde que se leyó el estado: los segundos del
 // aviso siguen corriendo, pero que haya aviso lo decide siempre el servidor.
 export function relayNotice(
