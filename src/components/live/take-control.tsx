@@ -8,6 +8,7 @@ export function TakeControl({
   confirming,
   controllerName,
   error = null,
+  canTake = null,
   onAsk,
   onCancel,
   onConfirm,
@@ -18,6 +19,8 @@ export function TakeControl({
   controllerName: string | null;
   // The server's refusal, shown here and not only in the page banner.
   error?: string | null;
+  // false: the server would refuse (not confirmed, controller still active, ...).
+  canTake?: boolean | null;
   onAsk: () => void;
   onCancel: () => void;
   onConfirm: () => void;
@@ -32,6 +35,14 @@ export function TakeControl({
       {error}
     </p>
   );
+  if (canTake === false && !confirming)
+    return (
+      <p role="status">
+        {controllerName ?? "Otra persona"} tiene el control: podés mirar, no
+        avanzar. Podrás tomarlo si quedás confirmado en esta reunión o si pierde
+        la señal.
+      </p>
+    );
   return confirming ? (
     <>
       <p>

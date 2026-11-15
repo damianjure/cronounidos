@@ -54,3 +54,13 @@ it("shows the server's refusal right next to the button, in both states", () => 
   }
   expect(render({})).not.toContain('role="alert"');
 });
+it("si el servidor no lo permitiría (canTake=false) no se ofrece el botón y se explica (T4-c)", () => {
+  const html = render({ canTake: false });
+  expect(button(html, "Tomar el control")).toBe("");
+  expect(html).toContain("Ana tiene el control");
+  expect(html).toContain("confirmado");
+});
+it("con canTake=true o sin dato el botón sigue (compatibilidad)", () => {
+  for (const canTake of [true, null])
+    expect(button(render({ canTake }), "Tomar el control")).not.toBe("");
+});
