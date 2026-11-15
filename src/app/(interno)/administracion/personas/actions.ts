@@ -4,6 +4,17 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { saveAccessInput } from "@/lib/area-roles";
 
+const expectedMap = z.record(z.uuid(), z.string());
+function expectedRoles(raw: FormDataEntryValue | null) {
+  if (typeof raw !== "string" || raw === "") return null;
+  try {
+    const parsed = expectedMap.safeParse(JSON.parse(raw));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Admin «ficha»: approves, links the directory person and sets area/special roles atomically. */
 export async function saveMemberAccess(form: FormData) {
   const areas: Record<string, string> = {};
@@ -28,17 +39,32 @@ export async function saveMemberAccess(form: FormData) {
   }
   const p = parsed.data;
   const c = await requireAdmin(p.orgId);
-  const { error } = await c.rpc("save_member_access", {
+  // ADM-2: the form says which roles it was built from; if they changed since,
+  // the save is refused instead of silently deleting the newer role.
+  const expected = expectedRoles(form.get("expected"));
+  const args = {
     p_org: p.orgId,
     p_user: p.userId,
     p_person: p.personId,
     p_special: p.special,
     p_areas: p.areas,
     p_pastor: p.pastor,
-  });
+  };
+  const { error } = expected
+    ? await c.rpc("save_member_access_checked", {
+        ...args,
+        p_expected: expected,
+      })
+    : await c.rpc("save_member_access", args);
   if (error)
     redirect(
-      `/administracion/personas/${p.userId}?error=${error.message.includes("Too many responsibles") ? "limite" : "ficha"}`,
+      `/administracion/personas/${p.userId}?error=${
+        error.message.includes("Too many responsibles")
+          ? "limite"
+          : error.message.includes("Roles changed")
+            ? "cambio"
+            : "ficha"
+      }`,
     );
   redirect(`/administracion/personas/${p.userId}?ok=ficha`);
 }
