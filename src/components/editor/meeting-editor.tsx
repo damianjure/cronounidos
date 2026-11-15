@@ -176,6 +176,9 @@ export function MeetingEditor({
   const queuedMoves = useRef<{ key: string; target: number }[]>([]);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  // Only a failed save pauses the silent autosave; other errors do not.
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [publishing, setPublishing] = useState(false);
   const [failDemo, setFailDemo] = useState(false);
   const [copyOptions, setCopyOptions] = useState(defaultCopyOptions);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -212,13 +215,6 @@ export function MeetingEditor({
   const [lastSaved, setLastSaved] = useState(initial);
   const dirty = JSON.stringify(snapshot) !== JSON.stringify(lastSaved);
   useUnsavedChanges(dirty || busy);
-  // V2 · etapa 7: guardado silencioso tras una pausa. Un error frena el
-  // reintento automático hasta que la persona guarde a mano.
-  useEffect(() => {
-    if (!shouldAutosave({ dirty, busy, error, demo })) return;
-    const timer = setTimeout(() => void autosave.current(), AUTOSAVE_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [snapshot, dirty, busy, error, demo]);
   const totalMinutes =
     snapshot.blocks.reduce((total, block) => total + block.durationSeconds, 0) /
     60;
@@ -260,6 +256,18 @@ export function MeetingEditor({
       if (block) details.push({ kind: "block", block });
     },
   );
+  // V2 · etapa 7: guardado silencioso tras una pausa. Un guardado fallido frena
+  // el reintento hasta que la persona guarde a mano. No corre mientras la hoja
+  // «Editar actividad» está abierta (EDIT-2: «Cancelar» tiene que poder volver
+  // atrás) ni mientras el diálogo de publicación espera (EDIT-1: la versión
+  // que se publica no puede quedar vieja).
+  const suspended = editStack.current !== null || publishing;
+  useEffect(() => {
+    if (!shouldAutosave({ dirty, busy: busy || suspended, saveFailed, demo }))
+      return;
+    const timer = setTimeout(() => void autosave.current(), AUTOSAVE_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [snapshot, dirty, busy, suspended, saveFailed, demo]);
   function openEdit(key: string) {
     returnToBlock.current = key;
     selectBlock(key);
@@ -388,11 +396,13 @@ export function MeetingEditor({
     const validated = snapshotSchema.safeParse(next);
     if (!validated.success) {
       setError(validated.error.issues[0].message);
+      setSaveFailed(true);
       return false;
     }
     pending.current = true;
     setBusy(true);
     setError("");
+    setSaveFailed(false);
     setMessage("");
     // The save toast reflects the save in flight, never a previous success.
     if (!silent) toast.loading("Guardando…", { id: "editor-save" });
@@ -442,6 +452,7 @@ export function MeetingEditor({
         );
     } else {
       toast.dismiss("editor-save");
+      setSaveFailed(true);
       setError(
         silent ? `No se pudo guardar solo. ${result.error}` : result.error,
       );
@@ -452,6 +463,7 @@ export function MeetingEditor({
     queuedMoves.current = [];
     if (!queued.length) return result.ok;
     if (!result.ok) {
+      setSaveFailed(true);
       setError(
         `${result.error} Los movimientos pendientes también se descartaron.`,
       );
@@ -574,6 +586,14 @@ export function MeetingEditor({
     />
   );
   async function requestPublish() {
+    setPublishing(true);
+    try {
+      await askPublish();
+    } finally {
+      setPublishing(false);
+    }
+  }
+  async function askPublish() {
     const current = snapshot;
     // Destinatarios y pendientes conocidos. Sin permiso para ver el resumen se
     // publica con el texto de siempre; cualquier otro fallo pide reintentar.
@@ -1217,7 +1237,8 @@ export function MeetingEditor({
           }
           onClose={closeEdit}
           onSave={async () => {
-            if (await persist(snapshot, editBefore.current ?? lastSaved)) {
+            // Before = now: a failed save keeps what was typed in the sheet (EDIT-3).
+            if (await persist(snapshot, snapshot)) {
               editBefore.current = null;
               editStack.close(() => {
                 const block = editorAgenda(snapshot, catalog).find(
