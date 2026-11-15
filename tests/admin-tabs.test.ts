@@ -305,3 +305,22 @@ it("has a single way to invite: Administración points to Personas instead of it
   expect(html).toMatch(/href="\/personas\?view=personas"[^>]*>Ir a Personas</);
   expect(html).toContain("Agregar persona");
 });
+
+import { readFileSync as readSource } from "node:fs";
+it("ADM-4/ADM-14: las páginas de administración piden sus lecturas independientes en un solo lote", () => {
+  const page = readSource("src/app/(interno)/administracion/page.tsx", "utf8");
+  const batch = page.slice(page.indexOf("await Promise.all(["));
+  for (const q of [
+    "invitation_history",
+    "loadTeamRequestInbox",
+    "permission_grants",
+  ])
+    expect(batch.slice(0, batch.indexOf("]);"))).toContain(q);
+  const reports = readSource(
+    "src/app/(interno)/administracion/reportes/page.tsx",
+    "utf8",
+  );
+  expect(reports).toMatch(
+    /Promise\.all\(\[[\s\S]*admin_report[\s\S]*timing_report/,
+  );
+});

@@ -1,4 +1,5 @@
 "use server";
+import { reasonLengthOk } from "@/lib/reason-length";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAccess } from "@/lib/auth";
@@ -68,7 +69,7 @@ async function justifyIfRequested(
 ) {
   const reason = String(form.get("unavailableReason") ?? "").trim();
   if (!reason) return null;
-  if (reason.length < 3 || reason.length > 300) return "Invalid reason";
+  if (!reasonLengthOk(reason)) return "Invalid reason";
   const { error } = await access.client.rpc("justify_unavailable_assignment", {
     p_meeting: meetingId,
     p_person: personId,

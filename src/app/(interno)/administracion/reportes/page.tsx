@@ -68,21 +68,14 @@ export default async function Reports({
   if (!allowed.data) notFound();
   const query = await searchParams;
   const { from, to } = reportRange(query);
-  const { data, error } = await access.client.rpc("admin_report", {
-    p_org: access.orgId,
-    p_from: from,
-    p_to: to,
-  });
+  // ADM-14: both reports are independent, so they are requested together.
+  const args = { p_org: access.orgId, p_from: from, p_to: to };
+  const [{ data, error }, timingResult] = await Promise.all([
+    access.client.rpc("admin_report", args),
+    access.client.rpc("timing_report", args),
+  ]);
   const report = data as Report | null;
-  const timing = timingReport.safeParse(
-    (
-      await access.client.rpc("timing_report", {
-        p_org: access.orgId,
-        p_from: from,
-        p_to: to,
-      })
-    ).data,
-  );
+  const timing = timingReport.safeParse(timingResult.data);
   return (
     <>
       <div className="page-heading">

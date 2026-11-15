@@ -45,24 +45,62 @@ export default async function Admin({
   );
   if (permError) throw new Error("No se pudieron verificar los permisos.");
   if (!allowed) notFound();
-  const requestsResult = await a.client
-    .from("directory_access_requests")
-    .select(
-      "id,person_id,email,requested_role,special_role,area_levels,team_id,status,user_id,people(first_name,last_name)",
-    )
-    .eq("org_id", a.orgId)
-    .order("id");
+  // ADM-4: every read below is independent of the others, so they go out in one
+  // round; only the profile extras (which need the pending ids) follow.
+  const [
+    requestsResult,
+    inviteExtrasResult,
+    { data, error },
+    { data: teams, error: teamsError },
+    { data: members, error: membersError },
+    { data: people, error: peopleError },
+    { data: grants, error: grantsError },
+    teamRequests,
+    historyResult,
+    params,
+  ] = await Promise.all([
+    a.client
+      .from("directory_access_requests")
+      .select(
+        "id,person_id,email,requested_role,special_role,area_levels,team_id,status,user_id,people(first_name,last_name)",
+      )
+      .eq("org_id", a.orgId)
+      .order("id"),
+    // Expiry and how each invitation was decided. Decoration: a failed read just
+    // hides these lines (and a database without the columns yet keeps working).
+    a.client
+      .from("directory_access_requests")
+      .select("id,approved_via,approved_at,expires_at")
+      .eq("org_id", a.orgId),
+    a.client
+      .from("memberships")
+      .select("id,user_id,status,profiles(display_name,email)")
+      .eq("org_id", a.orgId)
+      .eq("status", "pending"),
+    a.client.from("teams").select("id,name,active").eq("org_id", a.orgId),
+    a.client
+      .from("memberships")
+      .select("user_id,status,profiles(display_name,person_id,email)")
+      .eq("org_id", a.orgId)
+      .not("status", "in", "(pending,deleted)"),
+    a.client
+      .from("people")
+      .select("id,first_name,last_name")
+      .eq("org_id", a.orgId),
+    a.client
+      .from("permission_grants")
+      .select("id,subject_user_id,permission,team_id,source")
+      .eq("org_id", a.orgId),
+    loadTeamRequestInbox(a.client, a.orgId, null),
+    // E16: invitation history (a failed read shows the empty state, never blocks).
+    a.client.rpc("invitation_history", { p_org: a.orgId }),
+    searchParams,
+  ]);
   if (requestsResult.error)
     throw new Error(
       "No se pudieron consultar las solicitudes de acceso del directorio.",
     );
   const accessRequests = requestsResult.data ?? [];
-  // Expiry and how each invitation was decided. Decoration: a failed read just
-  // hides these lines (and a database without the columns yet keeps working).
-  const inviteExtrasResult = await a.client
-    .from("directory_access_requests")
-    .select("id,approved_via,approved_at,expires_at")
-    .eq("org_id", a.orgId);
   const invitationExtras = new Map(
     (inviteExtrasResult.error ? [] : (inviteExtrasResult.data ?? [])).map(
       (r) => [
@@ -77,12 +115,10 @@ export default async function Admin({
   );
   const dayLabel = (iso: string) =>
     iso.slice(0, 10).split("-").reverse().join("/");
-  const { data, error } = await a.client
-    .from("memberships")
-    .select("id,user_id,status,profiles(display_name,email)")
-    .eq("org_id", a.orgId)
-    .eq("status", "pending");
   if (error) throw new Error("No se pudieron consultar las solicitudes.");
+  if (teamsError) throw new Error("No se pudieron consultar los equipos.");
+  if (membersError || peopleError || grantsError)
+    throw new Error("No se pudieron cargar los accesos.");
   // Phone, birthday and photo of the people asking for access. Decoration: a
   // failed read (or a database without these columns yet) just hides them.
   const extrasResult = await a.client
@@ -106,41 +142,10 @@ export default async function Admin({
     a.client,
     [...extras.values()].map((e) => e.avatar_path),
   );
-  const { data: teams, error: teamsError } = await a.client
-    .from("teams")
-    .select("id,name,active")
-    .eq("org_id", a.orgId);
-  if (teamsError) throw new Error("No se pudieron consultar los equipos.");
   // Archived teams keep their name for old requests and grants, but cannot be
   // chosen in a new approval or permission.
   const activeTeams = (teams ?? []).filter((t) => t.active);
-  const [
-    { data: members, error: membersError },
-    { data: people, error: peopleError },
-    { data: grants, error: grantsError },
-  ] = await Promise.all([
-    a.client
-      .from("memberships")
-      .select("user_id,status,profiles(display_name,person_id,email)")
-      .eq("org_id", a.orgId)
-      .not("status", "in", "(pending,deleted)"),
-    a.client
-      .from("people")
-      .select("id,first_name,last_name")
-      .eq("org_id", a.orgId),
-    a.client
-      .from("permission_grants")
-      .select("id,subject_user_id,permission,team_id,source")
-      .eq("org_id", a.orgId),
-  ]);
-  if (membersError || peopleError || grantsError)
-    throw new Error("No se pudieron cargar los accesos.");
-  const teamRequests = await loadTeamRequestInbox(a.client, a.orgId, null);
-  // E16: invitation history (a failed read shows the empty state, never blocks).
-  const history = historyRows.safeParse(
-    (await a.client.rpc("invitation_history", { p_org: a.orgId })).data ?? [],
-  );
-  const params = await searchParams;
+  const history = historyRows.safeParse(historyResult.data ?? []);
   // On a phone the page shows one task at a time; on desktop every section stays.
   const views = ["solicitudes", "cuentas", "invitar"] as const;
   type View = (typeof views)[number];
