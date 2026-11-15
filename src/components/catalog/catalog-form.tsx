@@ -42,7 +42,10 @@ export function CatalogForm({
   series,
   people,
   preacher = { canSee: true, canHide: false },
+  expectedCount,
 }: {
+  // Series only: members the person saw when opening the form (CRONO-7).
+  expectedCount?: number;
   preacher?: { canSee: boolean; canHide: boolean };
   kind: CatalogKind;
   item?: CatalogFormItem;
@@ -85,6 +88,9 @@ export function CatalogForm({
       <RequiredLegend />
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="id" value={item?.id ?? ""} />
+      {expectedCount !== undefined && (
+        <input type="hidden" name="expectedCount" value={expectedCount} />
+      )}
       <label className="field">
         <RequiredLabel>Título</RequiredLabel>
         <input

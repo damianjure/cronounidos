@@ -119,15 +119,19 @@ export async function saveCatalogItem(
     if (!validId.success)
       return { message: "Registro inválido. Volvé a abrir el formulario." };
     if (kind.data === "series") {
-      const { data: summary, error: summaryError } = await a.client.rpc(
-        "series_summary",
-        { p_series: validId.data },
-      );
-      if (summaryError || !summary) return catalogSaveFailure();
+      // CRONO-7: the count comes from the form (what the person saw), never
+      // re-read here, so "Series changed" can actually fire.
+      const expected = z.coerce
+        .number()
+        .int()
+        .nonnegative()
+        .safeParse(form.get("expectedCount"));
+      if (!expected.success || form.get("expectedCount") === null)
+        return { message: "Volvé a abrir la serie y probá de nuevo." };
       const { error } = await a.client.rpc("rename_series", {
         p_series: validId.data,
         p_name: (values as { title: string }).title,
-        p_expected_count: (summary as { count: number }).count,
+        p_expected_count: expected.data,
       });
       if (error) return catalogSaveFailure();
     } else if (kind.data === "resources") {
