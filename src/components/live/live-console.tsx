@@ -41,7 +41,7 @@ import {
   type LiveControl,
   type LiveRelay,
 } from "@/lib/live/model";
-import { relayNotice, startHeartbeat } from "@/lib/live/relay";
+import { relayNotice, secondsLeftNow, startHeartbeat } from "@/lib/live/relay";
 import { interruptionView } from "@/lib/live/interruption";
 import { pendingChangesView } from "@/lib/live/pending-changes";
 import { LyricsUpdatedSignal } from "@/components/live/lyrics-updated-signal";
@@ -1364,7 +1364,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 <p role="status">
                   <strong>Te ofrecen el control del vivo.</strong> Hasta que
                   aceptes, lo sigue teniendo quien lo cedió.
-                  {` Vence en ${relay.handover.secondsLeft} s.`}
+                  {` Vence en ${secondsLeftNow(relay.handover.secondsLeft, relay && relayReadAt ? now - relayReadAt : 0)} s.`}
                 </p>
                 <Button
                   disabled={pending || !online}
@@ -1385,7 +1385,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 <p role="status">
                   Esperando que {relay.handover.toName ?? "la persona"} acepte
                   el control. Seguís con el control hasta que lo haga.
-                  {` Vence en ${relay.handover.secondsLeft} s.`}
+                  {` Vence en ${secondsLeftNow(relay.handover.secondsLeft, relay && relayReadAt ? now - relayReadAt : 0)} s.`}
                 </p>
                 <Button
                   variant="outline"
@@ -1853,7 +1853,8 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 : "Sin actividades pendientes"}
             </p>
           )}
-          {advance && <StageControls>{advance}</StageControls>}
+          {/* VIVO-7: whoever only watches does not get a button that errors. */}
+          {advance && holdsControl && <StageControls>{advance}</StageControls>}
         </dialog>
       )}
     </>

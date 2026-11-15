@@ -9,8 +9,13 @@ export function useWakeLock(enabled: boolean) {
     if (!enabled || !("wakeLock" in navigator)) return;
     let sentinel: WakeLockSentinel | null = null;
     let active = true;
+    // A second visibilitychange while the first request is pending must not
+    // open a second lock (the first would leak).
+    let requesting = false;
     const acquire = async () => {
-      if (sentinel || document.visibilityState !== "visible") return;
+      if (sentinel || requesting || document.visibilityState !== "visible")
+        return;
+      requesting = true;
       try {
         const lock = await navigator.wakeLock.request("screen");
         if (!active) {
@@ -25,6 +30,8 @@ export function useWakeLock(enabled: boolean) {
         });
       } catch {
         if (active) setHeld(false);
+      } finally {
+        requesting = false;
       }
     };
     void acquire();

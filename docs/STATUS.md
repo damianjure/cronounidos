@@ -6,6 +6,11 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### T4-d (parcial) · Cliente del vivo — 15/11/2026 (rama `fix/t4-vivo-cliente`)
+
+- **Hecho:** VIVO-7, VIVO-9 (con `tests/live-relay.test.ts`), VIVO-14. Build, `tsc` y 3551 tests verdes.
+- **No verificado:** pantalla real; VIVO-7 y VIVO-14 sin prueba automática. **Falta de T4:** T4-c (snapshot «puede tomar»/«tiene el control», «Finalizar y avanzar» sin controlador, con migración), VIVO-4/5/6/11 (re-suscripción, broadcast `interrupted`, guarda de lecturas, rondas de RPC), VIVO-13, VIVO-15, `test:concurrency` y el E2E del vivo.
+
 ### T4-b · Candidatos de suplente y cesión — 15/11/2026 (rama `fix/t4-suplentes`, desde main `34d117d`)
 
 - **Hecho:** VIVO-1 y VIVO-3 (parcial). Migración aditiva `20261202100000_live_substitute_candidates.sql`: RPC nueva `live_substitute_candidates` con la misma puerta y regla que `set_live_substitute`, y `live_control_candidates` sin quien cede. `rls-reviewer` sin hallazgos. Pruebas de integración (la lista ofrecida = lo que acepta el servidor) y de acciones; 3550 tests verdes.
