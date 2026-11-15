@@ -351,6 +351,7 @@ export async function saveMemberFaculties(form: FormData) {
     form.getAll("faculty").map(String),
     form.get("program") === "1",
   );
+  let applied = 0;
   for (const c of changes) {
     const { error } = await a.client.rpc("set_member_faculty", {
       p_org: a.orgId,
@@ -359,7 +360,15 @@ export async function saveMemberFaculties(form: FormData) {
       p_faculty: c.faculty,
       p_enabled: c.enabled,
     });
-    if (error) redirect(`${base}&error=equipo`);
+    if (error) {
+      // CONF-7: earlier changes already stuck; say so instead of a generic failure.
+      if (applied > 0) {
+        revalidatePath("/mi-area/equipo");
+        redirect(`${base}&error=facultades-parcial`);
+      }
+      redirect(`${base}&error=equipo`);
+    }
+    applied += 1;
   }
   revalidatePath("/mi-area/equipo");
   redirect(`${base}&ok=facultades`);

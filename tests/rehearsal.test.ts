@@ -1,9 +1,11 @@
 import { expect, it } from "vitest";
 import {
+  isForbidden,
   knownRehearsalMessage,
   privacyLine,
   programTimes,
   rehearsalError,
+  statusLabel,
 } from "@/lib/rehearsal";
 
 it("dice en texto quién ve el ensayo", () => {
@@ -35,4 +37,16 @@ it("CONF-9: solo repite mensajes que la propia app produce", () => {
     knownRehearsalMessage("Llamá al 555-1234 para cobrar tu premio"),
   ).toBeNull();
   expect(knownRehearsalMessage(undefined)).toBeNull();
+});
+
+it("CONF-4: solo 'Forbidden' cuenta como sin permiso y el estado cerrado se dice", () => {
+  expect(isForbidden("Forbidden")).toBe(true);
+  expect(isForbidden("canceling statement due to statement timeout")).toBe(
+    false,
+  );
+  expect(isForbidden(undefined)).toBe(false);
+  expect(statusLabel("draft")).toBe("Borrador");
+  expect(statusLabel("published")).toBe("Publicado");
+  expect(statusLabel("finished")).toBe("Finalizado");
+  expect(statusLabel("cancelled")).toBe("Cancelado");
 });

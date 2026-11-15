@@ -6,9 +6,11 @@ import { dateLabel } from "@/lib/date-label";
 import { snapshotSchema } from "@/lib/editor/model";
 import {
   INVITATION_LABEL,
+  isForbidden,
   knownRehearsalMessage,
   privacyLine,
   programTimes,
+  statusLabel,
 } from "@/lib/rehearsal";
 import { SubmitButton } from "@/components/submit-button";
 import { DateTile } from "@/components/date-tile";
@@ -75,6 +77,12 @@ export default async function Rehearsal({
     access.client.rpc("get_rehearsal_snapshot", { p_meeting: id }),
     access.client.rpc("rehearsal_invitations_for", { p_meeting: id }),
   ]);
+  // CONF-4: only the server's "Forbidden" means "can't manage"; any other
+  // failure must not silently show the read-only view.
+  if (snapshot.error && !isForbidden(snapshot.error.message))
+    throw new Error("No se pudo consultar el ensayo.");
+  if (inv.error && !isForbidden(inv.error.message))
+    throw new Error("No se pudieron consultar las invitaciones.");
   const manager = !snapshot.error;
   const snap = manager ? snapshotSchema.safeParse(snapshot.data) : null;
   const list = invitations.safeParse(inv.data ?? []);
@@ -114,7 +122,7 @@ export default async function Rehearsal({
             <h1>{m.title}</h1>
             <p className="muted">
               {dateLabel(m.date)} · {m.start_local_time.slice(0, 5)} ·{" "}
-              {m.status === "draft" ? "Borrador" : "Publicado"}
+              {statusLabel(m.status)}
             </p>
           </div>
         </div>

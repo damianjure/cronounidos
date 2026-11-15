@@ -202,7 +202,9 @@ export default async function AreaTeam({
       )}
       {params.error && (
         <p role="alert" className="notice error">
-          No se pudo completar el cambio.
+          {params.error === "facultades-parcial"
+            ? "Se guardaron algunos cambios, pero no todos. Revisá cómo quedó cada facultad."
+            : "No se pudo completar el cambio."}
         </p>
       )}
       {managed.length > 1 && (
