@@ -284,9 +284,10 @@ describe("handing over and taking control", () => {
       )
         .map((r) => r.userId)
         .sort();
-    expect(await ids()).toEqual([admin, resp].sort());
+    // VIVO-3: quien cede (resp) no se ofrece a sí mismo.
+    expect(await ids()).toEqual([admin]);
     await confirmIn(m.meetingId, collab);
-    expect(await ids()).toEqual([admin, collab, resp].sort());
+    expect(await ids()).toEqual([admin, collab].sort());
   });
   it("take requires operate_live and being Programa or Admin", async () => {
     const { m } = await started(resp);

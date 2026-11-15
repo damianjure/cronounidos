@@ -272,6 +272,41 @@ it("S6: el suplente se marca antes de empezar y solo destaca su aviso", async ()
   await rpc(ana, "set_live_substitute", [next.meetingId, null]);
 });
 
+it("T4-b: los candidatos a suplente son exactamente quienes acepta set_live_substitute (VIVO-1)", async () => {
+  const m = await meeting();
+  const rows = (await rpc(ana, "live_substitute_candidates", [
+    m.meetingId,
+  ])) as { userId: string }[];
+  const offered = rows.map((r) => r.userId).sort();
+  const accepted: string[] = [];
+  for (const who of [admin, ana, maria, pedro, reader, scoped]) {
+    try {
+      await rpc(ana, "set_live_substitute", [m.meetingId, who]);
+      accepted.push(who);
+    } catch {
+      /* Invalid substitute */
+    }
+  }
+  await rpc(ana, "set_live_substitute", [m.meetingId, null]);
+  expect(offered.length).toBeGreaterThan(0);
+  expect(offered).toEqual(accepted.sort());
+  // Misma puerta que set_live_substitute: sin acceso de conducción, Forbidden.
+  await expect(
+    rpc(scoped, "live_substitute_candidates", [m.meetingId]),
+  ).rejects.toThrow(/Forbidden/);
+  await expect(
+    rpc(null, "live_substitute_candidates", [m.meetingId]),
+  ).rejects.toThrow();
+  // Ya empezado no se puede cambiar el suplente: la lista queda vacía.
+  const ready = liveSnapshot.parse(
+    await rpc(ana, "get_live_snapshot", [m.meetingId]),
+  );
+  await transition(ready, "start", ana);
+  expect(await rpc(ana, "live_substitute_candidates", [m.meetingId])).toEqual(
+    [],
+  );
+});
+
 it("un vivo sin controlador se toma libremente aunque la pantalla esté desactualizada", async () => {
   const { id: m } = await running();
   const stale = (await relay(maria, m)).takenAt;

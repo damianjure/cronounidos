@@ -9,6 +9,8 @@ import {
   controlLive,
   operateLive,
   readLive,
+  readLiveCandidates,
+  readSubstituteCandidates,
 } from "@/app/(interno)/en-vivo/[id]/actions";
 
 const meetingId = "11111111-1111-4111-8111-111111111111";
@@ -231,4 +233,32 @@ it("reading an unreadable snapshot reports it instead of throwing", async () => 
   );
   const result = await readLive(meetingId);
   expect(result.ok).toBe(false);
+});
+
+const person = {
+  userId: "33333333-3333-4333-8333-333333333333",
+  name: "Ana",
+  detail: "Programa",
+};
+it("VIVO-1: el selector de suplente pide su propia lista, con la regla del servidor", async () => {
+  rpc.mockImplementation(async (fn: string) =>
+    fn === "live_substitute_candidates"
+      ? { data: [person], error: null }
+      : { data: null, error: { message: "otra lista" } },
+  );
+  expect(await readSubstituteCandidates(meetingId)).toEqual({
+    ok: true,
+    candidates: [person],
+  });
+  expect(rpc).toHaveBeenCalledWith("live_substitute_candidates", {
+    p_meeting: meetingId,
+  });
+});
+it("VIVO-1/3: un Forbidden o una caída se dicen, no se vuelven una lista vacía", async () => {
+  rpc.mockResolvedValue({ data: null, error: { message: "Forbidden" } });
+  for (const read of [readSubstituteCandidates, readLiveCandidates]) {
+    const result = await read(meetingId);
+    expect(result.ok).toBe(false);
+    expect(!result.ok && result.message).toMatch(/permiso|conexión/i);
+  }
 });

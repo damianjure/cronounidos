@@ -6,6 +6,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### T4-b · Candidatos de suplente y cesión — 15/11/2026 (rama `fix/t4-suplentes`, desde main `34d117d`)
+
+- **Hecho:** VIVO-1 y VIVO-3 (parcial). Migración aditiva `20261202100000_live_substitute_candidates.sql`: RPC nueva `live_substitute_candidates` con la misma puerta y regla que `set_live_substitute`, y `live_control_candidates` sin quien cede. `rls-reviewer` sin hallazgos. Pruebas de integración (la lista ofrecida = lo que acepta el servidor) y de acciones; 3550 tests verdes.
+- **No verificado:** pantalla real; **migración sin aplicar a producción** (necesita autorización al fusionar).
+- **Falta de T4:** T4-c (snapshot «puede tomar»/«tiene el control», «Finalizar y avanzar» sin controlador), T4-d, T4-e, VIVO-4/5/6/7/9/11/13/14/15, `test:concurrency` y el E2E del vivo.
+
 ### T9 · Errores que salen como 500 — 15/11/2026 (rama `fix/t9-errores-500`, apilada sobre #192)
 
 - **Hecho:** CRONO-14 y MC-13 (parcial), MC-3, CRONO-3, ADM-10, COMP-9, AUTH-2, CRONO-1, CRONO-2. 3543 tests verdes, `tsc` limpio.

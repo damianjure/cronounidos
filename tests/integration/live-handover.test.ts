@@ -195,9 +195,8 @@ it("lists only Producción and Admin accounts as candidates, for those who opera
   const rows = (await rpc(operator, "live_control_candidates", [
     m.meetingId,
   ])) as { userId: string }[];
-  expect(rows.map((r) => r.userId).sort()).toEqual(
-    [admin, production, operator].sort(),
-  );
+  // VIVO-3: quien cede (operator) no se ofrece a sí mismo.
+  expect(rows.map((r) => r.userId).sort()).toEqual([admin, production].sort());
   for (const who of [reader, stranger, outsider, null])
     await expect(
       rpc(who, "live_control_candidates", [m.meetingId]),
