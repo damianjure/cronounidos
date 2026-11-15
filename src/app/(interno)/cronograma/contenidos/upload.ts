@@ -82,8 +82,8 @@ async function discardUploaded(a: Context, path: string) {
       p_path: path,
     },
   );
-  if (queueError)
-    throw new Error("Archivo huérfano: se requiere limpieza manual.");
+  // Not queued: report "not clean" so the caller still shows the cleanup notice.
+  if (queueError) return false;
   if (!(await removeVerified(path))) return false;
   const { error: ackError } = await a.client.rpc("ack_resource_file_cleanup", {
     p_org: a.orgId,
