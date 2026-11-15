@@ -1,0 +1,18 @@
+/** ADM-14: one list for the «Acción» select and for the labels of existing grants. */
+export const PERMISSION_OPTIONS: ReadonlyArray<readonly [string, string]> = [
+  ["read_agenda", "Consultar agenda"],
+  ["read_people", "Consultar personas"],
+  ["read_content", "Consultar notas y contenidos"],
+  ["plan", "Planificar"],
+  ["publish", "Publicar cronogramas"],
+  ["edit_schedule", "Editar cronogramas y responsables de bloques"],
+  ["manage_contacts", "Gestionar contactos privados"],
+  ["assign", "Asignar"],
+  ["edit_roles", "Editar roles"],
+  ["confirm", "Confirmar"],
+  ["operate_live", "Operar en vivo"],
+  ["administer", "Administrar"],
+];
+export function permissionLabel(key: string): string {
+  return PERMISSION_OPTIONS.find(([k]) => k === key)?.[1] ?? key;
+}

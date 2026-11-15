@@ -1,4 +1,5 @@
 import { nameCollisions } from "@/lib/account-labels";
+import { PERMISSION_OPTIONS, permissionLabel } from "@/lib/permission-labels";
 import { loadTeamRequestInbox } from "@/lib/team-request-inbox";
 import { TeamRequestInbox } from "@/components/team-request-inbox";
 import { notFound } from "next/navigation";
@@ -505,23 +506,7 @@ export default async function Admin({
                     <label>
                       Acción{" "}
                       <select name="permission">
-                        {[
-                          ["read_agenda", "Consultar agenda"],
-                          ["read_people", "Consultar personas"],
-                          ["read_content", "Consultar notas y contenidos"],
-                          ["plan", "Planificar"],
-                          ["publish", "Publicar cronogramas"],
-                          [
-                            "edit_schedule",
-                            "Editar cronogramas y responsables de bloques",
-                          ],
-                          ["manage_contacts", "Gestionar contactos privados"],
-                          ["assign", "Asignar"],
-                          ["edit_roles", "Editar roles"],
-                          ["confirm", "Confirmar"],
-                          ["operate_live", "Operar en vivo"],
-                          ["administer", "Administrar"],
-                        ].map(([value, label]) => (
+                        {PERMISSION_OPTIONS.map(([value, label]) => (
                           <option key={value} value={value}>
                             {label}
                           </option>
@@ -550,7 +535,7 @@ export default async function Admin({
                         <input type="hidden" name="orgId" value={a.orgId} />
                         <input type="hidden" name="grantId" value={g.id} />
                         <span>
-                          {g.permission} /{" "}
+                          {permissionLabel(g.permission)} /{" "}
                           {teams?.find((t) => t.id === g.team_id)?.name ||
                             "Organización"}
                         </span>

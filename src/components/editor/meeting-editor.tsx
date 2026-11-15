@@ -290,6 +290,15 @@ export function MeetingEditor({
     setRole("");
     setConverting(null);
   }
+  // EDIT-5: a retry of the same person after a network failure reuses the same
+  // requestId, so the server's idempotency prevents creating them twice.
+  const createRequest = useRef<{ key: string; id: string } | null>(null);
+  function createRequestId(firstName: string, lastName: string) {
+    const key = `${firstName}\u0000${lastName}\u0000${team || ""}`;
+    if (createRequest.current?.key !== key)
+      createRequest.current = { key, id: crypto.randomUUID() };
+    return createRequest.current.id;
+  }
   // Directory add from the editor; the new person joins the catalog.
   async function createPerson(firstName: string, lastName: string) {
     const created = demo
@@ -299,11 +308,16 @@ export function MeetingEditor({
           name: `${firstName} ${lastName}`,
         }
       : await quickCreatePerson({
-          requestId: crypto.randomUUID(),
+          requestId: createRequestId(firstName, lastName),
           firstName,
           lastName,
           teamId: team || null,
-        });
+        }).catch(() => ({
+          ok: false as const,
+          message:
+            "No se pudo crear la persona. Revisá la conexión e intentá de nuevo.",
+        }));
+    if (created.ok) createRequest.current = null;
     if (!created.ok) {
       setError(created.message);
       return null;
@@ -605,8 +619,14 @@ export function MeetingEditor({
     // publica con el texto de siempre; cualquier otro fallo pide reintentar.
     let notice =
       "Los cambios reemplazan la agenda que ven los lectores. Podés seguir editando un nuevo borrador después.";
-    if (!demo) {
-      const preview = await loadPublishPreview(current.meetingId);
+    // EDIT-13: both reads are independent, so they run together.
+    const [preview, published] = demo
+      ? [null, null]
+      : await Promise.all([
+          loadPublishPreview(current.meetingId),
+          loadPublishedBlocks(current.meetingId),
+        ]);
+    if (preview) {
       if (preview.ok)
         notice = `${describePublish(preview.preview)} Podés seguir editando un nuevo borrador después.`;
       else if (preview.message !== "forbidden") {
@@ -615,8 +635,7 @@ export function MeetingEditor({
       }
     }
     let body: React.ReactNode = undefined;
-    if (!demo) {
-      const published = await loadPublishedBlocks(current.meetingId);
+    if (published) {
       if (published.ok && published.blocks.length) {
         const changes = diffBlocks(
           published.blocks,
