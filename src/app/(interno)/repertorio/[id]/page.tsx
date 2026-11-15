@@ -22,6 +22,7 @@ import {
   shareRepertoire,
 } from "./actions";
 import { EmptyState } from "@/components/empty-state";
+import { appPath } from "@/lib/app-path";
 import { CopyLyricsButton } from "@/components/copy-lyrics-button";
 
 const okText: Record<string, string> = {
@@ -430,7 +431,10 @@ async function MusicScreen({
         {editable && (
           <section className="panel" aria-labelledby="add-song">
             <h2 id="add-song">Agregar canción</h2>
-            <form action={`/repertorio/${id}`} className="editor-toolbar">
+            <form
+              action={appPath(`/repertorio/${id}`)}
+              className="editor-toolbar"
+            >
               <label className="field">
                 Escribí el título para ver si ya está en la biblioteca
                 <input

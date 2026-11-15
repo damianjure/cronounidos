@@ -137,3 +137,12 @@ it("words known actions in Spanish and falls back for new ones", () => {
     "Tareas: nueva",
   );
 });
+
+it("words the live control handover actions instead of showing internal codes", () => {
+  for (const kind of [
+    "control_handover",
+    "control_handover_offer",
+    "control_handover_decline",
+  ])
+    expect(historyWords({ source: "live", kind })).not.toMatch(/control_/);
+});

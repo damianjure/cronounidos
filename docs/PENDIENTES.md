@@ -398,3 +398,62 @@ Recorrido de E15 a E20 y P11 en el navegador integrado, **solo anotado, nada cor
 - **E20:** participación parcial y su corrección, repertorio previo, lectura de canciones para Sonido y Sonido Stream, «Letra actualizada» y «Letra copiada» (no había canciones ni repertorio).
 - **Transversal:** teclado (no se recorrió sistemáticamente) y escritorio (solo el editor). Quedaron sin enviar: Disponibilidad, Notas y Confirmaciones.
 - **Datos locales que quedaron** (no se tocó `db reset`): «Ensayo de Música» ahora Finalizada con el vivo cerrado y una solicitud de feedback respondida; serie «Domingos demo 2» (3 reuniones, la del 29/11 publicada); una tarea y su asignación al Integrante; `resp` es Responsable de Alabanza; cuenta descartable eliminada.
+
+## Pendientes nuevos del 14/11/2026
+
+Origen: video y capturas del propietario en un Android (Brave) el 14/11/2026.
+
+- [ ] **Arrastrar actividades en el editor salta (celular).** El movimiento termina bien, pero mientras se arrastra la página se desplaza, la tarjeta se va de costado y las filas «Agregar aquí» quedan quietas y se enciman. Causa encontrada: `.shell .editor-timeline .editor-block .drag-handle` pone `touch-action: manipulation` (`globals.css:3316`) y pisa el `touch-action: none` del agarre (`globals.css:1138`), que es lo que el arrastre asume (`meeting-editor.tsx:192`); `tests/editor-phase1.test.ts:140` fija el valor equivocado. Arreglo propuesto: agarre con `none` (y corregir la prueba), arrastre fijo al eje vertical, ocultar «Agregar aquí» mientras se arrastra. *(Sev. 3.)*
+- [ ] **Desborde horizontal en el editor y en la ficha de actividad (celular).** En una reunión larga (660 min, títulos y nombres largos, paralelas) la página queda más ancha que la pantalla: «Publicar» y «Más» se cortan y la ficha de una actividad aparece corrida. No se reprodujo todavía en local; se busca en la pasada (E4 y E10). *(Sev. 3.)*
+- [ ] **Canciones: sugerencias al escribir el título.** Pedido del propietario: sacar «Escribí el título para ver si ya está» y «Ver coincidencias» del panel «Agregar» de `/canciones`; mientras se escribe el título, mostrar las canciones parecidas con íconos de YouTube y Spotify si están cargados, BPM, otros datos útiles y si tiene la letra. Datos: `suggest_library_songs` más una lectura de `songs` (Música ya puede leerla por RLS); no requiere migración.
+- [x] **Pasada completa en un Android conectado a la Mac** (hecha el 14/11/2026, parcial). Plan: [PLAN-PASADA-ANDROID.md](PLAN-PASADA-ANDROID.md); informe: [PASADA-ANDROID-2026-11-14.md](informes/PASADA-ANDROID-2026-11-14.md).
+
+## Pendientes de la pasada en Android (14/11/2026)
+
+Origen: [informe final](informes/PASADA-ANDROID-2026-11-14.md), reordenado el 14/11/2026 con la revisión cruzada de los jueces A y B y los hallazgos de `code-review`/`simplify` ([PENDIENTES-DE-REVISION.md](PENDIENTES-DE-REVISION.md)). Orden de ejecución: de arriba abajo.
+
+### Antes de un domingo real (en este orden)
+1. [ ] **Confirmación que no dependa de JavaScript** (revisión): hoy «Eliminar nota y respuestas» y «Quitar del equipo» borran sin preguntar si se tocan antes de que la página termine de cargar. Deshabilitar el botón hasta hidratar o confirmar en el servidor, con test real de `ConfirmForm` (cancelar no envía, confirmar envía una vez, conserva el botón). Extender por un camino común a los otros borrados de un toque: «Eliminar plantilla», «Eliminar tipo», «Eliminar» en `cronograma/catalogos`, y borrar canción sin uso (pedir confirmación y avisar; aún sin ubicar en el código).
+2. [ ] **`rls-reviewer` y `STATUS.md`** sobre el commit `754f434`: pasar el agente `rls-reviewer` por la migración `20261201090000` (ya aplicada y con test) y actualizar `docs/STATUS.md`, que `CLAUDE.md` exige.
+3. [ ] **Invitación por correo** (E2): confirmar en el panel de Supabase de producción que la plantilla de invitación usa `token_hash` (el enlace con `token_hash` ya se probó que funciona). Es una verificación de minutos, sin código; si no, nadie entra por invitación. Que `/auth/confirm` tolere el enlace implícito o muestre un mensaje útil.
+4. [ ] **Datos sin conexión y cierres de sesión** (E9, subido a seguridad): auditar qué guarda `src/lib/offline/store.ts` (IndexedDB `crono-offline`, sobre todo datos de Personas) y comprobar que se borra en todos los cierres de sesión: salir, expiración, cuenta suspendida o eliminada, cambio de usuario en un teléfono compartido. Aparte, menor: la cabecera «Ingresar» con sesión iniciada sin conexión.
+5. [ ] **Pruebas RLS del directorio de personas**: para un Integrante, con «ver personas» encendido y apagado, 0 filas de `person_contacts`, `person_birthdays` y `person_notes`. Primero revisar si ya existen en `tests/integration/`.
+6. [ ] **Vivo robusto** (un solo paquete, E7): 
+   - Sin conexión: mensaje claro «sin conexión, la acción no se envió», reintento visible y re-sincronizar antes de permitir operar. **No encolar ni repetir acciones tardías** (podrían avanzar la reunión o actuar con el control cedido a otro). Decir qué se perdió.
+   - «Suplente del control»: el selector solo ofrece «Sin suplente» aunque hay cuentas con facultad.
+   - «Tomar el control» no hace nada ni explica para quien tiene la facultad; «Finalizar y avanzar» sigue visible sin controlador.
+   - «Ceder a…»: la lista se carga al enfocar el selector e incluye a quien cede (M6). Cierre del vivo: «23 h 19 min adelantado» al ensayar otro día y mensaje de escenario que persiste (M7).
+   - Confirmar si «interrumpir y reanudar» sigue existiendo y resolverlo en DECISIONS.
+7. [x] **Sucesión de Responsable: decidido el 14/11/2026.** Administración puede nombrar Responsable directo desde la ficha de la cuenta (atajo intencional). Falta solo: documentarlo en DECISIONS (hecho) y decidir si se permiten 2 Responsables por equipo (hoy no hay restricción).
+
+### Importante, después
+8. [ ] **Arrastre táctil del editor en Chrome Android** (E12): causa identificada, `globals.css:3316` pisa `:1138`; arreglo de una línea más prueba, tomando Safari como referencia. Desborde horizontal del editor y de la ficha de actividad en celular.
+9. [ ] **Paralelo, plantilla y duplicar** (E4): avisar al crear programa paralelo, preguntar si copiar personas, pedir fecha al duplicar.
+10. [ ] **Persona en uso** (M9): «Eliminar» da un error genérico; decir dónde se usa.
+11. [ ] **Avisos breves (toasts) en toda la aplicación** (pedido del propietario): que cada acción con efecto confirme con un toast tras el éxito. Une los ítems sueltos: disponibilidad (guardar días), «Quitar del equipo», borrar canción, hora de recordatorios (y explicar que `@` en feedback requiere el selector), feedback. El toast no debe tapar diálogos (hoy tapa el de publicar).
+12. [ ] **Biblioteca de canciones** (pedido del propietario): sugerencias al escribir el título e indicadores de enlaces (YouTube y Spotify como acceso directo) y de letra («Letra cargada» con vínculo o «Letra no cargada» con la acción de cargarla ahí). Base: URLs de Spotify y YouTube por canción (DECISIONS.md, biblioteca).
+13. [ ] **Hacer las cinco tareas de UX con personas** (E11 parte b; hoja en [pasada-android-E11-tareas.md](informes/pasada-android-E11-tareas.md)). Primero T2 y T3; el resto se difiere.
+14. [ ] **Segunda pasada corta**: TalkBack, letra grande y rotación reales, aceptación de invitación, feedback tras 10 min, instalación y sin red en iOS (`https` local), vista escenario del vivo.
+
+### Para decidir (producto)
+- [ ] **Confirmaciones: tras «No disponible», ofrecer proponer o buscar reemplazo** desde la misma tarjeta (o decir dónde se hace). La pasada no encontró esa pantalla: decidir primero si el flujo existe en DECISIONS/PRD o hay que construirlo.
+- [ ] **2 Responsables por equipo:** ¿se permiten? (ver punto 7).
+
+### Menores y diferibles
+- [ ] **Historial y diagnóstico** (E8): traducir la jerga («p95», «ms»; los códigos `control_handover*` del historial ya están hechos); mostrar «Instalar app» solo si se puede instalar.
+- [ ] **Accesibilidad** (E10): objetivos táctiles <24 px en cronograma apaisado; nombre accesible de la campana de avisos; reloj del vivo que deja un «·» suelto en Safari.
+- [ ] **Notas:** filtrar «Mencionar a» por los equipos elegidos y distinguir homónimos (dos «Juan Pérez»); ofrecer «Sacar de archivadas» desde la lista de archivadas.
+- [ ] **Ficha de persona:** forma visible de retirar de un equipo y distinguir homónimos (tres «Juan Pérez»).
+- [ ] **Bajas del informe sin ítem propio:** cuenta suspendida que se ve igual que una nueva; clave nueva sin aviso de éxito; tras unirse por enlace no vuelve a la invitación; «Confirmaciones» abre la reunión pasada; un «Guardar» por bloque en Mi área; respuestas HTTP 200 en rutas denegadas.
+- [ ] **Relevamiento de UI** con las capturas conservadas: [índice](informes/pasada-android/INDICE.md) (203 capturas).
+- [ ] **Pruebas que faltan** (informe §7): disponibilidad y reemplazos con más casos, vincularse a persona, retirar integrante, eliminar cuenta.
+
+### Cierre
+- [ ] **Limpieza de la pasada**: `--limpiar` de la organización de prueba, restaurar `supabase/config.toml` y revisar `tsconfig.json` (cambios locales, fuera de los commits), quitar `adb reverse/forward`, las dos apps del teléfono, apagar el simulador y volver el tema del teléfono a «Seguir sistema».
+
+### Resueltos
+- [x] **Repertorio: el buscador daba 404** (E3, 14/11 con `appPath`; no hay otros `<form action="/…">` nativos).
+- [x] **«Eliminar nota y respuestas»** y **«Quitar del equipo»** piden confirmación (14/11; ver punto 1 por la dependencia de JavaScript).
+- [x] **«Avisar que no puedo» sin motivo (M2): no se reproduce.** Verificado el 14/11/2026 en tres capas: el formulario exige 3 caracteres (`decline-form.tsx`), el esquema del servidor los exige (`confirmations/model.ts`) y la función de base `respond_assignments` rechaza motivos fuera de 3–300 caracteres además de una restricción en la tabla (`20261028090300_decline_reason.sql`); la tanda 13.4 del informe también lo confirma. No se probó en pantalla.
+- [x] **Orden de validación de `create_member_link`:** migración `20261201090000` y test (14/11).
+- [x] **Códigos `control_handover*` del historial** traducidos (14/11).

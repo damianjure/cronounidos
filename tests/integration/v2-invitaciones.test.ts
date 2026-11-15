@@ -730,6 +730,25 @@ describe("the one-use link for Integrantes", () => {
     ).rejects.toThrow();
   });
 
+  it("answers an existing and a missing team with the same error to someone who may not manage links", async () => {
+    const missing = "00000000-0000-4000-8000-0000000000ff";
+    const err = async (team: string) =>
+      String(
+        await make(U.soundResp, team).then(
+          () => "no error",
+          (e: unknown) => (e as Error).message,
+        ),
+      );
+    const real = await err(t.music);
+    expect(real).toMatch(/Forbidden/);
+    expect(await err(missing)).toBe(real);
+  });
+
+  it("still tells Administración that a team does not exist", async () => {
+    const missing = "00000000-0000-4000-8000-0000000000fe";
+    await expect(make(U.admin, missing)).rejects.toThrow(/Invalid team/);
+  });
+
   it("lasts 30 days and stores only a hash of the token", async () => {
     const l = await make(U.musicResp, t.music);
     const row = (

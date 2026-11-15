@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
+import { ConfirmForm } from "@/components/confirm-form";
 import { noteDetail, noteErrorText } from "@/lib/team-notes";
 import { changeNoteState, deleteNote, replyNote } from "../actions";
 
@@ -92,12 +93,20 @@ export default async function NotePage({
           <SubmitButton variant="outline">Marcar como no leída</SubmitButton>
         </form>
         {n.mine && (
-          <form action={deleteNote}>
+          <ConfirmForm
+            action={deleteNote}
+            confirm={{
+              title: "¿Eliminar esta nota y sus respuestas?",
+              description:
+                "Se borra para todos los equipos que la ven. No se puede deshacer.",
+              confirmLabel: "Eliminar nota",
+            }}
+          >
             <input type="hidden" name="noteId" value={n.id} />
             <SubmitButton variant="outline">
               Eliminar nota y respuestas
             </SubmitButton>
-          </form>
+          </ConfirmForm>
         )}
       </div>
     </>

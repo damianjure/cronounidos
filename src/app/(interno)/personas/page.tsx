@@ -25,6 +25,7 @@ import {
   type ProgramInviteTeam,
 } from "@/lib/program-invites";
 import { SubmitButton } from "@/components/submit-button";
+import { ConfirmForm } from "@/components/confirm-form";
 import {
   addTeamMember,
   deleteDirectoryItem,
@@ -434,7 +435,15 @@ export default async function People({
                                     )
                                     .map((f) => f.role_id)}
                                 />
-                                <form action={removeTeamMember}>
+                                <ConfirmForm
+                                  action={removeTeamMember}
+                                  confirm={{
+                                    title: "¿Quitar del equipo?",
+                                    description:
+                                      "Se quitan sus asignaciones futuras de este equipo y se avisa al Responsable y a Programa. Conserva su cuenta y sus otros equipos.",
+                                    confirmLabel: "Quitar del equipo",
+                                  }}
+                                >
                                   <input
                                     type="hidden"
                                     name="id"
@@ -454,7 +463,7 @@ export default async function People({
                                     equipo y se avisa al Responsable y a
                                     Programa.
                                   </p>
-                                </form>
+                                </ConfirmForm>
                               </details>
                             )}
                           </li>
