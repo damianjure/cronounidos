@@ -64,6 +64,25 @@ afterAll(async () => {
   await db.close();
 });
 
+// TEST-1: the SECURITY INVOKER wrappers (has_permission, set_person_note, ...)
+// were outside the contract above; anon must not execute any of them either.
+describe("contrato de anon sobre funciones SECURITY INVOKER en public", () => {
+  it("anon no ejecuta ninguna función invoker de public (salvo las aprobadas)", async () => {
+    const { rows } = await db.query<{ signature: string; name: string }>(
+      `select p.oid::regprocedure::text as signature, p.proname as name
+         from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+        where n.nspname = 'public' and not p.prosecdef and p.prokind = 'f'
+          and has_function_privilege('anon', p.oid, 'EXECUTE')
+          and p.prorettype <> 'trigger'::regtype
+        order by 1`,
+    );
+    const bad = rows
+      .filter((r) => !anonAllowed.has(r.name))
+      .map((r) => r.signature);
+    expect(bad).toEqual([]);
+  });
+});
+
 describe("contrato SECURITY DEFINER en public", () => {
   it("encuentra las funciones a auditar", () => {
     expect(fns.length).toBeGreaterThan(0);
