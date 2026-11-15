@@ -1,3 +1,4 @@
+import { minutesLabel } from "@/lib/live/model";
 import "server-only";
 import { preacherRows, preacherText } from "@/lib/preacher";
 import { songLinks } from "@/lib/media-links";
@@ -348,7 +349,7 @@ export async function loadAgenda(id: string): Promise<Agenda> {
             items: b.block_subactivities.map((s) => ({
               id: s.id,
               title: s.title,
-              text: `Desde +${s.offset_seconds / 60} min · ${s.duration_seconds / 60} min${s.people ? `\n${s.people.first_name} ${s.people.last_name}` : ""}${s.notes ? `\n${s.notes}` : ""}`,
+              text: `Desde +${s.offset_seconds / 60} min · ${minutesLabel(s.duration_seconds)}${s.people ? `\n${s.people.first_name} ${s.people.last_name}` : ""}${s.notes ? `\n${s.notes}` : ""}`,
             })),
           },
           {

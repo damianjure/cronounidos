@@ -11,6 +11,7 @@ describe("enlace de playlist del repertorio", () => {
   it.each([
     "https://www.youtube.com/playlist?list=PLabcdefghijk1234",
     "https://music.youtube.com/playlist?list=PLabcdefghijk1234&si=x",
+    "https://m.youtube.com/playlist?list=PLabcdefghijk1234",
     "https://www.youtube.com/watch?v=abcdefghijk&list=PLabcdefghijk1234",
   ])("normaliza YouTube %s", (u) =>
     expect(playlistUrl(u)).toBe(

@@ -88,13 +88,14 @@ export default async function PeopleMatrix({
     throw new Error("No se pudo consultar la matriz de personas.");
   const groups = groupByState(peopleMatrix.parse(matrix.data));
   const view = staffing.parse(staff.data);
-  const empty = view.teams
-    .flatMap((t) =>
-      t.positions
-        .filter((p) => !p.assignment)
-        .map((p) => ({ ...p, team: t.name, teamId: t.id })),
-    )
-    .slice(0, 30);
+  const allEmpty = view.teams.flatMap((t) =>
+    t.positions
+      .filter((p) => !p.assignment)
+      .map((p) => ({ ...p, team: t.name, teamId: t.id })),
+  );
+  // MC-6: only the first 30 are listed (each one reads its candidates); say so.
+  const empty = allEmpty.slice(0, 30);
+  const hiddenEmpty = allEmpty.length - empty.length;
   // V2 · etapa 4: quienes dijeron «puedo» para esta fecha van primero. Si la
   // lectura falla se mantiene el orden de siempre (no cambia quién se ofrece).
   const canByTeam = new Map<string, Set<string>>();
@@ -171,6 +172,15 @@ export default async function PeopleMatrix({
       <section className="panel" style={{ marginTop: 24 }}>
         <h2>Puestos vacíos</h2>
         {!empty.length && <p className="muted">No hay puestos vacíos.</p>}
+        {hiddenEmpty > 0 && (
+          <p className="muted" role="status">
+            Se muestran los primeros {empty.length}; faltan{" "}
+            {hiddenEmpty === 1
+              ? "1 puesto vacío más"
+              : `${hiddenEmpty} puestos vacíos más`}
+            . Usá la cobertura por equipo para ver el resto.
+          </p>
+        )}
         <ul className="member-list">
           {empty.map((p) => (
             <li key={p.id}>

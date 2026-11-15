@@ -7,6 +7,7 @@ vi.mock("next/headers", () => ({
 }));
 import {
   controlLive,
+  handOverLive,
   operateLive,
   readLive,
   readLiveCandidates,
@@ -260,5 +261,36 @@ it("VIVO-1/3: un Forbidden o una caída se dicen, no se vuelven una lista vacía
     const result = await read(meetingId);
     expect(result.ok).toBe(false);
     expect(!result.ok && result.message).toMatch(/permiso|conexión/i);
+  }
+});
+
+it("ceder con la base en Forbidden explica quién puede ceder, no un error genérico (VIVO-3)", async () => {
+  rpc.mockImplementation(async (fn: string) =>
+    fn === "hand_over_live_control"
+      ? { error: { message: "Forbidden" } }
+      : { error: null },
+  );
+  const result = await handOverLive(
+    meetingId,
+    "33333333-3333-4333-8333-333333333333",
+  );
+  expect(result).toEqual({
+    ok: false,
+    message: expect.stringContaining("Administración o el Responsable"),
+  });
+});
+it("tomar el control con la base en Forbidden o sin confirmar muestra el motivo (VIVO-15)", async () => {
+  for (const [dbMessage, expected] of [
+    ["Forbidden", /acceso/i],
+    ["Confirmation required to take control", /confirmado/i],
+  ] as const) {
+    rpc.mockImplementation(async (fn: string) =>
+      fn === "take_live_control"
+        ? { error: { message: dbMessage } }
+        : { error: null },
+    );
+    const result = await controlLive(meetingId, "take");
+    expect(result.ok).toBe(false);
+    expect(result.ok || result.message).toMatch(expected);
   }
 });

@@ -237,7 +237,9 @@ export async function handOverLive(
         ? "Esa persona no puede recibir el control: tiene que estar confirmada en esta reunión y tener la facultad de vivo."
         : error.message.includes("Not the controller")
           ? "Ya no tenés el control del vivo."
-          : "No se pudo ceder el control. Revisá tu conexión y permisos.",
+          : error.message.includes("Forbidden")
+            ? "Tu acceso no permite ceder el control: lo cede Administración o el Responsable de Programa."
+            : "No se pudo ceder el control. Revisá tu conexión y permisos.",
     };
   }
   revalidatePath(`/en-vivo/${meetingId}`);

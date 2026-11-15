@@ -120,9 +120,13 @@ export function PartsEditor({
                   onChange={(e) =>
                     edit(i, {
                       durationSeconds:
+                        // EDIT-15: whole minutes, so what is saved is what the field shows.
                         Math.max(
                           0,
-                          Math.min(1440, Number(e.target.value) || 0),
+                          Math.min(
+                            1440,
+                            Math.round(Number(e.target.value) || 0),
+                          ),
                         ) * 60,
                     })
                   }

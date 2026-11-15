@@ -1,3 +1,4 @@
+import { minutesLabel } from "@/lib/live/model";
 import { appPath } from "@/lib/app-path";
 import { songLinks, type MediaLink } from "@/lib/media-links";
 import { z } from "zod";
@@ -243,7 +244,7 @@ export function editorAgenda(
           items: b.subactivities.map((s) => ({
             id: s.clientKey,
             title: s.title,
-            text: `Desde +${s.offsetSeconds / 60} min · ${s.durationSeconds / 60} min${s.notes ? `\n${s.notes}` : ""}`,
+            text: `Desde +${s.offsetSeconds / 60} min · ${minutesLabel(s.durationSeconds)}${s.notes ? `\n${s.notes}` : ""}`,
           })),
         },
         {

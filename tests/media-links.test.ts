@@ -13,6 +13,7 @@ describe("enlaces de canciones y recursos", () => {
     "https://youtu.be/abcdefghijk?t=30",
     "https://www.youtube.com/watch?v=abcdefghijk&list=test",
     "https://music.youtube.com/watch?v=abcdefghijk",
+    "https://m.youtube.com/watch?v=abcdefghijk",
     "https://youtube.com/shorts/abcdefghijk",
   ])("normaliza YouTube %s", (u) =>
     expect(songUrl("youtube", u)).toBe(
