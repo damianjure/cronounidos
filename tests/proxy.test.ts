@@ -30,11 +30,11 @@ const authError = (error: { name: string; status: number } | null) =>
   vi.mocked(createServerClient).mockReturnValue({
     auth: { getUser: async () => ({ data: { user: null }, error }) },
   } as never);
-const authRequest = () => {
+const authRequest = (path = "/inicio") => {
   vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "");
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "test-publishable");
-  return proxy(new NextRequest("http://localhost/inicio"));
+  return proxy(new NextRequest(`http://localhost${path}`));
 };
 it.each([
   ["red (status 0)", { name: "AuthRetryableFetchError", status: 0 }],
@@ -51,3 +51,12 @@ it("una sesión inválida (400) sigue su camino: la página decide redirigir al 
   const response = await authRequest();
   expect(response.status).toBe(200);
 });
+it.each(["/", "/ingresar", "/recuperar", "/registro", "/confirmar-enlace"])(
+  "con Auth caído la ruta pública %s no se bloquea con un 503 de texto plano (AUTH-5)",
+  async (path) => {
+    authError({ name: "AuthApiError", status: 503 });
+    const response = await authRequest(path);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toContain("no-store");
+  },
+);

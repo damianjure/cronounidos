@@ -7,6 +7,14 @@ import { NextResponse, type NextRequest } from "next/server";
 import { appBasePath, appPath } from "@/lib/app-path";
 import { authUnavailable } from "@/lib/auth-errors";
 import { supabaseConfig } from "@/lib/env";
+// Pages that work without a session: a 503 here would block the login itself.
+const PUBLIC_PATHS = new Set([
+  "/",
+  "/ingresar",
+  "/recuperar",
+  "/registro",
+  "/confirmar-enlace",
+]);
 export async function proxy(request: NextRequest) {
   if (appBasePath() && new URL(request.url).pathname === appBasePath()) {
     const canonical = new URL(appPath("/"), request.url);
@@ -33,7 +41,7 @@ export async function proxy(request: NextRequest) {
       data: { user },
       error,
     } = await supabase.auth.getUser();
-    if (authUnavailable(error))
+    if (authUnavailable(error) && !PUBLIC_PATHS.has(request.nextUrl.pathname))
       return new NextResponse(
         "No se pudo verificar la sesión. Intentá nuevamente.",
         { status: 503, headers: { "Cache-Control": "private, no-store" } },
