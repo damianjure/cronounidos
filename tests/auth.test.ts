@@ -232,7 +232,8 @@ it("verifica identidad primero y consulta membresía/perfil en paralelo sin cach
       select: () => q,
       eq: () => q,
       order: () => wait({ data: [{ org_id: "org-a" }], error: null }),
-      maybeSingle: () => wait({ data: { approved_at: "2026-10-14" }, error: null }),
+      maybeSingle: () =>
+        wait({ data: { approved_at: "2026-10-14" }, error: null }),
     };
     expect(["memberships", "profiles"]).toContain(table);
     return q;
