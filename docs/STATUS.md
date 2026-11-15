@@ -6,6 +6,10 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Restos de T4/T5/T6/T8/T2 — 15/11/2026 (PR #214 a #217 y un PR final apilado)
+- T4-c `live_can_take_control` (migración `20261203130000` aplicada), ADM-2 `save_member_access_checked` (`20261203120000` aplicada), DB-6 (`20261203110000` aplicada); ADM-9/15, COMP-2/14, VIVO-3/4/11/13/15 (VIVO-11 parcial), MC-6/11/12, EDIT-15.
+- Sin migraciones pendientes de aplicar. Verificado con pruebas y `npm run build`; nada probado en pantalla. Siguen abiertos: «Finalizar y avanzar» sin controlador, COMP-11, CRONO-7, CONF-9, el resto de T1/T2/T7, T8, T10, T11, T12 y lo del propietario.
+
 ### Pruebas reales corridas — 15/11/2026 (sobre `main` tras #212)
 - `npm run test:concurrency` (Postgres real local): 8 de 8 pasan.
 - `npm run test:e2e:auth:local` (Playwright con sesión, escritorio y móvil, incluye `live-control` y `live-stage`): 141 pasan, ninguno falla, el resto salta por proyecto; sin `setOffline` en vivo ni dispositivo real.
