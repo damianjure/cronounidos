@@ -428,6 +428,16 @@ it("logout no afirma éxito si Supabase falla", async () => {
   mocks.signout.mockResolvedValue({ error: { message: "offline" } });
   await expect(signOut()).rejects.toThrow("No se pudo cerrar la sesión");
 });
+// AUTH-7: when the server cannot close the session, the offline copy is still
+// hidden on this device (a shared phone), without claiming «Sesión cerrada».
+it("logout fallido igual oculta la copia sin conexión y no redirige a /salida", async () => {
+  mocks.cookieSet.mockClear();
+  mocks.signout.mockResolvedValue({ error: { message: "offline" } });
+  await expect(signOut()).rejects.toThrow(/^No se pudo cerrar la sesión/);
+  expect(mocks.cookieSet).toHaveBeenCalledWith(
+    expect.objectContaining({ name: "crono-offline-identity-root", maxAge: 0 }),
+  );
+});
 it("logout correcto lleva a limpieza de cachés", async () => {
   await expect(signOut()).rejects.toThrow("redirect:/salida");
   expect(mocks.cookieSet).toHaveBeenCalledWith(

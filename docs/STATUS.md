@@ -6,6 +6,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### T6 · Copia sin conexión y cierres de sesión, primer tramo — 15/11/2026 (rama `fix/t1-confirmar-sin-js`, apilada)
+
+- **Hecho:** COMP-1 (`saveSnapshot` escribe con un solo `put`: si falla, la copia buena anterior sigue; antes `clear()` + `put()` la perdía) y AUTH-7 (`signOut` oculta la copia sin conexión también cuando el servidor no puede cerrar la sesión; sigue lanzando «No se pudo cerrar la sesión» y no redirige a «Sesión cerrada»).
+- **Verificado:** pruebas nuevas en `tests/offline-store.test.ts` y `tests/auth.test.ts` en rojo antes y verde después; `npm run check` en verde.
+- **Falta de T6:** SW-1 (borrar la copia cuando el servidor cierra la sesión por inactividad, suspensión o desde otro dispositivo; hoy queda hasta 7 días), `onblocked` de `deleteDatabase`, COMP-11 (cabecera «Ingresar» sin red), COMP-2/14/15, AUTH-3, `authorize` después del `await`. No visto en dispositivo.
+
 ### T7 · Lo que ve un voluntario, primer tramo — 15/11/2026 (rama `fix/t1-confirmar-sin-js`, apilada)
 
 - **Hecho:** AUTH-1 (el login ya no exige 10 caracteres: quien tiene una clave vieja más corta puede ingresar; sigue vigente al registrarse y al cambiarla) y COMP-3 (`parseNoticeList` descarta una por una las filas de avisos inválidas, así un tipo nuevo en Postgres antes del deploy no tira la bandeja ni el banner del vivo).

@@ -24,7 +24,8 @@ export async function saveSnapshot(
   snapshot: OfflineSnapshot,
 ) {
   const valid = offlineSnapshot.parse(snapshot);
-  await backend.clear();
+  // One slot, one key: `put` replaces the previous copy in a single write. A
+  // `clear()` first would lose the last good copy if the `put` then failed.
   await backend.put(KEY, valid);
 }
 export async function readSnapshot(
