@@ -338,7 +338,13 @@ export function MeetingEditor({
     const { blocks, removed, index } = removeBlock(snapshot.blocks, key);
     if (!removed) return;
     setSnapshot((s) => ({ ...s, blocks: removeBlock(s.blocks, key).blocks }));
-    setSelected(blocks[0]?.clientKey ?? "");
+    // EDIT-9: keep the selection unless the removed block was the selected one;
+    // then move to its neighbour, not always to the first block.
+    setSelected((current) =>
+      current === key
+        ? (blocks[Math.min(index, blocks.length - 1)]?.clientKey ?? "")
+        : current,
+    );
     // The sheet was editing the block that just went: close it, no discard prompt.
     if (editStack.current === key) {
       editBefore.current = null;
