@@ -202,11 +202,17 @@ async function readCandidates(
 }
 // Who can receive control (E15 T9): the same rule the hand-over validates,
 // without the person handing over; `detail` tells equal names apart.
-export const readLiveCandidates = (meetingId: string) =>
-  readCandidates(meetingId, "live_control_candidates");
+export async function readLiveCandidates(
+  meetingId: string,
+): Promise<CandidateRead> {
+  return readCandidates(meetingId, "live_control_candidates");
+}
 // Who can be named substitute (VIVO-1): the rule set_live_substitute validates.
-export const readSubstituteCandidates = (meetingId: string) =>
-  readCandidates(meetingId, "live_substitute_candidates");
+export async function readSubstituteCandidates(
+  meetingId: string,
+): Promise<CandidateRead> {
+  return readCandidates(meetingId, "live_substitute_candidates");
+}
 export async function handOverLive(
   meetingId: string,
   toUserId: string,
