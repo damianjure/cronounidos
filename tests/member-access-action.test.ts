@@ -86,3 +86,18 @@ it("con `expected` usa la versión comprobada y avisa si los cargos cambiaron (A
     `redirect:/administracion/personas/${user}?error=cambio`,
   );
 });
+it("los cargos de equipos archivados que la ficha reenvía llegan intactos al guardado (ADM-1/ADM-15)", async () => {
+  const archived = "00000000-0000-4000-8000-000000000009";
+  await expect(
+    saveMemberAccess(form({ [`area:${archived}`]: "collaborator" })),
+  ).rejects.toThrow("redirect:");
+  const args = m.rpc.mock.calls[0][1] as {
+    p_areas: { team: string; level: string }[];
+  };
+  expect(args.p_areas).toEqual(
+    expect.arrayContaining([
+      { team, level: "responsible" },
+      { team: archived, level: "collaborator" },
+    ]),
+  );
+});
