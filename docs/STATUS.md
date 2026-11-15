@@ -6,6 +6,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### T1 · Confirmar sin JavaScript — 15/11/2026 (rama `fix/t1-confirmar-sin-js`, sobre T3)
+
+- **Hecho:** `ConfirmForm` envía sus controles deshabilitados (`fieldset`) hasta que la página hidrata, así un toque temprano no borra sin preguntar; los 5 borrados de catálogos y contenidos (tipo de actividad, plantilla, tipo de reunión, plantilla de bloque, elemento de la biblioteca) ahora piden confirmar; el checkbox de «Retirar equipo» pasa a `required`. Guarda nueva `tests/danger-buttons-confirm.test.ts`: falla si aparece un botón «danger» fuera de `ConfirmForm` o de un formulario con checkbox de confirmación.
+- **Verificado:** pruebas nuevas en rojo antes y en verde después; `npm run check` en verde (3511 pruebas, build).
+- **No verificado / falta de T1:** el campo `confirmed=1` que exige el servidor, CRONO-4 (0 filas no dice «Cambio guardado»), COMP-10, COMP-13, MC-15, borrar canción (PEND 1) y un solo diálogo compartido por lista; el aspecto del `fieldset` y de los diálogos no se vio en pantalla.
+
 ### T3 · Editor táctil — 15/11/2026 (rama `docs/decisiones-salida-a-prueba`)
 
 - **Hecho:** el agarre del editor vuelve a `touch-action: none` (lo pisaba `manipulation`); el arrastre queda fijo al eje vertical (`lockVerticalAxis`) y «Agregar aquí» se oculta mientras se arrastra (`data-dragging`).

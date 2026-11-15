@@ -1,10 +1,12 @@
 "use client";
-import { useMemo } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import {
   useConfirm,
   type ConfirmOptions,
 } from "@/components/ui/confirm-dialog";
 import { createConfirmSubmit } from "@/lib/confirm-submit";
+
+const subscribeNothing = () => () => {};
 
 // A server-action form that asks first; the submit logic lives in
 // createConfirmSubmit so it can be tested without a DOM.
@@ -22,6 +24,13 @@ export function ConfirmForm({
   className?: string;
 }) {
   const [dialog, confirm] = useConfirm();
+  // Server HTML ships disabled: a tap before hydration would submit the form
+  // with no dialog. The client snapshot is true, so it enables once hydrated.
+  const ready = useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false,
+  );
   const { title, description, confirmLabel, cancelLabel } = options;
   const onSubmit = useMemo(
     () =>
@@ -46,7 +55,9 @@ export function ConfirmForm({
           })
         }
       >
-        {children}
+        <fieldset className="confirm-fieldset" disabled={!ready}>
+          {children}
+        </fieldset>
       </form>
       {dialog}
     </>

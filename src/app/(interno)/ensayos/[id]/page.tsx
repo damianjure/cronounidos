@@ -178,7 +178,12 @@ export default async function Rehearsal({
                           sumarlo hay que invitarlo y que acepte de nuevo.
                         </p>
                         <label>
-                          <input type="checkbox" name="confirm" value="yes" />{" "}
+                          <input
+                            type="checkbox"
+                            name="confirm"
+                            value="yes"
+                            required
+                          />{" "}
                           Entiendo y quiero retirar al equipo
                         </label>
                         <SubmitButton variant="danger">
