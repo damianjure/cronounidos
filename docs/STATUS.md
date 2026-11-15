@@ -6,6 +6,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### T4-a · Vivo robusto, primer tramo — 15/11/2026 (rama `fix/t1-confirmar-sin-js`, apilada sobre T3 y T1)
+
+- **Hecho:** `src/lib/live/run-action.ts` (`runLiveAction`) y el helper `act` de `live-console.tsx` reemplazan el bloque repetido de 8 acciones (ceder, suplente, responder cesión, tomar/soltar/aceptar control, interrumpir, aplicar cambios, reanudar, cerrar el día): borran el aviso anterior al empezar (VIVO-8), muestran el rechazo del servidor y, si la llamada se corta, dicen «No se envió… las acciones no se guardan para después» en vez de fallar sin mensaje; se re-lee la pantalla tras cada intento. `understoodLoss` ahora comprueba `online` (VIVO-12).
+- **Verificado:** `tests/live-run-action.test.ts` (4 casos, en rojo sin el módulo); `npm run check` en verde (3522 pruebas, build).
+- **No verificado / falta de T4-a:** el error «junto al botón» de «Tomar el control» (VIVO-2) sigue en el banner superior; no se corrió `test:concurrency` ni el E2E `live-control.spec.ts` con `setOffline`; el «Sin conexión» de lectura no se borra solo al recuperarse; `safeParse` en `accept` (VIVO-10); re-sincronizar antes de operar. No se vio en pantalla.
+
 ### T1 · Confirmar sin JavaScript — 15/11/2026 (rama `fix/t1-confirmar-sin-js`, sobre T3)
 
 - **Hecho:** `ConfirmForm` envía sus controles deshabilitados (`fieldset`) hasta que la página hidrata, así un toque temprano no borra sin preguntar; los 5 borrados de catálogos y contenidos (tipo de actividad, plantilla, tipo de reunión, plantilla de bloque, elemento de la biblioteca) ahora piden confirmar; el checkbox de «Retirar equipo» pasa a `required`. Guarda nueva `tests/danger-buttons-confirm.test.ts`: falla si aparece un botón «danger» fuera de `ConfirmForm` o de un formulario con checkbox de confirmación.
