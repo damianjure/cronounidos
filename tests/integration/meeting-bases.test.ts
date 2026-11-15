@@ -189,7 +189,7 @@ describe("asking availability from a base", () => {
 
   it("creates the requests tagged with the base, and no meeting or draft", async () => {
     const before = await meetings();
-    const date = sunday(1);
+    const date = sunday(5);
     const n = (
       await t.w.as<{ n: number }>(
         U.musicResp,
@@ -240,7 +240,7 @@ describe("asking availability from a base", () => {
   });
 
   it("editing a base does not change the requests already sent", async () => {
-    const date = sunday(1);
+    const date = sunday(5);
     await saveBase(
       U.programResp,
       "Domingo 11:30",

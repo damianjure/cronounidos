@@ -744,6 +744,11 @@ describe("the one-use link for Integrantes", () => {
     expect(await err(missing)).toBe(real);
   });
 
+  it("still tells Administración that a team does not exist", async () => {
+    const missing = "00000000-0000-4000-8000-0000000000fe";
+    await expect(make(U.admin, missing)).rejects.toThrow(/Invalid team/);
+  });
+
   it("lasts 30 days and stores only a hash of the token", async () => {
     const l = await make(U.musicResp, t.music);
     const row = (

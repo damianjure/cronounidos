@@ -1,14 +1,13 @@
 "use client";
-import { useRef } from "react";
+import { useMemo } from "react";
 import {
   useConfirm,
   type ConfirmOptions,
 } from "@/components/ui/confirm-dialog";
+import { createConfirmSubmit } from "@/lib/confirm-submit";
 
-// A server-action form that asks first. The first submit is held back, the
-// dialog names the action and what it costs, and only a yes sends the form
-// again (so the SubmitButton keeps its pending state and the action is the
-// same one the form already used).
+// A server-action form that asks first; the submit logic lives in
+// createConfirmSubmit so it can be tested without a DOM.
 export function ConfirmForm({
   action,
   confirm: options,
@@ -23,32 +22,29 @@ export function ConfirmForm({
   className?: string;
 }) {
   const [dialog, confirm] = useConfirm();
-  const approved = useRef(false);
+  const { title, description, confirmLabel, cancelLabel } = options;
+  const onSubmit = useMemo(
+    () =>
+      createConfirmSubmit(confirm, {
+        title,
+        description,
+        confirmLabel,
+        cancelLabel,
+      }),
+    [confirm, title, description, confirmLabel, cancelLabel],
+  );
   return (
     <>
       <form
         action={action}
         className={className}
-        onSubmit={async (event) => {
-          if (approved.current) {
-            approved.current = false;
-            return;
-          }
-          event.preventDefault();
-          const form = event.currentTarget;
-          const submitter =
-            (event.nativeEvent as SubmitEvent).submitter ?? undefined;
-          const ok = await confirm({ cancelLabel: "Cancelar", ...options });
-          if (!ok) return;
-          approved.current = true;
-          try {
-            form.requestSubmit(submitter as HTMLElement | undefined);
-          } finally {
-            // If the browser refused to submit (validation), the next try must
-            // ask again instead of skipping the dialog.
-            approved.current = false;
-          }
-        }}
+        onSubmit={(event) =>
+          void onSubmit({
+            preventDefault: () => event.preventDefault(),
+            currentTarget: event.currentTarget,
+            nativeEvent: event.nativeEvent as SubmitEvent,
+          })
+        }
       >
         {children}
       </form>

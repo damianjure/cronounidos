@@ -6,6 +6,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Pendientes urgentes de la pasada en Android, T0 — 15/11/2026 (rama `fix/pasada-android-urgentes`, sin fusionar)
+
+- **Hecho (`754f434` y T0):** el buscador del repertorio usa `appPath` (sin 404 bajo `/crono`); `ConfirmForm` pide confirmación antes de eliminar una nota y de quitar a alguien del equipo; historial en español para el traspaso del vivo; migración `20261201090000` (`create_member_link` comprueba el permiso antes de «Invalid team»). En T0 la lógica de envío pasó a `src/lib/confirm-submit.ts` con prueba real; la anterior (`.tsx`) no corría porque Vitest solo incluye `.ts`/`.mjs`.
+- **Verificado:** `rls-reviewer` aprobó `20261201090000` sin bloqueos; pruebas nuevas en `tests/confirm-form.test.ts` (rojo sin el módulo, verde después) y en `tests/integration/v2-invitaciones.test.ts` (mismo error para equipo existente o inexistente sin permiso; Administración sigue recibiendo «Invalid team»).
+- **Falta:** fusionar en `main` y aplicar la migración en producción (tiene fecha a futuro: las siguientes necesitan fecha mayor o `--include-all`); la confirmación sigue dependiendo de JavaScript (T1).
+
 ### Vivo: errores del servidor ya no se leen como «Sin conexión» — 14/11/2026 (rama `fix/vivo-errores-conexion`)
 
 - **Hecho:** `src/lib/live/errors.ts` deja de tratar como conexión perdida cualquier mensaje con «network» o «timeout» (por ejemplo «canceling statement due to statement timeout»); reconoce los textos reales de navegador y socket («NetworkError…», «Load failed», `ETIMEDOUT`, `UND_ERR_*`). Rescatado de la rama vieja `chore/a4-tech-debt` (`6b572b2`), solo esta parte.
