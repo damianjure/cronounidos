@@ -536,3 +536,45 @@ describe("E15 T10: pérdida de confirmación", () => {
     expect(await holder(m.meetingId)).toBe(collab);
   });
 });
+
+describe("T4-c: live_can_take_control repite la regla de take_live_control", () => {
+  const can = (u: string, meetingId: string) =>
+    rpc(u, "live_can_take_control", [meetingId]);
+  it("nadie sin facultad puede tomar, y la base lo dice antes del clic", async () => {
+    const { m } = await started(resp);
+    for (const who of [loose, musicCollab, member]) {
+      expect(await can(who, m.meetingId), `can ${who}`).toBe(false);
+      await expect(take(who, m.meetingId)).rejects.toThrow(/Forbidden/);
+      await expect(take(who, m.meetingId)).rejects.toThrow(/Forbidden/);
+    }
+  });
+  it("un Integrante sin confirmar no puede; confirmado solo si el control está en silencio", async () => {
+    const { m } = await started(resp);
+    expect(await can(collab, m.meetingId)).toBe(false);
+    await expect(take(collab, m.meetingId)).rejects.toThrow(
+      /Confirmation required/,
+    );
+    await confirmIn(m.meetingId, collab);
+    // Confirmed, but the Responsable still holds it and is not silent.
+    expect(await can(collab, m.meetingId)).toBe(false);
+    await expect(take(collab, m.meetingId)).rejects.toThrow(/Forbidden/);
+    await db.exec(
+      `update private.live_control set taken_at=taken_at-interval '45 seconds' where meeting_id='${m.meetingId}'`,
+    );
+    expect(await can(collab, m.meetingId)).toBe(true);
+    await take(collab, m.meetingId);
+  });
+  it("Administración y el Responsable pueden tomar un control activo", async () => {
+    const { m } = await started(resp);
+    expect(await can(admin, m.meetingId)).toBe(true);
+    await take(admin, m.meetingId);
+    expect(await can(resp, m.meetingId)).toBe(true);
+    await take(resp, m.meetingId);
+  });
+  it("anon no puede ejecutarla", async () => {
+    const { m } = await started(resp);
+    await expect(
+      rpc(null, "live_can_take_control", [m.meetingId]),
+    ).rejects.toThrow();
+  });
+});

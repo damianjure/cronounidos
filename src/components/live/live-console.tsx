@@ -116,6 +116,8 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const [controlError, setControlError] = useState<string | null>(null);
   // Etapa 10: estado del relevo (señal de vida de quien controla).
   const [relay, setRelay] = useState<LiveRelay | null>(null);
+  // null = not read yet or the database predates live_can_take_control: show the button as before.
+  const [canTake, setCanTake] = useState<boolean | null>(null);
   const [relayReadAt, setRelayReadAt] = useState(0);
   const [interruption, setInterruption] = useState<LiveInterruption | null>(
     null,
@@ -296,6 +298,20 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           if (mounted.current && parsedControl?.success)
             setControl(parsedControl.data);
         }
+      }
+      if (result.ok) {
+        if (
+          result.snapshot.canOperate &&
+          result.snapshot.status === "running"
+        ) {
+          // T4-c: the same rule take_live_control applies, so the button is not
+          // offered to someone the server will refuse.
+          const asked = await supabase.current!.rpc("live_can_take_control", {
+            p_meeting: initial.meetingId,
+          });
+          if (mounted.current && isCurrent())
+            setCanTake(typeof asked.data === "boolean" ? asked.data : null);
+        } else if (mounted.current && isCurrent()) setCanTake(null);
       }
       if (result.ok) {
         if (disconnectedAt.current !== null) {
@@ -1295,6 +1311,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               confirming={confirmTake}
               controllerName={control?.controllerName ?? null}
               error={controlError}
+              canTake={canTake}
               onAsk={() => setConfirmTake(true)}
               onCancel={() => setConfirmTake(false)}
               onConfirm={() => void changeControl("take")}
@@ -1304,12 +1321,19 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               <AlertTriangle size={20} aria-hidden="true" />
               <p role="alert">El vivo está sin controlador</p>
               {controlError && <p role="alert">{controlError}</p>}
-              <Button
-                disabled={pending || !online}
-                onClick={() => void changeControl("take")}
-              >
-                Tomar el control
-              </Button>
+              {canTake === false ? (
+                <p className="muted" role="status">
+                  Para tomar el control tenés que estar confirmado en esta
+                  reunión.
+                </p>
+              ) : (
+                <Button
+                  disabled={pending || !online}
+                  onClick={() => void changeControl("take")}
+                >
+                  Tomar el control
+                </Button>
+              )}
             </div>
           ) : (
             control?.isMe && (
