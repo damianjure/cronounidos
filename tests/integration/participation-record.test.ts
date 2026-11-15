@@ -148,6 +148,22 @@ describe("registro de participación", () => {
     );
     expect(kept.rows[0].c).toBe(1);
     expect(await requests(ids.ana)).toBe(1);
+    // D2: quien escribió ve su propio comentario, y nadie más lo recibe aquí.
+    const own = (
+      await as(4, `select public.my_feedback_requests('${ids.org}') r`)
+    ).rows[0].r as {
+      id: string;
+      category: string | null;
+      comment: string | null;
+    }[];
+    expect(own.find((x) => x.id === r)).toMatchObject({
+      category: "all_good",
+      comment: "Todo bien",
+    });
+    const others = (
+      await as(10, `select public.my_feedback_requests('${ids.org}') r`)
+    ).rows[0].r as unknown[];
+    expect(JSON.stringify(others)).not.toContain("Todo bien");
   });
   it("reconocer participación a los 20 minutos crea una sola solicitud", async () => {
     expect(await requests(ids.beto)).toBe(0);

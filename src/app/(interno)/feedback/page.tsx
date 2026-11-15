@@ -77,7 +77,7 @@ export default async function Feedback({
       </div>
       {query.ok && (
         <p role="status" className="notice">
-          Feedback enviado. El texto queda reservado a administradores.
+          Feedback enviado. Lo leen administración y vos.
         </p>
       )}
       {query.error && (
@@ -88,9 +88,9 @@ export default async function Feedback({
         </p>
       )}
       <p className="notice">
-        Las respuestas las leen administración y, si quien escribe menciona con
-        @, las personas mencionadas. Una vez enviada no se puede editar, y verás
-        el estado, no el comentario guardado.
+        Tu respuesta la leen administración y vos; si mencionás con @, también
+        las personas mencionadas. Una vez enviada no se puede editar, pero la
+        podés volver a leer acá.
       </p>
       {requests.length === 0 && (
         <section className="panel empty">
@@ -134,7 +134,21 @@ export default async function Feedback({
           {request.submittedAt ? (
             <>
               <p role="status">Respuesta enviada</p>
-              <p className="muted">No podés ver ni editar lo que escribiste.</p>
+              {request.category && (
+                <p className="muted">
+                  {feedbackLabels[
+                    request.category as keyof typeof feedbackLabels
+                  ] ?? request.category}
+                </p>
+              )}
+              {request.comment ? (
+                <blockquote className="feedback-own">
+                  {request.comment}
+                </blockquote>
+              ) : (
+                <p className="muted">Sin comentario.</p>
+              )}
+              <p className="muted">No se puede editar.</p>
             </>
           ) : (
             <FeedbackForm

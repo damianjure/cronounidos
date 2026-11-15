@@ -26,6 +26,9 @@ export const ownFeedbackRequests = z.array(
     title: z.string(),
     dueAt: z.iso.datetime({ offset: true }),
     submittedAt: z.iso.datetime({ offset: true }).nullable(),
+    // D2: the author reads back what they sent (read-only).
+    category: z.string().nullable().default(null),
+    comment: z.string().nullable().default(null),
   }),
 );
 export const adminFeedbackRows = z.array(

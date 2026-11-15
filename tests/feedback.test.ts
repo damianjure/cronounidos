@@ -29,7 +29,7 @@ describe("contratos de feedback", () => {
     ])
       expect(feedbackSubmission.safeParse(payload).success).toBe(false);
   });
-  it("DTO propio rechaza texto privado incluso si un RPC cambia por error", () => {
+  it("DTO propio no admite identidades ajenas aunque un RPC cambie por error", () => {
     const request = {
       id,
       meetingId: id,
@@ -38,7 +38,13 @@ describe("contratos de feedback", () => {
       submittedAt: null,
     };
     expect(ownFeedbackRequests.parse([request])).toHaveLength(1);
-    for (const key of ["comment", "category", "personId", "userId"])
+    // D2: la autora lee su propia respuesta (category/comment); la identidad no.
+    expect(
+      ownFeedbackRequests.parse([
+        { ...request, category: "problem", comment: "Todo bien" },
+      ])[0],
+    ).toMatchObject({ category: "problem", comment: "Todo bien" });
+    for (const key of ["personId", "userId"])
       expect(
         ownFeedbackRequests.safeParse([{ ...request, [key]: "privado" }])
           .success,
