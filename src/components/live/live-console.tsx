@@ -783,8 +783,11 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
     : 0;
   const step = nextStep(snapshot);
   const partNow = runningPart(active ?? undefined);
+  // With nobody in control an unconfirmed Integrante would see «Finalizar y
+  // avanzar» and the server would refuse: canTake=false hides it (T4-c).
   const advance = snapshot.canOperate &&
     snapshot.status === "running" &&
+    canTake !== false &&
     !allDone && (
       <Button
         disabled={pending || !online || (!active && !next)}
