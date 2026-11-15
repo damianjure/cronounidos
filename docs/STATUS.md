@@ -6,6 +6,11 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Pruebas reales corridas — 15/11/2026 (sobre `main` tras #212)
+- `npm run test:concurrency` (Postgres real local): 8 de 8 pasan.
+- `npm run test:e2e:auth:local` (Playwright con sesión, escritorio y móvil, incluye `live-control` y `live-stage`): 141 pasan, ninguno falla, el resto salta por proyecto; sin `setOffline` en vivo ni dispositivo real.
+- ADM-2 (#212) aplicada en producción: `20261203120000`.
+
 ### T9 / T6 / T4 / T12 · Restos — 15/11/2026 (PR #201 a #209 fusionados en `main`)
 - AUTH-4 (`servicio` ante caída de Supabase), AUTH-5 (rutas públicas sin 503 de texto plano), CRONO-6 (aviso `cleanup=1`), SW-1 (`OfflineSweep` en `/ingresar`), AUTH-3 (cookie `crono-password-reset` de 15 min para fijar contraseña por enlace), VIVO-6 (`newestOnly`), VIVO-5 (el broadcast acepta `interrupted`), AUTH-9/12; AUTH-6 y AUTH-11 quedan por diseño. Sin migraciones nuevas.
 - Verificado con pruebas y `npm run build`; nada probado en pantalla ni en dispositivos; `test:concurrency` y el E2E en vivo no se corrieron.
