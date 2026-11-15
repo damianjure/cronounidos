@@ -41,7 +41,8 @@ export async function addUnavailability(
   if (error)
     return { message: unavailabilityErrors[databaseError(error.message)] };
   refresh();
-  return redirect(`${url}&ok=agregado`);
+  // `t` makes each success a different URL, so the page can remount the form empty (CONF-14).
+  return redirect(`${url}&ok=agregado&t=${Date.now()}`);
 }
 export async function removeUnavailability(form: FormData) {
   const id = z.uuid().safeParse(form.get("id"));

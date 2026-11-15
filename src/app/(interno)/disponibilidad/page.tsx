@@ -77,7 +77,12 @@ export const metadata = { title: "Disponibilidad" };
 export default async function Availability({
   searchParams,
 }: {
-  searchParams: Promise<{ persona?: string; ok?: string; error?: string }>;
+  searchParams: Promise<{
+    persona?: string;
+    ok?: string;
+    error?: string;
+    t?: string;
+  }>;
 }) {
   const access = await requireAccess();
   if (access.state !== "approved") return null;
@@ -376,7 +381,12 @@ export default async function Availability({
       )}
       <section className="panel" aria-labelledby="add-days-title">
         <h2 id="add-days-title">Agregar días</h2>
-        <AddDaysForm personId={personId} today={today} mine={mine} />
+        <AddDaysForm
+          key={query.t ?? "new"}
+          personId={personId}
+          today={today}
+          mine={mine}
+        />
       </section>
       <section
         className="panel"
