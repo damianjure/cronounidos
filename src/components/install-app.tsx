@@ -251,7 +251,8 @@ export function InstallApp() {
               )}
               <p className="muted">
                 La instalación requiere HTTPS (o localhost para pruebas). No
-                habilita notificaciones ni acceso sin conexión a datos privados.
+                habilita notificaciones. Sin conexión solo verías una copia de
+                solo lectura de lo que ya abriste.
               </p>
             </>
           )}
