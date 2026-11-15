@@ -163,29 +163,50 @@ export async function clearLiveMessage(
     : { ok: true };
 }
 export type LiveCandidate = { userId: string; name: string; detail: string };
-// Who can receive control (E15 T9): Admin, Responsables, and confirmed
-// Integrantes or team Responsables; `detail` tells equal names apart.
-export async function readLiveCandidates(
+export type CandidateRead =
+  { ok: true; candidates: LiveCandidate[] } | { ok: false; message: string };
+const candidateRows = z.array(
+  z.object({
+    userId: z.uuid(),
+    name: z.string(),
+    detail: z.string().default(""),
+  }),
+);
+async function readCandidates(
   meetingId: string,
-): Promise<LiveCandidate[]> {
-  if (!z.uuid().safeParse(meetingId).success) return [];
+  rpcName: "live_control_candidates" | "live_substitute_candidates",
+): Promise<CandidateRead> {
+  if (!z.uuid().safeParse(meetingId).success)
+    return { ok: false, message: "Operación inválida." };
   const access = await requireAccess();
-  if (access.state !== "approved") return [];
-  const { data, error } = await access.client.rpc("live_control_candidates", {
+  if (access.state !== "approved")
+    return { ok: false, message: "Sesión no autorizada." };
+  const { data, error } = await access.client.rpc(rpcName, {
     p_meeting: meetingId,
   });
-  if (error) return [];
-  return z
-    .array(
-      z.object({
-        userId: z.uuid(),
-        name: z.string(),
-        detail: z.string().default(""),
-      }),
-    )
-    .catch([])
-    .parse(data);
+  if (error)
+    return {
+      ok: false,
+      message: error.message.includes("Forbidden")
+        ? "No tenés permiso para ver esta lista."
+        : "No se pudo cargar la lista. Revisá tu conexión y probá de nuevo.",
+    };
+  const parsed = candidateRows.safeParse(data);
+  return parsed.success
+    ? { ok: true, candidates: parsed.data }
+    : {
+        ok: false,
+        message:
+          "No se pudo cargar la lista. Revisá tu conexión y probá de nuevo.",
+      };
 }
+// Who can receive control (E15 T9): the same rule the hand-over validates,
+// without the person handing over; `detail` tells equal names apart.
+export const readLiveCandidates = (meetingId: string) =>
+  readCandidates(meetingId, "live_control_candidates");
+// Who can be named substitute (VIVO-1): the rule set_live_substitute validates.
+export const readSubstituteCandidates = (meetingId: string) =>
+  readCandidates(meetingId, "live_substitute_candidates");
 export async function handOverLive(
   meetingId: string,
   toUserId: string,

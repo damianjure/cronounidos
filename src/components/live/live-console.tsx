@@ -66,6 +66,7 @@ import {
   interruptLive,
   operateLive,
   readLiveCandidates,
+  readSubstituteCandidates,
   resumeLive,
   setLiveSubstitute,
   type LiveCandidate,
@@ -95,7 +96,20 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const mobileLayout = useMobileLayout();
   const [control, setControl] = useState<LiveControl | null>(null);
   // Producción or Admin accounts that can receive control (A25).
+  // Two lists, two rules (VIVO-1): who can be substitute is not who can take a
+  // hand-over. Each reloads every time its selector opens (never cached for
+  // good) and says why when it cannot load.
   const [candidates, setCandidates] = useState<LiveCandidate[]>([]);
+  const [substitutes, setSubstitutes] = useState<LiveCandidate[]>([]);
+  const [candidateError, setCandidateError] = useState("");
+  const loadCandidates = (
+    read: typeof readLiveCandidates,
+    set: (list: LiveCandidate[]) => void,
+  ) =>
+    void read(initial.meetingId).then((result) => {
+      setCandidateError(result.ok ? "" : result.message);
+      if (result.ok) set(result.candidates);
+    });
   const [confirmTake, setConfirmTake] = useState(false);
   // Refusal of «Tomar el control», shown next to the button (VIVO-2).
   const [controlError, setControlError] = useState<string | null>(null);
@@ -1050,12 +1064,9 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                     <select
                       value=""
                       disabled={pending || !online}
-                      onFocus={() => {
-                        if (!candidates.length)
-                          void readLiveCandidates(initial.meetingId).then(
-                            setCandidates,
-                          );
-                      }}
+                      onFocus={() =>
+                        loadCandidates(readSubstituteCandidates, setSubstitutes)
+                      }
                       onChange={(e) =>
                         void chooseSubstitute(
                           e.target.value === "none" ? "" : e.target.value,
@@ -1069,7 +1080,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                         <option value="none">Quitar suplente</option>
                       )}
                       {substituteCandidates(
-                        candidates,
+                        substitutes,
                         relay?.substituteName,
                       ).map((c) => (
                         <option key={c.userId} value={c.userId}>
@@ -1077,6 +1088,11 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                         </option>
                       ))}
                     </select>
+                    {candidateError && (
+                      <span role="alert" className="muted">
+                        {candidateError}
+                      </span>
+                    )}
                   </label>
                 )}
                 <p className="live-tag">
@@ -1306,12 +1322,9 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                     <select
                       defaultValue=""
                       disabled={pending || !online}
-                      onFocus={() => {
-                        if (!candidates.length)
-                          void readLiveCandidates(initial.meetingId).then(
-                            setCandidates,
-                          );
-                      }}
+                      onFocus={() =>
+                        loadCandidates(readLiveCandidates, setCandidates)
+                      }
                       onChange={(e) => void handOver(e.target.value)}
                     >
                       <option value="" disabled>
@@ -1325,6 +1338,11 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                           </option>
                         ))}
                     </select>
+                    {candidateError && (
+                      <span role="alert" className="muted">
+                        {candidateError}
+                      </span>
+                    )}
                   </label>
                 </details>
               </>
