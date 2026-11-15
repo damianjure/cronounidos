@@ -149,6 +149,8 @@ Criterios: ninguna acción se pierde en silencio; los dispositivos no difieren m
 
 ## G. Contradicciones y desactualizaciones para limpiar
 
+**Limpiado el 15/11/2026** (rama `fix/t1-confirmar-sin-js`): 1 (sección duplicada de PENDIENTES), 3, 4, 6, 7, 8, 12 y la referencia a D1. Quedan 2, 5, 9, 10, 11, 13, 14, 15 y 16.
+
 1. PENDIENTES.md tiene dos veces «Defectos del recorrido en navegador (13/11/2026)» (líneas 285–337 y 349–400); según STATUS, R-1 a R-25 están corregidos salvo R-23. Dejar una copia.
 2. Los «Resueltos» de la pasada y la migración `20261201090000` («ya aplicada») están solo en la rama `fix/pasada-android-urgentes`, que no está en `main`: aclarar que se aplicó solo en local.
 3. PEND 6 «confirmar si interrumpir y reanudar existe»: existe. Cerrar.
