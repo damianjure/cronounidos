@@ -92,3 +92,35 @@ it("keeps the roles in archived teams in the form so saving does not delete them
   // the active team keeps its normal selector
   expect(html).toContain(`name="area:${ACTIVE}"`);
 });
+
+// A failed deletion preview must not read as «no consequences»: the delete
+// form is hidden until the real effects can be shown.
+const renderCard = async () =>
+  renderToStaticMarkup(
+    await AdminMemberCard({
+      params: Promise.resolve({ userId: USER }),
+      searchParams: Promise.resolve({}),
+    }),
+  );
+const previewAnswer = (answer: { data: unknown; error: unknown }) =>
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "has_permission"
+      ? { data: true, error: null }
+      : name === "account_deletion_preview"
+        ? answer
+        : { data: {}, error: null },
+  );
+it("hides the delete form when the deletion preview fails", async () => {
+  previewAnswer({ data: null, error: { message: "boom", code: "XX000" } });
+  const html = await renderCard();
+  expect(html).toContain("No pudimos calcular qué cambia");
+  expect(html).not.toContain("Entiendo que es");
+  expect(html).not.toContain("Asignaciones futuras");
+});
+it("shows the delete form with its effects when the preview is readable", async () => {
+  previewAnswer({ data: { future_assignments: 2 }, error: null });
+  const html = await renderCard();
+  expect(html).not.toContain("No pudimos calcular qué cambia");
+  expect(html).toContain("Entiendo que es");
+  expect(html).toMatch(/Asignaciones futuras[^<]*:(<!-- -->)?\s*(<!-- -->)?2/);
+});

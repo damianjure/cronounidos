@@ -3,6 +3,9 @@ export type FormResult = {
   message: string;
   ok?: boolean;
   fieldErrors?: Record<string, string>;
+  // A first step was already stored: the form sends this id on the retry so it
+  // updates that record instead of creating a second one.
+  savedId?: string;
 };
 export function fieldErrors(
   issues: readonly { path: readonly PropertyKey[] }[],

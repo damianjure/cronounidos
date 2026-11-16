@@ -23,17 +23,27 @@ function requiredStats(rows: MatrixRow[]) {
     ),
   };
 }
+// AGENTS.md: red <60%, yellow 60–89%, green >=90% only when every critical post
+// is confirmed, gray without required posts. Integer math, so the thresholds
+// are exact (29/100 is 29%, never 28.999…), and the number shown is floored:
+// 89.5% reads «89%», never «90%» painted yellow.
+export type CoverageColor = "gray" | "red" | "yellow" | "green";
+export function coveragePercent(confirmed: number, total: number) {
+  return total ? Math.floor((confirmed * 100) / total) : null;
+}
+export function coverageColor(
+  confirmed: number,
+  total: number,
+  criticalMissing: boolean,
+): CoverageColor {
+  if (!total) return "gray";
+  if (confirmed * 100 < 60 * total) return "red";
+  return confirmed * 100 < 90 * total || criticalMissing ? "yellow" : "green";
+}
 export function matrixSummary(rows: MatrixRow[]) {
   const { total, confirmed, criticalMissing } = requiredStats(rows);
-  const percentage = total ? (confirmed / total) * 100 : null;
-  const color =
-    percentage === null
-      ? "gray"
-      : percentage < 60
-        ? "red"
-        : percentage < 90 || criticalMissing
-          ? "yellow"
-          : "green";
+  const percentage = coveragePercent(confirmed, total);
+  const color = coverageColor(confirmed, total, criticalMissing);
   const label =
     percentage === null
       ? "Sin requeridos"
@@ -49,8 +59,8 @@ export function coverageProgress(rows: MatrixRow[]) {
   return {
     confirmed,
     total,
-    percent: total ? Math.round((confirmed / total) * 100) : 0,
-    color: matrixSummary(rows).color,
+    percent: coveragePercent(confirmed, total) ?? 0,
+    color: coverageColor(confirmed, total, criticalMissing),
     criticalMissing,
   };
 }
@@ -169,9 +179,7 @@ export function monthCoverageStats(
     meetings: meetings.length,
     total: required.length,
     confirmed,
-    percent: required.length
-      ? Math.round((confirmed / required.length) * 100)
-      : null,
+    percent: coveragePercent(confirmed, required.length),
     pending: required.length - confirmed - count(required, "unavailable"),
     unavailable: count(required, "unavailable"),
     criticalOpen: criticalOpen.length,

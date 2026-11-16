@@ -21,6 +21,14 @@ it("identifies timezone errors before accessing the database", async () => {
   });
   expect(m.context).not.toHaveBeenCalled();
 });
+// The overlap check must now be answered with a list; «no overlaps» is [].
+type Rpc = (name: string, args?: unknown) => unknown;
+const withOverlaps =
+  (rpc: Rpc): Rpc =>
+  (name, args) =>
+    name === "meeting_time_overlaps"
+      ? Promise.resolve({ data: [], error: null })
+      : rpc(name, args);
 function meetingForm(extra: Record<string, string>) {
   const f = new FormData();
   for (const [k, v] of Object.entries({
@@ -35,7 +43,10 @@ function meetingForm(extra: Record<string, string>) {
 }
 it("a weekly series creates every date through one transactional call", async () => {
   const rpc = vi.fn().mockResolvedValue({ data: ["a", "b", "c"], error: null });
-  m.context.mockResolvedValue({ orgId: "org", client: { rpc } });
+  m.context.mockResolvedValue({
+    orgId: "org",
+    client: { rpc: withOverlaps(rpc) },
+  });
   await createMeeting(
     { message: "" },
     meetingForm({ repeatUntil: "2029-11-18" }),
@@ -53,7 +64,10 @@ it("a weekly series creates every date through one transactional call", async ()
 });
 it("«Empezar vacías» applies to every date of the series", async () => {
   const rpc = vi.fn().mockResolvedValue({ data: ["a", "b"], error: null });
-  m.context.mockResolvedValue({ orgId: "org", client: { rpc } });
+  m.context.mockResolvedValue({
+    orgId: "org",
+    client: { rpc: withOverlaps(rpc) },
+  });
   await createMeeting(
     { message: "" },
     meetingForm({
@@ -69,7 +83,10 @@ it("«Empezar vacías» applies to every date of the series", async () => {
 });
 it("an end date that yields one meeting is a field error, not a database call", async () => {
   const rpc = vi.fn();
-  m.context.mockResolvedValue({ orgId: "org", client: { rpc } });
+  m.context.mockResolvedValue({
+    orgId: "org",
+    client: { rpc: withOverlaps(rpc) },
+  });
   expect(
     await createMeeting(
       { message: "" },
@@ -154,7 +171,10 @@ it("redirects to the new draft flagging the success, never on an error", async (
     blocks: [],
   };
   const rpc = vi.fn().mockResolvedValue({ data: snapshot, error: null });
-  m.context.mockResolvedValue({ orgId: "org", client: { rpc } });
+  m.context.mockResolvedValue({
+    orgId: "org",
+    client: { rpc: withOverlaps(rpc) },
+  });
   await createMeeting(
     { message: "" },
     meetingForm({ title: "Reunión ficticia" }),
@@ -176,7 +196,10 @@ it("accepts a form without timezone and uses Buenos Aires", async () => {
   const rpc = vi
     .fn()
     .mockResolvedValue({ data: null, error: { message: "x" } });
-  m.context.mockResolvedValue({ orgId: "org", client: { rpc } });
+  m.context.mockResolvedValue({
+    orgId: "org",
+    client: { rpc: withOverlaps(rpc) },
+  });
   const f = meetingForm({});
   f.delete("timezone");
   await createMeeting({ message: "" }, f);
@@ -215,7 +238,10 @@ it("a meeting from a base goes through create_meeting_from_base with that base",
         ? { data: 0, error: null }
         : { data: snapshot, error: null },
     );
-  m.context.mockResolvedValue({ orgId: "org", client: { rpc } });
+  m.context.mockResolvedValue({
+    orgId: "org",
+    client: { rpc: withOverlaps(rpc) },
+  });
   await createMeeting({ message: "" }, meetingForm({ baseId }));
   expect(rpc).toHaveBeenCalledWith(
     "create_meeting_from_base",
@@ -228,7 +254,10 @@ it("a duplicate from the same base and date warns and creates nothing else", asy
     data: { duplicate: true, meetingId: existing },
     error: null,
   });
-  m.context.mockResolvedValue({ orgId: "org", client: { rpc } });
+  m.context.mockResolvedValue({
+    orgId: "org",
+    client: { rpc: withOverlaps(rpc) },
+  });
   expect(
     await createMeeting({ message: "" }, meetingForm({ baseId })),
   ).toMatchObject({ fieldErrors: { duplicate: existing } });
@@ -244,7 +273,10 @@ it("a duplicate from the same base and date warns and creates nothing else", asy
 });
 it("a template deadline already past asks for another one before creating", async () => {
   const rpc = vi.fn().mockResolvedValue({ data: 2, error: null });
-  m.context.mockResolvedValue({ orgId: "org", client: { rpc } });
+  m.context.mockResolvedValue({
+    orgId: "org",
+    client: { rpc: withOverlaps(rpc) },
+  });
   expect(
     await createMeeting(
       { message: "" },
@@ -266,7 +298,10 @@ it("«Nombre de la serie» finds or creates the series and sends its id", async 
         ? { data: seriesId, error: null }
         : { data: null, error: { message: "stop" } },
     );
-  m.context.mockResolvedValue({ orgId: "org", client: { rpc } });
+  m.context.mockResolvedValue({
+    orgId: "org",
+    client: { rpc: withOverlaps(rpc) },
+  });
   await createMeeting(
     { message: "" },
     meetingForm({ seriesName: " Fe en acción " }),
@@ -286,7 +321,10 @@ it("an archived series name asks to reactivate it, without creating the meeting"
   const rpc = vi
     .fn()
     .mockResolvedValue({ data: null, error: { message: "Series archived" } });
-  m.context.mockResolvedValue({ orgId: "org", client: { rpc } });
+  m.context.mockResolvedValue({
+    orgId: "org",
+    client: { rpc: withOverlaps(rpc) },
+  });
   expect(
     await createMeeting({ message: "" }, meetingForm({ seriesName: "Vieja" })),
   ).toMatchObject({

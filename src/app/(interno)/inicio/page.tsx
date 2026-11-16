@@ -19,6 +19,7 @@ import { calendarAssignment } from "@/lib/calendar/ics";
 import { onboardingSteps, personalSteps } from "@/lib/onboarding";
 import { homeNextCard } from "@/lib/home-next";
 import { z } from "zod";
+import { logEvent } from "@/lib/log";
 import { participationMeetings } from "@/lib/home-participation";
 import {
   LEVEL_LABEL,
@@ -79,7 +80,12 @@ export default async function Dashboard({
   // An account that already exists receives an invitation here (it adds access,
   // never replaces it). A failed call never blocks the page.
   try {
-    await access.client.rpc("claim_my_invitation");
+    const claim = await access.client.rpc("claim_my_invitation");
+    // Supabase answers failures as values: log the code, never the details.
+    if (claim.error)
+      logEvent("warn", "claim_my_invitation_failed", {
+        code: claim.error.code ?? "unknown",
+      });
   } catch {
     /* the page opens as before */
   }

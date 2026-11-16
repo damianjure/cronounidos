@@ -51,7 +51,13 @@ export function TaskForm({
     <form action={action} ref={ref} className="auth-form">
       <input type="hidden" name="meeting" value={meeting} />
       <input type="hidden" name="team" value={team} />
-      {task && <input type="hidden" name="task" value={task.id} />}
+      {(task || state.savedId) && (
+        <input
+          type="hidden"
+          name="task"
+          value={task?.id ?? state.savedId ?? ""}
+        />
+      )}
       {state.message && (
         <p className="form-message error" role="alert" tabIndex={-1}>
           {state.message}

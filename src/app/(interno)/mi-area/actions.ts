@@ -94,7 +94,8 @@ export async function saveAreaTask(
   if (dueError)
     return {
       message:
-        "La tarea se guardó, pero no se pudo guardar la fecha límite. Probá de nuevo.",
+        "La tarea se guardó, pero no se pudo guardar la fecha límite. Probá de nuevo: no se crea otra tarea.",
+      savedId: savedId as string,
     };
   revalidatePath("/mi-area");
   redirect(back(meeting, team, "ok=tarea"));
