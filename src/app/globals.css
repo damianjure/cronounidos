@@ -644,11 +644,7 @@ form.auth-form {
   text-decoration: underline;
 }
 .agenda-row {
-  display: grid;
   grid-template-columns: 75px 1fr auto;
-  gap: var(--space-4);
-  padding: var(--space-4) 0;
-  border-bottom: 1px solid var(--line);
 }
 .agenda-row:last-child {
   border: 0;
@@ -940,6 +936,7 @@ form.auth-form {
 .editor-toolbar {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-3);
 }
 /* Two toolbars in a row (Cobertura: view and month) keep the same gap
@@ -1616,9 +1613,6 @@ h1 {
 }
 .catalog-results > label {
   overflow-wrap: anywhere;
-}
-.editor-toolbar {
-  flex-wrap: wrap;
 }
 .editor-choices {
   scroll-margin-top: 20px;
@@ -3712,9 +3706,6 @@ main p > a:only-child {
   justify-content: space-between;
   gap: var(--space-3);
 }
-.editor-toolbar {
-  align-items: center;
-}
 
 /* Confirmaciones: pestañas por reunión y una tarjeta por persona. */
 .meeting-tabs {
@@ -3835,10 +3826,7 @@ main p > a:only-child {
   color: var(--live-over-tag);
 }
 .admin-tabs {
-  display: flex;
-  gap: var(--space-1);
   margin-bottom: var(--space-4);
-  overflow-x: auto;
 }
 .admin-tabs a {
   flex: 1 1 0;
