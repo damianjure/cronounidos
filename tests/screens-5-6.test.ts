@@ -189,7 +189,9 @@ it("«Eliminar tipo» lives in the ⋯ menu of each type", async () => {
     },
   });
   const html = await text(Catalogos({ searchParams: Promise.resolve({}) }));
-  const menu = html.match(/<details class="overflow-menu">.*?<\/details>/s);
+  const menu = html.match(
+    /<details class="overflow-menu" data-menu="true">.*?<\/details>/s,
+  );
   expect(menu).not.toBeNull();
   expect(menu![0]).toContain("Eliminar tipo");
   expect(menu![0]).toContain('aria-label="Más acciones de Alabanza"');
@@ -231,7 +233,9 @@ it("types and templates are compact rows, one open at a time, with every delete 
   );
   // Every delete sits inside its row's ⋯ menu, never loose on the page.
   const menus = [
-    ...html.matchAll(/<details class="overflow-menu">.*?<\/details>/gs),
+    ...html.matchAll(
+      /<details class="overflow-menu" data-menu="true">.*?<\/details>/gs,
+    ),
   ].map((x) => x[0]);
   expect(menus).toHaveLength(3);
   expect(menus.filter((x) => x.includes("Eliminar plantilla"))).toHaveLength(2);
@@ -242,4 +246,11 @@ it("types and templates are compact rows, one open at a time, with every delete 
   expect(
     html.match(/Actualizar plantilla para futuras reuniones/g),
   ).toHaveLength(2);
+});
+
+it("COMP-6: el menú ⋯ es un menú que cierra con Escape y al tocar fuera (data-menu)", async () => {
+  const { readFileSync } = await import("node:fs");
+  expect(readFileSync("src/components/overflow-menu.tsx", "utf8")).toContain(
+    '<details className="overflow-menu" data-menu>',
+  );
 });

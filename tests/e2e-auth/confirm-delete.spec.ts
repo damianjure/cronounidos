@@ -68,3 +68,23 @@ test("el sí del diálogo borra el tipo; sin confirmed=1 el servidor no borra", 
   await expect(page.getByText(gone)).toHaveCount(0);
   await expect(page.getByText(keep).first()).toBeVisible();
 });
+
+test("COMP-6: el menú ⋯ cierra con Escape y al tocar fuera", async ({
+  page,
+}, info) => {
+  await login(page);
+  const name = `Tipo menú ${info.project.name}-${Date.now()}`;
+  await createType(page, name);
+  await page.goto("/cronograma/catalogos");
+  const menu = page
+    .locator("li.catalog-item", { hasText: name })
+    .locator("details.overflow-menu");
+  await menu.locator("summary").click();
+  await expect(menu).toHaveAttribute("open", "");
+  await page.keyboard.press("Escape");
+  await expect(menu).not.toHaveAttribute("open", "");
+  await menu.locator("summary").click();
+  await expect(menu).toHaveAttribute("open", "");
+  await page.getByRole("heading", { name: "Tipos de actividad" }).click();
+  await expect(menu).not.toHaveAttribute("open", "");
+});
