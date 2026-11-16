@@ -9,11 +9,12 @@ import {
   timingReport,
   timingRows,
 } from "@/lib/reports";
+import { ARGENTINA_ZONE } from "@/lib/schedule-list";
 type Report = {
   teams: { team: string; required: number; confirmed: number }[];
   people: { person: string; assignments: number; declined: number }[];
 };
-const zone = "America/Argentina/Buenos_Aires";
+const zone = ARGENTINA_ZONE;
 // Signed duration, with a true minus sign: "+2 min", "−4 min", "+2 d 3 h".
 const signed = (value: number | null) =>
   value === null

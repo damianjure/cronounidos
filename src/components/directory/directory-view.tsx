@@ -11,6 +11,7 @@ import { useMobileLayout } from "@/components/use-mobile-layout";
 import {
   matchesDirectory,
   normalizeDirectorySearch,
+  byName,
   type DirectoryState,
 } from "@/lib/directory-presentation";
 import { EmptyState } from "@/components/empty-state";
@@ -88,11 +89,7 @@ export function DirectoryView({
     initialView === "equipos" ? teams.find((t) => t.id === selectedTeam) : null;
   const visiblePeople = people
     .filter((p) => matchesDirectory(p, { query, state, team }))
-    .sort((a, b) =>
-      sort === "asc"
-        ? a.name.localeCompare(b.name, "es")
-        : b.name.localeCompare(a.name, "es"),
-    );
+    .sort(byName(sort));
   const visibleTeams = teams
     .filter(
       (t) =>
@@ -101,11 +98,7 @@ export function DirectoryView({
         ) &&
         (state === "all" || t.active === (state === "active")),
     )
-    .sort((a, b) =>
-      sort === "asc"
-        ? a.name.localeCompare(b.name, "es")
-        : b.name.localeCompare(a.name, "es"),
-    );
+    .sort(byName(sort));
   const resultCount =
     initialView === "equipos" ? visibleTeams.length : visiblePeople.length;
   function reset() {

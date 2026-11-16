@@ -3,7 +3,8 @@ import { AdminTabs } from "@/components/admin/admin-tabs";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
 import { diagnosticEvents } from "@/lib/diagnostics";
-const zone = "America/Argentina/Buenos_Aires";
+import { ARGENTINA_ZONE } from "@/lib/schedule-list";
+const zone = ARGENTINA_ZONE;
 const periods = [1, 7, 30] as const;
 const backlog = z.object({
   errors: z.array(
