@@ -6,6 +6,12 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Revisión: rendimiento, sesión vencida y limpieza — 15 y 16/11/2026 (PR #229, #230, #231 fusionados; resto en ramas)
+- En `main`: CONF-8, COMP-4/5/6/7 (#229); CONF-10/11, MC-4/8, CRONO-5/9/11/13 y DB-7 (#230, migración `20261203150000_create_team_person_lock.sql` aplicada en producción, revisada por `rls-reviewer`); ADM-11, CONF-15, CRONO-8, CRONO-11, MC-14, COMP-12 (#231). Vercel desplegó los tres sin errores.
+- Pendientes de subir al escribir esto: CRONO-10, MC-9 y COMP-11 (rama `fix/perf-cronograma`; el E2E de COMP-11 falta), `claude/editor-refactor-b0f49e` (EDIT-10/11/14 hechos, EDIT-12 y CRONO-12 parciales) y `claude/estilos-limpieza-0ba1a7` (ESTILOS).
+- Verificado con pruebas, `npm run build` y E2E con sesión (`flows`, `home`, `invitation-offers`, `calendar-ux`, `live-control`); COMP-5/6/7/4 y el resto de lo visual sin probar en dispositivos reales. La carrera de DB-7 no se probó con concurrencia real.
+- Lección operativa: varias sesiones no pueden correr E2E a la vez (puerto 3101 y misma base local) ni suites completas con builds en paralelo; se hacen en cascada.
+
 ### Restos de T4/T5/T6/T8/T2 — 15/11/2026 (PR #214 a #217 y un PR final apilado)
 - T4-c `live_can_take_control` (migración `20261203130000` aplicada), ADM-2 `save_member_access_checked` (`20261203120000` aplicada), DB-6 (`20261203110000` aplicada); ADM-9/15, COMP-2/14, VIVO-3/4/11/13/15 (VIVO-11 parcial), MC-6/11/12, EDIT-15.
 - Sin migraciones pendientes de aplicar. Verificado con pruebas y `npm run build`; nada probado en pantalla. Siguen abiertos: «Finalizar y avanzar» sin controlador, COMP-11, CRONO-7, CONF-9, el resto de T1/T2/T7, T8, T10, T11, T12 y lo del propietario.

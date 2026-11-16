@@ -7,7 +7,7 @@ export function navAccessFor(
   hasSession: boolean,
   hasApprovedMembership: boolean,
   profileApproved: boolean,
-): Exclude<NavAccess, "loading"> {
+): Exclude<NavAccess, "loading" | "unavailable"> {
   if (!hasSession) return "anonymous";
   return hasApprovedMembership && profileApproved ? "approved" : "pending";
 }

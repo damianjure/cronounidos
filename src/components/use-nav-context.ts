@@ -25,6 +25,7 @@ export function useNavContext(path: string): {
   useEffect(() => {
     let active = true;
     (async () => {
+      let signedIn = false;
       try {
         const client = await loadBrowserClient();
         const { data, error } = await client.auth.getSession();
@@ -37,6 +38,7 @@ export function useNavContext(path: string): {
             });
           return;
         }
+        signedIn = true;
         const userId = data.session.user.id;
         if (
           lastNav?.userId === userId &&
@@ -74,8 +76,14 @@ export function useNavContext(path: string): {
         if (!active) return;
         setState({ access: "approved", context: next });
       } catch {
-        /* Keep navigation hidden until the session and approval state are verified. */
-        if (active) setState({ access: "loading", context: null });
+        /* Keep navigation hidden until the session and approval state are verified.
+           With a session, «Ingresar» is not offered (COMP-11); without one (no
+           Supabase, no network for the session itself) it stays the guest header. */
+        if (active)
+          setState({
+            access: signedIn ? "unavailable" : "loading",
+            context: null,
+          });
       }
     })();
     return () => {

@@ -68,7 +68,11 @@ export const isProducer = (
   context: Pick<NavContext, "admin" | "programLevel">,
 ) => context.admin || context.programLevel === "responsible";
 
-export type NavAccess = "anonymous" | "pending" | "approved" | "loading";
+// "unavailable": there is a session but the menu's own reads failed (bad
+// network, airplane mode). Unlike "loading" it must not offer «Ingresar» to
+// someone who is already signed in (COMP-11).
+export type NavAccess =
+  "anonymous" | "pending" | "approved" | "loading" | "unavailable";
 
 export function navigationFor(
   context: NavContext | null,

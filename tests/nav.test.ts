@@ -331,7 +331,7 @@ describe("navigation role matrix", () => {
       );
     },
   );
-  it.each(["anonymous", "pending", "loading"] as const)(
+  it.each(["anonymous", "pending", "loading", "unavailable"] as const)(
     "%s sees no internal navigation",
     (access) => {
       const nav = navigationFor(ctx({ admin: true }), access);
