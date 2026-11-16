@@ -14,7 +14,10 @@ import {
   groupByPerson,
   needsResponse,
   personStatus,
+  MEETING_POST,
+  splitRows,
   summarize,
+  topActionRows,
   type ConfirmationRow,
 } from "@/lib/confirmations/model";
 import { OverflowMenu } from "@/components/overflow-menu";
@@ -95,10 +98,6 @@ function ResponseForm({
 // E18 T14 (S12): the meeting post is confirmed once; specific activities are
 // answered one by one. Only when a person has both kinds does the top action
 // cover the meeting posts alone.
-const MEETING_POST = "Puesto de la reunión";
-const splitRows = (rows: ConfirmationRow[]) =>
-  rows.some((r) => r.activity === MEETING_POST) &&
-  rows.some((r) => r.activity !== MEETING_POST);
 function PersonActions({
   meetingId,
   person,
@@ -108,9 +107,7 @@ function PersonActions({
   person: { personId: string; name: string; rows: ConfirmationRow[] };
   showAll: boolean;
 }) {
-  const scoped = splitRows(person.rows)
-    ? person.rows.filter((r) => r.activity === MEETING_POST)
-    : person.rows;
+  const scoped = topActionRows(person.rows);
   const hidden = (
     <>
       {showAll && <input type="hidden" name="ver" value="todos" />}

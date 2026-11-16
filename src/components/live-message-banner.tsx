@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
 import { browserClient } from "@/lib/supabase/browser";
@@ -14,6 +14,10 @@ import {
 // app while it is open. Reads only the signed-in member's own notices (RLS).
 export function LiveMessageBanner() {
   const [notice, setNotice] = useState<AssignmentNotice | null>(null);
+  const [failed, setFailed] = useState(false);
+  // COMP-5: after «Entendido» the next waiting message is loaded (without it, it
+  // would only appear on the next INSERT).
+  const reload = useRef<() => Promise<void>>(async () => {});
   useEffect(() => {
     let active = true;
     let channel: RealtimeChannel | null = null;
@@ -41,6 +45,7 @@ export function LiveMessageBanner() {
       if (active)
         setNotice(latestLiveMessage(parseNoticeList(data), Date.now()));
     }
+    reload.current = load;
     async function connect() {
       const { data } = await client.auth.getSession();
       if (!active || !data.session) return;
@@ -69,12 +74,25 @@ export function LiveMessageBanner() {
   }, []);
   if (!notice) return null;
   async function acknowledge() {
-    const id = notice!.id;
+    const shown = notice!;
+    setFailed(false);
     setNotice(null);
-    await browserClient()
+    // COMP-5: if the mark did not save (no connection), the message comes back
+    // with a note instead of silently reappearing later.
+    const saved = await browserClient()
       .from("assignment_notifications")
       .update({ read_at: new Date().toISOString() })
-      .eq("id", id);
+      .eq("id", shown.id)
+      .then(
+        ({ error }) => !error,
+        () => false,
+      );
+    if (!saved) {
+      setNotice(shown);
+      setFailed(true);
+      return;
+    }
+    await reload.current().catch(() => {});
   }
   const p = notice.payload_json;
   return (
@@ -83,6 +101,12 @@ export function LiveMessageBanner() {
         Mensaje en vivo · para {p.audience ?? "tu equipo"} · {p.title}
       </p>
       <p className="live-message-banner-text">{p.message}</p>
+      {failed && (
+        <p className="live-message-banner-meta" role="status">
+          No se pudo marcar como leído. Revisá tu conexión y tocá «Entendido» de
+          nuevo.
+        </p>
+      )}
       <div className="live-message-banner-actions">
         <Button onClick={() => void acknowledge()}>Entendido</Button>
         <Button asChild variant="outline">

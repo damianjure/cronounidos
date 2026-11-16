@@ -11,7 +11,7 @@ export function OverflowMenu({
   children: ReactNode;
 }) {
   return (
-    <details className="overflow-menu">
+    <details className="overflow-menu" data-menu>
       <summary aria-label={label}>
         <Ellipsis aria-hidden="true" size={20} />
       </summary>

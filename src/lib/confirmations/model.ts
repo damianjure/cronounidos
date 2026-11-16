@@ -72,6 +72,16 @@ export const confirmationSnapshot = z.object({
 export type ConfirmationRow = z.infer<
   typeof confirmationSnapshot
 >["assignments"][number];
+// E18 T14 (S12): the meeting post is confirmed once; specific activities are
+// answered one by one. Only when a person has both kinds does the top action
+// («Confirmo») cover the meeting posts alone. CONF-8: Confirmaciones and Inicio
+// share this rule.
+export const MEETING_POST = "Puesto de la reunión";
+export const splitRows = (rows: ConfirmationRow[]) =>
+  rows.some((r) => r.activity === MEETING_POST) &&
+  rows.some((r) => r.activity !== MEETING_POST);
+export const topActionRows = (rows: ConfirmationRow[]) =>
+  splitRows(rows) ? rows.filter((r) => r.activity === MEETING_POST) : rows;
 export function expectedRows(rows: ConfirmationRow[]) {
   return rows.map(({ id, status, respondedAt }) => ({
     id,

@@ -45,7 +45,10 @@ export function TeamRequestForm({
   const [open, setOpen] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
-  const result = notice ? RESULTS[notice] : undefined;
+  const notified = notice ? RESULTS[notice] : undefined;
+  // COMP-4: once the result was closed, the dialog goes back to the review
+  // content; otherwise «Revisar solicitud» kept showing the old result.
+  const result = dismissed ? undefined : notified;
 
   useEffect(() => {
     if (open || (result && !dismissed)) {
@@ -67,7 +70,7 @@ export function TeamRequestForm({
 
   function close() {
     setOpen(false);
-    if (result) setDismissed(true);
+    if (notified) setDismissed(true);
     if (dialog.current?.open) dialog.current.close();
   }
 

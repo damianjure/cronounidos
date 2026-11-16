@@ -1,0 +1,20 @@
+import { readFileSync } from "node:fs";
+import { expect, it } from "vitest";
+
+// COMP-5. There is no DOM test environment in this repo, so the contract is
+// pinned on the source: a failed «read» mark restores the message with a note,
+// and a saved one loads the next waiting message.
+const src = readFileSync("src/components/live-message-banner.tsx", "utf8");
+it("COMP-5: «Entendido» revisa el error, restaura el mensaje y avisa", () => {
+  expect(src).toMatch(
+    /\.then\(\s*\(\{ error \}\) => !error,\s*\(\) => false,?\s*\)/,
+  );
+  expect(src).toMatch(
+    /if \(!saved\) \{\s*setNotice\(shown\);\s*setFailed\(true\);/,
+  );
+  expect(src).toContain("No se pudo marcar como leído");
+});
+it("COMP-5: tras guardar, carga el siguiente mensaje en espera", () => {
+  expect(src).toContain("reload.current = load;");
+  expect(src).toMatch(/await reload\.current\(\)\.catch/);
+});

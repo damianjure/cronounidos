@@ -467,3 +467,24 @@ it("falls back to the links when the person or the snapshot is unknown", async (
     ">Ver y confirmar<",
   );
 });
+
+it("CONF-8: with a meeting post and a specific activity, «Confirmo» sends only the meeting post", async () => {
+  m.mine.mockResolvedValue({
+    data: [row(MEETING, "Encuentro A", "2099-11-01T13:30:00Z")],
+    error: null,
+  });
+  const post = ASSIGNMENT;
+  const activity = "66666666-6666-4666-8666-666666666662";
+  const base = snapshot(ME).assignments[0];
+  withOwnPerson({
+    ...snapshot(ME),
+    assignments: [
+      { ...base, id: post, activity: "Puesto de la reunión" },
+      { ...base, id: activity, activity: "Alabanza" },
+    ],
+  });
+  const html = renderToStaticMarkup(await Dashboard({}));
+  const expected = html.match(/name="expected" value="([^"]*)"/)?.[1] ?? "";
+  expect(expected).toContain(post);
+  expect(expected).not.toContain(activity);
+});
