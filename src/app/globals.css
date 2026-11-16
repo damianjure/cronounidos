@@ -152,7 +152,7 @@ p {
   position: absolute;
   top: -100px;
   left: 16px;
-  z-index: 100;
+  z-index: var(--z-top);
   padding: var(--space-3);
   background: var(--panel);
 }
@@ -1717,7 +1717,7 @@ h1 {
   margin-bottom: var(--space-3);
   font-size: var(--text-xs);
 }
-.route-progress { position: fixed; inset: 0 0 auto; height: 3px; z-index: 100; pointer-events: none; overflow: hidden; }
+.route-progress { position: fixed; inset: 0 0 auto; height: 3px; z-index: var(--z-top); pointer-events: none; overflow: hidden; }
 .route-progress-track { display: block; width: 35%; height: 100%; background: var(--accent); animation: navigation-travel 1s ease-in-out infinite; }
 @keyframes navigation-travel { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
 @media (prefers-reduced-motion: reduce) { .route-progress-track { animation: none; } .route-progress-track { width: 100%; opacity: .8; } }
@@ -2748,7 +2748,7 @@ h3 {
 .confirm-overlay {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: var(--z-scrim);
   background: var(--scrim-confirm);
 }
 .confirm-dialog,
@@ -2767,7 +2767,7 @@ h3 {
   box-shadow: 0 16px 40px var(--shadow-strong);
 }
 .confirm-dialog {
-  z-index: 61;
+  z-index: var(--z-sheet);
   left: 50%;
   top: 50%;
   max-height: calc(100dvh - var(--space-6));
@@ -4390,13 +4390,13 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   content: "";
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: var(--z-scrim);
   background: var(--scrim-sheet);
 }
 .schedule-filter-sheet {
   position: fixed;
   inset: auto 0 0;
-  z-index: 61;
+  z-index: var(--z-sheet);
   display: grid;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
@@ -5389,7 +5389,7 @@ h3:has(> .pill) {
 .rehearsal-invite .button-outline { background: transparent; color: var(--emphasis-fg); border-color: color-mix(in srgb, var(--emphasis-fg) 55%, transparent); }
 
 /* Lámina 7A: tabla «Qué cambia» dentro de la confirmación de publicar. */
-.publish-diff{width:100%;border-collapse:collapse;font-size:.875rem;margin:.75rem 0}
+.publish-diff{width:100%;border-collapse:collapse;font-size:var(--text-sm);margin:.75rem 0}
 .publish-diff caption{text-align:left;font-weight:600;padding-bottom:.375rem}
 .publish-diff th,.publish-diff td{text-align:left;padding:.375rem .5rem;border-bottom:1px solid var(--line)}
 .publish-diff th{color:var(--muted);font-weight:500}
