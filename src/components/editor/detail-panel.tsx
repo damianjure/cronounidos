@@ -1,0 +1,878 @@
+"use client";
+import { appPath } from "@/lib/app-path";
+import { type Dispatch, type SetStateAction } from "react";
+import { toast } from "sonner";
+import { Trash2, Copy } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
+import { useReasonPrompt } from "@/components/ui/reason-dialog";
+import { unavailableOn } from "@/lib/availability/model";
+import { justifyUnavailable } from "@/app/(interno)/disponibilidad/actions";
+import { saveBlockTemplate } from "@/app/(interno)/cronograma/catalogos/actions";
+import {
+  addGuest,
+  safeUrl,
+  HEADER_NAME,
+  FREE_TIME_NAME,
+  splitFullName,
+  copyForPreview,
+  validateFields,
+  type Catalog,
+  type EditorSnapshot,
+  type EditorBlock,
+  defaultCopyOptions,
+} from "@/lib/editor/model";
+import { QuickPersonForm, ResponsiblePicker } from "./responsible-picker";
+import { CustomFields } from "./custom-fields";
+import { PartsEditor } from "./parts-editor";
+import { CatalogChoices as Choices } from "./catalog-choices";
+import { blockPresentation } from "@/lib/editor/presentation";
+// Presentation only: every section stays mounted, the tab just hides the rest.
+const DETAIL_TABS = [
+  ["datos", "Datos"],
+  ["personas", "Personas"],
+  ["canciones", "Canciones"],
+  ["mas", "Más"],
+] as const;
+export type DetailTab = (typeof DETAIL_TABS)[number][0];
+
+type CreatePerson = (
+  firstName: string,
+  lastName: string,
+) => Promise<{ personId: string; name: string } | null>;
+
+export function DetailPanel({
+  active,
+  activeFree,
+  activeHeader,
+  activeLean,
+  askReason,
+  busy,
+  canCreatePerson,
+  catalog,
+  confirm,
+  converting,
+  createPerson,
+  currentType,
+  demo,
+  detailTab,
+  edit,
+  editSub,
+  person,
+  requestDelete,
+  role,
+  selectBlock,
+  setConverting,
+  setDetailTab,
+  setError,
+  setPerson,
+  setRole,
+  setSnapshot,
+  setTeam,
+  snapshot,
+  team,
+  unavailable,
+}: {
+  active: EditorBlock | undefined;
+  activeFree: boolean;
+  activeHeader: boolean;
+  activeLean: boolean;
+  askReason: ReturnType<typeof useReasonPrompt>[1];
+  busy: boolean;
+  canCreatePerson: boolean;
+  catalog: Catalog;
+  confirm: ReturnType<typeof useConfirm>[1];
+  converting: number | null;
+  createPerson: CreatePerson;
+  currentType: Catalog["blockTypes"][number] | undefined;
+  demo: boolean;
+  detailTab: DetailTab;
+  edit: (patch: Partial<EditorBlock>) => void;
+  editSub: (
+    index: number,
+    patch: Partial<EditorBlock["subactivities"][number]>,
+  ) => void;
+  person: string;
+  requestDelete: (key: string) => void;
+  role: string;
+  selectBlock: (key: string) => void;
+  setConverting: (index: number | null) => void;
+  setDetailTab: (tab: DetailTab) => void;
+  setError: (message: string) => void;
+  setPerson: (id: string) => void;
+  setRole: (role: string) => void;
+  setSnapshot: Dispatch<SetStateAction<EditorSnapshot>>;
+  setTeam: (id: string) => void;
+  snapshot: EditorSnapshot;
+  team: string;
+  unavailable: ReturnType<typeof unavailableOn>;
+}) {
+  return (
+    <section className="panel block-detail" data-active-tab={detailTab}>
+      {active ? (
+        <>
+          <div className="section-title">
+            <h2>Detalle de actividad</h2>
+            <details className="block-menu" data-menu>
+              <summary aria-label="Más acciones de actividad">⋯</summary>
+              <div className="block-menu-panel">
+                <Button
+                  disabled={busy}
+                  variant="ghost"
+                  onClick={() => {
+                    const copied = copyForPreview(
+                      { ...snapshot, blocks: [active] },
+                      { ...defaultCopyOptions, notes: true },
+                    ).blocks[0];
+                    copied.name = `${active.name.slice(0, 192)} (copia)`;
+                    const index = snapshot.blocks.findIndex(
+                      (b) => b.clientKey === active.clientKey,
+                    );
+                    setSnapshot((s) => ({
+                      ...s,
+                      blocks: [
+                        ...s.blocks.slice(0, index + 1),
+                        copied,
+                        ...s.blocks.slice(index + 1),
+                      ],
+                    }));
+                    selectBlock(copied.clientKey);
+                  }}
+                >
+                  <Copy size={16} />
+                  Duplicar actividad
+                </Button>
+                {!demo && !activeHeader && !activeFree && (
+                  <Button
+                    disabled={busy}
+                    variant="ghost"
+                    onClick={async () => {
+                      const result = await saveBlockTemplate({
+                        name: active.name,
+                        block: active,
+                      });
+                      toast(result.message);
+                    }}
+                  >
+                    Guardar como plantilla de bloque
+                  </Button>
+                )}
+                <Button
+                  variant="ghost"
+                  aria-label={`Eliminar ${active.name}`}
+                  disabled={busy}
+                  onClick={() => requestDelete(active.clientKey)}
+                >
+                  <Trash2 size={16} />
+                  Borrar
+                </Button>
+              </div>
+            </details>
+          </div>
+          <p className="muted detail-context">
+            {activeHeader
+              ? "Título de sección: agrupa las filas que siguen y no suma tiempo."
+              : activeFree
+                ? "Tiempo sin actividad: suma su duración y corre los horarios siguientes."
+                : blockPresentation(currentType?.name ?? active.name)
+                    .description}
+          </p>
+          <nav
+            hidden={activeLean}
+            className="detail-section-nav"
+            aria-label="Secciones de la actividad"
+          >
+            {DETAIL_TABS.map(([tab, label]) => (
+              <button
+                type="button"
+                key={tab}
+                aria-current={detailTab === tab ? "true" : undefined}
+                onClick={() => setDetailTab(tab)}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+          <div data-detail-tab="datos" hidden={detailTab !== "datos"}>
+            <fieldset
+              className="editor-fields"
+              disabled={busy}
+              data-detail-section="activity"
+            >
+              <label className="field">
+                {activeHeader
+                  ? "Nombre del encabezado"
+                  : activeFree
+                    ? "Nombre (opcional)"
+                    : "Nombre de la actividad"}
+                <input
+                  value={active.name}
+                  maxLength={200}
+                  placeholder={
+                    activeHeader
+                      ? HEADER_NAME
+                      : activeFree
+                        ? FREE_TIME_NAME
+                        : undefined
+                  }
+                  onChange={(e) => edit({ name: e.target.value })}
+                  onBlur={(e) => {
+                    if (activeFree && !e.target.value.trim())
+                      edit({ name: FREE_TIME_NAME });
+                    if (activeHeader && !e.target.value.trim())
+                      edit({ name: HEADER_NAME });
+                  }}
+                />
+              </label>
+              {activeFree && (
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={active.visibility === "public"}
+                    onChange={(e) =>
+                      edit({
+                        visibility: e.target.checked ? "public" : "internal",
+                      })
+                    }
+                  />{" "}
+                  Mostrar en la agenda pública como «Libre»
+                </label>
+              )}
+              {!activeLean && (
+                <>
+                  <label className="field">
+                    Equipo principal
+                    <select
+                      value={active.teamId ?? ""}
+                      onChange={(e) => edit({ teamId: e.target.value || null })}
+                    >
+                      <option value="">Sin equipo</option>
+                      {catalog.teams.map((t) => (
+                        <option value={t.id} key={t.id}>
+                          {t.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="field">
+                    Visibilidad
+                    <select
+                      value={active.visibility}
+                      onChange={(e) =>
+                        edit({
+                          visibility: e.target.value as "public" | "internal",
+                        })
+                      }
+                    >
+                      <option value="public">
+                        Actividad visible en agenda pública
+                      </option>
+                      <option value="internal">Solo agenda interna</option>
+                    </select>
+                  </label>
+                  <label className="field">
+                    Notas privadas
+                    <textarea
+                      rows={4}
+                      aria-label="Notas privadas"
+                      maxLength={12000}
+                      value={active.notes}
+                      onChange={(e) => edit({ notes: e.target.value })}
+                    />
+                  </label>
+                  <label className="field">
+                    Indicación para en vivo
+                    <input
+                      maxLength={140}
+                      aria-describedby="live-note-help"
+                      placeholder="Ej.: entrar por el costado del escenario"
+                      value={active.liveNote}
+                      onChange={(e) => edit({ liveNote: e.target.value })}
+                    />
+                  </label>
+                  <p id="live-note-help" className="muted">
+                    La ve quien opera el modo en vivo cuando esta actividad es
+                    la que sigue. Máximo 140 caracteres.
+                  </p>
+                </>
+              )}
+            </fieldset>
+          </div>
+          {!activeLean && (
+            <>
+              <div data-detail-tab="personas" hidden={detailTab !== "personas"}>
+                <details
+                  className="editor-choices"
+                  data-detail-section="team"
+                  open
+                >
+                  <summary>
+                    Responsables (
+                    {active.responsibles.length + active.guests.length})
+                  </summary>
+                  {active.guests.map((g, index) =>
+                    converting === index ? (
+                      <QuickPersonForm
+                        key={`guest-${index}-${g.name}`}
+                        initial={splitFullName(g.name)}
+                        disabled={busy}
+                        submitLabel="Crear y reemplazar"
+                        onCancel={() => setConverting(null)}
+                        onSubmit={async (firstName, lastName) => {
+                          const created = await createPerson(
+                            firstName,
+                            lastName,
+                          );
+                          if (!created) return;
+                          edit({
+                            guests: active.guests.filter((_, i) => i !== index),
+                            responsibles: [
+                              ...active.responsibles,
+                              {
+                                assignmentId: null,
+                                personId: created.personId,
+                                teamId: team || null,
+                                roleId:
+                                  catalog.roles.find((r) => r.name === g.role)
+                                    ?.id ?? null,
+                              },
+                            ],
+                          });
+                          setConverting(null);
+                          toast(
+                            `${created.name} pasó al directorio y quedó como responsable.`,
+                          );
+                        }}
+                      />
+                    ) : (
+                      <div
+                        className="selection-row"
+                        key={`guest-${index}-${g.name}`}
+                      >
+                        <span>
+                          {g.name}
+                          <small>
+                            <span className="guest-tag">Invitado</span> · Solo
+                            esta actividad, sin confirmación
+                          </small>
+                          <input
+                            className="guest-role"
+                            aria-label={`Rol de ${g.name}`}
+                            placeholder="Rol (ej.: Expositora)"
+                            maxLength={80}
+                            value={g.role}
+                            disabled={busy}
+                            onChange={(e) =>
+                              edit({
+                                guests: active.guests.map((guest, i) =>
+                                  i === index
+                                    ? { ...guest, role: e.target.value }
+                                    : guest,
+                                ),
+                              })
+                            }
+                          />
+                        </span>
+                        <button
+                          type="button"
+                          className="icon-button"
+                          disabled={busy}
+                          aria-label={`Quitar invitado ${g.name}`}
+                          onClick={() =>
+                            edit({
+                              guests: active.guests.filter(
+                                (_, i) => i !== index,
+                              ),
+                            })
+                          }
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                        {canCreatePerson && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            disabled={busy}
+                            aria-label={`Pasar ${g.name} a persona del directorio`}
+                            onClick={() => setConverting(index)}
+                          >
+                            Pasar a persona
+                          </Button>
+                        )}
+                      </div>
+                    ),
+                  )}
+                  {active.responsibles.map((r, index) => (
+                    <div
+                      className="selection-row"
+                      key={r.assignmentId || `${r.personId}-${index}`}
+                    >
+                      <span>
+                        {catalog.people.find((p) => p.id === r.personId)
+                          ?.name || "Persona no disponible"}
+                        <small>
+                          {catalog.roles.find((role) => role.id === r.roleId)
+                            ?.name || "Responsable"}{" "}
+                          ·{" "}
+                          {r.assignmentId
+                            ? "Asignación existente"
+                            : "Confirmación pendiente al guardar"}
+                        </small>
+                      </span>
+                      <button
+                        type="button"
+                        className="icon-button"
+                        disabled={busy}
+                        aria-label="Quitar responsable"
+                        onClick={() =>
+                          edit({
+                            responsibles: active.responsibles.filter(
+                              (_, i) => i !== index,
+                            ),
+                          })
+                        }
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  ))}
+                  <div className="field-grid">
+                    <label className="field">
+                      Equipo del responsable
+                      <select
+                        value={team}
+                        onChange={(e) => {
+                          setTeam(e.target.value);
+                          setRole("");
+                        }}
+                        disabled={busy}
+                      >
+                        <option value="">Sin equipo</option>
+                        {catalog.teams.map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="field">
+                      Rol
+                      <select
+                        value={role}
+                        onChange={(e) => setRole(e.target.value)}
+                        disabled={busy}
+                      >
+                        <option value="">Sin rol</option>
+                        {catalog.roles
+                          .filter((r) => !r.teamId || r.teamId === team)
+                          .map((r) => (
+                            <option key={r.id} value={r.id}>
+                              {r.name}
+                            </option>
+                          ))}
+                      </select>
+                    </label>
+                  </div>
+                  <ResponsiblePicker
+                    key={active.clientKey}
+                    people={catalog.people}
+                    unavailable={unavailable}
+                    selected={person}
+                    canCreatePerson={canCreatePerson}
+                    disabled={busy}
+                    onSelect={setPerson}
+                    onGuest={(name) => {
+                      const added = addGuest(
+                        active.guests,
+                        name,
+                        catalog.roles.find((r) => r.id === role)?.name ?? "",
+                      );
+                      if (added.ok) edit({ guests: added.guests });
+                      else
+                        toast(
+                          added.reason === "full"
+                            ? "Una actividad admite hasta 20 invitados."
+                            : "Ese invitado ya está en la actividad.",
+                        );
+                    }}
+                    onCreatePerson={async (firstName, lastName) => {
+                      const created = await createPerson(firstName, lastName);
+                      if (!created) return false;
+                      setPerson(created.personId);
+                      toast(
+                        `${created.name} quedó en el directorio. Tocá «Agregar responsable» para sumarla.`,
+                      );
+                      return true;
+                    }}
+                  />
+                  <Button
+                    variant="outline"
+                    disabled={busy || !person}
+                    onClick={async () => {
+                      if (unavailable.has(person)) {
+                        const name =
+                          catalog.people.find((p) => p.id === person)?.name ??
+                          "Esta persona";
+                        const reason = await askReason({
+                          title: `${name} marcó que no está disponible ese día`,
+                          description:
+                            "Podés agregarla igual: el motivo queda registrado para planificación.",
+                          confirmLabel: "Agregar con motivo",
+                          cancelLabel: "Elegir a otra persona",
+                        });
+                        if (!reason) return;
+                        const justified = await justifyUnavailable(
+                          snapshot.meetingId,
+                          person,
+                          reason,
+                        );
+                        if (!justified.ok) {
+                          setError(justified.message);
+                          return;
+                        }
+                      }
+                      edit({
+                        responsibles: [
+                          ...active.responsibles,
+                          {
+                            assignmentId: null,
+                            personId: person,
+                            teamId: team || null,
+                            roleId: role || null,
+                          },
+                        ],
+                      });
+                      setPerson("");
+                    }}
+                  >
+                    Agregar responsable
+                  </Button>
+                </details>
+              </div>
+              <div
+                data-detail-tab="canciones"
+                hidden={detailTab !== "canciones"}
+              >
+                <Choices
+                  key={`${active.clientKey}-songs`}
+                  label="Canciones en orden"
+                  section="songs"
+                  suggested
+                  items={catalog.songs}
+                  value={active.songIds}
+                  disabled={busy}
+                  onChange={(songIds) => edit({ songIds })}
+                />
+                {active.songIds.length > 0 && (
+                  <fieldset className="editor-fields song-keys" disabled={busy}>
+                    <legend>Tono de cada canción (opcional)</legend>
+                    {active.songIds.map((songId) => {
+                      const song = catalog.songs.find((s) => s.id === songId);
+                      return (
+                        <label className="field" key={songId}>
+                          {`Tono de ${song?.name ?? "la canción"}`}
+                          <input
+                            maxLength={12}
+                            placeholder="Re, Sol#m…"
+                            value={active.songKeys?.[songId] ?? ""}
+                            onChange={(e) =>
+                              edit({
+                                songKeys: {
+                                  ...active.songKeys,
+                                  [songId]: e.target.value,
+                                },
+                              })
+                            }
+                          />
+                        </label>
+                      );
+                    })}
+                  </fieldset>
+                )}
+              </div>
+              <div data-detail-tab="mas" hidden={detailTab !== "mas"}>
+                <Choices
+                  key={`${active.clientKey}-announcements`}
+                  label="Anuncios"
+                  section="announcements"
+                  suggested={
+                    blockPresentation(currentType?.name ?? active.name).kind ===
+                    "announcement"
+                  }
+                  items={catalog.announcements}
+                  value={active.announcementIds}
+                  disabled={busy}
+                  onChange={(announcementIds) => edit({ announcementIds })}
+                />
+                <Choices
+                  key={`${active.clientKey}-messages`}
+                  label="Mensaje"
+                  section="messages"
+                  suggested={
+                    blockPresentation(currentType?.name ?? active.name).kind ===
+                    "message"
+                  }
+                  items={catalog.messages}
+                  value={active.messageIds}
+                  disabled={busy}
+                  onChange={(messageIds) => edit({ messageIds })}
+                />
+                <Choices
+                  key={`${active.clientKey}-resources`}
+                  label="Recursos y enlaces"
+                  section="resources"
+                  items={catalog.resources}
+                  value={active.resourceIds}
+                  disabled={busy}
+                  onChange={(resourceIds) => edit({ resourceIds })}
+                />
+                {active.resourceIds.map((id) => {
+                  const resource = catalog.resources.find((r) => r.id === id);
+                  const href =
+                    resource && resource.storagePath
+                      ? appPath(`/recursos/${resource.id}`)
+                      : resource?.url && safeUrl.safeParse(resource.url).success
+                        ? resource.url
+                        : null;
+                  return href ? (
+                    <a
+                      className="button button-ghost resource-link"
+                      key={id}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Abrir {resource?.name ?? "recurso"}
+                    </a>
+                  ) : null;
+                })}
+                <details className="editor-choices">
+                  <summary>
+                    Actividades paralelas ({active.subactivities.length})
+                  </summary>
+                  {active.subactivities.map((s, i) => (
+                    <fieldset
+                      className="editor-fields parallel-activity"
+                      disabled={busy}
+                      key={s.clientKey}
+                    >
+                      <label className="field">
+                        Nombre de la actividad paralela
+                        <input
+                          value={s.title}
+                          onChange={(e) =>
+                            editSub(i, { title: e.target.value })
+                          }
+                        />
+                      </label>
+                      <div className="field-grid">
+                        <label className="field">
+                          Comienza a los (segundos)
+                          <input
+                            type="number"
+                            min={0}
+                            value={s.offsetSeconds}
+                            onChange={(e) =>
+                              editSub(i, {
+                                offsetSeconds: Number(e.target.value),
+                              })
+                            }
+                          />
+                        </label>
+                        <label className="field">
+                          Duración (segundos)
+                          <input
+                            type="number"
+                            min={0}
+                            value={s.durationSeconds}
+                            onChange={(e) =>
+                              editSub(i, {
+                                durationSeconds: Number(e.target.value),
+                              })
+                            }
+                          />
+                        </label>
+                      </div>
+                      <label className="field">
+                        Equipo de la actividad paralela
+                        <select
+                          value={s.teamId ?? ""}
+                          onChange={(e) =>
+                            editSub(i, { teamId: e.target.value || null })
+                          }
+                        >
+                          <option value="">Heredar equipo principal</option>
+                          {catalog.teams.map((t) => (
+                            <option key={t.id} value={t.id}>
+                              {t.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="field">
+                        Responsable de la actividad paralela
+                        <select
+                          value={s.personId ?? ""}
+                          onChange={(event) =>
+                            editSub(i, {
+                              personId: event.target.value || null,
+                            })
+                          }
+                        >
+                          <option value="">Sin responsable</option>
+                          {catalog.people.map((person) => (
+                            <option key={person.id} value={person.id}>
+                              {person.name}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="field">
+                        Notas de la actividad paralela
+                        <textarea
+                          value={s.notes}
+                          rows={2}
+                          onChange={(e) =>
+                            editSub(i, { notes: e.target.value })
+                          }
+                        />
+                      </label>
+                      <CustomFields
+                        schema={s.fieldSchema}
+                        values={s.customFields}
+                        disabled={busy}
+                        onSchema={(fieldSchema) => editSub(i, { fieldSchema })}
+                        onValues={(customFields) =>
+                          editSub(i, { customFields })
+                        }
+                      />
+                      <Button
+                        variant="ghost"
+                        onClick={() =>
+                          edit({
+                            subactivities: active.subactivities.filter(
+                              (_, j) => i !== j,
+                            ),
+                          })
+                        }
+                      >
+                        Quitar actividad paralela
+                      </Button>
+                    </fieldset>
+                  ))}
+                  <Button
+                    disabled={busy}
+                    variant="outline"
+                    onClick={() =>
+                      edit({
+                        subactivities: [
+                          ...active.subactivities,
+                          {
+                            clientKey: crypto.randomUUID(),
+                            title: "Nueva actividad paralela",
+                            teamId: null,
+                            personId: null,
+                            offsetSeconds: 0,
+                            durationSeconds: Math.min(
+                              60,
+                              active.durationSeconds,
+                            ),
+                            notes: "",
+                            fieldSchema: [],
+                            customFields: {},
+                          },
+                        ],
+                      })
+                    }
+                  >
+                    Agregar actividad paralela
+                  </Button>
+                  <p className="muted">
+                    Las paralelas no desplazan el cronograma principal.
+                  </p>
+                </details>
+                <PartsEditor
+                  block={active}
+                  teams={catalog.teams}
+                  people={catalog.people}
+                  busy={busy}
+                  onChange={edit}
+                />
+                <details
+                  className="editor-choices advanced-fields"
+                  data-detail-section="advanced"
+                >
+                  <summary>Opciones avanzadas</summary>
+                  <CustomFields
+                    schema={active.fieldSchema}
+                    values={active.customFields}
+                    disabled={busy}
+                    onSchema={(fieldSchema) => edit({ fieldSchema })}
+                    onValues={(customFields) => edit({ customFields })}
+                  />
+                  {currentType &&
+                    JSON.stringify(currentType.fieldSchema) !==
+                      JSON.stringify(active.fieldSchema) && (
+                      <div className="notice">
+                        <p>
+                          Hay una versión nueva de este tipo. Esta instancia
+                          conserva su definición hasta que decidas actualizarla.
+                        </p>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={busy}
+                          onClick={async () => {
+                            if (
+                              !(await confirm({
+                                title:
+                                  "¿Aplicar la definición actual a esta actividad?",
+                                description:
+                                  "Los valores incompatibles se quitarán del borrador. La agenda publicada no cambia hasta publicar.",
+                                confirmLabel: "Aplicar definición",
+                                cancelLabel: "Mantener la actual",
+                              }))
+                            )
+                              return;
+                            const compatible = Object.fromEntries(
+                              Object.entries(active.customFields).filter(
+                                ([key, value]) => {
+                                  const field = currentType.fieldSchema.find(
+                                    (item) => item.key === key,
+                                  );
+                                  if (!field) return false;
+                                  let invalid = false;
+                                  validateFields(
+                                    [field],
+                                    { [key]: value },
+                                    () => {
+                                      invalid = true;
+                                    },
+                                  );
+                                  return !invalid;
+                                },
+                              ),
+                            );
+                            edit({
+                              fieldSchema: currentType.fieldSchema,
+                              customFields: compatible,
+                            });
+                          }}
+                        >
+                          Aplicar definición a esta actividad
+                        </Button>
+                      </div>
+                    )}
+                </details>
+              </div>
+            </>
+          )}
+        </>
+      ) : (
+        <p className="empty muted">
+          Seleccioná una actividad para editar sus detalles.
+        </p>
+      )}
+    </section>
+  );
+}
