@@ -1121,7 +1121,8 @@ export function MeetingEditor({
                             setPickerOpen(true);
                           }}
                         >
-                          <Plus size={14} aria-hidden="true" /> Agregar aquí
+                          <Plus size={16} aria-hidden="true" />
+                          <span className="visually-hidden">Agregar aquí</span>
                         </button>
                       </li>
                     )}

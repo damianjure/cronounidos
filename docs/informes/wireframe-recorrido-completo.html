@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe del recorrido completo</title>
+<style>
+  :root { --page:#0e1114; --bg:#262c33; --panel:#313843; --line:#434d59; --text:#d5dae0; --muted:#a3adb6; --ink:#eef1f3;
+    --accent:#7ec3ea; --on-accent:#10202b; --ok:#8fd4a0; --warn:#f0cf5c; --chip:#2a3440; --field:#20262c; --note:#d6247f; --cur:#364654; }
+  :root[data-theme="light"] { --page:#e9e5d3; --bg:#f2eee0; --panel:#fff8e8; --line:#cdc7b1; --text:#4f5b62; --muted:#5e6a70; --ink:#2a343a;
+    --accent:#2f6f3a; --on-accent:#fff; --ok:#3f6b2f; --warn:#8a6a00; --chip:#e3e8cc; --field:#f2eee0; --cur:#dfe8c8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--text); font:16px/1.55 system-ui,"Avenir Next","Segoe UI",sans-serif; padding:24px 16px 64px; }
+  h1,h2,h3,p { margin:0; } .wrap { max-width:1000px; margin:0 auto; }
+  .top h1 { font-size:28px; line-height:1.15; font-weight:700; color:var(--ink); }
+  .top p { margin-top:8px; color:var(--muted); max-width:65ch; font-size:14px; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:24px 0; }
+  .bar button { font:inherit; font-size:14px; font-weight:600; color:var(--text); background:transparent; border:1px solid var(--line); border-radius:999px; padding:8px 16px; min-height:40px; cursor:pointer; }
+  .bar button[aria-pressed="true"] { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+  .bar .sp { flex:1; }
+  .pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(330px,1fr)); gap:32px; align-items:start; }
+  .tag { font-size:14px; font-weight:600; margin-bottom:12px; } .b .tag { color:#c98a45; } .a .tag { color:var(--ok); }
+  .screen { display:none; } .screen.on { display:block; }
+  .phone { width:390px; max-width:100%; margin:0 auto; background:var(--bg); border:1px solid var(--line); border-radius:28px; overflow:hidden; }
+  .appbar { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; background:var(--panel); border-bottom:1px solid var(--line); }
+  .brand { display:flex; align-items:center; gap:12px; color:var(--ink); } .logo { width:32px; height:32px; border-radius:8px; background:#2f5a3a; }
+  .ibtn { width:44px; height:44px; border:1px solid var(--line); border-radius:12px; display:grid; place-items:center; font-size:14px; flex:none; }
+  .body { padding:24px 16px 16px; }
+  .tabbar { display:flex; justify-content:space-around; padding:8px 8px 12px; background:var(--panel); border-top:1px solid var(--line); font-size:14px; color:var(--muted); }
+  .tabbar span { padding:8px 12px; border-radius:8px; } .tabbar .cur { background:var(--cur); color:var(--accent); font-weight:600; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+  .btn { display:block; background:var(--accent); color:var(--on-accent); border-radius:8px; padding:12px 16px; text-align:center; font-weight:600; min-height:44px; }
+  .btn.ghost { background:var(--panel); color:var(--text); border:1px solid var(--line); font-weight:400; }
+  .chip { display:inline-block; font-size:14px; padding:4px 12px; border-radius:999px; background:var(--chip); }
+  .muted { color:var(--muted); } .s14 { font-size:14px; } .ink { color:var(--ink); }
+  .row { display:flex; gap:12px; align-items:center; }
+  .input { border:1px solid var(--line); border-radius:8px; padding:12px; background:var(--field); color:var(--muted); min-height:44px; }
+  h1.pb { font-size:28px; line-height:1.2; font-weight:700; color:var(--ink); }
+  h1.pa { font-size:28px; line-height:1.15; font-weight:700; letter-spacing:-.02em; color:var(--ink); }
+  .h2a { font-size:20px; font-weight:700; line-height:1.3; color:var(--ink); }
+  .h3a { font-size:16px; font-weight:600; line-height:1.3; color:var(--ink); }
+  .g { display:block; height:0; position:relative; }
+  .gaps .g { background:repeating-linear-gradient(45deg, rgba(255,79,163,.28) 0 4px, rgba(255,79,163,.12) 4px 8px); outline:1px solid rgba(255,79,163,.55); }
+  .gaps .g::after { content:attr(data-px); position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font:600 11px/1 ui-monospace,Menlo,monospace; color:#fff; background:#b5337a; border-radius:3px; padding:2px 4px; }
+  .n { position:absolute; right:-10px; top:-10px; width:22px; height:22px; border-radius:50%; background:var(--note); color:#fff; font:700 12px/22px system-ui; text-align:center; display:none; z-index:3; }
+  .notes-on .n { display:block; } .rel { position:relative; }
+  ol.list { margin:24px 0 0; padding:0; list-style:none; display:grid; gap:12px; }
+  ol.list li { display:grid; grid-template-columns:28px 1fr; gap:12px; font-size:14px; }
+  ol.list li i { width:22px; height:22px; border-radius:50%; background:var(--note); color:#fff; font:700 12px/22px system-ui; text-align:center; font-style:normal; }
+  .assume { margin-top:16px; font-size:14px; color:var(--muted); border:1px dashed var(--line); border-radius:8px; padding:12px; }
+  /* pestañas de administración */
+  .grid-tabs { display:grid; grid-template-columns:1fr 1fr; border-bottom:1px solid var(--line); text-align:center; color:var(--muted); }
+  .grid-tabs span { padding:16px 0; } .grid-tabs .cur { color:var(--ink); font-weight:600; border-bottom:2px solid var(--accent); }
+  .scroll-tabs { display:flex; gap:4px; overflow:hidden; border-bottom:1px solid var(--line); white-space:nowrap; color:var(--muted); position:relative; }
+  .scroll-tabs span { padding:12px 12px; min-height:44px; } .scroll-tabs .cur { color:var(--ink); font-weight:600; border-bottom:2px solid var(--accent); }
+  .scroll-tabs::after { content:""; position:absolute; right:0; top:0; bottom:0; width:32px; background:linear-gradient(90deg, transparent, var(--bg)); }
+  .legend { margin-top:48px; border-top:1px solid var(--line); padding-top:24px; font-size:14px; color:var(--muted); max-width:65ch; } code { font:13px ui-monospace,Menlo,monospace; color:var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Wireframe del recorrido completo</h1>
+    <p>Los 6 cambios que salieron de recorrer todas las pantallas del plan en el celular. A 390 px, con contenido real. Cambiá entre oscuro y claro, y activá «Ver aire» para ver cada separación.</p>
+  </header>
+  <div class="bar" role="group" aria-label="Controles">
+    <button data-screen="admin" aria-pressed="true">1 · Administración</button>
+    <button data-screen="datos" aria-pressed="false">2 · Pedidos</button>
+    <button data-screen="puestos" aria-pressed="false">3 · Puestos</button>
+    <button data-screen="ensayos" aria-pressed="false">4 · Ensayos</button>
+    <button data-screen="ver" aria-pressed="false">5 · Ver</button>
+    <button data-screen="agenda" aria-pressed="false">6 · Agenda pública</button>
+    <span class="sp"></span>
+    <button id="ttheme" aria-pressed="false">Tema claro</button>
+    <button id="tgap" aria-pressed="false">Ver aire</button>
+    <button id="tnote" aria-pressed="true">Ver notas</button>
+  </div>
+
+  <div id="stage" class="notes-on">
+
+  <!-- 1 ADMIN -->
+  <section class="screen on" id="s-admin">
+    <div class="pair">
+      <div class="b"><div class="tag">Antes</div><div class="phone">
+        <div class="body">
+          <h1 class="pb">Reportes</h1><i class="g" data-px="8" style="height:8px"></i>
+          <p class="muted s14">Reuniones publicadas o finalizadas del 18 de agosto de 2026 al 16 de noviembre de 2026. Solo para administración.</p>
+          <i class="g" data-px="16" style="height:16px"></i>
+          <div class="grid-tabs rel"><span>Accesos</span><span>Personas</span><span class="cur">Reportes</span><span>Historial</span><span style="grid-column:1/3">Diagnóstico</span><b class="n">1</b></div>
+          <i class="g" data-px="16" style="height:16px"></i>
+          <div class="s14 muted">Los campos marcados con * son obligatorios.</div>
+          <i class="g" data-px="16" style="height:16px"></i>
+          <div class="row"><div class="input" style="flex:1">18/08/2026</div><div class="input" style="flex:1">16/11/2026</div></div>
+        </div></div></div>
+      <div class="a"><div class="tag">Después</div><div class="phone">
+        <div class="body">
+          <h1 class="pa">Reportes</h1><i class="g" data-px="8" style="height:8px"></i>
+          <p class="muted s14">Reuniones publicadas o finalizadas del 18 de agosto de 2026 al 16 de noviembre de 2026. Solo para administración.</p>
+          <i class="g" data-px="16" style="height:16px"></i>
+          <div class="scroll-tabs rel"><span>Accesos</span><span>Personas</span><span class="cur">Reportes</span><span>Historial</span><span>Diagnóstico</span><b class="n">1</b></div>
+          <i class="g" data-px="24" style="height:24px"></i>
+          <div class="s14 muted">Los campos marcados con * son obligatorios.</div>
+          <i class="g" data-px="12" style="height:12px"></i>
+          <div class="row"><div class="input" style="flex:1">18/08/2026</div><div class="input" style="flex:1">16/11/2026</div></div>
+        </div></div></div>
+    </div>
+    <ol class="list"><li><i>1</i><span><b>Una sola fila de pestañas.</b> Hoy las 5 se parten en 2-2-1 con «Diagnóstico» centrada y sola, y la activa subraya solo media columna. Pasa a una fila que se desliza, con la activa siempre visible y 44 px de alto. Se repite en las 5 vistas de Administración. <em>Para iterar: ¿fila deslizable o un selector «Sección ▾»?</em></span></li></ol>
+  </section>
+
+  <!-- 2 PEDIDOS -->
+  <section class="screen" id="s-datos">
+    <div class="pair">
+      <div class="b"><div class="tag">Antes</div><div class="phone"><div class="body">
+        <h1 class="pb">Pedidos</h1><i class="g" data-px="8" style="height:8px"></i>
+        <p class="muted s14">Un pedido tiene una reunión, un destinatario y una respuesta. La primera respuesta lo cierra.</p>
+        <i class="g" data-px="24" style="height:24px"></i>
+        <div class="card" style="padding:16px">
+          <span class="chip">Respondido</span> <span class="chip">Para Multimedia</span>
+          <i class="g" data-px="8" style="height:8px"></i>
+          <h2 style="font-size:20px;font-weight:700;line-height:1.3;color:var(--ink)">¿Pueden proyectar la letra de la canción 2? (E6)</h2>
+          <i class="g" data-px="8" style="height:8px"></i>
+          <div class="muted rel">Domingo completo · 15 de noviembre de 2026 · de Carla Domínguez · respondió Andrés Molina<b class="n">1</b></div>
+          <div class="muted">Sí, la proyectamos. (E6)</div>
+        </div>
+      </div></div></div>
+      <div class="a"><div class="tag">Después</div><div class="phone"><div class="body">
+        <h1 class="pa">Pedidos</h1><i class="g" data-px="8" style="height:8px"></i>
+        <p class="muted s14">Un pedido tiene una reunión, un destinatario y una respuesta. La primera respuesta lo cierra.</p>
+        <i class="g" data-px="24" style="height:24px"></i>
+        <div class="card" style="padding:16px">
+          <span class="chip">Respondido</span> <span class="chip">Para Multimedia</span>
+          <i class="g" data-px="8" style="height:8px"></i>
+          <h2 class="h3a" style="font-size:18px">¿Pueden proyectar la letra de la canción 2? (E6)</h2>
+          <i class="g" data-px="4" style="height:4px"></i>
+          <div class="muted s14 rel">Domingo completo · 15 nov 2026 · de Carla Domínguez<b class="n">1</b></div>
+          <i class="g" data-px="12" style="height:12px"></i>
+          <div class="rel" style="border-left:2px solid var(--line);padding-left:12px"><div class="s14 ink" style="font-weight:600">Andrés Molina respondió</div><div>Sí, la proyectamos. (E6)</div><b class="n">2</b></div>
+        </div>
+      </div></div></div>
+    </div>
+    <ol class="list">
+      <li><i>1</i><span><b>Los datos secundarios van a 14 px.</b> Autor, fecha y reunión pasan de 16 a 14, abreviando el mes. Lo mismo en Canciones, Feedback y Repertorio, donde hoy las líneas de datos están a 16 px.</span></li>
+      <li><i>2</i><span><b>La respuesta se separa de la pregunta.</b> Quien respondió y el texto van en un bloque con filete a la izquierda, en vez de mezclarse con los datos. <em>Para iterar: ¿el título de la pregunta queda en 20 o baja a 18?</em></span></li>
+    </ol>
+  </section>
+
+  <!-- 3 PUESTOS -->
+  <section class="screen" id="s-puestos">
+    <div class="pair">
+      <div class="b"><div class="tag">Antes</div><div class="phone"><div class="body">
+        <div class="row" style="align-items:flex-start;justify-content:space-between"><h1 class="pb rel" style="max-width:240px">Puestos · Encuentro · día 1<b class="n">1</b></h1><span class="ibtn">···</span></div>
+        <i class="g" data-px="16" style="height:16px"></i>
+        <div class="scroll-tabs" style="gap:16px"><span>Actividades</span><span class="cur">Puestos</span><span>En vivo</span></div>
+        <i class="g" data-px="24" style="height:24px"></i>
+        <div class="card" style="padding:16px"><div class="s14">7 de 9 puestos requeridos confirmados</div></div>
+      </div></div></div>
+      <div class="a"><div class="tag">Después</div><div class="phone"><div class="body">
+        <div class="row" style="align-items:flex-start;justify-content:space-between"><div class="rel"><h1 class="pa">Puestos</h1><div class="muted s14" style="margin-top:4px">Encuentro · día 1</div><b class="n">1</b></div><span class="ibtn">···</span></div>
+        <i class="g" data-px="16" style="height:16px"></i>
+        <div class="scroll-tabs" style="gap:16px"><span>Actividades</span><span class="cur">Puestos</span><span>En vivo</span></div>
+        <i class="g" data-px="24" style="height:24px"></i>
+        <div class="card" style="padding:16px"><div class="s14">7 de 9 puestos requeridos confirmados</div></div>
+      </div></div></div>
+    </div>
+    <ol class="list"><li><i>1</i><span><b>Mismo patrón que Participantes.</b> H1 corto en una línea y la reunión como subtítulo de 14 px. Hoy «Puestos» arma un h1 compuesto de dos líneas y «Participantes» usa el patrón corto: dos formas para la misma familia.</span></li></ol>
+  </section>
+
+  <!-- 4 ENSAYOS -->
+  <section class="screen" id="s-ensayos">
+    <div class="pair">
+      <div class="b"><div class="tag">Antes</div><div class="phone"><div class="body">
+        <h1 class="pb">Ensayos</h1><i class="g" data-px="8" style="height:8px"></i>
+        <p class="muted s14">Reuniones privadas de un equipo.</p>
+        <i class="g" data-px="24" style="height:24px"></i>
+        <div class="card" style="padding:16px 16px 24px">
+          <i class="g" data-px="48" style="height:48px"></i>
+          <div class="rel"><b class="ink">Ensayo del jueves</b> · <span class="muted">19 de noviembre de 2026 · 20:00 · Borrador</span><b class="n">1</b></div>
+          <div class="muted">Privado: lo ven Música y los equipos que acepten</div>
+        </div>
+      </div></div></div>
+      <div class="a"><div class="tag">Después</div><div class="phone"><div class="body">
+        <h1 class="pa">Ensayos</h1><i class="g" data-px="8" style="height:8px"></i>
+        <p class="muted s14">Reuniones privadas de un equipo.</p>
+        <i class="g" data-px="24" style="height:24px"></i>
+        <div class="card" style="padding:16px">
+          <div class="rel"><div class="row" style="justify-content:space-between;align-items:flex-start"><h2 class="h3a">Ensayo del jueves</h2><span class="chip" style="color:var(--warn)">Borrador</span></div><b class="n">1</b></div>
+          <i class="g" data-px="4" style="height:4px"></i>
+          <div class="muted s14">19 de noviembre de 2026 · 20:00</div>
+          <i class="g" data-px="4" style="height:4px"></i>
+          <div class="muted s14">Privado: lo ven Música y los equipos que acepten</div>
+        </div>
+      </div></div></div>
+    </div>
+    <ol class="list"><li><i>1</i><span><b>Un ítem, tres niveles.</b> El título en su línea con el estado como chip, la fecha y hora debajo, y la privacidad al final, todo a 14 px. Hoy título, fecha, hora y estado corren en un párrafo que se corta a mitad de dato, y la tarjeta arranca con unos 48 px de hueco.</span></li></ol>
+  </section>
+
+  <!-- 5 VER -->
+  <section class="screen" id="s-ver">
+    <div class="pair">
+      <div class="b"><div class="tag">Antes</div><div class="phone"><div class="body">
+        <div class="muted s14">‹ Crono</div><i class="g" data-px="8" style="height:8px"></i>
+        <h1 class="pb">Encuentro · día 1</h1>
+        <div class="muted s14">20/11/2026 · Publicado</div>
+        <i class="g" data-px="16" style="height:16px"></i>
+        <div class="row rel" style="flex-wrap:wrap"><span class="btn" style="padding:12px 20px">En vivo</span><span class="btn ghost">Resumen</span><span class="btn ghost">Editar cronograma</span><span class="btn ghost">Compartir</span><b class="n">1</b></div>
+        <i class="g" data-px="24" style="height:24px"></i>
+        <div class="card rel" style="padding:16px;background:var(--chip)">Modo consulta. Estás viendo la versión publicada, no el borrador de edición.<b class="n">2</b></div>
+      </div></div></div>
+      <div class="a"><div class="tag">Después</div><div class="phone"><div class="body">
+        <div class="muted s14">‹ Crono</div><i class="g" data-px="8" style="height:8px"></i>
+        <h1 class="pa">Encuentro · día 1</h1>
+        <div class="muted s14">20/11/2026 · Publicado · Modo consulta</div>
+        <i class="g" data-px="16" style="height:16px"></i>
+        <div class="row rel"><span class="btn" style="flex:1">En vivo</span><span class="btn ghost" style="flex:1">Editar</span><span class="ibtn">···</span><b class="n">1</b></div>
+        <i class="g" data-px="24" style="height:24px"></i>
+        <div class="s14 muted rel">«···» abre: Resumen · Compartir<b class="n">2</b></div>
+      </div></div></div>
+    </div>
+    <ol class="list">
+      <li><i>1</i><span><b>Dos acciones y un menú.</b> Hoy cuatro botones se parten en dos filas. Quedan «En vivo» y «Editar» a la vista, y «Resumen» y «Compartir» dentro de «···». <em>Para iterar: ¿cuáles dos son las acciones principales?</em></span></li>
+      <li><i>2</i><span><b>«Modo consulta» pasa a la línea de datos.</b> Ya no necesita una tarjeta propia que pese más que las acciones.</span></li>
+    </ol>
+  </section>
+
+  <!-- 6 AGENDA -->
+  <section class="screen" id="s-agenda">
+    <div class="pair">
+      <div class="b"><div class="tag">Antes</div><div class="phone"><div class="body">
+        <div class="card" style="padding:16px">
+          <div class="muted s14">‹ Agenda</div>
+          <h1 class="pb" style="font-size:24px">Agenda de la reunión</h1>
+          <div class="ink s14" style="font-weight:700">viernes, 20 de noviembre de 2026</div>
+          <i class="g" data-px="16" style="height:16px"></i>
+          <div class="row rel" style="justify-content:space-between"><b class="ink">20:00</b><span class="muted s14">30 min</span><b class="n">1</b></div>
+          <div class="muted s14">Alabanza</div>
+          <i class="g" data-px="16" style="height:16px"></i>
+          <div class="row" style="justify-content:space-between"><b class="ink">20:30</b><span class="muted s14">60 min</span></div>
+          <div class="muted s14">Plenaria 1</div>
+        </div>
+      </div></div></div>
+      <div class="a"><div class="tag">Después</div><div class="phone"><div class="body">
+        <div class="muted s14">‹ Agenda</div><i class="g" data-px="8" style="height:8px"></i>
+        <h1 class="pa">Agenda de la reunión</h1>
+        <div class="muted s14" style="margin-top:4px">viernes, 20 de noviembre de 2026</div>
+        <i class="g" data-px="24" style="height:24px"></i>
+        <div class="card" style="padding:16px">
+          <div class="row rel" style="gap:16px"><span class="s14 muted" style="width:44px">20:00</span><div style="flex:1"><h2 class="h3a">Alabanza</h2></div><span class="s14 muted">30 min</span><b class="n">1</b></div>
+          <i class="g" data-px="16" style="height:16px"></i>
+          <div class="row" style="gap:16px"><span class="s14 muted" style="width:44px">20:30</span><div style="flex:1"><h2 class="h3a">Plenaria 1</h2></div><span class="s14 muted">60 min</span></div>
+        </div>
+      </div></div></div>
+    </div>
+    <ol class="list"><li><i>1</i><span><b>Manda la actividad, no la hora.</b> Hoy la hora va en negrita 16 y el nombre en gris 14. Se invierte: nombre 16/600 y hora y duración a 14 muted, en columnas alineadas. Además el h1 sale de la tarjeta, como en el resto de la app.</span></li></ol>
+  </section>
+  </div>
+
+  <p class="legend">Escala: H1 <code>28/700</code>, título de sección <code>20/700</code>, título de ítem <code>16/600</code>, cuerpo <code>16/400</code>, secundario <code>14</code>. Espaciado: <code>4 · 8 · 12 · 16 · 24 · 32 · 48</code>.</p>
+</div>
+<script>
+  var stage = document.getElementById('stage'), root = document.documentElement;
+  document.querySelectorAll('[data-screen]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('[data-screen]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      document.querySelectorAll('.screen').forEach(function (s) { s.classList.toggle('on', s.id === 's-' + b.dataset.screen); });
+    });
+  });
+  function toggle(id, fn) { var b = document.getElementById(id); b.addEventListener('click', function () { var on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); fn(on, b); }); }
+  toggle('tgap', function (on) { stage.classList.toggle('gaps', on); });
+  toggle('tnote', function (on) { stage.classList.toggle('notes-on', on); });
+  toggle('ttheme', function (on, b) { if (on) root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme'); b.textContent = on ? 'Tema oscuro' : 'Tema claro'; });
+</script>
+</body>
+</html>

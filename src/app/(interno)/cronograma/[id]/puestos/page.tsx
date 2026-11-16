@@ -231,7 +231,10 @@ export default async function Positions({
   return (
     <>
       <div className="page-heading">
-        <h1>Puestos · {view.title}</h1>
+        <div>
+          <h1>Puestos</h1>
+          <p className="muted">{view.title}</p>
+        </div>
         <OverflowMenu label="Más opciones de puestos">
           <Link href={`/cronograma/${id}/participantes`}>Participantes</Link>
           <Link href={`/confirmaciones?meeting=${id}`}>Confirmaciones</Link>

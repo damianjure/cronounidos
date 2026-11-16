@@ -39,6 +39,8 @@ export function AddDaysForm({
           name="startsOn"
           min={today}
           required
+          data-empty={values.startsOn ? undefined : ""}
+          data-placeholder="Elegí una fecha"
           value={values.startsOn}
           onChange={set("startsOn")}
         />
@@ -49,6 +51,8 @@ export function AddDaysForm({
           type="date"
           name="endsOn"
           min={today}
+          data-empty={values.endsOn ? undefined : ""}
+          data-placeholder="Elegí una fecha"
           value={values.endsOn}
           onChange={set("endsOn")}
         />

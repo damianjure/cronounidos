@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { AlertTriangle, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
@@ -132,16 +132,16 @@ export default async function Coverage({
       {stats.meetings > 0 && (
         <section className="coverage-overview" aria-label="Resumen del mes">
           <dl className="coverage-stats">
-            <div>
-              <dt>Reuniones</dt>
-              <dd>{stats.meetings}</dd>
-            </div>
-            <div>
+            <div className="coverage-stat-main">
               <dt>Confirmados</dt>
               <dd>
                 {stats.confirmed}/{stats.total}
                 {stats.percent !== null && <small> · {stats.percent}%</small>}
               </dd>
+            </div>
+            <div>
+              <dt>Reuniones</dt>
+              <dd>{stats.meetings}</dd>
             </div>
             <div>
               <dt>Sin responder</dt>
@@ -152,7 +152,12 @@ export default async function Coverage({
               <dd>{stats.unavailable}</dd>
             </div>
             <div data-alert={stats.criticalOpen > 0 ? "true" : undefined}>
-              <dt>Críticos sin confirmar</dt>
+              <dt>
+                {stats.criticalOpen > 0 && (
+                  <AlertTriangle size={16} aria-hidden="true" />
+                )}{" "}
+                Críticos sin confirmar
+              </dt>
               <dd>{stats.criticalOpen}</dd>
             </div>
           </dl>

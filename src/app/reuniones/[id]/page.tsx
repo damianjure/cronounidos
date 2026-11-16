@@ -21,16 +21,20 @@ export default async function Meeting({
   if (!data?.length) notFound();
   const now = await client.rpc("public_now", { p_meeting: id });
   return (
-    <section className="panel">
+    <>
       <Link href="/" className="button button-ghost">
         ‹ Agenda
       </Link>
-      <h1>Agenda de la reunión</h1>
-      <PublicAgenda
-        rows={data as PublicRow[]}
-        individual
-        nowKeys={parsePublicNow(now.data)}
-      />
-    </section>
+      <div className="page-heading">
+        <h1>Agenda de la reunión</h1>
+      </div>
+      <section className="panel">
+        <PublicAgenda
+          rows={data as PublicRow[]}
+          individual
+          nowKeys={parsePublicNow(now.data)}
+        />
+      </section>
+    </>
   );
 }
