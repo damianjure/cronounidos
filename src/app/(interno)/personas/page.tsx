@@ -595,9 +595,7 @@ export default async function People({
               people={people.map((person) => ({
                 id: person.id,
                 name: `${person.first_name} ${person.last_name}`,
-                email:
-                  contacts.find((entry) => entry.person_id === person.id)
-                    ?.email ?? null,
+                email: contactOf.get(person.id)?.email ?? null,
               }))}
             />
           ) : null
