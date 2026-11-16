@@ -108,6 +108,28 @@ it("confirmar baja los pendientes y asignar baja los sin asignar", async () => {
   expect(s.positions).toMatchObject({ pending: 0, confirmed: 1 });
   expect(s.attention.map((a) => a.kind)).toEqual(["critical", "task"]);
 });
+it("agrupa los cupos idénticos en una fila con su cantidad", async () => {
+  // meeting2 ya tiene un cupo requerido sin asignar; otro del mismo rol y equipo suma dos.
+  await db.exec(
+    `insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority,quantity_index) values('${id(335)}','${org}','${meeting2}','${team}','${role}','required',3)`,
+  );
+  try {
+    const s = await summary(3, meeting2);
+    const required = s.attention.filter((a) => a.kind === "required");
+    expect(required.map((a) => a.label)).toEqual([
+      "Cámaras · Media · 2 sin asignar",
+    ]);
+    expect(s.positions).toMatchObject({ total: 3, unassigned: 3 });
+  } finally {
+    await db.exec(
+      `delete from public.meeting_required_positions where id='${id(335)}'`,
+    );
+  }
+  const single = await summary(3, meeting2);
+  expect(single.attention.map((a) => a.label)).toContain(
+    "Cámaras · Media · sin asignar",
+  );
+});
 it("solo planificación y administración lo ven; nadie de otro equipo ni otra organización", async () => {
   expect(await summary(1)).toBeTruthy();
   for (const n of [4, 5, 6, 7])
