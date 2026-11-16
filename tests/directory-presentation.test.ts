@@ -57,3 +57,15 @@ describe("presentación del directorio", () => {
     ).toBe("Varias cuentas vinculadas");
   });
 });
+
+import { readFileSync as readPage } from "node:fs";
+import { expect as expectPage, it as itPage } from "vitest";
+itPage(
+  "ADM-5: la página del directorio busca por índice, no con un barrido por persona y por equipo",
+  () => {
+    const page = readPage("src/app/(interno)/personas/page.tsx", "utf8");
+    expectPage(page).toContain("memberKeys.has(`${team.id}:${p.id}`)");
+    expectPage(page).not.toMatch(/members\.some\(/);
+    expectPage(page).not.toMatch(/contacts\.find\(/);
+  },
+);

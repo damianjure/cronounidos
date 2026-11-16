@@ -13,6 +13,24 @@ export const isNetworkError = (error: unknown) =>
       error.message,
     ));
 
+// Stable text of what a person edits (everything but version and revision ids;
+// block row ids only exist once stored), with keys sorted so object order cannot matter.
+function canonical(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
+  if (value && typeof value === "object")
+    return `{${Object.entries(value as Record<string, unknown>)
+      .filter(([, v]) => v !== undefined)
+      .sort(([a], [b]) => (a < b ? -1 : 1))
+      .map(([k, v]) => `${JSON.stringify(k)}:${canonical(v)}`)
+      .join(",")}}`;
+  return JSON.stringify(value);
+}
+export const editedContent = (s: EditorSnapshot) =>
+  canonical({
+    metadata: s.metadata,
+    blocks: s.blocks.map((block) => ({ ...block, id: undefined })),
+  });
+
 // A save or publish whose answer never arrived may still have been written.
 // Before reporting anything, ask the server what is stored: if the next
 // version (and, for publishing, a new published revision) is there, the write
@@ -46,12 +64,15 @@ export async function saveWithRecovery({
     const landed = publish
       ? s.publishedRevisionId !== sent.publishedRevisionId
       : s.version === sent.version + 1;
-    if (landed && s.version === sent.version + 1) return s;
+    // EDIT-8: version + 1 alone is not proof it was mine: someone else may have
+    // saved first, so the stored content must be what this person sent.
+    const mine = editedContent(s) === editedContent(sent);
+    if (landed && s.version === sent.version + 1 && mine) return s;
     if (s.version === sent.version)
       throw new Error(
         `${NETWORK_MESSAGE} El cambio no se ${publish ? "publicó" : "guardó"}.`,
       );
-    if (s.version === sent.version + 1)
+    if (s.version === sent.version + 1 && mine)
       throw new Error(
         `${NETWORK_MESSAGE} La reunión se guardó, pero no se publicó. Recargá la página y volvé a publicar.`,
       );

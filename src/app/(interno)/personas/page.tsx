@@ -243,6 +243,42 @@ export default async function People({
       : params.view === "invitaciones" && canAdmin
         ? "invitaciones"
         : "personas";
+  // ADM-5: look-ups by id instead of a scan per person and per team.
+  const teamIdSet = new Set(teams.map((t) => t.id));
+  const roleName = new Map(roles.map((r) => [r.id, r.name]));
+  const contactOf = new Map(contacts.map((c) => [c.person_id, c]));
+  const teamsOfPerson = new Map<string, string[]>();
+  const memberKeys = new Set<string>();
+  const teamHasVisiblePerson = new Set<string>();
+  const personIdSet = new Set(people.map((p) => p.id));
+  for (const m of members) {
+    memberKeys.add(`${m.team_id}:${m.person_id}`);
+    if (personIdSet.has(m.person_id)) teamHasVisiblePerson.add(m.team_id);
+    if (teamIdSet.has(m.team_id))
+      teamsOfPerson.set(m.person_id, [
+        ...(teamsOfPerson.get(m.person_id) ?? []),
+        m.team_id,
+      ]);
+  }
+  const functionsOfPerson = new Map<string, typeof functions>();
+  for (const f of functions)
+    functionsOfPerson.set(f.person_id, [
+      ...(functionsOfPerson.get(f.person_id) ?? []),
+      f,
+    ]);
+  const referencesOfPerson = new Map<string, typeof references>();
+  for (const r of references)
+    referencesOfPerson.set(r.person_id, [
+      ...(referencesOfPerson.get(r.person_id) ?? []),
+      r,
+    ]);
+  const accountsOfPerson = new Map<string, typeof accountRows>();
+  for (const r of accountRows)
+    if (r.personId)
+      accountsOfPerson.set(r.personId, [
+        ...(accountsOfPerson.get(r.personId) ?? []),
+        r,
+      ]);
   return (
     <>
       <div className="page-heading">
@@ -275,28 +311,19 @@ export default async function People({
           id: person.id,
           name: `${person.first_name} ${person.last_name}`,
           active: person.active,
-          teamIds: members
-            .filter(
-              (m) =>
-                m.person_id === person.id &&
-                teams.some((t) => t.id === m.team_id),
-            )
-            .map((m) => m.team_id),
+          teamIds: teamsOfPerson.get(person.id) ?? [],
           roles: [
             ...new Set(
-              functions
-                .filter((f) => f.person_id === person.id)
-                .map((f) => roles.find((r) => r.id === f.role_id)?.name)
+              (functionsOfPerson.get(person.id) ?? [])
+                .map((f) => roleName.get(f.role_id))
                 .filter((n): n is string => Boolean(n)),
             ),
-            ...references
-              .filter((reference) => reference.person_id === person.id)
-              .map((reference) => reference.label),
+            ...(referencesOfPerson.get(person.id) ?? []).map(
+              (reference) => reference.label,
+            ),
           ],
           contact: (() => {
-            const contact = contacts.find(
-              (entry) => entry.person_id === person.id,
-            );
+            const contact = contactOf.get(person.id);
             return contact ? (
               <div
                 className="editor-fields"
@@ -309,9 +336,7 @@ export default async function People({
           })(),
           account: canAdmin
             ? accountLabel(
-                accountRows
-                  .filter((r) => r.personId === person.id)
-                  .map((r) => r.account),
+                (accountsOfPerson.get(person.id) ?? []).map((r) => r.account),
               )
             : null,
           actions:
@@ -332,14 +357,8 @@ export default async function People({
                     <ContactForm
                       key={person.id}
                       personId={person.id}
-                      email={
-                        contacts.find((entry) => entry.person_id === person.id)
-                          ?.email ?? null
-                      }
-                      phone={
-                        contacts.find((entry) => entry.person_id === person.id)
-                          ?.phone ?? null
-                      }
+                      email={contactOf.get(person.id)?.email ?? null}
+                      phone={contactOf.get(person.id)?.phone ?? null}
                     />
                   </details>
                 )}
@@ -470,11 +489,7 @@ export default async function People({
                         );
                       })}
                   </ul>
-                  {!members.some(
-                    (m) =>
-                      m.team_id === team.id &&
-                      people.some((p) => p.id === m.person_id),
-                  ) && (
+                  {!teamHasVisiblePerson.has(team.id) && (
                     <p className="muted">
                       Sin integrantes visibles para tu cuenta.
                     </p>
@@ -486,9 +501,7 @@ export default async function People({
                         id: p.id,
                         name: `${p.first_name} ${p.last_name}`,
                         active: p.active,
-                        member: members.some(
-                          (m) => m.team_id === team.id && m.person_id === p.id,
-                        ),
+                        member: memberKeys.has(`${team.id}:${p.id}`),
                       }))}
                     >
                       <details>
@@ -506,11 +519,7 @@ export default async function People({
                                 .filter(
                                   (p) =>
                                     p.active &&
-                                    !members.some(
-                                      (entry) =>
-                                        entry.team_id === team.id &&
-                                        entry.person_id === p.id,
-                                    ),
+                                    !memberKeys.has(`${team.id}:${p.id}`),
                                 )
                                 .map((p) => (
                                   <option key={p.id} value={p.id}>

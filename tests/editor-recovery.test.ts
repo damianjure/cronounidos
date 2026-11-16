@@ -33,6 +33,39 @@ describe("a lost response is checked against the real state before it is reporte
     });
     expect(out).toEqual(persisted);
   });
+  it("save: version + 1 with someone else's content is NOT reported as mine (EDIT-8)", async () => {
+    const theirs = {
+      ...base,
+      version: 4,
+      metadata: { ...base.metadata, title: "Otro título" },
+    };
+    await expect(
+      saveWithRecovery({
+        send: lost,
+        read: read(theirs),
+        sent: base,
+        publish: false,
+      }),
+    ).rejects.toThrow("Otra persona modificó la reunión");
+  });
+  it("save: stored row ids and key order do not hide a landed write", async () => {
+    const stored = {
+      ...base,
+      version: 4,
+      blocks: base.blocks.map((b) => ({
+        ...Object.fromEntries(Object.entries(b).reverse()),
+        id: "22222222-2222-4222-8222-222222222222",
+      })),
+    } as EditorSnapshot;
+    expect(
+      await saveWithRecovery({
+        send: lost,
+        read: read(stored),
+        sent: base,
+        publish: false,
+      }),
+    ).toEqual(stored);
+  });
   it("publish: landed when a new published revision exists", async () => {
     const persisted = { ...base, version: 4, publishedRevisionId: "rev-1" };
     expect(
