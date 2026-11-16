@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireAccess } from "@/lib/auth";
+import { requireApprovedAccess, settle } from "@/lib/action-guards";
 import { sendDirectoryInvitation } from "@/lib/directory-invitation";
 import { parseAccess } from "@/lib/program-invites";
 import type { FormResult } from "@/lib/ux-forms";
@@ -25,20 +25,18 @@ export async function inviteProgramAccess(
       message: "Revisá los campos indicados.",
       fieldErrors: parsed.success ? {} : { email: "Ingresá un correo válido." },
     };
-  const a = await requireAccess();
-  if (a.state !== "approved") return { message: "Volvé a ingresar." };
-  const created = await a.client
-    .rpc("invite_person_access", {
+  const a = await requireApprovedAccess();
+  if (!a) return { message: "Volvé a ingresar." };
+  const created = await settle(
+    a.client.rpc("invite_person_access", {
       p_org: a.orgId,
       p_person: parsed.data.person,
       p_email: parsed.data.email,
       p_special: access.special,
       p_levels: access.levels,
-    })
-    .then(
-      (r) => r,
-      () => ({ data: null, error: { message: "" } }),
-    );
+    }),
+    { data: null, error: { message: "" } },
+  );
   if (created.error || typeof created.data !== "string") {
     const text = String(created.error?.message ?? "");
     return {

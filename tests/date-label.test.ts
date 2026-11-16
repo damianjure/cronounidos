@@ -1,4 +1,4 @@
-import { it, expect } from "vitest";
+import { describe, it, expect } from "vitest";
 import { dateLabel, dateTimeLabel, timeLabel } from "@/lib/date-label";
 const zone = "America/Argentina/Buenos_Aires";
 it("renders canonical date locally without a timezone day shift", () => {
@@ -38,4 +38,37 @@ it("shortens a dated meeting option without losing the distinctive title", async
     "vie 6 nov · Viernes 6 de noviembre",
   );
   expect(meetingOptionLabel("invalid", "Prueba")).toBe("invalid · Prueba");
+});
+
+import { fullDateLabel, titleWithoutDate } from "../src/lib/date-label";
+describe("titleWithoutDate", () => {
+  it("quita el último segmento que repite la fecha", () => {
+    expect(
+      titleWithoutDate("Reunión · sábado 15 de noviembre", "2026-11-15"),
+    ).toBe("Reunión");
+    expect(
+      titleWithoutDate(
+        "Reunión · domingo 15 de noviembre de 2026",
+        "2026-11-15",
+      ),
+    ).toBe("Reunión");
+  });
+  it("conserva nombres propios, títulos de un solo segmento y fechas inválidas", () => {
+    expect(titleWithoutDate("Reunión · Bautismos", "2026-11-15")).toBe(
+      "Reunión · Bautismos",
+    );
+    expect(titleWithoutDate("15 de noviembre", "2026-11-15")).toBe(
+      "15 de noviembre",
+    );
+    expect(titleWithoutDate("A · 15 de noviembre", "no-es-fecha")).toBe(
+      "A · 15 de noviembre",
+    );
+  });
+});
+it("fullDateLabel respeta la zona horaria", () => {
+  const at = "2026-11-16T01:00:00Z";
+  expect(fullDateLabel(at, "America/Argentina/Buenos_Aires")).toBe(
+    "domingo, 15 de noviembre de 2026",
+  );
+  expect(fullDateLabel(at, "UTC")).toBe("lunes, 16 de noviembre de 2026");
 });

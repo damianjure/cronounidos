@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
+import { justifyUnavailableAssignment } from "@/lib/justify-unavailable";
 import {
   addParticipantInput,
   cleanForm,
@@ -61,12 +62,13 @@ export async function addParticipant(form: FormData) {
   const p = v.data;
   return run(form, async (client) => {
     if (p.personId && p.unavailableReason) {
-      const justified = await client.rpc("justify_unavailable_assignment", {
-        p_meeting: p.meetingId,
-        p_person: p.personId,
-        p_reason: p.unavailableReason,
-      });
-      if (justified.error) return justified;
+      const rejected = await justifyUnavailableAssignment(
+        client,
+        p.meetingId,
+        p.personId,
+        p.unavailableReason,
+      );
+      if (rejected) return { error: rejected };
     }
     return client.rpc("add_block_participant", {
       p_meeting: p.meetingId,
