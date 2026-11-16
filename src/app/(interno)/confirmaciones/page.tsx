@@ -231,16 +231,16 @@ export default async function Confirmations({
     // Same round: the snapshot and the staffing check only need the meeting.
     const [response, staff] = await Promise.all([
       access.client.rpc("get_meeting_confirmations", { p_meeting: selected }),
-      access.client.rpc("get_meeting_staffing", { p_meeting: selected }),
+      access.client.rpc("can_staff_meeting", { p_meeting: selected }),
     ]);
     if (response.error) {
       if (response.error.message.includes("Forbidden")) notFound();
       throw new Error("No se pudieron consultar las asignaciones.");
     }
     snapshot = confirmationSnapshot.parse(response.data);
-    if (staff.error && !staff.error.message.includes("Forbidden"))
+    if (staff.error)
       throw new Error("No se pudieron verificar los permisos de puestos.");
-    canStaff = !staff.error;
+    canStaff = staff.data === true;
   }
   // Nothing to answer: say why. An account without a person never gets
   // assignments, so promising them would be false. A failed read keeps the

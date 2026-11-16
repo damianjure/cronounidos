@@ -65,6 +65,8 @@ function setup(
         ],
         error: null,
       });
+    if (name === "can_staff_meeting")
+      return Promise.resolve({ data: false, error: null });
     if (name === "get_meeting_confirmations")
       return Promise.resolve({
         data: {
