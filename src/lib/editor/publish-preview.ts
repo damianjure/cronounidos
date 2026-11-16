@@ -1,16 +1,18 @@
+import { z } from "zod";
 import { countLabel } from "./presentation";
 // V2 · etapa 7: lo que la ventana de publicación dice antes de publicar.
-export type PublishPreview = {
-  recipients: number;
-  // Optional: a database that predates E12 does not send them.
-  assignedWithoutAccount?: number;
-  onPublicAgenda?: boolean;
-  positions: {
-    unassigned: number;
-    pending: number;
-    criticalUnassigned: number;
-  };
-};
+// Optional fields: a database that predates E12 does not send them.
+export const publishPreviewSchema = z.object({
+  recipients: z.number(),
+  assignedWithoutAccount: z.number().optional(),
+  onPublicAgenda: z.boolean().optional(),
+  positions: z.object({
+    unassigned: z.number(),
+    pending: z.number(),
+    criticalUnassigned: z.number(),
+  }),
+});
+export type PublishPreview = z.infer<typeof publishPreviewSchema>;
 
 /** Destinatarios y pendientes conocidos. Los pendientes no bloquean. */
 export function describePublish(p: PublishPreview): string {

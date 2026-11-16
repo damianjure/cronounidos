@@ -7,6 +7,10 @@ import { fieldErrors, type FormResult } from "@/lib/ux-forms";
 import { editorContext } from "@/lib/editor/server";
 import { reviewSchema, type MeetingReview } from "@/lib/editor/review";
 import { cancelErrorMessage } from "@/lib/editor/cancel-message";
+import {
+  publishPreviewSchema,
+  type PublishPreview,
+} from "@/lib/editor/publish-preview";
 import { personCreateInput } from "@/lib/person-create-input";
 import {
   snapshotSchema,
@@ -91,21 +95,10 @@ export async function readEditorSnapshot(
 }
 // V2 · etapa 7: lo que la ventana de publicación muestra. Una lectura fallida
 // no se disfraza de «sin pendientes»: el editor pide reintentar antes de publicar.
-const previewSchema = z.object({
-  recipients: z.number(),
-  assignedWithoutAccount: z.number().optional(),
-  onPublicAgenda: z.boolean().optional(),
-  positions: z.object({
-    unassigned: z.number(),
-    pending: z.number(),
-    criticalUnassigned: z.number(),
-  }),
-});
 export async function loadPublishPreview(
   meetingId: string,
 ): Promise<
-  | { ok: true; preview: z.infer<typeof previewSchema> }
-  | { ok: false; message: string }
+  { ok: true; preview: PublishPreview } | { ok: false; message: string }
 > {
   const id = z.uuid().safeParse(meetingId);
   if (!id.success) return { ok: false, message: "Reunión inválida." };
@@ -118,7 +111,7 @@ export async function loadPublishPreview(
   // aviso de siempre, sin inventar números.
   if (error?.message.includes("Forbidden"))
     return { ok: false, message: "forbidden" };
-  const parsed = previewSchema.safeParse(data);
+  const parsed = publishPreviewSchema.safeParse(data);
   if (error || !parsed.success)
     return {
       ok: false,

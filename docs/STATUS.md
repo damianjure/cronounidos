@@ -6,6 +6,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Pendientes menores · AUTH-10, CRONO-12, CONF-11 — 16/11/2026
+Migración `20261203180000` (`can_staff_meeting`) para que `/confirmaciones` no pida el snapshot completo de puestos solo por un permiso; `previewSchema` unificado; los guards de Configuración en un solo helper.
+
 ### MC-7 y MC-10 · conteos livianos — 16/11/2026
 Migración `20261203170000` (aplicada en producción): `/repertorio` pide los conteos con una sola llamada que no trae letras ni cifrados (MC-7), y `/canciones` pide la última vez tocada solo de las canciones que muestra (MC-10).
 

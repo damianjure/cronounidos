@@ -7,16 +7,23 @@ import { SubmitButton } from "@/components/submit-button";
 import { accessContext } from "@/lib/auth";
 import { savePrimaryFunction, saveReminderHour } from "./actions";
 
-// The caller's own hour for task reminders; null shows the default (17:00).
-async function myReminderHour() {
+// Settings must keep working even if the session cannot be checked: every
+// block below treats «no approved session» and «auth is down» the same way.
+async function approvedAccess() {
   try {
     const access = await accessContext();
-    if (access.state !== "approved") return null;
-    const { data, error } = await access.client.rpc("my_task_reminder_hour");
-    return error || typeof data !== "number" ? 17 : data;
+    return access.state === "approved" ? access : null;
   } catch {
     return null;
   }
+}
+
+// The caller's own hour for task reminders; null shows the default (17:00).
+async function myReminderHour() {
+  const access = await approvedAccess();
+  if (!access) return null;
+  const { data, error } = await access.client.rpc("my_task_reminder_hour");
+  return error || typeof data !== "number" ? 17 : data;
 }
 
 type MyFunction = {
@@ -32,35 +39,26 @@ async function myFunctions(): Promise<{
   person: string;
   rows: MyFunction[];
 } | null> {
-  try {
-    const access = await accessContext();
-    if (access.state !== "approved") return null;
-    const { data, error } = await access.client.rpc("my_team_functions");
-    if (error || !Array.isArray(data) || data.length === 0) return null;
-    return {
-      person: (data[0] as MyFunction).person_id,
-      rows: data as MyFunction[],
-    };
-  } catch {
-    return null;
-  }
+  const access = await approvedAccess();
+  if (!access) return null;
+  const { data, error } = await access.client.rpc("my_team_functions");
+  if (error || !Array.isArray(data) || data.length === 0) return null;
+  return {
+    person: (data[0] as MyFunction).person_id,
+    rows: data as MyFunction[],
+  };
 }
 
 // Only administrators get the link; a failed lookup shows nothing rather than guessing.
 async function canSeeSystemStatus() {
-  try {
-    const access = await accessContext();
-    if (access.state !== "approved") return false;
-    const { data, error } = await access.client.rpc("has_permission", {
-      p_org: access.orgId,
-      p_permission: "administer",
-      p_team: null,
-    });
-    return !error && Boolean(data);
-  } catch {
-    // Settings must keep working even if the session cannot be checked.
-    return false;
-  }
+  const access = await approvedAccess();
+  if (!access) return false;
+  const { data, error } = await access.client.rpc("has_permission", {
+    p_org: access.orgId,
+    p_permission: "administer",
+    p_team: null,
+  });
+  return !error && Boolean(data);
 }
 export const metadata = { title: "Configuración" };
 
