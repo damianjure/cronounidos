@@ -49,13 +49,19 @@ export default async function Participation({
     .eq("org_id", access.orgId)
     .order("name");
   // Cada equipo que la persona puede registrar responde; en los demás la base dice «Forbidden».
+  // CRONO-9: one request per team, all at once (Promise.all keeps the order).
+  const read = await Promise.all(
+    (teams.data ?? []).map(async (t) => ({
+      team: t,
+      result: await access.client.rpc("list_participation", {
+        p_meeting: id,
+        p_team: t.id,
+      }),
+    })),
+  );
   const sections: { id: string; name: string; rows: z.infer<typeof people> }[] =
     [];
-  for (const t of teams.data ?? []) {
-    const r = await access.client.rpc("list_participation", {
-      p_meeting: id,
-      p_team: t.id,
-    });
+  for (const { team: t, result: r } of read) {
     const parsed = people.safeParse(r.data);
     if (!r.error && parsed.success && parsed.data.length)
       sections.push({ id: t.id, name: t.name, rows: parsed.data });
