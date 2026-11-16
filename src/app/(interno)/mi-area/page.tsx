@@ -163,7 +163,9 @@ export default async function MyArea({
       (e): e is [string, string] => !!e[1],
     ),
   )}`;
-  const flag = Object.keys(messages).find((k) => `ok=${params.ok}` === k);
+  // CONF-15: a direct look-up; only the app's own messages are ever shown.
+  const flagKey = `ok=${params.ok}`;
+  const flag = Object.hasOwn(messages, flagKey) ? flagKey : undefined;
   return (
     <>
       <div className="page-heading">
