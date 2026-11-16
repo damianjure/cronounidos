@@ -132,7 +132,7 @@ Origen: partes B y C. Ordenado por cuánto afecta al uso de los domingos. Cada �
 
 - [ ] **Confirmar el corte de 24 h** (T4) con el acta L804–808: hoy una reunión que empieza en menos de 24 h no recibe un recordatorio nuevo de «confirmá tu asignación».
 - [ ] **Pantalla para resolver una asignación «en revisión»** tras restaurar una tarea (`review_pending`): hoy editar la tarea la reemplaza; el directorio de Integrante (`20261123130000`) todavía cuenta esa asignación.
-- [ ] **`set_area_task_done` sin lock ni guarda de estado:** una tarea cancelada en paralelo puede quedar hecha (se corrige al reactivar).
+- [x] **`set_area_task_done` sin lock ni guarda de estado:** una tarea cancelada en paralelo puede quedar hecha (se corrige al reactivar). **Resuelto** (15/11/2026): migración `20261203140000_set_area_task_done_lock.sql` (`for update` antes de mirar el estado), con test `integration/set-area-task-done-lock.test.ts`.
 - [ ] **`open_meeting` impide eliminar o restaurar tareas** en reuniones finalizadas o canceladas: confirmar si es lo deseado.
 - [ ] **Reemplazo en vivo:** con la reunión interrumpida no se puede cancelar ni volver; no se avisa a la persona original al aceptar o cancelar; falta el aviso en la consola en vivo (hoy solo Puestos y Confirmaciones).
 - [ ] **Función principal:** pantalla del Responsable (`team-functions-form.tsx`) sin conectar; `set_primary_function` no exige persona activa; `updated_by` legible por quien ve el equipo; la asignación automática puede tomar reuniones en borrador.
@@ -167,7 +167,7 @@ Casi todo lo hecho de V2 figura en `STATUS.md` como «no verificado en navegador
 - [ ] **Activar «protección contra contraseñas filtradas»** en Supabase (Authentication) de producción; y pedir a `rls-reviewer` que confirme que las 189 funciones `SECURITY DEFINER` invocables por cuentas ingresadas verifican permisos. *(Origen: E14 T8, asesor de seguridad.)*
 - [ ] **Blindar las funciones RPC (hallazgo de `rls-reviewer`, E14):** prueba que llame a cada función `SECURITY DEFINER` con una cuenta de otra organización; confirmar que `get_meeting_confirmations` puede devolver el estado de otras personas a cualquier miembro; validar `p_person` en `justify_unavailable_assignment`; no usar `rehearsal_ok` como única guarda. Sin gravedad alta ni media. *(Origen: E14 T8.)*
 - [x] **Aplicar a producción las 3 migraciones de E12** *(aplicadas el 13/11/2026)* (`20261119130000`, `20261120090000`, `20261120100000`) con «sí» del propietario. *(Origen: E14 T8, único desfase.)*
-- [ ] **Runner E2E ignora specs:** `scripts/run-auth-e2e-local.mjs` corre siempre toda la suite aunque se le pasen archivos. *(Origen: E14 T1.)*
+- [x] **Runner E2E ignora specs:** `scripts/run-auth-e2e-local.mjs` corre siempre toda la suite aunque se le pasen archivos. *(Origen: E14 T1.)* **Resuelto**: `scripts/lib/e2e-runner-args.mjs` pasa los argumentos al `playwright test` (con test `e2e-runner-args.test.mjs`); comprobado 15/11/2026.
 - [ ] **E2E y navegador real** de las etapas 1 (S4, S6), 6 (`mio-mi-equipo.spec.ts`) y siguientes.
 - [ ] **Recorrido en navegador y E2E de E15 a E20 y P11** (13/11/2026): ninguna de sus pantallas se vio con sesión ni tiene E2E nuevo (aceptar o rechazar por equipo, interrumpir y reanudar, «No puedo hacerla», recordatorios, función principal, observaciones y menciones, «Eliminar cuenta»).
 - [ ] **Pruebas de integración de lectura de `area_tasks`** (sugerido por la revisión de acceso de la etapa 6).
