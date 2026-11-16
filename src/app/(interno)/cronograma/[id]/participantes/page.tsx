@@ -84,19 +84,16 @@ export default async function Participants({
           .order("sort_order")
       ).data ?? [])
     : [];
-  // The page guard above has already established production access.
-  const production = true;
   const groups = groupRows.parse(groupsResult.data);
-  const people = production
-    ? ((
-        await access.client
-          .from("people")
-          .select("id,first_name,last_name")
-          .eq("org_id", access.orgId)
-          .eq("active", true)
-          .order("first_name")
-      ).data ?? [])
-    : [];
+  const people =
+    (
+      await access.client
+        .from("people")
+        .select("id,first_name,last_name")
+        .eq("org_id", access.orgId)
+        .eq("active", true)
+        .order("first_name")
+    ).data ?? [];
   const summary = participantCoverage(rows);
   return (
     <>
@@ -106,13 +103,7 @@ export default async function Participants({
           <p className="muted">{meeting.data?.title ?? "Reunión"}</p>
         </div>
       </div>
-      {production ? (
-        <EditorTabs id={id} current="participantes" />
-      ) : (
-        <p>
-          <Link href={`/cronograma/${id}`}>Volver al cronograma</Link>
-        </p>
-      )}
+      <EditorTabs id={id} current="participantes" />
       {query.error && (
         <p role="alert" className="error">
           {errors[query.error] ?? errors.guardar}
@@ -121,11 +112,9 @@ export default async function Participants({
       {query.ok && (
         <p role="status">
           Cambios guardados.{" "}
-          {production && (
-            <Link href={`/cronograma/${id}/puestos`}>
-              Revisar cruces y justificar excepciones
-            </Link>
-          )}
+          <Link href={`/cronograma/${id}/puestos`}>
+            Revisar cruces y justificar excepciones
+          </Link>
         </p>
       )}
       <details className="page-help">
@@ -139,54 +128,53 @@ export default async function Participants({
           invitados de una vez no están acá: siguen en el editor.
         </p>
       </details>
-      {production && (
-        <section className="panel">
-          <h2>Agregar al bloque</h2>
-          <form action={addParticipant} className="auth-form">
+      <section className="panel">
+        <h2>Agregar al bloque</h2>
+        <form action={addParticipant} className="auth-form">
+          <input type="hidden" name="meetingId" value={id} />
+          <label className="field">
+            Bloque
+            <select name="blockKey" required>
+              {blocks.map((b) => (
+                <option key={b.client_key} value={b.client_key}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <ParticipantTarget
+            people={people.map((p) => ({
+              id: p.id,
+              label: `${p.first_name} ${p.last_name}`,
+            }))}
+            groups={groups.map((g) => ({ id: g.id, label: g.name }))}
+          />
+          <SubmitButton>Agregar participante o grupo</SubmitButton>
+        </form>
+        <details>
+          <summary>Crear un grupo (coro, quinteto…)</summary>
+          <form action={createGroup} className="auth-form">
             <input type="hidden" name="meetingId" value={id} />
             <label className="field">
-              Bloque
-              <select name="blockKey" required>
-                {blocks.map((b) => (
-                  <option key={b.client_key} value={b.client_key}>
-                    {b.name}
+              Nombre
+              <input name="name" maxLength={80} required />
+            </label>
+            <label className="field">
+              Referente (opcional)
+              <select name="referentId" defaultValue="">
+                <option value="">Sin referente</option>
+                {people.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.first_name} {p.last_name}
                   </option>
                 ))}
               </select>
             </label>
-            <ParticipantTarget
-              people={people.map((p) => ({
-                id: p.id,
-                label: `${p.first_name} ${p.last_name}`,
-              }))}
-              groups={groups.map((g) => ({ id: g.id, label: g.name }))}
-            />
-            <SubmitButton>Agregar participante o grupo</SubmitButton>
+            <SubmitButton>Crear grupo</SubmitButton>
           </form>
-          <details>
-            <summary>Crear un grupo (coro, quinteto…)</summary>
-            <form action={createGroup} className="auth-form">
-              <input type="hidden" name="meetingId" value={id} />
-              <label className="field">
-                Nombre
-                <input name="name" maxLength={80} required />
-              </label>
-              <label className="field">
-                Referente (opcional)
-                <select name="referentId" defaultValue="">
-                  <option value="">Sin referente</option>
-                  {people.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.first_name} {p.last_name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <SubmitButton>Crear grupo</SubmitButton>
-            </form>
-          </details>
-        </section>
-      )}
+        </details>
+      </section>
+
       <section className="panel" style={{ marginTop: 24 }}>
         <h2>En esta reunión</h2>
         {!rows.length && <p className="muted">Todavía no hay participantes.</p>}
@@ -237,11 +225,9 @@ export default async function Participants({
                       </ul>
                     </details>
                   )}
-                  {production &&
-                    r.kind === "person" &&
-                    r.hasAccount === false && (
-                      <p className="muted">Sin cuenta: confirma Producción.</p>
-                    )}
+                  {r.kind === "person" && r.hasAccount === false && (
+                    <p className="muted">Sin cuenta: confirma Producción.</p>
+                  )}
                   {r.canConfirm && (
                     <form
                       action={confirmParticipant}
