@@ -1,6 +1,6 @@
 "use server";
 
-import { reasonLengthOk } from "@/lib/reason-length";
+import { justifyIfGiven } from "@/lib/justify-unavailable";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -35,15 +35,17 @@ export async function editTeamResponsible(form: FormData) {
   const a = await requireAccess();
   if (a.state !== "approved") redirect("/pendiente");
   // Optional reason to add someone who marked the meeting day as unavailable.
-  const reason = String(form.get("unavailableReason") ?? "").trim();
-  if (value.action === "add" && value.personId && reason) {
-    if (!reasonLengthOk(reason)) redirect(`${path}?error=motivo`);
-    const justified = await a.client.rpc("justify_unavailable_assignment", {
-      p_meeting: value.meetingId,
-      p_person: value.personId,
-      p_reason: reason,
-    });
-    if (justified.error) redirect(`${path}?error=guardar`);
+  if (value.action === "add" && value.personId) {
+    const rejected = await justifyIfGiven(
+      a.client,
+      value.meetingId,
+      value.personId,
+      form.get("unavailableReason"),
+    );
+    if (rejected)
+      redirect(
+        `${path}?error=${rejected.message === "Invalid reason" ? "motivo" : "guardar"}`,
+      );
   }
   const { error } = await a.client.rpc("edit_team_block_responsible", {
     p_meeting: value.meetingId,
