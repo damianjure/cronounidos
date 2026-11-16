@@ -88,7 +88,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const guest =
     navigation.access === "anonymous" ||
     navigation.access === "pending" ||
-    navigation.access === "loading";
+    navigation.access === "loading" ||
+    navigation.access === "unavailable";
   // One tree for guests and members: navigation access resolves after the
   // first render, and swapping trees would remount <main> and the page inside
   // it, discarding anything typed or opened meanwhile. Pieces that only one
