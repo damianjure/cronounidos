@@ -44,21 +44,29 @@ export default async function Consultation({
   const agenda = await loadAgenda(id);
   // While live runs, "En vivo" is the main action; a failed read keeps editing first.
   const access = await requireAccess();
-  const live = access.client
-    ? await access.client
-        .from("meeting_live_state")
-        .select("status")
-        .eq("meeting_id", id)
-        .maybeSingle()
-    : null;
+  // CRONO-10: the three reads below do not depend on each other.
+  const [live, tasksResult, notesResult] = await Promise.all([
+    access.client
+      ? access.client
+          .from("meeting_live_state")
+          .select("status")
+          .eq("meeting_id", id)
+          .maybeSingle()
+      : null,
+    access.client && agenda.viewer
+      ? access.client.rpc("meeting_tasks_for_me", { p_meeting: id })
+      : null,
+    // Notas entre equipos vinculadas a esta reunión: la base ya decide quién las lee.
+    access.client
+      ? access.client.rpc("list_team_notes", { p_org: access.orgId })
+      : null,
+  ]);
   const running = live?.data?.status === "running";
   // V2 · etapa 6: tareas de la reunión para «Mi equipo» y «Mi programa». Las
   // filas ya vienen filtradas por la política de lectura de las tareas.
   let tasks: ViewTasks | undefined;
-  if (access.client && agenda.viewer) {
-    const result = await access.client.rpc("meeting_tasks_for_me", {
-      p_meeting: id,
-    });
+  if (tasksResult) {
+    const result = tasksResult;
     const rows = z.array(taskRow).safeParse(result.data);
     if (result.error || !rows.success) {
       tasks = { failed: true, team: [], mine: [] };
@@ -79,10 +87,6 @@ export default async function Consultation({
       };
     }
   }
-  // Notas entre equipos vinculadas a esta reunión: la base ya decide quién las lee.
-  const notesResult = access.client
-    ? await access.client.rpc("list_team_notes", { p_org: access.orgId })
-    : null;
   const parsedNotes = noteList.safeParse(notesResult?.data ?? []);
   const meetingNotes = parsedNotes.success
     ? parsedNotes.data.filter((n) => n.meetingId === id && !n.archived)

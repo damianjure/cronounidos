@@ -82,48 +82,58 @@ export default async function Positions({
     throw new Error("No se pudieron consultar los puestos.");
   }
   const view = staffing.parse(data);
-  const query = await searchParams;
-  const conflictResult = await access.client.rpc("get_staffing_conflicts", {
-    p_meeting: id,
-  });
+  // CRONO-10: everything below that needs only the meeting id goes in one
+  // round; the checks keep their original order afterwards.
+  const [
+    query,
+    conflictResult,
+    blockResult,
+    leadResult,
+    linkStatus,
+    replacementsResult,
+    meetingRow,
+  ] = await Promise.all([
+    searchParams,
+    access.client.rpc("get_staffing_conflicts", { p_meeting: id }),
+    access.client.rpc("get_block_staffing", { p_meeting: id }),
+    // E17 T11: Responsable de participación por equipo. Si la lectura falla, la
+    // pantalla sigue sin esa parte (no bloquea nada).
+    access.client.rpc("participation_leads", { p_meeting: id }),
+    // E18 T10: respuestas de disponibilidad del día que no se vincularon.
+    access.client.rpc("availability_link_status", { p_meeting: id }),
+    // E18 T8: pedidos de reemplazo de la reunión (la política de lectura filtra).
+    access.client
+      .from("live_replacements")
+      .select(
+        "id,team_id,position_id,assignment_id,original_person_id,status,reason,proposed_person_id,manual,requested_at",
+      )
+      .eq("meeting_id", id)
+      .in("status", ["needed", "proposed", "accepted"])
+      .order("requested_at"),
+    // Same day the database checks: draft, else published, else the meeting row.
+    access.client
+      .from("meetings")
+      .select("date,draft_revision_id,published_revision_id")
+      .eq("id", id)
+      .maybeSingle(),
+  ]);
   if (conflictResult.error)
     throw new Error("No se pudieron verificar los solapamientos.");
   const overlaps = conflicts.parse(conflictResult.data);
-  const blockResult = await access.client.rpc("get_block_staffing", {
-    p_meeting: id,
-  });
   if (blockResult.error)
     throw new Error("No se pudieron consultar los responsables.");
   const blockPeople = blockStaffing.parse(blockResult.data);
-  // E17 T11: Responsable de participación por equipo. Si la lectura falla, la
-  // pantalla sigue sin esa parte (no bloquea nada).
-  const leadResult = await access.client.rpc("participation_leads", {
-    p_meeting: id,
-  });
   const leadByTeam = new Map(
     (Array.isArray(leadResult.data)
       ? (leadResult.data as ParticipationLead[])
       : []
     ).map((l) => [l.teamId, l]),
   );
-  // E18 T10: respuestas de disponibilidad del día que no se vincularon.
-  const linkStatus = await access.client.rpc("availability_link_status", {
-    p_meeting: id,
-  });
   const unlinkedAvailability = Array.isArray(linkStatus.data)
     ? Number(
         (linkStatus.data[0] as { pending?: number } | undefined)?.pending ?? 0,
       )
     : 0;
-  // E18 T8: pedidos de reemplazo de la reunión (la política de lectura filtra).
-  const replacementsResult = await access.client
-    .from("live_replacements")
-    .select(
-      "id,team_id,position_id,assignment_id,original_person_id,status,reason,proposed_person_id,manual,requested_at",
-    )
-    .eq("meeting_id", id)
-    .in("status", ["needed", "proposed", "accepted"])
-    .order("requested_at");
   const replacements = replacementsResult.data ?? [];
   const staffNames = new Map(
     view.teams.flatMap((t) => t.people.map((x) => [x.id, x.name] as const)),
@@ -133,12 +143,6 @@ export default async function Positions({
       t.positions.map((x) => [x.id, `${x.role} ${x.index}`] as const),
     ),
   );
-  // Same day the database checks: draft, else published, else the meeting row.
-  const meetingRow = await access.client
-    .from("meetings")
-    .select("date,draft_revision_id,published_revision_id")
-    .eq("id", id)
-    .maybeSingle();
   const revisionId =
     meetingRow.data?.draft_revision_id ??
     meetingRow.data?.published_revision_id;
@@ -151,33 +155,36 @@ export default async function Positions({
     : null;
   const day: string | undefined =
     revision?.data?.local_date ?? meetingRow.data?.date ?? undefined;
-  const away = day
-    ? await access.client
-        .from("person_unavailability")
-        .select("person_id,starts_on,ends_on")
-        .lte("starts_on", day)
-        .gte("ends_on", day)
-    : { data: [], error: null };
-  if (away.error) throw new Error("No se pudo consultar la disponibilidad.");
-  const unavailable = day
-    ? unavailableOn(away.data ?? [], day)
-    : new Set<string>();
   // V2 · etapa 4: quienes dijeron «puedo» para esta fecha van primero. Solo lo
   // ve quien puede consultar al equipo; si la lectura falla, queda el orden de
   // siempre.
   const canSaid = new Set<string>();
-  if (day)
-    await Promise.all(
-      view.teams.map(async (t) => {
-        const r = await access.client.rpc("team_availability", {
-          p_team: t.id,
-          p_dates: [day],
-        });
-        if (!Array.isArray(r.data)) return;
-        for (const x of r.data as { person_id: string; answer: string }[])
-          if (x.answer === "can") canSaid.add(x.person_id);
-      }),
-    );
+  const [away] = await Promise.all([
+    day
+      ? access.client
+          .from("person_unavailability")
+          .select("person_id,starts_on,ends_on")
+          .lte("starts_on", day)
+          .gte("ends_on", day)
+      : { data: [], error: null },
+    day
+      ? Promise.all(
+          view.teams.map(async (t) => {
+            const r = await access.client.rpc("team_availability", {
+              p_team: t.id,
+              p_dates: [day],
+            });
+            if (!Array.isArray(r.data)) return;
+            for (const x of r.data as { person_id: string; answer: string }[])
+              if (x.answer === "can") canSaid.add(x.person_id);
+          }),
+        )
+      : null,
+  ]);
+  if (away.error) throw new Error("No se pudo consultar la disponibilidad.");
+  const unavailable = day
+    ? unavailableOn(away.data ?? [], day)
+    : new Set<string>();
   const rank = (id: string) =>
     unavailable.has(id) ? 2 : canSaid.has(id) ? 0 : 1;
   const byAvailability = <T extends { id: string }>(people: T[]) =>
