@@ -58,11 +58,6 @@ export function TaskForm({
           value={task?.id ?? state.savedId ?? ""}
         />
       )}
-      {state.message && (
-        <p className="form-message error" role="alert" tabIndex={-1}>
-          {state.message}
-        </p>
-      )}
       <label className="field">
         Tarea
         <input
@@ -72,7 +67,7 @@ export function TaskForm({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           {...attrs("title")}
-          placeholder="Ej.: Cargar las letras en el proyector"
+          placeholder="Ej.: Cargar las letras en el proyector…"
         />
         {error("title")}
       </label>
@@ -106,18 +101,20 @@ export function TaskForm({
           </span>
         )}
       </label>
-      <label>
+      <label className="check-row">
         <input
           type="checkbox"
           name="required"
           checked={required}
           onChange={(e) => setRequired(e.target.checked)}
-        />{" "}
-        Necesaria
-        <small>
-          {" "}
-          · Si la destildás queda como Opcional y no frena el estado Lista.
-        </small>
+        />
+        <span>
+          Necesaria
+          <small>
+            {" "}
+            · Si la destildás queda como Opcional y no frena el estado Lista.
+          </small>
+        </span>
       </label>
       <fieldset className="field">
         <legend>Personas asignadas · quién confirma que terminó</legend>
@@ -128,41 +125,48 @@ export function TaskForm({
           </p>
         )}
         {candidates.map((p) => (
-          <div key={p.personId}>
-            <label>
+          <div key={p.personId} className="person-row">
+            <label className="check-row">
               <input
                 type="checkbox"
                 name="people"
                 value={p.personId}
                 checked={people.includes(p.personId)}
                 onChange={(e) => toggle(p.personId, e.target.checked)}
-              />{" "}
+              />
               {p.name}
-            </label>{" "}
-            <label>
+            </label>
+            <label className="check-row">
               <input
                 type="radio"
                 name="responsible"
                 value={p.personId}
                 checked={responsible === p.personId}
                 onChange={() => chooseCloser(p.personId)}
-              />{" "}
+              />
               <small>cierra</small>
             </label>
           </div>
         ))}
-        <label>
+        <label className="check-row">
           <input
             type="radio"
             name="responsible"
             value=""
             checked={!responsible}
             onChange={() => chooseCloser("")}
-          />{" "}
+          />
           <small>Sin responsable de cierre</small>
         </label>
         {error("people")}
       </fieldset>
+      {/* Junto al botón: la lista de personas es larga y el foco del aviso
+          tiene que dejar a la vista también el botón para reintentar. */}
+      {state.message && (
+        <p className="form-message error" role="alert" tabIndex={-1}>
+          {state.message}
+        </p>
+      )}
       <SubmitButton>{task ? "Guardar cambios" : "Agregar tarea"}</SubmitButton>
     </form>
   );
