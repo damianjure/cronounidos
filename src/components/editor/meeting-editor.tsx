@@ -1855,14 +1855,7 @@ export function MeetingEditor({
                               <input
                                 value={s.title}
                                 onChange={(e) =>
-                                  edit({
-                                    subactivities: active.subactivities.map(
-                                      (v, j) =>
-                                        j === i
-                                          ? { ...v, title: e.target.value }
-                                          : v,
-                                    ),
-                                  })
+                                  editSub(i, { title: e.target.value })
                                 }
                               />
                             </label>
@@ -1874,18 +1867,8 @@ export function MeetingEditor({
                                   min={0}
                                   value={s.offsetSeconds}
                                   onChange={(e) =>
-                                    edit({
-                                      subactivities: active.subactivities.map(
-                                        (v, j) =>
-                                          j === i
-                                            ? {
-                                                ...v,
-                                                offsetSeconds: Number(
-                                                  e.target.value,
-                                                ),
-                                              }
-                                            : v,
-                                      ),
+                                    editSub(i, {
+                                      offsetSeconds: Number(e.target.value),
                                     })
                                   }
                                 />
@@ -1897,18 +1880,8 @@ export function MeetingEditor({
                                   min={0}
                                   value={s.durationSeconds}
                                   onChange={(e) =>
-                                    edit({
-                                      subactivities: active.subactivities.map(
-                                        (v, j) =>
-                                          j === i
-                                            ? {
-                                                ...v,
-                                                durationSeconds: Number(
-                                                  e.target.value,
-                                                ),
-                                              }
-                                            : v,
-                                      ),
+                                    editSub(i, {
+                                      durationSeconds: Number(e.target.value),
                                     })
                                   }
                                 />
@@ -1919,17 +1892,7 @@ export function MeetingEditor({
                               <select
                                 value={s.teamId ?? ""}
                                 onChange={(e) =>
-                                  edit({
-                                    subactivities: active.subactivities.map(
-                                      (v, j) =>
-                                        j === i
-                                          ? {
-                                              ...v,
-                                              teamId: e.target.value || null,
-                                            }
-                                          : v,
-                                    ),
-                                  })
+                                  editSub(i, { teamId: e.target.value || null })
                                 }
                               >
                                 <option value="">
@@ -1966,14 +1929,7 @@ export function MeetingEditor({
                                 value={s.notes}
                                 rows={2}
                                 onChange={(e) =>
-                                  edit({
-                                    subactivities: active.subactivities.map(
-                                      (v, j) =>
-                                        j === i
-                                          ? { ...v, notes: e.target.value }
-                                          : v,
-                                    ),
-                                  })
+                                  editSub(i, { notes: e.target.value })
                                 }
                               />
                             </label>
