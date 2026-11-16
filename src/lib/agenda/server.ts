@@ -172,26 +172,34 @@ export async function loadAgenda(id: string): Promise<Agenda> {
   ]);
   if (revision.error || blocks.error)
     throw new Error("No se pudo cargar el cronograma autorizado.");
-  // The preacher comes only from message_preachers, which already hides the
-  // name from whoever may not see it. If it cannot be read, no name is shown.
-  const preachers = preacherRows.safeParse(
-    (await a.client.rpc("message_preachers", { p_org: a.orgId })).data,
-  );
-  const preacherByMessage = new Map(
-    (preachers.success ? preachers.data : []).map((p) => [p.messageId, p]),
-  );
   if (!revision.data) notFound();
   const r = revision.data;
   // «Mío / Mi equipo» only exists for an account linked to a person. The user's
   // own client reads only their own memberships (RLS), nothing about others.
   const personId = (own.data?.person_id as string | null | undefined) ?? null;
+  // MC-8: preachers, memberships and relevance do not depend on each other
+  // (only on `personId`), so they go in one round.
+  const [preacherRead, memberships, relevance] = await Promise.all([
+    // The preacher comes only from message_preachers, which already hides the
+    // name from whoever may not see it. If it cannot be read, no name is shown.
+    a.client.rpc("message_preachers", { p_org: a.orgId }),
+    personId
+      ? a.client
+          .from("team_memberships")
+          .select("team_id")
+          .eq("org_id", a.orgId)
+          .eq("person_id", personId)
+      : null,
+    // Facts about the caller only; a plain member cannot read the assignment
+    // links this would otherwise need.
+    personId ? a.client.rpc("get_agenda_relevance", { p_meeting: id }) : null,
+  ]);
+  const preachers = preacherRows.safeParse(preacherRead.data);
+  const preacherByMessage = new Map(
+    (preachers.success ? preachers.data : []).map((p) => [p.messageId, p]),
+  );
   let viewer: AgendaViewer | null = null;
-  if (personId) {
-    const memberships = await a.client
-      .from("team_memberships")
-      .select("team_id")
-      .eq("org_id", a.orgId)
-      .eq("person_id", personId);
+  if (personId && memberships) {
     if (memberships.error)
       throw new Error("No se pudieron consultar tus equipos.");
     viewer = {
@@ -199,13 +207,8 @@ export async function loadAgenda(id: string): Promise<Agenda> {
       teamIds: memberships.data.map((row) => row.team_id as string),
     };
   }
-  // Facts about the caller only; a plain member cannot read the assignment
-  // links this would otherwise need.
   const facts = new Map<string, AgendaFacts>();
-  if (viewer) {
-    const relevance = await a.client.rpc("get_agenda_relevance", {
-      p_meeting: id,
-    });
+  if (viewer && relevance) {
     if (relevance.error)
       throw new Error("No se pudo calcular qué actividades son tuyas.");
     for (const row of agendaFactRows.parse(relevance.data))
