@@ -35,7 +35,7 @@ it("reads every token of the real file", () => {
   const real = readFileSync("src/app/tokens.css", "utf8");
   const names = tokenGroups(real).flatMap((g) => g.tokens.map((t) => t.name));
   expect(names).toContain("--accent");
-  expect(names).toContain("--scrim-sheet");
+  expect(names).toContain("--scrim");
   expect(new Set(names).size).toBe(names.length);
 });
 

@@ -79,7 +79,7 @@ Definidas en `tokens.css` (30/10/2026). En `globals.css` ya se usan donde el val
 | Interlínea | 1,2 · 1,35 · 1,4 · 1,55 | `--leading-tight/snug/ui/body` |
 | Pesos | 400, 600, 700 | `--weight-regular/strong/bold` |
 | Espaciado | 4, 8, 12, 16, 24, 32, 48 px (dentro del componente 8–16, entre componentes 24, entre secciones 32 móvil / 48 escritorio) | `--space-1…7` |
-| Radios | 8, 12 px y píldora | `--radius-sm`, `--radius`, `--radius-pill` |
+| Radios | 8, 12 px y píldora; modales, hojas y toast comparten `--radius-dialog` | `--radius-sm`, `--radius`, `--radius-pill`, `--radius-dialog` |
 
 **Pendiente: valores sueltos que cambiarían el diseño** y por eso se resuelven uno por uno, mirando la pantalla:
 
@@ -123,7 +123,7 @@ Anchuras, puntos de ruptura y columnas exactas se verifican en código y ventana
 
 ## Elevation & Depth
 
-Fondos neutros, paneles claros y separación sobria. La profundidad no debe competir con tareas, horarios o controles. No se aprobaron gradientes decorativos, texturas ni sombras concretas: algunos son efectos incidentales de las imágenes. Las sombras vigentes son los tokens `--shadow-*` y los velos `--scrim-*`.
+Fondos neutros, paneles claros y separación sobria. La profundidad no debe competir con tareas, horarios o controles. No se aprobaron gradientes decorativos, texturas ni sombras concretas: algunos son efectos incidentales de las imágenes. Las sombras vigentes son los tokens `--shadow-*`; hay un solo velo, `--scrim`, para todo modal, hoja y selector. El toast se posiciona con `--toast-top` (debajo de la barra superior). Todo esto se cambia únicamente en `src/app/tokens.css`.
 
 ## Shapes
 

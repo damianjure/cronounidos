@@ -33,6 +33,10 @@
   --radius: 12px;
   --radius-sm: 8px;
   --radius-pill: 999px;
+  /* Modals, sheets, pickers and toasts share this one corner radius. */
+  --radius-dialog: var(--radius);
+  /* Toast sits just under the top bar, centered; offset = bar height + gap. */
+  --toast-top: 72px;
   /* Spacing (4px grid) and type scale; 14px is the floor for secondary text. */
   --space-1: 4px;
   --space-2: 8px;
@@ -138,9 +142,8 @@
   --shadow-soft: #0002;
   --shadow-medium: #0003;
   --shadow-strong: #0004;
-  --scrim-picker: #101315aa;
-  --scrim-sheet: rgb(0 0 0 / 55%);
-  --scrim-confirm: #0009;
+  /* One veil for every modal, sheet and picker. */
+  --scrim: rgb(0 0 0 / 55%);
   /* Paper: print and the shareable program always read as paper. */
   --paper: #fff;
   --paper-ink: #000;

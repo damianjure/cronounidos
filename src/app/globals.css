@@ -1604,7 +1604,7 @@ h1 {
 .block-picker {
   margin: auto;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-dialog);
   padding: var(--space-5);
   background: var(--panel);
   color: var(--text);
@@ -1613,7 +1613,7 @@ h1 {
   overflow-y: auto;
 }
 .block-picker::backdrop {
-  background: var(--scrim-picker);
+  background: var(--scrim);
 }
 .block-picker .field {
   margin-block: var(--space-4);
@@ -2072,7 +2072,7 @@ a.directory-chip {
   max-height: 94dvh;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 20px 20px 0 0;
+  border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
   background: var(--panel);
   color: var(--text);
   overflow: hidden;
@@ -2082,7 +2082,7 @@ a.directory-chip {
   flex-direction: column;
 }
 .detail-sheet::backdrop {
-  background: var(--scrim-sheet);
+  background: var(--scrim);
 }
 .detail-sheet-header {
   display: flex;
@@ -2791,7 +2791,7 @@ h3 {
   position: fixed;
   inset: 0;
   z-index: var(--z-scrim);
-  background: var(--scrim-confirm);
+  background: var(--scrim);
 }
 .confirm-dialog,
 .team-request-dialog {
@@ -2803,7 +2803,7 @@ h3 {
   gap: var(--space-3);
   padding: var(--space-5);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-dialog);
   background: var(--panel);
   color: var(--text);
   box-shadow: 0 16px 40px var(--shadow-strong);
@@ -2844,7 +2844,7 @@ h3 {
   max-height: min(80dvh, 640px);
 }
 .team-request-dialog::backdrop {
-  background: var(--scrim-confirm);
+  background: var(--scrim);
 }
 .team-request-dialog h2 {
   font-size: var(--text-lg);
@@ -4217,7 +4217,7 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 
 /* ---- Wireframes: activity sheet ---- */
 .detail-sheet {
-  border-radius: var(--radius) var(--radius) 0 0;
+  border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
 }
 .detail-sheet-header {
   align-items: flex-start;
@@ -4486,7 +4486,7 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   position: fixed;
   inset: 0;
   z-index: var(--z-scrim);
-  background: var(--scrim-sheet);
+  background: var(--scrim);
 }
 .schedule-filter-sheet {
   position: fixed;
