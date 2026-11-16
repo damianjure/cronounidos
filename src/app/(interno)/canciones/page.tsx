@@ -166,7 +166,9 @@ export default async function Songs({
     ids.length
       ? a.client.from("songs").select("id,bpm,lyrics_url").in("id", ids)
       : Promise.resolve({ data: [], error: null }),
-    a.client.rpc("song_last_played", { p_org: a.orgId }),
+    ids.length
+      ? a.client.rpc("song_last_played", { p_org: a.orgId, p_ids: ids })
+      : Promise.resolve({ data: [], error: null }),
     ids.length
       ? a.client.rpc("library_song_meta", { p_org: a.orgId, p_ids: ids })
       : Promise.resolve({ data: [], error: null }),

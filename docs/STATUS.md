@@ -6,6 +6,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### MC-7 y MC-10 · conteos livianos — 16/11/2026
+Migración `20261203170000` (aplicada en producción): `/repertorio` pide los conteos con una sola llamada que no trae letras ni cifrados (MC-7), y `/canciones` pide la última vez tocada solo de las canciones que muestra (MC-10).
+
 ### COMP-8 · PDF de equipo con las personas de la versión publicada — 16/11/2026
 La migración `20261203160000_published_block_people.sql` (aplicada en producción) guarda, al publicar, el nombre y el rol de las personas de cada bloque; el PDF de equipo lee esa copia en vez de las asignaciones vivas. Un Responsable de área sin permiso `assign` ahora ve las personas. Lo ya publicado se copió con lo vigente al aplicar. Subactividades: siguen vivas.
 
