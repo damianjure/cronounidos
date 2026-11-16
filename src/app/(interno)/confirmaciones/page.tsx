@@ -208,9 +208,11 @@ export default async function Confirmations({
   if (access.state !== "approved") return null;
   const query = await searchParams;
   if (query.meeting && !z.uuid().safeParse(query.meeting).success) notFound();
-  const proposalsResult = await access.client.rpc(
-    "my_live_replacement_proposals",
-  );
+  // CONF-11: the proposals and the meeting list do not depend on each other.
+  const [proposalsResult, { data, error }] = await Promise.all([
+    access.client.rpc("my_live_replacement_proposals"),
+    access.client.rpc("confirmation_meetings", { p_org: access.orgId }),
+  ]);
   const proposals = (
     Array.isArray(proposalsResult.data) ? proposalsResult.data : []
   ) as {
@@ -220,26 +222,22 @@ export default async function Confirmations({
     role_name: string;
     original_name: string;
   }[];
-  const { data, error } = await access.client.rpc("confirmation_meetings", {
-    p_org: access.orgId,
-  });
   if (error) throw new Error("No se pudieron consultar las confirmaciones.");
   const meetings = confirmationMeetingList.parse(data);
   const selected = query.meeting ?? meetings[0]?.id;
   let snapshot = null;
   let canStaff = false;
   if (selected) {
-    const response = await access.client.rpc("get_meeting_confirmations", {
-      p_meeting: selected,
-    });
+    // Same round: the snapshot and the staffing check only need the meeting.
+    const [response, staff] = await Promise.all([
+      access.client.rpc("get_meeting_confirmations", { p_meeting: selected }),
+      access.client.rpc("get_meeting_staffing", { p_meeting: selected }),
+    ]);
     if (response.error) {
       if (response.error.message.includes("Forbidden")) notFound();
       throw new Error("No se pudieron consultar las asignaciones.");
     }
     snapshot = confirmationSnapshot.parse(response.data);
-    const staff = await access.client.rpc("get_meeting_staffing", {
-      p_meeting: selected,
-    });
     if (staff.error && !staff.error.message.includes("Forbidden"))
       throw new Error("No se pudieron verificar los permisos de puestos.");
     canStaff = !staff.error;
