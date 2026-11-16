@@ -77,6 +77,8 @@ export function ProgramInvitations({
             id={`${id}-email`}
             name="email"
             type="email"
+            autoComplete="off"
+            spellCheck={false}
             required
             maxLength={254}
             defaultValue={defaultEmail}

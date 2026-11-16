@@ -9,6 +9,7 @@ import {
   timingRows,
 } from "@/lib/reports";
 import { ARGENTINA_ZONE } from "@/lib/schedule-list";
+import { coveragePercent } from "@/lib/staffing/coverage";
 type Report = {
   teams: { team: string; required: number; confirmed: number }[];
   people: { person: string; assignments: number; declined: number }[];
@@ -24,8 +25,11 @@ const ranOf = (actual: number, planned: number) =>
   actual < 180 && planned < 180
     ? `${actual} de ${planned} min`
     : `${durationLabel(actual)} de ${durationLabel(planned)}`;
-const percent = (part: number, total: number) =>
-  total ? `${Math.round((part / total) * 100)}%` : "—";
+// Same rule as the calendar, the matrix and the Puestos bar (rounds down).
+const percent = (part: number, total: number) => {
+  const value = coveragePercent(part, total);
+  return value === null ? "—" : `${value}%`;
+};
 type Figure = { state: "ok" | "warn" | "bad" | "none"; text: string };
 // Every figure carries its own sentence; color is only a reinforcement.
 function figures(report: Report): Figure[] {

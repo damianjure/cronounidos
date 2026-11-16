@@ -22,7 +22,7 @@ export function CrossTeamRequest({
         persona tiene que aceptar.
       </p>
       <form action={action} className="auth-form">
-        <label>
+        <label className="field">
           Persona
           <select name="person" required defaultValue="">
             <option value="" disabled>
@@ -35,7 +35,7 @@ export function CrossTeamRequest({
             ))}
           </select>
         </label>
-        <label>
+        <label className="field">
           Equipo
           <select name="team" required defaultValue="">
             <option value="" disabled>
@@ -48,7 +48,7 @@ export function CrossTeamRequest({
             ))}
           </select>
         </label>
-        <label>
+        <label className="field">
           Nota (opcional)
           <textarea name="note" maxLength={NOTE_MAX} rows={2} />
         </label>

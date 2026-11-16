@@ -23,6 +23,7 @@ vi.mock("react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react")>()),
   useActionState: () => [m.state.current, vi.fn(), false],
 }));
+import { revalidatePath } from "next/cache";
 import { saveCatalogItem } from "../src/app/(interno)/cronograma/contenidos/actions";
 import { saveAreaTask } from "../src/app/(interno)/mi-area/actions";
 import { CatalogForm } from "../src/components/catalog/catalog-form";
@@ -123,6 +124,16 @@ it("task saved but due date failed: returns the task id", async () => {
   const result = await saveAreaTask({ message: "" }, taskForm());
   expect(result).toMatchObject({ savedId: taskId });
   expect(result.message).toMatch(/no se crea otra tarea/);
+});
+it("task saved but due date failed: the area list is refreshed so the task shows", async () => {
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "save_area_task"
+      ? { data: taskId, error: null }
+      : { data: null, error: { message: "boom" } },
+  );
+  vi.mocked(revalidatePath).mockClear();
+  await saveAreaTask({ message: "" }, taskForm());
+  expect(revalidatePath).toHaveBeenCalledWith("/mi-area");
 });
 it("the retry sends p_task so the task is updated, not duplicated", async () => {
   m.rpc.mockResolvedValue({ data: taskId, error: null });

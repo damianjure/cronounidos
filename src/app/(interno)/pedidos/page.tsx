@@ -1,6 +1,6 @@
 import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
-import { dateLabel } from "@/lib/date-label";
+import { dateLabel, meetingOptionLabel } from "@/lib/date-label";
 import { errorText } from "@/lib/music/errors";
 import { requestList } from "@/lib/music/repertoire";
 import { answerRequest, sendRequest } from "./actions";
@@ -129,7 +129,7 @@ export default async function Requests({
               <select name="meetingId" required>
                 {(meetings.data ?? []).map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.title} · {dateLabel(m.date)}
+                    {meetingOptionLabel(m.date, m.title)}
                   </option>
                 ))}
               </select>

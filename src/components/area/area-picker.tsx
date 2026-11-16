@@ -50,6 +50,11 @@ export function AreaPicker({
           aria-describedby={hint}
           onChange={apply}
         >
+          {/* Sin reunión abierta (el enlace pedía otra que no se pudo abrir):
+              el selector no debe mostrar otra como si fuera la elegida. */}
+          {!meeting && meetings.length > 0 && (
+            <option value="">Elegí una reunión</option>
+          )}
           {meetings.map((m) => (
             <option key={m.id} value={m.id}>
               {meetingOptionLabel(m.date, m.title)}

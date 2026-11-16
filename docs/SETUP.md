@@ -16,7 +16,7 @@ Los recuentos de migraciones, pruebas y pendientes en los checkpoints siguientes
 
 ## 1. Entorno local
 
-Node.js 24 LTS, npm y Supabase CLI. Se verificó con CLI 2.101.0. Docker debe estar iniciado para usar el stack completo de Supabase. En este host Colima ya funciona; `supabase start` completo chocó con el bind mount del socket Docker del servicio opcional `vector`, pero `supabase start --exclude vector` levantó el resto de servicios necesarios. No usar `db reset` en el entorno local ya probado si se desea conservar sus cuentas ficticias.
+Node.js 24 LTS, npm y Supabase CLI. Se verificó con CLI 2.101.0. Docker debe estar iniciado para usar el stack completo de Supabase. Con Colima hay que exportar `DOCKER_HOST=unix://$HOME/.colima/default/docker.sock` antes de `supabase start`; sin eso falla con «no such file or directory» en `/var/run/docker.sock`. `supabase/config.toml` usa `[local_smtp]` (antes `[inbucket]`, que la CLI 3.x rechaza); se verificó con las CLI 2.121 y 3.2 (`supabase status`). En este host Colima ya funciona; `supabase start` completo chocó con el bind mount del socket Docker del servicio opcional `vector`, pero `supabase start --exclude vector` levantó el resto de servicios necesarios. No usar `db reset` en el entorno local ya probado si se desea conservar sus cuentas ficticias.
 
 El paso de copia siguiente conserva un `.env.local` existente; no reemplazarlo sin respaldo y autorización.
 
