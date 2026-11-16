@@ -46,13 +46,13 @@ Origen general: [informe de la pasada](informes/PASADA-ANDROID-2026-11-14.md) y 
 
 ## Alcance del arreglo
 
-- [ ] **Otros borrados sin confirmar** (`code-review`, altura; `simplify`). Siguen borrando de un toque: «Eliminar plantilla» de bloque, «Eliminar tipo» y «Eliminar» en `src/app/(interno)/cronograma/catalogos/page.tsx`. Conviene un camino común (opción `confirm` en los botones «danger» o una lista de acciones destructivas con su test) en vez de envolver formularios uno por uno.
+- [x] **Otros borrados sin confirmar** (`code-review`, altura; `simplify`). Siguen borrando de un toque: «Eliminar plantilla» de bloque, «Eliminar tipo» y «Eliminar» en `src/app/(interno)/cronograma/catalogos/page.tsx`. Conviene un camino común (opción `confirm` en los botones «danger» o una lista de acciones destructivas con su test) en vez de envolver formularios uno por uno. **Resuelto (15/11/2026, #228):** los tres botones ya están en `ConfirmForm` y los borrados del servidor exigen `confirmed` (`tests/destructive-needs-confirmed.test.ts`).
 
 ## Limpieza
 
 - [ ] **Un diálogo por integrante** (`code-review`, eficiencia; `simplify`). En `src/app/(interno)/personas/page.tsx` hay un `ConfirmForm` por integrante y por equipo, cada uno con su propio estado de diálogo. Probar con un solo diálogo compartido por la lista.
-- [ ] **Texto duplicado** (`simplify`). Las consecuencias de «Quitar del equipo» están en la descripción del diálogo y en el párrafo visible de abajo. Dejar una constante.
-- [ ] **Simplificar `ConfirmForm`** (`simplify`). El reinicio de `approved.current` está dos veces (al inicio de `onSubmit` y en el `finally`), y el cast `submitter as HTMLElement | undefined` es innecesario.
+- [x] **Texto duplicado** (`simplify`). Las consecuencias de «Quitar del equipo» están en la descripción del diálogo y en el párrafo visible de abajo. Dejar una constante. **Hecho (15/11/2026):** constante `REMOVE_FROM_TEAM_NOTE` en `personas/page.tsx` para el diálogo y el párrafo.
+- [x] **Simplificar `ConfirmForm`** (`simplify`). El reinicio de `approved.current` está dos veces (al inicio de `onSubmit` y en el `finally`), y el cast `submitter as HTMLElement | undefined` es innecesario. **Obsoleto (15/11/2026):** tras T1 el reinicio ya está solo en el `finally` de `createConfirmSubmit` y el cast antiguo no existe.
 
 ## Ya resuelto en el mismo commit
 

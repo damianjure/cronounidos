@@ -72,6 +72,10 @@ function DeleteForm({
   );
 }
 
+// «Quitar del equipo»: one text for the dialog and the paragraph under the button.
+const REMOVE_FROM_TEAM_NOTE =
+  "Se quitan sus asignaciones futuras de este equipo y se avisa al Responsable y a Programa. Conserva su cuenta y sus otros equipos.";
+
 export const metadata = { title: "Personas y equipos" };
 
 export default async function People({
@@ -463,8 +467,7 @@ export default async function People({
                                   action={removeTeamMember}
                                   confirm={{
                                     title: "¿Quitar del equipo?",
-                                    description:
-                                      "Se quitan sus asignaciones futuras de este equipo y se avisa al Responsable y a Programa. Conserva su cuenta y sus otros equipos.",
+                                    description: REMOVE_FROM_TEAM_NOTE,
                                     confirmLabel: "Quitar del equipo",
                                   }}
                                 >
@@ -482,10 +485,7 @@ export default async function People({
                                     Quitar del equipo
                                   </SubmitButton>
                                   <p className="muted">
-                                    Conserva su cuenta y sus otros equipos; se
-                                    quitan sus asignaciones futuras de este
-                                    equipo y se avisa al Responsable y a
-                                    Programa.
+                                    {REMOVE_FROM_TEAM_NOTE}
                                   </p>
                                 </ConfirmForm>
                               </details>
