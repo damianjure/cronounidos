@@ -3,7 +3,13 @@ const m = vi.hoisted(() => ({ context: vi.fn(), rpc: vi.fn() }));
 vi.mock("@/lib/editor/server", () => ({ editorContext: m.context }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
-import { createMeeting } from "../src/app/(interno)/cronograma/actions";
+import {
+  createMeeting,
+  duplicateMeeting,
+  readEditorSnapshot,
+  returnReview,
+  submitForReview,
+} from "../src/app/(interno)/cronograma/actions";
 
 const template = "33333333-3333-4333-8333-333333333333";
 const call = (name: string) =>
@@ -88,4 +94,45 @@ it("an invalid series name still reports its field error", async () => {
   );
   expect(result.fieldErrors).toHaveProperty("seriesName");
   expect(call("create_meeting_series")).toBe(0);
+});
+
+// CRONO-5: an unreadable answer is a value, never a throw. Where the write
+// already happened the message says so, so nobody retries into a duplicate.
+const id = "55555555-5555-4555-8555-555555555555";
+it("create: an unreadable answer says the meeting exists", async () => {
+  reply({
+    meeting_time_overlaps: { data: [], error: null },
+    create_editor_meeting: { data: { nope: 1 }, error: null },
+  });
+  const result = await createMeeting({ message: "" }, form());
+  expect(result.message).toMatch(/se creó/);
+});
+it("duplicate: invalid input and unreadable answers are values", async () => {
+  await expect(
+    duplicateMeeting("not-a-uuid", {} as never, {} as never),
+  ).resolves.toMatchObject({ ok: false });
+  const metadata = {
+    title: "Copia",
+    date: "2029-11-11",
+    startLocalTime: "10:00",
+    timezone: "America/Argentina/Buenos_Aires",
+    meetingTypeId: null,
+    seriesId: null,
+  };
+  reply({ duplicate_editor_meeting: { data: { nope: 1 }, error: null } });
+  const result = await duplicateMeeting(id, metadata, {} as never);
+  expect(result).toMatchObject({ ok: false });
+});
+it("read snapshot: an unreadable answer is a value", async () => {
+  reply({ get_editor_snapshot: { data: { nope: 1 }, error: null } });
+  await expect(readEditorSnapshot(id)).resolves.toMatchObject({ ok: false });
+});
+it("review actions: bad input and unreadable answers are values", async () => {
+  await expect(submitForReview("x", 1)).resolves.toMatchObject({ ok: false });
+  await expect(submitForReview(id, 0)).resolves.toMatchObject({ ok: false });
+  await expect(returnReview("x", "motivo")).resolves.toMatchObject({
+    ok: false,
+  });
+  reply({ get_meeting_review: { data: "???", error: null } });
+  await expect(submitForReview(id, 1)).resolves.toMatchObject({ ok: false });
 });

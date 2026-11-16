@@ -22,6 +22,8 @@ import {
   type CopyOptions,
   type Metadata,
 } from "@/lib/editor/model";
+const UNREADABLE_SNAPSHOT =
+  "No se pudo leer la respuesta del servidor. Recargá para ver el estado actual.";
 type EditorResult =
   { ok: true; snapshot: EditorSnapshot } | { ok: false; message: string };
 // editorContext throws readable messages (lost session or permission); keep
@@ -91,7 +93,9 @@ export async function readEditorSnapshot(
     },
   );
   if (error) return { ok: false, message: readableError(error) };
-  return { ok: true, snapshot: snapshotSchema.parse(data) };
+  const read = snapshotSchema.safeParse(data);
+  if (!read.success) return { ok: false, message: UNREADABLE_SNAPSHOT };
+  return { ok: true, snapshot: read.data };
 }
 // V2 · etapa 7: lo que la ventana de publicación muestra. Una lectura fallida
 // no se disfraza de «sin pendientes»: el editor pide reintentar antes de publicar.
@@ -166,7 +170,14 @@ async function readReview(
     p_meeting: meetingId,
   });
   if (error) return { ok: false, message: readableError(error) };
-  return { ok: true, review: reviewSchema.parse(data) };
+  const review = reviewSchema.safeParse(data);
+  if (!review.success)
+    return {
+      ok: false,
+      message:
+        "No se pudo leer el estado de la revisión. Recargá para ver el estado actual.",
+    };
+  return { ok: true, review: review.data };
 }
 // «Enviar a revisión»: the draft must be saved (version) and the database
 // decides who may send it. Errors travel as values like saveMeeting.
@@ -174,8 +185,11 @@ export async function submitForReview(
   meetingId: string,
   version: number,
 ): Promise<ReviewResult> {
-  z.uuid().parse(meetingId);
-  z.number().int().positive().parse(version);
+  if (
+    !z.uuid().safeParse(meetingId).success ||
+    !z.number().int().positive().safeParse(version).success
+  )
+    return { ok: false, message: "Datos inválidos." };
   const editor = await editorAccess();
   if (!editor.ok) return editor;
   const { error } = await editor.access.client.rpc(
@@ -190,7 +204,8 @@ export async function returnReview(
   meetingId: string,
   reason: string,
 ): Promise<ReviewResult> {
-  z.uuid().parse(meetingId);
+  if (!z.uuid().safeParse(meetingId).success)
+    return { ok: false, message: "Reunión inválida." };
   const text = z.string().trim().min(1).max(500).safeParse(reason);
   if (!text.success)
     return { ok: false, message: "Escribí el motivo de la devolución." };
@@ -209,9 +224,12 @@ export async function duplicateMeeting(
   metadata: Metadata,
   options: CopyOptions,
 ): Promise<EditorResult> {
-  z.uuid().parse(sourceId);
-  metadataSchema.parse(metadata);
-  copyOptionsSchema.parse(options);
+  if (
+    !z.uuid().safeParse(sourceId).success ||
+    !metadataSchema.safeParse(metadata).success ||
+    !copyOptionsSchema.safeParse(options).success
+  )
+    return { ok: false, message: "Los datos de la copia no son válidos." };
   const editor = await editorAccess();
   if (!editor.ok) return editor;
   const { data, error } = await editor.access.client.rpc(
@@ -223,7 +241,16 @@ export async function duplicateMeeting(
     },
   );
   if (error) return { ok: false, message: readableError(error) };
-  return { ok: true, snapshot: snapshotSchema.parse(data) };
+  // The copy is already stored: say so instead of throwing, or a retry would
+  // make a second one.
+  const copy = snapshotSchema.safeParse(data);
+  if (!copy.success)
+    return {
+      ok: false,
+      message:
+        "La copia se creó, pero no se pudo leer su respuesta. Buscala en Reuniones antes de volver a copiar.",
+    };
+  return { ok: true, snapshot: copy.data };
 }
 export async function createMeeting(
   _previous: FormResult,
@@ -411,7 +438,13 @@ export async function createMeeting(
         "Ya hay una reunión creada desde esta reunión habitual para esa fecha. Puede ser un duplicado.",
       fieldErrors: { duplicate: duplicate.meetingId },
     };
-  const snapshot = snapshotSchema.parse(data);
+  const created = snapshotSchema.safeParse(data);
+  if (!created.success)
+    return {
+      message:
+        "La reunión se creó, pero no se pudo leer la respuesta. Buscala en Reuniones antes de crear otra.",
+    };
+  const snapshot = created.data;
   if (template) {
     // «Copiarlas» is the default; the area tasks always arrive empty (A18).
     const copied = await a.client.rpc("copy_template_area_prep", {
