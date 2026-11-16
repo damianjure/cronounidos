@@ -2,7 +2,6 @@ import { nameCollisions } from "@/lib/account-labels";
 import { PERMISSION_OPTIONS, permissionLabel } from "@/lib/permission-labels";
 import { loadTeamRequestInbox } from "@/lib/team-request-inbox";
 import { TeamRequestInbox } from "@/components/team-request-inbox";
-import { notFound } from "next/navigation";
 import { Avatar } from "@/components/avatar";
 import { initials } from "@/lib/avatar";
 import { avatarUrls } from "@/lib/profile-photo";
@@ -12,7 +11,7 @@ import {
   DirectoryRequestControls,
   InvitationActions,
 } from "@/components/directory/access-forms";
-import { requireAccess } from "@/lib/auth";
+import { requireAdminPage } from "@/lib/admin-page";
 import { SubmitButton } from "@/components/submit-button";
 import {
   DELIVERY_NOTE,
@@ -37,14 +36,8 @@ export default async function Admin({
 }: {
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
-  const a = await requireAccess();
-  if (a.state !== "approved") return null;
-  const { data: allowed, error: permError } = await a.client.rpc(
-    "has_permission",
-    { p_org: a.orgId, p_permission: "administer", p_team: null },
-  );
-  if (permError) throw new Error("No se pudieron verificar los permisos.");
-  if (!allowed) notFound();
+  const a = await requireAdminPage();
+  if (!a) return null;
   // ADM-4: every read below is independent of the others, so they go out in one
   // round; only the profile extras (which need the pending ids) follow.
   const [

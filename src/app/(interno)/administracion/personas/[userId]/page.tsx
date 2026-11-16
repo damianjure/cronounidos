@@ -3,7 +3,7 @@ import { AdminTabs } from "@/components/admin/admin-tabs";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { SubmitButton } from "@/components/submit-button";
-import { requireAccess } from "@/lib/auth";
+import { requireAdminPage } from "@/lib/admin-page";
 import {
   accessSummary,
   selectableLevels,
@@ -32,14 +32,8 @@ export default async function AdminMemberCard({
 }) {
   const { userId } = await params;
   if (!z.uuid().safeParse(userId).success) notFound();
-  const a = await requireAccess();
-  if (a.state !== "approved") return null;
-  const { data: allowed, error: permError } = await a.client.rpc(
-    "has_permission",
-    { p_org: a.orgId, p_permission: "administer", p_team: null },
-  );
-  if (permError) throw new Error("No se pudieron verificar los permisos.");
-  if (!allowed) notFound();
+  const a = await requireAdminPage();
+  if (!a) return null;
   const [member, people, teams, areaRoles, special, pastor, grants] =
     await Promise.all([
       a.client

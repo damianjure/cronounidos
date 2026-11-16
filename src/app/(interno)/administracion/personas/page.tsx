@@ -1,7 +1,6 @@
-import { notFound } from "next/navigation";
 import Link from "next/link";
 import { AdminTabs } from "@/components/admin/admin-tabs";
-import { requireAccess } from "@/lib/auth";
+import { requireAdminPage } from "@/lib/admin-page";
 import {
   levelLabel,
   specialRoleLabel,
@@ -19,14 +18,8 @@ export default async function AdminPeople({
 }: {
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
-  const a = await requireAccess();
-  if (a.state !== "approved") return null;
-  const { data: allowed, error: permError } = await a.client.rpc(
-    "has_permission",
-    { p_org: a.orgId, p_permission: "administer", p_team: null },
-  );
-  if (permError) throw new Error("No se pudieron verificar los permisos.");
-  if (!allowed) notFound();
+  const a = await requireAdminPage();
+  if (!a) return null;
   const [members, areaRoles, specials, pastors, teams] = await Promise.all([
     a.client
       .from("memberships")

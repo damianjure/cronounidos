@@ -13,11 +13,12 @@ import {
   type HistoryQuery,
 } from "@/lib/action-history";
 
+import { ARGENTINA_ZONE } from "@/lib/schedule-list";
 export const metadata = { title: "Historial" };
 
 const when = (iso: string) =>
   new Intl.DateTimeFormat("es-AR", {
-    timeZone: "America/Argentina/Buenos_Aires",
+    timeZone: ARGENTINA_ZONE,
     dateStyle: "short",
     timeStyle: "short",
   }).format(new Date(iso));

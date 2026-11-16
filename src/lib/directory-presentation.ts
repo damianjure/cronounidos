@@ -1,5 +1,11 @@
 export type DirectoryState = "all" | "active" | "inactive";
 export type DirectoryAccount = { status: string; approved: boolean };
+/** ADM-13: name order for the directory lists, ascending or descending, in Spanish. */
+export const byName =
+  (sort: string) => (a: { name: string }, b: { name: string }) =>
+    sort === "asc"
+      ? a.name.localeCompare(b.name, "es")
+      : b.name.localeCompare(a.name, "es");
 export function normalizeDirectorySearch(value: string) {
   return value
     .normalize("NFD")

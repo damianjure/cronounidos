@@ -236,6 +236,14 @@ export default async function Dashboard({
       /* shown as before */
     }
   }
+  // CONF-13: how many dates the person still has to answer (null if unknown).
+  const askedPending = asked.error
+    ? null
+    : Array.isArray(asked.data)
+      ? (asked.data as { answer?: string; auto_absence?: boolean }[]).filter(
+          (r) => r.answer === "pending" && !r.auto_absence,
+        ).length
+      : null;
   const steps = counts?.success
     ? onboardingSteps(counts.data, { linked })
     : personal && !dismissed
@@ -249,14 +257,7 @@ export default async function Dashboard({
                     row.status === "pending" &&
                     argentinaDate(new Date(row.starts_at)) >= today,
                 ).length,
-          pendingDates: asked.error
-            ? null
-            : Array.isArray(asked.data)
-              ? (
-                  asked.data as { answer?: string; auto_absence?: boolean }[]
-                ).filter((r) => r.answer === "pending" && !r.auto_absence)
-                  .length
-              : null,
+          pendingDates: askedPending,
           teamMembers,
         })
       : [];
@@ -340,11 +341,7 @@ export default async function Dashboard({
     task: "Tarea",
   };
   const askedFailed = !!asked.error;
-  const pendingDates = Array.isArray(asked.data)
-    ? (asked.data as { answer?: string; auto_absence?: boolean }[]).filter(
-        (r) => r.answer === "pending" && !r.auto_absence,
-      ).length
-    : 0;
+  const pendingDates = askedPending ?? 0;
   const todo = [
     ...(summaryFailed && nextMeeting
       ? [

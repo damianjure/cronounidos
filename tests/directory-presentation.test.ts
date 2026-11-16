@@ -69,3 +69,20 @@ itPage(
     expectPage(page).not.toMatch(/contacts\.find\(/);
   },
 );
+
+import { byName } from "@/lib/directory-presentation";
+import { ARGENTINA_ZONE } from "@/lib/schedule-list";
+itPage("ADM-13: orden por nombre en español y una sola zona horaria", () => {
+  const list = [{ name: "Úrsula" }, { name: "Ana" }, { name: "Ángel" }];
+  expectPage([...list].sort(byName("asc")).map((p) => p.name)).toEqual([
+    "Ana",
+    "Ángel",
+    "Úrsula",
+  ]);
+  expectPage([...list].sort(byName("desc")).map((p) => p.name)).toEqual([
+    "Úrsula",
+    "Ángel",
+    "Ana",
+  ]);
+  expectPage(ARGENTINA_ZONE).toBe("America/Argentina/Buenos_Aires");
+});
