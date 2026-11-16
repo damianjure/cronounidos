@@ -28,12 +28,17 @@ const render = async () => {
   return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
 };
 const mount = (views: Record<string, unknown>) => {
-  m.rpc.mockImplementation(async (_n: string, args: { p_meeting: string }) => {
-    const v = views[args.p_meeting];
-    return v === "error"
-      ? { data: null, error: { message: "Forbidden" } }
-      : { data: v, error: null };
-  });
+  m.rpc.mockImplementation(
+    async (_n: string, args: { p_meetings: string[] }) => ({
+      data: args.p_meetings.flatMap((id) => {
+        const v = views[id] as ReturnType<typeof music> | "error";
+        return v === "error"
+          ? []
+          : [{ meeting_id: id, shared: null, songs: v.items.length }];
+      }),
+      error: null,
+    }),
+  );
   m.access.mockResolvedValue({
     state: "approved",
     orgId: "org",
@@ -77,5 +82,8 @@ it("each upcoming meeting shows how many songs its repertoire has", async () => 
   // A meeting whose repertoire the caller cannot read just has no count.
   expect(html).toContain("Encuentro C");
   expect(html.match(/canci[oó]n/g)?.length).toBeLessThanOrEqual(3);
-  expect(m.rpc).toHaveBeenCalledWith("get_repertoire", { p_meeting: uuid(1) });
+  expect(m.rpc).toHaveBeenCalledTimes(1);
+  expect(m.rpc).toHaveBeenCalledWith("repertoire_song_counts", {
+    p_meetings: [uuid(1), uuid(2), uuid(3)],
+  });
 });

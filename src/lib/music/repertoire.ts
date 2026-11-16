@@ -109,14 +109,22 @@ export type RepertoireView = z.infer<typeof repertoireView>;
 export type MusicView = z.infer<typeof musicScope>;
 
 // «3 canciones» for the index; null when the repertoire cannot be read.
+// `songs` is null while a shared repertoire does not exist yet (`shared` false).
+export function songCountText(songs: number | null, shared: boolean | null) {
+  if (shared === false) return "Repertorio sin compartir";
+  if (songs === null) return null;
+  if (songs === 0) return "Sin canciones";
+  return `${songs} ${songs === 1 ? "canción" : "canciones"}`;
+}
+
 export function songCountLabel(view: RepertoireView | null) {
   if (!view) return null;
-  if (view.scope === "shared" && !view.shared)
-    return "Repertorio sin compartir";
-  const n =
-    view.scope === "shared" ? view.shared!.items.length : view.items.length;
-  if (n === 0) return "Sin canciones";
-  return `${n} ${n === 1 ? "canción" : "canciones"}`;
+  if (view.scope === "shared")
+    return songCountText(
+      view.shared ? view.shared.items.length : null,
+      !!view.shared,
+    );
+  return songCountText(view.items.length, null);
 }
 
 export const materialCapabilities = z.object({

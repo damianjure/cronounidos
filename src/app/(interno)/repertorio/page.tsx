@@ -2,11 +2,19 @@ import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { dateLabel } from "@/lib/date-label";
 import { EmptyState } from "@/components/empty-state";
-import { repertoireView, songCountLabel } from "@/lib/music/repertoire";
+import { z } from "zod";
+import { songCountText } from "@/lib/music/repertoire";
 import { argentinaDate } from "@/lib/schedule-list";
 
 // Entry point: upcoming meetings, each with the repertoire and the Material tab.
 // Each destination checks the caller's role itself.
+const countRows = z.array(
+  z.object({
+    meeting_id: z.string(),
+    shared: z.boolean().nullable(),
+    songs: z.number().nullable(),
+  }),
+);
 export const metadata = { title: "Repertorio y material" };
 
 export default async function Repertoire() {
@@ -22,17 +30,19 @@ export default async function Repertoire() {
     .order("date")
     .limit(12);
   if (found.error) throw new Error("No se pudieron cargar las reuniones.");
-  // Each call checks the caller's role itself; a refusal just leaves no count.
+  // One call for every meeting: repertoire_song_counts runs get_repertoire as the
+  // caller and returns only the counts, not lyrics, chords or notes (MC-7). A
+  // meeting the caller cannot read, or a failed call, just has no count.
+  const meetings = found.data ?? [];
+  const counted = meetings.length
+    ? await a.client.rpc("repertoire_song_counts", {
+        p_meetings: meetings.map((m) => m.id),
+      })
+    : { data: [], error: null };
+  const parsed = counted.error ? null : countRows.safeParse(counted.data);
   const counts = new Map<string, string | null>(
-    await Promise.all(
-      (found.data ?? []).map(async (m) => {
-        const view = await a.client.rpc("get_repertoire", { p_meeting: m.id });
-        const parsed = view.error ? null : repertoireView.safeParse(view.data);
-        return [
-          m.id,
-          songCountLabel(parsed?.success ? parsed.data : null),
-        ] as const;
-      }),
+    (parsed?.success ? parsed.data : []).map(
+      (row) => [row.meeting_id, songCountText(row.songs, row.shared)] as const,
     ),
   );
   return (
