@@ -54,8 +54,8 @@
   --text-xl: 1.75rem;
   --text-2xl: 2.25rem;
   /* Line height: display titles, item titles, compact UI text, reading text. */
-  --leading-tight: 1.2;
-  --leading-snug: 1.35;
+  --leading-tight: 1.15;
+  --leading-snug: 1.3;
   --leading-ui: 1.4;
   --leading-body: 1.55;
   /* Capas compartidas: velo + hoja/diálogo, y lo que va sobre todo (salto, barra de ruta). */
