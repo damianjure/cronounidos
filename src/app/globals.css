@@ -3638,7 +3638,8 @@ main p > a:only-child {
   min-height: 32px;
 }
 
-/* Diagnostics figures: a status color bar plus a sentence, never color alone. */
+/* Diagnostics figures: a status dot plus a sentence, never color alone
+   (DESIGN.md · Shapes: no side bars). */
 .diag-figures ul {
   list-style: none;
   margin: 0 0 var(--space-4);
@@ -3647,16 +3648,25 @@ main p > a:only-child {
   gap: var(--space-2);
 }
 .diag-figures li {
-  padding: var(--space-3) var(--space-4);
+  position: relative;
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-6);
   border: 1px solid var(--line);
-  border-left-width: 6px;
   border-radius: var(--radius-sm);
   background: var(--panel);
 }
-.diag-figures li[data-state="ok"] { border-left-color: var(--status-green); }
-.diag-figures li[data-state="warn"] { border-left-color: var(--status-yellow); }
-.diag-figures li[data-state="bad"] { border-left-color: var(--status-red); }
-.diag-figures li[data-state="none"] { border-left-color: var(--status-gray); }
+.diag-figures li::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 1.25em;
+  inset-inline-start: var(--space-4);
+  width: var(--dot-size);
+  height: var(--dot-size);
+  border-radius: var(--radius-pill);
+  background: var(--status-gray);
+}
+.diag-figures li[data-state="ok"]::before { background: var(--status-green); }
+.diag-figures li[data-state="warn"]::before { background: var(--status-yellow); }
+.diag-figures li[data-state="bad"]::before { background: var(--status-red); }
 /* Songs: «+ Agregar» is a closed sheet under the search; it opens with a new title or error. */
 .add-song > summary {
   cursor: pointer;
