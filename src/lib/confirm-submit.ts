@@ -10,6 +10,8 @@ type SubmitLike = {
   currentTarget: { requestSubmit: (submitter?: never) => void };
   nativeEvent: { submitter?: unknown };
 };
+// Sets the form's `confirmed` field ("1" once the person said yes, "" after).
+type Mark = (form: SubmitLike["currentTarget"], value: string) => void;
 
 // Submit handler for a form that asks first. The first submit is held back,
 // the dialog names the action and what it costs, and only a yes sends the same
@@ -19,6 +21,7 @@ type SubmitLike = {
 export function createConfirmSubmit(
   confirm: (options: ConfirmText & { cancelLabel: string }) => Promise<boolean>,
   options: ConfirmText,
+  mark?: Mark,
 ) {
   let approved = false;
   return async (event: SubmitLike) => {
@@ -32,12 +35,14 @@ export function createConfirmSubmit(
     const ok = await confirm({ cancelLabel: "Cancelar", ...options });
     if (!ok) return;
     approved = true;
+    mark?.(form, "1");
     try {
       form.requestSubmit(submitter as never);
     } finally {
       // If the browser refused to submit (validation), the next try must ask
       // again instead of skipping the dialog.
       approved = false;
+      mark?.(form, "");
     }
   };
 }

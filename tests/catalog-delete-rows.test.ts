@@ -21,6 +21,7 @@ const ID = "11111111-1111-4111-8111-111111111111";
 const form = () => {
   const f = new FormData();
   f.set("id", ID);
+  f.set("confirmed", "1");
   return f;
 };
 

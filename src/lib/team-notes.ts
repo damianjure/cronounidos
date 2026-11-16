@@ -46,6 +46,7 @@ export const noteErrorText: Record<string, string> = {
   mencion: "Solo podés mencionar a personas de los equipos elegidos.",
   reunion: "Esa reunión no está disponible para vincular.",
   datos: "Revisá el texto e intentá de nuevo.",
+  confirmar: "Confirmá la eliminación para continuar.",
 };
 export function noteErrorCode(message: string | undefined) {
   const m = message ?? "";

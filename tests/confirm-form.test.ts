@@ -76,3 +76,31 @@ describe("createConfirmSubmit", () => {
     expect(confirm.mock.calls[0][0].cancelLabel).toBe("Volver");
   });
 });
+
+describe("createConfirmSubmit marca confirmed (T1)", () => {
+  it("pone confirmed=1 solo mientras se reenvía y lo limpia después; cancelar no lo marca", async () => {
+    const mark = vi.fn();
+    const yes = createConfirmSubmit(
+      vi.fn().mockResolvedValue(true),
+      { title: "¿Eliminar?", confirmLabel: "Eliminar" },
+      mark,
+    );
+    const { form, event } = fakeSubmit();
+    const seen: string[] = [];
+    form.requestSubmit.mockImplementation(() => {
+      seen.push(String(mark.mock.calls.at(-1)?.[1]));
+    });
+    await yes(event);
+    expect(seen).toEqual(["1"]);
+    expect(mark.mock.calls.map((c) => c[1])).toEqual(["1", ""]);
+
+    const no = createConfirmSubmit(
+      vi.fn().mockResolvedValue(false),
+      { title: "¿Eliminar?", confirmLabel: "Eliminar" },
+      mark,
+    );
+    mark.mockClear();
+    await no(fakeSubmit().event);
+    expect(mark).not.toHaveBeenCalled();
+  });
+});

@@ -311,13 +311,15 @@ export function CatalogNotice() {
           ? "El recurso está en uso. Cambiá primero sus vínculos en un borrador."
           : error === "conflicto"
             ? "El recurso cambió. Recargá la página antes de intentar de nuevo."
-            : error === "datos"
-              ? "Revisá los datos enviados."
-              : error === "archivo"
-                ? "Elegí una imagen PNG/JPEG/WebP o PDF de hasta 5 MB."
-                : error === "subida"
-                  ? "No se pudo subir el archivo privado."
-                  : "No se pudo guardar el cambio."}
+            : error === "confirmar"
+              ? "Confirmá la eliminación para continuar."
+              : error === "datos"
+                ? "Revisá los datos enviados."
+                : error === "archivo"
+                  ? "Elegí una imagen PNG/JPEG/WebP o PDF de hasta 5 MB."
+                  : error === "subida"
+                    ? "No se pudo subir el archivo privado."
+                    : "No se pudo guardar el cambio."}
       </p>
     );
   return params.get("ok") ? (

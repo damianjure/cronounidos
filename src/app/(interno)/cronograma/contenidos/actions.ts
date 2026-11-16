@@ -1,5 +1,6 @@
 "use server";
 
+import { isConfirmed } from "@/lib/confirmed";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -193,6 +194,7 @@ export async function deleteCatalogItem(form: FormData) {
   const id = z.uuid().safeParse(form.get("id"));
   if (!kind.success || !id.success)
     redirect("/cronograma/contenidos?error=datos");
+  if (!isConfirmed(form)) redirect("/cronograma/contenidos?error=confirmar");
   const a = await editorContext();
   if (kind.data === "series") {
     const { error } = await a.client.rpc("delete_empty_series", {
