@@ -33,6 +33,33 @@ const noticeRow = z.object({
   assignment_id: z.uuid().nullable(),
   meeting_id: z.uuid(),
 });
+type NoticeAccess = Extract<
+  Awaited<ReturnType<typeof requireAccess>>,
+  { state: "approved" }
+>;
+type Notice = z.infer<typeof noticeRow> & { assignment_id: string };
+// Reads one notice the caller can see and requires it to be about an
+// assignment of an accepted kind; anything else is null (callers go back with error=datos).
+async function loadNotice(
+  access: NoticeAccess,
+  noticeId: string,
+  acceptKind: (kind: z.infer<typeof noticeKind>) => boolean,
+): Promise<Notice | null> {
+  const found = await access.client
+    .from("assignment_notifications")
+    .select("id,kind,assignment_id,meeting_id")
+    .eq("id", noticeId)
+    .maybeSingle();
+  const notice = noticeRow.safeParse(found.data);
+  if (
+    found.error ||
+    !notice.success ||
+    !notice.data.assignment_id ||
+    !acceptKind(notice.data.kind)
+  )
+    return null;
+  return { ...notice.data, assignment_id: notice.data.assignment_id };
+}
 function refresh(meetingId?: string) {
   for (const path of ["/avisos", "/inicio", "/confirmaciones"])
     revalidatePath(path);
@@ -54,20 +81,9 @@ export async function respondFromNotice(form: FormData) {
     );
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
-  const found = await access.client
-    .from("assignment_notifications")
-    .select("id,kind,assignment_id,meeting_id")
-    .eq("id", parsed.data.noticeId)
-    .maybeSingle();
-  const notice = noticeRow.safeParse(found.data);
-  if (
-    found.error ||
-    !notice.success ||
-    !notice.data.assignment_id ||
-    !canRespond(notice.data.kind)
-  )
-    return redirect("/avisos?error=datos");
-  const { meeting_id: meetingId, assignment_id: assignmentId } = notice.data;
+  const notice = await loadNotice(access, parsed.data.noticeId, canRespond);
+  if (!notice) return redirect("/avisos?error=datos");
+  const { meeting_id: meetingId, assignment_id: assignmentId } = notice;
   const current = await access.client.rpc("get_meeting_confirmations", {
     p_meeting: meetingId,
   });
@@ -91,7 +107,7 @@ export async function respondFromNotice(form: FormData) {
     access.client
       .from("assignment_notifications")
       .update({ read_at: new Date().toISOString() })
-      .eq("id", notice.data.id),
+      .eq("id", notice.id),
   );
   refresh(meetingId);
   return redirect(
@@ -129,21 +145,10 @@ export async function requestSwapFromNotice(form: FormData) {
   if (!parsed.success) return redirect("/avisos?error=datos");
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
-  const found = await access.client
-    .from("assignment_notifications")
-    .select("id,kind,assignment_id,meeting_id")
-    .eq("id", parsed.data.noticeId)
-    .maybeSingle();
-  const notice = noticeRow.safeParse(found.data);
-  if (
-    found.error ||
-    !notice.success ||
-    !notice.data.assignment_id ||
-    !canRespond(notice.data.kind)
-  )
-    return redirect("/avisos?error=datos");
+  const notice = await loadNotice(access, parsed.data.noticeId, canRespond);
+  if (!notice) return redirect("/avisos?error=datos");
   const { error } = await access.client.rpc("request_swap", {
-    p_assignment: notice.data.assignment_id,
+    p_assignment: notice.assignment_id,
     p_person: parsed.data.personId,
     p_note: parsed.data.note,
   });
@@ -157,7 +162,7 @@ export async function requestSwapFromNotice(form: FormData) {
             : "datos"
       }`,
     );
-  refresh(notice.data.meeting_id);
+  refresh(notice.meeting_id);
   return redirect("/avisos?ok=cambio");
 }
 export async function decideSwapFromNotice(form: FormData) {
@@ -169,23 +174,16 @@ export async function decideSwapFromNotice(form: FormData) {
     return redirect("/avisos?error=datos");
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
-  const found = await access.client
-    .from("assignment_notifications")
-    .select("id,kind,assignment_id,meeting_id")
-    .eq("id", noticeId.data)
-    .maybeSingle();
-  const notice = noticeRow.safeParse(found.data);
-  if (
-    found.error ||
-    !notice.success ||
-    notice.data.kind !== "planner_swap_request" ||
-    !notice.data.assignment_id
-  )
-    return redirect("/avisos?error=datos");
+  const notice = await loadNotice(
+    access,
+    noticeId.data,
+    (kind) => kind === "planner_swap_request",
+  );
+  if (!notice) return redirect("/avisos?error=datos");
   const pending = await access.client
     .from("swap_requests")
     .select("id")
-    .eq("assignment_id", notice.data.assignment_id)
+    .eq("assignment_id", notice.assignment_id)
     .eq("status", "pending")
     .maybeSingle();
   if (pending.error || !pending.data) return redirect("/avisos?error=resuelto");
@@ -204,7 +202,7 @@ export async function decideSwapFromNotice(form: FormData) {
             : "guardar"
       }`,
     );
-  refresh(notice.data.meeting_id);
+  refresh(notice.meeting_id);
   return redirect(
     `/avisos?ok=${decision.data === "approve" ? "aprobado" : "rechazado"}`,
   );

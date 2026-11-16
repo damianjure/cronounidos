@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireAccess } from "@/lib/auth";
+import { requireApprovedAccess, settle } from "@/lib/action-guards";
 import { appBaseUrl } from "@/lib/app-path";
 import { sendDirectoryInvitation } from "@/lib/directory-invitation";
 import { memberLinkUrl, referenceFromForm } from "@/lib/invitations";
@@ -19,8 +19,8 @@ export async function retryTeamInvitation(
   void _previous;
   const id = z.uuid().safeParse(form.get("requestId"));
   if (!id.success) return { message: "Invitación inválida." };
-  const a = await requireAccess();
-  if (a.state !== "approved") return { message: "Volvé a ingresar." };
+  const a = await requireApprovedAccess();
+  if (!a) return { message: "Volvé a ingresar." };
   const result = await sendDirectoryInvitation(
     a.client,
     a.orgId,
@@ -46,18 +46,16 @@ export async function createTeamLink(
       message:
         "Falta configurar la dirección de la aplicación: no se creó el enlace.",
     };
-  const a = await requireAccess();
-  if (a.state !== "approved") return { message: "Volvé a ingresar." };
-  const created = await a.client
-    .rpc("create_member_link", {
+  const a = await requireApprovedAccess();
+  if (!a) return { message: "Volvé a ingresar." };
+  const created = await settle(
+    a.client.rpc("create_member_link", {
       p_org: a.orgId,
       p_team: team.data,
       p_reference: referenceFromForm(form),
-    })
-    .then(
-      (r) => r,
-      () => ({ data: null, error: { message: "" } }),
-    );
+    }),
+    { data: null, error: { message: "" } },
+  );
   const data = created.data as { token?: unknown } | null;
   if (created.error || typeof data?.token !== "string")
     return { message: "No podés crear un enlace para este equipo." };
@@ -77,14 +75,12 @@ export async function cancelTeamLink(
   void _previous;
   const link = z.uuid().safeParse(form.get("linkId"));
   if (!link.success) return { message: "Enlace inválido." };
-  const a = await requireAccess();
-  if (a.state !== "approved") return { message: "Volvé a ingresar." };
-  const result = await a.client
-    .rpc("cancel_member_link", { p_org: a.orgId, p_link: link.data })
-    .then(
-      (r) => r,
-      () => ({ data: false, error: true }),
-    );
+  const a = await requireApprovedAccess();
+  if (!a) return { message: "Volvé a ingresar." };
+  const result = await settle(
+    a.client.rpc("cancel_member_link", { p_org: a.orgId, p_link: link.data }),
+    { data: false, error: true },
+  );
   if (result.error || result.data !== true)
     return { message: "No se pudo cancelar: el enlace ya cambió de estado." };
   revalidatePath("/mi-area/equipo");
@@ -124,21 +120,19 @@ export async function createTeamPerson(
       message: "Revisá los campos indicados.",
       fieldErrors: { firstName: "Escribí el nombre y el apellido." },
     };
-  const a = await requireAccess();
-  if (a.state !== "approved") return { message: "Volvé a ingresar." };
-  const created = await a.client
-    .rpc("create_team_person", {
+  const a = await requireApprovedAccess();
+  if (!a) return { message: "Volvé a ingresar." };
+  const created = await settle(
+    a.client.rpc("create_team_person", {
       p_org: a.orgId,
       p_team: parsed.data.team,
       p_first: parsed.data.firstName,
       p_last: parsed.data.lastName,
       p_email: parsed.data.email,
       p_allow_duplicate: form.get("allowDuplicate") === "on",
-    })
-    .then(
-      (r) => r,
-      () => ({ data: null, error: { message: "" } }),
-    );
+    }),
+    { data: null, error: { message: "" } },
+  );
   if (created.error || typeof created.data !== "string") {
     if (String(created.error?.message ?? "").includes("Duplicate"))
       return {

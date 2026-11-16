@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { timeLabel } from "@/lib/date-label";
+import { fullDateLabel, timeLabel } from "@/lib/date-label";
 import { nowKey } from "@/lib/public-now";
 export type PublicRow = {
   meeting_id: string;
@@ -29,12 +29,7 @@ export function PublicAgenda({
         const first = blocks[0];
         return (
           <section key={id}>
-            <h2>
-              {new Intl.DateTimeFormat("es-AR", {
-                timeZone: first.timezone,
-                dateStyle: "full",
-              }).format(new Date(first.starts_at))}
-            </h2>
+            <h2>{fullDateLabel(first.starts_at, first.timezone)}</h2>
             {blocks.map((r, i) => (
               <div
                 className={`agenda-row${r.is_free ? " is-free" : ""}`}

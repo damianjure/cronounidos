@@ -1,6 +1,6 @@
 import { DRAFT_REQUIRED_MESSAGE } from "./review";
 import { z } from "zod";
-import { searchText } from "./presentation";
+import { countLabel, searchText } from "./presentation";
 export const safeUrl = z
   .string()
   .url()
@@ -414,8 +414,6 @@ export function removeBlock(blocks: EditorBlock[], key: string) {
     index,
   };
 }
-const plural = (n: number, one: string, many: string) =>
-  `${n} ${n === 1 ? one : many}`;
 /** What deleting a block would take with it, for the confirmation dialog.
  * Songs stay in the Library; the rest lives only in the block. Area tasks are
  * attached to the meeting and team, not to a block, so they are not listed. */
@@ -434,25 +432,25 @@ export function describeBlockContent(
   const lines: string[] = [];
   if (block.songIds.length)
     lines.push(
-      `${plural(block.songIds.length, "canción", "canciones")} (quedan en la Biblioteca)`,
+      `${countLabel(block.songIds.length, "canción", "canciones")} (quedan en la Biblioteca)`,
     );
   if (block.notes.trim() || block.liveNote.trim())
     lines.push("indicaciones (se quitan con la actividad)");
   if (block.parts.length)
     lines.push(
-      `${plural(block.parts.length, "parte (se quita", "partes (se quitan")} con la actividad)`,
+      `${countLabel(block.parts.length, "parte (se quita", "partes (se quitan")} con la actividad)`,
     );
   if (block.subactivities.length)
     lines.push(
-      `${plural(block.subactivities.length, "actividad paralela (se quita", "actividades paralelas (se quitan")} con la actividad)`,
+      `${countLabel(block.subactivities.length, "actividad paralela (se quita", "actividades paralelas (se quitan")} con la actividad)`,
     );
   if (block.guests.length)
     lines.push(
-      `${plural(block.guests.length, "invitado (se quita", "invitados (se quitan")} con la actividad)`,
+      `${countLabel(block.guests.length, "invitado (se quita", "invitados (se quitan")} con la actividad)`,
     );
   if (block.resourceIds.length)
     lines.push(
-      `${plural(block.resourceIds.length, "recurso", "recursos")} (se desvinculan; siguen en la Biblioteca)`,
+      `${countLabel(block.resourceIds.length, "recurso", "recursos")} (se desvinculan; siguen en la Biblioteca)`,
     );
   return { empty: lines.length === 0, lines };
 }

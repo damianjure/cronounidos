@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { dateLabel } from "@/lib/date-label";
+import { dateLabel, titleWithoutDate } from "@/lib/date-label";
 export const noticeKind = z.enum([
   "assigned",
   "removed",
@@ -120,18 +120,7 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
   const what = p.role ? `como ${p.role}` : `en ${p.activity ?? "una reunión"}`;
   const list = (label: string, items?: string[]) =>
     items?.length ? `${label}: ${items.join(", ")}` : null;
-  const longDate = dateLabel(p.date);
-  const day = longDate.replace(/ de \d{4}$/, "").toLocaleLowerCase("es-AR");
-  const segments = p.title.split(" · ");
-  const last = segments.at(-1)?.toLocaleLowerCase("es-AR") ?? "";
-  // Only remove a separate trailing date, never a distinctive meeting name.
-  const repeatsDate =
-    longDate !== p.date &&
-    segments.length > 1 &&
-    (last === day ||
-      last.endsWith(` ${day}`) ||
-      last.endsWith(` ${longDate.toLocaleLowerCase("es-AR")}`));
-  const title = repeatsDate ? segments.slice(0, -1).join(" · ") : p.title;
+  const title = titleWithoutDate(p.title, p.date);
   const meeting = [title, when(p.date, p.time), p.team]
     .filter(Boolean)
     .join(" · ");

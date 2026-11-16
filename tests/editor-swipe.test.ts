@@ -24,11 +24,13 @@ it("the gesture only reveals: the row keeps drag handle, arrows and a «Borrar»
   );
 });
 it("the activity menu also offers «Borrar», through the same confirmation", () => {
+  // EDIT-14: el menú vive en detail-panel.tsx; el diálogo, en el raíz.
+  const panel = readFileSync("src/components/editor/detail-panel.tsx", "utf8");
   const editor = readFileSync(
     "src/components/editor/meeting-editor.tsx",
     "utf8",
   );
-  expect(editor).toContain("requestDelete(active.clientKey)");
+  expect(panel).toContain("requestDelete(active.clientKey)");
   expect(editor).toContain("DeleteBlockDialog");
   expect(editor).toContain("Agregar aquí");
 });

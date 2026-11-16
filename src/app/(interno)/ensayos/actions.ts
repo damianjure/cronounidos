@@ -147,7 +147,7 @@ async function mutate(
       p_meeting: meeting,
       p_expected_version: snap.data.version,
       p_metadata: snap.data.metadata,
-      p_blocks: change(snap.data.blocks as never),
+      p_blocks: change(snap.data.blocks),
     },
   );
   return back(
@@ -174,7 +174,7 @@ export async function addBlock(data: FormData) {
       {
         ...emptyBlock(p.data.name),
         durationSeconds: p.data.minutes * 60,
-        visibility: "internal" as never,
+        visibility: "internal",
       },
     ],
     false,
