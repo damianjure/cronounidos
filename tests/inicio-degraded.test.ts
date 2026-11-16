@@ -286,3 +286,21 @@ it("R-15: a failed or empty read of tasks leaves Inicio as it was", async () => 
   expect(html).toContain("No tenés nada para responder");
   expect(html).not.toContain("Vencida");
 });
+
+it("logs a failed invitation claim (the code only) and still opens the page", async () => {
+  setup({});
+  const base = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "claim_my_invitation"
+      ? { data: null, error: { message: "secret detail", code: "XX000" } }
+      : base(name),
+  );
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  const html = await render();
+  expect(html).toContain("<h1>Inicio</h1>");
+  const logged = warn.mock.calls.map(([line]) => String(line)).join("\n");
+  expect(logged).toContain("claim_my_invitation_failed");
+  expect(logged).toContain("XX000");
+  expect(logged).not.toContain("secret detail");
+  warn.mockRestore();
+});

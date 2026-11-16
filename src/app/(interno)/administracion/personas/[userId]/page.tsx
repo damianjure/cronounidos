@@ -88,10 +88,14 @@ export default async function AdminMemberCard({
   )
     throw new Error("No se pudo cargar la ficha.");
   if (!member.data || member.data.status === "deleted") notFound();
-  const { data: preview } = await a.client.rpc("account_deletion_preview", {
-    p_org: a.orgId,
-    p_user: userId,
-  });
+  const { data: preview, error: previewError } = await a.client.rpc(
+    "account_deletion_preview",
+    { p_org: a.orgId, p_user: userId },
+  );
+  // A failed read is not «no consequences»: the delete form stays hidden until
+  // the real effects can be shown.
+  const previewFailed =
+    Boolean(previewError) || !preview || typeof preview !== "object";
   const effects = (preview ?? {}) as {
     future_assignments?: number;
     open_tasks?: number;
@@ -279,48 +283,60 @@ export default async function AdminMemberCard({
           aria-label="Eliminar cuenta"
         >
           <h2>Eliminar cuenta</h2>
-          <p className="muted">
-            Es definitivo y no se puede deshacer.{" "}
-            {effects.shared_account
-              ? "Esta cuenta también pertenece a otra organización: solo sale de esta; su ingreso y sus datos de perfil no se tocan."
-              : "La persona deja de poder ingresar, se quitan sus formas de ingreso y se borran sus datos de perfil (correo, teléfono, fecha de nacimiento, foto y nombre de la cuenta)."}{" "}
-            La persona en el directorio, sus asignaciones y su historial se
-            conservan.
-          </p>
-          <ul>
-            {effects.removes_login && (
-              <li>
-                Se bloquea el ingreso y{" "}
-                {(effects.identities ?? 0) === 1
-                  ? "se quita 1 forma de ingreso"
-                  : `se quitan ${effects.identities ?? 0} formas de ingreso`}
-              </li>
-            )}
-            <li>
-              Asignaciones futuras que quedan para revisión:{" "}
-              {effects.future_assignments ?? 0}
-            </li>
-            <li>Tareas abiertas asignadas: {effects.open_tasks ?? 0}</li>
-            {(effects.leads_teams ?? []).length > 0 && (
-              <li>
-                Deja sin Responsable a: {(effects.leads_teams ?? []).join(", ")}
-              </li>
-            )}
-            {(effects.member_teams ?? []).length > 0 && (
-              <li>Sale de: {(effects.member_teams ?? []).join(", ")}</li>
-            )}
-          </ul>
-          <form action={deleteMemberAccount}>
-            <input type="hidden" name="orgId" value={a.orgId} />
-            <input type="hidden" name="userId" value={userId} />
-            <label className="field">
-              <span>
-                <input type="checkbox" name="confirm" /> Entiendo que es
-                definitivo: se quita el ingreso y se borran los datos de perfil
-              </span>
-            </label>
-            <SubmitButton>Eliminar cuenta</SubmitButton>
-          </form>
+          {previewFailed ? (
+            <p role="alert" className="muted">
+              No pudimos calcular qué cambia al eliminar esta cuenta. Recargá la
+              página; por seguridad no se ofrece eliminar sin ver las
+              consecuencias.
+            </p>
+          ) : (
+            <>
+              <p className="muted">
+                Es definitivo y no se puede deshacer.{" "}
+                {effects.shared_account
+                  ? "Esta cuenta también pertenece a otra organización: solo sale de esta; su ingreso y sus datos de perfil no se tocan."
+                  : "La persona deja de poder ingresar, se quitan sus formas de ingreso y se borran sus datos de perfil (correo, teléfono, fecha de nacimiento, foto y nombre de la cuenta)."}{" "}
+                La persona en el directorio, sus asignaciones y su historial se
+                conservan.
+              </p>
+              <ul>
+                {effects.removes_login && (
+                  <li>
+                    Se bloquea el ingreso y{" "}
+                    {(effects.identities ?? 0) === 1
+                      ? "se quita 1 forma de ingreso"
+                      : `se quitan ${effects.identities ?? 0} formas de ingreso`}
+                  </li>
+                )}
+                <li>
+                  Asignaciones futuras que quedan para revisión:{" "}
+                  {effects.future_assignments ?? 0}
+                </li>
+                <li>Tareas abiertas asignadas: {effects.open_tasks ?? 0}</li>
+                {(effects.leads_teams ?? []).length > 0 && (
+                  <li>
+                    Deja sin Responsable a:{" "}
+                    {(effects.leads_teams ?? []).join(", ")}
+                  </li>
+                )}
+                {(effects.member_teams ?? []).length > 0 && (
+                  <li>Sale de: {(effects.member_teams ?? []).join(", ")}</li>
+                )}
+              </ul>
+              <form action={deleteMemberAccount}>
+                <input type="hidden" name="orgId" value={a.orgId} />
+                <input type="hidden" name="userId" value={userId} />
+                <label className="field">
+                  <span>
+                    <input type="checkbox" name="confirm" /> Entiendo que es
+                    definitivo: se quita el ingreso y se borran los datos de
+                    perfil
+                  </span>
+                </label>
+                <SubmitButton>Eliminar cuenta</SubmitButton>
+              </form>
+            </>
+          )}
         </section>
       )}
     </>

@@ -268,7 +268,13 @@ export async function answerLiveHandover(
   }
   const parsed = z.object({ ok: z.boolean() }).safeParse(data);
   revalidatePath(`/en-vivo/${meetingId}`);
-  if (parsed.success && !parsed.data.ok)
+  if (!parsed.success)
+    return {
+      ok: false,
+      message:
+        "No se pudo leer la respuesta de la cesión. Sincronizá antes de volver a operar.",
+    };
+  if (!parsed.data.ok)
     return {
       ok: false,
       message: "La cesión ya no está vigente: venció o cambió el control.",
@@ -277,6 +283,20 @@ export async function answerLiveHandover(
 }
 export type LiveControlResult =
   { ok: true } | { ok: false; message: string; alreadyTaken?: boolean };
+// The database may have applied the change but its answer cannot be read: never
+// claim control that may not be held; ask the operator to re-sync first.
+async function unreadControl(
+  access: Parameters<typeof recordDiagnostic>[0],
+  meetingId: string,
+): Promise<LiveControlResult> {
+  await recordLiveError(access, "control", "unreadable", meetingId);
+  revalidatePath(`/en-vivo/${meetingId}`);
+  return {
+    ok: false,
+    message:
+      "No se pudo leer la respuesta del servidor. Sincronizá antes de volver a operar.",
+  };
+}
 // `seenTakenAt` is the take instant the screen last read (etapa 10): when
 // someone else took control after that, nothing changes and the caller is told.
 export async function controlLive(
@@ -310,7 +330,8 @@ export async function controlLive(
       };
     }
     const parsed = z.object({ ok: z.boolean() }).safeParse(accepted.data);
-    if (parsed.success && !parsed.data.ok)
+    if (!parsed.success) return unreadControl(access, meetingId);
+    if (!parsed.data.ok)
       return {
         ok: false,
         alreadyTaken: true,
@@ -332,7 +353,8 @@ export async function controlLive(
     const claimed = z
       .object({ ok: z.boolean(), reason: z.string().optional() })
       .safeParse(data);
-    if (claimed.success && !claimed.data.ok) {
+    if (!claimed.success) return unreadControl(access, meetingId);
+    if (!claimed.data.ok) {
       const offered = claimed.data.reason === "offered_to_substitute";
       await recordLiveError(
         access,

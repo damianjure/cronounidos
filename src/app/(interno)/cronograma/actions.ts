@@ -262,8 +262,12 @@ export async function createMeeting(
   const a = editor.access;
   // E19 T7: «Nombre de la serie» is a free name below the title: an existing
   // series with that name (ignoring case) is reused, otherwise it is created.
+  // It runs only after every validation that can still bounce the form, so a
+  // rejected submit never leaves an orphan series behind.
   const seriesName = String(form.get("seriesName") || "").trim();
-  if (seriesName) {
+  const metadata = parsed.data;
+  async function resolveSeries(): Promise<FormResult | null> {
+    if (!seriesName) return null;
     const found = await a.client.rpc("find_or_create_series", {
       p_org: a.orgId,
       p_name: seriesName,
@@ -277,7 +281,8 @@ export async function createMeeting(
             : "Ingresá un nombre de hasta 120 caracteres.",
         },
       };
-    parsed.data.seriesId = String(found.data);
+    metadata.seriesId = String(found.data);
+    return null;
   }
   const template = form.get("templateId") || null;
   if (template && !z.uuid().safeParse(template).success)
@@ -299,7 +304,13 @@ export async function createMeeting(
       p_template: template,
       p_date: parsed.data.date,
     });
-    if (typeof past.data === "number" && past.data > 0) {
+    // A failed read is not «no past deadlines»: ask to retry, create nothing.
+    if (past.error || typeof past.data !== "number")
+      return {
+        message:
+          "No pudimos comprobar los plazos de la plantilla. Reintentá en unos segundos.",
+      };
+    if (past.data > 0) {
       if (pastMode === "none") pastDue = { mode: "none" };
       else if (pastMode === "date" && /^\d{4}-\d{2}-\d{2}$/.test(pastDate))
         pastDue = { mode: "date", date: pastDate };
@@ -317,7 +328,13 @@ export async function createMeeting(
       p_date: parsed.data.date,
       p_start: parsed.data.startLocalTime,
     });
-    const rows = (Array.isArray(found.data) ? found.data : []) as {
+    // A failed read is not «no overlaps»: the warning must not be skipped.
+    if (found.error || !Array.isArray(found.data))
+      return {
+        message:
+          "No pudimos comprobar si hay otra reunión a esa hora. Reintentá en unos segundos.",
+      };
+    const rows = found.data as {
       title: string;
       starts_at: string;
       kind: "identical" | "partial";
@@ -349,6 +366,8 @@ export async function createMeeting(
         },
       };
     }
+    const seriesFailure = await resolveSeries();
+    if (seriesFailure) return seriesFailure;
     const { error } = await a.client.rpc("create_meeting_series", {
       p_org: a.orgId,
       p_metadata: parsed.data,
@@ -369,6 +388,8 @@ export async function createMeeting(
       message: "Reunión habitual inválida.",
       fieldErrors: { baseId: "Seleccioná una reunión habitual válida." },
     };
+  const seriesFailure = await resolveSeries();
+  if (seriesFailure) return seriesFailure;
   const { data, error } = baseId
     ? await a.client.rpc("create_meeting_from_base", {
         p_org: a.orgId,
