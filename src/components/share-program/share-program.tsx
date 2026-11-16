@@ -137,7 +137,14 @@ export function ShareProgram({
           await navigator.share({ files: [pdf], title: doc.title });
           setStatus("Listo para compartir.");
         } catch (error) {
-          if ((error as Error).name !== "AbortError") throw error;
+          if ((error as Error).name === "AbortError") return;
+          // COMP-7: the PDF exists; if the browser refused to share it (Safari
+          // drops the tap's permission while the PDF is generated), hand it over
+          // as a download instead of calling it a failure.
+          download(pdf);
+          setStatus(
+            "No se pudo abrir el menú de compartir: se descargó el PDF para que lo envíes manualmente.",
+          );
         }
         return;
       }
