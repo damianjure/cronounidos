@@ -213,7 +213,12 @@ export function MeetingEditor({
     (t) => t.id === active?.blockTypeId,
   );
   const [lastSaved, setLastSaved] = useState(initial);
-  const dirty = JSON.stringify(snapshot) !== JSON.stringify(lastSaved);
+  // EDIT-12: los arrastres (onDragOver) re-renderizan el componente; sin useMemo
+  // cada render serializaba los dos snapshots. Ahora solo cuando cambia uno.
+  const dirty = useMemo(
+    () => JSON.stringify(snapshot) !== JSON.stringify(lastSaved),
+    [snapshot, lastSaved],
+  );
   useUnsavedChanges(dirty || busy);
   const totalMinutes =
     snapshot.blocks.reduce((total, block) => total + block.durationSeconds, 0) /
