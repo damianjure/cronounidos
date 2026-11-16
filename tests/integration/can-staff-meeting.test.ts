@@ -1,10 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { U, World, id, org } from "../helpers/access-world";
+import { U, World, id, org, otherOrg } from "../helpers/access-world";
 
 // CONF-11 — can_staff_meeting must say yes exactly when get_meeting_staffing
 // would answer instead of raising Forbidden, for every kind of account.
 let w: World;
-const meeting = id(300);
+const meeting = id(300),
+  foreign = id(301);
 beforeAll(async () => {
   w = await World.create();
   await w.save(U.programResp, null, [
@@ -19,7 +20,7 @@ beforeAll(async () => {
   await w.save(U.pastor, "consulta", []);
   await w.save(U.viewer, null, []);
   await w.db.exec(
-    `insert into public.meetings(id,org_id,title,date,start_local_time) values('${meeting}','${org}','Domingo ficticio',current_date+5,'10:00')`,
+    `insert into public.meetings(id,org_id,title,date,start_local_time) values('${meeting}','${org}','Domingo ficticio',current_date+5,'10:00'),('${foreign}','${otherOrg}','Otra',current_date+5,'10:00')`,
   );
 });
 afterAll(async () => await w.db.close());
@@ -48,6 +49,10 @@ describe("can_staff_meeting", () => {
   });
   it("is false for an unknown meeting and refuses anon", async () => {
     expect(await can(U.admin, id(999))).toBe(false);
-    await expect(can(null)).rejects.toThrow();
+    await expect(can(null)).rejects.toThrow(/permission denied/);
+  });
+  it("never crosses organizations", async () => {
+    expect(await can(U.admin, foreign)).toBe(false);
+    expect(await can(U.foreignAdmin, meeting)).toBe(false);
   });
 });
