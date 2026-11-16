@@ -1,5 +1,6 @@
 "use server";
 
+import { isConfirmed } from "@/lib/confirmed";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -74,9 +75,10 @@ export async function saveBlockType(form: FormData) {
 }
 
 export async function deleteBlockType(form: FormData) {
-  const a = await editorContext();
   const id = idSchema.safeParse(form.get("id"));
   if (!id.success) redirect("/cronograma/catalogos?error=datos");
+  if (!isConfirmed(form)) redirect("/cronograma/catalogos?error=confirmar");
+  const a = await editorContext();
   const { data, error } = await a.client
     .from("block_types")
     .delete()
@@ -181,9 +183,10 @@ export async function replaceTemplateDefinition(form: FormData) {
 }
 
 export async function deleteTemplate(form: FormData) {
-  const a = await editorContext();
   const id = idSchema.safeParse(form.get("id"));
   if (!id.success) redirect("/cronograma/catalogos?error=datos");
+  if (!isConfirmed(form)) redirect("/cronograma/catalogos?error=confirmar");
+  const a = await editorContext();
   const { data, error } = await a.client
     .from("meeting_templates")
     .delete()
@@ -265,9 +268,10 @@ export async function saveBlockTemplate(input: {
 }
 
 export async function deleteBlockTemplate(form: FormData) {
-  const a = await editorContext();
   const id = idSchema.safeParse(form.get("id"));
   if (!id.success) redirect("/cronograma/catalogos?error=datos");
+  if (!isConfirmed(form)) redirect("/cronograma/catalogos?error=confirmar");
+  const a = await editorContext();
   const { error } = await a.client.rpc("delete_block_template", {
     p_id: id.data,
   });
@@ -300,9 +304,10 @@ export async function saveMeetingType(form: FormData) {
 }
 
 export async function deleteMeetingType(form: FormData) {
-  const a = await editorContext();
   const id = idSchema.safeParse(form.get("id"));
   if (!id.success) redirect("/cronograma/catalogos?error=datos");
+  if (!isConfirmed(form)) redirect("/cronograma/catalogos?error=confirmar");
+  const a = await editorContext();
   const { data, error } = await a.client
     .from("meeting_types")
     .delete()

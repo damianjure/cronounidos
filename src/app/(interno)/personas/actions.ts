@@ -1,5 +1,6 @@
 "use server";
 
+import { isConfirmed } from "@/lib/confirmed";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -239,6 +240,7 @@ export async function removeTeamMember(form: FormData) {
   const id = z.uuid().safeParse(form.get("id"));
   const teamId = z.uuid().safeParse(form.get("teamId"));
   if (!id.success || !teamId.success) fail("datos");
+  if (!isConfirmed(form)) fail("confirmar");
   const a = await context("assign", teamId.data);
   const { data: row } = await a.client
     .from("team_memberships")

@@ -5,8 +5,15 @@ import {
   type ConfirmOptions,
 } from "@/components/ui/confirm-dialog";
 import { createConfirmSubmit } from "@/lib/confirm-submit";
+import { CONFIRMED_FIELD } from "@/lib/confirmed";
 
 const subscribeNothing = () => () => {};
+
+// T1: the dialog's yes is what sets `confirmed=1`; the server action checks it.
+function markConfirmed(form: unknown, value: string) {
+  const field = (form as HTMLFormElement).elements?.namedItem(CONFIRMED_FIELD);
+  if (field instanceof HTMLInputElement) field.value = value;
+}
 
 // A server-action form that asks first; the submit logic lives in
 // createConfirmSubmit so it can be tested without a DOM.
@@ -34,12 +41,11 @@ export function ConfirmForm({
   const { title, description, confirmLabel, cancelLabel } = options;
   const onSubmit = useMemo(
     () =>
-      createConfirmSubmit(confirm, {
-        title,
-        description,
-        confirmLabel,
-        cancelLabel,
-      }),
+      createConfirmSubmit(
+        confirm,
+        { title, description, confirmLabel, cancelLabel },
+        markConfirmed,
+      ),
     [confirm, title, description, confirmLabel, cancelLabel],
   );
   return (
@@ -56,6 +62,7 @@ export function ConfirmForm({
         }
       >
         <fieldset className="confirm-fieldset" disabled={!ready}>
+          <input type="hidden" name={CONFIRMED_FIELD} defaultValue="" />
           {children}
         </fieldset>
       </form>

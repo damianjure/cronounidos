@@ -149,7 +149,9 @@ it("a meeting type needs a real name and deleting one in use is reported", async
   });
   expect(
     await redirected(() =>
-      deleteMeetingType(form({ id: "00000000-0000-4000-8000-0000000000e1" })),
+      deleteMeetingType(
+        form({ id: "00000000-0000-4000-8000-0000000000e1", confirmed: "1" }),
+      ),
     ),
   ).toContain("error=uso");
 });

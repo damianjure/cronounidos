@@ -35,6 +35,7 @@ import {
 const messages: Record<string, string> = {
   campos: "Revisá el nombre y los campos del tipo.",
   datos: "Los datos enviados no son válidos.",
+  confirmar: "Confirmá la eliminación para continuar.",
   conflicto: "Otro cambio modificó este registro. Recargá e intentá de nuevo.",
   guardar: "No se pudo guardar el cambio.",
   uso: "No se puede borrar: puede estar en uso por una reunión.",

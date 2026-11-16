@@ -44,7 +44,7 @@ beforeEach(() => {
 
 it("retira por la función de la base, que quita las asignaciones futuras y avisa", async () => {
   await expect(
-    removeTeamMember(form({ id: membership, teamId: team })),
+    removeTeamMember(form({ id: membership, teamId: team, confirmed: "1" })),
   ).rejects.toThrow("REDIRECT /personas?ok=1&view=equipos");
   expect(m.rpc).toHaveBeenCalledWith("remove_team_member", {
     p_org: "org",
@@ -55,7 +55,7 @@ it("retira por la función de la base, que quita las asignaciones futuras y avis
 
 it("no borra la fila directo: nunca llama a delete", async () => {
   await expect(
-    removeTeamMember(form({ id: membership, teamId: team })),
+    removeTeamMember(form({ id: membership, teamId: team, confirmed: "1" })),
   ).rejects.toThrow();
   const chain = m.from.mock.results[0].value as Record<string, unknown>;
   expect(chain.delete).toBeUndefined();
@@ -64,7 +64,7 @@ it("no borra la fila directo: nunca llama a delete", async () => {
 it("si la fila no existe o la base falla, vuelve con error", async () => {
   m.maybeSingle.mockResolvedValue({ data: null, error: null });
   await expect(
-    removeTeamMember(form({ id: membership, teamId: team })),
+    removeTeamMember(form({ id: membership, teamId: team, confirmed: "1" })),
   ).rejects.toThrow("REDIRECT /personas?error=guardar");
   m.maybeSingle.mockResolvedValue({ data: { person_id: person }, error: null });
   m.rpc.mockImplementation(async (name: string) =>
@@ -73,6 +73,6 @@ it("si la fila no existe o la base falla, vuelve con error", async () => {
       : { data: null, error: { message: "x" } },
   );
   await expect(
-    removeTeamMember(form({ id: membership, teamId: team })),
+    removeTeamMember(form({ id: membership, teamId: team, confirmed: "1" })),
   ).rejects.toThrow("REDIRECT /personas?error=guardar");
 });

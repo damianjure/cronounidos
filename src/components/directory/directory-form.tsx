@@ -144,13 +144,15 @@ export function DirectoryNotice() {
       <p className="notice error" role="alert">
         {params.get("error") === "acceso"
           ? "No tenés permiso para ese cambio."
-          : params.get("error") === "datos"
-            ? "Revisá los datos enviados."
-            : params.get("error") === "uso"
-              ? "El registro está en uso o no se puede eliminar."
-              : params.get("error") === "bloqueado"
-                ? "Los equipos base no se pueden eliminar."
-                : "No se pudo guardar. Revisá si ya existe o está en uso."}
+          : params.get("error") === "confirmar"
+            ? "Confirmá la eliminación para continuar."
+            : params.get("error") === "datos"
+              ? "Revisá los datos enviados."
+              : params.get("error") === "uso"
+                ? "El registro está en uso o no se puede eliminar."
+                : params.get("error") === "bloqueado"
+                  ? "Los equipos base no se pueden eliminar."
+                  : "No se pudo guardar. Revisá si ya existe o está en uso."}
       </p>
     );
   return params.get("ok") ? (

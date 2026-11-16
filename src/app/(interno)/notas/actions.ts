@@ -1,4 +1,5 @@
 "use server";
+import { isConfirmed } from "@/lib/confirmed";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -64,6 +65,7 @@ const idInput = z.object({ noteId: z.uuid() });
 export async function deleteNote(form: FormData) {
   const p = idInput.safeParse(Object.fromEntries(form));
   if (!p.success) return redirect("/notas?error=datos");
+  if (!isConfirmed(form)) return redirect("/notas?error=confirmar");
   const access = await requireAccess();
   if (access.state !== "approved") return redirect("/ingresar");
   const { error } = await access.client.rpc("delete_team_note", {
