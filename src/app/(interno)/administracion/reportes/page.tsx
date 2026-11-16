@@ -1,7 +1,6 @@
-import { notFound } from "next/navigation";
 import { AdminTabs } from "@/components/admin/admin-tabs";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
-import { requireAccess } from "@/lib/auth";
+import { requireAdminPage } from "@/lib/admin-page";
 import { dateLabel, timeLabel } from "@/lib/date-label";
 import {
   durationLabel,
@@ -58,15 +57,8 @@ export default async function Reports({
 }: {
   searchParams: Promise<{ desde?: string; hasta?: string }>;
 }) {
-  const access = await requireAccess();
-  if (access.state !== "approved") return null;
-  const allowed = await access.client.rpc("has_permission", {
-    p_org: access.orgId,
-    p_permission: "administer",
-    p_team: null,
-  });
-  if (allowed.error) throw new Error("No se pudieron verificar los permisos.");
-  if (!allowed.data) notFound();
+  const access = await requireAdminPage();
+  if (!access) return null;
   const query = await searchParams;
   const { from, to } = reportRange(query);
   // ADM-14: both reports are independent, so they are requested together.

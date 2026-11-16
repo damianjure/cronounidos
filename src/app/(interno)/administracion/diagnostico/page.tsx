@@ -1,7 +1,6 @@
-import { notFound } from "next/navigation";
 import { AdminTabs } from "@/components/admin/admin-tabs";
 import { z } from "zod";
-import { requireAccess } from "@/lib/auth";
+import { requireAdminPage } from "@/lib/admin-page";
 import { diagnosticEvents } from "@/lib/diagnostics";
 import { ARGENTINA_ZONE } from "@/lib/schedule-list";
 const zone = ARGENTINA_ZONE;
@@ -111,15 +110,8 @@ export default async function DiagnosticBacklog({
 }: {
   searchParams: Promise<{ dias?: string }>;
 }) {
-  const access = await requireAccess();
-  if (access.state !== "approved") return null;
-  const allowed = await access.client.rpc("has_permission", {
-    p_org: access.orgId,
-    p_permission: "administer",
-    p_team: null,
-  });
-  if (allowed.error) throw new Error("No se pudieron verificar los permisos.");
-  if (!allowed.data) notFound();
+  const access = await requireAdminPage();
+  if (!access) return null;
   const requested = Number((await searchParams).dias);
   const days = periods.find((p) => p === requested) ?? 7;
   const { data, error } = await access.client.rpc("diagnostic_backlog", {
