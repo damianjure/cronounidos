@@ -240,16 +240,14 @@ export default async function AdminMemberCard({
         <p className="muted">
           Admin puede todo, incluso conducir el vivo, sin necesitar Producción.
         </p>
-        <label className="field">
-          <span>
-            <input type="checkbox" name="pastor" defaultChecked={isPastor} />{" "}
-            Pastor
-          </span>
-          <span className="muted">
-            Se suma a cualquier otro acceso y no amplía ninguno: recibe pedidos
-            y lee la agenda.
-          </span>
+        <label className="check-row">
+          <input type="checkbox" name="pastor" defaultChecked={isPastor} />
+          Pastor
         </label>
+        <p className="muted">
+          Se suma a cualquier otro acceso y no amplía ninguno: recibe pedidos y
+          lee la agenda.
+        </p>
         <SubmitButton>
           {pending ? "Aprobar y guardar" : "Guardar ficha"}
         </SubmitButton>
@@ -260,7 +258,7 @@ export default async function AdminMemberCard({
         aria-label="Resumen de acceso"
       >
         <h2>Resumen de lo guardado</h2>
-        <dl>
+        <dl className="facts">
           <dt>Puede ver</dt>
           <dd>{summary.view.join(", ")}</dd>
           <dt>Puede publicar</dt>
@@ -299,7 +297,7 @@ export default async function AdminMemberCard({
                 La persona en el directorio, sus asignaciones y su historial se
                 conservan.
               </p>
-              <ul>
+              <ul className="effects">
                 {effects.removes_login && (
                   <li>
                     Se bloquea el ingreso y{" "}
@@ -310,9 +308,12 @@ export default async function AdminMemberCard({
                 )}
                 <li>
                   Asignaciones futuras que quedan para revisión:{" "}
-                  {effects.future_assignments ?? 0}
+                  <strong>{effects.future_assignments ?? 0}</strong>
                 </li>
-                <li>Tareas abiertas asignadas: {effects.open_tasks ?? 0}</li>
+                <li>
+                  Tareas abiertas asignadas:{" "}
+                  <strong>{effects.open_tasks ?? 0}</strong>
+                </li>
                 {(effects.leads_teams ?? []).length > 0 && (
                   <li>
                     Deja sin Responsable a:{" "}
@@ -326,14 +327,15 @@ export default async function AdminMemberCard({
               <form action={deleteMemberAccount}>
                 <input type="hidden" name="orgId" value={a.orgId} />
                 <input type="hidden" name="userId" value={userId} />
-                <label className="field">
-                  <span>
-                    <input type="checkbox" name="confirm" /> Entiendo que es
-                    definitivo: se quita el ingreso y se borran los datos de
-                    perfil
-                  </span>
+                <label className="check-row">
+                  <input type="checkbox" name="confirm" />
+                  Entiendo que es definitivo: se quita el ingreso y se borran
+                  los datos de perfil
                 </label>
-                <SubmitButton>Eliminar cuenta</SubmitButton>
+                <SubmitButton>
+                  Eliminar cuenta
+                  {profile?.display_name ? ` de ${profile.display_name}` : ""}
+                </SubmitButton>
               </form>
             </>
           )}

@@ -123,6 +123,8 @@ export function DirectoryRequestControls({
             name="email"
             disabled={pending}
             type="email"
+            autoComplete="off"
+            spellCheck={false}
             required
             maxLength={254}
             value={value}

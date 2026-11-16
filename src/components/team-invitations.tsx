@@ -323,6 +323,8 @@ function NewPerson({
             id={`${id}-email`}
             name="email"
             type="email"
+            autoComplete="off"
+            spellCheck={false}
             maxLength={254}
             value={values.email}
             onChange={set("email")}

@@ -12,12 +12,14 @@ it("fields in .field-group get the same visible control border as .field", () =>
   expect(block).toContain("border-color: var(--control)");
 });
 
-it("the person's file wraps its selects and the Pastor checkbox in .field so they are styled controls", () => {
+it("the person's file wraps its selects in .field and its checkboxes in .check-row so both are aligned controls", () => {
   const src = readFileSync(
     "src/app/(interno)/administracion/personas/[userId]/page.tsx",
     "utf8",
   );
-  expect(src.match(/<label className="field">/g)).toHaveLength(5); // incluye la confirmación de «Eliminar cuenta» (E17 T8)
+  expect(src.match(/<label className="field">/g)).toHaveLength(3);
+  // «Pastor» y la confirmación de «Eliminar cuenta»: la caja junto a su texto.
+  expect(src.match(/<label className="check-row">/g)).toHaveLength(2);
   expect(src).not.toMatch(/<label>\s*(Vincular|Rol especial|\{t\.name\})/);
 });
 

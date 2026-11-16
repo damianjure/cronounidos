@@ -122,5 +122,7 @@ it("shows the delete form with its effects when the preview is readable", async 
   const html = await renderCard();
   expect(html).not.toContain("No pudimos calcular qué cambia");
   expect(html).toContain("Entiendo que es");
-  expect(html).toMatch(/Asignaciones futuras[^<]*:(<!-- -->)?\s*(<!-- -->)?2/);
+  expect(html).toMatch(
+    /Asignaciones futuras[^<]*:(<!-- -->)?\s*(<!-- -->)?<strong>2<\/strong>/,
+  );
 });
