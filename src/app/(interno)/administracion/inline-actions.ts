@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireAccess } from "@/lib/auth";
+import { requireApprovedAccess, settle } from "@/lib/action-guards";
 import type { FormResult } from "@/lib/ux-forms";
 import { sendDirectoryInvitation } from "@/lib/directory-invitation";
 export async function sendDirectoryRequest(
@@ -10,8 +10,8 @@ export async function sendDirectoryRequest(
 ): Promise<FormResult> {
   const requestId = z.uuid().safeParse(form.get("requestId"));
   if (!requestId.success) return { message: "Solicitud inválida." };
-  const a = await requireAccess();
-  if (a.state !== "approved") return { message: "Volvé a ingresar." };
+  const a = await requireApprovedAccess();
+  if (!a) return { message: "Volvé a ingresar." };
   const email = form.get("email");
   if (email) {
     const parsed = z.email().max(254).safeParse(email);
@@ -51,14 +51,15 @@ export async function approveDirectoryRequest(
 ): Promise<FormResult> {
   const id = z.uuid().safeParse(form.get("requestId"));
   if (!id.success) return { message: "Solicitud inválida." };
-  const a = await requireAccess();
-  if (a.state !== "approved") return { message: "Volvé a ingresar." };
-  const result = await a.client
-    .rpc("approve_directory_access", { p_org: a.orgId, p_request: id.data })
-    .then(
-      (result) => result,
-      () => ({ error: true }),
-    );
+  const a = await requireApprovedAccess();
+  if (!a) return { message: "Volvé a ingresar." };
+  const result = await settle(
+    a.client.rpc("approve_directory_access", {
+      p_org: a.orgId,
+      p_request: id.data,
+    }),
+    { error: true },
+  );
   if (result.error) {
     const text = String((result.error as { message?: unknown }).message ?? "");
     if (text.includes("Legacy request"))
@@ -90,14 +91,12 @@ async function invitationAction(
 ): Promise<FormResult> {
   const id = z.uuid().safeParse(form.get("requestId"));
   if (!id.success) return { message: "Solicitud inválida." };
-  const a = await requireAccess();
-  if (a.state !== "approved") return { message: "Volvé a ingresar." };
-  const result = await a.client
-    .rpc(rpcName, { p_org: a.orgId, p_request: id.data })
-    .then(
-      (r) => r,
-      () => ({ data: false, error: true }),
-    );
+  const a = await requireApprovedAccess();
+  if (!a) return { message: "Volvé a ingresar." };
+  const result = await settle(
+    a.client.rpc(rpcName, { p_org: a.orgId, p_request: id.data }),
+    { data: false, error: true },
+  );
   if (result.error || result.data !== true)
     return {
       message: "No se pudo completar. La invitación ya cambió de estado.",

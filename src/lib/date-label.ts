@@ -61,25 +61,40 @@ export function dateTimeLabel(value: string | number | Date, timeZone: string) {
     : "—";
 }
 
-// Preserve distinguishing names; only remove a separate trailing segment that
-// repeats the same date. Invalid dates stay visible rather than being guessed.
-export function meetingOptionLabel(iso: string, title: string) {
+// Only remove a separate trailing segment that repeats the same date,
+// never a distinctive meeting name. Invalid dates leave the title untouched.
+export function titleWithoutDate(title: string, iso: string) {
   const long = dateLabel(iso);
-  if (long === iso) return `${iso} · ${title}`;
-  const day = long.replace(/ de \d{4}$/, "");
+  if (long === iso) return title;
+  const day = long.replace(/ de \d{4}$/, "").toLocaleLowerCase("es-AR");
   const segments = title.split(" · ");
   const last = segments.at(-1)?.toLocaleLowerCase("es-AR") ?? "";
-  const dateText = day.toLocaleLowerCase("es-AR");
   if (
     segments.length > 1 &&
-    (last === dateText ||
-      last.endsWith(` ${dateText}`) ||
+    (last === day ||
+      last.endsWith(` ${day}`) ||
       last.endsWith(` ${long.toLocaleLowerCase("es-AR")}`))
   )
     segments.pop();
-  const weekday = new Intl.DateTimeFormat("es-AR", {
-    weekday: "short",
-    timeZone: "UTC",
-  }).format(new Date(`${iso}T12:00:00Z`));
-  return `${weekday} ${shortDateLabel(iso)} · ${segments.join(" · ")}`;
+  return segments.join(" · ");
+}
+const weekdayFormatter = new Intl.DateTimeFormat("es-AR", {
+  weekday: "short",
+  timeZone: "UTC",
+});
+// Preserve distinguishing names; invalid dates stay visible rather than guessed.
+export function meetingOptionLabel(iso: string, title: string) {
+  if (dateLabel(iso) === iso) return `${iso} · ${title}`;
+  const weekday = weekdayFormatter.format(new Date(`${iso}T12:00:00Z`));
+  return `${weekday} ${shortDateLabel(iso)} · ${titleWithoutDate(title, iso)}`;
+}
+const fullFormatters = new Map<string, Intl.DateTimeFormat>();
+/** «sábado, 15 de noviembre de 2026» en la zona horaria de la reunión. */
+export function fullDateLabel(value: string | number | Date, timeZone: string) {
+  let f = fullFormatters.get(timeZone);
+  if (!f) {
+    f = new Intl.DateTimeFormat("es-AR", { timeZone, dateStyle: "full" });
+    fullFormatters.set(timeZone, f);
+  }
+  return f.format(new Date(value));
 }

@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireAccess } from "@/lib/auth";
+import { requireApprovedAccess, settle } from "@/lib/action-guards";
 import {
   personCreateInput,
   type PersonCreateResult,
@@ -94,20 +94,17 @@ export async function createPerson(
         access: "Se necesita un correo de acceso válido para invitar.",
       },
     };
-  const a = await requireAccess();
-  if (a.state !== "approved")
-    return { message: "Volvé a ingresar. Conservamos los datos." };
+  const a = await requireApprovedAccess();
+  if (!a) return { message: "Volvé a ingresar. Conservamos los datos." };
   const { requestId, ...payload } = data;
-  const result = await a.client
-    .rpc("create_directory_person", {
+  const result = await settle(
+    a.client.rpc("create_directory_person", {
       p_org: a.orgId,
       p_request: requestId,
       p_data: payload,
-    })
-    .then(
-      (result) => result,
-      () => ({ data: null, error: true }),
-    );
+    }),
+    { data: null, error: true },
+  );
   if (result.error || !z.uuid().safeParse(result.data).success)
     return {
       message:
@@ -116,16 +113,15 @@ export async function createPerson(
   const personId = result.data as string;
   let invitationId: string | undefined;
   if (data.access) {
-    const request = await a.client
-      .from("directory_access_requests")
-      .select("id")
-      .eq("org_id", a.orgId)
-      .eq("person_id", personId)
-      .maybeSingle()
-      .then(
-        (result) => result,
-        () => ({ data: null, error: true }),
-      );
+    const request = await settle(
+      a.client
+        .from("directory_access_requests")
+        .select("id")
+        .eq("org_id", a.orgId)
+        .eq("person_id", personId)
+        .maybeSingle(),
+      { data: null, error: true },
+    );
     invitationId = request.data?.id;
   }
   let message =
@@ -178,20 +174,18 @@ export async function saveTeamFunctions(
     });
   if (!parsed.success)
     return { message: "Revisá las funciones seleccionadas." };
-  const a = await requireAccess();
-  if (a.state !== "approved") return { message: "Volvé a ingresar." };
-  const result = await a.client
-    .rpc("set_person_team_functions", {
+  const a = await requireApprovedAccess();
+  if (!a) return { message: "Volvé a ingresar." };
+  const result = await settle(
+    a.client.rpc("set_person_team_functions", {
       p_org: a.orgId,
       p_team: parsed.data.teamId,
       p_person: parsed.data.personId,
       p_expected: parsed.data.expected,
       p_roles: parsed.data.roles,
-    })
-    .then(
-      (result) => result,
-      () => ({ error: true }),
-    );
+    }),
+    { error: true },
+  );
   if (result.error)
     return {
       message:
