@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
 import { requireAccess } from "@/lib/auth";
+import { requireApprovedAccess } from "@/lib/action-guards";
 import {
   parseDirectoryInput,
   teamMemberInput,
@@ -98,9 +99,8 @@ export async function saveDirectoryItem(
     "team_id" in values && typeof values.team_id === "string"
       ? values.team_id
       : null;
-  const a = await requireAccess();
-  if (a.state !== "approved")
-    return { message: "Tu sesión no permite guardar. Volvé a ingresar." };
+  const a = await requireApprovedAccess();
+  if (!a) return { message: "Tu sesión no permite guardar. Volvé a ingresar." };
   const permission = await a.client.rpc("has_permission", {
     p_org: a.orgId,
     p_permission: kind.data === "people" ? "assign" : "edit_roles",
@@ -285,9 +285,8 @@ export async function savePersonContact(
         },
       }),
     };
-  const a = await requireAccess();
-  if (a.state !== "approved")
-    return { message: "Volvé a ingresar para guardar." };
+  const a = await requireApprovedAccess();
+  if (!a) return { message: "Volvé a ingresar para guardar." };
   const permission = await a.client.rpc("has_permission", {
     p_org: a.orgId,
     p_permission: "manage_contacts",
