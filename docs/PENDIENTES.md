@@ -393,3 +393,20 @@ Origen: [informe final](informes/PASADA-ANDROID-2026-11-14.md), reordenado el 14
 - [x] **«Avisar que no puedo» sin motivo (M2): no se reproduce.** Verificado el 14/11/2026 en tres capas: el formulario exige 3 caracteres (`decline-form.tsx`), el esquema del servidor los exige (`confirmations/model.ts`) y la función de base `respond_assignments` rechaza motivos fuera de 3–300 caracteres además de una restricción en la tabla (`20261028090300_decline_reason.sql`); la tanda 13.4 del informe también lo confirma. No se probó en pantalla.
 - [x] **Orden de validación de `create_member_link`:** migración `20261201090000` y test (14/11).
 - [x] **Códigos `control_handover*` del historial** traducidos (14/11).
+
+## Revisión de código del 16/11/2026 (recorrido de `src`)
+
+Origen: revisión senior de solo lectura de `src` (lint, tipos y 3684 tests en verde antes de empezar). Rama `fix/review-2026-11-16`, sin migraciones; falta fusionar tras `npm run check` y `npm run test:rls`.
+
+- [x] **R1.** «Eliminar cuenta» ya no muestra «sin consecuencias» si falla `account_deletion_preview`: oculta el formulario y pide recargar (`administracion/personas/[userId]/page.tsx`).
+- [x] **R2.** `cronograma/actions.ts`: los parseos que tiraban excepción pasan a `safeParse`; si la reunión o la copia ya se crearon, el mensaje lo dice para no duplicar (CRONO-5 completo).
+- [x] **R3.** La serie escrita en «Nombre de la serie» se crea después de todas las validaciones, no antes.
+- [x] **R4.** Los chequeos de plazos vencidos y de superposición fallan cerrado: un error de lectura pide reintentar en vez de crear sin aviso.
+- [x] **R5.** Mensaje + predicador: si falla el segundo paso se devuelve el id (`savedId`) y el reintento actualiza.
+- [x] **R6.** Tarea + fecha límite: igual que R5; `save_area_task` con `p_task` nulo siempre inserta, así que sin esto duplicaba.
+- [x] **R7.** El correo de feedback ya no dice que solo administradores leen las respuestas (menciones de E20).
+- [x] **R8.** `claim_my_invitation` fallida en Inicio se registra (solo el código) en vez de perderse.
+- [x] **R9.** Regla de cobertura única (`coveragePercent`/`coverageColor`, enteros, redondeo hacia abajo): el calendario, la matriz y la barra de Puestos coinciden. Esto corrige además que 29/100 se mostraba 28%.
+- [x] **R10.** En vivo: una respuesta ilegible al tomar el control, aceptar un ofrecimiento o responder una cesión ya no se informa como éxito.
+- [ ] **R11 (queda).** `administracion/reportes` redondea con `Math.round` por su cuenta (`percent`): decidir si usa también `coveragePercent` (hoy es solo texto, sin color).
+- [ ] **R12 (queda).** Revisión pendiente de lo que no se leyó a fondo: las 286 migraciones SQL, `live-console.tsx` y `meeting-editor.tsx`.
