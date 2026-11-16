@@ -19,7 +19,7 @@ it("crear reunión: sesión vencida → mensaje en el formulario", async () => {
   form.set("title", "Reunión");
   form.set("date", "2029-11-04");
   form.set("startLocalTime", "10:00");
-  await expect(createMeeting({}, form)).resolves.toEqual({
+  await expect(createMeeting({ message: "" }, form)).resolves.toEqual({
     message: "Volvé a ingresar.",
   });
 });
@@ -46,7 +46,7 @@ it("catálogo de contenidos: sesión vencida → mensaje", async () => {
   const form = new FormData();
   form.set("kind", "songs");
   form.set("title", "Canción");
-  await expect(saveCatalogItem({}, form)).resolves.toEqual({
+  await expect(saveCatalogItem({ message: "" }, form)).resolves.toEqual({
     message: "Volvé a ingresar.",
   });
 });
