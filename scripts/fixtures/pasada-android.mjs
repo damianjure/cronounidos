@@ -4,7 +4,7 @@
 //
 // Uso (stack local iniciado y base recién reseteada con `supabase db reset --local`):
 //   node scripts/fixtures/pasada-android.mjs
-// Opcional: PASADA_CREDS_FILE=<ruta> (por defecto, en el directorio temporal del sistema).
+// Opcional: PASADA_CREDS_FILE=<ruta> (por defecto, ~/.cache/cronounidos/pasada-android-creds.json).
 //
 // Los datos base (personas, roles, canciones, tipos) se cargan con la clave de servicio;
 // todo lo que en la app es una acción de alguien (aprobar accesos, armar y publicar
@@ -14,10 +14,10 @@
 // y no se imprimen.
 import { execFileSync } from "node:child_process";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { chmodSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { homedir } from "node:os";
+import { dirname, join } from "node:path";
 
 const require = createRequire(import.meta.url);
 const { createClient } = require("@supabase/supabase-js");
@@ -312,8 +312,12 @@ for (const [key, first, last, areas] of accounts) {
       .insert({ org_id: orgId, user_id: created.user.id, status: "pending" }),
   );
 }
+// Stable path outside the repo: the system temp dir is cleaned, and the next
+// pass would be left without the fictitious accounts' passwords.
 const credsFile =
-  process.env.PASADA_CREDS_FILE ?? join(tmpdir(), "pasada-android-creds.json");
+  process.env.PASADA_CREDS_FILE ??
+  join(homedir(), ".cache", "cronounidos", "pasada-android-creds.json");
+mkdirSync(dirname(credsFile), { recursive: true, mode: 0o700 });
 writeFileSync(credsFile, JSON.stringify(creds, null, 2), { mode: 0o600 });
 chmodSync(credsFile, 0o600);
 

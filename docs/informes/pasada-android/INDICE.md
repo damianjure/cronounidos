@@ -2,7 +2,7 @@
 
 Se conservan todas para el relevamiento de UI. Android: Samsung SM-S911B, Chrome, 411 px. Safari iOS: simulador iPhone 18 Pro (`E12-*`). Las `dbg*.png` son capturas de depuración, también conservadas.
 
-Total: 203 capturas.
+Total: 229 capturas.
 
 ## E1
 - `E1-01-ingresar.png`
@@ -262,3 +262,34 @@ Total: 203 capturas.
 - S7-publicar-que-cambia.png
 - S8-notas-sonido.png
 - S9-archivada.png
+
+## U — pasada del 16/11/2026 (roles nuevos, tema oscuro y claro)
+
+Celu Samsung SM-S911B, Chrome, 1080 px de ancho. Roles: producción, responsable de Multimedia, integrante de Música y pastor. Las `U6`–`U8` están en tema claro; el resto, en oscuro. Quedaron al día con los arreglos de A1, A2, A8, A9 y A11 de `docs/PENDIENTES.md`.
+
+- `U1-produccion-editor-actividades.png`
+- `U10-rmulti-inicio.png`
+- `U11-rmulti-cronograma.png`
+- `U12-rmulti-mi-area-estado-tareas.png`
+- `U13-rmulti-form-tarea-arriba.png`
+- `U14-rmulti-form-tarea-personas.png`
+- `U15-rmulti-indicaciones-por-bloque.png`
+- `U16-rmulti-error-fecha-junto-al-boton.png`
+- `U17-rmulti-tarea-guardada-en-lista.png`
+- `U2-produccion-puestos-barra-77.png`
+- `U20-imus-inicio.png`
+- `U21-imus-disponibilidad.png`
+- `U22-imus-calendario.png`
+- `U23-imus-mas.png`
+- `U24-imus-repertorio.png`
+- `U3-produccion-puestos-reemplazos.png`
+- `U30-pastor-inicio.png`
+- `U31-pastor-pedidos-selector-cortado.png`
+- `U32-pastor-cronograma.png`
+- `U33-pastor-en-vivo-solo-ver.png`
+- `U34-pastor-calendario.png`
+- `U4-produccion-matriz-cobertura.png`
+- `U5-produccion-notas-pestana-activa.png`
+- `U6-produccion-notas-claro.png`
+- `U7-produccion-matriz-claro.png`
+- `U8-produccion-editor-claro.png`
