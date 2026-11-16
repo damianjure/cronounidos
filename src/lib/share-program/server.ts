@@ -36,16 +36,16 @@ const blockRows = z.array(
         }),
       )
       .default([]),
-    block_assignment_links: z.array(
-      z.object({
-        assignments: one(
-          z.object({
-            people: one(name),
-            roles: one(z.object({ name: z.string() })),
-          }),
-        ),
-      }),
-    ),
+    // COMP-8: the people of the version as it was published, not the live ones.
+    published_block_people: z
+      .array(
+        z.object({
+          sort_order: z.number(),
+          person_name: z.string(),
+          role_name: z.string().nullable(),
+        }),
+      )
+      .default([]),
     block_subactivities: z.array(
       z.object({
         title: z.string(),
@@ -115,7 +115,7 @@ export async function loadShareProgram(id: string): Promise<ShareProgramState> {
       .from("meeting_blocks")
       .select(
         `client_key,name,duration_seconds,kind,visibility,block_guests(name,role,sort_order),
-      block_assignment_links(assignments(people(first_name,last_name),roles(name))),
+      published_block_people(sort_order,person_name,role_name),
       block_subactivities(title,offset_seconds,duration_seconds,people(first_name,last_name)),
       block_songs(sort_order,songs(title))`,
       )
@@ -161,16 +161,12 @@ export async function loadShareProgram(id: string): Promise<ShareProgramState> {
         durationSeconds: b.duration_seconds,
         visibility: b.visibility,
         free: b.kind === "free",
-        people: b.block_assignment_links.flatMap(({ assignments: x }) =>
-          x?.people
-            ? [
-                {
-                  name: fullName(x.people),
-                  role: x.roles?.name ?? "Responsable",
-                },
-              ]
-            : [],
-        ),
+        people: [...b.published_block_people]
+          .sort((x, y) => x.sort_order - y.sort_order)
+          .map((x) => ({
+            name: x.person_name,
+            role: x.role_name ?? "Responsable",
+          })),
         guests: [...b.block_guests]
           .sort((x, y) => x.sort_order - y.sort_order)
           .map(({ name, role }) => ({ name, role })),
