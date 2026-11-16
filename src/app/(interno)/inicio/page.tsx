@@ -135,30 +135,75 @@ export default async function Dashboard({
   if (profileCompletion(profile.data) === false) redirect("/completar-perfil");
   const greeting = firstName(profile.data?.display_name);
   // Decoration: no photo (or a failed link) shows the initials.
-  const greetingPhoto = (
-    await avatarUrls(access.client, [profile.data?.avatar_path])
-  ).get(profile.data?.avatar_path ?? "");
   // A failed or malformed summary just hides the card.
   const introParsed = welcome.safeParse(intro.data);
   const firstEntry = introParsed.success ? introParsed.data : null;
   const own = z.array(calendarAssignment).safeParse(mine.data);
+  // Each card degrades on its own: supabase-js returns errors as values, so a
+  // failed query must never take the whole home down on a Sunday.
+  const assignmentsFailed = !!mine.error || !own.success;
+  const upcomingFailed = !!upcoming.error;
+  const permissionsFailed = !!edit.error || !!admin.error;
+  const canEdit = !edit.error && !!edit.data;
+  const canAdmin = !admin.error && !!admin.data;
+  const count = notifications.error ? 0 : (notifications.count ?? 0);
+  const today = listFilters({}).today;
+  const nextMeeting = upcoming.data?.[0];
+  const personalEarly = !canAdmin && !admin.error;
+  // CONF-10: every read that needs only what the first batch gave runs in one
+  // more round instead of ~10 in series. Each keeps its own failure handling:
+  // errors come back as values and the thrown ones are caught per read.
+  const [
+    greetingPhotos,
+    roles,
+    nextLive,
+    onboardingRead,
+    dismissalRead,
+    summary,
+    myTasksRaw,
+    rehearsalRaw,
+    offersRaw,
+    proposalRowsRead,
+  ] = await Promise.all([
+    avatarUrls(access.client, [profile.data?.avatar_path]),
+    loadNavContext(access.client, access.orgId, access.user.id),
+    // A failed read just keeps the planned label.
+    nextMeeting
+      ? access.client
+          .from("meeting_live_state")
+          .select("status")
+          .eq("meeting_id", nextMeeting.id)
+          .maybeSingle()
+      : null,
+    canAdmin
+      ? access.client.rpc("onboarding_counts", { p_org: access.orgId })
+      : null,
+    personalEarly
+      ? Promise.resolve(
+          access.client
+            .from("first_steps_dismissals")
+            .select("user_id")
+            .eq("user_id", access.user.id)
+            .maybeSingle(),
+        ).catch(() => null) // shown as before
+      : null,
+    canEdit && nextMeeting
+      ? access.client.rpc("meeting_summary", { p_meeting: nextMeeting.id })
+      : null,
+    access.client.rpc("my_open_tasks", { p_org: access.orgId }),
+    access.client.rpc("my_rehearsal_invitations"),
+    access.client.rpc("my_invitation_offers"),
+    access.client
+      .from("team_responsible_proposals")
+      .select("id,team_id,proposed_by")
+      .eq("user_id", access.user.id)
+      .eq("status", "pending"),
+  ]);
+  const greetingPhoto = greetingPhotos.get(profile.data?.avatar_path ?? "");
   // Producción / Admin: how each area is preparing the next meeting, apart from
   // staffing coverage. Degrades on its own like every other card.
-  const roles = await loadNavContext(
-    access.client,
-    access.orgId,
-    access.user.id,
-  );
   const seesAreas = !!roles && isProducer(roles);
-  const nextMeeting = upcoming.data?.[0];
   // A failed read just keeps the planned label.
-  const nextLive = nextMeeting
-    ? await access.client
-        .from("meeting_live_state")
-        .select("status")
-        .eq("meeting_id", nextMeeting.id)
-        .maybeSingle()
-    : null;
   const nextCard = nextMeeting
     ? homeNextCard({
         status: nextMeeting.status,
@@ -175,15 +220,6 @@ export default async function Dashboard({
           ).data,
         )
       : null;
-  // Each card degrades on its own: supabase-js returns errors as values, so a
-  // failed query must never take the whole home down on a Sunday.
-  const assignmentsFailed = !!mine.error || !own.success;
-  const upcomingFailed = !!upcoming.error;
-  const permissionsFailed = !!edit.error || !!admin.error;
-  const canEdit = !edit.error && !!edit.data;
-  const canAdmin = !admin.error && !!admin.data;
-  const count = notifications.error ? 0 : (notifications.count ?? 0);
-  const today = listFilters({}).today;
   // First-use checklist: administrators only, hidden once complete or if
   // the counts cannot be read (never blocks the page).
   const counts = canAdmin
@@ -195,13 +231,7 @@ export default async function Dashboard({
           meetings: z.number(),
           members: z.number(),
         })
-        .safeParse(
-          (
-            await access.client.rpc("onboarding_counts", {
-              p_org: access.orgId,
-            })
-          ).data,
-        )
+        .safeParse(onboardingRead?.data)
     : null;
   // Everyone else gets a personal card with only their own steps (no counts,
   // nobody else's data). Needs the admin read to have succeeded.
@@ -223,20 +253,7 @@ export default async function Dashboard({
     }
   }
   // A failed read shows the card as before (never hides on a guess).
-  let dismissed = false;
-  if (personal) {
-    try {
-      dismissed = !!(
-        await access.client
-          .from("first_steps_dismissals")
-          .select("user_id")
-          .eq("user_id", access.user.id)
-          .maybeSingle()
-      ).data;
-    } catch {
-      /* shown as before */
-    }
-  }
+  const dismissed = !!dismissalRead?.data;
   // CONF-13: how many dates the person still has to answer (null if unknown).
   const askedPending = asked.error
     ? null
@@ -326,12 +343,6 @@ export default async function Dashboard({
     stepShowsAssignment && nextIsAssigned && totalAreas === 0;
   // V2 · etapa 7: quien planifica ve qué falta en la próxima reunión. Sin
   // permiso no hay asuntos; cualquier otro fallo se dice, nunca parece «al día».
-  const summary =
-    canEdit && nextMeeting
-      ? await access.client.rpc("meeting_summary", {
-          p_meeting: nextMeeting.id,
-        })
-      : null;
   const summaryDenied = !!summary?.error?.message.includes("Forbidden");
   const summaryFailed = !!summary?.error && !summaryDenied;
   const attention: { kind: string; label: string }[] =
@@ -421,9 +432,7 @@ export default async function Dashboard({
   const following = nextMeeting ? (upcoming.data ?? []).slice(1) : [];
   // R-15: a task assigned to me counts as something pending; a failed read
   // leaves Inicio exactly as it was.
-  const myTasksRead = myOpenTasksSchema.safeParse(
-    (await access.client.rpc("my_open_tasks", { p_org: access.orgId })).data,
-  );
+  const myTasksRead = myOpenTasksSchema.safeParse(myTasksRaw.data);
   const myTasks = myTasksRead.success ? myTasksRead.data : [];
   const nothingPending =
     !assignmentsFailed &&
@@ -444,22 +453,11 @@ export default async function Dashboard({
         team_name: z.string(),
       }),
     )
-    .safeParse(
-      (await access.client.rpc("my_rehearsal_invitations")).data ?? [],
-    );
+    .safeParse(rehearsalRaw.data ?? []);
   // E16: the teams of an invitation are offers; one block, each team apart.
-  const offers = offerList.safeParse(
-    (await access.client.rpc("my_invitation_offers")).data ?? [],
-  );
+  const offers = offerList.safeParse(offersRaw.data ?? []);
   // E17 T3: pending proposals to be Responsable of a team (RLS: only mine).
-  const proposalRows =
-    (
-      await access.client
-        .from("team_responsible_proposals")
-        .select("id,team_id,proposed_by")
-        .eq("user_id", access.user.id)
-        .eq("status", "pending")
-    ).data ?? [];
+  const proposalRows = proposalRowsRead.data ?? [];
   const proposalTeams = proposalRows.length
     ? ((
         await access.client

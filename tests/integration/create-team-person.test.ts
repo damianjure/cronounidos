@@ -178,4 +178,19 @@ describe("create_team_person", () => {
     ).rejects.toThrow();
     await expect(inv(U.musicResp)).resolves.toBeTruthy();
   });
+
+  // DB-7: PGlite runs one connection, so a real race cannot be staged here; the
+  // lock that serializes it is pinned on the live definition instead.
+  it("serializes creations of the same name with an advisory lock", async () => {
+    const def = (
+      await w.as<{ d: string }>(
+        null,
+        "select pg_get_functiondef('public.create_team_person(uuid,uuid,text,text,text,boolean)'::regprocedure) d",
+      )
+    ).rows[0].d;
+    expect(def).toContain("pg_advisory_xact_lock");
+    expect(def.indexOf("pg_advisory_xact_lock")).toBeLessThan(
+      def.indexOf("raise exception 'Duplicate'"),
+    );
+  });
 });

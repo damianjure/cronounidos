@@ -62,9 +62,11 @@ it("returns a recoverable database failure without private details", async () =>
 });
 it("does not bypass editor permission failure", async () => {
   m.context.mockRejectedValue(Error("permission denied"));
-  await expect(saveCatalogItem({ message: "" }, song())).rejects.toThrow(
-    "permission denied",
-  );
+  // CRONO-5: the refusal travels as a message (a throw would reach the client
+  // as React's generic error) and nothing is written.
+  await expect(saveCatalogItem({ message: "" }, song())).resolves.toEqual({
+    message: "permission denied",
+  });
   expect(m.from).not.toHaveBeenCalled();
 });
 it("revalidates successful insert in place and keeps org isolation", async () => {

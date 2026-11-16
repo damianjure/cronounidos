@@ -3,8 +3,10 @@ import { reasonLengthOk } from "@/lib/reason-length";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAccess } from "@/lib/auth";
+import { z } from "zod";
 import {
   configureRequest,
+  exceptionRequest,
   staffRequest,
   staffingMessages,
 } from "@/lib/staffing/model";
@@ -125,7 +127,6 @@ export async function justifyConflict(
   _previous: FormResult,
   form: FormData,
 ): Promise<FormResult> {
-  const { exceptionRequest } = await import("@/lib/staffing/model");
   const value = exceptionRequest.safeParse(Object.fromEntries(form));
   if (!value.success) return inForm("justificacion");
   const p = value.data;
@@ -140,7 +141,6 @@ export async function justifyConflict(
 }
 
 export async function adjustPosition(form: FormData) {
-  const { z } = await import("zod");
   const value = z
     .object({
       meetingId: z.uuid(),
@@ -168,7 +168,6 @@ export async function replaceBlockPerson(
   _previous: FormResult,
   form: FormData,
 ): Promise<FormResult> {
-  const { z } = await import("zod");
   const value = z
     .object({
       meetingId: z.uuid(),
@@ -200,7 +199,6 @@ export async function replaceBlockPerson(
 
 /** Responsable de participación del equipo en esta reunión (E17 T11). Vacío lo deja sin elegir. */
 export async function setParticipationLead(form: FormData) {
-  const { z } = await import("zod");
   const value = z
     .object({
       meetingId: z.uuid(),
@@ -222,7 +220,6 @@ export async function setParticipationLead(form: FormData) {
 
 /** E18 T8: reemplazo durante la reunión (pedir, proponer, registrar, cancelar propuesta, volver). */
 export async function liveReplacement(form: FormData) {
-  const { z } = await import("zod");
   const value = z
     .object({
       meetingId: z.uuid(),
@@ -267,7 +264,6 @@ export async function liveReplacement(form: FormData) {
 
 /** La persona propuesta acepta o rechaza (desde Mis asignaciones o la consola). */
 export async function respondLiveReplacement(form: FormData) {
-  const { z } = await import("zod");
   const value = z
     .object({
       meetingId: z.uuid(),

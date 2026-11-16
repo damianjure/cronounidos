@@ -48,18 +48,18 @@ export default async function Material({
         </p>
       </>
     );
-  const links = blockLinks.safeParse(
-    (await a.client.rpc("list_block_links", { p_meeting: id })).data,
-  );
+  // MC-8: three independent reads, one round.
+  const [linksRaw, reviewsRaw, capsRaw] = await Promise.all([
+    a.client.rpc("list_block_links", { p_meeting: id }),
+    a.client.rpc("lyrics_review_status", { p_meeting: id }),
+    a.client.rpc("material_capabilities", { p_meeting: id }),
+  ]);
+  const links = blockLinks.safeParse(linksRaw.data);
   const linkRows = links.success ? links.data : [];
-  const reviews = lyricsReviews.safeParse(
-    (await a.client.rpc("lyrics_review_status", { p_meeting: id })).data,
-  );
+  const reviews = lyricsReviews.safeParse(reviewsRaw.data);
   const reviewRows = reviews.success ? reviews.data : [];
   // Without the answer, show nothing writable: the actions re-check anyway.
-  const capsParsed = materialCapabilities.safeParse(
-    (await a.client.rpc("material_capabilities", { p_meeting: id })).data,
-  );
+  const capsParsed = materialCapabilities.safeParse(capsRaw.data);
   const caps = capsParsed.success
     ? capsParsed.data
     : { canMark: false, canLink: false, canNoteAll: false, noteBlocks: [] };

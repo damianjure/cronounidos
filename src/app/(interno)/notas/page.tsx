@@ -9,6 +9,10 @@ import { argentinaDate } from "@/lib/schedule-list";
 
 export const metadata = { title: "Notas entre equipos" };
 
+// MC-4: team_note_candidates and send_team_note refuse more than this many
+// recipient teams; asking for more made the whole form vanish without a word.
+const MAX_NOTE_TEAMS = 6;
+
 const NOTE_TEAMS = [
   "music",
   "sound",
@@ -34,7 +38,8 @@ export default async function Notes({
       .select("id,name,area_key")
       .eq("active", true)
       .in("area_key", NOTE_TEAMS)
-      .order("name"),
+      .order("name")
+      .limit(MAX_NOTE_TEAMS + 1),
     a.client
       .from("meetings")
       .select("id,title,date")
@@ -47,7 +52,9 @@ export default async function Notes({
   const notes = noteList.safeParse(list.data);
   if (list.error || !notes.success)
     throw new Error("No se pudieron cargar las notas.");
-  const teamRows = teams.data ?? [];
+  const allTeamRows = teams.data ?? [];
+  const teamRows = allTeamRows.slice(0, MAX_NOTE_TEAMS);
+  const teamsTruncated = allTeamRows.length > MAX_NOTE_TEAMS;
   // team_note_candidates refuses people who cannot send: it doubles as the
   // «can send» check, like pastor_recipients does for requests.
   const people = await a.client.rpc("team_note_candidates", {
@@ -148,6 +155,11 @@ export default async function Notes({
                   <input type="checkbox" name="team" value={t.id} /> {t.name}
                 </label>
               ))}
+              {teamsTruncated && (
+                <p className="muted">
+                  Se muestran los primeros {MAX_NOTE_TEAMS} equipos.
+                </p>
+              )}
             </fieldset>
             <label className="field">
               Reunión (opcional)

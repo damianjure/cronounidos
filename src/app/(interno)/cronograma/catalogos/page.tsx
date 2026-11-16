@@ -44,6 +44,9 @@ const messages: Record<string, string> = {
   serieprivada: "Para cambiar esta serie completa, contactá a Administración.",
   seriedup: "Ya existe otra serie con ese nombre.",
 };
+// CRONO-13: page sizes of the lists below; the page says when it cut them.
+const SERIES_LIMIT = 50;
+const MEETINGS_LIMIT = 100;
 const WEEKDAYS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
 export const metadata = { title: "Tipos y plantillas" };
@@ -92,16 +95,19 @@ export default async function Catalogos({
         .select("id,title,archived_at")
         .eq("org_id", a.orgId)
         .order("title")
-        .limit(50),
+        .limit(SERIES_LIMIT + 1),
       a.client
         .from("block_templates")
         .select("id,name")
         .eq("org_id", a.orgId)
         .order("name"),
     ]);
+  // CRONO-13: one extra row tells that the list was cut, so it can be said.
+  const seriesList = (seriesRows.data ?? []).slice(0, SERIES_LIMIT);
+  const seriesCut = (seriesRows.data?.length ?? 0) > SERIES_LIMIT;
   const seriesInfo = new Map<string, { count: number; canRename: boolean }>();
   await Promise.all(
-    (seriesRows.data ?? []).map(async (row) => {
+    seriesList.map(async (row) => {
       const r = await a.client.rpc("series_summary", { p_series: row.id });
       const v = r.data as { count: number; canRename: boolean } | null;
       if (!r.error && v) seriesInfo.set(row.id, v);
@@ -127,11 +133,13 @@ export default async function Catalogos({
       .eq("org_id", a.orgId)
       .is("parent_meeting_id", null)
       .order("date", { ascending: false })
-      .limit(100),
+      .limit(MEETINGS_LIMIT + 1),
     searchParams,
   ]);
   if (types.error || templates.error || meetings.error)
     throw new Error("No se pudieron consultar los tipos y plantillas.");
+  const meetingList = (meetings.data ?? []).slice(0, MEETINGS_LIMIT);
+  const meetingsCut = (meetings.data?.length ?? 0) > MEETINGS_LIMIT;
   return (
     <>
       <div className="page-heading">
@@ -149,6 +157,12 @@ export default async function Catalogos({
       {params.error && (
         <p className="notice error" role="alert">
           {messages[params.error] ?? "No se pudo completar la operación."}
+        </p>
+      )}
+      {meetingsCut && (
+        <p className="notice" role="status">
+          Las listas de reuniones muestran solo las {MEETINGS_LIMIT} más
+          recientes; las anteriores no aparecen para elegir acá.
         </p>
       )}
       {(params.tipo ||
@@ -264,7 +278,7 @@ export default async function Catalogos({
                       <option value="" disabled>
                         Elegí una reunión
                       </option>
-                      {meetings.data?.map((meeting) => (
+                      {meetingList.map((meeting) => (
                         <option key={meeting.id} value={meeting.id}>
                           {dateLabel(meeting.date)} · {meeting.title}
                         </option>
@@ -304,8 +318,8 @@ export default async function Catalogos({
                       historial. Revisá el borrador antes de publicarlo.
                     </p>
                     <div role="group" aria-label="Reuniones para actualizar">
-                      {meetings.data
-                        ?.filter(
+                      {meetingList
+                        .filter(
                           (meeting) =>
                             meeting.status !== "finished" &&
                             meeting.status !== "cancelled" &&
@@ -500,7 +514,7 @@ export default async function Catalogos({
             hacerlo.
           </p>
           <ul className="member-list">
-            {seriesRows.data?.map((row) => {
+            {seriesList.map((row) => {
               const info = seriesInfo.get(row.id);
               return (
                 <li key={row.id} className="catalog-item">
@@ -546,8 +560,14 @@ export default async function Catalogos({
               );
             })}
           </ul>
-          {!seriesRows.data?.length && (
+          {!seriesList.length && (
             <p className="muted">Todavía no hay series.</p>
+          )}
+          {seriesCut && (
+            <p className="muted" role="status">
+              Se muestran las primeras {SERIES_LIMIT} series por orden
+              alfabético; las demás no aparecen acá.
+            </p>
           )}
         </section>
       )}

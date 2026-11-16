@@ -41,7 +41,15 @@ export async function saveMeeting(
   input: EditorSnapshot,
   publish = false,
 ): Promise<EditorResult> {
-  const snapshot = snapshotSchema.parse(input);
+  // CRONO-5: invalid input or an unreadable answer are values, not a ZodError
+  // that would reach the client as React's generic error.
+  const parsedInput = snapshotSchema.safeParse(input);
+  if (!parsedInput.success)
+    return {
+      ok: false,
+      message: "Los datos de la reunión no son válidos. Recargá la página.",
+    };
+  const snapshot = parsedInput.data;
   const editor = await editorAccess();
   if (!editor.ok) return editor;
   const { data, error } = await editor.access.client.rpc(
@@ -54,7 +62,14 @@ export async function saveMeeting(
     },
   );
   if (error) return { ok: false, message: readableError(error) };
-  return { ok: true, snapshot: snapshotSchema.parse(data) };
+  const saved = snapshotSchema.safeParse(data);
+  if (!saved.success)
+    return {
+      ok: false,
+      message:
+        "No se pudo leer la respuesta del guardado. Recargá para ver el estado actual.",
+    };
+  return { ok: true, snapshot: saved.data };
 }
 // What is stored right now; lets the editor check a save or publish whose
 // answer was lost before it reports anything.
@@ -249,7 +264,9 @@ export async function createMeeting(
         ),
       ),
     };
-  const a = await editorContext();
+  const editor = await editorAccess();
+  if (!editor.ok) return { message: editor.message };
+  const a = editor.access;
   // E19 T7: «Nombre de la serie» is a free name below the title: an existing
   // series with that name (ignoring case) is reused, otherwise it is created.
   const seriesName = String(form.get("seriesName") || "").trim();
@@ -507,7 +524,8 @@ export async function baseAnswerSummary(
 > {
   if (!z.uuid().safeParse(baseId).success || !/^\d{4}-\d{2}-\d{2}$/.test(date))
     return { ok: false };
-  const a = await editorContext();
+  const a = await editorContext().catch(() => null);
+  if (!a) return { ok: false };
   const { data, error } = await a.client.rpc("base_answer_summary", {
     p_base: baseId,
     p_date: date,
