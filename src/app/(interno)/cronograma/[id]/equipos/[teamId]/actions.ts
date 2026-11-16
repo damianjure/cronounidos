@@ -1,5 +1,6 @@
 "use server";
 
+import { reasonLengthOk } from "@/lib/reason-length";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -36,8 +37,7 @@ export async function editTeamResponsible(form: FormData) {
   // Optional reason to add someone who marked the meeting day as unavailable.
   const reason = String(form.get("unavailableReason") ?? "").trim();
   if (value.action === "add" && value.personId && reason) {
-    if (reason.length < 3 || reason.length > 300)
-      redirect(`${path}?error=motivo`);
+    if (!reasonLengthOk(reason)) redirect(`${path}?error=motivo`);
     const justified = await a.client.rpc("justify_unavailable_assignment", {
       p_meeting: value.meetingId,
       p_person: value.personId,

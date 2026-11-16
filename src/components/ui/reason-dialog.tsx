@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useId, useRef, useState } from "react";
 import { AlertDialog } from "radix-ui";
+import { REASON_MAX_LENGTH, REASON_MIN_LENGTH } from "@/lib/reason-length";
 import { Button } from "@/components/ui/button";
 export type ReasonOptions = {
   title: string;
@@ -11,8 +12,6 @@ export type ReasonOptions = {
   minLength?: number;
   maxLength?: number;
 };
-const DEFAULT_MIN = 3;
-const DEFAULT_MAX = 300;
 // Asks for a short reason; resolves null when cancelled.
 export function useReasonPrompt() {
   const [options, setOptions] = useState<ReasonOptions | null>(null);
@@ -41,8 +40,8 @@ export function useReasonPrompt() {
       }),
     [],
   );
-  const min = options?.minLength ?? DEFAULT_MIN;
-  const max = options?.maxLength ?? DEFAULT_MAX;
+  const min = options?.minLength ?? REASON_MIN_LENGTH;
+  const max = options?.maxLength ?? REASON_MAX_LENGTH;
   const dialog = (
     <AlertDialog.Root
       open={Boolean(options)}
@@ -57,6 +56,7 @@ export function useReasonPrompt() {
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             opener.current?.focus();
+            opener.current = null;
           }}
         >
           <AlertDialog.Title>{options?.title}</AlertDialog.Title>

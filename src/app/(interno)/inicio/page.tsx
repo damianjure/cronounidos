@@ -9,7 +9,7 @@ import { StatusPill, issuePill } from "@/components/status-pill";
 import { DateTile } from "@/components/date-tile";
 import { appPath } from "@/lib/app-path";
 import { dateLabel, timeLabel } from "@/lib/date-label";
-import { titleHasDate } from "@/lib/schedule-list";
+import { argentinaDate, titleHasDate } from "@/lib/schedule-list";
 import { listFilters } from "@/lib/schedule-list";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
@@ -247,9 +247,7 @@ export default async function Dashboard({
               : own.data.filter(
                   (row) =>
                     row.status === "pending" &&
-                    new Date(row.starts_at).toLocaleDateString("en-CA", {
-                      timeZone: "America/Argentina/Buenos_Aires",
-                    }) >= today,
+                    argentinaDate(new Date(row.starts_at)) >= today,
                 ).length,
           pendingDates: asked.error
             ? null
@@ -267,7 +265,7 @@ export default async function Dashboard({
   const zone = "America/Argentina/Buenos_Aires";
   const assignments = own.success
     ? participationMeetings(own.data, today, (startsAt) =>
-        new Date(startsAt).toLocaleDateString("en-CA", { timeZone: zone }),
+        argentinaDate(new Date(startsAt)),
       ).slice(0, 3)
     : [];
   const areas = seesAreas && overview?.success ? overview.data : [];
