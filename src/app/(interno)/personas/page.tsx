@@ -189,26 +189,34 @@ export default async function People({
     label: string;
   }[];
   const functions = functionsResult.data ?? [];
-  const permissions = await teamPermissions(
-    teams,
-    { assign: Boolean(assignResult.data), edit: Boolean(editResult.data) },
-    (teamId, permission) =>
-      a.client.rpc("has_permission", {
-        p_org: a.orgId,
-        p_permission: permission,
-        p_team: teamId,
-      }),
-  );
+  const canAdmin = Boolean(adminResult.data);
+  // ADM-8: the three remaining reads do not depend on each other.
+  const [permissions, nav, accessResult] = await Promise.all([
+    teamPermissions(
+      teams,
+      { assign: Boolean(assignResult.data), edit: Boolean(editResult.data) },
+      (teamId, permission) =>
+        a.client.rpc("has_permission", {
+          p_org: a.orgId,
+          p_permission: permission,
+          p_team: teamId,
+        }),
+    ),
+    loadNavContext(a.client, a.orgId, a.user.id),
+    canAdmin
+      ? a.client
+          .from("memberships")
+          .select("status,profiles(person_id,approved_at)")
+          .eq("org_id", a.orgId)
+      : null,
+  ]);
   const mayAssign = Boolean(assignResult.data);
   const mayEditTeams = Boolean(editResult.data);
   const can = (teamId: string, permission: "assign" | "edit") =>
     Boolean(permissions.find((entry) => entry.id === teamId)?.[permission]);
-  const canAdmin = Boolean(adminResult.data);
   // Only the Responsable de Programa gets this panel; the database decides
   // again (private.user_may_invite) when an invitation is created.
-  const invitePanel = canInviteProgramAccess(
-    await loadNavContext(a.client, a.orgId, a.user.id),
-  ) ? (
+  const invitePanel = canInviteProgramAccess(nav) ? (
     <ProgramInvitations
       people={people
         .filter((p) => p.active)
@@ -221,11 +229,8 @@ export default async function People({
   const accountRows: { personId: string | null; account: DirectoryAccount }[] =
     [];
   let pendingCount: number | null = null;
-  if (canAdmin) {
-    const { data, error } = await a.client
-      .from("memberships")
-      .select("status,profiles(person_id,approved_at)")
-      .eq("org_id", a.orgId);
+  if (accessResult) {
+    const { data, error } = accessResult;
     if (error)
       throw new Error("No se pudieron verificar los estados de acceso.");
     pendingCount = (data ?? []).filter((m) => m.status === "pending").length;
