@@ -120,3 +120,27 @@ it("save and duplicate return the access message when permission was lost", asyn
     duplicateMeeting(snapshot.meetingId, snapshot.metadata, defaultCopyOptions),
   ).resolves.toEqual({ ok: false, message });
 });
+
+// CRONO-5: the module promises values, never throws that reach the client as
+// React's generic error.
+it("CRONO-5: invalid input comes back as a message, not a ZodError", async () => {
+  const rpc = vi.fn();
+  m.context.mockResolvedValue({ client: { rpc } });
+  await expect(
+    saveMeeting({ ...snapshot, version: "x" } as unknown as EditorSnapshot),
+  ).resolves.toEqual({
+    ok: false,
+    message: "Los datos de la reunión no son válidos. Recargá la página.",
+  });
+  expect(rpc).not.toHaveBeenCalled();
+});
+
+it("CRONO-5: an unreadable save answer is a message, not a thrown parse error", async () => {
+  const rpc = vi.fn().mockResolvedValue({ data: { nope: true }, error: null });
+  m.context.mockResolvedValue({ client: { rpc } });
+  const result = await saveMeeting(snapshot);
+  expect(result.ok).toBe(false);
+  expect(result).toMatchObject({
+    message: expect.stringContaining("No se pudo leer la respuesta"),
+  });
+});

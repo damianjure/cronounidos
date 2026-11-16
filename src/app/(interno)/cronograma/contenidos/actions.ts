@@ -113,7 +113,18 @@ export async function saveCatalogItem(
           : undefined,
     };
   }
-  const a = await editorContext();
+  // CRONO-5: a lost session is a message in the form, not a generic error.
+  let a: Awaited<ReturnType<typeof editorContext>>;
+  try {
+    a = await editorContext();
+  } catch (error) {
+    return {
+      message:
+        error instanceof Error
+          ? error.message
+          : "Volvé a ingresar para editar.",
+    };
+  }
   const id = String(form.get("id") || "");
   if (id) {
     const validId = z.uuid().safeParse(id);
