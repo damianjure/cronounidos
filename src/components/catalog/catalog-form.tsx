@@ -87,7 +87,7 @@ export function CatalogForm({
     >
       <RequiredLegend />
       <input type="hidden" name="kind" value={kind} />
-      <input type="hidden" name="id" value={item?.id ?? ""} />
+      <input type="hidden" name="id" value={item?.id ?? state.savedId ?? ""} />
       {expectedCount !== undefined && (
         <input type="hidden" name="expectedCount" value={expectedCount} />
       )}

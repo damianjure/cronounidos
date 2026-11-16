@@ -188,8 +188,15 @@ export async function saveCatalogItem(
         .insert(row)
         .select("id")
         .single();
-      if (error || !(await savePreacher(a.client, data.id, form)))
-        return catalogSaveFailure();
+      if (error || !data) return catalogSaveFailure();
+      // The message is stored; only the preacher failed. Hand the id back so
+      // saving again updates it instead of inserting a duplicate.
+      if (!(await savePreacher(a.client, data.id, form)))
+        return {
+          message:
+            "El mensaje se guardó, pero no se pudo guardar el predicador. Revisalo y guardá de nuevo: no se crea otro mensaje.",
+          savedId: data.id,
+        };
     } else {
       const { error } = await a.client.from(kind.data).insert(row);
       if (error) return catalogSaveFailure();
