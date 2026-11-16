@@ -592,7 +592,7 @@ export default async function Dashboard({
         </div>
       </div>
       {showWelcome(firstEntry) && firstEntry && (
-        <section className="panel" aria-labelledby="welcome-title">
+        <section className="panel home-flat" aria-labelledby="welcome-title">
           <h2 id="welcome-title">Tu cuenta está lista</h2>
           {firstEntry.special && (
             <p>
@@ -757,7 +757,14 @@ export default async function Dashboard({
         </section>
       )}
       {nextMeeting && nextCard && !hideNextCard && (
-        <section className="home-next" aria-labelledby="next-meeting-title">
+        <section
+          className={
+            firstPending && totalAreas > 0 && !nextCard.live
+              ? "home-next home-next-focus"
+              : "home-next"
+          }
+          aria-labelledby="next-meeting-title"
+        >
           <p className="home-next-kicker">{nextCard.kicker}</p>
           <p>
             <StatusPill
@@ -828,7 +835,11 @@ export default async function Dashboard({
               </div>
               {firstPending && (
                 <Link
-                  className="button button-outline"
+                  className={
+                    firstPending && !nextCard.live
+                      ? "button button-primary"
+                      : "button button-outline"
+                  }
                   href={`/mi-area?area=${firstPending.teamId}&meeting=${nextMeeting.id}`}
                 >
                   Completar áreas pendientes
@@ -865,7 +876,7 @@ export default async function Dashboard({
         </p>
       )}
       {todo.length > 0 && !todoInCard && (
-        <section className="panel" aria-labelledby="todo-title">
+        <section className="panel home-flat" aria-labelledby="todo-title">
           <h2 id="todo-title">Para atender</h2>
           <ul className="home-todo">
             {todo.map((entry, index) => (
@@ -910,7 +921,7 @@ export default async function Dashboard({
         </details>
       )}
       {seesAreas && nextMeeting && (
-        <section className="panel" aria-labelledby="areas-title">
+        <section className="panel home-flat" aria-labelledby="areas-title">
           <h2 id="areas-title">Áreas</h2>
           {overview?.success ? (
             <ul className="home-chips">
@@ -970,7 +981,7 @@ export default async function Dashboard({
       {!nothingPending &&
         !(stepShowsAssignment && listedAssignments.length === 0) && (
           <section
-            className="panel home-fold"
+            className="panel home-fold home-flat"
             aria-labelledby="assignments-title"
           >
             <details open={canEdit || assignmentsFailed || undefined}>
@@ -1031,7 +1042,10 @@ export default async function Dashboard({
           </section>
         )}
       {!nothingPending && (
-        <section className="panel home-fold" aria-labelledby="upcoming-title">
+        <section
+          className="panel home-fold home-flat"
+          aria-labelledby="upcoming-title"
+        >
           <details open={upcomingFailed || undefined}>
             <summary>
               <h2 id="upcoming-title">

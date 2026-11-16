@@ -6,6 +6,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### UX · carga, jerarquía de Inicio y pestañas — 16/11/2026
+Esqueletos de carga con el tamaño real, sin destello bajo 150 ms y con aviso a los 8 s y reintento a los 20 s (`PageSkeleton`, `LoadingRegion`). Inicio: la próxima reunión es la única tarjeta de énfasis con el único botón sólido, y el resto va en secciones planas. Pestañas con subrayado en vez de píldoras. Disponibilidad: espacio bajo el botón y pista «Elegí una fecha» en pantallas táctiles. Visto en Android (Brave, Supabase local) con administrador, responsable e integrante; `npm run check` en verde. **No visto:** modo claro, esqueletos en pantalla real, pastor/producción/suplente, Calendario, Confirmaciones y En vivo. Pendiente aparte: unificar radio y velo de modales y mover el toast debajo del encabezado.
+
 ### Pendientes menores · AUTH-10, CRONO-12, CONF-11 — 16/11/2026
 Migración `20261203180000` (`can_staff_meeting`) para que `/confirmaciones` no pida el snapshot completo de puestos solo por un permiso; `previewSchema` unificado; los guards de Configuración en un solo helper.
 
