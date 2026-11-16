@@ -32,6 +32,7 @@ import { DeclineForm } from "@/components/confirmations/decline-form";
 import {
   confirmationSnapshot,
   expectedRows,
+  topActionRows,
   type ConfirmationRow,
 } from "@/lib/confirmations/model";
 import { respondInvitation } from "../ensayos/actions";
@@ -299,9 +300,11 @@ export default async function Dashboard({
       );
       if (parsed.success) {
         // Only rows still waiting: «Confirmo» never overwrites a «no puedo».
-        const own = parsed.data.assignments.filter(
-          (a) => a.personId === ownPersonId && a.status === "pending",
-        );
+        // CONF-8: with a meeting post plus specific activities, «Confirmo» covers
+        // the meeting post alone, like the top action in Confirmaciones.
+        const own = topActionRows(
+          parsed.data.assignments.filter((a) => a.personId === ownPersonId),
+        ).filter((a) => a.status === "pending");
         if (own.length > 0)
           inline = {
             personId: ownPersonId,
