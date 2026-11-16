@@ -6,6 +6,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### COMP-8 · PDF de equipo con las personas de la versión publicada — 16/11/2026
+La migración `20261203160000_published_block_people.sql` (aplicada en producción) guarda, al publicar, el nombre y el rol de las personas de cada bloque; el PDF de equipo lee esa copia en vez de las asignaciones vivas. Un Responsable de área sin permiso `assign` ahora ve las personas. Lo ya publicado se copió con lo vigente al aplicar. Subactividades: siguen vivas.
+
 ### Revisión: rendimiento, sesión vencida y limpieza — 15 y 16/11/2026 (PR #229, #230, #231 fusionados; resto en ramas)
 - En `main`: CONF-8, COMP-4/5/6/7 (#229); CONF-10/11, MC-4/8, CRONO-5/9/11/13 y DB-7 (#230, migración `20261203150000_create_team_person_lock.sql` aplicada en producción, revisada por `rls-reviewer`); ADM-11, CONF-15, CRONO-8, CRONO-11, MC-14, COMP-12 (#231). Vercel desplegó los tres sin errores.
 - Pendientes de subir al escribir esto: CRONO-10, MC-9 y COMP-11 (rama `fix/perf-cronograma`; el E2E de COMP-11 falta), `claude/editor-refactor-b0f49e` (EDIT-10/11/14 hechos, EDIT-12 y CRONO-12 parciales) y `claude/estilos-limpieza-0ba1a7` (ESTILOS).

@@ -73,6 +73,7 @@ const plainEmbeds: [string, string][] = [
   ["meeting_blocks", "block_assignment_links"],
   ["block_assignment_links", "assignments"],
   ["assignments", "roles"],
+  ["meeting_blocks", "published_block_people"], // COMP-8
   ["meeting_blocks", "block_subactivities"],
   ["block_subactivities", "people"],
 ];

@@ -83,13 +83,8 @@ beforeEach(() => {
         kind: "activity",
         visibility: "internal",
         block_guests: [],
-        block_assignment_links: [
-          {
-            assignments: {
-              people: { first_name: "Ana", last_name: "Ficticia" },
-              roles: { name: "Sonido" },
-            },
-          },
+        published_block_people: [
+          { sort_order: 1, person_name: "Ana Ficticia", role_name: "Sonido" },
         ],
         block_subactivities: [],
         block_songs: [],
