@@ -64,15 +64,20 @@ export default async function Rehearsals() {
               }[]
             ).map((m) => (
               <li key={m.id}>
-                <Link href={`/ensayos/${m.id}`}>
-                  <strong>{m.title}</strong>
-                </Link>
-                <span className="muted">
-                  {" "}
-                  · {dateLabel(m.date)} · {m.start_local_time.slice(0, 5)}
-                  {m.status === "draft" ? " · Borrador" : ""}
-                </span>
-                <div className="muted">
+                <div className="item-head">
+                  <Link href={`/ensayos/${m.id}`}>
+                    <strong>{m.title}</strong>
+                  </Link>
+                  {m.status === "draft" ? (
+                    <span className="pill" data-tone="pending">
+                      Borrador
+                    </span>
+                  ) : null}
+                </div>
+                <div className="muted meta-line">
+                  {dateLabel(m.date)} · {m.start_local_time.slice(0, 5)}
+                </div>
+                <div className="muted meta-line">
                   {privacyLine(byId.get(m.owner_team_id) ?? "su equipo")}
                 </div>
               </li>

@@ -4974,15 +4974,18 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 }
 
 
-/* Admin sections: four pills that wrap instead of hiding one off-screen. */
+/* Admin sections: one scrollable row on phones (the current pill is scrolled
+   into view by AdminTabs); a compact row on desktop. */
 .admin-tabs {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  overflow-x: visible;
+  display: flex;
+  overflow-x: auto;
+  scroll-padding-inline: var(--space-4);
 }
 @media (min-width: 720px) {
   .admin-tabs {
-    grid-template-columns: repeat(4, auto);
+    display: grid;
+    overflow-x: visible;
+    grid-template-columns: repeat(5, auto);
     /* Compact pills on the left instead of stretched across a wide page. */
     justify-content: start;
   }
@@ -5024,9 +5027,23 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
 .public-agenda .agenda-row { display: grid; grid-template-columns: 75px minmax(0, 1fr) auto; cursor: default; }
 .pending-account { display: grid; gap: var(--space-4); }
 .pending-account form { margin-top: 0; }
+/* The activity leads (16/600); time and length are secondary (14, muted) and
+   sit in aligned columns on every width. A free slot shows a range, so it
+   keeps the stacked layout on phones. */
+.public-agenda .agenda-row { grid-template-columns: 56px minmax(0, 1fr) auto; align-items: baseline; }
+.public-agenda .agenda-row time,
+.public-agenda .agenda-row > .muted {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  color: var(--muted);
+}
+.public-agenda .agenda-row > span:not(.muted) {
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-snug);
+}
 @media (max-width: 767px) {
-  .public-agenda .agenda-row { grid-template-columns: 1fr auto; }
-  .public-agenda .agenda-row > span:not(.muted) { grid-column: 1 / -1; grid-row: 2; }
+  .public-agenda .agenda-row.is-free { grid-template-columns: 1fr auto; }
+  .public-agenda .agenda-row.is-free > span:not(.muted) { grid-column: 1 / -1; grid-row: 2; }
 }
 
 /* Audit C: keep explanatory copy available without pushing the work down. */
@@ -5574,14 +5591,24 @@ h3:has(> .pill) {
   margin: calc(var(--space-2) * -1) 0 var(--space-1);
 }
 .editor-insert-row button {
-  min-height: 32px;
-  padding: 0 var(--space-3);
+  /* A small «+» (24px guide); the touch target stays 44px through the
+     transparent margin around it. */
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  min-height: 24px;
+  padding: 0;
   border: 1px dashed var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--muted);
-  font-size: var(--text-sm);
   cursor: pointer;
+}
+.editor-insert-row button::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
 }
 .editor-timeline[data-dragging] .editor-insert-row {
   display: none;
@@ -5804,4 +5831,80 @@ h3:has(> .pill) {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/* Consult actions: the «···» trigger is a square icon button, 44px. */
+.consult-more {
+  width: 44px;
+  padding: 0;
+  justify-content: center;
+}
+
+/* Shared screen patterns (DESIGN.md · «Patrones de pantalla»). Change them here
+   and every list reads the same way.
+   .item-head: item title on the left, its state chip on the right.
+   .meta-line: secondary data under a title, 14px muted.
+   .quote-block: a reply or note that belongs to the item above it. */
+.item-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.meta-line {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+}
+.quote-block {
+  margin-top: var(--space-3);
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--line);
+}
+.quote-block-author {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+}
+
+/* Section heading inside a screen (a meeting under the picker, «Áreas»): the
+   air goes above it (32), a short step (12) to what it introduces. */
+.section-heading {
+  margin-top: var(--space-6);
+  margin-bottom: var(--space-3);
+}
+/* An action that closes a list sits 16px under it. */
+.list-action {
+  margin-top: var(--space-4);
+}
+/* A link inside a screen header hangs 16px under its subtitle. */
+.heading-link {
+  margin-top: var(--space-4);
+}
+/* Inicio: «Áreas» is a section, not another boxed block: no rule, 48 above. */
+.panel.home-flat.home-areas {
+  border-top: 0;
+  padding-top: var(--space-7);
+}
+.home-areas h2 {
+  margin-bottom: var(--space-3);
+}
+/* The month names the grid and shares a row with the nav buttons: 20/600. */
+.calendar-panel .section-title h2 {
+  font-weight: var(--weight-strong);
+}
+
+/* Cobertura: the main figure spans the row; the rest sit in a 2-column grid. */
+.coverage-stats > .coverage-stat-main { grid-column: 1 / -1; }
+.coverage-stats > div[data-alert="true"] dt { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--coverage-red-fg); font-weight: var(--weight-strong); }
+
+/* A list of items with a head (title + state chip): 16 inside each item, and the
+   panel's own padding frames the first and the last. */
+.member-list:has(.item-head) > li {
+  padding-block: var(--space-4);
+}
+.member-list:has(.item-head) > li:first-child {
+  padding-top: 0;
+}
+.member-list:has(.item-head) > li:last-child {
+  padding-bottom: 0;
 }

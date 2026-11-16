@@ -1,4 +1,4 @@
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, MoreHorizontal } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -109,37 +109,19 @@ export default async function Consultation({
         <div>
           <h1>{agenda.title}</h1>
           <p className="muted">
-            {agenda.date.split("-").reverse().join("/")} · {state}
+            {agenda.date.split("-").reverse().join("/")} · {state} · Modo
+            consulta
           </p>
         </div>
         <div className="editor-toolbar consult-actions">
-          {running && (
-            <Link className="button button-primary" href={`/en-vivo/${id}`}>
-              En vivo
-            </Link>
-          )}
-          {agenda.canEdit && (
+          {/* Two main actions stay in sight; everything else lives in «···» so
+              the schedule, not a stack of buttons, fills the phone screen. */}
+          {(running || (!agenda.draft && agenda.status !== "cancelled")) && (
             <Link
-              className="button button-outline"
-              href={`/cronograma/${id}/resumen`}
+              className={`button ${running ? "button-primary" : "button-outline"}`}
+              href={`/en-vivo/${id}`}
             >
-              Resumen
-            </Link>
-          )}
-          {!agenda.canEdit && agenda.status !== "cancelled" && (
-            <Link
-              className="button button-outline"
-              href={`/cronograma/${id}/observacion`}
-            >
-              Enviar una observación
-            </Link>
-          )}
-          {agenda.status === "finished" && (
-            <Link
-              className="button button-outline"
-              href={`/cronograma/${id}/participacion`}
-            >
-              Participación
+              {agenda.status === "finished" ? "Ver ejecución" : "En vivo"}
             </Link>
           )}
           {agenda.canEdit && (
@@ -150,11 +132,38 @@ export default async function Consultation({
               Editar cronograma
             </Link>
           )}
-          {/* Print, WhatsApp and the PDF builder live together so the
-              schedule, not four buttons, is what fills the phone screen. */}
           <details className="consult-share">
-            <summary className="button button-outline">Compartir</summary>
+            <summary
+              className="button button-outline consult-more"
+              aria-label="Más acciones"
+            >
+              <MoreHorizontal size={20} aria-hidden="true" />
+            </summary>
             <div className="consult-share-menu">
+              {agenda.canEdit && (
+                <Link
+                  className="button button-outline"
+                  href={`/cronograma/${id}/resumen`}
+                >
+                  Resumen
+                </Link>
+              )}
+              {!agenda.canEdit && agenda.status !== "cancelled" && (
+                <Link
+                  className="button button-outline"
+                  href={`/cronograma/${id}/observacion`}
+                >
+                  Enviar una observación
+                </Link>
+              )}
+              {agenda.status === "finished" && (
+                <Link
+                  className="button button-outline"
+                  href={`/cronograma/${id}/participacion`}
+                >
+                  Participación
+                </Link>
+              )}
               <PrintButton />
               {!agenda.draft && agenda.status === "published" && (
                 <ShareWhatsApp
@@ -175,11 +184,6 @@ export default async function Consultation({
                 )}
             </div>
           </details>
-          {!running && !agenda.draft && agenda.status !== "cancelled" && (
-            <Link className="button button-outline" href={`/en-vivo/${id}`}>
-              {agenda.status === "finished" ? "Ver ejecución" : "En vivo"}
-            </Link>
-          )}
         </div>
       </div>
       <PrintSheet
@@ -187,12 +191,6 @@ export default async function Consultation({
         date={agenda.date}
         blocks={agenda.blocks}
       />
-      <p className="notice">
-        Modo consulta.{" "}
-        {agenda.draft
-          ? "Este borrador no está publicado."
-          : "Estás viendo la versión publicada, no el borrador de edición."}
-      </p>
       {agenda.hasDraft && (
         <p className="muted">
           Hay cambios sin publicar. Podés revisarlos desde Editar cronograma.

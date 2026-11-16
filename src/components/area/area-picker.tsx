@@ -31,7 +31,7 @@ export function AreaPicker({
           <select
             name="area"
             defaultValue={area}
-            aria-describedby={hint}
+            aria-describedby={enhanced ? undefined : hint}
             onChange={apply}
           >
             {areas.map((x) => (
@@ -47,7 +47,7 @@ export function AreaPicker({
         <select
           name="meeting"
           defaultValue={meeting}
-          aria-describedby={hint}
+          aria-describedby={enhanced ? undefined : hint}
           onChange={apply}
         >
           {/* Sin reunión abierta (el enlace pedía otra que no se pudo abrir):
@@ -62,11 +62,13 @@ export function AreaPicker({
           ))}
         </select>
       </label>
-      <span id={hint} className="muted">
-        {enhanced
-          ? "Se actualiza al elegir otra opción."
-          : "Elegí una opción y tocá Ver."}
-      </span>
+      {/* With JavaScript the selector applies itself, so it needs no caption;
+          without it the caption explains the «Ver» button. */}
+      {!enhanced && (
+        <span id={hint} className="muted">
+          Elegí una opción y tocá Ver.
+        </span>
+      )}
       {!enhanced && <button className="button button-outline">Ver</button>}
     </form>
   );

@@ -194,16 +194,17 @@ export default async function Calendar({
             Tipo de reunión y cobertura de puestos requeridos; no incluye los
             opcionales.
           </p>
+          {canSeeCoverage === true && (
+            <Link
+              className="forward-link heading-link"
+              href={`/cobertura?month=${month}`}
+            >
+              Ver matriz de cobertura
+              <ChevronRight size={18} aria-hidden="true" />
+            </Link>
+          )}
         </div>
       </div>
-      {canSeeCoverage === true && (
-        <p>
-          <Link className="forward-link" href={`/cobertura?month=${month}`}>
-            Ver matriz de cobertura
-            <ChevronRight size={18} aria-hidden="true" />
-          </Link>
-        </p>
-      )}
       <section className="panel calendar-panel" aria-label="Calendario mensual">
         <div className="section-title">
           <h2>{monthTitle}</h2>

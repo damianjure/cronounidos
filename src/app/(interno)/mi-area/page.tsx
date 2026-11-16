@@ -265,7 +265,7 @@ export default async function MyArea({
             meetings={meetings}
             meeting={meeting?.id}
           />
-          {meeting && <p className="muted">{meeting.title}</p>}
+          {meeting && <h2 className="section-heading">{meeting.title}</h2>}
           {meeting && (
             <Preparation
               client={a.client}

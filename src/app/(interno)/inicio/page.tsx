@@ -921,7 +921,10 @@ export default async function Dashboard({
         </details>
       )}
       {seesAreas && nextMeeting && (
-        <section className="panel home-flat" aria-labelledby="areas-title">
+        <section
+          className="panel home-flat home-areas"
+          aria-labelledby="areas-title"
+        >
           <h2 id="areas-title">Áreas</h2>
           {overview?.success ? (
             <ul className="home-chips">
@@ -995,18 +998,6 @@ export default async function Dashboard({
                     : ""}
                 </h2>
               </summary>
-              {!assignmentsFailed &&
-                !stepShowsAssignment &&
-                assignments.length > 0 && (
-                  <p>
-                    <a
-                      href={appPath("/api/calendario/mis-asignaciones")}
-                      download
-                    >
-                      Agregar a mi calendario
-                    </a>
-                  </p>
-                )}
               {assignmentsFailed ? (
                 <p className="muted" role="status">
                   No pudimos cargar tus asignaciones. Probá de nuevo en un rato.
@@ -1038,6 +1029,20 @@ export default async function Dashboard({
               ) : (
                 <p className="muted">No tenés nada para responder.</p>
               )}
+              {/* The action belongs to the list above it, so it sits right
+                  under it instead of floating as a block of its own. */}
+              {!assignmentsFailed &&
+                !stepShowsAssignment &&
+                assignments.length > 0 && (
+                  <p className="list-action">
+                    <a
+                      href={appPath("/api/calendario/mis-asignaciones")}
+                      download
+                    >
+                      Agregar a mi calendario
+                    </a>
+                  </p>
+                )}
             </details>
           </section>
         )}

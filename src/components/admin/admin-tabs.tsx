@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ScrollCurrentIntoView } from "@/components/admin/scroll-current-into-view";
 
 const sections = [
   { key: "accesos", label: "Accesos", href: "/administracion" },
@@ -14,10 +15,12 @@ const sections = [
 
 export type AdminSection = (typeof sections)[number]["key"];
 
-// The five screens of Administración, one tap apart.
+// The five screens of Administración, one tap apart. One row that scrolls on
+// phones; the current pill is brought into view.
 export function AdminTabs({ current }: { current: AdminSection }) {
   return (
     <nav className="admin-tabs" aria-label="Secciones de administración">
+      <ScrollCurrentIntoView />
       {sections.map((s) => (
         <Link
           key={s.key}

@@ -5,7 +5,7 @@ description: Sistema de diseño único de Crono Unidos: identidad Everforest / c
 
 # Sistema de diseño: Crono Unidos
 
-Este es el único documento de diseño, UI y UX visual del proyecto. Todo documento que hable de diseño enlaza aquí; las propuestas, auditorías y cierres anteriores se conservan como historial (ver «Documentos relacionados»). Actualizado el 30/10/2026.
+Este es el único documento de diseño, UI y UX visual del proyecto. Todo documento que hable de diseño enlaza aquí; las propuestas, auditorías y cierres anteriores se conservan como historial (ver «Documentos relacionados»). Actualizado el 16/11/2026.
 
 ## Estado y fuentes de verdad
 
@@ -76,7 +76,7 @@ Definidas en `tokens.css` (30/10/2026). En `globals.css` ya se usan donde el val
 | Escala | Pasos | Tokens |
 |---|---|---|
 | Tipografía | 14, 16, 20, 28 px; 36 px para el `h1` desde 768 px | `--text-xs/sm/md/lg/xl/2xl` (`xs` = `sm` = 14 px desde el 30/10/2026) |
-| Interlínea | 1,2 · 1,35 · 1,4 · 1,55 | `--leading-tight/snug/ui/body` |
+| Interlínea | 1,15 · 1,3 · 1,4 · 1,55 (títulos · ítems · interfaz · lectura) | `--leading-tight/snug/ui/body` |
 | Pesos | 400, 600, 700 | `--weight-regular/strong/bold` |
 | Espaciado | 4, 8, 12, 16, 24, 32, 48 px (dentro del componente 8–16, entre componentes 24, entre secciones 32 móvil / 48 escritorio) | `--space-1…7` |
 | Radios | 8, 12 px y píldora; modales, hojas y toast comparten `--radius-dialog` | `--radius-sm`, `--radius`, `--radius-pill`, `--radius-dialog` |
@@ -120,6 +120,57 @@ El propietario pidió aumentar **solo la fuente de «Abrir reunión»**, sin agr
 Móvil: lista y detalle en pantallas sucesivas, contenido desplazable sin solapar acciones ni navegación. Escritorio: lista a la izquierda y detalle a la derecha para la adaptación aprobada; no imponer esa distribución a todas las superficies. El ejemplo de escritorio es Colabora en Sonido, no un panel administrador.
 
 Anchuras, puntos de ruptura y columnas exactas se verifican en código y ventanas reales. La grilla de 4 px y los controles de al menos 44 px son antecedentes de ingeniería a conservar.
+
+## Patrones de pantalla — 16/11/2026
+
+Aprobados por el propietario tras el recorrido completo en el celular (claro y oscuro, 390 px). Todo se resuelve con los tokens y con unas pocas clases compartidas de `src/app/globals.css`: para cambiar cómo se ve un patrón en toda la app, se cambia la clase, no cada pantalla.
+
+**Roles tipográficos** (un rol, un estilo; no se mezclan tamaño y peso al azar):
+
+| Rol | Tamaño / peso | Interlínea | Uso |
+|---|---|---|---|
+| Título de pantalla (`h1`) | 28/700 (36 desde 768 px) | `--leading-tight` | Uno por pantalla |
+| Título de sección (`h2`) | 20/700 | `--leading-snug` | Una sección dentro de la pantalla |
+| Título de ítem (`h3` o `strong`) | 16/600 | `--leading-snug` | Fila, tarjeta, actividad |
+| Cuerpo | 16/400 | `--leading-body` | Texto que se lee |
+| Secundario | 14 | `--leading-ui` | Bajada, fecha, autor, estado, ayuda |
+
+Los niveles de título no se saltan: `h1`, `h2`, `h3` en ese orden. Un rótulo de control que comparte fila con botones (el mes del calendario) lleva 20/600, no es título de sección.
+
+**Aire** (escala 4·8·12·16·24·32·48): 8 entre título y bajada; 24 entre cabecera y contenido; 12 entre un título de sección y lo que presenta; 16 dentro de una tarjeta y entre una lista y la acción que la cierra; 24 entre tarjetas; 32–48 entre secciones (el aire va encima del título de sección, no una línea más un relleno).
+
+**Clases compartidas** (cambiar aquí cambia todas las pantallas):
+
+| Clase | Qué es | Dónde se usa |
+|---|---|---|
+| `.page-heading` | Cabecera: `h1` + bajada de 14 px + acción opcional | Todas las pantallas |
+| `.heading-link` | Enlace que cuelga 16 px bajo la bajada | Calendario → matriz de cobertura |
+| `.section-heading` | `h2` de sección dentro de una pantalla (32 arriba, 12 abajo) | Mi área (reunión elegida) |
+| `.item-head` | Título del ítem a la izquierda, chip de estado a la derecha | Ensayos |
+| `.meta-line` | Datos secundarios bajo un título, 14 px muted | Pedidos, Ensayos |
+| `.quote-block` / `.quote-block-author` | Respuesta o nota que pertenece al ítem de arriba (filete de 2 px) | Pedidos |
+| `.list-action` | Acción que cierra una lista, 16 px debajo | Inicio → «Agregar a mi calendario» |
+| `.consult-actions` + `.consult-share` + `.consult-more` | Dos acciones principales a la vista y «···» con el resto | Ver cronograma |
+| `.admin-tabs` | Pestañas en una fila que se desliza; la actual se centra sola (`ScrollCurrentIntoView`) | Administración |
+| `.editor-insert-row button` | «+» de 24 px con zona táctil de 44 px | Editor |
+| `.coverage-stat-main` | Dato principal a ancho completo; el resto en grilla de 2 | Matriz de cobertura |
+
+**Jerarquía por pantalla** (qué manda y qué acompaña):
+
+| Pantalla | Manda | Acompaña |
+|---|---|---|
+| Inicio | Tarjeta de énfasis con la próxima reunión | «Áreas» como sección (48 arriba, sin línea); «Tus asignaciones» con su acción debajo de la lista |
+| Calendario | Mes (20/600) y grilla | Bajada de 14 px y enlace a la matriz en la cabecera |
+| Matriz de cobertura | «Confirmados» a ancho completo | Reuniones, sin responder, no pueden; «Críticos sin confirmar» pasa a alerta con ⚠ cuando es mayor que 0 |
+| Mi área | Título de la reunión elegida (20/700) | El selector sin leyenda cuando se aplica solo; con «Ver» y leyenda si no hay JavaScript |
+| Pedidos | Pregunta (título de ítem) | Autor y reunión a 14 px; la respuesta en su propio bloque con quien respondió |
+| Ensayos | Nombre del ensayo con su estado como chip | Fecha y hora; quién lo ve (14 px) |
+| Puestos / Participantes | `h1` corto de una línea | La reunión como subtítulo de 14 px |
+| Ver cronograma | Cronograma; «En vivo» y «Editar cronograma» | «Resumen», «Compartir» y demás dentro de «···»; «Modo consulta» en la línea de datos, sin tarjeta propia |
+| Agenda pública | Nombre de la actividad (16/600) | Hora y duración a 14 muted, en columnas alineadas |
+| Administración | Contenido de la sección | Cinco pestañas en una fila deslizable |
+
+**Pendiente de este patrón:** el bloque del editor (hora y estado en una línea de 14 px bajo el título) no se aplicó: la hora vive en una columna de la grilla con reglas distintas para escritorio, y moverla se decide aparte.
 
 ## Elevation & Depth
 
