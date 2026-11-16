@@ -33,6 +33,8 @@
   --radius: 12px;
   --radius-sm: 8px;
   --radius-pill: 999px;
+  /* State marker: the one dot that replaces side-stripe borders. */
+  --dot-size: 10px;
   /* Modals, sheets, pickers and toasts share this one corner radius. */
   --radius-dialog: var(--radius);
   /* Toast sits just under the top bar, centered; offset = bar height + gap. */
