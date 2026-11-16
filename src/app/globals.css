@@ -2621,6 +2621,20 @@ h3 {
   right: 16px;
   bottom: calc(100% + 8px);
   box-shadow: 0 8px 24px var(--shadow-medium);
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-radius: var(--radius-dialog);
+}
+.editor-actionbar .secondary-content > .button {
+  justify-content: flex-start;
+  min-height: 44px;
+  padding-inline: var(--space-3);
+}
+.editor-actionbar .secondary-content form {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-top: 1px solid var(--line);
 }
 .shell:has(.editor-actionbar) .main {
   padding-bottom: calc(65px + var(--bottom-nav-h) + var(--space-5) + env(safe-area-inset-bottom));
@@ -4340,6 +4354,11 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   .live-clock::after {
     content: " · ";
   }
+  .live-clock[data-waiting] {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-regular);
+    color: var(--muted);
+  }
   .live-sync-dot {
     display: inline-block;
     margin-right: var(--space-1);
@@ -5755,4 +5774,24 @@ h3:has(> .pill) {
     color: var(--muted);
     pointer-events: none;
   }
+}
+
+/* Overflow menus stay on the first row: an open «No puedo» form drops below
+   them instead of pushing the «···» button onto its own line. */
+.person-actions > .overflow-menu {
+  order: 1;
+}
+.person-actions > details[open] {
+  order: 2;
+}
+/* A heading with only a title and an overflow menu keeps them side by side. */
+.page-heading:has(> .overflow-menu),
+.shell[data-preview="mobile"] .page-heading:has(> .overflow-menu) {
+  flex-direction: row;
+  gap: var(--space-3);
+}
+.page-heading:has(> .overflow-menu) > h1 {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
