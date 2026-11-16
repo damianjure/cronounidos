@@ -21,6 +21,7 @@ import {
   SortableContext,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
+import { AddActions } from "./add-actions";
 import { Plus, Trash2, Copy, Ellipsis, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
@@ -390,6 +391,12 @@ export function MeetingEditor({
     if (describeBlockContent(block).empty) removeWithUndo(key);
     else setDeleting(key);
   }
+  const openPicker = () => {
+    setInsertAt(null);
+    setPickerOpen(true);
+  };
+  const setMeta = (patch: Partial<EditorSnapshot["metadata"]>) =>
+    setSnapshot((s) => ({ ...s, metadata: { ...s.metadata, ...patch } }));
   const edit = (patch: Partial<EditorBlock>) => {
     setSnapshot((s) => ({
       ...s,
@@ -767,12 +774,7 @@ export function MeetingEditor({
           <input
             value={snapshot.metadata.title}
             maxLength={200}
-            onChange={(e) =>
-              setSnapshot((s) => ({
-                ...s,
-                metadata: { ...s.metadata, title: e.target.value },
-              }))
-            }
+            onChange={(e) => setMeta({ title: e.target.value })}
           />
         </label>
         <label className="field">
@@ -780,12 +782,7 @@ export function MeetingEditor({
           <input
             type="date"
             value={snapshot.metadata.date}
-            onChange={(e) =>
-              setSnapshot((s) => ({
-                ...s,
-                metadata: { ...s.metadata, date: e.target.value },
-              }))
-            }
+            onChange={(e) => setMeta({ date: e.target.value })}
           />
         </label>
         <label className="field">
@@ -793,24 +790,14 @@ export function MeetingEditor({
           <input
             type="time"
             value={snapshot.metadata.startLocalTime}
-            onChange={(e) =>
-              setSnapshot((s) => ({
-                ...s,
-                metadata: { ...s.metadata, startLocalTime: e.target.value },
-              }))
-            }
+            onChange={(e) => setMeta({ startLocalTime: e.target.value })}
           />
         </label>
         <label className="field">
           Zona horaria
           <select
             value={snapshot.metadata.timezone}
-            onChange={(e) =>
-              setSnapshot((s) => ({
-                ...s,
-                metadata: { ...s.metadata, timezone: e.target.value },
-              }))
-            }
+            onChange={(e) => setMeta({ timezone: e.target.value })}
           >
             <option value={DEFAULT_TIMEZONE}>Buenos Aires (Argentina)</option>
             {snapshot.metadata.timezone !== DEFAULT_TIMEZONE && (
@@ -831,13 +818,7 @@ export function MeetingEditor({
                 snapshot.metadata[key as "meetingTypeId" | "seriesId"] ?? ""
               }
               onChange={(e) =>
-                setSnapshot((s) => ({
-                  ...s,
-                  metadata: {
-                    ...s.metadata,
-                    [key as string]: e.target.value || null,
-                  },
-                }))
+                setMeta({ [key as string]: e.target.value || null })
               }
             >
               <option value="">Sin seleccionar</option>
@@ -1015,35 +996,13 @@ export function MeetingEditor({
           <div className="section-title">
             <h2>Actividades</h2>
             <div className="editor-add-actions desktop-editor-control">
-              <Button
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  setInsertAt(null);
-                  setPickerOpen(true);
-                }}
-              >
-                <Plus size={18} />
-                Agregar actividad
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={busy}
-                onClick={() => addBlock(freeBlock())}
-              >
-                <Plus size={18} />
-                Tiempo libre
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={busy}
-                onClick={() => addBlock(headerBlock())}
-              >
-                <Plus size={18} />
-                Encabezado
-              </Button>
+              <AddActions
+                busy={busy}
+                primary
+                onActivity={openPicker}
+                onFree={() => addBlock(freeBlock())}
+                onHeader={() => addBlock(headerBlock())}
+              />
               <PredefinedBlockMenu
                 disabled={busy}
                 onAdd={(key) => addBlock(predefinedBlock(key))}
@@ -1209,42 +1168,18 @@ export function MeetingEditor({
             disabled={busy}
             variant="outline"
             className="desktop-editor-control editor-add-block"
-            onClick={() => {
-              setInsertAt(null);
-              setPickerOpen(true);
-            }}
+            onClick={openPicker}
           >
             <Plus size={18} />
             Agregar actividad
           </Button>
           <div className="editor-add mobile-editor-add">
-            <Button
-              disabled={busy}
-              variant="outline"
-              onClick={() => {
-                setInsertAt(null);
-                setPickerOpen(true);
-              }}
-            >
-              <Plus size={18} />
-              Agregar actividad
-            </Button>
-            <Button
-              disabled={busy}
-              variant="outline"
-              onClick={() => addBlock(freeBlock())}
-            >
-              <Plus size={18} />
-              Tiempo libre
-            </Button>
-            <Button
-              disabled={busy}
-              variant="outline"
-              onClick={() => addBlock(headerBlock())}
-            >
-              <Plus size={18} />
-              Encabezado
-            </Button>
+            <AddActions
+              busy={busy}
+              onActivity={openPicker}
+              onFree={() => addBlock(freeBlock())}
+              onHeader={() => addBlock(headerBlock())}
+            />
           </div>
         </section>
         <EditorDetail
