@@ -1,6 +1,6 @@
 "use server";
 
-import { reasonLengthOk } from "@/lib/reason-length";
+import { justifyIfGiven } from "@/lib/justify-unavailable";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -35,15 +35,17 @@ export async function editTeamResponsible(form: FormData) {
   const a = await requireAccess();
   if (a.state !== "approved") redirect("/pendiente");
   // Optional reason to add someone who marked the meeting day as unavailable.
-  const reason = String(form.get("unavailableReason") ?? "").trim();
-  if (value.action === "add" && value.personId && reason) {
-    if (!reasonLengthOk(reason)) redirect(`${path}?error=motivo`);
-    const justified = await a.client.rpc("justify_unavailable_assignment", {
-      p_meeting: value.meetingId,
-      p_person: value.personId,
-      p_reason: reason,
-    });
-    if (justified.error) redirect(`${path}?error=guardar`);
+  if (value.action === "add" && value.personId) {
+    const rejected = await justifyIfGiven(
+      a.client,
+      value.meetingId,
+      value.personId,
+      form.get("unavailableReason"),
+    );
+    if (rejected)
+      redirect(
+        `${path}?error=${rejected.message === "Invalid reason" ? "motivo" : "guardar"}`,
+      );
   }
   const { error } = await a.client.rpc("edit_team_block_responsible", {
     p_meeting: value.meetingId,
@@ -64,6 +66,39 @@ export async function editTeamResponsible(form: FormData) {
   redirect(`${path}?ok=responsables`);
 }
 
+type TeamBlockIds = {
+  meeting: string;
+  team: string;
+  block: string;
+  version: number;
+};
+// Tail shared by the team-block actions: access, one RPC, conflict/generic
+// error mapping, revalidation and the success redirect.
+async function callTeamBlockRpc(
+  rpc: string,
+  ids: TeamBlockIds,
+  args: Record<string, unknown>,
+  ok: string,
+): Promise<never> {
+  const path = `/cronograma/${ids.meeting}/equipos/${ids.team}`;
+  const a = await requireAccess();
+  if (a.state !== "approved") redirect("/pendiente");
+  const { error } = await a.client.rpc(rpc, {
+    p_meeting: ids.meeting,
+    p_team: ids.team,
+    p_block: ids.block,
+    p_expected_version: ids.version,
+    ...args,
+  });
+  if (error)
+    redirect(
+      `${path}?error=${/conflict/i.test(error.message) ? "conflicto" : "guardar"}`,
+    );
+  revalidatePath(path);
+  revalidatePath("/cronograma");
+  redirect(`${path}?ok=${ok}`);
+}
+
 export async function saveTeamNotes(form: FormData) {
   const meeting = z.uuid().safeParse(form.get("meetingId"));
   const team = z.uuid().safeParse(form.get("teamId"));
@@ -82,23 +117,19 @@ export async function saveTeamNotes(form: FormData) {
     !notes.success
   )
     redirect("/cronograma?error=datos");
-  const path = `/cronograma/${meeting.data}/equipos/${team.data}`;
-  const a = await requireAccess();
-  if (a.state !== "approved") redirect("/pendiente");
-  const { error } = await a.client.rpc("save_team_block_notes", {
-    p_meeting: meeting.data,
-    p_team: team.data,
-    p_block: block.data,
-    p_expected_version: version.data,
-    p_notes: notes.data,
-  });
-  if (error)
-    redirect(
-      `${path}?error=${/conflict/i.test(error.message) ? "conflicto" : "guardar"}`,
-    );
-  revalidatePath(path);
-  revalidatePath("/cronograma");
-  redirect(`${path}?ok=1`);
+  return callTeamBlockRpc(
+    "save_team_block_notes",
+    {
+      meeting: meeting.data,
+      team: team.data,
+      block: block.data,
+      version: version.data,
+    },
+    {
+      p_notes: notes.data,
+    },
+    "1",
+  );
 }
 
 export async function saveTeamFields(form: FormData) {
@@ -137,23 +168,19 @@ export async function saveTeamFields(form: FormData) {
     !values.success
   )
     redirect("/cronograma?error=datos");
-  const path = `/cronograma/${meeting.data}/equipos/${team.data}`;
-  const a = await requireAccess();
-  if (a.state !== "approved") redirect("/pendiente");
-  const { error } = await a.client.rpc("save_team_block_fields", {
-    p_meeting: meeting.data,
-    p_team: team.data,
-    p_block: block.data,
-    p_expected_version: version.data,
-    p_values: values.data,
-  });
-  if (error)
-    redirect(
-      `${path}?error=${/conflict/i.test(error.message) ? "conflicto" : "guardar"}`,
-    );
-  revalidatePath(path);
-  revalidatePath("/cronograma");
-  redirect(`${path}?ok=campos`);
+  return callTeamBlockRpc(
+    "save_team_block_fields",
+    {
+      meeting: meeting.data,
+      team: team.data,
+      block: block.data,
+      version: version.data,
+    },
+    {
+      p_values: values.data,
+    },
+    "campos",
+  );
 }
 
 export async function addTeamLink(form: FormData) {
@@ -176,24 +203,20 @@ export async function addTeamLink(form: FormData) {
     !url.success
   )
     redirect("/cronograma?error=datos");
-  const path = `/cronograma/${meeting.data}/equipos/${team.data}`;
-  const a = await requireAccess();
-  if (a.state !== "approved") redirect("/pendiente");
-  const { error } = await a.client.rpc("add_team_block_url", {
-    p_meeting: meeting.data,
-    p_team: team.data,
-    p_block: block.data,
-    p_expected_version: version.data,
-    p_title: title.data,
-    p_url: url.data,
-  });
-  if (error)
-    redirect(
-      `${path}?error=${/conflict/i.test(error.message) ? "conflicto" : "guardar"}`,
-    );
-  revalidatePath(path);
-  revalidatePath("/cronograma");
-  redirect(`${path}?ok=enlace`);
+  return callTeamBlockRpc(
+    "add_team_block_url",
+    {
+      meeting: meeting.data,
+      team: team.data,
+      block: block.data,
+      version: version.data,
+    },
+    {
+      p_title: title.data,
+      p_url: url.data,
+    },
+    "enlace",
+  );
 }
 
 export async function removeTeamLink(form: FormData) {
@@ -214,21 +237,17 @@ export async function removeTeamLink(form: FormData) {
     !version.success
   )
     redirect("/cronograma?error=datos");
-  const path = `/cronograma/${meeting.data}/equipos/${team.data}`;
-  const a = await requireAccess();
-  if (a.state !== "approved") redirect("/pendiente");
-  const { error } = await a.client.rpc("remove_team_block_resource", {
-    p_meeting: meeting.data,
-    p_team: team.data,
-    p_block: block.data,
-    p_expected_version: version.data,
-    p_resource: resource.data,
-  });
-  if (error)
-    redirect(
-      `${path}?error=${/conflict/i.test(error.message) ? "conflicto" : "guardar"}`,
-    );
-  revalidatePath(path);
-  revalidatePath("/cronograma");
-  redirect(`${path}?ok=desvinculado`);
+  return callTeamBlockRpc(
+    "remove_team_block_resource",
+    {
+      meeting: meeting.data,
+      team: team.data,
+      block: block.data,
+      version: version.data,
+    },
+    {
+      p_resource: resource.data,
+    },
+    "desvinculado",
+  );
 }

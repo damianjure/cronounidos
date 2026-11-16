@@ -129,6 +129,7 @@ export function publishAction({
       : "No tenés permiso para publicar. Podés guardar el borrador; quien publica lo revisa y lo publica.",
   };
 }
+/** «1 persona» / «2 personas»: el único helper de plural del editor (CRONO-12). */
 export function countLabel(count: number, one: string, many: string) {
   return `${count} ${count === 1 ? one : many}`;
 }

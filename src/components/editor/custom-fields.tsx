@@ -1,11 +1,7 @@
 "use client";
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  fieldDefinition,
-  type EditorBlock,
-  type FieldDefinition,
-} from "@/lib/editor/model";
+import type { EditorBlock, FieldDefinition } from "@/lib/editor/model";
+import { useFieldDraft } from "./use-field-draft";
 export function CustomFields({
   schema,
   values,
@@ -21,11 +17,7 @@ export function CustomFields({
   disabled: boolean;
   allowSchemaEditing?: boolean;
 }) {
-  const [key, setKey] = useState("");
-  const [label, setLabel] = useState("");
-  const [type, setType] = useState<FieldDefinition["type"]>("text");
-  const [options, setOptions] = useState("");
-  const [error, setError] = useState("");
+  const { draft, set, error, submit } = useFieldDraft();
   return (
     <fieldset disabled={disabled} className="editor-fields">
       <legend>Campos de esta actividad</legend>
@@ -86,21 +78,24 @@ export function CustomFields({
             <label className="field">
               Identificador
               <input
-                value={key}
-                onChange={(e) => setKey(e.target.value)}
+                value={draft.key}
+                onChange={(e) => set({ key: e.target.value })}
                 placeholder="ejemplo_campo"
               />
             </label>
             <label className="field">
               Etiqueta
-              <input value={label} onChange={(e) => setLabel(e.target.value)} />
+              <input
+                value={draft.label}
+                onChange={(e) => set({ label: e.target.value })}
+              />
             </label>
             <label className="field">
               Tipo
               <select
-                value={type}
+                value={draft.type}
                 onChange={(e) =>
-                  setType(e.target.value as FieldDefinition["type"])
+                  set({ type: e.target.value as FieldDefinition["type"] })
                 }
               >
                 {[
@@ -117,12 +112,12 @@ export function CustomFields({
                 ))}
               </select>
             </label>
-            {type === "select" && (
+            {draft.type === "select" && (
               <label className="field">
                 Opciones, separadas por coma
                 <input
-                  value={options}
-                  onChange={(e) => setOptions(e.target.value)}
+                  value={draft.options}
+                  onChange={(e) => set({ options: e.target.value })}
                 />
               </label>
             )}
@@ -131,30 +126,8 @@ export function CustomFields({
             type="button"
             variant="outline"
             onClick={() => {
-              const result = fieldDefinition.safeParse({
-                key,
-                label,
-                type,
-                options:
-                  type === "select"
-                    ? options
-                        .split(",")
-                        .map((v) => v.trim())
-                        .filter(Boolean)
-                    : undefined,
-              });
-              if (!result.success) {
-                setError(result.error.issues[0].message);
-                return;
-              }
-              if (schema.some((f) => f.key === key)) {
-                setError("Ese identificador ya existe.");
-                return;
-              }
-              onSchema([...schema, result.data]);
-              setKey("");
-              setLabel("");
-              setError("");
+              const field = submit(schema);
+              if (field) onSchema([...schema, field]);
             }}
           >
             Agregar campo

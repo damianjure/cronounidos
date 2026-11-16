@@ -3,7 +3,8 @@ import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { fieldDefinition, type FieldDefinition } from "@/lib/editor/model";
+import type { FieldDefinition } from "@/lib/editor/model";
+import { useFieldDraft } from "./use-field-draft";
 import { saveBlockType } from "@/app/(interno)/cronograma/catalogos/actions";
 
 export function BlockTypeForm({
@@ -17,11 +18,7 @@ export function BlockTypeForm({
   };
 }) {
   const [fields, setFields] = useState(initial?.fields ?? []);
-  const [key, setKey] = useState("");
-  const [label, setLabel] = useState("");
-  const [type, setType] = useState<FieldDefinition["type"]>("text");
-  const [options, setOptions] = useState("");
-  const [error, setError] = useState("");
+  const { draft, set, error, submit } = useFieldDraft();
   return (
     <form action={saveBlockType} className="editor-fields">
       <RequiredLegend />
@@ -60,24 +57,24 @@ export function BlockTypeForm({
         <label className="field">
           Identificador del campo
           <input
-            value={key}
-            onChange={(event) => setKey(event.target.value)}
+            value={draft.key}
+            onChange={(event) => set({ key: event.target.value })}
             placeholder="ejemplo_campo"
           />
         </label>
         <label className="field">
           Etiqueta
           <input
-            value={label}
-            onChange={(event) => setLabel(event.target.value)}
+            value={draft.label}
+            onChange={(event) => set({ label: event.target.value })}
           />
         </label>
         <label className="field">
           Tipo de campo
           <select
-            value={type}
+            value={draft.type}
             onChange={(event) =>
-              setType(event.target.value as FieldDefinition["type"])
+              set({ type: event.target.value as FieldDefinition["type"] })
             }
           >
             <option value="text">Texto</option>
@@ -88,12 +85,12 @@ export function BlockTypeForm({
             <option value="checkbox">Casilla</option>
           </select>
         </label>
-        {type === "select" && (
+        {draft.type === "select" && (
           <label className="field">
             Opciones separadas por coma
             <input
-              value={options}
-              onChange={(event) => setOptions(event.target.value)}
+              value={draft.options}
+              onChange={(event) => set({ options: event.target.value })}
             />
           </label>
         )}
@@ -102,31 +99,8 @@ export function BlockTypeForm({
         type="button"
         variant="outline"
         onClick={() => {
-          const parsed = fieldDefinition.safeParse({
-            key,
-            label,
-            type,
-            options:
-              type === "select"
-                ? options
-                    .split(",")
-                    .map((value) => value.trim())
-                    .filter(Boolean)
-                : undefined,
-          });
-          if (!parsed.success || fields.some((field) => field.key === key)) {
-            setError(
-              parsed.success
-                ? "El identificador ya existe."
-                : parsed.error.issues[0].message,
-            );
-            return;
-          }
-          setFields((items) => [...items, parsed.data]);
-          setKey("");
-          setLabel("");
-          setOptions("");
-          setError("");
+          const field = submit(fields);
+          if (field) setFields((items) => [...items, field]);
         }}
       >
         Agregar campo al tipo

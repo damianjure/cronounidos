@@ -189,7 +189,7 @@ async function handoffAction(
   });
   if (!where.success) redirect("/mi-area?error=datos");
   const client = await context();
-  const { error } = await client.rpc(rpc, args as never);
+  const { error } = await client.rpc(rpc, args);
   if (error) redirect(back(where.data.meeting, where.data.team, "error=tarea"));
   revalidatePath("/mi-area");
   redirect(back(where.data.meeting, where.data.team, `ok=${ok}`));
@@ -314,7 +314,7 @@ export async function saveAreaIndication(form: FormData) {
 const member = z.object({
   team: z.uuid(),
   user: z.uuid(),
-  level: z.enum(["collaborator"]).optional(),
+  level: z.enum(["collaborator"]),
 });
 export async function saveAreaMember(form: FormData) {
   const parsed = member.safeParse({
@@ -322,8 +322,7 @@ export async function saveAreaMember(form: FormData) {
     user: form.get("user"),
     level: form.get("level") ?? undefined,
   });
-  if (!parsed.success || !parsed.data.level)
-    redirect("/mi-area/equipo?error=datos");
+  if (!parsed.success) redirect("/mi-area/equipo?error=datos");
   const client = await context();
   const { error } = await client.rpc("save_area_member", {
     p_team: parsed.data.team,
