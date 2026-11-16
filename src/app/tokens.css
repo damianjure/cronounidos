@@ -52,6 +52,10 @@
   --leading-snug: 1.35;
   --leading-ui: 1.4;
   --leading-body: 1.55;
+  /* Capas compartidas: velo + hoja/diálogo, y lo que va sobre todo (salto, barra de ruta). */
+  --z-scrim: 60;
+  --z-sheet: 61;
+  --z-top: 100;
   --weight-regular: 400;
   --weight-strong: 600;
   --weight-bold: 700;
