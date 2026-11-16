@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { coverageColor, coveragePercent } from "@/lib/staffing/coverage";
 export const calendarMeeting = z.object({
   id: z.uuid(),
   title: z.string(),
@@ -26,19 +27,13 @@ export const calendarSnapshot = z.object({
 });
 export type CalendarMeeting = z.infer<typeof calendarMeeting>;
 export function summary(row: CalendarMeeting) {
-  const percentage = row.total ? (row.confirmed / row.total) * 100 : null;
-  const color: "gray" | "red" | "yellow" | "green" =
-    percentage === null
-      ? "gray"
-      : percentage < 60
-        ? "red"
-        : percentage < 90 || row.criticalMissing
-          ? "yellow"
-          : "green";
+  // The coverage rule lives in one place (staffing/coverage.ts).
+  const percentage = coveragePercent(row.confirmed, row.total);
+  const color = coverageColor(row.confirmed, row.total, row.criticalMissing);
   const label =
     percentage === null
       ? "Sin puestos requeridos"
-      : `${Math.floor(percentage)}% · ${row.confirmed}/${row.total} confirmados${row.criticalMissing ? " · Falta un rol crítico" : ""}`;
+      : `${percentage}% · ${row.confirmed}/${row.total} confirmados${row.criticalMissing ? " · Falta un rol crítico" : ""}`;
   return { percentage, color, label };
 }
 export function monthRange(month: string) {

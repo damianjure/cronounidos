@@ -65,6 +65,9 @@ it("Brevo recibe contenido genérico, un destinatario y clave idempotente establ
   expect(body.headers.idempotencyKey).toBe(job.requestId);
   expect(body.to).toEqual([{ email: job.recipient }]);
   expect(body.textContent).toContain(`${job.origin}/feedback`);
+  // E20: mentioned Responsables or teams can read it too; the promise must say so.
+  expect(body.textContent).toContain("solo si mencionás");
+  expect(body.textContent).not.toContain("solo pueden consultarlas");
   expect(Object.keys(body).sort()).toEqual([
     "headers",
     "sender",
