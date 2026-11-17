@@ -151,7 +151,8 @@ export function DetailPanel({
                         name: active.name,
                         block: active,
                       });
-                      toast(result.message);
+                      if (result.ok) toast.success(result.message);
+                      else setError(result.message);
                     }}
                   >
                     Guardar como plantilla de bloque
@@ -489,7 +490,7 @@ export function DetailPanel({
                       );
                       if (added.ok) edit({ guests: added.guests });
                       else
-                        toast(
+                        setError(
                           added.reason === "full"
                             ? "Una actividad admite hasta 20 invitados."
                             : "Ese invitado ya está en la actividad.",
