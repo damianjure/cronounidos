@@ -452,4 +452,4 @@ Origen: [wireframe-menu.html](informes/wireframe-menu.html), [wireframe-cancione
 - [~] **Pantalla «Respuestas»** con tres pestañas. Wireframe aprobado el 16/11/2026; verificar la vista de gestión de Confirmaciones y mantener las rutas viejas.
 - [ ] **Tarjeta de asignación:** equipo y puesto, nota opcional del encargado (columna nueva en la asignación) y botón «Aún no lo sé» (estado nuevo). Pedido el 16/11/2026; recordatorio a 7 y 2 días antes (decidido); wireframe 1b aprobado; verificar quién escribe y quién ve la nota.
 - [~] **Personas y equipos en una pantalla** (cuatro pestañas, ficha única, redirigir rutas de Administración). Wireframe aprobado el 16/11/2026; verificar «Permisos finos» y quién ve cada pestaña.
-- [ ] **Cobertura en una pantalla** (pestañas Calendario, Puestos, Personas; «Cómo se calcula»). Wireframe pendiente de aprobación; verificar los cinco números del resumen y «Para atender» frente a Inicio.
+- [~] **Cobertura en una pantalla** (pestañas Calendario, Puestos, Personas; «Cómo se calcula»). Wireframe aprobado el 16/11/2026; verificar los cinco números del resumen y «Para atender» frente a Inicio.
