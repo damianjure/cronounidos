@@ -38,7 +38,7 @@ const messages: Record<string, string> = {
   confirmar: "Confirmá la eliminación para continuar.",
   conflicto: "Otro cambio modificó este registro. Recargá e intentá de nuevo.",
   guardar: "No se pudo guardar el cambio.",
-  uso: "No se puede borrar: puede estar en uso por una reunión.",
+  uso: "No se puede eliminar: puede estar en uso por una reunión.",
   reunion: "No se pudo cargar la reunión para la plantilla.",
   permiso: "No tenés permiso para este cambio.",
   serieprivada: "Para cambiar esta serie completa, contactá a Administración.",

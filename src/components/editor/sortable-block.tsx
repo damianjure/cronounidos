@@ -62,7 +62,7 @@ export function SortableBlock({
     transition,
     isDragging,
   } = useSortable({ id: block.clientKey });
-  // Horizontal swipe to the left reveals «Borrar»; the gesture alone never
+  // Horizontal swipe to the left reveals «Eliminar»; the gesture alone never
   // deletes. Vertical movement is left to the page scroll.
   const [revealed, setRevealed] = useState(false);
   const swipe = useRef<{ x: number; y: number } | null>(null);
@@ -252,13 +252,13 @@ export function SortableBlock({
             type="button"
             className="swipe-delete"
             disabled={busy}
-            aria-label={`Borrar ${block.name}`}
+            aria-label={`Eliminar ${block.name}`}
             onClick={() => {
               setRevealed(false);
               onDelete?.();
             }}
           >
-            Borrar
+            Eliminar
           </button>
           <button
             type="button"

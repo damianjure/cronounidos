@@ -164,7 +164,7 @@ export function DetailPanel({
                   onClick={() => requestDelete(active.clientKey)}
                 >
                   <Trash2 size={16} />
-                  Borrar
+                  Eliminar
                 </Button>
               </div>
             </details>
