@@ -1,0 +1,102 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Wireframe de Mis respuestas</title><style>
+  :root{--page:#0e1114;--bg:#262c33;--panel:#313843;--line:#434d59;--text:#d5dae0;--muted:#a3adb6;--ink:#eef1f3;--accent:#7ec3ea;--on-accent:#10202b;--ok:#8fd4a0;--warn:#f0cf5c;--bad:#e0a15c;--chip:#2a3440}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--page);color:var(--text);font:16px/1.55 system-ui,"Avenir Next","Segoe UI",sans-serif;padding:24px 16px 64px}
+  h1,h2,h3,p,ul{margin:0}
+  .wrap{max-width:1000px;margin:0 auto}
+  h1{font-size:28px;line-height:1.15;color:var(--ink)}
+  .lead{margin-top:8px;color:var(--muted);font-size:14px;max-width:66ch}
+  h2{font-size:20px;line-height:1.3;color:var(--ink);margin:48px 0 4px}
+  .sub{color:var(--muted);font-size:14px;margin-bottom:24px;max-width:66ch}
+  .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:32px;align-items:start}
+  .tag{font-size:14px;font-weight:600;margin-bottom:12px}
+  .b .tag{color:var(--bad)}.a .tag{color:var(--ok)}
+  .phone{width:390px;max-width:100%;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:28px;overflow:hidden}
+  .appbar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line);color:var(--ink);font-weight:600}
+  .body{padding:16px}
+  .grp{margin-top:16px}.grp:first-child{margin-top:0}
+  .gt{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-height:48px;margin-bottom:8px;color:var(--ink)}
+  .item small{color:var(--muted);font-size:13px}
+  .item.new{border-color:var(--ok)}
+  .item.moved{border-style:dashed;border-color:var(--warn)}
+  .badge{font-size:12px;font-weight:700;background:var(--accent);color:var(--on-accent);border-radius:999px;padding:0 8px;min-width:22px;text-align:center}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px}
+  .card b{color:var(--ink);display:block}.card span{color:var(--muted);font-size:14px}
+  .tabs{display:flex;gap:4px;background:var(--chip);border-radius:12px;padding:4px;margin-bottom:12px}
+  .tabs span{flex:1;text-align:center;padding:8px 4px;border-radius:8px;font-size:14px;color:var(--muted);white-space:nowrap}
+  .tabs .cur{background:var(--panel);color:var(--ink);font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-size:14px;padding:4px 12px;border-radius:999px;background:var(--chip);border:1px solid var(--line)}
+  .chip.cur{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+  .btn{display:block;text-align:center;padding:12px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-weight:600;margin-top:8px}
+  .btn.o{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:400}
+  .tabbar{display:flex;justify-content:space-around;padding:8px 8px 12px;background:var(--panel);border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+  .tabbar .cur{color:var(--accent);font-weight:600}
+  .legend{margin-top:16px;font-size:13px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap}
+  .k{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+  ol.why{margin:24px 0 0;padding-left:20px;display:grid;gap:8px;font-size:14px}
+  code{font:13px ui-monospace,Menlo,monospace;color:var(--accent)}
+  .q{margin-top:56px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 24px}
+
+.song{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.mh{display:flex;gap:12px;align-items:center}
+.date{width:52px;text-align:center;background:var(--chip);border-radius:8px;padding:4px 0;line-height:1.1;color:var(--accent);flex:none}
+.date b{display:block;font-size:20px}.date small{font-size:12px;font-weight:600;text-transform:uppercase}
+.mt{color:var(--ink);font-weight:600}
+.pill{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--line);color:var(--text);white-space:nowrap}
+.pill.warn{background:#3b3520;border:1px dashed var(--warn);color:var(--warn);font-weight:600}
+.pill.ok{color:var(--ok)}
+.kv{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);padding:8px 0;font-size:14px;min-height:40px}
+.kv:first-of-type{margin-top:12px}.kv span:first-child{color:var(--muted)}
+.mon{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+.cmp{padding:12px 16px;margin-bottom:8px;font-size:14px}.cmp .mt{font-size:15px}.cmp small{color:var(--muted);display:block}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px;color:var(--ink);display:flex;justify-content:space-between}
+.sec small{color:var(--muted)}
+.use{font-size:13px;color:var(--muted);margin-top:4px}
+.note{font-size:14px;color:var(--muted);max-width:70ch}
+
+.hi{font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center;margin-bottom:2px}
+.av{width:24px;height:24px;border-radius:50%;background:var(--line);display:inline-block}
+.h1{font-size:22px;font-weight:700;color:var(--ink);margin-bottom:12px}
+.k{display:inline-block}
+.kick{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.big{border-color:var(--accent)}
+.live{background:#3a2326;border:1px solid #c0525e;border-radius:12px;padding:12px 16px;margin-bottom:12px;color:var(--ink);display:flex;justify-content:space-between;align-items:center}
+.cnt{font-size:12px;font-weight:700;background:var(--accent);color:var(--on-accent);border-radius:999px;padding:0 8px;margin-left:6px}
+.li{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-height:48px;margin-bottom:8px;font-size:14px;color:var(--ink)}
+.li small{color:var(--muted);font-size:13px}.li .go{color:var(--accent);white-space:nowrap}
+.fold{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px;display:flex;justify-content:space-between;color:var(--ink);font-size:14px;background:var(--panel)}
+.fold small{color:var(--muted)}
+.old{opacity:.95}
+.rm{text-decoration:line-through;color:var(--muted)}
+.row2{display:flex;gap:8px}.row2 .btn{flex:1;margin-top:8px}
+.bar{display:flex;gap:8px;align-items:center;margin-top:8px}
+.prog{height:8px;border-radius:999px;background:var(--chip);flex:1;overflow:hidden}.prog i{display:block;height:100%;background:var(--ok)}
+
+.in{border:1px solid var(--line);border-radius:8px;background:#20262c;color:var(--muted);padding:10px 12px;font-size:14px;min-height:44px;margin-top:8px}
+.opt{display:flex;gap:8px;margin-top:8px}.opt span{flex:1;text-align:center;border:1px solid var(--line);border-radius:8px;padding:10px 4px;font-size:14px;background:var(--chip);color:var(--text)}
+.opt .on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+.ok2{color:var(--ok);font-size:14px}
+.hint{font-size:13px;color:var(--muted);margin-top:6px}
+.sm{font-size:14px;color:var(--muted)}
+</style></head><body><div class="wrap">
+<h1>Respuestas: una pantalla, tres pestañas</h1>
+<p class="lead">Boceto de estructura y texto con datos de ejemplo. Nada está aplicado. Es el lugar de la barra de abajo aprobado en el menú: reúne Confirmaciones, Disponibilidad y Feedback, solo lo que te toca responder a vos.</p>
+<div class="legend"><span><i class="k" style="background:var(--ok);width:12px;height:12px;border-radius:3px"></i> Nuevo</span></div>
+
+<h2>1 · Confirmar: de dos pantallas sueltas a una pestaña</h2><p class="sub">Hoy «Confirmaciones» muestra un título aparte, «¿Qué pasa si digo que no puedo?», para explicar lo que pasa al decir «No puedo», y mezcla las herramientas del Programa («Participantes», «Gestionar puestos») con tus propias respuestas. Después: la explicación va una sola vez bajo el botón, y las herramientas del Programa quedan en la reunión.</p><div class="pair"><div class="b"><div class="tag">ANTES</div><div class="phone"><div class="appbar">Confirmaciones</div><div class="body"><div class="chips" style="margin-bottom:8px"><span class="chip cur">Pendientes</span><span class="chip">Todos</span></div><div class="song "><div class="mt">Culto del domingo</div><div class="sm">dom 22 nov · 10:00 · Cámara 1</div><span class="pill warn" style="margin-top:8px;display:inline-block">Por confirmar</span><div class="row2"><div class="btn">Confirmar</div><div class="btn o">No puedo</div></div></div><div class="song"><div class="mt">¿Qué pasa si digo que no puedo?</div><div class="sm">Tu puesto queda libre y Producción busca a otra persona.</div></div><div class="row" style="display:flex;gap:8px;margin-top:8px"><span class="pill">Participantes</span><span class="pill">Gestionar puestos</span></div></div><div class="tabbar"><span class="">Inicio</span><span class="">Respuestas</span><span class="">Cronograma</span><span class="cur">Más</span></div></div></div><div class="a"><div class="tag">DESPUÉS</div><div class="phone"><div class="appbar">Respuestas</div><div class="body"><div class="tabs"><span class="cur">Confirmar <b class=cnt>2</b></span><span class="">Disponibilidad <b class=cnt>1</b></span><span class="">Feedback <b class=cnt>1</b></span></div><div class="chips" style="margin-bottom:12px"><span class="chip cur">Pendientes</span><span class="chip ">Todos</span></div><div class="song "><div class="mt">Culto del domingo</div><div class="sm">dom 22 nov · 10:00 · Cámara 1</div><div class="row2"><div class="btn">Confirmar</div><div class="btn o">No puedo</div></div><div class="hint">Si no podés, tu puesto queda libre y Producción busca a otra persona.</div></div><div class="song "><div class="mt">Ensayo general</div><div class="sm">mié 25 nov · 20:00 · Sonido</div><div class="row2"><div class="btn">Confirmar</div><div class="btn o">No puedo</div></div></div><div class="gt" style="margin-top:16px">Ya respondidas</div><div class="li"><div>Culto del 15 nov<br><small class="ok2">✓ Confirmado</small></div><span class="go">Deshacer</span></div></div><div class="tabbar"><span class="">Inicio</span><span class="cur">Respuestas</span><span class="">Cronograma</span><span class="">Más</span></div></div></div></div>
+<h2>1b · La tarjeta: puesto, nota del encargado y «Aún no lo sé»</h2><p class="sub">Hoy la tarjeta dice «Cámara 1» y nada más. Después muestra el equipo y el puesto, la nota que dejó quien te asignó (si dejó una) y un tercer botón para quien todavía no sabe.</p><div class="pair"><div class="a"><div class="tag">DESPUÉS</div><div class="phone"><div class="appbar">Respuestas</div><div class="body"><div class="tabs"><span class="cur">Confirmar <b class=cnt>2</b></span><span class="">Disponibilidad <b class=cnt>1</b></span><span class="">Feedback <b class=cnt>1</b></span></div><div class="song"><div class="mt">Culto del domingo</div><div class="sm">dom 22 nov · 10:00</div><div class="sm" style="margin-top:6px"><b>Cámara y video · Cámara 1</b></div><div class="hint" style="margin-top:8px">«Llegá a las 9:30 para probar la señal.» <small>— Lucas, encargado</small></div><div class="row2"><div class="btn">Confirmar</div><div class="btn o">No puedo</div></div><div class="btn o" style="margin-top:8px;text-align:center">Aún no lo sé</div></div><div class="song"><div class="mt">Ensayo general</div><div class="sm">mié 25 nov · 20:00</div><div class="sm" style="margin-top:6px"><b>Sonido · Mesa principal</b></div><span class="pill warn" style="margin-top:8px;display:inline-block">Aún no lo sé</span><div class="row2"><div class="btn">Confirmar</div><div class="btn o">No puedo</div></div><div class="hint">Le avisamos a Producción que todavía no sabés.</div></div></div><div class="tabbar"><span class="">Inicio</span><span class="cur">Respuestas</span><span class="">Cronograma</span><span class="">Más</span></div></div></div></div><h2>2 · «No puedo» y reemplazos</h2><p class="sub">El motivo es <b>opcional</b>: se escribe en el mismo lugar donde decís «No puedo» y se puede dejar vacío. Hoy es obligatorio (3 a 300 letras). Los reemplazos que te proponen aparecen arriba, destacados.</p><div class="pair"><div class="a"><div class="tag">DESPUÉS</div><div class="phone"><div class="appbar">Respuestas</div><div class="body"><div class="tabs"><span class="cur">Confirmar <b class=cnt>2</b></span><span class="">Disponibilidad <b class=cnt>1</b></span><span class="">Feedback <b class=cnt>1</b></span></div><div class="song "><div class="mt">Ensayo general</div><div class="sm">mié 25 nov · 20:00 · Sonido</div><div class="opt"><span>Confirmar</span><span class="on">No puedo</span></div><div class="in">Motivo (opcional)</div><div class="row2"><div class="btn">Confirmar que no puedo</div><div class="btn o">Volver</div></div><div class="hint">Tu puesto queda libre y Producción busca a otra persona.</div></div><div class="song big"><div class="mt">Te proponen reemplazar a Ana</div><div class="sm">Culto del domingo · dom 22 nov</div><div class="row2"><div class="btn">Acepto reemplazar</div><div class="btn o">No puedo</div></div></div></div><div class="tabbar"><span class="">Inicio</span><span class="cur">Respuestas</span><span class="">Cronograma</span><span class="">Más</span></div></div></div></div>
+<h2>3 · Disponibilidad y Feedback</h2><p class="sub">Las otras dos pestañas, con lo mismo que hoy pero con los botones unificados («Disponible» / «No disponible»). Lo ya enviado queda abajo y se lee, no se edita.</p><div class="pair"><div class="a"><div class="tag">DESPUÉS</div><div class="phone"><div class="appbar">Respuestas</div><div class="body"><div class="tabs"><span class="">Confirmar <b class=cnt>2</b></span><span class="cur">Disponibilidad <b class=cnt>1</b></span><span class="">Feedback <b class=cnt>1</b></span></div><div class="sm" style="margin-bottom:8px">¿Podés servir en estas fechas?</div><div class="song "><div class="mt">Domingo 29 nov</div><div class="sm">Música</div><div class="opt"><span>Disponible</span><span>No disponible</span></div></div><div class="song "><div class="mt">Domingo 6 dic</div><div class="sm">Música</div><div class="opt"><span class="on">Disponible</span><span>No disponible</span></div><div class="hint ok2">Respuesta guardada</div></div><div class="fold" style="margin-top:8px"><span>Mis días marcados</span><small>2 · + Agregar días</small></div></div><div class="tabbar"><span class="">Inicio</span><span class="cur">Respuestas</span><span class="">Cronograma</span><span class="">Más</span></div></div></div></div>
+<div class="pair" style="margin-top:32px"><div class="a"><div class="tag">FEEDBACK</div><div class="phone"><div class="appbar">Respuestas</div><div class="body"><div class="tabs"><span class="">Confirmar <b class=cnt>2</b></span><span class="">Disponibilidad <b class=cnt>1</b></span><span class="cur">Feedback <b class=cnt>1</b></span></div><div class="song "><div class="mt">¿Cómo salió el Culto del 15 nov?</div><div class="sm">Cerró hace 2 días</div><div class="opt"><span>Todo bien</span><span>Hubo problema</span></div><div class="opt"><span>Algo pendiente</span><span>Sugerencia</span></div><div class="in">Comentario opcional (máximo 500 caracteres)</div><div class="in">Mencionar con @ (opcional)</div><div class="btn" style="margin-top:8px">Enviar feedback</div><div class="hint">Lo leen administración y vos. No se puede editar después.</div></div><div class="gt" style="margin-top:16px">Enviadas</div><div class="li"><div>Culto del 8 nov<br><small>Respuesta enviada</small></div><span class="go">Ver ›</span></div><div class="gt" style="margin-top:16px">Te mencionaron</div><div class="li"><div>Culto del 1 nov<br><small>Mencionaron a tu equipo</small></div><span class="go">Ver ›</span></div></div><div class="tabbar"><span class="">Inicio</span><span class="cur">Respuestas</span><span class="">Cronograma</span><span class="">Más</span></div></div></div><div class="a"><div class="tag">SIN NADA PENDIENTE</div><div class="phone"><div class="appbar">Respuestas</div><div class="body"><div class="tabs"><span class="cur">Confirmar</span><span class="">Disponibilidad</span><span class="">Feedback</span></div><div class="song "><div class="mt">Estás al día</div><div class="sm">Nada para responder.</div><div class="hint">Cuando te asignen o te pregunten algo, lo ves acá.</div></div></div><div class="tabbar"><span class="">Inicio</span><span class="cur">Respuestas</span><span class="">Cronograma</span><span class="">Más</span></div></div></div></div>
+
+<h2>Qué cambia por dentro</h2>
+<ol class="why" style="margin:0;padding-left:20px;display:grid;gap:8px;font-size:14px">
+<li><b>Número en la barra:</b> la suma de lo pendiente de las tres pestañas. Al abrir, entra en la primera pestaña que tenga algo; si no hay nada, «Estás al día».</li>
+<li><b>Avisos (la campana)</b> sigue existiendo para novedades, pero los avisos de asignación enlazan a esta pantalla en lugar de repetir los botones. Hoy repiten «Confirmar», «No puedo», «Rechazar» y «Proponer reemplazo».</li>
+<li><b>Motivo opcional (decidido):</b> revierte la decisión del 26/10/2026 de que el motivo sea obligatorio. Hay que cambiar la base de datos (la tabla del motivo y la función que responde la asignación), la validación del formulario, el texto «Contanos el motivo (mínimo 3 caracteres)» en Avisos y en Confirmaciones, y lo que ven quienes lideran cuando no hay motivo («Sin motivo»). Queda igual: «Disponibilidad» (días marcados) y propuestas de reemplazo, que tienen su propio motivo.</li>
+<li><b>Puesto en la tarjeta:</b> ya existe en los datos (equipo y rol de cada puesto); hoy la pantalla de Confirmaciones lo muestra solo en la vista de quien gestiona. No requiere base de datos.</li><li><b>Nota del encargado (nueva):</b> hoy no existe dónde guardarla. Haría falta una columna opcional en la asignación, un campo al asignar o editar el puesto, y mostrarla en la tarjeta y en el aviso. A verificar: quién puede escribirla (Responsable de equipo y Producción) y que la vea solo la persona asignada y quienes gestionan.</li><li><b>«Aún no lo sé» (propuesto):</b> hoy una asignación solo puede estar «Por confirmar», «Confirmado» o «No disponible», y «Por confirmar» significa también «no lo vio». Para distinguirlo hace falta un cuarto estado (por ejemplo «Aún no sabe»): valor nuevo en la base, aceptarlo en la función que responde, etiqueta nueva y decidir que siga contando como pendiente en el número de la barra y en «Para vos», pero se vea distinto para quien gestiona. Sin ese estado, el botón sería solo cosmético.</li><li><b>Se sacan:</b> el título «¿Qué pasa si digo que no puedo?» (queda como nota bajo el botón) y las frases de vacío repetidas por pantalla.</li>
+<li><b>Lo que no entra:</b> «Disponibilidad del equipo» (consultar a un equipo antes de armar) es una herramienta del Responsable y queda en Mi equipo; «Feedback del equipo» es de administración.</li>
+<li><b>A verificar al construir:</b> «Confirmaciones» hoy sirve a quien responde por sí y a quien gestiona respuestas de otros (agrupa por persona). Falta comprobar si esa vista de gestión se muestra completa en Puestos o si hay que dejar una parte en Respuestas.</li>
+<li><b>Rutas:</b> las pantallas actuales (<code>/confirmaciones</code>, <code>/disponibilidad</code>, <code>/feedback</code>) tendrían que seguir respondiendo a los enlaces que ya existen (avisos, correos, WhatsApp).</li></ol>
+</div></body></html>

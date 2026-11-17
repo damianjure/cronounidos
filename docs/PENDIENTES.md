@@ -431,3 +431,27 @@ Origen: prueba manual en un Samsung SM-S911B (Android 16, Chrome) por cable con 
 - [x] **A11.** Las píldoras usadas como pestañas («Bandeja/Archivadas» en Notas) no mostraban cuál estaba activa. Corregido: `a.pill[aria-current="page"]` lleva borde y negrita (tema claro y oscuro verificados en el celu).
 - [x] **A12 (menor).** En «Pedidos», el selector «Reunión» corta el texto largo («Encuentro · día 1 · 20 de noviembre de 20…») en móvil; es el comportamiento nativo del selector, pero conviene acortar la etiqueta de la opción. Corregido: la opción usa `meetingOptionLabel` («vie 20 nov · Encuentro · día 1»).
 - [ ] **A7.** Pruebas que **no** se hicieron: la barra de Puestos del editor (tercera pantalla de R9), el error de validación del esquema de «Nueva reunión» (el navegador lo frena antes del servidor) y la variante «mensaje + predicador» de R5.
+
+
+## Agrupación y navegación (16/11/2026)
+
+Origen: [wireframe-menu.html](informes/wireframe-menu.html), [wireframe-canciones.html](informes/wireframe-canciones.html) y la sección «Agrupación y navegación» de [DECISIONS.md](DECISIONS.md). Cuando se aplique cada uno, se registra en `DESIGN.md` en el mismo cambio. Orden de obra propuesto: [plan-de-obra-agrupacion.md](informes/plan-de-obra-agrupacion.md).
+
+- [~] **Menú por rol:** seis grupos, «Respuestas» en la barra para todos, Calendario a «Cobertura». Toca `src/lib/nav.ts`, `src/components/shell.tsx` y `src/app/mas/page.tsx`. Es un cambio de navegación de uso diario: revisar los tests de `nav`.
+- [~] **Renombrar «Repertorio y material» a «Música por reunión»** (menú, título y metadata de `/repertorio`).
+- [~] **Canciones: letra, íconos y «Cargar letra».** **Falta construir el formulario:** `save_song_lyrics` existe en la base y ninguna pantalla lo llama. Avisar «Sin letra» también en la lista, no solo al agregar a una reunión (`repertorio/[id]/actions.ts`).
+- [~] **Contenidos por reunión** (próximas y pasadas): wireframe aprobado el 16/11/2026; revisar permisos antes de unir Canciones con Contenidos.
+- [~] **Reunión por momento** (Preparar / En vivo / Cierre; Preparar = Programa y Personas; observación en En vivo): wireframe aprobado el 16/11/2026; verificar la vuelta desde En vivo, quién ve cada momento y quién envía y lee observaciones. Inicio y Respuestas ya están aprobados.
+- [ ] **Vocabulario y mensajes:** unificar «reintentá», «Confirmar / No puedo», «reunión» y «En vivo»; corregir «Buscala en Reuniones» (`cronograma/actions.ts:251` y `:445`); sacar «Supabase», «Auth» y «membresía» de pantallas de uso normal. **Decididas el 16/11/2026 (ver DECISIONS «Vocabulario y accesos»):** «equipo» (no «área»), «Admin» (rol) y «Programa» en lugar de «Planificación». Antes quedaban abiertas: «equipo» o «área», y «Administración».
+
+- [~] **Enlaces en el bloque del cronograma:** fila «+ Pegar un enlace» dentro de «Recursos y enlaces» (siempre cerrada), que crea el recurso y lo vincula al bloque. Verificar permisos antes. *(16/11/2026; `catalog-choices.tsx` y `detail-panel.tsx`.)*
+- [~] **Diapositivas del mensaje** (`messages.slides_url`) y **nota del recurso** (`resources.note`): dos columnas aditivas. Wireframe aprobado el 16/11/2026.
+- [~] **Contenidos «Por reunión» y «Catálogo»** con «Usada en…» y el filtro «Con faltantes». Wireframe aprobado el 16/11/2026.
+- [~] **Inicio en «Ahora», «Para vos» y «Después».** Wireframe aprobado el 16/11/2026, con «Para vos» en máximo 3 y «Ver todo». *(16/11/2026; `src/app/(interno)/inicio/page.tsx`.)*
+- [~] **Motivo de «No puedo» opcional** (decidido 16/11/2026, revierte el motivo obligatorio del 26/10): migración aditiva para la tabla del motivo y `respond_assignment`, validación del formulario, textos «Contanos el motivo…» y «Sin motivo» para quienes lideran. Es un cambio sobre funciones de la base: revisar con `rls-reviewer` y no redefinir funciones a partir de su texto, porque se pierden parámetros.
+- [~] **Pantalla «Respuestas»** con tres pestañas. Wireframe aprobado el 16/11/2026; verificar la vista de gestión de Confirmaciones y mantener las rutas viejas.
+- [ ] **Tarjeta de asignación:** equipo y puesto, nota opcional del encargado (columna nueva en la asignación) y botón «Aún no lo sé» (estado nuevo). Pedido el 16/11/2026; recordatorio a 7 y 2 días antes (decidido); wireframe 1b aprobado; verificar quién escribe y quién ve la nota.
+- [~] **Personas y equipos en una pantalla** (cuatro pestañas, ficha única, redirigir rutas de Administración). Wireframe aprobado el 16/11/2026; verificar «Permisos finos» y quién ve cada pestaña.
+- [~] **Cobertura en una pantalla** (pestañas Calendario, Puestos, Personas; «Cómo se calcula»). Wireframe aprobado el 16/11/2026; verificar los cinco números del resumen y «Para atender» frente a Inicio.
+- [~] **Entre equipos en una pantalla** (pestañas Notas y Pedidos, «Pendientes/Respondidos» en Pedidos, textos en el formulario). Wireframe aprobado el 16/11/2026; verificar quién ve cada pestaña y el número de pendientes.
+- [~] **Mi cuenta en una pantalla** (cinco bloques; «Más» con un solo ítem; Estado del sistema a Diagnóstico). Wireframe aprobado el 16/11/2026; «Agenda pública» sale del menú (decidido 16/11/2026).

@@ -851,3 +851,92 @@ Origen: [PLAN-SALIDA-A-PRUEBA.md](PLAN-SALIDA-A-PRUEBA.md) §B.
 - **D1 (Responsables por equipo):** se permiten **hasta 4 Responsables por equipo** (no uno solo, como recomendaba el plan). Afecta T5-b: en lugar de un índice único por equipo, un tope de 4 con consulta previa de cuántos hay hoy en producción; `rls-reviewer` obligatorio.
 - **D2 (feedback propio):** la autora **ve su propio feedback, solo lectura**; hay que corregir el texto «No podés ver lo que escribiste» para que coincida con AGENTS.md:17. Afecta T7 (MC-2).
 - **D7 (Google en la prueba):** se **oculta** el botón de ingreso con Google hasta probarlo en producción.
+
+
+## Agrupación y navegación — 16/11/2026
+
+Origen: [textos-antes-despues.html](informes/textos-antes-despues.html), [wireframe-agrupacion.html](informes/wireframe-agrupacion.html), [wireframe-menu.html](informes/wireframe-menu.html) y [wireframe-canciones.html](informes/wireframe-canciones.html). Son decisiones de diseño aprobadas por el propietario; **todavía no están aplicadas** en la app, por eso no se registran en `DESIGN.md`.
+
+- **Menú y barra de abajo (aprobado):** seis grupos por tarea y un solo nombre en el menú lateral y en «Más». «Respuestas» ocupa el segundo lugar de la barra de abajo para todos los roles, con el número de pendientes; reúne Confirmaciones, Disponibilidad y Feedback. Calendario pasa a «Cobertura» dentro de «Más» para el Responsable y Producción/Admin; el Integrante lo conserva en la barra. «En vivo» sigue reemplazando el último ítem de trabajo.
+- **«Repertorio y material» pasa a llamarse «Música por reunión» (aprobado):** es la lista de las próximas reuniones con su repertorio y su material, no una biblioteca. Sale del grupo «Biblioteca» y va con Reuniones.
+- **Canciones (aprobado):** cada canción muestra «Con letra» o «Sin letra»; la letra se despliega; Spotify y YouTube son íconos que se apagan si falta el enlace; sin letra, quien escribe música ve «Cargar letra» y el resto ve «Música tiene que cargarla». La playlist no va en Canciones: es una por reunión y vive en «Música por reunión».
+- **Contenidos (propuesto, sin wireframe):** dos vistas, «Por reunión» (próximas y pasadas, ordenadas por fecha de reunión) y «Catálogo» (lo de hoy). Falta dibujarlo y confirmar permisos al unir Canciones con Contenidos (`can_write_music` frente a las reglas de reuniones).
+- **Mostrados y sin decidir:** Inicio en tres grupos (Ahora, Para vos, Después), Mis respuestas como pantalla con pestañas y la reunión por momento (Armar, En vivo, Cierre).
+- **Vocabulario a unificar (propuesto):** un solo reintento («Reintentá»), un solo par de respuestas («Confirmar» / «No puedo»), una palabra por cosa («reunión», «En vivo»). Decisiones abiertas del propietario: «equipo» o «área», y cómo se escribe «Administración».
+
+### Contenidos y enlaces — 16/11/2026
+
+Origen: [wireframe-contenidos.html](informes/wireframe-contenidos.html) y [wireframe-enlaces.html](informes/wireframe-enlaces.html). Aún sin aplicar.
+
+- **Decidido por el propietario:** la sección «Recursos y enlaces» del bloque queda **siempre cerrada**; se abre tocándola y «+ Pegar un enlace» es su primera fila (enlace, título y nota opcional).
+- **Pedido por el propietario (wireframe aprobado):** pegar enlaces en el Mensaje (diapositivas de Canva), en los Recursos (con título y nota) y directo en los bloques del cronograma (por ejemplo, un video en Bienvenida o en Cierre).
+- **Aprobado con los wireframes (16/11/2026):** «Sin enlace» es solo informativo y no cuenta en «Con faltantes»; «video» se carga como «Enlace» con título, sin tipo nuevo; Canciones sigue como pantalla propia porque Contenidos exige permiso de editor de reuniones y Música no lo tiene.
+- **Por verificar antes de construir:** si crear un recurso desde el bloque usa la misma regla de permisos de la base que Contenidos.
+
+### Inicio en tres grupos — 16/11/2026
+
+Origen: [wireframe-inicio.html](informes/wireframe-inicio.html). Aún sin aplicar; wireframe aprobado por el propietario el 16/11/2026.
+
+- **Decidido por el propietario:** «Para vos» muestra como máximo **3 pendientes**, con el total junto al título y un «Ver todo» al final que abre Respuestas.
+- **Aprobado con el wireframe:** los grupos «Ahora» (una sola tarjeta: en vivo, algo que pide respuesta, la reunión que se prepara o «Estás al día»), «Para vos» y «Después» (plegado: Próximas reuniones, Áreas, Primeros pasos); «Tu cuenta está lista» dentro de Primeros pasos; invitaciones y propuestas en una sola tarjeta «Te piden una respuesta».
+
+### Respuestas — 16/11/2026
+
+Origen: [wireframe-respuestas.html](informes/wireframe-respuestas.html). Aún sin aplicar; wireframe aprobado por el propietario el 16/11/2026.
+
+- **Decidido por el propietario:** el motivo de «No puedo» pasa a ser **opcional**. Revierte la decisión del 26/10/2026 («Paso 5 del plan»: obligatorio, 3 a 300 caracteres). Hay que cambiar una migración nueva (la tabla del motivo y `respond_assignment` exigen hoy 3 a 300 caracteres), la validación del formulario y los textos «Contanos el motivo…», y mostrar «Sin motivo» a quienes lideran. No se toca el motivo de los días marcados en Disponibilidad ni el de las propuestas de reemplazo.
+- **Propuesto, sin aprobar:** pantalla «Respuestas» con las pestañas Confirmar, Disponibilidad y Feedback; los avisos de asignación enlazan a ella; las herramientas de gestión de puestos quedan en la reunión.
+- **Pedido por el propietario (16/11/2026), a confirmar con el wireframe:** la tarjeta de asignación muestra el **equipo y el puesto** (hoy solo el puesto en la vista de gestión), una **nota opcional del encargado** y un botón **«Aún no lo sé»**. La nota no existe hoy: requiere columna opcional en la asignación. «Aún no lo sé» requiere un cuarto estado (hoy solo `pending`, `confirmed`, `unavailable`, y `pending` también significa «no lo vio»); debe seguir contando como pendiente. Ver [wireframe-respuestas.html](informes/wireframe-respuestas.html), sección 1b.
+- **Decidido por el propietario (16/11/2026):** «Aún no lo sé» tiene recordatorio **7 días y 2 días antes** de la reunión, solo para quien respondió eso (quien nunca respondió sigue con el aviso actual). Si la reunión se arma con menos de 7 días, el primer aviso sale al responder. Quien gestiona ve «Aún no sabe», distinto de «Por confirmar». A verificar al construir: si se reutiliza el aviso `reminder_pending` y si Producción recibe algo cuando alguien sigue sin decidir a 2 días.
+
+### Personas y equipos — 16/11/2026
+
+Origen: [wireframe-personas.html](informes/wireframe-personas.html). Aún sin aplicar; wireframe aprobado por el propietario el 16/11/2026.
+
+- **Aprobado con el wireframe:** una sola pantalla «Personas y equipos» con cuatro pestañas (Personas, Equipos, Por aprobar, Invitaciones). Hoy aprobar e invitar está repartido entre `/personas` (pestaña Accesos), `/administracion` (Accesos) y `/administracion/personas`, más una ficha aparte. Administración queda con Reportes, Historial y Diagnóstico.
+- **Aprobado:** una ficha por persona con tres bloques (Contacto, Equipos y rol, Acceso) y «Permisos finos» plegado en «Avanzado».
+- **Aprobado:** se sacan los textos que repiten el título o explican lo obvio (ver tabla 4 del wireframe).
+- **A verificar antes de construir:** qué permite exactamente «Permisos finos»; si Colabora ve Personas (dos reglas vigentes no coinciden); que las rutas viejas redirijan a la pestaña correspondiente.
+
+### Cobertura — 16/11/2026
+
+Origen: [wireframe-cobertura.html](informes/wireframe-cobertura.html). Aún sin aplicar; wireframe aprobado por el propietario el 16/11/2026.
+
+- **Aprobado con el wireframe:** una pantalla «Cobertura» con pestañas Calendario, Puestos y Personas (esta solo para Producción/Admin) en lugar de tres rutas sueltas. Se van los enlaces cruzados entre calendario y matriz. Quienes solo ven el calendario no tienen pestañas.
+- **Aprobado:** resumen del mes como porcentaje más tres datos; «Para atender» primero; leyenda de colores y aclaración sobre opcionales y críticos plegadas en «Cómo se calcula». Los umbrales y el cálculo no cambian.
+- **A verificar antes de construir:** que ninguno de los cinco números actuales haga falta aparte; si «Para atender» es el mismo cálculo que en Inicio; que las rutas viejas sigan respondiendo.
+
+### Entre equipos — 16/11/2026
+
+Origen: [wireframe-entre-equipos.html](informes/wireframe-entre-equipos.html). Aún sin aplicar; wireframe aprobado por el propietario el 16/11/2026.
+
+- **Aprobado con el wireframe:** una pantalla «Entre equipos» con las pestañas Notas y Pedidos, con el número de pendientes en cada una; Pedidos suma «Pendientes» y «Respondidos».
+- **Aprobado:** se sacan los dos subtítulos explicativos; la privacidad de las menciones queda junto al campo y «La primera respuesta lo cierra» bajo el botón de enviar.
+- **Sin cambios:** quién envía y responde, que la primera respuesta cierre el pedido y la privacidad de las menciones. Chat, derivaciones y adjuntos siguen fuera del piloto.
+- **A verificar antes de construir:** qué ve quien solo tiene una de las dos pestañas; cómo se calcula el número de cada pestaña; que las rutas viejas sigan respondiendo.
+
+### Mi cuenta — 16/11/2026
+
+Origen: [wireframe-mi-cuenta.html](informes/wireframe-mi-cuenta.html). Aún sin aplicar; wireframe aprobado por el propietario el 16/11/2026.
+
+- **Aprobado con el wireframe:** una pantalla «Mi cuenta» con cinco bloques (Mis datos, Equipos y función, Entrar a la aplicación, Avisos y recordatorios, Este dispositivo) y «Cerrar sesión». Reúne «Más → Tu cuenta», «Tus datos», «Cambiar contraseña» y «Configuración». «Más» tiene un solo ítem «Mi cuenta» y «Avisos».
+- **Aprobado:** se saca la zona horaria (no es editable), el subtítulo «Tu espacio de trabajo, a tu manera.» y otros textos decorativos; «Estado del sistema» va a Administración → Diagnóstico. El primer ingreso («Completá tus datos») no cambia.
+- **A verificar antes de construir:** dónde queda «Agenda pública»; que las rutas viejas redirijan.
+
+### Vocabulario y accesos — 16/11/2026
+
+Decidido por el propietario el 16/11/2026. Aún sin aplicar (paso 12 del [plan de obra](informes/plan-de-obra-agrupacion.md)).
+
+- **«Equipo», no «área»,** en toda la aplicación. Se cambian «Mi área», «Rol por área» y similares. Las claves internas no cambian.
+- **«Admin»** para el rol y su etiqueta; «Administración» se mantiene como título de la sección. Se evita «administrador» suelto.
+- **«Planificación» no es un rol:** en los tres textos donde aparece pasa a decir **«Programa»**.
+- **«Agenda pública» sale del menú.** La página pública sigue existiendo por su dirección.
+
+
+### La reunión por momento — 16/11/2026
+
+Origen: [wireframe-reunion-por-momento.html](informes/wireframe-reunion-por-momento.html). Aún sin aplicar; wireframe aprobado por el propietario el 16/11/2026.
+
+- **Pedido por el propietario (16/11/2026):** renombrar «Armar» a **«Preparar»**, dividirlo en **«Programa» y «Personas»**, y mover **«Enviar una observación»** a En vivo.
+- **Aprobado con el wireframe:** tres momentos arriba (Preparar, En vivo, Cierre); dentro de Preparar, dos pestañas (Programa; Personas con Puestos, Participantes y Contenido por equipo); Cierre con Resumen y Participación; «Compartir» como botón del encabezado; «Confirmaciones» sale a Respuestas.
+- **A verificar antes de construir:** cómo se vuelve de En vivo a la reunión; quién ve cada momento; quién envía y quién lee una observación.

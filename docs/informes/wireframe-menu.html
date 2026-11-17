@@ -1,0 +1,65 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Wireframe del menú</title><style>
+  :root{--page:#0e1114;--bg:#262c33;--panel:#313843;--line:#434d59;--text:#d5dae0;--muted:#a3adb6;--ink:#eef1f3;--accent:#7ec3ea;--on-accent:#10202b;--ok:#8fd4a0;--warn:#f0cf5c;--bad:#e0a15c;--chip:#2a3440}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--page);color:var(--text);font:16px/1.55 system-ui,"Avenir Next","Segoe UI",sans-serif;padding:24px 16px 64px}
+  h1,h2,h3,p,ul{margin:0}
+  .wrap{max-width:1000px;margin:0 auto}
+  h1{font-size:28px;line-height:1.15;color:var(--ink)}
+  .lead{margin-top:8px;color:var(--muted);font-size:14px;max-width:66ch}
+  h2{font-size:20px;line-height:1.3;color:var(--ink);margin:48px 0 4px}
+  .sub{color:var(--muted);font-size:14px;margin-bottom:24px;max-width:66ch}
+  .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:32px;align-items:start}
+  .tag{font-size:14px;font-weight:600;margin-bottom:12px}
+  .b .tag{color:var(--bad)}.a .tag{color:var(--ok)}
+  .phone{width:390px;max-width:100%;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:28px;overflow:hidden}
+  .appbar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line);color:var(--ink);font-weight:600}
+  .body{padding:16px}
+  .grp{margin-top:16px}.grp:first-child{margin-top:0}
+  .gt{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-height:48px;margin-bottom:8px;color:var(--ink)}
+  .item small{color:var(--muted);font-size:13px}
+  .item.new{border-color:var(--ok)}
+  .item.moved{border-style:dashed;border-color:var(--warn)}
+  .badge{font-size:12px;font-weight:700;background:var(--accent);color:var(--on-accent);border-radius:999px;padding:0 8px;min-width:22px;text-align:center}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px}
+  .card b{color:var(--ink);display:block}.card span{color:var(--muted);font-size:14px}
+  .tabs{display:flex;gap:4px;background:var(--chip);border-radius:12px;padding:4px;margin-bottom:12px}
+  .tabs span{flex:1;text-align:center;padding:8px 4px;border-radius:8px;font-size:14px;color:var(--muted);white-space:nowrap}
+  .tabs .cur{background:var(--panel);color:var(--ink);font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-size:14px;padding:4px 12px;border-radius:999px;background:var(--chip);border:1px solid var(--line)}
+  .chip.cur{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+  .btn{display:block;text-align:center;padding:12px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-weight:600;margin-top:8px}
+  .btn.o{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:400}
+  .tabbar{display:flex;justify-content:space-around;padding:8px 8px 12px;background:var(--panel);border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+  .tabbar .cur{color:var(--accent);font-weight:600}
+  .legend{margin-top:16px;font-size:13px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap}
+  .k{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+  ol.why{margin:24px 0 0;padding-left:20px;display:grid;gap:8px;font-size:14px}
+  code{font:13px ui-monospace,Menlo,monospace;color:var(--accent)}
+  .q{margin-top:56px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 24px}
+.bar5{display:flex;justify-content:space-around;padding:8px 4px 12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;font-size:12px;color:var(--muted)}
+.bar5 span{flex:1;text-align:center;padding:6px 2px;border-radius:8px;line-height:1.25}.bar5 i{display:block;width:20px;height:20px;border-radius:6px;background:var(--line);margin:0 auto 4px}
+.bar5 .cur{color:var(--accent);font-weight:600}.bar5 .cur i{background:var(--accent)}.bar5 .new{color:var(--ok)}.bar5 .new i{background:var(--ok)}.bar5 .bd{position:relative}
+.bar5 .bd b{position:absolute;top:0;right:22%;background:var(--accent);color:var(--on-accent);border-radius:999px;font-size:11px;padding:0 6px}
+.role{font-size:13px;color:var(--muted);margin:16px 0 6px}.role:first-of-type{margin-top:0}
+</style></head><body><div class="wrap">
+<h1>Menú: cómo quedaría por rol</h1>
+<p class="lead">Hoy la barra de abajo cambia según el rol y el menú «Más» muestra solo lo que cada rol puede usar (<code>src/lib/nav.ts</code>). La propuesta mantiene esa regla: los grupos vacíos no se muestran. Boceto de estructura, nada aplicado.</p>
+<div class="legend"><span><i class="k" style="background:var(--ok)"></i>Nuevo</span><span><i class="k" style="background:var(--warn)"></i>Cambió de lugar</span></div>
+
+<h2>1 · Barra de abajo</h2>
+<p class="sub">Hoy ningún rol tiene un lugar fijo para «lo que tengo que responder»: el Integrante lo busca en Más, y Producción ve «Personas» o «Pedidos» según sea Admin. Después: <b>Respuestas</b> ocupa el segundo lugar para todos, con el número de pendientes.</p>
+<div class="pair"><div class="b"><div class="tag">ANTES</div><div class="role">Integrante</div><div class="bar5"><span class="cur"><i></i>Inicio</span><span class=""><i></i>Mi equipo</span><span class=""><i></i>Calendario</span><span class=""><i></i>Más</span></div><div class="role">Responsable de equipo</div><div class="bar5"><span class="cur"><i></i>Inicio</span><span class=""><i></i>Cronograma</span><span class=""><i></i>Mi equipo</span><span class=""><i></i>Calendario</span><span class=""><i></i>Más</span></div><div class="role">Producción / Admin</div><div class="bar5"><span class="cur"><i></i>Inicio</span><span class=""><i></i>Cronograma</span><span class=""><i></i>En vivo</span><span class=""><i></i>Personas</span><span class=""><i></i>Más</span></div></div><div class="a"><div class="tag">DESPUÉS</div><div class="role">Integrante</div><div class="bar5"><span class="cur"><i></i>Inicio</span><span class="new bd"><i></i>Respuestas<b>3</b></span><span class=""><i></i>Mi equipo</span><span class=""><i></i>Calendario</span><span class=""><i></i>Más</span></div><div class="role">Responsable de equipo</div><div class="bar5"><span class="cur"><i></i>Inicio</span><span class="new bd"><i></i>Respuestas<b>3</b></span><span class=""><i></i>Cronograma</span><span class=""><i></i>Mi equipo</span><span class=""><i></i>Más</span></div><div class="role">Producción / Admin</div><div class="bar5"><span class="cur"><i></i>Inicio</span><span class="new bd"><i></i>Respuestas<b>3</b></span><span class=""><i></i>Cronograma</span><span class=""><i></i>En vivo</span><span class=""><i></i>Más</span></div></div></div>
+<ol class="why"><li>Sale <b>Calendario</b> de la barra del Responsable y de Producción/Admin: pasa a «Cobertura» dentro de Más. El Integrante lo conserva.</li>
+<li>Sale <b>Personas / Pedidos</b> de la barra de Producción/Admin: pasan a Más.</li>
+<li>Cuando hay una reunión en curso, <b>En vivo</b> ocupa el lugar que hoy ocupa (reemplaza al último ítem de trabajo).</li></ol>
+
+<h2>2 · «Más» del Integrante</h2>
+<p class="sub">Hoy: 3 grupos y 6 ítems; «Personas» solo tiene Disponibilidad y Feedback. Después: 3 grupos y 4 ítems, porque esos dos pasan a Respuestas. Calendario se queda en la barra de abajo.</p>
+<div class="pair"><div class="b"><div class="tag">ANTES</div><div class="phone"><div class="appbar">Más</div><div class="body"><div class="grp"><div class="gt">Música y pedidos</div><div class="item ">Canciones<small></small></div><div class="item ">Repertorio y material<small></small></div><div class="item ">Notas entre equipos<small></small></div></div><div class="grp"><div class="gt">Personas</div><div class="item ">Disponibilidad<small></small></div><div class="item ">Feedback<small></small></div></div><div class="grp"><div class="gt">Ajustes</div><div class="item ">Configuración<small></small></div></div></div></div></div><div class="a"><div class="tag">DESPUÉS</div><div class="phone"><div class="appbar">Más</div><div class="body"><div class="grp"><div class="gt">Entre equipos</div><div class="item moved">Notas<small></small></div></div><div class="grp"><div class="gt">Biblioteca</div><div class="item ">Canciones<small></small></div><div class="item ">Repertorio y material<small></small></div></div><div class="grp"><div class="gt">Cuenta</div><div class="item moved">Mi cuenta<small></small></div></div></div></div></div></div>
+
+<h2>3 · «Más» de Producción / Admin</h2>
+<p class="sub">El rol con más ítems: pasa de 13 ítems en 4 grupos (más Personas en la barra) a 10 ítems en 5 grupos más cortos, con «Personas y equipos» como una sola entrada.</p>
+<div class="pair"><div class="b"><div class="tag">ANTES</div><div class="phone"><div class="appbar">Más</div><div class="body"><div class="grp"><div class="gt">Reuniones</div><div class="item ">Mi equipo<small></small></div><div class="item ">Calendario<small></small></div><div class="item ">Matriz de cobertura<small></small></div><div class="item ">Confirmaciones<small></small></div><div class="item ">Próxima<small></small></div></div><div class="grp"><div class="gt">Música y pedidos</div><div class="item ">Canciones<small></small></div><div class="item ">Repertorio y material<small></small></div><div class="item ">Pedidos<small></small></div><div class="item ">Notas entre equipos<small></small></div></div><div class="grp"><div class="gt">Personas</div><div class="item ">Disponibilidad<small></small></div><div class="item ">Feedback<small></small></div></div><div class="grp"><div class="gt">Ajustes</div><div class="item ">Administración<small></small></div><div class="item ">Configuración<small></small></div></div></div></div></div><div class="a"><div class="tag">DESPUÉS</div><div class="phone"><div class="appbar">Más</div><div class="body"><div class="grp"><div class="gt">Reuniones</div><div class="item moved">Cobertura<small>Calendario · Matriz</small></div><div class="item ">Próxima<small></small></div><div class="item ">Mi equipo<small></small></div></div><div class="grp"><div class="gt">Entre equipos</div><div class="item moved">Notas y pedidos<small></small></div></div><div class="grp"><div class="gt">Biblioteca</div><div class="item ">Canciones<small></small></div><div class="item ">Repertorio y material<small></small></div><div class="item moved">Contenidos<small></small></div></div><div class="grp"><div class="gt">Personas</div><div class="item moved">Personas y equipos<small>Directorio · Por aprobar · Invitaciones</small></div></div><div class="grp"><div class="gt">Cuenta</div><div class="item ">Administración<small></small></div><div class="item moved">Mi cuenta<small></small></div></div></div></div></div></div>
+</div></body></html>
