@@ -182,7 +182,7 @@ Controles y tarjetas de forma consistente y familiar; selección ligera, con sup
 
 Estado de una fila o tarjeta: un punto de `--dot-size` (10 px) con el color del estado, siempre acompañado de texto o ícono; el anillo vacío marca borrador. No se usan bordes laterales de color de más de 1 px. Las pestañas se marcan con subrayado en el acento (`.meeting-tabs`, `.admin-tabs`, `.directory-tabs`, etc.). La tarjeta de énfasis (`--emphasis-*`) es única por pantalla y lleva la acción principal; los esqueletos de carga usan `--skeleton` y `--skeleton-shine`.
 
-Uso de avisos y capas: el toast confirma una acción ya hecha y no pide respuesta (8 s, arriba al centro, con botón de cerrar; ver `providers.tsx`). El diálogo de confirmación es para acciones que no se pueden deshacer. La hoja es para consultar o editar con contexto. No se crea un cuarto patrón sin cambiar este documento.
+Uso de avisos y capas: el toast confirma una acción ya hecha y no pide respuesta (8 s, arriba al centro, con botón de cerrar; ver `providers.tsx`). El diálogo de confirmación es para acciones que no se pueden deshacer. La hoja es para consultar o editar con contexto. No se crea un cuarto patrón sin cambiar este documento. Toda confirmación usa el mismo diálogo (`useConfirm`, `.confirm-dialog`), incluida la de eliminar una actividad; el `<dialog>` propio de ese caso ya no existe.
 
 Mantener controles táctiles, foco visible, navegación de teclado y alternativas accesibles a drag. Estados de carga, error, vacío, desconexión y guardado deben diseñarse y probarse: no quedan validados por dibujar el estado normal.
 

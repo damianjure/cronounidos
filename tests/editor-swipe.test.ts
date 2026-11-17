@@ -31,6 +31,6 @@ it("the activity menu also offers «Borrar», through the same confirmation", ()
     "utf8",
   );
   expect(panel).toContain("requestDelete(active.clientKey)");
-  expect(editor).toContain("DeleteBlockDialog");
+  expect(editor).toContain('confirmLabel: "Eliminar"');
   expect(editor).toContain("Agregar aquí");
 });

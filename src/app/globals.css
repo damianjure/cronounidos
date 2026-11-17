@@ -5918,3 +5918,9 @@ h3:has(> .pill) {
 .member-list:has(.item-head) > li:last-child {
   padding-bottom: 0;
 }
+
+.confirm-dialog ul {
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--muted);
+}
