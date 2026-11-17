@@ -442,7 +442,7 @@ Origen: [wireframe-menu.html](informes/wireframe-menu.html), [wireframe-cancione
 - [~] **Canciones: letra, íconos y «Cargar letra».** **Falta construir el formulario:** `save_song_lyrics` existe en la base y ninguna pantalla lo llama. Avisar «Sin letra» también en la lista, no solo al agregar a una reunión (`repertorio/[id]/actions.ts`).
 - [~] **Contenidos por reunión** (próximas y pasadas): wireframe aprobado el 16/11/2026; revisar permisos antes de unir Canciones con Contenidos.
 - [ ] **Decidir** la reunión por momento (Armar / En vivo / Cierre): wireframe mostrado, sin aprobar. Inicio y Respuestas ya están aprobados.
-- [ ] **Vocabulario y mensajes:** unificar «reintentá», «Confirmar / No puedo», «reunión» y «En vivo»; corregir «Buscala en Reuniones» (`cronograma/actions.ts:251` y `:445`); sacar «Supabase», «Auth» y «membresía» de pantallas de uso normal. **Decisiones del propietario:** «equipo» o «área», y «Administración».
+- [ ] **Vocabulario y mensajes:** unificar «reintentá», «Confirmar / No puedo», «reunión» y «En vivo»; corregir «Buscala en Reuniones» (`cronograma/actions.ts:251` y `:445`); sacar «Supabase», «Auth» y «membresía» de pantallas de uso normal. **Decididas el 16/11/2026 (ver DECISIONS «Vocabulario y accesos»):** «equipo» (no «área»), «Admin» (rol) y «Programa» en lugar de «Planificación». Antes quedaban abiertas: «equipo» o «área», y «Administración».
 
 - [~] **Enlaces en el bloque del cronograma:** fila «+ Pegar un enlace» dentro de «Recursos y enlaces» (siempre cerrada), que crea el recurso y lo vincula al bloque. Verificar permisos antes. *(16/11/2026; `catalog-choices.tsx` y `detail-panel.tsx`.)*
 - [~] **Diapositivas del mensaje** (`messages.slides_url`) y **nota del recurso** (`resources.note`): dos columnas aditivas. Wireframe aprobado el 16/11/2026.
@@ -454,4 +454,4 @@ Origen: [wireframe-menu.html](informes/wireframe-menu.html), [wireframe-cancione
 - [~] **Personas y equipos en una pantalla** (cuatro pestañas, ficha única, redirigir rutas de Administración). Wireframe aprobado el 16/11/2026; verificar «Permisos finos» y quién ve cada pestaña.
 - [~] **Cobertura en una pantalla** (pestañas Calendario, Puestos, Personas; «Cómo se calcula»). Wireframe aprobado el 16/11/2026; verificar los cinco números del resumen y «Para atender» frente a Inicio.
 - [~] **Entre equipos en una pantalla** (pestañas Notas y Pedidos, «Pendientes/Respondidos» en Pedidos, textos en el formulario). Wireframe aprobado el 16/11/2026; verificar quién ve cada pestaña y el número de pendientes.
-- [~] **Mi cuenta en una pantalla** (cinco bloques; «Más» con un solo ítem; Estado del sistema a Diagnóstico). Wireframe aprobado el 16/11/2026; decidir dónde queda «Agenda pública».
+- [~] **Mi cuenta en una pantalla** (cinco bloques; «Más» con un solo ítem; Estado del sistema a Diagnóstico). Wireframe aprobado el 16/11/2026; «Agenda pública» sale del menú (decidido 16/11/2026).

@@ -922,3 +922,13 @@ Origen: [wireframe-mi-cuenta.html](informes/wireframe-mi-cuenta.html). Aún sin 
 - **Aprobado con el wireframe:** una pantalla «Mi cuenta» con cinco bloques (Mis datos, Equipos y función, Entrar a la aplicación, Avisos y recordatorios, Este dispositivo) y «Cerrar sesión». Reúne «Más → Tu cuenta», «Tus datos», «Cambiar contraseña» y «Configuración». «Más» tiene un solo ítem «Mi cuenta» y «Avisos».
 - **Aprobado:** se saca la zona horaria (no es editable), el subtítulo «Tu espacio de trabajo, a tu manera.» y otros textos decorativos; «Estado del sistema» va a Administración → Diagnóstico. El primer ingreso («Completá tus datos») no cambia.
 - **A verificar antes de construir:** dónde queda «Agenda pública»; que las rutas viejas redirijan.
+
+### Vocabulario y accesos — 16/11/2026
+
+Decidido por el propietario el 16/11/2026. Aún sin aplicar (paso 12 del [plan de obra](informes/plan-de-obra-agrupacion.md)).
+
+- **«Equipo», no «área»,** en toda la aplicación. Se cambian «Mi área», «Rol por área» y similares. Las claves internas no cambian.
+- **«Admin»** para el rol y su etiqueta; «Administración» se mantiene como título de la sección. Se evita «administrador» suelto.
+- **«Planificación» no es un rol:** en los tres textos donde aparece pasa a decir **«Programa»**.
+- **«Agenda pública» sale del menú.** La página pública sigue existiendo por su dirección.
+

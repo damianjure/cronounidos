@@ -39,15 +39,17 @@ Fecha: 16/11/2026. Es un plan propuesto, sin aprobar ni empezar. Lo aprobado est
 - **Paso 7:** comprobar la vista de gestión de Confirmaciones (agrupa por persona) y decidir si queda en Puestos.
 - **Paso 9:** definir quién escribe y quién ve la nota; revisar si el aviso `reminder_pending` se reutiliza; agregar el valor al tipo de estado en una migración aparte (un valor nuevo de un tipo enumerado no se puede usar en la misma transacción que lo crea).
 - **Pasos 2 y 3:** verificar los cinco números del resumen de Cobertura frente a «Para atender» de Inicio, y quién ve cada pestaña de Entre equipos.
-- **Paso 4:** decidir dónde queda «Agenda pública».
 
-## Decisiones del propietario que faltan
+## Decisiones del propietario
 
-1. «Equipo» o «área» en toda la aplicación.
-2. Cómo se escribe «Administración» (hoy también «Admin» y «administrador»).
-3. Si «Planificación» es un rol aparte de «Programa» y «Producción».
-4. Dónde queda «Agenda pública».
-5. La reunión por momento (Armar / En vivo / Cierre) se mostró y no se aprobó: queda fuera de este plan hasta decidirla.
+Decididas el 16/11/2026 (ver [DECISIONS.md](../DECISIONS.md), «Vocabulario y accesos»):
+
+1. «Equipo», no «área».
+2. «Admin» para el rol; «Administración» como título de la sección.
+3. «Planificación» no es un rol: pasa a «Programa».
+4. «Agenda pública» sale del menú.
+
+Abierta: la reunión por momento (Armar / En vivo / Cierre) se está ajustando y queda fuera de este plan hasta aprobarla.
 
 ## Cómo verificar cada paso
 
