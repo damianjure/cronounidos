@@ -435,13 +435,13 @@ Origen: prueba manual en un Samsung SM-S911B (Android 16, Chrome) por cable con 
 
 ## Agrupación y navegación (16/11/2026)
 
-Origen: [wireframe-menu.html](informes/wireframe-menu.html), [wireframe-canciones.html](informes/wireframe-canciones.html) y la sección «Agrupación y navegación» de [DECISIONS.md](DECISIONS.md). Cuando se aplique cada uno, se registra en `DESIGN.md` en el mismo cambio.
+Origen: [wireframe-menu.html](informes/wireframe-menu.html), [wireframe-canciones.html](informes/wireframe-canciones.html) y la sección «Agrupación y navegación» de [DECISIONS.md](DECISIONS.md). Cuando se aplique cada uno, se registra en `DESIGN.md` en el mismo cambio. Orden de obra propuesto: [plan-de-obra-agrupacion.md](informes/plan-de-obra-agrupacion.md).
 
 - [~] **Menú por rol:** seis grupos, «Respuestas» en la barra para todos, Calendario a «Cobertura». Toca `src/lib/nav.ts`, `src/components/shell.tsx` y `src/app/mas/page.tsx`. Es un cambio de navegación de uso diario: revisar los tests de `nav`.
 - [~] **Renombrar «Repertorio y material» a «Música por reunión»** (menú, título y metadata de `/repertorio`).
 - [~] **Canciones: letra, íconos y «Cargar letra».** **Falta construir el formulario:** `save_song_lyrics` existe en la base y ninguna pantalla lo llama. Avisar «Sin letra» también en la lista, no solo al agregar a una reunión (`repertorio/[id]/actions.ts`).
-- [ ] **Contenidos por reunión** (próximas y pasadas): dibujar, y revisar permisos antes de unir Canciones con Contenidos.
-- [ ] **Decidir** Inicio en tres grupos, Mis respuestas y la reunión por momento (wireframes mostrados, sin aprobar).
+- [~] **Contenidos por reunión** (próximas y pasadas): wireframe aprobado el 16/11/2026; revisar permisos antes de unir Canciones con Contenidos.
+- [ ] **Decidir** la reunión por momento (Armar / En vivo / Cierre): wireframe mostrado, sin aprobar. Inicio y Respuestas ya están aprobados.
 - [ ] **Vocabulario y mensajes:** unificar «reintentá», «Confirmar / No puedo», «reunión» y «En vivo»; corregir «Buscala en Reuniones» (`cronograma/actions.ts:251` y `:445`); sacar «Supabase», «Auth» y «membresía» de pantallas de uso normal. **Decisiones del propietario:** «equipo» o «área», y «Administración».
 
 - [~] **Enlaces en el bloque del cronograma:** fila «+ Pegar un enlace» dentro de «Recursos y enlaces» (siempre cerrada), que crea el recurso y lo vincula al bloque. Verificar permisos antes. *(16/11/2026; `catalog-choices.tsx` y `detail-panel.tsx`.)*
