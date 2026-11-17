@@ -1,0 +1,110 @@
+import { expect, it, vi } from "vitest";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { readFileSync } from "node:fs";
+import { CoverageMonthNav, CoverageTabs } from "@/components/coverage-tabs";
+import { CoverageMatrix } from "@/components/coverage-matrix";
+import { monthCoverageStats, type MatrixRow } from "@/lib/staffing/coverage";
+vi.mock("next/link", () => ({
+  default: ({ children, ...props }: React.ComponentProps<"a">) =>
+    React.createElement("a", props, children),
+}));
+const tabs = (props: Partial<React.ComponentProps<typeof CoverageTabs>>) =>
+  renderToStaticMarkup(
+    React.createElement(CoverageTabs, {
+      current: "puestos",
+      month: "2026-11",
+      showPersonas: false,
+      ...props,
+    }),
+  );
+
+it("Producción/Admin ve las tres pestañas y la actual queda marcada", () => {
+  const html = tabs({ showPersonas: true });
+  for (const label of ["Calendario", "Puestos", "Personas"])
+    expect(html).toContain(`>${label}<`);
+  expect(html).toContain('aria-current="page"');
+  expect(html).toContain("/cobertura/personas?month=2026-11");
+});
+it("el Responsable no ve Personas", () => {
+  expect(tabs({})).not.toContain("Personas");
+});
+it("el mes se escribe una vez, entre las flechas", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(CoverageMonthNav, {
+      base: "/cobertura",
+      label: "noviembre de 2026",
+      previous: "2026-10",
+      next: "2026-12",
+    }),
+  );
+  expect(html.match(/noviembre de 2026/g)).toHaveLength(1);
+  expect(html).toContain("/cobertura?month=2026-10");
+});
+it("la leyenda y la aclaración quedan plegadas en «Cómo se calcula»", () => {
+  const html = renderToStaticMarkup(
+    React.createElement(CoverageMatrix, { meetings: [], rows: [] }),
+  );
+  expect(html).not.toContain("Cómo se calcula"); // sin reuniones no hay nada que explicar
+  const row: MatrixRow = {
+    meetingId: "m1",
+    teamId: "t1",
+    teamName: "Técnica",
+    roleId: "r1",
+    roleName: "Audio",
+    priority: "critical",
+    status: null,
+  };
+  const full = renderToStaticMarkup(
+    React.createElement(CoverageMatrix, {
+      meetings: [{ id: "m1", title: "Culto", date: "2026-11-22" }],
+      rows: [row],
+    }),
+  );
+  expect(full).toMatch(/<details[^>]*>\s*<summary>Cómo se calcula/);
+  expect(full).toContain("Los opcionales no cuentan en el denominador");
+});
+it("«Para atender» trae el porcentaje de cada reunión sin cambiar el cálculo", () => {
+  const mk = (status: MatrixRow["status"], priority: MatrixRow["priority"]) =>
+    ({
+      meetingId: "m1",
+      teamId: "t",
+      teamName: "T",
+      roleId: crypto.randomUUID(),
+      roleName: "R",
+      priority,
+      status,
+    }) as MatrixRow;
+  const stats = monthCoverageStats(
+    [{ id: "m1", title: "Culto", date: "2026-11-22" }],
+    [
+      mk("confirmed", "required"),
+      mk("pending", "critical"),
+      mk("unavailable", "required"),
+      mk(null, "optional"),
+    ],
+    "2026-11-16",
+  );
+  expect(stats.attention[0]).toMatchObject({
+    missing: 2,
+    total: 3,
+    percent: 33,
+    criticalMissing: 1,
+  });
+  expect(stats.pending).toBe(1);
+  expect(stats.unavailable).toBe(1);
+  expect(stats.criticalOpen).toBe(1);
+});
+it("las pantallas ya no tienen los enlaces cruzados ni los textos que sobran", () => {
+  const read = (p: string) => readFileSync(p, "utf8");
+  const cal = read("src/app/(interno)/calendario/page.tsx");
+  const pue = read("src/app/(interno)/cobertura/page.tsx");
+  const per = read("src/app/(interno)/cobertura/personas/page.tsx");
+  expect(cal).not.toContain("Ver matriz de cobertura");
+  expect(cal).not.toContain("no incluye los opcionales");
+  expect(pue).not.toContain("sin exponer datos personales");
+  expect(pue).not.toContain("Nada pendiente");
+  expect(per).not.toContain("Personas de la reunión seleccionada");
+  // Quien solo ve el calendario no tiene pestañas.
+  expect(cal).toMatch(/canSeeCoverage === true && \(\s*<CoverageTabs/);
+});

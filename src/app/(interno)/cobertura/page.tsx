@@ -1,9 +1,9 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
 import { calendarSnapshot, monthRange } from "@/lib/calendar/model";
 import {
+  coverageColor,
   matrixRows,
   monthCoverageStats,
   participantCoverageFailed,
@@ -11,7 +11,8 @@ import {
   participantMatrixRows,
 } from "@/lib/staffing/coverage";
 import { CoverageMatrix } from "@/components/coverage-matrix";
-export const metadata = { title: "Matriz de cobertura" };
+import { CoverageMonthNav, CoverageTabs } from "@/components/coverage-tabs";
+export const metadata = { title: "Cobertura" };
 
 export default async function Coverage({
   searchParams,
@@ -69,93 +70,66 @@ export default async function Coverage({
       month: "short",
       timeZone: "UTC",
     }).format(new Date(`${date}T12:00:00Z`));
+  const monthLabel = new Intl.DateTimeFormat("es-AR", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${month}-01T12:00:00Z`));
+  const summaryColor = coverageColor(
+    stats.confirmed,
+    stats.total,
+    stats.criticalOpen > 0,
+  );
   return (
     <>
       <div className="page-heading">
-        <div>
-          <h1>Matriz de cobertura</h1>
-          <p className="muted">
-            Reuniones × equipos y roles. Revisá los puestos confirmados sin
-            exponer datos personales.
-          </p>
-        </div>
+        <h1>Cobertura</h1>
       </div>
-      <h2 className="coverage-month">
-        {new Intl.DateTimeFormat("es-AR", {
-          month: "long",
-          year: "numeric",
-          timeZone: "UTC",
-        }).format(new Date(`${month}-01T12:00:00Z`))}
-      </h2>
+      <CoverageTabs
+        current="puestos"
+        month={month}
+        showPersonas={planner.data === true}
+      />
+      <CoverageMonthNav
+        base="/cobertura"
+        label={monthLabel}
+        previous={range.previous}
+        next={range.next}
+      />
       {participantsFailed && (
         <p className="notice" role="alert">
           No se pudieron incluir los participantes: la cobertura mostrada puede
           estar incompleta.
         </p>
       )}
-      <nav className="editor-toolbar" aria-label="Vista de la matriz">
-        <span className="button" aria-current="page">
-          Puestos
-        </span>
-        {/* The people matrix lists everyone: Producción and Admin only. */}
-        {planner.data === true && (
-          <Link
-            className="button button-outline"
-            href={`/cobertura/personas?month=${month}`}
-          >
-            Personas
-          </Link>
-        )}
-      </nav>
-      <nav className="editor-toolbar" aria-label="Mes de cobertura">
-        <Link
-          className="button button-outline"
-          href={`/cobertura?month=${range.previous}`}
-          aria-label="Mes anterior"
-        >
-          <ChevronLeft size={20} aria-hidden="true" />
-        </Link>
-        <Link
-          className="button button-outline"
-          href={`/calendario?month=${month}`}
-        >
-          Calendario
-        </Link>
-        <Link
-          className="button button-outline"
-          href={`/cobertura?month=${range.next}`}
-          aria-label="Mes siguiente"
-        >
-          <ChevronRight size={20} aria-hidden="true" />
-        </Link>
-      </nav>
       {stats.meetings > 0 && (
         <section className="coverage-overview" aria-label="Resumen del mes">
-          <dl className="coverage-stats">
-            <div>
-              <dt>Reuniones</dt>
-              <dd>{stats.meetings}</dd>
+          <div className="panel">
+            <div className="coverage-summary">
+              <div>
+                <strong>
+                  {stats.percent === null
+                    ? "Sin puestos requeridos"
+                    : `${stats.percent}% confirmado`}
+                </strong>
+                <p className="muted">
+                  {stats.confirmed} de {stats.total} puestos · {stats.meetings}{" "}
+                  {stats.meetings === 1 ? "reunión" : "reuniones"}
+                </p>
+              </div>
+              {stats.total > 0 && (
+                <span className="coverage-badge" data-coverage={summaryColor}>
+                  {stats.criticalOpen > 0
+                    ? `Falta${stats.criticalOpen > 1 ? "n" : ""} ${stats.criticalOpen} crítico${stats.criticalOpen > 1 ? "s" : ""}`
+                    : "Críticos confirmados"}
+                </span>
+              )}
             </div>
-            <div>
-              <dt>Confirmados</dt>
-              <dd>
-                {stats.confirmed}/{stats.total}
-                {stats.percent !== null && <small> · {stats.percent}%</small>}
-              </dd>
-            </div>
-            <div>
-              <dt>Sin responder</dt>
-              <dd>{stats.pending}</dd>
-            </div>
-            <div>
-              <dt>No pueden</dt>
-              <dd>{stats.unavailable}</dd>
-            </div>
-            <div data-alert={stats.criticalOpen > 0 ? "true" : undefined}>
-              <dt>Críticos sin confirmar</dt>
-              <dd>{stats.criticalOpen}</dd>
-            </div>
-          </dl>
+            <p className="coverage-summary-facts">
+              <span className="pill">{stats.pending} sin responder</span>
+              <span className="pill">{stats.unavailable} no pueden</span>
+            </p>
+          </div>
           <div className="panel">
             <h2>Para atender</h2>
             {stats.attention.length ? (
@@ -171,13 +145,21 @@ export default async function Coverage({
                         ` (${m.criticalMissing} crítico${m.criticalMissing > 1 ? "s" : ""})`}
                       {m.unavailable > 0 && ` · ${m.unavailable} no pueden`}
                     </span>
+                    <span
+                      className="coverage-badge"
+                      data-coverage={coverageColor(
+                        m.total - m.missing,
+                        m.total,
+                        m.criticalMissing > 0,
+                      )}
+                    >
+                      {m.percent}%
+                    </span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="muted">
-                Nada pendiente: las próximas reuniones tienen todo confirmado.
-              </p>
+              <p className="muted">Todo confirmado.</p>
             )}
           </div>
         </section>

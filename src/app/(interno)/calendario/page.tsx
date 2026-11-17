@@ -1,6 +1,6 @@
 import { dateLabel } from "@/lib/date-label";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { CoverageTabs } from "@/components/coverage-tabs";
 import { z } from "zod";
 import {
   CalendarLegend,
@@ -188,21 +188,15 @@ export default async function Calendar({
         </p>
       )}
       <div className="page-heading">
-        <div>
-          <h1>Calendario</h1>
-          <p className="muted">
-            Tipo de reunión y cobertura de puestos requeridos; no incluye los
-            opcionales.
-          </p>
-        </div>
+        <h1>{canSeeCoverage === true ? "Cobertura" : "Calendario"}</h1>
       </div>
+      {/* Only who can see coverage gets tabs; the rest keep a plain calendar. */}
       {canSeeCoverage === true && (
-        <p>
-          <Link className="forward-link" href={`/cobertura?month=${month}`}>
-            Ver matriz de cobertura
-            <ChevronRight size={18} aria-hidden="true" />
-          </Link>
-        </p>
+        <CoverageTabs
+          current="calendario"
+          month={month}
+          showPersonas={canCreate === true}
+        />
       )}
       <section className="panel calendar-panel" aria-label="Calendario mensual">
         <div className="section-title">

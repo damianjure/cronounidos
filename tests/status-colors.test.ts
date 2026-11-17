@@ -53,7 +53,7 @@ describe("status colours", () => {
   });
 
   it("uses arrows for the month buttons of Cobertura, like the calendar", () => {
-    const page = read("src/app/(interno)/cobertura/page.tsx");
+    const page = read("src/components/coverage-tabs.tsx");
     expect(page).toMatch(/aria-label="Mes anterior"[\s\S]*?<ChevronLeft/);
     expect(page).toMatch(/aria-label="Mes siguiente"[\s\S]*?<ChevronRight/);
     expect(page).not.toMatch(/>\s*Mes (anterior|siguiente)\s*</);

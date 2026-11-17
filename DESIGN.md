@@ -119,6 +119,7 @@ El propietario pidió aumentar **solo la fuente de «Abrir reunión»**, sin agr
 | Inicio de Producción | Próxima reunión y acceso a ella | Cobertura por puestos, preparación de áreas y pendientes en secciones distintas |
 | Vivo móvil | Ahora arriba; Sigue grande debajo con nota visible | Reloj/desfase y controles; detalles secundarios plegados |
 | Programa dentro del seguimiento en vivo | Bloque actual y próximos | Cerrados contraídos y reabribles; no cerrar por hora; no trasladar esta consola a la consulta del calendario |
+| Cobertura (17/11/2026) | Resumen del mes como porcentaje, luego «Para atender» | Pestañas Calendario, Puestos y Personas en una pantalla (cada una sigue en su ruta); el mes se escribe una vez entre las flechas; leyenda de colores y aclaración de opcionales/críticos plegadas en «Cómo se calcula». Las pestañas que el rol no ve no se dibujan; quien solo ve el calendario no tiene pestañas. Umbrales sin cambios |
 | Configuración PDF | Tipo de documento y campos elegibles | Encabezado, Bloques y Pie plegables, un grupo abierto a la vez |
 
 Móvil: lista y detalle en pantallas sucesivas, contenido desplazable sin solapar acciones ni navegación. Escritorio: lista a la izquierda y detalle a la derecha para la adaptación aprobada; no imponer esa distribución a todas las superficies. El ejemplo de escritorio es Colabora en Sonido, no un panel administrador.
