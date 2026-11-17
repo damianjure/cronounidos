@@ -64,7 +64,6 @@ import { predefinedBlock } from "@/lib/program/parts";
 import { blockFromTemplate } from "@/lib/editor/templates";
 import { EditorDetail } from "./editor-detail";
 import { BlockPicker } from "./block-picker";
-import { DeleteBlockDialog } from "./delete-block-dialog";
 import { AUTOSAVE_DELAY_MS, shouldAutosave } from "@/lib/editor/autosave";
 import { describePublish } from "@/lib/editor/publish-preview";
 import { useUnsavedChanges } from "./use-unsaved-changes";
@@ -163,7 +162,6 @@ export function MeetingEditor({
   const [pickerOpen, setPickerOpen] = useState(false);
   // Position where the picker inserts (null = at the end).
   const [insertAt, setInsertAt] = useState<number | null>(null);
-  const [deleting, setDeleting] = useState<string | null>(null);
   const [detailTab, setDetailTab] = useState<DetailTab>("datos");
   const [person, setPerson] = useState("");
   const [team, setTeam] = useState("");
@@ -363,11 +361,26 @@ export function MeetingEditor({
     });
   }
   /** An empty block goes straight away; one with content explains first. */
-  function requestDelete(key: string) {
+  async function requestDelete(key: string) {
     const block = snapshot.blocks.find((b) => b.clientKey === key);
     if (!block) return;
-    if (describeBlockContent(block).empty) removeWithUndo(key);
-    else setDeleting(key);
+    const { empty, lines } = describeBlockContent(block);
+    if (empty) return removeWithUndo(key);
+    const ok = await confirm({
+      title: `¿Eliminar «${block.name}»?`,
+      description:
+        "Se quita del borrador junto con lo que tiene. Podés deshacerlo desde el aviso que aparece después.",
+      body: (
+        <ul>
+          {lines.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      ),
+      confirmLabel: "Eliminar",
+      cancelLabel: "Cancelar",
+    });
+    if (ok) removeWithUndo(key);
   }
   const openPicker = () => {
     setInsertAt(null);
@@ -941,22 +954,6 @@ export function MeetingEditor({
           }}
         />
       )}
-      {deleting &&
-        (() => {
-          const block = snapshot.blocks.find((b) => b.clientKey === deleting);
-          if (!block) return null;
-          return (
-            <DeleteBlockDialog
-              name={block.name}
-              lines={describeBlockContent(block).lines}
-              onCancel={() => setDeleting(null)}
-              onConfirm={() => {
-                setDeleting(null);
-                removeWithUndo(block.clientKey);
-              }}
-            />
-          );
-        })()}
       {!mobile && demoNotice}
       {error && (
         <p className="notice error" role="alert">

@@ -86,7 +86,7 @@ export default async function Requests({
               </span>
               <span className="pill">Para {r.to}</span>
             </div>
-            <h2>{r.body}</h2>
+            <h2 className="item-title">{r.body}</h2>
             <p className="muted meta-line">
               {r.meetingTitle}
               {titleHasDate(r.meetingTitle, r.date)

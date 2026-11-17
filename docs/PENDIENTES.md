@@ -431,3 +431,17 @@ Origen: prueba manual en un Samsung SM-S911B (Android 16, Chrome) por cable con 
 - [x] **A11.** Las píldoras usadas como pestañas («Bandeja/Archivadas» en Notas) no mostraban cuál estaba activa. Corregido: `a.pill[aria-current="page"]` lleva borde y negrita (tema claro y oscuro verificados en el celu).
 - [x] **A12 (menor).** En «Pedidos», el selector «Reunión» corta el texto largo («Encuentro · día 1 · 20 de noviembre de 20…») en móvil; es el comportamiento nativo del selector, pero conviene acortar la etiqueta de la opción. Corregido: la opción usa `meetingOptionLabel` («vie 20 nov · Encuentro · día 1»).
 - [ ] **A7.** Pruebas que **no** se hicieron: la barra de Puestos del editor (tercera pantalla de R9), el error de validación del esquema de «Nueva reunión» (el navegador lo frena antes del servidor) y la variante «mensaje + predicador» de R5.
+
+## Pasada de tipografía y ritmo del 16/11/2026
+
+Origen: recorrido completo en el celular (claro y oscuro, 390 px) y wireframes aprobados en `docs/informes/wireframe-recorrido-completo.html` y `wireframe-pendientes-a-b.html`. Lo aplicado está en `DESIGN.md` → «Patrones de pantalla».
+
+- [ ] **T1.** Editor: hora y estado en una línea de 14 px bajo el título del bloque. No se aplicó: la hora vive en una columna de la grilla `.editor-block`, con reglas distintas para escritorio y móvil (varias definiciones del mismo selector en `globals.css`). Decidir con el celular delante.
+- [ ] **T2.** Mi área: «Equipo del área» sube a la fila del selector; decidir si el selector repite el título de la reunión y conviene dejar solo uno.
+- [ ] **T3.** Modales, hojas, avisos y estados de carga, vacío, error y sin conexión: nunca se capturaron ni se diseñaron. Wireframes primero, uno por patrón.
+- [ ] **T4.** `globals.css` tiene reglas duplicadas para el mismo selector (`.page-heading`, `.agenda-row`, bloque del editor). Los patrones nuevos se agregaron al final, acotados, para no pisar nada; consolidar con una pasada visual por pantalla.
+- [ ] **T5.** Valores sueltos de espaciado (2, 3, 6, 7, 10, 13 y 20 px) sin pasar a la escala.
+- [ ] **T6.** Niveles de título saltados en Cronograma y Personas: no se encontraron en el código (la lista usa `h2`; los `h3` de Personas cuelgan del `h2` del equipo). Confirmar con un escaneo en la app real.
+- [ ] **T7.** Seguridad: guarda estática que falle si una función pública lee `public.meetings` sin `rehearsal_ok` ni otra puerta equivalente, y barrido de las funciones que reciben el id de un bloque, asignación o tarea ligados a una reunión.
+- [x] **T8.** `meeting_summary_core` perdió la puerta de ensayos privados al redefinirse (`20261204090000`); restaurada en `20261204100000` y ampliada a 24 funciones en `20261204110000`.
+

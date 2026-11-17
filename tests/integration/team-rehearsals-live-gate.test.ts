@@ -115,3 +115,52 @@ it("las funciones por reunión no responden por un ensayo ajeno", async () => {
     as(4, `select public.get_live_relay('${rehearsal}') v`),
   ).resolves.toBeTruthy();
 });
+
+// Sweep: every public function that takes a meeting id plus other arguments
+// must answer an outsider about another team's rehearsal with an authorization
+// error (not just any error, which could be a bad argument), or with nothing.
+it("ninguna función con p_meeting y más argumentos responde por un ensayo ajeno", async () => {
+  rehearsal = (
+    (await as(4, rehearsalSql(musica))).rows[0] as unknown as { id: string }
+  ).id;
+  const fns = (
+    await db.query(`
+    select p.proname, p.proargnames names,
+      (select array_agg(format_type(t, null) order by o)
+         from unnest(string_to_array(p.proargtypes::text,' ')::oid[]) with ordinality u(t,o)) types
+    from pg_proc p
+    where p.pronamespace='public'::regnamespace and p.prokind='f'
+      and has_function_privilege('authenticated',p.oid,'execute')
+      and p.pronargs > 1 and p.proargnames is not null
+      and exists (select 1 from unnest(p.proargnames) n
+                  where n in ('p_meeting','p_meeting_id','p_target_meeting'))
+    order by 1`)
+  ).rows as { proname: string; names: string[]; types: string[] }[];
+  expect(fns.length).toBeGreaterThan(40);
+  const literal = (name: string, type: string) => {
+    if (name.startsWith("p_meeting") || name === "p_target_meeting")
+      return `'${rehearsal}'::uuid`;
+    if (type === "text") return "''::text";
+    if (type === "jsonb") return "'{}'::jsonb";
+    if (["integer", "bigint", "smallint"].includes(type)) return "0";
+    if (type === "boolean") return "false";
+    if (type.startsWith("timestamp")) return "now()";
+    if (type === "date") return "current_date";
+    if (type === "uuid[]") return "array[]::uuid[]";
+    return `null::${type}`;
+  };
+  const leaks: string[] = [];
+  for (const f of fns) {
+    const args = f.names.map((n, i) => literal(n, f.types[i])).join(",");
+    for (const u of [3, 7, 8]) {
+      try {
+        await as(u, `select public.${f.proname}(${args}) v`);
+        leaks.push(`${f.proname} respondió al usuario ${u}`);
+      } catch (e) {
+        if (!/Forbidden|not found|permission/i.test(String(e)))
+          leaks.push(`${f.proname}: ${String(e).slice(0, 80)}`);
+      }
+    }
+  }
+  expect(leaks).toEqual([]);
+});

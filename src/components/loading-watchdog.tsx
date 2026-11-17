@@ -47,29 +47,34 @@ export function LoadingWatchdog({
   }, [stage]);
 
   const stalled = stage === "stalled";
+  if (stage === "ok") return <span ref={anchor} hidden />;
   return (
     <>
       <span ref={anchor} hidden />
-      {stage !== "ok" && (
-        <p className="notice" role={stalled ? "alert" : undefined}>
-          {!stalled
-            ? "Está tardando más de lo normal. Puede ser la conexión."
-            : navigator.onLine
-              ? "No pudimos terminar de cargar. Revisá tu conexión."
-              : "Sin conexión. Cuando vuelva, probá de nuevo."}
-          {stalled && (
-            <>
-              {" "}
-              <button
-                type="button"
-                className="button button-outline"
-                onClick={() => window.location.reload()}
-              >
-                Volver a intentar
-              </button>
-            </>
-          )}
+      {!stalled ? (
+        <p className="notice">
+          Está tardando más de lo normal. Puede ser la conexión.
         </p>
+      ) : (
+        <div className="notice" role="alert">
+          <strong>
+            {navigator.onLine
+              ? "No pudimos terminar de cargar."
+              : "Sin conexión."}
+          </strong>
+          <p>
+            {navigator.onLine
+              ? "Revisá tu conexión y probá de nuevo."
+              : "Cuando vuelva, probá de nuevo."}
+          </p>
+          <button
+            type="button"
+            className="button button-primary notice-retry"
+            onClick={() => window.location.reload()}
+          >
+            Volver a intentar
+          </button>
+        </div>
       )}
     </>
   );

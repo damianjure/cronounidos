@@ -82,3 +82,14 @@ it("draws its own panel only when asked, so it never nests a panel in a panel", 
     renderToStaticMarkup(h(EmptyState, { title: "a", framed: true })),
   ).toContain('class="panel empty"');
 });
+
+it("dates the offline copy: «hoy 18:40» the same day, the date otherwise", async () => {
+  const { formatCopyTime } = await import("@/components/offline-banner");
+  const now = new Date(2026, 10, 16, 20, 0).getTime();
+  expect(formatCopyTime(new Date(2026, 10, 16, 18, 40).getTime(), now)).toBe(
+    "hoy 18:40",
+  );
+  expect(formatCopyTime(new Date(2026, 10, 15, 9, 5).getTime(), now)).toBe(
+    "15/11 09:05",
+  );
+});
