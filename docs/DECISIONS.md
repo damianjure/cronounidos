@@ -908,9 +908,9 @@ Origen: [wireframe-cobertura.html](informes/wireframe-cobertura.html). Aún sin 
 
 ### Entre equipos — 16/11/2026
 
-Origen: [wireframe-entre-equipos.html](informes/wireframe-entre-equipos.html). Aún sin aplicar; el wireframe está pendiente de aprobación.
+Origen: [wireframe-entre-equipos.html](informes/wireframe-entre-equipos.html). Aún sin aplicar; wireframe aprobado por el propietario el 16/11/2026.
 
-- **Propuesto, sin aprobar:** una pantalla «Entre equipos» con las pestañas Notas y Pedidos, con el número de pendientes en cada una; Pedidos suma «Pendientes» y «Respondidos».
-- **Propuesto:** se sacan los dos subtítulos explicativos; la privacidad de las menciones queda junto al campo y «La primera respuesta lo cierra» bajo el botón de enviar.
+- **Aprobado con el wireframe:** una pantalla «Entre equipos» con las pestañas Notas y Pedidos, con el número de pendientes en cada una; Pedidos suma «Pendientes» y «Respondidos».
+- **Aprobado:** se sacan los dos subtítulos explicativos; la privacidad de las menciones queda junto al campo y «La primera respuesta lo cierra» bajo el botón de enviar.
 - **Sin cambios:** quién envía y responde, que la primera respuesta cierre el pedido y la privacidad de las menciones. Chat, derivaciones y adjuntos siguen fuera del piloto.
 - **A verificar antes de construir:** qué ve quien solo tiene una de las dos pestañas; cómo se calcula el número de cada pestaña; que las rutas viejas sigan respondiendo.
