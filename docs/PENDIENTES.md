@@ -454,3 +454,4 @@ Origen: [wireframe-menu.html](informes/wireframe-menu.html), [wireframe-cancione
 - [~] **Personas y equipos en una pantalla** (cuatro pestañas, ficha única, redirigir rutas de Administración). Wireframe aprobado el 16/11/2026; verificar «Permisos finos» y quién ve cada pestaña.
 - [~] **Cobertura en una pantalla** (pestañas Calendario, Puestos, Personas; «Cómo se calcula»). Wireframe aprobado el 16/11/2026; verificar los cinco números del resumen y «Para atender» frente a Inicio.
 - [~] **Entre equipos en una pantalla** (pestañas Notas y Pedidos, «Pendientes/Respondidos» en Pedidos, textos en el formulario). Wireframe aprobado el 16/11/2026; verificar quién ve cada pestaña y el número de pendientes.
+- [ ] **Mi cuenta en una pantalla** (cinco bloques; «Más» con un solo ítem; Estado del sistema a Diagnóstico). Wireframe pendiente de aprobación; decidir dónde queda «Agenda pública».

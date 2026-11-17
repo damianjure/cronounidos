@@ -914,3 +914,11 @@ Origen: [wireframe-entre-equipos.html](informes/wireframe-entre-equipos.html). A
 - **Aprobado:** se sacan los dos subtítulos explicativos; la privacidad de las menciones queda junto al campo y «La primera respuesta lo cierra» bajo el botón de enviar.
 - **Sin cambios:** quién envía y responde, que la primera respuesta cierre el pedido y la privacidad de las menciones. Chat, derivaciones y adjuntos siguen fuera del piloto.
 - **A verificar antes de construir:** qué ve quien solo tiene una de las dos pestañas; cómo se calcula el número de cada pestaña; que las rutas viejas sigan respondiendo.
+
+### Mi cuenta — 16/11/2026
+
+Origen: [wireframe-mi-cuenta.html](informes/wireframe-mi-cuenta.html). Aún sin aplicar; el wireframe está pendiente de aprobación.
+
+- **Propuesto, sin aprobar:** una pantalla «Mi cuenta» con cinco bloques (Mis datos, Equipos y función, Entrar a la aplicación, Avisos y recordatorios, Este dispositivo) y «Cerrar sesión». Reúne «Más → Tu cuenta», «Tus datos», «Cambiar contraseña» y «Configuración». «Más» tiene un solo ítem «Mi cuenta» y «Avisos».
+- **Propuesto:** se saca la zona horaria (no es editable), el subtítulo «Tu espacio de trabajo, a tu manera.» y otros textos decorativos; «Estado del sistema» va a Administración → Diagnóstico. El primer ingreso («Completá tus datos») no cambia.
+- **A verificar antes de construir:** dónde queda «Agenda pública»; el texto de las dos casillas del perfil; que las rutas viejas redirijan.
