@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { CoverageMeetingPicker } from "@/components/coverage-meeting-picker";
-import Link from "next/link";
+import { CoverageMonthNav, CoverageTabs } from "@/components/coverage-tabs";
 import { requireAccess } from "@/lib/auth";
 import { calendarSnapshot, monthRange } from "@/lib/calendar/model";
 import { staffing } from "@/lib/staffing/model";
@@ -16,7 +16,7 @@ import { staffPosition } from "@/app/(interno)/cronograma/[id]/puestos/actions";
 // «Personas» view of the coverage matrix (U13): who confirmed, who has not
 // answered, who is not available, who is free. Tapping an EMPTY position lists
 // the people available for it; assigning goes through the existing flow.
-export const metadata = { title: "Matriz de personas" };
+export const metadata = { title: "Cobertura · Personas" };
 
 export default async function PeopleMatrix({
   searchParams,
@@ -52,17 +52,19 @@ export default async function PeopleMatrix({
   const meetings = calendarSnapshot.parse(calendar.data).meetings;
   const selected = meetings.find((m) => m.id === query.reunion) ?? meetings[0];
   const tabs = (
-    <nav className="editor-toolbar" aria-label="Vista de la matriz">
-      <Link
-        className="button button-outline"
-        href={`/cobertura?month=${month}`}
-      >
-        Puestos
-      </Link>
-      <span className="button" aria-current="page">
-        Personas
-      </span>
-    </nav>
+    <>
+      <CoverageTabs current="personas" month={month} showPersonas />
+      <CoverageMonthNav
+        base="/cobertura/personas"
+        label={new Intl.DateTimeFormat("es-AR", {
+          month: "long",
+          year: "numeric",
+          timeZone: "UTC",
+        }).format(new Date(`${month}-01T12:00:00Z`))}
+        previous={range.previous}
+        next={range.next}
+      />
+    </>
   );
   if (!selected) {
     // An empty month and a missing permission look the same here (the
@@ -73,7 +75,7 @@ export default async function PeopleMatrix({
     if (!canPlan) notFound();
     return (
       <>
-        <h1>Matriz de cobertura</h1>
+        <h1>Cobertura</h1>
         {tabs}
         <p className="panel empty">No hay reuniones en este mes.</p>
       </>
@@ -134,10 +136,7 @@ export default async function PeopleMatrix({
   return (
     <>
       <div className="page-heading">
-        <div>
-          <h1>Matriz de cobertura</h1>
-          <p className="muted">Personas de la reunión seleccionada.</p>
-        </div>
+        <h1>Cobertura</h1>
       </div>
       {tabs}
       <CoverageMeetingPicker

@@ -191,25 +191,28 @@ export function CoverageMatrix({
           </section>
         )}
       </div>
-      <div className="coverage-legend" aria-label="Referencias de cobertura">
-        <span className="coverage-badge" data-coverage="red">
-          Menos de 60%
-        </span>
-        <span className="coverage-badge" data-coverage="yellow">
-          60–89% o falta crítico
-        </span>
-        <span className="coverage-badge" data-coverage="green">
-          ≥90% y críticos confirmados
-        </span>
-        <span className="coverage-badge" data-coverage="gray">
-          Sin requeridos
-        </span>
-      </div>
-      <p className="muted">
-        Los opcionales no cuentan en el denominador. Un crítico pendiente impide
-        el verde, aunque el porcentaje sea alto. No se muestran nombres ni notas
-        privadas.
-      </p>
+      <details className="panel coverage-how">
+        <summary>Cómo se calcula</summary>
+        <div className="coverage-legend" aria-label="Referencias de cobertura">
+          <span className="coverage-badge" data-coverage="red">
+            Menos de 60%
+          </span>
+          <span className="coverage-badge" data-coverage="yellow">
+            60–89% o falta crítico
+          </span>
+          <span className="coverage-badge" data-coverage="green">
+            ≥90% y críticos confirmados
+          </span>
+          <span className="coverage-badge" data-coverage="gray">
+            Sin requeridos
+          </span>
+        </div>
+        <p className="muted">
+          Los opcionales no cuentan en el denominador. Un crítico pendiente
+          impide el verde, aunque el porcentaje sea alto. No se muestran nombres
+          ni notas privadas.
+        </p>
+      </details>
     </>
   );
 }

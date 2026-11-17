@@ -161,6 +161,8 @@ export function monthCoverageStats(
         title: m.title,
         date: m.date,
         missing: own.length - count(own, "confirmed"),
+        total: own.length,
+        percent: coveragePercent(count(own, "confirmed"), own.length),
         pending: count(own, "pending") + own.filter((r) => !r.status).length,
         unavailable: count(own, "unavailable"),
         criticalMissing: own.filter(
