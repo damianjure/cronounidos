@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
 import { editorContext } from "@/lib/editor/server";
+import { safeUrl } from "@/lib/editor/model";
 import { reviewSchema, type MeetingReview } from "@/lib/editor/review";
 import { cancelErrorMessage } from "@/lib/editor/cancel-message";
 import {
@@ -502,6 +503,58 @@ export async function readMeetingState(
     return { ok: false, message: "No pudimos leer el estado de la reunión." };
   return { ok: true, state: { status: data.status, version: data.version } };
 }
+// «Pegar un enlace» from a block: creates a link resource (the same row and
+// the same database rule as «Recursos» in Contenidos: INSERT needs `plan`, which
+// every editor holds) and the editor links it to the block when it saves.
+const blockLinkInput = z.object({
+  url: safeUrl,
+  title: z.string().trim().min(1).max(200),
+  note: z.string().trim().max(500),
+});
+export async function createBlockLink(input: {
+  url: string;
+  title: string;
+  note: string;
+}): Promise<
+  | { ok: true; id: string; name: string; url: string }
+  | { ok: false; message: string }
+> {
+  const parsed = blockLinkInput.safeParse(input);
+  if (!parsed.success)
+    return {
+      ok: false,
+      message:
+        "Pegá un enlace HTTPS sin credenciales y escribí un título de hasta 200 caracteres.",
+    };
+  const a = await editorContext().catch(() => null);
+  if (!a)
+    return { ok: false, message: "Volvé a ingresar para agregar el enlace." };
+  const { data, error } = await a.client
+    .from("resources")
+    .insert({
+      org_id: a.orgId,
+      title: parsed.data.title,
+      url: parsed.data.url,
+      resource_type: "link",
+      note: parsed.data.note || null,
+    })
+    .select("id")
+    .single();
+  if (error || !data)
+    return {
+      ok: false,
+      message:
+        "No se pudo guardar el enlace. Revisá tu conexión e intentá de nuevo.",
+    };
+  revalidatePath("/cronograma/contenidos");
+  return {
+    ok: true,
+    id: data.id,
+    name: parsed.data.title,
+    url: parsed.data.url,
+  };
+}
+
 // «Crear persona» from the editor: the same directory create as /personas,
 // with the same permission (`assign`), without contacts or access.
 export async function quickCreatePerson(input: {

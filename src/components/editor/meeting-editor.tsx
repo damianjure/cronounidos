@@ -34,6 +34,7 @@ import {
   loadPublishedBlocks,
   duplicateMeeting,
   quickCreatePerson,
+  createBlockLink,
 } from "@/app/(interno)/cronograma/actions";
 import { saveTemplate } from "@/app/(interno)/cronograma/catalogos/actions";
 import {
@@ -125,12 +126,15 @@ export function MeetingEditor({
   const [createdPeople, setCreatedPeople] = useState<CatalogItem[]>([]);
   // Index of the guest being turned into a directory person.
   const [converting, setConverting] = useState<number | null>(null);
+  // Links pasted into a block join the catalog without a reload.
+  const [createdLinks, setCreatedLinks] = useState<Catalog["resources"]>([]);
   const catalog = useMemo(
     () => ({
       ...baseCatalog,
       people: [...baseCatalog.people, ...createdPeople],
+      resources: [...baseCatalog.resources, ...createdLinks],
     }),
-    [baseCatalog, createdPeople],
+    [baseCatalog, createdPeople, createdLinks],
   );
   const [confirmDialog, confirm] = useConfirm();
   const [reasonDialog, askReason] = useReasonPrompt();
@@ -280,6 +284,35 @@ export function MeetingEditor({
     if (createRequest.current?.key !== key)
       createRequest.current = { key, id: crypto.randomUUID() };
     return createRequest.current.id;
+  }
+  async function createLink(input: {
+    url: string;
+    title: string;
+    note: string;
+  }) {
+    const created = demo
+      ? {
+          ok: true as const,
+          id: crypto.randomUUID(),
+          name: input.title,
+          url: input.url,
+        }
+      : await createBlockLink(input).catch(() => ({
+          ok: false as const,
+          message:
+            "No se pudo guardar el enlace. Revisá la conexión e intentá de nuevo.",
+        }));
+    if (!created.ok) return { message: created.message };
+    setCreatedLinks((list) => [
+      ...list,
+      {
+        id: created.id,
+        name: created.name,
+        url: created.url,
+        storagePath: null,
+      },
+    ]);
+    return { id: created.id, name: created.name, url: created.url };
   }
   // Directory add from the editor; the new person joins the catalog.
   async function createPerson(firstName: string, lastName: string) {
@@ -1202,6 +1235,7 @@ export function MeetingEditor({
             confirm={confirm}
             converting={converting}
             createPerson={createPerson}
+            createLink={createLink}
             currentType={currentType}
             demo={demo}
             detailTab={detailTab}
