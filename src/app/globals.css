@@ -6035,3 +6035,20 @@ h3:has(> .pill) {
 .personas-block h3 { margin-top: var(--space-4); }
 .personas-advanced { margin-top: var(--space-4); }
 .personas-advanced > summary { min-height: 44px; display: flex; align-items: center; }
+
+/* Enlaces y Contenidos (paso 6): pestañas, filtro y renglones por reunión. */
+.enlaces-tabs { display: flex; gap: var(--space-1); padding: var(--space-1); background: var(--wash); border-radius: var(--radius); margin-block: var(--space-3); }
+.enlaces-tabs a { flex: 1; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); color: var(--muted); text-decoration: none; }
+.enlaces-tabs a[aria-current="page"] { background: var(--panel); color: var(--text); font-weight: 600; }
+.enlaces-filter { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: var(--space-2); }
+.enlaces-filter a { min-height: 44px; display: inline-flex; align-items: center; padding-inline: var(--space-3); border: 1px solid var(--line); border-radius: 999px; color: var(--text); text-decoration: none; }
+.enlaces-filter a[aria-current="true"] { background: var(--primary-bg); color: var(--primary-text); border-color: var(--primary-bg); font-weight: 600; }
+.enlaces-list { list-style: none; padding: 0; margin: 0; }
+.enlaces-meeting-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-weight: 600; }
+.enlaces-date { color: var(--accent); text-transform: uppercase; font-size: 0.875rem; }
+.enlaces-pill { font-size: 0.8125rem; padding: 2px var(--space-2); border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-weight: 400; }
+.enlaces-missing { color: var(--coverage-yellow-fg); background: var(--coverage-yellow-bg); border: 1px dashed var(--warning-line); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-2); font-weight: 600; }
+.enlaces-blocks { list-style: none; padding: 0; margin: var(--space-2) 0 0; }
+.enlaces-month { font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-block: var(--space-4) var(--space-2); }
+.enlaces-usage { margin-block: 0; }
+.enlaces-paste { margin-block: var(--space-2); }
