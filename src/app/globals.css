@@ -5564,3 +5564,19 @@ h3:has(> .pill) {
   white-space: normal;
   text-align: center;
 }
+
+/* «Mi cuenta»: the password form folds away until asked for. */
+.account-details {
+  padding: var(--space-3) 0;
+}
+.account-details > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: var(--weight-strong);
+}
+.account-details[open] > summary {
+  margin-bottom: var(--space-3);
+}

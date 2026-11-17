@@ -13,15 +13,15 @@ const hour = z.preprocess(
 
 export async function saveReminderHour(form: FormData) {
   const parsed = hour.safeParse(form.get("hour"));
-  if (!parsed.success) redirect("/configuracion?error=hora");
+  if (!parsed.success) redirect("/cuenta?error=hora");
   const a = await requireAccess();
   if (a.state !== "approved") redirect("/ingresar");
   const { error } = await a.client.rpc("set_task_reminder_hour", {
     p_hour: parsed.data,
   });
-  if (error) redirect("/configuracion?error=hora");
-  revalidatePath("/configuracion");
-  redirect("/configuracion?ok=hora");
+  if (error) redirect("/cuenta?error=hora");
+  revalidatePath("/cuenta");
+  redirect("/cuenta?ok=hora");
 }
 
 // The person chooses their primary function in one team (E18 T5).
@@ -37,7 +37,7 @@ export async function savePrimaryFunction(form: FormData) {
     person: form.get("person"),
     role: form.get("role"),
   });
-  if (!parsed.success) redirect("/configuracion?error=funcion");
+  if (!parsed.success) redirect("/cuenta?error=funcion");
   const a = await requireAccess();
   if (a.state !== "approved") redirect("/ingresar");
   const { error } = await a.client.rpc("set_primary_function", {
@@ -45,7 +45,7 @@ export async function savePrimaryFunction(form: FormData) {
     p_person: parsed.data.person,
     p_role: parsed.data.role,
   });
-  if (error) redirect("/configuracion?error=funcion");
-  revalidatePath("/configuracion");
-  redirect("/configuracion?ok=funcion");
+  if (error) redirect("/cuenta?error=funcion");
+  revalidatePath("/cuenta");
+  redirect("/cuenta?ok=funcion");
 }

@@ -93,6 +93,16 @@ it("an approved account goes back to the dashboard", async () => {
   m.access.mockResolvedValue({ state: "approved", user: { id: "u1" } });
   await expect(run()).rejects.toThrow("redirect:/inicio");
 });
+it("editing from «Mi cuenta» stays there; a pending account ignores that", async () => {
+  m.access.mockResolvedValue({ state: "approved", user: { id: "u1" } });
+  await expect(run(form({ from: "cuenta" }))).rejects.toThrow(
+    "redirect:/cuenta?ok=datos",
+  );
+  m.access.mockResolvedValue({ state: "pending", user: { id: "u1" } });
+  await expect(run(form({ from: "cuenta" }))).rejects.toThrow(
+    "redirect:/pendiente?perfil=1",
+  );
+});
 it("an anonymous visitor is sent to sign in", async () => {
   m.access.mockResolvedValue({ state: "anonymous" });
   await expect(run()).rejects.toThrow("redirect:/ingresar");

@@ -9,7 +9,7 @@ const routes = [
   "src/app/mas",
   "src/app/pendiente",
   "src/app/completar-perfil",
-  "src/app/configuracion",
+  "src/app/cuenta",
 ];
 
 it.each(routes)("%s shows a skeleton while it loads", (route) => {

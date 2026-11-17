@@ -51,7 +51,7 @@ test("navegación gráfica: espera real, sin Abriendo, sin bloquear clicks y con
 test("instalar muestra pasos, no instala por abrir y permite volver con Escape", async ({
   page,
 }, info) => {
-  await page.goto("/configuracion");
+  await page.goto("/cuenta");
   const button = page.getByRole("button", {
     name: "Instalar app",
     exact: true,
@@ -86,7 +86,7 @@ for (const outcome of ["accepted", "dismissed", "error"] as const)
   test(`instalador nativo simulado: ${outcome}, captura global y confirmación sin falsos positivos`, async ({
     page,
   }) => {
-    await page.goto("/configuracion");
+    await page.goto("/cuenta");
     await page
       .getByRole("button", { name: "Instalar app", exact: true })
       .click();
@@ -179,7 +179,7 @@ test("standalone: no ofrece vista desktop y reconoce app instalada sin volver a 
       return media;
     };
   });
-  await page.goto("/configuracion");
+  await page.goto("/cuenta");
   await expect(page.getByRole("button", { name: /Vista/ })).toHaveCount(0);
   await page.getByRole("button", { name: "Instalar app", exact: true }).click();
   await expect(page.getByRole("status")).toContainText(
@@ -210,7 +210,7 @@ test("transición normal: anima la llegada sin agregar espera ni recrear formula
       return animate.call(this, frames, options);
     };
   });
-  await page.goto("/configuracion");
+  await page.goto("/cuenta");
   await page.getByRole("button", { name: "Instalar app", exact: true }).click();
   const baseline = await page.evaluate(
     () =>

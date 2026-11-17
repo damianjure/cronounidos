@@ -130,6 +130,7 @@ export function ProfileForm({
   provider,
   avatarUrl,
   googlePhoto,
+  returnTo,
 }: {
   email: string | null;
   prefill: ProfilePrefill;
@@ -137,6 +138,8 @@ export function ProfileForm({
   avatarUrl: string | null;
   // Google supplied a picture and there is no saved photo yet.
   googlePhoto: boolean;
+  // «cuenta»: edited from «Mi cuenta» (saves and stays there).
+  returnTo?: "cuenta";
 }) {
   const [state, action] = useActionState(completeProfile, { message: "" });
   const { ref, attrs, error } = useFormFeedback(state);
@@ -157,6 +160,7 @@ export function ProfileForm({
   return (
     <form action={action} ref={ref}>
       <RequiredLegend />
+      {returnTo && <input type="hidden" name="from" value={returnTo} />}
       {email && (
         <p className="muted">
           Cuenta: <strong>{email}</strong>
@@ -211,7 +215,9 @@ export function ProfileForm({
           {state.message}
         </p>
       )}
-      <SubmitButton>Guardar y continuar</SubmitButton>
+      <SubmitButton>
+        {returnTo ? "Guardar" : "Guardar y continuar"}
+      </SubmitButton>
     </form>
   );
 }

@@ -917,7 +917,7 @@ Origen: [wireframe-entre-equipos.html](informes/wireframe-entre-equipos.html). A
 
 ### Mi cuenta — 16/11/2026
 
-Origen: [wireframe-mi-cuenta.html](informes/wireframe-mi-cuenta.html). Aún sin aplicar; wireframe aprobado por el propietario el 16/11/2026.
+Origen: [wireframe-mi-cuenta.html](informes/wireframe-mi-cuenta.html). Aplicado en la ruta `/cuenta` (paso 4 del plan de obra); el menú y «Más» se repuntan en el paso 12. Wireframe aprobado por el propietario el 16/11/2026.
 
 - **Aprobado con el wireframe:** una pantalla «Mi cuenta» con cinco bloques (Mis datos, Equipos y función, Entrar a la aplicación, Avisos y recordatorios, Este dispositivo) y «Cerrar sesión». Reúne «Más → Tu cuenta», «Tus datos», «Cambiar contraseña» y «Configuración». «Más» tiene un solo ítem «Mi cuenta» y «Avisos».
 - **Aprobado:** se saca la zona horaria (no es editable), el subtítulo «Tu espacio de trabajo, a tu manera.» y otros textos decorativos; «Estado del sistema» va a Administración → Diagnóstico. El primer ingreso («Completá tus datos») no cambia.
