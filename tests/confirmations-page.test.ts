@@ -239,12 +239,12 @@ it("provides full-width decline form with a Spanish prompt, cancel and server fi
   setup([assignment(1, beto, "Beto Ficticio", "pending")]);
   const html = await render();
   expect(html).toContain('class="decline-form"');
-  expect(html).toContain("¿Por qué no podés? (mínimo 3 caracteres)");
-  expect(html).toContain('placeholder="Escribí el motivo…"');
+  expect(html).toContain("Motivo (opcional)");
+  expect(html).not.toContain("mínimo 3 caracteres");
   expect(html).toContain('name="reason"');
   expect(html).toContain('name="expected"');
-  expect(html).toContain("Avisar que no puedo");
-  expect(html).toContain(">Cancelar</button>");
+  expect(html).toContain("Confirmar que no puedo");
+  expect(html).toContain(">Volver</button>");
 });
 
 it("marks a single unavailable assignment without offering the same decline again", async () => {
