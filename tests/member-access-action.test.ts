@@ -27,7 +27,7 @@ beforeEach(() => {
 });
 it("sends the whole ficha to one RPC after the Admin check", async () => {
   await expect(saveMemberAccess(form())).rejects.toThrow(
-    `redirect:/administracion/personas/${user}?ok=ficha`,
+    `redirect:/personas/${user}?cuenta=1&ok=ficha`,
   );
   expect(m.requireAdmin).toHaveBeenCalledWith(org);
   expect(m.rpc).toHaveBeenCalledWith("save_member_access", {
@@ -50,19 +50,19 @@ it("sends Pastor together with the rest of the ficha (combinable, one call)", as
 });
 it("rejects invalid input before authorizing or calling the database", async () => {
   await expect(saveMemberAccess(form({ special: "pastor" }))).rejects.toThrow(
-    `redirect:/administracion/personas/${user}?error=datos`,
+    `redirect:/personas/${user}?cuenta=1&error=datos`,
   );
   expect(m.requireAdmin).not.toHaveBeenCalled();
 });
 it("falls back to the list when the account id itself is invalid", async () => {
   await expect(saveMemberAccess(form({ userId: "nope" }))).rejects.toThrow(
-    "redirect:/administracion/personas?error=datos",
+    "redirect:/personas?view=por-aprobar&error=datos",
   );
 });
 it("reports a database refusal without leaking its message", async () => {
   m.rpc.mockResolvedValue({ error: { message: "Forbidden secret detail" } });
   await expect(saveMemberAccess(form())).rejects.toThrow(
-    `redirect:/administracion/personas/${user}?error=ficha`,
+    `redirect:/personas/${user}?cuenta=1&error=ficha`,
   );
 });
 it("propagates a failed Admin check", async () => {
@@ -83,7 +83,7 @@ it("con `expected` usa la versión comprobada y avisa si los cargos cambiaron (A
   );
   m.rpc.mockResolvedValue({ error: { message: "Roles changed" } });
   await expect(saveMemberAccess(form({ expected }))).rejects.toThrow(
-    `redirect:/administracion/personas/${user}?error=cambio`,
+    `redirect:/personas/${user}?cuenta=1&error=cambio`,
   );
 });
 it("los cargos de equipos archivados que la ficha reenvía llegan intactos al guardado (ADM-1/ADM-15)", async () => {

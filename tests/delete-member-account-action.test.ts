@@ -27,7 +27,7 @@ it("sin la confirmación marcada no llama a la base y vuelve a la ficha", async 
   await expect(
     deleteMemberAccount(form({ orgId: org, userId: user })),
   ).rejects.toThrow(
-    `REDIRECT /administracion/personas/${user}?error=eliminar-confirmar`,
+    `REDIRECT /personas/${user}?cuenta=1&error=eliminar-confirmar`,
   );
   expect(m.rpc).not.toHaveBeenCalled();
 });
@@ -35,7 +35,7 @@ it("sin la confirmación marcada no llama a la base y vuelve a la ficha", async 
 it("con la confirmación elimina por la función de la base y vuelve a Personas", async () => {
   await expect(
     deleteMemberAccount(form({ orgId: org, userId: user, confirm: "on" })),
-  ).rejects.toThrow("REDIRECT /administracion/personas?ok=eliminada");
+  ).rejects.toThrow("REDIRECT /personas?ok=eliminada");
   expect(m.rpc).toHaveBeenCalledWith("delete_member_account", {
     p_org: org,
     p_user: user,
@@ -47,5 +47,5 @@ it("si la base rechaza, vuelve a la ficha con error", async () => {
   m.rpc.mockResolvedValue({ data: null, error: { message: "Forbidden" } });
   await expect(
     deleteMemberAccount(form({ orgId: org, userId: user, confirm: "on" })),
-  ).rejects.toThrow(`REDIRECT /administracion/personas/${user}?error=eliminar`);
+  ).rejects.toThrow(`REDIRECT /personas/${user}?cuenta=1&error=eliminar`);
 });

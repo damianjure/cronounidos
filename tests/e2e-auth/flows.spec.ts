@@ -171,17 +171,14 @@ test("directorio: persona, equipo, rol e integrante por UI", async ({
     fullPage: true,
   });
   await page
-    .getByRole("navigation", { name: "Secciones del directorio" })
-    .getByRole("link", { name: "Accesos", exact: true })
+    .getByRole("navigation", { name: "Secciones de personas y equipos" })
+    .getByRole("link", { name: "Invitaciones", exact: true })
     .click();
   await expect(
-    page.getByRole("link", {
-      name: "Gestionar invitaciones y accesos",
-      exact: true,
-    }),
-  ).toHaveAttribute("href", "/administracion");
+    page.getByRole("heading", { name: "Enviadas", exact: true }),
+  ).toBeVisible();
   await page
-    .getByRole("navigation", { name: "Secciones del directorio" })
+    .getByRole("navigation", { name: "Secciones de personas y equipos" })
     .getByRole("link", { name: "Equipos", exact: true })
     .click();
   await expect(
@@ -1212,17 +1209,14 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
           level: 1,
         }),
       ).toBeVisible();
-      await expect(
-        tab.getByRole("link", {
-          name: "Gestionar invitaciones y accesos",
-          exact: true,
-        }),
-      ).toHaveCount(0);
-      await expect(
-        tab
-          .getByRole("navigation", { name: "Secciones del directorio" })
-          .getByRole("link", { name: "Accesos", exact: true }),
-      ).toHaveCount(0);
+      for (const hidden of ["Por aprobar", "Invitaciones"])
+        await expect(
+          tab
+            .getByRole("navigation", {
+              name: "Secciones de personas y equipos",
+            })
+            .getByRole("link", { name: hidden, exact: true }),
+        ).toHaveCount(0);
       await expect(
         tab
           .locator(".directory")

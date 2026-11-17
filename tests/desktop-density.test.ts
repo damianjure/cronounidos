@@ -22,12 +22,9 @@ it("lays pending accounts out in one row on desktop", () => {
   const rule = css.match(/\.member-list \.member-row \{([^}]*)\}/)?.[1] ?? "";
   expect(rule).toContain("display: grid");
   expect(rule).toContain("grid-template-columns: minmax(0, 1fr) auto");
-  const page = readFileSync(
-    "src/app/(interno)/administracion/personas/page.tsx",
-    "utf8",
-  );
-  // Pending and approved rows share the one-line layout.
-  expect(page.match(/className="member-row"/g)).toHaveLength(2);
+  const page = readFileSync("src/components/personas/por-aprobar.tsx", "utf8");
+  // Pending and unlinked accounts share the one row component and its layout.
+  expect(page.match(/className="member-row"/g)).toHaveLength(1);
 });
 
 it("the live pre-start notice spans the full width instead of the 65ch paragraph cap", () => {

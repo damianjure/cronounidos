@@ -52,19 +52,17 @@ test("Editor: cronograma accesible, sin gestión de directorio/contactos/cuentas
     await page.getByRole("textbox", { name: "Contraseña" }).fill(password);
     await page.getByRole("button", { name: "Ingresar", exact: true }).click();
     await expect(page).toHaveURL(/\/inicio$/);
-    await page.goto("/administracion");
+    await page.goto("/personas?view=por-aprobar");
     const pending = page
       .getByRole("listitem")
       .filter({ hasText: "Editor DEMO" });
-    await pending
-      .getByLabel("Permiso inicial", { exact: true })
-      .selectOption("member");
+    await pending.getByRole("link", { name: "Revisar", exact: true }).click();
     await page.screenshot({
       path: info.outputPath("editor-approval.png"),
       fullPage: false,
     });
-    await pending
-      .getByRole("button", { name: "Aprobar acceso", exact: true })
+    await page
+      .getByRole("button", { name: "Aprobar y guardar", exact: true })
       .click();
     await expect(page.getByRole("status")).toContainText(
       "Operación completada",

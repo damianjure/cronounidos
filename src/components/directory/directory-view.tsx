@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { directoryFilters, directoryFilterUrl } from "@/lib/ux-forms";
 import { useDirectorySearch } from "./use-directory-search";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { type ReactNode } from "react";
-import { Search, Users, UserRound, Mail, ArrowLeft, X } from "lucide-react";
-import { DetailSheet, useDetailStack } from "@/components/ui/detail-sheet";
+import { Search, ArrowLeft, X } from "lucide-react";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import {
   matchesDirectory,
@@ -24,7 +23,6 @@ type PersonCard = {
   roles: string[];
   account: string | null;
   contact?: ReactNode;
-  actions: ReactNode;
 };
 type TeamCard = {
   id: string;
@@ -38,11 +36,8 @@ export type DirectoryViewProps = {
   storageScope: string;
   people: PersonCard[];
   teams: TeamCard[];
-  selectedPerson?: string | null;
-  initialView: "personas" | "equipos" | "invitaciones";
+  initialView: "personas" | "equipos";
   selectedTeam: string | null;
-  canAdmin: boolean;
-  pendingCount: number | null;
   addPerson: ReactNode;
   addTeam: ReactNode;
   generalRoles: ReactNode;
@@ -52,21 +47,13 @@ export function DirectoryView({
   people,
   teams,
   initialView: requestedView,
-  selectedPerson,
   selectedTeam,
-  canAdmin,
-  pendingCount,
   addPerson,
   addTeam,
   generalRoles,
 }: DirectoryViewProps) {
   const mobile = useMobileLayout();
-  const router = useRouter();
   const initialView = requestedView;
-  const personSheet = useDetailStack<string>();
-  const currentPerson = people.find(
-    (p) => p.id === (personSheet.current ?? selectedPerson),
-  );
   // An empty list is an empty directory (not a missing permission) when the
   // user is the one who can load people.
   const emptyDirectory = people.length === 0 && Boolean(addPerson);
@@ -107,114 +94,7 @@ export function DirectoryView({
   }
   return (
     <div className="directory">
-      {currentPerson && (
-        <DetailSheet
-          title={currentPerson.name}
-          onClose={() => {
-            if (personSheet.current) personSheet.close();
-            else
-              router.replace(
-                selectedTeam
-                  ? `/personas?view=equipos&team=${selectedTeam}`
-                  : "/personas?view=personas",
-              );
-          }}
-        >
-          <p>{currentPerson.active ? "Persona activa" : "Persona inactiva"}</p>
-          <p className="muted">
-            Estado en el directorio; no indica presencia ni permiso de acceso.
-          </p>
-          {currentPerson.contact}
-          {currentPerson.account && <p>{currentPerson.account}</p>}
-          <h3>Equipos</h3>
-          <ul className="detail-list">
-            {currentPerson.teamIds.map((id) => {
-              const t = teams.find((t) => t.id === id);
-              return t ? (
-                <li key={id}>
-                  <Link href={`/personas?view=equipos&team=${id}`}>
-                    {t.name}
-                  </Link>
-                </li>
-              ) : null;
-            })}
-          </ul>
-          {!currentPerson.teamIds.length && (
-            <p className="muted">Sin equipo visible.</p>
-          )}
-          {currentPerson.actions}
-        </DetailSheet>
-      )}
-      <p
-        className="directory-summary"
-        aria-label="Resumen del directorio visible"
-      >
-        {people.length} {people.length === 1 ? "persona" : "personas"} ·{" "}
-        {teams.length} {teams.length === 1 ? "equipo" : "equipos"}
-        {canAdmin && pendingCount ? (
-          <>
-            {" · "}
-            <Link
-              className="directory-summary-pending"
-              href="/personas?view=invitaciones"
-            >
-              {pendingCount}{" "}
-              {pendingCount === 1
-                ? "cuenta por aprobar"
-                : "cuentas por aprobar"}
-            </Link>
-          </>
-        ) : null}
-      </p>
-      <nav className="directory-tabs" aria-label="Secciones del directorio">
-        <Link
-          href="/personas?view=personas"
-          aria-current={initialView === "personas" ? "page" : undefined}
-        >
-          <UserRound size={18} />
-          Personas
-        </Link>
-        <Link
-          href="/personas?view=equipos"
-          aria-current={initialView === "equipos" ? "page" : undefined}
-        >
-          <Users size={18} />
-          Equipos
-        </Link>
-        {canAdmin && (
-          <Link
-            href="/personas?view=invitaciones"
-            aria-current={initialView === "invitaciones" ? "page" : undefined}
-          >
-            <Mail size={18} />
-            Accesos
-          </Link>
-        )}
-      </nav>
-      {initialView === "invitaciones" && canAdmin ? (
-        <section className="panel directory-access">
-          <h2>Invitaciones y accesos</h2>
-          <p>
-            Las personas del directorio pueden participar sin tener una cuenta.
-            Para entrar a la aplicación necesitan una cuenta vinculada y
-            aprobada.
-          </p>
-          <p>
-            {pendingCount ?? 0}{" "}
-            {pendingCount === 1 ? "cuenta por aprobar" : "cuentas por aprobar"}.
-            Administración puede mostrar un número mayor porque suma también las
-            solicitudes de equipo y de acceso; no cuenta correos de invitación
-            enviados.
-          </p>
-          <Link className="button button-primary" href="/administracion">
-            Gestionar invitaciones y accesos
-          </Link>
-          <p className="muted">
-            Solo administración puede invitar, vincular cuentas y asignar
-            permisos. No se generan enlaces abiertos de invitación.
-          </p>
-        </section>
-      ) : selected ? (
+      {selected ? (
         <section
           className="panel directory-team-detail"
           aria-label={`Equipo ${selected.name}`}
@@ -233,10 +113,7 @@ export function DirectoryView({
             {selected.members} integrantes visibles · {selected.roles} roles del
             equipo
           </p>
-          <p className="muted">
-            Los roles describen funciones en las reuniones, no permisos de
-            acceso a la aplicación.
-          </p>
+          <p className="muted">El rol no da permisos.</p>
           {selected.detail}
         </section>
       ) : (
@@ -336,13 +213,12 @@ export function DirectoryView({
                         .join("")}
                     </span>
                     <div>
-                      <button
-                        type="button"
+                      <Link
                         className="directory-person-link"
-                        onClick={() => personSheet.push(person.id)}
+                        href={`/personas/${person.id}`}
                       >
                         <strong>{person.name}</strong>
-                      </button>
+                      </Link>
                       {person.roles.length > 0 && (
                         <small className="muted">
                           {person.roles.join(" · ")}
@@ -377,14 +253,6 @@ export function DirectoryView({
                       <span className="muted">Sin equipo visible</span>
                     )}
                   </div>
-                  {!mobile && person.actions && (
-                    <details className="directory-manage" data-menu>
-                      <summary aria-label={`Gestionar ${person.name}`}>
-                        Gestionar
-                      </summary>
-                      <div className="directory-actions">{person.actions}</div>
-                    </details>
-                  )}
                 </li>
               ))}
             </ul>

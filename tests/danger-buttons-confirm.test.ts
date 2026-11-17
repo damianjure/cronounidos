@@ -9,7 +9,7 @@ import { expect, it } from "vitest";
 const allowed: Record<string, string> = {
   "src/components/editor/cancel-meeting-form.tsx":
     "asks with its own reason dialog",
-  "src/app/(interno)/personas/page.tsx":
+  "src/components/directory/delete-form.tsx":
     "deleteDirectoryItem is a two-step page with an explicit confirm button",
 };
 

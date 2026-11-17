@@ -163,11 +163,19 @@ it("distinguishes empty and failed reads", () => {
   expect(html).not.toContain("No hay solicitudes pendientes");
 });
 it("wires the inbox to both authorized pages", () => {
-  for (const page of ["administracion", "mi-area/equipo"]) {
-    const s = readFileSync(`src/app/(interno)/${page}/page.tsx`, "utf8");
-    expect(s).toContain("loadTeamRequestInbox");
-    expect(s).toContain("<TeamRequestInbox");
-  }
+  const equipo = readFileSync(
+    "src/app/(interno)/mi-area/equipo/page.tsx",
+    "utf8",
+  );
+  expect(equipo).toContain("loadTeamRequestInbox");
+  expect(equipo).toContain("<TeamRequestInbox");
+  // «Por aprobar» of «Personas y equipos» is the Admin's inbox.
+  expect(readFileSync("src/lib/por-aprobar.ts", "utf8")).toContain(
+    "loadTeamRequestInbox",
+  );
+  expect(
+    readFileSync("src/components/personas/por-aprobar.tsx", "utf8"),
+  ).toContain("<TeamRequestInbox");
 });
 it("maps joined person and team names", async () => {
   const { db } = client([

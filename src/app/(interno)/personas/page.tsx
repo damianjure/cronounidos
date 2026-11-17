@@ -2,7 +2,6 @@ import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { teamPermissions } from "@/lib/team-permissions";
 import { PersonCreatePanel } from "@/components/directory/person-create-panel";
 import { TeamFunctionsForm } from "@/components/directory/team-functions-form";
-import { ContactForm } from "@/components/directory/contact-form";
 import {
   DirectoryForm,
   DirectoryNotice,
@@ -10,7 +9,7 @@ import {
 import { TeamPanels } from "@/components/directory/team-panels";
 import { AddMembers } from "@/components/directory/add-members";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { DirectoryView } from "@/components/directory/directory-view";
 import {
   accountLabel,
@@ -19,6 +18,17 @@ import {
 import { requireAccess } from "@/lib/auth";
 import { loadNavContext } from "@/lib/nav-context";
 import { ProgramInvitations } from "@/components/program-invitations";
+import { PersonasTabs } from "@/components/personas/personas-tabs";
+import { PersonasNotices } from "@/components/personas/notices";
+import { PorAprobar } from "@/components/personas/por-aprobar";
+import { Invitaciones } from "@/components/personas/invitaciones";
+import { DeleteForm } from "@/components/directory/delete-form";
+import { loadPorAprobar } from "@/lib/por-aprobar";
+import {
+  fichaPath,
+  personasTabs,
+  resolvePersonasView,
+} from "@/lib/personas-tabs";
 import {
   accessOptions,
   canInviteProgramAccess,
@@ -26,11 +36,7 @@ import {
 } from "@/lib/program-invites";
 import { SubmitButton } from "@/components/submit-button";
 import { ConfirmForm } from "@/components/confirm-form";
-import {
-  addTeamMember,
-  deleteDirectoryItem,
-  removeTeamMember,
-} from "./actions";
+import { addTeamMember, removeTeamMember } from "./actions";
 
 type Person = {
   id: string;
@@ -46,31 +52,6 @@ type Role = {
   active: boolean;
 };
 type Membership = { id: string; team_id: string; person_id: string };
-
-function DeleteForm({
-  kind,
-  id,
-  teamId,
-}: {
-  kind: "people" | "teams" | "roles";
-  id: string;
-  teamId?: string | null;
-}) {
-  return (
-    <details>
-      <summary>Eliminar</summary>
-      <p className="muted">
-        No se puede deshacer. Si ya está en uso, desactivalo desde Editar.
-      </p>
-      <form action={deleteDirectoryItem}>
-        <input type="hidden" name="kind" value={kind} />
-        <input type="hidden" name="id" value={id} />
-        <input type="hidden" name="teamId" value={teamId ?? ""} />
-        <SubmitButton variant="danger">Confirmar eliminación</SubmitButton>
-      </form>
-    </details>
-  );
-}
 
 // «Quitar del equipo»: one text for the dialog and the paragraph under the button.
 const REMOVE_FROM_TEAM_NOTE =
@@ -92,12 +73,6 @@ export default async function People({
 }) {
   const a = await requireAccess();
   if (a.state !== "approved") return null;
-  // Colabora, Solo ve and Consulta cannot read people: the page does not exist
-  // for them, rather than showing an empty list.
-  const allowed = await a.client.rpc("can_view_people", { p_org: a.orgId });
-  if (allowed.error)
-    throw new Error("No se pudo comprobar el acceso a Personas.");
-  if (!allowed.data) notFound();
   const [
     functionsResult,
     peopleResult,
@@ -110,6 +85,7 @@ export default async function People({
     contactsResult,
     contactsPermission,
     referencesResult,
+    allowed,
     params,
   ] = await Promise.all([
     a.client
@@ -160,6 +136,7 @@ export default async function People({
       p_team: null,
     }),
     a.client.rpc("directory_team_references", { p_org: a.orgId }),
+    a.client.rpc("can_view_people", { p_org: a.orgId }),
     searchParams,
   ]);
   if (
@@ -175,6 +152,8 @@ export default async function People({
     referencesResult.error
   )
     throw new Error("No se pudo cargar el directorio.");
+  if (allowed.error)
+    throw new Error("No se pudo comprobar el acceso a Personas.");
   const contacts = contactsResult.error
     ? []
     : ((contactsResult.data ?? []) as {
@@ -194,6 +173,15 @@ export default async function People({
   }[];
   const functions = functionsResult.data ?? [];
   const canAdmin = Boolean(adminResult.data);
+  // Colabora, Solo ve and Consulta can be left without any tab: then the page
+  // does not exist for them, rather than showing an empty list. A tab that a
+  // person cannot use is not shown.
+  const tabs = personasTabs({ canViewPeople: Boolean(allowed.data), canAdmin });
+  const view = resolvePersonasView(params.view, tabs);
+  if (!view) notFound();
+  // Old «?person=» links open the ficha of that person.
+  if (params.person && /^[0-9a-f-]{36}$/.test(params.person))
+    redirect(fichaPath(params.person, params.person));
   // ADM-8: the three remaining reads do not depend on each other.
   const [permissions, nav, accessResult] = await Promise.all([
     teamPermissions(
@@ -232,12 +220,10 @@ export default async function People({
   // fetch Auth identities or emails to decorate a directory visible to leaders.
   const accountRows: { personId: string | null; account: DirectoryAccount }[] =
     [];
-  let pendingCount: number | null = null;
   if (accessResult) {
     const { data, error } = accessResult;
     if (error)
       throw new Error("No se pudieron verificar los estados de acceso.");
-    pendingCount = (data ?? []).filter((m) => m.status === "pending").length;
     for (const m of data ?? []) {
       const profile = Array.isArray(m.profiles) ? m.profiles[0] : m.profiles;
       accountRows.push({
@@ -246,12 +232,9 @@ export default async function People({
       });
     }
   }
-  const view =
-    params.view === "equipos"
-      ? "equipos"
-      : params.view === "invitaciones" && canAdmin
-        ? "invitaciones"
-        : "personas";
+  const porAprobar = canAdmin
+    ? await loadPorAprobar(a.client, a.orgId, a.user.id)
+    : null;
   // ADM-5: look-ups by id instead of a scan per person and per team.
   const teamIdSet = new Set(teams.map((t) => t.id));
   const roleName = new Map(roles.map((r) => [r.id, r.name]));
@@ -288,6 +271,7 @@ export default async function People({
         ...(accountsOfPerson.get(r.personId) ?? []),
         r,
       ]);
+  const showDirectory = view === "personas" || view === "equipos";
   return (
     <>
       <div className="page-heading">
@@ -295,360 +279,385 @@ export default async function People({
           <h1>Personas y equipos</h1>
         </div>
       </div>
-      <DirectoryNotice />
-      {invitePanel}
-      {contactsResult.error && (
-        <p className="notice error" role="alert">
-          No se pudieron cargar los contactos. El directorio sigue disponible;
-          no se pueden editar contactos hasta restablecer la conexión y
-          verificar la configuración.
-        </p>
+      <PersonasTabs
+        tabs={tabs}
+        current={view}
+        pending={porAprobar?.count ?? null}
+      />
+      <PersonasNotices error={params.error} ok={params.ok} />
+      {view === "por-aprobar" && porAprobar && (
+        <PorAprobar data={porAprobar} orgId={a.orgId} />
       )}
-      <DirectoryView
-        storageScope={`${a.orgId}:${a.user.id}`}
-        key={`${view}:${params.team ?? ""}`}
-        initialView={view}
-        selectedTeam={params.team ?? null}
-        selectedPerson={params.person ?? null}
-        canAdmin={canAdmin}
-        pendingCount={pendingCount}
-        people={people.map((person) => ({
-          id: person.id,
-          name: `${person.first_name} ${person.last_name}`,
-          active: person.active,
-          teamIds: teamsOfPerson.get(person.id) ?? [],
-          roles: [
-            ...new Set(
-              (functionsOfPerson.get(person.id) ?? [])
-                .map((f) => roleName.get(f.role_id))
-                .filter((n): n is string => Boolean(n)),
-            ),
-            ...(referencesOfPerson.get(person.id) ?? []).map(
-              (reference) => reference.label,
-            ),
-          ],
-          contact: (() => {
-            const contact = contactOf.get(person.id);
-            return contact ? (
-              <div
-                className="editor-fields"
-                style={{ overflowWrap: "anywhere" }}
-              >
-                <span>Correo: {contact.email ?? "Sin cargar"}</span>
-                <span>Teléfono: {contact.phone ?? "Sin cargar"}</span>
-              </div>
-            ) : null;
-          })(),
-          account: canAdmin
-            ? accountLabel(
-                (accountsOfPerson.get(person.id) ?? []).map((r) => r.account),
-              )
-            : null,
-          actions:
-            mayAssign || mayEditContacts ? (
-              <>
-                {mayAssign && (
-                  <>
-                    <details>
-                      <summary>Editar persona</summary>
-                      <DirectoryForm kind="people" item={person} />
-                    </details>
-                    <DeleteForm kind="people" id={person.id} />
-                  </>
-                )}
-                {mayEditContacts && (
-                  <details>
-                    <summary>Editar contacto</summary>
-                    <ContactForm
-                      key={person.id}
-                      personId={person.id}
-                      email={contactOf.get(person.id)?.email ?? null}
-                      phone={contactOf.get(person.id)?.phone ?? null}
-                    />
-                  </details>
-                )}
-              </>
-            ) : null,
-        }))}
-        teams={teams.map((team) => ({
-          id: team.id,
-          name: team.name,
-          active: team.active,
-          members: members.filter(
-            (m) =>
-              m.team_id === team.id && people.some((p) => p.id === m.person_id),
-          ).length,
-          roles: roles.filter((r) => r.team_id === team.id).length,
-          detail: (
-            <TeamPanels
-              key={params.section === "roles" ? "roles" : "members"}
-              initialTab={params.section === "roles" ? "roles" : "members"}
-              management={
-                <>
-                  {mayEditTeams && (
-                    <details>
-                      <summary>Gestionar equipo</summary>
-                      <details>
-                        <summary>Editar equipo</summary>
-                        <DirectoryForm kind="teams" item={team} />
-                      </details>
-                      <DeleteForm kind="teams" id={team.id} />
-                    </details>
-                  )}
-                </>
-              }
-              members={
-                <section className="directory-team-section">
-                  <h3>Integrantes</h3>
-                  <ul className="directory-list">
-                    {members
-                      .filter((entry) => entry.team_id === team.id)
-                      .map((entry) => {
-                        const person = people.find(
-                          (p) => p.id === entry.person_id,
-                        );
-                        if (!person) return null;
-                        return (
-                          <li key={entry.id} className="directory-team-member">
-                            <span>
-                              <Link
-                                href={`/personas?view=equipos&team=${team.id}&person=${person.id}`}
+      {view === "invitaciones" && canAdmin && (
+        <Invitaciones
+          client={a.client}
+          orgId={a.orgId}
+          invite={
+            mayAssign ? (
+              <PersonCreatePanel
+                label="Invitar a alguien"
+                teams={teams}
+                roles={roles}
+                canContact={mayEditContacts}
+                canAdmin={canAdmin}
+                canPrivate={canAdmin}
+                people={people.map((person) => ({
+                  id: person.id,
+                  name: `${person.first_name} ${person.last_name}`,
+                  email: contactOf.get(person.id)?.email ?? null,
+                }))}
+              />
+            ) : null
+          }
+        />
+      )}
+      {showDirectory && (
+        <>
+          <DirectoryNotice />
+          {invitePanel}
+          {contactsResult.error && (
+            <p className="notice error" role="alert">
+              No se pudieron cargar los contactos. El directorio sigue
+              disponible; no se pueden editar contactos hasta restablecer la
+              conexión y verificar la configuración.
+            </p>
+          )}
+          <DirectoryView
+            storageScope={`${a.orgId}:${a.user.id}`}
+            key={`${view}:${params.team ?? ""}`}
+            initialView={view === "equipos" ? "equipos" : "personas"}
+            selectedTeam={params.team ?? null}
+            people={people.map((person) => ({
+              id: person.id,
+              name: `${person.first_name} ${person.last_name}`,
+              active: person.active,
+              teamIds: teamsOfPerson.get(person.id) ?? [],
+              roles: [
+                ...new Set(
+                  (functionsOfPerson.get(person.id) ?? [])
+                    .map((f) => roleName.get(f.role_id))
+                    .filter((n): n is string => Boolean(n)),
+                ),
+                ...(referencesOfPerson.get(person.id) ?? []).map(
+                  (reference) => reference.label,
+                ),
+              ],
+              contact: (() => {
+                const contact = contactOf.get(person.id);
+                return contact ? (
+                  <div
+                    className="editor-fields"
+                    style={{ overflowWrap: "anywhere" }}
+                  >
+                    <span>Correo: {contact.email ?? "Sin cargar"}</span>
+                    <span>Teléfono: {contact.phone ?? "Sin cargar"}</span>
+                  </div>
+                ) : null;
+              })(),
+              account: canAdmin
+                ? accountLabel(
+                    (accountsOfPerson.get(person.id) ?? []).map(
+                      (r) => r.account,
+                    ),
+                  )
+                : null,
+            }))}
+            teams={teams.map((team) => ({
+              id: team.id,
+              name: team.name,
+              active: team.active,
+              members: members.filter(
+                (m) =>
+                  m.team_id === team.id &&
+                  people.some((p) => p.id === m.person_id),
+              ).length,
+              roles: roles.filter((r) => r.team_id === team.id).length,
+              detail: (
+                <TeamPanels
+                  key={params.section === "roles" ? "roles" : "members"}
+                  initialTab={params.section === "roles" ? "roles" : "members"}
+                  management={
+                    <>
+                      {mayEditTeams && (
+                        <details>
+                          <summary>Gestionar equipo</summary>
+                          <details>
+                            <summary>Editar equipo</summary>
+                            <DirectoryForm kind="teams" item={team} />
+                          </details>
+                          <DeleteForm kind="teams" id={team.id} />
+                        </details>
+                      )}
+                    </>
+                  }
+                  members={
+                    <section className="directory-team-section">
+                      <h3>Integrantes</h3>
+                      <ul className="directory-list">
+                        {members
+                          .filter((entry) => entry.team_id === team.id)
+                          .map((entry) => {
+                            const person = people.find(
+                              (p) => p.id === entry.person_id,
+                            );
+                            if (!person) return null;
+                            return (
+                              <li
+                                key={entry.id}
+                                className="directory-team-member"
                               >
-                                <strong>
-                                  {person.first_name} {person.last_name}
-                                </strong>
-                              </Link>
-                              <small className="muted">
-                                {functions
-                                  .filter(
-                                    (f) =>
-                                      f.team_id === team.id &&
-                                      f.person_id === person.id,
-                                  )
-                                  .map(
-                                    (f) =>
-                                      roles.find((r) => r.id === f.role_id)
-                                        ?.name,
-                                  )
-                                  .filter(Boolean)
-                                  .join(" · ") ||
-                                  "Integrante sin funciones habituales"}
-                              </small>
-                              {!person.active && (
-                                <small className="muted">
-                                  Persona inactiva
-                                </small>
-                              )}
-                            </span>
-                            {can(team.id, "assign") && (
-                              <details>
-                                <summary>Gestionar integrante</summary>
-                                <TeamFunctionsForm
-                                  teamId={team.id}
-                                  personId={person.id}
-                                  roles={roles.filter(
-                                    (r) =>
-                                      r.team_id === null ||
-                                      r.team_id === team.id,
+                                <span>
+                                  <Link href={`/personas/${person.id}`}>
+                                    <strong>
+                                      {person.first_name} {person.last_name}
+                                    </strong>
+                                  </Link>
+                                  <small className="muted">
+                                    {functions
+                                      .filter(
+                                        (f) =>
+                                          f.team_id === team.id &&
+                                          f.person_id === person.id,
+                                      )
+                                      .map(
+                                        (f) =>
+                                          roles.find((r) => r.id === f.role_id)
+                                            ?.name,
+                                      )
+                                      .filter(Boolean)
+                                      .join(" · ") ||
+                                      "Integrante sin funciones habituales"}
+                                  </small>
+                                  {!person.active && (
+                                    <small className="muted">
+                                      Persona inactiva
+                                    </small>
                                   )}
-                                  selected={functions
-                                    .filter(
-                                      (f) =>
-                                        f.team_id === team.id &&
-                                        f.person_id === person.id,
-                                    )
-                                    .map((f) => f.role_id)}
-                                />
-                                <ConfirmForm
-                                  action={removeTeamMember}
-                                  confirm={{
-                                    title: "¿Quitar del equipo?",
-                                    description: REMOVE_FROM_TEAM_NOTE,
-                                    confirmLabel: "Quitar del equipo",
-                                  }}
+                                </span>
+                                {can(team.id, "assign") && (
+                                  <details>
+                                    <summary>Gestionar integrante</summary>
+                                    <TeamFunctionsForm
+                                      teamId={team.id}
+                                      personId={person.id}
+                                      roles={roles.filter(
+                                        (r) =>
+                                          r.team_id === null ||
+                                          r.team_id === team.id,
+                                      )}
+                                      selected={functions
+                                        .filter(
+                                          (f) =>
+                                            f.team_id === team.id &&
+                                            f.person_id === person.id,
+                                        )
+                                        .map((f) => f.role_id)}
+                                    />
+                                    <ConfirmForm
+                                      action={removeTeamMember}
+                                      confirm={{
+                                        title: "¿Quitar del equipo?",
+                                        description: REMOVE_FROM_TEAM_NOTE,
+                                        confirmLabel: "Quitar del equipo",
+                                      }}
+                                    >
+                                      <input
+                                        type="hidden"
+                                        name="id"
+                                        value={entry.id}
+                                      />
+                                      <input
+                                        type="hidden"
+                                        name="teamId"
+                                        value={team.id}
+                                      />
+                                      <SubmitButton variant="ghost">
+                                        Quitar del equipo
+                                      </SubmitButton>
+                                      <p className="muted">
+                                        {REMOVE_FROM_TEAM_NOTE}
+                                      </p>
+                                    </ConfirmForm>
+                                  </details>
+                                )}
+                              </li>
+                            );
+                          })}
+                      </ul>
+                      {!teamHasVisiblePerson.has(team.id) && (
+                        <p className="muted">
+                          Sin integrantes visibles para tu cuenta.
+                        </p>
+                      )}
+                      {can(team.id, "assign") && (
+                        <AddMembers
+                          teamId={team.id}
+                          people={people.map((p) => ({
+                            id: p.id,
+                            name: `${p.first_name} ${p.last_name}`,
+                            active: p.active,
+                            member: memberKeys.has(`${team.id}:${p.id}`),
+                          }))}
+                        >
+                          <details>
+                            <summary>Agregar integrante</summary>
+                            <form
+                              action={addTeamMember}
+                              className="editor-fields"
+                            >
+                              <RequiredLegend />
+                              <input
+                                type="hidden"
+                                name="teamId"
+                                value={team.id}
+                              />
+                              <label className="field">
+                                <RequiredLabel>
+                                  Persona para agregar
+                                </RequiredLabel>
+                                <select
+                                  name="personId"
+                                  required
+                                  defaultValue=""
                                 >
-                                  <input
-                                    type="hidden"
-                                    name="id"
-                                    value={entry.id}
+                                  <option value="" disabled>
+                                    Elegí una persona
+                                  </option>
+                                  {people
+                                    .filter(
+                                      (p) =>
+                                        p.active &&
+                                        !memberKeys.has(`${team.id}:${p.id}`),
+                                    )
+                                    .map((p) => (
+                                      <option key={p.id} value={p.id}>
+                                        {p.first_name} {p.last_name}
+                                      </option>
+                                    ))}
+                                </select>
+                              </label>
+                              <SubmitButton>Agregar al equipo</SubmitButton>
+                            </form>
+                          </details>
+                        </AddMembers>
+                      )}
+                    </section>
+                  }
+                  roles={
+                    <section className="directory-team-section">
+                      <h3>Roles del equipo</h3>
+                      <ul className="directory-list">
+                        {roles
+                          .filter((role) => role.team_id === team.id)
+                          .map((role) => (
+                            <li key={role.id} className="directory-team-member">
+                              <span>
+                                <strong>{role.name}</strong>
+                                {!role.active && (
+                                  <small className="muted">Rol inactivo</small>
+                                )}
+                              </span>
+                              {can(team.id, "edit") && (
+                                <details>
+                                  <summary>Gestionar rol</summary>
+                                  <details>
+                                    <summary>Editar rol</summary>
+                                    <DirectoryForm
+                                      kind="roles"
+                                      item={role}
+                                      teamId={team.id}
+                                    />
+                                  </details>
+                                  <DeleteForm
+                                    kind="roles"
+                                    id={role.id}
+                                    teamId={team.id}
                                   />
-                                  <input
-                                    type="hidden"
-                                    name="teamId"
-                                    value={team.id}
+                                </details>
+                              )}
+                            </li>
+                          ))}
+                      </ul>
+                      {!roles.some((r) => r.team_id === team.id) && (
+                        <p className="muted">Sin roles definidos.</p>
+                      )}
+                      {can(team.id, "edit") && (
+                        <details>
+                          <summary>Agregar rol</summary>
+                          <DirectoryForm kind="roles" teamId={team.id} />
+                        </details>
+                      )}
+                    </section>
+                  }
+                />
+              ),
+            }))}
+            addPerson={
+              mayAssign ? (
+                <PersonCreatePanel
+                  teams={teams}
+                  roles={roles}
+                  canContact={mayEditContacts}
+                  canAdmin={canAdmin}
+                  canPrivate={canAdmin}
+                  people={people.map((person) => ({
+                    id: person.id,
+                    name: `${person.first_name} ${person.last_name}`,
+                    email: contactOf.get(person.id)?.email ?? null,
+                  }))}
+                />
+              ) : null
+            }
+            addTeam={
+              mayEditTeams ? (
+                <details>
+                  <summary>Agregar equipo</summary>
+                  <DirectoryForm kind="teams" />
+                </details>
+              ) : null
+            }
+            generalRoles={
+              <>
+                {roles.some((role) => role.team_id === null) && (
+                  <section>
+                    <h3>Roles generales</h3>
+                    <ul className="directory-list">
+                      {roles
+                        .filter((role) => role.team_id === null)
+                        .map((role) => (
+                          <li key={role.id}>
+                            <strong>{role.name}</strong>
+                            {!role.active && " (inactivo)"}
+                            {mayEditTeams && (
+                              <details>
+                                <summary>Gestionar rol general</summary>
+                                <details>
+                                  <summary>Editar rol</summary>
+                                  <DirectoryForm
+                                    kind="roles"
+                                    item={role}
+                                    teamId={null}
                                   />
-                                  <SubmitButton variant="ghost">
-                                    Quitar del equipo
-                                  </SubmitButton>
-                                  <p className="muted">
-                                    {REMOVE_FROM_TEAM_NOTE}
-                                  </p>
-                                </ConfirmForm>
+                                </details>
+                                <DeleteForm kind="roles" id={role.id} />
                               </details>
                             )}
                           </li>
-                        );
-                      })}
-                  </ul>
-                  {!teamHasVisiblePerson.has(team.id) && (
-                    <p className="muted">
-                      Sin integrantes visibles para tu cuenta.
-                    </p>
-                  )}
-                  {can(team.id, "assign") && (
-                    <AddMembers
-                      teamId={team.id}
-                      people={people.map((p) => ({
-                        id: p.id,
-                        name: `${p.first_name} ${p.last_name}`,
-                        active: p.active,
-                        member: memberKeys.has(`${team.id}:${p.id}`),
-                      }))}
-                    >
-                      <details>
-                        <summary>Agregar integrante</summary>
-                        <form action={addTeamMember} className="editor-fields">
-                          <RequiredLegend />
-                          <input type="hidden" name="teamId" value={team.id} />
-                          <label className="field">
-                            <RequiredLabel>Persona para agregar</RequiredLabel>
-                            <select name="personId" required defaultValue="">
-                              <option value="" disabled>
-                                Elegí una persona
-                              </option>
-                              {people
-                                .filter(
-                                  (p) =>
-                                    p.active &&
-                                    !memberKeys.has(`${team.id}:${p.id}`),
-                                )
-                                .map((p) => (
-                                  <option key={p.id} value={p.id}>
-                                    {p.first_name} {p.last_name}
-                                  </option>
-                                ))}
-                            </select>
-                          </label>
-                          <SubmitButton>Agregar al equipo</SubmitButton>
-                        </form>
-                      </details>
-                    </AddMembers>
-                  )}
-                </section>
-              }
-              roles={
-                <section className="directory-team-section">
-                  <h3>Roles del equipo</h3>
-                  <ul className="directory-list">
-                    {roles
-                      .filter((role) => role.team_id === team.id)
-                      .map((role) => (
-                        <li key={role.id} className="directory-team-member">
-                          <span>
-                            <strong>{role.name}</strong>
-                            {!role.active && (
-                              <small className="muted">Rol inactivo</small>
-                            )}
-                          </span>
-                          {can(team.id, "edit") && (
-                            <details>
-                              <summary>Gestionar rol</summary>
-                              <details>
-                                <summary>Editar rol</summary>
-                                <DirectoryForm
-                                  kind="roles"
-                                  item={role}
-                                  teamId={team.id}
-                                />
-                              </details>
-                              <DeleteForm
-                                kind="roles"
-                                id={role.id}
-                                teamId={team.id}
-                              />
-                            </details>
-                          )}
-                        </li>
-                      ))}
-                  </ul>
-                  {!roles.some((r) => r.team_id === team.id) && (
-                    <p className="muted">Sin roles definidos.</p>
-                  )}
-                  {can(team.id, "edit") && (
-                    <details>
-                      <summary>Agregar rol</summary>
-                      <DirectoryForm kind="roles" teamId={team.id} />
-                    </details>
-                  )}
-                </section>
-              }
-            />
-          ),
-        }))}
-        addPerson={
-          mayAssign ? (
-            <PersonCreatePanel
-              teams={teams}
-              roles={roles}
-              canContact={mayEditContacts}
-              canAdmin={canAdmin}
-              canPrivate={canAdmin}
-              people={people.map((person) => ({
-                id: person.id,
-                name: `${person.first_name} ${person.last_name}`,
-                email: contactOf.get(person.id)?.email ?? null,
-              }))}
-            />
-          ) : null
-        }
-        addTeam={
-          mayEditTeams ? (
-            <details>
-              <summary>Agregar equipo</summary>
-              <DirectoryForm kind="teams" />
-            </details>
-          ) : null
-        }
-        generalRoles={
-          <>
-            {roles.some((role) => role.team_id === null) && (
-              <section>
-                <h3>Roles generales</h3>
-                <ul className="directory-list">
-                  {roles
-                    .filter((role) => role.team_id === null)
-                    .map((role) => (
-                      <li key={role.id}>
-                        <strong>{role.name}</strong>
-                        {!role.active && " (inactivo)"}
-                        {mayEditTeams && (
-                          <details>
-                            <summary>Gestionar rol general</summary>
-                            <details>
-                              <summary>Editar rol</summary>
-                              <DirectoryForm
-                                kind="roles"
-                                item={role}
-                                teamId={null}
-                              />
-                            </details>
-                            <DeleteForm kind="roles" id={role.id} />
-                          </details>
-                        )}
-                      </li>
-                    ))}
-                </ul>
-              </section>
-            )}
-            {mayEditTeams && (
-              <details>
-                <summary>Agregar rol general</summary>
-                <DirectoryForm kind="roles" teamId={null} />
-              </details>
-            )}
-          </>
-        }
-      />
+                        ))}
+                    </ul>
+                  </section>
+                )}
+                {mayEditTeams && (
+                  <details>
+                    <summary>Agregar rol general</summary>
+                    <DirectoryForm kind="roles" teamId={null} />
+                  </details>
+                )}
+              </>
+            }
+          />
+        </>
+      )}
     </>
   );
 }

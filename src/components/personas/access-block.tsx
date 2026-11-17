@@ -1,0 +1,392 @@
+import { SubmitButton } from "@/components/submit-button";
+import { PERMISSION_OPTIONS, permissionLabel } from "@/lib/permission-labels";
+import {
+  accessSummary,
+  selectableLevels,
+  levelChoiceLabel,
+  assignableSpecialRoles,
+  specialRoleLabel,
+  type SpecialRole,
+} from "@/lib/area-roles";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { notFound } from "next/navigation";
+import {
+  approveMember,
+  grantPermission,
+  revokePermission,
+  suspendMember,
+} from "@/app/(interno)/administracion/actions";
+import {
+  deleteMemberAccount,
+  saveMemberAccess,
+} from "@/app/(interno)/administracion/personas/actions";
+import { fichaPath } from "@/lib/personas-tabs";
+
+type Profile = {
+  display_name: string;
+  email: string | null;
+  person_id: string | null;
+} | null;
+
+// The «Acceso» block of the ficha (Admin only): approve and set the level in
+// each team, special role, suspend, and, folded under «Avanzado», the fine
+// permissions and «Eliminar cuenta». Every action is checked again by its own
+// secure function; nothing here decides access.
+export async function AccessBlock({
+  client,
+  orgId,
+  viewerId,
+  userId,
+  returnTo,
+}: {
+  client: SupabaseClient;
+  orgId: string;
+  viewerId: string;
+  userId: string;
+  returnTo?: string;
+}) {
+  const [member, people, teams, areaRoles, special, pastor, grants] =
+    await Promise.all([
+      client
+        .from("memberships")
+        .select("status,profiles(display_name,email,person_id)")
+        .eq("org_id", orgId)
+        .eq("user_id", userId)
+        .maybeSingle(),
+      client
+        .from("people")
+        .select("id,first_name,last_name")
+        .eq("org_id", orgId)
+        .order("last_name"),
+      // All teams: archived ones are not selectable, but roles held in them
+      // must travel with the form (see archivedRoles).
+      client
+        .from("teams")
+        .select("id,name,active")
+        .eq("org_id", orgId)
+        .order("name"),
+      client
+        .from("area_roles")
+        .select("team_id,level")
+        .eq("org_id", orgId)
+        .eq("user_id", userId),
+      client
+        .from("special_roles")
+        .select("role")
+        .eq("org_id", orgId)
+        .eq("user_id", userId)
+        .maybeSingle(),
+      client
+        .from("pastor_access")
+        .select("user_id")
+        .eq("org_id", orgId)
+        .eq("user_id", userId)
+        .maybeSingle(),
+      client
+        .from("permission_grants")
+        .select("id,permission,team_id,source")
+        .eq("org_id", orgId)
+        .eq("subject_user_id", userId),
+    ]);
+  if (
+    member.error ||
+    people.error ||
+    teams.error ||
+    areaRoles.error ||
+    special.error ||
+    pastor.error ||
+    grants.error
+  )
+    throw new Error("No se pudo cargar la ficha.");
+  if (!member.data || member.data.status === "deleted") notFound();
+  const { data: preview, error: previewError } = await client.rpc(
+    "account_deletion_preview",
+    { p_org: orgId, p_user: userId },
+  );
+  // A failed read is not «no consequences»: the delete form stays hidden until
+  // the real effects can be shown.
+  const previewFailed =
+    Boolean(previewError) || !preview || typeof preview !== "object";
+  const effects = (preview ?? {}) as {
+    future_assignments?: number;
+    open_tasks?: number;
+    leads_teams?: string[];
+    member_teams?: string[];
+    removes_login?: boolean;
+    identities?: number;
+    shared_account?: boolean;
+  };
+  const profile = member.data.profiles as unknown as Profile;
+  const status = member.data.status as string;
+  const pending = status === "pending";
+  const ret = returnTo ?? fichaPath(profile?.person_id ?? null, userId);
+  const activeTeams = (teams.data ?? []).filter((t) => t.active);
+  // The save replaces ALL of the account's area roles with what the form
+  // sends, and the form only offers active teams: roles in archived teams are
+  // sent back as hidden fields so saving does not delete them (ADM-1).
+  const archivedRoles = (teams.data ?? [])
+    .filter((t) => !t.active)
+    .map((t) => ({
+      id: t.id,
+      name: t.name,
+      level: areaRoles.data?.find((r) => r.team_id === t.id)?.level ?? "",
+    }))
+    .filter((t) => t.level !== "");
+  const levelOf = (team: string) =>
+    areaRoles.data?.find((r) => r.team_id === team)?.level ?? "";
+  const currentSpecial =
+    (special.data?.role as SpecialRole | undefined) ?? null;
+  const summary = accessSummary(grants.data ?? [], activeTeams);
+  return (
+    <section className="panel personas-block" aria-label="Acceso">
+      <h2>Acceso</h2>
+      <p className="muted">
+        <span className="pill">
+          {pending
+            ? "Por aprobar"
+            : status === "suspended"
+              ? "Suspendido"
+              : "Con acceso"}
+        </span>{" "}
+        {profile?.email || "Correo no disponible"}
+      </p>
+      <form action={saveMemberAccess}>
+        <input type="hidden" name="orgId" value={orgId} />
+        <input type="hidden" name="userId" value={userId} />
+        <input
+          type="hidden"
+          name="expected"
+          value={JSON.stringify(
+            Object.fromEntries(
+              (areaRoles.data ?? []).map((r) => [r.team_id, r.level]),
+            ),
+          )}
+        />
+        <label className="field">
+          Persona del directorio
+          <select name="personId" defaultValue={profile?.person_id ?? ""}>
+            <option value="">Sin vincular</option>
+            {people.data?.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.first_name} {p.last_name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <h3>Nivel en cada equipo</h3>
+        <ul className="member-list">
+          {activeTeams.map((t) => (
+            <li key={t.id}>
+              <label className="field">
+                {t.name}
+                <select name={`area:${t.id}`} defaultValue={levelOf(t.id)}>
+                  <option value="">Sin rol en este equipo</option>
+                  {selectableLevels().map((l) => (
+                    <option key={l} value={l}>
+                      {levelChoiceLabel(l)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </li>
+          ))}
+        </ul>
+        {archivedRoles.length > 0 && (
+          <p className="muted">
+            Cargos en equipos archivados (se conservan al guardar):{" "}
+            {archivedRoles
+              .map(
+                (t) =>
+                  `${t.name} (${t.level === "responsible" ? "Responsable" : "Integrante"})`,
+              )
+              .join(", ")}
+            .
+          </p>
+        )}
+        {archivedRoles.map((t) => (
+          <input
+            key={t.id}
+            type="hidden"
+            name={`area:${t.id}`}
+            value={t.level}
+          />
+        ))}
+        <label className="field">
+          Rol especial
+          <select name="special" defaultValue={currentSpecial ?? ""}>
+            <option value="">{specialRoleLabel(null)}</option>
+            {assignableSpecialRoles.map((r) => (
+              <option key={r} value={r}>
+                {specialRoleLabel(r)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="check-row">
+          <input
+            type="checkbox"
+            name="pastor"
+            defaultChecked={Boolean(pastor.data)}
+          />
+          Pastor
+        </label>
+        <SubmitButton>
+          {pending ? "Aprobar y guardar" : "Guardar acceso"}
+        </SubmitButton>
+      </form>
+      {userId !== viewerId && status === "approved" && (
+        <form action={suspendMember}>
+          <input type="hidden" name="orgId" value={orgId} />
+          <input type="hidden" name="userId" value={userId} />
+          <input type="hidden" name="ret" value={ret} />
+          <SubmitButton variant="outline">Suspender acceso</SubmitButton>
+          <p className="muted">
+            Sus asignaciones futuras se conservan para revisión pero no cuentan
+            como confirmadas mientras dure la suspensión; se avisa a los
+            Responsables y a Programa. No borra la cuenta ni la persona.
+          </p>
+        </form>
+      )}
+      {status === "suspended" && (
+        <form action={approveMember}>
+          <input type="hidden" name="orgId" value={orgId} />
+          <input type="hidden" name="userId" value={userId} />
+          <input type="hidden" name="role" value="member" />
+          <input type="hidden" name="ret" value={ret} />
+          <SubmitButton variant="outline">Reaprobar acceso</SubmitButton>
+          <p className="muted">
+            Los puestos que otra persona ya cubrió no se devuelven.
+          </p>
+        </form>
+      )}
+      <details className="personas-advanced">
+        <summary>Avanzado</summary>
+        <h3>Permisos finos</h3>
+        <p className="muted">
+          Agregan o quitan una acción suelta, para un equipo o para toda la
+          organización, sin cambiar el nivel de la persona. Lo que viene del
+          cargo en el equipo se cambia arriba, no acá.
+        </p>
+        <dl className="facts">
+          <dt>Puede ver</dt>
+          <dd>{summary.view.join(", ")}</dd>
+          <dt>Puede publicar</dt>
+          <dd>{summary.publish ? "Sí" : "No"}</dd>
+          <dt>Puede conducir</dt>
+          <dd>{summary.conduct ? "Sí" : "No"}</dd>
+          <dt>Hasta cuándo</dt>
+          <dd>{summary.until}</dd>
+        </dl>
+        <form action={grantPermission}>
+          <input type="hidden" name="orgId" value={orgId} />
+          <input type="hidden" name="userId" value={userId} />
+          <input type="hidden" name="ret" value={ret} />
+          <label>
+            Acción{" "}
+            <select name="permission">
+              {PERMISSION_OPTIONS.map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Ámbito{" "}
+            <select name="teamId">
+              <option value="">Toda la organización</option>
+              {activeTeams.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <SubmitButton variant="outline">Agregar permiso</SubmitButton>
+        </form>
+        {(grants.data ?? []).map((g) => (
+          <form key={g.id} action={revokePermission}>
+            <input type="hidden" name="orgId" value={orgId} />
+            <input type="hidden" name="grantId" value={g.id} />
+            <input type="hidden" name="ret" value={ret} />
+            <span>
+              {permissionLabel(g.permission)} /{" "}
+              {teams.data?.find((t) => t.id === g.team_id)?.name ||
+                "Organización"}
+            </span>
+            {g.source === "area_role" ? (
+              <span className="muted">
+                Viene del cargo en el equipo: se cambia arriba.
+              </span>
+            ) : (
+              <SubmitButton variant="ghost">Revocar</SubmitButton>
+            )}
+          </form>
+        ))}
+        {userId !== viewerId && (
+          <>
+            <h3>Eliminar cuenta</h3>
+            {previewFailed ? (
+              <p role="alert" className="muted">
+                No pudimos calcular qué cambia al eliminar esta cuenta. Recargá
+                la página; por seguridad no se ofrece eliminar sin ver las
+                consecuencias.
+              </p>
+            ) : (
+              <>
+                <p className="muted">
+                  Es definitivo y no se puede deshacer.{" "}
+                  {effects.shared_account
+                    ? "Esta cuenta también pertenece a otra organización: solo sale de esta; su ingreso y sus datos de perfil no se tocan."
+                    : "La persona deja de poder ingresar, se quitan sus formas de ingreso y se borran sus datos de perfil (correo, teléfono, fecha de nacimiento, foto y nombre de la cuenta)."}{" "}
+                  La persona en el directorio, sus asignaciones y su historial
+                  se conservan.
+                </p>
+                <ul className="effects">
+                  {effects.removes_login && (
+                    <li>
+                      Se bloquea el ingreso y{" "}
+                      {(effects.identities ?? 0) === 1
+                        ? "se quita 1 forma de ingreso"
+                        : `se quitan ${effects.identities ?? 0} formas de ingreso`}
+                    </li>
+                  )}
+                  <li>
+                    Asignaciones futuras que quedan para revisión:{" "}
+                    <strong>{effects.future_assignments ?? 0}</strong>
+                  </li>
+                  <li>
+                    Tareas abiertas asignadas:{" "}
+                    <strong>{effects.open_tasks ?? 0}</strong>
+                  </li>
+                  {(effects.leads_teams ?? []).length > 0 && (
+                    <li>
+                      Deja sin Responsable a:{" "}
+                      {(effects.leads_teams ?? []).join(", ")}
+                    </li>
+                  )}
+                  {(effects.member_teams ?? []).length > 0 && (
+                    <li>Sale de: {(effects.member_teams ?? []).join(", ")}</li>
+                  )}
+                </ul>
+                <form action={deleteMemberAccount}>
+                  <input type="hidden" name="orgId" value={orgId} />
+                  <input type="hidden" name="userId" value={userId} />
+                  <label className="check-row">
+                    <input type="checkbox" name="confirm" />
+                    Entiendo que es definitivo: se quita el ingreso y se borran
+                    los datos de perfil
+                  </label>
+                  <SubmitButton>
+                    Eliminar cuenta
+                    {profile?.display_name ? ` de ${profile.display_name}` : ""}
+                  </SubmitButton>
+                </form>
+              </>
+            )}
+          </>
+        )}
+      </details>
+    </section>
+  );
+}
