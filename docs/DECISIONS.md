@@ -891,9 +891,9 @@ Origen: [wireframe-respuestas.html](informes/wireframe-respuestas.html). Aún si
 
 ### Personas y equipos — 16/11/2026
 
-Origen: [wireframe-personas.html](informes/wireframe-personas.html). Aún sin aplicar; el wireframe está pendiente de aprobación.
+Origen: [wireframe-personas.html](informes/wireframe-personas.html). Aún sin aplicar; wireframe aprobado por el propietario el 16/11/2026.
 
-- **Propuesto, sin aprobar:** una sola pantalla «Personas y equipos» con cuatro pestañas (Personas, Equipos, Por aprobar, Invitaciones). Hoy aprobar e invitar está repartido entre `/personas` (pestaña Accesos), `/administracion` (Accesos) y `/administracion/personas`, más una ficha aparte. Administración queda con Reportes, Historial y Diagnóstico.
-- **Propuesto:** una ficha por persona con tres bloques (Contacto, Equipos y rol, Acceso) y «Permisos finos» plegado en «Avanzado».
-- **Propuesto:** se sacan los textos que repiten el título o explican lo obvio (ver tabla 4 del wireframe).
+- **Aprobado con el wireframe:** una sola pantalla «Personas y equipos» con cuatro pestañas (Personas, Equipos, Por aprobar, Invitaciones). Hoy aprobar e invitar está repartido entre `/personas` (pestaña Accesos), `/administracion` (Accesos) y `/administracion/personas`, más una ficha aparte. Administración queda con Reportes, Historial y Diagnóstico.
+- **Aprobado:** una ficha por persona con tres bloques (Contacto, Equipos y rol, Acceso) y «Permisos finos» plegado en «Avanzado».
+- **Aprobado:** se sacan los textos que repiten el título o explican lo obvio (ver tabla 4 del wireframe).
 - **A verificar antes de construir:** qué permite exactamente «Permisos finos»; si Colabora ve Personas (dos reglas vigentes no coinciden); que las rutas viejas redirijan a la pestaña correspondiente.
