@@ -448,3 +448,5 @@ Origen: [wireframe-menu.html](informes/wireframe-menu.html), [wireframe-cancione
 - [~] **Diapositivas del mensaje** (`messages.slides_url`) y **nota del recurso** (`resources.note`): dos columnas aditivas. Wireframe aprobado el 16/11/2026.
 - [~] **Contenidos «Por reunión» y «Catálogo»** con «Usada en…» y el filtro «Con faltantes». Wireframe aprobado el 16/11/2026.
 - [~] **Inicio en «Ahora», «Para vos» y «Después».** Wireframe aprobado el 16/11/2026, con «Para vos» en máximo 3 y «Ver todo». *(16/11/2026; `src/app/(interno)/inicio/page.tsx`.)*
+- [~] **Motivo de «No puedo» opcional** (decidido 16/11/2026, revierte el motivo obligatorio del 26/10): migración aditiva para la tabla del motivo y `respond_assignment`, validación del formulario, textos «Contanos el motivo…» y «Sin motivo» para quienes lideran. Es un cambio sobre funciones de la base: revisar con `rls-reviewer` y no redefinir funciones a partir de su texto, porque se pierden parámetros.
+- [ ] **Pantalla «Respuestas»** con tres pestañas. Wireframe pendiente de aprobación; verificar la vista de gestión de Confirmaciones y mantener las rutas viejas.

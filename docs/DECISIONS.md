@@ -879,3 +879,10 @@ Origen: [wireframe-inicio.html](informes/wireframe-inicio.html). Aún sin aplica
 
 - **Decidido por el propietario:** «Para vos» muestra como máximo **3 pendientes**, con el total junto al título y un «Ver todo» al final que abre Respuestas.
 - **Aprobado con el wireframe:** los grupos «Ahora» (una sola tarjeta: en vivo, algo que pide respuesta, la reunión que se prepara o «Estás al día»), «Para vos» y «Después» (plegado: Próximas reuniones, Áreas, Primeros pasos); «Tu cuenta está lista» dentro de Primeros pasos; invitaciones y propuestas en una sola tarjeta «Te piden una respuesta».
+
+### Respuestas — 16/11/2026
+
+Origen: [wireframe-respuestas.html](informes/wireframe-respuestas.html). Aún sin aplicar; el wireframe está pendiente de aprobación.
+
+- **Decidido por el propietario:** el motivo de «No puedo» pasa a ser **opcional**. Revierte la decisión del 26/10/2026 («Paso 5 del plan»: obligatorio, 3 a 300 caracteres). Hay que cambiar una migración nueva (la tabla del motivo y `respond_assignment` exigen hoy 3 a 300 caracteres), la validación del formulario y los textos «Contanos el motivo…», y mostrar «Sin motivo» a quienes lideran. No se toca el motivo de los días marcados en Disponibilidad ni el de las propuestas de reemplazo.
+- **Propuesto, sin aprobar:** pantalla «Respuestas» con las pestañas Confirmar, Disponibilidad y Feedback; los avisos de asignación enlazan a ella; las herramientas de gestión de puestos quedan en la reunión.
