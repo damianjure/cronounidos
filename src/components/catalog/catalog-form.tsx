@@ -19,6 +19,8 @@ type Values = {
   preacherPersonId: string;
   url: string;
   resourceType: string;
+  slidesUrl: string;
+  note: string;
   active: boolean;
 };
 export type CatalogFormItem = { id: string; preacherHidden?: boolean } & Values;
@@ -34,6 +36,8 @@ const empty: Values = {
   preacherPersonId: "",
   url: "",
   resourceType: "link",
+  slidesUrl: "",
+  note: "",
   active: true,
 };
 export function CatalogForm({
@@ -237,6 +241,18 @@ export function CatalogForm({
               Pastor y Multimedia.
             </p>
           )}
+          <label className="field">
+            Diapositivas (Canva u otro enlace)
+            <input
+              aria-label="Diapositivas (Canva u otro enlace)"
+              type="url"
+              name="slidesUrl"
+              maxLength={2048}
+              placeholder="https://www.canva.com/design/…"
+              {...control("slidesUrl")}
+            />
+            {fieldError("slidesUrl")}
+          </label>
           {preacher.canHide && (
             <label className="check">
               <input type="hidden" name="preacherHiddenControl" value="1" />
@@ -279,6 +295,18 @@ export function CatalogForm({
               <option value="document">Documento</option>
             </select>
             {fieldError("resourceType")}
+          </label>
+          <label className="field">
+            Nota (opcional)
+            <textarea
+              aria-label="Nota (opcional)"
+              name="note"
+              maxLength={500}
+              rows={2}
+              placeholder="Para qué sirve o cuándo usarlo"
+              {...control("note")}
+            />
+            {fieldError("note")}
           </label>
         </div>
       )}
