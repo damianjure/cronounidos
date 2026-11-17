@@ -196,7 +196,7 @@ describe("cancel and reactivate tasks", () => {
   it("a reactivated task whose due date passed shows overdue", async () => {
     const t = await x.task(x.teams.music, "Vencida", [P.musicCollab]);
     await x.w.db.exec(
-      `update public.area_tasks set due_date=current_date-1 where id='${t}'`,
+      `update public.area_tasks set due_date=(now() at time zone 'America/Argentina/Buenos_Aires')::date-1 where id='${t}'`,
     );
     await cancel(U.musicResp, t);
     await reactivate(U.musicResp, t);
