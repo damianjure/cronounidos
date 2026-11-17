@@ -6,6 +6,15 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Seguridad · puerta de ensayos privados en 24 funciones — 16/11/2026
+Migraciones `20261204090000`, `20261204100000` y `20261204110000` aplicadas en producción (`db push --include-all`; solo faltaban esas tres). La última parchea 24 funciones de vivo, repertorio, observaciones, participación, letras y disponibilidad con `private.rehearsal_ok`: sin ella, un permiso general bastaba para leer o tomar el control de un ensayo ajeno conociendo su id. `rls-reviewer` sin hallazgos graves; en producción las funciones muestrean con la puerta y `anon` no puede ejecutarlas. Barrido del 16/11/2026 (`tests/integration/team-rehearsals-live-gate.test.ts`): las 53 funciones públicas con `p_meeting` y más argumentos, más 14 con un solo argumento, rechazan a un usuario con permisos generales con error de autorización. **Falta:** una guarda estática que falle si un lookup a `public.meetings` no pasa por `rehearsal_ok`, y revisar las funciones que reciben el id de un bloque, asignación o tarea ligados a una reunión (no se barrieron).
+
+### UI · patrones de pantalla compartidos — 16/11/2026
+`DESIGN.md` → «Patrones de pantalla»: roles tipográficos (28/700, 20/700, 16/600, 16/400, 14), aire, clases compartidas (`.item-head`, `.meta-line`, `.quote-block`, `.item-title`, `.list-action`, `.heading-link`, `.section-heading`, `.consult-more`, `.coverage-stat-main`) y la jerarquía de cada pantalla. `tests/design-patterns.test.ts` falla si el documento nombra una clase que `globals.css` no tiene. Aplicado: pestañas de administración en una fila deslizable, Pedidos, Ensayos, Puestos, Ver cronograma, agenda pública, Inicio, Calendario, Mi área, Matriz y el «+» del editor; Diagnóstico con punto de estado. Visto en el celular (claro y oscuro) con administración. **No visto:** el resto de los roles con estos cambios, los estados de carga/vacío/sin conexión y los modales.
+
+### UX · carga, jerarquía de Inicio y pestañas — 16/11/2026
+Esqueletos de carga con el tamaño real, sin destello bajo 150 ms y con aviso a los 8 s y reintento a los 20 s (`PageSkeleton`, `LoadingRegion`). Inicio: la próxima reunión es la única tarjeta de énfasis con el único botón sólido, y el resto va en secciones planas. Pestañas con subrayado en vez de píldoras. Disponibilidad: espacio bajo el botón y pista «Elegí una fecha» en pantallas táctiles. Visto en Android (Brave, Supabase local) con administrador, responsable e integrante; `npm run check` en verde. **No visto:** modo claro, esqueletos en pantalla real, pastor/producción/suplente, Calendario, Confirmaciones y En vivo. Pendiente aparte: unificar radio y velo de modales y mover el toast debajo del encabezado.
+
 ### Pendientes menores · AUTH-10, CRONO-12, CONF-11 — 16/11/2026
 Migración `20261203180000` (`can_staff_meeting`) para que `/confirmaciones` no pida el snapshot completo de puestos solo por un permiso; `previewSchema` unificado; los guards de Configuración en un solo helper.
 

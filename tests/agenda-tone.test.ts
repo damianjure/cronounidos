@@ -41,6 +41,6 @@ it("styles each tone with existing tokens only", () => {
       new RegExp(`\\.agenda-row\\[data-tone="${t}"\\] \\{ --tone: var\\(--`),
     );
   expect(css).toMatch(
-    /\.agenda-row\[data-tone\] \{\s*border-left: 4px solid var\(--tone\)/,
+    /\.agenda-row\[data-tone\]::before \{[^}]*background: var\(--tone\)/,
   );
 });

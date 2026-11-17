@@ -279,7 +279,7 @@ it("R-25: with no upcoming meetings a person with two areas can still switch are
   ]);
   m.meetings.mockReturnValue({ data: [], error: null });
   const html = await render();
-  expect(html).toContain("No hay próximas reuniones para preparar.");
+  expect(html).toContain("No hay próximas reuniones para preparar");
   expect(html).toContain('aria-label="Áreas"');
   expect(html).toContain(`href="/mi-area?area=${uid(11)}"`);
   expect(html).toContain('aria-current="page"');

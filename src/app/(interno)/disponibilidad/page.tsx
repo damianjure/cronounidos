@@ -288,7 +288,7 @@ export default async function Availability({
         </p>
       )}
       {canAsk && (
-        <p>
+        <p className="page-action">
           <Link className="button button-outline" href="/disponibilidad/equipo">
             Consultar disponibilidad de mi equipo
           </Link>

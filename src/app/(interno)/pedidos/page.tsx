@@ -94,18 +94,22 @@ export default async function Requests({
             <div className="editor-toolbar">
               <span className="pill">{r.to}</span>
             </div>
-            <h2>{r.body}</h2>
-            <p className="muted">
+            <h2 className="item-title">{r.body}</h2>
+            <p className="muted meta-line">
               {r.meetingTitle}
               {titleHasDate(r.meetingTitle, r.date)
                 ? ""
                 : ` · ${dateLabel(r.date)}`}
               {r.sender ? ` · ${r.sender}` : ""}
-              {r.state === "answered" && r.answeredBy
-                ? ` · respondió ${r.answeredBy}`
-                : ""}
             </p>
-            {r.answer && <p>{r.answer}</p>}
+            {r.answer && (
+              <div className="quote-block">
+                {r.state === "answered" && r.answeredBy ? (
+                  <p className="quote-block-author">{r.answeredBy} respondió</p>
+                ) : null}
+                <p>{r.answer}</p>
+              </div>
+            )}
             {r.canAnswer && (
               <form action={answerRequest} className="stack">
                 <input type="hidden" name="requestId" value={r.id} />

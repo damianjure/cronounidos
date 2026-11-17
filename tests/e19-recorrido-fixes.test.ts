@@ -171,12 +171,12 @@ it("el menú «…» agrupa sus tres ítems con el mismo estilo", () => {
   )?.[0];
   expect(menu).toBeDefined();
   expect(menu).toContain('className="block-menu-panel"');
-  // «Borrar» is a ghost button like «Duplicar», not a bordered icon button.
+  // «Eliminar» is a ghost button like «Duplicar», not a bordered icon button.
   expect(menu).not.toContain('className="icon-button"');
   expect(menu).toMatch(
     /<Button[^>]*aria-label=\{`Eliminar \$\{active\.name\}`\}/,
   );
-  expect(menu).toContain("Borrar");
+  expect(menu).toContain("Eliminar");
   expect(cssValue(".block-menu-panel", "position")).toBe("absolute");
   expect(cssValue(".block-menu-panel", "z-index")).toBeDefined();
   expect(cssValue(".block-menu-panel", "background")).toBe("var(--panel)");

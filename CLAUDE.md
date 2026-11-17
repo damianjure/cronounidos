@@ -13,3 +13,4 @@ Las reglas obligatorias están en [AGENTS.md](AGENTS.md); leelo primero. El esta
 - Migraciones aditivas en `supabase/migrations/`: nunca editar una ya versionada (lo bloquea `.claude/hooks/protect-files.mjs`).
 - No tocar los Supabase de caja-chica ni docu-media-us; datos de semilla ficticios.
 - Para cambios de RLS o acceso a datos usá el agente `rls-reviewer`.
+- Todo cambio de UI/UX aprobado por el propietario que afecte a la app se registra en `DESIGN.md` (tokens en `src/app/tokens.css`) en el mismo cambio; sin aprobación, no se documenta como vigente.

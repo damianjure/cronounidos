@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/empty-state";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { dateLabel } from "@/lib/date-label";
@@ -50,7 +51,14 @@ export default async function Rehearsals() {
       </div>
       <section className="panel">
         {(meetings.data ?? []).length === 0 ? (
-          <p className="muted">No hay ensayos próximos.</p>
+          <EmptyState
+            title="Todavía no hay ensayos"
+            hint={
+              canCreate
+                ? "Un ensayo es una reunión privada de tu equipo."
+                : "Cuando tu responsable de equipo cree uno, lo vas a ver acá."
+            }
+          />
         ) : (
           <ul className="member-list">
             {(
@@ -64,15 +72,20 @@ export default async function Rehearsals() {
               }[]
             ).map((m) => (
               <li key={m.id}>
-                <Link href={`/ensayos/${m.id}`}>
-                  <strong>{m.title}</strong>
-                </Link>
-                <span className="muted">
-                  {" "}
-                  · {dateLabel(m.date)} · {m.start_local_time.slice(0, 5)}
-                  {m.status === "draft" ? " · Borrador" : ""}
-                </span>
-                <div className="muted">
+                <div className="item-head">
+                  <Link href={`/ensayos/${m.id}`}>
+                    <strong>{m.title}</strong>
+                  </Link>
+                  {m.status === "draft" ? (
+                    <span className="pill" data-tone="pending">
+                      Borrador
+                    </span>
+                  ) : null}
+                </div>
+                <div className="muted meta-line">
+                  {dateLabel(m.date)} · {m.start_local_time.slice(0, 5)}
+                </div>
+                <div className="muted meta-line">
                   {privacyLine(byId.get(m.owner_team_id) ?? "su equipo")}
                 </div>
               </li>

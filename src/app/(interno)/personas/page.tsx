@@ -293,10 +293,6 @@ export default async function People({
       <div className="page-heading">
         <div>
           <h1>Personas y equipos</h1>
-          <p className="muted">
-            Organizá las personas, sus equipos y las funciones de cada
-            encuentro.
-          </p>
         </div>
       </div>
       <DirectoryNotice />
