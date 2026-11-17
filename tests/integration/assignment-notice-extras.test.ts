@@ -359,3 +359,46 @@ insert into public.permission_grants(org_id,subject_user_id,permission) values('
     await expect(facts(7)).rejects.toThrow(/Forbidden/);
   });
 });
+
+it("answering «No puedo» again without a reason keeps the reason already given", async () => {
+  await as(
+    4,
+    `select public.confirm_assignment('${asg2}','unavailable','Operación el sábado')`,
+  );
+  await as(4, `select public.confirm_assignment('${asg2}','unavailable')`);
+  const stored = await db.query<{ reason: string | null }>(
+    `select reason from private.assignment_decline_reasons where assignment_id='${asg2}' order by at desc,id desc limit 1`,
+  );
+  expect(stored.rows[0].reason).toBe("Operación el sábado");
+});
+it("a decline without reason reads as null in the list and the history; anon cannot answer or read reasons", async () => {
+  await as(4, `select public.confirm_assignment('${asg2}','confirmed')`);
+  await as(4, `select public.confirm_assignment('${asg2}','unavailable')`);
+  const r = (
+    (await as(4, `select public.get_meeting_confirmations('${later}') as r`))
+      .rows[0] as {
+      r: {
+        assignments: {
+          id: string;
+          declineReason: string | null;
+          history: { status: string | null; reason?: string | null }[];
+        }[];
+      };
+    }
+  ).r.assignments.find((a) => a.id === asg2)!;
+  expect(r.declineReason).toBeNull();
+  expect(
+    r.history.filter((e) => e.status === "unavailable").at(-1)?.reason ?? null,
+  ).toBeNull();
+  await db.exec("set role anon");
+  try {
+    await expect(
+      db.query(`select public.confirm_assignment('${asg2}','unavailable')`),
+    ).rejects.toThrow();
+    await expect(
+      db.query("select * from private.assignment_decline_reasons"),
+    ).rejects.toThrow();
+  } finally {
+    await db.exec("reset role");
+  }
+});
