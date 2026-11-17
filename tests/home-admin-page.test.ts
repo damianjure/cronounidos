@@ -165,16 +165,18 @@ it("offers no completion button when every area is ready", async () => {
   expect(await render()).not.toContain("Completar áreas pendientes");
 });
 
-it("«Para atender» lists pending areas and unanswered feedback with an action each", async () => {
+it("«Para vos» lists pending areas and unanswered feedback with an action each", async () => {
   m.notifications = 1;
   const html = await render();
   expect(html).not.toContain("Para hacer");
-  const section = html.slice(html.indexOf("Para atender"));
+  const section = html.slice(html.indexOf("Para vos"));
   expect(plain(section)).toContain("1 área pendiente");
   expect(plain(section)).toContain("1 feedback sin responder");
   expect(html).toContain('aria-label="Responder feedback"');
   expect(html).toContain('href="/feedback"');
-  expect(html).toContain('href="#areas-title"');
+  // «Áreas» is folded under «Después», so the row goes straight to the work.
+  expect(html).toMatch(/href="\/mi-area\?area=[^"]+&amp;meeting=[^"]+"/);
+  expect(html).toContain('href="/respuestas"');
 });
 
 it("lists the areas as chips with done over required, never «Sin tareas necesarias»", async () => {
@@ -183,7 +185,7 @@ it("lists the areas as chips with done over required, never «Sin tareas necesar
   expect(html).toContain("Música · 3/3");
   expect(html).not.toContain("Sin tareas necesarias");
   expect(html).not.toContain("Preparación por área");
-  expect(html).toMatch(/<h2 id="areas-title">Áreas<\/h2>/);
+  expect(html).toMatch(/<h3 id="areas-title">Áreas<\/h3>/);
 });
 
 it("«Próximas reuniones» lists the meetings after the main one", async () => {
@@ -197,9 +199,10 @@ it("«Próximas reuniones» lists the meetings after the main one", async () => 
 it("says so when there is no meeting after the main one", async () => {
   m.upcoming = [upcoming[0]];
   const html = await render();
-  // Areas are still pending, so «Nada pendiente» would contradict the page.
-  expect(plain(html)).toContain("No hay más reuniones próximas");
+  // Areas are still pending, so «Nada pendiente» would contradict the page;
+  // the wireframe drops the «No hay más reuniones» line that said the obvious.
   expect(plain(html)).not.toContain("Nada pendiente");
+  expect(plain(html)).not.toContain("No hay más reuniones próximas");
 });
 
 it("a Responsable without admin rights gets a link to Mi área", async () => {

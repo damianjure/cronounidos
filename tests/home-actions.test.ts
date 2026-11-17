@@ -159,15 +159,18 @@ it("assignments list only the caller's own meetings, once each, with a link to r
     expect.anything(),
   );
   expect(m.mine).toHaveBeenCalledWith("my_assignment_calendar", undefined);
-  expect(html).toContain("Tus asignaciones");
-  expect(html).toContain(
+  // «Después» keeps every assignment with its action; «Para vos» only
+  // summarizes them (and links to Respuestas).
+  const after = html.slice(html.indexOf("Después"));
+  expect(after).toContain("Tus asignaciones");
+  expect(after).toContain(
     'href="/confirmaciones?meeting=22222222-2222-4222-8222-222222222222"',
   );
-  expect(html).toContain("1 de noviembre de 2099");
-  expect(html).toContain("10:30");
-  expect(html.match(/Encuentro A/g)).toHaveLength(2); // title + aria-label
+  expect(after).toContain("1 de noviembre de 2099");
+  expect(after).toContain("10:30");
+  expect(after.match(/Encuentro A/g)).toHaveLength(2); // title + aria-label
   expect(html).not.toContain("Encuentro D");
-  expect(html.match(/>Responder</g)).toHaveLength(3);
+  expect(after.match(/>Responder</g)).toHaveLength(3);
 });
 it("an administrator without own assignments sees none, even with meetings to manage", async () => {
   m.rpc.mockImplementation(async (name: string) =>
@@ -186,13 +189,14 @@ it("an administrator without own assignments sees none, even with meetings to ma
   );
   const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).not.toContain("Ajena");
-  expect(html).toContain("Nada pendiente");
   expect(html).not.toContain("Agregar a mi calendario");
 });
 it("without assignments to answer it says so", async () => {
   m.rpc.mockResolvedValue({ data: false, error: null });
   const html = renderToStaticMarkup(await Dashboard({}));
-  expect(html).toContain("No tenés nada para responder");
+  expect(html).toContain("Estás al día");
+  expect(html).toContain("Nada pendiente.");
+  expect(html).not.toContain("Para vos");
 });
 it("assignment lookup failure is not shown as an empty list", async () => {
   m.rpc.mockResolvedValue({ data: false, error: null });
@@ -324,12 +328,12 @@ it("an Integrante sees one assignment once, as the next step, with no list or re
   integrante([[A, "Encuentro A"]]);
   const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).toContain("Tu próxima participación");
-  expect(html).toContain('<h2 id="next-step-title">Encuentro A</h2>');
+  expect(html).toContain('<h3 id="next-step-title">Encuentro A</h3>');
   expect(html).toContain(`href="/confirmaciones?meeting=${A}"`);
   // They only open Confirmaciones, so they must not read like the answer.
   expect(html.match(/>Ver y confirmar</g)).toHaveLength(1);
   expect(html.match(/>Ver y avisar que no puedo</g)).toHaveLength(1);
-  expect(html).not.toContain(">Confirmo<");
+  expect(html).not.toContain(">Confirmar<");
   expect(html.match(/Agregar a mi calendario/g)).toHaveLength(1);
   expect(html).not.toContain("Tus asignaciones");
   expect(html).not.toContain("Otras asignaciones");
@@ -344,24 +348,30 @@ it("with three assignments the first is the step and the other two are «Otras a
     [C, "Encuentro C"],
   ]);
   const html = renderToStaticMarkup(await Dashboard({}));
-  expect(html).toContain('<h2 id="next-step-title">Encuentro A</h2>');
+  expect(html).toContain('<h3 id="next-step-title">Encuentro A</h3>');
   expect(html).toContain("Otras asignaciones · 2");
   expect(html).not.toContain("Tus asignaciones");
-  expect(html.match(/>Responder</g)).toHaveLength(2);
+  // «Para vos» summarizes the other two; «Después» keeps their full rows.
+  const forYou = html.slice(html.indexOf("Para vos"), html.indexOf("Después"));
+  expect(forYou).toContain("Para vos<span");
+  expect(forYou.match(/>Responder</g)).toHaveLength(2);
+  const after = html.slice(html.indexOf("Después"));
+  expect(after.match(/>Responder</g)).toHaveLength(2);
   expect(html.match(/>Ver y confirmar</g)).toHaveLength(1);
   expect(html.match(/Encuentro A/g)).toHaveLength(2); // heading + aria-label
-  expect(html.match(/Encuentro B/g)).toHaveLength(2);
+  expect(after.match(/Encuentro B/g)).toHaveLength(2);
   expect(html.match(/Agregar a mi calendario/g)).toHaveLength(1);
 });
 
 it("the big next-meeting card is not repeated when it is the assigned meeting", async () => {
   integrante([[A, "Encuentro A"]], A);
   const same = renderToStaticMarkup(await Dashboard({}));
-  expect(same).not.toContain("Próxima reunión");
-  expect(same).toContain('<h2 id="next-step-title">Encuentro A</h2>');
+  expect(same).not.toContain("Próximas reuniones ·");
+  expect(same).toContain('<h3 id="next-step-title">Encuentro A</h3>');
   integrante([[A, "Encuentro A"]], "55555555-5555-4555-8555-555555555555");
   const other = renderToStaticMarkup(await Dashboard({}));
-  expect(other).toContain("Próxima reunión");
+  // A member not preparing it finds the next meeting under «Después».
+  expect(other).toContain("Próximas reuniones · 1");
 });
 
 const MEETING = "22222222-2222-4222-8222-222222222222";
@@ -444,7 +454,7 @@ it("an Integrante confirms or declines from Inicio without opening Confirmacione
   expect(html).toContain(`name="personId" value="${ME}"`);
   expect(html).toContain('name="expected"');
   expect(html).toContain(ASSIGNMENT);
-  expect(html).toContain(">Confirmo<");
+  expect(html).toContain(">Confirmar<");
   expect(html).toContain("<summary>No puedo</summary>");
   expect(html).not.toContain(">Ver y confirmar<");
 });

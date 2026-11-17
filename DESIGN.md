@@ -171,7 +171,7 @@ Los niveles de título no se saltan: `h1`, `h2`, `h3` en ese orden. Un rótulo d
 
 | Pantalla | Manda | Acompaña |
 |---|---|---|
-| Inicio | Tarjeta de énfasis con la próxima reunión | «Áreas» como sección (48 arriba, sin línea); «Tus asignaciones» con su acción debajo de la lista |
+| Inicio | «Ahora»: una sola tarjeta con lo más urgente (en vivo, una respuesta que piden, tu participación, la reunión que se prepara o «Estás al día») | «Para vos» (máx. 3 pendientes, total junto al título, «Ver todo» a Respuestas) y «Después» plegado (Próximas reuniones, Primeros pasos, Áreas, Tus tareas, Tus asignaciones). Títulos de grupo `.inicio-group-title` (14/700, mayúsculas) y total `.inicio-count` |
 | Calendario | Mes (20/600) y grilla | Bajada de 14 px y enlace a la matriz en la cabecera |
 | Matriz de cobertura | «Confirmados» a ancho completo | Reuniones, sin responder, no pueden; «Críticos sin confirmar» pasa a alerta con ⚠ cuando es mayor que 0 |
 | Mi área | Título de la reunión elegida (20/700) | El selector sin leyenda cuando se aplica solo; con «Ver» y leyenda si no hay JavaScript |

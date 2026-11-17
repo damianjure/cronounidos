@@ -1,0 +1,332 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+
+const m = vi.hoisted(() => ({
+  access: vi.fn(),
+  rpc: vi.fn(),
+  roles: vi.fn(),
+  upcoming: [] as unknown[],
+  notifications: 0,
+  name: "Ana Pérez" as string | null,
+  live: null as string | null,
+}));
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("@/lib/nav-context", () => ({ loadNavContext: m.roles }));
+vi.mock("@/app/auth/actions", () => ({ signOut: vi.fn() }));
+vi.mock("@/components/submit-button", async () => {
+  const React = await import("react");
+  return {
+    SubmitButton: ({ children }: { children: import("react").ReactNode }) =>
+      React.createElement("button", null, children),
+  };
+});
+import Dashboard from "../src/app/(interno)/inicio/page";
+
+const M1 = "66666666-6666-4666-8666-666666666666";
+const M2 = "77777777-7777-4777-8777-777777777777";
+const T1 = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const T2 = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+const areaRow = (teamId: string, name: string, over = {}) => ({
+  teamId,
+  name,
+  state: "pending",
+  required: 3,
+  requiredDone: 0,
+  ...over,
+});
+const upcoming = [
+  { id: M1, title: "Reunión dominical", date: "2099-11-01", status: "draft" },
+  {
+    id: M2,
+    title: "Reunión siguiente",
+    date: "2099-11-08",
+    status: "published",
+  },
+];
+const admin = { admin: true, special: null, areas: [] };
+const A1 = "99999999-9999-4999-8999-999999999991";
+const ROW = (n: number, title: string, date: string) => ({
+  assignment_id: `99999999-9999-4999-8999-99999999990${n}`,
+  meeting_id: `99999999-9999-4999-8999-99999999991${n}`,
+  title,
+  starts_at: `${date}T13:30:00Z`,
+  ends_at: `${date}T14:30:00Z`,
+  team: "Música",
+  role: null,
+  activity: null,
+  status: "pending",
+});
+// Per-test answers on top of the admin defaults below.
+const extra: Record<string, unknown> = {};
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  m.upcoming = upcoming;
+  m.notifications = 0;
+  m.name = "Ana Pérez";
+  m.live = null;
+  for (const key of Object.keys(extra)) delete extra[key];
+  m.roles.mockResolvedValue(admin);
+  m.rpc.mockImplementation(async (name: string) => {
+    if (name in extra) return { data: extra[name], error: null };
+    if (name === "area_overview")
+      return {
+        data: [
+          areaRow(T1, "Anfitriones"),
+          areaRow(T2, "Música", { state: "ready", requiredDone: 3 }),
+        ],
+        error: null,
+      };
+    if (name === "my_assignment_calendar") return { data: [], error: null };
+    if (name === "my_welcome") return { data: null, error: null };
+    if (name === "onboarding_counts") return { data: null, error: null };
+    return { data: true, error: null };
+  });
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    user: { id: "user", email: "qa@cronounidos.invalid" },
+    client: {
+      rpc: (name: string, args: unknown) => m.rpc(name, args),
+      from: (table: string) => {
+        if (table === "personal_notifications")
+          return {
+            select: () => ({
+              is: () =>
+                Promise.resolve({ error: null, count: m.notifications }),
+            }),
+          };
+        if (table === "meeting_live_state")
+          return {
+            select: () => ({
+              eq: () => ({
+                maybeSingle: () =>
+                  Promise.resolve({
+                    data: m.live ? { status: m.live } : null,
+                    error: null,
+                  }),
+              }),
+            }),
+          };
+        if (table === "profiles")
+          return {
+            select: () => ({
+              eq: () => ({
+                maybeSingle: () =>
+                  Promise.resolve({
+                    data: m.name === null ? null : { display_name: m.name },
+                    error: null,
+                  }),
+              }),
+            }),
+          };
+        const chain = {
+          maybeSingle: () => Promise.resolve({ data: null, error: null }),
+          select: () => chain,
+          eq: () => chain,
+          gte: () => chain,
+          in: () => chain,
+          order: () => chain,
+          limit: () => Promise.resolve({ data: m.upcoming, error: null }),
+        };
+        return chain;
+      },
+    },
+  });
+});
+const render = async () => renderToStaticMarkup(await Dashboard({}));
+const plain = (html: string) =>
+  html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+
+const section = (html: string, title: string, next?: string) => {
+  const from = html.indexOf(`>${title}`);
+  const to = next ? html.indexOf(`>${next}`, from) : -1;
+  return html.slice(from, to === -1 ? undefined : to);
+};
+const OFFER = {
+  id: "88888888-8888-4888-8888-888888888881",
+  team_id: T1,
+  team: "Multimedia",
+  level: "collaborator",
+  expires_at: "2099-12-01T00:00:00Z",
+  invited_by: null,
+};
+const INVITE = {
+  invitation_id: "88888888-8888-4888-8888-888888888882",
+  title: "Ensayo general",
+  date: "2099-11-03",
+  start_local_time: "20:00:00",
+  owner_team_name: "Música",
+  team_name: "Multimedia",
+};
+const TASK = {
+  taskId: "33333333-3333-4333-8333-333333333333",
+  title: "Armar letra de cierre",
+  required: true,
+  dueDate: "2099-11-21",
+  overdue: false,
+  meetingId: M1,
+  meetingTitle: "Reunión dominical",
+  meetingDate: "2099-11-01",
+  teamId: T1,
+  teamName: "Música",
+};
+
+it("Ahora · live: the meeting in progress wins over an answer that is asked", async () => {
+  m.live = "running";
+  extra.my_invitation_offers = [OFFER];
+  const html = await render();
+  const ahora = section(html, "Ahora", "Para vos");
+  expect(ahora).toContain("Reunión en curso");
+  expect(ahora).toContain("Abrir en vivo");
+  expect(html).not.toContain("Te piden una respuesta");
+});
+
+it("Ahora · answer: invitations, proposals and rehearsal invites are one card with the total", async () => {
+  extra.my_invitation_offers = [OFFER];
+  extra.my_rehearsal_invitations = [INVITE];
+  const html = await render();
+  const ahora = section(html, "Ahora", "Para vos");
+  expect(ahora).toContain("Te piden una respuesta");
+  expect(plain(ahora)).toContain("2 invitaciones");
+  // Their own actions are still there, answered in place.
+  expect(ahora).toContain("Te invitaron a un equipo");
+  expect(ahora).toContain("Invitación a ensayo");
+  expect(ahora.match(/>Aceptar</g)).toHaveLength(2);
+  expect(ahora.match(/>Rechazar</g)).toHaveLength(2);
+  // The meeting being prepared gives way: one card in «Ahora».
+  expect(ahora).not.toContain("Completar áreas pendientes");
+  expect(html).not.toContain("Estás al día");
+});
+
+it("Ahora · preparing: the meeting with its progress, the pending areas and no «Para atender»", async () => {
+  const html = await render();
+  const ahora = section(html, "Ahora", "Para vos");
+  expect(plain(ahora)).toContain("Áreas listas 1 de 2");
+  expect(ahora).toContain("Completar áreas pendientes");
+  expect(html).not.toContain("Para atender");
+  expect(html.indexOf("Ahora")).toBeLessThan(html.indexOf("Para vos"));
+  expect(html.indexOf("Para vos")).toBeLessThan(html.indexOf("Después"));
+});
+
+it("Ahora · welcome: «Tu cuenta está lista» with the first steps and «Ocultar»", async () => {
+  m.upcoming = [];
+  m.roles.mockResolvedValue({ admin: false, special: null, areas: [] });
+  extra.has_permission = false;
+  extra.can_edit_meetings = false;
+  extra.list_my_availability_requests = [{ answer: "pending" }];
+  extra.my_welcome = {
+    seen: false,
+    special: "admin",
+    areas: [{ team: "Multimedia", level: "collaborator" }],
+    next: null,
+  };
+  const html = await render();
+  const ahora = section(html, "Ahora", "Para vos");
+  expect(ahora).toContain("Tu cuenta está lista");
+  expect(ahora).toContain("Rol: Admin");
+  expect(ahora).toContain("Multimedia · Integrante");
+  expect(ahora).toContain(">Ocultar<");
+  expect(html).not.toContain("Estás al día");
+  // The first steps are not repeated below.
+  expect(html.match(/class="setup-steps"/g)).toHaveLength(1);
+});
+
+it("Ahora · «Estás al día» when nothing asks for anything", async () => {
+  m.upcoming = [];
+  m.roles.mockResolvedValue({ admin: false, special: null, areas: [] });
+  extra.has_permission = false;
+  extra.can_edit_meetings = false;
+  const html = await render();
+  const ahora = section(html, "Ahora");
+  expect(ahora).toContain("Estás al día");
+  expect(ahora).toContain('href="/cronograma"');
+  expect(plain(html)).toContain("Nada pendiente.");
+  expect(html).not.toContain("Para vos");
+  expect(html).not.toContain("Después");
+  expect(html).not.toContain("No tenés nada para responder");
+});
+
+it("Para vos: at most 3 pendientes, the total beside the title and «Ver todo» to Respuestas", async () => {
+  m.notifications = 2;
+  extra.meeting_summary = {
+    attention: [1, 2, 3, 4].map((n) => ({
+      kind: "required",
+      label: `Falta puesto ${n}`,
+    })),
+  };
+  const html = await render();
+  const forYouHtml = section(html, "Para vos", "Después");
+  // 4 asuntos + 1 área pendiente + feedback = 6.
+  expect(forYouHtml).toContain('<span class="inicio-count">6</span>');
+  expect(forYouHtml.match(/<li>/g)).toHaveLength(3);
+  expect(forYouHtml).toContain("Falta puesto 3");
+  expect(forYouHtml).not.toContain("Falta puesto 4");
+  expect(plain(forYouHtml)).toContain("Ver todo (3 más)");
+  expect(forYouHtml).toContain('href="/respuestas"');
+});
+
+it("Para vos: three or fewer show «Ver todo» without a remainder", async () => {
+  m.notifications = 1;
+  const html = await render();
+  const forYouHtml = section(html, "Para vos", "Después");
+  expect(forYouHtml).toContain('<span class="inicio-count">2</span>');
+  expect(plain(forYouHtml)).toMatch(/Ver todo(?! \()/);
+});
+
+it("Para vos: assignments and tasks that wait for this person are pendientes too", async () => {
+  m.upcoming = [upcoming[0]];
+  extra.my_assignment_calendar = [ROW(1, "Ensayo general", "2099-11-25")];
+  extra.my_open_tasks = [TASK];
+  const html = await render();
+  const forYouHtml = section(html, "Para vos", "Después");
+  expect(plain(forYouHtml)).toContain("Ensayo general");
+  expect(plain(forYouHtml)).toContain("Armar letra de cierre · vence");
+  expect(forYouHtml).toContain(`/respuestas?tab=confirmar&amp;meeting=`);
+  expect(forYouHtml).toContain(`href="/mi-area?area=${T1}&amp;meeting=${M1}"`);
+});
+
+it("Después: folded, and it keeps meetings, tasks, assignments, areas and their actions", async () => {
+  extra.my_assignment_calendar = [ROW(1, "Ensayo general", "2099-11-25")];
+  extra.my_open_tasks = [TASK];
+  const html = await render();
+  const after = section(html, "Después");
+  expect(after).toContain("Próximas reuniones · 1");
+  expect(after).toContain("Reunión siguiente");
+  expect(after).toContain("Tus tareas · 1");
+  expect(after).toContain("Armar letra de cierre");
+  expect(after).toContain("Ver la tarea");
+  expect(after).toContain("Tus asignaciones · 1");
+  expect(after).toContain(
+    'href="/confirmaciones?meeting=99999999-9999-4999-8999-999999999911"',
+  );
+  expect(after).toContain("Agregar a mi calendario");
+  expect(after).toContain("Anfitriones · 0/3");
+  // Everything folded: none of the folds opens by itself.
+  expect(after).not.toContain("<details open");
+  expect(html).not.toContain("Tus asignaciones · 1</h3></summary><p");
+});
+
+it("Después: «Primeros pasos» says «Ocultar» and keeps its steps", async () => {
+  m.roles.mockResolvedValue({ admin: false, special: null, areas: [] });
+  extra.has_permission = false;
+  extra.can_edit_meetings = false;
+  extra.my_assignment_calendar = [ROW(1, "Ensayo general", "2099-11-25")];
+  const html = await render();
+  const steps = section(html, "Primeros pasos");
+  expect(steps).toContain("setup-steps");
+  expect(steps).toContain(">Ocultar<");
+  expect(html).not.toContain("Descartar");
+});
+
+it("the old filler lines are gone", async () => {
+  const text = plain(await render());
+  for (const filler of [
+    "Tu próximo paso",
+    "Publicala cuando esté lista",
+    "¿Podés confirmar tu participación?",
+    "Mirá el cronograma",
+  ])
+    expect(text).not.toContain(filler);
+});

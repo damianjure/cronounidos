@@ -61,7 +61,6 @@ it("keeps the page when one card query fails and flags only that card", async ()
   setup({ upcoming: { data: null, error: failure } });
   const html = await render();
   expect(html).toContain("Tus asignaciones");
-  expect(html).toContain("Tu próximo paso");
   expect(html).toContain("No pudimos cargar las próximas reuniones");
   expect(html).not.toContain("No pudimos cargar tus asignaciones");
 });
@@ -82,7 +81,9 @@ it("renders even if every query fails", async () => {
   });
   const html = await render();
   expect(html).toContain("<h1>Inicio</h1>");
-  expect(html).toContain("Tu próximo paso");
+  // Nothing could be read: never «Estás al día», and the errors stay visible.
+  expect(html).not.toContain("Estás al día");
+  expect(html).toContain("No pudimos cargar tus asignaciones");
 });
 it("shows the happy path unchanged", async () => {
   setup({});
@@ -115,9 +116,11 @@ it("the welcome sits above the next step and does not repeat the assignment", as
   const html = await render();
   expect(html).toContain("Tu cuenta está lista");
   expect(html).toContain("Música");
-  expect(html.indexOf("Tu cuenta está lista")).toBeLessThan(
-    html.indexOf("Tu próximo paso"),
+  // The welcome is the one card of «Ahora»: first steps and «Ocultar» inside.
+  expect(html.indexOf("Ahora")).toBeLessThan(
+    html.indexOf("Tu cuenta está lista"),
   );
+  expect(html).toContain(">Ocultar<");
   expect(html).not.toContain("Tu próxima asignación");
   expect(html).not.toContain("Confirmar participación");
   expect(html).not.toContain(`/cronograma/${id}/participantes`);
@@ -271,8 +274,10 @@ it("R-15: shows the assigned overdue task instead of «nada pendiente»", async 
   expect(html).toContain(
     'href="/mi-area?area=22222222-2222-4222-8222-222222222222&amp;meeting=11111111-1111-4111-8111-111111111111"',
   );
-  expect(html).toContain("Tenés tareas pendientes");
-  expect(html).not.toContain("Mirá el cronograma");
+  // The task is a pending in «Para vos», so Inicio is not «al día».
+  expect(html).toContain("Para vos");
+  expect(html).toContain("Tus tareas · 1");
+  expect(html).not.toContain("Estás al día");
   expect(html).not.toContain("Nada pendiente");
 });
 it("R-15: a failed or empty read of tasks leaves Inicio as it was", async () => {
@@ -282,8 +287,8 @@ it("R-15: a failed or empty read of tasks leaves Inicio as it was", async () => 
     name === "my_open_tasks" ? { data: null, error: failure } : base(name),
   );
   const html = await render();
-  expect(html).toContain("Mirá el cronograma");
-  expect(html).toContain("No tenés nada para responder");
+  expect(html).toContain("Estás al día");
+  expect(html).toContain("Nada pendiente.");
   expect(html).not.toContain("Vencida");
 });
 

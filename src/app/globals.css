@@ -5995,3 +5995,26 @@ h3:has(> .pill) {
 .respuestas-note {
   margin: var(--space-3) 0 0;
 }
+/* Inicio en tres grupos: Ahora, Para vos, Después. */
+.inicio-group { margin-top: var(--space-5); }
+.inicio-group:first-of-type { margin-top: 0; }
+.inicio-group-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.inicio-count {
+  min-width: var(--space-5);
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  background: var(--primary-bg);
+  color: var(--primary-text);
+  text-align: center;
+}
+.inicio-respond .panel { margin-top: var(--space-2); }
