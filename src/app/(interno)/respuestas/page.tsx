@@ -1,0 +1,109 @@
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import { requireAccess } from "@/lib/auth";
+import { AvailabilityView } from "@/components/respuestas/availability-view";
+import { ConfirmTab } from "@/components/respuestas/confirm-tab";
+import { FeedbackView } from "@/components/respuestas/feedback-view";
+import { RespuestasHeader } from "@/components/respuestas/respuestas-header";
+import {
+  confirmarPending,
+  firstTabWithPending,
+  loadConfirmar,
+  loadDisponibilidadPending,
+  loadFeedbackPending,
+  parseTab,
+  type TabCounts,
+} from "@/lib/respuestas";
+
+export const metadata = { title: "Respuestas" };
+
+const confirmErrors: Record<string, string> = {
+  conflicto:
+    "Alguien cambió esta respuesta recién. Revisala y volvé a guardar.",
+  motivo: "Contanos por qué no podés (mínimo 3 caracteres).",
+};
+
+/**
+ * «Respuestas»: Confirmar, Disponibilidad and Feedback in one screen. The
+ * number on each tab is what still waits for an answer; opening without a tab
+ * lands on the first one that has something, or says «Estás al día».
+ */
+export default async function Respuestas({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    tab?: string;
+    meeting?: string;
+    ok?: string;
+    error?: string;
+    persona?: string;
+    t?: string;
+  }>;
+}) {
+  const access = await requireAccess();
+  if (access.state !== "approved") return null;
+  const query = await searchParams;
+  if (query.meeting && !z.uuid().safeParse(query.meeting).success) notFound();
+  const [confirmar, disponibilidad, feedback] = await Promise.all([
+    loadConfirmar(access.client, access.orgId, access.user.id, query.meeting),
+    loadDisponibilidadPending(access.client),
+    loadFeedbackPending(access.client, access.orgId),
+  ]);
+  const counts: TabCounts = {
+    confirmar: confirmarPending(confirmar.meetings, confirmar.proposals),
+    ...(disponibilidad === null ? {} : { disponibilidad }),
+    ...(feedback === null ? {} : { feedback }),
+  };
+  const current = parseTab(query.tab) ?? firstTabWithPending(counts);
+  const ownName = confirmar.meetings.find((m) => m.own.length)?.own[0]
+    ?.personName;
+  return (
+    <>
+      <RespuestasHeader current={current} counts={counts} />
+      {current === null && (
+        <section className="panel empty">
+          <h2>Estás al día</h2>
+          <p className="muted">Nada para responder.</p>
+          <p className="muted">
+            Cuando te asignen o te pregunten algo, lo ves acá.
+          </p>
+        </section>
+      )}
+      {current === "confirmar" && (
+        <>
+          {query.error && (
+            <p role="alert" className="notice error">
+              {confirmErrors[query.error] ??
+                "No se pudo guardar. Probá de nuevo."}
+            </p>
+          )}
+          {query.ok && (
+            <p role="status" className="notice">
+              Respuestas guardadas.
+            </p>
+          )}
+          <ConfirmTab
+            meetings={confirmar.meetings}
+            proposals={confirmar.proposals}
+            ownPersonId={confirmar.ownPersonId}
+            ownName={ownName ?? ""}
+            failed={confirmar.failed}
+          />
+        </>
+      )}
+      {current === "disponibilidad" && (
+        <AvailabilityView
+          access={access}
+          query={{ ok: query.ok, error: query.error, t: query.t }}
+          embedded
+        />
+      )}
+      {current === "feedback" && (
+        <FeedbackView
+          access={access}
+          query={{ ok: query.ok, error: query.error }}
+        />
+      )}
+    </>
+  );
+}

@@ -1,0 +1,229 @@
+import Link from "next/link";
+import { dateLabel, dateTimeLabel } from "@/lib/date-label";
+import {
+  PersonActions,
+  ResponseForm,
+  rolesLabel,
+} from "@/components/confirmations/response-forms";
+import { answerLiveReplacement } from "@/app/(interno)/confirmaciones/actions";
+import {
+  confirmationLabels,
+  MEETING_POST,
+  personStatus,
+  splitRows,
+} from "@/lib/confirmations/model";
+import {
+  isAnsweredCard,
+  isPendingCard,
+  type ConfirmMeeting,
+  type LiveProposal,
+} from "@/lib/respuestas";
+
+const DECLINE_NOTE =
+  "Si no podés, tu puesto queda libre y Producción busca a otra persona.";
+
+function MeetingCard({
+  meeting,
+  ownPersonId,
+  ownName,
+  note,
+}: {
+  meeting: ConfirmMeeting;
+  ownPersonId: string;
+  ownName: string;
+  note: boolean;
+}) {
+  const status = personStatus(meeting.own);
+  const person = { personId: ownPersonId, name: ownName, rows: meeting.own };
+  return (
+    <section
+      id={`respuesta-${meeting.meetingId}`}
+      className="panel person-card"
+      aria-label={`Asignaciones en ${meeting.title}`}
+    >
+      <div className="person-head">
+        <div>
+          <h3>{meeting.title}</h3>
+          <p className="muted">
+            {dateLabel(meeting.date)} · {rolesLabel(meeting.own)}
+          </p>
+        </div>
+        {status !== "pending" && (
+          <span
+            className="pill"
+            data-tone={status === "unavailable" ? "alert" : "success"}
+          >
+            <span aria-hidden="true">
+              {status === "unavailable" ? "!" : "✓"}
+            </span>{" "}
+            {confirmationLabels[status]}
+          </span>
+        )}
+      </div>
+      <ul className="member-list">
+        {meeting.own.map((row) => (
+          <li key={row.id}>
+            <h4>{row.activity}</h4>
+            <p>
+              {row.teamName ?? "Sin equipo"}, {row.roleName ?? "Sin rol"},{" "}
+              <strong>{confirmationLabels[row.status]}</strong>
+            </p>
+            {row.status === "unavailable" && row.declineReason && (
+              <p className="muted">Motivo: {row.declineReason}</p>
+            )}
+            {meeting.own.length > 1 &&
+              !(splitRows(meeting.own) && row.activity === MEETING_POST) && (
+                <ResponseForm
+                  meetingId={meeting.meetingId}
+                  personId={ownPersonId}
+                  rows={[row]}
+                  volver="respuestas"
+                />
+              )}
+            <details>
+              <summary>Historial de respuestas</summary>
+              <ol>
+                {row.history.map((event, index) => (
+                  <li key={`${event.at}-${index}`}>
+                    {dateTimeLabel(event.at, "America/Argentina/Buenos_Aires")}
+                    {" · "}
+                    {event.status
+                      ? confirmationLabels[event.status]
+                      : event.event === "removed_from_published_plan"
+                        ? "Ya no está en el programa"
+                        : "Cambio registrado"}
+                    {event.previousStatus &&
+                      ` (antes: ${confirmationLabels[event.previousStatus]})`}
+                    {event.reason && ` · Motivo: ${event.reason}`}
+                  </li>
+                ))}
+              </ol>
+            </details>
+          </li>
+        ))}
+      </ul>
+      <PersonActions
+        meetingId={meeting.meetingId}
+        person={person}
+        showAll={false}
+        volver="respuestas"
+        hideOverflow
+      />
+      {note && <p className="muted respuestas-note">{DECLINE_NOTE}</p>}
+    </section>
+  );
+}
+
+export function ConfirmTab({
+  meetings,
+  proposals,
+  ownPersonId,
+  ownName,
+  failed,
+}: {
+  meetings: ConfirmMeeting[];
+  proposals: LiveProposal[];
+  ownPersonId: string | null;
+  ownName: string;
+  failed: boolean;
+}) {
+  const pending = meetings.filter(isPendingCard);
+  const answered = meetings.filter(isAnsweredCard);
+  const manages = meetings.find((m) => m.managesOthers);
+  const nothing = pending.length === 0 && proposals.length === 0;
+  return (
+    <>
+      {failed && (
+        <p role="alert" className="notice error">
+          No pudimos cargar todas tus asignaciones. Volvé a intentar.
+        </p>
+      )}
+      {!ownPersonId && (
+        <section className="panel empty">
+          <h2>Tu cuenta todavía no está vinculada a una persona</h2>
+          <p className="muted">
+            Sin ese vínculo no te podemos mostrar tus asignaciones.
+          </p>
+          <Link
+            className="button button-outline"
+            href="/respuestas?tab=disponibilidad"
+          >
+            Vincular mi cuenta
+          </Link>
+        </section>
+      )}
+      {proposals.length > 0 && (
+        <section className="panel" aria-label="Reemplazos que te proponen">
+          <h2>Te proponen un reemplazo ahora</h2>
+          <ul className="member-list">
+            {proposals.map((r) => (
+              <li key={r.id}>
+                <p>
+                  Reemplazar a {r.original_name} en {r.role_name} ({r.team_name}
+                  ) · {r.meeting_title}
+                </p>
+                <form action={answerLiveReplacement} className="editor-toolbar">
+                  <input type="hidden" name="request" value={r.id} />
+                  <input type="hidden" name="volver" value="respuestas" />
+                  <button
+                    name="accept"
+                    value="yes"
+                    className="button button-primary"
+                  >
+                    Acepto reemplazar
+                  </button>
+                  <button
+                    name="accept"
+                    value="no"
+                    className="button button-outline"
+                  >
+                    No puedo
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {ownPersonId && nothing && (
+        <section className="panel empty">
+          <h2>Estás al día</h2>
+          <p className="muted">Nada para responder.</p>
+        </section>
+      )}
+      {pending.map((meeting, index) => (
+        <MeetingCard
+          key={meeting.meetingId}
+          meeting={meeting}
+          ownPersonId={ownPersonId!}
+          ownName={ownName}
+          note={index === 0}
+        />
+      ))}
+      {manages && (
+        <p>
+          <Link
+            className="button button-outline"
+            href={`/confirmaciones?meeting=${manages.meetingId}`}
+          >
+            Responder por otras personas
+          </Link>
+        </p>
+      )}
+      {answered.length > 0 && (
+        <>
+          <h2>Ya respondidas</h2>
+          {answered.map((meeting) => (
+            <MeetingCard
+              key={meeting.meetingId}
+              meeting={meeting}
+              ownPersonId={ownPersonId!}
+              ownName={ownName}
+              note={false}
+            />
+          ))}
+        </>
+      )}
+    </>
+  );
+}

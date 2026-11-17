@@ -23,17 +23,25 @@ export async function respondAssignments(form: FormData) {
         ? form.get("reason")
         : undefined,
   });
+  // Answering from «Respuestas» returns there; any other value is dropped.
+  const toRespuestas = form.get("volver") === "respuestas";
+  const listPath = toRespuestas
+    ? "/respuestas?tab=confirmar"
+    : "/confirmaciones?";
+  const sep = toRespuestas ? "&" : "";
   if (!parsed.success)
     redirect(
       parsed.error.issues.some((i) => i.path[0] === "reason")
-        ? "/confirmaciones?error=motivo"
-        : "/confirmaciones?error=datos",
+        ? `${listPath}${sep}error=motivo`
+        : `${listPath}${sep}error=datos`,
     );
   const value = parsed.data;
   // Keep the "Todos" view the person was working in; any other value is dropped.
   // Answering from Inicio returns there; any other value is dropped.
   const fromHome = form.get("volver") === "inicio";
-  const url = `/confirmaciones?meeting=${value.meetingId}${form.get("ver") === "todos" ? "&ver=todos" : ""}`;
+  const url = toRespuestas
+    ? `/respuestas?tab=confirmar&meeting=${value.meetingId}`
+    : `/confirmaciones?meeting=${value.meetingId}${form.get("ver") === "todos" ? "&ver=todos" : ""}`;
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
   const { error } = await access.client.rpc("respond_assignments", {
@@ -49,6 +57,7 @@ export async function respondAssignments(form: FormData) {
     );
   for (const path of [
     "/confirmaciones",
+    "/respuestas",
     "/inicio",
     "/cronograma",
     "/calendario",
@@ -57,6 +66,7 @@ export async function respondAssignments(form: FormData) {
   ])
     revalidatePath(path);
   if (fromHome) redirect("/inicio");
+  if (toRespuestas) redirect(`${url}&ok=1`);
   redirect(
     `${url}&ok=1&guardada=${value.personId}#respuesta-${value.personId}`,
   );
@@ -68,7 +78,11 @@ export async function answerLiveReplacement(form: FormData) {
   const value = z
     .object({ request: z.uuid(), accept: z.enum(["yes", "no"]) })
     .safeParse(Object.fromEntries(form));
-  if (!value.success) redirect("/confirmaciones?error=guardar");
+  const back =
+    form.get("volver") === "respuestas"
+      ? "/respuestas?tab=confirmar&"
+      : "/confirmaciones?";
+  if (!value.success) redirect(`${back}error=guardar`);
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
   const { error } = await access.client.rpc("respond_live_replacement", {
@@ -76,5 +90,6 @@ export async function answerLiveReplacement(form: FormData) {
     p_accept: value.data.accept === "yes",
   });
   revalidatePath("/confirmaciones");
-  redirect(error ? "/confirmaciones?error=conflicto" : "/confirmaciones?ok=1");
+  revalidatePath("/respuestas");
+  redirect(error ? `${back}error=conflicto` : `${back}ok=1`);
 }

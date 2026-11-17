@@ -5981,3 +5981,17 @@ h3:has(> .pill) {
   width: 100%;
   margin-top: var(--space-4);
 }
+
+/* «Respuestas»: the pending number rides on each tab; the decline note sits once under the buttons. */
+.respuestas-count {
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--primary-bg);
+  color: var(--primary-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+}
+.respuestas-note {
+  margin: var(--space-3) 0 0;
+}

@@ -1,0 +1,365 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import { prerender } from "react-dom/static";
+
+const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
+vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("@/app/(interno)/confirmaciones/actions", () => ({
+  respondAssignments: vi.fn(),
+  answerLiveReplacement: vi.fn(),
+}));
+vi.mock("@/app/(interno)/disponibilidad/actions", () => ({
+  acceptOwnPersonSuggestion: vi.fn(),
+  createOwnPerson: vi.fn(),
+  linkOwnPerson: vi.fn(),
+  removeUnavailability: vi.fn(),
+  respondAvailability: vi.fn(),
+  addUnavailability: vi.fn(),
+}));
+vi.mock("@/components/availability/add-days-form", () => ({
+  AddDaysForm: () => null,
+}));
+vi.mock("@/components/feedback-form", () => ({
+  FeedbackForm: ({ requestId }: { requestId: string }) => `form-${requestId}`,
+}));
+vi.mock("@/components/submit-button", async () => {
+  const React = await import("react");
+  return {
+    SubmitButton: ({
+      children,
+      name,
+      value,
+    }: {
+      children: import("react").ReactNode;
+      name?: string;
+      value?: string;
+    }) => React.createElement("button", { name, value }, children),
+  };
+});
+import Respuestas from "../src/app/(interno)/respuestas/page";
+
+const me = "20000000-0000-4000-8000-000000000001";
+const other = "20000000-0000-4000-8000-000000000002";
+const culto = "10000000-0000-4000-8000-000000000001";
+const ensayo = "10000000-0000-4000-8000-000000000002";
+const pasado = "10000000-0000-4000-8000-000000000003";
+const fb = "70000000-0000-4000-8000-000000000001";
+
+type Row = {
+  id: string;
+  personId: string;
+  personName: string;
+  status: "pending" | "confirmed" | "unavailable";
+  activity?: string;
+};
+const snapshot = (id: string, title: string, date: string, rows: Row[]) => ({
+  meetingId: id,
+  title,
+  date,
+  assignments: rows.map((r) => ({
+    id: r.id,
+    status: r.status,
+    respondedAt: null,
+    personId: r.personId,
+    personName: r.personName,
+    teamName: "Cámara y video",
+    roleName: "Cámara 1",
+    activity: r.activity ?? "Puesto de la reunión",
+    declineReason: null,
+    history: [],
+  })),
+});
+const mine = (n: number, status: Row["status"]): Row => ({
+  id: `30000000-0000-4000-8000-00000000000${n}`,
+  personId: me,
+  personName: "Yo Ficticio",
+  status,
+});
+
+function setup(opts: {
+  meetings?: Record<string, ReturnType<typeof snapshot>>;
+  availability?: unknown[];
+  feedback?: unknown[];
+  person?: string | null;
+}) {
+  const meetings = opts.meetings ?? {};
+  m.rpc.mockImplementation(
+    async (name: string, args?: { p_meeting?: string }) => {
+      switch (name) {
+        case "confirmation_meetings":
+          return {
+            data: Object.values(meetings).map((s) => ({
+              id: s.meetingId,
+              title: s.title,
+              date: s.date,
+            })),
+            error: null,
+          };
+        case "get_meeting_confirmations":
+          return { data: meetings[args!.p_meeting!], error: null };
+        case "my_live_replacement_proposals":
+          return { data: [], error: null };
+        case "list_my_availability_requests":
+          return { data: opts.availability ?? [], error: null };
+        case "my_feedback_requests":
+          return { data: opts.feedback ?? [], error: null };
+        case "my_mentioned_feedback":
+          return { data: [], error: null };
+        case "feedback_request_mention_options":
+          return { data: [], error: null };
+        case "list_askable_teams":
+          return { data: [], error: null };
+        case "list_unavailability":
+          return { data: [], error: null };
+        case "has_permission":
+          return { data: false, error: null };
+        default:
+          return { data: null, error: { message: "unexpected " + name } };
+      }
+    },
+  );
+  const person = opts.person === undefined ? me : opts.person;
+  const query = (table: string) => {
+    const q: Record<string, unknown> = {
+      maybeSingle: async () => ({
+        data:
+          table === "profiles"
+            ? { person_id: person, display_name: "Cuenta Ficticia" }
+            : { first_name: "Yo", last_name: "Ficticio" },
+        error: null,
+      }),
+    };
+    for (const k of ["select", "eq", "order"]) q[k] = () => q;
+    return q;
+  };
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    user: { id: "u" },
+    client: { from: query, rpc: m.rpc },
+  });
+}
+const render = async (params: Record<string, string> = {}) => {
+  const { prelude } = await prerender(
+    await Respuestas({ searchParams: Promise.resolve(params) }),
+  );
+  return (await new Response(prelude).text()).replaceAll("<!-- -->", "");
+};
+const askedDate = (answer: "can" | "cannot" | "pending", day: string) => ({
+  team_id: "50000000-0000-4000-8000-000000000001",
+  team_name: "Música",
+  date: day,
+  answer,
+  auto_absence: false,
+  responded_at: answer === "pending" ? null : "2099-01-01T12:00:00Z",
+});
+const feedbackRequest = (submitted: boolean) => ({
+  id: fb,
+  meetingId: culto,
+  title: "Culto del 15 nov",
+  dueAt: "2026-11-01T10:00:00Z",
+  submittedAt: submitted ? "2026-11-02T10:00:00Z" : null,
+  category: submitted ? "all_good" : null,
+  comment: submitted ? "Salió bien" : null,
+});
+beforeEach(() => vi.resetAllMocks());
+
+it("shows the pending number on each tab and opens on Confirmar when it has something", async () => {
+  setup({
+    meetings: {
+      [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
+        mine(1, "pending"),
+      ]),
+      [ensayo]: snapshot(ensayo, "Ensayo general", "2099-11-25", [
+        mine(2, "pending"),
+      ]),
+    },
+    availability: [askedDate("pending", "2099-11-29")],
+    feedback: [feedbackRequest(false)],
+  });
+  const html = await render();
+  expect(html).toContain("<h1>Respuestas</h1>");
+  expect(html).toMatch(
+    /Confirmar<span class="respuestas-count">[^>]*> pendientes: <\/span>2</,
+  );
+  expect(html).toMatch(
+    /Disponibilidad<span class="respuestas-count">[^>]*> pendientes: <\/span>1</,
+  );
+  expect(html).toMatch(
+    /Feedback<span class="respuestas-count">[^>]*> pendientes: <\/span>1</,
+  );
+  expect(html).toMatch(
+    /<a aria-current="page" href="\/respuestas\?tab=confirmar"/,
+  );
+  expect(html).toContain("Culto del domingo");
+  expect(html).toContain("Ensayo general");
+  expect(html).not.toContain("Estás al día");
+});
+it("Confirmar: Confirmar / No puedo per card, the note once, no title and no Program tools", async () => {
+  setup({
+    meetings: {
+      [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
+        mine(1, "pending"),
+      ]),
+      [ensayo]: snapshot(ensayo, "Ensayo general", "2099-11-25", [
+        mine(2, "pending"),
+      ]),
+    },
+  });
+  const html = await render({ tab: "confirmar" });
+  expect(html.match(/>Confirmar<\/button>/g)).toHaveLength(2);
+  expect(html.match(/<summary>No puedo<\/summary>/g)).toHaveLength(2);
+  expect(
+    html.match(
+      /Si no podés, tu puesto queda libre y Producción busca a otra persona\./g,
+    ),
+  ).toHaveLength(1);
+  expect(html).not.toContain("¿Qué pasa si digo que no puedo?");
+  expect(html).not.toContain("Participantes");
+  expect(html).not.toContain("Gestionar puestos");
+  // The reason stays mandatory in this step.
+  expect(html).toContain("mínimo 3 caracteres");
+  expect(html).toContain('name="volver" value="respuestas"');
+});
+it("Confirmar: what is already answered goes under «Ya respondidas»", async () => {
+  setup({
+    meetings: {
+      [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
+        mine(1, "pending"),
+      ]),
+      [ensayo]: snapshot(ensayo, "Ensayo general", "2099-11-25", [
+        mine(2, "confirmed"),
+      ]),
+    },
+  });
+  const html = await render({ tab: "confirmar" });
+  const answered = html.indexOf("Ya respondidas");
+  expect(answered).toBeGreaterThan(html.indexOf("Culto del domingo"));
+  expect(html.indexOf("Ensayo general")).toBeGreaterThan(answered);
+  expect(html).toContain("✓ Confirmado");
+});
+it("Confirmar: past meetings are not offered unless a link asks for them", async () => {
+  setup({
+    meetings: {
+      [pasado]: snapshot(pasado, "Culto viejo", "2020-01-05", [
+        mine(3, "pending"),
+      ]),
+    },
+  });
+  expect(await render({ tab: "confirmar" })).not.toContain("Culto viejo");
+  expect(await render({ tab: "confirmar", meeting: pasado })).toContain(
+    "Culto viejo",
+  );
+});
+it("Confirmar: someone who answers for others gets a link to the management view", async () => {
+  setup({
+    meetings: {
+      [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
+        { ...mine(1, "pending"), personId: other, personName: "Ana Ficticia" },
+      ]),
+    },
+  });
+  const html = await render({ tab: "confirmar" });
+  expect(html).toContain(`href="/confirmaciones?meeting=${culto}"`);
+  expect(html).toContain("Responder por otras personas");
+  // Others' answers are not this person's to give here.
+  expect(html).not.toContain("Ana Ficticia");
+  expect(html).toContain("Estás al día");
+});
+it("opens on Disponibilidad when only that has something", async () => {
+  setup({ availability: [askedDate("pending", "2099-11-29")] });
+  const html = await render();
+  expect(html).toMatch(
+    /<a aria-current="page" href="\/respuestas\?tab=disponibilidad"/,
+  );
+  expect(html).toContain("¿Podés servir en estas fechas?");
+  expect(html).toContain(">Disponible<");
+  expect(html).toContain(">No disponible<");
+  expect(html).not.toContain("<h1>Disponibilidad</h1>");
+});
+it("Disponibilidad: pending dates carry the buttons, what was sent is read-only below", async () => {
+  setup({
+    availability: [
+      askedDate("pending", "2099-11-29"),
+      askedDate("can", "2099-12-06"),
+    ],
+  });
+  const html = await render({ tab: "disponibilidad" });
+  expect(html.match(/name="response"/g)).toHaveLength(2);
+  expect(html).toContain("Ya enviadas");
+  expect(html.indexOf("Ya enviadas")).toBeGreaterThan(
+    html.indexOf('name="response"'),
+  );
+  expect(html).toContain("Respuesta guardada");
+});
+it("opens on Feedback when only that has something, with the optional comment and the lists", async () => {
+  setup({
+    feedback: [
+      feedbackRequest(false),
+      {
+        ...feedbackRequest(true),
+        id: "70000000-0000-4000-8000-000000000002",
+        title: "Culto del 8 nov",
+      },
+    ],
+  });
+  const html = await render();
+  expect(html).toMatch(
+    /<a aria-current="page" href="\/respuestas\?tab=feedback"/,
+  );
+  expect(html).toContain(`form-${fb}`);
+  expect(html).toContain("Enviadas");
+  expect(html).toContain("Culto del 8 nov");
+  expect(html).not.toContain("Feedback donde te mencionaron");
+});
+it("says «Estás al día» with «Nada para responder.» when nothing waits anywhere", async () => {
+  setup({});
+  const html = await render();
+  expect(html).toContain("Estás al día");
+  expect(html).toContain("Nada para responder.");
+  expect(html).not.toMatch(/respuestas-count/);
+  expect(html).not.toMatch(/aria-current="page"/);
+});
+it("keeps working when the other tabs cannot be read", async () => {
+  setup({
+    meetings: {
+      [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
+        mine(1, "pending"),
+      ]),
+    },
+  });
+  const rpc = m.rpc.getMockImplementation()!;
+  m.rpc.mockImplementation(async (name: string, args?: never) =>
+    name === "list_my_availability_requests" || name === "my_feedback_requests"
+      ? { data: null, error: { message: "db" } }
+      : rpc(name, args),
+  );
+  const html = await render();
+  expect(html).toContain("Culto del domingo");
+  expect(html).not.toContain("Estás al día");
+});
+it("tells an account without a person how to link it", async () => {
+  setup({ person: null });
+  const html = await render({ tab: "confirmar" });
+  expect(html).toContain("Tu cuenta todavía no está vinculada a una persona");
+  expect(html).toContain('href="/respuestas?tab=disponibilidad"');
+});
+it("shows the saved and the error notices on the Confirmar tab", async () => {
+  setup({
+    meetings: {
+      [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
+        mine(1, "pending"),
+      ]),
+    },
+  });
+  expect(await render({ tab: "confirmar", ok: "1" })).toContain(
+    "Respuestas guardadas.",
+  );
+  expect(await render({ tab: "confirmar", error: "motivo" })).toContain(
+    "Contanos por qué no podés (mínimo 3 caracteres).",
+  );
+  expect(await render({ tab: "confirmar", error: "conflicto" })).toContain(
+    "Alguien cambió esta respuesta recién.",
+  );
+});

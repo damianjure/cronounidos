@@ -89,3 +89,19 @@ it("ignora cualquier otro valor de «volver»", async () => {
     `/confirmaciones?meeting=${meeting}&ok=1&guardada=${person}#respuesta-${person}`,
   );
 });
+
+it("responder desde Respuestas vuelve a la pestaña Confirmar, en éxito y en error", async () => {
+  await run(form({ volver: "respuestas" }));
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    `/respuestas?tab=confirmar&meeting=${meeting}&ok=1`,
+  );
+  m.rpc.mockResolvedValue({ error: { message: "boom" } });
+  await run(form({ volver: "respuestas" }));
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    `/respuestas?tab=confirmar&meeting=${meeting}&error=guardar`,
+  );
+  await run(form({ volver: "respuestas", status: "unavailable" }));
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    "/respuestas?tab=confirmar&error=motivo",
+  );
+});

@@ -5,7 +5,16 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
-import Availability from "../src/app/(interno)/disponibilidad/page";
+import {
+  AvailabilityView,
+  type AvailabilityQuery,
+} from "../src/components/respuestas/availability-view";
+
+const Availability = async ({
+  searchParams,
+}: {
+  searchParams: Promise<AvailabilityQuery>;
+}) => AvailabilityView({ access: await m.access(), query: await searchParams });
 
 const me = "00000000-0000-4000-8000-0000000000aa";
 const ana = "00000000-0000-4000-8000-0000000000b1";

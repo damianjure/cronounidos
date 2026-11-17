@@ -17,7 +17,7 @@ it("gives standalone text links a 44px touch target", () => {
   );
   for (const file of [
     "src/app/(interno)/inicio/page.tsx",
-    "src/app/(interno)/feedback/page.tsx",
+    "src/components/respuestas/feedback-view.tsx",
   ])
     expect(read(file)).toContain('className="touch-link"');
 });

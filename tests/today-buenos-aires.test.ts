@@ -33,7 +33,7 @@ describe("«hoy» is the Buenos Aires day, not the UTC day (acta L1564)", () => 
   // without a database, so the guard checks they take «hoy» from the shared
   // helper instead of slicing the UTC ISO string.
   const pages = [
-    "src/app/(interno)/disponibilidad/page.tsx",
+    "src/components/respuestas/availability-view.tsx",
     "src/app/(interno)/disponibilidad/equipo/page.tsx",
     "src/app/(interno)/pedidos/page.tsx",
     "src/app/(interno)/repertorio/page.tsx",

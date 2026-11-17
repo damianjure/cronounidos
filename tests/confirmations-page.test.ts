@@ -91,7 +91,22 @@ beforeEach(() => {
   m.access.mockResolvedValue({
     state: "approved",
     orgId: "org",
-    client: { rpc: m.rpc },
+    user: { id: "u" },
+    client: {
+      rpc: m.rpc,
+      // The viewer's own person is nobody in these meetings: they manage others.
+      from: () => ({
+        select: () => ({
+          eq: () => ({
+            maybeSingle: () =>
+              Promise.resolve({
+                data: { person_id: "30000000-0000-4000-8000-000000000009" },
+                error: null,
+              }),
+          }),
+        }),
+      }),
+    },
   });
 });
 
@@ -368,18 +383,39 @@ function noMeetings(personId: string | null, readError = false) {
     },
   });
 }
-it("tells an account without a linked person how to link it instead of promising assignments", async () => {
+// Answering for yourself lives in «Respuestas»: without other people to answer
+// for, this route sends the visit (and its notice) to the Confirmar tab.
+const redirectTarget = async (query: Record<string, string> = {}) => {
+  try {
+    await Confirmations({ searchParams: Promise.resolve(query) });
+  } catch (error) {
+    return String((error as { digest?: string }).digest ?? error);
+  }
+  return null;
+};
+it("sends an account without a linked person to the Confirmar tab", async () => {
   noMeetings(null);
-  const html = await render();
-  expect(html).not.toContain("la vas a ver acá");
-  expect(html).toContain("Tu cuenta todavía no está vinculada a una persona");
-  expect(html).toContain('href="/disponibilidad"');
+  expect(await redirectTarget()).toContain("/respuestas?tab=confirmar");
 });
-it("keeps the promise for a linked account, and when the link is unknown", async () => {
-  noMeetings("30000000-0000-4000-8000-000000000009");
-  expect(await render()).toContain("la vas a ver acá");
-  noMeetings(null, true);
-  const html = await render();
-  expect(html).toContain("la vas a ver acá");
-  expect(html).not.toContain("todavía no está vinculada");
+it("sends a person who only answers for themself to Respuestas, keeping meeting and notice", async () => {
+  setup([
+    assignment(
+      1,
+      "30000000-0000-4000-8000-000000000009",
+      "Yo Ficticio",
+      "pending",
+    ),
+  ]);
+  const target = await redirectTarget({
+    meeting: meetingId,
+    ok: "1",
+    error: "motivo",
+  });
+  expect(target).toContain(
+    `/respuestas?tab=confirmar&meeting=${meetingId}&ok=1&error=motivo`,
+  );
+});
+it("keeps the management view for someone who can answer for others", async () => {
+  setup([assignment(1, ana, "Ana Ficticia", "pending")]);
+  expect(await redirectTarget()).toBeNull();
 });

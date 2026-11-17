@@ -1,191 +1,27 @@
 import { SavedNotice } from "@/components/confirmations/saved-notice";
-import { DeclineForm } from "@/components/confirmations/decline-form";
 import Link from "next/link";
 import { dateLabel, dateTimeLabel, shortDateLabel } from "@/lib/date-label";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
-import { SubmitButton } from "@/components/submit-button";
 import {
   confirmationLabels,
   confirmationMeetingList,
   confirmationSnapshot,
-  expectedRows,
   groupByPerson,
   needsResponse,
   personStatus,
   MEETING_POST,
   splitRows,
   summarize,
-  topActionRows,
-  type ConfirmationRow,
 } from "@/lib/confirmations/model";
-import { OverflowMenu } from "@/components/overflow-menu";
-import { answerLiveReplacement, respondAssignments } from "./actions";
-
-function ResponseForm({
-  meetingId,
-  personId,
-  rows,
-  showAll = false,
-}: {
-  meetingId: string;
-  personId: string;
-  rows: ConfirmationRow[];
-  showAll?: boolean;
-}) {
-  const hidden = (
-    <>
-      {showAll && <input type="hidden" name="ver" value="todos" />}
-      <input type="hidden" name="meetingId" value={meetingId} />
-      <input type="hidden" name="personId" value={personId} />
-      <input
-        type="hidden"
-        name="expected"
-        value={JSON.stringify(expectedRows(rows))}
-      />
-    </>
-  );
-  const status = rows[0]?.status;
-  const lastEvent = rows[0]?.history.at(-1);
-  const revertsLastResponse =
-    lastEvent &&
-    lastEvent.status === status &&
-    lastEvent.previousStatus === "pending";
-  return (
-    <div className="editor-toolbar">
-      <form action={respondAssignments} className="editor-toolbar">
-        {hidden}
-        {status === "confirmed" ? (
-          <button
-            type="button"
-            className="button button-outline"
-            disabled
-            aria-label="Estado actual: Confirmado"
-          >
-            ✓ Confirmado
-          </button>
-        ) : (
-          <SubmitButton name="status" value="confirmed" variant="outline">
-            Confirmar
-          </SubmitButton>
-        )}
-        {status !== "pending" && (
-          <SubmitButton name="status" value="pending" variant="outline">
-            {revertsLastResponse ? "Deshacer" : "Volver a pendiente"}
-          </SubmitButton>
-        )}
-      </form>
-      {/* Declining always carries a reason the leader can read. */}
-      {status === "unavailable" ? (
-        <button
-          type="button"
-          className="button button-outline"
-          disabled
-          aria-label="Estado actual: No disponible"
-        >
-          No disponible
-        </button>
-      ) : (
-        <DeclineForm hidden={hidden} />
-      )}
-    </div>
-  );
-}
-
-// One set of answers per person, covering every assignment they have in the
-// meeting. The less common ones live in the menu.
-// E18 T14 (S12): the meeting post is confirmed once; specific activities are
-// answered one by one. Only when a person has both kinds does the top action
-// cover the meeting posts alone.
-function PersonActions({
-  meetingId,
-  person,
-  showAll,
-}: {
-  meetingId: string;
-  person: { personId: string; name: string; rows: ConfirmationRow[] };
-  showAll: boolean;
-}) {
-  const scoped = topActionRows(person.rows);
-  const hidden = (
-    <>
-      {showAll && <input type="hidden" name="ver" value="todos" />}
-      <input type="hidden" name="meetingId" value={meetingId} />
-      <input type="hidden" name="personId" value={person.personId} />
-      <input
-        type="hidden"
-        name="expected"
-        value={JSON.stringify(expectedRows(scoped))}
-      />
-    </>
-  );
-  const single = scoped.length === 1 ? scoped[0] : null;
-  const lastEvent = single?.history.at(-1);
-  const canUndo =
-    single &&
-    single.status !== "pending" &&
-    lastEvent &&
-    lastEvent.status === single.status &&
-    lastEvent.previousStatus === "pending";
-  return (
-    <div className="person-actions">
-      <form action={respondAssignments} className="editor-toolbar">
-        {hidden}
-        {scoped.every((row) => row.status === "confirmed") ? (
-          <button
-            type="button"
-            className="button button-outline"
-            disabled
-            aria-label="Estado actual: Confirmado"
-          >
-            ✓ Confirmado
-          </button>
-        ) : (
-          <SubmitButton name="status" value="confirmed" variant="outline">
-            Confirmar
-          </SubmitButton>
-        )}
-        {canUndo && (
-          <SubmitButton name="status" value="pending" variant="outline">
-            Deshacer
-          </SubmitButton>
-        )}
-      </form>
-      {/* Declining always carries a reason the leader can read. */}
-      {scoped.every((row) => row.status === "unavailable") ? (
-        <button
-          type="button"
-          className="button button-outline"
-          disabled
-          aria-label="Estado actual: No disponible"
-        >
-          No disponible
-        </button>
-      ) : (
-        <DeclineForm hidden={hidden} />
-      )}
-      <OverflowMenu label={`Más opciones de ${person.name}`}>
-        <form action={respondAssignments}>
-          {hidden}
-          <SubmitButton name="status" value="pending" variant="ghost">
-            Volver a pendiente
-          </SubmitButton>
-        </form>
-      </OverflowMenu>
-    </div>
-  );
-}
-
-function activitiesLabel(count: number) {
-  return `${count} ${count === 1 ? "actividad" : "actividades"}`;
-}
-function rolesLabel(rows: ConfirmationRow[]) {
-  const names = [
-    ...new Set(rows.map((row) => row.roleName ?? row.teamName).filter(Boolean)),
-  ];
-  return names.length ? names.join(", ") : "Sin rol";
-}
+import {
+  PersonActions,
+  ResponseForm,
+  activitiesLabel,
+  rolesLabel,
+} from "@/components/confirmations/response-forms";
+import { answerLiveReplacement } from "./actions";
 
 function tabHref(meetingId: string, showAll: boolean) {
   return `/confirmaciones?meeting=${meetingId}${showAll ? "&ver=todos" : ""}`;
@@ -242,17 +78,22 @@ export default async function Confirmations({
       throw new Error("No se pudieron verificar los permisos de puestos.");
     canStaff = staff.data === true;
   }
-  // Nothing to answer: say why. An account without a person never gets
-  // assignments, so promising them would be false. A failed read keeps the
-  // usual text.
-  let unlinked = false;
-  if (!snapshot) {
-    const own = await access.client
-      .from("profiles")
-      .select("person_id")
-      .eq("user_id", access.user.id)
-      .maybeSingle();
-    unlinked = !own.error && !own.data?.person_id;
+  // Answering for yourself lives in «Respuestas»; this screen stays for whoever
+  // can also answer for other people in the meeting (it groups by person).
+  const own = await access.client
+    .from("profiles")
+    .select("person_id")
+    .eq("user_id", access.user.id)
+    .maybeSingle();
+  const ownPersonId = own.error ? null : (own.data?.person_id ?? null);
+  const managesOthers =
+    !!snapshot && snapshot.assignments.some((a) => a.personId !== ownPersonId);
+  if (!managesOthers) {
+    const forwarded = new URLSearchParams({ tab: "confirmar" });
+    if (query.meeting) forwarded.set("meeting", query.meeting);
+    if (query.ok) forwarded.set("ok", query.ok);
+    if (query.error) forwarded.set("error", query.error);
+    redirect(`/respuestas?${forwarded}`);
   }
   const longDate = snapshot ? dateLabel(snapshot.date) : "";
   const shortLongDate = longDate.replace(/ de \d{4}$/, "");
@@ -349,25 +190,6 @@ export default async function Confirmations({
           );
         })}
       </nav>
-      {!snapshot && unlinked && (
-        <section className="panel empty">
-          <h2>Tu cuenta todavía no está vinculada a una persona</h2>
-          <p className="muted">
-            Sin ese vínculo no te podemos mostrar tus asignaciones.
-          </p>
-          <Link className="button button-outline" href="/disponibilidad">
-            Vincular mi cuenta
-          </Link>
-        </section>
-      )}
-      {!snapshot && !unlinked && (
-        <section className="panel empty">
-          <h2>No tenés nada para responder</h2>
-          <p className="muted">
-            Cuando te asignen en una reunión, la vas a ver acá.
-          </p>
-        </section>
-      )}
       {snapshot && (
         <>
           <h2>

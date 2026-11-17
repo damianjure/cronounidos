@@ -20,7 +20,13 @@ vi.mock("@/components/feedback-form", async () => {
       ),
   };
 });
-import Feedback from "../src/app/(interno)/feedback/page";
+import { FeedbackView } from "../src/components/respuestas/feedback-view";
+
+const Feedback = async ({
+  searchParams,
+}: {
+  searchParams: Promise<{ ok?: string; error?: string }>;
+}) => FeedbackView({ access: await m.access(), query: await searchParams });
 
 const uuid = (n: number) =>
   `70000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
