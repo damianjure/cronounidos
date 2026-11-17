@@ -443,3 +443,7 @@ Origen: [wireframe-menu.html](informes/wireframe-menu.html), [wireframe-cancione
 - [ ] **Contenidos por reunión** (próximas y pasadas): dibujar, y revisar permisos antes de unir Canciones con Contenidos.
 - [ ] **Decidir** Inicio en tres grupos, Mis respuestas y la reunión por momento (wireframes mostrados, sin aprobar).
 - [ ] **Vocabulario y mensajes:** unificar «reintentá», «Confirmar / No puedo», «reunión» y «En vivo»; corregir «Buscala en Reuniones» (`cronograma/actions.ts:251` y `:445`); sacar «Supabase», «Auth» y «membresía» de pantallas de uso normal. **Decisiones del propietario:** «equipo» o «área», y «Administración».
+
+- [~] **Enlaces en el bloque del cronograma:** fila «+ Pegar un enlace» dentro de «Recursos y enlaces» (siempre cerrada), que crea el recurso y lo vincula al bloque. Verificar permisos antes. *(16/11/2026; `catalog-choices.tsx` y `detail-panel.tsx`.)*
+- [ ] **Diapositivas del mensaje** (`messages.slides_url`) y **nota del recurso** (`resources.note`): dos columnas aditivas. Pendiente aprobación del wireframe.
+- [ ] **Contenidos «Por reunión» y «Catálogo»** con «Usada en…» y el filtro «Con faltantes». Pendiente aprobación del wireframe.

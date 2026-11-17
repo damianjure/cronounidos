@@ -863,3 +863,12 @@ Origen: [textos-antes-despues.html](informes/textos-antes-despues.html), [wirefr
 - **Contenidos (propuesto, sin wireframe):** dos vistas, «Por reunión» (próximas y pasadas, ordenadas por fecha de reunión) y «Catálogo» (lo de hoy). Falta dibujarlo y confirmar permisos al unir Canciones con Contenidos (`can_write_music` frente a las reglas de reuniones).
 - **Mostrados y sin decidir:** Inicio en tres grupos (Ahora, Para vos, Después), Mis respuestas como pantalla con pestañas y la reunión por momento (Armar, En vivo, Cierre).
 - **Vocabulario a unificar (propuesto):** un solo reintento («Reintentá»), un solo par de respuestas («Confirmar» / «No puedo»), una palabra por cosa («reunión», «En vivo»). Decisiones abiertas del propietario: «equipo» o «área», y cómo se escribe «Administración».
+
+### Contenidos y enlaces — 16/11/2026
+
+Origen: [wireframe-contenidos.html](informes/wireframe-contenidos.html) y [wireframe-enlaces.html](informes/wireframe-enlaces.html). Aún sin aplicar.
+
+- **Decidido por el propietario:** la sección «Recursos y enlaces» del bloque queda **siempre cerrada**; se abre tocándola y «+ Pegar un enlace» es su primera fila (enlace, título y nota opcional).
+- **Pedido por el propietario (diseño en revisión):** pegar enlaces en el Mensaje (diapositivas de Canva), en los Recursos (con título y nota) y directo en los bloques del cronograma (por ejemplo, un video en Bienvenida o en Cierre).
+- **Propuesto, sin confirmar:** «Sin enlace» es solo informativo y no cuenta en «Con faltantes»; «video» se carga como «Enlace» con título, sin tipo nuevo; Canciones sigue como pantalla propia porque Contenidos exige permiso de editor de reuniones y Música no lo tiene.
+- **Por verificar antes de construir:** si crear un recurso desde el bloque usa la misma regla de permisos de la base que Contenidos.
