@@ -6,6 +6,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Seguridad · puerta de ensayos privados en 24 funciones — 16/11/2026
+Migraciones `20261204090000`, `20261204100000` y `20261204110000` aplicadas en producción (`db push --include-all`; solo faltaban esas tres). La última parchea 24 funciones de vivo, repertorio, observaciones, participación, letras y disponibilidad con `private.rehearsal_ok`: sin ella, un permiso general bastaba para leer o tomar el control de un ensayo ajeno conociendo su id. `rls-reviewer` sin hallazgos graves; en producción las funciones muestrean con la puerta y `anon` no puede ejecutarlas. **Falta:** cobertura de prueba de 12 de las 24 funciones y una guarda estática que falle si un lookup a `public.meetings` no pasa por `rehearsal_ok`.
+
 ### UX · carga, jerarquía de Inicio y pestañas — 16/11/2026
 Esqueletos de carga con el tamaño real, sin destello bajo 150 ms y con aviso a los 8 s y reintento a los 20 s (`PageSkeleton`, `LoadingRegion`). Inicio: la próxima reunión es la única tarjeta de énfasis con el único botón sólido, y el resto va en secciones planas. Pestañas con subrayado en vez de píldoras. Disponibilidad: espacio bajo el botón y pista «Elegí una fecha» en pantallas táctiles. Visto en Android (Brave, Supabase local) con administrador, responsable e integrante; `npm run check` en verde. **No visto:** modo claro, esqueletos en pantalla real, pastor/producción/suplente, Calendario, Confirmaciones y En vivo. Pendiente aparte: unificar radio y velo de modales y mover el toast debajo del encabezado.
 
