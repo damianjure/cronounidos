@@ -921,4 +921,4 @@ Origen: [wireframe-mi-cuenta.html](informes/wireframe-mi-cuenta.html). Aún sin 
 
 - **Propuesto, sin aprobar:** una pantalla «Mi cuenta» con cinco bloques (Mis datos, Equipos y función, Entrar a la aplicación, Avisos y recordatorios, Este dispositivo) y «Cerrar sesión». Reúne «Más → Tu cuenta», «Tus datos», «Cambiar contraseña» y «Configuración». «Más» tiene un solo ítem «Mi cuenta» y «Avisos».
 - **Propuesto:** se saca la zona horaria (no es editable), el subtítulo «Tu espacio de trabajo, a tu manera.» y otros textos decorativos; «Estado del sistema» va a Administración → Diagnóstico. El primer ingreso («Completá tus datos») no cambia.
-- **A verificar antes de construir:** dónde queda «Agenda pública»; el texto de las dos casillas del perfil; que las rutas viejas redirijan.
+- **A verificar antes de construir:** dónde queda «Agenda pública»; que las rutas viejas redirijan.
