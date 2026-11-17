@@ -37,7 +37,10 @@ export type PersonCreateOptions = {
   // them is offered as «Usar esta persona» before a duplicate is created.
   people?: PersonMatchCandidate[];
 };
-export function PersonCreatePanel(options: PersonCreateOptions) {
+export function PersonCreatePanel({
+  label = "Agregar persona",
+  ...options
+}: PersonCreateOptions & { label?: string }) {
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [version, setVersion] = useState(0);
@@ -63,10 +66,10 @@ export function PersonCreatePanel(options: PersonCreateOptions) {
   return (
     <>
       <Button variant="outline" onClick={() => sheet.openRoot("create")}>
-        Agregar persona
+        {label}
       </Button>
       {sheet.current && (
-        <DetailSheet title="Agregar persona" onClose={() => sheet.close()}>
+        <DetailSheet title={label} onClose={() => sheet.close()}>
           <PersonCreateForm
             key={version}
             {...options}

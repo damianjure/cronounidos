@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { saveAccessInput } from "@/lib/area-roles";
+import { fichaPath, withFlag } from "@/lib/personas-tabs";
 
 const expectedMap = z.record(z.uuid(), z.string());
 function expectedRoles(raw: FormDataEntryValue | null) {
@@ -33,8 +34,8 @@ export async function saveMemberAccess(form: FormData) {
     const user = z.uuid().safeParse(form.get("userId"));
     redirect(
       user.success
-        ? `/administracion/personas/${user.data}?error=datos`
-        : "/administracion/personas?error=datos",
+        ? withFlag(fichaPath(null, user.data), "error=datos")
+        : "/personas?view=por-aprobar&error=datos",
     );
   }
   const p = parsed.data;
@@ -56,17 +57,21 @@ export async function saveMemberAccess(form: FormData) {
         p_expected: expected,
       })
     : await c.rpc("save_member_access", args);
+  const ficha = fichaPath(p.personId ?? null, p.userId);
   if (error)
     redirect(
-      `/administracion/personas/${p.userId}?error=${
-        error.message.includes("Too many responsibles")
-          ? "limite"
-          : error.message.includes("Roles changed")
-            ? "cambio"
-            : "ficha"
-      }`,
+      withFlag(
+        ficha,
+        `error=${
+          error.message.includes("Too many responsibles")
+            ? "limite"
+            : error.message.includes("Roles changed")
+              ? "cambio"
+              : "ficha"
+        }`,
+      ),
     );
-  redirect(`/administracion/personas/${p.userId}?ok=ficha`);
+  redirect(withFlag(ficha, "ok=ficha"));
 }
 
 /** Admin «Eliminar cuenta»: desactivación definitiva; exige la confirmación explícita. */
@@ -86,8 +91,8 @@ export async function deleteMemberAccount(form: FormData) {
     const user = z.uuid().safeParse(form.get("userId"));
     redirect(
       user.success
-        ? `/administracion/personas/${user.data}?error=eliminar-confirmar`
-        : "/administracion/personas?error=datos",
+        ? withFlag(fichaPath(null, user.data), "error=eliminar-confirmar")
+        : "/personas?view=por-aprobar&error=datos",
     );
   }
   const p = parsed.data;
@@ -97,6 +102,6 @@ export async function deleteMemberAccount(form: FormData) {
     p_user: p.userId,
     p_confirm: true,
   });
-  if (error) redirect(`/administracion/personas/${p.userId}?error=eliminar`);
-  redirect("/administracion/personas?ok=eliminada");
+  if (error) redirect(withFlag(fichaPath(null, p.userId), "error=eliminar"));
+  redirect("/personas?ok=eliminada");
 }

@@ -9,7 +9,8 @@ vi.mock("next/navigation", () => ({
     throw new Error("404");
   }),
 }));
-import AdminMemberCard from "../src/app/(interno)/administracion/personas/[userId]/page";
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+import { AccessBlock } from "../src/components/personas/access-block";
 
 const USER = "11111111-1111-4111-8111-111111111111";
 const ACTIVE = "22222222-2222-4222-8222-222222222222";
@@ -79,9 +80,11 @@ beforeEach(() => {
 // form, otherwise saving silently deletes them (a Responsable included).
 it("keeps the roles in archived teams in the form so saving does not delete them", async () => {
   const html = renderToStaticMarkup(
-    await AdminMemberCard({
-      params: Promise.resolve({ userId: USER }),
-      searchParams: Promise.resolve({}),
+    await AccessBlock({
+      client: { rpc: m.rpc, from: builder } as never,
+      orgId: "org",
+      viewerId: "99999999-9999-4999-8999-999999999999",
+      userId: USER,
     }),
   );
   expect(html).toContain(`name="area:${ARCHIVED}"`);
@@ -97,9 +100,11 @@ it("keeps the roles in archived teams in the form so saving does not delete them
 // form is hidden until the real effects can be shown.
 const renderCard = async () =>
   renderToStaticMarkup(
-    await AdminMemberCard({
-      params: Promise.resolve({ userId: USER }),
-      searchParams: Promise.resolve({}),
+    await AccessBlock({
+      client: { rpc: m.rpc, from: builder } as never,
+      orgId: "org",
+      viewerId: "99999999-9999-4999-8999-999999999999",
+      userId: USER,
     }),
   );
 const previewAnswer = (answer: { data: unknown; error: unknown }) =>

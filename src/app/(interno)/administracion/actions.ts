@@ -1,6 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
+import { safeReturn, withFlag } from "@/lib/personas-tabs";
 import { isOrgAdminGrant, remainingAdmins } from "@/lib/last-admin";
 import {
   approveMemberInput,
@@ -9,6 +10,12 @@ import {
   memberInput,
   revokeInput,
 } from "@/lib/auth-validation";
+// Where an account action lands: the ficha or «Por aprobar» it came from (a
+// fixed shape, see safeReturn), otherwise «/administracion», which forwards the
+// notice to the tab that now holds it.
+function back(form: FormData, flag: string): never {
+  redirect(withFlag(safeReturn(form.get("ret"), "/administracion"), flag));
+}
 export async function approveMember(form: FormData) {
   const parsed = approveMemberInput.safeParse({
     orgId: form.get("orgId"),
@@ -16,7 +23,7 @@ export async function approveMember(form: FormData) {
     role: form.get("role"),
     teamId: form.get("teamId"),
   });
-  if (!parsed.success) redirect("/administracion?error=datos");
+  if (!parsed.success) back(form, "error=datos");
   const p = parsed.data;
   const c = await requireAdmin(p.orgId);
   const { error } = await c.rpc("approve_member", {
@@ -25,8 +32,8 @@ export async function approveMember(form: FormData) {
     p_role: p.role,
     p_team: p.teamId,
   });
-  if (error) redirect("/administracion?error=aprobacion");
-  redirect("/administracion?ok=aprobado");
+  if (error) back(form, "error=aprobacion");
+  back(form, "ok=aprobado");
 }
 export async function linkPerson(form: FormData) {
   const parsed = linkPersonInput.safeParse({
@@ -34,7 +41,7 @@ export async function linkPerson(form: FormData) {
     userId: form.get("userId"),
     personId: form.get("personId"),
   });
-  if (!parsed.success) redirect("/administracion?error=datos");
+  if (!parsed.success) back(form, "error=datos");
   const p = parsed.data;
   const c = await requireAdmin(p.orgId);
   const { error } = await c.rpc("link_member_person", {
@@ -42,15 +49,15 @@ export async function linkPerson(form: FormData) {
     p_user: p.userId,
     p_person: p.personId,
   });
-  if (error) redirect("/administracion?error=persona");
-  redirect("/administracion?ok=persona");
+  if (error) back(form, "error=persona");
+  back(form, "ok=persona");
 }
 export async function suspendMember(form: FormData) {
   const parsed = memberInput.safeParse({
     orgId: form.get("orgId"),
     userId: form.get("userId"),
   });
-  if (!parsed.success) redirect("/administracion?error=datos");
+  if (!parsed.success) back(form, "error=datos");
   const p = parsed.data;
   const c = await requireAdmin(p.orgId);
   const { error } = await c.rpc("set_member_status", {
@@ -58,8 +65,8 @@ export async function suspendMember(form: FormData) {
     p_user: p.userId,
     p_status: "suspended",
   });
-  if (error) redirect("/administracion?error=suspension");
-  redirect("/administracion?ok=suspendido");
+  if (error) back(form, "error=suspension");
+  back(form, "ok=suspendido");
 }
 export async function grantPermission(form: FormData) {
   const parsed = grantInput.safeParse({
@@ -68,7 +75,7 @@ export async function grantPermission(form: FormData) {
     teamId: form.get("teamId"),
     permission: form.get("permission"),
   });
-  if (!parsed.success) redirect("/administracion?error=datos");
+  if (!parsed.success) back(form, "error=datos");
   const p = parsed.data;
   const c = await requireAdmin(p.orgId);
   const {
@@ -82,15 +89,15 @@ export async function grantPermission(form: FormData) {
     permission: p.permission,
     granted_by: user.id,
   });
-  if (error) redirect("/administracion?error=permiso");
-  redirect("/administracion?ok=permiso");
+  if (error) back(form, "error=permiso");
+  back(form, "ok=permiso");
 }
 export async function revokePermission(form: FormData) {
   const parsed = revokeInput.safeParse({
     orgId: form.get("orgId"),
     grantId: form.get("grantId"),
   });
-  if (!parsed.success) redirect("/administracion?error=datos");
+  if (!parsed.success) back(form, "error=datos");
   const p = parsed.data;
   const c = await requireAdmin(p.orgId);
   // The grant is read first: removing the last administration grant would lock
@@ -101,11 +108,10 @@ export async function revokePermission(form: FormData) {
     .eq("id", p.grantId)
     .eq("org_id", p.orgId)
     .maybeSingle();
-  if (target.error || !target.data) redirect("/administracion?error=revocar");
+  if (target.error || !target.data) back(form, "error=revocar");
   // Grants derived from an area role follow that role (ADM-3): revoking one
   // here would leave a Responsable unable to manage their team.
-  if (target.data.source === "area_role")
-    redirect("/administracion?error=derivado");
+  if (target.data.source === "area_role") back(form, "error=derivado");
   if (isOrgAdminGrant(target.data)) {
     const admins = await c
       .from("permission_grants")
@@ -113,7 +119,7 @@ export async function revokePermission(form: FormData) {
       .eq("org_id", p.orgId)
       .eq("permission", "administer")
       .is("team_id", null);
-    if (admins.error) redirect("/administracion?error=revocar");
+    if (admins.error) back(form, "error=revocar");
     const ids = [...new Set((admins.data ?? []).map((g) => g.subject_user_id))];
     const approved = await c
       .from("memberships")
@@ -121,19 +127,19 @@ export async function revokePermission(form: FormData) {
       .eq("org_id", p.orgId)
       .eq("status", "approved")
       .in("user_id", ids);
-    if (approved.error) redirect("/administracion?error=revocar");
+    if (approved.error) back(form, "error=revocar");
     const left = remainingAdmins(
       admins.data ?? [],
       new Set((approved.data ?? []).map((r) => r.user_id as string)),
       p.grantId,
     );
-    if (left === 0) redirect("/administracion?error=ultimo-admin");
+    if (left === 0) back(form, "error=ultimo-admin");
   }
   const { error } = await c
     .from("permission_grants")
     .delete()
     .eq("id", p.grantId)
     .eq("org_id", p.orgId);
-  if (error) redirect("/administracion?error=revocar");
-  redirect("/administracion?ok=revocado");
+  if (error) back(form, "error=revocar");
+  back(form, "ok=revocado");
 }

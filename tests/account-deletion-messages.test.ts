@@ -20,9 +20,8 @@ vi.mock("@/components/submit-button", async () => {
       React.createElement("button", null, children),
   };
 });
-vi.mock("@/components/admin/admin-tabs", () => ({ AdminTabs: () => null }));
-import AdminPeople from "../src/app/(interno)/administracion/personas/page";
-import AdminMemberCard from "../src/app/(interno)/administracion/personas/[userId]/page";
+import { PersonasNotices } from "../src/components/personas/notices";
+import { AccessBlock } from "../src/components/personas/access-block";
 
 const user = "11111111-1111-4111-8111-111111111111";
 const chain = (table: string) => {
@@ -83,21 +82,35 @@ const html = async (el: Promise<React.ReactElement | null>) => {
 };
 
 it("R-21: Personas confirms a deleted account after the redirect", async () => {
-  const out = await html(
-    AdminPeople({ searchParams: Promise.resolve({ ok: "eliminada" }) }),
-  );
+  const out = await html(Promise.resolve(PersonasNotices({ ok: "eliminada" })));
   expect(out).toContain("Cuenta eliminada");
   expect(out).toContain('role="status"');
-  const plain = await html(AdminPeople({ searchParams: Promise.resolve({}) }));
+  const plain = await html(Promise.resolve(PersonasNotices({})));
   expect(plain).not.toContain("Cuenta eliminada.");
 });
 
 it("R-22: «forma de ingreso» agrees in number", async () => {
   const card = () =>
     html(
-      AdminMemberCard({
-        params: Promise.resolve({ userId: user }),
-        searchParams: Promise.resolve({}),
+      AccessBlock({
+        client: {
+          rpc: async (name: string) =>
+            name === "account_deletion_preview"
+              ? {
+                  data: {
+                    removes_login: true,
+                    identities: m.identities,
+                    future_assignments: 0,
+                    open_tasks: 0,
+                  },
+                  error: null,
+                }
+              : { data: true, error: null },
+          from: (t: string) => chain(t),
+        } as never,
+        orgId: "org",
+        viewerId: "admin-user",
+        userId: user,
       }),
     );
   expect(await card()).toContain("se quita 1 forma de ingreso");

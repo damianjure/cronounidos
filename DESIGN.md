@@ -114,6 +114,10 @@ El propietario pidió aumentar **solo la fuente de «Abrir reunión»**, sin agr
 
 Una sola pantalla (`/cuenta`) con cinco bloques en este orden: Mis datos, Equipos y función, Entrar a la aplicación, Avisos y recordatorios, Este dispositivo; «Cerrar sesión» al final. Reemplaza a Configuración, «Cambiar contraseña» y «Tus datos» (las rutas viejas redirigen; el primer ingreso «Completá tus datos» no cambia). La contraseña vive plegada («Agregar» o «Cambiar»). «Probar vista móvil» sigue solo en computadora, dentro de «Este dispositivo». No hay zona horaria, subtítulo decorativo ni explicaciones de lo que el título ya dice; «Estado del sistema» queda solo en Administración → Diagnóstico.
 
+### Personas y equipos — 17/11/2026
+
+Una sola pantalla (`/personas`) con cuatro pestañas: Personas, Equipos, Por aprobar (con el número de pendientes) e Invitaciones. «Por aprobar» y «Invitaciones» solo las ve Admin; quien no puede usar una pestaña no la ve (nunca una vacía), y con una sola no hay barra. «Por aprobar» lista cada solicitud con «Revisar» (abre su ficha) y «Rechazar» (con confirmación). «Invitaciones» conserva los estados «Invitación enviada», «Esperando que active su cuenta» y «Acceso aprobado» y el «Invitar a alguien», con una sola frase: «Quien recibe una invitación entra directo; sin invitación, la cuenta queda por aprobar.» Una ficha por persona (`/personas/<id>`) con tres bloques: Contacto, Equipos y rol («El rol no da permisos.») y Acceso (solo Admin); «Permisos finos» y «Eliminar cuenta» van plegados en «Avanzado». Administración queda con Reportes, Historial y Diagnóstico. Se sacan los textos que repiten el título o explican lo obvio. Las rutas viejas (`/administracion`, `/administracion/personas` y su ficha) redirigen a la pestaña o ficha correspondiente.
+
 ### Jerarquías aprobadas por superficie
 
 | Superficie | Qué manda | Qué acompaña |

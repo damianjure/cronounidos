@@ -892,12 +892,12 @@ Origen: [wireframe-respuestas.html](informes/wireframe-respuestas.html). Aún si
 
 ### Personas y equipos — 16/11/2026
 
-Origen: [wireframe-personas.html](informes/wireframe-personas.html). Aún sin aplicar; wireframe aprobado por el propietario el 16/11/2026.
+Origen: [wireframe-personas.html](informes/wireframe-personas.html). Aplicado en `/personas` (paso 5 del plan de obra); el menú se repunta en el paso 12. Wireframe aprobado por el propietario el 16/11/2026.
 
 - **Aprobado con el wireframe:** una sola pantalla «Personas y equipos» con cuatro pestañas (Personas, Equipos, Por aprobar, Invitaciones). Hoy aprobar e invitar está repartido entre `/personas` (pestaña Accesos), `/administracion` (Accesos) y `/administracion/personas`, más una ficha aparte. Administración queda con Reportes, Historial y Diagnóstico.
 - **Aprobado:** una ficha por persona con tres bloques (Contacto, Equipos y rol, Acceso) y «Permisos finos» plegado en «Avanzado».
 - **Aprobado:** se sacan los textos que repiten el título o explican lo obvio (ver tabla 4 del wireframe).
-- **A verificar antes de construir:** qué permite exactamente «Permisos finos»; si Colabora ve Personas (dos reglas vigentes no coinciden); que las rutas viejas redirijan a la pestaña correspondiente.
+- **Verificado al construir:** «Permisos finos» agrega o quita una acción suelta (cualquiera de las 12, también «Administrar») por cuenta, para un equipo o toda la organización, y vincula la persona; lo que viene del cargo no se revoca ahí. **Discrepancia abierta, sin resolver:** la regla «Personas es para Admin, Programa (incluido Colabora) y el Responsable de su equipo» (línea de «Personas») dice que Colabora, Solo ve y Consulta no la ven, pero `can_view_people` deja entrar a quien sea Colabora en cualquier equipo (migración `20261105020000`). La pantalla mantiene lo que decide el código; no se cambió ningún permiso. Las rutas viejas redirigen a la pestaña o ficha correspondiente.
 
 ### Cobertura — 16/11/2026
 

@@ -29,20 +29,14 @@ test("contactos: guardar, recargar, corregir validación y vaciar sin crear acce
     .click();
   await expect(add.getByRole("status")).toContainText("guardados");
   await add.getByRole("button", { name: "Cerrar", exact: true }).click();
-  const row = page.getByRole("listitem").filter({
-    has: page.getByRole("button", { name: `${name} Ficticia`, exact: true }),
+  // The person opens her ficha from the list; Contacto lives there.
+  const personLink = page.getByRole("link", {
+    name: `${name} Ficticia`,
+    exact: true,
   });
-  await expect(row).toBeVisible();
-  const mobile = info.project.name.startsWith("mobile");
-  const panel = mobile
-    ? page.getByRole("dialog", { name: `${name} Ficticia`, exact: true })
-    : row;
-  if (mobile)
-    await row
-      .getByRole("button", { name: `${name} Ficticia`, exact: true })
-      .click();
-  if (!mobile)
-    await row.getByLabel(`Gestionar ${name} Ficticia`, { exact: true }).click();
+  await expect(personLink).toBeVisible();
+  await personLink.click();
+  const panel = page;
   const contact = panel
     .locator("summary")
     .filter({ hasText: /^Editar contacto$/ })
@@ -76,15 +70,9 @@ test("contactos: guardar, recargar, corregir validación y vaciar sin crear acce
     fullPage: false,
   });
   await page.reload();
-  if (mobile)
-    await row
-      .getByRole("button", { name: `${name} Ficticia`, exact: true })
-      .click();
   await expect(
-    panel.getByText("Correo: ficticia@example.invalid", { exact: true }),
+    panel.getByText("ficticia@example.invalid", { exact: true }),
   ).toBeVisible();
-  if (!mobile)
-    await row.getByLabel(`Gestionar ${name} Ficticia`, { exact: true }).click();
   await contact.locator("summary").click();
   await expect(
     contact.getByLabel("Teléfono de contacto", { exact: true }),
@@ -98,6 +86,6 @@ test("contactos: guardar, recargar, corregir validación y vaciar sin crear acce
     "Contacto actualizado",
   );
   await expect(
-    panel.getByText("Correo: Sin cargar", { exact: true }),
+    panel.getByText("Sin cargar", { exact: true }).first(),
   ).toBeVisible();
 });

@@ -38,7 +38,7 @@ describe("destructive actions", () => {
       /variant="danger"[^>]*>\s*Cancelar reunión/,
     ],
     [
-      "src/app/(interno)/personas/page.tsx",
+      "src/components/directory/delete-form.tsx",
       /variant="danger">Confirmar eliminación/,
     ],
   ];
@@ -48,8 +48,8 @@ describe("destructive actions", () => {
     });
   }
 
-  it("makes «Revisar y aprobar» the primary action", () => {
-    const page = read("src/app/(interno)/administracion/personas/page.tsx");
-    expect(page).toMatch(/button button-primary[\s\S]{0,120}Revisar y aprobar/);
+  it("makes «Revisar» the primary action of «Por aprobar»", () => {
+    const page = read("src/components/personas/por-aprobar.tsx");
+    expect(page).toMatch(/button button-primary[\s\S]{0,120}Revisar/);
   });
 });

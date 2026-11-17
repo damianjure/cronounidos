@@ -64,7 +64,7 @@ test("alta unificada: datos y perfil conservados sin enviar; revisión explícit
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.screenshot({ path: info.outputPath("alta-unificada.png") });
   await dialog.getByRole("button", { name: "Cerrar", exact: true }).click();
-  await page.goto("/administracion");
+  await page.goto("/personas?view=invitaciones");
   const request = page.getByRole("listitem").filter({
     has: page.getByRole("heading", {
       name: name + " Ficticia · Pastor",
