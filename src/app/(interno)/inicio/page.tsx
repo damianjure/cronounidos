@@ -18,6 +18,7 @@ import { resumeMemberLink } from "@/lib/auth-pages";
 import { calendarAssignment } from "@/lib/calendar/ics";
 import { onboardingSteps, personalSteps } from "@/lib/onboarding";
 import { homeNextCard } from "@/lib/home-next";
+import { ahoraKind, forYou } from "@/lib/home-groups";
 import { z } from "zod";
 import { logEvent } from "@/lib/log";
 import { participationMeetings } from "@/lib/home-participation";
@@ -338,15 +339,10 @@ export default async function Dashboard({
       /* the links keep working */
     }
   }
-  const listedAssignments = stepShowsAssignment
-    ? assignments.slice(1)
-    : assignments;
   // The same meeting is not repeated as the big next-meeting card, unless that
   // card carries the area progress this person works from.
   const nextIsAssigned =
     !!nextMeeting && assignments.some((a) => a.id === nextMeeting.id);
-  const hideNextCard =
-    stepShowsAssignment && nextIsAssigned && totalAreas === 0;
   // V2 · etapa 7: quien planifica ve qué falta en la próxima reunión. Sin
   // permiso no hay asuntos; cualquier otro fallo se dice, nunca parece «al día».
   const summaryDenied = !!summary?.error?.message.includes("Forbidden");
@@ -355,6 +351,13 @@ export default async function Dashboard({
     summary && !summary.error && Array.isArray(summary.data?.attention)
       ? summary.data.attention
       : [];
+  type TodoEntry = {
+    tag: string;
+    label: string;
+    action: string;
+    description: string;
+    href: string;
+  };
   const KIND_TAG: Record<string, string> = {
     critical: "Crítico",
     required: "Requerido",
@@ -362,7 +365,7 @@ export default async function Dashboard({
   };
   const askedFailed = !!asked.error;
   const pendingDates = askedPending ?? 0;
-  const todo = [
+  const todoBase = [
     ...(summaryFailed && nextMeeting
       ? [
           {
@@ -416,25 +419,13 @@ export default async function Dashboard({
       }`,
       action: "Ver",
       description: "Ver áreas pendientes",
-      href: "#areas-title",
+      // «Áreas» now sits folded under «Después»: go straight to the work.
+      href:
+        firstPending && nextMeeting
+          ? `/mi-area?area=${firstPending.teamId}&meeting=${nextMeeting.id}`
+          : "#areas-title",
     },
-    count > 0 && {
-      tag: "Feedback",
-      label: `${count} feedback sin responder`,
-      action: "Responder",
-      description: "Responder feedback",
-      href: "/feedback",
-    },
-  ]
-    .filter(Boolean)
-    // Hasta tres asuntos por atender (plan V2, etapa 6).
-    .slice(0, 3) as {
-    tag: string;
-    label: string;
-    action: string;
-    description: string;
-    href: string;
-  }[];
+  ].filter(Boolean) as TodoEntry[];
   const following = nextMeeting ? (upcoming.data ?? []).slice(1) : [];
   // R-15: a task assigned to me counts as something pending; a failed read
   // leaves Inicio exactly as it was.
@@ -444,7 +435,6 @@ export default async function Dashboard({
     !assignmentsFailed &&
     !upcomingFailed &&
     !assignments.length &&
-    !following.length &&
     !myTasks.length;
   // V2 · etapa 5: invitaciones a ensayos de otros equipos (solo ve las suyas el
   // Responsable del equipo invitado). Una lectura fallida no bloquea el Inicio.
@@ -491,8 +481,217 @@ export default async function Dashboard({
             .eq("user_id", access.user.id)
         ).data ?? [])
       : [];
-  const todoInCard =
-    canEdit && !!nextMeeting && !!nextCard && !hideNextCard && todo.length > 0;
+  const respondCount =
+    proposals.length +
+    (offers.success ? offers.data.length : 0) +
+    (rehearsalInvites.success ? rehearsalInvites.data.length : 0);
+  const welcomeCard = showWelcome(firstEntry) ? firstEntry : null;
+  const preparing = !!nextMeeting && !!nextCard && (canEdit || totalAreas > 0);
+  // «Para vos»: the «Para atender» asuntos plus what waits for an answer from
+  // this person (assignments, tasks) and the unanswered feedback. Everything
+  // also stays under «Después»; here only the first three show.
+  const pendingAssignments = permissionsFailed
+    ? []
+    : assignments.filter((a) => a.pending);
+  const forYouAll: TodoEntry[] = [
+    ...todoBase,
+    ...pendingAssignments.map((a) => ({
+      tag: "Asignación",
+      label: `${a.title} · ${dateLabel(a.date)}`,
+      action: "Responder",
+      description: `Responder asignaciones de ${a.title}`,
+      href: `/respuestas?tab=confirmar&meeting=${a.id}`,
+    })),
+    ...myTasks.map((t) => ({
+      tag: "Tarea",
+      label: `${t.title}${t.dueDate ? ` · vence ${dateLabel(t.dueDate)}` : ""}`,
+      action: "Ver",
+      description: `Ver la tarea ${t.title}`,
+      href: `/mi-area?area=${t.teamId}&meeting=${t.meetingId}`,
+    })),
+    ...(count > 0
+      ? [
+          {
+            tag: "Feedback",
+            label: `${count} feedback sin responder`,
+            action: "Responder",
+            description: "Responder feedback",
+            href: "/feedback",
+          },
+        ]
+      : []),
+  ];
+  const ahora = ahoraKind({
+    live: !!nextCard?.live,
+    responses: respondCount,
+    showsAssignment: stepShowsAssignment,
+    welcome: !!welcomeCard,
+    preparing,
+    canEdit,
+    permissionsFailed,
+    forYouTotal: forYouAll.length,
+    readFailed: assignmentsFailed || upcomingFailed,
+  });
+  // The assignment that «Ahora» already shows is not repeated below it.
+  const forYouList = forYou(
+    ahora === "participation"
+      ? forYouAll.filter(
+          (e) =>
+            e.href !== `/respuestas?tab=confirmar&meeting=${assignments[0].id}`,
+        )
+      : forYouAll,
+  );
+  const nextInAhora = ahora === "live" || ahora === "preparing";
+  // The next meeting joins the folded list when «Ahora» is not showing it.
+  const foldedMeetings = nextInAhora
+    ? following
+    : ahora === "participation" && nextIsAssigned
+      ? following
+      : (upcoming.data ?? []);
+  const shownInAhora = ahora === "participation";
+  const listedAssignments = shownInAhora ? assignments.slice(1) : assignments;
+  const quiet = nothingPending && foldedMeetings.length === 0;
+  const showSetup = setup.length > 0 && !welcomeCard;
+  const showAssignments =
+    !quiet && !(shownInAhora && listedAssignments.length === 0);
+  const showAreas = seesAreas && !!nextMeeting;
+  const showAfter =
+    !quiet || showSetup || showAreas || myTasks.length > 0 || showAssignments;
+  const nextMeetingCard =
+    nextMeeting && nextCard ? (
+      <section
+        className={
+          firstPending && totalAreas > 0 && !nextCard.live
+            ? "home-next home-next-focus"
+            : "home-next"
+        }
+        aria-labelledby="next-meeting-title"
+      >
+        <p className="home-next-kicker">{nextCard.kicker}</p>
+        <p>
+          <StatusPill
+            tone={
+              nextCard.live || nextMeeting.status !== "draft" ? "ok" : "neutral"
+            }
+            icon={
+              nextCard.live || nextMeeting.status !== "draft" ? "check" : "edit"
+            }
+          >
+            {meetingPill({ status: nextMeeting.status, live: nextCard.live })}
+          </StatusPill>
+        </p>
+        <div className="home-card-head">
+          <DateTile date={nextMeeting.date} />
+          <h3 id="next-meeting-title">
+            <Link
+              href={
+                nextCard.live && canEdit
+                  ? `/en-vivo/${nextMeeting.id}`
+                  : canEdit
+                    ? `/cronograma/${nextMeeting.id}`
+                    : `/cronograma/${nextMeeting.id}/ver`
+              }
+            >
+              {nextMeeting.title}
+            </Link>
+          </h3>
+        </div>
+        {!titleHasDate(nextMeeting.title, nextMeeting.date) && (
+          <p>
+            <time dateTime={nextMeeting.date}>
+              {dateLabel(nextMeeting.date)}
+            </time>
+          </p>
+        )}
+        {nextCard.live && canEdit && (
+          <Link className="live-bar" href={`/en-vivo/${nextMeeting.id}`}>
+            <span className="live-bar-pulse" aria-hidden="true" />
+            <span>
+              <strong>En vivo · {nextMeeting.title}</strong>
+              <small>Abrir en vivo</small>
+            </span>
+            <ChevronRight size={18} aria-hidden="true" />
+          </Link>
+        )}
+        {totalAreas > 0 && (
+          <>
+            <p className="home-next-areas">
+              Áreas listas {readyAreas} de {totalAreas}
+              {readyAreas === 0 ? " · Sin empezar" : ""}
+            </p>
+            <div
+              className="home-progress"
+              role="progressbar"
+              aria-label="Áreas listas"
+              aria-valuemin={0}
+              aria-valuemax={totalAreas}
+              aria-valuenow={readyAreas}
+            >
+              <span style={{ width: `${(readyAreas / totalAreas) * 100}%` }} />
+            </div>
+            {firstPending && (
+              <Link
+                className={
+                  firstPending && !nextCard.live
+                    ? "button button-primary"
+                    : "button button-outline"
+                }
+                href={`/mi-area?area=${firstPending.teamId}&meeting=${nextMeeting.id}`}
+              >
+                Completar áreas pendientes
+              </Link>
+            )}
+          </>
+        )}
+      </section>
+    ) : null;
+  const rehearsalBlock =
+    rehearsalInvites.success && rehearsalInvites.data.length > 0 ? (
+      <section
+        className="panel rehearsal-invite"
+        aria-labelledby="rehearsal-inv-title"
+      >
+        <h2 id="rehearsal-inv-title">Invitación a ensayo</h2>
+        <ul className="member-list">
+          {rehearsalInvites.data.map((i) => (
+            <li key={i.invitation_id}>
+              <strong>
+                {i.owner_team_name} invita a {i.team_name}
+              </strong>
+              <div className="muted">
+                {i.title} · {dateLabel(i.date)} ·{" "}
+                {i.start_local_time.slice(0, 5)}
+              </div>
+              <p className="muted">
+                Si aceptás, {i.team_name} verá este ensayo y podrás asignar
+                personas.
+              </p>
+              <form action={respondInvitation} className="inline-form">
+                <input
+                  type="hidden"
+                  name="invitation"
+                  value={i.invitation_id}
+                />
+                <button
+                  className="button button-primary"
+                  name="accept"
+                  value="si"
+                >
+                  Aceptar
+                </button>
+                <button
+                  className="button button-outline"
+                  name="accept"
+                  value="no"
+                >
+                  Rechazar
+                </button>
+              </form>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ) : null;
   return (
     <>
       {responsibleResult ? (
@@ -518,7 +717,6 @@ export default async function Dashboard({
           {rehearsalResult.text}
         </p>
       ) : null}
-      <ResponsibleProposals proposals={proposals} />
       {offerResult ? (
         <p
           className={`notice${/^Acept|^Rechaz/.test(offerResult) ? "" : " error"}`}
@@ -526,55 +724,6 @@ export default async function Dashboard({
         >
           {offerResult}
         </p>
-      ) : null}
-      {offers.success ? (
-        <InvitationOffers offers={offers.data} accepted={heldTeams.length} />
-      ) : null}
-      {rehearsalInvites.success && rehearsalInvites.data.length > 0 ? (
-        <section
-          className="panel rehearsal-invite"
-          aria-labelledby="rehearsal-inv-title"
-        >
-          <h2 id="rehearsal-inv-title">Invitación a ensayo</h2>
-          <ul className="member-list">
-            {rehearsalInvites.data.map((i) => (
-              <li key={i.invitation_id}>
-                <strong>
-                  {i.owner_team_name} invita a {i.team_name}
-                </strong>
-                <div className="muted">
-                  {i.title} · {dateLabel(i.date)} ·{" "}
-                  {i.start_local_time.slice(0, 5)}
-                </div>
-                <p className="muted">
-                  Si aceptás, {i.team_name} verá este ensayo y podrás asignar
-                  personas.
-                </p>
-                <form action={respondInvitation} className="inline-form">
-                  <input
-                    type="hidden"
-                    name="invitation"
-                    value={i.invitation_id}
-                  />
-                  <button
-                    className="button button-primary"
-                    name="accept"
-                    value="si"
-                  >
-                    Aceptar
-                  </button>
-                  <button
-                    className="button button-outline"
-                    name="accept"
-                    value="no"
-                  >
-                    Rechazar
-                  </button>
-                </form>
-              </li>
-            ))}
-          </ul>
-        </section>
       ) : null}
       <div className="page-heading">
         <div>
@@ -591,57 +740,43 @@ export default async function Dashboard({
           <h1>Inicio</h1>
         </div>
       </div>
-      {showWelcome(firstEntry) && firstEntry && (
-        <section className="panel home-flat" aria-labelledby="welcome-title">
-          <h2 id="welcome-title">Tu cuenta está lista</h2>
-          {firstEntry.special && (
-            <p>
-              Rol: <strong>{SPECIAL_LABEL[firstEntry.special]}</strong>
-            </p>
+      {ahora && (
+        <section className="inicio-group" aria-labelledby="ahora-title">
+          <h2 id="ahora-title" className="inicio-group-title">
+            Ahora
+          </h2>
+          {(ahora === "live" || ahora === "preparing") && nextMeetingCard}
+          {ahora === "respond" && (
+            <div className="home-next inicio-respond">
+              <p className="home-next-kicker">Te piden una respuesta</p>
+              <h3>
+                {respondCount}{" "}
+                {respondCount === 1 ? "invitación" : "invitaciones"}
+              </h3>
+              <ResponsibleProposals proposals={proposals} />
+              {offers.success ? (
+                <InvitationOffers
+                  offers={offers.data}
+                  accepted={heldTeams.length}
+                />
+              ) : null}
+              {rehearsalBlock}
+            </div>
           )}
-          {firstEntry.areas.length > 0 ? (
-            <ul className="welcome-areas">
-              {firstEntry.areas.map((a) => (
-                <li key={a.team} className="pill">
-                  {a.team} · {LEVEL_LABEL[a.level]}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="muted">Todavía no tenés un área asignada.</p>
-          )}
-          <form action={acknowledgeWelcome}>
-            <SubmitButton variant="outline">Listo</SubmitButton>
-          </form>
-        </section>
-      )}
-      {!(canEdit && nextMeeting) && (
-        <section className="panel home-step" aria-labelledby="next-step-title">
-          <p className="home-next-kicker">
-            {stepShowsAssignment
-              ? "Tu próxima participación"
-              : "Tu próximo paso"}
-          </p>
-          {permissionsFailed ? (
-            <p id="next-step-title" className="muted" role="status">
-              No pudimos verificar tus permisos. Probá de nuevo en un rato.
-            </p>
-          ) : stepShowsAssignment ? (
-            <>
-              <h2 id="next-step-title">{assignments[0].title}</h2>
+          {ahora === "participation" && (
+            <div className="panel home-step" aria-labelledby="next-step-title">
+              <p className="home-next-kicker">Tu próxima participación</p>
+              <h3 id="next-step-title">{assignments[0].title}</h3>
               <p className="muted">
                 <time dateTime={assignments[0].startsAt}>
                   {dateLabel(assignments[0].date)} ·{" "}
                   {timeLabel(assignments[0].startsAt, zone)}
-                </time>
-              </p>
-              <p>
+                </time>{" "}
+                ·{" "}
                 <StatusPill tone="warn" icon="clock">
                   Por confirmar
                 </StatusPill>
               </p>
-              <hr className="home-step-rule" />
-              <p>¿Podés confirmar tu participación?</p>
               {inline ? (
                 <div className="home-step-actions">
                   <form action={respondAssignments}>
@@ -662,7 +797,7 @@ export default async function Dashboard({
                       value={JSON.stringify(inline.expected)}
                     />
                     <SubmitButton name="status" value="confirmed">
-                      Confirmo
+                      Confirmar
                     </SubmitButton>
                   </form>
                   <DeclineForm
@@ -716,170 +851,84 @@ export default async function Dashboard({
                   </a>
                 </p>
               )}
-            </>
-          ) : (
-            <>
-              <h2 id="next-step-title">
-                {canEdit
-                  ? "Prepará la próxima reunión"
-                  : myTasks.length
-                    ? "Tenés tareas pendientes"
-                    : "Mirá el cronograma"}
-              </h2>
-              <p className="muted">
-                {canEdit
-                  ? "Publicala cuando esté lista."
-                  : assignmentsFailed
-                    ? "Mirá el cronograma y tus asignaciones."
-                    : myTasks.length
-                      ? "Tenés tareas pendientes en tu equipo."
-                      : "No tenés nada para responder."}
-              </p>
-              <Button asChild>
-                <Link
-                  href={
-                    canEdit
-                      ? "/cronograma/nueva"
-                      : myTasks.length
-                        ? `/mi-area?area=${myTasks[0].teamId}&meeting=${myTasks[0].meetingId}`
-                        : "/cronograma"
-                  }
-                >
-                  {canEdit
-                    ? "Preparar una reunión"
-                    : myTasks.length
-                      ? "Ver mi tarea"
-                      : "Ver cronograma"}
-                </Link>
-              </Button>
-            </>
-          )}
-        </section>
-      )}
-      {nextMeeting && nextCard && !hideNextCard && (
-        <section
-          className={
-            firstPending && totalAreas > 0 && !nextCard.live
-              ? "home-next home-next-focus"
-              : "home-next"
-          }
-          aria-labelledby="next-meeting-title"
-        >
-          <p className="home-next-kicker">{nextCard.kicker}</p>
-          <p>
-            <StatusPill
-              tone={
-                nextCard.live || nextMeeting.status !== "draft"
-                  ? "ok"
-                  : "neutral"
-              }
-              icon={
-                nextCard.live || nextMeeting.status !== "draft"
-                  ? "check"
-                  : "edit"
-              }
-            >
-              {meetingPill({ status: nextMeeting.status, live: nextCard.live })}
-            </StatusPill>
-          </p>
-          <div className="home-card-head">
-            <DateTile date={nextMeeting.date} />
-            <h2 id="next-meeting-title">
-              <Link
-                href={
-                  nextCard.live && canEdit
-                    ? `/en-vivo/${nextMeeting.id}`
-                    : canEdit
-                      ? `/cronograma/${nextMeeting.id}`
-                      : `/cronograma/${nextMeeting.id}/ver`
-                }
-              >
-                {nextMeeting.title}
-              </Link>
-            </h2>
-          </div>
-          {!titleHasDate(nextMeeting.title, nextMeeting.date) && (
-            <p>
-              <time dateTime={nextMeeting.date}>
-                {dateLabel(nextMeeting.date)}
-              </time>
-            </p>
-          )}
-          {nextCard.live && canEdit && (
-            <Link className="live-bar" href={`/en-vivo/${nextMeeting.id}`}>
-              <span className="live-bar-pulse" aria-hidden="true" />
-              <span>
-                <strong>En vivo · {nextMeeting.title}</strong>
-                <small>Abrir en vivo</small>
-              </span>
-              <ChevronRight size={18} aria-hidden="true" />
-            </Link>
-          )}
-          {totalAreas > 0 && (
-            <>
-              <p className="home-next-areas">
-                Áreas listas {readyAreas} de {totalAreas}
-                {readyAreas === 0 ? " · Sin empezar" : ""}
-              </p>
-              <div
-                className="home-progress"
-                role="progressbar"
-                aria-label="Áreas listas"
-                aria-valuemin={0}
-                aria-valuemax={totalAreas}
-                aria-valuenow={readyAreas}
-              >
-                <span
-                  style={{ width: `${(readyAreas / totalAreas) * 100}%` }}
-                />
-              </div>
-              {firstPending && (
-                <Link
-                  className={
-                    firstPending && !nextCard.live
-                      ? "button button-primary"
-                      : "button button-outline"
-                  }
-                  href={`/mi-area?area=${firstPending.teamId}&meeting=${nextMeeting.id}`}
-                >
-                  Completar áreas pendientes
-                </Link>
-              )}
-            </>
-          )}
-          {todoInCard && (
-            <div className="home-card-issues">
-              <h3 id="todo-title">
-                {todo.length} {todo.length === 1 ? "asunto" : "asuntos"} · Para
-                atender
-              </h3>
-              <ul className="home-todo">
-                {todo.map((entry, index) => (
-                  <li key={`${entry.href}|${index}`}>
-                    <StatusPill {...issuePill(entry.tag)}>
-                      {entry.tag}
-                    </StatusPill>
-                    <span>{entry.label}</span>
-                    <Link href={entry.href} aria-label={entry.description}>
-                      {entry.action}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
             </div>
           )}
+          {ahora === "welcome" && welcomeCard && (
+            <div className="panel home-step" aria-labelledby="welcome-title">
+              <p className="home-next-kicker" id="welcome-title">
+                Tu cuenta está lista
+              </p>
+              {welcomeCard.special && (
+                <h3>Rol: {SPECIAL_LABEL[welcomeCard.special]}</h3>
+              )}
+              {welcomeCard.areas.length > 0 ? (
+                <ul className="welcome-areas">
+                  {welcomeCard.areas.map((a) => (
+                    <li key={a.team} className="pill">
+                      {a.team} · {LEVEL_LABEL[a.level]}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="muted">Todavía no tenés un área asignada.</p>
+              )}
+              {setup.length > 0 && (
+                <>
+                  <p className="muted">Primeros pasos</p>
+                  <ol className="setup-steps">
+                    {setup.map((step) => (
+                      <li key={step.label}>
+                        <Link href={step.href}>
+                          {step.label}
+                          <ChevronRight size={18} aria-hidden="true" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ol>
+                </>
+              )}
+              <form action={acknowledgeWelcome}>
+                <SubmitButton variant="outline">Ocultar</SubmitButton>
+              </form>
+            </div>
+          )}
+          {ahora === "prepare-new" && (
+            <div className="panel home-step">
+              <h3>Prepará la próxima reunión</h3>
+              <Button asChild>
+                <Link href="/cronograma/nueva">Preparar una reunión</Link>
+              </Button>
+            </div>
+          )}
+          {ahora === "permissions-failed" && (
+            <div className="panel home-step">
+              <p className="muted" role="status">
+                No pudimos verificar tus permisos. Probá de nuevo en un rato.
+              </p>
+            </div>
+          )}
+          {ahora === "up-to-date" && (
+            <div className="panel home-step">
+              <h3>Estás al día</h3>
+              <Button asChild variant="outline">
+                <Link href="/cronograma">Ver cronograma</Link>
+              </Button>
+            </div>
+          )}
+          {ahora === "up-to-date" && quiet && (
+            <p className="muted" role="status">
+              Nada pendiente.
+            </p>
+          )}
         </section>
       )}
-      {responsibleArea && (
-        <p>
-          <Link href="/mi-area">Mi equipo</Link>
-        </p>
-      )}
-      {todo.length > 0 && !todoInCard && (
-        <section className="panel home-flat" aria-labelledby="todo-title">
-          <h2 id="todo-title">Para atender</h2>
+      {forYouList.total > 0 && (
+        <section className="inicio-group" aria-labelledby="para-vos-title">
+          <h2 id="para-vos-title" className="inicio-group-title">
+            Para vos<span className="inicio-count">{forYouList.total}</span>
+          </h2>
           <ul className="home-todo">
-            {todo.map((entry, index) => (
+            {forYouList.shown.map((entry, index) => (
               <li key={`${entry.href}|${index}`}>
                 <StatusPill {...issuePill(entry.tag)}>{entry.tag}</StatusPill>
                 <span>{entry.label}</span>
@@ -889,212 +938,227 @@ export default async function Dashboard({
               </li>
             ))}
           </ul>
+          <p className="list-action">
+            <Link href="/respuestas">
+              Ver todo{forYouList.more > 0 ? ` (${forYouList.more} más)` : ""}
+            </Link>
+          </p>
         </section>
       )}
-      {setup.length > 0 && (
-        <details className="panel home-setup">
-          <summary>
-            <span>
-              Primeros pasos{" "}
-              <span className="muted">
-                · {steps.length - setup.length} de {steps.length} listos
-              </span>
-            </span>
-          </summary>
-          <ol className="setup-steps">
-            {setup.map((step) => (
-              <li key={step.label}>
-                <Link href={step.href}>
-                  {step.label}
-                  <ChevronRight size={18} aria-hidden="true" />
-                </Link>
-              </li>
-            ))}
-          </ol>
-          {personal && (
-            <form action={dismissFirstSteps}>
-              <SubmitButton variant="ghost">
-                Descartar «Primeros pasos»
-              </SubmitButton>
-            </form>
-          )}
-        </details>
-      )}
-      {seesAreas && nextMeeting && (
-        <section
-          className="panel home-flat home-areas"
-          aria-labelledby="areas-title"
-        >
-          <h2 id="areas-title">Áreas</h2>
-          {overview?.success ? (
-            <ul className="home-chips">
-              {overview.data.map((area) => (
-                <li key={area.teamId} className="pill">
-                  {areaChip(area)}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="muted" role="status">
-              No pudimos cargar el estado de las áreas. Probá de nuevo en un
-              rato.
-            </p>
-          )}
-        </section>
-      )}
-      {myTasks.length > 0 && (
-        <section className="panel" aria-labelledby="my-tasks-title">
-          <h2 id="my-tasks-title">Tus tareas</h2>
-          <ul className="member-list">
-            {myTasks.map((t) => (
-              <li key={t.taskId}>
-                <strong>{t.title}</strong>{" "}
-                <span className="pill">
-                  {t.required ? "Necesaria" : "Opcional"}
-                </span>{" "}
-                {t.overdue && (
-                  <span className="pill" data-tone="alert">
-                    Vencida
-                  </span>
+      {showAfter && (
+        <section className="inicio-group" aria-labelledby="despues-title">
+          <h2 id="despues-title" className="inicio-group-title">
+            Después
+          </h2>
+          {!quiet && (
+            <section
+              className="panel home-fold home-flat"
+              aria-labelledby="upcoming-title"
+            >
+              <details open={upcomingFailed || undefined}>
+                <summary>
+                  <h3 id="upcoming-title">
+                    Próximas reuniones
+                    {foldedMeetings.length ? ` · ${foldedMeetings.length}` : ""}
+                  </h3>
+                </summary>
+                {upcomingFailed ? (
+                  <p className="muted" role="status">
+                    No pudimos cargar las próximas reuniones. Probá de nuevo en
+                    un rato.
+                  </p>
+                ) : foldedMeetings.length ? (
+                  <ul className="member-list">
+                    {foldedMeetings.map((meeting) => (
+                      <li key={meeting.id} className="home-meeting-item">
+                        <DateTile date={meeting.date} />
+                        <div>
+                          <Link
+                            className="touch-link"
+                            href={`/cronograma/${meeting.id}/ver`}
+                          >
+                            {meeting.title}
+                          </Link>
+                          <p className="muted">
+                            <time dateTime={meeting.date}>
+                              {dateLabel(meeting.date)}
+                            </time>{" "}
+                            ·{" "}
+                            {meeting.status === "draft"
+                              ? "Borrador"
+                              : "Publicado"}
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="muted">No hay más reuniones próximas.</p>
                 )}
-                <p className="muted">
-                  {t.teamName} · {t.meetingTitle}
-                  {t.dueDate ? ` · fecha límite ${dateLabel(t.dueDate)}` : ""}
-                </p>
-                <Link
-                  className="link-action"
-                  href={`/mi-area?area=${t.teamId}&meeting=${t.meetingId}`}
-                >
-                  Ver la tarea
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {nothingPending && (
-        <p className="empty home-empty-line" role="status">
-          {nextMeeting
-            ? pendingAreas > 0
-              ? "No hay más reuniones próximas"
-              : "Nada pendiente · No hay más reuniones próximas"
-            : "Nada pendiente · Sin reuniones próximas"}
-        </p>
-      )}
-      {!nothingPending &&
-        !(stepShowsAssignment && listedAssignments.length === 0) && (
-          <section
-            className="panel home-fold home-flat"
-            aria-labelledby="assignments-title"
-          >
-            <details open={canEdit || assignmentsFailed || undefined}>
+              </details>
+            </section>
+          )}
+          {showSetup && (
+            <details className="panel home-setup">
               <summary>
-                <h2 id="assignments-title">
-                  {stepShowsAssignment
-                    ? "Otras asignaciones"
-                    : "Tus asignaciones"}
-                  {listedAssignments.length
-                    ? ` · ${listedAssignments.length}`
-                    : ""}
-                </h2>
+                <span>
+                  Primeros pasos{" "}
+                  <span className="muted">
+                    · {steps.length - setup.length} de {steps.length} listos
+                  </span>
+                </span>
               </summary>
-              {assignmentsFailed ? (
-                <p className="muted" role="status">
-                  No pudimos cargar tus asignaciones. Probá de nuevo en un rato.
-                </p>
-              ) : listedAssignments.length ? (
+              <ol className="setup-steps">
+                {setup.map((step) => (
+                  <li key={step.label}>
+                    <Link href={step.href}>
+                      {step.label}
+                      <ChevronRight size={18} aria-hidden="true" />
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+              {personal && (
+                <form action={dismissFirstSteps}>
+                  <SubmitButton variant="ghost">Ocultar</SubmitButton>
+                </form>
+              )}
+            </details>
+          )}
+          {showAreas && (
+            <section
+              className="panel home-fold home-flat home-areas"
+              aria-labelledby="areas-title"
+            >
+              <details open={!overview?.success || undefined}>
+                <summary>
+                  <h3 id="areas-title">Áreas</h3>
+                </summary>
+                {overview?.success ? (
+                  <ul className="home-chips">
+                    {overview.data.map((area) => (
+                      <li key={area.teamId} className="pill">
+                        {areaChip(area)}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="muted" role="status">
+                    No pudimos cargar el estado de las áreas. Probá de nuevo en
+                    un rato.
+                  </p>
+                )}
+              </details>
+            </section>
+          )}
+          {myTasks.length > 0 && (
+            <section
+              className="panel home-fold home-flat"
+              aria-labelledby="my-tasks-title"
+            >
+              <details>
+                <summary>
+                  <h3 id="my-tasks-title">Tus tareas · {myTasks.length}</h3>
+                </summary>
                 <ul className="member-list">
-                  {listedAssignments.map((meeting) => (
-                    <li key={meeting.id} className="home-assignment">
-                      <div>
-                        <strong>{meeting.title}</strong>
-                        <p className="muted">
-                          <time dateTime={meeting.startsAt}>
-                            {dateLabel(meeting.date)} ·{" "}
-                            {timeLabel(meeting.startsAt, zone)}
-                          </time>
-                        </p>
-                      </div>
-                      <Button asChild variant="outline">
-                        <Link
-                          href={`/confirmaciones?meeting=${meeting.id}`}
-                          aria-label={`Responder asignaciones de ${meeting.title}`}
-                        >
-                          Responder
-                        </Link>
-                      </Button>
+                  {myTasks.map((t) => (
+                    <li key={t.taskId}>
+                      <strong>{t.title}</strong>{" "}
+                      <span className="pill">
+                        {t.required ? "Necesaria" : "Opcional"}
+                      </span>{" "}
+                      {t.overdue && (
+                        <span className="pill" data-tone="alert">
+                          Vencida
+                        </span>
+                      )}
+                      <p className="muted">
+                        {t.teamName} · {t.meetingTitle}
+                        {t.dueDate
+                          ? ` · fecha límite ${dateLabel(t.dueDate)}`
+                          : ""}
+                      </p>
+                      <Link
+                        className="link-action"
+                        href={`/mi-area?area=${t.teamId}&meeting=${t.meetingId}`}
+                      >
+                        Ver la tarea
+                      </Link>
                     </li>
                   ))}
                 </ul>
-              ) : (
-                <p className="muted">No tenés nada para responder.</p>
-              )}
-              {/* The action belongs to the list above it, so it sits right
-                  under it instead of floating as a block of its own. */}
-              {!assignmentsFailed &&
-                !stepShowsAssignment &&
-                assignments.length > 0 && (
-                  <p className="list-action">
-                    <a
-                      href={appPath("/api/calendario/mis-asignaciones")}
-                      download
-                    >
-                      Agregar a mi calendario
-                    </a>
+              </details>
+            </section>
+          )}
+          {showAssignments && (
+            <section
+              className="panel home-fold home-flat"
+              aria-labelledby="assignments-title"
+            >
+              <details open={assignmentsFailed || undefined}>
+                <summary>
+                  <h3 id="assignments-title">
+                    {shownInAhora ? "Otras asignaciones" : "Tus asignaciones"}
+                    {listedAssignments.length
+                      ? ` · ${listedAssignments.length}`
+                      : ""}
+                  </h3>
+                </summary>
+                {assignmentsFailed ? (
+                  <p className="muted" role="status">
+                    No pudimos cargar tus asignaciones. Probá de nuevo en un
+                    rato.
                   </p>
+                ) : listedAssignments.length ? (
+                  <ul className="member-list">
+                    {listedAssignments.map((meeting) => (
+                      <li key={meeting.id} className="home-assignment">
+                        <div>
+                          <strong>{meeting.title}</strong>
+                          <p className="muted">
+                            <time dateTime={meeting.startsAt}>
+                              {dateLabel(meeting.date)} ·{" "}
+                              {timeLabel(meeting.startsAt, zone)}
+                            </time>
+                          </p>
+                        </div>
+                        <Button asChild variant="outline">
+                          <Link
+                            href={`/confirmaciones?meeting=${meeting.id}`}
+                            aria-label={`Responder asignaciones de ${meeting.title}`}
+                          >
+                            Responder
+                          </Link>
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="muted">No tenés nada para responder.</p>
                 )}
-            </details>
-          </section>
-        )}
-      {!nothingPending && (
-        <section
-          className="panel home-fold home-flat"
-          aria-labelledby="upcoming-title"
-        >
-          <details open={upcomingFailed || undefined}>
-            <summary>
-              <h2 id="upcoming-title">
-                Próximas reuniones
-                {following.length ? ` · ${following.length}` : ""}
-              </h2>
-            </summary>
-            {upcomingFailed ? (
-              <p className="muted" role="status">
-                No pudimos cargar las próximas reuniones. Probá de nuevo en un
-                rato.
-              </p>
-            ) : following.length ? (
-              <ul className="member-list">
-                {following.map((meeting) => (
-                  <li key={meeting.id} className="home-meeting-item">
-                    <DateTile date={meeting.date} />
-                    <div>
-                      <Link
-                        className="touch-link"
-                        href={`/cronograma/${meeting.id}/ver`}
+                {/* The action belongs to the list above it, so it sits right
+                    under it instead of floating as a block of its own. */}
+                {!assignmentsFailed &&
+                  !shownInAhora &&
+                  assignments.length > 0 && (
+                    <p className="list-action">
+                      <a
+                        href={appPath("/api/calendario/mis-asignaciones")}
+                        download
                       >
-                        {meeting.title}
-                      </Link>
-                      <p className="muted">
-                        <time dateTime={meeting.date}>
-                          {dateLabel(meeting.date)}
-                        </time>{" "}
-                        ·{" "}
-                        {meeting.status === "draft" ? "Borrador" : "Publicado"}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="muted">
-                {nextMeeting
-                  ? "No hay más reuniones próximas."
-                  : "No tenés reuniones próximas."}
-              </p>
-            )}
-          </details>
+                        Agregar a mi calendario
+                      </a>
+                    </p>
+                  )}
+              </details>
+            </section>
+          )}
         </section>
+      )}
+      {responsibleArea && (
+        <p>
+          <Link href="/mi-area">Mi equipo</Link>
+        </p>
       )}
     </>
   );

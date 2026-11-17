@@ -27,7 +27,9 @@ it("the coverage table's sticky cells cannot widen the document", () => {
   expect(css).toMatch(/\.coverage-table-scroll \{[^}]*contain: paint/);
 });
 
-it("«Listo» of the welcome is an outline button, not a second filled one", () => {
+it("«Ocultar» of the welcome is an outline button, not a second filled one", () => {
   const src = readFileSync("src/app/(interno)/inicio/page.tsx", "utf8");
-  expect(src).toContain('<SubmitButton variant="outline">Listo</SubmitButton>');
+  expect(src).toContain(
+    '<SubmitButton variant="outline">Ocultar</SubmitButton>',
+  );
 });
