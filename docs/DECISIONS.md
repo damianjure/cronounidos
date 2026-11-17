@@ -869,6 +869,6 @@ Origen: [textos-antes-despues.html](informes/textos-antes-despues.html), [wirefr
 Origen: [wireframe-contenidos.html](informes/wireframe-contenidos.html) y [wireframe-enlaces.html](informes/wireframe-enlaces.html). Aún sin aplicar.
 
 - **Decidido por el propietario:** la sección «Recursos y enlaces» del bloque queda **siempre cerrada**; se abre tocándola y «+ Pegar un enlace» es su primera fila (enlace, título y nota opcional).
-- **Pedido por el propietario (diseño en revisión):** pegar enlaces en el Mensaje (diapositivas de Canva), en los Recursos (con título y nota) y directo en los bloques del cronograma (por ejemplo, un video en Bienvenida o en Cierre).
-- **Propuesto, sin confirmar:** «Sin enlace» es solo informativo y no cuenta en «Con faltantes»; «video» se carga como «Enlace» con título, sin tipo nuevo; Canciones sigue como pantalla propia porque Contenidos exige permiso de editor de reuniones y Música no lo tiene.
+- **Pedido por el propietario (wireframe aprobado):** pegar enlaces en el Mensaje (diapositivas de Canva), en los Recursos (con título y nota) y directo en los bloques del cronograma (por ejemplo, un video en Bienvenida o en Cierre).
+- **Aprobado con los wireframes (16/11/2026):** «Sin enlace» es solo informativo y no cuenta en «Con faltantes»; «video» se carga como «Enlace» con título, sin tipo nuevo; Canciones sigue como pantalla propia porque Contenidos exige permiso de editor de reuniones y Música no lo tiene.
 - **Por verificar antes de construir:** si crear un recurso desde el bloque usa la misma regla de permisos de la base que Contenidos.
