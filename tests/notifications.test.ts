@@ -456,3 +456,31 @@ describe("notice kinds emitted by the database", () => {
     expect(noticeLink("lyrics_updated", "m1")).toBeNull();
   });
 });
+
+it("the assignment notice carries the manager's note, and the «Aún no lo sé» reminder says so", () => {
+  expect(
+    noticeText(notice("assigned", { note: "Llegá a las 9:30" })).detail,
+  ).toContain("Nota del encargado: Llegá a las 9:30");
+  // The usual reminder keeps its wording.
+  expect(noticeText(notice("reminder_pending")).title).toBe(
+    "Recordatorio: confirmá tu asignación como Operador de stream",
+  );
+  const unsure = noticeText(
+    notice("reminder_pending", {
+      reminder: "unsure",
+      stage: 2,
+      daysLeft: 2,
+      note: "Traé el trípode",
+    }),
+  );
+  expect(unsure.title).toBe(
+    "Recordatorio: todavía no confirmaste tu asignación como Operador de stream",
+  );
+  expect(unsure.detail).toContain("Respondiste «Aún no lo sé»; faltan 2 días");
+  expect(unsure.detail).toContain("Nota del encargado: Traé el trípode");
+  expect(
+    noticeText(notice("reminder_pending", { reminder: "unsure", daysLeft: 1 }))
+      .detail,
+  ).toContain("falta 1 día");
+  expect(canRespond("reminder_pending")).toBe(true);
+});

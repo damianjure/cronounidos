@@ -80,6 +80,13 @@ const noticePayload = z.object({
   person: z.string().optional(),
   // Grouped reminders: how many tasks the notice covers.
   count: z.number().optional(),
+  // The manager's note on the assignment (assigned and reminder notices).
+  note: z.string().optional(),
+  // «Aún no lo sé» reminders: `reminder: "unsure"`, the stage (7 or 2 days) and
+  // how many days were left when it was created.
+  reminder: z.string().optional(),
+  stage: z.number().optional(),
+  daysLeft: z.number().optional(),
   // Why someone declined; only on planner_unavailable_response notices.
   reason: z.string().optional(),
   proposedPerson: z.string().optional(),
@@ -126,7 +133,12 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
     .join(" · ");
   switch (kind) {
     case "assigned":
-      return { title: `Te asignaron ${what}`, detail: meeting };
+      return {
+        title: `Te asignaron ${what}`,
+        detail: [meeting, p.note && `Nota del encargado: ${p.note}`]
+          .filter(Boolean)
+          .join(" · "),
+      };
     case "removed":
       return {
         title: p.role
@@ -231,10 +243,29 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
         detail: meeting,
       };
     case "reminder_pending":
-      return {
-        title: `Recordatorio: confirmá tu asignación ${what}`,
-        detail: meeting,
-      };
+      // «Aún no lo sé» reminders say so; the usual one asks to confirm.
+      return p.reminder === "unsure"
+        ? {
+            title: `Recordatorio: todavía no confirmaste tu asignación ${what}`,
+            detail: [
+              p.daysLeft !== undefined &&
+                `Respondiste «Aún no lo sé»; ${
+                  p.daysLeft === 0
+                    ? "es hoy"
+                    : p.daysLeft === 1
+                      ? "falta 1 día"
+                      : `faltan ${p.daysLeft} días`
+                }`,
+              meeting,
+              p.note && `Nota del encargado: ${p.note}`,
+            ]
+              .filter(Boolean)
+              .join(" · "),
+          }
+        : {
+            title: `Recordatorio: confirmá tu asignación ${what}`,
+            detail: meeting,
+          };
     case "planner_unavailable_response":
       return {
         title: `${p.person ?? "Una persona"} respondió que no puede`,

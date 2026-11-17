@@ -1,8 +1,12 @@
 "use server";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { requireAccess } from "@/lib/auth";
-import { confirmationRequest } from "@/lib/confirmations/model";
+import {
+  assignmentNoteRequest,
+  confirmationRequest,
+} from "@/lib/confirmations/model";
 
 export async function respondAssignments(form: FormData) {
   let expected: unknown = null;
@@ -92,4 +96,39 @@ export async function answerLiveReplacement(form: FormData) {
   revalidatePath("/confirmaciones");
   revalidatePath("/respuestas");
   redirect(error ? `${back}error=conflicto` : `${back}ok=1`);
+}
+
+/**
+ * The manager's note on an assignment (who can assign for the team writes it;
+ * the assigned person only reads it). An empty note clears it.
+ */
+export async function setAssignmentNote(form: FormData) {
+  const parsed = assignmentNoteRequest.safeParse({
+    assignmentId: form.get("assignmentId"),
+    meetingId: form.get("meetingId"),
+    note: typeof form.get("note") === "string" ? form.get("note") : "",
+  });
+  if (!parsed.success) {
+    const id = String(form.get("meetingId") ?? "");
+    redirect(
+      z.uuid().safeParse(id).success
+        ? `/confirmaciones?meeting=${id}&error=nota`
+        : "/confirmaciones",
+    );
+  }
+  const value = parsed.data;
+  const url = `/confirmaciones?meeting=${value.meetingId}`;
+  const access = await requireAccess();
+  if (access.state !== "approved") redirect("/ingresar");
+  const { error } = await access.client.rpc("set_assignment_note", {
+    p_assignment: value.assignmentId,
+    p_note: value.note === "" ? null : value.note,
+  });
+  if (error)
+    redirect(
+      `${url}&error=${error.message.includes("closed") ? "cerrada" : "guardar"}`,
+    );
+  for (const path of ["/confirmaciones", "/respuestas", "/inicio"])
+    revalidatePath(path);
+  redirect(`${url}&ok=nota`);
 }

@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   confirmationMeetingList,
   confirmationSnapshot,
+  isWaiting,
   type ConfirmationRow,
 } from "./confirmations/model";
 import { ownFeedbackRequests } from "./feedback/model";
@@ -138,9 +139,12 @@ export async function loadConfirmar(
   return { ownPersonId, meetings, proposals, failed };
 }
 
-/** A meeting card is pending while any of the viewer's rows still waits. */
+/**
+ * A meeting card is pending while any of the viewer's rows still waits. «Aún no
+ * lo sé» keeps it here (and in the number on the bar): it is not an answer yet.
+ */
 export const isPendingCard = (meeting: ConfirmMeeting) =>
-  meeting.own.some((row) => row.status === "pending");
+  meeting.own.some((row) => isWaiting(row.status));
 
 /** Answered cards: the viewer has an answer on every row, even a «no puedo». */
 export const isAnsweredCard = (meeting: ConfirmMeeting) =>

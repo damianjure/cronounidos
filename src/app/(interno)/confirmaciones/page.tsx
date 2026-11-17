@@ -9,6 +9,7 @@ import {
   confirmationMeetingList,
   confirmationSnapshot,
   groupByPerson,
+  isWaiting,
   needsResponse,
   personStatus,
   MEETING_POST,
@@ -21,6 +22,7 @@ import {
   activitiesLabel,
   rolesLabel,
 } from "@/components/confirmations/response-forms";
+import { AssignmentNoteForm } from "@/components/confirmations/assignment-note-form";
 import { answerLiveReplacement } from "./actions";
 
 function tabHref(meetingId: string, showAll: boolean) {
@@ -129,12 +131,16 @@ export default async function Confirmations({
             ? "Alguien cambió esta respuesta recién. Revisala y volvé a guardar."
             : query.error === "motivo"
               ? "El motivo puede tener hasta 300 caracteres."
-              : "No se pudo guardar. Probá de nuevo."}
+              : query.error === "nota"
+                ? "La nota puede tener hasta 300 caracteres."
+                : query.error === "cerrada"
+                  ? "La reunión ya cerró: no se puede cambiar la nota."
+                  : "No se pudo guardar. Probá de nuevo."}
         </p>
       )}
       {query.ok && !savedPerson && (
         <p role="status" className="notice">
-          Respuestas guardadas.
+          {query.ok === "nota" ? "Nota guardada." : "Respuestas guardadas."}
         </p>
       )}
       {proposals.length > 0 && (
@@ -218,6 +224,8 @@ export default async function Confirmations({
                 {totals.confirmed} de {totals.total} confirmados —{" "}
                 {totals.pending}{" "}
                 {totals.pending === 1 ? "pendiente" : "pendientes"}
+                {totals.unsure > 0 &&
+                  ` (${totals.unsure} ${totals.unsure === 1 ? "aún no sabe" : "aún no saben"})`}
                 {totals.unavailable > 0 &&
                   `, ${totals.unavailable} ${totals.unavailable === 1 ? "no puede" : "no pueden"}`}
               </p>
@@ -272,7 +280,7 @@ export default async function Confirmations({
                 <span
                   className="pill"
                   data-tone={
-                    personStatus(person.rows) === "pending"
+                    isWaiting(personStatus(person.rows))
                       ? "pending"
                       : personStatus(person.rows) === "unavailable"
                         ? "alert"
@@ -282,9 +290,11 @@ export default async function Confirmations({
                   <span aria-hidden="true">
                     {personStatus(person.rows) === "pending"
                       ? "◷"
-                      : personStatus(person.rows) === "unavailable"
-                        ? "!"
-                        : "✓"}
+                      : personStatus(person.rows) === "unsure"
+                        ? "?"
+                        : personStatus(person.rows) === "unavailable"
+                          ? "!"
+                          : "✓"}
                   </span>{" "}
                   {confirmationLabels[personStatus(person.rows)]}
                 </span>
@@ -307,6 +317,16 @@ export default async function Confirmations({
                       <p className="muted">
                         Motivo: {row.declineReason ?? "Sin motivo"}
                       </p>
+                    )}
+                    {row.note && (
+                      <p className="muted">Nota para la persona: {row.note}</p>
+                    )}
+                    {row.canEditNote && (
+                      <AssignmentNoteForm
+                        meetingId={snapshot.meetingId}
+                        assignmentId={row.id}
+                        note={row.note}
+                      />
                     )}
                     {person.rows.length > 1 &&
                       !(

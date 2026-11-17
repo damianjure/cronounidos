@@ -108,3 +108,32 @@ it("las pantallas ya no tienen los enlaces cruzados ni los textos que sobran", (
   // Quien solo ve el calendario no tiene pestañas.
   expect(cal).toMatch(/canSeeCoverage === true && \(\s*<CoverageTabs/);
 });
+
+it("«Aún no lo sé» cuenta como pendiente en la cobertura del mes, nunca como confirmado", () => {
+  const mk = (status: MatrixRow["status"], priority: MatrixRow["priority"]) =>
+    ({
+      meetingId: "m1",
+      teamId: "t",
+      teamName: "Equipo",
+      roleId: "r",
+      roleName: "Rol",
+      priority,
+      status,
+    }) as MatrixRow;
+  const stats = monthCoverageStats(
+    [{ id: "m1", title: "Culto", date: "2026-11-22" }],
+    [
+      mk("confirmed", "required"),
+      mk("unsure", "critical"),
+      mk("pending", "required"),
+    ],
+    "2026-11-16",
+  );
+  expect(stats.attention[0]).toMatchObject({
+    missing: 2,
+    pending: 2,
+    criticalMissing: 1,
+  });
+  expect(stats.pending).toBe(2);
+  expect(stats.criticalOpen).toBe(1);
+});

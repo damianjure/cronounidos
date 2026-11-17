@@ -50,8 +50,9 @@ type Row = {
   id: string;
   personId: string;
   personName: string;
-  status: "pending" | "confirmed" | "unavailable";
+  status: "pending" | "confirmed" | "unavailable" | "unsure";
   activity?: string;
+  note?: string;
 };
 const snapshot = (id: string, title: string, date: string, rows: Row[]) => ({
   meetingId: id,
@@ -67,6 +68,7 @@ const snapshot = (id: string, title: string, date: string, rows: Row[]) => ({
     roleName: "Cámara 1",
     activity: r.activity ?? "Puesto de la reunión",
     declineReason: null,
+    note: r.note ?? null,
     history: [],
   })),
 });
@@ -364,5 +366,99 @@ it("shows the saved and the error notices on the Confirmar tab", async () => {
   );
   expect(await render({ tab: "confirmar", error: "conflicto" })).toContain(
     "Alguien cambió esta respuesta recién.",
+  );
+});
+
+it("the card names the team and the post, and shows the manager's note", async () => {
+  setup({
+    meetings: {
+      [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
+        {
+          ...mine(1, "pending"),
+          note: "Llegá a las 9:30 para probar la señal.",
+        },
+      ]),
+      [ensayo]: snapshot(ensayo, "Ensayo general", "2099-11-25", [
+        {
+          ...mine(2, "pending"),
+          activity: "Testimonio",
+        },
+      ]),
+    },
+  });
+  const html = await render({ tab: "confirmar" });
+  expect(html).toContain("<h4>Cámara y video · Cámara 1</h4>");
+  // The meeting post says nothing extra; a specific activity is named under it.
+  expect(html).not.toContain("Puesto de la reunión");
+  expect(html).toContain('<p class="muted">Testimonio</p>');
+  expect(html).toContain("«Llegá a las 9:30 para probar la señal.»");
+  expect(html.match(/Nota del encargado/g)).toHaveLength(1);
+});
+it("«Aún no lo sé»: a third button next to Confirmar and No puedo, on each card", async () => {
+  setup({
+    meetings: {
+      [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
+        mine(1, "pending"),
+      ]),
+      [ensayo]: snapshot(ensayo, "Ensayo general", "2099-11-25", [
+        mine(2, "pending"),
+      ]),
+    },
+  });
+  const html = await render({ tab: "confirmar" });
+  expect(
+    html.match(/<button value="unsure" name="status">Aún no lo sé<\/button>/g),
+  ).toHaveLength(2);
+  expect(
+    html.match(/<button value="confirmed" name="status">Confirmar<\/button>/g),
+  ).toHaveLength(2);
+  expect(html.match(/<summary>No puedo<\/summary>/g)).toHaveLength(2);
+});
+it("«Aún no lo sé» still counts as pending: same number, still under the pending cards, and it can change", async () => {
+  setup({
+    meetings: {
+      [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
+        mine(1, "unsure"),
+      ]),
+      [ensayo]: snapshot(ensayo, "Ensayo general", "2099-11-25", [
+        mine(2, "confirmed"),
+      ]),
+    },
+  });
+  const html = await render();
+  // The bar number counts the undecided card (1), not the confirmed one.
+  expect(html).toMatch(
+    /Confirmar<span class="respuestas-count">[^>]*> pendientes: <\/span>1</,
+  );
+  // It stays before «Ya respondidas», with its own wording and the reminder promise.
+  expect(html.indexOf("Culto del domingo")).toBeLessThan(
+    html.indexOf("Ya respondidas"),
+  );
+  expect(html).toContain("? Aún no lo sé");
+  expect(html).toContain('aria-label="Estado actual: Aún no lo sé"');
+  expect(html).toContain("Te vamos a recordar 7 y 2 días antes de la reunión.");
+  // It does not promise something nobody does: Producción is not pushed a notice.
+  expect(html).not.toContain("Le avisamos a Producción");
+  // The person can still confirm or say «No puedo» whenever they want.
+  expect(html).toContain(
+    '<button value="confirmed" name="status">Confirmar</button>',
+  );
+  expect(html).toContain("<summary>No puedo</summary>");
+  // The manager's third-person wording never shows on the person's own card.
+  expect(html).not.toContain("Aún no sabe");
+});
+it("a card with an answered row and an undecided one stays pending", async () => {
+  setup({
+    meetings: {
+      [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
+        mine(1, "confirmed"),
+        { ...mine(3, "unsure"), activity: "Testimonio" },
+      ]),
+    },
+  });
+  const html = await render({ tab: "confirmar" });
+  expect(html).not.toContain("Ya respondidas");
+  expect(html).toMatch(
+    /Confirmar<span class="respuestas-count">[^>]*> pendientes: <\/span>1</,
   );
 });

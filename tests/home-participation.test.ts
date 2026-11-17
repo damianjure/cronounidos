@@ -3,7 +3,7 @@ import { participationMeetings } from "../src/lib/home-participation";
 
 const row = (
   meeting: string,
-  status: "pending" | "confirmed" | "unavailable",
+  status: "pending" | "confirmed" | "unavailable" | "unsure",
 ) =>
   ({
     assignment_id: crypto.randomUUID(),
@@ -45,4 +45,15 @@ it("sin nada pendiente ninguna reunión lo está, y se descartan las pasadas", (
   );
   expect(list.map((m) => m.id)).toEqual(["2"]);
   expect(list.every((m) => !m.pending)).toBe(true);
+});
+it("«Aún no lo sé» sigue contando como pendiente en «Por confirmar»", () => {
+  const list = participationMeetings(
+    [row("1", "confirmed"), row("2", "unsure")],
+    "2030-01-01",
+    dateOf,
+  );
+  expect(list.map((m) => [m.id, m.pending])).toEqual([
+    ["2", true],
+    ["1", false],
+  ]);
 });
