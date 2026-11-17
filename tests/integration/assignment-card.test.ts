@@ -263,6 +263,33 @@ describe("assignment card: note, «Aún no lo sé» and its reminders", () => {
       ).toEqual([]);
     });
 
+    it("no one writes it by hand: anonymous calls and direct updates are refused", async () => {
+      const s = await staffed(38, P.musicCollab, x.teams.music);
+      expect(
+        await x.outcome(
+          null,
+          `select public.set_assignment_note('${s.asg}','Hola')`,
+        ),
+      ).toMatch(/permission denied|Forbidden/);
+      expect(
+        await x.outcome(
+          null,
+          `select manager_note from public.assignments where id='${s.asg}'`,
+        ),
+      ).toMatch(/permission denied/);
+      // Even the Responsable cannot update the column straight on the table.
+      expect(
+        await x.outcome(
+          U.musicResp,
+          `update public.assignments set manager_note='directo' where id='${s.asg}'`,
+        ),
+      ).toMatch(/permission denied/);
+      expect((await row(s.asg)).manager_note).toBeNull();
+      expect(
+        await x.outcome(null, "select private.send_unsure_reminders()"),
+      ).toMatch(/permission denied/);
+    });
+
     it("travels in the assignment notice when it was written before the person was told", async () => {
       const k = 1900;
       const m = id(k);
@@ -282,6 +309,15 @@ describe("assignment card: note, «Aún no lo sé» and its reminders", () => {
         role: "Cámara 1",
         note: "Llegá a las 9:30",
       });
+      // The notice is the assigned person's alone: nobody else reads it, not even
+      // the Responsable who could write the note.
+      for (const other of [U.musicResp, U.programResp, U.admin, U.soundCollab])
+        expect(
+          await x.rows(
+            other,
+            `select id from public.assignment_notifications where payload_json->>'note'='Llegá a las 9:30'`,
+          ),
+        ).toEqual([]);
     });
   });
 
