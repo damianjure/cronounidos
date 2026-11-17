@@ -431,3 +431,15 @@ Origen: prueba manual en un Samsung SM-S911B (Android 16, Chrome) por cable con 
 - [x] **A11.** Las píldoras usadas como pestañas («Bandeja/Archivadas» en Notas) no mostraban cuál estaba activa. Corregido: `a.pill[aria-current="page"]` lleva borde y negrita (tema claro y oscuro verificados en el celu).
 - [x] **A12 (menor).** En «Pedidos», el selector «Reunión» corta el texto largo («Encuentro · día 1 · 20 de noviembre de 20…») en móvil; es el comportamiento nativo del selector, pero conviene acortar la etiqueta de la opción. Corregido: la opción usa `meetingOptionLabel` («vie 20 nov · Encuentro · día 1»).
 - [ ] **A7.** Pruebas que **no** se hicieron: la barra de Puestos del editor (tercera pantalla de R9), el error de validación del esquema de «Nueva reunión» (el navegador lo frena antes del servidor) y la variante «mensaje + predicador» de R5.
+
+
+## Agrupación y navegación (16/11/2026)
+
+Origen: [wireframe-menu.html](informes/wireframe-menu.html), [wireframe-canciones.html](informes/wireframe-canciones.html) y la sección «Agrupación y navegación» de [DECISIONS.md](DECISIONS.md). Cuando se aplique cada uno, se registra en `DESIGN.md` en el mismo cambio.
+
+- [~] **Menú por rol:** seis grupos, «Respuestas» en la barra para todos, Calendario a «Cobertura». Toca `src/lib/nav.ts`, `src/components/shell.tsx` y `src/app/mas/page.tsx`. Es un cambio de navegación de uso diario: revisar los tests de `nav`.
+- [~] **Renombrar «Repertorio y material» a «Música por reunión»** (menú, título y metadata de `/repertorio`).
+- [~] **Canciones: letra, íconos y «Cargar letra».** **Falta construir el formulario:** `save_song_lyrics` existe en la base y ninguna pantalla lo llama. Avisar «Sin letra» también en la lista, no solo al agregar a una reunión (`repertorio/[id]/actions.ts`).
+- [ ] **Contenidos por reunión** (próximas y pasadas): dibujar, y revisar permisos antes de unir Canciones con Contenidos.
+- [ ] **Decidir** Inicio en tres grupos, Mis respuestas y la reunión por momento (wireframes mostrados, sin aprobar).
+- [ ] **Vocabulario y mensajes:** unificar «reintentá», «Confirmar / No puedo», «reunión» y «En vivo»; corregir «Buscala en Reuniones» (`cronograma/actions.ts:251` y `:445`); sacar «Supabase», «Auth» y «membresía» de pantallas de uso normal. **Decisiones del propietario:** «equipo» o «área», y «Administración».

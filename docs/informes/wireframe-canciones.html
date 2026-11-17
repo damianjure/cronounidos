@@ -1,0 +1,84 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Wireframe de Canciones</title><style>
+  :root{--page:#0e1114;--bg:#262c33;--panel:#313843;--line:#434d59;--text:#d5dae0;--muted:#a3adb6;--ink:#eef1f3;--accent:#7ec3ea;--on-accent:#10202b;--ok:#8fd4a0;--warn:#f0cf5c;--bad:#e0a15c;--chip:#2a3440}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--page);color:var(--text);font:16px/1.55 system-ui,"Avenir Next","Segoe UI",sans-serif;padding:24px 16px 64px}
+  h1,h2,h3,p,ul{margin:0}
+  .wrap{max-width:1000px;margin:0 auto}
+  h1{font-size:28px;line-height:1.15;color:var(--ink)}
+  .lead{margin-top:8px;color:var(--muted);font-size:14px;max-width:66ch}
+  h2{font-size:20px;line-height:1.3;color:var(--ink);margin:48px 0 4px}
+  .sub{color:var(--muted);font-size:14px;margin-bottom:24px;max-width:66ch}
+  .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:32px;align-items:start}
+  .tag{font-size:14px;font-weight:600;margin-bottom:12px}
+  .b .tag{color:var(--bad)}.a .tag{color:var(--ok)}
+  .phone{width:390px;max-width:100%;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:28px;overflow:hidden}
+  .appbar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line);color:var(--ink);font-weight:600}
+  .body{padding:16px}
+  .grp{margin-top:16px}.grp:first-child{margin-top:0}
+  .gt{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-height:48px;margin-bottom:8px;color:var(--ink)}
+  .item small{color:var(--muted);font-size:13px}
+  .item.new{border-color:var(--ok)}
+  .item.moved{border-style:dashed;border-color:var(--warn)}
+  .badge{font-size:12px;font-weight:700;background:var(--accent);color:var(--on-accent);border-radius:999px;padding:0 8px;min-width:22px;text-align:center}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px}
+  .card b{color:var(--ink);display:block}.card span{color:var(--muted);font-size:14px}
+  .tabs{display:flex;gap:4px;background:var(--chip);border-radius:12px;padding:4px;margin-bottom:12px}
+  .tabs span{flex:1;text-align:center;padding:8px 4px;border-radius:8px;font-size:14px;color:var(--muted);white-space:nowrap}
+  .tabs .cur{background:var(--panel);color:var(--ink);font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-size:14px;padding:4px 12px;border-radius:999px;background:var(--chip);border:1px solid var(--line)}
+  .chip.cur{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+  .btn{display:block;text-align:center;padding:12px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-weight:600;margin-top:8px}
+  .btn.o{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:400}
+  .tabbar{display:flex;justify-content:space-around;padding:8px 8px 12px;background:var(--panel);border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+  .tabbar .cur{color:var(--accent);font-weight:600}
+  .legend{margin-top:16px;font-size:13px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap}
+  .k{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+  ol.why{margin:24px 0 0;padding-left:20px;display:grid;gap:8px;font-size:14px}
+  code{font:13px ui-monospace,Menlo,monospace;color:var(--accent)}
+  .q{margin-top:56px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 24px}
+
+.song{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.song h3{font-size:16px;color:var(--ink)}.song .art{color:var(--muted);font-size:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.pill{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--line);color:var(--text)}
+.pill.warn{background:#3b3520;border:1px dashed var(--warn);color:var(--warn);font-weight:600}
+.pill.ok{color:var(--ok)}
+.ic{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--chip)}
+.ic.off{opacity:.35}
+.lbtn{font-size:14px;color:var(--accent);padding:12px 0;display:inline-block;min-height:44px}
+.lyr{white-space:pre-wrap;font:14px/1.5 system-ui;color:var(--muted);border-left:2px solid var(--line);padding:4px 12px;margin-top:8px}
+.ta{border:1px solid var(--line);border-radius:8px;background:#20262c;color:var(--muted);padding:12px;min-height:96px;font-size:14px;margin-top:8px}
+.cnt{font-size:12px;color:var(--muted);text-align:right;margin-top:4px}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
+.note{font-size:14px;color:var(--muted);margin-top:24px;max-width:70ch}
+</style></head><body><div class="wrap">
+<h1>Canciones: letra, íconos y estados</h1>
+<p class="lead">Boceto de estructura y texto. Nada está aplicado. La playlist no va acá: es una por reunión y vive en «Música por reunión».</p>
+<div class="legend"><span><i class="k" style="background:var(--ok)"></i>Nuevo</span><span><i class="k" style="background:var(--warn)"></i>Aviso</span></div>
+
+<h2>1 · La lista</h2>
+<p class="sub">Hoy: botones de texto («Spotify ↗», «Letra o acordes ↗»), sin indicar si hay letra. Después: dos íconos que se apagan si falta el enlace, y un estado de letra en cada canción.</p>
+<div class="pair"><div class="b"><div class="tag">ANTES</div><div class="phone"><div class="appbar">Canciones<span style="color:var(--muted);font-weight:400">+ Agregar</span></div><div class="body"><div class="song"><h3>Cuán grande es Él</h3><div class="art">Hillsong</div><div class="row"><span class='pill'>72 BPM</span></div><div class="row"><span class="pill" style="border-radius:8px;padding:8px 12px">Letra o acordes ↗</span><span class="pill" style="border-radius:8px;padding:8px 12px">Spotify ↗</span><span class="pill" style="border-radius:8px;padding:8px 12px">YouTube ↗</span></div><div class="hint">Última vez: 9 nov</div></div><div class="song"><h3>Océanos</h3><div class="art">Hillsong</div><div class="row"><span class='pill'>68 BPM</span></div><div class="row"><span class="pill" style="border-radius:8px;padding:8px 12px">Spotify ↗</span></div><div class="hint">Última vez: 2 nov</div></div><div class="song"><h3>Aquí estoy</h3><div class="art">—</div><div class="row"></div><div class='hint' style='font-size:14px'>Sin enlaces de referencia.</div></div></div></div></div><div class="a"><div class="tag">DESPUÉS</div><div class="phone"><div class="appbar">Canciones<span style="color:var(--muted);font-weight:400">+ Agregar</span></div><div class="body"><div class="song"><h3>Cuán grande es Él</h3><div class="art">Hillsong</div><div class="row"><span class='pill'>72 BPM</span><span class='pill ok'>Con letra</span></div><div class="row"><span class="ic "><svg width="22" height="22" viewBox="0 0 24 24" aria-label="Spotify"><circle cx="12" cy="12" r="11" fill="#1db954"/><path d="M6 9c4-1.2 8-.9 12 1M6.8 12.5c3.4-.9 6.6-.6 9.6 1M7.6 15.8c2.7-.6 5.1-.4 7.4.8" stroke="#10202b" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></span><span class="ic "><svg width="24" height="24" viewBox="0 0 24 24" aria-label="YouTube"><rect x="1" y="5" width="22" height="14" rx="4" fill="#ff0033"/><path d="M10 9l5 3-5 3z" fill="#fff"/></svg></span></div><div class="lbtn">Letra ▾</div><div class='hint'>Última vez: 9 nov</div></div><div class="song"><h3>Océanos</h3><div class="art">Hillsong</div><div class="row"><span class='pill'>68 BPM</span><span class='pill warn'>Sin letra</span></div><div class="row"><span class="ic "><svg width="22" height="22" viewBox="0 0 24 24" aria-label="Spotify"><circle cx="12" cy="12" r="11" fill="#1db954"/><path d="M6 9c4-1.2 8-.9 12 1M6.8 12.5c3.4-.9 6.6-.6 9.6 1M7.6 15.8c2.7-.6 5.1-.4 7.4.8" stroke="#10202b" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></span><span class="ic off"><svg width="24" height="24" viewBox="0 0 24 24" aria-label="YouTube"><rect x="1" y="5" width="22" height="14" rx="4" fill="#ff0033"/><path d="M10 9l5 3-5 3z" fill="#fff"/></svg></span></div><div class="row"><span class="btn" style="margin:0;padding:10px 14px;flex:none">Cargar letra</span></div><div class="hint">Multimedia no podrá proyectarla.</div><div class='hint'>Última vez: 2 nov</div></div><div class="song"><h3>Aquí estoy</h3><div class="art">—</div><div class="row"><span class='pill warn'>Sin letra</span></div><div class="row"><span class="ic off"><svg width="22" height="22" viewBox="0 0 24 24" aria-label="Spotify"><circle cx="12" cy="12" r="11" fill="#1db954"/><path d="M6 9c4-1.2 8-.9 12 1M6.8 12.5c3.4-.9 6.6-.6 9.6 1M7.6 15.8c2.7-.6 5.1-.4 7.4.8" stroke="#10202b" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></span><span class="ic off"><svg width="24" height="24" viewBox="0 0 24 24" aria-label="YouTube"><rect x="1" y="5" width="22" height="14" rx="4" fill="#ff0033"/><path d="M10 9l5 3-5 3z" fill="#fff"/></svg></span></div><div class="row"><span class="btn" style="margin:0;padding:10px 14px;flex:none">Cargar letra</span></div><div class="hint">Multimedia no podrá proyectarla.</div></div></div></div></div></div>
+
+<h2>2 · Los estados de la letra</h2>
+<p class="sub">Con letra: se despliega. Sin letra: aviso y botón para quien puede cargarla; para el resto, solo el aviso.</p>
+<div class="pair" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+ <div class="a"><div class="tag">CON LETRA · desplegada</div><div class="phone"><div class="appbar">Canciones<span style="color:var(--muted);font-weight:400">+ Agregar</span></div><div class="body"><div class="song"><h3>Cuán grande es Él</h3><div class="art">Hillsong</div><div class="row"><span class='pill'>72 BPM</span><span class='pill ok'>Con letra</span></div><div class="row"><span class="ic "><svg width="22" height="22" viewBox="0 0 24 24" aria-label="Spotify"><circle cx="12" cy="12" r="11" fill="#1db954"/><path d="M6 9c4-1.2 8-.9 12 1M6.8 12.5c3.4-.9 6.6-.6 9.6 1M7.6 15.8c2.7-.6 5.1-.4 7.4.8" stroke="#10202b" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></span><span class="ic "><svg width="24" height="24" viewBox="0 0 24 24" aria-label="YouTube"><rect x="1" y="5" width="22" height="14" rx="4" fill="#ff0033"/><path d="M10 9l5 3-5 3z" fill="#fff"/></svg></span></div><div class="lbtn">Letra ▴</div><div class="lyr">Señor, mi Dios, al contemplar los cielos,
+El firmamento y las estrellas mil…
+
+<span style="color:var(--text)">[ Copiar ]  [ Editar letra ]</span></div></div></div></div></div>
+ <div class="a"><div class="tag">CARGAR LETRA · quien escribe música</div><div class="phone"><div class="appbar">Canciones<span style="color:var(--muted);font-weight:400">+ Agregar</span></div><div class="body"><div class="song"><h3>Océanos</h3><div class="art">Hillsong</div><div class="row"><span class='pill'>68 BPM</span><span class='pill warn'>Sin letra</span></div><div class="ta">Pegá la letra acá…</div><div class="cnt">0 / 20000</div><div class="row"><span class="btn" style="margin:0;padding:10px 14px;flex:none">Guardar letra</span><span class="pill" style="padding:10px 14px;border-radius:8px">Cancelar</span></div><div class="hint">Se corrige una vez y llega a todas las reuniones.</div></div></div></div></div>
+ <div class="a"><div class="tag">SIN LETRA · quien solo lee</div><div class="phone"><div class="appbar">Canciones<span style="color:var(--muted);font-weight:400">+ Agregar</span></div><div class="body"><div class="song"><h3>Océanos</h3><div class="art">Hillsong</div><div class="row"><span class='pill'>68 BPM</span><span class='pill warn'>Sin letra</span></div><div class="row"><span class="ic "><svg width="22" height="22" viewBox="0 0 24 24" aria-label="Spotify"><circle cx="12" cy="12" r="11" fill="#1db954"/><path d="M6 9c4-1.2 8-.9 12 1M6.8 12.5c3.4-.9 6.6-.6 9.6 1M7.6 15.8c2.7-.6 5.1-.4 7.4.8" stroke="#10202b" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></span><span class="ic off"><svg width="24" height="24" viewBox="0 0 24 24" aria-label="YouTube"><rect x="1" y="5" width="22" height="14" rx="4" fill="#ff0033"/><path d="M10 9l5 3-5 3z" fill="#fff"/></svg></span></div><div class="hint">Música tiene que cargarla.</div></div></div></div></div>
+</div>
+
+<h2>3 · Qué cambia y qué hay que construir</h2>
+<ol class="why" style="margin:0;padding-left:20px;display:grid;gap:8px;font-size:14px">
+<li><b>Íconos:</b> Spotify y YouTube con nombre accesible («Spotify», «YouTube»); apagados si falta el enlace y sin acción.</li>
+<li><b>Letra desplegable:</b> el texto ya está en <code>songs.lyrics</code>; falta mostrarlo en esta lista.</li>
+<li><b>Cargar letra:</b> la función de base de datos <code>save_song_lyrics</code> ya existe (solo para quien escribe música, máximo 20000 caracteres), pero <b>ninguna pantalla la usa</b>. Hay que construir el formulario.</li>
+<li><b>Aviso hoy:</b> solo aparece al agregar una canción sin letra a una reunión («Multimedia no tendrá qué proyectar hasta que Música la cargue»). Pasa a verse también acá, antes de llegar a la reunión.</li>
+<li><b>Texto del botón «Letra o acordes ↗»:</b> es un enlace externo distinto del texto de la letra. Propongo mantenerlo como tercer ícono de enlace («Acordes ↗») para no perderlo.</li>
+</ol>
+</div></body></html>

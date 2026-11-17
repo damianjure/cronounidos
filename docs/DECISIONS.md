@@ -851,3 +851,15 @@ Origen: [PLAN-SALIDA-A-PRUEBA.md](PLAN-SALIDA-A-PRUEBA.md) §B.
 - **D1 (Responsables por equipo):** se permiten **hasta 4 Responsables por equipo** (no uno solo, como recomendaba el plan). Afecta T5-b: en lugar de un índice único por equipo, un tope de 4 con consulta previa de cuántos hay hoy en producción; `rls-reviewer` obligatorio.
 - **D2 (feedback propio):** la autora **ve su propio feedback, solo lectura**; hay que corregir el texto «No podés ver lo que escribiste» para que coincida con AGENTS.md:17. Afecta T7 (MC-2).
 - **D7 (Google en la prueba):** se **oculta** el botón de ingreso con Google hasta probarlo en producción.
+
+
+## Agrupación y navegación — 16/11/2026
+
+Origen: [textos-antes-despues.html](informes/textos-antes-despues.html), [wireframe-agrupacion.html](informes/wireframe-agrupacion.html), [wireframe-menu.html](informes/wireframe-menu.html) y [wireframe-canciones.html](informes/wireframe-canciones.html). Son decisiones de diseño aprobadas por el propietario; **todavía no están aplicadas** en la app, por eso no se registran en `DESIGN.md`.
+
+- **Menú y barra de abajo (aprobado):** seis grupos por tarea y un solo nombre en el menú lateral y en «Más». «Respuestas» ocupa el segundo lugar de la barra de abajo para todos los roles, con el número de pendientes; reúne Confirmaciones, Disponibilidad y Feedback. Calendario pasa a «Cobertura» dentro de «Más» para el Responsable y Producción/Admin; el Integrante lo conserva en la barra. «En vivo» sigue reemplazando el último ítem de trabajo.
+- **«Repertorio y material» pasa a llamarse «Música por reunión» (aprobado):** es la lista de las próximas reuniones con su repertorio y su material, no una biblioteca. Sale del grupo «Biblioteca» y va con Reuniones.
+- **Canciones (aprobado):** cada canción muestra «Con letra» o «Sin letra»; la letra se despliega; Spotify y YouTube son íconos que se apagan si falta el enlace; sin letra, quien escribe música ve «Cargar letra» y el resto ve «Música tiene que cargarla». La playlist no va en Canciones: es una por reunión y vive en «Música por reunión».
+- **Contenidos (propuesto, sin wireframe):** dos vistas, «Por reunión» (próximas y pasadas, ordenadas por fecha de reunión) y «Catálogo» (lo de hoy). Falta dibujarlo y confirmar permisos al unir Canciones con Contenidos (`can_write_music` frente a las reglas de reuniones).
+- **Mostrados y sin decidir:** Inicio en tres grupos (Ahora, Para vos, Después), Mis respuestas como pantalla con pestañas y la reunión por momento (Armar, En vivo, Cierre).
+- **Vocabulario a unificar (propuesto):** un solo reintento («Reintentá»), un solo par de respuestas («Confirmar» / «No puedo»), una palabra por cosa («reunión», «En vivo»). Decisiones abiertas del propietario: «equipo» o «área», y cómo se escribe «Administración».
