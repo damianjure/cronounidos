@@ -23,6 +23,10 @@ begin
   def:=patched;
   patched:=replace(def,'Reason required','Reason too long');
   if patched=def then raise exception 'respond_assignments: message not found'; end if;
+  def:=patched;
+  -- Answering "No puedo" again with no reason must not erase the reason already given.
+  patched:=replace(def,'set reason=edited_reason','set reason=coalesce(edited_reason,private.assignment_decline_reasons.reason)');
+  if patched=def then raise exception 'respond_assignments: edit not found'; end if;
   execute patched;
 
   def:=pg_get_functiondef('private.notify_unavailable_response()'::regprocedure);
