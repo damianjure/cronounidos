@@ -147,6 +147,7 @@ Los niveles de título no se saltan: `h1`, `h2`, `h3` en ese orden. Un rótulo d
 | `.heading-link` | Enlace que cuelga 16 px bajo la bajada | Calendario → matriz de cobertura |
 | `.section-heading` | `h2` de sección dentro de una pantalla (32 arriba, 12 abajo) | Mi área (reunión elegida) |
 | `.item-head` | Título del ítem a la izquierda, chip de estado a la derecha | Ensayos |
+| `.item-title` | Título de un ítem de lista: 16/600, sea cual sea su nivel de encabezado (`h2` bajo el `h1`, sin saltar niveles) | Pedidos |
 | `.meta-line` | Datos secundarios bajo un título, 14 px muted | Pedidos, Ensayos |
 | `.quote-block` / `.quote-block-author` | Respuesta o nota que pertenece al ítem de arriba (filete de 2 px) | Pedidos |
 | `.list-action` | Acción que cierra una lista, 16 px debajo | Inicio → «Agregar a mi calendario» |
