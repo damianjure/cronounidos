@@ -5,6 +5,10 @@ const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/app/(interno)/canciones/actions", () => ({
   addLibrarySong: vi.fn(),
+  saveSongLyrics: vi.fn(),
+}));
+vi.mock("@/components/copy-lyrics-button", () => ({
+  CopyLyricsButton: () => null,
 }));
 vi.mock("@/components/submit-button", async () => {
   const React = await import("react");
@@ -20,8 +24,8 @@ type Song = {
   title: string;
   artist: string | null;
   active: boolean;
-  spotify_url: null;
-  youtube_url: null;
+  spotify_url: string | null;
+  youtube_url: string | null;
 };
 const song = (n: number, title: string): Song => ({
   id: `40000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
@@ -36,6 +40,7 @@ const mount = ({
   write = true,
   read = true,
   suggestions = [] as unknown[],
+  lyrics = {} as Record<string, string>,
 } = {}) => {
   m.rpc.mockImplementation(async (name: string) => {
     if (name === "has_permission") return { data: read, error: null };
@@ -64,7 +69,16 @@ const mount = ({
       rpc: (name: string, args: unknown) => m.rpc(name, args),
       from: () => ({
         select: () => ({
-          in: () => Promise.resolve({ data: [], error: null }),
+          in: () =>
+            Promise.resolve({
+              data: songs.map((x) => ({
+                id: x.id,
+                bpm: null,
+                lyrics_url: null,
+                lyrics: lyrics[x.id] ?? null,
+              })),
+              error: null,
+            }),
         }),
       }),
     },
@@ -200,4 +214,47 @@ it("announces «Canción agregada» as a brief toast only after the song was add
   );
   expect(await render()).not.toContain("data-flash-toast");
   expect(await render({ error: "datos" })).not.toContain("data-flash-toast");
+});
+
+const SP = "https://open.spotify.com/track/0123456789012345678901";
+
+it("shows Spotify and YouTube icons: linked when there is a link, off when not", async () => {
+  const withSp = { ...song(1, "Con enlace"), spotify_url: SP };
+  mount({ songs: [withSp] });
+  const html = await render();
+  expect(html).toContain(`href="${SP}"`);
+  expect(html).toContain('aria-label="Spotify (se abre en otra pestaña)"');
+  expect(html).toContain('aria-label="YouTube, sin enlace"');
+});
+
+it("marks «Con letra» and unfolds the lyrics in the list", async () => {
+  const s = song(1, "Cuán grande es Él");
+  mount({ songs: [s], lyrics: { [s.id]: "Señor, mi Dios" } });
+  const html = await render();
+  expect(html).toContain("Con letra");
+  expect(html).not.toContain("Sin letra");
+  expect(html).toMatch(
+    /<details class="song-lyrics"><summary>Letra<\/summary>/,
+  );
+  expect(html).toContain("Señor, mi Dios");
+  expect(html).toContain("Editar letra");
+});
+
+it("«Sin letra» shows in the list, with the load form for music writers", async () => {
+  mount({ songs: [song(1, "Océanos")], write: true });
+  const html = await render();
+  expect(html).toContain("Sin letra");
+  expect(html).toContain("<summary>Cargar letra</summary>");
+  expect(html).toContain('name="songId"');
+  expect(html).toContain('maxLength="20000"');
+  expect(html).toContain("Multimedia no podrá proyectarla");
+});
+
+it("«Sin letra» for someone who only reads: warning, no form", async () => {
+  mount({ songs: [song(1, "Océanos")], write: false });
+  const html = await render();
+  expect(html).toContain("Sin letra");
+  expect(html).toContain("Música tiene que cargarla.");
+  expect(html).not.toContain("Cargar letra");
+  expect(html).not.toContain('name="lyrics"');
 });

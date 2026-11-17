@@ -13,7 +13,7 @@ Fecha: 16/11/2026. Es un plan propuesto, sin aprobar ni empezar. Lo aprobado est
 
 | # | Paso | Base de datos | Depende de | Riesgo |
 |---|------|---------------|------------|--------|
-| 1 | Canciones: letra, íconos, «Cargar letra» | No (la función `save_song_lyrics` ya existe) | nada | Bajo |
+| 1 ✅ | Canciones: letra, íconos, «Cargar letra» | No (la función `save_song_lyrics` ya existe) | nada | Bajo |
 | 2 | Cobertura en una pantalla | No | nada | Bajo |
 | 3 | Entre equipos en una pantalla | No | nada | Bajo |
 | 4 | Mi cuenta en una pantalla | No | nada | Bajo |

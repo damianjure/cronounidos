@@ -65,6 +65,10 @@ Antes de implementar, comprobar contraste de texto, controles y foco en cada com
 
 El lector offline conserva los mismos tokens y el tema claro/oscuro/sistema de la aplicación (incluido el cambio desde otra pestaña). `/offline.css` se genera de `src/app/tokens.css` más un layout de lectura; no contiene una paleta mantenida aparte. El service worker guarda ese CSS público junto al HTML y el lector, nunca documentos autenticados. Al cambiar estos recursos o los tokens usados por el lector se debe renovar la versión de caché del worker (ahora `v7`) para actualizar instalaciones anteriores. La escala es de 16 px con los títulos/espaciados de tokens; sin red usa el respaldo Avenir Next / Segoe UI / sans-serif, sin descargar una fuente nueva. Se mantiene la copia de solo lectura, su caducidad y el vínculo estricto con la cuenta.
 
+## Canciones: letra e íconos — 16/11/2026
+
+En `/canciones` cada canción muestra «Con letra» o «Sin letra» (aviso con texto, tono pendiente) y dos íconos de 44 px, Spotify y YouTube, con nombre accesible; sin enlace quedan apagados y sin acción. El enlace de acordes pasa a «Acordes ↗». La letra se despliega en la lista (con «Copiar letra»). Quien escribe música ve «Cargar letra» / «Editar letra» (máximo 20000 caracteres, `save_song_lyrics`); quien solo lee ve «Música tiene que cargarla.». Los íconos usan `currentColor`, sin colores de marca fuera de `tokens.css`. Referencia: `docs/informes/wireframe-canciones.html`.
+
 ## Dirección H aplicada — 12/11/2026
 
 Editorial, crema y musgo, una sola tarjeta oscura de énfasis por pantalla. Tokens `--emphasis-bg/fg/muted/btn-bg/btn-fg` en `src/app/tokens.css` (claro `#3d5a28`/`#fdf8ea`/`#d9e3c8`/`#fdf8ea`/`#2f4f1c`; oscuro `#3b5342`/`#eef3ea`/`#c9d8cc`/`#7cc4ea`/`#1d2227`). Contraste AA medido y fijado en `tests/contrast-tokens.test.ts`. Reemplazan a `--live-now-*`. Láminas de referencia: `design/wireframes/v2/`. Aplicada a las láminas 1–8 salvo 3B, 7B y «Pausar» (sin dato o backend); ver `docs/STATUS.md`.

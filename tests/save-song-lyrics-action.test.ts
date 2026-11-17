@@ -1,0 +1,64 @@
+import { beforeEach, expect, it, vi } from "vitest";
+
+const m = vi.hoisted(() => ({
+  access: vi.fn(),
+  rpc: vi.fn(),
+  redirect: vi.fn((to: string) => {
+    throw new Error(`redirect:${to}`);
+  }),
+}));
+vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("next/navigation", () => ({ redirect: m.redirect }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+import { saveSongLyrics } from "../src/app/(interno)/canciones/actions";
+
+const SONG = "40000000-0000-4000-8000-000000000001";
+const form = (lyrics: string, songId = SONG) => {
+  const f = new FormData();
+  f.set("songId", songId);
+  f.set("lyrics", lyrics);
+  return f;
+};
+beforeEach(() => {
+  vi.clearAllMocks();
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    client: { rpc: m.rpc },
+  });
+  m.rpc.mockResolvedValue({ error: null });
+});
+
+it("saves the lyrics through save_song_lyrics", async () => {
+  await expect(saveSongLyrics(form("  Señor, mi Dios  "))).rejects.toThrow(
+    "redirect:/canciones?ok=letra",
+  );
+  expect(m.rpc).toHaveBeenCalledWith("save_song_lyrics", {
+    p_org: "org",
+    p_song: SONG,
+    p_lyrics: "Señor, mi Dios",
+  });
+});
+
+it.each([["   "], ["a".repeat(20001)]])(
+  "rejects empty or over-long lyrics without calling the database",
+  async (text) => {
+    await expect(saveSongLyrics(form(text))).rejects.toThrow(
+      "redirect:/canciones?error=letra",
+    );
+    expect(m.rpc).not.toHaveBeenCalled();
+  },
+);
+
+it("accepts exactly 20000 characters", async () => {
+  await expect(saveSongLyrics(form("a".repeat(20000)))).rejects.toThrow(
+    "ok=letra",
+  );
+});
+
+it("maps a refusal from a non-music writer to «permiso»", async () => {
+  m.rpc.mockResolvedValue({ error: { message: "Forbidden" } });
+  await expect(saveSongLyrics(form("Letra"))).rejects.toThrow(
+    "redirect:/canciones?error=permiso",
+  );
+});

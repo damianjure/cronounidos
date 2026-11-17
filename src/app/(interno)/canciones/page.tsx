@@ -6,8 +6,91 @@ import { requireAccess } from "@/lib/auth";
 import { songLinks } from "@/lib/media-links";
 import { SubmitButton } from "@/components/submit-button";
 import { errorText } from "@/lib/music/errors";
-import { addLibrarySong } from "./actions";
+import { addLibrarySong, saveSongLyrics } from "./actions";
+import { MAX_LYRICS } from "@/lib/music/lyrics";
+import { CopyLyricsButton } from "@/components/copy-lyrics-button";
 import { EmptyState } from "@/components/empty-state";
+
+function SongIcon({
+  provider,
+  href,
+}: {
+  provider: "Spotify" | "YouTube";
+  href: string | undefined;
+}) {
+  const glyph =
+    provider === "Spotify" ? (
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="11" fill="currentColor" />
+        <path
+          d="M6 9c4-1.2 8-.9 12 1M6.8 12.5c3.4-.9 6.6-.6 9.6 1M7.6 15.8c2.7-.6 5.1-.4 7.4.8"
+          stroke="var(--panel)"
+          strokeWidth="1.8"
+          fill="none"
+          strokeLinecap="round"
+        />
+      </svg>
+    ) : (
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="1" y="5" width="22" height="14" rx="4" fill="currentColor" />
+        <path d="M10 9l5 3-5 3z" fill="var(--panel)" />
+      </svg>
+    );
+  if (!href)
+    return (
+      <span
+        className="song-icon"
+        data-off="true"
+        role="img"
+        aria-label={`${provider}, sin enlace`}
+      >
+        {glyph}
+      </span>
+    );
+  return (
+    <a
+      className="song-icon"
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${provider} (se abre en otra pestaña)`}
+    >
+      {glyph}
+    </a>
+  );
+}
+
+function LyricsForm({
+  songId,
+  initial,
+  label,
+}: {
+  songId: string;
+  initial: string;
+  label: string;
+}) {
+  return (
+    <form action={saveSongLyrics} className="stack">
+      <input type="hidden" name="songId" value={songId} />
+      <label className="field">
+        Letra
+        <textarea
+          name="lyrics"
+          required
+          rows={6}
+          maxLength={MAX_LYRICS}
+          defaultValue={initial}
+          placeholder="Pegá la letra acá…"
+        />
+      </label>
+      <p className="muted">
+        Máximo {MAX_LYRICS} caracteres. Se corrige una vez y llega a todas las
+        reuniones. Si falta, Multimedia no podrá proyectarla.
+      </p>
+      <SubmitButton>{label}</SubmitButton>
+    </form>
+  );
+}
 
 const tagText: Record<string, string> = {
   choir: "Coro",
@@ -103,8 +186,12 @@ export default async function Songs({
     <>
       {query.ok && (
         <FlashToast
-          message="Canción agregada"
-          description="Quedó en la biblioteca."
+          message={query.ok === "letra" ? "Letra guardada" : "Canción agregada"}
+          description={
+            query.ok === "letra"
+              ? "Llega a todas las reuniones que usan la canción."
+              : "Quedó en la biblioteca."
+          }
         />
       )}
       {query.error && (
@@ -164,7 +251,7 @@ export default async function Songs({
   const ids = filtered.map((s) => s.id);
   const [details, played, meta] = await Promise.all([
     ids.length
-      ? a.client.from("songs").select("id,bpm,lyrics_url").in("id", ids)
+      ? a.client.from("songs").select("id,bpm,lyrics_url,lyrics").in("id", ids)
       : Promise.resolve({ data: [], error: null }),
     ids.length
       ? a.client.rpc("song_last_played", { p_org: a.orgId, p_ids: ids })
@@ -190,6 +277,7 @@ export default async function Songs({
         id: string;
         bpm: number | null;
         lyrics_url: string | null;
+        lyrics: string | null;
       }[]
     ).map((row) => [row.id, row]),
   );
@@ -290,6 +378,13 @@ export default async function Songs({
                 </span>
               )}
               {!s.active && <span className="pill">Inactiva</span>}
+              {(extra.get(s.id)?.lyrics ?? "").trim() ? (
+                <span className="pill">Con letra</span>
+              ) : (
+                <span className="pill" data-tone="pending">
+                  Sin letra
+                </span>
+              )}
               {extra.get(s.id)?.bpm ? (
                 <span className="pill">{extra.get(s.id)!.bpm} BPM</span>
               ) : null}
@@ -299,7 +394,25 @@ export default async function Songs({
                 ? `Última vez: ${dateLabel(lastPlayed.get(s.id)!)}`
                 : "Todavía no se cantó en un cronograma publicado."}
             </p>
-            <div className="editor-toolbar">
+            <div className="editor-toolbar song-links">
+              {(() => {
+                const links = songLinks({
+                  spotifyUrl: s.spotify_url,
+                  youtubeUrl: s.youtube_url,
+                });
+                return (
+                  <>
+                    <SongIcon
+                      provider="Spotify"
+                      href={links.find((l) => l.label === "Spotify")?.href}
+                    />
+                    <SongIcon
+                      provider="YouTube"
+                      href={links.find((l) => l.label === "YouTube")?.href}
+                    />
+                  </>
+                );
+              })()}
               {extra.get(s.id)?.lyrics_url && (
                 <a
                   className="button button-outline"
@@ -307,29 +420,44 @@ export default async function Songs({
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Letra o acordes ↗
+                  Acordes ↗
                 </a>
               )}
-              {songLinks({
-                spotifyUrl: s.spotify_url,
-                youtubeUrl: s.youtube_url,
-              }).map((link) => (
-                <a
-                  className="button button-outline"
-                  key={link.label}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {link.label} ↗
-                </a>
-              ))}
             </div>
-            {!s.spotify_url &&
-              !s.youtube_url &&
-              !extra.get(s.id)?.lyrics_url && (
-                <p className="muted">Sin enlaces de referencia.</p>
-              )}
+            {(extra.get(s.id)?.lyrics ?? "").trim() ? (
+              <details className="song-lyrics">
+                <summary>Letra</summary>
+                <p className="lyrics-text">{extra.get(s.id)!.lyrics}</p>
+                <div className="editor-toolbar">
+                  <CopyLyricsButton
+                    lyrics={extra.get(s.id)!.lyrics!}
+                    title={s.title}
+                  />
+                </div>
+                {canWrite && (
+                  <LyricsForm
+                    songId={s.id}
+                    initial={extra.get(s.id)!.lyrics!}
+                    label="Editar letra"
+                  />
+                )}
+              </details>
+            ) : (
+              <>
+                {canWrite ? (
+                  <details className="song-lyrics">
+                    <summary>Cargar letra</summary>
+                    <LyricsForm
+                      songId={s.id}
+                      initial=""
+                      label="Guardar letra"
+                    />
+                  </details>
+                ) : (
+                  <p className="muted">Música tiene que cargarla.</p>
+                )}
+              </>
+            )}
           </li>
         ))}
       </ul>

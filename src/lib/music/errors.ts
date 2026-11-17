@@ -29,5 +29,6 @@ export const errorText: Record<string, string> = {
     "La canción se guardó en la biblioteca, pero no se pudo agregar al repertorio.",
   repetida:
     "Esa canción ya está en el repertorio de esta reunión: no se agregó otra vez.",
+  letra: "La letra no puede estar vacía ni pasar de 20000 caracteres.",
   datos: "Revisá los datos e intentá de nuevo.",
 };

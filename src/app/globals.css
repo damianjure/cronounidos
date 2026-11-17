@@ -5564,3 +5564,9 @@ h3:has(> .pill) {
   white-space: normal;
   text-align: center;
 }
+/* Canciones: íconos de proveedor (apagados sin enlace) y letra desplegable. */
+.song-links { align-items: center; }
+.song-icon { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); }
+.song-icon[data-off="true"] { opacity: 0.35; }
+.song-lyrics > summary { min-height: 44px; display: flex; align-items: center; color: var(--accent); cursor: pointer; }
+.lyrics-text { white-space: pre-wrap; border-left: 2px solid var(--line); padding: var(--space-1) var(--space-3); margin: var(--space-2) 0; color: var(--muted); }
