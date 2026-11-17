@@ -188,6 +188,15 @@ Los niveles de título no se saltan: `h1`, `h2`, `h3` en ese orden. Un rótulo d
 
 **Pendiente de este patrón:** el bloque del editor (hora y estado en una línea de 14 px bajo el título) no se aplicó: la hora vive en una columna de la grilla con reglas distintas para escritorio, y moverla se decide aparte.
 
+### Enlaces en el bloque y Contenidos (17/11/2026)
+
+Aprobados con [wireframe-enlaces](docs/informes/wireframe-enlaces.html) y [wireframe-contenidos](docs/informes/wireframe-contenidos.html). Sin colores nuevos: todo usa tokens existentes.
+
+- **«Recursos y enlaces» del bloque queda siempre cerrada** (no se abre sola) y su primera fila es «+ Pegar un enlace»: enlace, título y nota opcional. El enlace se guarda también en el catálogo y se vincula al bloque al guardar la reunión.
+- **Contenidos tiene dos vistas con pestañas** (`.enlaces-tabs`, mismo trazo que las pestañas de Cobertura): «Por reunión» y «Catálogo». «Por reunión» separa Próximas y Pasadas (estas, por mes y sin avisos) y ofrece el filtro «Con faltantes (n)» (`.enlaces-filter`, chips de 44 px).
+- **Faltantes** (`.enlaces-missing`, colores `--coverage-yellow-*`): mensaje que falta, sin canciones o canciones sin letra. «Sin enlace» es solo informativo y nunca cuenta como faltante.
+- **Catálogo:** cada ítem dice dónde se usa («Usada en 4 reuniones · próxima: …» o «Sin usar todavía»). El mensaje suma el campo «Diapositivas (Canva u otro enlace)» y el recurso, «Nota (opcional)».
+
 ## Elevation & Depth
 
 Fondos neutros, paneles claros y separación sobria. La profundidad no debe competir con tareas, horarios o controles. No se aprobaron gradientes decorativos, texturas ni sombras concretas: algunos son efectos incidentales de las imágenes. Las sombras vigentes son los tokens `--shadow-*`; hay un solo velo, `--scrim`, para todo modal, hoja y selector. El toast se posiciona con `--toast-top` (debajo de la barra superior). Todo esto se cambia únicamente en `src/app/tokens.css`.
