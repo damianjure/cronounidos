@@ -888,3 +888,12 @@ Origen: [wireframe-respuestas.html](informes/wireframe-respuestas.html). Aún si
 - **Propuesto, sin aprobar:** pantalla «Respuestas» con las pestañas Confirmar, Disponibilidad y Feedback; los avisos de asignación enlazan a ella; las herramientas de gestión de puestos quedan en la reunión.
 - **Pedido por el propietario (16/11/2026), a confirmar con el wireframe:** la tarjeta de asignación muestra el **equipo y el puesto** (hoy solo el puesto en la vista de gestión), una **nota opcional del encargado** y un botón **«Aún no lo sé»**. La nota no existe hoy: requiere columna opcional en la asignación. «Aún no lo sé» requiere un cuarto estado (hoy solo `pending`, `confirmed`, `unavailable`, y `pending` también significa «no lo vio»); debe seguir contando como pendiente. Ver [wireframe-respuestas.html](informes/wireframe-respuestas.html), sección 1b.
 - **Decidido por el propietario (16/11/2026):** «Aún no lo sé» tiene recordatorio **7 días y 2 días antes** de la reunión, solo para quien respondió eso (quien nunca respondió sigue con el aviso actual). Si la reunión se arma con menos de 7 días, el primer aviso sale al responder. Quien gestiona ve «Aún no sabe», distinto de «Por confirmar». A verificar al construir: si se reutiliza el aviso `reminder_pending` y si Producción recibe algo cuando alguien sigue sin decidir a 2 días.
+
+### Personas y equipos — 16/11/2026
+
+Origen: [wireframe-personas.html](informes/wireframe-personas.html). Aún sin aplicar; el wireframe está pendiente de aprobación.
+
+- **Propuesto, sin aprobar:** una sola pantalla «Personas y equipos» con cuatro pestañas (Personas, Equipos, Por aprobar, Invitaciones). Hoy aprobar e invitar está repartido entre `/personas` (pestaña Accesos), `/administracion` (Accesos) y `/administracion/personas`, más una ficha aparte. Administración queda con Reportes, Historial y Diagnóstico.
+- **Propuesto:** una ficha por persona con tres bloques (Contacto, Equipos y rol, Acceso) y «Permisos finos» plegado en «Avanzado».
+- **Propuesto:** se sacan los textos que repiten el título o explican lo obvio (ver tabla 4 del wireframe).
+- **A verificar antes de construir:** qué permite exactamente «Permisos finos»; si Colabora ve Personas (dos reglas vigentes no coinciden); que las rutas viejas redirijan a la pestaña correspondiente.
