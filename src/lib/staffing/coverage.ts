@@ -7,7 +7,9 @@ export const matrixRows = z.array(
     roleId: z.uuid(),
     roleName: z.string(),
     priority: z.enum(["critical", "required", "optional"]),
-    status: z.enum(["pending", "confirmed", "unavailable"]).nullable(),
+    status: z
+      .enum(["pending", "confirmed", "unavailable", "unsure"])
+      .nullable(),
   }),
 );
 export type MatrixRow = z.infer<typeof matrixRows>[number];
@@ -163,7 +165,10 @@ export function monthCoverageStats(
         missing: own.length - count(own, "confirmed"),
         total: own.length,
         percent: coveragePercent(count(own, "confirmed"), own.length),
-        pending: count(own, "pending") + own.filter((r) => !r.status).length,
+        pending:
+          count(own, "pending") +
+          count(own, "unsure") +
+          own.filter((r) => !r.status).length,
         unavailable: count(own, "unavailable"),
         criticalMissing: own.filter(
           (r) => r.priority === "critical" && r.status !== "confirmed",

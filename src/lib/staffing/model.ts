@@ -1,6 +1,12 @@
 import { z } from "zod";
 const choice = z.object({ id: z.uuid(), name: z.string() });
-const status = z.enum(["pending", "confirmed", "unavailable"]);
+// The Puestos page only knows three statuses. «Aún no lo sé» (`unsure`) is an
+// answer still waiting, so here it reads as pending until that page shows it.
+const waiting = (value: unknown) => (value === "unsure" ? "pending" : value);
+const status = z.preprocess(
+  waiting,
+  z.enum(["pending", "confirmed", "unavailable"]),
+);
 export const staffing = z.object({
   meetingId: z.uuid(),
   title: z.string(),
@@ -75,7 +81,10 @@ export const blockStaffing = z.array(
     personName: z.string(),
     teamId: z.uuid().nullable(),
     roleName: z.string(),
-    status: z.enum(["pending", "confirmed", "unavailable"]),
+    status: z.preprocess(
+      waiting,
+      z.enum(["pending", "confirmed", "unavailable"]),
+    ),
   }),
 );
 

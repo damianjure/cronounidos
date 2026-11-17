@@ -5,7 +5,11 @@ import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
 import { NoticeCountSync } from "@/components/notice-bell";
 import { dateTimeLabel } from "@/lib/date-label";
-import { confirmationLabels } from "@/lib/confirmations/model";
+import {
+  confirmationLabels,
+  isWaiting,
+  ownConfirmationLabels,
+} from "@/lib/confirmations/model";
 import {
   parseNoticeList,
   canRespond,
@@ -193,7 +197,7 @@ export default async function Notices({
                     {dateTimeLabel(notice.created_at, zone)}
                   </time>
                 </p>
-                {newest && current === "pending" ? (
+                {newest && current && isWaiting(current) ? (
                   <form action={respondFromNotice} className="editor-toolbar">
                     <input type="hidden" name="noticeId" value={notice.id} />
                     <SubmitButton
@@ -219,7 +223,8 @@ export default async function Notices({
                   </form>
                 ) : newest && current ? (
                   <p>
-                    Tu respuesta: <strong>{confirmationLabels[current]}</strong>
+                    Tu respuesta:{" "}
+                    <strong>{ownConfirmationLabels[current]}</strong>
                     {" · "}
                     <Link href={`/confirmaciones?meeting=${notice.meeting_id}`}>
                       Cambiar en Confirmaciones

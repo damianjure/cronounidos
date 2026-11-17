@@ -4,7 +4,10 @@ import {
   confirmationSnapshot,
   expectedRows,
   groupByPerson,
+  isWaiting,
   needsResponse,
+  ownConfirmationLabels,
+  confirmationLabels,
   personStatus,
   summarize,
   type ConfirmationRow,
@@ -134,11 +137,18 @@ describe("resumen de confirmaciones", () => {
         at("pending"),
         at("unavailable"),
       ]),
-    ).toEqual({ total: 4, confirmed: 1, pending: 2, unavailable: 1 });
+    ).toEqual({
+      total: 4,
+      confirmed: 1,
+      pending: 2,
+      unsure: 0,
+      unavailable: 1,
+    });
     expect(summarize([])).toEqual({
       total: 0,
       confirmed: 0,
       pending: 0,
+      unsure: 0,
       unavailable: 0,
     });
   });
@@ -158,5 +168,72 @@ describe("resumen de confirmaciones", () => {
   it("la pestaña muestra día y mes cortos", () => {
     expect(shortDateLabel("2026-10-25")).toBe("25 oct");
     expect(shortDateLabel("no-es-fecha")).toBe("no-es-fecha");
+  });
+});
+
+describe("«Aún no lo sé» (unsure)", () => {
+  const withStatus = (status: ConfirmationRow["status"]) => ({
+    ...row,
+    id: crypto.randomUUID(),
+    status,
+  });
+  it("is a valid answer in the request and the snapshot", () => {
+    const base = {
+      meetingId,
+      personId,
+      expected: [
+        { id: crypto.randomUUID(), status: "unsure", respondedAt: null },
+      ],
+    };
+    expect(
+      confirmationRequest.safeParse({ ...base, status: "unsure" }).success,
+    ).toBe(true);
+    expect(
+      confirmationRequest.safeParse({ ...base, status: "maybe" }).success,
+    ).toBe(false);
+  });
+  it("keeps counting as pending in the totals, and says how many are undecided", () => {
+    const totals = summarize([
+      withStatus("pending"),
+      withStatus("unsure"),
+      withStatus("confirmed"),
+    ]);
+    expect(totals).toMatchObject({ pending: 2, unsure: 1, confirmed: 1 });
+    expect(isWaiting("unsure")).toBe(true);
+    expect(isWaiting("pending")).toBe(true);
+    expect(isWaiting("confirmed")).toBe(false);
+    expect(isWaiting("unavailable")).toBe(false);
+  });
+  it("still needs a response and reads «Aún no sabe» to managers, «Aún no lo sé» to the person", () => {
+    expect(needsResponse([withStatus("unsure")])).toBe(true);
+    expect(personStatus([withStatus("unsure"), withStatus("confirmed")])).toBe(
+      "unsure",
+    );
+    // Something not seen yet wins over something undecided; both beat a decline.
+    expect(personStatus([withStatus("unsure"), withStatus("pending")])).toBe(
+      "pending",
+    );
+    expect(
+      personStatus([withStatus("unsure"), withStatus("unavailable")]),
+    ).toBe("unsure");
+    expect(confirmationLabels.unsure).toBe("Aún no sabe");
+    expect(ownConfirmationLabels.unsure).toBe("Aún no lo sé");
+    expect(ownConfirmationLabels.pending).toBe(confirmationLabels.pending);
+  });
+  it("the note and the permission to edit it are optional in the snapshot", () => {
+    const parsed = confirmationSnapshot.parse({
+      meetingId,
+      title: "Culto",
+      date: "2099-01-01",
+      assignments: [
+        { ...row, status: "unsure", note: "Llegá temprano", canEditNote: true },
+        { ...row, id: crypto.randomUUID() },
+      ],
+    });
+    expect(parsed.assignments[0]).toMatchObject({
+      note: "Llegá temprano",
+      canEditNote: true,
+    });
+    expect(parsed.assignments[1].note).toBeUndefined();
   });
 });

@@ -6035,3 +6035,16 @@ h3:has(> .pill) {
 .personas-block h3 { margin-top: var(--space-4); }
 .personas-advanced { margin-top: var(--space-4); }
 .personas-advanced > summary { min-height: 44px; display: flex; align-items: center; }
+
+/* Tarjeta de asignación de «Respuestas»: la nota del encargado y su editor. */
+.tarjeta-note {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--primary-text);
+  border-radius: var(--radius-sm);
+  background: var(--primary-bg);
+  color: var(--primary-text);
+}
+.tarjeta-note small { display: block; }
+.tarjeta-note-form { margin-top: var(--space-2); }
+.tarjeta-note-form > summary { min-height: 44px; display: flex; align-items: center; }

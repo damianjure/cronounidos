@@ -1,5 +1,9 @@
 import { expect, it } from "vitest";
-import { configureRequest, staffRequest } from "@/lib/staffing/model";
+import {
+  blockStaffing,
+  configureRequest,
+  staffRequest,
+} from "@/lib/staffing/model";
 import { matrixSummary, type MatrixRow } from "@/lib/staffing/coverage";
 const id = "10000000-0000-4000-8000-000000000001";
 it("valida cantidad, prioridad y confirmación explícita", () => {
@@ -80,4 +84,23 @@ it("límites de color de la matriz: 60 % amarillo, 90 % verde sin críticos pend
   expect(matrixSummary(rows(9, 10)).color).toBe("green"); // 90 % exacto
   const optional = { ...base, priority: "optional", status: "confirmed" };
   expect(matrixSummary([optional as MatrixRow]).total).toBe(0);
+});
+
+it("la página de Puestos lee «Aún no lo sé» como pendiente (solo conoce tres estados)", () => {
+  const row = {
+    id: crypto.randomUUID(),
+    personId: crypto.randomUUID(),
+    personName: "Persona ficticia",
+    teamId: null,
+    roleName: "Cámara 1",
+  };
+  expect(
+    blockStaffing
+      .parse([
+        { ...row, status: "unsure" },
+        { ...row, status: "confirmed" },
+      ])
+      .map((r) => r.status),
+  ).toEqual(["pending", "confirmed"]);
+  expect(() => blockStaffing.parse([{ ...row, status: "maybe" }])).toThrow();
 });

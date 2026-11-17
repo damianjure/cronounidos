@@ -5,6 +5,7 @@ const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/app/(interno)/confirmaciones/actions", () => ({
   respondAssignments: vi.fn(),
+  setAssignmentNote: vi.fn(),
 }));
 vi.mock("@/components/submit-button", async () => {
   const React = await import("react");
@@ -418,4 +419,55 @@ it("sends a person who only answers for themself to Respuestas, keeping meeting 
 it("keeps the management view for someone who can answer for others", async () => {
   setup([assignment(1, ana, "Ana Ficticia", "pending")]);
   expect(await redirectTarget()).toBeNull();
+});
+
+it("«Aún no lo sé» se ve distinto («Aún no sabe») pero sigue contando como pendiente", async () => {
+  setup([
+    assignment(1, ana, "Ana Ficticia", "confirmed"),
+    assignment(2, beto, "Beto Ficticio", "unsure"),
+    assignment(
+      3,
+      "20000000-0000-4000-8000-000000000003",
+      "Cora Ficticia",
+      "pending",
+    ),
+  ]);
+  const html = await render();
+  expect(html).toContain("2 pendientes (1 aún no sabe)");
+  expect(html).toContain(" Aún no sabe</span>");
+  expect(html).toContain("Asignaciones de Beto Ficticio");
+  // Quien gestiona no responde «Aún no lo sé» por otra persona; sí puede confirmar o marcar «No puedo».
+  expect(html).not.toContain('value="unsure"');
+  expect(html).toContain("Confirmar");
+  expect(html).toContain("No puedo");
+});
+
+it("la nota la ve quien gestiona y solo quien puede asignar la edita", async () => {
+  setup([
+    {
+      ...assignment(1, beto, "Beto Ficticio", "pending"),
+      note: "Llegá a las 9:30",
+      canEditNote: true,
+    } as ReturnType<typeof assignment>,
+    {
+      ...assignment(2, ana, "Ana Ficticia", "pending", "Cierre"),
+      note: "Traé el trípode",
+      canEditNote: false,
+    } as ReturnType<typeof assignment>,
+  ]);
+  const html = await render();
+  expect(html).toContain("Nota para la persona: Llegá a las 9:30");
+  expect(html).toContain("Nota para la persona: Traé el trípode");
+  // Un solo editor: el de la fila donde se puede escribir.
+  expect(html.match(/name="note"/g)).toHaveLength(1);
+  expect(html).toContain("Cambiar la nota");
+  expect(html).toContain('maxLength="300"');
+});
+
+it("el aviso de la nota guardada", async () => {
+  setup([assignment(1, beto, "Beto Ficticio", "pending")]);
+  expect(await render({ ok: "nota" })).toContain("Nota guardada.");
+  expect(await render({ error: "nota" })).toContain(
+    "La nota puede tener hasta 300 caracteres.",
+  );
 });

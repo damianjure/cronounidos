@@ -9,7 +9,7 @@ export const calendarAssignment = z.object({
   team: z.string().nullable(),
   role: z.string().nullable(),
   activity: z.string().nullable(),
-  status: z.enum(["pending", "confirmed", "unavailable"]),
+  status: z.enum(["pending", "confirmed", "unavailable", "unsure"]),
 });
 export type CalendarAssignment = z.infer<typeof calendarAssignment>;
 const stamp = (value: string | Date) =>
@@ -43,6 +43,7 @@ const statusText = {
   pending: "Pendiente de confirmar",
   confirmed: "Confirmada",
   unavailable: "No disponible",
+  unsure: "Aún no lo sé",
 };
 export function buildIcs(
   events: CalendarAssignment[],

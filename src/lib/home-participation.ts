@@ -20,7 +20,7 @@ export function participationMeetings(
   const byMeeting = new Map<string, ParticipationMeeting>();
   for (const row of rows) {
     const known = byMeeting.get(row.meeting_id);
-    const pending = row.status === "pending";
+    const pending = row.status === "pending" || row.status === "unsure";
     if (known) {
       known.pending ||= pending;
       continue;

@@ -1,14 +1,27 @@
 import { z } from "zod";
+// «unsure» is «Aún no lo sé»: seen, but the person cannot tell yet. It counts as
+// pending wherever a number of «what still waits» is shown.
 export const confirmationStatus = z.enum([
   "pending",
   "confirmed",
   "unavailable",
+  "unsure",
 ]);
+// Third person: what whoever manages the team reads.
 export const confirmationLabels = {
   pending: "Pendiente",
   confirmed: "Confirmado",
   unavailable: "No disponible",
+  unsure: "Aún no sabe",
 } as const;
+// First person: what the assigned person reads on their own card.
+export const ownConfirmationLabels = {
+  ...confirmationLabels,
+  unsure: "Aún no lo sé",
+} as const;
+/** Still waiting for a firm answer: not seen yet, or seen but undecided. */
+export const isWaiting = (status: keyof typeof confirmationLabels) =>
+  status === "pending" || status === "unsure";
 export const expectedConfirmation = z.object({
   id: z.uuid(),
   status: confirmationStatus,
@@ -38,6 +51,16 @@ export const confirmationRequest = z
         message: "Hay asignaciones repetidas.",
       });
   });
+export const MAX_NOTE = 300;
+// The note is optional: empty clears it; only the maximum applies.
+export const assignmentNoteRequest = z.object({
+  assignmentId: z.uuid(),
+  meetingId: z.uuid(),
+  note: z
+    .string()
+    .trim()
+    .max(MAX_NOTE, `La nota puede tener hasta ${MAX_NOTE} caracteres.`),
+});
 export const confirmationMeetingList = z.array(
   z.object({ id: z.uuid(), title: z.string(), date: z.string() }),
 );
@@ -54,6 +77,10 @@ export const confirmationSnapshot = z.object({
       activity: z.string(),
       // Optional so a payload from before the migration still parses.
       declineReason: z.string().nullable().optional(),
+      // The manager's note for the assigned person, and whether the viewer may
+      // write it (can assign for the team). Optional for the same reason.
+      note: z.string().nullable().optional(),
+      canEditNote: z.boolean().optional(),
       history: z.array(
         z.object({
           event: z.string(),
@@ -109,16 +136,19 @@ export function summarize(rows: ConfirmationRow[]) {
   return {
     total: rows.length,
     confirmed: count("confirmed"),
-    pending: count("pending"),
+    // «Aún no lo sé» is still pending; `unsure` says how many of them.
+    pending: count("pending") + count("unsure"),
+    unsure: count("unsure"),
     unavailable: count("unavailable"),
   };
 }
-// Anything still pending wins, then a decline, so a person only reads as
-// confirmed once every one of their assignments is.
+// Anything not seen yet wins, then «Aún no lo sé», then a decline, so a person
+// only reads as confirmed once every one of their assignments is.
 export function personStatus(
   rows: ConfirmationRow[],
 ): ConfirmationRow["status"] {
   if (rows.some((row) => row.status === "pending")) return "pending";
+  if (rows.some((row) => row.status === "unsure")) return "unsure";
   if (rows.some((row) => row.status === "unavailable")) return "unavailable";
   return "confirmed";
 }

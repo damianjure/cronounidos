@@ -3,14 +3,14 @@ import { dateLabel, dateTimeLabel } from "@/lib/date-label";
 import {
   PersonActions,
   ResponseForm,
-  rolesLabel,
 } from "@/components/confirmations/response-forms";
 import { answerLiveReplacement } from "@/app/(interno)/confirmaciones/actions";
 import {
-  confirmationLabels,
   MEETING_POST,
+  ownConfirmationLabels,
   personStatus,
   splitRows,
+  type ConfirmationRow,
 } from "@/lib/confirmations/model";
 import {
   isAnsweredCard,
@@ -21,6 +21,16 @@ import {
 
 const DECLINE_NOTE =
   "Si no podés, tu puesto queda libre y Producción busca a otra persona.";
+const UNSURE_NOTE =
+  "Te vamos a recordar 7 y 2 días antes de la reunión. Podés confirmar o avisar que no podés cuando quieras.";
+
+/** «Cámara y video · Cámara 1»: the team and the post of the assignment. */
+function postLabel(row: ConfirmationRow) {
+  return (
+    [row.teamName, row.roleName].filter(Boolean).join(" · ") ||
+    "Sin equipo ni puesto"
+  );
+}
 
 function MeetingCard({
   meeting,
@@ -44,30 +54,41 @@ function MeetingCard({
       <div className="person-head">
         <div>
           <h3>{meeting.title}</h3>
-          <p className="muted">
-            {dateLabel(meeting.date)} · {rolesLabel(meeting.own)}
-          </p>
+          <p className="muted">{dateLabel(meeting.date)}</p>
         </div>
         {status !== "pending" && (
           <span
             className="pill"
-            data-tone={status === "unavailable" ? "alert" : "success"}
+            data-tone={
+              status === "unavailable"
+                ? "alert"
+                : status === "unsure"
+                  ? "pending"
+                  : "success"
+            }
           >
             <span aria-hidden="true">
-              {status === "unavailable" ? "!" : "✓"}
+              {status === "unavailable" ? "!" : status === "unsure" ? "?" : "✓"}
             </span>{" "}
-            {confirmationLabels[status]}
+            {ownConfirmationLabels[status]}
           </span>
         )}
       </div>
       <ul className="member-list">
         {meeting.own.map((row) => (
           <li key={row.id}>
-            <h4>{row.activity}</h4>
+            <h4>{postLabel(row)}</h4>
+            {row.activity !== MEETING_POST && (
+              <p className="muted">{row.activity}</p>
+            )}
             <p>
-              {row.teamName ?? "Sin equipo"}, {row.roleName ?? "Sin rol"},{" "}
-              <strong>{confirmationLabels[row.status]}</strong>
+              <strong>{ownConfirmationLabels[row.status]}</strong>
             </p>
+            {row.note && (
+              <p className="tarjeta-note">
+                «{row.note}» <small>Nota del encargado</small>
+              </p>
+            )}
             {row.status === "unavailable" && (
               <p className="muted">
                 Motivo: {row.declineReason ?? "Sin motivo"}
@@ -80,6 +101,7 @@ function MeetingCard({
                   personId={ownPersonId}
                   rows={[row]}
                   volver="respuestas"
+                  allowUnsure
                 />
               )}
             <details>
@@ -90,12 +112,12 @@ function MeetingCard({
                     {dateTimeLabel(event.at, "America/Argentina/Buenos_Aires")}
                     {" · "}
                     {event.status
-                      ? confirmationLabels[event.status]
+                      ? ownConfirmationLabels[event.status]
                       : event.event === "removed_from_published_plan"
                         ? "Ya no está en el programa"
                         : "Cambio registrado"}
                     {event.previousStatus &&
-                      ` (antes: ${confirmationLabels[event.previousStatus]})`}
+                      ` (antes: ${ownConfirmationLabels[event.previousStatus]})`}
                     {event.status === "unavailable" &&
                       ` · Motivo: ${event.reason ?? "Sin motivo"}`}
                   </li>
@@ -111,7 +133,11 @@ function MeetingCard({
         showAll={false}
         volver="respuestas"
         hideOverflow
+        allowUnsure
       />
+      {status === "unsure" && (
+        <p className="muted respuestas-note">{UNSURE_NOTE}</p>
+      )}
       {note && <p className="muted respuestas-note">{DECLINE_NOTE}</p>}
     </section>
   );

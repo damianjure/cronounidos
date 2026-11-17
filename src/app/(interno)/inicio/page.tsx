@@ -34,6 +34,7 @@ import { DeclineForm } from "@/components/confirmations/decline-form";
 import {
   confirmationSnapshot,
   expectedRows,
+  isWaiting,
   topActionRows,
   type ConfirmationRow,
 } from "@/lib/confirmations/model";
@@ -279,7 +280,7 @@ export default async function Dashboard({
               ? null
               : own.data.filter(
                   (row) =>
-                    row.status === "pending" &&
+                    isWaiting(row.status) &&
                     argentinaDate(new Date(row.starts_at)) >= today,
                 ).length,
           pendingDates: askedPending,
@@ -328,7 +329,7 @@ export default async function Dashboard({
         // the meeting post alone, like the top action in Confirmaciones.
         const own = topActionRows(
           parsed.data.assignments.filter((a) => a.personId === ownPersonId),
-        ).filter((a) => a.status === "pending");
+        ).filter((a) => isWaiting(a.status));
         if (own.length > 0)
           inline = {
             personId: ownPersonId,

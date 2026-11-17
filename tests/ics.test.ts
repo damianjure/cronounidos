@@ -58,3 +58,12 @@ it("pending assignments are tentative and the description has no private data", 
     "DESCRIPTION:Equipo: Media\\nEstado: Pendiente de confirmar",
   );
 });
+
+it("a calendar event for «Aún no lo sé» is tentative and says so", () => {
+  const ics = buildIcs([{ ...event, status: "unsure" as const }], {
+    now,
+    origin: "https://crono.example",
+  }).replace(/\r\n /g, "");
+  expect(ics).toContain("STATUS:TENTATIVE\r\n");
+  expect(ics).toContain("Estado: Aún no lo sé");
+});

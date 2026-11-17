@@ -8,12 +8,32 @@ import {
 import { OverflowMenu } from "@/components/overflow-menu";
 import { respondAssignments } from "@/app/(interno)/confirmaciones/actions";
 
+// «Aún no lo sé»: only on the assigned person's own card. It is not an answer
+// yet, so the assignment keeps counting as pending (see `isWaiting`).
+function UnsureButton({ current }: { current: boolean }) {
+  return current ? (
+    <button
+      type="button"
+      className="button button-outline"
+      disabled
+      aria-label="Estado actual: Aún no lo sé"
+    >
+      ? Aún no lo sé
+    </button>
+  ) : (
+    <SubmitButton name="status" value="unsure" variant="outline">
+      Aún no lo sé
+    </SubmitButton>
+  );
+}
+
 export function ResponseForm({
   meetingId,
   personId,
   rows,
   showAll = false,
   volver,
+  allowUnsure = false,
 }: {
   meetingId: string;
   personId: string;
@@ -21,6 +41,8 @@ export function ResponseForm({
   showAll?: boolean;
   /** Where to land after answering; omitted keeps the legacy page. */
   volver?: "respuestas";
+  /** Offer «Aún no lo sé» (the person's own card only). */
+  allowUnsure?: boolean;
 }) {
   const hidden = (
     <>
@@ -59,6 +81,7 @@ export function ResponseForm({
             Confirmar
           </SubmitButton>
         )}
+        {allowUnsure && <UnsureButton current={status === "unsure"} />}
         {status !== "pending" && (
           <SubmitButton name="status" value="pending" variant="outline">
             {revertsLastResponse ? "Deshacer" : "Volver a pendiente"}
@@ -93,12 +116,15 @@ export function PersonActions({
   showAll,
   volver,
   hideOverflow = false,
+  allowUnsure = false,
 }: {
   meetingId: string;
   person: { personId: string; name: string; rows: ConfirmationRow[] };
   showAll: boolean;
   volver?: "respuestas";
   hideOverflow?: boolean;
+  /** Offer «Aún no lo sé» (the person's own card only). */
+  allowUnsure?: boolean;
 }) {
   const scoped = topActionRows(person.rows);
   const hidden = (
@@ -139,6 +165,9 @@ export function PersonActions({
           <SubmitButton name="status" value="confirmed" variant="outline">
             Confirmar
           </SubmitButton>
+        )}
+        {allowUnsure && (
+          <UnsureButton current={scoped.every((r) => r.status === "unsure")} />
         )}
         {canUndo && (
           <SubmitButton name="status" value="pending" variant="outline">
