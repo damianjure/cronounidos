@@ -1,5 +1,6 @@
 "use client";
 import { useId, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { safeUrl } from "@/lib/editor/model";
 
 export type NewLink = { id: string; name: string; url: string };
@@ -92,14 +93,9 @@ export function PasteLink({
             onChange={(e) => setNote(e.target.value)}
           />
         </label>
-        <button
-          type="button"
-          className="button"
-          disabled={disabled || saving}
-          onClick={add}
-        >
+        <Button type="button" disabled={disabled || saving} onClick={add}>
           {saving ? "Agregando…" : "Agregar"}
-        </button>
+        </Button>
         <p className="muted">
           Se guarda también en el catálogo para reutilizarlo.
         </p>
