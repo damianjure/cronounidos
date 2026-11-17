@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/empty-state";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { dateLabel } from "@/lib/date-label";
@@ -50,7 +51,14 @@ export default async function Rehearsals() {
       </div>
       <section className="panel">
         {(meetings.data ?? []).length === 0 ? (
-          <p className="muted">No hay ensayos próximos.</p>
+          <EmptyState
+            title="Todavía no hay ensayos"
+            hint={
+              canCreate
+                ? "Un ensayo es una reunión privada de tu equipo."
+                : "Cuando tu responsable de equipo cree uno, lo vas a ver acá."
+            }
+          />
         ) : (
           <ul className="member-list">
             {(

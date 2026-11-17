@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/empty-state";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { AreaPicker } from "@/components/area/area-picker";
@@ -225,7 +226,7 @@ export default async function MyArea({
         </section>
       ) : meetings.length === 0 && !requestedMissing && !requestedFailed ? (
         <section className="panel">
-          <p className="muted">No hay próximas reuniones para preparar.</p>
+          <EmptyState title="No hay próximas reuniones para preparar" />
           {areas.length > 1 && (
             <nav aria-label="Áreas">
               <ul className="area-team-list">
