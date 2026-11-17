@@ -37,6 +37,11 @@ export default async function CompleteProfile({
     access.user.app_metadata?.provider === "google" ? "google" : "email";
   const again = !!data.profile_completed_at;
   const notice = (await searchParams)?.equipos;
+  // An approved person with a finished profile edits it in «Mi cuenta».
+  if (again && access.state === "approved")
+    redirect(
+      notice ? `/cuenta?equipos=${encodeURIComponent(notice)}` : "/cuenta",
+    );
   const photo = (await avatarUrls(client, [data.avatar_path])).get(
     data.avatar_path ?? "",
   );

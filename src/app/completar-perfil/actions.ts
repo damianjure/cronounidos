@@ -100,6 +100,9 @@ export async function completeProfile(
   // A different extension leaves the old file behind: delete it.
   if (previous && ((path && path !== previous) || remove))
     await removeAvatarFile(client, previous);
+  // Editing from «Mi cuenta» (approved accounts only) stays there.
+  if (form.get("from") === "cuenta" && access.state === "approved")
+    redirect("/cuenta?ok=datos");
   // A person sent here by a team link comes back to it with the name filled in.
   if (isLinkToken((await cookies()).get(LINK_COOKIE)?.value))
     redirect("/unirse");

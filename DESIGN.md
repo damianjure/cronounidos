@@ -110,6 +110,10 @@ El propietario pidió aumentar **solo la fuente de «Abrir reunión»**, sin agr
 - En escritorio, mostrar directamente en el lateral las opciones autorizadas y quitar «Más» cuando hay espacio. Agrupar configuración sin simular nuevos permisos.
 - Ver una reunión, pertenecer a un área y tener una tarea asignada no son equivalentes: la disposición nunca amplía la autorización.
 
+### Mi cuenta — 16/11/2026
+
+Una sola pantalla (`/cuenta`) con cinco bloques en este orden: Mis datos, Equipos y función, Entrar a la aplicación, Avisos y recordatorios, Este dispositivo; «Cerrar sesión» al final. Reemplaza a Configuración, «Cambiar contraseña» y «Tus datos» (las rutas viejas redirigen; el primer ingreso «Completá tus datos» no cambia). La contraseña vive plegada («Agregar» o «Cambiar»). «Probar vista móvil» sigue solo en computadora, dentro de «Este dispositivo». No hay zona horaria, subtítulo decorativo ni explicaciones de lo que el título ya dice; «Estado del sistema» queda solo en Administración → Diagnóstico.
+
 ### Jerarquías aprobadas por superficie
 
 | Superficie | Qué manda | Qué acompaña |
@@ -182,7 +186,7 @@ Maquetas aprobadas (archivos de `` en el commit `72af62e`; ya no están en el á
 Trasladados desde la antigua guía `design-system/MASTER.md` (retirada del árbol el 03/11/2026). El detalle de cada uno está en el documento enlazado.
 
 - **Formularios:** mensaje por campo y foco al inválido, entradas conservadas ante fallo y botón pendiente. Selector móvil enfoca Cancelar y no abre teclado sin intención; en escritorio se enfoca búsqueda/nombre por paso. Hover solo con puntero compatible. El catálogo reutiliza el contrato: error junto al campo, conservar título/artista/enlaces/tipo/checkbox y sección expandida, limpiar solo altas exitosas, sin redirigir por validación. ([UX-HARDENING](docs/archivo/UX-HARDENING-2026-10-20.md))
-- **Navegación:** sin «Abriendo…» visible junto a pestañas; barra gráfica global acotada a espera real, sin porcentaje inventado. Llegada por opacidad de 160 ms, sin retraso artificial ni remount; movimiento reducido omite la llegada. No introducir un loading boundary que cambie 404 a 200. Selector Desktop/Mobile solo en Configuración y en computador con puntero fino, nunca en teléfono, tablet táctil o standalone; preferencia local al navegador. ([NAVIGATION-SETTINGS](docs/archivo/NAVIGATION-SETTINGS-2026-10-20.md))
+- **Navegación:** sin «Abriendo…» visible junto a pestañas; barra gráfica global acotada a espera real, sin porcentaje inventado. Llegada por opacidad de 160 ms, sin retraso artificial ni remount; movimiento reducido omite la llegada. No introducir un loading boundary que cambie 404 a 200. Selector Desktop/Mobile solo en Mi cuenta → Este dispositivo y en computador con puntero fino, nunca en teléfono, tablet táctil o standalone; preferencia local al navegador. ([NAVIGATION-SETTINGS](docs/archivo/NAVIGATION-SETTINGS-2026-10-20.md))
 - **Instalación PWA:** pasos numerados inline, foco y retorno, botón confirmatorio separado del de abrir guía; no mostrar instalada solo por aceptar el prompt.
 - **Inicio:** prioriza una acción: preparar reunión para quien puede editar, consultar cronograma para el resto; administración solo con permiso real. «Mi espacio» lleva a Inicio protegido, no al login.
 - **Filtros y búsqueda:** compartibles sin nombres personales en la URL; los términos de búsqueda viven solo en la pestaña y se limpian al salir. `theme-color` usa el fondo resuelto claro/oscuro.

@@ -118,10 +118,7 @@ export function InstallApp() {
       <div className="settings-row">
         <div>
           <h3>Instalar la aplicación</h3>
-          <p className="muted">
-            Agregá Crono US a tu dispositivo. Primero te mostramos los pasos;
-            vos confirmás.
-          </p>
+          <p className="muted">Primero te mostramos los pasos.</p>
         </div>
         <Button
           ref={trigger}
