@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
 import { dateLabel, meetingOptionLabel } from "@/lib/date-label";
@@ -5,9 +6,11 @@ import { errorText } from "@/lib/music/errors";
 import { requestList } from "@/lib/music/repertoire";
 import { answerRequest, sendRequest } from "./actions";
 import { EmptyState } from "@/components/empty-state";
+import { EntreEquiposHeader } from "@/components/entre-equipos-tabs";
+import { loadTabs } from "@/lib/entre-equipos";
 import { argentinaDate } from "@/lib/schedule-list";
 
-export const metadata = { title: "Pedidos" };
+export const metadata = { title: "Pedidos · Entre equipos" };
 
 // Meeting titles like «ENP 2026 · Viernes 6 de noviembre» already carry the date.
 function titleHasDate(title: string, date: string) {
@@ -18,7 +21,7 @@ function titleHasDate(title: string, date: string) {
 export default async function Requests({
   searchParams,
 }: {
-  searchParams: Promise<{ ok?: string; error?: string }>;
+  searchParams: Promise<{ ok?: string; error?: string; respondidos?: string }>;
 }) {
   const query = await searchParams;
   const a = await requireAccess();
@@ -40,10 +43,13 @@ export default async function Requests({
   const rows = requestList.safeParse(list.data);
   if (list.error || !rows.success)
     throw new Error("No se pudieron cargar los pedidos.");
-  // The inbox comes first and what still needs an answer goes on top.
-  const inbox = [...rows.data].sort(
-    (x, y) => Number(y.state === "pending") - Number(x.state === "pending"),
+  const showAnswered = query.respondidos === "1";
+  const inbox = rows.data.filter(
+    (r) => (r.state === "answered") === showAnswered,
   );
+  const tabs = await loadTabs(a.client, a.orgId, a.user.id, "pedidos", {
+    requests: rows.data,
+  });
   // pastor_recipients refuses non-senders: that doubles as the «can send» check.
   const canSend = !pastors.error;
   const pastorRows = (pastors.data ?? []) as {
@@ -52,15 +58,7 @@ export default async function Requests({
   }[];
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <h1>Pedidos</h1>
-          <p className="muted">
-            Un pedido tiene una reunión, un destinatario y una respuesta. La
-            primera respuesta lo cierra.
-          </p>
-        </div>
-      </div>
+      <EntreEquiposHeader current="pedidos" state={tabs} />
       {query.ok && (
         <p className="notice" role="status">
           {query.ok === "enviado" ? "Pedido enviado." : "Respuesta enviada."}
@@ -71,6 +69,22 @@ export default async function Requests({
           {errorText[query.error] ?? errorText.datos}
         </p>
       )}
+      <div className="editor-toolbar">
+        <Link
+          href="/pedidos"
+          className="pill"
+          aria-current={showAnswered ? undefined : "page"}
+        >
+          Pendientes
+        </Link>
+        <Link
+          href="/pedidos?respondidos=1"
+          className="pill"
+          aria-current={showAnswered ? "page" : undefined}
+        >
+          Respondidos
+        </Link>
+      </div>
       <ul
         className="stack"
         style={{ listStyle: "none", padding: 0, margin: 0 }}
@@ -78,13 +92,7 @@ export default async function Requests({
         {inbox.map((r) => (
           <li className="panel" key={r.id}>
             <div className="editor-toolbar">
-              <span
-                className="pill"
-                data-tone={r.state === "pending" ? "pending" : undefined}
-              >
-                {r.state === "pending" ? "Pendiente" : "Respondido"}
-              </span>
-              <span className="pill">Para {r.to}</span>
+              <span className="pill">{r.to}</span>
             </div>
             <h2>{r.body}</h2>
             <p className="muted">
@@ -92,7 +100,7 @@ export default async function Requests({
               {titleHasDate(r.meetingTitle, r.date)
                 ? ""
                 : ` · ${dateLabel(r.date)}`}
-              {r.sender ? ` · de ${r.sender}` : ""}
+              {r.sender ? ` · ${r.sender}` : ""}
               {r.state === "answered" && r.answeredBy
                 ? ` · respondió ${r.answeredBy}`
                 : ""}
@@ -102,7 +110,7 @@ export default async function Requests({
               <form action={answerRequest} className="stack">
                 <input type="hidden" name="requestId" value={r.id} />
                 <label className="field">
-                  Respuesta
+                  Escribí tu respuesta
                   <textarea name="text" required rows={3} maxLength={2000} />
                 </label>
                 <SubmitButton variant="outline">Responder</SubmitButton>
@@ -111,16 +119,11 @@ export default async function Requests({
           </li>
         ))}
       </ul>
-      {!inbox.length && (
-        <EmptyState
-          title="No hay pedidos por ahora"
-          hint="Cuando llegue uno, lo vas a ver acá."
-        />
-      )}
+      {!inbox.length && <EmptyState title="Nada por ahora" />}
       {canSend && (
         <details
           className="panel new-request"
-          open={!inbox.length || Boolean(query.error) || undefined}
+          open={!rows.data.length || Boolean(query.error) || undefined}
         >
           <summary>+ Nuevo pedido</summary>
           <form action={sendRequest} className="stack">
@@ -154,6 +157,7 @@ export default async function Requests({
               <textarea name="body" required rows={3} maxLength={1000} />
             </label>
             <SubmitButton>Enviar pedido</SubmitButton>
+            <p className="muted">La primera respuesta lo cierra.</p>
           </form>
         </details>
       )}

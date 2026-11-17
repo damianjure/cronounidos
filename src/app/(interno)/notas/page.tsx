@@ -4,10 +4,12 @@ import { SubmitButton } from "@/components/submit-button";
 import { EmptyState } from "@/components/empty-state";
 import { dateLabel } from "@/lib/date-label";
 import { noteCandidates, noteErrorText, noteList } from "@/lib/team-notes";
+import { EntreEquiposHeader } from "@/components/entre-equipos-tabs";
+import { loadTabs } from "@/lib/entre-equipos";
 import { sendNote } from "./actions";
 import { argentinaDate } from "@/lib/schedule-list";
 
-export const metadata = { title: "Notas entre equipos" };
+export const metadata = { title: "Notas · Entre equipos" };
 
 // MC-4: team_note_candidates and send_team_note refuse more than this many
 // recipient teams; asking for more made the whole form vanish without a word.
@@ -66,17 +68,12 @@ export default async function Notes({
   const showArchived = query.archivadas === "1";
   const visible = notes.data.filter((n) => n.archived === showArchived);
   const archivedCount = notes.data.filter((n) => n.archived).length;
+  const tabs = await loadTabs(a.client, a.orgId, a.user.id, "notas", {
+    notes: notes.data,
+  });
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <h1>Notas entre equipos</h1>
-          <p className="muted">
-            Dejá una nota a uno o varios equipos. Con menciones, solo la leen
-            quien la escribe y las personas mencionadas.
-          </p>
-        </div>
-      </div>
+      <EntreEquiposHeader current="notas" state={tabs} />
       {query.ok && (
         <p className="notice" role="status">
           {query.ok === "eliminada" ? "Nota eliminada." : "Listo."}
@@ -100,7 +97,7 @@ export default async function Notes({
           className="pill"
           aria-current={showArchived ? "page" : undefined}
         >
-          Archivadas ({archivedCount})
+          Archivadas {archivedCount}
         </Link>
       </div>
       <ul
@@ -115,7 +112,7 @@ export default async function Notes({
                   Sin leer
                 </span>
               )}
-              <span className="pill">Para {n.teams.join(", ")}</span>
+              <span className="pill">{n.teams.join(" · ")}</span>
               {n.withMentions && <span className="pill">Con menciones</span>}
             </div>
             <h2>
@@ -124,7 +121,7 @@ export default async function Notes({
               </Link>
             </h2>
             <p className="muted">
-              {n.mine ? "Escribiste vos" : `de ${n.author}`}
+              {n.mine ? "Escribiste vos" : n.author}
               {n.meetingTitle ? ` · ${n.meetingTitle}` : ""}
               {n.replyCount
                 ? ` · ${n.replyCount} ${n.replyCount === 1 ? "respuesta" : "respuestas"}`
@@ -133,14 +130,7 @@ export default async function Notes({
           </li>
         ))}
       </ul>
-      {!visible.length && (
-        <EmptyState
-          title={
-            showArchived ? "No hay notas archivadas" : "No hay notas por ahora"
-          }
-          hint="Cuando llegue una, la vas a ver acá."
-        />
-      )}
+      {!visible.length && <EmptyState title="Nada por ahora" />}
       {canSend && (
         <details
           className="panel new-request"
@@ -149,7 +139,7 @@ export default async function Notes({
           <summary>+ Nueva nota</summary>
           <form action={sendNote} className="stack">
             <fieldset className="field">
-              <legend>Para (uno o varios equipos)</legend>
+              <legend>Para</legend>
               {teamRows.map((t) => (
                 <label key={t.id} className="check">
                   <input type="checkbox" name="team" value={t.id} /> {t.name}
@@ -174,15 +164,17 @@ export default async function Notes({
             </label>
             {candidates.success && candidates.data.length > 0 && (
               <fieldset className="field">
-                <legend>
-                  Mencionar a (opcional: solo estas personas y vos la leen)
-                </legend>
+                <legend>Mencionar a (opcional)</legend>
                 {candidates.data.map((c) => (
                   <label key={c.userId} className="check">
                     <input type="checkbox" name="mention" value={c.userId} />{" "}
                     {c.name}
                   </label>
                 ))}
+                <p className="muted">
+                  Con menciones, solo la leen quien la escribe y las personas
+                  mencionadas.
+                </p>
               </fieldset>
             )}
             <label className="field">

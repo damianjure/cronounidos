@@ -70,16 +70,21 @@ const mount = (rows: unknown[], feedback: unknown[] = []) => {
 };
 beforeEach(() => vi.resetAllMocks());
 
-it("Pedidos opens with the inbox, pending first; «Nuevo pedido» comes after", async () => {
+it("Pedidos opens on «Pendientes»; «Respondidos» holds the answered ones; «Nuevo pedido» comes after", async () => {
   mount([request(1, "answered"), request(2, "pending")]);
   const out = await html(Requests({ searchParams: Promise.resolve({}) }));
-  const pending = out.indexOf("Pedido pending 2");
-  const answered = out.indexOf("Pedido answered 1");
-  expect(pending).toBeGreaterThan(-1);
-  expect(answered).toBeGreaterThan(pending);
-  expect(out.indexOf("Nuevo pedido")).toBeGreaterThan(answered);
+  expect(out).toContain("Pedido pending 2");
+  expect(out).not.toContain("Pedido answered 1");
+  expect(out.indexOf("Nuevo pedido")).toBeGreaterThan(
+    out.indexOf("Pedido pending 2"),
+  );
   // The form is a closed sheet unless there is nothing else to look at.
   expect(out).toMatch(/<details class="panel new-request"(?![^>]*\bopen\b)/);
+  const done = await html(
+    Requests({ searchParams: Promise.resolve({ respondidos: "1" }) }),
+  );
+  expect(done).toContain("Pedido answered 1");
+  expect(done).not.toContain("Pedido pending 2");
 });
 
 it("Pedidos with an empty inbox opens the new-request sheet", async () => {
