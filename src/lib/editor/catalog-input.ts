@@ -70,10 +70,12 @@ export function parseCatalogInput(kind: CatalogKind, form: FormData) {
         .object({
           title,
           series_id: optionalUuid,
+          slides_url: safeUrl.nullable(),
         })
         .parse({
           ...common,
           series_id: nullable("seriesId"),
+          slides_url: nullable("slidesUrl"),
         });
     case "resources":
       return z
@@ -81,11 +83,13 @@ export function parseCatalogInput(kind: CatalogKind, form: FormData) {
           title,
           url: safeUrl,
           resource_type: z.enum(["link", "image", "slide", "document"]),
+          note: z.string().max(500).nullable(),
         })
         .parse({
           ...common,
           url: text("url"),
           resource_type: text("resourceType"),
+          note: nullable("note"),
         });
   }
 }

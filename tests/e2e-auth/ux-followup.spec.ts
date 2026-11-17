@@ -15,7 +15,7 @@ test("seguimiento UX: canción conserva todos los campos, sección y foco ante a
   page,
 }, info) => {
   await login(page);
-  await page.goto("/cronograma/contenidos#songs");
+  await page.goto("/cronograma/contenidos?vista=catalogo#songs");
   const form = page.locator("details").filter({
     has: page.locator("summary", { hasText: /^Agregar canciones$/ }),
   });
@@ -41,7 +41,9 @@ test("seguimiento UX: canción conserva todos los campos, sección y foco ante a
   await expect(
     form.getByLabel("Activo en el catálogo", { exact: true }),
   ).not.toBeChecked();
-  await expect(page).toHaveURL(/\/cronograma\/contenidos#songs$/);
+  await expect(page).toHaveURL(
+    /\/cronograma\/contenidos\?vista=catalogo#songs$/,
+  );
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.screenshot({
     path: `/tmp/crono-followup-${info.project.name}-catalog.png`,
@@ -103,7 +105,7 @@ test("seguimiento UX: recurso conserva título y tipo al rechazar HTTP", async (
   page,
 }) => {
   await login(page);
-  await page.goto("/cronograma/contenidos#resources");
+  await page.goto("/cronograma/contenidos?vista=catalogo#resources");
   const form = page.locator("details").filter({
     has: page.locator("summary", { hasText: /^Agregar recursos$/ }),
   });

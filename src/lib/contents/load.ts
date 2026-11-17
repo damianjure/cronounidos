@@ -1,0 +1,161 @@
+import "server-only";
+import type { editorContext } from "@/lib/editor/server";
+import {
+  summarizeMeetings,
+  type BlockRow,
+  type LinkRow,
+  type MessageRow,
+  type MeetingRow,
+  type ResourceRow,
+  type RevisionRow,
+  type SongRow,
+} from "./by-meeting";
+
+type Client = Awaited<ReturnType<typeof editorContext>>["client"];
+const chunk = <T>(list: T[], size: number) =>
+  Array.from({ length: Math.ceil(list.length / size) }, (_, i) =>
+    list.slice(i * size, (i + 1) * size),
+  );
+
+// Reads as the signed-in editor: every table below keeps its own RLS, so this
+// widens nothing. A failed read throws; the page shows its usual error.
+export async function loadContentsByMeeting(
+  client: Client,
+  orgId: string,
+  today: string,
+  preachers: Map<string, string>,
+) {
+  const upcoming = await client
+    .from("meetings")
+    .select("id,title,date,status,series_id")
+    .eq("org_id", orgId)
+    .is("parent_meeting_id", null)
+    .neq("status", "cancelled")
+    .gte("date", today)
+    .order("date")
+    .limit(20);
+  const past = await client
+    .from("meetings")
+    .select("id,title,date,status,series_id")
+    .eq("org_id", orgId)
+    .is("parent_meeting_id", null)
+    .neq("status", "cancelled")
+    .lt("date", today)
+    .order("date", { ascending: false })
+    .limit(30);
+  if (upcoming.error || past.error)
+    throw new Error("No se pudieron cargar las reuniones.");
+  const meetings = [
+    ...(upcoming.data ?? []),
+    ...(past.data ?? []),
+  ] as MeetingRow[];
+  const ids = meetings.map((m) => m.id);
+  const revisions = ids.length
+    ? await client
+        .from("meeting_revisions")
+        .select("id,meeting_id,revision")
+        .in("meeting_id", ids)
+    : { data: [], error: null };
+  if (revisions.error) throw new Error("No se pudieron cargar las reuniones.");
+  // Keep only the latest revision of each meeting before reading blocks.
+  const latest = new Map<string, RevisionRow>();
+  for (const r of (revisions.data ?? []) as RevisionRow[]) {
+    const current = latest.get(r.meeting_id);
+    if (!current || r.revision > current.revision) latest.set(r.meeting_id, r);
+  }
+  const revisionIds = [...latest.values()].map((r) => r.id);
+  const blocks = revisionIds.length
+    ? await client
+        .from("meeting_blocks")
+        .select("id,revision_id,name")
+        .in("revision_id", revisionIds)
+    : { data: [], error: null };
+  if (blocks.error) throw new Error("No se pudieron cargar las reuniones.");
+  const blockRows = (blocks.data ?? []) as BlockRow[];
+  const links = async (table: string, columns: string) => {
+    const parts = await Promise.all(
+      chunk(
+        blockRows.map((b) => b.id),
+        100,
+      ).map((part) =>
+        client
+          .from(table as "block_songs")
+          .select(columns)
+          .in("block_id", part),
+      ),
+    );
+    if (parts.some((p) => p.error))
+      throw new Error("No se pudieron cargar las reuniones.");
+    return parts.flatMap((p) => (p.data ?? []) as unknown as LinkRow[]);
+  };
+  const [blockSongs, blockAnnouncements, blockMessages, resourceLinks] =
+    await Promise.all([
+      links("block_songs", "block_id,song_id"),
+      links("block_announcements", "block_id,announcement_id"),
+      links("block_messages", "block_id,message_id"),
+      links("resource_links", "block_id,resource_id"),
+    ]);
+  const [series, messages, resources, songs] = await Promise.all([
+    client.from("series").select("id,title").eq("org_id", orgId),
+    client.from("messages").select("id,title,slides_url").eq("org_id", orgId),
+    client
+      .from("resources")
+      .select("id,title,url,storage_path")
+      .eq("org_id", orgId),
+    client.from("songs").select("id,lyrics").eq("org_id", orgId),
+  ]);
+  if (series.error || messages.error || resources.error || songs.error)
+    throw new Error("No se pudieron cargar las reuniones.");
+  const all = summarizeMeetings({
+    meetings,
+    revisions: (revisions.data ?? []) as RevisionRow[],
+    blocks: blockRows,
+    blockSongs,
+    blockAnnouncements,
+    blockMessages,
+    resourceLinks,
+    series: series.data ?? [],
+    messages: (messages.data ?? []) as MessageRow[],
+    resources: (resources.data ?? []) as ResourceRow[],
+    songs: (songs.data ?? []) as SongRow[],
+    preachers,
+  });
+  const upcomingIds = new Set((upcoming.data ?? []).map((m) => m.id));
+  return {
+    upcoming: all.filter((m) => upcomingIds.has(m.id)),
+    past: all.filter((m) => !upcomingIds.has(m.id)),
+    // Dates of use per catalog item, for «Usada en…».
+    usage: (() => {
+      const dateOf = new Map(meetings.map((m) => [m.id, m.date]));
+      const meetingOfBlock = new Map(
+        blockRows.map((b) => {
+          const revision = [...latest.values()].find(
+            (r) => r.id === b.revision_id,
+          );
+          return [b.id, revision ? dateOf.get(revision.meeting_id) : undefined];
+        }),
+      );
+      const collect = (rows: LinkRow[], key: string) => {
+        const map = new Map<string, string[]>();
+        for (const row of rows) {
+          const date = meetingOfBlock.get(row.block_id);
+          if (date) map.set(row[key], [...(map.get(row[key]) ?? []), date]);
+        }
+        return map;
+      };
+      return {
+        messages: collect(blockMessages, "message_id"),
+        resources: collect(resourceLinks, "resource_id"),
+        announcements: collect(blockAnnouncements, "announcement_id"),
+        songs: collect(blockSongs, "song_id"),
+        series: (() => {
+          const map = new Map<string, string[]>();
+          for (const m of meetings)
+            if (m.series_id)
+              map.set(m.series_id, [...(map.get(m.series_id) ?? []), m.date]);
+          return map;
+        })(),
+      };
+    })(),
+  };
+}

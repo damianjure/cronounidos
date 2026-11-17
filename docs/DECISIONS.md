@@ -866,12 +866,13 @@ Origen: [textos-antes-despues.html](informes/textos-antes-despues.html), [wirefr
 
 ### Contenidos y enlaces — 16/11/2026
 
-Origen: [wireframe-contenidos.html](informes/wireframe-contenidos.html) y [wireframe-enlaces.html](informes/wireframe-enlaces.html). Aún sin aplicar.
+Origen: [wireframe-contenidos.html](informes/wireframe-contenidos.html) y [wireframe-enlaces.html](informes/wireframe-enlaces.html). **Aplicado el 17/11/2026** (paso 6 del plan de obra, rama `claude/obra-enlaces-fe0a7c`, sin push).
 
 - **Decidido por el propietario:** la sección «Recursos y enlaces» del bloque queda **siempre cerrada**; se abre tocándola y «+ Pegar un enlace» es su primera fila (enlace, título y nota opcional).
 - **Pedido por el propietario (wireframe aprobado):** pegar enlaces en el Mensaje (diapositivas de Canva), en los Recursos (con título y nota) y directo en los bloques del cronograma (por ejemplo, un video en Bienvenida o en Cierre).
 - **Aprobado con los wireframes (16/11/2026):** «Sin enlace» es solo informativo y no cuenta en «Con faltantes»; «video» se carga como «Enlace» con título, sin tipo nuevo; Canciones sigue como pantalla propia porque Contenidos exige permiso de editor de reuniones y Música no lo tiene.
-- **Por verificar antes de construir:** si crear un recurso desde el bloque usa la misma regla de permisos de la base que Contenidos.
+- **Permisos verificados (17/11/2026):** crear un recurso desde el bloque usa la misma regla de la base que Contenidos: `INSERT` en `resources` exige `plan` (`resources.insert_rows`), y quien edita reuniones (`can_edit_meetings`) siempre tiene `plan`; quien solo lee contenido, otra organización y el rol anónimo no pueden crear (probado en `tests/integration/enlaces-contenidos.test.ts`). No se amplió ninguna lectura ni escritura. Editar un recurso sigue limitado a los no vinculados y no archivo; la nota se edita por la nueva sobrecarga de `update_unlinked_url_resource` (mismas guardas). Como el editor sigue exigiendo `plan`, Música sin `plan` sigue sin crear recursos.
+- **Construido:** `messages.slides_url` y `resources.note` (migraciones `20261207090000` y `20261207090100`, solo columnas aditivas con check de HTTPS/500 caracteres); «+ Pegar un enlace» en el bloque (`createBlockLink`); Contenidos con «Por reunión» (Próximas, Pasadas por mes, «Con faltantes») y «Catálogo» con «Usada en…» (`/cronograma/contenidos?vista=…`; por defecto «Por reunión», salvo tras guardar o borrar, que vuelve al Catálogo). «Con faltantes» pide mensaje solo si la reunión tiene un bloque de mensaje y canciones solo si tiene uno de música. Pendiente fuera de este paso: el enlace del menú a «Contenidos» y renombres (`nav.ts`), y mostrar el recurso con nota en la vista del bloque publicado.
 
 ### Inicio en tres grupos — 16/11/2026
 

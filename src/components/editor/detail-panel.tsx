@@ -26,6 +26,7 @@ import { QuickPersonForm, ResponsiblePicker } from "./responsible-picker";
 import { CustomFields } from "./custom-fields";
 import { PartsEditor } from "./parts-editor";
 import { CatalogChoices as Choices } from "./catalog-choices";
+import { PasteLink, type NewLink } from "./paste-link";
 import { blockPresentation } from "@/lib/editor/presentation";
 // Presentation only: every section stays mounted, the tab just hides the rest.
 const DETAIL_TABS = [
@@ -52,6 +53,7 @@ export function DetailPanel({
   catalog,
   confirm,
   converting,
+  createLink,
   createPerson,
   currentType,
   demo,
@@ -84,6 +86,11 @@ export function DetailPanel({
   confirm: ReturnType<typeof useConfirm>[1];
   converting: number | null;
   createPerson: CreatePerson;
+  createLink: (input: {
+    url: string;
+    title: string;
+    note: string;
+  }) => Promise<NewLink | { message: string }>;
   currentType: Catalog["blockTypes"][number] | undefined;
   demo: boolean;
   detailTab: DetailTab;
@@ -626,6 +633,19 @@ export function DetailPanel({
                   value={active.resourceIds}
                   disabled={busy}
                   onChange={(resourceIds) => edit({ resourceIds })}
+                  header={
+                    <PasteLink
+                      disabled={busy}
+                      onCreate={async (input) => {
+                        const created = await createLink(input);
+                        if ("message" in created) return created;
+                        edit({
+                          resourceIds: [...active.resourceIds, created.id],
+                        });
+                        return created;
+                      }}
+                    />
+                  }
                 />
                 {active.resourceIds.map((id) => {
                   const resource = catalog.resources.find((r) => r.id === id);

@@ -11,6 +11,7 @@ export function CatalogChoices({
   disabled,
   section,
   suggested = false,
+  header,
 }: {
   label: string;
   items: CatalogItem[];
@@ -19,6 +20,8 @@ export function CatalogChoices({
   disabled: boolean;
   section: string;
   suggested?: boolean;
+  /** First row inside the section (for example «Pegar un enlace»). */
+  header?: React.ReactNode;
 }) {
   const [query, setQuery] = useState("");
   const searchId = useId();
@@ -36,6 +39,7 @@ export function CatalogChoices({
       <summary>
         {label} ({value.length})
       </summary>
+      {header}
       <label className="field" htmlFor={searchId}>
         Buscar en {label}
         <input

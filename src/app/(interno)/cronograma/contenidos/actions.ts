@@ -105,6 +105,14 @@ export async function saveCatalogItem(
                 name: "seriesId",
                 message: "Volvé a seleccionar la serie.",
               },
+              slides_url: {
+                name: "slidesUrl",
+                message: "Pegá un enlace HTTPS válido, sin credenciales.",
+              },
+              note: {
+                name: "note",
+                message: "La nota admite hasta 500 caracteres.",
+              },
               resource_type: {
                 name: "resourceType",
                 message: "Elegí un tipo de recurso válido.",
@@ -151,8 +159,10 @@ export async function saveCatalogItem(
         title: string;
         url: string;
         resource_type: string;
+        note: string | null;
       };
       const { error } = await a.client.rpc("update_unlinked_url_resource", {
+        p_note: resource.note,
         p_resource: validId.data,
         p_title: resource.title,
         p_url: resource.url,
