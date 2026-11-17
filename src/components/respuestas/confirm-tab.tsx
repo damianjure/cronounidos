@@ -68,8 +68,10 @@ function MeetingCard({
               {row.teamName ?? "Sin equipo"}, {row.roleName ?? "Sin rol"},{" "}
               <strong>{confirmationLabels[row.status]}</strong>
             </p>
-            {row.status === "unavailable" && row.declineReason && (
-              <p className="muted">Motivo: {row.declineReason}</p>
+            {row.status === "unavailable" && (
+              <p className="muted">
+                Motivo: {row.declineReason ?? "Sin motivo"}
+              </p>
             )}
             {meeting.own.length > 1 &&
               !(splitRows(meeting.own) && row.activity === MEETING_POST) && (
@@ -94,7 +96,8 @@ function MeetingCard({
                         : "Cambio registrado"}
                     {event.previousStatus &&
                       ` (antes: ${confirmationLabels[event.previousStatus]})`}
-                    {event.reason && ` · Motivo: ${event.reason}`}
+                    {event.status === "unavailable" &&
+                      ` · Motivo: ${event.reason ?? "Sin motivo"}`}
                   </li>
                 ))}
               </ol>

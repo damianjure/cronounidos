@@ -20,13 +20,11 @@ async function markRead(
   logEvent("warn", "notice_read_failed", { operation });
   return false;
 }
-const respondInput = z
-  .object({
-    noticeId: z.uuid(),
-    status: z.enum(["confirmed", "unavailable"]),
-    reason: z.string().trim().max(300).optional(),
-  })
-  .refine((v) => v.status !== "unavailable" || (v.reason?.length ?? 0) >= 3);
+const respondInput = z.object({
+  noticeId: z.uuid(),
+  status: z.enum(["confirmed", "unavailable"]),
+  reason: z.string().trim().max(300).optional(),
+});
 const noticeRow = z.object({
   id: z.uuid(),
   kind: noticeKind,

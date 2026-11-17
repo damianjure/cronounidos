@@ -30,16 +30,14 @@ export function DeclineForm({ hidden }: { hidden: ReactNode }) {
         {hidden}
         <div className="field-group">
           <label className="field" htmlFor={id}>
-            ¿Por qué no podés? (mínimo 3 caracteres)
+            Motivo (opcional)
           </label>
           <textarea
             id={id}
             name="reason"
-            required
-            minLength={3}
             maxLength={300}
             rows={3}
-            placeholder="Escribí el motivo…"
+            placeholder="Si querés, contanos el motivo"
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${id}-error` : undefined}
             onChange={() => {
@@ -53,7 +51,7 @@ export function DeclineForm({ hidden }: { hidden: ReactNode }) {
           )}
         </div>
         <SubmitButton name="status" value="unavailable">
-          Avisar que no puedo
+          Confirmar que no puedo
         </SubmitButton>
         <button
           type="button"
@@ -63,7 +61,7 @@ export function DeclineForm({ hidden }: { hidden: ReactNode }) {
             setOpen(false);
           }}
         >
-          Cancelar
+          Volver
         </button>
       </form>
     </details>

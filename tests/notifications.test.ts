@@ -136,7 +136,7 @@ it("reminders invite an answer; planning notices name the person and point to Pu
   ).toEqual({
     title: "Ana Ficticia respondió que no puede",
     detail:
-      "Operador de stream · Reunión pública · 25 de octubre de 2099 · 10:00 · Media",
+      "Operador de stream · Reunión pública · 25 de octubre de 2099 · 10:00 · Media · Motivo: Sin motivo",
   });
   expect(
     noticeText(
@@ -151,6 +151,11 @@ it("reminders invite an answer; planning notices name the person and point to Pu
       }),
     ).detail,
   ).toContain("Motivo: Viajo ese día");
+  expect(
+    noticeText(
+      notice("planner_unavailable_response", { person: "Ana Ficticia" }),
+    ).detail,
+  ).toContain("Motivo: Sin motivo");
   expect(canRespond("planner_unavailable_response")).toBe(false);
   expect(isPlannerNotice("planner_unavailability_conflict")).toBe(true);
   expect(isPlannerNotice("assigned")).toBe(false);

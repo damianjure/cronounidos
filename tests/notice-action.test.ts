@@ -85,11 +85,18 @@ it("rejects invalid input before reading anything", async () => {
   expect(m.notice).not.toHaveBeenCalled();
   expect(m.redirect).toHaveBeenCalledWith("/avisos?error=datos");
 });
-it("declining without a reason is refused before touching anything", async () => {
-  await respondFromNotice(form("unavailable"));
+it("declining with a reason over 300 characters is refused before touching anything", async () => {
+  await respondFromNotice(form("unavailable", noticeId, "x".repeat(301)));
   expect(m.notice).not.toHaveBeenCalled();
   expect(m.rpc).not.toHaveBeenCalled();
   expect(m.redirect).toHaveBeenLastCalledWith("/avisos?error=motivo");
+});
+it("declining without a reason goes through with no reason", async () => {
+  await respondFromNotice(form("unavailable"));
+  expect(m.rpc).toHaveBeenCalledWith(
+    "respond_assignments",
+    expect.objectContaining({ p_status: "unavailable", p_reason: undefined }),
+  );
 });
 it("answers the noticed assignment with its current version and marks the notice read", async () => {
   await respondFromNotice(form("unavailable", noticeId, "Viajo ese día"));

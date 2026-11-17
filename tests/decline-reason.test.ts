@@ -1,9 +1,12 @@
 import { expect, it } from "vitest";
 import { declineReasonMessage } from "@/lib/confirmations/decline-reason";
 it.each([
-  ["", "Contanos por qué no podés (mínimo 3 caracteres)."],
-  ["  ab ", "Contanos por qué no podés (mínimo 3 caracteres)."],
+  ["", null],
+  ["   ", null],
+  ["No", null],
   ["  Viajo ", null],
-])("validates the trimmed reason", (value, error) => {
+  ["x".repeat(300), null],
+  ["x".repeat(301), "El motivo puede tener hasta 300 caracteres."],
+])("the reason is optional and only has a maximum", (value, error) => {
   expect(declineReasonMessage(value)).toBe(error);
 });
