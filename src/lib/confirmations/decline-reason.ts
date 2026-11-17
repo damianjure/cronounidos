@@ -1,6 +1,9 @@
-// Mirrors the minimum checked by confirmationRequest on the server.
+// The reason is optional (owner decision 16/11/2026); only the maximum applies.
+export const DECLINE_REASON_MAX = 300;
+export const DECLINE_REASON_TOO_LONG =
+  "El motivo puede tener hasta 300 caracteres.";
 export function declineReasonMessage(value: string) {
-  return value.trim().length < 3
-    ? "Contanos por qué no podés (mínimo 3 caracteres)."
+  return value.trim().length > DECLINE_REASON_MAX
+    ? DECLINE_REASON_TOO_LONG
     : null;
 }

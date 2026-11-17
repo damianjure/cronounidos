@@ -31,8 +31,7 @@ const errorMessages: Record<string, string> = {
   "lectura-parcial": "Respuesta guardada.",
   lectura:
     "No se pudieron marcar los avisos como leídos. Podés volver a intentar.",
-  motivo:
-    "Contanos el motivo (mínimo 3 caracteres) para responder que no podés.",
+  motivo: "El motivo puede tener hasta 300 caracteres.",
   datos: "No se pudo leer ese aviso.",
   vigente:
     "Esa asignación ya no está vigente. Revisá el aviso más reciente de esa reunión.",
@@ -206,13 +205,8 @@ export default async function Notices({
                       Confirmar
                     </SubmitButton>
                     <label>
-                      Si no podés, ¿por qué?
-                      <input
-                        type="text"
-                        name="reason"
-                        maxLength={300}
-                        minLength={3}
-                      />
+                      Motivo (opcional)
+                      <input type="text" name="reason" maxLength={300} />
                     </label>
                     <SubmitButton
                       name="status"

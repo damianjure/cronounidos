@@ -241,7 +241,7 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
         detail: [
           p.role ?? p.activity,
           meeting,
-          p.reason && `Motivo: ${p.reason}`,
+          `Motivo: ${p.reason ?? "Sin motivo"}`,
         ]
           .filter(Boolean)
           .join(" · "),

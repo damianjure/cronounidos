@@ -91,21 +91,21 @@ describe("contrato de confirmaciones", () => {
     ])
       expect(confirmationRequest.safeParse(invalid).success).toBe(false);
   });
-  it("rechazar exige un motivo de 3 a 300 caracteres; confirmar no lo pide", () => {
+  it("el motivo de rechazar es opcional y tiene un máximo de 300 caracteres", () => {
     const base = { meetingId, personId, expected: expectedRows([row]) };
     expect(
       confirmationRequest.safeParse({ ...base, status: "confirmed" }).success,
     ).toBe(true);
     expect(
       confirmationRequest.safeParse({ ...base, status: "unavailable" }).success,
-    ).toBe(false);
+    ).toBe(true);
     expect(
       confirmationRequest.safeParse({
         ...base,
         status: "unavailable",
         reason: "  ab ",
       }).success,
-    ).toBe(false);
+    ).toBe(true);
     expect(
       confirmationRequest.safeParse({
         ...base,

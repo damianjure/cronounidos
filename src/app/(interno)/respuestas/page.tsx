@@ -20,7 +20,7 @@ export const metadata = { title: "Respuestas" };
 const confirmErrors: Record<string, string> = {
   conflicto:
     "Alguien cambió esta respuesta recién. Revisala y volvé a guardar.",
-  motivo: "Contanos por qué no podés (mínimo 3 caracteres).",
+  motivo: "El motivo puede tener hasta 300 caracteres.",
 };
 
 /**

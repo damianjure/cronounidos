@@ -100,7 +100,24 @@ it("responder desde Respuestas vuelve a la pestaña Confirmar, en éxito y en er
   expect(m.redirect).toHaveBeenLastCalledWith(
     `/respuestas?tab=confirmar&meeting=${meeting}&error=guardar`,
   );
+  // Declining without a reason is allowed and sends no reason.
+  m.rpc.mockClear();
+  m.rpc.mockResolvedValue({ error: null });
   await run(form({ volver: "respuestas", status: "unavailable" }));
+  expect(m.rpc).toHaveBeenCalledWith(
+    "respond_assignments",
+    expect.objectContaining({ p_status: "unavailable", p_reason: undefined }),
+  );
+  // Too long: refused before touching the database.
+  m.rpc.mockClear();
+  await run(
+    form({
+      volver: "respuestas",
+      status: "unavailable",
+      reason: "x".repeat(301),
+    }),
+  );
+  expect(m.rpc).not.toHaveBeenCalled();
   expect(m.redirect).toHaveBeenLastCalledWith(
     "/respuestas?tab=confirmar&error=motivo",
   );

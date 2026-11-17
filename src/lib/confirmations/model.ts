@@ -20,16 +20,14 @@ export const confirmationRequest = z
     personId: z.uuid(),
     status: confirmationStatus,
     expected: z.array(expectedConfirmation).min(1).max(100),
-    // Declining needs a reason the leader can read (owner decision, 26/10/2026).
-    reason: z.string().trim().max(300).optional(),
+    // The reason is optional (owner decision 16/11/2026); only the maximum applies.
+    reason: z
+      .string()
+      .trim()
+      .max(300, "El motivo puede tener hasta 300 caracteres.")
+      .optional(),
   })
   .superRefine((value, context) => {
-    if (value.status === "unavailable" && (value.reason?.length ?? 0) < 3)
-      context.addIssue({
-        code: "custom",
-        path: ["reason"],
-        message: "Contanos el motivo (mínimo 3 caracteres).",
-      });
     if (
       new Set(value.expected.map((row) => row.id.toLowerCase())).size !==
       value.expected.length

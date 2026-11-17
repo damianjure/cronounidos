@@ -121,21 +121,53 @@ it("planning hears when someone answers they cannot serve; the person does not",
   for (const user of [4, 6, 7])
     expect(await kinds(user, "planner_unavailable_response")).toEqual([]);
 });
-it("declining without a usable reason is refused and leaves the assignment untouched", async () => {
-  for (const reason of ["", "  ", "ab", "x".repeat(301)])
-    await expect(
-      as(
-        4,
-        `select public.confirm_assignment('${asg2}','unavailable',${reason === "" ? "null" : `'${reason}'`})`,
-      ),
-    ).rejects.toThrow(/Reason required/);
+it("declining with a reason over 300 characters is refused and leaves the assignment untouched", async () => {
   await expect(
-    as(4, `select public.confirm_assignment('${asg2}','unavailable')`),
-  ).rejects.toThrow(/Reason required/);
+    as(
+      4,
+      `select public.confirm_assignment('${asg2}','unavailable','${"x".repeat(301)}')`,
+    ),
+  ).rejects.toThrow(/Reason too long/);
   const status = await db.query<{ status: string }>(
     `select status from public.assignments where id='${asg2}'`,
   );
   expect(status.rows[0].status).not.toBe("unavailable");
+});
+it("a short reason (under the old 3-character minimum) and exactly 300 characters are accepted", async () => {
+  await as(4, `select public.confirm_assignment('${asg2}','unavailable','No')`);
+  await as(4, `select public.confirm_assignment('${asg2}','confirmed')`);
+  await as(
+    4,
+    `select public.confirm_assignment('${asg2}','unavailable','${"x".repeat(300)}')`,
+  );
+  const stored = await db.query<{ n: number }>(
+    `select char_length(reason) n from private.assignment_decline_reasons where assignment_id='${asg2}' order by at,id`,
+  );
+  expect(stored.rows.map((r) => r.n)).toEqual([2, 300]);
+});
+it("declining without a reason (null, blank or omitted) works, keeps a history row and notifies planners without a reason", async () => {
+  for (const sql of [
+    `select public.confirm_assignment('${asg2}','unavailable',null)`,
+    `select public.confirm_assignment('${asg2}','unavailable','   ')`,
+    `select public.confirm_assignment('${asg2}','unavailable')`,
+  ]) {
+    await as(4, `select public.confirm_assignment('${asg2}','confirmed')`);
+    await as(4, sql);
+    const status = await db.query<{ status: string }>(
+      `select status from public.assignments where id='${asg2}'`,
+    );
+    expect(status.rows[0].status).toBe("unavailable");
+  }
+  const stored = await db.query<{ reason: string | null }>(
+    `select reason from private.assignment_decline_reasons where assignment_id='${asg2}' and reason is null`,
+  );
+  expect(stored.rows).toHaveLength(3);
+  const rows = await kinds(1, "planner_unavailable_response");
+  const mine = rows.filter((r) => r.assignment_id === asg2);
+  // The three reasonless declines add notices with no "reason" key at all.
+  expect(
+    mine.filter((r) => !("reason" in (r.payload_json as object))),
+  ).toHaveLength(3);
 });
 it("the reason is private: not readable through tables and kept when the person confirms again", async () => {
   await expect(
@@ -326,4 +358,47 @@ insert into public.permission_grants(org_id,subject_user_id,permission) values('
     await expect(facts(null)).rejects.toThrow();
     await expect(facts(7)).rejects.toThrow(/Forbidden/);
   });
+});
+
+it("answering «No puedo» again without a reason keeps the reason already given", async () => {
+  await as(
+    4,
+    `select public.confirm_assignment('${asg2}','unavailable','Operación el sábado')`,
+  );
+  await as(4, `select public.confirm_assignment('${asg2}','unavailable')`);
+  const stored = await db.query<{ reason: string | null }>(
+    `select reason from private.assignment_decline_reasons where assignment_id='${asg2}' order by at desc,id desc limit 1`,
+  );
+  expect(stored.rows[0].reason).toBe("Operación el sábado");
+});
+it("a decline without reason reads as null in the list and the history; anon cannot answer or read reasons", async () => {
+  await as(4, `select public.confirm_assignment('${asg2}','confirmed')`);
+  await as(4, `select public.confirm_assignment('${asg2}','unavailable')`);
+  const r = (
+    (await as(4, `select public.get_meeting_confirmations('${later}') as r`))
+      .rows[0] as {
+      r: {
+        assignments: {
+          id: string;
+          declineReason: string | null;
+          history: { status: string | null; reason?: string | null }[];
+        }[];
+      };
+    }
+  ).r.assignments.find((a) => a.id === asg2)!;
+  expect(r.declineReason).toBeNull();
+  expect(
+    r.history.filter((e) => e.status === "unavailable").at(-1)?.reason ?? null,
+  ).toBeNull();
+  await db.exec("set role anon");
+  try {
+    await expect(
+      db.query(`select public.confirm_assignment('${asg2}','unavailable')`),
+    ).rejects.toThrow();
+    await expect(
+      db.query("select * from private.assignment_decline_reasons"),
+    ).rejects.toThrow();
+  } finally {
+    await db.exec("reset role");
+  }
 });

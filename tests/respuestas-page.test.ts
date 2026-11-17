@@ -218,8 +218,11 @@ it("Confirmar: Confirmar / No puedo per card, the note once, no title and no Pro
   expect(html).not.toContain("¿Qué pasa si digo que no puedo?");
   expect(html).not.toContain("Participantes");
   expect(html).not.toContain("Gestionar puestos");
-  // The reason stays mandatory in this step.
-  expect(html).toContain("mínimo 3 caracteres");
+  // The reason is optional (owner decision 16/11/2026).
+  expect(html).not.toContain("mínimo 3 caracteres");
+  expect(html).toContain("Motivo (opcional)");
+  expect(html).toContain("Confirmar que no puedo");
+  expect(html).not.toMatch(/name="reason"[^>]*required/);
   expect(html).toContain('name="volver" value="respuestas"');
 });
 it("Confirmar: what is already answered goes under «Ya respondidas»", async () => {
@@ -357,7 +360,7 @@ it("shows the saved and the error notices on the Confirmar tab", async () => {
     "Respuestas guardadas.",
   );
   expect(await render({ tab: "confirmar", error: "motivo" })).toContain(
-    "Contanos por qué no podés (mínimo 3 caracteres).",
+    "El motivo puede tener hasta 300 caracteres.",
   );
   expect(await render({ tab: "confirmar", error: "conflicto" })).toContain(
     "Alguien cambió esta respuesta recién.",

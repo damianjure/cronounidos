@@ -128,7 +128,7 @@ export default async function Confirmations({
           {query.error === "conflicto"
             ? "Alguien cambió esta respuesta recién. Revisala y volvé a guardar."
             : query.error === "motivo"
-              ? "Contanos por qué no podés (mínimo 3 caracteres)."
+              ? "El motivo puede tener hasta 300 caracteres."
               : "No se pudo guardar. Probá de nuevo."}
         </p>
       )}
@@ -303,8 +303,10 @@ export default async function Confirmations({
                       {row.roleName ?? "Sin rol"},{" "}
                       <strong>{confirmationLabels[row.status]}</strong>
                     </p>
-                    {row.status === "unavailable" && row.declineReason && (
-                      <p className="muted">Motivo: {row.declineReason}</p>
+                    {row.status === "unavailable" && (
+                      <p className="muted">
+                        Motivo: {row.declineReason ?? "Sin motivo"}
+                      </p>
                     )}
                     {person.rows.length > 1 &&
                       !(
@@ -334,7 +336,8 @@ export default async function Confirmations({
                                 : "Cambio registrado"}
                             {event.previousStatus &&
                               ` (antes: ${confirmationLabels[event.previousStatus]})`}
-                            {event.reason && ` · Motivo: ${event.reason}`}
+                            {event.status === "unavailable" &&
+                              ` · Motivo: ${event.reason ?? "Sin motivo"}`}
                           </li>
                         ))}
                       </ol>

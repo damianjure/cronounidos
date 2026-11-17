@@ -65,7 +65,7 @@ export function ResponseForm({
           </SubmitButton>
         )}
       </form>
-      {/* Declining always carries a reason the leader can read. */}
+      {/* The reason is optional; when there is none, leaders read «Sin motivo». */}
       {status === "unavailable" ? (
         <button
           type="button"
