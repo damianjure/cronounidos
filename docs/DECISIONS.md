@@ -897,3 +897,11 @@ Origen: [wireframe-personas.html](informes/wireframe-personas.html). Aún sin ap
 - **Aprobado:** una ficha por persona con tres bloques (Contacto, Equipos y rol, Acceso) y «Permisos finos» plegado en «Avanzado».
 - **Aprobado:** se sacan los textos que repiten el título o explican lo obvio (ver tabla 4 del wireframe).
 - **A verificar antes de construir:** qué permite exactamente «Permisos finos»; si Colabora ve Personas (dos reglas vigentes no coinciden); que las rutas viejas redirijan a la pestaña correspondiente.
+
+### Cobertura — 16/11/2026
+
+Origen: [wireframe-cobertura.html](informes/wireframe-cobertura.html). Aún sin aplicar; el wireframe está pendiente de aprobación.
+
+- **Propuesto, sin aprobar:** una pantalla «Cobertura» con pestañas Calendario, Puestos y Personas (esta solo para Producción/Admin) en lugar de tres rutas sueltas. Se van los enlaces cruzados entre calendario y matriz. Quienes solo ven el calendario no tienen pestañas.
+- **Propuesto:** resumen del mes como porcentaje más tres datos; «Para atender» primero; leyenda de colores y aclaración sobre opcionales y críticos plegadas en «Cómo se calcula». Los umbrales y el cálculo no cambian.
+- **A verificar antes de construir:** que ninguno de los cinco números actuales haga falta aparte; si «Para atender» es el mismo cálculo que en Inicio; que las rutas viejas sigan respondiendo.

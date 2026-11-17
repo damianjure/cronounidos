@@ -1,0 +1,94 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Wireframe de Cobertura</title><style>
+  :root{--page:#0e1114;--bg:#262c33;--panel:#313843;--line:#434d59;--text:#d5dae0;--muted:#a3adb6;--ink:#eef1f3;--accent:#7ec3ea;--on-accent:#10202b;--ok:#8fd4a0;--warn:#f0cf5c;--bad:#e0a15c;--chip:#2a3440}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--page);color:var(--text);font:16px/1.55 system-ui,"Avenir Next","Segoe UI",sans-serif;padding:24px 16px 64px}
+  h1,h2,h3,p,ul{margin:0}
+  .wrap{max-width:1000px;margin:0 auto}
+  h1{font-size:28px;line-height:1.15;color:var(--ink)}
+  .lead{margin-top:8px;color:var(--muted);font-size:14px;max-width:66ch}
+  h2{font-size:20px;line-height:1.3;color:var(--ink);margin:48px 0 4px}
+  .sub{color:var(--muted);font-size:14px;margin-bottom:24px;max-width:66ch}
+  .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:32px;align-items:start}
+  .tag{font-size:14px;font-weight:600;margin-bottom:12px}
+  .b .tag{color:var(--bad)}.a .tag{color:var(--ok)}
+  .phone{width:390px;max-width:100%;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:28px;overflow:hidden}
+  .appbar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line);color:var(--ink);font-weight:600}
+  .body{padding:16px}
+  .grp{margin-top:16px}.grp:first-child{margin-top:0}
+  .gt{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-height:48px;margin-bottom:8px;color:var(--ink)}
+  .item small{color:var(--muted);font-size:13px}
+  .item.new{border-color:var(--ok)}
+  .item.moved{border-style:dashed;border-color:var(--warn)}
+  .badge{font-size:12px;font-weight:700;background:var(--accent);color:var(--on-accent);border-radius:999px;padding:0 8px;min-width:22px;text-align:center}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px}
+  .card b{color:var(--ink);display:block}.card span{color:var(--muted);font-size:14px}
+  .tabs{display:flex;gap:4px;background:var(--chip);border-radius:12px;padding:4px;margin-bottom:12px}
+  .tabs span{flex:1;text-align:center;padding:8px 4px;border-radius:8px;font-size:14px;color:var(--muted);white-space:nowrap}
+  .tabs .cur{background:var(--panel);color:var(--ink);font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-size:14px;padding:4px 12px;border-radius:999px;background:var(--chip);border:1px solid var(--line)}
+  .chip.cur{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+  .btn{display:block;text-align:center;padding:12px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-weight:600;margin-top:8px}
+  .btn.o{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:400}
+  .tabbar{display:flex;justify-content:space-around;padding:8px 8px 12px;background:var(--panel);border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+  .tabbar .cur{color:var(--accent);font-weight:600}
+  .legend{margin-top:16px;font-size:13px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap}
+  .k{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+  ol.why{margin:24px 0 0;padding-left:20px;display:grid;gap:8px;font-size:14px}
+  code{font:13px ui-monospace,Menlo,monospace;color:var(--accent)}
+  .q{margin-top:56px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 24px}
+
+.song{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.mh{display:flex;gap:12px;align-items:center}
+.date{width:52px;text-align:center;background:var(--chip);border-radius:8px;padding:4px 0;line-height:1.1;color:var(--accent);flex:none}
+.date b{display:block;font-size:20px}.date small{font-size:12px;font-weight:600;text-transform:uppercase}
+.mt{color:var(--ink);font-weight:600}
+.pill{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--line);color:var(--text);white-space:nowrap}
+.pill.warn{background:#3b3520;border:1px dashed var(--warn);color:var(--warn);font-weight:600}
+.pill.ok{color:var(--ok)}
+.kv{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);padding:8px 0;font-size:14px;min-height:40px}
+.kv:first-of-type{margin-top:12px}.kv span:first-child{color:var(--muted)}
+.mon{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+.cmp{padding:12px 16px;margin-bottom:8px;font-size:14px}.cmp .mt{font-size:15px}.cmp small{color:var(--muted);display:block}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px;color:var(--ink);display:flex;justify-content:space-between}
+.sec small{color:var(--muted)}
+.use{font-size:13px;color:var(--muted);margin-top:4px}
+.note{font-size:14px;color:var(--muted);max-width:70ch}
+
+.hi{font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center;margin-bottom:2px}
+.av{width:24px;height:24px;border-radius:50%;background:var(--line);display:inline-block}
+.h1{font-size:22px;font-weight:700;color:var(--ink);margin-bottom:12px}
+.k{display:inline-block}
+.kick{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.big{border-color:var(--accent)}
+.live{background:#3a2326;border:1px solid #c0525e;border-radius:12px;padding:12px 16px;margin-bottom:12px;color:var(--ink);display:flex;justify-content:space-between;align-items:center}
+.cnt{font-size:12px;font-weight:700;background:var(--accent);color:var(--on-accent);border-radius:999px;padding:0 8px;margin-left:6px}
+.li{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-height:48px;margin-bottom:8px;font-size:14px;color:var(--ink)}
+.li small{color:var(--muted);font-size:13px}.li .go{color:var(--accent);white-space:nowrap}
+.fold{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px;display:flex;justify-content:space-between;color:var(--ink);font-size:14px;background:var(--panel)}
+.fold small{color:var(--muted)}
+.old{opacity:.95}
+.rm{text-decoration:line-through;color:var(--muted)}
+.row2{display:flex;gap:8px}.row2 .btn{flex:1;margin-top:8px}
+.bar{display:flex;gap:8px;align-items:center;margin-top:8px}
+.prog{height:8px;border-radius:999px;background:var(--chip);flex:1;overflow:hidden}.prog i{display:block;height:100%;background:var(--ok)}
+
+.in{border:1px solid var(--line);border-radius:8px;background:#20262c;color:var(--muted);padding:10px 12px;font-size:14px;min-height:44px;margin-top:8px}
+.opt{display:flex;gap:8px;margin-top:8px}.opt span{flex:1;text-align:center;border:1px solid var(--line);border-radius:8px;padding:10px 4px;font-size:14px;background:var(--chip);color:var(--text)}
+.opt .on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+.ok2{color:var(--ok);font-size:14px}
+.hint{font-size:13px;color:var(--muted);margin-top:6px}
+.sm{font-size:14px;color:var(--muted)}
+table.tx{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}table.tx td,table.tx th{border-top:1px solid var(--line);padding:8px 12px 8px 0;text-align:left;vertical-align:top}table.tx th{color:var(--muted);font-weight:600}.gt{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:4px 0 6px}.cvb{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid;white-space:nowrap;font-weight:600}.cvb.r{color:var(--bad);border-color:var(--bad)}.cvb.y{color:var(--warn);border-color:var(--warn)}.cvb.g{color:var(--ok);border-color:var(--ok)}.cvb.x{color:var(--muted);border-color:var(--line)}</style></head><body><div class="wrap"><h1>Cobertura: calendario y matrices en una pantalla</h1><p class="lead">Boceto de estructura y texto con datos de ejemplo. Nada está aplicado. Es el grupo «Cobertura» del menú aprobado: Calendario, Puestos y Personas como pestañas de una sola pantalla.</p><div class="legend"><span><i class="k" style="background:var(--ok);width:12px;height:12px;border-radius:3px"></i> Nuevo</span></div><h2>1 · Puestos: el mismo dato, sin repetir</h2><p class="sub">Hoy la pantalla abre con un subtítulo que repite el título, dos barras de botones (una mezcla «Calendario» con las flechas del mes) y cinco números en una columna. Después: pestañas, el mes una sola vez, un resumen que se lee de un vistazo y lo que hay que atender primero. La leyenda de colores y la aclaración sobre opcionales y críticos pasan a «Cómo se calcula».</p><div class="pair"><div class="b"><div class="tag">ANTES</div><div class="phone"><div class="appbar">Matriz de cobertura</div><div class="body"><div class="sm">Reuniones × equipos y roles. Revisá los puestos confirmados sin exponer datos personales.</div><div class="mt" style="margin:8px 0">noviembre 2026</div><div class="row2"><div class="btn" style="margin:0">Puestos</div><div class="btn o" style="margin:0">Personas</div></div><div class="row2"><div class="btn o">‹</div><div class="btn o">Calendario</div><div class="btn o">›</div></div><div class="song" style="margin-top:12px"><div class="kv"><span>Reuniones</span><b>4</b></div><div class="kv"><span>Confirmados</span><b>18/24 · 75%</b></div><div class="kv"><span>Sin responder</span><b>4</b></div><div class="kv"><span>No pueden</span><b>2</b></div><div class="kv"><span>Críticos sin confirmar</span><b style="color:var(--bad)">1</b></div></div></div><div class="tabbar"><span class="">Inicio</span><span class="">Respuestas</span><span class="">Cronograma</span><span class="cur">Más</span></div></div><div class="phone"><div class="appbar">Matriz de cobertura</div><div class="body"><div class="song"><div class="mt">Para atender</div><div class="sm">Culto 22 nov · faltan 3 (1 crítico) · 1 no pueden</div></div><div class="in">Reunión ▾</div><div class="song"><div class="mt">Culto del domingo</div><div class="li"><div>Sonido · Mesa<br><small>Confirmado</small></div></div></div><div class="hint">Los opcionales no cuentan en el denominador. Un crítico pendiente impide el verde, aunque el porcentaje sea alto. No se muestran nombres ni notas privadas.</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><span class="cvb r">Menos de 60%</span><span class="cvb y">60–89% o falta crítico</span><span class="cvb g">≥90% y críticos confirmados</span><span class="cvb x">Sin requeridos</span></div></div><div class="tabbar"><span class="">Inicio</span><span class="">Respuestas</span><span class="">Cronograma</span><span class="cur">Más</span></div></div></div><div class="a"><div class="tag">DESPUÉS</div><div class="phone"><div class="appbar">Cobertura</div><div class="body"><div class="tabs" style="font-size:13px"><span class="">Calendario</span><span class="cur">Puestos</span><span class="">Personas</span></div><div class="row2" style="align-items:center;margin-bottom:8px"><div class="opt" style="margin:0;flex:1"><span>‹</span><span class="on" style="flex:3">noviembre 2026</span><span>›</span></div></div><div class="song"><div style="display:flex;justify-content:space-between"><div><div class="mt">75% confirmado</div><div class="sm">18 de 24 puestos · 4 reuniones</div></div><span class="cvb y">Falta 1 crítico</span></div><div class="row2" style="margin-top:8px"><div class="pill" style="flex:1;text-align:center">4 sin responder</div><div class="pill" style="flex:1;text-align:center">2 no pueden</div></div></div><div class="gt">Para atender</div><div class="li"><div>Culto del domingo<br><small>dom 22 nov · faltan 3 (1 crítico)</small></div><span class="cvb y">62%</span></div><div class="li"><div>Ensayo general<br><small>mié 25 nov · falta 1</small></div><span class="cvb g">92%</span></div><div class="gt" style="margin-top:8px">Todas las reuniones</div><div class="li"><div>Culto del domingo<br><small>Sonido · Mesa: Sin responder</small></div><span class="cvb y">62%</span></div><div class="fold"><span>Cómo se calcula</span><small>›</small></div></div><div class="tabbar"><span class="">Inicio</span><span class="">Respuestas</span><span class="">Cronograma</span><span class="cur">Más</span></div></div></div></div><h2>2 · Calendario dentro de Cobertura</h2><p class="sub">El Responsable y Producción/Admin ven el calendario como primera pestaña de Cobertura, y se van los dos enlaces cruzados («Ver matriz de cobertura» y el botón «Calendario»). Cada reunión próxima muestra un solo porcentaje con su color y se abre con un toque; el desglose («Confirmados · Pendientes · No disponibles · Vacantes») queda en el detalle de la reunión. Los demás roles siguen con «Calendario» a secas, sin pestañas.</p><div class="pair"><div class="b"><div class="tag">ANTES</div><div class="phone"><div class="appbar">Calendario</div><div class="body"><div class="sm">Tipo de reunión y cobertura de puestos requeridos; no incluye los opcionales.</div><div class="sm" style="color:var(--accent);margin:8px 0">Ver matriz de cobertura ›</div><div class="song"><div class="mt">noviembre 2026</div><div class="sm">Borde = cobertura de puestos requeridos<br>Punto = tipo de reunión</div><div class="in">[mes]</div></div><div class="mt">Próximas tres reuniones</div><div class="song"><div class="sm">dom 22 nov</div><div class="mt">Culto del domingo</div><div class="sm">Confirmados: 5 · Pendientes: 2 · No disponibles: 1 · Vacantes: 1</div></div></div><div class="tabbar"><span class="">Inicio</span><span class="">Respuestas</span><span class="">Cronograma</span><span class="cur">Más</span></div></div></div><div class="a"><div class="tag">DESPUÉS</div><div class="phone"><div class="appbar">Cobertura</div><div class="body"><div class="tabs" style="font-size:13px"><span class="cur">Calendario</span><span class="">Puestos</span><span class="">Personas</span></div><div class="row2" style="align-items:center;margin-bottom:8px"><div class="opt" style="margin:0;flex:1"><span>‹</span><span class="on" style="flex:3">noviembre 2026</span><span>›</span></div></div><div class="song"><div class="in" style="margin:0;text-align:center">[ mes con borde = cobertura · punto = tipo ]</div><div class="hint">Borde: cobertura · Punto: tipo de reunión</div></div><div class="gt">Próximas</div><div class="li"><div>Culto del domingo<br><small>dom 22 nov · 10:00</small></div><span class="cvb y">62%</span></div><div class="li"><div>Ensayo general<br><small>mié 25 nov · 20:00</small></div><span class="cvb g">92%</span></div><div class="li"><div>Reunión de líderes<br><small>sáb 28 nov · 18:00</small></div><span class="cvb x">Sin requeridos</span></div></div><div class="tabbar"><span class="">Inicio</span><span class="">Respuestas</span><span class="">Cronograma</span><span class="cur">Más</span></div></div></div></div><h2>3 · Personas (solo Producción y Admin)</h2><p class="sub">Es la vista con nombres: quién confirmó en cada equipo y quién está disponible para cada puesto vacío. Hoy se llama también «Matriz de cobertura», con el mismo título que la de puestos; en la pestaña el nombre se entiende solo.</p><div class="pair"><div class="a"><div class="tag">DESPUÉS</div><div class="phone"><div class="appbar">Cobertura</div><div class="body"><div class="tabs" style="font-size:13px"><span class="">Calendario</span><span class="">Puestos</span><span class="cur">Personas</span></div><div class="in" style="margin-top:0">Culto del domingo · dom 22 nov ▾</div><div class="gt" style="margin-top:12px">Sonido</div><div class="li"><div>Ana Pérez<br><small>Mesa</small></div><span class="pill ok">Confirmó</span></div><div class="li"><div>Pedro Díaz<br><small>Monitores</small></div><span class="pill warn">Sin responder</span></div><div class="gt" style="margin-top:12px">Puestos vacíos</div><div class="song"><div class="mt">Cámara 2</div><div class="sm">Disponibles: Lucas Gómez · Sofía Luna</div></div><div class="song"><div class="mt">Streaming</div><div class="sm">Nadie disponible</div></div></div><div class="tabbar"><span class="">Inicio</span><span class="">Respuestas</span><span class="">Cronograma</span><span class="cur">Más</span></div></div></div></div><h2>4 · Texto que sobra</h2><table class="tx"><tr><th>Hoy</th><th>Después</th></tr>
+<tr><td>«Reuniones × equipos y roles. Revisá los puestos confirmados sin exponer datos personales.»</td><td class="ok2">Se saca: el título y la pestaña ya lo dicen.</td></tr>
+<tr><td>«Tipo de reunión y cobertura de puestos requeridos; no incluye los opcionales.»</td><td class="ok2">Se saca; la aclaración vive en «Cómo se calcula».</td></tr>
+<tr><td>«Los opcionales no cuentan en el denominador. Un crítico pendiente impide el verde… No se muestran nombres ni notas privadas.»</td><td class="ok2">Pasa a «Cómo se calcula», plegado, junto a la leyenda de colores.</td></tr>
+<tr><td>«Personas de la reunión seleccionada.» y el título repetido «Matriz de cobertura»</td><td class="ok2">Se sacan: la pestaña se llama Personas.</td></tr>
+<tr><td>«Nada pendiente: las próximas reuniones tienen todo confirmado.»</td><td class="ok2">«Todo confirmado.»</td></tr></table><h2>Qué cambia por dentro</h2><ol class="why">
+<li><b>Rutas:</b> <code>/calendario</code>, <code>/cobertura</code> y <code>/cobertura/personas</code> pasan a ser pestañas de una sola pantalla; las rutas actuales deben seguir respondiendo (hay enlaces desde Inicio y avisos).</li>
+<li><b>Quién ve qué:</b> igual que hoy. Calendario lo ven todos; Puestos, el Responsable y Producción/Admin; Personas, solo Producción/Admin. Las pestañas que no corresponden no se muestran. Quienes solo ven el calendario no tienen pestañas.</li>
+<li><b>Los números no cambian:</b> los umbrales (rojo menos de 60%, amarillo 60–89% o crítico pendiente, verde desde 90%) y el cálculo se mantienen; solo cambia cómo se presentan.</li>
+<li><b>Resumen:</b> los cinco números de hoy (Reuniones, Confirmados, Sin responder, No pueden, Críticos sin confirmar) siguen existiendo; se muestran como porcentaje más tres datos. A confirmar al construir que ninguno de los cinco haga falta como número aparte.</li>
+<li><b>«Para atender» aparece también en Inicio.</b> Falta ver si es el mismo cálculo (en Inicio es el tope de tres de «Para vos»); si lo es, se enlaza en lugar de duplicar.</li>
+<li><b>Bordes de color en el calendario:</b> hoy el color solo no alcanza para leer el estado y siempre va acompañado de texto; se mantiene esa regla.</li></ol></div></body></html>
