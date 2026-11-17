@@ -49,7 +49,7 @@ Decididas el 16/11/2026 (ver [DECISIONS.md](../DECISIONS.md), «Vocabulario y ac
 3. «Planificación» no es un rol: pasa a «Programa».
 4. «Agenda pública» sale del menú.
 
-Abierta: la reunión por momento (Armar / En vivo / Cierre) se está ajustando y queda fuera de este plan hasta aprobarla.
+Abierta: la reunión por momento (Preparar / En vivo / Cierre) tiene wireframe nuevo pendiente de aprobación; si se aprueba, entra como paso 11 y el menú pasa a ser el 12.
 
 ## Cómo verificar cada paso
 

@@ -932,3 +932,11 @@ Decidido por el propietario el 16/11/2026. Aún sin aplicar (paso 12 del [plan d
 - **«Planificación» no es un rol:** en los tres textos donde aparece pasa a decir **«Programa»**.
 - **«Agenda pública» sale del menú.** La página pública sigue existiendo por su dirección.
 
+
+### La reunión por momento — 16/11/2026
+
+Origen: [wireframe-reunion-por-momento.html](informes/wireframe-reunion-por-momento.html). Aún sin aplicar; el wireframe está pendiente de aprobación.
+
+- **Pedido por el propietario (16/11/2026):** renombrar «Armar» a **«Preparar»**, dividirlo en **«Programa» y «Personas»**, y mover **«Enviar una observación»** a En vivo.
+- **Propuesto, sin aprobar:** tres momentos arriba (Preparar, En vivo, Cierre); dentro de Preparar, dos pestañas (Programa; Personas con Puestos, Participantes y Contenido por equipo); Cierre con Resumen y Participación; «Compartir» como botón del encabezado; «Confirmaciones» sale a Respuestas.
+- **A verificar antes de construir:** cómo se vuelve de En vivo a la reunión; quién ve cada momento; quién envía y quién lee una observación.
