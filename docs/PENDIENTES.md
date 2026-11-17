@@ -447,3 +447,4 @@ Origen: [wireframe-menu.html](informes/wireframe-menu.html), [wireframe-cancione
 - [~] **Enlaces en el bloque del cronograma:** fila «+ Pegar un enlace» dentro de «Recursos y enlaces» (siempre cerrada), que crea el recurso y lo vincula al bloque. Verificar permisos antes. *(16/11/2026; `catalog-choices.tsx` y `detail-panel.tsx`.)*
 - [~] **Diapositivas del mensaje** (`messages.slides_url`) y **nota del recurso** (`resources.note`): dos columnas aditivas. Wireframe aprobado el 16/11/2026.
 - [~] **Contenidos «Por reunión» y «Catálogo»** con «Usada en…» y el filtro «Con faltantes». Wireframe aprobado el 16/11/2026.
+- [ ] **Inicio en «Ahora», «Para vos» y «Después».** «Para vos» con máximo 3 y «Ver todo» (decidido); el resto del wireframe, pendiente de aprobación. *(16/11/2026; `src/app/(interno)/inicio/page.tsx`.)*
