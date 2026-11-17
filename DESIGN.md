@@ -116,6 +116,7 @@ El propietario pidió aumentar **solo la fuente de «Abrir reunión»**, sin agr
 | Vivo móvil | Ahora arriba; Sigue grande debajo con nota visible | Reloj/desfase y controles; detalles secundarios plegados |
 | Programa dentro del seguimiento en vivo | Bloque actual y próximos | Cerrados contraídos y reabribles; no cerrar por hora; no trasladar esta consola a la consulta del calendario |
 | Configuración PDF | Tipo de documento y campos elegibles | Encabezado, Bloques y Pie plegables, un grupo abierto a la vez |
+| Entre equipos (16/11/2026) | Una pantalla con pestañas Notas y Pedidos, cada una con su número de pendientes (Notas: no leídas; Pedidos: pendientes que le tocan responder) | Notas: Bandeja y Archivadas; Pedidos: Pendientes y Respondidos. Sin subtítulos: la privacidad de las menciones va junto a «Mencionar a (opcional)» y «La primera respuesta lo cierra.» bajo «Enviar pedido». Vacío: «Nada por ahora». Quien ve una sola pestaña no ve la barra de pestañas. Detalle de nota: «← Entre equipos» |
 
 Móvil: lista y detalle en pantallas sucesivas, contenido desplazable sin solapar acciones ni navegación. Escritorio: lista a la izquierda y detalle a la derecha para la adaptación aprobada; no imponer esa distribución a todas las superficies. El ejemplo de escritorio es Colabora en Sonido, no un panel administrador.
 

@@ -5564,3 +5564,14 @@ h3:has(> .pill) {
   white-space: normal;
   text-align: center;
 }
+
+/* Entre equipos: the pending number rides on its tab. */
+.entre-equipos-count {
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--primary-bg);
+  color: var(--primary-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+}

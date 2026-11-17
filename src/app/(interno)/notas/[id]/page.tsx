@@ -31,11 +31,11 @@ export default async function NotePage({
       <div className="page-heading">
         <div>
           <p className="muted">
-            <Link href="/notas">← Notas entre equipos</Link>
+            <Link href="/notas">← Entre equipos</Link>
           </p>
           <h1>Nota para {n.teams.join(", ")}</h1>
           <p className="muted">
-            {n.mine ? "Escribiste vos" : `de ${n.author}`}
+            {n.mine ? "Escribiste vos" : n.author}
             {n.meetingTitle ? ` · ${n.meetingTitle}` : ""}
             {n.mentions.length
               ? ` · Solo la leen ${n.mine ? "vos y " : ""}${n.mentions.join(", ")}`
@@ -70,7 +70,7 @@ export default async function NotePage({
       <form action={replyNote} className="panel stack">
         <input type="hidden" name="noteId" value={n.id} />
         <label className="field">
-          Respuesta (hasta 500 caracteres; no se edita)
+          Respuesta (hasta 500 caracteres, no se edita)
           <textarea name="body" required rows={3} maxLength={500} />
         </label>
         <SubmitButton>Responder</SubmitButton>
@@ -90,7 +90,7 @@ export default async function NotePage({
         <form action={changeNoteState}>
           <input type="hidden" name="noteId" value={n.id} />
           <input type="hidden" name="change" value="unread" />
-          <SubmitButton variant="outline">Marcar como no leída</SubmitButton>
+          <SubmitButton variant="outline">Marcar sin leer</SubmitButton>
         </form>
         {n.mine && (
           <ConfirmForm
