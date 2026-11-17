@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 const STAMP_KEY = "cronounidos:last-online";
 
@@ -46,15 +46,11 @@ export function OfflineBanner() {
     () => navigator.onLine,
     () => true,
   );
-  const [stamp, setStamp] = useState<number | null>(null);
+  const raw = useSyncExternalStore(subscribe, readStamp, () => null);
+  const stamp = raw ? Number(raw) : null;
   // The last moment the app was seen online is the age of the copy on screen.
   useEffect(() => {
-    if (online) {
-      writeStamp();
-      return;
-    }
-    const raw = readStamp();
-    setStamp(raw ? Number(raw) : null);
+    if (online) writeStamp();
   }, [online]);
   useEffect(() => {
     if (!online) return;
