@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI · antes y después</title>
+<style>
+:root{--bg:#f4f1e6;--ink:#1f2a24;--muted:#5c665f;--line:#cfc9b4;--panel:#fffaf0;--ok:#3f6b2f;--warn:#a67f1f;--bad:#b23c40;--acc:#2f6f4f;--scrim:rgb(0 0 0/.55)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:24px 16px 64px}
+main{max-width:980px;margin:auto}
+h1{font-size:1.9rem;margin:0 0 4px}
+h2{font-size:1.25rem;margin:40px 0 4px}
+p.s{color:var(--muted);margin:0 0 16px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.pair{grid-template-columns:1fr}}
+.col h3{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px;color:var(--muted)}
+.col.after h3{color:var(--ok)}
+.ph{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;min-height:150px;position:relative;overflow:hidden}
+.bar{height:34px;border-bottom:1px solid var(--line);margin:-12px -12px 10px;padding:6px 12px;font-weight:600;background:var(--panel)}
+.row{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;background:var(--panel);font-size:.9rem;position:relative}
+.stripe{border-left:4px solid var(--c)}
+.dot{padding-left:26px}.dot::before{content:"";position:absolute;left:9px;top:13px;width:10px;height:10px;border-radius:50%;background:var(--c)}
+.ring::before{background:none;border:2px solid var(--c)}
+.btn{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:.85rem;background:#fff}
+.btn.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+.toast{position:absolute;left:10px;right:10px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px 12px;font-size:.85rem;box-shadow:0 4px 14px #0002}
+.menu{border:1px solid var(--line);border-radius:12px;background:#fff;padding:6px;box-shadow:0 4px 14px #0002}
+.menu div{padding:10px 12px;font-size:.9rem}
+.menu.c div{text-align:center;padding:26px 12px}
+.sheet{position:absolute;inset:auto 0 0;height:60%;background:#fff;border:1px solid var(--line);padding:10px;font-size:.85rem}
+.veil{position:absolute;inset:0;background:var(--scrim)}
+.big{font-size:1.6rem;font-weight:700;line-height:1.2}
+.sm{font-size:.8rem;color:var(--muted)}
+.note{background:#fff;border:1px dashed var(--line);border-radius:8px;padding:10px 12px;margin-top:10px;font-size:.9rem}
+table{border-collapse:collapse;width:100%;font-size:.9rem;background:#fff}
+td,th{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+</style>
+</head>
+<body>
+<main>
+<h1>Interfaz · antes y después</h1>
+<p class="s">16/11/2026 · rama <code>feat/ux-carga-y-jerarquia</code> · verificado en un teléfono Android real (oscuro y claro) con los roles admin, responsable de música, integrante, pastor, producción y suplente.</p>
+
+<h2>1 · Estado de una fila: de borde lateral a punto</h2>
+<p class="s">Commit ca6d99d. Los bordes de 4 px solo marcaban color; ahora hay un punto de <code>--dot-size</code> y el texto sigue al lado.</p>
+<div class="pair">
+ <div class="col"><h3>Antes</h3><div class="ph"><div class="bar">Cronograma</div>
+  <div class="row stripe" style="--c:var(--warn)">Alabanza y adoración · Música</div>
+  <div class="row stripe" style="--c:var(--acc)">Predicación · Orador</div>
+  <div class="row stripe" style="--c:var(--ok)">Aviso · sin leer</div></div></div>
+ <div class="col after"><h3>Después</h3><div class="ph"><div class="bar">Cronograma</div>
+  <div class="row dot" style="--c:var(--warn)">Alabanza y adoración · Música</div>
+  <div class="row dot" style="--c:var(--acc)">Predicación · Orador</div>
+  <div class="row dot ring" style="--c:var(--warn)">Miembro · borrador (anillo vacío)</div></div></div>
+</div>
+
+<h2>2 · Velo, radio y toast desde un solo lugar</h2>
+<p class="s">Commit 0d26b16. Tres velos y dos radios de hoja pasan a <code>--scrim</code> y <code>--radius-dialog</code>; el toast baja de la barra con <code>--toast-top</code>.</p>
+<div class="pair">
+ <div class="col"><h3>Antes</h3><div class="ph" style="min-height:190px"><div class="bar">Crono US</div>
+  <div class="toast" style="top:4px">✓ Disponibilidad actualizada — tapa la barra</div>
+  <div class="sm" style="margin-top:50px">Velos: #101315aa · 55 % · #0009<br>Radios: 20 px · 12 px</div></div></div>
+ <div class="col after"><h3>Después</h3><div class="ph" style="min-height:190px"><div class="bar">Crono US</div>
+  <div class="toast" style="top:44px">✓ Disponibilidad actualizada</div>
+  <div class="sm" style="margin-top:70px">Un velo: <code>--scrim</code><br>Un radio: <code>--radius-dialog</code></div></div></div>
+</div>
+
+<h2>3 · En vivo antes de iniciar</h2>
+<p class="s">Commit f877552. El reloj de espera ocupaba tres líneas y terminaba en «·».</p>
+<div class="pair">
+ <div class="col"><h3>Antes</h3><div class="ph"><div class="bar">En vivo · Domingo</div>
+  <div class="big">17:17:41 · Fin<br>estimado 12:17 ·</div><div class="sm">● En línea</div></div></div>
+ <div class="col after"><h3>Después</h3><div class="ph"><div class="bar">En vivo · Domingo</div>
+  <div class="sm">17:17:41 · Fin estimado 12:17 · ● En línea</div>
+  <div class="row" style="margin-top:14px">Lista para iniciar</div></div></div>
+</div>
+
+<h2>4 · Menú «···» del editor</h2>
+<p class="s">Commit f877552. Botones centrados con huecos grandes pasan a una lista alineada a la izquierda.</p>
+<div class="pair">
+ <div class="col"><h3>Antes</h3><div class="menu c"><div>Ver sin editar</div><div>Opciones para duplicar</div></div></div>
+ <div class="col after"><h3>Después</h3><div class="menu"><div>Ver sin editar</div><div>Opciones para duplicar</div><div class="sm" style="border-top:1px solid var(--line)">Nombre de la plantilla *</div></div></div>
+</div>
+
+<h2>5 · «···» huérfano en Confirmaciones y Puestos</h2>
+<p class="s">Commit f877552. El botón de más opciones se caía a su propia línea al abrir «No puedo»; ahora queda junto a «Confirmar».</p>
+<div class="pair">
+ <div class="col"><h3>Antes</h3><div class="ph"><span class="btn">Confirmar</span> <div class="btn" style="display:block;margin:8px 0">No puedo ⌃</div><div class="sm">motivo…</div><span class="btn">···</span> <span class="sm">← solo, abajo</span></div></div>
+ <div class="col after"><h3>Después</h3><div class="ph"><span class="btn">Confirmar</span> <span class="btn">···</span><div class="btn" style="display:block;margin:8px 0">No puedo ⌃</div><div class="sm">motivo…</div></div></div>
+</div>
+
+<h2>6 · Lo que verifiqué sin tocar</h2>
+<table>
+<tr><th>Pantalla</th><th>Resultado</th></tr>
+<tr><td>Inicio (admin, música, integrante, pastor, producción, suplente)</td><td>Coherentes; tarjeta de énfasis y pestañas con subrayado bien en oscuro y claro.</td></tr>
+<tr><td>Calendario, Confirmaciones, En vivo en curso</td><td>Se leen bien. Confirmaciones fallaba por migraciones locales atrasadas, no por código.</td></tr>
+<tr><td>Hoja de detalle de actividad</td><td>Velo y radio unificados correctos.</td></tr>
+<tr><td>Toast real (<code>?ok=agregado</code>) en oscuro y claro</td><td>Visible y legible.</td></tr>
+</table>
+
+<h2>7 · Pendiente</h2>
+<div class="note"><strong>Puntos de estado en el teléfono:</strong> no los vi en pantalla; verificar alineación con el título.</div>
+<div class="note"><strong>Etiqueta «Programada para otro día»</strong> en En vivo: probablemente efecto de los datos de prueba (reunión del 22, hoy 16); confirmar antes de cambiar.</div>
+<div class="note"><strong>Test <code>team-rehearsals-visibility</code>:</strong> falla en integración (ensayos); no es de CSS, sin investigar.</div>
+</main>
+</body>
+</html>

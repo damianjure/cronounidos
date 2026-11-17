@@ -875,7 +875,7 @@ Origen: [wireframe-contenidos.html](informes/wireframe-contenidos.html) y [wiref
 
 ### Inicio en tres grupos — 16/11/2026
 
-Origen: [wireframe-inicio.html](informes/wireframe-inicio.html). Aún sin aplicar; el wireframe completo está pendiente de aprobación.
+Origen: [wireframe-inicio.html](informes/wireframe-inicio.html). Aún sin aplicar; wireframe aprobado por el propietario el 16/11/2026.
 
 - **Decidido por el propietario:** «Para vos» muestra como máximo **3 pendientes**, con el total junto al título y un «Ver todo» al final que abre Respuestas.
-- **Propuesto, sin aprobar:** los grupos «Ahora» (una sola tarjeta: en vivo, algo que pide respuesta, la reunión que se prepara o «Estás al día»), «Para vos» y «Después» (plegado: Próximas reuniones, Áreas, Primeros pasos); «Tu cuenta está lista» dentro de Primeros pasos; invitaciones y propuestas en una sola tarjeta «Te piden una respuesta».
+- **Aprobado con el wireframe:** los grupos «Ahora» (una sola tarjeta: en vivo, algo que pide respuesta, la reunión que se prepara o «Estás al día»), «Para vos» y «Después» (plegado: Próximas reuniones, Áreas, Primeros pasos); «Tu cuenta está lista» dentro de Primeros pasos; invitaciones y propuestas en una sola tarjeta «Te piden una respuesta».
