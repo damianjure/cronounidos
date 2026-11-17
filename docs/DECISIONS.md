@@ -905,3 +905,12 @@ Origen: [wireframe-cobertura.html](informes/wireframe-cobertura.html). Aún sin 
 - **Aprobado con el wireframe:** una pantalla «Cobertura» con pestañas Calendario, Puestos y Personas (esta solo para Producción/Admin) en lugar de tres rutas sueltas. Se van los enlaces cruzados entre calendario y matriz. Quienes solo ven el calendario no tienen pestañas.
 - **Aprobado:** resumen del mes como porcentaje más tres datos; «Para atender» primero; leyenda de colores y aclaración sobre opcionales y críticos plegadas en «Cómo se calcula». Los umbrales y el cálculo no cambian.
 - **A verificar antes de construir:** que ninguno de los cinco números actuales haga falta aparte; si «Para atender» es el mismo cálculo que en Inicio; que las rutas viejas sigan respondiendo.
+
+### Entre equipos — 16/11/2026
+
+Origen: [wireframe-entre-equipos.html](informes/wireframe-entre-equipos.html). Aún sin aplicar; el wireframe está pendiente de aprobación.
+
+- **Propuesto, sin aprobar:** una pantalla «Entre equipos» con las pestañas Notas y Pedidos, con el número de pendientes en cada una; Pedidos suma «Pendientes» y «Respondidos».
+- **Propuesto:** se sacan los dos subtítulos explicativos; la privacidad de las menciones queda junto al campo y «La primera respuesta lo cierra» bajo el botón de enviar.
+- **Sin cambios:** quién envía y responde, que la primera respuesta cierre el pedido y la privacidad de las menciones. Chat, derivaciones y adjuntos siguen fuera del piloto.
+- **A verificar antes de construir:** qué ve quien solo tiene una de las dos pestañas; cómo se calcula el número de cada pestaña; que las rutas viejas sigan respondiendo.
