@@ -41,7 +41,9 @@ test("seguimiento UX: canción conserva todos los campos, sección y foco ante a
   await expect(
     form.getByLabel("Activo en el catálogo", { exact: true }),
   ).not.toBeChecked();
-  await expect(page).toHaveURL(/\/cronograma\/contenidos\?vista=catalogo#songs$/);
+  await expect(page).toHaveURL(
+    /\/cronograma\/contenidos\?vista=catalogo#songs$/,
+  );
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.screenshot({
     path: `/tmp/crono-followup-${info.project.name}-catalog.png`,
