@@ -5924,3 +5924,9 @@ h3:has(> .pill) {
   padding-left: var(--space-5);
   color: var(--muted);
 }
+
+.notice-retry {
+  display: flex;
+  width: 100%;
+  margin-top: var(--space-4);
+}
