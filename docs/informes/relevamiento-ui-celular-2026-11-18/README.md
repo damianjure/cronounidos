@@ -1,6 +1,6 @@
 # Relevamiento de UI en el celular (18/11/2026)
 
-Capturas de pantalla completa tomadas por `adb exec-out screencap` del teléfono físico (Samsung SM-S911B, 1080×2340, densidad 420, Android, Chrome 157, modo oscuro del sistema) sobre producción (`unidos.digital/crono`), sin sesión (01–06) y con la sesión del propietario como Admin (07–44). Sirven de base para mejorar la UI. Todo en esta misma carpeta.
+Capturas de pantalla completa tomadas por `adb exec-out screencap` del teléfono físico (Samsung SM-S911B, 1080×2340, densidad 420, Android, Chrome 157, modo oscuro del sistema) sobre producción (`unidos.digital/crono`), sin sesión (01–06) y con la sesión del propietario como Admin (07–44); y sobre la base **local** de la pasada (fixture `pasada-android`, cuentas ficticias) con una cuenta por rol (45–end). Sirven de base para mejorar la UI. Todo en esta misma carpeta.
 
 El aviso gris de abajo («Chrome está cargando marcas…») es de Chrome por la bandera de depuración activada en el teléfono; no es de la app.
 
@@ -48,5 +48,356 @@ El aviso gris de abajo («Chrome está cargando marcas…») es de Chrome por la
 | `42-prod-admin-ensayos-abajo.png` | Admin (propietario) | producción | `/ensayos`, desplazada |
 | `43-prod-admin-cobertura.png` | Admin (propietario) | producción | `/cobertura`, arriba |
 | `44-prod-admin-cobertura-abajo.png` | Admin (propietario) | producción | `/cobertura`, desplazada |
+| `45-admin-inicio.png` | Admin | local | `/inicio`, arriba |
+| `46-admin-inicio-abajo.png` | Admin | local | `/inicio`, desplazada |
+| `47-admin-mas.png` | Admin | local | `/mas`, arriba |
+| `48-admin-mas-abajo.png` | Admin | local | `/mas`, desplazada |
+| `49-admin-cronograma.png` | Admin | local | `/cronograma`, arriba |
+| `50-admin-cronograma-abajo.png` | Admin | local | `/cronograma`, desplazada |
+| `51-admin-cronograma-id.png` | Admin | local | `/cronograma/[id]`, arriba — «Domingo completo» (publicada) |
+| `52-admin-cronograma-id-abajo.png` | Admin | local | `/cronograma/[id]`, desplazada — «Domingo completo» (publicada) |
+| `53-admin-cronograma-id-ver.png` | Admin | local | `/cronograma/[id]/ver`, arriba — «Domingo completo» (publicada) |
+| `54-admin-cronograma-id-ver-abajo.png` | Admin | local | `/cronograma/[id]/ver`, desplazada — «Domingo completo» (publicada) |
+| `55-admin-cronograma-id-puestos.png` | Admin | local | `/cronograma/[id]/puestos`, arriba — «Domingo completo» (publicada) |
+| `56-admin-cronograma-id-puestos-abajo.png` | Admin | local | `/cronograma/[id]/puestos`, desplazada — «Domingo completo» (publicada) |
+| `57-admin-respuestas.png` | Admin | local | `/respuestas`, arriba |
+| `58-admin-confirmaciones.png` | Admin | local | `/confirmaciones`, arriba |
+| `59-admin-confirmaciones-abajo.png` | Admin | local | `/confirmaciones`, desplazada |
+| `60-admin-avisos.png` | Admin | local | `/avisos`, arriba |
+| `61-admin-avisos-abajo.png` | Admin | local | `/avisos`, desplazada |
+| `62-admin-personas.png` | Admin | local | `/personas`, arriba |
+| `63-admin-personas-abajo.png` | Admin | local | `/personas`, desplazada |
+| `64-admin-canciones.png` | Admin | local | `/canciones`, arriba |
+| `65-admin-canciones-abajo.png` | Admin | local | `/canciones`, desplazada |
+| `66-admin-repertorio.png` | Admin | local | `/repertorio`, arriba |
+| `67-admin-repertorio-abajo.png` | Admin | local | `/repertorio`, desplazada |
+| `68-admin-cronograma-contenidos.png` | Admin | local | `/cronograma/contenidos`, arriba |
+| `69-admin-cronograma-contenidos-abajo.png` | Admin | local | `/cronograma/contenidos`, desplazada |
+| `70-admin-notas.png` | Admin | local | `/notas`, arriba |
+| `71-admin-pedidos.png` | Admin | local | `/pedidos`, arriba |
+| `72-admin-pedidos-abajo.png` | Admin | local | `/pedidos`, desplazada |
+| `73-admin-mi-area.png` | Admin | local | `/mi-area`, arriba |
+| `74-admin-mi-area-abajo.png` | Admin | local | `/mi-area`, desplazada |
+| `75-admin-cuenta.png` | Admin | local | `/cuenta`, arriba |
+| `76-admin-cuenta-abajo.png` | Admin | local | `/cuenta`, desplazada |
+| `77-admin-cronograma-id-en-vivo.png` | Admin | local | `/cronograma/[id]/en-vivo`, arriba — «Reunión cerrada hace 10 min» (hoy) |
+| `78-admin-calendario.png` | Admin | local | `/calendario`, arriba |
+| `79-admin-calendario-abajo.png` | Admin | local | `/calendario`, desplazada |
+| `80-admin-cobertura.png` | Admin | local | `/cobertura`, arriba |
+| `81-admin-cobertura-abajo.png` | Admin | local | `/cobertura`, desplazada |
+| `82-admin-ensayos.png` | Admin | local | `/ensayos`, arriba |
+| `83-admin-cronograma-catalogos.png` | Admin | local | `/cronograma/catalogos`, arriba |
+| `84-admin-cronograma-catalogos-abajo.png` | Admin | local | `/cronograma/catalogos`, desplazada |
+| `85-pastor-inicio.png` | Pastor | local | `/inicio`, arriba |
+| `86-pastor-mas.png` | Pastor | local | `/mas`, arriba |
+| `87-pastor-cronograma.png` | Pastor | local | `/cronograma`, arriba |
+| `88-pastor-cronograma-abajo.png` | Pastor | local | `/cronograma`, desplazada |
+| `89-pastor-cronograma-id.png` | Pastor | local | `/cronograma/[id]`, arriba — «Domingo completo» (publicada) — **404 «No encontramos esta página» (sin permiso)** |
+| `90-pastor-cronograma-id-ver.png` | Pastor | local | `/cronograma/[id]/ver`, arriba — «Domingo completo» (publicada) |
+| `91-pastor-cronograma-id-ver-abajo.png` | Pastor | local | `/cronograma/[id]/ver`, desplazada — «Domingo completo» (publicada) |
+| `92-pastor-cronograma-id-puestos.png` | Pastor | local | `/cronograma/[id]/puestos`, arriba — «Domingo completo» (publicada) — **404 «No encontramos esta página» (sin permiso)** |
+| `93-pastor-respuestas.png` | Pastor | local | `/respuestas`, arriba |
+| `94-pastor-avisos.png` | Pastor | local | `/avisos`, arriba |
+| `95-pastor-personas.png` | Pastor | local | `/personas`, arriba |
+| `96-pastor-canciones.png` | Pastor | local | `/canciones`, arriba |
+| `97-pastor-repertorio.png` | Pastor | local | `/repertorio`, arriba |
+| `98-pastor-repertorio-abajo.png` | Pastor | local | `/repertorio`, desplazada |
+| `99-pastor-cronograma-contenidos.png` | Pastor | local | `/cronograma/contenidos`, arriba — **404 «No encontramos esta página» (sin permiso)** |
+| `100-pastor-notas.png` | Pastor | local | `/notas`, arriba |
+| `101-pastor-pedidos.png` | Pastor | local | `/pedidos`, arriba |
+| `102-pastor-pedidos-abajo.png` | Pastor | local | `/pedidos`, desplazada |
+| `103-pastor-mi-area.png` | Pastor | local | `/mi-area`, arriba |
+| `104-pastor-cuenta.png` | Pastor | local | `/cuenta`, arriba |
+| `105-pastor-cuenta-abajo.png` | Pastor | local | `/cuenta`, desplazada |
+| `106-pastor-cronograma-id-en-vivo.png` | Pastor | local | `/cronograma/[id]/en-vivo`, arriba — «Reunión cerrada hace 10 min» (hoy) |
+| `107-pastor-calendario.png` | Pastor | local | `/calendario`, arriba |
+| `108-pastor-calendario-abajo.png` | Pastor | local | `/calendario`, desplazada |
+| `109-pastor-cobertura.png` | Pastor | local | `/cobertura`, arriba — **404 «No encontramos esta página» (sin permiso)** |
+| `110-pastor-ensayos.png` | Pastor | local | `/ensayos`, arriba |
+| `111-pastor-administracion.png` | Pastor | local | `/administracion`, arriba — **404 «No encontramos esta página» (sin permiso)** |
+| `112-rprog-inicio.png` | Resp. Programa | local | `/inicio`, arriba |
+| `113-rprog-inicio-abajo.png` | Resp. Programa | local | `/inicio`, desplazada |
+| `114-rprog-mas.png` | Resp. Programa | local | `/mas`, arriba |
+| `115-rprog-mas-abajo.png` | Resp. Programa | local | `/mas`, desplazada |
+| `116-rprog-cronograma.png` | Resp. Programa | local | `/cronograma`, arriba |
+| `117-rprog-cronograma-abajo.png` | Resp. Programa | local | `/cronograma`, desplazada |
+| `118-rprog-cronograma-id.png` | Resp. Programa | local | `/cronograma/[id]`, arriba — «Domingo completo» (publicada) |
+| `119-rprog-cronograma-id-abajo.png` | Resp. Programa | local | `/cronograma/[id]`, desplazada — «Domingo completo» (publicada) |
+| `120-rprog-cronograma-id-ver.png` | Resp. Programa | local | `/cronograma/[id]/ver`, arriba — «Domingo completo» (publicada) |
+| `121-rprog-cronograma-id-ver-abajo.png` | Resp. Programa | local | `/cronograma/[id]/ver`, desplazada — «Domingo completo» (publicada) |
+| `122-rprog-cronograma-id-puestos.png` | Resp. Programa | local | `/cronograma/[id]/puestos`, arriba — «Domingo completo» (publicada) |
+| `123-rprog-cronograma-id-puestos-abajo.png` | Resp. Programa | local | `/cronograma/[id]/puestos`, desplazada — «Domingo completo» (publicada) |
+| `124-rprog-respuestas.png` | Resp. Programa | local | `/respuestas`, arriba |
+| `125-rprog-respuestas-abajo.png` | Resp. Programa | local | `/respuestas`, desplazada |
+| `126-rprog-confirmaciones.png` | Resp. Programa | local | `/confirmaciones`, arriba |
+| `127-rprog-confirmaciones-abajo.png` | Resp. Programa | local | `/confirmaciones`, desplazada |
+| `128-rprog-avisos.png` | Resp. Programa | local | `/avisos`, arriba |
+| `129-rprog-avisos-abajo.png` | Resp. Programa | local | `/avisos`, desplazada |
+| `130-rprog-personas.png` | Resp. Programa | local | `/personas`, arriba |
+| `131-rprog-personas-abajo.png` | Resp. Programa | local | `/personas`, desplazada |
+| `132-rprog-canciones.png` | Resp. Programa | local | `/canciones`, arriba |
+| `133-rprog-canciones-abajo.png` | Resp. Programa | local | `/canciones`, desplazada |
+| `134-rprog-repertorio.png` | Resp. Programa | local | `/repertorio`, arriba |
+| `135-rprog-repertorio-abajo.png` | Resp. Programa | local | `/repertorio`, desplazada |
+| `136-rprog-cronograma-contenidos.png` | Resp. Programa | local | `/cronograma/contenidos`, arriba |
+| `137-rprog-cronograma-contenidos-abajo.png` | Resp. Programa | local | `/cronograma/contenidos`, desplazada |
+| `138-rprog-notas.png` | Resp. Programa | local | `/notas`, arriba |
+| `139-rprog-pedidos.png` | Resp. Programa | local | `/pedidos`, arriba |
+| `140-rprog-mi-area.png` | Resp. Programa | local | `/mi-area`, arriba |
+| `141-rprog-mi-area-abajo.png` | Resp. Programa | local | `/mi-area`, desplazada |
+| `142-rprog-cuenta.png` | Resp. Programa | local | `/cuenta`, arriba |
+| `143-rprog-cuenta-abajo.png` | Resp. Programa | local | `/cuenta`, desplazada |
+| `144-rprog-cronograma-id-en-vivo.png` | Resp. Programa | local | `/cronograma/[id]/en-vivo`, arriba — «Reunión cerrada hace 10 min» (hoy) |
+| `145-rprog-calendario.png` | Resp. Programa | local | `/calendario`, arriba |
+| `146-rprog-calendario-abajo.png` | Resp. Programa | local | `/calendario`, desplazada |
+| `147-rprog-cobertura.png` | Resp. Programa | local | `/cobertura`, arriba |
+| `148-rprog-cobertura-abajo.png` | Resp. Programa | local | `/cobertura`, desplazada |
+| `149-rprog-ensayos.png` | Resp. Programa | local | `/ensayos`, arriba |
+| `150-rprog-administracion.png` | Resp. Programa | local | `/administracion`, arriba — **404 «No encontramos esta página» (sin permiso)** |
+| `151-iprog-inicio.png` | Int. Programa | local | `/inicio`, arriba |
+| `152-iprog-inicio-abajo.png` | Int. Programa | local | `/inicio`, desplazada |
+| `153-iprog-mas.png` | Int. Programa | local | `/mas`, arriba |
+| `154-iprog-mas-abajo.png` | Int. Programa | local | `/mas`, desplazada |
+| `155-iprog-cronograma.png` | Int. Programa | local | `/cronograma`, arriba |
+| `156-iprog-cronograma-abajo.png` | Int. Programa | local | `/cronograma`, desplazada |
+| `157-iprog-cronograma-id.png` | Int. Programa | local | `/cronograma/[id]`, arriba — «Domingo completo» (publicada) |
+| `158-iprog-cronograma-id-abajo.png` | Int. Programa | local | `/cronograma/[id]`, desplazada — «Domingo completo» (publicada) |
+| `159-iprog-cronograma-id-ver.png` | Int. Programa | local | `/cronograma/[id]/ver`, arriba — «Domingo completo» (publicada) |
+| `160-iprog-cronograma-id-ver-abajo.png` | Int. Programa | local | `/cronograma/[id]/ver`, desplazada — «Domingo completo» (publicada) |
+| `161-iprog-cronograma-id-puestos.png` | Int. Programa | local | `/cronograma/[id]/puestos`, arriba — «Domingo completo» (publicada) — **404 «No encontramos esta página» (sin permiso)** |
+| `162-iprog-respuestas.png` | Int. Programa | local | `/respuestas`, arriba |
+| `163-iprog-respuestas-abajo.png` | Int. Programa | local | `/respuestas`, desplazada |
+| `164-iprog-avisos.png` | Int. Programa | local | `/avisos`, arriba |
+| `165-iprog-avisos-abajo.png` | Int. Programa | local | `/avisos`, desplazada |
+| `166-iprog-personas.png` | Int. Programa | local | `/personas`, arriba |
+| `167-iprog-personas-abajo.png` | Int. Programa | local | `/personas`, desplazada |
+| `168-iprog-canciones.png` | Int. Programa | local | `/canciones`, arriba |
+| `169-iprog-canciones-abajo.png` | Int. Programa | local | `/canciones`, desplazada |
+| `170-iprog-repertorio.png` | Int. Programa | local | `/repertorio`, arriba |
+| `171-iprog-repertorio-abajo.png` | Int. Programa | local | `/repertorio`, desplazada |
+| `172-iprog-cronograma-contenidos.png` | Int. Programa | local | `/cronograma/contenidos`, arriba |
+| `173-iprog-cronograma-contenidos-abajo.png` | Int. Programa | local | `/cronograma/contenidos`, desplazada |
+| `174-iprog-notas.png` | Int. Programa | local | `/notas`, arriba |
+| `175-iprog-notas-abajo.png` | Int. Programa | local | `/notas`, desplazada |
+| `176-iprog-pedidos.png` | Int. Programa | local | `/pedidos`, arriba |
+| `177-iprog-mi-area.png` | Int. Programa | local | `/mi-area`, arriba |
+| `178-iprog-cuenta.png` | Int. Programa | local | `/cuenta`, arriba |
+| `179-iprog-cuenta-abajo.png` | Int. Programa | local | `/cuenta`, desplazada |
+| `180-iprog-cronograma-id-en-vivo.png` | Int. Programa | local | `/cronograma/[id]/en-vivo`, arriba — «Reunión cerrada hace 10 min» (hoy) |
+| `181-iprog-calendario.png` | Int. Programa | local | `/calendario`, arriba |
+| `182-iprog-calendario-abajo.png` | Int. Programa | local | `/calendario`, desplazada |
+| `183-iprog-cobertura.png` | Int. Programa | local | `/cobertura`, arriba |
+| `184-iprog-cobertura-abajo.png` | Int. Programa | local | `/cobertura`, desplazada |
+| `185-iprog-ensayos.png` | Int. Programa | local | `/ensayos`, arriba |
+| `186-iprog-administracion.png` | Int. Programa | local | `/administracion`, arriba — **404 «No encontramos esta página» (sin permiso)** |
+| `187-rmus-inicio.png` | Resp. Música | local | `/inicio`, arriba |
+| `188-rmus-inicio-abajo.png` | Resp. Música | local | `/inicio`, desplazada |
+| `189-rmus-mas.png` | Resp. Música | local | `/mas`, arriba |
+| `190-rmus-mas-abajo.png` | Resp. Música | local | `/mas`, desplazada |
+| `191-rmus-cronograma.png` | Resp. Música | local | `/cronograma`, arriba |
+| `192-rmus-cronograma-abajo.png` | Resp. Música | local | `/cronograma`, desplazada |
+| `193-rmus-cronograma-id.png` | Resp. Música | local | `/cronograma/[id]`, arriba — «Domingo completo» (publicada) — **404 «No encontramos esta página» (sin permiso)** |
+| `194-rmus-cronograma-id-ver.png` | Resp. Música | local | `/cronograma/[id]/ver`, arriba — «Domingo completo» (publicada) |
+| `195-rmus-cronograma-id-ver-abajo.png` | Resp. Música | local | `/cronograma/[id]/ver`, desplazada — «Domingo completo» (publicada) |
+| `196-rmus-cronograma-id-puestos.png` | Resp. Música | local | `/cronograma/[id]/puestos`, arriba — «Domingo completo» (publicada) |
+| `197-rmus-cronograma-id-puestos-abajo.png` | Resp. Música | local | `/cronograma/[id]/puestos`, desplazada — «Domingo completo» (publicada) |
+| `198-rmus-respuestas.png` | Resp. Música | local | `/respuestas`, arriba |
+| `199-rmus-respuestas-abajo.png` | Resp. Música | local | `/respuestas`, desplazada |
+| `200-rmus-confirmaciones.png` | Resp. Música | local | `/confirmaciones`, arriba |
+| `201-rmus-confirmaciones-abajo.png` | Resp. Música | local | `/confirmaciones`, desplazada |
+| `202-rmus-avisos.png` | Resp. Música | local | `/avisos`, arriba |
+| `203-rmus-avisos-abajo.png` | Resp. Música | local | `/avisos`, desplazada |
+| `204-rmus-personas.png` | Resp. Música | local | `/personas`, arriba |
+| `205-rmus-personas-abajo.png` | Resp. Música | local | `/personas`, desplazada |
+| `206-rmus-canciones.png` | Resp. Música | local | `/canciones`, arriba |
+| `207-rmus-canciones-abajo.png` | Resp. Música | local | `/canciones`, desplazada |
+| `208-rmus-repertorio.png` | Resp. Música | local | `/repertorio`, arriba |
+| `209-rmus-repertorio-abajo.png` | Resp. Música | local | `/repertorio`, desplazada |
+| `210-rmus-cronograma-contenidos.png` | Resp. Música | local | `/cronograma/contenidos`, arriba — **404 «No encontramos esta página» (sin permiso)** |
+| `211-rmus-notas.png` | Resp. Música | local | `/notas`, arriba |
+| `212-rmus-pedidos.png` | Resp. Música | local | `/pedidos`, arriba |
+| `213-rmus-pedidos-abajo.png` | Resp. Música | local | `/pedidos`, desplazada |
+| `214-rmus-mi-area.png` | Resp. Música | local | `/mi-area`, arriba |
+| `215-rmus-mi-area-abajo.png` | Resp. Música | local | `/mi-area`, desplazada |
+| `216-rmus-cuenta.png` | Resp. Música | local | `/cuenta`, arriba |
+| `217-rmus-cuenta-abajo.png` | Resp. Música | local | `/cuenta`, desplazada |
+| `218-rmus-cronograma-id-en-vivo.png` | Resp. Música | local | `/cronograma/[id]/en-vivo`, arriba — «Reunión cerrada hace 10 min» (hoy) |
+| `219-rmus-calendario.png` | Resp. Música | local | `/calendario`, arriba |
+| `220-rmus-calendario-abajo.png` | Resp. Música | local | `/calendario`, desplazada |
+| `221-rmus-cobertura.png` | Resp. Música | local | `/cobertura`, arriba |
+| `222-rmus-cobertura-abajo.png` | Resp. Música | local | `/cobertura`, desplazada |
+| `223-rmus-ensayos.png` | Resp. Música | local | `/ensayos`, arriba |
+| `224-rmus-administracion.png` | Resp. Música | local | `/administracion`, arriba — **404 «No encontramos esta página» (sin permiso)** |
+| `225-imus-inicio.png` | Int. Música | local | `/inicio`, arriba |
+| `226-imus-inicio-abajo.png` | Int. Música | local | `/inicio`, desplazada |
+| `227-imus-mas.png` | Int. Música | local | `/mas`, arriba |
+| `228-imus-mas-abajo.png` | Int. Música | local | `/mas`, desplazada |
+| `229-imus-cronograma.png` | Int. Música | local | `/cronograma`, arriba |
+| `230-imus-cronograma-abajo.png` | Int. Música | local | `/cronograma`, desplazada |
+| `231-imus-cronograma-id.png` | Int. Música | local | `/cronograma/[id]`, arriba — «Domingo completo» (publicada) — **404 «No encontramos esta página» (sin permiso)** |
+| `232-imus-cronograma-id-ver.png` | Int. Música | local | `/cronograma/[id]/ver`, arriba — «Domingo completo» (publicada) |
+| `233-imus-cronograma-id-ver-abajo.png` | Int. Música | local | `/cronograma/[id]/ver`, desplazada — «Domingo completo» (publicada) |
+| `234-imus-cronograma-id-puestos.png` | Int. Música | local | `/cronograma/[id]/puestos`, arriba — «Domingo completo» (publicada) — **404 «No encontramos esta página» (sin permiso)** |
+| `235-imus-respuestas.png` | Int. Música | local | `/respuestas`, arriba |
+| `236-imus-respuestas-abajo.png` | Int. Música | local | `/respuestas`, desplazada |
+| `237-imus-avisos.png` | Int. Música | local | `/avisos`, arriba |
+| `238-imus-avisos-abajo.png` | Int. Música | local | `/avisos`, desplazada |
+| `239-imus-personas.png` | Int. Música | local | `/personas`, arriba |
+| `240-imus-personas-abajo.png` | Int. Música | local | `/personas`, desplazada |
+| `241-imus-canciones.png` | Int. Música | local | `/canciones`, arriba |
+| `242-imus-canciones-abajo.png` | Int. Música | local | `/canciones`, desplazada |
+| `243-imus-repertorio.png` | Int. Música | local | `/repertorio`, arriba |
+| `244-imus-repertorio-abajo.png` | Int. Música | local | `/repertorio`, desplazada |
+| `245-imus-cronograma-contenidos.png` | Int. Música | local | `/cronograma/contenidos`, arriba — **404 «No encontramos esta página» (sin permiso)** |
+| `246-imus-notas.png` | Int. Música | local | `/notas`, arriba |
+| `247-imus-notas-abajo.png` | Int. Música | local | `/notas`, desplazada |
+| `248-imus-pedidos.png` | Int. Música | local | `/pedidos`, arriba |
+| `249-imus-mi-area.png` | Int. Música | local | `/mi-area`, arriba |
+| `250-imus-cuenta.png` | Int. Música | local | `/cuenta`, arriba |
+| `251-imus-cuenta-abajo.png` | Int. Música | local | `/cuenta`, desplazada |
+| `252-imus-cronograma-id-en-vivo.png` | Int. Música | local | `/cronograma/[id]/en-vivo`, arriba — «Reunión cerrada hace 10 min» (hoy) |
+| `253-imus-calendario.png` | Int. Música | local | `/calendario`, arriba |
+| `254-imus-calendario-abajo.png` | Int. Música | local | `/calendario`, desplazada |
+| `255-imus-cobertura.png` | Int. Música | local | `/cobertura`, arriba — **404 «No encontramos esta página» (sin permiso)** |
+| `256-imus-ensayos.png` | Int. Música | local | `/ensayos`, arriba |
+| `257-imus-administracion.png` | Int. Música | local | `/administracion`, arriba — **404 «No encontramos esta página» (sin permiso)** |
+| `258-rmulti-inicio.png` | Resp. Multimedia | local | `/inicio`, arriba |
+| `259-rmulti-inicio-abajo.png` | Resp. Multimedia | local | `/inicio`, desplazada |
+| `260-rmulti-mas.png` | Resp. Multimedia | local | `/mas`, arriba |
+| `261-rmulti-mas-abajo.png` | Resp. Multimedia | local | `/mas`, desplazada |
+| `262-rmulti-cronograma.png` | Resp. Multimedia | local | `/cronograma`, arriba |
+| `263-rmulti-cronograma-abajo.png` | Resp. Multimedia | local | `/cronograma`, desplazada |
+| `264-rmulti-cronograma-id.png` | Resp. Multimedia | local | `/cronograma/[id]`, arriba — «Domingo completo» (publicada) — **404 «No encontramos esta página» (sin permiso)** |
+| `265-rmulti-cronograma-id-ver.png` | Resp. Multimedia | local | `/cronograma/[id]/ver`, arriba — «Domingo completo» (publicada) |
+| `266-rmulti-cronograma-id-ver-abajo.png` | Resp. Multimedia | local | `/cronograma/[id]/ver`, desplazada — «Domingo completo» (publicada) |
+| `267-rmulti-cronograma-id-puestos.png` | Resp. Multimedia | local | `/cronograma/[id]/puestos`, arriba — «Domingo completo» (publicada) |
+| `268-rmulti-cronograma-id-puestos-abajo.png` | Resp. Multimedia | local | `/cronograma/[id]/puestos`, desplazada — «Domingo completo» (publicada) |
+| `269-rmulti-respuestas.png` | Resp. Multimedia | local | `/respuestas`, arriba |
+| `270-rmulti-confirmaciones.png` | Resp. Multimedia | local | `/confirmaciones`, arriba |
+| `271-rmulti-confirmaciones-abajo.png` | Resp. Multimedia | local | `/confirmaciones`, desplazada |
+| `272-rmulti-avisos.png` | Resp. Multimedia | local | `/avisos`, arriba |
+| `273-rmulti-avisos-abajo.png` | Resp. Multimedia | local | `/avisos`, desplazada |
+| `274-rmulti-personas.png` | Resp. Multimedia | local | `/personas`, arriba |
+| `275-rmulti-personas-abajo.png` | Resp. Multimedia | local | `/personas`, desplazada |
+| `276-rmulti-canciones.png` | Resp. Multimedia | local | `/canciones`, arriba |
+| `277-rmulti-repertorio.png` | Resp. Multimedia | local | `/repertorio`, arriba |
+| `278-rmulti-repertorio-abajo.png` | Resp. Multimedia | local | `/repertorio`, desplazada |
+| `279-rmulti-cronograma-contenidos.png` | Resp. Multimedia | local | `/cronograma/contenidos`, arriba — **404 «No encontramos esta página» (sin permiso)** |
+| `280-rmulti-notas.png` | Resp. Multimedia | local | `/notas`, arriba |
+| `281-rmulti-notas-abajo.png` | Resp. Multimedia | local | `/notas`, desplazada |
+| `282-rmulti-pedidos.png` | Resp. Multimedia | local | `/pedidos`, arriba |
+| `283-rmulti-pedidos-abajo.png` | Resp. Multimedia | local | `/pedidos`, desplazada |
+| `284-rmulti-mi-area.png` | Resp. Multimedia | local | `/mi-area`, arriba |
+| `285-rmulti-mi-area-abajo.png` | Resp. Multimedia | local | `/mi-area`, desplazada |
+| `286-rmulti-cuenta.png` | Resp. Multimedia | local | `/cuenta`, arriba |
+| `287-rmulti-cuenta-abajo.png` | Resp. Multimedia | local | `/cuenta`, desplazada |
+| `288-rmulti-cronograma-id-en-vivo.png` | Resp. Multimedia | local | `/cronograma/[id]/en-vivo`, arriba — «Reunión cerrada hace 10 min» (hoy) |
+| `289-rmulti-calendario.png` | Resp. Multimedia | local | `/calendario`, arriba |
+| `290-rmulti-calendario-abajo.png` | Resp. Multimedia | local | `/calendario`, desplazada |
+| `291-rmulti-cobertura.png` | Resp. Multimedia | local | `/cobertura`, arriba |
+| `292-rmulti-cobertura-abajo.png` | Resp. Multimedia | local | `/cobertura`, desplazada |
+| `293-rmulti-ensayos.png` | Resp. Multimedia | local | `/ensayos`, arriba |
+| `294-rmulti-administracion.png` | Resp. Multimedia | local | `/administracion`, arriba — **404 «No encontramos esta página» (sin permiso)** |
+| `295-rsonido-inicio.png` | Resp. Sonido | local | `/inicio`, arriba |
+| `296-rsonido-inicio-abajo.png` | Resp. Sonido | local | `/inicio`, desplazada |
+| `297-rsonido-mas.png` | Resp. Sonido | local | `/mas`, arriba |
+| `298-rsonido-mas-abajo.png` | Resp. Sonido | local | `/mas`, desplazada |
+| `299-rsonido-cronograma.png` | Resp. Sonido | local | `/cronograma`, arriba |
+| `300-rsonido-cronograma-abajo.png` | Resp. Sonido | local | `/cronograma`, desplazada |
+| `301-rsonido-cronograma-id.png` | Resp. Sonido | local | `/cronograma/[id]`, arriba — «Domingo completo» (publicada) — **404 «No encontramos esta página» (sin permiso)** |
+| `302-rsonido-cronograma-id-ver.png` | Resp. Sonido | local | `/cronograma/[id]/ver`, arriba — «Domingo completo» (publicada) |
+| `303-rsonido-cronograma-id-ver-abajo.png` | Resp. Sonido | local | `/cronograma/[id]/ver`, desplazada — «Domingo completo» (publicada) |
+| `304-rsonido-cronograma-id-puestos.png` | Resp. Sonido | local | `/cronograma/[id]/puestos`, arriba — «Domingo completo» (publicada) |
+| `305-rsonido-cronograma-id-puestos-abajo.png` | Resp. Sonido | local | `/cronograma/[id]/puestos`, desplazada — «Domingo completo» (publicada) |
+| `306-rsonido-respuestas.png` | Resp. Sonido | local | `/respuestas`, arriba |
+| `307-rsonido-respuestas-abajo.png` | Resp. Sonido | local | `/respuestas`, desplazada |
+| `308-rsonido-confirmaciones.png` | Resp. Sonido | local | `/confirmaciones`, arriba |
+| `309-rsonido-confirmaciones-abajo.png` | Resp. Sonido | local | `/confirmaciones`, desplazada |
+| `310-rsonido-avisos.png` | Resp. Sonido | local | `/avisos`, arriba |
+| `311-rsonido-avisos-abajo.png` | Resp. Sonido | local | `/avisos`, desplazada |
+| `312-rsonido-personas.png` | Resp. Sonido | local | `/personas`, arriba |
+| `313-rsonido-personas-abajo.png` | Resp. Sonido | local | `/personas`, desplazada |
+| `314-rsonido-canciones.png` | Resp. Sonido | local | `/canciones`, arriba |
+| `315-rsonido-repertorio.png` | Resp. Sonido | local | `/repertorio`, arriba |
+| `316-rsonido-repertorio-abajo.png` | Resp. Sonido | local | `/repertorio`, desplazada |
+| `317-rsonido-cronograma-contenidos.png` | Resp. Sonido | local | `/cronograma/contenidos`, arriba — **404 «No encontramos esta página» (sin permiso)** |
+| `318-rsonido-notas.png` | Resp. Sonido | local | `/notas`, arriba |
+| `319-rsonido-pedidos.png` | Resp. Sonido | local | `/pedidos`, arriba |
+| `320-rsonido-pedidos-abajo.png` | Resp. Sonido | local | `/pedidos`, desplazada |
+| `321-rsonido-mi-area.png` | Resp. Sonido | local | `/mi-area`, arriba |
+| `322-rsonido-mi-area-abajo.png` | Resp. Sonido | local | `/mi-area`, desplazada |
+| `323-rsonido-cuenta.png` | Resp. Sonido | local | `/cuenta`, arriba |
+| `324-rsonido-cuenta-abajo.png` | Resp. Sonido | local | `/cuenta`, desplazada |
+| `325-rsonido-cronograma-id-en-vivo.png` | Resp. Sonido | local | `/cronograma/[id]/en-vivo`, arriba — «Reunión cerrada hace 10 min» (hoy) |
+| `326-rsonido-calendario.png` | Resp. Sonido | local | `/calendario`, arriba |
+| `327-rsonido-calendario-abajo.png` | Resp. Sonido | local | `/calendario`, desplazada |
+| `328-rsonido-cobertura.png` | Resp. Sonido | local | `/cobertura`, arriba |
+| `329-rsonido-cobertura-abajo.png` | Resp. Sonido | local | `/cobertura`, desplazada |
+| `330-rsonido-ensayos.png` | Resp. Sonido | local | `/ensayos`, arriba |
+| `331-rsonido-administracion.png` | Resp. Sonido | local | `/administracion`, arriba — **404 «No encontramos esta página» (sin permiso)** |
+| `332-nueva-completar-perfil.png` | Cuenta nueva sin equipo | local | `/completar-perfil`, arriba |
+| `333-nueva-completar-perfil-abajo.png` | Cuenta nueva sin equipo | local | `/completar-perfil`, desplazada |
+| `334-nueva-cronograma.png` | Cuenta nueva sin equipo | local | `/cronograma`, arriba |
+| `335-nueva-cronograma-abajo.png` | Cuenta nueva sin equipo | local | `/cronograma`, desplazada |
+| `336-nueva-cuenta.png` | Cuenta nueva sin equipo | local | `/cuenta`, arriba |
+| `337-nueva-cuenta-abajo.png` | Cuenta nueva sin equipo | local | `/cuenta`, desplazada |
+| `338-nueva-mas.png` | Cuenta nueva sin equipo | local | `/mas`, arriba |
+| `339-pendiente-completar-perfil.png` | Cuenta pendiente | local | `/completar-perfil`, arriba |
+| `340-pendiente-completar-perfil-abajo.png` | Cuenta pendiente | local | `/completar-perfil`, desplazada |
+| `341-suspendida-pendiente.png` | Cuenta suspendida | local | `/pendiente`, arriba |
+| `342-suspendida-completar-perfil.png` | Cuenta suspendida | local | `/completar-perfil`, arriba |
+| `343-suspendida-completar-perfil-abajo.png` | Cuenta suspendida | local | `/completar-perfil`, desplazada |
+| `344-anonimo-ingresar.png` | Anónimo (sin sesión) | local | `/ingresar`, arriba |
+| `345-anonimo-registro.png` | Anónimo (sin sesión) | local | `/registro`, arriba |
+| `346-anonimo-registro-abajo.png` | Anónimo (sin sesión) | local | `/registro`, desplazada |
+| `347-anonimo-recuperar.png` | Anónimo (sin sesión) | local | `/recuperar`, arriba |
+| `348-anonimo-raiz.png` | Anónimo (sin sesión) | local | `/ (agenda pública)`, arriba |
+| `349-anonimo-raiz-abajo.png` | Anónimo (sin sesión) | local | `/ (agenda pública)`, desplazada |
 
-**Falta:** capturas por rol de la base local (pasada F0, desde la 45), modo claro, modales y toasts. Las que saque cada pasada se suman acá con el patrón `NN-rol-ruta-tema.png`.
+## Capturas locales (45 en adelante): cómo se tomaron y qué se verificó
+
+- **Entorno:** build de producción bajo `/crono`, Supabase local por `adb reverse` (3000, 54321, 54324), Chrome del Samsung en modo oscuro. En el celular se usa `127.0.0.1:3000` y no `localhost:3000` (este último tenía cookies viejas y rompía el login).
+- **Cuentas:** Admin, Pastor, Resp. Programa, Int. Programa, Resp. Música, Int. Música, Resp. Multimedia, Resp. Sonido, cuenta nueva sin equipo, pendiente, suspendida y anónimo. Reunión usada: «Domingo completo» (publicada) para editor, `/ver` y `/puestos`; «Reunión cerrada hace 10 min» (hoy) para `/en-vivo`.
+- **Verificación hecha antes de commitear:** (1) el correo de cada cuenta se comprueba en `/cuenta` al iniciar sesión; (2) detector de píxeles que cierra el aviso de Chrome «¿Guardar contraseña?» (mostraba el correo del propietario) y repite la captura; (3) validador por rol: sin aviso, sin pantallas de login, sin archivos idénticos. Todos los roles pasaron. Muestreo visual de `/cuenta` de Admin, Pastor, Int. Programa, Int. Música y Resp. Multimedia (nombre y correo correctos) y de las pantallas de cuenta nueva y suspendida.
+- **Se descartaron y repitieron** dos corridas: una con el logout roto (todas las capturas salían como Admin) y otra con el aviso de contraseñas visible. No hay restos en la carpeta.
+- Si una ruta redirige, no se captura bajo el nombre pedido: se captura una vez la pantalla de destino. Si la ruta responde 404 por falta de permiso, se conserva la captura y queda marcada en la tabla.
+- Las capturas 31 y 32 de producción no están en la carpeta (la numeración salta de 30 a 33).
+
+## Rutas que redirigen (y adónde)
+
+| Rol | Ruta pedida | Termina en |
+| --- | --- | --- |
+| Todos los roles con sesión | `/disponibilidad` | `/respuestas` |
+| Admin | `/administracion` | `/personas` (el resto de los roles recibe 404, ver abajo) |
+| Pastor, Int. Programa, Int. Música | `/confirmaciones` | `/respuestas` |
+| Cuenta nueva sin equipo | `/inicio`, `/pendiente` | `/completar-perfil` |
+| Cuenta pendiente | `/inicio`, `/cronograma`, `/mas`, `/cuenta`, `/pendiente` | `/completar-perfil` |
+| Cuenta suspendida | `/inicio`, `/cronograma`, `/mas` | `/pendiente` |
+| Cuenta suspendida | `/cuenta`, `/completar-perfil` | `/completar-perfil` |
+
+## Rutas que responden 404 por falta de permiso
+
+Detectadas por comparación de píxeles con la pantalla «No encontramos esta página / Revisá el enlace o consultá con administración si necesitás acceso» (22 capturas, marcadas arriba). La URL queda en la ruta pedida, sin redirigir.
+
+| Rol | Rutas con 404 |
+| --- | --- |
+| Pastor | `/cronograma/[id]`, `/cronograma/[id]/puestos`, `/cronograma/contenidos`, `/cobertura`, `/administracion` |
+| Resp. Programa | `/administracion` |
+| Int. Programa | `/cronograma/[id]/puestos`, `/administracion` |
+| Resp. Música | `/cronograma/[id]`, `/cronograma/contenidos`, `/administracion` |
+| Int. Música | `/cronograma/[id]`, `/cronograma/[id]/puestos`, `/cronograma/contenidos`, `/cobertura`, `/administracion` |
+| Resp. Multimedia | `/cronograma/[id]`, `/cronograma/contenidos`, `/administracion` |
+| Resp. Sonido | `/cronograma/[id]`, `/cronograma/contenidos`, `/administracion` |
+
+## Hallazgos de UI al mirar una muestra (preliminares)
+
+1. La cuenta suspendida (Inés Vidal) ve «Estamos revisando tu cuenta. Admin tiene que aprobarla» con el botón «Solicitar acceso»: el texto no dice que la cuenta fue suspendida (`341-suspendida-pendiente.png`).
+2. La barra inferior cambia de un rol a otro: Admin tiene 4 pestañas (Inicio, Respuestas, Cronograma, Más); Pastor, Resp. Programa y otros tienen 5, y varían entre «Calendario» y «Mi equipo»; Int. Música no muestra «Cronograma». Conviene decidir si esa diferencia es intencional.
+3. `/disponibilidad` y `/confirmaciones` ya no son pantallas propias: redirigen a `/respuestas`; si quedan enlaces o textos que las nombran, apuntan a una pantalla distinta.
+4. Pendiente y suspendida caen en `/completar-perfil` desde `/cuenta`: una cuenta suspendida o pendiente ve un formulario de datos en vez de su estado.
+5. Pantalla sin permiso = 404 genérico: un rol sin acceso (por ejemplo Pastor en `/cronograma/[id]` o `/cronograma/contenidos`) ve «No encontramos esta página» sin decir que es un tema de permisos ni ofrecer volver a un lugar útil más que «Volver al inicio».
+6. Una cuenta nueva sin equipo (`332-nueva-completar-perfil.png`) ve la barra inferior completa (Inicio, Respuestas, Cronograma, Calendario, Más) mientras el formulario le pide completar datos.
+
+## Falta
+
+Modo claro, modales, toasts y estados de error (`?error=`); la cuenta «Int. Música con asignar/confirmar», la de invitado por correo y la de Resp. Transmisión / Sonido Stream; y repetir con el reloj/cron corto de F2 para avisos y campana.
