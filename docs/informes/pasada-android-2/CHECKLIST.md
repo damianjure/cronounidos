@@ -1,0 +1,57 @@
+# Checklist de la pasada en el celular (plan 2)
+
+Fuente: [PLAN-PASADA-ANDROID-2](../../PLAN-PASADA-ANDROID-2.md) §4 y las filas S1–S32 de la [auditoría de sensación nativa](../AUDITORIA-SENSACION-NATIVA-2026-11-18.md). **Regla de cierre:** una fila sin evidencia queda como «No se probó» (con motivo). Evidencia en `F<n>.md` y capturas junto a este archivo.
+
+Estados: `No se probó` · `OK` · `Falla` · `No aplica`.
+
+## Superficies del plan (§4)
+
+| ID | Superficie | Cómo se dispara | Cuenta | Sesión | Estado | Evidencia |
+|---|---|---|---|---|---|---|
+| M1–M6 | Hojas/diálogos: DetailSheet (editor, puestos, personas), BlockPicker, TeamRequestForm (`/completar-perfil`, `/cuenta`), vista escenario del vivo | tocar actividad / puesto / «Agregar» / «Agregar aquí» / «Pedir sumarme» / «Escenario» | 3, 5, 1, 11, 6 | — | No se probó | — |
+| C1–C9 | AlertDialog (confirmar y cancelar): catálogos, contenidos, personas, personas/[id], notas/[id], por-aprobar, editor, cancelar reunión; C9 = confirmar tocado antes de hidratar, con red lenta | borrar / quitar / suspender / rechazar / publicar | 3, 8, 5, 1 | — | No se probó | — |
+| R1–R2 | Diálogo con motivo (editor, review-panel) | acción con motivo | 3, 1 | — | No se probó | — |
+| N1–N3 | `window.confirm` nativo (`meeting-editor.tsx:232`, `use-unsaved-changes.ts:38`, `person-create-panel.tsx:51`) y **gesto atrás de Android** | editar y volver | 3, 1 | — | No se probó | — |
+| D1–D2 | `<details>`: menú del shell y «No puedo» | tocar | 6 | — | No se probó | — |
+| T1–T9 | Toasts Sonner: «Borrador creado», «Canción agregada» (canciones y repertorio), respuestas, letra copiada, guardar del editor, detail-panel, review-panel, **toast encima de un diálogo** | acción real | 3, 5, 6, 1 | — | No se probó | — |
+| K1–K12 | `?ok=`/`?error=` por familia de pantallas: un éxito real por familia; `?error=` en P0 y 3 errores reales en el teléfono (permiso, validación, sin red) | acción | varias | — | No se probó | — |
+| A1–A9 | useActionState inline (clave, perfil, solicitudes, pedidos entre equipos, feedback, invitaciones, tarea, catálogo, ingreso): éxito y error | formulario | varias | — | No se probó | — |
+| G1–G4 | Globales: offline-banner (`adb reverse --remove-all`), live-message-banner (la Mac envía mientras el teléfono está en `/inicio`), loading-watchdog (red lenta), campana (cron corto) | ver columna | 6, 4, 5 | — | No se probó | — |
+| X1 | «Abrir en Spotify/YouTube» abre la app nativa y el gesto atrás vuelve a Crono | tocar | 6 | — | No se probó | — |
+
+## Sensación nativa (S1–S32, etapa F9)
+
+| ID | Superficie | Cómo se prueba | Esperado | Estado | Evidencia |
+|---|---|---|---|---|---|
+| S1 | Atrás con cambios sin guardar (editor) | editar un campo y usar el gesto atrás del sistema | pregunta antes de salir; no pierde cambios | No se probó | — |
+| S2 | Atrás con AlertDialog abierto | abrir un confirmar y usar atrás | cierra el diálogo, no la pantalla | No se probó | — |
+| S3 | Atrás con hoja de 2 niveles | abrir hoja → detalle → atrás ×2 | vuelve un nivel por vez | No se probó | — |
+| S4 | Arrastre de bloque, lista larga | arrastrar cerca del borde superior/inferior | sigue al dedo, sin saltos ni pull-to-refresh | No se probó | — |
+| S5 | Arrastre con teclado virtual abierto | enfocar campo y arrastrar | no rompe el layout | No se probó | — |
+| S6 | Objetivos táctiles | tocar con el pulgar: barra inferior (separación 4 px; con rol admin a 375 px), pestañas, «Agregar aquí», enlaces de texto | acierta a la primera, sin tocar el vecino | No se probó | — |
+| S7 | Estado apretado | mantener el dedo sobre tarjeta, fila y pestaña | hay feedback inmediato, sin destello gris | No se probó | — |
+| S8 | ConfirmForm en red lenta (G4) | tocar «Quitar» antes de hidratar | el botón explica que está cargando | No se probó | — |
+| S9 | Barra inferior y gestos | gesto Inicio y botones de 3 teclas | la barra no queda bajo el indicador | No se probó | — |
+| S10 | Teclado virtual | enfocar campo del final | la barra del editor y el campo quedan visibles | No se probó | — |
+| S11 | Rotación y modo oscuro del sistema | rotar y cambiar tema | sin saltos de layout | No se probó | — |
+| S12 | Arranque en frío sin red / 3G | abrir PWA con red lenta | skeleton coherente, sin pantalla en blanco | No se probó | — |
+| S13 | Deslizar para cerrar hoja | arrastrar hacia abajo la hoja móvil | (hoy no existe) anotar expectativa | No se probó | — |
+| S14 | iPhone PWA standalone | abrir desde pantalla de inicio | safe-area correcta, cierre de hoja con ✕ visible | No se probó | — |
+| S15 | Doble envío en los 9 formularios sin pending | tocar dos veces rápido «Aceptar/Rechazar» en responsible-proposals, invitation-offers, mi-área, confirmaciones | un solo envío y estado visible (hoy: sin feedback) | No se probó | — |
+| S16 | Toast encima de hoja modal | guardar plantilla / pasar al directorio desde el detalle de actividad (celular) | el toast se ve; si no, anotar | No se probó | — |
+| S17 | Toast vs. notch/barra | abrir PWA en iPhone y disparar un toast | no queda tapado por el estado ni por el header | No se probó | — |
+| S18 | Atrás con ConfirmDialog/ReasonDialog | abrir «Borrar»/«Publicar» y usar atrás | cierra el diálogo, no la pantalla | No se probó | — |
+| S19 | Atrás con BlockPicker, «Solicitar equipo» y escenario en vivo | abrir y usar atrás | idem | No se probó | — |
+| S20 | Atrás en `position-actions` | abrir la hoja de puesto y usar atrás | cierra la hoja | No se probó | — |
+| S21 | Menú de cuenta tras navegar | abrir menú, tocar un enlace del panel | el menú se cierra al llegar | No se probó | — |
+| S22 | Foco al volver en hojas anidadas (iPhone) | detalle → subnivel → atrás | no se abre el teclado solo | No se probó | — |
+| S23 | Perfil/nueva reunión/feedback con datos escritos | escribir y usar atrás | decide si se aceptan avisos o no (hoy: se pierde) | No se probó | — |
+| S24 | Splash oscuro | instalar la PWA con el sistema en oscuro y abrirla | sin destello crema (hoy: crema) | No se probó | — |
+| S25 | Esqueleto del editor | abrir `cronograma/[id]` con red lenta | el esqueleto se parece al editor (hoy: lista) | No se probó | — |
+| S26 | Pestaña vieja tras un deploy | dejar una pestaña abierta, desplegar y accionar | mensaje claro, no un error mudo | No se probó | — |
+| S27 | Barra inferior con 5 ítems | rol admin a 375 px | no desborda ni queda ilegible | No se probó | — |
+| S28 | Padding inferior en En vivo | scroll al final en iPhone | el último contenido no queda tapado por barra de acción + nav | No se probó | — |
+| S29 | «+» «Agregar aquí» en ≤700 px | mirar su alineación y tocar | centrado y de 44 px | No se probó | — |
+| S30 | Teclado en campos de búsqueda | enfocar búsqueda | tecla «Buscar» (hoy: Enter genérico) | No se probó | — |
+| S31 | Reordenar sin arrastre | TalkBack: llegar a las flechas de mover | alcanzables por accesibilidad | No se probó | — |
+| S32 | `.fold-form > summary` y enlaces de texto sueltos | medir con inspector de toque | ≥44 px | No se probó | — |
