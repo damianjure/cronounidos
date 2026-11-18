@@ -528,3 +528,7 @@ Origen: P0 del [plan](PLAN-PASADA-ANDROID-2.md) corrida en local con el fixture 
 - [ ] **Dos pasos del fixture siguen «omitidos»:** `reply_team_note` (Tomás respondiendo la nota → «Forbidden») y `set_participation_lead` («Invalid person»). Revisar si es el fixture o un permiso real.
 - [ ] **Censo de modales, toasts y `?error=`** (checklist M, C, R, N, T, K, A): sigue pendiente; abrir cada uno con su estado excede la hora de P0 y necesita decidir cómo sembrar cada pantalla. Hoy solo existe el censo de rutas por rol (`scripts/pasada-censo-rutas.mjs`). *Pregunta al propietario:* ¿spec Playwright dedicado (unas 3 a 4 h) o dejar M/C/R/N/T/K/A para el celular?
 - [ ] **«Tarea que vence en <15 min» del plan no es posible:** `area_tasks.due_date` es una fecha. El fixture siembra una con vencimiento mañana («víspera», sale a las 17:00 ART) y otra vencida; ajustar el plan §2.3.
+
+## Relevamiento de UI en el celular (18/11/2026)
+
+- [~] Capturas del teléfono real para mejorar la UI, guardadas en `docs/informes/relevamiento-ui-celular-2026-11-18/` (con `README.md` e índice). Hecho: pantallas públicas en modo oscuro. Falta: pantallas internas por rol (con sesión iniciada) y modo claro.
