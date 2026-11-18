@@ -939,13 +939,20 @@ Origen: [wireframe-mi-cuenta.html](informes/wireframe-mi-cuenta.html). Aplicado 
 
 ### Vocabulario y accesos — 16/11/2026
 
-Decidido por el propietario el 16/11/2026. Aún sin aplicar (paso 12 del [plan de obra](informes/plan-de-obra-agrupacion.md)).
+Decidido por el propietario el 16/11/2026. **Aplicado a los textos visibles el 18/11/2026 (paso 13 del [plan de obra](informes/plan-de-obra-agrupacion.md)).**
 
 - **«Equipo», no «área»,** en toda la aplicación. Se cambian «Mi área», «Rol por área» y similares. Las claves internas no cambian.
 - **«Admin»** para el rol y su etiqueta; «Administración» se mantiene como título de la sección. Se evita «administrador» suelto.
 - **«Planificación» no es un rol:** en los tres textos donde aparece pasa a decir **«Programa»**.
 - **«Agenda pública» sale del menú.** La página pública sigue existiendo por su dirección.
 
+
+### Vocabulario aplicado (paso 13) — 18/11/2026
+
+- **Solo textos visibles.** Sin migraciones, permisos ni renombres de rutas, tablas o identificadores. Registrado en `DESIGN.md` («Vocabulario vigente») y vigilado por `tests/vocabulario.test.ts` (ni «área» ni «administrador» en la interfaz).
+- **Criterio sobre «Administración»:** se queda como título de la sección (menú y metadata) y en el nombre de la pestaña; cuando es quien actúa o el rol, dice «Admin».
+- **Se dejó a propósito:** «Planificación y coordinación de reuniones…» (descripción de la aplicación, no un rol); «Planificar» y «permisos de planificación» (nombres de permisos); «planificada/o» (adjetivo de tiempo); «Administración» del menú; la palabra «administrador» en la lista de contraseñas prohibidas.
+- **Textos que viven en la base y no se tocaron:** los mensajes de error de las funciones SQL («Staffing conflict», «Forbidden», etc.) no llegan a la pantalla: el código los traduce. Los avisos ya generados guardan su contenido en la base; los que se muestran se arman al leerlos (`notifications/model.ts`), así que ya salen con el vocabulario nuevo. No se encontró texto en la base que haya que migrar.
 
 ### Menú por rol aplicado (paso 12) — 17/11/2026
 
