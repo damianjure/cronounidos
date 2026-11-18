@@ -5,6 +5,16 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { coverageProgress, type MatrixRow } from "@/lib/staffing/coverage";
 
 const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
+vi.mock("@/components/meeting/meeting-nav", async () => {
+  const React = await import("react");
+  return {
+    MeetingNav: (p: { moment: string; sub?: string }) =>
+      React.createElement("nav", {
+        "data-moment": p.moment,
+        "data-sub": p.sub,
+      }),
+  };
+});
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/components/submit-button", async () => {
   const React = await import("react");
@@ -114,16 +124,10 @@ const render = async () =>
   );
 beforeEach(() => vi.resetAllMocks());
 
-it("shows the meeting tabs with Puestos as the current one", async () => {
+it("shows the meeting header under Preparar · Personas", async () => {
   mount([position(1, "Guitarra", "required", "confirmed")]);
   const html = await render();
-  expect(html).toContain('aria-label="Secciones de la reunión"');
-  expect(html).toMatch(
-    /aria-current="page"[^>]*href="\/cronograma\/[^"]+\/puestos"/,
-  );
-  expect(html).not.toMatch(
-    /aria-current="page"[^>]*href="\/cronograma\/[^"/]+"/,
-  );
+  expect(html).toContain('data-moment="preparar" data-sub="personas"');
 });
 
 it("leads with the coverage count, a bar and the state in words", async () => {

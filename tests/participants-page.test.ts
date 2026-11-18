@@ -2,6 +2,16 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
 const m = vi.hoisted(() => ({ access: vi.fn() }));
+vi.mock("@/components/meeting/meeting-nav", async () => {
+  const React = await import("react");
+  return {
+    MeetingNav: (p: { moment: string; sub?: string }) =>
+      React.createElement("nav", {
+        "data-moment": p.moment,
+        "data-sub": p.sub,
+      }),
+  };
+});
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("@/components/submit-button", async () => {
   const React = await import("react");
@@ -70,12 +80,9 @@ const render = async (rows: unknown[]) => {
 };
 beforeEach(() => vi.resetAllMocks());
 
-it("shows Participantes, not Puestos, as the current section", async () => {
+it("shows the meeting header under Preparar · Personas", async () => {
   const html = await render([row(1)]);
-  expect(html).toContain('aria-label="Secciones de la reunión"');
-  expect(html).toMatch(
-    /aria-current="page"[^>]*href="\/cronograma\/[^"]+\/participantes"/,
-  );
+  expect(html).toContain('data-moment="preparar" data-sub="personas"');
 });
 
 it("renders one card per participant with the answer in words", async () => {

@@ -949,8 +949,9 @@ Decidido por el propietario el 16/11/2026. Aún sin aplicar (paso 12 del [plan d
 
 ### La reunión por momento — 16/11/2026
 
-Origen: [wireframe-reunion-por-momento.html](informes/wireframe-reunion-por-momento.html). Aún sin aplicar; wireframe aprobado por el propietario el 16/11/2026.
+Origen: [wireframe-reunion-por-momento.html](informes/wireframe-reunion-por-momento.html). Wireframe aprobado por el propietario el 16/11/2026; **aplicado el 18/11/2026 (paso 11)**.
 
 - **Pedido por el propietario (16/11/2026):** renombrar «Armar» a **«Preparar»**, dividirlo en **«Programa» y «Personas»**, y mover **«Enviar una observación»** a En vivo.
 - **Aprobado con el wireframe:** tres momentos arriba (Preparar, En vivo, Cierre); dentro de Preparar, dos pestañas (Programa; Personas con Puestos, Participantes y Contenido por equipo); Cierre con Resumen y Participación; «Compartir» como botón del encabezado; «Confirmaciones» sale a Respuestas.
-- **A verificar antes de construir:** cómo se vuelve de En vivo a la reunión; quién ve cada momento; quién envía y quién lee una observación.
+- **Resuelto al construir (18/11/2026):** la consola en vivo vuelve a la reunión con el botón «Reunión» (`/cronograma/[id]/en-vivo`). Cada rol ve lo que ya veía: Preparar siempre; En vivo si la reunión está publicada y no cancelada, o para quien planifica; Cierre para quien planifica o cuando terminó; Personas solo si hay alguna sección alcanzable (Puestos con `can_staff_meeting`, Participantes con `list_meeting_groups`, Contenido por equipo con `team_note_editor_teams`). Envía una observación quien no edita el programa (sin cambio: la base lo valida); la leen Programa y Admin desde «Ver observaciones recibidas». Sin migraciones ni cambios de permisos.
+- **Diferencia con el wireframe:** «Ver respuestas» de Puestos sigue enlazando a la vista de gestión por persona (`/confirmaciones?meeting=`), que ya redirige a `/respuestas` para quien no gestiona a otros: ir directo a Respuestas haría perder esa vista. Personas no muestra el conteo «5 de 7 confirmados» (hoy exige leer toda la cobertura); queda pendiente.

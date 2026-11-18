@@ -3,7 +3,7 @@ import { isUuid } from "@/lib/is-uuid";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
-import { EditorTabs } from "@/components/editor/editor-tabs";
+import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { OverflowMenu } from "@/components/overflow-menu";
 import { ParticipantTarget } from "@/components/participant-target";
 import {
@@ -103,7 +103,7 @@ export default async function Participants({
           <p className="muted">{meeting.data?.title ?? "Reunión"}</p>
         </div>
       </div>
-      <EditorTabs id={id} current="participantes" />
+      <MeetingNav id={id} moment="preparar" sub="personas" />
       {query.error && (
         <p role="alert" className="error">
           {errors[query.error] ?? errors.guardar}

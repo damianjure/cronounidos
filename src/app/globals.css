@@ -6066,3 +6066,24 @@ h3:has(> .pill) {
 .enlaces-month { font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-block: var(--space-4) var(--space-2); }
 .enlaces-usage { margin-block: 0; }
 .enlaces-paste { margin-block: var(--space-2); }
+
+/* Reunión por momento (paso 11): encabezado común, momentos y puertas. */
+.reunion-moments { margin-block: var(--space-3); }
+.reunion-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); }
+.reunion-date { margin: 0; }
+.reunion-tabs { display: flex; gap: var(--space-1); padding: var(--space-1); background: var(--wash); border-radius: var(--radius); }
+.reunion-tabs a { flex: 1; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); color: var(--muted); text-decoration: none; }
+.reunion-tabs a[aria-current="page"] { background: var(--panel); color: var(--text); font-weight: 600; }
+.reunion-sub { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.reunion-sub a { min-height: 44px; display: inline-flex; align-items: center; padding-inline: var(--space-3); border: 1px solid var(--line); border-radius: 999px; color: var(--text); text-decoration: none; }
+.reunion-sub a[aria-current="page"] { background: var(--primary-bg); color: var(--primary-text); border-color: var(--primary-bg); font-weight: 600; }
+.reunion-section { margin-block: var(--space-4); }
+.reunion-kicker { font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-block: 0 var(--space-2); }
+.reunion-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 48px; padding: var(--space-3) var(--space-4); margin-bottom: var(--space-2); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); text-decoration: none; }
+.reunion-row small { display: block; color: var(--muted); }
+.reunion-go { color: var(--accent); }
+.reunion-now { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); margin-bottom: var(--space-3); background: var(--panel); border: 1px solid var(--accent); border-radius: var(--radius); }
+.reunion-now small { display: block; color: var(--muted); }
+.reunion-next { margin-block: 0 var(--space-3); }
+.reunion-observe { display: flex; margin-top: var(--space-3); justify-content: center; }
+.reunion-hint { margin-top: var(--space-2); font-size: 0.875rem; }

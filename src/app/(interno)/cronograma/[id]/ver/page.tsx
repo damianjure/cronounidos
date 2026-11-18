@@ -10,6 +10,7 @@ import {
   type ViewTasks,
 } from "@/components/agenda/scoped-agenda";
 import { ShareWhatsApp } from "@/components/agenda/share-whatsapp";
+import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { PrintButton, PrintSheet } from "@/components/agenda/print-sheet";
 export const metadata = { title: "Vista del cronograma" };
 const taskRow = z.object({
@@ -42,17 +43,9 @@ export default async function Consultation({
   const { tarea } = await searchParams;
   if (!z.uuid().safeParse(id).success) notFound();
   const agenda = await loadAgenda(id);
-  // While live runs, "En vivo" is the main action; a failed read keeps editing first.
   const access = await requireAccess();
-  // CRONO-10: the three reads below do not depend on each other.
-  const [live, tasksResult, notesResult] = await Promise.all([
-    access.client
-      ? access.client
-          .from("meeting_live_state")
-          .select("status")
-          .eq("meeting_id", id)
-          .maybeSingle()
-      : null,
+  // CRONO-10: the two reads below do not depend on each other.
+  const [tasksResult, notesResult] = await Promise.all([
     access.client && agenda.viewer
       ? access.client.rpc("meeting_tasks_for_me", { p_meeting: id })
       : null,
@@ -61,7 +54,6 @@ export default async function Consultation({
       ? access.client.rpc("list_team_notes", { p_org: access.orgId })
       : null,
   ]);
-  const running = live?.data?.status === "running";
   // V2 · etapa 6: tareas de la reunión para «Mi equipo» y «Mi programa». Las
   // filas ya vienen filtradas por la política de lectura de las tareas.
   let tasks: ViewTasks | undefined;
@@ -114,21 +106,8 @@ export default async function Consultation({
           </p>
         </div>
         <div className="editor-toolbar consult-actions">
-          {/* Two main actions stay in sight; everything else lives in «···» so
-              the schedule, not a stack of buttons, fills the phone screen. */}
-          {(running || (!agenda.draft && agenda.status !== "cancelled")) && (
-            <Link
-              className={`button ${running ? "button-primary" : "button-outline"}`}
-              href={`/en-vivo/${id}`}
-            >
-              {agenda.status === "finished" ? "Ver ejecución" : "En vivo"}
-            </Link>
-          )}
           {agenda.canEdit && (
-            <Link
-              className={`button ${running ? "button-outline" : "button-primary"}`}
-              href={`/cronograma/${id}`}
-            >
+            <Link className="button button-primary" href={`/cronograma/${id}`}>
               Editar cronograma
             </Link>
           )}
@@ -140,30 +119,6 @@ export default async function Consultation({
               <MoreHorizontal size={20} aria-hidden="true" />
             </summary>
             <div className="consult-share-menu">
-              {agenda.canEdit && (
-                <Link
-                  className="button button-outline"
-                  href={`/cronograma/${id}/resumen`}
-                >
-                  Resumen
-                </Link>
-              )}
-              {!agenda.canEdit && agenda.status !== "cancelled" && (
-                <Link
-                  className="button button-outline"
-                  href={`/cronograma/${id}/observacion`}
-                >
-                  Enviar una observación
-                </Link>
-              )}
-              {agenda.status === "finished" && (
-                <Link
-                  className="button button-outline"
-                  href={`/cronograma/${id}/participacion`}
-                >
-                  Participación
-                </Link>
-              )}
               <PrintButton />
               {!agenda.draft && agenda.status === "published" && (
                 <ShareWhatsApp
@@ -172,20 +127,11 @@ export default async function Consultation({
                   date={agenda.date}
                 />
               )}
-              {agenda.canShare &&
-                !agenda.draft &&
-                agenda.status !== "cancelled" && (
-                  <Link
-                    className="button button-outline"
-                    href={`/cronograma/${id}/compartir`}
-                  >
-                    Compartir programa
-                  </Link>
-                )}
             </div>
           </details>
         </div>
       </div>
+      <MeetingNav id={id} moment="preparar" sub="programa" />
       <PrintSheet
         title={agenda.title}
         date={agenda.date}

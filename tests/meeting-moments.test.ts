@@ -1,0 +1,329 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createElement as h } from "react";
+
+const m = vi.hoisted(() => ({
+  access: vi.fn(),
+  nav: vi.fn(),
+  live: vi.fn(),
+  groups: vi.fn(),
+}));
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
+vi.mock("next/navigation", () => ({
+  notFound: () => {
+    throw new Error("NOT_FOUND");
+  },
+}));
+vi.mock("@/components/meeting/meeting-nav", async (original) => ({
+  ...(await original<typeof import("@/components/meeting/meeting-nav")>()),
+  MeetingNav: () => null,
+}));
+vi.mock("@/app/(interno)/en-vivo/[id]/actions", () => ({
+  readLive: m.live,
+}));
+vi.mock("@/lib/meeting-nav", async (original) => ({
+  ...(await original<typeof import("@/lib/meeting-nav")>()),
+  loadMeetingNav: m.nav,
+}));
+import {
+  canSendObservation,
+  canShareProgram,
+  hasPersonas,
+  programaHref,
+  visibleMoments,
+  type MeetingNav,
+} from "../src/lib/meeting-nav";
+import { MeetingMoments } from "../src/components/meeting/meeting-nav";
+import { liveNowNext } from "../src/lib/live/now-next";
+import Personas from "../src/app/(interno)/cronograma/[id]/personas/page";
+import Cierre from "../src/app/(interno)/cronograma/[id]/cierre/page";
+import EnVivo from "../src/app/(interno)/cronograma/[id]/en-vivo/page";
+
+const id = "11111111-1111-4111-8111-111111111111";
+const base: MeetingNav = {
+  title: "Culto del domingo",
+  date: "2026-11-22",
+  status: "published",
+  published: true,
+  canPlan: false,
+  canEdit: false,
+  canShare: false,
+  canStaff: false,
+  teams: [],
+};
+const planner: MeetingNav = {
+  ...base,
+  canPlan: true,
+  canEdit: true,
+  canShare: true,
+  canStaff: true,
+};
+const labels = (html: string, aria: string) => {
+  const nav = html.match(
+    new RegExp(`<nav[^>]*aria-label="${aria}"[^>]*>(.*?)</nav>`),
+  );
+  return nav
+    ? [...nav[1].matchAll(/<a [^>]*>([^<]+)</g)].map((x) => x[1])
+    : null;
+};
+const draw = (
+  nav: MeetingNav,
+  moment: "preparar" | "envivo" | "cierre",
+  sub?: "programa" | "personas",
+) => renderToStaticMarkup(h(MeetingMoments, { id, nav, moment, sub }));
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  m.access.mockResolvedValue({
+    state: "approved",
+    orgId: "org",
+    client: { rpc: m.groups },
+  });
+  m.groups.mockResolvedValue({ data: [], error: null });
+});
+
+it("quien planifica ve los tres momentos; el actual queda marcado", () => {
+  const html = draw(planner, "envivo");
+  expect(labels(html, "Momentos de la reunión")).toEqual([
+    "Preparar",
+    "En vivo",
+    "Cierre",
+  ]);
+  expect(html).toMatch(
+    new RegExp(`aria-current="page" href="/cronograma/${id}/en-vivo"`),
+  );
+  expect(html).toContain(`href="/cronograma/${id}/cierre"`);
+});
+
+it("cada rol conserva lo que ya veía: momentos según publicación, estado y permiso", () => {
+  expect(visibleMoments(base)).toEqual(["preparar", "envivo"]);
+  expect(
+    visibleMoments({ ...base, status: "draft", published: false }),
+  ).toEqual(["preparar"]);
+  expect(visibleMoments({ ...base, status: "cancelled" })).toEqual([
+    "preparar",
+  ]);
+  expect(visibleMoments({ ...base, status: "finished" })).toEqual([
+    "preparar",
+    "envivo",
+    "cierre",
+  ]);
+  // Quien planifica conserva En vivo aunque sea borrador (la pestaña ya existía).
+  expect(
+    visibleMoments({ ...planner, status: "draft", published: false }),
+  ).toEqual(["preparar", "envivo", "cierre"]);
+});
+
+it("Compartir es un solo botón del encabezado y sigue la regla de «Compartir programa»", () => {
+  const html = draw(planner, "preparar", "programa");
+  expect(html.match(/>Compartir</g)).toHaveLength(1);
+  expect(html).not.toContain("Compartir programa");
+  expect(html).toContain(`href="/cronograma/${id}/compartir"`);
+  expect(canShareProgram(planner)).toBe(true);
+  expect(
+    canShareProgram({ ...planner, published: false, status: "draft" }),
+  ).toBe(false);
+  expect(canShareProgram({ ...planner, status: "cancelled" })).toBe(false);
+  expect(canShareProgram({ ...planner, canShare: false })).toBe(false);
+  expect(
+    draw({ ...planner, canShare: false }, "preparar", "programa"),
+  ).not.toContain("Compartir");
+});
+
+it("Preparar tiene Programa y Personas; los otros momentos no", () => {
+  const html = draw(planner, "preparar", "programa");
+  expect(labels(html, "Preparar")).toEqual(["Programa", "Personas"]);
+  expect(html).toMatch(
+    /aria-current="page" href="\/cronograma\/[^"]+">Programa/,
+  );
+  expect(draw(planner, "cierre")).not.toContain('aria-label="Preparar"');
+  // Sin nada que mostrar en Personas, la pestaña no aparece.
+  expect(hasPersonas(base)).toBe(false);
+  expect(draw(base, "preparar", "programa")).not.toContain("Personas");
+  expect(hasPersonas({ ...base, teams: [{ id, name: "Sonido" }] })).toBe(true);
+});
+
+it("Programa abre el editor para quien edita y la consulta para el resto", () => {
+  expect(programaHref(id, planner)).toBe(`/cronograma/${id}`);
+  expect(programaHref(id, base)).toBe(`/cronograma/${id}/ver`);
+  expect(
+    programaHref(id, { ...planner, canEdit: false, status: "finished" }),
+  ).toBe(`/cronograma/${id}/ver`);
+});
+
+it("la observación la envía quien no edita (y no en una reunión cancelada)", () => {
+  expect(canSendObservation(base)).toBe(true);
+  expect(canSendObservation(planner)).toBe(false);
+  expect(canSendObservation({ ...base, status: "cancelled" })).toBe(false);
+});
+
+it("Personas muestra solo las secciones que cada rol alcanza", async () => {
+  m.nav.mockResolvedValue({ ...base, teams: [{ id, name: "Sonido" }] });
+  m.groups.mockResolvedValue({ data: null, error: { message: "Forbidden" } });
+  let html = renderToStaticMarkup(
+    await Personas({ params: Promise.resolve({ id }) }),
+  );
+  expect(html).toContain("Contenido por equipo");
+  expect(html).toContain(`/cronograma/${id}/equipos/${id}`);
+  expect(html).not.toContain("Puestos");
+  expect(html).not.toContain("Participantes");
+
+  m.nav.mockResolvedValue(planner);
+  m.groups.mockResolvedValue({ data: [], error: null });
+  html = renderToStaticMarkup(
+    await Personas({ params: Promise.resolve({ id }) }),
+  );
+  expect(html).toContain(`href="/cronograma/${id}/puestos"`);
+  expect(html).toContain(`href="/confirmaciones?meeting=${id}"`);
+  expect(html).toContain("Ver respuestas");
+  expect(html).toContain(`href="/cronograma/${id}/participantes"`);
+  expect(html).not.toContain("Confirmaciones<");
+
+  m.nav.mockResolvedValue(base);
+  await expect(Personas({ params: Promise.resolve({ id }) })).rejects.toThrow(
+    "NOT_FOUND",
+  );
+});
+
+it("Cierre: Resumen para quien planifica, Participación al terminar; sin acceso, 404", async () => {
+  m.nav.mockResolvedValue(planner);
+  let html = renderToStaticMarkup(
+    await Cierre({ params: Promise.resolve({ id }) }),
+  );
+  expect(html).toContain(`href="/cronograma/${id}/resumen"`);
+  expect(html).not.toContain("/participacion");
+  m.nav.mockResolvedValue({ ...planner, canEdit: false, status: "finished" });
+  html = renderToStaticMarkup(
+    await Cierre({ params: Promise.resolve({ id }) }),
+  );
+  expect(html).toContain(`href="/cronograma/${id}/participacion"`);
+  m.nav.mockResolvedValue({ ...base, status: "finished" });
+  html = renderToStaticMarkup(
+    await Cierre({ params: Promise.resolve({ id }) }),
+  );
+  expect(html).not.toContain("/resumen");
+  expect(html).toContain("/participacion");
+  m.nav.mockResolvedValue(base);
+  await expect(Cierre({ params: Promise.resolve({ id }) })).rejects.toThrow(
+    "NOT_FOUND",
+  );
+});
+
+const snapshot = (over: Record<string, unknown> = {}) => ({
+  status: "running",
+  activeBlockId: "b1",
+  blocks: [
+    { id: "b0", name: "Bienvenida", status: "finished" },
+    { id: "b1", name: "Mensaje", status: "running" },
+    { id: "b2", name: "Libre", kind: "free", status: "pending" },
+    { id: "b3", name: "Ofrenda", status: "pending" },
+  ],
+  ...over,
+});
+
+it("En vivo: Ahora, Sigue, abrir la consola y enviar la observación", async () => {
+  m.nav.mockResolvedValue(base);
+  m.live.mockResolvedValue({ ok: true, snapshot: snapshot() });
+  const html = renderToStaticMarkup(
+    await EnVivo({ params: Promise.resolve({ id }) }),
+  );
+  expect(html).toContain("Ahora");
+  expect(html).toContain("Mensaje");
+  expect(html).toContain("Sigue");
+  expect(html).toContain("Ofrenda");
+  expect(html).not.toContain("Libre");
+  expect(html).toContain(`href="/en-vivo/${id}"`);
+  expect(html).toContain("Enviar una observación");
+  expect(html).toContain(`href="/cronograma/${id}/observacion"`);
+  expect(html).toContain("la ven Programa y Admin");
+});
+
+it("En vivo: quien edita no envía observación pero puede leer las recibidas; borrador avisa", async () => {
+  m.nav.mockResolvedValue(planner);
+  m.live.mockResolvedValue({ ok: true, snapshot: snapshot() });
+  let html = renderToStaticMarkup(
+    await EnVivo({ params: Promise.resolve({ id }) }),
+  );
+  expect(html).not.toContain("Enviar una observación");
+  expect(html).toContain("Ver observaciones recibidas");
+  m.nav.mockResolvedValue({ ...planner, published: false, status: "draft" });
+  html = renderToStaticMarkup(
+    await EnVivo({ params: Promise.resolve({ id }) }),
+  );
+  expect(html).toContain("todavía es un borrador");
+  expect(m.live).toHaveBeenCalledTimes(1);
+});
+
+it("En vivo: una reunión terminada ofrece ver la ejecución", async () => {
+  m.nav.mockResolvedValue({ ...base, status: "finished" });
+  m.live.mockResolvedValue({
+    ok: true,
+    snapshot: snapshot({ status: "finished", activeBlockId: null }),
+  });
+  const html = renderToStaticMarkup(
+    await EnVivo({ params: Promise.resolve({ id }) }),
+  );
+  expect(html).toContain("Terminó");
+  expect(html).toContain("Ver ejecución");
+  expect(html).not.toContain("Sigue");
+});
+
+it("liveNowNext ignora el tiempo libre y no inventa actividad", () => {
+  expect(liveNowNext(snapshot() as never)).toEqual({
+    status: "running",
+    now: "Mensaje",
+    next: "Ofrenda",
+  });
+  expect(
+    liveNowNext(snapshot({ status: "ready", activeBlockId: null }) as never),
+  ).toMatchObject({
+    now: null,
+    next: "Ofrenda",
+  });
+});
+
+const page = (p: string) =>
+  readFileSync(`src/app/(interno)/cronograma/[id]/${p}`, "utf8");
+
+it("cada pantalla de la reunión lleva el encabezado de su momento", () => {
+  const expected: Record<string, string> = {
+    "page.tsx": 'moment="preparar" sub="programa"',
+    "ver/page.tsx": 'moment="preparar" sub="programa"',
+    "puestos/page.tsx": 'moment="preparar" sub="personas"',
+    "participantes/page.tsx": 'moment="preparar" sub="personas"',
+    "equipos/[teamId]/page.tsx": 'moment="preparar" sub="personas"',
+    "personas/page.tsx": 'moment="preparar" sub="personas"',
+    "en-vivo/page.tsx": 'moment="envivo"',
+    "observacion/page.tsx": 'moment="envivo"',
+    "resumen/page.tsx": 'moment="cierre"',
+    "participacion/page.tsx": 'moment="cierre"',
+    "cierre/page.tsx": 'moment="cierre"',
+  };
+  for (const [file, props] of Object.entries(expected))
+    expect(page(file), file).toContain(`<MeetingNav id={id} ${props}`);
+});
+
+it("la consulta ya no suelta once acciones: quedan Editar, imprimir y WhatsApp", () => {
+  const ver = page("ver/page.tsx");
+  for (const gone of [
+    "Compartir programa",
+    "Enviar una observación",
+    "/resumen",
+    "/participacion",
+    "/en-vivo/",
+  ])
+    expect(ver).not.toContain(gone);
+  expect(ver).toContain("Editar cronograma");
+  expect(ver).toContain("<PrintButton />");
+  expect(ver).toContain("<ShareWhatsApp");
+});
+
+it("Confirmaciones sale de la reunión: Puestos dice «Ver respuestas» y el vivo vuelve a la reunión", () => {
+  const puestos = page("puestos/page.tsx");
+  expect(puestos).toContain("Ver respuestas</Link>");
+  expect(puestos).not.toMatch(/>\s*Confirmaciones\s*</);
+  const live = readFileSync("src/components/live/live-console.tsx", "utf8");
+  expect(live).toContain("href={`/cronograma/${snapshot.meetingId}/en-vivo`}");
+});
