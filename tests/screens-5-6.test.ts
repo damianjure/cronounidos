@@ -59,7 +59,7 @@ const text = async (el: Promise<React.ReactElement> | React.ReactElement) => {
 };
 beforeEach(() => vi.resetAllMocks());
 
-it("«Más» groups its links under short headings, «Tu cuenta» last", async () => {
+it("«Más» groups its links under short headings, «Cuenta» last", async () => {
   m.access.mockResolvedValue({
     state: "approved",
     orgId: "org",
@@ -72,21 +72,21 @@ it("«Más» groups its links under short headings, «Tu cuenta» last", async (
     areas: [{ teamId: "t", name: "Media", level: "collaborator" }],
   });
   const member = await text(More());
-  // Inicio no longer links these: a member still reaches them from «Más».
   expect(member).toContain("qa@cronounidos.invalid");
-  // An Integrante reaches Personas y equipos (read-only) from «Más»; Observa is retired.
+  // An Integrante reaches Personas y equipos (read-only) from «Más»; Respuestas
+  // is in the bottom bar, so «Más» no longer lists it.
   expect(member).toContain('href="/personas"');
-  expect(member).toContain('href="/confirmaciones"');
+  expect(member).not.toContain('href="/confirmaciones"');
   m.nav.mockResolvedValue(null);
   const html = await text(More());
   const heading = (t: string) => html.indexOf(`>${t}</h2>`);
-  expect(heading("Música y pedidos")).toBeGreaterThan(-1);
-  const music = heading("Música y pedidos");
-  const account = heading("Tu cuenta");
+  expect(heading("Entre equipos")).toBeGreaterThan(-1);
+  const music = heading("Biblioteca");
+  const account = heading("Cuenta");
   expect(account).toBeGreaterThan(music);
-  for (const label of ["Biblioteca de canciones", "Pedidos"]) {
+  for (const label of ["Canciones", "Notas y pedidos"]) {
     const at = html.indexOf(label);
-    expect(at).toBeGreaterThan(music);
+    expect(at).toBeGreaterThan(-1);
     expect(at).toBeLessThan(account);
   }
   // Nothing is left outside a group before «Tu cuenta».

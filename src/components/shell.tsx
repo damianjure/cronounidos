@@ -11,7 +11,7 @@ import { useDisplayMode } from "./display-mode";
 import { RouteArrival } from "./route-arrival";
 import { MenuDismiss } from "./menu-dismiss";
 import { isSectionActive } from "@/lib/schedule-list";
-import { navCrumbs, navigationFor, type NavKey } from "@/lib/nav";
+import { menuGroups, navCrumbs, navigationFor } from "@/lib/nav";
 import { useNavContext } from "./use-nav-context";
 import { navIcons as icons } from "./nav-icons";
 import { LogoutForm } from "./logout-form";
@@ -26,23 +26,6 @@ const LiveMessageBanner = dynamic(
       .catch(() => () => null),
   { ssr: false },
 );
-const sidebarGroups: { title: string; keys: NavKey[] }[] = [
-  {
-    title: "Reuniones",
-    keys: [
-      "inicio",
-      "miArea",
-      "cronograma",
-      "enVivo",
-      "proxima",
-      "calendario",
-      "confirmaciones",
-    ],
-  },
-  { title: "Gente", keys: ["personas", "disponibilidad", "feedback"] },
-  { title: "Música", keys: ["canciones", "repertorio", "pedidos", "notas"] },
-  { title: "Cuenta", keys: ["administracion", "configuracion"] },
-];
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const { mobile, desktop } = useDisplayMode();
@@ -50,8 +33,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
   // keeps three and sends the rest to «Más».
   const navState = useNavContext(path);
   const navigation = navigationFor(navState.context, navState.access);
+  // The deepest destination that owns the path is the current one, so
+  // «Contenidos» (under /cronograma) does not light up «Cronograma» too.
+  const owner = navigation.all
+    .filter((entry) => isSectionActive(path, entry.href))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
   const active = (href: string) =>
-    isSectionActive(path, href) ? ("page" as const) : undefined;
+    href === owner ? ("page" as const) : undefined;
   const authPage = [
     "/ingresar",
     "/registro",
@@ -115,7 +103,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
           <nav aria-label="Navegación principal">
-            {sidebarGroups.map(({ title, keys }) => {
+            {menuGroups.map(({ title, keys }) => {
               const links = navigation.all.filter((l) => keys.includes(l.key));
               if (!links.length) return null;
               return (
@@ -135,9 +123,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
               );
             })}
           </nav>
-          <div className="sidebar-footer">
-            <Link href="/">Ver agenda pública</Link>
-          </div>
         </aside>
       )}
       <header className="topbar">
@@ -184,7 +169,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 </summary>
                 <div className="overflow-menu-panel">
                   <Link href="/inicio">Inicio</Link>
-                  <Link href="/completar-perfil">Mis datos</Link>
+                  <Link href="/cuenta">Mi cuenta</Link>
                   <LogoutForm>
                     <SubmitButton variant="outline" pendingText="Cerrando…">
                       Cerrar sesión

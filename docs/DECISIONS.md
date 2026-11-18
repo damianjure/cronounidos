@@ -934,6 +934,16 @@ Decidido por el propietario el 16/11/2026. Aún sin aplicar (paso 12 del [plan d
 - **«Agenda pública» sale del menú.** La página pública sigue existiendo por su dirección.
 
 
+### Menú por rol aplicado (paso 12) — 17/11/2026
+
+Aplicado en `src/lib/nav.ts`, `src/components/shell.tsx` y `src/app/mas/page.tsx`. El menú sigue sin conceder nada: cada página y cada función de la base deciden quién entra.
+
+- **Un solo agrupamiento** (`menuGroups`) para el lateral y «Más»: Reuniones, Entre equipos, Biblioteca, Personas y Cuenta. La barra de abajo: Inicio y Respuestas para todos, más dos ítems de trabajo; «En vivo» reemplaza al último.
+- **Calendario:** quien ve Cobertura (Admin, Programa Responsable, Responsable de equipo) lo tiene como pestaña de «Cobertura» y no como ítem aparte; el resto lo conserva.
+- **Discrepancia entre el wireframe y lo decidido:** el wireframe deja «Repertorio y material» en «Biblioteca»; la decisión del 16/11/2026 lo renombra «Música por reunión» y lo pone con Reuniones. **Se siguió la decisión escrita.** «Contenidos» queda en Biblioteca, visible para quien puede editar reuniones (Admin y Programa, incluido Colabora).
+- **Otras decisiones tomadas al construir:** «Notas y pedidos» es un solo ítem (un Integrante lo ve como «Notas»); «Administración» abre `/administracion/reportes` (la ruta raíz redirige a Personas); un Responsable conserva «Historial» en «Personas» (el wireframe no lo mostraba); «Personas y equipos» abre `/personas`, que elige la primera pestaña permitida. «Agenda pública» salió del lateral, de «Más» y del menú de cuenta (la ruta sigue).
+- **Sin construir:** el número de pendientes en «Respuestas» (ver `PENDIENTES.md`).
+
 ### La reunión por momento — 16/11/2026
 
 Origen: [wireframe-reunion-por-momento.html](informes/wireframe-reunion-por-momento.html). Aún sin aplicar; wireframe aprobado por el propietario el 16/11/2026.

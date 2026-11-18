@@ -17,7 +17,7 @@ export function onboardingSteps(
       ? [
           {
             label: "Vincular tu cuenta a tu persona",
-            href: "/disponibilidad",
+            href: "/respuestas?tab=disponibilidad",
             done: own.linked,
           },
         ]
@@ -46,7 +46,7 @@ export function onboardingSteps(
     },
     {
       label: "Invitar a tu equipo a Crono US",
-      href: "/administracion",
+      href: "/personas?view=invitaciones",
       done: c.members > 1,
     },
   ];
@@ -68,7 +68,7 @@ export function personalSteps(own: {
       : [
           {
             label: "Vincular tu cuenta a tu persona",
-            href: "/disponibilidad",
+            href: "/respuestas?tab=disponibilidad",
             done: own.linked,
           },
         ]),
@@ -77,7 +77,7 @@ export function personalSteps(own: {
       : [
           {
             label: "Responder tus asignaciones",
-            href: "/confirmaciones",
+            href: "/respuestas?tab=confirmar",
             done: own.pendingAssignments === 0,
           },
         ]),
@@ -86,7 +86,7 @@ export function personalSteps(own: {
       : [
           {
             label: "Responder tu disponibilidad",
-            href: "/disponibilidad",
+            href: "/respuestas?tab=disponibilidad",
             done: own.pendingDates === 0,
           },
         ]),

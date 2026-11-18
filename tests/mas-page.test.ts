@@ -49,3 +49,49 @@ it("una persona sin sesión va a Ingresar, no a la agenda pública (AUTH-12)", a
   await render().catch(() => undefined);
   expect(redirect).toHaveBeenCalledWith("/ingresar");
 });
+
+// Step 12: «Más» follows the shared groups, with one «Mi cuenta» and «Avisos».
+it("lists «Mi cuenta» and «Avisos» in the Cuenta group, without the old account links", async () => {
+  m.context.mockResolvedValue({
+    admin: false,
+    special: null,
+    programLevel: null,
+    areas: [],
+  });
+  const html = await render();
+  expect(html).toContain('href="/cuenta"');
+  expect(html).toContain('href="/avisos"');
+  expect(html).not.toContain("Tu cuenta");
+  expect(html).not.toContain("Agenda pública");
+  expect(html).not.toContain('href="/completar-perfil"');
+  expect(html).not.toContain('href="/configuracion"');
+});
+it("names the repertoire list «Música por reunión» and groups it with Reuniones", async () => {
+  m.context.mockResolvedValue({
+    admin: true,
+    special: "admin",
+    programLevel: null,
+    areas: [],
+  });
+  const html = await render();
+  expect(html).toContain("Música por reunión");
+  expect(html).not.toContain("Repertorio y material");
+  const reuniones = html.indexOf('aria-label="Reuniones"');
+  const biblioteca = html.indexOf('aria-label="Biblioteca"');
+  const music = html.indexOf("Música por reunión");
+  expect(reuniones).toBeGreaterThan(-1);
+  expect(music).toBeGreaterThan(reuniones);
+  expect(music).toBeLessThan(biblioteca);
+});
+it("offers each role only its own destinations; the menu never widens access", async () => {
+  m.context.mockResolvedValue({
+    admin: false,
+    special: null,
+    programLevel: null,
+    areas: [{ teamId: "t", name: "Sonido", level: "collaborator" }],
+  });
+  const html = await render();
+  expect(html).not.toContain('href="/administracion');
+  expect(html).not.toContain('href="/cronograma/contenidos"');
+  expect(html).not.toContain('href="/cobertura"');
+});

@@ -246,7 +246,7 @@ it("first-use steps include linking the account while it has no person", async (
   const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).toContain("Primeros pasos");
   expect(html).toContain("Vincular tu cuenta a tu persona");
-  expect(html).toContain('href="/disponibilidad"');
+  expect(html).toContain('href="/respuestas?tab=disponibilidad"');
   expect(html).toContain("5 de 6 listos");
 });
 it("non-administrators never see the first-use steps", async () => {

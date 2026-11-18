@@ -5,30 +5,9 @@ import { LinkProgress } from "@/components/link-progress";
 import { SubmitButton } from "@/components/submit-button";
 import { LogoutForm } from "@/components/logout-form";
 import { loadNavContext } from "@/lib/nav-context";
-import { navigationFor, type NavKey } from "@/lib/nav";
-import { Bell, CalendarDays, House, UserRound } from "lucide-react";
+import { menuGroups, navigationFor } from "@/lib/nav";
+import { Bell } from "lucide-react";
 import { navIcons as icons } from "@/components/nav-icons";
-// Every NavKey sits in exactly one group; «Tu cuenta» stays last.
-const moreGroups: { title: string; keys: NavKey[] }[] = [
-  {
-    title: "Reuniones",
-    keys: [
-      "inicio",
-      "enVivo",
-      "proxima",
-      "cronograma",
-      "calendario",
-      "confirmaciones",
-      "miArea",
-    ],
-  },
-  {
-    title: "Música y pedidos",
-    keys: ["canciones", "repertorio", "pedidos", "notas"],
-  },
-  { title: "Personas", keys: ["personas", "disponibilidad", "feedback"] },
-  { title: "Ajustes", keys: ["administracion", "configuracion"] },
-];
 export const metadata = { title: "Más" };
 
 export default async function More() {
@@ -45,45 +24,24 @@ export default async function More() {
     context,
     access.state === "approved" ? "approved" : "loading",
   );
+  // The sidebar and «Más» share one grouping (menuGroups). Nothing here grants
+  // access: each destination's page still decides who may open it.
   const more = navigation.more;
-  // Inicio no longer lists these; keep them one tap away for every role.
-  const everywhere = navigation.all;
-  // Personas is not here: navigationFor already lists it for the roles that may
-  // open it, and the others must not be offered a page they cannot use.
-  const extraLinks = [
-    {
-      key: "confirmaciones" as const,
-      href: "/confirmaciones",
-      label: "Confirmaciones",
-      Icon: icons.confirmaciones,
-    },
-  ].filter(
-    ({ key }) =>
-      access.state === "approved" &&
-      !everywhere.some((entry) => entry.key === key),
-  );
-  // Links the bottom bar and sidebar never list still belong to their group,
-  // not to «Tu cuenta».
   return (
     <>
       <div className="page-heading">
         <h1>Más</h1>
       </div>
-      {moreGroups.map(({ title, keys }) => {
-        const links = [
-          ...more.filter((l) => keys.includes(l.key)),
-          ...extraLinks
-            .filter((l) => keys.includes(l.key))
-            .map(({ key, href, label }) => ({ key, href, label })),
-        ];
-        if (!links.length) return null;
-        // The group is «Ajustes»: titling it «Administración» repeated the
-        // name of its own link (V2 E13 · S10).
-        const heading = title;
+      {menuGroups.map(({ title, keys }) => {
+        const links = more.filter((l) => keys.includes(l.key));
+        // «Avisos» has no menu entry of its own (the bell opens it): «Más»
+        // keeps it next to «Mi cuenta».
+        const withNotices = title === "Cuenta" && access.state === "approved";
+        if (!links.length && !withNotices) return null;
         return (
           <section key={title} className="more-in-sidebar">
-            <h2 className="more-group-title">{heading}</h2>
-            <nav className="more-links" aria-label={heading}>
+            <h2 className="more-group-title">{title}</h2>
+            <nav className="more-links" aria-label={title}>
               {links.map(({ key, href, label }) => {
                 const Icon = icons[key];
                 return (
@@ -94,35 +52,17 @@ export default async function More() {
                   </Link>
                 );
               })}
+              {withNotices && (
+                <Link href="/avisos">
+                  <Bell />
+                  Avisos
+                  <LinkProgress />
+                </Link>
+              )}
             </nav>
           </section>
         );
       })}
-      <h2 className="more-group-title">Tu cuenta</h2>
-      <nav className="more-links" aria-label="Tu cuenta">
-        {access.state === "approved" && (
-          <Link href="/completar-perfil">
-            <UserRound />
-            Mis datos
-            <LinkProgress />
-          </Link>
-        )}
-        <Link href="/avisos">
-          <Bell />
-          Avisos
-          <LinkProgress />
-        </Link>
-        <Link href="/inicio">
-          <House />
-          Inicio
-          <LinkProgress />
-        </Link>
-        <Link href="/">
-          <CalendarDays />
-          Agenda pública
-          <LinkProgress />
-        </Link>
-      </nav>
       {access.state === "approved" && (
         <p className="muted more-account">{access.user.email}</p>
       )}
