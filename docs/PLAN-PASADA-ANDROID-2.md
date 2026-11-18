@@ -32,6 +32,7 @@ Admin · Pastor · Resp. Programa (con vivo) · Int. Programa con facultad de vi
 | A1–A9 | useActionState inline (clave, perfil, solicitudes, pedidos entre equipos, feedback, invitaciones, tarea, catálogo, ingreso): éxito y error | formulario | varias |
 | G1–G4 | Globales: offline-banner (`adb reverse --remove-all`), live-message-banner (la Mac envía mientras el teléfono está en `/inicio`), loading-watchdog (red lenta), campana (cron corto) | ver columna | 6, 4, 5 |
 | X1 | «Abrir en Spotify/YouTube» abre la app nativa y el gesto atrás vuelve a Crono | tocar | 6 |
+| S1–S32 | **Sensación nativa** (atrás con cada modal, borrador sin guardar, doble envío, toast bajo hoja modal, safe-area, teclado, splash oscuro, esqueletos, arrastre, objetivos táctiles). Filas completas en `docs/informes/AUDITORIA-SENSACION-NATIVA-2026-11-18.md` §7 y §8 | ver «Cómo se prueba» de cada fila del informe | 3, 1, 6 |
 
 **Estados de asignación (cuenta 6, sesión F2):** pendiente→confirmado; pendiente→«No puedo» (con y sin motivo); pendiente→«Aún no lo sé» (con la nota del encargado visible); «Aún no lo sé»→confirmado; confirmado→«No puedo». Se recorren **una sola vez** las 8 vistas (`/confirmaciones`, `/respuestas`, `/avisos`, `/inicio`, puestos, `/cobertura`, `/calendario`, reportes) con la cuenta 5 y otra con la 3, con los 4 estados ya presentes.
 
@@ -49,8 +50,9 @@ Admin · Pastor · Resp. Programa (con vivo) · Int. Programa con facultad de vi
 | F6 | Avisos, notas, pedidos, ensayos, tareas, K1–K12 | — | 45 |
 | F7 | Vivo (teléfono + Mac), M6, G1–G3, segundo plano, instalar PWA, sin red, `/` anónimo | Bloquear pantalla, desenchufar cable | 60 |
 | F8 | TalkBack en 3 pantallas, letra grande, rotación, claro/oscuro | Todo | 30 |
+| F9 | **Sensación nativa** (S1–S32 del informe de auditoría): atrás con cada modal y con borrador, arrastre en lista larga, doble envío, toast bajo hoja, safe-area y teclado en iPhone, splash oscuro, objetivos táctiles con el pulgar | Gesto atrás, arrastre, pulgar | 60 |
 
-≈ 8 h de teléfono en 3 tandas (F0–F2, F3–F5, F6–F8). Tareas de UX con personas (E11) y Safari en iPad (E12) del plan anterior quedan aparte, sin cambios.
+≈ 9 h de teléfono en 3 tandas (F0–F2, F3–F5, F6–F9). Tareas de UX con personas (E11) y Safari en iPad (E12) del plan anterior quedan aparte, sin cambios.
 
 ## 6. Evidencia
 `docs/informes/pasada-android-2/`: `F<n>.md` con filas `F3-07` (cuenta y estado · ruta y pasos · esperado con fuente · obtenido · estado · severidad · evidencia), `CHECKLIST.md` con enlace a la captura por fila, capturas por CDP o `capture_adb_screen`, video solo para gestos. Hallazgos: `review-refuter` (generales) y `rls-reviewer` (seguridad); al final, informe y pase a `PENDIENTES.md`.
