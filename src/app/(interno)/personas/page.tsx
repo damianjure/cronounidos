@@ -13,6 +13,7 @@ import { notFound, redirect } from "next/navigation";
 import { DirectoryView } from "@/components/directory/directory-view";
 import {
   accountLabel,
+  directoryRoleLabel,
   type DirectoryAccount,
 } from "@/lib/directory-presentation";
 import { requireAccess } from "@/lib/auth";
@@ -339,7 +340,7 @@ export default async function People({
                     .filter((n): n is string => Boolean(n)),
                 ),
                 ...(referencesOfPerson.get(person.id) ?? []).map(
-                  (reference) => reference.label,
+                  (reference) => directoryRoleLabel(reference.label),
                 ),
               ],
               contact: (() => {

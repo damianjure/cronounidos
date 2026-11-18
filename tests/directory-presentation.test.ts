@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   accountLabel,
+  directoryRoleLabel,
   matchesDirectory,
   normalizeDirectorySearch,
 } from "../src/lib/directory-presentation";
@@ -85,4 +86,13 @@ itPage("ADM-13: orden por nombre en español y una sola zona horaria", () => {
     "Ana",
   ]);
   expectPage(ARGENTINA_ZONE).toBe("America/Argentina/Buenos_Aires");
+});
+
+describe("rol en el renglón de la persona", () => {
+  it("dice «Admin» y no «Administración»; el resto queda igual", () => {
+    expect(directoryRoleLabel("Administración")).toBe("Admin");
+    expect(directoryRoleLabel("Responsable · Música")).toBe(
+      "Responsable · Música",
+    );
+  });
 });

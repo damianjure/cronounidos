@@ -39,3 +39,12 @@ export function accountLabel(accounts: DirectoryAccount[] | null) {
     ? "Cuenta aprobada"
     : "Cuenta pendiente";
 }
+
+/**
+ * `directory_team_references` returns «Administración» for who administers.
+ * In a person's row the role reads «Admin» (vocabulary decision); the
+ * database label stays, so the page translates it here.
+ */
+export function directoryRoleLabel(label: string) {
+  return label === "Administración" ? "Admin" : label;
+}
