@@ -1,5 +1,4 @@
-import { ChevronLeft } from "lucide-react";
-import Link from "next/link";
+import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
@@ -68,11 +67,8 @@ export default async function Participation({
   }
   return (
     <>
-      <Link className="back-link" href={`/cronograma/${id}/ver`}>
-        <ChevronLeft size={18} aria-hidden="true" />
-        Volver al cronograma
-      </Link>
       <h1>Participación</h1>
+      <MeetingNav id={id} moment="cierre" />
       <p className="muted">
         Quien trabajó parte de la reunión también recibe la solicitud de
         feedback. Si alguien estaba confirmado y no se corrige, cuenta como

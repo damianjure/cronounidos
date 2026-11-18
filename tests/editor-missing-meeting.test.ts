@@ -11,7 +11,7 @@ vi.mock("next/navigation", () => ({
     throw new Error("NOT_FOUND");
   },
 }));
-vi.mock("@/components/editor/editor-tabs", () => ({ EditorTabs: () => null }));
+vi.mock("@/components/meeting/meeting-nav", () => ({ MeetingNav: () => null }));
 vi.mock("@/app/(interno)/cronograma/[id]/actions", () => ({
   addParallelProgram: vi.fn(),
 }));

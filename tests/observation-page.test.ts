@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 const m = vi.hoisted(() => ({ access: vi.fn(), status: vi.fn() }));
 vi.mock("server-only", () => ({}));
+vi.mock("@/components/meeting/meeting-nav", () => ({ MeetingNav: () => null }));
 vi.mock("@/lib/auth", () => ({ requireAccess: m.access }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({

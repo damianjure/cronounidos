@@ -1,5 +1,6 @@
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
+import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
@@ -91,6 +92,7 @@ export default async function MeetingSummary({
           </p>
         </div>
       </div>
+      <MeetingNav id={id} moment="cierre" />
       <section className="panel" aria-labelledby="attention-title">
         <h2 id="attention-title">Necesitan atención</h2>
         {!over && (s.attention.length || missingLeads.length) ? (

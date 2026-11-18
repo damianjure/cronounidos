@@ -9,7 +9,7 @@ import {
   MeetingNotFoundError,
   loadCatalog,
 } from "@/lib/editor/server";
-import { EditorTabs } from "@/components/editor/editor-tabs";
+import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { MeetingEditor } from "@/components/editor/meeting-editor";
 import { requireAccess } from "@/lib/auth";
 import {
@@ -174,7 +174,7 @@ export default async function Editor({
         </p>
       )}
       <MeetingEditor
-        tabs={<EditorTabs id={id} />}
+        tabs={<MeetingNav id={id} moment="preparar" sub="programa" />}
         initial={snapshot}
         catalog={catalog}
         initialBlock={query.block}

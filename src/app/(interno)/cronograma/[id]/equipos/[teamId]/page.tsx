@@ -1,5 +1,6 @@
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import Link from "next/link";
+import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -106,6 +107,7 @@ export default async function TeamNotes({
           <Link href="/cronograma">Volver al cronograma</Link>
         </Button>
       </div>
+      <MeetingNav id={id} moment="preparar" sub="personas" />
       {query.error && (
         <p className="notice error" role="alert">
           {query.error === "conflicto"

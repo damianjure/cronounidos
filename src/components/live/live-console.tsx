@@ -921,9 +921,9 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           )}
           <Link
             className="button button-outline live-toolbar-wide"
-            href="/cronograma"
+            href={`/cronograma/${snapshot.meetingId}/en-vivo`}
           >
-            Cronograma
+            Reunión
           </Link>
           <Link className="button button-outline live-exit" href="/inicio">
             <LogOut size={20} aria-hidden="true" />
@@ -955,7 +955,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             className="button button-outline"
             href={`/confirmaciones?meeting=${snapshot.meetingId}`}
           >
-            Ver confirmaciones
+            Ver respuestas
           </Link>
         </p>
       )}

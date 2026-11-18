@@ -1,5 +1,4 @@
-import { ChevronLeft } from "lucide-react";
-import Link from "next/link";
+import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
@@ -56,11 +55,8 @@ export default async function Observation({
     );
   return (
     <>
-      <Link className="back-link" href={`/cronograma/${id}/ver`}>
-        <ChevronLeft size={18} aria-hidden="true" />
-        Volver al cronograma
-      </Link>
       <h1>Enviar una observación</h1>
+      <MeetingNav id={id} moment="envivo" />
       <p className="muted">
         Llega a Programa y Administración. No hay respuesta y no cambia el
         borrador. No es el feedback posterior a la reunión ni un mensaje.

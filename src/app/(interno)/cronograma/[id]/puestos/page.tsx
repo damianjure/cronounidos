@@ -24,7 +24,7 @@ import {
 import { AssignmentNoteForm } from "@/components/confirmations/assignment-note-form";
 import { ActionForm } from "@/components/action-form";
 import { coverageProgress, type MatrixRow } from "@/lib/staffing/coverage";
-import { EditorTabs } from "@/components/editor/editor-tabs";
+import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { OverflowMenu } from "@/components/overflow-menu";
 import { SubmitButton } from "@/components/submit-button";
 import { Field } from "@/components/ui/field";
@@ -237,10 +237,10 @@ export default async function Positions({
         </div>
         <OverflowMenu label="Más opciones de puestos">
           <Link href={`/cronograma/${id}/participantes`}>Participantes</Link>
-          <Link href={`/confirmaciones?meeting=${id}`}>Confirmaciones</Link>
+          <Link href={`/confirmaciones?meeting=${id}`}>Ver respuestas</Link>
         </OverflowMenu>
       </div>
-      <EditorTabs id={id} current="puestos" />
+      <MeetingNav id={id} moment="preparar" sub="personas" />
       <section
         className="coverage-summary"
         data-state={coverage.color}
