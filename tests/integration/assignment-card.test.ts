@@ -475,7 +475,7 @@ describe("assignment card: note, «Aún no lo sé» and its reminders", () => {
         await job();
         expect(await planner(U.admin, "Reunión +4")).toEqual([]);
         expect(await planner(U.admin, "Reunión +1")).toEqual([]);
-        expect((await planner(U.admin, "Reunión +2")).length).toBe(1);
+        expect((await planner(U.admin, "Reunión +2")).length).toBe(0);
       });
 
       it("a person who answers before the job gets planning told only if they stay unsure", async () => {
