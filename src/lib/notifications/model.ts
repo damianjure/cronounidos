@@ -9,6 +9,7 @@ export const noticeKind = z.enum([
   "planner_unavailable_response",
   "planner_unavailability_conflict",
   "planner_swap_request",
+  "planner_unsure_pending",
   "swap_rejected",
   "live_message",
   "task_assigned",
@@ -286,6 +287,24 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
       return {
         title: `${p.person ?? "Una persona"} pidió un cambio con ${p.proposedPerson ?? "otra persona"}`,
         detail: [p.role ?? p.activity, meeting].filter(Boolean).join(" · "),
+      };
+    case "planner_unsure_pending":
+      return {
+        title: `${p.person ?? "Una persona"} sigue sin saber si puede`,
+        detail: [
+          p.daysLeft !== undefined &&
+            `Respondió «Aún no lo sé»; ${
+              p.daysLeft === 0
+                ? "es hoy"
+                : p.daysLeft === 1
+                  ? "falta 1 día"
+                  : `faltan ${p.daysLeft} días`
+            }`,
+          p.role ?? p.activity,
+          meeting,
+        ]
+          .filter(Boolean)
+          .join(" · "),
       };
     case "swap_rejected":
       return {

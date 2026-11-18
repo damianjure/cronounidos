@@ -160,6 +160,19 @@ it("reminders invite an answer; planning notices name the person and point to Pu
   expect(isPlannerNotice("planner_unavailability_conflict")).toBe(true);
   expect(isPlannerNotice("assigned")).toBe(false);
 });
+it("the «Aún no lo sé» notice to planning names the person, the days left and points to Puestos", () => {
+  expect(
+    noticeText(
+      notice("planner_unsure_pending", { person: "Ana Ficticia", daysLeft: 2 }),
+    ),
+  ).toEqual({
+    title: "Ana Ficticia sigue sin saber si puede",
+    detail:
+      "Respondió «Aún no lo sé»; faltan 2 días · Operador de stream · Reunión pública · 25 de octubre de 2099 · 10:00 · Media",
+  });
+  expect(isPlannerNotice("planner_unsure_pending")).toBe(true);
+  expect(canRespond("planner_unsure_pending")).toBe(false);
+});
 it("swap notices name who asked, who would cover, and the outcome", () => {
   expect(
     noticeText(
