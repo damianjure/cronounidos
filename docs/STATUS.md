@@ -6,6 +6,10 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Recorrido por rol en navegador — 18/11/2026
+Recorrido en móvil y escritorio, contra el Supabase local y la organización ficticia de la pasada, con Integrante, Responsable de equipo, Programa (Responsable y Colabora) y Admin. Arreglado: el filtro «Todas» de Contenidos «Por reunión» (texto invisible). Nueva spec `tests/e2e-auth/recorrido-roles.spec.ts` (8 pasadas). Lo demás, en [PENDIENTES.md](PENDIENTES.md) → «Recorrido por rol 18/11/2026»; capturas en `docs/informes/recorrido/`.
+
+
 ### Seguridad · puerta de ensayos privados en 24 funciones — 16/11/2026
 Migraciones `20261204090000`, `20261204100000` y `20261204110000` aplicadas en producción (`db push --include-all`; solo faltaban esas tres). La última parchea 24 funciones de vivo, repertorio, observaciones, participación, letras y disponibilidad con `private.rehearsal_ok`: sin ella, un permiso general bastaba para leer o tomar el control de un ensayo ajeno conociendo su id. `rls-reviewer` sin hallazgos graves; en producción las funciones muestrean con la puerta y `anon` no puede ejecutarlas. Barrido del 16/11/2026 (`tests/integration/team-rehearsals-live-gate.test.ts`): las 53 funciones públicas con `p_meeting` y más argumentos, más 14 con un solo argumento, rechazan a un usuario con permisos generales con error de autorización. **Falta:** una guarda estática que falle si un lookup a `public.meetings` no pasa por `rehearsal_ok`, y revisar las funciones que reciben el id de un bloque, asignación o tarea ligados a una reunión (no se barrieron).
 
