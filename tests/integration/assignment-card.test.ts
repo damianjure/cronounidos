@@ -157,14 +157,6 @@ describe("assignment card: note, «Aún no lo sé» and its reminders", () => {
       expect(matrix[0].j.find((p) => p.personId === P.musicCollab)?.state).toBe(
         "pending",
       );
-      // The team editor's three-status schema never sees «unsure».
-      const resp = (await x
-        .rows(
-          U.admin,
-          `select public.get_team_block_responsibles('${s.m}','${x.teams.music}') j`,
-        )
-        .catch(() => [{ j: null }])) as { j: unknown }[];
-      expect(JSON.stringify(resp[0].j ?? "")).not.toContain("unsure");
     });
   });
 
@@ -187,6 +179,53 @@ describe("assignment card: note, «Aún no lo sé» and its reminders", () => {
       expect(await set(U.musicResp, "   ")).toBe("ALLOWED");
       expect((await row(s.asg)).manager_note).toBeNull();
       expect(await set(U.musicResp, "a".repeat(301))).toMatch(/Note too long/);
+    });
+
+    it("Puestos reads «Aún no sabe» and the note only for those who can assign for the team, and replacing keeps working", async () => {
+      const s = await staffed(37, P.musicCollab, x.teams.music);
+      await answer(U.musicCollab, P.musicCollab, s.m, s.asg, "unsure");
+      await x.outcome(
+        U.musicResp,
+        `select public.set_assignment_note('${s.asg}','Llegá a las 9:30')`,
+      );
+      type View = {
+        teams: {
+          id: string;
+          positions: {
+            id: string;
+            assignment: {
+              id: string;
+              status: string;
+              respondedAt: string | null;
+              note: string | null;
+            } | null;
+          }[];
+        }[];
+      };
+      const seen = async (user: number) => {
+        const r = (await x.rows(
+          user,
+          `select public.get_meeting_staffing('${s.m}') j`,
+        )) as { j: View }[];
+        return r[0].j.teams
+          .flatMap((t) => t.positions)
+          .find((p) => p.id === s.pos)?.assignment;
+      };
+      for (const user of [U.admin, U.programResp, U.musicResp])
+        expect(await seen(user)).toMatchObject({
+          status: "unsure",
+          note: "Llegá a las 9:30",
+        });
+      // Another team's Responsable does not even see the position.
+      expect(await seen(U.soundResp)).toBeUndefined();
+      // The stale-answer check of «Reemplazar» takes the real status.
+      const current = (await seen(U.musicResp))!;
+      expect(
+        await x.outcome(
+          U.musicResp,
+          `select public.staff_meeting_position('${s.pos}',(select version from public.meetings where id='${s.m}'),'${P.musicResp}','${current.id}','unsure','${current.respondedAt}')`,
+        ),
+      ).toBe("ALLOWED");
     });
 
     it("is refused on a closed meeting", async () => {

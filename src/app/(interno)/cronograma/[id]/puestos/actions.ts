@@ -50,14 +50,31 @@ export async function staffPosition(
     form.get("unavailableReason"),
   );
   if (rejected) return finishInForm(p.meetingId, rejected.message);
-  const { error } = await access.client.rpc("staff_meeting_position", {
-    p_position: p.positionId,
-    p_version: p.version,
-    p_person: p.personId,
-    p_expected: p.expected,
-    p_status: p.status,
-    p_responded_at: p.respondedAt,
-  });
+  const { data: successor, error } = await access.client.rpc(
+    "staff_meeting_position",
+    {
+      p_position: p.positionId,
+      p_version: p.version,
+      p_person: p.personId,
+      p_expected: p.expected,
+      p_status: p.status,
+      p_responded_at: p.respondedAt,
+    },
+  );
+  // The optional note for the person being assigned: the same function the
+  // card uses, so the same people write it. A failure here keeps the
+  // assignment (already saved) and says the note was not.
+  const note = String(form.get("note") ?? "").trim();
+  if (!error && note && typeof successor === "string") {
+    const saved = await access.client.rpc("set_assignment_note", {
+      p_assignment: successor,
+      p_note: note.slice(0, 300),
+    });
+    if (saved.error) {
+      revalidateStaffing(p.meetingId);
+      return inForm("notaAsignacion");
+    }
+  }
   return finishInForm(p.meetingId, error?.message);
 }
 function errorCode(error: string) {

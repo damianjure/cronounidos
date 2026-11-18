@@ -102,6 +102,25 @@ export async function answerLiveReplacement(form: FormData) {
  * The manager's note on an assignment (who can assign for the team writes it;
  * the assigned person only reads it). An empty note clears it.
  */
+// Where the note form was used: Confirmaciones (default), Puestos or the team
+// editor. The destination is built here from validated ids, never taken from
+// the form as a URL.
+function noteDestination(form: FormData, meetingId: string) {
+  const team = z.uuid().safeParse(form.get("teamId"));
+  switch (form.get("back")) {
+    case "puestos":
+      return { path: `/cronograma/${meetingId}/puestos`, ok: "ok=1" };
+    case "equipo":
+      return team.success
+        ? {
+            path: `/cronograma/${meetingId}/equipos/${team.data}`,
+            ok: "ok=nota-asignacion",
+          }
+        : null;
+    default:
+      return { path: `/confirmaciones?meeting=${meetingId}`, ok: "ok=nota" };
+  }
+}
 export async function setAssignmentNote(form: FormData) {
   const parsed = assignmentNoteRequest.safeParse({
     assignmentId: form.get("assignmentId"),
@@ -110,14 +129,17 @@ export async function setAssignmentNote(form: FormData) {
   });
   if (!parsed.success) {
     const id = String(form.get("meetingId") ?? "");
+    const back = z.uuid().safeParse(id).success && noteDestination(form, id);
     redirect(
-      z.uuid().safeParse(id).success
-        ? `/confirmaciones?meeting=${id}&error=nota`
+      back
+        ? `${back.path}${back.path.includes("?") ? "&" : "?"}error=nota`
         : "/confirmaciones",
     );
   }
   const value = parsed.data;
-  const url = `/confirmaciones?meeting=${value.meetingId}`;
+  const dest = noteDestination(form, value.meetingId);
+  if (!dest) redirect("/confirmaciones");
+  const join = dest.path.includes("?") ? "&" : "?";
   const access = await requireAccess();
   if (access.state !== "approved") redirect("/ingresar");
   const { error } = await access.client.rpc("set_assignment_note", {
@@ -126,9 +148,10 @@ export async function setAssignmentNote(form: FormData) {
   });
   if (error)
     redirect(
-      `${url}&error=${error.message.includes("closed") ? "cerrada" : "guardar"}`,
+      `${dest.path}${join}error=${error.message.includes("closed") ? "cerrada" : "guardar"}`,
     );
   for (const path of ["/confirmaciones", "/respuestas", "/inicio"])
     revalidatePath(path);
-  redirect(`${url}&ok=nota`);
+  revalidatePath(dest.path.split("?")[0]);
+  redirect(`${dest.path}${join}${dest.ok}`);
 }

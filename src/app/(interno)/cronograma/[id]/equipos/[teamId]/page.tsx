@@ -127,7 +127,9 @@ export default async function TeamNotes({
                 ? "Enlace agregado al borrador."
                 : query.ok === "desvinculado"
                   ? "Recurso desvinculado del borrador."
-                  : "Nota guardada en borrador."}
+                  : query.ok === "nota-asignacion"
+                    ? "Nota para la persona guardada."
+                    : "Nota guardada en borrador."}
         </p>
       )}
       <details className="page-help">

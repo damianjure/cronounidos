@@ -146,3 +146,29 @@ it("keeps mapping database errors to codes after a valid request", async () => {
   });
   expect(m.redirect).toHaveBeenCalledWith(`${back}?error=conflicto`);
 });
+
+it("assigning with a note saves it on the new assignment; without a note nothing else is called", async () => {
+  const successor = "00000000-0000-4000-8000-0000000000aa";
+  const base = {
+    meetingId: meeting,
+    version: "1",
+    positionId: position,
+    personId: "00000000-0000-4000-8000-000000000003",
+    expected: "",
+    status: "",
+    respondedAt: "",
+    ack: "yes",
+  };
+  m.rpc.mockResolvedValue({ data: successor, error: null });
+  await staffPosition(none, form({ ...base })).catch(() => {});
+  expect(m.rpc.mock.calls.map((c) => c[0])).toEqual(["staff_meeting_position"]);
+  m.rpc.mockClear();
+  await staffPosition(
+    none,
+    form({ ...base, note: "  Llegá a las 9:30 " }),
+  ).catch(() => {});
+  expect(m.rpc).toHaveBeenLastCalledWith("set_assignment_note", {
+    p_assignment: successor,
+    p_note: "Llegá a las 9:30",
+  });
+});

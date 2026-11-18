@@ -86,7 +86,7 @@ it("límites de color de la matriz: 60 % amarillo, 90 % verde sin críticos pend
   expect(matrixSummary([optional as MatrixRow]).total).toBe(0);
 });
 
-it("la página de Puestos lee «Aún no lo sé» como pendiente (solo conoce tres estados)", () => {
+it("la página de Puestos conoce «Aún no lo sé» como estado propio (se lee «Aún no sabe»)", () => {
   const row = {
     id: crypto.randomUUID(),
     personId: crypto.randomUUID(),
@@ -101,6 +101,6 @@ it("la página de Puestos lee «Aún no lo sé» como pendiente (solo conoce tre
         { ...row, status: "confirmed" },
       ])
       .map((r) => r.status),
-  ).toEqual(["pending", "confirmed"]);
+  ).toEqual(["unsure", "confirmed"]);
   expect(() => blockStaffing.parse([{ ...row, status: "maybe" }])).toThrow();
 });

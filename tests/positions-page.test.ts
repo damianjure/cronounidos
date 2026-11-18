@@ -23,7 +23,8 @@ const position = (
   n: number,
   role: string,
   priority: "critical" | "required" | "optional",
-  status: "pending" | "confirmed" | "unavailable" | null,
+  status: "pending" | "confirmed" | "unavailable" | "unsure" | null,
+  note: string | null = null,
 ) => ({
   id: uid(n),
   role,
@@ -36,6 +37,7 @@ const position = (
         personName: person(n).name,
         status,
         respondedAt: null,
+        note,
       }
     : null,
   history: [],
@@ -320,4 +322,15 @@ it("R-10: an open meeting still asks for the missing lead; a finished one does n
   expect(await render()).toContain("Falta elegir responsable");
   mount([], true, [], [missingLead]);
   expect(await render()).not.toContain("Falta elegir responsable");
+});
+
+it("a person on «Aún no lo sé» reads «Aún no sabe», shows the note and offers to write it", async () => {
+  mount([position(1, "Guitarra", "critical", "unsure", "Llegá a las 9:30")]);
+  const html = await render();
+  expect(html).toContain("Aún no sabe");
+  expect(html).toContain("Nota: Llegá a las 9:30");
+  expect(html).toContain("Cambiar la nota");
+  expect(html).toContain('name="back" value="puestos"');
+  // Assigning also takes an optional note.
+  expect(html).toContain("Nota para la persona (opcional)");
 });

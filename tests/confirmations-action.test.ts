@@ -188,3 +188,22 @@ it("si la base rechaza la nota (sin permiso o reunión cerrada) lo dice sin guar
     `/confirmaciones?meeting=${meeting}&error=cerrada`,
   );
 });
+
+it("la nota escrita desde Puestos o desde el editor del equipo vuelve a esa pantalla", async () => {
+  const team = "40000000-0000-4000-8000-000000000001";
+  await runNote(noteForm({ note: "Traé el trípode", back: "puestos" }));
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    `/cronograma/${meeting}/puestos?ok=1`,
+  );
+  await runNote(
+    noteForm({ note: "Traé el trípode", back: "equipo", teamId: team }),
+  );
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    `/cronograma/${meeting}/equipos/${team}?ok=nota-asignacion`,
+  );
+  // Without a valid team id the editor destination is refused, not guessed.
+  m.rpc.mockClear();
+  await runNote(noteForm({ note: "x", back: "equipo", teamId: "nope" }));
+  expect(m.rpc).not.toHaveBeenCalled();
+  expect(m.redirect).toHaveBeenLastCalledWith("/confirmaciones");
+});

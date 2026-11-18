@@ -1,6 +1,8 @@
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
+import { confirmationLabels } from "@/lib/confirmations/model";
+import { AssignmentNoteForm } from "@/components/confirmations/assignment-note-form";
 import { editTeamResponsible } from "@/app/(interno)/cronograma/[id]/equipos/[teamId]/actions";
 
 export const teamResponsiblesSchema = z.object({
@@ -15,18 +17,16 @@ export const teamResponsiblesSchema = z.object({
           assignmentId: z.uuid(),
           personName: z.string(),
           roleName: z.string().nullable(),
-          status: z.enum(["pending", "confirmed", "unavailable"]),
+          status: z.enum(["pending", "confirmed", "unavailable", "unsure"]),
+          // The manager's note; whoever sees this list can write it.
+          note: z.string().nullable().optional(),
         }),
       ),
     }),
   ),
 });
 type Data = z.infer<typeof teamResponsiblesSchema>;
-const statuses = {
-  pending: "Pendiente",
-  confirmed: "Confirmado",
-  unavailable: "No disponible",
-};
+const statuses = confirmationLabels;
 
 export function TeamResponsibles({
   meetingId,
@@ -64,6 +64,16 @@ export function TeamResponsibles({
           <li key={assignment.assignmentId}>
             <strong>{assignment.personName}</strong> —{" "}
             {assignment.roleName ?? "Sin rol"} — {statuses[assignment.status]}
+            {assignment.note && (
+              <p className="muted">Nota: {assignment.note}</p>
+            )}
+            <AssignmentNoteForm
+              meetingId={meetingId}
+              assignmentId={assignment.assignmentId}
+              note={assignment.note}
+              back="equipo"
+              teamId={teamId}
+            />
             <details>
               <summary>Quitar {assignment.personName} del borrador</summary>
               <form action={editTeamResponsible}>
