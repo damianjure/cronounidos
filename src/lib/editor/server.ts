@@ -89,7 +89,7 @@ export async function loadSnapshot(meetingId: string) {
   if (error?.message.includes("Forbidden")) throw new MeetingNotFoundError();
   if (error)
     throw new Error(
-      "No se pudo cargar el borrador. Verificá tus permisos y las migraciones.",
+      "No se pudo cargar el borrador. Probá de nuevo; si sigue igual, avisale a Admin.",
     );
   return snapshotSchema.parse(data);
 }

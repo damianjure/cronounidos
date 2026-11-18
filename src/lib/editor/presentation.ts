@@ -23,12 +23,12 @@ export function blockPresentation(name: string) {
   if (/anuncio|comunicado/.test(text))
     return {
       kind: "announcement",
-      description: "Comunicados y recursos del encuentro",
+      description: "Comunicados y recursos de la reunión",
     } as const;
   if (/intercesion|oracion/.test(text))
     return {
       kind: "prayer",
-      description: "Oración e intercesión por el encuentro",
+      description: "Oración e intercesión por la reunión",
     } as const;
   if (/ofrenda|diezmo/.test(text))
     return {
@@ -43,7 +43,7 @@ export function blockPresentation(name: string) {
   if (/cierre|despedida|bendicion/.test(text))
     return {
       kind: "closing",
-      description: "Cierre y despedida del encuentro",
+      description: "Cierre y despedida de la reunión",
     } as const;
   if (/sonido|audio|tecnic/.test(text))
     return {

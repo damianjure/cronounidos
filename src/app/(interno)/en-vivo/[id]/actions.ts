@@ -234,7 +234,7 @@ export async function handOverLive(
     return {
       ok: false,
       message: error.message.includes("Invalid recipient")
-        ? "Esa persona no puede recibir el control: tiene que estar confirmada en esta reunión y tener la facultad de vivo."
+        ? "Esa persona no puede recibir el control: tiene que estar confirmada en esta reunión y tener permiso para operar en vivo."
         : error.message.includes("Not the controller")
           ? "Ya no tenés el control del vivo."
           : error.message.includes("Forbidden")

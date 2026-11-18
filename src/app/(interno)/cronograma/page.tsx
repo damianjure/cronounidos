@@ -81,7 +81,7 @@ export default async function Schedule({
           <h1>Cronograma</h1>
           {permission.data && (
             <p className="muted">
-              Prepará cada encuentro sin cambiar lo que ya está publicado.
+              Preparar no cambia lo que ya está publicado.
             </p>
           )}
         </div>

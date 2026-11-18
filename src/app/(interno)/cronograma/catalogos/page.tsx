@@ -146,8 +146,8 @@ export default async function Catalogos({
         <div>
           <h1>Tipos y plantillas</h1>
           <p className="muted">
-            Los cambios de definición afectan a nuevas instancias. Las reuniones
-            existentes conservan la definición con la que se crearon.
+            Los cambios valen para reuniones nuevas. Las que ya existen no
+            cambian.
           </p>
         </div>
         <Button asChild variant="outline">

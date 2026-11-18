@@ -32,7 +32,7 @@ export const accessContext = cache(async function accessContext() {
   ]);
   if (membership.error)
     throw new Error(
-      "No se pudo consultar la membresía. Verificá las migraciones.",
+      "No se pudo consultar tu acceso. Probá de nuevo en un rato.",
     );
   const org = membership.data?.[0];
   const { data: profile, error: profileError } = profileResult;

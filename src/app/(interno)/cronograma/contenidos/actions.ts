@@ -16,7 +16,7 @@ function done() {
 function catalogSaveFailure(): FormResult {
   return {
     message:
-      "No se pudo guardar. Conservamos los datos; revisá tu conexión, permisos o vínculos del recurso e intentá nuevamente.",
+      "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
   };
 }
 

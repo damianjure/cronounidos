@@ -22,7 +22,7 @@ export async function authAction(
   form: FormData,
 ): Promise<AuthResult> {
   if (!supabaseConfig())
-    return { message: "Falta conectar Supabase. Consultá Configuración." };
+    return { message: "El servicio no está disponible por ahora. Avisá a Admin." };
   if (!["login", "signup", "recover", "update"].includes(mode))
     return { message: "Operación inválida." };
   const origin = appBaseUrl(process.env.APP_URL);
@@ -214,7 +214,7 @@ export async function googleSignIn(
   const config = supabaseConfig();
   const origin = appBaseUrl(process.env.APP_URL);
   if (!config || !origin)
-    return { message: "Falta configurar Supabase y APP_URL para Google." };
+    return { message: "El ingreso con Google no está disponible por ahora. Avisá a Admin." };
   const failed = {
     message: "No se pudo iniciar Google. Intentá nuevamente o usá tu correo.",
   };
