@@ -131,11 +131,10 @@ it("R-13: «Quitar del equipo» asks first and says what changes", async () => {
   expect(html).toContain("No se borran sus asignaciones");
 });
 
-it("R-14: speaks of Administración and says when the area has nobody", async () => {
+it("R-14: speaks of Admin and says when the area has nobody", async () => {
   mount(teamData({ members: [], canNameResponsible: false }));
   const html = await render();
-  expect(html).toContain("eso lo hace Administración");
-  expect(html).not.toContain("eso lo hace Admin.");
+  expect(html).toContain("eso lo hace Admin");
   expect(html).toContain("Todavía no hay personas en el equipo.");
 });
 

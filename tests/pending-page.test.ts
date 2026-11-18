@@ -57,7 +57,7 @@ it("shows the handoff copy and actions with no organization field", async () => 
   vi.stubEnv("ACCESS_REQUEST_ORG_SLUG", "unidos-demo");
   const html = await render();
   expect(html).toContain("Estamos revisando tu cuenta");
-  expect(html).toContain("Administración tiene que aprobarla.");
+  expect(html).toContain("Admin tiene que aprobarla.");
   expect(html).toContain("Solicitar acceso");
   expect(html).toContain('href="/">Ver agenda pública</a>');
   expect(html).toContain("Cerrar sesión");
@@ -139,7 +139,7 @@ it("the invitation is checked before asking for the profile data", async () => {
 
 it.each([
   ["expired", "Esta invitación venció. Pedí una nueva a quien te invitó"],
-  ["needs_admin", "Esta invitación necesita a un administrador"],
+  ["needs_admin", "Esta invitación necesita a Admin"],
 ])("explains invitation reason %s", async (reason, copy) => {
   m.claim.mockResolvedValue({ data: { approved: false, reason } });
   expect(await render()).toContain(copy);

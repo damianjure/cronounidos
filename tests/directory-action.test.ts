@@ -45,7 +45,7 @@ it("retains context by returning failures instead of redirecting", async () => {
   m.insert.mockResolvedValue({ error: { message: "private database detail" } });
   const result = await saveDirectoryItem({ message: "" }, team());
   expect(result).toEqual({
-    message: expect.stringContaining("Conservamos los datos"),
+    message: expect.stringContaining("Tus datos siguen acá"),
   });
   expect(JSON.stringify(result)).not.toContain("private database");
   expect(m.rpc).toHaveBeenCalledWith("has_permission", {
@@ -85,7 +85,7 @@ it("explains why a base team cannot be edited instead of the generic failure", a
   expect(result).toEqual({
     message: expect.stringContaining("equipo base"),
   });
-  expect(JSON.stringify(result)).not.toContain("Conservamos los datos");
+  expect(JSON.stringify(result)).not.toContain("Tus datos siguen acá");
   expect(JSON.stringify(result)).not.toContain("Base team is locked");
 });
 it("keeps the generic failure for other 42501 errors", async () => {
@@ -98,7 +98,7 @@ it("keeps the generic failure for other 42501 errors", async () => {
   const f = team();
   f.set("id", TEAM_ID);
   expect(await saveDirectoryItem({ message: "" }, f)).toEqual({
-    message: expect.stringContaining("Conservamos los datos"),
+    message: expect.stringContaining("Tus datos siguen acá"),
   });
 });
 it("redirects a refused base-team delete to its own notice", async () => {

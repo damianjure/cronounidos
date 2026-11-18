@@ -276,7 +276,7 @@ it("ceder con la base en Forbidden explica quién puede ceder, no un error gené
   );
   expect(result).toEqual({
     ok: false,
-    message: expect.stringContaining("Administración o el Responsable"),
+    message: expect.stringContaining("Admin o el Responsable"),
   });
 });
 it("tomar el control con la base en Forbidden o sin confirmar muestra el motivo (VIVO-15)", async () => {

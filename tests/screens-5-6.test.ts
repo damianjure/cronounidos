@@ -228,9 +228,7 @@ it("types and templates are compact rows, one open at a time, with every delete 
   expect(html).toContain("Alabanza</span> <span");
   expect(html).toContain("0 campos");
   // The definition cannot be overwritten silently: the notice stays.
-  expect(html).toContain(
-    "Los cambios de definición afectan a nuevas instancias",
-  );
+  expect(html).toContain("Los cambios valen para reuniones nuevas");
   // Every delete sits inside its row's ⋯ menu, never loose on the page.
   const menus = [
     ...html.matchAll(

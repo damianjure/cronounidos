@@ -78,7 +78,7 @@ it("reports zero rows and private failures without leaking details", async () =>
   });
   const result = await savePersonContact({ message: "" }, form());
   expect(result).toMatchObject({
-    message: expect.stringContaining("Conservamos"),
+    message: expect.stringContaining("Tus datos siguen acá"),
   });
   expect(JSON.stringify(result)).not.toContain("private storage");
 });

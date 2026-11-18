@@ -243,7 +243,7 @@ it("opens an administrator's own team first and explains why every area is liste
   ]);
   const html = await render();
   expect(html).toContain("Equipo · Música");
-  expect(html).toContain("Ves todos los equipos porque sos Administración");
+  expect(html).toContain("Ves todos los equipos porque sos Admin");
   expect(html).toMatch(/<select[^>]*name="area"/);
 });
 it("says which area it opened and how to change it when the privileged person has no team", async () => {

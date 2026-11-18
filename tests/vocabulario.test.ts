@@ -1,0 +1,64 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+// Paso 13 · Vocabulario (decisión del 16/11/2026): en lo que ve la persona se
+// dice «equipo», no «área»; «Admin» para el rol, no «administrador». Los
+// identificadores y las rutas (mi-area, area-prep…) no cambian: solo se
+// vigila el texto, así que se ignoran los comentarios y las palabras sin tilde.
+
+function sources(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) return sources(path);
+    return /\.(ts|tsx)$/.test(name) ? [path] : [];
+  });
+}
+
+function withoutComments(code: string) {
+  return code
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .split("\n")
+    .map((line) => line.replace(/(^|\s)\/\/.*$/, "$1"))
+    .join("\n");
+}
+
+const files = sources("src").filter(
+  // Lista de contraseñas prohibidas: no es un texto para la persona.
+  (file) => !file.endsWith("password-policy.ts"),
+);
+
+function offenders(pattern: RegExp) {
+  return files.flatMap((file) =>
+    withoutComments(readFileSync(file, "utf8"))
+      .split("\n")
+      .filter((line) => pattern.test(line))
+      .map((line) => `${file}: ${line.trim()}`),
+  );
+}
+
+describe("vocabulario visible", () => {
+  it("dice «equipo» y no «área» en archivos de interfaz", () => {
+    expect(offenders(/[Áá]reas?(?![a-zñ])/)).toEqual([]);
+  });
+
+  it("dice «Admin» y no «administrador» para el rol", () => {
+    expect(offenders(/[Aa]dministrador(es)?(?![a-zñ])/)).toEqual([]);
+  });
+
+  it("«Planificación» ya no nombra una sección ni un rol", () => {
+    expect(
+      offenders(
+        /(Planificador|planificador|para planificación|a planificación|Planificación (los|rechazó))/,
+      ),
+    ).toEqual([]);
+  });
+
+  it("los mensajes no nombran la infraestructura", () => {
+    expect(
+      offenders(
+        /"[^"]*\b(Supabase Auth|membresía en Supabase|Staffing conflict)\b[^"]*"/,
+      ),
+    ).toEqual([]);
+  });
+});

@@ -97,14 +97,12 @@ export default async function Pending({
       )}
       {invitationReason === "identity_conflict" && (
         <p className="notice" role="status">
-          Tu cuenta ya está vinculada a otra persona. Hablá con un
-          administrador.
+          Tu cuenta ya está vinculada a otra persona. Hablá con Admin.
         </p>
       )}
       {params.perfil && (
         <p role="status" className="form-message">
-          Datos guardados. Ahora pedí acceso para que Admin apruebe tu
-          cuenta.
+          Datos guardados. Ahora pedí acceso para que Admin apruebe tu cuenta.
         </p>
       )}
       {params.foto && (

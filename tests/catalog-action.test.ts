@@ -57,7 +57,9 @@ it("associates blank title without mutation", async () => {
 it("returns a recoverable database failure without private details", async () => {
   m.insert.mockResolvedValue({ error: { message: "private SQL detail" } });
   const result = await saveCatalogItem({ message: "" }, song());
-  expect(result).toEqual({ message: expect.stringContaining("Conservamos") });
+  expect(result).toEqual({
+    message: expect.stringContaining("Tus datos siguen acá"),
+  });
   expect(JSON.stringify(result)).not.toContain("private SQL");
 });
 it("does not bypass editor permission failure", async () => {
@@ -90,7 +92,7 @@ it("keeps guarded RPC for URL resource edits and returns its failure", async () 
     error: { message: "resource linked/private detail" },
   });
   expect(await saveCatalogItem({ message: "" }, f)).toMatchObject({
-    message: expect.stringContaining("Conservamos"),
+    message: expect.stringContaining("Tus datos siguen acá"),
   });
   expect(m.rpc).toHaveBeenCalledWith(
     "update_unlinked_url_resource",

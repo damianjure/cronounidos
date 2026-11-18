@@ -26,7 +26,7 @@ it("preserves recoverable validation and provider failure results without redire
   rpc.mockRejectedValue(new Error("transport"));
   expect(
     (await submitFeedbackInline({ message: "" }, form())).message,
-  ).toContain("Conservamos el borrador");
+  ).toContain("Tu borrador sigue acá");
   expect(revalidatePath).not.toHaveBeenCalled();
 });
 it("checks session and revalidates only confirmed success", async () => {

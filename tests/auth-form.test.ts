@@ -59,7 +59,7 @@ it("login lists the recovery and sign-up links and the first-time note", () => {
   const html = login();
   const plain = text(html);
   expect(plain).toContain(
-    "¿Primera vez? Si te invitaron, entrás directo. Si no, Administración revisa tu cuenta.",
+    "¿Primera vez? Si te invitaron, entrás directo. Si no, Admin revisa tu cuenta.",
   );
   expect(html).toContain('href="/recuperar">Olvidé mi contraseña</a>');
   expect(html).toContain('href="/registro">Crear cuenta</a>');
@@ -142,8 +142,7 @@ it("the repeat field has no native length rule, so the browser does not show its
   expect(repeat).not.toContain("minLength");
 });
 
-const NOTE =
-  "Si te invitaron, entrás directo. Si no, Administración revisa tu cuenta.";
+const NOTE = "Si te invitaron, entrás directo. Si no, Admin revisa tu cuenta.";
 it("the approval text no longer says «un líder aprueba» on any auth screen", () => {
   for (const mode of ["login", "signup"] as const)
     for (const googleEnabled of [true, false])

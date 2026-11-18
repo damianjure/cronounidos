@@ -97,7 +97,7 @@ it("editor: «+ Nueva reunión» va primero y lo secundario queda en el «⋯» 
   expect(bar).toContain('href="/cronograma/catalogos"');
   expect(bar).toContain("Contenidos");
   expect(bar).toContain('href="/cronograma/contenidos"');
-  expect(html).toContain("Prepará cada encuentro");
+  expect(html).toContain("Preparar no cambia lo que ya está publicado");
   // Fuera del menú no queda ningún enlace suelto a esas dos pantallas.
   expect(html.replace(bar, "")).not.toContain("Tipos y plantillas");
 });
@@ -105,7 +105,7 @@ it("editor: «+ Nueva reunión» va primero y lo secundario queda en el «⋯» 
 it("quien no edita no ve la bajada de preparación ni los accesos de edición", async () => {
   setup(false, [row({ status: "published", published_revision_id: "p" })]);
   const html = await render();
-  expect(html).not.toContain("Prepará cada encuentro");
+  expect(html).not.toContain("Preparar no cambia lo que ya está publicado");
   expect(html).not.toContain("Nueva reunión");
   expect(html).not.toContain("Tipos y plantillas");
   expect(html).not.toContain("Abrir editor");

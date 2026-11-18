@@ -139,8 +139,8 @@ export function TeamRequestForm({
                   ))}
                 </ul>
                 <p>
-                  Es una solicitud, no concede acceso. Un administrador o el
-                  responsable de cada equipo debe aceptarla.
+                  Es una solicitud, no concede acceso. Admin o el responsable de
+                  cada equipo debe aceptarla.
                 </p>
               </>
             ) : (
