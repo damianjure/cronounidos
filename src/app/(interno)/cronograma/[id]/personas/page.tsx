@@ -4,6 +4,8 @@ import { z } from "zod";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { requireAccess } from "@/lib/auth";
 import { hasPersonas, loadMeetingNav } from "@/lib/meeting-nav";
+import { staffing } from "@/lib/staffing/model";
+import { positionsSummary } from "@/lib/staffing/positions-summary";
 export const metadata = { title: "Personas de la reunión" };
 
 // Preparar · Personas: a door to each existing screen. Every row appears only
@@ -24,6 +26,16 @@ export default async function Personas({
     p_org: access.orgId,
   });
   const canParticipants = !groups.error;
+  // «5 de 7 confirmados»: the same meeting's staffing the Puestos screen reads,
+  // asked only for whoever sees that door. A failed read leaves the fixed text.
+  let summary: ReturnType<typeof positionsSummary> = null;
+  if (nav.canStaff) {
+    const read = await access.client.rpc("get_meeting_staffing", {
+      p_meeting: id,
+    });
+    const parsed = read.error ? null : staffing.safeParse(read.data);
+    if (parsed?.success) summary = positionsSummary(parsed.data);
+  }
   return (
     <>
       <div className="page-heading">
@@ -41,7 +53,11 @@ export default async function Personas({
           <Link className="reunion-row" href={`/cronograma/${id}/puestos`}>
             <span>
               Cobertura de puestos
-              <small>Quién cubre cada puesto y qué falta</small>
+              <small>
+                {summary
+                  ? `${summary.headline}${summary.missing ? ` · ${summary.missing}` : ""}`
+                  : "Quién cubre cada puesto y qué falta"}
+              </small>
             </span>
             <span className="reunion-go" aria-hidden="true">
               ›
