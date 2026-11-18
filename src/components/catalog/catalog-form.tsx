@@ -237,7 +237,7 @@ export function CatalogForm({
             </label>
           ) : (
             <p className="muted">
-              El predicador está oculto: solo lo ven Administración, Programa,
+              El predicador está oculto: solo lo ven Admin, Programa,
               Pastor y Multimedia.
             </p>
           )}

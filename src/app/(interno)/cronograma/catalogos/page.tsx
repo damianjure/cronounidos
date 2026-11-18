@@ -41,7 +41,7 @@ const messages: Record<string, string> = {
   uso: "No se puede eliminar: puede estar en uso por una reunión.",
   reunion: "No se pudo cargar la reunión para la plantilla.",
   permiso: "No tenés permiso para este cambio.",
-  serieprivada: "Para cambiar esta serie completa, contactá a Administración.",
+  serieprivada: "Para cambiar esta serie completa, contactá a Admin.",
   seriedup: "Ya existe otra serie con ese nombre.",
 };
 // CRONO-13: page sizes of the lists below; the page says when it cut them.
@@ -541,7 +541,7 @@ export default async function Catalogos({
                     {!info?.canRename && (
                       <small>
                         Para cambiar esta serie completa, contactá a
-                        Administración.
+                        Admin.
                       </small>
                     )}
                   </form>

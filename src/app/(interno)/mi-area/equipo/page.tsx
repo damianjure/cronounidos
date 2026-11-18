@@ -185,7 +185,7 @@ export default async function AreaTeam({
               : "Este equipo no tiene Responsable: desde acá decidís qué puede hacer cada Integrante y nombrás a su Responsable."}{" "}
             {t.canNameResponsible
               ? "No podés crear cuentas."
-              : "No podés crear cuentas ni nombrar responsables: eso lo hace Administración."}
+              : "No podés crear cuentas ni nombrar responsables: eso lo hace Admin."}
           </p>
         </div>
         <Link

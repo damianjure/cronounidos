@@ -44,7 +44,7 @@ export const LEVEL_LABEL: Record<AccessLevel, string> = {
 };
 export const SPECIAL_LABEL: Record<Exclude<AccessSpecial, "">, string> = {
   consulta: "Pastor",
-  admin: "Administrador",
+  admin: "Admin",
 };
 
 // Only Admin may name a Responsable or a special role (S3). Anything else is

@@ -33,7 +33,7 @@ export function ContactForm({
       <input type="hidden" name="personId" value={personId} />
       <p className="muted">
         Opcional. Estos datos no crean una cuenta ni envían correos.
-        Administración y planificación pueden editarlos; responsables solo
+        Admin y Programa pueden editarlos; responsables solo
         pueden consultar los de su equipo.
       </p>
       <div className="field">

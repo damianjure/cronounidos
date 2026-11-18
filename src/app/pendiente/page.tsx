@@ -64,7 +64,7 @@ export default async function Pending({
     <section className="panel auth-form pending-account">
       <h1>Estamos revisando tu cuenta</h1>
       <p className="muted" style={{ marginTop: 16 }}>
-        Administración tiene que aprobarla.
+        Admin tiene que aprobarla.
       </p>
       {!configured || params.error === "configuracion" ? (
         <p role="status" className="form-message">
@@ -81,12 +81,12 @@ export default async function Pending({
       {invitationReason === "expired" && (
         <p className="notice" role="status">
           Esta invitación venció. Pedí una nueva a quien te invitó, o pedí
-          acceso y Administración lo revisa.
+          acceso y Admin lo revisa.
         </p>
       )}
       {invitationReason === "needs_admin" && (
         <p className="notice" role="status">
-          Esta invitación necesita a un administrador.
+          Esta invitación necesita a Admin.
         </p>
       )}
       {invitationReason === "inviter_revoked" && (
@@ -103,7 +103,7 @@ export default async function Pending({
       )}
       {params.perfil && (
         <p role="status" className="form-message">
-          Datos guardados. Ahora pedí acceso para que Administración apruebe tu
+          Datos guardados. Ahora pedí acceso para que Admin apruebe tu
           cuenta.
         </p>
       )}
@@ -138,7 +138,7 @@ export default async function Pending({
       )}
       {params.solicitado && (
         <p role="status" className="form-message">
-          Solicitud registrada. Esperá la aprobación de Administración.
+          Solicitud registrada. Esperá la aprobación de Admin.
         </p>
       )}
       {configured && (

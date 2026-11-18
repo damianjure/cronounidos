@@ -18,7 +18,7 @@ import {
 import { dateLabel, timeLabel } from "@/lib/date-label";
 import { argentinaDate } from "@/lib/schedule-list";
 const okMessages: Record<string, string> = {
-  agregado: "Días guardados. Planificación los verá al asignar.",
+  agregado: "Días guardados. Programa los verá al asignar.",
   quitado: "Días quitados.",
   vinculado: "Cuenta vinculada a tu persona.",
   respuesta: "Respuesta guardada.",
@@ -32,7 +32,7 @@ const errorMessages: Record<string, string> = {
   vincular: "No se pudo vincular la cuenta. Intentá de nuevo.",
   crear: "No se pudo crear tu persona. Intentá de nuevo.",
   crear_ambiguous:
-    "Tu cuenta está aprobada en más de una organización: no podemos elegir por vos. Pedile a Administración que la vincule.",
+    "Tu cuenta está aprobada en más de una organización: no podemos elegir por vos. Pedile a Admin que la vincule.",
   crear_suggestion:
     "Ya hay una persona con tu correo verificado en el directorio. Confirmá el vínculo sugerido en lugar de crear otra.",
   crear_not_approved:

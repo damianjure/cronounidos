@@ -109,7 +109,7 @@ export async function authAction(
     return {
       ok: true,
       message:
-        "Revisá tu correo para verificar la cuenta. Después ingresá y solicitá acceso; un administrador debe aprobarlo.",
+        "Revisá tu correo para verificar la cuenta. Después ingresá y solicitá acceso; Admin debe aprobarlo.",
     };
   }
 

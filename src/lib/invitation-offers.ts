@@ -30,8 +30,8 @@ const messages: Record<string, string> = {
   inviter_revoked:
     "Quien te invitó ya no puede dar este acceso. Pedí una invitación nueva.",
   identity_conflict:
-    "Tu cuenta ya está vinculada a otra persona. Hablá con un administrador.",
-  no_membership: "Tu cuenta no está activa. Hablá con un administrador.",
+    "Tu cuenta ya está vinculada a otra persona. Hablá con Admin.",
+  no_membership: "Tu cuenta no está activa. Hablá con Admin.",
 };
 export function offerAnswerMessage(reason: string | undefined) {
   return (
@@ -92,7 +92,7 @@ export function responsibleResultMessage(code: string | undefined) {
   if (code === "limite")
     return {
       ok: false,
-      text: "Ese equipo ya tiene 4 Responsables, el máximo. Avisale a Administración.",
+      text: "Ese equipo ya tiene 4 Responsables, el máximo. Avisale a Admin.",
       links: [],
     };
   if (code === "error")

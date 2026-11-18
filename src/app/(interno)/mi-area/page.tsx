@@ -38,7 +38,7 @@ import { dateLabel } from "@/lib/date-label";
 const blockRows = z.array(z.object({ blockKey: z.uuid(), name: z.string() }));
 const messages: Record<string, string> = {
   "ok=tarea": "Tarea guardada.",
-  "ok=borrada": "Tarea eliminada. Administración puede restaurarla.",
+  "ok=borrada": "Tarea eliminada. Admin puede restaurarla.",
   "ok=restaurada":
     "Tarea restaurada: vuelve a pendiente para revisar su estado.",
   "ok=cancelada": "Tarea cancelada. Se avisó a quienes la tenían.",
@@ -178,7 +178,7 @@ export default async function MyArea({
           {privileged && (
             <p className="muted">
               Ves todos los equipos porque sos{" "}
-              {ctx?.admin ? "Administración" : "Responsable de Programa"}.{" "}
+              {ctx?.admin ? "Admin" : "Responsable de Programa"}.{" "}
               {ownIds.has(area.id)
                 ? "Abrimos tu equipo; podés cambiar de equipo abajo."
                 : params.area
@@ -211,7 +211,7 @@ export default async function MyArea({
       {inboxFailed && (
         <p role="alert" className="notice error">
           No se pudo cargar la bandeja de borradores por aprobar. Recargá la
-          página; si sigue igual, avisale a un administrador.
+          página; si sigue igual, avisale a Admin.
         </p>
       )}
       <PendingReviews reviews={pendingReviews} />

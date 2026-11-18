@@ -425,7 +425,7 @@ export function PersonCreateForm({
                 />
                 <p id={`${id}-note-count`} className="muted">
                   {values.note.length}/{NOTE_MAX} caracteres. Solo la ven
-                  Administración, Programa y el Responsable del equipo.
+                  Admin, Programa y el Responsable del equipo.
                 </p>
                 {error("note")}
               </div>
@@ -443,7 +443,7 @@ export function PersonCreateForm({
                 >
                   <option value="">Ninguno</option>
                   <option value="consulta">Consulta</option>
-                  <option value="admin">Administrador</option>
+                  <option value="admin">Admin</option>
                 </select>
               </div>
               {selected.length > 0 && (

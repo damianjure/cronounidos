@@ -308,7 +308,7 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
       };
     case "swap_rejected":
       return {
-        title: "Planificación rechazó tu pedido de cambio",
+        title: "Programa rechazó tu pedido de cambio",
         detail: [p.role ?? p.activity, meeting].filter(Boolean).join(" · "),
       };
     case "live_message":

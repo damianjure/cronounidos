@@ -717,7 +717,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         : allDone
           ? canStartClose
             ? "Actividades finalizadas. Falta cerrar la reunión"
-            : "Actividades finalizadas. Falta que Programa o Administración cierre la reunión"
+            : "Actividades finalizadas. Falta que Programa o Admin cierre la reunión"
           : "En espera entre actividades";
   const overtime = focus.overtimeSeconds > 0;
   const status = timerStatus(focus);
@@ -980,7 +980,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 <h2>{heading}</h2>
                 {allDone && !canStartClose && (
                   <p className="muted" data-testid="live-all-done-note">
-                    Lo cierra el Responsable de Programa o un administrador.
+                    Lo cierra el Responsable de Programa o Admin.
                     Pedile a un líder que cierre la reunión.
                   </p>
                 )}
@@ -1669,7 +1669,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         !canStartClose &&
         !allDone && (
           <p className="muted" data-testid="live-lead-note">
-            Solo el Responsable de Programa o un administrador puede cerrar la
+            Solo el Responsable de Programa o Admin puede cerrar la
             reunión.
           </p>
         )}
@@ -1756,7 +1756,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           )}
           {snapshot.status === "ready" && !canStartClose ? (
             <p className="muted" data-testid="live-lead-note">
-              Solo el Responsable de Programa o un administrador puede iniciar
+              Solo el Responsable de Programa o Admin puede iniciar
               la reunión.
             </p>
           ) : snapshot.status === "ready" ? (

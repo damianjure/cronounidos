@@ -494,7 +494,7 @@ export default async function Songs({
             hint={
               canWrite
                 ? undefined
-                : "Probá con otra búsqueda o pedí a planificación que la agregue."
+                : "Probá con otra búsqueda o pedí a Programa que la agregue."
             }
             action={
               canWrite ? (
@@ -523,7 +523,7 @@ export default async function Songs({
         ) : (
           <EmptyState
             title="Todavía no hay canciones"
-            hint="Cuando planificación cargue la primera, la vas a ver acá."
+            hint="Cuando Programa cargue la primera, la vas a ver acá."
           />
         ))}
     </>

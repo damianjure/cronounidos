@@ -67,7 +67,7 @@ export default async function History({
           <p className="muted">
             Qué pasó y quién lo hizo, de lo más reciente a lo más antiguo.
             {admin.data
-              ? " Administración ve todo."
+              ? " Admin ve todo."
               : " Ves las acciones de tu equipo."}{" "}
             Es solo de consulta: nadie borra el historial desde la aplicación.
           </p>
