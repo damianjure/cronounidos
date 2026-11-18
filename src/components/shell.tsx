@@ -10,8 +10,7 @@ import { NoticeBell } from "./notice-bell";
 import { useDisplayMode } from "./display-mode";
 import { RouteArrival } from "./route-arrival";
 import { MenuDismiss } from "./menu-dismiss";
-import { isSectionActive } from "@/lib/schedule-list";
-import { menuGroups, navCrumbs, navigationFor } from "@/lib/nav";
+import { menuGroups, navCrumbs, navigationFor, ownsPath } from "@/lib/nav";
 import { useNavContext } from "./use-nav-context";
 import { navIcons as icons } from "./nav-icons";
 import { LogoutForm } from "./logout-form";
@@ -36,7 +35,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   // The deepest destination that owns the path is the current one, so
   // «Contenidos» (under /cronograma) does not light up «Cronograma» too.
   const owner = navigation.all
-    .filter((entry) => isSectionActive(path, entry.href))
+    .filter((entry) => ownsPath(entry, path))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
   const active = (href: string) =>
     href === owner ? ("page" as const) : undefined;

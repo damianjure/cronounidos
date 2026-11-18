@@ -36,6 +36,8 @@ export type NavItem = {
   href: string;
   label: string;
   readOnly?: boolean;
+  /** Other routes that belong to this destination (its tabs). */
+  alsoPaths?: string[];
 };
 
 /**
@@ -129,7 +131,8 @@ export function navigationFor(
     context.special !== "consulta";
   // Same audience as can_view_coverage. «Cobertura» carries the calendar as a
   // tab, so those roles do not also get «Calendario»; everyone else keeps it.
-  const coverage = producer || responsible;
+  const coverage =
+    producer || responsible || context.programLevel === "collaborator";
   const miArea = item("miArea", "/mi-area", "Mi equipo");
   const live = context.live
     ? item("enVivo", `/en-vivo/${context.live.meetingId}`, "En vivo")
@@ -161,7 +164,10 @@ export function navigationFor(
     ...(live ? [...(work.length >= 2 ? work.slice(0, -1) : work), live] : work),
   ];
   const rest: NavItem[] = present([
-    coverage && item("cobertura", "/cobertura", "Cobertura"),
+    coverage && {
+      ...item("cobertura", "/calendario", "Cobertura"),
+      alsoPaths: ["/cobertura"],
+    },
     !coverage && calendario,
     next,
     hasArea && miArea,
@@ -195,9 +201,14 @@ export function navigationFor(
 }
 
 // Breadcrumb for the desktop top bar: the deepest destination that owns the path.
+export function ownsPath(entry: NavItem, path: string) {
+  return [entry.href, ...(entry.alsoPaths ?? [])].some(
+    (base) => path === base || path.startsWith(`${base}/`),
+  );
+}
 export function navCrumbs(items: NavItem[], path: string) {
   const section = items
-    .filter((entry) => path === entry.href || path.startsWith(`${entry.href}/`))
+    .filter((entry) => ownsPath(entry, path))
     .sort((a, b) => b.href.length - a.href.length)[0];
   if (!section) return [];
   const crumbs = [{ label: section.label, href: section.href }];

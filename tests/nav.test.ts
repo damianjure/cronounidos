@@ -1,6 +1,11 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { menuGroups, navigationFor, type NavContext } from "@/lib/nav";
+import {
+  menuGroups,
+  navigationFor,
+  ownsPath,
+  type NavContext,
+} from "@/lib/nav";
 
 const ctx = (over: Partial<NavContext> = {}): NavContext => ({
   admin: false,
@@ -88,10 +93,23 @@ describe("navigationFor", () => {
       const nav = navigationFor(context);
       expect(keys(nav.all)).not.toContain("calendario");
       expect(nav.more.find((i) => i.key === "cobertura")).toMatchObject({
-        href: "/cobertura",
+        href: "/calendario",
         label: "Cobertura",
       });
     }
+  });
+  it("«Cobertura» abre en la pestaña Calendario y sigue marcada en las demás", () => {
+    const nav = navigationFor(ctx({ programLevel: "responsible" }));
+    const cobertura = nav.all.find((i) => i.key === "cobertura")!;
+    expect(cobertura.href).toBe("/calendario");
+    for (const path of ["/calendario", "/cobertura", "/cobertura/personas"])
+      expect(ownsPath(cobertura, path), path).toBe(true);
+    expect(ownsPath(cobertura, "/cronograma")).toBe(false);
+  });
+  it("un Colabora de Programa ve «Cobertura» (lo que la pantalla le muestra), no «Calendario»", () => {
+    const nav = navigationFor(ctx({ programLevel: "collaborator" }));
+    expect(keys(nav.all)).toContain("cobertura");
+    expect(keys(nav.all)).not.toContain("calendario");
   });
   it("En vivo takes the place of the last work item on a meeting day", () => {
     const href = "/en-vivo/m1";
@@ -265,7 +283,7 @@ describe("navigation role matrix", () => {
       }),
       primary: ["inicio", "respuestas", "cronograma", "miArea"],
       more: [
-        "calendario",
+        "cobertura",
         "repertorio",
         "notas",
         "canciones",

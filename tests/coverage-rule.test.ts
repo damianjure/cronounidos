@@ -1,7 +1,8 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   coverageColor,
   coveragePercent,
+  criticalChip,
   coverageProgress,
   matrixSummary,
   type MatrixRow,
@@ -53,4 +54,20 @@ it("calendar, matrix and positions bar agree on the same counts", () => {
     expect(calendar.color).toBe(bar.color);
     expect(calendar.percentage).toBe(bar.percent);
   }
+});
+
+// Recorrido 18/11/2026: la etiqueta del resumen del mes habla solo de los
+// puestos críticos, así que su color los sigue a ellos: rojo = falta alguno.
+describe("criticalChip", () => {
+  it("rojo y «Falta…» si falta algún crítico, verde y «Críticos confirmados» si no", () => {
+    expect(criticalChip(0)).toEqual({
+      text: "Críticos confirmados",
+      color: "green",
+    });
+    expect(criticalChip(1)).toEqual({ text: "Falta 1 crítico", color: "red" });
+    expect(criticalChip(3)).toEqual({
+      text: "Faltan 3 críticos",
+      color: "red",
+    });
+  });
 });
