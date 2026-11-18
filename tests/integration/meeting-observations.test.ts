@@ -53,6 +53,24 @@ describe("observación de la reunión", () => {
       ),
     ).toMatch(/Forbidden/);
   });
+  it("quien envía desde Programa o Admin no se avisa a sí misma, y la otra parte sí", async () => {
+    const count = async (user: number) =>
+      (
+        await db.query<{ c: number }>(
+          `select count(*)::int c from public.assignment_notifications where kind='meeting_observation' and meeting_id='${ids.meeting2}' and user_id='${id(user)}'`,
+        )
+      ).rows[0].c;
+    expect(await send(1, "Admin, reunión 2", null, ids.meeting2)).toBe(
+      "ALLOWED",
+    );
+    expect(await count(1)).toBe(0);
+    expect(await count(2)).toBe(1);
+    expect(await send(2, "Programa, reunión 2", null, ids.meeting2)).toBe(
+      "ALLOWED",
+    );
+    expect(await count(2)).toBe(1);
+    expect(await count(1)).toBe(1);
+  });
   it("el aviso va a Programa y Admin, no a quien la envía, y sin el texto", async () => {
     const n = await db.query<{ user_id: string }>(
       `select user_id from public.assignment_notifications where kind='meeting_observation' and meeting_id='${ids.meeting}'`,
