@@ -228,6 +228,29 @@ describe("assignment card: note, «Aún no lo sé» and its reminders", () => {
       ).toBe("ALLOWED");
     });
 
+    it("the functions patched for Puestos keep their grants, and anon reads nothing", async () => {
+      const priv = async (fn: string, role: string) =>
+        (
+          await x.w.db.query<{ ok: boolean }>(
+            `select has_function_privilege('${role}','${fn}','execute') ok`,
+          )
+        ).rows[0].ok;
+      for (const fn of [
+        "public.get_meeting_staffing(uuid)",
+        "public.get_block_staffing(uuid)",
+        "public.get_team_block_responsibles(uuid,uuid)",
+      ]) {
+        expect(await priv(fn, "anon")).toBe(false);
+        expect(await priv(fn, "authenticated")).toBe(true);
+      }
+      for (const fn of [
+        "private.send_assignment_reminders()",
+        "private.send_planner_unsure_notices()",
+        "private.expire_operational_notices(timestamptz)",
+      ])
+        expect(await priv(fn, "authenticated")).toBe(false);
+    });
+
     it("is refused on a closed meeting", async () => {
       const other = await staffed(36, P.musicCollab, x.teams.music);
       await x.w.db.exec(

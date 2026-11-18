@@ -19,7 +19,11 @@ begin
   insert into public.assignment_notifications
     (org_id, user_id, meeting_id, assignment_id, kind, payload_json)
   select p.org_id, rcpt.user_id, p.meeting_id, a.id, 'planner_unsure_pending',
-    p.payload || jsonb_build_object('daysLeft', coalesce(r.local_date, m.date) - today)
+    -- The published plan, not a draft: this notice is about what people were told.
+    p.payload || jsonb_build_object('daysLeft', coalesce(r.local_date, m.date) - today,
+      'title', coalesce(r.title, m.title),
+      'date', coalesce(r.local_date, m.date)::text,
+      'time', to_char(coalesce(r.start_local_time, m.start_local_time), 'HH24:MI'))
   from public.assignments a
   join public.meetings m on m.id = a.meeting_id
   join public.meeting_revisions r on r.id = m.published_revision_id

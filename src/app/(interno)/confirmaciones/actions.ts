@@ -98,10 +98,6 @@ export async function answerLiveReplacement(form: FormData) {
   redirect(error ? `${back}error=conflicto` : `${back}ok=1`);
 }
 
-/**
- * The manager's note on an assignment (who can assign for the team writes it;
- * the assigned person only reads it). An empty note clears it.
- */
 // Where the note form was used: Confirmaciones (default), Puestos or the team
 // editor. The destination is built here from validated ids, never taken from
 // the form as a URL.
@@ -121,6 +117,10 @@ function noteDestination(form: FormData, meetingId: string) {
       return { path: `/confirmaciones?meeting=${meetingId}`, ok: "ok=nota" };
   }
 }
+/**
+ * The manager's note on an assignment (who can assign for the team writes it;
+ * the assigned person only reads it). An empty note clears it.
+ */
 export async function setAssignmentNote(form: FormData) {
   const parsed = assignmentNoteRequest.safeParse({
     assignmentId: form.get("assignmentId"),
