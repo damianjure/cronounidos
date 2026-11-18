@@ -414,12 +414,12 @@ export default async function Dashboard({
         href: "#assignments-title",
       },
     pendingAreas > 0 && {
-      tag: "Áreas",
+      tag: "Equipos",
       label: `${pendingAreas} ${
-        pendingAreas === 1 ? "área pendiente" : "áreas pendientes"
+        pendingAreas === 1 ? "equipo pendiente" : "equipos pendientes"
       }`,
       action: "Ver",
-      description: "Ver áreas pendientes",
+      description: "Ver equipos pendientes",
       // «Áreas» now sits folded under «Después»: go straight to the work.
       href:
         firstPending && nextMeeting
@@ -617,13 +617,13 @@ export default async function Dashboard({
         {totalAreas > 0 && (
           <>
             <p className="home-next-areas">
-              Áreas listas {readyAreas} de {totalAreas}
+              Equipos listos {readyAreas} de {totalAreas}
               {readyAreas === 0 ? " · Sin empezar" : ""}
             </p>
             <div
               className="home-progress"
               role="progressbar"
-              aria-label="Áreas listas"
+              aria-label="Equipos listos"
               aria-valuemin={0}
               aria-valuemax={totalAreas}
               aria-valuenow={readyAreas}
@@ -639,7 +639,7 @@ export default async function Dashboard({
                 }
                 href={`/mi-area?area=${firstPending.teamId}&meeting=${nextMeeting.id}`}
               >
-                Completar áreas pendientes
+                Completar equipos pendientes
               </Link>
             )}
           </>
@@ -871,7 +871,7 @@ export default async function Dashboard({
                   ))}
                 </ul>
               ) : (
-                <p className="muted">Todavía no tenés un área asignada.</p>
+                <p className="muted">Sin equipo asignado.</p>
               )}
               {setup.length > 0 && (
                 <>
@@ -1033,7 +1033,7 @@ export default async function Dashboard({
             >
               <details open={!overview?.success || undefined}>
                 <summary>
-                  <h3 id="areas-title">Áreas</h3>
+                  <h3 id="areas-title">Equipos</h3>
                 </summary>
                 {overview?.success ? (
                   <ul className="home-chips">
@@ -1045,7 +1045,7 @@ export default async function Dashboard({
                   </ul>
                 ) : (
                   <p className="muted" role="status">
-                    No pudimos cargar el estado de las áreas. Probá de nuevo en
+                    No pudimos cargar el estado de los equipos. Probá de nuevo en
                     un rato.
                   </p>
                 )}

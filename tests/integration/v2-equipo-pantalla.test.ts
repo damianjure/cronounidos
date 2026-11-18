@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { U, World, id, org } from "../helpers/access-world";
 
-// V2 stage 2, S8: the data the «Equipo del área» screen reads. The screen shows
+// V2 stage 2, S8: the data the «Equipo» screen reads. The screen shows
 // the faculties of each Integrante and lets Programa open the teams it runs.
 let w: World;
 type Team = {

@@ -27,7 +27,7 @@ export function AreaPicker({
     <form method="get" className="area-picker">
       {areas.length > 1 && (
         <label className="field">
-          Área
+          Equipo
           <select
             name="area"
             defaultValue={area}

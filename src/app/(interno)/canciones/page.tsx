@@ -208,7 +208,7 @@ export default async function Songs({
         {flash}
         {addPanel}
         <p className="notice">
-          La biblioteca es para Producción, Admin y responsables de área. Las
+          La biblioteca es para Producción, Admin y responsables de equipo. Las
           canciones de tus actividades se ven desde su cronograma.
         </p>
       </>

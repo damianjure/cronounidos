@@ -79,7 +79,7 @@ export function responsibleResultMessage(code: string | undefined) {
         { href: "/avisos", label: "Ver el resumen en Avisos" },
         {
           href: "/mi-area/equipo",
-          label: "Revisar facultades en Equipo del área",
+          label: "Revisar facultades en Equipo",
         },
       ],
     };

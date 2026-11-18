@@ -43,7 +43,7 @@ export function accessSummary(
         (g.permission === p || g.permission === "administer"),
     );
   const view = ["Programa publicado"];
-  if (has("read_content")) view.push("Todas las áreas");
+  if (has("read_content")) view.push("Todos los equipos");
   else
     for (const t of teams)
       if (

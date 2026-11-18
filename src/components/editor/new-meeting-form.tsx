@@ -187,7 +187,7 @@ export function NewMeetingForm({
               Empezar vacías
             </label>
             <small>
-              Las tareas de las áreas se copian siempre, sin personas asignadas.
+              Las tareas de los equipos se copian siempre, sin personas asignadas.
             </small>
           </fieldset>
         )}

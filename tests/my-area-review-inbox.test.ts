@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { prerender } from "react-dom/static";
 
-// Slice 13 (S6, S7): Mi área shows the drafts waiting for approval to whoever
+// Slice 13 (S6, S7): Mi equipo shows the drafts waiting for approval to whoever
 // can publish, and the proposed tasks of the selected area.
 const m = vi.hoisted(() => ({
   access: vi.fn(),
@@ -197,7 +197,7 @@ it("shows a proposal read-only, without buttons, to who cannot decide", async ()
   const html = await render({ area: uid(11) });
   expect(html).toContain("Preparar el video");
   expect(html).toContain(
-    "Enviada por vos · en espera del Responsable del área",
+    "Enviada por vos · en espera del Responsable del equipo",
   );
   expect(html).not.toContain("Aceptar");
   expect(html).not.toContain("Rechazar");

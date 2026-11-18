@@ -74,7 +74,7 @@ it("picks area and meeting with two selects in a plain GET form", async () => {
   expect(html).toMatch(/<form[^>]*method="get"/);
   expect(html).toMatch(/<select[^>]*name="area"/);
   expect(html).toMatch(/<select[^>]*name="meeting"/);
-  expect(html).not.toContain('aria-label="Áreas"');
+  expect(html).not.toContain('aria-label="Equipos"');
   expect(html).not.toContain('aria-label="Reuniones"');
   expect(html).toContain("8 nov · Encuentro B");
 });
@@ -113,7 +113,7 @@ it("a person without tasks here is told so, not shown a failure", async () => {
   withPrep(() => ({ data: null, error: { message: "Forbidden" } }));
   const html = await render();
   expect(html).toContain("Sin tareas en esta reunión");
-  expect(html).not.toContain("No pudimos cargar tu área");
+  expect(html).not.toContain("No pudimos cargar tu equipo");
 });
 it.each([
   ["an RPC error", { data: null, error: { message: "timeout" } }],
@@ -121,7 +121,7 @@ it.each([
 ])("%s reads as a load failure, not as having no tasks", async (_, result) => {
   withPrep(() => result);
   const html = await render();
-  expect(html).toContain("No pudimos cargar tu área");
+  expect(html).toContain("No pudimos cargar tu equipo");
   expect(html).not.toContain("Sin tareas en esta reunión");
 });
 const task = (n: number, over: Record<string, unknown>) => ({
@@ -243,7 +243,7 @@ it("opens an administrator's own team first and explains why every area is liste
   ]);
   const html = await render();
   expect(html).toContain("Equipo · Música");
-  expect(html).toContain("Ves todas las áreas porque sos Administración");
+  expect(html).toContain("Ves todos los equipos porque sos Administración");
   expect(html).toMatch(/<select[^>]*name="area"/);
 });
 it("says which area it opened and how to change it when the privileged person has no team", async () => {
@@ -251,13 +251,13 @@ it("says which area it opened and how to change it when the privileged person ha
   const html = await render();
   expect(html).toContain("Equipo · Multimedia");
   expect(html).toContain(
-    "Ves todas las áreas porque sos Responsable de Programa",
+    "Ves todos los equipos porque sos Responsable de Programa",
   );
-  expect(html).toContain("Elegí otra en «Área»");
+  expect(html).toContain("Elegí otra en «Equipo»");
 });
 it("an Integrante gets no explanation: they only have their own areas", async () => {
   mount([{ teamId: uid(10), name: "Música", level: "collaborator" }]);
-  expect(await render()).not.toContain("Ves todas las áreas");
+  expect(await render()).not.toContain("Ves todos los equipos");
 });
 
 it("R-16: an overdue task wears an alert pill, a pending one does not", async () => {
@@ -280,7 +280,7 @@ it("R-25: with no upcoming meetings a person with two areas can still switch are
   m.meetings.mockReturnValue({ data: [], error: null });
   const html = await render();
   expect(html).toContain("No hay próximas reuniones para preparar");
-  expect(html).toContain('aria-label="Áreas"');
+  expect(html).toContain('aria-label="Equipos"');
   expect(html).toContain(`href="/mi-area?area=${uid(11)}"`);
   expect(html).toContain('aria-current="page"');
 });
@@ -289,5 +289,5 @@ it("R-25: a single area gets no switcher when there are no meetings", async () =
   mount([{ teamId: uid(10), name: "Media", level: "responsible" }]);
   m.meetings.mockReturnValue({ data: [], error: null });
   const html = await render();
-  expect(html).not.toContain('aria-label="Áreas"');
+  expect(html).not.toContain('aria-label="Equipos"');
 });

@@ -169,8 +169,8 @@ export default async function Editor({
       {query.creada === "1" && <FlashToast message="Borrador creado" />}
       {query.plantilla === "tareas" && (
         <p className="notice error" role="alert">
-          El borrador se creó, pero no se pudieron copiar las tareas de área de
-          la reunión habitual. Cargalas a mano desde Mi área.
+          El borrador se creó, pero no se pudieron copiar las tareas de equipo de
+          la reunión habitual. Cargalas a mano desde Mi equipo.
         </p>
       )}
       <MeetingEditor

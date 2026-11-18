@@ -157,7 +157,7 @@ export function PartsEditor({
                 />
               </label>
               <details>
-                <summary>Indicación por área</summary>
+                <summary>Indicación por equipo</summary>
                 {teams.map((t) => (
                   <label className="field" key={t.id}>
                     {t.name}

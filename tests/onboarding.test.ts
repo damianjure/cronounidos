@@ -84,7 +84,7 @@ it("personal steps: unknown data leaves the step out", () => {
 it("personal steps: a Responsable also invites the team, done with more than one member", () => {
   const one = personalSteps({ ...base, teamMembers: 1 }).at(-1);
   expect(one).toEqual({
-    label: "Invitar a tu equipo desde «Equipo del área»",
+    label: "Invitar a tu equipo desde «Equipo»",
     href: "/mi-area/equipo",
     done: false,
   });

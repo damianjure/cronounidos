@@ -39,7 +39,7 @@ describe("avisos de repertorio, material y pedidos", () => {
     expect(t.detail).toContain("Quitadas: Dos");
     expect(t.detail).toContain("Cambiadas: Uno");
   });
-  it("avisa al Responsable del área reiniciada qué cambió y a dónde ir", () => {
+  it("avisa al Responsable del equipo reiniciada qué cambió y a dónde ir", () => {
     const n = parse("area_reset", {
       team: "Multimedia",
       added: ["Tres"],

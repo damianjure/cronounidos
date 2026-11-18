@@ -29,7 +29,7 @@ describe("accessSummary", () => {
       teams,
     );
     expect(s).toMatchObject({ publish: true, conduct: true });
-    expect(s.view).toContain("Todas las áreas");
+    expect(s.view).toContain("Todos los equipos");
   });
   it("plan alone drafts but does not publish; publish needs plan too", () => {
     const only = (...permissions: string[]) =>

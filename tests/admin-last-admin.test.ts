@@ -123,7 +123,7 @@ it("fails closed when the grant cannot be read", async () => {
   expect(m.redirect).toHaveBeenCalledWith("/administracion?error=revocar");
 });
 
-it("no revoca un permiso derivado de un cargo de área (ADM-3)", async () => {
+it("no revoca un permiso derivado de un cargo de equipo (ADM-3)", async () => {
   const target = {
     ...grant(grantId, me, "assign", "team-1"),
     source: "area_role",

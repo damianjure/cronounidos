@@ -33,7 +33,7 @@ import {
 
 const messages: Record<string, string> = {
   equipo: "Equipo actualizado.",
-  quitada: "Persona quitada del área.",
+  quitada: "Persona quitada del equipo.",
   facultades: "Facultades guardadas.",
   "equipo-creado": "Equipo creado.",
   responsable:
@@ -42,9 +42,9 @@ const messages: Record<string, string> = {
   autorizado: "Autorización de Programa actualizada.",
 };
 
-export const metadata = { title: "Equipo del área" };
+export const metadata = { title: "Equipo" };
 
-/** U3 · Responsable «Equipo del área»: people with an account, Integrante. */
+/** U3 · Responsable «Equipo»: people with an account, Integrante. */
 export default async function AreaTeam({
   searchParams,
 }: {
@@ -69,7 +69,7 @@ export default async function AreaTeam({
   const result = await a.client.rpc("list_area_team", { p_team: area.teamId });
   const team = areaTeamSchema.safeParse(result.data);
   if (result.error || !team.success)
-    throw new Error("No se pudo cargar el equipo del área.");
+    throw new Error("No se pudo cargar el equipo.");
   const teamRequests = await loadTeamRequestInbox(
     a.client,
     a.orgId,
@@ -178,7 +178,7 @@ export default async function AreaTeam({
     <>
       <div className="page-heading">
         <div>
-          <h1>Equipo del área · {area.name}</h1>
+          <h1>Equipo · {area.name}</h1>
           <p className="muted">
             {t.canManageMembers
               ? "Podés sumar, cambiar o quitar personas que ya tienen cuenta y decidir qué puede hacer cada Integrante."
@@ -208,7 +208,7 @@ export default async function AreaTeam({
         </p>
       )}
       {managed.length > 1 && (
-        <nav aria-label="Áreas">
+        <nav aria-label="Equipos">
           <ul className="area-team-list">
             {managed.map((x) => (
               <li key={x.teamId}>
@@ -236,9 +236,9 @@ export default async function AreaTeam({
         canLink
       />
       <section className="panel" aria-labelledby="members-title">
-        <h2 id="members-title">Personas del área</h2>
+        <h2 id="members-title">Personas del equipo</h2>
         {t.members.length === 0 && (
-          <p className="muted">Todavía no hay personas en el área.</p>
+          <p className="muted">Todavía no hay personas en el equipo.</p>
         )}
         <ul className="member-list">
           {t.members.map((m) => (
@@ -274,9 +274,9 @@ export default async function AreaTeam({
               )}
               {m.level === "collaborator" && t.canManageMembers && (
                 <details>
-                  <summary>Quitar del área</summary>
+                  <summary>Quitar del equipo</summary>
                   <p className="muted">
-                    {m.name} deja de ver el área y pierde{" "}
+                    {m.name} deja de ver el equipo y pierde{" "}
                     {m.faculties.length === 1
                       ? "su facultad activa"
                       : `sus ${m.faculties.length} facultades activas`}
@@ -287,7 +287,7 @@ export default async function AreaTeam({
                     <input type="hidden" name="team" value={area.teamId} />
                     <input type="hidden" name="user" value={m.userId} />
                     <SubmitButton variant="outline">
-                      Confirmar: quitar a {m.name} del área
+                      Confirmar: quitar a {m.name} del equipo
                     </SubmitButton>
                   </form>
                 </details>
@@ -387,7 +387,7 @@ export default async function AreaTeam({
                 </select>
               </label>
               <input type="hidden" name="level" value="collaborator" />
-              <SubmitButton>Sumar al área</SubmitButton>
+              <SubmitButton>Sumar al equipo</SubmitButton>
             </form>
           )}
         </section>

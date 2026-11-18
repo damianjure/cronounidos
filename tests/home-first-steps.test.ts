@@ -164,7 +164,7 @@ it("Responsable con un solo miembro: ve invitar al equipo", async () => {
     areas: [{ teamId: T1, name: "Música", level: "responsible" }],
   });
   const t = await render();
-  expect(t).toContain("Invitar a tu equipo desde «Equipo del área»");
+  expect(t).toContain("Invitar a tu equipo desde «Equipo»");
 });
 
 it("Responsable con equipo armado: el paso se marca solo", async () => {

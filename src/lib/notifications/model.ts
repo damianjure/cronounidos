@@ -335,7 +335,7 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
     }
     case "area_reset":
       return {
-        title: `${p.team ?? "Tu área"} volvió a Pendiente por un cambio de repertorio`,
+        title: `${p.team ?? "Tu equipo"} volvió a Pendiente por un cambio de repertorio`,
         detail: [
           list("Agregadas", p.added),
           list("Quitadas", p.removed),
