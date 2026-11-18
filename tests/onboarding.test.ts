@@ -13,7 +13,7 @@ it("lists the first-use steps in order with links and completion", () => {
     ["Cargar a las personas", false, "/personas?view=personas"],
     ["Definir los roles de cada equipo", false, "/personas?view=equipos"],
     ["Preparar la primera reunión", false, "/cronograma/nueva"],
-    ["Invitar a tu equipo a Crono US", false, "/administracion"],
+    ["Invitar a tu equipo a Crono US", false, "/personas?view=invitaciones"],
   ]);
 });
 it("is complete once every step is done", () => {
@@ -33,7 +33,7 @@ it("starts with linking the account, done once the account has a person", () => 
   const todo = onboardingSteps(counts, { linked: false });
   expect(todo[0]).toEqual({
     label: "Vincular tu cuenta a tu persona",
-    href: "/disponibilidad",
+    href: "/respuestas?tab=disponibilidad",
     done: false,
   });
   expect(onboardingSteps(counts, { linked: true })[0].done).toBe(true);
@@ -62,9 +62,13 @@ it("personal steps: links, answers and availability, each with its own link", ()
     pendingDates: 1,
   });
   expect(s.map((x) => [x.label, x.done, x.href])).toEqual([
-    ["Vincular tu cuenta a tu persona", false, "/disponibilidad"],
-    ["Responder tus asignaciones", false, "/confirmaciones"],
-    ["Responder tu disponibilidad", false, "/disponibilidad"],
+    [
+      "Vincular tu cuenta a tu persona",
+      false,
+      "/respuestas?tab=disponibilidad",
+    ],
+    ["Responder tus asignaciones", false, "/respuestas?tab=confirmar"],
+    ["Responder tu disponibilidad", false, "/respuestas?tab=disponibilidad"],
   ]);
 });
 it("personal steps: unknown data leaves the step out", () => {

@@ -1,5 +1,6 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { navigationFor, type NavContext } from "@/lib/nav";
+import { menuGroups, navigationFor, type NavContext } from "@/lib/nav";
 
 const ctx = (over: Partial<NavContext> = {}): NavContext => ({
   admin: false,
@@ -15,159 +16,113 @@ const area = (level: "responsible" | "collaborator") => ({
   level,
 });
 
+const live = { meetingId: "m1" };
+const keys = (items: { key: string }[]) => items.map((i) => i.key);
+
 describe("navigationFor", () => {
-  it("preserves the legacy fallback when access is unspecified", () => {
-    expect(labels(navigationFor(null).all)).toEqual([
+  it("falls back to the common menu when the roles are unknown", () => {
+    const nav = navigationFor(null);
+    expect(labels(nav.primary)).toEqual(["Inicio", "Respuestas", "Cronograma"]);
+    expect(labels(nav.all)).toEqual([
       "Inicio",
+      "Respuestas",
       "Cronograma",
       "Calendario",
+      "Música por reunión",
+      "Notas y pedidos",
+      "Canciones",
       "Personas y equipos",
-      "Confirmaciones",
-      "Feedback",
-      "Configuración",
+      "Mi cuenta",
     ]);
   });
-  it("shows no internal navigation to a visitor", () => {
-    const nav = navigationFor(null, "anonymous");
-    expect(nav.all).toEqual([]);
-    expect(nav.primary).toEqual([]);
-    expect(nav.more).toEqual([]);
+  it("shows no internal navigation unless the person is approved", () => {
+    for (const access of [
+      "anonymous",
+      "pending",
+      "loading",
+      "unavailable",
+    ] as const)
+      expect(navigationFor(null, access)).toEqual({
+        access,
+        primary: [],
+        more: [],
+        all: [],
+      });
   });
-  it("shows only public agenda and sign-out navigation to a pending member", () => {
-    const nav = navigationFor(null, "pending");
-    expect(nav.all).toEqual([]);
-    expect(nav.primary).toEqual([]);
-    expect(nav.more).toEqual([]);
-    expect(nav.access).toBe("pending");
-  });
-  it("gives a plain member no Mi área, Personas or Administración", () => {
-    const nav = navigationFor(ctx());
-    const all = labels(nav.all);
-    expect(all).not.toContain("Mi equipo");
-    expect(all).not.toContain("Personas y equipos");
-    expect(all).not.toContain("Administración");
-    expect(all).toContain("Confirmaciones");
-  });
-  it("keeps Cronograma in the bottom bar for a Responsable, next to Mi equipo", () => {
-    const nav = navigationFor(ctx({ areas: [area("responsible")] }));
-    expect(labels(nav.primary)).toEqual([
-      "Inicio",
-      "Cronograma",
-      "Mi equipo",
-      "Calendario",
-    ]);
-    expect(labels(nav.all)).toContain("Mi equipo");
-  });
-  it.each(["collaborator"] as const)(
-    "gives an Integrante (%s) the short menu: no Cronograma, Confirmaciones or Pedidos",
-    (level) => {
-      const nav = navigationFor(ctx({ areas: [area(level)] }));
-      expect(labels(nav.primary)).toEqual([
-        "Inicio",
-        "Mi equipo",
-        "Calendario",
+  it("puts Respuestas second in the bottom bar for every role", () => {
+    for (const context of [
+      ctx(),
+      ctx({ admin: true }),
+      ctx({ programLevel: "responsible" }),
+      ctx({ areas: [area("responsible")] }),
+      ctx({ areas: [area("collaborator")] }),
+      ctx({ special: "consulta" }),
+    ])
+      expect(navigationFor(context).primary.slice(0, 2)).toMatchObject([
+        { key: "inicio", href: "/inicio" },
+        { key: "respuestas", href: "/respuestas" },
       ]);
-      expect(labels(nav.all)).toEqual([
-        "Inicio",
-        "Mi equipo",
-        "Calendario",
-        ...(level === "collaborator" ? ["Personas y equipos"] : []),
-        "Biblioteca de canciones",
-        "Repertorio y material",
-        "Notas entre equipos",
-        "Disponibilidad",
-        "Feedback",
-        "Configuración",
-      ]);
-    },
-  );
-  it("does not shorten the menu of a Consulta account that also has an area", () => {
-    const nav = navigationFor(
-      ctx({ special: "consulta", areas: [area("collaborator")] }),
-    );
-    expect(labels(nav.all)).toContain("Cronograma");
-    expect(labels(nav.all)).toContain("Confirmaciones");
   });
-  it("shows the Programa Responsable Personas, read-only, and no Administración", () => {
-    const nav = navigationFor(ctx({ programLevel: "responsible" }));
-    const personas = nav.all.find((i) => i.key === "personas");
-    expect(personas).toMatchObject({ readOnly: true });
-    expect(labels(nav.all)).not.toContain("Administración");
-    expect(labels(nav.primary)).toEqual(["Inicio", "Cronograma", "Pedidos"]);
+  it("never offers more than four bottom-bar tabs, with or without a live meeting", () => {
+    for (const liveNow of [undefined, live])
+      for (const context of [
+        ctx({ admin: true, areas: [area("responsible")] }),
+        ctx({ areas: [area("responsible")] }),
+        ctx({ areas: [area("collaborator")] }),
+        ctx({ special: "consulta" }),
+        ctx({ programLevel: "collaborator", areas: [area("collaborator")] }),
+      ])
+        expect(
+          navigationFor({ ...context, live: liveNow }).primary.length,
+        ).toBeLessThanOrEqual(4);
   });
-  it("gives a Programa Colabora Cronograma and Personas, but not Administración", () => {
-    const nav = navigationFor(
-      ctx({
-        programLevel: "collaborator",
-        areas: [{ ...area("collaborator"), name: "Programa" }],
-      }),
-    );
-    const all = labels(nav.all);
-    expect(all).toContain("Cronograma");
-    expect(all).toContain("Mi equipo");
-    expect(all).toContain("Personas y equipos");
-    expect(all).not.toContain("Administración");
-  });
-  it("lets Admin manage Personas and see Administración", () => {
-    const nav = navigationFor(ctx({ admin: true, special: "admin" }));
-    expect(nav.all.find((i) => i.key === "personas")?.readOnly).toBe(false);
-    expect(labels(nav.all)).toContain("Administración");
-  });
-  it("adds tabs when someone has several roles", () => {
-    const nav = navigationFor(
-      ctx({ programLevel: "responsible", areas: [area("responsible")] }),
-    );
-    expect(labels(nav.all)).toEqual(
-      expect.arrayContaining(["Mi equipo", "Personas y equipos"]),
-    );
-  });
-  it("Consulta only sees the common menu", () => {
-    expect(labels(navigationFor(ctx({ special: "consulta" })).all)).toEqual(
-      labels(navigationFor(ctx()).all),
-    );
-  });
-  it("sends everything outside the bottom bar to Más, with no duplicates", () => {
-    const nav = navigationFor(
-      ctx({ admin: true, areas: [area("responsible")] }),
-    );
-    const keys = [...nav.primary, ...nav.more].map((i) => i.key);
-    expect(new Set(keys).size).toBe(keys.length);
-    expect(keys.sort()).toEqual(nav.all.map((i) => i.key).sort());
-  });
-  it("never offers more than four bottom-bar tabs besides Más", () => {
+  it("keeps Calendario in the bar for an Integrante and sends it to Cobertura for the rest", () => {
     expect(
-      navigationFor(
-        ctx({
-          admin: true,
-          areas: [area("responsible")],
-          live: { meetingId: "m1" },
-        }),
-      ).primary.length,
-    ).toBeLessThanOrEqual(4);
+      keys(navigationFor(ctx({ areas: [area("collaborator")] })).primary),
+    ).toEqual(["inicio", "respuestas", "miArea", "calendario"]);
+    for (const context of [
+      ctx({ admin: true }),
+      ctx({ programLevel: "responsible" }),
+      ctx({ areas: [area("responsible")] }),
+    ]) {
+      const nav = navigationFor(context);
+      expect(keys(nav.all)).not.toContain("calendario");
+      expect(nav.more.find((i) => i.key === "cobertura")).toMatchObject({
+        href: "/cobertura",
+        label: "Cobertura",
+      });
+    }
   });
-  it("gives Admin Personas in the bottom bar and Mi área first in Más", () => {
-    const nav = navigationFor(
-      ctx({ admin: true, special: "admin", areas: [area("responsible")] }),
-    );
-    expect(labels(nav.primary)).toEqual([
-      "Inicio",
-      "Cronograma",
-      "Personas y equipos",
+  it("En vivo takes the place of the last work item on a meeting day", () => {
+    const href = "/en-vivo/m1";
+    expect(
+      navigationFor(ctx({ areas: [area("collaborator")], live })).primary,
+    ).toMatchObject([
+      { key: "inicio" },
+      { key: "respuestas" },
+      { key: "miArea" },
+      { key: "enVivo", href },
     ]);
-    expect(nav.more[0]?.label).toBe("Mi equipo");
-  });
-  it("puts En vivo in the bar on a meeting day for Producción and Admin", () => {
+    expect(
+      navigationFor(ctx({ areas: [area("responsible")], live })).primary,
+    ).toMatchObject([
+      { key: "inicio" },
+      { key: "respuestas" },
+      { key: "cronograma" },
+      { key: "enVivo", href },
+    ]);
     for (const roles of [
       { programLevel: "responsible" as const },
       { admin: true },
     ]) {
-      const nav = navigationFor(ctx({ ...roles, live: { meetingId: "m1" } }));
-      expect(nav.primary[2]).toMatchObject({
-        key: "enVivo",
-        label: "En vivo",
-        href: "/en-vivo/m1",
-      });
-      expect(labels(nav.all)).not.toContain("Próxima");
+      const nav = navigationFor(ctx({ ...roles, live }));
+      expect(keys(nav.primary)).toEqual([
+        "inicio",
+        "respuestas",
+        "cronograma",
+        "enVivo",
+      ]);
+      expect(keys(nav.all)).not.toContain("proxima");
     }
   });
   it("offers Próxima in Más on other days: live if published, editor if draft", () => {
@@ -177,165 +132,249 @@ describe("navigationFor", () => {
         next: { meetingId: "m2", published: true },
       }),
     );
-    expect(labels(published.primary)).not.toContain("En vivo");
-    expect(published.more.slice(0, 4)).toEqual([
-      expect.objectContaining({ label: "Calendario" }),
-      expect.objectContaining({ label: "Matriz de cobertura" }),
-      expect.objectContaining({ label: "Confirmaciones" }),
-      expect.objectContaining({ label: "Próxima", href: "/en-vivo/m2" }),
-    ]);
+    expect(published.more.find((i) => i.key === "proxima")?.href).toBe(
+      "/en-vivo/m2",
+    );
     const draft = navigationFor(
       ctx({ admin: true, next: { meetingId: "m3", published: false } }),
     );
     expect(draft.all.find((i) => i.key === "proxima")?.href).toBe(
       "/cronograma/m3",
     );
+    expect(
+      keys(navigationFor(ctx({ areas: [area("collaborator")] })).all),
+    ).not.toContain("proxima");
   });
-  it("shows En vivo to any member on a meeting day, keeping Calendario otherwise", () => {
-    const day = navigationFor(
-      ctx({ areas: [area("collaborator")], live: { meetingId: "m1" } }),
+  it("renames «Repertorio y material» to «Música por reunión», in the Reuniones group", () => {
+    const nav = navigationFor(ctx({ admin: true }));
+    expect(nav.all.find((i) => i.key === "repertorio")).toMatchObject({
+      href: "/repertorio",
+      label: "Música por reunión",
+    });
+    expect(labels(nav.all)).not.toContain("Repertorio y material");
+    expect(menuGroups.find((g) => g.keys.includes("repertorio"))?.title).toBe(
+      "Reuniones",
     );
-    expect(labels(day.primary)).toEqual(["Inicio", "Mi equipo", "En vivo"]);
-    expect(day.primary.find((i) => i.key === "enVivo")?.href).toBe(
-      "/en-vivo/m1",
-    );
-    const responsible = navigationFor(
-      ctx({ areas: [area("responsible")], live: { meetingId: "m1" } }),
-    );
-    expect(labels(responsible.primary)).toEqual([
-      "Inicio",
-      "Cronograma",
-      "Mi equipo",
-      "En vivo",
-    ]);
-    const other = navigationFor(ctx({ areas: [area("collaborator")] }));
-    expect(labels(other.primary)).toEqual([
-      "Inicio",
-      "Mi equipo",
-      "Calendario",
-    ]);
-    expect(labels(other.all)).not.toContain("Próxima");
+  });
+  it("points the repointed screens at their new routes", () => {
+    const nav = navigationFor(ctx({ admin: true }));
+    const href = (key: string) => nav.all.find((i) => i.key === key)?.href;
+    expect(href("respuestas")).toBe("/respuestas");
+    expect(href("personas")).toBe("/personas");
+    expect(href("cuenta")).toBe("/cuenta");
+    expect(href("notas")).toBe("/notas");
+    expect(href("administracion")).toBe("/administracion/reportes");
+  });
+  it("never lists the retired entries or the public agenda", () => {
+    const old = [
+      "/confirmaciones",
+      "/disponibilidad",
+      "/feedback",
+      "/configuracion",
+      "/pedidos",
+      "/completar-perfil",
+      "/",
+    ];
+    for (const context of [
+      null,
+      ctx(),
+      ctx({ admin: true, special: "admin" }),
+      ctx({ programLevel: "responsible" }),
+      ctx({ areas: [area("responsible")] }),
+      ctx({ areas: [area("collaborator")] }),
+    ]) {
+      const nav = navigationFor(context);
+      for (const entry of nav.all) {
+        expect(old).not.toContain(entry.href);
+        expect(entry.label).not.toMatch(/Agenda pública|Planificación/);
+      }
+    }
+  });
+  it("lets only Admin see Administración and manage Personas", () => {
+    const admin = navigationFor(ctx({ admin: true, special: "admin" }));
+    expect(admin.all.find((i) => i.key === "personas")?.readOnly).toBe(false);
+    expect(keys(admin.all)).toContain("administracion");
+    const producer = navigationFor(ctx({ programLevel: "responsible" }));
+    expect(producer.all.find((i) => i.key === "personas")?.readOnly).toBe(true);
+    expect(keys(producer.all)).not.toContain("administracion");
+  });
+  it("shows Contenidos only to whoever can edit meetings", () => {
+    for (const context of [
+      ctx({ admin: true }),
+      ctx({ programLevel: "responsible" }),
+      ctx({ programLevel: "collaborator", areas: [area("collaborator")] }),
+    ])
+      expect(keys(navigationFor(context).all)).toContain("contenidos");
+    for (const context of [
+      ctx(),
+      ctx({ special: "consulta" }),
+      ctx({ areas: [area("responsible")] }),
+      ctx({ areas: [area("collaborator")] }),
+    ])
+      expect(keys(navigationFor(context).all)).not.toContain("contenidos");
+  });
+  it("names the entre-equipos screen by what the person can use", () => {
+    const name = (c: NavContext) =>
+      navigationFor(c).all.find((i) => i.key === "notas")?.label;
+    expect(name(ctx({ areas: [area("collaborator")] }))).toBe("Notas");
+    expect(name(ctx({ admin: true }))).toBe("Notas y pedidos");
+    expect(name(ctx({ areas: [area("responsible")] }))).toBe("Notas y pedidos");
   });
 });
 
 // One table for every role, so a menu change shows up as a single, reviewable
 // diff. Roles never grant access here; pages and RPCs still enforce their rules.
 describe("navigation role matrix", () => {
-  const common = [
-    "confirmaciones",
-    "canciones",
-    "repertorio",
-    "pedidos",
-    "disponibilidad",
-    "feedback",
-    "configuracion",
-  ];
-  // A Responsable reads their own team in Personas (owner decision 3, 04/11/2026).
-  const responsible = {
-    primary: ["inicio", "cronograma", "miArea", "calendario"],
-    more: [
-      "cobertura",
-      "confirmaciones",
-      "personas",
-      ...common
-        .filter((k) => k !== "confirmaciones")
-        .flatMap((k) =>
-          k === "pedidos"
-            ? [k, "notas"]
-            : k === "configuracion"
-              ? ["historial", k]
-              : [k],
-        ),
-    ],
-    personasReadOnly: true,
-  };
-  const integrante = {
-    primary: ["inicio", "miArea", "calendario"],
-    more: [
-      "canciones",
-      "repertorio",
-      "notas",
-      "disponibilidad",
-      "feedback",
-      "configuracion",
-    ],
-  };
   it.each([
     {
       role: "Admin",
       context: ctx({ admin: true, special: "admin" }),
-      primary: ["inicio", "cronograma", "personas"],
+      primary: ["inicio", "respuestas", "cronograma"],
       more: [
-        "calendario",
         "cobertura",
-        "confirmaciones",
-        "canciones",
         "repertorio",
-        "pedidos",
         "notas",
-        "disponibilidad",
-        "feedback",
+        "canciones",
+        "contenidos",
+        "personas",
         "administracion",
-        "configuracion",
+        "cuenta",
       ],
       personasReadOnly: false,
     },
     {
-      role: "Producción",
+      role: "Programa Responsable",
       context: ctx({ programLevel: "responsible" }),
-      primary: ["inicio", "cronograma", "pedidos"],
+      primary: ["inicio", "respuestas", "cronograma"],
       more: [
-        "calendario",
         "cobertura",
-        "confirmaciones",
-        "personas",
-        "canciones",
         "repertorio",
         "notas",
-        "disponibilidad",
-        "feedback",
-        "configuracion",
+        "canciones",
+        "contenidos",
+        "personas",
+        "cuenta",
+      ],
+      personasReadOnly: true,
+    },
+    {
+      role: "Programa Colabora",
+      context: ctx({
+        programLevel: "collaborator",
+        areas: [{ ...area("collaborator"), name: "Programa" }],
+      }),
+      primary: ["inicio", "respuestas", "cronograma", "miArea"],
+      more: [
+        "calendario",
+        "repertorio",
+        "notas",
+        "canciones",
+        "contenidos",
+        "personas",
+        "cuenta",
       ],
       personasReadOnly: true,
     },
     {
       role: "Consulta",
       context: ctx({ special: "consulta" }),
-      primary: ["inicio", "cronograma", "calendario"],
-      more: common,
+      primary: ["inicio", "respuestas", "cronograma", "calendario"],
+      more: ["repertorio", "notas", "canciones", "cuenta"],
     },
     {
-      role: "Responsable",
+      role: "Responsable de equipo",
       context: ctx({ areas: [area("responsible")] }),
-      ...responsible,
+      primary: ["inicio", "respuestas", "cronograma", "miArea"],
+      more: [
+        "cobertura",
+        "repertorio",
+        "notas",
+        "canciones",
+        "personas",
+        "historial",
+        "cuenta",
+      ],
+      personasReadOnly: true,
     },
     {
-      role: "Colabora",
+      role: "Integrante (Colabora)",
       context: ctx({ areas: [area("collaborator")] }),
-      ...integrante,
-      more: ["personas", ...integrante.more],
+      primary: ["inicio", "respuestas", "miArea", "calendario"],
+      more: ["repertorio", "notas", "canciones", "personas", "cuenta"],
       personasReadOnly: true,
+    },
+    {
+      role: "Sin rol",
+      context: ctx(),
+      primary: ["inicio", "respuestas", "cronograma", "calendario"],
+      more: ["repertorio", "notas", "canciones", "cuenta"],
     },
   ])(
     "$role sees exactly its menu",
     ({ context, primary, more, personasReadOnly }) => {
       const nav = navigationFor(context, "approved");
-      expect(nav.primary.map((i) => i.key)).toEqual(primary);
-      expect(nav.more.map((i) => i.key)).toEqual(more);
-      expect(nav.all.map((i) => i.key)).toEqual([...primary, ...more]);
+      expect(keys(nav.primary)).toEqual(primary);
+      expect(keys(nav.more)).toEqual(more);
+      expect(keys(nav.all)).toEqual([...primary, ...more]);
       const personas = nav.all.find((i) => i.key === "personas");
       if (personasReadOnly === undefined) expect(personas).toBeUndefined();
       else expect(personas?.readOnly).toBe(personasReadOnly);
-      expect(nav.all.some((i) => i.key === "administracion")).toBe(
-        context.admin,
+      expect(keys(nav.all).includes("administracion")).toBe(context.admin);
+    },
+  );
+  it("sends everything outside the bottom bar to Más, with no duplicates", () => {
+    const nav = navigationFor(
+      ctx({ admin: true, areas: [area("responsible")] }),
+    );
+    const all = [...nav.primary, ...nav.more].map((i) => i.key);
+    expect(new Set(all).size).toBe(all.length);
+    expect(all).toEqual(nav.all.map((i) => i.key));
+  });
+});
+
+// Nothing in the menu may point to a page that does not exist, and every key
+// belongs to exactly one group (the sidebar and «Más» draw from the same list).
+describe("navigation destinations", () => {
+  const exists = (href: string) => {
+    const segments = href.split("?")[0].split("/").filter(Boolean);
+    const options = (prefix: string, rest: string[]): boolean => {
+      if (!rest.length) return existsSync(`${prefix}/page.tsx`);
+      const [head, ...tail] = rest;
+      return [head, "[id]"].some(
+        (name) =>
+          existsSync(`${prefix}/${name}`) && options(`${prefix}/${name}`, tail),
       );
-    },
-  );
-  it.each(["anonymous", "pending", "loading", "unavailable"] as const)(
-    "%s sees no internal navigation",
-    (access) => {
-      const nav = navigationFor(ctx({ admin: true }), access);
-      expect(nav).toEqual({ access, primary: [], more: [], all: [] });
-    },
-  );
+    };
+    return ["src/app", "src/app/(interno)"].some((root) =>
+      options(root, segments),
+    );
+  };
+  const everyone = [
+    ctx({ admin: true, special: "admin", live, areas: [area("responsible")] }),
+    ctx({
+      programLevel: "responsible",
+      next: { meetingId: "m2", published: false },
+    }),
+    ctx({
+      programLevel: "responsible",
+      next: { meetingId: "m2", published: true },
+    }),
+    ctx({ programLevel: "collaborator", areas: [area("collaborator")] }),
+    ctx({ areas: [area("responsible")] }),
+    ctx({ areas: [area("collaborator")] }),
+    ctx({ special: "consulta" }),
+    ctx(),
+  ];
+  it("every link of every role is an existing page", () => {
+    for (const context of [null, ...everyone])
+      for (const entry of navigationFor(context).all)
+        expect(exists(entry.href), `${entry.label} → ${entry.href}`).toBe(true);
+  });
+  it("every key is in exactly one group", () => {
+    const grouped = menuGroups.flatMap((g) => g.keys);
+    expect(new Set(grouped).size).toBe(grouped.length);
+    for (const context of [null, ...everyone])
+      for (const entry of navigationFor(context).all)
+        expect(grouped).toContain(entry.key);
+  });
 });

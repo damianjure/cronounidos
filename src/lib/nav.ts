@@ -16,23 +16,21 @@ export type NavContext = {
 };
 export type NavKey =
   | "inicio"
+  | "respuestas"
   | "miArea"
   | "enVivo"
   | "proxima"
   | "cronograma"
   | "calendario"
   | "cobertura"
-  | "personas"
-  | "confirmaciones"
-  | "canciones"
   | "repertorio"
-  | "pedidos"
   | "notas"
-  | "disponibilidad"
-  | "feedback"
+  | "canciones"
+  | "contenidos"
+  | "personas"
   | "historial"
   | "administracion"
-  | "configuracion";
+  | "cuenta";
 export type NavItem = {
   key: NavKey;
   href: string;
@@ -40,28 +38,46 @@ export type NavItem = {
   readOnly?: boolean;
 };
 
+/**
+ * The groups of the sidebar and of «Más», in one place so both agree. Every
+ * NavKey sits in exactly one group; a group with nothing to show for a role is
+ * not drawn. «Agenda pública» is not here: it left the menu (its page stays).
+ */
+export const menuGroups: { title: string; keys: NavKey[] }[] = [
+  {
+    title: "Reuniones",
+    keys: [
+      "inicio",
+      "respuestas",
+      "cronograma",
+      "enVivo",
+      "cobertura",
+      "calendario",
+      "proxima",
+      "miArea",
+      "repertorio",
+    ],
+  },
+  { title: "Entre equipos", keys: ["notas"] },
+  { title: "Biblioteca", keys: ["canciones", "contenidos"] },
+  { title: "Personas", keys: ["personas", "historial"] },
+  { title: "Cuenta", keys: ["administracion", "cuenta"] },
+];
+
 const item = (
   key: NavKey,
   href: string,
   label: string,
   readOnly?: boolean,
-) => ({
+): NavItem => ({
   key,
   href,
   label,
   ...(readOnly === undefined ? {} : { readOnly }),
 });
-
-// What every signed-in person has, and what an unknown role falls back to.
-const legacy: NavItem[] = [
-  item("inicio", "/inicio", "Inicio"),
-  item("cronograma", "/cronograma", "Cronograma"),
-  item("calendario", "/calendario", "Calendario"),
-  item("personas", "/personas", "Personas y equipos"),
-  item("confirmaciones", "/confirmaciones", "Confirmaciones"),
-  item("feedback", "/feedback", "Feedback"),
-  item("configuracion", "/configuracion", "Configuración"),
-];
+const inicio = () => item("inicio", "/inicio", "Inicio");
+const respuestas = () => item("respuestas", "/respuestas", "Respuestas");
+const cuenta = () => item("cuenta", "/cuenta", "Mi cuenta");
 
 /** Admin or Programa Responsable: the roles that replaced Producción. */
 export const isProducer = (
@@ -79,21 +95,23 @@ export function navigationFor(
   access: NavAccess = "approved",
 ) {
   if (access !== "approved") return { access, primary: [], more: [], all: [] };
-  if (!context)
-    return {
-      access,
-      primary: legacy.slice(0, 3),
-      // «Más» always offered the library and availability, even if the sidebar did not.
-      more: [
-        ...legacy.slice(3),
-        item("canciones", "/canciones", "Biblioteca de canciones"),
-        item("repertorio", "/repertorio", "Repertorio y material"),
-        item("pedidos", "/pedidos", "Pedidos"),
-        item("notas", "/notas", "Notas entre equipos"),
-        item("disponibilidad", "/disponibilidad", "Disponibilidad"),
-      ],
-      all: legacy,
-    };
+  const present = <T>(entries: (T | null | false)[]) =>
+    entries.filter(Boolean) as T[];
+  const calendario = item("calendario", "/calendario", "Calendario");
+  const crono = item("cronograma", "/cronograma", "Cronograma");
+  if (!context) {
+    // Unknown roles (a failed lookup): the common menu, nothing role-specific.
+    const primary = [inicio(), respuestas(), crono];
+    const more = [
+      calendario,
+      item("repertorio", "/repertorio", "Música por reunión"),
+      item("notas", "/notas", "Notas y pedidos"),
+      item("canciones", "/canciones", "Canciones"),
+      item("personas", "/personas", "Personas y equipos"),
+      cuenta(),
+    ];
+    return { access, primary, more, all: [...primary, ...more] };
+  }
   const producer = isProducer(context);
   // A Programa Colabora edits the schedule, so Cronograma stays in the menu.
   const programStaff =
@@ -109,26 +127,14 @@ export function navigationFor(
     !responsible &&
     !programStaff &&
     context.special !== "consulta";
-  const crono = item("cronograma", "/cronograma", "Cronograma");
-  const calendario = item("calendario", "/calendario", "Calendario");
-  const confirmaciones = item(
-    "confirmaciones",
-    "/confirmaciones",
-    "Confirmaciones",
-  );
-  const pedidos = item("pedidos", "/pedidos", "Pedidos");
-  const notas = item("notas", "/notas", "Notas entre equipos");
-  const personas = item(
-    "personas",
-    "/personas",
-    "Personas y equipos",
-    !context.admin,
-  );
+  // Same audience as can_view_coverage. «Cobertura» carries the calendar as a
+  // tab, so those roles do not also get «Calendario»; everyone else keeps it.
+  const coverage = producer || responsible;
   const miArea = item("miArea", "/mi-area", "Mi equipo");
   const live = context.live
     ? item("enVivo", `/en-vivo/${context.live.meetingId}`, "En vivo")
     : null;
-  // On days without a meeting, Producción/Admin reach the next one from «Más»:
+  // On days without a meeting, Programa/Admin reach the next one from «Más»:
   // the live console only opens published meetings, a draft opens its editor.
   const next =
     producer && !live && context.next
@@ -140,29 +146,33 @@ export function navigationFor(
           "Próxima",
         )
       : null;
-  const present = <T>(entries: (T | null | false)[]) =>
-    entries.filter(Boolean) as T[];
-  const bottom: NavItem[] = producer
-    ? present([
-        item("inicio", "/inicio", "Inicio"),
-        crono,
-        live,
-        context.admin ? personas : pedidos,
-      ])
+  // Bottom bar: Inicio and Respuestas for everyone, then up to two work items.
+  // On a meeting day «En vivo» takes the place of the last one.
+  const work: NavItem[] = producer
+    ? [crono]
     : present([
-        item("inicio", "/inicio", "Inicio"),
         !member && crono,
         hasArea && miArea,
-        live ?? calendario,
+        !coverage && (member || !hasArea) && calendario,
       ]);
+  const bottom: NavItem[] = [
+    inicio(),
+    respuestas(),
+    ...(live ? [...(work.length >= 2 ? work.slice(0, -1) : work), live] : work),
+  ];
   const rest: NavItem[] = present([
-    producer && hasArea && miArea,
-    calendario,
-    // Same audience as can_view_coverage: Producción/Admin and area leaders.
-    (producer || responsible) &&
-      item("cobertura", "/cobertura", "Matriz de cobertura"),
-    !member && confirmaciones,
+    coverage && item("cobertura", "/cobertura", "Cobertura"),
+    !coverage && calendario,
     next,
+    hasArea && miArea,
+    // The list of upcoming meetings with their repertoire and material.
+    item("repertorio", "/repertorio", "Música por reunión"),
+    // One screen with Notas and Pedidos; an Integrante only has notes.
+    item("notas", "/notas", member ? "Notas" : "Notas y pedidos"),
+    item("canciones", "/canciones", "Canciones"),
+    // The catalog lives in the editor: whoever may edit meetings.
+    (producer || programStaff) &&
+      item("contenidos", "/cronograma/contenidos", "Contenidos"),
     // Personas: Admin and Programa (incl. Colabora), and the Responsable of an
     // area for their own team. A Colabora also gets the read-only directory
     // of teammates, Responsables and Admins (row-filtered by RLS).
@@ -170,21 +180,14 @@ export function navigationFor(
       programStaff ||
       responsible ||
       context.areas.some((a) => a.level === "collaborator")) &&
-      personas,
-    item("canciones", "/canciones", "Biblioteca de canciones"),
-    item("repertorio", "/repertorio", "Repertorio y material"),
-    !member && pedidos,
-    // Notes: anyone in a team can send and read; the page enforces who may.
-    (hasArea || producer) && notas,
-    item("disponibilidad", "/disponibilidad", "Disponibilidad"),
-    item("feedback", "/feedback", "Feedback"),
-    // Administración reaches it from its tabs; a Responsable reads their team's.
+      item("personas", "/personas", "Personas y equipos", !context.admin),
+    // A Responsable reads their team's history; Admin reaches it from Administración.
     !context.admin &&
       responsible &&
       item("historial", "/administracion/historial", "Historial"),
     context.admin &&
-      item("administracion", "/administracion", "Administración"),
-    item("configuracion", "/configuracion", "Configuración"),
+      item("administracion", "/administracion/reportes", "Administración"),
+    cuenta(),
   ]);
   const shown = new Set(bottom.map((i) => i.key));
   const more = rest.filter((i) => !shown.has(i.key));

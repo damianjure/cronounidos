@@ -8,7 +8,7 @@ export function SetupNotice() {
         el proyecto independiente de Crono US. No se muestran datos de
         demostración como si fueran reales.
       </p>
-      <Link href="/configuracion" className="button button-ghost">
+      <Link href="/cuenta" className="button button-ghost">
         Ver configuración pendiente
       </Link>
       <Link href="/demo/editor" className="button button-ghost">
