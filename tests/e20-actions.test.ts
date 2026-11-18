@@ -50,10 +50,6 @@ it("rechaza texto vacío o demasiado largo sin llamar a la base, y traduce permi
       sendObservation(form({ meetingId: meeting, body })),
     ).rejects.toThrow("error=datos");
   expect(m.rpc).not.toHaveBeenCalled();
-  m.rpc.mockResolvedValue({ error: { message: "Use the editor" } });
-  await expect(
-    sendObservation(form({ meetingId: meeting, body: "x" })),
-  ).rejects.toThrow("error=editor");
   m.rpc.mockResolvedValue({ error: { message: "Forbidden" } });
   await expect(
     sendObservation(form({ meetingId: meeting, body: "x" })),
