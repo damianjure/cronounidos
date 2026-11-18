@@ -531,4 +531,4 @@ Origen: P0 del [plan](PLAN-PASADA-ANDROID-2.md) corrida en local con el fixture 
 
 ## Relevamiento de UI en el celular (18/11/2026)
 
-- [~] Capturas del teléfono real para mejorar la UI, guardadas en `docs/informes/relevamiento-ui-celular-2026-11-18/` (con `README.md` e índice). Hecho: pantallas públicas en modo oscuro. Falta: pantallas internas por rol (con sesión iniciada) y modo claro.
+- [~] Capturas del teléfono real para mejorar la UI, guardadas en `docs/informes/relevamiento-ui-celular-2026-11-18/` (con `README.md` e índice). Hecho: pantallas públicas y las internas de producción como Admin (44 capturas, modo oscuro). Falta: roles de la base local (pasada F0), modo claro, modales y toasts.
