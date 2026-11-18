@@ -153,9 +153,10 @@ it("Programa abre el editor para quien edita y la consulta para el resto", () =>
   ).toBe(`/cronograma/${id}/ver`);
 });
 
-it("la observación la envía quien no edita (y no en una reunión cancelada)", () => {
+it("la observación la envía cualquiera, también quien edita (y no en una reunión cancelada)", () => {
   expect(canSendObservation(base)).toBe(true);
-  expect(canSendObservation(planner)).toBe(false);
+  expect(canSendObservation(planner)).toBe(true);
+  expect(canSendObservation({ ...planner, status: "cancelled" })).toBe(false);
   expect(canSendObservation({ ...base, status: "cancelled" })).toBe(false);
 });
 
@@ -240,13 +241,13 @@ it("En vivo: Ahora, Sigue, abrir la consola y enviar la observación", async () 
   expect(html).toContain("la ven Programa y Admin");
 });
 
-it("En vivo: quien edita no envía observación pero puede leer las recibidas; borrador avisa", async () => {
+it("En vivo: quien edita envía una observación y también puede leer las recibidas; borrador avisa", async () => {
   m.nav.mockResolvedValue(planner);
   m.live.mockResolvedValue({ ok: true, snapshot: snapshot() });
   let html = renderToStaticMarkup(
     await EnVivo({ params: Promise.resolve({ id }) }),
   );
-  expect(html).not.toContain("Enviar una observación");
+  expect(html).toContain("Enviar una observación");
   expect(html).toContain("Ver observaciones recibidas");
   m.nav.mockResolvedValue({ ...planner, published: false, status: "draft" });
   html = renderToStaticMarkup(
