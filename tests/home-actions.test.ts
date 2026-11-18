@@ -164,7 +164,7 @@ it("assignments list only the caller's own meetings, once each, with a link to r
   const after = html.slice(html.indexOf("Después"));
   expect(after).toContain("Tus asignaciones");
   expect(after).toContain(
-    'href="/confirmaciones?meeting=22222222-2222-4222-8222-222222222222"',
+    'href="/respuestas?tab=confirmar&amp;meeting=22222222-2222-4222-8222-222222222222"',
   );
   expect(after).toContain("1 de noviembre de 2099");
   expect(after).toContain("10:30");
@@ -329,7 +329,7 @@ it("an Integrante sees one assignment once, as the next step, with no list or re
   const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).toContain("Tu próxima participación");
   expect(html).toContain('<h3 id="next-step-title">Encuentro A</h3>');
-  expect(html).toContain(`href="/confirmaciones?meeting=${A}"`);
+  expect(html).toContain(`href="/respuestas?tab=confirmar&amp;meeting=${A}"`);
   // They only open Confirmaciones, so they must not read like the answer.
   expect(html.match(/>Ver y confirmar</g)).toHaveLength(1);
   expect(html.match(/>Ver y avisar que no puedo</g)).toHaveLength(1);

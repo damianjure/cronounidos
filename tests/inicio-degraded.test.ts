@@ -185,7 +185,7 @@ it("avisa las consultas de disponibilidad por responder, y si no se pudieron lee
   );
   const html = await render();
   expect(html).toContain("2 fechas de disponibilidad por responder");
-  expect(html).toContain('href="/disponibilidad"');
+  expect(html).toContain('href="/respuestas?tab=disponibilidad"');
   m.rpc.mockImplementation(async (name: string) =>
     name === "list_my_availability_requests"
       ? { data: null, error: failure }

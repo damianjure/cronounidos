@@ -390,7 +390,7 @@ export default async function Dashboard({
       label: "No pudimos leer tus consultas de disponibilidad",
       action: "Ver",
       description: "Ver tus consultas de disponibilidad",
-      href: "/disponibilidad",
+      href: "/respuestas?tab=disponibilidad",
     },
     pendingDates > 0 && {
       tag: "Disponibilidad",
@@ -399,7 +399,7 @@ export default async function Dashboard({
       } de disponibilidad por responder`,
       action: "Responder",
       description: "Responder disponibilidad",
-      href: "/disponibilidad",
+      href: "/respuestas?tab=disponibilidad",
     },
     assignments.length > 0 &&
       permissionsFailed && {
@@ -828,7 +828,7 @@ export default async function Dashboard({
                 <div className="home-step-actions">
                   <Button asChild>
                     <Link
-                      href={`/confirmaciones?meeting=${assignments[0].id}`}
+                      href={`/respuestas?tab=confirmar&meeting=${assignments[0].id}`}
                       aria-label={`Responder asignaciones de ${assignments[0].title}`}
                     >
                       Ver y confirmar
@@ -836,7 +836,7 @@ export default async function Dashboard({
                   </Button>
                   <Link
                     className="button button-outline"
-                    href={`/confirmaciones?meeting=${assignments[0].id}`}
+                    href={`/respuestas?tab=confirmar&meeting=${assignments[0].id}`}
                   >
                     Ver y avisar que no puedo
                   </Link>
@@ -1125,7 +1125,7 @@ export default async function Dashboard({
                         </div>
                         <Button asChild variant="outline">
                           <Link
-                            href={`/confirmaciones?meeting=${meeting.id}`}
+                            href={`/respuestas?tab=confirmar&meeting=${meeting.id}`}
                             aria-label={`Responder asignaciones de ${meeting.title}`}
                           >
                             Responder
