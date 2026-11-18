@@ -71,7 +71,7 @@ En `/canciones` cada canción muestra «Con letra» o «Sin letra» (aviso con t
 
 ## Menú por rol — 17/11/2026
 
-Aprobado por el propietario con `docs/informes/wireframe-menu.html`. Barra de abajo: Inicio y «Respuestas» para todos los roles, luego uno o dos ítems de trabajo; «En vivo» ocupa el lugar del último. El lateral de escritorio y «Más» comparten cinco grupos (Reuniones, Entre equipos, Biblioteca, Personas, Cuenta) y solo muestran lo que el rol puede usar; los grupos vacíos no se dibujan. «Cobertura» reemplaza a «Calendario» para quien ve cobertura; «Música por reunión» (antes «Repertorio y material») va con Reuniones; «Mi cuenta» y «Avisos» cierran «Más». «Agenda pública» ya no está en el menú. Sin colores ni tokens nuevos: se reutilizan los íconos de `nav-icons.ts` y las clases de «Más». Pendiente: el número de pendientes sobre «Respuestas».
+Aprobado por el propietario con `docs/informes/wireframe-menu.html`. Barra de abajo: Inicio y «Respuestas» para todos los roles, luego uno o dos ítems de trabajo; «En vivo» ocupa el lugar del último. El lateral de escritorio y «Más» comparten cinco grupos (Reuniones, Entre equipos, Biblioteca, Personas, Cuenta) y solo muestran lo que el rol puede usar; los grupos vacíos no se dibujan. «Cobertura» reemplaza a «Calendario» para quien ve cobertura (Admin, Programa Responsable **y Colabora** y Responsable de equipo) y **abre en la pestaña Calendario**, como pide el wireframe (el ítem apunta a `/calendario` y queda marcado también en Puestos y Personas); el chip del resumen del mes habla solo de los críticos: rojo «Falta 1 crítico», verde «Críticos confirmados»; «Música por reunión» (antes «Repertorio y material») va con Reuniones; «Mi cuenta» y «Avisos» cierran «Más». «Agenda pública» ya no está en el menú. Sin colores ni tokens nuevos: se reutilizan los íconos de `nav-icons.ts` y las clases de «Más». Pendiente: el número de pendientes sobre «Respuestas».
 
 ## Vocabulario vigente — 18/11/2026
 
@@ -79,7 +79,7 @@ Decidido por el propietario el 16/11/2026; aplicado a los textos visibles el 18/
 
 - **«Equipo», nunca «área»:** «Mi equipo», «Equipos listos 1 de 2», «Quitar del equipo», «Responsable del equipo». Lo vigila `tests/vocabulario.test.ts`.
 - **«Admin» es el rol** («Hablá con Admin», «Admin revisa tu cuenta»); «Administración» queda solo como título de la sección. No se escribe «administrador».
-- **«Programa» es el sector que arma la reunión**; «Planificación» no es un rol ni una sección («queda registrado para Programa»).
+- **«Programa» es el sector que arma la reunión**; «Planificación» no es un rol ni una sección («queda registrado para Programa»). **«Producción» tampoco es un rol** (desde el 03/11/2026 es Programa): «Tu puesto queda libre y Programa busca a otra persona», «Te avisamos cuando Programa lo resuelva», «Sin cuenta: confirma Programa». Decidido el 18/11/2026; lo vigila `tests/vocabulario.test.ts`.
 - **«Reunión» para el evento; «Cronograma» es la pantalla** («Buscala en Cronograma»). «Encuentro» no se usa.
 - **Errores:** en impersonal y con una sola fórmula, «No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.» Sin «Supabase», «Auth», «membresía», «migraciones», «instancias» ni nombres de variables; si algo es del servicio, «Avisá a Admin».
 
@@ -216,6 +216,7 @@ Aprobados con [wireframe-enlaces](docs/informes/wireframe-enlaces.html) y [wiref
 Aprobada con [wireframe-reunion-por-momento](docs/informes/wireframe-reunion-por-momento.html). Sin colores nuevos: usa tokens existentes (bloque `.reunion-*` al final de `globals.css`).
 
 - **Encabezado común** de cada pantalla de una reunión: la fecha con un solo botón «Compartir» (antes «Compartir» y «Compartir programa»), tres momentos (`.reunion-tabs`, mismo trazo que las pestañas de Cobertura) y, solo dentro de Preparar, dos chips de 44 px: «Programa» y «Personas» (`.reunion-sub`).
+- **Resumen en Puestos (18/11/2026):** la puerta «Cobertura de puestos» de Preparar · Personas dice «5 de 7 confirmados · Faltan Cámara 2 y Streaming» (sin contar lo opcional) para quien ve esa puerta; si la lectura falla, vuelve al texto fijo. El estado por equipo («Todo cargado», «Falta 1 canción») del wireframe queda pendiente.
 - **Preparar · Programa** es el editor (o la consulta para quien no edita). **Personas** es una puerta con tres secciones (Puestos con «Ver respuestas», Participantes y Contenido por equipo); cada fila aparece solo si la pantalla de destino respondería.
 - **En vivo** muestra «Ahora» y «Sigue», «Abrir en vivo» y, para quien no edita el programa, «Enviar una observación»; quien planifica ve «Ver observaciones recibidas». La consola en vivo vuelve con «Reunión».
 - **Cierre** reúne Resumen (quien planifica) y Participación (al terminar). «Confirmaciones» ya no está en la reunión: en Puestos se llama «Ver respuestas».

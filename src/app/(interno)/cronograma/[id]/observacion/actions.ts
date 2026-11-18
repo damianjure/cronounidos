@@ -31,13 +31,11 @@ export async function sendObservation(form: FormData) {
   });
   const base = `/cronograma/${parsed.data.meetingId}/observacion`;
   if (error) {
-    const code = error.message.includes("Use the editor")
-      ? "editor"
-      : error.message.includes("Meeting closed")
-        ? "cerrada"
-        : error.message.includes("Forbidden")
-          ? "permiso"
-          : "guardar";
+    const code = error.message.includes("Meeting closed")
+      ? "cerrada"
+      : error.message.includes("Forbidden")
+        ? "permiso"
+        : "guardar";
     return redirect(`${base}?error=${code}`);
   }
   revalidatePath(base);

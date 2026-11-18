@@ -5992,6 +5992,16 @@ h3:has(> .pill) {
   font-size: var(--text-sm);
   font-weight: var(--weight-strong);
 }
+/* The three tabs, each with its number, fit a 375 px phone without cutting «Feedback». */
+.respuestas-tabs {
+  gap: var(--space-2);
+}
+.respuestas-tabs a {
+  padding-inline: 0;
+}
+.respuestas-tabs .respuestas-count {
+  margin-left: var(--space-1);
+}
 .respuestas-note {
   margin: var(--space-3) 0 0;
 }

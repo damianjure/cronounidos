@@ -15,7 +15,7 @@ const countRows = z.array(
     songs: z.number().nullable(),
   }),
 );
-export const metadata = { title: "Repertorio y material" };
+export const metadata = { title: "Música por reunión" };
 
 export default async function Repertoire() {
   const a = await requireAccess();
@@ -49,7 +49,7 @@ export default async function Repertoire() {
     <>
       <div className="page-heading">
         <div>
-          <h1>Repertorio y material</h1>
+          <h1>Música por reunión</h1>
           <p className="muted">
             Música prepara y comparte el repertorio; Multimedia recibe la
             canción y la letra por bloque.

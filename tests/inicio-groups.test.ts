@@ -299,7 +299,7 @@ it("Después: folded, and it keeps meetings, tasks, assignments, areas and their
   expect(after).toContain("Ver la tarea");
   expect(after).toContain("Tus asignaciones · 1");
   expect(after).toContain(
-    'href="/confirmaciones?meeting=99999999-9999-4999-8999-999999999911"',
+    'href="/respuestas?tab=confirmar&amp;meeting=99999999-9999-4999-8999-999999999911"',
   );
   expect(after).toContain("Agregar a mi calendario");
   expect(after).toContain("Anfitriones · 0/3");

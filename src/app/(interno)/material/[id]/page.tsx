@@ -44,7 +44,7 @@ export default async function Material({
       <>
         <h1>Material</h1>
         <p className="notice">
-          El material de Multimedia lo ven Multimedia, Producción y Admin.
+          El material de Multimedia lo ven Multimedia, Programa y Admin.
         </p>
       </>
     );
@@ -162,7 +162,7 @@ export default async function Material({
             <div key={n.id}>
               <h3>
                 {n.title}
-                {n.byProduction ? " · cargada por Producción" : ""}
+                {n.byProduction ? " · cargada por Programa" : ""}
               </h3>
               <pre className="muted" style={{ whiteSpace: "pre-wrap" }}>
                 {n.lyrics}

@@ -20,7 +20,7 @@ import {
 } from "@/lib/respuestas";
 
 const DECLINE_NOTE =
-  "Si no podés, tu puesto queda libre y Producción busca a otra persona.";
+  "Si no podés, tu puesto queda libre y Programa busca a otra persona.";
 const UNSURE_NOTE =
   "Te vamos a recordar 7 y 2 días antes de la reunión. Podés confirmar o avisar que no podés cuando quieras.";
 
@@ -81,9 +81,12 @@ function MeetingCard({
             {row.activity !== MEETING_POST && (
               <p className="muted">{row.activity}</p>
             )}
-            <p>
-              <strong>{ownConfirmationLabels[row.status]}</strong>
-            </p>
+            {/* One assignment: the card's own label already says it. */}
+            {(meeting.own.length > 1 || status === "pending") && (
+              <p>
+                <strong>{ownConfirmationLabels[row.status]}</strong>
+              </p>
+            )}
             {row.note && (
               <p className="tarjeta-note">
                 «{row.note}» <small>Nota del encargado</small>

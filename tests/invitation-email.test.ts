@@ -9,7 +9,7 @@ describe("invitationRole", () => {
     ["member", "Integrante"],
     ["leader", "Responsable de Música"],
     ["editor", "Editor de cronogramas"],
-    ["planner", "Producción"],
+    ["planner", "Programa"],
     ["admin", "Admin"],
   ])("%s is called %s", (role, label) =>
     expect(invitationRole(role, "Música").label).toBe(label),

@@ -4,6 +4,7 @@ import { requireAccess } from "@/lib/auth";
 import { calendarSnapshot, monthRange } from "@/lib/calendar/model";
 import {
   coverageColor,
+  criticalChip,
   matrixRows,
   monthCoverageStats,
   participantCoverageFailed,
@@ -75,11 +76,7 @@ export default async function Coverage({
     year: "numeric",
     timeZone: "UTC",
   }).format(new Date(`${month}-01T12:00:00Z`));
-  const summaryColor = coverageColor(
-    stats.confirmed,
-    stats.total,
-    stats.criticalOpen > 0,
-  );
+  const chip = criticalChip(stats.criticalOpen);
   return (
     <>
       <div className="page-heading">
@@ -118,10 +115,8 @@ export default async function Coverage({
                 </p>
               </div>
               {stats.total > 0 && (
-                <span className="coverage-badge" data-coverage={summaryColor}>
-                  {stats.criticalOpen > 0
-                    ? `Falta${stats.criticalOpen > 1 ? "n" : ""} ${stats.criticalOpen} crítico${stats.criticalOpen > 1 ? "s" : ""}`
-                    : "Críticos confirmados"}
+                <span className="coverage-badge" data-coverage={chip.color}>
+                  {chip.text}
                 </span>
               )}
             </div>

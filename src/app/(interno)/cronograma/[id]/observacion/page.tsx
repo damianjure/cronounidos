@@ -8,8 +8,6 @@ import { sendObservation } from "./actions";
 export const metadata = { title: "Enviar una observación" };
 const errors: Record<string, string> = {
   datos: "Escribí la observación (hasta 500 caracteres).",
-  editor:
-    "Quien edita el programa no necesita enviar observaciones: editá directamente.",
   cerrada: "La reunión ya está cerrada o cancelada.",
   permiso: "No tenés acceso a esta reunión para enviar observaciones.",
   guardar: "No se pudo enviar. Intentá de nuevo.",

@@ -54,6 +54,10 @@ describe("vocabulario visible", () => {
     ).toEqual([]);
   });
 
+  it("«Producción» ya no nombra un rol: desde el 03/11/2026 es «Programa»", () => {
+    expect(offenders(/Producción/)).toEqual([]);
+  });
+
   it("los mensajes no nombran la infraestructura", () => {
     expect(
       offenders(

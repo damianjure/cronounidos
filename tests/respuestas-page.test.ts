@@ -214,7 +214,7 @@ it("Confirmar: Confirmar / No puedo per card, the note once, no title and no Pro
   expect(html.match(/<summary>No puedo<\/summary>/g)).toHaveLength(2);
   expect(
     html.match(
-      /Si no podés, tu puesto queda libre y Producción busca a otra persona\./g,
+      /Si no podés, tu puesto queda libre y Programa busca a otra persona\./g,
     ),
   ).toHaveLength(1);
   expect(html).not.toContain("¿Qué pasa si digo que no puedo?");
@@ -437,8 +437,8 @@ it("«Aún no lo sé» still counts as pending: same number, still under the pen
   expect(html).toContain("? Aún no lo sé");
   expect(html).toContain('aria-label="Estado actual: Aún no lo sé"');
   expect(html).toContain("Te vamos a recordar 7 y 2 días antes de la reunión.");
-  // It does not promise something nobody does: Producción is not pushed a notice.
-  expect(html).not.toContain("Le avisamos a Producción");
+  // It does not promise something nobody does: Programa is not pushed a notice.
+  expect(html).not.toContain("Le avisamos a Programa");
   // The person can still confirm or say «No puedo» whenever they want.
   expect(html).toContain(
     '<button value="confirmed" name="status">Confirmar</button>',
@@ -461,4 +461,51 @@ it("a card with an answered row and an undecided one stays pending", async () =>
   expect(html).toMatch(
     /Confirmar<span class="respuestas-count">[^>]*> pendientes: <\/span>1</,
   );
+});
+
+// Recorrido 18/11/2026: la tarjeta dice el estado una sola vez y el aviso de
+// guardado concuerda en número con lo que se respondió.
+it("«Aún no lo sé» con un solo puesto dice el estado una vez en la tarjeta", async () => {
+  setup({
+    meetings: {
+      [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
+        mine(1, "unsure"),
+      ]),
+    },
+  });
+  const html = await render({ tab: "confirmar" });
+  expect(html.match(/<strong>Aún no lo sé<\/strong>/g)).toBeNull();
+  expect(html).toContain("? Aún no lo sé");
+});
+it("con dos puestos la tarjeta sigue diciendo el estado de cada uno", async () => {
+  setup({
+    meetings: {
+      [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
+        mine(1, "unsure"),
+        { ...mine(2, "confirmed"), activity: "Testimonio" },
+      ]),
+    },
+  });
+  const html = await render({ tab: "confirmar" });
+  expect(html).toContain("<strong>Aún no lo sé</strong>");
+  expect(html).toContain("<strong>Confirmado</strong>");
+});
+it("el aviso de guardado va en singular con un puesto y en plural con varios", async () => {
+  setup({
+    meetings: {
+      [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
+        mine(1, "pending"),
+      ]),
+      [ensayo]: snapshot(ensayo, "Ensayo general", "2099-11-25", [
+        mine(2, "pending"),
+        { ...mine(3, "pending"), activity: "Testimonio" },
+      ]),
+    },
+  });
+  expect(await render({ tab: "confirmar", ok: "1", meeting: culto })).toContain(
+    "Respuesta guardada.",
+  );
+  expect(
+    await render({ tab: "confirmar", ok: "1", meeting: ensayo }),
+  ).toContain("Respuestas guardadas.");
 });

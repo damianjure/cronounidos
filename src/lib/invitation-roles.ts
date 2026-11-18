@@ -38,7 +38,7 @@ export function invitationRole(role: string, team?: string | null): RoleCopy {
       };
     case "planner":
       return {
-        label: "Producción",
+        label: "Programa",
         summary: "Preparás cada reunión y la conducís el domingo.",
         perms: [
           "Preparar y publicar reuniones, y asignar y confirmar a las personas.",

@@ -6,6 +6,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Arreglos del recorrido por rol — 18/11/2026 (rama `claude/arreglos-recorrido-42b31a`, sin push)
+Aplicadas las decisiones del propietario: «Producción» → «Programa» en lo visible; Personas (wireframe y docs, sin cambiar acceso); Programa y Admin pueden «Enviar una observación» (migración `20261211090000_meeting_observation_planners_send`, **sin aplicar** en el Supabase real); Cobertura abre en Calendario, chip de críticos y menú de Programa Colabora; detalles menores (Preparar → Personas con resumen de confirmados, «Aún no lo sé» una sola vez, aviso en singular, pestañas de Respuestas en 375 px, Inicio directo a Respuestas, «Música por reunión»). Ver DECISIONS «Ajustes del recorrido por rol».
+
 ### Recorrido por rol en navegador — 18/11/2026
 Recorrido en móvil y escritorio, contra el Supabase local y la organización ficticia de la pasada, con Integrante, Responsable de equipo, Programa (Responsable y Colabora) y Admin. Arreglado: el filtro «Todas» de Contenidos «Por reunión» (texto invisible). Nueva spec `tests/e2e-auth/recorrido-roles.spec.ts` (8 pasadas). Lo demás, en [PENDIENTES.md](PENDIENTES.md) → «Recorrido por rol 18/11/2026»; capturas en `docs/informes/recorrido/`.
 
