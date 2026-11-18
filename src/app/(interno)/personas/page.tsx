@@ -339,8 +339,8 @@ export default async function People({
                     .map((f) => roleName.get(f.role_id))
                     .filter((n): n is string => Boolean(n)),
                 ),
-                ...(referencesOfPerson.get(person.id) ?? []).map(
-                  (reference) => directoryRoleLabel(reference.label),
+                ...(referencesOfPerson.get(person.id) ?? []).map((reference) =>
+                  directoryRoleLabel(reference.label),
                 ),
               ],
               contact: (() => {
