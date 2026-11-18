@@ -81,9 +81,12 @@ function MeetingCard({
             {row.activity !== MEETING_POST && (
               <p className="muted">{row.activity}</p>
             )}
-            <p>
-              <strong>{ownConfirmationLabels[row.status]}</strong>
-            </p>
+            {/* One assignment: the card's own label already says it. */}
+            {(meeting.own.length > 1 || status === "pending") && (
+              <p>
+                <strong>{ownConfirmationLabels[row.status]}</strong>
+              </p>
+            )}
             {row.note && (
               <p className="tarjeta-note">
                 «{row.note}» <small>Nota del encargado</small>

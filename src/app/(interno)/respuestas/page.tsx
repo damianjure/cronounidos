@@ -28,6 +28,17 @@ const confirmErrors: Record<string, string> = {
  * number on each tab is what still waits for an answer; opening without a tab
  * lands on the first one that has something, or says «Estás al día».
  */
+// «Respuesta guardada» when the card just answered holds a single assignment.
+function savedLabel(
+  meetings: { meetingId: string; own: unknown[] }[],
+  meetingId: string | undefined,
+) {
+  const answered = meetings.find((m) => m.meetingId === meetingId);
+  return answered?.own.length === 1
+    ? "Respuesta guardada."
+    : "Respuestas guardadas.";
+}
+
 export default async function Respuestas({
   searchParams,
 }: {
@@ -79,7 +90,7 @@ export default async function Respuestas({
           )}
           {query.ok && (
             <p role="status" className="notice">
-              Respuestas guardadas.
+              {savedLabel(confirmar.meetings, query.meeting)}
             </p>
           )}
           <ConfirmTab

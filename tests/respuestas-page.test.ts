@@ -462,3 +462,50 @@ it("a card with an answered row and an undecided one stays pending", async () =>
     /Confirmar<span class="respuestas-count">[^>]*> pendientes: <\/span>1</,
   );
 });
+
+// Recorrido 18/11/2026: la tarjeta dice el estado una sola vez y el aviso de
+// guardado concuerda en número con lo que se respondió.
+it("«Aún no lo sé» con un solo puesto dice el estado una vez en la tarjeta", async () => {
+  setup({
+    meetings: {
+      [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
+        mine(1, "unsure"),
+      ]),
+    },
+  });
+  const html = await render({ tab: "confirmar" });
+  expect(html.match(/<strong>Aún no lo sé<\/strong>/g)).toBeNull();
+  expect(html).toContain("? Aún no lo sé");
+});
+it("con dos puestos la tarjeta sigue diciendo el estado de cada uno", async () => {
+  setup({
+    meetings: {
+      [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
+        mine(1, "unsure"),
+        { ...mine(2, "confirmed"), activity: "Testimonio" },
+      ]),
+    },
+  });
+  const html = await render({ tab: "confirmar" });
+  expect(html).toContain("<strong>Aún no lo sé</strong>");
+  expect(html).toContain("<strong>Confirmado</strong>");
+});
+it("el aviso de guardado va en singular con un puesto y en plural con varios", async () => {
+  setup({
+    meetings: {
+      [culto]: snapshot(culto, "Culto del domingo", "2099-11-22", [
+        mine(1, "pending"),
+      ]),
+      [ensayo]: snapshot(ensayo, "Ensayo general", "2099-11-25", [
+        mine(2, "pending"),
+        { ...mine(3, "pending"), activity: "Testimonio" },
+      ]),
+    },
+  });
+  expect(await render({ tab: "confirmar", ok: "1", meeting: culto })).toContain(
+    "Respuesta guardada.",
+  );
+  expect(
+    await render({ tab: "confirmar", ok: "1", meeting: ensayo }),
+  ).toContain("Respuestas guardadas.");
+});
