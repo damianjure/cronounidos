@@ -54,7 +54,8 @@ const messages: Record<string, string> = {
   "ok=indicacion": "Indicación guardada.",
   "ok=propuesta-aceptada": "Propuesta aceptada: ya es una tarea del equipo.",
   "ok=propuesta-rechazada": "Propuesta rechazada.",
-  "ok=propuesta-enviada": "Propuesta enviada. Esperá al Responsable del equipo.",
+  "ok=propuesta-enviada":
+    "Propuesta enviada. Esperá al Responsable del equipo.",
 };
 
 /** Responsable «Mi equipo» / Colabora: tasks and area state for one meeting. */

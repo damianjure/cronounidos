@@ -1045,8 +1045,8 @@ export default async function Dashboard({
                   </ul>
                 ) : (
                   <p className="muted" role="status">
-                    No pudimos cargar el estado de los equipos. Probá de nuevo en
-                    un rato.
+                    No pudimos cargar el estado de los equipos. Probá de nuevo
+                    en un rato.
                   </p>
                 )}
               </details>

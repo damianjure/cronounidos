@@ -540,8 +540,7 @@ export default async function Catalogos({
                     </SubmitButton>
                     {!info?.canRename && (
                       <small>
-                        Para cambiar esta serie completa, contactá a
-                        Admin.
+                        Para cambiar esta serie completa, contactá a Admin.
                       </small>
                     )}
                   </form>

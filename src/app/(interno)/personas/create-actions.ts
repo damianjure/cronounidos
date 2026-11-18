@@ -127,8 +127,7 @@ export async function createPerson(
   let message =
     "Persona, contactos y equipos guardados. No se envió ninguna invitación.";
   if (data.access && !invite)
-    message =
-      "Persona guardada. Falta invitarla: hacelo desde Accesos.";
+    message = "Persona guardada. Falta invitarla: hacelo desde Accesos.";
   if (invite) {
     if (invitationId) {
       const sent = await sendDirectoryInvitation(

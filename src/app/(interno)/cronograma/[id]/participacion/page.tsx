@@ -8,8 +8,7 @@ import { setParticipation } from "./actions";
 export const metadata = { title: "Participación" };
 const errors: Record<string, string> = {
   datos: "Elegí un estado válido y una nota de hasta 200 caracteres.",
-  permiso:
-    "Solo el Responsable del equipo o Admin registra la participación.",
+  permiso: "Solo el Responsable del equipo o Admin registra la participación.",
   guardar: "No se pudo guardar. Intentá de nuevo.",
 };
 const label = {

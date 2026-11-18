@@ -980,8 +980,8 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 <h2>{heading}</h2>
                 {allDone && !canStartClose && (
                   <p className="muted" data-testid="live-all-done-note">
-                    Lo cierra el Responsable de Programa o Admin.
-                    Pedile a un líder que cierre la reunión.
+                    Lo cierra el Responsable de Programa o Admin. Pedile a un
+                    líder que cierre la reunión.
                   </p>
                 )}
                 {finished && snapshot.closedAt && (
@@ -1669,8 +1669,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         !canStartClose &&
         !allDone && (
           <p className="muted" data-testid="live-lead-note">
-            Solo el Responsable de Programa o Admin puede cerrar la
-            reunión.
+            Solo el Responsable de Programa o Admin puede cerrar la reunión.
           </p>
         )}
       {operating && (
@@ -1756,8 +1755,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           )}
           {snapshot.status === "ready" && !canStartClose ? (
             <p className="muted" data-testid="live-lead-note">
-              Solo el Responsable de Programa o Admin puede iniciar
-              la reunión.
+              Solo el Responsable de Programa o Admin puede iniciar la reunión.
             </p>
           ) : snapshot.status === "ready" ? (
             confirmStart ? (

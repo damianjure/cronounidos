@@ -81,9 +81,7 @@ export default async function AdminFeedback({
       <div className="page-heading">
         <div>
           <h1>Feedback del equipo</h1>
-          <p className="muted">
-            Respuestas identificadas.
-          </p>
+          <p className="muted">Respuestas identificadas.</p>
         </div>
         <Link href="/feedback">Feedback</Link>
       </div>

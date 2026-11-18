@@ -528,8 +528,8 @@ export default async function Positions({
         ) : (
           <p>
             Los reemplazos de actividades se guardan en el borrador. La persona
-            publicada y su respuesta se conservan hasta que Programa
-            publique los cambios.
+            publicada y su respuesta se conservan hasta que Programa publique
+            los cambios.
           </p>
         )}
         <ul className="member-list">

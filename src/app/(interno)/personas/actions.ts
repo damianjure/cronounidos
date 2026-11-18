@@ -313,8 +313,7 @@ export async function savePersonContact(
     .maybeSingle();
   if (error || !data)
     return {
-      message:
-        "No se guardó el contacto. Tus datos siguen acá. Reintentá.",
+      message: "No se guardó el contacto. Tus datos siguen acá. Reintentá.",
     };
   revalidatePath("/personas");
   return {
