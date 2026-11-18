@@ -214,6 +214,8 @@ const accounts = [
   ["juan1", "Juan", "Pérez", [["music", "collaborator", ["Bajo"]]]],
   ["juan2", "Juan", "Pérez", [["sound", "collaborator", ["Monitores"]]]],
   ["pendiente", "Nora", "Castro", []],
+  // Aprobada, sin equipo y con el perfil sin completar: va a /completar-perfil.
+  ["nueva", "Alma", "Pereyra", []],
   ["suspendida", "Inés", "Vidal", [["multimedia", "collaborator", ["Letras"]]]],
   ["eliminada", "Raúl", "Quiroga", [["stream", "collaborator", ["Cámara"]]]],
 ];
@@ -300,7 +302,9 @@ for (const [key, first, last, areas] of accounts) {
         last_name: last,
         display_name: `${first} ${last}`,
         profile_completed_at:
-          key === "pendiente" ? null : new Date().toISOString(),
+          key === "pendiente" || key === "nueva"
+            ? null
+            : new Date().toISOString(),
         welcomed_at: new Date().toISOString(),
       })
       .eq("user_id", created.user.id),
@@ -995,7 +999,7 @@ await soft("tarea de área", async () => {
     p_title: "Preparar letras del domingo",
     p_note: "Usar la plantilla nueva.",
     p_required: true,
-    p_assignees: [people.idos],
+    p_assignees: [people.idos, people.rmulti],
     p_responsible: people.rmulti,
   });
   await rpc("rmulti", "set_area_task_due", {
@@ -1081,6 +1085,159 @@ await soft("eliminada", () =>
   }),
 );
 
+// ---------------------------------------------------------------------------
+// 9. Datos «a vencer» para los pg_cron cortos y los 4 estados de «Respuestas».
+// Fechas relativas a ESTE momento (ART). Receta del cron: docs/SETUP.md.
+// Ventanas reales de las migraciones: recordatorio pendiente = hasta 3 días;
+// «Aún no lo sé» = 7 y 2 días; aviso a Programación = a 2 días; ninguna sale si la
+// reunión empieza en menos de 24 h (por eso las reuniones van a las 23:30).
+const cronData = {};
+const mkPublished = async (title, offset, time = "23:30") => {
+  const m = meta(title, offset, time);
+  const id = await createMeeting("rprog", m);
+  await save(
+    "rprog",
+    id,
+    m,
+    [block("Ensayo corto", 30, { team: "music" })],
+    true,
+  );
+  return id;
+};
+const staffGuitar = async (meetingId, personKey, status, note) => {
+  const args = {
+    p_meeting: meetingId,
+    p_team: teams.music,
+    p_role: roles["music:Guitarra"],
+    p_priority: "required",
+    p_quantity: 1,
+  };
+  await rpc("rprog", "configure_meeting_position", {
+    ...args,
+    p_version: await version(meetingId),
+  });
+  const pos = must(
+    "puesto",
+    await service
+      .from("meeting_required_positions")
+      .select("id")
+      .eq("meeting_id", meetingId)
+      .eq("role_id", roles["music:Guitarra"])
+      .single(),
+  ).id;
+  await rpc("rmus", "staff_meeting_position", {
+    p_position: pos,
+    p_version: await version(meetingId),
+    p_person: people[personKey],
+    p_expected: null,
+    p_status: null,
+    p_responded_at: null,
+  });
+  const a = must(
+    "asignación",
+    await service
+      .from("assignments")
+      .select("id")
+      .eq("position_id", pos)
+      .single(),
+  ).id;
+  if (status !== "pending")
+    await rpc(personKey, "confirm_assignment", {
+      p_assignment: a,
+      p_status: status,
+      p_reason: status === "unavailable" ? "Viajo ese fin de semana" : null,
+    });
+  if (note)
+    await rpc("rmus", "set_assignment_note", { p_assignment: a, p_note: note });
+  return a;
+};
+// Los avisos que dispara el propio fixture se borran: los tiene que emitir el cron.
+const clearCronNotices = (assignmentId) =>
+  sql(
+    `delete from public.assignment_notifications where assignment_id='${assignmentId}' and kind::text in ('reminder_pending','planner_unsure_pending','planner_unavailable_response')`,
+  );
+
+// Int. Música (imus): un estado por asignación (pendiente, «Aún no lo sé», confirmado, «No puedo»).
+await soft("cron: reunión de mañana (imus pendiente)", async () => {
+  cronData.manana = await mkPublished("Ensayo de mañana", 1);
+  cronData.mananaAsignacion = await staffGuitar(
+    cronData.manana,
+    "imus",
+    "pending",
+  );
+  clearCronNotices(cronData.mananaAsignacion);
+});
+await soft("cron: reunión a 7 días (imus «Aún no lo sé» + nota)", async () => {
+  cronData.dias7 = await mkPublished("Ensayo a 7 días", 7);
+  cronData.dias7Asignacion = await staffGuitar(
+    cronData.dias7,
+    "imus",
+    "unsure",
+    "Confirmame antes del jueves si podés.",
+  );
+  clearCronNotices(cronData.dias7Asignacion);
+});
+await soft("cron: reunión a 2 días (juan1 «Aún no lo sé»)", async () => {
+  cronData.dias2 = await mkPublished("Ensayo a 2 días", 2);
+  cronData.dias2Asignacion = await staffGuitar(
+    cronData.dias2,
+    "juan1",
+    "unsure",
+    "Necesitamos tu respuesta.",
+  );
+  clearCronNotices(cronData.dias2Asignacion);
+});
+await soft("respuestas: imus confirmado", async () => {
+  cronData.confirmada = await mkPublished("Ensayo confirmado", 10);
+  await staffGuitar(cronData.confirmada, "imus", "confirmed");
+});
+await soft("respuestas: imus «No puedo»", async () => {
+  cronData.noPuedo = await mkPublished("Ensayo con «No puedo»", 12);
+  await staffGuitar(cronData.noPuedo, "imus", "unavailable");
+});
+// Tareas. due_date es una FECHA (sin hora): el aviso «víspera» sale a las 17:00 ART
+// del día anterior y el «vencida» pasada la medianoche del día de vencimiento.
+await soft("cron: tareas por vencer y vencida", async () => {
+  const mk = (title) =>
+    rpc("rmulti", "save_area_task", {
+      p_meeting: cronData.manana,
+      p_team: teams.multimedia,
+      p_task: null,
+      p_title: title,
+      p_note: null,
+      p_required: true,
+      p_assignees: [people.idos, people.rmulti],
+      p_responsible: people.rmulti,
+    });
+  const eve = await mk("Tarea con víspera");
+  await rpc("rmulti", "set_area_task_due", { p_task: eve, p_due: day(1) });
+  const late = await mk("Tarea vencida");
+  sql(
+    `begin; set local session_replication_role = replica; update public.area_tasks set due_date='${day(-1)}' where id='${late}'; commit`,
+  );
+  cronData.tareas = { victima: eve, vencida: late };
+});
+// Reuniones cerradas: una hace 50 h (su aviso caduca) y otra hace 10 min (feedback).
+const mkClosed = async (title, interval) => {
+  const id = await mkPublished(title, 0, "10:00");
+  sql(
+    `begin; set local session_replication_role = replica; update public.meetings set status='finished', closed_at=now()-interval '${interval}' where id='${id}'; commit`,
+  );
+  return id;
+};
+await soft("cron: reunión cerrada hace 50 h con aviso", async () => {
+  cronData.cerrada50h = await mkClosed("Reunión cerrada hace 50 h", "50 hours");
+  sql(
+    `insert into public.assignment_notifications(org_id,user_id,meeting_id,kind,payload_json) values ('${orgId}','${users.imus}','${cronData.cerrada50h}','meeting_closed','{"title":"Reunión cerrada hace 50 h"}')`,
+  );
+});
+await soft("cron: reunión cerrada hace 10 min (feedback)", async () => {
+  cronData.cerrada10m = await mkClosed(
+    "Reunión cerrada hace 10 min",
+    "10 minutes",
+  );
+});
+
 console.log(
   JSON.stringify(
     {
@@ -1090,6 +1247,7 @@ console.log(
       canciones: songIds.length,
       reuniones: created,
       credenciales: credsFile,
+      cron: cronData,
     },
     null,
     2,
