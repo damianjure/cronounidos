@@ -36,8 +36,6 @@ El aviso gris de abajo («Chrome está cargando marcas…») es de Chrome por la
 | `28-prod-admin-disponibilidad-abajo.png` | Admin (propietario) | producción | `/disponibilidad`, desplazada |
 | `29-prod-admin-mi-area.png` | Admin (propietario) | producción | `/mi-area`, arriba |
 | `30-prod-admin-mi-area-abajo.png` | Admin (propietario) | producción | `/mi-area`, desplazada |
-| `31-prod-admin-cuenta.png` | Admin (propietario) | producción | `/cuenta`, arriba |
-| `32-prod-admin-cuenta-abajo.png` | Admin (propietario) | producción | `/cuenta`, desplazada |
 | `33-prod-admin-confirmaciones.png` | Admin (propietario) | producción | `/confirmaciones`, arriba |
 | `34-prod-admin-confirmaciones-abajo.png` | Admin (propietario) | producción | `/confirmaciones`, desplazada |
 | `35-prod-admin-respuestas.png` | Admin (propietario) | producción | `/respuestas`, arriba |
