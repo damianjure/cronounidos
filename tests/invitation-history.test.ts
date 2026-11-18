@@ -58,7 +58,7 @@ describe("invitation history", () => {
       ["Sonido", "Pendiente"],
       ["Música", "Aceptada"],
     ]);
-    expect(groups[1].direct).toBe("Administración");
+    expect(groups[1].direct).toBe("Admin");
   });
   it("renders who invited, the access and when it was activated, with no delivery promise", () => {
     const html = renderToStaticMarkup(

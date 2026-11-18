@@ -196,15 +196,15 @@ it("Ahora · answer: invitations, proposals and rehearsal invites are one card w
   expect(ahora.match(/>Aceptar</g)).toHaveLength(2);
   expect(ahora.match(/>Rechazar</g)).toHaveLength(2);
   // The meeting being prepared gives way: one card in «Ahora».
-  expect(ahora).not.toContain("Completar áreas pendientes");
+  expect(ahora).not.toContain("Completar equipos pendientes");
   expect(html).not.toContain("Estás al día");
 });
 
 it("Ahora · preparing: the meeting with its progress, the pending areas and no «Para atender»", async () => {
   const html = await render();
   const ahora = section(html, "Ahora", "Para vos");
-  expect(plain(ahora)).toContain("Áreas listas 1 de 2");
-  expect(ahora).toContain("Completar áreas pendientes");
+  expect(plain(ahora)).toContain("Equipos listos 1 de 2");
+  expect(ahora).toContain("Completar equipos pendientes");
   expect(html).not.toContain("Para atender");
   expect(html.indexOf("Ahora")).toBeLessThan(html.indexOf("Para vos"));
   expect(html.indexOf("Para vos")).toBeLessThan(html.indexOf("Después"));
@@ -258,7 +258,7 @@ it("Para vos: at most 3 pendientes, the total beside the title and «Ver todo» 
   };
   const html = await render();
   const forYouHtml = section(html, "Para vos", "Después");
-  // 4 asuntos + 1 área pendiente + feedback = 6.
+  // 4 asuntos + 1 equipo pendiente + feedback = 6.
   expect(forYouHtml).toContain('<span class="inicio-count">6</span>');
   expect(forYouHtml.match(/<li>/g)).toHaveLength(3);
   expect(forYouHtml).toContain("Falta puesto 3");

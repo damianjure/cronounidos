@@ -13,7 +13,7 @@ const RESULTS: Record<
   enviado: {
     title: "Solicitud enviada",
     message:
-      "El pedido quedó pendiente de revisión. No tendrás acceso al equipo hasta que lo acepte un administrador o su responsable.",
+      "El pedido quedó pendiente de revisión. No tendrás acceso al equipo hasta que lo acepte Admin o su responsable.",
   },
   retiradas: {
     title: "Solicitudes retiradas",
@@ -139,8 +139,8 @@ export function TeamRequestForm({
                   ))}
                 </ul>
                 <p>
-                  Es una solicitud, no concede acceso. Un administrador o el
-                  responsable de cada equipo debe aceptarla.
+                  Es una solicitud, no concede acceso. Admin o el responsable de
+                  cada equipo debe aceptarla.
                 </p>
               </>
             ) : (

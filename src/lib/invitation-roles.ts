@@ -49,7 +49,7 @@ export function invitationRole(role: string, team?: string | null): RoleCopy {
       };
     case "admin":
       return {
-        label: "Administrador",
+        label: "Admin",
         summary: "Administrás la aplicación y a las personas que entran.",
         perms: [
           "Todo lo anterior, más aprobar cuentas y dar permisos.",

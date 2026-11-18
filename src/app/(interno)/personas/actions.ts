@@ -109,7 +109,7 @@ export async function saveDirectoryItem(
   if (permission.error)
     return {
       message:
-        "No pudimos verificar permisos. Conservamos los datos; intentá nuevamente.",
+        "No se pudieron verificar tus permisos. Tus datos siguen acá. Reintentá.",
     };
   if (!permission.data)
     return {
@@ -129,7 +129,7 @@ export async function saveDirectoryItem(
     if (error || !data)
       return {
         message:
-          "No se pudo guardar. Conservamos los datos; revisá tu conexión o permisos e intentá nuevamente.",
+          "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
       };
   } else {
     const { error } = await a.client
@@ -138,7 +138,7 @@ export async function saveDirectoryItem(
     if (error)
       return {
         message:
-          "No se pudo guardar. Conservamos los datos; revisá tu conexión o permisos e intentá nuevamente.",
+          "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
       };
   }
   revalidatePath("/personas");
@@ -296,7 +296,7 @@ export async function savePersonContact(
   if (permission.error || !permission.data)
     return {
       message:
-        "No pudimos autorizar el cambio de contacto. Conservamos los datos.",
+        "No se pudo autorizar el cambio de contacto. Tus datos siguen acá.",
     };
   const { data, error } = await a.client
     .from("person_contacts")
@@ -313,8 +313,7 @@ export async function savePersonContact(
     .maybeSingle();
   if (error || !data)
     return {
-      message:
-        "No se pudo guardar el contacto. Conservamos los datos; intentá nuevamente.",
+      message: "No se guardó el contacto. Tus datos siguen acá. Reintentá.",
     };
   revalidatePath("/personas");
   return {

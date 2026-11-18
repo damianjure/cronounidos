@@ -38,7 +38,7 @@ import { dateLabel } from "@/lib/date-label";
 const blockRows = z.array(z.object({ blockKey: z.uuid(), name: z.string() }));
 const messages: Record<string, string> = {
   "ok=tarea": "Tarea guardada.",
-  "ok=borrada": "Tarea eliminada. Administración puede restaurarla.",
+  "ok=borrada": "Tarea eliminada. Admin puede restaurarla.",
   "ok=restaurada":
     "Tarea restaurada: vuelve a pendiente para revisar su estado.",
   "ok=cancelada": "Tarea cancelada. Se avisó a quienes la tenían.",
@@ -50,14 +50,15 @@ const messages: Record<string, string> = {
   "ok=responsable-acepto": "Ahora te encargás de la tarea.",
   "ok=responsable-rechazo": "Respondiste que no. Se avisó al Responsable.",
   "ok=propuesta-cancelada": "Propuesta cancelada.",
-  "ok=estado": "Estado del área actualizado.",
+  "ok=estado": "Estado del equipo actualizado.",
   "ok=indicacion": "Indicación guardada.",
-  "ok=propuesta-aceptada": "Propuesta aceptada: ya es una tarea del área.",
+  "ok=propuesta-aceptada": "Propuesta aceptada: ya es una tarea del equipo.",
   "ok=propuesta-rechazada": "Propuesta rechazada.",
-  "ok=propuesta-enviada": "Propuesta enviada. Espera al Responsable del área.",
+  "ok=propuesta-enviada":
+    "Propuesta enviada. Esperá al Responsable del equipo.",
 };
 
-/** Responsable «Mi área» / Colabora: tasks and area state for one meeting. */
+/** Responsable «Mi equipo» / Colabora: tasks and area state for one meeting. */
 export const metadata = { title: "Mi equipo" };
 
 export default async function MyArea({
@@ -116,7 +117,7 @@ export default async function MyArea({
     return (
       <section className="panel">
         <h1>Mi equipo</h1>
-        <p className="muted">Todavía no tenés un área asignada.</p>
+        <p className="muted">Sin equipo asignado.</p>
       </section>
     );
   const area = areas.find((x) => x.id === params.area) ?? areas[0];
@@ -177,13 +178,13 @@ export default async function MyArea({
           </p>
           {privileged && (
             <p className="muted">
-              Ves todas las áreas porque sos{" "}
-              {ctx?.admin ? "Administración" : "Responsable de Programa"}.{" "}
+              Ves todos los equipos porque sos{" "}
+              {ctx?.admin ? "Admin" : "Responsable de Programa"}.{" "}
               {ownIds.has(area.id)
-                ? "Abrimos tu equipo; podés cambiar de área abajo."
+                ? "Abrimos tu equipo; podés cambiar de equipo abajo."
                 : params.area
-                  ? "Cambiá de área en «Área»."
-                  : "Abrimos la primera de la lista. Elegí otra en «Área»."}
+                  ? "Cambiá de equipo en «Equipo»."
+                  : "Abrimos la primera de la lista. Elegí otra en «Equipo»."}
             </p>
           )}
         </div>
@@ -192,7 +193,7 @@ export default async function MyArea({
             className="button button-outline"
             href={`/mi-area/equipo?area=${area.id}`}
           >
-            Equipo del área
+            Equipo
           </Link>
         )}
       </div>
@@ -211,7 +212,7 @@ export default async function MyArea({
       {inboxFailed && (
         <p role="alert" className="notice error">
           No se pudo cargar la bandeja de borradores por aprobar. Recargá la
-          página; si sigue igual, avisale a un administrador.
+          página; si sigue igual, avisale a Admin.
         </p>
       )}
       <PendingReviews reviews={pendingReviews} />
@@ -228,7 +229,7 @@ export default async function MyArea({
         <section className="panel">
           <EmptyState title="No hay próximas reuniones para preparar" />
           {areas.length > 1 && (
-            <nav aria-label="Áreas">
+            <nav aria-label="Equipos">
               <ul className="area-team-list">
                 {areas.map((x) => (
                   <li key={x.id}>
@@ -315,7 +316,7 @@ async function Preparation({
     return (
       <section className="panel">
         <p className="notice error" role="alert">
-          No pudimos cargar tu área. Probá de nuevo en un rato.
+          No pudimos cargar tu equipo. Probá de nuevo en un rato.
         </p>
       </section>
     );
@@ -376,7 +377,7 @@ async function Preparation({
       )}
       <section className="panel" aria-labelledby="state-title">
         <h2 id="state-title">
-          Estado del área{" "}
+          Estado del equipo{" "}
           <span className="pill" data-tone={stateTone(state)}>
             <span aria-hidden="true">
               {state === "pending" ? "◷" : state === "ready" ? "✓" : "—"}{" "}
@@ -416,7 +417,7 @@ async function Preparation({
           </form>
         ) : (
           <p className="muted">
-            Lo cambia la persona responsable del área; vos marcás tus tareas.
+            Lo cambia la persona responsable del equipo; vos marcás tus tareas.
           </p>
         )}
       </section>
@@ -700,7 +701,7 @@ async function Preparation({
                 ) : (
                   <p className="muted">
                     {proposal.mine ? "Enviada por vos · " : ""}en espera del
-                    Responsable del área
+                    Responsable del equipo
                   </p>
                 )}
               </li>
@@ -727,7 +728,7 @@ async function Preparation({
                 <SubmitButton variant="outline">Enviar propuesta</SubmitButton>
               </form>
               <p className="muted">
-                Queda como propuesta hasta que el Responsable del área la
+                Queda como propuesta hasta que el Responsable del equipo la
                 acepte; no cuenta para la cobertura ni avisa a nadie.
               </p>
             </details>
@@ -737,7 +738,7 @@ async function Preparation({
       <section className="panel" aria-labelledby="ind-title">
         <h2 id="ind-title">Indicaciones por bloque</h2>
         <p className="muted">
-          Ves la indicación general y la de tu área (hasta 140 caracteres).
+          Ves la indicación general y la de tu equipo (hasta 140 caracteres).
         </p>
         {!blocks.success || !indications.success ? (
           <p className="muted" role="status">
@@ -778,7 +779,7 @@ async function Preparation({
                         value={block.blockKey}
                       />
                       <label className="field">
-                        Indicación de tu área
+                        Indicación de tu equipo
                         <input
                           name="body"
                           maxLength={140}
@@ -794,7 +795,7 @@ async function Preparation({
                     </form>
                   ) : (
                     <p>
-                      <strong>Tu área:</strong>{" "}
+                      <strong>Tu equipo:</strong>{" "}
                       {own ? (
                         <>
                           {own.body}{" "}

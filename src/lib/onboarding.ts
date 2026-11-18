@@ -94,7 +94,7 @@ export function personalSteps(own: {
       ? []
       : [
           {
-            label: "Invitar a tu equipo desde «Equipo del área»",
+            label: "Invitar a tu equipo desde «Equipo»",
             href: "/mi-area/equipo",
             done: own.teamMembers > 1,
           },

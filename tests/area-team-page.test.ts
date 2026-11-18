@@ -121,29 +121,28 @@ it("R-11: without a pending proposal nothing is announced", async () => {
   expect(html).toContain("Nombrar Responsable");
 });
 
-it("R-13: «Quitar del área» asks first and says what changes", async () => {
+it("R-13: «Quitar del equipo» asks first and says what changes", async () => {
   mount(teamData());
   const html = await render();
   expect(html).toContain("Ana Ficticia");
-  expect(html).toContain("Quitar del área");
-  expect(html).toContain("Confirmar: quitar a Ana Ficticia del área");
+  expect(html).toContain("Quitar del equipo");
+  expect(html).toContain("Confirmar: quitar a Ana Ficticia del equipo");
   expect(html).toContain("2 facultades");
   expect(html).toContain("No se borran sus asignaciones");
 });
 
-it("R-14: speaks of Administración and says when the area has nobody", async () => {
+it("R-14: speaks of Admin and says when the area has nobody", async () => {
   mount(teamData({ members: [], canNameResponsible: false }));
   const html = await render();
-  expect(html).toContain("eso lo hace Administración");
-  expect(html).not.toContain("eso lo hace Admin.");
-  expect(html).toContain("Todavía no hay personas en el área.");
+  expect(html).toContain("eso lo hace Admin");
+  expect(html).toContain("Todavía no hay personas en el equipo.");
 });
 
 it("keeps the existing sections for an area with people", async () => {
   mount(teamData());
   const html = await render();
   for (const h of [
-    "Personas del área",
+    "Personas del equipo",
     "Historial de facultades",
     "Sumar a alguien con cuenta",
   ])

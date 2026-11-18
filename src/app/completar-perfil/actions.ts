@@ -24,7 +24,9 @@ export async function completeProfile(
   void _previous;
   const access = await accessContext();
   if (access.state === "unconfigured")
-    return { message: "Falta conectar Supabase. Consultá Configuración." };
+    return {
+      message: "El servicio no está disponible por ahora. Avisá a Admin.",
+    };
   if (access.state === "anonymous") redirect("/ingresar");
   const parsed = profileInput.safeParse({
     firstName: form.get("firstName") ?? "",

@@ -37,13 +37,13 @@ export async function submitFeedbackInline(
   if (!parsed.success)
     return {
       message:
-        "Elegí una categoría y revisá el comentario. Conservamos el borrador.",
+        "Elegí una categoría y revisá el comentario. Tu borrador sigue acá.",
     };
   const access = await requireAccess();
   if (access.state !== "approved")
     return {
       message:
-        "La sesión no está disponible. Conservamos el borrador en esta página.",
+        "La sesión no está disponible. Tu borrador sigue en esta página.",
     };
   const mentions = mentionsFromForm(form);
   const result = await access.client
@@ -60,7 +60,7 @@ export async function submitFeedbackInline(
   if (result.error)
     return {
       message:
-        "No se pudo confirmar el envío. Conservamos el borrador; revisá conexión y estado de la solicitud antes de reintentar.",
+        "No se pudo confirmar el envío. Tu borrador sigue acá. Revisá la conexión y reintentá.",
     };
   for (const path of ["/feedback", "/feedback/admin", "/inicio"])
     revalidatePath(path);

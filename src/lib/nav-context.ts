@@ -60,7 +60,7 @@ export function toNavContext(
     programLevel: program?.level ?? null,
     areas: a.data.map((row) => ({
       teamId: row.team_id,
-      name: row.teams?.name ?? "Área",
+      name: row.teams?.name ?? "Equipo",
       level: row.level,
     })),
   };

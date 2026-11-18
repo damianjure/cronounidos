@@ -57,9 +57,9 @@ const joinMessages: Record<string, string> = {
   invalid: "Este enlace no es válido. Revisá que esté completo.",
   inviter_revoked:
     "Quien te invitó ya no puede invitar a este equipo. Pedí un enlace nuevo.",
-  suspended: "Tu cuenta está suspendida. Hablá con un administrador.",
+  suspended: "Tu cuenta está suspendida. Hablá con Admin.",
   identity_conflict:
-    "Tu cuenta ya está vinculada a otra persona de otra organización. Hablá con un administrador.",
+    "Tu cuenta ya está vinculada a otra persona de otra organización. Hablá con Admin.",
   needs_name:
     "Antes de unirte, completá tu nombre en «Tus datos». El enlace no se usó.",
   already_member: "Ya sos parte de este equipo. El enlace no se usó.",

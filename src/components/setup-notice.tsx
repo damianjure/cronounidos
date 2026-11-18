@@ -2,7 +2,7 @@ import Link from "next/link";
 export function SetupNotice() {
   return (
     <div className="notice" role="status">
-      <strong>Falta conectar Supabase</strong>
+      <strong>Falta configurar el servicio</strong>
       <p>
         La aplicación base está lista. Para usar cuentas y reuniones, configurá
         el proyecto independiente de Crono US. No se muestran datos de

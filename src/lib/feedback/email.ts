@@ -92,7 +92,7 @@ export async function sendFeedbackEmail(
         sender: { name: "Crono US", email: job.sender },
         to: [{ email: job.recipient }],
         subject: "Tu feedback en Crono US",
-        textContent: `Tenés una solicitud de feedback pendiente en Crono US. Ingresá con tu cuenta para responder: ${job.origin}/feedback\n\nLas respuestas son privadas: las leés vos, Administración y, solo si mencionás con @ a un Responsable o a un equipo, esas personas.`,
+        textContent: `Tenés una solicitud de feedback pendiente en Crono US. Ingresá con tu cuenta para responder: ${job.origin}/feedback\n\nLas respuestas son privadas: las leés vos, Admin y, solo si mencionás con @ a un Responsable o a un equipo, esas personas.`,
         headers: { idempotencyKey: job.requestId },
       }),
     });

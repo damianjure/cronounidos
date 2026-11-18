@@ -24,7 +24,7 @@ export default async function Login({
       {params.error && (
         <p className="notice error" role="alert">
           {params.error === "configuracion"
-            ? "Falta conectar Supabase para verificar el enlace."
+            ? "No se pudo verificar el enlace por ahora. Avisá a Admin."
             : params.error === "servicio"
               ? "No pudimos verificar el enlace por un problema temporal. Tocá el botón de nuevo en un momento: el enlace sigue sirviendo."
               : params.error === "google"

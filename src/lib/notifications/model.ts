@@ -308,7 +308,7 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
       };
     case "swap_rejected":
       return {
-        title: "Planificación rechazó tu pedido de cambio",
+        title: "Programa rechazó tu pedido de cambio",
         detail: [p.role ?? p.activity, meeting].filter(Boolean).join(" · "),
       };
     case "live_message":
@@ -335,7 +335,7 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
     }
     case "area_reset":
       return {
-        title: `${p.team ?? "Tu área"} volvió a Pendiente por un cambio de repertorio`,
+        title: `${p.team ?? "Tu equipo"} volvió a Pendiente por un cambio de repertorio`,
         detail: [
           list("Agregadas", p.added),
           list("Quitadas", p.removed),

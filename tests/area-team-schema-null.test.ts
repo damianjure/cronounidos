@@ -3,7 +3,7 @@ import { areaTeamSchema } from "@/lib/area-prep";
 
 // Defecto del cierre V2 (D3): para un equipo sin `area_key` (equipo propio
 // creado por Administración) la base devuelve `isProgramTeam: null`. El esquema
-// lo rechazaba y /mi-area/equipo fallaba con «No se pudo cargar el equipo del área».
+// lo rechazaba y /mi-area/equipo fallaba con «No se pudo cargar el equipo».
 it("acepta isProgramTeam nulo y lo trata como falso", () => {
   const parsed = areaTeamSchema.safeParse({
     members: [],

@@ -24,7 +24,7 @@ export function ApproveRoleFields({
         >
           <option value="member">Integrante</option>
           <option value="leader">Responsable de equipo</option>
-          <option value="admin">Administrador</option>
+          <option value="admin">Admin</option>
         </select>
       </label>
       {role === "leader" && (

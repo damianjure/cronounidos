@@ -121,7 +121,7 @@ export function TaskForm({
         <p className="muted">Quien cierra queda asignada a la tarea.</p>
         {candidates.length === 0 && (
           <p className="muted">
-            El área no tiene personas cargadas en el directorio.
+            El equipo no tiene personas cargadas en el directorio.
           </p>
         )}
         {candidates.map((p) => (

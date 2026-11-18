@@ -95,7 +95,7 @@ export async function createPerson(
       },
     };
   const a = await requireApprovedAccess();
-  if (!a) return { message: "Volvé a ingresar. Conservamos los datos." };
+  if (!a) return { message: "Volvé a ingresar. Tus datos siguen acá." };
   const { requestId, ...payload } = data;
   const result = await settle(
     a.client.rpc("create_directory_person", {
@@ -108,7 +108,7 @@ export async function createPerson(
   if (result.error || !z.uuid().safeParse(result.data).success)
     return {
       message:
-        "No se guardó el alta. Conservamos los datos: revisá permisos, opciones vigentes y conexión antes de reintentar.",
+        "No se guardó. Tus datos siguen acá. Revisá la conexión y reintentá.",
     };
   const personId = result.data as string;
   let invitationId: string | undefined;
@@ -127,8 +127,7 @@ export async function createPerson(
   let message =
     "Persona, contactos y equipos guardados. No se envió ninguna invitación.";
   if (data.access && !invite)
-    message =
-      "Persona guardada. Acceso solicitado conservado, sin crear cuenta ni enviar correo. Podés completar la invitación desde Accesos.";
+    message = "Persona guardada. Falta invitarla: hacelo desde Accesos.";
   if (invite) {
     if (invitationId) {
       const sent = await sendDirectoryInvitation(

@@ -351,7 +351,7 @@ it("error de RLS/schema no se silencia como lista vacía", async () => {
     maybeSingle: async () => ({ data: null, error: null }),
   };
   mocks.from.mockReturnValue(q);
-  await expect(accessContext()).rejects.toThrow("consultar la membresía");
+  await expect(accessContext()).rejects.toThrow("consultar tu acceso");
 });
 it("administración consulta permiso real, no metadata", async () => {
   mocks.rpc.mockResolvedValue({ data: false, error: null });
@@ -367,7 +367,7 @@ it("administración consulta permiso real, no metadata", async () => {
 it("backend sin configurar informa antes de autenticar", async () => {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
   expect(await authAction("login", { message: "" }, form())).toMatchObject({
-    message: expect.stringContaining("Falta conectar"),
+    message: expect.stringContaining("Avisá a Admin"),
   });
 });
 it("login valida datos y error no revela existencia de correo", async () => {
@@ -401,7 +401,7 @@ it("signup usa APP_URL fija y no otorga membresía", async () => {
 it("signup sin APP_URL no envía mail", async () => {
   vi.stubEnv("APP_URL", "");
   expect(await authAction("signup", { message: "" }, form())).toMatchObject({
-    message: expect.stringContaining("APP_URL"),
+    message: expect.stringContaining("Avisá a Admin"),
   });
   expect(mocks.signup).not.toHaveBeenCalled();
 });
@@ -533,7 +533,7 @@ it.each(["bad", "ftp://bad"])(
   async (url) => {
     vi.stubEnv("APP_URL", url);
     expect(await authAction("recover", { message: "" }, form())).toMatchObject({
-      message: expect.stringContaining("APP_URL"),
+      message: expect.stringContaining("Avisá a Admin"),
     });
   },
 );
@@ -619,7 +619,7 @@ it("Google sin APP_URL válida no inicia sesión", async () => {
   vi.stubEnv("GOOGLE_AUTH_ENABLED", "true");
   vi.stubEnv("APP_URL", "http://evil.test");
   expect(await googleSignIn({ message: "" }, new FormData())).toMatchObject({
-    message: expect.stringContaining("APP_URL"),
+    message: expect.stringContaining("Avisá a Admin"),
   });
   expect(mocks.oauth).not.toHaveBeenCalled();
 });

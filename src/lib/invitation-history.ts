@@ -57,12 +57,12 @@ export function groupHistory(rows: HistoryRow[]): HistoryGroup[] {
       g = {
         requestId: r.request_id,
         person: r.person ?? "Sin nombre",
-        invitedBy: r.invited_by ?? "Administración",
+        invitedBy: r.invited_by ?? "Admin",
         invitedAt: r.invited_at,
         activatedAt: r.activated_at,
         direct:
           r.special_role === "admin"
-            ? "Administración"
+            ? "Admin"
             : r.special_role === "consulta"
               ? "Pastor"
               : null,

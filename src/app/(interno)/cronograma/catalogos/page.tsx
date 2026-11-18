@@ -41,7 +41,7 @@ const messages: Record<string, string> = {
   uso: "No se puede eliminar: puede estar en uso por una reunión.",
   reunion: "No se pudo cargar la reunión para la plantilla.",
   permiso: "No tenés permiso para este cambio.",
-  serieprivada: "Para cambiar esta serie completa, contactá a Administración.",
+  serieprivada: "Para cambiar esta serie completa, contactá a Admin.",
   seriedup: "Ya existe otra serie con ese nombre.",
 };
 // CRONO-13: page sizes of the lists below; the page says when it cut them.
@@ -146,8 +146,8 @@ export default async function Catalogos({
         <div>
           <h1>Tipos y plantillas</h1>
           <p className="muted">
-            Los cambios de definición afectan a nuevas instancias. Las reuniones
-            existentes conservan la definición con la que se crearon.
+            Los cambios valen para reuniones nuevas. Las que ya existen no
+            cambian.
           </p>
         </div>
         <Button asChild variant="outline">
@@ -540,8 +540,7 @@ export default async function Catalogos({
                     </SubmitButton>
                     {!info?.canRename && (
                       <small>
-                        Para cambiar esta serie completa, contactá a
-                        Administración.
+                        Para cambiar esta serie completa, contactá a Admin.
                       </small>
                     )}
                   </form>

@@ -25,7 +25,7 @@ export function meetingPill({
   return status === "draft" ? "Borrador · sin publicar" : "Publicado";
 }
 
-/** «Áreas listas 1 de 2»: areas that do not take part are not counted. */
+/** «Equipos listos 1 de 2»: areas that do not take part are not counted. */
 export function areasReady(areas: OverviewArea[]) {
   const taking = areas.filter((a) => a.state !== "not_involved");
   return {

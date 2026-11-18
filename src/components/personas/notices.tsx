@@ -19,9 +19,9 @@ export function PersonasNotices({
       {error && (
         <p role="alert" className="notice error">
           {ERRORS[error] ??
-            `No se completó la operación (${error}). Revisá los datos y la configuración.`}
+            "No se completó la operación. Revisá los datos y reintentá."}
           {["membresia", "membresia-huerfana"].includes(error) &&
-            " No se pudo verificar la membresía. La cuenta de Auth se conservó por seguridad: revisá su membresía en Supabase antes de reintentar. No elimines una cuenta preexistente."}
+            " No se pudo comprobar a qué equipos pertenece. Por seguridad no se borró la cuenta. Revisalo antes de reintentar."}
         </p>
       )}
       {ok === "eliminada" && (

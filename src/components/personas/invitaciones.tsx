@@ -16,7 +16,7 @@ const roleNames: Record<string, string> = {
   member: "Integrante",
   leader: "Responsable de equipo",
   editor: "Editor (solicitud antigua: elegí el acceso nuevo)",
-  planner: "Planificador (solicitud antigua: elegí el acceso nuevo)",
+  planner: "Programa (solicitud antigua: elegí el acceso nuevo)",
   admin: "Admin",
   consulta: "Pastor",
 };

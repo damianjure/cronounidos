@@ -14,7 +14,7 @@ export default async function InternalLayout({
       <>
         <h1>Espacio del equipo</h1>
         <p className="muted" style={{ margin: "16px 0 24px" }}>
-          El acceso interno estará disponible al conectar Supabase.
+          El acceso no está disponible por ahora. Avisá a Admin.
         </p>
         <SetupNotice />
       </>

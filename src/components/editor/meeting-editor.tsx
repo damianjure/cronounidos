@@ -1169,7 +1169,7 @@ export function MeetingEditor({
           )}
           {!snapshot.blocks.length && (
             <p className="empty muted">
-              Agregá la primera actividad del encuentro.
+              Agregá la primera actividad de la reunión.
             </p>
           )}
           <Button

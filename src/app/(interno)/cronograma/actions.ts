@@ -249,7 +249,7 @@ export async function duplicateMeeting(
     return {
       ok: false,
       message:
-        "La copia se creó, pero no se pudo leer su respuesta. Buscala en Reuniones antes de volver a copiar.",
+        "La copia se creó, pero no se pudo leer su respuesta. Buscala en Cronograma antes de volver a copiar.",
     };
   return { ok: true, snapshot: copy.data };
 }
@@ -373,7 +373,7 @@ export async function createMeeting(
         .join(", ");
       return {
         message: rows.some((r) => r.kind === "identical")
-          ? `Ya hay una reunión con el mismo inicio: ${names}. Elegí una: abrila desde Reuniones o marcá «Crear igual».`
+          ? `Ya hay una reunión con el mismo inicio: ${names}. Elegí una: abrila desde Cronograma o marcá «Crear igual».`
           : `Esta reunión empieza dentro de otra: ${names}. Se pueden crear ambas; marcá «Crear igual» para continuar.`,
         fieldErrors: { overlap: "overlap" },
       };
@@ -443,7 +443,7 @@ export async function createMeeting(
   if (!created.success)
     return {
       message:
-        "La reunión se creó, pero no se pudo leer la respuesta. Buscala en Reuniones antes de crear otra.",
+        "La reunión se creó, pero no se pudo leer la respuesta. Buscala en Cronograma antes de crear otra.",
     };
   const snapshot = created.data;
   if (template) {

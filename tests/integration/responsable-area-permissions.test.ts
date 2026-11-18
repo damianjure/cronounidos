@@ -13,7 +13,7 @@ import {
   sound,
 } from "../helpers/music-fixture";
 
-// UX audit, owner decisions 1, 6 and 7 (04/11/2026): the Responsable de área
+// UX audit, owner decisions 1, 6 and 7 (04/11/2026): the Responsable de equipo
 // edits their team's content, shares a meeting and sees their team's coverage.
 // Colabora, Solo ve and Consulta get none of it; one Responsable never reaches
 // another team.

@@ -524,7 +524,7 @@ export function DetailPanel({
                         const reason = await askReason({
                           title: `${name} marcó que no está disponible ese día`,
                           description:
-                            "Podés agregarla igual: el motivo queda registrado para planificación.",
+                            "Podés agregarla igual: el motivo queda registrado para Programa.",
                           confirmLabel: "Agregar con motivo",
                           cancelLabel: "Elegir a otra persona",
                         });

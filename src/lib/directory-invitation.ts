@@ -39,7 +39,7 @@ export async function sendDirectoryInvitation(
     if (!request.data.user_id)
       return {
         message:
-          "El resultado del envío no está confirmado. Verificá la cuenta en Supabase Auth antes de reenviar; no se enviará otro correo automáticamente.",
+          "No se pudo confirmar si el correo salió. Revisá la cuenta antes de reenviar; no se enviará otro correo automáticamente.",
       };
     const resume = await client.rpc("resume_directory_membership", {
       p_org: orgId,
@@ -48,12 +48,12 @@ export async function sendDirectoryInvitation(
     return resume.error
       ? {
           message:
-            "La cuenta se conserva. No se pudo registrar la membresía; podés reintentar sin reenviar el correo.",
+            "La cuenta se conservó. No se pudo registrar el acceso; podés reintentar sin reenviar el correo.",
         }
       : {
           ok: true,
           message:
-            "Membresía recuperada sin reenviar correo. La invitación queda pendiente.",
+            "Acceso recuperado sin reenviar el correo. La invitación queda pendiente.",
         };
   }
   let service: ReturnType<typeof adminClient>;
@@ -174,7 +174,7 @@ export async function sendDirectoryInvitation(
       }
     : {
         message: userId
-          ? "Cuenta conservada; falló el registro de membresía. Reintentá solo el registro, sin crear otra persona ni reenviar correo."
+          ? "Cuenta conservada; no se pudo registrar el acceso. Reintentá solo ese paso, sin crear otra persona ni reenviar el correo."
           : "Persona guardada; el envío no se pudo confirmar. Requiere revisión antes de reenviar.",
       };
 }

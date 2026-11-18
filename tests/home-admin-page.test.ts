@@ -137,15 +137,15 @@ it("the main card shows the draft pill, the date and how many areas are ready", 
   const html = await render();
   expect(html).toContain("Borrador · sin publicar");
   expect(html).toContain("Reunión dominical");
-  expect(plain(html)).toContain("Áreas listas 1 de 2");
+  expect(plain(html)).toContain("Equipos listos 1 de 2");
   expect(html).toContain('role="progressbar"');
   expect(html).toContain('aria-valuenow="1"');
   expect(html).toContain('aria-valuemax="2"');
 });
 
-it("«Completar áreas pendientes» opens the first pending area for that meeting", async () => {
+it("«Completar equipos pendientes» opens the first pending area for that meeting", async () => {
   const html = await render();
-  expect(html).toContain("Completar áreas pendientes");
+  expect(html).toContain("Completar equipos pendientes");
   expect(html).toContain(`href="/mi-area?area=${T1}&amp;meeting=${M1}"`);
 });
 
@@ -162,7 +162,7 @@ it("offers no completion button when every area is ready", async () => {
         ? { data: name === "my_welcome" ? null : [], error: null }
         : { data: true, error: null },
   );
-  expect(await render()).not.toContain("Completar áreas pendientes");
+  expect(await render()).not.toContain("Completar equipos pendientes");
 });
 
 it("«Para vos» lists pending areas and unanswered feedback with an action each", async () => {
@@ -170,7 +170,7 @@ it("«Para vos» lists pending areas and unanswered feedback with an action each
   const html = await render();
   expect(html).not.toContain("Para hacer");
   const section = html.slice(html.indexOf("Para vos"));
-  expect(plain(section)).toContain("1 área pendiente");
+  expect(plain(section)).toContain("1 equipo pendiente");
   expect(plain(section)).toContain("1 feedback sin responder");
   expect(html).toContain('aria-label="Responder feedback"');
   expect(html).toContain('href="/feedback"');
@@ -185,7 +185,7 @@ it("lists the areas as chips with done over required, never «Sin tareas necesar
   expect(html).toContain("Música · 3/3");
   expect(html).not.toContain("Sin tareas necesarias");
   expect(html).not.toContain("Preparación por área");
-  expect(html).toMatch(/<h3 id="areas-title">Áreas<\/h3>/);
+  expect(html).toMatch(/<h3 id="areas-title">Equipos<\/h3>/);
 });
 
 it("«Próximas reuniones» lists the meetings after the main one", async () => {
@@ -205,7 +205,7 @@ it("says so when there is no meeting after the main one", async () => {
   expect(plain(html)).not.toContain("No hay más reuniones próximas");
 });
 
-it("a Responsable without admin rights gets a link to Mi área", async () => {
+it("a Responsable without admin rights gets a link to Mi equipo", async () => {
   m.roles.mockResolvedValue({
     admin: false,
     special: null,
@@ -214,7 +214,7 @@ it("a Responsable without admin rights gets a link to Mi área", async () => {
   const html = await render();
   expect(html).toContain('href="/mi-area">Mi equipo</a>');
   // Not an admin: no area overview, no completion button.
-  expect(html).not.toContain("Completar áreas pendientes");
+  expect(html).not.toContain("Completar equipos pendientes");
 });
 
 it("an Integrante does not get that link", async () => {
@@ -233,9 +233,9 @@ it("with the meeting running, the primary action is «Abrir en vivo» and the ar
   expect(html).toMatch(
     new RegExp(`href="/en-vivo/${M1}"[^>]*>[\\s\\S]*Abrir en vivo`),
   );
-  expect(html).toContain("Completar áreas pendientes");
+  expect(html).toContain("Completar equipos pendientes");
   expect(html.indexOf("Abrir en vivo")).toBeLessThan(
-    html.indexOf("Completar áreas pendientes"),
+    html.indexOf("Completar equipos pendientes"),
   );
 });
 

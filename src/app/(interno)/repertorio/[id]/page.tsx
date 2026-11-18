@@ -30,7 +30,7 @@ const okText: Record<string, string> = {
   quitada: "Canción quitada.",
   movida: "Orden actualizado.",
   playlist: "Playlist guardada.",
-  compartido: "Repertorio compartido. Las otras áreas reciben un aviso.",
+  compartido: "Repertorio compartido. Los otros equipos reciben un aviso.",
   enlace: "Enlace agregado.",
   "enlace-quitado": "Enlace quitado.",
   privado: "Cifrado y nota interna guardados.",
@@ -321,8 +321,8 @@ async function MusicScreen({
             {data.locked
               ? "El vivo ya empezó: el repertorio quedó bloqueado."
               : data.sharedVersion
-                ? `Compartido (versión ${data.sharedVersion}). Si lo editás, las otras áreas siguen viendo esa copia hasta que lo compartas de nuevo.`
-                : "Todavía no lo compartiste con las otras áreas."}
+                ? `Compartido (versión ${data.sharedVersion}). Si lo editás, los otros equipos siguen viendo esa copia hasta que lo compartas de nuevo.`
+                : "Todavía no lo compartiste con los otros equipos."}
           </p>
         </div>
         <Link className="button button-outline" href="/repertorio">

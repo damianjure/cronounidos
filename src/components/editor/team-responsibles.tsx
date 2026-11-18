@@ -131,7 +131,7 @@ export function TeamResponsibles({
           </label>
           <p className="muted">
             Solo si acordaron la excepción. Entre 3 y 300 caracteres; queda
-            registrada para planificación.
+            registrada para Programa.
           </p>
         </details>
         <Button variant="outline" disabled={!data.people.length}>
