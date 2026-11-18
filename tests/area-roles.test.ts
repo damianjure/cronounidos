@@ -91,7 +91,7 @@ describe("labels and input", () => {
     expect(areaLevels).toEqual(["responsible", "collaborator"]);
     expect(levelChoiceLabel("collaborator")).toBe("Integrante");
     expect(levelChoiceLabel("responsible")).toBe("Responsable");
-    expect(specialRoleLabel("production")).toBe("Producción");
+    expect(specialRoleLabel("production")).toBe("Programa");
     expect(specialRoleLabel(null)).toBe("Ninguno");
   });
   const base = {

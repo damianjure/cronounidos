@@ -27,7 +27,7 @@ const zone = "America/Argentina/Buenos_Aires";
 const okMessages: Record<string, string> = {
   confirmed: "Confirmaste la asignación.",
   unavailable: "Listo, avisamos que no podés.",
-  cambio: "Pedido enviado. Te avisamos cuando Producción lo resuelva.",
+  cambio: "Pedido enviado. Te avisamos cuando Programa lo resuelva.",
   aprobado: "Cambio aprobado. Ambas personas reciben su aviso.",
   rechazado: "Pedido rechazado. Quien lo pidió recibe un aviso.",
 };

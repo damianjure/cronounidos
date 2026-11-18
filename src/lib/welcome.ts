@@ -27,7 +27,7 @@ export const LEVEL_LABEL = {
   collaborator: levelLabel("collaborator"),
 } as const;
 export const SPECIAL_LABEL = {
-  production: "Producción",
+  production: "Programa",
   consulta: "Pastor",
   admin: "Admin",
 } as const;

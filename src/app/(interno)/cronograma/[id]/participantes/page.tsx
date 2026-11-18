@@ -226,7 +226,7 @@ export default async function Participants({
                     </details>
                   )}
                   {r.kind === "person" && r.hasAccount === false && (
-                    <p className="muted">Sin cuenta: confirma Producción.</p>
+                    <p className="muted">Sin cuenta: confirma Programa.</p>
                   )}
                   {r.canConfirm && (
                     <form

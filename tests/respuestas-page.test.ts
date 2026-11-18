@@ -214,7 +214,7 @@ it("Confirmar: Confirmar / No puedo per card, the note once, no title and no Pro
   expect(html.match(/<summary>No puedo<\/summary>/g)).toHaveLength(2);
   expect(
     html.match(
-      /Si no podés, tu puesto queda libre y Producción busca a otra persona\./g,
+      /Si no podés, tu puesto queda libre y Programa busca a otra persona\./g,
     ),
   ).toHaveLength(1);
   expect(html).not.toContain("¿Qué pasa si digo que no puedo?");
@@ -437,8 +437,8 @@ it("«Aún no lo sé» still counts as pending: same number, still under the pen
   expect(html).toContain("? Aún no lo sé");
   expect(html).toContain('aria-label="Estado actual: Aún no lo sé"');
   expect(html).toContain("Te vamos a recordar 7 y 2 días antes de la reunión.");
-  // It does not promise something nobody does: Producción is not pushed a notice.
-  expect(html).not.toContain("Le avisamos a Producción");
+  // It does not promise something nobody does: Programa is not pushed a notice.
+  expect(html).not.toContain("Le avisamos a Programa");
   // The person can still confirm or say «No puedo» whenever they want.
   expect(html).toContain(
     '<button value="confirmed" name="status">Confirmar</button>',

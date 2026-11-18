@@ -15,7 +15,7 @@ const levelNames: Record<AreaLevel, string> = {
   collaborator: "Integrante",
 };
 const specialNames: Record<SpecialRole, string> = {
-  production: "Producción",
+  production: "Programa",
   consulta: "Pastor",
   admin: "Admin",
 };
