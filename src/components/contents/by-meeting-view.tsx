@@ -122,7 +122,9 @@ export function ContentsByMeeting({
         </Link>
       </nav>
       {period === "proximas" && (
-        <p className="enlaces-filter">
+        // A <nav>, not a <p>: links outside a nav get the global action-link
+        // colour, which made the current filter's text the same as its fill.
+        <nav className="enlaces-filter" aria-label="Filtro">
           <Link
             href={`${base}&periodo=proximas`}
             aria-current={!onlyMissing ? "true" : undefined}
@@ -135,7 +137,7 @@ export function ContentsByMeeting({
           >
             Con faltantes ({missingCount})
           </Link>
-        </p>
+        </nav>
       )}
       {period === "pasadas"
         ? groupByMonth(shown).map((group) => (
