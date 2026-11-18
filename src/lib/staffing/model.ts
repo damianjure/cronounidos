@@ -1,12 +1,9 @@
 import { z } from "zod";
 const choice = z.object({ id: z.uuid(), name: z.string() });
-// The Puestos page only knows three statuses. «Aún no lo sé» (`unsure`) is an
-// answer still waiting, so here it reads as pending until that page shows it.
-const waiting = (value: unknown) => (value === "unsure" ? "pending" : value);
-const status = z.preprocess(
-  waiting,
-  z.enum(["pending", "confirmed", "unavailable"]),
-);
+// «Aún no lo sé» (`unsure`) is an answer still waiting: it reads «Aún no sabe»
+// and counts as pending, but it is its own status (the stale-answer check when
+// replacing a person compares the real one).
+const status = z.enum(["pending", "confirmed", "unavailable", "unsure"]);
 export const staffing = z.object({
   meetingId: z.uuid(),
   title: z.string(),
@@ -30,6 +27,8 @@ export const staffing = z.object({
               personName: z.string(),
               status,
               respondedAt: z.string().nullable(),
+              // The manager's note; only whoever can assign for the team reads it.
+              note: z.string().nullable().optional(),
             })
             .nullable(),
           history: z.array(
@@ -81,10 +80,8 @@ export const blockStaffing = z.array(
     personName: z.string(),
     teamId: z.uuid().nullable(),
     roleName: z.string(),
-    status: z.preprocess(
-      waiting,
-      z.enum(["pending", "confirmed", "unavailable"]),
-    ),
+    status,
+    note: z.string().nullable().optional(),
   }),
 );
 
@@ -105,5 +102,9 @@ export const staffingMessages: Record<string, string> = {
     "El reemplazo en vivo solo se puede pedir mientras la reunión está en curso.",
   datos:
     "Faltan datos o no son válidos. Revisá el formulario y volvé a intentar.",
+  nota: "La nota no se guardó: puede tener hasta 300 caracteres y la escribe quien asigna para el equipo.",
+  cerrada: "La reunión está cerrada: ya no se puede dejar una nota.",
+  notaAsignacion:
+    "La persona quedó asignada, pero la nota no se guardó. Probá dejarla desde el puesto.",
   guardar: "No se pudo guardar. Revisá permisos y pertenencia al equipo.",
 };

@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { e18World, U, P, org, id } from "../helpers/e18-world";
 
 // «Respuestas» card (wireframe 1b): the manager's note on an assignment and the
@@ -157,14 +157,6 @@ describe("assignment card: note, «Aún no lo sé» and its reminders", () => {
       expect(matrix[0].j.find((p) => p.personId === P.musicCollab)?.state).toBe(
         "pending",
       );
-      // The team editor's three-status schema never sees «unsure».
-      const resp = (await x
-        .rows(
-          U.admin,
-          `select public.get_team_block_responsibles('${s.m}','${x.teams.music}') j`,
-        )
-        .catch(() => [{ j: null }])) as { j: unknown }[];
-      expect(JSON.stringify(resp[0].j ?? "")).not.toContain("unsure");
     });
   });
 
@@ -187,6 +179,76 @@ describe("assignment card: note, «Aún no lo sé» and its reminders", () => {
       expect(await set(U.musicResp, "   ")).toBe("ALLOWED");
       expect((await row(s.asg)).manager_note).toBeNull();
       expect(await set(U.musicResp, "a".repeat(301))).toMatch(/Note too long/);
+    });
+
+    it("Puestos reads «Aún no sabe» and the note only for those who can assign for the team, and replacing keeps working", async () => {
+      const s = await staffed(37, P.musicCollab, x.teams.music);
+      await answer(U.musicCollab, P.musicCollab, s.m, s.asg, "unsure");
+      await x.outcome(
+        U.musicResp,
+        `select public.set_assignment_note('${s.asg}','Llegá a las 9:30')`,
+      );
+      type View = {
+        teams: {
+          id: string;
+          positions: {
+            id: string;
+            assignment: {
+              id: string;
+              status: string;
+              respondedAt: string | null;
+              note: string | null;
+            } | null;
+          }[];
+        }[];
+      };
+      const seen = async (user: number) => {
+        const r = (await x.rows(
+          user,
+          `select public.get_meeting_staffing('${s.m}') j`,
+        )) as { j: View }[];
+        return r[0].j.teams
+          .flatMap((t) => t.positions)
+          .find((p) => p.id === s.pos)?.assignment;
+      };
+      for (const user of [U.admin, U.programResp, U.musicResp])
+        expect(await seen(user)).toMatchObject({
+          status: "unsure",
+          note: "Llegá a las 9:30",
+        });
+      // Another team's Responsable does not even see the position.
+      expect(await seen(U.soundResp)).toBeUndefined();
+      // The stale-answer check of «Reemplazar» takes the real status.
+      const current = (await seen(U.musicResp))!;
+      expect(
+        await x.outcome(
+          U.musicResp,
+          `select public.staff_meeting_position('${s.pos}',(select version from public.meetings where id='${s.m}'),'${P.musicResp}','${current.id}','unsure','${current.respondedAt}')`,
+        ),
+      ).toBe("ALLOWED");
+    });
+
+    it("the functions patched for Puestos keep their grants, and anon reads nothing", async () => {
+      const priv = async (fn: string, role: string) =>
+        (
+          await x.w.db.query<{ ok: boolean }>(
+            `select has_function_privilege('${role}','${fn}','execute') ok`,
+          )
+        ).rows[0].ok;
+      for (const fn of [
+        "public.get_meeting_staffing(uuid)",
+        "public.get_block_staffing(uuid)",
+        "public.get_team_block_responsibles(uuid,uuid)",
+      ]) {
+        expect(await priv(fn, "anon")).toBe(false);
+        expect(await priv(fn, "authenticated")).toBe(true);
+      }
+      for (const fn of [
+        "private.send_assignment_reminders()",
+        "private.send_planner_unsure_notices()",
+        "private.expire_operational_notices(timestamptz)",
+      ])
+        expect(await priv(fn, "authenticated")).toBe(false);
     });
 
     it("is refused on a closed meeting", async () => {
@@ -413,18 +475,89 @@ describe("assignment card: note, «Aún no lo sé» and its reminders", () => {
       ).rejects.toThrow(/permission denied/);
     });
 
-    it("Producción gets nothing when someone stays on «Aún no lo sé» (no push mechanism exists for it)", async () => {
-      const s = await staffed(4, P.musicCollab, x.teams.music);
-      await answer(U.musicCollab, P.musicCollab, s.m, s.asg, "unsure");
-      await x.w.db.exec("select private.send_assignment_reminders()");
-      for (const user of [U.admin, U.programResp, U.musicResp])
-        expect(
-          (await x.notices(user)).filter(
-            (r) =>
-              r.kind.startsWith("planner_") &&
-              r.payload_json.title === "Reunión +4",
-          ),
-        ).toEqual([]);
+    describe("aviso a Producción", () => {
+      const planner = async (user: number, title: string) =>
+        (await x.notices(user, "planner_unsure_pending")).filter(
+          (r) => r.payload_json.title === title,
+        );
+      const job = () =>
+        x.w.db.exec("select private.send_assignment_reminders()");
+      // Earlier tests leave «Aún no lo sé» assignments around: start clean.
+      beforeEach(async () => {
+        await x.w.db.exec(
+          `update public.assignments set status='pending' where status='unsure';
+           delete from public.assignment_notifications where kind::text='planner_unsure_pending'`,
+        );
+      });
+
+      it("two days before, Producción and the team's Responsable are told once, with person, role and meeting", async () => {
+        const s = await staffed(2, P.musicCollab, x.teams.music);
+        await x.w.db.exec(
+          `update public.assignments set status='unsure',responded_at=now() where id='${s.asg}'`,
+        );
+        await job();
+        await job();
+        for (const user of [U.admin, U.programResp, U.musicResp]) {
+          const got = await planner(user, "Reunión +2");
+          expect(got).toHaveLength(1);
+          expect(got[0].payload_json).toMatchObject({
+            role: "Cámara 1",
+            daysLeft: 2,
+          });
+          expect(got[0].payload_json.person).toBeTruthy();
+          expect(got[0].payload_json.note).toBeUndefined();
+        }
+        // The person who answered does not get the planning notice.
+        expect(await planner(U.musicCollab, "Reunión +2")).toEqual([]);
+      });
+
+      it("a Responsable of another team does not get it", async () => {
+        const s = await staffed(2, P.soundCollab, x.teams.sound);
+        await x.w.db.exec(
+          `update public.assignments set status='unsure',responded_at=now() where id='${s.asg}'`,
+        );
+        await job();
+        expect(await planner(U.musicResp, "Reunión +2")).toEqual([]);
+      });
+
+      it("nothing at 4 days, nothing for a confirmed person, nothing under 24 h", async () => {
+        const far = await staffed(4, P.musicCollab, x.teams.music);
+        await x.w.db.exec(
+          `update public.assignments set status='unsure',responded_at=now() where id='${far.asg}'`,
+        );
+        const done = await staffed(2, P.soundCollab, x.teams.sound);
+        await x.w.db.exec(
+          `update public.assignments set status='confirmed',responded_at=now() where id='${done.asg}'`,
+        );
+        const soon = await staffed(1, P.musicResp, x.teams.music);
+        await rewrite(soon.rev, "scheduled_start=now()+interval '5 hours'");
+        await x.w.db.exec(
+          `update public.assignments set status='unsure',responded_at=now() where id='${soon.asg}'`,
+        );
+        await job();
+        expect(await planner(U.admin, "Reunión +4")).toEqual([]);
+        expect(await planner(U.admin, "Reunión +1")).toEqual([]);
+        expect((await planner(U.admin, "Reunión +2")).length).toBe(0);
+      });
+
+      it("a person who answers before the job gets planning told only if they stay unsure", async () => {
+        const s = await staffed(2, P.musicCollab, x.teams.music);
+        await x.w.db.exec(
+          `update public.assignments set status='unsure',responded_at=now() where id='${s.asg}'`,
+        );
+        await x.w.db.exec(
+          `update public.assignments set status='confirmed' where id='${s.asg}'`,
+        );
+        const before = (await planner(U.admin, "Reunión +2")).length;
+        await job();
+        expect((await planner(U.admin, "Reunión +2")).length).toBe(before);
+      });
+
+      it("the job is not callable by a signed-in user", async () => {
+        await expect(
+          x.w.as(U.admin, "select private.send_planner_unsure_notices()"),
+        ).rejects.toThrow(/permission denied/);
+      });
     });
   });
 });

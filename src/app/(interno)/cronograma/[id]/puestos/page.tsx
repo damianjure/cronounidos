@@ -16,6 +16,12 @@ import {
   blockStaffing,
   staffingMessages,
 } from "@/lib/staffing/model";
+import {
+  MAX_NOTE,
+  confirmationLabels,
+  isWaiting,
+} from "@/lib/confirmations/model";
+import { AssignmentNoteForm } from "@/components/confirmations/assignment-note-form";
 import { ActionForm } from "@/components/action-form";
 import { coverageProgress, type MatrixRow } from "@/lib/staffing/coverage";
 import { EditorTabs } from "@/components/editor/editor-tabs";
@@ -32,11 +38,7 @@ import {
   liveReplacement,
   retryAvailabilityLink,
 } from "./actions";
-const labels = {
-  pending: "Pendiente",
-  confirmed: "Confirmado",
-  unavailable: "No disponible",
-};
+const labels = confirmationLabels;
 const priorityLabels = {
   critical: "Crítico",
   required: "Requerido",
@@ -225,9 +227,7 @@ export default async function Positions({
   );
   // Coverage counts required posts only. When there are none but activity
   // leaders still wait for an answer, say it so both read as one picture.
-  const pendingLeaders = blockPeople.filter(
-    (a) => a.status === "pending",
-  ).length;
+  const pendingLeaders = blockPeople.filter((a) => isWaiting(a.status)).length;
   return (
     <>
       <div className="page-heading">
@@ -539,6 +539,15 @@ export default async function Positions({
                 {a.personName} · {a.roleName}
               </h3>
               <p>{labels[a.status]}</p>
+              {a.note && <p className="muted">Nota: {a.note}</p>}
+              {!view.closed && (
+                <AssignmentNoteForm
+                  meetingId={id}
+                  assignmentId={a.id}
+                  note={a.note}
+                  back="puestos"
+                />
+              )}
               {!view.closed && (
                 <details>
                   <summary>Proponer reemplazo en borrador</summary>
@@ -729,6 +738,17 @@ export default async function Positions({
                       {p.assignment ? labels[p.assignment.status] : "Vacante"}
                     </span>
                   </p>
+                  {p.assignment?.note && (
+                    <p className="muted">Nota: {p.assignment.note}</p>
+                  )}
+                  {p.assignment && !view.closed && (
+                    <AssignmentNoteForm
+                      meetingId={id}
+                      assignmentId={p.assignment.id}
+                      note={p.assignment.note}
+                      back="puestos"
+                    />
+                  )}
                   <PositionActions
                     title={`${p.role} #${p.index}`}
                     assignLabel={p.assignment ? "Reemplazar" : "Asignar"}
@@ -834,6 +854,15 @@ export default async function Positions({
                               />
                             )}
                           </Field>
+                          <label className="field">
+                            Nota para la persona (opcional)
+                            <textarea
+                              name="note"
+                              rows={2}
+                              maxLength={MAX_NOTE}
+                              placeholder="Por ejemplo: llegá a las 9:30 para probar la señal"
+                            />
+                          </label>
                           <label>
                             <input
                               type="checkbox"
