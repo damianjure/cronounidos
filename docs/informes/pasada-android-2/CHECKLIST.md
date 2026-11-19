@@ -89,10 +89,11 @@ Detalle en [F5.md](F5.md) y [F6.md](F6.md); capturas `486`–`529`.
 - **Sin probar:** feedback de F2 (el fixture no tiene participantes con cuenta en la reunión cerrada hace 10 min), «Quitar» del repertorio, segundo C en contenidos.
 
 ## Estado tras F7 (19/11/2026)
-Detalle en [F7.md](F7.md); capturas `530`–`579`.
+Detalle en [F7.md](F7.md); capturas `530`–`583`.
 - **Vivo en dos clientes (teléfono + Mac):** iniciar, tomar el control, avanzar, mensaje a todos y cerrar se reflejan en el otro sin recargar (≤3 s mensajes y control, ≤10 s avance). **M6** (vista escenario) OK con falla de atrás (**S19**, F7-12) y rótulo partido (F7-14).
 - **G1** OK con red real cortada (banner «Sin conexión», operaciones deshabilitadas); **falla** si solo se corta el servidor (F7-15, igual que F6-08). **G2** y **G3** OK.
 - **Segundo plano:** cronómetro correcto tras HOME y tras cerrar Chrome; sesión conservada. **PWA:** instalada y abierta como app; arranque en frío sin red OK (**S12**).
+- **Feedback (pendiente de F2):** solicitud creada a los 10 min del cierre y respondida (F7-29 a F7-31).
 - **`/` anónimo** OK, con `/en-vivo` e `/inicio` redirigiendo al ingreso.
 - **Cubierto por emulación:** ninguno todavía; C1, C8 por `confirm-delete.spec.ts`/`flows.spec.ts` siguen para la otra corrida.
 - **No se hizo (propietario):** bloquear pantalla y desenchufar el cable, TalkBack, rotación (F8).

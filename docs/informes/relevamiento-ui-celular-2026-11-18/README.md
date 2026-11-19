@@ -582,6 +582,10 @@ El aviso gris de abajo («Chrome está cargando marcas…») es de Chrome por la
 | `577-f7-pwa-inicio-sin-red.png` | Resp. Programa (rprog) | local | PWA sin red: tocar «Inicio» |
 | `578-f7-pwa-cronograma-sin-red.png` | Resp. Programa (rprog) | local | PWA sin red: tocar «Cronograma» |
 | `579-f7-pwa-red-restaurada.png` | Resp. Programa (rprog) | local | PWA con la red restaurada: sin aviso de conexión |
+| `580-f7-feedback-rprog.png` | Resp. Programa (rprog) | local | /feedback tras el cierre del vivo (10 min después) |
+| `581-f7-feedback-sin-tipo.png` | Resp. Programa (rprog) | local | Feedback con comentario y sin elegir el tipo: aviso nativo «Selecciona una de estas opciones» |
+| `582-f7-feedback-tipo-elegido.png` | Resp. Programa (rprog) | local | Feedback con «Todo bien» y comentario, antes de enviar |
+| `583-f7-feedback-enviado.png` | Resp. Programa (rprog) | local | Tras «Enviar feedback» con tipo elegido |
 
 ## Capturas locales (45 en adelante): cómo se tomaron y qué se verificó
 
