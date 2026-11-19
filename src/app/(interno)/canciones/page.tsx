@@ -6,8 +6,8 @@ import { requireAccess } from "@/lib/auth";
 import { songLinks } from "@/lib/media-links";
 import { SubmitButton } from "@/components/submit-button";
 import { errorText } from "@/lib/music/errors";
-import { addLibrarySong, saveSongLyrics } from "./actions";
-import { MAX_LYRICS } from "@/lib/music/lyrics";
+import { addLibrarySong } from "./actions";
+import { LyricsForm } from "./lyrics-form";
 import { CopyLyricsButton } from "@/components/copy-lyrics-button";
 import { EmptyState } from "@/components/empty-state";
 
@@ -57,38 +57,6 @@ function SongIcon({
     >
       {glyph}
     </a>
-  );
-}
-
-function LyricsForm({
-  songId,
-  initial,
-  label,
-}: {
-  songId: string;
-  initial: string;
-  label: string;
-}) {
-  return (
-    <form action={saveSongLyrics} className="stack">
-      <input type="hidden" name="songId" value={songId} />
-      <label className="field">
-        Letra
-        <textarea
-          name="lyrics"
-          required
-          rows={6}
-          maxLength={MAX_LYRICS}
-          defaultValue={initial}
-          placeholder="Pegá la letra acá…"
-        />
-      </label>
-      <p className="muted">
-        Máximo {MAX_LYRICS} caracteres. Se corrige una vez y llega a todas las
-        reuniones. Si falta, Multimedia no podrá proyectarla.
-      </p>
-      <SubmitButton>{label}</SubmitButton>
-    </form>
   );
 }
 
