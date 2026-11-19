@@ -4,6 +4,33 @@ import { redirect } from "next/navigation";
 import { authUnavailable } from "./auth-errors";
 import { supabaseConfig } from "./env";
 import { serverClient } from "./supabase/server";
+/** What the person's own membership says when they are not approved yet. */
+export type OwnMembership = "none" | "pending" | "suspended";
+
+// One read of the person's own rows (RLS read_memberships allows user_id =
+// auth.uid()). Doubt of any kind answers "none", the behavior before this
+// existed: it never turns anyone into approved, only changes what the
+// not-approved screen says.
+async function ownMembership(
+  client: Awaited<ReturnType<typeof serverClient>>,
+  userId: string,
+): Promise<OwnMembership> {
+  try {
+    const { data, error } = await client
+      .from("memberships")
+      .select("status")
+      .eq("user_id", userId)
+      .order("org_id");
+    if (error || !Array.isArray(data)) return "none";
+    const statuses = data.map((row) => row.status);
+    if (statuses.includes("suspended")) return "suspended";
+    if (statuses.includes("pending")) return "pending";
+  } catch {
+    // Not worth blocking the page over.
+  }
+  return "none";
+}
+
 export const accessContext = cache(async function accessContext() {
   if (!supabaseConfig()) return { state: "unconfigured" as const };
   const client = await serverClient();
@@ -37,7 +64,15 @@ export const accessContext = cache(async function accessContext() {
   const org = membership.data?.[0];
   const { data: profile, error: profileError } = profileResult;
   if (profileError) throw new Error("No se pudo consultar el perfil.");
-  if (!org || !profile?.approved_at) return { state: "pending" as const, user };
+  if (!org || !profile?.approved_at)
+    // state stays "pending" for a suspended account too: ~20 callers compare
+    // it, and requireAccess sends all of them to /pendiente. Only that page
+    // reads `membership`, to tell «suspended» and «already asked» apart.
+    return {
+      state: "pending" as const,
+      user,
+      membership: await ownMembership(client, user.id),
+    };
   return {
     state: "approved" as const,
     user,

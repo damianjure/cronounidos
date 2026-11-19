@@ -455,6 +455,127 @@ it("solicitud de acceso usa la organización configurada en el servidor e ignora
     p_slug: "unidos-demo",
   });
 });
+// F1-04 / F1-06: what the person's own membership says, as the database would
+// answer it (the approved-only filter first, then the unfiltered own rows).
+const ownMembership = (
+  rows: { org_id: string; status: string }[],
+  options: { profileApproved?: boolean; ownError?: boolean } = {},
+) => {
+  const ownQueries: string[] = [];
+  mocks.from.mockImplementation((table: string) => {
+    const filters: Record<string, unknown> = {};
+    const query = {
+      select: (columns: string) => {
+        if (table === "memberships") ownQueries.push(columns);
+        return query;
+      },
+      eq: (column: string, value: unknown) => {
+        filters[column] = value;
+        return query;
+      },
+      order: async () =>
+        options.ownError && !filters.status
+          ? { data: null, error: { message: "boom" } }
+          : {
+              data: filters.status
+                ? rows.filter((row) => row.status === filters.status)
+                : rows,
+              error: null,
+            },
+      maybeSingle: async () => ({
+        data: { approved_at: options.profileApproved ? "2026-10-14" : null },
+        error: null,
+      }),
+    };
+    return query;
+  });
+  return ownQueries;
+};
+it.each([
+  ["suspended", [{ org_id: "org-a", status: "suspended" }]],
+  ["pending", [{ org_id: "org-a", status: "pending" }]],
+  ["none", []],
+] as const)(
+  "una cuenta no aprobada sigue en state pending y expone su membresía (%s)",
+  async (membership, rows) => {
+    ownMembership([...rows]);
+    expect(await accessContext()).toMatchObject({
+      state: "pending",
+      membership,
+    });
+  },
+);
+it("una membresía aprobada sin perfil aprobado no cuenta como solicitud ni suspensión", async () => {
+  ownMembership([{ org_id: "org-a", status: "approved" }]);
+  expect(await accessContext()).toMatchObject({
+    state: "pending",
+    membership: "none",
+  });
+});
+it("suspendida en una organización gana sobre pendiente en otra", async () => {
+  ownMembership([
+    { org_id: "org-a", status: "pending" },
+    { org_id: "org-b", status: "suspended" },
+  ]);
+  expect(await accessContext()).toMatchObject({ membership: "suspended" });
+});
+it("si falla la lectura de la membresía propia, la página no se bloquea: igual que antes", async () => {
+  ownMembership([{ org_id: "org-a", status: "suspended" }], {
+    ownError: true,
+  });
+  const access = await accessContext();
+  expect(access).toMatchObject({ state: "pending", membership: "none" });
+});
+it("una cuenta aprobada no cambia: ni consulta extra ni campo nuevo", async () => {
+  const queries = ownMembership([{ org_id: "org-a", status: "approved" }], {
+    profileApproved: true,
+  });
+  const access = await accessContext();
+  expect(access).toMatchObject({ state: "approved", orgId: "org-a" });
+  expect(access).not.toHaveProperty("membership");
+  expect(queries).toHaveLength(1);
+});
+it("la cuenta anónima no cambia", async () => {
+  mocks.getUser.mockResolvedValue({ data: { user: null }, error: null });
+  await expect(accessContext()).resolves.toEqual({ state: "anonymous" });
+});
+it("solicitud de acceso con la membresía suspendida no llama a request_access ni dice «registrada»", async () => {
+  vi.stubEnv("ACCESS_REQUEST_ORG_SLUG", "unidos");
+  ownMembership([{ org_id: "org-a", status: "suspended" }]);
+  await expect(requestAccess(new FormData())).rejects.toThrow(
+    /^redirect:\/pendiente$/,
+  );
+  expect(mocks.rpc).not.toHaveBeenCalled();
+});
+it("solicitud de acceso con la membresía ya pendiente no repite el pedido ni el mensaje", async () => {
+  vi.stubEnv("ACCESS_REQUEST_ORG_SLUG", "unidos");
+  ownMembership([{ org_id: "org-a", status: "pending" }]);
+  await expect(requestAccess(new FormData())).rejects.toThrow(
+    /^redirect:\/pendiente$/,
+  );
+  expect(mocks.rpc).not.toHaveBeenCalled();
+});
+it("solicitud de acceso sin membresía sigue pidiendo acceso", async () => {
+  vi.stubEnv("ACCESS_REQUEST_ORG_SLUG", "unidos");
+  ownMembership([]);
+  await expect(requestAccess(new FormData())).rejects.toThrow(
+    "redirect:/pendiente?solicitado=1",
+  );
+  expect(mocks.rpc).toHaveBeenCalledWith("request_access", {
+    p_slug: "unidos",
+  });
+});
+it("si no se puede verificar la membresía, no promete «Solicitud registrada»", async () => {
+  vi.stubEnv("ACCESS_REQUEST_ORG_SLUG", "unidos");
+  mocks.getUser.mockResolvedValue({
+    data: { user: null },
+    error: { message: "offline", status: 503 },
+  });
+  await expect(requestAccess(new FormData())).rejects.toThrow(
+    "redirect:/pendiente?error=solicitud",
+  );
+  expect(mocks.rpc).not.toHaveBeenCalled();
+});
 it.each(["", "BAD", "x", "con espacio"])(
   "organización sin configurar o inválida (%j) falla cerrado sin llamar al backend",
   async (slug) => {

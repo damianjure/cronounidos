@@ -1,0 +1,111 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+const m = vi.hoisted(() => ({
+  access: vi.fn(),
+  profile: vi.fn(),
+  claim: vi.fn(),
+}));
+vi.mock("server-only", () => ({}));
+vi.mock("next/navigation", () => ({
+  redirect: (path: string) => {
+    throw new Error(`redirect:${path}`);
+  },
+}));
+vi.mock("@/lib/auth", () => ({ accessContext: m.access }));
+vi.mock("@/lib/supabase/server", () => ({
+  serverClient: async () => ({
+    rpc: m.claim,
+    from: () => ({
+      select: () => ({ eq: () => ({ maybeSingle: m.profile }) }),
+    }),
+  }),
+}));
+vi.mock("@/app/auth/actions", () => ({
+  requestAccess: vi.fn(),
+  signOut: vi.fn(),
+}));
+vi.mock("@/components/profile-form", () => ({ ProfileForm: () => null }));
+vi.mock("@/components/team-choice", () => ({ TeamChoice: () => null }));
+import Pending from "../src/app/pendiente/page";
+import CompleteProfile from "../src/app/completar-perfil/page";
+
+const render = async (params: Record<string, string> = {}) =>
+  renderToStaticMarkup(
+    await Pending({ searchParams: Promise.resolve(params) }),
+  );
+const pendingAs = (membership?: "none" | "pending" | "suspended") =>
+  m.access.mockResolvedValue({
+    state: "pending",
+    user: { id: "u" },
+    ...(membership ? { membership } : {}),
+  });
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.unstubAllEnvs();
+  vi.stubEnv("ACCESS_REQUEST_ORG_SLUG", "unidos-demo");
+  pendingAs();
+  m.profile.mockResolvedValue({ data: { profile_completed_at: "2026-11-03" } });
+  m.claim.mockResolvedValue({ data: { approved: false, reason: "none" } });
+});
+
+it("a suspended account sees its own screen with no way to ask for access", async () => {
+  pendingAs("suspended");
+  const html = await render();
+  expect(html).toContain("Tu acceso está suspendido. Hablá con Admin.");
+  expect(html).not.toContain("Solicitar acceso");
+  expect(html).not.toContain("Solicitud registrada");
+  expect(html).not.toContain("Solicitud enviada");
+  expect(html).not.toContain("Estamos revisando tu cuenta");
+  // It can still read the public agenda and leave.
+  expect(html).toContain('href="/">Ver agenda pública</a>');
+  expect(html).toContain("Cerrar sesión");
+});
+
+it("a suspended account never claims an invitation nor is sent to the profile form", async () => {
+  pendingAs("suspended");
+  m.profile.mockResolvedValue({ data: { profile_completed_at: null } });
+  m.claim.mockResolvedValue({ data: { approved: true } });
+  await expect(render()).resolves.toContain("Tu acceso está suspendido");
+  expect(m.claim).not.toHaveBeenCalled();
+});
+
+it("a stale «solicitado» mark never says a suspended account was registered", async () => {
+  pendingAs("suspended");
+  const html = await render({ solicitado: "1" });
+  expect(html).toContain("Tu acceso está suspendido. Hablá con Admin.");
+  expect(html).not.toContain("Solicitud registrada");
+});
+
+it("an already pending membership shows «Solicitud enviada» and no second request", async () => {
+  pendingAs("pending");
+  const html = await render();
+  expect(html).toContain("Solicitud enviada");
+  expect(html).toMatch(/<button[^>]*disabled[^>]*>Solicitud enviada<\/button>/);
+  expect(html).not.toContain("Solicitar acceso");
+  expect(html).not.toContain("Solicitud registrada");
+  expect(html).toContain("Estamos revisando tu cuenta");
+});
+
+it.each([["none"], [undefined]] as const)(
+  "without a membership (%s) the page offers «Solicitar acceso» as before",
+  async (membership) => {
+    pendingAs(membership);
+    const html = await render();
+    expect(html).toContain("Solicitar acceso");
+    expect(html).not.toContain("Solicitud enviada");
+    expect(html).not.toContain("suspendido");
+  },
+);
+
+it("the profile form no longer links to a password page that bounces", async () => {
+  m.profile.mockResolvedValue({
+    data: { profile_completed_at: "2026-11-01", display_name: "Cuenta" },
+  });
+  const html = renderToStaticMarkup(
+    await CompleteProfile({ searchParams: Promise.resolve({}) }),
+  );
+  expect(html).toContain("Tus datos");
+  expect(html).not.toContain("/cambiar-clave");
+  expect(html).not.toContain("Cambiar o agregar contraseña");
+});

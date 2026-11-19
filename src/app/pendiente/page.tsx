@@ -24,6 +24,24 @@ export default async function Pending({
   const a = await accessContext();
   if (a.state === "approved") redirect("/inicio");
   if (a.state === "anonymous") redirect("/ingresar");
+  // A suspended account is not «waiting for approval»: it gets its own screen
+  // with no request button, and never claims an invitation (nothing here may
+  // reactivate it). It can still read the public agenda and sign out.
+  if (a.state === "pending" && a.membership === "suspended")
+    return (
+      <section className="panel auth-form pending-account">
+        <h1>Acceso suspendido</h1>
+        <p className="muted" style={{ marginTop: 16 }}>
+          Tu acceso está suspendido. Hablá con Admin.
+        </p>
+        <Link href="/" className="button button-outline">
+          Ver agenda pública
+        </Link>
+        <LogoutForm>
+          <SubmitButton variant="outline">Cerrar sesión</SubmitButton>
+        </LogoutForm>
+      </section>
+    );
   await resumeMemberLink();
   // First entry: the data the sign-in did not bring, before asking for access.
   let own: {
@@ -60,6 +78,10 @@ export default async function Pending({
   }
   const params = await searchParams;
   const configured = accessRequestOrgSlug() !== null;
+  // Asked just now, or on an earlier visit (the membership is already pending).
+  const requested =
+    params.solicitado === "1" ||
+    (a.state === "pending" && a.membership === "pending");
   return (
     <section className="panel auth-form pending-account">
       <h1>Estamos revisando tu cuenta</h1>
@@ -141,10 +163,8 @@ export default async function Pending({
       )}
       {configured && (
         <form action={requestAccess}>
-          <SubmitButton disabled={params.solicitado === "1"}>
-            {params.solicitado === "1"
-              ? "Solicitud enviada"
-              : "Solicitar acceso"}
+          <SubmitButton disabled={requested}>
+            {requested ? "Solicitud enviada" : "Solicitar acceso"}
           </SubmitButton>
         </form>
       )}
