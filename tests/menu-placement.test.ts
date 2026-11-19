@@ -88,9 +88,38 @@ describe("wiring", () => {
 describe("bottomInsetFromBars", () => {
   it("takes the tallest fixed bar covering the bottom", () => {
     // bottom nav 64 px, editor action bar 120 px, viewport 800.
-    expect(bottomInsetFromBars(800, [736, 680])).toBe(120);
+    expect(
+      bottomInsetFromBars(800, [
+        { top: 736, height: 64 },
+        { top: 680, height: 120 },
+      ]),
+    ).toBe(120);
     expect(bottomInsetFromBars(800, [])).toBe(0);
-    expect(bottomInsetFromBars(800, [900])).toBe(0);
+    expect(bottomInsetFromBars(800, [{ top: 900, height: 64 }])).toBe(0);
+  });
+  it("ignores a bar hidden with display:none, whose rect is all zeros", () => {
+    // Desktop: .bottom-nav is display:none; the editor action bar is visible.
+    expect(
+      bottomInsetFromBars(800, [
+        { top: 0, height: 0 },
+        { top: 680, height: 120 },
+      ]),
+    ).toBe(120);
+    expect(bottomInsetFromBars(800, [{ top: 0, height: 0 }])).toBe(0);
+  });
+  it("lets a menu near the bottom of a desktop page still open downward", () => {
+    const inset = bottomInsetFromBars(800, [{ top: 0, height: 0 }]);
+    expect(
+      decideMenuPlacement({
+        triggerTop: 60,
+        triggerBottom: 100,
+        panelHeight: 200,
+        viewportHeight: 800,
+        topInset: 56,
+        bottomInset: inset,
+        gap: 8,
+      }),
+    ).toBe("down");
   });
   it("menu-dismiss measures both bars and has a single toggle handler", () => {
     const source = readFileSync("src/components/menu-dismiss.tsx", "utf8");
