@@ -533,8 +533,8 @@ Origen: P0 del [plan](PLAN-PASADA-ANDROID-2.md) corrida en local con el fixture 
 
 Informe: [F1.md](informes/pasada-android-2/F1.md). Sin cambios de código.
 
-- [ ] **Correo de invitación roto (alta):** arreglar `invite.html` (sacar `{{ .Data.* }}` del comentario) y revisar la plantilla del Supabase de producción.
-- [ ] **Diálogo «Confirmá tu pedido» siempre visible en `/completar-perfil` (alta):** `display:grid` pisa `dialog:not([open])`.
+- [x] **Correo de invitación roto (alta):** `invite.html` corregido en el repo (comentario sin `{{ }}`, test `tests/supabase-templates.test.ts`). **Falta, lo hace el propietario:** pegar la plantilla corregida (`supabase/templates/invite.html`) en el panel del Supabase real (Authentication → Email Templates → Invite user) y comprobar con una invitación real. No se aplicó nada en el Supabase real.
+- [x] **Diálogo «Confirmá tu pedido» siempre visible en `/completar-perfil` (alta):** corregido con `.team-request-dialog:not([open]) { display: none }` (test `tests/team-request-dialog-css.test.ts`); falta verlo en el teléfono al retomar F1.
 - [ ] **Cuenta pendiente atrapada (media):** no puede cambiar la clave desde `/completar-perfil`.
 - [ ] **Cuenta suspendida (media):** distinguirla de la pendiente; «Solicitar acceso» no debe decir «Solicitud registrada» si sigue suspendida.
 - [ ] **Detalles de formularios de clave (baja):** «Mostrar contraseña» tras error, campos llenos tras registro, campos nuevos vaciados con clave actual incorrecta, «Solicitar acceso» repetido en `/pendiente`.
@@ -554,3 +554,13 @@ Informe: [F2.md](informes/pasada-android-2/F2.md). Sin cambios en `src/`; la pru
 - [ ] **Asignación de bloque pendiente que no se lista (info):** imus tiene «Domingo con cambios» (`c9ae6bd8…`) pendiente y no aparece en «Confirmar»; investigar.
 - [x] Fixture `pasada-android.mjs`: `day()` pasaba al día siguiente de 21:00 a 24:00 ART; corregido.
 - [ ] **Terminar F2:** reportes con Admin; feedback (reunión cerrada hace 10 min).
+
+## Arreglos antes de seguir con el teléfono (18/11/2026)
+Plan: [PLAN-ARREGLOS-PRE-PASADA.md](PLAN-ARREGLOS-PRE-PASADA.md). Rama `claude/arreglos-pre-pasada-c30422`.
+
+- [x] Estado pendiente en los 9 formularios de la auditoría (§8.2) con `SubmitButton`; guarda `tests/forms-pending-guard.test.ts`. Los botones Aceptar/«No puedo» de `mi-area` (tareas) eran botones sin clase: ahora `ghost`, revisar el aspecto.
+- [ ] **3 formularios más sin estado pendiente** (en `KNOWN_GAPS` de la guarda): `cronograma/[id]/participantes/page.tsx` (`confirmParticipant`, `removeParticipant`), `inicio/page.tsx` (`respondInvitation`), `editor/meeting-editor.tsx` (`saveTemplate`). Migrarlos y vaciar la lista.
+- [ ] **Decisión del propietario, F1-03:** cuenta pendiente sin poder cambiar la clave (enlace muerto a `/cuenta`). Opciones: sacar el enlace, o permitir solo el bloque de clave a no aprobados.
+- [ ] **Decisión del propietario, F1-04/F1-06:** pantalla de cuenta suspendida y «Solicitar acceso» repetido; requiere que `accessContext` distinga `suspended` y «ya solicitó» (toca `auth.ts`; `request_access` no reactiva).
+- [ ] **Decisión del propietario, H1/H2/H9:** atrás del sistema y `window.confirm` en el editor y en los modales (opciones A/B/C en el plan §3).
+- [ ] **`viewport-fit=cover` (H3):** solo junto con `env(safe-area-inset-top)` en encabezado, banner del vivo, escenario y toast; probar en iPhone (E12).
