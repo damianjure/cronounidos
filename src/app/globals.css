@@ -2854,6 +2854,10 @@ h3 {
   inset: 50% auto auto 50%;
   max-height: min(80dvh, 640px);
 }
+/* The shared display:grid above would override the native closed-dialog hiding. */
+.team-request-dialog:not([open]) {
+  display: none;
+}
 .team-request-dialog::backdrop {
   background: var(--scrim);
 }
