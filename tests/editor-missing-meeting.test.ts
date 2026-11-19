@@ -19,7 +19,7 @@ vi.mock("@/components/editor/meeting-editor", () => ({
   MeetingEditor: () => null,
 }));
 import { loadSnapshot, MeetingNotFoundError } from "../src/lib/editor/server";
-import Editor from "../src/app/(interno)/cronograma/[id]/page";
+import { EditorContent as Editor } from "../src/app/(interno)/cronograma/[id]/editor-content";
 
 const id = "11111111-1111-4111-8111-111111111111";
 function session(snapshot: { data: unknown; error: unknown }) {
@@ -60,8 +60,8 @@ it("R-1: the editor page answers the shared «No encontramos esta reunión»", a
   session({ data: null, error: { message: "Forbidden", code: "P0001" } });
   await expect(
     Editor({
-      params: Promise.resolve({ id }),
-      searchParams: Promise.resolve({}),
+      id,
+      query: {},
     }),
   ).rejects.toThrow("NOT_FOUND");
 });
