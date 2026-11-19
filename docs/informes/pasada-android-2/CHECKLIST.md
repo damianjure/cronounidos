@@ -13,11 +13,11 @@ Estados: `No se probó` · `OK` · `Falla` · `No aplica`.
 | R1–R2 | Diálogo con motivo (editor, review-panel) | acción con motivo | 3, 1 | — | No se probó | — |
 | N1–N3 | `window.confirm` nativo (`meeting-editor.tsx:232`, `use-unsaved-changes.ts:38`, `person-create-panel.tsx:51`) y **gesto atrás de Android** | editar y volver | 3, 1 | — | No se probó | — |
 | D1–D2 | `<details>`: menú del shell y «No puedo» | tocar | 6 | F2 | **D2 OK** (D1 No se probó) | [F2-07](F2.md), captura 392 |
-| T1–T9 | Toasts Sonner: «Borrador creado», «Canción agregada» (canciones y repertorio), respuestas, letra copiada, guardar del editor, detail-panel, review-panel, **toast encima de un diálogo** | acción real | 3, 5, 6, 1 | — | No se probó | — |
-| K1–K12 | `?ok=`/`?error=` por familia de pantallas: un éxito real por familia; `?error=` en P0 y 3 errores reales en el teléfono (permiso, validación, sin red) | acción | varias | — | No se probó | — |
-| A1–A9 | useActionState inline (clave, perfil, solicitudes, pedidos entre equipos, feedback, invitaciones, tarea, catálogo, ingreso): éxito y error | formulario | varias | — | No se probó | — |
+| T1–T9 | Toasts Sonner: «Borrador creado», «Canción agregada» (canciones y repertorio), respuestas, letra copiada, guardar del editor, detail-panel, review-panel, **toast encima de un diálogo** | acción real | 3, 5, 6, 1 | F3, F5 | **T1, T2 (canciones y repertorio), «Letra copiada» y «Letra guardada» OK**; el resto No se probó | [F5-04/06/07/08](F5.md), capturas 491, 494, 496, 499 |
+| K1–K12 | `?ok=`/`?error=` por familia de pantallas: un éxito real por familia; `?error=` en P0 y 3 errores reales en el teléfono (permiso, validación, sin red) | acción | varias | F5, F6 | **OK** (`ok`: canciones, catálogos, avisos `cambio`, notas `enviada`, pedidos `enviado`, ensayos `creado`, tareas; errores reales: validación, permiso, sin red —con falla F6-08— y `cerrada`) | [F6](F6.md), capturas 494, 502, 512, 514–515, 519–521, 524, 527 |
+| A1–A9 | useActionState inline (clave, perfil, solicitudes, pedidos entre equipos, feedback, invitaciones, tarea, catálogo, ingreso): éxito y error | formulario | varias | F1, F6 | **A1–A3, A9 (F1) y tarea (A7, éxito y error) OK**; catálogo creado con éxito; feedback, invitaciones y pedidos entre equipos con `useActionState` No se probó | [F6-10/11](F6.md), capturas 526, 527; [F5-10](F5.md), 502 |
 | G1–G4 | Globales: offline-banner (`adb reverse --remove-all`), live-message-banner (la Mac envía mientras el teléfono está en `/inicio`), loading-watchdog (red lenta), campana (cron corto) | ver columna | 6, 4, 5 | F2 | **G4 OK** (G1–G3 No se probó) | [F2-12b/c](F2.md), capturas 414–417 |
-| X1 | «Abrir en Spotify/YouTube» abre la app nativa y el gesto atrás vuelve a Crono | tocar | 6 | — | No se probó | — |
+| X1 | «Abrir en Spotify/YouTube» abre la app nativa y el gesto atrás vuelve a Crono | tocar | 6 | F5 | No se probó (queda para el propietario: necesita las apps con sesión) | [PARA-EL-PROPIETARIO](PARA-EL-PROPIETARIO.md) |
 
 ## Sensación nativa (S1–S32, etapa F9)
 
@@ -80,3 +80,10 @@ Detalle en [F3.md](F3.md), [F4.md](F4.md) y la segunda parte de [F1.md](F1.md); 
 - **F1 completo salvo la plantilla de producción:** oferta de equipo (aceptar y rechazar), permiso perdido de quien invita, `/unirse` y `/confirmar-enlace` de un solo uso, sesión vencida (falla baja F1-19), M5 en `/completar-perfil` y `/cuenta`, `/pendiente` suspendida y con solicitud ya enviada. F1-02, F1-04 y F1-06 resueltos.
 - **Cubierto por emulación:** ninguno todavía; C1, C8 y M6 no se corrieron por spec ese día.
 - Lo que necesita a la persona: [PARA-EL-PROPIETARIO.md](PARA-EL-PROPIETARIO.md).
+
+## Estado tras F5 y F6 (19/11/2026)
+Detalle en [F5.md](F5.md) y [F6.md](F6.md); capturas `486`–`529`.
+- **F5 (Resp. Música y Resp. Programa):** `/canciones` página 2 y letra (ver, copiar, cargar), agregar canción (T2), repertorio (T2), un catálogo (crear y eliminar tipo) con **un solo C real** (F5-11) y contenidos. Falla F5-11 = F4-05 (cancelar sin texto). El ícono unificado `song-provider-icon` **no existe en `main`** (F5-14). X1 queda para el propietario.
+- **F6:** un `?ok=` por familia (avisos, notas, pedidos, ensayos, tareas) y tres `?error=` reales: validación (nota en blanco), permiso (rol quitado con la pantalla abierta) y sin red (falla F6-08: «Fue un problema nuestro», sin aviso de conexión). `useActionState` de tareas en éxito y error. Reportes con Admin OK.
+- **Cubierto por emulación:** ninguno todavía.
+- **Sin probar:** feedback de F2 (el fixture no tiene participantes con cuenta en la reunión cerrada hace 10 min), «Quitar» del repertorio, segundo C en contenidos.

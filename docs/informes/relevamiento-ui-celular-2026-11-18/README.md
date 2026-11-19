@@ -511,6 +511,27 @@ El aviso gris de abajo («Chrome está cargando marcas…») es de Chrome por la
 | `506-f5-contenidos.png` | Resp. Programa (rprog) | local | /cronograma/contenidos, arriba |
 | `507-f5-contenidos-catalogo.png` | Resp. Programa (rprog) | local | /cronograma/contenidos, pestaña «Catálogo» |
 | `508-f5-canciones-iconos-con-enlace.png` | Resp. Programa (rprog) | local | /canciones: «Casa de la mañana» con Spotify y YouTube con enlace (íconos actuales: SongIcon local, no existe song-provider-icon) |
+| `509-f6-avisos.png` | Resp. Música (rmus) | local | /avisos, arriba (bandeja con avisos del cron) |
+| `510-f6-avisos-ok-cambio.png` | Resp. Música (rmus) | local | /avisos tras «Marcar todo como leído»: avisos leídos y campana sin contador (sin mensaje de éxito) |
+| `511-f6-avisos-cambio-pendiente.png` | Resp. Música (rmus) | local | /avisos: «Julieta Romero pidió un cambio con Tomás Benítez» con «Aprobar cambio» y «Rechazar» |
+| `512-f6-avisos-ok-cambio-aprobado.png` | Resp. Música (rmus) | local | Tras «Aprobar cambio»: /avisos?ok=cambio (K éxito, familia avisos) |
+| `513-f6-notas.png` | Resp. Música (rmus) | local | /notas (Entre equipos): bandeja con una nota enviada |
+| `514-f6-notas-error-datos.png` | Resp. Música (rmus) | local | /notas?error=datos: nota con solo espacios y sin equipo → «Revisá el texto e intentá de nuevo.» (K error de validación, 1 de 3) |
+| `515-f6-notas-ok-enviada.png` | Resp. Música (rmus) | local | /notas/[id]?ok=enviada: «Listo.» y el detalle de «Nota para Multimedia» (K éxito, familia notas) |
+| `516-f6-pedidos.png` | Resp. Música (rmus) | local | /pedidos (Entre equipos), arriba |
+| `517-f6-pedidos-error-cerrada.png` | Resp. Música (rmus) | local | /pedidos?error=… al pedir para una reunión cerrada hace 50 h (error de regla de negocio) |
+| `518-f6-pedidos-selector-reunion.png` | Resp. Música (rmus) | local | /pedidos: selector nativo de reunión con reuniones cerradas mezcladas con las próximas |
+| `519-f6-pedidos-ok-enviado.png` | Resp. Música (rmus) | local | /pedidos?ok=enviado: «Pedido enviado.» (K éxito, familia pedidos) |
+| `520-f6-pedidos-error-permiso.png` | Resp. Música (rmus), permiso quitado con la pantalla abierta | local | /pedidos?error=permiso: «No tenés permiso para hacer esto.» (K error de permiso, 2 de 3) |
+| `521-f6-pedidos-sin-red.png` | Resp. Música (rmus), servidor inalcanzable (adb reverse 3000 quitado) | local | Enviar pedido sin red: lo que ve la persona (K sin red, 3 de 3) |
+| `522-f6-ensayos.png` | Resp. Música (rmus) | local | /ensayos |
+| `523-f6-ensayos-nuevo-form.png` | Resp. Música (rmus) | local | /ensayos/nuevo con equipo Música, nombre «Ensayo» y fecha elegida en el selector nativo |
+| `524-f6-ensayos-ok-creado.png` | Resp. Música (rmus) | local | Tras «Crear ensayo»: ?ok=creado (K éxito, familia ensayos) |
+| `525-f6-mi-area.png` | Resp. Música (rmus) | local | /mi-area, arriba |
+| `526-f6-tarea-error-validacion.png` | Resp. Música (rmus) | local | /mi-area, «Agregar tarea» con título en blanco: «Escribí la tarea (hasta 120 letras).» y «Revisá los campos indicados.» (useActionState, error) |
+| `527-f6-tarea-ok.png` | Resp. Música (rmus) | local | Tras «Agregar tarea» con título: la tarea aparece en la lista (useActionState, éxito; ?ok=tarea) |
+| `528-f6-reportes-admin.png` | Admin | local | /administracion/reportes, arriba (Admin) |
+| `529-f6-reportes-admin-carga.png` | Admin | local | /administracion/reportes: «Carga por persona (8)» desplegada |
 
 ## Capturas locales (45 en adelante): cómo se tomaron y qué se verificó
 

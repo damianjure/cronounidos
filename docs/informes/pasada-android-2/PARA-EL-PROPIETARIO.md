@@ -3,7 +3,7 @@
 Cosas que necesitan a la persona (no se pueden hacer con `adb` ni con el teléfono solo). Ninguna se hizo; sus filas siguen «No se probó» en [CHECKLIST.md](CHECKLIST.md).
 
 ## Con el teléfono en la mano
-1. **X1, abrir en Spotify/YouTube:** tocar «Abrir en Spotify/YouTube» en una canción y verificar que abre la app nativa y que el gesto atrás vuelve a Crono (instalar o iniciar sesión en esas apps no se hace por `adb`).
+1. **X1, abrir en Spotify/YouTube:** en `/canciones?q=Casa de la ma` («Casa de la mañana» tiene los dos enlaces) tocar el ícono de Spotify y el de YouTube; verificar que abren la app nativa y que el gesto atrás vuelve a Crono (instalar o iniciar sesión en esas apps no se hace por `adb`; el teléfono tiene ambas instaladas, F5 no las tocó).
 2. **S31, TalkBack:** activar TalkBack y llegar a las flechas de mover un bloque (reordenar sin arrastre).
 3. **S11, rotación y modo oscuro del sistema:** girar el teléfono con la mano y cambiar el tema del sistema en el editor y en una pantalla larga.
 4. **S9, gesto Inicio y botones de 3 teclas:** cambiar la navegación del sistema y mirar que la barra inferior no quede bajo el indicador.
@@ -19,3 +19,8 @@ Cosas que necesitan a la persona (no se pueden hacer con `adb` ni con el teléfo
 - **F3-15:** cierre de pestaña y regreso del respaldo local con la red cortada hasta después de cerrar, con un valor válido; los otros caminos ya se probaron con copias plantadas.
 - **C1, C8, M6 por spec:** correr `confirm-delete.spec.ts`, `flows.spec.ts` y `live-stage.spec.ts` y, si dan verde, marcarlos «Cubierto por emulación».
 - **Reportes con Admin y feedback (F2):** sin probar.
+
+## Añadido en F5 y F6 (19/11/2026)
+- **Ícono unificado `song-provider-icon` (F5-14):** no está construido (plan §7 «planificado, no se ejecuta ahora»). Decidir si se hace; mientras tanto los íconos de Spotify y YouTube son monocromos y distintos en tres pantallas.
+- **Mensaje sin conexión (F6-08):** decidir el texto cuando falla un envío por falta de red; hoy dice «Fue un problema nuestro».
+- **Feedback de F2:** necesita un participante con cuenta en la reunión cerrada del fixture; es trabajo de fixture, no del propietario, pero no se hizo.
