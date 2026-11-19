@@ -24,14 +24,17 @@ export function decideMenuPlacement(input: MenuPlacementInput): MenuPlacement {
 
 /**
  * Pixels covered at the bottom of the viewport by fixed bars, given each
- * visible bar's top edge (a bar scrolled off or hidden reports >= viewport).
+ * bar's rect. A bar hidden with `display:none` reports an all-zero rect and
+ * covers nothing, so it is skipped; one scrolled off reports a top at or
+ * beyond the viewport and contributes nothing either.
  */
 export function bottomInsetFromBars(
   viewportHeight: number,
-  barTops: number[],
+  bars: { top: number; height: number }[],
 ): number {
-  return barTops.reduce(
-    (inset, top) => Math.max(inset, viewportHeight - top),
+  return bars.reduce(
+    (inset, bar) =>
+      bar.height > 0 ? Math.max(inset, viewportHeight - bar.top) : inset,
     0,
   );
 }

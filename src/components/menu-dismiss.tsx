@@ -69,9 +69,10 @@ export function MenuDismiss() {
           topInset: topbar ? topbar.getBoundingClientRect().bottom : 0,
           bottomInset: bottomInsetFromBars(
             viewportHeight,
-            Array.from(document.querySelectorAll(BOTTOM_BARS)).map(
-              (bar) => bar.getBoundingClientRect().top,
-            ),
+            Array.from(document.querySelectorAll(BOTTOM_BARS)).map((bar) => {
+              const { top, height } = bar.getBoundingClientRect();
+              return { top, height };
+            }),
           ),
           gap: 8,
         }),
