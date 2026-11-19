@@ -62,3 +62,20 @@ Clasificación a partir de la lista de `PENDIENTES.md:526` y comprobaciones en e
 - Orden nuevo: arreglos (este plan) → **F3+F4 fusionadas** (editor, personas, equipos, admin: «una instancia real por componente»; ya recortadas) → **F5+F6 fusionadas** (música, contenido, avisos, notas, pedidos) → F7 → F8 → **F9 al final**, con las filas S que se pueden medir sin dedo movidas a un script (tamaños de toque) y las de iPhone a E12.
 - Antes de cada sesión del teléfono: base local con `scripts/fixtures/pasada-android.mjs` corregido (fechas locales), `npm run check` verde, y el spec `mobile-auth` verde como red.
 - Lo que el teléfono debe seguir probando: gesto atrás, teclado real, red lenta/sin red, PWA, apps nativas. Todo lo demás, emulación.
+
+## 7. Resultado (18/11/2026)
+| U | Estado | Commit | Verificación |
+|---|---|---|---|
+| U1 dialog cerrado | hecho | `cece07d` | `tests/team-request-dialog-css.test.ts` (RED→GREEN). Sin verlo en el teléfono |
+| U2 plantilla de invitación | hecho en el repo; **falta pegarla en el Supabase real (propietario)** | `5996187` | `tests/supabase-templates.test.ts` (RED→GREEN) |
+| U3 pending en 9 formularios | hecho (+3 formularios más en `KNOWN_GAPS`) | `7f57aea` | `tests/forms-pending-guard.test.ts` (RED→GREEN) |
+| U4 formularios de clave | hecho; la revisión nativa aprobó y marcó el GET previo a hidratar, corregido con `method="post"` | `c163f90`, `c6deb2b` | tests nuevos + revisión nativa aprobada ×2 |
+| U6 F2-17 | **no es bug** | `cd3b84d` | SQL de solo lectura en la base local |
+| U7 mobile-auth | 71 pasan, 0 fallan, 15 omitidos (antes 51/20/15) | `c65404e` | corrida completa en Playwright, base local |
+`npm run check` completo: lint 0 errores, 3943 tests, build OK (el primer intento del build falló por un aviso de red intermitente; ya resuelto en `main`). Antes de la corrida de e2e se apagaron Supabase y Colima.
+
+## 8. Orden recomendado para retomar el teléfono
+1. Traer `main` (trae Next actualizado) a esta rama o fusionarla.
+2. Pegar la plantilla de invitación corregida en el Supabase real y probar una invitación real.
+3. F1 (lo que falta): ver el diálogo de `/completar-perfil`, «Mostrar contraseña» y campos tras error, oferta de equipo, `/unirse`, enlace de un solo uso, sesión vencida.
+4. **F3+F4 fusionadas**, luego **F5+F6 fusionadas**, F7, F8 y **F9 al final**; las filas S medibles sin dedo van a un script de tamaños de toque; las de iPhone a E12.
