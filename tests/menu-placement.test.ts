@@ -26,7 +26,12 @@ describe("decideMenuPlacement", () => {
   it("counts the bottom bar as occupied space", () => {
     // 700 - 144 = 556 free to the viewport edge, but only 499 above the bar.
     expect(
-      decideMenuPlacement({ ...base, triggerBottom: 500, triggerTop: 456, panelHeight: 200 }),
+      decideMenuPlacement({
+        ...base,
+        triggerBottom: 500,
+        triggerTop: 456,
+        panelHeight: 200,
+      }),
     ).toBe("up");
   });
 
