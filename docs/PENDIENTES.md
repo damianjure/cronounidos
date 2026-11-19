@@ -621,3 +621,9 @@ Informes: [F8.md](informes/pasada-android-2/F8.md) y [F9.md](informes/pasada-and
 - [ ] **Vista escenario del vivo (baja; F9-12):** el 1.º atrás no hace nada; el 2.º la cierra. **Esqueleto del editor genérico (baja; F9-09, S25).**
 - [ ] **Decidir S23:** atrás con datos escritos en «Mi cuenta» descarta sin avisar.
 - [ ] **Sin probar:** S6/S27 con rol admin a 375 px, S7 con captura, S8, S9, S26 y el resto de formularios de S15; iPhone (S14, S17, S22, S24, S28) → E12.
+
+## Para una próxima actualización (pedido del propietario, 19/11/2026)
+Salieron de la prueba a mano en el celular. No se hacen ahora; quedan para una actualización posterior.
+
+- [ ] **El menú «⋯» de cada reunión se corta al final de la lista (media):** en `/cronograma`, si la fila de una reunión está pegada al borde de abajo (justo encima de la barra inferior) y se toca el «⋯» que está junto a «Abrir editor», el menú se despliega siempre hacia abajo y queda cortado por la barra. Esperado: que detecte que no entra y se abra hacia arriba (o que la lista deje espacio). Revisar el mismo patrón en los otros menús «⋯» de la app. Origen: prueba del propietario con el teléfono, 19/11/2026.
+- [ ] **Acceso directo a «Crear programa» en el Inicio (mejora de flujo):** revisar el recorrido de quienes tienen permiso de crear programas (por ejemplo Resp. Programa) y ofrecerles en `/inicio` un acceso directo para crear uno, sin tener que pasar por Cronograma → «+ Nueva reunión». Definir antes qué roles lo ven, dónde va en la pantalla y cómo se llama (vocabulario de `DESIGN.md`/`DECISIONS.md`), y registrar la decisión ahí si se aprueba. Origen: idea del propietario, 19/11/2026.
