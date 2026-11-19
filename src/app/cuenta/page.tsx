@@ -13,7 +13,9 @@ import { hasPassword, signedInRecently } from "@/lib/password-account";
 import { profilePrefill } from "@/lib/profile";
 import { avatarUrls } from "@/lib/profile-photo";
 import { serverClient } from "@/lib/supabase/server";
+import { accountTeamsSummary } from "@/lib/account-teams";
 import { savePrimaryFunction, saveReminderHour } from "./actions";
+import { fetchMyTeamNames } from "./my-teams";
 
 // Session-dependent page: never freeze the unconfigured build state.
 export const dynamic = "force-dynamic";
@@ -44,7 +46,7 @@ export default async function Account({
   const { data } = await client
     .from("profiles")
     .select(
-      "display_name,first_name,last_name,phone,birth_date,avatar_path,profile_completed_at",
+      "display_name,first_name,last_name,phone,birth_date,avatar_path,profile_completed_at,person_id",
     )
     .eq("user_id", access.user.id)
     .maybeSingle();
@@ -66,6 +68,10 @@ export default async function Account({
   const rows: MyFunction[] =
     !fnResult.error && Array.isArray(fnResult.data) ? fnResult.data : [];
   const teamIds = [...new Set(rows.map((r) => r.team_id))];
+  const summary = accountTeamsSummary({
+    withFunction: rows.map((r) => r.team_name),
+    member: await fetchMyTeamNames(client, data.person_id),
+  });
 
   const withPassword = hasPassword(access.user);
   const needsFreshGoogle = !withPassword && !signedInRecently(access.user);
@@ -113,8 +119,13 @@ export default async function Account({
             No se pudo guardar la función principal. Probá de nuevo.
           </p>
         )}
-        {teamIds.length === 0 && (
+        {summary.none && (
           <p className="muted">Todavía no estás en ningún equipo.</p>
+        )}
+        {summary.withoutFunction.length > 0 && (
+          <p className="muted">
+            También participás en {summary.withoutFunction.join(", ")}.
+          </p>
         )}
         {teamIds.map((teamId) => {
           const own = rows.filter((r) => r.team_id === teamId);
