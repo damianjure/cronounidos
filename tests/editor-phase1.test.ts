@@ -53,8 +53,8 @@ const html = renderToStaticMarkup(
 );
 
 // A2
-it("the bottom nav is 57px and both fixed bars sit on top of it", () => {
-  expect(cssValue(":root", "--bottom-nav-h")).toBe("57px");
+it("the bottom nav is 67px (two label lines) and both fixed bars sit on top of it", () => {
+  expect(cssValue(":root", "--bottom-nav-h")).toBe("67px");
   expect(cssValue(".bottom-nav", "padding")).toBe(
     "var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom))",
   );
@@ -142,7 +142,7 @@ it("row controls keep a visible focus ring and tap-friendly touch action", () =>
   expect(cssValue(`${row} .drag-handle`, "touch-action")).toBe("none");
   for (const sel of [
     `${row} .block-select`,
-    `${row} .move-actions .icon-button`,
+    `${row} .block-move-menu > summary`,
     ".editor-actionbar > button",
     ".bottom-nav a",
   ]) {

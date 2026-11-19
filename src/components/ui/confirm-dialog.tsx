@@ -2,13 +2,20 @@
 import { useCallback, useRef, useState } from "react";
 import { AlertDialog } from "radix-ui";
 import { Button } from "@/components/ui/button";
+import { useBackDismiss } from "@/components/ui/use-back-dismiss";
+
+/** Cancel button text; never empty, whatever the caller passed. */
+export function resolveCancelLabel(label: string | undefined | null) {
+  return label?.trim() ? label : "Cancelar";
+}
 export type ConfirmOptions = {
   title: string;
   description?: string;
   /** Contenido extra bajo la descripción (p. ej. la tabla de qué cambia). */
   body?: React.ReactNode;
   confirmLabel: string;
-  cancelLabel: string;
+  /** Defaults to «Cancelar». */
+  cancelLabel?: string;
 };
 // Promise-based replacement for window.confirm with action-named buttons.
 // Use it only where the caller can await: synchronous navigation guards
@@ -24,6 +31,7 @@ export function useConfirm() {
     resolver.current = null;
     setOptions(null);
   }, []);
+  const { retire } = useBackDismiss(Boolean(options), () => settle(false));
   const confirm = useCallback(
     (next: ConfirmOptions) =>
       new Promise<boolean>((resolve) => {
@@ -67,10 +75,17 @@ export function useConfirm() {
           {options?.body}
           <div className="confirm-actions">
             <AlertDialog.Cancel asChild>
-              <Button variant="outline">{options?.cancelLabel}</Button>
+              <Button variant="outline">
+                {resolveCancelLabel(options?.cancelLabel)}
+              </Button>
             </AlertDialog.Cancel>
             <AlertDialog.Action asChild>
-              <Button onClick={() => settle(true)}>
+              <Button
+                onClick={async () => {
+                  await retire();
+                  settle(true);
+                }}
+              >
                 {options?.confirmLabel}
               </Button>
             </AlertDialog.Action>

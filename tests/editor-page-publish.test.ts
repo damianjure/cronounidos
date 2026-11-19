@@ -23,7 +23,7 @@ vi.mock("@/lib/editor/server", async (original) => ({
   loadSnapshot: vi.fn(async () => ({ meetingId: "m" })),
   loadCatalog: vi.fn(async () => ({})),
 }));
-import Editor from "../src/app/(interno)/cronograma/[id]/page";
+import { EditorContent as Editor } from "../src/app/(interno)/cronograma/[id]/editor-content";
 
 const session = (publish: { data: unknown; error: unknown }) => {
   const rpc = vi.fn(async (name: string) => {
@@ -48,8 +48,8 @@ const session = (publish: { data: unknown; error: unknown }) => {
 const render = async (query: Record<string, string> = {}) =>
   renderToStaticMarkup(
     await Editor({
-      params: Promise.resolve({ id: "11111111-1111-4111-8111-111111111111" }),
-      searchParams: Promise.resolve(query),
+      id: "11111111-1111-4111-8111-111111111111",
+      query,
     }),
   );
 

@@ -285,8 +285,12 @@ it("liveNowNext ignora el tiempo libre y no inventa actividad", () => {
   });
 });
 
+// The editor's content lives in editor-content.tsx (page.tsx only wraps it in Suspense).
 const page = (p: string) =>
-  readFileSync(`src/app/(interno)/cronograma/[id]/${p}`, "utf8");
+  readFileSync(
+    `src/app/(interno)/cronograma/[id]/${p === "page.tsx" ? "editor-content.tsx" : p}`,
+    "utf8",
+  );
 
 it("cada pantalla de la reunión lleva el encabezado de su momento", () => {
   const expected: Record<string, string> = {

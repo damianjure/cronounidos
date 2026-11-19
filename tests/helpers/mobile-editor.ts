@@ -1,7 +1,10 @@
 import { expect, type Page } from "@playwright/test";
 export async function focusMove(page: Page, name: string) {
   const button = page.getByRole("button", { name, exact: true });
-  await button.focus();
+  // «Subir/Bajar» live in the block's move menu: open it first.
+  const menu = page.locator("details.block-move-menu", { has: button });
+  await menu.locator("summary").focus();
+  await menu.evaluate((el) => el.setAttribute("open", ""));
   await button.click();
 }
 export async function openMobileEdit(page: Page) {

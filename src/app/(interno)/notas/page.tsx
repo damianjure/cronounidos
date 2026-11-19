@@ -7,6 +7,7 @@ import { noteCandidates, noteErrorText, noteList } from "@/lib/team-notes";
 import { EntreEquiposHeader } from "@/components/entre-equipos-tabs";
 import { loadTabs } from "@/lib/entre-equipos";
 import { sendNote } from "./actions";
+import { DraftForm } from "@/components/draft-form";
 import { argentinaDate } from "@/lib/schedule-list";
 
 export const metadata = { title: "Notas · Entre equipos" };
@@ -137,7 +138,12 @@ export default async function Notes({
           open={!notes.data.length || Boolean(query.error) || undefined}
         >
           <summary>+ Nueva nota</summary>
-          <form action={sendNote} className="stack">
+          <DraftForm
+            action={sendNote}
+            userId={a.user.id}
+            name="notas"
+            className="stack"
+          >
             <fieldset className="field">
               <legend>Para</legend>
               {teamRows.map((t) => (
@@ -182,7 +188,7 @@ export default async function Notes({
               <textarea name="body" required rows={4} maxLength={2000} />
             </label>
             <SubmitButton>Enviar nota</SubmitButton>
-          </form>
+          </DraftForm>
         </details>
       )}
     </>

@@ -17,7 +17,7 @@ const REVIEWED: Record<string, string> = {
     "feedback por programa cerrado (S2)",
   "src/app/(interno)/calendario/page.tsx":
     "por id (equipo propietario de reuniones ya listadas por calendar_overview)",
-  "src/app/(interno)/cronograma/[id]/page.tsx": "por id",
+  "src/app/(interno)/cronograma/[id]/editor-content.tsx": "por id",
   "src/lib/agenda/server.ts": "por id",
   "src/lib/share-program/server.ts": "por id",
 };

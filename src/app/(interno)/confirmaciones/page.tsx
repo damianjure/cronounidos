@@ -4,6 +4,8 @@ import { dateLabel, dateTimeLabel, shortDateLabel } from "@/lib/date-label";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAccess } from "@/lib/auth";
+import { defaultConfirmationMeeting } from "@/lib/confirmations/default-meeting";
+import { argentinaDate } from "@/lib/schedule-list";
 import {
   confirmationLabels,
   confirmationMeetingList,
@@ -63,7 +65,8 @@ export default async function Confirmations({
   }[];
   if (error) throw new Error("No se pudieron consultar las confirmaciones.");
   const meetings = confirmationMeetingList.parse(data);
-  const selected = query.meeting ?? meetings[0]?.id;
+  const selected =
+    query.meeting ?? defaultConfirmationMeeting(meetings, argentinaDate())?.id;
   let snapshot = null;
   let canStaff = false;
   if (selected) {

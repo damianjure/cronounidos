@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useReducer } from "react";
+import { passwordVisibility } from "@/lib/password-visibility";
 import { changePassword } from "@/app/cambiar-clave/actions";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,7 @@ export function ChangePasswordForm({
     resetOnOk: true,
   });
   const { ref, attrs, error } = useFormFeedback(state);
-  const [show, setShow] = useState(false);
+  const [show, dispatchShow] = useReducer(passwordVisibility, false);
   const type = show ? "text" : "password";
   return (
     <form method="post" onSubmit={onSubmit} ref={ref}>
@@ -74,7 +75,9 @@ export function ChangePasswordForm({
         <input
           type="checkbox"
           checked={show}
-          onChange={(e) => setShow(e.target.checked)}
+          onChange={(e) =>
+            dispatchShow({ type: "toggle", checked: e.target.checked })
+          }
         />
         Mostrar contraseñas
       </label>

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { cssValue } from "./helpers/css-rules";
 
 const css = readFileSync("src/app/globals.css", "utf8");
 const read = (path: string) => readFileSync(path, "utf8");
@@ -67,4 +68,26 @@ it("marks the loose notice links in Avisos as touch links", () => {
   expect(
     source.match(/className="touch-link"/g)?.length,
   ).toBeGreaterThanOrEqual(3);
+});
+
+// T4-3: 44px targets only where the Android pass measured them small (F9-11).
+// Local selectors: `.icon-button` and the ghost button stay as they are.
+it("«+ agregar después» is a real 44px target, drawn as a small dot", () => {
+  expect(cssValue(".editor-insert-row button", "min-height")).toBe("44px");
+  expect(cssValue(".editor-insert-row button", "min-width")).toBe("44px");
+  expect(cssValue(".editor-insert-row button::before", "width")).toBe("24px");
+});
+it("the next-meeting card title on /inicio is a 44px link", () => {
+  expect(cssValue(".home-card-head h3 a", "min-height")).toBe("44px");
+  expect(cssValue(".home-card-head h3 a", "display")).toBe("inline-flex");
+});
+it("person and team-member links on /personas are 44px links", () => {
+  for (const sel of ["a.directory-person-link", ".directory-team-member a"]) {
+    expect(cssValue(sel, "min-height"), sel).toBe("44px");
+    expect(cssValue(sel, "display"), sel).toBe("inline-flex");
+  }
+});
+it("the global ghost button is untouched (its border lives in local selectors)", () => {
+  expect(cssValue(".button-ghost", "border")).toBeUndefined();
+  expect(cssValue(".button-ghost", "min-height")).toBeUndefined();
 });
