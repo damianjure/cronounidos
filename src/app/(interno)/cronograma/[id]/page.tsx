@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { EditorSkeleton } from "@/components/editor/editor-skeleton";
 import { isUuid } from "@/lib/is-uuid";
 import { FlashToast } from "@/components/flash-toast";
 import {
@@ -21,21 +23,39 @@ import { LiveChangesPanel } from "@/components/live/live-changes-panel";
 import { liveChangeHistory, livePendingChanges } from "@/lib/live/model";
 export const metadata = { title: "Editor de reunión" };
 
+type EditorQuery = {
+  block?: string;
+  paralelo?: string;
+  creada?: string;
+  plantilla?: string;
+};
+
+// The skeleton is the editor's own (Suspense here, never a loading.tsx in
+// [id]: it would also cover live, close, teams and posts).
 export default async function Editor({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{
-    block?: string;
-    paralelo?: string;
-    creada?: string;
-    plantilla?: string;
-  }>;
+  searchParams: Promise<EditorQuery>;
 }) {
   const { id } = await params;
   const query = await searchParams;
   if (!isUuid(id)) notFound();
+  return (
+    <Suspense fallback={<EditorSkeleton />}>
+      <EditorContent id={id} query={query} />
+    </Suspense>
+  );
+}
+
+async function EditorContent({
+  id,
+  query,
+}: {
+  id: string;
+  query: EditorQuery;
+}) {
   let snapshot: Awaited<ReturnType<typeof loadSnapshot>>;
   let catalog: Awaited<ReturnType<typeof loadCatalog>>;
   let access: Awaited<ReturnType<typeof requireAccess>>;
