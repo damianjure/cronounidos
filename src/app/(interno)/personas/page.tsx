@@ -150,7 +150,9 @@ export default async function People({
     editResult.error ||
     adminResult.error ||
     contactsPermission.error ||
-    referencesResult.error
+    // directory_team_references raises Forbidden for whoever cannot see people:
+    // that is «no access» (the unified 404 below), not a failed load.
+    (allowed.data && referencesResult.error)
   )
     throw new Error("No se pudo cargar el directorio.");
   if (allowed.error)

@@ -1207,23 +1207,12 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
         ).toHaveCount(0);
       }
       await tab.goto("/personas?view=invitaciones");
-      // APP BUG (not fixed here): a member without «read_people» gets «No
-      // pudimos cargar esta página» because directory_team_references raises
-      // Forbidden and /personas throws instead of answering the unified 404.
-      // The check stays for the leader; the member case is annotated.
-      if (identity.kind === "member")
-        test.info().annotations.push({
-          type: "app-bug",
-          description:
-            "/personas sin read_people: error de carga en lugar del 404 unificado",
-        });
-      else
-        await expect(
-          tab.getByRole("heading", {
-            name: /^(Personas y equipos|No encontramos esta página)$/,
-            level: 1,
-          }),
-        ).toBeVisible();
+      await expect(
+        tab.getByRole("heading", {
+          name: /^(Personas y equipos|No encontramos esta página)$/,
+          level: 1,
+        }),
+      ).toBeVisible();
       for (const hidden of ["Por aprobar", "Invitaciones"])
         await expect(
           tab
