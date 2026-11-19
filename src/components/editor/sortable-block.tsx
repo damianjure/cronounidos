@@ -12,6 +12,43 @@ import {
 } from "@/lib/editor/model";
 import { swipeReveal } from "@/lib/editor/swipe";
 import { countLabel, rowPeople } from "@/lib/editor/presentation";
+/** True when the focused element has the on-screen keyboard open. */
+export function shouldBlurBeforeDrag(active: Element | null): boolean {
+  if (!active) return false;
+  const tag = active.tagName;
+  return (
+    tag === "INPUT" ||
+    tag === "TEXTAREA" ||
+    tag === "SELECT" ||
+    (active as HTMLElement).isContentEditable === true
+  );
+}
+
+type DragHandler = (event: unknown) => void;
+// dnd-kit's MouseSensor / TouchSensor (and PointerSensor) press handlers.
+const PRESS_HANDLERS = ["onPointerDown", "onMouseDown", "onTouchStart"];
+
+/**
+ * Wraps dnd-kit's press handlers so `beforeDrag` runs first and the original
+ * handler still runs in the same gesture: the drag starts as the keyboard
+ * closes. Anything else (keyboard handlers) passes through untouched.
+ */
+export function composeDragListeners<
+  L extends Record<string, DragHandler | undefined>,
+>(listeners: L | undefined, beforeDrag: (event: unknown) => void): L {
+  const composed: Record<string, DragHandler | undefined> = {};
+  for (const [key, handler] of Object.entries(listeners ?? {})) {
+    composed[key] =
+      handler && PRESS_HANDLERS.includes(key)
+        ? (event) => {
+            beforeDrag(event);
+            handler(event);
+          }
+        : handler;
+  }
+  return composed as L;
+}
+
 export function SortableBlock({
   block,
   typeName,
@@ -63,6 +100,15 @@ export function SortableBlock({
     transition,
     isDragging,
   } = useSortable({ id: block.clientKey });
+  // Pressing the handle with a field focused closes the keyboard first, then
+  // the original dnd-kit handler starts the drag (F3-20).
+  const dragListeners = composeDragListeners(
+    listeners as Record<string, DragHandler> | undefined,
+    () => {
+      const focused = document.activeElement;
+      if (shouldBlurBeforeDrag(focused)) (focused as HTMLElement).blur();
+    },
+  );
   // Horizontal swipe to the left reveals «Eliminar»; the gesture alone never
   // deletes. Vertical movement is left to the page scroll.
   const [revealed, setRevealed] = useState(false);
@@ -104,7 +150,7 @@ export function SortableBlock({
         className="drag-handle icon-button"
         aria-label={`Arrastrar ${block.name}`}
         {...attributes}
-        {...listeners}
+        {...dragListeners}
         aria-pressed={keyboardActive}
         onKeyDown={(event) => {
           if (event.code === "Space" || event.code === "Enter") {
