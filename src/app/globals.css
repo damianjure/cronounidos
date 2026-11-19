@@ -2524,10 +2524,14 @@ h3 {
    que el resto de ramas móviles del editor. */
 .editor-mobile-heading {
   display: grid;
+  /* The title column may shrink below its longest word at 133 %/200 % zoom. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
   margin-bottom: var(--space-4);
 }
 .editor-mobile-heading h1 {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: var(--text-lg);
   line-height: 1.2;
 }
@@ -2562,6 +2566,8 @@ h3 {
   bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));
   z-index: 19;
   display: flex;
+  /* Zoomed text: the buttons drop to their own row rather than being cut. */
+  flex-wrap: wrap;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
   background: var(--panel);
@@ -3500,10 +3506,11 @@ h3 {
   justify-content: space-between;
   gap: var(--space-2) var(--space-4);
 }
-/* Full labels ("Guardar borrador", "Publicar") wrap instead of
-   pushing the bar past 375px. */
+/* Full labels ("Guardar ahora", "Publicar") never shrink below their text: when
+   they do not fit side by side the bar wraps them onto their own row. */
 .editor-actionbar > button {
-  min-width: 0;
+  flex: 1 1 auto;
+  min-width: max-content;
   white-space: nowrap;
   line-height: 1.2;
   padding-inline: var(--space-3);
@@ -6100,7 +6107,7 @@ a.directory-person-link,
 .reunion-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); }
 .reunion-date { margin: 0; }
 .reunion-tabs { display: flex; gap: var(--space-1); padding: var(--space-1); background: var(--wash); border-radius: var(--radius); }
-.reunion-tabs a { flex: 1; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); color: var(--muted); text-decoration: none; }
+.reunion-tabs a { flex: 1 1 auto; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); color: var(--muted); text-decoration: none; }
 .reunion-tabs a[aria-current="page"] { background: var(--panel); color: var(--text); font-weight: 600; }
 .reunion-sub { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
 .reunion-sub a { min-height: 44px; display: inline-flex; align-items: center; padding-inline: var(--space-3); border: 1px solid var(--line); border-radius: 999px; color: var(--text); text-decoration: none; }

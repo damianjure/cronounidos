@@ -55,3 +55,25 @@ it("the bottom nav keeps five equal columns and ellipsizes labels", () => {
   // The old blanket nowrap on the link let the grid grow past the screen.
   expect(cssValue(".bottom-nav a", "white-space")).toBeUndefined();
 });
+
+// T4-4: editor at 133 % / 200 % zoom (F8-03, F8-05).
+it("the editor title column can shrink and wraps only when a word cannot fit", () => {
+  expect(cssValue(".editor-mobile-heading", "grid-template-columns")).toBe(
+    "minmax(0, 1fr)",
+  );
+  expect(cssValue(".editor-mobile-heading h1", "min-width")).toBe("0");
+  expect(cssValue(".editor-mobile-heading h1", "overflow-wrap")).toBe(
+    "anywhere",
+  );
+});
+it("«Guardar ahora» and «Publicar» wrap onto their own 44px+ rows instead of being cut", () => {
+  expect(cssValue(".editor-actionbar", "flex-wrap")).toBe("wrap");
+  expect(cssValue(".editor-actionbar > button", "min-width")).toBe(
+    "max-content",
+  );
+  const height = cssValue(".editor-actionbar > button", "min-height") ?? "0";
+  expect(parseInt(height, 10)).toBeGreaterThanOrEqual(44);
+});
+it("the Preparar / En vivo / Cierre selector never splits «En vivo»", () => {
+  expect(cssValue(".reunion-tabs a", "white-space")).toBe("nowrap");
+});
