@@ -586,6 +586,23 @@ El aviso gris de abajo («Chrome está cargando marcas…») es de Chrome por la
 | `581-f7-feedback-sin-tipo.png` | Resp. Programa (rprog) | local | Feedback con comentario y sin elegir el tipo: aviso nativo «Selecciona una de estas opciones» |
 | `582-f7-feedback-tipo-elegido.png` | Resp. Programa (rprog) | local | Feedback con «Todo bien» y comentario, antes de enviar |
 | `583-f7-feedback-enviado.png` | Resp. Programa (rprog) | local | Tras «Enviar feedback» con tipo elegido |
+| `584-f8-inicio-letra-1-3-zoom-133-claro.png` | Resp. Programa (rprog) | local | /inicio con letra del sistema 1,3, zoom de Chrome 133 %, tema claro |
+| `585-f8-editor-letra-1-3-zoom-133-claro.png` | Resp. Programa (rprog) | local | Editor de «Reunión al límite» con letra 1,3 / zoom 133 %, claro |
+| `586-f8-canciones-letra-1-3-zoom-133-claro.png` | Resp. Programa (rprog) | local | /canciones con letra 1,3 / zoom 133 %, claro |
+| `587-f8-inicio-100-claro.png` | Resp. Programa (rprog) | local | /inicio en tema claro, tamaño normal |
+| `588-f8-editor-100-claro.png` | Resp. Programa (rprog) | local | Editor en tema claro, tamaño normal |
+| `589-f8-canciones-100-claro.png` | Resp. Programa (rprog) | local | /canciones en tema claro, tamaño normal |
+| `590-f8-editor-letra-1-3-zoom-133-bloque-claro.png` | Resp. Programa (rprog) | local | Editor desplazado con zoom 133 %: el título del bloque se parte («Activida/d 001») |
+| `591-f8-inicio-horizontal-oscuro.png` | Resp. Programa (rprog) | local | /inicio en horizontal, oscuro |
+| `592-f8-editor-horizontal-oscuro.png` | Resp. Programa (rprog) | local | Editor en horizontal: la barra de acciones y la de navegación dejan poco contenido visible |
+| `593-f8-canciones-horizontal-oscuro.png` | Resp. Programa (rprog) | local | /canciones en horizontal, oscuro |
+| `594-f8-inicio-letra-2-0-zoom-200-oscuro.png` | Resp. Programa (rprog) | local | /inicio con letra 2,0 / zoom 200 %, oscuro: la cabecera pega el avatar al borde |
+| `595-f8-editor-letra-2-0-zoom-200-oscuro.png` | Resp. Programa (rprog) | local | Editor con zoom 200 %: «En vivo» se parte y el selector se corta |
+| `596-f8-canciones-letra-2-0-zoom-200-oscuro.png` | Resp. Programa (rprog) | local | /canciones con zoom 200 %: la barra inferior corta «Cronograma» y no muestra «Más» |
+| `597-f8-canciones-zoom-200-nav-desplazada-oscuro.png` | Resp. Programa (rprog) | local | Intento de desplazar la barra inferior a 200 %: no se mueve, «Más» sigue inalcanzable |
+| `598-f8-editor-zoom-200-barras-oscuro.png` | Resp. Programa (rprog) | local | Editor a 200 %: «Guardar ahora» y «Publicar» se cortan por el borde derecho |
+| `599-f8-inicio-cambio-tema-antes-oscuro.png` | Resp. Programa (rprog) | local | /inicio en oscuro antes de cambiar el tema del sistema con la página abierta |
+| `600-f8-inicio-cambio-tema-despues-claro.png` | Resp. Programa (rprog) | local | /inicio tras pasar el sistema a claro sin recargar |
 
 ## Capturas locales (45 en adelante): cómo se tomaron y qué se verificó
 
