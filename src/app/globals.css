@@ -6140,3 +6140,10 @@ a.directory-person-link,
 .reunion-next { margin-block: 0 var(--space-3); }
 .reunion-observe { display: flex; margin-top: var(--space-3); justify-content: center; }
 .reunion-hint { margin-top: var(--space-2); font-size: 0.875rem; }
+
+/* Overflow menu flipped above its trigger when it does not fit below (menu-dismiss.tsx). */
+.overflow-menu[data-placement="up"] > .overflow-menu-panel {
+  bottom: 100%;
+  margin-top: 0;
+  margin-bottom: var(--space-2);
+}

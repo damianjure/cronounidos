@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
+import { bottomInsetFromBars, decideMenuPlacement } from "@/lib/menu-placement";
 import {
   menuHistoryReducer,
   stampSeq,
@@ -9,6 +10,9 @@ import {
 } from "@/components/ui/use-back-dismiss";
 
 const OPEN_MENUS = "details[data-menu][open]";
+// Fixed bars that can cover the bottom of the viewport: the shell nav and the
+// editor action bar (the block move menu sits above it).
+const BOTTOM_BARS = ".bottom-nav, .editor-actionbar";
 
 /**
  * Menu-style <details> (marked with data-menu) behave like menus: Escape and a
@@ -45,12 +49,43 @@ export function MenuDismiss() {
         else closeMenus();
       }
     };
+    // The panel is absolutely positioned: when it would be cut by the viewport
+    // or covered by a fixed bar, flip it above the trigger.
+    const place = (menu: HTMLDetailsElement) => {
+      const panel = menu.querySelector<HTMLElement>(".overflow-menu-panel");
+      const trigger = menu.querySelector<HTMLElement>("summary");
+      if (!panel || !trigger) return;
+      menu.removeAttribute("data-placement");
+      const rect = trigger.getBoundingClientRect();
+      const viewportHeight = window.innerHeight;
+      const topbar = document.querySelector(".topbar");
+      menu.setAttribute(
+        "data-placement",
+        decideMenuPlacement({
+          triggerTop: rect.top,
+          triggerBottom: rect.bottom,
+          panelHeight: panel.offsetHeight,
+          viewportHeight,
+          topInset: topbar ? topbar.getBoundingClientRect().bottom : 0,
+          bottomInset: bottomInsetFromBars(
+            viewportHeight,
+            Array.from(document.querySelectorAll(BOTTOM_BARS)).map(
+              (bar) => bar.getBoundingClientRect().top,
+            ),
+          ),
+          gap: 8,
+        }),
+      );
+    };
+    // One handler: position first (up/down), then the history entry.
     const onToggle = (event: Event) => {
       const menu = event.target;
       if (!(menu instanceof HTMLDetailsElement) || !menu.matches("[data-menu]"))
         return;
-      if (menu.open) apply.current({ type: "menu-open" });
-      else
+      if (menu.open) {
+        if (menu.classList.contains("overflow-menu")) place(menu);
+        apply.current({ type: "menu-open" });
+      } else
         apply.current({ type: "menu-close", anyOpen: openMenus().length > 0 });
     };
     const onPopState = () =>
