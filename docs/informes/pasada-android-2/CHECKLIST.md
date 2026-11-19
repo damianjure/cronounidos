@@ -55,3 +55,12 @@ Estados: `No se probó` · `OK` · `Falla` · `No aplica`.
 | S30 | Teclado en campos de búsqueda | enfocar búsqueda | tecla «Buscar» (hoy: Enter genérico) | No se probó | — |
 | S31 | Reordenar sin arrastre | TalkBack: llegar a las flechas de mover | alcanzables por accesibilidad | No se probó | — |
 | S32 | `.fold-form > summary` y enlaces de texto sueltos | medir con inspector de toque | ≥44 px | No se probó | — |
+
+## Estado tras F1 (18/11/2026)
+
+- **M5** (TeamRequestForm en `/completar-perfil`): probada en el teléfono; falla F1-02 (diálogo siempre visible). Falta `/cuenta`.
+- **A9** (ingreso), **A1–A2** (clave y perfil), **A3** (solicitudes): probadas con éxito y error. Detalles en [F1.md](F1.md).
+- **K** (`?error=`): `?error=solicitud` en `/pendiente` probado; `?error=enlace` visto en la invitación rota (F1-01).
+- Sin probar de F1: oferta de equipo a cuenta existente, `/unirse`, `/confirmar-enlace` por enlace, sesión vencida, permiso del que invita.
+
+**Criterio de recorte (F3–F6):** una instancia real por componente repetido (C, T, A, K); el resto se marca «Cubierto por emulación» con enlace al spec. Gesto atrás: un caso real; tamaños de toque por script; filas de iPhone (S14, S17, S22, S24) fuera de esta pasada.

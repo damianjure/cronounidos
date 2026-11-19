@@ -529,6 +529,17 @@ Origen: P0 del [plan](PLAN-PASADA-ANDROID-2.md) corrida en local con el fixture 
 - [ ] **Censo de modales, toasts y `?error=`** (checklist M, C, R, N, T, K, A): sigue pendiente; abrir cada uno con su estado excede la hora de P0 y necesita decidir cómo sembrar cada pantalla. Hoy solo existe el censo de rutas por rol (`scripts/pasada-censo-rutas.mjs`). *Pregunta al propietario:* ¿spec Playwright dedicado (unas 3 a 4 h) o dejar M/C/R/N/T/K/A para el celular?
 - [ ] **«Tarea que vence en <15 min» del plan no es posible:** `area_tasks.due_date` es una fecha. El fixture siembra una con vencimiento mañana («víspera», sale a las 17:00 ART) y otra vencida; ajustar el plan §2.3.
 
+## Pasada F1 (18/11/2026)
+
+Informe: [F1.md](informes/pasada-android-2/F1.md). Sin cambios de código.
+
+- [ ] **Correo de invitación roto (alta):** arreglar `invite.html` (sacar `{{ .Data.* }}` del comentario) y revisar la plantilla del Supabase de producción.
+- [ ] **Diálogo «Confirmá tu pedido» siempre visible en `/completar-perfil` (alta):** `display:grid` pisa `dialog:not([open])`.
+- [ ] **Cuenta pendiente atrapada (media):** no puede cambiar la clave desde `/completar-perfil`.
+- [ ] **Cuenta suspendida (media):** distinguirla de la pendiente; «Solicitar acceso» no debe decir «Solicitud registrada» si sigue suspendida.
+- [ ] **Detalles de formularios de clave (baja):** «Mostrar contraseña» tras error, campos llenos tras registro, campos nuevos vaciados con clave actual incorrecta, «Solicitar acceso» repetido en `/pendiente`.
+- [ ] **Terminar F1:** oferta de equipo a cuenta existente, pérdida de permiso de quien invita, `/unirse`, `/confirmar-enlace` por enlace, sesión vencida.
+
 ## Relevamiento de UI en el celular (18/11/2026)
 
 - [~] Capturas del teléfono real para mejorar la UI, guardadas en `docs/informes/relevamiento-ui-celular-2026-11-18/` (con `README.md` e índice). Hecho: pantallas públicas y las internas de producción como Admin (44 capturas, modo oscuro). Falta: roles de la base local (pasada F0), modo claro, modales y toasts.

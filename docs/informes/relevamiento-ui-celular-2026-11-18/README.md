@@ -353,6 +353,46 @@ El aviso gris de abajo («Chrome está cargando marcas…») es de Chrome por la
 | `347-anonimo-recuperar.png` | Anónimo (sin sesión) | local | `/recuperar`, arriba |
 | `348-anonimo-raiz.png` | Anónimo (sin sesión) | local | `/ (agenda pública)`, arriba |
 | `349-anonimo-raiz-abajo.png` | Anónimo (sin sesión) | local | `/ (agenda pública)`, desplazada |
+| `350-f1-salida-menu-cuenta.png` | Int. Música (imus) | local | /cuenta, menú de la cuenta abierto con «Cerrar sesión» |
+| `351-f1-salida-sesion-cerrada.png` | Int. Música (imus) | local | /salida tras tocar «Cerrar sesión»: «Sesión cerrada» |
+| `352-f1-ingresar-mostrar-clave.png` | anónimo | local | /ingresar con «Mostrar contraseña» activado (texto de ejemplo) |
+| `353-f1-ingresar-error-clave.png` | anónimo | local | /ingresar tras clave equivocada: «No pudimos ingresar…» (el checkbox «Mostrar contraseña» quedó destildado con la clave a la vista) |
+| `354-f1-registro-clave-corta.png` | anónimo | local | /registro con clave de 5 caracteres: bloquea el envío y devuelve el foco a «Contraseña» (validación nativa) |
+| `355-f1-registro-clave-distinta.png` | anónimo | local | /registro con claves distintas: «Las dos contraseñas tienen que ser iguales.» + «Revisá los campos indicados.» |
+| `356-f1-registro-clave-comun.png` | anónimo | local | /registro con «1234567890»: «Esa contraseña es muy común y fácil de adivinar…» |
+| `357-f1-registro-exito.png` | anónimo | local | /registro enviado: «Revisá tu correo para verificar la cuenta…» (los campos de clave quedan llenos) |
+| `358-f1-confirmar-enlace-registro.png` | cuenta nueva (registro) | local | /confirmar-enlace?type=signup: «Confirmá tu correo» con botón |
+| `359-f1-completar-perfil-cuenta-registrada.png` | cuenta nueva (registro) | local | /completar-perfil tras confirmar el correo, arriba |
+| `360-f1-completar-perfil-cuenta-registrada-abajo.png` | cuenta nueva (registro) | local | /completar-perfil desplazada |
+| `362-f1-pendiente-datos-guardados.png` | cuenta nueva (registro) | local | /pendiente?ok=… tras guardar el perfil: «Datos guardados. Ahora pedí acceso…», antes de solicitar acceso |
+| `363-f1-pendiente-solicitud-enviada.png` | cuenta nueva (registro) | local | /pendiente tras «Solicitar acceso»: «Solicitud registrada. Esperá la aprobación de Admin.» y botón «Solicitud enviada» deshabilitado |
+| `364-f1-recuperar-correo-invalido.png` | anónimo | local | /recuperar con un correo sin «@»: aviso nativo del navegador |
+| `365-f1-recuperar-enviado.png` | anónimo | local | /recuperar enviado: «Si existe una cuenta para ese correo, vas a recibir un enlace.» |
+| `366-f1-confirmar-enlace-recuperar.png` | cuenta nueva (registro) | local | /confirmar-enlace?type=recovery: «Elegí tu nueva contraseña» con botón «Continuar» |
+| `367-f1-actualizar-clave-form.png` | cuenta nueva (registro) | local | /actualizar-clave: «Elegir nueva contraseña», formulario vacío |
+| `368-f1-actualizar-clave-distintas.png` | cuenta nueva (registro) | local | /actualizar-clave con claves distintas: «Las dos contraseñas tienen que ser iguales.» |
+| `369-f1-actualizar-clave-exito.png` | cuenta nueva (registro) | local | /pendiente tras actualizar la clave (la sesión de recuperación entra directo); el botón vuelve a decir «Solicitar acceso» aunque la membresía ya está pendiente |
+| `370-f1-completar-perfil-again-abajo.png` | cuenta pendiente (registro) | local | /completar-perfil «Tus datos» (perfil ya completo), desplazada: enlace «Cambiar o agregar contraseña» |
+| `371-f1-completar-perfil-again-lazo.png` | cuenta pendiente (registro) | local | tras tocar «Cambiar o agregar contraseña»: vuelve a /completar-perfil (cambiar-clave → /cuenta → /completar-perfil) |
+| `372-f1-salida-confirmar.png` | cuenta pendiente (registro) | local | /salida con sesión abierta: «Cerrar sesión» pide tocar el botón para salir y borrar los datos locales |
+| `373-f1-completar-perfil-nueva-sin-equipo.png` | cuenta nueva sin equipo (nueva) | local | /completar-perfil «Completá tus datos» de una cuenta aprobada sin equipo, arriba |
+| `374-f1-completar-perfil-nueva-sin-equipo-abajo.png` | cuenta nueva sin equipo (nueva) | local | /completar-perfil, desplazada |
+| `375-f1-completar-perfil-guardado-inicio.png` | cuenta nueva sin equipo (nueva) | local | /inicio al guardar «Completá tus datos» (sin aviso de confirmación visible) |
+| `376-f1-cuenta-nueva-sin-equipo.png` | cuenta nueva sin equipo (nueva) | local | /cuenta de una cuenta aprobada sin equipo: «Todavía no estás en ningún equipo» (arriba) |
+| `377-f1-cambiar-clave-actual-incorrecta.png` | cuenta nueva sin equipo (nueva) | local | /cuenta, «Cambiar contraseña» con la actual equivocada: «La contraseña actual no es correcta.» (los tres campos quedan vacíos) |
+| `378-f1-cambiar-clave-exito.png` | cuenta nueva sin equipo (nueva) | local | /cuenta, «Cambiar contraseña» correcto: «Listo: cambiaste tu contraseña. Cerramos las demás sesiones.» |
+| `379-f1-completar-perfil-pendiente.png` | cuenta pendiente (pendiente) | local | /completar-perfil de la cuenta pendiente con el perfil sin completar («Completá tus datos») |
+| `380-f1-pendiente-nora.png` | cuenta pendiente (pendiente) | local | /pendiente tras guardar el perfil de la cuenta del fixture: «Datos guardados…» y botón «Solicitar acceso» |
+| `381-f1-pendiente-error-solicitud.png` | cuenta pendiente (pendiente) | local | /pendiente?error=solicitud (forzado por URL): «No se pudo solicitar acceso. Intentá nuevamente.» |
+| `382-f1-pendiente-suspendida.png` | cuenta suspendida (suspendida) | local | /pendiente de la cuenta suspendida: igual que la pendiente («Admin tiene que aprobarla») |
+| `383-f1-pendiente-suspendida-solicitar.png` | cuenta suspendida (suspendida) | local | /pendiente?solicitado=1 tras «Solicitar acceso» con la cuenta suspendida: dice «Solicitud registrada» pero la membresía sigue «suspended» |
+| `384-f1-ingresar-cuenta-eliminada.png` | cuenta eliminada (eliminada) | local | /ingresar con la cuenta eliminada: «No pudimos ingresar. Revisá el correo y la contraseña.» (mismo mensaje que clave mala) |
+| `385-f1-mi-area-equipo-invitar-form.png` | Resp. Música (rmus) | local | /mi-area/equipo «Invitar al equipo»: persona, acceso y correo cargados |
+| `386-f1-mi-area-equipo-invitacion-guardada.png` | Resp. Música (rmus) | local | /mi-area/equipo tras «Invitar»: «Invitación guardada y correo solicitado…» |
+| `387-f1-invitacion-enlace-roto.png` | invitada por correo (invitado-f1) | local | /ingresar?error=enlace tras abrir el enlace de la invitación (correo con plantilla por defecto): «El enlace no es válido o venció.» |
+| `388-f1-completar-perfil-invitada-dialogo-visible.png` | invitada por correo (invitado-f1) | local | /completar-perfil con invitación viva, recién cargada y sin tocar nada: el diálogo «Confirmá tu pedido» ya aparece pegado abajo (su botón «Volver a revisar» queda tapado por la barra inferior) |
+| `389-f1-completar-perfil-pedido-revisar.png` | invitada por correo (invitado-f1) | local | /completar-perfil: diálogo «Confirmá tu pedido» abierto de verdad (tras «Revisar solicitud» por teclado): Multimedia, «Enviar solicitud» / «Volver a revisar» |
+| `390-f1-completar-perfil-pedido-enviado.png` | invitada por correo (invitado-f1) | local | /completar-perfil?equipos=enviado: resultado «Solicitud enviada» (BD: team_join_requests multimedia/pending) |
 
 ## Capturas locales (45 en adelante): cómo se tomaron y qué se verificó
 
