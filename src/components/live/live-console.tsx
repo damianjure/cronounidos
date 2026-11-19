@@ -7,6 +7,7 @@ import Link from "next/link";
 import { AlertTriangle, Ellipsis, Eye, LogOut, Monitor } from "lucide-react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
+import { useBackDismiss } from "@/components/ui/use-back-dismiss";
 import { AccessDenied } from "@/components/access-denied";
 import { timeLabel } from "@/lib/date-label";
 import { browserClient } from "@/lib/supabase/browser";
@@ -515,6 +516,9 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       void document.exitFullscreen().catch(() => {});
     stageTrigger.current?.focus();
   }
+  // The system Back closes the stage view and stays on the live screen; the
+  // exit button pops its own entry. Leaving browser full screen is not a close.
+  useBackDismiss(stage, closeStage);
   async function operate(command: Command) {
     if (pending || !snapshot || !navigator.onLine) return;
     setPending(true);
