@@ -2,8 +2,9 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useRef, useState } from "react";
-import { GripVertical, ArrowUp, ArrowDown } from "lucide-react";
+import { GripVertical } from "lucide-react";
 import { BlockIcon } from "./block-icon";
+import { BlockMoveMenu } from "./block-move-menu";
 import {
   isFreeBlock,
   isHeaderBlock,
@@ -228,24 +229,12 @@ export function SortableBlock({
           <span>min</span>
         </label>
       )}
-      <div className="move-actions">
-        <button
-          className="icon-button"
-          disabled={index === 0}
-          aria-label={`Mover ${block.name} arriba`}
-          onClick={() => onMove(-1)}
-        >
-          <ArrowUp size={18} />
-        </button>
-        <button
-          className="icon-button"
-          disabled={index === count - 1}
-          aria-label={`Mover ${block.name} abajo`}
-          onClick={() => onMove(1)}
-        >
-          <ArrowDown size={18} />
-        </button>
-      </div>
+      <BlockMoveMenu
+        name={block.name}
+        index={index}
+        count={count}
+        onMove={onMove}
+      />
       {revealed && (
         <div className="swipe-actions">
           <button

@@ -1199,11 +1199,9 @@ a.pill[aria-current="page"] {
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
 }
-.move-actions {
+.block-move-menu {
   grid-column: 1/4;
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-2);
+  justify-self: end;
 }
 .editor-hint {
   font-size: var(--text-sm);
@@ -1299,7 +1297,7 @@ a.pill[aria-current="page"] {
     flex-direction: column;
     gap: 2px;
   }
-  .shell:not([data-preview="mobile"]) .move-actions {
+  .shell:not([data-preview="mobile"]) .block-move-menu {
     grid-column: 1/5;
   }
 }
@@ -1729,7 +1727,7 @@ h1 {
   .shell:not([data-preview="mobile"]) .editor-block .planned-time {
     white-space: nowrap;
   }
-  .shell:not([data-preview="mobile"]) .editor-block .move-actions {
+  .shell:not([data-preview="mobile"]) .editor-block .block-move-menu {
     grid-column: 1/-1;
     gap: var(--space-1);
   }
@@ -1768,7 +1766,7 @@ h1 {
 
 @media (min-width: 1450px) {
   .shell:not([data-preview="mobile"]) .editor-block { grid-template-columns: 44px 52px minmax(0, 1fr) 88px 92px; margin-bottom: var(--space-2); }
-  .shell:not([data-preview="mobile"]) .editor-block .move-actions { grid-column: 5; grid-row: 1; }
+  .shell:not([data-preview="mobile"]) .editor-block .block-move-menu { grid-column: 5; grid-row: 1; }
 }
 
 /* Directory: membership in a team is not application access. */
@@ -2174,7 +2172,7 @@ a.directory-chip {
 }
 /* Mobile: flechas accesibles al enfocar, sin controles permanentes. */
 @media (max-width: 1023px) {
-  .editor-block .move-actions:not(:focus-within) {
+  .editor-block .block-move-menu:not(:focus-within) {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -2184,7 +2182,7 @@ a.directory-chip {
     clip-path: inset(50%);
   }
 }
-.shell[data-preview="mobile"] .editor-block .move-actions:not(:focus-within) {
+.shell[data-preview="mobile"] .editor-block .block-move-menu:not(:focus-within) {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -2687,7 +2685,7 @@ h3 {
 .shell:has(.editor-actionbar) .editor-block {
   position: relative;
 }
-.shell:has(.editor-actionbar) .editor-block .move-actions:focus-within {
+.shell:has(.editor-actionbar) .editor-block .block-move-menu:focus-within {
   position: absolute;
   top: 50%;
   right: 92px;
@@ -3372,11 +3370,11 @@ h3 {
   flex-direction: row;
   justify-self: end;
 }
-.shell .editor-timeline .editor-block .move-actions {
+.shell .editor-timeline .editor-block .block-move-menu {
   grid-column: 1 / -1;
   grid-row: auto;
 }
-.shell .editor-timeline .editor-block .move-actions .icon-button {
+.shell .editor-timeline .editor-block .block-move-menu > summary {
   touch-action: manipulation;
 }
 @media (min-width: 1024px) {
@@ -3388,7 +3386,7 @@ h3 {
     /* Two 44px lines plus padding stay under the compact-row budget. */
     padding-block: var(--space-2);
   }
-  .shell:not([data-preview="mobile"]) .editor-timeline .editor-block .move-actions {
+  .shell:not([data-preview="mobile"]) .editor-timeline .editor-block .block-move-menu {
     grid-area: moves;
   }
 }

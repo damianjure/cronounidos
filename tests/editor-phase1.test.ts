@@ -142,7 +142,7 @@ it("row controls keep a visible focus ring and tap-friendly touch action", () =>
   expect(cssValue(`${row} .drag-handle`, "touch-action")).toBe("none");
   for (const sel of [
     `${row} .block-select`,
-    `${row} .move-actions .icon-button`,
+    `${row} .block-move-menu > summary`,
     ".editor-actionbar > button",
     ".bottom-nav a",
   ]) {

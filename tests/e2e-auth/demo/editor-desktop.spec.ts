@@ -312,7 +312,7 @@ test("controles no se superponen y opciones avanzadas es la última sección", a
     const row = blockRows(page).first();
     const boxes = await row
       .locator(
-        ":scope > button, :scope > .planned-time, :scope > .duration-field, :scope > .move-actions",
+        ":scope > button, :scope > .planned-time, :scope > .duration-field, :scope > .block-move-menu",
       )
       .evaluateAll((elements) =>
         elements.map((e) => {
