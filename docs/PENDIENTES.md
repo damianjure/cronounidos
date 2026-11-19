@@ -696,3 +696,4 @@ Origen: tres lentes de agentes de solo lectura sobre `git diff 3e232da..HEAD`; n
 - [ ] Entrada de historial huérfana si el vivo se desmonta con la vista escenario abierta, y `popstate` que tarda más de 500 ms (`use-back-dismiss.ts:140-153`, `live-console.tsx:521`).
 - [ ] `my-teams.ts:18` no filtra `teams.active`; `cuenta/page.tsx:125` puede mostrar «También participás en X.» sin lista previa.
 - [ ] Tests débiles: `connectivity.test.ts` (solo regex del efecto `wasReachable`) y `confirmations-page.test.ts` (no verifica `p_meeting` de la reunión por defecto).
+- [ ] **Sospecha sin reproducir** (`change-password-form.tsx:19`): tras un cambio de clave exitoso, ¿el casillero «mostrar contraseña» queda coherente con los campos? Releído en el fuente no se confirma (React re-asigna `checked`), pero no hay DOM real para probarlo: mirarlo en el celular en la segunda pasada.
