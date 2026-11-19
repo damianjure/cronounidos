@@ -14,3 +14,4 @@ Las reglas obligatorias están en [AGENTS.md](AGENTS.md); leelo primero. El esta
 - No tocar los Supabase de caja-chica ni docu-media-us; datos de semilla ficticios.
 - Para cambios de RLS o acceso a datos usá el agente `rls-reviewer`.
 - Todo cambio de UI/UX aprobado por el propietario que afecte a la app se registra en `DESIGN.md` (tokens en `src/app/tokens.css`) en el mismo cambio; sin aprobación, no se documenta como vigente.
+- Next.js: el aviso «SecurityFatalError» / vulnerabilidad de Next 16.4.3 en el build **ya está resuelto** (versión nueva commiteada en `main`). No investigarlo ni correr `next upgrade`; si una rama vieja lo muestra, traer `main`.
