@@ -11,15 +11,45 @@ type HistoryMarker = {
   cronoMenu?: boolean;
 } | null;
 
+// ---- Entry counting -----------------------------------------------------
+
+type SeqState =
+  { cronoSeq?: unknown; [key: string]: unknown } | null | undefined;
+
+export function currentSeq(state: SeqState): number {
+  return typeof state?.cronoSeq === "number" ? state.cronoSeq : 0;
+}
+/** State for a new entry: keeps Next's fields and counts one more entry. */
+export function stampSeq<E extends Record<string, unknown>>(
+  state: SeqState,
+  extra: E,
+) {
+  return { ...state, ...extra, cronoSeq: currentSeq(state) + 1 };
+}
+/**
+ * history.go() delta that lands on the entry below a sheet, however many
+ * menus/dialogs were pushed above it. Falls back to the sheet's own depth when
+ * the count was lost (Next replaced the state).
+ */
+export function stepsToBase(
+  baseSeq: number,
+  state: SeqState,
+  depthFallback: number,
+): number {
+  const seq = state?.cronoSeq;
+  if (typeof seq === "number" && seq > baseSeq) return baseSeq - seq;
+  return -depthFallback;
+}
+
 // ---- Dialog entry -------------------------------------------------------
 
 export type BackDismissState = {
   open: boolean;
-  entry: "none" | "pushed" | "consumed";
+  entry: "none" | "pushed";
 };
 export type BackDismissEvent =
   "open" | "popstate" | "close-cancel" | "close-confirm";
-export type BackDismissEffect = "push" | "dismiss" | "back" | "consume";
+export type BackDismissEffect = "push" | "dismiss" | "back";
 
 export function backDismissReducer(
   state: BackDismissState,
@@ -35,18 +65,15 @@ export function backDismissReducer(
           state: { open: false, entry: "none" },
           effects: ["dismiss"],
         };
-      // Landing on the entry a confirmed dialog left behind: nothing to close.
+      // Landing after a confirmed dialog retired its entry: nothing to close.
       return { state: { open: false, entry: "none" }, effects: [] };
     case "close-cancel":
+    case "close-confirm":
+      // Both retire the dialog's own entry. A confirm waits for that pop
+      // before the caller runs its action (see retire()), so a redirect or a
+      // server action never leaves a dead entry behind.
       if (!state.open) return { state, effects: [] };
       return { state: { open: false, entry: "none" }, effects: ["back"] };
-    case "close-confirm":
-      if (!state.open) return { state, effects: [] };
-      // A confirmed ConfirmForm usually redirects: never travel back.
-      return {
-        state: { open: false, entry: "consumed" },
-        effects: ["consume"],
-      };
   }
 }
 
@@ -61,14 +88,14 @@ export function topEntryOwner(
 
 /**
  * Wires a dialog to the system Back. `open` is the dialog's own open flag;
- * `onBackDismiss` closes it as a cancel. Call `confirmed()` right before the
- * confirming close so the entry is marked consumed instead of popped.
+ * `onBackDismiss` closes it as a cancel. Before running a confirmed action,
+ * `await retire()`: it pops the dialog's own entry and resolves once the pop
+ * landed, so the action (and any redirect) starts on a clean stack.
  */
 export function useBackDismiss(open: boolean, onBackDismiss: () => void) {
   const id = useId();
   const state = useRef<BackDismissState>({ open: false, entry: "none" });
   const dismiss = useRef(onBackDismiss);
-  const confirming = useRef(false);
   useEffect(() => {
     dismiss.current = onBackDismiss;
   }, [onBackDismiss]);
@@ -80,20 +107,13 @@ export function useBackDismiss(open: boolean, onBackDismiss: () => void) {
       for (const effect of result.effects) {
         if (effect === "push")
           window.history.pushState(
-            { ...window.history.state, cronoDialog: { id, consumed: false } },
+            stampSeq(window.history.state, {
+              cronoDialog: { id, consumed: false },
+            }),
             "",
             location.href,
           );
         else if (effect === "back") window.history.back();
-        else if (effect === "consume")
-          window.history.replaceState(
-            {
-              ...window.history.state,
-              cronoDialog: { id, consumed: true },
-            },
-            "",
-            location.href,
-          );
         else dismiss.current();
       }
     },
@@ -101,13 +121,8 @@ export function useBackDismiss(open: boolean, onBackDismiss: () => void) {
   );
 
   useEffect(() => {
-    if (open) {
-      confirming.current = false;
-      run("open");
-    } else if (state.current.open) {
-      run(confirming.current ? "close-confirm" : "close-cancel");
-      confirming.current = false;
-    }
+    if (open) run("open");
+    else if (state.current.open) run("close-cancel");
   }, [open, run]);
 
   useEffect(() => {
@@ -122,11 +137,22 @@ export function useBackDismiss(open: boolean, onBackDismiss: () => void) {
     return () => window.removeEventListener("popstate", onPop);
   }, [open, id, run]);
 
-  return {
-    confirmed: () => {
-      confirming.current = true;
-    },
-  };
+  const retire = useCallback(
+    () =>
+      new Promise<void>((resolve) => {
+        if (!state.current.open) return resolve();
+        const finish = () => {
+          window.removeEventListener("popstate", finish);
+          window.clearTimeout(timer);
+          resolve();
+        };
+        const timer = window.setTimeout(finish, 500);
+        window.addEventListener("popstate", finish);
+        run("close-confirm");
+      }),
+    [run],
+  );
+  return { retire };
 }
 
 // ---- Menu entry ---------------------------------------------------------

@@ -479,6 +479,7 @@ async function Preparation({
                           />
                           <SubmitButton
                             variant="ghost"
+                            className="mi-area-ghost"
                             name="accept"
                             value="true"
                             pendingText="Enviando…"
@@ -487,6 +488,7 @@ async function Preparation({
                           </SubmitButton>{" "}
                           <SubmitButton
                             variant="ghost"
+                            className="mi-area-ghost"
                             name="accept"
                             value="false"
                             pendingText="Enviando…"
@@ -504,7 +506,10 @@ async function Preparation({
                             name="offer"
                             value={task.offer.id}
                           />
-                          <SubmitButton variant="ghost">
+                          <SubmitButton
+                            variant="ghost"
+                            className="mi-area-ghost"
+                          >
                             Cancelar propuesta
                           </SubmitButton>
                         </form>
@@ -543,7 +548,7 @@ async function Preparation({
                       Motivo (opcional)
                       <input name="reason" maxLength={300} />
                     </label>
-                    <SubmitButton variant="ghost">
+                    <SubmitButton variant="ghost" className="mi-area-ghost">
                       No puedo hacerla
                     </SubmitButton>
                   </form>
@@ -591,7 +596,9 @@ async function Preparation({
                       Motivo
                       <input name="reason" required maxLength={300} />
                     </label>
-                    <SubmitButton variant="ghost">Eliminar tarea</SubmitButton>
+                    <SubmitButton variant="ghost" className="mi-area-ghost">
+                      Eliminar tarea
+                    </SubmitButton>
                   </form>
                 </details>
               )}
@@ -611,7 +618,9 @@ async function Preparation({
                       Motivo
                       <input name="reason" required maxLength={300} />
                     </label>
-                    <SubmitButton variant="ghost">Cancelar tarea</SubmitButton>
+                    <SubmitButton variant="ghost" className="mi-area-ghost">
+                      Cancelar tarea
+                    </SubmitButton>
                   </form>
                 </details>
               )}

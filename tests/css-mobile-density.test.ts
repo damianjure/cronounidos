@@ -45,13 +45,12 @@ it("headings inside panels leave only a small gap before their content", () => {
 
 // T4-2: five tabs must fit at any text size; a long label gets an ellipsis
 // instead of pushing «Más» off the screen (F8-04).
-it("the bottom nav keeps five equal columns and ellipsizes labels", () => {
+it("the bottom nav keeps five equal columns and wraps labels to two lines", () => {
   expect(cssValue(".bottom-nav", "grid-auto-columns")).toBe("minmax(0, 1fr)");
   expect(cssValue(".bottom-nav a", "min-width")).toBe("0");
   expect(cssValue(".bottom-nav-label", "min-width")).toBe("0");
   expect(cssValue(".bottom-nav-label", "overflow")).toBe("hidden");
-  expect(cssValue(".bottom-nav-label", "text-overflow")).toBe("ellipsis");
-  expect(cssValue(".bottom-nav-label", "white-space")).toBe("nowrap");
+  expect(cssValue(".bottom-nav-label", "white-space")).toBe("normal");
   // The old blanket nowrap on the link let the grid grow past the screen.
   expect(cssValue(".bottom-nav a", "white-space")).toBeUndefined();
 });
@@ -81,11 +80,7 @@ it("the Preparar / En vivo / Cierre selector never splits «En vivo»", () => {
 // T4-5: a ghost button gets a thin border and the same height as its siblings,
 // but only inside dialogs and /mi-area rows; the global ghost is untouched.
 it("ghost buttons get a thin border and a 44px height only in dialogs and /mi-area", () => {
-  for (const sel of [
-    "dialog .button-ghost",
-    '[role="alertdialog"] .button-ghost',
-    ".main:not(:has(.home-next)) .member-list form .button-ghost",
-  ]) {
+  for (const sel of ['[role="alertdialog"] .button-ghost', ".mi-area-ghost"]) {
     expect(cssValue(sel, "border"), sel).toBe("1px solid var(--line)");
     expect(cssValue(sel, "min-height"), sel).toBe("44px");
   }

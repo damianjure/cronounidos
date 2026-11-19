@@ -625,7 +625,7 @@ Informes: [F8.md](informes/pasada-android-2/F8.md) y [F9.md](informes/pasada-and
 ## Para una próxima actualización (pedido del propietario, 19/11/2026)
 Salieron de la prueba a mano en el celular. No se hacen ahora; quedan para una actualización posterior.
 
-- [ ] **El menú «⋯» de cada reunión se corta al final de la lista (media):** en `/cronograma`, si la fila de una reunión está pegada al borde de abajo (justo encima de la barra inferior) y se toca el «⋯» que está junto a «Abrir editor», el menú se despliega siempre hacia abajo y queda cortado por la barra. Esperado: que detecte que no entra y se abra hacia arriba (o que la lista deje espacio). Revisar el mismo patrón en los otros menús «⋯» de la app. Origen: prueba del propietario con el teléfono, 19/11/2026.
+- [x] **El menú «⋯» de cada reunión se corta al final de la lista (media):** en `/cronograma`, si la fila de una reunión está pegada al borde de abajo (justo encima de la barra inferior) y se toca el «⋯» que está junto a «Abrir editor», el menú se despliega siempre hacia abajo y queda cortado por la barra. Esperado: que detecte que no entra y se abra hacia arriba (o que la lista deje espacio). Revisar el mismo patrón en los otros menús «⋯» de la app. Origen: prueba del propietario con el teléfono, 19/11/2026.
 - [ ] **Acceso directo a «Crear programa» en el Inicio (mejora de flujo):** revisar el recorrido de quienes tienen permiso de crear programas (por ejemplo Resp. Programa) y ofrecerles en `/inicio` un acceso directo para crear uno, sin tener que pasar por Cronograma → «+ Nueva reunión». Definir antes qué roles lo ven, dónde va en la pantalla y cómo se llama (vocabulario de `DESIGN.md`/`DECISIONS.md`), y registrar la decisión ahí si se aprueba. Origen: idea del propietario, 19/11/2026.
 
 - [ ] **Aplicar las decisiones de producto del 19/11/2026** (ver DECISIONS.md): texto «Tu sesión venció. Ingresá de nuevo.» y volver a donde estaba (F1-19); bloquear la oferta repetida de un equipo pendiente con aviso, y corregir que una invitación rechazada se muestre «Aceptada» (F1-18). S23 queda como está.
@@ -663,3 +663,28 @@ Se hace **después** de mergear y desplegar en local las tandas de arreglos (T1�
 - [ ] TalkBack (S31) sobre el menú «Subir/Bajar» nuevo, `/inicio` y el editor.
 - [ ] Rotación con el sensor (la primera pasada solo forzó `user_rotation`); atrás real con las apps de Spotify y YouTube ya probado el 19/11.
 - [ ] iPhone/Safari (E12): S14, S17, S22, S24, S28 y PWA en pantalla de inicio.
+
+## Correcciones de la revisión crítica de la ola 1 (rama `claude/fix-ola1-correcciones`, 19/11/2026)
+Resuelto en esa rama (tests puros y regex; falta verlo en el teléfono):
+
+- [x] **Alto 1:** la hoja de detalle cuenta las entradas de menús y diálogos (`cronoSeq` por `pushState`; `close()` hace `history.go(base − actual)`); «Eliminar» desde el «⋯» de la hoja ya no deja la hoja abierta sobre un bloque borrado.
+- [x] **Alto 2:** los diálogos retiran su propia entrada con `history.back()` y esperan ese `popstate` antes de resolver («¿Publicar los cambios?», «Aplicar definición», todo `ConfirmForm`); ya no queda entrada muerta ni hace falta tocar la «X» dos veces. El menú ya no se cierra al tocar un `alertdialog` (evitaba cerrar el diálogo por el atrás del menú).
+- [x] **Alto 3:** `editor-desktop.spec.ts` usa `focusMove` (no corrido: requiere Colima/Playwright).
+- [x] **Medio 4:** mergeado `claude/sweet-chaum-a7be22` con un solo manejador de `toggle` (posición arriba/abajo y después historial); el margen inferior suma `.bottom-nav` y `.editor-actionbar`.
+- [x] **Medio 5–9:** etiquetas de la barra inferior a 2 líneas (`--bottom-nav-h` 67 px); título del bloque con `min-width: 0` y `break-word`; reserva `--editor-actionbar-h` (130 px) para la barra a dos filas; pestañas de reunión con `min-width: 0`; ghost con borde solo en `[role="alertdialog"]` y `.mi-area-ghost`.
+- [x] **Medio 10:** `DraftForm` conserva el borrador ante un fallo de envío, usa `unstable_rethrow`, excluye `type=password` y distingue «sin conexión» de «problema nuestro».
+- [x] **Bajo 11:** el menú de mover devuelve el foco al `summary`, anuncia «Nombre: posición N de M» y se oculta con un solo bloque.
+- [ ] **Bajo 12 (sin resolver):** `notFound` dentro de `Suspense` en `cronograma/[id]/editor-content.tsx` responde 200. Devolver 404 exige resolver la reunión y el permiso antes de transmitir el esqueleto (anula el esqueleto). Opción: una consulta liviana de existencia en `page.tsx`; permisos denegados seguirían como 200. Decidir.
+
+**Aviso de integración:** esta rama quita `confirmed()` de `useBackDismiss` (ahora `await retire()`). `claude/clever-joliot-058199` (T2b) todavía llama `confirmed()` en `confirm-dialog.tsx:85` y `reason-dialog.tsx:100`: al fusionar, quedarse con la versión de esta rama en esas dos líneas.
+
+**Para `DESIGN.md` (solo agregar; no editado):**
+- Barra inferior: etiquetas hasta 2 líneas con guionado (sin puntos suspensivos); altura reservada 67 px.
+- Barra de acciones del editor: reserva inferior de 130 px (dos filas a 200 %).
+- Título del bloque en la fila: se parte solo si la palabra no entra (`break-word`).
+- Pestañas Preparar / En vivo / Cierre: encogen sin cortar «En vivo».
+- Botón fantasma con borde fino y 44 px: solo en alertas de confirmación y en `/mi-area` (`.mi-area-ghost`).
+- Menú de mover: foco de vuelta al botón del bloque, anuncio de posición, oculto con un solo bloque.
+- Mensajes de envío de formularios con borrador: «Revisá tu conexión» solo si falló la red; si no, «problema nuestro».
+
+**Falta verificar en el teléfono:** atrás con hoja + «⋯» + «Eliminar»; atrás tras confirmar «Publicar»; «Cronograma»/«Personas» a 100/133/200 %; último bloque sobre la barra de acciones a 200 %; pestañas de reunión a 200 %; botones de `/mi-area` y de diálogos; borrador de notas sin red; foco tras «Subir/Bajar».

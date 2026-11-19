@@ -3,6 +3,9 @@ import { describe, expect, it } from "vitest";
 import { resolveCancelLabel } from "@/components/ui/confirm-dialog";
 import {
   backDismissReducer,
+  currentSeq,
+  stampSeq,
+  stepsToBase,
   menuHistoryReducer,
   topEntryOwner,
   type BackDismissState,
@@ -62,18 +65,15 @@ describe("backDismissReducer", () => {
     expect(r.state).toEqual(closed);
     expect(r.effects).toEqual(["back"]);
   });
-  it("confirm never goes back: it marks the entry consumed", () => {
+  it("confirm retires its own entry (the hook waits for the pop before resolving)", () => {
     const opened = backDismissReducer(closed, "open").state;
     const r = backDismissReducer(opened, "close-confirm");
-    expect(r.state).toEqual({ open: false, entry: "consumed" });
-    expect(r.effects).toEqual(["consume"]);
-    expect(r.effects).not.toContain("back");
+    expect(r.state).toEqual(closed);
+    expect(r.effects).toEqual(["back"]);
   });
   it("a popstate after confirm does not dismiss anything", () => {
-    const consumed: BackDismissState = { open: false, entry: "consumed" };
-    const r = backDismissReducer(consumed, "popstate");
+    const r = backDismissReducer(closed, "popstate");
     expect(r.effects).toEqual([]);
-    expect(r.state).toEqual(closed);
   });
   it("closing events on a closed dialog are no-ops", () => {
     expect(backDismissReducer(closed, "close-cancel").effects).toEqual([]);
@@ -180,7 +180,7 @@ describe("MenuDismiss and the menus that use it", () => {
       /OverflowMenu/,
     );
   });
-  it("both dialogs use useBackDismiss and confirm never calls history.back", () => {
+  it("both dialogs use useBackDismiss and never call history.back themselves", () => {
     for (const file of [
       "src/components/ui/confirm-dialog.tsx",
       "src/components/ui/reason-dialog.tsx",
@@ -189,5 +189,42 @@ describe("MenuDismiss and the menus that use it", () => {
       expect(source, file).toMatch(/useBackDismiss/);
       expect(source, file).not.toMatch(/history\.back/);
     }
+  });
+});
+
+describe("cronoSeq: the sheet counts the entries above it", () => {
+  it("every pushed entry stamps seq + 1 and keeps Next's fields", () => {
+    const sheet = stampSeq({ __NA: true }, { cronoDetail: { depth: 1 } });
+    expect(sheet.cronoSeq).toBe(1);
+    expect(sheet.__NA).toBe(true);
+    const menu = stampSeq(sheet, { cronoMenu: true });
+    const dialog = stampSeq(menu, { cronoDialog: { id: "x" } });
+    expect([menu.cronoSeq, dialog.cronoSeq]).toEqual([2, 3]);
+    expect(currentSeq(null)).toBe(0);
+  });
+  it("close from sheet + menu + dialog travels all the way to the base", () => {
+    const sheet = stampSeq({}, { cronoDetail: { depth: 1 } });
+    const menu = stampSeq(sheet, { cronoMenu: true });
+    const dialog = stampSeq(menu, { cronoDialog: { id: "x" } });
+    expect(stepsToBase(0, sheet, 1)).toBe(-1);
+    expect(stepsToBase(0, menu, 1)).toBe(-2);
+    expect(stepsToBase(0, dialog, 1)).toBe(-3);
+  });
+  it("falls back to -depth when the seq was lost (Next replaced the state)", () => {
+    expect(stepsToBase(0, { foo: 1 }, 2)).toBe(-2);
+    expect(stepsToBase(0, null, 1)).toBe(-1);
+    expect(stepsToBase(5, { cronoSeq: 5 }, 1)).toBe(-1);
+  });
+  it("the sheet stamps and closes with the seq, and dialogs retire before confirming", () => {
+    const sheet = read("src/components/ui/detail-sheet.tsx");
+    expect(sheet).toMatch(/stepsToBase\(/);
+    expect(sheet).not.toMatch(/history\.go\(-depthRef\.current\)/);
+    for (const file of [
+      "src/components/ui/confirm-dialog.tsx",
+      "src/components/ui/reason-dialog.tsx",
+    ])
+      expect(read(file), file).toMatch(/await retire\(\)|retire\(\)\.then/);
+    expect(read("src/components/menu-dismiss.tsx")).toMatch(/stampSeq\(/);
+    expect(read("src/components/ui/use-back-dismiss.ts")).toMatch(/stampSeq\(/);
   });
 });

@@ -31,7 +31,7 @@ export function useConfirm() {
     resolver.current = null;
     setOptions(null);
   }, []);
-  const { confirmed } = useBackDismiss(Boolean(options), () => settle(false));
+  const { retire } = useBackDismiss(Boolean(options), () => settle(false));
   const confirm = useCallback(
     (next: ConfirmOptions) =>
       new Promise<boolean>((resolve) => {
@@ -81,8 +81,8 @@ export function useConfirm() {
             </AlertDialog.Cancel>
             <AlertDialog.Action asChild>
               <Button
-                onClick={() => {
-                  confirmed();
+                onClick={async () => {
+                  await retire();
                   settle(true);
                 }}
               >

@@ -6,6 +6,8 @@ import {
   draftKey,
   readDraft,
   reconcileDraft,
+  sendFailureMessage,
+  withoutFields,
   saveDraft,
   sweepDrafts,
   type DraftStorage,
@@ -122,5 +124,58 @@ describe("form-draft", () => {
     ]) {
       expect(readFileSync(file, "utf8")).toMatch(/<DraftForm/);
     }
+  });
+});
+
+describe("fallos de envío (draft-form)", () => {
+  it("un fallo de envío conserva el borrador; solo un envío bueno lo borra", () => {
+    const s = fakeStorage();
+    saveDraft(s, "u1", "notas", fields);
+    // Sin ?error pero con mensaje de fallo: el texto sigue guardado.
+    expect(reconcileDraft(s, "u1", "notas", false, true)).toEqual(fields);
+    expect(readDraft(s, "u1", "notas")).toEqual(fields);
+    // Envío bueno (sin error ni fallo): se borra.
+    expect(reconcileDraft(s, "u1", "notas", false, false)).toBeNull();
+    expect(readDraft(s, "u1", "notas")).toBeNull();
+  });
+  it("el mensaje distingue falta de conexión de una falla del servidor", () => {
+    const offline = sendFailureMessage({
+      onLine: false,
+      error: new Error("x"),
+    });
+    const fetchFail = sendFailureMessage({
+      onLine: true,
+      error: new TypeError("Failed to fetch"),
+    });
+    const server = sendFailureMessage({
+      onLine: true,
+      error: new Error("boom"),
+    });
+    expect(offline).toMatch(/conexión/);
+    expect(fetchFail).toBe(offline);
+    expect(server).not.toMatch(/conexión/);
+    expect(server).toMatch(/lo escrito sigue acá/);
+  });
+  it("withoutFields saca los campos por nombre", () => {
+    expect(
+      withoutFields(
+        [
+          ["a", "1"],
+          ["clave", "x"],
+          ["b", "2"],
+        ],
+        new Set(["clave"]),
+      ),
+    ).toEqual([
+      ["a", "1"],
+      ["b", "2"],
+    ]);
+  });
+  it("draft-form usa unstable_rethrow, excluye type=password y guarda ante fallo", () => {
+    const source = readFileSync("src/components/draft-form.tsx", "utf8");
+    expect(source).toMatch(/unstable_rethrow/);
+    expect(source).not.toMatch(/next\/dist/);
+    expect(source).toMatch(/type === "password"/);
+    expect(source).toMatch(/reconcileDraft\([^)]*Boolean\(message\)/s);
   });
 });
