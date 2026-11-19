@@ -5522,6 +5522,11 @@ h3:has(> .pill) {
 .date-tile > strong { font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
 .home-card-head { display: flex; align-items: center; gap: var(--space-3); }
 .home-card-head h2 { margin: 0; }
+/* Title link of the next-meeting card: a 44px touch target (F9-11). */
+.home-card-head h3 a { display: inline-flex; align-items: center; min-height: 44px; }
+/* /personas: person and team-member links are 44px tall (F9-11). */
+a.directory-person-link,
+.directory-team-member a { display: inline-flex; align-items: center; min-height: 44px; }
 .home-meeting-item { display: flex; align-items: center; gap: var(--space-3); }
 .home-card-issues { border-top: 1px solid var(--line); padding-top: var(--space-3); }
 .home-card-issues h3 { margin: 0 0 var(--space-2); font-size: var(--text-md); }
@@ -5607,35 +5612,40 @@ h3:has(> .pill) {
   list-style: none;
   display: flex;
   justify-content: center;
-  margin: calc(var(--space-2) * -1) 0 var(--space-1);
+  margin: calc(var(--space-2) * -1 - 10px) 0 calc(var(--space-1) - 10px);
 }
 .editor-insert-row button {
-  /* A small «+» (24px guide); the touch target stays 44px through the
-     transparent margin around it. */
+  /* A 44px touch target (F9-11) that draws the small «+» dot (24px guide)
+     through ::before; the negative margins below keep the row height. */
   position: relative;
   display: grid;
   place-items: center;
-  width: 24px;
-  min-height: 24px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
-  border: 1px dashed var(--line);
-  border-radius: var(--radius-pill);
+  border: 0;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
 }
-.editor-insert-row button::after {
+.editor-insert-row button::before {
   content: "";
   position: absolute;
-  inset: -10px;
+  width: 24px;
+  height: 24px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-pill);
 }
 .editor-timeline[data-dragging] .editor-insert-row {
   display: none;
 }
 .editor-insert-row button:hover,
 .editor-insert-row button:focus-visible {
-  border-color: var(--accent);
   color: var(--text);
+}
+.editor-insert-row button:hover::before,
+.editor-insert-row button:focus-visible::before {
+  border-color: var(--accent);
 }
 .editor-block {
   touch-action: pan-y;
@@ -5698,8 +5708,7 @@ h3:has(> .pill) {
 /* Phones: links and buttons that look like small chips keep a 44px touch area. */
 @media (max-width: 700px) {
   a.pill,
-  button.pill,
-  .editor-insert-row button {
+  button.pill {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
