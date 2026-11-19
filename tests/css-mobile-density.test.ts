@@ -42,3 +42,16 @@ it("More is one grouped card with separators, not one card per link", () => {
 it("headings inside panels leave only a small gap before their content", () => {
   expect(cssValue(".panel > h2", "margin-bottom")).toBe("var(--space-2)");
 });
+
+// T4-2: five tabs must fit at any text size; a long label gets an ellipsis
+// instead of pushing «Más» off the screen (F8-04).
+it("the bottom nav keeps five equal columns and ellipsizes labels", () => {
+  expect(cssValue(".bottom-nav", "grid-auto-columns")).toBe("minmax(0, 1fr)");
+  expect(cssValue(".bottom-nav a", "min-width")).toBe("0");
+  expect(cssValue(".bottom-nav-label", "min-width")).toBe("0");
+  expect(cssValue(".bottom-nav-label", "overflow")).toBe("hidden");
+  expect(cssValue(".bottom-nav-label", "text-overflow")).toBe("ellipsis");
+  expect(cssValue(".bottom-nav-label", "white-space")).toBe("nowrap");
+  // The old blanket nowrap on the link let the grid grow past the screen.
+  expect(cssValue(".bottom-nav a", "white-space")).toBeUndefined();
+});

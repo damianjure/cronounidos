@@ -478,8 +478,8 @@ p {
   display: grid;
   /* Three to five tabs depending on role and day (U2). */
   grid-auto-flow: column;
-  /* Equal columns, but never narrower than the longest label ("Cronograma"). */
-  grid-auto-columns: minmax(min-content, 1fr);
+  /* Five equal columns at any text size: a long label is ellipsized (F8-04). */
+  grid-auto-columns: minmax(0, 1fr);
   /* Five tabs at 375px: a gap and inner padding keep neighbouring labels apart. */
   column-gap: var(--space-1);
   padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom));
@@ -493,12 +493,20 @@ p {
   justify-content: center;
   gap: var(--space-1);
   min-height: 48px;
+  min-width: 0;
   padding-inline: var(--space-1);
   text-align: center;
   touch-action: manipulation;
   font-size: var(--text-xs);
   color: var(--muted);
   border-radius: var(--radius-sm);
+}
+.bottom-nav-label {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .bottom-nav a[aria-current="page"] {
   background: var(--wash);
@@ -5410,7 +5418,6 @@ h3:has(> .pill) {
   position: static;
 }
 .live-message-banner-meta { color: var(--emphasis-muted); opacity: 1; }
-.bottom-nav a { white-space: nowrap; }
 
 /* Estados con ícono y texto (vocabulario de la lámina 1). */
 .st {
