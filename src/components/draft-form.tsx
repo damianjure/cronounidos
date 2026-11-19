@@ -1,18 +1,25 @@
 "use client";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { useSearchParams } from "next/navigation";
-import { isRedirectError } from "next/dist/client/components/redirect-error";
-import { reconcileDraft, saveDraft, type DraftFields } from "@/lib/form-draft";
-
-const OFFLINE_MESSAGE =
-  "No se pudo enviar. Revisá tu conexión: lo escrito sigue acá.";
+import { unstable_rethrow, useSearchParams } from "next/navigation";
+import {
+  reconcileDraft,
+  saveDraft,
+  sendFailureMessage,
+  withoutFields,
+  type DraftFields,
+} from "@/lib/form-draft";
 
 function fieldsOf(form: HTMLFormElement): DraftFields {
   const out: DraftFields = [];
   new FormData(form).forEach((value, name) => {
     if (typeof value === "string") out.push([name, value]);
   });
-  return out;
+  // Passwords never reach storage.
+  const secret = new Set<string>();
+  for (const el of Array.from(form.elements))
+    if (el instanceof HTMLInputElement && el.type === "password" && el.name)
+      secret.add(el.name);
+  return withoutFields(out, secret);
 }
 
 function fill(form: HTMLFormElement, fields: DraftFields) {
@@ -71,7 +78,13 @@ export function DraftForm({
     } catch {
       store = null;
     }
-    const draft = reconcileDraft(store, userId, name, hasError);
+    const draft = reconcileDraft(
+      store,
+      userId,
+      name,
+      hasError,
+      Boolean(message),
+    );
     if (draft) fill(ref.current, draft);
     else if (!hasError && !message) ref.current.reset();
   }, [pending, hasError, userId, name, message]);
@@ -90,8 +103,8 @@ export function DraftForm({
       try {
         await action(new FormData(form));
       } catch (error) {
-        if (isRedirectError(error)) throw error;
-        setMessage(OFFLINE_MESSAGE);
+        unstable_rethrow(error);
+        setMessage(sendFailureMessage({ onLine: navigator.onLine, error }));
       }
     });
   };

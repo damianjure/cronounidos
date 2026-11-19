@@ -90,17 +90,39 @@ export function sweepDrafts(storage: DraftStorage | null) {
 }
 
 /**
- * What the form should do once the page settles: after an error the saved text
- * comes back; after anything else the send worked (or nothing was sent), so
- * the draft is dropped.
+ * What the form should do once the page settles: after an error or a failed
+ * send the saved text comes back; after anything else the send worked (or
+ * nothing was sent), so the draft is dropped.
  */
 export function reconcileDraft(
   storage: DraftStorage | null,
   userId: string,
   form: string,
   hasError: boolean,
+  sendFailed = false,
 ): DraftFields | null {
-  if (hasError) return readDraft(storage, userId, form);
+  if (hasError || sendFailed) return readDraft(storage, userId, form);
   clearDraft(storage, userId, form);
   return null;
+}
+
+/** Drops fields by name (passwords never go into a draft). */
+export function withoutFields(fields: DraftFields, names: Set<string>) {
+  return fields.filter(([name]) => !names.has(name));
+}
+
+const NO_CONNECTION =
+  "No se pudo enviar. Revisá tu conexión: lo escrito sigue acá.";
+const SERVER_PROBLEM =
+  "No se pudo enviar por un problema nuestro: lo escrito sigue acá. Probá de nuevo en un momento.";
+
+/** A dropped connection says so; any other server error does not blame the network. */
+export function sendFailureMessage({
+  onLine,
+  error,
+}: {
+  onLine: boolean;
+  error: unknown;
+}) {
+  return !onLine || error instanceof TypeError ? NO_CONNECTION : SERVER_PROBLEM;
 }
