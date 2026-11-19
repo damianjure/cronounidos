@@ -1,6 +1,6 @@
 "use client";
 import { appPath } from "@/lib/app-path";
-import { type Dispatch, type SetStateAction, useEffect, useState } from "react";
+import { type Dispatch, type SetStateAction, useState } from "react";
 import { toast } from "sonner";
 import { Trash2, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -121,12 +121,12 @@ export function DetailPanel({
   const [templateState, setTemplateState] = useState<TemplateSaveState>({
     status: "idle",
   });
-  // The notice belongs to the block it was saved from.
-  const activeKey = active?.clientKey;
-  useEffect(() => {
-    setTemplateState(templateSaveState(templateState, { type: "reset" }).state);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeKey]);
+  // The notice belongs to the block it was saved from: reset when it changes.
+  const [noticeKey, setNoticeKey] = useState(active?.clientKey);
+  if (noticeKey !== active?.clientKey) {
+    setNoticeKey(active?.clientKey);
+    setTemplateState({ status: "idle" });
+  }
   return (
     <section className="panel block-detail" data-active-tab={detailTab}>
       {active ? (
