@@ -688,3 +688,11 @@ Resuelto en esa rama (tests puros y regex; falta verlo en el teléfono):
 - Mensajes de envío de formularios con borrador: «Revisá tu conexión» solo si falló la red; si no, «problema nuestro».
 
 **Falta verificar en el teléfono:** atrás con hoja + «⋯» + «Eliminar»; atrás tras confirmar «Publicar»; «Cronograma»/«Personas» a 100/133/200 %; último bloque sobre la barra de acciones a 200 %; pestañas de reunión a 200 %; botones de `/mi-area` y de diálogos; borrador de notas sin red; foco tras «Subir/Bajar».
+
+## Hallazgos menores de la revisión de la ola 2 (19/11/2026, sin verificar en dispositivo)
+Origen: tres lentes de agentes de solo lectura sobre `git diff 3e232da..HEAD`; no es el recibo nativo.
+- [ ] **Latido viejo pisa uno nuevo** (`src/lib/connectivity.ts:58-70`): sin generación ni abort, puede dejar `unreachable` hasta 10 s y bloquear los controles del vivo (`live-console.tsx:97`).
+- [ ] «Respuesta no recibida» se borra casi al instante si el refresh anda (`live-console.tsx:557` y `:253`).
+- [ ] Entrada de historial huérfana si el vivo se desmonta con la vista escenario abierta, y `popstate` que tarda más de 500 ms (`use-back-dismiss.ts:140-153`, `live-console.tsx:521`).
+- [ ] `my-teams.ts:18` no filtra `teams.active`; `cuenta/page.tsx:125` puede mostrar «También participás en X.» sin lista previa.
+- [ ] Tests débiles: `connectivity.test.ts` (solo regex del efecto `wasReachable`) y `confirmations-page.test.ts` (no verifica `p_meeting` de la reunión por defecto).
