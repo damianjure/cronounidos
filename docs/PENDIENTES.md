@@ -551,7 +551,7 @@ Informe: [F2.md](informes/pasada-android-2/F2.md). Sin cambios en `src/`; la pru
 - [ ] **Ventana de `send_assignment_reminders` en UTC (baja):** usa `current_date` (UTC) mientras los avisos «Aún no lo sé» usan el día de Buenos Aires; de 21:00 a 24:00 ART mira un día de más. En producción no se nota (corre a las 12:00 UTC); unificar a ART si se toca esa función.
 - [ ] **`/confirmaciones` abre en una reunión pasada (info):** muestra el 13 nov («0 de 5 confirmados») en lugar de la próxima.
 - [ ] **`/inicio` no lista avisos (info):** solo la campana; decidir si Inicio debe mostrar el último aviso.
-- [ ] **Asignación de bloque pendiente que no se lista (info):** imus tiene «Domingo con cambios» (`c9ae6bd8…`) pendiente y no aparece en «Confirmar»; investigar.
+- [x] **Asignación de bloque pendiente que no se lista (info):** no es bug: `c9ae6bd8…` apunta a un bloque que solo existe en el borrador de «Domingo con cambios»; `confirmation_current` exige que el bloque esté en la revisión publicada. Pasará a contar al publicar. Evidencia: [F2-17.md](informes/pasada-android-2/F2-17.md).
 - [x] Fixture `pasada-android.mjs`: `day()` pasaba al día siguiente de 21:00 a 24:00 ART; corregido.
 - [ ] **Terminar F2:** reportes con Admin; feedback (reunión cerrada hace 10 min).
 
