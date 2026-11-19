@@ -4498,8 +4498,9 @@ details[open]:not(.overflow-menu, .live-more, .consult-share, .editor-secondary,
   border-radius: var(--radius-pill);
   background: var(--coverage-green-bg);
   color: var(--coverage-green-fg);
-  /* Compact lead/lag badge: it gives way before the tag does. */
-  font-size: var(--text-md);
+  /* Compact lead/lag badge (tighter box, same size for the distant reader):
+     it gives way before the tag does. */
+  font-size: var(--text-xl);
   font-weight: var(--weight-bold);
   white-space: nowrap;
   overflow: hidden;
