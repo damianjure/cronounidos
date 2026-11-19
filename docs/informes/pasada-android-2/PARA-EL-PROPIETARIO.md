@@ -24,3 +24,8 @@ Cosas que necesitan a la persona (no se pueden hacer con `adb` ni con el teléfo
 - **Ícono unificado `song-provider-icon` (F5-14):** no está construido (plan §7 «planificado, no se ejecuta ahora»). Decidir si se hace; mientras tanto los íconos de Spotify y YouTube son monocromos y distintos en tres pantallas.
 - **Mensaje sin conexión (F6-08):** decidir el texto cuando falla un envío por falta de red; hoy dice «Fue un problema nuestro».
 - **Feedback de F2:** necesita un participante con cuenta en la reunión cerrada del fixture; es trabajo de fixture, no del propietario, pero no se hizo.
+
+## Añadido en F7 (19/11/2026)
+- **Bloquear la pantalla con el vivo abierto y desenchufar el cable** (fuera de alcance de la pasada automática): comprobar que al desbloquear el cronómetro sigue bien y que la pantalla se mantiene encendida mientras el vivo está abierto (la insignia de pantalla siempre encendida del vivo).
+- **Splash de la PWA (S24) y apertura en frío con red lenta real:** el intento de capturar el splash con `adb` llegó tarde; mirarlo con la mano al abrir la PWA.
+- **Instalar la PWA desde el menú de Chrome** («Instalar aplicación») además del botón de `/cuenta`: no se probó el camino del menú.

@@ -8,7 +8,7 @@ Estados: `No se probó` · `OK` · `Falla` · `No aplica`.
 
 | ID | Superficie | Cómo se dispara | Cuenta | Sesión | Estado | Evidencia |
 |---|---|---|---|---|---|---|
-| M1–M6 | Hojas/diálogos: DetailSheet (editor, puestos, personas), BlockPicker, TeamRequestForm (`/completar-perfil`, `/cuenta`), vista escenario del vivo | tocar actividad / puesto / «Agregar» / «Agregar aquí» / «Pedir sumarme» / «Escenario» | 3, 5, 1, 11, 6 | — | No se probó | — |
+| M1–M6 | Hojas/diálogos: DetailSheet (editor, puestos, personas), BlockPicker, TeamRequestForm (`/completar-perfil`, `/cuenta`), vista escenario del vivo | tocar actividad / puesto / «Agregar» / «Agregar aquí» / «Pedir sumarme» / «Escenario» | 3, 5, 1, 11, 6 | F7 | **M6 OK** (M1–M5 ver F1, F3, F4) | [F7-11](F7.md), capturas 543–544 |
 | C1–C9 | AlertDialog (confirmar y cancelar): catálogos, contenidos, personas, personas/[id], notas/[id], por-aprobar, editor, cancelar reunión; C9 = confirmar tocado antes de hidratar, con red lenta | borrar / quitar / suspender / rechazar / publicar | 3, 8, 5, 1 | — | No se probó | — |
 | R1–R2 | Diálogo con motivo (editor, review-panel) | acción con motivo | 3, 1 | — | No se probó | — |
 | N1–N3 | `window.confirm` nativo (`meeting-editor.tsx:232`, `use-unsaved-changes.ts:38`, `person-create-panel.tsx:51`) y **gesto atrás de Android** | editar y volver | 3, 1 | — | No se probó | — |
@@ -16,7 +16,7 @@ Estados: `No se probó` · `OK` · `Falla` · `No aplica`.
 | T1–T9 | Toasts Sonner: «Borrador creado», «Canción agregada» (canciones y repertorio), respuestas, letra copiada, guardar del editor, detail-panel, review-panel, **toast encima de un diálogo** | acción real | 3, 5, 6, 1 | F3, F5 | **T1, T2 (canciones y repertorio), «Letra copiada» y «Letra guardada» OK**; el resto No se probó | [F5-04/06/07/08](F5.md), capturas 491, 494, 496, 499 |
 | K1–K12 | `?ok=`/`?error=` por familia de pantallas: un éxito real por familia; `?error=` en P0 y 3 errores reales en el teléfono (permiso, validación, sin red) | acción | varias | F5, F6 | **OK** (`ok`: canciones, catálogos, avisos `cambio`, notas `enviada`, pedidos `enviado`, ensayos `creado`, tareas; errores reales: validación, permiso, sin red —con falla F6-08— y `cerrada`) | [F6](F6.md), capturas 494, 502, 512, 514–515, 519–521, 524, 527 |
 | A1–A9 | useActionState inline (clave, perfil, solicitudes, pedidos entre equipos, feedback, invitaciones, tarea, catálogo, ingreso): éxito y error | formulario | varias | F1, F6 | **A1–A3, A9 (F1) y tarea (A7, éxito y error) OK**; catálogo creado con éxito; feedback, invitaciones y pedidos entre equipos con `useActionState` No se probó | [F6-10/11](F6.md), capturas 526, 527; [F5-10](F5.md), 502 |
-| G1–G4 | Globales: offline-banner (`adb reverse --remove-all`), live-message-banner (la Mac envía mientras el teléfono está en `/inicio`), loading-watchdog (red lenta), campana (cron corto) | ver columna | 6, 4, 5 | F2 | **G4 OK** (G1–G3 No se probó) | [F2-12b/c](F2.md), capturas 414–417 |
+| G1–G4 | Globales: offline-banner (`adb reverse --remove-all`), live-message-banner (la Mac envía mientras el teléfono está en `/inicio`), loading-watchdog (red lenta), campana (cron corto) | ver columna | 6, 4, 5 | F2, F7 | **G1 OK con red real** (falla con solo cortar `adb reverse`, F7-15) · **G2 OK** · **G3 OK** · **G4 OK** | [F7-10, F7-15, F7-18, F7-22](F7.md), capturas 538, 550–551, 557, 563–568; [F2-12b/c](F2.md), capturas 414–417 |
 | X1 | «Abrir en Spotify/YouTube» abre la app nativa y el gesto atrás vuelve a Crono | tocar | 6 | F5 | No se probó (queda para el propietario: necesita las apps con sesión) | [PARA-EL-PROPIETARIO](PARA-EL-PROPIETARIO.md) |
 
 ## Sensación nativa (S1–S32, etapa F9)
@@ -34,14 +34,14 @@ Estados: `No se probó` · `OK` · `Falla` · `No aplica`.
 | S9 | Barra inferior y gestos | gesto Inicio y botones de 3 teclas | la barra no queda bajo el indicador | No se probó | — |
 | S10 | Teclado virtual | enfocar campo del final | la barra del editor y el campo quedan visibles | No se probó | — |
 | S11 | Rotación y modo oscuro del sistema | rotar y cambiar tema | sin saltos de layout | No se probó | — |
-| S12 | Arranque en frío sin red / 3G | abrir PWA con red lenta | skeleton coherente, sin pantalla en blanco | No se probó | — |
+| S12 | Arranque en frío sin red / 3G | abrir PWA con red lenta | skeleton coherente, sin pantalla en blanco | OK (sin red real, PWA instalada; red lenta: G3) | [F7-27](F7.md), 576–578 |
 | S13 | Deslizar para cerrar hoja | arrastrar hacia abajo la hoja móvil | (hoy no existe) anotar expectativa | No se probó | — |
 | S14 | iPhone PWA standalone | abrir desde pantalla de inicio | safe-area correcta, cierre de hoja con ✕ visible | No se probó | — |
 | S15 | Doble envío en los 9 formularios sin pending | tocar dos veces rápido «Aceptar/Rechazar» en responsible-proposals, invitation-offers, mi-área, confirmaciones | un solo envío y estado visible (hoy: sin feedback) | No se probó | — |
 | S16 | Toast encima de hoja modal | guardar plantilla / pasar al directorio desde el detalle de actividad (celular) | el toast se ve; si no, anotar | No se probó | — |
 | S17 | Toast vs. notch/barra | abrir PWA en iPhone y disparar un toast | no queda tapado por el estado ni por el header | No se probó | — |
 | S18 | Atrás con ConfirmDialog/ReasonDialog | abrir «Borrar»/«Publicar» y usar atrás | cierra el diálogo, no la pantalla | Falla | [F3-10](F3.md), 430 |
-| S19 | Atrás con BlockPicker, «Solicitar equipo» y escenario en vivo | abrir y usar atrás | idem | OK parcial | [F1-20](F1.md), 476–477 |
+| S19 | Atrás con BlockPicker, «Solicitar equipo» y escenario en vivo | abrir y usar atrás | idem | Falla en el escenario (F7-12); «Solicitar equipo» OK (F1-20); BlockPicker sin probar | [F7-12](F7.md), 545–546; [F1-20](F1.md), 476–477 |
 | S20 | Atrás en `position-actions` | abrir la hoja de puesto y usar atrás | cierra la hoja | No se probó | — |
 | S21 | Menú de cuenta tras navegar | abrir menú, tocar un enlace del panel | el menú se cierra al llegar | No se probó | — |
 | S22 | Foco al volver en hojas anidadas (iPhone) | detalle → subnivel → atrás | no se abre el teclado solo | No se probó | — |
@@ -87,3 +87,12 @@ Detalle en [F5.md](F5.md) y [F6.md](F6.md); capturas `486`–`529`.
 - **F6:** un `?ok=` por familia (avisos, notas, pedidos, ensayos, tareas) y tres `?error=` reales: validación (nota en blanco), permiso (rol quitado con la pantalla abierta) y sin red (falla F6-08: «Fue un problema nuestro», sin aviso de conexión). `useActionState` de tareas en éxito y error. Reportes con Admin OK.
 - **Cubierto por emulación:** ninguno todavía.
 - **Sin probar:** feedback de F2 (el fixture no tiene participantes con cuenta en la reunión cerrada hace 10 min), «Quitar» del repertorio, segundo C en contenidos.
+
+## Estado tras F7 (19/11/2026)
+Detalle en [F7.md](F7.md); capturas `530`–`579`.
+- **Vivo en dos clientes (teléfono + Mac):** iniciar, tomar el control, avanzar, mensaje a todos y cerrar se reflejan en el otro sin recargar (≤3 s mensajes y control, ≤10 s avance). **M6** (vista escenario) OK con falla de atrás (**S19**, F7-12) y rótulo partido (F7-14).
+- **G1** OK con red real cortada (banner «Sin conexión», operaciones deshabilitadas); **falla** si solo se corta el servidor (F7-15, igual que F6-08). **G2** y **G3** OK.
+- **Segundo plano:** cronómetro correcto tras HOME y tras cerrar Chrome; sesión conservada. **PWA:** instalada y abierta como app; arranque en frío sin red OK (**S12**).
+- **`/` anónimo** OK, con `/en-vivo` e `/inicio` redirigiendo al ingreso.
+- **Cubierto por emulación:** ninguno todavía; C1, C8 por `confirm-delete.spec.ts`/`flows.spec.ts` siguen para la otra corrida.
+- **No se hizo (propietario):** bloquear pantalla y desenchufar el cable, TalkBack, rotación (F8).

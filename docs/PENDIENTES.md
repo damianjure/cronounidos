@@ -597,3 +597,14 @@ Informes: [F5.md](informes/pasada-android-2/F5.md) y [F6.md](informes/pasada-and
 - [ ] **«Quitar» canción del repertorio sin confirmación ni deshacer (por probar; F5):** no se probó en el teléfono.
 - [ ] **Fixture: participante con cuenta en «Reunión cerrada hace 10 min»** para probar el feedback de F2 (`private.feedback_requests` queda en 0 aunque `dispatch_due_feedback` corre cada minuto).
 - [ ] **X1 (Spotify/YouTube nativos):** para el propietario.
+
+## Pasada F7 (19/11/2026)
+Informe: [F7.md](informes/pasada-android-2/F7.md). Sin cambios en `src/`. Lo que necesita a la persona: [PARA-EL-PROPIETARIO.md](informes/pasada-android-2/PARA-EL-PROPIETARIO.md).
+
+- [ ] **Atrás en la vista escenario del vivo (media; F7-12, S19):** el primer atrás solo sale de pantalla completa y el segundo abandona `/en-vivo`. Debería cerrar la vista escenario y quedar en el vivo (empujar un estado de historial al abrirla, como los diálogos de F3-10).
+- [ ] **Aviso de conexión cuando solo falla el servidor (media; F7-15, junto con F6-08):** el vivo muestra «En línea» con el servidor inalcanzable porque el aviso depende de `navigator.onLine`. Sumar un latido (el sondeo de 10 s que ya existe) para pasar a «Sin conexión»/«Reconectando» tras N fallos.
+- [ ] **Vista escenario a 375 px (baja; F7-14):** «AHORA» se parte en «AHOR/A» y la insignia de adelanto ocupa dos líneas.
+- [ ] **«Respuesta no recibida» no se quita al «Sincronizar ahora» (baja; F7-17):** limpiar el mensaje cuando la lectura vuelve a andar.
+- [ ] **Agenda pública `/` sin red sin aviso de copia (info; F7-19).**
+- [ ] **Medir Realtime frente al sondeo (info):** el avance de actividad llegó a la otra pantalla en ≤10 s y el mensaje/control en ≤3 s; no se separaron los dos mecanismos.
+- [ ] **Corrida automática pendiente:** cesión del vivo a Resp. Sonido, suplente del control, «Interrumpir jornada» y «Cambios en vivo» (F7 no los cubrió).
