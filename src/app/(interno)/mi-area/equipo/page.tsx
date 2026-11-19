@@ -296,7 +296,7 @@ export default async function AreaTeam({
                 <form action={setTeamResponsible}>
                   <input type="hidden" name="team" value={area.teamId} />
                   <input type="hidden" name="user" value={m.userId} />
-                  <SubmitButton variant="ghost">
+                  <SubmitButton variant="ghost" className="mi-area-ghost">
                     Quitar como Responsable
                   </SubmitButton>
                 </form>
