@@ -54,7 +54,7 @@ Clasificación a partir de la lista de `PENDIENTES.md:526` y comprobaciones en e
 - Procedimiento U7: levantar la base (`DOCKER_HOST=unix://$HOME/.colima/default/docker.sock`, `colima start`, `supabase start`), correr `npm run test:e2e:auth:local -- --project=mobile-auth` **una vez**, guardar la salida, y por cada spec rojo: leer error, abrir la pantalla actual (`tests/e2e-auth/F1-handover.md` explica la sesión), decidir texto vs. bug, arreglar solo texto/selector contra la pantalla; lo que parezca bug se lista sin tocar. Un spec por vez, repetir ese spec hasta verde, no el proyecto completo. Meta: de 51/86 a 71/86 más 15 omitidos. Apagar Colima al terminar.
 
 ## 5. Paso 4: pide OK del propietario (no se hace)
-1. Reescribir el historial local de `main` para sacar las capturas 31/32 (commit `940f17f`, datos personales) antes de cualquier push.
+1. ~~Reescribir el historial local de `main` para sacar las capturas 31/32 (commit `940f17f`)~~: **descartado el 19/11/2026**, el propietario vio las capturas y confirmó que no muestran datos personales. No hace falta reescribir nada.
 2. Push de `main` y de esta rama.
 3. Aplicar cualquier cosa en el Supabase real (incluida la plantilla `invite.html` corregida).
 
