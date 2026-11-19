@@ -59,7 +59,7 @@ test("alta unificada: datos y perfil conservados sin enviar; revisión explícit
     .getByRole("button", { name: "Guardar persona", exact: true })
     .click();
   await expect(dialog.getByRole("status")).toContainText(
-    "sin crear cuenta ni enviar correo",
+    "Persona guardada. Falta invitarla",
   );
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.screenshot({ path: info.outputPath("alta-unificada.png") });

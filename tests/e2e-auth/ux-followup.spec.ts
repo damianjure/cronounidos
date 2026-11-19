@@ -98,7 +98,10 @@ test("seguimiento UX: canción conserva todos los campos, sección y foco ante a
     page.getByRole("heading", { name: title, exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Spotify ↗", exact: true }),
+    page.getByRole("link", {
+      name: "Spotify (se abre en otra pestaña)",
+      exact: true,
+    }),
   ).toHaveAttribute("rel", "noopener noreferrer");
 });
 test("seguimiento UX: recurso conserva título y tipo al rechazar HTTP", async ({
@@ -155,8 +158,9 @@ test("seguimiento UX: Inicio usa ruta protegida y primer paso respeta la sesión
   await expect(page).toHaveURL(/\/inicio$/);
   await expect(page.getByLabel("Contraseña", { exact: true })).toHaveCount(0);
   await page.goto("/mas");
+  // «Inicio» is part of the bottom bar / sidebar now, not of the «Más» list.
   await page
-    .getByRole("navigation", { name: "Tu cuenta", exact: true })
+    .getByRole("navigation", { name: /^Navegación (principal|móvil)$/ })
     .getByRole("link", { name: "Inicio", exact: true })
     .click();
   await expect(page).toHaveURL(/\/inicio$/);

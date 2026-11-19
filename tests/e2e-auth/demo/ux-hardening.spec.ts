@@ -48,7 +48,8 @@ test("selector de bloques no abre teclado móvil y conserva búsqueda desktop", 
 test("color del navegador sigue tema manual y no el sistema", async ({
   page,
 }) => {
-  await page.goto("/configuracion");
+  // The theme selector lives in «Mi cuenta», which needs a session.
+  await demoGoto(page, "/cuenta");
   for (const [theme, color] of [
     ["dark", "#272b30"],
     ["light", "#f2eee0"],
