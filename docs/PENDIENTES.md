@@ -533,7 +533,7 @@ Origen: P0 del [plan](PLAN-PASADA-ANDROID-2.md) corrida en local con el fixture 
 
 Informe: [F1.md](informes/pasada-android-2/F1.md). Sin cambios de código.
 
-- [x] **Correo de invitación roto (alta):** `invite.html` corregido en el repo (comentario sin `{{ }}`, test `tests/supabase-templates.test.ts`). **Falta, lo hace el propietario:** pegar la plantilla corregida (`supabase/templates/invite.html`) en el panel del Supabase real (Authentication → Email Templates → Invite user) y comprobar con una invitación real. No se aplicó nada en el Supabase real.
+- [ ] **Correo de invitación roto (alta), PENDIENTE DEL PROPIETARIO:** el repo ya está corregido (`invite.html` sin `{{ }}` en el comentario, test `tests/supabase-templates.test.ts`), pero hasta que se pegue en el Supabase real el correo de invitación sigue roto en producción. **Falta, lo hace el propietario:** pegar la plantilla corregida (`supabase/templates/invite.html`) en el panel del Supabase real (Authentication → Email Templates → Invite user) y comprobar con una invitación real. No se aplicó nada en el Supabase real.
 - [x] **Diálogo «Confirmá tu pedido» siempre visible en `/completar-perfil` (alta):** corregido con `.team-request-dialog:not([open]) { display: none }` (test `tests/team-request-dialog-css.test.ts`); falta verlo en el teléfono al retomar F1.
 - [ ] **Cuenta pendiente atrapada (media):** no puede cambiar la clave desde `/completar-perfil`.
 - [ ] **Cuenta suspendida (media):** distinguirla de la pendiente; «Solicitar acceso» no debe decir «Solicitud registrada» si sigue suspendida.
