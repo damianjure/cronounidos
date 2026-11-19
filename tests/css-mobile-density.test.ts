@@ -91,3 +91,13 @@ it("ghost buttons get a thin border and a 44px height only in dialogs and /mi-ar
   }
   expect(cssValue(".button-ghost", "border")).toBeUndefined();
 });
+
+// T4-6: «AHORA» stays on one line and the lead/lag badge is compact (F7-14).
+it("the stage tag never wraps and the status badge is compact", () => {
+  expect(cssValue(".live-stage .live-tag", "white-space")).toBe("nowrap");
+  expect(cssValue(".live-stage .live-tag", "flex-shrink")).toBe("0");
+  expect(cssValue(".live-stage-status", "font-size")).toBe("var(--text-md)");
+  expect(cssValue(".live-stage-status", "min-width")).toBe("0");
+  expect(cssValue(".live-stage-status", "white-space")).toBe("nowrap");
+  expect(cssValue(".live-stage-status", "text-overflow")).toBe("ellipsis");
+});
