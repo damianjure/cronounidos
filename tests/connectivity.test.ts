@@ -91,3 +91,24 @@ describe("banner and error state consume the shared state", () => {
     expect(source).not.toMatch(/\.message/);
   });
 });
+
+describe("live console", () => {
+  const source = read("src/components/live/live-console.tsx");
+  it("shares the reachability state with the banner", () => {
+    expect(source).toContain("useReachability");
+    expect(source).toMatch(/const online = readOnline && reachable/);
+  });
+  it("re-reads as soon as the server is reachable again", () => {
+    expect(source).toMatch(
+      /if \(reachable && !wasReachable\.current\) void refresh\(\)/,
+    );
+  });
+  it("clears the stale-response message through clearStale on a good read", () => {
+    expect(source).toContain("clearStale");
+    expect(source).toContain("STALE_MESSAGE");
+    expect(source).toMatch(
+      /setMessage\(\(current\) => clearStale\(current, true\)\)/,
+    );
+    expect(source).not.toContain('"Respuesta no recibida.');
+  });
+});

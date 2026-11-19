@@ -1,5 +1,6 @@
 "use client";
 import { newestOnly } from "@/lib/live/newest-only";
+import { STALE_MESSAGE, clearStale, useReachability } from "@/lib/connectivity";
 import { TakeControl } from "@/components/live/take-control";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -89,7 +90,10 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const [message, setMessage] = useState("");
   const [accessDenied, setAccessDenied] = useState(false);
   const [pending, setPending] = useState(false);
-  const [online, setOnline] = useState(true);
+  const [readOnline, setOnline] = useState(true);
+  // The heartbeat notices a dead server in ~10 s; reads alone take 45 s.
+  const reachable = useReachability() === "reachable";
+  const online = readOnline && reachable;
   const [realtime, setRealtime] = useState(false);
   const [closeAcknowledged, setCloseAcknowledged] = useState(false);
   const [confirmStart, setConfirmStart] = useState(false);
@@ -241,9 +245,11 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       if (!isCurrent()) return;
       apply(result, started);
       if (!result.ok) readFailureShown.current = true;
-      else if (readFailureShown.current && mounted.current) {
-        readFailureShown.current = false;
-        setMessage("");
+      else if (mounted.current) {
+        if (readFailureShown.current) {
+          readFailureShown.current = false;
+          setMessage("");
+        } else setMessage((current) => clearStale(current, true));
       }
       if (result.ok) {
         if (result.snapshot.status === "running") {
@@ -348,6 +354,12 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       }
     }
   }, [apply, applyRelay, initial.meetingId]);
+  const wasReachable = useRef(reachable);
+  useEffect(() => {
+    // Back from "unreachable": read now instead of waiting for the next poll.
+    if (reachable && !wasReachable.current) void refresh();
+    wasReachable.current = reachable;
+  }, [reachable, refresh]);
   useEffect(() => {
     mounted.current = true;
     reference.current ??= {
@@ -538,9 +550,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         name: "no_response",
         meetingId: snapshot.meetingId,
       });
-      setMessage(
-        "Respuesta no recibida. Sincronizá antes de reintentar; el mismo pedido es seguro.",
-      );
+      setMessage(STALE_MESSAGE);
       await refresh();
     } finally {
       if (mounted.current) setPending(false);
