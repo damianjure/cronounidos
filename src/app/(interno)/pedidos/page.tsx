@@ -8,6 +8,8 @@ import { answerRequest, sendRequest } from "./actions";
 import { EmptyState } from "@/components/empty-state";
 import { EntreEquiposHeader } from "@/components/entre-equipos-tabs";
 import { loadTabs } from "@/lib/entre-equipos";
+import { DraftForm } from "@/components/draft-form";
+import { CLOSED_MEETING_STATUSES } from "@/lib/request-meetings";
 import { argentinaDate } from "@/lib/schedule-list";
 
 export const metadata = { title: "Pedidos · Entre equipos" };
@@ -34,7 +36,7 @@ export default async function Requests({
       .select("id,title,date")
       .is("parent_meeting_id", null)
       .gte("date", today)
-      .neq("status", "cancelled")
+      .not("status", "in", `(${CLOSED_MEETING_STATUSES.join(",")})`)
       .order("date")
       .limit(12),
     a.client.from("teams").select("id,name").eq("active", true).order("name"),
@@ -130,7 +132,12 @@ export default async function Requests({
           open={!rows.data.length || Boolean(query.error) || undefined}
         >
           <summary>+ Nuevo pedido</summary>
-          <form action={sendRequest} className="stack">
+          <DraftForm
+            action={sendRequest}
+            userId={a.user.id}
+            name="pedidos"
+            className="stack"
+          >
             <label className="field">
               Reunión
               <select name="meetingId" required>
@@ -162,7 +169,7 @@ export default async function Requests({
             </label>
             <SubmitButton>Enviar pedido</SubmitButton>
             <p className="muted">La primera respuesta lo cierra.</p>
-          </form>
+          </DraftForm>
         </details>
       )}
     </>

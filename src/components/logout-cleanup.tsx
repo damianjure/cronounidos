@@ -1,6 +1,7 @@
 "use client";
 import { clearDirectorySearch } from "@/components/directory/use-directory-search";
 import { ownsAppCache } from "@/lib/app-path";
+import { sweepDrafts } from "@/lib/form-draft";
 import { revokeOfflineIdentity } from "@/lib/offline/identity";
 import { deleteOfflineDatabase } from "@/lib/offline/store";
 import { useEffect, useState } from "react";
@@ -20,6 +21,11 @@ export default function LogoutCleanup() {
         revokeOfflineIdentity();
       } catch {
         /* Cookie gate still fails closed when storage is denied. */
+      }
+      try {
+        sweepDrafts(sessionStorage);
+      } catch {
+        /* Storage can be disabled: there is no draft to leave behind. */
       }
       // The read-only offline copy must not outlive the session.
       const deleted = await deleteOfflineDatabase();

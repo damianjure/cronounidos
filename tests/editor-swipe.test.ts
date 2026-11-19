@@ -13,10 +13,10 @@ it("short or mostly vertical movement does nothing (scroll, taps)", () => {
   expect(swipeReveal(-60, 70)).toBe("none");
   expect(swipeReveal(0, 0)).toBe("none");
 });
-it("the gesture only reveals: the row keeps drag handle, arrows and a «Eliminar» button that asks the editor", () => {
+it("the gesture only reveals: the row keeps drag handle, move menu and a «Eliminar» button that asks the editor", () => {
   const row = readFileSync("src/components/editor/sortable-block.tsx", "utf8");
   expect(row).toContain("Arrastrar ${block.name}");
-  expect(row).toContain("Mover ${block.name} arriba");
+  expect(row).toContain("<BlockMoveMenu");
   expect(row).toContain("swipeReveal");
   // Deleting goes through onDelete (the editor confirms when there is content).
   expect(row).toMatch(

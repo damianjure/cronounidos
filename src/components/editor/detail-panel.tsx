@@ -1,6 +1,6 @@
 "use client";
 import { appPath } from "@/lib/app-path";
-import { type Dispatch, type SetStateAction } from "react";
+import { type Dispatch, type SetStateAction, useState } from "react";
 import { toast } from "sonner";
 import { Trash2, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,10 @@ import { PartsEditor } from "./parts-editor";
 import { CatalogChoices as Choices } from "./catalog-choices";
 import { PasteLink, type NewLink } from "./paste-link";
 import { blockPresentation } from "@/lib/editor/presentation";
+import {
+  templateSaveState,
+  type TemplateSaveState,
+} from "@/lib/editor/template-save";
 // Presentation only: every section stays mounted, the tab just hides the rest.
 const DETAIL_TABS = [
   ["datos", "Datos"],
@@ -114,6 +118,15 @@ export function DetailPanel({
   team: string;
   unavailable: ReturnType<typeof unavailableOn>;
 }) {
+  const [templateState, setTemplateState] = useState<TemplateSaveState>({
+    status: "idle",
+  });
+  // The notice belongs to the block it was saved from: reset when it changes.
+  const [noticeKey, setNoticeKey] = useState(active?.clientKey);
+  if (noticeKey !== active?.clientKey) {
+    setNoticeKey(active?.clientKey);
+    setTemplateState({ status: "idle" });
+  }
   return (
     <section className="panel block-detail" data-active-tab={detailTab}>
       {active ? (
@@ -151,13 +164,26 @@ export function DetailPanel({
                 </Button>
                 {!demo && !activeHeader && !activeFree && (
                   <Button
-                    disabled={busy}
+                    disabled={busy || templateState.status === "saving"}
                     variant="ghost"
                     onClick={async () => {
+                      const tap = templateSaveState(templateState, {
+                        type: "tap",
+                      });
+                      setTemplateState(tap.state);
+                      if (!tap.startCall) return;
                       const result = await saveBlockTemplate({
                         name: active.name,
                         block: active,
                       });
+                      setTemplateState(
+                        (prev) =>
+                          templateSaveState(prev, {
+                            type: "done",
+                            ok: result.ok,
+                            message: result.message,
+                          }).state,
+                      );
                       if (result.ok) toast.success(result.message);
                       else setError(result.message);
                     }}
@@ -177,6 +203,17 @@ export function DetailPanel({
               </div>
             </details>
           </div>
+          {(templateState.status === "saved" ||
+            templateState.status === "error") && (
+            <p
+              className={
+                templateState.status === "error" ? "notice error" : "notice"
+              }
+              role="status"
+            >
+              {templateState.message}
+            </p>
+          )}
           <p className="muted detail-context">
             {activeHeader
               ? "Título de sección: agrupa las filas que siguen y no suma tiempo."
