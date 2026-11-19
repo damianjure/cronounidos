@@ -625,6 +625,8 @@ El aviso gris de abajo («Chrome está cargando marcas…») es de Chrome por la
 | `620-f9-s16-tras-guardar-plantilla-sin-aviso.png` | Resp. Programa (rprog) | local | S16: tras guardar plantilla no hay aviso visible |
 | `621-f9-s25-esqueleto-editor-red-lenta-4s.png` | Resp. Programa (rprog) | local | S25: esqueleto del editor con el servidor frenado |
 | `622-f9-s10-notas-teclado-campo-abajo.png` | Resp. Programa (rprog) | local | S10: «Nueva nota» con teclado, campo y botón visibles |
+| `623-f8-s11-editor-horizontal-oscuro-guardar-plantilla.jpg` | Resp. Programa (rprog), a mano por el propietario | local | S11: editor en horizontal y modo oscuro; barra «⋯ / Guardar ahora / Publicar» más barra inferior ocupan ~1/3 del alto |
+| `624-f8-s11-editor-horizontal-oscuro-actividades.jpg` | Resp. Programa (rprog), a mano por el propietario | local | S11: lista de actividades en horizontal con asa de arrastre; queda ~2/3 del alto para el contenido |
 
 ## Capturas locales (45 en adelante): cómo se tomaron y qué se verificó
 
