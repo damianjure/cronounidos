@@ -420,6 +420,33 @@ El aviso gris de abajo («Chrome está cargando marcas…») es de Chrome por la
 | `415-f2-cron-rmus-avisos-aun-no-lo-se-2-dias.png` | Resp. Música (rmus) | local | /avisos tras send_assignment_reminders(): «Juan Pérez sigue sin saber si puede» (faltan 2 días); campana 9→10 (BD: 10 sin leer); fila planner_unsure_pending |
 | `416-f2-cron-rmus-inicio-campana-10.png` | Resp. Música (rmus) | local | /inicio con la campana en 10 tras la llamada manual (antes 9) |
 | `417-f2-cron-idos-avisos-tareas.png` | Integrante Multimedia (idos) | local | /avisos tras dispatch_task_reminders() a mano: «Se venció una tarea» y «Mañana vence una tarea»; campana 10 (BD: 10 sin leer) |
+| `418-f3-rprog-editor-m1-detalle.png` | Resp. Programa (rprog) | local | Editor: hoja de actividad (M1) |
+| `419-f3-rprog-editor-s3-nivel2.png` | Resp. Programa (rprog) | local | Editor: hoja nivel 2 (Sonido) |
+| `420-f3-rprog-editor-s3-atras1.png` | Resp. Programa (rprog) | local | Editor: tras atrás desde nivel 2 vuelve al detalle |
+| `421-f3-rprog-editor-s3-atras2.png` | Resp. Programa (rprog) | local | Editor: segundo atrás cierra la hoja y queda en el editor |
+| `422-f3-rprog-editor-m4-blockpicker.png` | Resp. Programa (rprog) | local | Editor: BlockPicker (M4) |
+| `423-f3-rprog-editor-s19-atras-blockpicker.png` | Resp. Programa (rprog) | local | Editor: atrás con BlockPicker abierto (S19) |
+| `424-f3-rprog-editor-respaldo-sin-red-sin-guardar.png` | Resp. Programa (rprog) | local | Editor: sin red, cambios sin guardar y copia local escrita (respaldo) |
+| `425-f3-rprog-editor-t1-borrador-creado.png` | Resp. Programa (rprog) | local | Editor: toast Borrador creado (T1) |
+| `426-f3-rprog-editor-n1-confirm-nativo-descartar.png` | Resp. Programa (rprog) | local | Editor: window.confirm nativo al cerrar hoja con cambios (N1) |
+| `427-f3-rprog-editor-n1-atras-con-confirm.png` | Resp. Programa (rprog) | local | Editor: atrás con el confirm abierto (queda en la hoja) |
+| `428-f3-rprog-editor-t6-borrador-guardado.png` | Resp. Programa (rprog) | local | Editor: toast Borrador guardado (T6) |
+| `429-f3-rprog-editor-c7-publicar-alertdialog.png` | Resp. Programa (rprog) | local | Editor: AlertDialog ¿Publicar los cambios? (C7) |
+| `430-f3-rprog-editor-s2-atras-con-alertdialog.png` | Resp. Programa (rprog) | local | Editor: atrás con AlertDialog abierto (S2/S18) |
+| `431-f3-rprog-cronograma-cancelar-reunion-dialogo.png` | Resp. Programa (rprog) | local | Cronograma: ¿Cancelar esta reunión? (AlertDialog) |
+| `432-f3-rprog-cronograma-cancelada-confirmada.png` | Resp. Programa (rprog) | local | Cronograma: reunión cancelada, aviso (BD cancelled) |
+| `433-f3-rprog-editor-r1-devolver-motivo.png` | Resp. Programa (rprog) | local | Editor: diálogo Devolver el borrador con motivo (R1) |
+| `434-f3-rprog-editor-r1-motivo-vacio.png` | Resp. Programa (rprog) | local | Editor: R1 sin motivo muestra el error |
+| `435-f3-rprog-editor-r1-devuelto-toast.png` | Resp. Programa (rprog) | local | Editor: toast Borrador devuelto (R1 completo, BD returned con motivo) |
+| `436-f3-rprog-editor-respaldo-conflicto-aviso.png` | Resp. Programa (rprog) | local | Editor: copia de versión vieja → aviso «Otra persona guardó cambios; tu copia no se puede restaurar» (copia plantada por CDP con el formato real) |
+| `437-f3-rprog-editor-respaldo-aviso-restaurar.png` | Resp. Programa (rprog) | local | Editor: aviso «Recuperamos cambios sin guardar» con Restaurar/Descartar (copia plantada válida) |
+| `438-f3-rprog-editor-respaldo-restaurado.png` | Resp. Programa (rprog) | local | Editor: tras Restaurar, 50 min y «Cambios sin guardar» |
+| `439-f3-rprog-salida-sesion-cerrada.png` | Resp. Programa (rprog) | local | Salida: sesión cerrada; localStorage sin claves crono:editor-backup:* (CDP) |
+| `440-f3-rprog-editor-s4-arrastre-antes.png` | Resp. Programa (rprog) | local | Editor: lista antes de arrastrar «Prueba de sonido» |
+| `441-f3-rprog-editor-s4-arrastre-despues.png` | Resp. Programa (rprog) | local | Editor: tras arrastrar, toast Borrador guardado con Deshacer (S4) |
+| `442-f3-rprog-editor-s4-arrastre-borde-inferior.png` | Resp. Programa (rprog) | local | Editor: arrastre sostenido en el borde inferior; autoscroll, sin pull-to-refresh, guardado (S4) |
+| `443-f3-rprog-editor-s5-teclado-abierto.png` | Resp. Programa (rprog) | local | Editor: teclado numérico abierto sobre campo de duración antes de arrastrar (S5) |
+| `444-f3-rprog-team-responsibles-doble-toque.png` | Resp. Programa (rprog) | local | Equipo Sonido: doble toque en Agregar responsable → una sola asignación (20→21) |
 
 ## Capturas locales (45 en adelante): cómo se tomaron y qué se verificó
 
