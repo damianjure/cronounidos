@@ -67,7 +67,15 @@ export default async function NewRehearsal({
         </label>
         <label className="field">
           Fecha
-          <input name="date" type="date" required />
+          <input
+            name="date"
+            type="date"
+            required
+            aria-describedby="rehearsal-date-hint"
+          />
+          <span id="rehearsal-date-hint" className="muted">
+            Formato día/mes/año. Tocá el campo para elegirlo en el calendario.
+          </span>
         </label>
         <label className="field">
           Hora de inicio
