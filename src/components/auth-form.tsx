@@ -5,6 +5,7 @@ import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import Link from "next/link";
 import { useFormFeedback } from "./form-feedback";
 import { useState, useActionState } from "react";
+import { useHandSubmit } from "./action-form";
 import { authAction, googleSignIn } from "@/app/auth/actions";
 import { Button } from "./ui/button";
 function revokeCopy() {
@@ -21,9 +22,11 @@ export function AuthForm({
   mode?: "login" | "signup" | "recover" | "update";
   googleEnabled?: boolean;
 }) {
-  const [state, action, pending] = useActionState(authAction.bind(null, mode), {
-    message: "",
-  });
+  // Sent by hand: a native action resets the form, which unticked «Mostrar
+  // contraseña» while the keys stayed visible (F1-05).
+  const { state, pending, onSubmit } = useHandSubmit(
+    authAction.bind(null, mode),
+  );
   const { ref: formRef, attrs, error: fieldError } = useFormFeedback(state);
   const [values, setValues] = useState({
     email: "",
@@ -56,7 +59,13 @@ export function AuthForm({
         </p>
       )}
       {mode === "login" && googleEnabled && <GoogleSignInButton lead />}
-      <form onSubmit={revokeCopy} action={action} ref={formRef}>
+      <form
+        onSubmit={(event) => {
+          revokeCopy();
+          onSubmit(event);
+        }}
+        ref={formRef}
+      >
         {mode !== "login" && <RequiredLegend />}
         {mode !== "update" && (
           <label className="field">
