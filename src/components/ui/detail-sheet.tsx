@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, X } from "lucide-react";
+import { topEntryOwner } from "@/components/ui/use-back-dismiss";
 
 // State stays in memory, not history/URL: private notes never enter browser history.
 // Each nested level adds a same-URL entry so browser Back (including native gestures)
@@ -27,6 +28,9 @@ export function useDetailStack<T>(
   const [root, setRoot] = useState<T | null>(null);
   useEffect(() => {
     const pop = () => {
+      // A confirm/reason dialog open over the sheet owns this entry: its own
+      // listener closes it; the sheet must not move.
+      if (topEntryOwner(window.history.state) === "dialog") return;
       travelling.current = false;
       const marker = window.history.state?.cronoDetail;
       const next =
