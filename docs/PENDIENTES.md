@@ -608,3 +608,16 @@ Informe: [F7.md](informes/pasada-android-2/F7.md). Sin cambios en `src/`. Lo que
 - [ ] **Agenda pública `/` sin red sin aviso de copia (info; F7-19).**
 - [ ] **Medir Realtime frente al sondeo (info):** el avance de actividad llegó a la otra pantalla en ≤10 s y el mensaje/control en ≤3 s; no se separaron los dos mecanismos.
 - [ ] **Corrida automática pendiente:** cesión del vivo a Resp. Sonido, suplente del control, «Interrumpir jornada» y «Cambios en vivo» (F7 no los cubrió).
+
+## Pasada F8 y F9 (19/11/2026)
+Informes: [F8.md](informes/pasada-android-2/F8.md) y [F9.md](informes/pasada-android-2/F9.md). Sin cambios en `src/`. Lo que necesita a la persona: [PARA-EL-PROPIETARIO.md](informes/pasada-android-2/PARA-EL-PROPIETARIO.md).
+
+- [ ] **Barra inferior con letra grande (alta; F8-04):** con zoom de Chrome ≥ 200 % «Más» queda fuera de pantalla y no se desliza; es la puerta a Cuenta, Personas, Notas y Pedidos.
+- [ ] **Cancelar sin texto en el diálogo de eliminar (alta; F5-11):** poner un `cancelLabel` por defecto en `src/components/ui/confirm-dialog.tsx:70`.
+- [ ] **Editor a 200 % (media; F8-05) y a 133 % (media; F8-03):** «Publicar» y «Guardar ahora» se cortan; el título del bloque se parte dentro de la palabra.
+- [ ] **Sin aviso al guardar plantilla de bloque (media; F9-07, S16).**
+- [ ] **Objetivos táctiles chicos (media; F9-11, S29/S32):** «Mover … abajo» 21 px, «+ agregar después» 25 px, título de tarjeta de `/inicio` 22 px, enlaces de `/personas` 23 px.
+- [ ] **Menú de cuenta queda abierto tras navegar (media-baja; F9-05, S21)** y **atrás con el menú «⋯» abierto sale de la pantalla (baja; F9-04, S20).**
+- [ ] **Vista escenario del vivo (baja; F9-12):** el 1.º atrás no hace nada; el 2.º la cierra. **Esqueleto del editor genérico (baja; F9-09, S25).**
+- [ ] **Decidir S23:** atrás con datos escritos en «Mi cuenta» descarta sin avisar.
+- [ ] **Sin probar:** S6/S27 con rol admin a 375 px, S7 con captura, S8, S9, S26 y el resto de formularios de S15; iPhone (S14, S17, S22, S24, S28) → E12.

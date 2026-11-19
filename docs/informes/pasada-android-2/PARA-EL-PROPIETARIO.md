@@ -29,3 +29,9 @@ Cosas que necesitan a la persona (no se pueden hacer con `adb` ni con el teléfo
 - **Bloquear la pantalla con el vivo abierto y desenchufar el cable** (fuera de alcance de la pasada automática): comprobar que al desbloquear el cronómetro sigue bien y que la pantalla se mantiene encendida mientras el vivo está abierto (la insignia de pantalla siempre encendida del vivo).
 - **Splash de la PWA (S24) y apertura en frío con red lenta real:** el intento de capturar el splash con `adb` llegó tarde; mirarlo con la mano al abrir la PWA.
 - **Instalar la PWA desde el menú de Chrome** («Instalar aplicación») además del botón de `/cuenta`: no se probó el camino del menú.
+
+## Añadido en F8 y F9 (19/11/2026)
+- **TalkBack (S31 y las tres pantallas del plan):** activarlo y recorrer `/inicio`, el editor y las flechas de mover; solo lo puede hacer una persona.
+- **Rotación con la mano y letra grande real de Samsung:** solo se forzó `user_rotation` y se simuló la letra con zoom de Chrome (la escala del sistema no llega a las páginas).
+- **Splash oscuro y PWA con tema oscuro del sistema (S24)** y **gesto Inicio / botones de 3 teclas (S9):** mirarlos con la mano.
+- **Decisión S23:** ¿«Mi cuenta» debe avisar al salir con datos escritos?
