@@ -635,3 +635,28 @@ Salieron de la prueba a mano en el celular. No se hacen ahora; quedan para una a
 
 ## Idea para una versión superadora (propietario, 19/11/2026)
 - [ ] **Cargar cronogramas y programas con lenguaje natural, quizá por Telegram (idea, sin decidir):** poder crear un cronograma o programa escribiendo o pegando texto, ya sea (a) hablando con un bot, por ejemplo de Telegram, o (b) reenviando un mensaje que alguien mandó con el programa y que se cargue desde ahí. **No se hace ahora.** Antes hay que discutir y definir: si un bot es útil o no frente al editor actual; qué canal (Telegram u otro); cómo se interpretan y dividen los mensajes; qué preguntas debe hacer el bot para que cada dato (fecha, bloques, responsables, canciones) vaya a su lugar; quién puede cargar y cómo se confirma antes de guardar (revisión previa, nunca guardado directo); y cómo se cuida la privacidad de lo que se pega. Registrar la decisión en `DECISIONS.md` y el alcance en `PRD.md` si se aprueba.
+
+## Correcciones de la revisión crítica de la ola 1 (rama `claude/fix-ola1-correcciones`, 19/11/2026)
+Resuelto en esa rama (tests puros y regex; falta verlo en el teléfono):
+
+- [x] **Alto 1:** la hoja de detalle cuenta las entradas de menús y diálogos (`cronoSeq` por `pushState`; `close()` hace `history.go(base − actual)`); «Eliminar» desde el «⋯» de la hoja ya no deja la hoja abierta sobre un bloque borrado.
+- [x] **Alto 2:** los diálogos retiran su propia entrada con `history.back()` y esperan ese `popstate` antes de resolver («¿Publicar los cambios?», «Aplicar definición», todo `ConfirmForm`); ya no queda entrada muerta ni hace falta tocar la «X» dos veces. El menú ya no se cierra al tocar un `alertdialog` (evitaba cerrar el diálogo por el atrás del menú).
+- [x] **Alto 3:** `editor-desktop.spec.ts` usa `focusMove` (no corrido: requiere Colima/Playwright).
+- [x] **Medio 4:** mergeado `claude/sweet-chaum-a7be22` con un solo manejador de `toggle` (posición arriba/abajo y después historial); el margen inferior suma `.bottom-nav` y `.editor-actionbar`.
+- [x] **Medio 5–9:** etiquetas de la barra inferior a 2 líneas (`--bottom-nav-h` 67 px); título del bloque con `min-width: 0` y `break-word`; reserva `--editor-actionbar-h` (130 px) para la barra a dos filas; pestañas de reunión con `min-width: 0`; ghost con borde solo en `[role="alertdialog"]` y `.mi-area-ghost`.
+- [x] **Medio 10:** `DraftForm` conserva el borrador ante un fallo de envío, usa `unstable_rethrow`, excluye `type=password` y distingue «sin conexión» de «problema nuestro».
+- [x] **Bajo 11:** el menú de mover devuelve el foco al `summary`, anuncia «Nombre: posición N de M» y se oculta con un solo bloque.
+- [ ] **Bajo 12 (sin resolver):** `notFound` dentro de `Suspense` en `cronograma/[id]/editor-content.tsx` responde 200. Devolver 404 exige resolver la reunión y el permiso antes de transmitir el esqueleto (anula el esqueleto). Opción: una consulta liviana de existencia en `page.tsx`; permisos denegados seguirían como 200. Decidir.
+
+**Aviso de integración:** esta rama quita `confirmed()` de `useBackDismiss` (ahora `await retire()`). `claude/clever-joliot-058199` (T2b) todavía llama `confirmed()` en `confirm-dialog.tsx:85` y `reason-dialog.tsx:100`: al fusionar, quedarse con la versión de esta rama en esas dos líneas.
+
+**Para `DESIGN.md` (solo agregar; no editado):**
+- Barra inferior: etiquetas hasta 2 líneas con guionado (sin puntos suspensivos); altura reservada 67 px.
+- Barra de acciones del editor: reserva inferior de 130 px (dos filas a 200 %).
+- Título del bloque en la fila: se parte solo si la palabra no entra (`break-word`).
+- Pestañas Preparar / En vivo / Cierre: encogen sin cortar «En vivo».
+- Botón fantasma con borde fino y 44 px: solo en alertas de confirmación y en `/mi-area` (`.mi-area-ghost`).
+- Menú de mover: foco de vuelta al botón del bloque, anuncio de posición, oculto con un solo bloque.
+- Mensajes de envío de formularios con borrador: «Revisá tu conexión» solo si falló la red; si no, «problema nuestro».
+
+**Falta verificar en el teléfono:** atrás con hoja + «⋯» + «Eliminar»; atrás tras confirmar «Publicar»; «Cronograma»/«Personas» a 100/133/200 %; último bloque sobre la barra de acciones a 200 %; pestañas de reunión a 200 %; botones de `/mi-area` y de diálogos; borrador de notas sin red; foco tras «Subir/Bajar».
