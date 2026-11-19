@@ -4,7 +4,8 @@ import { revokeOfflineIdentity } from "@/lib/offline/identity";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import Link from "next/link";
 import { useFormFeedback } from "./form-feedback";
-import { useState, useActionState } from "react";
+import { useState, useActionState, useReducer } from "react";
+import { passwordVisibility } from "@/lib/password-visibility";
 import { useHandSubmit } from "./action-form";
 import { authAction, googleSignIn } from "@/app/auth/actions";
 import { Button } from "./ui/button";
@@ -33,7 +34,7 @@ export function AuthForm({
     password: "",
     passwordConfirm: "",
   });
-  const [showPassword, setShowPassword] = useState(false);
+  const [showPassword, dispatchShow] = useReducer(passwordVisibility, false);
   const choosing = mode === "signup" || mode === "update";
   const input = (name: keyof typeof values) => ({
     ...attrs(name),
@@ -137,7 +138,9 @@ export function AuthForm({
             <input
               type="checkbox"
               checked={showPassword}
-              onChange={(e) => setShowPassword(e.target.checked)}
+              onChange={(e) =>
+                dispatchShow({ type: "toggle", checked: e.target.checked })
+              }
             />
             Mostrar contraseña
           </label>
