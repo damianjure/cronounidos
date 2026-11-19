@@ -1,7 +1,17 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useSyncExternalStore, useTransition } from "react";
+import { errorCopy, useReachability } from "@/lib/connectivity";
 import { Button } from "@/components/ui/button";
+
+const subscribeOnLine = (notify: () => void) => {
+  window.addEventListener("online", notify);
+  window.addEventListener("offline", notify);
+  return () => {
+    window.removeEventListener("online", notify);
+    window.removeEventListener("offline", notify);
+  };
+};
 
 export function ErrorState({
   title,
@@ -16,12 +26,16 @@ export function ErrorState({
   const Heading = page ? "h1" : "h2";
   const router = useRouter();
   const [pending, start] = useTransition();
+  const reachable = useReachability() === "reachable";
+  const onLine = useSyncExternalStore(
+    subscribeOnLine,
+    () => navigator.onLine,
+    () => true,
+  );
   return (
     <section className="panel empty" role="alert">
       <Heading>{title}</Heading>
-      <p className="muted">
-        Fue un problema nuestro. Probá de nuevo en unos segundos.
-      </p>
+      <p className="muted">{errorCopy({ reachable, onLine })}</p>
       <Button
         disabled={pending}
         aria-busy={pending || undefined}

@@ -71,3 +71,23 @@ describe("heartbeat endpoint", () => {
     expect(source).not.toMatch(/cookies|supabase|accessContext|auth/i);
   });
 });
+
+describe("banner and error state consume the shared state", () => {
+  it("both use the shared hook", () => {
+    for (const file of [
+      "src/components/offline-banner.tsx",
+      "src/components/error-state.tsx",
+    ])
+      expect(read(file), file).toContain("useReachability");
+  });
+  it("the banner tells a dead server apart from a dead phone", () => {
+    const source = read("src/components/offline-banner.tsx");
+    expect(source).toContain("Sin conexión con el servidor.");
+    expect(source).toContain('className="offline-banner"');
+  });
+  it("the error state never inspects error.message (Next hides it in production)", () => {
+    const source = read("src/components/error-state.tsx");
+    expect(source).toContain("errorCopy");
+    expect(source).not.toMatch(/\.message/);
+  });
+});
