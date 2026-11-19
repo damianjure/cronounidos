@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 vi.mock("@supabase/ssr", () => ({ createServerClient: vi.fn() }));
 import { createServerClient } from "@supabase/ssr";
-import { proxy } from "@/proxy";
+import { config, proxy } from "@/proxy";
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.clearAllMocks();
@@ -60,3 +60,15 @@ it.each(["/", "/ingresar", "/recuperar", "/registro", "/confirmar-enlace"])(
     expect(response.headers.get("cache-control")).toContain("no-store");
   },
 );
+
+// The matcher is a path-to-regexp pattern whose one group is a negative
+// lookahead: a path the proxy must skip fails the match.
+const proxyRuns = (path: string) =>
+  new RegExp(`^${config.matcher[0]}$`).test(path);
+it("el proxy omite exactamente /api/latido y no otras rutas con ese prefijo", () => {
+  expect(proxyRuns("/api/latido")).toBe(false);
+  expect(proxyRuns("/api/latido-admin")).toBe(true);
+  expect(proxyRuns("/api/latidos")).toBe(true);
+  expect(proxyRuns("/api/otra")).toBe(true);
+  expect(proxyRuns("/inicio")).toBe(true);
+});
