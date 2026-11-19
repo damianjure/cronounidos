@@ -461,6 +461,33 @@ El aviso gris de abajo («Chrome está cargando marcas…») es de Chrome por la
 | `456-f4-imus-personas-directorio.png` | Integrante Música (imus) | local | Integrante Música: /personas muestra Personas y Equipos (21 resultados); no es 404 |
 | `457-f4-nueva-personas-404-unificado.png` | Cuenta nueva sin equipo (nueva) | local | Cuenta aprobada sin rol de equipo: /personas responde el 404 unificado «No encontramos esta página» |
 | `458-f4-rmulti-mi-area-ghost-cancelar-tarea.png` | Resp. Multimedia (rmulti) | local | Mi área: botón ghost «Cancelar tarea» dentro del desplegable; se ve como texto, sin borde, a la derecha de «Motivo» |
+| `459-f1-invita-cuenta-existente.png` | Responsable Música (rmus) | local | /mi-area/equipo — «Esa persona ya tiene cuenta: no se envió un correo de alta» |
+| `460-f1-tres-invitaciones.png` | Responsable Música (rmus) | local | /mi-area/equipo — Invitaciones: 3 pendientes (acepta, rechaza, permiso) |
+| `461-f1-oferta-antes-de-aceptar.png` | Integrante nueva (f1-permiso) | local | /inicio — «Te invitaron a un equipo» con Carla Domínguez (ya sin permiso) |
+| `462-f1-permiso-perdido.png` | Integrante nueva (f1-permiso) | local | /inicio — «Quien te invitó ya no puede dar este acceso. Pedí una invitación nueva.» |
+| `463-f1-oferta-aceptada.png` | Integrante nueva (f1-acepta) | local | /inicio — «Aceptaste la invitación.» (BD: approved + area_role) |
+| `464-f1-oferta-rechazada.png` | Integrante nueva (f1-rechaza) | local | /inicio — «Rechazaste la invitación.» (BD: sin area_role) |
+| `465-f1-enlace-creado.png` | Responsable Música (rmus) | local | /mi-area/equipo — «Enlace creado. Se muestra una sola vez» |
+| `466-f1-unirse-anonimo.png` | Visitante sin sesión | local | /unirse?t=… — «Te invitaron a unirte a un equipo» (Ingresar / Crear cuenta) |
+| `467-f1-unirse-confirmar.png` | Integrante nueva (f1-permiso) | local | /unirse — tras ingresar, el enlace se conserva: «Unirme al equipo» |
+| `468-f1-unirse-dos-ofertas.png` | Integrante nueva (f1-permiso) | local | /inicio tras canjear el enlace — «Te invitaron a 2 equipos» (dos filas Música · Integrante) |
+| `469-f1-oferta-duplicada-restante.png` | Integrante nueva (f1-permiso) | local | /inicio tras aceptar una — queda la otra oferta del mismo equipo |
+| `470-f1-unirse-enlace-usado.png` | Integrante nueva (f1-rechaza) | local | /unirse?t=… ya canjeado — «Este enlace ya se usó. Pedí uno nuevo a quien te invitó.» |
+| `471-f1-registro-correo-enviado.png` | Visitante (f1-enlace) | local | /registro — «Revisá tu correo para verificar la cuenta» |
+| `472-f1-confirmar-enlace-antes.png` | Visitante (f1-enlace) | local | /confirmar-enlace — «Confirmá tu correo» (abrir no consume) |
+| `473-f1-confirmar-enlace-despues.png` | Cuenta nueva (f1-enlace) | local | /completar-perfil — tras «Confirmar mi correo» entra con sesión |
+| `474-f1-confirmar-enlace-usado.png` | Visitante | local | /ingresar?error=enlace — «El enlace no es válido o venció» al reabrir el enlace ya usado |
+| `475-f1-cuenta-equipos.png` | Integrante (f1-acepta) | local | /cuenta — «Todavía no estás en ningún equipo» junto a «Música · ya participás» |
+| `476-f1-cuenta-m5-hoja.png` | Integrante (f1-acepta) | local | /cuenta — hoja «Confirmá tu pedido» (M5) |
+| `477-f1-cuenta-m5-atras.png` | Integrante (f1-acepta) | local | /cuenta — tras atrás con la hoja abierta: cierra la hoja y queda en la pantalla (S19) |
+| `478-f1-cuenta-m5-enviada.png` | Integrante (f1-acepta) | local | /cuenta — «Solicitud enviada» (M5 en /cuenta, fila pending en BD) |
+| `479-f1-sesion-vencida-recarga.png` | Integrante (f1-acepta) | local | /cuenta tras vencer la sesión y recargar — vuelve a /ingresar sin mensaje |
+| `480-f1-sesion-vencida-formulario.png` | Integrante (f1-acepta) | local | /cuenta — enviar un pedido con la sesión vencida: cae en /ingresar sin mensaje |
+| `481-f1-pendiente-suspendida.png` | Cuenta suspendida | local | /pendiente — «Acceso suspendido. Tu acceso está suspendido. Hablá con Admin.» |
+| `482-f1-pendiente-datos-guardados.png` | Cuenta pendiente (pendiente) | local | /pendiente?perfil=1 — «Datos guardados. Ahora pedí acceso…» con el botón ya en «Solicitud enviada» |
+| `483-f1-pendiente-recargada.png` | Cuenta pendiente (pendiente) | local | /pendiente recargada — el botón sigue en «Solicitud enviada» (ya no ofrece pedir otra vez) |
+| `484-f1-completar-perfil-invitacion.png` | Cuenta nueva (nueva) | local | /completar-perfil con invitación viva — «Música · te lo propusieron»; sin diálogo flotante (F1-02) |
+| `485-f1-completar-perfil-m5-hoja.png` | Cuenta nueva (nueva) | local | /completar-perfil — hoja «Confirmá tu pedido» con «Volver a revisar» accesible (M5, F1-02 resuelto) |
 
 ## Capturas locales (45 en adelante): cómo se tomaron y qué se verificó
 
