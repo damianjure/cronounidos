@@ -107,6 +107,7 @@ export function MeetingEditor({
   canPublish = true,
   initialReview = null,
   tabs,
+  userId = null,
 }: {
   initial: EditorSnapshot;
   catalog: Catalog;
@@ -119,6 +120,8 @@ export function MeetingEditor({
   // Pending or returned review of the draft (S6); null when there is none.
   initialReview?: MeetingReview;
   tabs?: React.ReactNode;
+  // Signed-in person: keys the local copy of unsaved changes. Null in the demo.
+  userId?: string | null;
   // Marked days of people the session can assign (dates only, no notes).
   unavailability?: { person_id: string; starts_on: string; ends_on: string }[];
 }) {
@@ -259,6 +262,7 @@ export function MeetingEditor({
   // offered again if the page is reopened. Restoring only fills the editor.
   const backup = useEditorBackup({
     enabled: !demo,
+    userId,
     initial,
     snapshot,
     lastSaved,
@@ -1014,6 +1018,16 @@ export function MeetingEditor({
           <p>Recuperamos cambios sin guardar de tu última sesión.</p>
           <div className="meeting-row-actions">
             <Button onClick={backup.restore}>Restaurar</Button>
+            <Button variant="outline" onClick={backup.discard}>
+              Descartar
+            </Button>
+          </div>
+        </div>
+      )}
+      {backup.stale && (
+        <div className="notice" role="status">
+          <p>Otra persona guardó cambios; tu copia no se puede restaurar.</p>
+          <div className="meeting-row-actions">
             <Button variant="outline" onClick={backup.discard}>
               Descartar
             </Button>

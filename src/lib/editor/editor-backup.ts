@@ -2,17 +2,28 @@
 // no React, no direct access to `window`. The hook that wires it to the editor
 // lives in src/components/editor/use-editor-backup.ts.
 import { snapshotSchema, type EditorSnapshot } from "./model";
+import { BACKUP_KEY_PREFIX, type BackupStorage } from "./backup-storage";
+
+export {
+  BACKUP_KEY_PREFIX,
+  clearAllBackups,
+  type BackupStorage,
+  type SweepableStorage,
+} from "./backup-storage";
 
 export const BACKUP_SCHEMA = 1;
-export const BACKUP_KEY_PREFIX = "crono:editor-backup:";
 // Upper bound on the serialized size (characters); bigger drafts are not backed
 // up, so the backup never competes with the rest of localStorage's quota.
 export const BACKUP_MAX_CHARS = 400_000;
 
-/** The slice of `Storage` the backup needs; `null` stands for "no storage". */
-export type BackupStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+// One copy per person and meeting: on a shared browser another account never
+// sees (or restores) somebody else's unsaved draft.
+export function backupKey(userId: string, meetingId: string) {
+  return `${BACKUP_KEY_PREFIX}${userId}:${meetingId}`;
+}
 
-export function backupKey(meetingId: string) {
+/** Key used before copies were isolated by person: never read, only deleted. */
+export function legacyBackupKey(meetingId: string) {
   return `${BACKUP_KEY_PREFIX}${meetingId}`;
 }
 
@@ -121,11 +132,12 @@ function canonical(value: unknown): string {
 /** Never throws: any storage failure behaves as "no backup". */
 export function readBackup(
   storage: BackupStorage | null,
+  userId: string,
   meetingId: string,
 ): StoredBackup | null {
   if (!storage) return null;
   try {
-    const raw = storage.getItem(backupKey(meetingId));
+    const raw = storage.getItem(backupKey(userId, meetingId));
     return raw === null ? null : parseBackup(raw, meetingId);
   } catch {
     return null;
@@ -135,25 +147,44 @@ export function readBackup(
 /** Never throws; a copy over the size cap removes the previous (older) one. */
 export function writeBackup(
   storage: BackupStorage | null,
+  userId: string,
   snapshot: EditorSnapshot,
   base: EditorSnapshot,
   now: Date = new Date(),
 ) {
   if (!storage) return;
   try {
+    const key = backupKey(userId, snapshot.meetingId);
     const raw = serializeBackup(snapshot, base, now);
-    if (raw === null) storage.removeItem(backupKey(snapshot.meetingId));
-    else storage.setItem(backupKey(snapshot.meetingId), raw);
+    if (raw === null) storage.removeItem(key);
+    else storage.setItem(key, raw);
   } catch {
     // Quota exceeded, private mode, storage disabled: the editor works anyway.
   }
 }
 
 /** Never throws. */
-export function clearBackup(storage: BackupStorage | null, meetingId: string) {
+export function clearBackup(
+  storage: BackupStorage | null,
+  userId: string,
+  meetingId: string,
+) {
   if (!storage) return;
   try {
-    storage.removeItem(backupKey(meetingId));
+    storage.removeItem(backupKey(userId, meetingId));
+  } catch {
+    // See writeBackup.
+  }
+}
+
+/** Never throws: drops the copy saved under the pre-isolation key. */
+export function clearLegacyBackup(
+  storage: BackupStorage | null,
+  meetingId: string,
+) {
+  if (!storage) return;
+  try {
+    storage.removeItem(legacyBackupKey(meetingId));
   } catch {
     // See writeBackup.
   }
@@ -162,14 +193,18 @@ export function clearBackup(storage: BackupStorage | null, meetingId: string) {
 export type BackupDecision =
   | { action: "none" }
   | { action: "clear" }
+  // A valid copy exists but somebody else saved since: it cannot be restored,
+  // yet it is never dropped without telling the person.
+  | { action: "stale" }
   | { action: "offer"; snapshot: EditorSnapshot };
 
 /**
  * What to do with the stored copy when the editor opens with `server`, the
  * snapshot loaded from the server. Only a valid copy made on top of exactly this
  * server version, and different from it, is offered. A copy from another
- * version (somebody else saved since), a broken or unknown-schema copy and one
- * identical to the server are cleared silently.
+ * version (somebody else saved since) is reported as "stale" so the person is
+ * told before it goes; a broken or unknown-schema copy and one identical to the
+ * server hold nothing to lose and are cleared silently.
  */
 export function decideBackup(
   raw: string | null,
@@ -182,7 +217,7 @@ export function decideBackup(
     stored.base.version !== server.version ||
     stored.base.revisionId !== server.revisionId
   )
-    return { action: "clear" };
+    return { action: "stale" };
   if (canonical(stored.snapshot) === canonical(server))
     return { action: "clear" };
   return { action: "offer", snapshot: stored.snapshot };

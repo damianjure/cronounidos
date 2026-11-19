@@ -1,4 +1,5 @@
 import { appBasePath } from "@/lib/app-path";
+import { clearAllBackups } from "@/lib/editor/backup-storage";
 
 // A readable consistency marker, NOT an auth credential. Only the approved
 // snapshot endpoint issues it. Never use it to authorize a server request.
@@ -66,6 +67,7 @@ export function offlineEpochKey() {
 }
 // The epoch invalidates responses already in flight when logout starts.
 // Storage denied => no offline grant, never a fallback to unbound data.
+// Every local copy of unsaved editor changes goes too: none outlives the session.
 export function revokeOfflineIdentity() {
   try {
     document.cookie = `${offlineIdentityCookie().name}=; Path=${offlineIdentityCookie().path}; Max-Age=0; SameSite=Strict`;
@@ -76,7 +78,11 @@ export function revokeOfflineIdentity() {
       try {
         localStorage.removeItem(offlineGrantKey());
       } finally {
-        window.dispatchEvent(new Event("crono-offline-revoked"));
+        try {
+          clearAllBackups(localStorage);
+        } finally {
+          window.dispatchEvent(new Event("crono-offline-revoked"));
+        }
       }
     }
   }

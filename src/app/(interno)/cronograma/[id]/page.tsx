@@ -182,6 +182,7 @@ export default async function Editor({
         canCreatePerson={canCreatePerson}
         canPublish={canPublish}
         initialReview={review}
+        userId={access.state === "approved" ? access.user.id : null}
       />
       {liveStatus && liveChanges && (
         <LiveChangesPanel
