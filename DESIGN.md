@@ -221,6 +221,15 @@ Aprobada con [wireframe-reunion-por-momento](docs/informes/wireframe-reunion-por
 - **En vivo** muestra «Ahora» y «Sigue», «Abrir en vivo» y, para quien no edita el programa, «Enviar una observación»; quien planifica ve «Ver observaciones recibidas». La consola en vivo vuelve con «Reunión».
 - **Cierre** reúne Resumen (quien planifica) y Participación (al terminar). «Confirmaciones» ya no está en la reunión: en Puestos se llama «Ver respuestas».
 - Los momentos se ven según lo que cada rol ya veía: En vivo si está publicada (o quien planifica), Cierre para quien planifica o al terminar.
+### Cuenta suspendida y copia local del editor (19/11/2026)
+
+Aprobado por el propietario el 19/11/2026. Sin colores nuevos: solo clases y tokens existentes.
+
+- **Cuenta suspendida (`/pendiente`):** título «Acceso suspendido» y el texto «Tu acceso está suspendido. Hablá con Admin.»; acciones «Ver agenda pública» y «Cerrar sesión». No hay botón de solicitar acceso. Para la cuenta pendiente que ya pidió acceso, el botón queda deshabilitado con el texto «Solicitud enviada».
+- **`/completar-perfil`:** sin el enlace «Cambiar o agregar contraseña» (llevaba a una pantalla que la cuenta pendiente no puede ver).
+- **Copia local del editor:** dos avisos con `.notice` y `role="status"`, encima de los mensajes de error. «Recuperamos cambios sin guardar de tu última sesión.» con «Restaurar» (primario) y «Descartar» (`outline`); y «Otra persona guardó cambios; tu copia no se puede restaurar.» con «Descartar» (`outline`). Los botones van en `.meeting-row-actions`.
+- **Botones `ghost`:** Aceptar y «No puedo» de las tareas en `mi-area` usan `variant="ghost"` (antes eran botones sin clase); el estado de envío («Guardando…», «Enviando…») sale de `SubmitButton`.
+
 ## Elevation & Depth
 
 Fondos neutros, paneles claros y separación sobria. La profundidad no debe competir con tareas, horarios o controles. No se aprobaron gradientes decorativos, texturas ni sombras concretas: algunos son efectos incidentales de las imágenes. Las sombras vigentes son los tokens `--shadow-*`; hay un solo velo, `--scrim`, para todo modal, hoja y selector. El toast se posiciona con `--toast-top` (debajo de la barra superior). Todo esto se cambia únicamente en `src/app/tokens.css`.
