@@ -23,38 +23,44 @@ Estados: `No se probó` · `OK` · `Falla` · `No aplica`.
 
 | ID | Superficie | Cómo se prueba | Esperado | Estado | Evidencia |
 |---|---|---|---|---|---|
-| S1 | Atrás con cambios sin guardar (editor) | editar un campo y usar el gesto atrás del sistema | pregunta antes de salir; no pierde cambios | No se probó | — |
+| S1 | Atrás con cambios sin guardar (editor) | editar un campo y usar el gesto atrás del sistema | pregunta antes de salir; no pierde cambios | OK por autoguardado: el editor guarda al editar, no hay «cambios sin guardar» que perder | [F9-01](F9.md), 601–603 |
 | S2 | Atrás con AlertDialog abierto | abrir un confirmar y usar atrás | cierra el diálogo, no la pantalla | Falla | [F3-10](F3.md), 430 |
 | S3 | Atrás con hoja de 2 niveles | abrir hoja → detalle → atrás ×2 | vuelve un nivel por vez | OK | [F3-02](F3.md), 419–421 |
 | S4 | Arrastre de bloque, lista larga | arrastrar cerca del borde superior/inferior | sigue al dedo, sin saltos ni pull-to-refresh | OK | [F3-13](F3.md), 440–442 |
 | S5 | Arrastre con teclado virtual abierto | enfocar campo y arrastrar | no rompe el layout | Falla | [F3-20](F3.md), 443 |
-| S6 | Objetivos táctiles | tocar con el pulgar: barra inferior (separación 4 px; con rol admin a 375 px), pestañas, «Agregar aquí», enlaces de texto | acierta a la primera, sin tocar el vecino | No se probó | — |
-| S7 | Estado apretado | mantener el dedo sobre tarjeta, fila y pestaña | hay feedback inmediato, sin destello gris | No se probó | — |
+| S6 | Objetivos táctiles | tocar con el pulgar: barra inferior (separación 4 px; con rol admin a 375 px), pestañas, «Agregar aquí», enlaces de texto | acierta a la primera, sin tocar el vecino | Parcial: barra inferior y enlaces medidos por script (ver S29/S32); con rol admin a 375 px no se probó | [F9-11](F9.md) |
+| S7 | Estado apretado | mantener el dedo sobre tarjeta, fila y pestaña | hay feedback inmediato, sin destello gris | Sin feedback visible a los 0,25 s de un toque sostenido de 450 ms en «Cobertura» (Info; la captura no se conservó) | [F9-14](F9.md) |
 | S8 | ConfirmForm en red lenta (G4) | tocar «Quitar» antes de hidratar | el botón explica que está cargando | No se probó | — |
 | S9 | Barra inferior y gestos | gesto Inicio y botones de 3 teclas | la barra no queda bajo el indicador | No se probó | — |
-| S10 | Teclado virtual | enfocar campo del final | la barra del editor y el campo quedan visibles | No se probó | — |
-| S11 | Rotación y modo oscuro del sistema | rotar y cambiar tema | sin saltos de layout | No se probó | — |
+| S10 | Teclado virtual | enfocar campo del final | la barra del editor y el campo quedan visibles | OK: campo «Nota» y «Enviar nota» quedan visibles sobre el teclado | [F9-10](F9.md), 622 |
+| S11 | Rotación y modo oscuro del sistema | rotar y cambiar tema | sin saltos de layout | OK (claro, oscuro y cambio en caliente sin recarga) | [F8-01, F8-07](F8.md), 587–600 |
 | S12 | Arranque en frío sin red / 3G | abrir PWA con red lenta | skeleton coherente, sin pantalla en blanco | OK (sin red real, PWA instalada; red lenta: G3) | [F7-27](F7.md), 576–578 |
-| S13 | Deslizar para cerrar hoja | arrastrar hacia abajo la hoja móvil | (hoy no existe) anotar expectativa | No se probó | — |
+| S13 | Deslizar para cerrar hoja | arrastrar hacia abajo la hoja móvil | (hoy no existe) anotar expectativa | Confirmado: no se cierra deslizando hacia abajo; la hoja es muy alta y casi vacía (Info) | [F9-08](F9.md), 618–619 |
 | S14 | iPhone PWA standalone | abrir desde pantalla de inicio | safe-area correcta, cierre de hoja con ✕ visible | No se probó | — |
-| S15 | Doble envío en los 9 formularios sin pending | tocar dos veces rápido «Aceptar/Rechazar» en responsible-proposals, invitation-offers, mi-área, confirmaciones | un solo envío y estado visible (hoy: sin feedback) | No se probó | — |
-| S16 | Toast encima de hoja modal | guardar plantilla / pasar al directorio desde el detalle de actividad (celular) | el toast se ve; si no, anotar | No se probó | — |
+| S15 | Doble envío en los 9 formularios sin pending | tocar dos veces rápido «Aceptar/Rechazar» en responsible-proposals, invitation-offers, mi-área, confirmaciones | un solo envío y estado visible (hoy: sin feedback) | OK en «Confirmaciones» (un solo evento con doble toque); los otros formularios no se probaron | [F9-03](F9.md), 611–612 |
+| S16 | Toast encima de hoja modal | guardar plantilla / pasar al directorio desde el detalle de actividad (celular) | el toast se ve; si no, anotar | Falla: la acción se ejecuta pero no se ve toast ni aviso (Media) | [F9-07](F9.md), 620 |
 | S17 | Toast vs. notch/barra | abrir PWA en iPhone y disparar un toast | no queda tapado por el estado ni por el header | No se probó | — |
 | S18 | Atrás con ConfirmDialog/ReasonDialog | abrir «Borrar»/«Publicar» y usar atrás | cierra el diálogo, no la pantalla | Falla | [F3-10](F3.md), 430 |
-| S19 | Atrás con BlockPicker, «Solicitar equipo» y escenario en vivo | abrir y usar atrás | idem | Falla en el escenario (F7-12); «Solicitar equipo» OK (F1-20); BlockPicker sin probar | [F7-12](F7.md), 545–546; [F1-20](F1.md), 476–477 |
-| S20 | Atrás en `position-actions` | abrir la hoja de puesto y usar atrás | cierra la hoja | No se probó | — |
-| S21 | Menú de cuenta tras navegar | abrir menú, tocar un enlace del panel | el menú se cierra al llegar | No se probó | — |
+| S19 | Atrás con BlockPicker, «Solicitar equipo» y escenario en vivo | abrir y usar atrás | idem | Falla en el escenario (F7-12); «Solicitar equipo» OK (F1-20); BlockPicker OK (atrás lo cierra, F9-02, 604–605); escenario: 1.º atrás muerto y 2.º cierra la vista, no deja `/en-vivo` (F9-12, 609–610) | [F7-12](F7.md), 545–546; [F1-20](F1.md), 476–477 |
+| S20 | Atrás en `position-actions` | abrir la hoja de puesto y usar atrás | cierra la hoja | Falla: atrás con el menú «⋯»/`<details>` abierto sale de la pantalla en vez de cerrarlo | [F9-04](F9.md), 606–607 |
+| S21 | Menú de cuenta tras navegar | abrir menú, tocar un enlace del panel | el menú se cierra al llegar | Falla: el menú de cuenta queda abierto tras ir a «Mi cuenta» (Media-baja) | [F9-05](F9.md), 614–615 |
 | S22 | Foco al volver en hojas anidadas (iPhone) | detalle → subnivel → atrás | no se abre el teclado solo | No se probó | — |
-| S23 | Perfil/nueva reunión/feedback con datos escritos | escribir y usar atrás | decide si se aceptan avisos o no (hoy: se pierde) | No se probó | — |
+| S23 | Perfil/nueva reunión/feedback con datos escritos | escribir y usar atrás | decide si se aceptan avisos o no (hoy: se pierde) | Atrás con datos escritos descarta sin avisar (Info, decisión pendiente) | [F9-06](F9.md), 616–617 |
 | S24 | Splash oscuro | instalar la PWA con el sistema en oscuro y abrirla | sin destello crema (hoy: crema) | No se probó | — |
-| S25 | Esqueleto del editor | abrir `cronograma/[id]` con red lenta | el esqueleto se parece al editor (hoy: lista) | No se probó | — |
+| S25 | Esqueleto del editor | abrir `cronograma/[id]` con red lenta | el esqueleto se parece al editor (hoy: lista) | Baja: el esqueleto es una lista genérica, no se parece al editor | [F9-09](F9.md), 621 |
 | S26 | Pestaña vieja tras un deploy | dejar una pestaña abierta, desplegar y accionar | mensaje claro, no un error mudo | No se probó | — |
 | S27 | Barra inferior con 5 ítems | rol admin a 375 px | no desborda ni queda ilegible | No se probó | — |
 | S28 | Padding inferior en En vivo | scroll al final en iPhone | el último contenido no queda tapado por barra de acción + nav | No se probó | — |
-| S29 | «+» «Agregar aquí» en ≤700 px | mirar su alineación y tocar | centrado y de 44 px | No se probó | — |
-| S30 | Teclado en campos de búsqueda | enfocar búsqueda | tecla «Buscar» (hoy: Enter genérico) | No se probó | — |
+| S29 | «+» «Agregar aquí» en ≤700 px | mirar su alineación y tocar | centrado y de 44 px | Falla: «Mover … abajo» mide 21×45 px y «+ agregar después» 25×45 px (por script) | [F9-11](F9.md) |
+| S30 | Teclado en campos de búsqueda | enfocar búsqueda | tecla «Buscar» (hoy: Enter genérico) | OK: el teclado muestra la tecla lupa «Buscar» en `/canciones` | [F9-13](F9.md), 613 |
 | S31 | Reordenar sin arrastre | TalkBack: llegar a las flechas de mover | alcanzables por accesibilidad | No se probó | — |
-| S32 | `.fold-form > summary` y enlaces de texto sueltos | medir con inspector de toque | ≥44 px | No se probó | — |
+| S32 | `.fold-form > summary` y enlaces de texto sueltos | medir con inspector de toque | ≥44 px | Falla: el título de tarjeta en `/inicio` mide 22 px de alto y los enlaces de `/personas` 23 px | [F9-11](F9.md) |
+
+## Estado tras F8 y F9 (19/11/2026)
+Detalle en [F8.md](F8.md) y [F9.md](F9.md); capturas `584`–`622`. Sin cambios en `src/`.
+- **F8:** letra grande probada con escala del sistema + zoom de Chrome (la escala sola no llega a las páginas): **F8-04 Alta**, a 200 % «Más» queda inalcanzable en la barra inferior. Claro/oscuro y rotación sin desborde.
+- **F9 OK:** S1 (autoguardado), S10, S11, S30, S15 en confirmaciones. **Fallan:** S16, S20, S21, S29, S32; F5-11 (cancelar sin texto) sigue; F7-12 matizado (1.º atrás muerto, 2.º cierra la vista).
+- **No se probó:** S2/S18 ya cubiertos en F3; **S6/S27** con rol admin (5 ítems a 375 px), **S7** con captura, **S8**, S9, S26, resto de formularios de S15, S31 (TalkBack). **iPhone, a E12:** S14, S17, S22, S24, S28. Lo del propietario: [PARA-EL-PROPIETARIO.md](PARA-EL-PROPIETARIO.md).
 
 ## Estado tras F1 (18/11/2026)
 

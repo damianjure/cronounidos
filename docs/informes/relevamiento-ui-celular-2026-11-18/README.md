@@ -603,6 +603,28 @@ El aviso gris de abajo («Chrome está cargando marcas…») es de Chrome por la
 | `598-f8-editor-zoom-200-barras-oscuro.png` | Resp. Programa (rprog) | local | Editor a 200 %: «Guardar ahora» y «Publicar» se cortan por el borde derecho |
 | `599-f8-inicio-cambio-tema-antes-oscuro.png` | Resp. Programa (rprog) | local | /inicio en oscuro antes de cambiar el tema del sistema con la página abierta |
 | `600-f8-inicio-cambio-tema-despues-claro.png` | Resp. Programa (rprog) | local | /inicio tras pasar el sistema a claro sin recargar |
+| `601-f9-editor-encuentro-dia-2-antes.png` | Resp. Programa (rprog) | local | Editor de «Encuentro día 2» antes de editar |
+| `602-f9-editor-cambios-sin-guardar-teclado-cerrado-por-atras.png` | Resp. Programa (rprog) | local | Editor con un campo editado; el atrás cierra el teclado |
+| `603-f9-s1-editor-autoguardado-tras-editar.png` | Resp. Programa (rprog) | local | S1: el editor autoguardó el cambio |
+| `604-f9-s19-blockpicker-abierto.png` | Resp. Programa (rprog) | local | S19: selector de bloques abierto |
+| `605-f9-s19-blockpicker-tras-atras.png` | Resp. Programa (rprog) | local | S19: tras atrás el selector se cerró y sigue el editor |
+| `606-f9-s20-puestos-abierto.png` | Resp. Programa (rprog) | local | S20: pantalla de puestos |
+| `607-f9-s20-puestos-menu-abierto.png` | Resp. Programa (rprog) | local | S20: menú «⋯» abierto (atrás sale de la pantalla) |
+| `608-f9-f5-11-eliminar-tipo-cancelar-sin-texto.png` | Resp. Programa (rprog) | local | F5-11: diálogo de eliminar con el botón Cancelar sin texto |
+| `609-f9-f7-12-vista-escenario-abierta.png` | Resp. Programa (rprog) | local | F7-12: vista escenario abierta |
+| `610-f9-f7-12-tras-dos-atras-vuelve-al-vivo.png` | Resp. Programa (rprog) | local | F7-12: tras dos atrás vuelve al vivo |
+| `611-f9-s15-respuestas-antes-doble-toque.png` | Resp. Programa (rprog) | local | S15: confirmaciones antes del doble toque |
+| `612-f9-s15-respuestas-despues-doble-toque.png` | Resp. Programa (rprog) | local | S15: confirmaciones tras el doble toque (un solo evento) |
+| `613-f9-s30-canciones-buscador-teclado.png` | Resp. Programa (rprog) | local | S30: buscador de canciones con la tecla lupa |
+| `614-f9-s21-menu-de-cuenta-abierto.png` | Resp. Programa (rprog) | local | S21: menú de cuenta abierto |
+| `615-f9-s21-tras-tocar-mi-cuenta.png` | Resp. Programa (rprog) | local | S21: en «Mi cuenta» el menú sigue abierto |
+| `616-f9-s23-cuenta-con-dato-escrito.png` | Resp. Programa (rprog) | local | S23: «Mi cuenta» con un teléfono ficticio escrito |
+| `617-f9-s23-tras-atras-con-dato-escrito.png` | Resp. Programa (rprog) | local | S23: tras atrás, se descartó sin aviso |
+| `618-f9-s13-detalle-actividad-abierto.png` | Resp. Programa (rprog) | local | S13: hoja de detalle de actividad |
+| `619-f9-s13-tras-deslizar-hoja-hacia-abajo.png` | Resp. Programa (rprog) | local | S13: deslizar hacia abajo no la cierra |
+| `620-f9-s16-tras-guardar-plantilla-sin-aviso.png` | Resp. Programa (rprog) | local | S16: tras guardar plantilla no hay aviso visible |
+| `621-f9-s25-esqueleto-editor-red-lenta-4s.png` | Resp. Programa (rprog) | local | S25: esqueleto del editor con el servidor frenado |
+| `622-f9-s10-notas-teclado-campo-abajo.png` | Resp. Programa (rprog) | local | S10: «Nueva nota» con teclado, campo y botón visibles |
 
 ## Capturas locales (45 en adelante): cómo se tomaron y qué se verificó
 
