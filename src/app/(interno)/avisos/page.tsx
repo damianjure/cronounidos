@@ -30,6 +30,7 @@ const okMessages: Record<string, string> = {
   cambio: "Pedido enviado. Te avisamos cuando Programa lo resuelva.",
   aprobado: "Cambio aprobado. Ambas personas reciben su aviso.",
   rechazado: "Pedido rechazado. Quien lo pidió recibe un aviso.",
+  leidos: "Marcaste todos los avisos como leídos.",
 };
 const errorMessages: Record<string, string> = {
   "lectura-parcial": "Respuesta guardada.",

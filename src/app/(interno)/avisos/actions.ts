@@ -122,7 +122,7 @@ export async function markAllNoticesRead() {
       .is("read_at", null),
   );
   refresh();
-  return redirect(marked ? "/avisos" : "/avisos?error=lectura");
+  return redirect(marked ? "/avisos?ok=leidos" : "/avisos?error=lectura");
 }
 
 const swapInput = z.object({
