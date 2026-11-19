@@ -1,0 +1,189 @@
+// Local backup of editor changes that have not reached the server. Pure logic:
+// no React, no direct access to `window`. The hook that wires it to the editor
+// lives in src/components/editor/use-editor-backup.ts.
+import { snapshotSchema, type EditorSnapshot } from "./model";
+
+export const BACKUP_SCHEMA = 1;
+export const BACKUP_KEY_PREFIX = "crono:editor-backup:";
+// Upper bound on the serialized size (characters); bigger drafts are not backed
+// up, so the backup never competes with the rest of localStorage's quota.
+export const BACKUP_MAX_CHARS = 400_000;
+
+/** The slice of `Storage` the backup needs; `null` stands for "no storage". */
+export type BackupStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+export function backupKey(meetingId: string) {
+  return `${BACKUP_KEY_PREFIX}${meetingId}`;
+}
+
+/** localStorage, or null on the server or when the browser denies access. */
+export function browserBackupStorage(): BackupStorage | null {
+  try {
+    return typeof window === "undefined" ? null : window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * When the unsaved snapshot should be copied: only while there are unsaved
+ * changes, never in the demo, and only in the two gaps the server autosave does
+ * not cover (activity sheet or publish dialog open, failed save) plus a save in
+ * flight. Once a copy exists it stays current until the changes are saved.
+ */
+export function shouldWriteBackup(state: {
+  dirty: boolean;
+  busy: boolean;
+  suspended: boolean;
+  saveFailed: boolean;
+  demo: boolean;
+  backupActive: boolean;
+}) {
+  if (!state.dirty || state.demo) return false;
+  return (
+    state.suspended || state.saveFailed || state.busy || state.backupActive
+  );
+}
+
+type Base = { version: number; revisionId: string | null };
+export type StoredBackup = {
+  schema: typeof BACKUP_SCHEMA;
+  meetingId: string;
+  base: Base;
+  savedAt: string;
+  snapshot: EditorSnapshot;
+};
+
+/**
+ * JSON for the backup, or null when it exceeds the size cap. `base` is the last
+ * snapshot the server confirmed: the version the edits started from.
+ */
+export function serializeBackup(
+  snapshot: EditorSnapshot,
+  base: EditorSnapshot,
+  now: Date = new Date(),
+): string | null {
+  const stored: StoredBackup = {
+    schema: BACKUP_SCHEMA,
+    meetingId: snapshot.meetingId,
+    base: { version: base.version, revisionId: base.revisionId },
+    savedAt: now.toISOString(),
+    snapshot,
+  };
+  const raw = JSON.stringify(stored);
+  return raw.length > BACKUP_MAX_CHARS ? null : raw;
+}
+
+function parseBackup(raw: string, meetingId: string): StoredBackup | null {
+  if (raw.length > BACKUP_MAX_CHARS) return null;
+  let value: unknown;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (typeof value !== "object" || value === null) return null;
+  const record = value as Record<string, unknown>;
+  if (record.schema !== BACKUP_SCHEMA || record.meetingId !== meetingId)
+    return null;
+  const base = record.base as Partial<Base> | null | undefined;
+  if (
+    typeof record.savedAt !== "string" ||
+    !base ||
+    !Number.isInteger(base.version) ||
+    (base.revisionId !== null && typeof base.revisionId !== "string")
+  )
+    return null;
+  const snapshot = snapshotSchema.safeParse(record.snapshot);
+  if (!snapshot.success || snapshot.data.meetingId !== meetingId) return null;
+  return {
+    schema: BACKUP_SCHEMA,
+    meetingId,
+    base: { version: base.version as number, revisionId: base.revisionId },
+    savedAt: record.savedAt,
+    snapshot: snapshot.data,
+  };
+}
+
+/** Stringify with sorted keys, so key order never counts as a difference. */
+function canonical(value: unknown): string {
+  return JSON.stringify(value, (_key, v) =>
+    v && typeof v === "object" && !Array.isArray(v)
+      ? Object.fromEntries(
+          Object.entries(v as Record<string, unknown>).sort(([a], [b]) =>
+            a < b ? -1 : a > b ? 1 : 0,
+          ),
+        )
+      : v,
+  );
+}
+
+/** Never throws: any storage failure behaves as "no backup". */
+export function readBackup(
+  storage: BackupStorage | null,
+  meetingId: string,
+): StoredBackup | null {
+  if (!storage) return null;
+  try {
+    const raw = storage.getItem(backupKey(meetingId));
+    return raw === null ? null : parseBackup(raw, meetingId);
+  } catch {
+    return null;
+  }
+}
+
+/** Never throws; a copy over the size cap removes the previous (older) one. */
+export function writeBackup(
+  storage: BackupStorage | null,
+  snapshot: EditorSnapshot,
+  base: EditorSnapshot,
+  now: Date = new Date(),
+) {
+  if (!storage) return;
+  try {
+    const raw = serializeBackup(snapshot, base, now);
+    if (raw === null) storage.removeItem(backupKey(snapshot.meetingId));
+    else storage.setItem(backupKey(snapshot.meetingId), raw);
+  } catch {
+    // Quota exceeded, private mode, storage disabled: the editor works anyway.
+  }
+}
+
+/** Never throws. */
+export function clearBackup(storage: BackupStorage | null, meetingId: string) {
+  if (!storage) return;
+  try {
+    storage.removeItem(backupKey(meetingId));
+  } catch {
+    // See writeBackup.
+  }
+}
+
+export type BackupDecision =
+  | { action: "none" }
+  | { action: "clear" }
+  | { action: "offer"; snapshot: EditorSnapshot };
+
+/**
+ * What to do with the stored copy when the editor opens with `server`, the
+ * snapshot loaded from the server. Only a valid copy made on top of exactly this
+ * server version, and different from it, is offered. A copy from another
+ * version (somebody else saved since), a broken or unknown-schema copy and one
+ * identical to the server are cleared silently.
+ */
+export function decideBackup(
+  raw: string | null,
+  server: EditorSnapshot,
+): BackupDecision {
+  if (raw === null) return { action: "none" };
+  const stored = parseBackup(raw, server.meetingId);
+  if (!stored) return { action: "clear" };
+  if (
+    stored.base.version !== server.version ||
+    stored.base.revisionId !== server.revisionId
+  )
+    return { action: "clear" };
+  if (canonical(stored.snapshot) === canonical(server))
+    return { action: "clear" };
+  return { action: "offer", snapshot: stored.snapshot };
+}

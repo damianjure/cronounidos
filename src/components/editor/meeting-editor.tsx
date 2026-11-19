@@ -68,6 +68,7 @@ import { BlockPicker } from "./block-picker";
 import { AUTOSAVE_DELAY_MS, shouldAutosave } from "@/lib/editor/autosave";
 import { describePublish } from "@/lib/editor/publish-preview";
 import { useUnsavedChanges } from "./use-unsaved-changes";
+import { useEditorBackup } from "./use-editor-backup";
 import { ReviewPanel } from "./review-panel";
 import { reviewAfterSave } from "@/lib/editor/review";
 import type { MeetingReview } from "@/lib/editor/review";
@@ -254,6 +255,26 @@ export function MeetingEditor({
     const timer = setTimeout(() => void autosave.current(), AUTOSAVE_DELAY_MS);
     return () => clearTimeout(timer);
   }, [snapshot, dirty, busy, suspended, saveFailed, demo]);
+  // Local copy of what has not reached the server (sheet open, failed save),
+  // offered again if the page is reopened. Restoring only fills the editor.
+  const backup = useEditorBackup({
+    enabled: !demo,
+    initial,
+    snapshot,
+    lastSaved,
+    dirty,
+    busy,
+    suspended,
+    saveFailed,
+    onRestore: (restored) => {
+      setSnapshot(restored);
+      setSelected((current) =>
+        restored.blocks.some((b) => b.clientKey === current)
+          ? current
+          : (restored.blocks[0]?.clientKey ?? ""),
+      );
+    },
+  });
   function openEdit(key: string) {
     returnToBlock.current = key;
     selectBlock(key);
@@ -988,6 +1009,17 @@ export function MeetingEditor({
         />
       )}
       {!mobile && demoNotice}
+      {backup.offered && (
+        <div className="notice" role="status">
+          <p>Recuperamos cambios sin guardar de tu última sesión.</p>
+          <div className="meeting-row-actions">
+            <Button onClick={backup.restore}>Restaurar</Button>
+            <Button variant="outline" onClick={backup.discard}>
+              Descartar
+            </Button>
+          </div>
+        </div>
+      )}
       {error && (
         <p className="notice error" role="alert">
           {error}
