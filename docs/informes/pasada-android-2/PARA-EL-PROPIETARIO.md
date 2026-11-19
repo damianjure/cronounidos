@@ -1,0 +1,21 @@
+# Para el propietario al final (19/11/2026)
+
+Cosas que necesitan a la persona (no se pueden hacer con `adb` ni con el teléfono solo). Ninguna se hizo; sus filas siguen «No se probó» en [CHECKLIST.md](CHECKLIST.md).
+
+## Con el teléfono en la mano
+1. **X1, abrir en Spotify/YouTube:** tocar «Abrir en Spotify/YouTube» en una canción y verificar que abre la app nativa y que el gesto atrás vuelve a Crono (instalar o iniciar sesión en esas apps no se hace por `adb`).
+2. **S31, TalkBack:** activar TalkBack y llegar a las flechas de mover un bloque (reordenar sin arrastre).
+3. **S11, rotación y modo oscuro del sistema:** girar el teléfono con la mano y cambiar el tema del sistema en el editor y en una pantalla larga.
+4. **S9, gesto Inicio y botones de 3 teclas:** cambiar la navegación del sistema y mirar que la barra inferior no quede bajo el indicador.
+5. **Pantalla de bloqueo y desconectar el cable:** cerrar el editor con la pantalla bloqueada, desenchufar el cable y volver; es el caso real del respaldo local (F3-15) si se quiere probar con la app a la que el sistema le quita memoria.
+6. **iPhone en pantalla de inicio (S14, S17, S22, S24):** fuera de esta pasada por no haber iPhone conectado; probar PWA standalone.
+
+## Cosas de producción o de cuentas
+7. **Correo de invitación del Supabase real (F1-01, alta):** pegar la plantilla `invite.html` ya corregida en el panel del Supabase de producción; en local la cuenta invitada cae a la plantilla inglesa y no puede canjear.
+8. **Revisar el texto de la sesión vencida (F1-19):** decidir si `/ingresar` debe decir «Tu sesión venció» y guardar lo escrito. Hoy solo vuelve a `/ingresar`.
+9. **Revisar F1-18:** decidir qué hace una oferta repetida del mismo equipo y cómo se muestra el estado de una invitación rechazada (hoy «Aceptada»).
+
+## Para otra corrida automática (no necesita dedo)
+- **F3-15:** cierre de pestaña y regreso del respaldo local con la red cortada hasta después de cerrar, con un valor válido; los otros caminos ya se probaron con copias plantadas.
+- **C1, C8, M6 por spec:** correr `confirm-delete.spec.ts`, `flows.spec.ts` y `live-stage.spec.ts` y, si dan verde, marcarlos «Cubierto por emulación».
+- **Reportes con Admin y feedback (F2):** sin probar.

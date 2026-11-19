@@ -24,10 +24,10 @@ Estados: `No se probó` · `OK` · `Falla` · `No aplica`.
 | ID | Superficie | Cómo se prueba | Esperado | Estado | Evidencia |
 |---|---|---|---|---|---|
 | S1 | Atrás con cambios sin guardar (editor) | editar un campo y usar el gesto atrás del sistema | pregunta antes de salir; no pierde cambios | No se probó | — |
-| S2 | Atrás con AlertDialog abierto | abrir un confirmar y usar atrás | cierra el diálogo, no la pantalla | No se probó | — |
-| S3 | Atrás con hoja de 2 niveles | abrir hoja → detalle → atrás ×2 | vuelve un nivel por vez | No se probó | — |
-| S4 | Arrastre de bloque, lista larga | arrastrar cerca del borde superior/inferior | sigue al dedo, sin saltos ni pull-to-refresh | No se probó | — |
-| S5 | Arrastre con teclado virtual abierto | enfocar campo y arrastrar | no rompe el layout | No se probó | — |
+| S2 | Atrás con AlertDialog abierto | abrir un confirmar y usar atrás | cierra el diálogo, no la pantalla | Falla | [F3-10](F3.md), 430 |
+| S3 | Atrás con hoja de 2 niveles | abrir hoja → detalle → atrás ×2 | vuelve un nivel por vez | OK | [F3-02](F3.md), 419–421 |
+| S4 | Arrastre de bloque, lista larga | arrastrar cerca del borde superior/inferior | sigue al dedo, sin saltos ni pull-to-refresh | OK | [F3-13](F3.md), 440–442 |
+| S5 | Arrastre con teclado virtual abierto | enfocar campo y arrastrar | no rompe el layout | Falla | [F3-20](F3.md), 443 |
 | S6 | Objetivos táctiles | tocar con el pulgar: barra inferior (separación 4 px; con rol admin a 375 px), pestañas, «Agregar aquí», enlaces de texto | acierta a la primera, sin tocar el vecino | No se probó | — |
 | S7 | Estado apretado | mantener el dedo sobre tarjeta, fila y pestaña | hay feedback inmediato, sin destello gris | No se probó | — |
 | S8 | ConfirmForm en red lenta (G4) | tocar «Quitar» antes de hidratar | el botón explica que está cargando | No se probó | — |
@@ -40,8 +40,8 @@ Estados: `No se probó` · `OK` · `Falla` · `No aplica`.
 | S15 | Doble envío en los 9 formularios sin pending | tocar dos veces rápido «Aceptar/Rechazar» en responsible-proposals, invitation-offers, mi-área, confirmaciones | un solo envío y estado visible (hoy: sin feedback) | No se probó | — |
 | S16 | Toast encima de hoja modal | guardar plantilla / pasar al directorio desde el detalle de actividad (celular) | el toast se ve; si no, anotar | No se probó | — |
 | S17 | Toast vs. notch/barra | abrir PWA en iPhone y disparar un toast | no queda tapado por el estado ni por el header | No se probó | — |
-| S18 | Atrás con ConfirmDialog/ReasonDialog | abrir «Borrar»/«Publicar» y usar atrás | cierra el diálogo, no la pantalla | No se probó | — |
-| S19 | Atrás con BlockPicker, «Solicitar equipo» y escenario en vivo | abrir y usar atrás | idem | No se probó | — |
+| S18 | Atrás con ConfirmDialog/ReasonDialog | abrir «Borrar»/«Publicar» y usar atrás | cierra el diálogo, no la pantalla | Falla | [F3-10](F3.md), 430 |
+| S19 | Atrás con BlockPicker, «Solicitar equipo» y escenario en vivo | abrir y usar atrás | idem | OK parcial | [F1-20](F1.md), 476–477 |
 | S20 | Atrás en `position-actions` | abrir la hoja de puesto y usar atrás | cierra la hoja | No se probó | — |
 | S21 | Menú de cuenta tras navegar | abrir menú, tocar un enlace del panel | el menú se cierra al llegar | No se probó | — |
 | S22 | Foco al volver en hojas anidadas (iPhone) | detalle → subnivel → atrás | no se abre el teclado solo | No se probó | — |
@@ -70,3 +70,13 @@ Estados: `No se probó` · `OK` · `Falla` · `No aplica`.
 - **8 vistas con los 4 estados** — OK con rmus (398–405) y rprog (406–413); reportes da 404 para ambos (solo Admin, esperado; sin probar con Admin).
 - **D2** — OK (392). **G4 campana** — OK: `send_assignment_reminders`, `dispatch_task_reminders` y `expire_operational_notices` llamadas a mano, sin duplicados en 2 pasadas más y scheduler real probado una vez con restauración comprobada.
 - Sin probar de F2: reportes con Admin, feedback (job cada minuto), reunión cerrada hace 10 min.
+
+## Estado tras F3, F4 y el resto de F1 (19/11/2026)
+Detalle en [F3.md](F3.md), [F4.md](F4.md) y la segunda parte de [F1.md](F1.md); capturas `418`–`485`.
+- **M1, M4, C7, R1, N1, T1, T6** (Responsable de Programa, una instancia real por componente): probados en [F3.md](F3.md); ver ahí cada fila y su estado.
+- **M2, M3, N3, C3, C9, R2, por-aprobar, `/personas` como Integrante, botones `ghost`** (Admin): probados en [F4.md](F4.md). Hallazgos: F4-05 (etiqueta de cancelar en blanco), F4-06/F4-11 y F3-10 (atrás con diálogo abierto sale de la pantalla: confirma S2/S18 en un caso real), F4-07/F4-14 (`ghost` no se ve como botón).
+- **S2 y S18** falla (F3-10); **S3** OK; **S4** OK; **S5** falla (F3-20, con teclado el asa solo cierra el teclado). **S19**: la hoja «Solicitar equipo» de `/cuenta` cierra con atrás y se queda en la pantalla (F1-20); el escenario del vivo y BlockPicker sin probar con atrás.
+- **Respaldo local del editor:** aviso, restaurar, descartar, conflicto y barrido al salir verificados con copias plantadas; el ciclo «cerrar y volver» queda pendiente (F3-15).
+- **F1 completo salvo la plantilla de producción:** oferta de equipo (aceptar y rechazar), permiso perdido de quien invita, `/unirse` y `/confirmar-enlace` de un solo uso, sesión vencida (falla baja F1-19), M5 en `/completar-perfil` y `/cuenta`, `/pendiente` suspendida y con solicitud ya enviada. F1-02, F1-04 y F1-06 resueltos.
+- **Cubierto por emulación:** ninguno todavía; C1, C8 y M6 no se corrieron por spec ese día.
+- Lo que necesita a la persona: [PARA-EL-PROPIETARIO.md](PARA-EL-PROPIETARIO.md).
