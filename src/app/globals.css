@@ -218,6 +218,15 @@ p {
   background: transparent;
   color: inherit;
 }
+/* A quiet button still reads as a button inside dialogs and /mi-area rows: a
+   thin border and the same height as its siblings (F4-07, F4-14). The global
+   .button-ghost above stays borderless. */
+dialog .button-ghost,
+[role="alertdialog"] .button-ghost,
+.main:not(:has(.home-next)) .member-list form .button-ghost {
+  border: 1px solid var(--line);
+  min-height: 44px;
+}
 /* Destructive actions look different from «Editar»: danger border and text. */
 .button-danger {
   border-color: var(--danger);

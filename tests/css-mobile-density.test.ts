@@ -77,3 +77,17 @@ it("«Guardar ahora» and «Publicar» wrap onto their own 44px+ rows instead of
 it("the Preparar / En vivo / Cierre selector never splits «En vivo»", () => {
   expect(cssValue(".reunion-tabs a", "white-space")).toBe("nowrap");
 });
+
+// T4-5: a ghost button gets a thin border and the same height as its siblings,
+// but only inside dialogs and /mi-area rows; the global ghost is untouched.
+it("ghost buttons get a thin border and a 44px height only in dialogs and /mi-area", () => {
+  for (const sel of [
+    "dialog .button-ghost",
+    '[role="alertdialog"] .button-ghost',
+    ".main:not(:has(.home-next)) .member-list form .button-ghost",
+  ]) {
+    expect(cssValue(sel, "border"), sel).toBe("1px solid var(--line)");
+    expect(cssValue(sel, "min-height"), sel).toBe("44px");
+  }
+  expect(cssValue(".button-ghost", "border")).toBeUndefined();
+});
