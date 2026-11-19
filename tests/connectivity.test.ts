@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   STALE_MESSAGE,
   clearStale,
+  beatSignal,
   errorCopy,
   nextReachability,
 } from "@/lib/connectivity";
@@ -110,5 +111,38 @@ describe("live console", () => {
       /setMessage\(\(current\) => clearStale\(current, true\)\)/,
     );
     expect(source).not.toContain('"Respuesta no recibida.');
+  });
+});
+
+describe("beatSignal", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+  it("aborts after the timeout when AbortSignal.timeout does not exist", () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("AbortSignal", class extends EventTarget {});
+    const { signal, clear } = beatSignal(4000);
+    expect(signal.aborted).toBe(false);
+    vi.advanceTimersByTime(3999);
+    expect(signal.aborted).toBe(false);
+    vi.advanceTimersByTime(1);
+    expect(signal.aborted).toBe(true);
+    clear();
+  });
+  it("stops the fallback timer once the beat answered", () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("AbortSignal", class extends EventTarget {});
+    const { signal, clear } = beatSignal(4000);
+    clear();
+    vi.advanceTimersByTime(10_000);
+    expect(signal.aborted).toBe(false);
+  });
+  it("uses the native timeout signal when it exists", () => {
+    const native = new AbortController().signal;
+    const timeout = vi.fn(() => native);
+    vi.stubGlobal("AbortSignal", { timeout });
+    expect(beatSignal(4000).signal).toBe(native);
+    expect(timeout).toHaveBeenCalledWith(4000);
   });
 });

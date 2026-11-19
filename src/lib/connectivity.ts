@@ -55,17 +55,34 @@ function report(ok: boolean) {
   listeners.forEach((notify) => notify());
 }
 
+/** Abort signal for one beat. `AbortSignal.timeout` is missing in older
+ *  browsers and WebViews (Safari < 16, Chrome < 103): without a fallback every
+ *  beat would throw and the app would read as offline forever. */
+export function beatSignal(ms: number): {
+  signal: AbortSignal;
+  clear: () => void;
+} {
+  if (typeof AbortSignal.timeout === "function")
+    return { signal: AbortSignal.timeout(ms), clear: () => {} };
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  return { signal: controller.signal, clear: () => clearTimeout(timer) };
+}
+
 async function beat() {
   if (!navigator.onLine) return report(false);
+  const { signal, clear } = beatSignal(BEAT_TIMEOUT_MS);
   try {
     const response = await fetch(appPath(HEARTBEAT_PATH), {
       cache: "no-store",
       credentials: "omit",
-      signal: AbortSignal.timeout(BEAT_TIMEOUT_MS),
+      signal,
     });
     report(response.status === 204);
   } catch {
     report(false);
+  } finally {
+    clear();
   }
 }
 
