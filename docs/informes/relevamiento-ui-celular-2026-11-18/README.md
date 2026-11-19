@@ -393,6 +393,33 @@ El aviso gris de abajo («Chrome está cargando marcas…») es de Chrome por la
 | `388-f1-completar-perfil-invitada-dialogo-visible.png` | invitada por correo (invitado-f1) | local | /completar-perfil con invitación viva, recién cargada y sin tocar nada: el diálogo «Confirmá tu pedido» ya aparece pegado abajo (su botón «Volver a revisar» queda tapado por la barra inferior) |
 | `389-f1-completar-perfil-pedido-revisar.png` | invitada por correo (invitado-f1) | local | /completar-perfil: diálogo «Confirmá tu pedido» abierto de verdad (tras «Revisar solicitud» por teclado): Multimedia, «Enviar solicitud» / «Volver a revisar» |
 | `390-f1-completar-perfil-pedido-enviado.png` | invitada por correo (invitado-f1) | local | /completar-perfil?equipos=enviado: resultado «Solicitud enviada» (BD: team_join_requests multimedia/pending) |
+| `391-f2-respuestas-pendiente-a-confirmado.png` | Int. Música (imus) | local | /respuestas?ok: «Respuesta guardada.» tras Confirmar (Domingo completo); BD confirmed. Pendientes 4→3 |
+| `392-f2-d2-no-puedo-abierto.png` | Int. Música (imus) | local | D2 — /respuestas: <details> «No puedo» abierto (Motivo opcional + «Confirmar que no puedo») |
+| `393-f2-respuestas-pendiente-a-no-puedo-con-motivo.png` | Int. Música (imus) | local | /respuestas?ok: «Respuesta guardada.» tras «No puedo» con motivo «Viajo ese fin de semana» (Domingo con cambios); BD unavailable + motivo en assignment_decline_reasons. Pendientes 3→2 |
+| `394-f2-respuestas-pendiente-a-no-puedo-sin-motivo.png` | Int. Música (imus) | local | /respuestas?ok: «Respuesta guardada.» tras «No puedo» sin motivo (Domingo con cambios); BD unavailable, motivo null |
+| `395-f2-respuestas-pendiente-a-aun-no-lo-se-con-nota.png` | Int. Música (imus) | local | /respuestas: tarjeta «Ensayo con «No puedo»» pasa a «? Aún no lo sé», con la «Nota del encargado» visible, Deshacer y recordatorio 7 y 2 días; BD unsure (nota cargada por SQL; el resto por UI) |
+| `396-f2-respuestas-aun-no-lo-se-a-confirmado.png` | Int. Música (imus) | local | /respuestas: «Ensayo con «No puedo»» pasa de «Aún no lo sé» a ✓ Confirmado y conserva la nota del encargado; BD confirmed |
+| `397-f2-respuestas-confirmado-a-no-puedo.png` | Int. Música (imus) | local | /respuestas: «Ensayo confirmado» pasa de ✓ Confirmado a «! No disponible» (Motivo: Sin motivo, botón «No disponible» desactivado); BD unavailable |
+| `398-f2-rmus-confirmaciones.png` | Resp. Música (rmus) | local | /confirmaciones: abre en la reunión pasada del 13 nov (0 de 5 confirmados); campana 9 |
+| `399-f2-rmus-respuestas.png` | Resp. Música (rmus) | local | /respuestas: propias de Carla (Domingo completo, Dirección musical) |
+| `400-f2-rmus-avisos.png` | Resp. Música (rmus) | local | /avisos: «Tomás Benítez respondió que no puede» ×2 con «Motivo: Sin motivo» y «Gestionar puestos» |
+| `401-f2-rmus-inicio.png` | Resp. Música (rmus) | local | /inicio: Ahora = Domingo completo por confirmar; Para vos 1 |
+| `402-f2-rmus-puestos.png` | Resp. Música (rmus) | local | /cronograma/[id]/puestos (Ensayo de mañana): 0 de 1 puestos requeridos confirmados, cobertura baja |
+| `403-f2-rmus-cobertura-puestos.png` | Resp. Música (rmus) | local | /cobertura (Puestos): 30 % confirmado, 5 sin responder, 2 no pueden |
+| `404-f2-rmus-cobertura-calendario.png` | Resp. Música (rmus) | local | /cobertura (Calendario): noviembre con puntos por reunión |
+| `405-f2-rmus-reportes-404.png` | Resp. Música (rmus) | local | /administracion/reportes: 404 «No encontramos esta página» (sin permiso, esperado) |
+| `406-f2-programa-confirmaciones.png` | Resp. Programa (rprog) | local | /confirmaciones: reunión pasada 13 nov, 0 de 8 confirmados; campana 12 |
+| `407-f2-programa-respuestas.png` | Resp. Programa (rprog) | local | /respuestas: propias (Programa · Conducción), Confirmar (2) |
+| `408-f2-programa-avisos.png` | Resp. Programa (rprog) | local | /avisos: «Tomás Benítez respondió que no puede» ×2 |
+| `409-f2-programa-inicio.png` | Resp. Programa (rprog) | local | /inicio: Ensayo de mañana publicado, equipos listos 0 de 6, Para vos 6 |
+| `410-f2-programa-puestos.png` | Resp. Programa (rprog) | local | /cronograma/[id]/puestos (Ensayo de mañana): 0 de 1 puestos confirmados |
+| `411-f2-programa-cobertura-puestos.png` | Resp. Programa (rprog) | local | /cobertura (Puestos): 31 % confirmado, 5 de 16 puestos, 9 sin responder, 2 no pueden, falta 1 crítico |
+| `412-f2-programa-calendario.png` | Resp. Programa (rprog) | local | /calendario: muestra Cobertura con pestaña Calendario (noviembre, filtros Todas/principales/equipo) |
+| `413-f2-programa-reportes-404.png` | Resp. Programa (rprog) | local | /administracion/reportes: 404 «No encontramos esta página» |
+| `414-f2-cron-imus-avisos-recordatorio-7-dias.png` | Int. Música (imus) | local | /avisos tras send_assignment_reminders() a mano: «Recordatorio: todavía no confirmaste tu asignación como Guitarra» (Aún no lo sé, faltan 7 días, nota del encargado), 22:16; fila reminder_pending stage 7 en la tabla |
+| `415-f2-cron-rmus-avisos-aun-no-lo-se-2-dias.png` | Resp. Música (rmus) | local | /avisos tras send_assignment_reminders(): «Juan Pérez sigue sin saber si puede» (faltan 2 días); campana 9→10 (BD: 10 sin leer); fila planner_unsure_pending |
+| `416-f2-cron-rmus-inicio-campana-10.png` | Resp. Música (rmus) | local | /inicio con la campana en 10 tras la llamada manual (antes 9) |
+| `417-f2-cron-idos-avisos-tareas.png` | Integrante Multimedia (idos) | local | /avisos tras dispatch_task_reminders() a mano: «Se venció una tarea» y «Mañana vence una tarea»; campana 10 (BD: 10 sin leer) |
 
 ## Capturas locales (45 en adelante): cómo se tomaron y qué se verificó
 

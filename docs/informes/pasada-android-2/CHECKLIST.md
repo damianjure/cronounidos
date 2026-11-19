@@ -12,11 +12,11 @@ Estados: `No se probó` · `OK` · `Falla` · `No aplica`.
 | C1–C9 | AlertDialog (confirmar y cancelar): catálogos, contenidos, personas, personas/[id], notas/[id], por-aprobar, editor, cancelar reunión; C9 = confirmar tocado antes de hidratar, con red lenta | borrar / quitar / suspender / rechazar / publicar | 3, 8, 5, 1 | — | No se probó | — |
 | R1–R2 | Diálogo con motivo (editor, review-panel) | acción con motivo | 3, 1 | — | No se probó | — |
 | N1–N3 | `window.confirm` nativo (`meeting-editor.tsx:232`, `use-unsaved-changes.ts:38`, `person-create-panel.tsx:51`) y **gesto atrás de Android** | editar y volver | 3, 1 | — | No se probó | — |
-| D1–D2 | `<details>`: menú del shell y «No puedo» | tocar | 6 | — | No se probó | — |
+| D1–D2 | `<details>`: menú del shell y «No puedo» | tocar | 6 | F2 | **D2 OK** (D1 No se probó) | [F2-07](F2.md), captura 392 |
 | T1–T9 | Toasts Sonner: «Borrador creado», «Canción agregada» (canciones y repertorio), respuestas, letra copiada, guardar del editor, detail-panel, review-panel, **toast encima de un diálogo** | acción real | 3, 5, 6, 1 | — | No se probó | — |
 | K1–K12 | `?ok=`/`?error=` por familia de pantallas: un éxito real por familia; `?error=` en P0 y 3 errores reales en el teléfono (permiso, validación, sin red) | acción | varias | — | No se probó | — |
 | A1–A9 | useActionState inline (clave, perfil, solicitudes, pedidos entre equipos, feedback, invitaciones, tarea, catálogo, ingreso): éxito y error | formulario | varias | — | No se probó | — |
-| G1–G4 | Globales: offline-banner (`adb reverse --remove-all`), live-message-banner (la Mac envía mientras el teléfono está en `/inicio`), loading-watchdog (red lenta), campana (cron corto) | ver columna | 6, 4, 5 | — | No se probó | — |
+| G1–G4 | Globales: offline-banner (`adb reverse --remove-all`), live-message-banner (la Mac envía mientras el teléfono está en `/inicio`), loading-watchdog (red lenta), campana (cron corto) | ver columna | 6, 4, 5 | F2 | **G4 OK** (G1–G3 No se probó) | [F2-12b/c](F2.md), capturas 414–417 |
 | X1 | «Abrir en Spotify/YouTube» abre la app nativa y el gesto atrás vuelve a Crono | tocar | 6 | — | No se probó | — |
 
 ## Sensación nativa (S1–S32, etapa F9)
@@ -64,3 +64,9 @@ Estados: `No se probó` · `OK` · `Falla` · `No aplica`.
 - Sin probar de F1: oferta de equipo a cuenta existente, `/unirse`, `/confirmar-enlace` por enlace, sesión vencida, permiso del que invita.
 
 **Criterio de recorte (F3–F6):** una instancia real por componente repetido (C, T, A, K); el resto se marca «Cubierto por emulación» con enlace al spec. Gesto atrás: un caso real; tamaños de toque por script; filas de iPhone (S14, S17, S22, S24) fuera de esta pasada.
+
+## Estado tras F2 (18/11/2026)
+- **Estados de asignación (imus, `/respuestas`)** — OK, 5 de 5 transiciones con captura: pendiente→confirmado (391), pendiente→«No puedo» con motivo (393) y sin motivo (394), pendiente→«Aún no lo sé» con nota del encargado (395), «Aún no lo sé»→confirmado (396) y confirmado→«No puedo» (397). Detalle en [F2.md](F2.md).
+- **8 vistas con los 4 estados** — OK con rmus (398–405) y rprog (406–413); reportes da 404 para ambos (solo Admin, esperado; sin probar con Admin).
+- **D2** — OK (392). **G4 campana** — OK: `send_assignment_reminders`, `dispatch_task_reminders` y `expire_operational_notices` llamadas a mano, sin duplicados en 2 pasadas más y scheduler real probado una vez con restauración comprobada.
+- Sin probar de F2: reportes con Admin, feedback (job cada minuto), reunión cerrada hace 10 min.

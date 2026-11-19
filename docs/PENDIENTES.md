@@ -543,3 +543,14 @@ Informe: [F1.md](informes/pasada-android-2/F1.md). Sin cambios de código.
 ## Relevamiento de UI en el celular (18/11/2026)
 
 - [~] Capturas del teléfono real para mejorar la UI, guardadas en `docs/informes/relevamiento-ui-celular-2026-11-18/` (con `README.md` e índice). Hecho: pantallas públicas y las internas de producción como Admin (44 capturas, modo oscuro). Falta: roles de la base local (pasada F0), modo claro, modales y toasts.
+
+## Pasada F2 (18/11/2026)
+Informe: [F2.md](informes/pasada-android-2/F2.md). Sin cambios en `src/`; la prueba de cron se hizo solo en la base local.
+
+- [x] Estados de asignación (5 transiciones), D2, las 8 vistas con rmus y rprog, funciones de cron a mano, sin duplicados y scheduler real: sin fallas.
+- [ ] **Ventana de `send_assignment_reminders` en UTC (baja):** usa `current_date` (UTC) mientras los avisos «Aún no lo sé» usan el día de Buenos Aires; de 21:00 a 24:00 ART mira un día de más. En producción no se nota (corre a las 12:00 UTC); unificar a ART si se toca esa función.
+- [ ] **`/confirmaciones` abre en una reunión pasada (info):** muestra el 13 nov («0 de 5 confirmados») en lugar de la próxima.
+- [ ] **`/inicio` no lista avisos (info):** solo la campana; decidir si Inicio debe mostrar el último aviso.
+- [ ] **Asignación de bloque pendiente que no se lista (info):** imus tiene «Domingo con cambios» (`c9ae6bd8…`) pendiente y no aparece en «Confirmar»; investigar.
+- [x] Fixture `pasada-android.mjs`: `day()` pasaba al día siguiente de 21:00 a 24:00 ART; corregido.
+- [ ] **Terminar F2:** reportes con Admin; feedback (reunión cerrada hace 10 min).
