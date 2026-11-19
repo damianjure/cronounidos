@@ -635,3 +635,31 @@ Salieron de la prueba a mano en el celular. No se hacen ahora; quedan para una a
 
 ## Idea para una versión superadora (propietario, 19/11/2026)
 - [ ] **Cargar cronogramas y programas con lenguaje natural, quizá por Telegram (idea, sin decidir):** poder crear un cronograma o programa escribiendo o pegando texto, ya sea (a) hablando con un bot, por ejemplo de Telegram, o (b) reenviando un mensaje que alguien mandó con el programa y que se cargue desde ahí. **No se hace ahora.** Antes hay que discutir y definir: si un bot es útil o no frente al editor actual; qué canal (Telegram u otro); cómo se interpretan y dividen los mensajes; qué preguntas debe hacer el bot para que cada dato (fecha, bloques, responsables, canciones) vaya a su lugar; quién puede cargar y cómo se confirma antes de guardar (revisión previa, nunca guardado directo); y cómo se cuida la privacidad de lo que se pega. Registrar la decisión en `DECISIONS.md` y el alcance en `PRD.md` si se aprueba.
+
+## Segunda pasada corta en el celular (pedido del propietario, 19/11/2026)
+Se hace **después** de mergear y desplegar en local las tandas de arreglos (T1–T6 y el menú «⋯»), con un solo build de `main`. Objetivo: ver lo que la primera pasada no vio y verificar los cambios nuevos. Mismas reglas de la pasada (capturas siempre guardadas en `docs/informes/relevamiento-ui-celular-2026-11-18/`, reintentos máx. 2, sin datos personales). Informe: `docs/informes/pasada-android-2/F10.md`.
+
+### A. Verificar los arreglos (lo nuevo)
+- [ ] Cancelar con texto en todos los diálogos de confirmar/eliminar (F5-11, F4-05, F9-15).
+- [ ] Atrás con cada menú y modal: cierra el menú o el diálogo sin salir de la pantalla ni deshacer una navegación (T1: F9-04, F9-05, F9-12, F7-12); diálogo abierto dentro de la hoja de detalle.
+- [ ] Aviso de falta de conexión en formularios y en el vivo con el servidor caído (F6-08, F7-15).
+- [ ] Editor: menú «Subir/Bajar» (con lector de pantalla, primero y último bloque deshabilitados), asa de arrastre intacta, aviso al guardar plantilla de bloque (F9-07), esqueleto propio del editor (F9-09), doble guardado.
+- [ ] Barra inferior de 5 columnas con letra grande, sin cortar «Más» (F8-04); editor a 133 % y 200 % con título completo y botones enteros (F8-03, F8-05); «AHORA» en una línea (F7-14); botones de 44 px solo donde se aprobó (F9-11).
+- [ ] Borradores de notas y pedidos: se conservan tras un `?error=` y se barren al cerrar sesión; selector de pedidos sin reuniones cerradas (F6-03, F6-05).
+- [ ] Menú «⋯» de reuniones en `/cronograma`: se abre hacia arriba cuando no entra por abajo.
+- [ ] «Sesión venció» y volver a donde estaba; oferta repetida de equipo bloqueada; invitación rechazada que no diga «Aceptada» (decisiones de `DECISIONS.md` del 19/11).
+
+### B. Lo que no se vio en la primera pasada
+- [ ] Confirmar de verdad «Rechazar» una cuenta y «Devolver» desde Admin (F4); formularios de S15 que faltan (solo se probó «Confirmaciones»); S8 (ConfirmForm con red lenta).
+- [ ] S26 (pestaña vieja tras un deploy); S6/S27 con Admin a 375 px (barra de 5 ítems); S7 con captura de apretado.
+- [ ] Claro a 133 %/200 % y oscuro a 133 %; PWA instalada con letra grande y tema del sistema.
+- [ ] Vivo: cesión a Resp. Sonido, suplente del control, «Interrumpir jornada», «Cambios en vivo»; Realtime separado del sondeo de 10 s.
+- [ ] Repertorio: «Quitar» una canción (sin confirmación ni deshacer); un `?ok=` real de ensayos (invitar equipo, publicar) y de «Respondidos» en pedidos.
+- [ ] F3-15: cierre y regreso del editor con la red cortada hasta después de cerrar la pestaña, con un valor válido; C7 «Aplicar definición actual».
+- [ ] C1, C8 y M6 por spec (`confirm-delete.spec.ts`, `flows.spec.ts`, `live-stage.spec.ts`): correrlas y, si dan verde, marcar «Cubierto por emulación» en `CHECKLIST.md`.
+- [ ] Plantilla de invitación corregida en local (`invite.html`) y canje de la invitación (F1-01), después de pegarla en el Supabase real.
+
+### C. Con el propietario en mano
+- [ ] TalkBack (S31) sobre el menú «Subir/Bajar» nuevo, `/inicio` y el editor.
+- [ ] Rotación con el sensor (la primera pasada solo forzó `user_rotation`); atrás real con las apps de Spotify y YouTube ya probado el 19/11.
+- [ ] iPhone/Safari (E12): S14, S17, S22, S24, S28 y PWA en pantalla de inicio.
