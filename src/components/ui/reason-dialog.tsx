@@ -28,7 +28,7 @@ export function useReasonPrompt() {
     resolver.current = null;
     setOptions(null);
   }, []);
-  const { confirmed } = useBackDismiss(Boolean(options), () => settle(null));
+  const { retire } = useBackDismiss(Boolean(options), () => settle(null));
   const ask = useCallback(
     (next: ReasonOptions) =>
       new Promise<string | null>((resolve) => {
@@ -91,13 +91,13 @@ export function useReasonPrompt() {
               </Button>
             </AlertDialog.Cancel>
             <Button
-              onClick={() => {
+              onClick={async () => {
                 const reason = text.trim();
                 if (reason.length < min || reason.length > max) {
                   setInvalid(true);
                   return;
                 }
-                confirmed();
+                await retire();
                 settle(reason);
               }}
             >

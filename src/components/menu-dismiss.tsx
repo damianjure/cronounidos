@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import {
   menuHistoryReducer,
+  stampSeq,
   type MenuHistoryEvent,
   type MenuHistoryState,
 } from "@/components/ui/use-back-dismiss";
@@ -36,7 +37,7 @@ export function MenuDismiss() {
       for (const effect of result.effects) {
         if (effect === "push")
           window.history.pushState(
-            { ...window.history.state, cronoMenu: true },
+            stampSeq(window.history.state, { cronoMenu: true }),
             "",
             location.href,
           );
@@ -71,6 +72,10 @@ export function MenuDismiss() {
     };
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target instanceof Node ? event.target : null;
+      // A dialog opened from a menu lives in a portal: tapping it must not
+      // close the menu (that would pop the dialog's history entry).
+      if (target instanceof Element && target.closest('[role="alertdialog"]'))
+        return;
       for (const menu of openMenus())
         if (!target || !menu.contains(target)) menu.open = false;
     };

@@ -1,5 +1,6 @@
 import { test, expect } from "../../helpers/local-browser";
 import { demoGoto } from "../../helpers/demo-login";
+import { focusMove } from "../../helpers/mobile-editor";
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 
@@ -393,9 +394,7 @@ test("tiempo libre: fila gris «LIBRE», suma su duración y panel acotado", asy
     "Tiempo libre",
   );
   // It moves like any activity.
-  await page
-    .getByRole("button", { name: "Mover Tiempo libre arriba", exact: true })
-    .click();
+  await focusMove(page, "Mover Tiempo libre arriba");
   await expect(rows.nth(3)).toHaveClass(/is-free/);
   expect(
     (
