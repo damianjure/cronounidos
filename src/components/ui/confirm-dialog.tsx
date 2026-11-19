@@ -8,6 +8,19 @@ import { useBackDismiss } from "@/components/ui/use-back-dismiss";
 export function resolveCancelLabel(label: string | undefined | null) {
   return label?.trim() ? label : "Cancelar";
 }
+/** Confirm-button handler. Radix composes it with `onOpenChange(false)` and
+ *  skips that close when the event arrives prevented; preventing it before the
+ *  first await keeps Radix from settling `false` while we wait for the history
+ *  entry to retire. */
+export async function confirmAction(
+  event: { preventDefault: () => void },
+  retire: () => Promise<unknown>,
+  settle: (value: boolean) => void,
+) {
+  event.preventDefault();
+  await retire();
+  settle(true);
+}
 export type ConfirmOptions = {
   title: string;
   description?: string;
@@ -80,12 +93,7 @@ export function useConfirm() {
               </Button>
             </AlertDialog.Cancel>
             <AlertDialog.Action asChild>
-              <Button
-                onClick={async () => {
-                  await retire();
-                  settle(true);
-                }}
-              >
+              <Button onClick={(event) => confirmAction(event, retire, settle)}>
                 {options?.confirmLabel}
               </Button>
             </AlertDialog.Action>
