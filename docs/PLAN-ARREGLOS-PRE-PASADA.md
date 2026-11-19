@@ -72,7 +72,12 @@ Clasificación a partir de la lista de `PENDIENTES.md:526` y comprobaciones en e
 | U4 formularios de clave | hecho; la revisión nativa aprobó y marcó el GET previo a hidratar, corregido con `method="post"` | `c163f90`, `c6deb2b` | tests nuevos + revisión nativa aprobada ×2 |
 | U6 F2-17 | **no es bug** | `cd3b84d` | SQL de solo lectura en la base local |
 | U7 mobile-auth | 71 pasan, 0 fallan, 15 omitidos (antes 51/20/15) | `c65404e` | corrida completa en Playwright, base local |
-`npm run check` completo: lint 0 errores, 3943 tests, build OK (el primer intento del build falló por un aviso de red intermitente; ya resuelto en `main`). Antes de la corrida de e2e se apagaron Supabase y Colima.
+| U8 `/personas` sin permiso | hecho: responde el 404 unificado en vez del error de carga | `55dce88` | `tests/personas-sin-permiso.test.ts` (RED→GREEN) |
+| U10 cuenta suspendida (F1-03/04/06) | hecho: pantalla «Acceso suspendido», sin solicitud repetida; se quitó el enlace de contraseña de `/completar-perfil`. `accessContext` suma `membership` (no por organización: anotado en PENDIENTES) | `15013c2` | `tests/pendiente-suspendida.test.ts`, `tests/auth.test.ts` |
+| U11 respaldo local del editor (H1 acotado) | hecho: copia en `localStorage` con aviso Restaurar/Descartar. No toca navegación ni historial | `2b4fda0` | `tests/editor-backup.test.ts`. Falta el flujo en navegador (abrir hoja, editar, recargar, restaurar) |
+`npm run check` completo sobre la rama final: lint 0 errores, 3985 tests pasan (8 omitidos), build OK (el primer intento del build falló por el aviso intermitente de Next; el reintento pasó, ya resuelto en `main`). Antes de la corrida de e2e se apagaron Supabase y Colima.
+
+**No se implementó (decisión o prueba en teléfono):** H9 (gesto atrás y modales), H2 (`window.confirm`), `viewport-fit=cover` (necesita insets superiores y prueba en iPhone, E12). Quedan 3 formularios en `KNOWN_GAPS` de `tests/forms-pending-guard.test.ts`.
 
 ## 8. Orden recomendado para retomar el teléfono
 1. Traer `main` (trae Next actualizado) a esta rama o fusionarla.
