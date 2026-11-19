@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
 const m = vi.hoisted(() => ({ access: vi.fn(), rpc: vi.fn() }));
@@ -111,7 +111,22 @@ beforeEach(() => {
   });
 });
 
+// F2-16: with no meeting in the url the page opens on the next one; only the
+// date is faked so the render keeps its real timers.
+const at = (iso: string) =>
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date(iso) });
+afterEach(() => vi.useRealTimers());
+
+it("sin reunión en la url abre en la próxima, no en la pasada", async () => {
+  at("2026-10-30T15:00:00Z");
+  setup([assignment(1, ana, "Ana Ficticia", "pending")]);
+  const html = await render();
+  expect(html).toMatch(/<a aria-current="page"[^>]*>1 nov<\/a>/);
+  expect(html).not.toMatch(/<a aria-current="page"[^>]*>25 oct<\/a>/);
+});
+
 it("una pestaña por reunión con día corto y nombre; la elegida queda marcada", async () => {
+  at("2026-10-20T15:00:00Z");
   setup([assignment(1, ana, "Ana Ficticia", "pending")]);
   const html = await render();
   expect(html).toContain('aria-label="25 oct · General"');
