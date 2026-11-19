@@ -447,6 +447,20 @@ El aviso gris de abajo («Chrome está cargando marcas…») es de Chrome por la
 | `442-f3-rprog-editor-s4-arrastre-borde-inferior.png` | Resp. Programa (rprog) | local | Editor: arrastre sostenido en el borde inferior; autoscroll, sin pull-to-refresh, guardado (S4) |
 | `443-f3-rprog-editor-s5-teclado-abierto.png` | Resp. Programa (rprog) | local | Editor: teclado numérico abierto sobre campo de duración antes de arrastrar (S5) |
 | `444-f3-rprog-team-responsibles-doble-toque.png` | Resp. Programa (rprog) | local | Equipo Sonido: doble toque en Agregar responsable → una sola asignación (20→21) |
+| `445-f4-admin-personas-por-aprobar.png` | Admin | local | Personas: por aprobar con 1 cuenta pendiente |
+| `446-f4-admin-personas-m2-agregar-persona.png` | Admin | local | Personas: hoja «Agregar persona» (M2) |
+| `447-f4-admin-personas-n3-confirm-nativo.png` | Admin | local | Personas: confirm nativo «Hay cambios sin guardar» al cerrar la hoja con datos (N3) |
+| `448-f4-admin-equipo-musica-ghost-quitar.png` | Admin | local | Equipo Música: botón ghost «Quitar del equipo» (se ve como texto, sin borde) |
+| `449-f4-admin-equipo-c3-quitar-dialogo.png` | Admin | local | Equipo Música: AlertDialog ¿Quitar del equipo? (C3) |
+| `450-f4-admin-equipo-s18-atras-con-confirm.png` | Admin | local | Equipo Música: atrás con el confirm abierto (S18) |
+| `451-f4-admin-equipo-c3-quitar-confirmado.png` | Admin | local | Equipo Música: «Directorio actualizado.» tras confirmar Quitar del equipo (C3; BD 1→0) |
+| `452-f4-admin-equipo-m3-agregar-integrantes.png` | Admin | local | Equipo Música: hoja «Agregar integrantes» (M3) |
+| `453-f4-admin-por-aprobar-rechazar-dialogo.png` | Admin | local | Por aprobar: AlertDialog ¿Rechazar a …? (confirmar) |
+| `454-f4-admin-por-aprobar-c9-antes-de-hidratar.png` | Admin | local | Por aprobar con red lenta antes de hidratar (C9/S8): «Rechazar» deshabilitado, tocarlo no hace nada; tema claro hasta que carga el JS |
+| `455-f4-admin-editor-r2-devolver-motivo.png` | Admin | local | Editor (Admin): diálogo Devolver el borrador con motivo (R2) |
+| `456-f4-imus-personas-directorio.png` | Integrante Música (imus) | local | Integrante Música: /personas muestra Personas y Equipos (21 resultados); no es 404 |
+| `457-f4-nueva-personas-404-unificado.png` | Cuenta nueva sin equipo (nueva) | local | Cuenta aprobada sin rol de equipo: /personas responde el 404 unificado «No encontramos esta página» |
+| `458-f4-rmulti-mi-area-ghost-cancelar-tarea.png` | Resp. Multimedia (rmulti) | local | Mi área: botón ghost «Cancelar tarea» dentro del desplegable; se ve como texto, sin borde, a la derecha de «Motivo» |
 
 ## Capturas locales (45 en adelante): cómo se tomaron y qué se verificó
 
