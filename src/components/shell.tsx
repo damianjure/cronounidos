@@ -201,7 +201,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           ].map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} aria-current={active(href)}>
               <Icon size={22} />
-              {label}
+              <span className="bottom-nav-label">{label}</span>
               <LinkProgress />
             </Link>
           ))}
