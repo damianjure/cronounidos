@@ -60,6 +60,7 @@ export function AuthForm({
       )}
       {mode === "login" && googleEnabled && <GoogleSignInButton lead />}
       <form
+        method="post"
         onSubmit={(event) => {
           revokeCopy();
           onSubmit(event);

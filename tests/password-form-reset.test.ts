@@ -31,3 +31,15 @@ it("the auth form is not submitted through a native action in any mode", () => {
     expect(html).not.toContain(NATIVE_ACTION);
   }
 });
+
+// Before hydration a form without `action` submits natively: with the default
+// GET the password would end up in the URL and the history.
+it("password forms never submit through GET before hydration", () => {
+  const htmls = [
+    renderToStaticMarkup(h(ChangePasswordForm, { withPassword: true })),
+    ...(["login", "signup", "recover", "update"] as const).map((mode) =>
+      renderToStaticMarkup(h(AuthForm, { mode })),
+    ),
+  ];
+  for (const html of htmls) expect(html).toMatch(/<form[^>]*method="post"/);
+});

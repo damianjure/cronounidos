@@ -21,7 +21,7 @@ export function ChangePasswordForm({
   const [show, setShow] = useState(false);
   const type = show ? "text" : "password";
   return (
-    <form onSubmit={onSubmit} ref={ref}>
+    <form method="post" onSubmit={onSubmit} ref={ref}>
       <RequiredLegend />
       {withPassword && (
         <label className="field">
