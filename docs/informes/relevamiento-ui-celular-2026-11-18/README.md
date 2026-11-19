@@ -488,6 +488,29 @@ El aviso gris de abajo («Chrome está cargando marcas…») es de Chrome por la
 | `483-f1-pendiente-recargada.png` | Cuenta pendiente (pendiente) | local | /pendiente recargada — el botón sigue en «Solicitud enviada» (ya no ofrece pedir otra vez) |
 | `484-f1-completar-perfil-invitacion.png` | Cuenta nueva (nueva) | local | /completar-perfil con invitación viva — «Música · te lo propusieron»; sin diálogo flotante (F1-02) |
 | `485-f1-completar-perfil-m5-hoja.png` | Cuenta nueva (nueva) | local | /completar-perfil — hoja «Confirmá tu pedido» con «Volver a revisar» accesible (M5, F1-02 resuelto) |
+| `486-f5-canciones-arriba.png` | Resp. Música (rmus) | local | /canciones, arriba, con 61 canciones sembradas |
+| `487-f5-canciones-lista.png` | Resp. Música (rmus) | local | /canciones, lista con íconos Spotify/YouTube y «Acordes» |
+| `488-f5-canciones-pie-pagina1.png` | Resp. Música (rmus) | local | /canciones, final de la página 1 con «Siguiente →» |
+| `489-f5-canciones-pagina2.png` | Resp. Música (rmus) | local | /canciones?page=2 tras tocar «Siguiente →» |
+| `490-f5-cancion-letra-abierta.png` | Resp. Música (rmus) | local | /canciones?page=2, «Río abierto» con la letra desplegada, íconos de proveedor y «Copiar letra» |
+| `491-f5-cancion-letra-copiada.png` | Resp. Música (rmus) | local | Toast tras tocar «Copiar letra» (T) |
+| `492-f5-cancion-cargar-letra.png` | Resp. Música (rmus) | local | «Camino abierto»: «Cargar letra» con texto escrito, antes de guardar |
+| `493-f5-cancion-letra-guardada.png` | Resp. Música (rmus) | local | «Cargar letra» con el teclado virtual abierto (la letra y el campo siguen visibles, S10) |
+| `494-f5-cancion-letra-guardada.png` | Resp. Música (rmus) | local | Tras «Guardar letra»: toast «Letra guardada» (K éxito, familia canciones) |
+| `495-f5-canciones-agregar-form.png` | Resp. Música (rmus) | local | /canciones, «+ Agregar» con título escrito «Cancion de prueba F5» |
+| `496-f5-canciones-agregada.png` | Resp. Música (rmus) | local | Tras «Agregar»: toast «Canción agregada» (T2, K éxito) |
+| `497-f5-repertorio-lista.png` | Resp. Música (rmus) | local | /repertorio |
+| `498-f5-repertorio-detalle.png` | Resp. Música (rmus) | local | /repertorio/[id] de «Ensayo de mañana», sin canciones |
+| `499-f5-repertorio-cancion-agregada.png` | Resp. Música (rmus) | local | Tras «Agregar esta»: toast «Canción agregada» en el repertorio de «Ensayo de mañana» (T2) |
+| `500-f5-catalogos.png` | Resp. Programa (rprog) | local | /cronograma/catalogos, arriba |
+| `501-f5-catalogos-crear-form.png` | Resp. Programa (rprog) | local | Crear tipo de actividad con nombre «Tipo prueba F5» antes de enviar |
+| `502-f5-catalogos-tipo-creado.png` | Resp. Programa (rprog) | local | Tras «Crear tipo»: aviso «Cambio guardado.» (?tipo=1, K éxito de catálogos) |
+| `503-f5-catalogos-menu-mas.png` | Resp. Programa (rprog) | local | Menú ⋯ (OverflowMenu) de «Tipo prueba F5» con «Eliminar tipo» |
+| `504-f5-catalogos-confirmar-eliminar.png` | Resp. Programa (rprog) | local | C: AlertDialog «¿Eliminar este tipo de actividad?» abierto (un solo C real de la pasada F5) |
+| `505-f5-catalogos-tipo-eliminado.png` | Resp. Programa (rprog) | local | Tras confirmar «Eliminar tipo»: el tipo ya no está |
+| `506-f5-contenidos.png` | Resp. Programa (rprog) | local | /cronograma/contenidos, arriba |
+| `507-f5-contenidos-catalogo.png` | Resp. Programa (rprog) | local | /cronograma/contenidos, pestaña «Catálogo» |
+| `508-f5-canciones-iconos-con-enlace.png` | Resp. Programa (rprog) | local | /canciones: «Casa de la mañana» con Spotify y YouTube con enlace (íconos actuales: SongIcon local, no existe song-provider-icon) |
 
 ## Capturas locales (45 en adelante): cómo se tomaron y qué se verificó
 
