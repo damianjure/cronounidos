@@ -994,3 +994,11 @@ Decididos por el propietario al revisar [PLAN-ARREGLOS-PRE-PASADA.md](PLAN-ARREG
 - **Botones de `mi-area`:** Aceptar y «No puedo» pasan a `ghost` al usar `SubmitButton`; se deja así.
 - **No decidido, queda abierto:** `window.confirm` en el editor (H2), atrás del sistema con los modales (H9) y `viewport-fit=cover` (H3, con `env(safe-area-inset-top)` y prueba en iPhone).
 
+
+### Decisiones de producto tras la pasada Android — 19/11/2026
+
+Decididas por el propietario al cerrar la pasada. Se aplican en una tanda posterior; hasta entonces no hay cambio en el código.
+
+- **Sesión vencida (F1-19), opción A:** al vencerse la sesión, `/ingresar` dice «Tu sesión venció. Ingresá de nuevo.» y, al entrar, devuelve a la persona a donde estaba.
+- **Oferta repetida de un equipo (F1-18), opción A:** si ya hay una oferta pendiente de ese equipo a esa persona, no se crea otra y se avisa «Ya hay una oferta pendiente para esta persona». Aparte, una invitación rechazada no puede mostrarse como «Aceptada» (error, se corrige sin decisión).
+- **Atrás con datos sin guardar en «Mi cuenta» (S23), opción B:** se deja como está; el formulario es corto y un diálogo extra en cada atrás molesta más de lo que ayuda.
