@@ -51,7 +51,8 @@ const request = (n: number, state: "pending" | "answered") => ({
 });
 const chain = () => {
   const c: Record<string, unknown> = {};
-  for (const k of ["select", "gte", "neq", "order", "eq", "is"]) c[k] = () => c;
+  for (const k of ["select", "gte", "neq", "not", "order", "eq", "is"])
+    c[k] = () => c;
   c.limit = () => Promise.resolve({ data: [], error: null });
   c.then = (ok: (v: unknown) => unknown) =>
     Promise.resolve({ data: [], error: null }).then(ok);
