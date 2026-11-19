@@ -532,6 +532,56 @@ El aviso gris de abajo («Chrome está cargando marcas…») es de Chrome por la
 | `527-f6-tarea-ok.png` | Resp. Música (rmus) | local | Tras «Agregar tarea» con título: la tarea aparece en la lista (useActionState, éxito; ?ok=tarea) |
 | `528-f6-reportes-admin.png` | Admin | local | /administracion/reportes, arriba (Admin) |
 | `529-f6-reportes-admin-carga.png` | Admin | local | /administracion/reportes: «Carga por persona (8)» desplegada |
+| `530-f7-raiz-anonima.png` | Anónimo | local | / sin sesión, arriba |
+| `531-f7-raiz-horario-completo.png` | Anónimo | local | Tocar «Ver horario completo» |
+| `532-f7-en-vivo-anonimo.png` | Anónimo | local | /en-vivo/<id> sin sesión |
+| `533-f7-vivo-rprog-antes.png` | Resp. Programa (rprog) | local | /en-vivo/<id> antes de iniciar |
+| `534-f7-vivo-rprog-confirmar-inicio.png` | Resp. Programa (rprog) | local | Tocar «Iniciar reunión»: diálogo de confirmación |
+| `535-f7-vivo-rprog-en-curso.png` | Resp. Programa (rprog) | local | Tras «Confirmar inicio»: Bienvenida en curso |
+| `536-f7-inicio-con-vivo.png` | Resp. Programa (rprog) | local | /inicio con la reunión en vivo en curso (antes del mensaje de la Mac) |
+| `537-f7-vivo-rprog-control-perdido.png` | Resp. Programa (rprog) | local | La Mac (Admin) tomó el control: estado en el teléfono sin recargar |
+| `538-f7-inicio-mensaje-vivo.png` | Resp. Programa (rprog) | local | G2: la Mac envía «Prueba F7» a todos mientras el teléfono está en /inicio |
+| `539-f7-vivo-rprog-control-perdido-abajo.png` | Resp. Programa (rprog) | local | Mismo estado, desplazado: aviso «Laura Méndez tiene el control: podés mirar, no avanzar» |
+| `540-f7-vivo-rprog-sigue-desde-mac.png` | Resp. Programa (rprog) | local | La Mac avanzó a «Alabanza»: el teléfono lo muestra sin recargar |
+| `541-f7-vivo-rprog-tomar-control-dialogo.png` | Resp. Programa (rprog) | local | Tocar «Tomar el control»: confirmación |
+| `542-f7-vivo-mac-pierde-control.png` | Admin en la Mac (navegador, 800×600) | local | /en-vivo/<id>: el teléfono tomó el control; la Mac lo ve sin recargar («Martín Giménez tiene el control») |
+| `543-f7-vivo-escenario-m6.png` | Resp. Programa (rprog) | local | M6: «Vista escenario» abierta en el teléfono |
+| `544-f7-vivo-escenario-m6-controles.png` | Resp. Programa (rprog) | local | M6 vista escenario, segunda toma (sin aviso de pantalla completa) |
+| `545-f7-vivo-escenario-tras-atras.png` | Resp. Programa (rprog) | local | M6: tras el gesto atrás (sale de pantalla completa, sigue la vista escenario) |
+| `546-f7-vivo-tras-atras-2.png` | Resp. Programa (rprog) | local | Segundo gesto atrás desde la vista escenario |
+| `547-f7-vivo-rprog-mensaje-en-curso.png` | Resp. Programa (rprog) | local | El teléfono avanzó a «Mensaje»; la Mac lo mostró sin recargar (versión operativa 3) |
+| `548-f7-vivo-tras-segundo-plano.png` | Resp. Programa (rprog) | local | Vuelta de segundo plano (HOME 45 s): cronómetro continúa |
+| `549-f7-vivo-tras-cerrar-app.png` | Resp. Programa (rprog) | local | Chrome cerrado a la fuerza y relanzado: vuelve al vivo con la sesión |
+| `550-f7-vivo-sin-red-15s.png` | Resp. Programa (rprog) | local | G1: reverse cortado 15 s con el vivo abierto |
+| `551-f7-vivo-sin-red-40s.png` | Resp. Programa (rprog) | local | G1: reverse cortado 40 s, vivo abierto |
+| `552-f7-vivo-sin-red-accion.png` | Resp. Programa (rprog) | local | G1: «Siguiente: Cierre» con el servidor inalcanzable |
+| `553-f7-vivo-red-vuelve.png` | Resp. Programa (rprog) | local | Red restaurada: el aviso de «Respuesta no recibida» tras 12 s |
+| `554-f7-vivo-sincronizado.png` | Resp. Programa (rprog) | local | Tras «Sincronizar ahora» con la red de vuelta |
+| `555-f7-vivo-reintento-ok.png` | Resp. Programa (rprog) | local | Reintento con la red de vuelta: avanza a «Cierre» una sola vez |
+| `556-f7-vivo-modo-avion.png` | Resp. Programa (rprog) | local | G1: modo avión con el vivo abierto |
+| `557-f7-vivo-sin-red-real.png` | Resp. Programa (rprog) | local | G1: sin red real (modo avión + Wi‑Fi y datos apagados) con el vivo abierto |
+| `558-f7-inicio-sin-red.png` | Resp. Programa (rprog) | local | /inicio con el teléfono sin red (navegación nueva) |
+| `559-f7-cronograma-sin-red.png` | Resp. Programa (rprog) | local | /cronograma sin red (navegación nueva) |
+| `560-f7-raiz-sin-red.png` | Resp. Programa (rprog) | local | / sin red |
+| `561-f7-ruta-nueva-sin-red.png` | Resp. Programa (rprog) | local | /canciones (nunca visitada en esta sesión) sin red |
+| `562-f7-vivo-red-restaurada.png` | Resp. Programa (rprog) | local | Red restaurada: desaparece «Sin conexión» y el vivo vuelve a «En línea» |
+| `563-f7-carga-detenida-4s.png` | Resp. Programa (rprog) | local | G3: servidor detenido, tocar «Cronograma» a los 4 s |
+| `564-f7-carga-detenida-10s.png` | Resp. Programa (rprog) | local | G3: a los 10 s: «Está tardando más de lo normal» |
+| `565-f7-carga-detenida-24s.png` | Resp. Programa (rprog) | local | G3: a los 24 s: «No pudimos terminar de cargar» y Reintentar |
+| `566-f7-carga-reintento-ok.png` | Resp. Programa (rprog) | local | G3: servidor reanudado, «Reintentar» carga el cronograma |
+| `567-f7-carga-volver-a-intentar.png` | Resp. Programa (rprog) | local | G3: «Volver a intentar» recarga la pantalla con el servidor de vuelta |
+| `568-f7-carga-volver-a-intentar-2.png` | Resp. Programa (rprog) | local | G3: «Volver a intentar» tocado con el servidor aún detenido; carga al reanudarlo |
+| `569-f7-vivo-cerrar-reunion.png` | Resp. Programa (rprog) | local | «Cerrar reunión» desde «Más acciones» |
+| `570-f7-vivo-cerrada.png` | Resp. Programa (rprog) | local | Tras cerrar la reunión definitivamente |
+| `571-f7-cuenta-instalar-app.png` | Resp. Programa (rprog) | local | /cuenta, sección «Instalar la aplicación» antes de instalar |
+| `572-f7-cuenta-instalar-dialogo.png` | Resp. Programa (rprog) | local | Tocar «Instalar app»: diálogo del sistema |
+| `573-f7-cuenta-instalar-continuar.png` | Resp. Programa (rprog) | local | Tocar «Continuar con instalación» |
+| `574-f7-cuenta-instalada.png` | Resp. Programa (rprog) | local | Tras confirmar «Instalar» |
+| `575-f7-pwa-abierta.png` | Resp. Programa (rprog) | local | PWA instalada abierta desde el ícono (modo standalone) |
+| `576-f7-pwa-arranque-sin-red.png` | Resp. Programa (rprog) | local | S12: PWA cerrada y abierta en frío sin red |
+| `577-f7-pwa-inicio-sin-red.png` | Resp. Programa (rprog) | local | PWA sin red: tocar «Inicio» |
+| `578-f7-pwa-cronograma-sin-red.png` | Resp. Programa (rprog) | local | PWA sin red: tocar «Cronograma» |
+| `579-f7-pwa-red-restaurada.png` | Resp. Programa (rprog) | local | PWA con la red restaurada: sin aviso de conexión |
 
 ## Capturas locales (45 en adelante): cómo se tomaron y qué se verificó
 
