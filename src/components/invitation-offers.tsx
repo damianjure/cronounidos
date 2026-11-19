@@ -1,4 +1,5 @@
 import { respondOffer } from "@/app/(interno)/invitation-offer-actions";
+import { SubmitButton } from "@/components/submit-button";
 import { dateLabel } from "@/lib/date-label";
 import { levelLabel, type InvitationOffer } from "@/lib/invitation-offers";
 
@@ -40,20 +41,17 @@ export function InvitationOffers({
             </div>
             <form action={respondOffer} className="inline-form">
               <input type="hidden" name="offer" value={o.id} />
-              <button
-                className="button button-primary"
-                name="accept"
-                value="si"
-              >
+              <SubmitButton name="accept" value="si" pendingText="Enviando…">
                 Aceptar
-              </button>
-              <button
-                className="button button-outline"
+              </SubmitButton>
+              <SubmitButton
+                variant="outline"
                 name="accept"
                 value="no"
+                pendingText="Enviando…"
               >
                 Rechazar
-              </button>
+              </SubmitButton>
             </form>
           </li>
         ))}

@@ -3,6 +3,7 @@ import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
 import type { FieldDefinition } from "@/lib/editor/model";
 import { useFieldDraft } from "./use-field-draft";
 import { saveBlockType } from "@/app/(interno)/cronograma/catalogos/actions";
@@ -110,9 +111,9 @@ export function BlockTypeForm({
           {error}
         </p>
       )}
-      <Button>
+      <SubmitButton pendingText="Guardando…">
         {initial ? "Guardar nueva versión del tipo" : "Crear tipo"}
-      </Button>
+      </SubmitButton>
     </form>
   );
 }

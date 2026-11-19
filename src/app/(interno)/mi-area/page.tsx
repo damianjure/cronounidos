@@ -477,12 +477,22 @@ async function Preparation({
                             name="offer"
                             value={task.offer.id}
                           />
-                          <button name="accept" value="true" type="submit">
+                          <SubmitButton
+                            variant="ghost"
+                            name="accept"
+                            value="true"
+                            pendingText="Enviando…"
+                          >
                             Acepto encargarme
-                          </button>{" "}
-                          <button name="accept" value="false" type="submit">
+                          </SubmitButton>{" "}
+                          <SubmitButton
+                            variant="ghost"
+                            name="accept"
+                            value="false"
+                            pendingText="Enviando…"
+                          >
                             No puedo
-                          </button>
+                          </SubmitButton>
                         </form>
                       )}
                       {task.offer.canCancel && (

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { addParallelProgram } from "@/app/(interno)/cronograma/[id]/actions";
+import { SubmitButton } from "@/components/submit-button";
 
 export type ParallelData = {
   programs: {
@@ -53,9 +54,9 @@ export function ParallelPrograms({
             Hora
             <input name="start" type="time" required defaultValue="10:00" />
           </label>
-          <button type="submit" className="button button-outline">
+          <SubmitButton variant="outline" pendingText="Agregando…">
             Agregar programa paralelo
-          </button>
+          </SubmitButton>
         </form>
       )}
     </section>

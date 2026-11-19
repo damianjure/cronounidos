@@ -24,6 +24,7 @@ import {
 } from "@/components/confirmations/response-forms";
 import { AssignmentNoteForm } from "@/components/confirmations/assignment-note-form";
 import { answerLiveReplacement } from "./actions";
+import { SubmitButton } from "@/components/submit-button";
 
 function tabHref(meetingId: string, showAll: boolean) {
   return `/confirmaciones?meeting=${meetingId}${showAll ? "&ver=todos" : ""}`;
@@ -155,20 +156,21 @@ export default async function Confirmations({
                 </p>
                 <form action={answerLiveReplacement} className="editor-toolbar">
                   <input type="hidden" name="request" value={r.id} />
-                  <button
+                  <SubmitButton
                     name="accept"
                     value="yes"
-                    className="button button-primary"
+                    pendingText="Enviando…"
                   >
                     Acepto reemplazar
-                  </button>
-                  <button
+                  </SubmitButton>
+                  <SubmitButton
+                    variant="outline"
                     name="accept"
                     value="no"
-                    className="button button-outline"
+                    pendingText="Enviando…"
                   >
                     No puedo
-                  </button>
+                  </SubmitButton>
                 </form>
               </li>
             ))}
