@@ -531,6 +531,11 @@ p {
   color: var(--accent);
   font-weight: var(--weight-strong);
 }
+/* «En vivo» (reunión en curso) se distingue en rojo, también si es la página actual. */
+.bottom-nav a[data-live-link] {
+  color: var(--live-nav);
+  font-weight: var(--weight-strong);
+}
 .settings-row {
   display: flex;
   align-items: center;

@@ -202,10 +202,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
               // The bottom bar has no room for long or two-line labels.
               label: bottomLabel(entry),
               icon: icons[entry.key],
+              live: entry.key === "enVivo",
             })),
-            { href: "/mas", label: "Más", icon: EllipsisVertical },
-          ].map(({ href, label, icon: Icon }) => (
-            <Link key={href} href={href} aria-current={active(href)}>
+            { href: "/mas", label: "Más", icon: EllipsisVertical, live: false },
+          ].map(({ href, label, icon: Icon, live }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active(href)}
+              data-live-link={live ? "" : undefined}
+            >
               <Icon size={22} />
               <span className="bottom-nav-label">{label}</span>
               <LinkProgress />
