@@ -192,6 +192,59 @@ describe("offer dedupe (F1-18)", () => {
     expect(await offers(6)).toHaveLength(1);
   });
 
+  it("an expired pending offer does not block a link", async () => {
+    await invited(8, [[t.music, "collaborator"]]);
+    await w.db.exec(
+      `update public.invitation_team_offers set expires_at = now() - interval '1 day' where user_id='${acct(8)}'`,
+    );
+    const l = (
+      await w.as<{ r: { token: string } }>(
+        U.admin,
+        `select public.create_member_link('${org}','${t.music}') r`,
+      )
+    ).rows[0].r;
+    const out = await rpc<{ joined: boolean }>(
+      acct(8),
+      `select public.redeem_member_link('${l.token}') r`,
+    );
+    expect(out.joined).toBe(true);
+  });
+
+  it("accepting leaves another person's offers of the same team alone", async () => {
+    await invited(9, [[t.music, "collaborator"]]);
+    await invited(10, [[t.music, "collaborator"]]);
+    const [mine] = await offers(9);
+    await respond(9, mine.id, true);
+    expect((await offers(10)).map((o) => o.status)).toEqual(["pending"]);
+  });
+
+  it("the new reminder overload stays private and the rewritten functions keep security definer and an empty search_path", async () => {
+    const proc = await w.db.query<{
+      name: string;
+      definer: boolean;
+      cfg: string[] | null;
+    }>(
+      `select p.proname||'('||pg_get_function_identity_arguments(p.oid)||')' as name, p.prosecdef as definer, p.proconfig as cfg
+         from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+        where p.proname in ('respond_invitation_offer','redeem_member_link','create_offers_for_request','send_assignment_reminders')
+          and n.nspname in ('public','private')`,
+    );
+    expect(proc.rows.length).toBeGreaterThanOrEqual(5);
+    for (const r of proc.rows) {
+      expect(r.definer, r.name).toBe(true);
+      expect(r.cfg, r.name).toContain('search_path=""');
+    }
+    for (const role of ["anon", "authenticated"])
+      expect(
+        (
+          await w.db.query<{ ok: boolean }>(
+            `select has_function_privilege('${role}','private.send_assignment_reminders(timestamptz)','execute') ok`,
+          )
+        ).rows[0].ok,
+        role,
+      ).toBe(false);
+  });
+
   it("answering still belongs to the invited account only", async () => {
     await invited(7, [[t.music, "collaborator"]]);
     const [o] = await offers(7);
