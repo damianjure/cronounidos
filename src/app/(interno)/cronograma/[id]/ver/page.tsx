@@ -1,4 +1,4 @@
-import { ChevronLeft, MoreHorizontal } from "lucide-react";
+import { ChevronLeft, EllipsisVertical } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -116,7 +116,7 @@ export default async function Consultation({
               className="button button-outline consult-more"
               aria-label="Más acciones"
             >
-              <MoreHorizontal size={20} aria-hidden="true" />
+              <EllipsisVertical size={20} aria-hidden="true" />
             </summary>
             <div className="consult-share-menu">
               <PrintButton />

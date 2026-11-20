@@ -271,6 +271,30 @@ Calendario/elegir reunión abre consulta del cronograma publicado; Editar abre b
 
 Solo en Publicado y Borrador: logo pequeño y nombre del usuario en lugar de avatar para reducir altura de cabecera. No es un cambio global de marca ni del resto de pantallas.
 
+## Auditoría de CSS y componentes — 20/11/2026
+
+Revisión completa de `globals.css` (6164 líneas), `share-program.css`, `offline` y de los componentes. Los colores ya los vigila `tests/design-tokens.test.ts`; esta pasada miró lo demás (espaciados, radios, tipografía, pesos, sombras, capas, movimiento, íconos, estilos inline y vocabulario).
+
+**Estado:** espaciados, radios y pesos ya estaban casi todos tokenizados (quedaban unos 25 literales por tramo, no cientos).
+
+**Corregido (reemplazo por token de valor idéntico):** `font-weight: 600` y `400` pasan a `--weight-strong` y `--weight-regular` (11 reglas); `border-radius: 999px` a `--radius-pill` (7); transición de pestañas a `--duration-press` y `--ease-out`; `.enlaces-pill` a `--text-sm` (estaba en 13 px, bajo el piso de 14 px); el menú de acciones de `/cronograma/[id]/ver` ahora usa tres puntos verticales; se quitaron «Supabase» e «instancia» de textos visibles.
+
+**Pendiente de decisión o de refactor con tests (no se tocó):**
+
+| Tema | Detalle | Por qué se difiere |
+|---|---|---|
+| `44px` / `48px` sin token | ~150 ocurrencias; propuesta `--touch-target` | Unos 14 tests leen el literal como texto (`touch-targets`, `design-tokens`, `editor-phase1`, `calendar-*`, `modal-polish`…); hay que migrar CSS y tests juntos |
+| Geometría de sombras y `z-index` literales | `0 8px 24px var(--shadow-medium)` repetida; z-index 1/2/3/4/5/15/19/20/30 sueltos | Proponer `--elevation-*` y una escala `--z-*`; los tests de la barra de acciones leen el 19 |
+| Escala de tamaños de ícono | 63 usos de `size={N}` con 12 que se apartan (Clock de marca 25/25/23, Plus 16/18, Monitor 14/18/20, ArrowLeft 18/20) | Es decisión de diseño: solo existe `--icon-size-block` |
+| Breakpoints | 700/701/720/767/768/1023/1024/1100/1450 | CSS no admite `var()` en `@media`; los tests leen `(max-width: 700px)` literal. Solo se pueden consolidar y documentar |
+| Radio 16px, `outline: 2px`, porcentajes de `color-mix` | repetidos 4-6 veces | Proponer `--radius-emphasis`, `--focus-ring`, `--emphasis-*` |
+| Espaciados fuera de escala | 38/42/40/13/10/20 px en `.main`, controles y bloques | Hay que mirarlos en pantalla; cambian el aspecto |
+| `.tarjeta-note` con `border-left: 3px` | DESIGN.md pide como máximo 1 px | Cambia el aspecto: decisión del propietario |
+| `[aria-invalid="true"] { … !important }` y `.shell:not([data-preview="mobile"])` ×29 | Especificidad forzada | Varios tests dependen de esos selectores |
+| ~65 `style={{}}` inline en 29 archivos | ~45 forzados (`listStyle`, `whiteSpace`, `marginTop` 20/24); ~20 dinámicos legítimos | Pasarlos a clases del sistema; `marginTop: 20` fuera de escala es decisión de diseño |
+| Vocabulario | «Planificación» usado como rol; «Repertorio» frente a «Música por reunión»; «Agenda pública»; «Supabase Auth» en un aviso de administración | Confirmar con el propietario qué nombre y qué permiso |
+| Test del piso de 14 px | `design-tokens` solo detecta `1[0-3]px`, no `rem` | Endurecer el regex para que cubra rem |
+
 ## Referencias visuales
 
 Las copias durables, el alcance de aprobación y los PDFs fuente (`docs/design/`, `.impeccable/`) se retiraron del árbol el 03/11/2026 y siguen en el historial de git: `git show 72af62e:docs/design/crono-azul-pdf/README.md` ([DECISIONS](docs/DECISIONS.md#limpieza-del-árbol--03112026)). Cada imagen tenía un sidecar con prompt y alcance. La aprobación de una maqueta no aprueba cada icono, cifra ficticia, sombra o textura incidental generada.

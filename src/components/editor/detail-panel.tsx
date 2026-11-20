@@ -875,7 +875,7 @@ export function DetailPanel({
                       JSON.stringify(active.fieldSchema) && (
                       <div className="notice">
                         <p>
-                          Hay una versión nueva de este tipo. Esta instancia
+                          Hay una versión nueva de este tipo. Esta actividad
                           conserva su definición hasta que decidas actualizarla.
                         </p>
                         <Button

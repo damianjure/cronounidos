@@ -798,9 +798,7 @@ export function MeetingEditor({
   const demoNotice = demo && (
     <div className="notice editor-demo-notice">
       <strong>Demostración con datos ficticios</strong>
-      <p>
-        No está conectada a Supabase. No se guardan ni publican datos reales.
-      </p>
+      <p>Es solo una prueba: no se guardan ni publican datos reales.</p>
       <label>
         <input
           type="checkbox"
