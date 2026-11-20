@@ -22,7 +22,7 @@ import {
 } from "@dnd-kit/sortable";
 import { AddActions } from "./add-actions";
 import { DetailPanel, type DetailTab } from "./detail-panel";
-import { Plus, Ellipsis, Clock } from "lucide-react";
+import { Plus, EllipsisVertical, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useReasonPrompt } from "@/components/ui/reason-dialog";
@@ -916,7 +916,7 @@ export function MeetingEditor({
           >
             <details className="editor-secondary" data-menu>
               <summary aria-label="Más acciones">
-                <Ellipsis size={20} aria-hidden="true" />
+                <EllipsisVertical size={20} aria-hidden="true" />
               </summary>
               {secondaryActions}
             </details>
@@ -1287,6 +1287,9 @@ export function MeetingEditor({
             detailTab={detailTab}
             edit={edit}
             editSub={editSub}
+            moveBlock={(offset) => {
+              if (active) void move(active.clientKey, offset);
+            }}
             person={person}
             requestDelete={requestDelete}
             role={role}

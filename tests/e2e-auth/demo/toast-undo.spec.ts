@@ -52,7 +52,7 @@ test("eliminar actividad no pregunta: avisa y permite deshacer", async ({
   });
   await expect(rows(page)).toHaveCount(4);
   await page.locator(".block-select").first().click();
-  await page.getByText("⋯", { exact: true }).click();
+  await page.getByRole("button", { name: "Más acciones de actividad" }).click();
   await page
     .getByRole("button", { name: "Eliminar Prueba de sonido", exact: true })
     .click();

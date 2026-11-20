@@ -4,7 +4,13 @@ import { STALE_MESSAGE, clearStale, useReachability } from "@/lib/connectivity";
 import { TakeControl } from "@/components/live/take-control";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, Ellipsis, Eye, LogOut, Monitor } from "lucide-react";
+import {
+  AlertTriangle,
+  EllipsisVertical,
+  Eye,
+  LogOut,
+  Monitor,
+} from "lucide-react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
 import { useBackDismiss } from "@/components/ui/use-back-dismiss";
@@ -1690,7 +1696,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         <section className="live-actionbar" aria-label="Acciones en vivo">
           <details className="live-more" data-menu>
             <summary aria-label="Más acciones">
-              <Ellipsis size={20} aria-hidden="true" />
+              <EllipsisVertical size={20} aria-hidden="true" />
             </summary>
             <div className="live-more-content">
               {snapshot.status === "running" && (

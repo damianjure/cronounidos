@@ -1,4 +1,4 @@
-import { Ellipsis } from "lucide-react";
+import { EllipsisVertical } from "lucide-react";
 import type { ReactNode } from "react";
 
 // Disclosure menu for secondary actions. Plain <details> keeps it usable
@@ -13,7 +13,7 @@ export function OverflowMenu({
   return (
     <details className="overflow-menu" data-menu>
       <summary aria-label={label}>
-        <Ellipsis aria-hidden="true" size={20} />
+        <EllipsisVertical aria-hidden="true" size={20} />
       </summary>
       <div className="overflow-menu-panel">{children}</div>
     </details>
