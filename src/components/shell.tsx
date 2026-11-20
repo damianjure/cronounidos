@@ -2,7 +2,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Clock, Ellipsis } from "lucide-react";
+import { Clock, EllipsisVertical } from "lucide-react";
 import { Button } from "./ui/button";
 import { MobileLayoutContext } from "./use-mobile-layout";
 import { LinkProgress } from "./link-progress";
@@ -203,7 +203,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               label: bottomLabel(entry),
               icon: icons[entry.key],
             })),
-            { href: "/mas", label: "Más", icon: Ellipsis },
+            { href: "/mas", label: "Más", icon: EllipsisVertical },
           ].map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} aria-current={active(href)}>
               <Icon size={22} />

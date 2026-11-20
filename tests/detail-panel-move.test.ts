@@ -16,6 +16,7 @@ it("every «more actions» trigger uses the vertical three dots", () => {
     "src/components/live/live-console.tsx",
     "src/components/editor/meeting-editor.tsx",
     "src/components/editor/detail-panel.tsx",
+    "src/components/shell.tsx",
   ]) {
     const source = read(path);
     expect(source, path).toContain("EllipsisVertical");
