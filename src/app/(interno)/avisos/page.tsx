@@ -64,7 +64,8 @@ export default async function Notices({
     .select("id,kind,assignment_id,meeting_id,payload_json,created_at,read_at")
     .order("created_at", { ascending: false })
     .limit(50);
-  if (result.error) throw new Error("No se pudieron cargar tus notificaciones.");
+  if (result.error)
+    throw new Error("No se pudieron cargar tus notificaciones.");
   const notices = { data: parseNoticeList(result.data) };
   const answerable = [
     ...new Set(
@@ -79,7 +80,8 @@ export default async function Notices({
         .select("id,status,position_id")
         .in("id", answerable)
     : { data: [], error: null };
-  if (statuses.error) throw new Error("No se pudieron cargar tus notificaciones.");
+  if (statuses.error)
+    throw new Error("No se pudieron cargar tus notificaciones.");
   const rows = statuses.data as {
     id: string;
     status: keyof typeof confirmationLabels;

@@ -69,7 +69,9 @@ export function NoticeBell() {
     <Link
       href="/avisos"
       className="notice-bell"
-      aria-label={count ? `Notificaciones: ${count} sin leer` : "Notificaciones"}
+      aria-label={
+        count ? `Notificaciones: ${count} sin leer` : "Notificaciones"
+      }
     >
       <Bell size={20} aria-hidden="true" />
       {!!count && count > 0 && (

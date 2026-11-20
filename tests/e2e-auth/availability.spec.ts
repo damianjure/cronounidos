@@ -62,9 +62,7 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
   await login(page, email);
   // Own availability lives in the «Disponibilidad» tab of «Avisos».
   await page.goto("/respuestas?tab=disponibilidad");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Avisos",
-  );
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Avisos");
   await page.getByLabel("Desde").fill(day);
   await page.getByLabel("Nota (opcional)").fill("Viaje familiar");
   await page.getByRole("button", { name: "Guardar días", exact: true }).click();
