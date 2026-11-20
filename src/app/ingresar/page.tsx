@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AuthForm } from "@/components/auth-form";
 import { supabaseConfig } from "@/lib/env";
 import { OfflineSweep } from "@/components/offline-sweep";
+import { sessionNotice } from "@/lib/session-expired";
 import { SetupNotice } from "@/components/setup-notice";
 // Session-dependent pages must not freeze the unconfigured build state.
 export const dynamic = "force-dynamic";
@@ -21,6 +22,11 @@ export default async function Login({
     <>
       <OfflineSweep />
       {!supabaseConfig() && <SetupNotice />}
+      {sessionNotice(params.aviso) && (
+        <p className="notice" role="status">
+          {sessionNotice(params.aviso)}
+        </p>
+      )}
       {params.error && (
         <p className="notice error" role="alert">
           {params.error === "configuracion"
@@ -38,7 +44,7 @@ export default async function Login({
           )}
         </p>
       )}
-      <AuthForm googleEnabled={googleAuthEnabled()} />
+      <AuthForm googleEnabled={googleAuthEnabled()} returnTo={params.volver} />
     </>
   );
 }

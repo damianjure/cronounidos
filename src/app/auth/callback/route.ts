@@ -1,8 +1,9 @@
 import { revokedOfflineCookies } from "@/lib/offline/identity";
-import { appRedirectUrl } from "@/lib/app-path";
+import { appBasePath, appRedirectUrl } from "@/lib/app-path";
 import { supabaseConfig } from "@/lib/env";
 import { NextResponse, type NextRequest } from "next/server";
 import { serverClient } from "@/lib/supabase/server";
+import { RETURN_COOKIE, afterLoginPath } from "@/lib/session-expired";
 export async function GET(request: NextRequest) {
   const redirect = (url: URL) => {
     const response = NextResponse.redirect(url);
@@ -19,7 +20,16 @@ export async function GET(request: NextRequest) {
   if (code) {
     const c = await serverClient();
     const { error } = await c.auth.exchangeCodeForSession(code);
-    if (!error) return redirect(destination("/inicio"));
+    if (!error) {
+      // F1-19: back to where the person was when the session expired.
+      const back = afterLoginPath(request.cookies.get(RETURN_COOKIE)?.value);
+      const response = redirect(destination(back));
+      response.cookies.delete({
+        name: RETURN_COOKIE,
+        path: appBasePath() || "/",
+      });
+      return response;
+    }
   }
   return redirect(destination("/ingresar?error=enlace"));
 }

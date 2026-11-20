@@ -72,3 +72,49 @@ it("el proxy omite exactamente /api/latido y no otras rutas con ese prefijo", ()
   expect(proxyRuns("/api/otra")).toBe(true);
   expect(proxyRuns("/inicio")).toBe(true);
 });
+
+// F1-19: el proxy avisa a las páginas que la sesión venció (había cookie de
+// sesión y Auth ya no reconoce a la persona) y de qué ruta venía. Las
+// cabeceras las pone solo el proxy: las que traiga el navegador se descartan.
+const forwarded = (response: Response, name: string) =>
+  response.headers.get(`x-middleware-request-${name}`);
+const withCookie = (path: string, headers: Record<string, string>) => {
+  vi.stubEnv("NEXT_PUBLIC_BASE_PATH", "");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.supabase.co");
+  vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "test-publishable");
+  return proxy(new NextRequest(`http://localhost${path}`, { headers }));
+};
+it("sesión vencida: con cookie de sesión y sin usuario, pasa la marca y la ruta", async () => {
+  authError(null);
+  const response = await withCookie("/cronograma/abc?tab=2", {
+    cookie: "sb-proj-auth-token=base64-xyz",
+  });
+  expect(response.status).toBe(200);
+  expect(forwarded(response, "x-crono-expired")).toBe("1");
+  expect(forwarded(response, "x-crono-path")).toBe("/cronograma/abc?tab=2");
+});
+it("sin cookie de sesión (nunca ingresó) no hay marca de vencida", async () => {
+  authError(null);
+  const response = await withCookie("/inicio", {});
+  expect(forwarded(response, "x-crono-expired")).toBeNull();
+});
+it("una marca enviada por el navegador no llega a la página", async () => {
+  authError(null);
+  const response = await withCookie("/inicio", {
+    "x-crono-expired": "1",
+    "x-crono-path": "//evil.example",
+  });
+  expect(forwarded(response, "x-crono-expired")).toBeNull();
+  expect(forwarded(response, "x-crono-path")).toBeNull();
+});
+it("con sesión vigente no hay marca de vencida", async () => {
+  vi.mocked(createServerClient).mockReturnValue({
+    auth: {
+      getUser: async () => ({ data: { user: { id: "u1" } }, error: null }),
+    },
+  } as never);
+  const response = await withCookie("/inicio", {
+    cookie: "sb-proj-auth-token=base64-xyz",
+  });
+  expect(forwarded(response, "x-crono-expired")).toBeNull();
+});
