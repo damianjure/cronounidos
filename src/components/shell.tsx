@@ -10,7 +10,13 @@ import { NoticeBell } from "./notice-bell";
 import { useDisplayMode } from "./display-mode";
 import { RouteArrival } from "./route-arrival";
 import { MenuDismiss } from "./menu-dismiss";
-import { menuGroups, navCrumbs, navigationFor, ownsPath } from "@/lib/nav";
+import {
+  bottomLabel,
+  menuGroups,
+  navCrumbs,
+  navigationFor,
+  ownsPath,
+} from "@/lib/nav";
 import { useNavContext } from "./use-nav-context";
 import { navIcons as icons } from "./nav-icons";
 import { LogoutForm } from "./logout-form";
@@ -193,8 +199,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
           {[
             ...navigation.primary.map((entry) => ({
               ...entry,
-              // The bottom bar has no room for two-line labels.
-              label: entry.key === "personas" ? "Personas" : entry.label,
+              // The bottom bar has no room for long or two-line labels.
+              label: bottomLabel(entry),
               icon: icons[entry.key],
             })),
             { href: "/mas", label: "Más", icon: Ellipsis },

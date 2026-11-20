@@ -60,10 +60,10 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
   const day = "2029-12-16";
 
   await login(page, email);
-  // Own availability lives in the «Disponibilidad» tab of «Respuestas».
+  // Own availability lives in the «Disponibilidad» tab of «Avisos».
   await page.goto("/respuestas?tab=disponibilidad");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Respuestas",
+    "Avisos",
   );
   await page.getByLabel("Desde").fill(day);
   await page.getByLabel("Nota (opcional)").fill("Viaje familiar");

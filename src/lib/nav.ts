@@ -78,8 +78,21 @@ const item = (
   ...(readOnly === undefined ? {} : { readOnly }),
 });
 const inicio = () => item("inicio", "/inicio", "Inicio");
-const respuestas = () => item("respuestas", "/respuestas", "Respuestas");
+const respuestas = () => item("respuestas", "/respuestas", "Avisos");
 const cuenta = () => item("cuenta", "/cuenta", "Mi cuenta");
+
+/**
+ * Short names for the bottom bar, which has five narrow columns: the full
+ * label stays in the side menu, «Más» and the page title.
+ */
+const BOTTOM_LABELS: Partial<Record<NavKey, string>> = {
+  personas: "Personas",
+  cronograma: "Crono",
+  calendario: "Fechas",
+  miArea: "Equipo",
+};
+export const bottomLabel = (entry: Pick<NavItem, "key" | "label">) =>
+  BOTTOM_LABELS[entry.key] ?? entry.label;
 
 /** Admin or Programa Responsable: the roles that replaced Producción. */
 export const isProducer = (

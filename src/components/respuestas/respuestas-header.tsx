@@ -19,10 +19,10 @@ export function RespuestasHeader({
     <>
       <div className="page-heading">
         <div>
-          <h1>Respuestas</h1>
+          <h1>Avisos</h1>
         </div>
       </div>
-      <nav className="admin-tabs respuestas-tabs" aria-label="Respuestas">
+      <nav className="admin-tabs respuestas-tabs" aria-label="Avisos">
         {RESPUESTAS_TABS.map((tab) => {
           const count = counts[tab];
           return (

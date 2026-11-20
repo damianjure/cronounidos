@@ -181,7 +181,7 @@ it("shows the pending number on each tab and opens on Confirmar when it has some
     feedback: [feedbackRequest(false)],
   });
   const html = await render();
-  expect(html).toContain("<h1>Respuestas</h1>");
+  expect(html).toContain("<h1>Avisos</h1>");
   expect(html).toMatch(
     /Confirmar<span class="respuestas-count">[^>]*> pendientes: <\/span>2</,
   );
