@@ -697,3 +697,8 @@ Origen: tres lentes de agentes de solo lectura sobre `git diff 3e232da..HEAD`; n
 - [ ] `my-teams.ts:18` no filtra `teams.active`; `cuenta/page.tsx:125` puede mostrar «También participás en X.» sin lista previa.
 - [ ] Tests débiles: `connectivity.test.ts` (solo regex del efecto `wasReachable`) y `confirmations-page.test.ts` (no verifica `p_meeting` de la reunión por defecto).
 - [ ] **Sospecha sin reproducir** (`change-password-form.tsx:19`): tras un cambio de clave exitoso, ¿el casillero «mostrar contraseña» queda coherente con los campos? Releído en el fuente no se confirma (React re-asigna `checked`), pero no hay DOM real para probarlo: mirarlo en el celular en la segunda pasada.
+
+## Hallazgos de la segunda pasada corta F10 (20/11/2026, build 165eb3c, Brave Android)
+- [ ] **«Subir/Bajar» no se ve en el celular** (`globals.css:2200-2220`): en móvil (≤1023 px) `.block-move-menu` queda recortado a 1 px salvo con foco, así que solo lo alcanzan teclado y TalkBack. Tocar el asa no abre nada. La decisión del propietario (opción C) decía «un menú que se abre desde el bloque»: decidir si debe ser visible al toque (p. ej. un botón «⋯» en el bloque) o si basta con arrastrar en táctil.
+- [ ] **Cerrar «Agregar actividad» con la «X» usa un `confirm` nativo del navegador** («¿Descartar los cambios de esta actividad?»), no el diálogo propio de la app. Captura 627.
+- [x] Verificado en el celular: el menú «⋯» de la última tarjeta de /cronograma abre hacia arriba y se ve completo (captura 625); el editor no muestra flechas, solo el asa (626).
