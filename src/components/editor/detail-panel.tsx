@@ -2,13 +2,7 @@
 import { appPath } from "@/lib/app-path";
 import { type Dispatch, type SetStateAction, useState } from "react";
 import { toast } from "sonner";
-import {
-  ArrowDown,
-  ArrowUp,
-  EllipsisVertical,
-  Trash2,
-  Copy,
-} from "lucide-react";
+import { EllipsisVertical, Trash2, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useReasonPrompt } from "@/components/ui/reason-dialog";
@@ -70,7 +64,6 @@ export function DetailPanel({
   detailTab,
   edit,
   editSub,
-  moveBlock,
   person,
   requestDelete,
   role,
@@ -110,8 +103,6 @@ export function DetailPanel({
     index: number,
     patch: Partial<EditorBlock["subactivities"][number]>,
   ) => void;
-  /** Moves the open block up (-1) or down (+1) in the schedule. */
-  moveBlock: (offset: number) => void;
   person: string;
   requestDelete: (key: string) => void;
   role: string;
@@ -136,10 +127,6 @@ export function DetailPanel({
     setNoticeKey(active?.clientKey);
     setTemplateState({ status: "idle" });
   }
-  const blockIndex = active
-    ? snapshot.blocks.findIndex((b) => b.clientKey === active.clientKey)
-    : -1;
-  const blockCount = snapshot.blocks.length;
   return (
     <section className="panel block-detail" data-active-tab={detailTab}>
       {active ? (
@@ -151,27 +138,6 @@ export function DetailPanel({
                 <EllipsisVertical size={20} aria-hidden="true" />
               </summary>
               <div className="block-menu-panel">
-                {/* The touch way to reorder: the row only carries the drag handle. */}
-                <Button
-                  disabled={busy || blockIndex <= 0}
-                  variant="ghost"
-                  aria-label={`Mover ${active.name} arriba`}
-                  onClick={() => moveBlock(-1)}
-                >
-                  <ArrowUp size={16} />
-                  Subir
-                </Button>
-                <Button
-                  disabled={
-                    busy || blockIndex < 0 || blockIndex >= blockCount - 1
-                  }
-                  variant="ghost"
-                  aria-label={`Mover ${active.name} abajo`}
-                  onClick={() => moveBlock(1)}
-                >
-                  <ArrowDown size={16} />
-                  Bajar
-                </Button>
                 <Button
                   disabled={busy}
                   variant="ghost"

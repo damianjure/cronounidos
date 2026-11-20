@@ -1005,3 +1005,7 @@ Decididas por el propietario al cerrar la pasada. Se aplican en una tanda poster
 
 ## Nombres de la barra de abajo y de Avisos — 20/11/2026
 Decididos por el propietario tras ver la barra a letra muy grande en el celular (etiquetas cortadas con elipsis). **«Respuestas» pasa a llamarse «Avisos»** (menú, barra, título y encabezado de `/respuestas`) y **el actual «Avisos» pasa a «Notificaciones»** (campana, `/avisos`, «Más», mensajes). Las direcciones (`/respuestas`, `/avisos`) y los textos «Respuestas guardadas.» (respuestas de confirmación) no cambian. En la barra de abajo, y solo ahí, nombres cortos: Cronograma → **Crono**, Calendario → **Fechas**, Mi equipo → **Equipo** (`bottomLabel` en `src/lib/nav.ts`); «Inicio», «Avisos», «Personas», «En vivo» y «Más» quedan igual. Reemplaza lo dicho sobre «Respuestas» en «Menú y barra de abajo (aprobado)».
+
+## Mover actividades: Subir/Bajar fuera del detalle — 20/11/2026
+
+El propietario probó «Subir/Bajar» dentro del «⋯» del detalle de la actividad y lo descartó: la hoja de detalle tapa la lista, no se ve el movimiento y no tiene lógica ahí. Se retiró del detalle. Mover una actividad queda solo con el asa de arrastre (y la alternativa de teclado). Los tres puntos de los menús de acciones siguen siendo verticales.

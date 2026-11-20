@@ -1287,9 +1287,6 @@ export function MeetingEditor({
             detailTab={detailTab}
             edit={edit}
             editSub={editSub}
-            moveBlock={(offset) => {
-              if (active) void move(active.clientKey, offset);
-            }}
             person={person}
             requestDelete={requestDelete}
             role={role}

@@ -643,7 +643,7 @@ Se hace **después** de mergear y desplegar en local las tandas de arreglos (T1�
 - [ ] Cancelar con texto en todos los diálogos de confirmar/eliminar (F5-11, F4-05, F9-15).
 - [ ] Atrás con cada menú y modal: cierra el menú o el diálogo sin salir de la pantalla ni deshacer una navegación (T1: F9-04, F9-05, F9-12, F7-12); diálogo abierto dentro de la hoja de detalle.
 - [ ] Aviso de falta de conexión en formularios y en el vivo con el servidor caído (F6-08, F7-15).
-- [ ] Editor: menú «Subir/Bajar» (con lector de pantalla, primero y último bloque deshabilitados), asa de arrastre intacta, aviso al guardar plantilla de bloque (F9-07), esqueleto propio del editor (F9-09), doble guardado.
+- [ ] Editor: asa de arrastre intacta y alternativa de teclado de mover (el «Subir/Bajar» del detalle se retiró el 20/11), aviso al guardar plantilla de bloque (F9-07), esqueleto propio del editor (F9-09), doble guardado.
 - [ ] Barra inferior de 5 columnas con letra grande, sin cortar «Más» (F8-04); editor a 133 % y 200 % con título completo y botones enteros (F8-03, F8-05); «AHORA» en una línea (F7-14); botones de 44 px solo donde se aprobó (F9-11).
 - [ ] Borradores de notas y pedidos: se conservan tras un `?error=` y se barren al cerrar sesión; selector de pedidos sin reuniones cerradas (F6-03, F6-05).
 - [ ] Menú «⋯» de reuniones en `/cronograma`: se abre hacia arriba cuando no entra por abajo.
@@ -660,7 +660,7 @@ Se hace **después** de mergear y desplegar en local las tandas de arreglos (T1�
 - [ ] Plantilla de invitación corregida en local (`invite.html`) y canje de la invitación (F1-01), después de pegarla en el Supabase real.
 
 ### C. Con el propietario en mano
-- [ ] TalkBack (S31) sobre el menú «Subir/Bajar» nuevo, `/inicio` y el editor.
+- [ ] TalkBack (S31) sobre el menú «⋯» vertical, `/inicio` y el editor.
 - [ ] Rotación con el sensor (la primera pasada solo forzó `user_rotation`); atrás real con las apps de Spotify y YouTube ya probado el 19/11.
 - [ ] iPhone/Safari (E12): S14, S17, S22, S24, S28 y PWA en pantalla de inicio.
 
@@ -687,7 +687,7 @@ Resuelto en esa rama (tests puros y regex; falta verlo en el teléfono):
 - Menú de mover: foco de vuelta al botón del bloque, anuncio de posición, oculto con un solo bloque.
 - Mensajes de envío de formularios con borrador: «Revisá tu conexión» solo si falló la red; si no, «problema nuestro».
 
-**Falta verificar en el teléfono:** atrás con hoja + «⋯» + «Eliminar»; atrás tras confirmar «Publicar»; «Cronograma»/«Personas» a 100/133/200 %; último bloque sobre la barra de acciones a 200 %; pestañas de reunión a 200 %; botones de `/mi-area` y de diálogos; borrador de notas sin red; foco tras «Subir/Bajar».
+**Falta verificar en el teléfono:** atrás con hoja + «⋯» + «Eliminar»; atrás tras confirmar «Publicar»; «Cronograma»/«Personas» a 100/133/200 %; último bloque sobre la barra de acciones a 200 %; pestañas de reunión a 200 %; botones de `/mi-area` y de diálogos; borrador de notas sin red.
 
 ## Hallazgos menores de la revisión de la ola 2 (19/11/2026, sin verificar en dispositivo)
 Origen: tres lentes de agentes de solo lectura sobre `git diff 3e232da..HEAD`; no es el recibo nativo.
@@ -699,7 +699,7 @@ Origen: tres lentes de agentes de solo lectura sobre `git diff 3e232da..HEAD`; n
 - [ ] **Sospecha sin reproducir** (`change-password-form.tsx:19`): tras un cambio de clave exitoso, ¿el casillero «mostrar contraseña» queda coherente con los campos? Releído en el fuente no se confirma (React re-asigna `checked`), pero no hay DOM real para probarlo: mirarlo en el celular en la segunda pasada.
 
 ## Hallazgos de la segunda pasada corta F10 (20/11/2026, build 165eb3c, Brave Android)
-- [ ] **«Subir/Bajar» no se ve en el celular** (`globals.css:2200-2220`): en móvil (≤1023 px) `.block-move-menu` queda recortado a 1 px salvo con foco, así que solo lo alcanzan teclado y TalkBack. Tocar el asa no abre nada. La decisión del propietario (opción C) decía «un menú que se abre desde el bloque»: decidir si debe ser visible al toque (p. ej. un botón «⋯» en el bloque) o si basta con arrastrar en táctil.
+- [ ] **Mover una actividad en el celular: solo arrastrando.** El 20/11 el propietario probó «Subir/Bajar» dentro del «⋯» del detalle y lo descartó («no tiene ninguna lógica ahí»: la hoja tapa la lista y no se ve el movimiento); se retiró y quedó solo el asa de arrastre. Abierto: arrastrar en táctil es incómodo; alternativas que ofreció la sesión (no elegidas): «⋯» o flechas en cada fila. Antecedente: **«Subir/Bajar» no se ve en el celular** (`globals.css:2200-2220`): en móvil (≤1023 px) `.block-move-menu` queda recortado a 1 px salvo con foco, así que solo lo alcanzan teclado y TalkBack. Tocar el asa no abre nada. La decisión del propietario (opción C) decía «un menú que se abre desde el bloque»: decidir si debe ser visible al toque (p. ej. un botón «⋯» en el bloque) o si basta con arrastrar en táctil.
 - [ ] **Cerrar «Agregar actividad» con la «X» usa un `confirm` nativo del navegador** («¿Descartar los cambios de esta actividad?»), no el diálogo propio de la app. Captura 627.
 - [x] Verificado en el celular: el menú «⋯» de la última tarjeta de /cronograma abre hacia arriba y se ve completo (captura 625); el editor no muestra flechas, solo el asa (626).
 - [x] Verificado en el celular (20/11): el botón primario del diálogo «¿Cancelar esta reunión?» ejecuta la acción y muestra «Reunión cancelada…» (corrección `caa5ec6`, captura 630). Consecuencia: la reunión «Ensayo a 2 días» del fixture local quedó cancelada; para repetir pruebas hace falta `supabase db reset --local` + fixture.

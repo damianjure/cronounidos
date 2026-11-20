@@ -4,23 +4,10 @@ import { expect, it } from "vitest";
 const read = (path: string) => readFileSync(path, "utf8");
 
 // There is no DOM in this suite, so the wiring is pinned on the source.
-it("the activity detail menu offers Subir and Bajar, disabled at the ends", () => {
+it("the activity detail menu does not reorder: moving is by drag handle only", () => {
   const panel = read("src/components/editor/detail-panel.tsx");
-  expect(panel).toContain("aria-label={`Mover ${active.name} arriba`}");
-  expect(panel).toContain("aria-label={`Mover ${active.name} abajo`}");
-  expect(panel).toMatch(/onClick=\{\(\) => moveBlock\(-1\)\}/);
-  expect(panel).toMatch(/onClick=\{\(\) => moveBlock\(1\)\}/);
-  expect(panel).toMatch(/blockIndex <= 0/);
-  expect(panel).toMatch(/blockIndex >= blockCount - 1/);
-  expect(panel).toMatch(/>\s*Subir\s*</);
-  expect(panel).toMatch(/>\s*Bajar\s*</);
-});
-
-it("the editor hands the open block's move to the detail panel", () => {
-  const editor = read("src/components/editor/meeting-editor.tsx");
-  expect(editor).toMatch(
-    /moveBlock=\{\(offset\) => \{\s*if \(active\) void move\(active\.clientKey, offset\);/,
-  );
+  expect(panel).not.toContain("moveBlock");
+  expect(panel).not.toMatch(/>\s*(Subir|Bajar)\s*</);
 });
 
 it("every «more actions» trigger uses the vertical three dots", () => {
