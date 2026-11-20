@@ -81,7 +81,46 @@ it("every reason a link can fail has a message that tells the person what to do"
     "suspended",
     "identity_conflict",
     "already_member",
+    "offer_pending",
   ])
     expect(linkJoinMessage(reason).length).toBeGreaterThan(10);
+  // F1-18: el aviso decidido el 19/11/2026.
+  expect(linkJoinMessage("offer_pending")).toMatch(
+    /^Ya hay una oferta pendiente para esta persona/,
+  );
   expect(linkJoinMessage("algo-raro")).toMatch(/no pudimos/i);
+});
+
+// F1-18: una oferta rechazada no puede mostrarse como «Aceptada».
+it("una invitación aprobada cuyas ofertas se rechazaron figura «Rechazada», no «Aceptada»", () => {
+  const approved = { status: "approved", expires_at: past };
+  expect(stateLabel.rejected).toBe("Rechazada");
+  expect(emailInvitationState(approved, now, ["rejected"])).toBe("rejected");
+  expect(emailInvitationState(approved, now, ["rejected", "cancelled"])).toBe(
+    "rejected",
+  );
+  // Basta una aceptada, o ninguna oferta (acceso directo): sigue «Aceptada».
+  expect(emailInvitationState(approved, now, ["rejected", "accepted"])).toBe(
+    "accepted",
+  );
+  expect(emailInvitationState(approved, now, [])).toBe("accepted");
+  expect(emailInvitationState(approved, now)).toBe("accepted");
+  // Las demás no cambian.
+  expect(
+    emailInvitationState({ status: "pending", expires_at: future }, now, [
+      "rejected",
+    ]),
+  ).toBe("pending");
+});
+
+it("un enlace canjeado cuya oferta se rechazó figura «Rechazada»", () => {
+  const redeemed = {
+    redeemed_at: past,
+    cancelled_at: null,
+    expires_at: future,
+  };
+  expect(memberLinkState(redeemed, now, ["rejected"])).toBe("rejected");
+  expect(memberLinkState(redeemed, now, ["accepted"])).toBe("accepted");
+  expect(memberLinkState(redeemed, now, ["pending"])).toBe("accepted");
+  expect(memberLinkState(redeemed, now)).toBe("accepted");
 });

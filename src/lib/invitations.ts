@@ -1,10 +1,11 @@
 // Invitation states and the one-use member link, shared by the screens.
 export type InvitationState =
-  "pending" | "accepted" | "expired" | "cancelled" | "draft";
+  "pending" | "accepted" | "rejected" | "expired" | "cancelled" | "draft";
 
 export const stateLabel: Record<InvitationState, string> = {
   pending: "Pendiente",
   accepted: "Aceptada",
+  rejected: "Rechazada",
   expired: "Vencida",
   cancelled: "Cancelada",
   draft: "Sin invitar todavía",
@@ -14,11 +15,23 @@ export const stateLabel: Record<InvitationState, string> = {
 export const DELIVERY_NOTE =
   "El estado no confirma que el correo haya llegado a la persona.";
 
+/**
+ * F1-18: the request or the link is «approved»/«redeemed» as soon as the person
+ * signs in, but each team is an offer they may reject. When they answered and
+ * accepted none, it reads «Rechazada», never «Aceptada».
+ */
+function answered(offers: readonly string[] | undefined): InvitationState {
+  return offers?.includes("rejected") && !offers.includes("accepted")
+    ? "rejected"
+    : "accepted";
+}
+
 export function emailInvitationState(
   row: { status: string; expires_at: string | null },
   now = new Date(),
+  offers?: readonly string[],
 ): InvitationState {
-  if (row.status === "approved") return "accepted";
+  if (row.status === "approved") return answered(offers);
   if (row.status === "cancelled") return "cancelled";
   if (row.status === "pending")
     return row.expires_at && new Date(row.expires_at) < now
@@ -34,8 +47,9 @@ export function memberLinkState(
     expires_at: string;
   },
   now = new Date(),
+  offers?: readonly string[],
 ): InvitationState {
-  if (row.redeemed_at) return "accepted";
+  if (row.redeemed_at) return answered(offers);
   if (row.cancelled_at) return "cancelled";
   return new Date(row.expires_at) < now ? "expired" : "pending";
 }
@@ -63,6 +77,9 @@ const joinMessages: Record<string, string> = {
   needs_name:
     "Antes de unirte, completá tu nombre en «Tus datos». El enlace no se usó.",
   already_member: "Ya sos parte de este equipo. El enlace no se usó.",
+  // F1-18: la persona ya tiene una oferta pendiente de ese equipo.
+  offer_pending:
+    "Ya hay una oferta pendiente para esta persona: respondela en Inicio. El enlace no se usó.",
 };
 export function linkJoinMessage(reason: string | undefined) {
   return (

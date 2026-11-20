@@ -402,3 +402,40 @@ it("a decline without reason reads as null in the list and the history; anon can
     await db.exec("reset role");
   }
 });
+
+// F2-14: the daily reminder counts «today» in Buenos Aires (UTC-3), like its
+// sister functions, not in UTC. 22:00 on 8/12 there is already 9/12 in UTC.
+describe("reminders use the Buenos Aires day (F2-14)", () => {
+  const AT_22_ART = "2026-12-09T01:00:00Z"; // 22:00 of 2026-12-08 in Buenos Aires
+  const fixed = (n: number, date: string) => {
+    const m = id(600 + n),
+      rev = id(610 + n),
+      pos = id(620 + n),
+      asg = id(630 + n);
+    return {
+      asg,
+      sql: `insert into public.meetings(id,org_id,title,date,start_local_time) values('${m}','${org}','Fija ${date}','${date}','10:00');
+insert into public.meeting_revisions(id,org_id,meeting_id,revision,created_by,scheduled_start,title,local_date,start_local_time) values('${rev}','${org}','${m}',1,'${id(3)}','${date}T13:00:00Z','Fija ${date}','${date}','10:00');
+update public.meeting_revisions set published_at=now() where id='${rev}';
+update public.meetings set published_revision_id='${rev}',status='published' where id='${m}';
+insert into public.meeting_required_positions(id,org_id,meeting_id,team_id,role_id,priority) values('${pos}','${org}','${m}','${team}','${role}','critical');
+insert into public.assignments(id,org_id,meeting_id,position_id,person_id) values('${asg}','${org}','${m}','${pos}','${ana}');`,
+    };
+  };
+  it("reminds up to three Buenos Aires days ahead and not four", async () => {
+    const edge = fixed(2, "2026-12-11"); // ART today + 3: still inside
+    const far = fixed(3, "2026-12-12"); // ART today + 4: outside (UTC would include it)
+    await db.exec(edge.sql + far.sql);
+    await db.exec(`select private.send_assignment_reminders('${AT_22_ART}')`);
+    const got = (await kinds(4, "reminder_pending")).map(
+      (r) => r.assignment_id,
+    );
+    expect(got).toContain(edge.asg);
+    expect(got).not.toContain(far.asg);
+  });
+  it("the job without argument keeps working", async () => {
+    await expect(
+      db.exec("select private.send_assignment_reminders()"),
+    ).resolves.toBeDefined();
+  });
+});
