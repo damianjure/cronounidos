@@ -627,6 +627,8 @@ El aviso gris de abajo («Chrome está cargando marcas…») es de Chrome por la
 | `622-f9-s10-notas-teclado-campo-abajo.png` | Resp. Programa (rprog) | local | S10: «Nueva nota» con teclado, campo y botón visibles |
 | `623-f8-s11-editor-horizontal-oscuro-guardar-plantilla.jpg` | Resp. Programa (rprog), a mano por el propietario | local | S11: editor en horizontal y modo oscuro; barra «⋯ / Guardar ahora / Publicar» más barra inferior ocupan ~1/3 del alto |
 | `624-f8-s11-editor-horizontal-oscuro-actividades.jpg` | Resp. Programa (rprog), a mano por el propietario | local | S11: lista de actividades en horizontal con asa de arrastre; queda ~2/3 del alto para el contenido |
+| `625-f10-cronograma-menu-puntos-abre-arriba.png` | Resp. Programa (rprog), Brave Android, oscuro | local, build de main 165eb3c | F10 bloque A: menú «⋯» de la última tarjeta de /cronograma abre hacia arriba y se ve completo (antes quedaba cortado al fondo de la lista) |
+| `626-f10-editor-sin-flechas-barra-inferior.png` | Resp. Programa (rprog), Brave Android, oscuro | local, build de main 165eb3c | F10 bloque A: editor de «Ensayo de mañana» (1 bloque): sin flechas visibles, solo asa de arrastre; barra inferior «⋯ / Guardar ahora / Publicar» |
 
 ## Capturas locales (45 en adelante): cómo se tomaron y qué se verificó
 
