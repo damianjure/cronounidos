@@ -15,14 +15,15 @@
 --    pending offer for.
 -- Additive: functions are re-created from their CURRENT text (pg_get_functiondef)
 -- so parameters, security definer, search_path, owner and grants stay as they
--- are; every replacement must apply or the migration fails.
+-- are; every replacement must apply exactly once (one function with that name
+-- and argument count, one occurrence of the anchor) or the migration fails.
 -- The history says «Rechazada» through the app (no data change needed).
 
 do $do$
 declare r record; fid oid; def text; patched text;
 begin
   for r in select * from (values
-    ('public', 'respond_invitation_offer',
+    ('public', 'respond_invitation_offer', 2,
       $a$  select * into o from public.invitation_team_offers where id = p_offer for update;
 $a$,
       $a$  perform 1 from public.invitation_team_offers g
@@ -31,21 +32,21 @@ $a$,
     order by g.id for update;
   select * into o from public.invitation_team_offers where id = p_offer for update;
 $a$),
-    ('public', 'respond_invitation_offer',
+    ('public', 'respond_invitation_offer', 2,
       $a$    update public.invitation_team_offers set status = 'rejected', responded_by = auth.uid(), responded_at = now() where id = o.id;
 $a$,
       $a$    update public.invitation_team_offers set status = 'rejected', responded_by = auth.uid(), responded_at = now() where id = o.id;
     update public.invitation_team_offers set status = 'rejected', responded_by = auth.uid(), responded_at = now()
      where user_id = o.user_id and org_id = o.org_id and team_id = o.team_id and status = 'pending' and id <> o.id;
 $a$),
-    ('public', 'respond_invitation_offer',
+    ('public', 'respond_invitation_offer', 2,
       $a$  update public.invitation_team_offers set status = 'accepted', responded_by = auth.uid(), responded_at = now() where id = o.id;
 $a$,
       $a$  update public.invitation_team_offers set status = 'accepted', responded_by = auth.uid(), responded_at = now() where id = o.id;
   update public.invitation_team_offers set status = 'cancelled'
    where user_id = o.user_id and org_id = o.org_id and team_id = o.team_id and status = 'pending' and id <> o.id;
 $a$),
-    ('public', 'redeem_member_link',
+    ('public', 'redeem_member_link', 1,
       $a$  v_person := prof.person_id;
 $a$,
       $a$  if exists(select 1 from public.invitation_team_offers
@@ -56,7 +57,7 @@ $a$,
 
   v_person := prof.person_id;
 $a$),
-    ('private', 'create_offers_for_request',
+    ('private', 'create_offers_for_request', 1,
       $a$  from jsonb_array_elements(r.area_levels) e
 $a$,
       $a$  from jsonb_array_elements(r.area_levels) e
@@ -65,15 +66,17 @@ $a$,
      where p.user_id = r.user_id and p.org_id = r.org_id and p.team_id = (e ->> 'team')::uuid
        and p.status = 'pending' and p.expires_at > now())
 $a$)
-  ) as v(sch, fname, old_text, new_text)
+  ) as v(sch, fname, nargs, old_text, new_text)
   loop
     select p.oid into fid from pg_catalog.pg_proc p
       join pg_catalog.pg_namespace n on n.oid = p.pronamespace
-      where n.nspname = r.sch and p.proname = r.fname;
+      where n.nspname = r.sch and p.proname = r.fname and p.pronargs = r.nargs;
     if fid is null then raise exception '%.%: function not found', r.sch, r.fname; end if;
     def := pg_catalog.pg_get_functiondef(fid);
+    if (length(def) - length(replace(def, r.old_text, ''))) <> length(r.old_text) then
+      raise exception '%.%: anchor must appear exactly once (%)', r.sch, r.fname, left(r.old_text, 40);
+    end if;
     patched := replace(def, r.old_text, r.new_text);
-    if patched = def then raise exception '%.%: anchor not found (%)', r.sch, r.fname, left(r.old_text, 40); end if;
     execute patched;
   end loop;
 end

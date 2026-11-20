@@ -9,6 +9,7 @@ import { historyRows } from "@/lib/invitation-history";
 import {
   DELIVERY_NOTE,
   emailInvitationState,
+  offerStatusesById,
   stateLabel,
 } from "@/lib/invitations";
 
@@ -77,13 +78,12 @@ export async function Invitaciones({
   );
   const history = historyRows.safeParse(historyResult.data ?? []);
   // F1-18: what each team offer of an invitation became (decides «Rechazada»).
-  const offerStatuses = new Map<string, string[]>();
-  for (const h of history.success ? history.data : [])
-    if (h.offer_status)
-      offerStatuses.set(h.request_id, [
-        ...(offerStatuses.get(h.request_id) ?? []),
-        h.offer_status,
-      ]);
+  const offerStatuses = offerStatusesById(
+    (history.success ? history.data : []).map((h) => ({
+      id: h.request_id,
+      status: h.offer_status,
+    })),
+  );
   const teamName = (teamId: string | null) =>
     teams.find((t) => t.id === teamId)?.name ?? "Equipo";
   return (

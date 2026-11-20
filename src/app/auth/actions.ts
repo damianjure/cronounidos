@@ -254,15 +254,18 @@ export async function googleSignIn(
     return failed;
   }
   if (!destination) return failed;
-  // F1-19: the path to come back to survives the trip to Google in a short cookie.
+  // F1-19: the path to come back to survives the trip to Google in a short
+  // cookie. Without a path, a leftover one from an abandoned attempt is cleared.
   const volver = afterLoginPath(form.get("volver"));
+  const jar = await cookies();
   if (volver !== "/inicio")
-    (await cookies()).set(RETURN_COOKIE, volver, {
+    jar.set(RETURN_COOKIE, volver, {
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
       maxAge: 600,
       path: appBasePath() || "/",
     });
+  else jar.delete({ name: RETURN_COOKIE, path: appBasePath() || "/" });
   redirect(destination);
 }

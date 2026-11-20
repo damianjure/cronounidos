@@ -20,6 +20,16 @@ export const DELIVERY_NOTE =
  * signs in, but each team is an offer they may reject. When they answered and
  * accepted none, it reads «Rechazada», never «Aceptada».
  */
+/** Groups offer statuses by the invitation (request or link) they belong to. */
+export function offerStatusesById(
+  rows: readonly { id: string | null; status: string | null }[],
+) {
+  const byId = new Map<string, string[]>();
+  for (const { id, status } of rows)
+    if (id && status) byId.set(id, [...(byId.get(id) ?? []), status]);
+  return byId;
+}
+
 function answered(offers: readonly string[] | undefined): InvitationState {
   return offers?.includes("rejected") && !offers.includes("accepted")
     ? "rejected"

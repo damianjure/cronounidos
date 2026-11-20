@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   cookieSet: vi.fn(),
   cookieDelete: vi.fn(),
   cookieGet: vi.fn(() => ({ value: "1" })),
+  headerGet: vi.fn(),
   getUser: vi.fn(),
   from: vi.fn(),
   rpc: vi.fn(),
@@ -20,6 +21,7 @@ const mocks = vi.hoisted(() => ({
   }),
 }));
 vi.mock("next/headers", () => ({
+  headers: async () => ({ get: mocks.headerGet }),
   cookies: async () => ({
     set: mocks.cookieSet,
     get: mocks.cookieGet,
@@ -1106,4 +1108,88 @@ it("una cuenta sin fila de perfil queda pendiente, no rompe la página (AUTH-2)"
     return q;
   });
   expect(await accessContext()).toMatchObject({ state: "pending" });
+});
+
+// F1-19: sesión vencida y vuelta a donde estaba (comportamiento, no fuente).
+it("sesión vencida: requireAccess manda al aviso con la ruta de origen", async () => {
+  mocks.getUser.mockResolvedValue({ data: { user: null }, error: null });
+  mocks.headerGet.mockImplementation((name: string) =>
+    name === "x-crono-expired"
+      ? "1"
+      : name === "x-crono-path"
+        ? "/calendario?mes=12"
+        : null,
+  );
+  await expect(requireAccess()).rejects.toThrow(
+    "redirect:/ingresar?aviso=sesion&volver=%2Fcalendario%3Fmes%3D12",
+  );
+});
+it("quien nunca ingresó va al login sin aviso aunque traiga una ruta", async () => {
+  mocks.getUser.mockResolvedValue({ data: { user: null }, error: null });
+  mocks.headerGet.mockImplementation((name: string) =>
+    name === "x-crono-path" ? "/calendario" : null,
+  );
+  await expect(requireAccess()).rejects.toThrow("redirect:/ingresar");
+});
+it("el ingreso con correo vuelve a la ruta guardada y descarta las inseguras", async () => {
+  const back = (volver: string) => {
+    const f = form();
+    f.set("volver", volver);
+    return authAction("login", { message: "" }, f);
+  };
+  await expect(back("/calendario?mes=12")).rejects.toThrow(
+    "redirect:/calendario?mes=12",
+  );
+  await expect(back("//evil.example")).rejects.toThrow("redirect:/inicio");
+  await expect(back("https://evil.example")).rejects.toThrow(
+    "redirect:/inicio",
+  );
+});
+it("Google guarda la ruta de vuelta en una cookie corta y, sin ruta, borra una vieja", async () => {
+  vi.stubEnv("GOOGLE_AUTH_ENABLED", "true");
+  mocks.oauth.mockResolvedValue({
+    data: {
+      url: "https://example.supabase.co/auth/v1/authorize?provider=google",
+    },
+    error: null,
+  });
+  const f = new FormData();
+  f.set("volver", "/calendario");
+  await expect(googleSignIn({ message: "" }, f)).rejects.toThrow("redirect:");
+  expect(mocks.cookieSet).toHaveBeenCalledWith(
+    "crono-volver",
+    "/calendario",
+    expect.objectContaining({ httpOnly: true, maxAge: 600 }),
+  );
+  mocks.cookieSet.mockClear();
+  await expect(googleSignIn({ message: "" }, new FormData())).rejects.toThrow(
+    "redirect:",
+  );
+  expect(mocks.cookieSet).not.toHaveBeenCalledWith(
+    "crono-volver",
+    expect.anything(),
+    expect.anything(),
+  );
+  expect(mocks.cookieDelete).toHaveBeenCalledWith(
+    expect.objectContaining({ name: "crono-volver" }),
+  );
+});
+it("el callback de Google vuelve a la ruta guardada y borra la cookie", async () => {
+  mocks.exchangeCode.mockResolvedValue({ error: null });
+  const request = new NextRequest("http://localhost/auth/callback?code=fake", {
+    headers: { cookie: "crono-volver=%2Fcalendario" },
+  });
+  const response = await callback(request);
+  expect(response.headers.get("location")).toBe(
+    "https://chrono.example.invalid/calendario",
+  );
+  expect(response.cookies.get("crono-volver")?.value).toBe("");
+  const unsafe = await callback(
+    new NextRequest("http://localhost/auth/callback?code=fake", {
+      headers: { cookie: "crono-volver=%2F%2Fevil.example" },
+    }),
+  );
+  expect(unsafe.headers.get("location")).toBe(
+    "https://chrono.example.invalid/inicio",
+  );
 });

@@ -26,10 +26,12 @@ export async function proxy(request: NextRequest) {
     canonical.search = request.nextUrl.search;
     return NextResponse.redirect(canonical, 308);
   }
-  let response = NextResponse.next({ request });
+  // Cookies Auth asks to set; applied once, to the one response built at the end.
+  const authCookies: { name: string; value: string; options?: object }[] = [];
   // F1-19: the pages learn from here (never from the browser) that the session
   // expired and which path the person was on.
   let expired = false;
+  let revokeOffline = false;
   const c = supabaseConfig();
   if (c) {
     const supabase = createServerClient(c.url, c.key, {
@@ -38,10 +40,7 @@ export async function proxy(request: NextRequest) {
         getAll: () => request.cookies.getAll(),
         setAll: (values) => {
           values.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request });
-          values.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options),
-          );
+          authCookies.push(...values);
         },
       },
     });
@@ -59,10 +58,11 @@ export async function proxy(request: NextRequest) {
       !authUnavailable(error) &&
       hasAuthCookie(request.cookies.getAll());
     const marker = request.cookies.get(offlineIdentityCookie().name)?.value;
-    if (marker && (!user || !marker.startsWith(`${user.id}:`)))
-      revokedOfflineCookies().forEach((cookie) => response.cookies.set(cookie));
-  } else if (request.cookies.has(offlineIdentityCookie().name)) {
-    revokedOfflineCookies().forEach((cookie) => response.cookies.set(cookie));
+    revokeOffline = Boolean(
+      marker && (!user || !marker.startsWith(`${user.id}:`)),
+    );
+  } else {
+    revokeOffline = request.cookies.has(offlineIdentityCookie().name);
   }
   const headers = new Headers(request.headers);
   headers.delete(EXPIRED_HEADER);
@@ -71,10 +71,14 @@ export async function proxy(request: NextRequest) {
     headers.set(EXPIRED_HEADER, "1");
     headers.set(PATH_HEADER, request.nextUrl.pathname + request.nextUrl.search);
   }
-  const final = NextResponse.next({ request: { headers } });
-  response.cookies.getAll().forEach((cookie) => final.cookies.set(cookie));
-  final.headers.set("Cache-Control", "private, no-store, max-age=0");
-  return final;
+  const response = NextResponse.next({ request: { headers } });
+  authCookies.forEach(({ name, value, options }) =>
+    response.cookies.set(name, value, options),
+  );
+  if (revokeOffline)
+    revokedOfflineCookies().forEach((cookie) => response.cookies.set(cookie));
+  response.headers.set("Cache-Control", "private, no-store, max-age=0");
+  return response;
 }
 export const config = {
   matcher: [

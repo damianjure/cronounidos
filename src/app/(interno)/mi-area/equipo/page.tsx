@@ -21,7 +21,11 @@ import {
   type LinkRow,
   type RosterPerson,
 } from "@/components/team-invitations";
-import { emailInvitationState, memberLinkState } from "@/lib/invitations";
+import {
+  emailInvitationState,
+  memberLinkState,
+  offerStatusesById,
+} from "@/lib/invitations";
 import {
   authorizeProgramTeam,
   createProgramTeam,
@@ -109,14 +113,12 @@ export default async function AreaTeam({
       .eq("org_id", a.orgId)
       .eq("team_id", area.teamId),
   ]);
-  const offerStatuses = new Map<string, string[]>();
-  for (const o of offersRead.error ? [] : (offersRead.data ?? [])) {
-    const key = (o.request_id ?? o.link_id) as string;
-    offerStatuses.set(key, [
-      ...(offerStatuses.get(key) ?? []),
-      o.status as string,
-    ]);
-  }
+  const offerStatuses = offerStatusesById(
+    (offersRead.error ? [] : (offersRead.data ?? [])).map((o) => ({
+      id: (o.request_id ?? o.link_id) as string | null,
+      status: o.status as string | null,
+    })),
+  );
   const fullName = (p: unknown) => {
     const x = (Array.isArray(p) ? p[0] : p) as {
       first_name?: string;
