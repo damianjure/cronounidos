@@ -394,7 +394,7 @@ describe("offer dedupe: who invited is told (owner decision 20/11/2026)", () => 
     expect(got[0]).toMatchObject({
       person: "Persona D16",
       team: expect.any(String),
-      outcome: "accepted",
+      outcome: "closed",
     });
     expect(Object.keys(got[0]).sort()).toEqual(
       ["date", "outcome", "person", "team", "title"].sort(),
@@ -430,6 +430,38 @@ describe("offer dedupe: who invited is told (owner decision 20/11/2026)", () => 
 });
 
 describe("offer dedupe: access and history", () => {
+  it("the duplicate-closing helper is private and the new notice is read only by its recipient", async () => {
+    for (const role of ["anon", "authenticated"])
+      expect(
+        (
+          await w.db.query<{ ok: boolean }>(
+            `select has_function_privilege('${role}','private.close_duplicate_offers(uuid,boolean)','execute') ok`,
+          )
+        ).rows[0].ok,
+        role,
+      ).toBe(false);
+    await expect(
+      w.as(U.admin, `select private.close_duplicate_offers('${id(1)}', true)`),
+    ).rejects.toThrow(/permission denied/);
+    // Third party: sees none of the superseded notices (they belong to musicResp).
+    const mine = (
+      await w.as<{ n: number }>(
+        U.musicResp,
+        "select count(*)::int n from public.assignment_notifications where kind = 'invitation_superseded'",
+      )
+    ).rows[0].n;
+    expect(mine).toBeGreaterThan(0);
+    for (const u of [U.plain, U.soundResp])
+      expect(
+        (
+          await w.as<{ n: number }>(
+            u,
+            "select count(*)::int n from public.assignment_notifications where kind = 'invitation_superseded'",
+          )
+        ).rows[0].n,
+      ).toBe(0);
+  });
+
   it("anon can neither answer an offer nor redeem a link", async () => {
     await invited(19, [[t.music, "collaborator"]]);
     const [o] = await offers(19);

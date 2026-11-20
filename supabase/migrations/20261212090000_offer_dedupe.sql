@@ -10,7 +10,7 @@
 --  * private.close_duplicate_offers(offer, accepted): closes those duplicates
 --    (rejecting rejects them, the person said no to the team; accepting cancels
 --    them, they are superseded) and tells whoever created each closed offer, once
---    per creator, with an «invitation_superseded» notice (person, team, outcome;
+--    per creator, with an «invitation_superseded» notice (person, team, outcome: «rejected» or neutral «closed»;
 --    nothing the history does not already show). Whoever created the answered
 --    offer already gets the usual accepted/rejected notice, so is not told twice.
 --  * respond_invitation_offer: calls it after the answer. Concurrent answers to
@@ -55,7 +55,7 @@ begin
               jsonb_build_object('title', 'Invitación a ' || coalesce(v_team, 'un equipo'),
                                  'date', to_char(current_date, 'YYYY-MM-DD'),
                                  'person', v_who, 'team', v_team,
-                                 'outcome', case when p_accepted then 'accepted' else 'rejected' end));
+                                 'outcome', case when p_accepted then 'closed' else 'rejected' end));
     end if;
   end loop;
 end $$;

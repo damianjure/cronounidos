@@ -101,10 +101,10 @@ describe("invitation notices", () => {
   });
   it("tell who invited that their duplicate offer was closed, and how the person answered", () => {
     expect(
-      noticeText(notice("invitation_superseded", { outcome: "accepted" })),
+      noticeText(notice("invitation_superseded", { outcome: "closed" })),
     ).toEqual({
       title: "Se cerró tu invitación repetida a Sonido",
-      detail: "Ana Pérez aceptó otra igual.",
+      detail: "Ana Pérez ya respondió otra igual.",
     });
     expect(
       noticeText(notice("invitation_superseded", { outcome: "rejected" })),

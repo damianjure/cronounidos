@@ -408,7 +408,10 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
     case "invitation_superseded":
       return {
         title: `Se cerró tu invitación repetida a ${p.team ?? "un equipo"}`,
-        detail: `${p.person ?? "La persona"} ${p.outcome === "rejected" ? "no aceptó" : "aceptó"} otra igual.`,
+        detail:
+          p.outcome === "rejected"
+            ? `${p.person ?? "La persona"} no aceptó otra igual.`
+            : `${p.person ?? "La persona"} ya respondió otra igual.`,
       };
     case "invitation_cancelled":
       return {
