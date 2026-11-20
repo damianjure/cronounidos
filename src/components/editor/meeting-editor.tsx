@@ -22,7 +22,7 @@ import {
 } from "@dnd-kit/sortable";
 import { AddActions } from "./add-actions";
 import { DetailPanel, type DetailTab } from "./detail-panel";
-import { Plus, Ellipsis, Clock } from "lucide-react";
+import { Plus, EllipsisVertical, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useReasonPrompt } from "@/components/ui/reason-dialog";
@@ -68,6 +68,7 @@ import { BlockPicker } from "./block-picker";
 import { AUTOSAVE_DELAY_MS, shouldAutosave } from "@/lib/editor/autosave";
 import { describePublish } from "@/lib/editor/publish-preview";
 import { useUnsavedChanges } from "./use-unsaved-changes";
+import { useEditorBackup } from "./use-editor-backup";
 import { ReviewPanel } from "./review-panel";
 import { reviewAfterSave } from "@/lib/editor/review";
 import type { MeetingReview } from "@/lib/editor/review";
@@ -106,6 +107,7 @@ export function MeetingEditor({
   canPublish = true,
   initialReview = null,
   tabs,
+  userId = null,
 }: {
   initial: EditorSnapshot;
   catalog: Catalog;
@@ -118,6 +120,8 @@ export function MeetingEditor({
   // Pending or returned review of the draft (S6); null when there is none.
   initialReview?: MeetingReview;
   tabs?: React.ReactNode;
+  // Signed-in person: keys the local copy of unsaved changes. Null in the demo.
+  userId?: string | null;
   // Marked days of people the session can assign (dates only, no notes).
   unavailability?: { person_id: string; starts_on: string; ends_on: string }[];
 }) {
@@ -254,6 +258,27 @@ export function MeetingEditor({
     const timer = setTimeout(() => void autosave.current(), AUTOSAVE_DELAY_MS);
     return () => clearTimeout(timer);
   }, [snapshot, dirty, busy, suspended, saveFailed, demo]);
+  // Local copy of what has not reached the server (sheet open, failed save),
+  // offered again if the page is reopened. Restoring only fills the editor.
+  const backup = useEditorBackup({
+    enabled: !demo,
+    userId,
+    initial,
+    snapshot,
+    lastSaved,
+    dirty,
+    busy,
+    suspended,
+    saveFailed,
+    onRestore: (restored) => {
+      setSnapshot(restored);
+      setSelected((current) =>
+        restored.blocks.some((b) => b.clientKey === current)
+          ? current
+          : (restored.blocks[0]?.clientKey ?? ""),
+      );
+    },
+  });
   function openEdit(key: string) {
     returnToBlock.current = key;
     selectBlock(key);
@@ -773,9 +798,7 @@ export function MeetingEditor({
   const demoNotice = demo && (
     <div className="notice editor-demo-notice">
       <strong>Demostración con datos ficticios</strong>
-      <p>
-        No está conectada a Supabase. No se guardan ni publican datos reales.
-      </p>
+      <p>Es solo una prueba: no se guardan ni publican datos reales.</p>
       <label>
         <input
           type="checkbox"
@@ -891,7 +914,7 @@ export function MeetingEditor({
           >
             <details className="editor-secondary" data-menu>
               <summary aria-label="Más acciones">
-                <Ellipsis size={20} aria-hidden="true" />
+                <EllipsisVertical size={20} aria-hidden="true" />
               </summary>
               {secondaryActions}
             </details>
@@ -988,6 +1011,27 @@ export function MeetingEditor({
         />
       )}
       {!mobile && demoNotice}
+      {backup.offered && (
+        <div className="notice" role="status">
+          <p>Recuperamos cambios sin guardar de tu última sesión.</p>
+          <div className="meeting-row-actions">
+            <Button onClick={backup.restore}>Restaurar</Button>
+            <Button variant="outline" onClick={backup.discard}>
+              Descartar
+            </Button>
+          </div>
+        </div>
+      )}
+      {backup.stale && (
+        <div className="notice" role="status">
+          <p>Otra persona guardó cambios; tu copia no se puede restaurar.</p>
+          <div className="meeting-row-actions">
+            <Button variant="outline" onClick={backup.discard}>
+              Descartar
+            </Button>
+          </div>
+        </div>
+      )}
       {error && (
         <p className="notice error" role="alert">
           {error}

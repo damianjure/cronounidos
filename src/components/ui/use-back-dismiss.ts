@@ -1,0 +1,192 @@
+"use client";
+import { useCallback, useEffect, useId, useRef } from "react";
+
+// Dialogs and menus push their own same-URL history entry so the system Back
+// closes them instead of leaving the screen. Next's own history fields are
+// preserved (same shape detail-sheet.tsx uses).
+
+type HistoryMarker = {
+  cronoDetail?: unknown;
+  cronoDialog?: { consumed?: boolean } | null;
+  cronoMenu?: boolean;
+} | null;
+
+// ---- Entry counting -----------------------------------------------------
+
+type SeqState =
+  { cronoSeq?: unknown; [key: string]: unknown } | null | undefined;
+
+export function currentSeq(state: SeqState): number {
+  return typeof state?.cronoSeq === "number" ? state.cronoSeq : 0;
+}
+/** State for a new entry: keeps Next's fields and counts one more entry. */
+export function stampSeq<E extends Record<string, unknown>>(
+  state: SeqState,
+  extra: E,
+) {
+  return { ...state, ...extra, cronoSeq: currentSeq(state) + 1 };
+}
+/**
+ * history.go() delta that lands on the entry below a sheet, however many
+ * menus/dialogs were pushed above it. Falls back to the sheet's own depth when
+ * the count was lost (Next replaced the state).
+ */
+export function stepsToBase(
+  baseSeq: number,
+  state: SeqState,
+  depthFallback: number,
+): number {
+  const seq = state?.cronoSeq;
+  if (typeof seq === "number" && seq > baseSeq) return baseSeq - seq;
+  return -depthFallback;
+}
+
+// ---- Dialog entry -------------------------------------------------------
+
+export type BackDismissState = {
+  open: boolean;
+  entry: "none" | "pushed";
+};
+export type BackDismissEvent =
+  "open" | "popstate" | "close-cancel" | "close-confirm";
+export type BackDismissEffect = "push" | "dismiss" | "back";
+
+export function backDismissReducer(
+  state: BackDismissState,
+  event: BackDismissEvent,
+): { state: BackDismissState; effects: BackDismissEffect[] } {
+  switch (event) {
+    case "open":
+      if (state.open) return { state, effects: [] };
+      return { state: { open: true, entry: "pushed" }, effects: ["push"] };
+    case "popstate":
+      if (state.open)
+        return {
+          state: { open: false, entry: "none" },
+          effects: ["dismiss"],
+        };
+      // Landing after a confirmed dialog retired its entry: nothing to close.
+      return { state: { open: false, entry: "none" }, effects: [] };
+    case "close-cancel":
+    case "close-confirm":
+      // Both retire the dialog's own entry. A confirm waits for that pop
+      // before the caller runs its action (see retire()), so a redirect or a
+      // server action never leaves a dead entry behind.
+      if (!state.open) return { state, effects: [] };
+      return { state: { open: false, entry: "none" }, effects: ["back"] };
+  }
+}
+
+/** Who owns the top history entry: a dialog open over a sheet, the sheet, or nobody. */
+export function topEntryOwner(
+  state: HistoryMarker | undefined,
+): "dialog" | "sheet" | "none" {
+  if (state?.cronoDialog && !state.cronoDialog.consumed) return "dialog";
+  if (state?.cronoDetail) return "sheet";
+  return "none";
+}
+
+/**
+ * Wires a dialog to the system Back. `open` is the dialog's own open flag;
+ * `onBackDismiss` closes it as a cancel. Before running a confirmed action,
+ * `await retire()`: it pops the dialog's own entry and resolves once the pop
+ * landed, so the action (and any redirect) starts on a clean stack.
+ */
+export function useBackDismiss(open: boolean, onBackDismiss: () => void) {
+  const id = useId();
+  const state = useRef<BackDismissState>({ open: false, entry: "none" });
+  const dismiss = useRef(onBackDismiss);
+  useEffect(() => {
+    dismiss.current = onBackDismiss;
+  }, [onBackDismiss]);
+
+  const run = useCallback(
+    (event: BackDismissEvent) => {
+      const result = backDismissReducer(state.current, event);
+      state.current = result.state;
+      for (const effect of result.effects) {
+        if (effect === "push")
+          window.history.pushState(
+            stampSeq(window.history.state, {
+              cronoDialog: { id, consumed: false },
+            }),
+            "",
+            location.href,
+          );
+        else if (effect === "back") window.history.back();
+        else dismiss.current();
+      }
+    },
+    [id],
+  );
+
+  useEffect(() => {
+    if (open) run("open");
+    else if (state.current.open) run("close-cancel");
+  }, [open, run]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPop = () => {
+      const marker = window.history.state?.cronoDialog;
+      // Still on our entry (e.g. a nested Back we do not own): keep waiting.
+      if (marker && !marker.consumed && marker.id === id) return;
+      run("popstate");
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [open, id, run]);
+
+  const retire = useCallback(
+    () =>
+      new Promise<void>((resolve) => {
+        if (!state.current.open) return resolve();
+        const finish = () => {
+          window.removeEventListener("popstate", finish);
+          window.clearTimeout(timer);
+          resolve();
+        };
+        const timer = window.setTimeout(finish, 500);
+        window.addEventListener("popstate", finish);
+        run("close-confirm");
+      }),
+    [run],
+  );
+  return { retire };
+}
+
+// ---- Menu entry ---------------------------------------------------------
+
+export type MenuHistoryState = { pushed: boolean };
+export type MenuHistoryEvent =
+  | { type: "menu-open" }
+  | { type: "menu-close"; anyOpen: boolean }
+  | { type: "popstate"; markerOnTop: boolean; anyOpen: boolean }
+  | { type: "route-change" };
+export type MenuHistoryEffect = "push" | "back" | "close-menus";
+
+export function menuHistoryReducer(
+  state: MenuHistoryState,
+  event: MenuHistoryEvent,
+): { state: MenuHistoryState; effects: MenuHistoryEffect[] } {
+  switch (event.type) {
+    case "menu-open":
+      if (state.pushed) return { state, effects: [] };
+      return { state: { pushed: true }, effects: ["push"] };
+    case "menu-close":
+      if (!state.pushed || event.anyOpen) return { state, effects: [] };
+      return { state: { pushed: false }, effects: ["back"] };
+    case "popstate":
+      if (event.anyOpen && !event.markerOnTop)
+        return { state: { pushed: false }, effects: ["close-menus"] };
+      // A stale menu entry (left behind by a navigation): skip it.
+      if (!event.anyOpen && event.markerOnTop && !state.pushed)
+        return { state, effects: ["back"] };
+      return {
+        state: { pushed: event.markerOnTop && state.pushed },
+        effects: [],
+      };
+    case "route-change":
+      return { state: { pushed: false }, effects: ["close-menus"] };
+  }
+}

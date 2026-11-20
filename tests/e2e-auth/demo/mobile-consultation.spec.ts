@@ -128,7 +128,8 @@ test("mobile: consultar bloque, editar separado y confirmar descarte al volver",
 test("consulta móvil oscura y preview Mobile conservan panel, foco y contraste", async ({
   page,
 }, info) => {
-  await page.goto("/configuracion");
+  // The theme selector lives in «Mi cuenta», which needs a session.
+  await demoGoto(page, "/cuenta");
   await page.getByLabel("Tema").selectOption("dark");
   if (info.project.name.startsWith("desktop")) {
     await page.getByRole("button", { name: "Vista Desktop" }).click();

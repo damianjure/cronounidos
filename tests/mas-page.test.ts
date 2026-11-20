@@ -50,8 +50,8 @@ it("una persona sin sesión va a Ingresar, no a la agenda pública (AUTH-12)", a
   expect(redirect).toHaveBeenCalledWith("/ingresar");
 });
 
-// Step 12: «Más» follows the shared groups, with one «Mi cuenta» and «Avisos».
-it("lists «Mi cuenta» and «Avisos» in the Cuenta group, without the old account links", async () => {
+// Step 12: «Más» follows the shared groups, with one «Mi cuenta» and «Notificaciones».
+it("lists «Mi cuenta» and «Notificaciones» in the Cuenta group, without the old account links", async () => {
   m.context.mockResolvedValue({
     admin: false,
     special: null,

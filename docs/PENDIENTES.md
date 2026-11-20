@@ -380,7 +380,7 @@ Origen: [informe final](informes/PASADA-ANDROID-2026-11-14.md), reordenado el 14
 - [ ] **Accesibilidad** (E10): objetivos táctiles <24 px en cronograma apaisado; nombre accesible de la campana de avisos; reloj del vivo que deja un «·» suelto en Safari.
 - [ ] **Notas:** filtrar «Mencionar a» por los equipos elegidos y distinguir homónimos (dos «Juan Pérez»); ofrecer «Sacar de archivadas» desde la lista de archivadas.
 - [ ] **Ficha de persona:** forma visible de retirar de un equipo y distinguir homónimos (tres «Juan Pérez»).
-- [ ] **Bajas del informe sin ítem propio:** cuenta suspendida que se ve igual que una nueva; clave nueva sin aviso de éxito; tras unirse por enlace no vuelve a la invitación; «Confirmaciones» abre la reunión pasada; un «Guardar» por bloque en Mi área; respuestas HTTP 200 en rutas denegadas.
+- [ ] **Bajas del informe sin ítem propio:** clave nueva sin aviso de éxito; tras unirse por enlace no vuelve a la invitación; «Confirmaciones» abre la reunión pasada; un «Guardar» por bloque en Mi área; respuestas HTTP 200 en rutas denegadas.
 - [ ] **Relevamiento de UI** con las capturas conservadas: [índice](informes/pasada-android/INDICE.md) (203 capturas).
 - [ ] **Pruebas que faltan** (informe §7): disponibilidad y reemplazos con más casos, vincularse a persona, retirar integrante, eliminar cuenta.
 
@@ -439,7 +439,7 @@ Origen: [wireframe-menu.html](informes/wireframe-menu.html), [wireframe-cancione
 
 - [x] **Menú por rol (aplicado el 17/11/2026, paso 12, rama `claude/obra-menu-f080ba`; sin push):** cinco grupos compartidos por el lateral y «Más» (`menuGroups` en `src/lib/nav.ts`), «Respuestas» segunda en la barra para todos, Calendario a «Cobertura» para quien ve cobertura, «Agenda pública» fuera del menú, «Mi cuenta» y «Avisos» en «Más». Con pruebas de `nav` por rol y de que ningún enlace apunta a una ruta inexistente; **sin verlo en navegador.** **Falta:** (a) el **número de pendientes** de «Respuestas» en la barra: contarlo en cada carga del menú costaría hasta ocho consultas (`loadConfirmar`); necesita una cuenta barata en el servidor (función de base, otro paso). (b) Enlaces a rutas viejas que siguen respondiendo por redirección y viven en archivos de otras obras: `inicio/page.tsx` (`/disponibilidad`, `/feedback`, `/confirmaciones`), `avisos/page.tsx`, `live-console.tsx`, `cronograma/[id]/puestos/page.tsx` y `lib/notifications/model.ts` (`/feedback`, `/pedidos`). Repuntarlos cuando esas obras se fusionen. (c) El CSS `.sidebar-footer` y su prueba en `design-tokens.test.ts` quedaron sin uso (el pie del lateral con «Ver agenda pública» se quitó).
 - [~] **Renombrar «Repertorio y material» a «Música por reunión».** *Menú y «Más» hechos el 17/11/2026 (paso 12).* **Falta** el título y la metadata de `/repertorio`.
-- [~] **Canciones: letra, íconos y «Cargar letra».** **Falta construir el formulario:** `save_song_lyrics` existe en la base y ninguna pantalla lo llama. Avisar «Sin letra» también en la lista, no solo al agregar a una reunión (`repertorio/[id]/actions.ts`).
+- [~] **Canciones: letra, íconos y «Cargar letra».** *El formulario «Cargar letra» ya existe y funciona (probado en el teléfono el 19/11/2026, F5-06).* **Falta:** el ícono unificado de Spotify/YouTube (ver «Pasada F5+F6»). Antes decía: ~~`save_song_lyrics` existe en la base y ninguna pantalla lo llama.~~ Avisar «Sin letra» también en la lista, no solo al agregar a una reunión (`repertorio/[id]/actions.ts`).
 - [x] **Contenidos por reunión** (próximas y pasadas; hecho el 17/11/2026, ver «Contenidos «Por reunión» y «Catálogo»» abajo): wireframe aprobado el 16/11/2026; revisar permisos antes de unir Canciones con Contenidos.
 - [x] **Reunión por momento** (Preparar / En vivo / Cierre; Preparar = Programa y Personas; observación en En vivo): wireframe aprobado el 16/11/2026. **Hecho el 18/11/2026 (paso 11, rama `claude/obra-reunion-cec3b5`, sin migraciones):** encabezado común con «Compartir», momentos y Programa | Personas; páginas nuevas `/cronograma/[id]/personas`, `/en-vivo` y `/cierre`; la consola en vivo vuelve con «Reunión»; «Confirmaciones» queda como «Ver respuestas» en Puestos. Pruebas en `tests/meeting-moments.test.ts`. **Falta:** verlo en navegador con cada rol; el número de puestos confirmados que muestra el wireframe en Personas; enlace de menú no hace falta (la reunión se abre desde Cronograma). Ver DECISIONS «La reunión por momento».
 - [x] **Vocabulario y mensajes — aplicado el 18/11/2026 (paso 13, rama `claude/obra-vocabulario-d539af`; sin push ni verlo en navegador):** «equipo», «Admin», «Programa», «Buscala en Cronograma», sin jerga técnica y una fórmula de error; prueba `tests/vocabulario.test.ts`. **Falta:** unificar «reintentá» y «Confirmar / No puedo», y el resto de los recortes de `docs/informes/textos-antes-despues.html` que no son de vocabulario. *Pedido original:* unificar «reintentá», «Confirmar / No puedo», «reunión» y «En vivo»; corregir «Buscala en Reuniones» (`cronograma/actions.ts:251` y `:445`); sacar «Supabase», «Auth» y «membresía» de pantallas de uso normal. **Decididas el 16/11/2026 (ver DECISIONS «Vocabulario y accesos»):** «equipo» (no «área»), «Admin» (rol) y «Programa» en lugar de «Planificación». Antes quedaban abiertas: «equipo» o «área», y «Administración».
@@ -523,8 +523,186 @@ Origen: [AUDITORIA-SENSACION-NATIVA-2026-11-18](informes/AUDITORIA-SENSACION-NAT
 Origen: P0 del [plan](PLAN-PASADA-ANDROID-2.md) corrida en local con el fixture `pasada-android.mjs` (base y celular emulado, sin aparato).
 
 - [ ] **Revertir `supabase/config.toml` al terminar la pasada** (`email_sent` 100→2, `sign_in_sign_ups` 200→30, `token_verifications` 200→30 y quitar las tres redirecciones `/crono`). Quedó confirmado en el repositorio con comentarios `PASADA`; una revisión lo marcó: un `supabase config push` o un despliegue de rama que lea ese archivo llevaría límites flojos a un proyecto real. *Origen: revisión 18/11/2026.*
-- [ ] **Línea base de e2e en celular emulado (`mobile-auth`): 86 tests, 51 pasan, 20 fallan, 15 omitidos.** Las 20 fallas son pruebas desactualizadas frente a cambios de la app (textos y menú), no del entorno: `availability` y `flows:945` (título «Respuestas» y «Respuesta guardada» → «Respuestas guardadas.»), `consultation:187`, `flows:58` y `flows:530` (el enlace «Equipos»/«Personas» de «Secciones del directorio» ya no está), `mobile-consultation:128`, `ui-second-pass:75` y `ux-hardening:48` (ya no hay selector «Tema»), `ui-second-pass:3` (texto del ingreso), `unified-person` (mensaje «Persona guardada. Falta invitarla…»), `ux-followup:14` y `:134`, `flows:189` (ya no existe «Agregar canciones»), `flows:711` y `swaps` (el campo de motivo cambió), `live-control:210` (botón «Compartir por WhatsApp»), `recorrido-roles:215` ×3 (`/cobertura` aparece en el menú), `feedback:38` (el comentario privado llega en la respuesta). Actualizar cada prueba contra la pantalla actual. Los 15 omitidos son `test.skip` por proyecto (escritorio/móvil), no fallas.
+- [x] **(18/11/2026) `mobile-auth` en verde: 71 pasan, 0 fallan, 15 omitidos** tras actualizar los 20 specs (commit `c65404e`); los 19 eran texto/selector y `feedback:38` no es filtración (la autora lee su respuesta por D2). Línea base anterior: 86 tests, 51 pasan, 20 fallan, 15 omitidos. Las 20 fallas son pruebas desactualizadas frente a cambios de la app (textos y menú), no del entorno: `availability` y `flows:945` (título «Respuestas» y «Respuesta guardada» → «Respuestas guardadas.»), `consultation:187`, `flows:58` y `flows:530` (el enlace «Equipos»/«Personas» de «Secciones del directorio» ya no está), `mobile-consultation:128`, `ui-second-pass:75` y `ux-hardening:48` (ya no hay selector «Tema»), `ui-second-pass:3` (texto del ingreso), `unified-person` (mensaje «Persona guardada. Falta invitarla…»), `ux-followup:14` y `:134`, `flows:189` (ya no existe «Agregar canciones»), `flows:711` y `swaps` (el campo de motivo cambió), `live-control:210` (botón «Compartir por WhatsApp»), `recorrido-roles:215` ×3 (`/cobertura` aparece en el menú), `feedback:38` (el comentario privado llega en la respuesta). Actualizar cada prueba contra la pantalla actual. Los 15 omitidos son `test.skip` por proyecto (escritorio/móvil), no fallas.
 - [ ] **Contraste (axe, grave): 20 hallazgos `color-contrast` en `/inicio`, `/mi-area`, `/pendiente` (termina en `/inicio`) y `/en-vivo/[id]`**, en 12 clases de rol; 0 desbordes horizontales y 0 errores HTTP en 576 visitas (Pixel 7, claro). Identificar el elemento con `scripts/pasada-censo-rutas.mjs` y corregirlo en `src/app/tokens.css`.
 - [ ] **Dos pasos del fixture siguen «omitidos»:** `reply_team_note` (Tomás respondiendo la nota → «Forbidden») y `set_participation_lead` («Invalid person»). Revisar si es el fixture o un permiso real.
 - [ ] **Censo de modales, toasts y `?error=`** (checklist M, C, R, N, T, K, A): sigue pendiente; abrir cada uno con su estado excede la hora de P0 y necesita decidir cómo sembrar cada pantalla. Hoy solo existe el censo de rutas por rol (`scripts/pasada-censo-rutas.mjs`). *Pregunta al propietario:* ¿spec Playwright dedicado (unas 3 a 4 h) o dejar M/C/R/N/T/K/A para el celular?
 - [ ] **«Tarea que vence en <15 min» del plan no es posible:** `area_tasks.due_date` es una fecha. El fixture siembra una con vencimiento mañana («víspera», sale a las 17:00 ART) y otra vencida; ajustar el plan §2.3.
+
+## Pasada F1 (18/11/2026)
+
+Informe: [F1.md](informes/pasada-android-2/F1.md). Sin cambios de código.
+
+- [ ] **Correo de invitación roto (alta), PENDIENTE DEL PROPIETARIO:** el repo ya está corregido (`invite.html` sin `{{ }}` en el comentario, test `tests/supabase-templates.test.ts`), pero hasta que se pegue en el Supabase real el correo de invitación sigue roto en producción. **Falta, lo hace el propietario:** pegar la plantilla corregida (`supabase/templates/invite.html`) en el panel del Supabase real (Authentication → Email Templates → Invite user) y comprobar con una invitación real. No se aplicó nada en el Supabase real.
+- [x] **Diálogo «Confirmá tu pedido» siempre visible en `/completar-perfil` (alta):** corregido con `.team-request-dialog:not([open]) { display: none }` (test `tests/team-request-dialog-css.test.ts`); falta verlo en el teléfono al retomar F1.
+- [ ] **Cuenta pendiente atrapada (media):** no puede cambiar la clave desde `/completar-perfil`.
+- [x] **Cuenta suspendida (media):** resuelta el 18/11/2026 (pantalla propia, ver «Arreglos antes de seguir con el teléfono»).
+- [ ] **Detalles de formularios de clave (baja):** «Mostrar contraseña» tras error, campos llenos tras registro, campos nuevos vaciados con clave actual incorrecta, «Solicitar acceso» repetido en `/pendiente`.
+- [ ] **Terminar F1:** oferta de equipo a cuenta existente, pérdida de permiso de quien invita, `/unirse`, `/confirmar-enlace` por enlace, sesión vencida.
+
+## Relevamiento de UI en el celular (18/11/2026)
+
+- [~] Capturas del teléfono real para mejorar la UI, guardadas en `docs/informes/relevamiento-ui-celular-2026-11-18/` (con `README.md` e índice). Hecho: pantallas públicas y las internas de producción como Admin (44 capturas, modo oscuro). Falta: roles de la base local (pasada F0), modo claro, modales y toasts.
+
+## Pasada F2 (18/11/2026)
+Informe: [F2.md](informes/pasada-android-2/F2.md). Sin cambios en `src/`; la prueba de cron se hizo solo en la base local.
+
+- [x] Estados de asignación (5 transiciones), D2, las 8 vistas con rmus y rprog, funciones de cron a mano, sin duplicados y scheduler real: sin fallas.
+- [ ] **Ventana de `send_assignment_reminders` en UTC (baja):** usa `current_date` (UTC) mientras los avisos «Aún no lo sé» usan el día de Buenos Aires; de 21:00 a 24:00 ART mira un día de más. En producción no se nota (corre a las 12:00 UTC); unificar a ART si se toca esa función.
+- [ ] **`/confirmaciones` abre en una reunión pasada (info):** muestra el 13 nov («0 de 5 confirmados») en lugar de la próxima.
+- [ ] **`/inicio` no lista avisos (info):** solo la campana; decidir si Inicio debe mostrar el último aviso.
+- [x] **Asignación de bloque pendiente que no se lista (info):** no es bug: `c9ae6bd8…` apunta a un bloque que solo existe en el borrador de «Domingo con cambios»; `confirmation_current` exige que el bloque esté en la revisión publicada. Pasará a contar al publicar. Evidencia: [F2-17.md](informes/pasada-android-2/F2-17.md).
+- [x] Fixture `pasada-android.mjs`: `day()` pasaba al día siguiente de 21:00 a 24:00 ART; corregido.
+- [ ] **Terminar F2:** reportes con Admin; feedback (reunión cerrada hace 10 min).
+
+## Arreglos antes de seguir con el teléfono (18/11/2026)
+Plan: [PLAN-ARREGLOS-PRE-PASADA.md](PLAN-ARREGLOS-PRE-PASADA.md). Rama `claude/arreglos-pre-pasada-c30422`.
+
+- [x] Estado pendiente en los 9 formularios de la auditoría (§8.2) con `SubmitButton`; guarda `tests/forms-pending-guard.test.ts`. Los botones Aceptar/«No puedo» de `mi-area` (tareas) eran botones sin clase: ahora `ghost` (decidido por el propietario el 19/11/2026: se deja así).
+- [ ] **3 formularios más sin estado pendiente** (en `KNOWN_GAPS` de la guarda): `cronograma/[id]/participantes/page.tsx` (`confirmParticipant`, `removeParticipant`), `inicio/page.tsx` (`respondInvitation`), `editor/meeting-editor.tsx` (`saveTemplate`). Migrarlos y vaciar la lista.
+- [x] **H1 (decidido 19/11/2026, opción B con arreglo):** copia local de los cambios sin guardar, aislada por persona (`crono:editor-backup:<userId>:<meetingId>`), borrada al cerrar sesión y con aviso «Otra persona guardó cambios; tu copia no se puede restaurar» (`Descartar`). Hecho.
+- [ ] **H2 y H9, sin decidir ni hacer:** `window.confirm` en el editor y atrás del sistema con los modales (opciones A/B/C en el plan §3). Se retoman con el teléfono.
+- [ ] **`viewport-fit=cover` (H3):** solo junto con `env(safe-area-inset-top)` en encabezado, banner del vivo, escenario y toast; probar en iPhone (E12).
+- [ ] **Pruebas de navegador que faltan de este bloque:** doble toque con red lenta en un formulario migrado a `SubmitButton`; «Mostrar contraseña» y campos tras un error de ingreso y de cambio de clave; ingreso exitoso que redirige a `/inicio`; el flujo de la copia local del editor (abrir la hoja, editar, recargar, restaurar; y el aviso de «Otra persona guardó cambios»).
+- [x] **F1-03, F1-04, F1-06 (18/11/2026, ratificado por el propietario el 19/11/2026 con la opción a de F1-03: sacar el enlace):** cuenta suspendida con pantalla propia («Tu acceso está suspendido. Hablá con Admin.»), «Solicitud enviada» si ya pidió acceso, `requestAccess` no dice «Solicitud registrada» sin serlo, y se sacó el enlace muerto de `/completar-perfil`. `accessContext` suma el campo `membership` sin cambiar `state`. Revisión nativa aprobada.
+- [ ] **`accessContext.membership` no filtra por organización (baja, aviso de la revisión):** con varias organizaciones, una suspensión en otra organización mostraría la pantalla de suspendida a quien no tiene fila en la organización de solicitud de acceso. Hoy hay una sola organización; acotar a `ACCESS_REQUEST_ORG_SLUG` si aparece una segunda.
+- [x] **Bug de `/personas` sin `read_people` (18/11/2026):** corregido (`55dce88`): responde el 404 unificado, como decidió el propietario (19/11/2026). La anotación `app-bug` de `flows:945` se quitó; `mobile-auth` pasa.
+- [ ] **Respaldo local del editor, lo que sigue abierto (avisos de la revisión nativa, no bloqueantes):** (1) «Restaurar» pisa las ediciones hechas después de abrir el aviso; (2) en `flows.spec.ts:929-935` la aserción de «Próximas tres reuniones» quedó más débil (no vacía y máximo 3); (3) con el aviso «Otra persona guardó cambios» abierto no se hacen copias nuevas hasta pulsar «Descartar» (si se ignora el aviso y se sigue editando no hay copia del trabajo nuevo), y el aviso también sale si la misma persona guardó desde otra pestaña o dispositivo, donde el texto «Otra persona» no es exacto; (4) **efecto de borrar al revocar la identidad:** `revokeOfflineIdentity` también corre al llegar a `/ingresar` por sesión vencida (`sweep.ts`) y al enviar el ingreso (`auth-form.tsx`), así que la copia no sobrevive a una sesión vencida: si se quiere conservarla para quien vuelve a entrar, pasar esas dos rutas a un barrido que no toque las copias. Hecho el 19/11/2026: clave por persona, barrido al cerrar sesión, aviso si otra persona guardó, copias con la clave vieja borradas al abrir y prueba propia del hook (`tests/use-editor-backup.test.ts`).
+
+## Pasada F3+F4 (19/11/2026)
+Informes: [F3.md](informes/pasada-android-2/F3.md), [F4.md](informes/pasada-android-2/F4.md) y la segunda parte de [F1.md](informes/pasada-android-2/F1.md). Sin cambios en `src/`. Lo que necesita a la persona: [PARA-EL-PROPIETARIO.md](informes/pasada-android-2/PARA-EL-PROPIETARIO.md).
+
+- [ ] **Atrás del sistema con un diálogo abierto (media; F3-10, F4-06, F4-11, S2/S18):** AlertDialog, ConfirmDialog y ReasonDialog no capturan el atrás y sacan de la pantalla; las hojas (`DetailSheet`) y el selector de actividades sí. Probado en un caso real (¿Publicar los cambios?).
+- [ ] **Etiqueta de cancelar en blanco (F4-05):** el botón de cancelar de un diálogo queda sin texto (`confirm-dialog.tsx` usa `options?.cancelLabel` sin valor por defecto).
+- [ ] **`variant="ghost"` no se ve como botón (baja; F4-07, F4-14):** sin borde, fondo ni color de acción en mi-area.
+- [ ] **Tema claro antes de hidratar en modo oscuro del sistema (info; F4-08).**
+- [ ] **Asa de arrastre con teclado abierto (baja; F3-20, S5):** el primer toque solo cierra el teclado y no reordena.
+- [ ] **Respaldo local, ciclo «cerrar y volver» (F3-15):** pendiente en el teléfono; aviso, restaurar, descartar, conflicto y barrido al salir ya verificados con copias plantadas. Probar con la red cortada hasta después de cerrar y un valor válido.
+- [ ] **Ofertas de equipo repetidas (media; F1-18):** canjear un enlace deja una segunda oferta del mismo equipo que sigue ofrecida tras aceptar la primera, y la lista Invitaciones marca «Aceptada» a quien rechazó o nunca aceptó.
+- [ ] **Sesión vencida sin mensaje (baja; F1-19):** `/ingresar` sin aviso y sin conservar lo escrito.
+- [ ] **`/cuenta` contradice a la lista de equipos (baja; F1-24):** «Todavía no estás en ningún equipo» junto a «Música · ya participás».
+- [x] **F1 cerrada:** oferta aceptada y rechazada, permiso perdido de quien invita, `/unirse` y `/confirmar-enlace` de un solo uso, M5 en `/cuenta` y `/completar-perfil`, `/pendiente` suspendida y con solicitud enviada. Resueltos al verlos en el teléfono: F1-02 (diálogo siempre visible), F1-04 (suspendida) y F1-06 en lo de «Solicitar acceso».
+- [ ] **Sin correr ese día:** C1 (`confirm-delete.spec.ts`), C8 (`flows.spec.ts`) y M6 (`live-stage.spec.ts`): no se marcan «Cubierto por emulación» hasta correrlos en verde; confirmar «Rechazar» y «Devolver» reales desde Admin.
+
+## Pasada F5+F6 (19/11/2026)
+Informes: [F5.md](informes/pasada-android-2/F5.md) y [F6.md](informes/pasada-android-2/F6.md). Sin cambios en `src/`. Lo que necesita a la persona: [PARA-EL-PROPIETARIO.md](informes/pasada-android-2/PARA-EL-PROPIETARIO.md).
+
+- [ ] **Sin red al enviar un formulario (media; F6-08):** cae en «No pudimos cargar esta página. Fue un problema nuestro.» sin avisar de la conexión, y se pierde lo escrito. Mensaje propio para «sin conexión» y conservar el borrador.
+- [ ] **Etiqueta de cancelar en blanco también en catálogos (alta; F5-11, ya en F4-05):** mismo defecto de `confirm-dialog.tsx`; un solo arreglo (valor por defecto «Cancelar»).
+- [ ] **Ícono unificado `song-provider-icon` (media; F5-14):** no existe en `main`; hay tres presentaciones distintas y monocromas (`SongIcon`, texto en `repertorio/[id]`, `song-links.tsx`) y no hay `--brand-spotify`/`--brand-youtube` en `tokens.css` (plan §7).
+- [ ] **`/pedidos`: el selector de reunión ofrece reuniones cerradas (baja; F6-05)** que el servidor rechaza con `?error=cerrada`; filtrarlas.
+- [ ] **Se pierde lo escrito tras un `?error=` por redirección (baja; F6-03, F6-05)** en notas y pedidos.
+- [ ] **«Marcar todo como leído» sin mensaje (info; F6-01)** y **Fecha de «Nuevo ensayo» vacía sin formato (info; F6-09).**
+- [ ] **Cargar letra con el teclado abierto (info; F5-16):** «Guardar letra» queda debajo del teclado.
+- [ ] **«Quitar» canción del repertorio sin confirmación ni deshacer (por probar; F5):** no se probó en el teléfono.
+- [ ] **Fixture: participante con cuenta en «Reunión cerrada hace 10 min»** para probar el feedback de F2 (`private.feedback_requests` queda en 0 aunque `dispatch_due_feedback` corre cada minuto).
+- [ ] **X1 (Spotify/YouTube nativos):** para el propietario.
+
+## Pasada F7 (19/11/2026)
+Informe: [F7.md](informes/pasada-android-2/F7.md). Sin cambios en `src/`. Lo que necesita a la persona: [PARA-EL-PROPIETARIO.md](informes/pasada-android-2/PARA-EL-PROPIETARIO.md).
+
+- [ ] **Atrás en la vista escenario del vivo (media; F7-12, S19):** el primer atrás solo sale de pantalla completa y el segundo abandona `/en-vivo`. Debería cerrar la vista escenario y quedar en el vivo (empujar un estado de historial al abrirla, como los diálogos de F3-10).
+- [ ] **Aviso de conexión cuando solo falla el servidor (media; F7-15, junto con F6-08):** el vivo muestra «En línea» con el servidor inalcanzable porque el aviso depende de `navigator.onLine`. Sumar un latido (el sondeo de 10 s que ya existe) para pasar a «Sin conexión»/«Reconectando» tras N fallos.
+- [ ] **Vista escenario a 375 px (baja; F7-14):** «AHORA» se parte en «AHOR/A» y la insignia de adelanto ocupa dos líneas.
+- [ ] **«Respuesta no recibida» no se quita al «Sincronizar ahora» (baja; F7-17):** limpiar el mensaje cuando la lectura vuelve a andar.
+- [ ] **Agenda pública `/` sin red sin aviso de copia (info; F7-19).**
+- [ ] **Medir Realtime frente al sondeo (info):** el avance de actividad llegó a la otra pantalla en ≤10 s y el mensaje/control en ≤3 s; no se separaron los dos mecanismos.
+- [ ] **Corrida automática pendiente:** cesión del vivo a Resp. Sonido, suplente del control, «Interrumpir jornada» y «Cambios en vivo» (F7 no los cubrió).
+
+## Pasada F8 y F9 (19/11/2026)
+Informes: [F8.md](informes/pasada-android-2/F8.md) y [F9.md](informes/pasada-android-2/F9.md). Sin cambios en `src/`. Lo que necesita a la persona: [PARA-EL-PROPIETARIO.md](informes/pasada-android-2/PARA-EL-PROPIETARIO.md).
+
+- [ ] **Barra inferior con letra grande (alta; F8-04):** con zoom de Chrome ≥ 200 % «Más» queda fuera de pantalla y no se desliza; es la puerta a Cuenta, Personas, Notas y Pedidos.
+- [ ] **Cancelar sin texto en el diálogo de eliminar (alta; F5-11):** poner un `cancelLabel` por defecto en `src/components/ui/confirm-dialog.tsx:70`.
+- [ ] **Editor a 200 % (media; F8-05) y a 133 % (media; F8-03):** «Publicar» y «Guardar ahora» se cortan; el título del bloque se parte dentro de la palabra.
+- [ ] **Sin aviso al guardar plantilla de bloque (media; F9-07, S16).**
+- [ ] **Objetivos táctiles chicos (media; F9-11, S29/S32):** «Mover … abajo» 21 px, «+ agregar después» 25 px, título de tarjeta de `/inicio` 22 px, enlaces de `/personas` 23 px.
+- [ ] **Menú de cuenta queda abierto tras navegar (media-baja; F9-05, S21)** y **atrás con el menú «⋯» abierto sale de la pantalla (baja; F9-04, S20).**
+- [ ] **Vista escenario del vivo (baja; F9-12):** el 1.º atrás no hace nada; el 2.º la cierra. **Esqueleto del editor genérico (baja; F9-09, S25).**
+- [ ] **Decidir S23:** atrás con datos escritos en «Mi cuenta» descarta sin avisar.
+- [ ] **Sin probar:** S6/S27 con rol admin a 375 px, S7 con captura, S8, S9, S26 y el resto de formularios de S15; iPhone (S14, S17, S22, S24, S28) → E12.
+
+## Para una próxima actualización (pedido del propietario, 19/11/2026)
+Salieron de la prueba a mano en el celular. No se hacen ahora; quedan para una actualización posterior.
+
+- [x] **El menú «⋯» de cada reunión se corta al final de la lista (media):** en `/cronograma`, si la fila de una reunión está pegada al borde de abajo (justo encima de la barra inferior) y se toca el «⋯» que está junto a «Abrir editor», el menú se despliega siempre hacia abajo y queda cortado por la barra. Esperado: que detecte que no entra y se abra hacia arriba (o que la lista deje espacio). Revisar el mismo patrón en los otros menús «⋯» de la app. Origen: prueba del propietario con el teléfono, 19/11/2026.
+- [ ] **Acceso directo a «Crear programa» en el Inicio (mejora de flujo):** revisar el recorrido de quienes tienen permiso de crear programas (por ejemplo Resp. Programa) y ofrecerles en `/inicio` un acceso directo para crear uno, sin tener que pasar por Cronograma → «+ Nueva reunión». Definir antes qué roles lo ven, dónde va en la pantalla y cómo se llama (vocabulario de `DESIGN.md`/`DECISIONS.md`), y registrar la decisión ahí si se aprueba. Origen: idea del propietario, 19/11/2026.
+
+- [ ] **Aplicar las decisiones de producto del 19/11/2026** (ver DECISIONS.md): texto «Tu sesión venció. Ingresá de nuevo.» y volver a donde estaba (F1-19); bloquear la oferta repetida de un equipo pendiente con aviso, y corregir que una invitación rechazada se muestre «Aceptada» (F1-18). S23 queda como está.
+
+## Puerta antes del push y del deploy (pedido del propietario, 19/11/2026)
+- [ ] **Auditoría de diseño antes de empujar y desplegar:** una vez mergeadas todas las tandas de arreglos y antes del `push` de `main` y del deploy, hacer una revisión completa de TODO lo que tocó CSS, diseño o sistema de diseño en estas tandas (tokens, colores, formas, tamaños táctiles, botones, barra inferior, menús) y llevarlo a `DESIGN.md` (la fuente única de verdad; `CLAUDE.md` solo la enlaza) para que lo vigente quede escrito ahí y no solo forzado por código disperso. Revisar que `src/app/tokens.css` y `tests/design-tokens.test.ts` coincidan con lo documentado, y que no queden valores sueltos en `globals.css` o en componentes. **El orquestador debe recordárselo al propietario al cerrar las tandas, antes de pedir el OK del push.**
+
+## Idea para una versión superadora (propietario, 19/11/2026)
+- [ ] **Cargar cronogramas y programas con lenguaje natural, quizá por Telegram (idea, sin decidir):** poder crear un cronograma o programa escribiendo o pegando texto, ya sea (a) hablando con un bot, por ejemplo de Telegram, o (b) reenviando un mensaje que alguien mandó con el programa y que se cargue desde ahí. **No se hace ahora.** Antes hay que discutir y definir: si un bot es útil o no frente al editor actual; qué canal (Telegram u otro); cómo se interpretan y dividen los mensajes; qué preguntas debe hacer el bot para que cada dato (fecha, bloques, responsables, canciones) vaya a su lugar; quién puede cargar y cómo se confirma antes de guardar (revisión previa, nunca guardado directo); y cómo se cuida la privacidad de lo que se pega. Registrar la decisión en `DECISIONS.md` y el alcance en `PRD.md` si se aprueba.
+
+## Segunda pasada corta en el celular (pedido del propietario, 19/11/2026)
+Se hace **después** de mergear y desplegar en local las tandas de arreglos (T1–T6 y el menú «⋯»), con un solo build de `main`. Objetivo: ver lo que la primera pasada no vio y verificar los cambios nuevos. Mismas reglas de la pasada (capturas siempre guardadas en `docs/informes/relevamiento-ui-celular-2026-11-18/`, reintentos máx. 2, sin datos personales). Informe: `docs/informes/pasada-android-2/F10.md`.
+
+### A. Verificar los arreglos (lo nuevo)
+- [ ] Cancelar con texto en todos los diálogos de confirmar/eliminar (F5-11, F4-05, F9-15).
+- [ ] Atrás con cada menú y modal: cierra el menú o el diálogo sin salir de la pantalla ni deshacer una navegación (T1: F9-04, F9-05, F9-12, F7-12); diálogo abierto dentro de la hoja de detalle.
+- [ ] Aviso de falta de conexión en formularios y en el vivo con el servidor caído (F6-08, F7-15).
+- [ ] Editor: asa de arrastre intacta y alternativa de teclado de mover (el «Subir/Bajar» del detalle se retiró el 20/11), aviso al guardar plantilla de bloque (F9-07), esqueleto propio del editor (F9-09), doble guardado.
+- [ ] Barra inferior de 5 columnas con letra grande, sin cortar «Más» (F8-04); editor a 133 % y 200 % con título completo y botones enteros (F8-03, F8-05); «AHORA» en una línea (F7-14); botones de 44 px solo donde se aprobó (F9-11).
+- [ ] Borradores de notas y pedidos: se conservan tras un `?error=` y se barren al cerrar sesión; selector de pedidos sin reuniones cerradas (F6-03, F6-05).
+- [ ] Menú «⋯» de reuniones en `/cronograma`: se abre hacia arriba cuando no entra por abajo.
+- [ ] «Sesión venció» y volver a donde estaba; oferta repetida de equipo bloqueada; invitación rechazada que no diga «Aceptada» (decisiones de `DECISIONS.md` del 19/11).
+
+### B. Lo que no se vio en la primera pasada
+- [ ] Confirmar de verdad «Rechazar» una cuenta y «Devolver» desde Admin (F4); formularios de S15 que faltan (solo se probó «Confirmaciones»); S8 (ConfirmForm con red lenta).
+- [ ] S26 (pestaña vieja tras un deploy); S6/S27 con Admin a 375 px (barra de 5 ítems); S7 con captura de apretado.
+- [ ] Claro a 133 %/200 % y oscuro a 133 %; PWA instalada con letra grande y tema del sistema.
+- [ ] Vivo: cesión a Resp. Sonido, suplente del control, «Interrumpir jornada», «Cambios en vivo»; Realtime separado del sondeo de 10 s.
+- [ ] Repertorio: «Quitar» una canción (sin confirmación ni deshacer); un `?ok=` real de ensayos (invitar equipo, publicar) y de «Respondidos» en pedidos.
+- [ ] F3-15: cierre y regreso del editor con la red cortada hasta después de cerrar la pestaña, con un valor válido; C7 «Aplicar definición actual».
+- [ ] C1, C8 y M6 por spec (`confirm-delete.spec.ts`, `flows.spec.ts`, `live-stage.spec.ts`): correrlas y, si dan verde, marcar «Cubierto por emulación» en `CHECKLIST.md`.
+- [ ] Plantilla de invitación corregida en local (`invite.html`) y canje de la invitación (F1-01), después de pegarla en el Supabase real.
+
+### C. Con el propietario en mano
+- [ ] TalkBack (S31) sobre el menú «⋯» vertical, `/inicio` y el editor.
+- [ ] Rotación con el sensor (la primera pasada solo forzó `user_rotation`); atrás real con las apps de Spotify y YouTube ya probado el 19/11.
+- [ ] iPhone/Safari (E12): S14, S17, S22, S24, S28 y PWA en pantalla de inicio.
+
+## Correcciones de la revisión crítica de la ola 1 (rama `claude/fix-ola1-correcciones`, 19/11/2026)
+Resuelto en esa rama (tests puros y regex; falta verlo en el teléfono):
+
+- [x] **Alto 1:** la hoja de detalle cuenta las entradas de menús y diálogos (`cronoSeq` por `pushState`; `close()` hace `history.go(base − actual)`); «Eliminar» desde el «⋯» de la hoja ya no deja la hoja abierta sobre un bloque borrado.
+- [x] **Alto 2:** los diálogos retiran su propia entrada con `history.back()` y esperan ese `popstate` antes de resolver («¿Publicar los cambios?», «Aplicar definición», todo `ConfirmForm`); ya no queda entrada muerta ni hace falta tocar la «X» dos veces. El menú ya no se cierra al tocar un `alertdialog` (evitaba cerrar el diálogo por el atrás del menú).
+- [x] **Alto 3:** `editor-desktop.spec.ts` usa `focusMove` (no corrido: requiere Colima/Playwright).
+- [x] **Medio 4:** mergeado `claude/sweet-chaum-a7be22` con un solo manejador de `toggle` (posición arriba/abajo y después historial); el margen inferior suma `.bottom-nav` y `.editor-actionbar`.
+- [x] **Medio 5–9:** etiquetas de la barra inferior a 2 líneas (`--bottom-nav-h` 67 px); título del bloque con `min-width: 0` y `break-word`; reserva `--editor-actionbar-h` (130 px) para la barra a dos filas; pestañas de reunión con `min-width: 0`; ghost con borde solo en `[role="alertdialog"]` y `.mi-area-ghost`.
+- [x] **Medio 10:** `DraftForm` conserva el borrador ante un fallo de envío, usa `unstable_rethrow`, excluye `type=password` y distingue «sin conexión» de «problema nuestro».
+- [x] **Bajo 11:** el menú de mover devuelve el foco al `summary`, anuncia «Nombre: posición N de M» y se oculta con un solo bloque.
+- [ ] **Bajo 12 (sin resolver):** `notFound` dentro de `Suspense` en `cronograma/[id]/editor-content.tsx` responde 200. Devolver 404 exige resolver la reunión y el permiso antes de transmitir el esqueleto (anula el esqueleto). Opción: una consulta liviana de existencia en `page.tsx`; permisos denegados seguirían como 200. Decidir.
+
+**Aviso de integración:** esta rama quita `confirmed()` de `useBackDismiss` (ahora `await retire()`). `claude/clever-joliot-058199` (T2b) todavía llama `confirmed()` en `confirm-dialog.tsx:85` y `reason-dialog.tsx:100`: al fusionar, quedarse con la versión de esta rama en esas dos líneas.
+
+**Para `DESIGN.md` (solo agregar; no editado):**
+- Barra inferior: etiquetas hasta 2 líneas con guionado (sin puntos suspensivos); altura reservada 67 px.
+- Barra de acciones del editor: reserva inferior de 130 px (dos filas a 200 %).
+- Título del bloque en la fila: se parte solo si la palabra no entra (`break-word`).
+- Pestañas Preparar / En vivo / Cierre: encogen sin cortar «En vivo».
+- Botón fantasma con borde fino y 44 px: solo en alertas de confirmación y en `/mi-area` (`.mi-area-ghost`).
+- Menú de mover: foco de vuelta al botón del bloque, anuncio de posición, oculto con un solo bloque.
+- Mensajes de envío de formularios con borrador: «Revisá tu conexión» solo si falló la red; si no, «problema nuestro».
+
+**Falta verificar en el teléfono:** atrás con hoja + «⋯» + «Eliminar»; atrás tras confirmar «Publicar»; «Cronograma»/«Personas» a 100/133/200 %; último bloque sobre la barra de acciones a 200 %; pestañas de reunión a 200 %; botones de `/mi-area` y de diálogos; borrador de notas sin red.
+
+## Hallazgos menores de la revisión de la ola 2 (19/11/2026, sin verificar en dispositivo)
+Origen: tres lentes de agentes de solo lectura sobre `git diff 3e232da..HEAD`; no es el recibo nativo.
+- [ ] **Latido viejo pisa uno nuevo** (`src/lib/connectivity.ts:58-70`): sin generación ni abort, puede dejar `unreachable` hasta 10 s y bloquear los controles del vivo (`live-console.tsx:97`).
+- [ ] «Respuesta no recibida» se borra casi al instante si el refresh anda (`live-console.tsx:557` y `:253`).
+- [ ] Entrada de historial huérfana si el vivo se desmonta con la vista escenario abierta, y `popstate` que tarda más de 500 ms (`use-back-dismiss.ts:140-153`, `live-console.tsx:521`).
+- [ ] `my-teams.ts:18` no filtra `teams.active`; `cuenta/page.tsx:125` puede mostrar «También participás en X.» sin lista previa.
+- [ ] Tests débiles: `connectivity.test.ts` (solo regex del efecto `wasReachable`) y `confirmations-page.test.ts` (no verifica `p_meeting` de la reunión por defecto).
+- [ ] **Sospecha sin reproducir** (`change-password-form.tsx:19`): tras un cambio de clave exitoso, ¿el casillero «mostrar contraseña» queda coherente con los campos? Releído en el fuente no se confirma (React re-asigna `checked`), pero no hay DOM real para probarlo: mirarlo en el celular en la segunda pasada.
+
+## Hallazgos de la segunda pasada corta F10 (20/11/2026, build 165eb3c, Brave Android)
+- [ ] **Mover una actividad en el celular: solo arrastrando.** El 20/11 el propietario probó «Subir/Bajar» dentro del «⋯» del detalle y lo descartó («no tiene ninguna lógica ahí»: la hoja tapa la lista y no se ve el movimiento); se retiró y quedó solo el asa de arrastre. Abierto: arrastrar en táctil es incómodo; alternativas que ofreció la sesión (no elegidas): «⋯» o flechas en cada fila. Antecedente: **«Subir/Bajar» no se ve en el celular** (`globals.css:2200-2220`): en móvil (≤1023 px) `.block-move-menu` queda recortado a 1 px salvo con foco, así que solo lo alcanzan teclado y TalkBack. Tocar el asa no abre nada. La decisión del propietario (opción C) decía «un menú que se abre desde el bloque»: decidir si debe ser visible al toque (p. ej. un botón «⋯» en el bloque) o si basta con arrastrar en táctil.
+- [ ] **Cerrar «Agregar actividad» con la «X» usa un `confirm` nativo del navegador** («¿Descartar los cambios de esta actividad?»), no el diálogo propio de la app. Captura 627.
+- [x] Verificado en el celular: el menú «⋯» de la última tarjeta de /cronograma abre hacia arriba y se ve completo (captura 625); el editor no muestra flechas, solo el asa (626).
+- [x] Verificado en el celular (20/11): el botón primario del diálogo «¿Cancelar esta reunión?» ejecuta la acción y muestra «Reunión cancelada…» (corrección `caa5ec6`, captura 630). Consecuencia: la reunión «Ensayo a 2 días» del fixture local quedó cancelada; para repetir pruebas hace falta `supabase db reset --local` + fixture.
+- [ ] **Letra grande aún sin probar en el celular** (F10): la fuente del sistema (1,7) no escala el contenido en Brave ni en Chrome del Samsung; usar «Accesibilidad → Escala de texto» del propio navegador y repetir barra inferior, editor y botones a 133/200 %.
+- [ ] **Barra inferior a letra muy grande** (F10, Chrome, captura 632): no desborda ni se superpone, pero las etiquetas se cortan con elipsis («Res pu…», «Cro no…») y «Inicio» se parte «Ini-cio». Decidir si alcanza con el ícono y `aria-label`, o si a escalas altas conviene mostrar solo íconos o reducir la fuente de la barra. Falta ver el editor, los botones y los diálogos a esta escala.
+- [ ] Pasar el nuevo vocabulario (Avisos / Notificaciones y nombres cortos de la barra) a `DESIGN.md`, `docs/PRD.md` y a los wireframes que dicen «Respuestas» (la auditoría de diseño previa al push). Ver DECISIONS «Nombres de la barra de abajo y de Avisos».

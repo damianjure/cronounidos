@@ -229,7 +229,8 @@ test("compartir por WhatsApp: abre wa.me con el enlace público de la reunión",
     };
   });
   await page.goto(`/cronograma/${meetingId}/ver`);
-  await page.getByText("Compartir", { exact: true }).click();
+  // The WhatsApp share now lives in the «Más acciones» menu of the consult view.
+  await page.getByLabel("Más acciones", { exact: true }).click();
   await page
     .getByRole("button", { name: "Compartir por WhatsApp", exact: true })
     .click();

@@ -71,7 +71,7 @@ En `/canciones` cada canción muestra «Con letra» o «Sin letra» (aviso con t
 
 ## Menú por rol — 17/11/2026
 
-Aprobado por el propietario con `docs/informes/wireframe-menu.html`. Barra de abajo: Inicio y «Respuestas» para todos los roles, luego uno o dos ítems de trabajo; «En vivo» ocupa el lugar del último. El lateral de escritorio y «Más» comparten cinco grupos (Reuniones, Entre equipos, Biblioteca, Personas, Cuenta) y solo muestran lo que el rol puede usar; los grupos vacíos no se dibujan. «Cobertura» reemplaza a «Calendario» para quien ve cobertura (Admin, Programa Responsable **y Colabora** y Responsable de equipo) y **abre en la pestaña Calendario**, como pide el wireframe (el ítem apunta a `/calendario` y queda marcado también en Puestos y Personas); el chip del resumen del mes habla solo de los críticos: rojo «Falta 1 crítico», verde «Críticos confirmados»; «Música por reunión» (antes «Repertorio y material») va con Reuniones; «Mi cuenta» y «Avisos» cierran «Más». «Agenda pública» ya no está en el menú. Sin colores ni tokens nuevos: se reutilizan los íconos de `nav-icons.ts` y las clases de «Más». Pendiente: el número de pendientes sobre «Respuestas».
+Aprobado por el propietario con `docs/informes/wireframe-menu.html`. Barra de abajo: Inicio y «Respuestas» para todos los roles, luego uno o dos ítems de trabajo; «En vivo» ocupa el lugar del último. El lateral de escritorio y «Más» comparten cinco grupos (Reuniones, Entre equipos, Biblioteca, Personas, Cuenta) y solo muestran lo que el rol puede usar; los grupos vacíos no se dibujan. «Cobertura» reemplaza a «Calendario» para quien ve cobertura (Admin, Programa Responsable **y Colabora** y Responsable de equipo) y **abre en la pestaña Calendario**, como pide el wireframe (el ítem apunta a `/calendario` y queda marcado también en Puestos y Personas); el chip del resumen del mes habla solo de los críticos: rojo «Falta 1 crítico», verde «Críticos confirmados»; «Música por reunión» (antes «Repertorio y material») va con Reuniones; «Mi cuenta» y «Avisos» cierran «Más». «Agenda pública» ya no está en el menú. Sin colores ni tokens nuevos: se reutilizan los íconos de `nav-icons.ts` y las clases de «Más». Pendiente: el número de pendientes sobre «Respuestas». Actualización 20/11/2026 (propietario): la barra usa nombres cortos solo ahí (Crono, Fechas, Equipo), «Respuestas» pasó a «Avisos» y los avisos de antes a «Notificaciones»; «Más» lleva tres puntos verticales, como todos los menús de acciones; y «En vivo» se dibuja en rojo (ícono y texto) con el token nuevo `--live-nav` (claro `#b3281d`, oscuro `#ff8a80`), también cuando es la página actual.
 
 ## Vocabulario vigente — 18/11/2026
 
@@ -221,6 +221,15 @@ Aprobada con [wireframe-reunion-por-momento](docs/informes/wireframe-reunion-por
 - **En vivo** muestra «Ahora» y «Sigue», «Abrir en vivo» y, para quien no edita el programa, «Enviar una observación»; quien planifica ve «Ver observaciones recibidas». La consola en vivo vuelve con «Reunión».
 - **Cierre** reúne Resumen (quien planifica) y Participación (al terminar). «Confirmaciones» ya no está en la reunión: en Puestos se llama «Ver respuestas».
 - Los momentos se ven según lo que cada rol ya veía: En vivo si está publicada (o quien planifica), Cierre para quien planifica o al terminar.
+### Cuenta suspendida y copia local del editor (19/11/2026)
+
+Aprobado por el propietario el 19/11/2026. Sin colores nuevos: solo clases y tokens existentes.
+
+- **Cuenta suspendida (`/pendiente`):** título «Acceso suspendido» y el texto «Tu acceso está suspendido. Hablá con Admin.»; acciones «Ver agenda pública» y «Cerrar sesión». No hay botón de solicitar acceso. Para la cuenta pendiente que ya pidió acceso, el botón queda deshabilitado con el texto «Solicitud enviada».
+- **`/completar-perfil`:** sin el enlace «Cambiar o agregar contraseña» (llevaba a una pantalla que la cuenta pendiente no puede ver).
+- **Copia local del editor:** dos avisos con `.notice` y `role="status"`, encima de los mensajes de error. «Recuperamos cambios sin guardar de tu última sesión.» con «Restaurar» (primario) y «Descartar» (`outline`); y «Otra persona guardó cambios; tu copia no se puede restaurar.» con «Descartar» (`outline`). Los botones van en `.meeting-row-actions`.
+- **Botones `ghost`:** Aceptar y «No puedo» de las tareas en `mi-area` usan `variant="ghost"` (antes eran botones sin clase); el estado de envío («Guardando…», «Enviando…») sale de `SubmitButton`.
+
 ## Elevation & Depth
 
 Fondos neutros, paneles claros y separación sobria. La profundidad no debe competir con tareas, horarios o controles. No se aprobaron gradientes decorativos, texturas ni sombras concretas: algunos son efectos incidentales de las imágenes. Las sombras vigentes son los tokens `--shadow-*`; hay un solo velo, `--scrim`, para todo modal, hoja y selector. El toast se posiciona con `--toast-top` (debajo de la barra superior). Todo esto se cambia únicamente en `src/app/tokens.css`.
@@ -261,6 +270,30 @@ Calendario/elegir reunión abre consulta del cronograma publicado; Editar abre b
 ### Excepción local de cabecera (A64)
 
 Solo en Publicado y Borrador: logo pequeño y nombre del usuario en lugar de avatar para reducir altura de cabecera. No es un cambio global de marca ni del resto de pantallas.
+
+## Auditoría de CSS y componentes — 20/11/2026
+
+Revisión completa de `globals.css` (6164 líneas), `share-program.css`, `offline` y de los componentes. Los colores ya los vigila `tests/design-tokens.test.ts`; esta pasada miró lo demás (espaciados, radios, tipografía, pesos, sombras, capas, movimiento, íconos, estilos inline y vocabulario).
+
+**Estado:** espaciados, radios y pesos ya estaban casi todos tokenizados (quedaban unos 25 literales por tramo, no cientos).
+
+**Corregido (reemplazo por token de valor idéntico):** `font-weight: 600` y `400` pasan a `--weight-strong` y `--weight-regular` (11 reglas); `border-radius: 999px` a `--radius-pill` (7); transición de pestañas a `--duration-press` y `--ease-out`; `.enlaces-pill` a `--text-sm` (estaba en 13 px, bajo el piso de 14 px); el menú de acciones de `/cronograma/[id]/ver` ahora usa tres puntos verticales; se quitaron «Supabase» e «instancia» de textos visibles.
+
+**Pendiente de decisión o de refactor con tests (no se tocó):**
+
+| Tema | Detalle | Por qué se difiere |
+|---|---|---|
+| `44px` / `48px` sin token | ~150 ocurrencias; propuesta `--touch-target` | Unos 14 tests leen el literal como texto (`touch-targets`, `design-tokens`, `editor-phase1`, `calendar-*`, `modal-polish`…); hay que migrar CSS y tests juntos |
+| Geometría de sombras y `z-index` literales | `0 8px 24px var(--shadow-medium)` repetida; z-index 1/2/3/4/5/15/19/20/30 sueltos | Proponer `--elevation-*` y una escala `--z-*`; los tests de la barra de acciones leen el 19 |
+| Escala de tamaños de ícono | 63 usos de `size={N}` con 12 que se apartan (Clock de marca 25/25/23, Plus 16/18, Monitor 14/18/20, ArrowLeft 18/20) | Es decisión de diseño: solo existe `--icon-size-block` |
+| Breakpoints | 700/701/720/767/768/1023/1024/1100/1450 | CSS no admite `var()` en `@media`; los tests leen `(max-width: 700px)` literal. Solo se pueden consolidar y documentar |
+| Radio 16px, `outline: 2px`, porcentajes de `color-mix` | repetidos 4-6 veces | Proponer `--radius-emphasis`, `--focus-ring`, `--emphasis-*` |
+| Espaciados fuera de escala | 38/42/40/13/10/20 px en `.main`, controles y bloques | Hay que mirarlos en pantalla; cambian el aspecto |
+| `.tarjeta-note` con `border-left: 3px` | DESIGN.md pide como máximo 1 px | Cambia el aspecto: decisión del propietario |
+| `[aria-invalid="true"] { … !important }` y `.shell:not([data-preview="mobile"])` ×29 | Especificidad forzada | Varios tests dependen de esos selectores |
+| ~65 `style={{}}` inline en 29 archivos | ~45 forzados (`listStyle`, `whiteSpace`, `marginTop` 20/24); ~20 dinámicos legítimos | Pasarlos a clases del sistema; `marginTop: 20` fuera de escala es decisión de diseño |
+| Vocabulario | «Planificación» usado como rol; «Repertorio» frente a «Música por reunión»; «Agenda pública»; «Supabase Auth» en un aviso de administración | Confirmar con el propietario qué nombre y qué permiso |
+| Test del piso de 14 px | `design-tokens` solo detecta `1[0-3]px`, no `rem` | Endurecer el regex para que cubra rem |
 
 ## Referencias visuales
 

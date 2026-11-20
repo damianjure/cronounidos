@@ -47,7 +47,7 @@ const roles: RoleCase[] = [
       "/respuestas",
       "/cronograma",
       "/mi-area",
-      "/cobertura",
+      "/calendario", // «Cobertura» opens in Calendario (nav.ts)
       "/repertorio",
       "/notas",
       "/canciones",
@@ -65,7 +65,7 @@ const roles: RoleCase[] = [
       "/respuestas",
       "/cronograma",
       "/mi-area",
-      "/cobertura",
+      "/calendario", // «Cobertura» opens in Calendario (nav.ts)
       "/repertorio",
       "/notas",
       "/canciones",
@@ -83,7 +83,7 @@ const roles: RoleCase[] = [
       "/inicio",
       "/respuestas",
       "/cronograma",
-      "/cobertura",
+      "/calendario", // «Cobertura» opens in Calendario (nav.ts)
       "/repertorio",
       "/notas",
       "/canciones",

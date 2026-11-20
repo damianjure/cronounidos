@@ -23,7 +23,7 @@ test("ingreso enfocado: sin menú interno, enlaces amplios y sin regla de alta",
   await expect(page.getByText("Al menos 10 caracteres.")).toBeVisible();
   await expect(
     page.getByText(
-      "Si te invitaron, entrás directo. Si no, Administración revisa tu cuenta.",
+      "Si te invitaron, entrás directo. Si no, Admin revisa tu cuenta.",
     ),
   ).toBeVisible();
 });
@@ -87,9 +87,12 @@ test("campos distinguibles y tipografía de entrada legible en ambos temas", asy
     return numbers[0] * 0.2126 + numbers[1] * 0.7152 + numbers[2] * 0.0722;
   }
   for (const theme of ["light", "dark"]) {
-    await page.goto("/configuracion");
-    await page.getByLabel("Tema", { exact: true }).selectOption(theme);
+    // The selector now sits in «Mi cuenta» (signed-in only) and /ingresar
+    // redirects signed-in users, so store the manual theme as the selector does.
     await page.goto("/ingresar");
+    await page.evaluate((t) => localStorage.setItem("theme", t), theme);
+    await page.reload();
+    await expect(page.locator("html")).toHaveClass(new RegExp(theme));
     const colors = await page
       .getByLabel("Correo electrónico", { exact: true })
       .evaluate((el) => {

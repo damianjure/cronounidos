@@ -60,10 +60,9 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
   const day = "2029-12-16";
 
   await login(page, email);
-  await page.goto("/disponibilidad");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Disponibilidad",
-  );
+  // Own availability lives in the «Disponibilidad» tab of «Avisos».
+  await page.goto("/respuestas?tab=disponibilidad");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Avisos");
   await page.getByLabel("Desde").fill(day);
   await page.getByLabel("Nota (opcional)").fill("Viaje familiar");
   await page.getByRole("button", { name: "Guardar días", exact: true }).click();
@@ -188,8 +187,14 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
   const assigned = page.getByRole("listitem", {
     name: `Sin leer: Te asignaron como Rol disp ${suffix}`,
   });
-  // "No puedo" requires a reason from the person.
-  await assigned.getByLabel(/^Si no podés/).fill("Viaje por trabajo");
+  // The reason is optional; the notice form sits beside the swap-proposal one.
+  await assigned
+    .locator("form")
+    .filter({
+      has: page.getByRole("button", { name: "No puedo", exact: true }),
+    })
+    .getByLabel("Motivo (opcional)")
+    .fill("Viaje por trabajo");
   await assigned.getByRole("button", { name: "No puedo", exact: true }).click();
   await expect(page.locator("p.notice[role=status]")).toContainText(
     "Listo, avisamos que no podés.",

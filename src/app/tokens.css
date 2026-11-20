@@ -91,6 +91,7 @@
   --live-over-bg: #ffe3e0;
   --live-over-line: #c4372b;
   --live-over-tag: #a1271d;
+  --live-nav: #b3281d;
   --live-tag-text: #ffffff;
 
   /* Status pills (icon + text, never color alone): neutral pair; ok/warn/bad reuse coverage-*. */
@@ -182,6 +183,7 @@
   --live-over-bg: #4a1d1d;
   --live-over-line: #ff8a80;
   --live-over-tag: #ffb3ab;
+  --live-nav: #ff8a80;
   --live-tag-text: #14203f;
   --status-neutral-bg: #3a4047;
   --status-neutral-fg: #c3c9d0;

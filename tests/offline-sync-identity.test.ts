@@ -51,6 +51,10 @@ beforeEach(() => {
     removeItem: (key: string) => {
       data.delete(key);
     },
+    key: (index: number) => [...data.keys()][index] ?? null,
+    get length() {
+      return data.size;
+    },
   };
   doc = {
     cookie: "",
@@ -160,6 +164,34 @@ it("another tab's revocation aborts synchronization and removes its listeners on
     "visibilitychange",
     expect.any(Function),
   );
+});
+it("revocation removes every local editor backup, whoever owns it, and nothing else", () => {
+  data.set(`crono:editor-backup:${userId}:meeting-1`, "{}");
+  data.set(`crono:editor-backup:${other}:meeting-2`, "{}");
+  data.set("crono:editor-backup:meeting-1", "{}"); // key from before isolation
+  data.set("crono:directory-search", "stays");
+  revokeOfflineIdentity();
+  expect(
+    [...data.keys()].filter((k) => k.startsWith("crono:editor-backup:")),
+  ).toEqual([]);
+  expect(data.get("crono:directory-search")).toBe("stays");
+});
+it("revocation still removes the editor backups if writing the epoch fails", () => {
+  data.set(`crono:editor-backup:${userId}:meeting-1`, "{}");
+  const failing = {
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: () => {
+      throw new Error("quota");
+    },
+    removeItem: (key: string) => void data.delete(key),
+    key: (index: number) => [...data.keys()][index] ?? null,
+    get length() {
+      return data.size;
+    },
+  };
+  vi.stubGlobal("localStorage", failing);
+  expect(() => revokeOfflineIdentity()).toThrow("quota");
+  expect(data.size).toBe(0);
 });
 it("revocation still removes the grant if writing the epoch fails", () => {
   data.set(offlineGrantKey(), "old");

@@ -13,7 +13,7 @@ vi.mock("@/app/(interno)/cronograma/[id]/actions", () => ({
   addParallelProgram: vi.fn(),
 }));
 vi.mock("@/components/editor/meeting-editor", () => ({
-  MeetingEditor: (props: { canPublish: boolean }) => {
+  MeetingEditor: (props: { canPublish: boolean; userId: string | null }) => {
     m.props(props);
     return h("p", null, `canPublish=${props.canPublish}`);
   },
@@ -23,7 +23,7 @@ vi.mock("@/lib/editor/server", async (original) => ({
   loadSnapshot: vi.fn(async () => ({ meetingId: "m" })),
   loadCatalog: vi.fn(async () => ({})),
 }));
-import Editor from "../src/app/(interno)/cronograma/[id]/page";
+import { EditorContent as Editor } from "../src/app/(interno)/cronograma/[id]/editor-content";
 
 const session = (publish: { data: unknown; error: unknown }) => {
   const rpc = vi.fn(async (name: string) => {
@@ -40,6 +40,7 @@ const session = (publish: { data: unknown; error: unknown }) => {
   };
   m.access.mockResolvedValue({
     state: "approved",
+    user: { id: "user-1" },
     orgId: "org",
     client: { rpc, from: () => query },
   });
@@ -47,8 +48,8 @@ const session = (publish: { data: unknown; error: unknown }) => {
 const render = async (query: Record<string, string> = {}) =>
   renderToStaticMarkup(
     await Editor({
-      params: Promise.resolve({ id: "11111111-1111-4111-8111-111111111111" }),
-      searchParams: Promise.resolve(query),
+      id: "11111111-1111-4111-8111-111111111111",
+      query,
     }),
   );
 
@@ -68,6 +69,7 @@ it("keeps the editor usable with publishing disabled when the permission lookup 
   });
   expect(await render()).toContain("canPublish=false");
 });
+
 it("keeps the editor usable with publishing disabled when the lookup is rejected", async () => {
   const rpc = vi.fn(async (name: string) => {
     if (name === "can_publish_meetings") throw new Error("offline");
@@ -81,10 +83,20 @@ it("keeps the editor usable with publishing disabled when the lookup is rejected
   };
   m.access.mockResolvedValue({
     state: "approved",
+    user: { id: "user-1" },
     orgId: "org",
     client: { rpc, from: () => query },
   });
   expect(await render()).toContain("canPublish=false");
+});
+
+// The local copy of unsaved changes is keyed by person.
+it("hands the signed-in person's id to the editor", async () => {
+  session({ data: true, error: null });
+  await render();
+  expect(m.props).toHaveBeenCalledWith(
+    expect.objectContaining({ userId: "user-1" }),
+  );
 });
 
 // V2 E13 · D5: «Borrador creado» arrives with the redirect that follows the create.
@@ -112,6 +124,7 @@ it("puts «Programas paralelos» after the editor, not above the title", async (
   };
   m.access.mockResolvedValue({
     state: "approved",
+    user: { id: "user-1" },
     orgId: "org",
     client: { rpc, from: () => query },
   });

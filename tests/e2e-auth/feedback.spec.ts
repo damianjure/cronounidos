@@ -246,8 +246,13 @@ test("feedback: scheduler real, aviso propio, respuesta y privacidad administrat
       p_org: orgId,
     });
     expect(ownState.error).toBeNull();
-    expect(JSON.stringify(ownState.data)).not.toContain(comment);
-    expect(JSON.stringify(ownState.data)).not.toMatch(/"comment"|"category"/);
+    // Since D2 the author reads back her own answer (only hers, by auth.uid()).
+    expect(ownState.data).toHaveLength(1);
+    expect(ownState.data[0]).toMatchObject({
+      id: requestId,
+      category: "problem",
+      comment,
+    });
     expect(
       (
         await memberClient.rpc("submit_meeting_feedback", {

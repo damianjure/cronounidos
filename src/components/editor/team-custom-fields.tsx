@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
 import { CustomFields } from "@/components/editor/custom-fields";
 import type { EditorBlock, FieldDefinition } from "@/lib/editor/model";
 import { saveTeamFields } from "@/app/(interno)/cronograma/[id]/equipos/[teamId]/actions";
@@ -38,7 +38,9 @@ export function TeamCustomFields({
         disabled={false}
         allowSchemaEditing={false}
       />
-      <Button variant="outline">Guardar campos</Button>
+      <SubmitButton variant="outline" pendingText="Guardando…">
+        Guardar campos
+      </SubmitButton>
     </form>
   );
 }

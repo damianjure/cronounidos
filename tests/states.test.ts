@@ -3,6 +3,7 @@ import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import { EmptyState } from "@/components/empty-state";
+import { errorCopy } from "@/lib/connectivity";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 const css = readFileSync("src/app/globals.css", "utf8");
@@ -30,6 +31,9 @@ it("renders the error state as an alert with a retry button and no jargon", asyn
   );
   expect(html).toContain('role="alert"');
   expect(html).toContain("No pudimos cargar las reuniones");
+  // Server render assumes a connection, so the generic copy shows; the
+  // network copy is covered by tests/connectivity.test.ts.
+  expect(html).toContain(errorCopy({ reachable: true, onLine: true }));
   expect(html).toContain(
     "Fue un problema nuestro. Probá de nuevo en unos segundos.",
   );

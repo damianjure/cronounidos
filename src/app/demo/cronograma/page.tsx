@@ -33,8 +33,7 @@ export default async function DemoAgenda() {
         blocks={editorAgenda(snapshot, catalog)}
       />
       <p className="notice">
-        Datos ficticios. Modo consulta, sin conexión ni modificaciones a
-        Supabase.
+        Datos ficticios. Modo consulta: no se guarda ni se modifica nada.
       </p>
       <section className="panel">
         <h2>Actividades</h2>

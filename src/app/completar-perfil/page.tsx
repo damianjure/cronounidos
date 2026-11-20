@@ -5,7 +5,6 @@ import { googlePictureUrl } from "@/lib/avatar";
 import { avatarUrls } from "@/lib/profile-photo";
 import { profilePrefill } from "@/lib/profile";
 import { serverClient } from "@/lib/supabase/server";
-import Link from "next/link";
 import { LogoutForm } from "@/components/logout-form";
 import { SubmitButton } from "@/components/submit-button";
 import { TeamChoice } from "@/components/team-choice";
@@ -65,11 +64,6 @@ export default async function CompleteProfile({
         googlePhoto={!data.avatar_path && !!googlePictureUrl(access.user)}
       />
       <TeamChoice notice={notice} />
-      {again && (
-        <div className="auth-links">
-          <Link href="/cambiar-clave">Cambiar o agregar contraseña</Link>
-        </div>
-      )}
       {!again && (
         <LogoutForm>
           <SubmitButton variant="outline">Cerrar sesión</SubmitButton>

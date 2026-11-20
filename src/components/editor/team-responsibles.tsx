@@ -1,6 +1,6 @@
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/submit-button";
 import { confirmationLabels } from "@/lib/confirmations/model";
 import { AssignmentNoteForm } from "@/components/confirmations/assignment-note-form";
 import { editTeamResponsible } from "@/app/(interno)/cronograma/[id]/equipos/[teamId]/actions";
@@ -84,7 +84,9 @@ export function TeamResponsibles({
                   name="assignmentId"
                   value={assignment.assignmentId}
                 />
-                <Button variant="outline">Confirmar quitar responsable</Button>
+                <SubmitButton variant="outline" pendingText="Quitando…">
+                  Confirmar quitar responsable
+                </SubmitButton>
               </form>
             </details>
           </li>
@@ -134,9 +136,13 @@ export function TeamResponsibles({
             registrada para Programa.
           </p>
         </details>
-        <Button variant="outline" disabled={!data.people.length}>
+        <SubmitButton
+          variant="outline"
+          disabled={!data.people.length}
+          pendingText="Agregando…"
+        >
           Agregar responsable del equipo
-        </Button>
+        </SubmitButton>
       </form>
       {!data.people.length && (
         <p className="muted">

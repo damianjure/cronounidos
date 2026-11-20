@@ -39,7 +39,7 @@ describe("«hoy» is the Buenos Aires day, not the UTC day (acta L1564)", () => 
     "src/app/(interno)/repertorio/page.tsx",
     "src/app/(interno)/notas/page.tsx",
     "src/app/(interno)/ensayos/page.tsx",
-    "src/app/(interno)/cronograma/[id]/page.tsx",
+    "src/app/(interno)/cronograma/[id]/editor-content.tsx",
   ];
   it.each(pages)("%s uses argentinaDate for «hoy»", (path) => {
     const source = readFileSync(path, "utf8");

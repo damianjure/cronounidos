@@ -9,12 +9,14 @@ La obra de agrupación y navegación ya está en `main` y desplegada. Falta veri
 - **Control:** Playwright `_android` (plan B: CDP por `adb forward`). Del MCP REA: `capture_adb_screen` (teclado, barra del sistema, apps nativas) y `read_adb_logcat`.
 - **Solo en local, revertido al cierre:** redirecciones de Auth a `localhost:3000/crono/*`, límites de Auth más altos. Antes de cada sesión: comparar hora del teléfono, Mac y Colima contra Buenos Aires.
 
-## 2. pg_cron con horarios cortos (solo base local, sin migración)
-1. Respaldar `cron.job` en un JSON del scratchpad.
-2. `cron.alter_job(..., schedule => '*/2 * * * *')` para `assignment-reminders`, `task-reminders` y `notice-expiry` (`feedback-*` ya corre cada minuto).
-3. El fixture genera, con fechas relativas en ART al empezar F2: reunión a 7 días con una asignación «Aún no lo sé» + nota; reunión a 2 días con «Aún no lo sé» (dispara también `planner_unsure_pending` a Responsables de Música y Programa); reunión de mañana con asignación pendiente; tarea que vence en <15 min; aviso cerrado hace >48 h; reunión cerrada hace 10 min (feedback).
-4. Verificación en 3 capas: `cron.job_run_details` en `succeeded`; fila en la tabla de avisos con `created_at` posterior; en el teléfono sube la campana y aparece en `/avisos` e `/inicio`. Dejar correr 3 vueltas para confirmar que **no se repite**.
-5. Restaurar los horarios desde el JSON y comprobar con un `select`.
+## 2. pg_cron: llamar a la función, no esperar al reloj (solo base local, sin migración)
+Cada job de pg_cron solo ejecuta una función SQL (`select private.send_assignment_reminders()`, `private.dispatch_task_reminders()`, `private.expire_operational_notices()`); se llaman a mano. Las funciones dependen de `current_date` y `now()`, no de la hora del día (`send_assignment_reminders` pide `scheduled_start >= now() + 24 h`, y el fixture lo respeta).
+1. Leer el comando real de cada job en `cron.job` y confirmar que coincide con la función que se llama a mano.
+2. El fixture genera, con fechas relativas en ART al empezar F2: reunión a 7 días con una asignación «Aún no lo sé» + nota; reunión a 2 días con «Aún no lo sé» (dispara también `planner_unsure_pending` a Responsables de Música y Programa); reunión de mañana con asignación pendiente; tarea que vence en <15 min (la fecha de vencimiento es un día: ver pendiente); aviso cerrado hace >48 h; reunión cerrada hace 10 min (feedback).
+3. Llamar a cada función **una vez** y verificar en 2 capas: fila nueva en la tabla de avisos con `created_at` posterior; en el teléfono sube la campana y aparece en `/avisos` e `/inicio`.
+4. **No se repite:** llamar a cada función 2 veces más seguidas y comprobar que no crea avisos duplicados.
+5. **Scheduler real, una sola vez:** `cron.alter_job` de un job a `* * * * *` y comprobar en `cron.job_run_details` una corrida `succeeded` (≈1 min); restaurar ese único job con su horario original y comprobar con un `select`. `feedback-*` ya corre cada minuto.
+No se prueba que el scheduler dispare cada uno de los otros tres jobs con su horario propio: se prueba la función y que pg_cron dispara.
 
 ## 3. Cuentas (14 + 8 personas sin cuenta)
 Admin · Pastor · Resp. Programa (con vivo) · Int. Programa con facultad de vivo · Resp. Música · **Int. Música (cuenta principal de respuestas, 4 asignaciones, una por estado)** · Int. Música con asignar/confirmar · Resp. Multimedia · Resp. Sonido (recibe la cesión del vivo, pedidos entre equipos) · Integrante de Multimedia y Sonido · cuenta nueva sin equipo (`/completar-perfil`) · cuenta pendiente→suspendida · invitado por el camino real (correo en Inbucket) · anónimo. Transmisión y Sonido Stream los cubre `tests/e2e-auth/recorrido-roles.spec.ts`.
@@ -43,16 +45,25 @@ Admin · Pastor · Resp. Programa (con vivo) · Int. Programa con facultad de vi
 |---|---|---|---|
 | F0 | Montaje, reverse, build `/crono`, fixtures, reloj | Depuración USB, huella RSA, flag de Chrome | 45 |
 | F1 | Ingreso, registro, recuperar clave, invitación real, completar perfil (M5), pendiente/suspendida | Teclado, autocompletar | 45 |
-| F2 | **Estados de asignación + pg_cron corto**, campana, D2 | Mirar la campana | 75 |
-| F3 | Editor: M1, M4, C7, R1, N1, N2, T1, T6, T7, T9, arrastre, desborde a 360 px, cancelar reunión | Arrastre, gesto atrás | 75 |
-| F4 | Personas, equipos, admin: M2, M3, N3, C3–C6, C9, R2, T8, por-aprobar | — | 60 |
-| F5 | Música y contenido: canciones (página 2, letra), repertorio, T2, T3, T5, X1, contenidos, catálogos, material | Abrir Spotify/YouTube | 45 |
-| F6 | Avisos, notas, pedidos, ensayos, tareas, K1–K12 | — | 45 |
+| F2 | **Estados de asignación + funciones de cron llamadas a mano**, campana, D2 | Mirar la campana | 60 |
+| F3 | Editor, **una instancia real por tipo**: M1, M4, C7, R1, N1 + gesto atrás con diálogo abierto (S2) y con hoja de 2 niveles (S3), T1, T6, arrastre (S4/S5), cancelar reunión | Arrastre, gesto atrás | 40 |
+| F4 | Personas, equipos, admin: M2, M3, N3, C3 (un confirmar real; los demás C por emulación), C9, R2, por-aprobar | — | 40 |
+| F5 | Música y contenido: canciones (página 2, letra), repertorio, T2, X1, un catálogo y un contenido (un solo C real) | Abrir Spotify/YouTube | 35 |
+| F6 | Avisos, notas, pedidos, ensayos, tareas: **un `?ok=` por familia + 3 `?error=` reales** (permiso, validación, sin red) y un formulario con `useActionState` (éxito y error) | — | 30 |
 | F7 | Vivo (teléfono + Mac), M6, G1–G3, segundo plano, instalar PWA, sin red, `/` anónimo | Bloquear pantalla, desenchufar cable | 60 |
 | F8 | TalkBack en 3 pantallas, letra grande, rotación, claro/oscuro | Todo | 30 |
 | F9 | **Sensación nativa** (S1–S32 del informe de auditoría): atrás con cada modal y con borrador, arrastre en lista larga, doble envío, toast bajo hoja, safe-area y teclado en iPhone, splash oscuro, objetivos táctiles con el pulgar | Gesto atrás, arrastre, pulgar | 60 |
 
 ≈ 9 h de teléfono en 3 tandas (F0–F2, F3–F5, F6–F9). Tareas de UX con personas (E11) y Safari en iPad (E12) del plan anterior quedan aparte, sin cambios.
+
+## 5 bis. Recorte de F3–F6 (18/11/2026)
+Motivo: repetían lo ya cubierto por F0 (347 capturas por rol) y por `tests/e2e-auth` (emulación). Estimación de F3–F6: de 225 a ~145 min.
+- **Una instancia real por componente repetido** (AlertDialog, Sonner, `useActionState`, `?ok=`/`?error=`): se prueba una en el teléfono; el resto queda por `confirm-delete.spec.ts`, `toast-undo` y emulación. Marcar en CHECKLIST como «Cubierto por emulación» con enlace al spec, no «No se probó».
+- **Gesto atrás** (S1, S2, S18, S19, S20, S23): un caso real (diálogo abierto) prueba el patrón; los demás se confirman leyendo el código (`history` no se intercepta en ninguno).
+- **Tamaños de toque** (S6, S27, S29, S30, S32): un script mide `getBoundingClientRect` en todas las rutas y por rol, sin dedo.
+- **No re-visitar pantallas** ya capturadas en F0: F3–F6 ejecutan solo interacciones.
+- **Fuera de Android** (S14, S17, S22, S24, y la parte iPhone de S28): pasan al pendiente de Safari/iPhone (E12).
+- Pendiente tras F1: actualizar `CHECKLIST.md` con estos criterios (F1 la está editando).
 
 ## 6. Evidencia
 `docs/informes/pasada-android-2/`: `F<n>.md` con filas `F3-07` (cuenta y estado · ruta y pasos · esperado con fuente · obtenido · estado · severidad · evidencia), `CHECKLIST.md` con enlace a la captura por fila, capturas por CDP o `capture_adb_screen`, video solo para gestos. Hallazgos: `review-refuter` (generales) y `rls-reviewer` (seguridad); al final, informe y pase a `PENDIENTES.md`.

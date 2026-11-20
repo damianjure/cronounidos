@@ -34,7 +34,7 @@ export default async function More() {
       </div>
       {menuGroups.map(({ title, keys }) => {
         const links = more.filter((l) => keys.includes(l.key));
-        // «Avisos» has no menu entry of its own (the bell opens it): «Más»
+        // «Notificaciones» has no menu entry of its own (the bell opens it): «Más»
         // keeps it next to «Mi cuenta».
         const withNotices = title === "Cuenta" && access.state === "approved";
         if (!links.length && !withNotices) return null;
@@ -55,7 +55,7 @@ export default async function More() {
               {withNotices && (
                 <Link href="/avisos">
                   <Bell />
-                  Avisos
+                  Notificaciones
                   <LinkProgress />
                 </Link>
               )}

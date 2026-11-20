@@ -179,7 +179,8 @@ it("marks every unread notice as read", async () => {
     "read_at",
     null,
   );
-  expect(m.redirect).toHaveBeenLastCalledWith("/avisos");
+  // F6-01: the page confirms it, instead of the list just changing silently.
+  expect(m.redirect).toHaveBeenLastCalledWith("/avisos?ok=leidos");
 });
 
 it("keeps a saved answer but reports that marking its notice failed", async () => {

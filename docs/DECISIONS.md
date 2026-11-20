@@ -982,3 +982,30 @@ Decididos por el propietario tras el recorrido por rol de la misma fecha (hallaz
 - **«Enviar una observación» la pueden enviar también Programa y Admin.** Cambia una regla de escritura: la migración `20261211090000_meeting_observation_planners_send.sql` quita de `send_meeting_observation` el guard «Use the editor» y suma plan/administer a las personas autorizadas. No se abre ninguna lectura: `list_meeting_observations` sigue solo para Programa y Admin. Quien envía no recibe su propio aviso. Quien edita con el paquete suelto `edit_schedule` también puede enviar (antes quedaba afuera).
 - **Cobertura:** el menú abre en la pestaña Calendario. **Ambigüedad resuelta por lo más simple:** el wireframe dice «Calendario a secas» para quien no ve Cobertura, pero la base le da `can_view_coverage` al Colabora de Programa y la pantalla ya le mostraba las pestañas; en vez de restringir la lectura, su menú dice «Cobertura».
 - **Nota del encargado:** no se sabe quién la dejó (la columna `assignments.manager_note` no guarda al autor); decirlo exige una columna nueva, queda en PENDIENTES.
+
+### Arreglos previos a la pasada Android — 19/11/2026
+
+Decididos por el propietario al revisar [PLAN-ARREGLOS-PRE-PASADA.md](PLAN-ARREGLOS-PRE-PASADA.md) («hacemos como vos decís»). Aplicados en la rama `claude/arreglos-pre-pasada-c30422`.
+
+- **Cuenta suspendida (U10, F1-04/F1-06):** `/pendiente` muestra una pantalla propia, «Acceso suspendido» con «Tu acceso está suspendido. Hablá con Admin.», «Ver agenda pública» y «Cerrar sesión». Quien ya pidió acceso ve «Solicitud enviada» y el botón deshabilitado; `requestAccess` no registra otra solicitud ni dice «Solicitud registrada» si la cuenta sigue suspendida o pendiente. `accessContext` suma el campo `membership` sin cambiar `state` (unos 20 consumidores comparan `state`). La base no cambia: `request_access` sigue sin reactivar.
+- **F1-03, opción a:** se saca el enlace muerto «Cambiar o agregar contraseña» de `/completar-perfil`. No se abre `/cuenta` a quien no está aprobado.
+- **Copia local del editor (U11, H1), opción B con aislamiento por persona:** los cambios sin guardar se copian en `localStorage` solo en los dos huecos que el autoguardado del servidor no cubre (hoja de actividad o diálogo de publicación abiertos, guardado fallido). La clave es `crono:editor-backup:<userId>:<meetingId>`: otra cuenta en el mismo navegador no ve la copia. `revokeOfflineIdentity` borra todas las copias (de cualquier persona y reunión, y las de la clave vieja) al cerrar sesión. Las copias con la clave vieja se borran al detectarlas y no se ofrecen. Si otra persona guardó mientras tanto, no se borra en silencio: el aviso dice «Otra persona guardó cambios; tu copia no se puede restaurar» y se descarta con un botón. «Restaurar» nunca guarda: solo llena el editor.
+- **`/personas` sin permiso:** una persona sin `read_people` ve el 404 unificado y no «No pudimos cargar esta página». La autorización sigue en la base (`directory_team_references` lanza `Forbidden`).
+- **Botones de `mi-area`:** Aceptar y «No puedo» pasan a `ghost` al usar `SubmitButton`; se deja así.
+- **No decidido, queda abierto:** `window.confirm` en el editor (H2), atrás del sistema con los modales (H9) y `viewport-fit=cover` (H3, con `env(safe-area-inset-top)` y prueba en iPhone).
+
+
+### Decisiones de producto tras la pasada Android — 19/11/2026
+
+Decididas por el propietario al cerrar la pasada. Se aplican en una tanda posterior; hasta entonces no hay cambio en el código.
+
+- **Sesión vencida (F1-19), opción A:** al vencerse la sesión, `/ingresar` dice «Tu sesión venció. Ingresá de nuevo.» y, al entrar, devuelve a la persona a donde estaba.
+- **Oferta repetida de un equipo (F1-18), opción A:** si ya hay una oferta pendiente de ese equipo a esa persona, no se crea otra y se avisa «Ya hay una oferta pendiente para esta persona». Aparte, una invitación rechazada no puede mostrarse como «Aceptada» (error, se corrige sin decisión).
+- **Atrás con datos sin guardar en «Mi cuenta» (S23), opción B:** se deja como está; el formulario es corto y un diálogo extra en cada atrás molesta más de lo que ayuda.
+
+## Nombres de la barra de abajo y de Avisos — 20/11/2026
+Decididos por el propietario tras ver la barra a letra muy grande en el celular (etiquetas cortadas con elipsis). **«Respuestas» pasa a llamarse «Avisos»** (menú, barra, título y encabezado de `/respuestas`) y **el actual «Avisos» pasa a «Notificaciones»** (campana, `/avisos`, «Más», mensajes). Las direcciones (`/respuestas`, `/avisos`) y los textos «Respuestas guardadas.» (respuestas de confirmación) no cambian. En la barra de abajo, y solo ahí, nombres cortos: Cronograma → **Crono**, Calendario → **Fechas**, Mi equipo → **Equipo** (`bottomLabel` en `src/lib/nav.ts`); «Inicio», «Avisos», «Personas», «En vivo» y «Más» quedan igual. Reemplaza lo dicho sobre «Respuestas» en «Menú y barra de abajo (aprobado)».
+
+## Mover actividades: Subir/Bajar fuera del detalle — 20/11/2026
+
+El propietario probó «Subir/Bajar» dentro del «⋯» del detalle de la actividad y lo descartó: la hoja de detalle tapa la lista, no se ve el movimiento y no tiene lógica ahí. Se retiró del detalle. Mover una actividad queda solo con el asa de arrastre (y la alternativa de teclado). Los tres puntos de los menús de acciones siguen siendo verticales.

@@ -6,6 +6,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### Arreglos post-pasada Android — 19/11/2026 (en `main` local, sin push)
+Integradas las olas 1 y 2 (merge 5a765c2): T1 diálogos y atrás, T2/T2b latido y vivo, T3 editor y avisos, T4 barra y botones del editor (sin flechas visibles; el «Subir/Bajar» probado en el detalle se retiró el 20/11: mover solo arrastrando), T5a borradores, T5b formularios de contraseña y cuenta, más 11 correcciones de la revisión crítica y el menú «⋯» cortado al fondo de la lista. Build de `main` compilado y servido contra el Supabase local. `npm run check` sobre la integración (b8c0ec8): exit 0, 4147 tests (8 salteados) y build OK, según la sesión del plan. **Falta:** prueba en el celular, revisión nativa única (base `3e232da`, consentimiento del propietario), T6 (decisiones de producto), auditoría de diseño hacia `DESIGN.md` y `rls-reviewer` antes de cualquier push. Ver [PENDIENTES.md](PENDIENTES.md) y `docs/PLAN-ARREGLOS-POST-PASADA.md`.
+
 ### Arreglos del recorrido por rol — 18/11/2026 (rama `claude/arreglos-recorrido-42b31a`, sin push)
 Aplicadas las decisiones del propietario: «Producción» → «Programa» en lo visible; Personas (wireframe y docs, sin cambiar acceso); Programa y Admin pueden «Enviar una observación» (migración `20261211090000_meeting_observation_planners_send`, **sin aplicar** en el Supabase real); Cobertura abre en Calendario, chip de críticos y menú de Programa Colabora; detalles menores (Preparar → Personas con resumen de confirmados, «Aún no lo sé» una sola vez, aviso en singular, pestañas de Respuestas en 375 px, Inicio directo a Respuestas, «Música por reunión»). Ver DECISIONS «Ajustes del recorrido por rol».
 

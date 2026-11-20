@@ -5,6 +5,7 @@ import {
   ResponseForm,
 } from "@/components/confirmations/response-forms";
 import { answerLiveReplacement } from "@/app/(interno)/confirmaciones/actions";
+import { SubmitButton } from "@/components/submit-button";
 import {
   MEETING_POST,
   ownConfirmationLabels,
@@ -197,20 +198,21 @@ export function ConfirmTab({
                 <form action={answerLiveReplacement} className="editor-toolbar">
                   <input type="hidden" name="request" value={r.id} />
                   <input type="hidden" name="volver" value="respuestas" />
-                  <button
+                  <SubmitButton
                     name="accept"
                     value="yes"
-                    className="button button-primary"
+                    pendingText="Enviando…"
                   >
                     Acepto reemplazar
-                  </button>
-                  <button
+                  </SubmitButton>
+                  <SubmitButton
+                    variant="outline"
                     name="accept"
                     value="no"
-                    className="button button-outline"
+                    pendingText="Enviando…"
                   >
                     No puedo
-                  </button>
+                  </SubmitButton>
                 </form>
               </li>
             ))}

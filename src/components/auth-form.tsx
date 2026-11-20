@@ -4,7 +4,10 @@ import { revokeOfflineIdentity } from "@/lib/offline/identity";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
 import Link from "next/link";
 import { useFormFeedback } from "./form-feedback";
-import { useState, useActionState } from "react";
+import { useState, useActionState, useReducer } from "react";
+import { passwordVisibility } from "@/lib/password-visibility";
+import { valuesAfterAnswer, type AuthValues } from "@/lib/auth-form-values";
+import { useHandSubmit } from "./action-form";
 import { authAction, googleSignIn } from "@/app/auth/actions";
 import { Button } from "./ui/button";
 function revokeCopy() {
@@ -21,16 +24,21 @@ export function AuthForm({
   mode?: "login" | "signup" | "recover" | "update";
   googleEnabled?: boolean;
 }) {
-  const [state, action, pending] = useActionState(authAction.bind(null, mode), {
-    message: "",
-  });
-  const { ref: formRef, attrs, error: fieldError } = useFormFeedback(state);
-  const [values, setValues] = useState({
+  const [values, setValues] = useState<AuthValues>({
     email: "",
     password: "",
     passwordConfirm: "",
   });
-  const [showPassword, setShowPassword] = useState(false);
+  // Sent by hand: a native action resets the form, which unticked «Mostrar
+  // contraseña» while the keys stayed visible (F1-05). A success clears the
+  // password fields (F1-06); a mistake keeps what was typed.
+  const { state, pending, onSubmit } = useHandSubmit(async (previous, data) => {
+    const answer = await authAction(mode, previous, data);
+    setValues((v) => valuesAfterAnswer(v, answer));
+    return answer;
+  });
+  const { ref: formRef, attrs, error: fieldError } = useFormFeedback(state);
+  const [showPassword, dispatchShow] = useReducer(passwordVisibility, false);
   const choosing = mode === "signup" || mode === "update";
   const input = (name: keyof typeof values) => ({
     ...attrs(name),
@@ -56,7 +64,14 @@ export function AuthForm({
         </p>
       )}
       {mode === "login" && googleEnabled && <GoogleSignInButton lead />}
-      <form onSubmit={revokeCopy} action={action} ref={formRef}>
+      <form
+        method="post"
+        onSubmit={(event) => {
+          revokeCopy();
+          onSubmit(event);
+        }}
+        ref={formRef}
+      >
         {mode !== "login" && <RequiredLegend />}
         {mode !== "update" && (
           <label className="field">
@@ -127,7 +142,9 @@ export function AuthForm({
             <input
               type="checkbox"
               checked={showPassword}
-              onChange={(e) => setShowPassword(e.target.checked)}
+              onChange={(e) =>
+                dispatchShow({ type: "toggle", checked: e.target.checked })
+              }
             />
             Mostrar contraseña
           </label>

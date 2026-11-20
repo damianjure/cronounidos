@@ -1,6 +1,12 @@
 "use client";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, X } from "lucide-react";
+import {
+  stampSeq,
+  currentSeq,
+  stepsToBase,
+  topEntryOwner,
+} from "@/components/ui/use-back-dismiss";
 
 // State stays in memory, not history/URL: private notes never enter browser history.
 // Each nested level adds a same-URL entry so browser Back (including native gestures)
@@ -22,11 +28,19 @@ export function useDetailStack<T>(
   const owner = useId();
   const frames = useRef<T[]>([]);
   const depthRef = useRef(0);
+  // Seq of the entry under the sheet: menus and dialogs pushed above it are
+  // counted by seq, so closing travels past all of them.
+  const baseSeq = useRef(0);
+  const travelToBase = () =>
+    history.go(stepsToBase(baseSeq.current, history.state, depthRef.current));
   const [depth, setDepth] = useState(0);
   const [current, setCurrent] = useState<T | null>(null);
   const [root, setRoot] = useState<T | null>(null);
   useEffect(() => {
     const pop = () => {
+      // A confirm/reason dialog open over the sheet owns this entry: its own
+      // listener closes it; the sheet must not move.
+      if (topEntryOwner(window.history.state) === "dialog") return;
       travelling.current = false;
       const marker = window.history.state?.cronoDetail;
       const next =
@@ -60,9 +74,10 @@ export function useDetailStack<T>(
   function push(frame: T) {
     if (travelling.current) return;
     const next = depthRef.current + 1;
+    if (depthRef.current === 0) baseSeq.current = currentSeq(history.state);
     frames.current = [...frames.current.slice(0, depthRef.current), frame];
     history.pushState(
-      { ...history.state, cronoDetail: { owner, depth: next } },
+      stampSeq(history.state, { cronoDetail: { owner, depth: next } }),
       "",
       location.href,
     );
@@ -88,7 +103,7 @@ export function useDetailStack<T>(
           push(frame); // Starting at zero truncates obsolete Forward entries.
         };
         travelling.current = true;
-        history.go(-depthRef.current);
+        travelToBase();
       } else push(frame);
     },
     back: () => {
@@ -102,7 +117,7 @@ export function useDetailStack<T>(
       afterClose.current = after;
       if (depthRef.current) {
         travelling.current = true;
-        history.go(-depthRef.current);
+        travelToBase();
       }
     },
   };

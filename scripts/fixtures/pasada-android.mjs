@@ -61,7 +61,9 @@ const today = new Date(new Date().toLocaleString("en-US", { timeZone: TZ }));
 const day = (offset) => {
   const d = new Date(today);
   d.setDate(d.getDate() + offset);
-  return d.toISOString().slice(0, 10);
+  // Fecha local (la de «today» ya está en ART): toISOString() pasaba al día siguiente de 21:00 a 24:00 ART.
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 };
 const nextDow = (dow, from = 1) => {
   for (let i = from; i < from + 8; i++) {

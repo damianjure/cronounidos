@@ -1,8 +1,10 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useReducer } from "react";
+import { passwordVisibility } from "@/lib/password-visibility";
 import { changePassword } from "@/app/cambiar-clave/actions";
 import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
-import { SubmitButton } from "@/components/submit-button";
+import { Button } from "@/components/ui/button";
+import { useHandSubmit } from "@/components/action-form";
 import { useFormFeedback } from "@/components/form-feedback";
 
 export function ChangePasswordForm({
@@ -11,12 +13,16 @@ export function ChangePasswordForm({
   // false: a Google-only account adding its first password (no current one).
   withPassword: boolean;
 }) {
-  const [state, action] = useActionState(changePassword, { message: "" });
+  // Sent by hand: a native action would empty the new-password fields after a
+  // wrong current one (F1-07). A successful change does clear the form.
+  const { state, pending, onSubmit } = useHandSubmit(changePassword, {
+    resetOnOk: true,
+  });
   const { ref, attrs, error } = useFormFeedback(state);
-  const [show, setShow] = useState(false);
+  const [show, dispatchShow] = useReducer(passwordVisibility, false);
   const type = show ? "text" : "password";
   return (
-    <form action={action} ref={ref}>
+    <form method="post" onSubmit={onSubmit} ref={ref}>
       <RequiredLegend />
       {withPassword && (
         <label className="field">
@@ -69,7 +75,9 @@ export function ChangePasswordForm({
         <input
           type="checkbox"
           checked={show}
-          onChange={(e) => setShow(e.target.checked)}
+          onChange={(e) =>
+            dispatchShow({ type: "toggle", checked: e.target.checked })
+          }
         />
         Mostrar contraseñas
       </label>
@@ -82,9 +90,13 @@ export function ChangePasswordForm({
           {state.message}
         </p>
       )}
-      <SubmitButton>
-        {withPassword ? "Cambiar contraseña" : "Agregar contraseña"}
-      </SubmitButton>
+      <Button disabled={pending} aria-busy={pending || undefined}>
+        {pending
+          ? "Guardando…"
+          : withPassword
+            ? "Cambiar contraseña"
+            : "Agregar contraseña"}
+      </Button>
     </form>
   );
 }

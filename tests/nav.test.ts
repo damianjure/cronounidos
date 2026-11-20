@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  bottomLabel,
   menuGroups,
   navigationFor,
   ownsPath,
@@ -27,10 +28,10 @@ const keys = (items: { key: string }[]) => items.map((i) => i.key);
 describe("navigationFor", () => {
   it("falls back to the common menu when the roles are unknown", () => {
     const nav = navigationFor(null);
-    expect(labels(nav.primary)).toEqual(["Inicio", "Respuestas", "Cronograma"]);
+    expect(labels(nav.primary)).toEqual(["Inicio", "Avisos", "Cronograma"]);
     expect(labels(nav.all)).toEqual([
       "Inicio",
-      "Respuestas",
+      "Avisos",
       "Cronograma",
       "Calendario",
       "Música por reunión",
@@ -54,7 +55,7 @@ describe("navigationFor", () => {
         all: [],
       });
   });
-  it("puts Respuestas second in the bottom bar for every role", () => {
+  it("puts Avisos second in the bottom bar for every role", () => {
     for (const context of [
       ctx(),
       ctx({ admin: true }),
@@ -394,5 +395,19 @@ describe("navigation destinations", () => {
     for (const context of [null, ...everyone])
       for (const entry of navigationFor(context).all)
         expect(grouped).toContain(entry.key);
+  });
+});
+
+describe("bottomLabel", () => {
+  it("shortens the long names only for the bottom bar", () => {
+    expect(bottomLabel({ key: "cronograma", label: "Cronograma" })).toBe(
+      "Crono",
+    );
+    expect(bottomLabel({ key: "calendario", label: "Calendario" })).toBe(
+      "Fechas",
+    );
+    expect(bottomLabel({ key: "respuestas", label: "Avisos" })).toBe("Avisos");
+    expect(bottomLabel({ key: "miArea", label: "Mi equipo" })).toBe("Equipo");
+    expect(bottomLabel({ key: "inicio", label: "Inicio" })).toBe("Inicio");
   });
 });

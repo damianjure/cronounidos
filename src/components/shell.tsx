@@ -2,7 +2,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Clock, Ellipsis } from "lucide-react";
+import { Clock, EllipsisVertical } from "lucide-react";
 import { Button } from "./ui/button";
 import { MobileLayoutContext } from "./use-mobile-layout";
 import { LinkProgress } from "./link-progress";
@@ -10,7 +10,13 @@ import { NoticeBell } from "./notice-bell";
 import { useDisplayMode } from "./display-mode";
 import { RouteArrival } from "./route-arrival";
 import { MenuDismiss } from "./menu-dismiss";
-import { menuGroups, navCrumbs, navigationFor, ownsPath } from "@/lib/nav";
+import {
+  bottomLabel,
+  menuGroups,
+  navCrumbs,
+  navigationFor,
+  ownsPath,
+} from "@/lib/nav";
 import { useNavContext } from "./use-nav-context";
 import { navIcons as icons } from "./nav-icons";
 import { LogoutForm } from "./logout-form";
@@ -193,15 +199,21 @@ export function Shell({ children }: { children: React.ReactNode }) {
           {[
             ...navigation.primary.map((entry) => ({
               ...entry,
-              // The bottom bar has no room for two-line labels.
-              label: entry.key === "personas" ? "Personas" : entry.label,
+              // The bottom bar has no room for long or two-line labels.
+              label: bottomLabel(entry),
               icon: icons[entry.key],
+              live: entry.key === "enVivo",
             })),
-            { href: "/mas", label: "Más", icon: Ellipsis },
-          ].map(({ href, label, icon: Icon }) => (
-            <Link key={href} href={href} aria-current={active(href)}>
+            { href: "/mas", label: "Más", icon: EllipsisVertical, live: false },
+          ].map(({ href, label, icon: Icon, live }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active(href)}
+              data-live-link={live ? "" : undefined}
+            >
               <Icon size={22} />
-              {label}
+              <span className="bottom-nav-label">{label}</span>
               <LinkProgress />
             </Link>
           ))}

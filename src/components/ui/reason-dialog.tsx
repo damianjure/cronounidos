@@ -3,11 +3,14 @@ import { useCallback, useId, useRef, useState } from "react";
 import { AlertDialog } from "radix-ui";
 import { REASON_MAX_LENGTH, REASON_MIN_LENGTH } from "@/lib/reason-length";
 import { Button } from "@/components/ui/button";
+import { resolveCancelLabel } from "@/components/ui/confirm-dialog";
+import { useBackDismiss } from "@/components/ui/use-back-dismiss";
 export type ReasonOptions = {
   title: string;
   description: string;
   confirmLabel: string;
-  cancelLabel: string;
+  /** Defaults to «Cancelar». */
+  cancelLabel?: string;
   // Accepted length of the reason; defaults to 3–300 characters.
   minLength?: number;
   maxLength?: number;
@@ -25,6 +28,7 @@ export function useReasonPrompt() {
     resolver.current = null;
     setOptions(null);
   }, []);
+  const { retire } = useBackDismiss(Boolean(options), () => settle(null));
   const ask = useCallback(
     (next: ReasonOptions) =>
       new Promise<string | null>((resolve) => {
@@ -82,15 +86,18 @@ export function useReasonPrompt() {
           )}
           <div className="confirm-actions">
             <AlertDialog.Cancel asChild>
-              <Button variant="outline">{options?.cancelLabel}</Button>
+              <Button variant="outline">
+                {resolveCancelLabel(options?.cancelLabel)}
+              </Button>
             </AlertDialog.Cancel>
             <Button
-              onClick={() => {
+              onClick={async () => {
                 const reason = text.trim();
                 if (reason.length < min || reason.length > max) {
                   setInvalid(true);
                   return;
                 }
+                await retire();
                 settle(reason);
               }}
             >

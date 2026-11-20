@@ -219,7 +219,7 @@ test("mobile: equipos primero, pestañas y alta múltiple sin cuentas ni duplica
   await page.goto("/personas?view=equipos");
   await expect(
     page
-      .getByRole("navigation", { name: "Secciones del directorio" })
+      .getByRole("navigation", { name: "Secciones de personas y equipos" })
       .getByRole("link", { name: "Equipos", exact: true }),
   ).toHaveAttribute("aria-current", "page");
   await page

@@ -84,7 +84,7 @@ test("directorio: persona, equipo, rol e integrante por UI", async ({
   ).toBeVisible();
 
   await page
-    .getByRole("navigation", { name: "Secciones del directorio" })
+    .getByRole("navigation", { name: "Secciones de personas y equipos" })
     .getByRole("link", { name: "Equipos", exact: true })
     .click();
   const addTeam = page
@@ -132,7 +132,7 @@ test("directorio: persona, equipo, rol e integrante por UI", async ({
   await expect(finalTeam).toContainText(`${personName} Ficticia`);
   await expect(page).toHaveURL(/view=equipos&team=/);
   await page
-    .getByRole("navigation", { name: "Secciones del directorio" })
+    .getByRole("navigation", { name: "Secciones de personas y equipos" })
     .getByRole("link", { name: "Personas", exact: true })
     .click();
   await page
@@ -190,7 +190,7 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
   page,
 }, info) => {
   await login(page);
-  await page.goto("/cronograma/contenidos");
+  await page.goto("/cronograma/contenidos?vista=catalogo");
   const suffix = `${info.project.name}-${Date.now()}`;
   const songName = `Canción ${suffix}`;
   const fileName = `Imagen ${suffix}`;
@@ -223,11 +223,14 @@ test("contenidos y Storage privado: crea catálogo, sube PNG y exige sesión", a
   await expect(
     page.getByRole("heading", { name: songName, exact: true }),
   ).toBeVisible();
-  // El catálogo (/canciones) rotula los enlaces solo con el servicio.
+  // /canciones shows each service as an icon link named after the service.
   await expect(
-    page.getByRole("link", { name: "YouTube ↗", exact: true }),
+    page.getByRole("link", {
+      name: "YouTube (se abre en otra pestaña)",
+      exact: true,
+    }),
   ).toHaveAttribute("target", "_blank");
-  await page.goto("/cronograma/contenidos");
+  await page.goto("/cronograma/contenidos?vista=catalogo");
   for (const [provider, url] of [
     ["Google Drive", "https://drive.google.com/file/d/ficticio/view"],
     ["Canva", "https://www.canva.com/design/ficticio/view"],
@@ -543,7 +546,7 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
   await expect(page.getByRole("heading", { name: teamName })).toBeVisible();
 
   await page
-    .getByRole("navigation", { name: "Secciones del directorio" })
+    .getByRole("navigation", { name: "Secciones de personas y equipos" })
     .getByRole("link", { name: "Personas", exact: true })
     .click();
   const personName = `Responsable ${suffix}`;
@@ -562,7 +565,7 @@ test("edición parcial: notas, campos y enlaces no exponen otros bloques", async
   await expect(addPerson.getByRole("status")).toContainText("guardados");
   await addPerson.getByRole("button", { name: "Cerrar", exact: true }).click();
   await page
-    .getByRole("navigation", { name: "Secciones del directorio" })
+    .getByRole("navigation", { name: "Secciones de personas y equipos" })
     .getByRole("link", { name: "Equipos", exact: true })
     .click();
   await page
@@ -792,11 +795,11 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   const first = group.locator("li").filter({
     has: page.getByRole("heading", { name: "Primer rol ficticio" }),
   });
-  // Declining needs a reason: an empty form is rejected by the browser, so the response is never sent without one.
+  // The decline reason is optional now; the form still carries it.
   await first.locator("summary", { hasText: /^No puedo$/ }).click();
-  await first.getByLabel(/^¿Por qué no podés/).fill("Viaje por trabajo");
+  await first.getByLabel("Motivo (opcional)").fill("Viaje por trabajo");
   await first
-    .getByRole("button", { name: "Avisar que no puedo", exact: true })
+    .getByRole("button", { name: "Confirmar que no puedo", exact: true })
     .click();
   await expect(page.getByRole("status")).toContainText("Respuesta guardada");
   await expect(first.locator(":scope > p > strong")).toHaveText(
@@ -923,11 +926,13 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   await expect(
     page.getByRole("link", { name: "Mes siguiente" }),
   ).toHaveAttribute("href", "/calendario?month=2026-12");
-  await expect(
-    page
-      .getByRole("region", { name: "Próximas tres reuniones" })
-      .locator(".member-list > li"),
-  ).toHaveCount(3);
+  // The org is shared, so which and how many upcoming meetings show depends
+  // on the other specs: assert the list is not empty and the cap of three.
+  const upcoming = page
+    .getByRole("region", { name: "Próximas tres reuniones" })
+    .locator(".member-list > li");
+  await expect(upcoming.first()).toBeVisible();
+  expect(await upcoming.count()).toBeLessThanOrEqual(3);
   expect(
     (
       await new AxeBuilder({ page })
@@ -1170,7 +1175,7 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
           .getByRole("button", { name: "Confirmar", exact: true })
           .click();
         await expect(tab.getByRole("status")).toContainText(
-          "Respuesta guardada",
+          "Respuestas guardadas.",
         );
         // E18 T14: la reunión se confirma una vez y cada actividad específica
         // se responde aparte; hasta entonces quedaría una pendiente.
@@ -1180,7 +1185,7 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
           .getByRole("button", { name: "Confirmar", exact: true })
           .click();
         await expect(tab.getByRole("status")).toContainText(
-          "Respuesta guardada",
+          "Respuestas guardadas.",
         );
       } else {
         await expect(tab.getByText("Todo confirmado.")).toBeVisible();
@@ -1202,7 +1207,6 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
         ).toHaveCount(0);
       }
       await tab.goto("/personas?view=invitaciones");
-      // Sin permiso, la vista de invitaciones responde el 404 unificado.
       await expect(
         tab.getByRole("heading", {
           name: /^(Personas y equipos|No encontramos esta página)$/,
@@ -1288,7 +1292,7 @@ test("Sprint 3: puestos, reemplazos, conflictos, matriz y sesiones de integrante
     "≥90% y críticos confirmados",
   );
   await expect(
-    page.getByRole("heading", { name: "Matriz de cobertura", exact: true }),
+    page.getByRole("heading", { name: "Cobertura", exact: true, level: 1 }),
   ).toBeVisible();
   expect(
     (

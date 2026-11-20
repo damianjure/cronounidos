@@ -107,7 +107,11 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
   await notice
     .getByRole("combobox", { name: "Persona del equipo" })
     .selectOption({ label: `Cubre Turno ${suffix}` });
-  await notice.getByLabel("Motivo (opcional)").fill("Viajo ese fin de semana");
+  // The notice also has the «No puedo» reason field; scope to the swap form.
+  await notice
+    .locator("details")
+    .getByLabel("Motivo (opcional)")
+    .fill("Viajo ese fin de semana");
   await notice.getByRole("button", { name: "Enviar pedido de cambio" }).click();
   await expect(page.locator("p.notice[role=status]")).toContainText(
     "Pedido enviado",

@@ -103,7 +103,7 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
   ).match(/[0-9a-f-]{36}/)![0];
 
   await login(page, email);
-  const bell = page.getByRole("link", { name: "Avisos: 1 sin leer" });
+  const bell = page.getByRole("link", { name: "Notificaciones: 1 sin leer" });
   await expect(bell).toBeVisible();
   await bell.click();
   await expect(page).toHaveURL(/\/avisos$/);
@@ -132,7 +132,7 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
     0,
   );
   await expect(
-    page.getByRole("link", { name: "Avisos", exact: true }),
+    page.getByRole("link", { name: "Notificaciones", exact: true }),
   ).toBeVisible();
 
   sql(
@@ -145,7 +145,7 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
     }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Avisos: 1 sin leer" }),
+    page.getByRole("link", { name: "Notificaciones: 1 sin leer" }),
   ).toBeVisible();
   await page
     .getByRole("button", { name: "Marcar todo como leído", exact: true })
@@ -154,6 +154,6 @@ insert into public.assignments(org_id,meeting_id,position_id,person_id) select '
     page.getByRole("listitem", { name: `Se canceló Avisos ${suffix}` }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Avisos", exact: true }),
+    page.getByRole("link", { name: "Notificaciones", exact: true }),
   ).toBeVisible();
 });

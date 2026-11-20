@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useSyncExternalStore } from "react";
+import { useReachability } from "@/lib/connectivity";
 
 const STAMP_KEY = "cronounidos:last-online";
 
@@ -46,21 +47,26 @@ export function OfflineBanner() {
     () => navigator.onLine,
     () => true,
   );
+  const reachable = useReachability() === "reachable";
   const raw = useSyncExternalStore(subscribe, readStamp, () => null);
   const stamp = raw ? Number(raw) : null;
   // The last moment the app was seen online is the age of the copy on screen.
+  const connected = online && reachable;
   useEffect(() => {
-    if (online) writeStamp();
-  }, [online]);
+    if (connected) writeStamp();
+  }, [connected]);
   useEffect(() => {
-    if (!online) return;
+    if (!connected) return;
     const refresh = window.setInterval(writeStamp, 60_000);
     return () => window.clearInterval(refresh);
-  }, [online]);
-  if (online) return null;
+  }, [connected]);
+  if (connected) return null;
   return (
     <p className="offline-banner" role="status">
-      <strong>Sin conexión.</strong> Ves la última copia guardada
+      <strong>
+        {online ? "Sin conexión con el servidor." : "Sin conexión."}
+      </strong>{" "}
+      Ves la última copia guardada
       {stamp && Number.isFinite(stamp) ? `, de ${formatCopyTime(stamp)}` : ""}.
     </p>
   );

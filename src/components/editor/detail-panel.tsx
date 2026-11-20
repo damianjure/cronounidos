@@ -1,8 +1,8 @@
 "use client";
 import { appPath } from "@/lib/app-path";
-import { type Dispatch, type SetStateAction } from "react";
+import { type Dispatch, type SetStateAction, useState } from "react";
 import { toast } from "sonner";
-import { Trash2, Copy } from "lucide-react";
+import { EllipsisVertical, Trash2, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useReasonPrompt } from "@/components/ui/reason-dialog";
@@ -28,6 +28,10 @@ import { PartsEditor } from "./parts-editor";
 import { CatalogChoices as Choices } from "./catalog-choices";
 import { PasteLink, type NewLink } from "./paste-link";
 import { blockPresentation } from "@/lib/editor/presentation";
+import {
+  templateSaveState,
+  type TemplateSaveState,
+} from "@/lib/editor/template-save";
 // Presentation only: every section stays mounted, the tab just hides the rest.
 const DETAIL_TABS = [
   ["datos", "Datos"],
@@ -114,6 +118,15 @@ export function DetailPanel({
   team: string;
   unavailable: ReturnType<typeof unavailableOn>;
 }) {
+  const [templateState, setTemplateState] = useState<TemplateSaveState>({
+    status: "idle",
+  });
+  // The notice belongs to the block it was saved from: reset when it changes.
+  const [noticeKey, setNoticeKey] = useState(active?.clientKey);
+  if (noticeKey !== active?.clientKey) {
+    setNoticeKey(active?.clientKey);
+    setTemplateState({ status: "idle" });
+  }
   return (
     <section className="panel block-detail" data-active-tab={detailTab}>
       {active ? (
@@ -121,7 +134,9 @@ export function DetailPanel({
           <div className="section-title">
             <h2>Detalle de actividad</h2>
             <details className="block-menu" data-menu>
-              <summary aria-label="Más acciones de actividad">⋯</summary>
+              <summary aria-label="Más acciones de actividad">
+                <EllipsisVertical size={20} aria-hidden="true" />
+              </summary>
               <div className="block-menu-panel">
                 <Button
                   disabled={busy}
@@ -151,13 +166,26 @@ export function DetailPanel({
                 </Button>
                 {!demo && !activeHeader && !activeFree && (
                   <Button
-                    disabled={busy}
+                    disabled={busy || templateState.status === "saving"}
                     variant="ghost"
                     onClick={async () => {
+                      const tap = templateSaveState(templateState, {
+                        type: "tap",
+                      });
+                      setTemplateState(tap.state);
+                      if (!tap.startCall) return;
                       const result = await saveBlockTemplate({
                         name: active.name,
                         block: active,
                       });
+                      setTemplateState(
+                        (prev) =>
+                          templateSaveState(prev, {
+                            type: "done",
+                            ok: result.ok,
+                            message: result.message,
+                          }).state,
+                      );
                       if (result.ok) toast.success(result.message);
                       else setError(result.message);
                     }}
@@ -177,6 +205,17 @@ export function DetailPanel({
               </div>
             </details>
           </div>
+          {(templateState.status === "saved" ||
+            templateState.status === "error") && (
+            <p
+              className={
+                templateState.status === "error" ? "notice error" : "notice"
+              }
+              role="status"
+            >
+              {templateState.message}
+            </p>
+          )}
           <p className="muted detail-context">
             {activeHeader
               ? "Título de sección: agrupa las filas que siguen y no suma tiempo."
@@ -836,7 +875,7 @@ export function DetailPanel({
                       JSON.stringify(active.fieldSchema) && (
                       <div className="notice">
                         <p>
-                          Hay una versión nueva de este tipo. Esta instancia
+                          Hay una versión nueva de este tipo. Esta actividad
                           conserva su definición hasta que decidas actualizarla.
                         </p>
                         <Button
