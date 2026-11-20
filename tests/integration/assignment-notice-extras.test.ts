@@ -433,6 +433,37 @@ insert into public.assignments(id,org_id,meeting_id,position_id,person_id) value
     expect(got).toContain(edge.asg);
     expect(got).not.toContain(far.asg);
   });
+  it("at the 12:00 UTC run (09:00 in Buenos Aires, same date) it reminds exactly who the UTC-day rule did", async () => {
+    const AT_NOON_UTC = "2026-12-08T12:00:00Z";
+    const fx = [
+      fixed(4, "2026-12-07"), // yesterday: out
+      fixed(5, "2026-12-09"), // tomorrow, starts after 24 h: in
+      fixed(6, "2026-12-11"), // today + 3: in
+      fixed(7, "2026-12-12"), // today + 4: out
+    ];
+    for (const f of fx) await db.exec(f.sql);
+    const ids = fx.map((f) => `'${f.asg}'`).join(",");
+    // The previous rule, spelled out with the same clock.
+    const legacy = (
+      await db.query<{ id: string }>(
+        `select a.id from public.assignments a
+           join public.meetings m on m.id = a.meeting_id
+           join public.meeting_revisions r on r.id = m.published_revision_id
+          where a.id in (${ids})
+            and coalesce(r.local_date, m.date) between ('${AT_NOON_UTC}'::timestamptz at time zone 'UTC')::date
+                                                   and ('${AT_NOON_UTC}'::timestamptz at time zone 'UTC')::date + 3
+            and (r.scheduled_start is null or r.scheduled_start >= '${AT_NOON_UTC}'::timestamptz + interval '24 hours')
+          order by a.id`,
+      )
+    ).rows.map((r) => r.id);
+    expect(legacy).toHaveLength(2);
+    await db.exec(`select private.send_assignment_reminders('${AT_NOON_UTC}')`);
+    const got = (await kinds(4, "reminder_pending"))
+      .map((r) => r.assignment_id)
+      .filter((a) => fx.some((f) => f.asg === a))
+      .sort();
+    expect(got).toEqual(legacy);
+  });
   it("the job without argument keeps working", async () => {
     await expect(
       db.exec("select private.send_assignment_reminders()"),
