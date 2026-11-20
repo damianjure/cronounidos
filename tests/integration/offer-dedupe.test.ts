@@ -57,20 +57,48 @@ async function invited(n: number, areas: [string, string][]) {
   return req;
 }
 /** A second pending offer for the same person and team, from a one-use link. */
-async function duplicateFromLink(n: number, team: string) {
+async function duplicateFromLink(
+  n: number,
+  team: string,
+  level = "collaborator",
+  by: number = U.admin,
+) {
   const l = (
     await w.as<{ r: { token: string } }>(
-      U.admin,
+      by === U.admin ? U.admin : by,
       `select public.create_member_link('${org}','${team}') r`,
     )
   ).rows[0].r;
   await w.db.exec(
     `insert into public.invitation_team_offers(org_id,link_id,person_id,user_id,team_id,level,expires_at,created_by)
-     select '${org}', ml.id, '${perm(n)}', '${acct(n)}', '${team}', 'collaborator', now()+interval '30 days', '${id(U.admin)}'
+     select '${org}', ml.id, '${perm(n)}', '${acct(n)}', '${team}', '${level}', now()+interval '30 days', '${id(by)}'
        from public.member_invite_links ml where ml.token_hash = encode(sha256(convert_to('${l.token}','utf8')),'hex')`,
   );
   return l.token;
 }
+const count = async (user: number, kind: string) =>
+  Number(
+    (
+      await w.db.query<{ n: number }>(
+        `select count(*)::int n from public.assignment_notifications where user_id='${id(user)}' and kind='${kind}'`,
+      )
+    ).rows[0].n,
+  );
+/** Notices of a kind for a user about one invited person («Persona D<n>»). */
+const notices = async (user: number, kind: string, about: number) =>
+  (
+    await w.db.query<{ payload_json: Record<string, string> }>(
+      `select payload_json from public.assignment_notifications
+        where user_id='${id(user)}' and kind='${kind}' and payload_json->>'person'='Persona D${about}' order by created_at`,
+    )
+  ).rows.map((r) => r.payload_json);
+const linkToken = async (team: string, by: number = U.admin) =>
+  (
+    await w.as<{ r: { token: string } }>(
+      by,
+      `select public.create_member_link('${org}','${team}') r`,
+    )
+  ).rows[0].r.token;
 const offers = async (n: number) =>
   (
     await w.db.query<{
@@ -251,5 +279,245 @@ describe("offer dedupe (F1-18)", () => {
     await expect(
       asUser(acct(5), `select public.respond_invitation_offer('${o.id}',true)`),
     ).rejects.toThrow(/Forbidden/);
+  });
+});
+
+describe("offer dedupe: team and level rules (owner decision 20/11/2026)", () => {
+  it("answering an offer of one team leaves the pending offer of another team alone, in both directions", async () => {
+    await invited(11, [
+      [t.music, "collaborator"],
+      [t.sound, "collaborator"],
+    ]);
+    const all = await offers(11);
+    const m = all.find((o) => o.team_id === t.music)!;
+    const s = all.find((o) => o.team_id === t.sound)!;
+    await respond(11, m.id, false);
+    let now = Object.fromEntries((await offers(11)).map((o) => [o.id, o]));
+    expect(now[m.id].status).toBe("rejected");
+    expect(now[s.id].status).toBe("pending");
+    await respond(11, s.id, true);
+    now = Object.fromEntries((await offers(11)).map((o) => [o.id, o]));
+    expect(now[s.id].status).toBe("accepted");
+    expect(now[m.id].status).toBe("rejected");
+  });
+
+  it("an offer of the same team but another level is not closed by answering", async () => {
+    await invited(12, [[t.music, "collaborator"]]);
+    await duplicateFromLink(12, t.music, "responsible");
+    const all = await offers(12);
+    expect(all).toHaveLength(2);
+    const lvl = (
+      await w.db.query<{ id: string; level: string }>(
+        `select id, level from public.invitation_team_offers where user_id='${acct(12)}'`,
+      )
+    ).rows;
+    const collab = lvl.find((o) => o.level === "collaborator")!;
+    const resp = lvl.find((o) => o.level === "responsible")!;
+    await respond(12, collab.id, true);
+    const now = Object.fromEntries((await offers(12)).map((o) => [o.id, o]));
+    expect(now[collab.id].status).toBe("accepted");
+    expect(now[resp.id].status).toBe("pending");
+  });
+
+  it("rejecting one level leaves the other level pending, and the same level is still closed", async () => {
+    await invited(13, [[t.music, "collaborator"]]);
+    await duplicateFromLink(13, t.music, "responsible");
+    await duplicateFromLink(13, t.music, "collaborator");
+    const lvl = (
+      await w.db.query<{ id: string; level: string; status: string }>(
+        `select id, level, status from public.invitation_team_offers where user_id='${acct(13)}' order by created_at, id`,
+      )
+    ).rows;
+    expect(lvl).toHaveLength(3);
+    await respond(13, lvl[0].id, false);
+    const now = Object.fromEntries(
+      (
+        await w.db.query<{ id: string; status: string }>(
+          `select id, status from public.invitation_team_offers where user_id='${acct(13)}'`,
+        )
+      ).rows.map((o) => [o.id, o.status]),
+    );
+    expect(now[lvl[0].id]).toBe("rejected");
+    expect(now[lvl[1].id]).toBe("pending"); // responsible: another level
+    expect(now[lvl[2].id]).toBe("rejected"); // collaborator: a real duplicate
+  });
+
+  it("a link can be redeemed while the person has a pending offer of that team at another level", async () => {
+    await invited(14, [[t.music, "responsible"]]);
+    const token = await linkToken(t.music);
+    const out = await rpc<{ joined: boolean; reason?: string }>(
+      acct(14),
+      `select public.redeem_member_link('${token}') r`,
+    );
+    expect(out).toMatchObject({ joined: true });
+    expect(await offers(14)).toHaveLength(2);
+  });
+
+  it("a second request with another level for the same team does make an offer; the same level does not", async () => {
+    await invited(15, [[t.music, "collaborator"]]);
+    await w.db.exec(
+      `insert into public.people(id,org_id,first_name,last_name) values('${perm(65)}','${org}','Persona','D65'),('${perm(63)}','${org}','Persona','D63')`,
+    );
+    const make = async (level: string, person: string) => {
+      const req = (
+        await w.db.query<{ id: string }>(
+          `insert into public.directory_access_requests(org_id,person_id,email,area_levels,created_by,status,user_id,invited_at,expires_at)
+           values('${org}','${person}','${mail(15)}','[{"team":"${t.music}","level":"${level}"}]'::jsonb,'${id(U.admin)}','pending','${acct(15)}',now(),now()+interval '30 days') returning id`,
+        )
+      ).rows[0].id;
+      return (
+        await w.db.query<{ n: number }>(
+          `select private.create_offers_for_request('${req}') n`,
+        )
+      ).rows[0].n;
+    };
+    expect(await make("collaborator", perm(65))).toBe(0);
+    expect(await make("responsible", perm(63))).toBe(1);
+  });
+});
+
+describe("offer dedupe: who invited is told (owner decision 20/11/2026)", () => {
+  it("the creator of a duplicate closed by an acceptance hears it, once, without leaking more than the history shows", async () => {
+    await invited(16, [[t.music, "collaborator"]]);
+    await duplicateFromLink(16, t.music, "collaborator", U.musicResp);
+    await duplicateFromLink(16, t.music, "collaborator", U.musicResp);
+    const mine = (await offers(16)).find((o) => o.link_id === null)!;
+    const adminBefore = await count(U.admin, "invitation_accepted");
+    await respond(16, mine.id, true);
+    // The creator of the answered offer (admin) gets the usual answer notice,
+    // and no «duplicate» one.
+    expect(await count(U.admin, "invitation_accepted")).toBe(adminBefore + 1);
+    expect(await notices(U.admin, "invitation_superseded", 16)).toHaveLength(0);
+    // The other creator gets one notice for its two closed offers.
+    const got = await notices(U.musicResp, "invitation_superseded", 16);
+    expect(got).toHaveLength(1);
+    expect(got[0]).toMatchObject({
+      person: "Persona D16",
+      team: expect.any(String),
+      outcome: "accepted",
+    });
+    expect(Object.keys(got[0]).sort()).toEqual(
+      ["date", "outcome", "person", "team", "title"].sort(),
+    );
+    // The person who answered is never notified about their own answer.
+    expect(await notices(16, "invitation_superseded", 16)).toHaveLength(0);
+  });
+
+  it("a duplicate closed by a rejection says so", async () => {
+    await invited(17, [[t.music, "collaborator"]]);
+    await duplicateFromLink(17, t.music, "collaborator", U.musicResp);
+    const mine = (await offers(17)).find((o) => o.link_id === null)!;
+    const adminBefore = await count(U.admin, "invitation_rejected");
+    await respond(17, mine.id, false);
+    const got = await notices(U.musicResp, "invitation_superseded", 17);
+    expect(got).toHaveLength(1);
+    expect(got[0]).toMatchObject({ outcome: "rejected" });
+    expect(await count(U.admin, "invitation_rejected")).toBe(adminBefore + 1);
+  });
+
+  it("another team's or another level's offers produce no notice", async () => {
+    await invited(18, [
+      [t.music, "collaborator"],
+      [t.sound, "collaborator"],
+    ]);
+    await duplicateFromLink(18, t.music, "responsible", U.musicResp);
+    const mine = (await offers(18)).find(
+      (o) => o.team_id === t.music && o.link_id === null,
+    )!;
+    await respond(18, mine.id, true);
+    expect(await notices(U.musicResp, "invitation_superseded", 18)).toEqual([]);
+  });
+});
+
+describe("offer dedupe: access and history", () => {
+  it("anon can neither answer an offer nor redeem a link", async () => {
+    await invited(19, [[t.music, "collaborator"]]);
+    const [o] = await offers(19);
+    await expect(
+      w.as(null, `select public.respond_invitation_offer('${o.id}',true)`),
+    ).rejects.toThrow(/permission denied/);
+    const token = await linkToken(t.sound);
+    await expect(
+      w.as(null, `select public.redeem_member_link('${token}')`),
+    ).rejects.toThrow(/permission denied/);
+    expect((await offers(19))[0].status).toBe("pending");
+  });
+
+  it("another account answering an offer is refused and leaves it intact", async () => {
+    await invited(20, [[t.music, "collaborator"]]);
+    await invited(21, [[t.music, "collaborator"]]);
+    const [mine] = await offers(20);
+    await expect(
+      asUser(
+        acct(21),
+        `select public.respond_invitation_offer('${mine.id}',false)`,
+      ),
+    ).rejects.toThrow(/Forbidden/);
+    const row = (
+      await w.db.query<{ status: string; responded_by: string | null }>(
+        `select status, responded_by from public.invitation_team_offers where id='${mine.id}'`,
+      )
+    ).rows[0];
+    expect(row).toEqual({ status: "pending", responded_by: null });
+    expect((await offers(21)).map((o) => o.status)).toEqual(["pending"]);
+  });
+
+  it("redeeming a link works when another person of the same team has a pending offer", async () => {
+    await invited(22, [[t.music, "collaborator"]]);
+    await w.db.exec(
+      `insert into auth.users(id,email,email_confirmed_at) values('${acct(23)}','${mail(23)}',now());
+       update public.profiles set first_name='Persona',last_name='D23',display_name='Persona D23' where user_id='${acct(23)}'`,
+    );
+    const token = await linkToken(t.music);
+    const out = await rpc<{ joined: boolean }>(
+      acct(23),
+      `select public.redeem_member_link('${token}') r`,
+    );
+    expect(out.joined).toBe(true);
+    expect((await offers(22)).map((o) => o.status)).toEqual(["pending"]);
+    expect((await offers(23)).map((o) => o.status)).toEqual(["pending"]);
+  });
+
+  it("invitation_history after the cascade: the inviter sees only theirs, a stranger nothing, admin everything", async () => {
+    const adminReq = await invited(24, [[t.music, "collaborator"]]);
+    await w.db.exec(
+      `insert into public.people(id,org_id,first_name,last_name) values('${perm(64)}','${org}','Persona','D64')`,
+    );
+    const otherReq = (
+      await w.db.query<{ id: string }>(
+        `insert into public.directory_access_requests(org_id,person_id,email,area_levels,created_by,status,user_id,invited_at,expires_at)
+         values('${org}','${perm(64)}','${mail(24)}','[{"team":"${t.music}","level":"collaborator"}]'::jsonb,'${id(U.musicResp)}','pending','${acct(24)}',now(),now()+interval '30 days') returning id`,
+      )
+    ).rows[0].id;
+    await w.db.exec(
+      `insert into public.invitation_team_offers(org_id,request_id,person_id,user_id,team_id,level,expires_at,created_by)
+       values('${org}','${otherReq}','${perm(64)}','${acct(24)}','${t.music}','collaborator',now()+interval '30 days','${id(U.musicResp)}')`,
+    );
+    const mine = (await offers(24)).find((o) => o.id)!;
+    const first = (
+      await w.db.query<{ id: string }>(
+        `select id from public.invitation_team_offers where request_id='${adminReq}'`,
+      )
+    ).rows[0];
+    await respond(24, first.id, true);
+    type H = { request_id: string; offer_status: string | null };
+    const hist = (n: number | null) =>
+      w.as<H>(n, `select * from public.invitation_history('${org}')`);
+    const resp = (await hist(U.musicResp)).rows.filter(
+      (r) => r.request_id === otherReq || r.request_id === adminReq,
+    );
+    expect(resp.map((r) => r.request_id)).toEqual([otherReq]);
+    expect(resp[0].offer_status).toBe("cancelled");
+    expect(mine).toBeTruthy();
+    const stranger = await hist(U.plain);
+    expect(stranger.rows).toHaveLength(0);
+    const adm = (await hist(U.admin)).rows.filter((r) =>
+      [adminReq, otherReq].includes(r.request_id),
+    );
+    expect(adm.map((r) => r.offer_status).sort()).toEqual([
+      "accepted",
+      "cancelled",
+    ]);
+    await expect(hist(null)).rejects.toThrow(/permission denied/);
   });
 });

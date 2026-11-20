@@ -99,6 +99,17 @@ describe("invitation notices", () => {
       title: "Ana Pérez no aceptó la invitación a Sonido",
     });
   });
+  it("tell who invited that their duplicate offer was closed, and how the person answered", () => {
+    expect(
+      noticeText(notice("invitation_superseded", { outcome: "accepted" })),
+    ).toEqual({
+      title: "Se cerró tu invitación repetida a Sonido",
+      detail: "Ana Pérez aceptó otra igual.",
+    });
+    expect(
+      noticeText(notice("invitation_superseded", { outcome: "rejected" })),
+    ).toMatchObject({ detail: "Ana Pérez no aceptó otra igual." });
+  });
   it("tell the person that a team was cancelled, without email", () => {
     expect(noticeText(notice("invitation_cancelled"))).toMatchObject({
       title: "Se canceló tu invitación a Sonido",
