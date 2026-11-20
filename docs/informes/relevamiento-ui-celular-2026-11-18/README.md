@@ -685,3 +685,4 @@ Detectadas por comparación de píxeles con la pantalla «No encontramos esta p�
 ## Falta
 
 Modo claro, modales, toasts y estados de error (`?error=`); la cuenta «Int. Música con asignar/confirmar», la de invitado por correo y la de Resp. Transmisión / Sonido Stream; y repetir con el reloj/cron corto de F2 para avisos y campana.
+| `635-f10-barra-inferior-en-vivo-rojo-mas-vertical.png` | Resp. Programa (rprog), Chrome Android, oscuro | local, build de main ffabaff+ | F10: barra de abajo con «En vivo» en rojo (icono y texto, reunión de hoy) y «Más» con tres puntos verticales |
