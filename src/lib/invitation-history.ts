@@ -28,7 +28,7 @@ export type HistoryRow = z.infer<typeof historyRows>[number];
 const labels = {
   pending: "Pendiente",
   accepted: "Aceptada",
-  rejected: "No aceptada",
+  rejected: "Rechazada",
   cancelled: "Cancelada",
   expired: "Vencida",
 } as const;

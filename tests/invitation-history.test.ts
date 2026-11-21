@@ -27,7 +27,7 @@ const row = (extra: Record<string, unknown> = {}) => ({
 
 describe("invitation history", () => {
   it("names each state the way the acta does", () => {
-    expect(offerStatusLabel("rejected")).toBe("No aceptada");
+    expect(offerStatusLabel("rejected")).toBe("Rechazada");
     expect(offerStatusLabel("cancelled")).toBe("Cancelada");
     expect(offerStatusLabel("pending")).toBe("Pendiente");
     expect(offerStatusLabel("accepted")).toBe("Aceptada");

@@ -21,7 +21,11 @@ import {
   type LinkRow,
   type RosterPerson,
 } from "@/components/team-invitations";
-import { emailInvitationState, memberLinkState } from "@/lib/invitations";
+import {
+  emailInvitationState,
+  memberLinkState,
+  offerStatusesById,
+} from "@/lib/invitations";
 import {
   authorizeProgramTeam,
   createProgramTeam,
@@ -83,7 +87,7 @@ export default async function AreaTeam({
   // Invitations of this team. A failed read just leaves the panel empty: RLS
   // already limits each list to what this person may manage.
   const day = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
-  const [rosterRead, requestsRead, linksRead] = await Promise.all([
+  const [rosterRead, requestsRead, linksRead, offersRead] = await Promise.all([
     a.client
       .from("team_memberships")
       .select("person_id,people(first_name,last_name)")
@@ -101,7 +105,20 @@ export default async function AreaTeam({
       .eq("org_id", a.orgId)
       .eq("team_id", area.teamId)
       .order("created_at", { ascending: false }),
+    // F1-18: what each offer of this team became (decides «Rechazada»). A failed
+    // read only leaves the plain state.
+    a.client
+      .from("invitation_team_offers")
+      .select("request_id,link_id,status")
+      .eq("org_id", a.orgId)
+      .eq("team_id", area.teamId),
   ]);
+  const offerStatuses = offerStatusesById(
+    (offersRead.error ? [] : (offersRead.data ?? [])).map((o) => ({
+      id: (o.request_id ?? o.link_id) as string | null,
+      status: o.status as string | null,
+    })),
+  );
   const fullName = (p: unknown) => {
     const x = (Array.isArray(p) ? p[0] : p) as {
       first_name?: string;
@@ -124,6 +141,8 @@ export default async function AreaTeam({
       status: r.status as string,
       state: emailInvitationState(
         r as { status: string; expires_at: string | null },
+        undefined,
+        offerStatuses.get(r.id as string),
       ),
       until: r.expires_at ? day(r.expires_at as string) : null,
     }));
@@ -138,7 +157,11 @@ export default async function AreaTeam({
     .sort((x, y) => x.name.localeCompare(y.name, "es"));
   const links: LinkRow[] = (linksRead.data ?? []).map((l) => ({
     id: l.id as string,
-    state: memberLinkState(l as never),
+    state: memberLinkState(
+      l as never,
+      undefined,
+      offerStatuses.get(l.id as string),
+    ),
     createdAt: day(l.created_at as string),
     until: day(l.expires_at as string),
     reference: (l.reference as string | null) ?? null,

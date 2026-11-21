@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { revokedOfflineCookies } from "@/lib/offline/identity";
 import { authUnavailable } from "@/lib/auth-errors";
 import { googleAuthEnabled, googleAuthorizeUrl } from "@/lib/google-auth";
-import { appBaseUrl } from "@/lib/app-path";
+import { appBaseUrl, appBasePath } from "@/lib/app-path";
 import { redirect } from "next/navigation";
 import { serverClient } from "@/lib/supabase/server";
 import { accessContext } from "@/lib/auth";
@@ -15,6 +15,7 @@ import { checkNewPassword, closeOtherSessions } from "@/lib/password-check";
 import { supabaseConfig } from "@/lib/env";
 import { accessRequestOrgSlug } from "@/lib/access-request";
 import { fieldErrors, type FormResult } from "@/lib/ux-forms";
+import { RETURN_COOKIE, afterLoginPath } from "@/lib/session-expired";
 const RESET_MARK = "crono-password-reset";
 export type AuthResult = FormResult;
 export async function authAction(
@@ -76,7 +77,7 @@ export async function authAction(
       return {
         message: "No pudimos ingresar. Revisá el correo y la contraseña.",
       };
-    redirect("/inicio");
+    redirect(afterLoginPath(form.get("volver")));
   }
 
   // From here on a new password is being chosen (sign-up or reset).
@@ -221,10 +222,9 @@ export async function requestAccess(_form: FormData) {
 // OAuth identifica; no aprueba usuarios ni crea permisos de aplicación.
 export async function googleSignIn(
   _previous: AuthResult,
-  _form: FormData,
+  form: FormData,
 ): Promise<AuthResult> {
   void _previous; // Contrato de useActionState; no datos de identidad del formulario.
-  void _form;
   if (!googleAuthEnabled())
     return { message: "El acceso con Google todavía no está habilitado." };
   const config = supabaseConfig();
@@ -254,5 +254,18 @@ export async function googleSignIn(
     return failed;
   }
   if (!destination) return failed;
+  // F1-19: the path to come back to survives the trip to Google in a short
+  // cookie. Without a path, a leftover one from an abandoned attempt is cleared.
+  const volver = afterLoginPath(form.get("volver"));
+  const jar = await cookies();
+  if (volver !== "/inicio")
+    jar.set(RETURN_COOKIE, volver, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 600,
+      path: appBasePath() || "/",
+    });
+  else jar.delete({ name: RETURN_COOKIE, path: appBasePath() || "/" });
   redirect(destination);
 }

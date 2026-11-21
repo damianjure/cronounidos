@@ -43,6 +43,7 @@ export const noticeKind = z.enum([
   "invitation_rejected",
   "invitation_cancelled",
   "invitation_activated",
+  "invitation_superseded",
   "access_reduced",
   "responsible_proposed",
   "responsible_accepted",
@@ -79,6 +80,8 @@ const noticePayload = z.object({
   song: z.string().optional(),
   previousSongs: z.array(z.string()).optional(),
   person: z.string().optional(),
+  // Duplicate offer closed (F1-18): how the person answered the other one.
+  outcome: z.string().optional(),
   // Grouped reminders: how many tasks the notice covers.
   count: z.number().optional(),
   // The manager's note on the assignment (assigned and reminder notices).
@@ -400,6 +403,15 @@ export function noticeText({ kind, payload_json: p }: AssignmentNotice) {
       return {
         title: `${p.person ?? "Alguien"} no aceptó la invitación a ${p.team ?? "un equipo"}`,
         detail: "Conserva los accesos que ya tenía.",
+      };
+    // F1-18: the person answered another, identical offer; yours was closed.
+    case "invitation_superseded":
+      return {
+        title: `Se cerró tu invitación repetida a ${p.team ?? "un equipo"}`,
+        detail:
+          p.outcome === "rejected"
+            ? `${p.person ?? "La persona"} no aceptó otra igual.`
+            : `${p.person ?? "La persona"} ya respondió otra igual.`,
       };
     case "invitation_cancelled":
       return {

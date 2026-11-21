@@ -20,9 +20,12 @@ function revokeCopy() {
 export function AuthForm({
   mode = "login",
   googleEnabled = false,
+  returnTo,
 }: {
   mode?: "login" | "signup" | "recover" | "update";
   googleEnabled?: boolean;
+  /** F1-19: the path to come back to after signing in (validated on the server). */
+  returnTo?: string;
 }) {
   const [values, setValues] = useState<AuthValues>({
     email: "",
@@ -63,7 +66,9 @@ export function AuthForm({
           {ACCESS_NOTE}
         </p>
       )}
-      {mode === "login" && googleEnabled && <GoogleSignInButton lead />}
+      {mode === "login" && googleEnabled && (
+        <GoogleSignInButton lead returnTo={returnTo} />
+      )}
       <form
         method="post"
         onSubmit={(event) => {
@@ -72,6 +77,9 @@ export function AuthForm({
         }}
         ref={formRef}
       >
+        {mode === "login" && returnTo ? (
+          <input type="hidden" name="volver" value={returnTo} />
+        ) : null}
         {mode !== "login" && <RequiredLegend />}
         {mode !== "update" && (
           <label className="field">
@@ -231,7 +239,13 @@ function GoogleMark() {
   );
 }
 
-function GoogleSignInButton({ lead = false }: { lead?: boolean }) {
+function GoogleSignInButton({
+  lead = false,
+  returnTo,
+}: {
+  lead?: boolean;
+  returnTo?: string;
+}) {
   const [state, action, pending] = useActionState(googleSignIn, {
     message: "",
   });
@@ -241,6 +255,7 @@ function GoogleSignInButton({ lead = false }: { lead?: boolean }) {
       action={action}
       className={lead ? "auth-google lead" : "auth-google"}
     >
+      {returnTo ? <input type="hidden" name="volver" value={returnTo} /> : null}
       {!lead && <p className="muted">o con Google</p>}
       <Button variant="outline" disabled={pending}>
         <GoogleMark />
