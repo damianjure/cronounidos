@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { MeetingNav } from "@/components/meeting/meeting-nav";
 import { readLive } from "@/app/(interno)/en-vivo/[id]/actions";
-import { liveNowNext } from "@/lib/live/now-next";
+import { integranteView } from "@/lib/live/now-next";
+import { loadBlockSongTitles, loadMyLiveBlocks } from "@/lib/live/mine";
+import { LiveFollow } from "@/components/live/live-follow";
 import {
   canSendObservation,
   loadMeetingNav,
@@ -11,8 +13,9 @@ import {
 } from "@/lib/meeting-nav";
 export const metadata = { title: "Reunión en vivo" };
 
-// En vivo moment: what is on now and next, the door to the live console and
-// the observation. The console and the observation page keep their guards.
+// En vivo for someone who follows the meeting: what is on now, when it is
+// their turn and the whole program. The console and the observation page keep
+// their own guards; nothing here grants anything.
 export default async function EnVivo({
   params,
 }: {
@@ -23,8 +26,13 @@ export default async function EnVivo({
   const nav = await loadMeetingNav(id);
   if (!nav || !visibleMoments(nav).includes("envivo")) notFound();
   const live = nav.published ? await readLive(id) : null;
-  const view = live?.ok ? liveNowNext(live.snapshot) : null;
-  const finished = view?.status === "finished";
+  const snapshot = live?.ok ? live.snapshot : null;
+  const view = snapshot
+    ? integranteView(snapshot, await loadMyLiveBlocks(id))
+    : null;
+  const songs = view?.turn ? await loadBlockSongTitles(view.turn.id) : [];
+  // A closed meeting says so, whatever the live read answers (no false error).
+  const finished = view?.status === "finished" || nav.status === "finished";
   return (
     <>
       <div className="page-heading">
@@ -39,40 +47,16 @@ export default async function EnVivo({
           la publicás.
         </p>
       )}
-      {view && (
-        <>
-          <section
-            className="reunion-now"
-            aria-label="Ahora"
-            data-state={view.status}
-          >
-            <span>
-              <strong>
-                {view.status === "interrupted"
-                  ? "Interrumpida"
-                  : finished
-                    ? "Terminó"
-                    : view.now
-                      ? "Ahora"
-                      : "Todavía no empezó"}
-              </strong>
-              {view.now && <small>{view.now}</small>}
-            </span>
-            <Link className="button button-primary" href={`/en-vivo/${id}`}>
-              {finished ? "Ver ejecución" : "Abrir en vivo"}
-            </Link>
-          </section>
-          {view.next && !finished && (
-            <p className="reunion-row reunion-next">
-              <span>
-                Sigue
-                <small>{view.next}</small>
-              </span>
-            </p>
-          )}
-        </>
-      )}
-      {live && !live.ok && !live.denied && (
+      <LiveFollow
+        meetingId={id}
+        view={view}
+        finished={finished}
+        closedAt={snapshot?.closedAt ?? null}
+        timezone={snapshot?.timezone ?? "America/Argentina/Buenos_Aires"}
+        songs={songs}
+        showSummary={visibleMoments(nav).includes("cierre")}
+      />
+      {live && !live.ok && !live.denied && !finished && (
         <p className="notice" role="status">
           {live.message}
         </p>
