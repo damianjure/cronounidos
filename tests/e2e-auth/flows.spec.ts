@@ -142,9 +142,8 @@ test("directorio: persona, equipo, rol e integrante por UI", async ({
   const rows = page.getByRole("list", { name: "Personas del directorio" });
   await expect(rows.locator(":scope > li")).toHaveCount(1);
   await expect(rows).toContainText("Sin cuenta vinculada");
-  await expect(
-    rows.getByRole("link", { name: teamName, exact: true }),
-  ).toBeVisible();
+  await expect(rows).toContainText(teamName);
+  await page.getByText("Filtros", { exact: true }).click();
   await page
     .getByLabel("Equipo", { exact: true })
     .selectOption({ label: teamName });

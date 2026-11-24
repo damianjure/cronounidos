@@ -6357,3 +6357,26 @@ a.directory-person-link,
 .area-state .area-state-choice > button { border: 0; border-radius: 0; min-height: 44px; padding-inline: var(--space-2); font-size: var(--text-sm); }
 .area-state .area-state-choice > button + button { border-left: 1px solid var(--control); }
 .area-state .area-state-choice > button[aria-pressed="true"] { font-weight: var(--weight-bold); }
+/* Personas (pantalla 5, mezcla): búsqueda con «Agregar» en la misma fila, pastillas con número, filas con letra. */
+.directory-bar { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); }
+.directory-bar .directory-search { flex: 1; min-width: 0; margin: 0; }
+.directory-bar .directory-add { flex: none; }
+.directory-pills { display: flex; gap: var(--space-2); overflow-x: auto; padding-bottom: var(--space-2); margin-bottom: var(--space-2); scrollbar-width: none; }
+.directory-pill { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-4); border: 1px solid var(--control); border-radius: var(--radius-pill); background: var(--panel); color: var(--text); font-size: var(--text-sm); cursor: pointer; }
+.directory-pill > span { color: var(--muted); font-weight: var(--weight-bold); }
+.directory-pill[aria-pressed="true"] { background: var(--primary-bg); color: var(--primary-text); border-color: transparent; font-weight: var(--weight-bold); }
+.directory-pill[aria-pressed="true"] > span { color: inherit; }
+.directory-filters { margin-bottom: var(--space-2); }
+.directory-list.tap-list { margin-top: var(--space-3); }
+.directory-list > li.tap-row { padding: 0; border-bottom: 0; }
+.directory-list > li.tap-row + li.tap-row { border-top: 1px solid var(--line); }
+.directory-letter { display: block; padding: var(--space-2) 0 0; color: var(--muted); font-size: var(--text-xs); font-weight: var(--weight-bold); }
+.directory-flag { color: var(--coverage-yellow-fg); font-weight: var(--weight-strong); }
+.directory-person.tap-row > .editor-fields { padding-bottom: var(--space-2); }
+.directory, .directory > .panel { min-width: 0; }
+.directory-pills { max-width: 100%; }
+.directory-person .tap-row-text { overflow-wrap: anywhere; }
+/* Equipo abierto (pantalla 6): volver, responsables aparte, fila que abre la hoja del integrante. */
+.directory-back { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; color: var(--accent); text-decoration: none; font-weight: var(--weight-strong); }
+.tap-row > button { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 44px; padding: var(--space-2) 0; background: none; border: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.team-member-group .tap-list { margin-bottom: var(--space-3); }
