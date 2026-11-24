@@ -99,7 +99,7 @@ export default async function Coverage({
       {stats.meetings > 0 && (
         <section className="coverage-overview" aria-label="Resumen del mes">
           <div className="panel">
-            <div className="coverage-summary">
+            <div className="coverage-head">
               <div>
                 <strong>
                   {stats.percent === null

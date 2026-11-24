@@ -5583,7 +5583,7 @@ h3:has(> .pill) {
   color: var(--text);
   text-decoration: none;
 }
-.tap-row-text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.tap-row-text { line-height: var(--leading-snug); display: flex; flex: 1; flex-direction: column; min-width: 0; }
 .tap-row-text > strong { font-weight: var(--weight-strong); overflow-wrap: anywhere; }
 .tap-row-text > small { color: var(--muted); font-size: var(--text-sm); }
 .tap-row-arrow { flex: none; color: var(--muted); }
@@ -5597,10 +5597,12 @@ h3:has(> .pill) {
 .request-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); margin-block: var(--space-2); }
 .request-actions > form { display: contents; }
 .request-actions .button,
-.request-actions > details > summary { min-height: 44px; padding-inline: var(--space-3); }
-.request-actions > form > .button:first-child { flex: 2 1 8rem; }
-.request-actions > form > .button:not(:first-child),
-.request-actions > details { flex: 1 1 5rem; }
+.request-actions > details > summary { min-height: 44px; padding-inline: var(--space-2); }
+.request-actions > form > .button { flex: 1 1 auto; font-size: var(--text-sm); }
+.request-actions > form > .button:first-child { flex-grow: 2; }
+.request-actions > details { flex: 1 1 auto; }
+.request-actions > details > summary { font-size: var(--text-sm); white-space: nowrap; }
+.request-actions > details > summary::after { display: none; }
 .request-actions > details > summary { display: flex; align-items: center; justify-content: center; border: 1px solid var(--control); border-radius: var(--radius-sm); font-weight: var(--weight-strong); }
 .request-actions > details[open] { flex-basis: 100%; }
 .request-history { margin-top: var(--space-3); border-top: 1px solid var(--line); }
@@ -5823,6 +5825,9 @@ a.directory-person-link,
 .coverage-month-nav .coverage-month { margin: 0; flex: 1; text-align: center; }
 .coverage-summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); }
 .coverage-summary strong { font-size: 1.6rem; }
+.coverage-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-2); }
+.coverage-head strong { font-size: var(--text-xl); }
+.coverage-head p { margin: 0; }
 .coverage-facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin-top: var(--space-3); }
 .coverage-facts > div { padding: var(--space-2) var(--space-3); border-radius: var(--radius); }
 .coverage-facts strong { display: block; font-size: var(--text-md); font-variant-numeric: tabular-nums; }
