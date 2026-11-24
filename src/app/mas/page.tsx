@@ -1,14 +1,25 @@
 import { accessContext } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
+import { AccountAvatar } from "@/components/account-avatar";
 import { LinkProgress } from "@/components/link-progress";
 import { SubmitButton } from "@/components/submit-button";
 import { LogoutForm } from "@/components/logout-form";
+import { TapList, TapRow } from "@/components/tap-row";
+import { loadMoreCounts, roleLine, type MoreCounts } from "@/lib/more-counts";
 import { loadNavContext } from "@/lib/nav-context";
 import { menuGroups, navigationFor } from "@/lib/nav";
 import { Bell } from "lucide-react";
 import { navIcons as icons } from "@/components/nav-icons";
 export const metadata = { title: "Más" };
+
+const detailFor = (key: string, counts: MoreCounts) =>
+  key === "personas" && counts.personas
+    ? `${counts.personas} por aprobar`
+    : undefined;
+const badgeFor = (key: string, counts: MoreCounts) =>
+  key === "notas" ? counts.notas : undefined;
 
 export default async function More() {
   const access = await accessContext();
@@ -27,48 +38,111 @@ export default async function More() {
   // The sidebar and «Más» share one grouping (menuGroups). Nothing here grants
   // access: each destination's page still decides who may open it.
   const more = navigation.more;
+  const counts =
+    access.state === "approved"
+      ? await loadMoreCounts(
+          access.client,
+          access.orgId,
+          access.user.id,
+          context,
+        ).catch(() => ({}) as MoreCounts)
+      : ({} as MoreCounts);
+  let name = "";
+  if (access.state === "approved") {
+    try {
+      const { data: p } = await access.client
+        .from("profiles")
+        .select("display_name,first_name,last_name")
+        .eq("user_id", access.user.id)
+        .maybeSingle();
+      name =
+        [p?.first_name, p?.last_name].filter(Boolean).join(" ") ||
+        p?.display_name ||
+        "";
+    } catch {
+      // The header falls back to «Mi cuenta»: the name is only a courtesy.
+    }
+  }
+  const role = roleLine(context);
   return (
     <>
       <div className="page-heading">
         <h1>Más</h1>
       </div>
+      {access.state === "approved" && (
+        <Link href="/cuenta" className="more-me">
+          <AccountAvatar path="/mas" />
+          <span className="more-me-text">
+            <strong>{name || "Mi cuenta"}</strong>
+            <small>{[role, "Mi cuenta"].filter(Boolean).join(" · ")}</small>
+          </span>
+          <ChevronRight
+            size={18}
+            aria-hidden="true"
+            className="tap-row-arrow"
+          />
+          <LinkProgress />
+        </Link>
+      )}
       {menuGroups.map(({ title, keys }) => {
-        const links = more.filter((l) => keys.includes(l.key));
-        // «Notificaciones» has no menu entry of its own (the bell opens it): «Más»
-        // keeps it next to «Mi cuenta».
+        // «Mi cuenta» is the header above; «Notificaciones» has no menu entry
+        // of its own (the bell opens it): «Más» keeps it with the account group.
+        const links = more.filter(
+          (l) => keys.includes(l.key) && l.key !== "cuenta",
+        );
         const withNotices = title === "Cuenta" && access.state === "approved";
         if (!links.length && !withNotices) return null;
         return (
           <section key={title} className="more-in-sidebar">
             <h2 className="more-group-title">{title}</h2>
-            <nav className="more-links" aria-label={title}>
+            <TapList label={title}>
               {links.map(({ key, href, label }) => {
                 const Icon = icons[key];
+                const badge = badgeFor(key, counts);
                 return (
-                  <Link key={key} href={href}>
-                    <Icon />
-                    {label}
-                    <LinkProgress />
-                  </Link>
+                  <TapRow
+                    key={key}
+                    href={href}
+                    title={label}
+                    detail={detailFor(key, counts)}
+                    lead={
+                      <span className="tap-row-icon">
+                        <Icon size={18} aria-hidden="true" />
+                      </span>
+                    }
+                    trail={
+                      badge ? (
+                        <span
+                          className="more-count"
+                          aria-label={`${badge} sin leer`}
+                        >
+                          {badge}
+                        </span>
+                      ) : undefined
+                    }
+                  />
                 );
               })}
               {withNotices && (
-                <Link href="/avisos">
-                  <Bell />
-                  Notificaciones
-                  <LinkProgress />
-                </Link>
+                <TapRow
+                  href="/avisos"
+                  title="Notificaciones"
+                  lead={
+                    <span className="tap-row-icon">
+                      <Bell size={18} aria-hidden="true" />
+                    </span>
+                  }
+                />
               )}
-            </nav>
+            </TapList>
           </section>
         );
       })}
       {access.state === "approved" && (
-        <p className="muted more-account">{access.user.email}</p>
-      )}
-      {access.state === "approved" && (
         <LogoutForm className="more-signout">
-          <SubmitButton variant="outline">Cerrar sesión</SubmitButton>
+          <SubmitButton variant="ghost" className="more-signout-button">
+            Cerrar sesión
+          </SubmitButton>
         </LogoutForm>
       )}
     </>

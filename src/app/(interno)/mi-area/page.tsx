@@ -173,9 +173,6 @@ export default async function MyArea({
       <div className="page-heading">
         <div>
           <h1>Equipo · {area.name}</h1>
-          <p className="muted">
-            Preparación de la reunión, aparte de la cobertura de personas.
-          </p>
           {privileged && (
             <p className="muted">
               Ves todos los equipos porque sos{" "}
@@ -193,7 +190,7 @@ export default async function MyArea({
             className="button button-outline"
             href={`/mi-area/equipo?area=${area.id}`}
           >
-            Equipo
+            Gestionar equipo
           </Link>
         )}
       </div>
@@ -375,7 +372,7 @@ async function Preparation({
           <p className="muted">{progress.label}</p>
         </section>
       )}
-      <section className="panel" aria-labelledby="state-title">
+      <section className="panel area-state" aria-labelledby="state-title">
         <h2 id="state-title">
           Estado del equipo{" "}
           <span className="pill" data-tone={stateTone(state)}>
@@ -424,7 +421,10 @@ async function Preparation({
       <section className="panel" aria-labelledby="tasks-title">
         <h2 id="tasks-title">Tareas</h2>
         {tasks.length === 0 && (
-          <p className="muted">Todavía no hay tareas para esta reunión.</p>
+          <p className="muted">
+            Todavía no hay tareas. Acá va lo que el equipo tiene que preparar
+            antes de la reunión (ensayo, letras, equipos).
+          </p>
         )}
         <ul className="member-list">
           {tasks.map((task) => (
