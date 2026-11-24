@@ -32,7 +32,7 @@ const errorMessages: Record<string, string> = {
   disponibilidad:
     "Esa persona no puede ese día. Elegí otra o anotá el motivo en Puestos.",
 };
-export const metadata = { title: "Avisos" };
+export const metadata = { title: "Notificaciones" };
 
 export default async function Notices({
   searchParams,

@@ -746,14 +746,14 @@ Origen: los cuatro wireframes [parte 1](informes/wireframe-ui-celular-2026-11-20
 - [x] **«Sigue» con todo el subbloque** (hecho 24/11, Fase 4) en En vivo: canciones con su voz principal y quién es responsable de la actividad (parte 2, pantalla 8), separado de «Después».
 - [x] **«+ Asignar persona»** al pie de las Personas de la reunión (parte 1, pantalla 6), solo para quien puede asignar.
 - [ ] **Ingresar en dos pasos** (parte 3, pantalla 8): primero el correo, después la contraseña; Google como botón principal. Es un paso nuevo: hoy es una sola pantalla.
-- [ ] **Recap del cierre de la reunión** (parte 3, pantalla 7): necesita datos que hoy no se agrupan en esa pantalla (desvíos y pendientes).
-- [ ] **Invitaciones a equipos** como tarjeta de pedido más lista (parte 3, pantalla 5), con la misma tarjeta que el Inicio del integrante.
+- [x] **Recap del cierre de la reunión** (parte 3, pantalla 7) (hecho 24/11, Fase 6): sale de `get_live_snapshot` y `list_team_notes`, sin migración. Ver «Fase 6, lo que quedó fuera».
+- [x] **Invitaciones a equipos** (hecho 24/11, Fase 6) como tarjeta de pedido más lista (parte 3, pantalla 5), con la misma tarjeta que el Inicio del integrante.
 
 ### Cambios de pantalla ya decididos (se pueden hacer sin más preguntas)
 - [~] **Parte 1:** Inicio con filas tocables (1) (hecho 24/11); Calendario con la grilla dentro de una tarjeta, leyenda a la vista, día elegido con ficha y «Ver todas» (2, mezcla) (hecho 24/11, Fase 2); «Confirmar» como botón principal en Respuestas (3) (hecho 24/11); un solo estado de guardado y duración como texto en el editor, que se edita en el detalle (4) (hecho 24/11, Fase 2); Personas de la reunión con resumen, chip rojo y lista (6) (hecho 24/11, Fase 2); Cobertura › Puestos con colores semánticos (7) (hecho 24/11).
 - [x] **Voz principal por canción** (parte 1, pantalla 5, Fase 3) (hecho 24/11): columna, editor y acordeón en la fila. **Falta:** el OK del propietario para aplicar `20261213090000_song_lead_voice.sql` a producción, y mostrarla en «Sigue» de En vivo (Fase 4).
 - [~] **Parte 2:** Inicio del integrante (1 y 2 hechos 24/11; 3, 4, 5, 6 y 7 hechos 24/11, Fase 5a; 10, 11, 12 y 13 hechos 24/11, Fase 5b; 14, 15, 16 y 17 hechos 24/11, Fase 5c) con «Tus próximas fechas» en recuadro con el día y sin la línea «Te lo pidió…» (1); pantallas 2, 3, 4 y 6 a 17 con «Mi propuesta» (9, En vivo del integrante, hecha 24/11, Fase 4); 5 (Personas), 8 (En vivo, hecha 24/11, Fase 4) y 12 (Canciones) con la mezcla.
-- [~] **Parte 3:** (En vivo sin conexión hecho 24/11, Fase 4) Avisos, Disponibilidad, Registro, En vivo sin conexión y Tipos y plantillas con «Mi propuesta»; Invitaciones, Cierre e Ingresar con la mezcla.
+- [~] **Parte 3:** (En vivo sin conexión hecho 24/11, Fase 4; Avisos, Disponibilidad, Invitaciones, Tipos y plantillas y Cierre hechos 24/11, Fase 6) Avisos, Disponibilidad, Registro, En vivo sin conexión y Tipos y plantillas con «Mi propuesta»; Invitaciones, Cierre e Ingresar con la mezcla.
 - [ ] **Parte 4:** las siete pantallas de cuenta y contraseña con «Mi propuesta».
 
 ### Por probar o verificar
@@ -794,6 +794,16 @@ Origen: los cuatro wireframes [parte 1](informes/wireframe-ui-celular-2026-11-20
 - [ ] **No encontrado / sin acceso:** el servidor no distingue «no existe» de «no te toca» (la base devuelve lo mismo), así que las pantallas de reunión dicen «Puede que la hayan borrado o cambiado de fecha. Si creés que deberías verla, pedile acceso a Admin.» El botón «Pedir acceso a Programa» (mezcla) no se hizo.
 - [ ] **Cerrar sesión:** la página `/salida` con sesión sigue existiendo (se llega solo por una dirección escrita); no se quitó. Probar en el teléfono el diálogo con el botón Atrás de Android.
 - [ ] Correr los **E2E** `tests/e2e-auth/home.spec.ts` y `tests/e2e-basepath/prefix.spec.ts` (ahora confirman en el diálogo; no se corrieron).
+
+### Fase 6, lo que quedó fuera o sin verificar (24/11/2026)
+- [ ] **Coordinar con `feat/disponibilidad-con-funcion`** (otra sesión): la Fase 6 solo cambió la presentación de Disponibilidad (calendario para tocar días, rango plegado) y agregó la acción `addUnavailabilityDays`, que repite el RPC `add_unavailability` por día. No se tocó ni se reimplementó esa rama; al fusionarla hay que revisar choques en `availability-view.tsx` y `disponibilidad/actions.ts`, y recién ahí hacer «Mi equipo» y la consulta por función.
+- [ ] **Disponibilidad, diferencia con la descripción del plan:** el plan dice «lista de domingos con interruptor», pero esa era la Mezcla; el cartel «Decisión» del wireframe elige **«Mi propuesta» (calendario)** y eso se construyó. Confirmar que es lo que querías.
+- [ ] **Avisos:** no se agrupan por reunión ni hay deslizar para descartar; quedó «Necesitan tu decisión» / «Para saber» con filtro «Sin leer · Todos».
+- [ ] **Invitaciones:** falta el saludo «Hola, Pilar» (el Inicio ya tiene su propio título).
+- [ ] **Plantillas:** no hay «+ Nueva» ni «Duplicar» / «Usar para una reunión» (la mezcla no se eligió).
+- [ ] **Cierre (recap):** sin «Compartir resumen» ni «Listo». «Servidores» solo sale si hay nombres visibles; los pendientes salen solo de `list_team_notes` de esa reunión. No hizo falta migración ni RPC nueva.
+- [ ] Correr los **E2E con sesión** editados a mano y **no corridos**: `availability`, `invitation-offers`, `confirm-delete`, `flows` (catálogos con `?vista=tipos`) y los de avisos.
+- [ ] **Nada se verificó con datos reales de Supabase ni en un teléfono:** las pantallas se vieron a 390 px, claro y oscuro, con páginas temporales de datos ficticios (ya borradas). Falta probar con una sesión real el calendario de días, el guardado parcial y el recap de una reunión terminada.
 
 ### Decidido el 24/11/2026
 - [x] **«Ver todo» de «Para vos» en Inicio** pasa a «Ver los N pendientes ›» y abre una **lista con todo lo de «Para vos», sin el tope de 3** (respuestas, disponibilidad, programa, invitaciones, tareas y feedback). Motivo verificado: hoy «Ver todo» va a Respuestas, que solo tiene Confirmar, Disponibilidad y Feedback, y deja afuera tareas, programa e invitaciones. Cambia lo aprobado el 16/11/2026. Usa las mismas filas que Inicio, sin diseño nuevo.
