@@ -35,7 +35,7 @@ Fila tocable entera con flecha, recuadro de fecha («Dom 22»), chips de estado 
 - **La lista de pendientes** de «Ver todo».
 **Riesgo:** ninguno (solo presentación y una lista). Cambia un acceso aprobado (el destino de «Ver todo»).
 
-### Fase 2: calendario, editor y personas de la reunión
+### Fase 2: calendario, editor y personas de la reunión — **hecha el 24/11/2026** (rama `claude/ui-celular-fase-2-d2997f`, sin push)
 - Parte 1: **2 Calendario** (mezcla: grilla dentro de una tarjeta, leyenda a la vista, día elegido con ficha, «Ver todas»; «Crear reunión» solo para quien puede crearla), **4 Editor** (un solo estado de guardado, «Publicar» principal solo con cambios sin publicar, duración como texto) y **6 Personas de la reunión** (resumen con chip rojo si hay un crítico y «+ Asignar persona» al pie, solo para quien puede asignar).
 **Riesgo:** ninguno. **Se prueba en el teléfono** que el arrastre de filas siga siendo descubrible sin agarradera visible.
 
