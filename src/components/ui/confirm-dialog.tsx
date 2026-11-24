@@ -27,6 +27,8 @@ export type ConfirmOptions = {
   /** Contenido extra bajo la descripción (p. ej. la tabla de qué cambia). */
   body?: React.ReactNode;
   confirmLabel: string;
+  /** Red confirm button, for what cannot be taken back or signs the person out. */
+  destructive?: boolean;
   /** Defaults to «Cancelar». */
   cancelLabel?: string;
 };
@@ -93,7 +95,10 @@ export function useConfirm() {
               </Button>
             </AlertDialog.Cancel>
             <AlertDialog.Action asChild>
-              <Button onClick={(event) => confirmAction(event, retire, settle)}>
+              <Button
+                variant={options?.destructive ? "danger" : "default"}
+                onClick={(event) => confirmAction(event, retire, settle)}
+              >
                 {options?.confirmLabel}
               </Button>
             </AlertDialog.Action>

@@ -3,12 +3,18 @@ import { memoryBackend, saveSnapshot } from "@/lib/offline/store";
 const m = vi.hoisted(() => ({
   effects: [] as (() => () => void)[],
   backend: null as unknown,
+  confirmed: { current: false },
 }));
 vi.mock("react", async (original) => ({
   ...(await original<typeof import("react")>()),
   useEffect: (cb: () => () => void) => {
     m.effects.push(cb);
   },
+  // LogoutForm is called as a plain function here, outside a render.
+  useRef: () => m.confirmed,
+}));
+vi.mock("@/components/ui/confirm-dialog", () => ({
+  useConfirm: () => [null, async () => true],
 }));
 vi.mock("@/lib/offline/store", async (original) => ({
   ...(await original<typeof import("@/lib/offline/store")>()),
@@ -40,6 +46,7 @@ let cleanup: (() => void) | undefined;
 beforeEach(() => {
   vi.clearAllMocks();
   m.effects.length = 0;
+  m.confirmed.current = false;
   b = memoryBackend();
   m.backend = b;
   data = new Map();
@@ -121,9 +128,16 @@ it("logout submission revokes before its server action and prevents a late respo
   vi.stubGlobal("fetch", fetcher);
   start();
   await vi.waitFor(() => expect(fetcher).toHaveBeenCalledOnce());
-  const form = LogoutForm({ children: "Salir" });
-  form.props.onSubmit();
-  expect(data.get(offlineEpochKey())).toBeTruthy();
+  const [form] = LogoutForm({ children: "Salir" }).props.children;
+  const submit = {
+    preventDefault: vi.fn(),
+    currentTarget: { requestSubmit: () => form.props.onSubmit(submit) },
+  };
+  form.props.onSubmit(submit);
+  // Nothing is revoked until the person confirms in the dialog.
+  expect(submit.preventDefault).toHaveBeenCalledOnce();
+  expect(data.get(offlineEpochKey())).toBeFalsy();
+  await vi.waitFor(() => expect(data.get(offlineEpochKey())).toBeTruthy());
   // The network can still apply an old Set-Cookie: it must not restore a grant.
   finish(response());
   await new Promise((r) => setTimeout(r, 10));

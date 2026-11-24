@@ -32,5 +32,9 @@ test("inicio: asignaciones visibles; correo y salida en Más", async ({
   await page
     .getByRole("button", { name: "Cerrar sesión", exact: true })
     .click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Cerrar sesión" })
+    .click();
   await expect(page).toHaveURL(/\/salida$/);
 });
