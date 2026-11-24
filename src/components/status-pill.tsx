@@ -5,6 +5,7 @@ import {
   Eye,
   ListChecks,
   Pencil,
+  X,
   type LucideIcon,
 } from "lucide-react";
 
@@ -16,6 +17,7 @@ const ICONS = {
   alert: AlertTriangle,
   task: ListChecks,
   edit: Pencil,
+  x: X,
   eye: Eye,
 } satisfies Record<string, LucideIcon>;
 
@@ -37,6 +39,19 @@ export function StatusPill({
       <Icon size={16} strokeWidth={2} aria-hidden="true" />
       {children}
     </span>
+  );
+}
+
+/** A `StatusPill` from a ready-made chip (see `src/lib/status-chip.ts`). */
+export function ChipPill({
+  chip,
+}: {
+  chip: { tone: PillTone; icon: PillIcon; label: string };
+}) {
+  return (
+    <StatusPill tone={chip.tone} icon={chip.icon}>
+      {chip.label}
+    </StatusPill>
   );
 }
 
