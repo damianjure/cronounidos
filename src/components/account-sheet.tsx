@@ -29,6 +29,49 @@ export function OpenSheetButton({
 }
 
 /**
+ * A native modal `<dialog>` rendered with the page, opened by an
+ * `OpenSheetButton` whose `target` is `sheet-${id}` (or by its own trigger).
+ */
+export function SheetDialog({
+  id,
+  title,
+  dialogRef,
+  className,
+  children,
+}: {
+  id: string;
+  title: string;
+  dialogRef?: React.RefObject<HTMLDialogElement | null>;
+  className?: string;
+  children: ReactNode;
+}) {
+  const own = useRef<HTMLDialogElement>(null);
+  const dialog = dialogRef ?? own;
+  const heading = useId();
+  return (
+    <dialog
+      ref={dialog}
+      id={`sheet-${id}`}
+      className={`detail-sheet ${className ?? ""}`.trim()}
+      aria-labelledby={heading}
+    >
+      <header className="detail-sheet-header">
+        <h2 id={heading}>{title}</h2>
+        <button
+          type="button"
+          className="icon-button"
+          aria-label="Cerrar"
+          onClick={() => dialog.current?.close()}
+        >
+          <X size={20} />
+        </button>
+      </header>
+      <div className="detail-sheet-body">{children}</div>
+    </dialog>
+  );
+}
+
+/**
  * «Mi cuenta» row that opens its block in a sheet with a single «Guardar».
  * The content is rendered with the page (a closed native `<dialog>`), so the
  * forms are the same server forms as before and nothing waits on a client load.
@@ -47,7 +90,6 @@ export function AccountSheet({
   children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const heading = useId();
   return (
     <li className="tap-row">
       <button
@@ -62,25 +104,14 @@ export function AccountSheet({
         </span>
         <ChevronRight size={18} aria-hidden="true" className="tap-row-arrow" />
       </button>
-      <dialog
-        ref={dialog}
-        id={`sheet-${id}`}
-        className="detail-sheet account-sheet"
-        aria-labelledby={heading}
+      <SheetDialog
+        id={id}
+        title={title}
+        dialogRef={dialog}
+        className="account-sheet"
       >
-        <header className="detail-sheet-header">
-          <h2 id={heading}>{title}</h2>
-          <button
-            type="button"
-            className="icon-button"
-            aria-label="Cerrar"
-            onClick={() => dialog.current?.close()}
-          >
-            <X size={20} />
-          </button>
-        </header>
-        <div className="detail-sheet-body">{children}</div>
-      </dialog>
+        {children}
+      </SheetDialog>
     </li>
   );
 }

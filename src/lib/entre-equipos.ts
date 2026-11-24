@@ -82,3 +82,74 @@ export async function loadTabs(
   const tabs = (["notas", "pedidos"] as const).filter((t) => visible[t]);
   return { tabs, counts };
 }
+
+/** «Notas»: the three folders of the wireframe (screen 10). */
+export type NoteFolder = "bandeja" | "enviadas" | "archivadas";
+
+/** `?ver=` picks the folder; the old `?archivadas=1` link keeps working. */
+export function noteFolder(query: {
+  ver?: string;
+  archivadas?: string;
+}): NoteFolder {
+  if (query.ver === "enviadas") return "enviadas";
+  if (query.ver === "archivadas" || query.archivadas === "1")
+    return "archivadas";
+  return "bandeja";
+}
+
+/** Bandeja = everything not archived; Enviadas = what I wrote and did not archive. */
+export function notesIn(notes: TeamNote[], folder: NoteFolder): TeamNote[] {
+  if (folder === "archivadas") return notes.filter((n) => n.archived);
+  if (folder === "enviadas") return notes.filter((n) => n.mine && !n.archived);
+  return notes.filter((n) => !n.archived);
+}
+
+/** «Pedidos»: what I have to answer, what I asked and wait for, what is closed. */
+export type RequestFolder = "me-piden" | "pedi" | "resueltos";
+
+export function requestFolder(query: {
+  ver?: string;
+  respondidos?: string;
+}): RequestFolder | null {
+  if (query.ver === "pedi") return "pedi";
+  if (query.ver === "resueltos" || query.respondidos === "1")
+    return "resueltos";
+  if (query.ver === "me-piden") return "me-piden";
+  return null;
+}
+
+/**
+ * The request list does not say who sent each row, so «Pedí yo» is every
+ * pending request I cannot answer (an Admin or Producción also sees other
+ * people's requests there).
+ */
+export function requestsIn(
+  rows: RequestRow[],
+  folder: RequestFolder,
+): RequestRow[] {
+  if (folder === "resueltos") return rows.filter((r) => r.state === "answered");
+  if (folder === "pedi")
+    return rows.filter((r) => r.state === "pending" && !r.canAnswer);
+  return rows.filter((r) => r.state === "pending" && r.canAnswer);
+}
+
+/** With no folder chosen: what I owe first, then what I wait for. */
+export function defaultRequestFolder(rows: RequestRow[]): RequestFolder {
+  if (requestsIn(rows, "me-piden").length) return "me-piden";
+  if (requestsIn(rows, "pedi").length) return "pedi";
+  return "me-piden";
+}
+
+/** «hace 2 h», «ayer», «hace 3 días»; older than a week is left to the caller. */
+export function agoLabel(iso: string, now: number = Date.now()): string {
+  const then = Date.parse(iso);
+  if (Number.isNaN(then)) return "";
+  const minutes = Math.max(0, Math.floor((now - then) / 60000));
+  if (minutes < 1) return "ahora";
+  if (minutes < 60) return `hace ${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `hace ${hours} h`;
+  const days = Math.floor(hours / 24);
+  if (days === 1) return "ayer";
+  return days < 7 ? `hace ${days} días` : "";
+}

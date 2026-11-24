@@ -150,13 +150,9 @@ export default async function Contents({
   const usage = contents.usage as Record<CatalogKind, Map<string, string[]>>;
   return (
     <>
-      <div className="page-heading">
+      <div className="page-heading page-heading-row">
         <div>
           <h1>Contenidos</h1>
-          <p className="muted">
-            Qué usa cada reunión y lo que el editor puede seleccionar:
-            canciones, anuncios, mensajes, series y enlaces.
-          </p>
         </div>
         <Button asChild variant="outline">
           <Link href="/cronograma">Volver al cronograma</Link>

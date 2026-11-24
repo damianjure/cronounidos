@@ -157,7 +157,7 @@ it("offers Todas · Música · Coro · Coro y Música and filters in the query",
   expect(nav).not.toBeNull();
   const labels = [...nav![1].matchAll(/<a [^>]*>([^<]+)</g)].map((x) => x[1]);
   expect(labels).toEqual(["Todas", "Música", "Coro", "Coro y Música"]);
-  expect(nav![1]).toMatch(/<a [^>]*aria-current="true"[^>]*>Coro</);
+  expect(nav![1]).toMatch(/<a [^>]*aria-current="page"[^>]*>Coro</);
   expect(nav![1]).toContain("etiqueta=music");
   // Searching keeps the chosen tag.
   expect(html).toContain(
@@ -218,24 +218,23 @@ it("announces «Canción agregada» as a brief toast only after the song was add
 
 const SP = "https://open.spotify.com/track/0123456789012345678901";
 
-it("shows Spotify and YouTube icons: linked when there is a link, off when not", async () => {
+it("shows ▶ and the Spotify/YouTube buttons only for the links that exist", async () => {
   const withSp = { ...song(1, "Con enlace"), spotify_url: SP };
   mount({ songs: [withSp] });
   const html = await render();
+  // Only the links that exist are drawn: Spotify opens from ▶ and from the unfolded row.
   expect(html).toContain(`href="${SP}"`);
-  expect(html).toContain('aria-label="Spotify (se abre en otra pestaña)"');
-  expect(html).toContain('aria-label="YouTube, sin enlace"');
+  expect(html).toContain("Spotify (se abre en otra pestaña)");
+  expect(html).toContain('aria-label="Escuchar «Con enlace» en Spotify');
+  expect(html).not.toContain("YouTube (se abre");
 });
 
-it("marks «Con letra» and unfolds the lyrics in the list", async () => {
+it("marks only what is missing and unfolds the lyrics in the row", async () => {
   const s = song(1, "Cuán grande es Él");
   mount({ songs: [s], lyrics: { [s.id]: "Señor, mi Dios" } });
   const html = await render();
-  expect(html).toContain("Con letra");
   expect(html).not.toContain("Sin letra");
-  expect(html).toMatch(
-    /<details class="song-lyrics"><summary>Letra<\/summary>/,
-  );
+  expect(html).not.toContain("Con letra");
   expect(html).toContain("Señor, mi Dios");
   expect(html).toContain("Editar letra");
 });
@@ -244,7 +243,7 @@ it("«Sin letra» shows in the list, with the load form for music writers", asyn
   mount({ songs: [song(1, "Océanos")], write: true });
   const html = await render();
   expect(html).toContain("Sin letra");
-  expect(html).toContain("<summary>Cargar letra</summary>");
+  expect(html).toContain("Guardar letra");
   expect(html).toContain('name="songId"');
   expect(html).toContain('maxLength="20000"');
   expect(html).toContain("Multimedia no podrá proyectarla");

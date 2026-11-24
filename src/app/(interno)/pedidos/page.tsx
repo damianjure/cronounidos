@@ -1,29 +1,43 @@
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { SubmitButton } from "@/components/submit-button";
-import { dateLabel, meetingOptionLabel } from "@/lib/date-label";
+import { meetingOptionLabel } from "@/lib/date-label";
 import { errorText } from "@/lib/music/errors";
 import { requestList } from "@/lib/music/repertoire";
 import { answerRequest, sendRequest } from "./actions";
 import { EmptyState } from "@/components/empty-state";
 import { EntreEquiposHeader } from "@/components/entre-equipos-tabs";
-import { loadTabs } from "@/lib/entre-equipos";
+import {
+  defaultRequestFolder,
+  loadTabs,
+  requestFolder,
+  requestsIn,
+  type RequestFolder,
+} from "@/lib/entre-equipos";
+import { OpenSheetButton, SheetDialog } from "@/components/account-sheet";
+import { DateTile } from "@/components/date-tile";
+import { StatusPill } from "@/components/status-pill";
 import { DraftForm } from "@/components/draft-form";
 import { CLOSED_MEETING_STATUSES } from "@/lib/request-meetings";
 import { argentinaDate } from "@/lib/schedule-list";
 
 export const metadata = { title: "Pedidos · Entre equipos" };
 
-// Meeting titles like «ENP 2026 · Viernes 6 de noviembre» already carry the date.
-function titleHasDate(title: string, date: string) {
-  const month = dateLabel(date).split(" de ")[1];
-  return Boolean(month) && title.toLowerCase().includes(month.toLowerCase());
-}
+const FOLDERS: [RequestFolder, string][] = [
+  ["me-piden", "Me piden"],
+  ["pedi", "Pedí yo"],
+  ["resueltos", "Resueltos"],
+];
 
 export default async function Requests({
   searchParams,
 }: {
-  searchParams: Promise<{ ok?: string; error?: string; respondidos?: string }>;
+  searchParams: Promise<{
+    ok?: string;
+    error?: string;
+    respondidos?: string;
+    ver?: string;
+  }>;
 }) {
   const query = await searchParams;
   const a = await requireAccess();
@@ -45,10 +59,9 @@ export default async function Requests({
   const rows = requestList.safeParse(list.data);
   if (list.error || !rows.success)
     throw new Error("No se pudieron cargar los pedidos.");
-  const showAnswered = query.respondidos === "1";
-  const inbox = rows.data.filter(
-    (r) => (r.state === "answered") === showAnswered,
-  );
+  const folder = requestFolder(query) ?? defaultRequestFolder(rows.data);
+  const inbox = requestsIn(rows.data, folder);
+  const count = (f: RequestFolder) => requestsIn(rows.data, f).length;
   const tabs = await loadTabs(a.client, a.orgId, a.user.id, "pedidos", {
     requests: rows.data,
   });
@@ -60,7 +73,20 @@ export default async function Requests({
   }[];
   return (
     <>
-      <EntreEquiposHeader current="pedidos" state={tabs} />
+      <EntreEquiposHeader
+        current="pedidos"
+        state={tabs}
+        action={
+          canSend ? (
+            <OpenSheetButton
+              target="sheet-nuevo-pedido"
+              className="button button-primary"
+            >
+              + Pedido
+            </OpenSheetButton>
+          ) : undefined
+        }
+      />
       {query.ok && (
         <p className="notice" role="status">
           {query.ok === "enviado" ? "Pedido enviado." : "Respuesta enviada."}
@@ -71,39 +97,45 @@ export default async function Requests({
           {errorText[query.error] ?? errorText.datos}
         </p>
       )}
-      <div className="editor-toolbar">
-        <Link
-          href="/pedidos"
-          className="pill"
-          aria-current={showAnswered ? undefined : "page"}
-        >
-          Pendientes
-        </Link>
-        <Link
-          href="/pedidos?respondidos=1"
-          className="pill"
-          aria-current={showAnswered ? "page" : undefined}
-        >
-          Respondidos
-        </Link>
-      </div>
-      <ul
-        className="stack"
-        style={{ listStyle: "none", padding: 0, margin: 0 }}
-      >
+      <nav className="folder-pills" aria-label="Carpeta de pedidos">
+        {FOLDERS.map(([key, label]) => (
+          <Link
+            key={key}
+            href={`/pedidos?ver=${key}`}
+            aria-current={folder === key ? "page" : undefined}
+          >
+            {label}
+            {key !== "resueltos" && count(key) ? ` ${count(key)}` : ""}
+          </Link>
+        ))}
+      </nav>
+      <ul className="request-cards">
         {inbox.map((r) => (
-          <li className="panel" key={r.id}>
-            <div className="editor-toolbar">
-              <span className="pill">{r.to}</span>
+          <li className="request-item" key={r.id}>
+            <div className="request-item-head">
+              <DateTile date={r.date} kind="weekday" />
+              <span className="request-item-text">
+                <small>
+                  {folder === "me-piden" ? "Para " : "A "}
+                  {r.to}
+                  {` · ${r.meetingTitle}`}
+                </small>
+                <strong>{r.body}</strong>
+              </span>
+              {r.state === "answered" ? (
+                <StatusPill tone="ok" icon="check">
+                  Resuelto
+                </StatusPill>
+              ) : folder === "me-piden" ? (
+                <StatusPill tone="warn" icon="clock">
+                  Esperando
+                </StatusPill>
+              ) : (
+                <StatusPill tone="neutral" icon="clock">
+                  Sin respuesta
+                </StatusPill>
+              )}
             </div>
-            <h2 className="item-title">{r.body}</h2>
-            <p className="muted meta-line">
-              {r.meetingTitle}
-              {titleHasDate(r.meetingTitle, r.date)
-                ? ""
-                : ` · ${dateLabel(r.date)}`}
-              {r.sender ? ` · ${r.sender}` : ""}
-            </p>
             {r.answer && (
               <div className="quote-block">
                 {r.state === "answered" && r.answeredBy ? (
@@ -119,7 +151,7 @@ export default async function Requests({
                   Escribí tu respuesta
                   <textarea name="text" required rows={3} maxLength={2000} />
                 </label>
-                <SubmitButton variant="outline">Responder</SubmitButton>
+                <SubmitButton>Responder</SubmitButton>
               </form>
             )}
           </li>
@@ -127,11 +159,7 @@ export default async function Requests({
       </ul>
       {!inbox.length && <EmptyState title="Nada por ahora" />}
       {canSend && (
-        <details
-          className="panel new-request"
-          open={!rows.data.length || Boolean(query.error) || undefined}
-        >
-          <summary>+ Nuevo pedido</summary>
+        <SheetDialog id="nuevo-pedido" title="Nuevo pedido">
           <DraftForm
             action={sendRequest}
             userId={a.user.id}
@@ -170,7 +198,7 @@ export default async function Requests({
             <SubmitButton>Enviar pedido</SubmitButton>
             <p className="muted">La primera respuesta lo cierra.</p>
           </DraftForm>
-        </details>
+        </SheetDialog>
       )}
     </>
   );
