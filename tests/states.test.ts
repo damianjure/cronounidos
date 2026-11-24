@@ -5,7 +5,10 @@ import { expect, it, vi } from "vitest";
 import { EmptyState } from "@/components/empty-state";
 import { errorCopy } from "@/lib/connectivity";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
+  usePathname: () => "/inicio",
+}));
 const css = readFileSync("src/app/globals.css", "utf8");
 
 it("renders the empty state with title, hint and one action", () => {

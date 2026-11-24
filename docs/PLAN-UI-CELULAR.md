@@ -43,7 +43,7 @@ Fila tocable entera con flecha, recuadro de fecha («Dom 22»), chips de estado 
 - Migración aditiva: columna nueva en `block_songs` (hoy solo tiene bloque, canción y orden). Se muestra en el bloque abierto del editor (parte 1, pantalla 5, mezcla sin hora) y queda lista para En vivo.
 **Riesgo:** datos nuevos (columna con RLS); `rls-reviewer` obligatorio y OK del propietario antes de aplicar a producción. **Se prueba** que el acordeón no impida reordenar filas.
 
-### Fase 4: En vivo
+### Fase 4: En vivo — **hecha el 24/11/2026** (rama `claude/ui-celular-fase-4-1612a1`, sin push)
 - Parte 2: **8 Consola de Programa** (mezcla: «Sigue» separado de «Después», con todo el subbloque, canciones con su voz principal y el responsable; menú ⋮ al lado de «Siguiente») y **9 vista del integrante**.
 - Parte 3: **4 Sin conexión** con **«Reintentar conexión»** (botón nuevo que vuelve a consultar el estado de la reunión).
 **Riesgo:** es lo que se usa el domingo; hay que probar con dos teléfonos y con la conexión cortada. «Sigue» muestra la voz principal solo si la Fase 3 ya está.

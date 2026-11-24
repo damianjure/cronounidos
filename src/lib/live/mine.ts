@@ -1,0 +1,66 @@
+import "server-only";
+import { requireAccess } from "@/lib/auth";
+import type { MyLiveBlocks } from "@/lib/live/now-next";
+
+// The activities of a meeting where this person is assigned (not declined, not
+// replaced), read under RLS with their own session. Any failure means «nothing
+// of mine» and the page simply omits «Te toca».
+export async function loadMyLiveBlocks(
+  meetingId: string,
+): Promise<MyLiveBlocks> {
+  const empty = { blockIds: [], fullName: null };
+  try {
+    const access = await requireAccess();
+    if (access.state !== "approved") return empty;
+    const profile = await access.client
+      .from("profiles")
+      .select("person_id")
+      .eq("user_id", access.user.id)
+      .maybeSingle();
+    const personId = profile.data?.person_id as string | null | undefined;
+    if (!personId) return empty;
+    const [person, rows] = await Promise.all([
+      access.client
+        .from("people")
+        .select("first_name,last_name")
+        .eq("id", personId)
+        .maybeSingle(),
+      access.client
+        .from("assignments")
+        .select("block_id")
+        .eq("meeting_id", meetingId)
+        .eq("person_id", personId)
+        .is("replaced_by_id", null)
+        .neq("status", "unavailable")
+        .not("block_id", "is", null),
+    ]);
+    const full = person.data
+      ? `${person.data.first_name} ${person.data.last_name}`
+      : null;
+    return {
+      blockIds: (rows.data ?? []).map((r) => r.block_id as string),
+      fullName: full,
+    };
+  } catch {
+    return empty;
+  }
+}
+
+/** Song titles of one activity, in order (empty if the reader may not see them). */
+export async function loadBlockSongTitles(blockId: string): Promise<string[]> {
+  try {
+    const access = await requireAccess();
+    if (access.state !== "approved") return [];
+    const found = await access.client
+      .from("block_songs")
+      .select("sort_order,songs(title)")
+      .eq("block_id", blockId)
+      .order("sort_order");
+    if (found.error || !found.data) return [];
+    return (found.data as unknown as { songs: { title: string } | null }[])
+      .map((row) => row.songs?.title?.trim() ?? "")
+      .filter(Boolean);
+  } catch {
+    return [];
+  }
+}

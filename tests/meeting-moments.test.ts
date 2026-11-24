@@ -232,7 +232,8 @@ it("En vivo: Ahora, Sigue, abrir la consola y enviar la observación", async () 
   );
   expect(html).toContain("Ahora");
   expect(html).toContain("Mensaje");
-  expect(html).toContain("Sigue");
+  // The whole program is one tap away (screen 9), so «Ofrenda» is listed there.
+  expect(html).toContain("Ver todo el programa");
   expect(html).toContain("Ofrenda");
   expect(html).not.toContain("Libre");
   expect(html).toContain(`href="/en-vivo/${id}"`);
@@ -266,9 +267,13 @@ it("En vivo: una reunión terminada ofrece ver la ejecución", async () => {
   const html = renderToStaticMarkup(
     await EnVivo({ params: Promise.resolve({ id }) }),
   );
-  expect(html).toContain("Terminó");
-  expect(html).toContain("Ver ejecución");
-  expect(html).not.toContain("Sigue");
+  // Closed meeting = a closing message (never a connection error) and the way
+  // to the summary.
+  expect(html).toContain("Esta reunión terminó");
+  expect(html).toContain("Gracias por servir.");
+  expect(html).toContain(`href="/cronograma/${id}/resumen"`);
+  expect(html).not.toContain("No se pudo");
+  expect(html).not.toContain("Ver todo el programa");
 });
 
 it("liveNowNext ignora el tiempo libre y no inventa actividad", () => {

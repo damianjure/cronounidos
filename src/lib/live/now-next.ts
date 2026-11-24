@@ -1,4 +1,4 @@
-import type { LiveSnapshot } from "@/lib/live/model";
+import { liveFocus, liveTiming, type LiveSnapshot } from "@/lib/live/model";
 
 // «Ahora» and «Sigue» for the En vivo moment: names only, read from the same
 // snapshot the console uses.
@@ -11,4 +11,73 @@ export function liveNowNext(snapshot: LiveSnapshot) {
     now: active?.name ?? null,
     next: next?.name ?? null,
   };
+}
+
+// En vivo for someone who only follows the meeting (Integrante, screen 9):
+// what is on now, when it is their turn and the whole program as a list.
+export type MyLiveBlocks = { blockIds: string[]; fullName: string | null };
+export function integranteView(
+  snapshot: LiveSnapshot,
+  mine: MyLiveBlocks,
+  clock = Date.parse(snapshot.serverNow),
+) {
+  // A snapshot without a readable server time falls back to this machine's.
+  const now = Number.isFinite(clock) ? clock : Date.now();
+  const timing = liveTiming(snapshot, now);
+  const focus = liveFocus(snapshot, timing, now);
+  const minutes = (seconds: number) => Math.max(0, Math.ceil(seconds / 60));
+  const mineIds = new Set(mine.blockIds);
+  const source = new Map(snapshot.blocks.map((b) => [b.id, b]));
+  const turn =
+    snapshot.status === "finished"
+      ? undefined
+      : timing.blocks.find(
+          (b) =>
+            b.kind !== "free" && b.status === "pending" && mineIds.has(b.id),
+        );
+  const role = turn
+    ? (source
+        .get(turn.id)
+        ?.people.find((p) => mine.fullName && p.name === mine.fullName)?.role ??
+      null)
+    : null;
+  return {
+    status: snapshot.status,
+    closedAt: snapshot.closedAt,
+    now:
+      focus.active && !focus.free
+        ? {
+            name: focus.active.name,
+            remainingMinutes: minutes(focus.remainingSeconds),
+            overtime: focus.overtimeSeconds > 0,
+          }
+        : null,
+    turn: turn
+      ? {
+          id: turn.id,
+          name: turn.name,
+          role,
+          startsAt: turn.estimatedStart,
+          inMinutes: minutes((turn.estimatedStart - now) / 1000),
+        }
+      : null,
+    program: timing.blocks
+      .filter((b) => b.kind !== "free")
+      .map((b) => ({
+        id: b.id,
+        name: b.name,
+        status: b.status,
+        at:
+          b.status === "pending"
+            ? b.estimatedStart
+            : Date.parse(b.plannedStart),
+        mine: mineIds.has(b.id),
+        current: b.id === snapshot.activeBlockId,
+      })),
+  };
+}
+/** «4 canciones · primera: Camino abierto» (or nothing without songs). */
+export function songsSummary(titles: string[]) {
+  if (titles.length === 0) return null;
+  return `${titles.length} ${titles.length === 1 ? "canción" : "canciones"} · primera: ${titles[0]}`;
 }

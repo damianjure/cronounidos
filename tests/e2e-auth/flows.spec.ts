@@ -50,9 +50,10 @@ async function addActivity(page: Page, typeName?: string) {
 
 // "Más acciones" holds the secondary live controls; open it only if closed.
 async function openMore(page: import("@playwright/test").Page) {
-  const more = page.locator("details.live-more");
-  if (!(await more.evaluate((d) => (d as HTMLDetailsElement).open)))
-    await more.locator("summary").first().click();
+  await page
+    .getByRole("region", { name: "Acciones en vivo", exact: true })
+    .getByRole("button", { name: "Más acciones", exact: true })
+    .click();
 }
 
 test("directorio: persona, equipo, rol e integrante por UI", async ({
@@ -1493,7 +1494,7 @@ test("en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
     });
     await openMore(page);
     await page
-      .getByRole("button", { name: "Sincronizar ahora", exact: true })
+      .getByRole("menuitem", { name: "Sincronizar ahora", exact: true })
       .click();
     await ready;
     // Deliver the late action over a healthy transport while reproducing the
@@ -1567,7 +1568,9 @@ test("en vivo: dos dispositivos sincronizan, recuperan desconexión y cierran ex
       "Texto privado",
     );
     await openMore(page);
-    await page.locator("summary", { hasText: "Cerrar reunión" }).click();
+    await page
+      .getByRole("menuitem", { name: "Cerrar reunión", exact: true })
+      .click();
     await page
       .getByRole("checkbox", {
         name: "Confirmo el cierre definitivo de la reunión.",

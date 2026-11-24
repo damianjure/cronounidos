@@ -86,6 +86,10 @@ async function beat() {
   }
 }
 
+/** Ask the server right now instead of waiting for the next beat («Reintentar
+ *  conexión»): same check, same verdict the heartbeat would reach. */
+export const recheckConnection = beat;
+
 // One timer for the whole page, however many components consume the state.
 function start() {
   const onVisible = () => {

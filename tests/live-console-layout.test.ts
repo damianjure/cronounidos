@@ -17,6 +17,7 @@ vi.mock("@/app/(interno)/en-vivo/[id]/actions", () => ({
 import { LiveConsole } from "@/components/live/live-console";
 import { StageMessage } from "@/components/live/stage-message";
 import { liveSnapshot } from "@/lib/live/model";
+import { closeWarning } from "@/lib/live/menu";
 import { cssValue } from "./helpers/css-rules";
 
 const uid = (n: number) =>
@@ -209,10 +210,11 @@ it("hides start and close from an operator who cannot lead, with a clear note", 
     renderToStaticMarkup(
       h(LiveConsole, { initial: snapshot(true, null, lead, "running") }),
     );
-  expect(running(true)).toContain("Cerrar reunión definitivamente");
+  // The close confirmation lives in the ⋮ menu dialog (tests/live-menu.test.ts
+  // pins who is offered «Cerrar reunión»); the note stays on screen.
   const noClose = running(false);
-  expect(noClose).not.toContain("Cerrar reunión definitivamente");
   expect(noClose).toContain("puede cerrar la reunión");
+  expect(running(true)).not.toContain("puede cerrar la reunión");
 });
 
 it("keeps the planned start before the meeting starts, without a running delay", () => {
@@ -290,7 +292,7 @@ it("shows the closing-permission note of an operator who is not a lead outside �
     h(LiveConsole, { initial: snapshot(true, null, false) }),
   );
   const note = html.indexOf('data-testid="live-lead-note"');
-  const folded = html.indexOf('class="live-more"');
+  const folded = html.indexOf('aria-label="Más acciones"');
   expect(note).toBeGreaterThan(-1);
   expect(note).toBeLessThan(folded);
 });
@@ -324,5 +326,11 @@ it("warns about pending activities at closing only when some are pending", () =>
   const pending = renderToStaticMarkup(
     h(LiveConsole, { initial: snapshot(true, null, true, "running") }),
   );
-  expect(pending).toContain("aún pendientes quedarán sin ejecutar");
+  // The text now lives in the closing dialog: its builder is what carries it.
+  expect(pending).toContain("Siguiente: Prédica");
+  expect(closeWarning("Apertura")).toContain(
+    "aún pendientes quedarán sin ejecutar",
+  );
+  expect(closeWarning("Apertura")).toContain("«Apertura»");
+  expect(closeWarning(null)).not.toContain("actividad en curso");
 });

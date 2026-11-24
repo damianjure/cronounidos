@@ -1,0 +1,55 @@
+import { expect, it } from "vitest";
+import { liveMenu } from "@/lib/live/menu";
+
+const base = {
+  canLead: false,
+  holdsControl: true,
+  canRequestInterruption: false,
+  canClose: false,
+  running: true,
+  allDone: false,
+};
+it("everyone who operates sees «Enviar mensaje» and «Ver indicación»", () => {
+  expect(liveMenu(base).everyone).toEqual(["message", "note"]);
+  expect(liveMenu(base).leaders).toEqual([]);
+});
+it("Programa and Admin also hand over control and interrupt the day", () => {
+  const menu = liveMenu({
+    ...base,
+    canLead: true,
+    canRequestInterruption: true,
+  });
+  expect(menu.leaders).toEqual(["handover", "interrupt"]);
+});
+it("hands over only while holding control and running", () => {
+  expect(
+    liveMenu({ ...base, canLead: true, holdsControl: false }).leaders,
+  ).toEqual([]);
+  expect(liveMenu({ ...base, canLead: true, running: false }).leaders).toEqual(
+    [],
+  );
+});
+it("never offers actions that do not exist", () => {
+  const all = JSON.stringify(
+    liveMenu({
+      ...base,
+      canLead: true,
+      canClose: true,
+      canRequestInterruption: true,
+    }),
+  );
+  expect(all).not.toMatch(/skip|duration|saltar/i);
+});
+it("keeps the existing technical actions, closing only when it can", () => {
+  expect(liveMenu(base).more).toEqual(["finish_block", "sync"]);
+  expect(liveMenu({ ...base, canClose: true }).more).toEqual([
+    "finish_block",
+    "sync",
+    "close",
+  ]);
+  expect(liveMenu({ ...base, canClose: true, allDone: true }).more).toEqual([
+    "finish_block",
+    "sync",
+  ]);
+  expect(liveMenu({ ...base, running: false }).more).toEqual(["sync"]);
+});

@@ -6,6 +6,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### UI en el celular, Fase 4 — 24/11/2026 (rama `claude/ui-celular-fase-4-1612a1`, sin push)
+En vivo: consola de Programa (parte 2, pantalla 8, Mezcla) con «Sigue» (canciones con su voz principal y responsable), «Después» aparte y el ⋮ de Radix al lado de «Siguiente» (según el rol); vista del Integrante (pantalla 9) con «Te toca» y mensaje de cierre; y En vivo sin conexión (parte 3, pantalla 4) con «Reintentar conexión». Sin migraciones ni cambios en los comandos de En vivo. Librerías: `radix-ui` (DropdownMenu y Dialog), `lucide-react` (íconos), `cva`/`clsx` no hizo falta. **Verificado:** pruebas nuevas (`live-songs`, `live-menu`, `live-follow-view`, `live-offline-notice`), `npm run check` y `npm run build` (ver cierre), pantallas a 390 px en claro y oscuro contra un Supabase simulado, con corte real del servidor simulado y «Reintentar conexión» recuperando. **No verificado:** dos teléfonos, pérdida real de conexión del celular, Realtime, la pantalla del Integrante contra datos reales (se vio con datos de prueba) y los E2E con sesión (`flows`, `feedback`, `live-control` usaban el menú viejo; ver PENDIENTES).
+
 ### UI en el celular, Fase 3 — 24/11/2026 (rama `claude/ui-celular-fase-3-25456c`, sin push)
 Voz principal por canción: migración aditiva `20261213090000_song_lead_voice.sql` (columna `block_songs.lead_person_id`, FK compuesta con `org_id`; parchea `write_editor_revision` y `editor_snapshot`; **sin aplicar a ningún Supabase real, falta el OK del propietario**) y acordeón de canciones con su voz principal en la fila del bloque (Preparar). Pruebas: `tests/song-lead-voice.test.ts` y `tests/integration/song-lead-voice.test.ts`. Detalle en [DESIGN.md](../DESIGN.md).
 
