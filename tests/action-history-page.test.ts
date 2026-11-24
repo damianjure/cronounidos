@@ -2,6 +2,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   PAGE_SIZE,
+  groupByDay,
   historyFilters,
   historyRpcArgs,
   historyWords,
@@ -145,4 +146,37 @@ it("words the live control handover actions instead of showing internal codes", 
     "control_handover_decline",
   ])
     expect(historyWords({ source: "live", kind })).not.toMatch(/control_/);
+});
+
+it("groups rows by Argentine day as Hoy, Ayer and the date", () => {
+  const now = Date.parse("2026-11-24T15:00:00Z");
+  const at = (iso: string) => ({ ...row, at: iso });
+  const groups = groupByDay(
+    [
+      at("2026-11-24T13:42:00Z"),
+      at("2026-11-24T12:15:00Z"),
+      at("2026-11-23T21:30:00Z"),
+      // 01:00 UTC is still the 21st at 22:00 in Argentina.
+      at("2026-11-22T01:00:00Z"),
+    ],
+    now,
+  );
+  expect(groups.map((g) => [g.label, g.rows.length])).toEqual([
+    ["Hoy", 2],
+    ["Ayer", 1],
+    ["Sábado 21 de noviembre", 1],
+  ]);
+});
+
+it("shows the filters as pills, the dates in a sheet and each day as a heading", async () => {
+  setup(true, { data: { total: 1, rows: [row] }, error: null });
+  const html = await render({ fuente: "tasks", desde: "2026-11-01" });
+  expect(html).toContain('aria-label="Tipo de acción"');
+  expect(html).toMatch(
+    /aria-current="page" href="[^"]*fuente=tasks[^"]*">Tareas/,
+  );
+  expect(html).toContain("<h2>Domingo 1 de noviembre</h2>");
+  expect(html).toContain('id="sheet-fechas"');
+  expect(html).toContain('name="fuente" value="tasks"');
+  expect(html).not.toContain("<table");
 });

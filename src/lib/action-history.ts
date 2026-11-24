@@ -1,5 +1,6 @@
 import { orderedRange } from "@/lib/iso-day";
 import { z } from "zod";
+import { ARGENTINA_ZONE } from "@/lib/schedule-list";
 
 // Read side of public.action_history() (E21): who did what, newest first. The
 // database decides who may read what; this file only parses and words it.
@@ -129,4 +130,49 @@ export function historyWords(row: Pick<HistoryRow, "source" | "kind">) {
     words[`${row.source}:${row.kind}`] ??
     `${isSource(row.source) ? historySources[row.source] : row.source}: ${row.kind}`
   );
+}
+
+const dayKey = (ms: number) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: ARGENTINA_ZONE }).format(ms);
+const dayName = (ms: number) => {
+  const parts = new Intl.DateTimeFormat("es-AR", {
+    timeZone: ARGENTINA_ZONE,
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).formatToParts(ms);
+  const part = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  const text = `${part("weekday")} ${part("day")} de ${part("month")}`;
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
+const hour = (iso: string) =>
+  new Intl.DateTimeFormat("es-AR", {
+    timeZone: ARGENTINA_ZONE,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(new Date(iso));
+export const historyHour = hour;
+
+// Rows are already newest first; they are cut into days of the Argentine
+// calendar («Hoy», «Ayer», then the date) keeping that order.
+export function groupByDay(rows: HistoryRow[], now = Date.now()) {
+  const today = dayKey(now);
+  const yesterday = dayKey(now - 86_400_000);
+  const groups: { key: string; label: string; rows: HistoryRow[] }[] = [];
+  for (const row of rows) {
+    const ms = Date.parse(row.at);
+    const key = dayKey(ms);
+    let group = groups.at(-1);
+    if (group?.key !== key) {
+      group = {
+        key,
+        label: key === today ? "Hoy" : key === yesterday ? "Ayer" : dayName(ms),
+        rows: [],
+      };
+      groups.push(group);
+    }
+    group.rows.push(row);
+  }
+  return groups;
 }
