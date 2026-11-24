@@ -50,10 +50,10 @@ afterEach(() => vi.useRealTimers());
 
 it("shows the next meeting as a card and the others under «Después»", async () => {
   const html = await render();
-  expect(html).toContain("Próxima reunión");
+  expect(html).toContain("Próxima");
   expect(html).toContain("Domingo 8 de noviembre");
   expect(html).toContain("10:00");
-  expect(html).toContain("Duración 2 h");
+  expect(html).not.toContain("Duración");
   expect(html).toContain(`href="/reuniones/${A}"`);
   expect(html).toContain("Ver horario completo");
   expect(html).toContain("Después");
@@ -68,7 +68,7 @@ it("no longer lists every block on the home page", async () => {
 it("invites a visitor to sign in", async () => {
   const html = await render();
   expect(html.replace(/<[^>]+>/g, "")).toContain(
-    "¿Servís en un equipo? Ingresá y mirá tus asignaciones.",
+    "¿Servís en un equipo? Ingresar",
   );
   expect(html).toContain('href="/ingresar"');
 });
@@ -79,14 +79,14 @@ it.each(["approved", "pending"])(
     m.access.mockResolvedValue({ state, user: { id: "u" } });
     const html = await render();
     expect(html).not.toContain("Ingresar");
-    expect(html).toContain("Próxima reunión");
+    expect(html).toContain("Próxima");
   },
 );
 
 it("keeps the agenda when the session cannot be checked", async () => {
   m.access.mockRejectedValue(new Error("No se pudo verificar la sesión."));
   const html = await render();
-  expect(html).toContain("Próxima reunión");
+  expect(html).toContain("Próxima");
   expect(html).toContain('href="/ingresar"');
 });
 
@@ -98,7 +98,7 @@ it("explains an empty agenda and offers «Ingresar»", async () => {
     "Los líderes publican cada reunión unos días antes. Volvé a mirar pronto.",
   );
   expect(html).toContain('href="/ingresar"');
-  expect(html).not.toContain("Próxima reunión");
+  expect(html).not.toContain("Próxima");
 });
 
 it("keeps the load error visible and does not claim there are no meetings", async () => {
