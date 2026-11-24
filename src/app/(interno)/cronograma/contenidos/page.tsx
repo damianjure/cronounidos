@@ -153,10 +153,6 @@ export default async function Contents({
       <div className="page-heading">
         <div>
           <h1>Contenidos</h1>
-          <p className="muted">
-            Qué usa cada reunión y lo que el editor puede seleccionar:
-            canciones, anuncios, mensajes, series y enlaces.
-          </p>
         </div>
         <Button asChild variant="outline">
           <Link href="/cronograma">Volver al cronograma</Link>

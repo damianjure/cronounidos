@@ -4,61 +4,13 @@ import { dateLabel } from "@/lib/date-label";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { songLinks } from "@/lib/media-links";
+import { ChevronDown, Music, Play, Search } from "lucide-react";
 import { SubmitButton } from "@/components/submit-button";
 import { errorText } from "@/lib/music/errors";
 import { addLibrarySong } from "./actions";
 import { LyricsForm } from "./lyrics-form";
 import { CopyLyricsButton } from "@/components/copy-lyrics-button";
 import { EmptyState } from "@/components/empty-state";
-
-function SongIcon({
-  provider,
-  href,
-}: {
-  provider: "Spotify" | "YouTube";
-  href: string | undefined;
-}) {
-  const glyph =
-    provider === "Spotify" ? (
-      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="11" fill="currentColor" />
-        <path
-          d="M6 9c4-1.2 8-.9 12 1M6.8 12.5c3.4-.9 6.6-.6 9.6 1M7.6 15.8c2.7-.6 5.1-.4 7.4.8"
-          stroke="var(--panel)"
-          strokeWidth="1.8"
-          fill="none"
-          strokeLinecap="round"
-        />
-      </svg>
-    ) : (
-      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="1" y="5" width="22" height="14" rx="4" fill="currentColor" />
-        <path d="M10 9l5 3-5 3z" fill="var(--panel)" />
-      </svg>
-    );
-  if (!href)
-    return (
-      <span
-        className="song-icon"
-        data-off="true"
-        role="img"
-        aria-label={`${provider}, sin enlace`}
-      >
-        {glyph}
-      </span>
-    );
-  return (
-    <a
-      className="song-icon"
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`${provider} (se abre en otra pestaña)`}
-    >
-      {glyph}
-    </a>
-  );
-}
 
 const tagText: Record<string, string> = {
   choir: "Coro",
@@ -263,38 +215,35 @@ export default async function Songs({
       <div className="page-heading">
         <div>
           <h1>Canciones</h1>
-          <p className="muted">
-            Versiones de referencia para música y multimedia. Los enlaces abren
-            el proveedor; no importan audio.
-          </p>
         </div>
         {canEdit && (
           <Link
             className="button button-outline"
             href="/cronograma/contenidos#songs"
           >
-            Gestionar canciones
+            Gestionar
           </Link>
         )}
       </div>
       {flash}
       <form
-        className="editor-toolbar"
-        style={{ alignItems: "flex-end" }}
+        className="song-search"
+        role="search"
         action={appPath("/canciones")}
       >
-        <label className="field" style={{ flex: "1 1 12rem" }}>
-          Buscar por título o artista
-          <input type="search" name="q" defaultValue={q} maxLength={200} />
-        </label>
+        <Search size={18} aria-hidden="true" />
+        <input
+          type="search"
+          name="q"
+          defaultValue={q}
+          maxLength={200}
+          placeholder="Título o artista"
+          aria-label="Buscar por título o artista"
+        />
         {tag && <input type="hidden" name="etiqueta" value={tag} />}
-        <button className="button button-outline">Buscar</button>
+        <button className="sr-only">Buscar</button>
       </form>
-      <nav
-        className="editor-toolbar"
-        style={{ marginBottom: "var(--space-4)" }}
-        aria-label="Filtrar por etiqueta"
-      >
+      <nav className="folder-pills" aria-label="Filtrar por etiqueta">
         {(
           [
             [null, "Todas"],
@@ -305,11 +254,8 @@ export default async function Songs({
         ).map(([value, label]) => (
           <Link
             key={label}
-            className={
-              tag === value ? "button button-primary" : "button button-outline"
-            }
             href={tagLink(value)}
-            aria-current={tag === value ? "true" : undefined}
+            aria-current={tag === value ? "page" : undefined}
           >
             {label}
           </Link>
@@ -322,112 +268,115 @@ export default async function Songs({
         </p>
       )}
       {addPanel}
-      <p className="muted">
-        Página {page}, hasta 50 canciones por página. El acceso a Spotify o
-        YouTube depende de su disponibilidad y permisos.
-      </p>
-      <ul
-        className="stack"
-        style={{ listStyle: "none", padding: 0, margin: 0 }}
-      >
-        {filtered.map((s) => (
-          <li className="panel" key={s.id}>
-            <h2>{s.title}</h2>
-            <p className="muted">
-              {s.artist ?? "Sin artista indicado"}
-              {metaById.get(s.id)?.added_by_name
-                ? ` · la cargó ${metaById.get(s.id)!.added_by_name}`
-                : ""}
-            </p>
-            <div className="editor-toolbar">
-              {metaById.get(s.id) && (
-                <span className="pill">
-                  {tagText[metaById.get(s.id)!.area_tag]}
-                </span>
-              )}
-              {!s.active && <span className="pill">Inactiva</span>}
-              {(extra.get(s.id)?.lyrics ?? "").trim() ? (
-                <span className="pill">Con letra</span>
-              ) : (
-                <span className="pill" data-tone="pending">
-                  Sin letra
-                </span>
-              )}
-              {extra.get(s.id)?.bpm ? (
-                <span className="pill">{extra.get(s.id)!.bpm} BPM</span>
-              ) : null}
-            </div>
-            <p className="muted">
-              {lastPlayed.get(s.id)
-                ? `Última vez: ${dateLabel(lastPlayed.get(s.id)!)}`
-                : "Todavía no se cantó en un cronograma publicado."}
-            </p>
-            <div className="editor-toolbar song-links">
-              {(() => {
-                const links = songLinks({
-                  spotifyUrl: s.spotify_url,
-                  youtubeUrl: s.youtube_url,
-                });
-                return (
-                  <>
-                    <SongIcon
-                      provider="Spotify"
-                      href={links.find((l) => l.label === "Spotify")?.href}
-                    />
-                    <SongIcon
-                      provider="YouTube"
-                      href={links.find((l) => l.label === "YouTube")?.href}
-                    />
-                  </>
-                );
-              })()}
-              {extra.get(s.id)?.lyrics_url && (
-                <a
-                  className="button button-outline"
-                  href={extra.get(s.id)!.lyrics_url!}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Acordes ↗
-                </a>
-              )}
-            </div>
-            {(extra.get(s.id)?.lyrics ?? "").trim() ? (
-              <details className="song-lyrics">
-                <summary>Letra</summary>
-                <p className="lyrics-text">{extra.get(s.id)!.lyrics}</p>
-                <div className="editor-toolbar">
-                  <CopyLyricsButton
-                    lyrics={extra.get(s.id)!.lyrics!}
-                    title={s.title}
+      <ul className="song-list">
+        {filtered.map((s) => {
+          const links = songLinks({
+            spotifyUrl: s.spotify_url,
+            youtubeUrl: s.youtube_url,
+          });
+          const lyrics = (extra.get(s.id)?.lyrics ?? "").trim();
+          const bpm = extra.get(s.id)?.bpm;
+          const addedBy = metaById.get(s.id)?.added_by_name;
+          const played = lastPlayed.get(s.id);
+          return (
+            <li className="song-row" key={s.id}>
+              <details>
+                <summary>
+                  <span className="song-cover" aria-hidden="true">
+                    <Music size={20} />
+                  </span>
+                  <span className="song-row-text">
+                    <strong>{s.title}</strong>
+                    <small>
+                      {s.artist ?? "Sin artista"}
+                      {bpm ? ` · ${bpm} BPM` : ""}
+                      {played ? ` · usada ${dateLabel(played)}` : " · nunca"}
+                    </small>
+                  </span>
+                  {!s.active && <span className="pill">Inactiva</span>}
+                  {!lyrics && (
+                    <span className="pill" data-tone="pending">
+                      Sin letra
+                    </span>
+                  )}
+                  <ChevronDown
+                    size={18}
+                    aria-hidden="true"
+                    className="song-row-chevron"
                   />
-                </div>
-                {canWrite && (
-                  <LyricsForm
-                    songId={s.id}
-                    initial={extra.get(s.id)!.lyrics!}
-                    label="Editar letra"
-                  />
-                )}
-              </details>
-            ) : (
-              <>
-                {canWrite ? (
-                  <details className="song-lyrics">
-                    <summary>Cargar letra</summary>
+                </summary>
+                <div className="song-open">
+                  <div className="editor-toolbar">
+                    {links.map((l) => (
+                      <a
+                        key={l.label}
+                        className="button button-outline"
+                        href={l.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {l.label} (se abre en otra pestaña)
+                      </a>
+                    ))}
+                    {extra.get(s.id)?.lyrics_url && (
+                      <a
+                        className="button button-outline"
+                        href={extra.get(s.id)!.lyrics_url!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Acordes ↗
+                      </a>
+                    )}
+                  </div>
+                  <p className="muted">
+                    {addedBy ? `La cargó ${addedBy} · ` : ""}
+                    {metaById.get(s.id)
+                      ? tagText[metaById.get(s.id)!.area_tag]
+                      : ""}
+                  </p>
+                  {lyrics ? (
+                    <>
+                      <p className="lyrics-text">{extra.get(s.id)!.lyrics}</p>
+                      <div className="editor-toolbar">
+                        <CopyLyricsButton
+                          lyrics={extra.get(s.id)!.lyrics!}
+                          title={s.title}
+                        />
+                      </div>
+                      {canWrite && (
+                        <LyricsForm
+                          songId={s.id}
+                          initial={extra.get(s.id)!.lyrics!}
+                          label="Editar letra"
+                        />
+                      )}
+                    </>
+                  ) : canWrite ? (
                     <LyricsForm
                       songId={s.id}
                       initial=""
                       label="Guardar letra"
                     />
-                  </details>
-                ) : (
-                  <p className="muted">Música tiene que cargarla.</p>
-                )}
-              </>
-            )}
-          </li>
-        ))}
+                  ) : (
+                    <p className="muted">Música tiene que cargarla.</p>
+                  )}
+                </div>
+              </details>
+              {links[0] && (
+                <a
+                  className="song-play"
+                  href={links[0].href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Escuchar «${s.title}» en ${links[0].label} (se abre en otra pestaña)`}
+                >
+                  <Play size={18} aria-hidden="true" />
+                </a>
+              )}
+            </li>
+          );
+        })}
       </ul>
       {(page > 1 || rows.length > 50) && (
         <nav

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
-import { shortDateLabel } from "@/lib/date-label";
+import { DateTile } from "@/components/date-tile";
+import { StatusPill } from "@/components/status-pill";
 import {
   groupByMonth,
   withMissing,
@@ -12,6 +13,43 @@ const STATUS: Record<string, string> = {
   draft: "Borrador",
 };
 
+const count = (n: number, one: string, many: string) =>
+  `${n} ${n === 1 ? one : many}`;
+
+// Checklist of the wireframe: what is there (✓), what is missing (○, yellow)
+// and what only informs (·). The marks are text, so color never goes alone.
+function Checklist({ meeting }: { meeting: MeetingContents }) {
+  return (
+    <ul className="content-check" aria-label="Qué tiene cargado">
+      {meeting.message && (
+        <li data-state="ok">
+          <span aria-hidden="true">✓</span> Mensaje
+          {meeting.message.preacher || meeting.message.title
+            ? ` · ${meeting.message.preacher ?? meeting.message.title}`
+            : ""}
+        </li>
+      )}
+      {meeting.missing.map((reason) => (
+        <li key={reason} data-state="missing">
+          <span aria-hidden="true">○</span> {reason}
+        </li>
+      ))}
+      {meeting.songs > 0 && (
+        <li data-state="ok">
+          <span aria-hidden="true">✓</span> Canciones ({meeting.songs})
+        </li>
+      )}
+      <li data-state="info">
+        <span aria-hidden="true">·</span> Anuncios ({meeting.announcements})
+      </li>
+      <li data-state="info">
+        <span aria-hidden="true">·</span> Recursos ({meeting.resources})
+        (opcional)
+      </li>
+    </ul>
+  );
+}
+
 function Meeting({
   meeting,
   compact,
@@ -22,30 +60,44 @@ function Meeting({
   const linked = meeting.blocks.filter((b) => b.links.length > 0);
   return (
     <li className="panel enlaces-meeting">
-      <p className="enlaces-meeting-head">
-        <span className="enlaces-date">{shortDateLabel(meeting.date)}</span>
-        <Link href={`/cronograma/${meeting.id}`}>{meeting.title}</Link>
-        {!compact && (
-          <span className="enlaces-pill">
-            {STATUS[meeting.status] ?? "Borrador"}
-          </span>
-        )}
-      </p>
-      <p className="muted">
-        {[
-          meeting.series ? `Serie ${meeting.series}` : null,
-          meeting.message
-            ? `Mensaje ${meeting.message.preacher ?? meeting.message.title}`
-            : null,
-          `${meeting.songs} ${meeting.songs === 1 ? "canción" : "canciones"}`,
-          `${meeting.announcements} ${meeting.announcements === 1 ? "anuncio" : "anuncios"}`,
-          compact
-            ? null
-            : `${meeting.resources} ${meeting.resources === 1 ? "recurso" : "recursos"}`,
-        ]
-          .filter(Boolean)
-          .join(" · ")}
-      </p>
+      <div className="content-head">
+        <DateTile date={meeting.date} kind="weekday" />
+        <span className="content-head-text">
+          <Link href={`/cronograma/${meeting.id}`}>{meeting.title}</Link>
+          <small>{STATUS[meeting.status] ?? "Borrador"}</small>
+        </span>
+        {!compact &&
+          (meeting.missing.length ? (
+            <StatusPill tone="warn" icon="alert">
+              {meeting.missing.length === 1
+                ? "Falta 1"
+                : `Faltan ${meeting.missing.length}`}
+            </StatusPill>
+          ) : (
+            <StatusPill tone="ok" icon="check">
+              Completo
+            </StatusPill>
+          ))}
+      </div>
+      {compact ? (
+        <p className="muted">
+          {[
+            meeting.series ? `Serie ${meeting.series}` : null,
+            meeting.message
+              ? `Mensaje ${meeting.message.preacher ?? meeting.message.title}`
+              : null,
+            count(meeting.songs, "canción", "canciones"),
+            count(meeting.announcements, "anuncio", "anuncios"),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      ) : (
+        <>
+          {meeting.series && <p className="muted">Serie {meeting.series}</p>}
+          <Checklist meeting={meeting} />
+        </>
+      )}
       {meeting.message?.slidesUrl && (
         <p>
           <a
@@ -55,11 +107,6 @@ function Meeting({
           >
             Diapositivas del mensaje ↗
           </a>
-        </p>
-      )}
-      {!compact && meeting.missing.length > 0 && (
-        <p className="enlaces-missing" role="status">
-          {meeting.missing.join(" · ")}
         </p>
       )}
       {!compact && (
@@ -107,12 +154,24 @@ export function ContentsByMeeting({
         : upcoming;
   return (
     <section aria-label="Contenidos por reunión">
-      <nav className="enlaces-tabs" aria-label="Período">
+      {/* A <nav>, not a <p>: links outside a nav get the global action-link
+          colour, which made the current filter's text the same as its fill. */}
+      <nav className="folder-pills" aria-label="Filtro">
         <Link
           href={`${base}&periodo=proximas`}
-          aria-current={period === "proximas" ? "page" : undefined}
+          aria-current={
+            period === "proximas" && !onlyMissing ? "page" : undefined
+          }
         >
           Próximas
+        </Link>
+        <Link
+          href={`${base}&periodo=proximas&filtro=faltantes`}
+          aria-current={
+            period === "proximas" && onlyMissing ? "page" : undefined
+          }
+        >
+          Con faltantes {missingCount}
         </Link>
         <Link
           href={`${base}&periodo=pasadas`}
@@ -121,24 +180,6 @@ export function ContentsByMeeting({
           Pasadas
         </Link>
       </nav>
-      {period === "proximas" && (
-        // A <nav>, not a <p>: links outside a nav get the global action-link
-        // colour, which made the current filter's text the same as its fill.
-        <nav className="enlaces-filter" aria-label="Filtro">
-          <Link
-            href={`${base}&periodo=proximas`}
-            aria-current={!onlyMissing ? "true" : undefined}
-          >
-            Todas
-          </Link>
-          <Link
-            href={`${base}&periodo=proximas&filtro=faltantes`}
-            aria-current={onlyMissing ? "true" : undefined}
-          >
-            Con faltantes ({missingCount})
-          </Link>
-        </nav>
-      )}
       {period === "pasadas"
         ? groupByMonth(shown).map((group) => (
             <div key={group.label}>

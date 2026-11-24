@@ -15,9 +15,12 @@ it("keeps the upcoming-meetings filter links inside a nav", () => {
       onlyMissing: false,
     }),
   );
-  const filter = html.match(/<nav class="enlaces-filter"[^>]*>(.*?)<\/nav>/s);
+  const filter = html.match(/<nav class="folder-pills"[^>]*>(.*?)<\/nav>/s);
   expect(filter).not.toBeNull();
-  expect(filter![1]).toContain('aria-current="true"');
-  expect(filter![1]).toContain("Todas");
-  expect(filter![1]).toContain("Con faltantes (0)");
+  // One row: Próximas · Con faltantes N · Pasadas, the current one marked.
+  expect(filter![1]).toContain('aria-current="page"');
+  const labels = [...filter![1].matchAll(/<a [^>]*>([^<]+)</g)].map(
+    (x) => x[1],
+  );
+  expect(labels).toEqual(["Próximas", "Con faltantes 0", "Pasadas"]);
 });
