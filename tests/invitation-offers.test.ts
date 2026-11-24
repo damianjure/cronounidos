@@ -83,6 +83,35 @@ describe("invitation offers", () => {
     expect(html).toContain("Ana Pérez");
     expect(html).toContain("Todavía no aceptaste ningún equipo");
   });
+  it("is one request card per team: who invited, the team in the title, the level and the expiry, and only the first with the main button", () => {
+    const html = renderToStaticMarkup(
+      InvitationOffers({
+        offers: [
+          offer(),
+          offer({
+            id: "00000000-0000-4000-8000-000000000003",
+            team: "Música",
+          }),
+        ],
+        accepted: 1,
+      }),
+    );
+    expect(html).toContain("Tenés 2 invitaciones");
+    expect(html).toContain("Ana Pérez te invitó a Sonido");
+    expect(html).toContain("Ana Pérez te invitó a Música");
+    expect(html).toContain("Como Integrante · vence 01/12");
+    expect(html.match(/button-primary/g)).toHaveLength(1);
+    expect(html).toContain("Podés dejarlas para después.");
+    expect(html).not.toContain("Todavía no aceptaste");
+    expect(
+      renderToStaticMarkup(
+        InvitationOffers({
+          offers: [offer({ invited_by: null })],
+          accepted: 0,
+        }),
+      ),
+    ).toContain("Te invitaron a Sonido");
+  });
   it("renders nothing without offers", () => {
     expect(
       renderToStaticMarkup(InvitationOffers({ offers: [], accepted: 0 })),

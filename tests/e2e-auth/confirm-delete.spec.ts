@@ -14,7 +14,7 @@ async function login(page: Page) {
   await expect(page).toHaveURL(/\/inicio$/);
 }
 async function createType(page: Page, name: string) {
-  await page.goto("/cronograma/catalogos");
+  await page.goto("/cronograma/catalogos?vista=tipos");
   await page.locator("summary", { hasText: "Crear tipo de actividad" }).click();
   await page.getByLabel("Nombre del tipo").first().fill(name);
   await page.getByRole("button", { name: "Crear tipo", exact: true }).click();
@@ -30,7 +30,7 @@ test("el sí del diálogo borra el tipo; sin confirmed=1 el servidor no borra", 
   await createType(page, gone);
 
   // Sin el campo (como un envío sin JavaScript): rechazado y el tipo sigue.
-  await page.goto("/cronograma/catalogos");
+  await page.goto("/cronograma/catalogos?vista=tipos");
   const item = page.locator("li.catalog-item", { hasText: keep });
   await item.locator(`summary[aria-label="Más acciones de ${keep}"]`).click();
   // Se quita el campo del formulario: aunque se acepte el diálogo, el envío
@@ -54,7 +54,7 @@ test("el sí del diálogo borra el tipo; sin confirmed=1 el servidor no borra", 
   await expect(page.getByText(keep).first()).toBeVisible();
 
   // Con el diálogo: «Sí» manda confirmed=1 y se elimina.
-  await page.goto("/cronograma/catalogos");
+  await page.goto("/cronograma/catalogos?vista=tipos");
   const target = page.locator("li.catalog-item", { hasText: gone });
   await target.locator(`summary[aria-label="Más acciones de ${gone}"]`).click();
   await page
@@ -75,7 +75,7 @@ test("COMP-6: el menú ⋯ cierra con Escape y al tocar fuera", async ({
   await login(page);
   const name = `Tipo menú ${info.project.name}-${Date.now()}`;
   await createType(page, name);
-  await page.goto("/cronograma/catalogos");
+  await page.goto("/cronograma/catalogos?vista=tipos");
   const menu = page
     .locator("li.catalog-item", { hasText: name })
     .locator("details.overflow-menu");

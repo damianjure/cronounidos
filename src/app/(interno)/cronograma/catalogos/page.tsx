@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/submit-button";
 import { BlockTypeForm } from "@/components/editor/block-type-form";
 import { fieldDefinition } from "@/lib/editor/model";
+import { templateSummaryLabel } from "@/lib/editor/templates";
 import { OverflowMenu } from "@/components/overflow-menu";
 import {
   editorContext,
@@ -61,6 +62,7 @@ export default async function Catalogos({
     tipoReunion?: string;
     base?: string;
     serie?: string;
+    vista?: string;
   }>;
 }) {
   let a: Awaited<ReturnType<typeof editorContext>>;
@@ -122,7 +124,7 @@ export default async function Catalogos({
       .order("name"),
     a.client
       .from("meeting_templates")
-      .select("id,name,definition_version")
+      .select("id,name,definition_version,definition_json")
       .eq("org_id", a.orgId)
       .order("name"),
     a.client
@@ -140,20 +142,35 @@ export default async function Catalogos({
     throw new Error("No se pudieron consultar los tipos y plantillas.");
   const meetingList = (meetings.data ?? []).slice(0, MEETINGS_LIMIT);
   const meetingsCut = (meetings.data?.length ?? 0) > MEETINGS_LIMIT;
+  // Saving or deleting an activity type comes back to its own tab.
+  const view =
+    params.vista === "tipos" || params.tipo || params.error === "campos"
+      ? "tipos"
+      : "reuniones";
   return (
     <>
-      <div className="page-heading">
+      <div className="page-heading page-heading-row">
         <div>
-          <h1>Tipos y plantillas</h1>
-          <p className="muted">
-            Los cambios valen para reuniones nuevas. Las que ya existen no
-            cambian.
-          </p>
+          <h1>Plantillas</h1>
         </div>
         <Button asChild variant="outline">
           <Link href="/cronograma">Volver al cronograma</Link>
         </Button>
       </div>
+      <nav className="admin-tabs" aria-label="Plantillas">
+        <Link
+          href="/cronograma/catalogos"
+          aria-current={view === "reuniones" ? "page" : undefined}
+        >
+          Reuniones
+        </Link>
+        <Link
+          href="/cronograma/catalogos?vista=tipos"
+          aria-current={view === "tipos" ? "page" : undefined}
+        >
+          Tipos de actividad
+        </Link>
+      </nav>
       {params.error && (
         <p className="notice error" role="alert">
           {messages[params.error] ?? "No se pudo completar la operación."}
@@ -174,403 +191,447 @@ export default async function Catalogos({
           Cambio guardado.
         </p>
       )}
-      <section className="panel">
-        <h2>Tipos de actividad</h2>
-        <p className="muted">
-          Creá tipos reutilizables con campos propios. Editar un tipo incrementa
-          su versión, sin reescribir bloques anteriores.
-        </p>
-        <details>
-          <summary>Crear tipo de actividad</summary>
-          <BlockTypeForm />
-        </details>
-        <ul className="member-list">
-          {types.data?.map((row) => {
-            const fields = z
-              .array(fieldDefinition)
-              .parse(row.field_schema_json);
-            return (
-              <li key={row.id} className="catalog-item">
-                <details name="catalog-item" className="catalog-details">
-                  <summary>
-                    <span>{row.name}</span>{" "}
-                    <span className="pill">v{row.version}</span>{" "}
-                    <span className="muted">{fields.length} campos</span>
-                  </summary>
-                  <BlockTypeForm
-                    initial={{
-                      id: row.id,
-                      name: row.name,
-                      version: row.version,
-                      fields,
-                    }}
-                  />
-                </details>
-                <OverflowMenu label={`Más acciones de ${row.name}`}>
-                  <ConfirmForm
-                    action={deleteBlockType}
-                    confirm={{
-                      title: "¿Eliminar este tipo de actividad?",
-                      description:
-                        "No se puede deshacer. Las actividades que ya lo usan no cambian.",
-                      confirmLabel: "Eliminar tipo",
-                    }}
-                  >
+      {view === "tipos" && (
+        <>
+          <section className="panel">
+            <h2>Tipos de actividad</h2>
+            <details>
+              <summary>Crear tipo de actividad</summary>
+              <BlockTypeForm />
+            </details>
+            <ul className="member-list">
+              {types.data?.map((row) => {
+                const fields = z
+                  .array(fieldDefinition)
+                  .parse(row.field_schema_json);
+                return (
+                  <li key={row.id} className="catalog-item">
+                    <details name="catalog-item" className="catalog-details">
+                      <summary className="catalog-two-line">
+                        <span>
+                          <strong>{row.name}</strong>
+                          <small className="muted">
+                            {fields.length}{" "}
+                            {fields.length === 1 ? "campo" : "campos"}
+                          </small>
+                        </span>
+                      </summary>
+                      <p className="muted">
+                        Versión {row.version}. Editar el tipo sube la versión
+                        sin reescribir las actividades anteriores.
+                      </p>
+                      <BlockTypeForm
+                        initial={{
+                          id: row.id,
+                          name: row.name,
+                          version: row.version,
+                          fields,
+                        }}
+                      />
+                    </details>
+                    <OverflowMenu label={`Más acciones de ${row.name}`}>
+                      <ConfirmForm
+                        action={deleteBlockType}
+                        confirm={{
+                          title: "¿Eliminar este tipo de actividad?",
+                          description:
+                            "No se puede deshacer. Las actividades que ya lo usan no cambian.",
+                          confirmLabel: "Eliminar tipo",
+                        }}
+                      >
+                        <input type="hidden" name="id" value={row.id} />
+                        <SubmitButton variant="danger">
+                          Eliminar tipo
+                        </SubmitButton>
+                      </ConfirmForm>
+                    </OverflowMenu>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        </>
+      )}
+      {view === "reuniones" && (
+        <>
+          <section className="panel" style={{ marginTop: 24 }}>
+            <h2>Plantillas de reunión</h2>
+            <ul className="member-list">
+              {templates.data?.map((row) => (
+                <li key={row.id} className="catalog-item">
+                  <details name="catalog-item" className="catalog-details">
+                    <summary className="catalog-two-line">
+                      <span>
+                        <strong>{row.name}</strong>
+                        <small className="muted">
+                          {templateSummaryLabel(row.definition_json)}
+                        </small>
+                      </span>
+                    </summary>
+                    <p className="muted">
+                      Versión {row.definition_version}. Las copias nuevas
+                      reinician las confirmaciones.
+                    </p>
+                    <form action={renameTemplate} className="field-grid">
+                      <RequiredLegend />
+                      <input type="hidden" name="id" value={row.id} />
+                      <input
+                        type="hidden"
+                        name="version"
+                        value={row.definition_version}
+                      />
+                      <label className="field">
+                        <RequiredLabel>Nombre</RequiredLabel>{" "}
+                        <input
+                          name="name"
+                          defaultValue={row.name}
+                          minLength={2}
+                          maxLength={120}
+                          required
+                        />
+                      </label>
+                      <SubmitButton variant="outline">
+                        Renombrar plantilla
+                      </SubmitButton>
+                    </form>
+                    <form
+                      action={replaceTemplateDefinition}
+                      className="field-grid"
+                    >
+                      <RequiredLegend />
+                      <input type="hidden" name="id" value={row.id} />
+                      <input
+                        type="hidden"
+                        name="version"
+                        value={row.definition_version}
+                      />
+                      <label className="field">
+                        <RequiredLabel>
+                          Reemplazar definición desde una reunión guardada
+                        </RequiredLabel>
+                        <select name="meetingId" required defaultValue="">
+                          <option value="" disabled>
+                            Elegí una reunión
+                          </option>
+                          {meetingList.map((meeting) => (
+                            <option key={meeting.id} value={meeting.id}>
+                              {dateLabel(meeting.date)} · {meeting.title}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <SubmitButton
+                        variant="outline"
+                        className="catalog-template-action"
+                      >
+                        Actualizar plantilla para futuras reuniones
+                      </SubmitButton>
+                    </form>
+                    <details>
+                      <summary>
+                        Aplicar v{row.definition_version} a reuniones existentes
+                      </summary>
+                      <form
+                        action={applyTemplateSelected}
+                        className="field-grid"
+                      >
+                        <input type="hidden" name="id" value={row.id} />
+                        <input
+                          type="hidden"
+                          name="version"
+                          value={row.definition_version}
+                        />
+                        <p className="muted">
+                          Elegí hasta 20 reuniones. La operación es atómica: si
+                          alguna cambió, no se modifica ninguna. Una reunión
+                          publicada conserva la versión pública y recibe un
+                          borrador nuevo. No se reemplazan borradores ya
+                          abiertos de reuniones publicadas.
+                        </p>
+                        <p className="muted">
+                          Se reemplaza la estructura y el contenido de los
+                          bloques. Los responsables y sus confirmaciones se
+                          conservan solo en bloques con igual nombre y tipo; los
+                          bloques nuevos quedan sin responsables. Las
+                          asignaciones anteriores quedan en el historial. Revisá
+                          el borrador antes de publicarlo.
+                        </p>
+                        <div
+                          role="group"
+                          aria-label="Reuniones para actualizar"
+                        >
+                          {meetingList
+                            .filter(
+                              (meeting) =>
+                                meeting.status !== "finished" &&
+                                meeting.status !== "cancelled" &&
+                                !(
+                                  meeting.published_revision_id &&
+                                  meeting.draft_revision_id
+                                ),
+                            )
+                            .map((meeting) => (
+                              <label className="field" key={meeting.id}>
+                                <span>
+                                  <input
+                                    type="checkbox"
+                                    name="targets"
+                                    value={`${meeting.id}:${meeting.version}`}
+                                  />{" "}
+                                  {dateLabel(meeting.date)} · {meeting.title}{" "}
+                                  {meeting.published_revision_id
+                                    ? "(publicada; crea borrador)"
+                                    : "(borrador)"}
+                                </span>
+                              </label>
+                            ))}
+                        </div>
+                        <label className="field">
+                          <span>
+                            <input
+                              type="checkbox"
+                              name="confirm"
+                              value="yes"
+                              required
+                            />{" "}
+                            Confirmo que seleccioné estas reuniones y revisaré
+                            los borradores antes de publicarlos.
+                            <RequiredMark />
+                          </span>
+                        </label>
+                        <SubmitButton variant="outline">
+                          Crear borradores desde esta plantilla
+                        </SubmitButton>
+                      </form>
+                    </details>
+                  </details>
+                  <OverflowMenu label={`Más acciones de ${row.name}`}>
+                    <ConfirmForm
+                      action={deleteTemplate}
+                      confirm={{
+                        title: "¿Eliminar esta plantilla?",
+                        description:
+                          "No se puede deshacer. Las reuniones ya creadas con ella no cambian.",
+                        confirmLabel: "Eliminar plantilla",
+                      }}
+                    >
+                      <input type="hidden" name="id" value={row.id} />
+                      <SubmitButton variant="danger">
+                        Eliminar plantilla
+                      </SubmitButton>
+                    </ConfirmForm>
+                  </OverflowMenu>
+                </li>
+              ))}
+            </ul>
+            \1
+            <p className="hint muted">
+              Los cambios valen para reuniones nuevas. Para crear una plantilla,
+              guardá una reunión y elegí “Guardar como plantilla” desde el
+              editor.
+            </p>
+          </section>
+          <section className="panel" style={{ marginTop: 24 }}>
+            <h2>Tipos de reunión</h2>
+            <p className="muted">
+              Los tipos aparecen en «Tipo» al crear una reunión.
+            </p>
+            <form action={saveMeetingType} className="field-grid">
+              <label className="field">
+                <RequiredLabel>Nombre del tipo</RequiredLabel>
+                <input name="name" minLength={2} maxLength={80} required />
+              </label>
+              <SubmitButton variant="outline">
+                Crear tipo de reunión
+              </SubmitButton>
+            </form>
+            <ul className="member-list">
+              {meetingTypes.data?.map((row) => (
+                <li key={row.id} className="catalog-item">
+                  <form action={saveMeetingType} className="field-grid">
                     <input type="hidden" name="id" value={row.id} />
-                    <SubmitButton variant="danger">Eliminar tipo</SubmitButton>
-                  </ConfirmForm>
-                </OverflowMenu>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-      <section className="panel" style={{ marginTop: 24 }}>
-        <h2>Plantillas de reunión</h2>
-        <p className="muted">
-          Para crear una plantilla, guardá una reunión y elegí “Guardar como
-          plantilla” desde el editor. Las copias nuevas reinician las
-          confirmaciones.
-        </p>
-        <ul className="member-list">
-          {templates.data?.map((row) => (
-            <li key={row.id} className="catalog-item">
-              <details name="catalog-item" className="catalog-details">
-                <summary>
-                  <span>{row.name}</span>{" "}
-                  <span className="pill">v{row.definition_version}</span>
-                </summary>
-                <form action={renameTemplate} className="field-grid">
-                  <RequiredLegend />
-                  <input type="hidden" name="id" value={row.id} />
-                  <input
-                    type="hidden"
-                    name="version"
-                    value={row.definition_version}
-                  />
-                  <label className="field">
-                    <RequiredLabel>Nombre</RequiredLabel>{" "}
                     <input
                       name="name"
+                      aria-label={`Nombre de ${row.name}`}
                       defaultValue={row.name}
                       minLength={2}
-                      maxLength={120}
+                      maxLength={80}
+                    />
+                    <SubmitButton variant="outline">Guardar</SubmitButton>
+                  </form>
+                  <OverflowMenu label={`Más acciones de ${row.name}`}>
+                    <ConfirmForm
+                      action={deleteMeetingType}
+                      confirm={{
+                        title: "¿Eliminar este tipo de reunión?",
+                        description: "No se puede deshacer.",
+                        confirmLabel: "Eliminar tipo",
+                      }}
+                    >
+                      <input type="hidden" name="id" value={row.id} />
+                      <SubmitButton variant="danger">
+                        Eliminar tipo
+                      </SubmitButton>
+                    </ConfirmForm>
+                  </OverflowMenu>
+                </li>
+              ))}
+            </ul>
+            {!meetingTypes.data?.length && (
+              <p className="muted">Todavía no hay tipos de reunión.</p>
+            )}
+          </section>
+          {!bases.error && (
+            <section className="panel" style={{ marginTop: 24 }}>
+              <h2>Reuniones habituales</h2>
+              <p className="muted">
+                Una base guarda nombre, días y horario. Editarla no cambia las
+                consultas ya enviadas. Consultar disponibilidad desde una base
+                no crea reuniones.
+              </p>
+              <details>
+                <summary>Crear reunión habitual</summary>
+                <form action={saveMeetingBase} className="field-grid">
+                  <RequiredLegend />
+                  <label className="field">
+                    <RequiredLabel>Nombre</RequiredLabel>
+                    <input name="name" maxLength={120} required />
+                  </label>
+                  <fieldset className="field">
+                    <legend>Días</legend>
+                    {WEEKDAYS.map((d, i) => (
+                      <label key={d}>
+                        <input type="checkbox" name="weekday" value={i} /> {d}
+                      </label>
+                    ))}
+                  </fieldset>
+                  <label className="field">
+                    <RequiredLabel>Hora de inicio</RequiredLabel>
+                    <input
+                      type="time"
+                      name="start"
+                      defaultValue="10:00"
                       required
                     />
                   </label>
-                  <SubmitButton variant="outline">
-                    Renombrar plantilla
-                  </SubmitButton>
-                </form>
-                <form action={replaceTemplateDefinition} className="field-grid">
-                  <RequiredLegend />
-                  <input type="hidden" name="id" value={row.id} />
-                  <input
-                    type="hidden"
-                    name="version"
-                    value={row.definition_version}
-                  />
                   <label className="field">
-                    <RequiredLabel>
-                      Reemplazar definición desde una reunión guardada
-                    </RequiredLabel>
-                    <select name="meetingId" required defaultValue="">
-                      <option value="" disabled>
-                        Elegí una reunión
-                      </option>
-                      {meetingList.map((meeting) => (
-                        <option key={meeting.id} value={meeting.id}>
-                          {dateLabel(meeting.date)} · {meeting.title}
+                    Alcance
+                    <select name="teamId" defaultValue="">
+                      <option value="">General (todo el programa)</option>
+                      {teamRows.data?.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          Solo {t.name}
                         </option>
                       ))}
                     </select>
                   </label>
-                  <SubmitButton
-                    variant="outline"
-                    className="catalog-template-action"
-                  >
-                    Actualizar plantilla para futuras reuniones
-                  </SubmitButton>
+                  <SubmitButton variant="outline">Crear</SubmitButton>
                 </form>
-                <details>
-                  <summary>
-                    Aplicar v{row.definition_version} a reuniones existentes
-                  </summary>
-                  <form action={applyTemplateSelected} className="field-grid">
-                    <input type="hidden" name="id" value={row.id} />
-                    <input
-                      type="hidden"
-                      name="version"
-                      value={row.definition_version}
-                    />
-                    <p className="muted">
-                      Elegí hasta 20 reuniones. La operación es atómica: si
-                      alguna cambió, no se modifica ninguna. Una reunión
-                      publicada conserva la versión pública y recibe un borrador
-                      nuevo. No se reemplazan borradores ya abiertos de
-                      reuniones publicadas.
-                    </p>
-                    <p className="muted">
-                      Se reemplaza la estructura y el contenido de los bloques.
-                      Los responsables y sus confirmaciones se conservan solo en
-                      bloques con igual nombre y tipo; los bloques nuevos quedan
-                      sin responsables. Las asignaciones anteriores quedan en el
-                      historial. Revisá el borrador antes de publicarlo.
-                    </p>
-                    <div role="group" aria-label="Reuniones para actualizar">
-                      {meetingList
-                        .filter(
-                          (meeting) =>
-                            meeting.status !== "finished" &&
-                            meeting.status !== "cancelled" &&
-                            !(
-                              meeting.published_revision_id &&
-                              meeting.draft_revision_id
-                            ),
-                        )
-                        .map((meeting) => (
-                          <label className="field" key={meeting.id}>
-                            <span>
-                              <input
-                                type="checkbox"
-                                name="targets"
-                                value={`${meeting.id}:${meeting.version}`}
-                              />{" "}
-                              {dateLabel(meeting.date)} · {meeting.title}{" "}
-                              {meeting.published_revision_id
-                                ? "(publicada; crea borrador)"
-                                : "(borrador)"}
-                            </span>
-                          </label>
-                        ))}
-                    </div>
-                    <label className="field">
-                      <span>
-                        <input
-                          type="checkbox"
-                          name="confirm"
-                          value="yes"
-                          required
-                        />{" "}
-                        Confirmo que seleccioné estas reuniones y revisaré los
-                        borradores antes de publicarlos.
-                        <RequiredMark />
-                      </span>
-                    </label>
-                    <SubmitButton variant="outline">
-                      Crear borradores desde esta plantilla
-                    </SubmitButton>
-                  </form>
-                </details>
               </details>
-              <OverflowMenu label={`Más acciones de ${row.name}`}>
-                <ConfirmForm
-                  action={deleteTemplate}
-                  confirm={{
-                    title: "¿Eliminar esta plantilla?",
-                    description:
-                      "No se puede deshacer. Las reuniones ya creadas con ella no cambian.",
-                    confirmLabel: "Eliminar plantilla",
-                  }}
-                >
-                  <input type="hidden" name="id" value={row.id} />
-                  <SubmitButton variant="danger">
-                    Eliminar plantilla
-                  </SubmitButton>
-                </ConfirmForm>
-              </OverflowMenu>
-            </li>
-          ))}
-        </ul>
-        {!templates.data?.length && (
-          <p className="muted">Todavía no hay plantillas.</p>
-        )}
-      </section>
-      <section className="panel" style={{ marginTop: 24 }}>
-        <h2>Tipos de reunión</h2>
-        <p className="muted">
-          Los tipos aparecen en «Tipo» al crear una reunión.
-        </p>
-        <form action={saveMeetingType} className="field-grid">
-          <label className="field">
-            <RequiredLabel>Nombre del tipo</RequiredLabel>
-            <input name="name" minLength={2} maxLength={80} required />
-          </label>
-          <SubmitButton variant="outline">Crear tipo de reunión</SubmitButton>
-        </form>
-        <ul className="member-list">
-          {meetingTypes.data?.map((row) => (
-            <li key={row.id} className="catalog-item">
-              <form action={saveMeetingType} className="field-grid">
-                <input type="hidden" name="id" value={row.id} />
-                <input
-                  name="name"
-                  aria-label={`Nombre de ${row.name}`}
-                  defaultValue={row.name}
-                  minLength={2}
-                  maxLength={80}
-                />
-                <SubmitButton variant="outline">Guardar</SubmitButton>
-              </form>
-              <OverflowMenu label={`Más acciones de ${row.name}`}>
-                <ConfirmForm
-                  action={deleteMeetingType}
-                  confirm={{
-                    title: "¿Eliminar este tipo de reunión?",
-                    description: "No se puede deshacer.",
-                    confirmLabel: "Eliminar tipo",
-                  }}
-                >
-                  <input type="hidden" name="id" value={row.id} />
-                  <SubmitButton variant="danger">Eliminar tipo</SubmitButton>
-                </ConfirmForm>
-              </OverflowMenu>
-            </li>
-          ))}
-        </ul>
-        {!meetingTypes.data?.length && (
-          <p className="muted">Todavía no hay tipos de reunión.</p>
-        )}
-      </section>
-      {!bases.error && (
-        <section className="panel" style={{ marginTop: 24 }}>
-          <h2>Reuniones habituales</h2>
-          <p className="muted">
-            Una base guarda nombre, días y horario. Editarla no cambia las
-            consultas ya enviadas. Consultar disponibilidad desde una base no
-            crea reuniones.
-          </p>
-          <details>
-            <summary>Crear reunión habitual</summary>
-            <form action={saveMeetingBase} className="field-grid">
-              <RequiredLegend />
-              <label className="field">
-                <RequiredLabel>Nombre</RequiredLabel>
-                <input name="name" maxLength={120} required />
-              </label>
-              <fieldset className="field">
-                <legend>Días</legend>
-                {WEEKDAYS.map((d, i) => (
-                  <label key={d}>
-                    <input type="checkbox" name="weekday" value={i} /> {d}
-                  </label>
-                ))}
-              </fieldset>
-              <label className="field">
-                <RequiredLabel>Hora de inicio</RequiredLabel>
-                <input type="time" name="start" defaultValue="10:00" required />
-              </label>
-              <label className="field">
-                Alcance
-                <select name="teamId" defaultValue="">
-                  <option value="">General (todo el programa)</option>
-                  {teamRows.data?.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      Solo {t.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <SubmitButton variant="outline">Crear</SubmitButton>
-            </form>
-          </details>
-          <ul className="member-list">
-            {bases.data?.map((b) => (
-              <li key={b.id} className="catalog-item">
-                <span>
-                  {b.name} ·{" "}
-                  {(b.weekdays as number[]).map((d) => WEEKDAYS[d]).join(", ")}{" "}
-                  · {String(b.start_local_time).slice(0, 5)} ·{" "}
-                  {b.team_id
-                    ? `Solo ${teamName.get(b.team_id) ?? "equipo"}`
-                    : "General"}
-                  {b.archived_at ? " · Archivada" : ""}
-                </span>
-                <form action={setMeetingBaseArchived}>
-                  <input type="hidden" name="id" value={b.id} />
-                  <input
-                    type="hidden"
-                    name="archived"
-                    value={b.archived_at ? "no" : "yes"}
-                  />
-                  <SubmitButton variant="outline">
-                    {b.archived_at ? "Reactivar" : "Archivar"}
-                  </SubmitButton>
-                </form>
-              </li>
-            ))}
-          </ul>
-          {!bases.data?.length && (
-            <p className="muted">Todavía no hay reuniones habituales.</p>
-          )}
-        </section>
-      )}
-      {!seriesRows.error && (
-        <section className="panel" style={{ marginTop: 24 }}>
-          <h2>Series</h2>
-          <p className="muted">
-            Renombrar cambia el nombre en todas las reuniones de la serie, las
-            terminadas incluidas. Solo quien ve todas sus reuniones puede
-            hacerlo.
-          </p>
-          <ul className="member-list">
-            {seriesList.map((row) => {
-              const info = seriesInfo.get(row.id);
-              return (
-                <li key={row.id} className="catalog-item">
-                  <form action={renameSeries} className="field-grid">
-                    <input type="hidden" name="id" value={row.id} />
-                    <input
-                      type="hidden"
-                      name="count"
-                      value={info?.count ?? 0}
-                    />
-                    <label className="field">
-                      Nombre de la serie
+              <ul className="member-list">
+                {bases.data?.map((b) => (
+                  <li key={b.id} className="catalog-item">
+                    <span>
+                      {b.name} ·{" "}
+                      {(b.weekdays as number[])
+                        .map((d) => WEEKDAYS[d])
+                        .join(", ")}{" "}
+                      · {String(b.start_local_time).slice(0, 5)} ·{" "}
+                      {b.team_id
+                        ? `Solo ${teamName.get(b.team_id) ?? "equipo"}`
+                        : "General"}
+                      {b.archived_at ? " · Archivada" : ""}
+                    </span>
+                    <form action={setMeetingBaseArchived}>
+                      <input type="hidden" name="id" value={b.id} />
                       <input
-                        name="name"
-                        aria-label={`Nombre de la serie ${row.title}`}
-                        defaultValue={row.title}
-                        maxLength={120}
-                        disabled={!info?.canRename}
+                        type="hidden"
+                        name="archived"
+                        value={b.archived_at ? "no" : "yes"}
                       />
-                    </label>
-                    <SubmitButton variant="outline" disabled={!info?.canRename}>
-                      Renombrar {info?.count ?? 0} reuniones
-                    </SubmitButton>
-                    {!info?.canRename && (
-                      <small>
-                        Para cambiar esta serie completa, contactá a Admin.
-                      </small>
-                    )}
-                  </form>
-                  <form action={setSeriesArchived}>
-                    <input type="hidden" name="id" value={row.id} />
-                    <input
-                      type="hidden"
-                      name="archived"
-                      value={row.archived_at ? "no" : "yes"}
-                    />
-                    <SubmitButton variant="outline">
-                      {row.archived_at ? "Reactivar" : "Archivar"}
-                    </SubmitButton>
-                  </form>
-                </li>
-              );
-            })}
-          </ul>
-          {!seriesList.length && (
-            <p className="muted">Todavía no hay series.</p>
+                      <SubmitButton variant="outline">
+                        {b.archived_at ? "Reactivar" : "Archivar"}
+                      </SubmitButton>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+              {!bases.data?.length && (
+                <p className="muted">Todavía no hay reuniones habituales.</p>
+              )}
+            </section>
           )}
-          {seriesCut && (
-            <p className="muted" role="status">
-              Se muestran las primeras {SERIES_LIMIT} series por orden
-              alfabético; las demás no aparecen acá.
-            </p>
+          {!seriesRows.error && (
+            <section className="panel" style={{ marginTop: 24 }}>
+              <h2>Series</h2>
+              <p className="muted">
+                Renombrar cambia el nombre en todas las reuniones de la serie,
+                las terminadas incluidas. Solo quien ve todas sus reuniones
+                puede hacerlo.
+              </p>
+              <ul className="member-list">
+                {seriesList.map((row) => {
+                  const info = seriesInfo.get(row.id);
+                  return (
+                    <li key={row.id} className="catalog-item">
+                      <form action={renameSeries} className="field-grid">
+                        <input type="hidden" name="id" value={row.id} />
+                        <input
+                          type="hidden"
+                          name="count"
+                          value={info?.count ?? 0}
+                        />
+                        <label className="field">
+                          Nombre de la serie
+                          <input
+                            name="name"
+                            aria-label={`Nombre de la serie ${row.title}`}
+                            defaultValue={row.title}
+                            maxLength={120}
+                            disabled={!info?.canRename}
+                          />
+                        </label>
+                        <SubmitButton
+                          variant="outline"
+                          disabled={!info?.canRename}
+                        >
+                          Renombrar {info?.count ?? 0} reuniones
+                        </SubmitButton>
+                        {!info?.canRename && (
+                          <small>
+                            Para cambiar esta serie completa, contactá a Admin.
+                          </small>
+                        )}
+                      </form>
+                      <form action={setSeriesArchived}>
+                        <input type="hidden" name="id" value={row.id} />
+                        <input
+                          type="hidden"
+                          name="archived"
+                          value={row.archived_at ? "no" : "yes"}
+                        />
+                        <SubmitButton variant="outline">
+                          {row.archived_at ? "Reactivar" : "Archivar"}
+                        </SubmitButton>
+                      </form>
+                    </li>
+                  );
+                })}
+              </ul>
+              {!seriesList.length && (
+                <p className="muted">Todavía no hay series.</p>
+              )}
+              {seriesCut && (
+                <p className="muted" role="status">
+                  Se muestran las primeras {SERIES_LIMIT} series por orden
+                  alfabético; las demás no aparecen acá.
+                </p>
+              )}
+            </section>
           )}
-        </section>
+        </>
       )}
-      {!blockTemplates.error && (
+      {view === "tipos" && !blockTemplates.error && (
         <section className="panel" style={{ marginTop: 24 }}>
           <h2>Plantillas de bloque</h2>
           <p className="muted">

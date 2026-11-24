@@ -5,6 +5,7 @@ import {
   type EditorSnapshot,
   type BlockTemplateShape,
 } from "./model";
+import { minutesLabel } from "@/lib/live/model";
 
 /** Template instances are detached from every revision and confirmation. */
 export function templateBlocks(snapshot: EditorSnapshot) {
@@ -66,4 +67,29 @@ export function blockFromTemplate(
       areaNotes: { ...part.areaNotes },
     })),
   } satisfies EditorBlock;
+}
+
+/**
+ * What a meeting template holds, for its row in «Plantillas»: how many
+ * activities and how long they run in total. Only the main schedule counts
+ * (the parallel subactivities sit inside their activity).
+ */
+export function templateSummary(definition: unknown) {
+  const blocks = (definition as { blocks?: unknown } | null)?.blocks;
+  if (!Array.isArray(blocks)) return { count: 0, seconds: 0 };
+  let seconds = 0;
+  for (const block of blocks) {
+    const value = (block as { durationSeconds?: unknown } | null)
+      ?.durationSeconds;
+    if (typeof value === "number" && Number.isFinite(value) && value > 0)
+      seconds += value;
+  }
+  return { count: blocks.length, seconds };
+}
+
+/** «6 actividades · 1 h 15 min», «1 actividad · 30 min» or «Sin actividades». */
+export function templateSummaryLabel(definition: unknown) {
+  const { count, seconds } = templateSummary(definition);
+  if (!count) return "Sin actividades";
+  return `${count} ${count === 1 ? "actividad" : "actividades"} · ${minutesLabel(seconds)}`;
 }

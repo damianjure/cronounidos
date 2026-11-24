@@ -62,14 +62,16 @@ test("invitación a dos equipos: acepta uno y Administración cancela el otro", 
 
   await login(page, email);
   await expect(
-    page.getByRole("heading", { name: "Te invitaron a 2 equipos" }),
+    page.getByRole("heading", { name: "Tenés 2 invitaciones" }),
   ).toBeVisible();
   await expect(
-    page.getByText(`Equipo Uno ${suffix} · Integrante`),
+    page.getByRole("heading", { name: new RegExp(`a Equipo Uno ${suffix}`) }),
   ).toBeVisible();
+  await expect(page.getByText("Como Integrante").first()).toBeVisible();
   await expect(
-    page.getByText(`Equipo Dos ${suffix} · Responsable`),
+    page.getByRole("heading", { name: new RegExp(`a Equipo Dos ${suffix}`) }),
   ).toBeVisible();
+  await expect(page.getByText("Como Responsable").first()).toBeVisible();
   // Until accepted, no access: nothing was granted by being invited.
   expect(
     sql(
@@ -95,7 +97,7 @@ test("invitación a dos equipos: acepta uno y Administración cancela el otro", 
     ),
   ).toBe("0");
   await expect(
-    page.getByRole("heading", { name: "Te invitaron a un equipo" }),
+    page.getByRole("heading", { name: "Tenés una invitación" }),
   ).toBeVisible();
 
   // Administración cancels the other offer.
@@ -123,7 +125,7 @@ test("invitación a dos equipos: acepta uno y Administración cancela el otro", 
 
   await page.goto("/inicio");
   await expect(
-    page.getByRole("heading", { name: /Te invitaron a/ }),
+    page.getByRole("heading", { name: /Tenés (una|\d+) invitaci/ }),
   ).toHaveCount(0);
   expect(
     sql(

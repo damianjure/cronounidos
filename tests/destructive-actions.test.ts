@@ -19,7 +19,7 @@ describe("destructive actions", () => {
   const destructive: [string, RegExp][] = [
     [
       "src/app/(interno)/cronograma/catalogos/page.tsx",
-      /variant="danger">Eliminar tipo/,
+      /variant="danger">\s*Eliminar tipo/,
     ],
     [
       "src/app/(interno)/cronograma/catalogos/page.tsx",

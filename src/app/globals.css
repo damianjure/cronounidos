@@ -6483,3 +6483,19 @@ a.directory-person-link,
 .avail-cal-legend i[data-state="saved"] { background: var(--wash); }
 .avail-cal-picked { display: grid; gap: var(--space-2); }
 .avail-range { margin-top: var(--space-3); }
+
+/* Invitaciones a equipos (Fase 6, pantalla 5): tarjeta de pedido por equipo. */
+.invitation-offers > h2 { margin-bottom: var(--space-3); }
+.invitation-offers .request-cards { margin-bottom: var(--space-2); }
+.invitation-card form { display: flex; gap: var(--space-2); margin-top: var(--space-3); }
+.invitation-card form .button { flex: 1 1 0; gap: var(--space-2); }
+.invitation-offers > .hint { font-size: var(--text-sm); }
+
+/* Tipos y plantillas (Fase 6, pantalla 6): una fila por plantilla con su resumen. */
+.catalog-details > summary.catalog-two-line > span { display: flex; flex-direction: column; min-width: 0; line-height: var(--leading-snug); }
+.catalog-details > summary.catalog-two-line small { font-size: var(--text-sm); font-weight: var(--weight-regular); }
+
+/* Tipos y plantillas (Fase 6, pantalla 6): una fila por plantilla con su resumen. */
+.catalog-details > summary.catalog-two-line > span { display: flex; flex-direction: column; min-width: 0; line-height: var(--leading-snug); }
+.catalog-details > summary.catalog-two-line small { font-size: var(--text-sm); font-weight: var(--weight-regular); }
+.invitation-card h3 { font-size: var(--text-md); font-weight: var(--weight-strong); }
