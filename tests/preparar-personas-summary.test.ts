@@ -128,7 +128,8 @@ it("la puerta a Puestos muestra el resumen cuando quien entra ve esa puerta", as
       : { data: null, error: { message: "Forbidden" } },
   );
   const html = await render();
-  expect(html).toContain("1 de 2 confirmados · Faltan Cámara 2");
+  expect(html).toContain("1 de 2 confirmados");
+  expect(html).toContain("Faltan Cámara 2");
   expect(html).not.toContain("Quién cubre cada puesto y qué falta");
 });
 it("sin permiso de puestos no lee nada de más; si la lectura falla queda el texto fijo", async () => {
@@ -141,5 +142,43 @@ it("sin permiso de puestos no lee nada de más; si la lectura falla queda el tex
   );
   m.nav.mockResolvedValue(nav(true));
   const html = await render();
-  expect(html).toContain("Quién cubre cada puesto y qué falta");
+  // The read failed: no summary and no list, but the door to Puestos stays.
+  expect(html).not.toContain("confirmados");
+  expect(html).not.toContain("Puestos por equipo");
+  expect(html).toContain("Cobertura de puestos");
+});
+
+it("el resumen lleva el chip rojo con el crítico que falta y la lista dice cómo respondió cada persona", async () => {
+  m.nav.mockResolvedValue(nav(true));
+  m.rpc.mockImplementation(async (name: string) =>
+    name === "get_meeting_staffing"
+      ? {
+          data: view([
+            position(1, "Cámara 1", "critical", "confirmed"),
+            position(2, "Cámara 2", "required", "pending"),
+            position(3, "Streaming", "critical", null),
+          ]),
+          error: null,
+        }
+      : { data: null, error: { message: "Forbidden" } },
+  );
+  const html = await render();
+  expect(html).toContain("1 crítico");
+  expect(html).toContain("Puestos por equipo");
+  expect(html).toContain("Cámara · Streaming · crítico");
+  expect(html).toContain("Confirmado");
+  expect(html).toContain("Pendiente");
+  // The vacant post offers «Asignar»; «+ Asignar persona» closes the list.
+  expect(html).toContain('aria-label="Asignar Streaming"');
+  expect(html).toContain("+ Asignar persona");
+  expect(html).toContain("Cómo funcionan los reemplazos");
+});
+
+it("quien no puede asignar no ve la lista ni «+ Asignar persona»", async () => {
+  m.nav.mockResolvedValue(nav(false));
+  m.rpc.mockResolvedValue({ data: null, error: { message: "Forbidden" } });
+  const html = await render();
+  expect(html).not.toContain("Asignar persona");
+  expect(html).not.toContain("Puestos por equipo");
+  expect(html).not.toContain("Cómo funcionan los reemplazos");
 });
