@@ -50,6 +50,8 @@ begin
   end if;
   if p_functions is not null then
     if jsonb_typeof(p_functions) <> 'object' then raise exception 'Invalid function'; end if;
+    -- UUIDs compare in lower case everywhere below, so normalize them once.
+    p_functions := (select coalesce(jsonb_object_agg(lower(f.key), lower(f.value)), '{}'::jsonb) from jsonb_each_text(p_functions) f);
     -- Every pair must be a function that person really has in this team.
     if exists (
       select 1 from jsonb_each_text(p_functions) f

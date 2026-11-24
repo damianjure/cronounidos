@@ -110,6 +110,32 @@ describe("offered days", () => {
     ).toMatch(/Forbidden/);
   });
 
+  it("other teams' leaders, other organizations and anon get nothing", async () => {
+    const d = await day(72);
+    await offer(U.musicCollab, P.musicCollab, [d]);
+    expect(await offer(U.soundResp, P.musicCollab, [d])).toMatch(/Forbidden/);
+    expect(await offer(U.foreignResp, P.musicCollab, [d])).toMatch(/Forbidden/);
+    for (const who of [U.soundResp, U.foreignResp]) {
+      expect(
+        await x.outcome(
+          who,
+          `select * from public.team_offered_days('${x.teams.music}')`,
+        ),
+      ).toMatch(/Forbidden/);
+    }
+    for (const sql of [
+      `select public.offer_days('${P.musicCollab}', array['${d}']::date[])`,
+      `select * from public.list_offered_days('${P.musicCollab}')`,
+      `select * from public.team_offered_days('${x.teams.music}')`,
+      `select * from private.person_offered_days`,
+    ]) {
+      expect(await x.outcome(null, sql)).toMatch(/permission denied/);
+    }
+    expect(
+      await x.outcome(U.musicResp, `select * from private.person_offered_days`),
+    ).toMatch(/permission denied/);
+  });
+
   it("the person can remove their own day", async () => {
     const d = await day(78);
     await offer(U.musicCollab, P.musicCollab, [d]);

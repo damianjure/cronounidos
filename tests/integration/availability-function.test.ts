@@ -92,6 +92,38 @@ describe("availability asked for a function", () => {
     expect(await heads(t.m)).toEqual([t.pos(1)]);
   });
 
+  it("an upper-case person id still applies the asked function", async () => {
+    const abc = "abcdef00-0000-4000-8000-0000000000aa";
+    const keys = "abcdef00-0000-4000-8000-0000000000bb";
+    await x.w.db.exec(`
+      insert into public.people(id,org_id,first_name,last_name) values('${abc}','${org}','Eva','Demo');
+      insert into public.team_memberships(org_id,team_id,person_id) values('${org}','${x.teams.music}','${abc}');
+      insert into public.roles(id,org_id,team_id,name) values('${keys}','${org}','${x.teams.music}','Teclado');
+      insert into public.team_member_roles(org_id,team_id,person_id,role_id) values('${org}','${x.teams.music}','${abc}','${keys}');`);
+    const d = await day(47);
+    expect(
+      await ask(d, `{"${abc.toUpperCase()}":"${keys.toUpperCase()}"}`),
+    ).toBe("ALLOWED");
+    const { rows } = await x.w.db.query<{ role_id: string | null }>(
+      `select role_id from private.availability_requests where person_id='${abc}' and date='${d}'`,
+    );
+    expect(rows.map((r) => r.role_id)).toEqual([keys]);
+  });
+
+  it("only people with permission over the team can ask or read its board", async () => {
+    const d = await day(48);
+    const call = `select public.request_availability('${x.teams.music}',array['${d}']::date[],null,null)`;
+    expect(await x.outcome(U.soundResp, call)).toMatch(/Forbidden/);
+    expect(await x.outcome(U.foreignResp, call)).toMatch(/Forbidden/);
+    expect(await x.outcome(null, call)).toMatch(/permission denied/);
+    expect(
+      await x.outcome(
+        null,
+        `select * from public.team_askable_people('${x.teams.music}')`,
+      ),
+    ).toMatch(/permission denied/);
+  });
+
   it("a function the person does not have in that team is rejected", async () => {
     const d = await day(43);
     expect(await ask(d, `{"${P.musicCollab}":"${mic}"}`)).toMatch(
