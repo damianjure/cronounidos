@@ -2980,6 +2980,9 @@ h3 {
   height: 100%;
   background: currentColor;
 }
+/* La pista se ve aunque no haya relleno todavía. */
+.home-progress { background: color-mix(in srgb, currentColor 22%, transparent); }
+.home-next-areas { display: flex; justify-content: space-between; gap: var(--space-2); }
 .home-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; margin: 0; padding: 0; }
 .home-todo { list-style: none; margin: 0; padding: 0; }
 .home-todo li {
@@ -5560,6 +5563,50 @@ h3:has(> .pill) {
 .date-tile { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 48px; height: 52px; flex: none; border-radius: var(--radius-sm); background: var(--wash); color: var(--accent); line-height: 1.1; }
 .date-tile > span { font-size: var(--text-xs); text-transform: uppercase; font-weight: var(--weight-bold); }
 .date-tile > strong { font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
+/* Piezas comunes de la UI en el celular (24/11/2026): fila tocable entera con
+   flecha y tarjeta de pedido. */
+.tap-list {
+  list-style: none;
+  margin: 0 0 var(--space-3);
+  padding: 0 var(--space-3);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.tap-row + .tap-row { border-top: 1px solid var(--line); }
+.tap-row > a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  padding-block: var(--space-2);
+  color: var(--text);
+  text-decoration: none;
+}
+.tap-row-text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.tap-row-text > strong { font-weight: var(--weight-strong); overflow-wrap: anywhere; }
+.tap-row-text > small { color: var(--muted); font-size: var(--text-sm); }
+.tap-row-arrow { flex: none; color: var(--muted); }
+.tap-row-icon { display: inline-grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: var(--radius-sm); background: var(--wash); color: var(--accent); }
+.request-card-head { display: flex; align-items: center; gap: var(--space-3); }
+.request-card-head > div { flex: 1; min-width: 0; }
+.request-card-head + * { margin-top: var(--space-3); }
+.request-row-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.request-row-head h4 { margin: 0; }
+/* Los tres botones en una fila: «Confirmar» principal y más ancho. */
+.request-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); margin-block: var(--space-2); }
+.request-actions > form { display: contents; }
+.request-actions .button,
+.request-actions > details > summary { min-height: 44px; padding-inline: var(--space-3); }
+.request-actions > form > .button:first-child { flex: 2 1 8rem; }
+.request-actions > form > .button:not(:first-child),
+.request-actions > details { flex: 1 1 5rem; }
+.request-actions > details > summary { display: flex; align-items: center; justify-content: center; border: 1px solid var(--control); border-radius: var(--radius-sm); font-weight: var(--weight-strong); }
+.request-actions > details[open] { flex-basis: 100%; }
+.request-history { margin-top: var(--space-3); border-top: 1px solid var(--line); }
+.request-history > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--muted); }
+.request-card-head h3,
+.request-card-head p { margin: 0; }
 .home-card-head { display: flex; align-items: center; gap: var(--space-3); }
 .home-card-head h2 { margin: 0; }
 /* Title link of the next-meeting card: a 44px touch target (F9-11). */
@@ -5776,6 +5823,11 @@ a.directory-person-link,
 .coverage-month-nav .coverage-month { margin: 0; flex: 1; text-align: center; }
 .coverage-summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); }
 .coverage-summary strong { font-size: 1.6rem; }
+.coverage-facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin-top: var(--space-3); }
+.coverage-facts > div { padding: var(--space-2) var(--space-3); border-radius: var(--radius); }
+.coverage-facts strong { display: block; font-size: var(--text-md); font-variant-numeric: tabular-nums; }
+.coverage-facts > [data-tone="warn"] { background: var(--coverage-yellow-bg); color: var(--coverage-yellow-fg); }
+.coverage-facts > [data-tone="bad"] { background: var(--coverage-red-bg); color: var(--coverage-red-fg); }
 .coverage-summary-facts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
 .coverage-how { margin-block: var(--space-4); }
 .coverage-how summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }

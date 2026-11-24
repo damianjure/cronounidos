@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAccess } from "@/lib/auth";
 import { calendarSnapshot, monthRange } from "@/lib/calendar/model";
 import {
   coverageColor,
+  attentionDetail,
   criticalChip,
   matrixRows,
   monthCoverageStats,
@@ -11,6 +11,10 @@ import {
   participantCoverageRows,
   participantMatrixRows,
 } from "@/lib/staffing/coverage";
+import { DateTile } from "@/components/date-tile";
+import { ChipPill, StatusPill } from "@/components/status-pill";
+import { TapList, TapRow } from "@/components/tap-row";
+import { coverageChip } from "@/lib/status-chip";
 import { CoverageMatrix } from "@/components/coverage-matrix";
 import { CoverageMonthNav, CoverageTabs } from "@/components/coverage-tabs";
 export const metadata = { title: "Cobertura" };
@@ -64,13 +68,6 @@ export default async function Coverage({
     timeZone: "America/Argentina/Buenos_Aires",
   }).format(new Date());
   const stats = monthCoverageStats(meetings, rows, today);
-  const shortDay = (date: string) =>
-    new Intl.DateTimeFormat("es-AR", {
-      weekday: "short",
-      day: "numeric",
-      month: "short",
-      timeZone: "UTC",
-    }).format(new Date(`${date}T12:00:00Z`));
   const monthLabel = new Intl.DateTimeFormat("es-AR", {
     month: "long",
     year: "numeric",
@@ -107,7 +104,7 @@ export default async function Coverage({
                 <strong>
                   {stats.percent === null
                     ? "Sin puestos requeridos"
-                    : `${stats.percent}% confirmado`}
+                    : `${stats.percent} % confirmado`}
                 </strong>
                 <p className="muted">
                   {stats.confirmed} de {stats.total} puestos · {stats.meetings}{" "}
@@ -115,44 +112,50 @@ export default async function Coverage({
                 </p>
               </div>
               {stats.total > 0 && (
-                <span className="coverage-badge" data-coverage={chip.color}>
+                <StatusPill
+                  tone={chip.color === "red" ? "bad" : "ok"}
+                  icon={chip.color === "red" ? "alert" : "check"}
+                >
                   {chip.text}
-                </span>
+                </StatusPill>
               )}
             </div>
-            <p className="coverage-summary-facts">
-              <span className="pill">{stats.pending} sin responder</span>
-              <span className="pill">{stats.unavailable} no pueden</span>
-            </p>
+            <div className="coverage-facts">
+              <div data-tone="warn">
+                <strong>{stats.pending}</strong> sin responder
+              </div>
+              <div data-tone="bad">
+                <strong>{stats.unavailable}</strong>{" "}
+                {stats.unavailable === 1 ? "no puede" : "no pueden"}
+              </div>
+            </div>
           </div>
-          <div className="panel">
-            <h2>Para atender</h2>
+          <div>
+            <h2 className="inicio-group-title">Para atender</h2>
             {stats.attention.length ? (
-              <ul className="coverage-attention">
+              <TapList>
                 {stats.attention.slice(0, 5).map((m) => (
-                  <li key={m.id}>
-                    <Link href={`/cronograma/${m.id}`}>
-                      <strong>{m.title}</strong>
-                    </Link>
-                    <span className="muted">
-                      {shortDay(m.date)} · faltan {m.missing}
-                      {m.criticalMissing > 0 &&
-                        ` (${m.criticalMissing} crítico${m.criticalMissing > 1 ? "s" : ""})`}
-                      {m.unavailable > 0 && ` · ${m.unavailable} no pueden`}
-                    </span>
-                    <span
-                      className="coverage-badge"
-                      data-coverage={coverageColor(
-                        m.total - m.missing,
-                        m.total,
-                        m.criticalMissing > 0,
-                      )}
-                    >
-                      {m.percent}%
-                    </span>
-                  </li>
+                  <TapRow
+                    key={m.id}
+                    href={`/cronograma/${m.id}`}
+                    lead={<DateTile date={m.date} kind="weekday" />}
+                    title={m.title}
+                    detail={attentionDetail(m)}
+                    trail={
+                      <ChipPill
+                        chip={coverageChip(
+                          m.percent ?? 0,
+                          coverageColor(
+                            m.total - m.missing,
+                            m.total,
+                            m.criticalMissing > 0,
+                          ),
+                        )}
+                      />
+                    }
+                  />
                 ))}
-              </ul>
+              </TapList>
             ) : (
               <p className="muted">Todo confirmado.</p>
             )}

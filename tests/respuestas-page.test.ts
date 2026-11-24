@@ -487,8 +487,9 @@ it("con dos puestos la tarjeta sigue diciendo el estado de cada uno", async () =
     },
   });
   const html = await render({ tab: "confirmar" });
-  expect(html).toContain("<strong>Aún no lo sé</strong>");
-  expect(html).toContain("<strong>Confirmado</strong>");
+  // Each post says its state with a chip (yellow waits, green is done).
+  expect(html).toMatch(/data-tone="warn">[^]*?<\/svg>Aún no lo sé<\/span>/);
+  expect(html).toMatch(/data-tone="ok">[^]*?<\/svg>Confirmado<\/span>/);
 });
 it("el aviso de guardado va en singular con un puesto y en plural con varios", async () => {
   setup({
