@@ -49,6 +49,7 @@ Fila tocable entera con flecha, recuadro de fecha («Dom 22»), chips de estado 
 **Riesgo:** es lo que se usa el domingo; hay que probar con dos teléfonos y con la conexión cortada. «Sigue» muestra la voz principal solo si la Fase 3 ya está.
 
 ### Fase 5: el resto de la app (casi todo estilo)
+**5a hecha el 24/11/2026** (rama `claude/ui-celular-fase-5a-e8c763`, sin push): pantallas 3, 4, 5, 6 y 7 de la parte 2. Quedan 5b (10 a 14: Notas, Pedidos, Canciones, Contenidos, Historial) y 5c (15 a 17: Agenda pública, Cerrar sesión, 404).
 - Parte 2: **3 Mi equipo, 4 Más, 5 Personas** (mezcla), **6 Equipos, integrantes y funciones, 7 Mi cuenta, 10 Notas, 11 Pedidos, 12 Canciones** (mezcla), **13 Contenidos, 14 Historial, 15 Agenda pública, 16 Cerrar sesión y 17 404**.
 **Riesgo:** bajo. Se parte en dos o tres PR por afinidad (Más y personas; Notas, Pedidos, Canciones y Contenidos; sesión, agenda y 404).
 

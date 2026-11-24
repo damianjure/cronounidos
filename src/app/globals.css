@@ -6380,3 +6380,9 @@ a.directory-person-link,
 .directory-back { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; color: var(--accent); text-decoration: none; font-weight: var(--weight-strong); }
 .tap-row > button { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 44px; padding: var(--space-2) 0; background: none; border: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .team-member-group .tap-list { margin-bottom: var(--space-3); }
+/* Mi cuenta (pantalla 7): portada con foto y una hoja por bloque. */
+.account-cover { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-4); margin-bottom: var(--space-3); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.account-cover-text { display: flex; flex: 1; flex-direction: column; min-width: 0; line-height: var(--leading-snug); }
+.account-cover-text > small { color: var(--muted); overflow-wrap: anywhere; }
+.account-cover .link-action { min-height: 44px; background: none; border: 0; cursor: pointer; }
+.account-sheet .settings-row { margin-block: var(--space-3); }

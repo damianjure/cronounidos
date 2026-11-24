@@ -7,8 +7,11 @@ import { ProfileForm } from "@/components/profile-form";
 import { SubmitButton } from "@/components/submit-button";
 import { TeamChoice } from "@/components/team-choice";
 import { ThemeSelect } from "@/components/theme-select";
+import { AccountSheet, OpenSheetButton } from "@/components/account-sheet";
+import { Avatar } from "@/components/avatar";
+import { Bell, KeyRound, Music2, Smartphone, UserRound } from "lucide-react";
 import { accessContext } from "@/lib/auth";
-import { googlePictureUrl } from "@/lib/avatar";
+import { googlePictureUrl, initials } from "@/lib/avatar";
 import { hasPassword, signedInRecently } from "@/lib/password-account";
 import { profilePrefill } from "@/lib/profile";
 import { avatarUrls } from "@/lib/profile-photo";
@@ -80,169 +83,224 @@ export default async function Account({
     data.display_name ||
     "";
 
+  const primary = rows
+    .filter((r) => r.is_primary)
+    .map((r) => `${r.team_name} · ${r.role_name}`);
+  const teamsSummary = summary.none
+    ? "Todavía no estás en ningún equipo"
+    : primary.length
+      ? primary.join(" · ")
+      : [...new Set(rows.map((r) => r.team_name))].join(" · ") ||
+        summary.withoutFunction.join(" · ");
+  const flash: [boolean, string, "status" | "alert"][] = [
+    [params.ok === "datos", "Datos guardados.", "status"],
+    [params.ok === "funcion", "Función principal guardada.", "status"],
+    [
+      params.error === "funcion",
+      "No se pudo guardar la función principal. Probá de nuevo.",
+      "alert",
+    ],
+    [params.ok === "hora", "Hora guardada.", "status"],
+    [
+      params.error === "hora",
+      "No se pudo guardar la hora. Probá de nuevo.",
+      "alert",
+    ],
+  ];
+
   return (
     <>
       <div className="page-heading">
-        <div>
-          <h1>Mi cuenta</h1>
-          {name && <p>{name}</p>}
-          {access.user.email && <p className="muted">{access.user.email}</p>}
-        </div>
+        <h1>Mi cuenta</h1>
       </div>
 
-      <section className="panel" aria-labelledby="account-data">
-        <h2 id="account-data">Mis datos</h2>
-        {params.ok === "datos" && (
-          <p role="status" className="notice">
-            Datos guardados.
-          </p>
-        )}
-        <ProfileForm
-          email={null}
-          prefill={profilePrefill(data, provider)}
-          provider={provider}
-          avatarUrl={photo ?? null}
-          googlePhoto={!data.avatar_path && !!googlePictureUrl(access.user)}
-          returnTo="cuenta"
-        />
-      </section>
-
-      <section className="panel" aria-labelledby="account-teams">
-        <h2 id="account-teams">Equipos y función</h2>
-        {params.ok === "funcion" && (
-          <p role="status" className="notice">
-            Función principal guardada.
-          </p>
-        )}
-        {params.error === "funcion" && (
-          <p role="alert" className="notice error">
-            No se pudo guardar la función principal. Probá de nuevo.
-          </p>
-        )}
-        {summary.none && (
-          <p className="muted">Todavía no estás en ningún equipo.</p>
-        )}
-        {summary.withoutFunction.length > 0 && (
-          <p className="muted">
-            También participás en {summary.withoutFunction.join(", ")}.
-          </p>
-        )}
-        {teamIds.map((teamId) => {
-          const own = rows.filter((r) => r.team_id === teamId);
-          return (
-            <form
-              key={teamId}
-              action={savePrimaryFunction}
-              className="settings-row"
+      {/* The sheets close on save, so each result is told here, on the cover. */}
+      {flash.map(
+        ([show, text, role]) =>
+          show && (
+            <p
+              key={text}
+              role={role}
+              className={role === "alert" ? "notice error" : "notice"}
             >
-              <input type="hidden" name="team" value={teamId} />
-              <input type="hidden" name="person" value={own[0].person_id} />
-              <label>
-                {own[0].team_name}
-                <select
-                  name="role"
-                  defaultValue={own.find((r) => r.is_primary)?.role_id ?? ""}
-                >
-                  <option value="">Sin función principal</option>
-                  {own.map((r) => (
-                    <option key={r.role_id} value={r.role_id}>
-                      {r.role_name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <SubmitButton variant="outline">Guardar</SubmitButton>
-            </form>
-          );
-        })}
-        {teamIds.length > 0 && (
-          <p className="muted">
-            Al decir que estás disponible para una reunión, se te asigna al
-            puesto de tu función principal si ya existe.
-          </p>
-        )}
-        <TeamChoice notice={params.equipos} />
+              {text}
+            </p>
+          ),
+      )}
+
+      <section className="account-cover" aria-label="Tu perfil">
+        <Avatar
+          url={photo ?? null}
+          initials={initials(
+            data.first_name ?? "",
+            data.last_name ?? "",
+            data.display_name ?? "",
+          )}
+          size="lg"
+        />
+        <div className="account-cover-text">
+          {name && <strong>{name}</strong>}
+          {access.user.email && <small>{access.user.email}</small>}
+        </div>
+        <OpenSheetButton target="sheet-account-data" className="link-action">
+          Cambiar foto
+        </OpenSheetButton>
       </section>
 
-      <section className="panel" aria-labelledby="account-access">
-        <h2 id="account-access">Entrar a la aplicación</h2>
-        <div className="settings-row">
-          <div>
-            <h3>Contraseña</h3>
+      <ul className="tap-list" aria-label="Tu cuenta">
+        <AccountSheet
+          id="account-data"
+          title="Mis datos"
+          summary="Nombre, teléfono, cumpleaños"
+          icon={<UserRound size={18} aria-hidden="true" />}
+        >
+          <ProfileForm
+            email={null}
+            prefill={profilePrefill(data, provider)}
+            provider={provider}
+            avatarUrl={photo ?? null}
+            googlePhoto={!data.avatar_path && !!googlePictureUrl(access.user)}
+            returnTo="cuenta"
+          />
+        </AccountSheet>
+
+        <AccountSheet
+          id="account-teams"
+          title="Equipos y función"
+          summary={teamsSummary}
+          icon={<Music2 size={18} aria-hidden="true" />}
+        >
+          {summary.none && (
+            <p className="muted">Todavía no estás en ningún equipo.</p>
+          )}
+          {summary.withoutFunction.length > 0 && (
             <p className="muted">
-              {withPassword
-                ? "Entrás con tu correo y contraseña."
-                : "Hoy entrás con Google."}
+              También participás en {summary.withoutFunction.join(", ")}.
             </p>
-          </div>
-        </div>
-        <details className="account-details">
-          <summary>
-            {withPassword ? "Cambiar contraseña" : "Agregar contraseña"}
-          </summary>
-          {needsFreshGoogle ? (
-            <>
-              <p role="status" className="form-message">
-                Por seguridad, para agregar una contraseña tenés que haber
-                entrado con Google hace pocos minutos. Cerrá sesión, volvé a
-                entrar con Google y probá de nuevo.
-              </p>
-              <LogoutForm>
-                <SubmitButton variant="outline">Cerrar sesión</SubmitButton>
-              </LogoutForm>
-            </>
-          ) : (
-            <>
+          )}
+          {teamIds.map((teamId) => {
+            const own = rows.filter((r) => r.team_id === teamId);
+            return (
+              <form
+                key={teamId}
+                action={savePrimaryFunction}
+                className="settings-row"
+              >
+                <input type="hidden" name="team" value={teamId} />
+                <input type="hidden" name="person" value={own[0].person_id} />
+                <label>
+                  {own[0].team_name}
+                  <select
+                    name="role"
+                    defaultValue={own.find((r) => r.is_primary)?.role_id ?? ""}
+                  >
+                    <option value="">Sin función principal</option>
+                    {own.map((r) => (
+                      <option key={r.role_id} value={r.role_id}>
+                        {r.role_name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <SubmitButton variant="outline">Guardar</SubmitButton>
+              </form>
+            );
+          })}
+          {teamIds.length > 0 && (
+            <p className="muted">
+              Al decir que estás disponible para una reunión, se te asigna al
+              puesto de tu función principal si ya existe.
+            </p>
+          )}
+          <TeamChoice notice={params.equipos} />
+        </AccountSheet>
+
+        <AccountSheet
+          id="account-access"
+          title="Entrar a la aplicación"
+          summary={withPassword ? "Correo y contraseña" : "Google"}
+          icon={<KeyRound size={18} aria-hidden="true" />}
+        >
+          <div className="settings-row">
+            <div>
+              <h3>Contraseña</h3>
               <p className="muted">
                 {withPassword
-                  ? "Al cambiarla cerramos tus sesiones abiertas en otros dispositivos. La de este queda abierta."
-                  : "Podés entrar también con tu correo. Seguís pudiendo usar Google."}
+                  ? "Entrás con tu correo y contraseña."
+                  : "Hoy entrás con Google."}
               </p>
-              <ChangePasswordForm withPassword={withPassword} />
-            </>
-          )}
-        </details>
-      </section>
+            </div>
+          </div>
+          <details className="account-details">
+            <summary>
+              {withPassword ? "Cambiar contraseña" : "Agregar contraseña"}
+            </summary>
+            {needsFreshGoogle ? (
+              <>
+                <p role="status" className="form-message">
+                  Por seguridad, para agregar una contraseña tenés que haber
+                  entrado con Google hace pocos minutos. Cerrá sesión, volvé a
+                  entrar con Google y probá de nuevo.
+                </p>
+                <LogoutForm>
+                  <SubmitButton variant="outline">Cerrar sesión</SubmitButton>
+                </LogoutForm>
+              </>
+            ) : (
+              <>
+                <p className="muted">
+                  {withPassword
+                    ? "Al cambiarla cerramos tus sesiones abiertas en otros dispositivos. La de este queda abierta."
+                    : "Podés entrar también con tu correo. Seguís pudiendo usar Google."}
+                </p>
+                <ChangePasswordForm withPassword={withPassword} />
+              </>
+            )}
+          </details>
+        </AccountSheet>
 
-      <section className="panel" aria-labelledby="account-notices">
-        <h2 id="account-notices">Avisos y recordatorios</h2>
-        {params.ok === "hora" && (
-          <p role="status" className="notice">
-            Hora guardada.
-          </p>
-        )}
-        {params.error === "hora" && (
-          <p role="alert" className="notice error">
-            No se pudo guardar la hora. Probá de nuevo.
-          </p>
-        )}
-        <form action={saveReminderHour} className="settings-row">
-          <label>
-            Recordarme tareas el día anterior a las
-            <select name="hour" defaultValue={String(reminderHour)}>
-              {Array.from({ length: 24 }, (_, h) => (
-                <option key={h} value={h}>
-                  {String(h).padStart(2, "0")}:00
-                </option>
-              ))}
-            </select>
-          </label>
-          <SubmitButton variant="outline">Guardar</SubmitButton>
-        </form>
-      </section>
+        <AccountSheet
+          id="account-notices"
+          title="Avisos y recordatorios"
+          summary={`Tareas el día anterior a las ${String(reminderHour).padStart(2, "0")}:00`}
+          icon={<Bell size={18} aria-hidden="true" />}
+        >
+          <form action={saveReminderHour} className="settings-row">
+            <label>
+              Recordarme tareas el día anterior a las
+              <select name="hour" defaultValue={String(reminderHour)}>
+                {Array.from({ length: 24 }, (_, h) => (
+                  <option key={h} value={h}>
+                    {String(h).padStart(2, "0")}:00
+                  </option>
+                ))}
+              </select>
+            </label>
+            <SubmitButton variant="outline">Guardar</SubmitButton>
+          </form>
+        </AccountSheet>
 
-      <section className="panel" aria-labelledby="account-device">
-        <h2 id="account-device">Este dispositivo</h2>
-        <div className="settings-row">
-          <h3>Tema</h3>
-          <ThemeSelect />
-        </div>
-        <DisplayModeSelect />
-        <InstallApp />
-      </section>
+        <AccountSheet
+          id="account-device"
+          title="Este dispositivo"
+          summary="Tema, pantalla e instalación"
+          icon={<Smartphone size={18} aria-hidden="true" />}
+        >
+          <div className="settings-row">
+            <h3>Tema</h3>
+            <ThemeSelect />
+          </div>
+          <DisplayModeSelect />
+          <InstallApp />
+        </AccountSheet>
+      </ul>
 
-      <LogoutForm>
-        <SubmitButton variant="outline" pendingText="Cerrando…">
+      <LogoutForm className="more-signout">
+        <SubmitButton
+          variant="ghost"
+          className="more-signout-button"
+          pendingText="Cerrando…"
+        >
           Cerrar sesión
         </SubmitButton>
       </LogoutForm>

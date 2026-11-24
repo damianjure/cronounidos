@@ -752,7 +752,7 @@ Origen: los cuatro wireframes [parte 1](informes/wireframe-ui-celular-2026-11-20
 ### Cambios de pantalla ya decididos (se pueden hacer sin más preguntas)
 - [~] **Parte 1:** Inicio con filas tocables (1) (hecho 24/11); Calendario con la grilla dentro de una tarjeta, leyenda a la vista, día elegido con ficha y «Ver todas» (2, mezcla) (hecho 24/11, Fase 2); «Confirmar» como botón principal en Respuestas (3) (hecho 24/11); un solo estado de guardado y duración como texto en el editor, que se edita en el detalle (4) (hecho 24/11, Fase 2); Personas de la reunión con resumen, chip rojo y lista (6) (hecho 24/11, Fase 2); Cobertura › Puestos con colores semánticos (7) (hecho 24/11).
 - [x] **Voz principal por canción** (parte 1, pantalla 5, Fase 3) (hecho 24/11): columna, editor y acordeón en la fila. **Falta:** el OK del propietario para aplicar `20261213090000_song_lead_voice.sql` a producción, y mostrarla en «Sigue» de En vivo (Fase 4).
-- [~] **Parte 2:** Inicio del integrante (1 y 2 hechos 24/11, el resto sigue) con «Tus próximas fechas» en recuadro con el día y sin la línea «Te lo pidió…» (1); pantallas 2, 3, 4 y 6 a 17 con «Mi propuesta» (9, En vivo del integrante, hecha 24/11, Fase 4); 5 (Personas), 8 (En vivo, hecha 24/11, Fase 4) y 12 (Canciones) con la mezcla.
+- [~] **Parte 2:** Inicio del integrante (1 y 2 hechos 24/11; 3, 4, 5, 6 y 7 hechos 24/11, Fase 5a; el resto sigue) con «Tus próximas fechas» en recuadro con el día y sin la línea «Te lo pidió…» (1); pantallas 2, 3, 4 y 6 a 17 con «Mi propuesta» (9, En vivo del integrante, hecha 24/11, Fase 4); 5 (Personas), 8 (En vivo, hecha 24/11, Fase 4) y 12 (Canciones) con la mezcla.
 - [~] **Parte 3:** (En vivo sin conexión hecho 24/11, Fase 4) Avisos, Disponibilidad, Registro, En vivo sin conexión y Tipos y plantillas con «Mi propuesta»; Invitaciones, Cierre e Ingresar con la mezcla.
 - [ ] **Parte 4:** las siete pantallas de cuenta y contraseña con «Mi propuesta».
 
@@ -767,6 +767,16 @@ Origen: los cuatro wireframes [parte 1](informes/wireframe-ui-celular-2026-11-20
 - [ ] Personas de la reunión: la **foto** de cada persona (la lectura `get_meeting_staffing` no la trae; hoy iniciales) y la hora en «Dom 22/11 · 10:00» del encabezado (`loadMeetingNav` no la trae).
 - [ ] Calendario: la leyenda del wireframe dice «Principal · Equipo · Otra»; se implementó con los **tipos reales** de las reuniones del mes. Confirmar si se prefiere la clasificación fija.
 - [ ] Pruebas de navegador (E2E) de editor y calendario ajustadas a mano por el cambio de la duración (ahora en el detalle) y de «Próximas reuniones»: **no se corrieron** (una corrida pesada aparte).
+
+### Fase 5a, lo que quedó fuera o sin verificar (24/11/2026)
+- [ ] **Mi equipo, «Puestos 3/5»** (parte 2, pantalla 3): la tarjeta de puestos con quién confirmó y «Asignar» no está; hoy esta pantalla no trae esos datos (viven en Cobertura). Hace falta decidir si se consulta acá o se enlaza a Cobertura.
+- [ ] **Mi equipo, botón «Equipo»:** el wireframe lo saca («los integrantes se gestionan desde Personas › Equipos»), pero esa pantalla es la única donde la Responsable invita, pone facultades y nombra Responsable. Se renombró **«Gestionar equipo»** y se dejó. Confirmar si se quiere sacar de verdad.
+- [ ] **Personas, mezcla:** llamar/escribir desde la fila y el índice lateral A–Z quedaron afuera. Llamar/escribir expone el teléfono a quien ve el directorio (hoy solo Admin): requiere decisión del propietario.
+- [ ] **Equipo abierto, «Hacer responsable» en la hoja del integrante:** no existe en esa pantalla (la Responsable se nombra con propuesta y aceptación en Mi equipo › Gestionar equipo); no se agregó.
+- [ ] **Mi cuenta:** la fila «Administración de la app» (Diagnóstico, Reportes) del Admin y el pedir unirse a otro equipo como pastilla no se hicieron; «Equipos y función» sigue siendo un select por equipo dentro de la hoja.
+- [ ] **Más:** el rol de la cabecera usa el primer equipo de la persona; si pertenece a varios solo nombra uno.
+- [ ] Probar en el teléfono: Atrás de Android con una hoja de Mi cuenta abierta (el `<dialog>` nativo lo cierra en Chrome reciente), y las hojas del integrante en Equipo abierto.
+- [ ] Ajustar y correr los **E2E con sesión** que tocan Personas (`flows`, `ux-hardening`): se editaron a mano por «Filtros» plegado y la fila entera como enlace; no se corrieron.
 
 ### Decidido el 24/11/2026
 - [x] **«Ver todo» de «Para vos» en Inicio** pasa a «Ver los N pendientes ›» y abre una **lista con todo lo de «Para vos», sin el tope de 3** (respuestas, disponibilidad, programa, invitaciones, tareas y feedback). Motivo verificado: hoy «Ver todo» va a Respuestas, que solo tiene Confirmar, Disponibilidad y Feedback, y deja afuera tareas, programa e invitaciones. Cambia lo aprobado el 16/11/2026. Usa las mismas filas que Inicio, sin diseño nuevo.
