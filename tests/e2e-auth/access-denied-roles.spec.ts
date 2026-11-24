@@ -38,6 +38,7 @@ async function login(page: Page, email: string, password: string) {
   });
   await page.reload();
   await page.getByRole("textbox", { name: "Correo electrónico" }).fill(email);
+  await page.getByRole("button", { name: "Continuar con mi correo" }).click();
   await page.getByRole("textbox", { name: "Contraseña" }).fill(password);
   await page.getByRole("button", { name: "Ingresar", exact: true }).click();
   await expect(page).toHaveURL(/\/inicio$/);

@@ -31,6 +31,7 @@ export default async function ConfirmLink({
         <input type="hidden" name="type" value={link.type} />
         <SubmitButton pendingText="Verificando…">{copy.button}</SubmitButton>
       </form>
+      <p className="muted">¿No fuiste vos? Podés ignorar este mensaje.</p>
     </section>
   );
 }

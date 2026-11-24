@@ -10,5 +10,5 @@ export default async function Update() {
   const access = await accessContext();
   if (access.state === "anonymous" || access.state === "unconfigured")
     redirect("/ingresar?error=enlace");
-  return <AuthForm mode="update" />;
+  return <AuthForm mode="update" accountEmail={access.user.email ?? null} />;
 }

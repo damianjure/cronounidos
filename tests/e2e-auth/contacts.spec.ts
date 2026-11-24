@@ -8,6 +8,7 @@ test("contactos: guardar, recargar, corregir validación y vaciar sin crear acce
   await page
     .getByLabel("Correo electrónico", { exact: true })
     .fill("e2e-admin@cronounidos.invalid");
+  await page.getByRole("button", { name: "Continuar con mi correo" }).click();
   await page
     .getByLabel("Contraseña", { exact: true })
     .fill(process.env.E2E_TEST_PASSWORD!);
