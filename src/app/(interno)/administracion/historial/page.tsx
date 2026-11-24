@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CalendarDays } from "lucide-react";
+import { OpenSheetButton, SheetDialog } from "@/components/account-sheet";
+import { HistoryDays } from "@/components/admin/history-days";
 import { AdminTabs } from "@/components/admin/admin-tabs";
 import { requireAccess } from "@/lib/auth";
 import {
@@ -8,20 +11,12 @@ import {
   historyPage,
   historyRpcArgs,
   historySources,
-  historyWords,
+  type HistorySource,
   type HistoryFilters,
   type HistoryQuery,
 } from "@/lib/action-history";
 
-import { ARGENTINA_ZONE } from "@/lib/schedule-list";
 export const metadata = { title: "Historial" };
-
-const when = (iso: string) =>
-  new Intl.DateTimeFormat("es-AR", {
-    timeZone: ARGENTINA_ZONE,
-    dateStyle: "short",
-    timeStyle: "short",
-  }).format(new Date(iso));
 
 // Same query string, other page; empty filters stay out of the link.
 const link = (f: HistoryFilters, page: number) => {
@@ -65,7 +60,7 @@ export default async function History({
         <div>
           <h1>Historial</h1>
           <p className="muted">
-            Qué pasó y quién lo hizo, de lo más reciente a lo más antiguo.
+            Quién hizo qué y cuándo.
             {admin.data
               ? " Admin ve todo."
               : " Ves las acciones de tu equipo."}{" "}
@@ -74,31 +69,56 @@ export default async function History({
         </div>
       </div>
       {admin.data && <AdminTabs current="historial" />}
-      <form className="editor-toolbar report-range" aria-label="Filtros">
-        <label className="field">
-          <span>Tipo</span>
-          <select name="fuente" defaultValue={filters.source ?? ""}>
-            <option value="">Todos</option>
-            {Object.entries(historySources).map(([key, label]) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
-          <span>Desde</span>
-          <input type="date" name="desde" defaultValue={filters.from ?? ""} />
-        </label>
-        <label className="field">
-          <span>Hasta</span>
-          <input type="date" name="hasta" defaultValue={filters.to ?? ""} />
-        </label>
-        {filters.team && (
-          <input type="hidden" name="equipo" value={filters.team} />
-        )}
-        <button className="button button-outline">Filtrar</button>
-      </form>
+      <div className="history-filters">
+        <nav className="folder-pills" aria-label="Tipo de acción">
+          <Link
+            href={link({ ...filters, source: null, page: 1 }, 1)}
+            aria-current={filters.source ? undefined : "page"}
+          >
+            Todo
+          </Link>
+          {Object.entries(historySources).map(([key, label]) => (
+            <Link
+              key={key}
+              href={link(
+                { ...filters, source: key as HistorySource, page: 1 },
+                1,
+              )}
+              aria-current={filters.source === key ? "page" : undefined}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <OpenSheetButton
+          target="sheet-fechas"
+          className="button button-outline history-dates"
+        >
+          <CalendarDays size={18} aria-hidden="true" />
+          {filters.from || filters.to
+            ? `${filters.from ?? "…"} a ${filters.to ?? "…"}`
+            : "Fechas"}
+        </OpenSheetButton>
+      </div>
+      <SheetDialog id="fechas" title="Fechas">
+        <form className="stack" aria-label="Filtros">
+          <label className="field">
+            <span>Desde</span>
+            <input type="date" name="desde" defaultValue={filters.from ?? ""} />
+          </label>
+          <label className="field">
+            <span>Hasta</span>
+            <input type="date" name="hasta" defaultValue={filters.to ?? ""} />
+          </label>
+          {filters.source && (
+            <input type="hidden" name="fuente" value={filters.source} />
+          )}
+          {filters.team && (
+            <input type="hidden" name="equipo" value={filters.team} />
+          )}
+          <button className="button button-primary">Filtrar</button>
+        </form>
+      </SheetDialog>
       {!page ? (
         <p className="notice error" role="alert">
           No se pudo leer el historial. Probá de nuevo en un momento.
@@ -111,37 +131,12 @@ export default async function History({
       ) : !page.rows.length ? (
         <p className="muted">No hay acciones registradas con esos filtros.</p>
       ) : (
-        <section className="panel report-table" aria-label="Acciones">
-          <table>
-            <caption>
-              {page.total} {page.total === 1 ? "acción" : "acciones"} · página{" "}
-              {filters.page} de {pages}
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Cuándo</th>
-                <th scope="col">Qué</th>
-                <th scope="col">Quién</th>
-                <th scope="col">Equipo y reunión</th>
-              </tr>
-            </thead>
-            <tbody>
-              {page.rows.map((r, i) => (
-                <tr key={`${r.at}-${r.source}-${i}`}>
-                  <td>{when(r.at)}</td>
-                  <td>
-                    {historyWords(r)}
-                    {r.subject ? ` · ${r.subject}` : ""}
-                  </td>
-                  <td>{r.actorName ?? "Sistema"}</td>
-                  <td>
-                    {[r.teamName, r.meetingTitle].filter(Boolean).join(" · ") ||
-                      "—"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <section aria-label="Acciones" className="history">
+          <p className="muted history-count">
+            {page.total} {page.total === 1 ? "acción" : "acciones"} · página{" "}
+            {filters.page} de {pages}
+          </p>
+          <HistoryDays rows={page.rows} />
           <nav aria-label="Páginas del historial" className="editor-toolbar">
             {filters.page > 1 && (
               <Link

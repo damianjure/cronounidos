@@ -22,6 +22,7 @@ it("keeps the meeting message on the public meeting page", () => {
 it("explains a missing meeting inside the schedule and live mode", () => {
   for (const page of [html(InternalMeetingNotFound), html(LiveNotFound)]) {
     expect(page).toContain("No encontramos esta reunión");
-    expect(page).toContain('href="/cronograma"');
+    expect(page).toContain('href="/inicio"');
+    expect(page).toContain("pedile acceso a Admin");
   }
 });

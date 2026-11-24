@@ -78,3 +78,10 @@ export function summarizeMeetings(
     .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
   return { next: upcoming[0] ?? null, later: upcoming.slice(1) };
 }
+
+// «2026-11-29» in the meeting's own time zone: what a date tile needs.
+export function meetingDateKey(startsAt: string, timezone: string) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: timezone }).format(
+    new Date(startsAt),
+  );
+}

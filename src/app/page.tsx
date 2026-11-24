@@ -40,6 +40,7 @@ export default async function Home() {
       <div className="page-heading">
         <div>
           <h1>Agenda</h1>
+          <p className="muted">Reuniones abiertas a todos</p>
         </div>
       </div>
       {!client && <SetupNotice />}
@@ -72,8 +73,7 @@ export default async function Home() {
       )}
       {guest && next && (
         <p className="agenda-signin">
-          ¿Servís en un equipo? <Link href="/ingresar">Ingresá</Link> y mirá tus
-          asignaciones.
+          ¿Servís en un equipo? <Link href="/ingresar">Ingresar</Link>
         </p>
       )}
     </>

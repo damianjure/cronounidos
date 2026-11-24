@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Lock } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 /**
  * The one «sin acceso» screen. `reason` says what is restricted and to whom
@@ -7,15 +9,21 @@ import Link from "next/link";
  */
 export function AccessDenied({ reason }: { reason: string }) {
   return (
-    <section className="panel empty" aria-labelledby="access-denied-title">
+    <section
+      className="panel empty empty-state-page"
+      aria-labelledby="access-denied-title"
+    >
+      <span className="state-icon" aria-hidden="true">
+        <Lock size={28} />
+      </span>
       <h1 id="access-denied-title">No tenés acceso a esto</h1>
       <p className="muted">{reason}</p>
       <p className="muted">
         ¿Lo necesitás? Pedile acceso a una persona con rol Admin.
       </p>
-      <Link className="button button-outline" href="/inicio">
-        Volver a Inicio
-      </Link>
+      <Button asChild variant="outline">
+        <Link href="/inicio">Volver a Inicio</Link>
+      </Button>
     </section>
   );
 }

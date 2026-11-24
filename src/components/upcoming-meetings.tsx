@@ -1,12 +1,16 @@
 import Link from "next/link";
 import { timeLabel } from "@/lib/date-label";
 import {
-  durationLabel,
+  meetingDateKey,
   meetingDayLabel,
   upperFirst,
   type PublicMeeting,
 } from "@/lib/agenda/public-summary";
+import { DateTile } from "@/components/date-tile";
+import { TapList, TapRow } from "@/components/tap-row";
 
+// What a visitor needs: which day, at what time, and where to read the plan.
+// The length of the meeting is internal and is not shown.
 export function UpcomingMeetings({
   next,
   later,
@@ -17,15 +21,12 @@ export function UpcomingMeetings({
   return (
     <div className="upcoming">
       <section className="panel upcoming-next">
-        <p className="pill">Próxima reunión</p>
+        <p className="pill">Próxima</p>
         <h2>{upperFirst(meetingDayLabel(next.startsAt, next.timezone))}</h2>
         <p className="upcoming-when">
           <time dateTime={next.startsAt}>
             {timeLabel(next.startsAt, next.timezone)}
           </time>
-          <span className="muted">
-            Duración {durationLabel(next.durationSeconds)}
-          </span>
         </p>
         {next.running && (
           <p>
@@ -38,25 +39,28 @@ export function UpcomingMeetings({
         </Link>
       </section>
       {later.length > 0 && (
-        <section className="panel">
-          <h2>Después</h2>
-          <ul className="upcoming-later">
+        <section>
+          <h2 className="upcoming-later-title">Después</h2>
+          <TapList label="Próximas reuniones">
             {later.map((m) => (
-              <li key={m.id}>
-                <Link href={`/reuniones/${m.id}`}>
-                  <span>
-                    {upperFirst(meetingDayLabel(m.startsAt, m.timezone))}
-                  </span>
+              <TapRow
+                key={m.id}
+                href={`/reuniones/${m.id}`}
+                lead={
+                  <DateTile
+                    date={meetingDateKey(m.startsAt, m.timezone)}
+                    kind="weekday"
+                  />
+                }
+                title={upperFirst(meetingDayLabel(m.startsAt, m.timezone))}
+                detail={
                   <time dateTime={m.startsAt}>
                     {timeLabel(m.startsAt, m.timezone)}
                   </time>
-                  <span className="muted">
-                    {durationLabel(m.durationSeconds)}
-                  </span>
-                </Link>
-              </li>
+                }
+              />
             ))}
-          </ul>
+          </TapList>
         </section>
       )}
     </div>

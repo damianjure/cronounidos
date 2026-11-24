@@ -3,9 +3,9 @@ export default function MeetingNotFound() {
   return (
     <MissingPage
       title="No encontramos esta reunión"
-      description="Puede que se haya borrado, que el enlace no sea válido o que no tengas acceso."
-      href="/cronograma"
-      label="Volver al cronograma"
+      description="Puede que la hayan borrado o cambiado de fecha. Si creés que deberías verla, pedile acceso a Admin."
+      href="/inicio"
+      label="Ir a Inicio"
     />
   );
 }

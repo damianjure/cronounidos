@@ -155,6 +155,10 @@ test("prefijo: login, cookies acotadas, búsqueda GET nativa y logout sin borrar
   await page
     .getByRole("button", { name: "Cerrar sesión", exact: true })
     .click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Cerrar sesión" })
+    .click();
   await expect(page).toHaveURL(/\/crono\/salida$/);
   await expect(
     page.getByText("Ya podés volver a la agenda pública."),
