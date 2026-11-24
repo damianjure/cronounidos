@@ -25,11 +25,11 @@
 
 ## Fases
 
-### Fase 0: piezas comunes
+### Fase 0: piezas comunes — **hecha el 24/11/2026** (rama `claude/ui-celular-fase-0-1-ce53c5`, PR pendiente)
 Fila tocable entera con flecha, recuadro de fecha («Dom 22»), chips de estado semánticos (amarillo pendiente, rojo vencido o no puede, verde confirmado) y tarjeta de pedido. Primero se verifica qué existe en `src/components` y `globals.css` para reutilizarlo, y solo se crea lo que falte.
 **Riesgo:** ninguno. **Se hace primero porque las fases siguientes lo reutilizan.**
 
-### Fase 1: lo más visible y barato
+### Fase 1: lo más visible y barato — **hecha el 24/11/2026** (misma rama, PR pendiente)
 - Parte 1: **7 Cobertura › Puestos** (colores semánticos, una sola tarjeta, «Para atender» en filas), **3 Respuestas › Confirmar** («Confirmar» principal y más ancho, los tres botones en una fila, historial plegado; cambia lo aprobado el 17/11), **1 Inicio** (filas tocables, fecha una sola vez, barra de progreso con relleno).
 - Parte 2: **1 Inicio del integrante** (sin «Te lo pidió…», con «Tus próximas fechas» en recuadro con el día) y **2 Inicio del responsable**.
 - **La lista de pendientes** de «Ver todo».

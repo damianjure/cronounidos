@@ -87,6 +87,20 @@ Decidido por el propietario el 16/11/2026; aplicado a los textos visibles el 18/
 
 Editorial, crema y musgo, una sola tarjeta oscura de énfasis por pantalla. Tokens `--emphasis-bg/fg/muted/btn-bg/btn-fg` en `src/app/tokens.css` (claro `#3d5a28`/`#fdf8ea`/`#d9e3c8`/`#fdf8ea`/`#2f4f1c`; oscuro `#3b5342`/`#eef3ea`/`#c9d8cc`/`#7cc4ea`/`#1d2227`). Contraste AA medido y fijado en `tests/contrast-tokens.test.ts`. Reemplazan a `--live-now-*`. Láminas de referencia: `design/wireframes/v2/`. Aplicada a las láminas 1–8 salvo 3B, 7B y «Pausar» (sin dato o backend); ver `docs/STATUS.md`.
 
+## UI en el celular, Fase 0 y 1 — 24/11/2026
+
+Aprobada por el propietario con los wireframes `docs/informes/wireframe-ui-celular-*.html` (cartel «Decisión» de cada pantalla). Plan: [PLAN-UI-CELULAR.md](docs/PLAN-UI-CELULAR.md). Sin colores ni tokens nuevos.
+
+**Piezas comunes** (y de qué biblioteca sale cada una): `DateTile kind="weekday"` («Dom 22», sobre `.date-tile`); `StatusPill`/`ChipPill` con los chips de `src/lib/status-chip.ts` (amarillo pendiente, rojo vencida o no puede, verde confirmado, gris sin dato; ícono de `lucide-react` y texto, nunca solo color); `TapList`/`TapRow` (fila entera tocable con flecha, `next/link` y `lucide-react`, objetivo de 44 px); `RequestCard` (tarjeta de pedido, fecha + título + acciones). No se sumó ninguna dependencia.
+
+**Pantallas:**
+- *Cobertura › Puestos* (parte 1, 7, Mi propuesta): una sola tarjeta con el porcentaje, chip del crítico arriba a la derecha, «sin responder» en amarillo y «no pueden» en rojo; «Para atender» en filas tocables con recuadro de fecha, detalle («Faltan 7 · 1 crítico · 1 no puede») y porcentaje en su color.
+- *Respuestas › Confirmar* (parte 1, 3, Mi propuesta; cambia lo aprobado el 17/11): tarjeta de pedido; por puesto, «Confirmar» principal y más ancho, «Aún no lo sé» y «No puedo» en la misma fila; «Pendiente» pasa a chip; el historial va una vez, plegado, al final de la tarjeta.
+- *Inicio* (parte 1, 1, Mi propuesta): «Para vos» en filas tocables con ícono por tipo y chip (pendiente amarillo, vencida roja); la fecha del próximo bloque se dice una vez (recuadro con el día; la fecha completa queda para lectores de pantalla); la barra de progreso muestra su pista aunque esté en 0 y «Sin empezar» va a la derecha.
+- *Inicio del integrante* (parte 2, 1): «Te toca Guitarra · Música» en la tarjeta de participación y «Tus próximas fechas» fuera de «Después», en recuadro con el día y el estado de cada una. No existe la línea «Te lo pidió…».
+- *Inicio del responsable* (parte 2, 2): tarjeta del equipo («3 de 5», barra, «Faltan Bajo y Voz 2», «Completar puestos»), con los datos de `coverage_matrix`; su propia respuesta queda en «Para vos».
+- *Lista de pendientes*: «Ver todo» pasa a «Ver los N pendientes ›» (solo si hay más de 3) y abre `/inicio?pendientes=1` con todo lo de «Para vos», sin tope. Cambia lo aprobado el 16/11/2026.
+
 ## Escalas
 
 Definidas en `tokens.css` (30/10/2026). En `globals.css` ya se usan donde el valor coincidía exactamente (sin cambio visual: 248 espaciados, 35 tamaños de fuente, 38 pesos y 43 radios).

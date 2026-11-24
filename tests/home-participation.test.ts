@@ -57,3 +57,52 @@ it("«Aún no lo sé» sigue contando como pendiente en «Por confirmar»", () =
     ["1", false],
   ]);
 });
+
+import { missingLine, teamStaffing } from "../src/lib/home-team";
+
+it("«Te toca»: el puesto sale del primer registro y el estado es el que más espera", () => {
+  const rows = [
+    { ...(row("1", "confirmed") as object), role: "Guitarra", team: "Música" },
+    { ...(row("1", "unsure") as object), role: "Voz", team: "Música" },
+  ] as never;
+  const [first] = participationMeetings(rows, "2030-01-01", dateOf);
+  expect(first.post).toBe("Guitarra · Música");
+  expect(first.status).toBe("unsure");
+});
+
+const m = "10000000-0000-4000-8000-000000000001";
+const t = "20000000-0000-4000-8000-000000000001";
+const post = (roleName: string, status: string | null, priority = "required") =>
+  ({
+    meetingId: m,
+    teamId: t,
+    teamName: "Música",
+    roleId: crypto.randomUUID(),
+    roleName,
+    priority,
+    status,
+  }) as never;
+
+it("puestos del equipo: cuenta los requeridos confirmados y nombra a los que faltan", () => {
+  const rows = [
+    post("Teclado", "confirmed"),
+    post("Bajo", "pending"),
+    post("Voz 2", null),
+    post("Extra", null, "optional"),
+  ];
+  expect(teamStaffing(rows, t, m)).toEqual({
+    confirmed: 1,
+    total: 3,
+    missing: ["Bajo", "Voz 2"],
+  });
+  expect(teamStaffing(rows, crypto.randomUUID(), m)).toBeNull();
+});
+
+it("«Faltan Bajo y Voz 2»: singular, plural y recorte", () => {
+  expect(missingLine([])).toBe("Puestos cubiertos");
+  expect(missingLine(["Bajo"])).toBe("Falta Bajo");
+  expect(missingLine(["Bajo", "Voz 2"])).toBe("Faltan Bajo y Voz 2");
+  expect(missingLine(["A", "B", "C", "D", "E"])).toBe(
+    "Faltan A, B y C y 2 más",
+  );
+});

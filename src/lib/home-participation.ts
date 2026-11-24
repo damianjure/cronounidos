@@ -7,7 +7,18 @@ export type ParticipationMeeting = {
   date: string;
   // Some row of this meeting still waits for an answer.
   pending: boolean;
+  /** «Guitarra · Música»: the post of the first row, for «Te toca …». */
+  post: string | null;
+  /** The meeting's answer: waiting wins, then «Aún no lo sé», then the rest. */
+  status: "pending" | "confirmed" | "unavailable" | "unsure";
 };
+
+const RANK = { pending: 0, unsure: 1, unavailable: 2, confirmed: 3 } as const;
+
+/** «Guitarra · Música» from a role and a team; null when neither is set. */
+export function postName(role: string | null, team: string | null) {
+  return [role, team].filter(Boolean).join(" · ") || null;
+}
 
 // Upcoming meetings the person is assigned to, one per meeting. Those with
 // something still to answer come first (stable inside each group), so the
@@ -23,6 +34,7 @@ export function participationMeetings(
     const pending = row.status === "pending" || row.status === "unsure";
     if (known) {
       known.pending ||= pending;
+      if (RANK[row.status] < RANK[known.status]) known.status = row.status;
       continue;
     }
     byMeeting.set(row.meeting_id, {
@@ -31,6 +43,8 @@ export function participationMeetings(
       startsAt: row.starts_at,
       date: dateOf(row.starts_at),
       pending,
+      post: postName(row.role, row.team),
+      status: row.status,
     });
   }
   return [...byMeeting.values()]

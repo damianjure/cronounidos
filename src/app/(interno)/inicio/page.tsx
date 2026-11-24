@@ -4,8 +4,22 @@ import { Avatar } from "@/components/avatar";
 import { initials } from "@/lib/avatar";
 import { avatarUrls } from "@/lib/profile-photo";
 import { profileCompletion } from "@/lib/profile";
-import { ChevronRight } from "lucide-react";
-import { StatusPill, issuePill } from "@/components/status-pill";
+import {
+  AlertTriangle,
+  CalendarCheck,
+  CalendarDays,
+  ChevronRight,
+  ClipboardList,
+  ListChecks,
+  MessageSquare,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+import { ChipPill, StatusPill, issuePill } from "@/components/status-pill";
+import { TapList, TapRow } from "@/components/tap-row";
+import { answerChip, dueChip, type Chip } from "@/lib/status-chip";
+import { matrixRows } from "@/lib/staffing/coverage";
+import { missingLine, teamStaffing } from "@/lib/home-team";
 import { DateTile } from "@/components/date-tile";
 import { appPath } from "@/lib/app-path";
 import { dateLabel, timeLabel } from "@/lib/date-label";
@@ -70,9 +84,11 @@ export default async function Dashboard({
     oferta?: string;
     responsable?: string;
     ensayo?: string;
+    pendientes?: string;
   }>;
 }) {
   const query = await searchParams;
+  const showingAll = query?.pendientes === "1";
   const offerResult = offerResultMessage(query?.oferta);
   const responsibleResult = responsibleResultMessage(query?.responsable);
   const rehearsalResult = rehearsalResultMessage(query?.ensayo);
@@ -260,6 +276,27 @@ export default async function Dashboard({
       /* the step is left out */
     }
   }
+  // A team Responsable who is not Programa sees how their team stands for the
+  // next meeting. A failed or forbidden read leaves Inicio as it was.
+  let staffing: ReturnType<typeof teamStaffing> = null;
+  if (firstResponsible && nextMeeting && !seesAreas) {
+    try {
+      const read = await access.client.rpc("coverage_matrix", {
+        p_org: access.orgId,
+        p_from: nextMeeting.date,
+        p_to: nextMeeting.date,
+      });
+      const rows = matrixRows.safeParse(read.error ? null : read.data);
+      if (rows.success)
+        staffing = teamStaffing(
+          rows.data,
+          firstResponsible.teamId,
+          nextMeeting.id,
+        );
+    } catch {
+      /* the card is left out */
+    }
+  }
   // A failed read shows the card as before (never hides on a guess).
   const dismissed = !!dismissalRead?.data;
   // CONF-13: how many dates the person still has to answer (null if unknown).
@@ -358,6 +395,8 @@ export default async function Dashboard({
     action: string;
     description: string;
     href: string;
+    /** The status chip at the right of the row, when the item has a state. */
+    chip?: Chip;
   };
   const KIND_TAG: Record<string, string> = {
     critical: "Crítico",
@@ -502,6 +541,7 @@ export default async function Dashboard({
       action: "Responder",
       description: `Responder asignaciones de ${a.title}`,
       href: `/respuestas?tab=confirmar&meeting=${a.id}`,
+      chip: answerChip("pending"),
     })),
     ...myTasks.map((t) => ({
       tag: "Tarea",
@@ -509,6 +549,7 @@ export default async function Dashboard({
       action: "Ver",
       description: `Ver la tarea ${t.title}`,
       href: `/mi-area?area=${t.teamId}&meeting=${t.meetingId}`,
+      ...(t.overdue ? { chip: dueChip(true) } : {}),
     })),
     ...(count > 0
       ? [
@@ -531,6 +572,7 @@ export default async function Dashboard({
     canEdit,
     permissionsFailed,
     forYouTotal: forYouAll.length,
+    teamStaffing: !!staffing && !seesAreas,
     readFailed: assignmentsFailed || upcomingFailed,
   });
   // The assignment that «Ahora» already shows is not repeated below it.
@@ -553,11 +595,8 @@ export default async function Dashboard({
   const listedAssignments = shownInAhora ? assignments.slice(1) : assignments;
   const quiet = nothingPending && foldedMeetings.length === 0;
   const showSetup = setup.length > 0 && !welcomeCard;
-  const showAssignments =
-    !quiet && !(shownInAhora && listedAssignments.length === 0);
   const showAreas = seesAreas && !!nextMeeting;
-  const showAfter =
-    !quiet || showSetup || showAreas || myTasks.length > 0 || showAssignments;
+  const showAfter = !quiet || showSetup || showAreas || myTasks.length > 0;
   const nextMeetingCard =
     nextMeeting && nextCard ? (
       <section
@@ -582,7 +621,7 @@ export default async function Dashboard({
           </StatusPill>
         </p>
         <div className="home-card-head">
-          <DateTile date={nextMeeting.date} />
+          <DateTile date={nextMeeting.date} kind="weekday" />
           <h3 id="next-meeting-title">
             <Link
               href={
@@ -597,13 +636,10 @@ export default async function Dashboard({
             </Link>
           </h3>
         </div>
-        {!titleHasDate(nextMeeting.title, nextMeeting.date) && (
-          <p>
-            <time dateTime={nextMeeting.date}>
-              {dateLabel(nextMeeting.date)}
-            </time>
-          </p>
-        )}
+        {/* The tile shows the day; the full date is read once, not drawn twice. */}
+        <time className="visually-hidden" dateTime={nextMeeting.date}>
+          {dateLabel(nextMeeting.date)}
+        </time>
         {nextCard.live && canEdit && (
           <Link className="live-bar" href={`/en-vivo/${nextMeeting.id}`}>
             <span className="live-bar-pulse" aria-hidden="true" />
@@ -617,8 +653,10 @@ export default async function Dashboard({
         {totalAreas > 0 && (
           <>
             <p className="home-next-areas">
-              Equipos listos {readyAreas} de {totalAreas}
-              {readyAreas === 0 ? " · Sin empezar" : ""}
+              <span>
+                Equipos listos {readyAreas} de {totalAreas}
+              </span>
+              {readyAreas === 0 && <span>Sin empezar</span>}
             </p>
             <div
               className="home-progress"
@@ -693,6 +731,29 @@ export default async function Dashboard({
         </ul>
       </section>
     ) : null;
+  if (showingAll) {
+    return (
+      <>
+        <p className="list-action">
+          <Link href="/inicio">‹ Inicio</Link>
+        </p>
+        <div className="page-heading">
+          <h1>
+            Pendientes
+            <span className="inicio-count">{forYouAll.length}</span>
+          </h1>
+        </div>
+        {forYouAll.length > 0 ? (
+          <ForYouRows entries={forYouAll} />
+        ) : (
+          <section className="panel empty">
+            <h2>Estás al día</h2>
+            <p className="muted">No tenés nada pendiente.</p>
+          </section>
+        )}
+      </>
+    );
+  }
   return (
     <>
       {responsibleResult ? (
@@ -764,20 +825,57 @@ export default async function Dashboard({
               {rehearsalBlock}
             </div>
           )}
+          {ahora === "team" && staffing && nextMeeting && (
+            <section
+              className="home-next home-next-focus"
+              aria-labelledby="team-card-title"
+            >
+              <div className="home-card-head">
+                <DateTile date={nextMeeting.date} kind="weekday" />
+                <h3 id="team-card-title">{nextMeeting.title}</h3>
+                <span className="st" data-tone="warn">
+                  {staffing.confirmed} de {staffing.total}
+                </span>
+              </div>
+              <div
+                className="home-progress"
+                role="progressbar"
+                aria-label="Puestos confirmados"
+                aria-valuemin={0}
+                aria-valuemax={staffing.total}
+                aria-valuenow={staffing.confirmed}
+              >
+                <span
+                  style={{
+                    width: `${(staffing.confirmed / staffing.total) * 100}%`,
+                  }}
+                />
+              </div>
+              <p>{missingLine(staffing.missing)}</p>
+              {staffing.missing.length > 0 && firstResponsible && (
+                <Link
+                  className="button button-primary"
+                  href={`/mi-area?area=${firstResponsible.teamId}&meeting=${nextMeeting.id}`}
+                >
+                  Completar puestos
+                </Link>
+              )}
+            </section>
+          )}
           {ahora === "participation" && (
             <div className="panel home-step" aria-labelledby="next-step-title">
-              <p className="home-next-kicker">Tu próxima participación</p>
-              <h3 id="next-step-title">{assignments[0].title}</h3>
-              <p className="muted">
-                <time dateTime={assignments[0].startsAt}>
-                  {dateLabel(assignments[0].date)} ·{" "}
-                  {timeLabel(assignments[0].startsAt, zone)}
-                </time>{" "}
-                ·{" "}
-                <StatusPill tone="warn" icon="clock">
-                  Por confirmar
-                </StatusPill>
-              </p>
+              <div className="home-card-head">
+                <DateTile date={assignments[0].date} kind="weekday" />
+                <div>
+                  <h3 id="next-step-title">{assignments[0].title}</h3>
+                  <p className="muted">
+                    <time dateTime={assignments[0].startsAt}>
+                      {timeLabel(assignments[0].startsAt, zone)}
+                    </time>
+                    {assignments[0].post && ` · Te toca ${assignments[0].post}`}
+                  </p>
+                </div>
+              </div>
               {inline ? (
                 <div className="home-step-actions">
                   <form action={respondAssignments}>
@@ -928,22 +1026,49 @@ export default async function Dashboard({
           <h2 id="para-vos-title" className="inicio-group-title">
             Para vos<span className="inicio-count">{forYouList.total}</span>
           </h2>
-          <ul className="home-todo">
-            {forYouList.shown.map((entry, index) => (
-              <li key={`${entry.href}|${index}`}>
-                <StatusPill {...issuePill(entry.tag)}>{entry.tag}</StatusPill>
-                <span>{entry.label}</span>
-                <Link href={entry.href} aria-label={entry.description}>
-                  {entry.action}
-                </Link>
-              </li>
+          <ForYouRows entries={forYouList.shown} />
+          {forYouList.more > 0 && (
+            <p className="list-action">
+              <Link href="/inicio?pendientes=1">
+                Ver los {forYouList.total} pendientes ›
+              </Link>
+            </p>
+          )}
+        </section>
+      )}
+      {assignmentsFailed && !showingAll && (
+        <p className="muted" role="status">
+          No pudimos cargar tus asignaciones. Probá de nuevo en un rato.
+        </p>
+      )}
+      {listedAssignments.length > 0 && !showingAll && (
+        <section className="inicio-group" aria-labelledby="fechas-title">
+          <h2 id="fechas-title" className="inicio-group-title">
+            Tus próximas fechas
+          </h2>
+          <TapList>
+            {listedAssignments.map((meeting) => (
+              <TapRow
+                key={meeting.id}
+                href={
+                  meeting.status === "confirmed"
+                    ? `/cronograma/${meeting.id}/ver`
+                    : `/respuestas?tab=confirmar&meeting=${meeting.id}`
+                }
+                lead={<DateTile date={meeting.date} kind="weekday" />}
+                title={meeting.post ?? meeting.title}
+                detail={meeting.post ? meeting.title : undefined}
+                trail={<ChipPill chip={answerChip(meeting.status)} />}
+              />
             ))}
-          </ul>
-          <p className="list-action">
-            <Link href="/respuestas">
-              Ver todo{forYouList.more > 0 ? ` (${forYouList.more} más)` : ""}
-            </Link>
-          </p>
+          </TapList>
+          {!assignmentsFailed && !shownInAhora && (
+            <p className="list-action">
+              <a href={appPath("/api/calendario/mis-asignaciones")} download>
+                Agregar a mi calendario
+              </a>
+            </p>
+          )}
         </section>
       )}
       {showAfter && (
@@ -1091,69 +1216,6 @@ export default async function Dashboard({
               </details>
             </section>
           )}
-          {showAssignments && (
-            <section
-              className="panel home-fold home-flat"
-              aria-labelledby="assignments-title"
-            >
-              <details open={assignmentsFailed || undefined}>
-                <summary>
-                  <h3 id="assignments-title">
-                    {shownInAhora ? "Otras asignaciones" : "Tus asignaciones"}
-                    {listedAssignments.length
-                      ? ` · ${listedAssignments.length}`
-                      : ""}
-                  </h3>
-                </summary>
-                {assignmentsFailed ? (
-                  <p className="muted" role="status">
-                    No pudimos cargar tus asignaciones. Probá de nuevo en un
-                    rato.
-                  </p>
-                ) : listedAssignments.length ? (
-                  <ul className="member-list">
-                    {listedAssignments.map((meeting) => (
-                      <li key={meeting.id} className="home-assignment">
-                        <div>
-                          <strong>{meeting.title}</strong>
-                          <p className="muted">
-                            <time dateTime={meeting.startsAt}>
-                              {dateLabel(meeting.date)} ·{" "}
-                              {timeLabel(meeting.startsAt, zone)}
-                            </time>
-                          </p>
-                        </div>
-                        <Button asChild variant="outline">
-                          <Link
-                            href={`/respuestas?tab=confirmar&meeting=${meeting.id}`}
-                            aria-label={`Responder asignaciones de ${meeting.title}`}
-                          >
-                            Responder
-                          </Link>
-                        </Button>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="muted">No tenés nada para responder.</p>
-                )}
-                {/* The action belongs to the list above it, so it sits right
-                    under it instead of floating as a block of its own. */}
-                {!assignmentsFailed &&
-                  !shownInAhora &&
-                  assignments.length > 0 && (
-                    <p className="list-action">
-                      <a
-                        href={appPath("/api/calendario/mis-asignaciones")}
-                        download
-                      >
-                        Agregar a mi calendario
-                      </a>
-                    </p>
-                  )}
-              </details>
-            </section>
-          )}
         </section>
       )}
       {responsibleArea && (
@@ -1162,5 +1224,58 @@ export default async function Dashboard({
         </p>
       )}
     </>
+  );
+}
+
+const TAG_ICON: Record<string, LucideIcon> = {
+  Asignación: CalendarCheck,
+  Tarea: ListChecks,
+  Feedback: MessageSquare,
+  Disponibilidad: CalendarDays,
+  Equipos: Users,
+  Programa: ClipboardList,
+  Crítico: AlertTriangle,
+  Requerido: AlertTriangle,
+};
+
+/** Every «Para vos» item as a whole-row link: icon by kind, state chip, arrow. */
+function ForYouRows({
+  entries,
+}: {
+  entries: {
+    tag: string;
+    label: string;
+    description: string;
+    href: string;
+    chip?: Chip;
+  }[];
+}) {
+  return (
+    <TapList>
+      {entries.map((entry, index) => {
+        const Icon = TAG_ICON[entry.tag] ?? ClipboardList;
+        const priority = entry.tag === "Crítico" || entry.tag === "Requerido";
+        return (
+          <TapRow
+            key={`${entry.href}|${index}`}
+            href={entry.href}
+            lead={
+              <span className="tap-row-icon" aria-hidden="true">
+                <Icon size={18} />
+              </span>
+            }
+            title={entry.label}
+            detail={entry.tag}
+            trail={
+              entry.chip ? (
+                <ChipPill chip={entry.chip} />
+              ) : priority ? (
+                <StatusPill {...issuePill(entry.tag)}>{entry.tag}</StatusPill>
+              ) : null
+            }
+          />
+        );
+      })}
+    </TapList>
   );
 }
