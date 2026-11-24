@@ -203,9 +203,15 @@ export async function linkOwnPerson(form: FormData) {
 import {
   availabilityError,
   collectDates,
+  collectFunctions,
   requestForm,
   responseForm,
 } from "@/lib/availability/dates";
+// No selects shown (nobody has a function) means no function is sent.
+const functionsOf = (form: FormData) => {
+  const picked = collectFunctions(form);
+  return Object.keys(picked).length ? picked : null;
+};
 export async function respondAvailability(form: FormData) {
   const parsed = responseForm.safeParse({
     teamId: form.get("teamId"),
@@ -238,6 +244,7 @@ export async function requestAvailability(form: FormData) {
     p_team: parsed.data.teamId,
     p_dates: parsed.data.dates,
     p_people: null,
+    p_functions: functionsOf(form),
   });
   if (error)
     return redirect(`${url}&error=${availabilityError(error.message)}`);
@@ -259,6 +266,7 @@ export async function requestAvailabilityFromBase(form: FormData) {
     p_team: parsed.data.teamId,
     p_dates: parsed.data.dates,
     p_people: null,
+    p_functions: functionsOf(form),
   });
   if (error)
     return redirect(`${url}&error=${availabilityError(error.message)}`);
@@ -284,4 +292,37 @@ export async function resendAvailability(form: FormData) {
     return redirect(`${url}&error=${availabilityError(error.message)}`);
   refresh();
   return redirect(`${url}&ok=reenviada`);
+}
+
+// «Días que puedo»: the person marks, on their own, the days they can serve.
+export async function offerDays(form: FormData) {
+  const url = back(form.get("personId"));
+  const person = z.uuid().safeParse(form.get("personId"));
+  const dates = collectDates(form);
+  if (!person.success || dates.length === 0 || dates.length > 31)
+    return redirect(`${url}&error=fechas`);
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const { error } = await access.client.rpc("offer_days", {
+    p_person: person.data,
+    p_days: dates,
+  });
+  if (error)
+    return redirect(`${url}&error=${availabilityError(error.message)}`);
+  refresh();
+  return redirect(`${url}&ok=ofrecidos`);
+}
+export async function removeOfferedDay(form: FormData) {
+  const id = z.uuid().safeParse(form.get("id"));
+  const url = back(form.get("personId"));
+  if (!id.success) return redirect(`${url}&error=guardar`);
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  const { error } = await access.client.rpc("remove_offered_day", {
+    p_id: id.data,
+  });
+  if (error)
+    return redirect(`${url}&error=${availabilityError(error.message)}`);
+  refresh();
+  return redirect(`${url}&ok=quitado`);
 }

@@ -421,3 +421,7 @@ Todos son historial o complemento; ninguno define valores ni reglas por su cuent
 | [UX-EXPLORATION](docs/archivo/UX-EXPLORATION-2026-10-20.md), [UX-FOLLOWUP](docs/archivo/UX-FOLLOWUP-2026-10-20.md), [UX-SKILLS-REVIEW](docs/archivo/UX-SKILLS-REVIEW-2026-10-21.md), [UX-WIREFRAMES-INTEGRALES](docs/archivo/UX-WIREFRAMES-INTEGRALES-2026-10-21.md) | Exploraciones y wireframes |
 | [MATRIZ-UI](docs/MATRIZ-UI.md) | Matriz de cobertura y marca «Crono US» |
 | [Unificación Códex](docs/UNIFICACION-CODEX.md), [Continuidad](docs/archivo/CONTINUIDAD-CODEX-2026-10-28.md) | Acuerdos A01–A65 y cómo retomar |
+
+## Disponibilidad: función pedida y «Días que puedo» — 24/11/2026
+Consultar disponibilidad: fieldset «Para qué función» con un selector por persona (marcada la función principal, «(principal)»). La persona lee «Equipo · como <función>» en la consulta. Pantalla de disponibilidad de la persona: primero «Días que puedo servir» (domingos con casillas, «Otra fecha» y «Marcar los días que puedo»), después «Agregar días que no puedo». El responsable ve «Se ofrecieron», agrupado por fecha. Sin colores ni clases nuevas.
+

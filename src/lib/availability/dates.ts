@@ -24,6 +24,22 @@ export function collectDates(form: FormData): string[] {
   return [...new Set([...picked, ...(extra ? [extra] : [])])].sort();
 }
 
+/**
+ * The function asked of each person: fields `fn-<person id>` = role id, as
+ * the form's selects send them. Empty when no select was shown.
+ */
+export function collectFunctions(form: FormData): Record<string, string> {
+  const uuid = z.uuid();
+  const result: Record<string, string> = {};
+  for (const [key, value] of form.entries()) {
+    if (!key.startsWith("fn-") || typeof value !== "string") continue;
+    const person = key.slice(3);
+    if (uuid.safeParse(person).success && uuid.safeParse(value).success)
+      result[person] = value;
+  }
+  return result;
+}
+
 export const responseForm = z.object({
   teamId: z.uuid(),
   date: isoDay,
