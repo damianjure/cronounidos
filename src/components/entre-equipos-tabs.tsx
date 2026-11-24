@@ -11,9 +11,12 @@ const LABEL: Record<EntreEquiposTab, string> = {
 export function EntreEquiposHeader({
   current,
   state,
+  action,
 }: {
   current: EntreEquiposTab;
   state: TabsState;
+  /** The «+ Nota» / «+ Pedido» button, at the right of the heading. */
+  action?: React.ReactNode;
 }) {
   return (
     <>
@@ -21,6 +24,7 @@ export function EntreEquiposHeader({
         <div>
           <h1>Entre equipos</h1>
         </div>
+        {action}
       </div>
       {state.tabs.length > 1 && (
         <nav

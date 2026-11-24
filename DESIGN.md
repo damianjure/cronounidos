@@ -131,6 +131,12 @@ Cinco pantallas de la parte 2 del wireframe. Sin colores ni tokens nuevos (se re
 - *Pantalla 6 · Equipo abierto (Mi propuesta)*: «‹ Equipos», nombre, «N integrantes · Responsable: …», «Responsables» arriba y aparte de «Integrantes»; cada fila abre una hoja con la ficha del integrante (función y quitar del equipo) en lugar del desplegable «Gestionar integrante»; «Sin función» en amarillo.
 - *Pantalla 7 · Mi cuenta (Mi propuesta)*: portada con foto grande, nombre, correo y «Cambiar foto»; cinco filas con su valor actual («Música · Teclado», «Correo y contraseña», «Tareas el día anterior a las 17:00») y cada una abre su bloque en una hoja (`<dialog>` nativo, el contenido viaja con la página); «Cerrar sesión» al final. Los avisos «Datos guardados» y similares se muestran en la portada porque la hoja se cierra al guardar.
 
+## UI en el celular, Fase 5b — 24/11/2026
+
+Parte 2 del wireframe, pantallas 10 a 13. Sin colores ni tokens nuevos (se reutilizan `--panel`, `--line`, `--accent`, `--primary-*`, `--muted`) y sin migraciones. Librerías: `lucide-react` (íconos) y el `<dialog>` nativo; piezas reutilizadas: `DateTile`, `StatusPill`, `SheetDialog`/`OpenSheetButton` (extraídas de `AccountSheet`), `SubmitButton`, `DraftForm`.
+- *Pantalla 10 · Entre equipos › Notas (Mi propuesta)*: «+ Nota» arriba a la derecha, siempre a mano, que abre la hoja «Nueva nota» (mismo formulario y mismo borrador); carpetas en pastillas **Bandeja · Enviadas · Archivadas** (`?ver=`; el enlace viejo `?archivadas=1` sigue). Cada nota es una tarjeta entera tocable: «Para Sonido · Transmisión» en gris y «hace 2 h» a la derecha, el texto en negrita, «Vos · Domingo 22» abajo; la nota sin leer lleva un borde de acento a la izquierda (no un chip amarillo).
+- *Pantalla 11 · Entre equipos › Pedidos (Mi propuesta)*: «+ Pedido» abre la hoja «Nuevo pedido» (la reunión más próxima queda elegida primero); pastillas **Me piden · Pedí yo · Resueltos** con número donde hay algo pendiente; cada pedido muestra la ficha de fecha, «Para/A equipo · reunión», el texto y un estado («Esperando», «Sin respuesta», «Resuelto» en verde solo cuando de verdad se resolvió). No se escribe quién lo pidió. «Pedí yo» es todo pedido pendiente que la persona no puede responder: la lista no dice quién envió cada fila.
+
 ## Escalas
 
 Definidas en `tokens.css` (30/10/2026). En `globals.css` ya se usan donde el valor coincidía exactamente (sin cambio visual: 248 espaciados, 35 tamaños de fuente, 38 pesos y 43 radios).

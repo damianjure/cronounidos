@@ -5,7 +5,14 @@ import { EmptyState } from "@/components/empty-state";
 import { dateLabel } from "@/lib/date-label";
 import { noteCandidates, noteErrorText, noteList } from "@/lib/team-notes";
 import { EntreEquiposHeader } from "@/components/entre-equipos-tabs";
-import { loadTabs } from "@/lib/entre-equipos";
+import {
+  agoLabel,
+  loadTabs,
+  noteFolder,
+  notesIn,
+  type NoteFolder,
+} from "@/lib/entre-equipos";
+import { OpenSheetButton, SheetDialog } from "@/components/account-sheet";
 import { sendNote } from "./actions";
 import { DraftForm } from "@/components/draft-form";
 import { argentinaDate } from "@/lib/schedule-list";
@@ -15,6 +22,12 @@ export const metadata = { title: "Notas · Entre equipos" };
 // MC-4: team_note_candidates and send_team_note refuse more than this many
 // recipient teams; asking for more made the whole form vanish without a word.
 const MAX_NOTE_TEAMS = 6;
+
+const FOLDERS: [NoteFolder, string][] = [
+  ["bandeja", "Bandeja"],
+  ["enviadas", "Enviadas"],
+  ["archivadas", "Archivadas"],
+];
 
 const NOTE_TEAMS = [
   "music",
@@ -28,7 +41,12 @@ const NOTE_TEAMS = [
 export default async function Notes({
   searchParams,
 }: {
-  searchParams: Promise<{ ok?: string; error?: string; archivadas?: string }>;
+  searchParams: Promise<{
+    ok?: string;
+    error?: string;
+    archivadas?: string;
+    ver?: string;
+  }>;
 }) {
   const query = await searchParams;
   const a = await requireAccess();
@@ -66,15 +84,27 @@ export default async function Notes({
   });
   const candidates = noteCandidates.safeParse(people.data);
   const canSend = !people.error && candidates.success;
-  const showArchived = query.archivadas === "1";
-  const visible = notes.data.filter((n) => n.archived === showArchived);
-  const archivedCount = notes.data.filter((n) => n.archived).length;
+  const folder = noteFolder(query);
+  const visible = notesIn(notes.data, folder);
   const tabs = await loadTabs(a.client, a.orgId, a.user.id, "notas", {
     notes: notes.data,
   });
   return (
     <>
-      <EntreEquiposHeader current="notas" state={tabs} />
+      <EntreEquiposHeader
+        current="notas"
+        state={tabs}
+        action={
+          canSend ? (
+            <OpenSheetButton
+              target="sheet-nueva-nota"
+              className="button button-primary"
+            >
+              + Nota
+            </OpenSheetButton>
+          ) : undefined
+        }
+      />
       {query.ok && (
         <p className="notice" role="status">
           {query.ok === "eliminada" ? "Nota eliminada." : "Listo."}
@@ -85,59 +115,54 @@ export default async function Notes({
           {noteErrorText[query.error] ?? noteErrorText.datos}
         </p>
       )}
-      <div className="editor-toolbar">
-        <Link
-          href="/notas"
-          className="pill"
-          aria-current={showArchived ? undefined : "page"}
-        >
-          Bandeja
-        </Link>
-        <Link
-          href="/notas?archivadas=1"
-          className="pill"
-          aria-current={showArchived ? "page" : undefined}
-        >
-          Archivadas {archivedCount}
-        </Link>
-      </div>
-      <ul
-        className="stack"
-        style={{ listStyle: "none", padding: 0, margin: 0 }}
-      >
-        {visible.map((n) => (
-          <li className="panel" key={n.id}>
-            <div className="editor-toolbar">
-              {n.unread && (
-                <span className="pill" data-tone="pending">
-                  Sin leer
-                </span>
-              )}
-              <span className="pill">{n.teams.join(" · ")}</span>
-              {n.withMentions && <span className="pill">Con menciones</span>}
-            </div>
-            <h2>
-              <Link href={`/notas/${n.id}`}>
-                {n.body.length > 140 ? `${n.body.slice(0, 140)}…` : n.body}
-              </Link>
-            </h2>
-            <p className="muted">
-              {n.mine ? "Escribiste vos" : n.author}
-              {n.meetingTitle ? ` · ${n.meetingTitle}` : ""}
-              {n.replyCount
-                ? ` · ${n.replyCount} ${n.replyCount === 1 ? "respuesta" : "respuestas"}`
-                : ""}
-            </p>
-          </li>
+      <nav className="folder-pills" aria-label="Carpeta de notas">
+        {FOLDERS.map(([key, label]) => (
+          <Link
+            key={key}
+            href={key === "bandeja" ? "/notas" : `/notas?ver=${key}`}
+            aria-current={folder === key ? "page" : undefined}
+          >
+            {label}
+            {key === "archivadas" && notesIn(notes.data, key).length
+              ? ` ${notesIn(notes.data, key).length}`
+              : ""}
+          </Link>
         ))}
+      </nav>
+      <ul className="note-cards">
+        {visible.map((n) => {
+          const ago = agoLabel(n.createdAt);
+          return (
+            <li key={n.id}>
+              <Link
+                href={`/notas/${n.id}`}
+                className="note-card"
+                data-unread={n.unread || undefined}
+              >
+                <span className="note-card-head">
+                  <span>Para {n.teams.join(" · ")}</span>
+                  {ago && <span>{ago}</span>}
+                </span>
+                <strong className="note-card-body">
+                  {n.unread && <span className="sr-only">Sin leer: </span>}
+                  {n.body.length > 140 ? `${n.body.slice(0, 140)}…` : n.body}
+                </strong>
+                <span className="note-card-foot">
+                  {n.mine ? "Vos" : n.author}
+                  {n.meetingTitle ? ` · ${n.meetingTitle}` : ""}
+                  {n.withMentions ? " · Con menciones" : ""}
+                  {n.replyCount
+                    ? ` · ${n.replyCount} ${n.replyCount === 1 ? "respuesta" : "respuestas"}`
+                    : ""}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
       {!visible.length && <EmptyState title="Nada por ahora" />}
       {canSend && (
-        <details
-          className="panel new-request"
-          open={!notes.data.length || Boolean(query.error) || undefined}
-        >
-          <summary>+ Nueva nota</summary>
+        <SheetDialog id="nueva-nota" title="Nueva nota">
           <DraftForm
             action={sendNote}
             userId={a.user.id}
@@ -189,7 +214,7 @@ export default async function Notes({
             </label>
             <SubmitButton>Enviar nota</SubmitButton>
           </DraftForm>
-        </details>
+        </SheetDialog>
       )}
     </>
   );
