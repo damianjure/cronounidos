@@ -38,6 +38,25 @@ const board = z.array(
     auto_absence: z.boolean(),
     assigned: z.boolean(),
     meeting_id: z.uuid().nullable(),
+    role_name: z.string().nullish(),
+  }),
+);
+const askable = z.array(
+  z.object({
+    person_id: z.uuid(),
+    name: z.string(),
+    role_id: z.uuid().nullable(),
+    role_name: z.string().nullable(),
+    is_primary: z.boolean(),
+  }),
+);
+const offeredBoard = z.array(
+  z.object({
+    person_id: z.uuid(),
+    name: z.string(),
+    day: z.string(),
+    role_name: z.string().nullish(),
+    assigned: z.boolean(),
   }),
 );
 const cross = z.array(
@@ -79,6 +98,58 @@ export default async function TeamAvailability({
       c.other_team,
     ]),
   );
+  // Each person with the functions they have here: the form asks for the
+  // primary one unless the leader picks another.
+  const askRows = askable.safeParse(
+    (await access.client.rpc("team_askable_people", { p_team: team.teamId }))
+      .data,
+  );
+  const askPeople = new Map<
+    string,
+    { name: string; roles: { id: string; name: string; primary: boolean }[] }
+  >();
+  for (const r of askRows.success ? askRows.data : []) {
+    const entry = askPeople.get(r.person_id) ?? { name: r.name, roles: [] };
+    if (r.role_id && r.role_name)
+      entry.roles.push({
+        id: r.role_id,
+        name: r.role_name,
+        primary: r.is_primary,
+      });
+    askPeople.set(r.person_id, entry);
+  }
+  const functionPicks = (
+    <fieldset className="field">
+      <legend>Para qué función</legend>
+      {[...askPeople.entries()]
+        .filter(([, p]) => p.roles.length > 0)
+        .map(([id, p]) => (
+          <label key={id}>
+            {p.name}
+            <select
+              name={`fn-${id}`}
+              defaultValue={(p.roles.find((r) => r.primary) ?? p.roles[0]).id}
+            >
+              {p.roles.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                  {r.primary ? " (principal)" : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+    </fieldset>
+  );
+  const hasPicks = [...askPeople.values()].some((p) => p.roles.length > 0);
+  // Days people offered on their own. A complement: if it fails the rest stays.
+  const offeredRows = offeredBoard.safeParse(
+    (await access.client.rpc("team_offered_days", { p_team: team.teamId }))
+      .data,
+  );
+  const offeredByDate = new Map<string, z.infer<typeof offeredBoard>>();
+  for (const o of offeredRows.success ? offeredRows.data : [])
+    offeredByDate.set(o.day, [...(offeredByDate.get(o.day) ?? []), o]);
   const today = argentinaDate();
   // Habitual bases (general or this team's): asking from one creates no meeting.
   const bases = z
@@ -158,6 +229,7 @@ export default async function TeamAvailability({
             Otra fecha (opcional)
             <input type="date" name="extra" min={today} />
           </label>
+          {hasPicks && functionPicks}
           <div>
             <SubmitButton pendingText="Consultando…">
               Consultar a todo el equipo
@@ -191,12 +263,43 @@ export default async function TeamAvailability({
                   </label>
                 ))}
               </fieldset>
+              {hasPicks && functionPicks}
               <div>
                 <SubmitButton pendingText="Consultando…">
                   Consultar a todo el equipo
                 </SubmitButton>
               </div>
             </form>
+          ))}
+        </section>
+      )}
+      {offeredByDate.size > 0 && (
+        <section className="panel" aria-labelledby="offered-title">
+          <h2 id="offered-title">Se ofrecieron</h2>
+          <p className="muted">
+            Personas que marcaron por su cuenta los días en que pueden servir.
+            Es un aviso, no una asignación.
+          </p>
+          {[...offeredByDate.entries()].map(([date, people]) => (
+            <div key={date}>
+              <h3>{dateLabel(date)}</h3>
+              <ul className="member-list">
+                {people.map((p) => (
+                  <li key={p.person_id} className="home-assignment">
+                    <div>
+                      <strong>{p.name}</strong>
+                      <p className="muted">
+                        {p.assigned
+                          ? "Asignada"
+                          : p.role_name
+                            ? `Puede como ${p.role_name}`
+                            : "Puede servir"}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
         </section>
       )}
@@ -236,6 +339,9 @@ export default async function TeamAvailability({
                   <li key={p.person_id} className="home-assignment">
                     <div>
                       <strong>{p.name}</strong>
+                      {p.role_name && (
+                        <p className="muted">Consultada como {p.role_name}</p>
+                      )}
                       <p className="muted">
                         {p.assigned
                           ? "Asignada"

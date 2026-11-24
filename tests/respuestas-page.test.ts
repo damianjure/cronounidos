@@ -14,6 +14,8 @@ vi.mock("@/app/(interno)/disponibilidad/actions", () => ({
   createOwnPerson: vi.fn(),
   linkOwnPerson: vi.fn(),
   removeUnavailability: vi.fn(),
+  offerDays: vi.fn(),
+  removeOfferedDay: vi.fn(),
   respondAvailability: vi.fn(),
   addUnavailability: vi.fn(),
   addUnavailabilityDays: vi.fn(),
@@ -114,6 +116,8 @@ function setup(opts: {
         case "list_askable_teams":
           return { data: [], error: null };
         case "list_unavailability":
+          return { data: [], error: null };
+        case "list_offered_days":
           return { data: [], error: null };
         case "has_permission":
           return { data: false, error: null };
