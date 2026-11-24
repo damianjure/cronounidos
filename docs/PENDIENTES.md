@@ -751,6 +751,7 @@ Origen: los cuatro wireframes [parte 1](informes/wireframe-ui-celular-2026-11-20
 
 ### Cambios de pantalla ya decididos (se pueden hacer sin más preguntas)
 - [~] **Parte 1:** Inicio con filas tocables (1) (hecho 24/11); Calendario con la grilla dentro de una tarjeta, leyenda a la vista, día elegido con ficha y «Ver todas» (2, mezcla) (hecho 24/11, Fase 2); «Confirmar» como botón principal en Respuestas (3) (hecho 24/11); un solo estado de guardado y duración como texto en el editor, que se edita en el detalle (4) (hecho 24/11, Fase 2); Personas de la reunión con resumen, chip rojo y lista (6) (hecho 24/11, Fase 2); Cobertura › Puestos con colores semánticos (7) (hecho 24/11).
+- [x] **Voz principal por canción** (parte 1, pantalla 5, Fase 3) (hecho 24/11): columna, editor y acordeón en la fila. **Falta:** el OK del propietario para aplicar `20261213090000_song_lead_voice.sql` a producción, y mostrarla en «Sigue» de En vivo (Fase 4).
 - [~] **Parte 2:** Inicio del integrante (1 y 2 hechos 24/11, el resto sigue) con «Tus próximas fechas» en recuadro con el día y sin la línea «Te lo pidió…» (1); pantallas 2, 3, 4 y 6 a 17 con «Mi propuesta»; 5 (Personas), 8 (En vivo) y 12 (Canciones) con la mezcla.
 - [ ] **Parte 3:** Avisos, Disponibilidad, Registro, En vivo sin conexión y Tipos y plantillas con «Mi propuesta»; Invitaciones, Cierre e Ingresar con la mezcla.
 - [ ] **Parte 4:** las siete pantallas de cuenta y contraseña con «Mi propuesta».

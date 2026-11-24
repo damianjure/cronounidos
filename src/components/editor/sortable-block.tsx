@@ -11,7 +11,7 @@ import {
   type EditorBlock,
 } from "@/lib/editor/model";
 import { swipeReveal } from "@/lib/editor/swipe";
-import { countLabel, rowPeople } from "@/lib/editor/presentation";
+import { countLabel, rowPeople, songLeadRows } from "@/lib/editor/presentation";
 /** True when the focused element has the on-screen keyboard open. */
 export function shouldBlurBeforeDrag(active: Element | null): boolean {
   if (!active) return false;
@@ -64,6 +64,8 @@ export function SortableBlock({
   block,
   typeName,
   people,
+  songs = [],
+  onSongLead,
   time,
   index,
   count,
@@ -81,6 +83,9 @@ export function SortableBlock({
   block: EditorBlock;
   typeName?: string;
   people: { id: string; name: string }[];
+  /** Song catalog: with it, a block that has songs shows the lead-voice list. */
+  songs?: { id: string; name: string }[];
+  onSongLead?: (songId: string, personId: string | null) => void;
   time: { label: string; dayOffset: number };
   index: number;
   count: number;
@@ -121,6 +126,11 @@ export function SortableBlock({
   const free = isFreeBlock(block);
   const header = isHeaderBlock(block);
   const who = rowPeople(block, people);
+  const leads = songLeadRows(block, songs, people);
+  // The people of the block come first: the lead voice is usually one of them.
+  const blockPeople = new Set(block.responsibles.map((r) => r.personId));
+  const inBlock = people.filter((p) => blockPeople.has(p.id));
+  const others = people.filter((p) => !blockPeople.has(p.id));
   return (
     <li
       ref={setNodeRef}
@@ -266,6 +276,56 @@ export function SortableBlock({
         count={count}
         onMove={onMove}
       />
+      {leads.rows.length > 0 && !header && !free && (
+        <details className="block-songs">
+          <summary>
+            {countLabel(leads.rows.length, "canción", "canciones")}
+            {leads.missing > 0 && (
+              <span className="block-songs-missing">
+                {` · ${leads.missing} sin voz principal`}
+              </span>
+            )}
+          </summary>
+          <ol>
+            {leads.rows.map((song, n) => (
+              <li key={song.id}>
+                <span className="block-song-n">{n + 1}</span>
+                <label>
+                  <strong>{song.title}</strong>
+                  <select
+                    aria-label={`Voz principal de ${song.title}`}
+                    value={song.leadId ?? ""}
+                    disabled={busy || !onSongLead}
+                    onChange={(e) =>
+                      onSongLead?.(song.id, e.target.value || null)
+                    }
+                  >
+                    <option value="">Sin voz principal</option>
+                    {inBlock.length > 0 && (
+                      <optgroup label="En esta actividad">
+                        {inBlock.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    {others.length > 0 && (
+                      <optgroup label="Otras personas">
+                        {others.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                  </select>
+                </label>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
       {revealed && (
         <div className="swipe-actions">
           <button
