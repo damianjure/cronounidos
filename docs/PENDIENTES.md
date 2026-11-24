@@ -742,7 +742,7 @@ Origen: los cuatro wireframes [parte 1](informes/wireframe-ui-celular-2026-11-20
 ### Pedidos nuevos (hay que construirlos, no son solo estilo)
 - [ ] **Voz principal por canción.** Hoy `block_songs` guarda solo bloque, canción y orden; hace falta una columna nueva (migración aditiva). Se muestra en el bloque abierto del editor (parte 1, pantalla 5) y en «Sigue» de En vivo (parte 2, pantalla 8). La hora por canción quedó descartada.
 - [ ] **«Reintentar conexión»** en En vivo sin conexión (parte 3, pantalla 4): vuelve a consultar el estado de la reunión sin esperar el reintento automático. Hoy no existe ese botón.
-- [ ] **Menú ⋮ al lado de «Siguiente» en En vivo** (parte 2, pantalla 8): «Enviar mensaje al equipo» y «Ver notas del bloque» para todos; para Programa y Admin, además, «Saltar esta actividad» y «Cambiar la duración». **Verificar primero cuáles de esas acciones existen hoy**; las dos últimas son ejemplos de la maqueta.
+- [ ] **Menú ⋮ al lado de «Siguiente» en En vivo** (parte 2, pantalla 8): todos ven «Enviar mensaje» (escenario, todos o un equipo) y «Ver indicación del bloque»; Programa y Admin, además, «Ceder el control» e «Interrumpir jornada». Verificado el 24/11/2026: todo eso ya existe. «Saltar esta actividad» y «Cambiar la duración» **no existen** (los comandos de En vivo son iniciar, siguiente, siguiente parte, finalizar bloque y cerrar): quedan como ideas para después.
 - [ ] **«Sigue» con todo el subbloque** en En vivo: canciones con su voz principal y quién es responsable de la actividad (parte 2, pantalla 8), separado de «Después».
 - [ ] **«+ Asignar persona»** al pie de las Personas de la reunión (parte 1, pantalla 6), solo para quien puede asignar.
 - [ ] **Ingresar en dos pasos** (parte 3, pantalla 8): primero el correo, después la contraseña; Google como botón principal. Es un paso nuevo: hoy es una sola pantalla.
@@ -760,5 +760,7 @@ Origen: los cuatro wireframes [parte 1](informes/wireframe-ui-celular-2026-11-20
 - [ ] Acordeón del bloque abierto frente al arrastre de filas (parte 1, pantalla 5): comprobar que reordenar siga siendo posible.
 - [ ] Correo de «te avisamos» al aprobar una cuenta (parte 3, pantalla 3): verificar que hoy se envía antes de prometerlo.
 
-### Decisión abierta
-- [ ] **A dónde lleva «Ver todo»** de «Para vos» en Inicio. Hoy va siempre a Respuestas (aprobado el 16/11/2026); la propuesta elegida dice «Ver los 6 pendientes ›».
+### Decidido el 24/11/2026
+- [ ] **«Ver todo» de «Para vos» en Inicio** pasa a «Ver los N pendientes ›» y abre una **lista con todo lo de «Para vos», sin el tope de 3** (respuestas, disponibilidad, programa, invitaciones, tareas y feedback). Motivo verificado: hoy «Ver todo» va a Respuestas, que solo tiene Confirmar, Disponibilidad y Feedback, y deja afuera tareas, programa e invitaciones. Cambia lo aprobado el 16/11/2026. Usa las mismas filas que Inicio, sin diseño nuevo.
+
+Todo esto está ordenado en [PLAN-UI-CELULAR.md](PLAN-UI-CELULAR.md).
