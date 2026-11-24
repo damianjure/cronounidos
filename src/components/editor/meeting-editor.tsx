@@ -24,6 +24,7 @@ import { AddActions } from "./add-actions";
 import { DetailPanel, type DetailTab } from "./detail-panel";
 import { Plus, EllipsisVertical, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { StatusPill } from "@/components/status-pill";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useReasonPrompt } from "@/components/ui/reason-dialog";
 import { unavailableOn } from "@/lib/availability/model";
@@ -75,6 +76,7 @@ import type { MeetingReview } from "@/lib/editor/review";
 import {
   editorDetailSubtitle,
   editorHeadingSummary,
+  editorSaveState,
   publishAction,
   editorHintText,
   PUBLISH_BLOCKED_REASON,
@@ -174,7 +176,6 @@ export function MeetingEditor({
   const [person, setPerson] = useState("");
   const [team, setTeam] = useState("");
   const [role, setRole] = useState("");
-  const durationBefore = useRef<EditorSnapshot | null>(null);
   const router = useRouter();
   const [keyboardDrag, setKeyboardDrag] = useState<{
     key: string;
@@ -639,6 +640,15 @@ export function MeetingEditor({
       snapshot.revisionId !== snapshot.publishedRevisionId,
     busy,
     dirty,
+    compact: mobile,
+  });
+  const saveState = editorSaveState({
+    published: Boolean(snapshot.publishedRevisionId),
+    unpublishedChanges:
+      snapshot.revisionId !== null &&
+      snapshot.revisionId !== snapshot.publishedRevisionId,
+    busy,
+    dirty,
   });
   const publish = publishAction({
     canPublish,
@@ -890,18 +900,12 @@ export function MeetingEditor({
               <span className="editor-mobile-schedule">
                 {headingSummary.schedule}
               </span>
-              <span className="editor-draft-badge">
-                {headingSummary.draftBadge}
-              </span>
-              <span className="editor-status-chip">
-                {headingSummary.status}
-              </span>
             </div>
-            {headingSummary.publication && (
-              <p className="editor-publication-note">
-                {headingSummary.publication}
-              </p>
-            )}
+            <div className="editor-save-line" aria-live="polite">
+              <StatusPill tone={saveState.chip.tone} icon={saveState.chip.icon}>
+                {saveState.chip.label}
+              </StatusPill>
+            </div>
             {publishNote}
             {reviewNode}
           </div>
@@ -918,12 +922,16 @@ export function MeetingEditor({
               </summary>
               {secondaryActions}
             </details>
-            <Button disabled={busy} onClick={() => void persist(snapshot)}>
-              Guardar ahora
+            <Button
+              disabled={saveState.saveDisabled}
+              variant={dirty ? "default" : "outline"}
+              onClick={() => void persist(snapshot)}
+            >
+              {saveState.saveLabel}
             </Button>
             <Button
               disabled={publish.disabled}
-              variant="outline"
+              variant={saveState.publishPrimary ? "default" : "outline"}
               aria-describedby={
                 snapshot.blocks.length ? undefined : "publish-reason"
               }
@@ -961,14 +969,18 @@ export function MeetingEditor({
                 aria-live="polite"
                 data-dirty={dirty || undefined}
               >
-                {headingSummary.status}
+                {saveState.chip.label}
               </span>
-              <Button disabled={busy} onClick={() => void persist(snapshot)}>
-                Guardar ahora
+              <Button
+                disabled={saveState.saveDisabled}
+                variant={dirty ? "default" : "outline"}
+                onClick={() => void persist(snapshot)}
+              >
+                {saveState.saveLabel}
               </Button>
               <Button
                 disabled={publish.disabled}
-                variant="outline"
+                variant={saveState.publishPrimary ? "default" : "outline"}
                 onClick={() => void requestPublish()}
               >
                 {demo ? "Simular publicación" : "Publicar"}
@@ -1160,29 +1172,6 @@ export function MeetingEditor({
                         }
                       }}
                       onMove={(offset) => void move(b.clientKey, offset)}
-                      onDuration={(seconds) =>
-                        setSnapshot((s) => ({
-                          ...s,
-                          blocks: s.blocks.map((block) =>
-                            block.clientKey === b.clientKey
-                              ? { ...block, durationSeconds: seconds }
-                              : block,
-                          ),
-                        }))
-                      }
-                      onFocusDuration={() => {
-                        durationBefore.current = snapshot;
-                      }}
-                      onBlurDuration={() => {
-                        if (
-                          durationBefore.current &&
-                          durationBefore.current.blocks.find(
-                            (before) => before.clientKey === b.clientKey,
-                          )?.durationSeconds !== b.durationSeconds
-                        )
-                          void persist(snapshot, durationBefore.current);
-                        durationBefore.current = null;
-                      }}
                     />
                     {index < snapshot.blocks.length - 1 && (
                       <li className="editor-insert-row">

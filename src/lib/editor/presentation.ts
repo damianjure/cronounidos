@@ -56,6 +56,17 @@ export function blockPresentation(name: string) {
   } as const;
 }
 const displayDate = (isoDate: string) => isoDate.split("-").reverse().join("/");
+const weekdayFormatter = new Intl.DateTimeFormat("es-AR", {
+  weekday: "short",
+  timeZone: "UTC",
+});
+/** «Dom 22/11»: the phone prints the date once, in the schedule line. */
+export function compactDate(isoDate: string) {
+  const day = weekdayFormatter
+    .format(new Date(`${isoDate}T12:00:00Z`))
+    .replace(".", "");
+  return `${day.charAt(0).toUpperCase()}${day.slice(1)} ${isoDate.slice(8)}/${isoDate.slice(5, 7)}`;
+}
 // One-line schedule plus independent publication and edit states for headings.
 export function editorHeadingSummary({
   title,
@@ -68,6 +79,7 @@ export function editorHeadingSummary({
   unpublishedChanges = true,
   busy,
   dirty,
+  compact = false,
 }: {
   title?: string;
   date: string;
@@ -80,6 +92,8 @@ export function editorHeadingSummary({
   unpublishedChanges?: boolean;
   busy: boolean;
   dirty: boolean;
+  // Phone: always «Dom 22/11 · …», because that line is the only place the date is said.
+  compact?: boolean;
 }) {
   const minutes = new Intl.NumberFormat("es-AR", {
     maximumFractionDigits: 2,
@@ -87,8 +101,11 @@ export function editorHeadingSummary({
   const otherDay =
     endDate && endDate !== date ? ` (${displayDate(endDate)})` : "";
   // The title often carries the date already; do not repeat it.
-  const datePrefix =
-    title && titleHasDate(title, date) ? "" : `${displayDate(date)} · `;
+  const datePrefix = compact
+    ? `${compactDate(date)} · `
+    : title && titleHasDate(title, date)
+      ? ""
+      : `${displayDate(date)} · `;
   return {
     schedule:
       totalMinutes > 0
@@ -109,6 +126,44 @@ export function editorHeadingSummary({
         : "",
     endForecast: `Finalización prevista ${endLabel}${otherDay} · ${minutes} min`,
     status: busy ? "Guardando…" : dirty ? "Cambios sin guardar" : "Guardado ✓",
+  };
+}
+/**
+ * One save/publish state for the whole editor (wireframe 24/11/2026): a single
+ * line says it, and the buttons follow it. «Guardar ahora» only matters while
+ * there is something to save; «Publicar» is the main action only while there is
+ * something to publish.
+ */
+export function editorSaveState({
+  published,
+  unpublishedChanges,
+  busy,
+  dirty,
+}: {
+  published: boolean;
+  unpublishedChanges: boolean;
+  busy: boolean;
+  dirty: boolean;
+}) {
+  const pending = !published || unpublishedChanges || dirty;
+  const chip: {
+    tone: "ok" | "warn";
+    icon: "check" | "clock" | "edit";
+    label: string;
+  } = busy
+    ? { tone: "warn", icon: "clock", label: "Guardando…" }
+    : dirty
+      ? { tone: "warn", icon: "edit", label: "Cambios sin guardar" }
+      : !published
+        ? { tone: "warn", icon: "edit", label: "Borrador · sin publicar" }
+        : unpublishedChanges
+          ? { tone: "warn", icon: "edit", label: "Cambios sin publicar" }
+          : { tone: "ok", icon: "check", label: "Publicada · todo guardado" };
+  return {
+    chip,
+    saveLabel: dirty || busy ? "Guardar ahora" : "Guardado ✓",
+    saveDisabled: busy || !dirty,
+    publishPrimary: pending,
   };
 }
 // Publishing is a separate permission from editing the draft: without it the

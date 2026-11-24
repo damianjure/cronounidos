@@ -49,6 +49,17 @@ export function composeDragListeners<
   return composed as L;
 }
 
+/** «30 min», «1,5 min» or «1 h 5 min»: the row shows the time, never a field. */
+export function durationText(seconds: number) {
+  const minutes = seconds / 60;
+  if (minutes >= 60 && Number.isInteger(minutes)) {
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    return rest ? `${hours} h ${rest} min` : `${hours} h`;
+  }
+  return `${new Intl.NumberFormat("es-AR", { maximumFractionDigits: 2 }).format(minutes)} min`;
+}
+
 export function SortableBlock({
   block,
   typeName,
@@ -66,9 +77,6 @@ export function SortableBlock({
   onSelect,
   onDelete,
   onMove,
-  onDuration,
-  onFocusDuration,
-  onBlurDuration,
 }: {
   block: EditorBlock;
   typeName?: string;
@@ -87,9 +95,6 @@ export function SortableBlock({
   /** Asks to delete; the editor decides whether to confirm first. */
   onDelete?: () => void;
   onMove: (offset: number) => void;
-  onDuration: (seconds: number) => void;
-  onFocusDuration: () => void;
-  onBlurDuration: () => void;
 }) {
   const {
     setNodeRef,
@@ -251,30 +256,10 @@ export function SortableBlock({
           </small>
         )}
       </span>
-      {header ? (
-        <span className="duration-field" aria-hidden="true" />
-      ) : (
-        <label className="duration-field">
-          <span className="visually-hidden">
-            Duración de {block.name}, minutos
-          </span>
-          <input
-            aria-label={`Duración de ${block.name}, minutos`}
-            type="number"
-            min={0}
-            max={1440}
-            step={0.5}
-            value={block.durationSeconds / 60}
-            disabled={busy}
-            onFocus={onFocusDuration}
-            onChange={(e) =>
-              onDuration(Math.round(Number(e.target.value) * 60))
-            }
-            onBlur={onBlurDuration}
-          />
-          <span>min</span>
-        </label>
-      )}
+      {/* The time is text: it is edited in the detail, one tap away. */}
+      <span className="duration-field" aria-hidden={header || undefined}>
+        {!header && durationText(block.durationSeconds)}
+      </span>
       <BlockMoveMenu
         name={block.name}
         index={index}

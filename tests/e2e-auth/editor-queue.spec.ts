@@ -96,12 +96,6 @@ for (const failure of [0, 1, 2]) {
       await expect(
         page.getByRole("button", { name: "Guardar ahora", exact: true }),
       ).toBeDisabled();
-      await expect(
-        page.getByRole("spinbutton", {
-          name: "Duración de A, minutos",
-          exact: true,
-        }),
-      ).toBeDisabled();
       await focusMove(page, "Mover B abajo");
       await focusMove(page, "Mover C arriba");
       const handle = page.getByRole("button", {

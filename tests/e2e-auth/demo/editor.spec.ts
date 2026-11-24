@@ -32,11 +32,13 @@ test("reordenar con botones recalcula y rollback restaura orden previo", async (
 test("duración recalcula hora siguiente y se revierte si falla", async ({
   page,
 }) => {
-  const duration = page.getByLabel("Duración de Prueba de sonido, minutos", {
-    exact: true,
-  });
+  // The row shows the time as text; it is edited in the detail.
+  await page.locator(".editor-block .block-select").first().click();
+  const duration = page.getByLabel("Duración (minutos)", { exact: true });
   await duration.fill("15");
-  await duration.press("Tab");
+  await page
+    .getByRole("button", { name: "Guardar ahora", exact: true })
+    .click();
   await expect(
     page.locator(".editor-block").nth(1).locator(".planned-time"),
   ).toContainText("10:15");
@@ -44,7 +46,9 @@ test("duración recalcula hora siguiente y se revierte si falla", async ({
     .getByLabel("Simular fallo al guardar para probar rollback")
     .check();
   await duration.fill("20");
-  await duration.press("Tab");
+  await page
+    .getByRole("button", { name: "Guardar ahora", exact: true })
+    .click();
   await expect(page.locator(".notice.error[role=alert]")).toContainText(
     "Fallo simulado",
   );

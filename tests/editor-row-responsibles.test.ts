@@ -56,9 +56,6 @@ const row = (b: EditorBlock, typeName?: string, list = people) =>
       onKeyboardCancel: () => {},
       onSelect: () => {},
       onMove: () => {},
-      onDuration: () => {},
-      onFocusDuration: () => {},
-      onBlurDuration: () => {},
     }),
   ).replaceAll("<!-- -->", "");
 const names = (html: string) =>

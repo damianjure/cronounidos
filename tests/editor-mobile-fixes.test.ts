@@ -21,21 +21,27 @@ it("the timezone is Buenos Aires, a choice in the editor and a fixed default in 
   expect(form).toContain('name="timezone"');
 });
 
-it("«Publicar» is not the primary button next to «Guardar ahora»", () => {
+it("«Publicar» is primary only when there is something to publish; «Guardar ahora» only while there is something to save", () => {
   const publish = [
     ...editor.matchAll(
       /<Button([^>]*)onClick=\{\(\) => void requestPublish\(\)\}/g,
     ),
   ];
   expect(publish.length).toBeGreaterThanOrEqual(2);
-  for (const m of publish) expect(m[1]).toContain('variant="outline"');
+  for (const m of publish)
+    expect(m[1]).toContain(
+      'variant={saveState.publishPrimary ? "default" : "outline"}',
+    );
   const save = [
     ...editor.matchAll(
-      /<Button([^>]*)onClick=\{\(\) => void persist\(snapshot\)\}[^>]*>\s*Guardar ahora/g,
+      /<Button([^>]*)onClick=\{\(\) => void persist\(snapshot\)\}[^>]*>\s*\{saveState\.saveLabel\}/g,
     ),
   ];
   expect(save.length).toBeGreaterThanOrEqual(2);
-  for (const m of save) expect(m[1]).not.toContain('variant="outline"');
+  for (const m of save) {
+    expect(m[1]).toContain("disabled={saveState.saveDisabled}");
+    expect(m[1]).toContain('variant={dirty ? "default" : "outline"}');
+  }
 });
 
 it("EDIT-5: crear persona reintenta con el mismo requestId y no se traga el fallo de red", () => {

@@ -6233,3 +6233,13 @@ a.directory-person-link,
 .calendar-upcoming-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
 .calendar-upcoming-head h2 { margin: 0; }
 .calendar-upcoming-head a { min-height: 44px; display: inline-flex; align-items: center; }
+
+/* Editor (24/11/2026): la duración de la fila es texto; se edita en el detalle.
+   Un solo estado de guardado en una línea, con su ícono y texto. */
+.editor-block .duration-field { font-size: var(--text-sm); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.editor-save-line { margin-top: var(--space-2); }
+/* Dentro de Preparar la línea de la pantalla ya dice la fecha: en el celular no se repite. */
+@media (max-width: 700px) {
+  .reunion-moments[data-sub] .reunion-date { display: none; }
+  .reunion-moments[data-sub] .reunion-share { margin-left: auto; }
+}
