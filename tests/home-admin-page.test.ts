@@ -242,3 +242,9 @@ it("with the meeting running, the primary action is «Abrir en vivo» and the ar
 it("without a running meeting there is no «Abrir en vivo»", async () => {
   expect(await render()).not.toContain("Abrir en vivo");
 });
+
+it("the pending-teams row in «Para vos» carries the pending chip like the others", async () => {
+  const html = await render();
+  const section = plain(html.slice(html.indexOf("Para vos")));
+  expect(section).toMatch(/1 equipo pendiente\s*Equipos\s*Pendiente/);
+});
