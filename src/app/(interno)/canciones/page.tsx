@@ -1,10 +1,10 @@
 import { appPath } from "@/lib/app-path";
 import { FlashToast } from "@/components/flash-toast";
-import { dateLabel } from "@/lib/date-label";
+import { shortDateLabel } from "@/lib/date-label";
 import Link from "next/link";
 import { requireAccess } from "@/lib/auth";
 import { songLinks } from "@/lib/media-links";
-import { ChevronDown, Music, Play, Search } from "lucide-react";
+import { Music, Play, Search } from "lucide-react";
 import { SubmitButton } from "@/components/submit-button";
 import { errorText } from "@/lib/music/errors";
 import { addLibrarySong } from "./actions";
@@ -212,7 +212,7 @@ export default async function Songs({
     `/canciones?${new URLSearchParams({ ...(q ? { q } : {}), ...(value ? { etiqueta: value } : {}) })}`;
   return (
     <>
-      <div className="page-heading">
+      <div className="page-heading page-heading-row">
         <div>
           <h1>Canciones</h1>
         </div>
@@ -290,20 +290,21 @@ export default async function Songs({
                     <small>
                       {s.artist ?? "Sin artista"}
                       {bpm ? ` · ${bpm} BPM` : ""}
-                      {played ? ` · usada ${dateLabel(played)}` : " · nunca"}
+                      {played
+                        ? ` · usada ${shortDateLabel(played)}`
+                        : " · nunca"}
                     </small>
+                    {(!s.active || !lyrics) && (
+                      <span className="song-flags">
+                        {!s.active && <span className="pill">Inactiva</span>}
+                        {!lyrics && (
+                          <span className="pill" data-tone="pending">
+                            Sin letra
+                          </span>
+                        )}
+                      </span>
+                    )}
                   </span>
-                  {!s.active && <span className="pill">Inactiva</span>}
-                  {!lyrics && (
-                    <span className="pill" data-tone="pending">
-                      Sin letra
-                    </span>
-                  )}
-                  <ChevronDown
-                    size={18}
-                    aria-hidden="true"
-                    className="song-row-chevron"
-                  />
                 </summary>
                 <div className="song-open">
                   <div className="editor-toolbar">
@@ -314,8 +315,9 @@ export default async function Songs({
                         href={l.href}
                         target="_blank"
                         rel="noopener noreferrer"
+                        aria-label={`${l.label} (se abre en otra pestaña)`}
                       >
-                        {l.label} (se abre en otra pestaña)
+                        {l.label} ↗
                       </a>
                     ))}
                     {extra.get(s.id)?.lyrics_url && (

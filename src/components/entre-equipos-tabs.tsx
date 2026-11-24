@@ -20,7 +20,9 @@ export function EntreEquiposHeader({
 }) {
   return (
     <>
-      <div className="page-heading">
+      <div
+        className={action ? "page-heading page-heading-row" : "page-heading"}
+      >
         <div>
           <h1>Entre equipos</h1>
         </div>

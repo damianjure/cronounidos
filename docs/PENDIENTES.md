@@ -752,7 +752,7 @@ Origen: los cuatro wireframes [parte 1](informes/wireframe-ui-celular-2026-11-20
 ### Cambios de pantalla ya decididos (se pueden hacer sin más preguntas)
 - [~] **Parte 1:** Inicio con filas tocables (1) (hecho 24/11); Calendario con la grilla dentro de una tarjeta, leyenda a la vista, día elegido con ficha y «Ver todas» (2, mezcla) (hecho 24/11, Fase 2); «Confirmar» como botón principal en Respuestas (3) (hecho 24/11); un solo estado de guardado y duración como texto en el editor, que se edita en el detalle (4) (hecho 24/11, Fase 2); Personas de la reunión con resumen, chip rojo y lista (6) (hecho 24/11, Fase 2); Cobertura › Puestos con colores semánticos (7) (hecho 24/11).
 - [x] **Voz principal por canción** (parte 1, pantalla 5, Fase 3) (hecho 24/11): columna, editor y acordeón en la fila. **Falta:** el OK del propietario para aplicar `20261213090000_song_lead_voice.sql` a producción, y mostrarla en «Sigue» de En vivo (Fase 4).
-- [~] **Parte 2:** Inicio del integrante (1 y 2 hechos 24/11; 3, 4, 5, 6 y 7 hechos 24/11, Fase 5a; el resto sigue) con «Tus próximas fechas» en recuadro con el día y sin la línea «Te lo pidió…» (1); pantallas 2, 3, 4 y 6 a 17 con «Mi propuesta» (9, En vivo del integrante, hecha 24/11, Fase 4); 5 (Personas), 8 (En vivo, hecha 24/11, Fase 4) y 12 (Canciones) con la mezcla.
+- [~] **Parte 2:** Inicio del integrante (1 y 2 hechos 24/11; 3, 4, 5, 6 y 7 hechos 24/11, Fase 5a; 10, 11, 12 y 13 hechos 24/11, Fase 5b; el resto sigue) con «Tus próximas fechas» en recuadro con el día y sin la línea «Te lo pidió…» (1); pantallas 2, 3, 4 y 6 a 17 con «Mi propuesta» (9, En vivo del integrante, hecha 24/11, Fase 4); 5 (Personas), 8 (En vivo, hecha 24/11, Fase 4) y 12 (Canciones) con la mezcla.
 - [~] **Parte 3:** (En vivo sin conexión hecho 24/11, Fase 4) Avisos, Disponibilidad, Registro, En vivo sin conexión y Tipos y plantillas con «Mi propuesta»; Invitaciones, Cierre e Ingresar con la mezcla.
 - [ ] **Parte 4:** las siete pantallas de cuenta y contraseña con «Mi propuesta».
 
@@ -777,6 +777,16 @@ Origen: los cuatro wireframes [parte 1](informes/wireframe-ui-celular-2026-11-20
 - [ ] **Más:** el rol de la cabecera usa el primer equipo de la persona; si pertenece a varios solo nombra uno.
 - [ ] Probar en el teléfono: Atrás de Android con una hoja de Mi cuenta abierta (el `<dialog>` nativo lo cierra en Chrome reciente), y las hojas del integrante en Equipo abierto.
 - [ ] Ajustar y correr los **E2E con sesión** que tocan Personas (`flows`, `ux-hardening`): se editaron a mano por «Filtros» plegado y la fila entera como enlace; no se corrieron.
+
+### Fase 5b, lo que quedó fuera o sin verificar (24/11/2026)
+- [ ] **Pedidos, «Me piden / Pedí yo»:** la lista (`list_requests`) no dice quién envió cada fila; «Pedí yo» es todo pedido pendiente que la persona no puede responder, así que un Admin o Producción verían ahí también pedidos ajenos. Resolverlo necesita que la lectura devuelva si lo envié yo (migración chica, con `rls-reviewer`).
+- [ ] **Pedidos, «Ya está»** (botón junto a «Responder» en el wireframe): no existe esa acción (la primera respuesta cierra el pedido); no se agregó. Tampoco la sugerencia rápida «Letras / Video / Micrófono» ni el equipo y la reunión como pastillas en «Nuevo pedido» (siguen los selectores, ahora en una hoja con la reunión más próxima primera).
+- [ ] **Pedidos, «De Multimedia»:** el wireframe nombra el equipo que pidió; la lectura solo trae la persona, y se pidió no escribir quién pidió. Se muestra «Para/A equipo · reunión».
+- [ ] **Notas, «De Música»:** igual: se muestra «Para …» y debajo la persona que la escribió.
+- [ ] **Notas, «Enviadas»:** son las que escribí y no archivé; las archivadas van a «Archivadas».
+- [ ] **Canciones:** ▶ abre el primer enlace que exista (Spotify, si no YouTube); la mezcla no definía cuál. El buscador no filtra mientras se escribe (Enter busca); falta decidir si se quiere en vivo.
+- [ ] **Contenidos:** falta «Enlace de transmisión» en la lista (hoy no se calcula) y «Anuncios» no marca obligatorio ni faltante porque no hay regla que lo diga; solo informa la cantidad.
+- [ ] Correr los **E2E con sesión** que tocan Notas, Pedidos, Canciones y Contenidos (`flows`, `ux-hardening`, `prefix`): no se corrieron.
 
 ### Decidido el 24/11/2026
 - [x] **«Ver todo» de «Para vos» en Inicio** pasa a «Ver los N pendientes ›» y abre una **lista con todo lo de «Para vos», sin el tope de 3** (respuestas, disponibilidad, programa, invitaciones, tareas y feedback). Motivo verificado: hoy «Ver todo» va a Respuestas, que solo tiene Confirmar, Disponibilidad y Feedback, y deja afuera tareas, programa e invitaciones. Cambia lo aprobado el 16/11/2026. Usa las mismas filas que Inicio, sin diseño nuevo.

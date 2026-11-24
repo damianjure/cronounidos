@@ -150,7 +150,7 @@ export default async function Contents({
   const usage = contents.usage as Record<CatalogKind, Map<string, string[]>>;
   return (
     <>
-      <div className="page-heading">
+      <div className="page-heading page-heading-row">
         <div>
           <h1>Contenidos</h1>
         </div>

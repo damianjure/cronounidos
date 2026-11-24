@@ -77,27 +77,29 @@ const mount = (rows: unknown[], feedback: unknown[] = []) => {
 };
 beforeEach(() => vi.resetAllMocks());
 
-it("Pedidos opens on «Pendientes»; «Respondidos» holds the answered ones; «Nuevo pedido» comes after", async () => {
+it("Pedidos opens where there is something pending; «Resueltos» holds the answered ones; «Nuevo pedido» is a sheet after the list", async () => {
   mount([request(1, "answered"), request(2, "pending")]);
   const out = await html(Requests({ searchParams: Promise.resolve({}) }));
   expect(out).toContain("Pedido pending 2");
   expect(out).not.toContain("Pedido answered 1");
-  expect(out.indexOf("Nuevo pedido")).toBeGreaterThan(
+  // «+ Pedido» sits by the heading and the form is a closed dialog after the list.
+  expect(out).toContain("+ Pedido");
+  expect(out.indexOf("<dialog")).toBeGreaterThan(
     out.indexOf("Pedido pending 2"),
   );
-  // The form is a closed sheet unless there is nothing else to look at.
-  expect(out).toMatch(/<details class="panel new-request"(?![^>]*\bopen\b)/);
+  expect(out).toMatch(/<dialog[^>]*id="sheet-nuevo-pedido"(?![^>]*\bopen\b)/);
   const done = await html(
-    Requests({ searchParams: Promise.resolve({ respondidos: "1" }) }),
+    Requests({ searchParams: Promise.resolve({ ver: "resueltos" }) }),
   );
   expect(done).toContain("Pedido answered 1");
   expect(done).not.toContain("Pedido pending 2");
 });
 
-it("Pedidos with an empty inbox opens the new-request sheet", async () => {
+it("Pedidos with an empty inbox says so and keeps «+ Pedido» at hand", async () => {
   mount([]);
   const out = await html(Requests({ searchParams: Promise.resolve({}) }));
-  expect(out).toMatch(/<details class="panel new-request"[^>]*\bopen\b/);
+  expect(out).toContain("Nada por ahora");
+  expect(out).toContain("+ Pedido");
 });
 
 it("Mi feedback lists what is still unanswered first", async () => {
