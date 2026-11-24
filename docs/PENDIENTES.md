@@ -744,21 +744,26 @@ Origen: los cuatro wireframes [parte 1](informes/wireframe-ui-celular-2026-11-20
 - [ ] **«Reintentar conexión»** en En vivo sin conexión (parte 3, pantalla 4): vuelve a consultar el estado de la reunión sin esperar el reintento automático. Hoy no existe ese botón.
 - [ ] **Menú ⋮ al lado de «Siguiente» en En vivo** (parte 2, pantalla 8): todos ven «Enviar mensaje» (escenario, todos o un equipo) y «Ver indicación del bloque»; Programa y Admin, además, «Ceder el control» e «Interrumpir jornada». Verificado el 24/11/2026: todo eso ya existe. «Saltar esta actividad» y «Cambiar la duración» **no existen** (los comandos de En vivo son iniciar, siguiente, siguiente parte, finalizar bloque y cerrar): quedan como ideas para después.
 - [ ] **«Sigue» con todo el subbloque** en En vivo: canciones con su voz principal y quién es responsable de la actividad (parte 2, pantalla 8), separado de «Después».
-- [ ] **«+ Asignar persona»** al pie de las Personas de la reunión (parte 1, pantalla 6), solo para quien puede asignar.
+- [x] **«+ Asignar persona»** al pie de las Personas de la reunión (parte 1, pantalla 6), solo para quien puede asignar.
 - [ ] **Ingresar en dos pasos** (parte 3, pantalla 8): primero el correo, después la contraseña; Google como botón principal. Es un paso nuevo: hoy es una sola pantalla.
 - [ ] **Recap del cierre de la reunión** (parte 3, pantalla 7): necesita datos que hoy no se agrupan en esa pantalla (desvíos y pendientes).
 - [ ] **Invitaciones a equipos** como tarjeta de pedido más lista (parte 3, pantalla 5), con la misma tarjeta que el Inicio del integrante.
 
 ### Cambios de pantalla ya decididos (se pueden hacer sin más preguntas)
-- [~] **Parte 1:** Inicio con filas tocables (1) (hecho 24/11); Calendario con la grilla dentro de una tarjeta, leyenda a la vista, día elegido con ficha y «Ver todas» (2, mezcla); «Confirmar» como botón principal en Respuestas (3) (hecho 24/11); un solo estado de guardado y duración como texto en el editor, que se edita en el detalle (4); Cobertura › Puestos con colores semánticos (7) (hecho 24/11).
+- [~] **Parte 1:** Inicio con filas tocables (1) (hecho 24/11); Calendario con la grilla dentro de una tarjeta, leyenda a la vista, día elegido con ficha y «Ver todas» (2, mezcla) (hecho 24/11, Fase 2); «Confirmar» como botón principal en Respuestas (3) (hecho 24/11); un solo estado de guardado y duración como texto en el editor, que se edita en el detalle (4) (hecho 24/11, Fase 2); Personas de la reunión con resumen, chip rojo y lista (6) (hecho 24/11, Fase 2); Cobertura › Puestos con colores semánticos (7) (hecho 24/11).
 - [~] **Parte 2:** Inicio del integrante (1 y 2 hechos 24/11, el resto sigue) con «Tus próximas fechas» en recuadro con el día y sin la línea «Te lo pidió…» (1); pantallas 2, 3, 4 y 6 a 17 con «Mi propuesta»; 5 (Personas), 8 (En vivo) y 12 (Canciones) con la mezcla.
 - [ ] **Parte 3:** Avisos, Disponibilidad, Registro, En vivo sin conexión y Tipos y plantillas con «Mi propuesta»; Invitaciones, Cierre e Ingresar con la mezcla.
 - [ ] **Parte 4:** las siete pantallas de cuenta y contraseña con «Mi propuesta».
 
 ### Por probar o verificar
-- [ ] Arrastre de filas en el editor sin agarradera visible: probar en el teléfono que siga siendo descubrible (parte 1, pantallas 4 y 5).
+- [~] Arrastre de filas en el editor (parte 1, pantallas 4 y 5): en la Fase 2 **se mantuvo la agarradera ⠿** (la que dibuja la Mi propuesta de la pantalla 4) con la pista «Arrastrá ⠿ para mover · tocá para ver»; el arrastre se probó con el puntero a 390 px. Queda decidir si de verdad se quiere sin agarradera (la Mezcla) y probarlo en el teléfono real.
 - [ ] Acordeón del bloque abierto frente al arrastre de filas (parte 1, pantalla 5): comprobar que reordenar siga siendo posible.
 - [ ] Correo de «te avisamos» al aprobar una cuenta (parte 3, pantalla 3): verificar que hoy se envía antes de prometerlo.
+
+### Fase 2, lo que quedó fuera (24/11/2026)
+- [ ] Personas de la reunión: la **foto** de cada persona (la lectura `get_meeting_staffing` no la trae; hoy iniciales) y la hora en «Dom 22/11 · 10:00» del encabezado (`loadMeetingNav` no la trae).
+- [ ] Calendario: la leyenda del wireframe dice «Principal · Equipo · Otra»; se implementó con los **tipos reales** de las reuniones del mes. Confirmar si se prefiere la clasificación fija.
+- [ ] Pruebas de navegador (E2E) de editor y calendario ajustadas a mano por el cambio de la duración (ahora en el detalle) y de «Próximas reuniones»: **no se corrieron** (una corrida pesada aparte).
 
 ### Decidido el 24/11/2026
 - [x] **«Ver todo» de «Para vos» en Inicio** pasa a «Ver los N pendientes ›» y abre una **lista con todo lo de «Para vos», sin el tope de 3** (respuestas, disponibilidad, programa, invitaciones, tareas y feedback). Motivo verificado: hoy «Ver todo» va a Respuestas, que solo tiene Confirmar, Disponibilidad y Feedback, y deja afuera tareas, programa e invitaciones. Cambia lo aprobado el 16/11/2026. Usa las mismas filas que Inicio, sin diseño nuevo.

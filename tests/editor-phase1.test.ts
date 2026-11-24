@@ -46,9 +46,6 @@ const html = renderToStaticMarkup(
     onKeyboardCancel: () => {},
     onSelect: () => {},
     onMove: () => {},
-    onDuration: () => {},
-    onFocusDuration: () => {},
-    onBlurDuration: () => {},
   }),
 );
 

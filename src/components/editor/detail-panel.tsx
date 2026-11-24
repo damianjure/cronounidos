@@ -271,6 +271,26 @@ export function DetailPanel({
                   }}
                 />
               </label>
+              {!activeHeader && (
+                <label className="field">
+                  Duración (minutos)
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    min={0}
+                    max={1440}
+                    step={0.5}
+                    value={active.durationSeconds / 60}
+                    onChange={(e) =>
+                      edit({
+                        durationSeconds: Math.round(
+                          Number(e.target.value) * 60,
+                        ),
+                      })
+                    }
+                  />
+                </label>
+              )}
               {activeFree && (
                 <label>
                   <input

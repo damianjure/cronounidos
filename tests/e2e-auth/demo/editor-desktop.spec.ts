@@ -60,9 +60,7 @@ test("selector guiado: cancelar no crea y confirmar crea con nombre y duración"
   await expect(rows).toHaveCount(5);
   await expect(rows.last()).toContainText("Mensaje del domingo");
   await expect(
-    page.getByLabel("Duración de Mensaje del domingo, minutos", {
-      exact: true,
-    }),
+    page.getByLabel("Duración (minutos)", { exact: true }),
   ).toHaveValue("12.5");
   await expect(page.getByLabel("Nombre de la actividad")).toHaveValue(
     "Mensaje del domingo",
@@ -334,7 +332,7 @@ test("controles no se superponen y opciones avanzadas es la última sección", a
       }
     await expect(row.locator(".drag-handle")).toHaveCSS("min-width", "44px");
     expect(
-      (await row.locator(".duration-field input").boundingBox())!.width,
+      (await row.locator(".duration-field").boundingBox())!.width,
     ).toBeLessThanOrEqual(64);
   }
   const sections = page.locator(

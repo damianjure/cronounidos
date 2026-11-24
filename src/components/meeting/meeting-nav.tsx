@@ -40,7 +40,7 @@ export function MeetingMoments({
     cierre: `/cronograma/${id}/cierre`,
   };
   return (
-    <div className="reunion-moments">
+    <div className="reunion-moments" data-sub={sub}>
       <div className="reunion-head">
         {nav.date && (
           <p className="muted reunion-date">

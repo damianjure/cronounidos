@@ -18,19 +18,17 @@ test("mobile: actividades en la primera pantalla y acciones fijas", async ({
   await expect(rows.first()).toBeInViewport({ ratio: 1 });
   await expect(page.locator(".editor-heading")).toHaveCount(0);
   await expect(page.locator(".editor-mobile-heading")).toContainText(
-    "18/10/2026 · 10:00–11:05 · 65 min",
+    "Dom 18/10 · 10:00–11:05 · 65 min",
   );
   const bar = page.getByRole("region", { name: "Acciones del cronograma" });
   for (const name of ["Guardar ahora", "Simular publicación"])
     await expect(bar.getByRole("button", { name, exact: true })).toBeInViewport(
       { ratio: 1 },
     );
-  // Compact row: names on the left, duration stays editable on the right.
+  // Compact row: names on the left, the duration as text on the right.
   const first = rows.first();
   const name = await first.locator(".block-select").boundingBox();
-  const duration = await first
-    .getByLabel("Duración de Prueba de sonido, minutos", { exact: true })
-    .boundingBox();
+  const duration = await first.locator(".duration-field").boundingBox();
   expect(name && duration).toBeTruthy();
   expect(duration!.x).toBeGreaterThanOrEqual(name!.x + name!.width - 1);
   // Handle and duration share the row's vertical center; time and people align.
@@ -101,17 +99,16 @@ test("mobile: barra de acciones conserva publicación confirmada y rollback", as
     "Layout específico mobile.",
   );
   const bar = page.getByRole("region", { name: "Acciones del cronograma" });
-  const duration = page.getByLabel("Duración de Prueba de sonido, minutos", {
-    exact: true,
-  });
-  await duration.fill("12");
+  await page.locator(".editor-block .block-select").first().click();
+  await page.getByLabel("Duración (minutos)", { exact: true }).fill("12");
+  await page.keyboard.press("Escape");
   await expect(page.locator(".editor-mobile-heading")).toContainText(
     "Cambios sin guardar",
   );
   await bar.getByRole("button", { name: "Guardar ahora", exact: true }).click();
-  await expect(page.locator(".editor-mobile-heading")).toContainText(
-    "Guardado ✓",
-  );
+  await expect(
+    bar.getByRole("button", { name: "Guardado ✓", exact: true }),
+  ).toBeDisabled();
   await bar
     .getByRole("button", { name: "Simular publicación", exact: true })
     .click();
@@ -122,9 +119,9 @@ test("mobile: barra de acciones conserva publicación confirmada y rollback", as
     .getByRole("button", { name: "Seguir editando", exact: true })
     .click();
   await expect(confirmation).toHaveCount(0);
-  await expect(page.locator(".editor-mobile-heading")).toContainText(
-    "Guardado ✓",
-  );
+  await expect(
+    bar.getByRole("button", { name: "Guardado ✓", exact: true }),
+  ).toBeDisabled();
 });
 test("desktop conserva barra superior y resumen", async ({ page }, info) => {
   test.skip(

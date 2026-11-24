@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { durationText } from "../src/components/editor/sortable-block";
 import {
   blockPresentation,
   countLabel,
   editorHeadingSummary,
+  compactDate,
+  editorSaveState,
   searchText,
 } from "../src/lib/editor/presentation";
 describe("presentation only: configurable types and search", () => {
@@ -130,5 +133,83 @@ describe("titleHasDate", () => {
     ).toBe(true);
     expect(titleHasDate("Reunión de oración", "2026-11-06")).toBe(false);
     expect(titleHasDate("ENP · 7 de noviembre", "2026-11-06")).toBe(false);
+  });
+});
+
+describe("editorSaveState: un solo estado de guardado", () => {
+  const base = {
+    published: true,
+    unpublishedChanges: false,
+    busy: false,
+    dirty: false,
+  };
+  it("published and saved: green, «Guardado ✓» off, Publicar not primary", () => {
+    const state = editorSaveState(base);
+    expect(state.chip).toEqual({
+      tone: "ok",
+      icon: "check",
+      label: "Publicada · todo guardado",
+    });
+    expect(state.saveLabel).toBe("Guardado ✓");
+    expect(state.saveDisabled).toBe(true);
+    expect(state.publishPrimary).toBe(false);
+  });
+  it("saved but not published yet: «Cambios sin publicar» and Publicar is primary", () => {
+    const state = editorSaveState({ ...base, unpublishedChanges: true });
+    expect(state.chip.label).toBe("Cambios sin publicar");
+    expect(state.chip.tone).toBe("warn");
+    expect(state.saveDisabled).toBe(true);
+    expect(state.publishPrimary).toBe(true);
+  });
+  it("never published: «Borrador · sin publicar» and Publicar is primary", () => {
+    const state = editorSaveState({
+      ...base,
+      published: false,
+      unpublishedChanges: true,
+    });
+    expect(state.chip.label).toBe("Borrador · sin publicar");
+    expect(state.publishPrimary).toBe(true);
+  });
+  it("unsaved edits: «Guardar ahora» is on and wins over the publication state", () => {
+    const state = editorSaveState({ ...base, dirty: true });
+    expect(state.chip.label).toBe("Cambios sin guardar");
+    expect(state.saveLabel).toBe("Guardar ahora");
+    expect(state.saveDisabled).toBe(false);
+    expect(state.publishPrimary).toBe(true);
+  });
+  it("saving: «Guardando…», the button stays off", () => {
+    const state = editorSaveState({ ...base, busy: true, dirty: true });
+    expect(state.chip.label).toBe("Guardando…");
+    expect(state.saveDisabled).toBe(true);
+  });
+});
+
+describe("la fecha se dice una vez en el celular", () => {
+  it("compactDate prints «Dom 22/11»", () => {
+    expect(compactDate("2026-11-22")).toBe("Dom 22/11");
+    expect(compactDate("2026-12-02")).toBe("Mié 02/12");
+  });
+  it("the compact schedule always carries the date, even when the title has it", () => {
+    const input = {
+      title: "Domingo 22 de noviembre",
+      date: "2026-11-22",
+      startLocalTime: "10:00",
+      endLabel: "12:17",
+      endDate: "2026-11-22",
+      totalMinutes: 137,
+      published: true,
+      busy: false,
+      dirty: false,
+    };
+    expect(editorHeadingSummary(input).schedule).toBe("10:00–12:17 · 137 min");
+    expect(editorHeadingSummary({ ...input, compact: true }).schedule).toBe(
+      "Dom 22/11 · 10:00–12:17 · 137 min",
+    );
+  });
+  it("durationText shows minutes as text", () => {
+    expect(durationText(1800)).toBe("30 min");
+    expect(durationText(90)).toBe("1,5 min");
+    expect(durationText(3900)).toBe("1 h 5 min");
+    expect(durationText(7200)).toBe("2 h");
   });
 });

@@ -6,6 +6,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### UI en el celular, Fase 2 — 24/11/2026 (rama `claude/ui-celular-fase-2-d2997f`, sin push)
+Cobertura › Calendario (mezcla), editor del Programa (un solo estado de guardado, «Publicar» principal solo con cambios sin publicar, duración como texto que se edita en el detalle, fecha una sola vez) y Preparar › Personas (resumen con chip rojo, lista de puestos con su respuesta y «+ Asignar persona» solo con permiso de puestos). Detalle y piezas usadas en [DESIGN.md](../DESIGN.md). Sin migraciones. Visto a 390 px en claro y oscuro con una cuenta de Programa contra el Supabase local; el arrastre de filas se probó con la agarradera visible. Lo que quedó fuera, en PENDIENTES.
+
 ### UI en el celular, Fase 0 y 1 — 24/11/2026 (rama `claude/ui-celular-fase-0-1-ce53c5`, sin push)
 Piezas comunes (fecha «Dom 22», chips de estado, fila tocable, tarjeta de pedido) y las pantallas de la Fase 1: Cobertura › Puestos, Respuestas › Confirmar, Inicio (integrante, responsable) y la lista de pendientes en `/inicio?pendientes=1`. Detalle en [DESIGN.md](../DESIGN.md). Sin migraciones. Pruebas de lógica y de render nuevas; el resto, ver el cierre de la rama.
 
