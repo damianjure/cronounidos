@@ -7,6 +7,7 @@ import {
   availabilityRequest,
   unavailabilityErrors,
 } from "@/lib/availability/model";
+import { pickedDays } from "@/lib/availability/calendar";
 import type { FormResult } from "@/lib/ux-forms";
 const back = (personId: unknown) =>
   `/disponibilidad?persona=${z.uuid().safeParse(personId).success ? personId : ""}`;
@@ -42,6 +43,51 @@ export async function addUnavailability(
     return { message: unavailabilityErrors[databaseError(error.message)] };
   refresh();
   // `t` makes each success a different URL, so the page can remount the form empty (CONF-14).
+  return redirect(`${url}&ok=agregado&t=${Date.now()}`);
+}
+// The calendar sends the days one by one (they are not always consecutive) and
+// one note for all of them. Each day goes through the same database rule as a
+// range of one day, so the permission check and the 180-day limit are the same.
+export async function addUnavailabilityDays(
+  _previous: FormResult,
+  form: FormData,
+): Promise<FormResult> {
+  const days = pickedDays.safeParse(form.getAll("dates").map(String));
+  const url = back(form.get("personId"));
+  if (!days.success) return { message: unavailabilityErrors.rango };
+  const checked = days.data.map((day) =>
+    availabilityRequest.safeParse({
+      personId: form.get("personId"),
+      startsOn: day,
+      endsOn: "",
+      note: String(form.get("note") ?? ""),
+    }),
+  );
+  const bad = checked.find((c) => !c.success);
+  if (bad) return { message: unavailabilityErrors.rango };
+  const access = await requireAccess();
+  if (access.state !== "approved") return redirect("/ingresar");
+  let saved = 0;
+  for (const c of checked) {
+    if (!c.success) continue;
+    const { error } = await access.client.rpc("add_unavailability", {
+      p_person: c.data.personId,
+      p_starts: c.data.startsOn,
+      p_ends: c.data.endsOn,
+      p_note: c.data.note,
+    });
+    if (error) {
+      if (saved) refresh();
+      const text = unavailabilityErrors[databaseError(error.message)];
+      return {
+        message: saved
+          ? `Se guardaron ${saved} de ${checked.length} días. ${text}`
+          : text,
+      };
+    }
+    saved += 1;
+  }
+  refresh();
   return redirect(`${url}&ok=agregado&t=${Date.now()}`);
 }
 export async function removeUnavailability(form: FormData) {

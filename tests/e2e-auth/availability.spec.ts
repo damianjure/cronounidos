@@ -63,9 +63,14 @@ select p.id||','||t.id||','||r.id from p,t,r,m;`),
   // Own availability lives in the «Disponibilidad» tab of «Avisos».
   await page.goto("/respuestas?tab=disponibilidad");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Avisos");
-  await page.getByLabel("Desde").fill(day);
-  await page.getByLabel("Nota (opcional)").fill("Viaje familiar");
-  await page.getByRole("button", { name: "Guardar días", exact: true }).click();
+  // The calendar is first; a range of dates is the folded secondary form.
+  await page.getByText("Bloquear un rango de fechas").click();
+  const range = page.locator("details.avail-range");
+  await range.getByLabel("Desde").fill(day);
+  await range.getByLabel("Nota (opcional)").fill("Viaje familiar");
+  await range
+    .getByRole("button", { name: "Guardar días", exact: true })
+    .click();
   await expect(page.getByText("Días guardados")).toBeVisible();
   await expect(page.getByText("16 de diciembre de 2029")).toBeVisible();
   await expect(page.getByText("Viaje familiar")).toBeVisible();

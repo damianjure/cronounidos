@@ -6464,3 +6464,22 @@ a.directory-person-link,
 .notice-dot { flex: none; width: var(--dot-size); height: var(--dot-size); border-radius: var(--radius-pill); background: var(--accent); }
 .tap-row.notice-plain { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; padding-block: var(--space-2); }
 .notice-group .tap-row-text > small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Disponibilidad (Fase 6, pantalla 2): calendario donde se tocan los días. */
+.avail-cal { display: grid; gap: var(--space-3); }
+.avail-cal-head { display: flex; align-items: center; justify-content: space-between; }
+.avail-cal-nav { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; border: 1px solid var(--control); border-radius: var(--radius); background: var(--panel); color: var(--text); cursor: pointer; }
+.avail-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-1); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-2); }
+.avail-cal-week { text-align: center; font-size: var(--text-xs); color: var(--muted); font-weight: var(--weight-strong); padding-block: var(--space-1); }
+.avail-cal-day { min-height: 44px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; cursor: pointer; }
+.avail-cal-day[data-today] { border-color: var(--control); }
+.avail-cal-day[data-state="picked"] { background: var(--coverage-yellow-bg); color: var(--coverage-yellow-fg); border-color: var(--warning-line); font-weight: var(--weight-bold); }
+.avail-cal-day[data-state="saved"] { background: var(--wash); color: var(--muted); text-decoration: line-through; }
+.avail-cal-day:disabled:not([data-state]) { color: var(--muted); opacity: 0.5; cursor: default; }
+.avail-cal-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); font-size: var(--text-sm); margin: 0; }
+.avail-cal-legend > span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.avail-cal-legend i { width: 14px; height: 14px; border-radius: var(--radius-sm); border: 1px solid var(--line); }
+.avail-cal-legend i[data-state="picked"] { background: var(--coverage-yellow-bg); border-color: var(--warning-line); }
+.avail-cal-legend i[data-state="saved"] { background: var(--wash); }
+.avail-cal-picked { display: grid; gap: var(--space-2); }
+.avail-range { margin-top: var(--space-3); }
