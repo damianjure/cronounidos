@@ -6,6 +6,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### UI en el celular, Fase 3 — 24/11/2026 (rama `claude/ui-celular-fase-3-25456c`, sin push)
+Voz principal por canción: migración aditiva `20261213090000_song_lead_voice.sql` (columna `block_songs.lead_person_id`, FK compuesta con `org_id`; parchea `write_editor_revision` y `editor_snapshot`; **sin aplicar a ningún Supabase real, falta el OK del propietario**) y acordeón de canciones con su voz principal en la fila del bloque (Preparar). Pruebas: `tests/song-lead-voice.test.ts` y `tests/integration/song-lead-voice.test.ts`. Detalle en [DESIGN.md](../DESIGN.md).
+
 ### UI en el celular, Fase 2 — 24/11/2026 (rama `claude/ui-celular-fase-2-d2997f`, sin push)
 Cobertura › Calendario (mezcla), editor del Programa (un solo estado de guardado, «Publicar» principal solo con cambios sin publicar, duración como texto que se edita en el detalle, fecha una sola vez) y Preparar › Personas (resumen con chip rojo, lista de puestos con su respuesta y «+ Asignar persona» solo con permiso de puestos). Detalle y piezas usadas en [DESIGN.md](../DESIGN.md). Sin migraciones. Visto a 390 px en claro y oscuro con una cuenta de Programa contra el Supabase local; el arrastre de filas se probó con la agarradera visible. Lo que quedó fuera, en PENDIENTES.
 

@@ -112,6 +112,8 @@ export const blockSchema = z.object({
   songIds: z.array(uuid).max(100),
   // Musical key per performance, by song id (e.g. "Re", "Sol#m").
   songKeys: z.record(uuid, z.string().trim().max(12)).default({}),
+  // Lead voice per performance: song id -> person id (same organization).
+  songLeads: z.record(uuid, uuid).default({}),
   announcementIds: z.array(uuid).max(100),
   messageIds: z.array(uuid).max(100),
   resourceIds: z.array(uuid).max(100),
@@ -321,6 +323,7 @@ export function emptyBlock(
     customFields: {},
     songIds: [],
     songKeys: {},
+    songLeads: {},
     announcementIds: [],
     messageIds: [],
     resourceIds: [],
@@ -557,6 +560,7 @@ export function copyForPreview(
           customFields: options.notes ? { ...b.customFields } : {},
           songIds: options.songs ? [...b.songIds] : [],
           songKeys: options.songs ? { ...b.songKeys } : {},
+          songLeads: options.songs ? { ...b.songLeads } : {},
           announcementIds: options.announcements ? [...b.announcementIds] : [],
           messageIds: options.notes ? [...b.messageIds] : [],
           resourceIds: options.resources ? [...b.resourceIds] : [],

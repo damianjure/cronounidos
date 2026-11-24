@@ -224,6 +224,26 @@ export function rowPeople(
   };
 }
 
+/** Songs of a block in order, each with its lead voice (null = none yet). */
+export function songLeadRows(
+  block: Pick<EditorBlock, "songIds" | "songLeads">,
+  songs: { id: string; name: string }[],
+  people: { id: string; name: string }[],
+) {
+  const rows = block.songIds.map((id) => {
+    const leadId = block.songLeads?.[id] ?? null;
+    return {
+      id,
+      title: songs.find((s) => s.id === id)?.name ?? "Canción sin nombre",
+      leadId,
+      leadName: leadId
+        ? (people.find((p) => p.id === leadId)?.name ?? "Persona sin nombre")
+        : null,
+    };
+  });
+  return { rows, missing: rows.filter((r) => !r.leadId).length };
+}
+
 // One line of help above the timeline; it stays visible (no stored "seen" flag).
 export const editorHintText = (mobile: boolean) =>
   mobile

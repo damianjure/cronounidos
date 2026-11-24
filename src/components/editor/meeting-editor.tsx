@@ -456,6 +456,24 @@ export function MeetingEditor({
     }));
     setMessage("");
   };
+  // Lead voice per song, set from the open row without selecting the block.
+  const setSongLead = (
+    key: string,
+    songId: string,
+    personId: string | null,
+  ) => {
+    setSnapshot((s) => ({
+      ...s,
+      blocks: s.blocks.map((b) => {
+        if (b.clientKey !== key) return b;
+        const songLeads = { ...b.songLeads };
+        if (personId) songLeads[songId] = personId;
+        else delete songLeads[songId];
+        return { ...b, songLeads };
+      }),
+    }));
+    setMessage("");
+  };
   const editSub = (
     index: number,
     patch: Partial<EditorBlock["subactivities"][number]>,
@@ -1146,6 +1164,10 @@ export function MeetingEditor({
                         )?.name
                       }
                       people={catalog.people}
+                      songs={catalog.songs}
+                      onSongLead={(songId, personId) =>
+                        setSongLead(b.clientKey, songId, personId)
+                      }
                       time={times[index]}
                       index={index}
                       count={snapshot.blocks.length}

@@ -39,7 +39,7 @@ Fila tocable entera con flecha, recuadro de fecha («Dom 22»), chips de estado 
 - Parte 1: **2 Calendario** (mezcla: grilla dentro de una tarjeta, leyenda a la vista, día elegido con ficha, «Ver todas»; «Crear reunión» solo para quien puede crearla), **4 Editor** (un solo estado de guardado, «Publicar» principal solo con cambios sin publicar, duración como texto) y **6 Personas de la reunión** (resumen con chip rojo si hay un crítico y «+ Asignar persona» al pie, solo para quien puede asignar).
 **Riesgo:** ninguno. **Se prueba en el teléfono** que el arrastre de filas siga siendo descubrible sin agarradera visible.
 
-### Fase 3: voz principal por canción
+### Fase 3: voz principal por canción (hecha 24/11/2026, rama `claude/ui-celular-fase-3-25456c`, sin PR)
 - Migración aditiva: columna nueva en `block_songs` (hoy solo tiene bloque, canción y orden). Se muestra en el bloque abierto del editor (parte 1, pantalla 5, mezcla sin hora) y queda lista para En vivo.
 **Riesgo:** datos nuevos (columna con RLS); `rls-reviewer` obligatorio y OK del propietario antes de aplicar a producción. **Se prueba** que el acordeón no impida reordenar filas.
 
