@@ -38,11 +38,11 @@ it.each(["email", "google"])(
     expect(html).not.toContain("Admin la revisa aparte");
   },
 );
-it("still explains approval to a pending account", async () => {
+it("still explains approval to a pending account, in one line", async () => {
   m.access.mockResolvedValue({ state: "pending", user: { id: "u" } });
   expect(
     renderToStaticMarkup(await Profile({ searchParams: Promise.resolve({}) })),
-  ).toContain("Admin la revisa aparte");
+  ).toContain("Admin los revisa. Podés cambiarlos después.");
 });
 it("does not freeze account-specific copy at build time", () => {
   expect(dynamic).toBe("force-dynamic");

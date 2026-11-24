@@ -75,13 +75,13 @@ it("Google: the photo block comes first, with the Google box ticked by default",
   expect(html).not.toContain("Quitar mi foto");
 });
 
-it("email: the photo is optional and comes after the fields, with no Google box", () => {
+it("email: the photo is optional and comes first (Fase 7), with no Google box", () => {
   const html = render(
     { display_name: "Nueva cuenta", profile_completed_at: null },
     "email",
   );
-  expect(html.indexOf('name="photo"')).toBeGreaterThan(
-    html.indexOf('name="birthDate"'),
+  expect(html.indexOf('name="photo"')).toBeLessThan(
+    html.indexOf('name="firstName"'),
   );
   expect(html).toContain("Foto (opcional)");
   expect(html).not.toContain("useGooglePhoto");

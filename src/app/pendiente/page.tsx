@@ -30,15 +30,19 @@ export default async function Pending({
   if (a.state === "pending" && a.membership === "suspended")
     return (
       <section className="panel auth-form pending-account">
-        <h1>Acceso suspendido</h1>
-        <p className="muted" style={{ marginTop: 16 }}>
-          Tu acceso está suspendido. Hablá con Admin.
+        <h1>Tu cuenta está suspendida</h1>
+        {a.user.email && <p className="muted">{a.user.email}</p>}
+        <p>
+          No podés entrar por ahora. Admin suspendió el acceso. Hablá con tu
+          responsable de equipo o con Admin.
         </p>
         <Link href="/" className="button button-outline">
           Ver agenda pública
         </Link>
         <LogoutForm>
-          <SubmitButton variant="outline">Cerrar sesión</SubmitButton>
+          <SubmitButton variant="ghost" className="auth-logout">
+            Cerrar sesión
+          </SubmitButton>
         </LogoutForm>
       </section>
     );
@@ -85,8 +89,33 @@ export default async function Pending({
   return (
     <section className="panel auth-form pending-account">
       <h1>Estamos revisando tu cuenta</h1>
-      <p className="muted" style={{ marginTop: 16 }}>
-        Admin tiene que aprobarla.
+      {own?.profile_completed_at && a.state === "pending" && (
+        <div className="profile-summary">
+          <Avatar
+            url={photo}
+            initials={initials(
+              own.first_name ?? "",
+              own.last_name ?? "",
+              own.display_name ?? "",
+            )}
+          />
+          <div>
+            <strong>{own.display_name}</strong>
+            <span className="muted">
+              {[a.user.email, own.phone].filter(Boolean).join(" · ")}
+            </span>
+          </div>
+          <Link href="/completar-perfil" className="auth-edit">
+            Editar
+          </Link>
+        </div>
+      )}
+      {/* One message: it does not promise an email, because approving an
+          account sends none today (see PENDIENTES, «Registro»). */}
+      <p>
+        {requested
+          ? "Admin tiene que aprobarla. Cuando lo haga, ya podés entrar."
+          : "Admin tiene que aprobarla. Pedí acceso y, cuando lo haga, ya podés entrar."}
       </p>
       {!configured || params.error === "configuracion" ? (
         <p role="status" className="form-message">
@@ -133,46 +162,18 @@ export default async function Pending({
           «Mis datos».
         </p>
       )}
-      {own?.profile_completed_at && a.state === "pending" && (
-        <div className="profile-summary">
-          <Avatar
-            url={photo}
-            initials={initials(
-              own.first_name ?? "",
-              own.last_name ?? "",
-              own.display_name ?? "",
-            )}
-          />
-          <div>
-            <strong>{own.display_name}</strong>
-            <span className="muted">
-              {[a.user.email, own.phone].filter(Boolean).join(" · ")}
-            </span>
-          </div>
-        </div>
-      )}
-      {own?.profile_completed_at && a.state === "pending" && (
-        <Link href="/completar-perfil" className="button button-outline">
-          Editar mis datos
-        </Link>
-      )}
-      {params.solicitado && (
-        <p role="status" className="form-message">
-          Solicitud registrada. Esperá la aprobación de Admin.
-        </p>
-      )}
-      {configured && (
+      {configured && !requested && (
         <form action={requestAccess}>
-          <SubmitButton disabled={requested}>
-            {requested ? "Solicitud enviada" : "Solicitar acceso"}
-          </SubmitButton>
+          <SubmitButton>Solicitar acceso</SubmitButton>
         </form>
       )}
       <Link href="/" className="button button-outline">
         Ver agenda pública
       </Link>
       <LogoutForm>
-        <SubmitButton variant="outline">Cerrar sesión</SubmitButton>
+        <SubmitButton variant="ghost" className="auth-logout">
+          Cerrar sesión
+        </SubmitButton>
       </LogoutForm>
     </section>
   );

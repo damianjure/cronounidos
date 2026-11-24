@@ -41,20 +41,25 @@ export default async function CompleteProfile({
     redirect(
       notice ? `/cuenta?equipos=${encodeURIComponent(notice)}` : "/cuenta",
     );
+  // The birthday is not needed to ask for access: it moves to «Mi cuenta». It is
+  // left out only when there is none saved, so saving never blanks a value.
+  const omitBirthDate =
+    !again && access.state !== "approved" && !data.birth_date;
   const photo = (await avatarUrls(client, [data.avatar_path])).get(
     data.avatar_path ?? "",
   );
   return (
     <section className="panel auth-form">
+      {!again && access.state !== "approved" && (
+        <p className="auth-step">Paso 1 de 2</p>
+      )}
       <h1>{again ? "Tus datos" : "Completá tus datos"}</h1>
       <p className="muted" style={{ marginTop: 12 }}>
         {again
           ? "Podés corregirlos cuando quieras."
           : access.state === "approved"
             ? "Tu cuenta ya está aprobada. Con estos datos tu equipo te encuentra más fácil."
-            : provider === "google"
-              ? "Traemos lo que Google comparte con tu permiso. Falta lo siguiente. Guardar tus datos no habilita la cuenta: Admin la revisa aparte, salvo que te hayan invitado."
-              : "Es un paso corto. Guardar tus datos no habilita la cuenta: Admin la revisa aparte, salvo que te hayan invitado."}
+            : "Admin los revisa. Podés cambiarlos después."}
       </p>
       <ProfileForm
         email={access.user.email ?? null}
@@ -62,6 +67,7 @@ export default async function CompleteProfile({
         provider={provider}
         avatarUrl={photo ?? null}
         googlePhoto={!data.avatar_path && !!googlePictureUrl(access.user)}
+        omitBirthDate={omitBirthDate}
       />
       <TeamChoice notice={notice} />
       {!again && (

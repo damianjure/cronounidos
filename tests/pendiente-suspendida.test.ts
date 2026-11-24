@@ -52,8 +52,12 @@ beforeEach(() => {
 it("a suspended account sees its own screen with no way to ask for access", async () => {
   pendingAs("suspended");
   const html = await render();
-  expect(html).toContain("Tu acceso está suspendido. Hablá con Admin.");
+  expect(html).toContain("Tu cuenta está suspendida");
+  expect(html).toContain(
+    "No podés entrar por ahora. Admin suspendió el acceso. Hablá con tu responsable de equipo o con Admin.",
+  );
   expect(html).not.toContain("Solicitar acceso");
+  expect(html).not.toContain("Pedir que revisen mi caso");
   expect(html).not.toContain("Solicitud registrada");
   expect(html).not.toContain("Solicitud enviada");
   expect(html).not.toContain("Estamos revisando tu cuenta");
@@ -66,22 +70,25 @@ it("a suspended account never claims an invitation nor is sent to the profile fo
   pendingAs("suspended");
   m.profile.mockResolvedValue({ data: { profile_completed_at: null } });
   m.claim.mockResolvedValue({ data: { approved: true } });
-  await expect(render()).resolves.toContain("Tu acceso está suspendido");
+  await expect(render()).resolves.toContain("Tu cuenta está suspendida");
   expect(m.claim).not.toHaveBeenCalled();
 });
 
 it("a stale «solicitado» mark never says a suspended account was registered", async () => {
   pendingAs("suspended");
   const html = await render({ solicitado: "1" });
-  expect(html).toContain("Tu acceso está suspendido. Hablá con Admin.");
+  expect(html).toContain("Tu cuenta está suspendida");
   expect(html).not.toContain("Solicitud registrada");
 });
 
-it("an already pending membership shows «Solicitud enviada» and no second request", async () => {
+it("an already pending membership says it once, with no second request and no dead button", async () => {
   pendingAs("pending");
   const html = await render();
-  expect(html).toContain("Solicitud enviada");
-  expect(html).toMatch(/<button[^>]*disabled[^>]*>Solicitud enviada<\/button>/);
+  expect(html).toContain(
+    "Admin tiene que aprobarla. Cuando lo haga, ya podés entrar.",
+  );
+  expect(html).not.toContain("Solicitud enviada");
+  expect(html.match(/<form/g)).toHaveLength(1); // only «Cerrar sesión»
   expect(html).not.toContain("Solicitar acceso");
   expect(html).not.toContain("Solicitud registrada");
   expect(html).toContain("Estamos revisando tu cuenta");
@@ -94,7 +101,7 @@ it.each([["none"], [undefined]] as const)(
     const html = await render();
     expect(html).toContain("Solicitar acceso");
     expect(html).not.toContain("Solicitud enviada");
-    expect(html).not.toContain("suspendido");
+    expect(html).not.toContain("suspendida");
   },
 );
 
