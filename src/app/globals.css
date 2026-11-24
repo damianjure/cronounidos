@@ -6430,3 +6430,25 @@ a.directory-person-link,
 .content-check [data-state="missing"] { color: var(--coverage-yellow-fg); font-weight: var(--weight-strong); }
 .content-check [data-state="info"] { color: var(--muted); }
 .content-check [aria-hidden] { display: inline-block; width: 1.2em; }
+
+/* Historial (Fase 5c, pantalla 14): filas con quién y cuándo, agrupadas por día. */
+.history-filters { display: grid; gap: var(--space-2); margin-block: var(--space-3); }
+.history-filters .folder-pills { margin-block: 0; }
+.history-dates { justify-self: start; gap: var(--space-2); }
+.history-count { font-size: var(--text-sm); margin-bottom: var(--space-2); }
+.history-day { margin-bottom: var(--space-4); }
+.history-day > h2 { font-size: var(--text-sm); color: var(--muted); font-weight: var(--weight-strong); margin-bottom: var(--space-2); }
+.history-day .tap-list { list-style: none; margin: 0; padding: 0 var(--space-4); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.history-row { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: var(--space-2) 0; }
+.history-row + .history-row { border-top: 1px solid var(--line); }
+.history-row > time { flex: none; color: var(--muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+
+/* Agenda pública (Fase 5c, pantalla 15): «Después» con ficha de fecha, y el acceso de servidores, chico y abajo. */
+.upcoming-later-title { font-size: var(--text-sm); color: var(--muted); font-weight: var(--weight-strong); margin-bottom: var(--space-2); }
+.agenda-signin { font-size: var(--text-sm); color: var(--muted); }
+
+/* No encontrado / sin acceso (Fase 5c, pantalla 17): ícono, título y una sola salida. */
+.empty-state-page { flex-direction: column; align-items: center; text-align: center; border-style: solid; border-color: var(--line); background: var(--panel); padding: var(--space-6) var(--space-4); font-size: var(--text-md); }
+.empty-state-page h1 { font-size: var(--text-lg); color: var(--text); }
+.state-icon { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--wash); color: var(--accent); }
+.empty-state-page .state-icon svg { color: inherit; }
