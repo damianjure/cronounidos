@@ -79,6 +79,7 @@ test("directorio conserva contexto y entradas inválidas; filtros sobreviven rel
   await page
     .getByRole("searchbox", { name: "Buscar equipo", exact: true })
     .fill(name);
+  await page.getByText("Filtros", { exact: true }).click();
   await page.getByLabel("Estado", { exact: true }).selectOption("active");
   await page.getByLabel("Orden", { exact: true }).selectOption("desc");
   expect(page.url()).not.toContain(encodeURIComponent(name));
@@ -87,6 +88,7 @@ test("directorio conserva contexto y entradas inválidas; filtros sobreviven rel
   await expect(
     page.getByRole("searchbox", { name: "Buscar equipo", exact: true }),
   ).toHaveValue(name);
+  await page.getByText("Filtros", { exact: true }).click();
   await expect(page.getByLabel("Estado", { exact: true })).toHaveValue(
     "active",
   );

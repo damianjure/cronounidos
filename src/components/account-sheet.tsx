@@ -1,0 +1,86 @@
+"use client";
+import { useId, useRef, type ReactNode } from "react";
+import { ChevronRight, X } from "lucide-react";
+
+/** Opens the `AccountSheet` dialog with that id (a native modal dialog). */
+export function OpenSheetButton({
+  target,
+  className,
+  children,
+}: {
+  target: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      className={className}
+      aria-haspopup="dialog"
+      onClick={() =>
+        (
+          document.getElementById(target) as HTMLDialogElement | null
+        )?.showModal()
+      }
+    >
+      {children}
+    </button>
+  );
+}
+
+/**
+ * «Mi cuenta» row that opens its block in a sheet with a single «Guardar».
+ * The content is rendered with the page (a closed native `<dialog>`), so the
+ * forms are the same server forms as before and nothing waits on a client load.
+ */
+export function AccountSheet({
+  id,
+  title,
+  summary,
+  icon,
+  children,
+}: {
+  id: string;
+  title: string;
+  summary?: ReactNode;
+  icon: ReactNode;
+  children: ReactNode;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const heading = useId();
+  return (
+    <li className="tap-row">
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        onClick={() => dialog.current?.showModal()}
+      >
+        <span className="tap-row-icon">{icon}</span>
+        <span className="tap-row-text">
+          <strong>{title}</strong>
+          {summary && <small>{summary}</small>}
+        </span>
+        <ChevronRight size={18} aria-hidden="true" className="tap-row-arrow" />
+      </button>
+      <dialog
+        ref={dialog}
+        id={`sheet-${id}`}
+        className="detail-sheet account-sheet"
+        aria-labelledby={heading}
+      >
+        <header className="detail-sheet-header">
+          <h2 id={heading}>{title}</h2>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Cerrar"
+            onClick={() => dialog.current?.close()}
+          >
+            <X size={20} />
+          </button>
+        </header>
+        <div className="detail-sheet-body">{children}</div>
+      </dialog>
+    </li>
+  );
+}

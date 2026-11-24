@@ -6340,3 +6340,49 @@ a.directory-person-link,
   min-height: 44px;
   width: 100%;
 }
+
+/* UI en el celular, Fase 5a (24/11/2026): «Más», cabecera propia y contadores. */
+.more-me { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: var(--space-3); margin-bottom: var(--space-3); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); text-decoration: none; }
+.more-me-text { display: flex; flex: 1; flex-direction: column; min-width: 0; line-height: var(--leading-snug); }
+.more-me-text > small { color: var(--muted); font-size: var(--text-sm); }
+.more-me .avatar, .more-me > svg:first-child { flex: none; }
+.more-count { flex: none; min-width: 22px; padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--primary-bg); color: var(--primary-text); font-size: var(--text-xs); font-weight: var(--weight-bold); text-align: center; line-height: 22px; }
+.more-in-sidebar .tap-list { margin-bottom: 0; }
+.more-signout-button { width: 100%; justify-content: center; min-height: 48px; color: var(--danger); background: var(--panel); border: 1px solid var(--line); }
+/* Mi equipo: selector de equipo y reunión como pastillas; estado segmentado. */
+.area-picker-chips { gap: var(--space-2); margin-block: var(--space-3); }
+.area-picker-chips .field { flex: 0 1 auto; }
+.area-picker-chips select { min-height: 44px; border-radius: var(--radius-pill); padding-inline: var(--space-4); background: var(--wash); max-width: 100%; }
+.area-state .area-state-choice { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: 1px solid var(--control); border-radius: var(--radius); overflow: hidden; }
+.area-state .area-state-choice > button { border: 0; border-radius: 0; min-height: 44px; padding-inline: var(--space-2); font-size: var(--text-sm); }
+.area-state .area-state-choice > button + button { border-left: 1px solid var(--control); }
+.area-state .area-state-choice > button[aria-pressed="true"] { font-weight: var(--weight-bold); }
+/* Personas (pantalla 5, mezcla): búsqueda con «Agregar» en la misma fila, pastillas con número, filas con letra. */
+.directory-bar { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); }
+.directory-bar .directory-search { flex: 1; min-width: 0; margin: 0; }
+.directory-bar .directory-add { flex: none; }
+.directory-pills { display: flex; gap: var(--space-2); overflow-x: auto; padding-bottom: var(--space-2); margin-bottom: var(--space-2); scrollbar-width: none; }
+.directory-pill { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-4); border: 1px solid var(--control); border-radius: var(--radius-pill); background: var(--panel); color: var(--text); font-size: var(--text-sm); cursor: pointer; }
+.directory-pill > span { color: var(--muted); font-weight: var(--weight-bold); }
+.directory-pill[aria-pressed="true"] { background: var(--primary-bg); color: var(--primary-text); border-color: transparent; font-weight: var(--weight-bold); }
+.directory-pill[aria-pressed="true"] > span { color: inherit; }
+.directory-filters { margin-bottom: var(--space-2); }
+.directory-list.tap-list { margin-top: var(--space-3); }
+.directory-list > li.tap-row { padding: 0; border-bottom: 0; }
+.directory-list > li.tap-row + li.tap-row { border-top: 1px solid var(--line); }
+.directory-letter { display: block; padding: var(--space-2) 0 0; color: var(--muted); font-size: var(--text-xs); font-weight: var(--weight-bold); }
+.directory-flag { color: var(--coverage-yellow-fg); font-weight: var(--weight-strong); }
+.directory-person.tap-row > .editor-fields { padding-bottom: var(--space-2); }
+.directory, .directory > .panel { min-width: 0; }
+.directory-pills { max-width: 100%; }
+.directory-person .tap-row-text { overflow-wrap: anywhere; }
+/* Equipo abierto (pantalla 6): volver, responsables aparte, fila que abre la hoja del integrante. */
+.directory-back { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; color: var(--accent); text-decoration: none; font-weight: var(--weight-strong); }
+.tap-row > button { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 44px; padding: var(--space-2) 0; background: none; border: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.team-member-group .tap-list { margin-bottom: var(--space-3); }
+/* Mi cuenta (pantalla 7): portada con foto y una hoja por bloque. */
+.account-cover { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-4); margin-bottom: var(--space-3); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.account-cover-text { display: flex; flex: 1; flex-direction: column; min-width: 0; line-height: var(--leading-snug); }
+.account-cover-text > small { color: var(--muted); overflow-wrap: anywhere; }
+.account-cover .link-action { min-height: 44px; background: none; border: 0; cursor: pointer; }
+.account-sheet .settings-row { margin-block: var(--space-3); }

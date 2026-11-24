@@ -72,7 +72,8 @@ it("«Más» groups its links under short headings, «Cuenta» last", async () =
     areas: [{ teamId: "t", name: "Media", level: "collaborator" }],
   });
   const member = await text(More());
-  expect(member).toContain("qa@cronounidos.invalid");
+  // Parte 2, pantalla 4: «Más» ya no muestra el correo.
+  expect(member).not.toContain("qa@cronounidos.invalid");
   // An Integrante reaches Personas y equipos (read-only) from «Más»; Respuestas
   // is in the bottom bar, so «Más» no longer lists it.
   expect(member).toContain('href="/personas"');

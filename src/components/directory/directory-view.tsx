@@ -5,7 +5,8 @@ import { directoryFilters, directoryFilterUrl } from "@/lib/ux-forms";
 import { useDirectorySearch } from "./use-directory-search";
 import { useSearchParams } from "next/navigation";
 import { type ReactNode } from "react";
-import { Search, ArrowLeft, X } from "lucide-react";
+import { Search, ArrowLeft, ChevronRight, X } from "lucide-react";
+import { Avatar } from "@/components/avatar";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import {
   matchesDirectory,
@@ -30,6 +31,8 @@ type TeamCard = {
   active: boolean;
   members: number;
   roles: number;
+  /** «Carla Domínguez» or «Ana, Luis»: who leads the team; empty when nobody. */
+  lead?: string;
   detail: ReactNode;
 };
 export type DirectoryViewProps = {
@@ -92,6 +95,55 @@ export function DirectoryView({
     setQuery("");
     setFilter({ state: "all", team: "", sort: "asc" });
   }
+  const teamName = new Map(teams.map((t) => [t.id, t.name]));
+  const countIn = (test: (p: PersonCard) => boolean) =>
+    people.filter(test).length;
+  const noTeam = countIn((p) => p.teamIds.length === 0);
+  const inactive = countIn((p) => !p.active);
+  const pills: {
+    key: string;
+    label: string;
+    count?: number;
+    on: boolean;
+    patch: Partial<typeof filters>;
+  }[] = [
+    {
+      key: "all",
+      label: "Todas",
+      count: people.length,
+      on: !team && state === "all",
+      patch: { team: "", state: "all" },
+    },
+    ...teams
+      .filter((t) => t.active)
+      .map((t) => ({
+        key: t.id,
+        label: t.name,
+        on: team === t.id,
+        patch: { team: t.id, state: "all" as DirectoryState },
+      })),
+    {
+      key: "none",
+      label: "Sin equipo",
+      count: noTeam,
+      on: team === "none",
+      patch: { team: "none", state: "all" },
+    },
+    {
+      key: "inactive",
+      label: "Inactivas",
+      count: inactive,
+      on: state === "inactive" && !team,
+      patch: { team: "", state: "inactive" },
+    },
+  ];
+  // The list is grouped by first letter when it runs A–Z, like a phone's
+  // contacts; Z–A keeps one flat list.
+  const letterOf = (name: string) =>
+    name
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")[0]
+      ?.toUpperCase() ?? "#";
   return (
     <div className="directory">
       {selected ? (
@@ -99,32 +151,34 @@ export function DirectoryView({
           className="panel directory-team-detail"
           aria-label={`Equipo ${selected.name}`}
         >
-          <Link className="button button-ghost" href="/personas?view=equipos">
-            <ArrowLeft size={18} />
-            Volver a equipos
+          <Link className="directory-back" href="/personas?view=equipos">
+            <ArrowLeft size={18} aria-hidden="true" />
+            Equipos
           </Link>
           <div className="section-title">
             <h2>{selected.name}</h2>
-            <span className="directory-chip">
-              {selected.active ? "Equipo activo" : "Equipo inactivo"}
-            </span>
+            {!selected.active && (
+              <span className="directory-chip">Equipo inactivo</span>
+            )}
           </div>
           <p className="muted">
-            {selected.members} integrantes visibles · {selected.roles} roles del
-            equipo
+            {selected.members}{" "}
+            {selected.members === 1 ? "integrante" : "integrantes"}
+            {selected.lead ? ` · Responsable: ${selected.lead}` : ""}
           </p>
-          <p className="muted">El rol no da permisos.</p>
           {selected.detail}
         </section>
       ) : (
         <section className="panel">
-          <div className="section-title section-title-split">
-            <h2>{initialView === "equipos" ? "Equipos" : "Personas"}</h2>
-            <div className="directory-add">
-              {initialView === "equipos" ? addTeam : addPerson}
+          {initialView === "equipos" ? (
+            <div className="section-title section-title-split">
+              <h2>Equipos</h2>
+              <div className="directory-add">{addTeam}</div>
             </div>
-          </div>
-          <div className="directory-toolbar">
+          ) : (
+            <h2 className="visually-hidden">Personas</h2>
+          )}
+          <div className="directory-bar">
             <label className="field directory-search">
               <span className="visually-hidden">
                 Buscar {initialView === "equipos" ? "equipo" : "persona"}
@@ -135,57 +189,85 @@ export function DirectoryView({
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Buscar por nombre…"
+                  placeholder={
+                    initialView === "equipos"
+                      ? "Buscar equipo…"
+                      : "Buscar persona…"
+                  }
                   maxLength={100}
                 />
               </span>
             </label>
             {initialView === "personas" && (
-              <label className="field">
-                Equipo
-                <select
-                  aria-label="Equipo"
-                  value={team}
-                  onChange={(e) => setFilter({ team: e.target.value })}
+              <div className="directory-add">{addPerson}</div>
+            )}
+          </div>
+          {initialView === "personas" && (
+            <div className="directory-pills" role="group" aria-label="Mostrar">
+              {pills.map((pill) => (
+                <button
+                  key={pill.key}
+                  type="button"
+                  className="directory-pill"
+                  aria-pressed={pill.on}
+                  onClick={() => setFilter(pill.patch)}
                 >
-                  <option value="">Todos los equipos</option>
-                  <option value="none">Sin equipo visible</option>
-                  {teams.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name}
-                    </option>
-                  ))}
+                  {pill.label}
+                  {pill.count !== undefined && <span>{pill.count}</span>}
+                </button>
+              ))}
+            </div>
+          )}
+          <details className="directory-filters">
+            <summary>Filtros</summary>
+            <div className="directory-toolbar">
+              {initialView === "personas" && (
+                <label className="field">
+                  Equipo
+                  <select
+                    aria-label="Equipo"
+                    value={team}
+                    onChange={(e) => setFilter({ team: e.target.value })}
+                  >
+                    <option value="">Todos los equipos</option>
+                    <option value="none">Sin equipo visible</option>
+                    {teams.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              <label className="field">
+                Estado
+                <select
+                  aria-label="Estado"
+                  value={state}
+                  onChange={(e) =>
+                    setFilter({ state: e.target.value as DirectoryState })
+                  }
+                >
+                  <option value="all">Todos</option>
+                  <option value="active">Activos</option>
+                  <option value="inactive">Inactivos</option>
                 </select>
               </label>
-            )}
-            <label className="field">
-              Estado
-              <select
-                aria-label="Estado"
-                value={state}
-                onChange={(e) =>
-                  setFilter({ state: e.target.value as DirectoryState })
-                }
-              >
-                <option value="all">Todos</option>
-                <option value="active">Activos</option>
-                <option value="inactive">Inactivos</option>
-              </select>
-            </label>
-            <label className="field">
-              Orden
-              <select
-                aria-label="Orden"
-                value={sort}
-                onChange={(e) => setFilter({ sort: e.target.value })}
-              >
-                <option value="asc">Nombre A–Z</option>
-                <option value="desc">Nombre Z–A</option>
-              </select>
-            </label>
-          </div>
+              <label className="field">
+                Orden
+                <select
+                  aria-label="Orden"
+                  value={sort}
+                  onChange={(e) => setFilter({ sort: e.target.value })}
+                >
+                  <option value="asc">Nombre A–Z</option>
+                  <option value="desc">Nombre Z–A</option>
+                </select>
+              </label>
+            </div>
+          </details>
           <div className="directory-list-heading">
-            <p className="muted" aria-live="polite">
+            <p className="visually-hidden" aria-live="polite">
               {resultCount} {resultCount === 1 ? "resultado" : "resultados"}
             </p>
             {(query || state !== "all" || team || sort !== "asc") && (
@@ -200,61 +282,73 @@ export function DirectoryView({
             )}
           </div>
           {initialView === "personas" ? (
-            <ul className="directory-list" aria-label="Personas del directorio">
-              {visiblePeople.map((person) => (
-                <li key={person.id} className="directory-person">
-                  <div className="directory-person-main">
-                    <span className="directory-avatar" aria-hidden="true">
-                      {person.name
-                        .split(/\s+/)
-                        .filter(Boolean)
-                        .slice(0, 2)
-                        .map((n) => n[0])
-                        .join("")}
-                    </span>
-                    <div>
-                      <Link
-                        className="directory-person-link"
-                        href={`/personas/${person.id}`}
-                      >
-                        <strong>{person.name}</strong>
-                      </Link>
-                      {person.roles.length > 0 && (
-                        <small className="muted">
-                          {person.roles.join(" · ")}
-                        </small>
-                      )}
-                      {!mobile && person.contact}
-                      {person.account && (
-                        <small className="muted">{person.account}</small>
-                      )}
-                    </div>
-                  </div>
-                  <div className="directory-tags">
-                    <span
-                      className={`directory-chip directory-status ${person.active ? "is-active" : "is-inactive"}`}
-                    >
-                      {person.active ? "Activa" : "Inactiva"}
-                    </span>
-                    {person.teamIds.length ? (
-                      person.teamIds.map((id) => {
-                        const t = teams.find((t) => t.id === id);
-                        return t ? (
-                          <Link
-                            className="directory-chip"
-                            key={id}
-                            href={`/personas?view=equipos&team=${id}`}
-                          >
-                            {t.name}
-                          </Link>
-                        ) : null;
-                      })
-                    ) : (
-                      <span className="muted">Sin equipo visible</span>
+            <ul
+              className="directory-list tap-list"
+              aria-label="Personas del directorio"
+            >
+              {visiblePeople.map((person, i) => {
+                const letter = letterOf(person.name);
+                const first =
+                  sort === "asc" &&
+                  (i === 0 || letterOf(visiblePeople[i - 1].name) !== letter);
+                const names = person.teamIds
+                  .map((id) => teamName.get(id))
+                  .filter((n): n is string => Boolean(n));
+                // «Responsable · Música» next to «Música» reads «Música · Responsable».
+                const roles = person.roles.map((r) =>
+                  names.includes(r.replace(/^Responsable · /, ""))
+                    ? "Responsable"
+                    : r,
+                );
+                const line = [...new Set([...names, ...roles])].join(" · ");
+                // Only what is not normal is announced.
+                const flags = [
+                  !person.active && "Inactiva",
+                  person.teamIds.length === 0 && "Sin equipo",
+                  person.account && person.account !== "Cuenta aprobada"
+                    ? person.account
+                    : null,
+                ].filter(Boolean);
+                return (
+                  <li key={person.id} className="directory-person tap-row">
+                    {first && (
+                      <span className="directory-letter" aria-hidden="true">
+                        {letter}
+                      </span>
                     )}
-                  </div>
-                </li>
-              ))}
+                    <Link href={`/personas/${person.id}`}>
+                      <Avatar
+                        initials={person.name
+                          .split(/\s+/)
+                          .filter(Boolean)
+                          .slice(0, 2)
+                          .map((n) => n[0])
+                          .join("")}
+                      />
+                      <span className="tap-row-text">
+                        <strong>{person.name}</strong>
+                        {(line || flags.length > 0) && (
+                          <small>
+                            {line}
+                            {flags.length > 0 && (
+                              <span className="directory-flag">
+                                {line ? " · " : ""}
+                                {flags.join(" · ")}
+                              </span>
+                            )}
+                          </small>
+                        )}
+                      </span>
+                      <ChevronRight
+                        size={18}
+                        aria-hidden="true"
+                        className="tap-row-arrow"
+                      />
+                    </Link>
+                    {!mobile && person.contact}
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <>

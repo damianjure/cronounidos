@@ -8,7 +8,6 @@ import {
 } from "@/components/directory/directory-form";
 import { TeamPanels } from "@/components/directory/team-panels";
 import { AddMembers } from "@/components/directory/add-members";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { DirectoryView } from "@/components/directory/directory-view";
 import {
@@ -24,6 +23,7 @@ import { PersonasNotices } from "@/components/personas/notices";
 import { PorAprobar } from "@/components/personas/por-aprobar";
 import { Invitaciones } from "@/components/personas/invitaciones";
 import { DeleteForm } from "@/components/directory/delete-form";
+import { TeamMemberRows } from "@/components/directory/team-member-rows";
 import { loadPorAprobar } from "@/lib/por-aprobar";
 import {
   fichaPath,
@@ -375,6 +375,14 @@ export default async function People({
                   people.some((p) => p.id === m.person_id),
               ).length,
               roles: roles.filter((r) => r.team_id === team.id).length,
+              lead: people
+                .filter((p) =>
+                  (referencesOfPerson.get(p.id) ?? []).some(
+                    (r) => r.label === `Responsable · ${team.name}`,
+                  ),
+                )
+                .map((p) => `${p.first_name} ${p.last_name}`)
+                .join(", "),
               detail: (
                 <TeamPanels
                   key={params.section === "roles" ? "roles" : "members"}
@@ -396,50 +404,46 @@ export default async function People({
                   members={
                     <section className="directory-team-section">
                       <h3>Integrantes</h3>
-                      <ul className="directory-list">
-                        {members
+                      <TeamMemberRows
+                        items={members
                           .filter((entry) => entry.team_id === team.id)
-                          .map((entry) => {
+                          .flatMap((entry) => {
                             const person = people.find(
                               (p) => p.id === entry.person_id,
                             );
-                            if (!person) return null;
-                            return (
-                              <li
-                                key={entry.id}
-                                className="directory-team-member"
-                              >
-                                <span>
-                                  <Link href={`/personas/${person.id}`}>
-                                    <strong>
-                                      {person.first_name} {person.last_name}
-                                    </strong>
-                                  </Link>
-                                  <small className="muted">
-                                    {functions
-                                      .filter(
-                                        (f) =>
-                                          f.team_id === team.id &&
-                                          f.person_id === person.id,
-                                      )
+                            if (!person) return [];
+                            const name = `${person.first_name} ${person.last_name}`;
+                            const mine = functions.filter(
+                              (f) =>
+                                f.team_id === team.id &&
+                                f.person_id === person.id,
+                            );
+                            return [
+                              {
+                                id: entry.id,
+                                personId: person.id,
+                                name,
+                                initials: `${person.first_name[0] ?? ""}${person.last_name[0] ?? ""}`,
+                                functions: [
+                                  ...new Set(
+                                    mine
                                       .map(
                                         (f) =>
                                           roles.find((r) => r.id === f.role_id)
                                             ?.name,
                                       )
-                                      .filter(Boolean)
-                                      .join(" · ") ||
-                                      "Integrante sin funciones habituales"}
-                                  </small>
-                                  {!person.active && (
-                                    <small className="muted">
-                                      Persona inactiva
-                                    </small>
-                                  )}
-                                </span>
-                                {can(team.id, "assign") && (
-                                  <details>
-                                    <summary>Gestionar integrante</summary>
+                                      .filter((n): n is string => Boolean(n)),
+                                  ),
+                                ].join(" · "),
+                                responsible: (
+                                  referencesOfPerson.get(person.id) ?? []
+                                ).some(
+                                  (r) =>
+                                    r.label === `Responsable · ${team.name}`,
+                                ),
+                                inactive: !person.active,
+                                manage: can(team.id, "assign") ? (
+                                  <>
                                     <TeamFunctionsForm
                                       teamId={team.id}
                                       personId={person.id}
@@ -448,13 +452,7 @@ export default async function People({
                                           r.team_id === null ||
                                           r.team_id === team.id,
                                       )}
-                                      selected={functions
-                                        .filter(
-                                          (f) =>
-                                            f.team_id === team.id &&
-                                            f.person_id === person.id,
-                                        )
-                                        .map((f) => f.role_id)}
+                                      selected={mine.map((f) => f.role_id)}
                                     />
                                     <ConfirmForm
                                       action={removeTeamMember}
@@ -481,12 +479,12 @@ export default async function People({
                                         {REMOVE_FROM_TEAM_NOTE}
                                       </p>
                                     </ConfirmForm>
-                                  </details>
-                                )}
-                              </li>
-                            );
+                                  </>
+                                ) : null,
+                              },
+                            ];
                           })}
-                      </ul>
+                      />
                       {!teamHasVisiblePerson.has(team.id) && (
                         <p className="muted">
                           Sin integrantes visibles para tu cuenta.

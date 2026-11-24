@@ -24,10 +24,10 @@ export function AreaPicker({
   const apply = (event: React.ChangeEvent<HTMLSelectElement>) =>
     event.currentTarget.form?.requestSubmit();
   return (
-    <form method="get" className="area-picker">
+    <form method="get" className="area-picker area-picker-chips">
       {areas.length > 1 && (
         <label className="field">
-          Equipo
+          <span className="sr-only">Equipo</span>
           <select
             name="area"
             defaultValue={area}
@@ -43,7 +43,7 @@ export function AreaPicker({
         </label>
       )}
       <label className="field">
-        Reunión
+        <span className="sr-only">Reunión</span>
         <select
           name="meeting"
           defaultValue={meeting}
