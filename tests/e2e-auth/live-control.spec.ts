@@ -165,7 +165,7 @@ commit;`,
     await expect(panel).toContainText("Tenés el control del vivo.");
 
     // Releasing leaves nobody in control; the other operator takes it.
-    // Release is distinct from the directed "Ceder a" handoff selector.
+    // Release is distinct from the directed «Ceder el control» handoff (⋮ menu).
     await panel
       .getByRole("button", { name: "Soltar el control", exact: true })
       .click();

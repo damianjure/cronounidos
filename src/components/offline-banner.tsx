@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import { useReachability } from "@/lib/connectivity";
 
 const STAMP_KEY = "cronounidos:last-online";
@@ -48,6 +49,8 @@ export function OfflineBanner() {
     () => true,
   );
   const reachable = useReachability() === "reachable";
+  // En vivo draws its own, single amber notice with «Reintentar conexión».
+  const inLive = /^\/en-vivo\//.test(usePathname() ?? "");
   const raw = useSyncExternalStore(subscribe, readStamp, () => null);
   const stamp = raw ? Number(raw) : null;
   // The last moment the app was seen online is the age of the copy on screen.
@@ -60,7 +63,7 @@ export function OfflineBanner() {
     const refresh = window.setInterval(writeStamp, 60_000);
     return () => window.clearInterval(refresh);
   }, [connected]);
-  if (connected) return null;
+  if (connected || inLive) return null;
   return (
     <p className="offline-banner" role="status">
       <strong>

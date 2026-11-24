@@ -1,16 +1,15 @@
 "use client";
 import { newestOnly } from "@/lib/live/newest-only";
-import { STALE_MESSAGE, clearStale, useReachability } from "@/lib/connectivity";
+import {
+  STALE_MESSAGE,
+  clearStale,
+  recheckConnection,
+  useReachability,
+} from "@/lib/connectivity";
 import { TakeControl } from "@/components/live/take-control";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  AlertTriangle,
-  EllipsisVertical,
-  Eye,
-  LogOut,
-  Monitor,
-} from "lucide-react";
+import { AlertTriangle, Eye, LogOut, Monitor } from "lucide-react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
 import { useBackDismiss } from "@/components/ui/use-back-dismiss";
@@ -64,6 +63,11 @@ import { StageControls } from "./stage-controls";
 import { StageMessage } from "./stage-message";
 import { InterruptionPanel } from "./interruption-panel";
 import { LiveMessageComposer } from "./live-message-composer";
+import { LiveActionsMenu } from "./live-actions-menu";
+import { LiveDialog } from "./live-dialog";
+import { useBlockSongs } from "./use-block-songs";
+import { closeWarning, liveMenu, type LiveMenuAction } from "@/lib/live/menu";
+import { responsibleNames } from "@/lib/live/songs";
 import { useWakeLock } from "./use-wake-lock";
 import {
   applyLiveChanges,
@@ -97,6 +101,10 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const [message, setMessage] = useState("");
   const [accessDenied, setAccessDenied] = useState(false);
   const [pending, setPending] = useState(false);
+  // When the last read worked: what an offline screen says it is showing.
+  const [lastSyncAt, setLastSyncAt] = useState(() => Date.now());
+  const [retrying, setRetrying] = useState(false);
+  const [retryNote, setRetryNote] = useState("");
   const [readOnline, setOnline] = useState(true);
   // The heartbeat notices a dead server in ~10 s; reads alone take 45 s.
   const reachable = useReachability() === "reachable";
@@ -144,6 +152,10 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const [interruptChoice, setInterruptChoice] = useState<
     "finish" | "interrupt"
   >("interrupt");
+  // Dialog opened from the ⋮ menu (one at a time).
+  const [dialog, setDialog] = useState<
+    "message" | "note" | "handover" | "interrupt" | "close" | null
+  >(null);
   const stageDialog = useRef<HTMLDialogElement>(null);
   const stageTrigger = useRef<HTMLButtonElement>(null);
   const screenAwake = useWakeLock(snapshot?.status === "running");
@@ -165,6 +177,8 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
   const supabase = useRef<ReturnType<typeof browserClient> | null>(null);
   const realtimeOk = useRef(false);
   const lastRead = useRef(0);
+  // Whether the latest read worked: «Reintentar conexión» reports it.
+  const lastReadOk = useRef(true);
   // Pilot diagnostics: when this screen lost the network or went to the
   // background, so the next successful read can report how long it took.
   // True while the red banner comes from a failed READ: the next good read
@@ -195,6 +209,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
     const previous = latest.current;
     latest.current = next;
     setSnapshot(next);
+    setLastSyncAt(Date.now());
     const local = performance.now();
     const server = Date.parse(next.serverNow) + (local - started) / 2;
     const drift = driftMs(reference.current, local, server);
@@ -250,6 +265,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
               }),
             };
       if (!isCurrent()) return;
+      lastReadOk.current = result.ok;
       apply(result, started);
       if (!result.ok) readFailureShown.current = true;
       else if (mounted.current) {
@@ -351,6 +367,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       // Keep the latest connectivity state instead of reviving stale controls.
       if (result.ok && mounted.current) setOnline(navigator.onLine);
     } catch {
+      lastReadOk.current = false;
       disconnectedAt.current ??= performance.now();
       if (mounted.current && isCurrent()) {
         setOnline(false);
@@ -580,6 +597,23 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       if (mounted.current) setPending(false);
     }
   }
+  // «Reintentar conexión»: ask the server again now, without waiting for the
+  // next automatic read.
+  async function retryConnection() {
+    if (retrying) return;
+    setRetrying(true);
+    setRetryNote("");
+    try {
+      await recheckConnection();
+      await refresh();
+      if (!navigator.onLine || !lastReadOk.current)
+        setRetryNote(
+          "Todavía no hay conexión. Probá de nuevo en unos segundos.",
+        );
+    } finally {
+      if (mounted.current) setRetrying(false);
+    }
+  }
   async function handOver(userId: string) {
     if (pending || !online || !userId) return;
     await act(() => handOverLive(initial.meetingId, userId));
@@ -697,6 +731,20 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
       () => setCloseDayAck(false),
     );
   }
+  function chooseMenuAction(action: LiveMenuAction) {
+    if (action === "sync") void refresh();
+    else if (action === "finish_block") void operate("finish_block");
+    else if (action === "handover") {
+      loadCandidates(readLiveCandidates, setCandidates);
+      setDialog("handover");
+    } else setDialog(action);
+  }
+  // Same rule liveFocus uses for «Sigue»: first activity still pending.
+  const nextBlockId =
+    snapshot && snapshot.status !== "finished"
+      ? (snapshot.blocks.find((b) => b.status === "pending")?.id ?? null)
+      : null;
+  const blockSongs = useBlockSongs(nextBlockId ? [nextBlockId] : []);
   if (!snapshot) {
     if (accessDenied)
       return (
@@ -796,6 +844,28 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
     relay,
     relay && relayReadAt ? now - relayReadAt : 0,
   );
+  const menu = liveMenu({
+    canLead: snapshot.canLead,
+    holdsControl: Boolean(control?.isMe),
+    canRequestInterruption: interrupted.canRequest,
+    canClose: canStartClose,
+    running: snapshot.status === "running",
+    allDone,
+  });
+  const nextSongs = next ? (blockSongs[next.id] ?? []) : [];
+  const nextResponsible = next ? responsibleNames(next.people) : [];
+  // After «Sigue»: what is still to come, apart and lighter.
+  const after = next
+    ? timing.blocks.filter((b) => b.status === "pending" && b.id !== next.id)
+    : [];
+  const notes = [
+    active?.liveNote && {
+      tag: "Ahora",
+      name: active.name,
+      text: active.liveNote,
+    },
+    next?.liveNote && { tag: "Sigue", name: next.name, text: next.liveNote },
+  ].filter(Boolean) as { tag: string; name: string; text: string }[];
   const nextAll = next ? blockPeople(next) : [];
   const nextPeople = next && peopleSummary(nextAll);
   const pendingAnswers = snapshot.confirmations
@@ -912,7 +982,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           >
             <span className="live-sync-dot" aria-hidden="true" />
             {!online
-              ? "Sin conexión: lectura estimada. Operaciones deshabilitadas."
+              ? "Sin conexión"
               : realtime
                 ? "En línea"
                 : "Actualización cada 10 s"}
@@ -951,7 +1021,33 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
           </Link>
         </div>
       </div>
-      {message && (
+      {!online && (
+        <section
+          className="live-offline"
+          role="status"
+          aria-label="Sin conexión"
+          data-testid="live-offline"
+        >
+          <p>
+            <strong>
+              Sin conexión · lo que ves es de las{" "}
+              {timeLabel(lastSyncAt, snapshot.timezone)}.
+            </strong>{" "}
+            {snapshot.canOperate && !finished
+              ? "No podés avanzar hasta volver a conectarte."
+              : "Se actualiza sola cuando vuelva la conexión."}
+          </p>
+          <Button
+            variant="outline"
+            disabled={retrying}
+            onClick={() => void retryConnection()}
+          >
+            {retrying ? "Consultando…" : "Reintentar conexión"}
+          </Button>
+          {retryNote && <p role="status">{retryNote}</p>}
+        </section>
+      )}
+      {message && online && (
         <p role="alert" className="notice error">
           {message}
         </p>
@@ -987,6 +1083,7 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             {!(waiting && next) && (
               <section
                 className="panel live-card live-now"
+                data-stale={!online || undefined}
                 data-active={!!active || undefined}
                 data-overtime={overtime || undefined}
                 data-free={focus.free || undefined}
@@ -1069,8 +1166,11 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                     </p>
                     {/* Each fact wraps as a unit so a label never strands from its value. */}
                     <p className="live-timer-caption">
-                      <span>{overtime ? "de más" : "quedan"}</span> ·{" "}
-                      <span>plan {minutesLabel(active.durationSeconds)}</span> ·{" "}
+                      <span>
+                        {!online ? "estimado" : overtime ? "de más" : "quedan"}
+                      </span>{" "}
+                      · <span>plan {minutesLabel(active.durationSeconds)}</span>{" "}
+                      ·{" "}
                       <span>
                         transcurrido {durationLabel(active.elapsedSeconds)}
                       </span>
@@ -1157,6 +1257,29 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                   {nextTag} · {nextWhen}
                 </p>
                 <h2>{nextName}</h2>
+                <p className="live-next-meta">
+                  {minutesLabel(next.durationSeconds)}
+                  {nextResponsible.length > 0 &&
+                    ` · Responsable: ${nextResponsible.join(", ")}`}
+                </p>
+                {nextSongs.length > 0 && (
+                  <ol className="live-songs" aria-label="Canciones">
+                    {nextSongs.map((song) => (
+                      <li key={song.songId}>
+                        <span className="live-song-title">{song.title}</span>
+                        {song.hasLead !== null && (
+                          <span
+                            className="live-song-lead"
+                            data-empty={!song.hasLead || undefined}
+                          >
+                            {song.leadName ??
+                              (song.hasLead ? "Voz asignada" : "Sin voz")}
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ol>
+                )}
                 {waiting && (
                   <p
                     className="live-planned-start"
@@ -1201,12 +1324,6 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                     )}
                   </div>
                 )}
-                {next.liveNote && (
-                  <div className="live-note">
-                    <h3>Indicación para en vivo</h3>
-                    <p>{next.liveNote}</p>
-                  </div>
-                )}
                 {next.parts.length > 0 && (
                   <div className="live-parts">
                     <h3>Partes</h3>
@@ -1248,6 +1365,22 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 })}
               </section>
             )}
+            {after.length > 0 && (
+              <section className="live-after-list" aria-label="Después">
+                <h2>Después</h2>
+                <ol>
+                  {after.map((b) => (
+                    <li key={b.id}>
+                      <time>{clock(b.estimatedStart)}</time>
+                      <span>
+                        {b.kind === "free" ? freeTimeLabel(b.name) : b.name}
+                        <small> · {minutesLabel(b.durationSeconds)}</small>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
             {focus.last && (
               <section
                 className="panel live-card live-after"
@@ -1265,15 +1398,6 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
             <p className="notice live-stage-message" role="status">
               Mensaje en escenario: «{snapshot.stageMessage.body}»
             </p>
-          )}
-          {operating && (
-            <LiveMessageComposer
-              meetingId={snapshot.meetingId}
-              teams={snapshot.messageTeams}
-              stageMessage={snapshot.stageMessage?.body ?? null}
-              disabled={!online}
-              onChange={() => void refresh()}
-            />
           )}
         </div>
         <div className="live-side">
@@ -1381,36 +1505,6 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 >
                   Soltar el control
                 </Button>
-                <details className="live-handover">
-                  <summary className="button button-outline">Ceder a…</summary>
-                  <label className="field">
-                    Persona que recibe el control
-                    <select
-                      defaultValue=""
-                      disabled={pending || !online}
-                      onFocus={() =>
-                        loadCandidates(readLiveCandidates, setCandidates)
-                      }
-                      onChange={(e) => void handOver(e.target.value)}
-                    >
-                      <option value="" disabled>
-                        Elegir quién recibe
-                      </option>
-                      {candidates
-                        .filter((c) => c.name)
-                        .map((c) => (
-                          <option key={c.userId} value={c.userId}>
-                            {c.detail ? `${c.name} · ${c.detail}` : c.name}
-                          </option>
-                        ))}
-                    </select>
-                    {candidateError && (
-                      <span role="alert" className="muted">
-                        {candidateError}
-                      </span>
-                    )}
-                  </label>
-                </details>
               </>
             )
           )}
@@ -1694,59 +1788,17 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
         )}
       {operating && (
         <section className="live-actionbar" aria-label="Acciones en vivo">
-          <details className="live-more" data-menu>
-            <summary aria-label="Más acciones">
-              <EllipsisVertical size={20} aria-hidden="true" />
-            </summary>
-            <div className="live-more-content">
-              {snapshot.status === "running" && (
-                <Button
-                  variant="outline"
-                  disabled={pending || !online || !active}
-                  onClick={() => void operate("finish_block")}
-                >
-                  Finalizar actividad sin avanzar
-                </Button>
-              )}
-              <Button
-                variant="outline"
-                disabled={pending || !online}
-                onClick={() => void refresh()}
-              >
-                Sincronizar ahora
-              </Button>
-              {requestInterruption}
-              {snapshot.status === "running" && canStartClose && !allDone && (
-                <details>
-                  <summary>Cerrar reunión</summary>
-                  <p>
-                    El cierre es irreversible.{" "}
-                    {active
-                      ? `La actividad en curso («${active.name}») terminará ahora, a la hora del cierre. `
-                      : ""}
-                    Las actividades aún pendientes quedarán sin ejecutar. El
-                    feedback se programará desde el cierre efectivo, no desde la
-                    hora prevista.
-                  </p>
-                  <label className="live-close-confirm">
-                    <input
-                      type="checkbox"
-                      checked={closeAcknowledged}
-                      onChange={(e) => setCloseAcknowledged(e.target.checked)}
-                    />{" "}
-                    Confirmo el cierre definitivo de la reunión.
-                  </label>
-                  <Button
-                    variant="outline"
-                    disabled={pending || !online || !closeAcknowledged}
-                    onClick={() => void operate("close")}
-                  >
-                    Cerrar reunión definitivamente
-                  </Button>
-                </details>
-              )}
-            </div>
-          </details>
+          <LiveActionsMenu
+            everyone={menu.everyone}
+            leaders={menu.leaders}
+            more={menu.more}
+            disabled={(action) =>
+              action === "message" || action === "note"
+                ? action === "message" && !online
+                : !online || pending || (action === "finish_block" && !active)
+            }
+            onSelect={chooseMenuAction}
+          />
           {allDone && canStartClose && (
             <details>
               <summary className="button button-primary">
@@ -1804,11 +1856,125 @@ export function LiveConsole({ initial }: { initial: LiveSnapshot }) {
                 Iniciar reunión
               </Button>
             )
+          ) : !online && advance ? (
+            <Button disabled>Esperando conexión…</Button>
           ) : (
             advance
           )}
         </section>
       )}
+      <LiveDialog
+        open={dialog === "message"}
+        title="Enviar mensaje"
+        onClose={() => setDialog(null)}
+      >
+        {operating && (
+          <LiveMessageComposer
+            meetingId={snapshot.meetingId}
+            teams={snapshot.messageTeams}
+            stageMessage={snapshot.stageMessage?.body ?? null}
+            disabled={!online}
+            onChange={() => void refresh()}
+          />
+        )}
+      </LiveDialog>
+      <LiveDialog
+        open={dialog === "note"}
+        title="Indicación del bloque"
+        onClose={() => setDialog(null)}
+      >
+        {notes.length > 0 ? (
+          notes.map((note) => (
+            <div key={note.tag} className="live-note">
+              <h3>
+                {note.tag} · {note.name}
+              </h3>
+              <p>{note.text}</p>
+            </div>
+          ))
+        ) : (
+          <p className="muted">
+            Ni la actividad en curso ni la que sigue tienen indicación para en
+            vivo.
+          </p>
+        )}
+      </LiveDialog>
+      <LiveDialog
+        open={dialog === "handover"}
+        title="Ceder el control"
+        description="La persona que elijas recibe el control del vivo cuando lo acepte. Hasta entonces lo seguís teniendo vos."
+        onClose={() => setDialog(null)}
+      >
+        <label className="field">
+          Persona que recibe el control
+          <select
+            defaultValue=""
+            disabled={pending || !online}
+            onChange={(e) => {
+              void handOver(e.target.value);
+              setDialog(null);
+            }}
+          >
+            <option value="" disabled>
+              Elegir quién recibe
+            </option>
+            {candidates
+              .filter((c) => c.name)
+              .map((c) => (
+                <option key={c.userId} value={c.userId}>
+                  {c.detail ? `${c.name} · ${c.detail}` : c.name}
+                </option>
+              ))}
+          </select>
+          {candidateError && (
+            <span role="alert" className="muted">
+              {candidateError}
+            </span>
+          )}
+        </label>
+      </LiveDialog>
+      <LiveDialog
+        open={dialog === "interrupt"}
+        title="Interrumpir jornada"
+        description="La jornada se detiene y se avisa a las personas asignadas. Se conservan las actividades realizadas y sus tiempos; las que no empezaron quedan como no realizadas. Si otra persona controla el vivo, primero se le pregunta si la actividad en curso terminó o se interrumpió."
+        onClose={() => setDialog(null)}
+      >
+        <Button
+          variant="outline"
+          disabled={pending || !online}
+          onClick={() => {
+            void interrupt("request");
+            setDialog(null);
+          }}
+        >
+          Pedir la interrupción
+        </Button>
+      </LiveDialog>
+      <LiveDialog
+        open={dialog === "close"}
+        title="Cerrar reunión"
+        description={closeWarning(active?.name ?? null)}
+        onClose={() => setDialog(null)}
+      >
+        <label className="live-close-confirm">
+          <input
+            type="checkbox"
+            checked={closeAcknowledged}
+            onChange={(e) => setCloseAcknowledged(e.target.checked)}
+          />{" "}
+          Confirmo el cierre definitivo de la reunión.
+        </label>
+        <Button
+          variant="outline"
+          disabled={pending || !online || !closeAcknowledged}
+          onClick={() => {
+            setDialog(null);
+            void operate("close");
+          }}
+        >
+          Cerrar reunión definitivamente
+        </Button>
+      </LiveDialog>
       {stage && (
         <dialog
           ref={stageDialog}

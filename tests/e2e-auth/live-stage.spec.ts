@@ -131,6 +131,10 @@ test("en vivo: vista escenario, 24 h, desvío legible y pantalla encendida", asy
     exact: true,
   });
   // A message to the stage from the console, shown until removed.
+  await page.getByRole("button", { name: "Más acciones", exact: true }).click();
+  await page
+    .getByRole("menuitem", { name: "Enviar mensaje", exact: true })
+    .click();
   await page.locator("details.live-compose > summary").click();
   await page.getByRole("button", { name: "Ir cerrando", exact: true }).click();
   await expect(

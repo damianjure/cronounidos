@@ -22,17 +22,17 @@ function sql(query: string) {
     { encoding: "utf8" },
   ).trim();
 }
-// "Más acciones" holds the secondary live controls; open it only if closed.
+// "Más acciones" (the ⋮ beside «Siguiente», a Radix menu) holds the secondary
+// live controls.
 async function openMore(page: import("@playwright/test").Page) {
   const actions = page.getByRole("region", {
     name: "Acciones en vivo",
     exact: true,
   });
   await expect(actions).toHaveCount(1);
-  const more = actions.locator("details.live-more");
-  await expect(more).toHaveCount(1);
-  if (!(await more.evaluate((d) => (d as HTMLDetailsElement).open)))
-    await more.locator(":scope > summary").click();
+  await actions
+    .getByRole("button", { name: "Más acciones", exact: true })
+    .click();
 }
 
 test("feedback: scheduler real, aviso propio, respuesta y privacidad administrativa", async ({
@@ -128,7 +128,9 @@ test("feedback: scheduler real, aviso propio, respuesta y privacidad administrat
   );
   // Close through the normal authorized operator UI, not by fabricating a state.
   await openMore(page);
-  await page.getByText("Cerrar reunión", { exact: true }).click();
+  await page
+    .getByRole("menuitem", { name: "Cerrar reunión", exact: true })
+    .click();
   await page.getByRole("checkbox").check();
   await page
     .getByRole("button", {

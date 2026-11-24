@@ -51,11 +51,8 @@ it("R-7: the controller still gets both answers", () => {
   expect(html).toContain("Se interrumpió");
 });
 
-it("R-7/R-8: the panel keeps room for the fixed bar and the menu rows share one outline", () => {
+it("R-7: the panel keeps room for the fixed bar", () => {
   expect(cssValue(".live-interruption", "scroll-margin-bottom")).toContain(
     "180px",
   );
-  expect(
-    cssValue(".live-more-content > details > summary", "border"),
-  ).toContain("var(--control)");
 });

@@ -13,7 +13,7 @@ it("the activity detail menu does not reorder: moving is by drag handle only", (
 it("every «more actions» trigger uses the vertical three dots", () => {
   for (const path of [
     "src/components/overflow-menu.tsx",
-    "src/components/live/live-console.tsx",
+    "src/components/live/live-actions-menu.tsx",
     "src/components/editor/meeting-editor.tsx",
     "src/components/editor/detail-panel.tsx",
     "src/components/shell.tsx",
