@@ -6517,3 +6517,23 @@ a.directory-person-link,
 .recap-bar > span { display: block; background: var(--accent); }
 .recap-bar > span[data-over] { background: var(--coverage-yellow-fg); }
 .recap-notes li { display: flex; flex-direction: column; }
+
+/* Fase 7 · registro, ingreso y cuenta: pasos, ayudas y barra de acción. */
+.auth-back { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; font-size: var(--text-sm); color: var(--muted); }
+.auth-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.auth-show { padding: 0; min-height: 24px; border: 0; background: none; color: var(--accent); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-strong); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; justify-self: start; }
+.auth-form input[readonly] { background: var(--wash); }
+.auth-rules { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; font-weight: var(--weight-regular, 400); color: var(--muted); }
+.auth-rules li { display: inline-flex; align-items: center; gap: var(--space-1); }
+.auth-rules li[data-ok] { color: var(--accent); }
+.auth-help { font-size: var(--text-sm); text-decoration: underline; text-underline-offset: 3px; }
+.auth-actions { display: grid; gap: var(--space-3); }
+.auth-actions.bar { position: sticky; bottom: 0; padding-block: var(--space-3); background: var(--panel); }
+.auth-form .form-message:focus { outline: none; }
+.auth-form .form-message a { text-decoration: underline; text-underline-offset: 3px; }
+.auth-logout { color: var(--danger); justify-self: center; }
+.profile-summary .auth-edit { margin-left: auto; font-size: var(--text-sm); text-decoration: underline; text-underline-offset: 3px; }
+.auth-step { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-strong); color: var(--muted); }
+.auth-links .muted { text-decoration: none; }
+.auth-links .muted a { text-decoration: underline; text-underline-offset: 4px; }
+.auth-form form + .muted { margin-top: var(--space-4); }

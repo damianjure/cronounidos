@@ -50,6 +50,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
     "/registro",
     "/recuperar",
     "/actualizar-clave",
+    // The one-time link page: a single action, no «Ingresar» competing with it.
+    "/confirmar-enlace",
     // After signing out the internal menu has nothing to offer.
     "/salida",
   ].includes(path);

@@ -1,5 +1,4 @@
 import { test, expect } from "../helpers/local-browser";
-import { expectRequiredMarked } from "./required-fields";
 import AxeBuilder from "@axe-core/playwright";
 test("agenda pública y navegación sin desbordes", async ({
   page,
@@ -153,6 +152,7 @@ test("manifiesto, íconos, service worker y offline sin datos privados", async (
 test("login/registro con etiquetas y aviso sin backend", async ({ page }) => {
   await page.goto("/ingresar");
   await page.getByLabel("Correo electrónico").fill("persona@example.invalid");
+  await page.getByRole("button", { name: "Continuar con mi correo" }).click();
   await page
     .getByLabel("Contraseña", { exact: true })
     .fill("clave-ficticia-segura");
@@ -162,17 +162,18 @@ test("login/registro con etiquetas y aviso sin backend", async ({ page }) => {
   );
   await page.getByRole("link", { name: "Crear cuenta" }).click();
   await expect(
-    page.getByText(
-      "Si te invitaron, entrás directo. Si no, Administración revisa tu cuenta.",
-    ),
+    page.getByText("Admin revisa tu cuenta, salvo que te hayan invitado."),
   ).toBeVisible();
 });
-test("los campos obligatorios de registro y recuperación llevan asterisco y leyenda", async ({
+test("registro y recuperación: todos los campos son obligatorios y no llevan asterisco ni leyenda (Fase 7)", async ({
   page,
 }) => {
   for (const path of ["/registro", "/recuperar"]) {
     await page.goto(path);
-    expect(await expectRequiredMarked(page)).toBeGreaterThan(0);
+    await expect(page.locator(".required-mark, .required-legend")).toHaveCount(
+      0,
+    );
+    await expect(page.locator("input[name=email][required]")).toBeVisible();
   }
 });
 test("el ingreso saluda al equipo y no usa asteriscos", async ({ page }) => {

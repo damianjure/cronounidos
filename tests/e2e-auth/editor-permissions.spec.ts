@@ -49,6 +49,7 @@ test("Editor: cronograma accesible, sin gestión de directorio/contactos/cuentas
     await page
       .getByRole("textbox", { name: "Correo electrónico" })
       .fill("e2e-admin@cronounidos.invalid");
+    await page.getByRole("button", { name: "Continuar con mi correo" }).click();
     await page.getByRole("textbox", { name: "Contraseña" }).fill(password);
     await page.getByRole("button", { name: "Ingresar", exact: true }).click();
     await expect(page).toHaveURL(/\/inicio$/);
@@ -130,6 +131,7 @@ test("Editor: cronograma accesible, sin gestión de directorio/contactos/cuentas
     await page
       .getByRole("textbox", { name: "Correo electrónico" })
       .fill(address);
+    await page.getByRole("button", { name: "Continuar con mi correo" }).click();
     await page.getByRole("textbox", { name: "Contraseña" }).fill(password);
     await page.getByRole("button", { name: "Ingresar", exact: true }).click();
     await expect(page).toHaveURL(/\/inicio$/);

@@ -21,6 +21,7 @@ async function login(page: Page) {
   await page
     .getByRole("textbox", { name: "Correo electrónico" })
     .fill("e2e-admin@cronounidos.invalid");
+  await page.getByRole("button", { name: "Continuar con mi correo" }).click();
   await page
     .getByRole("textbox", { name: "Contraseña" })
     .fill(process.env.E2E_TEST_PASSWORD!);

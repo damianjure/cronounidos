@@ -131,6 +131,7 @@ export function ProfileForm({
   avatarUrl,
   googlePhoto,
   returnTo,
+  omitBirthDate = false,
 }: {
   email: string | null;
   prefill: ProfilePrefill;
@@ -140,6 +141,8 @@ export function ProfileForm({
   googlePhoto: boolean;
   // «cuenta»: edited from «Mi cuenta» (saves and stays there).
   returnTo?: "cuenta";
+  // First entry (Fase 7): the birthday is asked in «Mi cuenta», not here.
+  omitBirthDate?: boolean;
 }) {
   const [state, action] = useActionState(completeProfile, { message: "" });
   const { ref, attrs, error } = useFormFeedback(state);
@@ -157,55 +160,62 @@ export function ProfileForm({
       error={error("photo")}
     />
   );
+  // «Mi cuenta» keeps its own order; the first-entry screen puts the photo on
+  // top and the account line at the end (Fase 7, Registro).
+  const firstEntry = !returnTo;
+  const account = email && (
+    <p className="muted">
+      Cuenta: <strong>{email}</strong>
+      {provider === "google" && " (de tu cuenta de Google)"}
+    </p>
+  );
   return (
     <form action={action} ref={ref}>
-      <RequiredLegend />
+      {!firstEntry && <RequiredLegend />}
       {returnTo && <input type="hidden" name="from" value={returnTo} />}
-      {email && (
-        <p className="muted">
-          Cuenta: <strong>{email}</strong>
-          {provider === "google" && " (de tu cuenta de Google)"}
-        </p>
-      )}
-      {provider === "google" && photo}
-      {prefill.order.map((key) => {
-        const f = FIELD[key];
-        const hintId = `profile-${key}-hint`;
-        const fromProvider = prefill.fromProvider.includes(key);
-        const note = fromProvider ? "Tomado de tu cuenta de Google." : f.hint;
-        return (
-          <label className="field" key={key}>
-            {f.required ? (
-              <RequiredLabel>{f.label}</RequiredLabel>
-            ) : (
-              <span className="field-label">{f.label}</span>
-            )}
-            <input
-              name={key}
-              type={f.type ?? "text"}
-              inputMode={f.inputMode}
-              autoComplete={f.autoComplete}
-              defaultValue={prefill.values[key]}
-              required={f.required}
-              maxLength={key === "phone" ? 30 : key === "birthDate" ? 10 : 60}
-              min={key === "birthDate" ? "1900-01-01" : undefined}
-              {...attrs(key)}
-              aria-describedby={
-                [attrs(key)["aria-describedby"], note ? hintId : undefined]
-                  .filter(Boolean)
-                  .join(" ") || undefined
-              }
-            />
-            {note && (
-              <span id={hintId} className="muted">
-                {note}
-              </span>
-            )}
-            {error(key)}
-          </label>
-        );
-      })}
-      {provider !== "google" && photo}
+      {!firstEntry && account}
+      {(firstEntry || provider === "google") && photo}
+      {prefill.order
+        .filter((key) => !(omitBirthDate && key === "birthDate"))
+        .map((key) => {
+          const f = FIELD[key];
+          const hintId = `profile-${key}-hint`;
+          const fromProvider = prefill.fromProvider.includes(key);
+          const note = fromProvider ? "Tomado de tu cuenta de Google." : f.hint;
+          return (
+            <label className="field" key={key}>
+              {f.required ? (
+                <RequiredLabel>{f.label}</RequiredLabel>
+              ) : (
+                <span className="field-label">{f.label}</span>
+              )}
+              <input
+                name={key}
+                type={f.type ?? "text"}
+                inputMode={f.inputMode}
+                autoComplete={f.autoComplete}
+                defaultValue={prefill.values[key]}
+                required={f.required}
+                maxLength={key === "phone" ? 30 : key === "birthDate" ? 10 : 60}
+                min={key === "birthDate" ? "1900-01-01" : undefined}
+                {...attrs(key)}
+                aria-describedby={
+                  [attrs(key)["aria-describedby"], note ? hintId : undefined]
+                    .filter(Boolean)
+                    .join(" ") || undefined
+                }
+              />
+              {note && (
+                <span id={hintId} className="muted">
+                  {note}
+                </span>
+              )}
+              {error(key)}
+            </label>
+          );
+        })}
+      {firstEntry && account}
+      {!firstEntry && provider !== "google" && photo}
       {state.message && (
         <p
           className={`form-message ${state.ok ? "" : "error"}`}

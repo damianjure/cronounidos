@@ -144,9 +144,17 @@ it.each([
   m.claim.mockResolvedValue({ data: { approved: false, reason } });
   expect(await render()).toContain(copy);
 });
-it("marks a submitted request without promising an email", async () => {
+// Approving an account sends no email today (only the feedback email exists),
+// so the screen must not promise one. See PENDIENTES, «Registro».
+it("marks a submitted request in one message, without a dead button or an email promise", async () => {
   vi.stubEnv("ACCESS_REQUEST_ORG_SLUG", "unidos-demo");
   const html = await render({ solicitado: "1" });
-  expect(html).toMatch(/<button[^>]*disabled[^>]*>Solicitud enviada<\/button>/);
-  expect(html).not.toContain("Te avisamos por correo");
+  expect(html).toContain(
+    "Admin tiene que aprobarla. Cuando lo haga, ya podés entrar.",
+  );
+  expect(html).not.toContain("Solicitud registrada");
+  expect(html).not.toContain("Solicitud enviada");
+  expect(html).not.toMatch(/<button[^>]*disabled/);
+  expect(html).not.toContain("Solicitar acceso");
+  expect(html).not.toMatch(/avisamos por correo/i);
 });
