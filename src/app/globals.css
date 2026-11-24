@@ -6537,3 +6537,7 @@ a.directory-person-link,
 .auth-links .muted { text-decoration: none; }
 .auth-links .muted a { text-decoration: underline; text-underline-offset: 4px; }
 .auth-form form + .muted { margin-top: var(--space-4); }
+/* Inicio: under the «Después» title the teams fold sits right below it. */
+.inicio-group .panel.home-flat.home-areas {
+  padding-top: 0;
+}

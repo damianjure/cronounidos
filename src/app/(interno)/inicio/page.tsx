@@ -458,6 +458,7 @@ export default async function Dashboard({
         pendingAreas === 1 ? "equipo pendiente" : "equipos pendientes"
       }`,
       action: "Ver",
+      chip: answerChip("pending"),
       description: "Ver equipos pendientes",
       // «Áreas» now sits folded under «Después»: go straight to the work.
       href:
@@ -1265,7 +1266,8 @@ function ForYouRows({
               </span>
             }
             title={entry.label}
-            detail={entry.tag}
+            // The state pill already says «Requerido»/«Crítico»: don't repeat it.
+            detail={priority ? undefined : entry.tag}
             trail={
               entry.chip ? (
                 <ChipPill chip={entry.chip} />
