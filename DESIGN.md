@@ -148,6 +148,11 @@ Parte 2 del wireframe, pantallas 14 a 17 (todas «Mi propuesta»). Sin colores n
 - *Pantalla 16 · Cerrar sesión*: un diálogo «¿Cerrar sesión?» («Se borran los datos guardados en este celular. Para volver, entrás con tu correo.») con **Cancelar** en contorno y **Cerrar sesión** en rojo (`button-danger`), el mismo en Más, Mi cuenta y el menú de la cuenta. Un solo toque abre el diálogo y otro confirma; la sesión y la revocación de los datos locales son las de siempre.
 - *Pantalla 17 · No encontrado / sin acceso*: dos estados con ícono en círculo: «sin acceso» (candado: de quién es y a dónde ir) y «no existe» (lupa: «Puede que la hayan borrado o cambiado de fecha», botón **Ir a Inicio**). El texto de reunión ya no culpa a la conexión.
 
+## UI en el celular, Fase 6 — 24/11/2026
+
+Parte 3 del wireframe. Sin colores ni tokens nuevos, sin migraciones y sin tocar datos, permisos ni acciones. Librerías: `lucide-react` (íconos) y `cva` (`Button`); piezas reutilizadas: `TapList`/`TapRow`, `OverflowMenu`, `.folder-pills`, `SubmitButton`.
+- *Pantalla 1 · Avisos (Mi propuesta)*: título «Avisos» con «Marcar leídos» discreto a la derecha (si hay sin leer), pastillas **Sin leer N · Todos** (por defecto Sin leer; si no hay nada sin leer, Todos) y el calendario en el menú ⋮ («Agregar a mi calendario»). Primero **«Necesitan tu decisión N»**: la asignación que espera tu respuesta (Confirmar / No puedo) o el cambio pendiente de aprobar, con borde amarillo a la izquierda y sus botones; después **«Para saber N»**: cada aviso que solo informa es una fila entera (punto verde si está sin leer, título, detalle de hasta dos líneas y flecha) que abre donde lleva el aviso (puestos, notas, pedidos, la reunión). Los avisos que además tienen una acción propia (cambiar la respuesta, proponer un reemplazo) siguen siendo tarjeta, debajo de las filas. El filtro oculta lo leído pero la decisión de «solo el aviso más nuevo de una asignación se puede responder» se toma sobre la lista completa. No se pudo agrupar por reunión (la mezcla no elegida).
+
 ## Escalas
 
 Definidas en `tokens.css` (30/10/2026). En `globals.css` ya se usan donde el valor coincidía exactamente (sin cambio visual: 248 espaciados, 35 tamaños de fuente, 38 pesos y 43 radios).

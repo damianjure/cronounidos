@@ -6452,3 +6452,15 @@ a.directory-person-link,
 .empty-state-page h1 { font-size: var(--text-lg); color: var(--text); }
 .state-icon { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--wash); color: var(--accent); }
 .empty-state-page .state-icon svg { color: inherit; }
+
+/* Avisos (Fase 6, pantalla 1): lo que pide decisión arriba, lo demás en filas. */
+.notice-filters { display: flex; align-items: center; gap: var(--space-2); margin-block: var(--space-3); }
+.notice-filters .folder-pills { flex: 1; margin-block: 0; min-width: 0; }
+.notice-group { margin-bottom: var(--space-4); }
+.notice-group > h2 { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--muted); font-weight: var(--weight-strong); margin-bottom: var(--space-2); }
+.notice-group > h2 > span { font-weight: var(--weight-regular); }
+.notice-group .notice-list { margin-top: var(--space-3); }
+.notice-item.notice-decide { border-inline-start: 3px solid var(--coverage-yellow-fg); }
+.notice-dot { flex: none; width: var(--dot-size); height: var(--dot-size); border-radius: var(--radius-pill); background: var(--accent); }
+.tap-row.notice-plain { display: flex; align-items: center; gap: var(--space-3); min-height: 44px; padding-block: var(--space-2); }
+.notice-group .tap-row-text > small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

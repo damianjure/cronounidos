@@ -1,0 +1,368 @@
+import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
+import Link from "next/link";
+import { CalendarPlus } from "lucide-react";
+import { OverflowMenu } from "@/components/overflow-menu";
+import { TapList, TapRow } from "@/components/tap-row";
+import { appPath } from "@/lib/app-path";
+import { SubmitButton } from "@/components/submit-button";
+import { NoticeCountSync } from "@/components/notice-bell";
+import { dateTimeLabel } from "@/lib/date-label";
+import {
+  isWaiting,
+  ownConfirmationLabels,
+  type confirmationLabels,
+} from "@/lib/confirmations/model";
+
+type ConfirmationStatus = keyof typeof confirmationLabels;
+import {
+  canRespond,
+  isPlannerNotice,
+  noticeLink,
+  noticeText,
+  type AssignmentNotice,
+} from "@/lib/notifications/model";
+import {
+  keepNotice,
+  type NoticeFilter,
+  type NoticeLane,
+} from "@/lib/notifications/lanes";
+import {
+  decideSwapFromNotice,
+  markAllNoticesRead,
+  requestSwapFromNotice,
+  respondFromNotice,
+} from "@/app/(interno)/avisos/actions";
+
+const zone = "America/Argentina/Buenos_Aires";
+
+export type NoticeItem = {
+  notice: AssignmentNotice;
+  current: ConfirmationStatus | undefined;
+  newest: boolean;
+  lane: NoticeLane;
+};
+
+/**
+ * Avisos (Fase 6, pantalla 1, Mi propuesta): primero lo que pide una decisión,
+ * con sus botones; después lo informativo en filas. Filtro «Sin leer / Todos»
+ * y el calendario en un menú.
+ */
+export function NoticeInbox({
+  items,
+  filter,
+  unread,
+  userId,
+  candidates,
+  pending,
+  ok,
+  error,
+}: {
+  items: NoticeItem[];
+  filter: NoticeFilter;
+  unread: number;
+  userId: string;
+  candidates: Map<string, { person_id: string; name: string }[]>;
+  pending: Map<string, string>;
+  ok?: string;
+  error?: string;
+}) {
+  const shown = items.filter((i) => keepNotice(filter, i.notice));
+  const decide = shown.filter((i) => i.lane === "decide");
+  const inform = shown.filter((i) => i.lane !== "decide");
+  const infoRows = inform.filter((i) => i.lane === "row");
+  const cards = inform.filter((i) => i.lane === "card");
+  const card = ({ notice, current, newest, lane }: (typeof items)[number]) => {
+    const text = noticeText(notice);
+    const link = noticeLink(notice.kind, notice.meeting_id);
+    const titleId = `aviso-${notice.id}`;
+    return (
+      <li
+        key={notice.id}
+        className={`panel notice-item${notice.read_at ? "" : " unread"}${lane === "decide" ? " notice-decide" : ""}`}
+        aria-labelledby={titleId}
+      >
+        <h2 id={titleId}>
+          {!notice.read_at && (
+            <span className="visually-hidden">Sin leer: </span>
+          )}
+          {text.title}
+        </h2>
+        <p>{text.detail}</p>
+        <p className="muted">
+          <time dateTime={notice.created_at}>
+            {dateTimeLabel(notice.created_at, zone)}
+          </time>
+        </p>
+        {newest && current && isWaiting(current) ? (
+          <form action={respondFromNotice} className="editor-toolbar">
+            <input type="hidden" name="noticeId" value={notice.id} />
+            <SubmitButton
+              name="status"
+              value="confirmed"
+              formNoValidate
+              aria-describedby={titleId}
+            >
+              Confirmar
+            </SubmitButton>
+            <label>
+              Motivo (opcional)
+              <input type="text" name="reason" maxLength={300} />
+            </label>
+            <SubmitButton
+              name="status"
+              value="unavailable"
+              variant="outline"
+              aria-describedby={titleId}
+            >
+              No puedo
+            </SubmitButton>
+          </form>
+        ) : newest && current ? (
+          <p>
+            Tu respuesta: <strong>{ownConfirmationLabels[current]}</strong>
+            {" · "}
+            <Link href={`/confirmaciones?meeting=${notice.meeting_id}`}>
+              Cambiar en Confirmaciones
+            </Link>
+          </p>
+        ) : null}
+        {newest &&
+          notice.assignment_id &&
+          (pending.get(notice.assignment_id) === userId ? (
+            <p className="muted">
+              Pediste un cambio. Te avisamos cuando lo resuelvan.
+            </p>
+          ) : (candidates.get(notice.assignment_id) ?? []).length ? (
+            <details>
+              <summary>Proponer reemplazo</summary>
+              <form action={requestSwapFromNotice} className="field-grid">
+                <RequiredLegend />
+                <input type="hidden" name="noticeId" value={notice.id} />
+                <label className="field">
+                  <RequiredLabel>Persona del equipo</RequiredLabel>
+                  <select name="personId" required defaultValue="">
+                    <option value="" disabled>
+                      Elegí a quién proponer
+                    </option>
+                    {candidates.get(notice.assignment_id)!.map((person) => (
+                      <option key={person.person_id} value={person.person_id}>
+                        {person.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field">
+                  Motivo (opcional)
+                  <input name="note" maxLength={300} />
+                </label>
+                <div>
+                  <SubmitButton aria-describedby={titleId}>
+                    Enviar pedido de cambio
+                  </SubmitButton>
+                </div>
+              </form>
+            </details>
+          ) : null)}
+        {notice.kind === "planner_swap_request" &&
+          notice.assignment_id &&
+          (pending.has(notice.assignment_id) ? (
+            <form action={decideSwapFromNotice} className="editor-toolbar">
+              <input type="hidden" name="noticeId" value={notice.id} />
+              <SubmitButton
+                name="decision"
+                value="approve"
+                aria-describedby={titleId}
+              >
+                Aprobar cambio
+              </SubmitButton>
+              <SubmitButton
+                name="decision"
+                value="reject"
+                variant="outline"
+                aria-describedby={titleId}
+              >
+                Rechazar
+              </SubmitButton>
+            </form>
+          ) : (
+            <p className="muted">Este pedido ya fue resuelto.</p>
+          ))}
+        {canRespond(notice.kind) && (
+          <Link
+            className="touch-link"
+            href={`/cronograma/${notice.meeting_id}/ver`}
+          >
+            Ver reunión
+          </Link>
+        )}
+        {link && (
+          <Link className="touch-link" href={link.href}>
+            {link.label}
+          </Link>
+        )}
+        {isPlannerNotice(notice.kind) && (
+          <Link
+            className="touch-link"
+            href={`/cronograma/${notice.meeting_id}/puestos`}
+          >
+            Gestionar puestos
+          </Link>
+        )}
+      </li>
+    );
+  };
+  // One line per notice that only informs; the row opens where the notice
+  // leads (the planner's seats, the note, the order...) or the meeting.
+  const row = ({ notice }: (typeof items)[number]) => {
+    const text = noticeText(notice);
+    const link = noticeLink(notice.kind, notice.meeting_id);
+    const href = isPlannerNotice(notice.kind)
+      ? `/cronograma/${notice.meeting_id}/puestos`
+      : (link?.href ??
+        (notice.meeting_id ? `/cronograma/${notice.meeting_id}/ver` : null));
+    const body = (
+      <>
+        {!notice.read_at ? (
+          <span className="notice-dot" aria-hidden="true" />
+        ) : null}
+        <span className="tap-row-text">
+          <strong>
+            {!notice.read_at && (
+              <span className="visually-hidden">Sin leer: </span>
+            )}
+            {text.title}
+          </strong>
+          <small>
+            {text.detail}
+            {text.detail ? " · " : ""}
+            <time dateTime={notice.created_at}>
+              {dateTimeLabel(notice.created_at, zone)}
+            </time>
+          </small>
+        </span>
+      </>
+    );
+    return href ? (
+      <TapRow
+        key={notice.id}
+        href={href}
+        lead={
+          !notice.read_at ? (
+            <span className="notice-dot" aria-hidden="true" />
+          ) : undefined
+        }
+        title={
+          <>
+            {!notice.read_at && (
+              <span className="visually-hidden">Sin leer: </span>
+            )}
+            {text.title}
+          </>
+        }
+        detail={
+          <>
+            {text.detail}
+            {text.detail ? " · " : ""}
+            <time dateTime={notice.created_at}>
+              {dateTimeLabel(notice.created_at, zone)}
+            </time>
+          </>
+        }
+      />
+    ) : (
+      <li key={notice.id} className="tap-row notice-plain">
+        {body}
+      </li>
+    );
+  };
+  return (
+    <>
+      <NoticeCountSync count={unread} />
+      <div className="page-heading page-heading-row">
+        <div>
+          <h1>Avisos</h1>
+        </div>
+        {unread > 0 && (
+          <form action={markAllNoticesRead}>
+            <SubmitButton
+              variant="ghost"
+              pendingText="Marcando…"
+              aria-label="Marcar todo como leído"
+            >
+              Marcar leídos
+            </SubmitButton>
+          </form>
+        )}
+      </div>
+      <div className="notice-filters">
+        <nav className="folder-pills" aria-label="Qué avisos ver">
+          <Link
+            href="/avisos?ver=sin-leer"
+            aria-current={filter === "sin-leer" ? "page" : undefined}
+          >
+            Sin leer {unread}
+          </Link>
+          <Link
+            href="/avisos?ver=todos"
+            aria-current={filter === "todos" ? "page" : undefined}
+          >
+            Todos
+          </Link>
+        </nav>
+        <OverflowMenu label="Más opciones de avisos">
+          <a href={appPath("/api/calendario/mis-asignaciones")} download>
+            <CalendarPlus size={18} aria-hidden="true" /> Agregar a mi
+            calendario
+          </a>
+        </OverflowMenu>
+      </div>
+      {ok && (
+        <p className="notice" role="status">
+          {ok}
+        </p>
+      )}
+      {error && (
+        <p className="notice error" role="alert">
+          {error}
+        </p>
+      )}
+      {items.length === 0 ? (
+        <section className="panel empty">
+          <h2>Todavía no tenés notificaciones</h2>
+          <p className="muted">
+            Cuando te asignen o cambie algo, te avisamos acá.
+          </p>
+        </section>
+      ) : shown.length === 0 ? (
+        <section className="panel empty">
+          <h2>No tenés avisos sin leer</h2>
+          <p className="muted">
+            <Link href="/avisos?ver=todos">Ver todos los avisos</Link>
+          </p>
+        </section>
+      ) : (
+        <>
+          {decide.length > 0 && (
+            <section className="notice-group" aria-labelledby="avisos-decidir">
+              <h2 id="avisos-decidir">
+                Necesitan tu decisión <span>{decide.length}</span>
+              </h2>
+              <ol className="notice-list">{decide.map(card)}</ol>
+            </section>
+          )}
+          {inform.length > 0 && (
+            <section className="notice-group" aria-labelledby="avisos-saber">
+              <h2 id="avisos-saber">
+                Para saber <span>{inform.length}</span>
+              </h2>
+              {infoRows.length > 0 && <TapList>{infoRows.map(row)}</TapList>}
+              {cards.length > 0 && (
+                <ol className="notice-list">{cards.map(card)}</ol>
+              )}
+            </section>
+          )}
+        </>
+      )}
+    </>
+  );
+}
