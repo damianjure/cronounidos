@@ -54,7 +54,7 @@ Fila tocable entera con flecha, recuadro de fecha («Dom 22»), chips de estado 
 **Riesgo:** bajo. Se parte en dos o tres PR por afinidad (Más y personas; Notas, Pedidos, Canciones y Contenidos; sesión, agenda y 404).
 
 ### Fase 6: avisos, disponibilidad, plantillas, invitaciones y cierre — **hecha el 24/11/2026** (rama `claude/ui-celular-fase-6-9641b0`, sin push)
-- Parte 3: **1 Avisos** (agrupados por reunión), **2 Disponibilidad** (lista de domingos con interruptor y nota; la parte de consultar por función y días que puedo ya viene en `feat/disponibilidad-con-funcion`, coordinar), **5 Invitaciones a equipos** (mezcla: tarjeta de pedido más lista), **6 Tipos y plantillas** y **7 Cierre de la reunión** (mezcla: recap).
+- Parte 3: **1 Avisos** (agrupados por reunión), **2 Disponibilidad** (calendario para tocar los días, según el cartel «Decisión» del wireframe; la parte de consultar por función y días que puedo ya viene en `feat/disponibilidad-con-funcion`, coordinar), **5 Invitaciones a equipos** (mezcla: tarjeta de pedido más lista), **6 Tipos y plantillas** y **7 Cierre de la reunión** (mezcla: recap).
 **Riesgo:** el recap necesita datos que hoy no se agrupan en esa pantalla (desvíos y pendientes); hay que definir la consulta antes de dibujar la pantalla final. **Resuelto:** se arma con `get_live_snapshot` y `list_team_notes`, sin migración. Disponibilidad siguió el cartel «Decisión» (calendario); coordinar con `feat/disponibilidad-con-funcion`.
 
 ### Fase 7: registro, ingreso y cuenta (toca autenticación) — **hecha el 24/11/2026** (rama `claude/ui-celular-fase-7-b938d0`, sin push)
