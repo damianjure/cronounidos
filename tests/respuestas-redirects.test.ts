@@ -11,6 +11,7 @@ vi.mock("@/app/(interno)/disponibilidad/actions", () => ({
   removeUnavailability: vi.fn(),
   respondAvailability: vi.fn(),
   addUnavailability: vi.fn(),
+  addUnavailabilityDays: vi.fn(),
 }));
 vi.mock("@/components/availability/add-days-form", () => ({
   AddDaysForm: () => null,

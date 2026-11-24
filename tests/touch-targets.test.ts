@@ -64,7 +64,7 @@ it("raises loose links, pills and forward links to 44px on phones", () => {
   expect(block).toMatch(/min-height:\s*44px/);
 });
 it("marks the loose notice links in Avisos as touch links", () => {
-  const source = read("src/app/(interno)/avisos/page.tsx");
+  const source = read("src/components/notice-inbox.tsx");
   expect(
     source.match(/className="touch-link"/g)?.length,
   ).toBeGreaterThanOrEqual(3);

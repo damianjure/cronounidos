@@ -397,7 +397,7 @@ test("tipos y plantillas: crea tipo versionado y guarda estructura", async ({
   const typeName = `Tipo ${suffix}`;
   const meetingName = `Base ${suffix}`;
   const templateName = `Plantilla ${suffix}`;
-  await page.goto("/cronograma/catalogos");
+  await page.goto("/cronograma/catalogos?vista=tipos");
   const addType = page.locator("details").filter({
     has: page.locator("summary", { hasText: "Crear tipo de actividad" }),
   });

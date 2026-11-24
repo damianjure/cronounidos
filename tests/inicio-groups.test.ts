@@ -195,7 +195,7 @@ it("Ahora · answer: invitations, proposals and rehearsal invites are one card w
   expect(ahora).toContain("Te piden una respuesta");
   expect(plain(ahora)).toContain("2 invitaciones");
   // Their own actions are still there, answered in place.
-  expect(ahora).toContain("Te invitaron a un equipo");
+  expect(ahora).toContain("Tenés una invitación");
   expect(ahora).toContain("Invitación a ensayo");
   expect(ahora.match(/>Aceptar</g)).toHaveLength(2);
   expect(ahora.match(/>Rechazar</g)).toHaveLength(2);

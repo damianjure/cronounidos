@@ -176,10 +176,13 @@ it("shows no success toast on a plain visit or after an error", async () => {
   expect(await render({ error: "guardar" })).not.toContain("data-flash-toast");
 });
 
-it("still offers the add-days form with its fields after becoming a controlled form", async () => {
+it("offers the day calendar first and the range form folded below, both with their fields", async () => {
   setup(true, ana);
   const html = await render();
-  expect(html).toContain("Agregar días");
+  expect(html).toContain("Marcar días");
+  expect(html).toContain('name="personId"');
+  expect(html).toContain("Elegí los días tocándolos");
+  expect(html).toContain("Bloquear un rango de fechas");
   expect(html).toContain('name="startsOn"');
   expect(html).toContain('name="endsOn"');
   expect(html).toContain('name="note"');

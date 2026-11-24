@@ -1,29 +1,12 @@
-import { RequiredLabel, RequiredLegend } from "@/components/ui/required";
-import Link from "next/link";
-import { appPath } from "@/lib/app-path";
+import { NoticeInbox } from "@/components/notice-inbox";
+import {
+  noticeFilter,
+  noticeLane,
+  type NoticeLane,
+} from "@/lib/notifications/lanes";
 import { requireAccess } from "@/lib/auth";
-import { SubmitButton } from "@/components/submit-button";
-import { NoticeCountSync } from "@/components/notice-bell";
-import { dateTimeLabel } from "@/lib/date-label";
-import {
-  confirmationLabels,
-  isWaiting,
-  ownConfirmationLabels,
-} from "@/lib/confirmations/model";
-import {
-  parseNoticeList,
-  canRespond,
-  isPlannerNotice,
-  noticeLink,
-  noticeText,
-} from "@/lib/notifications/model";
-import {
-  decideSwapFromNotice,
-  markAllNoticesRead,
-  requestSwapFromNotice,
-  respondFromNotice,
-} from "./actions";
-const zone = "America/Argentina/Buenos_Aires";
+import { confirmationLabels, isWaiting } from "@/lib/confirmations/model";
+import { parseNoticeList, canRespond } from "@/lib/notifications/model";
 const okMessages: Record<string, string> = {
   confirmed: "Confirmaste la asignación.",
   unavailable: "Listo, avisamos que no podés.",
@@ -54,7 +37,7 @@ export const metadata = { title: "Notificaciones" };
 export default async function Notices({
   searchParams,
 }: {
-  searchParams: Promise<{ ok?: string; error?: string }>;
+  searchParams: Promise<{ ok?: string; error?: string; ver?: string }>;
 }) {
   const access = await requireAccess();
   if (access.state !== "approved") return null;
@@ -132,217 +115,41 @@ export default async function Notices({
     ).map((row) => [row.assignment_id, row.requested_by]),
   );
   const unread = notices.data.filter((n) => !n.read_at).length;
-  // Only the newest notice of an assignment offers an answer.
+  const filter = noticeFilter(query.ver, unread);
+  // Only the newest notice of an assignment offers an answer; that is decided
+  // on the whole list, before the filter hides anything.
   const answered = new Set<string>();
+  const items = notices.data.map((notice) => {
+    const current = notice.assignment_id
+      ? status.get(notice.assignment_id)
+      : undefined;
+    const newest =
+      !!notice.assignment_id &&
+      canRespond(notice.kind) &&
+      !answered.has(notice.assignment_id);
+    if (newest) answered.add(notice.assignment_id!);
+    const lane: NoticeLane = noticeLane(
+      notice.kind,
+      !!notice.assignment_id && (!canRespond(notice.kind) || !!current),
+      {
+        newest,
+        waiting: !!current && isWaiting(current),
+        swapPending:
+          !!notice.assignment_id && pending.has(notice.assignment_id),
+      },
+    );
+    return { notice, current, newest, lane };
+  });
   return (
-    <>
-      <NoticeCountSync count={unread} />
-      <div className="page-heading">
-        <div>
-          <h1>Notificaciones</h1>
-        </div>
-        <div className="editor-toolbar">
-          <a
-            className="button button-outline"
-            href={appPath("/api/calendario/mis-asignaciones")}
-            download
-          >
-            Agregar a mi calendario
-          </a>
-          {unread > 0 && (
-            <form action={markAllNoticesRead}>
-              <SubmitButton variant="outline" pendingText="Marcando…">
-                Marcar todo como leído
-              </SubmitButton>
-            </form>
-          )}
-        </div>
-      </div>
-      {query.ok && okMessages[query.ok] && (
-        <p className="notice" role="status">
-          {okMessages[query.ok]}
-        </p>
-      )}
-      {query.error && errorMessages[query.error] && (
-        <p className="notice error" role="alert">
-          {errorMessages[query.error]}
-        </p>
-      )}
-      {notices.data.length ? (
-        <ol className="notice-list">
-          {notices.data.map((notice) => {
-            const text = noticeText(notice);
-            const link = noticeLink(notice.kind, notice.meeting_id);
-            const titleId = `aviso-${notice.id}`;
-            const current = notice.assignment_id
-              ? status.get(notice.assignment_id)
-              : undefined;
-            const newest =
-              !!notice.assignment_id &&
-              canRespond(notice.kind) &&
-              !answered.has(notice.assignment_id);
-            if (newest) answered.add(notice.assignment_id!);
-            return (
-              <li
-                key={notice.id}
-                className={`panel notice-item${notice.read_at ? "" : " unread"}`}
-                aria-labelledby={titleId}
-              >
-                <h2 id={titleId}>
-                  {!notice.read_at && (
-                    <span className="visually-hidden">Sin leer: </span>
-                  )}
-                  {text.title}
-                </h2>
-                <p>{text.detail}</p>
-                <p className="muted">
-                  <time dateTime={notice.created_at}>
-                    {dateTimeLabel(notice.created_at, zone)}
-                  </time>
-                </p>
-                {newest && current && isWaiting(current) ? (
-                  <form action={respondFromNotice} className="editor-toolbar">
-                    <input type="hidden" name="noticeId" value={notice.id} />
-                    <SubmitButton
-                      name="status"
-                      value="confirmed"
-                      formNoValidate
-                      aria-describedby={titleId}
-                    >
-                      Confirmar
-                    </SubmitButton>
-                    <label>
-                      Motivo (opcional)
-                      <input type="text" name="reason" maxLength={300} />
-                    </label>
-                    <SubmitButton
-                      name="status"
-                      value="unavailable"
-                      variant="outline"
-                      aria-describedby={titleId}
-                    >
-                      No puedo
-                    </SubmitButton>
-                  </form>
-                ) : newest && current ? (
-                  <p>
-                    Tu respuesta:{" "}
-                    <strong>{ownConfirmationLabels[current]}</strong>
-                    {" · "}
-                    <Link href={`/confirmaciones?meeting=${notice.meeting_id}`}>
-                      Cambiar en Confirmaciones
-                    </Link>
-                  </p>
-                ) : null}
-                {newest &&
-                  notice.assignment_id &&
-                  (pending.get(notice.assignment_id) === access.user.id ? (
-                    <p className="muted">
-                      Pediste un cambio. Te avisamos cuando lo resuelvan.
-                    </p>
-                  ) : (candidates.get(notice.assignment_id) ?? []).length ? (
-                    <details>
-                      <summary>Proponer reemplazo</summary>
-                      <form
-                        action={requestSwapFromNotice}
-                        className="field-grid"
-                      >
-                        <RequiredLegend />
-                        <input
-                          type="hidden"
-                          name="noticeId"
-                          value={notice.id}
-                        />
-                        <label className="field">
-                          <RequiredLabel>Persona del equipo</RequiredLabel>
-                          <select name="personId" required defaultValue="">
-                            <option value="" disabled>
-                              Elegí a quién proponer
-                            </option>
-                            {candidates
-                              .get(notice.assignment_id)!
-                              .map((person) => (
-                                <option
-                                  key={person.person_id}
-                                  value={person.person_id}
-                                >
-                                  {person.name}
-                                </option>
-                              ))}
-                          </select>
-                        </label>
-                        <label className="field">
-                          Motivo (opcional)
-                          <input name="note" maxLength={300} />
-                        </label>
-                        <div>
-                          <SubmitButton aria-describedby={titleId}>
-                            Enviar pedido de cambio
-                          </SubmitButton>
-                        </div>
-                      </form>
-                    </details>
-                  ) : null)}
-                {notice.kind === "planner_swap_request" &&
-                  notice.assignment_id &&
-                  (pending.has(notice.assignment_id) ? (
-                    <form
-                      action={decideSwapFromNotice}
-                      className="editor-toolbar"
-                    >
-                      <input type="hidden" name="noticeId" value={notice.id} />
-                      <SubmitButton
-                        name="decision"
-                        value="approve"
-                        aria-describedby={titleId}
-                      >
-                        Aprobar cambio
-                      </SubmitButton>
-                      <SubmitButton
-                        name="decision"
-                        value="reject"
-                        variant="outline"
-                        aria-describedby={titleId}
-                      >
-                        Rechazar
-                      </SubmitButton>
-                    </form>
-                  ) : (
-                    <p className="muted">Este pedido ya fue resuelto.</p>
-                  ))}
-                {canRespond(notice.kind) && (
-                  <Link
-                    className="touch-link"
-                    href={`/cronograma/${notice.meeting_id}/ver`}
-                  >
-                    Ver reunión
-                  </Link>
-                )}
-                {link && (
-                  <Link className="touch-link" href={link.href}>
-                    {link.label}
-                  </Link>
-                )}
-                {isPlannerNotice(notice.kind) && (
-                  <Link
-                    className="touch-link"
-                    href={`/cronograma/${notice.meeting_id}/puestos`}
-                  >
-                    Gestionar puestos
-                  </Link>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      ) : (
-        <section className="panel empty">
-          <h2>Todavía no tenés notificaciones</h2>
-          <p className="muted">
-            Cuando te asignen o cambie algo, te avisamos acá.
-          </p>
-        </section>
-      )}
-    </>
+    <NoticeInbox
+      items={items}
+      filter={filter}
+      unread={unread}
+      userId={access.user.id}
+      candidates={candidates}
+      pending={pending}
+      ok={query.ok ? okMessages[query.ok] : undefined}
+      error={query.error ? errorMessages[query.error] : undefined}
+    />
   );
 }

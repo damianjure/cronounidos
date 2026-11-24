@@ -1,6 +1,8 @@
 import { StatusPill } from "@/components/status-pill";
 import { FlashToast } from "@/components/flash-toast";
 import { AddDaysForm } from "@/components/availability/add-days-form";
+import { AvailabilityCalendar } from "@/components/availability/availability-calendar";
+import { markedDays } from "@/lib/availability/calendar";
 import { RequiredLabel } from "@/components/ui/required";
 import Link from "next/link";
 import { z } from "zod";
@@ -409,14 +411,27 @@ export async function AvailabilityView({
           )}
         </section>
       )}
-      <section className="panel" aria-labelledby="add-days-title">
-        <h2 id="add-days-title">Agregar días</h2>
-        <AddDaysForm
+      <section aria-labelledby="add-days-title">
+        <h2 id="add-days-title">Marcar días</h2>
+        <AvailabilityCalendar
           key={query.t ?? "new"}
           personId={personId}
           today={today}
           mine={mine}
+          marked={[...markedDays(days.data)]}
         />
+        <details className="avail-range">
+          <summary>Bloquear un rango de fechas</summary>
+          <p className="muted">
+            Para vacaciones largas: hasta 180 días por vez.
+          </p>
+          <AddDaysForm
+            key={query.t ?? "new"}
+            personId={personId}
+            today={today}
+            mine={mine}
+          />
+        </details>
       </section>
       <section
         className="panel"

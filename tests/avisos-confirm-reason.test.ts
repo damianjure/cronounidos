@@ -5,7 +5,7 @@ import { expect, it } from "vitest";
 // characters). A 1–2 character reason must not block confirming: only
 // «No puedo» needs a valid reason.
 it("«Confirmar» skips the reason's validation", () => {
-  const src = readFileSync("src/app/(interno)/avisos/page.tsx", "utf8");
+  const src = readFileSync("src/components/notice-inbox.tsx", "utf8");
   const button = src.match(
     /<SubmitButton[^>]*value="confirmed"[\s\S]*?<\/SubmitButton>/,
   )?.[0];

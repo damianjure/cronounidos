@@ -11,6 +11,7 @@ vi.mock("next/navigation", () => ({ redirect: m.redirect }));
 import {
   acceptOwnPersonSuggestion,
   addUnavailability,
+  addUnavailabilityDays,
   justifyUnavailable,
   removeUnavailability,
 } from "@/app/(interno)/disponibilidad/actions";
@@ -86,6 +87,58 @@ it.each([
     }),
   );
   expect(result.message).toMatch(text);
+  expect(m.redirect).not.toHaveBeenCalled();
+});
+it("saves each picked day with the same note, one by one", async () => {
+  const f = new FormData();
+  f.set("personId", person);
+  f.set("note", " Viajo ");
+  f.append("dates", "2029-12-21");
+  f.append("dates", "2029-12-14");
+  await addUnavailabilityDays(none, f);
+  expect(m.rpc.mock.calls.map((c) => c[1])).toEqual([
+    {
+      p_person: person,
+      p_starts: "2029-12-14",
+      p_ends: "2029-12-14",
+      p_note: "Viajo",
+    },
+    {
+      p_person: person,
+      p_starts: "2029-12-21",
+      p_ends: "2029-12-21",
+      p_note: "Viajo",
+    },
+  ]);
+  expect(m.redirect).toHaveBeenLastCalledWith(
+    expect.stringMatching(/&ok=agregado&t=\d+$/),
+  );
+});
+it("refuses an empty or invalid pick before calling the database", async () => {
+  const empty = new FormData();
+  empty.set("personId", person);
+  expect((await addUnavailabilityDays(none, empty)).message).toMatch(
+    /Revisá las fechas/,
+  );
+  const bad = new FormData();
+  bad.set("personId", person);
+  bad.append("dates", "2029-02-30");
+  expect((await addUnavailabilityDays(none, bad)).message).toMatch(
+    /Revisá las fechas/,
+  );
+  expect(m.rpc).not.toHaveBeenCalled();
+});
+it("says how many days were saved when one fails, and keeps the form", async () => {
+  m.rpc
+    .mockResolvedValueOnce({ data: row, error: null })
+    .mockResolvedValueOnce({ data: null, error: { message: "Forbidden" } });
+  const f = new FormData();
+  f.set("personId", person);
+  f.set("note", "");
+  f.append("dates", "2029-12-14");
+  f.append("dates", "2029-12-21");
+  const result = await addUnavailabilityDays(none, f);
+  expect(result.message).toMatch(/Se guardaron 1 de 2 días\. No tenés permiso/);
   expect(m.redirect).not.toHaveBeenCalled();
 });
 it("removes one range", async () => {
