@@ -55,6 +55,23 @@ export function criticalChip(criticalOpen: number): {
     };
   return { text: "Críticos confirmados", color: "green" };
 }
+/** «Faltan 7 · 1 crítico · 1 no puede»: the line under a meeting in «Para atender». */
+export function attentionDetail(m: {
+  missing: number;
+  criticalMissing: number;
+  unavailable: number;
+}) {
+  const parts = [`${m.missing === 1 ? "Falta" : "Faltan"} ${m.missing}`];
+  if (m.criticalMissing > 0)
+    parts.push(
+      `${m.criticalMissing} ${m.criticalMissing === 1 ? "crítico" : "críticos"}`,
+    );
+  if (m.unavailable > 0)
+    parts.push(
+      `${m.unavailable} ${m.unavailable === 1 ? "no puede" : "no pueden"}`,
+    );
+  return parts.join(" · ");
+}
 export function matrixSummary(rows: MatrixRow[]) {
   const { total, confirmed, criticalMissing } = requiredStats(rows);
   const percentage = coveragePercent(confirmed, total);

@@ -6,6 +6,9 @@ El registro fechado y el historial completo anterior están en [STATUS-HISTORIAL
 
 ## En curso
 
+### UI en el celular, Fase 0 y 1 — 24/11/2026 (rama `claude/ui-celular-fase-0-1-ce53c5`, sin push)
+Piezas comunes (fecha «Dom 22», chips de estado, fila tocable, tarjeta de pedido) y las pantallas de la Fase 1: Cobertura › Puestos, Respuestas › Confirmar, Inicio (integrante, responsable) y la lista de pendientes en `/inicio?pendientes=1`. Detalle en [DESIGN.md](../DESIGN.md). Sin migraciones. Pruebas de lógica y de render nuevas; el resto, ver el cierre de la rama.
+
 ### Arreglos post-pasada Android — publicado en producción el 20/11/2026 (PR #246, `f08bc58`)
 Integradas las olas 1 y 2: T1 diálogos y atrás, T2/T2b latido y vivo, T3 editor y avisos, T4 barra y botones del editor, T5a borradores, T5b formularios de contraseña y cuenta, más 11 correcciones de la revisión crítica y el menú «⋯» cortado al fondo de la lista. Sumado el 20/11: el «Subir/Bajar» se retiró del detalle (mover actividades solo arrastrando); «Más» con el ícono vertical; «En vivo» en rojo (`--live-nav`) cuando está activo; auditoría de CSS y componentes (pesos, radios y transiciones a tokens; `.prettierignore` con `*.css`) con lo diferido en `DESIGN.md`. **Verificado:** `npm run check` en verde (4160 tests); `rls-reviewer` sin hallazgos bloqueantes; revisión nativa en 3 tandas aprobadas (la 4.ª, CSS y documentos, no llegó al umbral; observaciones solo informativas); prueba en el Samsung; sin migraciones nuevas. **Producción:** despliegue de Vercel READY en `unidos.digital`, `/crono/api/latido` responde 204. **Falta:** T6 (decisiones de producto), los ítems diferidos de `DESIGN.md`, las observaciones menores de la revisión y el `rls-reviewer`, y lo del propietario (escala de letra del celular, TalkBack, `invite.html` en el Supabase real, iPhone/Safari). Ver [PENDIENTES.md](PENDIENTES.md) y `docs/PLAN-ARREGLOS-POST-PASADA.md`.
 

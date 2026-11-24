@@ -34,6 +34,7 @@ export function ResponseForm({
   showAll = false,
   volver,
   allowUnsure = false,
+  compact = false,
 }: {
   meetingId: string;
   personId: string;
@@ -43,6 +44,8 @@ export function ResponseForm({
   volver?: "respuestas";
   /** Offer «Aún no lo sé» (the person's own card only). */
   allowUnsure?: boolean;
+  /** Phone card: «Confirmar» is the main button and the three share one row. */
+  compact?: boolean;
 }) {
   const hidden = (
     <>
@@ -64,7 +67,7 @@ export function ResponseForm({
     lastEvent.status === status &&
     lastEvent.previousStatus === "pending";
   return (
-    <div className="editor-toolbar">
+    <div className={compact ? "request-actions" : "editor-toolbar"}>
       <form action={respondAssignments} className="editor-toolbar">
         {hidden}
         {status === "confirmed" ? (
@@ -77,7 +80,11 @@ export function ResponseForm({
             ✓ Confirmado
           </button>
         ) : (
-          <SubmitButton name="status" value="confirmed" variant="outline">
+          <SubmitButton
+            name="status"
+            value="confirmed"
+            variant={compact ? "default" : "outline"}
+          >
             Confirmar
           </SubmitButton>
         )}
@@ -117,6 +124,7 @@ export function PersonActions({
   volver,
   hideOverflow = false,
   allowUnsure = false,
+  compact = false,
 }: {
   meetingId: string;
   person: { personId: string; name: string; rows: ConfirmationRow[] };
@@ -125,6 +133,8 @@ export function PersonActions({
   hideOverflow?: boolean;
   /** Offer «Aún no lo sé» (the person's own card only). */
   allowUnsure?: boolean;
+  /** Phone card: «Confirmar» is the main button and the three share one row. */
+  compact?: boolean;
 }) {
   const scoped = topActionRows(person.rows);
   const hidden = (
@@ -149,7 +159,7 @@ export function PersonActions({
     lastEvent.status === single.status &&
     lastEvent.previousStatus === "pending";
   return (
-    <div className="person-actions">
+    <div className={compact ? "request-actions" : "person-actions"}>
       <form action={respondAssignments} className="editor-toolbar">
         {hidden}
         {scoped.every((row) => row.status === "confirmed") ? (
@@ -162,7 +172,11 @@ export function PersonActions({
             ✓ Confirmado
           </button>
         ) : (
-          <SubmitButton name="status" value="confirmed" variant="outline">
+          <SubmitButton
+            name="status"
+            value="confirmed"
+            variant={compact ? "default" : "outline"}
+          >
             Confirmar
           </SubmitButton>
         )}

@@ -1,15 +1,21 @@
-const monthFormatter = new Intl.DateTimeFormat("es-AR", {
-  month: "short",
-  timeZone: "UTC",
-});
-/** Ficha de fecha ancla (lámina V2): mes abreviado y día. */
-export function DateTile({ date }: { date: string }) {
-  const d = new Date(`${date}T12:00:00Z`);
-  const month = monthFormatter.format(d).replace(".", "");
+import { dateTileParts, type DateTileKind } from "@/lib/date-tile";
+
+/**
+ * Ficha de fecha ancla (lámina V2): mes abreviado y día; con
+ * `kind="weekday"`, el día de la semana y el día («Dom 22»).
+ */
+export function DateTile({
+  date,
+  kind = "month",
+}: {
+  date: string;
+  kind?: DateTileKind;
+}) {
+  const { label, day } = dateTileParts(date, kind);
   return (
     <span className="date-tile" aria-hidden="true">
-      <span>{month}</span>
-      <strong>{d.getUTCDate()}</strong>
+      <span>{label}</span>
+      <strong>{day}</strong>
     </span>
   );
 }

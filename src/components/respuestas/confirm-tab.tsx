@@ -5,6 +5,9 @@ import {
   ResponseForm,
 } from "@/components/confirmations/response-forms";
 import { answerLiveReplacement } from "@/app/(interno)/confirmaciones/actions";
+import { RequestCard } from "@/components/request-card";
+import { ChipPill } from "@/components/status-pill";
+import { answerChip } from "@/lib/status-chip";
 import { SubmitButton } from "@/components/submit-button";
 import {
   MEETING_POST,
@@ -33,6 +36,28 @@ function postLabel(row: ConfirmationRow) {
   );
 }
 
+function RowHistory({ row }: { row: ConfirmationRow }) {
+  return (
+    <ol>
+      {row.history.map((event, index) => (
+        <li key={`${event.at}-${index}`}>
+          {dateTimeLabel(event.at, "America/Argentina/Buenos_Aires")}
+          {" · "}
+          {event.status
+            ? ownConfirmationLabels[event.status]
+            : event.event === "removed_from_published_plan"
+              ? "Ya no está en el programa"
+              : "Cambio registrado"}
+          {event.previousStatus &&
+            ` (antes: ${ownConfirmationLabels[event.previousStatus]})`}
+          {event.status === "unavailable" &&
+            ` · Motivo: ${event.reason ?? "Sin motivo"}`}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 function MeetingCard({
   meeting,
   ownPersonId,
@@ -46,47 +71,35 @@ function MeetingCard({
 }) {
   const status = personStatus(meeting.own);
   const person = { personId: ownPersonId, name: ownName, rows: meeting.own };
+  const several = meeting.own.length > 1;
+  // One assignment, or the meeting post of a split card: the card-level answer
+  // covers it. Otherwise each post carries its own three buttons.
+  const cardActions = !several || splitRows(meeting.own);
+  const hasHistory = meeting.own.some((row) => row.history.length > 0);
   return (
-    <section
+    <RequestCard
       id={`respuesta-${meeting.meetingId}`}
-      className="panel person-card"
-      aria-label={`Asignaciones en ${meeting.title}`}
+      label={`Asignaciones en ${meeting.title}`}
+      date={meeting.date}
+      title={meeting.title}
+      detail={dateLabel(meeting.date)}
+      aside={
+        several || status === "pending" ? null : (
+          <ChipPill chip={answerChip(status)} />
+        )
+      }
     >
-      <div className="person-head">
-        <div>
-          <h3>{meeting.title}</h3>
-          <p className="muted">{dateLabel(meeting.date)}</p>
-        </div>
-        {status !== "pending" && (
-          <span
-            className="pill"
-            data-tone={
-              status === "unavailable"
-                ? "alert"
-                : status === "unsure"
-                  ? "pending"
-                  : "success"
-            }
-          >
-            <span aria-hidden="true">
-              {status === "unavailable" ? "!" : status === "unsure" ? "?" : "✓"}
-            </span>{" "}
-            {ownConfirmationLabels[status]}
-          </span>
-        )}
-      </div>
       <ul className="member-list">
         {meeting.own.map((row) => (
           <li key={row.id}>
-            <h4>{postLabel(row)}</h4>
+            <div className="request-row-head">
+              <h4>{postLabel(row)}</h4>
+              {(several || status === "pending") && (
+                <ChipPill chip={answerChip(row.status)} />
+              )}
+            </div>
             {row.activity !== MEETING_POST && (
               <p className="muted">{row.activity}</p>
-            )}
-            {/* One assignment: the card's own label already says it. */}
-            {(meeting.own.length > 1 || status === "pending") && (
-              <p>
-                <strong>{ownConfirmationLabels[row.status]}</strong>
-              </p>
             )}
             {row.note && (
               <p className="tarjeta-note">
@@ -98,7 +111,7 @@ function MeetingCard({
                 Motivo: {row.declineReason ?? "Sin motivo"}
               </p>
             )}
-            {meeting.own.length > 1 &&
+            {several &&
               !(splitRows(meeting.own) && row.activity === MEETING_POST) && (
                 <ResponseForm
                   meetingId={meeting.meetingId}
@@ -106,44 +119,39 @@ function MeetingCard({
                   rows={[row]}
                   volver="respuestas"
                   allowUnsure
+                  compact
                 />
               )}
-            <details>
-              <summary>Historial de respuestas</summary>
-              <ol>
-                {row.history.map((event, index) => (
-                  <li key={`${event.at}-${index}`}>
-                    {dateTimeLabel(event.at, "America/Argentina/Buenos_Aires")}
-                    {" · "}
-                    {event.status
-                      ? ownConfirmationLabels[event.status]
-                      : event.event === "removed_from_published_plan"
-                        ? "Ya no está en el programa"
-                        : "Cambio registrado"}
-                    {event.previousStatus &&
-                      ` (antes: ${ownConfirmationLabels[event.previousStatus]})`}
-                    {event.status === "unavailable" &&
-                      ` · Motivo: ${event.reason ?? "Sin motivo"}`}
-                  </li>
-                ))}
-              </ol>
-            </details>
           </li>
         ))}
       </ul>
-      <PersonActions
-        meetingId={meeting.meetingId}
-        person={person}
-        showAll={false}
-        volver="respuestas"
-        hideOverflow
-        allowUnsure
-      />
+      {cardActions && (
+        <PersonActions
+          meetingId={meeting.meetingId}
+          person={person}
+          showAll={false}
+          volver="respuestas"
+          hideOverflow
+          allowUnsure
+          compact
+        />
+      )}
       {status === "unsure" && (
         <p className="muted respuestas-note">{UNSURE_NOTE}</p>
       )}
       {note && <p className="muted respuestas-note">{DECLINE_NOTE}</p>}
-    </section>
+      {hasHistory && (
+        <details className="request-history">
+          <summary>Historial de respuestas</summary>
+          {meeting.own.map((row) => (
+            <div key={row.id}>
+              {several && <h5>{postLabel(row)}</h5>}
+              <RowHistory row={row} />
+            </div>
+          ))}
+        </details>
+      )}
+    </RequestCard>
   );
 }
 

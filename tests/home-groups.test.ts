@@ -57,3 +57,11 @@ it("never says «Estás al día» over a pending list or a failed read", () => {
   expect(ahoraKind({ ...none, forYouTotal: 1 })).toBeNull();
   expect(ahoraKind({ ...none, readFailed: true })).toBeNull();
 });
+
+it("Ahora: a Responsable with their team's staffing sees it before their own assignment", () => {
+  const team = { ...none, teamStaffing: true, showsAssignment: true };
+  expect(ahoraKind(team)).toBe("team");
+  // A live meeting or an invitation to answer still go first.
+  expect(ahoraKind({ ...team, live: true })).toBe("live");
+  expect(ahoraKind({ ...team, responses: 1 })).toBe("respond");
+});

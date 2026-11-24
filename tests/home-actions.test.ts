@@ -159,18 +159,19 @@ it("assignments list only the caller's own meetings, once each, with a link to r
     expect.anything(),
   );
   expect(m.mine).toHaveBeenCalledWith("my_assignment_calendar", undefined);
-  // «Después» keeps every assignment with its action; «Para vos» only
-  // summarizes them (and links to Respuestas).
-  const after = html.slice(html.indexOf("Después"));
-  expect(after).toContain("Tus asignaciones");
-  expect(after).toContain(
+  // «Tus próximas fechas» keeps every assignment as a whole-row link with its
+  // state chip; «Para vos» only summarizes them.
+  const dates = html.slice(
+    html.indexOf("Tus próximas fechas"),
+    html.indexOf("Después"),
+  );
+  expect(dates).toContain("Tus próximas fechas");
+  expect(dates).toContain(
     'href="/respuestas?tab=confirmar&amp;meeting=22222222-2222-4222-8222-222222222222"',
   );
-  expect(after).toContain("1 de noviembre de 2099");
-  expect(after).toContain("10:30");
-  expect(after.match(/Encuentro A/g)).toHaveLength(2); // title + aria-label
+  expect(dates).toContain("Encuentro A");
   expect(html).not.toContain("Encuentro D");
-  expect(after.match(/>Responder</g)).toHaveLength(3);
+  expect(dates.match(/class="tap-row"/g)).toHaveLength(3);
 });
 it("an administrator without own assignments sees none, even with meetings to manage", async () => {
   m.rpc.mockImplementation(async (name: string) =>
@@ -292,7 +293,7 @@ it("opens with the next meeting, then what to do, before the long sections", asy
   // also a «Para atender» row.
   expect(html).not.toContain("Para atender");
   expect(html).not.toContain("1 asignación por responder");
-  expect(html.indexOf("Tus asignaciones")).toBeGreaterThan(hero);
+  expect(html.indexOf("Tus próximas fechas")).toBeGreaterThan(hero);
   // A planner opens the meeting in the editor; the hero links there.
   expect(html).toContain(
     'href="/cronograma/66666666-6666-4666-8666-666666666666"',
@@ -327,7 +328,6 @@ const integrante = (ids: [string, string][], upcomingId?: string) => {
 it("an Integrante sees one assignment once, as the next step, with no list or repeated to-do", async () => {
   integrante([[A, "Encuentro A"]]);
   const html = renderToStaticMarkup(await Dashboard({}));
-  expect(html).toContain("Tu próxima participación");
   expect(html).toContain('<h3 id="next-step-title">Encuentro A</h3>');
   expect(html).toContain(`href="/respuestas?tab=confirmar&amp;meeting=${A}"`);
   // They only open Confirmaciones, so they must not read like the answer.
@@ -335,8 +335,7 @@ it("an Integrante sees one assignment once, as the next step, with no list or re
   expect(html.match(/>Ver y avisar que no puedo</g)).toHaveLength(1);
   expect(html).not.toContain(">Confirmar<");
   expect(html.match(/Agregar a mi calendario/g)).toHaveLength(1);
-  expect(html).not.toContain("Tus asignaciones");
-  expect(html).not.toContain("Otras asignaciones");
+  expect(html).not.toContain("Tus próximas fechas");
   expect(html).not.toContain("Respondé tus asignaciones");
   expect(html).not.toContain("1 asignación por responder");
 });
@@ -349,17 +348,14 @@ it("with three assignments the first is the step and the other two are «Otras a
   ]);
   const html = renderToStaticMarkup(await Dashboard({}));
   expect(html).toContain('<h3 id="next-step-title">Encuentro A</h3>');
-  expect(html).toContain("Otras asignaciones · 2");
-  expect(html).not.toContain("Tus asignaciones");
-  // «Para vos» summarizes the other two; «Después» keeps their full rows.
+  // «Para vos» summarizes the other two; «Tus próximas fechas» lists them.
   const forYou = html.slice(html.indexOf("Para vos"), html.indexOf("Después"));
   expect(forYou).toContain("Para vos<span");
-  expect(forYou.match(/>Responder</g)).toHaveLength(2);
-  const after = html.slice(html.indexOf("Después"));
-  expect(after.match(/>Responder</g)).toHaveLength(2);
+  const dates = html.slice(html.indexOf("Tus próximas fechas"));
+  expect(dates.match(/class="tap-row"/g)).toHaveLength(2);
   expect(html.match(/>Ver y confirmar</g)).toHaveLength(1);
   expect(html.match(/Encuentro A/g)).toHaveLength(2); // heading + aria-label
-  expect(after.match(/Encuentro B/g)).toHaveLength(2);
+  expect(dates.match(/Encuentro B/g)).toHaveLength(1);
   expect(html.match(/Agregar a mi calendario/g)).toHaveLength(1);
 });
 

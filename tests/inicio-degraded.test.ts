@@ -60,7 +60,6 @@ const render = async () => renderToStaticMarkup(await Dashboard({}));
 it("keeps the page when one card query fails and flags only that card", async () => {
   setup({ upcoming: { data: null, error: failure } });
   const html = await render();
-  expect(html).toContain("Tus asignaciones");
   expect(html).toContain("No pudimos cargar las próximas reuniones");
   expect(html).not.toContain("No pudimos cargar tus asignaciones");
 });
@@ -125,20 +124,15 @@ it("the welcome sits above the next step and does not repeat the assignment", as
   expect(html).not.toContain("Confirmar participación");
   expect(html).not.toContain(`/cronograma/${id}/participantes`);
 });
-it("the assignments fold opens only when loading them failed", async () => {
+it("the assignments failure is said in the page only when loading them failed", async () => {
   setup({
     mine: { data: null, error: failure },
     can: { data: false, error: null },
   });
   const failed = await render();
-  const fold = (html: string) =>
-    html.slice(
-      html.lastIndexOf("<details", html.indexOf(`id="assignments-title"`)),
-      html.indexOf(`id="assignments-title"`),
-    );
-  expect(fold(failed)).toContain("open");
+  expect(failed).toContain("No pudimos cargar tus asignaciones");
   setup({ can: { data: false, error: null } });
-  expect(fold(await render())).not.toContain("open");
+  expect(await render()).not.toContain("No pudimos cargar tus asignaciones");
 });
 
 const profileRow = (row: unknown) =>

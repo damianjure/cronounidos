@@ -1,0 +1,50 @@
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
+
+/** A card that holds whole-row links (see `TapRow`). */
+export function TapList({
+  children,
+  label,
+}: {
+  children: React.ReactNode;
+  label?: string;
+}) {
+  return (
+    <ul className="tap-list" aria-label={label}>
+      {children}
+    </ul>
+  );
+}
+
+/**
+ * A row that is one link end to end, with an arrow at the right: the whole
+ * row is the touch target, so there is no small «Ver» next to it. `lead` is a
+ * date tile or an icon, `trail` is a status chip.
+ */
+export function TapRow({
+  href,
+  title,
+  detail,
+  lead,
+  trail,
+}: {
+  href: string;
+  title: React.ReactNode;
+  detail?: React.ReactNode;
+  lead?: React.ReactNode;
+  trail?: React.ReactNode;
+}) {
+  return (
+    <li className="tap-row">
+      <Link href={href}>
+        {lead}
+        <span className="tap-row-text">
+          <strong>{title}</strong>
+          {detail && <small>{detail}</small>}
+        </span>
+        {trail}
+        <ChevronRight size={18} aria-hidden="true" className="tap-row-arrow" />
+      </Link>
+    </li>
+  );
+}

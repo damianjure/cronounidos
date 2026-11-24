@@ -750,8 +750,8 @@ Origen: los cuatro wireframes [parte 1](informes/wireframe-ui-celular-2026-11-20
 - [ ] **Invitaciones a equipos** como tarjeta de pedido más lista (parte 3, pantalla 5), con la misma tarjeta que el Inicio del integrante.
 
 ### Cambios de pantalla ya decididos (se pueden hacer sin más preguntas)
-- [ ] **Parte 1:** Inicio con filas tocables (1); Calendario con la grilla dentro de una tarjeta, leyenda a la vista, día elegido con ficha y «Ver todas» (2, mezcla); «Confirmar» como botón principal en Respuestas (3); un solo estado de guardado y duración como texto en el editor, que se edita en el detalle (4); Cobertura › Puestos con colores semánticos (7).
-- [ ] **Parte 2:** Inicio del integrante con «Tus próximas fechas» en recuadro con el día y sin la línea «Te lo pidió…» (1); pantallas 2, 3, 4 y 6 a 17 con «Mi propuesta»; 5 (Personas), 8 (En vivo) y 12 (Canciones) con la mezcla.
+- [~] **Parte 1:** Inicio con filas tocables (1) (hecho 24/11); Calendario con la grilla dentro de una tarjeta, leyenda a la vista, día elegido con ficha y «Ver todas» (2, mezcla); «Confirmar» como botón principal en Respuestas (3) (hecho 24/11); un solo estado de guardado y duración como texto en el editor, que se edita en el detalle (4); Cobertura › Puestos con colores semánticos (7) (hecho 24/11).
+- [~] **Parte 2:** Inicio del integrante (1 y 2 hechos 24/11, el resto sigue) con «Tus próximas fechas» en recuadro con el día y sin la línea «Te lo pidió…» (1); pantallas 2, 3, 4 y 6 a 17 con «Mi propuesta»; 5 (Personas), 8 (En vivo) y 12 (Canciones) con la mezcla.
 - [ ] **Parte 3:** Avisos, Disponibilidad, Registro, En vivo sin conexión y Tipos y plantillas con «Mi propuesta»; Invitaciones, Cierre e Ingresar con la mezcla.
 - [ ] **Parte 4:** las siete pantallas de cuenta y contraseña con «Mi propuesta».
 
@@ -761,6 +761,6 @@ Origen: los cuatro wireframes [parte 1](informes/wireframe-ui-celular-2026-11-20
 - [ ] Correo de «te avisamos» al aprobar una cuenta (parte 3, pantalla 3): verificar que hoy se envía antes de prometerlo.
 
 ### Decidido el 24/11/2026
-- [ ] **«Ver todo» de «Para vos» en Inicio** pasa a «Ver los N pendientes ›» y abre una **lista con todo lo de «Para vos», sin el tope de 3** (respuestas, disponibilidad, programa, invitaciones, tareas y feedback). Motivo verificado: hoy «Ver todo» va a Respuestas, que solo tiene Confirmar, Disponibilidad y Feedback, y deja afuera tareas, programa e invitaciones. Cambia lo aprobado el 16/11/2026. Usa las mismas filas que Inicio, sin diseño nuevo.
+- [x] **«Ver todo» de «Para vos» en Inicio** pasa a «Ver los N pendientes ›» y abre una **lista con todo lo de «Para vos», sin el tope de 3** (respuestas, disponibilidad, programa, invitaciones, tareas y feedback). Motivo verificado: hoy «Ver todo» va a Respuestas, que solo tiene Confirmar, Disponibilidad y Feedback, y deja afuera tareas, programa e invitaciones. Cambia lo aprobado el 16/11/2026. Usa las mismas filas que Inicio, sin diseño nuevo.
 
 Todo esto está ordenado en [PLAN-UI-CELULAR.md](PLAN-UI-CELULAR.md).

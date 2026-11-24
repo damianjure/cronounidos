@@ -136,6 +136,10 @@ beforeEach(() => {
   });
 });
 const render = async () => renderToStaticMarkup(await Dashboard({}));
+const renderAll = async () =>
+  renderToStaticMarkup(
+    await Dashboard({ searchParams: Promise.resolve({ pendientes: "1" }) }),
+  );
 const plain = (html: string) =>
   html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 
@@ -248,7 +252,7 @@ it("Ahora · «Estás al día» when nothing asks for anything", async () => {
   expect(html).not.toContain("No tenés nada para responder");
 });
 
-it("Para vos: at most 3 pendientes, the total beside the title and «Ver todo» to Respuestas", async () => {
+it("Para vos: at most 3 pendientes, the total beside the title and «Ver los N pendientes» to the full list", async () => {
   m.notifications = 2;
   extra.meeting_summary = {
     attention: [1, 2, 3, 4].map((n) => ({
@@ -260,19 +264,35 @@ it("Para vos: at most 3 pendientes, the total beside the title and «Ver todo» 
   const forYouHtml = section(html, "Para vos", "Después");
   // 4 asuntos + 1 equipo pendiente + feedback = 6.
   expect(forYouHtml).toContain('<span class="inicio-count">6</span>');
-  expect(forYouHtml.match(/<li>/g)).toHaveLength(3);
+  expect(forYouHtml.match(/class="tap-row"/g)).toHaveLength(3);
   expect(forYouHtml).toContain("Falta puesto 3");
   expect(forYouHtml).not.toContain("Falta puesto 4");
-  expect(plain(forYouHtml)).toContain("Ver todo (3 más)");
-  expect(forYouHtml).toContain('href="/respuestas"');
+  expect(plain(forYouHtml)).toContain("Ver los 6 pendientes ›");
+  expect(forYouHtml).toContain('href="/inicio?pendientes=1"');
 });
 
-it("Para vos: three or fewer show «Ver todo» without a remainder", async () => {
+it("la lista de pendientes trae todo lo de «Para vos», sin el tope de 3", async () => {
+  m.notifications = 2;
+  extra.meeting_summary = {
+    attention: [1, 2, 3, 4].map((n) => ({
+      kind: "required",
+      label: `Falta puesto ${n}`,
+    })),
+  };
+  const html = await renderAll();
+  expect(html).toContain('<span class="inicio-count">6</span>');
+  expect(html.match(/class="tap-row"/g)).toHaveLength(6);
+  expect(html).toContain("Falta puesto 4");
+  expect(html).toContain('href="/inicio"');
+  expect(html).not.toContain("Después");
+});
+
+it("Para vos: three or fewer show no «Ver los N pendientes» link", async () => {
   m.notifications = 1;
   const html = await render();
   const forYouHtml = section(html, "Para vos", "Después");
   expect(forYouHtml).toContain('<span class="inicio-count">2</span>');
-  expect(plain(forYouHtml)).toMatch(/Ver todo(?! \()/);
+  expect(plain(forYouHtml)).not.toContain("pendientes ›");
 });
 
 it("Para vos: assignments and tasks that wait for this person are pendientes too", async () => {
@@ -297,15 +317,16 @@ it("Después: folded, and it keeps meetings, tasks, assignments, areas and their
   expect(after).toContain("Tus tareas · 1");
   expect(after).toContain("Armar letra de cierre");
   expect(after).toContain("Ver la tarea");
-  expect(after).toContain("Tus asignaciones · 1");
-  expect(after).toContain(
+  // The assignments left «Después»: they are «Tus próximas fechas».
+  expect(after).not.toContain("Tus asignaciones");
+  const dates = section(html, "Tus próximas fechas", "Después");
+  expect(dates).toContain(
     'href="/respuestas?tab=confirmar&amp;meeting=99999999-9999-4999-8999-999999999911"',
   );
-  expect(after).toContain("Agregar a mi calendario");
+  expect(dates).toContain("Agregar a mi calendario");
   expect(after).toContain("Anfitriones · 0/3");
   // Everything folded: none of the folds opens by itself.
   expect(after).not.toContain("<details open");
-  expect(html).not.toContain("Tus asignaciones · 1</h3></summary><p");
 });
 
 it("Después: «Primeros pasos» says «Ocultar» and keeps its steps", async () => {
