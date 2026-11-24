@@ -929,8 +929,8 @@ test("confirmaciones: lote por persona, rechazo individual e historial sin sobre
   // The org is shared, so which and how many upcoming meetings show depends
   // on the other specs: assert the list is not empty and the cap of three.
   const upcoming = page
-    .getByRole("region", { name: "Próximas tres reuniones" })
-    .locator(".member-list > li");
+    .getByRole("region", { name: "Próximas reuniones" })
+    .locator(".tap-row");
   await expect(upcoming.first()).toBeVisible();
   expect(await upcoming.count()).toBeLessThanOrEqual(3);
   expect(

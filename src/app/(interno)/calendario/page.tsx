@@ -1,11 +1,14 @@
-import { dateLabel } from "@/lib/date-label";
+import { shortDateLabel } from "@/lib/date-label";
+import { Music, Users } from "lucide-react";
+import { ChipPill } from "@/components/status-pill";
+import { TapList, TapRow } from "@/components/tap-row";
+import { coverageChip, type Chip } from "@/lib/status-chip";
 import Link from "next/link";
 import { CoverageTabs } from "@/components/coverage-tabs";
 import { z } from "zod";
 import {
   CalendarLegend,
   CalendarMonth,
-  MeetingLink,
   MonthNav,
 } from "@/components/calendar/calendar-month";
 import { argentinaDate } from "@/lib/schedule-list";
@@ -15,13 +18,22 @@ import {
   calendarFilter,
   calendarSnapshot,
   filterMeetings,
+  meetingTitle,
   monthRange,
+  summary,
 } from "@/lib/calendar/model";
 import {
   participantCoverageFailed,
   participantCoverageRows,
   withParticipants,
 } from "@/lib/staffing/coverage";
+const weekdayShort = (iso: string) => {
+  const text = new Intl.DateTimeFormat("es-AR", {
+    weekday: "short",
+    timeZone: "UTC",
+  }).format(new Date(`${iso}T12:00:00Z`));
+  return text.charAt(0).toUpperCase() + text.slice(1).replace(".", "");
+};
 export const metadata = { title: "Calendario" };
 
 export default async function Calendar({
@@ -171,8 +183,8 @@ export default async function Calendar({
   const shownMeetings = filterMeetings(data.meetings, filter);
   const filters = [
     ["all", "Todas"],
-    ["main", "Reuniones principales"],
-    ["team", "Reuniones de equipo"],
+    ["main", "Principales"],
+    ["team", "Equipos"],
   ] as const;
   const monthTitle = new Intl.DateTimeFormat("es-AR", {
     year: "numeric",
@@ -229,35 +241,40 @@ export default async function Calendar({
           }
         />
       </section>
-      <section
-        className="panel"
-        style={{ marginTop: 24 }}
-        aria-label="Próximas tres reuniones"
-      >
-        <h2>Próximas tres reuniones</h2>
+      <section aria-label="Próximas reuniones" className="calendar-upcoming">
+        <div className="calendar-upcoming-head">
+          <h2>Próximas reuniones</h2>
+          <Link href="/cronograma">Ver todas ›</Link>
+        </div>
         {!data.upcoming.length && (
           <p className="muted">No hay próximas reuniones disponibles.</p>
         )}
-        <ul className="member-list">
-          {data.upcoming.map((meeting) => (
-            <li key={meeting.id}>
-              <p>
-                <time dateTime={meeting.date}>{dateLabel(meeting.date)}</time>
-              </p>
-              <MeetingLink meeting={meeting} />
-              <p className="muted">
-                Confirmados: {meeting.confirmed} · Pendientes: {meeting.pending}{" "}
-                · No disponibles: {meeting.unavailable} · Vacantes:{" "}
-                {meeting.vacant}
-              </p>
-              {meeting.hasDraftChanges && (
-                <p className="muted">
-                  Hay cambios sin publicar; esta cobertura usa el plan vigente.
-                </p>
-              )}
-            </li>
-          ))}
-        </ul>
+        {data.upcoming.length > 0 && (
+          <TapList>
+            {data.upcoming.map((meeting) => {
+              const state = summary(meeting);
+              const chip: Chip =
+                state.percentage === null
+                  ? { tone: "neutral", icon: "eye", label: "Sin puestos" }
+                  : coverageChip(Math.floor(state.percentage), state.color);
+              const Icon = meeting.teamName ? Music : Users;
+              return (
+                <TapRow
+                  key={meeting.id}
+                  href={`/cronograma/${meeting.id}/ver`}
+                  lead={
+                    <span className="tap-row-icon" aria-hidden="true">
+                      <Icon size={18} />
+                    </span>
+                  }
+                  title={meetingTitle(meeting)}
+                  detail={`${weekdayShort(meeting.date)} ${shortDateLabel(meeting.date)}${meeting.startLocalTime ? ` · ${meeting.startLocalTime}` : ""}${meeting.hasDraftChanges ? " · Cambios sin publicar" : ""}`}
+                  trail={<ChipPill chip={chip} />}
+                />
+              );
+            })}
+          </TapList>
+        )}
       </section>
     </>
   );

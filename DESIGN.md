@@ -101,6 +101,12 @@ Aprobada por el propietario con los wireframes `docs/informes/wireframe-ui-celul
 - *Inicio del responsable* (parte 2, 2): tarjeta del equipo («3 de 5», barra, «Faltan Bajo y Voz 2», «Completar puestos»), con los datos de `coverage_matrix`; su propia respuesta queda en «Para vos».
 - *Lista de pendientes*: «Ver todo» pasa a «Ver los N pendientes ›» (solo si hay más de 3) y abre `/inicio?pendientes=1` con todo lo de «Para vos», sin tope. Cambia lo aprobado el 16/11/2026.
 
+## UI en el celular, Fase 2 — 24/11/2026
+
+Parte 1 de los wireframes, pantallas 2, 4 y 6. Sin colores ni tokens nuevos; sin migraciones.
+
+- *Cobertura › Calendario* (parte 1, 2, **Mezcla**): filtros en una fila («Todas · Principales · Equipos», solo para quien puede crear); la grilla del mes con puntos queda en su tarjeta y debajo la leyenda de tipos a la vista (`CalendarTypeKey`: un punto de color por tipo que hay en el mes; el borde del punto sigue siendo la cobertura y su explicación queda en «¿Qué significan los colores?»); el día elegido es una ficha (`DateTile kind="weekday"`, título «Martes, 24 de noviembre», «Sin reuniones» o la cantidad, y la pista «Tocá un día con punto para ver su agenda»); «Crear reunión» solo aparece para quien puede crear (`can_edit_meetings`); «Próximas reuniones» con «Ver todas ›» (a `/cronograma`) en filas tocables con ícono (`lucide-react` Users / Music para ensayo de equipo), fecha y hora y el porcentaje solo en su chip («Sin puestos» en gris). Piezas: `TapList`/`TapRow`, `ChipPill`, `DateTile`. **Ambigüedad resuelta:** el wireframe rotula la leyenda «Principal · Equipo · Otra», pero el punto de la app es el *tipo* de reunión (nombre y color elegidos por el equipo), así que la leyenda lista los tipos reales del mes. «Hoy» se mantiene junto a las flechas del mes.
+
 ## Escalas
 
 Definidas en `tokens.css` (30/10/2026). En `globals.css` ya se usan donde el valor coincidía exactamente (sin cambio visual: 248 espaciados, 35 tamaños de fuente, 38 pesos y 43 radios).

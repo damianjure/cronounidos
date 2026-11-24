@@ -1,6 +1,7 @@
 "use client";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { DateTile } from "@/components/date-tile";
 import { useMobileLayout } from "@/components/use-mobile-layout";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -84,6 +85,33 @@ export function MonthNav({
         <ChevronRight size={20} aria-hidden="true" />
       </Link>
     </nav>
+  );
+}
+/** The month's meeting types with their dot color, so the dots are never a riddle. */
+export function calendarTypeKey(meetings: CalendarMeeting[]) {
+  const seen = new Map<string, string>();
+  for (const meeting of meetings) {
+    const name = meeting.typeName ?? "Sin tipo";
+    if (!seen.has(name)) seen.set(name, meeting.typeColor);
+  }
+  return [...seen].map(([name, color]) => ({ name, color }));
+}
+export function CalendarTypeKey({ meetings }: { meetings: CalendarMeeting[] }) {
+  const types = calendarTypeKey(meetings);
+  if (!types.length) return null;
+  return (
+    <ul className="calendar-types" aria-label="Tipos de reunión">
+      {types.map(({ name, color }) => (
+        <li key={name}>
+          <span
+            className="calendar-dot"
+            aria-hidden="true"
+            style={{ background: color }}
+          />
+          {name}
+        </li>
+      ))}
+    </ul>
   );
 }
 const MAX_DOTS = 3;
@@ -193,7 +221,9 @@ export function CalendarMonth({
     day: "numeric",
     month: "long",
     timeZone: "UTC",
-  }).format(new Date(`${selected}T12:00:00Z`));
+  })
+    .format(new Date(`${selected}T12:00:00Z`))
+    .replace(/^./, (letter) => letter.toUpperCase());
   const dayMeetings = grouped.get(selected) ?? [];
   return (
     <div
@@ -268,6 +298,7 @@ export function CalendarMonth({
             );
           })}
         </div>
+        <CalendarTypeKey meetings={meetings} />
       </div>
       <section
         className="calendar-selected-day"
@@ -290,7 +321,19 @@ export function CalendarMonth({
           </label>
         )}
         <div aria-live="polite" aria-atomic="true">
-          <h3 ref={heading}>{dayTitle}</h3>
+          <div className="calendar-day-head">
+            <DateTile date={selected} kind="weekday" />
+            <div>
+              <h3 ref={heading}>{dayTitle}</h3>
+              <small className="muted">
+                {dayMeetings.length
+                  ? dayMeetings.length === 1
+                    ? "1 reunión"
+                    : `${dayMeetings.length} reuniones`
+                  : "Sin reuniones"}
+              </small>
+            </div>
+          </div>
           {dayMeetings.length ? (
             <ul className="member-list">
               {dayMeetings.map((meeting) => (
@@ -305,7 +348,14 @@ export function CalendarMonth({
               ))}
             </ul>
           ) : (
-            <p className="muted">No hay reuniones este día</p>
+            <>
+              <p className="muted">No hay reuniones este día</p>
+              {meetings.length > 0 && (
+                <p className="muted">
+                  Tocá un día con punto para ver su agenda
+                </p>
+              )}
+            </>
           )}
         </div>
         {canCreate && (

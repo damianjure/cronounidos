@@ -6219,3 +6219,17 @@ a.directory-person-link,
   margin-top: 0;
   margin-bottom: var(--space-2);
 }
+
+/* Calendario (24/11/2026, mezcla): leyenda de tipos a la vista, día elegido en
+   una ficha con su fecha y «Próximas reuniones» como filas tocables. */
+.calendar-types { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); list-style: none; margin: var(--space-3) 0 0; padding: 0; font-size: var(--text-sm); color: var(--muted); }
+.calendar-types li { display: inline-flex; align-items: center; gap: var(--space-2); }
+.calendar-types .calendar-dot { flex: none; border-color: var(--line); }
+.calendar-day-head { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
+.calendar-day-head h3 { margin: 0; }
+.calendar-selected-day > .button { margin-top: var(--space-3); width: 100%; }
+.calendar-month-mobile .calendar-selected-day { padding: var(--space-4); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+.calendar-upcoming { margin-top: var(--space-6); }
+.calendar-upcoming-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
+.calendar-upcoming-head h2 { margin: 0; }
+.calendar-upcoming-head a { min-height: 44px; display: inline-flex; align-items: center; }
