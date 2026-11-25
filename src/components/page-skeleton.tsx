@@ -3,7 +3,7 @@ import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 
 // One panel of list rows. Same markup as the real `.panel > .member-list`, so
 // padding, borders and row spacing are the real ones, not a copy of them.
-export function SkeletonPanel({
+function SkeletonPanel({
   rows = 3,
   withFilters = false,
 }: {

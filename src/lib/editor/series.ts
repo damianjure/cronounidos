@@ -1,5 +1,5 @@
 const day = /^\d{4}-\d{2}-\d{2}$/;
-export const MAX_SERIES = 12;
+const MAX_SERIES = 12;
 // Calendar dates every 7 days from `start` through `until` (inclusive),
 // computed in UTC so daylight-saving changes never shift a day.
 export function weeklyDates(start: string, until: string) {

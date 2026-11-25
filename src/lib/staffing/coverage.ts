@@ -135,7 +135,7 @@ export function participantMatrixRows(
 // SQLSTATE raised by participant_coverage for everyone who is not Producción
 // or Admin: the expected answer, not a failure. Any other error means the
 // counts would silently miss participants.
-export const FORBIDDEN_CODE = "42501";
+const FORBIDDEN_CODE = "42501";
 export function participantCoverageFailed(
   error: { code?: string } | null | undefined,
   parsedOk: boolean,

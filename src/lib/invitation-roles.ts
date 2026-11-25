@@ -2,7 +2,6 @@
 // presets that approval actually applies (supabase: private.approve_member_core),
 // and it only describes: the real permissions come from the database.
 // «Integrante» is the provisional name of the base role (see STATUS).
-export type InviteRole = "member" | "leader" | "editor" | "planner" | "admin";
 
 type RoleCopy = {
   label: string;

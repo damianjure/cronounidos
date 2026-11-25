@@ -16,7 +16,7 @@ export type ParticipationMeeting = {
 const RANK = { pending: 0, unsure: 1, unavailable: 2, confirmed: 3 } as const;
 
 /** «Guitarra · Música» from a role and a team; null when neither is set. */
-export function postName(role: string | null, team: string | null) {
+function postName(role: string | null, team: string | null) {
   return [role, team].filter(Boolean).join(" · ") || null;
 }
 

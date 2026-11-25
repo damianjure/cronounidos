@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { coverageColor, coveragePercent } from "@/lib/staffing/coverage";
-export const calendarMeeting = z.object({
+const calendarMeeting = z.object({
   id: z.uuid(),
   title: z.string(),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),

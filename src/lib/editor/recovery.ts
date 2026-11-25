@@ -25,7 +25,7 @@ function canonical(value: unknown): string {
       .join(",")}}`;
   return JSON.stringify(value);
 }
-export const editedContent = (s: EditorSnapshot) =>
+const editedContent = (s: EditorSnapshot) =>
   canonical({
     metadata: s.metadata,
     blocks: s.blocks.map((block) => ({ ...block, id: undefined })),

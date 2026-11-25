@@ -66,7 +66,7 @@ const blockRows = z.array(
 // A45: Admin and Producción generate either PDF, and so does the Responsable of
 // an area (owner decision, 04/11/2026). Checked in the database
 // (`can_share_program`: the editor permission, or leading some team).
-export async function canShareProgram(
+async function canShareProgram(
   client: {
     rpc: (
       fn: string,

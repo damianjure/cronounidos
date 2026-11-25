@@ -26,7 +26,7 @@ function charWidth(char: string) {
   return code >= 32 && code <= 126 ? WIDTHS[code - 32] : 556;
 }
 // Bold glyphs are a little wider; overestimating only wraps a bit earlier.
-export function textWidth(text: string, size: number, bold = false) {
+function textWidth(text: string, size: number, bold = false) {
   let total = 0;
   for (const char of text) total += charWidth(char);
   return (total * size * (bold ? 1.08 : 1)) / 1000;

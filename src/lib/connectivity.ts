@@ -39,7 +39,7 @@ export function clearStale(message: string, syncOk: boolean) {
   return syncOk && message === STALE_MESSAGE ? "" : message;
 }
 
-export const HEARTBEAT_PATH = "/api/latido";
+const HEARTBEAT_PATH = "/api/latido";
 const BEAT_EVERY_MS = 10_000;
 // 10 s interval + 4 s timeout keeps detection under the 15 s promised.
 const BEAT_TIMEOUT_MS = 4_000;

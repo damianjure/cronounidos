@@ -8,8 +8,8 @@ export const personInput = z.object({
   last_name: name,
   active: z.boolean(),
 });
-export const teamInput = z.object({ name, active: z.boolean() });
-export const roleInput = z.object({
+const teamInput = z.object({ name, active: z.boolean() });
+const roleInput = z.object({
   name,
   team_id: id.nullable(),
   active: z.boolean(),

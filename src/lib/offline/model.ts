@@ -7,7 +7,7 @@ import type { Agenda } from "@/lib/agenda/model";
 // announcements and file links can never be persisted by accident.
 export const OFFLINE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const instant = z.iso.datetime({ offset: true });
-export const offlineBlock = z.strictObject({
+const offlineBlock = z.strictObject({
   name: z.string().max(300),
   start: z.string().max(10),
   end: z.string().max(10).optional(),
@@ -20,7 +20,7 @@ export const offlineBlock = z.strictObject({
     }),
   ),
 });
-export const offlineMeeting = z.strictObject({
+const offlineMeeting = z.strictObject({
   id: z.uuid(),
   title: z.string().max(300),
   date: z.string().max(10),

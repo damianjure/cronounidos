@@ -52,7 +52,7 @@ const assignee = z.object({
   // A restored task whose person left the team waits for review (E18 T13).
   reviewPending: z.boolean().default(false),
 });
-export const areaTask = z.object({
+const areaTask = z.object({
   id: z.uuid(),
   title: z.string(),
   note: z.string().nullable(),
@@ -79,7 +79,7 @@ export const areaTask = z.object({
   assignees: z.array(assignee),
 });
 export type AreaTask = z.infer<typeof areaTask>;
-export const areaProposal = z.object({
+const areaProposal = z.object({
   id: z.uuid(),
   title: z.string(),
   note: z.string().nullable(),
@@ -87,13 +87,13 @@ export const areaProposal = z.object({
   mine: z.boolean(),
   canDecide: z.boolean(),
 });
-export const cancelledTask = z.object({
+const cancelledTask = z.object({
   id: z.uuid(),
   title: z.string(),
   reason: z.string().nullable(),
   cancelledAt: z.string().nullable(),
 });
-export const deletedTask = z.object({
+const deletedTask = z.object({
   id: z.uuid(),
   title: z.string(),
   reason: z.string().nullable(),
@@ -114,7 +114,6 @@ export const areaPrepSchema = z.object({
   // Proposed tasks (S7) stay apart from tasks; the screen for them is a later slice.
   proposals: z.array(areaProposal).default([]),
 });
-export type AreaPrep = z.infer<typeof areaPrepSchema>;
 
 export const areaOverviewSchema = z.array(
   z.object({
@@ -135,7 +134,6 @@ export const indicationRows = z.array(
     updatedAt: z.string(),
   }),
 );
-export type IndicationRow = z.infer<typeof indicationRows>[number];
 
 export const areaTeamSchema = z.object({
   members: z.array(

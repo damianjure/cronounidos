@@ -819,3 +819,9 @@ Todo esto está ordenado en [PLAN-UI-CELULAR.md](PLAN-UI-CELULAR.md).
 - [ ] **Registro: el cumpleaños** ya no se pide al pedir acceso; se edita en Mi cuenta (la columna sigue igual).
 - [ ] **Sin verificar de verdad (requiere una cuenta real, no hay Supabase en esta rama):** ingreso con correo y contraseña de los dos pasos, Google, correo de confirmación y de recuperación, el enlace vencido, la pantalla de suspendida y de pendiente con una sesión real, y todo en el teléfono. Los **E2E con sesión** (≈25 specs) se editaron para el clic nuevo y **no se corrieron**; `tests/e2e/foundation.spec.ts` (registro y recuperación sin asterisco) tampoco. `tests/e2e/required-fields.ts` quedó sin uso.
 - [ ] **Sin globo nativo:** los formularios de cuenta llevan `noValidate`; el servidor ya validaba todo (correo, contraseña, repetición), pero conviene mirar en el teléfono que los mensajes aparezcan bien con el teclado abierto.
+
+---
+
+## De la pasada de knip (25/11/2026)
+
+- [ ] **Decidir sobre código sin uso que dejó knip** (origen: [knip-2026-11-25](informes/knip-2026-11-25.md)). (a) `src/lib/account-provisioning.ts` y `adminInput`: sin uso en la app, solo tests que los simulan (ver el pendiente de `provisionUser`). (b) Kit shadcn sin uso: `CardHeader`, `CardFooter`, `CardAction`, `CardDescription`, `badgeVariants`, `CalendarDayButton`, `SkeletonLines`: ¿se poda? (c) Al terminar cada etapa del plan, correr `npm run knip` y borrar lo que quedó sin uso (los 16 «lo reescribe el plan» del informe).

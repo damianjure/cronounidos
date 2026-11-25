@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 // U13 · «Personas» view of the matrix, next to «Puestos».
-export const PERSON_STATES = [
+const PERSON_STATES = [
   "confirmed",
   "pending",
   "unavailable",

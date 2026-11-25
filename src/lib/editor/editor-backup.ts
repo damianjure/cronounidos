@@ -5,13 +5,12 @@ import { snapshotSchema, type EditorSnapshot } from "./model";
 import { BACKUP_KEY_PREFIX, type BackupStorage } from "./backup-storage";
 
 export {
-  BACKUP_KEY_PREFIX,
   clearAllBackups,
   type BackupStorage,
   type SweepableStorage,
 } from "./backup-storage";
 
-export const BACKUP_SCHEMA = 1;
+const BACKUP_SCHEMA = 1;
 // Upper bound on the serialized size (characters); bigger drafts are not backed
 // up, so the backup never competes with the rest of localStorage's quota.
 export const BACKUP_MAX_CHARS = 400_000;

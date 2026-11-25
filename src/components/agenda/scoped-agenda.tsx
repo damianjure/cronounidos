@@ -22,7 +22,7 @@ const LABELS: Record<AgendaScope, string> = {
   mine: "Mi programa",
 };
 const ORDER: AgendaScope[] = ["all", "team", "mine"];
-export type ViewTask = {
+type ViewTask = {
   id: string;
   title: string;
   required: boolean;

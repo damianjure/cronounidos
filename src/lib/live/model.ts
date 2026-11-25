@@ -216,7 +216,7 @@ export function peopleSummary(people: LivePerson[]) {
   };
 }
 // Last stretch of the current activity in which the next team gets ready.
-export const PREPARE_SECONDS = 120;
+const PREPARE_SECONDS = 120;
 // What the console highlights: the running activity (Ahora) and the one
 // that follows (Sigue), with the states the operator acts on.
 export function liveFocus(
@@ -292,7 +292,7 @@ export function minutesLabel(seconds: number) {
 }
 // Realtime Broadcast payload sent by the live_state trigger. It is a hint that
 // a newer state exists: the full snapshot is still read through the RPC.
-export const liveBroadcast = z.object({
+const liveBroadcast = z.object({
   version: z.number().int().nonnegative(),
   status: z.enum(["running", "finished", "interrupted"]),
   activeBlockId: z.uuid().nullable(),
@@ -385,7 +385,7 @@ export const liveResumeOptions = z.object({
 export type LiveResumeOptions = z.infer<typeof liveResumeOptions>;
 
 // E15 T7: cambios del programa pendientes de aplicar (get_live_pending_changes).
-export const livePendingSummary = z.object({
+const livePendingSummary = z.object({
   added: z.array(z.string()),
   removed: z.array(z.string()),
   changed: z.array(z.string()),

@@ -14,7 +14,7 @@ export function hasPassword(user: AccountLike) {
 
 // Adding a first password to a Google account needs a recent Google sign-in,
 // because there is no current password to prove it is really the owner.
-export const RECENT_SIGN_IN_MINUTES = 10;
+const RECENT_SIGN_IN_MINUTES = 10;
 export function signedInRecently(user: AccountLike, now = Date.now()) {
   const at = user.last_sign_in_at ? Date.parse(user.last_sign_in_at) : NaN;
   return Number.isFinite(at) && now - at <= RECENT_SIGN_IN_MINUTES * 60_000;
