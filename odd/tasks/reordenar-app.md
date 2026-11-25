@@ -1,0 +1,36 @@
+# Reorganización de Crono
+Plan rector: `docs/PLAN-REORDENAR-APP.md`.
+Cada etapa se cierra con verificación y autorización antes de iniciar la siguiente.
+
+## Specs
+- S1: «Paso 0, antes de tocar código: agregá a AGENTS.md una sección «Reglas de trabajo del propietario» con estas reglas, y commiteala sola» (reglas completas en L1).
+- S2: «Después seguí el plan etapa por etapa, en el orden que indica: 0 → 1 → 2, después 3, 5 y 6; 4 y 7 van después de 3.»
+- S3: «Los pasos marcados con 🔒 tocan datos o permisos: necesitan tests de RLS y el OK del propietario.»
+- S4: «Al cerrar cada etapa: actualizá docs/STATUS.md y docs/PENDIENTES.md, corré `npm run check` y preguntá antes de seguir con la próxima.»
+
+## Tasks
+- [x] T1 (S1) Reglas de propietario, ruta inline, commit exclusivo: 6b9d7d6.
+- [~] T2 (S2-S4) Etapa 0 del plan: 0.3 en 3de01e0 (preparada, sin aplicar; ~505 líneas, casi todas pruebas), 0.1+0.2 en 17146a5, docs en el commit siguiente. Cierre pendiente de revisión nativa de 0.3, E2E y OK del propietario para la etapa 1.
+- [ ] T3 (S2-S4) Etapa 1 del plan, después de aprobación, commit: pendiente.
+- [ ] T4 (S2-S4) Etapa 2 del plan, después de aprobación, commit: pendiente.
+- [ ] T5 (S2-S4) Etapas 3, 5, 6, 4 y 7 según dependencias y aprobación por etapa, commits: pendiente.
+
+## Log
+L3: El propietario autorizó preparar 0.3 sin aplicar al Supabase real y eligió conservar acceso equivalente para cuentas con Producción sin Responsable de Programa. Ante el conflicto con capas heredadas, decidió frenar la migración si hay cuentas cuyo acceso cambiaría. Aplicación remota requiere autorización separada.
+L4: `npm run check` falló en typecheck por seis tipos obsoletos en `.next/types` de las páginas retiradas; el propietario autorizó eliminar exclusivamente esos seis artefactos generados. Tras corregir formato, el check falló en build con WasmHash; `NEXT_BUILD_DIR=.next-reordenar-check npm run check` pasó para 0.1–0.2. El propietario autorizó quitar las dos entradas temporales que Next agregó en tsconfig.json.
+L5: Preparación 0.3: migración nueva aborta si existe cualquier cuenta con rol production, sin aplicar a Supabase real. Revisión independiente detecta incompatibilidad con pruebas históricas y riesgo de pérdida de acceso si se despliega código nuevo sobre una base con filas production. No desplegar hasta resolverlo y obtener autorización específica. `npm run test:rls` falló: 30 archivos fallidos, 8 pruebas fallidas y 297 omitidas; fixtures históricos siguen insertando production. Se adapta la cobertura sin omitir pruebas.
+L6: `npm run check` (build aislado) y `npm run test:rls` en verde sobre el árbol final (146 archivos, 1570 pruebas). Se retiró `produccion` de los fixtures locales (ningún E2E lo usaba). Commits: 3de01e0 (0.3), 17146a5 (0.1+0.2).
+L2: T1 verificada con `git diff --check` y commit exclusivo 6b9d7d6; etapa 0 pendiente.
+L1: Vas a construir la reorganización de la app Crono según docs/PLAN-REORDENAR-APP.md (en main). Primero leé AGENTS.md, CLAUDE.md, docs/STATUS.md y el plan completo, incluidos los documentos que enlaza: docs/DECISIONS.md, docs/flujos/app-reordenada-2026-11-25.md, docs/referencias/mapa-pantallas.md y DESIGN.md.
+
+Paso 0, antes de tocar código: agregá a AGENTS.md una sección «Reglas de trabajo del propietario» con estas reglas, y commiteala sola:
+1. Antes de proponer algo, buscá si ya está decidido o construido: `node scripts/mapa/check.mjs <términos>`. El script también busca los nombres viejos de los roles (Producción → Programa → Coordinación; Avisos/Respuestas; Colabora/Integrante). En cada propuesta indicá qué encontró (archivo:línea).
+2. Supabase real («Crono Unidos», id ivmhgizuofxdvvvzdxnl): pedí OK al propietario antes de aplicar cualquier migración. Después de cada apply_migration, cambiá en supabase_migrations.schema_migrations la versión registrada por la del nombre del archivo. Nunca edites una migración ya versionada.
+3. Nunca corras prettier --write sobre CSS. Formateá solo los .ts/.tsx que tocaste, nombrándolos. Si `git diff --stat` muestra miles de líneas cambiadas en un CSS, revertí ese archivo.
+4. Antes de fusionar corré `npm run build`: en archivos "use server" solo se exportan funciones async.
+5. Las tareas pesadas (build, tests, E2E) van de a una, nunca en paralelo. Si E2E falla con WasmHash, borrá .next-auth-e2e.
+6. Antes de crear ramas o fusionar: `git fetch` y partí de origin/main. Los archivos compartidos (globals.css, PENDIENTES.md, DESIGN.md, src/lib/nav.ts) los toca una sola persona, al final.
+7. Push y PR solo cuando hagan falta para seguir; si no, una sola vez al final. Sin atribución de IA en los commits. No mires los checks de GitHub Actions (están apagados).
+8. En el celular abrí http://127.0.0.1:3000, no localhost: localhost tiene cookies viejas que rompen el login.
+
+Después seguí el plan etapa por etapa, en el orden que indica: 0 → 1 → 2, después 3, 5 y 6; 4 y 7 van después de 3. Los pasos marcados con 🔒 tocan datos o permisos: necesitan tests de RLS y el OK del propietario. Al cerrar cada etapa: actualizá docs/STATUS.md y docs/PENDIENTES.md, corré `npm run check` y preguntá antes de seguir con la próxima.

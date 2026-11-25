@@ -396,7 +396,11 @@ Origen: [informe final](informes/PASADA-ANDROID-2026-11-14.md), reordenado el 14
 
 - [ ] **Ensayos unificados con la reunión** (decidido el 25/11/2026, ver DECISIONS): se borran las 3 pantallas de `ensayos`; editor en modo simple para el Responsable; `rls-reviewer`.
 
-- [ ] **Borrar rutas que solo redirigen** (`/administracion`, `/administracion/personas`, `/administracion/personas/[userId]`, `/configuracion`, `/cambiar-clave`) y apuntar las referencias a `/personas` y `/cuenta`. Origen: DECISIONS 25/11/2026.
+- [x] **Borrar rutas que solo redirigen** (`/administracion`, `/administracion/personas`, `/administracion/personas/[userId]`, `/configuracion`, `/cambiar-clave`, `/feedback`) y apuntar las referencias a `/personas`, `/cuenta` y Avisos → Feedback. Origen: DECISIONS 25/11/2026. *Hecho el 25/11/2026 (etapa 0.1, rama `codex/reordenar-app`); falta correr los E2E de Cuenta, Personas y Feedback.*
+
+- [ ] **Etapa 0.3 🔒: aplicar la limpieza de Producción al Supabase real.** Migración `20261215090000_production_cleanup` preparada y probada en local; **no aplicar sin OK del propietario**. Antes: (1) consultar solo con SELECT si existen filas `special_roles` con `production` (la migración aborta si hay alguna) y decidir qué hacer con esas cuentas; (2) exportar las cuatro tablas `private.legacy_access_*` fuera del repositorio, porque el DROP no se puede revertir; (3) no desplegar el código nuevo antes de que no queden filas `production`; (4) tras `apply_migration`, cambiar la versión en `supabase_migrations.schema_migrations` por la del nombre del archivo. Pasar `rls-reviewer` antes. Origen: PLAN-REORDENAR-APP 0.3.
+
+- [ ] **E2E de la etapa 0:** correr de a uno `tests/e2e/foundation.spec.ts`, `offline-theme.spec.ts`, `e2e-auth/feedback.spec.ts`, `access-denied-roles.spec.ts`, `editor-permissions.spec.ts`, `v2-axe.spec.ts` y los nueve de `e2e-auth/demo/` (necesitan `CRONO_ENABLE_TEST_DEMOS` del runner local). Se editaron sin correrlos.
 
 - [ ] **Construir Crono reordenada** según [PLAN-REORDENAR-APP.md](PLAN-REORDENAR-APP.md): 8 etapas con las decisiones del 25/11/2026 (limpieza, paleta, menú, reunión, Crono, persona, equipo, recursos). Origen: DECISIONS 25/11/2026.
 
