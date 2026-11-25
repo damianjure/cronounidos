@@ -1155,3 +1155,13 @@ Decidido por el propietario. La ficha de acceso (`access-block.tsx`) todavía of
 ## Feedback de la reunión en Cierre (25/11/2026)
 
 - El feedback de cada reunión pasa a ser una sección de **Cierre visible solo para Administración** (como hoy: L196, L813). Se borran `/feedback/admin` y `/feedback` (esta solo redirige a Avisos → Feedback, donde cada persona sigue contestando). Sin cambio de permisos ni migración.
+
+## Disposición tomada de Tecnoiglesia (25/11/2026)
+
+Aprobado por el propietario con la maqueta de Crono y de la reunión. Solo presentación: sin cambios de permisos ni datos.
+- **Caras en el equipo:** en la tarjeta de la reunión y en el bloque «Equipo», avatares (iniciales si no hay foto) con un punto de estado (confirmó, falta, no puede). Nunca solo color: va con leyenda y chip con el número.
+- **Íconos en las pestañas de Preparar:** Programa · Personas · Música · Material. Arriba siguen los momentos Preparar · En vivo · Cierre.
+- **Filtros en Crono:** píldoras «Mis reuniones · Todas · Ensayos».
+- **Contadores arriba en Crono:** «N próximas · N te tocan»; tocarlos filtra.
+- **Botón «+» redondo** en el encabezado de Crono para quien coordina, junto al ícono de «Ajustes de reuniones».
+- **No se toma:** foto de portada por reunión (peso y carga) ni barra de abajo flotante con etiqueta solo en la activa (empeora la lectura con letra grande).

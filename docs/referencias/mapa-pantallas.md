@@ -33,7 +33,7 @@ Generado el 25/11/2026 desde `main`. Lo mecánico (ruta, líneas, enlaces, funci
 | `/cronograma/[id]/observacion` | 111 | Enviar una observación a Programa y Admin; lista de enviadas. | Enviar: aprobado (send_meeting_observation). Leer: can_read_observations (plan o administer). | Sin 404; mensaje al enviar sin acceso. | 2 |
 | `/cronograma/[id]/participacion` | 142 | Registrar la participación por equipo, con correcciones después del cierre. | list_participation: administer o Responsable del equipo. | Sin 404: los equipos sin permiso se omiten. | 1 |
 | `/cronograma/[id]/participantes` | 296 | Participantes y grupos de la reunión. | list_meeting_groups exige is_production. | Forbidden: 404. | 3 |
-| `/cronograma/[id]/personas` | 194 | Panel con accesos a Puestos, Participantes y otras pantallas. | can_staff_meeting o can_edit_meetings, o editor de notas de un equipo. | Ninguna puerta visible: 404. | 1 |
+| `/cronograma/[id]/personas` | 194 | Resumen de confirmados y lista de puestos con «Asignar» (lleva a Puestos), más accesos a Participantes y equipos. *Corregido a mano el 25/11/2026: el resumen automático decía «panel de accesos».* | can_staff_meeting o can_edit_meetings, o editor de notas de un equipo. | Ninguna puerta visible: 404. | 1 |
 | `/cronograma/[id]/puestos` | 906 | Puestos por equipo: asignar, conflictos, disponibilidad y reemplazos. | get_meeting_staffing: assign y read_people. | Forbidden: 404. | 8 |
 | `/cronograma/[id]/resumen` | 189 | Resumen y líderes de participación. | Lo decide meeting_summary. | Forbidden: 404; otro error: aviso con reintento. | 3 |
 | `/cronograma/[id]/ver` | 181 | Programa de consulta para imprimir y compartir, con tareas propias y notas. | Aprobado de la organización (loadAgenda); tareas con meeting_tasks_for_me. | Sin reunión o revisión: 404. | 11 |
@@ -359,7 +359,7 @@ Generado el 25/11/2026 desde `main`. Lo mecánico (ruta, líneas, enlaces, funci
 ### `/cronograma/[id]/personas` — Personas de la reunión
 
 - **Archivo:** `src/app/(interno)/cronograma/[id]/personas/page.tsx` (194 líneas)
-- **Qué hace:** Panel con accesos a Puestos, Participantes y otras pantallas.
+- **Qué hace:** Resumen de confirmados y lista de puestos con «Asignar» (lleva a Puestos), más accesos a Participantes y equipos. *Corregido a mano el 25/11/2026: el resumen automático decía «panel de accesos».*
 - **Quién la ve:** can_staff_meeting o can_edit_meetings, o editor de notas de un equipo. · **Sin permiso:** Ninguna puerta visible: 404.
 - **Dudas del resumen:** Falla de loadMeetingNav = 404.
 - **Llegan desde (1):** `components/meeting/meeting-nav.tsx`
