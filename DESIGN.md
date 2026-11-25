@@ -425,3 +425,14 @@ Todos son historial o complemento; ninguno define valores ni reglas por su cuent
 ## Disponibilidad: función pedida y «Días que puedo» — 24/11/2026
 Consultar disponibilidad: fieldset «Para qué función» con un selector por persona (marcada la función principal, «(principal)»). La persona lee «Equipo · como <función>» en la consulta. Pantalla de disponibilidad de la persona: primero «Días que puedo servir» (domingos con casillas, «Otra fecha» y «Marcar los días que puedo»), después «Agregar días que no puedo». El responsable ve «Se ofrecieron», agrupado por fecha. Sin colores ni clases nuevas.
 
+
+## Disposición tomada de Tecnoiglesia — 25/11/2026
+
+Aprobada por el propietario (ver `docs/DECISIONS.md`, «Disposición tomada de Tecnoiglesia»). Sin colores ni tokens nuevos todavía; los tokens se definen después.
+- *Crono:* encabezado con «Ajustes de reuniones» (ícono) y «+» redondo para quien coordina; dos contadores tocables («N próximas · N te tocan»); píldoras «Mis reuniones · Todas · Ensayos»; tarjeta de reunión con título, estado, fecha y avatares con punto de estado y «n/m».
+- *Reunión › Preparar:* pestañas con ícono (Programa · Personas · Música · Material); «Te toca» arriba; bloque «Equipo» con avatares, chip «N por confirmar» y leyenda de estados.
+- *No se toma:* foto de portada; barra de abajo flotante sin etiquetas.
+
+## Paleta «Tinta y celeste» — aprobada el 25/11/2026, sin aplicar
+
+Reemplaza a Everforest / carbón como identidad. Valores, contraste medido y vivo en violeta: `docs/DECISIONS.md`, «Paleta "Tinta y celeste"». Hasta que se aplique en `src/app/tokens.css`, la tabla «Tokens por función» de arriba describe lo que sirve la app hoy.
