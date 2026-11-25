@@ -1,3 +1,4 @@
+import { PRODUCTION_CLEANUP } from "../helpers/legacy-production";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import {
   as,
@@ -20,7 +21,7 @@ const save = (song: string, version: number) =>
     `select public.save_repertoire('${meeting}','${JSON.stringify([{ songId: song, blockKey }])}'::jsonb,null,${version})`,
   );
 beforeAll(async () => {
-  db = await createWorld();
+  db = await createWorld(PRODUCTION_CLEANUP);
   first = (
     await as(
       db,

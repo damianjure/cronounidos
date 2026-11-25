@@ -615,6 +615,7 @@ describe("an invitation to an account that already exists", () => {
     expect(await status(req)).toBe("approved");
   });
 
+  // Producción is retired: the special role that must survive the invitation is Admin.
   it("keeps the higher level, a special role and a faculty already given", async () => {
     await newPerson(91, t.music);
     await newUser(91, true, "approved");
@@ -623,7 +624,7 @@ describe("an invitation to an account that already exists", () => {
     );
     await w.as(
       U.admin,
-      `select public.save_member_access('${org}','${user(91)}',null,'production','${levels([t.music, "responsible"])}'::jsonb)`,
+      `select public.save_member_access('${org}','${user(91)}',null,'admin','${levels([t.music, "responsible"])}'::jsonb)`,
     );
     const req = await invite(
       U.programResp,

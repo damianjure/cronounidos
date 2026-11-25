@@ -3,9 +3,9 @@ import { z } from "zod";
 export const areaLevels = ["responsible", "collaborator"] as const;
 // «consulta» is the legacy name of Pastor: it is no longer stored as a special
 // role (pastor_access holds it) but the nav and welcome contexts still use it.
-export const specialRoles = ["production", "consulta", "admin"] as const;
+export const specialRoles = ["consulta", "admin"] as const;
 /** Special roles an Admin can set on a ficha; Pastor is its own checkbox. */
-export const assignableSpecialRoles = ["production", "admin"] as const;
+export const assignableSpecialRoles = ["admin"] as const;
 export type AreaLevel = (typeof areaLevels)[number];
 export type SpecialRole = (typeof specialRoles)[number];
 
@@ -15,7 +15,6 @@ const levelNames: Record<AreaLevel, string> = {
   collaborator: "Integrante",
 };
 const specialNames: Record<SpecialRole, string> = {
-  production: "Programa",
   consulta: "Pastor",
   admin: "Admin",
 };

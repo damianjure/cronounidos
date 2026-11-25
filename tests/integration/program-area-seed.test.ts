@@ -1,3 +1,4 @@
+import { PRODUCTION_CLEANUP } from "../helpers/legacy-production";
 import { beforeAll, afterAll, describe, expect, it } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
@@ -64,7 +65,7 @@ describe("program as a base area (all migrations)", () => {
     `select public.save_member_access('${org}','${id(user)}',null,${special ? `'${special}'` : "null"},'${JSON.stringify(areas)}'::jsonb)`;
 
   beforeAll(async () => {
-    db = await boot(() => true);
+    db = await boot((f) => f < PRODUCTION_CLEANUP);
     const users = [1, 2, 3, 4, 5, 6, 8];
     await db.exec(`insert into public.organizations(id,name,slug) values('${org}','Demo','program-area'),('${other}','Otra','program-other');
  insert into auth.users(id) values ${[...users, 7].map((n) => `('${id(n)}')`).join(",")};

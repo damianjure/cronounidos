@@ -1,5 +1,6 @@
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync, readdirSync } from "node:fs";
+import { PRODUCTION_CLEANUP } from "./legacy-production";
 
 // Shared PGlite world for the step 5 suites: two orgs, the four areas and every
 // role combination that matters for visibility. Fictitious data only.
@@ -36,13 +37,21 @@ export const U = {
 } as const;
 export type Db = PGlite;
 
-export async function createWorld(): Promise<PGlite> {
+/**
+ * `stopBefore`: apply only migrations that sort before it. Only a window that
+ * ends at or before the Producción cleanup keeps a Producción account; over
+ * the full set `U.production` is a plain member (the role no longer exists).
+ */
+export async function createWorld(stopBefore?: string): Promise<PGlite> {
   const db = new PGlite();
   await db.exec(
     `create role service_role nologin;create role supabase_realtime_admin nologin;create role anon nologin;create role authenticated nologin;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb default '{}');create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;grant usage on schema auth to anon,authenticated;grant execute on function auth.uid() to anon,authenticated;`,
   );
   for (const f of readdirSync("supabase/migrations").sort())
-    await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
+    if (!stopBefore || f < stopBefore)
+      await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
+  const legacyProduction =
+    stopBefore !== undefined && stopBefore <= PRODUCTION_CLEANUP;
   const users = Object.values(U);
   const mine = users.filter((n) => n !== U.foreignResp);
   await db.exec(`insert into public.organizations(id,name,slug) values('${org}','Demo','m-demo'),('${otherOrg}','Otra','m-otra');
@@ -63,7 +72,7 @@ export async function createWorld(): Promise<PGlite> {
   await save(U.mmResp, null, [{ team: multimedia, level: "responsible" }]);
   await save(U.mmCollab, null, [{ team: multimedia, level: "collaborator" }]);
   await save(U.soundResp, null, [{ team: sound, level: "responsible" }]);
-  await save(U.production, "production", []);
+  await save(U.production, legacyProduction ? "production" : null, []);
   await save(U.pastor, "consulta", []);
   await save(U.plain, null, []);
   await save(U.assigned, null, [{ team: sound, level: "collaborator" }]);

@@ -1,3 +1,4 @@
+import { PRODUCTION_CLEANUP } from "../helpers/legacy-production";
 import { beforeAll, afterAll, describe, expect, it } from "vitest";
 import {
   Db,
@@ -29,7 +30,7 @@ const forbidden = async (u: number, sql: string) => {
 };
 
 beforeAll(async () => {
-  db = await createWorld();
+  db = await createWorld(PRODUCTION_CLEANUP);
   await db.exec(`
     update public.meeting_blocks set team_id = '${music}' where id = '${block}';
     insert into public.roles(id, org_id, team_id, name) values

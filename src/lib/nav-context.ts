@@ -49,9 +49,7 @@ export function toNavContext(
   const a = areaRows.safeParse(areas);
   const s = specialRows.safeParse(special);
   if (!a.success || !s.success) return null;
-  // `production` rows are kept in the database but no longer mean anything:
-  // Programa (the team's area_key) replaced them.
-  const global = s.data.find((row) => row.role !== "production")?.role;
+  const global = s.data.find((row) => row.role === "admin")?.role;
   const program = a.data.find((row) => row.teams?.area_key === "program");
   return {
     admin: admin || global === "admin",

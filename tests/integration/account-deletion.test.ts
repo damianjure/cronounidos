@@ -1,3 +1,4 @@
+import { PRODUCTION_CLEANUP } from "../helpers/legacy-production";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { U, World, id, org, otherOrg } from "../helpers/access-world";
 
@@ -30,7 +31,7 @@ const status = async (user: number) =>
   ).rows[0]?.status;
 
 beforeAll(async () => {
-  w = await World.create();
+  w = await World.create(0, PRODUCTION_CLEANUP);
   const t = w.teams;
   await w.save(U.musicResp, null, [{ team: t.music, level: "responsible" }]);
   await w.save(U.programResp, null, [

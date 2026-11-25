@@ -1,3 +1,4 @@
+import { PRODUCTION_CLEANUP } from "../helpers/legacy-production";
 import { beforeAll, afterAll, describe, expect, it } from "vitest";
 import { Db, U, as, createWorld, id, meeting } from "../helpers/music-fixture";
 
@@ -9,7 +10,7 @@ const caps = async (u: number) =>
     .rows[0].c;
 
 beforeAll(async () => {
-  db = await createWorld();
+  db = await createWorld(PRODUCTION_CLEANUP);
 });
 afterAll(async () => await db.close());
 

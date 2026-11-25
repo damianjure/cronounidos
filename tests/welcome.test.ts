@@ -25,7 +25,10 @@ describe("first entry summary", () => {
         },
       }),
     ).toBe(false);
-    expect(showWelcome({ ...base, special: "production" })).toBe(true);
+    expect(showWelcome({ ...base, special: "admin" })).toBe(true);
+    expect(welcome.safeParse({ ...base, special: "production" }).success).toBe(
+      false,
+    );
     expect(showWelcome({ ...base, seen: true, special: "admin" })).toBe(false);
   });
   it("rejects an unknown level", () => {

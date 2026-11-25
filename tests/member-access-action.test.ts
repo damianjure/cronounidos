@@ -15,7 +15,7 @@ function form(extra: Record<string, string> = {}) {
   f.set("orgId", org);
   f.set("userId", user);
   f.set("personId", "");
-  f.set("special", "production");
+  f.set("special", "admin");
   f.set(`area:${team}`, "responsible");
   for (const [k, v] of Object.entries(extra)) f.set(k, v);
   return f;
@@ -34,7 +34,7 @@ it("sends the whole ficha to one RPC after the Admin check", async () => {
     p_org: org,
     p_user: user,
     p_person: null,
-    p_special: "production",
+    p_special: "admin",
     p_areas: [{ team, level: "responsible" }],
     p_pastor: false,
   });
@@ -45,8 +45,15 @@ it("sends Pastor together with the rest of the ficha (combinable, one call)", as
   await expect(saveMemberAccess(data)).rejects.toThrow("redirect:");
   expect(m.rpc).toHaveBeenCalledWith(
     "save_member_access",
-    expect.objectContaining({ p_special: "production", p_pastor: true }),
+    expect.objectContaining({ p_special: "admin", p_pastor: true }),
   );
+});
+it("rejects retired production before authorization or database writes", async () => {
+  await expect(
+    saveMemberAccess(form({ special: "production" })),
+  ).rejects.toThrow(`redirect:/personas/${user}?cuenta=1&error=datos`);
+  expect(m.requireAdmin).not.toHaveBeenCalled();
+  expect(m.rpc).not.toHaveBeenCalled();
 });
 it("rejects invalid input before authorizing or calling the database", async () => {
   await expect(saveMemberAccess(form({ special: "pastor" }))).rejects.toThrow(

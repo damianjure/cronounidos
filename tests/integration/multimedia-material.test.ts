@@ -1,3 +1,4 @@
+import { PRODUCTION_CLEANUP } from "../helpers/legacy-production";
 import { beforeAll, afterAll, describe, expect, it } from "vitest";
 import {
   Db,
@@ -46,7 +47,7 @@ const mmNotices = async (u: number) =>
   ).rows.map((r) => r.payload_json);
 
 beforeAll(async () => {
-  db = await createWorld();
+  db = await createWorld(PRODUCTION_CLEANUP);
   const mk = async (t: string) =>
     (
       await as(

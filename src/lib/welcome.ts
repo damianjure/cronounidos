@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { levelLabel } from "@/lib/area-roles";
+import { levelLabel, specialRoles } from "@/lib/area-roles";
 
 // First entry (U14): how the account was set up and the next assignment.
 export const welcome = z.object({
   seen: z.boolean(),
-  special: z.enum(["production", "consulta", "admin"]).nullable(),
+  special: z.enum(specialRoles).nullable(),
   areas: z.array(
     z.object({
       team: z.string(),
@@ -27,7 +27,6 @@ export const LEVEL_LABEL = {
   collaborator: levelLabel("collaborator"),
 } as const;
 export const SPECIAL_LABEL = {
-  production: "Programa",
   consulta: "Pastor",
   admin: "Admin",
 } as const;

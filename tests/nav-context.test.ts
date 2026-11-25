@@ -51,7 +51,7 @@ describe("toNavContext", () => {
     expect(both?.areas).toHaveLength(1);
     expect(toNavContext(rows, [], false, false)?.special).toBeNull();
   });
-  it("derives the Programa level from the program team, never from a production row", () => {
+  it("derives the Programa level from the program team", () => {
     const ctx = toNavContext(
       [
         {
@@ -60,7 +60,7 @@ describe("toNavContext", () => {
           teams: { name: "Programa", area_key: "program" },
         },
       ],
-      [{ role: "production" }],
+      [],
       false,
     );
     expect(ctx?.programLevel).toBe("collaborator");
@@ -84,6 +84,9 @@ describe("toNavContext", () => {
   it("treats the admin permission or role as admin", () => {
     expect(toNavContext([], [], true)?.admin).toBe(true);
     expect(toNavContext([], [{ role: "admin" }], false)?.admin).toBe(true);
+  });
+  it("rejects retired production rows instead of silently accepting legacy access", () => {
+    expect(toNavContext([], [{ role: "production" }], false)).toBeNull();
   });
   it("returns null on unexpected rows so the menu falls back", () => {
     expect(toNavContext([{ team_id: "x" }], [], false)).toBeNull();
