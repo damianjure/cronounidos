@@ -22,7 +22,8 @@
     "test:e2e:auth:local": "node scripts/run-auth-e2e-local.mjs",
     "prepare": "git config core.hooksPath .githooks && git config blame.ignoreRevsFile .git-blame-ignore-revs || true",
     "check": "npm run lint && npm run typecheck && npm run format:check && npm test && npm run build",
-    "verify": "node scripts/verify-local.mjs"
+    "verify": "node scripts/verify-local.mjs",
+    "knip": "knip"
   },
   "repository": {
     "type": "git",
@@ -70,6 +71,7 @@
     "@vitest/coverage-v8": "5.0.5",
     "eslint": "10.14.0",
     "eslint-config-next": "16.4.6",
+    "knip": "6.48.0",
     "prettier": "3.9.10",
     "tailwindcss": "4.3.3",
     "typescript": "6.0.3",

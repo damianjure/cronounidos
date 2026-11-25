@@ -3,8 +3,8 @@ import { minutesLabel } from "@/lib/live/model";
 // «Compartir programa» (A42–A49, A56–A58). The published snapshot below is the
 // only input: it has no notes, area indications, contacts, feedback or draft
 // data, so neither document can print them by mistake.
-export type PublishedPerson = { name: string; role: string };
-export type PublishedBlock = {
+type PublishedPerson = { name: string; role: string };
+type PublishedBlock = {
   id: string;
   name: string;
   durationSeconds: number;
@@ -109,7 +109,7 @@ export function defaultTeamOptions(title = ""): TeamOptions {
 }
 
 // Render-agnostic document: the HTML preview and the PDF file draw the same.
-export type DocumentRow = {
+type DocumentRow = {
   number?: string;
   time?: string;
   name: string;

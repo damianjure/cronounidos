@@ -58,19 +58,19 @@ const fieldValues = z.record(
   z.union([z.string().max(12000), z.number().finite(), z.boolean(), z.null()]),
 );
 const uuid = z.uuid();
-export const responsibleSchema = z.object({
+const responsibleSchema = z.object({
   assignmentId: uuid.nullable(),
   personId: uuid,
   teamId: uuid.nullable(),
   roleId: uuid.nullable(),
 });
-export const MAX_BLOCK_GUESTS = 20;
+const MAX_BLOCK_GUESTS = 20;
 // One-time guest (speaker, preacher): not a person, not an assignment.
 export const guestSchema = z.object({
   name: z.string().trim().min(1).max(120),
   role: z.string().trim().max(80).default(""),
 });
-export const subactivitySchema = z.object({
+const subactivitySchema = z.object({
   clientKey: uuid,
   title: z.string().trim().min(1).max(200),
   teamId: uuid.nullable(),
@@ -81,9 +81,9 @@ export const subactivitySchema = z.object({
   fieldSchema: z.array(fieldDefinition).max(50),
   customFields: fieldValues,
 });
-export const MAX_BLOCK_PARTS = 30;
+const MAX_BLOCK_PARTS = 30;
 // Sequential part of a block (U6): never confused with parallel sub-activities.
-export const partSchema = z.object({
+const partSchema = z.object({
   clientKey: uuid,
   title: z.string().trim().min(1).max(200),
   personId: uuid.nullable().default(null),

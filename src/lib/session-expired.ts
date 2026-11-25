@@ -3,7 +3,7 @@
 // a donde estaba. Todo lo que decide está acá, sin servidor ni navegador.
 export const SESSION_NOTICE = "Tu sesión venció. Ingresá de nuevo.";
 /** `?aviso=sesion` de /ingresar. */
-export const SESSION_PARAM = "sesion";
+const SESSION_PARAM = "sesion";
 /** Cabeceras que el proxy le pasa a las páginas (nunca las manda el navegador). */
 export const EXPIRED_HEADER = "x-crono-expired";
 export const PATH_HEADER = "x-crono-path";

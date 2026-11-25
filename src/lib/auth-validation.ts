@@ -32,7 +32,7 @@ const optionalUuid = z.preprocess(
   (v) => (v === "" || v === null ? null : v),
   z.uuid().nullable(),
 );
-export const permissionActions = [
+const permissionActions = [
   "administer",
   "plan",
   "assign",

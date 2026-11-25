@@ -11,7 +11,6 @@ vi.mock("@/lib/auth", () => ({
 vi.mock("@/lib/directory-invitation", () => ({
   sendDirectoryInvitation: vi.fn(),
 }));
-vi.mock("@/lib/account-provisioning", () => ({ provisionAccount: vi.fn() }));
 import {
   cancelDirectoryInvitation,
   renewDirectoryInvitation,

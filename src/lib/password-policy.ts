@@ -3,8 +3,8 @@
 // and a blocklist, no composition rules (no "one capital and a symbol"), and
 // every character allowed, spaces and accents included. Existing accounts are
 // never re-validated at sign-in.
-export const PASSWORD_MIN = 10;
-export const PASSWORD_MAX = 128;
+const PASSWORD_MIN = 10;
+const PASSWORD_MAX = 128;
 
 // Bases people reach for, in Spanish and English, plus this app's own names.
 // A password is "common" when, after dropping digits and punctuation from its

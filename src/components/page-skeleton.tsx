@@ -3,7 +3,7 @@ import { Skeleton, SkeletonText } from "@/components/ui/skeleton";
 
 // One panel of list rows. Same markup as the real `.panel > .member-list`, so
 // padding, borders and row spacing are the real ones, not a copy of them.
-export function SkeletonPanel({
+function SkeletonPanel({
   rows = 3,
   withFilters = false,
 }: {
@@ -49,8 +49,8 @@ type PageSkeletonProps = {
 
 // Mirrors the real page structure (.page-heading + body) so the layout keeps
 // the same size when the content replaces it. For a screen with its own shape,
-// pass `children` built from Skeleton / SkeletonText / SkeletonLines /
-// SkeletonPanel: the heading, the announcement and the watchdog stay shared.
+// pass `children` built from Skeleton / SkeletonText / SkeletonPanel: the
+// heading, the announcement and the watchdog stay shared.
 export function PageSkeleton({
   label = "Cargando contenido",
   withAction = false,

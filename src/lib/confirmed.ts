@@ -7,5 +7,3 @@
 export const CONFIRMED_FIELD = "confirmed";
 export const isConfirmed = (form: FormData) =>
   form.get(CONFIRMED_FIELD) === "1";
-export const CONFIRM_REQUIRED_MESSAGE =
-  "Confirmá la eliminación para continuar.";

@@ -1,6 +1,6 @@
 import { dateLabel } from "@/lib/date-label";
 const statuses = ["draft", "published", "finished", "cancelled"] as const;
-export type MeetingStatus = (typeof statuses)[number];
+type MeetingStatus = (typeof statuses)[number];
 type Params = Record<string, string | string[] | undefined>;
 /** ADM-13: the one place that names the organisation's time zone. */
 export const ARGENTINA_ZONE = "America/Argentina/Buenos_Aires";

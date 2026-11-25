@@ -45,7 +45,7 @@ const minutes = (seconds: number) => Math.round(seconds / 60);
 const minutesBetween = (from: string, to: string) =>
   Math.round((Date.parse(to) - Date.parse(from)) / 60000);
 // An activity is on time if it lasted at most one minute more than planned.
-export const ON_TIME_GRACE_SECONDS = 60;
+const ON_TIME_GRACE_SECONDS = 60;
 export function timingRows(meeting: TimingMeeting) {
   const rows = meeting.blocks.map((b) => {
     const executed = b.actualStart !== null && b.actualSeconds !== null;

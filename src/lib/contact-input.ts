@@ -8,7 +8,7 @@ const optional = (schema: z.ZodString) =>
     .pipe(schema.nullable());
 
 // Shared with the account profile: 7–15 digits, usual punctuation, no country inferred.
-export const phoneText = z
+const phoneText = z
   .string()
   .min(7)
   .max(30)

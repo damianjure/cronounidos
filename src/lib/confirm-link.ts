@@ -2,7 +2,7 @@
 // use. Some mail scanners and previewers open every link before the person
 // does, which would spend it. So opening the link only shows a button; the link
 // is used when the person presses it (a POST, which scanners do not send).
-export const CONFIRM_TYPES = ["signup", "invite", "recovery", "email"] as const;
+const CONFIRM_TYPES = ["signup", "invite", "recovery", "email"] as const;
 export type ConfirmType = (typeof CONFIRM_TYPES)[number];
 
 // Only the shape is checked here; whether the token is valid is Supabase's call.

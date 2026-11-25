@@ -6,7 +6,7 @@ export type BirthdayFormResult =
     }
   | { ok: false; message: string };
 
-export const PARTIAL_BIRTHDAY_MESSAGE =
+const PARTIAL_BIRTHDAY_MESSAGE =
   "Completá el día y el mes del cumpleaños, o dejá la fecha vacía.";
 
 // A birthday needs day and month; only the year may be left out. Any partial
@@ -42,7 +42,7 @@ export const LEVEL_LABEL: Record<AccessLevel, string> = {
   responsible: "Responsable",
   collaborator: "Colabora",
 };
-export const SPECIAL_LABEL: Record<Exclude<AccessSpecial, "">, string> = {
+const SPECIAL_LABEL: Record<Exclude<AccessSpecial, "">, string> = {
   consulta: "Pastor",
   admin: "Admin",
 };

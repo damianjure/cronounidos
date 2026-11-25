@@ -1,0 +1,10 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/app/**/{page,layout,route,error,not-found,loading,global-error,template,default}.{ts,tsx}",
+    "tests/**/*.{ts,tsx,mjs}",
+    "scripts/**/*.{mjs,mts,ts}",
+    "playwright*.config.ts"
+  ],
+  "project": ["src/**/*.{ts,tsx}", "tests/**/*.{ts,tsx,mjs}", "scripts/**/*.{mjs,mts,ts}", "*.{ts,mjs}"]
+}

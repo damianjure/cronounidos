@@ -3,7 +3,7 @@ export function googleAuthEnabled() {
   return process.env.GOOGLE_AUTH_ENABLED === "true";
 }
 // OAuth provider URLs remain origin-only; app callbacks preserve the base path.
-export const oauthOrigin = (value: string | undefined) => appBaseUrl(value, "");
+const oauthOrigin = (value: string | undefined) => appBaseUrl(value, "");
 export function googleAuthorizeUrl(value: string, projectUrl: string) {
   try {
     const u = new URL(value),

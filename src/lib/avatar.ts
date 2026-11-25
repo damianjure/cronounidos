@@ -1,7 +1,7 @@
 // Profile photo helpers. Pure and shared by the server action and the tests.
 export const AVATAR_BUCKET = "avatars";
 export const AVATAR_MAX_BYTES = 1_048_576;
-export const AVATAR_TYPES = {
+const AVATAR_TYPES = {
   "image/jpeg": "jpg",
   "image/png": "png",
   "image/webp": "webp",

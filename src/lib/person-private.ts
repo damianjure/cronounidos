@@ -31,7 +31,7 @@ export const birthdayInput = z
   });
 export type Birthday = z.infer<typeof birthdayInput>;
 
-export const NOTE_MAX = 280;
+const NOTE_MAX = 280;
 export const noteInput = z
   .string()
   .trim()

@@ -1,6 +1,6 @@
 import { appBaseUrl } from "@/lib/app-path";
 import { z } from "zod";
-export const emailJob = z.strictObject({
+const emailJob = z.strictObject({
   requestId: z.uuid(),
   leaseToken: z.uuid(),
   recipient: z.string(),

@@ -31,7 +31,7 @@ export const profileInput = z.object({
   birthDate,
 });
 
-export const PLACEHOLDER_NAME = "Nueva cuenta";
+const PLACEHOLDER_NAME = "Nueva cuenta";
 
 export type ProfileRow = {
   display_name?: string | null;

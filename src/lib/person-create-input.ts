@@ -3,8 +3,8 @@ import { contactInput } from "./contact-input";
 import { personInput } from "./directory-input";
 import { birthdayInput, noteInput } from "./person-private";
 const unique = (values: string[]) => new Set(values).size === values.length;
-export const accessSpecialRole = z.enum(["admin", "consulta"]);
-export const accessLevel = z.enum(["responsible", "collaborator"]);
+const accessSpecialRole = z.enum(["admin", "consulta"]);
+const accessLevel = z.enum(["responsible", "collaborator"]);
 export const personCreateInput = z
   .object({
     requestId: z.uuid(),

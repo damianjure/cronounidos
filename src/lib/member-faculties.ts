@@ -3,7 +3,7 @@ import { z } from "zod";
 // Individual faculties of an Integrante (V2 · S4): off by default, managed by the
 // team Responsable or Administración. The database decides who may set them
 // (`set_member_faculty`); this only names them and shapes the form.
-export type Faculty = "assign" | "confirm" | "edit_roles" | "operate_live";
+type Faculty = "assign" | "confirm" | "edit_roles" | "operate_live";
 
 const all: { key: Faculty; label: string }[] = [
   { key: "assign", label: "Puede asignar" },

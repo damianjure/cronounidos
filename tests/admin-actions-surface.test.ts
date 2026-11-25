@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ requireAdmin: vi.fn() }));
-vi.mock("@/lib/account-provisioning", () => ({ provisionAccount: vi.fn() }));
 
 describe("administration server actions", () => {
   it("no longer exposes provisionUser (accounts are invited from Personas)", async () => {
